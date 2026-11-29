@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.2.0-post_dev21
+# Compiled with Coconut version 3.2.0-post_dev26
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.2.0-post_dev21', '35', True)
+_coconut_header_info = ('3.2.0-post_dev26', '35', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -62,20 +62,20 @@ if _coconut_sys.version_info >= (3, 7):
     py_breakpoint = breakpoint
 if _coconut_sys.version_info < (3, 4):
     def min(*args, **kwargs):
-        if len(args) == 1 and "default" in kwargs:
-            obj = tuple(args[0])
+        if _coconut.len(args) == 1 and "default" in kwargs:
+            obj = _coconut.tuple(args[0])
             default = kwargs.pop("default")
-            if len(obj):
+            if _coconut.len(obj):
                 return _coconut_py_min(obj, **kwargs)
             else:
                 return default
         else:
             return _coconut_py_min(*args, **kwargs)
     def max(*args, **kwargs):
-        if len(args) == 1 and "default" in kwargs:
-            obj = tuple(args[0])
+        if _coconut.len(args) == 1 and "default" in kwargs:
+            obj = _coconut.tuple(args[0])
             default = kwargs.pop("default")
-            if len(obj):
+            if _coconut.len(obj):
                 return _coconut_py_max(obj, **kwargs)
             else:
                 return default
@@ -309,8 +309,18 @@ class _coconut:
     reiterables = abc.Sequence, abc.Mapping, abc.Set
     fmappables = list, tuple, dict, set, frozenset, bytes, bytearray
     abc.Sequence.register(collections.deque)
-    Ellipsis, NotImplemented, NotImplementedError, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, RuntimeError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, str, sum, super, tuple, vars, zip, repr, print = Ellipsis, NotImplemented, NotImplementedError, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, RuntimeError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, str, sum, super, tuple, vars, zip, repr, print
+    Ellipsis, NotImplemented, NotImplementedError, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, RuntimeError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, str, sum, super, tuple, vars, zip, repr, print = Ellipsis, NotImplemented, NotImplementedError, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, RuntimeError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, str, sum, super, tuple, vars, zip, repr, print
     str_like_types = str, bytes, bytearray
+    class case_data:
+        """Base class of the base classes of all case data types."""
+        __slots__ = ()
+    class case_data_variant:
+        """Base class of all case data variants."""
+        __slots__ = ()
+    @staticmethod
+    def match_must_be_total(unhandled):
+        """Only ever used by type checkers, for exhaustiveness checking."""
+    match_must_handle_case_data = case_data_leftover = match_unhandled = match_must_be_total
 def _coconut_handle_cls_kwargs(**kwargs):
     """Some code taken from six under the terms of its MIT license."""
     metaclass = kwargs.pop("metaclass", None)
@@ -370,15 +380,15 @@ def _coconut_get_base_module(obj):
     return obj.__class__.__module__.split(".", 1)[0]
 def _coconut_xarray_to_pandas(obj):
     import xarray
-    if isinstance(obj, xarray.Dataset):
+    if _coconut.isinstance(obj, xarray.Dataset):
         return obj.to_dataframe()
-    elif isinstance(obj, xarray.DataArray):
+    elif _coconut.isinstance(obj, xarray.DataArray):
         return obj.to_series()
     else:
         return obj.to_pandas()
 def _coconut_xarray_to_numpy(obj):
     import xarray
-    if isinstance(obj, xarray.Dataset):
+    if _coconut.isinstance(obj, xarray.Dataset):
         return obj.to_dataframe().to_numpy()
     else:
         return obj.to_numpy()
@@ -398,23 +408,23 @@ class MatchError(_coconut_baseclass, Exception):
         if self._message is None:
             val_repr = _coconut.repr(self.value)
             self._message = "pattern-matching failed for %s in %s" % (_coconut.repr(self.pattern), val_repr if _coconut.len(val_repr) <= self.max_val_repr_len else val_repr[:self.max_val_repr_len] + "...")
-            Exception.__init__(self, self._message)
+            _coconut.Exception.__init__(self, self._message)
         return self._message
     def __repr__(self):
         self.message
-        return Exception.__repr__(self)
+        return _coconut.Exception.__repr__(self)
     def __str__(self):
         self.message
-        return Exception.__str__(self)
+        return _coconut.Exception.__str__(self)
     def __unicode__(self):
         self.message
-        return Exception.__unicode__(self)
+        return _coconut.Exception.__unicode__(self)
     def __reduce__(self):
         return (self.__class__, (self.pattern, self.value), {"_message": self._message})
     def __setstate__(self, state):
         _coconut_baseclass.__setstate__(self, state)
         if self._message is not None:
-            Exception.__init__(self, self._message)
+            _coconut.Exception.__init__(self, self._message)
 _coconut_cached_MatchError = None if _coconut_cached__coconut__ is None else getattr(_coconut_cached__coconut__, "MatchError", None)
 if _coconut_cached_MatchError is not None:
     for _coconut_varname in dir(MatchError):
@@ -451,7 +461,7 @@ def _coconut_tco(func):
                 if wkref_func is call_func:
                     call_func = call_func._coconut_tco_func
             result = call_func(*args, **kwargs)  # use 'coconut --no-tco' to clean up your traceback
-            if not isinstance(result, _coconut_tail_call):
+            if not _coconut.isinstance(result, _coconut_tail_call):
                 return result
             call_func, args, kwargs = result.func, result.args, result.kwargs
     tail_call_optimized_func._coconut_tco_func = func
@@ -884,6 +894,166 @@ def _coconut_if_op(cond, if_true, if_false):
     """If operator (if). Equivalent to (cond, if_true, if_false) => if_true if cond else if_false."""
     return if_true if cond else if_false
 _coconut_matmul = _coconut.operator.matmul
+_coconut_update_op_funcs = _coconut.dict((("%=", _coconut.operator.mod), ("&=", _coconut.operator.and_), ("**=", _coconut.operator.pow), ("*=", _coconut.operator.mul), ("+=", _coconut.operator.add), ("-=", _coconut.operator.sub), ("..**>=", _coconut_forward_dubstar_compose), ("..*>=", _coconut_forward_star_compose), ("..=", _coconut_back_compose), ("..>=", _coconut_forward_compose), ("..?**>=", _coconut_forward_none_dubstar_compose), ("..?*>=", _coconut_forward_none_star_compose), ("..?>=", _coconut_forward_none_compose), ("//=", _coconut.operator.floordiv), ("/=", _coconut.operator.truediv), ("::=", lambda a, b: _coconut_flatten((a, b))), ("<**..=", _coconut_back_dubstar_compose), ("<**?..=", _coconut_back_none_dubstar_compose), ("<**?|=", _coconut_back_none_dubstar_pipe), ("<**|=", _coconut_back_dubstar_pipe), ("<*..=", _coconut_back_star_compose), ("<*?..=", _coconut_back_none_star_compose), ("<*?|=", _coconut_back_none_star_pipe), ("<*|=", _coconut_back_star_pipe), ("<..=", _coconut_back_compose), ("<<=", _coconut.operator.lshift), ("<?..=", _coconut_back_none_compose), ("<?|=", _coconut_back_none_pipe), ("<|=", _coconut_back_pipe), (">>=", _coconut.operator.rshift), ("??=", _coconut_none_coalesce), ("@=", _coconut_matmul), ("^=", _coconut.operator.xor), ("|**>=", _coconut_dubstar_pipe), ("|*>=", _coconut_star_pipe), ("|=", _coconut.operator.or_), ("|>=", _coconut_pipe), ("|?**>=", _coconut_none_dubstar_pipe), ("|?*>=", _coconut_none_star_pipe), ("|?>=", _coconut_none_pipe)))
+def _coconut_update_error(obj, step):
+    if _coconut.isinstance(step, _coconut.list):
+        what = "item " + _coconut.repr(step[0])
+        supported = "tuples, lists, dicts, data types, and namedtuples"
+    else:
+        what = "attribute '" + step + "'"
+        supported = "data types, namedtuples, dataclasses, and objects that define __replace__"
+    return _coconut.TypeError("cannot update " + what + " of '" + _coconut_type(obj).__name__ + "' object without mutating it (update sections can only update the " + what.split(" ", 1)[0] + "s of " + supported + ")")
+def _coconut_update_value(old, updates):
+    """Apply the given (path, op, value) updates, with paths relative to old, to old in order.
+    old can be _coconut_sentinel if the first update doesn't need it."""
+    new = old
+    i = 0
+    while i < _coconut.len(updates):
+        path, op, value = updates[i]
+        if path:
+            j = i + 1
+            while j < _coconut.len(updates) and updates[j][0]:
+                j += 1
+            new = _coconut_update(new, *updates[i:j])
+            i = j
+        else:
+            new = value if op == "=" else _coconut_update_op_funcs[op](new, value)
+            i += 1
+    return new
+def _coconut_update_needs_old(updates):
+    first_path, first_op, _ = updates[0]
+    return first_path or first_op != "="
+def _coconut_update_items(obj, items, updates):
+    """Apply the given updates to items, a fresh copy of obj, in order."""
+    i = 0
+    while i < _coconut.len(updates):
+        step = updates[i][0][0]
+        if not _coconut.isinstance(step, _coconut.list):
+            raise _coconut_update_error(obj, step)
+        j = i + 1
+        while j < _coconut.len(updates) and updates[j][0][0] == step:
+            j += 1
+        key_updates = [(path[1:], op, value) for path, op, value in updates[i:j]]
+        key = step[0]
+        items[key] = _coconut_update_value(items[key] if _coconut_update_needs_old(key_updates) else _coconut_sentinel, key_updates)
+        i = j
+def _coconut_replace_substitutes(cls):
+    """Whether cls._replace is namedtuple's, which just substitutes in new field values."""
+    for base in cls.__mro__:
+        if "_replace" in base.__dict__:
+            return "_fields" in base.__dict__
+    return False
+def _coconut_data_star_field(cls):
+    """Get the name of the starred field of the given data type, or None if it doesn't have one."""
+    for base in cls.__mro__:
+        if "_coconut_data_star_field" in base.__dict__:
+            return base.__dict__["_coconut_data_star_field"]
+        if "_fields" in base.__dict__:
+            return None
+    return None
+def _coconut_update_field(obj, path):
+    """Get (field name, rest of path) for the given path into a data type or namedtuple."""
+    step = path[0]
+    if not _coconut.isinstance(step, _coconut.list):
+        return step, path[1:]
+    index = step[0]
+    if _coconut.isinstance(index, _coconut.slice):
+        raise _coconut.TypeError("cannot update a slice of '" + _coconut_type(obj).__name__ + "' object (only integer indices of data types and namedtuples can be updated)")
+    index = _coconut.operator.index(index)
+    if index < 0:
+        index += _coconut.len(obj)
+    if not 0 <= index < _coconut.len(obj):
+        raise _coconut.IndexError("tuple index out of range")
+    fields = obj._fields
+    star_field = _coconut_data_star_field(_coconut_type(obj))
+    if star_field is not None and index >= _coconut.len(fields) - 1:
+        return star_field, ([index - _coconut.len(fields) + 1],) + path[1:]
+    return fields[index], path[1:]
+def _coconut_replace_fields(obj, kind, changes):
+    if kind == "namedtuple":
+        return obj._replace(**changes)
+    if kind == "dataclass":
+        import dataclasses
+        return dataclasses.replace(obj, **changes)
+    return _coconut_type(obj).__replace__(obj, **changes)
+def _coconut_update(obj, *updates):
+    """Return a copy of obj with each (path, op, value) update applied in turn, without mutating obj.
+
+    Each path is a tuple of steps, each either an attribute name or a one-element list of an index.
+    Gives the same result as applying the updates one at a time, but only makes one copy
+    of each object updated where doing so can't change the result."""
+    if _coconut.isinstance(obj, (_coconut.list, _coconut.dict)):
+        if _coconut_type(obj) is _coconut.list:
+            new_obj = obj[:]
+        elif _coconut_type(obj) is _coconut.dict:
+            new_obj = obj.copy()
+        else:
+            new_obj = _coconut.copy.copy(obj)
+        _coconut_update_items(obj, new_obj, updates)
+        return new_obj
+    if _coconut_type(obj) is _coconut.tuple:
+        new_items = _coconut.list(obj)
+        _coconut_update_items(obj, new_items, updates)
+        return _coconut.tuple(new_items)
+    cls = _coconut_type(obj)
+    if _coconut.isinstance(obj, _coconut.tuple) and _coconut.hasattr(cls, "_fields") and _coconut.hasattr(cls, "_replace"):
+        kind = "namedtuple"
+    elif _coconut.hasattr(cls, "__dataclass_fields__"):
+        kind = "dataclass"
+    elif _coconut.hasattr(cls, "__replace__"):
+        kind = "replace"
+    else:
+        raise _coconut_update_error(obj, updates[0][0][0])
+    if kind != "namedtuple":
+        for path, _, _ in updates:
+            if _coconut.isinstance(path[0], _coconut.list):
+                raise _coconut_update_error(obj, path[0])
+    if kind == "namedtuple" and _coconut_replace_substitutes(cls):
+        # since setting one field can't affect any other, we can make all the changes with one copy
+        field_names = []
+        field_updates = _coconut.dict()
+        for path, op, value in updates:
+            name, rest = _coconut_update_field(obj, path)
+            if name not in field_updates:
+                field_names.append(name)
+                field_updates[name] = []
+            field_updates[name].append((rest, op, value))
+        changes = _coconut.dict()
+        for name in field_names:
+            name_updates = field_updates[name]
+            changes[name] = _coconut_update_value(_coconut.getattr(obj, name) if _coconut_update_needs_old(name_updates) else _coconut_sentinel, name_updates)
+        return obj._replace(**changes)
+    # otherwise, copying might do more than substitute in new values (e.g. checking them), so do one update at a time
+    for path, op, value in updates:
+        name, rest = _coconut_update_field(obj, path) if kind == "namedtuple" else (path[0], path[1:])
+        name_updates = ((rest, op, value),)
+        changes = _coconut.dict()
+        changes[name] = _coconut_update_value(_coconut.getattr(obj, name) if _coconut_update_needs_old(name_updates) else _coconut_sentinel, name_updates)
+        obj = _coconut_replace_fields(obj, kind, changes)
+    return obj
+class _coconut_updater(_coconut_base_callable):
+    """Update section (.<path> <op> <value>). Calling it on an object returns an updated copy without mutating the original."""
+    __slots__ = ("updates",)
+    def __init__(self, *updates):
+        self.updates = updates
+    def __call__(self, obj):
+        return _coconut_update(obj, *self.updates)
+    def __repr__(self):
+        return " ..> ".join(
+            "(." + "".join(
+                "[" + _coconut.repr(step[0]) + "]" if _coconut.isinstance(step, _coconut.list)
+                else "." + step if i else step
+                for i, step in _coconut.enumerate(path)
+            ) + " " + op + " " + _coconut.repr(value) + ")"
+            for path, op, value in self.updates
+        )
+    def __reduce__(self):
+        return (self.__class__, self.updates)
+    def __hash__(self):
+        return _coconut.hash(_coconut.tuple(
+            (_coconut.tuple(_coconut.tuple(step) if _coconut.isinstance(step, _coconut.list) else step for step in path), op, value)
+            for path, op, value in self.updates
+        ))
 class scan(_coconut_has_iter):
     """Reduce func over iterable, yielding intermediate results,
     optionally starting from initial."""
@@ -1047,7 +1217,7 @@ Additionally supports Cartesian products of numpy arrays."""
         if iterables:
             it_modules = [_coconut_get_base_module(it) for it in iterables]
             if _coconut.all(mod in _coconut.numpy_modules for mod in it_modules):
-                iterables = tuple((it.to_numpy() if mod in _coconut.pandas_modules else _coconut_xarray_to_numpy(it) if mod in _coconut.xarray_modules else it) for it, mod in _coconut.zip(iterables, it_modules))
+                iterables = _coconut.tuple((it.to_numpy() if mod in _coconut.pandas_modules else _coconut_xarray_to_numpy(it) if mod in _coconut.xarray_modules else it) for it, mod in _coconut.zip(iterables, it_modules))
                 if _coconut.any(mod in _coconut.jax_numpy_modules for mod in it_modules):
                     from jax import numpy
                 else:
@@ -1268,6 +1438,8 @@ class thread_map(_coconut_base_parallel_map):
     @staticmethod
     def _make_pool(max_workers=None):
         return _coconut.multiprocessing_dummy.Pool(_coconut.multiprocessing.cpu_count() * 5 if max_workers is None else max_workers)
+map.using_processes = process_map
+map.using_threads = thread_map
 class zip(_coconut_baseclass, _coconut.zip):
     __slots__ = ("iters", "strict")
     __doc__ = getattr(_coconut.zip, "__doc__", "<see help(py_zip)>")
@@ -1558,12 +1730,211 @@ class cycle(_coconut_has_iter):
         return self.__class__(reversed(self.get_new_iter()), self.times)
     def count(self, elem):
         """Count the number of times elem appears in the cycle."""
-        return self.iter.count(elem) * (float("inf") if self.times is None else self.times)
+        return self.iter.count(elem) * (_coconut.float("inf") if self.times is None else self.times)
     def index(self, elem):
         """Find the index of elem in the cycle."""
         if elem not in self.iter:
             raise _coconut.ValueError(_coconut.repr(elem) + " not in " + _coconut.repr(self))
         return self.iter.index(elem)
+class _coconut_lazy_slice(_coconut_baseclass):
+    """A lazy slice of an iterate or unfold object, which can be iterated over multiple times.
+
+    Gives the elements of iter at indices start, start + step, start + 2*step, ...,
+    either exactly length of them or, if length is None, those before index stop (if not None)."""
+    __slots__ = ("iter", "start", "stop", "step", "length")
+    def __init__(self, iterable, start, stop, step, length):
+        self.iter = iterable
+        self.start = start
+        self.stop = stop
+        self.step = step
+        self.length = length
+    def __reduce__(self):
+        return (self.__class__, (self.iter, self.start, self.stop, self.step, self.length))
+    def __copy__(self):
+        return self.__class__(self.iter, self.start, self.stop, self.step, self.length)
+    def __repr__(self):
+        if self.length is None:
+            stop = self.stop
+        elif not self.length:
+            stop = self.start
+        else:
+            stop = self.start + (self.length - 1) * self.step + (1 if self.step > 0 else -1)
+            if stop < 0:
+                stop = None
+        return "%r$[%s:%s%s]" % (self.iter, "" if self.start == 0 and self.step > 0 else self.start, "" if stop is None else stop, "" if self.step == 1 else ":%s" % (self.step,))
+    def __iter__(self):
+        if self.length is None:
+            return _coconut.itertools.islice(_coconut.iter(self.iter), self.start, self.stop, self.step)
+        if self.step > 0:
+            return _coconut.itertools.islice(_coconut.iter(self.iter), self.start, self.start + self.length * self.step, self.step)
+        return self._iter_backwards()
+    def _iter_backwards(self):
+        """Iterate over a slice with a negative step, which requires storing the elements being sliced."""
+        if self.length:
+            first_index = self.start + (self.length - 1) * self.step
+            for x in _coconut.tuple(_coconut.itertools.islice(_coconut.iter(self.iter), first_index, self.start + 1))[::self.step]:
+                yield x
+    def __len__(self):
+        if self.length is None:
+            return _coconut.NotImplemented
+        return self.length
+    def __getitem__(self, index):
+        if _coconut.isinstance(index, _coconut.slice):
+            if self.length is not None:
+                start, stop, step = index.indices(self.length)
+                return self.__class__(self.iter, self.start + self.step * start, None, self.step * step, _coconut.len(_coconut.range(start, stop, step)))
+            start = 0 if index.start is None else _coconut.operator.index(index.start)
+            stop = None if index.stop is None else _coconut.operator.index(index.stop)
+            step = 1 if index.step is None else _coconut.operator.index(index.step)
+            if start >= 0 and (stop is None or stop >= 0) and step > 0:
+                new_stop = None if stop is None else self.start + self.step * stop
+                if self.stop is not None:
+                    new_stop = self.stop if new_stop is None else _coconut.min(new_stop, self.stop)
+                return _coconut_iter_getitem(self.iter, _coconut.slice(self.start + self.step * start, new_stop, self.step * step))
+            return _coconut_iter_getitem(_coconut.iter(self), index)
+        index = _coconut.operator.index(index)
+        if self.length is not None:
+            if index < 0:
+                index += self.length
+            if not 0 <= index < self.length:
+                raise _coconut.IndexError(_coconut.repr(self) + " index out of range")
+        elif index < 0:
+            return _coconut_iter_getitem(_coconut.iter(self), index)
+        elif self.stop is not None and self.start + self.step * index >= self.stop:
+            raise _coconut.IndexError(_coconut.repr(self) + " index out of range")
+        return _coconut_iter_getitem(self.iter, self.start + self.step * index)
+    def __reversed__(self):
+        if self.length is None:
+            raise _coconut.TypeError(_coconut.repr(self) + " object is not reversible")
+        return self[::-1]
+    def __fmap__(self, func):
+        return map(func, self)
+class iterate(_coconut_baseclass):
+    """iterate(func, x) returns the infinite iterator x, func(x), func(func(x)), ...
+
+    If times is passed, only the first times elements are produced (so func is called times - 1 times),
+    which additionally enables len, reversed, and negative indices.
+
+    Iterating over an iterate object again starts over from x, so func should be pure.
+    Indexing and slicing are efficient: iterate(func, x)$[n] just applies func n times."""
+    __slots__ = ("func", "x", "times")
+    def __init__(self, func, x, times=None):
+        self.func = func
+        self.x = x
+        if times is None:
+            self.times = None
+        else:
+            self.times = _coconut.operator.index(times)
+            if self.times < 0:
+                raise _coconut.ValueError("iterate: times cannot be negative")
+    def __reduce__(self):
+        return (self.__class__, (self.func, self.x, self.times))
+    def __copy__(self):
+        return self.__class__(self.func, self.x, self.times)
+    def __repr__(self):
+        return "iterate(%r, %s%s)" % (self.func, _coconut.repr(self.x), "" if self.times is None else ", times=%r" % (self.times,))
+    def __iter__(self):
+        func = self.func
+        x = self.x
+        if self.times is None:
+            while True:
+                yield x
+                x = func(x)
+        elif self.times:
+            yield x
+            for _ in _coconut.itertools.repeat(None, self.times - 1):
+                x = func(x)
+                yield x
+    def __len__(self):
+        if self.times is None:
+            return _coconut.NotImplemented
+        return self.times
+    def __getitem__(self, index):
+        if _coconut.isinstance(index, _coconut.slice):
+            if self.times is not None:
+                start, stop, step = index.indices(self.times)
+                return _coconut_lazy_slice(self, start, None, step, _coconut.len(_coconut.range(start, stop, step)))
+            start = None if index.start is None else _coconut.operator.index(index.start)
+            stop = None if index.stop is None else _coconut.operator.index(index.stop)
+            step = 1 if index.step is None else _coconut.operator.index(index.step)
+            if step == 0:
+                raise _coconut.ValueError("slice step cannot be zero")
+            if start is not None and start < 0 or stop is not None and stop < 0 or step < 0 and start is None:
+                raise _coconut.IndexError("negative iterate() indices require times to be passed")
+            if step > 0 and stop is None:
+                return _coconut_lazy_slice(self, 0 if start is None else start, None, step, None)
+            if stop is None:
+                stop = -1
+            start = 0 if start is None else start
+            return _coconut_lazy_slice(self, start, None, step, _coconut.len(_coconut.range(start, stop, step)))
+        index = _coconut.operator.index(index)
+        if index < 0:
+            if self.times is None:
+                raise _coconut.IndexError("negative iterate() indices require times to be passed")
+            index += self.times
+        if index < 0 or self.times is not None and index >= self.times:
+            raise _coconut.IndexError("iterate index out of range")
+        func = self.func
+        x = self.x
+        for _ in _coconut.itertools.repeat(None, index):
+            x = func(x)
+        return x
+    def __reversed__(self):
+        if self.times is None:
+            raise _coconut.TypeError(_coconut.repr(self) + " object is not reversible")
+        return self[::-1]
+    def index(self, elem):
+        """Find the index of the first occurrence of elem in the iterate (if times isn't passed, never returns when elem never appears)."""
+        for i, x in _coconut.enumerate(self):
+            if x == elem:
+                return i
+        raise _coconut.ValueError(_coconut.repr(elem) + " not in " + _coconut.repr(self))
+    def __fmap__(self, func):
+        return map(func, self)
+class unfold(_coconut_baseclass):
+    """unfold(func, seed) builds an iterator from a state, starting from seed (or None if no seed is passed).
+
+    func(state) should return (value, next_state) to yield value and continue from next_state,
+    or None to stop. For example, the digits of 1234 from the right are
+        unfold(n => None if n == 0 else (n % 10, n // 10), 1234)
+
+    Iterating over an unfold object again starts over from seed, so func should be pure."""
+    __slots__ = ("func", "seed")
+    def __init__(self, func, seed=None):
+        self.func = func
+        self.seed = seed
+    def __reduce__(self):
+        return (self.__class__, (self.func, self.seed))
+    def __copy__(self):
+        return self.__class__(self.func, self.seed)
+    def __repr__(self):
+        return "unfold(%r%s)" % (self.func, "" if self.seed is None else ", " + _coconut.repr(self.seed))
+    def __iter__(self):
+        func = self.func
+        state = self.seed
+        while True:
+            result = func(state)
+            if result is None:
+                return
+            value, state = result
+            yield value
+    def __iter_getitem__(self, index):
+        if _coconut.isinstance(index, _coconut.slice):
+            start = 0 if index.start is None else _coconut.operator.index(index.start)
+            stop = None if index.stop is None else _coconut.operator.index(index.stop)
+            step = 1 if index.step is None else _coconut.operator.index(index.step)
+            if start >= 0 and (stop is None or stop >= 0) and step > 0:
+                return _coconut_lazy_slice(self, start, stop, step, None)
+        raise _coconut.NotImplementedError
+    def index(self, elem):
+        """Find the index of the first occurrence of elem in the unfold."""
+        for i, x in _coconut.enumerate(self):
+            if x == elem:
+                return i
+        raise _coconut.ValueError(_coconut.repr(elem) + " not in " + _coconut.repr(self))
+    def __fmap__(self, func):
+        return map(func, self)
+_coconut.reiterables = _coconut.reiterables + (iterate, unfold, _coconut_lazy_slice)
 class windowsof(_coconut_has_iter):
     """Produces an iterable that effectively mimics a sliding window over iterable of the given size.
     The step determines the spacing between windowsof.
@@ -1738,6 +2109,208 @@ class _coconut_base_pattern_func(_coconut_base_callable):
 def _coconut_mark_as_match(base_func):
     base_func._coconut_is_match = True
     return base_func
+class _coconut_annotation_scope:
+    """The names (other than globals) that a _coconut_lazy_annotations can evaluate its annotations with."""
+    __slots__ = ("classdict", "closure")
+    def __init__(self, classdict, closure):
+        self.classdict = classdict
+        self.closure = closure
+    def __getitem__(self, name):
+        if self.classdict is not None and name in self.classdict:
+            return self.classdict[name]
+        thunk = self.closure.get(name)
+        if thunk is not None:
+            try:
+                return thunk()
+            except _coconut.NameError:
+                pass
+        raise _coconut.KeyError(name)
+class _coconut_lazy_annotations(_coconut_py_dict):
+    # (this has to be the builtin dict, since Coconut's dict on older Pythons treats all dicts as instances of it)
+    """The __annotations__ of a function, class, or module, which (as in Python 3.14) are only evaluated when they're accessed.
+
+    Each annotation starts out as its source string (as with from __future__ import annotations) and is evaluated,
+    in the scope it was defined in, when the annotations are first accessed; any annotation that can't be evaluated yet
+    (e.g. because it refers to a name that hasn't been defined yet) stays a string until they're accessed again."""
+    __slots__ = ("_coconut_pending", "_coconut_globals", "_coconut_classdict", "_coconut_closure")
+    def __init__(self, annotations, globals, classdict=None, closure=None):
+        _coconut_py_dict.__init__(self)
+        self._coconut_pending = _coconut.set()
+        self._coconut_globals = globals
+        self._coconut_classdict = classdict
+        self._coconut_closure = {} if closure is None else _coconut.dict(closure)
+        for name, value in _coconut.dict(annotations).items():
+            self[name] = value
+    def _coconut_evaluate(self):
+        if not self._coconut_pending:
+            return
+        # (clearing pending first keeps annotations that access these annotations from recursing)
+        pending, self._coconut_pending = self._coconut_pending, _coconut.set()
+        scope = _coconut_annotation_scope(self._coconut_classdict, self._coconut_closure)
+        for name in pending:
+            source = _coconut_py_dict.get(self, name)
+            if not _coconut.isinstance(source, (_coconut.str, _coconut_py_str)):
+                continue
+            try:
+                value = _coconut.eval(source, self._coconut_globals, scope)
+            except _coconut.Exception:
+                self._coconut_pending.add(name)
+            else:
+                _coconut_py_dict.__setitem__(self, name, value)
+    def __setitem__(self, name, value):
+        _coconut_py_dict.__setitem__(self, name, value)
+        if _coconut.isinstance(value, (_coconut.str, _coconut_py_str)):
+            self._coconut_pending.add(name)
+        else:
+            self._coconut_pending.discard(name)
+    def __delitem__(self, name):
+        _coconut_py_dict.__delitem__(self, name)
+        self._coconut_pending.discard(name)
+    def __getitem__(self, name):
+        self._coconut_evaluate()
+        return _coconut_py_dict.__getitem__(self, name)
+    def get(self, name, default=None):
+        self._coconut_evaluate()
+        return _coconut_py_dict.get(self, name, default)
+    def __iter__(self):
+        self._coconut_evaluate()
+        return _coconut_py_dict.__iter__(self)
+    def keys(self):
+        self._coconut_evaluate()
+        return _coconut_py_dict.keys(self)
+    def values(self):
+        self._coconut_evaluate()
+        return _coconut_py_dict.values(self)
+    def items(self):
+        self._coconut_evaluate()
+        return _coconut_py_dict.items(self)
+    def copy(self):
+        self._coconut_evaluate()
+        return _coconut.dict(_coconut_py_dict.items(self))
+    def __eq__(self, other):
+        self._coconut_evaluate()
+        if _coconut.isinstance(other, _coconut_lazy_annotations):
+            other._coconut_evaluate()
+        return _coconut_py_dict.__eq__(self, other)
+    def __ne__(self, other):
+        return not self.__eq__(other)
+    __hash__ = None
+    def __repr__(self):
+        self._coconut_evaluate()
+        return _coconut_py_dict.__repr__(self)
+    def __reduce__(self):
+        return (_coconut.dict, (self.copy(),))
+    def update(self, *args, **kwargs):
+        for name, value in _coconut.dict(*args, **kwargs).items():
+            self[name] = value
+    def setdefault(self, name, default=None):
+        if name not in self:
+            self[name] = default
+        return self[name]
+    def pop(self, name, *default):
+        self._coconut_evaluate()
+        self._coconut_pending.discard(name)
+        return _coconut_py_dict.pop(self, name, *default)
+    def popitem(self):
+        self._coconut_evaluate()
+        name, value = _coconut_py_dict.popitem(self)
+        self._coconut_pending.discard(name)
+        return name, value
+    def clear(self):
+        _coconut_py_dict.clear(self)
+        self._coconut_pending.clear()
+def _coconut_lazy_annotate_def(obj, classdict=None, closure=None):
+    """Make the annotations of the function that obj was defined as (which may have been decorated) lazy (see _coconut_lazy_annotations)."""
+    # (this should never break code that worked when annotations were strings, whatever obj is)
+    try:
+        # find the original function, keeping track of everything in between, which may share its annotations
+        #  (including wrappers that are functions themselves, like _coconut_tco, whose globals aren't the original function's)
+        chain = []
+        func = obj
+        while _coconut.len(chain) < 64:
+            chain.append(func)
+            if _coconut.isinstance(func, _coconut.property):
+                for accessor in (func.fget, func.fset, func.fdel):
+                    if accessor is not None:
+                        _coconut_lazy_annotate_def(accessor, classdict, closure)
+                return
+            # (classmethods and staticmethods have __func__, and functools.wraps sets __wrapped__)
+            inner_func = _coconut.getattr(func, "__func__", None) or _coconut.getattr(func, "__wrapped__", None)
+            if inner_func is None:
+                break
+            func = inner_func
+        if not _coconut.hasattr(func, "__code__"):
+            return
+        annotations = _coconut.getattr(func, "__annotations__", None)
+        if not annotations or _coconut.isinstance(annotations, _coconut_lazy_annotations):
+            return
+        lazy_annotations = _coconut_lazy_annotations(annotations, func.__globals__, classdict, closure)
+        for item in chain:
+            if _coconut.getattr(item, "__annotations__", None) is annotations:
+                try:
+                    item.__annotations__ = lazy_annotations
+                except _coconut.Exception:
+                    pass
+    except _coconut.Exception:
+        pass
+class _coconut_lazy_annotations_hook:
+    """Make the annotations of the class this is defined in lazy once the class is created (see _coconut_lazy_annotate_namespace)."""
+    __slots__ = ("globals", "closure")
+    def __init__(self, globals, closure=None):
+        self.globals = globals
+        self.closure = closure
+    # (being a descriptor keeps things like Enum from treating this as a normal class attribute)
+    def __get__(self, obj, objtype=None):
+        return self
+    def __set_name__(self, owner, name):
+        _coconut_type.__delattr__(owner, name)
+        try:
+            annotations = owner.__annotations__
+        except _coconut.Exception:
+            return
+        if annotations and not _coconut.isinstance(annotations, _coconut_lazy_annotations):
+            owner.__annotations__ = _coconut_lazy_annotations(annotations, self.globals, owner.__dict__, self.closure)
+def _coconut_lazy_annotate_func(annotate, globals):
+    """Make the annotations returned by the given module __annotate__ function lazy (see _coconut_lazy_annotate_namespace)."""
+    def __annotate__(format):
+        annotations = annotate(format)
+        if format == 1 and annotations and not _coconut.isinstance(annotations, _coconut_lazy_annotations):
+            annotations = _coconut_lazy_annotations(annotations, globals)
+        return annotations
+    __annotate__._coconut_is_lazy = True
+    return __annotate__
+def _coconut_lazy_annotate_namespace(namespace, globals, closure=None, string_annotations=False):
+    """Make the __annotations__ of the class or module with the given namespace lazy (see _coconut_lazy_annotations),
+    along with the annotations of the functions defined directly in it, if it's a class.
+
+    string_annotations is whether the class has variable annotations that Coconut wrapped in strings."""
+    classdict = None if namespace is globals else namespace
+    annotations = namespace.get("__annotations__")
+    if _coconut.isinstance(annotations, _coconut_lazy_annotations):
+        if closure:
+            annotations._coconut_closure.update(closure)
+    elif annotations is not None:
+        namespace["__annotations__"] = _coconut_lazy_annotations(annotations, globals, classdict, closure)
+    # on Python 3.14+, code compiled for targets below 3.7 has string-wrapped annotations that use __annotate__
+    elif _coconut_sys.version_info >= (3, 14):
+        if classdict is not None:
+            # the class's __annotate__ only exists once the class has been created
+            if string_annotations:
+                namespace["_coconut_lazy_annotations_hook"] = _coconut_lazy_annotations_hook(globals, closure)
+        elif "__annotate__" in namespace and not _coconut.getattr(namespace["__annotate__"], "_coconut_is_lazy", False):
+            namespace["__annotate__"] = _coconut_lazy_annotate_func(namespace["__annotate__"], globals)
+    qualname = namespace.get("__qualname__")
+    if classdict is not None and qualname is not None:
+        for value in _coconut.tuple(namespace.values()):
+            try:
+                defined = value
+                if _coconut.isinstance(defined, _coconut.property):
+                    defined = defined.fget or defined.fset or defined.fdel
+                defined_qualname = _coconut.getattr(defined, "__qualname__", None) or _coconut.getattr(_coconut.getattr(defined, "__func__", None), "__qualname__", None)
+            except _coconut.Exception:
+                continue
+            if _coconut.isinstance(defined_qualname, _coconut.str) and defined_qualname.startswith(qualname + ".") and "." not in defined_qualname[_coconut.len(qualname) + 1:]:
+                _coconut_lazy_annotate_def(value, classdict, closure)
 def addpattern(base_func, *add_funcs, **kwargs):
     """Decorator to add new cases to a pattern-matching function (where the new case is checked last).
 
@@ -1770,7 +2343,7 @@ class _coconut_complex_partial(_coconut_base_callable):
         return _coconut.tuple(self._argdict.get(i) for i in _coconut.range(self._arglen)) + self._stargs
     @property
     def required_nargs(self):
-        return self._arglen - _coconut.len(self._argdict) + len(self._pos_kwargs)
+        return self._arglen - _coconut.len(self._argdict) + _coconut.len(self._pos_kwargs)
     def __call__(self, *args, **kwargs):
         callargs = []
         argind = 0
@@ -1814,8 +2387,16 @@ def consume(iterable, keep_last=0):
     return _coconut.collections.deque(iterable, maxlen=keep_last)
 class starmap(_coconut_baseclass, _coconut.itertools.starmap):
     __slots__ = ("func", "iter")
-    __doc__ = getattr(_coconut.itertools.starmap, "__doc__", "starmap(func, iterable) = (func(*args) for args in iterable)")
-    def __new__(cls, function, iterable):
+    __doc__ = getattr(_coconut.itertools.starmap, "__doc__", "starmap(func, iterable) = (func(*args) for args in iterable)") + """
+
+If map_using is passed, instead returns map_using(args => function(*args), iterable)
+(e.g. map_using=process_map), using a function that can be pickled if function can be."""
+    def __new__(cls, function, iterable, **kwargs):
+        map_using = kwargs.pop("map_using", None)
+        if kwargs:
+            raise _coconut.TypeError(cls.__name__ + "() got unexpected keyword arguments " + _coconut.repr(kwargs))
+        if map_using is not None:
+            return map_using(_coconut_partial(_coconut_back_star_pipe, function), iterable)
         self = _coconut.itertools.starmap.__new__(cls, function, iterable)
         self.func = function
         self.iter = iterable
@@ -1841,6 +2422,12 @@ class starmap(_coconut_baseclass, _coconut.itertools.starmap):
         return _coconut.iter(_coconut.itertools.starmap(self.func, self.iter))
     def __fmap__(self, func):
         return self.__class__(_coconut_forward_compose(self.func, func), self.iter)
+def _coconut_parallel_starmap(map_cls, function, iterable, **kwargs):
+    if "map_using" in kwargs:
+        raise _coconut.TypeError("redundant map_using argument to starmap.using_processes/starmap.using_threads")
+    return starmap(function, iterable, map_using=_coconut_partial(map_cls, **kwargs))
+starmap.using_processes = staticmethod(_coconut_partial(_coconut_parallel_starmap, process_map))
+starmap.using_threads = staticmethod(_coconut_partial(_coconut_parallel_starmap, thread_map))
 class multiset(_coconut.collections.Counter):
     __slots__ = ()
     __doc__ = getattr(_coconut.collections.Counter, "__doc__", "multiset is a version of set that counts the number of times each element is added.")
@@ -1961,6 +2548,7 @@ def makedata(data_type, *args, **kwargs):
     if kwargs:
         raise _coconut.TypeError("makedata() got unexpected keyword arguments " + _coconut.repr(kwargs))
     return _coconut_base_makedata(data_type, args, fallback_to_init=fallback_to_init)
+_coconut_makedata = makedata
 class _coconut_amap(_coconut_baseclass):
     __slots__ = ("func", "aiter")
     def __init__(self, func, aiter):
@@ -2034,9 +2622,9 @@ def memoize(*args, **kwargs):
     if _coconut.len(kwargs) == 1 and "user_function" in kwargs and _coconut.callable(kwargs["user_function"]):
         return _coconut_memoize_helper()(kwargs["user_function"])
     return _coconut_memoize_helper(*args, **kwargs)
-memoize.RECURSIVE = _coconut_Sentinel()
+memoize.RECURSIVE = _coconut_memoize_recursive = _coconut_Sentinel()
 def _coconut_memoize_helper(maxsize=None, typed=False):
-    if maxsize is memoize.RECURSIVE:
+    if maxsize is _coconut_memoize_recursive:
         def memoizer(func):
             """memoize(...)"""
             inside = [False]
@@ -2213,6 +2801,10 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")))
     _coconut_is_data = True
     __match_args__ = ("result", "error")
     _coconut_data_defaults = {0: None, 1: None}
+    if not _coconut.hasattr(_coconut.tuple, "__class_getitem__"):
+        # (so that Expected[...] works in annotations that are evaluated at runtime, as it does on Python 3.9+)
+        def __class_getitem__(cls, item):
+            return cls
     def __add__(self, other): return _coconut.NotImplemented
     def __mul__(self, other): return _coconut.NotImplemented
     def __rmul__(self, other): return _coconut.NotImplemented
@@ -2220,7 +2812,7 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")))
     def __eq__(self, other):
         return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)
     def __hash__(self):
-        return _coconut.tuple.__hash__(self) ^ hash(self.__class__)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)
     def __new__(cls, result=_coconut_sentinel, error=None):
         if result is not _coconut_sentinel and error is not None:
             raise _coconut.TypeError("Expected cannot have both a result and an error")
@@ -2419,7 +3011,7 @@ def mapreduce(key_value_func, iterable, **kwargs):
             old_val = collection.get(key, reduce_func_init)
             if old_val is not _coconut_sentinel:
                 if reduce_func is False:
-                    raise _coconut.ValueError("mapreduce()/collectby() got duplicate key " + repr(key) + " with reduce_func=False")
+                    raise _coconut.ValueError("mapreduce()/collectby() got duplicate key " + _coconut.repr(key) + " with reduce_func=False")
                 val = reduce_func(old_val, val)
             collection[key] = val
     return collection
@@ -2497,15 +3089,15 @@ def _coconut_concatenate(arrs, axis):
         if _coconut.hasattr(a.__class__, "__matconcat__"):
             return a.__class__.__matconcat__(arrs, axis=axis)
     arr_modules = [_coconut_get_base_module(a) for a in arrs]
-    if any(mod in _coconut.xarray_modules for mod in arr_modules):
+    if _coconut.any(mod in _coconut.xarray_modules for mod in arr_modules):
         return _coconut_concatenate([(_coconut_xarray_to_pandas(a) if mod in _coconut.xarray_modules else a) for a, mod in _coconut.zip(arrs, arr_modules)], axis).to_xarray()
-    if any(mod in _coconut.pandas_modules for mod in arr_modules):
+    if _coconut.any(mod in _coconut.pandas_modules for mod in arr_modules):
         import pandas
         return pandas.concat(arrs, axis=axis)
-    if any(mod in _coconut.jax_numpy_modules for mod in arr_modules):
+    if _coconut.any(mod in _coconut.jax_numpy_modules for mod in arr_modules):
         import jax.numpy
         return jax.numpy.concatenate(arrs, axis=axis)
-    if any(mod in _coconut.numpy_modules for mod in arr_modules):
+    if _coconut.any(mod in _coconut.numpy_modules for mod in arr_modules):
         return _coconut.numpy.concatenate(arrs, axis=axis)
     if not axis:
         return _coconut.list(_coconut.itertools.chain.from_iterable(arrs))

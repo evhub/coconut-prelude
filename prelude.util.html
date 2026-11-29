@@ -10,7 +10,7 @@
 <td class="title">&nbsp;<br><strong class="title"><a href="prelude.html" class="white">prelude</a>.util</strong></td>
 <td class="extra"><a href=".">index</a><br><a href="file:c%3A%5Cusers%5Cevanj%5Conedrive%5Cdocuments%5Cgithub%5Ccoconut-prelude%5Cprelude%5Cutil.py">c:\users\evanj\onedrive\documents\github\coconut-prelude\prelude\util.py</a></td></tr></table>
     <p><span class="code">#&nbsp;-*-&nbsp;coding:&nbsp;utf-8&nbsp;-*-<br>
-#&nbsp;__coconut_hash__&nbsp;=&nbsp;0x584cb2c3</span></p>
+#&nbsp;__coconut_hash__&nbsp;=&nbsp;0x7651d310</span></p>
 <p>
 <table class="section">
 <tr class="decor pkg-content-decor heading-text">
@@ -32,19 +32,19 @@
  <dl><dt><a name="-curry"><strong>curry</strong></a>(func)</dt><dd><span class="code">--&nbsp;curry&nbsp;a&nbsp;Python-style&nbsp;multi-place&nbsp;function&nbsp;into<br>
 --&nbsp;&nbsp;a&nbsp;Haskell-style&nbsp;function&nbsp;that&nbsp;returns&nbsp;a&nbsp;function<br>
 --&nbsp;&nbsp;(see&nbsp;also&nbsp;curry_tuple&nbsp;for&nbsp;functions&nbsp;of&nbsp;tuples)</span></dd></dl>
- <dl><dt><a name="-definesBind"><strong>definesBind</strong></a>(dataType: 'TType') -&gt; 'TType'</dt><dd><span class="code">Decorator&nbsp;to&nbsp;declare&nbsp;that&nbsp;a&nbsp;data&nbsp;type&nbsp;defines&nbsp;__bind__<br>
+ <dl><dt><a name="-definesBind"><strong>definesBind</strong></a>(dataType: ~TType) -&gt; ~TType</dt><dd><span class="code">Decorator&nbsp;to&nbsp;declare&nbsp;that&nbsp;a&nbsp;data&nbsp;type&nbsp;defines&nbsp;__bind__<br>
 instead&nbsp;of&nbsp;__join__.&nbsp;Will&nbsp;also&nbsp;create&nbsp;an&nbsp;__fmap__&nbsp;method<br>
 if&nbsp;none&nbsp;exists,&nbsp;though&nbsp;then&nbsp;a&nbsp;__pure__&nbsp;method&nbsp;is&nbsp;required.</span></dd></dl>
- <dl><dt><a name="-definesReturn"><strong>definesReturn</strong></a>(dataType: 'TType') -&gt; 'TType'</dt><dd><span class="code">A&nbsp;simple&nbsp;decorator&nbsp;to&nbsp;set&nbsp;__pure__&nbsp;equal&nbsp;to&nbsp;__return__.<br>
+ <dl><dt><a name="-definesReturn"><strong>definesReturn</strong></a>(dataType: ~TType) -&gt; ~TType</dt><dd><span class="code">A&nbsp;simple&nbsp;decorator&nbsp;to&nbsp;set&nbsp;__pure__&nbsp;equal&nbsp;to&nbsp;__return__.<br>
 If&nbsp;used&nbsp;with&nbsp;definesBind,&nbsp;definesReturn&nbsp;must&nbsp;be&nbsp;applied<br>
 first&nbsp;(i.e.&nbsp;be&nbsp;a&nbsp;more&nbsp;inner&nbsp;decorator).</span></dd></dl>
- <dl><dt><a name="-derivingBoundedEnum"><strong>derivingBoundedEnum</strong></a>(*valueConstructors: 'TType') -&gt; 'None'</dt><dd><span class="code">The&nbsp;expression<br>
+ <dl><dt><a name="-derivingBoundedEnum"><strong>derivingBoundedEnum</strong></a>(*valueConstructors: ~TType) -&gt; None</dt><dd><span class="code">The&nbsp;expression<br>
 &nbsp;&nbsp;&nbsp;&nbsp;<a href="#-derivingBoundedEnum">derivingBoundedEnum</a>(valueConstructor1,&nbsp;valueConstructor2,&nbsp;...)<br>
 is&nbsp;equivalent&nbsp;to&nbsp;stating&nbsp;that&nbsp;for&nbsp;some&nbsp;data&nbsp;type&nbsp;defined&nbsp;as<br>
 &nbsp;&nbsp;&nbsp;&nbsp;data&nbsp;dataType&nbsp;=&nbsp;valueConstructor1&nbsp;...&nbsp;|&nbsp;valueConstructor2&nbsp;...&nbsp;|&nbsp;...<br>
 we&nbsp;should&nbsp;add<br>
 &nbsp;&nbsp;&nbsp;&nbsp;deriving&nbsp;(Bounded,&nbsp;Enum)</span></dd></dl>
- <dl><dt><a name="-derivingOrd"><strong>derivingOrd</strong></a>(*valueConstructors: 'TType') -&gt; 'None'</dt><dd><span class="code">The&nbsp;expression<br>
+ <dl><dt><a name="-derivingOrd"><strong>derivingOrd</strong></a>(*valueConstructors: ~TType) -&gt; None</dt><dd><span class="code">The&nbsp;expression<br>
 &nbsp;&nbsp;&nbsp;&nbsp;<a href="#-derivingOrd">derivingOrd</a>(valueConstructor1,&nbsp;valueConstructor2,&nbsp;...)<br>
 is&nbsp;equivalent&nbsp;to&nbsp;stating&nbsp;that&nbsp;for&nbsp;some&nbsp;data&nbsp;type&nbsp;defined&nbsp;as<br>
 &nbsp;&nbsp;&nbsp;&nbsp;data&nbsp;dataType&nbsp;=&nbsp;valueConstructor1&nbsp;...&nbsp;|&nbsp;valueConstructor2&nbsp;...&nbsp;|&nbsp;...<br>
@@ -61,12 +61,26 @@ trailing&nbsp;newline&nbsp;before&nbsp;reading&nbsp;input.<br>
 &nbsp;<br>
 If&nbsp;the&nbsp;user&nbsp;hits&nbsp;EOF&nbsp;(*nix:&nbsp;Ctrl-D,&nbsp;Windows:&nbsp;Ctrl-Z+Return),&nbsp;raise&nbsp;EOFError.<br>
 On&nbsp;*nix&nbsp;systems,&nbsp;readline&nbsp;is&nbsp;used&nbsp;if&nbsp;available.</span></dd></dl>
+ <dl><dt><a name="-max"><strong>max</strong></a>(...)</dt><dd><span class="code"><a href="#-max">max</a>(iterable,&nbsp;*[,&nbsp;default=obj,&nbsp;key=func])&nbsp;-&gt;&nbsp;value<br>
+<a href="#-max">max</a>(arg1,&nbsp;arg2,&nbsp;*args,&nbsp;*[,&nbsp;key=func])&nbsp;-&gt;&nbsp;value<br>
+&nbsp;<br>
+With&nbsp;a&nbsp;single&nbsp;iterable&nbsp;argument,&nbsp;return&nbsp;its&nbsp;biggest&nbsp;item.&nbsp;The<br>
+default&nbsp;keyword-only&nbsp;argument&nbsp;specifies&nbsp;an&nbsp;object&nbsp;to&nbsp;return&nbsp;if<br>
+the&nbsp;provided&nbsp;iterable&nbsp;is&nbsp;empty.<br>
+With&nbsp;two&nbsp;or&nbsp;more&nbsp;positional&nbsp;arguments,&nbsp;return&nbsp;the&nbsp;largest&nbsp;argument.</span></dd></dl>
+ <dl><dt><a name="-min"><strong>min</strong></a>(...)</dt><dd><span class="code"><a href="#-min">min</a>(iterable,&nbsp;*[,&nbsp;default=obj,&nbsp;key=func])&nbsp;-&gt;&nbsp;value<br>
+<a href="#-min">min</a>(arg1,&nbsp;arg2,&nbsp;*args,&nbsp;*[,&nbsp;key=func])&nbsp;-&gt;&nbsp;value<br>
+&nbsp;<br>
+With&nbsp;a&nbsp;single&nbsp;iterable&nbsp;argument,&nbsp;return&nbsp;its&nbsp;smallest&nbsp;item.&nbsp;The<br>
+default&nbsp;keyword-only&nbsp;argument&nbsp;specifies&nbsp;an&nbsp;object&nbsp;to&nbsp;return&nbsp;if<br>
+the&nbsp;provided&nbsp;iterable&nbsp;is&nbsp;empty.<br>
+With&nbsp;two&nbsp;or&nbsp;more&nbsp;positional&nbsp;arguments,&nbsp;return&nbsp;the&nbsp;smallest&nbsp;argument.</span></dd></dl>
  <dl><dt><a name="-oct"><strong>oct</strong></a>(number, /)</dt><dd><span class="code">Return&nbsp;the&nbsp;octal&nbsp;representation&nbsp;of&nbsp;an&nbsp;integer.<br>
 &nbsp;<br>
 &gt;&gt;&gt;&nbsp;<a href="#-oct">oct</a>(342391)<br>
 '0o1234567'</span></dd></dl>
  <dl><dt><a name="-of"><strong>of</strong></a>(
-    _coconut_match_first_arg=&lt;prelude.__coconut__._coconut_Sentinel object at 0x0000019C24D1CBF0&gt;,
+    _coconut_match_first_arg=&lt;prelude.__coconut__._coconut_Sentinel object at 0x000001D320578F50&gt;,
     *_coconut_match_args,
     **_coconut_match_kwargs
 )</dt><dd><span class="code">of&nbsp;=&nbsp;($)<br>
@@ -221,15 +235,15 @@ trailing&nbsp;newline&nbsp;before&nbsp;reading&nbsp;input.<br>
 &nbsp;<br>
 If&nbsp;the&nbsp;user&nbsp;hits&nbsp;EOF&nbsp;(*nix:&nbsp;Ctrl-D,&nbsp;Windows:&nbsp;Ctrl-Z+Return),&nbsp;raise&nbsp;EOFError.<br>
 On&nbsp;*nix&nbsp;systems,&nbsp;readline&nbsp;is&nbsp;used&nbsp;if&nbsp;available.</span></dd></dl>
- <dl><dt><a name="-py_max"><strong>py_max</strong></a> = max(...)</dt><dd><span class="code">max(iterable,&nbsp;*[,&nbsp;default=obj,&nbsp;key=func])&nbsp;-&gt;&nbsp;value<br>
-max(arg1,&nbsp;arg2,&nbsp;*args,&nbsp;*[,&nbsp;key=func])&nbsp;-&gt;&nbsp;value<br>
+ <dl><dt><a name="-py_max"><strong>py_max</strong></a> = max(...)</dt><dd><span class="code"><a href="#-max">max</a>(iterable,&nbsp;*[,&nbsp;default=obj,&nbsp;key=func])&nbsp;-&gt;&nbsp;value<br>
+<a href="#-max">max</a>(arg1,&nbsp;arg2,&nbsp;*args,&nbsp;*[,&nbsp;key=func])&nbsp;-&gt;&nbsp;value<br>
 &nbsp;<br>
 With&nbsp;a&nbsp;single&nbsp;iterable&nbsp;argument,&nbsp;return&nbsp;its&nbsp;biggest&nbsp;item.&nbsp;The<br>
 default&nbsp;keyword-only&nbsp;argument&nbsp;specifies&nbsp;an&nbsp;object&nbsp;to&nbsp;return&nbsp;if<br>
 the&nbsp;provided&nbsp;iterable&nbsp;is&nbsp;empty.<br>
 With&nbsp;two&nbsp;or&nbsp;more&nbsp;positional&nbsp;arguments,&nbsp;return&nbsp;the&nbsp;largest&nbsp;argument.</span></dd></dl>
- <dl><dt><a name="-py_min"><strong>py_min</strong></a> = min(...)</dt><dd><span class="code">min(iterable,&nbsp;*[,&nbsp;default=obj,&nbsp;key=func])&nbsp;-&gt;&nbsp;value<br>
-min(arg1,&nbsp;arg2,&nbsp;*args,&nbsp;*[,&nbsp;key=func])&nbsp;-&gt;&nbsp;value<br>
+ <dl><dt><a name="-py_min"><strong>py_min</strong></a> = min(...)</dt><dd><span class="code"><a href="#-min">min</a>(iterable,&nbsp;*[,&nbsp;default=obj,&nbsp;key=func])&nbsp;-&gt;&nbsp;value<br>
+<a href="#-min">min</a>(arg1,&nbsp;arg2,&nbsp;*args,&nbsp;*[,&nbsp;key=func])&nbsp;-&gt;&nbsp;value<br>
 &nbsp;<br>
 With&nbsp;a&nbsp;single&nbsp;iterable&nbsp;argument,&nbsp;return&nbsp;its&nbsp;smallest&nbsp;item.&nbsp;The<br>
 default&nbsp;keyword-only&nbsp;argument&nbsp;specifies&nbsp;an&nbsp;object&nbsp;to&nbsp;return&nbsp;if<br>
@@ -394,6 +408,6 @@ For&nbsp;many&nbsp;object&nbsp;types,&nbsp;including&nbsp;most&nbsp;builtins,&nb
 <strong>Tco</strong> = +Tco<br>
 <strong>Tcontra</strong> = -Tcontra<br>
 <strong>Td</strong> = ~Td<br>
-<strong>__annotations__</strong> = {'bot': 'T.Any'}<br>
+<strong>__annotations__</strong> = {'bot': typing.Any}<br>
 <strong>bot</strong> = Ellipsis</td></tr></table>
 </body></html>

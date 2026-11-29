@@ -42,6 +42,7 @@ _print: -> T.Any = print
 _cycle: -> T.Any = cycle  # type: ignore
 _ceil: -> T.Any = _math.ceil
 _floor: -> T.Any = _math.floor
+_iterate: -> T.Any = iterate
 
 
 
@@ -999,9 +1000,8 @@ def scanr1(func: (Ta, Ta) -> Ta, xs: Ta[]) -> Ta$[] =
     scan(func, reversed(xs))$[::-1]
 
 ### Infinite lists:
-@recursive_generator
-def \iterate(func: Ta -> Ta, x: Ta) -> Ta$[] =
-    [x] :: iterate(func, func(x))
+\iterate: ((Ta -> Ta), Ta) -> Ta$[]
+\iterate = _iterate
 
 @recursive_generator
 def repeat(x: Ta) -> Ta$[] =
