@@ -1,0 +1,111 @@
+"""
+Data.Maybe: the Maybe type and operations on it.
+"""
+
+import typing as T
+
+from prelude.base.types import (
+    Maybe,
+    Nothing,
+    Just,
+    nothing,
+    maybe,
+    error,
+)  # NOQA (re-exported)
+
+
+def isJust(m: Maybe[T.Any]) -> bool =
+    """
+    isJust :: Maybe a -> Bool
+    """
+    m `isinstance` Just
+
+
+def isNothing(m: Maybe[T.Any]) -> bool =
+    """
+    isNothing :: Maybe a -> Bool
+    """
+    m `isinstance` Nothing
+
+
+def fromJust[A](m: Maybe[A]) -> A:
+    """
+    fromJust :: Maybe a -> a
+    -- raises ErrorCall on Nothing
+    """
+    match Just(x) in m:
+        return x
+    return error("Maybe.fromJust: Nothing")
+
+
+def fromMaybe[A](default: A, m: Maybe[A]) -> A =
+    """
+    fromMaybe :: a -> Maybe a -> a
+    """
+    maybe(default, x => x, m)
+
+
+def maybeToList[A](m: Maybe[A]) -> list[A] =
+    """
+    maybeToList :: Maybe a -> [a]
+    """
+    list(m)
+
+
+def listToMaybe[A](xs: T.Iterable[A]) -> Maybe[A] =
+    """
+    listToMaybe :: [a] -> Maybe a
+    -- lazy: only forces the first element
+    """
+    next(iter(xs) |> map$(Just), nothing)
+
+
+def catMaybes[A](ms: T.Iterable[Maybe[A]]) -> T.Iterator[A] =
+    """
+    catMaybes :: [Maybe a] -> [a]
+    -- lazy
+    """
+    (x for Just(x) in ms)
+
+
+def mapMaybe[A, B](func: A -> Maybe[B], xs: T.Iterable[A]) -> T.Iterator[B] =
+    """
+    mapMaybe :: (a -> Maybe b) -> [a] -> [b]
+    -- lazy
+    """
+    xs |> map$(func) |> catMaybes
+
+
+def toMaybe[A](x: A?) -> Maybe[A] =
+    """
+    toMaybe :: Optional a -> Maybe a
+    -- converts a Python None-able value into a Maybe (not in Haskell)
+    """
+    nothing if x is None else Just(x)
+
+
+def fromMaybeNone[A](m: Maybe[A]) -> A? =
+    """
+    fromMaybeNone :: Maybe a -> Optional a
+    -- converts a Maybe into a Python None-able value (not in Haskell)
+    """
+    maybe(None, x => x, m)
+
+
+__all__ = [
+    "Maybe",
+    "Nothing",
+    "Just",
+    "nothing",
+    "maybe",
+    "isJust",
+    "isNothing",
+    "fromJust",
+    "fromMaybe",
+    "maybeToList",
+    "listToMaybe",
+    "catMaybes",
+    "mapMaybe",
+    "toMaybe",
+    "fromMaybeNone",
+]

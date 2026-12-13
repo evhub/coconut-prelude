@@ -1,0 +1,667 @@
+"""
+The core type class machinery of coconut-prelude.
+
+Haskell's type classes are implemented as functions that dispatch on magic
+methods, falling back on sensible default instances for Python's built-in
+types. To make a type an instance of a class, define the corresponding magic
+methods on it:
+
+    Functor       __fmap__(self, func)            (Coconut's own fmap protocol)
+    Applicative   __pure__(x) [static], __ap__(self, other) [optional]
+    Monad         __bind__(self, func) or __join__(self)
+    MonadFail     __fail__(msg) [static]
+    Semigroup     __mappend__(self, other)
+    Monoid        __mempty__() [static]
+    Alternative   __empty__() [static], __alt__(self, other)
+    Foldable      __toList__(self) [optional; defaults to __iter__]
+    Traversable   __traverse__(self, func)
+
+Haskell's return-type polymorphism (pure, return_, fail, mempty, empty) is
+implemented with placeholder values (instances of Polymorphic) that become
+values of the right type as soon as they meet a value of that type (see
+asTypeOf). For example, mappend(Just([1]), mempty) == Just([1]) and
+Just(1) `bind` (x => pure(x + 1)) == Just(2).
+"""
+
+import typing as T
+from collections.abc import (
+    Iterable as _Iterable,
+    Iterator as _Iterator,
+    Mapping as _Mapping,
+)
+
+
+# Coconut's built-in fmap, before we shadow it
+_builtin_fmap: T.Any = fmap
+
+
+# Bottom:
+bot: T.Any = T.cast(T.Any, ...)
+
+
+# Placeholders for return-type polymorphism:
+
+
+class Polymorphic:
+    """
+    Base class of the placeholder values pure(x), fail(msg), mempty, and
+    empty, whose concrete type is decided by the values they are combined with.
+    """
+    __slots__ = ()
+
+    def resolve_as(self, example: T.Any) -> T.Any:
+        """Convert this placeholder into a value of the same type as example."""
+        raise NotImplementedError
+
+
+def _type_of(example: T.Any) -> type =
+    example if example `isinstance` type else type(example)
+
+
+def _is_plain_tuple(example: T.Any) -> bool =
+    _type_of(example) is tuple
+
+
+def _is_function(obj: T.Any) -> bool =
+    """Whether obj should get the function (reader) instances."""
+    callable(obj) and not obj `isinstance` (_Iterable, Polymorphic)
+
+
+def rebuild(example: T.Any, items: T.Iterable[T.Any]) -> T.Any:
+    """Build a container like example (an instance or a type) holding items."""
+    cls = _type_of(example)
+    if issubclass(cls, str):
+        return "".join(items)
+    if issubclass(cls, bytearray):
+        return bytearray(items)
+    if issubclass(cls, bytes):
+        return bytes(items)
+    if issubclass(cls, range):
+        return list(items)
+    if issubclass(cls, _Mapping):
+        return cls(items)  # type: ignore
+    if issubclass(cls, _Iterator) or not issubclass(cls, _Iterable):
+        return iter(tuple(items))
+    return makedata(cls, *items, fallback_to_init=True)
+
+
+def _no_instance(cls_name: str, example: T.Any) -> T.NoReturn:
+    raise TypeError("no " + cls_name + " instance for " + repr(_type_of(example)))
+
+
+def pure_as(x: T.Any, example: T.Any) -> T.Any:
+    """Implementation of pure(x) at the type of example."""
+    if example `hasattr` "__pure__":
+        return example.__pure__(x)
+    if _is_function(example) and not example `isinstance` type:
+        return const(x)
+    if example `isinstance` _Iterable or _type_of(example) `issubclass` _Iterable:
+        return rebuild(example, (x,))
+    _no_instance("Applicative", example)
+
+
+def fail_as(msg: str, example: T.Any) -> T.Any:
+    """Implementation of fail(msg) at the type of example."""
+    if example `hasattr` "__fail__":
+        return example.__fail__(msg)
+    if example `isinstance` _Iterable or _type_of(example) `issubclass` _Iterable:
+        return rebuild(example, ())
+    raise ValueError(msg)
+
+
+def mempty_as(example: T.Any) -> T.Any:
+    """Implementation of mempty at the type of example."""
+    if example `hasattr` "__mempty__":
+        return example.__mempty__()
+    if example is None or example is type(None):
+        return None
+    if _is_plain_tuple(example) and not example `isinstance` type:
+        return tuple(mempty_as(x) for x in example)
+    if _is_function(example) and not example `isinstance` type:
+        return const(mempty)
+    if issubclass(_type_of(example), (bool, int, float, complex)):
+        raise TypeError(
+            "numbers have multiple Monoid instances; use Sum, Product, Min, Max, Any, or All from prelude.Data.Monoid"
+        )
+    if example `isinstance` _Iterable or _type_of(example) `issubclass` _Iterable:
+        return rebuild(example, ())
+    _no_instance("Monoid", example)
+
+
+def empty_as(example: T.Any) -> T.Any:
+    """Implementation of empty (the Alternative identity) at the type of example."""
+    if example `hasattr` "__empty__":
+        return example.__empty__()
+    if example `isinstance` _Iterable or _type_of(example) `issubclass` _Iterable:
+        return rebuild(example, ())
+    _no_instance("Alternative", example)
+
+
+data Pure(val) from Polymorphic:
+    """
+    pure(x) before it knows what Applicative it's in;
+    resolved using the __pure__ method (see asTypeOf)
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any =
+        pure_as(self.val, example)
+
+    def __fmap__(self, func: T.Any) -> T.Any =
+        Pure(func(self.val))
+
+    def __bind__(self, func: T.Any) -> T.Any =
+        func(self.val)
+
+    def __call__(self, *args: T.Any, **kwargs: T.Any) -> T.Any =
+        """pure in the function (reader) Applicative ignores its argument"""
+        self.val
+
+    def __repr__(self) -> str =
+        "pure(" + repr(self.val) + ")"
+
+
+data Fail(msg) from Polymorphic:
+    """
+    fail(msg) before it knows what MonadFail it's in;
+    resolved using the __fail__ method (see asTypeOf)
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any =
+        fail_as(self.msg, example)
+
+    def __bool__(self) -> bool = False
+
+    def __fmap__(self, func: T.Any) -> T.Any = self
+
+    def __bind__(self, func: T.Any) -> T.Any = self
+
+    def __toList__(self) -> T.Iterable[T.Any] = ()
+
+    def __repr__(self) -> str =
+        "fail(" + repr(self.msg) + ")"
+
+
+data Mempty() from Polymorphic:
+    """
+    mempty before it knows what Monoid it's in;
+    resolved using the __mempty__ method (see asTypeOf)
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any =
+        mempty_as(example)
+
+    def __mappend__(self, other: T.Any) -> T.Any = other
+
+    def __repr__(self) -> str = "mempty"
+
+
+data Empty() from Polymorphic:
+    """
+    empty before it knows what Alternative it's in;
+    resolved using the __empty__ method (see asTypeOf)
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any =
+        empty_as(example)
+
+    def __fmap__(self, func: T.Any) -> T.Any = self
+
+    def __bind__(self, func: T.Any) -> T.Any = self
+
+    def __alt__(self, other: T.Any) -> T.Any = other
+
+    def __repr__(self) -> str = "empty"
+
+
+#: mempty :: Monoid a => a
+mempty: T.Any = Mempty()
+
+#: empty :: Alternative f => f a
+empty: T.Any = Empty()
+
+
+def pure(x: T.Any) -> T.Any =
+    """
+    pure :: Applicative f => a -> f a
+    -- pure is overridden by the __pure__ method;
+    --  until it meets a value of a concrete Applicative,
+    --  pure(x) is a placeholder that acts like any Applicative
+    """
+    Pure(x)
+
+
+return_ = pure
+
+
+def fail(msg: str) -> T.Any =
+    """
+    fail :: MonadFail m => String -> m a
+    -- fail is overridden by the __fail__ method
+    """
+    Fail(msg)
+
+
+_RESOLUTION_LIMIT = 8
+
+
+def _resolve(x: T.Any, y: T.Any, depth: int = 0) -> T.Any:
+    if depth < _RESOLUTION_LIMIT and x `isinstance` Polymorphic and not y `isinstance` Polymorphic:
+        return _resolve(x.resolve_as(y), y, depth + 1)
+    return x
+
+
+def asTypeOf[A](x: A, y: A) -> A =
+    """
+    asTypeOf :: a -> a -> a
+    -- asTypeOf(x, y) is x, but with the placeholders pure(...), fail(...),
+    --  mempty, and empty resolved to the type of y
+    """
+    _resolve(x, y)
+
+
+# Functor:
+
+
+class SupportsFmap[F, R](T.Protocol):
+    """Anything with an __fmap__ method."""
+    def __fmap__(self, func: F) -> R = bot
+
+
+def _fmap(func: T.Any, obj: T.Any) -> T.Any = (
+    func .. obj if not obj `hasattr` "__fmap__" and _is_function(obj)
+    else _builtin_fmap(func, obj)
+)
+
+
+case def \fmap[A, B, R]:
+    """
+    fmap :: Functor f => (a -> b) -> f a -> f b
+    -- fmap is overridden by the __fmap__ method; it extends Coconut's
+    --  built-in fmap with the function instance, where fmap is composition
+    """
+    type(func: A -> B, obj: SupportsFmap[A -> B, R]) -> R
+    type(func: A -> B, obj: A[]) -> B[]
+    type(func: str -> str, obj: str) -> str
+    type(func: A -> B, obj: T.Tuple[A, ...]) -> T.Tuple[B, ...]
+    type(func: A -> B, obj: A$[]) -> B$[]
+    type(func: A -> B, obj: (...) -> A) -> (...) -> B
+    type(func: T.Any, obj: T.Any) -> T.Any
+    case(func, obj) = _fmap(func, obj)
+
+
+def fmapConst(x: T.Any, obj: T.Any) -> T.Any =
+    """
+    fmapConst :: Functor f => a -> f b -> f a
+    fmapConst = (<$)
+    """
+    fmap(const(x), obj)
+
+
+def fmapFlipped(obj: T.Any, func: T.Any) -> T.Any =
+    """
+    import Data.Functor
+    fmapFlipped :: Functor f => f a -> (a -> b) -> f b
+    fmapFlipped = (<&>)
+    """
+    fmap(func, obj)
+
+
+def fmapConstFlipped(obj: T.Any, x: T.Any) -> T.Any =
+    """
+    import Data.Functor
+    fmapConstFlipped :: Functor f => f a -> b -> f b
+    fmapConstFlipped = ($>)
+    """
+    fmapConst(x, obj)
+
+
+def void(obj: T.Any) -> T.Any =
+    """
+    import Data.Functor
+    void :: Functor f => f a -> f ()
+    """
+    fmapConst((), obj)
+
+
+# Applicative:
+
+
+def ap(fs: T.Any, xs: T.Any) -> T.Any:
+    """
+    ap :: Applicative f => f (a -> b) -> f a -> f b
+    ap = (<*>)
+    -- ap is overridden by the __ap__ method;
+    --  the default implementation uses bind and fmap
+    """
+    resolved_fs = fs `asTypeOf` xs
+    resolved_xs = xs `asTypeOf` resolved_fs
+    if resolved_fs `hasattr` "__ap__":
+        return resolved_fs.__ap__(resolved_xs)
+    return resolved_fs `bind` (f => fmap(f, resolved_xs))
+
+
+def liftA[A, B](func: A -> B, xs: T.Any) -> T.Any =
+    """
+    liftA :: Applicative f => (a -> b) -> f a -> f b
+    """
+    fmap(func, xs)
+
+
+def liftA2[A, B, C](func: (A, B) -> C, xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    liftA2 :: Applicative f => (a -> b -> c) -> f a -> f b -> f c
+    -- func should be a two-argument (uncurried) function
+    """
+    fmap(func$, xs) `ap` ys
+
+
+def liftA3[A, B, C, D](func: (A, B, C) -> D, xs: T.Any, ys: T.Any, zs: T.Any) -> T.Any =
+    """
+    liftA3 :: Applicative f => (a -> b -> c -> d) -> f a -> f b -> f c -> f d
+    """
+    fmap(x => y => z => func(x, y, z), xs) `ap` ys `ap` zs
+
+
+def seqAr(xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    seqAr :: Applicative f => f a -> f b -> f b
+    seqAr = (*>)
+    """
+    liftA2((_, y) => y, xs, ys)
+
+
+def seqAl(xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    seqAl :: Applicative f => f a -> f b -> f a
+    seqAl = (<*)
+    """
+    liftA2((x, _) => x, xs, ys)
+
+
+def _apply_to(x: T.Any, f: T.Any) -> T.Any = f(x)
+
+
+def apFlipped(xs: T.Any, fs: T.Any) -> T.Any =
+    """
+    apFlipped :: Applicative f => f a -> f (a -> b) -> f b
+    apFlipped = (<**>)
+    """
+    liftA2(_apply_to, xs, fs)
+
+
+# Monad:
+
+
+class SupportsBind[F, R](T.Protocol):
+    """Anything with a __bind__ method."""
+    def __bind__(self, func: F) -> R = bot
+
+
+def _flat_items(m: T.Any, func: T.Any) -> T.Iterator[T.Any] =
+    (y for x in m for y in (func(x) `asTypeOf` m) |> _foldable_items)
+
+
+def _foldable_items(xs: T.Any) -> T.Iterable[T.Any] =
+    xs.__toList__() if xs `hasattr` "__toList__" else xs
+
+
+def _bind(m: T.Any, func: T.Any) -> T.Any:
+    if m `isinstance` (Pure, Fail, Empty):
+        return m.__bind__(func)
+    resolving_func = x => func(x) `asTypeOf` m
+    if m `hasattr` "__bind__":
+        return m.__bind__(resolving_func)
+    if m `hasattr` "__join__":
+        return _builtin_fmap(resolving_func, m).__join__()
+    if _is_function(m):
+        return r => func(m(r))(r)
+    if m `isinstance` _Iterator:
+        return _flat_items(m, func)
+    if m `isinstance` _Iterable:
+        return rebuild(m, _flat_items(m, func))
+    _no_instance("Monad", m)
+
+
+case def bind[A, B, R]:
+    """
+    bind :: Monad m => m a -> (a -> m b) -> m b
+    bind = (>>=)
+    -- bind is overridden by the __bind__ method (or, alternatively, by
+    --  defining __join__ and __fmap__); the default instances are those
+    --  for lists (and other iterables) and functions
+    """
+    type(m: SupportsBind[A -> B, R], func: A -> B) -> R
+    type(m: A[], func: A -> B[]) -> B[]
+    type(m: T.Tuple[A, ...], func: A -> T.Tuple[B, ...]) -> T.Tuple[B, ...]
+    type(m: T.Any, func: T.Any) -> T.Any
+    case(m, func) = _bind(m, func)
+
+
+def bindFrom(func: T.Any, m: T.Any) -> T.Any =
+    """
+    bindFrom :: Monad m => (a -> m b) -> m a -> m b
+    bindFrom = (=<<)
+    """
+    m `bind` func
+
+
+def seqM(m1: T.Any, m2: T.Any) -> T.Any =
+    """
+    seqM :: Monad m => m a -> m b -> m b
+    seqM = (>>)
+    """
+    m1 `bind` (_ => m2)
+
+
+def join(mm: T.Any) -> T.Any =
+    """
+    join :: Monad m => m (m a) -> m a
+    -- join is overridden by the __join__ method, if there is one,
+    --  and is otherwise bind(mm, id)
+    """
+    mm.__join__() if mm `hasattr` "__join__" and not mm `hasattr` "__bind__" else mm `bind` ident
+
+
+def kleisli(f: T.Any, g: T.Any) -> T.Callable[..., T.Any] =
+    """
+    kleisli :: Monad m => (a -> m b) -> (b -> m c) -> a -> m c
+    kleisli = (>=>)
+    """
+    (*args, **kwargs) => f(*args, **kwargs) `bind` g
+
+
+def kleisliFrom(g: T.Any, f: T.Any) -> T.Callable[..., T.Any] =
+    """
+    kleisliFrom :: Monad m => (b -> m c) -> (a -> m b) -> a -> m c
+    kleisliFrom = (<=<)
+    """
+    kleisli(f, g)
+
+
+def liftM[A, B](func: A -> B, m: T.Any) -> T.Any =
+    """
+    liftM :: Monad m => (a1 -> r) -> m a1 -> m r
+    """
+    m `bind` (x => pure(func(x)))
+
+
+def liftM2[A, B, C](func: (A, B) -> C, m1: T.Any, m2: T.Any) -> T.Any =
+    """
+    liftM2 :: Monad m => (a1 -> a2 -> r) -> m a1 -> m a2 -> m r
+    """
+    m1 `bind` (x => m2 `bind` (y => pure(func(x, y))))
+
+
+# Semigroup and Monoid:
+
+
+def _mappend(x: T.Any, y: T.Any) -> T.Any:
+    if x `isinstance` Mempty:
+        return y
+    if y `isinstance` Mempty:
+        return x
+    rx = x `asTypeOf` y
+    ry = y `asTypeOf` rx
+    if rx `hasattr` "__mappend__":
+        return rx.__mappend__(ry)
+    if rx is None:
+        return None
+    if _is_plain_tuple(rx):
+        if len(rx) != len(ry):
+            raise TypeError("mappend: tuples must have the same length")
+        return tuple(_mappend(a, b) for a, b in zip(rx, ry))
+    if rx `isinstance` (bool, int, float, complex):
+        raise TypeError(
+            "numbers have multiple Semigroup instances; use Sum, Product, Min, Max, Any, or All from prelude.Data.Monoid"
+        )
+    if rx `isinstance` (str, bytes, list):
+        return rx + ry
+    if rx `isinstance` (set, frozenset):
+        return rx | ry
+    if rx `isinstance` _Mapping:
+        return rebuild(rx, (|ry.items(), rx.items()|) |> flatten)
+    if _is_function(rx):
+        return (*args, **kwargs) => _mappend(rx(*args, **kwargs), ry(*args, **kwargs))
+    if rx `isinstance` _Iterator:
+        return rx :: ry
+    if rx `isinstance` _Iterable:
+        return rebuild(rx, rx :: ry)
+    _no_instance("Semigroup", rx)
+
+
+def mappend[A](x: A, y: A) -> A =
+    """
+    mappend :: Semigroup a => a -> a -> a
+    mappend = (<>)
+    -- mappend is overridden by the __mappend__ method (and mempty by the
+    --  __mempty__ method); the default instances are concatenation for
+    --  sequences, union for sets, left-biased union for mappings,
+    --  componentwise for tuples, and pointwise for functions
+    """
+    _mappend(x, y)
+
+
+def mconcat[A](xs: A$[]) -> A =
+    """
+    mconcat :: Monoid a => [a] -> a
+    """
+    reversed(tuple(xs)) |> reduce$((acc, x) => mappend(x, acc), ?, mempty)
+
+
+def sconcat[A](xs: A$[]) -> A =
+    """
+    sconcat :: Semigroup a => NonEmpty a -> a
+    """
+    reduce(mappend, xs)
+
+
+def stimes[A](n: int, x: A) -> A:
+    """
+    stimes :: (Integral b, Semigroup a) => b -> a -> a
+    """
+    if n <= 0:
+        raise ValueError("stimes: positive multiplier expected")
+    return (x,) * n |> sconcat
+
+
+# Alternative and MonadPlus:
+
+
+def alt(x: T.Any, y: T.Any) -> T.Any:
+    """
+    alt :: Alternative f => f a -> f a -> f a
+    alt = (<|>)
+    -- alt is overridden by the __alt__ method (and empty by the
+    --  __empty__ method); the default instance is concatenation
+    """
+    if x `isinstance` Empty:
+        return y
+    if y `isinstance` Empty:
+        return x
+    rx = x `asTypeOf` y
+    ry = y `asTypeOf` rx
+    if rx `hasattr` "__alt__":
+        return rx.__alt__(ry)
+    if rx `isinstance` (Fail, Empty):
+        return ry
+    if rx `isinstance` (str, bytes, list, tuple):
+        return rx + ry
+    if rx `isinstance` _Iterator:
+        return rx :: ry
+    if rx `isinstance` _Iterable:
+        return rebuild(rx, rx :: ry)
+    _no_instance("Alternative", rx)
+
+
+mplus = alt
+
+#: mzero :: MonadPlus m => m a
+mzero: T.Any = empty
+
+
+def guard(cond: bool) -> T.Any =
+    """
+    guard :: Alternative f => Bool -> f ()
+    """
+    pure(()) if cond else empty
+
+
+def optional(xs: T.Any) -> T.Any:
+    """
+    import Control.Applicative
+    optional :: Alternative f => f a -> f (Maybe a)
+    """
+    from prelude.base.types import Just, nothing
+    return fmap(Just, xs) `alt` pure(nothing)
+
+
+__all__ = [
+    "bot",
+    "Polymorphic",
+    "Pure",
+    "Fail",
+    "Mempty",
+    "Empty",
+    "rebuild",
+    "pure_as",
+    "fail_as",
+    "mempty_as",
+    "empty_as",
+    "mempty",
+    "empty",
+    "pure",
+    "return_",
+    "fail",
+    "asTypeOf",
+    "SupportsFmap",
+    "fmap",
+    "fmapConst",
+    "fmapFlipped",
+    "fmapConstFlipped",
+    "void",
+    "ap",
+    "liftA",
+    "liftA2",
+    "liftA3",
+    "seqAr",
+    "seqAl",
+    "apFlipped",
+    "SupportsBind",
+    "bind",
+    "bindFrom",
+    "seqM",
+    "join",
+    "kleisli",
+    "kleisliFrom",
+    "liftM",
+    "liftM2",
+    "mappend",
+    "mconcat",
+    "sconcat",
+    "stimes",
+    "alt",
+    "mplus",
+    "mzero",
+    "guard",
+    "optional",
+]

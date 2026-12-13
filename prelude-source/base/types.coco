@@ -1,0 +1,411 @@
+"""
+Haskell's basic data types (Bool, Maybe, Either, Ordering, tuples),
+the Eq and Ord type classes, and basic combinators.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    bot,
+    \fmap,
+    pure,
+    mappend,
+)
+from prelude.util import deriving
+
+
+# Bool:
+
+Bool = bool
+
+
+def not_(x: bool) -> bool =
+    """
+    not_ :: Bool -> Bool
+    not_ = not
+    """
+    not x
+
+
+#: otherwise :: Bool
+otherwise: bool = True
+
+
+# Eq and Ord:
+
+
+class Eq(T.Protocol):
+    """
+    class Eq a where
+        (==), (/=) :: a -> a -> Bool
+    -- Eq is just Python's __eq__ and __ne__
+    """
+    def __eq__(self, other: T.Any, /) -> bool = bot
+
+
+class Ord(Eq, T.Protocol):
+    """
+    class Eq a => Ord a where
+        compare :: a -> a -> Ordering
+        (<), (<=), (>), (>=) :: a -> a -> Bool
+        max, min :: a -> a -> a
+    -- Ord is just Python's __lt__, __le__, __gt__, and __ge__
+    """
+    def __lt__(self, other: T.Any, /) -> bool = bot
+    def __le__(self, other: T.Any, /) -> bool = bot
+    def __gt__(self, other: T.Any, /) -> bool = bot
+    def __ge__(self, other: T.Any, /) -> bool = bot
+
+
+# Ordering:
+
+
+case data Ordering:
+    """
+    data Ordering = LT | EQ | GT
+        deriving (Eq, Ord, Enum, Bounded, Show, Read)
+    -- the canonical instances are lt, eq, and gt
+    """
+    case LT():
+        def __bool__(self) -> bool = True
+    case EQ()
+    case GT():
+        def __bool__(self) -> bool = True
+
+    @staticmethod
+    def __mempty__() -> Ordering = EQ()
+
+    def __mappend__(self, other: Ordering) -> Ordering =
+        other if self `isinstance` EQ else self  # type: ignore
+
+
+deriving(Ord, "Enum", "Bounded", "Read")(Ordering)
+
+lt: Ordering = LT()
+eq: Ordering = EQ()
+gt: Ordering = GT()
+
+
+case def compare[A <: Ord]:
+    """
+    compare :: Ord a => a -> a -> Ordering
+    """
+    type(x: A, y: A) -> Ordering
+    case(x, y if x == y) = eq
+    case(x, y if x < y) = lt
+    case(_, _) = gt
+
+
+def \max[A <: Ord](x: A, y: A) -> A =
+    """
+    max :: Ord a => a -> a -> a
+    -- unlike Python's max, max takes exactly two arguments
+    --  (see maximum for the maximum of a Foldable)
+    """
+    y if x <= y else x
+
+
+def \min[A <: Ord](x: A, y: A) -> A =
+    """
+    min :: Ord a => a -> a -> a
+    -- unlike Python's min, min takes exactly two arguments
+    --  (see minimum for the minimum of a Foldable)
+    """
+    x if x <= y else y
+
+
+# Maybe:
+
+
+case data Maybe[A]:
+    """
+    data Maybe a = Nothing | Just a
+        deriving (Eq, Ord, Show, Read)
+    -- the canonical instance of Nothing is nothing
+    """
+    case Nothing()
+    case Just(x: A)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Maybe[T.Any] = Just(x)
+
+    @staticmethod
+    def __fail__(msg: str) -> Maybe[T.Any] = Nothing()
+
+    @staticmethod
+    def __mempty__() -> Maybe[T.Any] = Nothing()
+
+    @staticmethod
+    def __empty__() -> Maybe[T.Any] = Nothing()
+
+    def __fmap__[B](self, func: A -> B) -> Maybe[B] = match self:
+        case Just(x): Just(func(x))
+        case _: Nothing()
+
+    def __bind__[B](self, func: A -> Maybe[B]) -> Maybe[B] = match self:
+        case Just(x): func(x)
+        case _: Nothing()
+
+    def __mappend__(self, other: T.Any) -> Maybe[A] = match (self, other):
+        case (Just(x), Just(y)): Just(mappend(x, y))
+        case (Just(_), _): self  # type: ignore
+        case _: other
+
+    def __alt__(self, other: T.Any) -> Maybe[A] =
+        self if self `isinstance` Just else other  # type: ignore
+
+    def __traverse__(self, func: T.Any) -> T.Any = match self:
+        case Just(x): fmap(Just, func(x))
+        case _: pure(self)
+
+
+deriving(Ord, "Read")(Maybe)
+
+nothing: Maybe[T.Any] = Nothing()
+
+
+case def maybe[A, B]:
+    """
+    maybe :: b -> (a -> b) -> Maybe a -> b
+    """
+    type(default: B, func: A -> B, m: Maybe[A]) -> B
+    case(default, _, Nothing()) = default
+    case(_, func, Just(x)) = func(x)
+
+
+# Either:
+
+
+case data Either[L, R]:
+    """
+    data Either a b = Left a | Right b
+        deriving (Eq, Ord, Show, Read)
+    """
+    case Left(x: L):
+        def __bool__(self) -> bool = False
+
+        def __toList__(self) -> T.Tuple[()] = ()
+
+    case Right(x: R)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Either[T.Any, T.Any] = Right(x)
+
+    @staticmethod
+    def __fail__(msg: str) -> Either[T.Any, T.Any] = Left(msg)
+
+    def __fmap__[B](self, func: R -> B) -> Either[L, B] = match self:
+        case Right(x): Right(func(x))
+        case _: self  # type: ignore
+
+    def __bind__[B](self, func: R -> Either[L, B]) -> Either[L, B] = match self:
+        case Right(x): func(x)
+        case _: self  # type: ignore
+
+    def __mappend__(self, other: T.Any) -> Either[L, R] =
+        other if self `isinstance` Left else self  # type: ignore
+
+    __alt__ = __mappend__
+
+    def __traverse__(self, func: T.Any) -> T.Any = match self:
+        case Right(x): fmap(Right, func(x))
+        case _: pure(self)
+
+
+deriving(Ord, "Read")(Either)
+
+
+case def either[A, B, C]:
+    """
+    either :: (a -> c) -> (b -> c) -> Either a b -> c
+    """
+    type(left_func: A -> C, right_func: B -> C, e: Either[A, B]) -> C
+    case(left_func, _, Left(x)) = left_func(x)
+    case(_, right_func, Right(x)) = right_func(x)
+
+
+# Char and String:
+
+Char = str
+String = str
+
+
+# Tuples:
+
+
+def fst[A, B](pair: (A; B)) -> A =
+    """
+    fst :: (a, b) -> a
+    """
+    pair[0]
+
+
+def snd[A, B](pair: (A; B)) -> B =
+    """
+    snd :: (a, b) -> b
+    """
+    pair[1]
+
+
+def curry[A, B, C](func: (A; B) -> C) -> (A, B) -> C =
+    """
+    curry :: ((a, b) -> c) -> a -> b -> c
+    -- curry a function of a pair into a function of two arguments
+    --  (see also curried to curry a Python function Haskell-style)
+    """
+    (x, y) => func((x, y))
+
+
+def uncurry[A, B, C](func: (A, B) -> C) -> (A; B) -> C =
+    """
+    uncurry :: (a -> b -> c) -> (a, b) -> c
+    -- uncurry a function of two arguments into a function of a pair
+    --  (see also uncurried to uncurry a Haskell-style function)
+    """
+    pair => func(*pair)
+
+
+def swap[A, B](pair: (A; B)) -> (B; A) =
+    """
+    import Data.Tuple
+    swap :: (a, b) -> (b, a)
+    """
+    (pair[1], pair[0])
+
+
+# Miscellaneous functions:
+
+
+def \id[A](x: A) -> A =
+    """
+    id :: a -> a
+    """
+    x
+
+
+def dot[A, B, C](f: B -> C, g: A -> B) -> A -> C =
+    """
+    dot :: (b -> c) -> (a -> b) -> a -> c
+    dot = (.)
+    """
+    x => f(g(x))
+
+
+def apply[A, B](func: A -> B, arg: A) -> B =
+    """
+    apply :: (a -> b) -> a -> b
+    apply = ($)
+    -- see of for application that curries like Haskell's
+    """
+    func(arg)
+
+
+def until[A](cond: A -> bool, func: A -> A, x: A) -> A:
+    """
+    until :: (a -> Bool) -> (a -> a) -> a -> a
+    """
+    if cond(x):
+        return x
+    return until(cond, func, func(x))
+
+
+class ErrorCall(Exception):
+    """
+    The exception raised by error and undefined.
+    """
+
+
+def error(msg: str) -> T.NoReturn:
+    """
+    error :: [Char] -> a
+    """
+    raise ErrorCall(msg)
+
+
+def errorWithoutStackTrace(msg: str) -> T.NoReturn:
+    """
+    errorWithoutStackTrace :: [Char] -> a
+    """
+    raise ErrorCall(msg) from None
+
+
+class _Undefined:
+    """
+    undefined :: a
+    -- undefined raises ErrorCall whenever it is used
+    """
+    __slots__ = ()
+
+    def __repr__(self) -> str = "undefined"
+
+    def _raise(self, *args: T.Any, **kwargs: T.Any) -> T.NoReturn:
+        raise ErrorCall("Prelude.undefined")
+
+    __call__ = __bool__ = __eq__ = __hash__ = __iter__ = __len__ = __getitem__ = _raise
+
+    def __getattr__(self, name: str) -> T.NoReturn:
+        raise ErrorCall("Prelude.undefined")
+
+
+undefined: T.Any = _Undefined()
+
+
+def seq[B](x: object, y: B) -> B =
+    """
+    seq :: a -> b -> b
+    -- seq doesn't need to do anything, since Python is already strict
+    """
+    y
+
+
+def cbv[A, B](func: A -> B, arg: A) -> B =
+    """
+    cbv :: (a -> b) -> a -> b
+    cbv = ($!)
+    """
+    func(arg)
+
+
+__all__ = [
+    "Bool",
+    "not_",
+    "otherwise",
+    "Eq",
+    "Ord",
+    "Ordering",
+    "LT",
+    "EQ",
+    "GT",
+    "lt",
+    "eq",
+    "gt",
+    "compare",
+    "max",
+    "min",
+    "Maybe",
+    "Nothing",
+    "Just",
+    "nothing",
+    "maybe",
+    "Either",
+    "Left",
+    "Right",
+    "either",
+    "Char",
+    "String",
+    "fst",
+    "snd",
+    "curry",
+    "uncurry",
+    "swap",
+    "id",
+    "dot",
+    "apply",
+    "until",
+    "ErrorCall",
+    "error",
+    "errorWithoutStackTrace",
+    "undefined",
+    "seq",
+    "cbv",
+]

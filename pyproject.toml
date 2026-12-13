@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coconut-prelude"
+version = "0.3.0"
+description = "An implementation of Haskell's Prelude and base libraries in Python using Coconut."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Evan Hubinger" }]
+requires-python = ">=3.9"
+dependencies = [
+    # needed only for the type stubs of Coconut's built-ins, so that
+    # Pyright can check code that uses coconut-prelude
+    "coconut",
+]
+keywords = ["haskell", "prelude", "functional", "coconut", "monad"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+dev = ["coconut-develop[watch,pyright]", "pytest"]
+
+[project.urls]
+Homepage = "https://github.com/evhub/coconut-prelude"
+
+[tool.setuptools.packages.find]
+include = ["prelude*"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
+
+[tool.coconut]
+target = "3.9"
+strict = true
+pure = true
+
+[tool.pytest.ini_options]
+testpaths = ["prelude/tests"]
+addopts = "--strict-markers"

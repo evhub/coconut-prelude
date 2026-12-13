@@ -1,0 +1,56 @@
+"""
+Data.Function: simple combinators on functions.
+"""
+
+import typing as T
+
+from prelude.base.types import (
+    \id,
+    dot,
+    apply,
+)  # NOQA (re-exported)
+
+
+def on[A, B, C](op: (B, B) -> C, func: A -> B) -> (A, A) -> C =
+    """
+    on :: (b -> b -> c) -> (a -> b) -> a -> a -> c
+    -- e.g. sortBy(compare `on` fst, xs)
+    """
+    (x, y) => op(func(x), func(y))
+
+
+def fix[A](func: (() -> A) -> A) -> A =
+    """
+    fix :: (a -> a) -> a
+    -- since Python is strict, func receives a thunk for its own result;
+    --  e.g. fix(rec => n => 1 if n == 0 else n * rec()(n - 1))(5) == 120
+    """
+    func(() => fix(func))
+
+
+def applyWhen[A](cond: bool, func: A -> A, x: A) -> A =
+    """
+    applyWhen :: Bool -> (a -> a) -> a -> a
+    """
+    func(x) if cond else x
+
+
+def amp[A, B](x: A, func: A -> B) -> B =
+    """
+    (&) :: a -> (a -> b) -> b
+    -- reverse application; in Coconut, just use x |> func
+    """
+    func(x)
+
+
+__all__ = [
+    "id",
+    "const",
+    "dot",
+    "flip",
+    "apply",
+    "on",
+    "fix",
+    "applyWhen",
+    "amp",
+]

@@ -1,0 +1,100 @@
+"""
+Haskell's operators, as Coconut custom operators. Haskell operators that
+clash with Python's are renamed: ($) is $$, (>>=) is >>>=, (>>) is >>>,
+(=<<) is =<<<, and (%) is %%. To use them, import them with e.g.
+    from prelude import operator <$>
+"""
+
+from prelude.base.classes import (
+    \fmap,
+    fmapConst,
+    fmapFlipped,
+    fmapConstFlipped,
+    ap,
+    seqAr,
+    seqAl,
+    apFlipped,
+    bind,
+    seqM,
+    bindFrom,
+    kleisli,
+    kleisliFrom,
+    mappend,
+    alt,
+)
+from prelude.base.types import apply, cbv
+from prelude.base.num import over, fracPower
+from prelude.Data.List import chain, at, atMaybe
+
+
+operator $$  # apply ($)
+operator $!  # cbv ($!)
+operator %%  # over (%)
+operator <$>  # fmap
+operator <$  # fmapConst
+operator $>  # fmapConstFlipped
+operator <&>  # fmapFlipped
+operator <*>  # ap
+operator *>  # seqAr
+operator <*  # seqAl
+operator <**>  # apFlipped
+operator >>>=  # bind (>>=)
+operator >>>  # seqM (>>)
+operator =<<<  # bindFrom (=<<)
+operator >=>  # kleisli
+operator <=<  # kleisliFrom
+operator <>  # mappend
+operator <|>  # alt
+operator ++  # chain
+operator !!  # at
+operator !?  # atMaybe
+operator ^^  # fracPower
+
+($$) = apply
+($!) = cbv
+(%%) = over
+(<$>) = fmap
+(<$) = fmapConst
+($>) = fmapConstFlipped
+(<&>) = fmapFlipped
+(<*>) = ap
+(*>) = seqAr
+(<*) = seqAl
+(<**>) = apFlipped
+(>>>=) = bind
+(>>>) = seqM
+(=<<<) = bindFrom
+(>=>) = kleisli
+(<=<) = kleisliFrom
+(<>) = mappend
+(<|>) = alt
+(++) = chain
+(!!) = at
+(!?) = atMaybe
+(^^) = fracPower
+
+
+__all__ = [
+    "_coconut_op_U24_U24",
+    "_coconut_op_U24_U21",
+    "_coconut_op_U25_U25",
+    "_coconut_op_U3c_U24_U3e",
+    "_coconut_op_U3c_U24",
+    "_coconut_op_U24_U3e",
+    "_coconut_op_U3c_U26_U3e",
+    "_coconut_op_U3c_U2a_U3e",
+    "_coconut_op_U2a_U3e",
+    "_coconut_op_U3c_U2a",
+    "_coconut_op_U3c_U2a_U2a_U3e",
+    "_coconut_op_U3e_U3e_U3e_U3d",
+    "_coconut_op_U3e_U3e_U3e",
+    "_coconut_op_U3d_U3c_U3c_U3c",
+    "_coconut_op_U3e_U3d_U3e",
+    "_coconut_op_U3c_U3d_U3c",
+    "_coconut_op_U3c_U3e",
+    "_coconut_op_U3c_U7c_U3e",
+    "_coconut_op_U2b_U2b",
+    "_coconut_op_U21_U21",
+    "_coconut_op_U21_U3f",
+    "_coconut_op_U5e_U5e",
+]

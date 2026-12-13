@@ -1,0 +1,39 @@
+"""
+A stack-safe interpreter for monads whose binds are suspended until they're
+run (IO, State, Reader), so that long or infinite chains of binds (as in
+mapM_ over a long list, or forever) don't overflow the stack.
+"""
+
+import typing as T
+
+
+data Bind(m, cont):
+    """The suspended computation m >>= cont."""
+
+
+def drive(
+    m: T.Any,
+    step: (T.Any, T.Any) -> (T.Any; T.Any),
+    state: T.Any,
+    resolve: T.Any -> T.Any,
+    conts: T.Tuple[T.Any, ...] = (),
+) -> (T.Any; T.Any):
+    """
+    Run m, a data type whose only field holds either a Bind or a primitive
+    action. Each primitive is run with step(primitive, state), which returns
+    (result, new_state); resolve converts whatever a continuation returns
+    (which might be a placeholder like pure(x)) into the right monad.
+    Continuations are kept on an explicit stack (conts, a cons list), and
+    every recursive call is a tail call, which Coconut optimizes.
+    """
+    match m[0]:
+        case Bind(inner, cont):
+            return drive(inner, step, state, resolve, (cont, conts))
+    result, new_state = step(m[0], state)
+    if not conts:
+        return (result, new_state)
+    next_cont, rest = conts
+    return drive(resolve(next_cont(result)), step, new_state, resolve, rest)
+
+
+__all__ = ["Bind", "drive"]

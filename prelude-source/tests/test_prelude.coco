@@ -1,0 +1,764 @@
+"""Tests for the Prelude (from prelude import *)."""
+
+import typing as T
+from fractions import Fraction
+
+from prelude import *  # NOQA
+from prelude.base.classes import guard
+from prelude import operator <>
+from prelude import operator <$>
+from prelude import operator <*>
+from prelude import operator >>>=
+from prelude import operator >>>
+from prelude import operator <|>
+from prelude import operator ++
+from prelude import operator !!
+from prelude import operator $$
+from prelude import operator %%
+from prelude import operator >=>
+from prelude import operator <&>
+
+
+def test_Bool() -> None:
+    assert True `isinstance` Bool
+    assert not_(True) == False
+    assert otherwise is True
+
+
+def test_Maybe() -> None:
+    assert nothing == Nothing()
+    assert nothing < Just(1) < Just(2)
+    assert nothing <= Just(1) <= Just(1)
+    assert Just(2) > Just(1) > nothing
+    assert Just(1) >= Just(1) >= nothing
+    assert Just(1) == Just(1) != Just(2)
+    assert maybe(1, (+)$(1), nothing) == 1
+    assert maybe(1, (+)$(1), Just(1)) == 2
+    assert Just(1) `isinstance` Just
+    assert not (nothing `isinstance` Just)
+
+    def describe(m: Maybe[int]) -> str = match m:
+        case Just(x): "Just " + str(x)
+        case Nothing(): "Nothing"
+
+    assert describe(Just(1)) == "Just 1"
+    assert describe(nothing) == "Nothing"
+
+
+def test_Either() -> None:
+    assert Left(10) < Right(1)
+    assert Left(1) != Right(1)
+    assert Left(1) < Left(2) < Right(0) < Right(1)
+    assert Left(2) == Left(2)
+    assert either(x => x + 1, x => x * 2, Left(2)) == 3
+    assert either(x => x + 1, x => x * 2, Right(2)) == 4
+
+
+def test_Ordering() -> None:
+    assert lt == LT()
+    assert eq == EQ()
+    assert gt == GT()
+    assert lt < eq < gt
+    assert [fromEnum(x) for x in (lt, eq, gt)] == [0, 1, 2]
+    assert succ(lt) == eq == pred(gt)
+    assert succ(eq) == gt
+    assert pred(eq) == lt
+    assert toEnum(2, Ordering) == gt
+    assert minBound(Ordering) == lt == minBound(eq)
+    assert maxBound(Ordering) == gt
+    assert enumFrom(eq) |> list == [eq, gt]
+    assert enumFromTo(lt, gt) |> list == [lt, eq, gt]
+    assert lt <> gt == lt
+    assert eq <> gt == gt
+    assert mconcat([eq, eq, gt, lt]) == gt
+    for bad in (=> succ(gt), => pred(lt), => toEnum(3, Ordering)):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            assert False
+
+
+def test_Tuples() -> None:
+    assert fst((1, 2)) == 1 == snd((2, 1))
+    assert uncurry((+))((1, 2)) == 3 == curry(def ((x, y)) => x + y)(1, 2)  # type: ignore
+    assert curry(uncurry((-)))(3, 2) == 1  # type: ignore
+    assert curry_tuple is curry
+
+
+def test_Ord() -> None:
+    assert compare(1, 2) == lt == compare(nothing, Just(1))
+    assert compare(2, 2) == eq == compare(Left(2), Left(2))
+    assert compare(2, 1) == gt == compare(Right(1), Left(0))
+    assert max(1, 2) == 2 == min(2, 3)
+    assert min(eq, gt) == eq == max(lt, eq)
+    assert max("a", "b") == "b"
+
+
+def test_Enum() -> None:
+    assert succ(5) == 6 == pred(7)
+    assert fromEnum(10) == 10
+    assert fromEnum("a") == 97
+    assert toEnum(98, str) == "b"
+    assert toEnum(1, bool) is True
+    assert enumFrom(2)$[:2] |> list == [2, 3]
+    assert enumFromThen(2, 4)$[:3] |> list == [2, 4, 6]
+    assert enumFromThen(10, 7)$[:3] |> list == [10, 7, 4]
+    assert enumFromTo(2, 4) |> list == [2, 3, 4]
+    assert enumFromThenTo(2, 4, 8) |> list == [2, 4, 6, 8] == enumFromThenTo(2, 4, 9) |> list
+    assert enumFromThenTo(2, 4, 1) |> list == []
+    assert enumFromThenTo(4, 3, 1) |> list == [4, 3, 2, 1]
+    assert enumFromThen(1, 1)$[:3] |> list == [1, 1, 1] == enumFromThenTo(1, 1, 1)$[:3] |> list
+    assert enumFromTo(1, 1) |> list == [1]
+    assert enumFromTo(3, 1) |> list == []
+    # Chars enumerate to Strings
+    assert enumFromTo("a", "e") == "abcde"
+    assert enumFromThenTo("a", "c", "i") == "acegi"
+    # Haskell's (odd) semantics for floating-point enumerations
+    assert enumFromTo(1.0, 2.5) |> list == [1.0, 2.0, 3.0]
+    assert enumFromThenTo(1.0, 1.5, 2.0) |> list == [1.0, 1.5, 2.0]
+    assert enumFromThenTo(5.0, 4.0, 3.0) |> list == [5.0, 4.0, 3.0]
+    assert enumFrom(False) |> list == [False, True]
+    assert enumFromThen(False, True) |> list == [False, True]
+
+
+def test_Bounded() -> None:
+    assert minBound(True) is False
+    assert maxBound(bool) is True
+    assert minBound(eq) == lt
+    assert maxBound(eq) == gt
+    assert minBound((False, gt)) == (False, lt)
+    assert maxBound((True, lt)) == (True, gt)
+    assert maxBound(int) == 2**63 - 1
+    assert minBound("x") == "\x00"
+
+
+def test_Rational() -> None:
+    assert Rational(1, 3) == 1 `over` 3 == 1 %% 3
+
+
+def test_Num() -> None:
+    assert negate(2) == -2
+    assert abs(-10) == 10 == abs(Fraction(10))
+    assert signum(0) == 0
+    assert signum(-2) == -1
+    assert signum(-2.5) == -1.0
+    assert signum(Fraction(2, 2)) == 1
+    assert fromInteger(10) == 10
+    assert subtract(2, 1) == -1
+
+
+def test_Real() -> None:
+    assert toRational(10) == 10 `over` 1
+    assert toRational(1 `over` 3) == 1 `over` 3
+    assert toRational(1.5) == 3 `over` 2
+    assert realToFrac(1 `over` 2) == 0.5
+
+
+def test_Integral() -> None:
+    assert 10 `isinstance` int
+    assert quot(10, 3) == 3 == div(10, 3)
+    assert rem(10, 3) == 1 == mod(10, 3)
+    assert div(-10, 3) == -4 == div(10, -3)
+    assert quot(-10, 3) == -3 == quot(10, -3)
+    assert mod(-10, 3) == 2
+    assert mod(10, -3) == -2
+    assert rem(-10, 3) == -1
+    assert rem(10, -3) == 1
+    assert quotRem(-10, -3) == (3, -1) == divMod(-10, -3)
+    assert quotRem(10, -3) == (-3, 1)
+    assert quotRem(-10, 3) == (-3, -1)
+    assert toInteger(10) == 10
+    assert power(2, 10) == 1024
+    assert fracPower(2.0, -1) == 0.5
+
+
+def test_Fractional() -> None:
+    assert recip(2 `over` 3) == 3 `over` 2
+    assert fromRational(1 `over` 3) == 1 `over` 3
+
+
+def test_RealFrac() -> None:
+    assert properFraction(10 `over` 3) == (3, 1 `over` 3)
+    assert properFraction(-3.5) == (-3, -0.5)
+    assert truncate(4 `over` 3) == 1
+    assert round(5 `over` 3) == 2
+    assert truncate(-4 `over` 3) == -1
+    assert floor(-4 `over` 3) == -2
+    assert round(-4 `over` 3) == -1
+    assert ceiling(-4 `over` 3) == -1
+    assert ceiling(4 `over` 3) == 2
+    assert floor(4 `over` 3) == 1
+    # Haskell rounds halves to even
+    assert round(2.5) == 2
+    assert round(3.5) == 4
+
+
+def test_RealFloat() -> None:
+    assert floatRadix(1.2) == 2
+    assert floatDigits(0.5) == 53
+    assert floatRange(0.1) == (-1021, 1024)
+    assert scaleFloat(1, 1.5) == 3
+    assert not isNegativeZero(0.0)
+    assert isNegativeZero(float("-0"))
+    assert isIEEE(0.9) is True
+    m, e = decodeFloat(1.5)
+    assert m * 2**e == 1.5 and m.bit_length() == 53
+    assert encodeFloat(m, e) == 1.5
+    assert decodeFloat(0.0) == (0, 0)
+    assert exponent(8.0) == 4
+    assert significand(8.0) == 0.5
+    assert isDenormalized(5e-324)
+    assert not isDenormalized(1.0)
+    assert isNaN(float("nan"))
+    assert isInfinite(float("inf"))
+
+
+def test_Numeric_functions() -> None:
+    assert even(2)
+    assert not even(3)
+    assert odd(3)
+    assert not odd(2)
+    assert gcd(4, 6) == 2 == gcd(-4, -6)
+    assert lcm(0, 2) == 0 == lcm(2, 0)
+    assert lcm(4, 6) == 12 == lcm(-4, -6)
+    assert fromIntegral(10) == 10
+    assert realToFrac(0.5) == 0.5
+    assert logBase(2, 8) == 3
+
+
+def test_Monoids() -> None:
+    assert mappend(Just([]), mempty) == Just([]) == mappend(mempty, Just([]))
+    assert mappend(nothing, Just([])) == Just([]) == mappend(Just([]), nothing)
+    assert mappend(nothing, pure([1])) == Just([1])
+    assert [1, 2] <> [3, 4] == [1, 2, 3, 4]
+    assert "ab" <> "cd" == "abcd"
+    assert Just([1, 2]) <> Just([3, 4]) == Just([1, 2, 3, 4])
+    assert ([1], "a") <> ([2], "b") == ([1, 2], "ab")
+    assert mconcat([[1], [2, 3]]) == [1, 2, 3]
+    assert mconcat([]) == mempty
+    assert {1: "a"} <> {1: "b", 2: "c"} == {1: "a", 2: "c"}
+    assert {1} <> {2} == {1, 2}
+    assert (show <> (=> "!"))(1) == "1!"
+    assert mempty `asTypeOf` ([1], "a") == ([], "")
+    assert None <> None is None
+    try:
+        mappend(1, 2)
+    except TypeError:
+        pass
+    else:
+        assert False
+
+
+def test_Functor() -> None:
+    assert fmap(error, nothing) == nothing
+    assert (+)$(1) <$> Just(2) == Just(3)
+    assert fmap((+)$(1), Left(10)) == Left(10)
+    assert fmap((+)$(1), Right(10)) == Right(11)
+    assert fmap((+)$(1), [1, 2, 3]) == [2, 3, 4]
+    assert fmapConst(10, [1, 2, 3]) == [10, 10, 10]
+    assert fmap((+)$(1), fs{1, 2}) == fs{2, 3}
+    assert fmap(x => x + 1, x => x * 2)(3) == 7
+    assert Just(1) <&> (.+1) == Just(2)
+
+
+def test_Applicative() -> None:
+    assert pure("12") == pure("1") |> fmap$(s => s + "2")
+    assert nothing <*> Just(10) == nothing
+    assert Just((+)$(1)) <*> Just(2) == Just(3)
+    assert [(+)$(1), (*)$(3)] <*> [10, 20, 30] == [11, 21, 31, 30, 60, 90]
+    assert ((+)$(1), (*)$(3)) <*> (10, 20, 30) == (11, 21, 31, 30, 60, 90)
+    assert pure(error) <*> nothing == nothing
+    assert pure((.+1)) <*> Just(2) == Just(3)
+    assert pure((.+1)) <*> Left(10) == Left(10)
+    assert pure((.+1)) <*> [1, 2, 3] == [2, 3, 4]
+    assert pure((+)$(1)) <*> fs{1, 2} == fs{2, 3}
+    assert fail("derp") <*> Right(1) == Left("derp")
+    assert seqAr(nothing, Just(1)) == nothing
+    assert seqAl(Just(1), nothing) == nothing
+    assert seqAr(Just(1), Just(2)) == Just(2) == seqAl(Just(2), Just(1))
+    assert seqAr([1, 2], [3, 4]) == [3, 4, 3, 4]
+    assert liftA2((+), [1, 2, 3], [10, 20, 30]) == [11, 21, 31, 12, 22, 32, 13, 23, 33]
+    assert liftA2((,), Just(1), Just("a")) == Just((1, "a"))
+
+
+def test_Monad() -> None:
+    assert nothing == nothing >>>= Just
+    assert nothing == bindFrom(Just, nothing)
+    assert Just(2) == Just(1) >>>= (x => Just(x + 1))
+    assert Left(2) == Left(2) >>>= Right
+    assert Left(2) == bindFrom(Right, Left(2))
+    assert Left(2) == Right(2) >>>= Left
+    assert Just(2) == Just(1) >>> Just(2)
+    assert nothing == nothing >>> Just(2)
+    assert Right(2) == Right(1) >>> Right(2)
+    assert Left(1) == Left(1) >>> Right(2)
+    assert [] == [] >>> [1]
+    assert fail("derp") == fail("derp") |> fmap$((+)$(1))
+    assert nothing == Just(1) >>>= fail .. str
+    assert Left(1) == Left(1) >>>= fail .. str
+    assert Left("1") == Right(1) >>>= fail .. str
+    assert [] == [1, 2] >>>= fail .. str
+    assert Just(1) == Just(1) >>>= return_
+    assert Just(2) == Just(1) >>>= (_ => return_(2))
+    assert nothing == nothing >>>= return_
+    assert [1] == [1] >>>= return_
+    assert [2, 3] == [1, 2] >>>= (x => return_(x + 1))
+    assert [1, 10, 2, 20] == [1, 2] >>>= (x => [x, x * 10])
+    assert [] == [] >>>= return_
+    assert Right(1) == Right(1) >>>= return_
+    assert Right(2) == Right(1) >>>= (x => return_(x + 1))
+    assert join(return_(return_(5))) == return_(5)
+    assert Just(1) == join(Just(Just(1)))
+    assert nothing == join(Just(nothing))
+    assert nothing == join(nothing)
+    assert [1, 2, 3, 4, 5, 6] == join([[1, 2, 3], [], [4], [5, 6]])
+    assert [1] == join([fail("derp"), return_(1)])
+    safe_recip = (x => nothing if x == 0 else Just(1 / x))
+    assert (safe_recip >=> safe_recip)(4) == Just(4.0)
+    assert (safe_recip >=> safe_recip)(0) == nothing
+    glob = [1]
+
+    def mutate_glob(x: int) -> Maybe[int]:
+        glob[0] = 2  # NOQA (deliberate mutation to check that bind doesn't call the function)
+        return Just(glob[0])
+
+    assert nothing == nothing >>>= mutate_glob
+    assert glob[0] == 1
+
+
+def test_do() -> None:
+    assert Left(3) == do([
+        Right(1),
+        Right(2),
+        Left(3),
+        Right(4),
+    ], (*xs) => error(repr(xs)))
+    @do$([Right(1), Right(2)])
+    def right3(x: int, y: int) -> Either[T.Any, int] = Right(x + y)
+    assert right3 == Right(3)
+
+    @do
+    def safe_div(x: int, y: int) -> T.Generator[T.Any, T.Any, float]:
+        a = yield Just(x)
+        b = yield (nothing if y == 0 else Just(y))
+        return a / b
+
+    assert safe_div(6, 3) == Just(2.0)
+    assert safe_div(6, 0) == nothing
+
+    @do
+    def pairs() -> T.Generator[T.Any, T.Any, (int; str)]:
+        x = yield [1, 2]
+        y = yield ["a", "b"]
+        return (x, y)
+
+    assert pairs() == [(1, "a"), (1, "b"), (2, "a"), (2, "b")]
+
+    @do
+    def pythagorean(n: int) -> T.Generator[T.Any, T.Any, (int; int; int)]:
+        a = yield range(1, n) |> list
+        b = yield range(a, n) |> list
+        c = yield range(b, n) |> list
+        yield guard(a**2 + b**2 == c**2)
+        return (a, b, c)
+
+    assert pythagorean(14) == [(3, 4, 5), (5, 12, 13), (6, 8, 10)]
+
+    @do
+    def no_binds() -> T.Generator[T.Any, T.Any, int]:
+        return 1
+        yield
+
+    assert no_binds() == pure(1)
+    assert no_binds() `asTypeOf` [0] == [1]
+
+
+def test_Alternative() -> None:
+    assert nothing <|> Just(1) == Just(1)
+    assert Just(2) <|> Just(1) == Just(2)
+    assert [1] <|> [2] == [1, 2]
+    assert Left(1) <|> Right(2) == Right(2)
+    assert empty <|> Just(1) == Just(1)
+    assert Just(1) <|> empty == Just(1)
+
+
+def test_Foldable() -> None:
+    assert sequence_([[1], [2], [3]]) == [()]
+    assert sequence_([[1], [], [3]]) == []
+    assert sequence_([Just(1), Just(2), Just(3)]) == Just(())
+    assert sequence_([Just(1), nothing, Just(3)]) == nothing
+    assert sequence_([Right(1), Right(2), Right(3)]) == Right(())
+    assert sequence_([Right(1), Left(2), Right(3)]) == Left(2)
+    assert mapM_(Just, [1, 2, 3]) == Just(())
+    assert foldMap(x => [x, x], [[1], [2, 3]]) == [[1], [1], [2, 3], [2, 3]]
+    assert foldMap(x => [x], Just(1)) == [1]
+    assert foldr((**), 2, [1, 2, 3]) == 1
+    assert foldl((**), 2, [1, 2, 3]) == 64
+    assert foldr(cons, [], [2, 3, 4]) |> list == [2, 3, 4]
+    assert foldl(flip(cons), [], [2, 3, 4]) |> list == [4, 3, 2]
+    assert foldr1((-), [10, 4, 3]) == 9
+    assert foldl1((-), [10, 4, 3]) == 3
+    assert null([])
+    assert not null([1])
+    assert null(nothing)
+    assert not null(Just(1))
+    assert null(Left(1))
+    assert null(iter(()))
+    assert length([]) == 0
+    assert length([1, 2, 3]) == 3
+    assert length(Just(1)) == 1
+    assert length(Left(1)) == 0
+    assert length({1: "a", 2: "b"}) == 2
+    assert length(x for x in range(5)) == 5
+    assert 1 `elem` [1, 2, 3]
+    assert not (1 `elem` [2, 3])
+    assert 1 `elem` Just(1)
+    assert "a" `elem` {1: "a"}
+    assert maximum([1, 2, 3]) == 3
+    assert minimum([1, 2, 3]) == 1
+    assert sum([2, 3, 4]) == 9
+    assert product([2, 3, 4]) == 24
+    assert sum(Just(3)) == 3
+    assert product([]) == 1
+    assert toList(Just(1)) |> list == [1]
+    assert toList(Right(1)) |> list == [1]
+    assert toList(Left(1)) |> list == []
+
+
+def test_Traversable() -> None:
+    for _sequence in [sequenceA, sequence]:
+        assert _sequence([Just(1), nothing, Just(3)]) == nothing
+        assert _sequence([Right(1), Right(2), Left(3), Right(4)]) == Left(3)
+        assert _sequence([[1, 2, 3], [], [4], [5, 6]]) == []
+        assert _sequence([Just(1), Just(2), Just(3)]) == Just([1, 2, 3])
+        assert _sequence((Just(1), Just(2))) == Just((1, 2))
+        assert _sequence([Right(1), Right(2), Right(3)]) == Right([1, 2, 3])
+        assert _sequence([[1, 2], [3]]) == [[1, 3], [2, 3]]
+        assert _sequence(Just([1, 2])) == [Just(1), Just(2)]
+        assert _sequence(nothing) `asTypeOf` [] == [nothing]
+        assert _sequence({"a": Just(1), "b": Just(2)}) == Just({"a": 1, "b": 2})
+        assert _sequence([]) `asTypeOf` Just(None) == Just([])
+    for _traverse in [traverse, mapM]:
+        assert _traverse(x => [x], [1, 2, 3]) == [[1, 2, 3]]
+        assert _traverse(Just, [Just(1), nothing, Just(2)]) == Just([Just(1), nothing, Just(2)])
+        assert _traverse(x => Just(x) if x > 0 else nothing, [1, 2]) == Just([1, 2])
+        assert _traverse(x => Just(x) if x > 0 else nothing, [1, 0]) == nothing
+
+
+def test_Miscellaneous_functions() -> None:
+    assert id(10) == 10
+    assert const(10)(5) == 10
+    assert (abs `dot` (def (x: int) => x + 1))(-3) == 2
+    assert flip((-))(10, 5) == -5
+    assert abs `apply` -2 == 2 == abs $$ -2
+    assert of((/), 6)(2) == 3
+    assert of((x, y, z) => (x, y, z), 1, 2)(3) == (1, 2, 3)
+    assert until(x => x < 0, subtract$(1), 10) == -1
+    assert until(x => x > 10**5, (.+1), 0) == 10**5 + 1
+    assert asTypeOf(5, 10) == 5
+    assert asTypeOf(pure([]), nothing) == Just([])
+    assert asTypeOf(fail("herp"), Right(1)) == Left("herp")
+    assert asTypeOf(mempty, Just([])) == nothing
+
+    data Test(x):
+        @staticmethod
+        def __mempty__() -> T.Any = pure(0)
+
+        @staticmethod
+        def __pure__(x: T.Any) -> Test = Test(x)
+
+    assert mempty `asTypeOf` Test(1) == Test(0)
+    for _error in [error, errorWithoutStackTrace]:
+        try:
+            _error("derp")
+        except ErrorCall as err:
+            assert str(err) == "derp"
+        else:
+            assert False, "expected error"
+    try:
+        undefined + 1  # pyright: ignore
+    except ErrorCall:
+        pass
+    except TypeError:
+        pass
+    else:
+        assert False
+    try:
+        bool(undefined)
+    except ErrorCall:
+        pass
+    else:
+        assert False
+    assert repr(undefined) == "undefined"
+    assert seq(1, 2) == 2
+    assert abs `cbv` -2 == 2
+
+
+def test_currying() -> None:
+    assert curried((+))(1)(2) == 3 == curried((+))(1, 2)
+    add3 = curried((x, y, z) => x + y + z)
+    assert add3(1)(2)(3) == add3(1, 2)(3) == add3(1)(2, 3) == add3(1, 2, 3) == 6
+    assert uncurried(curried((+)))(1, 2) == 3
+    assert uncurried(x => y => x - y)(3, 2) == 1
+    assert of(x => y => x * y, 2, 3) == 6
+    assert of((x, y=1) => x + y, 1, y=2) == 3
+
+
+def test_List_operations() -> None:
+    assert cons(1, [2, 3]) |> list == [1, 2, 3]
+    assert map((+)$(1), [1, 2, 3]) |> list == [2, 3, 4]
+    assert [1, 2] ++ [3, 4] |> list == [1, 2, 3, 4]
+    assert "ab" ++ "cd" == "abcd"
+    assert filter(x => x > 1, [1, 2, 3]) |> list == [2, 3]
+    assert filter(.isupper(), "aBcD") == "BD"
+    assert head([1, 2, 3]) == 1
+    assert last([1, 2, 3]) == 3
+    assert tail([1, 2, 3]) == [2, 3]
+    assert init([1, 2, 3]) == [1, 2]
+    assert [1, 2, 3] !! 1 == 2 == (|1, 2, 3|) `at` 1
+    assert reverse([1, 2, 3]) == [3, 2, 1]
+    assert reverse("abc") == "cba"
+
+
+def test_Special_folds() -> None:
+    assert and_([True, True])
+    assert or_([False, True])
+    assert any((==)$(2), [1, 2, 3])
+    assert not all((==)$(2), [1, 2, 3])
+    assert concat([]) |> list == []
+    assert concat([[]]) |> list == []
+    assert concat([[1], [2, 3]]) |> list == [1, 2, 3]
+    assert concatMap(x => [x, x], [1, 2]) |> list == [1, 1, 2, 2]
+
+
+def test_Scans() -> None:
+    assert scanl((+), 0, [1, 2, 3]) |> list == [0, 1, 3, 6]
+    assert scanl1((+), [1, 2, 3]) |> list == [1, 3, 6]
+    assert scanr((+), 0, [1, 2, 3]) |> list == [6, 5, 3, 0]
+    assert scanr1((+), [1, 2, 3]) |> list == [6, 5, 3]
+
+
+def test_Infinite_lists() -> None:
+    assert iterate(subtract$(1), 3) |> take$(3) |> list == [3, 2, 1]
+    assert repeat(1)$[:3] |> list == [1, 1, 1] == replicate(3, 1)
+    assert cycle([1, 2])$[:4] |> list == [1, 2, 1, 2]
+    assert take(5, enumFrom(1) |> map$(x => x * x)) |> list == [1, 4, 9, 16, 25]
+
+
+def test_Sublists() -> None:
+    assert take(2, [1, 2, 3]) == [1, 2]
+    assert drop(2, [1, 2, 3]) == [3]
+    assert take(-1, [1]) == []
+    assert splitAt(2, [1, 2, 3, 4]) |> fmap$(list) == ([1, 2], [3, 4])
+    assert takeWhile(x => x < 2, [0, 1, 2, 3]) |> list == [0, 1]
+    assert dropWhile(x => x < 2, [0, 1, 2, 3]) |> list == [2, 3]
+    assert span(x => x < 2, [0, 1, 2, 3]) == ([0, 1], [2, 3])
+    assert break_(x => x > 2, [1, 2, 3]) == ([1, 2], [3])
+
+
+def test_Searching_lists() -> None:
+    assert 10 `notElem` [1, 2, 3]
+    assert lookup("b", [("a", 1), ("b", 2), ("c", 3)]) == Just(2)
+    assert lookup("b", [("a", 1)]) == nothing
+    assert lookup("a", []) == nothing
+
+
+def test_Zipping_and_unzipping_lists() -> None:
+    assert zip([1, 2], [3, 4]) |> list == [(1, 3), (2, 4)]
+    assert unzip([(1, 3), (2, 4)]) == ([1, 2], [3, 4])
+    assert zip3([1, 2], [3, 4], [5, 6]) |> list == [(1, 3, 5), (2, 4, 6)]
+    assert unzip3([(1, 3, 5), (2, 4, 6)]) == ([1, 2], [3, 4], [5, 6])
+    assert zipWith((+), [1, 2], [10, 20]) |> list == [11, 22]
+    assert zipWith3((x, y, z) => x + y + z, [1, 2], [10, 20], [100, 200]) |> list == [111, 222]
+
+
+def test_Functions_on_strings() -> None:
+    assert lines("\nabc\ndef\n") == ["", "abc", "def"]
+    assert lines("") == []
+    assert lines("a\n\nb") == ["a", "", "b"]
+    assert words(" abc def ") == ["abc", "def"]
+    assert unlines(["abc", "def"]) == "abc\ndef\n"
+    assert unlines(["abc"]) == "abc\n"
+    assert unlines([]) == ""
+    assert unwords(["abc", "def"]) == "abc def"
+    assert unwords(["abc"]) == "abc"
+    assert unwords([]) == ""
+
+
+def test_Show() -> None:
+    assert show(1) == "1"
+    assert show("abc") == '"abc"'
+    assert show('a"b\n') == '"a\\"b\\n"'
+    assert show(Just(-1)) == "Just (-1)"
+    assert show(Just(Just([1, 2]))) == "Just (Just [1,2])"
+    assert show(Left((1, "a"))) == 'Left (1,"a")'
+    assert show(nothing) == "Nothing"
+    assert show([lt, eq, gt]) == "[LT,EQ,GT]"
+    assert show(True) == "True"
+    assert show(None) == "()" == show(())
+    assert show(1 `over` 3) == "1 % 3"
+    assert show(Just(-1 `over` 3)) == "Just ((-1) % 3)"
+    assert show(0.1) == "0.1"
+    assert show(0.01) == "1.0e-2"
+    assert show(1e7) == "1.0e7"
+    assert show(1234567.0) == "1234567.0"
+    assert show(-1.5) == "-1.5"
+    assert show(float("inf")) == "Infinity"
+    assert show({1: "a"}) == 'fromList [(1,"a")]'
+    assert show("\xe9" + "1") == '"\\233\\&1"'
+    assert show(pure(1)) == "pure 1"
+    assert shows(3)("abc") == "3abc"
+    assert showList([1])("abc") == "[1]abc"
+    assert showList((|1, 2|))("") == "[1,2]"
+    assert showString("abc")("def") == "abcdef"
+    assert showChar("a")("bcd") == "abcd"
+    assert showParen(True, showString("abc"))("def") == "(abc)def"
+    assert showParen(False, showString("abc"))("def") == "abcdef"
+    assert showsPrec(11, -5)("") == "(-5)"
+
+    data P(x, y):
+        def __show__(self) -> str = "P!"
+
+    assert show(Just(P(1, 2))) == "Just P!"
+
+
+def test_Read() -> None:
+    assert read("[]") == []
+    assert read("10") == 10
+    assert read("-10") == -10
+    assert read(' "abc" ') == "abc"
+    assert read("Just (-1)") == Just(-1)
+    assert read("[Left 1,Right (Just LT)]") == [Left(1), Right(Just(lt))]
+    assert read("(1,True,'x')") == (1, True, "x")
+    assert read("1 % 3") == 1 `over` 3
+    assert read("1", float) == 1.0
+    assert read("1.5e3") == 1500.0
+    for x in [Just([1, 2]), (nothing, "a\nb"), [lt, gt], Left(-1 `over` 2), 1.0e-2, {1: (2, 3)}]:
+        assert read(show(x)) == x
+    for bad in ["Just", "[1,", "Foo 1", "1 2"]:
+        try:
+            read(bad)
+        except ValueError:
+            pass
+        else:
+            assert False, bad
+    try:
+        read("1", str)
+    except ValueError:
+        pass
+    else:
+        assert False
+    assert reads("1 rest") == [(1, " rest")]
+    assert lex(" hello world") == [("hello", " world")]
+    assert lex("<= 1") == [("<=", " 1")]
+    assert lex("") == [("", "")]
+    assert lex("12.5e-3 x") == [("12.5e-3", " x")]
+    assert lex("'a' b") == [("'a'", " b")]
+    assert readParen(True, reads)("(1) x") == [(1, " x")]
+
+
+def test_IO() -> None:
+    assert unIO(pure(5)) == 5
+    assert unIO(mempty) == mempty
+    assert unIO(mappend(mempty, asIO(pure(gt)))) == gt
+    assert unIO(pure(5) |> fmap$(.*2)) == 10
+    try:
+        unIO(fail("herp"))
+    except IOError as err:
+        assert str(err) == "herp"
+    else:
+        assert False, "expected error"
+    assert 6 == unIO(pure(5) >>>= (x => pure(x + 1)))
+    @do$([asIO(pure(1)), pure(2)])
+    def three(x1: int, x2: int) -> T.Any = pure(x1 + x2)
+    assert unIO(three) == 3
+    # IO is stack-safe
+    assert unIO(mapM_(pure, range(10**5))) == ()
+    assert unIO(foldl((acc, x) => acc >>>= (y => pure(x + y)), pure(0), range(10**4))) == sum(range(10**4))
+
+
+def test_IO_output(capsys: T.Any) -> None:
+    unIO(putStrLn("hello") >>> putStr("a") >>> print(Just("b")) >>> mapM_(print, [1, 2]))
+    assert capsys.readouterr().out == 'hello\naJust "b"\n1\n2\n'
+
+    @runIO
+    @do
+    def main() -> T.Generator[T.Any, T.Any, int]:
+        yield putStrLn("start")
+        x = yield pure(1)
+        yield print(x)
+        return x + 1
+
+    assert main() == 2
+    assert capsys.readouterr().out == "start\n1\n"
+
+
+def test_files(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "test.txt")
+    unIO(writeFile(path, "a\n") >>> appendFile(path, "b\n"))
+    assert unIO(readFile(path)) == "a\nb\n"
+    assert unIO(readFile(path) |> fmap$(lines)) == ["a", "b"]
+
+
+def test_Exception_handling() -> None:
+    try:
+        unIO(ioError(IOError("derp")))
+    except IOError as err:
+        assert str(err) == "derp"
+    else:
+        assert False, "expected error"
+    assert userError("derp") `isinstance` IOError
+    assert str(userError("derp")) == "derp"
+
+
+def test_function_monad() -> None:
+    assert liftA2((,), id, id)(1) == (1, 1) == lift((,))(ident, ident)(1)
+    assert (.+1) `fmap` (.*2) <| 3 == 7
+    assert pure(5)(10) == 5
+    assert (*)$ `ap` (.+1) <| 3 == 12 == ((.+1) >>>= (*)$) <| 3
+
+
+def test_deriving() -> None:
+    case data Color:
+        case Red()
+        case Green()
+        case Blue()
+
+    deriving(Ord, Enum, Bounded, Read)(Color)
+    assert Red() < Green() < Blue()
+    assert minBound(Color) == Red()
+    assert maxBound(Green()) == Blue()
+    assert enumFrom(Green()) |> list == [Green(), Blue()]
+    assert succ(Red()) == Green()
+    assert toEnum(2, Color) == Blue()
+    assert fromEnum(Blue()) == 2
+    assert read("[Red,Blue]") == [Red(), Blue()]
+    assert show(Green()) == "Green"
+    data Pt(x, y)
+    deriving("Read")(Pt)
+    assert read("Pt 1 (-2)") == Pt(1, -2)
+    try:
+        deriving("Functor")
+    except TypeError:
+        pass
+    else:
+        assert False
+
+
+def test_definesBind() -> None:
+    @definesBind
+    data FunctionMonad(func):
+        @staticmethod
+        def __pure__(x: T.Any) -> FunctionMonad =
+            FunctionMonad(e => x)
+
+        def __bind__(self, f: T.Any) -> FunctionMonad =
+            FunctionMonad(r => r |> self.func |> f |> .func <| r)
+
+        def __call__(self, *args: T.Any) -> T.Any =
+            self.func(*args)
+
+    assert 8 == FunctionMonad((+)$(1)) |> fmap$((*)$(2)) <| 3  # type: ignore
+    assert 6 == FunctionMonad(x => FunctionMonad(y => x + y)) |> join <| 3

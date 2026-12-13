@@ -1,0 +1,92 @@
+"""
+Data.Either: the Either type and operations on it.
+"""
+
+import typing as T
+
+from prelude.base.types import (
+    Either,
+    Left,
+    Right,
+    either,
+)  # NOQA (re-exported)
+
+
+def lefts[A](es: T.Iterable[Either[A, T.Any]]) -> T.Iterator[A] =
+    """
+    lefts :: [Either a b] -> [a]
+    -- lazy
+    """
+    (x for Left(x) in es)
+
+
+def rights[B](es: T.Iterable[Either[T.Any, B]]) -> T.Iterator[B] =
+    """
+    rights :: [Either a b] -> [b]
+    -- lazy
+    """
+    (x for Right(x) in es)
+
+
+def partitionEithers[A, B](es: T.Iterable[Either[A, B]]) -> (list[A]; list[B]) =
+    """
+    partitionEithers :: [Either a b] -> ([a], [b])
+    """
+    (lefts(es_list) |> list, rights(es_list) |> list) where:
+        es_list = list(es)
+
+
+def isLeft(e: Either[T.Any, T.Any]) -> bool =
+    """
+    isLeft :: Either a b -> Bool
+    """
+    e `isinstance` Left
+
+
+def isRight(e: Either[T.Any, T.Any]) -> bool =
+    """
+    isRight :: Either a b -> Bool
+    """
+    e `isinstance` Right
+
+
+def fromLeft[A](default: A, e: Either[A, T.Any]) -> A =
+    """
+    fromLeft :: a -> Either a b -> a
+    """
+    either(x => x, _ => default, e)
+
+
+def fromRight[B](default: B, e: Either[T.Any, B]) -> B =
+    """
+    fromRight :: b -> Either a b -> b
+    """
+    either(_ => default, x => x, e)
+
+
+def tryEither[A](func: () -> A, exc_type: T.Type[BaseException] = Exception) -> Either[BaseException, A]:
+    """
+    tryEither :: (() -> a) -> Either Exception a
+    -- calls func, returning Right of the result or Left of any raised
+    --  exception of type exc_type (not in Haskell)
+    """
+    try:
+        return Right(func())
+    except exc_type as err:
+        return Left(err)
+
+
+__all__ = [
+    "Either",
+    "Left",
+    "Right",
+    "either",
+    "lefts",
+    "rights",
+    "partitionEithers",
+    "isLeft",
+    "isRight",
+    "fromLeft",
+    "fromRight",
+    "tryEither",
+]

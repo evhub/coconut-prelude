@@ -6,7 +6,6 @@ jobs:
     runs-on: ${{ matrix.python-version == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
       matrix:
-        # (no Python 3.8, since the MyPy versions that Coconut requires don't support it)
         python-version: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
       fail-fast: false
     name: Python ${{ matrix.python-version }}
@@ -19,6 +18,7 @@ jobs:
           architecture: x64
       - run: make setup
       - run: make test
+      - run: make format-check
       - run: make package
       - name: Publish to PyPI
         # only publish from master, never from feature branches

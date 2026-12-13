@@ -1,0 +1,274 @@
+"""
+The Show type class: converting values to Haskell syntax.
+"""
+
+import typing as T
+from decimal import Decimal as _Decimal
+from fractions import Fraction as _Fraction
+from collections.abc import (
+    Mapping as _Mapping,
+    Set as _Set,
+    Iterable as _Iterable,
+)
+
+from prelude.base.classes import Polymorphic, Pure, Fail, Mempty, Empty
+
+
+class Show(T.Protocol):
+    """
+    class Show a where
+        showsPrec :: Int -> a -> ShowS
+        show :: a -> String
+        showList :: [a] -> ShowS
+    -- show is overridden by either the __showsPrec__(self, d) method, which
+    --  should return a ShowS, or the __show__(self) method, which should
+    --  return a String; by default, data types are shown as constructor
+    --  applications (e.g. show(Just(-1)) == "Just (-1)"), and Python's
+    --  built-in types are shown in Haskell syntax (e.g. lists as
+    --  "[1,2,3]", strs as Haskell string literals, None as "()", dicts as
+    --  "fromList [(k,v)]", Fractions as "n % d", and complex numbers as
+    --  "re :+ im")
+    """
+
+
+#: type ShowS = String -> String
+type ShowS = str -> str
+
+
+# Literals:
+
+_char_escapes: T.Dict[str, str] = {
+    "\\": "\\\\",
+    "\n": "\\n",
+    "\t": "\\t",
+    "\r": "\\r",
+    "\a": "\\a",
+    "\b": "\\b",
+    "\f": "\\f",
+    "\v": "\\v",
+    "\x00": "\\NUL",
+    "\x7f": "\\DEL",
+}
+
+_ascii_names: T.Tuple[str, ...] = (
+    "NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL", "BS", "HT", "LF", "VT",
+    "FF", "CR", "SO", "SI", "DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB",
+    "CAN", "EM", "SUB", "ESC", "FS", "GS", "RS", "US",
+)
+
+
+def _escape_char(c: str) -> str:
+    if c in _char_escapes:
+        return _char_escapes[c]
+    n = ord(c)
+    if n < 32:
+        return "\\" + _ascii_names[n]
+    if n > 126:
+        return "\\" + str(n)
+    return c
+
+
+def showLitString(s: str) -> str:
+    """
+    The Haskell string literal for s, e.g. showLitString('a"b') == '"a\\"b"'.
+    """
+
+    def go(acc: T.Tuple[str, ...], ic: (int; str)) -> T.Tuple[str, ...]:
+        i, c = ic
+        escaped = '\\"' if c == '"' else _escape_char(c)
+        # a numeric escape followed by a digit needs a \& separator, as does \SO followed by H
+        needs_sep = (
+            i > 0
+            and ((_escape_char(s[i - 1]).lstrip("\\").isdigit() and c.isdigit())
+                or (s[i - 1] == "\x0e" and c == "H"))
+        )
+        return acc + (("\\&" if needs_sep else "") + escaped,)
+
+    return '"' + "".join(reduce(go, enumerate(s), ())) + '"'
+
+
+def showLitChar(c: str) -> str =
+    """
+    The Haskell character literal for c, e.g. showLitChar("'") == "'\\\\''".
+    """
+    "'" + ("\\'" if c == "'" else _escape_char(c)) + "'"
+
+
+def showFloat(x: float) -> str:
+    """
+    Show a float as Haskell does: in fixed notation for 0.1 <= |x| < 10^7,
+    and in scientific notation otherwise (e.g. "1.0e-2", "1.0e7").
+    """
+    if x != x:
+        return "NaN"
+    if x in (float("inf"), float("-inf")):
+        return "Infinity" if x > 0 else "-Infinity"
+    if x == 0:
+        return "-0.0" if str(x).startswith("-") else "0.0"
+    sign = "-" if x < 0 else ""
+    digits_tuple = _Decimal(repr(abs(x))).normalize().as_tuple()
+    digits = "".join(str(d) for d in digits_tuple.digits)
+    exp10 = len(digits) + T.cast(int, digits_tuple.exponent)  # x = 0.digits * 10^exp10
+    if 0 <= exp10 <= 7:
+        int_part = digits[:exp10].ljust(exp10, "0") or "0"
+        frac_part = digits[exp10:] or "0"
+        return sign + int_part + "." + frac_part
+    return sign + digits[0] + "." + (digits[1:] or "0") + "e" + str(exp10 - 1)
+
+
+# showsPrec:
+
+
+def _paren(cond: bool, s: str) -> str =
+    "(" + s + ")" if cond else s
+
+
+def _is_data(x: T.Any) -> bool =
+    x `isinstance` tuple and type(x) is not tuple and x `hasattr` "_fields"
+
+
+def _show_items(items: T.Iterable[T.Any], open_: str, close: str) -> str =
+    open_ + ",".join(showPrec(0, x) for x in items) + close
+
+
+def showPrec(d: int, x: T.Any) -> str:
+    """
+    showPrec(d, x) == showsPrec(d, x)("")
+    """
+    if x `hasattr` "__showsPrec__":
+        return x.__showsPrec__(d)("")
+    if x `hasattr` "__show__":
+        return x.__show__()
+    if x `isinstance` Polymorphic:
+        return _show_polymorphic(d, x)
+    if x is None:
+        return "()"
+    if x `isinstance` bool:
+        return "True" if x else "False"
+    if x `isinstance` int:
+        return _paren(d > 6 and x < 0, str(x))
+    if x `isinstance` float:
+        return _paren(d > 6 and (x < 0 or str(x).startswith("-")), showFloat(x))
+    if x `isinstance` _Fraction:
+        return _paren(d > 7, showPrec(8, x.numerator) + " % " + showPrec(8, x.denominator))
+    if x `isinstance` complex:
+        return _paren(d > 6, showPrec(7, x.real) + " :+ " + showPrec(7, x.imag))
+    if x `isinstance` str:
+        return showLitString(x)
+    if _is_data(x):
+        return _show_data(d, x)
+    if x `isinstance` tuple:
+        return _show_items(x, "(", ")") if len(x) != 1 else "Solo " + showPrec(11, x[0])
+    if x `isinstance` _Mapping:
+        return _paren(d > 10, "fromList " + _show_items(x.items(), "[", "]"))
+    if x `isinstance` _Set:
+        return _paren(d > 10, "fromList " + _show_items(sorted(x, key=repr), "[", "]"))
+    if x `isinstance` (bytes, bytearray):
+        return showLitString(x.decode("latin-1"))
+    if x `isinstance` _Iterable:
+        return _show_items(x, "[", "]")
+    return repr(x)
+
+
+def _show_data(d: int, x: T.Any) -> str:
+    name = type(x).__name__
+    fields = tuple.__iter__(x) |> tuple
+    if not fields:
+        return name
+    return _paren(d > 10, name + "".join(" " + showPrec(11, f) for f in fields))
+
+
+def _show_polymorphic(d: int, x: Polymorphic) -> str = match x:
+    case Pure(val): _paren(d > 10, "pure " + showPrec(11, val))
+    case Fail(msg): _paren(d > 10, "fail " + showPrec(11, msg))
+    case Mempty(): "mempty"
+    case Empty(): "empty"
+    case _: repr(x)
+
+
+def showsPrec(d: int, x: T.Any) -> ShowS =
+    """
+    showsPrec :: Show a => Int -> a -> ShowS
+    -- d is the operator precedence of the enclosing context (0-11), which
+    --  decides whether x needs parentheses (function application is 10)
+    """
+    s => showPrec(d, x) + s
+
+
+def show(x: T.Any) -> str =
+    """
+    show :: Show a => a -> String
+    -- show gives Haskell syntax, e.g. show(Just([1, 2])) == "Just [1,2]"
+    --  (see repr for Python syntax)
+    """
+    showPrec(0, x)
+
+
+def shows(x: T.Any) -> ShowS =
+    """
+    shows :: Show a => a -> ShowS
+    """
+    showsPrec(0, x)
+
+
+def showList(xs: T.Iterable[T.Any]) -> ShowS =
+    """
+    showList :: Show a => [a] -> ShowS
+    """
+    s => _show_items(xs, "[", "]") + s
+
+
+def showListWith[A](showx: A -> ShowS, xs: A$[]) -> ShowS =
+    """
+    import Text.Show
+    showListWith :: (a -> ShowS) -> [a] -> ShowS
+    """
+    s => "[" + ",".join(showx(x)("") for x in xs) + "]" + s
+
+
+def showString(x: str) -> ShowS =
+    """
+    showString :: String -> ShowS
+    """
+    s => x + s
+
+
+def showChar(c: str) -> ShowS =
+    """
+    showChar :: Char -> ShowS
+    """
+    s => c + s
+
+
+def showParen(parens: bool, showFunc: ShowS) -> ShowS =
+    """
+    showParen :: Bool -> ShowS -> ShowS
+    """
+    s => "(" + showFunc(")" + s) if parens else showFunc(s)
+
+
+def showSpace(s: str) -> str =
+    """
+    import GHC.Show
+    showSpace :: ShowS
+    """
+    " " + s
+
+
+__all__ = [
+    "Show",
+    "ShowS",
+    "showLitString",
+    "showLitChar",
+    "showFloat",
+    "showPrec",
+    "showsPrec",
+    "show",
+    "shows",
+    "showList",
+    "showListWith",
+    "showString",
+    "showChar",
+    "showParen",
+    "showSpace",
+]

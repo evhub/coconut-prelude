@@ -1,0 +1,480 @@
+"""
+Haskell's numeric types and type classes: Num, Real, Integral, Fractional,
+Floating, RealFrac, and RealFloat.
+"""
+
+import typing as T
+import sys as _sys
+import math as _math
+from fractions import Fraction as _Fraction
+from math import (
+    pi,
+    exp,
+    sqrt,
+    sin,
+    cos,
+    tan,
+    asin,
+    acos,
+    atan,
+    sinh,
+    cosh,
+    tanh,
+    asinh,
+    acosh,
+    atanh,
+    atan2,
+    log1p,
+    expm1,
+    isnan as isNaN,
+    isinf as isInfinite,
+)  # NOQA (re-exported)
+
+
+# Python's round, before we shadow it
+_round: T.Any = round
+
+
+# Numeric types:
+
+Int = int
+Integer = int
+Word = int
+Float = float
+Double = float
+Rational = _Fraction
+
+
+# Numeric type classes:
+
+type Num = int | float | complex | _Fraction
+type Real = int | float | _Fraction
+type Integral = int
+type Fractional = float | complex | _Fraction
+type Floating = float | complex
+type RealFrac = float | _Fraction
+type RealFloat = float
+
+
+def over(x: int, y: int) -> Rational =
+    """
+    import Data.Ratio
+    over :: Integral a => a -> a -> Ratio a
+    over = (%)
+    """
+    _Fraction(x, y)
+
+
+# Num:
+
+
+def negate[N <: Num](x: N) -> N =
+    """
+    negate :: Num a => a -> a
+    """
+    -x  # type: ignore
+
+
+def \abs[N <: Num](x: N) -> N =
+    """
+    abs :: Num a => a -> a
+    """
+    -x if x < 0 else x  # type: ignore
+
+
+def signum[N <: Real](x: N) -> N =
+    """
+    signum :: Num a => a -> a
+    """
+    type(x)((x > 0) - (x < 0)) if not isNaN(x) else x  # type: ignore
+
+
+def fromInteger(x: int) -> int =
+    """
+    fromInteger :: Num a => Integer -> a
+    """
+    x
+
+
+def subtract[N <: Num](x: N, y: N) -> N =
+    """
+    subtract :: Num a => a -> a -> a
+    -- subtract(x, y) == y - x
+    """
+    y - x  # type: ignore
+
+
+# Real:
+
+
+def toRational(x: Real) -> Rational =
+    """
+    toRational :: Real a => a -> Rational
+    """
+    _Fraction(x)
+
+
+def realToFrac(x: Real) -> float =
+    """
+    realToFrac :: (Real a, Fractional b) => a -> b
+    """
+    float(x)
+
+
+# Integral:
+
+
+def _check_zero(y: int) -> None:
+    if y == 0:
+        raise ZeroDivisionError("divide by zero")
+
+
+def quot(x: int, y: int) -> int:
+    """
+    quot :: Integral a => a -> a -> a
+    -- integer division truncated toward zero
+    """
+    _check_zero(y)
+    q = abs(x) // abs(y)
+    return q if (x >= 0) == (y >= 0) else -q
+
+
+def rem(x: int, y: int) -> int =
+    """
+    rem :: Integral a => a -> a -> a
+    -- quot(x, y) * y + rem(x, y) == x
+    """
+    x - quot(x, y) * y
+
+
+def div(x: int, y: int) -> int =
+    """
+    div :: Integral a => a -> a -> a
+    -- integer division truncated toward negative infinity
+    """
+    x // y
+
+
+def mod(x: int, y: int) -> int =
+    """
+    mod :: Integral a => a -> a -> a
+    -- div(x, y) * y + mod(x, y) == x
+    """
+    x % y
+
+
+def quotRem(x: int, y: int) -> (int; int) =
+    """
+    quotRem :: Integral a => a -> a -> (a, a)
+    """
+    (quot(x, y), rem(x, y))
+
+
+def divMod(x: int, y: int) -> (int; int) =
+    """
+    divMod :: Integral a => a -> a -> (a, a)
+    """
+    divmod(x, y)
+
+
+def toInteger(x: int) -> int =
+    """
+    toInteger :: Integral a => a -> Integer
+    """
+    int(x)
+
+
+def fromIntegral(x: int) -> int =
+    """
+    fromIntegral :: (Integral a, Num b) => a -> b
+    """
+    x
+
+
+def even(x: int) -> bool =
+    """
+    even :: Integral a => a -> Bool
+    """
+    x % 2 == 0
+
+
+def odd(x: int) -> bool =
+    """
+    odd :: Integral a => a -> Bool
+    """
+    x % 2 == 1
+
+
+def gcd(x: int, y: int) -> int =
+    """
+    gcd :: Integral a => a -> a -> a
+    """
+    _math.gcd(x, y)
+
+
+def lcm(x: int, y: int) -> int =
+    """
+    lcm :: Integral a => a -> a -> a
+    """
+    0 if x == 0 or y == 0 else abs(x // gcd(x, y) * y)
+
+
+def power[N <: Num](x: N, n: int) -> N:
+    """
+    power :: (Num a, Integral b) => a -> b -> a
+    power = (^)
+    """
+    if n < 0:
+        raise ValueError("Negative exponent")
+    return x**n  # type: ignore
+
+
+def fracPower[N <: Fractional](x: N, n: int) -> N =
+    """
+    fracPower :: (Fractional a, Integral b) => a -> b -> a
+    fracPower = (^^)
+    """
+    x**n  # type: ignore
+
+
+# Fractional:
+
+
+def recip[N <: Fractional](x: N) -> N =
+    """
+    recip :: Fractional a => a -> a
+    """
+    1 / x  # type: ignore
+
+
+def fromRational(x: Rational) -> Rational =
+    """
+    fromRational :: Fractional a => Rational -> a
+    """
+    x
+
+
+# Floating:
+
+
+def log(x: float) -> float =
+    """
+    log :: Floating a => a -> a
+    -- the natural logarithm
+    """
+    _math.log(x)
+
+
+def logBase(base: float, x: float) -> float =
+    """
+    logBase :: Floating a => a -> a -> a
+    """
+    _math.log(x, base)
+
+
+# RealFrac:
+
+
+def truncate(x: RealFrac) -> int =
+    """
+    truncate :: (RealFrac a, Integral b) => a -> b
+    -- truncate toward zero
+    """
+    int(x)
+
+
+def properFraction(x: RealFrac) -> (int; RealFrac) =
+    """
+    properFraction :: (RealFrac a, Integral b) => a -> (b, a)
+    -- properFraction(x) == (n, f) where x == n + f, n is x truncated
+    --  toward zero, and f has the same sign as x
+    """
+    (n, x - n) where:
+        n = truncate(x)
+
+
+def \round(x: RealFrac) -> int =
+    """
+    round :: (RealFrac a, Integral b) => a -> b
+    -- round to the nearest integer, rounding halves to even, as in Haskell
+    """
+    _round(x)
+
+
+def ceiling(x: RealFrac) -> int =
+    """
+    ceiling :: (RealFrac a, Integral b) => a -> b
+    """
+    _math.ceil(x)
+
+
+def floor(x: RealFrac) -> int =
+    """
+    floor :: (RealFrac a, Integral b) => a -> b
+    """
+    _math.floor(x)
+
+
+# RealFloat:
+
+
+def floatRadix(x: float) -> int =
+    """
+    floatRadix :: RealFloat a => a -> Integer
+    """
+    _sys.float_info.radix
+
+
+def floatDigits(x: float) -> int =
+    """
+    floatDigits :: RealFloat a => a -> Int
+    """
+    _sys.float_info.mant_dig
+
+
+def floatRange(x: float) -> (int; int) =
+    """
+    floatRange :: RealFloat a => a -> (Int, Int)
+    """
+    (_sys.float_info.min_exp, _sys.float_info.max_exp)
+
+
+def decodeFloat(x: float) -> (int; int):
+    """
+    decodeFloat :: RealFloat a => a -> (Integer, Int)
+    -- decodeFloat(x) == (m, e) such that x == m * 2**e, where m has
+    --  exactly floatDigits(x) binary digits (or is zero)
+    """
+    if x == 0:
+        return (0, 0)
+    mantissa, exponent_ = _math.frexp(x)
+    digits = floatDigits(x)
+    return (int(mantissa * 2**digits), exponent_ - digits)
+
+
+def encodeFloat(m: int, e: int) -> float =
+    """
+    encodeFloat :: RealFloat a => Integer -> Int -> a
+    """
+    _math.ldexp(float(m), e)
+
+
+def exponent(x: float) -> int =
+    """
+    exponent :: RealFloat a => a -> Int
+    """
+    0 if x == 0 else decodeFloat(x)[1] + floatDigits(x)
+
+
+def significand(x: float) -> float =
+    """
+    significand :: RealFloat a => a -> a
+    """
+    _math.frexp(x)[0]
+
+
+def scaleFloat(n: int, x: float) -> float =
+    """
+    scaleFloat :: RealFloat a => Int -> a -> a
+    """
+    _math.ldexp(x, n)
+
+
+def isDenormalized(x: float) -> bool =
+    """
+    isDenormalized :: RealFloat a => a -> Bool
+    """
+    x != 0 and abs(x) < _sys.float_info.min
+
+
+def isNegativeZero(x: float) -> bool =
+    """
+    isNegativeZero :: RealFloat a => a -> Bool
+    """
+    x == 0 and _math.copysign(1, x) < 0
+
+
+def isIEEE(x: float) -> bool =
+    """
+    isIEEE :: RealFloat a => a -> Bool
+    """
+    True
+
+
+__all__ = [
+    "Int",
+    "Integer",
+    "Word",
+    "Float",
+    "Double",
+    "Rational",
+    "over",
+    "Num",
+    "Real",
+    "Integral",
+    "Fractional",
+    "Floating",
+    "RealFrac",
+    "RealFloat",
+    "negate",
+    "abs",
+    "signum",
+    "fromInteger",
+    "subtract",
+    "toRational",
+    "realToFrac",
+    "quot",
+    "rem",
+    "div",
+    "mod",
+    "quotRem",
+    "divMod",
+    "toInteger",
+    "fromIntegral",
+    "even",
+    "odd",
+    "gcd",
+    "lcm",
+    "power",
+    "fracPower",
+    "recip",
+    "fromRational",
+    "pi",
+    "exp",
+    "log",
+    "sqrt",
+    "logBase",
+    "sin",
+    "cos",
+    "tan",
+    "asin",
+    "acos",
+    "atan",
+    "sinh",
+    "cosh",
+    "tanh",
+    "asinh",
+    "acosh",
+    "atanh",
+    "log1p",
+    "expm1",
+    "truncate",
+    "properFraction",
+    "round",
+    "ceiling",
+    "floor",
+    "floatRadix",
+    "floatDigits",
+    "floatRange",
+    "decodeFloat",
+    "encodeFloat",
+    "exponent",
+    "significand",
+    "scaleFloat",
+    "isNaN",
+    "isInfinite",
+    "isDenormalized",
+    "isNegativeZero",
+    "isIEEE",
+    "atan2",
+]

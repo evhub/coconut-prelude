@@ -1,134 +1,250 @@
-# Imports:
-from prelude.typevars import *  # type: ignore
+"""
+Utilities for bridging Haskell's semantics and Python's: Haskell-style
+(curried) function application and deriving clauses for data types.
+"""
+
+import typing as T
+import inspect as _inspect
 
 
-# Bottom:
-bot: T.Any = T.cast(T.Any, ...)
+# Haskell-style function application:
 
 
-# Function application:
-case def of:  # type: ignore
+def _arity(func: T.Callable[..., T.Any], args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any]) -> int?:
     """
-    of = ($)
-    -- of(func, *args, **kwargs) attempts to call func(*args, **kwargs),
-    --  but in case of TypeError curries func$(*args, **kwargs) instead,
-    --  as in Haskell function application (see also curry, uncurry)
+    The number of the given positional args that func can take right now,
+    if it's fewer than were given or func needs more than were given,
+    or None if func should just be called with them.
     """
-    type(func: Ta -> Tb, _x: Ta) -> Tb
-    type(func: (Ta, Tb) -> Tc, _x: Ta) -> Tb -> Tc
-    type(func: (Ta, Tb, Tc) -> Td, _x: Ta) -> (Tb, Tc) -> Td
-    type(func: -> Tb, _x: Ta) -> T.Any
-    type(func: (Ta, Tb) -> Tc, _x: Ta, _y: Tb) -> Tc
-    type(func: (Ta, Tb, Tc) -> Td, _x: Ta, _y: Tb) -> Tc -> Td
-    type(func: (Ta, Tb, Tc) -> Td, _x: Ta, _y: Tb, _z: Tc) -> Td
-    type(func: -> T.Any, *args: T.Any, **kwargs: T.Any) -> T.Any
-    case(func, *args, **kwargs):
-        f = func$(*args, **kwargs)
-        try:
-            return f()
-        except TypeError, MatchError:
-            return f
+    try:
+        sig = _inspect.signature(func)
+    except (TypeError, ValueError):
+        return None
+    params = sig.parameters.values() |> tuple
+    if any(p.kind == p.VAR_POSITIONAL for p in params):
+        return None
+    try:
+        sig.bind(*args, **kwargs)
+        return None
+    except TypeError:
+        pass
+    max_positional = (
+        params
+        |> filter$(p => p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD))
+        |> tuple
+        |> len
+    )
+    if len(args) > max_positional:
+        return max_positional
+    try:
+        sig.bind_partial(*args, **kwargs)
+    except TypeError:
+        return None
+    return -1  # needs more arguments
 
-def curry(func) =
-    """
-    -- curry a Python-style multi-place function into
-    --  a Haskell-style function that returns a function
-    --  (see also curry_tuple for functions of tuples)
-    """
-    of$(func)
 
-def uncurry(func) =
+def of(func: T.Callable[..., T.Any], *args: T.Any, **kwargs: T.Any) -> T.Any:
     """
-    -- uncurry a Haskell-style function that returns a function
-    --  into a Python-style multi-place function
-    --  (see also uncurry_tuple for functions of tuples)
+    of :: (a -> b) -> a -> b
+    -- of(func, *args, **kwargs) applies func to the given arguments as in
+    --  Haskell function application: if func needs more arguments than it was
+    --  given, the result is func partially applied to them (which you can keep
+    --  applying with of), and if func takes fewer arguments than it was given,
+    --  the leftover arguments are passed to the function func returns
     """
-    (*args) -> reduce(of, args, func)
+    n = _arity(func, args, kwargs)
+    if n is None:
+        return func(*args, **kwargs)
+    if n < 0:
+        return curried(func$(*args, **kwargs))
+    return of(func(*args[:n]), *args[n:], **kwargs)
+
+
+data curried(func):
+    """
+    curried(func) is the Haskell-style curried version of the Python function
+    func, which can be applied to its arguments one at a time
+    (curried(f)(x)(y)), all at once (curried(f)(x, y)), or anything in
+    between, as in Haskell function application (see also of)
+    """
+
+    def __call__(self, *args: T.Any, **kwargs: T.Any) -> T.Any =
+        of(self.func, *args, **kwargs)
+
+    def __repr__(self) -> str =
+        "curried(" + repr(self.func) + ")"
+
+
+def uncurried(func: T.Callable[..., T.Any]) -> T.Callable[..., T.Any] =
+    """
+    uncurried(func) turns a Haskell-style curried function, which takes its
+    arguments one at a time, into a Python function that takes them all at once
+    """
+    (*args) => reduce((f, x) => f(x), args, func)
 
 
 # Deriving:
-def derivingOrd(*valueConstructors: TType) -> None:
+
+
+def _class_name(cls: T.Any) -> str =
+    cls if cls `isinstance` str else getattr(cls, "__name__", repr(cls))
+
+
+def _set_attr(obj: T.Any, name: str, val: T.Any) -> None =
+    """Set obj.name = val; used only to add instances to classes, as deriving does."""
+    setattr(obj, name, val)
+
+
+def _constructors_of(types: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...]:
+    """Expand case data types into their variants."""
+    if len(types) == 1 and not types[0] `hasattr` "_fields":
+        return types[0].__subclasses__() |> tuple
+    return types
+
+
+def _derive_ord(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
+    index = constructors.index
+
+    def key(x: T.Any) -> T.Tuple[int, T.Tuple[T.Any, ...]] =
+        (index(type(x)), tuple.__iter__(x) |> tuple)
+
+    def same_family(x: T.Any, y: T.Any) -> bool =
+        type(x) in constructors and type(y) in constructors
+
+    for con in constructors:
+        _set_attr(con, "__lt__", (x, y) => key(x) < key(y) if same_family(x, y) else NotImplemented)
+        _set_attr(con, "__le__", (x, y) => key(x) <= key(y) if same_family(x, y) else NotImplemented)
+        _set_attr(con, "__gt__", (x, y) => key(x) > key(y) if same_family(x, y) else NotImplemented)
+        _set_attr(con, "__ge__", (x, y) => key(x) >= key(y) if same_family(x, y) else NotImplemented)
+
+
+def _derive_enum(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
+    if any(con._fields for con in constructors):
+        raise TypeError("can only derive Enum for types whose constructors are all nullary")
+
+    def to_enum(n: int) -> T.Any:
+        if not 0 <= n < len(constructors):
+            raise ValueError("toEnum: bad argument " + repr(n) + " for " + repr(constructors))
+        return constructors[n]()
+
+    for cls in (base,) + constructors if base is not None else constructors:
+        _set_attr(cls, "__fromEnum__", x => constructors.index(type(x)))
+        _set_attr(cls, "__toEnum__", staticmethod(to_enum))
+
+
+def _derive_bounded(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
+    if any(con._fields for con in constructors):
+        raise TypeError("can only derive Bounded for types whose constructors are all nullary")
+    for cls in (base,) + constructors if base is not None else constructors:
+        _set_attr(cls, "__minBound__", staticmethod(() => constructors[0]()))
+        _set_attr(cls, "__maxBound__", staticmethod(() => constructors[-1]()))
+
+
+#: the constructors that read knows about (see deriving(Read))
+readable_constructors: T.Dict[str, T.Any] = {}
+
+
+def _derive_read(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
+    for con in constructors:
+        readable_constructors[con.__name__] = con  # NOQA (registering constructors is how deriving Read works)
+
+
+def _derive_nothing(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
+    pass
+
+
+_derivers: T.Dict[str, T.Callable[[T.Any?, T.Tuple[T.Any, ...]], None]] = {
+    "Eq": _derive_nothing,  # data types already have structural equality
+    "Show": _derive_nothing,  # show already works on all data types
+    "Ord": _derive_ord,
+    "Enum": _derive_enum,
+    "Bounded": _derive_bounded,
+    "Read": _derive_read,
+}
+
+
+def deriving(*classes: T.Any) -> T.Callable[..., None]:
     """
-    The expression
-        derivingOrd(valueConstructor1, valueConstructor2, ...)
-    is equivalent to stating that for some data type defined as
-        data dataType = valueConstructor1 ... | valueConstructor2 ... | ...
-    we should add
-        deriving Ord
+    The statement
+        deriving(Ord, Enum, Bounded, Read)(MyType)
+    where MyType is a case data type, or
+        deriving(Ord, Enum, Bounded, Read)(Constructor1, Constructor2, ...)
+    for some data types Constructor1, Constructor2, ..., is equivalent to
+    the Haskell
+        data MyType = Constructor1 ... | Constructor2 ... | ...
+            deriving (Eq, Show, Ord, Enum, Bounded, Read)
+    (Eq and Show are always derived, since data types already support them).
+    The type classes may be given as the prelude's Eq, Ord, Show, Read, Enum,
+    and Bounded, or as strings of their names.
     """
-    if TYPE_CHECKING: return
+    names = (
+        classes
+        |> map$(_class_name)
+        |> tuple
+    )
+    unknown = (
+        names
+        |> filter$(n => n not in _derivers)
+        |> tuple
+    )
+    if unknown:
+        raise TypeError("cannot derive " + ", ".join(unknown) + " (can derive " + ", ".join(_derivers) + ")")
 
-    ind = valueConstructors.index..type
-    for valCon in valueConstructors:
+    def derive(*types: T.Any) -> None:
+        constructors = _constructors_of(types)
+        base = types[0] if len(types) == 1 and not types[0] `hasattr` "_fields" else None
+        for name in names:
+            _derivers[name](base, constructors)
 
-        # Ord
-        def valCon.__lt__(x, y) =
-            tuple.__lt__(x, y) if type(x) is type(y) else ind(x) < ind(y)
-        def valCon.__le__(x, y) =
-            tuple.__le__(x, y) if type(x) is type(y) else ind(x) <= ind(y)
-        def valCon.__ge__(x, y) =
-            tuple.__ge__(x, y) if type(x) is type(y) else ind(x) >= ind(y)
-        def valCon.__gt__(x, y) =
-            tuple.__gt__(x, y) if type(x) is type(y) else ind(x) > ind(y)
+    return derive
 
-def derivingBoundedEnum(*valueConstructors: TType) -> None:
+
+def derivingOrd(*types: T.Any) -> None =
+    """derivingOrd(MyType) is equivalent to deriving(Ord)(MyType)"""
+    deriving("Ord")(*types)
+
+
+def derivingBoundedEnum(*types: T.Any) -> None =
+    """derivingBoundedEnum(MyType) is equivalent to deriving(Bounded, Enum)(MyType)"""
+    deriving("Bounded", "Enum")(*types)
+
+
+# Instances:
+
+
+def definesBind[C <: type](cls: C) -> C:
     """
-    The expression
-        derivingBoundedEnum(valueConstructor1, valueConstructor2, ...)
-    is equivalent to stating that for some data type defined as
-        data dataType = valueConstructor1 ... | valueConstructor2 ... | ...
-    we should add
-        deriving (Bounded, Enum)
+    Decorator to declare that a data type defines __bind__ (and __pure__)
+    and should get an __fmap__ method derived from them, if it doesn't
+    already have one (since Coconut's fmap needs __fmap__).
     """
-    if TYPE_CHECKING: return
-
-    ind = valueConstructors.index..type
-    for valCon in valueConstructors:
-
-        # Bounded
-        def valCon.__minBound__(self) =
-            valueConstructors[0]()
-        def valCon.__maxBound__(self) =
-            valueConstructors[-1]()
-
-        # Enum
-        def valCon.__int__(x) = ind(x)
-        def valCon.__add__(x, y) =
-            valueConstructors[ind(x) + y]() if isinstance(y, int) else tuple.__add__(x, y)
-        def valCon.__radd__(x, y) = x + y
-        def valCon.__sub__(x, y) =
-            valueConstructors[ind(x) - y]() if isinstance(y, int) else tuple.__sub__(x, y)
-
-
-# Monads:
-def definesBind(dataType: TType) -> TType:
-    """
-    Decorator to declare that a data type defines __bind__
-    instead of __join__. Will also create an __fmap__ method
-    if none exists, though then a __pure__ method is required.
-    """
-    if TYPE_CHECKING: return dataType
-
-    if not dataType `hasattr` "__fmap__":
-        if not dataType `hasattr` "__pure__":
+    if not cls `hasattr` "__bind__":
+        raise TypeError("definesBind requires a __bind__ method")
+    if not cls `hasattr` "__fmap__":
+        if not cls `hasattr` "__pure__":
             raise TypeError("data types which define __bind__ must define either __fmap__ or __pure__")
-        def dataType.__fmap__(self, func) =
-            self.__bind__(x -> dataType.__pure__(func(x)))
+        _set_attr(cls, "__fmap__", (self, func) => self.__bind__(x => cls.__pure__(func(x))))  # type: ignore
+    return cls
 
-    if dataType `hasattr` "__join__":
-        raise TypeError("data types which define __bind__ cannot define __join__")
-    def dataType.__join__(self) =
-        self.__bind__(x -> x)
 
-    return dataType
-
-def definesReturn(dataType: TType) -> TType:
+def definesReturn[C <: type](cls: C) -> C:
     """
     A simple decorator to set __pure__ equal to __return__.
-    If used with definesBind, definesReturn must be applied
-    first (i.e. be a more inner decorator).
     """
-    if dataType `hasattr` "__pure__":
+    if cls `hasattr` "__pure__":
         raise TypeError("data types which define __return__ cannot define __pure__")
-    dataType.__pure__ = dataType.__return__  # NOQA (setting class attributes is this decorator's purpose)
-    return dataType
+    _set_attr(cls, "__pure__", cls.__dict__["__return__"])
+    return cls
+
+
+__all__ = [
+    "of",
+    "curried",
+    "uncurried",
+    "readable_constructors",
+    "deriving",
+    "derivingOrd",
+    "derivingBoundedEnum",
+    "definesBind",
+    "definesReturn",
+]

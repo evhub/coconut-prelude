@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x443daa6
+
+# Compiled with Coconut version 3.3.1-post_dev3
+# This file was compiled from enum.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+The Enum and Bounded type classes.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.3.1-post_dev3', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    if _coconut_cached__coconut__ is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_cached__coconut__
+        del _coconut_sys.modules['__coconut__']
+    _coconut_sys.path.insert(0, _coconut_file_dir)
+    _coconut_pop_path = True
+    _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+    if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+        _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+        import __coconut__ as _coconut__coconut__
+        _coconut__coconut__.__name__ = _coconut_full_module_name
+        for _coconut_v in vars(_coconut__coconut__).values():
+            if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                try:
+                    _coconut_v.__module__ = _coconut_full_module_name
+                except AttributeError:
+                    _coconut_v_type = type(_coconut_v)
+                    if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                        _coconut_v_type.__module__ = _coconut_full_module_name
+        _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_reiterable, _coconut_self_match_types, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #5 (line in Coconut source)
+    import typing as T  #5 (line in Coconut source)
+else:  #5 (line in Coconut source)
+    try:  #5 (line in Coconut source)
+        T = _coconut.typing  #5 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+from fractions import Fraction as _Fraction  #6 (line in Coconut source)
+
+
+class Enum(T.Protocol):  #9 (line in Coconut source)
+    """
+    class Enum a where
+        succ, pred :: a -> a
+        toEnum :: Int -> a
+        fromEnum :: a -> Int
+        enumFrom :: a -> [a]                    -- [n..]
+        enumFromThen :: a -> a -> [a]           -- [n,n'..]
+        enumFromTo :: a -> a -> [a]             -- [n..m]
+        enumFromThenTo :: a -> a -> a -> [a]    -- [n,n'..m]
+    -- instances: bool, int, float, Fraction, str (Char), None (()), and
+    --  data types with deriving(Enum) (or that define __fromEnum__ and
+    --  __toEnum__)
+    """  #22 (line in Coconut source)
+
+
+class Bounded(T.Protocol):  #25 (line in Coconut source)
+    """
+    class Bounded a where
+        minBound, maxBound :: a
+    -- minBound and maxBound take either a type or a value of that type
+    --  (e.g. minBound(Ordering) or minBound(eq)), since Python can't
+    --  infer them from the type of their result; overridden by the
+    --  __minBound__ and __maxBound__ static methods
+    """  #33 (line in Coconut source)
+
+
+def _type_of(x: T.Any) -> type:  #36 (line in Coconut source)
+    return x if (isinstance)(x, type) else type(x)  #37 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_type_of)  #39 (line in Coconut source)
+
+@_coconut_tco  #40 (line in Coconut source)
+def _is_fractional(x: T.Any) -> bool:  #40 (line in Coconut source)
+    return _coconut_tail_call((issubclass), _type_of(x), (float, _Fraction))  #41 (line in Coconut source)
+
+
+# Bounded:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_fractional)  #: the bounds of Haskell's (64-bit) Int, used as the bounds of int  #46 (line in Coconut source)
+
+INT_MIN_BOUND: int = -2**63  #47 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #47 (line in Coconut source)
+INT_MAX_BOUND: int = 2**63 - 1  #48 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
+
+
+@_coconut_tco  #51 (line in Coconut source)
+def minBound(x: T.Any) -> T.Any:  #51 (line in Coconut source)
+    """
+    minBound :: Bounded a => a
+    -- minBound(T) or minBound(x) gives the minimum value of the type T or of
+    --  the type of x; overridden by the __minBound__ static method
+    """  #56 (line in Coconut source)
+    if (hasattr)(x, "__minBound__"):  #57 (line in Coconut source)
+        return _coconut_tail_call(x.__minBound__)  #58 (line in Coconut source)
+    cls = _type_of(x)  #59 (line in Coconut source)
+    if (issubclass)(cls, bool):  #60 (line in Coconut source)
+        return False  #61 (line in Coconut source)
+    if (issubclass)(cls, int):  #62 (line in Coconut source)
+        return INT_MIN_BOUND  #63 (line in Coconut source)
+    if (issubclass)(cls, str):  #64 (line in Coconut source)
+        return "\x00"  #65 (line in Coconut source)
+    if x is None or cls is type(None):  #66 (line in Coconut source)
+        return None  #67 (line in Coconut source)
+    if cls is tuple and not (isinstance)(x, type):  #68 (line in Coconut source)
+        return _coconut_tail_call(tuple, (minBound(y) for y in x))  #69 (line in Coconut source)
+    raise TypeError("no Bounded instance for " + repr(cls))  #70 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minBound)  #72 (line in Coconut source)
+
+@_coconut_tco  #73 (line in Coconut source)
+def maxBound(x: T.Any) -> T.Any:  #73 (line in Coconut source)
+    """
+    maxBound :: Bounded a => a
+    -- maxBound(T) or maxBound(x) gives the maximum value of the type T or of
+    --  the type of x; overridden by the __maxBound__ static method
+    """  #78 (line in Coconut source)
+    if (hasattr)(x, "__maxBound__"):  #79 (line in Coconut source)
+        return _coconut_tail_call(x.__maxBound__)  #80 (line in Coconut source)
+    cls = _type_of(x)  #81 (line in Coconut source)
+    if (issubclass)(cls, bool):  #82 (line in Coconut source)
+        return True  #83 (line in Coconut source)
+    if (issubclass)(cls, int):  #84 (line in Coconut source)
+        return INT_MAX_BOUND  #85 (line in Coconut source)
+    if (issubclass)(cls, str):  #86 (line in Coconut source)
+        return "\U0010ffff"  #87 (line in Coconut source)
+    if x is None or cls is type(None):  #88 (line in Coconut source)
+        return None  #89 (line in Coconut source)
+    if cls is tuple and not (isinstance)(x, type):  #90 (line in Coconut source)
+        return _coconut_tail_call(tuple, (maxBound(y) for y in x))  #91 (line in Coconut source)
+    raise TypeError("no Bounded instance for " + repr(cls))  #92 (line in Coconut source)
+
+
+# Enum:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxBound)  #97 (line in Coconut source)
+
+@_coconut_tco  #98 (line in Coconut source)
+def fromEnum(x: T.Any) -> int:  #98 (line in Coconut source)
+    """
+    fromEnum :: Enum a => a -> Int
+    -- overridden by the __fromEnum__ method
+    """  #102 (line in Coconut source)
+    if (hasattr)(x, "__fromEnum__"):  #103 (line in Coconut source)
+        return _coconut_tail_call(x.__fromEnum__)  #104 (line in Coconut source)
+    if (isinstance)(x, str):  #105 (line in Coconut source)
+        return _coconut_tail_call(ord, x)  #106 (line in Coconut source)
+    if x is None or x == ():  #107 (line in Coconut source)
+        return 0  #108 (line in Coconut source)
+    return _coconut_tail_call(int, x)  #109 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromEnum)  #111 (line in Coconut source)
+
+@_coconut_tco  #112 (line in Coconut source)
+def toEnum(n: int, typ: T.Any=int) -> T.Any:  #112 (line in Coconut source)
+    """
+    toEnum :: Enum a => Int -> a
+    -- toEnum(n, T) converts n to the type T, which defaults to int
+    --  (e.g. toEnum(1, Ordering) == eq); overridden by the __toEnum__
+    --  static method
+    """  #118 (line in Coconut source)
+    if (hasattr)(typ, "__toEnum__"):  #119 (line in Coconut source)
+        return _coconut_tail_call(typ.__toEnum__, n)  #120 (line in Coconut source)
+    cls = _type_of(typ)  #121 (line in Coconut source)
+    if (issubclass)(cls, bool):  #122 (line in Coconut source)
+        if n not in (0, 1):  #123 (line in Coconut source)
+            raise ValueError("toEnum: bad argument " + repr(n) + " for Bool")  #124 (line in Coconut source)
+        return _coconut_tail_call(bool, n)  #125 (line in Coconut source)
+    if (issubclass)(cls, str):  #126 (line in Coconut source)
+        return _coconut_tail_call(chr, n)  #127 (line in Coconut source)
+    if typ is None or cls is type(None):  #128 (line in Coconut source)
+        if n != 0:  #129 (line in Coconut source)
+            raise ValueError("toEnum: bad argument " + repr(n) + " for ()")  #130 (line in Coconut source)
+        return None  #131 (line in Coconut source)
+    return _coconut_tail_call(cls, n)  #132 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toEnum)  #134 (line in Coconut source)
+
+@_coconut_tco  #135 (line in Coconut source)
+def _is_derived(x: T.Any) -> bool:  #135 (line in Coconut source)
+    return _coconut_tail_call((hasattr), x, "__toEnum__")  #136 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_derived)  #138 (line in Coconut source)
+
+def _bounds(x: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])]:  #139 (line in Coconut source)
+    """The fromEnum of the bounds of a bounded, non-numeric Enum."""  #140 (line in Coconut source)
+    return (fromEnum(minBound(x)), fromEnum(maxBound(x))) if _is_derived(x) or (isinstance)(x, (bool, str)) else None  #141 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bounds)  #143 (line in Coconut source)
+
+@_coconut_tco  #144 (line in Coconut source)
+def _to_enum_like(x: T.Any) -> _coconut.typing.Callable[[int], T.Any]:  #144 (line in Coconut source)
+    """toEnum for the type of x."""  #145 (line in Coconut source)
+    return _coconut_tail_call(_coconut_complex_partial, toEnum, {1: type(x)}, 2, ())  #146 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_to_enum_like)  #148 (line in Coconut source)
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #149 (line in Coconut source)
+
+@_coconut_tco  #149 (line in Coconut source)
+def succ(x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #149 (line in Coconut source)
+    """
+    succ :: Enum a => a -> a
+    """  #152 (line in Coconut source)
+    if (hasattr)(x, "__succ__"):  #153 (line in Coconut source)
+        return _coconut_tail_call(x.__succ__)  # type: ignore  #154 (line in Coconut source)
+    if (isinstance)(x, (int, float, _Fraction)) and not (isinstance)(x, bool):  #155 (line in Coconut source)
+        return x + 1  # type: ignore  #156 (line in Coconut source)
+    bounds = _bounds(x)  #157 (line in Coconut source)
+    if bounds is not None and fromEnum(x) >= bounds[1]:  #158 (line in Coconut source)
+        raise ValueError("succ: bad argument " + repr(x))  #159 (line in Coconut source)
+    return _coconut_tail_call(_to_enum_like(x), fromEnum(x) + 1)  #160 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(succ)  #162 (line in Coconut source)
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #163 (line in Coconut source)
+
+@_coconut_tco  #163 (line in Coconut source)
+def pred(x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #163 (line in Coconut source)
+    """
+    pred :: Enum a => a -> a
+    """  #166 (line in Coconut source)
+    if (hasattr)(x, "__pred__"):  #167 (line in Coconut source)
+        return _coconut_tail_call(x.__pred__)  # type: ignore  #168 (line in Coconut source)
+    if (isinstance)(x, (int, float, _Fraction)) and not (isinstance)(x, bool):  #169 (line in Coconut source)
+        return x - 1  # type: ignore  #170 (line in Coconut source)
+    bounds = _bounds(x)  #171 (line in Coconut source)
+    if bounds is not None and fromEnum(x) <= bounds[0]:  #172 (line in Coconut source)
+        raise ValueError("pred: bad argument " + repr(x))  #173 (line in Coconut source)
+    return _coconut_tail_call(_to_enum_like(x), fromEnum(x) - 1)  #174 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pred)  #176 (line in Coconut source)
+
+def _as_string_if_char(x: T.Any, xs: T.Iterable[T.Any]) -> T.Any:  #177 (line in Coconut source)
+    """Enumerations of Chars are Strings."""  #178 (line in Coconut source)
+    return "".join(xs) if (isinstance)(x, str) else xs  #179 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_as_string_if_char)  #181 (line in Coconut source)
+
+def _int_enum_from_then_to(n: int, n2: int, m: int) -> _coconut.typing.Iterable[int]:  #182 (line in Coconut source)
+    _coconut_where_step_0 = n2 - n  #187 (line in Coconut source)
+
+
+    return ((iterate(ident, n) if n <= m else ()) if _coconut_where_step_0 == 0 else range(n, m + 1, _coconut_where_step_0) if _coconut_where_step_0 > 0 else range(n, m - 1, _coconut_where_step_0))  #182 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_int_enum_from_then_to)  #182 (line in Coconut source)
+
+@_coconut_tco  #187 (line in Coconut source)
+def _fractional_enum_from_then(n: T.Any, n2: T.Any) -> _coconut.typing.Iterable[T.Any]:  #190 (line in Coconut source)
+    return _coconut_tail_call(_coconut_flatten, _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (n,), lambda: _fractional_enum_from_then(n2, n2 + n2 - n))))  # type: ignore  #191 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fractional_enum_from_then)  #193 (line in Coconut source)
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #194 (line in Coconut source)
+
+@_coconut_tco  #194 (line in Coconut source)
+def enumFrom(x: _coconut_typevar_A_2) -> _coconut.typing.Iterable[_coconut_typevar_A_2]:  #194 (line in Coconut source)
+    """
+    enumFrom :: Enum a => a -> [a]
+    enumFrom(x) == [x..]
+    """  #198 (line in Coconut source)
+    if _is_fractional(x):  #199 (line in Coconut source)
+        return _coconut_tail_call(_fractional_enum_from_then, x, x + 1)  # type: ignore  #200 (line in Coconut source)
+    if (isinstance)(x, int) and not (isinstance)(x, bool):  #201 (line in Coconut source)
+        return _coconut_tail_call(count, x)  # type: ignore  #202 (line in Coconut source)
+    _coconut_match_to_0 = _bounds(x)  #203 (line in Coconut source)
+    _coconut_match_check_0 = False  #203 (line in Coconut source)
+    _coconut_match_temp_0 = False  #203 (line in Coconut source)
+    _coconut_match_set_name_hi = _coconut_sentinel  #203 (line in Coconut source)
+    if TYPE_CHECKING:  #203 (line in Coconut source)
+        hi = _coconut_sentinel  #203 (line in Coconut source)
+    if (_coconut.isinstance(_coconut_match_to_0, _coconut.abc.Sequence)) and (_coconut.len(_coconut_match_to_0) == 2):  #203 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut.isinstance(_coconut_match_to_0, _coconut.str_like_types)  #203 (line in Coconut source)
+        _coconut_match_set_name_hi = _coconut_match_to_0[1]  #203 (line in Coconut source)
+        _coconut_match_check_0 = True  #203 (line in Coconut source)
+    if _coconut_match_check_0:  #203 (line in Coconut source)
+        if _coconut_match_set_name_hi is not _coconut_sentinel:  #203 (line in Coconut source)
+            hi = _coconut_match_set_name_hi  #203 (line in Coconut source)
+    if _coconut_match_check_0 and (_coconut_match_temp_0):  #203 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'match (_, hi) in _bounds(x):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #203 (line in Coconut source)
+    if _coconut_match_check_0:  #203 (line in Coconut source)
+        return _coconut_tail_call(enumFromTo, x, toEnum(hi, type(x)))  #204 (line in Coconut source)
+    return _coconut_tail_call((map), _to_enum_like(x), count(fromEnum(x)))  #205 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumFrom)  #207 (line in Coconut source)
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #208 (line in Coconut source)
+
+@_coconut_tco  #208 (line in Coconut source)
+def enumFromThen(x: _coconut_typevar_A_3, x2: _coconut_typevar_A_3) -> _coconut.typing.Iterable[_coconut_typevar_A_3]:  #208 (line in Coconut source)
+    """
+    enumFromThen :: Enum a => a -> a -> [a]
+    enumFromThen(x, x2) == [x, x2..]
+    """  #212 (line in Coconut source)
+    if _is_fractional(x) or _is_fractional(x2):  #213 (line in Coconut source)
+        return _coconut_tail_call(_fractional_enum_from_then, x, x2)  #214 (line in Coconut source)
+    if (isinstance)(x, int) and not (isinstance)(x, bool):  #215 (line in Coconut source)
+        return _coconut_tail_call(count, x, x2 - x)  # type: ignore  #216 (line in Coconut source)
+    _coconut_match_to_1 = _bounds(x)  #217 (line in Coconut source)
+    _coconut_match_check_1 = False  #217 (line in Coconut source)
+    _coconut_match_temp_1 = False  #217 (line in Coconut source)
+    _coconut_match_set_name_lo = _coconut_sentinel  #217 (line in Coconut source)
+    _coconut_match_set_name_hi = _coconut_sentinel  #217 (line in Coconut source)
+    if TYPE_CHECKING:  #217 (line in Coconut source)
+        lo = _coconut_sentinel  #217 (line in Coconut source)
+        hi = _coconut_sentinel  #217 (line in Coconut source)
+    if (_coconut.isinstance(_coconut_match_to_1, _coconut.abc.Sequence)) and (_coconut.len(_coconut_match_to_1) == 2):  #217 (line in Coconut source)
+        _coconut_match_temp_1 = _coconut.isinstance(_coconut_match_to_1, _coconut.str_like_types)  #217 (line in Coconut source)
+        _coconut_match_set_name_lo = _coconut_match_to_1[0]  #217 (line in Coconut source)
+        _coconut_match_set_name_hi = _coconut_match_to_1[1]  #217 (line in Coconut source)
+        _coconut_match_check_1 = True  #217 (line in Coconut source)
+    if _coconut_match_check_1:  #217 (line in Coconut source)
+        if _coconut_match_set_name_lo is not _coconut_sentinel:  #217 (line in Coconut source)
+            lo = _coconut_match_set_name_lo  #217 (line in Coconut source)
+        if _coconut_match_set_name_hi is not _coconut_sentinel:  #217 (line in Coconut source)
+            hi = _coconut_match_set_name_hi  #217 (line in Coconut source)
+    if _coconut_match_check_1 and (_coconut_match_temp_1):  #217 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'match (lo, hi) in _bounds(x):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #217 (line in Coconut source)
+    if _coconut_match_check_1:  #217 (line in Coconut source)
+        return _coconut_tail_call(enumFromThenTo, x, x2, toEnum(hi if fromEnum(x2) >= fromEnum(x) else lo, type(x)))  #218 (line in Coconut source)
+    return _coconut_tail_call((map), _to_enum_like(x), count(fromEnum(x), fromEnum(x2) - fromEnum(x)))  #219 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumFromThen)  #221 (line in Coconut source)
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #222 (line in Coconut source)
+
+@_coconut_tco  #222 (line in Coconut source)
+def enumFromTo(x: _coconut_typevar_A_4, y: _coconut_typevar_A_4) -> _coconut.typing.Iterable[_coconut_typevar_A_4]:  #222 (line in Coconut source)
+    """
+    enumFromTo :: Enum a => a -> a -> [a]
+    enumFromTo(x, y) == [x..y]
+    -- enumerations of Chars are Strings, as in Haskell
+    """  #227 (line in Coconut source)
+    if _is_fractional(x) or _is_fractional(y):  #228 (line in Coconut source)
+        return _coconut_tail_call((takewhile), _coconut_complex_partial(_coconut.operator.le, {1: y + _Fraction(1, 2)}, 2, ()), _fractional_enum_from_then(x, x + 1))  # type: ignore  #229 (line in Coconut source)
+    if (isinstance)(x, int) and not (isinstance)(x, bool):  #230 (line in Coconut source)
+        return _coconut_tail_call(range, x, y + 1)  # type: ignore  #231 (line in Coconut source)
+    return _coconut_tail_call((_as_string_if_char), x, (map)(_to_enum_like(x), range(fromEnum(x), fromEnum(y) + 1)))  #232 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumFromTo)  #238 (line in Coconut source)
+
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #239 (line in Coconut source)
+
+@_coconut_tco  #239 (line in Coconut source)
+def enumFromThenTo(x: _coconut_typevar_A_5, x2: _coconut_typevar_A_5, y: _coconut_typevar_A_5) -> _coconut.typing.Iterable[_coconut_typevar_A_5]:  #239 (line in Coconut source)
+    """
+    enumFromThenTo :: Enum a => a -> a -> a -> [a]
+    enumFromThenTo(x, x2, y) == [x, x2..y]
+    -- enumerations of Chars are Strings, as in Haskell
+    """  #244 (line in Coconut source)
+    if _is_fractional(x) or _is_fractional(x2) or _is_fractional(y):  #245 (line in Coconut source)
+        mid = (x2 - x) / 2  # type: ignore  #246 (line in Coconut source)
+        cond = (_coconut_complex_partial(_coconut.operator.le, {1: y + mid}, 2, ())) if x2 >= x else (_coconut_complex_partial(_coconut.operator.ge, {1: y + mid}, 2, ()))  # type: ignore  #247 (line in Coconut source)
+        return _coconut_tail_call((takewhile), cond, _fractional_enum_from_then(x, x2))  #248 (line in Coconut source)
+    if (isinstance)(x, int) and not (isinstance)(x, bool):  #249 (line in Coconut source)
+        return _coconut_tail_call(_int_enum_from_then_to, x, x2, y)  # type: ignore  #250 (line in Coconut source)
+    return _coconut_tail_call((_as_string_if_char), x, (map)(_to_enum_like(x), _int_enum_from_then_to(fromEnum(x), fromEnum(x2), fromEnum(y))))  #251 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumFromThenTo)  #257 (line in Coconut source)
+
+__all__ = ["Enum", "Bounded", "INT_MIN_BOUND", "INT_MAX_BOUND", "minBound", "maxBound", "fromEnum", "toEnum", "succ", "pred", "enumFrom", "enumFromThen", "enumFromTo", "enumFromThenTo"]  #258 (line in Coconut source)

@@ -1,0 +1,273 @@
+"""
+The Enum and Bounded type classes.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+
+class Enum(T.Protocol):
+    """
+    class Enum a where
+        succ, pred :: a -> a
+        toEnum :: Int -> a
+        fromEnum :: a -> Int
+        enumFrom :: a -> [a]                    -- [n..]
+        enumFromThen :: a -> a -> [a]           -- [n,n'..]
+        enumFromTo :: a -> a -> [a]             -- [n..m]
+        enumFromThenTo :: a -> a -> a -> [a]    -- [n,n'..m]
+    -- instances: bool, int, float, Fraction, str (Char), None (()), and
+    --  data types with deriving(Enum) (or that define __fromEnum__ and
+    --  __toEnum__)
+    """
+
+
+class Bounded(T.Protocol):
+    """
+    class Bounded a where
+        minBound, maxBound :: a
+    -- minBound and maxBound take either a type or a value of that type
+    --  (e.g. minBound(Ordering) or minBound(eq)), since Python can't
+    --  infer them from the type of their result; overridden by the
+    --  __minBound__ and __maxBound__ static methods
+    """
+
+
+def _type_of(x: T.Any) -> type =
+    x if x `isinstance` type else type(x)
+
+
+def _is_fractional(x: T.Any) -> bool =
+    _type_of(x) `issubclass` (float, _Fraction)
+
+
+# Bounded:
+
+#: the bounds of Haskell's (64-bit) Int, used as the bounds of int
+INT_MIN_BOUND: int = -2**63
+INT_MAX_BOUND: int = 2**63 - 1
+
+
+def minBound(x: T.Any) -> T.Any:
+    """
+    minBound :: Bounded a => a
+    -- minBound(T) or minBound(x) gives the minimum value of the type T or of
+    --  the type of x; overridden by the __minBound__ static method
+    """
+    if x `hasattr` "__minBound__":
+        return x.__minBound__()
+    cls = _type_of(x)
+    if cls `issubclass` bool:
+        return False
+    if cls `issubclass` int:
+        return INT_MIN_BOUND
+    if cls `issubclass` str:
+        return "\x00"
+    if x is None or cls is type(None):
+        return None
+    if cls is tuple and not x `isinstance` type:
+        return tuple(minBound(y) for y in x)
+    raise TypeError("no Bounded instance for " + repr(cls))
+
+
+def maxBound(x: T.Any) -> T.Any:
+    """
+    maxBound :: Bounded a => a
+    -- maxBound(T) or maxBound(x) gives the maximum value of the type T or of
+    --  the type of x; overridden by the __maxBound__ static method
+    """
+    if x `hasattr` "__maxBound__":
+        return x.__maxBound__()
+    cls = _type_of(x)
+    if cls `issubclass` bool:
+        return True
+    if cls `issubclass` int:
+        return INT_MAX_BOUND
+    if cls `issubclass` str:
+        return "\U0010ffff"
+    if x is None or cls is type(None):
+        return None
+    if cls is tuple and not x `isinstance` type:
+        return tuple(maxBound(y) for y in x)
+    raise TypeError("no Bounded instance for " + repr(cls))
+
+
+# Enum:
+
+
+def fromEnum(x: T.Any) -> int:
+    """
+    fromEnum :: Enum a => a -> Int
+    -- overridden by the __fromEnum__ method
+    """
+    if x `hasattr` "__fromEnum__":
+        return x.__fromEnum__()
+    if x `isinstance` str:
+        return ord(x)
+    if x is None or x == ():
+        return 0
+    return int(x)
+
+
+def toEnum(n: int, typ: T.Any = int) -> T.Any:
+    """
+    toEnum :: Enum a => Int -> a
+    -- toEnum(n, T) converts n to the type T, which defaults to int
+    --  (e.g. toEnum(1, Ordering) == eq); overridden by the __toEnum__
+    --  static method
+    """
+    if typ `hasattr` "__toEnum__":
+        return typ.__toEnum__(n)
+    cls = _type_of(typ)
+    if cls `issubclass` bool:
+        if n not in (0, 1):
+            raise ValueError("toEnum: bad argument " + repr(n) + " for Bool")
+        return bool(n)
+    if cls `issubclass` str:
+        return chr(n)
+    if typ is None or cls is type(None):
+        if n != 0:
+            raise ValueError("toEnum: bad argument " + repr(n) + " for ()")
+        return None
+    return cls(n)
+
+
+def _is_derived(x: T.Any) -> bool =
+    x `hasattr` "__toEnum__"
+
+
+def _bounds(x: T.Any) -> (int; int)? =
+    """The fromEnum of the bounds of a bounded, non-numeric Enum."""
+    (fromEnum(minBound(x)), fromEnum(maxBound(x))) if _is_derived(x) or x `isinstance` (bool, str) else None
+
+
+def _to_enum_like(x: T.Any) -> int -> T.Any =
+    """toEnum for the type of x."""
+    toEnum$(?, type(x))
+
+
+def succ[A](x: A) -> A:
+    """
+    succ :: Enum a => a -> a
+    """
+    if x `hasattr` "__succ__":
+        return x.__succ__()  # type: ignore
+    if x `isinstance` (int, float, _Fraction) and not x `isinstance` bool:
+        return x + 1  # type: ignore
+    bounds = _bounds(x)
+    if bounds is not None and fromEnum(x) >= bounds[1]:
+        raise ValueError("succ: bad argument " + repr(x))
+    return _to_enum_like(x)(fromEnum(x) + 1)
+
+
+def pred[A](x: A) -> A:
+    """
+    pred :: Enum a => a -> a
+    """
+    if x `hasattr` "__pred__":
+        return x.__pred__()  # type: ignore
+    if x `isinstance` (int, float, _Fraction) and not x `isinstance` bool:
+        return x - 1  # type: ignore
+    bounds = _bounds(x)
+    if bounds is not None and fromEnum(x) <= bounds[0]:
+        raise ValueError("pred: bad argument " + repr(x))
+    return _to_enum_like(x)(fromEnum(x) - 1)
+
+
+def _as_string_if_char(x: T.Any, xs: T.Iterable[T.Any]) -> T.Any =
+    """Enumerations of Chars are Strings."""
+    "".join(xs) if x `isinstance` str else xs
+
+
+def _int_enum_from_then_to(n: int, n2: int, m: int) -> int$[] = (
+    (iterate(ident, n) if n <= m else ()) if step == 0
+    else range(n, m + 1, step) if step > 0
+    else range(n, m - 1, step)
+) where:
+    step = n2 - n
+
+
+def _fractional_enum_from_then(n: T.Any, n2: T.Any) -> T.Any$[] =
+    (n,) :: _fractional_enum_from_then(n2, n2 + n2 - n)  # type: ignore
+
+
+def enumFrom[A](x: A) -> A$[]:
+    """
+    enumFrom :: Enum a => a -> [a]
+    enumFrom(x) == [x..]
+    """
+    if _is_fractional(x):
+        return _fractional_enum_from_then(x, x + 1)  # type: ignore
+    if x `isinstance` int and not x `isinstance` bool:
+        return count(x)  # type: ignore
+    match (_, hi) in _bounds(x):
+        return enumFromTo(x, toEnum(hi, type(x)))
+    return count(fromEnum(x)) |> map$(_to_enum_like(x))
+
+
+def enumFromThen[A](x: A, x2: A) -> A$[]:
+    """
+    enumFromThen :: Enum a => a -> a -> [a]
+    enumFromThen(x, x2) == [x, x2..]
+    """
+    if _is_fractional(x) or _is_fractional(x2):
+        return _fractional_enum_from_then(x, x2)
+    if x `isinstance` int and not x `isinstance` bool:
+        return count(x, x2 - x)  # type: ignore
+    match (lo, hi) in _bounds(x):
+        return enumFromThenTo(x, x2, toEnum(hi if fromEnum(x2) >= fromEnum(x) else lo, type(x)))
+    return count(fromEnum(x), fromEnum(x2) - fromEnum(x)) |> map$(_to_enum_like(x))
+
+
+def enumFromTo[A](x: A, y: A) -> A$[]:
+    """
+    enumFromTo :: Enum a => a -> a -> [a]
+    enumFromTo(x, y) == [x..y]
+    -- enumerations of Chars are Strings, as in Haskell
+    """
+    if _is_fractional(x) or _is_fractional(y):
+        return _fractional_enum_from_then(x, x + 1) |> takewhile$(. <= y + _Fraction(1, 2))  # type: ignore
+    if x `isinstance` int and not x `isinstance` bool:
+        return range(x, y + 1)  # type: ignore
+    return (
+        range(fromEnum(x), fromEnum(y) + 1)
+        |> map$(_to_enum_like(x))
+        |> _as_string_if_char$(x)
+    )
+
+
+def enumFromThenTo[A](x: A, x2: A, y: A) -> A$[]:
+    """
+    enumFromThenTo :: Enum a => a -> a -> a -> [a]
+    enumFromThenTo(x, x2, y) == [x, x2..y]
+    -- enumerations of Chars are Strings, as in Haskell
+    """
+    if _is_fractional(x) or _is_fractional(x2) or _is_fractional(y):
+        mid = (x2 - x) / 2  # type: ignore
+        cond = (. <= y + mid) if x2 >= x else (. >= y + mid)  # type: ignore
+        return _fractional_enum_from_then(x, x2) |> takewhile$(cond)
+    if x `isinstance` int and not x `isinstance` bool:
+        return _int_enum_from_then_to(x, x2, y)  # type: ignore
+    return (
+        _int_enum_from_then_to(fromEnum(x), fromEnum(x2), fromEnum(y))
+        |> map$(_to_enum_like(x))
+        |> _as_string_if_char$(x)
+    )
+
+
+__all__ = [
+    "Enum",
+    "Bounded",
+    "INT_MIN_BOUND",
+    "INT_MAX_BOUND",
+    "minBound",
+    "maxBound",
+    "fromEnum",
+    "toEnum",
+    "succ",
+    "pred",
+    "enumFrom",
+    "enumFromThen",
+    "enumFromTo",
+    "enumFromThenTo",
+]

@@ -1,0 +1,99 @@
+"""
+Haskell's do notation, using Python generators.
+"""
+
+import typing as T
+import inspect as _inspect
+import functools as _functools
+
+from prelude.base.classes import pure, bind
+
+
+def _advance(gen: T.Generator[T.Any, T.Any, T.Any], value: T.Any) -> (bool; T.Any):
+    """Send value into gen, returning (True, yielded) or (False, returned)."""
+    try:
+        return (True, gen.send(value))
+    except StopIteration as err:
+        return (False, err.value)
+
+
+def _replay(gen_func: T.Callable[..., T.Any], args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any], history: T.Tuple[T.Any, ...]) -> (T.Any; (bool; T.Any)):
+    """Start a fresh generator and send it the values in history."""
+    gen = gen_func(*args, **kwargs)
+    return (gen, reduce((_, x) => _advance(gen, x), history, _advance(gen, None)))
+
+
+def _continue(
+    gen_func: T.Callable[..., T.Any],
+    args: T.Tuple[T.Any, ...],
+    kwargs: T.Dict[str, T.Any],
+    history: T.Tuple[T.Any, ...],
+    gen: T.Any,
+    step: (bool; T.Any),
+) -> T.Any:
+    is_yield, val = step
+    if not is_yield:
+        return pure(val)
+    # the first time the continuation is called, we can just resume gen;
+    #  if it's called again (as in the list monad), we replay a fresh copy
+    resumed = [False]
+
+    def cont(x: T.Any) -> T.Any:
+        new_history = history + (x,)
+        if not resumed[0]:
+            resumed[0] = True  # NOQA (tracking whether gen has been resumed yet)
+            return _continue(gen_func, args, kwargs, new_history, gen, _advance(gen, x))
+        fresh_gen, fresh_step = _replay(gen_func, args, kwargs, new_history)
+        return _continue(gen_func, args, kwargs, new_history, fresh_gen, fresh_step)
+
+    return val `bind` cont
+
+
+def _do_block(gen_func: T.Callable[..., T.Any]) -> T.Callable[..., T.Any]:
+    @_functools.wraps(gen_func)
+    def run_do(*args: T.Any, **kwargs: T.Any) -> T.Any:
+        gen, step = _replay(gen_func, args, kwargs, ())
+        return _continue(gen_func, args, kwargs, (), gen, step)
+
+    return run_do
+
+
+case def _do_binds:
+    type(monads: T.Sequence[T.Any], func: T.Callable[..., T.Any]) -> T.Any
+    case([], func) = func()
+    case([m] + ms, func) = m `bind` (x => _do_binds(ms, func$(x)))
+    case(ms, func) = _do_binds(list(ms), func)
+
+
+def do(*args: T.Any) -> T.Any:
+    """
+    do turns a generator function into a function that runs a Haskell-style
+    do block, where each yield binds the result of a monadic action and the
+    return value is wrapped in pure, such that
+        @do
+        def result(x):
+            a = yield m1(x)
+            b = yield m2(a)
+            return f(a, b)
+    is equivalent to the Haskell
+        result x = do
+            a <- m1 x
+            b <- m2 a
+            return (f a b)
+    which works for any monad (lists included, by replaying the generator,
+    so do-block bodies shouldn't have side effects outside of their actions).
+    To end with an action rather than a value, write return (yield action).
+
+    Alternatively, do([m1, m2, ...], func) is equivalent to the sequence of
+    binds
+        m1 `bind` (x1 => m2 `bind` (x2 => ... func(x1, x2, ...)))
+    """
+    match args:
+        case (gen_func,) if _inspect.isgeneratorfunction(gen_func):
+            return _do_block(gen_func)
+        case (monads, func):
+            return _do_binds(list(monads), func)
+    raise TypeError("do takes either a generator function or a list of monads and a function")
+
+
+__all__ = ["do"]

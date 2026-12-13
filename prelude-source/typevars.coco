@@ -1,8 +1,12 @@
-# Imports:
+"""
+Shared type variables. Most of coconut-prelude uses Coconut's type parameter
+syntax (def f[A, B](...)) instead, but these are kept for annotations that
+need a module-level TypeVar.
+"""
+
 import typing as T
 
 
-# TypeVars:
 Ta = T.TypeVar("Ta")
 Tb = T.TypeVar("Tb")
 Tc = T.TypeVar("Tc")
@@ -10,4 +14,7 @@ Td = T.TypeVar("Td")
 Tco = T.TypeVar("Tco", covariant=True)
 Tcontra = T.TypeVar("Tcontra", contravariant=True)
 
-TType = T.TypeVar("TType", bound=T.Type)
+TType = T.TypeVar("TType", bound=type)
+
+
+__all__ = ["Ta", "Tb", "Tc", "Td", "Tco", "Tcontra", "TType"]

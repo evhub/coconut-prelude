@@ -1,1 +1,11 @@
-from prelude.main import *  # type: ignore
+"""
+coconut-prelude: Haskell's Prelude and base libraries in Python, using Coconut.
+
+    from prelude import *
+
+gives you Haskell's Prelude (see prelude.Prelude), and Haskell's other base
+modules are available as prelude.Data.List, prelude.Control.Monad, etc.
+"""
+
+from prelude.Prelude import *  # NOQA (re-exported)
+from prelude.Prelude import __all__  # NOQA (re-exported)

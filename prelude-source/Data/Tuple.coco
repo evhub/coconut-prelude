@@ -1,0 +1,20 @@
+"""
+Data.Tuple: functions on pairs.
+"""
+
+from prelude.base.types import (
+    fst,
+    snd,
+    curry,
+    uncurry,
+    swap,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "fst",
+    "snd",
+    "curry",
+    "uncurry",
+    "swap",
+]

@@ -1,0 +1,968 @@
+"""
+import Data.List
+
+Operations on lists. These accept any iterable, and, following Coconut's
+conventions, return lazy iterators where Haskell's laziness matters (so that
+they work on infinite lists), keep sequences as sequences where they can
+(e.g. take(2, [1, 2, 3]) == [1, 2]), and otherwise return lists, except that
+functions that rebuild a String from a String return a str.
+"""
+
+import typing as T
+import builtins as _builtins
+from functools import cmp_to_key as _cmp_to_key
+from itertools import (
+    zip_longest as _zip_longest,
+    repeat as _repeat,
+)
+
+
+from prelude.base.types import (
+    Ordering,
+    lt,
+    gt,
+    compare,
+    Maybe,
+    Just,
+    nothing,
+    maybe,
+)
+from prelude.base.foldable import (
+    toList,
+    foldl,
+    foldr,
+    foldl1,
+    foldr1,
+    foldl_,
+    null,
+    length,
+    elem,
+    notElem,
+    \sum,
+    product,
+    maximum,
+    minimum,
+    maximumBy,
+    minimumBy,
+    and_,
+    or_,
+    \any,
+    \all,
+    concat,
+    concatMap,
+    find,
+    mapAccumL,
+    mapAccumR,
+)  # NOQA (re-exported)
+
+
+# Python built-ins, before we shadow them
+_builtin_map: T.Any = map
+_builtin_filter: T.Any = filter
+_builtin_zip: T.Any = zip
+_builtin_iterate: T.Any = iterate
+_builtin_cycle: T.Any = cycle
+
+
+def _like(xs: T.Any, items: T.Iterable[T.Any]) -> T.Any =
+    """A str if xs is a str, otherwise a list."""
+    "".join(items) if xs `isinstance` str else list(items)
+
+
+def _ordering_to_int(o: Ordering) -> int =
+    -1 if o == lt else 1 if o == gt else 0
+
+
+def _key_of[A](cmp: (A, A) -> Ordering) -> T.Callable[[A], T.Any] =
+    _cmp_to_key((x, y) => _ordering_to_int(cmp(x, y)))  # type: ignore
+
+
+# Basic functions:
+
+
+def cons[A](x: A, xs: A$[]) -> A$[] =
+    """
+    cons :: a -> [a] -> [a]
+    cons = (:)
+    """
+    (x,) :: xs
+
+
+def chain[A](xs: A$[], ys: A$[]) -> A$[] =
+    """
+    chain :: [a] -> [a] -> [a]
+    chain = (++)
+    -- the result is a lazy iterator, unless both are strs
+    """
+    xs + ys if xs `isinstance` str and ys `isinstance` str else xs :: ys  # type: ignore
+
+
+def head[A](xs: A$[]) -> A =
+    """
+    head :: [a] -> a
+    """
+    xs$[0]
+
+
+def last[A](xs: A$[]) -> A =
+    """
+    last :: [a] -> a
+    """
+    xs$[-1]
+
+
+def tail[A](xs: A$[]) -> A$[] =
+    """
+    tail :: [a] -> [a]
+    """
+    xs$[1:]
+
+
+def init[A](xs: A$[]) -> A$[] =
+    """
+    init :: [a] -> [a]
+    """
+    xs$[:-1]
+
+
+def uncons[A](xs: A$[]) -> Maybe[(A; A$[])]:
+    """
+    uncons :: [a] -> Maybe (a, [a])
+    """
+    match [x] :: rest in xs:
+        return Just((x, rest))
+    else:
+        return nothing
+
+
+def unsnoc[A](xs: A$[]) -> Maybe[(A[]; A)] =
+    """
+    unsnoc :: [a] -> Maybe ([a], a)
+    """
+    items = list(xs)
+    Just((items[:-1], items[-1])) if items else nothing
+
+
+def singleton[A](x: A) -> A[] =
+    """
+    singleton :: a -> [a]
+    """
+    [x]
+
+
+def \map[A, B](func: A -> B, xs: A$[]) -> B$[] =
+    """
+    map :: (a -> b) -> [a] -> [b]
+    -- the result is a lazy Coconut map, which supports len and indexing
+    --  whenever xs does
+    """
+    _builtin_map(func, xs)
+
+
+def reverse[A](xs: A$[]) -> A$[] =
+    """
+    reverse :: [a] -> [a]
+    """
+    _like(xs, reversed(list(xs)))
+
+
+def at[A](xs: A$[], n: int) -> A:
+    """
+    at :: [a] -> Int -> a
+    at = (!!)
+    """
+    if n < 0:
+        raise IndexError("Prelude.!!: negative index")
+    return xs$[n]
+
+
+def atMaybe[A](xs: A$[], n: int) -> Maybe[A]:
+    """
+    atMaybe :: [a] -> Int -> Maybe a
+    atMaybe = (!?)
+    """
+    if n < 0:
+        return nothing
+    return xs$[n : n + 1] |> map$(Just) |> next$(?, nothing)  # type: ignore
+
+
+# List transformations:
+
+
+def intersperse[A](sep: A, xs: A$[]) -> A$[] =
+    """
+    intersperse :: a -> [a] -> [a]
+    """
+    _like(xs, items) if xs `isinstance` str else items where:
+        items = (
+            xs
+            |> map$(x => (sep, x))
+            |> flatten
+            |> .$[1:]
+        )
+
+
+def intercalate[A](sep: A$[], xss: A$[]$[]) -> A$[]:
+    """
+    intercalate :: [a] -> [[a]] -> [a]
+    -- the result is a str if sep is a str
+    """
+    if sep `isinstance` str:
+        return sep.join(xss)  # type: ignore
+    return (
+        xss
+        |> map$(xs => (sep, xs))
+        |> flatten
+        |> .$[1:]
+        |> flatten
+    )
+
+
+def transpose[A](xss: A$[]$[]) -> A[][] =
+    """
+    transpose :: [[a]] -> [[a]]
+    -- rows may have different lengths, as in Haskell
+    """
+    _zip_longest(*xss, fillvalue=_missing) |> map$(row => [x for x in row if x is not _missing]) |> list  # type: ignore
+
+
+_missing = object()
+
+
+def subsequences[A](xs: A$[]) -> A[][] =
+    """
+    subsequences :: [a] -> [[a]]
+    -- in the same order as Haskell's
+    """
+    [[]] + _nonEmptySubsequences(list(xs))
+
+
+def _nonEmptySubsequences(xs: T.List[T.Any]) -> T.List[T.Any]:
+    if not xs:
+        return []
+    x, rest = xs[0], xs[1:]
+    return [[x]] + [ys2 for ys in _nonEmptySubsequences(rest) for ys2 in (ys, [x] + ys)]
+
+
+def permutations[A](xs: A$[]) -> A[][] =
+    """
+    permutations :: [a] -> [[a]]
+    -- in the same order as Haskell's
+    """
+    [items] + _perms(items, []) where:
+        items = list(xs)
+
+
+def _perms(tts: T.List[T.Any], is_: T.List[T.Any]) -> T.List[T.List[T.Any]]:
+    if not tts:
+        return []
+    t, ts = tts[0], tts[1:]
+
+    def interleave_(f: T.Callable[[T.List[T.Any]], T.List[T.Any]], ys: T.List[T.Any], r: T.List[T.List[T.Any]]) -> (T.List[T.Any]; T.List[T.List[T.Any]]):
+        if not ys:
+            return (ts, r)
+        y, ys_rest = ys[0], ys[1:]
+        us, zs = interleave_(([y] + .) ..> f, ys_rest, r)
+        return ([y] + us, [f([t, y] + us)] + zs)
+
+    def interleave(xs_: T.List[T.Any], r: T.List[T.List[T.Any]]) -> T.List[T.List[T.Any]] =
+        interleave_(ident, xs_, r)[1]
+
+    return foldr(interleave, _perms(ts, [t] + is_), [list(is_)] + _perms(is_, []))
+
+
+# Reducing lists (folds):
+
+foldl1_ = foldl1
+
+
+# Building lists:
+
+
+def scanl[A, B](func: (B, A) -> B, init: B, xs: A$[]) -> B$[] =
+    """
+    scanl :: (b -> a -> b) -> b -> [a] -> [b]
+    """
+    scan(func, xs, init)
+
+
+scanl_ = scanl
+
+
+def scanl1[A](func: (A, A) -> A, xs: A$[]) -> A$[] =
+    """
+    scanl1 :: (a -> a -> a) -> [a] -> [a]
+    """
+    scan(func, xs)
+
+
+def scanr[A, B](func: (A, B) -> B, init: B, xs: A$[]) -> B[] =
+    """
+    scanr :: (a -> b -> b) -> b -> [a] -> [b]
+    """
+    (
+        scan((acc, x) => func(x, acc), reversed(list(xs)), init)
+        |> list
+        |> reversed
+        |> list
+    )
+
+
+def scanr1[A](func: (A, A) -> A, xs: A$[]) -> A[] =
+    """
+    scanr1 :: (a -> a -> a) -> [a] -> [a]
+    """
+    (
+        scan((acc, x) => func(x, acc), reversed(list(xs)))
+        |> list
+        |> reversed
+        |> list
+    )
+
+
+def \iterate[A](func: A -> A, x: A) -> A$[] =
+    """
+    iterate :: (a -> a) -> a -> [a]
+    -- the result is Coconut's iterate, which is lazy and memoized
+    """
+    _builtin_iterate(func, x)
+
+
+iterate_ = iterate
+
+
+def repeat[A](x: A) -> A$[] =
+    """
+    repeat :: a -> [a]
+    """
+    _repeat(x)
+
+
+def replicate[A](n: int, x: A) -> A[] =
+    """
+    replicate :: Int -> a -> [a]
+    """
+    [x] * max(n, 0)
+
+
+def \cycle[A](xs: A$[]) -> A$[]:
+    """
+    cycle :: [a] -> [a]
+    """
+    items = reiterable(xs)
+    if null(items):
+        raise ValueError("Prelude.cycle: empty list")
+    return _builtin_cycle(items)
+
+
+def unfoldr[A, B](func: B -> Maybe[(A; B)], seed: B) -> A$[] =
+    """
+    unfoldr :: (b -> Maybe (a, b)) -> b -> [a]
+    """
+    unfold(b => maybe(None, ident, func(b)), seed)
+
+
+# Sublists:
+
+
+def take[A](n: int, xs: A$[]) -> A$[] =
+    """
+    take :: Int -> [a] -> [a]
+    """
+    xs$[: max(n, 0)]
+
+
+def drop[A](n: int, xs: A$[]) -> A$[] =
+    """
+    drop :: Int -> [a] -> [a]
+    """
+    xs$[max(n, 0) :]
+
+
+def splitAt[A](n: int, xs: A$[]) -> (A$[]; A$[]) =
+    """
+    splitAt :: Int -> [a] -> ([a], [a])
+    """
+    (take(n, items), drop(n, items)) where:
+        items = reiterable(xs)
+
+
+def takeWhile[A](pred: A -> bool, xs: A$[]) -> A$[] =
+    """
+    takeWhile :: (a -> Bool) -> [a] -> [a]
+    """
+    _like(xs, items) if xs `isinstance` str else items where:
+        items = takewhile(pred, xs)
+
+
+def dropWhile[A](pred: A -> bool, xs: A$[]) -> A$[] =
+    """
+    dropWhile :: (a -> Bool) -> [a] -> [a]
+    """
+    _like(xs, items) if xs `isinstance` str else items where:
+        items = dropwhile(pred, xs)
+
+
+def dropWhileEnd[A](pred: A -> bool, xs: A$[]) -> A[] =
+    """
+    dropWhileEnd :: (a -> Bool) -> [a] -> [a]
+    """
+    _like(xs, dropwhile(pred, reversed(list(xs))) |> list |> reversed)
+
+
+def span[A](pred: A -> bool, xs: A$[]) -> (A[]; A[]) =
+    """
+    span :: (a -> Bool) -> [a] -> ([a], [a])
+    """
+    (_like(xs, items[:n]), _like(xs, items[n:])) where:
+        items = list(xs)
+        n = (
+            items
+            |> takewhile$(pred)
+            |> tuple
+            |> len
+        )
+
+
+def break_[A](pred: A -> bool, xs: A$[]) -> (A[]; A[]) =
+    """
+    break_ :: (a -> Bool) -> [a] -> ([a], [a])
+    break_ = break
+    """
+    span(x => not pred(x), xs)
+
+
+def stripPrefix[A](prefix: A$[], xs: A$[]) -> Maybe[A$[]] =
+    """
+    stripPrefix :: Eq a => [a] -> [a] -> Maybe [a]
+    """
+    Just(_like(xs, items[len(pre) :])) if items[: len(pre)] == pre else nothing where:
+        pre = list(prefix)
+        items = list(xs)
+
+
+def stripSuffix[A](suffix: A$[], xs: A$[]) -> Maybe[A$[]] =
+    """
+    import Data.List (stripSuffix)  -- from the extra package
+    stripSuffix :: Eq a => [a] -> [a] -> Maybe [a]
+    """
+    stripPrefix(reverse(suffix), reverse(xs)) |> fmap$(reverse)  # type: ignore
+
+
+def group[A](xs: A$[]) -> A[][] =
+    """
+    group :: Eq a => [a] -> [[a]]
+    """
+    groupBy((==), xs)
+
+
+def groupBy[A](eq_func: (A, A) -> bool, xs: A$[]) -> A[][]:
+    """
+    groupBy :: (a -> a -> Bool) -> [a] -> [[a]]
+    -- each element is compared to the first element of its group, as in Haskell
+    """
+
+    def go(groups: T.Tuple[T.Any, ...], x: T.Any) -> T.Tuple[T.Any, ...] =
+        groups[:-1] + (groups[-1] + (x,),) if groups and eq_func(groups[-1][0], x) else groups + ((x,),)
+
+    return (
+        reduce(go, xs, ())
+        |> map$(_like$(xs))
+        |> list
+    )
+
+
+def inits[A](xs: A$[]) -> A[][] =
+    """
+    inits :: [a] -> [[a]]
+    """
+    items = list(xs)
+    (
+        range(len(items) + 1)
+        |> map$(n => _like(xs, items[:n]))
+        |> list
+    )
+
+
+def tails[A](xs: A$[]) -> A[][] =
+    """
+    tails :: [a] -> [[a]]
+    """
+    items = list(xs)
+    (
+        range(len(items) + 1)
+        |> map$(n => _like(xs, items[n:]))
+        |> list
+    )
+
+
+# Predicates:
+
+
+def isPrefixOf[A](prefix: A$[], xs: A$[]) -> bool =
+    """
+    isPrefixOf :: Eq a => [a] -> [a] -> Bool
+    """
+    stripPrefix(prefix, xs) != nothing
+
+
+def isSuffixOf[A](suffix: A$[], xs: A$[]) -> bool =
+    """
+    isSuffixOf :: Eq a => [a] -> [a] -> Bool
+    """
+    isPrefixOf(reversed(list(suffix)), reversed(list(xs)))
+
+
+def isInfixOf[A](needle: A$[], haystack: A$[]) -> bool =
+    """
+    isInfixOf :: Eq a => [a] -> [a] -> Bool
+    """
+    tails(haystack) |> any$(isPrefixOf$(list(needle)))
+
+
+def isSubsequenceOf[A](xs: A$[], ys: A$[]) -> bool:
+    """
+    isSubsequenceOf :: Eq a => [a] -> [a] -> Bool
+    """
+    remaining = iter(ys)
+    return _builtins.all(x in remaining for x in xs)
+
+
+# Searching lists:
+
+
+def lookup[A, B](key: A, assocs: (A; B)$[]) -> Maybe[B] =
+    """
+    lookup :: Eq a => a -> [(a, b)] -> Maybe b
+    """
+    assocs |> filter$(pair => pair[0] == key) |> map$(pair => Just(pair[1])) |> next$(?, nothing)  # type: ignore
+
+
+def \filter[A](pred: A -> bool, xs: A$[]) -> A$[] =
+    """
+    filter :: (a -> Bool) -> [a] -> [a]
+    -- the result is lazy, unless xs is a str, in which case it's a str
+    """
+    _like(xs, items) if xs `isinstance` str else items where:
+        items = _builtin_filter(pred, xs)
+
+
+def partition[A](pred: A -> bool, xs: A$[]) -> (A[]; A[]) =
+    """
+    partition :: (a -> Bool) -> [a] -> ([a], [a])
+    """
+    (_like(xs, items |> filter$(pred)), _like(xs, items |> filter$(x => not pred(x)))) where:
+        items = list(xs)
+
+
+# Indexing lists:
+
+
+def elemIndex[A](x: A, xs: A$[]) -> Maybe[int] =
+    """
+    elemIndex :: Eq a => a -> [a] -> Maybe Int
+    """
+    findIndex(y => y == x, xs)
+
+
+def elemIndices[A](x: A, xs: A$[]) -> int$[] =
+    """
+    elemIndices :: Eq a => a -> [a] -> [Int]
+    """
+    findIndices(y => y == x, xs)
+
+
+def findIndex[A](pred: A -> bool, xs: A$[]) -> Maybe[int] =
+    """
+    findIndex :: (a -> Bool) -> [a] -> Maybe Int
+    """
+    findIndices(pred, xs) |> map$(Just) |> next$(?, nothing)  # type: ignore
+
+
+def findIndices[A](pred: A -> bool, xs: A$[]) -> int$[] =
+    """
+    findIndices :: (a -> Bool) -> [a] -> [Int]
+    """
+    (
+        enumerate(xs)
+        |> filter$(ix => pred(ix[1]))
+        |> map$(.[0])
+    )
+
+
+# Zipping and unzipping lists:
+
+
+def \zip[A, B](xs: A$[], ys: B$[]) -> (A; B)$[] =
+    """
+    zip :: [a] -> [b] -> [(a, b)]
+    """
+    _builtin_zip(xs, ys)
+
+
+def zip3[A, B, C](xs: A$[], ys: B$[], zs: C$[]) -> (A; B; C)$[] =
+    """
+    zip3 :: [a] -> [b] -> [c] -> [(a, b, c)]
+    """
+    _builtin_zip(xs, ys, zs)
+
+
+def zipN(*xss: T.Iterable[T.Any]) -> T.Iterator[T.Tuple[T.Any, ...]] =
+    """
+    zipN(xs1, xs2, ...) is zip, zip3, zip4, ... for any number of lists
+    """
+    _builtin_zip(*xss)
+
+
+zip4 = zip5 = zip6 = zip7 = zipN
+
+
+def zipWith[A, B, C](func: (A, B) -> C, xs: A$[], ys: B$[]) -> C$[] =
+    """
+    zipWith :: (a -> b -> c) -> [a] -> [b] -> [c]
+    """
+    _builtin_map(func, xs, ys)
+
+
+def zipWith3[A, B, C, D](func: (A, B, C) -> D, xs: A$[], ys: B$[], zs: C$[]) -> D$[] =
+    """
+    zipWith3 :: (a -> b -> c -> d) -> [a] -> [b] -> [c] -> [d]
+    """
+    _builtin_map(func, xs, ys, zs)
+
+
+def zipWithN(func: T.Callable[..., T.Any], *xss: T.Iterable[T.Any]) -> T.Iterator[T.Any] =
+    """
+    zipWithN(func, xs1, xs2, ...) is zipWith, zipWith3, ... for any number of lists
+    """
+    _builtin_map(func, *xss)
+
+
+zipWith4 = zipWith5 = zipWith6 = zipWith7 = zipWithN
+
+
+def unzip[A, B](pairs: (A; B)$[]) -> (A[]; B[]) =
+    """
+    unzip :: [(a, b)] -> ([a], [b])
+    """
+    unzipN(pairs, 2)  # type: ignore
+
+
+def unzip3[A, B, C](triples: (A; B; C)$[]) -> (A[]; B[]; C[]) =
+    """
+    unzip3 :: [(a, b, c)] -> ([a], [b], [c])
+    """
+    unzipN(triples, 3)  # type: ignore
+
+
+def unzipN(tuples: T.Iterable[T.Tuple[T.Any, ...]], n: int) -> T.Tuple[T.List[T.Any], ...] =
+    """
+    unzipN(tuples, n) is unzip, unzip3, ... for tuples of length n
+    """
+    tuple(list(col) for col in zip(*items)) if items else ([],) * n where:
+        items = list(tuples)
+
+
+# Functions on strings:
+
+
+def lines(s: str) -> str[] =
+    """
+    lines :: String -> [String]
+    """
+    s.split("\n")[:-1] if s.endswith("\n") else s.split("\n") if s else []
+
+
+def words(s: str) -> str[] =
+    """
+    words :: String -> [String]
+    """
+    s.split()
+
+
+def unlines(strs: str$[]) -> str =
+    """
+    unlines :: [String] -> String
+    """
+    "".join(s + "\n" for s in strs)
+
+
+def unwords(strs: str$[]) -> str =
+    """
+    unwords :: [String] -> String
+    """
+    " ".join(strs)
+
+
+# "Set" operations:
+
+
+def nub[A](xs: A$[]) -> A$[] =
+    """
+    nub :: Eq a => [a] -> [a]
+    -- O(n^2), as in Haskell, since it only requires Eq (see nubOrd for O(n log n))
+    """
+    nubBy((==), xs)
+
+
+def nubBy[A](eq_func: (A, A) -> bool, xs: A$[]) -> A$[] =
+    """
+    nubBy :: (a -> a -> Bool) -> [a] -> [a]
+    """
+    _like(xs, reduce((seen, x) => seen if _builtins.any(eq_func(y, x) for y in seen) else seen + (x,), xs, ()))  # type: ignore
+
+
+def nubOrd[A](xs: A$[]) -> A$[] =
+    """
+    import Data.Containers.ListUtils
+    nubOrd :: Ord a => [a] -> [a]
+    -- requires hashable elements
+    """
+    _like(xs, dict.fromkeys(xs))
+
+
+def delete[A](x: A, xs: A$[]) -> A[] =
+    """
+    delete :: Eq a => a -> [a] -> [a]
+    """
+    deleteBy((==), x, xs)
+
+
+def deleteBy[A](eq_func: (A, A) -> bool, x: A, xs: A$[]) -> A[] =
+    """
+    deleteBy :: (a -> a -> Bool) -> a -> [a] -> [a]
+    """
+    _like(xs, items[:i] + items[i + 1 :]) if i is not None else _like(xs, items) where:
+        items = list(xs)
+        i: int? = (
+            range(len(items))
+            |> filter$(j => eq_func(x, items[j]))
+            |> next$(?, None)
+        )
+
+
+def difference[A](xs: A$[], ys: A$[]) -> A[] =
+    """
+    difference :: Eq a => [a] -> [a] -> [a]
+    difference = (\\\\)
+    """
+    deleteFirstsBy((==), xs, ys)
+
+
+def deleteFirstsBy[A](eq_func: (A, A) -> bool, xs: A$[], ys: A$[]) -> A[] =
+    """
+    deleteFirstsBy :: (a -> a -> Bool) -> [a] -> [a] -> [a]
+    """
+    foldl((acc, y) => deleteBy(eq_func, y, acc), _like(xs, xs), ys)
+
+
+def union[A](xs: A$[], ys: A$[]) -> A[] =
+    """
+    union :: Eq a => [a] -> [a] -> [a]
+    """
+    unionBy((==), xs, ys)
+
+
+def unionBy[A](eq_func: (A, A) -> bool, xs: A$[], ys: A$[]) -> A[] =
+    """
+    unionBy :: (a -> a -> Bool) -> [a] -> [a] -> [a]
+    """
+    _like(xs, items + list(foldl((acc, x) => deleteBy(eq_func, x, acc), list(nubBy(eq_func, ys)), items))) where:
+        items = list(xs)
+
+
+def intersect[A](xs: A$[], ys: A$[]) -> A[] =
+    """
+    intersect :: Eq a => [a] -> [a] -> [a]
+    """
+    intersectBy((==), xs, ys)
+
+
+def intersectBy[A](eq_func: (A, A) -> bool, xs: A$[], ys: A$[]) -> A[] =
+    """
+    intersectBy :: (a -> a -> Bool) -> [a] -> [a] -> [a]
+    """
+    _like(xs, xs |> filter$(x => _builtins.any(eq_func(x, y) for y in others))) where:
+        others = list(ys)
+
+
+# Ordered lists:
+
+
+def sort[A](xs: A$[]) -> A[] =
+    """
+    sort :: Ord a => [a] -> [a]
+    -- a stable sort, as in Haskell
+    """
+    _like(xs, sorted(xs))  # type: ignore
+
+
+def sortOn[A](key: A -> T.Any, xs: A$[]) -> A[] =
+    """
+    sortOn :: Ord b => (a -> b) -> [a] -> [a]
+    """
+    _like(xs, sorted(xs, key=key))
+
+
+def sortBy[A](cmp: (A, A) -> Ordering, xs: A$[]) -> A[] =
+    """
+    sortBy :: (a -> a -> Ordering) -> [a] -> [a]
+    """
+    _like(xs, sorted(xs, key=_key_of(cmp)))
+
+
+def insert[A](x: A, xs: A$[]) -> A[] =
+    """
+    insert :: Ord a => a -> [a] -> [a]
+    """
+    insertBy(compare, x, xs)  # type: ignore
+
+
+def insertBy[A](cmp: (A, A) -> Ordering, x: A, xs: A$[]) -> A[] =
+    """
+    insertBy :: (a -> a -> Ordering) -> a -> [a] -> [a]
+    """
+    _like(xs, items[:n] + [x] + items[n:]) where:
+        items = list(xs)
+        n = (
+            items
+            |> takewhile$(y => cmp(x, y) == gt)
+            |> tuple
+            |> len
+        )
+
+
+# Generalized functions:
+
+genericLength = length
+genericTake = take
+genericDrop = drop
+genericSplitAt = splitAt
+genericIndex = at
+genericReplicate = replicate
+
+
+__all__ = [
+    "cons",
+    "chain",
+    "head",
+    "last",
+    "tail",
+    "init",
+    "uncons",
+    "unsnoc",
+    "singleton",
+    "null",
+    "length",
+    "map",
+    "reverse",
+    "at",
+    "atMaybe",
+    "intersperse",
+    "intercalate",
+    "transpose",
+    "subsequences",
+    "permutations",
+    "foldl",
+    "foldl_",
+    "foldl1",
+    "foldl1_",
+    "foldr",
+    "foldr1",
+    "concat",
+    "concatMap",
+    "and_",
+    "or_",
+    "any",
+    "all",
+    "sum",
+    "product",
+    "maximum",
+    "minimum",
+    "scanl",
+    "scanl_",
+    "scanl1",
+    "scanr",
+    "scanr1",
+    "mapAccumL",
+    "mapAccumR",
+    "iterate",
+    "iterate_",
+    "repeat",
+    "replicate",
+    "cycle",
+    "unfoldr",
+    "take",
+    "drop",
+    "splitAt",
+    "takeWhile",
+    "dropWhile",
+    "dropWhileEnd",
+    "span",
+    "break_",
+    "stripPrefix",
+    "stripSuffix",
+    "group",
+    "inits",
+    "tails",
+    "isPrefixOf",
+    "isSuffixOf",
+    "isInfixOf",
+    "isSubsequenceOf",
+    "elem",
+    "notElem",
+    "lookup",
+    "find",
+    "filter",
+    "partition",
+    "elemIndex",
+    "elemIndices",
+    "findIndex",
+    "findIndices",
+    "zip",
+    "zip3",
+    "zip4",
+    "zip5",
+    "zip6",
+    "zip7",
+    "zipN",
+    "zipWith",
+    "zipWith3",
+    "zipWith4",
+    "zipWith5",
+    "zipWith6",
+    "zipWith7",
+    "zipWithN",
+    "unzip",
+    "unzip3",
+    "unzipN",
+    "lines",
+    "words",
+    "unlines",
+    "unwords",
+    "nub",
+    "nubOrd",
+    "delete",
+    "difference",
+    "union",
+    "intersect",
+    "sort",
+    "sortOn",
+    "sortBy",
+    "insert",
+    "insertBy",
+    "nubBy",
+    "deleteBy",
+    "deleteFirstsBy",
+    "unionBy",
+    "intersectBy",
+    "groupBy",
+    "maximumBy",
+    "minimumBy",
+    "genericLength",
+    "genericTake",
+    "genericDrop",
+    "genericSplitAt",
+    "genericIndex",
+    "genericReplicate",
+]

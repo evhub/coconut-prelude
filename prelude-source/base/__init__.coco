@@ -1,0 +1,1 @@
+"""Internal implementation of coconut-prelude; import from prelude, prelude.Data.*, prelude.Control.*, etc. instead."""

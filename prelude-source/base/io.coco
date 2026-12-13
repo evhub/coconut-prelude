@@ -1,0 +1,237 @@
+"""
+The IO monad and basic input and output.
+"""
+
+import typing as T
+import sys as _sys
+import builtins as _builtins
+
+from prelude.base.classes import (
+    asTypeOf,
+    mappend,
+    mempty,
+    liftA2,
+)
+from prelude.base.trampoline import Bind, drive
+from prelude.base.show import show
+from prelude.base.read import read
+
+
+data IO(io_func):
+    """
+    newtype IO a
+    -- IO(func) is the IO action that, when run, calls func() and returns its
+    --  result; nothing happens until an IO action is run with unIO (or
+    --  returned from a function decorated with @runIO); IO is a Monad,
+    --  MonadFail, Semigroup, and Monoid, and runs in constant stack space
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> IO = IO(const(x))
+
+    @staticmethod
+    def __fail__(msg: str) -> IO = ioError(userError(msg))
+
+    def __fmap__(self, func: T.Any) -> IO =
+        self.__bind__(x => IO(() => func(x)))
+
+    def __bind__(self, func: T.Any) -> IO =
+        IO(Bind(self, func))
+
+    @staticmethod
+    def __mempty__() -> IO = IO(() => mempty)
+
+    def __mappend__(self, other: IO) -> IO =
+        liftA2(mappend, self, other)
+
+    def __repr__(self) -> str = "<IO>"
+
+
+_nullIO: IO = IO(() => None)
+
+
+def asIO(io: T.Any) -> IO =
+    """
+    asIO :: IO a -> IO a
+    -- asIO(x) is x `asTypeOf` IO(...), which resolves placeholders like
+    --  pure(x) to IO
+    """
+    io `asTypeOf` _nullIO
+
+
+def _run_primitive(func: T.Any, state: T.Any) -> (T.Any; T.Any) =
+    (func(), state)
+
+
+def unIO(io: IO) -> T.Any =
+    """
+    unIO :: IO a -> a
+    -- unIO is an impure function which performs the I/O contained in the
+    --  given IO action and returns its result; it is the analogue of
+    --  Haskell's runtime running main (see also runIO)
+    """
+    drive(asIO(io), _run_primitive, None, asIO)[0]
+
+
+unsafePerformIO = unIO
+
+
+def runIO(func: T.Callable[..., T.Any]) -> T.Callable[..., T.Any] =
+    """
+    runIO is a decorator that makes a function that returns an IO action
+    into one that runs it; e.g.
+        @runIO
+        @do
+        def main():
+            name = yield getLine
+            yield putStrLn("Hello, " + name)
+    defines main() to run the IO action.
+    """
+    (*args, **kwargs) => unIO(func(*args, **kwargs))
+
+
+# Output functions:
+
+
+def putStr(s: str) -> IO =
+    """
+    putStr :: String -> IO ()
+    """
+    IO(() => _builtins.print(s, end="") ?? ())
+
+
+def putChar(c: str) -> IO =
+    """
+    putChar :: Char -> IO ()
+    """
+    putStr(c)
+
+
+def putStrLn(s: str) -> IO =
+    """
+    putStrLn :: String -> IO ()
+    """
+    IO(() => _builtins.print(s) ?? ())
+
+
+def \print(x: T.Any) -> IO =
+    """
+    print :: Show a => a -> IO ()
+    -- print(x) is an IO action that prints show(x) (see repr for Python syntax)
+    """
+    putStrLn(show(x))
+
+
+# Input functions:
+
+#: getChar :: IO Char
+getChar: IO = IO(() => _sys.stdin.read(1))
+
+#: getLine :: IO String
+getLine: IO = IO(() => _builtins.input())
+
+#: getContents :: IO String
+getContents: IO = IO(() => _sys.stdin.read())
+
+
+def interact(func: str -> str) -> IO =
+    """
+    interact :: (String -> String) -> IO ()
+    """
+    IO(() => putStr(func(_sys.stdin.read())) |> unIO)
+
+
+def readIO(s: str) -> IO =
+    """
+    readIO :: Read a => String -> IO a
+    """
+    IO(() => read(s))
+
+
+#: readLn :: Read a => IO a
+readLn: IO = getLine.__bind__(readIO)
+
+
+# Files:
+
+FilePath = str
+
+
+def _read_file(path: str) -> str:
+    with open(path) as f:
+        return f.read()
+
+
+def _write_file(path: str, text: str, mode: str) -> T.Tuple[()]:
+    with open(path, mode) as f:
+        f.write(text)
+    return ()
+
+
+def readFile(path: FilePath) -> IO =
+    """
+    readFile :: FilePath -> IO String
+    """
+    IO(() => _read_file(path))
+
+
+def writeFile(path: FilePath, text: str) -> IO =
+    """
+    writeFile :: FilePath -> String -> IO ()
+    """
+    IO(() => _write_file(path, text, "w"))
+
+
+def appendFile(path: FilePath, text: str) -> IO =
+    """
+    appendFile :: FilePath -> String -> IO ()
+    """
+    IO(() => _write_file(path, text, "a"))
+
+
+# Exceptions:
+
+\IOError = OSError
+
+
+def _raise(err: BaseException) -> T.NoReturn:
+    raise err
+
+
+def ioError(err: BaseException) -> IO =
+    """
+    ioError :: IOError -> IO a
+    """
+    IO(() => _raise(err))
+
+
+def userError(msg: str) -> OSError =
+    """
+    userError :: String -> IOError
+    """
+    OSError(msg)
+
+
+__all__ = [
+    "IO",
+    "asIO",
+    "unIO",
+    "unsafePerformIO",
+    "runIO",
+    "putStr",
+    "putChar",
+    "putStrLn",
+    "print",
+    "getChar",
+    "getLine",
+    "getContents",
+    "interact",
+    "readIO",
+    "readLn",
+    "FilePath",
+    "readFile",
+    "writeFile",
+    "appendFile",
+    "IOError",
+    "ioError",
+    "userError",
+]

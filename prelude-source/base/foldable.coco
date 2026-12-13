@@ -1,0 +1,449 @@
+"""
+The Foldable and Traversable type classes.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping, Sized as _Sized
+
+from prelude.base.classes import (
+    \fmap,
+    pure,
+    liftA2,
+    seqAr,
+    seqM,
+    bind,
+    rebuild,
+    mappend,
+    mempty,
+    alt,
+    empty,
+)
+from prelude.base.types import (
+    Ordering,
+    gt,
+    Maybe,
+    Just,
+    nothing,
+)
+
+
+# Python built-ins, before we shadow them
+_builtin_sum: T.Any = sum
+_builtin_any: T.Any = any
+_builtin_all: T.Any = all
+_builtin_max: T.Any = max
+_builtin_min: T.Any = min
+
+
+# Foldable:
+
+type Foldable[A] = A$[]
+
+
+def toList[A](xs: A$[]) -> A$[] =
+    """
+    toList :: Foldable t => t a -> [a]
+    -- toList is overridden by the __toList__ method; by default, it iterates,
+    --  except for mappings, which are folded over their values (as with
+    --  Haskell's Data.Map); the result may be lazy (see toList_ for a list)
+    """
+    (
+        xs.__toList__() if xs `hasattr` "__toList__"  # type: ignore
+        else xs.values() if xs `isinstance` _Mapping  # type: ignore
+        else xs
+    )
+
+
+def _list(xs: T.Any) -> list =
+    toList(xs) |> list
+
+
+def foldr[A, B](func: (A, B) -> B, init: B, xs: A$[]) -> B =
+    """
+    foldr :: Foldable t => (a -> b -> b) -> b -> t a -> b
+    """
+    reversed(_list(xs)) |> reduce$((acc, x) => func(x, acc), ?, init)
+
+
+def foldl[A, B](func: (B, A) -> B, init: B, xs: A$[]) -> B =
+    """
+    foldl :: Foldable t => (b -> a -> b) -> b -> t a -> b
+    """
+    reduce(func, toList(xs), init)
+
+
+foldl_ = foldl
+foldr_ = foldr
+
+
+def foldr1[A](func: (A, A) -> A, xs: A$[]) -> A =
+    """
+    foldr1 :: Foldable t => (a -> a -> a) -> t a -> a
+    """
+    reversed(_list(xs)) |> reduce$((acc, x) => func(x, acc))
+
+
+def foldl1[A](func: (A, A) -> A, xs: A$[]) -> A =
+    """
+    foldl1 :: Foldable t => (a -> a -> a) -> t a -> a
+    """
+    reduce(func, toList(xs))
+
+
+def foldMap[A](func: A -> T.Any, xs: A$[]) -> T.Any =
+    """
+    foldMap :: (Foldable t, Monoid m) => (a -> m) -> t a -> m
+    """
+    foldr((x, acc) => mappend(func(x), acc), mempty, xs)
+
+
+def fold(xs: T.Any) -> T.Any =
+    """
+    import Data.Foldable
+    fold :: (Foldable t, Monoid m) => t m -> m
+    """
+    foldMap(ident, xs)
+
+
+def null(xs: T.Any) -> bool:
+    """
+    null :: Foldable t => t a -> Bool
+    """
+    items = toList(xs)
+    if items `isinstance` _Sized:
+        return len(items) == 0
+    return (
+        items
+        |> iter
+        |> next$(?, _sentinel)
+        |> (is)$(_sentinel)
+    )
+
+
+_sentinel = object()
+
+
+def length(xs: T.Any) -> int:
+    """
+    length :: Foldable t => t a -> Int
+    """
+    items = toList(xs)
+    if items `isinstance` _Sized:
+        return len(items)
+    return (
+        items
+        |> map$(const(1))
+        |> _builtin_sum
+    )
+
+
+def elem[A](x: A, xs: A$[]) -> bool =
+    """
+    elem :: (Foldable t, Eq a) => a -> t a -> Bool
+    """
+    x in toList(xs)
+
+
+def notElem[A](x: A, xs: A$[]) -> bool =
+    """
+    notElem :: (Foldable t, Eq a) => a -> t a -> Bool
+    """
+    x not in toList(xs)
+
+
+def maximum[A](xs: A$[]) -> A =
+    """
+    maximum :: (Foldable t, Ord a) => t a -> a
+    """
+    _builtin_max(toList(xs))
+
+
+def minimum[A](xs: A$[]) -> A =
+    """
+    minimum :: (Foldable t, Ord a) => t a -> a
+    """
+    _builtin_min(toList(xs))
+
+
+def maximumBy[A](cmp: (A, A) -> Ordering, xs: A$[]) -> A =
+    """
+    maximumBy :: Foldable t => (a -> a -> Ordering) -> t a -> a
+    -- returns the last of the largest elements, as in Haskell
+    """
+    foldl1((x, y) => x if cmp(x, y) == gt else y, xs)
+
+
+def minimumBy[A](cmp: (A, A) -> Ordering, xs: A$[]) -> A =
+    """
+    minimumBy :: Foldable t => (a -> a -> Ordering) -> t a -> a
+    -- returns the first of the smallest elements, as in Haskell
+    """
+    foldl1((x, y) => y if cmp(x, y) == gt else x, xs)
+
+
+def \sum[N](xs: N$[]) -> N =
+    """
+    sum :: (Foldable t, Num a) => t a -> a
+    """
+    _builtin_sum(toList(xs))
+
+
+def product[N](xs: N$[]) -> N =
+    """
+    product :: (Foldable t, Num a) => t a -> a
+    """
+    reduce((*), toList(xs), 1)  # type: ignore
+
+
+def and_(xs: bool$[]) -> bool =
+    """
+    and_ :: Foldable t => t Bool -> Bool
+    and_ = and
+    """
+    _builtin_all(toList(xs))
+
+
+def or_(xs: bool$[]) -> bool =
+    """
+    or_ :: Foldable t => t Bool -> Bool
+    or_ = or
+    """
+    _builtin_any(toList(xs))
+
+
+def \any[A](pred: A -> bool, xs: A$[]) -> bool =
+    """
+    any :: Foldable t => (a -> Bool) -> t a -> Bool
+    """
+    (
+        toList(xs)
+        |> map$(pred)
+        |> _builtin_any
+    )
+
+
+def \all[A](pred: A -> bool, xs: A$[]) -> bool =
+    """
+    all :: Foldable t => (a -> Bool) -> t a -> Bool
+    """
+    (
+        toList(xs)
+        |> map$(pred)
+        |> _builtin_all
+    )
+
+
+def concat[A](xss: A$[]$[]) -> A$[] =
+    """
+    concat :: Foldable t => t [a] -> [a]
+    -- the result is a lazy iterator
+    """
+    (
+        toList(xss)
+        |> map$(toList)
+        |> flatten
+    )
+
+
+def concatMap[A, B](func: A -> B$[], xs: A$[]) -> B$[] =
+    """
+    concatMap :: Foldable t => (a -> [b]) -> t a -> [b]
+    -- the result is a lazy iterator
+    """
+    (
+        toList(xs)
+        |> map$(func ..> toList)
+        |> flatten
+    )
+
+
+def find[A](pred: A -> bool, xs: A$[]) -> Maybe[A] =
+    """
+    import Data.Foldable
+    find :: Foldable t => (a -> Bool) -> t a -> Maybe a
+    """
+    toList(xs) |> filter$(pred) |> map$(Just) |> next$(?, nothing)  # type: ignore
+
+
+def traverse_(func: T.Any, xs: T.Any) -> T.Any =
+    """
+    traverse_ :: (Foldable t, Applicative f) => (a -> f b) -> t a -> f ()
+    """
+    foldr((x, acc) => seqAr(func(x), acc), pure(()), xs)
+
+
+def for_(xs: T.Any, func: T.Any) -> T.Any =
+    """
+    import Data.Foldable
+    for_ :: (Foldable t, Applicative f) => t a -> (a -> f b) -> f ()
+    """
+    traverse_(func, xs)
+
+
+def mapM_(func: T.Any, xs: T.Any) -> T.Any =
+    """
+    mapM_ :: (Foldable t, Monad m) => (a -> m b) -> t a -> m ()
+    """
+    foldr((x, acc) => func(x) `seqM` acc, pure(()), xs)
+
+
+def forM_(xs: T.Any, func: T.Any) -> T.Any =
+    """
+    import Control.Monad
+    forM_ :: (Foldable t, Monad m) => t a -> (a -> m b) -> m ()
+    """
+    mapM_(func, xs)
+
+
+def sequenceA_(xs: T.Any) -> T.Any =
+    """
+    sequenceA_ :: (Foldable t, Applicative f) => t (f a) -> f ()
+    """
+    traverse_(ident, xs)
+
+
+def sequence_(xs: T.Any) -> T.Any =
+    """
+    sequence_ :: (Foldable t, Monad m) => t (m a) -> m ()
+    """
+    mapM_(ident, xs)
+
+
+def asum(xs: T.Any) -> T.Any =
+    """
+    import Data.Foldable
+    asum :: (Foldable t, Alternative f) => t (f a) -> f a
+    """
+    foldr(alt, empty, xs)
+
+
+msum = asum
+
+
+def foldrM[A, B](func: (A, B) -> T.Any, init: B, xs: A$[]) -> T.Any =
+    """
+    import Data.Foldable
+    foldrM :: (Foldable t, Monad m) => (a -> b -> m b) -> b -> t a -> m b
+    """
+    foldl((k, x) => (acc => func(x, acc) `bind` k), (acc => pure(acc)), xs)(init)
+
+
+def foldlM[A, B](func: (B, A) -> T.Any, init: B, xs: A$[]) -> T.Any =
+    """
+    import Data.Foldable
+    foldlM :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m b
+    """
+    foldr((x, k) => (acc => func(acc, x) `bind` k), (acc => pure(acc)), xs)(init)
+
+
+# Traversable:
+
+type Traversable[A] = A$[]
+
+
+def _snoc(xs: T.Tuple[T.Any, ...], x: T.Any) -> T.Tuple[T.Any, ...] =
+    xs + (x,)
+
+
+def traverse(func: T.Any, xs: T.Any) -> T.Any:
+    """
+    traverse :: (Traversable t, Applicative f) => (a -> f b) -> t a -> f (t b)
+    -- traverse is overridden by the __traverse__ method; by default, it
+    --  traverses sequences (and the values of mappings), rebuilding the
+    --  same type of container
+    """
+    if xs `hasattr` "__traverse__":
+        return xs.__traverse__(func)
+    if xs `isinstance` _Mapping:
+        keys = xs.keys() |> tuple
+        return traverse(func, xs.values() |> tuple) |> fmap$(vals => rebuild(xs, zip(keys, vals)))
+    return (
+        reduce((acc, x) => liftA2(_snoc, acc, func(x)), toList(xs), pure(()))
+        |> fmap$(rebuild$(xs))
+    )
+
+
+def sequenceA(xs: T.Any) -> T.Any =
+    """
+    sequenceA :: (Traversable t, Applicative f) => t (f a) -> f (t a)
+    """
+    traverse(ident, xs)
+
+
+mapM = traverse
+sequence = sequenceA
+
+
+def forM(xs: T.Any, func: T.Any) -> T.Any =
+    """
+    import Control.Monad
+    forM :: (Traversable t, Monad m) => t a -> (a -> m b) -> m (t b)
+    """
+    traverse(func, xs)
+
+
+def mapAccumL[S, A, B](func: (S, A) -> (S; B), init: S, xs: A$[]) -> (S; B[]):
+    """
+    import Data.Traversable
+    mapAccumL :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
+    """
+    steps: T.List[T.Any] = scan((acc_y, x) => func(acc_y[0], x), toList(xs), (init, None)) |> list
+    return (steps[-1][0], steps[1:] |> map$(.[1]) |> list)
+
+
+def mapAccumR[S, A, B](func: (S, A) -> (S; B), init: S, xs: A$[]) -> (S; B[]) =
+    """
+    import Data.Traversable
+    mapAccumR :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
+    """
+    (acc, ys[::-1]) where:
+        acc, ys = mapAccumL(func, init, reversed(_list(xs)))
+
+
+__all__ = [
+    "Foldable",
+    "toList",
+    "foldr",
+    "foldl",
+    "foldr_",
+    "foldl_",
+    "foldr1",
+    "foldl1",
+    "foldMap",
+    "fold",
+    "null",
+    "length",
+    "elem",
+    "notElem",
+    "maximum",
+    "minimum",
+    "maximumBy",
+    "minimumBy",
+    "sum",
+    "product",
+    "and_",
+    "or_",
+    "any",
+    "all",
+    "concat",
+    "concatMap",
+    "find",
+    "traverse_",
+    "for_",
+    "mapM_",
+    "forM_",
+    "sequenceA_",
+    "sequence_",
+    "asum",
+    "msum",
+    "foldrM",
+    "foldlM",
+    "Traversable",
+    "traverse",
+    "sequenceA",
+    "mapM",
+    "sequence",
+    "forM",
+    "mapAccumL",
+    "mapAccumR",
+]
