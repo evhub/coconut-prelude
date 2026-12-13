@@ -296,15 +296,19 @@ def _read_atom(d: int, s: str) -> (T.Any; str)[]:
         if token in ("NaN", "Infinity"):
             return [(float(token.lower().replace("infinity", "inf")), rest)]
         if token in readable_constructors:
-            con = readable_constructors[token]
-            n = len(con._fields)
-            if n == 0:
-                return [(con(), rest)]
-            if getattr(con, "__record_syntax__", False) and d <= 11:
-                return _read_record(con, rest)
-            if d <= 10:
-                return _read_constructor_args(con, n, rest)
+            return [r for con in readable_constructors[token] for r in _read_constructor(d, con, rest)]
     return results
+
+
+def _read_constructor(d: int, con: T.Any, rest: str) -> (T.Any; str)[]:
+    n = len(con._fields)
+    if n == 0:
+        return [(con(), rest)]
+    if getattr(con, "__record_syntax__", False) and d <= 11:
+        return _read_record(con, rest)
+    if d <= 10:
+        return _read_constructor_args(con, n, rest)
+    return []
 
 
 def readsPrec(d: int, s: str) -> (T.Any; str)[]:

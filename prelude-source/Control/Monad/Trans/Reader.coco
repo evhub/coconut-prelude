@@ -38,6 +38,10 @@ data ReaderT(action):
     @staticmethod
     def __liftIO__(io: T.Any) -> ReaderT = ReaderT.__lift__(liftIO(io))
 
+    def __catchError__(self, handler: T.Any) -> ReaderT =
+        from prelude.Control.Monad.Except import catchError
+        ReaderT(r => catchError(runReaderT(self, r), e => runReaderT(handler(e), r)))
+
     def __repr__(self) -> str = "<ReaderT>"
 
 

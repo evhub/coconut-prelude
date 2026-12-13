@@ -26,6 +26,10 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | `mapConcurrently`, `concurrently`, `race`, `timeout`, the `Concurrently` applicative | `thread_map` (results stream in completion order with `ordered=False, stream=True`) | `Control.Concurrent.Async`, `System.Timeout` |
 | `parMap`, `using`, strategies | `thread_map`, `process_map`; Coconut's `map` objects keep `.func`/`.iters`, which `using` takes apart | `Control.Parallel.Strategies` |
 | `Debug.Trace.trace` | `ident(x, side_effect=...)` | `Debug.Trace` |
+| `Data.Sequence.Seq` | a `data` type with a starred field, `data Seq(*items)`: the value is the tuple of its elements, so `len`, indexing, slicing, iteration, `fmap`, and the pattern `Seq(x, *rest)` all work without extra code | `Data.Sequence` |
+| Stack-safe tree folds, preorder/postorder traversals, `levels` | `iterate` over an explicit stack (a cons list of pending subtrees) with `takewhile`, and `reduce` | `Data.Tree` |
+| `accumArray`, `accum` | `collectby` then `reduce` per index | `Data.Array` |
+| `ContT` running long chains of binds in constant stack | tail call optimization, with continuations as small `data` objects whose `apply` method makes the tail call (TCO follows bound methods of TCO'd functions, but not closures or partials) | `Control.Monad.Trans.Cont` |
 
 ## Features that work, with friction
 
@@ -36,7 +40,10 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 - **Laziness.** Evaluation is strict, so only iterators are lazy. `fix` passes a thunk (`fix(rec => ... rec() ...)`). Infinite data structures other than lists can't be written. `Control.Parallel.Strategies` had to be reinterpreted as "how to map" rather than "how to evaluate an existing lazy structure".
 - **deriving.** Coconut can't derive instances, and decorators can't be applied to `case data`. `deriving(Ord, Read)(T)` is a function applied after the class definition, and it adds methods with `setattr`.
 - **Operators as library exports.** `__all__` needs mangled names (`_coconut_op_U3c_U3e`), and `# NOQA` doesn't work on `from x import operator <op>` lines. `(op).__name__` gives the mangled name only for operators defined with `def`, not for aliases like `(<>) = mappend`, and pyright can't read a computed `__all__`.
-- **`--pure` mode with sum types.** Reusing a name in different `case` arms counts as reassignment. A single guarded `case` triggers the totality check. Match comprehensions raise on non-matching items instead of filtering them out.
+- **`--pure` mode with sum types.** Reusing a name in different `case` arms counts as reassignment. Match comprehensions raise on non-matching items instead of filtering them out. A function whose body is a match expression can't have a docstring, so documented functions use statement `match`es instead.
+- **Statement lambdas in calls.** `f(def ((a, b)) => g(a, b), xs)` silently passes one argument, a lambda returning a tuple. Pattern-matching lambdas have to be statement lambdas, so this comes up constantly with pairs. The released Coconut gives no warning; develop does.
+- **Typing starred `data` fields and method type parameters.** pyright sees `data Seq(*items: A)` as a tuple whose single element is `Tuple[A, ...]`, so `Data.Sequence` goes through `s.items` to stay type-correct. A method's own type parameters (`def __bind__[B](...)`) can't be used in its body, not even in a `T.cast`.
+- **Re-exporting a whole module.** `from m import *` is flagged under `--strict`, and `__all__ += m.__all__` (the form pyright understands) is reassignment under `--pure`, so `Data.IntMap` and `Data.IntSet` list every name explicitly.
 - **Built-in types across packages.** Every separately compiled package has its own `Expected`, `frozendict`, and so on, so the prelude recognizes users' `Expected` values by interface rather than with `isinstance`.
 - **Name clashes with Coconut built-ins.** Haskell's `lift` (monad transformers) clashes with Coconut's `lift` (the S' combinator), and the prelude's `fmap` shadows Coconut's (it has to treat `dict`s as maps over values, and `str`s with non-`str` results as lists).
 
@@ -52,6 +59,8 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | `sortBy` with a comparator | no comparator-sorting built-in | `functools.cmp_to_key` |
 | Type-directed `catch` (`catch action (\(e :: IOException) -> ...)`) | no type-directed dispatch | reads the handler's parameter annotation with `typing.get_type_hints` |
 | `subsequences`-style combinations, `Data.Set.powerSet` | no `combinations` built-in | `itertools.combinations` |
+| `Data.Graph`'s depth-first search (Haskell uses the `ST` monad with a mutable array) | no persistent set: `frozenset` and `frozendict` updates copy, so threading a visited set through a pure loop is quadratic | a local mutable `set` and an explicit stack (marked `# NOQA`) |
+| `Data.Sequence`'s O(1) ends and O(log n) splits | no persistent sequence (finger tree or RRB vector) | tuples, so updates copy |
 | `Read` | no parser combinators | a hand-written lexer and parser (and `Text.ParserCombinators.ReadP`) |
 
 The Coconut bugs and feature requests these turned up are filed separately, each with a minimal reproduction.

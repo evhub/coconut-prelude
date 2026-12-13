@@ -1,0 +1,228 @@
+"""
+Data.Tree: multi-way (rose) trees and forests, from Haskell's containers.
+
+Node(rootLabel, subForest) is shown and read in Haskell's record syntax;
+a Forest is a list of trees.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, asTypeOf
+from prelude.base.foldable import traverse
+from prelude.base.show import show
+from prelude.util import deriving
+
+
+data Node[A](rootLabel: A, subForest: T.List[Node[A]]):
+    """
+    data Tree a = Node {rootLabel :: a, subForest :: [Tree a]}
+    -- Node(x) is a leaf; the subforest is always stored as a list
+    """
+    __record_syntax__ = True
+
+    def __new__(cls, rootLabel: A, subForest: T.Iterable[Node[A]] = ()) -> Node[A] =
+        makedata(cls, rootLabel, list(subForest))  # type: ignore
+
+    def __toList__(self) -> T.List[A] = flatten(self)
+
+    def __fmap__[B](self, func: A -> B) -> Node[B] = foldTree((x, ts) => Node(func(x), ts), self)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Node[T.Any] = Node(x)
+
+    def __bind__[B](self, func: A -> Node[B]) -> Node[B] =
+        Node(t.rootLabel, t.subForest + [st `bind` func for st in self.subForest]) where:
+            t: T.Any = func(self.rootLabel) `asTypeOf` self
+
+    def __ap__(self, xs: Node[T.Any]) -> Node[T.Any] =
+        self `bind` (f => fmap(f, xs))
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        from prelude.base.classes import liftA2
+        liftA2(Node, func(self.rootLabel), traverse(t => t.__traverse__(func), self.subForest))
+
+
+deriving("Read")(Node)
+
+Tree = Node
+Forest = T.List[Node]
+
+
+def rootLabel[A](t: Node[A]) -> A =
+    """
+    rootLabel :: Tree a -> a
+    """
+    t.rootLabel
+
+
+def subForest[A](t: Node[A]) -> T.List[Node[A]] =
+    """
+    subForest :: Tree a -> [Tree a]
+    """
+    t.subForest
+
+
+# Traversals walk an explicit stack (a cons list of pending trees) with
+#  iterate, rather than recursing, so very deep trees (e.g. depth-first
+#  search trees of long paths) don't overflow Python's stack.
+
+
+def _push[A](trees: T.Iterable[Node[A]], stack: T.Any) -> T.Any =
+    reduce((rest, t) => (t, rest), trees, stack)
+
+
+def _walk[A](tree: Node[A], children_order: T.Any) -> T.Iterator[Node[A]] =
+    (
+        iterate((def ((t, rest)) => _push(children_order(t.subForest), rest)), (tree, ()))
+        |> takewhile$(bool)
+        |> map$(.[0])
+    )
+
+
+def preorder[A](tree: Node[A]) -> T.Iterator[Node[A]] =
+    """
+    The subtrees of tree in preorder (each node before its children, which
+    are visited left to right).
+    """
+    _walk(tree, reversed)
+
+
+def postorder[A](tree: Node[A]) -> T.List[Node[A]] =
+    """
+    The subtrees of tree in postorder (each node after its children).
+    """
+    (
+        _walk(tree, ident)
+        |> list
+        |> reversed
+        |> list
+    )
+
+
+def _pop(n: int, stack: T.Any) -> (T.List[T.Any]; T.Any) =
+    ([s[0] for s in stacks[:n]][::-1], stacks[n]) where:
+        stacks = iterate(.[1], stack)$[: n + 1] |> list
+
+
+def _fold_step[A, B](func: (A, T.List[B]) -> B, results: T.Any, t: Node[A]) -> T.Any =
+    (func(t.rootLabel, children), rest) where:
+        children, rest = _pop(len(t.subForest), results)
+
+
+def foldTree[A, B](func: (A, T.List[B]) -> B, tree: Node[A]) -> B =
+    """
+    foldTree :: (a -> [b] -> b) -> Tree a -> b
+    -- combines each label with its children's results, bottom up
+    """
+    reduce(_fold_step$(func), postorder(tree), ())[0]
+
+
+def \flatten[A](tree: Node[A]) -> T.List[A] =
+    """
+    flatten :: Tree a -> [a]
+    -- the labels in preorder
+    """
+    (
+        preorder(tree)
+        |> map$(.rootLabel)
+        |> list
+    )
+
+
+def levels[A](tree: Node[A]) -> T.List[T.List[A]] =
+    """
+    levels :: Tree a -> [[a]]
+    -- the labels at each depth, top to bottom
+    """
+    (
+        iterate(ts => [st for t in ts for st in t.subForest], [tree])
+        |> takewhile$(bool)
+        |> map$(ts => [t.rootLabel for t in ts])
+        |> list
+    )
+
+
+def unfoldTree[A, B](func: B -> (A; T.Iterable[B]), seed: B) -> Node[A] =
+    """
+    unfoldTree :: (b -> (a, [b])) -> b -> Tree a
+    """
+    Node(label, unfoldForest(func, seeds)) where:
+        label, seeds = func(seed)
+
+
+def unfoldForest[A, B](func: B -> (A; T.Iterable[B]), seeds: T.Iterable[B]) -> T.List[Node[A]] =
+    """
+    unfoldForest :: (b -> (a, [b])) -> [b] -> [Tree a]
+    """
+    [unfoldTree(func, b) for b in seeds]
+
+
+def unfoldTreeM(func: T.Any -> T.Any, seed: T.Any) -> T.Any =
+    """
+    unfoldTreeM :: Monad m => (b -> m (a, [b])) -> b -> m (Tree a)
+    """
+    func(seed) `bind` (def ((label, seeds)) => fmap(Node$(label), unfoldForestM(func, seeds)))
+
+
+def unfoldForestM(func: T.Any -> T.Any, seeds: T.Iterable[T.Any]) -> T.Any =
+    """
+    unfoldForestM :: Monad m => (b -> m (a, [b])) -> [b] -> m [Tree a]
+    """
+    traverse(unfoldTreeM$(func), list(seeds))
+
+
+def _draw_node(label: str, children: T.List[T.List[str]]) -> T.List[str] =
+    (label.splitlines() or [""]) + [
+        line
+        for i, child in enumerate(children)
+        for line in _shift(i == len(children) - 1, child)
+    ]
+
+
+def _shift(last: bool, lines: T.List[str]) -> T.List[str] =
+    ["|"] + [first + lines[0]] + [rest + line for line in lines[1:]] where:
+        first = "`- " if last else "+- "
+        rest = "   " if last else "|  "
+
+
+def drawTree(tree: Node[str]) -> str =
+    """
+    drawTree :: Tree String -> String
+    -- a 2D ASCII drawing of the tree (use fmap(show, t) for non-strings)
+    """
+    "".join(line + "\n" for line in foldTree(_draw_node, tree))
+
+
+def drawForest(forest: T.Iterable[Node[str]]) -> str =
+    """
+    drawForest :: [Tree String] -> String
+    """
+    "".join(drawTree(t) + "\n" for t in forest)
+
+
+def showTree(tree: Node[T.Any]) -> str =
+    """
+    showTree(t) == drawTree(fmap(show, t))
+    """
+    drawTree(fmap(show, tree))
+
+
+__all__ = [
+    "Node",
+    "Tree",
+    "Forest",
+    "rootLabel",
+    "subForest",
+    "foldTree",
+    "flatten",
+    "preorder",
+    "postorder",
+    "levels",
+    "unfoldTree",
+    "unfoldForest",
+    "unfoldTreeM",
+    "unfoldForestM",
+    "drawTree",
+    "drawForest",
+    "showTree",
+]

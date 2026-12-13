@@ -57,8 +57,9 @@ prelude-source/
 │   ├── do_notation.coco     # generator-based do notation
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
 │   └── operators.coco       # custom operator definitions
-├── Data/                    # Data.List (package, with NonEmpty), Maybe, Either, Monoid, Map, Set, Char, …
-├── Control/                 # Control.Monad (+ State, Reader, Writer, Trans.*, IO.Class, ST),
+├── Data/                    # Data.List (package, with NonEmpty), Maybe, Either, Monoid, Map, Set,
+│                            #   Sequence, Tree, Array, Graph, Char, …
+├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Trans.*, IO.Class, ST),
 │                            #   Applicative, Exception, Arrow, Concurrent
 ├── Text/                    # Read, Show, Printf, ParserCombinators.ReadP
 ├── Debug/                   # Debug.Trace

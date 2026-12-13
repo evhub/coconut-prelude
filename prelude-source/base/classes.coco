@@ -10,6 +10,8 @@ methods on it:
     Applicative   __pure__(x) [static], __ap__(self, other) [optional]
     Monad         __bind__(self, func) or __join__(self)
     MonadFail     __fail__(msg) [static]
+    MonadError    __throwError__(err) [static], __catchError__(self, handler)
+                  (see Control.Monad.Except)
     Semigroup     __mappend__(self, other)
     Monoid        __mempty__() [static]
     Alternative   __empty__() [static], __alt__(self, other)

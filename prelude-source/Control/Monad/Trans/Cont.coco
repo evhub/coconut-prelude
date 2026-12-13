@@ -1,0 +1,198 @@
+"""
+Control.Monad.Trans.Cont: the continuation monad transformer ContT, with
+callCC and delimited continuations (reset/shift).
+
+Cont r a is ContT over the identity monad: its continuations return plain
+values, so Cont and ContT share one implementation here.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure, bind, liftIO, asTypeOf, Pure
+from prelude.base.trampoline import Bind
+
+
+data ContT(action):
+    """
+    newtype ContT r m a = ContT {runContT :: (a -> m r) -> m r}
+    -- ContT(func) wraps a function that takes the rest of the computation
+    --  (the continuation) and produces the final result; binds are run by
+    --  a loop, so long chains run in constant stack space
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> ContT = ContT(Pure(x))
+
+    def __fmap__(self, func: T.Any) -> ContT = self.__bind__(a => ContT(Pure(func(a))))
+
+    def __bind__(self, func: T.Any) -> ContT = ContT(Bind(self, func))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> ContT = ContT(k => m `bind` k)
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> ContT = ContT.__lift__(liftIO(io))
+
+    def __repr__(self) -> str = "<ContT>"
+
+
+Cont = ContT
+
+_nullContT: ContT = ContT(Pure(None))
+
+
+def asContT(m: T.Any) -> ContT =
+    """
+    asContT :: ContT r m a -> ContT r m a
+    -- resolves placeholders like pure(x) and lift(m) to ContT
+    """
+    m `asTypeOf` _nullContT
+
+
+# Continuations are objects whose apply method makes a tail call, which
+#  Coconut's tail call optimization follows (it doesn't follow partials or
+#  closures), so running a chain of binds doesn't grow the stack.
+
+
+data _Then(func, k):
+    """The continuation a => runContT(func(a), k)."""
+
+    def apply(self, a: T.Any) -> T.Any = _run(asContT(self.func(a)), self.k)
+
+    def __call__(self, a: T.Any) -> T.Any = self.apply(a)
+
+
+data _Final(func):
+    """The continuation a user passed to runContT."""
+
+    def apply(self, a: T.Any) -> T.Any = self.func(a)
+
+    def __call__(self, a: T.Any) -> T.Any = self.func(a)
+
+
+def _run(m: ContT, k: T.Any) -> T.Any:
+    match Bind(inner, func) in m.action:
+        return _run(asContT(inner), _Then(func, k))
+    match Pure(a) in m.action:
+        return k.apply(a)
+    return m.action(k)
+
+
+def _as_cont(k: T.Any) -> T.Any =
+    k if k `isinstance` (_Then, _Final) else _Final(k)
+
+
+def runContT(m: T.Any, k: T.Any -> T.Any) -> T.Any =
+    """
+    runContT :: ContT r m a -> (a -> m r) -> m r
+    """
+    _run(asContT(m), _as_cont(k))
+
+
+def evalContT(m: T.Any) -> T.Any =
+    """
+    evalContT :: Monad m => ContT r m r -> m r
+    """
+    runContT(m, pure)
+
+
+def cont(func: (T.Any -> T.Any) -> T.Any) -> ContT =
+    """
+    cont :: ((a -> r) -> r) -> Cont r a
+    """
+    ContT(func)
+
+
+def runCont(m: T.Any, k: T.Any -> T.Any) -> T.Any =
+    """
+    runCont :: Cont r a -> (a -> r) -> r
+    """
+    runContT(m, k)
+
+
+def evalCont(m: T.Any) -> T.Any =
+    """
+    evalCont :: Cont r r -> r
+    """
+    runContT(m, ident)
+
+
+def mapContT(func: T.Any -> T.Any, m: T.Any) -> ContT =
+    """
+    mapContT :: (m r -> m r) -> ContT r m a -> ContT r m a
+    -- applies func to the final result
+    """
+    ContT(k => func(runContT(m, k)))
+
+
+def withContT(func: T.Any -> T.Any, m: T.Any) -> ContT =
+    """
+    withContT :: ((b -> m r) -> (a -> m r)) -> ContT r m a -> ContT r m b
+    -- transforms the continuation passed to m
+    """
+    ContT(k => runContT(m, func(k)))
+
+
+mapCont = mapContT
+withCont = withContT
+
+
+def callCC(func: (T.Any -> ContT) -> T.Any) -> ContT =
+    """
+    callCC :: ((a -> ContT r m b) -> ContT r m a) -> ContT r m a
+    -- call with current continuation: func gets an escape function, and
+    --  calling escape(x) makes the whole callCC(...) return x at once
+    """
+    ContT(k => runContT(func(a => ContT(_ => k(a))), k))
+
+
+def resetT(m: T.Any) -> ContT =
+    """
+    resetT :: Monad m => ContT r m r -> ContT r' m r
+    -- delimits the continuations captured by shiftT inside m
+    """
+    ContT(k => evalContT(m) `bind` k)
+
+
+def shiftT(func: (T.Any -> T.Any) -> T.Any) -> ContT =
+    """
+    shiftT :: Monad m => ((a -> m r) -> ContT r m r) -> ContT r m a
+    -- captures the continuation up to the nearest resetT as a function
+    """
+    ContT(k => evalContT(func(k)))
+
+
+def reset(m: T.Any) -> ContT =
+    """
+    reset :: Cont r r -> Cont r' r
+    -- delimits the continuations captured by shift inside m
+    """
+    ContT(k => k(evalCont(m)))
+
+
+def shift(func: (T.Any -> T.Any) -> T.Any) -> ContT =
+    """
+    shift :: ((a -> r) -> Cont r r) -> Cont r a
+    -- captures the continuation up to the nearest reset as a function
+    """
+    ContT(k => evalCont(func(k)))
+
+
+__all__ = [
+    "ContT",
+    "Cont",
+    "asContT",
+    "runContT",
+    "evalContT",
+    "cont",
+    "runCont",
+    "evalCont",
+    "mapContT",
+    "withContT",
+    "mapCont",
+    "withCont",
+    "callCC",
+    "resetT",
+    "shiftT",
+    "reset",
+    "shift",
+]

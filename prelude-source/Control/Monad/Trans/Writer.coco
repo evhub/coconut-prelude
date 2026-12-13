@@ -34,6 +34,10 @@ data WriterT(action):
     @staticmethod
     def __liftIO__(io: T.Any) -> WriterT = WriterT.__lift__(liftIO(io))
 
+    def __catchError__(self, handler: T.Any) -> WriterT =
+        from prelude.Control.Monad.Except import catchError
+        WriterT(catchError(runWriterT(self), e => runWriterT(handler(e))))
+
     def __repr__(self) -> str = "<WriterT>"
 
 

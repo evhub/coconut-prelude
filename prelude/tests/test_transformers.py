@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc4e7bb2b
+# __coconut_hash__ = 0x4229c4d8
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from test_transformers.coco by the Coconut compiler; edit that file rather than this one.
@@ -73,6 +73,7 @@ from prelude.base.types import Just  #5 (line in Coconut source)
 from prelude.base.types import nothing  #5 (line in Coconut source)
 from prelude.base.types import Right  #5 (line in Coconut source)
 from prelude.base.types import Left  #5 (line in Coconut source)
+from prelude.base.classes import fmap  #6 (line in Coconut source)
 from prelude.base.classes import pure  #6 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #6 (line in Coconut source)
 from prelude.base.foldable import mapM_  #7 (line in Coconut source)
@@ -237,4 +238,127 @@ def test_rws() -> None:  #96 (line in Coconut source)
     assert unIO(runRWST(with_io(), 2, 5)) == (5, 7, "x20")  #119 (line in Coconut source)
     assert log == [5,]  #120 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_rws)  #121 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_rws)  #122 (line in Coconut source)
+
+def test_ContT() -> None:  #123 (line in Coconut source)
+    from prelude.Control.Monad.Cont import runCont  #124 (line in Coconut source)
+    from prelude.Control.Monad.Cont import evalCont  #124 (line in Coconut source)
+    from prelude.Control.Monad.Cont import evalContT  #124 (line in Coconut source)
+    from prelude.Control.Monad.Cont import runContT  #124 (line in Coconut source)
+    from prelude.Control.Monad.Cont import callCC  #124 (line in Coconut source)
+    from prelude.Control.Monad.Cont import reset  #124 (line in Coconut source)
+    from prelude.Control.Monad.Cont import shift  #124 (line in Coconut source)
+    from prelude.Control.Monad.Cont import cont  #124 (line in Coconut source)
+    from prelude.Control.Monad.Cont import mapCont  #124 (line in Coconut source)
+    from prelude.Control.Monad.Cont import withCont  #124 (line in Coconut source)
+    from prelude.base.foldable import forM_  #136 (line in Coconut source)
+
+# pure, fmap, and bind
+    assert runCont((_coconut_op_U3e_U3e_U3e_U3d)(pure(3), (lambda x: pure(x * 2))), str) == "6"  #139 (line in Coconut source)
+    assert evalCont(cont(lambda k: k(1) + k(2))) == 3  #140 (line in Coconut source)
+
+# callCC exits early
+    @do  #143 (line in Coconut source)
+    def safe_div(x: int, y: int) -> T.Any:  #144 (line in Coconut source)
+        result = yield callCC(lambda exit: (exit("div by zero") if y == 0 else pure(x // y)))  #145 (line in Coconut source)
+        return result  #146 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(safe_div, None, {"int": lambda: int, "T": lambda: T})  #147 (line in Coconut source)
+
+    assert evalCont(safe_div(10, 2)) == 5  #148 (line in Coconut source)
+    assert evalCont(safe_div(1, 0)) == "div by zero"  #149 (line in Coconut source)
+
+    @do  #151 (line in Coconut source)
+    def find_first(pred: T.Any, xs: T.List[int]) -> T.Any:  #152 (line in Coconut source)
+        found = yield callCC(lambda exit: (_coconut_op_U3e_U3e_U3e)(forM_(xs, lambda x: (exit(Just(x)) if pred(x) else pure(()))), pure(nothing)))  #153 (line in Coconut source)
+        return found  #154 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(find_first, None, {"T": lambda: T, "int": lambda: int})  #155 (line in Coconut source)
+
+    assert evalCont(find_first(lambda x: x > 2, [1, 2, 3, 4])) == Just(3)  #156 (line in Coconut source)
+    assert evalCont(find_first(lambda x: x > 9, [1, 2, 3, 4])) == nothing  #157 (line in Coconut source)
+
+# delimited continuations: k is called twice
+    assert evalCont(reset((_coconut_op_U3e_U3e_U3e_U3d)(shift(lambda k: pure(k(k(10)))), (lambda x: pure(x + 1))))) == 12  #160 (line in Coconut source)
+    assert evalCont(fmap(lambda x: x * 2, reset(fmap((_coconut_complex_partial(_coconut.operator.add, {1: 10}, 2, ())), shift(lambda k: pure(k(1) + k(2))))))) == 46  #161 (line in Coconut source)
+    assert runCont(mapCont((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), pure(1)), ident) == 2  #162 (line in Coconut source)
+    assert runCont(withCont(lambda k: (lambda x: k(x * 3)), pure(2)), ident) == 6  #163 (line in Coconut source)
+
+# long chains run in constant stack space
+    assert evalCont((_coconut_op_U3e_U3e_U3e)(forM_(range(20000), lambda _: pure(())), pure("done"))) == "done"  #166 (line in Coconut source)
+
+# ContT over IO
+    log, record = _logger()  #169 (line in Coconut source)
+    io = evalContT(callCC(lambda exit: (_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(liftIO(record(1)), exit("early")), liftIO(record(2)))))  #170 (line in Coconut source)
+    assert unIO(io) == "early" and log == [1,]  #171 (line in Coconut source)
+    assert unIO(runContT(forM_(range(3000), lambda x: liftIO(record(x))), lambda _: pure("ok"))) == "ok"  #172 (line in Coconut source)
+    assert len(log) == 3001  #173 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ContT)  #175 (line in Coconut source)
+
+def test_MonadError() -> None:  #176 (line in Coconut source)
+    from prelude.Control.Monad.Except import throwError  #177 (line in Coconut source)
+    from prelude.Control.Monad.Except import catchError  #177 (line in Coconut source)
+    from prelude.Control.Monad.Except import handleError  #177 (line in Coconut source)
+    from prelude.Control.Monad.Except import liftEither  #177 (line in Coconut source)
+    from prelude.Control.Monad.Except import tryError  #177 (line in Coconut source)
+    from prelude.Control.Monad.Except import withError  #177 (line in Coconut source)
+    from prelude.Control.Monad.Except import runExcept  #177 (line in Coconut source)
+    from prelude.Control.Monad.Except import withExcept  #177 (line in Coconut source)
+    from prelude.Control.Monad.Trans.State import StateT  #187 (line in Coconut source)
+
+# Either
+    assert (asTypeOf)(throwError("bad"), Right(1)) == Left("bad")  #190 (line in Coconut source)
+    assert catchError(Left("bad"), lambda e: Right(len(e))) == Right(3)  #191 (line in Coconut source)
+    assert catchError(Right(1), lambda e: Right(0)) == Right(1)  #192 (line in Coconut source)
+    assert ((_coconut_op_U3e_U3e_U3e_U3d)(Right(1), (lambda x: throwError("no") if x > 0 else pure(x)))) == Left("no")  #193 (line in Coconut source)
+    assert (asTypeOf)(tryError(Left("e")), Right(0)) == Right(Left("e"))  #194 (line in Coconut source)
+    assert tryError(Right(2)) == Right(Right(2))  #195 (line in Coconut source)
+    assert (asTypeOf)(withError(str.upper, Left("e")), Right(0)) == Left("E")  #196 (line in Coconut source)
+    assert handleError(lambda _: Right(9), Left(0)) == Right(9)  #197 (line in Coconut source)
+    assert (asTypeOf)(liftEither(Left(1)), Right(0)) == Left(1)  #198 (line in Coconut source)
+
+# Maybe
+    assert (asTypeOf)(throwError(()), Just(1)) == nothing  #201 (line in Coconut source)
+    assert catchError(nothing, lambda _: Just(5)) == Just(5)  #202 (line in Coconut source)
+
+# IO
+    io = catchError((asTypeOf)((asTypeOf)(throwError(ValueError("boom")), pure(1)), IO(lambda: 0)), lambda e: pure(str(e)))  #205 (line in Coconut source)
+    assert unIO(io) == "boom"  #206 (line in Coconut source)
+    assert unIO(catchError(IO(lambda: 1 // 0), lambda e: pure(type(e).__name__))) == "ZeroDivisionError"  #207 (line in Coconut source)
+    assert unIO(catchError((asTypeOf)(throwError("msg"), IO(lambda: 0)), lambda e: pure(str(e)))) == "msg"  #208 (line in Coconut source)
+
+# ExceptT and Except
+    @do  #211 (line in Coconut source)
+    def checked(x: int) -> T.Any:  #212 (line in Coconut source)
+        y = yield (throwError("negative") if x < 0 else pure(x))  #213 (line in Coconut source)
+        return y * 2  #214 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(checked, None, {"int": lambda: int, "T": lambda: T})  #215 (line in Coconut source)
+
+    assert runExcept(checked(2)) == Right(4)  #216 (line in Coconut source)
+    assert runExcept(checked(-1)) == Left("negative")  #217 (line in Coconut source)
+    assert runExcept(catchError(checked(-1), lambda e: pure(len(e)))) == Right(8)  #218 (line in Coconut source)
+    assert runExcept(withExcept(str.upper, checked(-1))) == Left("NEGATIVE")  #219 (line in Coconut source)
+
+# StateT over Either: throwError is lifted, and catchError restores the state
+    @do  #222 (line in Coconut source)
+    def stateful() -> T.Any:  #223 (line in Coconut source)
+        yield put(10)  #224 (line in Coconut source)
+        yield throwError("stop")  #225 (line in Coconut source)
+        return "unreachable"  #226 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(stateful, None, {"T": lambda: T})  # (the inner monad is only known once the result is resolved)  #228 (line in Coconut source)
+
+    assert (asTypeOf)(runStateT(stateful(), 0), Right(0)) == Left("stop")  #229 (line in Coconut source)
+    recovered = catchError((asTypeOf)(stateful(), StateT(lambda s: Right((0, s)))), lambda e: pure(e))  #230 (line in Coconut source)
+    assert (asTypeOf)(runStateT(recovered, 0), Right(0)) == Right(("stop", 0))  #231 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_MonadError)  #232 (line in Coconut source)

@@ -36,6 +36,11 @@ data ExceptT(action):
     @staticmethod
     def __liftIO__(io: T.Any) -> ExceptT = ExceptT.__lift__(liftIO(io))
 
+    @staticmethod
+    def __throwError__(err: T.Any) -> ExceptT = throwE(err)
+
+    def __catchError__(self, handler: T.Any) -> ExceptT = catchE(self, handler)
+
     def __repr__(self) -> str = "<ExceptT>"
 
 

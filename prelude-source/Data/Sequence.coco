@@ -1,0 +1,503 @@
+"""
+Data.Sequence: finite sequences, from Haskell's containers.
+
+Seq is a Coconut data type with a starred field, data Seq(*items), so a
+Seq is itself the tuple of its elements: Seq(1, 2, 3) has length 3, can
+be indexed and sliced, and matches patterns like Seq(x, *rest). It is
+shown as "fromList [1,2,3]".
+
+Haskell's x <| s, s |> x, and s >< t (Coconut uses <| and |> for pipes)
+are cons(x, s), snoc(s, x), and append(s, t) (or s <> t). Haskell's Seq is
+a finger tree; this one is a tuple, so operations at the ends copy it.
+"""
+
+import typing as T
+import builtins as _builtins
+
+from prelude.base.types import Maybe, Just, nothing, Ordering
+from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse
+from prelude.base.show import showsPrec
+from prelude.Data.List import sortBy as _list_sortBy, unfoldr as _list_unfoldr
+
+
+A = T.TypeVar("A")
+B = T.TypeVar("B")
+
+
+data Seq[A](*items: A):
+    """
+    data Seq a
+    -- Seq(x, y, z) is the sequence [x, y, z]; use fromList for iterables
+    """
+
+    def __toList__(self) -> T.Tuple[A, ...] = self.items
+
+    def __fmap__[B](self, func: A -> B) -> Seq[B] = Seq(*map(func, self.items))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Seq[T.Any] = Seq(x)
+
+    def __bind__[B](self, func: A -> Seq[B]) -> Seq[B] = Seq(*(y for x in self.items for y in func(x).items))
+
+    def __mappend__(self, other: Seq[A]) -> Seq[A] = Seq(*self.items, *other.items)
+
+    @staticmethod
+    def __mempty__() -> Seq[T.Any] = Seq()
+
+    @staticmethod
+    def __empty__() -> Seq[T.Any] = Seq()
+
+    def __alt__(self, other: Seq[A]) -> Seq[A] = Seq(*self.items, *other.items)
+
+    def __traverse__(self, func: T.Any) -> T.Any = fmap(fromList, traverse(func, list(self.items)))
+
+    def __showsPrec__(self, d: int) -> T.Callable[[str], str] =
+        s => ("(" + inner + ")" if d > 10 else inner) + s where:
+            inner = "fromList " + showsPrec(11, list(self.items))("")
+
+
+case data ViewL[A]:
+    """
+    data ViewL a = EmptyL | a :< Seq a
+    -- the view of a sequence from its left end
+    """
+    case EmptyL()
+    case ConsL(head: A, tail: Seq[A])
+
+
+case data ViewR[A]:
+    """
+    data ViewR a = EmptyR | Seq a :> a
+    -- the view of a sequence from its right end
+    """
+    case EmptyR()
+    case SnocR(init: Seq[A], last: A)
+
+
+empty: Seq[T.Any] = Seq()
+
+
+def singleton(x: A) -> Seq[A] =
+    """
+    singleton :: a -> Seq a
+    """
+    Seq(x)
+
+
+def fromList(xs: T.Iterable[A]) -> Seq[A] =
+    """
+    fromList :: [a] -> Seq a
+    """
+    Seq(*xs)
+
+
+def fromFunction(n: int, func: int -> A) -> Seq[A] =
+    """
+    fromFunction :: Int -> (Int -> a) -> Seq a
+    """
+    Seq(*map(func, range(n)))
+
+
+def replicate(n: int, x: A) -> Seq[A] =
+    """
+    replicate :: Int -> a -> Seq a
+    """
+    Seq(*(x,) * max(n, 0))
+
+
+def iterateN(n: int, func: A -> A, x: A) -> Seq[A] =
+    """
+    iterateN :: Int -> (a -> a) -> a -> Seq a
+    """
+    Seq(*iterate(func, x)$[: max(n, 0)])
+
+
+def unfoldr(func: B -> Maybe[(A; B)], seed: B) -> Seq[A] =
+    """
+    unfoldr :: (b -> Maybe (a, b)) -> b -> Seq a
+    """
+    fromList(_list_unfoldr(func, seed))
+
+
+def cons(x: A, s: Seq[A]) -> Seq[A] =
+    """
+    (<|) :: a -> Seq a -> Seq a
+    """
+    Seq(x, *s.items)
+
+
+def snoc(s: Seq[A], x: A) -> Seq[A] =
+    """
+    (|>) :: Seq a -> a -> Seq a
+    """
+    Seq(*s.items, x)
+
+
+def append(s: Seq[A], t: Seq[A]) -> Seq[A] =
+    """
+    (><) :: Seq a -> Seq a -> Seq a
+    """
+    Seq(*s.items, *t.items)
+
+
+def null(s: Seq[T.Any]) -> bool =
+    """
+    null :: Seq a -> Bool
+    """
+    not s.items
+
+
+def length(s: Seq[T.Any]) -> int =
+    """
+    length :: Seq a -> Int
+    """
+    len(s.items)
+
+
+def viewl(s: Seq[A]) -> ViewL[A] =
+    """
+    viewl :: Seq a -> ViewL a
+    """
+    ConsL(s.items[0], fromList(s.items[1:])) if s.items else EmptyL()
+
+
+def viewr(s: Seq[A]) -> ViewR[A] =
+    """
+    viewr :: Seq a -> ViewR a
+    """
+    SnocR(fromList(s.items[:-1]), s.items[-1]) if s.items else EmptyR()
+
+
+# Indexing:
+
+
+def lookup(i: int, s: Seq[A]) -> Maybe[A] =
+    """
+    lookup :: Int -> Seq a -> Maybe a
+    """
+    Just(s.items[i]) if 0 <= i < len(s.items) else nothing
+
+
+def index(s: Seq[A], i: int) -> A =
+    """
+    index :: Seq a -> Int -> a
+    -- raises IndexError if i is out of range
+    """
+    s.items[i] if 0 <= i < len(s.items) else s.items[len(s.items)]
+
+
+def adjust(func: A -> A, i: int, s: Seq[A]) -> Seq[A] =
+    """
+    adjust :: (a -> a) -> Int -> Seq a -> Seq a
+    -- s is unchanged if i is out of range
+    """
+    Seq(*s.items[:i], func(s.items[i]), *s.items[i + 1 :]) if 0 <= i < len(s.items) else s
+
+
+def update(i: int, x: A, s: Seq[A]) -> Seq[A] =
+    """
+    update :: Int -> a -> Seq a -> Seq a
+    """
+    adjust(const(x), i, s)
+
+
+def insertAt(i: int, x: A, s: Seq[A]) -> Seq[A] =
+    """
+    insertAt :: Int -> a -> Seq a -> Seq a
+    -- i is clamped to the sequence's bounds
+    """
+    Seq(*s.items[:j], x, *s.items[j:]) where:
+        j = min(max(i, 0), len(s.items))
+
+
+def deleteAt(i: int, s: Seq[A]) -> Seq[A] =
+    """
+    deleteAt :: Int -> Seq a -> Seq a
+    """
+    Seq(*s.items[:i], *s.items[i + 1 :]) if 0 <= i < len(s.items) else s
+
+
+def take(n: int, s: Seq[A]) -> Seq[A] =
+    """
+    take :: Int -> Seq a -> Seq a
+    """
+    fromList(s.items[: max(n, 0)])
+
+
+def drop(n: int, s: Seq[A]) -> Seq[A] =
+    """
+    drop :: Int -> Seq a -> Seq a
+    """
+    fromList(s.items[max(n, 0) :])
+
+
+def splitAt(n: int, s: Seq[A]) -> (Seq[A]; Seq[A]) =
+    """
+    splitAt :: Int -> Seq a -> (Seq a, Seq a)
+    """
+    (take(n, s), drop(n, s))
+
+
+def chunksOf(n: int, s: Seq[A]) -> Seq[Seq[A]] =
+    """
+    chunksOf :: Int -> Seq a -> Seq (Seq a)
+    """
+    Seq(*(fromList(s.items[i : i + n]) for i in range(0, len(s.items), n)))
+
+
+# Transformations:
+
+
+def reverse(s: Seq[A]) -> Seq[A] =
+    """
+    reverse :: Seq a -> Seq a
+    """
+    fromList(s.items[::-1])
+
+
+def intersperse(sep: A, s: Seq[A]) -> Seq[A] =
+    """
+    intersperse :: a -> Seq a -> Seq a
+    """
+    Seq(*(y for i, x in enumerate(s.items) for y in ((sep, x) if i else (x,))))
+
+
+def mapWithIndex(func: (int, A) -> B, s: Seq[A]) -> Seq[B] =
+    """
+    mapWithIndex :: (Int -> a -> b) -> Seq a -> Seq b
+    """
+    Seq(*(func(i, x) for i, x in enumerate(s.items)))
+
+
+def traverseWithIndex(func: (int, A) -> T.Any, s: Seq[A]) -> T.Any =
+    """
+    traverseWithIndex :: Applicative f => (Int -> a -> f b) -> Seq a -> f (Seq b)
+    """
+    fmap(fromList, traverse((def ((i, x)) => func(i, x)), list(enumerate(s.items))))
+
+
+def foldlWithIndex(func: (B, int, A) -> B, init: B, s: Seq[A]) -> B =
+    """
+    foldlWithIndex :: (b -> Int -> a -> b) -> b -> Seq a -> b
+    """
+    reduce((acc, ix) => func(acc, ix[0], ix[1]), enumerate(s.items), init)
+
+
+def foldrWithIndex(func: (int, A, B) -> B, init: B, s: Seq[A]) -> B =
+    """
+    foldrWithIndex :: (Int -> a -> b -> b) -> b -> Seq a -> b
+    """
+    reduce((acc, ix) => func(ix[0], ix[1], acc), reversed(list(enumerate(s.items))), init)
+
+
+def filter_(pred: A -> bool, s: Seq[A]) -> Seq[A] =
+    """
+    filter :: (a -> Bool) -> Seq a -> Seq a
+    """
+    Seq(*_builtins.filter(pred, s.items))
+
+
+def partition(pred: A -> bool, s: Seq[A]) -> (Seq[A]; Seq[A]) =
+    """
+    partition :: (a -> Bool) -> Seq a -> (Seq a, Seq a)
+    """
+    (filter_(pred, s), filter_(x => not pred(x), s))
+
+
+def scanl(func: (B, A) -> B, init: B, s: Seq[A]) -> Seq[B] =
+    """
+    scanl :: (b -> a -> b) -> b -> Seq a -> Seq b
+    """
+    Seq(*scan(func, s.items, init))
+
+
+def tails(s: Seq[A]) -> Seq[Seq[A]] =
+    """
+    tails :: Seq a -> Seq (Seq a)
+    """
+    Seq(*(fromList(s.items[i:]) for i in range(len(s.items) + 1)))
+
+
+def inits(s: Seq[A]) -> Seq[Seq[A]] =
+    """
+    inits :: Seq a -> Seq (Seq a)
+    """
+    Seq(*(fromList(s.items[:i]) for i in range(len(s.items) + 1)))
+
+
+def takeWhileL(pred: A -> bool, s: Seq[A]) -> Seq[A] =
+    """
+    takeWhileL :: (a -> Bool) -> Seq a -> Seq a
+    """
+    Seq(*takewhile(pred, s.items))
+
+
+def dropWhileL(pred: A -> bool, s: Seq[A]) -> Seq[A] =
+    """
+    dropWhileL :: (a -> Bool) -> Seq a -> Seq a
+    """
+    Seq(*dropwhile(pred, s.items))
+
+
+def takeWhileR(pred: A -> bool, s: Seq[A]) -> Seq[A] =
+    """
+    takeWhileR :: (a -> Bool) -> Seq a -> Seq a
+    -- the longest suffix whose elements satisfy pred (in reverse order,
+    --  as in Haskell)
+    """
+    Seq(*takewhile(pred, s.items[::-1]))
+
+
+def dropWhileR(pred: A -> bool, s: Seq[A]) -> Seq[A] =
+    """
+    dropWhileR :: (a -> Bool) -> Seq a -> Seq a
+    """
+    reverse(Seq(*dropwhile(pred, s.items[::-1])))
+
+
+def spanl(pred: A -> bool, s: Seq[A]) -> (Seq[A]; Seq[A]) =
+    """
+    spanl :: (a -> Bool) -> Seq a -> (Seq a, Seq a)
+    """
+    splitAt(len(takeWhileL(pred, s).items), s)
+
+
+def breakl(pred: A -> bool, s: Seq[A]) -> (Seq[A]; Seq[A]) =
+    """
+    breakl :: (a -> Bool) -> Seq a -> (Seq a, Seq a)
+    """
+    spanl(x => not pred(x), s)
+
+
+def elemIndexL(x: A, s: Seq[A]) -> Maybe[int] =
+    """
+    elemIndexL :: Eq a => a -> Seq a -> Maybe Int
+    """
+    findIndexL((.==x), s)
+
+
+def findIndexL(pred: A -> bool, s: Seq[A]) -> Maybe[int] =
+    """
+    findIndexL :: (a -> Bool) -> Seq a -> Maybe Int
+    """
+    next((Just(i) for i, x in enumerate(s.items) if pred(x)), nothing)
+
+
+def elemIndicesL(x: A, s: Seq[A]) -> T.List[int] =
+    """
+    elemIndicesL :: Eq a => a -> Seq a -> [Int]
+    """
+    [i for i, y in enumerate(s.items) if y == x]
+
+
+# Sorting and zipping:
+
+
+def sort(s: Seq[A]) -> Seq[A] =
+    """
+    sort :: Ord a => Seq a -> Seq a
+    """
+    Seq(*sorted(s.items))  # type: ignore
+
+
+def sortBy(cmp: (A, A) -> Ordering, s: Seq[A]) -> Seq[A] =
+    """
+    sortBy :: (a -> a -> Ordering) -> Seq a -> Seq a
+    """
+    Seq(*_list_sortBy(cmp, list(s.items)))
+
+
+def sortOn(key: A -> T.Any, s: Seq[A]) -> Seq[A] =
+    """
+    sortOn :: Ord b => (a -> b) -> Seq a -> Seq a
+    """
+    Seq(*sorted(s.items, key=key))
+
+
+unstableSort = sort
+unstableSortBy = sortBy
+
+
+def zip_(s: Seq[A], t: Seq[B]) -> Seq[(A; B)] =
+    """
+    zip :: Seq a -> Seq b -> Seq (a, b)
+    """
+    Seq(*zip(s.items, t.items))
+
+
+def zipWith(func: (A, B) -> T.Any, s: Seq[A], t: Seq[B]) -> Seq[T.Any] =
+    """
+    zipWith :: (a -> b -> c) -> Seq a -> Seq b -> Seq c
+    """
+    Seq(*map(func, s.items, t.items))
+
+
+def unzip(s: Seq[(A; B)]) -> (Seq[A]; Seq[B]) =
+    """
+    unzip :: Seq (a, b) -> (Seq a, Seq b)
+    """
+    (Seq(*(a for a, _ in s.items)), Seq(*(b for _, b in s.items)))
+
+
+__all__ = [
+    "Seq",
+    "ViewL",
+    "EmptyL",
+    "ConsL",
+    "ViewR",
+    "EmptyR",
+    "SnocR",
+    "empty",
+    "singleton",
+    "fromList",
+    "fromFunction",
+    "replicate",
+    "iterateN",
+    "unfoldr",
+    "cons",
+    "snoc",
+    "append",
+    "null",
+    "length",
+    "viewl",
+    "viewr",
+    "lookup",
+    "index",
+    "adjust",
+    "update",
+    "insertAt",
+    "deleteAt",
+    "take",
+    "drop",
+    "splitAt",
+    "chunksOf",
+    "reverse",
+    "intersperse",
+    "mapWithIndex",
+    "traverseWithIndex",
+    "foldlWithIndex",
+    "foldrWithIndex",
+    "filter_",
+    "partition",
+    "scanl",
+    "tails",
+    "inits",
+    "takeWhileL",
+    "dropWhileL",
+    "takeWhileR",
+    "dropWhileR",
+    "spanl",
+    "breakl",
+    "elemIndexL",
+    "findIndexL",
+    "elemIndicesL",
+    "sort",
+    "sortBy",
+    "sortOn",
+    "unstableSort",
+    "unstableSortBy",
+    "zip_",
+    "zipWith",
+    "unzip",
+]

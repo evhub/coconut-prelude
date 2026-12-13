@@ -1,0 +1,197 @@
+"""
+Data.Array: immutable boxed arrays indexed by any Ix type (ints, chars,
+tuples of them, ...).
+
+Haskell's (!) is index and (//) is update (Python has no such operators).
+An Array is a Functor, Foldable (over its elements), and Traversable.
+Elements that array or listArray leave unset raise ErrorCall when read.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse
+from prelude.base.show import showsPrec
+from prelude.base.types import error
+from prelude.Data.Ix import (  # NOQA (re-exported)
+    range_,
+    inRange,
+    rangeSize,
+    index as ix_index,
+)
+
+
+E = T.TypeVar("E")
+
+
+class _Unset:
+    """The value of an array element that was never given one (Haskell's bottom)."""
+    __slots__ = ()
+
+    def __repr__(self) -> str = "<undefined array element>"
+
+
+_unset: T.Any = _Unset()
+
+
+data Array[E](arrBounds: (T.Any; T.Any), arrElems: T.Tuple[E, ...]):
+    """
+    data Array i e
+    -- Array(bounds, elems) holds the elements in range_(bounds) order;
+    --  build arrays with array, listArray, or accumArray
+    """
+
+    def __toList__(self) -> T.List[E] = elems(self)
+
+    def __fmap__[B](self, func: E -> B) -> Array[B] =
+        Array(self.arrBounds, self.arrElems |> map$(x => x if x is _unset else func(x)) |> tuple)
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        fmap(xs => Array(self.arrBounds, tuple(xs)), traverse(func, elems(self)))
+
+    def __showsPrec__(self, d: int) -> T.Callable[[str], str] =
+        s => ("(" + inner + ")" if d > 10 else inner) + s where:
+            inner = "array " + showsPrec(11, self.arrBounds)("") + " " + showsPrec(11, assocs(self))("")
+
+    # Haskell orders arrays by their assocs
+    def __lt__(self, other: Array[E]) -> bool = assocs(self) < assocs(other)  # type: ignore
+    def __le__(self, other: Array[E]) -> bool = assocs(self) <= assocs(other)  # type: ignore
+    def __gt__(self, other: Array[E]) -> bool = assocs(self) > assocs(other)  # type: ignore
+    def __ge__(self, other: Array[E]) -> bool = assocs(self) >= assocs(other)  # type: ignore
+
+
+def _defined(x: T.Any) -> T.Any =
+    error("(Array.!): undefined array element") if x is _unset else x
+
+
+def _positions(bnds: (T.Any; T.Any), assocs_: T.Iterable[(T.Any; T.Any)]) -> T.Iterable[(int; T.Any)] =
+    ((ix_index(bnds, i), v) for i, v in assocs_)
+
+
+def array(bnds: (T.Any; T.Any), assocs_: T.Iterable[(T.Any; E)]) -> Array[E] =
+    """
+    array :: Ix i => (i, i) -> [(i, e)] -> Array i e
+    -- indices missing from the list are undefined (reading one is an
+    --  error); for a repeated index the last value wins
+    """
+    Array(bnds, tuple(given.get(n, _unset) for n in range(rangeSize(bnds)))) where:
+        given = dict(_positions(bnds, assocs_))
+
+
+def listArray(bnds: (T.Any; T.Any), xs: T.Iterable[E]) -> Array[E] =
+    """
+    listArray :: Ix i => (i, i) -> [e] -> Array i e
+    -- fills the array in index order; a short list leaves the rest undefined
+    """
+    Array(bnds, items + (_unset,) * (size - len(items))) where:
+        size = rangeSize(bnds)
+        items = xs$[:size] |> tuple
+
+
+def accumArray[A](func: (E, A) -> E, init: E, bnds: (T.Any; T.Any), assocs_: T.Iterable[(T.Any; A)]) -> Array[E] =
+    """
+    accumArray :: Ix i => (e -> a -> e) -> e -> (i, i) -> [(i, a)] -> Array i e
+    -- each element is init combined, from the left, with the values given
+    --  for its index (e.g. a histogram is accumArray((+), 0, bnds, ...))
+    """
+    Array(bnds, (init,) * rangeSize(bnds)) |> accum$(func, ?, assocs_)
+
+
+def index(arr: Array[E], i: T.Any) -> E =
+    """
+    (!) :: Ix i => Array i e -> i -> e
+    """
+    _defined(arr.arrElems[ix_index(arr.arrBounds, i)])
+
+
+def bounds(arr: Array[T.Any]) -> (T.Any; T.Any) =
+    """
+    bounds :: Array i e -> (i, i)
+    """
+    arr.arrBounds
+
+
+def numElements(arr: Array[T.Any]) -> int =
+    """
+    numElements :: Array i e -> Int
+    """
+    len(arr.arrElems)
+
+
+def indices(arr: Array[T.Any]) -> T.List[T.Any] =
+    """
+    indices :: Ix i => Array i e -> [i]
+    """
+    range_(arr.arrBounds)
+
+
+def elems(arr: Array[E]) -> T.List[E] =
+    """
+    elems :: Array i e -> [e]
+    """
+    (
+        arr.arrElems
+        |> map$(_defined)
+        |> list
+    )
+
+
+def assocs(arr: Array[E]) -> T.List[(T.Any; E)] =
+    """
+    assocs :: Ix i => Array i e -> [(i, e)]
+    """
+    zip(indices(arr), elems(arr)) |> list
+
+
+def update(arr: Array[E], assocs_: T.Iterable[(T.Any; E)]) -> Array[E] =
+    """
+    (//) :: Ix i => Array i e -> [(i, e)] -> Array i e
+    -- a copy of arr with the given elements replaced
+    """
+    Array(arr.arrBounds, tuple(new.get(n, x) for n, x in enumerate(arr.arrElems))) where:
+        new = dict(_positions(arr.arrBounds, assocs_))
+
+
+def accum[A](func: (E, A) -> E, arr: Array[E], assocs_: T.Iterable[(T.Any; A)]) -> Array[E] =
+    """
+    accum :: Ix i => (e -> a -> e) -> Array i e -> [(i, a)] -> Array i e
+    -- combines each element with the values given for its index
+    """
+    Array(arr.arrBounds, tuple(reduce(func, groups.get(n, ()), x) for n, x in enumerate(arr.arrElems))) where:
+        groups = collectby(.[0], _positions(arr.arrBounds, assocs_), value_func=.[1])
+
+
+def ixmap(bnds: (T.Any; T.Any), func: T.Any -> T.Any, arr: Array[E]) -> Array[E] =
+    """
+    ixmap :: (Ix i, Ix j) => (i, i) -> (i -> j) -> Array j e -> Array i e
+    -- the array whose element at i is arr's element at func(i)
+    """
+    Array(bnds, tuple(arr.arrElems[ix_index(arr.arrBounds, func(i))] for i in range_(bnds)))
+
+
+def amap[B](func: E -> B, arr: Array[E]) -> Array[B] =
+    """
+    amap :: (a -> b) -> Array i a -> Array i b
+    """
+    fmap(func, arr)
+
+
+__all__ = [
+    "Array",
+    "array",
+    "listArray",
+    "accumArray",
+    "index",
+    "bounds",
+    "numElements",
+    "indices",
+    "elems",
+    "assocs",
+    "update",
+    "accum",
+    "ixmap",
+    "amap",
+    "range_",
+    "inRange",
+    "rangeSize",
+]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2ecba0c
+# __coconut_hash__ = 0x6cd5bc2e
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from util.coco by the Coconut compiler; edit that file rather than this one.
@@ -257,35 +257,37 @@ def _derive_bounded(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple
         _set_attr(cls, "__maxBound__", staticmethod(lambda: constructors[-1]()))  #140 (line in Coconut source)
 
 
+#: the constructors that read knows about (see deriving(Read)), as {name:
+#:  constructors with that name, most recently registered first}; read tries
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_bounded)  #: the constructors that read knows about (see deriving(Read))  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_bounded)  #:  each, since different types can have constructors with the same name  #145 (line in Coconut source)
 
-readable_constructors: T.Dict[str, T.Any] = {}  #144 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #144 (line in Coconut source)
+readable_constructors: T.Dict[str, T.Tuple[T.Any, ...]] = {}  #146 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #146 (line in Coconut source)
 
 #: infix constructors that read understands, as {operator: (precedence, constructor)}
-readable_infix_constructors: T.Dict[str, T.Tuple[int, T.Any]] = {}  #147 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #147 (line in Coconut source)
+readable_infix_constructors: T.Dict[str, T.Tuple[int, T.Any]] = {}  #149 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #149 (line in Coconut source)
 
 
-def _derive_read(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple[T.Any, ...]) -> None:  #150 (line in Coconut source)
-    for con in constructors:  #151 (line in Coconut source)
-        readable_constructors[con.__name__] = con  # NOQA (registering constructors is how deriving Read works)  #152 (line in Coconut source)
+def _derive_read(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple[T.Any, ...]) -> None:  #152 (line in Coconut source)
+    for con in constructors:  #153 (line in Coconut source)
+        readable_constructors[con.__name__] = (con,) + tuple((c for c in readable_constructors.get(con.__name__, ()) if c is not con))  # NOQA (registering constructors is how deriving Read works)  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_read)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_read)  #158 (line in Coconut source)
 
-def _derive_nothing(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple[T.Any, ...]) -> None:  #155 (line in Coconut source)
-    pass  #156 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_nothing)  #158 (line in Coconut source)
-
-_derivers: T.Dict[str, T.Callable[[_coconut.typing.Optional[T.Any], T.Tuple[T.Any, ...]], None]] = {"Eq": _derive_nothing, "Show": _derive_nothing, "Ord": _derive_ord, "Enum": _derive_enum, "Bounded": _derive_bounded, "Read": _derive_read}  # show already works on all data types  # data types already have structural equality  #159 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  # show already works on all data types  # data types already have structural equality  #159 (line in Coconut source)
+def _derive_nothing(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple[T.Any, ...]) -> None:  #159 (line in Coconut source)
+    pass  #160 (line in Coconut source)
 
 
-def deriving(*classes: T.Any) -> T.Callable[..., None]:  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_nothing)  #162 (line in Coconut source)
+
+_derivers: T.Dict[str, T.Callable[[_coconut.typing.Optional[T.Any], T.Tuple[T.Any, ...]], None]] = {"Eq": _derive_nothing, "Show": _derive_nothing, "Ord": _derive_ord, "Enum": _derive_enum, "Bounded": _derive_bounded, "Read": _derive_read}  # show already works on all data types  # data types already have structural equality  #163 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  # show already works on all data types  # data types already have structural equality  #163 (line in Coconut source)
+
+
+def deriving(*classes: T.Any) -> T.Callable[..., None]:  #173 (line in Coconut source)
     """
     The statement
         deriving(Ord, Enum, Bounded, Read)(MyType)
@@ -298,75 +300,75 @@ def deriving(*classes: T.Any) -> T.Callable[..., None]:  #169 (line in Coconut s
     (Eq and Show are always derived, since data types already support them).
     The type classes may be given as the prelude's Eq, Ord, Show, Read, Enum,
     and Bounded, or as strings of their names.
-    """  #182 (line in Coconut source)
-    names = ((tuple)((map)(_class_name, classes)))  #183 (line in Coconut source)
-    unknown = ((tuple)((filter)(lambda n: n not in _derivers, names)))  #188 (line in Coconut source)
-    if unknown:  #193 (line in Coconut source)
-        raise TypeError("cannot derive " + ", ".join(unknown) + " (can derive " + ", ".join(_derivers) + ")")  #194 (line in Coconut source)
+    """  #186 (line in Coconut source)
+    names = ((tuple)((map)(_class_name, classes)))  #187 (line in Coconut source)
+    unknown = ((tuple)((filter)(lambda n: n not in _derivers, names)))  #192 (line in Coconut source)
+    if unknown:  #197 (line in Coconut source)
+        raise TypeError("cannot derive " + ", ".join(unknown) + " (can derive " + ", ".join(_derivers) + ")")  #198 (line in Coconut source)
 
-    def derive(*types: T.Any) -> None:  #196 (line in Coconut source)
-        constructors = _constructors_of(types)  #197 (line in Coconut source)
-        base = types[0] if len(types) == 1 and not (hasattr)(types[0], "_fields") else None  #198 (line in Coconut source)
-        for name in names:  #199 (line in Coconut source)
-            _derivers[name](base, constructors)  #200 (line in Coconut source)
+    def derive(*types: T.Any) -> None:  #200 (line in Coconut source)
+        constructors = _constructors_of(types)  #201 (line in Coconut source)
+        base = types[0] if len(types) == 1 and not (hasattr)(types[0], "_fields") else None  #202 (line in Coconut source)
+        for name in names:  #203 (line in Coconut source)
+            _derivers[name](base, constructors)  #204 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derive, None, {"T": lambda: T})  #201 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derive, None, {"T": lambda: T})  #205 (line in Coconut source)
 
-    return derive  #202 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deriving)  #204 (line in Coconut source)
-
-@_coconut_tco  #205 (line in Coconut source)
-def derivingOrd(*types: T.Any) -> None:  #205 (line in Coconut source)
-    """derivingOrd(MyType) is equivalent to deriving(Ord)(MyType)"""  #206 (line in Coconut source)
-    return _coconut_tail_call(deriving("Ord"), *types)  #207 (line in Coconut source)
+    return derive  #206 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivingOrd)  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deriving)  #208 (line in Coconut source)
 
-@_coconut_tco  #210 (line in Coconut source)
-def derivingBoundedEnum(*types: T.Any) -> None:  #210 (line in Coconut source)
-    """derivingBoundedEnum(MyType) is equivalent to deriving(Bounded, Enum)(MyType)"""  #211 (line in Coconut source)
-    return _coconut_tail_call(deriving("Bounded", "Enum"), *types)  #212 (line in Coconut source)
+@_coconut_tco  #209 (line in Coconut source)
+def derivingOrd(*types: T.Any) -> None:  #209 (line in Coconut source)
+    """derivingOrd(MyType) is equivalent to deriving(Ord)(MyType)"""  #210 (line in Coconut source)
+    return _coconut_tail_call(deriving("Ord"), *types)  #211 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivingOrd)  #213 (line in Coconut source)
+
+@_coconut_tco  #214 (line in Coconut source)
+def derivingBoundedEnum(*types: T.Any) -> None:  #214 (line in Coconut source)
+    """derivingBoundedEnum(MyType) is equivalent to deriving(Bounded, Enum)(MyType)"""  #215 (line in Coconut source)
+    return _coconut_tail_call(deriving("Bounded", "Enum"), *types)  #216 (line in Coconut source)
 
 
 # Instances:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivingBoundedEnum)  #217 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivingBoundedEnum)  #221 (line in Coconut source)
 
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", bound='type', infer_variance=True)  #218 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", bound='type', infer_variance=True)  #222 (line in Coconut source)
 
-def definesBind(cls: _coconut_typevar_C_0) -> _coconut_typevar_C_0:  #218 (line in Coconut source)
+def definesBind(cls: _coconut_typevar_C_0) -> _coconut_typevar_C_0:  #222 (line in Coconut source)
     """
     Decorator to declare that a data type defines __bind__ (and __pure__)
     and should get an __fmap__ method derived from them, if it doesn't
     already have one (since Coconut's fmap needs __fmap__).
-    """  #223 (line in Coconut source)
-    if not (hasattr)(cls, "__bind__"):  #224 (line in Coconut source)
-        raise TypeError("definesBind requires a __bind__ method")  #225 (line in Coconut source)
-    if not (hasattr)(cls, "__fmap__"):  #226 (line in Coconut source)
-        if not (hasattr)(cls, "__pure__"):  #227 (line in Coconut source)
-            raise TypeError("data types which define __bind__ must define either __fmap__ or __pure__")  #228 (line in Coconut source)
-        _set_attr(cls, "__fmap__", lambda self, func: self.__bind__(lambda x: cls.__pure__(func(x))))  # type: ignore  #229 (line in Coconut source)
-    return cls  #230 (line in Coconut source)
+    """  #227 (line in Coconut source)
+    if not (hasattr)(cls, "__bind__"):  #228 (line in Coconut source)
+        raise TypeError("definesBind requires a __bind__ method")  #229 (line in Coconut source)
+    if not (hasattr)(cls, "__fmap__"):  #230 (line in Coconut source)
+        if not (hasattr)(cls, "__pure__"):  #231 (line in Coconut source)
+            raise TypeError("data types which define __bind__ must define either __fmap__ or __pure__")  #232 (line in Coconut source)
+        _set_attr(cls, "__fmap__", lambda self, func: self.__bind__(lambda x: cls.__pure__(func(x))))  # type: ignore  #233 (line in Coconut source)
+    return cls  #234 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(definesBind)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(definesBind)  #236 (line in Coconut source)
 
-_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", bound='type', infer_variance=True)  #233 (line in Coconut source)
+_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", bound='type', infer_variance=True)  #237 (line in Coconut source)
 
-def definesReturn(cls: _coconut_typevar_C_1) -> _coconut_typevar_C_1:  #233 (line in Coconut source)
+def definesReturn(cls: _coconut_typevar_C_1) -> _coconut_typevar_C_1:  #237 (line in Coconut source)
     """
     A simple decorator to set __pure__ equal to __return__.
-    """  #236 (line in Coconut source)
-    if (hasattr)(cls, "__pure__"):  #237 (line in Coconut source)
-        raise TypeError("data types which define __return__ cannot define __pure__")  #238 (line in Coconut source)
-    _set_attr(cls, "__pure__", cls.__dict__["__return__"])  #239 (line in Coconut source)
-    return cls  #240 (line in Coconut source)
+    """  #240 (line in Coconut source)
+    if (hasattr)(cls, "__pure__"):  #241 (line in Coconut source)
+        raise TypeError("data types which define __return__ cannot define __pure__")  #242 (line in Coconut source)
+    _set_attr(cls, "__pure__", cls.__dict__["__return__"])  #243 (line in Coconut source)
+    return cls  #244 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(definesReturn)  #242 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(definesReturn)  #246 (line in Coconut source)
 
-__all__ = ["of", "curried", "uncurried", "readable_constructors", "readable_infix_constructors", "deriving", "derivingOrd", "derivingBoundedEnum", "definesBind", "definesReturn"]  #243 (line in Coconut source)
+__all__ = ["of", "curried", "uncurried", "readable_constructors", "readable_infix_constructors", "deriving", "derivingOrd", "derivingBoundedEnum", "definesBind", "definesReturn"]  #247 (line in Coconut source)

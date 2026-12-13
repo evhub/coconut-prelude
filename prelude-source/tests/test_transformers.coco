@@ -3,7 +3,7 @@
 import typing as T
 
 from prelude.base.types import Just, nothing, Right, Left
-from prelude.base.classes import pure, asTypeOf
+from prelude.base.classes import \fmap, pure, asTypeOf
 from prelude.base.foldable import mapM_
 from prelude.base.io import IO, unIO
 from prelude.base.do_notation import do
@@ -118,3 +118,114 @@ def test_rws() -> None:
 
     assert unIO(runRWST(with_io(), 2, 5)) == (5, 7, "x20")
     assert log == [5]
+
+
+def test_ContT() -> None:
+    from prelude.Control.Monad.Cont import (
+        runCont,
+        evalCont,
+        evalContT,
+        runContT,
+        callCC,
+        reset,
+        shift,
+        cont,
+        mapCont,
+        withCont,
+    )
+    from prelude.base.foldable import forM_
+
+    # pure, fmap, and bind
+    assert runCont(pure(3) >>>= (x => pure(x * 2)), str) == "6"
+    assert evalCont(cont(k => k(1) + k(2))) == 3
+
+    # callCC exits early
+    @do
+    def safe_div(x: int, y: int) -> T.Any:
+        result = yield callCC(exit => (exit("div by zero") if y == 0 else pure(x // y)))
+        return result
+
+    assert evalCont(safe_div(10, 2)) == 5
+    assert evalCont(safe_div(1, 0)) == "div by zero"
+
+    @do
+    def find_first(pred: T.Any, xs: T.List[int]) -> T.Any:
+        found = yield callCC(exit => forM_(xs, x => (exit(Just(x)) if pred(x) else pure(()))) >>> pure(nothing))
+        return found
+
+    assert evalCont(find_first(x => x > 2, [1, 2, 3, 4])) == Just(3)
+    assert evalCont(find_first(x => x > 9, [1, 2, 3, 4])) == nothing
+
+    # delimited continuations: k is called twice
+    assert evalCont(reset(shift(k => pure(k(k(10)))) >>>= (x => pure(x + 1)))) == 12
+    assert evalCont(fmap(x => x * 2, reset(fmap((.+10), shift(k => pure(k(1) + k(2))))))) == 46
+    assert runCont(mapCont((.+1), pure(1)), ident) == 2
+    assert runCont(withCont(k => (x => k(x * 3)), pure(2)), ident) == 6
+
+    # long chains run in constant stack space
+    assert evalCont(forM_(range(20000), _ => pure(())) >>> pure("done")) == "done"
+
+    # ContT over IO
+    log, record = _logger()
+    io = evalContT(callCC(exit => liftIO(record(1)) >>> exit("early") >>> liftIO(record(2))))
+    assert unIO(io) == "early" and log == [1]
+    assert unIO(runContT(forM_(range(3000), x => liftIO(record(x))), _ => pure("ok"))) == "ok"
+    assert len(log) == 3001
+
+
+def test_MonadError() -> None:
+    from prelude.Control.Monad.Except import (
+        throwError,
+        catchError,
+        handleError,
+        liftEither,
+        tryError,
+        withError,
+        runExcept,
+        withExcept,
+    )
+    from prelude.Control.Monad.Trans.State import StateT
+
+    # Either
+    assert throwError("bad") `asTypeOf` Right(1) == Left("bad")
+    assert catchError(Left("bad"), e => Right(len(e))) == Right(3)
+    assert catchError(Right(1), e => Right(0)) == Right(1)
+    assert (Right(1) >>>= (x => throwError("no") if x > 0 else pure(x))) == Left("no")
+    assert tryError(Left("e")) `asTypeOf` Right(0) == Right(Left("e"))
+    assert tryError(Right(2)) == Right(Right(2))
+    assert withError(str.upper, Left("e")) `asTypeOf` Right(0) == Left("E")
+    assert handleError(_ => Right(9), Left(0)) == Right(9)
+    assert liftEither(Left(1)) `asTypeOf` Right(0) == Left(1)
+
+    # Maybe
+    assert throwError(()) `asTypeOf` Just(1) == nothing
+    assert catchError(nothing, _ => Just(5)) == Just(5)
+
+    # IO
+    io = catchError(throwError(ValueError("boom")) `asTypeOf` pure(1) `asTypeOf` IO(() => 0), e => pure(str(e)))
+    assert unIO(io) == "boom"
+    assert unIO(catchError(IO(() => 1 // 0), e => pure(type(e).__name__))) == "ZeroDivisionError"
+    assert unIO(catchError(throwError("msg") `asTypeOf` IO(() => 0), e => pure(str(e)))) == "msg"
+
+    # ExceptT and Except
+    @do
+    def checked(x: int) -> T.Any:
+        y = yield (throwError("negative") if x < 0 else pure(x))
+        return y * 2
+
+    assert runExcept(checked(2)) == Right(4)
+    assert runExcept(checked(-1)) == Left("negative")
+    assert runExcept(catchError(checked(-1), e => pure(len(e)))) == Right(8)
+    assert runExcept(withExcept(str.upper, checked(-1))) == Left("NEGATIVE")
+
+    # StateT over Either: throwError is lifted, and catchError restores the state
+    @do
+    def stateful() -> T.Any:
+        yield put(10)
+        yield throwError("stop")
+        return "unreachable"
+
+    # (the inner monad is only known once the result is resolved)
+    assert runStateT(stateful(), 0) `asTypeOf` Right(0) == Left("stop")
+    recovered = catchError(stateful() `asTypeOf` StateT(s => Right((0, s))), e => pure(e))
+    assert runStateT(recovered, 0) `asTypeOf` Right(0) == Right(("stop", 0))

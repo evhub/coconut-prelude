@@ -1,0 +1,286 @@
+"""
+Data.Graph: graphs as adjacency arrays, depth-first search, topological
+sorting, and strongly connected components, from Haskell's containers.
+
+A Graph is an Array from vertices (ints) to lists of their successors.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Array import Array, accumArray, bounds, indices, assocs, index, listArray
+from prelude.Data.Tree import Node, \flatten, postorder
+
+
+Vertex = int
+Edge = T.Tuple[int, int]
+Bounds = T.Tuple[int, int]
+Graph = Array
+Table = Array
+
+
+case data SCC[A]:
+    """
+    data SCC vertex = AcyclicSCC vertex | CyclicSCC [vertex]
+    -- a strongly connected component: a vertex with no edge to itself, or
+    --  a list of mutually reachable vertices
+    """
+    case AcyclicSCC(vertex: A)
+    case CyclicSCC(vertices: T.List[A])
+
+    def __toList__(self) -> T.List[A] = match self:
+        case AcyclicSCC(v): [v]
+        case _: list(self.vertices)  # type: ignore
+
+    def __fmap__[B](self, func: A -> B) -> SCC[B] = match self:
+        case AcyclicSCC(v): AcyclicSCC(func(v))
+        case _: CyclicSCC([func(v) for v in self.vertices])  # type: ignore
+
+    def __traverse__(self, func: T.Any) -> T.Any = match self:
+        case AcyclicSCC(v): fmap(AcyclicSCC, func(v))
+        case _: fmap(CyclicSCC, traverse(func, list(self.vertices)))  # type: ignore
+
+
+def flattenSCC[A](scc: SCC[A]) -> T.List[A]:
+    """
+    flattenSCC :: SCC vertex -> [vertex]
+    """
+    match scc:
+        case AcyclicSCC(v):
+            return [v]
+        case CyclicSCC(vs):
+            return list(vs)
+
+
+def flattenSCCs[A](sccs: T.Iterable[SCC[A]]) -> T.List[A] =
+    """
+    flattenSCCs :: [SCC a] -> [a]
+    """
+    [v for scc in sccs for v in flattenSCC(scc)]
+
+
+# Building graphs:
+
+
+def vertices(g: Array[T.List[int]]) -> T.List[int] =
+    """
+    vertices :: Graph -> [Vertex]
+    """
+    indices(g)
+
+
+def edges(g: Array[T.List[int]]) -> T.List[Edge] =
+    """
+    edges :: Graph -> [Edge]
+    """
+    [(v, w) for v, ws in assocs(g) for w in ws]
+
+
+def buildG(bnds: Bounds, edges_: T.Iterable[Edge]) -> Array[T.List[int]] =
+    """
+    buildG :: Bounds -> [Edge] -> Graph
+    -- each vertex's successors are listed in the order of the edges
+    """
+    accumArray((ws, w) => ws + [w], [], bnds, edges_)
+
+
+def transposeG(g: Array[T.List[int]]) -> Array[T.List[int]] =
+    """
+    transposeG :: Graph -> Graph
+    -- the graph with every edge reversed
+    """
+    buildG(bounds(g), [(w, v) for v, w in edges(g)])
+
+
+def outdegree(g: Array[T.List[int]]) -> Array[int] =
+    """
+    outdegree :: Graph -> Array Vertex Int
+    """
+    fmap(len, g)
+
+
+def indegree(g: Array[T.List[int]]) -> Array[int] =
+    """
+    indegree :: Graph -> Array Vertex Int
+    """
+    outdegree(transposeG(g))
+
+
+def graphFromEdges[N, K](
+    entries: T.Iterable[(N; K; T.List[K])],
+) -> (Array[T.List[int]]; int -> (N; K; T.List[K]); K -> Maybe[int]):
+    """
+    graphFromEdges :: Ord key => [(node, key, [key])] -> (Graph, Vertex -> (node, key, [key]), key -> Maybe Vertex)
+    -- each entry is a node, its key, and the keys of its successors;
+    --  vertices are numbered in key order, and successor keys that aren't
+    --  in the list are dropped
+    """
+    table = sorted(entries, key=(entry => entry[1])) |> tuple  # type: ignore
+    vertex_of = {key: v for v, (_, key, _) in enumerate(table)}
+    bnds = (0, len(table) - 1)
+    graph = listArray(bnds, [[vertex_of[k] for k in ks if k in vertex_of] for _, _, ks in table])
+    return graph, table.__getitem__, (k => Just(vertex_of[k]) if k in vertex_of else nothing)
+
+
+def graphFromEdges_[N, K](entries: T.Iterable[(N; K; T.List[K])]) -> (Array[T.List[int]]; int -> (N; K; T.List[K])) =
+    """
+    graphFromEdges' :: Ord key => [(node, key, [key])] -> (Graph, Vertex -> (node, key, [key]))
+    """
+    (g, node_from_vertex) where:
+        g, node_from_vertex, _ = graphFromEdges(entries)
+
+
+# Depth-first search:
+
+
+def dfs(g: Array[T.List[int]], roots: T.Iterable[int]) -> T.List[Node[int]]:
+    """
+    dfs :: Graph -> [Vertex] -> [Tree Vertex]
+    -- the spanning forest of the vertices reachable from roots, visiting
+    --  roots and successors in order
+    """
+    # an explicit stack (so deep graphs don't overflow Python's stack) and
+    #  a visited set, like the ST monad in Haskell's implementation: Python
+    #  has no persistent set (frozenset updates copy), so this is mutable
+    visited: T.Set[int] = set()
+    forest: T.List[Node[int]] = []
+    for root in roots:
+        if root in visited:
+            continue
+        visited.add(root)  # NOQA (local visited set)
+        # each frame is (vertex, its successors still to visit, its children so far)
+        stack = [(root, iter(index(g, root)), [])]
+        while stack:
+            v, todo, children = stack[-1]
+            w = next((w for w in todo if w not in visited), None)
+            if w is not None:
+                visited.add(w)  # NOQA (local visited set)
+                stack.append((w, iter(index(g, w)), []))  # NOQA (local stack)
+            else:
+                stack.pop()  # NOQA (local stack)
+                (stack[-1][2] if stack else forest).append(Node(v, children))  # NOQA (local stack)
+    return forest
+
+
+def dff(g: Array[T.List[int]]) -> T.List[Node[int]] =
+    """
+    dff :: Graph -> [Tree Vertex]
+    """
+    dfs(g, vertices(g))
+
+
+def postOrd(g: Array[T.List[int]]) -> T.List[int] =
+    """
+    postOrd :: Graph -> [Vertex]
+    """
+    [t.rootLabel for tree in dff(g) for t in postorder(tree)]
+
+
+def topSort(g: Array[T.List[int]]) -> T.List[int] =
+    """
+    topSort :: Graph -> [Vertex]
+    -- every vertex comes before its successors (if the graph is acyclic)
+    """
+    postOrd(g)[::-1]
+
+
+def reverseTopSort(g: Array[T.List[int]]) -> T.List[int] =
+    """
+    reverseTopSort :: Graph -> [Vertex]
+    """
+    postOrd(g)
+
+
+def components(g: Array[T.List[int]]) -> T.List[Node[int]] =
+    """
+    components :: Graph -> [Tree Vertex]
+    -- the connected components, ignoring edge directions
+    """
+    dff(buildG(bounds(g), edges(g) + [(w, v) for v, w in edges(g)]))
+
+
+def scc(g: Array[T.List[int]]) -> T.List[Node[int]] =
+    """
+    scc :: Graph -> [Tree Vertex]
+    -- the strongly connected components, in reverse topological order
+    """
+    dfs(g, reverseTopSort(transposeG(g)) |> reversed)
+
+
+def reachable(g: Array[T.List[int]], v: int) -> T.List[int] =
+    """
+    reachable :: Graph -> Vertex -> [Vertex]
+    """
+    [x for t in dfs(g, [v]) for x in flatten(t)]
+
+
+def path(g: Array[T.List[int]], v: int, w: int) -> bool =
+    """
+    path :: Graph -> Vertex -> Vertex -> Bool
+    """
+    w in reachable(g, v)
+
+
+# Strongly connected components of keyed nodes:
+
+
+def stronglyConnCompR[N, K](entries: T.Iterable[(N; K; T.List[K])]) -> T.List[SCC[(N; K; T.List[K])]]:
+    """
+    stronglyConnCompR :: Ord key => [(node, key, [key])] -> [SCC (node, key, [key])]
+    -- the strongly connected components, in reverse topological order
+    --  (each component comes after every component it depends on)
+    """
+    items = list(entries)
+    if not items:
+        return []
+    g, node_from_vertex, _ = graphFromEdges(items)
+
+    def decode(t: Node[int]) -> SCC[(N; K; T.List[K])]:
+        v = t.rootLabel
+        if t.subForest or v in index(g, v):
+            return CyclicSCC([node_from_vertex(x) for x in flatten(t)])
+        return AcyclicSCC(node_from_vertex(v))
+
+    return [decode(t) for t in scc(g)]
+
+
+def stronglyConnComp[N, K](entries: T.Iterable[(N; K; T.List[K])]) -> T.List[SCC[N]] =
+    """
+    stronglyConnComp :: Ord key => [(node, key, [key])] -> [SCC node]
+    """
+    [T.cast(SCC[N], fmap(.[0], c)) for c in stronglyConnCompR(entries)]
+
+
+__all__ = [
+    "Vertex",
+    "Edge",
+    "Bounds",
+    "Graph",
+    "Table",
+    "SCC",
+    "AcyclicSCC",
+    "CyclicSCC",
+    "flattenSCC",
+    "flattenSCCs",
+    "vertices",
+    "edges",
+    "buildG",
+    "transposeG",
+    "outdegree",
+    "indegree",
+    "graphFromEdges",
+    "graphFromEdges_",
+    "dfs",
+    "dff",
+    "postOrd",
+    "topSort",
+    "reverseTopSort",
+    "components",
+    "scc",
+    "reachable",
+    "path",
+    "stronglyConnCompR",
+    "stronglyConnComp",
+]

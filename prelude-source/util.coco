@@ -140,8 +140,10 @@ def _derive_bounded(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
         _set_attr(cls, "__maxBound__", staticmethod(() => constructors[-1]()))
 
 
-#: the constructors that read knows about (see deriving(Read))
-readable_constructors: T.Dict[str, T.Any] = {}
+#: the constructors that read knows about (see deriving(Read)), as {name:
+#:  constructors with that name, most recently registered first}; read tries
+#:  each, since different types can have constructors with the same name
+readable_constructors: T.Dict[str, T.Tuple[T.Any, ...]] = {}
 
 #: infix constructors that read understands, as {operator: (precedence, constructor)}
 readable_infix_constructors: T.Dict[str, T.Tuple[int, T.Any]] = {}
@@ -149,7 +151,9 @@ readable_infix_constructors: T.Dict[str, T.Tuple[int, T.Any]] = {}
 
 def _derive_read(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
     for con in constructors:
-        readable_constructors[con.__name__] = con  # NOQA (registering constructors is how deriving Read works)
+        readable_constructors[con.__name__] = (con,) + tuple(  # NOQA (registering constructors is how deriving Read works)
+            c for c in readable_constructors.get(con.__name__, ()) if c is not con
+        )
 
 
 def _derive_nothing(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:

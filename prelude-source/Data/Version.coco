@@ -1,0 +1,72 @@
+"""
+Data.Version: version numbers like 1.2.3-beta, with a ReadP parser.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, bind, seqAr
+from prelude.util import deriving
+from prelude.Text.ParserCombinators.ReadP import ReadP, char, munch1, many, sepBy1
+
+
+data Version(versionBranch: T.List[int], versionTags: T.List[str]):
+    """
+    data Version = Version {versionBranch :: [Int], versionTags :: [String]}
+    -- versions are ordered by their branches (tags are ignored, as in
+    --  Haskell); two versions are equal if their branches and their sets
+    --  of tags are
+    """
+    __record_syntax__ = True
+
+    def __new__(cls, versionBranch: T.Iterable[int], versionTags: T.Iterable[str] = ()) -> Version =
+        makedata(cls, list(versionBranch), list(versionTags))  # type: ignore
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` Version and (self.versionBranch, sorted(self.versionTags)) == (
+            other.versionBranch,
+            sorted(other.versionTags),
+        )
+
+    def __hash__(self) -> int = hash((tuple(self.versionBranch), tuple(sorted(self.versionTags))))
+
+    def __lt__(self, other: Version) -> bool = self.versionBranch < other.versionBranch  # type: ignore
+    def __le__(self, other: Version) -> bool = self.versionBranch <= other.versionBranch  # type: ignore
+    def __gt__(self, other: Version) -> bool = self.versionBranch > other.versionBranch  # type: ignore
+    def __ge__(self, other: Version) -> bool = self.versionBranch >= other.versionBranch  # type: ignore
+
+
+deriving("Read")(Version)
+
+
+def makeVersion(branch: T.Iterable[int]) -> Version =
+    """
+    makeVersion :: [Int] -> Version
+    """
+    Version(branch)
+
+
+def showVersion(v: Version) -> str =
+    """
+    showVersion :: Version -> String
+    -- e.g. showVersion(Version([1, 2, 3], ["beta"])) == "1.2.3-beta"
+    """
+    ".".join(map(str, v.versionBranch)) + "".join("-" + tag for tag in v.versionTags)
+
+
+# parseVersion :: ReadP Version
+# -- like Haskell's, it returns every parse (readP_to_S(parseVersion, "1.2")
+# --  includes Version [1] with ".2" left over); follow it with eof for a
+# --  full parse
+parseVersion: ReadP = (
+    sepBy1(fmap(int, munch1(str.isdigit)), char("."))
+    `bind` (branch => many(char("-") `seqAr` munch1(str.isalnum))
+    `bind` (tags => pure(Version(branch, tags))))
+)
+
+
+__all__ = [
+    "Version",
+    "makeVersion",
+    "showVersion",
+    "parseVersion",
+]

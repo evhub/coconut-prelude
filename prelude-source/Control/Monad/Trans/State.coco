@@ -41,6 +41,10 @@ data StateT(action):
     @staticmethod
     def __liftIO__(io: T.Any) -> StateT = StateT.__lift__(liftIO(io))
 
+    def __catchError__(self, handler: T.Any) -> StateT =
+        from prelude.Control.Monad.Except import catchError
+        StateT(s => catchError(runStateT(self, s), e => runStateT(handler(e), s)))
+
     def __repr__(self) -> str = "<StateT>"
 
 
