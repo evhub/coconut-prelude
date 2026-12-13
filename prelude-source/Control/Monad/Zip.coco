@@ -1,0 +1,47 @@
+"""
+Control.Monad.Zip: monads that can be zipped (lists, Maybe, Identity, and
+types with a __mzipWith__(self, func, other) method).
+"""
+
+import typing as T
+
+from prelude.base.types import Just, nothing
+from prelude.base.classes import rebuild
+
+
+def mzipWith(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any:
+    """
+    mzipWith :: MonadZip m => (a -> b -> c) -> m a -> m b -> m c
+    """
+    if xs `hasattr` "__mzipWith__":
+        return xs.__mzipWith__(func, ys)
+    if xs `isinstance` Just or xs == nothing:
+        return Just(func(xs.x, ys.x)) if xs `isinstance` Just and ys `isinstance` Just else nothing
+    from prelude.Data.Functor.Identity import Identity
+    if xs `isinstance` Identity:
+        return Identity(func(xs.runIdentity, ys.runIdentity))
+    if xs `isinstance` (list, tuple, str):
+        return rebuild(xs, (func(x, y) for x, y in zip(xs, ys)))
+    return map(func, xs, ys)
+
+
+def mzip(xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    mzip :: MonadZip m => m a -> m b -> m (a, b)
+    """
+    mzipWith((x, y) => (x, y), xs, ys)
+
+
+def munzip(xys: T.Any) -> (T.Any; T.Any) =
+    """
+    munzip :: MonadZip m => m (a, b) -> (m a, m b)
+    """
+    from prelude.base.classes import \fmap
+    (fmap(.[0], xys), fmap(.[1], xys))
+
+
+__all__ = [
+    "mzipWith",
+    "mzip",
+    "munzip",
+]

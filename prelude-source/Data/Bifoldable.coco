@@ -1,0 +1,129 @@
+"""
+Data.Bifoldable: folds over both arguments of a Bifunctor (Either,
+pairs, Const, or any type with a __bitoList__ method returning an
+iterable of Left and Right items).
+"""
+
+import typing as T
+
+from prelude.base.types import Left, Right
+from prelude.base.classes import mappend, mempty
+
+
+def _bitoList(x: T.Any) -> T.List[T.Any]:
+    """The contents of x, as Left(a)s and Right(b)s."""
+    if x `hasattr` "__bitoList__":
+        return list(x.__bitoList__())
+    match x:
+        case Left(a):
+            return [Left(a)]
+        case Right(b):
+            return [Right(b)]
+        case (*_, p, q) if x `isinstance` tuple:
+            return [Left(p), Right(q)]
+        case _:
+            pass
+    from prelude.Data.Functor.Const import Const
+    if x `isinstance` Const:
+        return [Left(x.getConst)]
+    raise TypeError(f"{type(x).__name__} is not Bifoldable")
+
+
+def _either(f: T.Any -> T.Any, g: T.Any -> T.Any, e: T.Any) -> T.Any =
+    f(e.x) if e `isinstance` Left else g(e.x)
+
+
+def bifoldMap(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bifoldMap :: Monoid m => (a -> m) -> (b -> m) -> p a b -> m
+    """
+    (
+        _bitoList(x)
+        |> map$(_either$(f, g))
+        |> reduce$(mappend, ?, mempty)
+    )
+
+
+def bifoldr(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, init: T.Any, x: T.Any) -> T.Any =
+    """
+    bifoldr :: (a -> c -> c) -> (b -> c -> c) -> c -> p a b -> c
+    """
+    reduce((acc, e) => (f if e `isinstance` Left else g)(e.x, acc), reversed(_bitoList(x)), init)
+
+
+def bifoldl(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, init: T.Any, x: T.Any) -> T.Any =
+    """
+    bifoldl :: (c -> a -> c) -> (c -> b -> c) -> c -> p a b -> c
+    """
+    reduce((acc, e) => (f if e `isinstance` Left else g)(acc, e.x), _bitoList(x), init)
+
+
+def biList(x: T.Any) -> T.List[T.Any] =
+    """
+    biList :: Bifoldable t => t a a -> [a]
+    """
+    [e.x for e in _bitoList(x)]
+
+
+def bilength(x: T.Any) -> int =
+    """
+    bilength :: Bifoldable t => t a b -> Int
+    """
+    len(_bitoList(x))
+
+
+def binull(x: T.Any) -> bool =
+    """
+    binull :: Bifoldable t => t a b -> Bool
+    """
+    not _bitoList(x)
+
+
+def biany(f: T.Any -> bool, g: T.Any -> bool, x: T.Any) -> bool =
+    """
+    biany :: Bifoldable t => (a -> Bool) -> (b -> Bool) -> t a b -> Bool
+    """
+    any(_either(f, g, e) for e in _bitoList(x))
+
+
+def biall(f: T.Any -> bool, g: T.Any -> bool, x: T.Any) -> bool =
+    """
+    biall :: Bifoldable t => (a -> Bool) -> (b -> Bool) -> t a b -> Bool
+    """
+    all(_either(f, g, e) for e in _bitoList(x))
+
+
+def bielem(y: T.Any, x: T.Any) -> bool =
+    """
+    bielem :: (Bifoldable t, Eq a) => a -> t a a -> Bool
+    """
+    y in biList(x)
+
+
+def bisum(x: T.Any) -> T.Any =
+    """
+    bisum :: (Bifoldable t, Num a) => t a a -> a
+    """
+    sum(biList(x))
+
+
+def biproduct(x: T.Any) -> T.Any =
+    """
+    biproduct :: (Bifoldable t, Num a) => t a a -> a
+    """
+    reduce((*), biList(x), 1)
+
+
+__all__ = [
+    "bifoldMap",
+    "bifoldr",
+    "bifoldl",
+    "biList",
+    "bilength",
+    "binull",
+    "biany",
+    "biall",
+    "bielem",
+    "bisum",
+    "biproduct",
+]

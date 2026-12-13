@@ -1,0 +1,122 @@
+"""
+Control.Monad.Trans.Writer: the WriterT monad transformer, which adds an
+accumulated Monoid output to an inner monad.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, bind, liftIO, asTypeOf, mappend, mempty, Pure
+from prelude.base.trampoline import Bind
+
+
+data WriterT(action):
+    """
+    newtype WriterT w m a = WriterT {runWriterT :: m (a, w)}
+    -- WriterT(m) wraps an inner monadic (result, output) pair; binds are
+    --  run by a loop, so long chains of binds run in constant stack space
+    --  when the inner monad is pure or stack-safe itself
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> WriterT = WriterT(pure((x, mempty)))
+
+    def __fmap__(self, func: T.Any) -> WriterT = self.__bind__(a => WriterT(pure((func(a), mempty))))
+
+    def __bind__(self, func: T.Any) -> WriterT = WriterT(Bind(self, func))
+
+    @staticmethod
+    def __fail__(msg: str) -> WriterT =
+        from prelude.base.classes import fail
+        WriterT(fail(msg))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> WriterT = WriterT(fmap(a => (a, mempty), m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> WriterT = WriterT.__lift__(liftIO(io))
+
+    def __repr__(self) -> str = "<WriterT>"
+
+
+_nullWriterT: WriterT = WriterT(pure((None, mempty)))
+
+
+def asWriterT(m: T.Any) -> WriterT =
+    """
+    asWriterT :: WriterT w m a -> WriterT w m a
+    -- resolves placeholders like pure(x) and lift(m) to WriterT
+    """
+    m `asTypeOf` _nullWriterT
+
+
+def _run(m: WriterT, acc: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:
+    match Bind(inner, cont) in m.action:
+        return _run(asWriterT(inner), acc, (cont, conts))
+    result = m.action
+    if not conts:
+        return fmap((def ((a, w)) => (a, mappend(acc, w))), result)
+    next_cont, rest = conts
+    match Pure((a, w)) in result:
+        return _run(asWriterT(next_cont(a)), mappend(acc, w), rest)
+    return result `bind` (def ((a2, w2)) => _run(asWriterT(next_cont(a2)), mappend(acc, w2), rest))
+
+
+def runWriterT(m: T.Any) -> T.Any =
+    """
+    runWriterT :: WriterT w m a -> m (a, w)
+    """
+    _run(asWriterT(m), mempty, ())
+
+
+def execWriterT(m: T.Any) -> T.Any =
+    """
+    execWriterT :: Monad m => WriterT w m a -> m w
+    """
+    fmap(.[1], runWriterT(m))
+
+
+def writer(aw: (T.Any; T.Any)) -> WriterT =
+    """
+    writer :: Monad m => (a, w) -> WriterT w m a
+    """
+    WriterT(pure(aw))
+
+
+def tell(w: T.Any) -> WriterT =
+    """
+    tell :: Monad m => w -> WriterT w m ()
+    """
+    WriterT(pure(((), w)))
+
+
+def listen(m: T.Any) -> WriterT =
+    """
+    listen :: Monad m => WriterT w m a -> WriterT w m (a, w)
+    """
+    WriterT(fmap((def ((a, w)) => ((a, w), w)), runWriterT(m)))
+
+
+def censor(func: T.Any -> T.Any, m: T.Any) -> WriterT =
+    """
+    censor :: Monad m => (w -> w) -> WriterT w m a -> WriterT w m a
+    """
+    WriterT(fmap((def ((a, w)) => (a, func(w))), runWriterT(m)))
+
+
+def mapWriterT(func: T.Any -> T.Any, m: T.Any) -> WriterT =
+    """
+    mapWriterT :: (m (a, w) -> n (b, w')) -> WriterT w m a -> WriterT w' n b
+    """
+    WriterT(func(runWriterT(m)))
+
+
+__all__ = [
+    "WriterT",
+    "asWriterT",
+    "runWriterT",
+    "execWriterT",
+    "writer",
+    "tell",
+    "listen",
+    "censor",
+    "mapWriterT",
+]

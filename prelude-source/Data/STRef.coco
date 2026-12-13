@@ -1,0 +1,30 @@
+"""
+Data.STRef: mutable references in the ST monad.
+"""
+
+from prelude.Data.IORef import (
+    IORef,
+    newIORef,
+    readIORef,
+    writeIORef,
+    modifyIORef,
+    modifyIORef_,
+)
+
+
+STRef = IORef
+newSTRef = newIORef
+readSTRef = readIORef
+writeSTRef = writeIORef
+modifySTRef = modifyIORef
+modifySTRef_ = modifyIORef_
+
+
+__all__ = [
+    "STRef",
+    "newSTRef",
+    "readSTRef",
+    "writeSTRef",
+    "modifySTRef",
+    "modifySTRef_",
+]

@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x5d213903
+
+# Compiled with Coconut version 3.3.1-post_dev3
+# This file was compiled from test_classes_extra.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""Tests for Bifunctor, Contravariant, Product/Sum, Ix, MonadZip, and friends."""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.3.1-post_dev3', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    if _coconut_cached__coconut__ is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_cached__coconut__
+        del _coconut_sys.modules['__coconut__']
+    _coconut_sys.path.insert(0, _coconut_file_dir)
+    _coconut_pop_path = True
+    _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+    if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+        _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+        import __coconut__ as _coconut__coconut__
+        _coconut__coconut__.__name__ = _coconut_full_module_name
+        for _coconut_v in vars(_coconut__coconut__).values():
+            if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                try:
+                    _coconut_v.__module__ = _coconut_full_module_name
+                except AttributeError:
+                    _coconut_v_type = type(_coconut_v)
+                    if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                        _coconut_v_type.__module__ = _coconut_full_module_name
+        _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_reiterable, _coconut_self_match_types, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+
+from prelude.base.types import Just  #4 (line in Coconut source)
+from prelude.base.types import nothing  #4 (line in Coconut source)
+from prelude.base.types import Left  #4 (line in Coconut source)
+from prelude.base.types import Right  #4 (line in Coconut source)
+from prelude.base.types import LT  #4 (line in Coconut source)
+from prelude.base.types import GT  #4 (line in Coconut source)
+from prelude.base.types import EQ  #4 (line in Coconut source)
+from prelude.base.classes import fmap  #5 (line in Coconut source)
+from prelude.base.classes import mappend  #5 (line in Coconut source)
+from prelude.base.foldable import toList  #6 (line in Coconut source)
+from prelude.base.foldable import traverse  #6 (line in Coconut source)
+from prelude.base.foldable import length  #6 (line in Coconut source)
+from prelude.base.io import IO  #7 (line in Coconut source)
+from prelude.base.io import unIO  #7 (line in Coconut source)
+from prelude.Data.Functor.Identity import Identity  #8 (line in Coconut source)
+from prelude.Data.Functor.Const import Const  #9 (line in Coconut source)
+from prelude.Data.Bifunctor import bimap  #10 (line in Coconut source)
+from prelude.Data.Bifunctor import first  #10 (line in Coconut source)
+from prelude.Data.Bifunctor import second  #10 (line in Coconut source)
+from prelude.Data.Bifoldable import bifoldMap  #11 (line in Coconut source)
+from prelude.Data.Bifoldable import bifoldr  #11 (line in Coconut source)
+from prelude.Data.Bifoldable import biList  #11 (line in Coconut source)
+from prelude.Data.Bifoldable import bisum  #11 (line in Coconut source)
+from prelude.Data.Bifoldable import bilength  #11 (line in Coconut source)
+from prelude.Data.Bifoldable import biany  #11 (line in Coconut source)
+from prelude.Data.Bitraversable import bitraverse  #12 (line in Coconut source)
+from prelude.Data.Bitraversable import bisequenceA  #12 (line in Coconut source)
+from prelude.Data.Functor.Contravariant import contramap  #13 (line in Coconut source)
+from prelude.Data.Functor.Contravariant import Predicate  #13 (line in Coconut source)
+from prelude.Data.Functor.Contravariant import Comparison  #13 (line in Coconut source)
+from prelude.Data.Functor.Contravariant import Equivalence  #13 (line in Coconut source)
+from prelude.Data.Functor.Contravariant import Op  #13 (line in Coconut source)
+from prelude.Data.Functor.Contravariant import defaultComparison  #13 (line in Coconut source)
+from prelude.Data.Functor.Contravariant import defaultEquivalence  #13 (line in Coconut source)
+from prelude.Data.Functor.Contravariant import comparisonEquivalence  #13 (line in Coconut source)
+from prelude.Data.Functor.Contravariant import _coconut_op_U3e_U24_U3c  #23 (line in Coconut source)
+from prelude.Data.Functor.Product import Pair  #24 (line in Coconut source)
+from prelude.Data.Functor.Sum import InL  #25 (line in Coconut source)
+from prelude.Data.Functor.Sum import InR  #25 (line in Coconut source)
+from prelude.Data.Ix import range_  #26 (line in Coconut source)
+from prelude.Data.Ix import index  #26 (line in Coconut source)
+from prelude.Data.Ix import inRange  #26 (line in Coconut source)
+from prelude.Data.Ix import rangeSize  #26 (line in Coconut source)
+from prelude.Control.Monad.Zip import mzip  #27 (line in Coconut source)
+from prelude.Control.Monad.Zip import mzipWith  #27 (line in Coconut source)
+from prelude.Control.Monad.Zip import munzip  #27 (line in Coconut source)
+from prelude.System.Timeout import timeout  #28 (line in Coconut source)
+from prelude.System.IO.Unsafe import unsafePerformIO  #29 (line in Coconut source)
+from prelude.Data.Unique import newUnique  #30 (line in Coconut source)
+from prelude.Data.Unique import hashUnique  #30 (line in Coconut source)
+from prelude.Data.Proxy import Proxy  #31 (line in Coconut source)
+from prelude.Control.Concurrent import threadDelay  #32 (line in Coconut source)
+
+
+def test_bifunctor() -> None:  #35 (line in Coconut source)
+    assert bimap(len, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), ("ab", 1)) == (2, 2)  #36 (line in Coconut source)
+    assert first(str, Left(3)) == Left("3")  #37 (line in Coconut source)
+    assert second(str, Left(3)) == Left(3)  #38 (line in Coconut source)
+    assert second(str, Right(3)) == Right("3")  #39 (line in Coconut source)
+    assert second(str, (1, 2, 3)) == (1, 2, "3")  #40 (line in Coconut source)
+    assert bimap(len, len, Const("abc")) == Const(3)  #41 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bifunctor)  #43 (line in Coconut source)
+
+def test_bifoldable_bitraversable() -> None:  #44 (line in Coconut source)
+    assert bifoldMap(str, str, (1, 2)) == "12"  #45 (line in Coconut source)
+    assert bifoldr(lambda a, acc: [a,] + acc, lambda b, acc: [b * 10,] + acc, [], (1, 2)) == [1, 20]  #46 (line in Coconut source)
+    assert biList(Right(5)) == [5,]  #47 (line in Coconut source)
+    assert bisum((3, 4)) == 7  #48 (line in Coconut source)
+    assert bilength(Left(1)) == 1  #49 (line in Coconut source)
+    assert biany((_coconut_complex_partial(_coconut.operator.gt, {1: 5}, 2, ())), (_coconut_complex_partial(_coconut.operator.gt, {1: 5}, 2, ())), (1, 9))  #50 (line in Coconut source)
+    assert bitraverse(Just, Just, (1, 2)) == Just((1, 2))  #51 (line in Coconut source)
+    assert bitraverse(Just, lambda _: nothing, (1, 2)) == nothing  #52 (line in Coconut source)
+    assert bisequenceA(Left([1, 2])) == [Left(1), Left(2)]  #53 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bifoldable_bitraversable)  #55 (line in Coconut source)
+
+def test_contravariant() -> None:  #56 (line in Coconut source)
+    by_len = (_coconut_op_U3e_U24_U3c)(len, defaultComparison)  #57 (line in Coconut source)
+    by_first = (_coconut_op_U3e_U24_U3c)((_coconut.operator.itemgetter((0))), defaultComparison)  #58 (line in Coconut source)
+    cmp = mappend(by_len, by_first)  #59 (line in Coconut source)
+    assert cmp("bb", "a") == GT()  #60 (line in Coconut source)
+    assert cmp("ab", "bb") == LT()  #61 (line in Coconut source)
+    assert cmp("ab", "ab") == EQ()  #62 (line in Coconut source)
+    is_even = Predicate(lambda x: x % 2 == 0)  #63 (line in Coconut source)
+    assert contramap(len, is_even)("ab")  #64 (line in Coconut source)
+    both = mappend(is_even, Predicate((_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ()))))  #65 (line in Coconut source)
+    assert both(4) and not both(2)  #66 (line in Coconut source)
+    same_len = contramap(len, defaultEquivalence)  #67 (line in Coconut source)
+    assert same_len("ab", "cd") and not same_len("a", "cd")  #68 (line in Coconut source)
+    assert comparisonEquivalence(by_len)("ab", "xy")  #69 (line in Coconut source)
+    assert contramap(str, Op(len))(1234) == 4  #70 (line in Coconut source)
+    assert isinstance(Comparison(lambda x, y: EQ()), Comparison)  #71 (line in Coconut source)
+    assert isinstance(Equivalence((_coconut.operator.eq)), Equivalence)  #72 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_contravariant)  #74 (line in Coconut source)
+
+def test_product_sum() -> None:  #75 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Pair([1,], Just(2))) == Pair([2,], Just(3))  #76 (line in Coconut source)
+    assert list(toList(Pair([1, 2], Just(3)))) == [1, 2, 3]  #77 (line in Coconut source)
+    assert traverse(Just, Pair([1,], [2,])) == Just(Pair([1,], [2,]))  #78 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), InL([1, 2])) == InL([2, 3])  #79 (line in Coconut source)
+    assert list(toList(InR(Just(4)))) == [4,]  #80 (line in Coconut source)
+    assert length(InR([1, 2])) == 2  #81 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_product_sum)  #83 (line in Coconut source)
+
+def test_ix() -> None:  #84 (line in Coconut source)
+    assert range_((1, 3)) == [1, 2, 3]  #85 (line in Coconut source)
+    assert range_(((0, 0), (1, 2))) == [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2)]  #86 (line in Coconut source)
+    assert index(((0, 0), (1, 2)), (1, 1)) == 4  #87 (line in Coconut source)
+    assert all((index(((0, 0), (1, 2)), ix) == i for i, ix in enumerate(range_(((0, 0), (1, 2))))))  #88 (line in Coconut source)
+    assert inRange(("a", "z"), "q")  #89 (line in Coconut source)
+    assert not inRange((1, 5), 6)  #90 (line in Coconut source)
+    assert rangeSize(((0, 0), (2, 3))) == 12  #91 (line in Coconut source)
+    assert rangeSize((5, 1)) == 0  #92 (line in Coconut source)
+    assert range_((False, True)) == [False, True]  #93 (line in Coconut source)
+    assert range_(("a", "d")) == "abcd" or range_(("a", "d")) == ["a", "b", "c", "d"]  #94 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ix)  #96 (line in Coconut source)
+
+def test_monad_zip() -> None:  #97 (line in Coconut source)
+    assert mzip([1, 2, 3], ["a", "b"]) == [(1, "a"), (2, "b")]  #98 (line in Coconut source)
+    assert mzipWith((_coconut.operator.add), Just(1), Just(2)) == Just(3)  #99 (line in Coconut source)
+    assert mzip(Just(1), nothing) == nothing  #100 (line in Coconut source)
+    assert munzip([(1, "a"), (2, "b")]) == ([1, 2], ["a", "b"])  #101 (line in Coconut source)
+    assert mzip(Identity(1), Identity(2)) == Identity((1, 2))  #102 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_monad_zip)  #104 (line in Coconut source)
+
+def test_timeout_unsafe_unique_proxy() -> None:  #105 (line in Coconut source)
+    assert unIO(timeout(10**4, threadDelay(10**6))) == nothing  #106 (line in Coconut source)
+    assert unIO(timeout(10**6, IO(lambda: 3))) == Just(3)  #107 (line in Coconut source)
+    assert unIO(timeout(-1, IO(lambda: 3))) == Just(3)  #108 (line in Coconut source)
+    assert unsafePerformIO(IO(lambda: 5)) == 5  #109 (line in Coconut source)
+    u1 = unIO(newUnique)  #110 (line in Coconut source)
+    u2 = unIO(newUnique)  #111 (line in Coconut source)
+    assert u1 < u2 and u1 != u2  #112 (line in Coconut source)
+    assert hashUnique(u2) > hashUnique(u1)  #113 (line in Coconut source)
+    assert Proxy(int) == Proxy(str)  #114 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Proxy()) == Proxy()  #115 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_timeout_unsafe_unique_proxy)  #117 (line in Coconut source)
+
+def test_fixed_width_integers() -> None:  #118 (line in Coconut source)
+    from prelude.Data.Int import Int8  #119 (line in Coconut source)
+    from prelude.Data.Int import Int16  #119 (line in Coconut source)
+    from prelude.Data.Int import Int32  #119 (line in Coconut source)
+    from prelude.Data.Int import Int64  #119 (line in Coconut source)
+    from prelude.Data.Word import Word8  #120 (line in Coconut source)
+    from prelude.Data.Word import Word16  #120 (line in Coconut source)
+    from prelude.Data.Word import Word32  #120 (line in Coconut source)
+    from prelude.Data.Word import byteSwap16  #120 (line in Coconut source)
+    from prelude.base.enum import minBound  #121 (line in Coconut source)
+    from prelude.base.enum import maxBound  #121 (line in Coconut source)
+    from prelude.base.enum import succ  #121 (line in Coconut source)
+    from prelude.base.enum import toEnum  #121 (line in Coconut source)
+    from prelude.base.enum import fromEnum  #121 (line in Coconut source)
+    from prelude.base.show import show  #122 (line in Coconut source)
+    from prelude.Data.Bits import popCount  #123 (line in Coconut source)
+    from prelude.Data.Bits import rotate  #123 (line in Coconut source)
+    from prelude.Data.Bits import finiteBitSize  #123 (line in Coconut source)
+    from prelude.Data.Bits import countLeadingZeros  #123 (line in Coconut source)
+    from prelude.Data.Bits import complement  #123 (line in Coconut source)
+    from prelude.Data.Bits import shiftL  #123 (line in Coconut source)
+    assert Int8(127) + 1 == -128 and isinstance(Int8(127) + 1, Int8)  #124 (line in Coconut source)
+    assert Word8(255) + 1 == 0  #125 (line in Coconut source)
+    assert Word8(0) - 1 == 255  #126 (line in Coconut source)
+    assert Int8(100) * 3 == 44  #127 (line in Coconut source)
+    assert 1 + Int8(127) == Int8(-128)  #128 (line in Coconut source)
+    assert minBound(Int16) == -32768  #129 (line in Coconut source)
+    assert maxBound(Word32) == 2**32 - 1  #130 (line in Coconut source)
+    assert show(Int8(-5)) == "-5"  #131 (line in Coconut source)
+    assert str(Int8(3)) == "3" and repr(Int8(3)) == "Int8(3)"  #132 (line in Coconut source)
+    assert popCount(Int8(-1)) == 8  #133 (line in Coconut source)
+    assert rotate(Word8(0b10000001), 1) == Word8(3)  #134 (line in Coconut source)
+    assert finiteBitSize(Int32(0)) == 32  #135 (line in Coconut source)
+    assert countLeadingZeros(Word16(1)) == 15  #136 (line in Coconut source)
+    assert complement(Word8(0)) == 255  #137 (line in Coconut source)
+    assert shiftL(Int8(1), 7) == -128  #138 (line in Coconut source)
+    assert toEnum(5, Int8) == Int8(5)  #139 (line in Coconut source)
+    assert fromEnum(Word8(7)) == 7  #140 (line in Coconut source)
+    assert byteSwap16(0x1234) == 0x3412  #141 (line in Coconut source)
+    assert Int64(2)**64 == 0  #142 (line in Coconut source)
+    assert -Int8(-128) == -128  #143 (line in Coconut source)
+    try:  #144 (line in Coconut source)
+        succ(Int8(127))  #145 (line in Coconut source)
+    except OverflowError:  #146 (line in Coconut source)
+        pass  #147 (line in Coconut source)
+    else:  #148 (line in Coconut source)
+        assert False  #149 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fixed_width_integers)  #150 (line in Coconut source)

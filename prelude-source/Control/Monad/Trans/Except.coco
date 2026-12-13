@@ -1,0 +1,144 @@
+"""
+Control.Monad.Trans.Except: the ExceptT monad transformer, which adds
+exceptions (Left) to an inner monad.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left, Right
+from prelude.base.classes import \fmap, pure, bind, liftIO, asTypeOf, Pure
+from prelude.base.trampoline import Bind
+
+
+data ExceptT(action):
+    """
+    newtype ExceptT e m a = ExceptT (m (Either e a))
+    -- ExceptT(m) wraps an inner monadic Either; binds are run by a loop,
+    --  so long chains of binds run in constant stack space when the inner
+    --  monad is pure or stack-safe itself
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> ExceptT = ExceptT(pure(Right(x)))
+
+    def __fmap__(self, func: T.Any) -> ExceptT = self.__bind__(a => ExceptT(pure(Right(func(a)))))
+
+    def __bind__(self, func: T.Any) -> ExceptT = ExceptT(Bind(self, func))
+
+    @staticmethod
+    def __fail__(msg: str) -> ExceptT = ExceptT(pure(Left(msg)))
+
+    def __alt__(self, other: ExceptT) -> ExceptT =
+        ExceptT(runExceptT(self) `bind` (ea => pure(ea) if ea `isinstance` Right else runExceptT(other)))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> ExceptT = ExceptT(fmap(Right, m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> ExceptT = ExceptT.__lift__(liftIO(io))
+
+    def __repr__(self) -> str = "<ExceptT>"
+
+
+_nullExceptT: ExceptT = ExceptT(pure(Right(None)))
+
+
+def asExceptT(m: T.Any) -> ExceptT =
+    """
+    asExceptT :: ExceptT e m a -> ExceptT e m a
+    -- resolves placeholders like pure(x) and lift(m) to ExceptT
+    """
+    m `asTypeOf` _nullExceptT
+
+
+def _continue(ea: Either[T.Any, T.Any], next_cont: T.Any, rest: T.Tuple[T.Any, ...]) -> T.Any =
+    _run(asExceptT(next_cont(ea.x)), rest) if ea `isinstance` Right else pure(ea)
+
+
+def _run(m: ExceptT, conts: T.Tuple[T.Any, ...]) -> T.Any:
+    match Bind(inner, cont) in m.action:
+        return _run(asExceptT(inner), (cont, conts))
+    result = m.action
+    if not conts:
+        return result
+    next_cont, rest = conts
+    match Pure(Right(a)) in result:
+        return _run(asExceptT(next_cont(a)), rest)
+    return result `bind` (ea => _continue(ea, next_cont, rest))
+
+
+def runExceptT(m: T.Any) -> T.Any =
+    """
+    runExceptT :: ExceptT e m a -> m (Either e a)
+    """
+    _run(asExceptT(m), ())
+
+
+def except_(e: Either[T.Any, T.Any]) -> ExceptT =
+    """
+    except :: Monad m => Either e a -> ExceptT e m a
+    """
+    ExceptT(pure(e))
+
+
+def throwE(err: T.Any) -> ExceptT =
+    """
+    throwE :: Monad m => e -> ExceptT e m a
+    """
+    ExceptT(pure(Left(err)))
+
+
+def catchE(m: T.Any, handler: T.Any -> T.Any) -> ExceptT =
+    """
+    catchE :: Monad m => ExceptT e m a -> (e -> ExceptT e' m a) -> ExceptT e' m a
+    """
+    ExceptT(runExceptT(m) `bind` (ea => runExceptT(handler(ea.x)) if ea `isinstance` Left else pure(ea)))
+
+
+def handleE(handler: T.Any -> T.Any, m: T.Any) -> ExceptT =
+    """
+    handleE :: Monad m => (e -> ExceptT e' m a) -> ExceptT e m a -> ExceptT e' m a
+    """
+    catchE(m, handler)
+
+
+def tryE(m: T.Any) -> ExceptT =
+    """
+    tryE :: Monad m => ExceptT e m a -> ExceptT e m (Either e a)
+    """
+    ExceptT(fmap(Right, runExceptT(m)))
+
+
+def finallyE(m: T.Any, closer: T.Any) -> ExceptT =
+    """
+    finallyE :: Monad m => ExceptT e m a -> ExceptT e m () -> ExceptT e m a
+    """
+    ExceptT(runExceptT(m) `bind` (ea => runExceptT(closer) `bind` (eb => pure(ea if eb `isinstance` Right else eb))))
+
+
+def withExceptT(func: T.Any -> T.Any, m: T.Any) -> ExceptT =
+    """
+    withExceptT :: Functor m => (e -> e') -> ExceptT e m a -> ExceptT e' m a
+    """
+    ExceptT(fmap(ea => Left(func(ea.x)) if ea `isinstance` Left else ea, runExceptT(m)))
+
+
+def mapExceptT(func: T.Any -> T.Any, m: T.Any) -> ExceptT =
+    """
+    mapExceptT :: (m (Either e a) -> n (Either e' b)) -> ExceptT e m a -> ExceptT e' n b
+    """
+    ExceptT(func(runExceptT(m)))
+
+
+__all__ = [
+    "ExceptT",
+    "asExceptT",
+    "runExceptT",
+    "except_",
+    "throwE",
+    "catchE",
+    "handleE",
+    "tryE",
+    "finallyE",
+    "withExceptT",
+    "mapExceptT",
+]

@@ -1,0 +1,117 @@
+"""
+Control.Monad.Trans.Maybe: the MaybeT monad transformer, which adds
+failure (Nothing) to an inner monad.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing, Left, Right
+from prelude.base.classes import \fmap, pure, bind, liftIO, asTypeOf, Pure
+from prelude.base.trampoline import Bind
+
+
+data MaybeT(action):
+    """
+    newtype MaybeT m a = MaybeT {runMaybeT :: m (Maybe a)}
+    -- MaybeT(m) wraps an inner monadic Maybe; binds are run by a loop, so
+    --  long chains of binds run in constant stack space when the inner
+    --  monad is pure or stack-safe itself
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> MaybeT = MaybeT(pure(Just(x)))
+
+    def __fmap__(self, func: T.Any) -> MaybeT = self.__bind__(a => MaybeT(pure(Just(func(a)))))
+
+    def __bind__(self, func: T.Any) -> MaybeT = MaybeT(Bind(self, func))
+
+    @staticmethod
+    def __fail__(msg: str) -> MaybeT = MaybeT(pure(nothing))
+
+    @staticmethod
+    def __empty__() -> MaybeT = MaybeT(pure(nothing))
+
+    def __alt__(self, other: MaybeT) -> MaybeT =
+        MaybeT(runMaybeT(self) `bind` (ma => pure(ma) if ma `isinstance` Just else runMaybeT(other)))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> MaybeT = MaybeT(fmap(Just, m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> MaybeT = MaybeT.__lift__(liftIO(io))
+
+    def __repr__(self) -> str = "<MaybeT>"
+
+
+_nullMaybeT: MaybeT = MaybeT(pure(nothing))
+
+
+def asMaybeT(m: T.Any) -> MaybeT =
+    """
+    asMaybeT :: MaybeT m a -> MaybeT m a
+    -- resolves placeholders like pure(x) and lift(m) to MaybeT
+    """
+    m `asTypeOf` _nullMaybeT
+
+
+def _continue(ma: Maybe[T.Any], next_cont: T.Any, rest: T.Tuple[T.Any, ...]) -> T.Any =
+    _run(asMaybeT(next_cont(ma.x)), rest) if ma `isinstance` Just else pure(nothing)
+
+
+def _run(m: MaybeT, conts: T.Tuple[T.Any, ...]) -> T.Any:
+    match Bind(inner, cont) in m.action:
+        return _run(asMaybeT(inner), (cont, conts))
+    result = m.action
+    if not conts:
+        return result
+    next_cont, rest = conts
+    match Pure(Just(a)) in result:
+        return _run(asMaybeT(next_cont(a)), rest)
+    return result `bind` (ma => _continue(ma, next_cont, rest))
+
+
+def runMaybeT(m: T.Any) -> T.Any =
+    """
+    runMaybeT :: MaybeT m a -> m (Maybe a)
+    """
+    _run(asMaybeT(m), ())
+
+
+def hoistMaybe(m: Maybe[T.Any]) -> MaybeT =
+    """
+    hoistMaybe :: Applicative m => Maybe b -> MaybeT m b
+    """
+    MaybeT(pure(m))
+
+
+def mapMaybeT(func: T.Any -> T.Any, m: T.Any) -> MaybeT =
+    """
+    mapMaybeT :: (m (Maybe a) -> n (Maybe b)) -> MaybeT m a -> MaybeT n b
+    """
+    MaybeT(func(runMaybeT(m)))
+
+
+def maybeToExceptT(err: T.Any, m: T.Any) -> T.Any =
+    """
+    maybeToExceptT :: Functor m => e -> MaybeT m a -> ExceptT e m a
+    """
+    from prelude.Control.Monad.Trans.Except import ExceptT
+    ExceptT(fmap(ma => Right(ma.x) if ma `isinstance` Just else Left(err), runMaybeT(m)))
+
+
+def exceptToMaybeT(m: T.Any) -> MaybeT =
+    """
+    exceptToMaybeT :: Functor m => ExceptT e m a -> MaybeT m a
+    """
+    from prelude.Control.Monad.Trans.Except import runExceptT
+    MaybeT(fmap(ea => Just(ea.x) if ea `isinstance` Right else nothing, runExceptT(m)))
+
+
+__all__ = [
+    "MaybeT",
+    "asMaybeT",
+    "runMaybeT",
+    "hoistMaybe",
+    "mapMaybeT",
+    "maybeToExceptT",
+    "exceptToMaybeT",
+]

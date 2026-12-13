@@ -1,0 +1,120 @@
+"""Tests for the monad transformers (Control.Monad.Trans.*)."""
+
+import typing as T
+
+from prelude.base.types import Just, nothing, Right, Left
+from prelude.base.classes import pure, asTypeOf
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.do_notation import do
+from prelude.Control.Monad.Trans import lift as tlift, liftIO
+from prelude.Control.Monad.Trans.State import runStateT, evalStateT, execStateT, get, put, modify, gets
+from prelude.Control.Monad.Trans.Maybe import runMaybeT, hoistMaybe, maybeToExceptT
+from prelude.Control.Monad.Trans.Except import runExceptT, throwE, catchE, tryE, withExceptT
+from prelude.Control.Monad.Trans.Reader import runReaderT, ask, asks, local
+from prelude.Control.Monad.Trans.Writer import runWriterT, execWriterT, tell, listen, censor
+from prelude import operator >>>=
+from prelude import operator >>>
+from prelude import operator <|>
+
+
+def _logger() -> (T.List[T.Any]; T.Any -> IO):
+    log: T.List[T.Any] = []
+    return log, (x => IO(() => log.append(x) or ()))  # NOQA (test logging)
+
+
+def test_statet_io() -> None:
+    log, record = _logger()
+    counter = get >>>= (n => tlift(record(n)) >>> put(n + 1))
+    assert unIO(runStateT(counter >>> counter, 0)) == ((), 2)
+    assert log == [0, 1]
+    assert unIO(evalStateT(gets((.*3)), 2)) == 6
+    assert unIO(execStateT(modify((.+1)), 2)) == 3
+
+
+def test_statet_stack_safe() -> None:
+    assert unIO(runStateT(mapM_(_ => modify((.+1)), range(10000)), 0)) == ((), 10000)
+
+
+def test_statet_other_monads() -> None:
+    assert runStateT(get >>>= (n => put(n * 2)), 5) `asTypeOf` Just(None) == Just(((), 10))
+    nondet = tlift([1, 2]) >>>= (x => modify((.+x)) >>> pure(x))
+    assert runStateT(nondet, 10) `asTypeOf` [] == [(1, 11), (2, 12)]
+
+
+def test_maybet() -> None:
+    log, record = _logger()
+    safe = (x => hoistMaybe(Just(x) if x > 0 else nothing))
+    assert unIO(runMaybeT(safe(1) >>>= (x => liftIO(record(x)) >>> safe(x - 1)))) == nothing
+    assert log == [1]
+    assert unIO(runMaybeT(safe(0) <|> safe(5))) == Just(5)
+    assert unIO(runExceptT(maybeToExceptT("none", safe(0)))) == Left("none")
+
+
+def test_exceptt() -> None:
+    handled = throwE("bad") `catchE` (e => pure(len(e)))
+    assert unIO(runExceptT(handled)) == Right(3)
+    assert unIO(runExceptT(pure(1) >>>= (x => throwE("err") >>> pure(x)))) == Left("err")
+    assert unIO(runExceptT(tryE(throwE("e")))) == Right(Left("e"))
+    assert unIO(runExceptT(withExceptT(len, throwE("four")))) == Left(4)
+
+
+def test_readert() -> None:
+    assert unIO(runReaderT(ask >>>= (env => local((.*2), asks((.+env)))), 21)) == 63
+
+
+def test_writert() -> None:
+    prog = tell(["a"]) >>> tlift(Just(1)) >>>= (x => tell(["b"]) >>> pure(x + 1))
+    assert runWriterT(prog) `asTypeOf` Just(None) == Just((2, ["a", "b"]))
+    assert runWriterT(tell(["a"]) >>> tlift(nothing)) `asTypeOf` Just(None) == nothing
+    assert execWriterT(censor(xs => xs * 2, tell([1]))) `asTypeOf` Just(None) == Just([1, 1])
+    assert runWriterT(listen(tell("xy"))) `asTypeOf` Just(None) == Just((((), "xy"), "xy"))
+
+
+def test_transformer_stack() -> None:
+    log, record = _logger()
+    step = get >>>= (n => liftIO(record(n)) >>> (tlift(hoistMaybe(nothing)) if n > 1 else put(n + 1)))
+    assert unIO(runMaybeT(runStateT(step >>> step >>> step, 0))) == nothing
+    assert log == [0, 1, 2]
+    assert unIO(runMaybeT(runStateT(step >>> step, 0))) == Just(((), 2))
+
+
+def test_transformer_do_notation() -> None:
+    log, record = _logger()
+
+    @do
+    def prog() -> T.Any:
+        n = yield get
+        yield liftIO(record(n))
+        yield put(n + 10)
+        return n
+
+    assert unIO(runStateT(prog(), 1)) == (1, 11)
+    assert log == [1]
+
+
+def test_rws() -> None:
+    import prelude.Control.Monad.RWS as R
+    from prelude.Control.Monad.Trans.RWS import runRWST
+
+    prog = R.ask >>>= (r => R.tell([r]) >>> R.modify((.+r)) >>> R.gets((.*2)))
+    assert R.runRWS(prog, 3, 10) == (26, 13, [3])
+    a, total, w = R.runRWS(mapM_(i => R.tell([i]) >>> R.modify((.+i)), range(10000)), None, 0)
+    assert (a, total, len(w)) == ((), 49995000, 10000)
+    assert R.runRWS(R.listen(R.tell("ab")) >>> R.censor(str.upper, R.tell("cd")), 0, 0) == ((), 0, "abCD")
+    assert R.evalRWS(R.state(s => (s, s + 1)) >>>= (x => R.tell([x])), 0, 1) == ((), [1])
+    assert R.execRWS(R.put(9) >>> R.tell("w"), 0, 1) == (9, "w")
+    log, record = _logger()
+
+    @do
+    def with_io() -> T.Any:
+        r = yield R.ask
+        yield R.tell("x")
+        s = yield R.get
+        yield R.put(s + r)
+        yield liftIO(record(s))
+        yield R.local((.*10), R.asks(x => x) >>>= (rr => R.tell(str(rr))))
+        return s
+
+    assert unIO(runRWST(with_io(), 2, 5)) == (5, 7, "x20")
+    assert log == [5]

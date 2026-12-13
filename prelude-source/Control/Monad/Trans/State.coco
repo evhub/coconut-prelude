@@ -1,0 +1,154 @@
+"""
+Control.Monad.Trans.State: the StateT monad transformer, which adds a
+state to an inner monad.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, bind, liftIO, asTypeOf, empty, alt, Pure
+from prelude.base.trampoline import Bind
+
+
+data StateT(action):
+    """
+    newtype StateT s m a = StateT {runStateT :: s -> m (a, s)}
+    -- StateT(func) wraps a function from a state to an inner monadic
+    --  (result, new state) pair; binds are run by a loop, so long chains
+    --  of binds run in constant stack space when the inner monad is pure
+    --  or stack-safe itself (like IO)
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> StateT = StateT(s => pure((x, s)))
+
+    def __fmap__(self, func: T.Any) -> StateT =
+        self.__bind__(a => StateT(s => pure((func(a), s))))
+
+    def __bind__(self, func: T.Any) -> StateT = StateT(Bind(self, func))
+
+    @staticmethod
+    def __fail__(msg: str) -> StateT =
+        from prelude.base.classes import fail
+        StateT(_ => fail(msg))
+
+    @staticmethod
+    def __empty__() -> StateT = StateT(_ => empty)
+
+    def __alt__(self, other: StateT) -> StateT = StateT(s => alt(runStateT(self, s), runStateT(other, s)))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> StateT = StateT(s => fmap(a => (a, s), m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> StateT = StateT.__lift__(liftIO(io))
+
+    def __repr__(self) -> str = "<StateT>"
+
+
+_nullStateT: StateT = StateT(s => pure((None, s)))
+
+
+def asStateT(m: T.Any) -> StateT =
+    """
+    asStateT :: StateT s m a -> StateT s m a
+    -- resolves placeholders like pure(x) and lift(m) to StateT
+    """
+    m `asTypeOf` _nullStateT
+
+
+def _run(m: StateT, s: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:
+    match Bind(inner, cont) in m.action:
+        return _run(asStateT(inner), s, (cont, conts))
+    result = m.action(s)
+    if not conts:
+        return result
+    next_cont, rest = conts
+    match Pure((a, new_s)) in result:
+        return _run(asStateT(next_cont(a)), new_s, rest)
+    return result `bind` (def ((a, s2)) => _run(asStateT(next_cont(a)), s2, rest))
+
+
+def runStateT(m: T.Any, s: T.Any) -> T.Any =
+    """
+    runStateT :: StateT s m a -> s -> m (a, s)
+    """
+    _run(asStateT(m), s, ())
+
+
+def evalStateT(m: T.Any, s: T.Any) -> T.Any =
+    """
+    evalStateT :: Monad m => StateT s m a -> s -> m a
+    """
+    fmap(.[0], runStateT(m, s))
+
+
+def execStateT(m: T.Any, s: T.Any) -> T.Any =
+    """
+    execStateT :: Monad m => StateT s m a -> s -> m s
+    """
+    fmap(.[1], runStateT(m, s))
+
+
+def state(func: T.Any -> (T.Any; T.Any)) -> StateT =
+    """
+    state :: Monad m => (s -> (a, s)) -> StateT s m a
+    """
+    StateT(s => pure(func(s)))
+
+
+#: get :: Monad m => StateT s m s
+get: StateT = StateT(s => pure((s, s)))
+
+
+def put(s: T.Any) -> StateT =
+    """
+    put :: Monad m => s -> StateT s m ()
+    """
+    StateT(_ => pure(((), s)))
+
+
+def modify(func: T.Any -> T.Any) -> StateT =
+    """
+    modify :: Monad m => (s -> s) -> StateT s m ()
+    """
+    StateT(s => pure(((), func(s))))
+
+
+modify_ = modify
+
+
+def gets(func: T.Any -> T.Any) -> StateT =
+    """
+    gets :: Monad m => (s -> a) -> StateT s m a
+    """
+    StateT(s => pure((func(s), s)))
+
+
+def mapStateT(func: T.Any -> T.Any, m: T.Any) -> StateT =
+    """
+    mapStateT :: (m (a, s) -> n (b, s)) -> StateT s m a -> StateT s n b
+    """
+    StateT(s => func(runStateT(m, s)))
+
+
+def withStateT(func: T.Any -> T.Any, m: T.Any) -> StateT =
+    """
+    withStateT :: (s -> s) -> StateT s m a -> StateT s m a
+    """
+    StateT(s => runStateT(m, func(s)))
+
+
+__all__ = [
+    "StateT",
+    "asStateT",
+    "runStateT",
+    "evalStateT",
+    "execStateT",
+    "state",
+    "get",
+    "put",
+    "modify",
+    "modify_",
+    "gets",
+    "mapStateT",
+    "withStateT",
+]

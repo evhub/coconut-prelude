@@ -1,0 +1,61 @@
+"""
+Data.Bifunctor: functors of two arguments, like pairs and Either.
+
+Instances: Either, tuples of length >= 2 (mapping the last two
+components), Const, and any type with a __bimap__(self, f, g) method.
+"""
+
+import typing as T
+
+from prelude.base.types import Left, Right
+
+
+class Bifunctor(T.Protocol):
+    """
+    class Bifunctor p where
+        bimap :: (a -> b) -> (c -> d) -> p a c -> p b d
+    """
+    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any: ...
+
+
+def bimap(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any:
+    """
+    bimap :: Bifunctor p => (a -> b) -> (c -> d) -> p a c -> p b d
+    """
+    if x `hasattr` "__bimap__":
+        return x.__bimap__(f, g)
+    match x:
+        case Left(a):
+            return Left(f(a))
+        case Right(b):
+            return Right(g(b))
+        case (*init, p, q) if x `isinstance` tuple:
+            return (*init, f(p), g(q))
+        case _:
+            pass
+    from prelude.Data.Functor.Const import Const
+    if x `isinstance` Const:
+        return Const(f(x.getConst))
+    raise TypeError(f"bimap: {type(x).__name__} is not a Bifunctor")
+
+
+def first(f: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    first :: Bifunctor p => (a -> b) -> p a c -> p b c
+    """
+    bimap(f, ident, x)
+
+
+def second(g: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    second :: Bifunctor p => (b -> c) -> p a b -> p a c
+    """
+    bimap(ident, g, x)
+
+
+__all__ = [
+    "Bifunctor",
+    "bimap",
+    "first",
+    "second",
+]

@@ -1,0 +1,144 @@
+"""
+Control.Concurrent.MVar: synchronized mutable variables that are either
+empty or full.
+"""
+
+import typing as T
+import threading as _threading
+
+from prelude.base.types import Just, nothing
+from prelude.base.io import IO, unIO
+
+
+class MVar:
+    """
+    data MVar a
+    -- takeMVar blocks while the MVar is empty, and putMVar while it's full
+    """
+    __slots__ = ("_value", "_full", "_cond")
+
+    def __init__(self) -> None:
+        self._value: T.Any = None  # NOQA (MVar is mutable by design)
+        self._full = False  # NOQA (MVar is mutable by design)
+        self._cond = _threading.Condition()  # NOQA (MVar is mutable by design)
+
+    def _take(self, block: bool = True) -> T.Any:
+        with self._cond:
+            if not self._full and not block:
+                return nothing
+            self._cond.wait_for(=> self._full)
+            value = self._value
+            self._value = None  # NOQA (MVar is mutable by design)
+            self._full = False  # NOQA (MVar is mutable by design)
+            self._cond.notify_all()
+            return Just(value) if not block else value
+
+    def _put(self, value: T.Any, block: bool = True) -> T.Any:
+        with self._cond:
+            if self._full and not block:
+                return False
+            self._cond.wait_for(=> not self._full)
+            self._value = value  # NOQA (MVar is mutable by design)
+            self._full = True  # NOQA (MVar is mutable by design)
+            self._cond.notify_all()
+            return True if not block else ()
+
+    def _read(self) -> T.Any:
+        with self._cond:
+            self._cond.wait_for(=> self._full)
+            return self._value
+
+    def __repr__(self) -> str = "<MVar>"
+
+
+def _new_full(x: T.Any) -> MVar:
+    mvar = MVar()
+    mvar._put(x)
+    return mvar
+
+
+def newMVar(x: T.Any) -> IO =
+    """
+    newMVar :: a -> IO (MVar a)
+    """
+    IO(() => _new_full(x))
+
+
+#: newEmptyMVar :: IO (MVar a)
+newEmptyMVar: IO = IO(MVar)
+
+
+def takeMVar(mvar: MVar) -> IO =
+    """
+    takeMVar :: MVar a -> IO a
+    """
+    IO(() => mvar._take())
+
+
+def putMVar(mvar: MVar, x: T.Any) -> IO =
+    """
+    putMVar :: MVar a -> a -> IO ()
+    """
+    IO(() => mvar._put(x))
+
+
+def readMVar(mvar: MVar) -> IO =
+    """
+    readMVar :: MVar a -> IO a
+    """
+    IO(() => mvar._read())
+
+
+def tryTakeMVar(mvar: MVar) -> IO =
+    """
+    tryTakeMVar :: MVar a -> IO (Maybe a)
+    """
+    IO(() => mvar._take(block=False))
+
+
+def tryPutMVar(mvar: MVar, x: T.Any) -> IO =
+    """
+    tryPutMVar :: MVar a -> a -> IO Bool
+    """
+    IO(() => mvar._put(x, block=False))
+
+
+def _modify(mvar: MVar, func: T.Any -> T.Any) -> T.Any:
+    value = mvar._take()
+    try:
+        new_value, result = unIO(func(value))
+    except BaseException:
+        mvar._put(value)
+        raise
+    mvar._put(new_value)
+    return result
+
+
+def modifyMVar(mvar: MVar, func: T.Any -> T.Any) -> IO =
+    """
+    modifyMVar :: MVar a -> (a -> IO (a, b)) -> IO b
+    -- exception-safe: restores the old value if func raises
+    """
+    IO(() => _modify(mvar, func))
+
+
+def modifyMVar_(mvar: MVar, func: T.Any -> T.Any) -> IO =
+    """
+    modifyMVar_ :: MVar a -> (a -> IO a) -> IO ()
+    """
+    from prelude.base.classes import \fmap
+    modifyMVar(mvar, x => fmap(y => (y, ()), func(x)))
+
+
+__all__ = [
+    "MVar",
+    "newMVar",
+    "newEmptyMVar",
+    "takeMVar",
+    "putMVar",
+    "readMVar",
+    "tryTakeMVar",
+    "tryPutMVar",
+    "modifyMVar",
+    "modifyMVar_",
+]

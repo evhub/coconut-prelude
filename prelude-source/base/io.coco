@@ -43,6 +43,9 @@ data IO(io_func):
     def __mappend__(self, other: IO) -> IO =
         liftA2(mappend, self, other)
 
+    @staticmethod
+    def __liftIO__(io: T.Any) -> IO = asIO(io)
+
     def __repr__(self) -> str = "<IO>"
 
 

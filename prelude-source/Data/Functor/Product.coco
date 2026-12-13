@@ -1,0 +1,50 @@
+"""
+Data.Functor.Product: the product of two functors, which pairs up their
+values.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, ap, bind, liftA2, mappend, empty, alt
+
+
+data Pair(left, right):
+    """
+    data Product f g a = Pair (f a) (g a)
+    -- the product of two Functors (or Applicatives, Monads, Alternatives,
+    --  Foldables, or Traversables) is one too
+    """
+    def __fmap__(self, func: T.Any) -> Pair = Pair(fmap(func, self.left), fmap(func, self.right))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Pair = Pair(pure(x), pure(x))
+
+    def __ap__(self, other: Pair) -> Pair = Pair(ap(self.left, other.left), ap(self.right, other.right))
+
+    def __bind__(self, func: T.Any) -> Pair =
+        Pair(bind(self.left, x => func(x).left), bind(self.right, x => func(x).right))
+
+    @staticmethod
+    def __empty__() -> Pair = Pair(empty, empty)
+
+    def __alt__(self, other: Pair) -> Pair = Pair(alt(self.left, other.left), alt(self.right, other.right))
+
+    def __mappend__(self, other: Pair) -> Pair =
+        Pair(mappend(self.left, other.left), mappend(self.right, other.right))
+
+    def __toList__(self) -> T.Iterable[T.Any] =
+        from prelude.base.foldable import toList
+        list(toList(self.left)) + list(toList(self.right))
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        from prelude.base.foldable import traverse
+        liftA2(Pair, traverse(func, self.left), traverse(func, self.right))
+
+
+Product = Pair
+
+
+__all__ = [
+    "Product",
+    "Pair",
+]

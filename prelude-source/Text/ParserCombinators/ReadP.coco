@@ -1,0 +1,430 @@
+"""
+Text.ParserCombinators.ReadP: a parallel ("list of successes") parser
+combinator library.
+
+ReadP is a Functor, Applicative, Monad, MonadFail, and Alternative
+(where (<|>) is symmetric choice, like (+++)), so it works with
+do notation and all the generic combinators. Parse with readP_to_S:
+
+    from prelude.Text.ParserCombinators.ReadP import *
+    from prelude import operator <$>
+    number = (int <$> munch1(str.isdigit))
+    readP_to_S(sepBy(number, char(",")) <* eof, "1,22,333")  # [([1, 22, 333], "")]
+
+(+++) and (<++) are available as custom operators. Note that (+++)
+shares its name with Control.Arrow's; import whichever you need.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, Polymorphic
+
+
+#: the state a parser runs on: the whole input and the current position
+Input = T.Tuple[str, int]
+
+#: the results of running a parser: each result and the position after it
+Results = T.List[T.Tuple[T.Any, int]]
+
+
+data ReadP(run: (str, int) -> Results):
+    """
+    data ReadP a
+    -- ReadP(run) wraps a function from the input and a position to the
+    --  list of all (result, new position) parses
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> ReadP = ReadP((s, i) => [(x, i)])
+
+    def __fmap__(self, func: T.Any -> T.Any) -> ReadP =
+        ReadP((s, i) => [(func(a), j) for a, j in self.run(s, i)])
+
+    def __ap__(self, other: T.Any) -> ReadP =
+        self.__bind__(f => asReadP(other).__fmap__(f))
+
+    def __bind__(self, func: T.Any -> T.Any) -> ReadP =
+        ReadP((s, i) => [r for a, j in self.run(s, i) for r in asReadP(func(a)).run(s, j)])
+
+    @staticmethod
+    def __fail__(msg: str) -> ReadP = pfail
+
+    @staticmethod
+    def __empty__() -> ReadP = pfail
+
+    def __alt__(self, other: T.Any) -> ReadP = self `choice2` asReadP(other)
+
+    def __repr__(self) -> str = "<ReadP>"
+
+
+#: pfail :: ReadP a
+#: -- always fails
+pfail: ReadP = ReadP((s, i) => [])
+
+
+def asReadP(p: T.Any) -> ReadP:
+    """
+    asReadP :: ReadP a -> ReadP a
+    -- resolves placeholders like pure(x) and empty to ReadP
+    """
+    if p `isinstance` ReadP:
+        return p
+    if p `isinstance` Polymorphic:
+        return T.cast(ReadP, p `asTypeOf` pfail)
+    raise TypeError(f"expected a ReadP parser, got {p!r}")
+
+
+def readP_to_S(p: T.Any, s: str) -> T.List[T.Tuple[T.Any, str]] =
+    """
+    readP_to_S :: ReadP a -> ReadS a
+    -- all parses of s, with the unconsumed input; parses that consume
+    --  less come first, as in Haskell
+    """
+    [(a, s[j:]) for a, j in sorted(asReadP(p).run(s, 0), key=.[1])]
+
+
+def readS_to_P(func: str -> T.Iterable[T.Tuple[T.Any, str]]) -> ReadP =
+    """
+    readS_to_P :: ReadS a -> ReadP a
+    -- converts a ReadS parser (like reads) into a ReadP
+    """
+    ReadP((s, i) => [(a, len(s) - len(rest)) for a, rest in func(s[i:])])
+
+
+def readP_to_Maybe(p: T.Any, s: str) -> T.Any:
+    """
+    readP_to_Maybe :: ReadP a -> String -> Maybe a
+    -- the unique complete parse of s, if there is exactly one (like
+    --  Text.Read.readMaybe; not in Haskell's ReadP)
+    """
+    from prelude.base.types import Just, nothing
+    complete = [a for a, j in asReadP(p).run(s, 0) if j == len(s)]
+    return Just(complete[0]) if len(complete) == 1 else nothing
+
+
+# Primitive parsers:
+
+#: get :: ReadP Char
+#: -- consumes and returns the next character; fails at the end of input
+get: ReadP = ReadP((s, i) => [(s[i], i + 1)] if i < len(s) else [])
+
+#: look :: ReadP String
+#: -- returns the rest of the input without consuming it
+look: ReadP = ReadP((s, i) => [(s[i:], i)])
+
+#: eof :: ReadP ()
+#: -- succeeds only at the end of the input
+eof: ReadP = ReadP((s, i) => [((), i)] if i >= len(s) else [])
+
+
+def choice2(p: ReadP, q: ReadP) -> ReadP =
+    """
+    (+++) :: ReadP a -> ReadP a -> ReadP a
+    -- symmetric choice: all the parses of both p and q
+    """
+    ReadP((s, i) => p.run(s, i) + q.run(s, i))
+
+
+def leftChoice(p: ReadP, q: ReadP) -> ReadP:
+    """
+    (<++) :: ReadP a -> ReadP a -> ReadP a
+    -- left-biased choice: q's parses only if p has none
+    """
+
+    def run(s: str, i: int) -> Results:
+        results = p.run(s, i)
+        return results if results else q.run(s, i)
+
+    return ReadP(run)
+
+
+operator +++
+operator <++
+(+++) = choice2
+(<++) = leftChoice
+
+
+def gather(p: ReadP) -> ReadP =
+    """
+    gather :: ReadP a -> ReadP (String, a)
+    -- also returns the input that p consumed
+    """
+    ReadP((s, i) => [((s[i:j], a), j) for a, j in p.run(s, i)])
+
+
+# Character and string parsers:
+
+
+def satisfy(pred: str -> bool) -> ReadP =
+    """
+    satisfy :: (Char -> Bool) -> ReadP Char
+    """
+    ReadP((s, i) => [(s[i], i + 1)] if i < len(s) and pred(s[i]) else [])
+
+
+def char(c: str) -> ReadP =
+    """
+    char :: Char -> ReadP Char
+    """
+    satisfy((.==c))
+
+
+def string(target: str) -> ReadP =
+    """
+    string :: String -> ReadP String
+    """
+    ReadP((s, i) => [(target, i + len(target))] if s.startswith(target, i) else [])
+
+
+def _munch_end(pred: str -> bool, s: str, i: int) -> int:
+    j = next((k for k in range(i, len(s)) if not pred(s[k])), len(s))
+    return j
+
+
+def munch(pred: str -> bool) -> ReadP =
+    """
+    munch :: (Char -> Bool) -> ReadP String
+    -- greedily consumes zero or more characters satisfying pred (with only
+    --  one result: the longest)
+    """
+    ReadP((s, i) => (j => [(s[i:j], j)])(_munch_end(pred, s, i)))
+
+
+def munch1(pred: str -> bool) -> ReadP =
+    """
+    munch1 :: (Char -> Bool) -> ReadP String
+    -- greedily consumes one or more characters satisfying pred
+    """
+    ReadP((s, i) => (j => [(s[i:j], j)] if j > i else [])(_munch_end(pred, s, i)))
+
+
+#: skipSpaces :: ReadP ()
+skipSpaces: ReadP = munch(str.isspace) |> .__fmap__(_ => ())
+
+
+# Combinators:
+
+
+def choice(ps: T.Iterable[ReadP]) -> ReadP =
+    """
+    choice :: [ReadP a] -> ReadP a
+    """
+    (
+        ps
+        |> tuple
+        |> (qs => ReadP((s, i) => [r for q in qs for r in q.run(s, i)]))
+    )
+
+
+def _repeat(p: ReadP, s: str, i: int, at_least: int, at_most: int | None) -> Results:
+    """All the parses of p repeated between at_least and at_most times,
+    breadth-first (so without deep recursion)."""
+
+    def step(frontier: T.List[T.Tuple[T.Tuple[T.Any, ...], int]], n: int, found: Results) -> Results:
+        new_found = found + [(list(xs), j) for xs, j in frontier] if n >= at_least else found
+        if not frontier or (at_most is not None and n >= at_most):
+            return new_found
+        next_frontier = [
+            (xs + (a,), k)
+            for xs, j in frontier
+            for a, k in p.run(s, j)
+            # stop repeating parsers that succeed without consuming input
+            if k > j
+        ]
+        return step(next_frontier, n + 1, new_found)
+
+    return step([((), i)], 0, [])
+
+
+def \count(n: int, p: ReadP) -> ReadP =
+    """
+    count :: Int -> ReadP a -> ReadP [a]
+    -- exactly n repetitions of p
+    """
+    ReadP((s, i) => _repeat(p, s, i, n, n))
+
+
+def many(p: ReadP) -> ReadP =
+    """
+    many :: ReadP a -> ReadP [a]
+    -- zero or more repetitions of p (all of the possible parses)
+    """
+    ReadP((s, i) => _repeat(p, s, i, 0, None))
+
+
+def many1(p: ReadP) -> ReadP =
+    """
+    many1 :: ReadP a -> ReadP [a]
+    """
+    ReadP((s, i) => _repeat(p, s, i, 1, None))
+
+
+def skipMany(p: ReadP) -> ReadP =
+    """
+    skipMany :: ReadP a -> ReadP ()
+    """
+    many(p).__fmap__(_ => ())
+
+
+def skipMany1(p: ReadP) -> ReadP =
+    """
+    skipMany1 :: ReadP a -> ReadP ()
+    """
+    many1(p).__fmap__(_ => ())
+
+
+def between(opening: ReadP, closing: ReadP, p: ReadP) -> ReadP =
+    """
+    between :: ReadP open -> ReadP close -> ReadP a -> ReadP a
+    """
+    opening.__bind__(_ => p.__bind__(x => closing.__fmap__(_ => x)))
+
+
+def option(default: T.Any, p: ReadP) -> ReadP =
+    """
+    option :: a -> ReadP a -> ReadP a
+    -- p, or default without consuming any input
+    """
+    p `choice2` ReadP.__pure__(default)
+
+
+def \optional(p: ReadP) -> ReadP =
+    """
+    optional :: ReadP a -> ReadP ()
+    """
+    p.__fmap__(_ => ()) `choice2` ReadP.__pure__(())
+
+
+def _cons(x: T.Any, xs: T.List[T.Any]) -> T.List[T.Any] = [x] + xs
+
+
+def sepBy1(p: ReadP, sep: ReadP) -> ReadP =
+    """
+    sepBy1 :: ReadP a -> ReadP sep -> ReadP [a]
+    """
+    p.__bind__(x => many(sep.__bind__(_ => p)).__fmap__(_cons$(x)))
+
+
+def sepBy(p: ReadP, sep: ReadP) -> ReadP =
+    """
+    sepBy :: ReadP a -> ReadP sep -> ReadP [a]
+    """
+    sepBy1(p, sep) `choice2` ReadP.__pure__([])
+
+
+def endBy1(p: ReadP, sep: ReadP) -> ReadP =
+    """
+    endBy1 :: ReadP a -> ReadP sep -> ReadP [a]
+    """
+    many1(p.__bind__(x => sep.__fmap__(_ => x)))
+
+
+def endBy(p: ReadP, sep: ReadP) -> ReadP =
+    """
+    endBy :: ReadP a -> ReadP sep -> ReadP [a]
+    """
+    many(p.__bind__(x => sep.__fmap__(_ => x)))
+
+
+def manyTill(p: ReadP, end: ReadP) -> ReadP:
+    """
+    manyTill :: ReadP a -> ReadP end -> ReadP [a]
+    -- repetitions of p until end succeeds (end's result is discarded)
+    """
+
+    def run(s: str, i: int) -> Results:
+        def step(frontier: T.List[T.Tuple[T.Tuple[T.Any, ...], int]], found: Results) -> Results:
+            if not frontier:
+                return found
+            new_found = found + [(list(xs), k) for xs, j in frontier for _, k in end.run(s, j)]
+            next_frontier = [(xs + (a,), k) for xs, j in frontier for a, k in p.run(s, j) if k > j]
+            return step(next_frontier, new_found)
+
+        return step([((), i)], [])
+
+    return ReadP(run)
+
+
+def chainl1(p: ReadP, op: ReadP) -> ReadP:
+    """
+    chainl1 :: ReadP a -> ReadP (a -> a -> a) -> ReadP a
+    -- one or more p separated by op, combined left-associatively
+    """
+    rest = many(op.__bind__(f => p.__fmap__(y => (f, y))))
+    return p.__bind__(x => rest.__fmap__(pairs => reduce((acc, fy) => fy[0](acc, fy[1]), pairs, x)))
+
+
+def chainr1(p: ReadP, op: ReadP) -> ReadP:
+    """
+    chainr1 :: ReadP a -> ReadP (a -> a -> a) -> ReadP a
+    -- one or more p separated by op, combined right-associatively
+    """
+    rest = many(op.__bind__(f => p.__fmap__(y => (f, y))))
+
+    def combine(x: T.Any, pairs: T.List[T.Tuple[T.Any, T.Any]]) -> T.Any:
+        if not pairs:
+            return x
+        values = [x] + [y for _, y in pairs]
+        funcs = [f for f, _ in pairs]
+        return reduce(
+            (acc, fx) => fx[0](fx[1], acc),
+            zip(reversed(funcs), reversed(values[:-1])),
+            values[-1],
+        )
+
+    return p.__bind__(x => rest.__fmap__(combine$(x)))
+
+
+def chainl(p: ReadP, op: ReadP, default: T.Any) -> ReadP =
+    """
+    chainl :: ReadP a -> ReadP (a -> a -> a) -> a -> ReadP a
+    """
+    chainl1(p, op) `choice2` ReadP.__pure__(default)
+
+
+def chainr(p: ReadP, op: ReadP, default: T.Any) -> ReadP =
+    """
+    chainr :: ReadP a -> ReadP (a -> a -> a) -> a -> ReadP a
+    """
+    chainr1(p, op) `choice2` ReadP.__pure__(default)
+
+
+__all__ = [
+    "ReadP",
+    "asReadP",
+    "pfail",
+    "readP_to_S",
+    "readS_to_P",
+    "readP_to_Maybe",
+    "get",
+    "look",
+    "eof",
+    "choice2",
+    "leftChoice",
+    "_coconut_op_U2b_U2b_U2b",
+    "_coconut_op_U3c_U2b_U2b",
+    "gather",
+    "satisfy",
+    "char",
+    "string",
+    "munch",
+    "munch1",
+    "skipSpaces",
+    "choice",
+    "count",
+    "many",
+    "many1",
+    "skipMany",
+    "skipMany1",
+    "between",
+    "option",
+    "optional",
+    "sepBy",
+    "sepBy1",
+    "endBy",
+    "endBy1",
+    "manyTill",
+    "chainl",
+    "chainr",
+    "chainl1",
+    "chainr1",
+]

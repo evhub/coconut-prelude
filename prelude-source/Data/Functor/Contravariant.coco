@@ -1,0 +1,160 @@
+"""
+Data.Functor.Contravariant: contravariant functors, which map over
+their inputs rather than their outputs.
+
+Instances define __contramap__(self, func). (>$<) and (>$$<) are
+available as custom operators.
+"""
+
+import typing as T
+
+from prelude.base.types import compare
+from prelude.base.classes import mappend, mempty
+from prelude.base.newtype import Wrapper
+
+
+class Contravariant(T.Protocol):
+    """
+    class Contravariant f where
+        contramap :: (a' -> a) -> f a -> f a'
+    """
+    def __contramap__(self, func: T.Any -> T.Any) -> T.Any: ...
+
+
+def contramap(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    contramap :: Contravariant f => (a' -> a) -> f a -> f a'
+    """
+    x.__contramap__(func)
+
+
+def contramapFlipped(x: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    (>$$<) :: Contravariant f => f b -> (a -> b) -> f a
+    """
+    x.__contramap__(func)
+
+
+def contramapConst(b: T.Any, x: T.Any) -> T.Any =
+    """
+    (>$) :: Contravariant f => b -> f b -> f a
+    """
+    x.__contramap__(_ => b)
+
+
+operator >$<
+operator >$$<
+(>$<) = contramap
+(>$$<) = contramapFlipped
+
+
+data Predicate(getPredicate: T.Any -> bool) from Wrapper:
+    """
+    newtype Predicate a = Predicate {getPredicate :: a -> Bool}
+    -- a Monoid under conjunction
+    """
+    def __contramap__(self, func: T.Any -> T.Any) -> Predicate = Predicate(func ..> self.getPredicate)
+
+    def __mappend__(self, other: Predicate) -> Predicate =
+        Predicate(x => self.getPredicate(x) and other.getPredicate(x))
+
+    @staticmethod
+    def __mempty__() -> Predicate = Predicate(_ => True)
+
+    def __call__(self, x: T.Any) -> bool = self.getPredicate(x)
+
+
+data Comparison(getComparison: (T.Any, T.Any) -> T.Any) from Wrapper:
+    """
+    newtype Comparison a = Comparison {getComparison :: a -> a -> Ordering}
+    -- a Monoid that compares lexicographically (by the first comparison,
+    --  then the second on ties, ...)
+    """
+
+    def __contramap__(self, func: T.Any -> T.Any) -> Comparison =
+        Comparison((x, y) => self.getComparison(func(x), func(y)))
+
+    def __mappend__(self, other: Comparison) -> Comparison =
+        Comparison((x, y) => mappend(self.getComparison(x, y), other.getComparison(x, y)))
+
+    @staticmethod
+    def __mempty__() -> Comparison = Comparison((x, y) => mempty_ordering)
+
+    def __call__(self, x: T.Any, y: T.Any) -> T.Any = self.getComparison(x, y)
+
+
+data Equivalence(getEquivalence: (T.Any, T.Any) -> bool) from Wrapper:
+    """
+    newtype Equivalence a = Equivalence {getEquivalence :: a -> a -> Bool}
+    -- a Monoid under conjunction
+    """
+
+    def __contramap__(self, func: T.Any -> T.Any) -> Equivalence =
+        Equivalence((x, y) => self.getEquivalence(func(x), func(y)))
+
+    def __mappend__(self, other: Equivalence) -> Equivalence =
+        Equivalence((x, y) => self.getEquivalence(x, y) and other.getEquivalence(x, y))
+
+    @staticmethod
+    def __mempty__() -> Equivalence = Equivalence((x, y) => True)
+
+    def __call__(self, x: T.Any, y: T.Any) -> bool = self.getEquivalence(x, y)
+
+
+data Op(getOp: T.Any -> T.Any) from Wrapper:
+    """
+    newtype Op a b = Op {getOp :: b -> a}
+    -- a function, contravariant in its argument
+    """
+    def __contramap__(self, func: T.Any -> T.Any) -> Op = Op(func ..> self.getOp)
+
+    def __mappend__(self, other: Op) -> Op = Op(x => mappend(self.getOp(x), other.getOp(x)))
+
+    @staticmethod
+    def __mempty__() -> Op = Op(_ => mempty)
+
+    def __call__(self, x: T.Any) -> T.Any = self.getOp(x)
+
+
+from prelude.base.types import EQ as _EQ
+mempty_ordering = _EQ()
+
+#: defaultComparison :: Ord a => Comparison a
+defaultComparison: Comparison = Comparison(compare)
+
+#: defaultEquivalence :: Eq a => Equivalence a
+defaultEquivalence: Equivalence = Equivalence((==))
+
+
+def comparisonEquivalence(c: Comparison) -> Equivalence =
+    """
+    comparisonEquivalence :: Comparison a -> Equivalence a
+    """
+    Equivalence((x, y) => c.getComparison(x, y) == mempty_ordering)
+
+
+getPredicate = .getPredicate
+getComparison = .getComparison
+getEquivalence = .getEquivalence
+getOp = .getOp
+
+
+__all__ = [
+    "Contravariant",
+    "contramap",
+    "contramapFlipped",
+    "contramapConst",
+    "_coconut_op_U3e_U24_U3c",
+    "_coconut_op_U3e_U24_U24_U3c",
+    "Predicate",
+    "Comparison",
+    "Equivalence",
+    "Op",
+    "defaultComparison",
+    "defaultEquivalence",
+    "comparisonEquivalence",
+    "getPredicate",
+    "getComparison",
+    "getEquivalence",
+    "getOp",
+]

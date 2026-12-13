@@ -3,10 +3,22 @@ Data.Bits: bitwise operations on integers.
 
 Python ints are arbitrary precision, like Haskell's Integer; operations
 that need a finite size (rotate, finiteBitSize, countLeadingZeros) take
-it as an optional argument, defaulting to 64 bits (Haskell's Int).
+it as an optional argument, defaulting to the size of fixed-width
+integers (Data.Int and Data.Word) and to 64 bits (Haskell's Int) for
+plain ints.
 """
 
+import typing as T
+
 INT_BITS: int = 64
+
+
+def _size(x: int, size: int | None) -> int =
+    (
+        size if size is not None
+        else T.cast(T.Any, x).__bitSize__() if x `hasattr` "__bitSize__"
+        else INT_BITS
+    )
 
 
 operator .&.
@@ -68,30 +80,36 @@ unsafeShiftL = shiftL
 unsafeShiftR = shiftR
 
 
-def rotate(x: int, n: int, size: int = INT_BITS) -> int =
+def rotate(x: int, n: int, size: int | None = None) -> int =
     """
     rotate :: Bits a => a -> Int -> a
     -- rotates the low size bits of x left by n (right for negative n),
-    --  interpreting the result as a signed size-bit integer
+    --  interpreting the result as a signed size-bit integer (or, for
+    --  fixed-width integers, as x's type)
     """
-    _signed(((u << k) | (u >> (size - k))) & mask, size) where:
-        mask = (1 << size) - 1
-        u = x & mask
-        k = n % size
+    _rebuild_int(x, _signed(((u << k) | (u >> (bits - k))) & mask, bits)) where:
+        bits = _size(x, size)
+        mask = (1 << bits) - 1
+        u = int(x) & mask
+        k = n % bits
+
+
+def _rebuild_int(x: int, result: int) -> int =
+    type(x)(result) if x `hasattr` "__bitSize__" else result
 
 
 def _signed(u: int, size: int) -> int =
     u - (1 << size) if u >> (size - 1) else u
 
 
-def rotateL(x: int, n: int, size: int = INT_BITS) -> int =
+def rotateL(x: int, n: int, size: int | None = None) -> int =
     """
     rotateL :: Bits a => a -> Int -> a
     """
     rotate(x, n, size)
 
 
-def rotateR(x: int, n: int, size: int = INT_BITS) -> int =
+def rotateR(x: int, n: int, size: int | None = None) -> int =
     """
     rotateR :: Bits a => a -> Int -> a
     """
@@ -140,31 +158,39 @@ def testBit(x: int, n: int) -> bool =
 def popCount(x: int) -> int =
     """
     popCount :: Bits a => a -> Int
-    -- for negative numbers, -(popCount(-x)), as for Integer
+    -- for negative fixed-width integers, the number of set bits in their
+    --  two's complement representation; for other negative numbers,
+    --  -(popCount(-x)), as for Integer
     """
-    bin(x).count("1") if x >= 0 else -bin(-x).count("1")
+    (
+        bin(int(x)).count("1") if x >= 0
+        else bin(int(x) & ((1 << _size(x, None)) - 1)).count("1") if x `hasattr` "__bitSize__"
+        else -bin(-int(x)).count("1")
+    )
 
 
-def finiteBitSize(x: int, size: int = INT_BITS) -> int =
+def finiteBitSize(x: int, size: int | None = None) -> int =
     """
     finiteBitSize :: FiniteBits b => b -> Int
     """
-    size
+    _size(x, size)
 
 
-def countLeadingZeros(x: int, size: int = INT_BITS) -> int =
+def countLeadingZeros(x: int, size: int | None = None) -> int =
     """
     countLeadingZeros :: FiniteBits b => b -> Int
     """
-    size - (x & ((1 << size) - 1)).bit_length()
+    bits - (int(x) & ((1 << bits) - 1)).bit_length() where:
+        bits = _size(x, size)
 
 
-def countTrailingZeros(x: int, size: int = INT_BITS) -> int =
+def countTrailingZeros(x: int, size: int | None = None) -> int =
     """
     countTrailingZeros :: FiniteBits b => b -> Int
     """
-    size if u == 0 else (u & -u).bit_length() - 1 where:
-        u = x & ((1 << size) - 1)
+    bits if u == 0 else (u & -u).bit_length() - 1 where:
+        bits = _size(x, size)
+        u = int(x) & ((1 << bits) - 1)
 
 
 __all__ = [

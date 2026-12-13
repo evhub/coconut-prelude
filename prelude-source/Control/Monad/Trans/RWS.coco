@@ -1,0 +1,189 @@
+"""
+Control.Monad.Trans.RWS: the RWST monad transformer, which combines
+ReaderT, WriterT, and StateT over an inner monad.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, bind, liftIO, asTypeOf, mappend, mempty, Pure
+from prelude.base.trampoline import Bind
+
+
+data RWST(action):
+    """
+    newtype RWST r w s m a = RWST {runRWST :: r -> s -> m (a, s, w)}
+    -- RWST(func) wraps a function from an environment and a state to an
+    --  inner monadic (result, new state, output) triple; binds are run by
+    --  a loop, so long chains of binds run in constant stack space when
+    --  the inner monad is pure or stack-safe itself
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> RWST = RWST((r, s) => pure((x, s, mempty)))
+
+    def __fmap__(self, func: T.Any) -> RWST =
+        self.__bind__(a => RWST((r, s) => pure((func(a), s, mempty))))
+
+    def __bind__(self, func: T.Any) -> RWST = RWST(Bind(self, func))
+
+    @staticmethod
+    def __fail__(msg: str) -> RWST =
+        from prelude.base.classes import fail
+        RWST((r, s) => fail(msg))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> RWST = RWST((r, s) => fmap(a => (a, s, mempty), m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> RWST = RWST.__lift__(liftIO(io))
+
+    def __repr__(self) -> str = "<RWST>"
+
+
+_nullRWST: RWST = RWST((r, s) => pure((None, s, mempty)))
+
+
+def asRWST(m: T.Any) -> RWST =
+    """
+    asRWST :: RWST r w s m a -> RWST r w s m a
+    -- resolves placeholders like pure(x) and lift(m) to RWST
+    """
+    m `asTypeOf` _nullRWST
+
+
+def _run(m: RWST, r: T.Any, s: T.Any, w: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:
+    match Bind(inner, cont) in m.action:
+        return _run(asRWST(inner), r, s, w, (cont, conts))
+    result = m.action(r, s)
+    if not conts:
+        return fmap((def ((a, s2, w2)) => (a, s2, mappend(w, w2))), result)
+    next_cont, rest = conts
+    match Pure((a, new_s, new_w)) in result:
+        return _run(asRWST(next_cont(a)), r, new_s, mappend(w, new_w), rest)
+    return result `bind` (def ((a2, s3, w3)) => _run(asRWST(next_cont(a2)), r, s3, mappend(w, w3), rest))
+
+
+def runRWST(m: T.Any, r: T.Any, s: T.Any) -> T.Any =
+    """
+    runRWST :: (Monoid w, Monad m) => RWST r w s m a -> r -> s -> m (a, s, w)
+    """
+    _run(asRWST(m), r, s, mempty, ())
+
+
+def evalRWST(m: T.Any, r: T.Any, s: T.Any) -> T.Any =
+    """
+    evalRWST :: (Monoid w, Monad m) => RWST r w s m a -> r -> s -> m (a, w)
+    """
+    fmap((def ((a, _, w)) => (a, w)), runRWST(m, r, s))
+
+
+def execRWST(m: T.Any, r: T.Any, s: T.Any) -> T.Any =
+    """
+    execRWST :: (Monoid w, Monad m) => RWST r w s m a -> r -> s -> m (s, w)
+    """
+    fmap((def ((_, s2, w)) => (s2, w)), runRWST(m, r, s))
+
+
+def rws(func: (T.Any, T.Any) -> (T.Any; T.Any; T.Any)) -> RWST =
+    """
+    rws :: (Monoid w, Monad m) => (r -> s -> (a, s, w)) -> RWST r w s m a
+    """
+    RWST((r, s) => pure(func(r, s)))
+
+
+# Reader operations:
+
+#: ask :: (Monoid w, Monad m) => RWST r w s m r
+ask: RWST = RWST((r, s) => pure((r, s, mempty)))
+
+
+def asks(func: T.Any -> T.Any) -> RWST =
+    """
+    asks :: (Monoid w, Monad m) => (r -> a) -> RWST r w s m a
+    """
+    RWST((r, s) => pure((func(r), s, mempty)))
+
+
+def local(func: T.Any -> T.Any, m: T.Any) -> RWST =
+    """
+    local :: (r -> r) -> RWST r w s m a -> RWST r w s m a
+    """
+    RWST((r, s) => runRWST(m, func(r), s))
+
+
+# Writer operations:
+
+
+def tell(w: T.Any) -> RWST =
+    """
+    tell :: Monad m => w -> RWST r w s m ()
+    """
+    RWST((r, s) => pure(((), s, w)))
+
+
+def listen(m: T.Any) -> RWST =
+    """
+    listen :: Monad m => RWST r w s m a -> RWST r w s m (a, w)
+    """
+    RWST((r, s) => fmap((def ((a, s2, w)) => ((a, w), s2, w)), runRWST(m, r, s)))
+
+
+def censor(func: T.Any -> T.Any, m: T.Any) -> RWST =
+    """
+    censor :: Monad m => (w -> w) -> RWST r w s m a -> RWST r w s m a
+    """
+    RWST((r, s) => fmap((def ((a, s2, w)) => (a, s2, func(w))), runRWST(m, r, s)))
+
+
+# State operations:
+
+#: get :: (Monoid w, Monad m) => RWST r w s m s
+get: RWST = RWST((r, s) => pure((s, s, mempty)))
+
+
+def put(s: T.Any) -> RWST =
+    """
+    put :: (Monoid w, Monad m) => s -> RWST r w s m ()
+    """
+    RWST((r, _) => pure(((), s, mempty)))
+
+
+def modify(func: T.Any -> T.Any) -> RWST =
+    """
+    modify :: (Monoid w, Monad m) => (s -> s) -> RWST r w s m ()
+    """
+    RWST((r, s) => pure(((), func(s), mempty)))
+
+
+def gets(func: T.Any -> T.Any) -> RWST =
+    """
+    gets :: (Monoid w, Monad m) => (s -> a) -> RWST r w s m a
+    """
+    RWST((r, s) => pure((func(s), s, mempty)))
+
+
+def state(func: T.Any -> (T.Any; T.Any)) -> RWST =
+    """
+    state :: (Monoid w, Monad m) => (s -> (a, s)) -> RWST r w s m a
+    """
+    RWST((r, s) => (func(s) |> (def ((a, s2)) => pure((a, s2, mempty)))))
+
+
+__all__ = [
+    "RWST",
+    "asRWST",
+    "runRWST",
+    "evalRWST",
+    "execRWST",
+    "rws",
+    "ask",
+    "asks",
+    "local",
+    "tell",
+    "listen",
+    "censor",
+    "get",
+    "put",
+    "modify",
+    "gets",
+    "state",
+]

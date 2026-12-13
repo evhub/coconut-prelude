@@ -79,20 +79,32 @@ unIO(main)
 | `prelude.Data.List` | All of Data.List: `sortOn`, `groupBy`, `permutations`, `subsequences`, `transpose`, `isInfixOf`, `nub`, `zipWith3`, … |
 | `prelude.Data.Maybe`, `.Either`, `.Tuple`, `.Bool`, `.Function`, `.Ord` | `fromMaybe`, `catMaybes`, `partitionEithers`, `on`, `fix`, `comparing`, `Down`, `clamp`, `bool_`, … |
 | `prelude.Data.Monoid`, `.Semigroup` | `Sum`, `Product`, `Min`, `Max`, `Any`, `All`, `First`, `Last`, `Endo`, `Dual`, `Ap`, `Alt` |
-| `prelude.Data.Functor` (`.Identity`, `.Const`, `.Compose`) | Functor utilities and the standard functors |
+| `prelude.Data.Functor` (`.Identity`, `.Const`, `.Compose`, `.Product`, `.Sum`) | Functor utilities and the standard functors |
+| `prelude.Data.Functor.Contravariant` | `contramap`, `>$<`, `Predicate`, `Comparison`, `Equivalence`, `Op` |
+| `prelude.Data.Bifunctor`, `.Bifoldable`, `.Bitraversable` | `bimap`, `first`, `second`, `bifoldMap`, `bitraverse`, … over `Either`, tuples, and `Const` |
 | `prelude.Data.Foldable`, `.Traversable` | The Foldable and Traversable classes |
 | `prelude.Data.Char`, `.String` | Character classification (with Haskell's semantics), `GeneralCategory`, `digitToInt`, … |
+| `prelude.Data.Int`, `.Word` | Fixed-width integers (`Int8`…`Int64`, `Word`, `Word8`…`Word64`) that wrap on overflow |
 | `prelude.Data.Ratio`, `.Complex`, `.Bits` | `approxRational`, `mkPolar`, `.&.`, `.\|.`, `popCount`, `rotate`, … |
-| `prelude.Data.IORef`, `.Void` | Mutable references in IO; the uninhabited type |
+| `prelude.Data.IORef`, `.Void`, `.Unique`, `.Proxy` | Mutable references in IO; the uninhabited type; unique identifiers; proxies |
+| `prelude.Data.Ix` | `range_`, `index`, `inRange`, `rangeSize` (including tuple indices) |
 | `prelude.Data.Map`, `.Set` | Persistent (non-mutating) maps and sets backed by `dict`s and `frozenset`s |
 | `prelude.Data.List.NonEmpty` | Non-empty lists |
+| `prelude.Control.Monad.Zip` | `mzip`, `mzipWith`, `munzip` |
 | `prelude.Control.Monad` | `when`, `unless`, `forever`, `replicateM`, `filterM`, `foldM`, `zipWithM`, `mfilter`, `liftM3`, … |
-| `prelude.Control.Monad.State`, `.Reader`, `.Writer` | The standard effect monads (State and Reader are stack-safe) |
+| `prelude.Control.Monad.State`, `.Reader`, `.Writer`, `.RWS` | The standard effect monads (State, Reader, and RWS are stack-safe) |
+| `prelude.Control.Monad.Trans.State`, `.Reader`, `.Writer`, `.RWS`, `.Maybe`, `.Except` | Stack-safe monad transformers (`StateT`, `ReaderT`, `WriterT`, `RWST`, `MaybeT`, `ExceptT`) with `lift` and `liftIO` (`Control.Monad.Trans`, `Control.Monad.IO.Class`) |
+| `prelude.Control.Monad.ST`, `prelude.Data.STRef` | `runST` and local mutable references |
+| `prelude.Control.Concurrent` (`.MVar`, `.Chan`) | `forkIO`, `threadDelay`, `MVar`s, and `Chan`s on Python threads |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
 | `prelude.Control.Exception` | `catch`, `handle`, `try_`, `bracket`, `finally_`, `throwIO`, `evaluate`, … |
 | `prelude.Control.Arrow` | `first`, `second`, `***`, `&&&`, `+++`, `\|\|\|` on functions |
 | `prelude.Text.Read`, `.Show`, `.Printf` | `readMaybe`, `readEither`, Haskell-compatible `printf` |
+| `prelude.Text.ParserCombinators.ReadP` | Parallel parser combinators: `munch`, `sepBy`, `chainl1`, `between`, `+++`, `<++`, `manyTill`, … |
+| `prelude.Debug.Trace` | `trace`, `traceShow`, `traceShowId`, `traceM`, … |
+| `prelude.Data.Fixed` | `mod_` (`mod'`), `div_` (`div'`), `divMod_`, `showFixed` |
 | `prelude.System.IO`, `.Exit`, `.Environment` | Handles, `withFile`, `hGetLine`, `exitWith`, `getArgs`, `lookupEnv`, … |
+| `prelude.System.Timeout`, `.IO.Unsafe` | `timeout`; `unsafePerformIO` |
 | `prelude.Numeric` | `showHex`, `showFFloat`, `showEFloat`, `readHex`, `floatToDigits`, … (formatting exactly as GHC does) |
 
 Every function has a docstring with its Haskell type signature; use `help(...)`.
@@ -196,3 +208,5 @@ make watch    # recompile on changes
 - `enumFromThen` is infinite for integers, as in Haskell.
 - `reverse` returns a list (or a `str` for `str`s).
 - `show` and `read` now produce and accept Haskell syntax.
+
+New in 0.3.0: most of Haskell's `base` (see the modules table above), including `Data.Map`/`Data.Set`, monad transformers, `ReadP`, `Numeric`, `Text.Printf`, `Control.Exception`, and `Control.Concurrent`.

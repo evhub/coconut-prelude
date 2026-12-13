@@ -1,0 +1,24 @@
+"""
+Control.Monad.Trans.Class: the MonadTrans class.
+"""
+
+import typing as T
+
+from prelude.base.classes import \lift  # NOQA (re-exported)
+from prelude.base.classes import bot
+
+
+class MonadTrans(T.Protocol):
+    """
+    class MonadTrans t where
+        lift :: Monad m => m a -> t m a
+    -- implemented by the static __lift__ method
+    """
+    @staticmethod
+    def __lift__(m: T.Any) -> T.Any = bot
+
+
+__all__ = [
+    "MonadTrans",
+    "lift",
+]

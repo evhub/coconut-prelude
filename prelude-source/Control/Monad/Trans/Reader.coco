@@ -1,0 +1,119 @@
+"""
+Control.Monad.Trans.Reader: the ReaderT monad transformer, which adds a
+read-only environment to an inner monad.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure, bind, liftIO, asTypeOf, empty, alt, Pure
+from prelude.base.trampoline import Bind
+
+
+data ReaderT(action):
+    """
+    newtype ReaderT r m a = ReaderT {runReaderT :: r -> m a}
+    -- binds are run by a loop, so long chains of binds run in constant
+    --  stack space when the inner monad is pure or stack-safe itself
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> ReaderT = ReaderT(_ => pure(x))
+
+    def __fmap__(self, func: T.Any) -> ReaderT = self.__bind__(a => ReaderT(_ => pure(func(a))))
+
+    def __bind__(self, func: T.Any) -> ReaderT = ReaderT(Bind(self, func))
+
+    @staticmethod
+    def __fail__(msg: str) -> ReaderT =
+        from prelude.base.classes import fail
+        ReaderT(_ => fail(msg))
+
+    @staticmethod
+    def __empty__() -> ReaderT = ReaderT(_ => empty)
+
+    def __alt__(self, other: ReaderT) -> ReaderT = ReaderT(r => alt(runReaderT(self, r), runReaderT(other, r)))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> ReaderT = ReaderT(_ => m)
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> ReaderT = ReaderT.__lift__(liftIO(io))
+
+    def __repr__(self) -> str = "<ReaderT>"
+
+
+_nullReaderT: ReaderT = ReaderT(_ => pure(None))
+
+
+def asReaderT(m: T.Any) -> ReaderT =
+    """
+    asReaderT :: ReaderT r m a -> ReaderT r m a
+    -- resolves placeholders like pure(x) and lift(m) to ReaderT
+    """
+    m `asTypeOf` _nullReaderT
+
+
+def _run(m: ReaderT, env: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:
+    match Bind(inner, cont) in m.action:
+        return _run(asReaderT(inner), env, (cont, conts))
+    result = m.action(env)
+    if not conts:
+        return result
+    next_cont, rest = conts
+    match Pure(a) in result:
+        return _run(asReaderT(next_cont(a)), env, rest)
+    return result `bind` (a => _run(asReaderT(next_cont(a)), env, rest))
+
+
+def runReaderT(m: T.Any, env: T.Any) -> T.Any =
+    """
+    runReaderT :: ReaderT r m a -> r -> m a
+    """
+    _run(asReaderT(m), env, ())
+
+
+def reader(func: T.Any -> T.Any) -> ReaderT =
+    """
+    reader :: Monad m => (r -> a) -> ReaderT r m a
+    """
+    ReaderT(r => pure(func(r)))
+
+
+#: ask :: Monad m => ReaderT r m r
+ask: ReaderT = ReaderT(r => pure(r))
+
+
+def asks(func: T.Any -> T.Any) -> ReaderT =
+    """
+    asks :: Monad m => (r -> a) -> ReaderT r m a
+    """
+    reader(func)
+
+
+def local(func: T.Any -> T.Any, m: T.Any) -> ReaderT =
+    """
+    local :: (r -> r) -> ReaderT r m a -> ReaderT r m a
+    """
+    ReaderT(r => runReaderT(m, func(r)))
+
+
+withReaderT = local
+
+
+def mapReaderT(func: T.Any -> T.Any, m: T.Any) -> ReaderT =
+    """
+    mapReaderT :: (m a -> n b) -> ReaderT r m a -> ReaderT r n b
+    """
+    ReaderT(r => func(runReaderT(m, r)))
+
+
+__all__ = [
+    "ReaderT",
+    "asReaderT",
+    "runReaderT",
+    "reader",
+    "ask",
+    "asks",
+    "local",
+    "withReaderT",
+    "mapReaderT",
+]

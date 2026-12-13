@@ -1,0 +1,42 @@
+"""
+Data.Unique: unique, ordered identifiers.
+"""
+
+import itertools as _itertools
+import threading as _threading
+
+from prelude.base.io import IO
+
+
+_lock = _threading.Lock()
+_counter = _itertools.count()
+
+
+data Unique(n: int):
+    """
+    data Unique
+    -- each call to newUnique gives a new Unique, ordered by creation
+    """
+
+
+def _new() -> Unique:
+    with _lock:
+        return Unique(next(_counter))
+
+
+#: newUnique :: IO Unique
+newUnique: IO = IO(_new)
+
+
+def hashUnique(u: Unique) -> int =
+    """
+    hashUnique :: Unique -> Int
+    """
+    u.n
+
+
+__all__ = [
+    "Unique",
+    "newUnique",
+    "hashUnique",
+]

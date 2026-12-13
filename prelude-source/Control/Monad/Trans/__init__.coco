@@ -1,0 +1,18 @@
+"""
+Control.Monad.Trans: monad transformers (as in Haskell's transformers
+package). See Control.Monad.Trans.Maybe, .Except, .State, .Reader, and
+.Writer; lift is in Control.Monad.Trans.Class and liftIO in
+Control.Monad.IO.Class.
+
+Monad transformers add an effect to an inner monad (e.g. StateT over IO).
+Their pure, lift, and liftIO are placeholders until they're combined with
+(or run as) a concrete transformer, just like pure(x) in plain monads.
+"""
+
+from prelude.base.classes import \lift, liftIO  # NOQA (re-exported)
+
+
+__all__ = [
+    "lift",
+    "liftIO",
+]

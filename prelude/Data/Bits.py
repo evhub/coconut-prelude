@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x51045f0
+# __coconut_hash__ = 0xaeaf7157
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from Bits.coco by the Coconut compiler; edit that file rather than this one.
@@ -11,7 +11,9 @@ Data.Bits: bitwise operations on integers.
 
 Python ints are arbitrary precision, like Haskell's Integer; operations
 that need a finite size (rotate, finiteBitSize, countLeadingZeros) take
-it as an optional argument, defaulting to 64 bits (Haskell's Int).
+it as an optional argument, defaulting to the size of fixed-width
+integers (Data.Int and Data.Word) and to 64 bits (Haskell's Int) for
+plain ints.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -67,211 +69,240 @@ else:
 
 
 
-INT_BITS: int = 64  #9 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #9 (line in Coconut source)
+if TYPE_CHECKING:  #11 (line in Coconut source)
+    import typing as T  #11 (line in Coconut source)
+else:  #11 (line in Coconut source)
+    try:  #11 (line in Coconut source)
+        T = _coconut.typing  #11 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #11 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #11 (line in Coconut source)
+
+INT_BITS: int = 64  #13 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #13 (line in Coconut source)
+
+
+def _size(x: int, size: _coconut.typing.Union[int, None]) -> int:  #16 (line in Coconut source)
+    return (size if size is not None else T.cast(T.Any, x).__bitSize__() if (hasattr)(x, "__bitSize__") else INT_BITS)  #17 (line in Coconut source)
 
 
 
-def _coconut_op_U2e_U26_U2e(x: int, y: int) -> int:  #15 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_size)  #26 (line in Coconut source)
+
+def _coconut_op_U2e_U26_U2e(x: int, y: int) -> int:  #27 (line in Coconut source)
     """
     (.&.) :: Bits a => a -> a -> a
     -- bitwise and (Python's &)
-    """  #19 (line in Coconut source)
-    return x & y  #20 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    return x & y  #32 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U26_U2e)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U26_U2e)  #33 (line in Coconut source)
 
-def _coconut_op_U2e_U7c_U2e(x: int, y: int) -> int:  #22 (line in Coconut source)
+def _coconut_op_U2e_U7c_U2e(x: int, y: int) -> int:  #34 (line in Coconut source)
     """
     (.|.) :: Bits a => a -> a -> a
     -- bitwise or (Python's |)
-    """  #26 (line in Coconut source)
-    return x | y  #27 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    return x | y  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U7c_U2e)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U7c_U2e)  #41 (line in Coconut source)
 
-def xor(x: int, y: int) -> int:  #30 (line in Coconut source)
+def xor(x: int, y: int) -> int:  #42 (line in Coconut source)
     """
     xor :: Bits a => a -> a -> a
-    """  #33 (line in Coconut source)
-    return x ^ y  #34 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return x ^ y  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(xor)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(xor)  #48 (line in Coconut source)
 
-def complement(x: int) -> int:  #37 (line in Coconut source)
+def complement(x: int) -> int:  #49 (line in Coconut source)
     """
     complement :: Bits a => a -> a
-    """  #40 (line in Coconut source)
-    return ~x  #41 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return ~x  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(complement)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(complement)  #55 (line in Coconut source)
 
-def shift(x: int, n: int) -> int:  #44 (line in Coconut source)
+def shift(x: int, n: int) -> int:  #56 (line in Coconut source)
     """
     shift :: Bits a => a -> Int -> a
     -- shifts left for positive n and right for negative n
-    """  #48 (line in Coconut source)
-    return x << n if n >= 0 else x >> -n  #49 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return x << n if n >= 0 else x >> -n  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shift)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shift)  #63 (line in Coconut source)
 
-def shiftL(x: int, n: int) -> int:  #52 (line in Coconut source)
+def shiftL(x: int, n: int) -> int:  #64 (line in Coconut source)
     """
     shiftL :: Bits a => a -> Int -> a
-    """  #55 (line in Coconut source)
-    return x << n  #56 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    return x << n  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shiftL)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shiftL)  #70 (line in Coconut source)
 
-def shiftR(x: int, n: int) -> int:  #59 (line in Coconut source)
+def shiftR(x: int, n: int) -> int:  #71 (line in Coconut source)
     """
     shiftR :: Bits a => a -> Int -> a
     -- arithmetic shift (preserves the sign)
-    """  #63 (line in Coconut source)
-    return x >> n  #64 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return x >> n  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shiftR)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shiftR)  #78 (line in Coconut source)
 
-unsafeShiftL = shiftL  #67 (line in Coconut source)
-unsafeShiftR = shiftR  #68 (line in Coconut source)
+unsafeShiftL = shiftL  #79 (line in Coconut source)
+unsafeShiftR = shiftR  #80 (line in Coconut source)
 
 
-def rotate(x: int, n: int, size: int=INT_BITS) -> int:  #71 (line in Coconut source)
+def rotate(x: int, n: int, size: _coconut.typing.Union[int, None]=None) -> int:  #83 (line in Coconut source)
     """
     rotate :: Bits a => a -> Int -> a
     -- rotates the low size bits of x left by n (right for negative n),
-    --  interpreting the result as a signed size-bit integer
-    """  #76 (line in Coconut source)
-    _coconut_where_mask_0 = (1 << size) - 1  #78 (line in Coconut source)
-    _coconut_where_u_0 = x & _coconut_where_mask_0  #79 (line in Coconut source)
-    _coconut_where_k_0 = n % size  #80 (line in Coconut source)
+    --  interpreting the result as a signed size-bit integer (or, for
+    --  fixed-width integers, as x's type)
+    """  #89 (line in Coconut source)
+    _coconut_where_bits_0 = _size(x, size)  #91 (line in Coconut source)
+    _coconut_where_mask_0 = (1 << _coconut_where_bits_0) - 1  #92 (line in Coconut source)
+    _coconut_where_u_0 = int(x) & _coconut_where_mask_0  #93 (line in Coconut source)
+    _coconut_where_k_0 = n % _coconut_where_bits_0  #94 (line in Coconut source)
 
 
-    return _signed(((_coconut_where_u_0 << _coconut_where_k_0) | (_coconut_where_u_0 >> (size - _coconut_where_k_0))) & _coconut_where_mask_0, size)  #77 (line in Coconut source)
+    return _rebuild_int(x, _signed(((_coconut_where_u_0 << _coconut_where_k_0) | (_coconut_where_u_0 >> (_coconut_where_bits_0 - _coconut_where_k_0))) & _coconut_where_mask_0, _coconut_where_bits_0))  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotate)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotate)  #89 (line in Coconut source)
 
-def _signed(u: int, size: int) -> int:  #83 (line in Coconut source)
-    return u - (1 << size) if u >> (size - 1) else u  #84 (line in Coconut source)
+def _rebuild_int(x: int, result: int) -> int:  #97 (line in Coconut source)
+    return type(x)(result) if (hasattr)(x, "__bitSize__") else result  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_signed)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rebuild_int)  #100 (line in Coconut source)
 
-@_coconut_tco  #87 (line in Coconut source)
-def rotateL(x: int, n: int, size: int=INT_BITS) -> int:  #87 (line in Coconut source)
+def _signed(u: int, size: int) -> int:  #101 (line in Coconut source)
+    return u - (1 << size) if u >> (size - 1) else u  #102 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_signed)  #104 (line in Coconut source)
+
+@_coconut_tco  #105 (line in Coconut source)
+def rotateL(x: int, n: int, size: _coconut.typing.Union[int, None]=None) -> int:  #105 (line in Coconut source)
     """
     rotateL :: Bits a => a -> Int -> a
-    """  #90 (line in Coconut source)
-    return _coconut_tail_call(rotate, x, n, size)  #91 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call(rotate, x, n, size)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateL)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateL)  #111 (line in Coconut source)
 
-@_coconut_tco  #94 (line in Coconut source)
-def rotateR(x: int, n: int, size: int=INT_BITS) -> int:  #94 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def rotateR(x: int, n: int, size: _coconut.typing.Union[int, None]=None) -> int:  #112 (line in Coconut source)
     """
     rotateR :: Bits a => a -> Int -> a
-    """  #97 (line in Coconut source)
-    return _coconut_tail_call(rotate, x, -n, size)  #98 (line in Coconut source)
+    """  #115 (line in Coconut source)
+    return _coconut_tail_call(rotate, x, -n, size)  #116 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateR)  #: zeroBits :: Bits a => a  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateR)  #: zeroBits :: Bits a => a  #119 (line in Coconut source)
 
-zeroBits: int = 0  #102 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #102 (line in Coconut source)
+zeroBits: int = 0  #120 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #120 (line in Coconut source)
 
 
-def bit(n: int) -> int:  #105 (line in Coconut source)
+def bit(n: int) -> int:  #123 (line in Coconut source)
     """
     bit :: Bits a => Int -> a
-    """  #108 (line in Coconut source)
-    return 1 << n  #109 (line in Coconut source)
+    """  #126 (line in Coconut source)
+    return 1 << n  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bit)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bit)  #129 (line in Coconut source)
 
-def setBit(x: int, n: int) -> int:  #112 (line in Coconut source)
+def setBit(x: int, n: int) -> int:  #130 (line in Coconut source)
     """
     setBit :: Bits a => a -> Int -> a
-    """  #115 (line in Coconut source)
-    return x | bit(n)  #116 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    return x | bit(n)  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setBit)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setBit)  #136 (line in Coconut source)
 
-def clearBit(x: int, n: int) -> int:  #119 (line in Coconut source)
+def clearBit(x: int, n: int) -> int:  #137 (line in Coconut source)
     """
     clearBit :: Bits a => a -> Int -> a
-    """  #122 (line in Coconut source)
-    return x & ~bit(n)  #123 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return x & ~bit(n)  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(clearBit)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(clearBit)  #143 (line in Coconut source)
 
-def complementBit(x: int, n: int) -> int:  #126 (line in Coconut source)
+def complementBit(x: int, n: int) -> int:  #144 (line in Coconut source)
     """
     complementBit :: Bits a => a -> Int -> a
-    """  #129 (line in Coconut source)
-    return x ^ bit(n)  #130 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return x ^ bit(n)  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(complementBit)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(complementBit)  #150 (line in Coconut source)
 
-def testBit(x: int, n: int) -> bool:  #133 (line in Coconut source)
+def testBit(x: int, n: int) -> bool:  #151 (line in Coconut source)
     """
     testBit :: Bits a => a -> Int -> Bool
-    """  #136 (line in Coconut source)
-    return (x >> n) & 1 == 1  #137 (line in Coconut source)
+    """  #154 (line in Coconut source)
+    return (x >> n) & 1 == 1  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(testBit)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(testBit)  #157 (line in Coconut source)
 
-def popCount(x: int) -> int:  #140 (line in Coconut source)
+def popCount(x: int) -> int:  #158 (line in Coconut source)
     """
     popCount :: Bits a => a -> Int
-    -- for negative numbers, -(popCount(-x)), as for Integer
-    """  #144 (line in Coconut source)
-    return bin(x).count("1") if x >= 0 else -bin(-x).count("1")  #145 (line in Coconut source)
+    -- for negative fixed-width integers, the number of set bits in their
+    --  two's complement representation; for other negative numbers,
+    --  -(popCount(-x)), as for Integer
+    """  #164 (line in Coconut source)
+    return (bin(int(x)).count("1") if x >= 0 else bin(int(x) & ((1 << _size(x, None)) - 1)).count("1") if (hasattr)(x, "__bitSize__") else -bin(-int(x)).count("1"))  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(popCount)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(popCount)  #171 (line in Coconut source)
 
-def finiteBitSize(x: int, size: int=INT_BITS) -> int:  #148 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
+def finiteBitSize(x: int, size: _coconut.typing.Union[int, None]=None) -> int:  #172 (line in Coconut source)
     """
     finiteBitSize :: FiniteBits b => b -> Int
-    """  #151 (line in Coconut source)
-    return size  #152 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return _coconut_tail_call(_size, x, size)  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(finiteBitSize)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(finiteBitSize)  #178 (line in Coconut source)
 
-def countLeadingZeros(x: int, size: int=INT_BITS) -> int:  #155 (line in Coconut source)
+def countLeadingZeros(x: int, size: _coconut.typing.Union[int, None]=None) -> int:  #179 (line in Coconut source)
     """
     countLeadingZeros :: FiniteBits b => b -> Int
-    """  #158 (line in Coconut source)
-    return size - (x & ((1 << size) - 1)).bit_length()  #159 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    _coconut_where_bits_1 = _size(x, size)  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(countLeadingZeros)  #161 (line in Coconut source)
+    return _coconut_where_bits_1 - (int(x) & ((1 << _coconut_where_bits_1) - 1)).bit_length()  #183 (line in Coconut source)
 
-def countTrailingZeros(x: int, size: int=INT_BITS) -> int:  #162 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(countLeadingZeros)  #182 (line in Coconut source)
+
+def countTrailingZeros(x: int, size: _coconut.typing.Union[int, None]=None) -> int:  #187 (line in Coconut source)
     """
     countTrailingZeros :: FiniteBits b => b -> Int
-    """  #165 (line in Coconut source)
-    _coconut_where_u_1 = x & ((1 << size) - 1)  #167 (line in Coconut source)
+    """  #190 (line in Coconut source)
+    _coconut_where_bits_2 = _size(x, size)  #192 (line in Coconut source)
+    _coconut_where_u_1 = int(x) & ((1 << _coconut_where_bits_2) - 1)  #193 (line in Coconut source)
 
 
-    return size if _coconut_where_u_1 == 0 else (_coconut_where_u_1 & -_coconut_where_u_1).bit_length() - 1  #166 (line in Coconut source)
+    return _coconut_where_bits_2 if _coconut_where_u_1 == 0 else (_coconut_where_u_1 & -_coconut_where_u_1).bit_length() - 1  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(countTrailingZeros)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(countTrailingZeros)  #190 (line in Coconut source)
 
-__all__ = ["_coconut_op_U2e_U26_U2e", "_coconut_op_U2e_U7c_U2e", "xor", "complement", "shift", "shiftL", "shiftR", "unsafeShiftL", "unsafeShiftR", "rotate", "rotateL", "rotateR", "zeroBits", "bit", "setBit", "clearBit", "complementBit", "testBit", "popCount", "finiteBitSize", "countLeadingZeros", "countTrailingZeros"]  #170 (line in Coconut source)
+__all__ = ["_coconut_op_U2e_U26_U2e", "_coconut_op_U2e_U7c_U2e", "xor", "complement", "shift", "shiftL", "shiftR", "unsafeShiftL", "unsafeShiftR", "rotate", "rotateL", "rotateR", "zeroBits", "bit", "setBit", "clearBit", "complementBit", "testBit", "popCount", "finiteBitSize", "countLeadingZeros", "countTrailingZeros"]  #196 (line in Coconut source)

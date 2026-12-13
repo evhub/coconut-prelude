@@ -1,0 +1,24 @@
+"""
+Control.Monad.IO.Class: the MonadIO class, for monads that can run IO.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO, bot  # NOQA (re-exported)
+
+
+class MonadIO(T.Protocol):
+    """
+    class Monad m => MonadIO m where
+        liftIO :: IO a -> m a
+    -- implemented by the static __liftIO__ method (IO and all the monad
+    --  transformers in Control.Monad.Trans have it)
+    """
+    @staticmethod
+    def __liftIO__(io: T.Any) -> T.Any = bot
+
+
+__all__ = [
+    "MonadIO",
+    "liftIO",
+]

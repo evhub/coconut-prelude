@@ -58,8 +58,10 @@ prelude-source/
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
 │   └── operators.coco       # custom operator definitions
 ├── Data/                    # Data.List (package, with NonEmpty), Maybe, Either, Monoid, Map, Set, Char, …
-├── Control/                 # Control.Monad (+ State, Reader, Writer), Applicative, Exception, Arrow
-├── Text/                    # Read, Show, Printf
+├── Control/                 # Control.Monad (+ State, Reader, Writer, Trans.*, IO.Class, ST),
+│                            #   Applicative, Exception, Arrow, Concurrent
+├── Text/                    # Read, Show, Printf, ParserCombinators.ReadP
+├── Debug/                   # Debug.Trace
 ├── System/                  # IO, Exit, Environment
 ├── Numeric.coco
 └── tests/                   # pytest tests (test_*.coco)
@@ -70,7 +72,7 @@ prelude-source/
 - **Type classes are dunder methods** (`__fmap__`, `__pure__`, `__ap__`, `__bind__`/`__join__`, `__fail__`, `__mappend__`, `__mempty__`, `__empty__`, `__alt__`, `__toList__`, `__traverse__`, `__show__`/`__showsPrec__`, `__fromEnum__`/`__toEnum__`, `__minBound__`/`__maxBound__`). The generic functions in `base/` check for these first, then fall back to default instances for Python's built-in types. Static methods like `__pure__` are called on an example value.
 - **Return-type polymorphism** uses placeholder values (`Pure`, `Fail`, `Mempty`, `Empty`, all subclasses of `Polymorphic`), resolved against a concrete value with `asTypeOf`.
 - **Sum types** are `case data` (generic where appropriate) so pyright checks exhaustiveness. `deriving(...)` in `util.coco` adds Ord/Enum/Bounded/Read.
-- **Effects** (`IO`, `State`, `Reader`) wrap either a primitive or a `Bind` node, and run through `trampoline.drive`, which relies on Coconut's TCO for stack safety.
+- **Effects** (`IO`, `State`, `Reader`) wrap either a primitive or a `Bind` node, and run through `trampoline.drive`, which relies on Coconut's TCO for stack safety. The monad transformers (`Control/Monad/Trans/`) also build `Bind` nodes, which their tail-recursive `_run` loops unwind; `lift(m)`/`liftIO(io)` return `Lift`/`LiftIO` placeholders resolved by the transformer they're bound into.
 - **Containers**: lists, tuples, and strs are Haskell lists (`rebuild` keeps the input's type); dicts are `Data.Map` (Functor/Foldable/Traversable over values) and frozensets are `Data.Set`. Data.Map and Data.Set functions never mutate their inputs.
 
 ### Haskell to Python Name Mappings

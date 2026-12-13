@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x52beed46
+
+# Compiled with Coconut version 3.3.1-post_dev3
+# This file was compiled from Fixed.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Data.Fixed: generalized div and mod (for any Real numbers), and
+fixed-precision decimal numbers.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.3.1-post_dev3', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    if _coconut_cached__coconut__ is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_cached__coconut__
+        del _coconut_sys.modules['__coconut__']
+    _coconut_sys.path.insert(0, _coconut_file_dir)
+    _coconut_pop_path = True
+    _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+    if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+        _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+        import __coconut__ as _coconut__coconut__
+        _coconut__coconut__.__name__ = _coconut_full_module_name
+        for _coconut_v in vars(_coconut__coconut__).values():
+            if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                try:
+                    _coconut_v.__module__ = _coconut_full_module_name
+                except AttributeError:
+                    _coconut_v_type = type(_coconut_v)
+                    if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                        _coconut_v_type.__module__ = _coconut_full_module_name
+        _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_reiterable, _coconut_self_match_types, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #6 (line in Coconut source)
+    import typing as T  #6 (line in Coconut source)
+else:  #6 (line in Coconut source)
+    try:  #6 (line in Coconut source)
+        T = _coconut.typing  #6 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
+import math as _math  #7 (line in Coconut source)
+from fractions import Fraction as _Fraction  #8 (line in Coconut source)
+from decimal import Decimal as _Decimal  #9 (line in Coconut source)
+
+from prelude.base.num import RealFrac  #11 (line in Coconut source)
+
+
+@_coconut_tco  #14 (line in Coconut source)
+def div_(x: RealFrac, y: RealFrac) -> int:  #14 (line in Coconut source)
+    """
+    div' :: (Real a, Integral b) => a -> a -> b
+    -- floor division for any Real numbers
+    """  #18 (line in Coconut source)
+    return _coconut_tail_call(_math.floor, _Fraction(x) / _Fraction(y))  #19 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(div_)  #21 (line in Coconut source)
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", bound='RealFrac', infer_variance=True)  #22 (line in Coconut source)
+
+def mod_(x: _coconut_typevar_A_0, y: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #22 (line in Coconut source)
+    """
+    mod' :: Real a => a -> a -> a
+    -- the remainder of div_, with the sign of y; e.g. mod_(5.5, 2) == 1.5
+    """  #26 (line in Coconut source)
+    return x - y * div_(x, y)  # type: ignore  #27 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mod_)  #29 (line in Coconut source)
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", bound='RealFrac', infer_variance=True)  #30 (line in Coconut source)
+
+def divMod_(x: _coconut_typevar_A_1, y: _coconut_typevar_A_1) -> (_coconut.typing.Tuple[int, _coconut_typevar_A_1]):  #30 (line in Coconut source)
+    """
+    divMod' :: (Real a, Integral b) => a -> a -> (b, a)
+    """  #33 (line in Coconut source)
+    return (div_(x, y), mod_(x, y))  #34 (line in Coconut source)
+
+
+#: Haskell's fixed-precision types (Uni, Deci, Centi, Milli, Micro, Nano,
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(divMod_)  #:  Pico) as their resolutions  #38 (line in Coconut source)
+
+resolutions: T.Dict[str, int] = {"Uni": 1, "Deci": 10, "Centi": 100, "Milli": 1000, "Micro": 10**6, "Nano": 10**9, "Pico": 10**12}  #39 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #39 (line in Coconut source)
+
+
+def showFixed(chop_zeros: bool, x: _coconut.typing.Union[_Decimal, _Fraction, float, int], resolution: int=10**12) -> str:  #50 (line in Coconut source)
+    """
+    showFixed :: HasResolution a => Bool -> Fixed a -> String
+    -- shows x (truncated toward negative infinity) with the number of
+    --  decimal places of resolution (a power of 10; Pico by default),
+    --  dropping trailing zeros if chop_zeros
+    """  #56 (line in Coconut source)
+    scaled = _math.floor(_Fraction(x) * resolution)  #57 (line in Coconut source)
+    sign = "-" if scaled < 0 else ""  #58 (line in Coconut source)
+    int_part, frac_part = divmod(abs(scaled), resolution)  #59 (line in Coconut source)
+    places = len(str(resolution)) - 1  #60 (line in Coconut source)
+    frac_digits = str(frac_part).rjust(places, "0") if places else ""  #61 (line in Coconut source)
+    shown_frac = frac_digits.rstrip("0") if chop_zeros else frac_digits  #62 (line in Coconut source)
+    return sign + str(int_part) + ("." + shown_frac if shown_frac else "")  #63 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showFixed)  #65 (line in Coconut source)
+
+__all__ = ["div_", "mod_", "divMod_", "resolutions", "showFixed"]  #66 (line in Coconut source)

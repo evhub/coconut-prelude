@@ -1,0 +1,56 @@
+"""
+Data.Bitraversable: traversals over both arguments of a Bifunctor.
+"""
+
+import typing as T
+
+from prelude.base.types import Left, Right
+from prelude.base.classes import \fmap, liftA2
+
+
+def bitraverse(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any:
+    """
+    bitraverse :: Applicative f => (a -> f c) -> (b -> f d) -> t a b -> f (t c d)
+    """
+    if x `hasattr` "__bitraverse__":
+        return x.__bitraverse__(f, g)
+    match x:
+        case Left(a):
+            return fmap(Left, f(a))
+        case Right(b):
+            return fmap(Right, g(b))
+        case (*init, p, q) if x `isinstance` tuple:
+            return liftA2((c, d) => (*init, c, d), f(p), g(q))
+        case _:
+            pass
+    from prelude.Data.Functor.Const import Const
+    if x `isinstance` Const:
+        return fmap(Const, f(x.getConst))
+    raise TypeError(f"{type(x).__name__} is not Bitraversable")
+
+
+def bisequenceA(x: T.Any) -> T.Any =
+    """
+    bisequenceA :: Applicative f => t (f a) (f b) -> f (t a b)
+    """
+    bitraverse(ident, ident, x)
+
+
+bisequence = bisequenceA
+bimapM = bitraverse
+
+
+def bifor(x: T.Any, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any =
+    """
+    bifor :: Applicative f => t a b -> (a -> f c) -> (b -> f d) -> f (t c d)
+    """
+    bitraverse(f, g, x)
+
+
+__all__ = [
+    "bitraverse",
+    "bisequenceA",
+    "bisequence",
+    "bimapM",
+    "bifor",
+]

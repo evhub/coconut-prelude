@@ -1,0 +1,95 @@
+"""
+Debug.Trace: printing debugging messages to stderr from pure code.
+"""
+
+import typing as T
+import sys as _sys
+
+from prelude.base.show import show
+from prelude.base.classes import pure
+
+
+def _emit(msg: str) -> None:
+    _sys.stderr.write(msg + "\n")
+    _sys.stderr.flush()
+
+
+def trace[A](msg: str, x: A) -> A:
+    """
+    trace :: String -> a -> a
+    -- prints msg to stderr and returns x
+    """
+    _emit(msg)
+    return x
+
+
+def traceShow[A](obj: T.Any, x: A) -> A =
+    """
+    traceShow :: Show a => a -> b -> b
+    """
+    trace(show(obj), x)
+
+
+def traceId(msg: str) -> str =
+    """
+    traceId :: String -> String
+    """
+    trace(msg, msg)
+
+
+def traceShowId[A](x: A) -> A =
+    """
+    traceShowId :: Show a => a -> a
+    """
+    trace(show(x), x)
+
+
+def traceWith[A](func: A -> str, x: A) -> A =
+    """
+    traceWith :: (a -> String) -> a -> a
+    """
+    trace(func(x), x)
+
+
+def traceShowWith[A](func: A -> T.Any, x: A) -> A =
+    """
+    traceShowWith :: Show b => (a -> b) -> a -> a
+    """
+    trace(show(func(x)), x)
+
+
+def traceM(msg: str) -> T.Any =
+    """
+    traceM :: Applicative f => String -> f ()
+    -- prints msg when the action is created (as Haskell does when it's
+    --  evaluated), and returns pure(())
+    """
+    trace(msg, pure(()))
+
+
+def traceShowM(obj: T.Any) -> T.Any =
+    """
+    traceShowM :: (Show a, Applicative f) => a -> f ()
+    """
+    traceM(show(obj))
+
+
+def traceIO(msg: str) -> T.Any =
+    """
+    traceIO :: String -> IO ()
+    """
+    from prelude.base.io import IO
+    IO(() => _emit(msg) or ())
+
+
+__all__ = [
+    "trace",
+    "traceShow",
+    "traceId",
+    "traceShowId",
+    "traceWith",
+    "traceShowWith",
+    "traceM",
+    "traceShowM",
+    "traceIO",
+]

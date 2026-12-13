@@ -1,0 +1,36 @@
+"""
+Data.Functor.Sum: the sum of two functors.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+
+
+case data Sum:
+    """
+    data Sum f g a = InL (f a) | InR (g a)
+    -- the sum of two Functors (or Foldables, or Traversables) is one too
+    """
+    case InL(x)
+    case InR(x)
+
+    def __fmap__(self, func: T.Any) -> Sum = type(self)(fmap(func, _inner(self)))  # type: ignore
+
+    def __toList__(self) -> T.Iterable[T.Any] =
+        from prelude.base.foldable import toList
+        toList(_inner(self))
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        from prelude.base.foldable import traverse
+        fmap(type(self), traverse(func, _inner(self)))
+
+
+def _inner(s: T.Any) -> T.Any = s.x
+
+
+__all__ = [
+    "Sum",
+    "InL",
+    "InR",
+]

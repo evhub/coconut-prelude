@@ -1,0 +1,45 @@
+"""
+Data.Proxy: a value that carries only a type.
+"""
+
+import typing as T
+
+
+data Proxy(typ: T.Any = None):
+    """
+    data Proxy t = Proxy
+    -- Proxy(t) stands for the type t (which Python can pass as a value, so
+    --  Proxy is mostly useful for porting Haskell code)
+    """
+    def __fmap__(self, func: T.Any) -> Proxy = self
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Proxy = Proxy()
+
+    def __bind__(self, func: T.Any) -> Proxy = self
+
+    def __toList__(self) -> T.Tuple[()] = ()
+
+    def __mappend__(self, other: Proxy) -> Proxy = self
+
+    @staticmethod
+    def __mempty__() -> Proxy = Proxy()
+
+    def __eq__(self, other: object) -> bool = other `isinstance` Proxy
+
+    def __hash__(self) -> int = hash(Proxy)
+
+    def __repr__(self) -> str = "Proxy"
+
+
+def asProxyTypeOf(x: T.Any, proxy: Proxy) -> T.Any =
+    """
+    asProxyTypeOf :: a -> proxy a -> a
+    """
+    x
+
+
+__all__ = [
+    "Proxy",
+    "asProxyTypeOf",
+]

@@ -186,6 +186,78 @@ data Fail(msg) from Polymorphic:
         "fail(" + repr(self.msg) + ")"
 
 
+data Deferred(inner, op) from Polymorphic:
+    """
+    The result of fmap or bind on a placeholder that can't be applied until
+    the placeholder's type is known (like lift(m) or liftIO(io)); resolving
+    it resolves inner and then applies op.
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any =
+        self.op(self.inner `asTypeOf` example)
+
+    def __fmap__(self, func: T.Any) -> T.Any =
+        Deferred(self, fmap$(func))
+
+    def __bind__(self, func: T.Any) -> T.Any =
+        Deferred(self, bind$(?, func))
+
+    def __repr__(self) -> str = "<deferred " + repr(self.inner) + ">"
+
+
+data Lift(m) from Polymorphic:
+    """
+    lift(m) before it knows what monad transformer it's lifting into;
+    resolved using the __lift__ method (see asTypeOf)
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any =
+        example.__lift__(self.m) if example `hasattr` "__lift__" else _no_instance("MonadTrans", example)
+
+    def __fmap__(self, func: T.Any) -> T.Any =
+        Deferred(self, fmap$(func))
+
+    def __bind__(self, func: T.Any) -> T.Any =
+        Deferred(self, bind$(?, func))
+
+    def __repr__(self) -> str = "lift(" + repr(self.m) + ")"
+
+
+data LiftIO(io) from Polymorphic:
+    """
+    liftIO(io) before it knows what monad it's lifting into;
+    resolved using the __liftIO__ method (see asTypeOf)
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any =
+        example.__liftIO__(self.io) if example `hasattr` "__liftIO__" else _no_instance("MonadIO", example)
+
+    def __fmap__(self, func: T.Any) -> T.Any =
+        Deferred(self, fmap$(func))
+
+    def __bind__(self, func: T.Any) -> T.Any =
+        Deferred(self, bind$(?, func))
+
+    def __repr__(self) -> str = "liftIO(" + repr(self.io) + ")"
+
+
+def \lift(m: T.Any) -> T.Any =
+    """
+    lift :: (MonadTrans t, Monad m) => m a -> t m a
+    -- lift is overridden by the static __lift__ method of monad transformers
+    """
+    Lift(m)
+
+
+def liftIO(io: T.Any) -> T.Any =
+    """
+    liftIO :: MonadIO m => IO a -> m a
+    -- liftIO is overridden by the static __liftIO__ method (which IO and
+    --  the monad transformers define)
+    """
+    LiftIO(io)
+
+
 data Mempty() from Polymorphic:
     """
     mempty before it knows what Monoid it's in;
@@ -414,8 +486,12 @@ def _foldable_items(xs: T.Any) -> T.Iterable[T.Any] =
     xs.__toList__() if xs `hasattr` "__toList__" else xs
 
 
+def _is_polymorphic_monad(m: T.Any) -> bool =
+    m `isinstance` Polymorphic and m `hasattr` "__bind__"
+
+
 def _bind(m: T.Any, func: T.Any) -> T.Any:
-    if m `isinstance` (Pure, Fail, Empty):
+    if _is_polymorphic_monad(m):
         return m.__bind__(func)
     resolving_func = x => func(x) `asTypeOf` m
     if m `hasattr` "__bind__":
@@ -631,6 +707,11 @@ __all__ = [
     "Fail",
     "Mempty",
     "Empty",
+    "Deferred",
+    "Lift",
+    "LiftIO",
+    "lift",
+    "liftIO",
     "rebuild",
     "pure_as",
     "fail_as",

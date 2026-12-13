@@ -1,0 +1,69 @@
+"""
+Data.Word: unsigned fixed-width integers (Word, Word8, Word16, Word32,
+Word64), whose arithmetic wraps around on overflow, as in Haskell.
+"""
+
+from prelude.Data.Int import FixedInt
+
+
+class Word(FixedInt):
+    """data Word -- a 64-bit unsigned integer"""
+    _bits = 64
+    _signed = False
+
+
+class Word8(FixedInt):
+    """data Word8 -- an 8-bit unsigned integer"""
+    _bits = 8
+    _signed = False
+
+
+class Word16(FixedInt):
+    """data Word16 -- a 16-bit unsigned integer"""
+    _bits = 16
+    _signed = False
+
+
+class Word32(FixedInt):
+    """data Word32 -- a 32-bit unsigned integer"""
+    _bits = 32
+    _signed = False
+
+
+class Word64(FixedInt):
+    """data Word64 -- a 64-bit unsigned integer"""
+    _bits = 64
+    _signed = False
+
+
+def byteSwap16(w: int) -> Word16 =
+    """
+    byteSwap16 :: Word16 -> Word16
+    """
+    Word16(int.from_bytes(int(Word16(w)).to_bytes(2, "little"), "big"))
+
+
+def byteSwap32(w: int) -> Word32 =
+    """
+    byteSwap32 :: Word32 -> Word32
+    """
+    Word32(int.from_bytes(int(Word32(w)).to_bytes(4, "little"), "big"))
+
+
+def byteSwap64(w: int) -> Word64 =
+    """
+    byteSwap64 :: Word64 -> Word64
+    """
+    Word64(int.from_bytes(int(Word64(w)).to_bytes(8, "little"), "big"))
+
+
+__all__ = [
+    "Word",
+    "Word8",
+    "Word16",
+    "Word32",
+    "Word64",
+    "byteSwap16",
+    "byteSwap32",
+    "byteSwap64",
+]

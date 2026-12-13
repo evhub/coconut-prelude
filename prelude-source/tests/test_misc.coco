@@ -1,0 +1,120 @@
+"""Tests for Debug.Trace, Data.Fixed, ST, Control.Concurrent, and ReadP."""
+
+import typing as T
+
+from prelude.base.types import Just, nothing
+from prelude.base.classes import pure, bind, seqM
+from prelude.base.foldable import mapM_
+from prelude.base.io import unIO
+from prelude.base.do_notation import do
+from prelude.base.read import reads
+from prelude.Control.Monad import replicateM
+from prelude.Debug.Trace import trace, traceShowId, traceShow
+from prelude.Data.Fixed import mod_, div_, divMod_, showFixed
+from prelude.Control.Monad.ST import runST
+from prelude.Data.STRef import newSTRef, modifySTRef, readSTRef, writeSTRef
+from prelude.Control.Concurrent import (
+    forkIO,
+    waitThread,
+    newEmptyMVar,
+    newMVar,
+    putMVar,
+    takeMVar,
+    readMVar,
+    tryTakeMVar,
+    tryPutMVar,
+    modifyMVar_,
+    newChan,
+    writeChan,
+    readChan,
+)
+import prelude.Text.ParserCombinators.ReadP as P
+from prelude.Text.ParserCombinators.ReadP import operator +++
+from prelude.Text.ParserCombinators.ReadP import operator <++
+from prelude import operator <$>
+from prelude import operator <*
+from prelude import operator *>
+from prelude import operator <|>
+
+
+def test_trace(capsys: T.Any) -> None:
+    assert trace("hello", 5) == 5
+    assert traceShowId([1, 2]) == [1, 2]
+    assert traceShow(Just(1), "x") == "x"
+    assert capsys.readouterr().err == "hello\n[1,2]\nJust 1\n"
+
+
+def test_fixed() -> None:
+    assert mod_(5.5, 2) == 1.5
+    assert div_(5.5, 2) == 2
+    assert mod_(-7, 2) == 1
+    assert divMod_(7.5, -2) == (-4, -0.5)
+    assert showFixed(False, 3.25, 100) == "3.25"
+    assert showFixed(True, 3.25) == "3.25"
+    assert showFixed(False, 3.25, 1000) == "3.250"
+    assert showFixed(False, -1.5, 10) == "-1.5"
+
+
+def test_st() -> None:
+    def sumST(xs: T.Iterable[int]) -> int =
+        runST(newSTRef(0) `bind` (ref => mapM_(x => modifySTRef(ref, (+)$(x)), xs) `seqM` readSTRef(ref)))
+
+    assert sumST(range(101)) == 5050
+    assert runST(newSTRef(1) `bind` (r => writeSTRef(r, 7) `seqM` readSTRef(r))) == 7
+
+
+def test_mvar() -> None:
+    handoff = newEmptyMVar `bind` (mv => forkIO(putMVar(mv, "from thread")) `seqM` takeMVar(mv))
+    assert unIO(handoff) == "from thread"
+    assert unIO(newEmptyMVar `bind` tryTakeMVar) == nothing
+    assert unIO(newMVar(1) `bind` (mv => tryPutMVar(mv, 2))) is False
+    assert unIO(newMVar(1) `bind` (mv => tryTakeMVar(mv))) == Just(1)
+    counter = newMVar(0) `bind` (mv =>
+        replicateM(10, forkIO(modifyMVar_(mv, x => pure(x + 1))))
+        `bind` (tids => mapM_(waitThread, tids) `seqM` readMVar(mv)))
+    assert unIO(counter) == 10
+
+
+def test_chan() -> None:
+    prog = newChan `bind` (ch => forkIO(mapM_(writeChan$(ch), range(5))) `seqM` replicateM(5, readChan(ch)))
+    assert unIO(prog) == [0, 1, 2, 3, 4]
+
+
+number = (int <$> P.munch1(str.isdigit))
+
+
+def test_readp_basics() -> None:
+    assert P.readP_to_S(P.sepBy(number, P.char(",")) <* P.eof, "1,22,333") == [([1, 22, 333], "")]
+    assert P.readP_to_S(P.many(P.char("a")), "aa") == [([], "aa"), (["a"], "a"), (["a", "a"], "")]
+    assert P.readP_to_S(P.string("ab") +++ P.string("a"), "abc") == [("a", "bc"), ("ab", "c")]
+    assert P.readP_to_S(P.string("ab") <++ P.string("a"), "abc") == [("ab", "c")]
+    assert P.readP_to_S(P.gather(P.count(2, P.get)), "abc") == [(("ab", ["a", "b"]), "c")]
+    assert P.readP_to_S(P.manyTill(P.get, P.string("--")), "ab--c") == [(["a", "b"], "c")]
+    assert P.readP_to_S(P.option(0, number), "x") == [(0, "x")]
+    assert P.readP_to_S(P.endBy(number, P.char(";")) <* P.eof, "1;2;") == [([1, 2], "")]
+    assert P.readP_to_S(P.readS_to_P(reads) <* P.eof, "Just 3") == [(Just(3), "")]
+    assert P.readP_to_S(P.look, "abc") == [("abc", "abc")]
+    assert P.readP_to_S(P.pfail <|> P.char("a"), "a") == [("a", "")]
+    assert len(P.readP_to_S(P.many(P.char("a")) <* P.eof, "a" * 5000)) == 1
+
+
+def test_readp_expressions() -> None:
+    def tok(p: P.ReadP) -> P.ReadP = p <* P.skipSpaces
+    def sym(c: str) -> P.ReadP = tok(P.char(c))
+    def atom() -> P.ReadP = tok(number) <|> P.between(sym("("), sym(")"), P.ReadP((s, i) => expr().run(s, i)))
+    def term() -> P.ReadP = P.chainl1(atom(), (sym("*") *> pure((*))) <|> (sym("/") *> pure((//))))
+    def expr() -> P.ReadP = P.chainl1(term(), (sym("+") *> pure((+))) <|> (sym("-") *> pure((-))))
+    assert P.readP_to_Maybe(P.skipSpaces *> expr() <* P.eof, " 1 + 2 * (3 - 1) - 10 / 5 ") == Just(3)
+    assert P.readP_to_Maybe(expr() <* P.eof, "1 +") == nothing
+    assert P.readP_to_S(P.chainr1(number, P.char("^") *> pure((**))) <* P.eof, "2^3^2") == [(512, "")]
+
+
+def test_readp_do() -> None:
+    @do
+    def pair() -> T.Any:
+        a = yield number
+        yield P.char(",")
+        b = yield number
+        return (a, b)
+
+    assert P.readP_to_S(pair() <* P.eof, "4,5") == [((4, 5), "")]

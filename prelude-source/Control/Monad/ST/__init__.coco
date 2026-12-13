@@ -1,0 +1,30 @@
+"""
+Control.Monad.ST: the strict state-thread monad, for local mutable state
+(see Data.STRef). runST runs an ST computation as a pure function.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, asIO, unIO
+
+
+#: ST computations are IO actions, run (safely, if their references don't
+#:  escape) by runST
+ST = IO
+
+
+def runST(st: T.Any) -> T.Any =
+    """
+    runST :: (forall s. ST s a) -> a
+    """
+    unIO(st)
+
+
+stToIO = asIO
+
+
+__all__ = [
+    "ST",
+    "runST",
+    "stToIO",
+]

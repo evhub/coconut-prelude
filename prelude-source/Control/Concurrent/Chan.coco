@@ -1,0 +1,69 @@
+"""
+Control.Concurrent.Chan: unbounded FIFO channels between threads.
+"""
+
+import typing as T
+import queue as _queue
+
+from prelude.base.io import IO
+
+
+class Chan:
+    """
+    data Chan a
+    """
+    __slots__ = ("_queue",)
+
+    def __init__(self) -> None:
+        self._queue: _queue.Queue[T.Any] = _queue.Queue()  # NOQA (initialization)
+
+    def __repr__(self) -> str = "<Chan>"
+
+
+#: newChan :: IO (Chan a)
+newChan: IO = IO(Chan)
+
+
+def writeChan(chan: Chan, x: T.Any) -> IO =
+    """
+    writeChan :: Chan a -> a -> IO ()
+    """
+    IO(() => chan._queue.put(x) or ())
+
+
+def readChan(chan: Chan) -> IO =
+    """
+    readChan :: Chan a -> IO a
+    -- blocks until a value is available
+    """
+    IO(() => chan._queue.get())
+
+
+def _contents(chan: Chan) -> T.Iterator[T.Any]:
+    while True:
+        yield chan._queue.get()
+
+
+def getChanContents(chan: Chan) -> IO =
+    """
+    getChanContents :: Chan a -> IO [a]
+    -- a lazy (infinite) iterator over the values written to the channel
+    """
+    IO(() => _contents(chan))
+
+
+def writeList2Chan(chan: Chan, xs: T.Iterable[T.Any]) -> IO =
+    """
+    writeList2Chan :: Chan a -> [a] -> IO ()
+    """
+    IO(() => [chan._queue.put(x) for x in xs] and ())
+
+
+__all__ = [
+    "Chan",
+    "newChan",
+    "writeChan",
+    "readChan",
+    "getChanContents",
+    "writeList2Chan",
+]

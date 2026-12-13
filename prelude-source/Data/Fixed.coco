@@ -1,0 +1,72 @@
+"""
+Data.Fixed: generalized div and mod (for any Real numbers), and
+fixed-precision decimal numbers.
+"""
+
+import typing as T
+import math as _math
+from fractions import Fraction as _Fraction
+from decimal import Decimal as _Decimal
+
+from prelude.base.num import RealFrac
+
+
+def div_(x: RealFrac, y: RealFrac) -> int =
+    """
+    div' :: (Real a, Integral b) => a -> a -> b
+    -- floor division for any Real numbers
+    """
+    _math.floor(_Fraction(x) / _Fraction(y))
+
+
+def mod_[A <: RealFrac](x: A, y: A) -> A =
+    """
+    mod' :: Real a => a -> a -> a
+    -- the remainder of div_, with the sign of y; e.g. mod_(5.5, 2) == 1.5
+    """
+    x - y * div_(x, y)  # type: ignore
+
+
+def divMod_[A <: RealFrac](x: A, y: A) -> (int; A) =
+    """
+    divMod' :: (Real a, Integral b) => a -> a -> (b, a)
+    """
+    (div_(x, y), mod_(x, y))
+
+
+#: Haskell's fixed-precision types (Uni, Deci, Centi, Milli, Micro, Nano,
+#:  Pico) as their resolutions
+resolutions: T.Dict[str, int] = {
+    "Uni": 1,
+    "Deci": 10,
+    "Centi": 100,
+    "Milli": 1000,
+    "Micro": 10**6,
+    "Nano": 10**9,
+    "Pico": 10**12,
+}
+
+
+def showFixed(chop_zeros: bool, x: _Decimal | _Fraction | float | int, resolution: int = 10**12) -> str:
+    """
+    showFixed :: HasResolution a => Bool -> Fixed a -> String
+    -- shows x (truncated toward negative infinity) with the number of
+    --  decimal places of resolution (a power of 10; Pico by default),
+    --  dropping trailing zeros if chop_zeros
+    """
+    scaled = _math.floor(_Fraction(x) * resolution)
+    sign = "-" if scaled < 0 else ""
+    int_part, frac_part = divmod(abs(scaled), resolution)
+    places = len(str(resolution)) - 1
+    frac_digits = str(frac_part).rjust(places, "0") if places else ""
+    shown_frac = frac_digits.rstrip("0") if chop_zeros else frac_digits
+    return sign + str(int_part) + ("." + shown_frac if shown_frac else "")
+
+
+__all__ = [
+    "div_",
+    "mod_",
+    "divMod_",
+    "resolutions",
+    "showFixed",
+]

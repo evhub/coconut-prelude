@@ -1,0 +1,149 @@
+"""Tests for Bifunctor, Contravariant, Product/Sum, Ix, MonadZip, and friends."""
+
+
+from prelude.base.types import Just, nothing, Left, Right, LT, GT, EQ
+from prelude.base.classes import \fmap, mappend
+from prelude.base.foldable import toList, traverse, length
+from prelude.base.io import IO, unIO
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Bifunctor import bimap, first, second
+from prelude.Data.Bifoldable import bifoldMap, bifoldr, biList, bisum, bilength, biany
+from prelude.Data.Bitraversable import bitraverse, bisequenceA
+from prelude.Data.Functor.Contravariant import (
+    contramap,
+    Predicate,
+    Comparison,
+    Equivalence,
+    Op,
+    defaultComparison,
+    defaultEquivalence,
+    comparisonEquivalence,
+)
+from prelude.Data.Functor.Contravariant import operator >$<
+from prelude.Data.Functor.Product import Pair
+from prelude.Data.Functor.Sum import InL, InR
+from prelude.Data.Ix import range_, index, inRange, rangeSize
+from prelude.Control.Monad.Zip import mzip, mzipWith, munzip
+from prelude.System.Timeout import timeout
+from prelude.System.IO.Unsafe import unsafePerformIO
+from prelude.Data.Unique import newUnique, hashUnique
+from prelude.Data.Proxy import Proxy
+from prelude.Control.Concurrent import threadDelay
+
+
+def test_bifunctor() -> None:
+    assert bimap(len, (.+1), ("ab", 1)) == (2, 2)
+    assert first(str, Left(3)) == Left("3")
+    assert second(str, Left(3)) == Left(3)
+    assert second(str, Right(3)) == Right("3")
+    assert second(str, (1, 2, 3)) == (1, 2, "3")
+    assert bimap(len, len, Const("abc")) == Const(3)
+
+
+def test_bifoldable_bitraversable() -> None:
+    assert bifoldMap(str, str, (1, 2)) == "12"
+    assert bifoldr((a, acc) => [a] + acc, (b, acc) => [b * 10] + acc, [], (1, 2)) == [1, 20]
+    assert biList(Right(5)) == [5]
+    assert bisum((3, 4)) == 7
+    assert bilength(Left(1)) == 1
+    assert biany((.>5), (.>5), (1, 9))
+    assert bitraverse(Just, Just, (1, 2)) == Just((1, 2))
+    assert bitraverse(Just, _ => nothing, (1, 2)) == nothing
+    assert bisequenceA(Left([1, 2])) == [Left(1), Left(2)]
+
+
+def test_contravariant() -> None:
+    by_len = len >$< defaultComparison
+    by_first = (.[0]) >$< defaultComparison
+    cmp = mappend(by_len, by_first)
+    assert cmp("bb", "a") == GT()
+    assert cmp("ab", "bb") == LT()
+    assert cmp("ab", "ab") == EQ()
+    is_even = Predicate(x => x % 2 == 0)
+    assert contramap(len, is_even)("ab")
+    both = mappend(is_even, Predicate((.>2)))
+    assert both(4) and not both(2)
+    same_len = contramap(len, defaultEquivalence)
+    assert same_len("ab", "cd") and not same_len("a", "cd")
+    assert comparisonEquivalence(by_len)("ab", "xy")
+    assert contramap(str, Op(len))(1234) == 4
+    assert isinstance(Comparison((x, y) => EQ()), Comparison)
+    assert isinstance(Equivalence((==)), Equivalence)
+
+
+def test_product_sum() -> None:
+    assert fmap((.+1), Pair([1], Just(2))) == Pair([2], Just(3))
+    assert list(toList(Pair([1, 2], Just(3)))) == [1, 2, 3]
+    assert traverse(Just, Pair([1], [2])) == Just(Pair([1], [2]))
+    assert fmap((.+1), InL([1, 2])) == InL([2, 3])
+    assert list(toList(InR(Just(4)))) == [4]
+    assert length(InR([1, 2])) == 2
+
+
+def test_ix() -> None:
+    assert range_((1, 3)) == [1, 2, 3]
+    assert range_(((0, 0), (1, 2))) == [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2)]
+    assert index(((0, 0), (1, 2)), (1, 1)) == 4
+    assert all(index(((0, 0), (1, 2)), ix) == i for i, ix in enumerate(range_(((0, 0), (1, 2)))))
+    assert inRange(("a", "z"), "q")
+    assert not inRange((1, 5), 6)
+    assert rangeSize(((0, 0), (2, 3))) == 12
+    assert rangeSize((5, 1)) == 0
+    assert range_((False, True)) == [False, True]
+    assert range_(("a", "d")) == "abcd" or range_(("a", "d")) == ["a", "b", "c", "d"]
+
+
+def test_monad_zip() -> None:
+    assert mzip([1, 2, 3], ["a", "b"]) == [(1, "a"), (2, "b")]
+    assert mzipWith((+), Just(1), Just(2)) == Just(3)
+    assert mzip(Just(1), nothing) == nothing
+    assert munzip([(1, "a"), (2, "b")]) == ([1, 2], ["a", "b"])
+    assert mzip(Identity(1), Identity(2)) == Identity((1, 2))
+
+
+def test_timeout_unsafe_unique_proxy() -> None:
+    assert unIO(timeout(10**4, threadDelay(10**6))) == nothing
+    assert unIO(timeout(10**6, IO(() => 3))) == Just(3)
+    assert unIO(timeout(-1, IO(() => 3))) == Just(3)
+    assert unsafePerformIO(IO(() => 5)) == 5
+    u1 = unIO(newUnique)
+    u2 = unIO(newUnique)
+    assert u1 < u2 and u1 != u2
+    assert hashUnique(u2) > hashUnique(u1)
+    assert Proxy(int) == Proxy(str)
+    assert fmap((.+1), Proxy()) == Proxy()
+
+
+def test_fixed_width_integers() -> None:
+    from prelude.Data.Int import Int8, Int16, Int32, Int64
+    from prelude.Data.Word import Word8, Word16, Word32, byteSwap16
+    from prelude.base.enum import minBound, maxBound, succ, toEnum, fromEnum
+    from prelude.base.show import show
+    from prelude.Data.Bits import popCount, rotate, finiteBitSize, countLeadingZeros, complement, shiftL
+    assert Int8(127) + 1 == -128 and isinstance(Int8(127) + 1, Int8)
+    assert Word8(255) + 1 == 0
+    assert Word8(0) - 1 == 255
+    assert Int8(100) * 3 == 44
+    assert 1 + Int8(127) == Int8(-128)
+    assert minBound(Int16) == -32768
+    assert maxBound(Word32) == 2**32 - 1
+    assert show(Int8(-5)) == "-5"
+    assert str(Int8(3)) == "3" and repr(Int8(3)) == "Int8(3)"
+    assert popCount(Int8(-1)) == 8
+    assert rotate(Word8(0b10000001), 1) == Word8(3)
+    assert finiteBitSize(Int32(0)) == 32
+    assert countLeadingZeros(Word16(1)) == 15
+    assert complement(Word8(0)) == 255
+    assert shiftL(Int8(1), 7) == -128
+    assert toEnum(5, Int8) == Int8(5)
+    assert fromEnum(Word8(7)) == 7
+    assert byteSwap16(0x1234) == 0x3412
+    assert Int64(2) ** 64 == 0
+    assert -Int8(-128) == -128
+    try:
+        succ(Int8(127))
+    except OverflowError:
+        pass
+    else:
+        assert False
