@@ -1,0 +1,26 @@
+"""
+System.Mem: controlling the garbage collector.
+"""
+
+import gc as _gc
+
+from prelude.base.io import IO
+
+
+#: performGC :: IO ()
+#: -- runs a full garbage collection
+performGC: IO = IO(() => ident((), side_effect=_ => _gc.collect()))
+
+#: performMajorGC :: IO ()
+performMajorGC: IO = performGC
+
+#: performMinorGC :: IO ()
+#: -- collects only the youngest generation
+performMinorGC: IO = IO(() => ident((), side_effect=_ => _gc.collect(0)))
+
+
+__all__ = [
+    "performGC",
+    "performMajorGC",
+    "performMinorGC",
+]

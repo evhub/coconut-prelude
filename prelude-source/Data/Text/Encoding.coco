@@ -1,0 +1,92 @@
+"""
+Data.Text.Encoding: converting between Text (str) and ByteStrings (bytes).
+"""
+
+from prelude.base.types import Either
+from prelude.Data.Either import fromExpected
+
+
+def encodeUtf8(t: str) -> bytes =
+    """
+    encodeUtf8 :: Text -> ByteString
+    """
+    t.encode("utf-8")
+
+
+def decodeUtf8(b: bytes) -> str =
+    """
+    decodeUtf8 :: ByteString -> Text
+    -- raises a UnicodeDecodeError on invalid UTF-8 (see decodeUtf8_)
+    """
+    b.decode("utf-8")
+
+
+def decodeUtf8_(b: bytes) -> Either[BaseException, str] =
+    """
+    decodeUtf8' :: ByteString -> Either UnicodeException Text
+    """
+    safe_call(decodeUtf8, b) |> fromExpected
+
+
+def decodeUtf8Lenient(b: bytes) -> str =
+    """
+    decodeUtf8Lenient :: ByteString -> Text
+    -- replaces invalid UTF-8 with U+FFFD
+    """
+    b.decode("utf-8", errors="replace")
+
+
+def encodeUtf16LE(t: str) -> bytes =
+    """
+    encodeUtf16LE :: Text -> ByteString
+    """
+    t.encode("utf-16-le")
+
+
+def decodeUtf16LE(b: bytes) -> str =
+    """
+    decodeUtf16LE :: ByteString -> Text
+    """
+    b.decode("utf-16-le")
+
+
+def encodeUtf32LE(t: str) -> bytes =
+    """
+    encodeUtf32LE :: Text -> ByteString
+    """
+    t.encode("utf-32-le")
+
+
+def decodeUtf32LE(b: bytes) -> str =
+    """
+    decodeUtf32LE :: ByteString -> Text
+    """
+    b.decode("utf-32-le")
+
+
+def decodeLatin1(b: bytes) -> str =
+    """
+    decodeLatin1 :: ByteString -> Text
+    """
+    b.decode("latin-1")
+
+
+def decodeASCII(b: bytes) -> str =
+    """
+    decodeASCII :: ByteString -> Text
+    """
+    b.decode("ascii")
+
+
+__all__ = [
+    "encodeUtf8",
+    "decodeUtf8",
+    "decodeUtf8_",
+    "decodeUtf8Lenient",
+    "encodeUtf16LE",
+    "decodeUtf16LE",
+    "encodeUtf32LE",
+    "decodeUtf32LE",
+    "decodeLatin1",
+    "decodeASCII",
+]

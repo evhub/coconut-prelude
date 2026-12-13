@@ -33,6 +33,11 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | Scanning a list for successive non-overlapping matches | `iterate` from match to match, then `takewhile` | `Data.List.Split` |
 | Free monads running long programs in constant stack | binds kept as `FreeBind` nodes and reassociated by a tail-recursive `resume`, whose pending continuations form a rope (a cons list whose elements can be cons lists), so each step is O(1) | `Control.Monad.Free` |
 | `ContT` running long chains of binds in constant stack | tail call optimization, with continuations as small `data` objects whose `apply` method makes the tail call (TCO follows bound methods of TCO'd functions, but not closures or partials) | `Control.Monad.Trans.Cont` |
+| `Data.Text` | `str` itself: Text functions are `str` methods, slices, and joins, with `scan`, `unfold`, `zip_longest`, and `::` chaining (`Data.Text.split` builds its slice bounds as `(0,) :: (i + 1 for i in cuts)`) | `Data.Text` |
+| `Data.Text.Read`'s `signed` | `case def` with string-prefix patterns (`case(reader, "-" + rest) = ...`) | `Data.Text.Read` |
+| `decodeUtf8'` (an `Either` of a decoding error) | `safe_call(decodeUtf8, b)`, converted with `fromExpected` | `Data.Text.Encoding` |
+| `IO ()` actions run only for their effect | `ident((), side_effect=_ => ...)` | `System.Directory`, `System.Process`, `System.Mem` |
+| `CreateProcess` record updates (`(proc "ls" []) { cwd = Just "/" }`) | a `data` type with default fields, updated with `._replace` | `System.Process` |
 
 ## Features that work, with friction
 
@@ -50,6 +55,8 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 - **Constructors named after their type.** A `case data` type can't have a case with its own name, so Haskell's `data Free f a = Pure a | Free (f (Free f a))` becomes the type `FreeMonad` with constructors `Pure` and `Free`.
 - **Re-exporting a whole module.** `from m import *` is flagged under `--strict`, and `__all__ += m.__all__` (the form pyright understands) is reassignment under `--pure`, so `Data.IntMap` and `Data.IntSet` list every name explicitly.
 - **Built-in types across packages.** Every separately compiled package has its own `Expected`, `frozendict`, and so on, so the prelude recognizes users' `Expected` values by interface rather than with `isinstance`.
+- **`where:` clauses and lambdas.** A `where:` block scopes over the function body, not over a lambda the body returns, so a function returning a closure (like `Data.Text.Read`'s readers) has to be a partial of a helper. A `where:` variable used inside an f-string isn't renamed, so the f-string raises `NameError` at runtime; `System.FilePath` uses string concatenation instead.
+- **Importing several operators.** `from m import operator </>, operator <.>` doesn't parse, so each operator needs its own import line.
 - **Name clashes with Coconut built-ins.** Haskell's `lift` (monad transformers) clashes with Coconut's `lift` (the S' combinator), and the prelude's `fmap` shadows Coconut's (it has to treat `dict`s as maps over values, and `str`s with non-`str` results as lists).
 
 ## Features with no Coconut construct (plain Python)
@@ -66,6 +73,10 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | `subsequences`-style combinations, `Data.Set.powerSet` | no `combinations` built-in | `itertools.combinations` |
 | `Data.Graph`'s depth-first search (Haskell uses the `ST` monad with a mutable array) | no persistent set: `frozenset` and `frozendict` updates copy, so threading a visited set through a pure loop is quadratic | a local mutable `set` and an explicit stack (marked `# NOQA`) |
 | `Data.Sequence`'s O(1) ends and O(log n) splits | no persistent sequence (finger tree or RRB vector) | tuples, so updates copy |
+| `System.FilePath` | no path type or path functions | `os.path` (`splitPath` uses `re`) |
+| `System.Directory` | no file-system functions | `os`, `shutil`, `tempfile` |
+| `System.Process` | no process functions | `subprocess`, whose pipes are already Handles (Python file objects) |
+| `Data.Text.Read` (`decimal`, `rational`, …) | no number-prefix parsing; `ReadP` would work, but a regex is shorter | `re` |
 | `Read` | no parser combinators | a hand-written lexer and parser (and `Text.ParserCombinators.ReadP`) |
 
 The Coconut bugs and feature requests these turned up are filed separately, each with a minimal reproduction.

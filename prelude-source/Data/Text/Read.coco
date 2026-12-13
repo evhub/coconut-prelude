@@ -1,0 +1,70 @@
+"""
+Data.Text.Read: reading numbers from the start of a Text. A Reader
+returns Right((value, rest)) or Left(error message).
+
+    decimal("42 apples") == Right((42, " apples"))
+"""
+
+import typing as T
+import re as _re
+
+from prelude.base.types import Either, Left, Right
+
+
+Reader = T.Callable[[str], Either[str, T.Tuple[T.Any, str]]]
+
+_digits = _re.compile(r"[0-9]+")
+_hex_digits = _re.compile(r"[0-9a-fA-F]+")
+_rational = _re.compile(r"[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?")
+
+
+def _read_match(
+    pattern: _re.Pattern, convert: T.Callable[[str], T.Any], expected: str, t: str
+) -> Either[str, T.Tuple[T.Any, str]] =
+    Left("input does not start with " + expected) if m is None else Right((convert(m.group()), t[m.end() :])) where:
+        m = pattern.match(t)
+
+
+def _reader(pattern: _re.Pattern, convert: T.Callable[[str], T.Any], expected: str) -> Reader =
+    _read_match$(pattern, convert, expected)
+
+
+#: decimal :: Integral a => Reader a
+#: -- reads a non-negative decimal integer
+decimal: Reader = _reader(_digits, int, "a digit")
+
+#: hexadecimal :: Integral a => Reader a
+#: -- reads a non-negative hexadecimal integer (without a leading "0x")
+hexadecimal: Reader = _reader(_hex_digits, int$(?, 16), "a hexadecimal digit")
+
+#: rational :: Fractional a => Reader a
+#: -- reads a decimal number with an optional fraction and exponent
+rational: Reader = _reader(_rational, float, "a digit")
+
+#: double :: Reader Double
+double: Reader = rational
+
+
+case def _signed:
+    type(reader: Reader, t: str) -> Either[str, T.Tuple[T.Any, str]]
+    case(reader, "-" + rest) = reader(rest) |> fmap$(def ((x, more)) => (-x, more))
+    case(reader, "+" + rest) = reader(rest)
+    case(reader, t) = reader(t)
+
+
+def signed(reader: Reader) -> Reader =
+    """
+    signed :: Num a => Reader a -> Reader a
+    -- signed(decimal)("-12") == Right((-12, ""))
+    """
+    _signed$(reader)
+
+
+__all__ = [
+    "Reader",
+    "decimal",
+    "hexadecimal",
+    "rational",
+    "double",
+    "signed",
+]

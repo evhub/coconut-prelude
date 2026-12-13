@@ -1,0 +1,22 @@
+"""
+System.CPUTime: the CPU time used by the program.
+"""
+
+import time as _time
+
+from prelude.base.io import IO
+
+
+#: getCPUTime :: IO Integer
+#: -- the CPU time used by this process so far, in picoseconds
+getCPUTime: IO = IO(() => _time.process_time_ns() * 1000)
+
+#: cpuTimePrecision :: Integer
+#: -- the smallest measurable difference in CPU time, in picoseconds
+cpuTimePrecision: int = max(1, round(_time.get_clock_info("process_time").resolution * 10**12))
+
+
+__all__ = [
+    "getCPUTime",
+    "cpuTimePrecision",
+]

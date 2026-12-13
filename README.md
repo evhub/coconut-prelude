@@ -95,6 +95,7 @@ unIO(main)
 | `prelude.Data.Graph` | `buildG`, `graphFromEdges`, `dfs`, `topSort`, `scc`, `stronglyConnComp`, `reachable`, … |
 | `prelude.Data.Version` | `Version`, `showVersion`, and `parseVersion` (a `ReadP` parser) |
 | `prelude.Data.List.NonEmpty` | Non-empty lists |
+| `prelude.Data.Text` (`.IO`, `.Read`, `.Encoding`) | The text package's API on `str` (import it qualified): `splitOn`, `breakOn`, `strip`, `justifyLeft`, `toCaseFold`, `commonPrefixes`, …; `decimal`/`signed`/`rational` readers; `encodeUtf8`/`decodeUtf8_` |
 | `prelude.Data.List.Split` | The split package: `splitOn`, `splitWhen`, `chunksOf`, `wordsBy`, `linesBy`, `splitPlaces`, `divvy`, and its `Splitter` combinators (`oneOf`, `dropDelims`, `keepDelimsL`, `condense`, `dropBlanks`, …) |
 | `prelude.Control.Monad.Zip` | `mzip`, `mzipWith`, `munzip` |
 | `prelude.Control.Monad` | `when`, `unless`, `forever`, `replicateM`, `filterM`, `foldM`, `zipWithM`, `mfilter`, `liftM3`, … |
@@ -117,6 +118,10 @@ unIO(main)
 | `prelude.Data.Fixed` | `mod_` (`mod'`), `div_` (`div'`), `divMod_`, `showFixed` |
 | `prelude.System.IO`, `.Exit`, `.Environment` | Handles, `withFile`, `hGetLine`, `exitWith`, `getArgs`, `lookupEnv`, … |
 | `prelude.System.Timeout`, `.IO.Unsafe` | `timeout`; `unsafePerformIO` |
+| `prelude.System.FilePath` | The filepath package: `</>`, `<.>`, `splitExtension`, `takeBaseName`, `splitPath`, `normalise`, `makeRelative`, … (matching its documented examples) |
+| `prelude.System.Directory` | The directory package: `createDirectoryIfMissing`, `listDirectory`, `doesFileExist`, `withCurrentDirectory`, `findExecutable`, `getPermissions`, … |
+| `prelude.System.Process` | The process package: `readProcess`, `readProcessWithExitCode`, `callProcess`, `proc`/`shell` with `CreateProcess` fields, `createProcess` pipes as Handles, `waitForProcess`, … |
+| `prelude.System.CPUTime`, `.Info`, `.Mem` | `getCPUTime`; `os`, `arch`, `compilerVersion`; `performGC` |
 | `prelude.Numeric` | `showHex`, `showFFloat`, `showEFloat`, `readHex`, `floatToDigits`, … (formatting exactly as GHC does) |
 
 Every function has a docstring with its Haskell type signature; use `help(...)`.

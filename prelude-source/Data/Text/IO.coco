@@ -1,0 +1,35 @@
+"""
+Data.Text.IO: Text input and output. Since Text is str, these are the
+System.IO functions.
+"""
+
+from prelude.System.IO import (
+    putStr,
+    putStrLn,
+    getLine,
+    getContents,
+    interact,
+    readFile,
+    writeFile,
+    appendFile,
+    hGetLine,
+    hGetContents,
+    hPutStr,
+    hPutStrLn,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "putStr",
+    "putStrLn",
+    "getLine",
+    "getContents",
+    "interact",
+    "readFile",
+    "writeFile",
+    "appendFile",
+    "hGetLine",
+    "hGetContents",
+    "hPutStr",
+    "hPutStrLn",
+]

@@ -1,0 +1,437 @@
+"""
+System.Directory: creating, removing, and querying files and directories
+(as in Haskell's directory package). Every function returns an IO action,
+which does nothing until it's run.
+"""
+
+import typing as T
+import os as _os
+import shutil as _shutil
+import stat as _stat
+import tempfile as _tempfile
+import datetime as _datetime
+
+from prelude.base.classes import \fmap, seqM
+from prelude.base.types import Maybe, Just, nothing
+from prelude.base.io import IO, unIO
+from prelude.System.FilePath import makeRelative
+from prelude.Control.Exception import bracket
+
+
+def _unit_io(func: T.Callable[..., T.Any], *args: T.Any, **kwargs: T.Any) -> IO =
+    """IO action that calls func(*args, **kwargs) and returns ()."""
+    IO(() => ident((), side_effect=_ => func(*args, **kwargs)))
+
+
+def _maybe(x: T.Any) -> Maybe =
+    nothing if x is None else Just(x)
+
+
+# Creating and removing:
+
+
+def createDirectory(path: str) -> IO =
+    """
+    createDirectory :: FilePath -> IO ()
+    """
+    _unit_io(_os.mkdir, path)
+
+
+def createDirectoryIfMissing(parents: bool, path: str) -> IO =
+    """
+    createDirectoryIfMissing :: Bool -> FilePath -> IO ()
+    -- with parents, also creates any missing parent directories
+    """
+    _unit_io(_os.makedirs, path, exist_ok=True) if parents else IO(
+        () => () if _os.path.isdir(path) else ident((), side_effect=_ => _os.mkdir(path))
+    )
+
+
+def removeDirectory(path: str) -> IO =
+    """
+    removeDirectory :: FilePath -> IO ()
+    -- the directory must be empty
+    """
+    _unit_io(_os.rmdir, path)
+
+
+def removeDirectoryRecursive(path: str) -> IO =
+    """
+    removeDirectoryRecursive :: FilePath -> IO ()
+    """
+    _unit_io(_shutil.rmtree, path)
+
+
+def _remove_path(path: str) -> None =
+    _shutil.rmtree(path) if _os.path.isdir(path) and not _os.path.islink(path) else _os.remove(
+        path
+    ) if _os.path.lexists(path) else None
+
+
+def removePathForcibly(path: str) -> IO =
+    """
+    removePathForcibly :: FilePath -> IO ()
+    -- removes a file or a whole directory tree, doing nothing if path
+    --  doesn't exist
+    """
+    _unit_io(_remove_path, path)
+
+
+def removeFile(path: str) -> IO =
+    """
+    removeFile :: FilePath -> IO ()
+    """
+    _unit_io(_os.remove, path)
+
+
+def renameFile(old: str, new: str) -> IO =
+    """
+    renameFile :: FilePath -> FilePath -> IO ()
+    """
+    _unit_io(_os.replace, old, new)
+
+
+renameDirectory = renameFile
+renamePath = renameFile
+
+
+def copyFile(old: str, new: str) -> IO =
+    """
+    copyFile :: FilePath -> FilePath -> IO ()
+    """
+    _unit_io(_shutil.copyfile, old, new)
+
+
+def copyFileWithMetadata(old: str, new: str) -> IO =
+    """
+    copyFileWithMetadata :: FilePath -> FilePath -> IO ()
+    """
+    _unit_io(_shutil.copy2, old, new)
+
+
+def createFileLink(target: str, link: str) -> IO =
+    """
+    createFileLink :: FilePath -> FilePath -> IO ()
+    -- makes link a symbolic link to target
+    """
+    _unit_io(_os.symlink, target, link)
+
+
+def createDirectoryLink(target: str, link: str) -> IO =
+    """
+    createDirectoryLink :: FilePath -> FilePath -> IO ()
+    """
+    _unit_io(_os.symlink, target, link, target_is_directory=True)
+
+
+# Listing and the current directory:
+
+
+def listDirectory(path: str) -> IO =
+    """
+    listDirectory :: FilePath -> IO [FilePath]
+    -- the entries of a directory, in no particular order (without . and ..)
+    """
+    IO(() => _os.listdir(path))
+
+
+def getDirectoryContents(path: str) -> IO =
+    """
+    getDirectoryContents :: FilePath -> IO [FilePath]
+    -- like listDirectory, but including . and ..
+    """
+    IO(() => [_os.curdir, _os.pardir] + _os.listdir(path))
+
+
+#: getCurrentDirectory :: IO FilePath
+getCurrentDirectory: IO = IO(_os.getcwd)
+
+
+def setCurrentDirectory(path: str) -> IO =
+    """
+    setCurrentDirectory :: FilePath -> IO ()
+    """
+    _unit_io(_os.chdir, path)
+
+
+def withCurrentDirectory(path: str, action: T.Any) -> IO =
+    """
+    withCurrentDirectory :: FilePath -> IO a -> IO a
+    -- runs action in path, then changes back (even if action raises)
+    """
+    bracket(getCurrentDirectory, setCurrentDirectory, _ => setCurrentDirectory(path) `seqM` action)
+
+
+#: getHomeDirectory :: IO FilePath
+getHomeDirectory: IO = IO(() => _os.path.expanduser("~"))
+
+#: getTemporaryDirectory :: IO FilePath
+getTemporaryDirectory: IO = IO(_tempfile.gettempdir)
+
+
+def getAppUserDataDirectory(app: str) -> IO =
+    """
+    getAppUserDataDirectory :: String -> IO FilePath
+    -- e.g. ~/.app on POSIX and %APPDATA%/app on Windows
+    """
+    IO(
+        () => _os.path.join(
+            _os.environ["APPDATA"], app
+        ) if _os.name == "nt" and "APPDATA" in _os.environ else _os.path.join(_os.path.expanduser("~"), "." + app)
+    )
+
+
+# Paths:
+
+
+def makeAbsolute(path: str) -> IO =
+    """
+    makeAbsolute :: FilePath -> IO FilePath
+    -- an absolute version of path (without resolving symbolic links)
+    """
+    IO(() => _os.path.abspath(path))
+
+
+def canonicalizePath(path: str) -> IO =
+    """
+    canonicalizePath :: FilePath -> IO FilePath
+    -- an absolute version of path, with symbolic links resolved
+    """
+    IO(() => _os.path.realpath(path))
+
+
+def makeRelativeToCurrentDirectory(path: str) -> IO =
+    """
+    makeRelativeToCurrentDirectory :: FilePath -> IO FilePath
+    """
+    IO(() => makeRelative(_os.getcwd(), path))
+
+
+def doesPathExist(path: str) -> IO =
+    """
+    doesPathExist :: FilePath -> IO Bool
+    """
+    IO(() => _os.path.exists(path))
+
+
+def doesFileExist(path: str) -> IO =
+    """
+    doesFileExist :: FilePath -> IO Bool
+    """
+    IO(() => _os.path.isfile(path))
+
+
+def doesDirectoryExist(path: str) -> IO =
+    """
+    doesDirectoryExist :: FilePath -> IO Bool
+    """
+    IO(() => _os.path.isdir(path))
+
+
+def pathIsSymbolicLink(path: str) -> IO =
+    """
+    pathIsSymbolicLink :: FilePath -> IO Bool
+    """
+    IO(() => _os.path.islink(path))
+
+
+def getSymbolicLinkTarget(path: str) -> IO =
+    """
+    getSymbolicLinkTarget :: FilePath -> IO FilePath
+    """
+    IO(() => _os.readlink(path))
+
+
+#: the file extension of executables on this platform ("" or ".exe")
+exeExtension: str = ".exe" if _os.name == "nt" else ""
+
+
+def findExecutable(name: str) -> IO =
+    """
+    findExecutable :: String -> IO (Maybe FilePath)
+    -- searches the PATH for an executable
+    """
+    IO(() => _maybe(_shutil.which(name)))
+
+
+def _find_files(dirs: T.Iterable[str], name: str, cond: T.Callable[[str], bool]) -> T.List[str] =
+    [p for p in (_os.path.join(d, name) for d in dirs) if _os.path.isfile(p) and cond(p)]
+
+
+def findFiles(dirs: T.Iterable[str], name: str) -> IO =
+    """
+    findFiles :: [FilePath] -> String -> IO [FilePath]
+    -- every dir </> name in dirs that's a file
+    """
+    IO(() => _find_files(dirs, name, const(True)))
+
+
+def findFilesWith(cond: T.Callable[[str], T.Any], dirs: T.Iterable[str], name: str) -> IO =
+    """
+    findFilesWith :: (FilePath -> IO Bool) -> [FilePath] -> String -> IO [FilePath]
+    """
+    IO(() => _find_files(dirs, name, cond ..> unIO))
+
+
+def findFile(dirs: T.Iterable[str], name: str) -> IO =
+    """
+    findFile :: [FilePath] -> String -> IO (Maybe FilePath)
+    -- the first dir </> name in dirs that's a file
+    """
+    findFiles(dirs, name) |> fmap$(fs => Just(fs[0]) if fs else nothing)
+
+
+# Metadata:
+
+
+def getFileSize(path: str) -> IO =
+    """
+    getFileSize :: FilePath -> IO Integer
+    """
+    IO(() => _os.path.getsize(path))
+
+
+def _utc(timestamp: float) -> _datetime.datetime =
+    _datetime.datetime.fromtimestamp(timestamp, _datetime.timezone.utc)
+
+
+def getModificationTime(path: str) -> IO =
+    """
+    getModificationTime :: FilePath -> IO UTCTime
+    -- a timezone-aware datetime in UTC
+    """
+    IO(() => _utc(_os.path.getmtime(path)))
+
+
+def getAccessTime(path: str) -> IO =
+    """
+    getAccessTime :: FilePath -> IO UTCTime
+    """
+    IO(() => _utc(_os.path.getatime(path)))
+
+
+data Permissions(readable: bool, writable: bool, executable: bool, searchable: bool):
+    """
+    data Permissions = Permissions {readable, writable, executable, searchable :: Bool}
+    -- a directory is searchable (and never executable); a file is
+    --  executable (and never searchable)
+    """
+
+
+emptyPermissions = Permissions(False, False, False, False)
+
+
+def setOwnerReadable(b: bool, p: Permissions) -> Permissions =
+    """
+    setOwnerReadable :: Bool -> Permissions -> Permissions
+    """
+    p._replace(readable=b)
+
+
+def setOwnerWritable(b: bool, p: Permissions) -> Permissions =
+    """
+    setOwnerWritable :: Bool -> Permissions -> Permissions
+    """
+    p._replace(writable=b)
+
+
+def setOwnerExecutable(b: bool, p: Permissions) -> Permissions =
+    """
+    setOwnerExecutable :: Bool -> Permissions -> Permissions
+    """
+    p._replace(executable=b)
+
+
+def setOwnerSearchable(b: bool, p: Permissions) -> Permissions =
+    """
+    setOwnerSearchable :: Bool -> Permissions -> Permissions
+    """
+    p._replace(searchable=b)
+
+
+def _get_permissions(path: str) -> Permissions:
+    if not _os.path.exists(path):
+        raise FileNotFoundError(path)
+    is_dir = _os.path.isdir(path)
+    return Permissions(
+        readable=_os.access(path, _os.R_OK),
+        writable=_os.access(path, _os.W_OK),
+        executable=not is_dir and _os.access(path, _os.X_OK),
+        searchable=is_dir and _os.access(path, _os.X_OK),
+    )
+
+
+def getPermissions(path: str) -> IO =
+    """
+    getPermissions :: FilePath -> IO Permissions
+    -- the current user's permissions on path
+    """
+    IO(() => _get_permissions(path))
+
+
+def _set_permissions(path: str, p: Permissions) -> None =
+    _os.chmod(path, mode) where:
+        bits = [
+            (p.readable, _stat.S_IRUSR),
+            (p.writable, _stat.S_IWUSR),
+            (p.executable or p.searchable, _stat.S_IXUSR),
+        ]
+        others = _os.stat(path).st_mode & ~(_stat.S_IRUSR | _stat.S_IWUSR | _stat.S_IXUSR)
+        mode = reduce((|), (bit for on, bit in bits if on), others)
+
+
+def setPermissions(path: str, p: Permissions) -> IO =
+    """
+    setPermissions :: FilePath -> Permissions -> IO ()
+    -- sets the owner's permission bits (the rest are left alone)
+    """
+    _unit_io(_set_permissions, path, p)
+
+
+__all__ = [
+    "createDirectory",
+    "createDirectoryIfMissing",
+    "removeDirectory",
+    "removeDirectoryRecursive",
+    "removePathForcibly",
+    "removeFile",
+    "renameFile",
+    "renameDirectory",
+    "renamePath",
+    "copyFile",
+    "copyFileWithMetadata",
+    "createFileLink",
+    "createDirectoryLink",
+    "listDirectory",
+    "getDirectoryContents",
+    "getCurrentDirectory",
+    "setCurrentDirectory",
+    "withCurrentDirectory",
+    "getHomeDirectory",
+    "getTemporaryDirectory",
+    "getAppUserDataDirectory",
+    "makeAbsolute",
+    "canonicalizePath",
+    "makeRelativeToCurrentDirectory",
+    "doesPathExist",
+    "doesFileExist",
+    "doesDirectoryExist",
+    "pathIsSymbolicLink",
+    "getSymbolicLinkTarget",
+    "exeExtension",
+    "findExecutable",
+    "findFiles",
+    "findFilesWith",
+    "findFile",
+    "getFileSize",
+    "getModificationTime",
+    "getAccessTime",
+    "Permissions",
+    "emptyPermissions",
+    "setOwnerReadable",
+    "setOwnerWritable",
+    "setOwnerExecutable",
+    "setOwnerSearchable",
+    "getPermissions",
+    "setPermissions",
+]

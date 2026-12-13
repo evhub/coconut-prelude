@@ -1,0 +1,878 @@
+"""
+Data.Text: the text package's strict Text API, on Python strs.
+
+Text is str (and a Char is a one-character str), so pack and unpack are
+the identity on strs, and every function here returns strs where Haskell's
+returns Text. Import it qualified, as in Haskell: many names (map, filter,
+zip, count, ...) clash with the Prelude's.
+
+    import prelude.Data.Text as T
+    T.splitOn(",", "a,b,,c") == ["a", "b", "", "c"]
+"""
+
+import typing as T
+import builtins as _builtins
+
+from prelude.base.types import Maybe, Just, nothing, Ordering, compare, error, maybe
+
+
+Text = str
+
+
+def _nonempty(name: str, t: str) -> str =
+    t if t else error("Data.Text." + name + ": empty input")
+
+
+# Creation and elimination:
+
+
+def pack(s: T.Iterable[str]) -> str =
+    """
+    pack :: String -> Text
+    -- joins any iterable of characters into a str
+    """
+    s if s `isinstance` str else "".join(s)
+
+
+def unpack(t: str) -> str =
+    """
+    unpack :: Text -> String
+    -- the identity: a str is already a String
+    """
+    t
+
+
+def singleton(c: str) -> str =
+    """
+    singleton :: Char -> Text
+    """
+    c
+
+
+#: empty :: Text
+empty: str = ""
+
+
+# Basic interface:
+
+
+def cons(c: str, t: str) -> str =
+    """
+    cons :: Char -> Text -> Text
+    """
+    c + t
+
+
+def snoc(t: str, c: str) -> str =
+    """
+    snoc :: Text -> Char -> Text
+    """
+    t + c
+
+
+def append(a: str, b: str) -> str =
+    """
+    append :: Text -> Text -> Text
+    """
+    a + b
+
+
+def uncons(t: str) -> Maybe[(str; str)] =
+    """
+    uncons :: Text -> Maybe (Char, Text)
+    """
+    Just((t[0], t[1:])) if t else nothing
+
+
+def unsnoc(t: str) -> Maybe[(str; str)] =
+    """
+    unsnoc :: Text -> Maybe (Text, Char)
+    """
+    Just((t[:-1], t[-1])) if t else nothing
+
+
+def head(t: str) -> str =
+    """
+    head :: Text -> Char
+    """
+    _nonempty("head", t)[0]
+
+
+def last(t: str) -> str =
+    """
+    last :: Text -> Char
+    """
+    _nonempty("last", t)[-1]
+
+
+def tail(t: str) -> str =
+    """
+    tail :: Text -> Text
+    """
+    _nonempty("tail", t)[1:]
+
+
+def init(t: str) -> str =
+    """
+    init :: Text -> Text
+    """
+    _nonempty("init", t)[:-1]
+
+
+def null(t: str) -> bool =
+    """
+    null :: Text -> Bool
+    """
+    not t
+
+
+def length(t: str) -> int =
+    """
+    length :: Text -> Int
+    """
+    len(t)
+
+
+def compareLength(t: str, n: int) -> Ordering =
+    """
+    compareLength :: Text -> Int -> Ordering
+    """
+    compare(len(t), n)
+
+
+# Transformations:
+
+
+def \map(func: str -> str, t: str) -> str =
+    """
+    map :: (Char -> Char) -> Text -> Text
+    """
+    "".join(func(c) for c in t)
+
+
+def intercalate(sep: str, ts: T.Iterable[str]) -> str =
+    """
+    intercalate :: Text -> [Text] -> Text
+    """
+    sep.join(ts)
+
+
+def intersperse(c: str, t: str) -> str =
+    """
+    intersperse :: Char -> Text -> Text
+    """
+    c.join(t)
+
+
+def transpose(ts: T.Iterable[str]) -> T.List[str] =
+    """
+    transpose :: [Text] -> [Text]
+    -- transpose(["abc", "de"]) == ["ad", "be", "c"]
+    """
+    ["".join(column) for column in zip_longest(*ts, fillvalue="")]
+
+
+def reverse(t: str) -> str =
+    """
+    reverse :: Text -> Text
+    """
+    t[::-1]
+
+
+def replace(needle: str, replacement: str, haystack: str) -> str =
+    """
+    replace :: Text -> Text -> Text -> Text
+    -- replaces every (non-overlapping) needle in haystack
+    """
+    haystack.replace(_nonempty("replace", needle), replacement)
+
+
+def toCaseFold(t: str) -> str =
+    """
+    toCaseFold :: Text -> Text
+    -- for caseless comparison (e.g. "ß" becomes "ss")
+    """
+    t.casefold()
+
+
+def toLower(t: str) -> str =
+    """
+    toLower :: Text -> Text
+    """
+    t.lower()
+
+
+def toUpper(t: str) -> str =
+    """
+    toUpper :: Text -> Text
+    """
+    t.upper()
+
+
+def toTitle(t: str) -> str =
+    """
+    toTitle :: Text -> Text
+    """
+    t.title()
+
+
+def justifyLeft(k: int, c: str, t: str) -> str =
+    """
+    justifyLeft :: Int -> Char -> Text -> Text
+    -- pads t on the right with c to length k
+    """
+    t.ljust(k, c)
+
+
+def justifyRight(k: int, c: str, t: str) -> str =
+    """
+    justifyRight :: Int -> Char -> Text -> Text
+    """
+    t.rjust(k, c)
+
+
+def center(k: int, c: str, t: str) -> str =
+    """
+    center :: Int -> Char -> Text -> Text
+    -- center(8, "x", "HS") == "xxxHSxxx" (any extra padding goes on the left)
+    """
+    c * (pad - pad // 2) + t + c * (pad // 2) where:
+        pad = max(0, k - len(t))
+
+
+# Folds:
+
+
+def foldl[A](func: (A, str) -> A, z: A, t: str) -> A =
+    """
+    foldl :: (a -> Char -> a) -> a -> Text -> a
+    """
+    reduce(func, t, z)
+
+
+foldl_ = foldl
+
+
+def foldl1(func: (str, str) -> str, t: str) -> str =
+    """
+    foldl1 :: (Char -> Char -> Char) -> Text -> Char
+    """
+    reduce(func, _nonempty("foldl1", t))
+
+
+def foldr[A](func: (str, A) -> A, z: A, t: str) -> A =
+    """
+    foldr :: (Char -> a -> a) -> a -> Text -> a
+    """
+    reduce((acc, c) => func(c, acc), reversed(t), z)
+
+
+def foldr1(func: (str, str) -> str, t: str) -> str =
+    """
+    foldr1 :: (Char -> Char -> Char) -> Text -> Char
+    """
+    reduce((acc, c) => func(c, acc), reversed(_nonempty("foldr1", t)))
+
+
+def concat(ts: T.Iterable[str]) -> str =
+    """
+    concat :: [Text] -> Text
+    """
+    "".join(ts)
+
+
+def concatMap(func: str -> str, t: str) -> str =
+    """
+    concatMap :: (Char -> Text) -> Text -> Text
+    """
+    "".join(func(c) for c in t)
+
+
+def \any(pred: str -> bool, t: str) -> bool =
+    """
+    any :: (Char -> Bool) -> Text -> Bool
+    """
+    _builtins.any(pred(c) for c in t)
+
+
+def \all(pred: str -> bool, t: str) -> bool =
+    """
+    all :: (Char -> Bool) -> Text -> Bool
+    """
+    _builtins.all(pred(c) for c in t)
+
+
+def maximum(t: str) -> str =
+    """
+    maximum :: Text -> Char
+    """
+    max(_nonempty("maximum", t))
+
+
+def minimum(t: str) -> str =
+    """
+    minimum :: Text -> Char
+    """
+    min(_nonempty("minimum", t))
+
+
+def isAscii(t: str) -> bool =
+    """
+    isAscii :: Text -> Bool
+    """
+    t.isascii()
+
+
+# Scans and accumulating maps:
+
+
+def scanl(func: (str, str) -> str, z: str, t: str) -> str =
+    """
+    scanl :: (Char -> Char -> Char) -> Char -> Text -> Text
+    -- scanl(f, z, t) has length len(t) + 1
+    """
+    scan(func, t, z) |> "".join
+
+
+def scanl1(func: (str, str) -> str, t: str) -> str =
+    """
+    scanl1 :: (Char -> Char -> Char) -> Text -> Text
+    """
+    scan(func, t) |> "".join
+
+
+def scanr(func: (str, str) -> str, z: str, t: str) -> str =
+    """
+    scanr :: (Char -> Char -> Char) -> Char -> Text -> Text
+    """
+    (
+        scan((acc, c) => func(c, acc), reversed(t), z)
+        |> "".join
+        |> reverse
+    )
+
+
+def scanr1(func: (str, str) -> str, t: str) -> str =
+    """
+    scanr1 :: (Char -> Char -> Char) -> Text -> Text
+    """
+    (
+        scan((acc, c) => func(c, acc), reversed(t))
+        |> "".join
+        |> reverse
+    )
+
+
+def mapAccumL[A](func: (A, str) -> (A; str), acc: A, t: str) -> (A; str) =
+    """
+    mapAccumL :: (a -> Char -> (a, Char)) -> a -> Text -> (a, Text)
+    """
+    (steps[-1][0], steps[1:] |> fmap$(.[1]) |> "".join) where:
+        steps: T.List[T.Any] = scan((acc_c, c) => func(acc_c[0], c), t, (acc, "")) |> list
+
+
+def mapAccumR[A](func: (A, str) -> (A; str), acc: A, t: str) -> (A; str) =
+    """
+    mapAccumR :: (a -> Char -> (a, Char)) -> a -> Text -> (a, Text)
+    """
+    (out_acc, reverse(out)) where:
+        out_acc, out = mapAccumL(func, acc, reverse(t))
+
+
+# Generation:
+
+
+def replicate(n: int, t: str) -> str =
+    """
+    replicate :: Int -> Text -> Text
+    """
+    t * n
+
+
+def unfoldr[B](func: B -> Maybe[(str; B)], seed: B) -> str =
+    """
+    unfoldr :: (a -> Maybe (Char, a)) -> a -> Text
+    """
+    unfold(b => maybe(None, ident, func(b)), seed) |> "".join
+
+
+def unfoldrN[B](n: int, func: B -> Maybe[(str; B)], seed: B) -> str =
+    """
+    unfoldrN :: Int -> (a -> Maybe (Char, a)) -> a -> Text
+    -- like unfoldr, but produces at most n characters
+    """
+    unfold(b => maybe(None, ident, func(b)), seed)$[:n] |> "".join
+
+
+# Substrings:
+
+
+def take(n: int, t: str) -> str =
+    """
+    take :: Int -> Text -> Text
+    """
+    t[: max(0, n)]
+
+
+def takeEnd(n: int, t: str) -> str =
+    """
+    takeEnd :: Int -> Text -> Text
+    """
+    t[len(t) - n :] if n > 0 else ""
+
+
+def drop(n: int, t: str) -> str =
+    """
+    drop :: Int -> Text -> Text
+    """
+    t[max(0, n) :]
+
+
+def dropEnd(n: int, t: str) -> str =
+    """
+    dropEnd :: Int -> Text -> Text
+    """
+    t[: max(0, len(t) - n)] if n > 0 else t
+
+
+def _prefix_length[A](pred: A -> bool, xs: T.Iterable[A]) -> int =
+    sum(1 for _ in takewhile(pred, xs))
+
+
+def takeWhile(pred: str -> bool, t: str) -> str =
+    """
+    takeWhile :: (Char -> Bool) -> Text -> Text
+    """
+    t[: _prefix_length(pred, t)]
+
+
+def takeWhileEnd(pred: str -> bool, t: str) -> str =
+    """
+    takeWhileEnd :: (Char -> Bool) -> Text -> Text
+    """
+    t[len(t) - _prefix_length(pred, t[::-1]) :]
+
+
+def dropWhile(pred: str -> bool, t: str) -> str =
+    """
+    dropWhile :: (Char -> Bool) -> Text -> Text
+    """
+    t[_prefix_length(pred, t) :]
+
+
+def dropWhileEnd(pred: str -> bool, t: str) -> str =
+    """
+    dropWhileEnd :: (Char -> Bool) -> Text -> Text
+    """
+    t[: len(t) - _prefix_length(pred, t[::-1])]
+
+
+def dropAround(pred: str -> bool, t: str) -> str =
+    """
+    dropAround :: (Char -> Bool) -> Text -> Text
+    """
+    (
+        t
+        |> dropWhile$(pred)
+        |> dropWhileEnd$(pred)
+    )
+
+
+def strip(t: str) -> str =
+    """
+    strip :: Text -> Text
+    -- removes leading and trailing whitespace
+    """
+    t.strip()
+
+
+def stripStart(t: str) -> str =
+    """
+    stripStart :: Text -> Text
+    """
+    t.lstrip()
+
+
+def stripEnd(t: str) -> str =
+    """
+    stripEnd :: Text -> Text
+    """
+    t.rstrip()
+
+
+def splitAt(n: int, t: str) -> (str; str) =
+    """
+    splitAt :: Int -> Text -> (Text, Text)
+    """
+    (take(n, t), drop(n, t))
+
+
+def breakOn(needle: str, haystack: str) -> (str; str) =
+    """
+    breakOn :: Text -> Text -> (Text, Text)
+    -- breakOn("::", "a::b::c") == ("a", "::b::c")
+    """
+    (haystack, "") if i < 0 else (haystack[:i], haystack[i:]) where:
+        i = haystack.find(_nonempty("breakOn", needle))
+
+
+def breakOnEnd(needle: str, haystack: str) -> (str; str) =
+    """
+    breakOnEnd :: Text -> Text -> (Text, Text)
+    -- breakOnEnd("::", "a::b::c") == ("a::b::", "c")
+    """
+    ("", haystack) if i < 0 else (haystack[: i + len(needle)], haystack[i + len(needle) :]) where:
+        i = haystack.rfind(_nonempty("breakOnEnd", needle))
+
+
+def breakOnAll(needle: str, haystack: str) -> T.List[(str; str)] =
+    """
+    breakOnAll :: Text -> Text -> [(Text, Text)]
+    -- every way of splitting haystack at a (non-overlapping) needle:
+    --  breakOnAll("::", "a::b::c") == [("a", "::b::c"), ("a::b", "::c")]
+    """
+    [(haystack[:i], haystack[i:]) for i in _find_all(_nonempty("breakOnAll", needle), haystack)]
+
+
+def _find_all(needle: str, haystack: str) -> T.Iterator[int] =
+    iterate(i => haystack.find(needle, i + len(needle)), haystack.find(needle)) |> takewhile$(.>=0)
+
+
+def break_(pred: str -> bool, t: str) -> (str; str) =
+    """
+    break :: (Char -> Bool) -> Text -> (Text, Text)
+    """
+    span(pred ..> (not), t)
+
+
+def span(pred: str -> bool, t: str) -> (str; str) =
+    """
+    span :: (Char -> Bool) -> Text -> (Text, Text)
+    """
+    splitAt(_prefix_length(pred, t), t)
+
+
+def groupBy(eq: (str, str) -> bool, t: str) -> T.List[str] =
+    """
+    groupBy :: (Char -> Char -> Bool) -> Text -> [Text]
+    -- each group runs while eq(first character of the group, c)
+    """
+    (
+        iterate(rest => rest[_group_length(eq, rest) :], t)
+        |> takewhile$(bool)
+        |> fmap$(rest => rest[: _group_length(eq, rest)])
+        |> list
+    )
+
+
+def _group_length(eq: (str, str) -> bool, t: str) -> int =
+    1 + _prefix_length(eq$(t[0]), t[1:])
+
+
+def group(t: str) -> T.List[str] =
+    """
+    group :: Text -> [Text]
+    -- group("Mississippi") == ["M", "i", "ss", "i", "ss", "i", "pp", "i"]
+    """
+    groupBy((==), t)
+
+
+def inits(t: str) -> T.List[str] =
+    """
+    inits :: Text -> [Text]
+    """
+    [t[:i] for i in range(len(t) + 1)]
+
+
+def tails(t: str) -> T.List[str] =
+    """
+    tails :: Text -> [Text]
+    """
+    [t[i:] for i in range(len(t) + 1)]
+
+
+def splitOn(sep: str, t: str) -> T.List[str] =
+    """
+    splitOn :: Text -> Text -> [Text]
+    -- splitOn(",", "a,b,,c") == ["a", "b", "", "c"]; the separator
+    --  can't be empty
+    """
+    t.split(_nonempty("splitOn", sep))
+
+
+def split(pred: str -> bool, t: str) -> T.List[str] =
+    """
+    split :: (Char -> Bool) -> Text -> [Text]
+    -- splits at every character satisfying pred:
+    --  split((=="a"), "aabbaca") == ["", "", "bb", "c", ""]
+    """
+    [t[start:stop] for start, stop in _builtins.zip((0,) :: (i + 1 for i in cuts), cuts :: (len(t),))] where:
+        cuts = [i for i, c in enumerate(t) if pred(c)]
+
+
+def chunksOf(k: int, t: str) -> T.List[str] =
+    """
+    chunksOf :: Int -> Text -> [Text]
+    -- chunksOf(3, "foobarba") == ["foo", "bar", "ba"]; [] if k <= 0
+    """
+    [t[i : i + k] for i in range(0, len(t), k)] if k > 0 else []
+
+
+def lines(t: str) -> T.List[str] =
+    """
+    lines :: Text -> [Text]
+    -- splits at newlines (only "\\n", as in Haskell)
+    """
+    t.split("\n")[:-1] if t.endswith("\n") else t.split("\n") if t else []
+
+
+def words(t: str) -> T.List[str] =
+    """
+    words :: Text -> [Text]
+    """
+    t.split()
+
+
+def unlines(ts: T.Iterable[str]) -> str =
+    """
+    unlines :: [Text] -> Text
+    """
+    "".join(line + "\n" for line in ts)
+
+
+def unwords(ts: T.Iterable[str]) -> str =
+    """
+    unwords :: [Text] -> Text
+    """
+    " ".join(ts)
+
+
+# Predicates and views:
+
+
+def isPrefixOf(a: str, b: str) -> bool =
+    """
+    isPrefixOf :: Text -> Text -> Bool
+    """
+    b.startswith(a)
+
+
+def isSuffixOf(a: str, b: str) -> bool =
+    """
+    isSuffixOf :: Text -> Text -> Bool
+    """
+    b.endswith(a)
+
+
+def isInfixOf(a: str, b: str) -> bool =
+    """
+    isInfixOf :: Text -> Text -> Bool
+    """
+    a in b
+
+
+def stripPrefix(prefix: str, t: str) -> Maybe[str] =
+    """
+    stripPrefix :: Text -> Text -> Maybe Text
+    """
+    Just(t[len(prefix) :]) if t.startswith(prefix) else nothing
+
+
+def stripSuffix(suffix: str, t: str) -> Maybe[str] =
+    """
+    stripSuffix :: Text -> Text -> Maybe Text
+    """
+    Just(t[: len(t) - len(suffix)]) if t.endswith(suffix) else nothing
+
+
+def commonPrefixes(a: str, b: str) -> Maybe[(str; str; str)] =
+    """
+    commonPrefixes :: Text -> Text -> Maybe (Text, Text, Text)
+    -- commonPrefixes("foobar", "fooquux") == Just(("foo", "bar", "quux")),
+    --  and Nothing if a and b have no common prefix
+    """
+    Just((a[:n], a[n:], b[n:])) if n else nothing where:
+        n = _prefix_length(i => a[i] == b[i], range(min(len(a), len(b))))
+
+
+# Searching:
+
+
+def \filter(pred: str -> bool, t: str) -> str =
+    """
+    filter :: (Char -> Bool) -> Text -> Text
+    """
+    "".join(c for c in t if pred(c))
+
+
+def find(pred: str -> bool, t: str) -> Maybe[str] =
+    """
+    find :: (Char -> Bool) -> Text -> Maybe Char
+    """
+    Just(t[i]) if i < len(t) else nothing where:
+        i = _prefix_length(pred ..> (not), t)
+
+
+def elem(c: str, t: str) -> bool =
+    """
+    elem :: Char -> Text -> Bool
+    """
+    c in t
+
+
+def partition(pred: str -> bool, t: str) -> (str; str) =
+    """
+    partition :: (Char -> Bool) -> Text -> (Text, Text)
+    """
+    ("".join(c for c in t if pred(c)), "".join(c for c in t if not pred(c)))
+
+
+# Indexing:
+
+
+def index(t: str, n: int) -> str =
+    """
+    index :: Text -> Int -> Char
+    """
+    t[n] if 0 <= n < len(t) else error("Data.Text.index: index out of bounds")
+
+
+def findIndex(pred: str -> bool, t: str) -> Maybe[int] =
+    """
+    findIndex :: (Char -> Bool) -> Text -> Maybe Int
+    """
+    Just(i) if i < len(t) else nothing where:
+        i = _prefix_length(pred ..> (not), t)
+
+
+def \count(needle: str, haystack: str) -> int =
+    """
+    count :: Text -> Text -> Int
+    -- the number of non-overlapping occurrences of needle in haystack
+    """
+    haystack.count(_nonempty("count", needle))
+
+
+# Zipping:
+
+
+def \zip(a: str, b: str) -> T.List[(str; str)] =
+    """
+    zip :: Text -> Text -> [(Char, Char)]
+    """
+    _builtins.zip(a, b) |> list
+
+
+def zipWith(func: (str, str) -> str, a: str, b: str) -> str =
+    """
+    zipWith :: (Char -> Char -> Char) -> Text -> Text -> Text
+    """
+    "".join(func(x, y) for x, y in _builtins.zip(a, b))
+
+
+def copy(t: str) -> str =
+    """
+    copy :: Text -> Text
+    -- the identity (strs are immutable)
+    """
+    t
+
+
+__all__ = [
+    "Text",
+    "pack",
+    "unpack",
+    "singleton",
+    "empty",
+    "cons",
+    "snoc",
+    "append",
+    "uncons",
+    "unsnoc",
+    "head",
+    "last",
+    "tail",
+    "init",
+    "null",
+    "length",
+    "compareLength",
+    "map",
+    "intercalate",
+    "intersperse",
+    "transpose",
+    "reverse",
+    "replace",
+    "toCaseFold",
+    "toLower",
+    "toUpper",
+    "toTitle",
+    "justifyLeft",
+    "justifyRight",
+    "center",
+    "foldl",
+    "foldl_",
+    "foldl1",
+    "foldr",
+    "foldr1",
+    "concat",
+    "concatMap",
+    "any",
+    "all",
+    "maximum",
+    "minimum",
+    "isAscii",
+    "scanl",
+    "scanl1",
+    "scanr",
+    "scanr1",
+    "mapAccumL",
+    "mapAccumR",
+    "replicate",
+    "unfoldr",
+    "unfoldrN",
+    "take",
+    "takeEnd",
+    "drop",
+    "dropEnd",
+    "takeWhile",
+    "takeWhileEnd",
+    "dropWhile",
+    "dropWhileEnd",
+    "dropAround",
+    "strip",
+    "stripStart",
+    "stripEnd",
+    "splitAt",
+    "breakOn",
+    "breakOnEnd",
+    "breakOnAll",
+    "break_",
+    "span",
+    "groupBy",
+    "group",
+    "inits",
+    "tails",
+    "splitOn",
+    "split",
+    "chunksOf",
+    "lines",
+    "words",
+    "unlines",
+    "unwords",
+    "isPrefixOf",
+    "isSuffixOf",
+    "isInfixOf",
+    "stripPrefix",
+    "stripSuffix",
+    "commonPrefixes",
+    "filter",
+    "find",
+    "elem",
+    "partition",
+    "index",
+    "findIndex",
+    "count",
+    "zip",
+    "zipWith",
+    "copy",
+]

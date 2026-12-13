@@ -1,0 +1,378 @@
+"""
+System.FilePath: manipulating file paths as strings (as in Haskell's
+filepath package), with the conventions of the current platform.
+
+Haskell's (</>) and (<.>) are combine and addExtension, and the custom
+operators </> and <.> (from prelude.System.FilePath import operator </>).
+"""
+
+import typing as T
+import os.path as _path
+import re as _re
+
+from prelude.base.types import Maybe, Just, Nothing
+
+
+FilePath = str
+
+#: the platform's path separator, e.g. "/"
+pathSeparator: str = _path.sep
+
+#: all the characters that separate path components on this platform
+pathSeparators: str = _path.sep + (_path.altsep or "")
+
+#: the separator in the PATH environment variable, e.g. ":"
+searchPathSeparator: str = _path.pathsep
+
+#: the character that starts a file extension
+extSeparator: str = "."
+
+
+def isPathSeparator(c: str) -> bool =
+    """
+    isPathSeparator :: Char -> Bool
+    """
+    c in pathSeparators
+
+
+def splitSearchPath(s: str) -> T.List[str] =
+    """
+    splitSearchPath :: String -> [FilePath]
+    -- splits a PATH-style list (blank entries mean the current directory)
+    """
+    [p or "." for p in s.split(searchPathSeparator)]
+
+
+# Extensions:
+
+
+def splitExtension(p: str) -> (str; str) =
+    """
+    splitExtension :: FilePath -> (String, String)
+    -- splitExtension("dir/file.tar.gz") == ("dir/file.tar", ".gz"), and
+    --  splitExtension(".bashrc") == ("", ".bashrc")
+    """
+    (p, "") if dot < 0 else (p[: len(p) - len(name) + dot], name[dot:]) where:
+        name = takeFileName(p)
+        dot = name.rfind(extSeparator)
+
+
+def takeExtension(p: str) -> str =
+    """
+    takeExtension :: FilePath -> String
+    """
+    splitExtension(p)[1]
+
+
+def dropExtension(p: str) -> str =
+    """
+    dropExtension :: FilePath -> FilePath
+    """
+    splitExtension(p)[0]
+
+
+def replaceExtension(p: str, ext: str) -> str =
+    """
+    replaceExtension :: FilePath -> String -> FilePath
+    """
+    addExtension(dropExtension(p), ext)
+
+
+def addExtension(p: str, ext: str) -> str =
+    """
+    addExtension :: FilePath -> String -> FilePath
+    (<.>) = addExtension
+    -- adds ext (with or without its leading dot) to p
+    """
+    p if not ext else p + ext if ext.startswith(extSeparator) else p + extSeparator + ext
+
+
+def hasExtension(p: str) -> bool =
+    """
+    hasExtension :: FilePath -> Bool
+    """
+    bool(takeExtension(p))
+
+
+def isExtensionOf(ext: str, p: str) -> bool =
+    """
+    isExtensionOf :: String -> FilePath -> Bool
+    -- isExtensionOf("gz", "a.tar.gz") and isExtensionOf(".tar.gz", "a.tar.gz")
+    """
+    takeFileName(p).endswith(ext if ext.startswith(extSeparator) else extSeparator + ext)
+
+
+def stripExtension(ext: str, p: str) -> Maybe[str] =
+    """
+    stripExtension :: String -> FilePath -> Maybe FilePath
+    -- stripExtension("hs.o", "foo.x.hs.o") == Just("foo.x")
+    """
+    Just(p) if not ext else Just(p[: -len(dotted)]) if p.endswith(dotted) else Nothing() where:
+        dotted = ext if ext.startswith(extSeparator) else extSeparator + ext
+
+
+def splitExtensions(p: str) -> (str; str) =
+    """
+    splitExtensions :: FilePath -> (FilePath, String)
+    -- splitExtensions("dir/file.tar.gz") == ("dir/file", ".tar.gz")
+    """
+    (p[: len(p) - len(exts)], exts) where:
+        name = takeFileName(p)
+        dot = name.find(extSeparator)
+        exts = name[dot:] if dot >= 0 else ""
+
+
+def takeExtensions(p: str) -> str =
+    """
+    takeExtensions :: FilePath -> String
+    """
+    splitExtensions(p)[1]
+
+
+def dropExtensions(p: str) -> str =
+    """
+    dropExtensions :: FilePath -> FilePath
+    """
+    splitExtensions(p)[0]
+
+
+operator <.>
+
+def (p: str) <.> (ext: str) -> str =
+    """
+    (<.>) :: FilePath -> String -> FilePath
+    """
+    addExtension(p, ext)
+
+
+# File names and directories:
+
+
+def splitFileName(p: str) -> (str; str) =
+    """
+    splitFileName :: FilePath -> (String, String)
+    -- splitFileName("dir/file.txt") == ("dir/", "file.txt"), and the
+    --  directory of a bare file name is "./"
+    """
+    (directory or "." + pathSeparator, name) where:
+        name = p.rstrip(pathSeparators) |> _path.basename if p and not isPathSeparator(p[-1]) else ""
+        directory = p[: len(p) - len(name)]
+
+
+def takeFileName(p: str) -> str =
+    """
+    takeFileName :: FilePath -> FilePath
+    """
+    splitFileName(p)[1]
+
+
+def _raw_directory(p: str) -> str =
+    p[: len(p) - len(takeFileName(p))]
+
+
+def replaceFileName(p: str, name: str) -> str =
+    """
+    replaceFileName :: FilePath -> String -> FilePath
+    """
+    combine(_raw_directory(p), name)
+
+
+def dropFileName(p: str) -> str =
+    """
+    dropFileName :: FilePath -> FilePath
+    """
+    splitFileName(p)[0]
+
+
+def takeBaseName(p: str) -> str =
+    """
+    takeBaseName :: FilePath -> String
+    -- the file name without its extension
+    """
+    dropExtension(takeFileName(p))
+
+
+def replaceBaseName(p: str, name: str) -> str =
+    """
+    replaceBaseName :: FilePath -> String -> FilePath
+    """
+    combine(_raw_directory(p), addExtension(name, takeExtension(p)))
+
+
+def takeDirectory(p: str) -> str =
+    """
+    takeDirectory :: FilePath -> FilePath
+    -- takeDirectory("dir/file.txt") == "dir", and "." for a bare file name
+    """
+    _path.dirname(p) or "."
+
+
+def replaceDirectory(p: str, directory: str) -> str =
+    """
+    replaceDirectory :: FilePath -> String -> FilePath
+    """
+    combine(directory, takeFileName(p))
+
+
+def combine(a: str, b: str) -> str =
+    """
+    combine :: FilePath -> FilePath -> FilePath
+    (</>) = combine
+    -- joins two paths; if b is absolute, the result is b
+    """
+    _path.join(a, b) if a else b
+
+
+operator </>
+
+def (a: str) </> (b: str) -> str =
+    """
+    (</>) :: FilePath -> FilePath -> FilePath
+    """
+    combine(a, b)
+
+
+def splitPath(p: str) -> T.List[str] =
+    """
+    splitPath :: FilePath -> [FilePath]
+    -- splitPath("/dir/file.txt") == ["/", "dir/", "file.txt"]
+    """
+    [part for part in _split_path_parts(p) if part]
+
+
+def _split_path_parts(p: str) -> T.List[str] =
+    [root] + _re.findall("[^" + seps + "]+[" + seps + "]*", p[len(root) :]) where:
+        root = p[: len(p) - len(p.lstrip(pathSeparators))]
+        seps = _re.escape(pathSeparators)
+
+
+def splitDirectories(p: str) -> T.List[str] =
+    """
+    splitDirectories :: FilePath -> [FilePath]
+    -- splitDirectories("/dir/file.txt") == ["/", "dir", "file.txt"]
+    """
+    [part if part == pathSeparator else part.rstrip(pathSeparators) for part in splitPath(p)]
+
+
+def joinPath(parts: T.Iterable[str]) -> str =
+    """
+    joinPath :: [FilePath] -> FilePath
+    """
+    reduce(combine, parts, "")
+
+
+def normalise(p: str) -> str =
+    """
+    normalise :: FilePath -> FilePath
+    -- removes redundant separators and "." components (but, unlike
+    --  os.path.normpath, keeps ".." components, as Haskell does)
+    """
+    core + pathSeparator if body and ends_with_separator else core or ("." + pathSeparator if ends_with_separator else ".") where:
+        root = pathSeparator if p.startswith(pathSeparator) else ""
+        body = pathSeparator.join(part for part in p.split(pathSeparator) if part not in ("", "."))
+        core = root + body
+        ends_with_separator = p.endswith(pathSeparator) or p.endswith(pathSeparator + ".")
+
+
+def makeRelative(root: str, p: str) -> str =
+    """
+    makeRelative :: FilePath -> FilePath -> FilePath
+    -- p relative to root, if p is inside root (otherwise p)
+    """
+    rel + pathSeparator if inside and rel != "." and hasTrailingPathSeparator(p) else rel if inside else p where:
+        inside = bool(root) and _path.commonpath([_path.abspath(root), _path.abspath(p)]) == _path.abspath(root)
+        rel = _path.relpath(p, root) if inside else p
+
+
+def isAbsolute(p: str) -> bool =
+    """
+    isAbsolute :: FilePath -> Bool
+    """
+    _path.isabs(p)
+
+
+def isRelative(p: str) -> bool =
+    """
+    isRelative :: FilePath -> Bool
+    """
+    not isAbsolute(p)
+
+
+def hasTrailingPathSeparator(p: str) -> bool =
+    """
+    hasTrailingPathSeparator :: FilePath -> Bool
+    """
+    bool(p) and isPathSeparator(p[-1])
+
+
+def addTrailingPathSeparator(p: str) -> str =
+    """
+    addTrailingPathSeparator :: FilePath -> FilePath
+    """
+    p if hasTrailingPathSeparator(p) else p + pathSeparator
+
+
+def dropTrailingPathSeparator(p: str) -> str =
+    """
+    dropTrailingPathSeparator :: FilePath -> FilePath
+    """
+    p.rstrip(pathSeparators) or p[:1] if hasTrailingPathSeparator(p) else p
+
+
+def equalFilePath(a: str, b: str) -> bool =
+    """
+    equalFilePath :: FilePath -> FilePath -> Bool
+    """
+    dropTrailingPathSeparator(normalise(a)) == dropTrailingPathSeparator(normalise(b))
+
+
+def isValid(p: str) -> bool =
+    """
+    isValid :: FilePath -> Bool
+    """
+    bool(p) and "\0" not in p
+
+
+__all__ = [
+    "FilePath",
+    "pathSeparator",
+    "pathSeparators",
+    "searchPathSeparator",
+    "extSeparator",
+    "isPathSeparator",
+    "splitSearchPath",
+    "splitExtension",
+    "takeExtension",
+    "dropExtension",
+    "replaceExtension",
+    "addExtension",
+    "hasExtension",
+    "isExtensionOf",
+    "stripExtension",
+    "splitExtensions",
+    "takeExtensions",
+    "dropExtensions",
+    "_coconut_op_U3c_U2e_U3e",
+    "splitFileName",
+    "takeFileName",
+    "replaceFileName",
+    "dropFileName",
+    "takeBaseName",
+    "replaceBaseName",
+    "takeDirectory",
+    "replaceDirectory",
+    "combine",
+    "_coconut_op_U3c_U2f_U3e",
+    "splitPath",
+    "splitDirectories",
+    "joinPath",
+    "normalise",
+    "makeRelative",
+    "isAbsolute",
+    "isRelative",
+    "hasTrailingPathSeparator",
+    "addTrailingPathSeparator",
+    "dropTrailingPathSeparator",
+    "equalFilePath",
+    "isValid",
+]

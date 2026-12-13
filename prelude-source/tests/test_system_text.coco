@@ -1,0 +1,303 @@
+"""Tests for System.FilePath, Directory, Process, CPUTime, Info, Mem, and Data.Text."""
+
+import os
+import sys
+import typing as T
+
+import pytest
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Just, nothing, Left, Right, lt, eq, gt
+from prelude.base.io import unIO
+from prelude.base.do_notation import do
+from prelude.System.Exit import ExitSuccess, ExitFailure
+from prelude.System.IO import hGetContents, hPutStr, hClose
+import prelude.System.FilePath as F
+from prelude.System.FilePath import operator </>
+from prelude.System.FilePath import operator <.>
+import prelude.System.Directory as D
+import prelude.System.Process as P
+import prelude.System.CPUTime as CPU
+import prelude.System.Info as Info
+import prelude.System.Mem as Mem
+import prelude.Data.Text as Tx
+import prelude.Data.Text.Read as TR
+import prelude.Data.Text.Encoding as TE
+import prelude.Data.Text.IO as TIO
+
+
+posix_only = pytest.mark.skipif(os.name != "posix", reason="POSIX paths and commands")
+
+
+# System.FilePath:
+
+
+@posix_only
+def test_extensions() -> None:
+    assert F.splitExtension("/directory/path.ext") == ("/directory/path", ".ext")
+    assert F.splitExtension("file.txt/boris") == ("file.txt/boris", "")
+    assert F.splitExtension("file/path.txt.bob.fred") == ("file/path.txt.bob", ".fred")
+    assert F.splitExtensions("file.tar.gz") == ("file", ".tar.gz")
+    assert F.takeExtension("a/b.c") == ".c"
+    assert F.replaceExtension("file.txt", "bob") == "file.bob"
+    assert F.replaceExtension("file.txt", "") == "file"
+    assert F.addExtension("file.", ".bib") == "file..bib"
+    assert F.addExtension("/", "x") == "/.x"
+    assert "dir/file" <.> "txt" == "dir/file.txt"
+    assert F.hasExtension("a.b") and not F.hasExtension("a/b")
+    assert F.isExtensionOf("tar.gz", "bar/foo.tar.gz")
+    assert not F.isExtensionOf("ar.gz", "bar/foo.tar.gz")
+    assert F.stripExtension("hs.o", "foo.x.hs.o") == Just("foo.x")
+    assert F.stripExtension("hi.o", "foo.x.hs.o") == nothing
+    assert F.takeExtensions("file.tar.gz") == ".tar.gz"
+    assert F.dropExtensions("file.tar.gz") == "file"
+
+
+@posix_only
+def test_file_names() -> None:
+    assert F.splitFileName("/directory/file.ext") == ("/directory/", "file.ext")
+    assert F.splitFileName("bob") == ("./", "bob")
+    assert F.splitFileName("/") == ("/", "")
+    assert F.takeFileName("test/") == ""
+    assert F.takeBaseName("file/file.tar.gz") == "file.tar"
+    assert F.replaceBaseName("/dave/fred/bob.gz.tar", "new") == "/dave/fred/new.tar"
+    assert F.replaceFileName("/directory/other.txt", "file.ext") == "/directory/file.ext"
+    assert F.takeDirectory("foo/bar/baz/") == "foo/bar/baz"
+    assert F.takeDirectory("foo") == "."
+    assert F.takeDirectory("/") == "/"
+    assert F.replaceDirectory("root/file.ext", "/directory/") == "/directory/file.ext"
+    assert "/directory" </> "file.ext" == "/directory/file.ext"
+    assert "directory" </> "/file.ext" == "/file.ext"
+    assert F.combine("home", "bob") == "home/bob"
+
+
+@posix_only
+def test_paths() -> None:
+    assert F.splitPath("/directory/file.ext") == ["/", "directory/", "file.ext"]
+    assert F.splitPath("test//item/") == ["test//", "item/"]
+    assert F.splitPath("") == []
+    assert F.splitDirectories("/test/file") == ["/", "test", "file"]
+    assert F.joinPath(["/", "directory/", "file.ext"]) == "/directory/file.ext"
+    assert F.normalise("/file/./test") == "/file/test"
+    assert F.normalise("/test/file/../bob/fred/") == "/test/file/../bob/fred/"
+    assert F.normalise("./bob/fred/") == "bob/fred/"
+    assert F.normalise("./.") == "./"
+    assert F.normalise("//home") == "/home"
+    assert F.makeRelative("/home/", "/home/bob/foo/bar") == "bob/foo/bar"
+    assert F.makeRelative("/fred", "bob") == "bob"
+    assert F.makeRelative("/file/test", "/file/test/fred/") == "fred/"
+    assert F.splitSearchPath("File1::File2") == ["File1", ".", "File2"]
+    assert F.isAbsolute("/x") and F.isRelative("x/y")
+    assert F.dropTrailingPathSeparator("file/test/") == "file/test"
+    assert F.dropTrailingPathSeparator("/") == "/"
+    assert F.addTrailingPathSeparator("test/rest") == "test/rest/"
+    assert F.equalFilePath("foo", "./foo/")
+    assert not F.equalFilePath("foo", "/foo")
+    assert F.isValid("a") and not F.isValid("")
+
+
+# System.Directory:
+
+
+def test_directory(tmp_path: T.Any) -> None:
+    root = str(tmp_path)
+    nested = root </> "a" </> "b"
+    file_a = root </> "a" </> "f.txt"
+    unIO(D.createDirectoryIfMissing(True, nested))
+    unIO(D.createDirectoryIfMissing(False, nested))
+    assert unIO(D.doesDirectoryExist(nested))
+    with open(file_a, "w") as f:
+        f.write("hello")
+    assert unIO(D.getFileSize(file_a)) == 5
+    assert unIO(D.doesFileExist(file_a)) and not unIO(D.doesFileExist(nested))
+    assert sorted(unIO(D.listDirectory(root </> "a"))) == ["b", "f.txt"]
+    assert "." in unIO(D.getDirectoryContents(root))
+    unIO(D.copyFile(file_a, root </> "g.txt"))
+    unIO(D.renameFile(root </> "g.txt", root </> "h.txt"))
+    assert unIO(D.findFile([nested, root], "h.txt")) == Just(root </> "h.txt")
+    assert unIO(D.findFile([nested], "h.txt")) == nothing
+    assert unIO(D.findFiles([root, nested, root], "h.txt")) == [root </> "h.txt"] * 2
+    assert unIO(D.getModificationTime(file_a)).tzinfo is not None
+    perms = unIO(D.getPermissions(file_a))
+    assert perms.readable and not perms.searchable
+    assert unIO(D.getPermissions(nested)).searchable
+    if os.name == "posix":
+        unIO(D.setPermissions(file_a, D.setOwnerExecutable(True, perms)))
+        assert unIO(D.getPermissions(file_a)).executable
+    unIO(D.removeFile(root </> "h.txt"))
+    assert not unIO(D.doesPathExist(root </> "h.txt"))
+    unIO(D.removePathForcibly(root </> "a"))
+    unIO(D.removePathForcibly(root </> "a"))
+    assert unIO(D.listDirectory(root)) == []
+
+
+def test_current_directory(tmp_path: T.Any) -> None:
+    before = os.getcwd()
+    inside = unIO(D.withCurrentDirectory(str(tmp_path), D.getCurrentDirectory))
+    assert os.path.samefile(inside, str(tmp_path))
+    assert os.getcwd() == before
+    with pytest.raises(ZeroDivisionError):
+        unIO(D.withCurrentDirectory(str(tmp_path), D.getCurrentDirectory |> fmap$(_ => 1 / 0)))
+    assert os.getcwd() == before
+    assert unIO(D.makeAbsolute("x")) == os.path.join(before, "x")
+    assert unIO(D.makeRelativeToCurrentDirectory(os.path.join(before, "a", "b"))) == "a" </> "b"
+
+
+def test_executables() -> None:
+    assert unIO(D.findExecutable(os.path.basename(sys.executable))) `isinstance` Just
+    assert unIO(D.findExecutable("surely-not-an-executable-xyz")) == nothing
+
+
+# System.Process:
+
+
+python = sys.executable
+
+
+def test_read_process() -> None:
+    assert unIO(P.readProcess(python, ["-c", "print(input().upper())"], "hi\n")) == "HI\n"
+    code, out, err = unIO(
+        P.readProcessWithExitCode(python, ["-c", "import sys; print('out'); sys.stderr.write('err'); sys.exit(3)"], "")
+    )
+    assert (code, out.strip(), err) == (ExitFailure(3), "out", "err")
+    with pytest.raises(OSError, match=r"exit 1"):
+        unIO(P.readProcess(python, ["-c", "import sys; sys.exit(1)"], ""))
+    with pytest.raises(OSError, match=r"exit 2"):
+        unIO(P.callProcess(python, ["-c", "import sys; sys.exit(2)"]))
+    assert unIO(P.rawSystem(python, ["-c", "pass"])) == ExitSuccess()
+
+
+def test_create_process(tmp_path: T.Any) -> None:
+    cp = P.proc(python, ["-c", "import os, sys; print(os.getcwd(), os.environ['FOO'], sys.stdin.read())"])
+    out = unIO(P.readCreateProcess(cp._replace(cwd=Just(str(tmp_path)), env=Just(dict(os.environ, FOO="bar"))), "in"))
+    path, foo, rest = out.split()
+    assert os.path.samefile(path, str(tmp_path))
+    assert (foo, rest) == ("bar", "in")
+
+    cat = P.proc(python, ["-c", "import sys; sys.stdout.write(sys.stdin.read())"])._replace(
+        std_in=P.CreatePipe(), std_out=P.CreatePipe()
+    )
+    i, o, e, ph = unIO(P.createProcess(cat))
+    assert e == nothing
+    unIO(hPutStr(i.x, "piped"))
+    unIO(hClose(i.x))
+    assert unIO(hGetContents(o.x)) == "piped"
+    assert unIO(P.waitForProcess(ph)) == ExitSuccess()
+    assert unIO(P.getProcessExitCode(ph)) == Just(ExitSuccess())
+    assert unIO(P.getPid(ph)) == nothing
+
+    echo = P.proc(python, ["-c", "print('with')"])._replace(std_out=P.CreatePipe())
+    assert unIO(P.withCreateProcess(echo, (i, o, e, ph) => hGetContents(o.x))).strip() == "with"
+
+
+def test_spawn_and_terminate() -> None:
+    ph = unIO(P.spawnProcess(python, ["-c", "import time; time.sleep(30)"]))
+    assert unIO(P.getProcessExitCode(ph)) == nothing
+    assert unIO(P.getPid(ph)) `isinstance` Just
+    unIO(P.terminateProcess(ph))
+    assert unIO(P.waitForProcess(ph)) `isinstance` ExitFailure
+
+
+@posix_only
+def test_shell_commands() -> None:
+    assert unIO(P.readCreateProcess(P.shell("echo $((1 + 2))"), "")) == "3\n"
+    assert unIO(P.system("exit 5")) == ExitFailure(5)
+    assert unIO(P.callCommand("true")) == ()
+
+
+# System.CPUTime, System.Info, System.Mem:
+
+
+def test_cputime_info_mem() -> None:
+    t0 = unIO(CPU.getCPUTime)
+    sum(range(100000))
+    assert unIO(CPU.getCPUTime) >= t0 > 0
+    assert CPU.cpuTimePrecision > 0
+    assert Info.os and Info.arch and Info.compilerName
+    assert Info.compilerVersion.versionBranch == list(sys.version_info[:2])
+    assert unIO(Mem.performGC) == ()
+
+
+def test_io_programs(tmp_path: T.Any) -> None:
+    @do
+    def program(root: str) -> T.Generator[T.Any, T.Any, T.Any]:
+        path = root </> "dir" </> "notes" <.> "txt"
+        yield D.createDirectoryIfMissing(True, F.takeDirectory(path))
+        yield TIO.writeFile(path, "some notes")
+        size = yield D.getFileSize(path)
+        found = yield D.findFile([root </> "dir"], F.takeFileName(path))
+        return (size, found, F.takeBaseName(path))
+
+    assert unIO(program(str(tmp_path))) == (10, Just(str(tmp_path) </> "dir" </> "notes.txt"), "notes")
+
+
+# Data.Text:
+
+
+def test_text_basics() -> None:
+    assert Tx.pack(["a", "b"]) == "ab" == Tx.unpack("ab")
+    assert Tx.uncons("abc") == Just(("a", "bc"))
+    assert Tx.uncons("") == nothing
+    assert Tx.unsnoc("abc") == Just(("ab", "c"))
+    assert (Tx.compareLength("abc", 2), Tx.compareLength("ab", 2), Tx.compareLength("", 2)) == (gt, eq, lt)
+    assert Tx.map(str.upper, "ab") == "AB"
+    assert Tx.intercalate("NI!", ["We", "seek", "the", "Holy", "Grail"]) == "WeNI!seekNI!theNI!HolyNI!Grail"
+    assert Tx.intersperse(".", "SHIELD") == "S.H.I.E.L.D"
+    assert Tx.transpose(["abc", "de"]) == ["ad", "be", "c"]
+    assert Tx.replace("ofo", "bar", "ofofo") == "barfo"
+    assert Tx.toCaseFold("Straße") == "strasse"
+    assert Tx.justifyLeft(7, "x", "foo") == "fooxxxx"
+    assert Tx.justifyRight(7, "x", "bar") == "xxxxbar"
+    assert Tx.center(8, "x", "HS") == "xxxHSxxx"
+    assert Tx.center(5, "x", "HS") == "xxHSx"
+    assert Tx.foldr((c, acc) => acc + c, "", "abc") == "cba"
+    assert Tx.foldl((acc, c) => acc + c, "", "abc") == "abc"
+    assert Tx.scanl(max, "b", "acd") == "bbcd"
+    assert Tx.scanr(max, "b", "acd") == "dddb"
+    assert Tx.mapAccumL((n, c) => (n + 1, c.upper()), 0, "ab") == (2, "AB")
+    assert Tx.replicate(3, "ab") == "ababab"
+    assert Tx.unfoldr(n => Just((str(n), n + 1)) if n < 5 else nothing, 0) == "01234"
+    assert Tx.unfoldrN(3, n => Just((str(n), n + 1)), 0) == "012"
+    assert Tx.zipWith(max, "ab", "ba") == "bb"
+    assert Tx.count("aa", "aaaa") == 2
+    for partial in (() => Tx.head(""), () => Tx.index("a", 3), () => Tx.splitOn("", "a")):
+        with pytest.raises(Exception, match="Data.Text"):
+            partial()
+
+
+def test_text_substrings() -> None:
+    assert Tx.takeEnd(3, "foobar") == "bar"
+    assert Tx.dropEnd(3, "foobar") == "foo"
+    assert Tx.takeWhileEnd((.=="o"), "foo") == "oo"
+    assert Tx.dropAround((.=="."), "..a.b..") == "a.b"
+    assert Tx.breakOn("::", "a::b::c") == ("a", "::b::c")
+    assert Tx.breakOnEnd("::", "a::b::c") == ("a::b::", "c")
+    assert Tx.breakOnAll("/", "a/b/c/") == [("a", "/b/c/"), ("a/b", "/c/"), ("a/b/c", "/")]
+    assert Tx.break_(str.isdigit, "ab12") == ("ab", "12")
+    assert Tx.group("Mississippi") == ["M", "i", "ss", "i", "ss", "i", "pp", "i"]
+    assert Tx.splitOn("aaa", "aaaXaaaXaaaXaaa") == ["", "X", "X", "X", ""]
+    assert Tx.split((.=="a"), "aabbaca") == ["", "", "bb", "c", ""]
+    assert Tx.split((.=="a"), "") == [""]
+    assert Tx.chunksOf(4, "haskell.org") == ["hask", "ell.", "org"]
+    assert Tx.lines("a\n\nb\n") == ["a", "", "b"]
+    assert Tx.words(" a  b\tc\n") == ["a", "b", "c"]
+    assert Tx.stripSuffix("bar", "foobar") == Just("foo")
+    assert Tx.commonPrefixes("foobar", "fooquux") == Just(("foo", "bar", "quux"))
+    assert Tx.commonPrefixes("veeble", "fetzer") == nothing
+    assert Tx.find(str.isdigit, "ab1") == Just("1")
+    assert Tx.findIndex(str.isdigit, "ab") == nothing
+    assert Tx.partition(str.isalpha, "a1b2") == ("ab", "12")
+
+
+def test_text_read_encoding() -> None:
+    assert TR.decimal("42 apples") == Right((42, " apples"))
+    assert TR.decimal("x") == Left("input does not start with a digit")
+    assert TR.hexadecimal("fFz") == Right((255, "z"))
+    assert TR.rational("3.25e2x") == Right((325.0, "x"))
+    assert TR.signed(TR.decimal)("-12") == Right((-12, ""))
+    assert TR.signed(TR.double)("+1.5") == Right((1.5, ""))
+    assert TE.decodeUtf8(TE.encodeUtf8("é")) == "é"
+    assert TE.decodeUtf8_(b"\xff") `isinstance` Left
+    assert TE.decodeUtf8_(b"ok") == Right("ok")
+    assert TE.decodeUtf8Lenient(b"a\xff") == "a\ufffd"
+    assert TE.decodeUtf16LE(TE.encodeUtf16LE("hi")) == "hi"

@@ -1,0 +1,312 @@
+"""
+System.Process: running external commands (as in Haskell's process
+package), on top of Python's subprocess. Pipes are ordinary text-mode
+Handles, so System.IO's hGetContents, hPutStr, and hClose work on them.
+"""
+
+import typing as T
+import subprocess as _subprocess
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.base.io import IO
+from prelude.Control.Exception import bracket
+from prelude.System.Exit import ExitCode, ExitSuccess, ExitFailure
+
+
+case data CmdSpec:
+    """
+    data CmdSpec = ShellCommand String | RawCommand FilePath [String]
+    """
+    case ShellCommand(command: str)
+    case RawCommand(executable: str, args: T.Tuple[str, ...])
+
+
+case data StdStream:
+    """
+    data StdStream = Inherit | UseHandle Handle | CreatePipe | NoStream
+    """
+    case Inherit()
+    case UseHandle(handle: T.Any)
+    case CreatePipe()
+    case NoStream()
+
+
+data CreateProcess(
+    cmdspec: CmdSpec,
+    cwd: Maybe[str] = nothing,
+    env: Maybe[T.Any] = nothing,
+    std_in: StdStream = Inherit(),
+    std_out: StdStream = Inherit(),
+    std_err: StdStream = Inherit(),
+):
+    """
+    data CreateProcess = CreateProcess {cmdspec, cwd, env, std_in, std_out, std_err}
+    -- build one with proc or shell, then change fields with _replace, as
+    --  in proc("ls", []) ._replace(cwd=Just("/tmp"))
+    """
+
+
+def proc(executable: str, args: T.Iterable[str]) -> CreateProcess =
+    """
+    proc :: FilePath -> [String] -> CreateProcess
+    """
+    CreateProcess(RawCommand(executable, tuple(args)))
+
+
+def shell(command: str) -> CreateProcess =
+    """
+    shell :: String -> CreateProcess
+    -- runs command with the system shell
+    """
+    CreateProcess(ShellCommand(command))
+
+
+data ProcessHandle(popen: _subprocess.Popen):
+    """
+    data ProcessHandle
+    -- a running (or finished) process
+    """
+    def __repr__(self) -> str = "<ProcessHandle " + str(self.popen.pid) + ">"
+
+
+def _from_maybe(m: Maybe) -> T.Any =
+    m.x if m `isinstance` Just else None
+
+
+def _stream(s: StdStream) -> T.Any = match s:
+    case UseHandle(handle): handle
+    case CreatePipe(): _subprocess.PIPE
+    case NoStream(): _subprocess.DEVNULL
+    case _: None
+
+
+def _command(spec: CmdSpec) -> T.Any = match spec:
+    case ShellCommand(command): command
+    case _: [spec.executable] + list(spec.args)  # type: ignore
+
+
+def _popen(cp: CreateProcess, **kwargs: T.Any) -> _subprocess.Popen =
+    _subprocess.Popen(
+        _command(cp.cmdspec),
+        shell=cp.cmdspec `isinstance` ShellCommand,
+        cwd=_from_maybe(cp.cwd),
+        env=_from_maybe(cp.env) |> (e => None if e is None else dict(e)),
+        text=True,
+        **({"stdin": _stream(cp.std_in), "stdout": _stream(cp.std_out), "stderr": _stream(cp.std_err)} | kwargs),
+    )
+
+
+def _maybe_pipe(pipe: T.Any) -> Maybe =
+    nothing if pipe is None else Just(pipe)
+
+
+def _create_process(cp: CreateProcess) -> T.Tuple[Maybe, Maybe, Maybe, ProcessHandle] =
+    (_maybe_pipe(p.stdin), _maybe_pipe(p.stdout), _maybe_pipe(p.stderr), ProcessHandle(p)) where:
+        p = _popen(cp)
+
+
+def createProcess(cp: CreateProcess) -> IO =
+    """
+    createProcess :: CreateProcess -> IO (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle)
+    -- starts the process; each Handle is Just for a stream that's a CreatePipe
+    """
+    IO(() => _create_process(cp))
+
+
+def _cleanup(handles: T.Tuple[Maybe, Maybe, Maybe, ProcessHandle]) -> T.Tuple[()]:
+    for h in handles[:3]:
+        if h `isinstance` Just:
+            h.x.close()
+    popen = handles[3].popen
+    if popen.poll() is None:
+        popen.terminate()
+        popen.wait()
+    return ()
+
+
+def cleanupProcess(handles: T.Tuple[Maybe, Maybe, Maybe, ProcessHandle]) -> IO =
+    """
+    cleanupProcess :: (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle) -> IO ()
+    -- closes the pipes and terminates the process if it's still running
+    """
+    IO(() => _cleanup(handles))
+
+
+def withCreateProcess(cp: CreateProcess, action: T.Callable[..., T.Any]) -> IO =
+    """
+    withCreateProcess :: CreateProcess -> (Maybe Handle -> Maybe Handle -> Maybe Handle -> ProcessHandle -> IO a) -> IO a
+    -- runs action on a new process, cleaning it up afterwards (even if
+    --  action raises)
+    """
+    bracket(createProcess(cp), cleanupProcess, handles => action(*handles))
+
+
+def spawnProcess(executable: str, args: T.Iterable[str]) -> IO =
+    """
+    spawnProcess :: FilePath -> [String] -> IO ProcessHandle
+    """
+    IO(() => ProcessHandle(_popen(proc(executable, args))))
+
+
+def spawnCommand(command: str) -> IO =
+    """
+    spawnCommand :: String -> IO ProcessHandle
+    """
+    IO(() => ProcessHandle(_popen(shell(command))))
+
+
+def _exit_code(code: int) -> ExitCode =
+    ExitSuccess() if code == 0 else ExitFailure(code)
+
+
+def waitForProcess(ph: ProcessHandle) -> IO =
+    """
+    waitForProcess :: ProcessHandle -> IO ExitCode
+    """
+    IO(() => _exit_code(ph.popen.wait()))
+
+
+def getProcessExitCode(ph: ProcessHandle) -> IO =
+    """
+    getProcessExitCode :: ProcessHandle -> IO (Maybe ExitCode)
+    -- Nothing while the process is still running
+    """
+    IO(() => ph.popen.poll() |> (code => nothing if code is None else Just(_exit_code(code))))
+
+
+def terminateProcess(ph: ProcessHandle) -> IO =
+    """
+    terminateProcess :: ProcessHandle -> IO ()
+    """
+    IO(() => ident((), side_effect=_ => ph.popen.terminate()))
+
+
+def getPid(ph: ProcessHandle) -> IO =
+    """
+    getPid :: ProcessHandle -> IO (Maybe Pid)
+    -- Nothing once the process has finished
+    """
+    IO(() => nothing if ph.popen.poll() is not None else Just(ph.popen.pid))
+
+
+def _describe(cp: CreateProcess) -> str = match cp.cmdspec:
+    case ShellCommand(command): command
+    case _: " ".join((cp.cmdspec.executable,) + cp.cmdspec.args)  # type: ignore
+
+
+def _run(cp: CreateProcess, stdin: str) -> T.Tuple[ExitCode, str, str] =
+    (_exit_code(p.returncode), out or "", err or "") where:
+        p = _popen(cp, stdin=_subprocess.PIPE, stdout=_subprocess.PIPE, stderr=_subprocess.PIPE)
+        out, err = p.communicate(stdin)
+
+
+def _check(name: str, cp: CreateProcess, code: ExitCode) -> T.Tuple[()]:
+    match ExitFailure(n) in code:
+        raise OSError(f"{name}: {_describe(cp)} (exit {n}): failed")
+    return ()
+
+
+def _read(cp: CreateProcess, stdin: str) -> str =
+    ident(out or "", side_effect=_ => _check("readCreateProcess", cp, _exit_code(p.returncode))) where:
+        p = _popen(cp, stdin=_subprocess.PIPE, stdout=_subprocess.PIPE)
+        out = p.communicate(stdin)[0]
+
+
+def readCreateProcessWithExitCode(cp: CreateProcess, stdin: str) -> IO =
+    """
+    readCreateProcessWithExitCode :: CreateProcess -> String -> IO (ExitCode, String, String)
+    -- runs the process with stdin as its input, returning its exit code,
+    --  output, and error output
+    """
+    IO(() => _run(cp, stdin))
+
+
+def readProcessWithExitCode(executable: str, args: T.Iterable[str], stdin: str) -> IO =
+    """
+    readProcessWithExitCode :: FilePath -> [String] -> String -> IO (ExitCode, String, String)
+    """
+    readCreateProcessWithExitCode(proc(executable, args), stdin)
+
+
+def readCreateProcess(cp: CreateProcess, stdin: str) -> IO =
+    """
+    readCreateProcess :: CreateProcess -> String -> IO String
+    -- runs the process with stdin as its input, returning its output (its
+    --  error output goes wherever std_err says); raises an IOError if it
+    --  exits with a failure code
+    """
+    IO(() => _read(cp, stdin))
+
+
+def readProcess(executable: str, args: T.Iterable[str], stdin: str) -> IO =
+    """
+    readProcess :: FilePath -> [String] -> String -> IO String
+    -- e.g. unIO(readProcess("tr", ["a-z", "A-Z"], "hi")) == "HI"
+    """
+    readCreateProcess(proc(executable, args), stdin)
+
+
+def _call(name: str, cp: CreateProcess) -> T.Tuple[()] =
+    _check(name, cp, _exit_code(_popen(cp).wait()))
+
+
+def callProcess(executable: str, args: T.Iterable[str]) -> IO =
+    """
+    callProcess :: FilePath -> [String] -> IO ()
+    -- runs a command and waits for it; raises an IOError if it fails
+    """
+    IO(() => _call("callProcess", proc(executable, args)))
+
+
+def callCommand(command: str) -> IO =
+    """
+    callCommand :: String -> IO ()
+    """
+    IO(() => _call("callCommand", shell(command)))
+
+
+def system(command: str) -> IO =
+    """
+    system :: String -> IO ExitCode
+    """
+    IO(() => _exit_code(_popen(shell(command)).wait()))
+
+
+def rawSystem(executable: str, args: T.Iterable[str]) -> IO =
+    """
+    rawSystem :: String -> [String] -> IO ExitCode
+    """
+    IO(() => _exit_code(_popen(proc(executable, args)).wait()))
+
+
+__all__ = [
+    "CmdSpec",
+    "ShellCommand",
+    "RawCommand",
+    "StdStream",
+    "Inherit",
+    "UseHandle",
+    "CreatePipe",
+    "NoStream",
+    "CreateProcess",
+    "proc",
+    "shell",
+    "ProcessHandle",
+    "createProcess",
+    "cleanupProcess",
+    "withCreateProcess",
+    "spawnProcess",
+    "spawnCommand",
+    "waitForProcess",
+    "getProcessExitCode",
+    "terminateProcess",
+    "getPid",
+    "readCreateProcessWithExitCode",
+    "readProcessWithExitCode",
+    "readCreateProcess",
+    "readProcess",
+    "callProcess",
+    "callCommand",
+    "system",
+    "rawSystem",
+]

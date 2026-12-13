@@ -57,13 +57,13 @@ prelude-source/
 │   ├── do_notation.coco     # generator-based do notation
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
 │   └── operators.coco       # custom operator definitions
-├── Data/                    # Data.List (package, with NonEmpty), Maybe, Either, Monoid, Map, Set,
+├── Data/                    # Data.List (package, with NonEmpty and Split), Text (package), Maybe, Either, Monoid, Map, Set,
 │                            #   Sequence, Tree, Array, Graph, Char, …
 ├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Trans.*, IO.Class, ST),
 │                            #   Applicative, Exception, Arrow, Concurrent
 ├── Text/                    # Read, Show, Printf, ParserCombinators.ReadP
 ├── Debug/                   # Debug.Trace
-├── System/                  # IO, Exit, Environment
+├── System/                  # IO, Exit, Environment, Timeout, FilePath, Directory, Process, CPUTime, Info, Mem
 ├── Numeric.coco
 └── tests/                   # pytest tests (test_*.coco)
 ```
