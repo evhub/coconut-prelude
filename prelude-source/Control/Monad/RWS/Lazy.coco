@@ -1,0 +1,6 @@
+"""
+Control.Monad.RWS.Lazy: the same as Control.Monad.RWS, since Python is strict.
+"""
+
+from prelude.Control.Monad.RWS import *  # NOQA (re-exported)
+from prelude.Control.Monad.RWS import __all__  # NOQA (re-exported)

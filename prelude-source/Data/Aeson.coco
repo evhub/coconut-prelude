@@ -1,0 +1,578 @@
+"""
+Data.Aeson: JSON (the aeson package).
+
+JSON values are the Value sum type (Object, Array, String, Number, Bool,
+Null), so they can be built and taken apart with pattern matching.
+toJSON and fromJSON convert to and from Python values, choosing a
+conversion from the type, much as aeson's ToJSON and FromJSON instances
+(with Generic deriving) do:
+
+    import prelude.Data.Aeson as A
+
+    data Person(name: str, age: int, email: Maybe[str])
+
+    A.encode(Person("Ada", 36, nothing)) == b'{"name":"Ada","age":36,"email":null}'
+    A.decode(Person, b'{"name":"Ada","age":36}') == Just(Person("Ada", 36, nothing))
+    A.eitherDecode(Person, b'{"name":"Ada"}')
+    # Left('Error in $: parsing Person failed, key "age" not found')
+
+Types convert as follows: None, bool, int, float, and str to Null, Bool,
+Number, and String; lists, tuples, and sets to Arrays; mappings to Objects
+(int keys become strings); Maybe to its value or null, Either to
+{"Left": x} or {"Right": y}; a data type to an Object of its fields; and
+a case data type's cases to Objects with a "tag" field naming the case (or,
+if no case has fields, to the case's name as a String). Define __toJSON__
+(returning a Value) and a static __parseJSON__ (taking a Value and
+returning Either an error or the result) to override them. Decoding to
+T.Any gives plain Python values (dicts, lists, and so on).
+
+The aeson operators (.:) and (.:?) can't be custom operators (Coconut
+operators can't contain ':'), and (.=) is Coconut's own, so they are the
+functions field, fieldMaybe, and pair; (.!=) is an operator.
+"""
+
+import json as _json
+import typing as T
+import collections.abc as _abc
+
+from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
+
+
+# Values:
+
+
+case data Value:
+    """
+    data Value = Object Object | Array Array | String Text | Number Scientific | Bool Bool | Null
+    -- an Object holds a frozendict, an Array a tuple, and a Number an int
+    --  or a float
+    """
+    case Object(items: T.Mapping[str, T.Any])
+    case Array(elems: T.Tuple[T.Any, ...])
+    case String(text: str)
+    case Number(n: T.Union[int, float])
+    case Bool(b: bool)
+    case Null()
+
+
+def _value_type_name(v: T.Any) -> str = type(v).__name__ if v `isinstance` Value else "a non-Value"
+
+
+def \object(pairs: T.Any = (), **kwargs: T.Any) -> Value =
+    """
+    object :: [Pair] -> Value
+    -- from (key, value) pairs (from pair), a mapping, or keyword arguments;
+    --  the values are converted with toJSON
+    """
+    # (not named items: a where: variable would also rename the .items() calls)
+    Object(fd{str(k): toJSON(v) for k, v in kvs}) where:
+        kvs = list(pairs.items() if pairs `isinstance` _abc.Mapping else pairs) + list(kwargs.items())
+
+
+def pair(key: str, value: T.Any) -> T.Tuple[str, Value] =
+    """
+    (.=) :: ToJSON v => Key -> v -> Pair
+    """
+    (key, toJSON(value))
+
+
+emptyObject: Value = Object(fd{})
+emptyArray: Value = Array(())
+
+
+# Encoding:
+
+
+def _variant_base(cls: type) -> T.Optional[type]:
+    """The case data type that cls is a case of, if any."""
+    mro = cls.__mro__
+    names = [c.__name__ for c in mro]
+    if "case_data_variant" not in names or "case_data" not in names:
+        return None
+    return mro[names.index("case_data") - 1]
+
+
+def _cases(base: type) -> T.List[type] =
+    [c for c in base.__subclasses__() if hasattr(c, "_fields")]
+
+
+def _all_nullary(base: type) -> bool =
+    all(not c._fields for c in _cases(base))  # type: ignore
+
+
+def toJSON(x: T.Any) -> Value:
+    """
+    toJSON :: ToJSON a => a -> Value
+    """
+    if x `isinstance` Value:
+        return x
+    if hasattr(x, "__toJSON__"):
+        return x.__toJSON__()
+    match x:
+        case None:
+            return Null()
+        case bool():
+            return Bool(x)
+        case int() or float():
+            return Number(x)
+        case str():
+            return String(x)
+        case Just(y):
+            return toJSON(y)
+        case _ if x == nothing:
+            return Null()
+        case Left(l):
+            return Object(fd{"Left": toJSON(l)})
+        case Right(r):
+            return Object(fd{"Right": toJSON(r)})
+        case _ if hasattr(x, "_fields"):
+            return _data_to_json(x)
+        case _ if x `isinstance` _abc.Mapping:
+            return _mapping_to_json(x)
+        case _ if x `isinstance` (frozenset, set):
+            return Array(tuple(map(toJSON, _sorted_if_possible(x))))
+        case _ if x `isinstance` _abc.Iterable and not x `isinstance` (bytes, bytearray):
+            return Array(tuple(map(toJSON, x)))
+        case _:
+            raise TypeError(f"no ToJSON instance for {type(x).__name__}")
+
+
+def _sorted_if_possible(xs: T.Iterable[T.Any]) -> T.List[T.Any] =
+    sorted(xs) if all(x `isinstance` (int, float, str) for x in xs) else list(xs)
+
+
+def _data_to_json(x: T.Any) -> Value =
+    (
+        String(type(x).__name__)
+        if base is not None and _all_nullary(base)
+        else Object(fd{"tag": String(type(x).__name__)} | fields)
+        if base is not None
+        else Object(fields)
+    ) where:
+        base = _variant_base(type(x))
+        fields = fd{name: toJSON(getattr(x, name)) for name in x._fields}
+
+
+def _mapping_to_json(m: T.Mapping[T.Any, T.Any]) -> Value = (
+    Object(fd{str(k): toJSON(v) for k, v in m.items()})
+    if all(k `isinstance` (str, int) and not k `isinstance` bool for k in m)
+    else Array(tuple(Array((toJSON(k), toJSON(v))) for k, v in m.items()))
+)
+
+
+def _plain(v: Value) -> T.Any:
+    """A Value as plain Python: dicts, lists, strs, numbers, bools, and None."""
+    match v:
+        case Object(items):
+            return {k: _plain(item) for k, item in items.items()}
+        case Array(elems):
+            return [_plain(e) for e in elems]
+        case String(text):
+            return text
+        case Number(n):
+            return n
+        case Bool(b):
+            return b
+        case _:
+            return None
+
+
+def _from_plain(x: T.Any) -> Value:
+    """The Value for json.loads's result."""
+    match x:
+        case None:
+            return Null()
+        case bool():
+            return Bool(x)
+        case int() or float():
+            return Number(x)
+        case str():
+            return String(x)
+        case list():
+            return Array(tuple(map(_from_plain, x)))
+        case _:
+            return Object(fd{k: _from_plain(v) for k, v in x.items()})
+
+
+def encode(x: T.Any) -> bytes =
+    """
+    encode :: ToJSON a => a -> ByteString
+    -- compact UTF-8 JSON (object keys keep their order: a data type's
+    --  fields are in declaration order)
+    """
+    _json.dumps(_plain(toJSON(x)), separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
+
+
+def encodePretty(x: T.Any, indent: int = 4) -> bytes =
+    """
+    encodePretty :: ToJSON a => a -> ByteString
+    -- (from aeson-pretty) indented JSON
+    """
+    _json.dumps(_plain(toJSON(x)), indent=indent, ensure_ascii=False, allow_nan=False).encode("utf-8")
+
+
+# Decoding:
+
+
+case data Result:
+    """
+    data Result a = Error String | Success a
+    """
+    case Error(msg: str)
+    case Success(x: T.Any)
+
+
+def _type_name(tp: T.Any) -> str =
+    getattr(tp, "__name__", None) or repr(tp).replace("typing.", "")
+
+
+def _mismatch(tp_name: str, expected: str, v: T.Any) -> Either =
+    Left(f"parsing {tp_name} failed, expected {expected}, but encountered {_value_type_name(v)}")
+
+
+def _sequence(results: T.Iterable[Either]) -> Either:
+    """Right of the list of the values, or the first Left."""
+    values: T.List[T.Any] = []
+    for r in results:
+        if r `isinstance` Left:
+            return r
+        values.append(r.x)  # NOQA (collecting the results)
+    return Right(values)
+
+
+def _at(path: str, result: Either) -> Either =
+    # prefixes a failure's message with where it happened (aeson's JSONPath)
+    Left(path + _path_sep(result.x)) if result `isinstance` Left else result
+
+
+# (helpers rather than f-strings inside generators, which crash the released formatter)
+def _index_path(i: int) -> str = f"[{i}]"
+
+
+def _key_path(key: str) -> str = f".{key}"
+
+
+def _path_sep(msg: str) -> str =
+    msg if msg.startswith((".", "[")) else ": " + msg
+
+
+def _type_hints(cls: T.Any) -> T.Dict[str, T.Any] =
+    T.get_type_hints(cls) if hasattr(cls, "__annotations__") else {}
+
+
+def _is_optional(tp: T.Any) -> bool =
+    origin is Maybe or origin is Just or (origin is T.Union and type(None) in T.get_args(tp)) where:
+        origin = T.get_origin(tp) or tp
+
+
+def _parse(tp: T.Any, v: Value) -> Either:
+    """parseJSON at type tp: Right(the value) or Left(an error message, with its path relative to v)."""
+    origin: T.Any = T.get_origin(tp) or tp
+    args = T.get_args(tp)
+    if origin is Value or origin `isinstance` type and issubclass(origin, Value):
+        return Right(v) if v `isinstance` origin else _mismatch(_type_name(origin), origin.__name__, v)
+    if hasattr(origin, "__parseJSON__"):
+        return origin.__parseJSON__(v, *args)
+    match v:
+        case _ if origin is T.Any or origin is object:
+            return Right(_plain(v))
+        case Null() if origin is type(None) or tp is None:
+            return Right(None)
+        case _ if origin is type(None) or tp is None:
+            return _mismatch("()", "Null", v)
+        case Bool(b) if origin is bool:
+            return Right(b)
+        case _ if origin is bool:
+            return _mismatch("Bool", "Bool", v)
+        case Number(n) if origin is int and (n `isinstance` int or n == int(n)):
+            return Right(int(n))
+        case Number(m) if origin is int:
+            return Left(f"parsing Int failed, unexpected floating number {m}")
+        case _ if origin is int:
+            return _mismatch("Int", "Number", v)
+        case Number(f) if origin is float:
+            return Right(float(f))
+        case _ if origin is float:
+            return _mismatch("Double", "Number", v)
+        case String(text) if origin is str:
+            return Right(text)
+        case _ if origin is str:
+            return _mismatch("Text", "String", v)
+        case _ if origin is T.Union:
+            return _parse_union(tp, args, v)
+        case _ if origin is Maybe or origin is Just:
+            return Right(nothing) if v `isinstance` Null else _parse(args[0] if args else T.Any, v) |> fmap$(Just)
+        case Object(items) if origin is Either and len(items) == 1 and ("Left" in items or "Right" in items):
+            return _parse_either(args, items)
+        case _ if origin is Either:
+            return Left('parsing Either failed, expected an object with a single property "Left" or "Right"')
+        case _:
+            pass
+    return _parse_structure(tp, origin, args, v)
+
+
+def _parse_union(tp: T.Any, args: T.Tuple[T.Any, ...], v: Value) -> Either =
+    next((r for r in (_parse(a, v) for a in args) if r `isinstance` Right), None) ?? Left(
+        f"parsing {_type_name(tp)} failed, no alternative matched {_value_type_name(v)}"
+    )
+
+
+def _parse_either(args: T.Tuple[T.Any, ...], items: T.Mapping[str, Value]) -> Either = (
+    _at('.Left', _parse(args[0] if args else T.Any, items["Left"])) |> fmap$(Left)
+    if "Left" in items
+    else _at('.Right', _parse(args[1] if len(args) > 1 else T.Any, items["Right"])) |> fmap$(Right)
+)
+
+
+_SEQUENCES = (list, _abc.Sequence, _abc.Iterable)
+_SETS = (frozenset, set, _abc.Set)
+_MAPPINGS = (dict, _abc.Mapping)
+
+
+def _parse_structure(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], v: Value) -> Either:
+    if origin is tuple or origin in _SEQUENCES or origin in _SETS:
+        return (
+            _parse_array(tp, origin, args, v.elems) if v `isinstance` Array else _mismatch(_type_name(tp), "Array", v)
+        )
+    if origin in _MAPPINGS:
+        return _parse_mapping(args, v.items) if v `isinstance` Object else _mismatch(_type_name(tp), "Object", v)
+    if hasattr(origin, "_fields"):
+        return _parse_data(origin, v)
+    if origin `isinstance` type and _cases(origin):
+        return _parse_case_data(origin, v)
+    raise TypeError("no FromJSON instance for " + _type_name(tp))
+
+
+def _parse_array(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], elems: T.Tuple[Value, ...]) -> Either:
+    elem_tp = args[0] if args else T.Any
+    if origin is not tuple:
+        return _parse_elems([elem_tp] * len(elems), elems) |> fmap$(
+            origin if origin in (list, frozenset, set) else list if origin in _SEQUENCES else frozenset
+        )
+    if len(args) == 2 and args[1] is Ellipsis:
+        return _parse_elems([elem_tp] * len(elems), elems) |> fmap$(tuple)
+    if args and len(args) != len(elems):
+        return Left(
+            f"parsing {len(args)}-tuple failed, expected an array of length {len(args)}, but encountered an array of length {len(elems)}"
+        )
+    return _parse_elems(list(args) or [T.Any] * len(elems), elems) |> fmap$(tuple)
+
+
+def _parse_elems(tps: T.List[T.Any], elems: T.Sequence[Value]) -> Either =
+    _sequence(_at(_index_path(i), _parse(tp, e)) for i, (tp, e) in enumerate(zip(tps, elems)))
+
+
+def _parse_key(tp: T.Any, key: str) -> Either:
+    if tp is int:
+        try:
+            return Right(int(key))
+        except ValueError:
+            return Left(f"parsing Int failed, could not parse key {key!r}")
+    return Right(key)
+
+
+def _parse_mapping(args: T.Tuple[T.Any, ...], items: T.Mapping[str, Value]) -> Either =
+    _sequence(
+        _parse_key(key_tp, k) `_both` _at(_key_path(k), _parse(value_tp, item))
+        for k, item in items.items()
+    ) |> fmap$(dict) where:
+        key_tp = args[0] if args else str
+        value_tp = args[1] if len(args) > 1 else T.Any
+
+
+def _both(a: Either, b: Either) -> Either =
+    a if a `isinstance` Left else b if b `isinstance` Left else Right((a.x, b.x))
+
+
+def _parse_data(cls: T.Any, v: Value) -> Either:
+    """A data type (or a case of a case data type) from an Object of its fields."""
+    if not v `isinstance` Object:
+        return _mismatch(cls.__name__, "Object", v)
+    items = v.items
+    hints = _type_hints(cls)
+    results: T.List[Either] = []
+    for name in cls._fields:
+        tp = hints.get(name, T.Any)
+        if name in items:
+            results.append(_at(_key_path(name), _parse(tp, items[name])))  # NOQA (collecting the fields)
+        elif _is_optional(tp):
+            results.append(Right(nothing if (T.get_origin(tp) or tp) in (Maybe, Just) else None))  # NOQA (collecting the fields)
+        else:
+            return Left(f'parsing {cls.__name__} failed, key "{name}" not found')
+    return _sequence(results) |> fmap$(fields => cls(*fields))
+
+
+def _parse_case_data(base: T.Any, v: Value) -> Either:
+    """A case data type: from its case's name, or an Object with a "tag" naming the case."""
+    cases = {c.__name__: c for c in _cases(base)}
+    match v:
+        case String(text) if _all_nullary(base) and text in cases:
+            return Right(cases[text]())
+        case Object(items) if "tag" in items and items["tag"] `isinstance` String and items["tag"].text in cases:
+            return _parse_data(cases[items["tag"].text], v)
+        case _:
+            pass
+    return Left(f"parsing {base.__name__} failed, expected one of the tags {sorted(cases)!r}")
+
+
+def fromJSON(tp: T.Any, v: Value) -> Result =
+    """
+    fromJSON :: FromJSON a => Value -> Result a
+    """
+    _parse(tp, v) |> (r => Success(r.x) if r `isinstance` Right else Error(r.x))
+
+
+def parseJSON(tp: T.Any, v: Value) -> Either =
+    """
+    parseJSON :: FromJSON a => Value -> Parser a
+    -- here, Right(the result) or Left(an error message)
+    """
+    _parse(tp, v)
+
+
+def eitherDecode(tp: T.Any, s: T.Union[bytes, str]) -> Either:
+    """
+    eitherDecode :: FromJSON a => ByteString -> Either String a
+    """
+    try:
+        plain = _json.loads(s)
+    except ValueError as err:
+        return Left(f"Error in $: {err}")
+    return _parse(tp, _from_plain(plain)) |> _with_path_prefix
+
+
+def _with_path_prefix(result: Either) -> Either =
+    # aeson's messages read "Error in $.path: message"
+    Left("Error in $" + _path_sep(result.x)) if result `isinstance` Left else result
+
+
+def decode(tp: T.Any, s: T.Union[bytes, str]) -> Maybe =
+    """
+    decode :: FromJSON a => ByteString -> Maybe a
+    """
+    eitherDecode(tp, s) |> (r => Just(r.x) if r `isinstance` Right else nothing)
+
+
+decodeStrict = decode
+eitherDecodeStrict = eitherDecode
+
+
+# Parsers for writing __parseJSON__:
+
+
+def parseEither(func: T.Callable[[T.Any], Either], x: T.Any) -> Either =
+    """
+    parseEither :: (a -> Parser b) -> a -> Either String b
+    """
+    func(x)
+
+
+def parseMaybe(func: T.Callable[[T.Any], Either], x: T.Any) -> Maybe =
+    """
+    parseMaybe :: (a -> Parser b) -> a -> Maybe b
+    """
+    func(x) |> (r => Just(r.x) if r `isinstance` Right else nothing)
+
+
+def _with(name: str, kind: type, func: T.Callable[[T.Any], Either], v: T.Any) -> Either =
+    func(v[0]) if v `isinstance` kind else Left(
+        f"parsing {name} failed, expected {kind.__name__}, but encountered {_value_type_name(v)}"
+    )
+
+
+def withObject(name: str, func: T.Callable[[T.Mapping[str, Value]], Either], v: Value) -> Either =
+    """
+    withObject :: String -> (Object -> Parser a) -> Value -> Parser a
+    """
+    _with(name, Object, func, v)
+
+
+def withArray(name: str, func: T.Callable[[T.Tuple[Value, ...]], Either], v: Value) -> Either =
+    """
+    withArray :: String -> (Array -> Parser a) -> Value -> Parser a
+    """
+    _with(name, Array, func, v)
+
+
+def withText(name: str, func: T.Callable[[str], Either], v: Value) -> Either =
+    """
+    withText :: String -> (Text -> Parser a) -> Value -> Parser a
+    """
+    _with(name, String, func, v)
+
+
+def withScientific(name: str, func: T.Callable[[T.Union[int, float]], Either], v: Value) -> Either =
+    """
+    withScientific :: String -> (Scientific -> Parser a) -> Value -> Parser a
+    """
+    _with(name, Number, func, v)
+
+
+def withBool(name: str, func: T.Callable[[bool], Either], v: Value) -> Either =
+    """
+    withBool :: String -> (Bool -> Parser a) -> Value -> Parser a
+    """
+    _with(name, Bool, func, v)
+
+
+def field(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Either =
+    """
+    (.:) :: FromJSON a => Object -> Key -> Parser a
+    -- the key's value, parsed at tp (plain Python by default)
+    """
+    _at(_key_path(key), _parse(tp, obj[key])) if key in obj else Left(f'key "{key}" not found')
+
+
+def fieldMaybe(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Either =
+    """
+    (.:?) :: FromJSON a => Object -> Key -> Parser (Maybe a)
+    -- Nothing if the key is missing or null
+    """
+    Right(nothing) if key not in obj or obj[key] `isinstance` Null else field(obj, key, tp) |> fmap$(Just)
+
+
+operator .!=
+
+def (parser: Either) .!= (default: T.Any) -> Either =
+    """
+    (.!=) :: Parser (Maybe a) -> a -> Parser a
+    -- replaces a Nothing result with default
+    """
+    parser |> fmap$(m => m.x if m `isinstance` Just else default)
+
+
+__all__ = [
+    "Value",
+    "Object",
+    "Array",
+    "String",
+    "Number",
+    "Bool",
+    "Null",
+    "object",
+    "pair",
+    "emptyObject",
+    "emptyArray",
+    "toJSON",
+    "encode",
+    "encodePretty",
+    "Result",
+    "Error",
+    "Success",
+    "fromJSON",
+    "parseJSON",
+    "eitherDecode",
+    "eitherDecodeStrict",
+    "decode",
+    "decodeStrict",
+    "parseEither",
+    "parseMaybe",
+    "withObject",
+    "withArray",
+    "withText",
+    "withScientific",
+    "withBool",
+    "field",
+    "fieldMaybe",
+    "_coconut_op_U2e_U21_U3d",
+]

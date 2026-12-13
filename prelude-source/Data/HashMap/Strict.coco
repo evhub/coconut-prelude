@@ -1,0 +1,154 @@
+"""
+Data.HashMap.Strict (the unordered-containers package): hash maps. A
+Data.Map is already a frozendict, which is a hash map, so this module
+re-exports Data.Map under unordered-containers' API (HashMap is Map),
+adding the few functions Data.Map lacks.
+"""
+
+import typing as T
+
+from prelude.base.types import maybe
+from prelude.Data.Map import (  # NOQA (re-exported)
+    Map,
+    empty,
+    singleton,
+    null,
+    size,
+    member,
+    lookup,
+    findWithDefault,
+    insert,
+    insertWith,
+    delete,
+    adjust,
+    update,
+    alter,
+    isSubmapOf,
+    union,
+    unionWith,
+    unionWithKey,
+    unions,
+    \map,
+    mapWithKey,
+    traverseWithKey,
+    mapKeys,
+    difference,
+    differenceWith,
+    intersection,
+    intersectionWith,
+    foldMapWithKey,
+    foldr,
+    foldl,
+    foldrWithKey,
+    foldlWithKey,
+    \filter,
+    filterWithKey,
+    mapMaybe,
+    mapMaybeWithKey,
+    keys,
+    elems,
+    toList,
+    fromList,
+    fromListWith,
+    fromListWithKey,
+    keysSet,
+)
+
+HashMap = Map
+
+#: lookupDefault :: (Eq k, Hashable k) => v -> k -> HashMap k v -> v
+lookupDefault = findWithDefault
+
+foldr_ = foldr
+foldl_ = foldl
+foldrWithKey_ = foldrWithKey
+foldlWithKey_ = foldlWithKey
+
+
+def alterF(func: T.Callable[[T.Any], T.Any], k: T.Any, m: T.Mapping[T.Any, T.Any]) -> T.Any =
+    """
+    alterF :: (Functor f, Eq k, Hashable k) => (Maybe v -> f (Maybe v)) -> k -> HashMap k v -> f (HashMap k v)
+    """
+    fmap(maybe$(delete(k, m), insert$(k, ?, m)), func(lookup(k, m)))
+
+
+def isSubmapOfBy(
+    func: T.Callable[[T.Any, T.Any], bool], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]
+) -> bool =
+    """
+    isSubmapOfBy :: (Eq k, Hashable k) => (v1 -> v2 -> Bool) -> HashMap k v1 -> HashMap k v2 -> Bool
+    """
+    all(k in m2 and func(v, m2[k]) for k, v in m1.items())
+
+
+def compose(bc: T.Mapping[T.Any, T.Any], ab: T.Mapping[T.Any, T.Any]) -> T.Mapping[T.Any, T.Any] =
+    """
+    compose :: (Eq b, Hashable b) => HashMap b c -> HashMap a b -> HashMap a c
+    -- the composition of two maps: a key of ab maps to bc[ab[key]], if that exists
+    """
+    fd{a: bc[b] for a, b in ab.items() if b in bc}
+
+
+def intersectionWithKey(
+    func: T.Callable[[T.Any, T.Any, T.Any], T.Any], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]
+) -> T.Mapping[T.Any, T.Any] =
+    """
+    intersectionWithKey :: (Eq k, Hashable k) => (k -> v1 -> v2 -> v3) -> HashMap k v1 -> HashMap k v2 -> HashMap k v3
+    """
+    fd{k: func(k, v, m2[k]) for k, v in m1.items() if k in m2}
+
+
+__all__ = [
+    "lookupDefault",
+    "alterF",
+    "isSubmapOfBy",
+    "compose",
+    "intersectionWithKey",
+    "foldr_",
+    "foldl_",
+    "foldrWithKey_",
+    "foldlWithKey_",
+    "HashMap",
+    "empty",
+    "singleton",
+    "null",
+    "size",
+    "member",
+    "lookup",
+    "findWithDefault",
+    "insert",
+    "insertWith",
+    "delete",
+    "adjust",
+    "update",
+    "alter",
+    "isSubmapOf",
+    "union",
+    "unionWith",
+    "unionWithKey",
+    "unions",
+    "map",
+    "mapWithKey",
+    "traverseWithKey",
+    "mapKeys",
+    "difference",
+    "differenceWith",
+    "intersection",
+    "intersectionWith",
+    "foldMapWithKey",
+    "foldr",
+    "foldl",
+    "foldrWithKey",
+    "foldlWithKey",
+    "filter",
+    "filterWithKey",
+    "mapMaybe",
+    "mapMaybeWithKey",
+    "keys",
+    "elems",
+    "toList",
+    "fromList",
+    "fromListWith",
+    "fromListWithKey",
+    "keysSet",
+]

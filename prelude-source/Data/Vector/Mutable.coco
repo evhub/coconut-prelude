@@ -1,0 +1,329 @@
+"""
+Data.Vector.Mutable (the vector package): mutable vectors in ST or IO.
+
+An MVector is a Python list (or a slice of one: slice, take, and drop
+share the storage, as in vector), and every operation on its elements is
+an ST action (ST is IO here):
+
+    import prelude.Data.Vector as V
+    import prelude.Data.Vector.Mutable as MV
+
+    def fill_squares(mv) = mapM_(i => MV.write(mv, i, i * i), range(MV.length(mv)))
+
+    V.create(MV.new(4) `bind` (mv => fill_squares(mv) `seqM` pure(mv)))  # (0, 1, 4, 9)
+"""
+
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, nothing
+
+
+class MVector:
+    """
+    data MVector s a  -- a view of length elements of a list, from offset
+    """
+
+    def __init__(self, items: T.List[T.Any], offset: int = 0, length: int = -1) -> None:
+        self._items = items  # NOQA (MVector is mutable by design)
+        self._offset = offset  # NOQA (MVector is mutable by design)
+        self._length = len(items) - offset if length < 0 else length  # NOQA (MVector is mutable by design)
+
+    def __repr__(self) -> str = "<MVector>"
+
+    def __len__(self) -> int = self._length
+
+
+def _position(mv: MVector, i: int) -> int:
+    """The index into mv's list of its element i."""
+    if not 0 <= i < mv._length:
+        raise IndexError(f"index out of bounds {(i, mv._length)}")
+    return mv._offset + i
+
+
+def _get(mv: MVector, i: int) -> T.Any = mv._items[_position(mv, i)]
+
+
+def _put(mv: MVector, i: int, x: T.Any) -> None:
+    mv._items[_position(mv, i)] = x  # NOQA (MVector is mutable by design)
+
+
+def _elems(mv: MVector) -> T.List[T.Any] = mv._items[mv._offset : mv._offset + mv._length]
+
+
+# Construction:
+
+
+def new(n: int) -> IO =
+    """
+    new :: PrimMonad m => Int -> m (MVector (PrimState m) a)
+    -- (its elements are None until written)
+    """
+    IO(() => MVector([None] * n))
+
+
+unsafeNew = new
+
+
+def replicate(n: int, x: T.Any) -> IO =
+    """
+    replicate :: PrimMonad m => Int -> a -> m (MVector (PrimState m) a)
+    """
+    IO(() => MVector([x] * n))
+
+
+def generate(n: int, func: int -> T.Any) -> IO =
+    """
+    generate :: PrimMonad m => Int -> (Int -> a) -> m (MVector (PrimState m) a)
+    """
+    IO(() => MVector([func(i) for i in range(n)]))
+
+
+def thaw(v: T.Iterable[T.Any]) -> IO =
+    """
+    thaw :: PrimMonad m => Vector a -> m (MVector (PrimState m) a)
+    -- a mutable copy of v
+    """
+    IO(() => MVector(list(v)))
+
+
+unsafeThaw = thaw
+
+
+def freeze(mv: MVector) -> IO =
+    """
+    freeze :: PrimMonad m => MVector (PrimState m) a -> m (Vector a)
+    -- an immutable copy of mv
+    """
+    IO(() => tuple(_elems(mv)))
+
+
+unsafeFreeze = freeze
+
+
+def clone(mv: MVector) -> IO =
+    """
+    clone :: PrimMonad m => MVector (PrimState m) a -> m (MVector (PrimState m) a)
+    """
+    IO(() => MVector(_elems(mv)))
+
+
+def grow(mv: MVector, by: int) -> IO =
+    """
+    grow :: PrimMonad m => MVector (PrimState m) a -> Int -> m (MVector (PrimState m) a)
+    -- a copy of mv with by more (unwritten) elements at the end
+    """
+    IO(() => MVector(_elems(mv) + [None] * by))
+
+
+# Slices (sharing mv's storage):
+
+
+def length(mv: MVector) -> int = mv._length
+
+
+def null(mv: MVector) -> bool = mv._length == 0
+
+
+def \slice(i: int, n: int, mv: MVector) -> MVector:
+    """
+    slice :: Int -> Int -> MVector s a -> MVector s a
+    -- the n elements from index i, sharing mv's storage
+    """
+    if i < 0 or n < 0 or i + n > mv._length:
+        raise IndexError(f"slice: invalid slice {(i, n, mv._length)}")
+    return MVector(mv._items, mv._offset + i, n)
+
+
+def take(n: int, mv: MVector) -> MVector = \slice(0, min(max(0, n), mv._length), mv)
+
+
+def drop(n: int, mv: MVector) -> MVector = \slice(k, mv._length - k, mv) where:
+    k = min(max(0, n), mv._length)
+
+
+def splitAt(n: int, mv: MVector) -> (MVector; MVector) = (take(n, mv), drop(n, mv))
+
+
+def init(mv: MVector) -> MVector = \slice(0, mv._length - 1, mv)
+
+
+def tail(mv: MVector) -> MVector = \slice(1, mv._length - 1, mv)
+
+
+# Elements:
+
+
+def read(mv: MVector, i: int) -> IO =
+    """
+    read :: PrimMonad m => MVector (PrimState m) a -> Int -> m a
+    """
+    IO(() => _get(mv, i))
+
+
+def readMaybe(mv: MVector, i: int) -> IO =
+    """
+    readMaybe :: PrimMonad m => MVector (PrimState m) a -> Int -> m (Maybe a)
+    """
+    IO(() => Just(_get(mv, i)) if 0 <= i < mv._length else nothing)
+
+
+def write(mv: MVector, i: int, x: T.Any) -> IO =
+    """
+    write :: PrimMonad m => MVector (PrimState m) a -> Int -> a -> m ()
+    """
+    IO(() => _put(mv, i, x) ?? ())
+
+
+def modify(mv: MVector, func: T.Any -> T.Any, i: int) -> IO =
+    """
+    modify :: PrimMonad m => MVector (PrimState m) a -> (a -> a) -> Int -> m ()
+    """
+    IO(() => _put(mv, i, func(_get(mv, i))) ?? ())
+
+
+def exchange(mv: MVector, i: int, x: T.Any) -> IO =
+    """
+    exchange :: PrimMonad m => MVector (PrimState m) a -> Int -> a -> m a
+    -- writes x and returns the old element
+    """
+    IO(() => ident(_get(mv, i), side_effect=_ => _put(mv, i, x)))
+
+
+def swap(mv: MVector, i: int, j: int) -> IO =
+    """
+    swap :: PrimMonad m => MVector (PrimState m) a -> Int -> Int -> m ()
+    """
+    IO(() => _swap(mv, i, j))
+
+
+def _swap(mv: MVector, i: int, j: int) -> T.Tuple[()]:
+    x, y = _get(mv, i), _get(mv, j)
+    _put(mv, i, y)
+    _put(mv, j, x)
+    return ()
+
+
+def \set(mv: MVector, x: T.Any) -> IO =
+    """
+    set :: PrimMonad m => MVector (PrimState m) a -> a -> m ()
+    -- every element set to x
+    """
+    IO(() => _fill(mv, (x,) * mv._length))
+
+
+def _fill(mv: MVector, xs: T.Sequence[T.Any]) -> T.Tuple[()]:
+    mv._items[mv._offset : mv._offset + mv._length] = xs  # NOQA (MVector is mutable by design)
+    return ()
+
+
+def copy(target: MVector, source: MVector) -> IO =
+    """
+    copy :: PrimMonad m => MVector (PrimState m) a -> MVector (PrimState m) a -> m ()
+    -- source's elements written into target (of the same length)
+    """
+    IO(() => _copy(target, source))
+
+
+def _copy(target: MVector, source: MVector) -> T.Tuple[()]:
+    if target._length != source._length:
+        raise ValueError(f"copy: length mismatch {(target._length, source._length)}")
+    return _fill(target, _elems(source))
+
+
+move = copy
+
+
+def nextPermutation(mv: MVector) -> IO =
+    """
+    nextPermutation :: (PrimMonad m, Ord e) => MVector (PrimState m) e -> m Bool
+    -- rearranges mv into the next permutation in lexicographic order, or
+    --  returns False if it is the last one
+    """
+    IO(() => _next_permutation(mv))
+
+
+def _next_permutation(mv: MVector) -> bool:
+    xs = _elems(mv)
+    pivots = [i for i in range(len(xs) - 1) if xs[i] < xs[i + 1]]
+    if not pivots:
+        return False
+    k = pivots[-1]
+    swap_with = max(j for j in range(k + 1, len(xs)) if xs[k] < xs[j])
+    swapped = xs[:k] + [xs[swap_with]] + (xs[k + 1 : swap_with] + [xs[k]] + xs[swap_with + 1 :])[::-1]
+    _fill(mv, swapped)
+    return True
+
+
+def mapM_(func: T.Any -> T.Any, mv: MVector) -> IO =
+    """
+    mapM_ :: PrimMonad m => (a -> m b) -> MVector (PrimState m) a -> m ()
+    -- (func's results are IO actions, run in order)
+    """
+    IO(() => ident((), side_effect=_ => _elems(mv) |> map$(func ..> unIO) |> consume))
+
+
+def imapM_(func: (int, T.Any) -> T.Any, mv: MVector) -> IO =
+    """
+    imapM_ :: PrimMonad m => (Int -> a -> m b) -> MVector (PrimState m) a -> m ()
+    """
+    IO(() => ident((), side_effect=_ => _elems(mv) |> enumerate |> starmap$(func ..> unIO) |> consume))
+
+
+def foldl(func: (T.Any, T.Any) -> T.Any, init: T.Any, mv: MVector) -> IO =
+    """
+    foldl :: PrimMonad m => (b -> a -> b) -> b -> MVector (PrimState m) a -> m b
+    """
+    IO(() => reduce(func, _elems(mv), init))
+
+
+foldl_ = foldl
+
+
+def ifoldl(func: T.Callable[[T.Any, int, T.Any], T.Any], init: T.Any, mv: MVector) -> IO =
+    """
+    ifoldl :: PrimMonad m => (b -> Int -> a -> b) -> b -> MVector (PrimState m) a -> m b
+    """
+    IO(() => reduce((acc, ix) => func(acc, ix[0], ix[1]), enumerate(_elems(mv)), init))
+
+
+ifoldl_ = ifoldl
+
+
+__all__ = [
+    "MVector",
+    "new",
+    "unsafeNew",
+    "replicate",
+    "generate",
+    "thaw",
+    "unsafeThaw",
+    "freeze",
+    "unsafeFreeze",
+    "clone",
+    "grow",
+    "length",
+    "null",
+    "slice",
+    "take",
+    "drop",
+    "splitAt",
+    "init",
+    "tail",
+    "read",
+    "readMaybe",
+    "write",
+    "modify",
+    "exchange",
+    "swap",
+    "set",
+    "copy",
+    "move",
+    "nextPermutation",
+    "mapM_",
+    "imapM_",
+    "foldl",
+    "foldl_",
+    "ifoldl",
+    "ifoldl_",
+]

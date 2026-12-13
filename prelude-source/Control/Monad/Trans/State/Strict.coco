@@ -1,0 +1,6 @@
+"""
+Control.Monad.Trans.State.Strict: the same as Control.Monad.Trans.State, since Python is strict.
+"""
+
+from prelude.Control.Monad.Trans.State import *  # NOQA (re-exported)
+from prelude.Control.Monad.Trans.State import __all__  # NOQA (re-exported)

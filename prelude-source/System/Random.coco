@@ -1,0 +1,299 @@
+"""
+System.Random: pseudo-random numbers (the random package).
+
+A StdGen is an immutable SplitMix64 generator, the one random >= 1.2 uses:
+random and randomR return a value and the next generator, and split makes
+two independent generators. Since Python can't dispatch on a return type,
+random takes the type to generate first, as with a type application
+(random @Int g):
+
+    import prelude.System.Random as R
+
+    g = R.mkStdGen(42)
+    x, g2 = R.randomR((1, 6), g)          # a die roll and the next generator
+    rolls = R.randomRs((1, 6), g)$[:10]   # an infinite iterator, sliced
+    coin, _ = R.random(bool, g)
+
+random and randomR handle int, float, bool, and str (one Char) values,
+tuples (random(T.Tuple[int, bool], g)), and Enum/Bounded types such as
+derived case data types. A type can define the static methods
+__random__(g) and __randomR__(bounds, g), returning (value, next
+generator), to support them; a generator type defines __genWord64__ and
+__split__.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.enum import minBound, maxBound, fromEnum, toEnum, _is_derived
+from prelude.base.io import IO
+from prelude.Data.IORef import IORef, readIORef, writeIORef, atomicModifyIORef
+from prelude.Data.Tuple import swap
+
+
+# SplitMix64:
+
+_MASK64 = 2**64 - 1
+_GOLDEN_GAMMA = 0x9E3779B97F4A7C15
+
+
+def _shift_xor_multiply(n: int, k: int, z: int) -> int = ((z ^ (z >> n)) * k) & _MASK64
+
+
+def _mix64(z: int) -> int =
+    (
+        z
+        |> _shift_xor_multiply$(33, 0xFF51AFD7ED558CCD)
+        |> _shift_xor_multiply$(33, 0xC4CEB9FE1A85EC53)
+        |> (y => y ^ (y >> 33))
+    )
+
+
+def _mix64_variant13(z: int) -> int =
+    (
+        z
+        |> _shift_xor_multiply$(30, 0xBF58476D1CE4E5B9)
+        |> _shift_xor_multiply$(27, 0x94D049BB133111EB)
+        |> (y => y ^ (y >> 31))
+    )
+
+
+def _mix_gamma(z: int) -> int =
+    # an odd gamma with enough bit transitions
+    (g if bin(g ^ (g >> 1)).count("1") >= 24 else g ^ 0xAAAAAAAAAAAAAAAA) where:
+        g = _mix64_variant13(z) | 1
+
+
+data StdGen(seed: int, gamma: int):
+    """
+    data StdGen  -- a SplitMix64 generator: StdGen(seed, gamma)
+    """
+
+    def __genWord64__(self) -> (int; StdGen) =
+        (_mix64(seed2), StdGen(seed2, self.gamma)) where:
+            seed2 = (self.seed + self.gamma) & _MASK64
+
+    def __split__(self) -> (StdGen; StdGen) =
+        (StdGen(seed3, self.gamma), StdGen(_mix64(seed2), _mix_gamma(seed3))) where:
+            seed2 = (self.seed + self.gamma) & _MASK64
+            seed3 = (seed2 + self.gamma) & _MASK64
+
+
+def mkStdGen(n: int) -> StdGen =
+    """
+    mkStdGen :: Int -> StdGen
+    """
+    StdGen(_mix64(n & _MASK64), _mix_gamma((n + _GOLDEN_GAMMA) & _MASK64))
+
+
+def genWord64(g: T.Any) -> (int; T.Any) =
+    """
+    genWord64 :: RandomGen g => g -> (Word64, g)
+    """
+    g.__genWord64__()
+
+
+def genWord32(g: T.Any) -> (int; T.Any) =
+    """
+    genWord32 :: RandomGen g => g -> (Word32, g)
+    -- the low 32 bits of genWord64
+    """
+    genWord64(g) |> def ((w, g2)) => (w & 0xFFFFFFFF, g2)
+
+
+def split(g: T.Any) -> (T.Any; T.Any) =
+    """
+    split :: RandomGen g => g -> (g, g)
+    """
+    g.__split__()
+
+
+def genWord64R(m: int, g: T.Any) -> (int; T.Any) =
+    """
+    genWord64R :: RandomGen g => Word64 -> g -> (Word64, g)
+    -- uniform in [0, m], by bitmask with rejection
+    """
+    _bitmask_with_rejection(m, g)
+
+
+def _bitmask_with_rejection(r: int, g: T.Any) -> (int; T.Any):
+    """A uniform integer in [0, r], from as many 64-bit words as r needs."""
+    words = max(1, (r.bit_length() + 63) // 64)
+    mask = (1 << max(1, r.bit_length())) - 1
+    x, g2 = _gen_words(words, 0, g)
+    return (x & mask, g2) if x & mask <= r else _bitmask_with_rejection(r, g2)
+
+
+def _gen_words(n: int, acc: int, g: T.Any) -> (int; T.Any):
+    if n == 0:
+        return (acc, g)
+    w, g2 = genWord64(g)
+    return _gen_words(n - 1, (acc << 64) | w, g2)
+
+
+# Random:
+
+
+def randomR(bounds: (T.Any; T.Any), g: T.Any) -> (T.Any; T.Any):
+    """
+    randomR :: (Random a, RandomGen g) => (a, a) -> g -> (a, g)
+    -- a value in the inclusive range, and the next generator; the bounds
+    --  can come in either order
+    """
+    lo, hi = bounds
+    if type(lo) `hasattr` "__randomR__":
+        return type(lo).__randomR__(bounds, g)
+    match lo:
+        case bool():
+            return _random_int_r(int(lo), int(hi), g) |> def ((n, g2)) => (bool(n), g2)
+        case int():
+            return _random_int_r(lo, hi, g)
+        case float():
+            return _random_float_r(lo, float(hi), g)
+        case str():
+            return _random_int_r(ord(lo), ord(hi), g) |> def ((c, g3)) => (chr(c), g3)
+        case _ if _is_derived(lo):
+            return _random_int_r(fromEnum(lo), fromEnum(hi), g) |> def ((e, g4)) => (toEnum(e, type(lo)), g4)
+        case _ if lo `isinstance` tuple and hi `isinstance` tuple and len(lo) == len(hi):
+            return _random_each(randomR, zip(lo, hi), g)
+        case _:
+            raise TypeError(f"no Random instance for {type(lo).__name__}")
+
+
+def _random_int_r(lo: int, hi: int, g: T.Any) -> (int; T.Any) =
+    _bitmask_with_rejection(abs(hi - lo), g) |> def ((x, g2)) => (min(lo, hi) + x, g2)
+
+
+def _random_float_r(lo: float, hi: float, g: T.Any) -> (float; T.Any):
+    if lo == hi:
+        return (lo, g)
+    w, g2 = genWord64(g)
+    x = w / _MASK64
+    return (x * lo + (1 - x) * hi, g2)
+
+
+def _random_each(step: T.Callable[[T.Any, T.Any], (T.Any; T.Any)], args: T.Iterable[T.Any], g: T.Any) -> (tuple; T.Any) =
+    # a tuple of step(arg, g) for each arg, threading g through
+    reduce(
+        (acc, arg) => step(arg, acc[1]) |> (def ((x, g2)) => (acc[0] + (x,), g2)),
+        args,
+        ((), g),
+    )
+
+
+def random(tp: T.Any, g: T.Any) -> (T.Any; T.Any):
+    """
+    random :: (Random a, RandomGen g) => g -> (a, g)
+    -- random(T, g): a value of type T (ints span Haskell's Int, floats are
+    --  in [0, 1], and Bounded Enum types span their bounds)
+    """
+    origin = T.get_origin(tp) or tp
+    if origin `hasattr` "__random__":
+        return origin.__random__(g)
+    if origin is tuple:
+        return _random_each(random, T.get_args(tp), g)
+    if origin is bool:
+        return randomR((False, True), g)
+    if origin is int:
+        return genWord64(g) |> def ((w, g2)) => (w - 2**64 if w >= 2**63 else w, g2)
+    if origin is float:
+        return randomR((0.0, 1.0), g)
+    if origin is str or _is_derived(origin):
+        return randomR((minBound(origin), maxBound(origin)), g)
+    raise TypeError(f"no Random instance for {origin!r}")
+
+
+def randomRs(bounds: (T.Any; T.Any), g: T.Any) -> T.Iterable[T.Any] =
+    """
+    randomRs :: (Random a, RandomGen g) => (a, a) -> g -> [a]
+    -- an infinite iterator
+    """
+    unfold(randomR$(bounds), g)
+
+
+def randoms(tp: T.Any, g: T.Any) -> T.Iterable[T.Any] =
+    """
+    randoms :: (Random a, RandomGen g) => g -> [a]
+    -- an infinite iterator
+    """
+    unfold(random$(tp), g)
+
+
+uniform = random
+uniformR = randomR
+
+
+# The global generator:
+
+
+def _entropy() -> int = int.from_bytes(_os.urandom(8), "little")
+
+
+_theStdGen: IORef = IORef(mkStdGen(_entropy()))
+
+
+def initStdGen() -> IO =
+    """
+    initStdGen :: IO StdGen
+    -- a generator seeded from system entropy
+    """
+    IO(() => mkStdGen(_entropy()))
+
+
+getStdGen: IO = readIORef(_theStdGen)
+
+
+def setStdGen(g: StdGen) -> IO =
+    """
+    setStdGen :: StdGen -> IO ()
+    """
+    writeIORef(_theStdGen, g)
+
+
+newStdGen: IO = atomicModifyIORef(_theStdGen, split)
+
+
+def getStdRandom(func: T.Callable[[StdGen], (T.Any; StdGen)]) -> IO =
+    """
+    getStdRandom :: (StdGen -> (a, StdGen)) -> IO a
+    -- applies func to the global generator, keeps the new generator, and
+    --  returns the value
+    """
+    atomicModifyIORef(_theStdGen, func ..> swap)
+
+
+def randomIO(tp: T.Any) -> IO =
+    """
+    randomIO :: Random a => IO a
+    """
+    getStdRandom(random$(tp))
+
+
+def randomRIO(bounds: (T.Any; T.Any)) -> IO =
+    """
+    randomRIO :: Random a => (a, a) -> IO a
+    """
+    getStdRandom(randomR$(bounds))
+
+
+__all__ = [
+    "StdGen",
+    "mkStdGen",
+    "genWord64",
+    "genWord32",
+    "genWord64R",
+    "split",
+    "randomR",
+    "random",
+    "randomRs",
+    "randoms",
+    "uniform",
+    "uniformR",
+    "initStdGen",
+    "getStdGen",
+    "setStdGen",
+    "newStdGen",
+    "getStdRandom",
+    "randomIO",
+    "randomRIO",
+]

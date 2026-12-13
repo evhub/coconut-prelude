@@ -1,0 +1,716 @@
+"""
+Data.Vector (the vector package): boxed, immutable, Int-indexed arrays.
+
+A Vector is a tuple, so indexing is O(1), slicing and len are built in,
+and every function here returns a tuple (import the module qualified):
+
+    import prelude.Data.Vector as V
+
+    v = V.generate(5, (.**2))         # (0, 1, 4, 9, 16)
+    V.index(v, 2) == 4                # (!); (!!) and (!?) from prelude work too
+    V.update(v, [(0, 10)])            # (//): (10, 1, 4, 9, 16)
+    V.ifoldl((acc, i, x) => acc + i * x, 0, v)
+
+Data.Vector.Mutable has mutable vectors in ST and IO, and modify and
+create here run ST code on them.
+"""
+
+import builtins as _builtins
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing, gt
+from prelude.base.foldable import traverse, mapM_ as _mapM_
+from prelude.Control.Monad import foldM as _foldM
+from prelude.base.classes import bind
+from prelude.Control.Monad.ST import runST
+from prelude.Data.Vector.Mutable import thaw, freeze, MVector
+
+
+A = T.TypeVar("A")
+B = T.TypeVar("B")
+
+type Vector[A] = T.Tuple[A, ...]
+
+
+# Construction:
+
+#: empty :: Vector a
+empty: Vector[T.Any] = ()
+
+
+def singleton(x: A) -> Vector[A] = (x,)
+
+
+def replicate(n: int, x: A) -> Vector[A] = (x,) * max(0, n)
+
+
+def generate(n: int, func: int -> A) -> Vector[A] =
+    """
+    generate :: Int -> (Int -> a) -> Vector a
+    """
+    (
+        range(n)
+        |> _builtins.map$(func)
+        |> tuple
+    )
+
+
+def iterateN(n: int, func: A -> A, x: A) -> Vector[A] =
+    """
+    iterateN :: Int -> (a -> a) -> a -> Vector a
+    -- x, func(x), func(func(x)), ... (n of them)
+    """
+    iterate(func, x)$[: max(0, n)] |> tuple
+
+
+def unfoldr(func: B -> Maybe[(A; B)], seed: B) -> Vector[A] =
+    """
+    unfoldr :: (b -> Maybe (a, b)) -> b -> Vector a
+    """
+    unfold(b => func(b) |> _from_maybe, seed) |> tuple
+
+
+def unfoldrN(n: int, func: B -> Maybe[(A; B)], seed: B) -> Vector[A] =
+    """
+    unfoldrN :: Int -> (b -> Maybe (a, b)) -> b -> Vector a
+    -- at most n elements
+    """
+    unfold(b => func(b) |> _from_maybe, seed)$[: max(0, n)] |> tuple
+
+
+def _from_maybe(m: Maybe[T.Any]) -> T.Any = m.x if m `isinstance` Just else None
+
+
+def unfoldrExactN(n: int, func: B -> (A; B), seed: B) -> Vector[A] =
+    """
+    unfoldrExactN :: Int -> (b -> (a, b)) -> b -> Vector a
+    """
+    unfold(func, seed)$[: max(0, n)] |> tuple
+
+
+def constructN(n: int, func: Vector[A] -> A) -> Vector[A] =
+    """
+    constructN :: Int -> (Vector a -> a) -> Vector a
+    -- each element computed from the ones before it
+    """
+    iterate(v => v + (func(v),), ())$[max(0, n)]
+
+
+def enumFromN(x: T.Any, n: int) -> Vector[T.Any] =
+    """
+    enumFromN :: Num a => a -> Int -> Vector a
+    -- x, x + 1, ... (n of them)
+    """
+    enumFromStepN(x, 1, n)
+
+
+def enumFromStepN(x: T.Any, step: T.Any, n: int) -> Vector[T.Any] =
+    """
+    enumFromStepN :: Num a => a -> a -> Int -> Vector a
+    """
+    iterate((.+step), x)$[: max(0, n)] |> tuple
+
+
+def enumFromTo(x: int, y: int) -> Vector[int] = range(x, y + 1) |> tuple
+
+
+def enumFromThenTo(x: int, x2: int, y: int) -> Vector[int]:
+    if x2 != x:
+        return range(x, y + (1 if x2 > x else -1), x2 - x) |> tuple
+    if y < x:
+        return ()
+    raise ValueError("enumFromThenTo: infinite vector")
+
+
+def fromList(xs: T.Iterable[A]) -> Vector[A] = tuple(xs)
+
+
+def fromListN(n: int, xs: T.Iterable[A]) -> Vector[A] = xs$[: max(0, n)] |> tuple
+
+
+def toList(v: Vector[A]) -> T.List[A] = list(v)
+
+
+def cons(x: A, v: Vector[A]) -> Vector[A] = (x,) + tuple(v)
+
+
+def snoc(v: Vector[A], x: A) -> Vector[A] = tuple(v) + (x,)
+
+
+def append(v1: Vector[A], v2: Vector[A]) -> Vector[A] =
+    """
+    (++) :: Vector a -> Vector a -> Vector a
+    """
+    tuple(v1) + tuple(v2)
+
+
+def concat(vs: T.Iterable[Vector[A]]) -> Vector[A] = (
+    vs
+    |> flatten
+    |> tuple
+)
+
+
+def force(v: Vector[A]) -> Vector[A] = tuple(v)
+
+
+# Accessors:
+
+
+def length(v: Vector[T.Any]) -> int = len(v)
+
+
+def null(v: Vector[T.Any]) -> bool = not v
+
+
+def index(v: Vector[A], i: int) -> A:
+    """
+    (!) :: Vector a -> Int -> a
+    """
+    if not 0 <= i < len(v):
+        raise IndexError(f"index out of bounds {(i, len(v))}")
+    return v[i]
+
+
+unsafeIndex = index
+
+
+def indexMaybe(v: Vector[A], i: int) -> Maybe[A] =
+    """
+    (!?) :: Vector a -> Int -> Maybe a
+    """
+    Just(v[i]) if 0 <= i < len(v) else nothing
+
+
+def head(v: Vector[A]) -> A = index(v, 0)
+
+
+def last(v: Vector[A]) -> A = index(v, len(v) - 1)
+
+
+def \slice(i: int, n: int, v: Vector[A]) -> Vector[A]:
+    """
+    slice :: Int -> Int -> Vector a -> Vector a
+    -- the n elements starting at index i
+    """
+    if i < 0 or n < 0 or i + n > len(v):
+        raise IndexError(f"slice: invalid slice {(i, n, len(v))}")
+    return tuple(v[i : i + n])
+
+
+def init(v: Vector[A]) -> Vector[A] = \slice(0, len(v) - 1, v) if v else _empty_error("init")
+
+
+def tail(v: Vector[A]) -> Vector[A] = \slice(1, len(v) - 1, v) if v else _empty_error("tail")
+
+
+def _empty_error(name: str) -> T.NoReturn:
+    raise IndexError(f"{name}: empty vector")
+
+
+def take(n: int, v: Vector[A]) -> Vector[A] = tuple(v[: max(0, n)])
+
+
+def drop(n: int, v: Vector[A]) -> Vector[A] = tuple(v[max(0, n) :])
+
+
+def splitAt(n: int, v: Vector[A]) -> (Vector[A]; Vector[A]) = (take(n, v), drop(n, v))
+
+
+def uncons(v: Vector[A]) -> Maybe[(A; Vector[A])] = Just((v[0], tuple(v[1:]))) if v else nothing
+
+
+def unsnoc(v: Vector[A]) -> Maybe[(Vector[A]; A)] = Just((tuple(v[:-1]), v[-1])) if v else nothing
+
+
+# Updates:
+
+
+def update(v: Vector[A], updates: T.Iterable[(int; A)]) -> Vector[A] =
+    """
+    (//) :: Vector a -> [(Int, a)] -> Vector a
+    -- v with the elements at the given indices replaced (later ones win)
+    """
+    tuple(new.get(i, x) for i, x in enumerate(v)) where:
+        new = dict(_checked(len(v), updates))
+
+
+def _checked(n: int, updates: T.Iterable[(int; T.Any)]) -> T.Iterator[(int; T.Any)] =
+    updates |> _builtins.map$(_check_index$(n))
+
+
+def _check_index(n: int, update: (int; T.Any)) -> (int; T.Any):
+    if not 0 <= update[0] < n:
+        raise IndexError(f"index out of bounds {(update[0], n)}")
+    return update
+
+
+def accum(func: (A, B) -> A, v: Vector[A], updates: T.Iterable[(int; B)]) -> Vector[A] =
+    """
+    accum :: (a -> b -> a) -> Vector a -> [(Int, b)] -> Vector a
+    -- each element combined with the values given for its index, in order
+    """
+    tuple(reduce(func, by_index.get(i, ()), x) for i, x in enumerate(v)) where:
+        by_index = _checked(len(v), updates) |> collectby$(.[0], value_func=.[1])
+
+
+accumulate = accum
+
+
+def reverse(v: Vector[A]) -> Vector[A] = tuple(v[::-1])
+
+
+def backpermute(v: Vector[A], indices: T.Iterable[int]) -> Vector[A] =
+    """
+    backpermute :: Vector a -> Vector Int -> Vector a
+    -- the elements of v at the indices, in order
+    """
+    (
+        indices
+        |> _builtins.map$(index$(v))
+        |> tuple
+    )
+
+
+def modify(action: MVector -> T.Any, v: Vector[A]) -> Vector[A] =
+    """
+    modify :: (forall s. MVector s a -> ST s ()) -> Vector a -> Vector a
+    -- runs action on a mutable copy of v
+    """
+    runST(thaw(v) `bind` (mv => action(mv) `bind` (_ => freeze(mv))))
+
+
+def create(st: T.Any) -> Vector[T.Any] =
+    """
+    create :: (forall s. ST s (MVector s a)) -> Vector a
+    """
+    runST(st `bind` freeze)
+
+
+# Elementwise operations:
+
+
+def \map(func: A -> B, v: Vector[A]) -> Vector[B] = (
+    v
+    |> _builtins.map$(func)
+    |> tuple
+)
+
+
+def imap(func: (int, A) -> B, v: Vector[A]) -> Vector[B] =
+    """
+    imap :: (Int -> a -> b) -> Vector a -> Vector b
+    """
+    (
+        v
+        |> enumerate
+        |> starmap$(func)
+        |> tuple
+    )
+
+
+def concatMap(func: A -> Vector[B], v: Vector[A]) -> Vector[B] = (
+    v
+    |> _builtins.map$(func)
+    |> flatten
+    |> tuple
+)
+
+
+def indexed(v: Vector[A]) -> Vector[(int; A)] = (
+    v
+    |> enumerate
+    |> tuple
+)
+
+
+def mapM(func: A -> T.Any, v: Vector[A]) -> T.Any =
+    """
+    mapM :: Monad m => (a -> m b) -> Vector a -> m (Vector b)
+    """
+    traverse(func, tuple(v))
+
+
+def imapM(func: (int, A) -> T.Any, v: Vector[A]) -> T.Any = traverse((def ((i, x)) => func(i, x)), indexed(v))
+
+
+def forM(v: Vector[A], func: A -> T.Any) -> T.Any = mapM(func, v)
+
+
+def mapM_(func: A -> T.Any, v: Vector[A]) -> T.Any = _mapM_(func, v)
+
+
+def forM_(v: Vector[A], func: A -> T.Any) -> T.Any = _mapM_(func, v)
+
+
+# Zipping:
+
+
+def zipWith(
+    func: (A, B) -> T.Any, v1: Vector[A], v2: Vector[B]
+) -> Vector[T.Any] = _builtins.map(func, v1, v2) |> tuple
+
+
+def zipWith3(
+    func: T.Callable[[T.Any, T.Any, T.Any], T.Any], v1: Vector[T.Any], v2: Vector[T.Any], v3: Vector[T.Any]
+) -> Vector[T.Any] =
+    _builtins.map(func, v1, v2, v3) |> tuple
+
+
+def izipWith(func: T.Callable[[int, A, B], T.Any], v1: Vector[A], v2: Vector[B]) -> Vector[T.Any] =
+    _builtins.map(func, count(), v1, v2) |> tuple
+
+
+def \zip(v1: Vector[A], v2: Vector[B]) -> Vector[(A; B)] = _builtins.zip(v1, v2) |> tuple
+
+
+def zip3(v1: Vector[T.Any], v2: Vector[T.Any], v3: Vector[T.Any]) -> Vector[T.Any] = _builtins.zip(v1, v2, v3) |> tuple
+
+
+def unzip(v: Vector[(A; B)]) -> (Vector[A]; Vector[B]) =
+    (tuple(p[0] for p in v), tuple(p[1] for p in v))
+
+
+def unzip3(v: Vector[T.Any]) -> (Vector[T.Any]; Vector[T.Any]; Vector[T.Any]) =
+    (tuple(p[0] for p in v), tuple(p[1] for p in v), tuple(p[2] for p in v))
+
+
+# Filtering:
+
+
+def \filter(pred: A -> bool, v: Vector[A]) -> Vector[A] = (
+    v
+    |> _builtins.filter$(pred)
+    |> tuple
+)
+
+
+def ifilter(pred: (int, A) -> bool, v: Vector[A]) -> Vector[A] = tuple(x for i, x in enumerate(v) if pred(i, x))
+
+
+def mapMaybe(func: A -> Maybe[B], v: Vector[A]) -> Vector[B] =
+    tuple(m.x for m in _builtins.map(func, v) if m `isinstance` Just)
+
+
+def imapMaybe(func: (int, A) -> Maybe[B], v: Vector[A]) -> Vector[B] =
+    tuple(m.x for m in starmap(func, enumerate(v)) if m `isinstance` Just)
+
+
+def catMaybes(v: Vector[Maybe[A]]) -> Vector[A] = tuple(m.x for m in v if m `isinstance` Just)
+
+
+def takeWhile(pred: A -> bool, v: Vector[A]) -> Vector[A] = (
+    v
+    |> takewhile$(pred)
+    |> tuple
+)
+
+
+def dropWhile(pred: A -> bool, v: Vector[A]) -> Vector[A] = (
+    v
+    |> dropwhile$(pred)
+    |> tuple
+)
+
+
+def uniq(v: Vector[A]) -> Vector[A] =
+    """
+    uniq :: Eq a => Vector a -> Vector a
+    -- v without adjacent duplicates
+    """
+    tuple(x for i, x in enumerate(v) if i == 0 or x != v[i - 1])
+
+
+def partition(pred: A -> bool, v: Vector[A]) -> (Vector[A]; Vector[A]) =
+    (tuple(x for x in v if pred(x)), tuple(x for x in v if not pred(x)))
+
+
+def span(pred: A -> bool, v: Vector[A]) -> (Vector[A]; Vector[A]) = splitAt(len(takeWhile(pred, v)), v)
+
+
+def break_(pred: A -> bool, v: Vector[A]) -> (Vector[A]; Vector[A]) = span(pred ..> (not), v)
+
+
+def elem(x: A, v: Vector[A]) -> bool = x in v
+
+
+def notElem(x: A, v: Vector[A]) -> bool = x not in v
+
+
+def find(pred: A -> bool, v: Vector[A]) -> Maybe[A] = next((Just(x) for x in v if pred(x)), nothing)
+
+
+def findIndex(pred: A -> bool, v: Vector[A]) -> Maybe[int] = next(
+    (Just(i) for i, x in enumerate(v) if pred(x)), nothing
+)
+
+
+def findIndices(pred: A -> bool, v: Vector[A]) -> Vector[int] = tuple(i for i, x in enumerate(v) if pred(x))
+
+
+def elemIndex(x: A, v: Vector[A]) -> Maybe[int] = findIndex((==)$(x), v)
+
+
+def elemIndices(x: A, v: Vector[A]) -> Vector[int] = findIndices((==)$(x), v)
+
+
+# Folds:
+
+
+def foldl(func: (B, A) -> B, init: B, v: Vector[A]) -> B = reduce(func, v, init)
+
+
+foldl_ = foldl
+
+
+def foldl1(func: (A, A) -> A, v: Vector[A]) -> A = reduce(func, v) if v else _empty_error("foldl1")
+
+
+foldl1_ = foldl1
+
+
+def foldr(func: (A, B) -> B, init: B, v: Vector[A]) -> B = reduce((acc, x) => func(x, acc), v[::-1], init)
+
+
+foldr_ = foldr
+
+
+def foldr1(func: (A, A) -> A, v: Vector[A]) -> A = (
+    reduce((acc, x) => func(x, acc), v[::-1]) if v else _empty_error("foldr1")
+)
+
+
+def ifoldl(func: T.Callable[[B, int, A], B], init: B, v: Vector[A]) -> B =
+    """
+    ifoldl :: (a -> Int -> b -> a) -> a -> Vector b -> a
+    """
+    reduce((acc, ix) => func(acc, ix[0], ix[1]), enumerate(v), init)
+
+
+ifoldl_ = ifoldl
+
+
+def ifoldr(func: T.Callable[[int, A, B], B], init: B, v: Vector[A]) -> B =
+    """
+    ifoldr :: (Int -> a -> b -> b) -> b -> Vector a -> b
+    """
+    reduce((acc, ix) => func(ix[0], ix[1], acc), tuple(enumerate(v))[::-1], init)
+
+
+def \all(pred: A -> bool, v: Vector[A]) -> bool = _builtins.all(_builtins.map(pred, v))
+
+
+def \any(pred: A -> bool, v: Vector[A]) -> bool = _builtins.any(_builtins.map(pred, v))
+
+
+def and_(v: Vector[bool]) -> bool = _builtins.all(v)
+
+
+def or_(v: Vector[bool]) -> bool = _builtins.any(v)
+
+
+def \sum(v: Vector[T.Any]) -> T.Any = _builtins.sum(v)
+
+
+def product(v: Vector[T.Any]) -> T.Any = reduce((*), v, 1)
+
+
+def maximum(v: Vector[T.Any]) -> T.Any = max(v) if v else _empty_error("maximum")
+
+
+def minimum(v: Vector[T.Any]) -> T.Any = min(v) if v else _empty_error("minimum")
+
+
+def maximumBy(cmp: T.Any, v: Vector[A]) -> A =
+    """
+    maximumBy :: (a -> a -> Ordering) -> Vector a -> a
+    -- the first of the maximal elements
+    """
+    reduce((best, x) => x if cmp(x, best) == gt else best, v) if v else _empty_error("maximumBy")
+
+
+def minimumBy(cmp: T.Any, v: Vector[A]) -> A =
+    reduce((best, x) => x if cmp(best, x) == gt else best, v) if v else _empty_error("minimumBy")
+
+
+def maxIndex(v: Vector[T.Any]) -> int = max(range(len(v)), key=v.__getitem__) if v else _empty_error("maxIndex")
+
+
+def minIndex(v: Vector[T.Any]) -> int = min(range(len(v)), key=v.__getitem__) if v else _empty_error("minIndex")
+
+
+def foldM(func: (B, A) -> T.Any, init: B, v: Vector[A]) -> T.Any = _foldM(func, init, v)
+
+
+# Scans:
+
+
+def prescanl(func: (B, A) -> B, init: B, v: Vector[A]) -> Vector[B] =
+    """
+    prescanl :: (a -> b -> a) -> a -> Vector b -> Vector a
+    -- the accumulator before each element: init, then the partial results
+    --  except the last
+    """
+    scanl(func, init, v)[:-1]
+
+
+def postscanl(func: (B, A) -> B, init: B, v: Vector[A]) -> Vector[B] =
+    """
+    postscanl :: (a -> b -> a) -> a -> Vector b -> Vector a
+    -- the accumulator after each element
+    """
+    scanl(func, init, v)[1:]
+
+
+def scanl(func: (B, A) -> B, init: B, v: Vector[A]) -> Vector[B] =
+    """
+    scanl :: (a -> b -> a) -> a -> Vector b -> Vector a
+    """
+    scan(func, v, init) |> tuple
+
+
+def scanl1(func: (A, A) -> A, v: Vector[A]) -> Vector[A] = scan(func, v) |> tuple
+
+
+def iscanl(func: T.Callable[[int, B, A], B], init: B, v: Vector[A]) -> Vector[B] =
+    """
+    iscanl :: (Int -> a -> b -> a) -> a -> Vector b -> Vector a
+    """
+    scan((acc, ix) => func(ix[0], acc, ix[1]), enumerate(v), init) |> tuple
+
+
+def scanr(func: (A, B) -> B, init: B, v: Vector[A]) -> Vector[B] =
+    (
+        scan((acc, x) => func(x, acc), v[::-1], init)
+        |> tuple
+        |> .[::-1]
+    )
+
+
+def scanr1(func: (A, A) -> A, v: Vector[A]) -> Vector[A] =
+    (
+        scan((acc, x) => func(x, acc), v[::-1])
+        |> tuple
+        |> .[::-1]
+    )
+
+
+# Conversions:
+
+
+def convert(v: T.Iterable[A]) -> Vector[A] = tuple(v)
+
+
+__all__ = [
+    "Vector",
+    "empty",
+    "singleton",
+    "replicate",
+    "generate",
+    "iterateN",
+    "unfoldr",
+    "unfoldrN",
+    "unfoldrExactN",
+    "constructN",
+    "enumFromN",
+    "enumFromStepN",
+    "enumFromTo",
+    "enumFromThenTo",
+    "fromList",
+    "fromListN",
+    "toList",
+    "cons",
+    "snoc",
+    "append",
+    "concat",
+    "force",
+    "length",
+    "null",
+    "index",
+    "unsafeIndex",
+    "indexMaybe",
+    "head",
+    "last",
+    "slice",
+    "init",
+    "tail",
+    "take",
+    "drop",
+    "splitAt",
+    "uncons",
+    "unsnoc",
+    "update",
+    "accum",
+    "accumulate",
+    "reverse",
+    "backpermute",
+    "modify",
+    "create",
+    "thaw",
+    "freeze",
+    "map",
+    "imap",
+    "concatMap",
+    "indexed",
+    "mapM",
+    "imapM",
+    "forM",
+    "mapM_",
+    "forM_",
+    "zipWith",
+    "zipWith3",
+    "izipWith",
+    "zip",
+    "zip3",
+    "unzip",
+    "unzip3",
+    "filter",
+    "ifilter",
+    "mapMaybe",
+    "imapMaybe",
+    "catMaybes",
+    "takeWhile",
+    "dropWhile",
+    "uniq",
+    "partition",
+    "span",
+    "break_",
+    "elem",
+    "notElem",
+    "find",
+    "findIndex",
+    "findIndices",
+    "elemIndex",
+    "elemIndices",
+    "foldl",
+    "foldl_",
+    "foldl1",
+    "foldl1_",
+    "foldr",
+    "foldr_",
+    "foldr1",
+    "ifoldl",
+    "ifoldl_",
+    "ifoldr",
+    "all",
+    "any",
+    "and_",
+    "or_",
+    "sum",
+    "product",
+    "maximum",
+    "minimum",
+    "maximumBy",
+    "minimumBy",
+    "maxIndex",
+    "minIndex",
+    "foldM",
+    "prescanl",
+    "postscanl",
+    "scanl",
+    "scanl1",
+    "iscanl",
+    "scanr",
+    "scanr1",
+    "convert",
+]

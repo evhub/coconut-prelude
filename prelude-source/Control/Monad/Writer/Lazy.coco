@@ -1,0 +1,6 @@
+"""
+Control.Monad.Writer.Lazy: the same as Control.Monad.Writer, since Python is strict.
+"""
+
+from prelude.Control.Monad.Writer import *  # NOQA (re-exported)
+from prelude.Control.Monad.Writer import __all__  # NOQA (re-exported)

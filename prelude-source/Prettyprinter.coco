@@ -1,0 +1,781 @@
+"""
+Prettyprinter (the prettyprinter package): Wadler/Leijen-style pretty
+printing.
+
+A Doc describes a set of layouts; group(doc) lets doc go on one line when
+it fits, and the layout algorithm picks the best layout for a page width:
+
+    import prelude.Prettyprinter as P
+
+    def application(name, args) = P.pretty(name) <> P.align(P.tupled(map(P.pretty, args)))
+
+    doc = application("frobnicate", ["an argument", "another argument", "a third"])
+    str(doc)  # 'frobnicate(an argument, another argument, a third)'
+    P.renderString(P.layoutPretty(P.LayoutOptions(P.AvailablePerLine(30, 1.0)), doc))
+    # frobnicate( an argument
+    #           , another argument
+    #           , a third )
+
+str(doc) renders with the default options (80 columns), and so does
+show(doc). Docs combine with mappend (<>) or with the (<+>) operator,
+which puts a space between them, and strings combine with docs as if
+they were pretty(string), as with OverloadedStrings. pretty(x) uses the
+__pretty__ method if x has one.
+
+The layout engine is an interpreter over an explicit stack, so documents
+of any depth lay out without recursion. group is a node evaluated in flat
+or break mode (as in Wadler's paper) rather than an eagerly flattened
+copy, which gives the same layouts.
+"""
+
+import builtins as _builtins
+import math as _math
+import typing as T
+
+from prelude.base.types import Just, nothing
+from prelude.base.show import show
+from prelude.base.io import IO, putStr
+from prelude.base.classes import _is_plain_tuple
+
+
+# Docs:
+
+
+case data Doc:
+    """
+    data Doc ann
+    """
+    case _Fail()
+    case _Empty()
+    case _Text(text: str)
+    case _Line()
+    case _FlatAlt(default: T.Any, flat: T.Any)
+    case _Cat(left: T.Any, right: T.Any)
+    case _Nest(indent: int, doc: T.Any)
+    case _Union(flat: T.Any, broken: T.Any)
+    case _Column(func: T.Callable[[int], T.Any])
+    case _Nesting(func: T.Callable[[int], T.Any])
+    case _WithPageWidth(func: T.Callable[[T.Any], T.Any])
+    case _Annotated(ann: T.Any, doc: T.Any)
+    case _Alter(func: T.Callable[[T.Any], T.Sequence[T.Any]], doc: T.Any)
+
+    def __mappend__(self, other: T.Any) -> Doc = _Cat(_this(self), _doc(other))
+
+    @staticmethod
+    def __mempty__() -> Doc = _Empty()
+
+    # (no __add__: the cases' generated __add__ would shadow it)
+    def __radd__(self, other: T.Any) -> Doc = _Cat(_doc(other), _this(self))
+
+    def __fmap__(self, func: T.Callable[[T.Any], T.Any]) -> Doc = reAnnotate(func, _this(self))
+
+    def __str__(self) -> str = renderString(layoutPretty(defaultLayoutOptions, _this(self)))
+
+    def __show__(self) -> str = str(self)
+
+
+def _this(doc: T.Any) -> Doc = doc
+
+
+def _doc(x: T.Any) -> Doc = x if x `isinstance` Doc else pretty(x)
+
+
+def _cat(*docs: T.Any) -> Doc = (
+    docs
+    |> map$(_doc)
+    |> reduce$(_Cat)
+)
+
+
+def _text(s: str) -> Doc = _Text(s) if s else _Empty()
+
+
+def pretty(x: T.Any) -> Doc:
+    """
+    pretty :: Pretty a => a -> Doc ann
+    -- strs (split into lines), numbers, bools, None as (), lists (with
+    --  list), tuples (with tupled), Maybe (Nothing is emptyDoc), and Docs;
+    --  overridden by the __pretty__ method
+    """
+    if x `hasattr` "__pretty__":
+        return x.__pretty__()
+    if x `isinstance` Doc:
+        return x
+    match x:
+        case str():
+            return (
+                x.split("\n")
+                |> map$(_text)
+                |> vsep
+            )
+        case bool() or int() or float():
+            return _Text(show(x))
+        case None:
+            return _Text("()")
+        case Just(y):
+            return pretty(y)
+        case _ if x == nothing:
+            return _Empty()
+        case _ if _is_plain_tuple(x):
+            return (
+                x
+                |> map$(pretty)
+                |> tupled
+            )
+        case _builtins.list():
+            return (
+                x
+                |> map$(pretty)
+                |> \list
+                |> align
+            )
+        case _:
+            raise TypeError(f"no Pretty instance for {type(x).__name__}")
+
+
+def viaShow(x: T.Any) -> Doc =
+    """
+    viaShow :: Show a => a -> Doc ann
+    """
+    pretty(show(x))
+
+
+unsafeViaShow = viaShow
+
+#: emptyDoc :: Doc ann
+emptyDoc: Doc = _Empty()
+
+#: hardline :: Doc ann
+#: -- a line break that is never flattened
+hardline: Doc = _Line()
+
+#: line :: Doc ann
+#: -- a line break, or a space when flattened
+line: Doc = _FlatAlt(_Line(), _Text(" "))
+
+#: line' :: Doc ann
+#: -- a line break, or nothing when flattened
+line_: Doc = _FlatAlt(_Line(), _Empty())
+
+#: softline :: Doc ann
+#: -- a space if the rest fits on the line, else a line break
+softline: Doc = _Union(_Text(" "), _Line())
+
+#: softline' :: Doc ann
+softline_: Doc = _Union(_Empty(), _Line())
+
+
+def group(doc: T.Any) -> Doc =
+    """
+    group :: Doc ann -> Doc ann
+    -- doc on one line (flattened) if it fits, else doc as is
+    """
+    _Union(_doc(doc), _doc(doc))
+
+
+def flatAlt(default: T.Any, flat: T.Any) -> Doc =
+    """
+    flatAlt :: Doc ann -> Doc ann -> Doc ann
+    -- default, or flat when flattened by group
+    """
+    _FlatAlt(_doc(default), _doc(flat))
+
+
+def nest(i: int, doc: T.Any) -> Doc =
+    """
+    nest :: Int -> Doc ann -> Doc ann
+    -- doc with its line breaks indented by i more
+    """
+    _doc(doc) if i == 0 else _Nest(i, _doc(doc))
+
+
+def column(func: T.Callable[[int], T.Any]) -> Doc =
+    """
+    column :: (Int -> Doc ann) -> Doc ann
+    -- the doc for the current column
+    """
+    _Column(func ..> _doc)
+
+
+def nesting(func: T.Callable[[int], T.Any]) -> Doc =
+    """
+    nesting :: (Int -> Doc ann) -> Doc ann
+    -- the doc for the current nesting level
+    """
+    _Nesting(func ..> _doc)
+
+
+def pageWidth(func: T.Callable[[T.Any], T.Any]) -> Doc =
+    """
+    pageWidth :: (PageWidth -> Doc ann) -> Doc ann
+    """
+    _WithPageWidth(func ..> _doc)
+
+
+def align(doc: T.Any) -> Doc =
+    """
+    align :: Doc ann -> Doc ann
+    -- doc with its nesting level set to the current column
+    """
+    column(k => nesting(i => nest(k - i, doc)))
+
+
+def hang(i: int, doc: T.Any) -> Doc =
+    """
+    hang :: Int -> Doc ann -> Doc ann
+    -- doc aligned, with every line but the first indented by i
+    """
+    align(nest(i, doc))
+
+
+def indent(i: int, doc: T.Any) -> Doc =
+    """
+    indent :: Int -> Doc ann -> Doc ann
+    -- doc indented by i, starting at the current column
+    """
+    hang(i, _cat(spaces(i), doc))
+
+
+def spaces(n: int) -> Doc =
+    """
+    -- (the prettyprinter Util's spaces) n spaces
+    """
+    _text(" " * n)
+
+
+def width(doc: T.Any, func: T.Callable[[int], T.Any]) -> Doc =
+    """
+    width :: Doc ann -> (Int -> Doc ann) -> Doc ann
+    -- doc, followed by func of the width doc took up
+    """
+    column(start => _cat(doc, column(end => func(end - start))))
+
+
+def fill(n: int, doc: T.Any) -> Doc =
+    """
+    fill :: Int -> Doc ann -> Doc ann
+    -- doc, padded with spaces to width n
+    """
+    width(doc, w => spaces(n - w))
+
+
+def fillBreak(n: int, doc: T.Any) -> Doc =
+    """
+    fillBreak :: Int -> Doc ann -> Doc ann
+    -- like fill, but with a line break (to indentation n) when doc is wider
+    """
+    width(doc, w => nest(n, line_) if w > n else spaces(n - w))
+
+
+# Combining docs:
+
+
+operator <+>
+
+def (x) <+> (y) =
+    """
+    (<+>) :: Doc ann -> Doc ann -> Doc ann
+    -- x and y with a space between them
+    """
+    _cat(x, " ", y)
+
+
+def concatWith(func: T.Callable[[Doc, Doc], Doc], docs: T.Iterable[T.Any]) -> Doc =
+    """
+    concatWith :: Foldable t => (Doc ann -> Doc ann -> Doc ann) -> t (Doc ann) -> Doc ann
+    """
+    reduce(func, ds) if ds else _Empty() where:
+        ds = _builtins.list(map(_doc, docs))
+
+
+def hsep(docs: T.Iterable[T.Any]) -> Doc =
+    """
+    hsep :: [Doc ann] -> Doc ann
+    -- docs separated by spaces
+    """
+    concatWith((<+>), docs)
+
+
+def vsep(docs: T.Iterable[T.Any]) -> Doc =
+    """
+    vsep :: [Doc ann] -> Doc ann
+    -- docs separated by lines (spaces when grouped)
+    """
+    concatWith(_cat$(?, line, ?), docs)
+
+
+def fillSep(docs: T.Iterable[T.Any]) -> Doc =
+    """
+    fillSep :: [Doc ann] -> Doc ann
+    -- docs separated by softlines: as many on each line as fit
+    """
+    concatWith(_cat$(?, softline, ?), docs)
+
+
+def sep(docs: T.Iterable[T.Any]) -> Doc =
+    """
+    sep :: [Doc ann] -> Doc ann
+    -- hsep if it fits, else vsep
+    """
+    vsep(docs) |> group
+
+
+def hcat(docs: T.Iterable[T.Any]) -> Doc =
+    """
+    hcat :: [Doc ann] -> Doc ann
+    """
+    concatWith(_Cat, docs)
+
+
+def vcat(docs: T.Iterable[T.Any]) -> Doc =
+    """
+    vcat :: [Doc ann] -> Doc ann
+    -- docs separated by line's (nothing when grouped)
+    """
+    concatWith(_cat$(?, line_, ?), docs)
+
+
+def fillCat(docs: T.Iterable[T.Any]) -> Doc =
+    """
+    fillCat :: [Doc ann] -> Doc ann
+    """
+    concatWith(_cat$(?, softline_, ?), docs)
+
+
+def cat(docs: T.Iterable[T.Any]) -> Doc =
+    """
+    cat :: [Doc ann] -> Doc ann
+    -- hcat if it fits, else vcat
+    """
+    vcat(docs) |> group
+
+
+def punctuate(p: T.Any, docs: T.Iterable[T.Any]) -> T.List[Doc] =
+    """
+    punctuate :: Doc ann -> [Doc ann] -> [Doc ann]
+    -- p appended to every doc but the last
+    """
+    [_cat(d, p) if i < len(ds) - 1 else d for i, d in enumerate(ds)] where:
+        ds = _builtins.list(map(_doc, docs))
+
+
+def enclose(l: T.Any, r: T.Any, doc: T.Any) -> Doc =
+    """
+    enclose :: Doc ann -> Doc ann -> Doc ann -> Doc ann
+    """
+    _cat(l, doc, r)
+
+
+def surround(doc: T.Any, l: T.Any, r: T.Any) -> Doc =
+    """
+    surround :: Doc ann -> Doc ann -> Doc ann -> Doc ann
+    """
+    _cat(l, doc, r)
+
+
+def encloseSep(l: T.Any, r: T.Any, s: T.Any, docs: T.Iterable[T.Any]) -> Doc:
+    """
+    encloseSep :: Doc ann -> Doc ann -> Doc ann -> [Doc ann] -> Doc ann
+    -- docs between l and r, with s before every doc but the first:
+    --  "[1, 2, 3]" on one line, or with the separators lined up
+    """
+    ds = _builtins.list(docs)
+    if len(ds) <= 1:
+        return _cat(l, hcat(ds), r)
+    return _cat(cat(_cat(sep_, d) for sep_, d in zip((l,) + (s,) * (len(ds) - 1), ds)), r)
+
+
+def \list(docs: T.Iterable[T.Any]) -> Doc =
+    """
+    list :: [Doc ann] -> Doc ann
+    -- [a, b, c] on one line, or one item per line with leading commas
+    """
+    encloseSep(flatAlt("[ ", "["), flatAlt(" ]", "]"), ", ", docs) |> group
+
+
+def tupled(docs: T.Iterable[T.Any]) -> Doc =
+    """
+    tupled :: [Doc ann] -> Doc ann
+    -- (a, b, c) on one line, or one item per line with leading commas
+    """
+    encloseSep(flatAlt("( ", "("), flatAlt(" )", ")"), ", ", docs) |> group
+
+
+def plural(one: T.Any, many: T.Any, n: int) -> T.Any =
+    """
+    plural :: (Num amount, Eq amount) => doc -> doc -> amount -> doc
+    """
+    one if n == 1 else many
+
+
+def squotes(doc: T.Any) -> Doc = enclose("'", "'", doc)
+def dquotes(doc: T.Any) -> Doc = enclose('"', '"', doc)
+def parens(doc: T.Any) -> Doc = enclose("(", ")", doc)
+def angles(doc: T.Any) -> Doc = enclose("<", ">", doc)
+def brackets(doc: T.Any) -> Doc = enclose("[", "]", doc)
+def braces(doc: T.Any) -> Doc = enclose("{", "}", doc)
+
+
+lparen, rparen, langle, rangle, lbracket, rbracket, lbrace, rbrace = map(_Text, "()<>[]{}")
+squote, dquote, semi, colon, comma, space, dot, slash, backslash, equals, pipe = map(_Text, "'\";:, ./\\=|")
+
+
+# Annotations:
+
+
+def annotate(ann: T.Any, doc: T.Any) -> Doc =
+    """
+    annotate :: ann -> Doc ann -> Doc ann
+    """
+    _Annotated(ann, _doc(doc))
+
+
+def alterAnnotations(func: T.Callable[[T.Any], T.Sequence[T.Any]], doc: T.Any) -> Doc =
+    """
+    alterAnnotations :: (ann -> [ann']) -> Doc ann -> Doc ann'
+    """
+    _Alter(func, _doc(doc))
+
+
+def unAnnotate(doc: T.Any) -> Doc =
+    """
+    unAnnotate :: Doc ann -> Doc xxx
+    """
+    alterAnnotations(const(()), doc)
+
+
+def reAnnotate(func: T.Callable[[T.Any], T.Any], doc: T.Any) -> Doc =
+    """
+    reAnnotate :: (ann -> ann') -> Doc ann -> Doc ann'
+    """
+    alterAnnotations(a => (func(a),), doc)
+
+
+# Layout:
+
+
+case data PageWidth:
+    """
+    data PageWidth = AvailablePerLine Int Double | Unbounded
+    """
+    case AvailablePerLine(lineLength: int, ribbonFraction: float)
+    case Unbounded()
+
+
+data LayoutOptions(layoutPageWidth: PageWidth)
+
+#: defaultLayoutOptions :: LayoutOptions
+#: -- 80 columns
+defaultLayoutOptions: LayoutOptions = LayoutOptions(AvailablePerLine(80, 1.0))
+
+
+case data SimpleDoc:
+    """
+    the elements of a SimpleDocStream, which here is a tuple of them
+    """
+    case SText(text: str)
+    case SLine(indent: int)
+    case SAnnPush(ann: T.Any)
+    case SAnnPop()
+
+
+SimpleDocStream = T.Tuple[SimpleDoc, ...]
+
+
+# The engine's stack is a linked list (item, rest) of these:
+data _Item(indent: int, flat: bool, alter: T.Callable[[T.Any], T.Sequence[T.Any]], doc: Doc)
+data _Undo(count: int)
+
+
+def _single(ann: T.Any) -> T.Sequence[T.Any] = (ann,)
+
+
+def _limit(page: T.Optional[PageWidth], nl: int) -> float:
+    """The last column the current line may reach."""
+    match page:
+        case AvailablePerLine(w, r):
+            return min(w, nl + max(0, min(w, _math.floor(w * r))))
+        case _:
+            return _math.inf
+
+
+def _layout(page: T.Optional[PageWidth], doc: Doc) -> SimpleDocStream =
+    # page is None for layoutCompact
+    _best(page, 0, 0, (_Item(0, False, _single, doc), ()), ()) |> _fix_trailing
+
+
+def _best(page: T.Optional[PageWidth], nl: int, cc: int, stack: T.Any, out: T.Any) -> T.Any:
+    """Lay out the items on stack, consing the elements onto out (reversed)."""
+    if not stack:
+        return out
+    top, rest = stack
+    if top `isinstance` _Undo:
+        return _best(page, nl, cc, rest, _cons_n(SAnnPop(), top.count, out))
+    return _best_item(page, nl, cc, top, rest, out)
+
+
+def _cons_n(x: T.Any, n: int, out: T.Any) -> T.Any = out if n == 0 else _cons_n(x, n - 1, (x, out))
+
+
+def _push(item: _Item, doc: T.Any, rest: T.Any) -> T.Any = (item._replace(doc=doc), rest)
+
+
+def _best_item(page: T.Optional[PageWidth], nl: int, cc: int, item: _Item, rest: T.Any, out: T.Any) -> T.Any:
+    i, flat, alter, doc = item
+    match doc:
+        case _Empty():
+            return _best(page, nl, cc, rest, out)
+        case _Text(t):
+            return _best(page, nl, cc + len(t), rest, (SText(t), out))
+        case _Line() if not flat:
+            return _best(page, i, i, rest, (SLine(i), out))
+        case _FlatAlt(default, flat_doc):
+            return _best(page, nl, cc, _push(item, flat_doc if flat else default, rest), out)
+        case _Cat(left, right):
+            return _best(page, nl, cc, _push(item, left, _push(item, right, rest)), out)
+        case _Nest(j, nested):
+            return _best(page, nl, cc, (_Item(i if page is None else i + j, flat, alter, nested), rest), out)
+        case _Union(x, y):
+            return _best(page, nl, cc, _push(item, x, rest) if flat else _choose(page, nl, cc, item, x, y, rest), out)
+        case _Column(at_column):
+            return _best(page, nl, cc, _push(item, at_column(cc), rest), out)
+        case _Nesting(at_nesting):
+            return _best(page, nl, cc, _push(item, at_nesting(i), rest), out)
+        case _WithPageWidth(at_width):
+            return _best(page, nl, cc, _push(item, at_width(page ?? Unbounded()), rest), out)
+        case _Annotated(ann, annotated):
+            return _best(page, nl, cc, _push(item, annotated, (_Undo(len(anns)), rest)), reduce((acc, a) => (SAnnPush(a), acc), anns, out)) where:
+                anns = alter(ann)
+        case _Alter(func, altered):
+            return _best(
+                page, nl, cc, (_Item(i, flat, a => [b for z in func(a) for b in alter(z)], altered), rest), out
+            )
+        case _:
+            raise ValueError("layout: a document that cannot be flattened was laid out flat")
+
+
+def _choose(page: T.Optional[PageWidth], nl: int, cc: int, item: _Item, x: Doc, y: Doc, rest: T.Any) -> T.Any =
+    # x flattened if it (and the rest of its line) fits, else y
+    flat_stack if page is not None and _fits(page, _limit(page, nl), ((cc, flat_stack), ())) else _push(item, y, rest) where:
+        flat_stack = (_Item(item.indent, True, item.alter, x), rest)
+
+
+def _fits(page: PageWidth, limit: float, states: T.Any) -> bool:
+    """
+    Whether one of the states, (column, stack), reaches the end of its line
+    (or of the document) by the column limit. A choice in break mode adds
+    both of its alternatives, the flat one first.
+    """
+    if not states:
+        return False
+    (cc, stack), others = states
+    if cc > limit:
+        return _fits(page, limit, others)
+    if not stack:
+        return True
+    top, rest = stack
+    if top `isinstance` _Undo:
+        return _fits(page, limit, ((cc, rest), others))
+    return _fits_item(page, limit, cc, top, rest, others)
+
+
+def _child(page: PageWidth, cc: int, item: _Item) -> T.Any = match item.doc:
+    # the one doc that a doc of one of these kinds stands for, or None
+    case _FlatAlt(default, flat_doc):
+        flat_doc if item.flat else default
+    case _Nest(_, nested):
+        nested
+    case _Column(at_column):
+        at_column(cc)
+    case _Nesting(at_nesting):
+        at_nesting(item.indent)
+    case _WithPageWidth(at_width):
+        at_width(page)
+    case _Annotated(_, annotated):
+        annotated
+    case _Alter(_, altered):
+        altered
+    case _:
+        None
+
+
+def _fits_item(page: PageWidth, limit: float, cc: int, item: _Item, rest: T.Any, others: T.Any) -> bool:
+    i, flat, _, doc = item
+    next_doc: T.Any = _child(page, cc, item)
+    match doc:
+        case _Text(t):
+            return _fits(page, limit, ((cc + len(t), rest), others))
+        case _Line():
+            return not flat or _fits(page, limit, others)
+        case _Fail():
+            return _fits(page, limit, others)
+        case _Cat(left, right):
+            return _fits(page, limit, ((cc, _push(item, left, _push(item, right, rest))), others))
+        case _Nest(j, _):
+            return _fits(page, limit, ((cc, (item._replace(indent=i + j, doc=next_doc), rest)), others))
+        case _Union(x, y):
+            return _fits(
+                page,
+                limit,
+                (
+                    (cc, (item._replace(flat=True, doc=x), rest)),
+                    others if flat else ((cc, _push(item, y, rest)), others),
+                ),
+            )
+        case _ if next_doc is not None:
+            return _fits(page, limit, ((cc, _push(item, next_doc, rest)), others))
+        case _:
+            return _fits(page, limit, ((cc, rest), others))
+
+
+def _fix_trailing(out: T.Any) -> SimpleDocStream =
+    # out as a tuple in order, dropping the indentation of empty lines
+    tuple(
+        SLine(0) if x `isinstance` SLine and (after is None or after `isinstance` SLine) else x
+        for x, after in zip(elems, elems[1:] + (None,))
+    ) where:
+        elems = (out |> iterate$(.[1]) |> takewhile$(bool) |> map$(.[0]) |> tuple)[::-1]
+
+
+def layoutPretty(options: LayoutOptions, doc: T.Any) -> SimpleDocStream =
+    """
+    layoutPretty :: LayoutOptions -> Doc ann -> SimpleDocStream ann
+    -- a group goes on one line if it, and the rest of the line after it,
+    --  fits in the page width (and the ribbon: lineLength * ribbonFraction
+    --  non-indentation characters)
+    """
+    _layout(options.layoutPageWidth, _doc(doc))
+
+
+layoutSmart = layoutPretty
+
+
+def layoutCompact(doc: T.Any) -> SimpleDocStream =
+    """
+    layoutCompact :: Doc ann -> SimpleDocStream ann
+    -- every group broken and no indentation: fast, for output read by programs
+    """
+    _layout(None, _doc(doc))
+
+
+def _render(x: SimpleDoc) -> str:
+    match x:
+        case SText(t):
+            return t
+        case SLine(i):
+            return "\n" + " " * i
+        case _:
+            return ""
+
+
+def renderString(stream: SimpleDocStream) -> str =
+    """
+    renderString :: SimpleDocStream ann -> String
+    -- (Prettyprinter.Render.String) annotations are dropped
+    """
+    (
+        stream
+        |> map$(_render)
+        |> "".join
+    )
+
+
+renderStrict = renderString
+
+
+def putDoc(doc: T.Any) -> IO =
+    """
+    putDoc :: Doc AnsiStyle -> IO ()
+    -- (Prettyprinter.Util) print doc with the default options
+    """
+    putStr(str(_doc(doc)))
+
+
+__all__ = [
+    "Doc",
+    "pretty",
+    "viaShow",
+    "unsafeViaShow",
+    "emptyDoc",
+    "hardline",
+    "line",
+    "line_",
+    "softline",
+    "softline_",
+    "group",
+    "flatAlt",
+    "nest",
+    "column",
+    "nesting",
+    "pageWidth",
+    "align",
+    "hang",
+    "indent",
+    "spaces",
+    "width",
+    "fill",
+    "fillBreak",
+    "_coconut_op_U3c_U2b_U3e",
+    "concatWith",
+    "hsep",
+    "vsep",
+    "fillSep",
+    "sep",
+    "hcat",
+    "vcat",
+    "fillCat",
+    "cat",
+    "punctuate",
+    "enclose",
+    "surround",
+    "encloseSep",
+    "list",
+    "tupled",
+    "plural",
+    "squotes",
+    "dquotes",
+    "parens",
+    "angles",
+    "brackets",
+    "braces",
+    "lparen",
+    "rparen",
+    "langle",
+    "rangle",
+    "lbracket",
+    "rbracket",
+    "lbrace",
+    "rbrace",
+    "squote",
+    "dquote",
+    "semi",
+    "colon",
+    "comma",
+    "space",
+    "dot",
+    "slash",
+    "backslash",
+    "equals",
+    "pipe",
+    "annotate",
+    "alterAnnotations",
+    "unAnnotate",
+    "reAnnotate",
+    "PageWidth",
+    "AvailablePerLine",
+    "Unbounded",
+    "LayoutOptions",
+    "defaultLayoutOptions",
+    "SimpleDoc",
+    "SimpleDocStream",
+    "SText",
+    "SLine",
+    "SAnnPush",
+    "SAnnPop",
+    "layoutPretty",
+    "layoutSmart",
+    "layoutCompact",
+    "renderString",
+    "renderStrict",
+    "putDoc",
+]

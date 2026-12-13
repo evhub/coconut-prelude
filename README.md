@@ -89,14 +89,19 @@ unIO(main)
 | `prelude.Data.IORef`, `.Void`, `.Unique`, `.Proxy` | Mutable references in IO; the uninhabited type; unique identifiers; proxies |
 | `prelude.Data.Ix` | `range_`, `index`, `inRange`, `rangeSize` (including tuple indices) |
 | `prelude.Data.Map`, `.Set`, `.IntMap`, `.IntSet` | Immutable, hashable maps and sets: Coconut `frozendict`s and `frozenset`s |
+| `prelude.Data.HashMap.Strict` (`.Lazy`), `prelude.Data.HashSet` | The unordered-containers API (`lookupDefault`, `alterF`, `compose`, `toMap`, …) on the same `frozendict`s and `frozenset`s |
+| `.Strict` and `.Lazy` modules | `Data.Map.Strict`, `Data.IntMap.Strict`, `Control.Monad.State.Strict`, `Control.Monad.Trans.Writer.Strict`, `Data.Text.Lazy`, `Data.ByteString.Lazy`, … (and the `.Lazy` ones) re-export their base modules, since Python is strict |
 | `prelude.Data.Sequence` | `Seq`, a data type with a starred field (`Seq(x, *rest)` matches it), with `viewl`/`viewr`, `index`, `adjust`, `insertAt`, `chunksOf`, … |
 | `prelude.Data.Tree` | Rose trees (`Node`) with Functor/Foldable/Traversable/Monad instances, `foldTree`, `unfoldTree`, `levels`, `drawTree` (all stack-safe) |
 | `prelude.Data.Array` | Immutable arrays indexed by any `Ix` type: `listArray`, `accumArray`, `index` (`!`), `update` (`//`), `ixmap`, … |
+| `prelude.Data.Vector` (`.Mutable`) | The vector package on tuples (import it qualified): `generate`, `index`/`!?`, `update` (`//`), `slice`, `imap`, `ifoldl`, `izipWith`, `backpermute`, `accum`, `uniq`, `prescanl`/`postscanl`, …; mutable vectors in ST/IO (`read`, `write`, `swap`, `nextPermutation`, slices that share storage) with `create`, `modify`, `thaw`, and `freeze` |
 | `prelude.Data.Graph` | `buildG`, `graphFromEdges`, `dfs`, `topSort`, `scc`, `stronglyConnComp`, `reachable`, … |
 | `prelude.Data.Version` | `Version`, `showVersion`, and `parseVersion` (a `ReadP` parser) |
 | `prelude.Data.List.NonEmpty` | Non-empty lists |
 | `prelude.Data.Text` (`.IO`, `.Read`, `.Encoding`) | The text package's API on `str` (import it qualified): `splitOn`, `breakOn`, `strip`, `justifyLeft`, `toCaseFold`, `commonPrefixes`, …; `decimal`/`signed`/`rational` readers; `encodeUtf8`/`decodeUtf8_` |
 | `prelude.Data.ByteString` (`.Char8`) | The bytestring API on `bytes` (import it qualified): Word8 elements as ints, or as one-character strs in `Char8` (`pack`/`unpack`, `split`, `breakSubstring`, `spanEnd`, `unfoldrN`, `readInt`, `words`/`lines`, binary file and handle I/O, …) |
+| `prelude.Data.Aeson` | JSON (the aeson package): the `Value` sum type, `encode`/`decode`/`eitherDecode` with conversions chosen by type (`decode(T.List[Person], s)`), Generic-style encodings of `data` and `case data` types, aeson's error messages with paths (`Error in $[0].age: …`), `withObject`, `field` (`.:`), `fieldMaybe` (`.:?`), and `.!=` |
+| `prelude.Prettyprinter` | Wadler/Leijen pretty printing (the prettyprinter package): `group`, `nest`, `align`, `hang`, `sep`/`vsep`/`fillSep`, `list`/`tupled`, `fill`, `<+>`, annotations, and `layoutPretty` with page and ribbon widths (stack-safe) |
 | `prelude.Data.Functor.Foldable` | Recursion schemes (the recursion-schemes package): `Fix`, `ListF`, `TreeF`, `project`/`embed`, `cata`, `para`, `histo` (with `Cofree`), `ana`, `apo`, `hylo`, `refix`, `hoist`, all in constant stack space |
 | `prelude.Data.List.Split` | The split package: `splitOn`, `splitWhen`, `chunksOf`, `wordsBy`, `linesBy`, `splitPlaces`, `divvy`, and its `Splitter` combinators (`oneOf`, `dropDelims`, `keepDelimsL`, `condense`, `dropBlanks`, …) |
 | `prelude.Control.Monad.Zip` | `mzip`, `mzipWith`, `munzip` |
@@ -113,6 +118,7 @@ unIO(main)
 | `prelude.Control.Concurrent.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `TMVar`, `TQueue` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
 | `prelude.Control.Concurrent.Async` | `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative (on Coconut's `thread_map`) |
 | `prelude.Control.Parallel.Strategies` | `parMap`, `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
+| `prelude.Control.DeepSeq` | `force`, `deepseq`, `rnf`, `$!!`: evaluate the lazy iterators anywhere inside a value |
 | `prelude.Control.Lens` | Van Laarhoven lenses and traversals that compose with Coconut's `..`: `view`/`^.`, `over`/`%~`, `set`/`.~`, `^..`, `^?`, `_1`…`_5`, `ix`, `at`, `traversed`, `both`, `filtered`, `_Just`/`_Left`/`_Right`, `field`, `makeLenses`, … |
 | `prelude.Test.QuickCheck` | Property-based testing: `quickCheck` on functions whose parameter annotations choose the generators, the `Gen` monad (`choose`, `elements`, `frequency`, `listOf`, `sized`, …), `forAll`, `==>`, `===`, `label`/`classify`, modifiers like `Positive`, shrinking to minimal counterexamples, and `assertProperty` for pytest |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
@@ -128,6 +134,7 @@ unIO(main)
 | `prelude.System.FilePath` | The filepath package: `</>`, `<.>`, `splitExtension`, `takeBaseName`, `splitPath`, `normalise`, `makeRelative`, … (matching its documented examples) |
 | `prelude.System.Directory` | The directory package: `createDirectoryIfMissing`, `listDirectory`, `doesFileExist`, `withCurrentDirectory`, `findExecutable`, `getPermissions`, … |
 | `prelude.System.Process` | The process package: `readProcess`, `readProcessWithExitCode`, `callProcess`, `proc`/`shell` with `CreateProcess` fields, `createProcess` pipes as Handles, `waitForProcess`, … |
+| `prelude.System.Random` | The random package: the SplitMix `StdGen` (`mkStdGen 42` and its outputs match Haskell's), `randomR`, `random`, `randomRs`/`randoms` (infinite iterators), `split`, `uniformR`, and `randomRIO`/`getStdRandom` in IO |
 | `prelude.System.CPUTime`, `.Info`, `.Mem` | `getCPUTime`; `os`, `arch`, `compilerVersion`; `performGC` |
 | `prelude.Numeric` | `showHex`, `showFFloat`, `showEFloat`, `readHex`, `floatToDigits`, … (formatting exactly as GHC does) |
 
@@ -185,6 +192,10 @@ Give your types the dunder methods for the type classes they belong to:
 | Show | `__show__(self)` or `__showsPrec__(self, d)` |
 | Enum / Bounded | `__fromEnum__`, `__toEnum__`, `__succ__`, `__pred__` / `__minBound__`, `__maxBound__` |
 | Arbitrary (QuickCheck) | `__arbitrary__(*type_args)` (classmethod, returning a `Gen`), `__shrink__(self, *type_args)`; `data` types without them are generated from their field annotations |
+| ToJSON / FromJSON (Aeson) | `__toJSON__(self)` (returning a `Value`) / `__parseJSON__(v, *type_args)` (static, returning an `Either`) |
+| Random | `__random__(g)` / `__randomR__(bounds, g)` (static, returning `(value, next_gen)`) |
+| Pretty | `__pretty__(self)` (returning a `Doc`) |
+| NFData | `__force__(self)` or `__rnf__(self)` |
 
 For example:
 

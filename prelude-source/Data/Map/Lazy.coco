@@ -1,0 +1,6 @@
+"""
+Data.Map.Lazy: the same as Data.Map, since Python is strict.
+"""
+
+from prelude.Data.Map import *  # NOQA (re-exported)
+from prelude.Data.Map import __all__  # NOQA (re-exported)

@@ -1,0 +1,6 @@
+"""
+Data.IntMap.Strict: the same as Data.IntMap, since Python is strict.
+"""
+
+from prelude.Data.IntMap import *  # NOQA (re-exported)
+from prelude.Data.IntMap import __all__  # NOQA (re-exported)

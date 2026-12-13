@@ -1,0 +1,6 @@
+"""
+Control.Monad.Trans.RWS.Strict: the same as Control.Monad.Trans.RWS, since Python is strict.
+"""
+
+from prelude.Control.Monad.Trans.RWS import *  # NOQA (re-exported)
+from prelude.Control.Monad.Trans.RWS import __all__  # NOQA (re-exported)

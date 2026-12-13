@@ -1,0 +1,75 @@
+"""
+Data.HashSet (the unordered-containers package): hash sets. A Data.Set is
+already a frozenset, which is a hash set, so this module re-exports
+Data.Set under unordered-containers' API (HashSet is Set).
+"""
+
+import typing as T
+
+from prelude.Data.Set import (  # NOQA (re-exported)
+    Set,
+    empty,
+    singleton,
+    union,
+    unions,
+    \map,
+    difference,
+    intersection,
+    member,
+    null,
+    size,
+    isSubsetOf,
+    insert,
+    delete,
+    \filter,
+    toList,
+    fromList,
+    foldr,
+    foldl,
+)
+
+HashSet = Set
+
+foldr_ = foldr
+foldl_ = foldl
+
+
+def toMap(s: T.AbstractSet[T.Any]) -> T.Mapping[T.Any, None] =
+    """
+    toMap :: HashSet a -> HashMap a ()
+    """
+    fd{x: None for x in s}
+
+
+def fromMap(m: T.Mapping[T.Any, T.Any]) -> T.FrozenSet[T.Any] =
+    """
+    fromMap :: HashMap a () -> HashSet a
+    """
+    frozenset(m)
+
+
+__all__ = [
+    "HashSet",
+    "toMap",
+    "fromMap",
+    "foldr_",
+    "foldl_",
+    "empty",
+    "singleton",
+    "union",
+    "unions",
+    "map",
+    "difference",
+    "intersection",
+    "member",
+    "null",
+    "size",
+    "isSubsetOf",
+    "insert",
+    "delete",
+    "filter",
+    "toList",
+    "fromList",
+    "foldr",
+    "foldl",
+]

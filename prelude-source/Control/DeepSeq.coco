@@ -1,0 +1,100 @@
+"""
+Control.DeepSeq (the deepseq package): full evaluation.
+
+Python is strict, so values are already in normal form, except for lazy
+iterators: Coconut's map, filter, and zip, generators, and so on. force
+evaluates those, into lists, everywhere inside a value (in containers,
+data types' fields, Maybe and Either, ...) and returns the evaluated
+value; deepseq and ($!!) evaluate their first argument that way and pass
+on the second. A type can define __rnf__(self) to evaluate itself (any
+result is ignored) and __force__(self) to return its evaluated form.
+"""
+
+import typing as T
+import collections.abc as _abc
+
+
+def _is_lazy(x: T.Any) -> bool =
+    # an iterator, or a lazy Coconut built-in like map or reiterable, rather than a container
+    x `isinstance` _abc.Iterator or (
+        x `isinstance` _abc.Iterable
+        and not x `isinstance` (_abc.Sequence, _abc.Set, _abc.Mapping, bytes, bytearray)
+        and type(x).__module__ != "builtins"
+    )
+
+
+def force(x: T.Any) -> T.Any:
+    """
+    force :: NFData a => a -> a
+    -- x with every lazy iterator inside it evaluated into a list
+    """
+    if x `hasattr` "__force__":
+        return x.__force__()
+    if x `hasattr` "__rnf__":
+        x.__rnf__()
+        return x
+    match x:
+        case str() or bytes() or int() or float() or complex() or None:
+            return x
+        case _ if x `hasattr` "_fields":
+            return type(x)._make(map(force, x))
+        case _ if x `isinstance` _abc.Mapping:
+            return T.cast(T.Any, type(x))({k: force(v) for k, v in x.items()})
+        case _ if x `isinstance` (tuple, list, frozenset, set):
+            return T.cast(T.Any, type(x))(map(force, x))
+        case _ if _is_lazy(x):
+            return [force(y) for y in x]
+        case _:
+            return x
+
+
+def rnf(x: T.Any) -> None =
+    """
+    rnf :: NFData a => a -> ()
+    """
+    force(x) |> const(None)
+
+
+def deepseq(x: T.Any, y: T.Any) -> T.Any =
+    """
+    deepseq :: NFData a => a -> b -> b
+    """
+    force(x) |> const(y)
+
+
+def rwhnf(x: T.Any) -> None =
+    """
+    rwhnf :: a -> ()
+    -- (Python values are always in weak head normal form)
+    """
+    None
+
+
+operator $!!
+
+def (func) $!! (x) =
+    """
+    ($!!) :: NFData a => (a -> b) -> a -> b
+    -- func applied to force(x)
+    """
+    func(force(x))
+
+
+operator <$!!>
+
+def (func) <$!!> (m) =
+    """
+    (<$!!>) :: (Monad m, NFData b) => (a -> b) -> m a -> m b
+    -- fmap, forcing the result
+    """
+    fmap(func ..> force, m)
+
+
+__all__ = [
+    "force",
+    "rnf",
+    "deepseq",
+    "rwhnf",
+    "_coconut_op_U24_U21_U21",
+    "_coconut_op_U3c_U24_U21_U21_U3e",
+]
