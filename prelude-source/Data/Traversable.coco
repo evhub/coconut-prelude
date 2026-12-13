@@ -1,0 +1,43 @@
+"""
+Data.Traversable: the Traversable class (data structures that can be
+traversed from left to right, performing an action on each element).
+
+Traversable instances: Python sequences, tuples, mappings, and anything
+with a __traverse__ method (Maybe, Either, the newtypes in Data.Monoid,
+etc.); the result is rebuilt with the same type as the input.
+"""
+
+import typing as T
+
+from prelude.base.foldable import (
+    Traversable,
+    traverse,
+    sequenceA,
+    mapM,
+    sequence,
+    forM,
+    mapAccumL,
+    mapAccumR,
+)  # NOQA (re-exported)
+
+
+def forA(xs: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    for :: (Traversable t, Applicative f) => t a -> (a -> f b) -> f (t b)
+    -- Haskell's for (renamed to avoid both the Python keyword and
+    --  Foldable's for_)
+    """
+    traverse(func, xs)
+
+
+__all__ = [
+    "Traversable",
+    "traverse",
+    "sequenceA",
+    "mapM",
+    "sequence",
+    "forM",
+    "mapAccumL",
+    "mapAccumR",
+    "forA",
+]

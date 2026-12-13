@@ -1,0 +1,241 @@
+"""
+Control.Exception: throwing and catching exceptions in IO.
+
+Haskell picks which exceptions a handler catches from the handler's type;
+here, the handler's first parameter's annotation (if any) does the same,
+e.g. catch(action, def (e: ZeroDivisionError) => ...) only catches
+ZeroDivisionErrors, and unannotated handlers catch any Exception.
+"""
+
+import typing as T
+import inspect as _inspect
+
+from prelude.base.types import ErrorCall, Left, Right, Just  # NOQA (re-exported)
+from prelude.base.io import IO, asIO, unIO, \IOError, ioError, userError  # NOQA (re-exported)
+
+
+SomeException = Exception
+IOException = OSError
+ArithException = ArithmeticError
+ArrayException = IndexError
+AssertionFailed = AssertionError
+
+
+def _handled_type(handler: T.Callable[..., T.Any]) -> T.Any:
+    """The exception type(s) a handler catches, from its first parameter's annotation."""
+    try:
+        params = _inspect.signature(handler).parameters |> tuple
+        hints = T.get_type_hints(handler)
+    except Exception:
+        return Exception
+    if not params or params[0] not in hints:
+        return Exception
+    ann = hints[params[0]]
+    args = T.get_args(ann)
+    return args if args and all(a `isinstance` type and a `issubclass` BaseException for a in args) else ann
+
+
+def throw(exc: BaseException) -> T.NoReturn:
+    """
+    throw :: Exception e => e -> a
+    """
+    raise exc
+
+
+def throwIO(exc: BaseException) -> IO =
+    """
+    throwIO :: Exception e => e -> IO a
+    """
+    IO(() => throw(exc))
+
+
+def evaluate(x: T.Any) -> IO =
+    """
+    evaluate :: a -> IO a
+    -- since Python is strict, x is already evaluated; if x is a
+    --  zero-argument function, evaluate calls it when the action is run
+    """
+    IO(x if callable(x) else () => x)
+
+
+def catch(action: T.Any, handler: T.Any -> T.Any) -> IO:
+    """
+    catch :: Exception e => IO a -> (e -> IO a) -> IO a
+    """
+    exc_type = _handled_type(handler)
+
+    def run() -> T.Any:
+        try:
+            return unIO(action)
+        except exc_type as err:
+            return unIO(handler(err))
+
+    return IO(run)
+
+
+def handle(handler: T.Any -> T.Any, action: T.Any) -> IO =
+    """
+    handle :: Exception e => (e -> IO a) -> IO a -> IO a
+    """
+    catch(action, handler)
+
+
+def catchJust(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) -> IO:
+    """
+    catchJust :: Exception e => (e -> Maybe b) -> IO a -> (b -> IO a) -> IO a
+    """
+
+    def run() -> T.Any:
+        try:
+            return unIO(action)
+        except Exception as err:
+            match Just(b) in pred(err):
+                return unIO(handler(b))
+            raise
+
+    return IO(run)
+
+
+def handleJust(pred: T.Any -> T.Any, handler: T.Any -> T.Any, action: T.Any) -> IO =
+    """
+    handleJust :: Exception e => (e -> Maybe b) -> (b -> IO a) -> IO a -> IO a
+    """
+    catchJust(pred, action, handler)
+
+
+def try_(action: T.Any, exc_type: T.Any = Exception) -> IO:
+    """
+    try :: Exception e => IO a -> IO (Either e a)
+    -- catches exceptions of type exc_type (by default, any Exception)
+    """
+
+    def run() -> T.Any:
+        try:
+            return Right(unIO(action))
+        except exc_type as err:
+            return Left(err)
+
+    return IO(run)
+
+
+def tryJust(pred: T.Any -> T.Any, action: T.Any) -> IO:
+    """
+    tryJust :: Exception e => (e -> Maybe b) -> IO a -> IO (Either b a)
+    """
+
+    def run() -> T.Any:
+        try:
+            return Right(unIO(action))
+        except Exception as err:
+            match Just(b) in pred(err):
+                return Left(b)
+            raise
+
+    return IO(run)
+
+
+def bracket(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> IO:
+    """
+    bracket :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
+    -- e.g. bracket(openFile(path, ReadMode), hClose, hGetContents)
+    """
+
+    def run() -> T.Any:
+        resource = unIO(acquire)
+        try:
+            return unIO(use(resource))
+        finally:
+            unIO(release(resource))
+
+    return IO(run)
+
+
+def bracket_(before: T.Any, after: T.Any, action: T.Any) -> IO =
+    """
+    bracket_ :: IO a -> IO b -> IO c -> IO c
+    """
+    bracket(before, _ => after, _ => action)
+
+
+def bracketOnError(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> IO:
+    """
+    bracketOnError :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
+    -- like bracket, but only runs release if use raises an exception
+    """
+
+    def run() -> T.Any:
+        resource = unIO(acquire)
+        try:
+            return unIO(use(resource))
+        except BaseException:
+            unIO(release(resource))
+            raise
+
+    return IO(run)
+
+
+def finally_(action: T.Any, finalizer: T.Any) -> IO:
+    """
+    finally :: IO a -> IO b -> IO a
+    """
+
+    def run() -> T.Any:
+        try:
+            return unIO(action)
+        finally:
+            unIO(finalizer)
+
+    return IO(run)
+
+
+def onException(action: T.Any, handler: T.Any) -> IO:
+    """
+    onException :: IO a -> IO b -> IO a
+    -- runs handler and re-raises if action raises an exception
+    """
+
+    def run() -> T.Any:
+        try:
+            return unIO(action)
+        except BaseException:
+            unIO(handler)
+            raise
+
+    return IO(run)
+
+
+def assert_(cond: bool, x: T.Any) -> T.Any:
+    """
+    assert :: Bool -> a -> a
+    """
+    if not cond:
+        raise AssertionError("Assertion failed")
+    return x
+
+
+__all__ = [
+    "SomeException",
+    "IOException",
+    "ArithException",
+    "ArrayException",
+    "AssertionFailed",
+    "ErrorCall",
+    "IOError",
+    "ioError",
+    "userError",
+    "throw",
+    "throwIO",
+    "evaluate",
+    "catch",
+    "handle",
+    "catchJust",
+    "handleJust",
+    "try_",
+    "tryJust",
+    "bracket",
+    "bracket_",
+    "bracketOnError",
+    "finally_",
+    "onException",
+    "assert_",
+]

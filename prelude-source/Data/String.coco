@@ -1,0 +1,24 @@
+"""
+Data.String: Strings (strs) and functions on them.
+"""
+
+from prelude.base.types import String  # NOQA (re-exported)
+from prelude.Data.List import lines, words, unlines, unwords  # NOQA (re-exported)
+
+
+def fromString(s: str) -> str =
+    """
+    fromString :: IsString a => String -> a
+    -- the identity, since Strings are just strs
+    """
+    s
+
+
+__all__ = [
+    "String",
+    "lines",
+    "words",
+    "unlines",
+    "unwords",
+    "fromString",
+]

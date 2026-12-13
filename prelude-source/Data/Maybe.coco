@@ -65,7 +65,7 @@ def catMaybes[A](ms: T.Iterable[Maybe[A]]) -> T.Iterator[A] =
     catMaybes :: [Maybe a] -> [a]
     -- lazy
     """
-    (x for Just(x) in ms)
+    (m.x for m in ms if m `isinstance` Just)
 
 
 def mapMaybe[A, B](func: A -> Maybe[B], xs: T.Iterable[A]) -> T.Iterator[B] =
@@ -73,7 +73,11 @@ def mapMaybe[A, B](func: A -> Maybe[B], xs: T.Iterable[A]) -> T.Iterator[B] =
     mapMaybe :: (a -> Maybe b) -> [a] -> [b]
     -- lazy
     """
-    xs |> map$(func) |> catMaybes
+    (
+        xs
+        |> map$(func)
+        |> catMaybes
+    )
 
 
 def toMaybe[A](x: A?) -> Maybe[A] =

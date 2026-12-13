@@ -1,0 +1,211 @@
+"""Tests for the Data.* modules."""
+
+import typing as T
+from fractions import Fraction
+
+from prelude.base.show import show
+from prelude.base.read import read
+from prelude.base.classes import \fmap, pure, mappend, mconcat, asTypeOf
+from prelude.base.foldable import foldMap, traverse, toList, \sum, mapM_
+from prelude.base.enum import minBound, maxBound, fromEnum, enumFrom
+from prelude.Data.Maybe import *  # NOQA
+from prelude.Data.Either import *  # NOQA
+from prelude.Data.Function import on, fix, applyWhen, amp
+from prelude.Data.Ord import comparing, Down, clamp, compare, gt
+from prelude.Data.List import sortOn, sortBy
+from prelude.Data.Monoid import Sum, Product, Min, Max, Any, All, First, Last, Endo, Dual, Ap, Alt, getSum, appEndo
+from prelude.Data import Semigroup as S
+from prelude.Data.Functor import unzip as funzip
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Bool import bool_
+from prelude.Data.Char import *  # NOQA
+from prelude.Data.Ratio import numerator, denominator, approxRational
+from prelude.Data import Bits as B
+from prelude.Data.Bits import operator .&.
+from prelude.Data.Bits import operator .|.
+from prelude.Data.Complex import mkComplex, magnitude, realPart, imagPart, conjugate, mkPolar, polar
+from prelude.Data.IORef import newIORef, readIORef, modifyIORef, writeIORef, atomicModifyIORef
+from prelude.Data.Void import absurd
+from prelude.Data.Traversable import forA, mapAccumL
+from prelude.base.io import unIO
+from prelude import operator >>>=
+from prelude import operator >>>
+from prelude import operator <*>
+from prelude import operator <>
+
+
+def test_Maybe() -> None:
+    assert isJust(Just(1)) and not isJust(nothing)
+    assert isNothing(nothing) and not isNothing(Just(1))
+    assert fromJust(Just(1)) == 1
+    try:
+        fromJust(nothing)
+    except Exception as err:
+        assert "fromJust" in str(err)
+    else:
+        assert False
+    assert fromMaybe(0, Just(1)) == 1 and fromMaybe(0, nothing) == 0
+    assert maybeToList(Just(1)) == [1] and maybeToList(nothing) == []
+    assert listToMaybe([1, 2]) == Just(1) and listToMaybe([]) == nothing
+    assert listToMaybe(enumFrom(1)) == Just(1)
+    assert catMaybes([Just(1), nothing, Just(3)]) |> list == [1, 3]
+    assert mapMaybe(x => Just(x * 2) if x > 1 else nothing, [1, 2, 3]) |> list == [4, 6]
+    assert toMaybe(None) == nothing and toMaybe(0) == Just(0)
+    assert fromMaybeNone(nothing) is None and fromMaybeNone(Just(1)) == 1
+
+
+def test_Either() -> None:
+    es = [Left("a"), Right(1), Left("b"), Right(2)]
+    assert lefts(es) |> list == ["a", "b"]
+    assert rights(es) |> list == [1, 2]
+    assert partitionEithers(es) == (["a", "b"], [1, 2])
+    assert isLeft(Left(1)) and isRight(Right(1)) and not isLeft(Right(1))
+    assert fromLeft(0, Left(1)) == 1 and fromLeft(0, Right(1)) == 0
+    assert fromRight(0, Right(1)) == 1 and fromRight(0, Left(1)) == 0
+    assert tryEither(=> 1 / 0) |> isLeft
+    assert tryEither(=> 1) == Right(1)
+
+
+def test_Function() -> None:
+    assert ((==) `on` len)("ab", "cd")
+    assert sortBy(compare `on` (.[1]), [(1, "b"), (2, "a")]) == [(2, "a"), (1, "b")]
+    fact = fix(rec => n => 1 if n == 0 else n * rec()(n - 1))
+    assert fact(5) == 120
+    assert applyWhen(True, (.+1), 1) == 2 and applyWhen(False, (.+1), 1) == 1
+    assert amp(1, (.+1)) == 2
+
+
+def test_Ord() -> None:
+    assert comparing(len, "ab", "c") == gt
+    assert sortOn(Down, [1, 3, 2]) == [3, 2, 1]
+    assert Down(1) > Down(2)
+    assert sortBy(comparing$(Down), [1, 3, 2]) == [3, 2, 1]
+    assert show(Down(1)) == "Down {getDown = 1}"
+    assert read("Down {getDown = 1}") == Down(1)
+    assert clamp((0, 10), 11) == 10 and clamp((0, 10), -1) == 0 and clamp((0, 10), 5) == 5
+    assert fmap((.+1), Down(1)) == Down(2)
+
+
+def test_Monoid() -> None:
+    assert mconcat([Sum(1), Sum(2)]) == Sum(3)
+    assert foldMap(Sum, [1, 2, 3]) |> getSum == 6
+    assert foldMap(Product, [1, 2, 3, 4]) == Product(24)
+    assert mconcat([Min(3), Min(1), Min(2)]) == Min(1)
+    assert mconcat([Max(3), Max(1), Max(2)]) == Max(3)
+    assert mappend(Min(2), Min(2).__mempty__()) == Min(2)
+    assert foldMap(x => Any(x > 2), [1, 2, 3]) == Any(True)
+    assert foldMap(x => All(x > 2), [1, 2, 3]) == All(False)
+    assert mconcat([]) `asTypeOf` Any(False) == Any(False)
+    assert mconcat([First(nothing), First(Just(1)), First(Just(2))]) == First(Just(1))
+    assert mconcat([Last(Just(1)), Last(Just(2)), Last(nothing)]) == Last(Just(2))
+    assert appEndo(Endo((.+1)) <> Endo((.*2)))(5) == 11
+    assert mconcat([Dual([1]), Dual([2])]) == Dual([2, 1])
+    assert Ap(Just([1])) <> Ap(Just([2])) == Ap(Just([1, 2]))
+    assert Alt(nothing) <> Alt(Just(1)) == Alt(Just(1))
+    assert show(Sum(1)) == "Sum {getSum = 1}"
+    assert show(Just(Sum(-1))) == "Just (Sum {getSum = -1})"
+    assert read("Just (Product {getProduct = 2})") == Just(Product(2))
+    assert fmap((.+1), Sum(1)) == Sum(2)
+    assert Sum(1) >>>= (x => pure(x + 1)) == Sum(2)
+    assert traverse(x => [x, -x], Sum(1)) == [Sum(1), Sum(-1)]
+    assert Sum(1) < Sum(2)
+    assert sum(Sum(3)) == 3
+
+
+def test_Semigroup() -> None:
+    assert S.First(1) <> S.First(2) == S.First(1)
+    assert S.Last(1) <> S.Last(2) == S.Last(2)
+    assert S.sconcat([S.Max(1), S.Max(3)]) == S.Max(3)
+    assert S.stimes(3, [1]) == [1, 1, 1]
+    assert S.mtimesDefault(0, [1]) `asTypeOf` [0] == []
+    assert appEndo(S.diff([1]))([2]) == [1, 2]
+
+
+def test_Functor() -> None:
+    assert funzip(Just((1, "a"))) == (Just(1), Just("a"))
+    assert fmap((.+1), Identity(1)) == Identity(2)
+    assert runIdentity(Identity(1) >>>= (x => pure(x + 1))) == 2
+    assert fmap((.+1), Const("a")) == Const("a")
+    assert Const("a") <*> Const("b") == Const("ab")
+    assert traverse(x => Const([x]), [1, 2]) `asTypeOf` Const([]) == Const([1, 2])
+    assert not hasattr(Const(1), "__bind__")
+    c = Compose([Just(1), nothing])
+    assert fmap((.+1), c) == Compose([Just(2), nothing])
+    assert toList(c) |> list == [1]
+    assert Compose([Just((.+1))]) <*> Compose([Just(1), Just(2)]) == Compose([Just(2), Just(3)])
+
+
+def test_Bool() -> None:
+    assert bool_("f", "t", True) == "t" and bool_("f", "t", False) == "f"
+
+
+def test_Char() -> None:
+    assert generalCategory("a") == LowercaseLetter()
+    assert (
+        show(list(map(generalCategory, "aA1 ,+")))
+        == "[LowercaseLetter,UppercaseLetter,DecimalNumber,Space,OtherPunctuation,MathSymbol]"
+    )
+    assert minBound(GeneralCategory) == UppercaseLetter()
+    assert maxBound(GeneralCategory) == NotAssigned()
+    assert fromEnum(Space()) == 22
+    assert isSpace("\xa0") and isSpace("\t") and not isSpace("a")
+    assert isUpper("A") and isLower("a") and isAlpha("é") and not isAlpha("1")
+    assert isDigit("1") and not isDigit("٣") and isNumber("٣")
+    assert isHexDigit("f") and not isHexDigit("g") and isOctDigit("7") and not isOctDigit("8")
+    assert isPunctuation("!") and isSymbol("+") and isPrint(" ") and not isPrint("\n") and isControl("\n")
+    assert toUpper("a") == "A" and toUpper("ß") == "ß" and toLower("A") == "a"
+    assert digitToInt("F") == 15 and intToDigit(11) == "b"
+    assert ord("a") == 97 and chr(97) == "a"
+
+
+def test_Ratio() -> None:
+    assert numerator(Fraction(2, 4)) == 1 and denominator(Fraction(2, 4)) == 2
+    assert approxRational(3.14159, 0.001) == Fraction(201, 64)
+    assert approxRational(0.333, 0.01) == Fraction(1, 3)
+    assert approxRational(-0.5, 0.1) == Fraction(-1, 2)
+    assert approxRational(0.0, 0.1) == 0
+
+
+def test_Bits() -> None:
+    assert 12 .&. 10 == 8 and 12 .|. 3 == 15 and B.xor(5, 3) == 6
+    assert B.complement(0) == -1 and B.shift(1, 3) == 8 and B.shift(8, -2) == 2
+    assert B.shiftL(1, 4) == 16 and B.shiftR(-16, 2) == -4
+    assert B.rotate(0b10000001, 1, 8) == 3 and B.rotate(1, -1, 8) == -128 and B.rotateR(1, 1, 8) == -128
+    assert B.bit(3) == 8 and B.setBit(0, 2) == 4 and B.clearBit(7, 0) == 6 and B.complementBit(5, 0) == 4
+    assert B.testBit(5, 2) and not B.testBit(5, 1)
+    assert B.popCount(255) == 8 and B.popCount(-1) == -1 and B.popCount(-2) == -1
+    assert B.countLeadingZeros(1) == 63 and B.countTrailingZeros(8) == 3 and B.countTrailingZeros(0) == 64
+    assert B.zeroBits == 0 and B.finiteBitSize(0) == 64
+
+
+def test_Complex() -> None:
+    z = mkComplex(3, 4)
+    assert magnitude(z) == 5 and realPart(z) == 3 and imagPart(z) == 4
+    assert conjugate(z) == mkComplex(3, -4)
+    assert abs(mkPolar(*polar(z)) - z) < 1e-9
+    assert show(mkComplex(1, -2)) == "1.0 :+ (-2.0)"
+    assert read("1.0 :+ 2.0") == mkComplex(1, 2)
+
+
+def test_IORef() -> None:
+    prog = newIORef(0) >>>= (ref =>
+        mapM_(i => modifyIORef(ref, (.+i)), range(10))
+        >>> atomicModifyIORef(ref, x => (x * 2, x))
+        >>>= (old => writeIORef(ref, 1000) >>> readIORef(ref) >>>= (new => pure((old, new)))))
+    assert unIO(prog) == (45, 1000)
+
+
+def test_Void() -> None:
+    try:
+        absurd(T.cast(T.NoReturn, None))
+    except TypeError:
+        pass
+    else:
+        assert False
+
+
+def test_Traversable() -> None:
+    assert forA([1, 2], x => Just(x)) == Just([1, 2])
+    assert mapAccumL((acc, x) => (acc + x, acc * x), 0, [1, 2, 3]) == (6, [0, 2, 9])

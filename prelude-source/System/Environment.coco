@@ -1,0 +1,92 @@
+"""
+System.Environment: the program's arguments and environment variables.
+"""
+
+import typing as T
+import os as _os
+import sys as _sys
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, nothing
+
+
+#: getArgs :: IO [String]
+getArgs: IO = IO(() => _sys.argv[1:])
+
+#: getProgName :: IO String
+getProgName: IO = IO(() => _os.path.basename(_sys.argv[0]) if _sys.argv else "")
+
+#: getEnvironment :: IO [(String, String)]
+getEnvironment: IO = IO(() => list(_os.environ.items()))
+
+
+def lookupEnv(name: str) -> IO =
+    """
+    lookupEnv :: String -> IO (Maybe String)
+    """
+    IO(() => Just(_os.environ[name]) if name in _os.environ else nothing)
+
+
+def _get_env(name: str) -> str:
+    if name not in _os.environ:
+        raise OSError(name + ": getEnv: does not exist (no environment variable)")
+    return _os.environ[name]
+
+
+def getEnv(name: str) -> IO =
+    """
+    getEnv :: String -> IO String
+    -- raises an IOError if the variable isn't set
+    """
+    IO(() => _get_env(name))
+
+
+def _set_env(name: str, value: str) -> T.Tuple[()]:
+    if value:
+        _os.environ[name] = value  # NOQA (setting the environment is the point)
+    else:
+        _os.environ.pop(name, None)  # NOQA (unsetting the environment is the point)
+    return ()
+
+
+def setEnv(name: str, value: str) -> IO =
+    """
+    setEnv :: String -> String -> IO ()
+    -- as in Haskell, setting a variable to "" unsets it
+    """
+    IO(() => _set_env(name, value))
+
+
+def unsetEnv(name: str) -> IO =
+    """
+    unsetEnv :: String -> IO ()
+    """
+    IO(() => _set_env(name, ""))
+
+
+def _with_args(args: T.List[str], action: T.Any) -> T.Any:
+    old_argv = _sys.argv
+    _sys.argv = [old_argv[0] if old_argv else ""] + list(args)  # NOQA (temporarily replacing argv)
+    try:
+        return unIO(action)
+    finally:
+        _sys.argv = old_argv  # NOQA (restoring argv)
+
+
+def withArgs(args: T.List[str], action: T.Any) -> IO =
+    """
+    withArgs :: [String] -> IO a -> IO a
+    """
+    IO(() => _with_args(args, action))
+
+
+__all__ = [
+    "getArgs",
+    "getProgName",
+    "getEnvironment",
+    "lookupEnv",
+    "getEnv",
+    "setEnv",
+    "unsetEnv",
+    "withArgs",
+]

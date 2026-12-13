@@ -1,0 +1,131 @@
+"""
+Control.Monad.State: the State monad.
+
+State computations are run by a stack-safe trampoline, so long chains of
+binds (e.g. mapM_ over a long list, or forever) run in constant stack space.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf
+from prelude.base.trampoline import Bind, drive
+
+
+data State(action):
+    """
+    newtype State s a = State {runState :: s -> (a, s)}
+    -- State(func) wraps a function from a state to a (result, new state)
+    --  pair; run it with runState(m, initial_state)
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> State = State(s => (x, s))
+
+    def __fmap__(self, func: T.Any) -> State =
+        self.__bind__(x => State(s => (func(x), s)))
+
+    def __bind__(self, func: T.Any) -> State =
+        State(Bind(self, func))
+
+    def __repr__(self) -> str = "<State>"
+
+
+_nullState: State = State(s => (None, s))
+
+
+def asState(m: T.Any) -> State =
+    """
+    asState :: State s a -> State s a
+    -- resolves placeholders like pure(x) to State
+    """
+    m `asTypeOf` _nullState
+
+
+def _run_step(func: T.Any, s: T.Any) -> (T.Any; T.Any) = func(s)
+
+
+def state(func: T.Any -> (T.Any; T.Any)) -> State =
+    """
+    state :: (s -> (a, s)) -> State s a
+    """
+    State(func)
+
+
+def runState(m: State, s: T.Any) -> (T.Any; T.Any) =
+    """
+    runState :: State s a -> s -> (a, s)
+    """
+    drive(asState(m), _run_step, s, asState)
+
+
+def evalState(m: State, s: T.Any) -> T.Any =
+    """
+    evalState :: State s a -> s -> a
+    """
+    runState(m, s)[0]
+
+
+def execState(m: State, s: T.Any) -> T.Any =
+    """
+    execState :: State s a -> s -> s
+    """
+    runState(m, s)[1]
+
+
+def withState(func: T.Any -> T.Any, m: State) -> State =
+    """
+    withState :: (s -> s) -> State s a -> State s a
+    -- runs m on the state after applying func to it
+    """
+    State(s => runState(m, func(s)))
+
+
+def mapState(func: (T.Any; T.Any) -> (T.Any; T.Any), m: State) -> State =
+    """
+    mapState :: ((a, s) -> (b, s)) -> State s a -> State s b
+    """
+    State(s => func(runState(m, s)))
+
+
+#: get :: State s s
+get: State = State(s => (s, s))
+
+
+def put(s: T.Any) -> State =
+    """
+    put :: s -> State s ()
+    """
+    State(_ => ((), s))
+
+
+def modify(func: T.Any -> T.Any) -> State =
+    """
+    modify :: (s -> s) -> State s ()
+    """
+    State(s => ((), func(s)))
+
+
+modify_ = modify
+
+
+def gets(func: T.Any -> T.Any) -> State =
+    """
+    gets :: (s -> a) -> State s a
+    """
+    State(s => (func(s), s))
+
+
+__all__ = [
+    "State",
+    "asState",
+    "state",
+    "runState",
+    "evalState",
+    "execState",
+    "withState",
+    "mapState",
+    "get",
+    "put",
+    "modify",
+    "modify_",
+    "gets",
+]

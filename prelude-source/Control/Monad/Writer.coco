@@ -1,0 +1,108 @@
+"""
+Control.Monad.Writer: the Writer monad, which accumulates a Monoid output.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+
+
+data Writer(runWriter: (T.Any; T.Any)):
+    """
+    newtype Writer w a = Writer {runWriter :: (a, w)}
+    -- a result paired with an accumulated Monoid output
+    """
+    __record_syntax__ = True
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Writer = Writer((x, mempty))
+
+    def __fmap__(self, func: T.Any) -> Writer = Writer((func(a), w)) where:
+        a, w = self.runWriter
+
+    def __bind__(self, func: T.Any) -> Writer = Writer((b, mappend(w1, w2))) where:
+        a, w1 = self.runWriter
+        b, w2 = asWriter(func(a)).runWriter
+
+
+def asWriter(m: T.Any) -> Writer =
+    """
+    asWriter :: Writer w a -> Writer w a
+    -- resolves placeholders like pure(x) to Writer
+    """
+    from prelude.base.classes import asTypeOf
+    m `asTypeOf` Writer((None, mempty))
+
+
+def runWriter(m: Writer) -> (T.Any; T.Any) =
+    """
+    runWriter :: Writer w a -> (a, w)
+    """
+    asWriter(m).runWriter
+
+
+def execWriter(m: Writer) -> T.Any =
+    """
+    execWriter :: Writer w a -> w
+    """
+    runWriter(m)[1]
+
+
+def writer(aw: (T.Any; T.Any)) -> Writer =
+    """
+    writer :: (a, w) -> Writer w a
+    """
+    Writer(aw)
+
+
+def tell(w: T.Any) -> Writer =
+    """
+    tell :: w -> Writer w ()
+    """
+    Writer(((), w))
+
+
+def listen(m: Writer) -> Writer =
+    """
+    listen :: Writer w a -> Writer w (a, w)
+    """
+    Writer(((a, w), w)) where:
+        a, w = runWriter(m)
+
+
+def listens(func: T.Any -> T.Any, m: Writer) -> Writer =
+    """
+    listens :: (w -> b) -> Writer w a -> Writer w (a, b)
+    """
+    Writer(((a, func(w)), w)) where:
+        a, w = runWriter(m)
+
+
+def pass_(m: Writer) -> Writer =
+    """
+    pass :: Writer w (a, w -> w) -> Writer w a
+    """
+    Writer((a, f(w))) where:
+        (a, f), w = runWriter(m)
+
+
+def censor(func: T.Any -> T.Any, m: Writer) -> Writer =
+    """
+    censor :: (w -> w) -> Writer w a -> Writer w a
+    """
+    Writer((a, func(w))) where:
+        a, w = runWriter(m)
+
+
+__all__ = [
+    "Writer",
+    "asWriter",
+    "runWriter",
+    "execWriter",
+    "writer",
+    "tell",
+    "listen",
+    "listens",
+    "pass_",
+    "censor",
+]

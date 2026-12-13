@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x49c84803
+
+# Compiled with Coconut version 3.3.1-post_dev3
+# This file was compiled from Semigroup.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Data.Semigroup: the Semigroup class and its newtype instances.
+
+Note that, as in Haskell, Data.Semigroup's First and Last differ from
+Data.Monoid's: they wrap plain values rather than Maybes and have no mempty.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.3.1-post_dev3', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    if _coconut_cached__coconut__ is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_cached__coconut__
+        del _coconut_sys.modules['__coconut__']
+    _coconut_sys.path.insert(0, _coconut_file_dir)
+    _coconut_pop_path = True
+    _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+    if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+        _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+        import __coconut__ as _coconut__coconut__
+        _coconut__coconut__.__name__ = _coconut_full_module_name
+        for _coconut_v in vars(_coconut__coconut__).values():
+            if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                try:
+                    _coconut_v.__module__ = _coconut_full_module_name
+                except AttributeError:
+                    _coconut_v_type = type(_coconut_v)
+                    if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                        _coconut_v_type.__module__ = _coconut_full_module_name
+        _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_reiterable, _coconut_self_match_types, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #8 (line in Coconut source)
+    import typing as T  #8 (line in Coconut source)
+else:  #8 (line in Coconut source)
+    try:  #8 (line in Coconut source)
+        T = _coconut.typing  #8 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #8 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #8 (line in Coconut source)
+
+from prelude.base.classes import mappend  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.base.classes import sconcat  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.base.classes import stimes  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.Monoid import Newtype  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import Sum  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import Product  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import Min  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import Max  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import Any  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import All  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import Endo  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import Dual  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import getSum  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import getProduct  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import getMin  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import getMax  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import getAny  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import getAll  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import appEndo  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Data.Monoid import getDual  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.util import deriving  #34 (line in Coconut source)
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #37 (line in Coconut source)
+if TYPE_CHECKING:  #37 (line in Coconut source)
+    class _coconut_data_fields_First(_coconut.typing.NamedTuple, _coconut.typing.Generic[_coconut_typevar_A_0]):  #37 (line in Coconut source)
+        getFirst: '_coconut_typevar_A_0'  #37 (line in Coconut source)
+else:  #37 (line in Coconut source)
+    class _coconut_data_fields_First(_coconut.typing.NamedTuple("First", [("getFirst", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #37 (line in Coconut source)
+        __slots__ = ()  #37 (line in Coconut source)
+class First(_coconut_data_fields_First[_coconut_typevar_A_0], Newtype, _coconut.typing.Generic[_coconut_typevar_A_0]):  #37 (line in Coconut source)
+    """
+    newtype First a = First {getFirst :: a}
+    -- the Semigroup that keeps the leftmost value
+    """  #41 (line in Coconut source)
+    __slots__ = ()  #37 (line in Coconut source)
+    _coconut_is_data = True  #37 (line in Coconut source)
+    __match_args__ = ('getFirst',)  #37 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #37 (line in Coconut source)
+    def __eq__(self, other):  #37 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
+    def __hash__(self):  #37 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #37 (line in Coconut source)
+
+    def __mappend__(self, other: First[_coconut_typevar_A_0]) -> First[_coconut_typevar_A_0]:  #42 (line in Coconut source)
+        return self  #42 (line in Coconut source)
+
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #45 (line in Coconut source)
+if TYPE_CHECKING:  #45 (line in Coconut source)
+    class _coconut_data_fields_Last(_coconut.typing.NamedTuple, _coconut.typing.Generic[_coconut_typevar_A_1]):  #45 (line in Coconut source)
+        getLast: '_coconut_typevar_A_1'  #45 (line in Coconut source)
+else:  #45 (line in Coconut source)
+    class _coconut_data_fields_Last(_coconut.typing.NamedTuple("Last", [("getLast", '_coconut_typevar_A_1')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #45 (line in Coconut source)
+        __slots__ = ()  #45 (line in Coconut source)
+class Last(_coconut_data_fields_Last[_coconut_typevar_A_1], Newtype, _coconut.typing.Generic[_coconut_typevar_A_1]):  #45 (line in Coconut source)
+    """
+    newtype Last a = Last {getLast :: a}
+    -- the Semigroup that keeps the rightmost value
+    """  #49 (line in Coconut source)
+    __slots__ = ()  #45 (line in Coconut source)
+    _coconut_is_data = True  #45 (line in Coconut source)
+    __match_args__ = ('getLast',)  #45 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #45 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #45 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #45 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #45 (line in Coconut source)
+    def __eq__(self, other):  #45 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #45 (line in Coconut source)
+    def __hash__(self):  #45 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #45 (line in Coconut source)
+
+    def __mappend__(self, other: Last[_coconut_typevar_A_1]) -> Last[_coconut_typevar_A_1]:  #50 (line in Coconut source)
+        return other  #50 (line in Coconut source)
+
+
+
+deriving("Read")(First, Last)  #53 (line in Coconut source)
+
+getFirst = ((lambda _coconut_obj: _coconut_obj.getFirst) if TYPE_CHECKING else _coconut.operator.attrgetter("getFirst"))  #55 (line in Coconut source)
+getLast = ((lambda _coconut_obj: _coconut_obj.getLast) if TYPE_CHECKING else _coconut.operator.attrgetter("getLast"))  #56 (line in Coconut source)
+
+
+@_coconut_tco  #59 (line in Coconut source)
+def diff(x: T.Any) -> T.Any:  #59 (line in Coconut source)
+    """
+    diff :: Semigroup m => m -> Endo m
+    diff = Endo . (<>)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call(Endo, _coconut_partial(mappend, x))  #64 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(diff)  #66 (line in Coconut source)
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #67 (line in Coconut source)
+
+@_coconut_tco  #67 (line in Coconut source)
+def mtimesDefault(n: int, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #67 (line in Coconut source)
+    """
+    mtimesDefault :: (Integral b, Monoid a) => b -> a -> a
+    -- like stimes, but returns mempty for n == 0
+    """  #71 (line in Coconut source)
+    if n == 0:  #72 (line in Coconut source)
+        from prelude.base.classes import mempty  #73 (line in Coconut source)
+        return mempty  # type: ignore  #74 (line in Coconut source)
+    return _coconut_tail_call(stimes, n, x)  #75 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mtimesDefault)  #77 (line in Coconut source)
+
+__all__ = ["mappend", "sconcat", "stimes", "Sum", "Product", "Min", "Max", "Any", "All", "First", "Last", "Endo", "Dual", "getSum", "getProduct", "getMin", "getMax", "getAny", "getAll", "getFirst", "getLast", "appEndo", "getDual", "diff", "mtimesDefault"]  #78 (line in Coconut source)

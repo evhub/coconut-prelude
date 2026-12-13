@@ -1,0 +1,52 @@
+"""
+Text.Read: converting Strings to values.
+"""
+
+import typing as T
+
+from prelude.base.read import (
+    Read,
+    ReadS,
+    lex,
+    readsPrec,
+    reads,
+    readParen,
+    readList,
+    read,
+)  # NOQA (re-exported)
+from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
+
+
+def readEither(s: str, typ: T.Any = None) -> Either[str, T.Any]:
+    """
+    readEither :: Read a => String -> Either String a
+    -- Left contains "Prelude.read: no parse" or
+    --  "Prelude.read: ambiguous parse"
+    """
+    try:
+        return Right(read(s, typ))
+    except ValueError as err:
+        return Left(str(err))
+
+
+def readMaybe(s: str, typ: T.Any = None) -> Maybe[T.Any]:
+    """
+    readMaybe :: Read a => String -> Maybe a
+    """
+    match Right(x) in readEither(s, typ):
+        return Just(x)
+    return nothing
+
+
+__all__ = [
+    "Read",
+    "ReadS",
+    "lex",
+    "readsPrec",
+    "reads",
+    "readParen",
+    "readList",
+    "read",
+    "readEither",
+    "readMaybe",
+]

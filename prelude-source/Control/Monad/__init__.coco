@@ -1,0 +1,199 @@
+"""
+Control.Monad: the Functor and Monad classes and general monadic functions.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    \fmap,
+    fmapConst,
+    void,
+    pure,
+    return_,
+    fail,
+    ap,
+    liftA2,
+    bind,
+    bindFrom,
+    seqM,
+    join,
+    kleisli,
+    kleisliFrom,
+    liftM,
+    liftM2,
+    mplus,
+    mzero,
+    guard,
+)  # NOQA (re-exported)
+from prelude.base.foldable import (
+    mapM,
+    mapM_,
+    forM,
+    forM_,
+    sequence,
+    sequence_,
+    msum,
+    foldlM,
+    sequenceA,
+)  # NOQA (re-exported)
+
+
+def when(cond: bool, m: T.Any) -> T.Any =
+    """
+    when :: Applicative f => Bool -> f () -> f ()
+    """
+    m if cond else pure(())
+
+
+def unless(cond: bool, m: T.Any) -> T.Any =
+    """
+    unless :: Applicative f => Bool -> f () -> f ()
+    """
+    pure(()) if cond else m
+
+
+def forever(m: T.Any) -> T.Any =
+    """
+    forever :: Applicative f => f a -> f b
+    -- lazy: in IO (or State/Reader), loops in constant stack space until
+    --  an exception is raised
+    """
+    m `bind` (_ => forever(m))
+
+
+def replicateM(n: int, m: T.Any) -> T.Any =
+    """
+    replicateM :: Applicative m => Int -> m a -> m [a]
+    """
+    sequenceA([m] * max(n, 0))
+
+
+def replicateM_(n: int, m: T.Any) -> T.Any =
+    """
+    replicateM_ :: Applicative m => Int -> m a -> m ()
+    """
+    sequence_([m] * max(n, 0))
+
+
+def _cons_if(x: T.Any) -> T.Callable[[bool, list], list] =
+    (keep, ys) => [x] + ys if keep else ys
+
+
+def filterM(pred: T.Any -> T.Any, xs: T.Iterable[T.Any]) -> T.Any =
+    """
+    filterM :: Applicative m => (a -> m Bool) -> [a] -> m [a]
+    -- e.g. filterM(const([True, False]), xs) is the powerset of xs
+    """
+    reversed(tuple(xs)) |> reduce$(
+        (acc, x) => liftA2(_cons_if(x), pred(x), acc),
+        ?,
+        pure([]),
+    )
+
+
+def foldM(func: (T.Any, T.Any) -> T.Any, z: T.Any, xs: T.Iterable[T.Any]) -> T.Any =
+    """
+    foldM :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m b
+    """
+    foldlM(func, z, xs)
+
+
+def foldM_(func: (T.Any, T.Any) -> T.Any, z: T.Any, xs: T.Iterable[T.Any]) -> T.Any =
+    """
+    foldM_ :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m ()
+    """
+    foldM(func, z, xs) |> fmapConst$(())
+
+
+def zipWithM(func: (T.Any, T.Any) -> T.Any, xs: T.Iterable[T.Any], ys: T.Iterable[T.Any]) -> T.Any =
+    """
+    zipWithM :: Applicative m => (a -> b -> m c) -> [a] -> [b] -> m [c]
+    """
+    sequenceA([func(x, y) for x, y in zip(xs, ys)])
+
+
+def zipWithM_(func: (T.Any, T.Any) -> T.Any, xs: T.Iterable[T.Any], ys: T.Iterable[T.Any]) -> T.Any =
+    """
+    zipWithM_ :: Applicative m => (a -> b -> m c) -> [a] -> [b] -> m ()
+    """
+    sequence_([func(x, y) for x, y in zip(xs, ys)])
+
+
+def mapAndUnzipM(func: T.Any -> T.Any, xs: T.Iterable[T.Any]) -> T.Any =
+    """
+    mapAndUnzipM :: Applicative m => (a -> m (b, c)) -> [a] -> m ([b], [c])
+    """
+    mapM(func, xs) |> fmap$(pairs => ([b for b, _ in pairs], [c for _, c in pairs]))
+
+
+def mfilter(pred: T.Any -> bool, m: T.Any) -> T.Any =
+    """
+    mfilter :: MonadPlus m => (a -> Bool) -> m a -> m a
+    """
+    m `bind` (x => pure(x) if pred(x) else mzero)
+
+
+def liftM3(func: (T.Any, T.Any, T.Any) -> T.Any, m1: T.Any, m2: T.Any, m3: T.Any) -> T.Any =
+    """
+    liftM3 :: Monad m => (a1 -> a2 -> a3 -> r) -> m a1 -> m a2 -> m a3 -> m r
+    """
+    m1 `bind` (x1 => m2 `bind` (x2 => m3 `bind` (x3 => pure(func(x1, x2, x3)))))
+
+
+def liftM4(func: (T.Any, T.Any, T.Any, T.Any) -> T.Any, m1: T.Any, m2: T.Any, m3: T.Any, m4: T.Any) -> T.Any =
+    """
+    liftM4 :: Monad m => (a1 -> a2 -> a3 -> a4 -> r) -> m a1 -> m a2 -> m a3 -> m a4 -> m r
+    """
+    m1 `bind` (x1 => liftM3((x2, x3, x4) => func(x1, x2, x3, x4), m2, m3, m4))
+
+
+def strictFmap(func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    (<$!>) :: Monad m => (a -> b) -> m a -> m b
+    -- since Python is strict, the same as fmap
+    """
+    fmap(func, m)
+
+
+__all__ = [
+    "fmap",
+    "fmapConst",
+    "void",
+    "pure",
+    "return_",
+    "fail",
+    "ap",
+    "bind",
+    "bindFrom",
+    "seqM",
+    "join",
+    "kleisli",
+    "kleisliFrom",
+    "liftM",
+    "liftM2",
+    "liftM3",
+    "liftM4",
+    "mplus",
+    "mzero",
+    "guard",
+    "mapM",
+    "mapM_",
+    "forM",
+    "forM_",
+    "sequence",
+    "sequence_",
+    "msum",
+    "when",
+    "unless",
+    "forever",
+    "replicateM",
+    "replicateM_",
+    "filterM",
+    "foldM",
+    "foldM_",
+    "zipWithM",
+    "zipWithM_",
+    "mapAndUnzipM",
+    "mfilter",
+    "strictFmap",
+]

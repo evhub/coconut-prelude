@@ -1,0 +1,372 @@
+"""
+Numeric: showing and reading numbers in various formats, ported from
+GHC's Numeric module (so that, e.g., showFFloat(Just(2), x)("") formats
+exactly as Haskell does).
+"""
+
+import typing as T
+from decimal import Decimal as _Decimal
+from fractions import Fraction as _Fraction
+
+from prelude.base.types import Maybe, Just
+from prelude.base.show import ShowS, showFloat as _showFloat_str
+from prelude.base.read import lexDigits, readsPrec  # NOQA (re-exported)
+from prelude.Data.Char import intToDigit, digitToInt, isDigit, isOctDigit, isHexDigit
+
+
+# Showing integers:
+
+
+def showSigned(show_pos: T.Any -> ShowS, d: int, x: T.Any) -> ShowS =
+    """
+    showSigned :: Real a => (a -> ShowS) -> Int -> a -> ShowS
+    -- shows x with show_pos, adding a minus sign (and parentheses, if
+    --  the precedence d is above 6) for negative numbers
+    """
+    (
+        (s => "(-" + show_pos(-x)(")" + s)) if x < 0 and d > 6
+        else (s => "-" + show_pos(-x)(s)) if x < 0
+        else show_pos(x)
+    )
+
+
+def showIntAtBase(base: int, to_chr: int -> str, n: int) -> ShowS:
+    """
+    showIntAtBase :: Integral a => a -> (Int -> Char) -> a -> ShowS
+    """
+    if base <= 1:
+        raise ValueError("Numeric.showIntAtBase: applied to unsupported base " + str(base))
+    if n < 0:
+        raise ValueError("Numeric.showIntAtBase: applied to negative number " + str(n))
+    digits = _int_digits(base, n)
+    return s => "".join(map(to_chr, digits)) + s
+
+
+def _int_digits(base: int, n: int) -> list[int] =
+    [n] if n < base else _int_digits(base, n // base) + [n % base]
+
+
+def showInt(n: int) -> ShowS =
+    """
+    showInt :: Integral a => a -> ShowS
+    -- for non-negative numbers
+    """
+    showIntAtBase(10, intToDigit, n)
+
+
+def showHex(n: int) -> ShowS =
+    """
+    showHex :: Integral a => a -> ShowS
+    -- e.g. showHex(255)("") == "ff"
+    """
+    showIntAtBase(16, intToDigit, n)
+
+
+def showOct(n: int) -> ShowS =
+    """
+    showOct :: Integral a => a -> ShowS
+    """
+    showIntAtBase(8, intToDigit, n)
+
+
+def showBin(n: int) -> ShowS =
+    """
+    showBin :: Integral a => a -> ShowS
+    """
+    showIntAtBase(2, intToDigit, n)
+
+
+# Showing floats:
+
+
+def floatToDigits(base: int, x: float | _Fraction | int) -> (list[int]; int):
+    """
+    floatToDigits :: RealFloat a => Integer -> a -> ([Int], Int)
+    -- floatToDigits(base, x) for x >= 0 is (digits, e) such that
+    --  x == 0.d1d2...dn * base**e, with the shortest digits that uniquely
+    --  identify x (for base 10; other bases give the exact expansion)
+    """
+    if x == 0:
+        return ([0], 0)
+    if base == 10 and x `isinstance` float:
+        dec = _Decimal(repr(x)).normalize().as_tuple()
+        digits = list(dec.digits)
+        return (digits, len(digits) + T.cast(int, dec.exponent))
+    return _exact_digits(base, _Fraction(x))
+
+
+def _exact_digits(base: int, x: _Fraction) -> (list[int]; int):
+    e = _base_exponent(base, x, 0)
+    scaled = x / _Fraction(base) ** e  # in [1/base, 1)
+    return (_frac_digits(base, scaled, 64), e)
+
+
+def _base_exponent(base: int, x: _Fraction, e: int) -> int =
+    (
+        _base_exponent(base, x, e + 1) if x >= _Fraction(base) ** e
+        else _base_exponent(base, x, e - 1) if x < _Fraction(base) ** (e - 1)
+        else e
+    )
+
+
+def _frac_digits(base: int, x: _Fraction, limit: int) -> list[int] =
+    [] if x == 0 or limit == 0 else [int(x * base)] + _frac_digits(base, x * base - int(x * base), limit - 1)
+
+
+def _round_to(base: int, d: int, digits: list[int]) -> (int; list[int]):
+    """GHC's roundTo: round digits to d digits, returning (carry, digits)."""
+    half = base // 2
+
+    def f(n: int, even_prev: bool, ds: list[int]) -> (int; list[int]):
+        if not ds:
+            return (0, [0] * n)
+        if n == 0:
+            x, rest = ds[0], ds[1:]
+            if x == half and even_prev and all(r == 0 for r in rest):
+                return (0, [])
+            return (1 if x >= half else 0, [])
+        i = ds[0]
+        c, rest_digits = f(n - 1, i % 2 == 0, ds[1:])
+        i2 = c + i
+        return (1, [0] + rest_digits) if i2 == base else (0, [i2] + rest_digits)
+
+    carry, rounded = f(d, True, digits)
+    return (1, [1] + rounded) if carry == 1 else (0, rounded)
+
+
+def _digit_str(ds: T.Iterable[int]) -> str = "".join(map(intToDigit, ds))
+
+
+def _mk0(s: str) -> str = s or "0"
+
+
+def _special(x: float) -> str? =
+    "NaN" if x != x else "Infinity" if x == float("inf") else "-Infinity" if x == float("-inf") else None
+
+
+def _fmt_exponent(digits: list[int], e: int, decs: int?) -> str:
+    if decs is None:
+        ds = _digit_str(digits)
+        if ds == "0":
+            return "0.0e0"
+        return ds[0] + "." + (ds[1:] or "0") + "e" + str(e - 1)
+    if decs <= 0:
+        if digits == [0]:
+            return "0e0"
+        ei, rounded = _round_to(10, 1, digits)
+        return _digit_str(rounded[:-1] if ei > 0 else rounded)[0] + "e" + str(e - 1 + ei)
+    dec1 = max(decs, 1)
+    if digits == [0]:
+        return "0." + "0" * dec1 + "e0"
+    ei1, rounded1 = _round_to(10, dec1 + 1, digits)
+    ds1 = _digit_str(rounded1[:-1] if ei1 > 0 else rounded1)
+    return ds1[0] + "." + ds1[1:] + "e" + str(e - 1 + ei1)
+
+
+def _fmt_fixed(digits: list[int], e: int, decs: int?) -> str:
+    if decs is None:
+        ds = _digit_str(digits)
+        if e <= 0:
+            return "0." + "0" * -e + ds
+        int_part = ds[:e].ljust(e, "0")
+        return _mk0(int_part) + "." + _mk0(ds[e:])
+    dec0 = max(decs, 0)
+    if e >= 0:
+        ei, rounded = _round_to(10, dec0 + e, digits)
+        ds1 = _digit_str(rounded)
+        ls, rs = ds1[: e + ei], ds1[e + ei :]
+        return _mk0(ls) + ("." + rs if rs else "")
+    ei2, rounded2 = _round_to(10, dec0, [0] * -e + digits)
+    ds2 = _digit_str(rounded2 if ei2 > 0 else [0] + rounded2)
+    return ds2[0] + ("." + ds2[1:] if ds2[1:] else "")
+
+
+def _format_real_float(fmt: str, decs: int?, alt: bool, x: float) -> str:
+    special = _special(x)
+    if special is not None:
+        return special
+    if x < 0 or (x == 0 and str(x).startswith("-")):
+        return "-" + _format_real_float(fmt, decs, alt, -x)
+    digits, e = floatToDigits(10, x)
+    if fmt == "generic":
+        return _format_real_float("exponent" if x < 0.1 or x >= 10**7 else "fixed", decs, alt, x)
+    if fmt == "exponent":
+        return _fmt_exponent(digits, e, decs)
+    fixed = _fmt_fixed(digits, e, decs)
+    return fixed + "." if alt and "." not in fixed else fixed
+
+
+def _decs_of(decs: Maybe[int]) -> int? = match decs:
+    case Just(n): n
+    case _: None
+
+
+def showEFloat(decs: Maybe[int], x: float) -> ShowS =
+    """
+    showEFloat :: RealFloat a => Maybe Int -> a -> ShowS
+    -- scientific notation with decs digits after the decimal point (all
+    --  needed digits for Nothing); e.g. showEFloat(Just(2), 1234.5)("")
+    --  == "1.23e3"
+    """
+    s => _format_real_float("exponent", _decs_of(decs), False, float(x)) + s
+
+
+def showFFloat(decs: Maybe[int], x: float) -> ShowS =
+    """
+    showFFloat :: RealFloat a => Maybe Int -> a -> ShowS
+    -- fixed notation with decs digits after the decimal point (all needed
+    --  digits for Nothing); e.g. showFFloat(Just(2), 3.14159)("") == "3.14"
+    """
+    s => _format_real_float("fixed", _decs_of(decs), False, float(x)) + s
+
+
+def showGFloat(decs: Maybe[int], x: float) -> ShowS =
+    """
+    showGFloat :: RealFloat a => Maybe Int -> a -> ShowS
+    -- fixed notation for 0.1 <= |x| < 10^7, and scientific otherwise
+    """
+    s => _format_real_float("generic", _decs_of(decs), False, float(x)) + s
+
+
+def showFFloatAlt(decs: Maybe[int], x: float) -> ShowS =
+    """
+    showFFloatAlt :: RealFloat a => Maybe Int -> a -> ShowS
+    -- like showFFloat, but always includes a decimal point
+    """
+    s => _format_real_float("fixed", _decs_of(decs), True, float(x)) + s
+
+
+def showGFloatAlt(decs: Maybe[int], x: float) -> ShowS =
+    """
+    showGFloatAlt :: RealFloat a => Maybe Int -> a -> ShowS
+    -- like showGFloat, but always includes a decimal point
+    """
+    s => _format_real_float("generic", _decs_of(decs), True, float(x)) + s
+
+
+def showFloat(x: float) -> ShowS =
+    """
+    showFloat :: RealFloat a => a -> ShowS
+    -- the same format as show (but without parentheses for negatives)
+    """
+    s => _showFloat_str(float(x)) + s
+
+
+def showHFloat(x: float) -> ShowS =
+    """
+    showHFloat :: RealFloat a => a -> ShowS
+    -- hexadecimal floating point (e.g. showHFloat(-0.5)("") == "-0x1p-1")
+    """
+    s => _hfloat(float(x)) + s
+
+
+def _hfloat(x: float) -> str:
+    special = _special(x)
+    if special is not None:
+        return special
+    if x < 0 or (x == 0 and str(x).startswith("-")):
+        return "-" + _hfloat(-x)
+    if x == 0:
+        return "0x0p+0"
+    mant, exp = x.hex()[2:].split("p")  # e.g. "1.8000000000000p+1"
+    lead, _, frac = mant.partition(".")
+    frac_stripped = frac.rstrip("0")
+    return "0x" + lead + ("." + frac_stripped if frac_stripped else "") + "p" + str(int(exp))
+
+
+def fromRat(x: _Fraction) -> float =
+    """
+    fromRat :: RealFloat a => Rational -> a
+    """
+    float(x)
+
+
+# Reading numbers:
+
+
+def readInt(base: int, is_digit: str -> bool, digit_value: str -> int, s: str) -> (int; str)[]:
+    """
+    readInt :: Num a => a -> (Char -> Bool) -> (Char -> Int) -> ReadS a
+    """
+    n = next((i for i, c in enumerate(s) if not is_digit(c)), len(s))
+    if n == 0:
+        return []
+    return [(s[:n] |> reduce$((acc, c) => acc * base + digit_value(c), ?, 0), s[n:])]
+
+
+def readDec(s: str) -> (int; str)[] =
+    """
+    readDec :: (Eq a, Num a) => ReadS a
+    """
+    readInt(10, isDigit, digitToInt, s)
+
+
+def readOct(s: str) -> (int; str)[] =
+    """
+    readOct :: (Eq a, Num a) => ReadS a
+    """
+    readInt(8, isOctDigit, digitToInt, s)
+
+
+def readHex(s: str) -> (int; str)[] =
+    """
+    readHex :: (Eq a, Num a) => ReadS a
+    -- e.g. readHex("ff rest") == [(255, " rest")]
+    """
+    readInt(16, isHexDigit, digitToInt, s)
+
+
+def readBin(s: str) -> (int; str)[] =
+    """
+    readBin :: (Eq a, Num a) => ReadS a
+    """
+    readInt(2, c => c in "01", digitToInt, s)
+
+
+def readSigned(read_pos: str -> (T.Any; str)[]) -> str -> (T.Any; str)[] =
+    """
+    readSigned :: Real a => ReadS a -> ReadS a
+    """
+
+    def go(s: str) -> (T.Any; str)[]:
+        stripped = s.lstrip()
+        if stripped.startswith("-"):
+            return [(-x, t) for x, t in read_pos(stripped[1:].lstrip())]
+        return read_pos(stripped)
+
+    go
+
+
+def readFloat(s: str) -> (float; str)[] =
+    """
+    readFloat :: RealFrac a => ReadS a
+    -- reads an unsigned decimal number (or NaN/Infinity) as a float
+    """
+    [(float(x), t) for x, t in readsPrec(11, s) if x `isinstance` (int, float) and not x `isinstance` bool and x >= 0]
+
+
+__all__ = [
+    "showSigned",
+    "showIntAtBase",
+    "showInt",
+    "showHex",
+    "showOct",
+    "showBin",
+    "floatToDigits",
+    "showEFloat",
+    "showFFloat",
+    "showGFloat",
+    "showFFloatAlt",
+    "showGFloatAlt",
+    "showFloat",
+    "showHFloat",
+    "fromRat",
+    "readInt",
+    "readDec",
+    "readOct",
+    "readHex",
+    "readBin",
+    "readSigned",
+    "readFloat",
+    "lexDigits",
+]

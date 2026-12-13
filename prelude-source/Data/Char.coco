@@ -1,0 +1,365 @@
+"""
+Data.Char: characters (one-character strs) and their properties.
+"""
+
+import typing as T
+import unicodedata as _unicodedata
+
+from prelude.base.types import Char, String  # NOQA (re-exported)
+from prelude.base.show import showLitChar  # NOQA (re-exported)
+from prelude.base.read import readLitChar, lexLitChar  # NOQA (re-exported)
+from prelude.util import deriving
+
+
+case data GeneralCategory:
+    """
+    data GeneralCategory = UppercaseLetter | LowercaseLetter | ...
+        deriving (Show, Eq, Ord, Enum, Bounded, Read)
+    -- the Unicode general categories, in Haskell's order
+    """
+    case UppercaseLetter()
+    case LowercaseLetter()
+    case TitlecaseLetter()
+    case ModifierLetter()
+    case OtherLetter()
+    case NonSpacingMark()
+    case SpacingCombiningMark()
+    case EnclosingMark()
+    case DecimalNumber()
+    case LetterNumber()
+    case OtherNumber()
+    case ConnectorPunctuation()
+    case DashPunctuation()
+    case OpenPunctuation()
+    case ClosePunctuation()
+    case InitialQuote()
+    case FinalQuote()
+    case OtherPunctuation()
+    case MathSymbol()
+    case CurrencySymbol()
+    case ModifierSymbol()
+    case OtherSymbol()
+    case Space()
+    case LineSeparator()
+    case ParagraphSeparator()
+    case Control()
+    case Format()
+    case Surrogate()
+    case PrivateUse()
+    case NotAssigned()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(GeneralCategory)
+
+_categories: T.Dict[str, GeneralCategory] = {
+    "Lu": UppercaseLetter(),
+    "Ll": LowercaseLetter(),
+    "Lt": TitlecaseLetter(),
+    "Lm": ModifierLetter(),
+    "Lo": OtherLetter(),
+    "Mn": NonSpacingMark(),
+    "Mc": SpacingCombiningMark(),
+    "Me": EnclosingMark(),
+    "Nd": DecimalNumber(),
+    "Nl": LetterNumber(),
+    "No": OtherNumber(),
+    "Pc": ConnectorPunctuation(),
+    "Pd": DashPunctuation(),
+    "Ps": OpenPunctuation(),
+    "Pe": ClosePunctuation(),
+    "Pi": InitialQuote(),
+    "Pf": FinalQuote(),
+    "Po": OtherPunctuation(),
+    "Sm": MathSymbol(),
+    "Sc": CurrencySymbol(),
+    "Sk": ModifierSymbol(),
+    "So": OtherSymbol(),
+    "Zs": Space(),
+    "Zl": LineSeparator(),
+    "Zp": ParagraphSeparator(),
+    "Cc": Control(),
+    "Cf": Format(),
+    "Cs": Surrogate(),
+    "Co": PrivateUse(),
+    "Cn": NotAssigned(),
+}
+
+
+def generalCategory(c: str) -> GeneralCategory =
+    """
+    generalCategory :: Char -> GeneralCategory
+    """
+    _categories[_unicodedata.category(c)]
+
+
+def _cat(c: str) -> str = _unicodedata.category(c)
+
+
+# Character classification:
+
+
+def isControl(c: str) -> bool =
+    """
+    isControl :: Char -> Bool
+    """
+    _cat(c) == "Cc"
+
+
+def isSpace(c: str) -> bool =
+    """
+    isSpace :: Char -> Bool
+    -- True for the Latin-1 whitespace characters and Unicode spaces (Zs)
+    """
+    c in " \t\n\r\f\v\xa0" or _cat(c) == "Zs"
+
+
+def isLower(c: str) -> bool =
+    """
+    isLower :: Char -> Bool
+    """
+    _cat(c) == "Ll"
+
+
+def isUpper(c: str) -> bool =
+    """
+    isUpper :: Char -> Bool
+    -- True for uppercase and titlecase letters
+    """
+    _cat(c) in ("Lu", "Lt")
+
+
+def isAlpha(c: str) -> bool =
+    """
+    isAlpha :: Char -> Bool
+    -- True for any Unicode letter
+    """
+    _cat(c).startswith("L")
+
+
+isLetter = isAlpha
+
+
+def isDigit(c: str) -> bool =
+    """
+    isDigit :: Char -> Bool
+    -- True only for the ASCII digits 0-9
+    """
+    "0" <= c <= "9"
+
+
+def isOctDigit(c: str) -> bool =
+    """
+    isOctDigit :: Char -> Bool
+    """
+    "0" <= c <= "7"
+
+
+def isHexDigit(c: str) -> bool =
+    """
+    isHexDigit :: Char -> Bool
+    """
+    isDigit(c) or "a" <= c <= "f" or "A" <= c <= "F"
+
+
+def isAlphaNum(c: str) -> bool =
+    """
+    isAlphaNum :: Char -> Bool
+    -- True for any Unicode letter or number
+    """
+    _cat(c)[0] in "LN"
+
+
+def isPrint(c: str) -> bool =
+    """
+    isPrint :: Char -> Bool
+    """
+    _cat(c) not in ("Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp")
+
+
+def isPunctuation(c: str) -> bool =
+    """
+    isPunctuation :: Char -> Bool
+    """
+    _cat(c).startswith("P")
+
+
+def isSymbol(c: str) -> bool =
+    """
+    isSymbol :: Char -> Bool
+    """
+    _cat(c).startswith("S")
+
+
+def isSeparator(c: str) -> bool =
+    """
+    isSeparator :: Char -> Bool
+    """
+    _cat(c).startswith("Z")
+
+
+def isMark(c: str) -> bool =
+    """
+    isMark :: Char -> Bool
+    """
+    _cat(c).startswith("M")
+
+
+def isNumber(c: str) -> bool =
+    """
+    isNumber :: Char -> Bool
+    """
+    _cat(c).startswith("N")
+
+
+def isAscii(c: str) -> bool =
+    """
+    isAscii :: Char -> Bool
+    """
+    ord(c) < 128
+
+
+def isLatin1(c: str) -> bool =
+    """
+    isLatin1 :: Char -> Bool
+    """
+    ord(c) < 256
+
+
+def isAsciiUpper(c: str) -> bool =
+    """
+    isAsciiUpper :: Char -> Bool
+    """
+    "A" <= c <= "Z"
+
+
+def isAsciiLower(c: str) -> bool =
+    """
+    isAsciiLower :: Char -> Bool
+    """
+    "a" <= c <= "z"
+
+
+# Case conversion:
+
+
+def _single(converted: str, c: str) -> str =
+    converted if len(converted) == 1 else c
+
+
+def toUpper(c: str) -> str =
+    """
+    toUpper :: Char -> Char
+    -- characters without a single-character uppercase form are unchanged
+    """
+    _single(c.upper(), c)
+
+
+def toLower(c: str) -> str =
+    """
+    toLower :: Char -> Char
+    """
+    _single(c.lower(), c)
+
+
+def toTitle(c: str) -> str =
+    """
+    toTitle :: Char -> Char
+    """
+    _single(c.title(), c)
+
+
+# Single digit characters:
+
+
+def digitToInt(c: str) -> int:
+    """
+    digitToInt :: Char -> Int
+    -- converts a hexadecimal digit (either case) to its value
+    """
+    if not isHexDigit(c):
+        raise ValueError("Char.digitToInt: not a digit " + showLitChar(c))
+    return int(c, 16)
+
+
+def intToDigit(n: int) -> str:
+    """
+    intToDigit :: Int -> Char
+    -- converts 0-15 to a hexadecimal digit (lowercase)
+    """
+    if not 0 <= n < 16:
+        raise ValueError("Char.intToDigit: not a digit " + str(n))
+    return "0123456789abcdef"[n]
+
+
+# Numeric representations (ord and chr are Python's):
+
+\ord = ord
+\chr = chr
+
+
+__all__ = [
+    "Char",
+    "String",
+    "GeneralCategory",
+    "UppercaseLetter",
+    "LowercaseLetter",
+    "TitlecaseLetter",
+    "ModifierLetter",
+    "OtherLetter",
+    "NonSpacingMark",
+    "SpacingCombiningMark",
+    "EnclosingMark",
+    "DecimalNumber",
+    "LetterNumber",
+    "OtherNumber",
+    "ConnectorPunctuation",
+    "DashPunctuation",
+    "OpenPunctuation",
+    "ClosePunctuation",
+    "InitialQuote",
+    "FinalQuote",
+    "OtherPunctuation",
+    "MathSymbol",
+    "CurrencySymbol",
+    "ModifierSymbol",
+    "OtherSymbol",
+    "Space",
+    "LineSeparator",
+    "ParagraphSeparator",
+    "Control",
+    "Format",
+    "Surrogate",
+    "PrivateUse",
+    "NotAssigned",
+    "generalCategory",
+    "isControl",
+    "isSpace",
+    "isLower",
+    "isUpper",
+    "isAlpha",
+    "isLetter",
+    "isDigit",
+    "isOctDigit",
+    "isHexDigit",
+    "isAlphaNum",
+    "isPrint",
+    "isPunctuation",
+    "isSymbol",
+    "isSeparator",
+    "isMark",
+    "isNumber",
+    "isAscii",
+    "isLatin1",
+    "isAsciiUpper",
+    "isAsciiLower",
+    "toUpper",
+    "toLower",
+    "toTitle",
+    "digitToInt",
+    "intToDigit",
+    "ord",
+    "chr",
+    "showLitChar",
+    "readLitChar",
+    "lexLitChar",
+]

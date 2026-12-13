@@ -1,0 +1,31 @@
+"""
+Data.Void: the uninhabited type.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+
+
+Void = T.NoReturn
+
+
+def absurd(x: T.NoReturn) -> T.NoReturn:
+    """
+    absurd :: Void -> a
+    """
+    raise TypeError("absurd: received a value of type Void")
+
+
+def vacuous(xs: T.Any) -> T.Any =
+    """
+    vacuous :: Functor f => f Void -> f a
+    """
+    fmap(absurd, xs)
+
+
+__all__ = [
+    "Void",
+    "absurd",
+    "vacuous",
+]

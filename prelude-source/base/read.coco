@@ -5,7 +5,7 @@ The Read type class: parsing values from Haskell syntax.
 import typing as T
 from fractions import Fraction as _Fraction
 
-from prelude.util import readable_constructors
+from prelude.util import readable_constructors, readable_infix_constructors
 
 
 class Read(T.Protocol):
@@ -239,6 +239,25 @@ def _read_constructor_args(con: T.Any, n: int, s: str) -> (T.Any; str)[]:
     return go((), s)
 
 
+def _read_record(con: T.Any, s: str) -> (T.Any; str)[]:
+    """Read the {field = value, ...} part of record syntax."""
+    fields = con._fields
+
+    def go(acc: T.Tuple[T.Any, ...], t: str) -> (T.Any; str)[]:
+        sep = _expect("}" if len(acc) == len(fields) else ("{" if not acc else ","), t)
+        if sep is None:
+            return []
+        if len(acc) == len(fields):
+            return [(con(*acc), sep)]
+        after_name = _expect(fields[len(acc)], sep)
+        after_eq = None if after_name is None else _expect("=", after_name)
+        if after_eq is None:
+            return []
+        return [r for x, u in readsPrec(0, after_eq) for r in go(acc + (x,), u)]
+
+    return go((), s)
+
+
 def _read_atom(d: int, s: str) -> (T.Any; str)[]:
     results: T.List[T.Any] = []
     for token, rest in lex(s):
@@ -281,6 +300,8 @@ def _read_atom(d: int, s: str) -> (T.Any; str)[]:
             n = len(con._fields)
             if n == 0:
                 return [(con(), rest)]
+            if getattr(con, "__record_syntax__", False) and d <= 11:
+                return _read_record(con, rest)
             if d <= 10:
                 return _read_constructor_args(con, n, rest)
     return results
@@ -302,6 +323,10 @@ def readsPrec(d: int, s: str) -> (T.Any; str)[]:
             after_complex = _expect(":+", t)
             if after_complex is not None:
                 return [(complex(x, y), u) for y, u in readsPrec(7, after_complex) if y `isinstance` (int, float)]
+        for op, (prec, con) in readable_infix_constructors.items():
+            after_op = _expect(op, t) if d <= prec else None
+            if after_op is not None:
+                return [(con(x, y), u) for y, u in readsPrec(prec + 1, after_op)]
         return [(x, t)]
 
     parens = [

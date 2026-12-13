@@ -67,15 +67,20 @@ def _is_function(obj: T.Any) -> bool =
     callable(obj) and not obj `isinstance` (_Iterable, Polymorphic)
 
 
+def _rebuild_string(cls: type, items: T.Tuple[T.Any, ...]) -> T.Any:
+    """Rebuild a string type, falling back to a list if the items don't fit (as for [Char] in Haskell)."""
+    if issubclass(cls, str):
+        return "".join(items) if all(x `isinstance` str and len(x) == 1 for x in items) else list(items)
+    if all(x `isinstance` int and 0 <= x < 256 for x in items):
+        return bytearray(items) if issubclass(cls, bytearray) else bytes(items)
+    return list(items)
+
+
 def rebuild(example: T.Any, items: T.Iterable[T.Any]) -> T.Any:
     """Build a container like example (an instance or a type) holding items."""
     cls = _type_of(example)
-    if issubclass(cls, str):
-        return "".join(items)
-    if issubclass(cls, bytearray):
-        return bytearray(items)
-    if issubclass(cls, bytes):
-        return bytes(items)
+    if issubclass(cls, (str, bytes, bytearray)):
+        return _rebuild_string(cls, tuple(items))
     if issubclass(cls, range):
         return list(items)
     if issubclass(cls, _Mapping):
@@ -269,17 +274,21 @@ class SupportsFmap[F, R](T.Protocol):
 
 def _fmap(func: T.Any, obj: T.Any) -> T.Any = (
     func .. obj if not obj `hasattr` "__fmap__" and _is_function(obj)
+    else rebuild(obj, map(func, obj)) if obj `isinstance` (str, bytes, bytearray)
+    else rebuild(
+        obj, ((k, func(v)) for k, v in obj.items())
+    ) if obj `isinstance` _Mapping and not obj `hasattr` "__fmap__"
     else _builtin_fmap(func, obj)
 )
 
 
-case def \fmap[A, B, R]:
+case def \fmap[A, B, R, F]:
     """
     fmap :: Functor f => (a -> b) -> f a -> f b
     -- fmap is overridden by the __fmap__ method; it extends Coconut's
     --  built-in fmap with the function instance, where fmap is composition
     """
-    type(func: A -> B, obj: SupportsFmap[A -> B, R]) -> R
+    type(func: F, obj: SupportsFmap[F, R]) -> R
     type(func: A -> B, obj: A[]) -> B[]
     type(func: str -> str, obj: str) -> str
     type(func: A -> B, obj: T.Tuple[A, ...]) -> T.Tuple[B, ...]
@@ -422,7 +431,7 @@ def _bind(m: T.Any, func: T.Any) -> T.Any:
     _no_instance("Monad", m)
 
 
-case def bind[A, B, R]:
+case def bind[A, B, R, F]:
     """
     bind :: Monad m => m a -> (a -> m b) -> m b
     bind = (>>=)
@@ -430,7 +439,7 @@ case def bind[A, B, R]:
     --  defining __join__ and __fmap__); the default instances are those
     --  for lists (and other iterables) and functions
     """
-    type(m: SupportsBind[A -> B, R], func: A -> B) -> R
+    type(m: SupportsBind[F, R], func: F) -> R
     type(m: A[], func: A -> B[]) -> B[]
     type(m: T.Tuple[A, ...], func: A -> T.Tuple[B, ...]) -> T.Tuple[B, ...]
     type(m: T.Any, func: T.Any) -> T.Any

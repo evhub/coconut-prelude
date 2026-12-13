@@ -1,6 +1,15 @@
 # coconut-prelude
 
-An implementation of [Haskell's Prelude](https://hackage.haskell.org/package/base-4.10.1.0/docs/Prelude.html) in Python 3.8+ using [Coconut](http://coconut-lang.org).
+An implementation of [Haskell's `base` library](https://hackage.haskell.org/package/base): the [Prelude](https://hackage.haskell.org/package/base/docs/Prelude.html) plus the most useful `Data.*`, `Control.*`, `Text.*`, `System.*`, and `Numeric` modules. It's written in [Coconut](http://coconut-lang.org) for Python 3.9+ and fully type-checked with [pyright](https://github.com/microsoft/pyright).
+
+It's built to fit with Coconut (and Python) rather than fight it:
+
+- **Sum types are `case data`**, so `Maybe`, `Either`, `Ordering`, and friends work with Coconut pattern-matching (`match Just(x) in m:`), and pyright checks that matches are exhaustive.
+- **Type classes are dunder methods.** Write `__fmap__`, `__bind__`, `__mappend__`, … on your own types and every generic function (`fmap`, `bind`, `traverse`, `mconcat`, `show`, …) works on them.
+- **Python's built-in types already have Haskell instances.** Lists and other sequences are Functors, Monads, Foldables, Traversables, and Monoids; functions are Reader monads; tuples and dicts are Monoids; and `show`/`read` use Haskell syntax for all of them.
+- **Return-type polymorphism works.** `pure(x)`, `fail(msg)`, `mempty`, and `empty` are placeholders that take the right type from whatever they're combined with, so `Just(1) >>>= (x => pure(x + 1)) == Just(2)`.
+- **Effects are stack-safe.** `IO`, `State`, and `Reader` run on a trampoline, so `mapM_` over a million actions or `forever` won't overflow the stack.
+- **`do` notation is a generator.** `yield` binds, and it works even with the list monad.
 
 ## Installation
 
@@ -10,64 +19,180 @@ pip install coconut-prelude
 
 ## Usage
 
-To use `coconut-prelude`, just
-```python
+```coconut
+from prelude import *                  # Haskell's Prelude
+from prelude import operator >>>=      # custom operators (Coconut only)
+from prelude.Data.Map import ...       # other modules use their Haskell names
+```
+
+From Python, `from prelude import *` works the same way. Operators are available under their function names (e.g. `bind` for `>>=`).
+
+### A taste
+
+```coconut
 from prelude import *
-```
-which should make all the standard Haskell built-ins available to you. The only exceptions are Haskell operators and Haskell built-ins that use reserved names in Python, which have been given the following names:
-```haskell
-fmapConst = (<$)
-ap = (<*>)
-seqAr = (*>)
-seqAl = (<*)
-bind = (>>>=)
-seqM = (>>>)
-bindFrom = (=<<<)
-dot = (.)
-apply = ($)
-cbv = ($!)
-cons = (:)
-chain = (++)
-at = (!!)
-not_ = not
-return_ = return
-and_ = and
-or_ = or
-break_ = break
+from prelude import operator >>>=
+from prelude import operator <$>
+from prelude.Control.Monad.State import State, get, put, evalState
+from prelude.Text.Printf import printf
 
-import Data.Ratio
-over = (%)
-```
+# Maybe and Either are case data
+safe_div = (x, y) => nothing if y == 0 else Just(x / y)
+assert Just(10) >>>= safe_div$(?, 2) == Just(5.0)
+assert (.+1) <$> Right(1) == Right(2)
+assert traverse(x => safe_div(1, x), [1, 2, 0]) == nothing
 
-Furthermore, the following special functions are made available to mimic certain Haskell syntaxes, with information on each accessible via `help(func)`:
-```python
-of
-do
-asIO
-unIO
-derivingOrd
-derivingBoundedEnum
-definesBind
-definesReturn
-```
+match Just(x) in safe_div(1, 4):
+    print(x)  # prints 0.25
 
-Additionally, it is highly recommended, though fully optional, that `coconut-prelude` be used with [MyPy](https://mypy.readthedocs.io/en/stable/) to enable static type-checking and [Coconut](http://coconut-lang.org) to enable easier usage of functional programming constructs, such as those used to define the prelude in the first place.
+# show and read speak Haskell
+assert show(Just([Left(-1), Right("a")])) == 'Just [Left (-1),Right "a"]'
+assert read("Just (-1)") == Just(-1)
 
-Even if not using Coconut, however, to get MyPy working with `coconut-prelude` will require you to follow the instructions [here](https://coconut.readthedocs.io/en/master/DOCS.html#mypy-integration) to generate the necessary stub files and add them to your `MYPYPATH`.
+# generator-based do notation, which works for any monad
+@do
+def pythagorean(n):
+    a = yield range(1, n) |> list
+    b = yield range(a, n) |> list
+    c = yield range(b, n) |> list
+    yield guard(a**2 + b**2 == c**2)
+    return (a, b, c)
+assert pythagorean(14) == [(3, 4, 5), (5, 12, 13), (6, 8, 10)]
 
-If you are using Coconut, you can also get access to actual custom Haskell operators with the code:
-```python
-from prelude import operator $$  # apply ($)
-from prelude import operator %%  # over (%)
-from prelude import operator <$  # fmapConst
-from prelude import operator <*>  # ap
-from prelude import operator *>  # seqAr
-from prelude import operator <*  # seqAl
-from prelude import operator >>>=  # bind (>>=)
-from prelude import operator >>>  # seqM (>>)
-from prelude import operator =<<<  # bindFrom (=<<)
-from prelude import operator ++  # chain
-from prelude import operator !!  # at
+@do
+def fresh_names(prefix):
+    n = yield get
+    yield put(n + 1)
+    return prefix + show(n)
+assert evalState(mapM(fresh_names, "xyz"), 0) == ["x0", "y1", "z2"]
+
+# IO actions are values; unIO runs them
+main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
+unIO(main)
 ```
 
-For additional documentation, either [read the source code](https://github.com/evhub/coconut-prelude/blob/master/prelude-source/main.coco) or view the [auto-generated documentation](https://refined-github-html-preview.kidonng.workers.dev/evhub/coconut-prelude/raw/master/prelude.html).
+## Modules
+
+| Module | Contents |
+| --- | --- |
+| `prelude` / `prelude.Prelude` | Everything in Haskell's Prelude (plus a few extras like `do`, `of`, `curried`, `deriving`) |
+| `prelude.Data.List` | All of Data.List: `sortOn`, `groupBy`, `permutations`, `subsequences`, `transpose`, `isInfixOf`, `nub`, `zipWith3`, … |
+| `prelude.Data.Maybe`, `.Either`, `.Tuple`, `.Bool`, `.Function`, `.Ord` | `fromMaybe`, `catMaybes`, `partitionEithers`, `on`, `fix`, `comparing`, `Down`, `clamp`, `bool_`, … |
+| `prelude.Data.Monoid`, `.Semigroup` | `Sum`, `Product`, `Min`, `Max`, `Any`, `All`, `First`, `Last`, `Endo`, `Dual`, `Ap`, `Alt` |
+| `prelude.Data.Functor` (`.Identity`, `.Const`, `.Compose`) | Functor utilities and the standard functors |
+| `prelude.Data.Foldable`, `.Traversable` | The Foldable and Traversable classes |
+| `prelude.Data.Char`, `.String` | Character classification (with Haskell's semantics), `GeneralCategory`, `digitToInt`, … |
+| `prelude.Data.Ratio`, `.Complex`, `.Bits` | `approxRational`, `mkPolar`, `.&.`, `.\|.`, `popCount`, `rotate`, … |
+| `prelude.Data.IORef`, `.Void` | Mutable references in IO; the uninhabited type |
+| `prelude.Data.Map`, `.Set` | Persistent (non-mutating) maps and sets backed by `dict`s and `frozenset`s |
+| `prelude.Data.List.NonEmpty` | Non-empty lists |
+| `prelude.Control.Monad` | `when`, `unless`, `forever`, `replicateM`, `filterM`, `foldM`, `zipWithM`, `mfilter`, `liftM3`, … |
+| `prelude.Control.Monad.State`, `.Reader`, `.Writer` | The standard effect monads (State and Reader are stack-safe) |
+| `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
+| `prelude.Control.Exception` | `catch`, `handle`, `try_`, `bracket`, `finally_`, `throwIO`, `evaluate`, … |
+| `prelude.Control.Arrow` | `first`, `second`, `***`, `&&&`, `+++`, `\|\|\|` on functions |
+| `prelude.Text.Read`, `.Show`, `.Printf` | `readMaybe`, `readEither`, Haskell-compatible `printf` |
+| `prelude.System.IO`, `.Exit`, `.Environment` | Handles, `withFile`, `hGetLine`, `exitWith`, `getArgs`, `lookupEnv`, … |
+| `prelude.Numeric` | `showHex`, `showFFloat`, `showEFloat`, `readHex`, `floatToDigits`, … (formatting exactly as GHC does) |
+
+Every function has a docstring with its Haskell type signature; use `help(...)`.
+
+## Naming
+
+Haskell operators and names that collide with Python keywords are renamed:
+
+| Haskell | coconut-prelude | Coconut operator |
+| --- | --- | --- |
+| `($)`, `($!)` | `apply`, `cbv` | `$$`, `$!` |
+| `(.)` | `dot` | (use Coconut's `..`) |
+| `(<$>)`, `(<$)`, `($>)`, `(<&>)` | `fmap`, `fmapConst`, `fmapConstFlipped`, `fmapFlipped` | `<$>`, `<$`, `$>`, `<&>` |
+| `(<*>)`, `(*>)`, `(<*)`, `(<**>)` | `ap`, `seqAr`, `seqAl`, `apFlipped` | `<*>`, `*>`, `<*`, `<**>` |
+| `(>>=)`, `(>>)`, `(=<<)` | `bind`, `seqM`, `bindFrom` | `>>>=`, `>>>`, `=<<<` |
+| `(>=>)`, `(<=<)` | `kleisli`, `kleisliFrom` | `>=>`, `<=<` |
+| `(<>)`, `(<\|>)` | `mappend`, `alt` | `<>`, `<\|>` |
+| `(:)`, `(++)`, `(!!)`, `(!?)` | `cons`, `chain`, `at`, `atMaybe` | `++`, `!!`, `!?` |
+| `(^)`, `(^^)`, `(%)` | `power`, `fracPower`, `over` | `^^`, `%%` |
+| `(\\)` | `difference` | |
+| `not`, `and`, `or`, `return`, `break`, `pass`, `for` | `not_`, `and_`, `or_`, `return_`, `break_`, `pass_`, `forA` | |
+| `foldl'`, `scanl'`, `iterate'` | `foldl_`, `scanl_`, `iterate_` | |
+| `bool` (Data.Bool) | `bool_` | |
+| `(:+)` (Data.Complex) | `mkComplex` | |
+
+Operators are imported individually in Coconut, e.g. `from prelude import operator <$>`.
+
+## Haskell semantics in Python
+
+- **Currying:** functions take all their arguments at once (`fmap(f, xs)`), as is idiomatic in Python. Use Coconut's partial application (`fmap$(f)`), `curried(f)`, or `of(f, *args)` for curried use. Applicative style (`pure(f) <*> x <*> y`) needs a curried `f`: `pure(curried((+))) <*> Just(1) <*> Just(2)`, or just use `liftA2((+), x, y)`.
+- **Laziness:** functions that return lists in Haskell return lazy iterators when that matters (`map`, `filter`, `iterate`, `concatMap`, `catMaybes`, …) and concrete lists or strings otherwise. Functions on `str`s return `str`s (e.g. `filter(isUpper, "aBc") == "B"`).
+- **Return-type polymorphism:** `pure(x)`, `fail(msg)`, `mempty`, and `empty` resolve their type from context. To pin one down explicitly, use `asTypeOf`: `pure(1) `asTypeOf` [0] == [1]`.
+- **Strings** are `str`s and `Char`s are one-character `str`s.
+- **`undefined`** raises an `ErrorCall` when it's used, and `error(msg)` raises `ErrorCall(msg)` immediately.
+- **Numbers:** `int` is `Integer` (bounded `Int` operations assume 64 bits), `float` is `Double`, `Fraction` is `Rational`, and `complex` is `Complex Double`. Numbers have no default Monoid instance (as in Haskell); use `Sum`, `Product`, etc.
+
+## Writing instances
+
+Give your types the dunder methods for the type classes they belong to:
+
+| Class | Methods |
+| --- | --- |
+| Functor | `__fmap__(self, func)` |
+| Applicative | `__pure__(x)` (static), optionally `__ap__(self, other)` |
+| Monad | `__bind__(self, func)`, or `__join__(self)` |
+| MonadFail | `__fail__(msg)` (static) |
+| Semigroup / Monoid | `__mappend__(self, other)` / `__mempty__()` (static) |
+| Alternative | `__empty__()` (static), `__alt__(self, other)` |
+| Foldable | `__toList__(self)` (defaults to `__iter__`) |
+| Traversable | `__traverse__(self, func)` |
+| Show | `__show__(self)` or `__showsPrec__(self, d)` |
+| Enum / Bounded | `__fromEnum__`, `__toEnum__`, `__succ__`, `__pred__` / `__minBound__`, `__maxBound__` |
+
+For example:
+
+```coconut
+case data Tree[A]:
+    case Leaf()
+    case Node(left: Tree[A], value: A, right: Tree[A])
+
+    def __fmap__(self, func) = match self:
+        case Node(l, x, r): Node(fmap(func, l), func(x), fmap(func, r))
+        case _: self
+
+    def __toList__(self) = match self:
+        case Node(l, x, r): toList(l) :: (x,) :: toList(r)
+        case _: ()
+
+deriving(Ord, Read)(Tree)  # Eq and Show come for free
+
+t = Node(Leaf(), 1, Node(Leaf(), 2, Leaf()))
+assert sum(fmap((.*10), t)) == 30
+assert show(t) == "Node Leaf 1 (Node Leaf 2 Leaf)"
+assert read(show(t)) == t
+```
+
+`deriving(...)` can derive `Ord`, `Enum`, `Bounded`, and `Read` for `case data` types and groups of `data` types. Single-field wrappers can subclass `prelude.base.newtype.Newtype` to get the identity Functor/Monad/Traversable instances and Haskell record syntax in `show`/`read`.
+
+## Development
+
+All source is Coconut in `prelude-source/`. `prelude/` holds the compiled Python and is generated by the build, so never edit it by hand.
+
+```
+make setup    # install coconut-develop, pyright, and pytest
+make build    # compile and type-check with pyright
+make test     # build, then run the tests in prelude-source/tests
+make format   # format the Coconut source
+make watch    # recompile on changes
+```
+
+## Changes in 0.3.0
+
+0.3.0 is a ground-up rewrite for modern Coconut and pyright. Breaking changes from 0.2:
+
+- mypy support has been replaced by pyright, and Python 3.9+ is required.
+- `prelude.main` is now `prelude.Prelude` (`prelude.main` still works as an alias), and non-Prelude functions moved to their Haskell modules (e.g. `sortOn` is in `prelude.Data.List`).
+- `curry` and `uncurry` now have Haskell's semantics (converting between functions on pairs and functions of two arguments).
+- `liftA2(f, x, y)` takes an uncurried two-argument `f`.
+- `properFraction` truncates toward zero, as in Haskell.
+- `undefined` is a value that raises when used, rather than a function.
+- `enumFromThen` is infinite for integers, as in Haskell.
+- `reverse` returns a list (or a `str` for `str`s).
+- `show` and `read` now produce and accept Haskell syntax.

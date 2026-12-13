@@ -1,0 +1,154 @@
+"""
+Text.Printf: Haskell-style printf.
+
+printf(fmt, *args) is an IO action (as in Haskell's printf :: String ->
+... -> IO ()), and printfString(fmt, *args) returns the formatted String
+(Haskell's printf :: String -> ... -> String). Formats follow Haskell's
+printf: %d %i %u %c %s %v %x %X %o %b %e %E %f %F %g %G %%, with the flags
+- + space 0 #, and widths and precisions (which may be *).
+"""
+
+import typing as T
+import re as _re
+import sys as _sys
+
+from prelude.base.types import ErrorCall, Just, nothing
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.Numeric import showEFloat, showFFloat, showGFloat, showFFloatAlt, showGFloatAlt, showIntAtBase
+from prelude.Data.Char import intToDigit
+
+
+_spec_re = _re.compile(r"%([-+ 0#]*)(\*|\d+)?(?:\.(\*|\d*))?([a-zA-Z%])")
+
+
+def _int_body(conv: str, alt: bool, n: int, prec: int?) -> (str; str):
+    """The (prefix, digits) of an integer conversion, without the sign."""
+    base, prefix = {
+        "d": (10, ""), "i": (10, ""), "u": (10, ""),
+        "x": (16, "0x"), "X": (16, "0X"), "o": (8, "0"), "b": (2, "0b"),
+    }[conv]
+    digits = showIntAtBase(base, intToDigit, abs(n))("")
+    digits_cased = digits.upper() if conv == "X" else digits
+    padded = digits_cased.rjust(prec, "0") if prec is not None else digits_cased
+    return (prefix if alt and n != 0 else "", padded)
+
+
+def _float_body(conv: str, alt: bool, x: float, prec: int?) -> str:
+    decs = nothing if prec is None else Just(prec)
+    shower = {
+        "e": showEFloat, "f": showFFloatAlt if alt else showFFloat, "g": showGFloatAlt if alt else showGFloat,
+    }[conv.lower()]
+    body = shower(decs, abs(x))("")
+    return body.upper() if conv.isupper() else body
+
+
+def _pad(sign: str, prefix: str, body: str, width: int?, left: bool, zero: bool) -> str:
+    content_len = len(sign) + len(prefix) + len(body)
+    if width is None or content_len >= width:
+        return sign + prefix + body
+    fill = width - content_len
+    if left:
+        return sign + prefix + body + " " * fill
+    if zero:
+        return sign + prefix + "0" * fill + body
+    return " " * fill + sign + prefix + body
+
+
+def _format_one(flags: str, width: int?, prec: int?, conv: str, arg: T.Any) -> str:
+    left = "-" in flags
+    zero = "0" in flags
+    alt = "#" in flags
+    plus_sign = "+" if "+" in flags else " " if " " in flags else ""
+    real_conv = (
+        conv if conv != "v"
+        else "c" if arg `isinstance` str and len(arg) == 1
+        else "s" if arg `isinstance` str
+        else "d" if arg `isinstance` int
+        else "g"
+    )
+    if real_conv == "c":
+        return _pad("", "", str(arg), width, left, False)
+    if real_conv == "s":
+        s = arg if arg `isinstance` str else show(arg)
+        return _pad("", "", s[:prec] if prec is not None else s, width, left, False)
+    if real_conv in "diuxXob":
+        if not arg `isinstance` int:
+            raise ErrorCall("printf: bad formatting char " + repr(conv))
+        prefix, digits = _int_body(real_conv, alt, arg, prec)
+        sign = "-" if arg < 0 else plus_sign if real_conv in "di" else ""
+        return _pad(sign, prefix, digits, width, left, zero and prec is None)
+    if real_conv in "eEfFgG":
+        if not arg `isinstance` (int, float):
+            raise ErrorCall("printf: bad formatting char " + repr(conv))
+        x = float(arg)
+        float_sign = "-" if x < 0 or str(x).startswith("-") else plus_sign
+        return _pad(float_sign, "", _float_body(real_conv, alt, x, prec), width, left, zero and x == x)
+    raise ErrorCall("printf: bad formatting char " + repr(conv))
+
+
+def _format_spec(groups: T.Tuple[str, ...], next_arg: () -> T.Any) -> str:
+    flags, width_s, prec_s, conv = groups
+    if conv == "%":
+        return "%"
+    width_arg = next_arg() if width_s == "*" else (int(width_s) if width_s else None)
+    prec_arg = next_arg() if prec_s == "*" else (int(prec_s) if prec_s else (0 if prec_s == "" else None))
+    neg_width = width_arg is not None and width_arg < 0
+    return _format_one(
+        flags + ("-" if neg_width else ""),
+        abs(width_arg) if width_arg is not None else None,
+        prec_arg,
+        conv,
+        next_arg(),
+    )
+
+
+_missing = object()
+
+
+def printfString(fmt: str, *args: T.Any) -> str:
+    """
+    printf :: PrintfType r => String -> r  -- at r = String
+    -- e.g. printfString("%5.2f|%-4d|%s", 3.14159, 42, "hi") ==
+    --  " 3.14|42  |hi"
+    """
+    arg_iter = iter(args)
+
+    def next_arg() -> T.Any:
+        arg = next(arg_iter, _missing)
+        if arg is _missing:
+            raise ErrorCall("printf: argument list ended prematurely")
+        return arg
+
+    matches = list(_spec_re.finditer(fmt))
+    starts = [0] + [m.end() for m in matches]
+    literals = [fmt[start : m.start()] for start, m in zip(starts, matches)]
+    tail = fmt[starts[-1] :]
+    if "%" in tail:
+        raise ErrorCall("printf: formatting string ended prematurely")
+    formatted = [_format_spec(m.groups(), next_arg) for m in matches]
+    if next(arg_iter, _missing) is not _missing:
+        raise ErrorCall("printf: formatting string ended prematurely")
+    return "".join(lit + f for lit, f in zip(literals, formatted)) + tail
+
+
+def printf(fmt: str, *args: T.Any) -> IO =
+    """
+    printf :: PrintfType r => String -> r  -- at r = IO ()
+    -- an IO action that prints the formatted string (with no newline)
+    """
+    IO(() => _sys.stdout.write(printfString(fmt, *args)) and ())
+
+
+def hPrintf(handle: T.Any, fmt: str, *args: T.Any) -> IO =
+    """
+    hPrintf :: HPrintfType r => Handle -> String -> r
+    """
+    IO(() => handle.write(printfString(fmt, *args)) and ())
+
+
+__all__ = [
+    "printf",
+    "printfString",
+    "hPrintf",
+]

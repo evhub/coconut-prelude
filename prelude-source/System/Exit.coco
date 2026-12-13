@@ -1,0 +1,64 @@
+"""
+System.Exit: exiting the program.
+"""
+
+import typing as T
+import sys as _sys
+
+from prelude.base.io import IO
+
+
+case data ExitCode:
+    """
+    data ExitCode = ExitSuccess | ExitFailure Int
+    """
+    case ExitSuccess()
+    case ExitFailure(code: int)
+
+
+def _exit_code(code: ExitCode) -> int = match code:
+    case ExitFailure(n): n
+    case _: 0
+
+
+def _raise_exit(code: int) -> T.NoReturn:
+    raise SystemExit(code)
+
+
+def exitWith(code: ExitCode) -> IO =
+    """
+    exitWith :: ExitCode -> IO a
+    -- raises SystemExit (which can be caught, as in Haskell)
+    """
+    IO(() => _raise_exit(_exit_code(code)))
+
+
+#: exitFailure :: IO a
+exitFailure: IO = exitWith(ExitFailure(1))
+
+#: exitSuccess :: IO a
+exitSuccess: IO = exitWith(ExitSuccess())
+
+
+def _die(msg: str) -> T.NoReturn:
+    _sys.stderr.write(msg + "\n")
+    raise SystemExit(1)
+
+
+def die(msg: str) -> IO =
+    """
+    die :: String -> IO a
+    -- prints msg to stderr and exits with ExitFailure 1
+    """
+    IO(() => _die(msg))
+
+
+__all__ = [
+    "ExitCode",
+    "ExitSuccess",
+    "ExitFailure",
+    "exitWith",
+    "exitFailure",
+    "exitSuccess",
+    "die",
+]

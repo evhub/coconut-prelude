@@ -1,0 +1,387 @@
+"""
+Data.Set: finite sets of ordered elements.
+
+Sets are Python frozensets (any Set is accepted as input); operations
+return new frozensets, and toList, elems, folds, and show follow
+ascending order as in Haskell.
+"""
+
+import typing as T
+import bisect as _bisect
+import itertools as _itertools
+
+from prelude.base.types import Maybe, Just, nothing, error
+
+
+type Set[A] = T.AbstractSet[A]
+
+A = T.TypeVar("A")
+B = T.TypeVar("B")
+
+
+def _sorted(s: T.AbstractSet[A]) -> T.List[A] = sorted(s)  # type: ignore
+
+
+#: empty :: Set a
+empty: T.FrozenSet[T.Any] = frozenset()
+
+
+def singleton(x: A) -> T.FrozenSet[A] =
+    """
+    singleton :: a -> Set a
+    """
+    frozenset((x,))
+
+
+def fromList(xs: T.Iterable[A]) -> T.FrozenSet[A] =
+    """
+    fromList :: Ord a => [a] -> Set a
+    """
+    frozenset(xs)
+
+
+fromAscList = fromList
+fromDistinctAscList = fromList
+
+
+def insert(x: A, s: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    insert :: Ord a => a -> Set a -> Set a
+    """
+    frozenset(s) | {x}
+
+
+def delete(x: A, s: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    delete :: Ord a => a -> Set a -> Set a
+    """
+    frozenset(s) - {x}
+
+
+def member(x: A, s: T.AbstractSet[A]) -> bool =
+    """
+    member :: Ord a => a -> Set a -> Bool
+    """
+    x in s
+
+
+def notMember(x: A, s: T.AbstractSet[A]) -> bool =
+    """
+    notMember :: Ord a => a -> Set a -> Bool
+    """
+    x not in s
+
+
+def size(s: T.AbstractSet[A]) -> int =
+    """
+    size :: Set a -> Int
+    """
+    len(s)
+
+
+def null(s: T.AbstractSet[A]) -> bool =
+    """
+    null :: Set a -> Bool
+    """
+    not s
+
+
+def isSubsetOf(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> bool =
+    """
+    isSubsetOf :: Ord a => Set a -> Set a -> Bool
+    """
+    s1 <= s2
+
+
+def isProperSubsetOf(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> bool =
+    """
+    isProperSubsetOf :: Ord a => Set a -> Set a -> Bool
+    """
+    s1 < s2
+
+
+def disjoint(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> bool =
+    """
+    disjoint :: Ord a => Set a -> Set a -> Bool
+    """
+    s1.isdisjoint(s2)
+
+
+def union(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    union :: Ord a => Set a -> Set a -> Set a
+    """
+    frozenset(s1) | frozenset(s2)
+
+
+def unions(ss: T.Iterable[T.AbstractSet[A]]) -> T.FrozenSet[A] =
+    """
+    unions :: (Foldable f, Ord a) => f (Set a) -> Set a
+    """
+    frozenset().union(*ss)
+
+
+def difference(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    difference :: Ord a => Set a -> Set a -> Set a
+    (\\\\) = difference
+    """
+    frozenset(s1) - frozenset(s2)
+
+
+def intersection(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    intersection :: Ord a => Set a -> Set a -> Set a
+    """
+    frozenset(s1) & frozenset(s2)
+
+
+def cartesianProduct(s1: T.AbstractSet[A], s2: T.AbstractSet[B]) -> T.FrozenSet[(A; B)] =
+    """
+    cartesianProduct :: Set a -> Set b -> Set (a, b)
+    """
+    frozenset(_itertools.product(s1, s2))
+
+
+def powerSet(s: T.AbstractSet[A]) -> T.FrozenSet[T.FrozenSet[A]] =
+    """
+    powerSet :: Set a -> Set (Set a)
+    """
+    frozenset(
+        frozenset(combo)
+        for n in range(len(s) + 1)
+        for combo in _itertools.combinations(_sorted(s), n)
+    )
+
+
+def \filter(pred: A -> bool, s: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    filter :: (a -> Bool) -> Set a -> Set a
+    """
+    frozenset(x for x in s if pred(x))
+
+
+def partition(pred: A -> bool, s: T.AbstractSet[A]) -> (T.FrozenSet[A]; T.FrozenSet[A]) =
+    """
+    partition :: (a -> Bool) -> Set a -> (Set a, Set a)
+    """
+    (filter(pred, s), filter(x => not pred(x), s))
+
+
+def split(x: A, s: T.AbstractSet[A]) -> (T.FrozenSet[A]; T.FrozenSet[A]) =
+    """
+    split :: Ord a => a -> Set a -> (Set a, Set a)
+    -- the elements smaller than x, and the elements larger than x
+    """
+    (filter(y => y < x, s), filter(y => y > x, s))  # type: ignore
+
+
+def splitMember(x: A, s: T.AbstractSet[A]) -> (T.FrozenSet[A]; bool; T.FrozenSet[A]) =
+    """
+    splitMember :: Ord a => a -> Set a -> (Set a, Bool, Set a)
+    """
+    (lo, x in s, hi) where:
+        lo, hi = split(x, s)
+
+
+def \map(func: A -> B, s: T.AbstractSet[A]) -> T.FrozenSet[B] =
+    """
+    map :: Ord b => (a -> b) -> Set a -> Set b
+    """
+    frozenset(func(x) for x in s)
+
+
+def foldr(func: (A, T.Any) -> T.Any, z: T.Any, s: T.AbstractSet[A]) -> T.Any =
+    """
+    foldr :: (a -> b -> b) -> b -> Set a -> b
+    """
+    reversed(_sorted(s)) |> reduce$((acc, x) => func(x, acc), ?, z)
+
+
+def foldl(func: (T.Any, A) -> T.Any, z: T.Any, s: T.AbstractSet[A]) -> T.Any =
+    """
+    foldl :: (a -> b -> a) -> a -> Set b -> a
+    """
+    _sorted(s) |> reduce$(func, ?, z)
+
+
+def toList(s: T.AbstractSet[A]) -> T.List[A] =
+    """
+    toList :: Set a -> [a]
+    -- in ascending order
+    """
+    _sorted(s)
+
+
+elems = toList
+toAscList = toList
+
+
+def toDescList(s: T.AbstractSet[A]) -> T.List[A] =
+    """
+    toDescList :: Set a -> [a]
+    """
+    _sorted(s)[::-1]
+
+
+def lookupMin(s: T.AbstractSet[A]) -> Maybe[A] =
+    """
+    lookupMin :: Set a -> Maybe a
+    """
+    Just(min(s)) if s else nothing  # type: ignore
+
+
+def lookupMax(s: T.AbstractSet[A]) -> Maybe[A] =
+    """
+    lookupMax :: Set a -> Maybe a
+    """
+    Just(max(s)) if s else nothing  # type: ignore
+
+
+def findMin(s: T.AbstractSet[A]) -> A =
+    """
+    findMin :: Set a -> a
+    """
+    min(s) if s else error("Set.findMin: empty set has no minimal element")  # type: ignore
+
+
+def findMax(s: T.AbstractSet[A]) -> A =
+    """
+    findMax :: Set a -> a
+    """
+    max(s) if s else error("Set.findMax: empty set has no maximal element")  # type: ignore
+
+
+def deleteMin(s: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    deleteMin :: Set a -> Set a
+    """
+    delete(min(s), s) if s else frozenset()  # type: ignore
+
+
+def deleteMax(s: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    deleteMax :: Set a -> Set a
+    """
+    delete(max(s), s) if s else frozenset()  # type: ignore
+
+
+def minView(s: T.AbstractSet[A]) -> Maybe[(A; T.FrozenSet[A])] =
+    """
+    minView :: Set a -> Maybe (a, Set a)
+    """
+    Just((findMin(s), deleteMin(s))) if s else nothing
+
+
+def maxView(s: T.AbstractSet[A]) -> Maybe[(A; T.FrozenSet[A])] =
+    """
+    maxView :: Set a -> Maybe (a, Set a)
+    """
+    Just((findMax(s), deleteMax(s))) if s else nothing
+
+
+def _lookup_one(xs: T.List[A]) -> Maybe[A] = Just(xs[0]) if xs else nothing
+
+
+def lookupLT(x: A, s: T.AbstractSet[A]) -> Maybe[A] =
+    """
+    lookupLT :: Ord a => a -> Set a -> Maybe a
+    """
+    _lookup_one(xs[: _bisect.bisect_left(xs, x)][-1:]) where:  # type: ignore
+        xs = _sorted(s)
+
+
+def lookupGT(x: A, s: T.AbstractSet[A]) -> Maybe[A] =
+    """
+    lookupGT :: Ord a => a -> Set a -> Maybe a
+    """
+    _lookup_one(xs[_bisect.bisect_right(xs, x) :][:1]) where:  # type: ignore
+        xs = _sorted(s)
+
+
+def lookupLE(x: A, s: T.AbstractSet[A]) -> Maybe[A] =
+    """
+    lookupLE :: Ord a => a -> Set a -> Maybe a
+    """
+    _lookup_one(xs[: _bisect.bisect_right(xs, x)][-1:]) where:  # type: ignore
+        xs = _sorted(s)
+
+
+def lookupGE(x: A, s: T.AbstractSet[A]) -> Maybe[A] =
+    """
+    lookupGE :: Ord a => a -> Set a -> Maybe a
+    """
+    _lookup_one(xs[_bisect.bisect_left(xs, x) :][:1]) where:  # type: ignore
+        xs = _sorted(s)
+
+
+def elemAt(i: int, s: T.AbstractSet[A]) -> A =
+    """
+    elemAt :: Int -> Set a -> a
+    """
+    _sorted(s)[i] if 0 <= i < len(s) else error("Set.elemAt: index out of range")
+
+
+def findIndex(x: A, s: T.AbstractSet[A]) -> int =
+    """
+    findIndex :: Ord a => a -> Set a -> Int
+    """
+    _sorted(s).index(x) if x in s else error("Set.findIndex: element is not in the set")
+
+
+def lookupIndex(x: A, s: T.AbstractSet[A]) -> Maybe[int] =
+    """
+    lookupIndex :: Ord a => a -> Set a -> Maybe Int
+    """
+    Just(_sorted(s).index(x)) if x in s else nothing
+
+
+__all__ = [
+    "Set",
+    "empty",
+    "singleton",
+    "fromList",
+    "fromAscList",
+    "fromDistinctAscList",
+    "insert",
+    "delete",
+    "member",
+    "notMember",
+    "size",
+    "null",
+    "isSubsetOf",
+    "isProperSubsetOf",
+    "disjoint",
+    "union",
+    "unions",
+    "difference",
+    "intersection",
+    "cartesianProduct",
+    "powerSet",
+    "filter",
+    "partition",
+    "split",
+    "splitMember",
+    "map",
+    "foldr",
+    "foldl",
+    "toList",
+    "elems",
+    "toAscList",
+    "toDescList",
+    "lookupMin",
+    "lookupMax",
+    "findMin",
+    "findMax",
+    "deleteMin",
+    "deleteMax",
+    "minView",
+    "maxView",
+    "lookupLT",
+    "lookupGT",
+    "lookupLE",
+    "lookupGE",
+    "elemAt",
+    "findIndex",
+    "lookupIndex",
+]

@@ -1,0 +1,256 @@
+"""
+Data.Monoid: the Monoid class and its standard newtype instances.
+
+Each newtype is a one-field data type whose field has the Haskell
+accessor's name (e.g. Sum(3).getSum == 3) and is shown in record syntax
+(show(Sum(3)) == "Sum {getSum = 3}"). All of them are Functors and Monads
+except for Any, All, and Endo.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    mempty,
+    mappend,
+    mconcat,
+    pure,
+    asTypeOf,
+)  # NOQA (re-exported)
+from prelude.base.types import Maybe, Just, nothing
+from prelude.base.enum import minBound, maxBound
+from prelude.util import deriving
+from prelude.base.newtype import Newtype  # NOQA (re-exported)
+
+
+# Numeric monoids:
+
+
+data Sum[A](getSum: A) from Newtype:
+    """
+    newtype Sum a = Sum {getSum :: a}
+    -- the Monoid under addition
+    """
+    def __mappend__(self, other: Sum[A]) -> Sum[A] = Sum(self.getSum + other.getSum)  # type: ignore
+
+    @staticmethod
+    def __mempty__() -> Sum[T.Any] = Sum(0)
+
+
+data Product[A](getProduct: A) from Newtype:
+    """
+    newtype Product a = Product {getProduct :: a}
+    -- the Monoid under multiplication
+    """
+    def __mappend__(self, other: Product[A]) -> Product[A] = Product(self.getProduct * other.getProduct)  # type: ignore
+
+    @staticmethod
+    def __mempty__() -> Product[T.Any] = Product(1)
+
+
+data Min[A](getMin: A) from Newtype:
+    """
+    newtype Min a = Min {getMin :: a}
+    -- the Semigroup under min (and Monoid, for Bounded types)
+    """
+
+    def __mappend__(self, other: Min[A]) -> Min[A] =
+        self if self.getMin <= other.getMin else other  # type: ignore
+
+    def __mempty__(self) -> Min[A] = Min(maxBound(self.getMin))
+
+
+data Max[A](getMax: A) from Newtype:
+    """
+    newtype Max a = Max {getMax :: a}
+    -- the Semigroup under max (and Monoid, for Bounded types)
+    """
+
+    def __mappend__(self, other: Max[A]) -> Max[A] =
+        self if self.getMax >= other.getMax else other  # type: ignore
+
+    def __mempty__(self) -> Max[A] = Max(minBound(self.getMax))
+
+
+# Boolean monoids:
+
+
+data Any(getAny: bool) from Newtype:
+    """
+    newtype Any = Any {getAny :: Bool}
+    -- the Monoid under (||)
+    """
+    def __mappend__(self, other: Any) -> Any = Any(self.getAny or other.getAny)
+
+    @staticmethod
+    def __mempty__() -> Any = Any(False)
+
+
+data All(getAll: bool) from Newtype:
+    """
+    newtype All = All {getAll :: Bool}
+    -- the Monoid under (&&)
+    """
+    def __mappend__(self, other: All) -> All = All(self.getAll and other.getAll)
+
+    @staticmethod
+    def __mempty__() -> All = All(True)
+
+
+# Maybe monoids:
+
+
+data First[A](getFirst: Maybe[A]) from Newtype:
+    """
+    newtype First a = First {getFirst :: Maybe a}
+    -- the leftmost Just
+    """
+
+    def __mappend__(self, other: First[A]) -> First[A] =
+        self if self.getFirst `isinstance` Just else other
+
+    @staticmethod
+    def __mempty__() -> First[T.Any] = First(nothing)
+
+    def __fmap__(self, func: T.Any) -> T.Any = First(self.getFirst.__fmap__(func))
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> T.Any = First(Just(x))
+
+    def __bind__(self, func: T.Any) -> T.Any = match self.getFirst:
+        case Just(x): func(x) `asTypeOf` self
+        case _: self
+
+    def __toList__(self) -> T.Iterable[T.Any] = tuple(self.getFirst)
+
+
+data Last[A](getLast: Maybe[A]) from Newtype:
+    """
+    newtype Last a = Last {getLast :: Maybe a}
+    -- the rightmost Just
+    """
+
+    def __mappend__(self, other: Last[A]) -> Last[A] =
+        other if other.getLast `isinstance` Just else self
+
+    @staticmethod
+    def __mempty__() -> Last[T.Any] = Last(nothing)
+
+    def __fmap__(self, func: T.Any) -> T.Any = Last(self.getLast.__fmap__(func))
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> T.Any = Last(Just(x))
+
+    def __bind__(self, func: T.Any) -> T.Any = match self.getLast:
+        case Just(x): func(x) `asTypeOf` self
+        case _: self
+
+    def __toList__(self) -> T.Iterable[T.Any] = tuple(self.getLast)
+
+
+# Function and wrapper monoids:
+
+
+data Endo[A](appEndo: A -> A) from Newtype:
+    """
+    newtype Endo a = Endo {appEndo :: a -> a}
+    -- the Monoid of endomorphisms under composition
+    """
+    def __mappend__(self, other: Endo[A]) -> Endo[A] = Endo(self.appEndo .. other.appEndo)
+
+    @staticmethod
+    def __mempty__() -> Endo[T.Any] = Endo(x => x)
+
+    def __call__(self, x: A) -> A = self.appEndo(x)
+
+
+data Dual[A](getDual: A) from Newtype:
+    """
+    newtype Dual a = Dual {getDual :: a}
+    -- the dual Monoid, with mappend's arguments flipped
+    """
+    def __mappend__(self, other: Dual[A]) -> Dual[A] = Dual(mappend(other.getDual, self.getDual))
+
+    @staticmethod
+    def __mempty__() -> Dual[T.Any] = Dual(mempty)
+
+
+data Ap(getAp: T.Any) from Newtype:
+    """
+    newtype Ap f a = Ap {getAp :: f a}
+    -- the Monoid lifted through an Applicative: Ap(x) <> Ap(y) ==
+    --  Ap(liftA2(mappend, x, y))
+    """
+
+    def __mappend__(self, other: Ap) -> Ap =
+        from prelude.base.classes import liftA2
+        Ap(liftA2(mappend, self.getAp, other.getAp))
+
+    @staticmethod
+    def __mempty__() -> Ap = Ap(pure(mempty))
+
+
+data Alt(getAlt: T.Any) from Newtype:
+    """
+    newtype Alt f a = Alt {getAlt :: f a}
+    -- the Monoid under (<|>)
+    """
+
+    def __mappend__(self, other: Alt) -> Alt =
+        from prelude.base.classes import alt
+        Alt(alt(self.getAlt, other.getAlt))
+
+    @staticmethod
+    def __mempty__() -> Alt =
+        from prelude.base.classes import empty
+        Alt(empty)
+
+
+deriving("Read")(Sum, Product, Min, Max, Any, All, First, Last, Dual)
+
+
+# Accessor functions (for use in pipelines, e.g. xs |> foldMap$(Sum) |> getSum):
+
+getSum = .getSum
+getProduct = .getProduct
+getMin = .getMin
+getMax = .getMax
+getAny = .getAny
+getAll = .getAll
+getFirst = .getFirst
+getLast = .getLast
+appEndo = .appEndo
+getDual = .getDual
+getAp = .getAp
+getAlt = .getAlt
+
+
+__all__ = [
+    "mempty",
+    "mappend",
+    "mconcat",
+    "Newtype",
+    "Sum",
+    "Product",
+    "Min",
+    "Max",
+    "Any",
+    "All",
+    "First",
+    "Last",
+    "Endo",
+    "Dual",
+    "Ap",
+    "Alt",
+    "getSum",
+    "getProduct",
+    "getMin",
+    "getMax",
+    "getAny",
+    "getAll",
+    "getFirst",
+    "getLast",
+    "appEndo",
+    "getDual",
+    "getAp",
+    "getAlt",
+]

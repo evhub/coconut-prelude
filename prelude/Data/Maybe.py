@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x7c081bbb
+
+# Compiled with Coconut version 3.3.1-post_dev3
+# This file was compiled from Maybe.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Data.Maybe: the Maybe type and operations on it.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.3.1-post_dev3', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    if _coconut_cached__coconut__ is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_cached__coconut__
+        del _coconut_sys.modules['__coconut__']
+    _coconut_sys.path.insert(0, _coconut_file_dir)
+    _coconut_pop_path = True
+    _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+    if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+        _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+        import __coconut__ as _coconut__coconut__
+        _coconut__coconut__.__name__ = _coconut_full_module_name
+        for _coconut_v in vars(_coconut__coconut__).values():
+            if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                try:
+                    _coconut_v.__module__ = _coconut_full_module_name
+                except AttributeError:
+                    _coconut_v_type = type(_coconut_v)
+                    if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                        _coconut_v_type.__module__ = _coconut_full_module_name
+        _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_reiterable, _coconut_self_match_types, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #5 (line in Coconut source)
+    import typing as T  #5 (line in Coconut source)
+else:  #5 (line in Coconut source)
+    try:  #5 (line in Coconut source)
+        T = _coconut.typing  #5 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+
+from prelude.base.types import Maybe  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.base.types import Nothing  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.base.types import Just  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.base.types import nothing  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.base.types import maybe  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.base.types import error  # NOQA (re-exported)  #7 (line in Coconut source)
+
+
+@_coconut_tco  #17 (line in Coconut source)
+def isJust(m: Maybe[T.Any]) -> bool:  #17 (line in Coconut source)
+    """
+    isJust :: Maybe a -> Bool
+    """  #20 (line in Coconut source)
+    return _coconut_tail_call((isinstance), m, Just)  #21 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isJust)  #23 (line in Coconut source)
+
+@_coconut_tco  #24 (line in Coconut source)
+def isNothing(m: Maybe[T.Any]) -> bool:  #24 (line in Coconut source)
+    """
+    isNothing :: Maybe a -> Bool
+    """  #27 (line in Coconut source)
+    return _coconut_tail_call((isinstance), m, Nothing)  #28 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isNothing)  #30 (line in Coconut source)
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #31 (line in Coconut source)
+
+@_coconut_tco  #31 (line in Coconut source)
+def fromJust(m: Maybe[_coconut_typevar_A_0]) -> _coconut_typevar_A_0:  #31 (line in Coconut source)
+    """
+    fromJust :: Maybe a -> a
+    -- raises ErrorCall on Nothing
+    """  #35 (line in Coconut source)
+    _coconut_match_to_0 = m  #36 (line in Coconut source)
+    _coconut_match_check_0 = False  #36 (line in Coconut source)
+    if TYPE_CHECKING:  #36 (line in Coconut source)
+        x = _coconut_sentinel  #36 (line in Coconut source)
+    _coconut_match_temp_1 = Just  #36 (line in Coconut source)
+    _coconut_match_temp_0 = _coconut.getattr(_coconut_match_temp_1, "_coconut_is_data", False) or _coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_1)  #36 (line in Coconut source)
+    _coconut_match_check_0 = True  #36 (line in Coconut source)
+    if _coconut_match_check_0:  #36 (line in Coconut source)
+        _coconut_match_check_0 = False  #36 (line in Coconut source)
+        if not _coconut_match_check_0 and not TYPE_CHECKING:  #36 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #36 (line in Coconut source)
+            if (_coconut_match_temp_0) and (_coconut.isinstance(_coconut_match_to_0, Just)) and (_coconut.len(_coconut_match_to_0) >= 1):  #36 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_to_0[0]  #36 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut.len(_coconut_match_to_0) <= _coconut.max(1, _coconut.len(_coconut.getattr(_coconut_match_to_0, "__match_args__"))) and _coconut.all(i in _coconut.getattr(_coconut_match_to_0, "_coconut_data_defaults", {}) and _coconut_match_to_0[i] == _coconut.getattr(_coconut_match_to_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_match_to_0, "__match_args__")))) if _coconut.hasattr(_coconut_match_to_0, "__match_args__") else _coconut.len(_coconut_match_to_0) == 1  #36 (line in Coconut source)
+                if _coconut_match_temp_2:  #36 (line in Coconut source)
+                    _coconut_match_check_0 = True  #36 (line in Coconut source)
+            if _coconut_match_check_0:  #36 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  #36 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #36 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #36 (line in Coconut source)
+            if (not _coconut_match_temp_0) and (_coconut.isinstance(_coconut_match_to_0, Just)):  #36 (line in Coconut source)
+                _coconut_match_check_0 = True  #36 (line in Coconut source)
+            if _coconut_match_check_0:  #36 (line in Coconut source)
+                _coconut_match_check_0 = False  #36 (line in Coconut source)
+                if not _coconut_match_check_0 and not TYPE_CHECKING:  #36 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_sentinel  #36 (line in Coconut source)
+                    if _coconut_type(_coconut_match_to_0) in _coconut_self_match_types:  #36 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_to_0  #36 (line in Coconut source)
+                        _coconut_match_check_0 = True  #36 (line in Coconut source)
+                    if _coconut_match_check_0:  #36 (line in Coconut source)
+                        if _coconut_match_set_name_x is not _coconut_sentinel:  #36 (line in Coconut source)
+                            x = _coconut_match_set_name_x  #36 (line in Coconut source)
+
+                if not _coconut_match_check_0:  #36 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_sentinel  #36 (line in Coconut source)
+                    if not _coconut_type(_coconut_match_to_0) in _coconut_self_match_types:  #36 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut.getattr(Just, '__match_args__', ())  # type: _coconut.typing.Any  #36 (line in Coconut source)
+                        if not _coconut.isinstance(_coconut_match_temp_3, _coconut.tuple):  #36 (line in Coconut source)
+                            raise _coconut.TypeError("Just.__match_args__ must be a tuple")  #36 (line in Coconut source)
+                        if _coconut.len(_coconut_match_temp_3) < 1:  #36 (line in Coconut source)
+                            raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Just' only supports %s)" % (_coconut.len(_coconut_match_temp_3),))  #36 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut.getattr(_coconut_match_to_0, _coconut_match_temp_3[0], _coconut_sentinel)  #36 (line in Coconut source)
+                        if _coconut_match_temp_4 is not _coconut_sentinel:  #36 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_4  #36 (line in Coconut source)
+                            _coconut_match_check_0 = True  #36 (line in Coconut source)
+                    if _coconut_match_check_0:  #36 (line in Coconut source)
+                        if _coconut_match_set_name_x is not _coconut_sentinel:  #36 (line in Coconut source)
+                            x = _coconut_match_set_name_x  #36 (line in Coconut source)
+
+
+
+
+    if _coconut_match_check_0:  #36 (line in Coconut source)
+        return x  #37 (line in Coconut source)
+    return _coconut_tail_call(error, "Maybe.fromJust: Nothing")  #38 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromJust)  #40 (line in Coconut source)
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #41 (line in Coconut source)
+
+@_coconut_tco  #41 (line in Coconut source)
+def fromMaybe(default: _coconut_typevar_A_1, m: Maybe[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #41 (line in Coconut source)
+    """
+    fromMaybe :: a -> Maybe a -> a
+    """  #44 (line in Coconut source)
+    return _coconut_tail_call(maybe, default, lambda x: x, m)  #45 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromMaybe)  #47 (line in Coconut source)
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #48 (line in Coconut source)
+
+@_coconut_tco  #48 (line in Coconut source)
+def maybeToList(m: Maybe[_coconut_typevar_A_2]) -> list[_coconut_typevar_A_2]:  #48 (line in Coconut source)
+    """
+    maybeToList :: Maybe a -> [a]
+    """  #51 (line in Coconut source)
+    return _coconut_tail_call(list, m)  #52 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeToList)  #54 (line in Coconut source)
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #55 (line in Coconut source)
+
+@_coconut_tco  #55 (line in Coconut source)
+def listToMaybe(xs: T.Iterable[_coconut_typevar_A_3]) -> Maybe[_coconut_typevar_A_3]:  #55 (line in Coconut source)
+    """
+    listToMaybe :: [a] -> Maybe a
+    -- lazy: only forces the first element
+    """  #59 (line in Coconut source)
+    return _coconut_tail_call(next, (map)(Just, iter(xs)), nothing)  #60 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listToMaybe)  #62 (line in Coconut source)
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #63 (line in Coconut source)
+
+def catMaybes(ms: T.Iterable[Maybe[_coconut_typevar_A_4]]) -> T.Iterator[_coconut_typevar_A_4]:  #63 (line in Coconut source)
+    """
+    catMaybes :: [Maybe a] -> [a]
+    -- lazy
+    """  #67 (line in Coconut source)
+    return (m.x for m in ms if (isinstance)(m, Just))  #68 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(catMaybes)  #70 (line in Coconut source)
+
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #71 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #71 (line in Coconut source)
+
+@_coconut_tco  #71 (line in Coconut source)
+def mapMaybe(func: _coconut.typing.Callable[[_coconut_typevar_A_5], Maybe[_coconut_typevar_B_0]], xs: T.Iterable[_coconut_typevar_A_5]) -> T.Iterator[_coconut_typevar_B_0]:  #71 (line in Coconut source)
+    """
+    mapMaybe :: (a -> Maybe b) -> [a] -> [b]
+    -- lazy
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call((catMaybes), (map)(func, xs))  #76 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMaybe)  #82 (line in Coconut source)
+
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #83 (line in Coconut source)
+
+def toMaybe(x: _coconut.typing.Optional[_coconut_typevar_A_6]) -> Maybe[_coconut_typevar_A_6]:  #83 (line in Coconut source)
+    """
+    toMaybe :: Optional a -> Maybe a
+    -- converts a Python None-able value into a Maybe (not in Haskell)
+    """  #87 (line in Coconut source)
+    return nothing if x is None else Just(x)  #88 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMaybe)  #90 (line in Coconut source)
+
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #91 (line in Coconut source)
+
+@_coconut_tco  #91 (line in Coconut source)
+def fromMaybeNone(m: Maybe[_coconut_typevar_A_7]) -> _coconut.typing.Optional[_coconut_typevar_A_7]:  #91 (line in Coconut source)
+    """
+    fromMaybeNone :: Maybe a -> Optional a
+    -- converts a Maybe into a Python None-able value (not in Haskell)
+    """  #95 (line in Coconut source)
+    return _coconut_tail_call(maybe, None, lambda x: x, m)  #96 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromMaybeNone)  #98 (line in Coconut source)
+
+__all__ = ["Maybe", "Nothing", "Just", "nothing", "maybe", "isJust", "isNothing", "fromJust", "fromMaybe", "maybeToList", "listToMaybe", "catMaybes", "mapMaybe", "toMaybe", "fromMaybeNone"]  #99 (line in Coconut source)

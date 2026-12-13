@@ -1,0 +1,90 @@
+"""
+Data.IORef: mutable references in the IO monad.
+"""
+
+import typing as T
+import threading as _threading
+
+from prelude.base.io import IO
+
+
+class IORef:
+    """
+    data IORef a
+    -- a mutable reference, only accessible through IO actions
+    """
+    __slots__ = ("_value", "_lock")
+
+    def __init__(self, value: T.Any) -> None:
+        self._value = value  # NOQA (IORef is mutable by design)
+        self._lock = _threading.Lock()  # NOQA (IORef is mutable by design)
+
+    def __repr__(self) -> str = "<IORef>"
+
+
+def _set(ref: IORef, value: T.Any) -> None:
+    ref._value = value  # NOQA (IORef is mutable by design)
+
+
+def newIORef(x: T.Any) -> IO =
+    """
+    newIORef :: a -> IO (IORef a)
+    """
+    IO(() => IORef(x))
+
+
+def readIORef(ref: IORef) -> IO =
+    """
+    readIORef :: IORef a -> IO a
+    """
+    IO(() => ref._value)
+
+
+def writeIORef(ref: IORef, x: T.Any) -> IO =
+    """
+    writeIORef :: IORef a -> a -> IO ()
+    """
+    IO(() => _set(ref, x) or ())
+
+
+atomicWriteIORef = writeIORef
+
+
+def modifyIORef(ref: IORef, func: T.Any -> T.Any) -> IO =
+    """
+    modifyIORef :: IORef a -> (a -> a) -> IO ()
+    """
+    IO(() => _set(ref, func(ref._value)) or ())
+
+
+modifyIORef_ = modifyIORef
+
+
+def _atomic_modify(ref: IORef, func: T.Any -> (T.Any; T.Any)) -> T.Any:
+    with ref._lock:
+        new_value, result = func(ref._value)
+        _set(ref, new_value)
+    return result
+
+
+def atomicModifyIORef(ref: IORef, func: T.Any -> (T.Any; T.Any)) -> IO =
+    """
+    atomicModifyIORef :: IORef a -> (a -> (a, b)) -> IO b
+    """
+    IO(() => _atomic_modify(ref, func))
+
+
+atomicModifyIORef_ = atomicModifyIORef
+
+
+__all__ = [
+    "IORef",
+    "newIORef",
+    "readIORef",
+    "writeIORef",
+    "atomicWriteIORef",
+    "modifyIORef",
+    "modifyIORef_",
+    "atomicModifyIORef",
+    "atomicModifyIORef_",
+]

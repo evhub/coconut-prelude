@@ -1,0 +1,35 @@
+"""
+Data.Bool: the Bool type and related functions.
+"""
+
+
+from prelude.base.types import Bool, not_, otherwise  # NOQA (re-exported)
+from prelude.base.foldable import and_, or_  # NOQA (re-exported)
+
+
+def bool_[A](false_case: A, true_case: A, cond: bool) -> A =
+    """
+    bool :: a -> a -> Bool -> a
+    -- case analysis for Bool (named bool_ to avoid shadowing Python's bool);
+    --  note that, as in Haskell, the False case comes first
+    """
+    true_case if cond else false_case
+
+
+def boolLazy[A](false_case: () -> A, true_case: () -> A, cond: bool) -> A =
+    """
+    boolLazy :: (() -> a) -> (() -> a) -> Bool -> a
+    -- like bool_, but only evaluates the chosen case (not in Haskell)
+    """
+    true_case() if cond else false_case()
+
+
+__all__ = [
+    "Bool",
+    "not_",
+    "otherwise",
+    "and_",
+    "or_",
+    "bool_",
+    "boolLazy",
+]

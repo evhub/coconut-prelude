@@ -4,82 +4,87 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-coconut-prelude is an implementation of Haskell's Prelude standard library in Python using the Coconut functional programming language. It provides Haskell-style types (`Maybe`, `Either`, `Ordering`), operators, and functional programming utilities with full MyPy type-checking support.
+coconut-prelude implements Haskell's `base` library (the Prelude plus `Data.*`, `Control.*`, `Text.*`, `System.*`, and `Numeric`) in Python, using the Coconut functional programming language. It provides Haskell-style types (`Maybe`, `Either`, `Ordering`, `NonEmpty`, …), type classes implemented as dunder methods, operators, and functional programming utilities, all type-checked with pyright.
 
-**Important**: All source code is written in Coconut (`.coco` files) in the `prelude-source/` directory. The `prelude/` directory contains generated Python files - never edit these directly.
+**Important**: All source code is written in Coconut (`.coco` files) in the `prelude-source/` directory. The `prelude/` directory contains generated Python files. Never edit those directly; rebuild instead.
 
 ## Coconut
 
-You should always try your best to use the most idiomatic Coconut rather than just writing Python. Refer regularly to [Coconut's documentation](https://raw.githubusercontent.com/evhub/coconut/refs/heads/master/DOCS.md) to understand all Coconut-specific features and actively look for useful ways to make use of them.
+Always try your best to use the most idiomatic Coconut rather than just writing Python. Refer regularly to [Coconut's documentation](https://raw.githubusercontent.com/evhub/coconut/refs/heads/master/DOCS.md) (or `coconut --ai-docs`) to understand all Coconut-specific features, and actively look for useful ways to use them.
+
+The project compiles with `--strict --pure` (configured in `pyproject.toml` under `[tool.coconut]`), which means:
+- No variable reassignment (even across `if` branches: use distinct names) and no mutation. Where mutation is truly needed (e.g. `IORef`), add `# NOQA (reason)`.
+- Shadowing a builtin or imported name needs a backslash: `def \map(...)`, `\IOError = OSError`, `from x import \fmap`.
+- Unused imports are errors, even if they're re-exported in `__all__`; mark re-export blocks with `)  # NOQA (re-exported)`. NOQA doesn't work on `from x import operator <op>` lines, so reference imported operators in a tuple (see `Prelude.coco`).
+- Multi-case `match` statements must be exhaustive.
+- Match comprehensions (`x for Just(x) in xs`) raise on non-matching items, so filter with `isinstance` instead.
 
 ## Common Commands
 
 ```bash
-make setup         # Install dev dependencies (coconut-develop, pytest)
-make build         # Compile .coco files to Python with MyPy checking
-make test          # Build, install, and run pytest
+make setup         # Install dev dependencies (coconut-develop, pyright, pytest)
+make build         # Compile .coco files to Python and type-check with pyright
+make build-fast    # Compile without type checking (much faster)
+make test          # Build, then run pytest on prelude/tests
+make test-fast     # build-fast, then run pytest
+make format        # Format the Coconut source (make format-check to check)
 make watch         # Auto-recompile on source changes
 make clean         # Remove all generated files
 make docs          # Generate HTML documentation with pydoc
 ```
 
-### Running Tests
-
-```bash
-make test          # Full test suite (builds first)
-```
-
-Tests are in `prelude-source/main_test.coco` and `prelude-source/util_test.coco`. They use `assert` statements and run via pytest on the compiled Python.
-
-### Compilation
-
-The build process compiles Coconut to Python 3.5+ compatible code:
-```bash
-coconut "prelude-source" prelude --strict --pure --target 3.5 --jobs sys --mypy
-```
-
-Flags:
-- `--strict` - Enables strict mode
-- `--pure` - Disallows all variable reassignments
-- `--mypy` - Generates MyPy stub files for type checking
+When iterating, `coconut prelude-source prelude --jobs sys` recompiles only changed files. Running pyright over everything takes a few minutes.
 
 ## Architecture
 
-### Source Structure
-
 ```
-prelude-source/          # Source code (Coconut .coco files)
-├── __init__.coco        # Re-exports main module
-├── main.coco            # Core implementation: Maybe, Either, Ordering, operators
-├── main_test.coco       # Tests for main
-├── typevars.coco        # TypeVar definitions (Ta, Tb, Tc, Td, Tco, Tcontra)
-├── util.coco            # Utility functions
-└── util_test.coco       # Tests for util
-
-prelude/                 # Generated Python (do not edit)
+prelude-source/
+├── __init__.coco            # re-exports Prelude
+├── Prelude.coco             # Haskell's Prelude export list (+ extras), operators
+├── main.coco                # backwards-compatible alias for Prelude
+├── typevars.coco            # shared TypeVars
+├── util.coco                # of, curried, uncurried, deriving, readable constructor registries
+├── base/                    # the implementation that the public modules re-export
+│   ├── classes.coco         # Functor/Applicative/Monad/Semigroup/Monoid/Alternative dispatch,
+│   │                        #   placeholders (Pure, Fail, Mempty, Empty), asTypeOf, rebuild
+│   ├── types.coco           # Bool, Ordering, Maybe, Either, tuples, combinators, error/undefined
+│   ├── enum.coco            # Enum and Bounded
+│   ├── num.coco             # the numeric classes and functions
+│   ├── foldable.coco        # Foldable and Traversable
+│   ├── show.coco, read.coco # Haskell-syntax show/read
+│   ├── trampoline.coco      # stack-safe interpreter for IO, State, and Reader
+│   ├── io.coco              # the IO monad and basic I/O
+│   ├── do_notation.coco     # generator-based do notation
+│   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
+│   └── operators.coco       # custom operator definitions
+├── Data/                    # Data.List (package, with NonEmpty), Maybe, Either, Monoid, Map, Set, Char, …
+├── Control/                 # Control.Monad (+ State, Reader, Writer), Applicative, Exception, Arrow
+├── Text/                    # Read, Show, Printf
+├── System/                  # IO, Exit, Environment
+├── Numeric.coco
+└── tests/                   # pytest tests (test_*.coco)
 ```
 
-### Core Components
+### Design
 
-**`main.coco`** - Primary implementation containing:
-- Data types: `Bool`, `Maybe` (Nothing/Just), `Either` (Left/Right), `Ordering` (LT/EQ/GT)
-- Haskell operators mapped to Python names (e.g., `apply` for `$`, `bind` for `>>=`)
-- Type class operations: Functor, Applicative, Monad
-- List operations: head, tail, take, drop, map, filter, etc.
-- Decorators: `derivingOrd`, `derivingBoundedEnum`, `definesBind`, `definesReturn`
-
-**`typevars.coco`** - Generic type parameters for type-safe functions
+- **Type classes are dunder methods** (`__fmap__`, `__pure__`, `__ap__`, `__bind__`/`__join__`, `__fail__`, `__mappend__`, `__mempty__`, `__empty__`, `__alt__`, `__toList__`, `__traverse__`, `__show__`/`__showsPrec__`, `__fromEnum__`/`__toEnum__`, `__minBound__`/`__maxBound__`). The generic functions in `base/` check for these first, then fall back to default instances for Python's built-in types. Static methods like `__pure__` are called on an example value.
+- **Return-type polymorphism** uses placeholder values (`Pure`, `Fail`, `Mempty`, `Empty`, all subclasses of `Polymorphic`), resolved against a concrete value with `asTypeOf`.
+- **Sum types** are `case data` (generic where appropriate) so pyright checks exhaustiveness. `deriving(...)` in `util.coco` adds Ord/Enum/Bounded/Read.
+- **Effects** (`IO`, `State`, `Reader`) wrap either a primitive or a `Bind` node, and run through `trampoline.drive`, which relies on Coconut's TCO for stack safety.
+- **Containers**: lists, tuples, and strs are Haskell lists (`rebuild` keeps the input's type); dicts are `Data.Map` (Functor/Foldable/Traversable over values) and frozensets are `Data.Set`. Data.Map and Data.Set functions never mutate their inputs.
 
 ### Haskell to Python Name Mappings
 
-Key operator translations (since Python reserves some names):
-- `apply` = `($)`, `bind` = `(>>=)`, `dot` = `(.)`
-- `not_`, `and_`, `or_`, `return_`, `break_` - underscore suffix for reserved words
-- `at` = `(!!)`, `cons` = `(:)`, `chain` = `(++)`
+- `apply` = `($)`, `bind` = `(>>=)`, `seqM` = `(>>)`, `dot` = `(.)`, `ap` = `(<*>)`, `mappend` = `(<>)`, `alt` = `(<|>)`
+- `not_`, `and_`, `or_`, `return_`, `break_`, `pass_`, `try_`, `finally_`, `bool_`: underscore suffix for names that are reserved or shadow important builtins
+- `foldl_` = `foldl'` (a prime becomes an underscore)
+- `at` = `(!!)`, `cons` = `(:)`, `chain` = `(++)`, `over` = `(%)`
+- Custom Coconut operators (`>>>=`, `<$>`, `<>`, …) are defined in `base/operators.coco` and must be imported individually (`from prelude import operator <>`). In `__all__`, they appear as mangled names (`_coconut_op_U3c_U3e`, …).
 
 ## Development Workflow
 
 1. Edit `.coco` files in `prelude-source/`
-2. Run `make build` or `make watch` to compile
-3. Run `make test` to validate
-4. Generated `.py` files in `prelude/` are automatically updated
+2. Run `make build` (or `make build-fast` while iterating)
+3. Add tests in `prelude-source/tests/test_*.coco` and run `make test`
+4. Run `make format`
+5. Commit both the source and the regenerated `prelude/` files

@@ -1,0 +1,71 @@
+"""
+Data.Ratio: rational numbers (Python's fractions.Fraction).
+"""
+
+from fractions import Fraction
+
+from prelude.base.num import Rational, over, toRational, quotRem  # NOQA (re-exported)
+from prelude.base.operators import operator %%  # NOQA (re-exported)
+
+
+Ratio = Fraction
+
+
+def numerator(x: Fraction) -> int =
+    """
+    numerator :: Ratio a -> a
+    """
+    x.numerator
+
+
+def denominator(x: Fraction) -> int =
+    """
+    denominator :: Ratio a -> a
+    """
+    x.denominator
+
+
+def _simplest_between(n: int, d: int, n2: int, d2: int) -> Fraction:
+    """The simplest rational in [n/d, n2/d2], assuming 0 < n/d < n2/d2."""
+    q, r = quotRem(n, d)
+    if r == 0:
+        return Fraction(q)
+    q2, r2 = quotRem(n2, d2)
+    if q != q2:
+        return Fraction(q + 1)
+    inner = _simplest_between(d2, r2, d, r)
+    return Fraction(q * inner.numerator + inner.denominator, inner.numerator)
+
+
+def _simplest(x: Fraction, y: Fraction) -> Fraction:
+    if y < x:
+        return _simplest(y, x)
+    if x == y:
+        return x
+    if x > 0:
+        return _simplest_between(x.numerator, x.denominator, y.numerator, y.denominator)
+    if y < 0:
+        return -_simplest_between(-y.numerator, y.denominator, -x.numerator, x.denominator)
+    return Fraction(0)
+
+
+def approxRational(x: float | Fraction | int, eps: float | Fraction | int) -> Fraction =
+    """
+    approxRational :: RealFrac a => a -> a -> Rational
+    -- the simplest rational within eps of x
+    """
+    _simplest(toRational(x) - toRational(eps), toRational(x) + toRational(eps))
+
+
+_operators = ((%%),)
+
+
+__all__ = [
+    "Ratio",
+    "Rational",
+    "over",
+    "_coconut_op_U25_U25",
+    "numerator",
+    "denominator",
+    "approxRational",
+]

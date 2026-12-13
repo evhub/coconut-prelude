@@ -1,0 +1,110 @@
+"""
+Control.Arrow: the function Arrow.
+
+Only the function instance is provided (Arrow combinators are mostly
+used on functions). (>>>) and (<<<) are Coconut's ..> and <.., and
+(***), (&&&), (+++), and (|||) are available as custom operators.
+"""
+
+from prelude.base.types import Either, Left, Right, either
+
+
+def arr[A, B](func: A -> B) -> A -> B =
+    """
+    arr :: (b -> c) -> a b c
+    -- for functions, the identity
+    """
+    func
+
+
+def first[A, B, C](func: A -> B) -> (A; C) -> (B; C) =
+    """
+    first :: a b c -> a (b, d) (c, d)
+    """
+    def ((x, y)) => (func(x), y)
+
+
+def second[A, B, C](func: A -> B) -> (C; A) -> (C; B) =
+    """
+    second :: a b c -> a (d, b) (d, c)
+    """
+    def ((x, y)) => (x, func(y))
+
+
+def split[A, B, C, D](f: A -> B, g: C -> D) -> (A; C) -> (B; D) =
+    """
+    (***) :: a b c -> a b' c' -> a (b, b') (c, c')
+    """
+    def ((x, y)) => (f(x), g(y))
+
+
+def fanout[A, B, C](f: A -> B, g: A -> C) -> A -> (B; C) =
+    """
+    (&&&) :: a b c -> a b c' -> a b (c, c')
+    """
+    x => (f(x), g(x))
+
+
+def left[A, B, C](func: A -> B) -> Either[A, C] -> Either[B, C] =
+    """
+    left :: a b c -> a (Either b d) (Either c d)
+    """
+    e => either(x => Left(func(x)), Right, e)
+
+
+def right[A, B, C](func: A -> B) -> Either[C, A] -> Either[C, B] =
+    """
+    right :: a b c -> a (Either d b) (Either d c)
+    """
+    e => either(Left, x => Right(func(x)), e)
+
+
+def choose[A, B, C, D](f: A -> B, g: C -> D) -> Either[A, C] -> Either[B, D] =
+    """
+    (+++) :: a b c -> a b' c' -> a (Either b b') (Either c c')
+    """
+    e => either(x => Left(f(x)), x => Right(g(x)), e)
+
+
+def fanin[A, B, C](f: A -> C, g: B -> C) -> Either[A, B] -> C =
+    """
+    (|||) :: a b d -> a c d -> a (Either b c) d
+    """
+    e => either(f, g, e)
+
+
+def app[A, B](pair: (A -> B; A)) -> B =
+    """
+    app :: a (a b c, b) c
+    """
+    f(x) where:
+        f, x = pair
+
+
+operator ***
+operator &&&
+operator +++
+operator |||
+
+(***) = split
+(&&&) = fanout
+(+++) = choose
+(|||) = fanin
+
+
+__all__ = [
+    "arr",
+    "first",
+    "second",
+    "split",
+    "fanout",
+    "left",
+    "right",
+    "choose",
+    "fanin",
+    "app",
+    "_coconut_op_U2a_U2a_U2a",
+    "_coconut_op_U26_U26_U26",
+    "_coconut_op_U2b_U2b_U2b",
+    "_coconut_op_U7c_U7c_U7c",
+]

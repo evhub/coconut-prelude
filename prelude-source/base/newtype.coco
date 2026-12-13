@@ -1,0 +1,45 @@
+"""
+Base class for Haskell-style newtypes (single-field wrapper data types).
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf
+
+
+class Wrapper:
+    """
+    Base class for single-field wrapper data types: provides record syntax
+    for show/read, ordering by the wrapped value, and unwrap().
+    """
+    __slots__ = ()
+    __record_syntax__ = True
+
+    def unwrap(self) -> T.Any =
+        """The wrapped value."""
+        tuple.__getitem__(self, 0)  # type: ignore
+
+
+class Newtype(Wrapper):
+    """
+    Base class for single-field wrapper data types that are Functors,
+    Applicatives, Monads, Foldables, and Traversables in the same way as
+    the identity functor (plus everything Wrapper provides).
+    """
+    __slots__ = ()
+
+    def __fmap__(self, func: T.Any) -> T.Any = type(self)(func(self.unwrap()))  # type: ignore
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> T.Any = cls(x)  # type: ignore
+
+    def __bind__(self, func: T.Any) -> T.Any = func(self.unwrap()) `asTypeOf` self
+
+    def __toList__(self) -> T.Iterable[T.Any] = (self.unwrap(),)
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        from prelude.base.classes import \fmap
+        fmap(type(self), func(self.unwrap()))
+
+
+__all__ = ["Wrapper", "Newtype"]

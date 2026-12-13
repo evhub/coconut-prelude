@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb4bd1904
+# __coconut_hash__ = 0x3ecfc43c
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from read.coco by the Coconut compiler; edit that file rather than this one.
@@ -73,6 +73,7 @@ else:  #5 (line in Coconut source)
 from fractions import Fraction as _Fraction  #6 (line in Coconut source)
 
 from prelude.util import readable_constructors  #8 (line in Coconut source)
+from prelude.util import readable_infix_constructors  #8 (line in Coconut source)
 
 
 class Read(T.Protocol):  #11 (line in Coconut source)
@@ -384,148 +385,178 @@ def _read_constructor_args(con: T.Any, n: int, s: str) -> _coconut.typing.Sequen
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_constructor_args)  #241 (line in Coconut source)
 
-def _read_atom(d: int, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #242 (line in Coconut source)
-    results: T.List[T.Any] = []  #243 (line in Coconut source)
-    for token, rest in lex(s):  #244 (line in Coconut source)
-        if not token:  #245 (line in Coconut source)
-            return []  #246 (line in Coconut source)
-        if token == "(":  #247 (line in Coconut source)
-            end = _expect(")", rest)  #248 (line in Coconut source)
-            if end is not None:  #249 (line in Coconut source)
-                return [((), end),]  #250 (line in Coconut source)
-            return [(items[0] if len(items) == 1 else tuple(items), t) for items, t in _read_sequence(rest, ")")]  #251 (line in Coconut source)
-        if token == "[":  #255 (line in Coconut source)
-            return _read_sequence(rest, "]")  #256 (line in Coconut source)
-        if token[0].isdigit():  #257 (line in Coconut source)
-            return [(_read_number_token(token), rest),]  #258 (line in Coconut source)
-        if token == "-" and d <= 6:  #259 (line in Coconut source)
-            return [(-x, t) for x, t in _read_atom(7, rest) if (isinstance)(x, (int, float, _Fraction))]  #260 (line in Coconut source)
-        if token[0] == '"':  #261 (line in Coconut source)
-            return ((list)((map)(lambda vt: (vt[0], rest), [(val, "") for val, _ in _read_string_body(token[1:])])))  #262 (line in Coconut source)
-        if token[0] == "'":  #267 (line in Coconut source)
-            return [(c, rest) for c, _ in readLitChar(token[1:-1])]  #268 (line in Coconut source)
-        if token in ("True", "False"):  #269 (line in Coconut source)
-            return [(token == "True", rest),]  #270 (line in Coconut source)
-        if token == "fromList" and d <= 10:  #271 (line in Coconut source)
-            return [(dict(items) if all(((isinstance)(i, tuple) and len(i) == 2 for i in items)) else set(items), t) for items, t in readsPrec(11, rest) if (isinstance)(items, list)]  #272 (line in Coconut source)
-        if token in ("NaN", "Infinity"):  #277 (line in Coconut source)
-            return [(float(token.lower().replace("infinity", "inf")), rest),]  #278 (line in Coconut source)
-        if token in readable_constructors:  #279 (line in Coconut source)
-            con = readable_constructors[token]  #280 (line in Coconut source)
-            n = len(con._fields)  #281 (line in Coconut source)
-            if n == 0:  #282 (line in Coconut source)
-                return [(con(), rest),]  #283 (line in Coconut source)
-            if d <= 10:  #284 (line in Coconut source)
-                return _read_constructor_args(con, n, rest)  #285 (line in Coconut source)
-    return results  #286 (line in Coconut source)
+@_coconut_tco  #242 (line in Coconut source)
+def _read_record(con: T.Any, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #242 (line in Coconut source)
+    """Read the {field = value, ...} part of record syntax."""  #243 (line in Coconut source)
+    fields = con._fields  #244 (line in Coconut source)
+
+    def go(acc: T.Tuple[T.Any, ...], t: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #246 (line in Coconut source)
+        sep = _expect("}" if len(acc) == len(fields) else ("{" if not acc else ","), t)  #247 (line in Coconut source)
+        if sep is None:  #248 (line in Coconut source)
+            return []  #249 (line in Coconut source)
+        if len(acc) == len(fields):  #250 (line in Coconut source)
+            return [(con(*acc), sep),]  #251 (line in Coconut source)
+        after_name = _expect(fields[len(acc)], sep)  #252 (line in Coconut source)
+        after_eq = None if after_name is None else _expect("=", after_name)  #253 (line in Coconut source)
+        if after_eq is None:  #254 (line in Coconut source)
+            return []  #255 (line in Coconut source)
+        return [r for x, u in readsPrec(0, after_eq) for r in go(acc + (x,), u)]  #256 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"T": lambda: T, "str": lambda: str, "_coconut": lambda: _coconut})  #257 (line in Coconut source)
+
+    return _coconut_tail_call(go, (), s)  #258 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_atom)  #288 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_record)  #260 (line in Coconut source)
 
-def readsPrec(d: int, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #289 (line in Coconut source)
+def _read_atom(d: int, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #261 (line in Coconut source)
+    results: T.List[T.Any] = []  #262 (line in Coconut source)
+    for token, rest in lex(s):  #263 (line in Coconut source)
+        if not token:  #264 (line in Coconut source)
+            return []  #265 (line in Coconut source)
+        if token == "(":  #266 (line in Coconut source)
+            end = _expect(")", rest)  #267 (line in Coconut source)
+            if end is not None:  #268 (line in Coconut source)
+                return [((), end),]  #269 (line in Coconut source)
+            return [(items[0] if len(items) == 1 else tuple(items), t) for items, t in _read_sequence(rest, ")")]  #270 (line in Coconut source)
+        if token == "[":  #274 (line in Coconut source)
+            return _read_sequence(rest, "]")  #275 (line in Coconut source)
+        if token[0].isdigit():  #276 (line in Coconut source)
+            return [(_read_number_token(token), rest),]  #277 (line in Coconut source)
+        if token == "-" and d <= 6:  #278 (line in Coconut source)
+            return [(-x, t) for x, t in _read_atom(7, rest) if (isinstance)(x, (int, float, _Fraction))]  #279 (line in Coconut source)
+        if token[0] == '"':  #280 (line in Coconut source)
+            return ((list)((map)(lambda vt: (vt[0], rest), [(val, "") for val, _ in _read_string_body(token[1:])])))  #281 (line in Coconut source)
+        if token[0] == "'":  #286 (line in Coconut source)
+            return [(c, rest) for c, _ in readLitChar(token[1:-1])]  #287 (line in Coconut source)
+        if token in ("True", "False"):  #288 (line in Coconut source)
+            return [(token == "True", rest),]  #289 (line in Coconut source)
+        if token == "fromList" and d <= 10:  #290 (line in Coconut source)
+            return [(dict(items) if all(((isinstance)(i, tuple) and len(i) == 2 for i in items)) else set(items), t) for items, t in readsPrec(11, rest) if (isinstance)(items, list)]  #291 (line in Coconut source)
+        if token in ("NaN", "Infinity"):  #296 (line in Coconut source)
+            return [(float(token.lower().replace("infinity", "inf")), rest),]  #297 (line in Coconut source)
+        if token in readable_constructors:  #298 (line in Coconut source)
+            con = readable_constructors[token]  #299 (line in Coconut source)
+            n = len(con._fields)  #300 (line in Coconut source)
+            if n == 0:  #301 (line in Coconut source)
+                return [(con(), rest),]  #302 (line in Coconut source)
+            if getattr(con, "__record_syntax__", False) and d <= 11:  #303 (line in Coconut source)
+                return _read_record(con, rest)  #304 (line in Coconut source)
+            if d <= 10:  #305 (line in Coconut source)
+                return _read_constructor_args(con, n, rest)  #306 (line in Coconut source)
+    return results  #307 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_atom)  #309 (line in Coconut source)
+
+def readsPrec(d: int, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #310 (line in Coconut source)
     """
     readsPrec :: Read a => Int -> ReadS a
     -- d is the operator precedence of the enclosing context (0-11)
-    """  #293 (line in Coconut source)
-    atoms = _read_atom(d, s)  #294 (line in Coconut source)
+    """  #314 (line in Coconut source)
+    atoms = _read_atom(d, s)  #315 (line in Coconut source)
 
-    def with_ops(x: T.Any, t: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #296 (line in Coconut source)
-        if d <= 7 and (isinstance)(x, int):  #297 (line in Coconut source)
-            after_ratio = _expect("%", t)  #298 (line in Coconut source)
-            if after_ratio is not None:  #299 (line in Coconut source)
-                return [(_Fraction(x, y), u) for y, u in _read_atom(8, after_ratio) if (isinstance)(y, int)]  #300 (line in Coconut source)
-        if d <= 6 and (isinstance)(x, (int, float)):  #301 (line in Coconut source)
-            after_complex = _expect(":+", t)  #302 (line in Coconut source)
-            if after_complex is not None:  #303 (line in Coconut source)
-                return [(complex(x, y), u) for y, u in readsPrec(7, after_complex) if (isinstance)(y, (int, float))]  #304 (line in Coconut source)
-        return [(x, t),]  #305 (line in Coconut source)
+    def with_ops(x: T.Any, t: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #317 (line in Coconut source)
+        if d <= 7 and (isinstance)(x, int):  #318 (line in Coconut source)
+            after_ratio = _expect("%", t)  #319 (line in Coconut source)
+            if after_ratio is not None:  #320 (line in Coconut source)
+                return [(_Fraction(x, y), u) for y, u in _read_atom(8, after_ratio) if (isinstance)(y, int)]  #321 (line in Coconut source)
+        if d <= 6 and (isinstance)(x, (int, float)):  #322 (line in Coconut source)
+            after_complex = _expect(":+", t)  #323 (line in Coconut source)
+            if after_complex is not None:  #324 (line in Coconut source)
+                return [(complex(x, y), u) for y, u in readsPrec(7, after_complex) if (isinstance)(y, (int, float))]  #325 (line in Coconut source)
+        for op, (prec, con) in readable_infix_constructors.items():  #326 (line in Coconut source)
+            after_op = _expect(op, t) if d <= prec else None  #327 (line in Coconut source)
+            if after_op is not None:  #328 (line in Coconut source)
+                return [(con(x, y), u) for y, u in readsPrec(prec + 1, after_op)]  #329 (line in Coconut source)
+        return [(x, t),]  #330 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_ops, None, {"T": lambda: T, "str": lambda: str, "_coconut": lambda: _coconut})  #306 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_ops, None, {"T": lambda: T, "str": lambda: str, "_coconut": lambda: _coconut})  #331 (line in Coconut source)
 
-    parens = [(x, u) for x, t in readsPrec(0, inner) for u in (_expect(")", t),) if u is not None] if (inner := _expect("(", s)) is not None else []  #307 (line in Coconut source)
-    return [r for x, t in atoms for r in with_ops(x, t)] or parens  #313 (line in Coconut source)
+    parens = [(x, u) for x, t in readsPrec(0, inner) for u in (_expect(")", t),) if u is not None] if (inner := _expect("(", s)) is not None else []  #332 (line in Coconut source)
+    return [r for x, t in atoms for r in with_ops(x, t)] or parens  #338 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readsPrec)  #315 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readsPrec)  #340 (line in Coconut source)
 
-@_coconut_tco  #316 (line in Coconut source)
-def reads(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #316 (line in Coconut source)
+@_coconut_tco  #341 (line in Coconut source)
+def reads(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #341 (line in Coconut source)
     """
     reads :: Read a => ReadS a
-    """  #319 (line in Coconut source)
-    return _coconut_tail_call(readsPrec, 0, s)  #320 (line in Coconut source)
+    """  #344 (line in Coconut source)
+    return _coconut_tail_call(readsPrec, 0, s)  #345 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reads)  #322 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reads)  #347 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #323 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #348 (line in Coconut source)
 
-def readParen(mandatory: bool, g: ReadS[_coconut_typevar_A_1]) -> ReadS[_coconut_typevar_A_1]:  #323 (line in Coconut source)
+def readParen(mandatory: bool, g: ReadS[_coconut_typevar_A_1]) -> ReadS[_coconut_typevar_A_1]:  #348 (line in Coconut source)
     """
     readParen :: Bool -> ReadS a -> ReadS a
     -- readParen(True, g) reads what g reads inside of mandatory parentheses,
     --  and readParen(False, g) inside of optional ones
-    """  #328 (line in Coconut source)
+    """  #353 (line in Coconut source)
 
-    def optional(r: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_1, str])]:  #330 (line in Coconut source)
-        return list(g(r)) + list(mandatory_(r))  #331 (line in Coconut source)
+    def optional(r: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_1, str])]:  #355 (line in Coconut source)
+        return list(g(r)) + list(mandatory_(r))  #356 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(optional, None, {"str": lambda: str, "_coconut": lambda: _coconut, "_coconut_typevar_A_1": lambda: _coconut_typevar_A_1})  #332 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(optional, None, {"str": lambda: str, "_coconut": lambda: _coconut, "_coconut_typevar_A_1": lambda: _coconut_typevar_A_1})  #357 (line in Coconut source)
 
-    def mandatory_(r: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_1, str])]:  #333 (line in Coconut source)
-        return [(x, u) for s in (_expect("(", r),) if s is not None for x, t in optional(s) for u in (_expect(")", t),) if u is not None]  #333 (line in Coconut source)
+    def mandatory_(r: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_1, str])]:  #358 (line in Coconut source)
+        return [(x, u) for s in (_expect("(", r),) if s is not None for x, t in optional(s) for u in (_expect(")", t),) if u is not None]  #358 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(mandatory_, None, {"str": lambda: str, "_coconut": lambda: _coconut, "_coconut_typevar_A_1": lambda: _coconut_typevar_A_1})  #333 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(mandatory_, None, {"str": lambda: str, "_coconut": lambda: _coconut, "_coconut_typevar_A_1": lambda: _coconut_typevar_A_1})  #358 (line in Coconut source)
 
-    return mandatory_ if mandatory else optional  #339 (line in Coconut source)
+    return mandatory_ if mandatory else optional  #364 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readParen)  #341 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readParen)  #366 (line in Coconut source)
 
-def readList(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.List[T.Any], str])]:  #342 (line in Coconut source)
+def readList(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.List[T.Any], str])]:  #367 (line in Coconut source)
     """
     readList :: Read a => ReadS [a]
-    """  #345 (line in Coconut source)
-    return [r for r in reads(s) if (isinstance)(r[0], list)]  #346 (line in Coconut source)
+    """  #370 (line in Coconut source)
+    return [r for r in reads(s) if (isinstance)(r[0], list)]  #371 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readList)  #348 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readList)  #373 (line in Coconut source)
 
-@_coconut_tco  #349 (line in Coconut source)
-def _convert(x: T.Any, typ: T.Any) -> T.Any:  #349 (line in Coconut source)
-    if typ is None:  #350 (line in Coconut source)
-        return x  #351 (line in Coconut source)
-    if (issubclass)(typ, float) and (isinstance)(x, int) and not (isinstance)(x, bool):  #352 (line in Coconut source)
-        return _coconut_tail_call(float, x)  #353 (line in Coconut source)
-    if (issubclass)(typ, complex) and (isinstance)(x, (int, float)) and not (isinstance)(x, bool):  #354 (line in Coconut source)
-        return _coconut_tail_call(complex, x)  #355 (line in Coconut source)
-    if (issubclass)(typ, _Fraction) and (isinstance)(x, int) and not (isinstance)(x, bool):  #356 (line in Coconut source)
-        return _coconut_tail_call(_Fraction, x)  #357 (line in Coconut source)
-    if (issubclass)(typ, str) and (isinstance)(x, str):  #358 (line in Coconut source)
-        return x  #359 (line in Coconut source)
-    if not (isinstance)(x, typ):  #360 (line in Coconut source)
-        raise ValueError("Prelude.read: no parse (expected " + typ.__name__ + " but got " + repr(x) + ")")  #361 (line in Coconut source)
-    return x  #362 (line in Coconut source)
+@_coconut_tco  #374 (line in Coconut source)
+def _convert(x: T.Any, typ: T.Any) -> T.Any:  #374 (line in Coconut source)
+    if typ is None:  #375 (line in Coconut source)
+        return x  #376 (line in Coconut source)
+    if (issubclass)(typ, float) and (isinstance)(x, int) and not (isinstance)(x, bool):  #377 (line in Coconut source)
+        return _coconut_tail_call(float, x)  #378 (line in Coconut source)
+    if (issubclass)(typ, complex) and (isinstance)(x, (int, float)) and not (isinstance)(x, bool):  #379 (line in Coconut source)
+        return _coconut_tail_call(complex, x)  #380 (line in Coconut source)
+    if (issubclass)(typ, _Fraction) and (isinstance)(x, int) and not (isinstance)(x, bool):  #381 (line in Coconut source)
+        return _coconut_tail_call(_Fraction, x)  #382 (line in Coconut source)
+    if (issubclass)(typ, str) and (isinstance)(x, str):  #383 (line in Coconut source)
+        return x  #384 (line in Coconut source)
+    if not (isinstance)(x, typ):  #385 (line in Coconut source)
+        raise ValueError("Prelude.read: no parse (expected " + typ.__name__ + " but got " + repr(x) + ")")  #386 (line in Coconut source)
+    return x  #387 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_convert)  #364 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_convert)  #389 (line in Coconut source)
 
-@_coconut_tco  #365 (line in Coconut source)
-def read(s: str, typ: T.Any=None) -> T.Any:  #365 (line in Coconut source)
+@_coconut_tco  #390 (line in Coconut source)
+def read(s: str, typ: T.Any=None) -> T.Any:  #390 (line in Coconut source)
     """
     read :: Read a => String -> a
     -- read(s) parses s as Haskell syntax (see Read); read(s, T) also
     --  checks that the result is a T, converting numbers if necessary
     --  (e.g. read("1", float) == 1.0)
-    """  #371 (line in Coconut source)
-    parses = [x for x, t in reads(s) if lex(t) == [("", ""),]]  #372 (line in Coconut source)
-    if not parses:  #373 (line in Coconut source)
-        raise ValueError("Prelude.read: no parse")  #374 (line in Coconut source)
-    if len(parses) > 1:  #375 (line in Coconut source)
-        raise ValueError("Prelude.read: ambiguous parse")  #376 (line in Coconut source)
-    return _coconut_tail_call(_convert, parses[0], typ)  #377 (line in Coconut source)
+    """  #396 (line in Coconut source)
+    parses = [x for x, t in reads(s) if lex(t) == [("", ""),]]  #397 (line in Coconut source)
+    if not parses:  #398 (line in Coconut source)
+        raise ValueError("Prelude.read: no parse")  #399 (line in Coconut source)
+    if len(parses) > 1:  #400 (line in Coconut source)
+        raise ValueError("Prelude.read: ambiguous parse")  #401 (line in Coconut source)
+    return _coconut_tail_call(_convert, parses[0], typ)  #402 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(read)  #379 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(read)  #404 (line in Coconut source)
 
-__all__ = ["Read", "ReadS", "lexDigits", "readLitChar", "lexLitChar", "lex", "readsPrec", "reads", "readParen", "readList", "read"]  #380 (line in Coconut source)
+__all__ = ["Read", "ReadS", "lexDigits", "readLitChar", "lexLitChar", "lex", "readsPrec", "reads", "readParen", "readList", "read"]  #405 (line in Coconut source)

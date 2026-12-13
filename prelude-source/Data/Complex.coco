@@ -1,0 +1,88 @@
+"""
+Data.Complex: complex numbers (Python's complex).
+
+Haskell's (:+) constructor is mkComplex here (Coconut operators can't
+contain ':'); complex numbers are shown and read as "re :+ im".
+"""
+
+import cmath as _cmath
+
+
+Complex = complex
+
+
+def mkComplex(re: float, im: float) -> complex =
+    """
+    (:+) :: a -> a -> Complex a
+    """
+    complex(re, im)
+
+
+def realPart(z: complex) -> float =
+    """
+    realPart :: Complex a -> a
+    """
+    z.real
+
+
+def imagPart(z: complex) -> float =
+    """
+    imagPart :: Complex a -> a
+    """
+    z.imag
+
+
+def conjugate(z: complex) -> complex =
+    """
+    conjugate :: Num a => Complex a -> Complex a
+    """
+    z.conjugate()
+
+
+def mkPolar(r: float, theta: float) -> complex =
+    """
+    mkPolar :: Floating a => a -> a -> Complex a
+    """
+    _cmath.rect(r, theta)
+
+
+def cis(theta: float) -> complex =
+    """
+    cis :: Floating a => a -> Complex a
+    """
+    _cmath.rect(1.0, theta)
+
+
+def polar(z: complex) -> (float; float) =
+    """
+    polar :: RealFloat a => Complex a -> (a, a)
+    """
+    _cmath.polar(z)
+
+
+def magnitude(z: complex) -> float =
+    """
+    magnitude :: RealFloat a => Complex a -> a
+    """
+    abs(z)
+
+
+def phase(z: complex) -> float =
+    """
+    phase :: RealFloat a => Complex a -> a
+    """
+    _cmath.phase(z)
+
+
+__all__ = [
+    "Complex",
+    "mkComplex",
+    "realPart",
+    "imagPart",
+    "conjugate",
+    "mkPolar",
+    "cis",
+    "polar",
+    "magnitude",
+    "phase",
+]

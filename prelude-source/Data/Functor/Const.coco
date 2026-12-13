@@ -1,0 +1,46 @@
+"""
+Data.Functor.Const: the constant functor.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.base.newtype import Wrapper
+from prelude.util import deriving
+
+
+data Const(getConst) from Wrapper:
+    """
+    newtype Const a b = Const {getConst :: a}
+    -- fmap ignores the function, and ap mappends the wrapped values
+    --  (so it's an Applicative when the wrapped value is a Monoid)
+    """
+    def __fmap__(self, func: T.Any) -> Const = self
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> Const = Const(mempty)
+
+    def __ap__(self, other: Const) -> Const = Const(mappend(self.getConst, other.getConst))
+
+    def __mappend__(self, other: Const) -> Const = Const(mappend(self.getConst, other.getConst))
+
+    @staticmethod
+    def __mempty__() -> Const = Const(mempty)
+
+    def __toList__(self) -> T.Tuple[()] = ()
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        from prelude.base.classes import pure
+        pure(self)
+
+
+# Const isn't a Monad
+deriving("Read")(Const)
+
+getConst = .getConst
+
+
+__all__ = [
+    "Const",
+    "getConst",
+]

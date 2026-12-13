@@ -143,6 +143,9 @@ def _derive_bounded(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
 #: the constructors that read knows about (see deriving(Read))
 readable_constructors: T.Dict[str, T.Any] = {}
 
+#: infix constructors that read understands, as {operator: (precedence, constructor)}
+readable_infix_constructors: T.Dict[str, T.Tuple[int, T.Any]] = {}
+
 
 def _derive_read(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
     for con in constructors:
@@ -242,6 +245,7 @@ __all__ = [
     "curried",
     "uncurried",
     "readable_constructors",
+    "readable_infix_constructors",
     "deriving",
     "derivingOrd",
     "derivingBoundedEnum",

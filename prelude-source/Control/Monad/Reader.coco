@@ -1,0 +1,92 @@
+"""
+Control.Monad.Reader: the Reader monad.
+
+Reader computations are run by a stack-safe trampoline. Note that plain
+functions are also Reader monads (with the same instances), so
+Reader(f) is mostly useful for readability and for ask/local.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf
+from prelude.base.trampoline import Bind, drive
+
+
+data Reader(action):
+    """
+    newtype Reader r a = Reader {runReader :: r -> a}
+    -- Reader(func) wraps a function from an environment to a result; run
+    --  it with runReader(m, env)
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> Reader = Reader(_ => x)
+
+    def __fmap__(self, func: T.Any) -> Reader =
+        self.__bind__(x => Reader(_ => func(x)))
+
+    def __bind__(self, func: T.Any) -> Reader =
+        Reader(Bind(self, func))
+
+    def __repr__(self) -> str = "<Reader>"
+
+
+_nullReader: Reader = Reader(_ => None)
+
+
+def asReader(m: T.Any) -> Reader =
+    """
+    asReader :: Reader r a -> Reader r a
+    -- resolves placeholders like pure(x) to Reader
+    """
+    m `asTypeOf` _nullReader
+
+
+def _run_step(func: T.Any, env: T.Any) -> (T.Any; T.Any) = (func(env), env)
+
+
+def reader(func: T.Any -> T.Any) -> Reader =
+    """
+    reader :: (r -> a) -> Reader r a
+    """
+    Reader(func)
+
+
+def runReader(m: Reader, env: T.Any) -> T.Any =
+    """
+    runReader :: Reader r a -> r -> a
+    """
+    drive(asReader(m), _run_step, env, asReader)[0]
+
+
+#: ask :: Reader r r
+ask: Reader = Reader(env => env)
+
+
+def asks(func: T.Any -> T.Any) -> Reader =
+    """
+    asks :: (r -> a) -> Reader r a
+    """
+    Reader(func)
+
+
+def local(func: T.Any -> T.Any, m: Reader) -> Reader =
+    """
+    local :: (r -> r) -> Reader r a -> Reader r a
+    -- runs m in an environment modified by func
+    """
+    Reader(env => runReader(m, func(env)))
+
+
+withReader = local
+
+
+__all__ = [
+    "Reader",
+    "asReader",
+    "reader",
+    "runReader",
+    "ask",
+    "asks",
+    "local",
+    "withReader",
+]

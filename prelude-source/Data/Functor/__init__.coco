@@ -1,0 +1,30 @@
+"""
+Data.Functor: the Functor class and functions on Functors.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    \fmap,
+    fmapConst,
+    fmapConstFlipped,
+    fmapFlipped,
+    void,
+)  # NOQA (re-exported)
+
+
+def unzip(xs: T.Any) -> (T.Any; T.Any) =
+    """
+    unzip :: Functor f => f (a, b) -> (f a, f b)
+    """
+    (fmap(.[0], xs), fmap(.[1], xs))
+
+
+__all__ = [
+    "fmap",
+    "fmapConst",
+    "fmapConstFlipped",
+    "fmapFlipped",
+    "void",
+    "unzip",
+]

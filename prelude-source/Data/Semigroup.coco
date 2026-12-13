@@ -1,0 +1,104 @@
+"""
+Data.Semigroup: the Semigroup class and its newtype instances.
+
+Note that, as in Haskell, Data.Semigroup's First and Last differ from
+Data.Monoid's: they wrap plain values rather than Maybes and have no mempty.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    mappend,
+    sconcat,
+    stimes,
+)  # NOQA (re-exported)
+from prelude.Data.Monoid import (
+    Newtype,
+    Sum,
+    Product,
+    Min,
+    Max,
+    Any,
+    All,
+    Endo,
+    Dual,
+    getSum,
+    getProduct,
+    getMin,
+    getMax,
+    getAny,
+    getAll,
+    appEndo,
+    getDual,
+)  # NOQA (re-exported)
+from prelude.util import deriving
+
+
+data First[A](getFirst: A) from Newtype:
+    """
+    newtype First a = First {getFirst :: a}
+    -- the Semigroup that keeps the leftmost value
+    """
+    def __mappend__(self, other: First[A]) -> First[A] = self
+
+
+data Last[A](getLast: A) from Newtype:
+    """
+    newtype Last a = Last {getLast :: a}
+    -- the Semigroup that keeps the rightmost value
+    """
+    def __mappend__(self, other: Last[A]) -> Last[A] = other
+
+
+deriving("Read")(First, Last)
+
+getFirst = .getFirst
+getLast = .getLast
+
+
+def diff(x: T.Any) -> T.Any =
+    """
+    diff :: Semigroup m => m -> Endo m
+    diff = Endo . (<>)
+    """
+    Endo(mappend$(x))
+
+
+def mtimesDefault[A](n: int, x: A) -> A:
+    """
+    mtimesDefault :: (Integral b, Monoid a) => b -> a -> a
+    -- like stimes, but returns mempty for n == 0
+    """
+    if n == 0:
+        from prelude.base.classes import mempty
+        return mempty  # type: ignore
+    return stimes(n, x)
+
+
+__all__ = [
+    "mappend",
+    "sconcat",
+    "stimes",
+    "Sum",
+    "Product",
+    "Min",
+    "Max",
+    "Any",
+    "All",
+    "First",
+    "Last",
+    "Endo",
+    "Dual",
+    "getSum",
+    "getProduct",
+    "getMin",
+    "getMax",
+    "getAny",
+    "getAll",
+    "getFirst",
+    "getLast",
+    "appEndo",
+    "getDual",
+    "diff",
+    "mtimesDefault",
+]

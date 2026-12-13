@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5284cbf0
+# __coconut_hash__ = 0xe64e220e
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from classes.coco by the Coconut compiler; edit that file rather than this one.
@@ -143,905 +143,915 @@ def _is_function(obj: T.Any) -> bool:  #65 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_function)  #69 (line in Coconut source)
 
 @_coconut_tco  #70 (line in Coconut source)
-def rebuild(example: T.Any, items: T.Iterable[T.Any]) -> T.Any:  #70 (line in Coconut source)
-    """Build a container like example (an instance or a type) holding items."""  #71 (line in Coconut source)
-    cls = _type_of(example)  #72 (line in Coconut source)
-    if issubclass(cls, str):  #73 (line in Coconut source)
-        return _coconut_tail_call("".join, items)  #74 (line in Coconut source)
-    if issubclass(cls, bytearray):  #75 (line in Coconut source)
-        return _coconut_tail_call(bytearray, items)  #76 (line in Coconut source)
-    if issubclass(cls, bytes):  #77 (line in Coconut source)
-        return _coconut_tail_call(bytes, items)  #78 (line in Coconut source)
-    if issubclass(cls, range):  #79 (line in Coconut source)
-        return _coconut_tail_call(list, items)  #80 (line in Coconut source)
-    if issubclass(cls, _Mapping):  #81 (line in Coconut source)
-        return _coconut_tail_call(cls, items)  # type: ignore  #82 (line in Coconut source)
-    if issubclass(cls, _Iterator) or not issubclass(cls, _Iterable):  #83 (line in Coconut source)
-        return _coconut_tail_call(iter, tuple(items))  #84 (line in Coconut source)
-    return _coconut_tail_call(makedata, cls, *items, fallback_to_init=True)  #85 (line in Coconut source)
+def _rebuild_string(cls: type, items: T.Tuple[T.Any, ...]) -> T.Any:  #70 (line in Coconut source)
+    """Rebuild a string type, falling back to a list if the items don't fit (as for [Char] in Haskell)."""  #71 (line in Coconut source)
+    if issubclass(cls, str):  #72 (line in Coconut source)
+        return "".join(items) if all(((isinstance)(x, str) and len(x) == 1 for x in items)) else list(items)  #73 (line in Coconut source)
+    if all(((isinstance)(x, int) and 0 <= x < 256 for x in items)):  #74 (line in Coconut source)
+        return bytearray(items) if issubclass(cls, bytearray) else bytes(items)  #75 (line in Coconut source)
+    return _coconut_tail_call(list, items)  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rebuild)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rebuild_string)  #78 (line in Coconut source)
 
-def _no_instance(cls_name: str, example: T.Any) -> T.NoReturn:  #88 (line in Coconut source)
-    raise TypeError("no " + cls_name + " instance for " + repr(_type_of(example)))  #89 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_no_instance)  #91 (line in Coconut source)
-
-@_coconut_tco  #92 (line in Coconut source)
-def pure_as(x: T.Any, example: T.Any) -> T.Any:  #92 (line in Coconut source)
-    """Implementation of pure(x) at the type of example."""  #93 (line in Coconut source)
-    if (hasattr)(example, "__pure__"):  #94 (line in Coconut source)
-        return _coconut_tail_call(example.__pure__, x)  #95 (line in Coconut source)
-    if _is_function(example) and not (isinstance)(example, type):  #96 (line in Coconut source)
-        return _coconut_tail_call(const, x)  #97 (line in Coconut source)
-    if (isinstance)(example, _Iterable) or (issubclass)(_type_of(example), _Iterable):  #98 (line in Coconut source)
-        return _coconut_tail_call(rebuild, example, (x,))  #99 (line in Coconut source)
-    _no_instance("Applicative", example)  #100 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def rebuild(example: T.Any, items: T.Iterable[T.Any]) -> T.Any:  #79 (line in Coconut source)
+    """Build a container like example (an instance or a type) holding items."""  #80 (line in Coconut source)
+    cls = _type_of(example)  #81 (line in Coconut source)
+    if issubclass(cls, (str, bytes, bytearray)):  #82 (line in Coconut source)
+        return _coconut_tail_call(_rebuild_string, cls, tuple(items))  #83 (line in Coconut source)
+    if issubclass(cls, range):  #84 (line in Coconut source)
+        return _coconut_tail_call(list, items)  #85 (line in Coconut source)
+    if issubclass(cls, _Mapping):  #86 (line in Coconut source)
+        return _coconut_tail_call(cls, items)  # type: ignore  #87 (line in Coconut source)
+    if issubclass(cls, _Iterator) or not issubclass(cls, _Iterable):  #88 (line in Coconut source)
+        return _coconut_tail_call(iter, tuple(items))  #89 (line in Coconut source)
+    return _coconut_tail_call(makedata, cls, *items, fallback_to_init=True)  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pure_as)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rebuild)  #92 (line in Coconut source)
 
-@_coconut_tco  #103 (line in Coconut source)
-def fail_as(msg: str, example: T.Any) -> T.Any:  #103 (line in Coconut source)
-    """Implementation of fail(msg) at the type of example."""  #104 (line in Coconut source)
-    if (hasattr)(example, "__fail__"):  #105 (line in Coconut source)
-        return _coconut_tail_call(example.__fail__, msg)  #106 (line in Coconut source)
-    if (isinstance)(example, _Iterable) or (issubclass)(_type_of(example), _Iterable):  #107 (line in Coconut source)
-        return _coconut_tail_call(rebuild, example, ())  #108 (line in Coconut source)
-    raise ValueError(msg)  #109 (line in Coconut source)
+def _no_instance(cls_name: str, example: T.Any) -> T.NoReturn:  #93 (line in Coconut source)
+    raise TypeError("no " + cls_name + " instance for " + repr(_type_of(example)))  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fail_as)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_no_instance)  #96 (line in Coconut source)
 
-@_coconut_tco  #112 (line in Coconut source)
-def mempty_as(example: T.Any) -> T.Any:  #112 (line in Coconut source)
-    """Implementation of mempty at the type of example."""  #113 (line in Coconut source)
-    if (hasattr)(example, "__mempty__"):  #114 (line in Coconut source)
-        return _coconut_tail_call(example.__mempty__)  #115 (line in Coconut source)
-    if example is None or example is type(None):  #116 (line in Coconut source)
-        return None  #117 (line in Coconut source)
-    if _is_plain_tuple(example) and not (isinstance)(example, type):  #118 (line in Coconut source)
-        return _coconut_tail_call(tuple, (mempty_as(x) for x in example))  #119 (line in Coconut source)
-    if _is_function(example) and not (isinstance)(example, type):  #120 (line in Coconut source)
-        return _coconut_tail_call(const, mempty)  #121 (line in Coconut source)
-    if issubclass(_type_of(example), (bool, int, float, complex)):  #122 (line in Coconut source)
-        raise TypeError("numbers have multiple Monoid instances; use Sum, Product, Min, Max, Any, or All from prelude.Data.Monoid")  #123 (line in Coconut source)
-    if (isinstance)(example, _Iterable) or (issubclass)(_type_of(example), _Iterable):  #126 (line in Coconut source)
-        return _coconut_tail_call(rebuild, example, ())  #127 (line in Coconut source)
-    _no_instance("Monoid", example)  #128 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def pure_as(x: T.Any, example: T.Any) -> T.Any:  #97 (line in Coconut source)
+    """Implementation of pure(x) at the type of example."""  #98 (line in Coconut source)
+    if (hasattr)(example, "__pure__"):  #99 (line in Coconut source)
+        return _coconut_tail_call(example.__pure__, x)  #100 (line in Coconut source)
+    if _is_function(example) and not (isinstance)(example, type):  #101 (line in Coconut source)
+        return _coconut_tail_call(const, x)  #102 (line in Coconut source)
+    if (isinstance)(example, _Iterable) or (issubclass)(_type_of(example), _Iterable):  #103 (line in Coconut source)
+        return _coconut_tail_call(rebuild, example, (x,))  #104 (line in Coconut source)
+    _no_instance("Applicative", example)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mempty_as)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pure_as)  #107 (line in Coconut source)
 
-@_coconut_tco  #131 (line in Coconut source)
-def empty_as(example: T.Any) -> T.Any:  #131 (line in Coconut source)
-    """Implementation of empty (the Alternative identity) at the type of example."""  #132 (line in Coconut source)
-    if (hasattr)(example, "__empty__"):  #133 (line in Coconut source)
-        return _coconut_tail_call(example.__empty__)  #134 (line in Coconut source)
-    if (isinstance)(example, _Iterable) or (issubclass)(_type_of(example), _Iterable):  #135 (line in Coconut source)
-        return _coconut_tail_call(rebuild, example, ())  #136 (line in Coconut source)
-    _no_instance("Alternative", example)  #137 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def fail_as(msg: str, example: T.Any) -> T.Any:  #108 (line in Coconut source)
+    """Implementation of fail(msg) at the type of example."""  #109 (line in Coconut source)
+    if (hasattr)(example, "__fail__"):  #110 (line in Coconut source)
+        return _coconut_tail_call(example.__fail__, msg)  #111 (line in Coconut source)
+    if (isinstance)(example, _Iterable) or (issubclass)(_type_of(example), _Iterable):  #112 (line in Coconut source)
+        return _coconut_tail_call(rebuild, example, ())  #113 (line in Coconut source)
+    raise ValueError(msg)  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(empty_as)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fail_as)  #116 (line in Coconut source)
 
-class Pure(_coconut.collections.namedtuple("Pure", ('val',)), Polymorphic):  #140 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def mempty_as(example: T.Any) -> T.Any:  #117 (line in Coconut source)
+    """Implementation of mempty at the type of example."""  #118 (line in Coconut source)
+    if (hasattr)(example, "__mempty__"):  #119 (line in Coconut source)
+        return _coconut_tail_call(example.__mempty__)  #120 (line in Coconut source)
+    if example is None or example is type(None):  #121 (line in Coconut source)
+        return None  #122 (line in Coconut source)
+    if _is_plain_tuple(example) and not (isinstance)(example, type):  #123 (line in Coconut source)
+        return _coconut_tail_call(tuple, (mempty_as(x) for x in example))  #124 (line in Coconut source)
+    if _is_function(example) and not (isinstance)(example, type):  #125 (line in Coconut source)
+        return _coconut_tail_call(const, mempty)  #126 (line in Coconut source)
+    if issubclass(_type_of(example), (bool, int, float, complex)):  #127 (line in Coconut source)
+        raise TypeError("numbers have multiple Monoid instances; use Sum, Product, Min, Max, Any, or All from prelude.Data.Monoid")  #128 (line in Coconut source)
+    if (isinstance)(example, _Iterable) or (issubclass)(_type_of(example), _Iterable):  #131 (line in Coconut source)
+        return _coconut_tail_call(rebuild, example, ())  #132 (line in Coconut source)
+    _no_instance("Monoid", example)  #133 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mempty_as)  #135 (line in Coconut source)
+
+@_coconut_tco  #136 (line in Coconut source)
+def empty_as(example: T.Any) -> T.Any:  #136 (line in Coconut source)
+    """Implementation of empty (the Alternative identity) at the type of example."""  #137 (line in Coconut source)
+    if (hasattr)(example, "__empty__"):  #138 (line in Coconut source)
+        return _coconut_tail_call(example.__empty__)  #139 (line in Coconut source)
+    if (isinstance)(example, _Iterable) or (issubclass)(_type_of(example), _Iterable):  #140 (line in Coconut source)
+        return _coconut_tail_call(rebuild, example, ())  #141 (line in Coconut source)
+    _no_instance("Alternative", example)  #142 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(empty_as)  #144 (line in Coconut source)
+
+class Pure(_coconut.collections.namedtuple("Pure", ('val',)), Polymorphic):  #145 (line in Coconut source)
     """
     pure(x) before it knows what Applicative it's in;
     resolved using the __pure__ method (see asTypeOf)
-    """  #144 (line in Coconut source)
+    """  #149 (line in Coconut source)
 
-    __slots__ = ()  #140 (line in Coconut source)
-    _coconut_is_data = True  #140 (line in Coconut source)
-    __match_args__ = ('val',)  #140 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #140 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #140 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #140 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #140 (line in Coconut source)
-    def __eq__(self, other):  #140 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #140 (line in Coconut source)
-    def __hash__(self):  #140 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #140 (line in Coconut source)
+    __slots__ = ()  #145 (line in Coconut source)
+    _coconut_is_data = True  #145 (line in Coconut source)
+    __match_args__ = ('val',)  #145 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #145 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #145 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #145 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #145 (line in Coconut source)
+    def __eq__(self, other):  #145 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #145 (line in Coconut source)
+    def __hash__(self):  #145 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #145 (line in Coconut source)
 
-    @_coconut_tco  #146 (line in Coconut source)
-    def resolve_as(self, example: T.Any) -> T.Any:  #146 (line in Coconut source)
-        return _coconut_tail_call(pure_as, self.val, example)  #147 (line in Coconut source)
-
-
-    @_coconut_tco  #149 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> T.Any:  #149 (line in Coconut source)
-        return _coconut_tail_call(Pure, func(self.val))  #150 (line in Coconut source)
+    @_coconut_tco  #151 (line in Coconut source)
+    def resolve_as(self, example: T.Any) -> T.Any:  #151 (line in Coconut source)
+        return _coconut_tail_call(pure_as, self.val, example)  #152 (line in Coconut source)
 
 
-    @_coconut_tco  #152 (line in Coconut source)
-    def __bind__(self, func: T.Any) -> T.Any:  #152 (line in Coconut source)
-        return _coconut_tail_call(func, self.val)  #153 (line in Coconut source)
+    @_coconut_tco  #154 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> T.Any:  #154 (line in Coconut source)
+        return _coconut_tail_call(Pure, func(self.val))  #155 (line in Coconut source)
 
 
-    def __call__(self, *args: T.Any, **kwargs: T.Any) -> T.Any:  #155 (line in Coconut source)
-        """pure in the function (reader) Applicative ignores its argument"""  #156 (line in Coconut source)
-        return self.val  #157 (line in Coconut source)
+    @_coconut_tco  #157 (line in Coconut source)
+    def __bind__(self, func: T.Any) -> T.Any:  #157 (line in Coconut source)
+        return _coconut_tail_call(func, self.val)  #158 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #159 (line in Coconut source)
-        return "pure(" + repr(self.val) + ")"  #160 (line in Coconut source)
+    def __call__(self, *args: T.Any, **kwargs: T.Any) -> T.Any:  #160 (line in Coconut source)
+        """pure in the function (reader) Applicative ignores its argument"""  #161 (line in Coconut source)
+        return self.val  #162 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #164 (line in Coconut source)
+        return "pure(" + repr(self.val) + ")"  #165 (line in Coconut source)
 
 
 
-class Fail(_coconut.collections.namedtuple("Fail", ('msg',)), Polymorphic):  #163 (line in Coconut source)
+class Fail(_coconut.collections.namedtuple("Fail", ('msg',)), Polymorphic):  #168 (line in Coconut source)
     """
     fail(msg) before it knows what MonadFail it's in;
     resolved using the __fail__ method (see asTypeOf)
-    """  #167 (line in Coconut source)
+    """  #172 (line in Coconut source)
 
-    __slots__ = ()  #163 (line in Coconut source)
-    _coconut_is_data = True  #163 (line in Coconut source)
-    __match_args__ = ('msg',)  #163 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #163 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #163 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #163 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #163 (line in Coconut source)
-    def __eq__(self, other):  #163 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #163 (line in Coconut source)
-    def __hash__(self):  #163 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #163 (line in Coconut source)
+    __slots__ = ()  #168 (line in Coconut source)
+    _coconut_is_data = True  #168 (line in Coconut source)
+    __match_args__ = ('msg',)  #168 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #168 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #168 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #168 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #168 (line in Coconut source)
+    def __eq__(self, other):  #168 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #168 (line in Coconut source)
+    def __hash__(self):  #168 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #168 (line in Coconut source)
 
-    @_coconut_tco  #169 (line in Coconut source)
-    def resolve_as(self, example: T.Any) -> T.Any:  #169 (line in Coconut source)
-        return _coconut_tail_call(fail_as, self.msg, example)  #170 (line in Coconut source)
-
-
-    def __bool__(self) -> bool:  #172 (line in Coconut source)
-        return False  #172 (line in Coconut source)
+    @_coconut_tco  #174 (line in Coconut source)
+    def resolve_as(self, example: T.Any) -> T.Any:  #174 (line in Coconut source)
+        return _coconut_tail_call(fail_as, self.msg, example)  #175 (line in Coconut source)
 
 
-    def __fmap__(self, func: T.Any) -> T.Any:  #174 (line in Coconut source)
-        return self  #174 (line in Coconut source)
+    def __bool__(self) -> bool:  #177 (line in Coconut source)
+        return False  #177 (line in Coconut source)
 
 
-    def __bind__(self, func: T.Any) -> T.Any:  #176 (line in Coconut source)
-        return self  #176 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> T.Any:  #179 (line in Coconut source)
+        return self  #179 (line in Coconut source)
 
 
-    def __toList__(self) -> T.Iterable[T.Any]:  #178 (line in Coconut source)
-        return ()  #178 (line in Coconut source)
+    def __bind__(self, func: T.Any) -> T.Any:  #181 (line in Coconut source)
+        return self  #181 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #180 (line in Coconut source)
-        return "fail(" + repr(self.msg) + ")"  #181 (line in Coconut source)
+    def __toList__(self) -> T.Iterable[T.Any]:  #183 (line in Coconut source)
+        return ()  #183 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #185 (line in Coconut source)
+        return "fail(" + repr(self.msg) + ")"  #186 (line in Coconut source)
 
 
 
-class Mempty(_coconut.collections.namedtuple("Mempty", ()), Polymorphic):  #184 (line in Coconut source)
+class Mempty(_coconut.collections.namedtuple("Mempty", ()), Polymorphic):  #189 (line in Coconut source)
     """
     mempty before it knows what Monoid it's in;
     resolved using the __mempty__ method (see asTypeOf)
-    """  #188 (line in Coconut source)
+    """  #193 (line in Coconut source)
 
-    __slots__ = ()  #184 (line in Coconut source)
-    _coconut_is_data = True  #184 (line in Coconut source)
-    __match_args__ = ()  #184 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #184 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #184 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #184 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #184 (line in Coconut source)
-    def __eq__(self, other):  #184 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #184 (line in Coconut source)
-    def __hash__(self):  #184 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #184 (line in Coconut source)
+    __slots__ = ()  #189 (line in Coconut source)
+    _coconut_is_data = True  #189 (line in Coconut source)
+    __match_args__ = ()  #189 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #189 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #189 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #189 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #189 (line in Coconut source)
+    def __eq__(self, other):  #189 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #189 (line in Coconut source)
+    def __hash__(self):  #189 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #189 (line in Coconut source)
 
-    @_coconut_tco  #190 (line in Coconut source)
-    def resolve_as(self, example: T.Any) -> T.Any:  #190 (line in Coconut source)
-        return _coconut_tail_call(mempty_as, example)  #191 (line in Coconut source)
-
-
-    def __mappend__(self, other: T.Any) -> T.Any:  #193 (line in Coconut source)
-        return other  #193 (line in Coconut source)
+    @_coconut_tco  #195 (line in Coconut source)
+    def resolve_as(self, example: T.Any) -> T.Any:  #195 (line in Coconut source)
+        return _coconut_tail_call(mempty_as, example)  #196 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #195 (line in Coconut source)
-        return "mempty"  #195 (line in Coconut source)
+    def __mappend__(self, other: T.Any) -> T.Any:  #198 (line in Coconut source)
+        return other  #198 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #200 (line in Coconut source)
+        return "mempty"  #200 (line in Coconut source)
 
 
 
-class Empty(_coconut.collections.namedtuple("Empty", ()), Polymorphic):  #198 (line in Coconut source)
+class Empty(_coconut.collections.namedtuple("Empty", ()), Polymorphic):  #203 (line in Coconut source)
     """
     empty before it knows what Alternative it's in;
     resolved using the __empty__ method (see asTypeOf)
-    """  #202 (line in Coconut source)
+    """  #207 (line in Coconut source)
 
-    __slots__ = ()  #198 (line in Coconut source)
-    _coconut_is_data = True  #198 (line in Coconut source)
-    __match_args__ = ()  #198 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #198 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #198 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #198 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #198 (line in Coconut source)
-    def __eq__(self, other):  #198 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #198 (line in Coconut source)
-    def __hash__(self):  #198 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #198 (line in Coconut source)
+    __slots__ = ()  #203 (line in Coconut source)
+    _coconut_is_data = True  #203 (line in Coconut source)
+    __match_args__ = ()  #203 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #203 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #203 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #203 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #203 (line in Coconut source)
+    def __eq__(self, other):  #203 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #203 (line in Coconut source)
+    def __hash__(self):  #203 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #203 (line in Coconut source)
 
-    @_coconut_tco  #204 (line in Coconut source)
-    def resolve_as(self, example: T.Any) -> T.Any:  #204 (line in Coconut source)
-        return _coconut_tail_call(empty_as, example)  #205 (line in Coconut source)
-
-
-    def __fmap__(self, func: T.Any) -> T.Any:  #207 (line in Coconut source)
-        return self  #207 (line in Coconut source)
+    @_coconut_tco  #209 (line in Coconut source)
+    def resolve_as(self, example: T.Any) -> T.Any:  #209 (line in Coconut source)
+        return _coconut_tail_call(empty_as, example)  #210 (line in Coconut source)
 
 
-    def __bind__(self, func: T.Any) -> T.Any:  #209 (line in Coconut source)
-        return self  #209 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> T.Any:  #212 (line in Coconut source)
+        return self  #212 (line in Coconut source)
 
 
-    def __alt__(self, other: T.Any) -> T.Any:  #211 (line in Coconut source)
-        return other  #211 (line in Coconut source)
+    def __bind__(self, func: T.Any) -> T.Any:  #214 (line in Coconut source)
+        return self  #214 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #213 (line in Coconut source)
-        return "empty"  #213 (line in Coconut source)
+    def __alt__(self, other: T.Any) -> T.Any:  #216 (line in Coconut source)
+        return other  #216 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #218 (line in Coconut source)
+        return "empty"  #218 (line in Coconut source)
 
 
 #: mempty :: Monoid a => a
 
-mempty: T.Any = Mempty()  #217 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #217 (line in Coconut source)
+mempty: T.Any = Mempty()  #222 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #222 (line in Coconut source)
 
 #: empty :: Alternative f => f a
-empty: T.Any = Empty()  #220 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #220 (line in Coconut source)
+empty: T.Any = Empty()  #225 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #225 (line in Coconut source)
 
 
-@_coconut_tco  #223 (line in Coconut source)
-def pure(x: T.Any) -> T.Any:  #223 (line in Coconut source)
+@_coconut_tco  #228 (line in Coconut source)
+def pure(x: T.Any) -> T.Any:  #228 (line in Coconut source)
     """
     pure :: Applicative f => a -> f a
     -- pure is overridden by the __pure__ method;
     --  until it meets a value of a concrete Applicative,
     --  pure(x) is a placeholder that acts like any Applicative
-    """  #229 (line in Coconut source)
-    return _coconut_tail_call(Pure, x)  #230 (line in Coconut source)
+    """  #234 (line in Coconut source)
+    return _coconut_tail_call(Pure, x)  #235 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pure)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pure)  #237 (line in Coconut source)
 
-return_ = pure  #233 (line in Coconut source)
+return_ = pure  #238 (line in Coconut source)
 
 
-@_coconut_tco  #236 (line in Coconut source)
-def fail(msg: str) -> T.Any:  #236 (line in Coconut source)
+@_coconut_tco  #241 (line in Coconut source)
+def fail(msg: str) -> T.Any:  #241 (line in Coconut source)
     """
     fail :: MonadFail m => String -> m a
     -- fail is overridden by the __fail__ method
-    """  #240 (line in Coconut source)
-    return _coconut_tail_call(Fail, msg)  #241 (line in Coconut source)
+    """  #245 (line in Coconut source)
+    return _coconut_tail_call(Fail, msg)  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fail)  #243 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fail)  #248 (line in Coconut source)
 
-_RESOLUTION_LIMIT = 8  #244 (line in Coconut source)
-
-
-@_coconut_tco  #247 (line in Coconut source)
-def _resolve(x: T.Any, y: T.Any, depth: int=0) -> T.Any:  #247 (line in Coconut source)
-    def _coconut_mock_0(x, y, depth=_coconut_sentinel):  # type: (...) -> _coconut.typing.Any  #248 (line in Coconut source)
-        if depth is _coconut_sentinel: depth = _coconut_recursive_func_11._coconut_tco_func.__defaults__[0]  # type: ignore  #248 (line in Coconut source)
-        return (x, y, depth,)  #248 (line in Coconut source)
-    while True:  #248 (line in Coconut source)
-        if depth < _RESOLUTION_LIMIT and (isinstance)(x, Polymorphic) and not (isinstance)(y, Polymorphic):  #248 (line in Coconut source)
-            try:  #249 (line in Coconut source)
-                _coconut_tre_check_0 = _resolve is _coconut_recursive_func_11  #249 (line in Coconut source)
-            except _coconut.NameError:  #249 (line in Coconut source)
-                _coconut_tre_check_0 = False  #249 (line in Coconut source)
-            if _coconut_tre_check_0:  #249 (line in Coconut source)
-                (x, y, depth,) = _coconut_mock_0(x.resolve_as(y), y, depth + 1)  #249 (line in Coconut source)
-                continue  #249 (line in Coconut source)
-            else:  #249 (line in Coconut source)
-                return _coconut_tail_call(_resolve, x.resolve_as(y), y, depth + 1)  #249 (line in Coconut source)
-
-        return x  #250 (line in Coconut source)
-        return None  #251 (line in Coconut source)
+_RESOLUTION_LIMIT = 8  #249 (line in Coconut source)
 
 
-_coconut_recursive_func_11 = _resolve  #251 (line in Coconut source)
+@_coconut_tco  #252 (line in Coconut source)
+def _resolve(x: T.Any, y: T.Any, depth: int=0) -> T.Any:  #252 (line in Coconut source)
+    def _coconut_mock_0(x, y, depth=_coconut_sentinel):  # type: (...) -> _coconut.typing.Any  #253 (line in Coconut source)
+        if depth is _coconut_sentinel: depth = _coconut_recursive_func_12._coconut_tco_func.__defaults__[0]  # type: ignore  #253 (line in Coconut source)
+        return (x, y, depth,)  #253 (line in Coconut source)
+    while True:  #253 (line in Coconut source)
+        if depth < _RESOLUTION_LIMIT and (isinstance)(x, Polymorphic) and not (isinstance)(y, Polymorphic):  #253 (line in Coconut source)
+            try:  #254 (line in Coconut source)
+                _coconut_tre_check_0 = _resolve is _coconut_recursive_func_12  #254 (line in Coconut source)
+            except _coconut.NameError:  #254 (line in Coconut source)
+                _coconut_tre_check_0 = False  #254 (line in Coconut source)
+            if _coconut_tre_check_0:  #254 (line in Coconut source)
+                (x, y, depth,) = _coconut_mock_0(x.resolve_as(y), y, depth + 1)  #254 (line in Coconut source)
+                continue  #254 (line in Coconut source)
+            else:  #254 (line in Coconut source)
+                return _coconut_tail_call(_resolve, x.resolve_as(y), y, depth + 1)  #254 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resolve)  #252 (line in Coconut source)
+        return x  #255 (line in Coconut source)
+        return None  #256 (line in Coconut source)
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #253 (line in Coconut source)
 
-@_coconut_tco  #253 (line in Coconut source)
-def asTypeOf(x: _coconut_typevar_A_0, y: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #253 (line in Coconut source)
+_coconut_recursive_func_12 = _resolve  #256 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resolve)  #257 (line in Coconut source)
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #258 (line in Coconut source)
+
+@_coconut_tco  #258 (line in Coconut source)
+def asTypeOf(x: _coconut_typevar_A_0, y: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #258 (line in Coconut source)
     """
     asTypeOf :: a -> a -> a
     -- asTypeOf(x, y) is x, but with the placeholders pure(...), fail(...),
     --  mempty, and empty resolved to the type of y
-    """  #258 (line in Coconut source)
-    return _coconut_tail_call(_resolve, x, y)  #259 (line in Coconut source)
+    """  #263 (line in Coconut source)
+    return _coconut_tail_call(_resolve, x, y)  #264 (line in Coconut source)
 
 
 # Functor:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asTypeOf)  #264 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asTypeOf)  #269 (line in Coconut source)
 
-_coconut_typevar_F_0 = _coconut.typing.TypeVar("_coconut_typevar_F_0", infer_variance=True)  #265 (line in Coconut source)
-_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #265 (line in Coconut source)
-class SupportsFmap(T.Protocol, _coconut.typing.Generic[_coconut_typevar_F_0, _coconut_typevar_R_0]):  #265 (line in Coconut source)
-    """Anything with an __fmap__ method."""  #266 (line in Coconut source)
-    def __fmap__(self, func: _coconut_typevar_F_0) -> _coconut_typevar_R_0:  #267 (line in Coconut source)
-        return bot  #267 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #269 (line in Coconut source)
-def _fmap(func: T.Any, obj: T.Any) -> T.Any:  #270 (line in Coconut source)
-    return (_coconut_forward_compose(obj, func) if not (hasattr)(obj, "__fmap__") and _is_function(obj) else _builtin_fmap(func, obj))  #270 (line in Coconut source)
+_coconut_typevar_F_0 = _coconut.typing.TypeVar("_coconut_typevar_F_0", infer_variance=True)  #270 (line in Coconut source)
+_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #270 (line in Coconut source)
+class SupportsFmap(T.Protocol, _coconut.typing.Generic[_coconut_typevar_F_0, _coconut_typevar_R_0]):  #270 (line in Coconut source)
+    """Anything with an __fmap__ method."""  #271 (line in Coconut source)
+    def __fmap__(self, func: _coconut_typevar_F_0) -> _coconut_typevar_R_0:  #272 (line in Coconut source)
+        return bot  #272 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fmap)  #275 (line in Coconut source)
 
-if TYPE_CHECKING:  #276 (line in Coconut source)
-    _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #276 (line in Coconut source)
-    _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #276 (line in Coconut source)
-    _coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #276 (line in Coconut source)
-    @_coconut.typing.overload  #276 (line in Coconut source)
-    @_coconut_tco  #276 (line in Coconut source)
-    def fmap(func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0], obj: SupportsFmap[_coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0], _coconut_typevar_R_1]) -> _coconut_typevar_R_1:  #276 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #274 (line in Coconut source)
+def _fmap(func: T.Any, obj: T.Any) -> T.Any:  #275 (line in Coconut source)
+    return (_coconut_forward_compose(obj, func) if not (hasattr)(obj, "__fmap__") and _is_function(obj) else rebuild(obj, map(func, obj)) if (isinstance)(obj, (str, bytes, bytearray)) else rebuild(obj, ((k, func(v)) for k, v in obj.items())) if (isinstance)(obj, _Mapping) and not (hasattr)(obj, "__fmap__") else _builtin_fmap(func, obj))  #275 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fmap)  #284 (line in Coconut source)
+
+if TYPE_CHECKING:  #285 (line in Coconut source)
+    _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #285 (line in Coconut source)
+    _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #285 (line in Coconut source)
+    _coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #285 (line in Coconut source)
+    _coconut_typevar_F_1 = _coconut.typing.TypeVar("_coconut_typevar_F_1", infer_variance=True)  #285 (line in Coconut source)
+    @_coconut.typing.overload  #285 (line in Coconut source)
+    @_coconut_tco  #285 (line in Coconut source)
+    def fmap(func: _coconut_typevar_F_1, obj: SupportsFmap[_coconut_typevar_F_1, _coconut_typevar_R_1]) -> _coconut_typevar_R_1:  #285 (line in Coconut source)
         """
     fmap :: Functor f => (a -> b) -> f a -> f b
     -- fmap is overridden by the __fmap__ method; it extends Coconut's
     --  built-in fmap with the function instance, where fmap is composition
-    """  #276 (line in Coconut source)
+    """  #285 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #276 (line in Coconut source)
-    @_coconut.typing.overload  #276 (line in Coconut source)
-    @_coconut_tco  #276 (line in Coconut source)
-    def fmap(func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0], obj: _coconut.typing.Sequence[_coconut_typevar_A_1]) -> _coconut.typing.Sequence[_coconut_typevar_B_0]:  #276 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #285 (line in Coconut source)
+    @_coconut.typing.overload  #285 (line in Coconut source)
+    @_coconut_tco  #285 (line in Coconut source)
+    def fmap(func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0], obj: _coconut.typing.Sequence[_coconut_typevar_A_1]) -> _coconut.typing.Sequence[_coconut_typevar_B_0]:  #285 (line in Coconut source)
         """
     fmap :: Functor f => (a -> b) -> f a -> f b
     -- fmap is overridden by the __fmap__ method; it extends Coconut's
     --  built-in fmap with the function instance, where fmap is composition
-    """  #276 (line in Coconut source)
+    """  #285 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #276 (line in Coconut source)
-    @_coconut.typing.overload  #276 (line in Coconut source)
-    @_coconut_tco  #276 (line in Coconut source)
-    def fmap(func: _coconut.typing.Callable[[str], str], obj: str) -> str:  #276 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #285 (line in Coconut source)
+    @_coconut.typing.overload  #285 (line in Coconut source)
+    @_coconut_tco  #285 (line in Coconut source)
+    def fmap(func: _coconut.typing.Callable[[str], str], obj: str) -> str:  #285 (line in Coconut source)
         """
     fmap :: Functor f => (a -> b) -> f a -> f b
     -- fmap is overridden by the __fmap__ method; it extends Coconut's
     --  built-in fmap with the function instance, where fmap is composition
-    """  #276 (line in Coconut source)
+    """  #285 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #276 (line in Coconut source)
-    @_coconut.typing.overload  #276 (line in Coconut source)
-    @_coconut_tco  #276 (line in Coconut source)
-    def fmap(func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0], obj: T.Tuple[_coconut_typevar_A_1, ...]) -> T.Tuple[_coconut_typevar_B_0, ...]:  #276 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #285 (line in Coconut source)
+    @_coconut.typing.overload  #285 (line in Coconut source)
+    @_coconut_tco  #285 (line in Coconut source)
+    def fmap(func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0], obj: T.Tuple[_coconut_typevar_A_1, ...]) -> T.Tuple[_coconut_typevar_B_0, ...]:  #285 (line in Coconut source)
         """
     fmap :: Functor f => (a -> b) -> f a -> f b
     -- fmap is overridden by the __fmap__ method; it extends Coconut's
     --  built-in fmap with the function instance, where fmap is composition
-    """  #276 (line in Coconut source)
+    """  #285 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #276 (line in Coconut source)
-    @_coconut.typing.overload  #276 (line in Coconut source)
-    @_coconut_tco  #276 (line in Coconut source)
-    def fmap(func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0], obj: _coconut.typing.Iterable[_coconut_typevar_A_1]) -> _coconut.typing.Iterable[_coconut_typevar_B_0]:  #276 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #285 (line in Coconut source)
+    @_coconut.typing.overload  #285 (line in Coconut source)
+    @_coconut_tco  #285 (line in Coconut source)
+    def fmap(func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0], obj: _coconut.typing.Iterable[_coconut_typevar_A_1]) -> _coconut.typing.Iterable[_coconut_typevar_B_0]:  #285 (line in Coconut source)
         """
     fmap :: Functor f => (a -> b) -> f a -> f b
     -- fmap is overridden by the __fmap__ method; it extends Coconut's
     --  built-in fmap with the function instance, where fmap is composition
-    """  #276 (line in Coconut source)
+    """  #285 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #276 (line in Coconut source)
-    @_coconut.typing.overload  #276 (line in Coconut source)
-    @_coconut_tco  #276 (line in Coconut source)
-    def fmap(func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0], obj: _coconut.typing.Callable[..., _coconut_typevar_A_1]) -> _coconut.typing.Callable[..., _coconut_typevar_B_0]:  #276 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #285 (line in Coconut source)
+    @_coconut.typing.overload  #285 (line in Coconut source)
+    @_coconut_tco  #285 (line in Coconut source)
+    def fmap(func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0], obj: _coconut.typing.Callable[..., _coconut_typevar_A_1]) -> _coconut.typing.Callable[..., _coconut_typevar_B_0]:  #285 (line in Coconut source)
         """
     fmap :: Functor f => (a -> b) -> f a -> f b
     -- fmap is overridden by the __fmap__ method; it extends Coconut's
     --  built-in fmap with the function instance, where fmap is composition
-    """  #276 (line in Coconut source)
+    """  #285 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #276 (line in Coconut source)
-    @_coconut.typing.overload  #276 (line in Coconut source)
-    @_coconut_tco  #276 (line in Coconut source)
-    def fmap(func: T.Any, obj: T.Any) -> T.Any:  #276 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #285 (line in Coconut source)
+    @_coconut.typing.overload  #285 (line in Coconut source)
+    @_coconut_tco  #285 (line in Coconut source)
+    def fmap(func: T.Any, obj: T.Any) -> T.Any:  #285 (line in Coconut source)
         """
     fmap :: Functor f => (a -> b) -> f a -> f b
     -- fmap is overridden by the __fmap__ method; it extends Coconut's
     --  built-in fmap with the function instance, where fmap is composition
-    """  #276 (line in Coconut source)
+    """  #285 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #276 (line in Coconut source)
-    @_coconut_tco  #276 (line in Coconut source)
-    def fmap(*_coconut_args, **_coconut_kwargs):  #276 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #285 (line in Coconut source)
+    @_coconut_tco  #285 (line in Coconut source)
+    def fmap(*_coconut_args, **_coconut_kwargs):  #285 (line in Coconut source)
         """
     fmap :: Functor f => (a -> b) -> f a -> f b
     -- fmap is overridden by the __fmap__ method; it extends Coconut's
     --  built-in fmap with the function instance, where fmap is composition
-    """  #276 (line in Coconut source)
+    """  #285 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #276 (line in Coconut source)
-else:  #276 (line in Coconut source)
-    @_coconut_tco  #276 (line in Coconut source)
-    @_coconut_mark_as_match  #281 (line in Coconut source)
-    def fmap(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #276 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #285 (line in Coconut source)
+else:  #285 (line in Coconut source)
+    @_coconut_tco  #285 (line in Coconut source)
+    @_coconut_mark_as_match  #290 (line in Coconut source)
+    def fmap(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #285 (line in Coconut source)
         """
     fmap :: Functor f => (a -> b) -> f a -> f b
     -- fmap is overridden by the __fmap__ method; it extends Coconut's
     --  built-in fmap with the function instance, where fmap is composition
-    """  #276 (line in Coconut source)
+    """  #285 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #276 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #276 (line in Coconut source)
-        if _coconut_match_first_arg is not _coconut_sentinel:  #276 (line in Coconut source)
-            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #276 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #276 (line in Coconut source)
-        if not _coconut_match_check_0:  #289 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #289 (line in Coconut source)
-            _coconut_match_set_name_func = _coconut_sentinel  #289 (line in Coconut source)
-            _coconut_match_set_name_obj = _coconut_sentinel  #289 (line in Coconut source)
-            if TYPE_CHECKING:  #289 (line in Coconut source)
-                func = _coconut_sentinel  #289 (line in Coconut source)
-                obj = _coconut_sentinel  #289 (line in Coconut source)
-            if (_coconut.len(_coconut_match_args) <= 2) and (_coconut.sum((_coconut.len(_coconut_match_args) > 0, "func" in _coconut_match_kwargs)) == 1) and (_coconut.sum((_coconut.len(_coconut_match_args) > 1, "obj" in _coconut_match_kwargs)) == 1):  #289 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("func")  #289 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("obj")  #289 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_0  #289 (line in Coconut source)
-                _coconut_match_set_name_obj = _coconut_match_temp_1  #289 (line in Coconut source)
-                if not _coconut_match_kwargs:  #289 (line in Coconut source)
-                    _coconut_match_check_0 = True  #289 (line in Coconut source)
-            if _coconut_match_check_0:  #289 (line in Coconut source)
-                if _coconut_match_set_name_func is not _coconut_sentinel:  #289 (line in Coconut source)
-                    func = _coconut_match_set_name_func  #289 (line in Coconut source)
-                if _coconut_match_set_name_obj is not _coconut_sentinel:  #289 (line in Coconut source)
-                    obj = _coconut_match_set_name_obj  #289 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #285 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #285 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #285 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #285 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #285 (line in Coconut source)
+        if not _coconut_match_check_0:  #298 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #298 (line in Coconut source)
+            _coconut_match_set_name_func = _coconut_sentinel  #298 (line in Coconut source)
+            _coconut_match_set_name_obj = _coconut_sentinel  #298 (line in Coconut source)
+            if TYPE_CHECKING:  #298 (line in Coconut source)
+                func = _coconut_sentinel  #298 (line in Coconut source)
+                obj = _coconut_sentinel  #298 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and (_coconut.sum((_coconut.len(_coconut_match_args) > 0, "func" in _coconut_match_kwargs)) == 1) and (_coconut.sum((_coconut.len(_coconut_match_args) > 1, "obj" in _coconut_match_kwargs)) == 1):  #298 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("func")  #298 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("obj")  #298 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_0  #298 (line in Coconut source)
+                _coconut_match_set_name_obj = _coconut_match_temp_1  #298 (line in Coconut source)
+                if not _coconut_match_kwargs:  #298 (line in Coconut source)
+                    _coconut_match_check_0 = True  #298 (line in Coconut source)
+            if _coconut_match_check_0:  #298 (line in Coconut source)
+                if _coconut_match_set_name_func is not _coconut_sentinel:  #298 (line in Coconut source)
+                    func = _coconut_match_set_name_func  #298 (line in Coconut source)
+                if _coconut_match_set_name_obj is not _coconut_sentinel:  #298 (line in Coconut source)
+                    obj = _coconut_match_set_name_obj  #298 (line in Coconut source)
 
-            if _coconut_match_check_0:  #289 (line in Coconut source)
+            if _coconut_match_check_0:  #298 (line in Coconut source)
 
-                    return _coconut_tail_call(_fmap, func, obj)  #289 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #276 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def \\fmap[A, B, R]:', _coconut_match_args)  #276 (line in Coconut source)
+                    return _coconut_tail_call(_fmap, func, obj)  #298 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #285 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def \\fmap[A, B, R, F]:', _coconut_match_args)  #285 (line in Coconut source)
 
-@_coconut_tco  #292 (line in Coconut source)
-def fmapConst(x: T.Any, obj: T.Any) -> T.Any:  #292 (line in Coconut source)
+
+
+
+@_coconut_tco  #301 (line in Coconut source)
+def fmapConst(x: T.Any, obj: T.Any) -> T.Any:  #301 (line in Coconut source)
     """
     fmapConst :: Functor f => a -> f b -> f a
     fmapConst = (<$)
-    """  #296 (line in Coconut source)
-    return _coconut_tail_call(fmap, const(x), obj)  #297 (line in Coconut source)
+    """  #305 (line in Coconut source)
+    return _coconut_tail_call(fmap, const(x), obj)  #306 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapConst)  #299 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapConst)  #308 (line in Coconut source)
 
-@_coconut_tco  #300 (line in Coconut source)
-def fmapFlipped(obj: T.Any, func: T.Any) -> T.Any:  #300 (line in Coconut source)
+@_coconut_tco  #309 (line in Coconut source)
+def fmapFlipped(obj: T.Any, func: T.Any) -> T.Any:  #309 (line in Coconut source)
     """
     import Data.Functor
     fmapFlipped :: Functor f => f a -> (a -> b) -> f b
     fmapFlipped = (<&>)
-    """  #305 (line in Coconut source)
-    return _coconut_tail_call(fmap, func, obj)  #306 (line in Coconut source)
+    """  #314 (line in Coconut source)
+    return _coconut_tail_call(fmap, func, obj)  #315 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapFlipped)  #308 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapFlipped)  #317 (line in Coconut source)
 
-@_coconut_tco  #309 (line in Coconut source)
-def fmapConstFlipped(obj: T.Any, x: T.Any) -> T.Any:  #309 (line in Coconut source)
+@_coconut_tco  #318 (line in Coconut source)
+def fmapConstFlipped(obj: T.Any, x: T.Any) -> T.Any:  #318 (line in Coconut source)
     """
     import Data.Functor
     fmapConstFlipped :: Functor f => f a -> b -> f b
     fmapConstFlipped = ($>)
-    """  #314 (line in Coconut source)
-    return _coconut_tail_call(fmapConst, x, obj)  #315 (line in Coconut source)
+    """  #323 (line in Coconut source)
+    return _coconut_tail_call(fmapConst, x, obj)  #324 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapConstFlipped)  #317 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapConstFlipped)  #326 (line in Coconut source)
 
-@_coconut_tco  #318 (line in Coconut source)
-def void(obj: T.Any) -> T.Any:  #318 (line in Coconut source)
+@_coconut_tco  #327 (line in Coconut source)
+def void(obj: T.Any) -> T.Any:  #327 (line in Coconut source)
     """
     import Data.Functor
     void :: Functor f => f a -> f ()
-    """  #322 (line in Coconut source)
-    return _coconut_tail_call(fmapConst, (), obj)  #323 (line in Coconut source)
+    """  #331 (line in Coconut source)
+    return _coconut_tail_call(fmapConst, (), obj)  #332 (line in Coconut source)
 
 
 # Applicative:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(void)  #328 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(void)  #337 (line in Coconut source)
 
-@_coconut_tco  #329 (line in Coconut source)
-def ap(fs: T.Any, xs: T.Any) -> T.Any:  #329 (line in Coconut source)
+@_coconut_tco  #338 (line in Coconut source)
+def ap(fs: T.Any, xs: T.Any) -> T.Any:  #338 (line in Coconut source)
     """
     ap :: Applicative f => f (a -> b) -> f a -> f b
     ap = (<*>)
     -- ap is overridden by the __ap__ method;
     --  the default implementation uses bind and fmap
-    """  #335 (line in Coconut source)
-    resolved_fs = (asTypeOf)(fs, xs)  #336 (line in Coconut source)
-    resolved_xs = (asTypeOf)(xs, resolved_fs)  #337 (line in Coconut source)
-    if (hasattr)(resolved_fs, "__ap__"):  #338 (line in Coconut source)
-        return _coconut_tail_call(resolved_fs.__ap__, resolved_xs)  #339 (line in Coconut source)
-    return _coconut_tail_call((bind), resolved_fs, (lambda f: fmap(f, resolved_xs)))  #340 (line in Coconut source)
+    """  #344 (line in Coconut source)
+    resolved_fs = (asTypeOf)(fs, xs)  #345 (line in Coconut source)
+    resolved_xs = (asTypeOf)(xs, resolved_fs)  #346 (line in Coconut source)
+    if (hasattr)(resolved_fs, "__ap__"):  #347 (line in Coconut source)
+        return _coconut_tail_call(resolved_fs.__ap__, resolved_xs)  #348 (line in Coconut source)
+    return _coconut_tail_call((bind), resolved_fs, (lambda f: fmap(f, resolved_xs)))  #349 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ap)  #342 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ap)  #351 (line in Coconut source)
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #343 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #343 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #352 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #352 (line in Coconut source)
 
-@_coconut_tco  #343 (line in Coconut source)
-def liftA(func: _coconut.typing.Callable[[_coconut_typevar_A_2], _coconut_typevar_B_1], xs: T.Any) -> T.Any:  #343 (line in Coconut source)
+@_coconut_tco  #352 (line in Coconut source)
+def liftA(func: _coconut.typing.Callable[[_coconut_typevar_A_2], _coconut_typevar_B_1], xs: T.Any) -> T.Any:  #352 (line in Coconut source)
     """
     liftA :: Applicative f => (a -> b) -> f a -> f b
-    """  #346 (line in Coconut source)
-    return _coconut_tail_call(fmap, func, xs)  #347 (line in Coconut source)
+    """  #355 (line in Coconut source)
+    return _coconut_tail_call(fmap, func, xs)  #356 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftA)  #349 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftA)  #358 (line in Coconut source)
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #350 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #350 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #350 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #359 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #359 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #359 (line in Coconut source)
 
-@_coconut_tco  #350 (line in Coconut source)
-def liftA2(func: _coconut.typing.Callable[[_coconut_typevar_A_3, _coconut_typevar_B_2], _coconut_typevar_C_0], xs: T.Any, ys: T.Any) -> T.Any:  #350 (line in Coconut source)
+@_coconut_tco  #359 (line in Coconut source)
+def liftA2(func: _coconut.typing.Callable[[_coconut_typevar_A_3, _coconut_typevar_B_2], _coconut_typevar_C_0], xs: T.Any, ys: T.Any) -> T.Any:  #359 (line in Coconut source)
     """
     liftA2 :: Applicative f => (a -> b -> c) -> f a -> f b -> f c
     -- func should be a two-argument (uncurried) function
-    """  #354 (line in Coconut source)
-    return _coconut_tail_call((ap), fmap(_coconut_partial(_coconut_partial, func), xs), ys)  #355 (line in Coconut source)
+    """  #363 (line in Coconut source)
+    return _coconut_tail_call((ap), fmap(_coconut_partial(_coconut_partial, func), xs), ys)  #364 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftA2)  #357 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftA2)  #366 (line in Coconut source)
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #358 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #358 (line in Coconut source)
-_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #358 (line in Coconut source)
-_coconut_typevar_D_0 = _coconut.typing.TypeVar("_coconut_typevar_D_0", infer_variance=True)  #358 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #367 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #367 (line in Coconut source)
+_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #367 (line in Coconut source)
+_coconut_typevar_D_0 = _coconut.typing.TypeVar("_coconut_typevar_D_0", infer_variance=True)  #367 (line in Coconut source)
 
-@_coconut_tco  #358 (line in Coconut source)
-def liftA3(func: _coconut.typing.Callable[[_coconut_typevar_A_4, _coconut_typevar_B_3, _coconut_typevar_C_1], _coconut_typevar_D_0], xs: T.Any, ys: T.Any, zs: T.Any) -> T.Any:  #358 (line in Coconut source)
+@_coconut_tco  #367 (line in Coconut source)
+def liftA3(func: _coconut.typing.Callable[[_coconut_typevar_A_4, _coconut_typevar_B_3, _coconut_typevar_C_1], _coconut_typevar_D_0], xs: T.Any, ys: T.Any, zs: T.Any) -> T.Any:  #367 (line in Coconut source)
     """
     liftA3 :: Applicative f => (a -> b -> c -> d) -> f a -> f b -> f c -> f d
-    """  #361 (line in Coconut source)
-    return _coconut_tail_call((ap), (ap)(fmap(lambda x: lambda y: lambda z: func(x, y, z), xs), ys), zs)  #362 (line in Coconut source)
+    """  #370 (line in Coconut source)
+    return _coconut_tail_call((ap), (ap)(fmap(lambda x: lambda y: lambda z: func(x, y, z), xs), ys), zs)  #371 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftA3)  #364 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftA3)  #373 (line in Coconut source)
 
-@_coconut_tco  #365 (line in Coconut source)
-def seqAr(xs: T.Any, ys: T.Any) -> T.Any:  #365 (line in Coconut source)
+@_coconut_tco  #374 (line in Coconut source)
+def seqAr(xs: T.Any, ys: T.Any) -> T.Any:  #374 (line in Coconut source)
     """
     seqAr :: Applicative f => f a -> f b -> f b
     seqAr = (*>)
-    """  #369 (line in Coconut source)
-    return _coconut_tail_call(liftA2, lambda _, y: y, xs, ys)  #370 (line in Coconut source)
+    """  #378 (line in Coconut source)
+    return _coconut_tail_call(liftA2, lambda _, y: y, xs, ys)  #379 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(seqAr)  #372 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(seqAr)  #381 (line in Coconut source)
 
-@_coconut_tco  #373 (line in Coconut source)
-def seqAl(xs: T.Any, ys: T.Any) -> T.Any:  #373 (line in Coconut source)
+@_coconut_tco  #382 (line in Coconut source)
+def seqAl(xs: T.Any, ys: T.Any) -> T.Any:  #382 (line in Coconut source)
     """
     seqAl :: Applicative f => f a -> f b -> f a
     seqAl = (<*)
-    """  #377 (line in Coconut source)
-    return _coconut_tail_call(liftA2, lambda x, _: x, xs, ys)  #378 (line in Coconut source)
+    """  #386 (line in Coconut source)
+    return _coconut_tail_call(liftA2, lambda x, _: x, xs, ys)  #387 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(seqAl)  #380 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(seqAl)  #389 (line in Coconut source)
 
-@_coconut_tco  #381 (line in Coconut source)
-def _apply_to(x: T.Any, f: T.Any) -> T.Any:  #381 (line in Coconut source)
-    return _coconut_tail_call(f, x)  #381 (line in Coconut source)
+@_coconut_tco  #390 (line in Coconut source)
+def _apply_to(x: T.Any, f: T.Any) -> T.Any:  #390 (line in Coconut source)
+    return _coconut_tail_call(f, x)  #390 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_apply_to)  #383 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_apply_to)  #392 (line in Coconut source)
 
-@_coconut_tco  #384 (line in Coconut source)
-def apFlipped(xs: T.Any, fs: T.Any) -> T.Any:  #384 (line in Coconut source)
+@_coconut_tco  #393 (line in Coconut source)
+def apFlipped(xs: T.Any, fs: T.Any) -> T.Any:  #393 (line in Coconut source)
     """
     apFlipped :: Applicative f => f a -> f (a -> b) -> f b
     apFlipped = (<**>)
-    """  #388 (line in Coconut source)
-    return _coconut_tail_call(liftA2, _apply_to, xs, fs)  #389 (line in Coconut source)
+    """  #397 (line in Coconut source)
+    return _coconut_tail_call(liftA2, _apply_to, xs, fs)  #398 (line in Coconut source)
 
 
 # Monad:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(apFlipped)  #394 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(apFlipped)  #403 (line in Coconut source)
 
-_coconut_typevar_F_1 = _coconut.typing.TypeVar("_coconut_typevar_F_1", infer_variance=True)  #395 (line in Coconut source)
-_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #395 (line in Coconut source)
-class SupportsBind(T.Protocol, _coconut.typing.Generic[_coconut_typevar_F_1, _coconut_typevar_R_2]):  #395 (line in Coconut source)
-    """Anything with a __bind__ method."""  #396 (line in Coconut source)
-    def __bind__(self, func: _coconut_typevar_F_1) -> _coconut_typevar_R_2:  #397 (line in Coconut source)
-        return bot  #397 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #399 (line in Coconut source)
-def _flat_items(m: T.Any, func: T.Any) -> T.Iterator[T.Any]:  #400 (line in Coconut source)
-    return (y for x in m for y in (_foldable_items)(((asTypeOf)(func(x), m))))  #401 (line in Coconut source)
+_coconut_typevar_F_2 = _coconut.typing.TypeVar("_coconut_typevar_F_2", infer_variance=True)  #404 (line in Coconut source)
+_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #404 (line in Coconut source)
+class SupportsBind(T.Protocol, _coconut.typing.Generic[_coconut_typevar_F_2, _coconut_typevar_R_2]):  #404 (line in Coconut source)
+    """Anything with a __bind__ method."""  #405 (line in Coconut source)
+    def __bind__(self, func: _coconut_typevar_F_2) -> _coconut_typevar_R_2:  #406 (line in Coconut source)
+        return bot  #406 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flat_items)  #403 (line in Coconut source)
 
-def _foldable_items(xs: T.Any) -> T.Iterable[T.Any]:  #404 (line in Coconut source)
-    return xs.__toList__() if (hasattr)(xs, "__toList__") else xs  #405 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_foldable_items)  #407 (line in Coconut source)
-
-@_coconut_tco  #408 (line in Coconut source)
-def _bind(m: T.Any, func: T.Any) -> T.Any:  #408 (line in Coconut source)
-    if (isinstance)(m, (Pure, Fail, Empty)):  #409 (line in Coconut source)
-        return _coconut_tail_call(m.__bind__, func)  #410 (line in Coconut source)
-    resolving_func = lambda x: (asTypeOf)(func(x), m)  #411 (line in Coconut source)
-    if (hasattr)(m, "__bind__"):  #412 (line in Coconut source)
-        return _coconut_tail_call(m.__bind__, resolving_func)  #413 (line in Coconut source)
-    if (hasattr)(m, "__join__"):  #414 (line in Coconut source)
-        return _coconut_tail_call(_builtin_fmap(resolving_func, m).__join__)  #415 (line in Coconut source)
-    if _is_function(m):  #416 (line in Coconut source)
-        return lambda r: func(m(r))(r)  #417 (line in Coconut source)
-    if (isinstance)(m, _Iterator):  #418 (line in Coconut source)
-        return _coconut_tail_call(_flat_items, m, func)  #419 (line in Coconut source)
-    if (isinstance)(m, _Iterable):  #420 (line in Coconut source)
-        return _coconut_tail_call(rebuild, m, _flat_items(m, func))  #421 (line in Coconut source)
-    _no_instance("Monad", m)  #422 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #408 (line in Coconut source)
+def _flat_items(m: T.Any, func: T.Any) -> T.Iterator[T.Any]:  #409 (line in Coconut source)
+    return (y for x in m for y in (_foldable_items)(((asTypeOf)(func(x), m))))  #410 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bind)  #424 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flat_items)  #412 (line in Coconut source)
 
-if TYPE_CHECKING:  #425 (line in Coconut source)
-    _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #425 (line in Coconut source)
-    _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #425 (line in Coconut source)
-    _coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #425 (line in Coconut source)
-    @_coconut.typing.overload  #425 (line in Coconut source)
-    @_coconut_tco  #425 (line in Coconut source)
-    def bind(m: SupportsBind[_coconut.typing.Callable[[_coconut_typevar_A_5], _coconut_typevar_B_4], _coconut_typevar_R_3], func: _coconut.typing.Callable[[_coconut_typevar_A_5], _coconut_typevar_B_4]) -> _coconut_typevar_R_3:  #425 (line in Coconut source)
+def _foldable_items(xs: T.Any) -> T.Iterable[T.Any]:  #413 (line in Coconut source)
+    return xs.__toList__() if (hasattr)(xs, "__toList__") else xs  #414 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_foldable_items)  #416 (line in Coconut source)
+
+@_coconut_tco  #417 (line in Coconut source)
+def _bind(m: T.Any, func: T.Any) -> T.Any:  #417 (line in Coconut source)
+    if (isinstance)(m, (Pure, Fail, Empty)):  #418 (line in Coconut source)
+        return _coconut_tail_call(m.__bind__, func)  #419 (line in Coconut source)
+    resolving_func = lambda x: (asTypeOf)(func(x), m)  #420 (line in Coconut source)
+    if (hasattr)(m, "__bind__"):  #421 (line in Coconut source)
+        return _coconut_tail_call(m.__bind__, resolving_func)  #422 (line in Coconut source)
+    if (hasattr)(m, "__join__"):  #423 (line in Coconut source)
+        return _coconut_tail_call(_builtin_fmap(resolving_func, m).__join__)  #424 (line in Coconut source)
+    if _is_function(m):  #425 (line in Coconut source)
+        return lambda r: func(m(r))(r)  #426 (line in Coconut source)
+    if (isinstance)(m, _Iterator):  #427 (line in Coconut source)
+        return _coconut_tail_call(_flat_items, m, func)  #428 (line in Coconut source)
+    if (isinstance)(m, _Iterable):  #429 (line in Coconut source)
+        return _coconut_tail_call(rebuild, m, _flat_items(m, func))  #430 (line in Coconut source)
+    _no_instance("Monad", m)  #431 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bind)  #433 (line in Coconut source)
+
+if TYPE_CHECKING:  #434 (line in Coconut source)
+    _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #434 (line in Coconut source)
+    _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #434 (line in Coconut source)
+    _coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #434 (line in Coconut source)
+    _coconut_typevar_F_3 = _coconut.typing.TypeVar("_coconut_typevar_F_3", infer_variance=True)  #434 (line in Coconut source)
+    @_coconut.typing.overload  #434 (line in Coconut source)
+    @_coconut_tco  #434 (line in Coconut source)
+    def bind(m: SupportsBind[_coconut_typevar_F_3, _coconut_typevar_R_3], func: _coconut_typevar_F_3) -> _coconut_typevar_R_3:  #434 (line in Coconut source)
         """
     bind :: Monad m => m a -> (a -> m b) -> m b
     bind = (>>=)
     -- bind is overridden by the __bind__ method (or, alternatively, by
     --  defining __join__ and __fmap__); the default instances are those
     --  for lists (and other iterables) and functions
-    """  #425 (line in Coconut source)
+    """  #434 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #425 (line in Coconut source)
-    @_coconut.typing.overload  #425 (line in Coconut source)
-    @_coconut_tco  #425 (line in Coconut source)
-    def bind(m: _coconut.typing.Sequence[_coconut_typevar_A_5], func: _coconut.typing.Callable[[_coconut_typevar_A_5], _coconut.typing.Sequence[_coconut_typevar_B_4]]) -> _coconut.typing.Sequence[_coconut_typevar_B_4]:  #425 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #434 (line in Coconut source)
+    @_coconut.typing.overload  #434 (line in Coconut source)
+    @_coconut_tco  #434 (line in Coconut source)
+    def bind(m: _coconut.typing.Sequence[_coconut_typevar_A_5], func: _coconut.typing.Callable[[_coconut_typevar_A_5], _coconut.typing.Sequence[_coconut_typevar_B_4]]) -> _coconut.typing.Sequence[_coconut_typevar_B_4]:  #434 (line in Coconut source)
         """
     bind :: Monad m => m a -> (a -> m b) -> m b
     bind = (>>=)
     -- bind is overridden by the __bind__ method (or, alternatively, by
     --  defining __join__ and __fmap__); the default instances are those
     --  for lists (and other iterables) and functions
-    """  #425 (line in Coconut source)
+    """  #434 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #425 (line in Coconut source)
-    @_coconut.typing.overload  #425 (line in Coconut source)
-    @_coconut_tco  #425 (line in Coconut source)
-    def bind(m: T.Tuple[_coconut_typevar_A_5, ...], func: _coconut.typing.Callable[[_coconut_typevar_A_5], T.Tuple[_coconut_typevar_B_4, ...]]) -> T.Tuple[_coconut_typevar_B_4, ...]:  #425 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #434 (line in Coconut source)
+    @_coconut.typing.overload  #434 (line in Coconut source)
+    @_coconut_tco  #434 (line in Coconut source)
+    def bind(m: T.Tuple[_coconut_typevar_A_5, ...], func: _coconut.typing.Callable[[_coconut_typevar_A_5], T.Tuple[_coconut_typevar_B_4, ...]]) -> T.Tuple[_coconut_typevar_B_4, ...]:  #434 (line in Coconut source)
         """
     bind :: Monad m => m a -> (a -> m b) -> m b
     bind = (>>=)
     -- bind is overridden by the __bind__ method (or, alternatively, by
     --  defining __join__ and __fmap__); the default instances are those
     --  for lists (and other iterables) and functions
-    """  #425 (line in Coconut source)
+    """  #434 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #425 (line in Coconut source)
-    @_coconut.typing.overload  #425 (line in Coconut source)
-    @_coconut_tco  #425 (line in Coconut source)
-    def bind(m: T.Any, func: T.Any) -> T.Any:  #425 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #434 (line in Coconut source)
+    @_coconut.typing.overload  #434 (line in Coconut source)
+    @_coconut_tco  #434 (line in Coconut source)
+    def bind(m: T.Any, func: T.Any) -> T.Any:  #434 (line in Coconut source)
         """
     bind :: Monad m => m a -> (a -> m b) -> m b
     bind = (>>=)
     -- bind is overridden by the __bind__ method (or, alternatively, by
     --  defining __join__ and __fmap__); the default instances are those
     --  for lists (and other iterables) and functions
-    """  #425 (line in Coconut source)
+    """  #434 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #425 (line in Coconut source)
-    @_coconut_tco  #425 (line in Coconut source)
-    def bind(*_coconut_args, **_coconut_kwargs):  #425 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #434 (line in Coconut source)
+    @_coconut_tco  #434 (line in Coconut source)
+    def bind(*_coconut_args, **_coconut_kwargs):  #434 (line in Coconut source)
         """
     bind :: Monad m => m a -> (a -> m b) -> m b
     bind = (>>=)
     -- bind is overridden by the __bind__ method (or, alternatively, by
     --  defining __join__ and __fmap__); the default instances are those
     --  for lists (and other iterables) and functions
-    """  #425 (line in Coconut source)
+    """  #434 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #425 (line in Coconut source)
-else:  #425 (line in Coconut source)
-    @_coconut_tco  #425 (line in Coconut source)
-    @_coconut_mark_as_match  #432 (line in Coconut source)
-    def bind(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #425 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #434 (line in Coconut source)
+else:  #434 (line in Coconut source)
+    @_coconut_tco  #434 (line in Coconut source)
+    @_coconut_mark_as_match  #441 (line in Coconut source)
+    def bind(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #434 (line in Coconut source)
         """
     bind :: Monad m => m a -> (a -> m b) -> m b
     bind = (>>=)
     -- bind is overridden by the __bind__ method (or, alternatively, by
     --  defining __join__ and __fmap__); the default instances are those
     --  for lists (and other iterables) and functions
-    """  #425 (line in Coconut source)
+    """  #434 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #425 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #425 (line in Coconut source)
-        if _coconut_match_first_arg is not _coconut_sentinel:  #425 (line in Coconut source)
-            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #425 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #425 (line in Coconut source)
-        if not _coconut_match_check_1:  #437 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #437 (line in Coconut source)
-            _coconut_match_set_name_m = _coconut_sentinel  #437 (line in Coconut source)
-            _coconut_match_set_name_func = _coconut_sentinel  #437 (line in Coconut source)
-            if TYPE_CHECKING:  #437 (line in Coconut source)
-                m = _coconut_sentinel  #437 (line in Coconut source)
-                func = _coconut_sentinel  #437 (line in Coconut source)
-            if (_coconut.len(_coconut_match_args) <= 2) and (_coconut.sum((_coconut.len(_coconut_match_args) > 0, "m" in _coconut_match_kwargs)) == 1) and (_coconut.sum((_coconut.len(_coconut_match_args) > 1, "func" in _coconut_match_kwargs)) == 1):  #437 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("m")  #437 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("func")  #437 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_temp_2  #437 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_3  #437 (line in Coconut source)
-                if not _coconut_match_kwargs:  #437 (line in Coconut source)
-                    _coconut_match_check_1 = True  #437 (line in Coconut source)
-            if _coconut_match_check_1:  #437 (line in Coconut source)
-                if _coconut_match_set_name_m is not _coconut_sentinel:  #437 (line in Coconut source)
-                    m = _coconut_match_set_name_m  #437 (line in Coconut source)
-                if _coconut_match_set_name_func is not _coconut_sentinel:  #437 (line in Coconut source)
-                    func = _coconut_match_set_name_func  #437 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #434 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #434 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #434 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #434 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #434 (line in Coconut source)
+        if not _coconut_match_check_1:  #446 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #446 (line in Coconut source)
+            _coconut_match_set_name_m = _coconut_sentinel  #446 (line in Coconut source)
+            _coconut_match_set_name_func = _coconut_sentinel  #446 (line in Coconut source)
+            if TYPE_CHECKING:  #446 (line in Coconut source)
+                m = _coconut_sentinel  #446 (line in Coconut source)
+                func = _coconut_sentinel  #446 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and (_coconut.sum((_coconut.len(_coconut_match_args) > 0, "m" in _coconut_match_kwargs)) == 1) and (_coconut.sum((_coconut.len(_coconut_match_args) > 1, "func" in _coconut_match_kwargs)) == 1):  #446 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("m")  #446 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("func")  #446 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_2  #446 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_3  #446 (line in Coconut source)
+                if not _coconut_match_kwargs:  #446 (line in Coconut source)
+                    _coconut_match_check_1 = True  #446 (line in Coconut source)
+            if _coconut_match_check_1:  #446 (line in Coconut source)
+                if _coconut_match_set_name_m is not _coconut_sentinel:  #446 (line in Coconut source)
+                    m = _coconut_match_set_name_m  #446 (line in Coconut source)
+                if _coconut_match_set_name_func is not _coconut_sentinel:  #446 (line in Coconut source)
+                    func = _coconut_match_set_name_func  #446 (line in Coconut source)
 
-            if _coconut_match_check_1:  #437 (line in Coconut source)
+            if _coconut_match_check_1:  #446 (line in Coconut source)
 
-                    return _coconut_tail_call(_bind, m, func)  #437 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #425 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def bind[A, B, R]:', _coconut_match_args)  #425 (line in Coconut source)
+                    return _coconut_tail_call(_bind, m, func)  #446 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #434 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def bind[A, B, R, F]:', _coconut_match_args)  #434 (line in Coconut source)
 
-@_coconut_tco  #440 (line in Coconut source)
-def bindFrom(func: T.Any, m: T.Any) -> T.Any:  #440 (line in Coconut source)
+
+
+
+@_coconut_tco  #449 (line in Coconut source)
+def bindFrom(func: T.Any, m: T.Any) -> T.Any:  #449 (line in Coconut source)
     """
     bindFrom :: Monad m => (a -> m b) -> m a -> m b
     bindFrom = (=<<)
-    """  #444 (line in Coconut source)
-    return _coconut_tail_call((bind), m, func)  #445 (line in Coconut source)
+    """  #453 (line in Coconut source)
+    return _coconut_tail_call((bind), m, func)  #454 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bindFrom)  #447 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bindFrom)  #456 (line in Coconut source)
 
-@_coconut_tco  #448 (line in Coconut source)
-def seqM(m1: T.Any, m2: T.Any) -> T.Any:  #448 (line in Coconut source)
+@_coconut_tco  #457 (line in Coconut source)
+def seqM(m1: T.Any, m2: T.Any) -> T.Any:  #457 (line in Coconut source)
     """
     seqM :: Monad m => m a -> m b -> m b
     seqM = (>>)
-    """  #452 (line in Coconut source)
-    return _coconut_tail_call((bind), m1, (lambda _: m2))  #453 (line in Coconut source)
+    """  #461 (line in Coconut source)
+    return _coconut_tail_call((bind), m1, (lambda _: m2))  #462 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(seqM)  #455 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(seqM)  #464 (line in Coconut source)
 
-def join(mm: T.Any) -> T.Any:  #456 (line in Coconut source)
+def join(mm: T.Any) -> T.Any:  #465 (line in Coconut source)
     """
     join :: Monad m => m (m a) -> m a
     -- join is overridden by the __join__ method, if there is one,
     --  and is otherwise bind(mm, id)
-    """  #461 (line in Coconut source)
-    return mm.__join__() if (hasattr)(mm, "__join__") and not (hasattr)(mm, "__bind__") else (bind)(mm, ident)  #462 (line in Coconut source)
+    """  #470 (line in Coconut source)
+    return mm.__join__() if (hasattr)(mm, "__join__") and not (hasattr)(mm, "__bind__") else (bind)(mm, ident)  #471 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(join)  #464 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(join)  #473 (line in Coconut source)
 
-def kleisli(f: T.Any, g: T.Any) -> T.Callable[..., T.Any]:  #465 (line in Coconut source)
+def kleisli(f: T.Any, g: T.Any) -> T.Callable[..., T.Any]:  #474 (line in Coconut source)
     """
     kleisli :: Monad m => (a -> m b) -> (b -> m c) -> a -> m c
     kleisli = (>=>)
-    """  #469 (line in Coconut source)
-    return lambda *args, **kwargs: (bind)(f(*args, **kwargs), g)  #470 (line in Coconut source)
+    """  #478 (line in Coconut source)
+    return lambda *args, **kwargs: (bind)(f(*args, **kwargs), g)  #479 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kleisli)  #472 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kleisli)  #481 (line in Coconut source)
 
-@_coconut_tco  #473 (line in Coconut source)
-def kleisliFrom(g: T.Any, f: T.Any) -> T.Callable[..., T.Any]:  #473 (line in Coconut source)
+@_coconut_tco  #482 (line in Coconut source)
+def kleisliFrom(g: T.Any, f: T.Any) -> T.Callable[..., T.Any]:  #482 (line in Coconut source)
     """
     kleisliFrom :: Monad m => (b -> m c) -> (a -> m b) -> a -> m c
     kleisliFrom = (<=<)
-    """  #477 (line in Coconut source)
-    return _coconut_tail_call(kleisli, f, g)  #478 (line in Coconut source)
+    """  #486 (line in Coconut source)
+    return _coconut_tail_call(kleisli, f, g)  #487 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kleisliFrom)  #480 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kleisliFrom)  #489 (line in Coconut source)
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #481 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #481 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #490 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #490 (line in Coconut source)
 
-@_coconut_tco  #481 (line in Coconut source)
-def liftM(func: _coconut.typing.Callable[[_coconut_typevar_A_6], _coconut_typevar_B_5], m: T.Any) -> T.Any:  #481 (line in Coconut source)
+@_coconut_tco  #490 (line in Coconut source)
+def liftM(func: _coconut.typing.Callable[[_coconut_typevar_A_6], _coconut_typevar_B_5], m: T.Any) -> T.Any:  #490 (line in Coconut source)
     """
     liftM :: Monad m => (a1 -> r) -> m a1 -> m r
-    """  #484 (line in Coconut source)
-    return _coconut_tail_call((bind), m, (lambda x: pure(func(x))))  #485 (line in Coconut source)
+    """  #493 (line in Coconut source)
+    return _coconut_tail_call((bind), m, (lambda x: pure(func(x))))  #494 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM)  #487 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM)  #496 (line in Coconut source)
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #488 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #488 (line in Coconut source)
-_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #488 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #497 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #497 (line in Coconut source)
+_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #497 (line in Coconut source)
 
-@_coconut_tco  #488 (line in Coconut source)
-def liftM2(func: _coconut.typing.Callable[[_coconut_typevar_A_7, _coconut_typevar_B_6], _coconut_typevar_C_2], m1: T.Any, m2: T.Any) -> T.Any:  #488 (line in Coconut source)
+@_coconut_tco  #497 (line in Coconut source)
+def liftM2(func: _coconut.typing.Callable[[_coconut_typevar_A_7, _coconut_typevar_B_6], _coconut_typevar_C_2], m1: T.Any, m2: T.Any) -> T.Any:  #497 (line in Coconut source)
     """
     liftM2 :: Monad m => (a1 -> a2 -> r) -> m a1 -> m a2 -> m r
-    """  #491 (line in Coconut source)
-    return _coconut_tail_call((bind), m1, (lambda x: (bind)(m2, (lambda y: pure(func(x, y))))))  #492 (line in Coconut source)
+    """  #500 (line in Coconut source)
+    return _coconut_tail_call((bind), m1, (lambda x: (bind)(m2, (lambda y: pure(func(x, y))))))  #501 (line in Coconut source)
 
 
 # Semigroup and Monoid:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM2)  #497 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM2)  #506 (line in Coconut source)
 
-@_coconut_tco  #498 (line in Coconut source)
-def _mappend(x: T.Any, y: T.Any) -> T.Any:  #498 (line in Coconut source)
-    if (isinstance)(x, Mempty):  #499 (line in Coconut source)
-        return y  #500 (line in Coconut source)
-    if (isinstance)(y, Mempty):  #501 (line in Coconut source)
-        return x  #502 (line in Coconut source)
-    rx = (asTypeOf)(x, y)  #503 (line in Coconut source)
-    ry = (asTypeOf)(y, rx)  #504 (line in Coconut source)
-    if (hasattr)(rx, "__mappend__"):  #505 (line in Coconut source)
-        return _coconut_tail_call(rx.__mappend__, ry)  #506 (line in Coconut source)
-    if rx is None:  #507 (line in Coconut source)
-        return None  #508 (line in Coconut source)
-    if _is_plain_tuple(rx):  #509 (line in Coconut source)
-        if len(rx) != len(ry):  #510 (line in Coconut source)
-            raise TypeError("mappend: tuples must have the same length")  #511 (line in Coconut source)
-        return _coconut_tail_call(tuple, (_mappend(a, b) for a, b in zip(rx, ry)))  #512 (line in Coconut source)
-    if (isinstance)(rx, (bool, int, float, complex)):  #513 (line in Coconut source)
-        raise TypeError("numbers have multiple Semigroup instances; use Sum, Product, Min, Max, Any, or All from prelude.Data.Monoid")  #514 (line in Coconut source)
-    if (isinstance)(rx, (str, bytes, list)):  #517 (line in Coconut source)
-        return rx + ry  #518 (line in Coconut source)
-    if (isinstance)(rx, (set, frozenset)):  #519 (line in Coconut source)
-        return rx | ry  #520 (line in Coconut source)
-    if (isinstance)(rx, _Mapping):  #521 (line in Coconut source)
-        return _coconut_tail_call(rebuild, rx, (flatten)(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: ry.items(), lambda: rx.items()))))  #522 (line in Coconut source)
-    if _is_function(rx):  #523 (line in Coconut source)
-        return lambda *args, **kwargs: _mappend(rx(*args, **kwargs), ry(*args, **kwargs))  #524 (line in Coconut source)
-    if (isinstance)(rx, _Iterator):  #525 (line in Coconut source)
-        return _coconut_tail_call(_coconut_flatten, _coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: rx), _coconut_eager_thunk(lambda: ry))))  #526 (line in Coconut source)
-    if (isinstance)(rx, _Iterable):  #527 (line in Coconut source)
-        return _coconut_tail_call(rebuild, rx, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: rx), _coconut_eager_thunk(lambda: ry)))))  #528 (line in Coconut source)
-    _no_instance("Semigroup", rx)  #529 (line in Coconut source)
+@_coconut_tco  #507 (line in Coconut source)
+def _mappend(x: T.Any, y: T.Any) -> T.Any:  #507 (line in Coconut source)
+    if (isinstance)(x, Mempty):  #508 (line in Coconut source)
+        return y  #509 (line in Coconut source)
+    if (isinstance)(y, Mempty):  #510 (line in Coconut source)
+        return x  #511 (line in Coconut source)
+    rx = (asTypeOf)(x, y)  #512 (line in Coconut source)
+    ry = (asTypeOf)(y, rx)  #513 (line in Coconut source)
+    if (hasattr)(rx, "__mappend__"):  #514 (line in Coconut source)
+        return _coconut_tail_call(rx.__mappend__, ry)  #515 (line in Coconut source)
+    if rx is None:  #516 (line in Coconut source)
+        return None  #517 (line in Coconut source)
+    if _is_plain_tuple(rx):  #518 (line in Coconut source)
+        if len(rx) != len(ry):  #519 (line in Coconut source)
+            raise TypeError("mappend: tuples must have the same length")  #520 (line in Coconut source)
+        return _coconut_tail_call(tuple, (_mappend(a, b) for a, b in zip(rx, ry)))  #521 (line in Coconut source)
+    if (isinstance)(rx, (bool, int, float, complex)):  #522 (line in Coconut source)
+        raise TypeError("numbers have multiple Semigroup instances; use Sum, Product, Min, Max, Any, or All from prelude.Data.Monoid")  #523 (line in Coconut source)
+    if (isinstance)(rx, (str, bytes, list)):  #526 (line in Coconut source)
+        return rx + ry  #527 (line in Coconut source)
+    if (isinstance)(rx, (set, frozenset)):  #528 (line in Coconut source)
+        return rx | ry  #529 (line in Coconut source)
+    if (isinstance)(rx, _Mapping):  #530 (line in Coconut source)
+        return _coconut_tail_call(rebuild, rx, (flatten)(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: ry.items(), lambda: rx.items()))))  #531 (line in Coconut source)
+    if _is_function(rx):  #532 (line in Coconut source)
+        return lambda *args, **kwargs: _mappend(rx(*args, **kwargs), ry(*args, **kwargs))  #533 (line in Coconut source)
+    if (isinstance)(rx, _Iterator):  #534 (line in Coconut source)
+        return _coconut_tail_call(_coconut_flatten, _coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: rx), _coconut_eager_thunk(lambda: ry))))  #535 (line in Coconut source)
+    if (isinstance)(rx, _Iterable):  #536 (line in Coconut source)
+        return _coconut_tail_call(rebuild, rx, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: rx), _coconut_eager_thunk(lambda: ry)))))  #537 (line in Coconut source)
+    _no_instance("Semigroup", rx)  #538 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mappend)  #531 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mappend)  #540 (line in Coconut source)
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #532 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #541 (line in Coconut source)
 
-@_coconut_tco  #532 (line in Coconut source)
-def mappend(x: _coconut_typevar_A_8, y: _coconut_typevar_A_8) -> _coconut_typevar_A_8:  #532 (line in Coconut source)
+@_coconut_tco  #541 (line in Coconut source)
+def mappend(x: _coconut_typevar_A_8, y: _coconut_typevar_A_8) -> _coconut_typevar_A_8:  #541 (line in Coconut source)
     """
     mappend :: Semigroup a => a -> a -> a
     mappend = (<>)
@@ -1049,109 +1059,109 @@ def mappend(x: _coconut_typevar_A_8, y: _coconut_typevar_A_8) -> _coconut_typeva
     --  __mempty__ method); the default instances are concatenation for
     --  sequences, union for sets, left-biased union for mappings,
     --  componentwise for tuples, and pointwise for functions
-    """  #540 (line in Coconut source)
-    return _coconut_tail_call(_mappend, x, y)  #541 (line in Coconut source)
+    """  #549 (line in Coconut source)
+    return _coconut_tail_call(_mappend, x, y)  #550 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mappend)  #543 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mappend)  #552 (line in Coconut source)
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #544 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #553 (line in Coconut source)
 
-@_coconut_tco  #544 (line in Coconut source)
-def mconcat(xs: _coconut.typing.Iterable[_coconut_typevar_A_9]) -> _coconut_typevar_A_9:  #544 (line in Coconut source)
+@_coconut_tco  #553 (line in Coconut source)
+def mconcat(xs: _coconut.typing.Iterable[_coconut_typevar_A_9]) -> _coconut_typevar_A_9:  #553 (line in Coconut source)
     """
     mconcat :: Monoid a => [a] -> a
-    """  #547 (line in Coconut source)
-    return _coconut_tail_call((_coconut_complex_partial(reduce, {0: lambda acc, x: mappend(x, acc), 2: mempty}, 3, ())), reversed(tuple(xs)))  #548 (line in Coconut source)
+    """  #556 (line in Coconut source)
+    return _coconut_tail_call((_coconut_complex_partial(reduce, {0: lambda acc, x: mappend(x, acc), 2: mempty}, 3, ())), reversed(tuple(xs)))  #557 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mconcat)  #550 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mconcat)  #559 (line in Coconut source)
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #551 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #560 (line in Coconut source)
 
-@_coconut_tco  #551 (line in Coconut source)
-def sconcat(xs: _coconut.typing.Iterable[_coconut_typevar_A_10]) -> _coconut_typevar_A_10:  #551 (line in Coconut source)
+@_coconut_tco  #560 (line in Coconut source)
+def sconcat(xs: _coconut.typing.Iterable[_coconut_typevar_A_10]) -> _coconut_typevar_A_10:  #560 (line in Coconut source)
     """
     sconcat :: Semigroup a => NonEmpty a -> a
-    """  #554 (line in Coconut source)
-    return _coconut_tail_call(reduce, mappend, xs)  #555 (line in Coconut source)
+    """  #563 (line in Coconut source)
+    return _coconut_tail_call(reduce, mappend, xs)  #564 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sconcat)  #557 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sconcat)  #566 (line in Coconut source)
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #558 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #567 (line in Coconut source)
 
-@_coconut_tco  #558 (line in Coconut source)
-def stimes(n: int, x: _coconut_typevar_A_11) -> _coconut_typevar_A_11:  #558 (line in Coconut source)
+@_coconut_tco  #567 (line in Coconut source)
+def stimes(n: int, x: _coconut_typevar_A_11) -> _coconut_typevar_A_11:  #567 (line in Coconut source)
     """
     stimes :: (Integral b, Semigroup a) => b -> a -> a
-    """  #561 (line in Coconut source)
-    if n <= 0:  #562 (line in Coconut source)
-        raise ValueError("stimes: positive multiplier expected")  #563 (line in Coconut source)
-    return _coconut_tail_call((sconcat), (x,) * n)  #564 (line in Coconut source)
+    """  #570 (line in Coconut source)
+    if n <= 0:  #571 (line in Coconut source)
+        raise ValueError("stimes: positive multiplier expected")  #572 (line in Coconut source)
+    return _coconut_tail_call((sconcat), (x,) * n)  #573 (line in Coconut source)
 
 
 # Alternative and MonadPlus:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stimes)  #569 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stimes)  #578 (line in Coconut source)
 
-@_coconut_tco  #570 (line in Coconut source)
-def alt(x: T.Any, y: T.Any) -> T.Any:  #570 (line in Coconut source)
+@_coconut_tco  #579 (line in Coconut source)
+def alt(x: T.Any, y: T.Any) -> T.Any:  #579 (line in Coconut source)
     """
     alt :: Alternative f => f a -> f a -> f a
     alt = (<|>)
     -- alt is overridden by the __alt__ method (and empty by the
     --  __empty__ method); the default instance is concatenation
-    """  #576 (line in Coconut source)
-    if (isinstance)(x, Empty):  #577 (line in Coconut source)
-        return y  #578 (line in Coconut source)
-    if (isinstance)(y, Empty):  #579 (line in Coconut source)
-        return x  #580 (line in Coconut source)
-    rx = (asTypeOf)(x, y)  #581 (line in Coconut source)
-    ry = (asTypeOf)(y, rx)  #582 (line in Coconut source)
-    if (hasattr)(rx, "__alt__"):  #583 (line in Coconut source)
-        return _coconut_tail_call(rx.__alt__, ry)  #584 (line in Coconut source)
-    if (isinstance)(rx, (Fail, Empty)):  #585 (line in Coconut source)
-        return ry  #586 (line in Coconut source)
-    if (isinstance)(rx, (str, bytes, list, tuple)):  #587 (line in Coconut source)
-        return rx + ry  #588 (line in Coconut source)
-    if (isinstance)(rx, _Iterator):  #589 (line in Coconut source)
-        return _coconut_tail_call(_coconut_flatten, _coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: rx), _coconut_eager_thunk(lambda: ry))))  #590 (line in Coconut source)
-    if (isinstance)(rx, _Iterable):  #591 (line in Coconut source)
-        return _coconut_tail_call(rebuild, rx, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: rx), _coconut_eager_thunk(lambda: ry)))))  #592 (line in Coconut source)
-    _no_instance("Alternative", rx)  #593 (line in Coconut source)
+    """  #585 (line in Coconut source)
+    if (isinstance)(x, Empty):  #586 (line in Coconut source)
+        return y  #587 (line in Coconut source)
+    if (isinstance)(y, Empty):  #588 (line in Coconut source)
+        return x  #589 (line in Coconut source)
+    rx = (asTypeOf)(x, y)  #590 (line in Coconut source)
+    ry = (asTypeOf)(y, rx)  #591 (line in Coconut source)
+    if (hasattr)(rx, "__alt__"):  #592 (line in Coconut source)
+        return _coconut_tail_call(rx.__alt__, ry)  #593 (line in Coconut source)
+    if (isinstance)(rx, (Fail, Empty)):  #594 (line in Coconut source)
+        return ry  #595 (line in Coconut source)
+    if (isinstance)(rx, (str, bytes, list, tuple)):  #596 (line in Coconut source)
+        return rx + ry  #597 (line in Coconut source)
+    if (isinstance)(rx, _Iterator):  #598 (line in Coconut source)
+        return _coconut_tail_call(_coconut_flatten, _coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: rx), _coconut_eager_thunk(lambda: ry))))  #599 (line in Coconut source)
+    if (isinstance)(rx, _Iterable):  #600 (line in Coconut source)
+        return _coconut_tail_call(rebuild, rx, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: rx), _coconut_eager_thunk(lambda: ry)))))  #601 (line in Coconut source)
+    _no_instance("Alternative", rx)  #602 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(alt)  #595 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(alt)  #604 (line in Coconut source)
 
-mplus = alt  #596 (line in Coconut source)
+mplus = alt  #605 (line in Coconut source)
 
 #: mzero :: MonadPlus m => m a
-mzero: T.Any = empty  #599 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #599 (line in Coconut source)
+mzero: T.Any = empty  #608 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #608 (line in Coconut source)
 
 
-def guard(cond: bool) -> T.Any:  #602 (line in Coconut source)
+def guard(cond: bool) -> T.Any:  #611 (line in Coconut source)
     """
     guard :: Alternative f => Bool -> f ()
-    """  #605 (line in Coconut source)
-    return pure(()) if cond else empty  #606 (line in Coconut source)
+    """  #614 (line in Coconut source)
+    return pure(()) if cond else empty  #615 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(guard)  #608 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(guard)  #617 (line in Coconut source)
 
-@_coconut_tco  #609 (line in Coconut source)
-def optional(xs: T.Any) -> T.Any:  #609 (line in Coconut source)
+@_coconut_tco  #618 (line in Coconut source)
+def optional(xs: T.Any) -> T.Any:  #618 (line in Coconut source)
     """
     import Control.Applicative
     optional :: Alternative f => f a -> f (Maybe a)
-    """  #613 (line in Coconut source)
-    from prelude.base.types import Just  #614 (line in Coconut source)
-    from prelude.base.types import nothing  #614 (line in Coconut source)
-    return _coconut_tail_call((alt), fmap(Just, xs), pure(nothing))  #615 (line in Coconut source)
+    """  #622 (line in Coconut source)
+    from prelude.base.types import Just  #623 (line in Coconut source)
+    from prelude.base.types import nothing  #623 (line in Coconut source)
+    return _coconut_tail_call((alt), fmap(Just, xs), pure(nothing))  #624 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(optional)  #617 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(optional)  #626 (line in Coconut source)
 
-__all__ = ["bot", "Polymorphic", "Pure", "Fail", "Mempty", "Empty", "rebuild", "pure_as", "fail_as", "mempty_as", "empty_as", "mempty", "empty", "pure", "return_", "fail", "asTypeOf", "SupportsFmap", "fmap", "fmapConst", "fmapFlipped", "fmapConstFlipped", "void", "ap", "liftA", "liftA2", "liftA3", "seqAr", "seqAl", "apFlipped", "SupportsBind", "bind", "bindFrom", "seqM", "join", "kleisli", "kleisliFrom", "liftM", "liftM2", "mappend", "mconcat", "sconcat", "stimes", "alt", "mplus", "mzero", "guard", "optional"]  #618 (line in Coconut source)
+__all__ = ["bot", "Polymorphic", "Pure", "Fail", "Mempty", "Empty", "rebuild", "pure_as", "fail_as", "mempty_as", "empty_as", "mempty", "empty", "pure", "return_", "fail", "asTypeOf", "SupportsFmap", "fmap", "fmapConst", "fmapFlipped", "fmapConstFlipped", "void", "ap", "liftA", "liftA2", "liftA3", "seqAr", "seqAl", "apFlipped", "SupportsBind", "bind", "bindFrom", "seqM", "join", "kleisli", "kleisliFrom", "liftM", "liftM2", "mappend", "mconcat", "sconcat", "stimes", "alt", "mplus", "mzero", "guard", "optional"]  #627 (line in Coconut source)

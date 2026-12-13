@@ -17,7 +17,7 @@ def lefts[A](es: T.Iterable[Either[A, T.Any]]) -> T.Iterator[A] =
     lefts :: [Either a b] -> [a]
     -- lazy
     """
-    (x for Left(x) in es)
+    (e.x for e in es if e `isinstance` Left)
 
 
 def rights[B](es: T.Iterable[Either[T.Any, B]]) -> T.Iterator[B] =
@@ -25,7 +25,7 @@ def rights[B](es: T.Iterable[Either[T.Any, B]]) -> T.Iterator[B] =
     rights :: [Either a b] -> [b]
     -- lazy
     """
-    (x for Right(x) in es)
+    (e.x for e in es if e `isinstance` Right)
 
 
 def partitionEithers[A, B](es: T.Iterable[Either[A, B]]) -> (list[A]; list[B]) =

@@ -1,0 +1,193 @@
+"""
+Data.Bits: bitwise operations on integers.
+
+Python ints are arbitrary precision, like Haskell's Integer; operations
+that need a finite size (rotate, finiteBitSize, countLeadingZeros) take
+it as an optional argument, defaulting to 64 bits (Haskell's Int).
+"""
+
+INT_BITS: int = 64
+
+
+operator .&.
+operator .|.
+
+def (x: int) .&. (y: int) -> int =
+    """
+    (.&.) :: Bits a => a -> a -> a
+    -- bitwise and (Python's &)
+    """
+    x & y
+
+def (x: int) .|. (y: int) -> int =
+    """
+    (.|.) :: Bits a => a -> a -> a
+    -- bitwise or (Python's |)
+    """
+    x | y
+
+
+def xor(x: int, y: int) -> int =
+    """
+    xor :: Bits a => a -> a -> a
+    """
+    x ^ y
+
+
+def complement(x: int) -> int =
+    """
+    complement :: Bits a => a -> a
+    """
+    ~x
+
+
+def shift(x: int, n: int) -> int =
+    """
+    shift :: Bits a => a -> Int -> a
+    -- shifts left for positive n and right for negative n
+    """
+    x << n if n >= 0 else x >> -n
+
+
+def shiftL(x: int, n: int) -> int =
+    """
+    shiftL :: Bits a => a -> Int -> a
+    """
+    x << n
+
+
+def shiftR(x: int, n: int) -> int =
+    """
+    shiftR :: Bits a => a -> Int -> a
+    -- arithmetic shift (preserves the sign)
+    """
+    x >> n
+
+
+unsafeShiftL = shiftL
+unsafeShiftR = shiftR
+
+
+def rotate(x: int, n: int, size: int = INT_BITS) -> int =
+    """
+    rotate :: Bits a => a -> Int -> a
+    -- rotates the low size bits of x left by n (right for negative n),
+    --  interpreting the result as a signed size-bit integer
+    """
+    _signed(((u << k) | (u >> (size - k))) & mask, size) where:
+        mask = (1 << size) - 1
+        u = x & mask
+        k = n % size
+
+
+def _signed(u: int, size: int) -> int =
+    u - (1 << size) if u >> (size - 1) else u
+
+
+def rotateL(x: int, n: int, size: int = INT_BITS) -> int =
+    """
+    rotateL :: Bits a => a -> Int -> a
+    """
+    rotate(x, n, size)
+
+
+def rotateR(x: int, n: int, size: int = INT_BITS) -> int =
+    """
+    rotateR :: Bits a => a -> Int -> a
+    """
+    rotate(x, -n, size)
+
+
+#: zeroBits :: Bits a => a
+zeroBits: int = 0
+
+
+def bit(n: int) -> int =
+    """
+    bit :: Bits a => Int -> a
+    """
+    1 << n
+
+
+def setBit(x: int, n: int) -> int =
+    """
+    setBit :: Bits a => a -> Int -> a
+    """
+    x | bit(n)
+
+
+def clearBit(x: int, n: int) -> int =
+    """
+    clearBit :: Bits a => a -> Int -> a
+    """
+    x & ~bit(n)
+
+
+def complementBit(x: int, n: int) -> int =
+    """
+    complementBit :: Bits a => a -> Int -> a
+    """
+    x ^ bit(n)
+
+
+def testBit(x: int, n: int) -> bool =
+    """
+    testBit :: Bits a => a -> Int -> Bool
+    """
+    (x >> n) & 1 == 1
+
+
+def popCount(x: int) -> int =
+    """
+    popCount :: Bits a => a -> Int
+    -- for negative numbers, -(popCount(-x)), as for Integer
+    """
+    bin(x).count("1") if x >= 0 else -bin(-x).count("1")
+
+
+def finiteBitSize(x: int, size: int = INT_BITS) -> int =
+    """
+    finiteBitSize :: FiniteBits b => b -> Int
+    """
+    size
+
+
+def countLeadingZeros(x: int, size: int = INT_BITS) -> int =
+    """
+    countLeadingZeros :: FiniteBits b => b -> Int
+    """
+    size - (x & ((1 << size) - 1)).bit_length()
+
+
+def countTrailingZeros(x: int, size: int = INT_BITS) -> int =
+    """
+    countTrailingZeros :: FiniteBits b => b -> Int
+    """
+    size if u == 0 else (u & -u).bit_length() - 1 where:
+        u = x & ((1 << size) - 1)
+
+
+__all__ = [
+    "_coconut_op_U2e_U26_U2e",
+    "_coconut_op_U2e_U7c_U2e",
+    "xor",
+    "complement",
+    "shift",
+    "shiftL",
+    "shiftR",
+    "unsafeShiftL",
+    "unsafeShiftR",
+    "rotate",
+    "rotateL",
+    "rotateR",
+    "zeroBits",
+    "bit",
+    "setBit",
+    "clearBit",
+    "complementBit",
+    "testBit",
+    "popCount",
+    "finiteBitSize",
+    "countLeadingZeros",
+    "countTrailingZeros",
+]

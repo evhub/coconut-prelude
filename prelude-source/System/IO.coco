@@ -1,0 +1,287 @@
+"""
+System.IO: the IO monad, file handles, and input/output.
+
+Handles are Python file objects; stdin, stdout, and stderr always refer
+to the current sys.stdin, sys.stdout, and sys.stderr.
+"""
+
+import typing as T
+import sys as _sys
+
+from prelude.base.io import (
+    IO,
+    asIO,
+    unIO,
+    runIO,
+    putStr,
+    putChar,
+    putStrLn,
+    \print,
+    getChar,
+    getLine,
+    getContents,
+    interact,
+    readIO,
+    readLn,
+    FilePath,
+    readFile,
+    writeFile,
+    appendFile,
+    \IOError,
+    ioError,
+    userError,
+)  # NOQA (re-exported)
+from prelude.base.show import show
+from prelude.base.types import Maybe
+from prelude.Control.Exception import bracket
+
+
+Handle = T.IO
+
+
+class _StdHandle:
+    """A handle that always refers to the current sys.<name>."""
+    __slots__ = ("_name",)
+
+    def __init__(self, name: str) -> None:
+        self._name = name  # NOQA (initialization)
+
+    def __getattr__(self, attr: str) -> T.Any = getattr(getattr(_sys, self._name), attr)
+
+    def __repr__(self) -> str = "<" + self._name + ">"
+
+
+stdin: T.Any = _StdHandle("stdin")
+stdout: T.Any = _StdHandle("stdout")
+stderr: T.Any = _StdHandle("stderr")
+
+
+case data IOMode:
+    """
+    data IOMode = ReadMode | WriteMode | AppendMode | ReadWriteMode
+    """
+    case ReadMode()
+    case WriteMode()
+    case AppendMode()
+    case ReadWriteMode()
+
+
+case data BufferMode:
+    """
+    data BufferMode = NoBuffering | LineBuffering | BlockBuffering (Maybe Int)
+    """
+    case NoBuffering()
+    case LineBuffering()
+    case BlockBuffering(size: Maybe[int])
+
+
+def _python_mode(mode: IOMode) -> str = match mode:
+    case ReadMode(): "r"
+    case WriteMode(): "w"
+    case AppendMode(): "a"
+    case ReadWriteMode(): "r+"
+
+
+# Opening and closing files:
+
+
+def openFile(path: str, mode: IOMode) -> IO =
+    """
+    openFile :: FilePath -> IOMode -> IO Handle
+    """
+    IO(() => open(path, _python_mode(mode)))
+
+
+def openBinaryFile(path: str, mode: IOMode) -> IO =
+    """
+    openBinaryFile :: FilePath -> IOMode -> IO Handle
+    """
+    IO(() => open(path, _python_mode(mode) + "b"))
+
+
+def hClose(handle: T.Any) -> IO =
+    """
+    hClose :: Handle -> IO ()
+    """
+    IO(() => handle.close() or ())
+
+
+def withFile(path: str, mode: IOMode, func: T.Any -> T.Any) -> IO =
+    """
+    withFile :: FilePath -> IOMode -> (Handle -> IO r) -> IO r
+    -- the handle is closed when func's action finishes (or raises)
+    """
+    bracket(openFile(path, mode), hClose, func)
+
+
+# Reading:
+
+
+def hGetLine(handle: T.Any) -> IO =
+    """
+    hGetLine :: Handle -> IO String
+    """
+    IO(() => _get_line(handle))
+
+
+def _get_line(handle: T.Any) -> str:
+    line = handle.readline()
+    if not line:
+        raise EOFError("hGetLine: end of file")
+    return line.removesuffix("\n")
+
+
+def hGetContents(handle: T.Any) -> IO =
+    """
+    hGetContents :: Handle -> IO String
+    """
+    IO(() => handle.read())
+
+
+hGetContents_ = hGetContents
+
+
+def hGetChar(handle: T.Any) -> IO =
+    """
+    hGetChar :: Handle -> IO Char
+    """
+    IO(() => _get_char(handle))
+
+
+def _get_char(handle: T.Any) -> str:
+    c = handle.read(1)
+    if not c:
+        raise EOFError("hGetChar: end of file")
+    return c
+
+
+def hIsEOF(handle: T.Any) -> IO =
+    """
+    hIsEOF :: Handle -> IO Bool
+    """
+    IO(() => _is_eof(handle))
+
+
+def _is_eof(handle: T.Any) -> bool:
+    if handle.seekable():
+        pos = handle.tell()
+        at_end = not handle.read(1)
+        handle.seek(pos)
+        return at_end
+    return not handle.buffer.peek(1) if handle `hasattr` "buffer" else False
+
+
+#: isEOF :: IO Bool
+isEOF: IO = IO(() => _is_eof(_sys.stdin))
+
+
+readFile_ = readFile
+
+
+# Writing:
+
+
+def hPutStr(handle: T.Any, s: str) -> IO =
+    """
+    hPutStr :: Handle -> String -> IO ()
+    """
+    IO(() => handle.write(s) and ())
+
+
+def hPutStrLn(handle: T.Any, s: str) -> IO =
+    """
+    hPutStrLn :: Handle -> String -> IO ()
+    """
+    hPutStr(handle, s + "\n")
+
+
+def hPutChar(handle: T.Any, c: str) -> IO =
+    """
+    hPutChar :: Handle -> Char -> IO ()
+    """
+    hPutStr(handle, c)
+
+
+def hPrint(handle: T.Any, x: T.Any) -> IO =
+    """
+    hPrint :: Show a => Handle -> a -> IO ()
+    """
+    hPutStrLn(handle, show(x))
+
+
+def hFlush(handle: T.Any) -> IO =
+    """
+    hFlush :: Handle -> IO ()
+    """
+    IO(() => handle.flush() or ())
+
+
+def hSetBuffering(handle: T.Any, mode: BufferMode) -> IO =
+    """
+    hSetBuffering :: Handle -> BufferMode -> IO ()
+    -- only line buffering can be changed on text handles in Python; other
+    --  modes are accepted (and flush the handle) for compatibility
+    """
+    IO(() => _set_buffering(handle, mode))
+
+
+def _set_buffering(handle: T.Any, mode: BufferMode) -> T.Tuple[()]:
+    if handle `hasattr` "reconfigure":
+        handle.reconfigure(line_buffering=mode `isinstance` LineBuffering)
+    handle.flush()
+    return ()
+
+
+__all__ = [
+    "IO",
+    "asIO",
+    "unIO",
+    "runIO",
+    "putStr",
+    "putChar",
+    "putStrLn",
+    "print",
+    "getChar",
+    "getLine",
+    "getContents",
+    "interact",
+    "readIO",
+    "readLn",
+    "FilePath",
+    "readFile",
+    "readFile_",
+    "writeFile",
+    "appendFile",
+    "IOError",
+    "ioError",
+    "userError",
+    "Handle",
+    "stdin",
+    "stdout",
+    "stderr",
+    "IOMode",
+    "ReadMode",
+    "WriteMode",
+    "AppendMode",
+    "ReadWriteMode",
+    "BufferMode",
+    "NoBuffering",
+    "LineBuffering",
+    "BlockBuffering",
+    "openFile",
+    "openBinaryFile",
+    "hClose",
+    "withFile",
+    "hGetLine",
+    "hGetContents",
+    "hGetContents_",
+    "hGetChar",
+    "hIsEOF",
+    "isEOF",
+    "hPutStr",
+    "hPutStrLn",
+    "hPutChar",
+    "hPrint",
+    "hFlush",
+    "hSetBuffering",
+]

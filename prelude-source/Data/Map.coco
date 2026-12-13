@@ -1,0 +1,757 @@
+"""
+Data.Map: finite maps from ordered keys to values (Haskell's Data.Map.Strict).
+
+Maps are plain Python dicts (any Mapping is accepted as input) that are
+never mutated: every operation returns a new dict, built in ascending key
+order so that iteration, toList, keys, elems, and show all follow
+Haskell's order. fmap, foldr, traverse, etc. act on a map's values, as
+in Haskell.
+"""
+
+import typing as T
+from types import MappingProxyType as _MappingProxyType
+import bisect as _bisect
+
+from prelude.base.types import Maybe, Just, nothing, error
+from prelude.base.classes import mempty, mappend, pure, liftA2
+
+
+type Map[K, V] = T.Mapping[K, V]
+
+V = T.TypeVar("V")
+W = T.TypeVar("W")
+
+
+def _sorted_dict(items: T.Iterable[(T.Any; V)]) -> T.Dict[T.Any, V] =
+    """A dict of items (later items win) in ascending key order."""
+    {k: d[k] for k in sorted(d)} where:
+        d = dict(items)
+
+
+def _keys(m: T.Mapping[T.Any, V]) -> T.List[T.Any] = sorted(m)
+
+
+# Construction:
+
+#: empty :: Map k a
+empty: T.Mapping[T.Any, T.Any] = _MappingProxyType({})
+
+
+def singleton(k: T.Any, v: V) -> T.Dict[T.Any, V] =
+    """
+    singleton :: k -> a -> Map k a
+    """
+    {k: v}
+
+
+def fromList(items: T.Iterable[(T.Any; V)]) -> T.Dict[T.Any, V] =
+    """
+    fromList :: Ord k => [(k, a)] -> Map k a
+    -- later values win for duplicate keys
+    """
+    _sorted_dict(items)
+
+
+fromAscList = fromList
+fromDistinctAscList = fromList
+
+
+def fromListWith(func: (V, V) -> V, items: T.Iterable[(T.Any; V)]) -> T.Dict[T.Any, V] =
+    """
+    fromListWith :: Ord k => (a -> a -> a) -> [(k, a)] -> Map k a
+    -- func(new, old) combines duplicate keys
+    """
+    fromListWithKey((_, new, old) => func(new, old), items)
+
+
+def fromListWithKey(func: (T.Any, V, V) -> V, items: T.Iterable[(T.Any; V)]) -> T.Dict[T.Any, V] =
+    """
+    fromListWithKey :: Ord k => (k -> a -> a -> a) -> [(k, a)] -> Map k a
+    """
+    items |> reduce$(
+        (m, kv) => insertWithKey(func, kv[0], kv[1], m),
+        ?,
+        T.cast(T.Mapping[T.Any, V], empty),
+    ) |> dict
+
+
+def fromSet(func: T.Any -> V, keys: T.Iterable[T.Any]) -> T.Dict[T.Any, V] =
+    """
+    fromSet :: (k -> a) -> Set k -> Map k a
+    """
+    {k: func(k) for k in sorted(keys)}
+
+
+# Insertion and deletion:
+
+
+def insert(k: T.Any, v: V, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    insert :: Ord k => k -> a -> Map k a -> Map k a
+    """
+    _sorted_dict((|m.items(), [(k, v)]|) |> flatten)
+
+
+def insertWith(func: (V, V) -> V, k: T.Any, v: V, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    insertWith :: Ord k => (a -> a -> a) -> k -> a -> Map k a -> Map k a
+    -- inserts func(v, old) if k is already present
+    """
+    insert(k, func(v, m[k]) if k in m else v, m)
+
+
+def insertWithKey(func: (T.Any, V, V) -> V, k: T.Any, v: V, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    insertWithKey :: Ord k => (k -> a -> a -> a) -> k -> a -> Map k a -> Map k a
+    """
+    insert(k, func(k, v, m[k]) if k in m else v, m)
+
+
+def delete(k: T.Any, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    delete :: Ord k => k -> Map k a -> Map k a
+    """
+    {key: v for key, v in m.items() if key != k}
+
+
+def adjust(func: V -> V, k: T.Any, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    adjust :: Ord k => (a -> a) -> k -> Map k a -> Map k a
+    """
+    {key: func(v) if key == k else v for key, v in m.items()}
+
+
+def adjustWithKey(func: (T.Any, V) -> V, k: T.Any, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    adjustWithKey :: Ord k => (k -> a -> a) -> k -> Map k a -> Map k a
+    """
+    adjust(func$(k), k, m)
+
+
+def update(func: V -> Maybe[V], k: T.Any, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    update :: Ord k => (a -> Maybe a) -> k -> Map k a -> Map k a
+    -- deletes k if func returns Nothing
+    """
+    alter(mv => func(mv.x) if mv `isinstance` Just else nothing, k, m)
+
+
+def alter(func: Maybe[V] -> Maybe[V], k: T.Any, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V]:
+    """
+    alter :: Ord k => (Maybe a -> Maybe a) -> k -> Map k a -> Map k a
+    -- func gets Just(the current value) or Nothing, and returns the new
+    --  value or Nothing to delete k
+    """
+    match Just(v) in func(lookup(k, m)):
+        return insert(k, v, m)
+    return delete(k, m)
+
+
+# Query:
+
+
+def lookup(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[V] =
+    """
+    lookup :: Ord k => k -> Map k a -> Maybe a
+    """
+    Just(m[k]) if k in m else nothing
+
+
+def index(m: T.Mapping[T.Any, V], k: T.Any) -> V =
+    """
+    (!) :: Ord k => Map k a -> k -> a
+    -- raises ErrorCall if k isn't present
+    """
+    m[k] if k in m else error("Map.!: given key is not an element in the map")
+
+
+def findWithDefault(default: V, k: T.Any, m: T.Mapping[T.Any, V]) -> V =
+    """
+    findWithDefault :: Ord k => a -> k -> Map k a -> a
+    """
+    m.get(k, default)
+
+
+def member(k: T.Any, m: T.Mapping[T.Any, V]) -> bool =
+    """
+    member :: Ord k => k -> Map k a -> Bool
+    """
+    k in m
+
+
+def notMember(k: T.Any, m: T.Mapping[T.Any, V]) -> bool =
+    """
+    notMember :: Ord k => k -> Map k a -> Bool
+    """
+    k not in m
+
+
+def size(m: T.Mapping[T.Any, V]) -> int =
+    """
+    size :: Map k a -> Int
+    """
+    len(m)
+
+
+def null(m: T.Mapping[T.Any, V]) -> bool =
+    """
+    null :: Map k a -> Bool
+    """
+    not m
+
+
+def _lookup_by(m: T.Mapping[T.Any, V], keys: T.List[T.Any]) -> Maybe[(T.Any; V)] =
+    Just((keys[0], m[keys[0]])) if keys else nothing
+
+
+def lookupLT(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(T.Any; V)] =
+    """
+    lookupLT :: Ord k => k -> Map k v -> Maybe (k, v)
+    -- the largest key smaller than k
+    """
+    _lookup_by(m, ks[: _bisect.bisect_left(ks, k)][-1:]) where:
+        ks = _keys(m)
+
+
+def lookupGT(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(T.Any; V)] =
+    """
+    lookupGT :: Ord k => k -> Map k v -> Maybe (k, v)
+    -- the smallest key larger than k
+    """
+    _lookup_by(m, ks[_bisect.bisect_right(ks, k) :][:1]) where:
+        ks = _keys(m)
+
+
+def lookupLE(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(T.Any; V)] =
+    """
+    lookupLE :: Ord k => k -> Map k v -> Maybe (k, v)
+    """
+    _lookup_by(m, ks[: _bisect.bisect_right(ks, k)][-1:]) where:
+        ks = _keys(m)
+
+
+def lookupGE(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(T.Any; V)] =
+    """
+    lookupGE :: Ord k => k -> Map k v -> Maybe (k, v)
+    """
+    _lookup_by(m, ks[_bisect.bisect_left(ks, k) :][:1]) where:
+        ks = _keys(m)
+
+
+# Combination:
+
+
+def union(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    union :: Ord k => Map k a -> Map k a -> Map k a
+    -- left-biased
+    """
+    _sorted_dict((|m2.items(), m1.items()|) |> flatten)
+
+
+def unionWith(func: (V, V) -> V, m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    unionWith :: Ord k => (a -> a -> a) -> Map k a -> Map k a -> Map k a
+    """
+    unionWithKey((_, x, y) => func(x, y), m1, m2)
+
+
+def unionWithKey(func: (T.Any, V, V) -> V, m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    unionWithKey :: Ord k => (k -> a -> a -> a) -> Map k a -> Map k a -> Map k a
+    """
+    _sorted_dict(
+        (k, func(k, m1[k], m2[k]) if k in m1 and k in m2 else m1[k] if k in m1 else m2[k])
+        for k in set(m1) | set(m2)
+    )
+
+
+def unions(ms: T.Iterable[T.Mapping[T.Any, V]]) -> T.Dict[T.Any, V] =
+    """
+    unions :: (Foldable f, Ord k) => f (Map k a) -> Map k a
+    """
+    (
+        ms
+        |> reduce$(union, ?, T.cast(T.Mapping[T.Any, V], empty))
+        |> dict
+    )
+
+
+def unionsWith(func: (V, V) -> V, ms: T.Iterable[T.Mapping[T.Any, V]]) -> T.Dict[T.Any, V] =
+    """
+    unionsWith :: (Foldable f, Ord k) => (a -> a -> a) -> f (Map k a) -> Map k a
+    """
+    (
+        ms
+        |> reduce$(unionWith$(func), ?, T.cast(T.Mapping[T.Any, V], empty))
+        |> dict
+    )
+
+
+def difference(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, T.Any]) -> T.Dict[T.Any, V] =
+    """
+    difference :: Ord k => Map k a -> Map k b -> Map k a
+    (\\\\) = difference
+    """
+    {k: v for k, v in m1.items() if k not in m2}
+
+
+def differenceWith(func: (V, W) -> Maybe[V], m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]) -> T.Dict[T.Any, V] =
+    """
+    differenceWith :: Ord k => (a -> b -> Maybe a) -> Map k a -> Map k b -> Map k a
+    """
+    {k: mv.x for k, v in m1.items() for mv in ((func(v, m2[k]) if k in m2 else Just(v)),) if mv `isinstance` Just}
+
+
+def intersection(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, T.Any]) -> T.Dict[T.Any, V] =
+    """
+    intersection :: Ord k => Map k a -> Map k b -> Map k a
+    """
+    {k: v for k, v in m1.items() if k in m2}
+
+
+def intersectionWith(func: (V, W) -> T.Any, m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]) -> T.Dict[T.Any, T.Any] =
+    """
+    intersectionWith :: Ord k => (a -> b -> c) -> Map k a -> Map k b -> Map k c
+    """
+    {k: func(v, m2[k]) for k, v in m1.items() if k in m2}
+
+
+def withoutKeys(m: T.Mapping[T.Any, V], keys: T.Container[T.Any]) -> T.Dict[T.Any, V] =
+    """
+    withoutKeys :: Ord k => Map k a -> Set k -> Map k a
+    """
+    {k: v for k, v in m.items() if k not in keys}
+
+
+def restrictKeys(m: T.Mapping[T.Any, V], keys: T.Container[T.Any]) -> T.Dict[T.Any, V] =
+    """
+    restrictKeys :: Ord k => Map k a -> Set k -> Map k a
+    """
+    {k: v for k, v in m.items() if k in keys}
+
+
+def disjoint(m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]) -> bool =
+    """
+    disjoint :: Ord k => Map k a -> Map k b -> Bool
+    """
+    not any(k in m2 for k in m1)
+
+
+def isSubmapOf(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> bool =
+    """
+    isSubmapOf :: (Ord k, Eq a) => Map k a -> Map k a -> Bool
+    """
+    all(k in m2 and m2[k] == v for k, v in m1.items())
+
+
+# Traversal:
+
+
+def \map(func: V -> W, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, W] =
+    """
+    map :: (a -> b) -> Map k a -> Map k b
+    """
+    {k: func(v) for k, v in m.items()}
+
+
+def mapWithKey(func: (T.Any, V) -> W, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, W] =
+    """
+    mapWithKey :: (k -> a -> b) -> Map k a -> Map k b
+    """
+    {k: func(k, v) for k, v in m.items()}
+
+
+def mapKeys(func: T.Any -> T.Any, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    mapKeys :: Ord k2 => (k1 -> k2) -> Map k1 a -> Map k2 a
+    -- if func maps two keys to the same key, the greater original key wins
+    """
+    _sorted_dict((func(k), m[k]) for k in _keys(m))
+
+
+def mapKeysWith(combine: (V, V) -> V, func: T.Any -> T.Any, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    mapKeysWith :: Ord k2 => (a -> a -> a) -> (k1 -> k2) -> Map k1 a -> Map k2 a
+    """
+    fromListWith(combine, [(func(k), m[k]) for k in _keys(m)])
+
+
+def traverseWithKey(func: (T.Any, V) -> T.Any, m: T.Mapping[T.Any, V]) -> T.Any =
+    """
+    traverseWithKey :: Applicative t => (k -> a -> t b) -> Map k a -> t (Map k b)
+    """
+    _keys(m) |> reduce$(
+        (acc, k) => liftA2(_with_key$(k), acc, func(k, m[k])),
+        ?,
+        pure({}),
+    )
+
+
+def _with_key(k: T.Any, d: T.Dict[T.Any, T.Any], v: T.Any) -> T.Dict[T.Any, T.Any] = {**d, k: v}
+
+
+def mapAccum(func: (T.Any, V) -> (T.Any; W), acc: T.Any, m: T.Mapping[T.Any, V]) -> (T.Any; T.Dict[T.Any, W]) =
+    """
+    mapAccum :: (a -> b -> (a, c)) -> a -> Map k b -> (a, Map k c)
+    """
+    mapAccumWithKey((a, _, v) => func(a, v), acc, m)
+
+
+def mapAccumWithKey(func: (T.Any, T.Any, V) -> (T.Any; W), acc: T.Any, m: T.Mapping[T.Any, V]) -> (T.Any; T.Dict[T.Any, W]) =
+    """
+    mapAccumWithKey :: (a -> k -> b -> (a, c)) -> a -> Map k b -> (a, Map k c)
+    """
+    _keys(m) |> reduce$(_accum_step$(func, m), ?, (acc, {}))
+
+
+def _accum_step(func: (T.Any, T.Any, V) -> (T.Any; W), m: T.Mapping[T.Any, V], state: (T.Any; T.Dict[T.Any, W]), k: T.Any) -> (T.Any; T.Dict[T.Any, W]) =
+    (new_a, {**d, k: w}) where:
+        a, d = state
+        new_a, w = func(a, k, m[k])
+
+
+def mapMaybe(func: V -> Maybe[W], m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, W] =
+    """
+    mapMaybe :: (a -> Maybe b) -> Map k a -> Map k b
+    """
+    mapMaybeWithKey((_, v) => func(v), m)
+
+
+def mapMaybeWithKey(func: (T.Any, V) -> Maybe[W], m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, W] =
+    """
+    mapMaybeWithKey :: (k -> a -> Maybe b) -> Map k a -> Map k b
+    """
+    {k: mw.x for k, v in m.items() for mw in (func(k, v),) if mw `isinstance` Just}
+
+
+# Folds:
+
+
+def foldr(func: (V, T.Any) -> T.Any, z: T.Any, m: T.Mapping[T.Any, V]) -> T.Any =
+    """
+    foldr :: (a -> b -> b) -> b -> Map k a -> b
+    """
+    reversed(_keys(m)) |> reduce$((acc, k) => func(m[k], acc), ?, z)
+
+
+def foldl(func: (T.Any, V) -> T.Any, z: T.Any, m: T.Mapping[T.Any, V]) -> T.Any =
+    """
+    foldl :: (a -> b -> a) -> a -> Map k b -> a
+    """
+    _keys(m) |> reduce$((acc, k) => func(acc, m[k]), ?, z)
+
+
+def foldrWithKey(func: (T.Any, V, T.Any) -> T.Any, z: T.Any, m: T.Mapping[T.Any, V]) -> T.Any =
+    """
+    foldrWithKey :: (k -> a -> b -> b) -> b -> Map k a -> b
+    """
+    reversed(_keys(m)) |> reduce$((acc, k) => func(k, m[k], acc), ?, z)
+
+
+def foldlWithKey(func: (T.Any, T.Any, V) -> T.Any, z: T.Any, m: T.Mapping[T.Any, V]) -> T.Any =
+    """
+    foldlWithKey :: (a -> k -> b -> a) -> a -> Map k b -> a
+    """
+    _keys(m) |> reduce$((acc, k) => func(acc, k, m[k]), ?, z)
+
+
+def foldMapWithKey(func: (T.Any, V) -> T.Any, m: T.Mapping[T.Any, V]) -> T.Any =
+    """
+    foldMapWithKey :: Monoid m => (k -> a -> m) -> Map k a -> m
+    """
+    foldrWithKey((k, v, acc) => mappend(func(k, v), acc), mempty, m)
+
+
+# Conversion:
+
+
+def elems(m: T.Mapping[T.Any, V]) -> T.List[V] =
+    """
+    elems :: Map k a -> [a]
+    -- in ascending key order
+    """
+    [m[k] for k in _keys(m)]
+
+
+def keys(m: T.Mapping[T.Any, V]) -> T.List[T.Any] =
+    """
+    keys :: Map k a -> [k]
+    -- in ascending order
+    """
+    _keys(m)
+
+
+def keysSet(m: T.Mapping[T.Any, V]) -> T.FrozenSet[T.Any] =
+    """
+    keysSet :: Map k a -> Set k
+    """
+    frozenset(m)
+
+
+def toList(m: T.Mapping[T.Any, V]) -> T.List[(T.Any; V)] =
+    """
+    toList :: Map k a -> [(k, a)]
+    -- in ascending key order
+    """
+    [(k, m[k]) for k in _keys(m)]
+
+
+assocs = toList
+toAscList = toList
+
+
+def toDescList(m: T.Mapping[T.Any, V]) -> T.List[(T.Any; V)] =
+    """
+    toDescList :: Map k a -> [(k, a)]
+    """
+    toList(m)[::-1]
+
+
+# Filter:
+
+
+def \filter(pred: V -> bool, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    filter :: (a -> Bool) -> Map k a -> Map k a
+    """
+    {k: v for k, v in m.items() if pred(v)}
+
+
+def filterWithKey(pred: (T.Any, V) -> bool, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    filterWithKey :: (k -> a -> Bool) -> Map k a -> Map k a
+    """
+    {k: v for k, v in m.items() if pred(k, v)}
+
+
+def partition(pred: V -> bool, m: T.Mapping[T.Any, V]) -> (T.Dict[T.Any, V]; T.Dict[T.Any, V]) =
+    """
+    partition :: (a -> Bool) -> Map k a -> (Map k a, Map k a)
+    """
+    (filter(pred, m), filter(v => not pred(v), m))
+
+
+def partitionWithKey(pred: (T.Any, V) -> bool, m: T.Mapping[T.Any, V]) -> (T.Dict[T.Any, V]; T.Dict[T.Any, V]) =
+    """
+    partitionWithKey :: (k -> a -> Bool) -> Map k a -> (Map k a, Map k a)
+    """
+    (filterWithKey(pred, m), filterWithKey((k, v) => not pred(k, v), m))
+
+
+def split(k: T.Any, m: T.Mapping[T.Any, V]) -> (T.Dict[T.Any, V]; T.Dict[T.Any, V]) =
+    """
+    split :: Ord k => k -> Map k a -> (Map k a, Map k a)
+    -- the keys smaller than k, and the keys larger than k
+    """
+    (filterWithKey((key, _) => key < k, m), filterWithKey((key, _) => key > k, m))  # type: ignore
+
+
+def splitLookup(k: T.Any, m: T.Mapping[T.Any, V]) -> (T.Dict[T.Any, V]; Maybe[V]; T.Dict[T.Any, V]) =
+    """
+    splitLookup :: Ord k => k -> Map k a -> (Map k a, Maybe a, Map k a)
+    """
+    (lo, lookup(k, m), hi) where:
+        lo, hi = split(k, m)
+
+
+# Indexed:
+
+
+def lookupIndex(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[int] =
+    """
+    lookupIndex :: Ord k => k -> Map k a -> Maybe Int
+    """
+    Just(_keys(m).index(k)) if k in m else nothing
+
+
+def findIndex(k: T.Any, m: T.Mapping[T.Any, V]) -> int =
+    """
+    findIndex :: Ord k => k -> Map k a -> Int
+    """
+    _keys(m).index(k) if k in m else error("Map.findIndex: element is not in the map")
+
+
+def elemAt(i: int, m: T.Mapping[T.Any, V]) -> (T.Any; V) =
+    """
+    elemAt :: Int -> Map k a -> (k, a)
+    """
+    toList(m)[i] if 0 <= i < len(m) else error("Map.elemAt: index out of range")
+
+
+def take(n: int, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    take :: Int -> Map k a -> Map k a
+    """
+    dict(toList(m)[: max(n, 0)])
+
+
+def drop(n: int, m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    drop :: Int -> Map k a -> Map k a
+    """
+    dict(toList(m)[max(n, 0) :])
+
+
+# Min/Max:
+
+
+def lookupMin(m: T.Mapping[T.Any, V]) -> Maybe[(T.Any; V)] =
+    """
+    lookupMin :: Map k a -> Maybe (k, a)
+    """
+    Just((k, m[k])) if m else nothing where:
+        k = min(m) if m else None
+
+
+def lookupMax(m: T.Mapping[T.Any, V]) -> Maybe[(T.Any; V)] =
+    """
+    lookupMax :: Map k a -> Maybe (k, a)
+    """
+    Just((k, m[k])) if m else nothing where:
+        k = max(m) if m else None
+
+
+def findMin(m: T.Mapping[T.Any, V]) -> (T.Any; V) =
+    """
+    findMin :: Map k a -> (k, a)
+    """
+    (k, m[k]) if m else error("Map.findMin: empty map has no minimal element") where:
+        k = min(m) if m else None
+
+
+def findMax(m: T.Mapping[T.Any, V]) -> (T.Any; V) =
+    """
+    findMax :: Map k a -> (k, a)
+    """
+    (k, m[k]) if m else error("Map.findMax: empty map has no maximal element") where:
+        k = max(m) if m else None
+
+
+def deleteMin(m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    deleteMin :: Map k a -> Map k a
+    """
+    delete(min(m), m) if m else {}
+
+
+def deleteMax(m: T.Mapping[T.Any, V]) -> T.Dict[T.Any, V] =
+    """
+    deleteMax :: Map k a -> Map k a
+    """
+    delete(max(m), m) if m else {}
+
+
+def minViewWithKey(m: T.Mapping[T.Any, V]) -> Maybe[((T.Any; V); T.Dict[T.Any, V])] =
+    """
+    minViewWithKey :: Map k a -> Maybe ((k, a), Map k a)
+    """
+    Just((findMin(m), deleteMin(m))) if m else nothing
+
+
+def maxViewWithKey(m: T.Mapping[T.Any, V]) -> Maybe[((T.Any; V); T.Dict[T.Any, V])] =
+    """
+    maxViewWithKey :: Map k a -> Maybe ((k, a), Map k a)
+    """
+    Just((findMax(m), deleteMax(m))) if m else nothing
+
+
+def minView(m: T.Mapping[T.Any, V]) -> Maybe[(V; T.Dict[T.Any, V])] =
+    """
+    minView :: Map k a -> Maybe (a, Map k a)
+    """
+    Just((findMin(m)[1], deleteMin(m))) if m else nothing
+
+
+def maxView(m: T.Mapping[T.Any, V]) -> Maybe[(V; T.Dict[T.Any, V])] =
+    """
+    maxView :: Map k a -> Maybe (a, Map k a)
+    """
+    Just((findMax(m)[1], deleteMax(m))) if m else nothing
+
+
+__all__ = [
+    "Map",
+    "empty",
+    "singleton",
+    "fromList",
+    "fromAscList",
+    "fromDistinctAscList",
+    "fromListWith",
+    "fromListWithKey",
+    "fromSet",
+    "insert",
+    "insertWith",
+    "insertWithKey",
+    "delete",
+    "adjust",
+    "adjustWithKey",
+    "update",
+    "alter",
+    "lookup",
+    "index",
+    "findWithDefault",
+    "member",
+    "notMember",
+    "size",
+    "null",
+    "lookupLT",
+    "lookupGT",
+    "lookupLE",
+    "lookupGE",
+    "union",
+    "unionWith",
+    "unionWithKey",
+    "unions",
+    "unionsWith",
+    "difference",
+    "differenceWith",
+    "intersection",
+    "intersectionWith",
+    "withoutKeys",
+    "restrictKeys",
+    "disjoint",
+    "isSubmapOf",
+    "map",
+    "mapWithKey",
+    "mapKeys",
+    "mapKeysWith",
+    "traverseWithKey",
+    "mapAccum",
+    "mapAccumWithKey",
+    "mapMaybe",
+    "mapMaybeWithKey",
+    "foldr",
+    "foldl",
+    "foldrWithKey",
+    "foldlWithKey",
+    "foldMapWithKey",
+    "elems",
+    "keys",
+    "keysSet",
+    "toList",
+    "assocs",
+    "toAscList",
+    "toDescList",
+    "filter",
+    "filterWithKey",
+    "partition",
+    "partitionWithKey",
+    "split",
+    "splitLookup",
+    "lookupIndex",
+    "findIndex",
+    "elemAt",
+    "take",
+    "drop",
+    "lookupMin",
+    "lookupMax",
+    "findMin",
+    "findMax",
+    "deleteMin",
+    "deleteMax",
+    "minViewWithKey",
+    "maxViewWithKey",
+    "minView",
+    "maxView",
+]

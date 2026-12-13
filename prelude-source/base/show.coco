@@ -23,7 +23,9 @@ class Show(T.Protocol):
     -- show is overridden by either the __showsPrec__(self, d) method, which
     --  should return a ShowS, or the __show__(self) method, which should
     --  return a String; by default, data types are shown as constructor
-    --  applications (e.g. show(Just(-1)) == "Just (-1)"), and Python's
+    --  applications (e.g. show(Just(-1)) == "Just (-1)"), or in record
+    --  syntax if the class sets __record_syntax__ = True (e.g.
+    --  show(Sum(1)) == "Sum {getSum = 1}"), and Python's
     --  built-in types are shown in Haskell syntax (e.g. lists as
     --  "[1,2,3]", strs as Haskell string literals, None as "()", dicts as
     --  "fromList [(k,v)]", Fractions as "n % d", and complex numbers as
@@ -131,6 +133,14 @@ def _show_items(items: T.Iterable[T.Any], open_: str, close: str) -> str =
     open_ + ",".join(showPrec(0, x) for x in items) + close
 
 
+def _sorted_if_possible(xs: T.Iterable[T.Any], key: T.Any -> T.Any) -> T.List[T.Any]:
+    """Sort xs by key (as Haskell's Map and Set always are), if the keys are comparable."""
+    try:
+        return sorted(xs, key=key)
+    except TypeError:
+        return list(xs)
+
+
 def showPrec(d: int, x: T.Any) -> str:
     """
     showPrec(d, x) == showsPrec(d, x)("")
@@ -160,9 +170,9 @@ def showPrec(d: int, x: T.Any) -> str:
     if x `isinstance` tuple:
         return _show_items(x, "(", ")") if len(x) != 1 else "Solo " + showPrec(11, x[0])
     if x `isinstance` _Mapping:
-        return _paren(d > 10, "fromList " + _show_items(x.items(), "[", "]"))
+        return _paren(d > 10, "fromList " + _show_items(_sorted_if_possible(x.items(), .[0]), "[", "]"))
     if x `isinstance` _Set:
-        return _paren(d > 10, "fromList " + _show_items(sorted(x, key=repr), "[", "]"))
+        return _paren(d > 10, "fromList " + _show_items(_sorted_if_possible(x, ident), "[", "]"))
     if x `isinstance` (bytes, bytearray):
         return showLitString(x.decode("latin-1"))
     if x `isinstance` _Iterable:
@@ -175,6 +185,11 @@ def _show_data(d: int, x: T.Any) -> str:
     fields = tuple.__iter__(x) |> tuple
     if not fields:
         return name
+    if getattr(x, "__record_syntax__", False):
+        return _paren(
+            d > 10,
+            name + " {" + ", ".join(f"{k} = {showPrec(0, v)}" for k, v in zip(x._fields, fields)) + "}",
+        )
     return _paren(d > 10, name + "".join(" " + showPrec(11, f) for f in fields))
 
 

@@ -2,7 +2,6 @@
 Data.Function: simple combinators on functions.
 """
 
-import typing as T
 
 from prelude.base.types import (
     \id,

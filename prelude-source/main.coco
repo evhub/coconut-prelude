@@ -1,0 +1,7 @@
+"""
+Backwards-compatible alias for prelude.Prelude (prelude.main was the
+module that held everything before coconut-prelude 0.3.0).
+"""
+
+from prelude.Prelude import *  # NOQA (re-exported)
+from prelude.Prelude import __all__  # NOQA (re-exported)

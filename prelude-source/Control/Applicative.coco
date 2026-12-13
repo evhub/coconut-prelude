@@ -1,0 +1,97 @@
+"""
+Control.Applicative: the Applicative and Alternative classes, and ZipList.
+"""
+
+import typing as T
+import itertools as _itertools
+from collections.abc import Sized as _Sized
+
+from prelude.base.classes import (
+    \fmap,
+    fmapConst,
+    pure,
+    ap,
+    liftA,
+    liftA2,
+    liftA3,
+    seqAr,
+    seqAl,
+    apFlipped,
+    empty,
+    alt,
+    optional,
+)  # NOQA (re-exported)
+from prelude.base.foldable import asum  # NOQA (re-exported)
+from prelude.base.newtype import Wrapper
+from prelude.Data.Functor.Const import Const, getConst  # NOQA (re-exported)
+from prelude.Data.Functor.Identity import Identity, runIdentity  # NOQA (re-exported)
+
+
+data ZipList(getZipList: T.Iterable[T.Any]) from Wrapper:
+    """
+    newtype ZipList a = ZipList {getZipList :: [a]}
+    -- the Applicative that zips rather than taking all combinations; e.g.
+    --  ZipList([f, g]) <*> ZipList([x, y]) == ZipList([f(x), g(y)]), and
+    --  pure(x) is the infinite ZipList(repeat(x))
+    """
+    def __fmap__(self, func: T.Any) -> ZipList = ZipList(
+        _to_list_if_sized(self.getZipList, map(func, self.getZipList))
+    )
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> ZipList = ZipList(_itertools.repeat(x))
+
+    def __ap__(self, other: ZipList) -> ZipList =
+        ZipList(
+            _to_list_if_sized(
+                self.getZipList if self.getZipList `isinstance` _Sized else other.getZipList,
+                map((f, x) => f(x), self.getZipList, other.getZipList),
+            )
+        )
+
+    def __mappend__(self, other: ZipList) -> ZipList =
+        from prelude.base.classes import mappend
+        liftA2(mappend, self, other)
+
+    def __alt__(self, other: ZipList) -> ZipList = ZipList(xs + list(other.getZipList$[len(xs) :])) where:
+        xs = list(self.getZipList)
+
+    @staticmethod
+    def __empty__() -> ZipList = ZipList([])
+
+    def __toList__(self) -> T.Iterable[T.Any] = self.getZipList
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        from prelude.base.foldable import traverse
+        fmap(ZipList, traverse(func, list(self.getZipList)))
+
+
+def _to_list_if_sized(example: T.Iterable[T.Any], items: T.Iterable[T.Any]) -> T.Iterable[T.Any] =
+    list(items) if example `isinstance` _Sized else items
+
+
+getZipList = .getZipList
+
+
+__all__ = [
+    "fmap",
+    "fmapConst",
+    "pure",
+    "ap",
+    "liftA",
+    "liftA2",
+    "liftA3",
+    "seqAr",
+    "seqAl",
+    "apFlipped",
+    "empty",
+    "alt",
+    "optional",
+    "asum",
+    "Const",
+    "getConst",
+    "Identity",
+    "runIdentity",
+    "ZipList",
+    "getZipList",
+]
