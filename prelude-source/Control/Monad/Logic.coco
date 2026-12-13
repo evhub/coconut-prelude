@@ -1,0 +1,353 @@
+"""
+Control.Monad.Logic: backtracking with fair choice (the logict package).
+
+A Logic computation is a lazy stream of results. As in the list monad,
+bind (>>=) explores depth first and alt (<|>, mplus) gives all of the left
+side's results first; their fair versions, >>- (fairBind) and interleave,
+alternate between the branches instead, so they still find answers when
+one branch is infinite:
+
+    nats = choose(count())
+    observeMany(4, interleave(nats, choose("ab"))) == [0, "a", 1, "b"]
+
+    @do
+    def pythagorean():
+        c = yield nats
+        b = yield choose(range(1, c))
+        a = yield choose(range(1, b))
+        yield guard(a**2 + b**2 == c**2)
+        return (a, b, c)
+    observeMany(2, pythagorean()) == [(3, 4, 5), (6, 8, 10)]
+
+Results are computed on demand, so infinite searches are fine as long as
+you only ask for finitely many results (observe, observeMany). Since Python
+is strict, a recursively defined search needs delay to stop it from
+unfolding forever; with delay, the search runs in constant stack space
+however deep it goes.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, guard  # NOQA (re-exported)
+from prelude.base.types import Just, nothing, error
+
+
+#: what _pull returns when a computation has no more results
+_end: T.Any = object()
+
+
+case data Logic:
+    """
+    newtype Logic a
+    -- a Monad, MonadPlus, MonadFail (fail is mzero), and Monoid (mappend
+    --  is mplus); build one from pure, empty, choose, delay, and the
+    --  functions below, and get its results with observe* or results
+    --  (or toList)
+    """
+    case _Source(make: T.Callable[[], T.Iterable[T.Any]])
+    case _Iter(it: T.Iterator[T.Any])
+    case _Pure(x: T.Any)
+    case _Empty()
+    case _Delay(thunk: T.Callable[[], T.Any])
+    case _Alt(left: Logic, right: Logic)
+    case _Interleave(left: Logic, right: Logic)
+    case _Bind(m: Logic, func: T.Callable[[T.Any], T.Any])
+    case _FairBind(m: Logic, func: T.Callable[[T.Any], T.Any])
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Logic = _Pure(x)
+
+    @staticmethod
+    def __fail__(msg: str) -> Logic = _Empty()
+
+    @staticmethod
+    def __empty__() -> Logic = _Empty()
+
+    @staticmethod
+    def __mempty__() -> Logic = _Empty()
+
+    def __fmap__(self, func: T.Callable[[T.Any], T.Any]) -> Logic =
+        _Bind(_this(self), func ..> _Pure)
+
+    def __bind__(self, func: T.Callable[[T.Any], T.Any]) -> Logic =
+        _Bind(_this(self), func)
+
+    def __alt__(self, other: T.Any) -> Logic =
+        _Alt(_this(self), asLogic(other))
+
+    def __mappend__(self, other: T.Any) -> Logic = self.__alt__(other)
+
+    def __toList__(self) -> T.Iterator[T.Any] = results(self)
+
+
+_mzero: Logic = _Empty()
+
+
+def _this(self: T.Any) -> Logic =
+    # pyright types a case data method's self as the private base class,
+    #  not the union of cases that the name Logic means to it
+    self
+
+
+def choose(xs: T.Iterable[T.Any]) -> Logic =
+    """
+    choose :: [a] -> Logic a
+    -- the elements of xs as results (each run iterates over xs afresh; a
+    --  one-shot iterator like count() is cached with reiterable, so that
+    --  every run and branch sees all of it)
+    """
+    _Source(const(reiterable(xs) if iter(xs) is xs else xs))
+
+
+def asLogic(m: T.Any) -> Logic =
+    """
+    asLogic :: Logic a -> Logic a
+    -- resolves placeholders like pure(x) and empty to Logic
+    """
+    m `asTypeOf` _mzero
+
+
+# The interpreter: _pull(node, stack) finds node's next result, returning
+# (result, the computation of the remaining results), or (_end, _Empty())
+# if there are none. It descends into the first subcomputation, pushing a
+# frame that says what to do with the subcomputation's answer, then (in
+# _answer) pops the frames off again. Both are tail recursive, so Coconut's
+# TCO runs them as a loop, and the stack is a linked list of tuples.
+
+
+case data _Frame:
+    case _AltK(right: Logic)
+    case _InterleaveK(right: Logic)
+    case _BindK(func: T.Callable[[T.Any], T.Any])
+    case _FairBindK(func: T.Callable[[T.Any], T.Any])
+
+
+_Stack = T.Tuple[T.Any, ...]
+
+
+def _pull(node: Logic, stack: _Stack) -> T.Tuple[T.Any, Logic]:
+    match node:
+        case _Source(make):
+            return _pull(_Iter(iter(make())), stack)
+        case _Iter(it):
+            y = next(it, _end)
+            return _answer(y, _Empty() if y is _end else node, stack)
+        case _Pure(x):
+            return _answer(x, _Empty(), stack)
+        case _Empty():
+            return _answer(_end, node, stack)
+        case _Delay(thunk):
+            return _pull(asLogic(thunk()), stack)
+        case _Alt(left, right):
+            return _pull(left, (_AltK(right), stack))
+        case _Interleave(first, second):
+            return _pull(first, (_InterleaveK(second), stack))
+        case _Bind(m, func):
+            return _pull(m, (_BindK(func), stack))
+        case _FairBind(fair_m, fair_func):
+            return _pull(fair_m, (_FairBindK(fair_func), stack))
+    raise TypeError(f"not a Logic computation: {node!r}")
+
+
+def _answer(x: T.Any, rest: Logic, stack: _Stack) -> T.Tuple[T.Any, Logic]:
+    if not stack:
+        return (x, rest)
+    frame, above = stack
+    if x is _end:
+        # an exhausted left side of <|> or interleave leaves the right side;
+        #  an exhausted m leaves m >>= f with nothing
+        match frame:
+            case _AltK(right):
+                return _pull(right, above)
+            case _InterleaveK(second):
+                return _pull(second, above)
+        return _answer(x, rest, above)
+    match frame:
+        case _AltK(alt_right):
+            return _answer(x, _alt(rest, alt_right), above)
+        case _InterleaveK(other):
+            # interleave m1 m2 = a <|> interleave m2 m1' where Just (a, m1') = msplit m1
+            return _answer(x, _interleave(other, rest), above)
+        case _BindK(func):
+            # (a <|> m') >>= f = f a <|> (m' >>= f)
+            return _pull(_alt(asLogic(func(x)), _Bind(rest, func)), above)
+        case _FairBindK(fair_func):
+            # (a <|> m') >>- f = interleave (f a) (m' >>- f)
+            return _pull(_interleave(asLogic(fair_func(x)), _FairBind(rest, fair_func)), above)
+    raise TypeError(f"not a Logic frame: {frame!r}")
+
+
+def _alt(left: Logic, right: Logic) -> Logic = (
+    right if left `isinstance` _Empty
+    else left if right `isinstance` _Empty
+    else _Alt(left, right)
+)
+
+
+def _interleave(left: Logic, right: Logic) -> Logic = (
+    right if left `isinstance` _Empty
+    else left if right `isinstance` _Empty
+    else _Interleave(left, right)
+)
+
+
+def _pull_from(state: T.Tuple[T.Any, Logic]) -> T.Tuple[T.Any, Logic] =
+    _pull(state[1], ())
+
+
+def results(m: T.Any) -> T.Iterator[T.Any] =
+    """
+    results :: Logic a -> [a]
+    -- a lazy iterator over the results (also what toList and the other
+    --  Foldable functions use)
+    """
+    (
+        iterate(_pull_from, (None, asLogic(m)))$[1:]
+        |> takewhile$(=> _[0] is not _end)
+        |> map$(.[0])
+    )
+
+
+def _split(m: T.Any) -> T.Tuple[T.Any, Logic] =
+    _pull(asLogic(m), ())
+
+
+def delay(thunk: T.Callable[[], T.Any]) -> Logic =
+    """
+    delay :: (() -> Logic a) -> Logic a
+    -- the computation thunk() returns, computed only once its results are
+    --  needed (Python is strict, so a recursive search like
+    --  nats(n) = pure(n) <|> delay(() => nats(n + 1)) needs it to not
+    --  unfold forever)
+    """
+    _Delay(thunk)
+
+
+def interleave(m1: T.Any, m2: T.Any) -> Logic =
+    """
+    interleave :: MonadLogic m => m a -> m a -> m a
+    -- fair disjunction: alternates between the results of m1 and m2
+    """
+    _interleave(asLogic(m1), asLogic(m2))
+
+
+def fairBind(m: T.Any, func: T.Callable[[T.Any], T.Any]) -> Logic =
+    """
+    (>>-) :: MonadLogic m => m a -> (a -> m b) -> m b
+    -- fair conjunction: like bind, but interleaves the results of func
+    --  over m's results instead of exhausting func's first results first,
+    --  so an infinite func(x) can't hide the others
+    """
+    _FairBind(asLogic(m), func)
+
+
+operator >>-
+
+def (m) >>- (func) -> Logic =
+    """
+    (>>-) :: MonadLogic m => m a -> (a -> m b) -> m b
+    """
+    fairBind(m, func)
+
+
+def msplit(m: T.Any) -> Logic =
+    """
+    msplit :: MonadLogic m => m a -> m (Maybe (a, m a))
+    -- one result: Just((m's first result, a computation of the rest)),
+    --  or Nothing if m has no results
+    """
+    _Delay(() => _split(m) |> _msplit_result)
+
+
+def _msplit_result(split: T.Tuple[T.Any, Logic]) -> Logic =
+    _Pure(nothing if split[0] is _end else Just(split))
+
+
+def ifte(cond: T.Any, then: T.Callable[[T.Any], T.Any], else_: T.Any) -> Logic =
+    """
+    ifte :: MonadLogic m => m a -> (a -> m b) -> m b -> m b
+    -- logical conditional (soft cut): cond >>= then if cond has any
+    --  results, otherwise else_
+    """
+    _Delay(() => _split(cond) |> _ifte_result$(then, else_))
+
+
+def _ifte_result(
+    then: T.Callable[[T.Any], T.Any],
+    else_: T.Any,
+    split: T.Tuple[T.Any, Logic],
+) -> Logic =
+    asLogic(else_) if x is _end else _Bind(_alt(_Pure(x), rest), then) where:
+        x, rest = split
+
+
+def once(m: T.Any) -> Logic =
+    """
+    once :: MonadLogic m => m a -> m a
+    -- only m's first result (pruning the rest of the search)
+    """
+    _Delay(() => _split(m)[0] |> (x => _Empty() if x is _end else _Pure(x)))
+
+
+def lnot(m: T.Any) -> Logic =
+    """
+    lnot :: MonadLogic m => m a -> m ()
+    -- logical negation: () if m has no results, otherwise no results
+    """
+    _Delay(() => _Pure(()) if _split(m)[0] is _end else _Empty())
+
+
+def reflect(result: T.Any) -> Logic:
+    """
+    reflect :: MonadLogic m => Maybe (a, m a) -> m a
+    -- undoes msplit: msplit(m) >>= reflect has the same results as m
+    """
+    match result:
+        case Just((x, rest)):
+            return _alt(_Pure(x), asLogic(rest))
+    return _Empty()
+
+
+def observe(m: T.Any) -> T.Any =
+    """
+    observe :: Logic a -> a
+    -- the first result (an error if there are none)
+    """
+    _split(m)[0] |> (x => error("No answer.") if x is _end else x)
+
+
+def observeMany(n: int, m: T.Any) -> T.List[T.Any] =
+    """
+    observeMany :: Int -> Logic a -> [a]
+    -- the first n results (fewer if there aren't that many)
+    """
+    results(m)$[:n] |> list
+
+
+def observeAll(m: T.Any) -> T.List[T.Any] =
+    """
+    observeAll :: Logic a -> [a]
+    -- all of the results (so m must have finitely many)
+    """
+    results(m) |> list
+
+
+__all__ = [
+    "Logic",
+    "asLogic",
+    "choose",
+    "delay",
+    "interleave",
+    "fairBind",
+    "_coconut_op_U3e_U3e_U2d",
+    "msplit",
+    "ifte",
+    "once",
+    "lnot",
+    "reflect",
+    "results",
+    "observe",
+    "observeMany",
+    "observeAll",
+    "guard",
+]

@@ -96,6 +96,8 @@ unIO(main)
 | `prelude.Data.Version` | `Version`, `showVersion`, and `parseVersion` (a `ReadP` parser) |
 | `prelude.Data.List.NonEmpty` | Non-empty lists |
 | `prelude.Data.Text` (`.IO`, `.Read`, `.Encoding`) | The text package's API on `str` (import it qualified): `splitOn`, `breakOn`, `strip`, `justifyLeft`, `toCaseFold`, `commonPrefixes`, …; `decimal`/`signed`/`rational` readers; `encodeUtf8`/`decodeUtf8_` |
+| `prelude.Data.ByteString` (`.Char8`) | The bytestring API on `bytes` (import it qualified): Word8 elements as ints, or as one-character strs in `Char8` (`pack`/`unpack`, `split`, `breakSubstring`, `spanEnd`, `unfoldrN`, `readInt`, `words`/`lines`, binary file and handle I/O, …) |
+| `prelude.Data.Functor.Foldable` | Recursion schemes (the recursion-schemes package): `Fix`, `ListF`, `TreeF`, `project`/`embed`, `cata`, `para`, `histo` (with `Cofree`), `ana`, `apo`, `hylo`, `refix`, `hoist`, all in constant stack space |
 | `prelude.Data.List.Split` | The split package: `splitOn`, `splitWhen`, `chunksOf`, `wordsBy`, `linesBy`, `splitPlaces`, `divvy`, and its `Splitter` combinators (`oneOf`, `dropDelims`, `keepDelimsL`, `condense`, `dropBlanks`, …) |
 | `prelude.Control.Monad.Zip` | `mzip`, `mzipWith`, `munzip` |
 | `prelude.Control.Monad` | `when`, `unless`, `forever`, `replicateM`, `filterM`, `foldM`, `zipWithM`, `mfilter`, `liftM3`, … |
@@ -104,6 +106,7 @@ unIO(main)
 | `prelude.Control.Monad.Cont` | The continuation monad: `callCC` for early exits, `reset`/`shift` for delimited continuations |
 | `prelude.Control.Monad.State.Class`, `.Reader.Class`, `.Writer.Class` | mtl's `MonadState`, `MonadReader`, `MonadWriter`: `get`, `put`, `modify`, `ask`, `local`, `tell`, `listen`, `censor`, … that work in any monad stack with that effect (lifted through the other transformers automatically) |
 | `prelude.Control.Monad.Free` | Free monads (the free package): `liftF`, `foldFree`, `iterM`, `iter`, `retract`, `hoistFree`, `resume` (stack-safe) |
+| `prelude.Control.Monad.Logic` | Fair backtracking search (the logict package): `Logic` with `interleave`, `>>-` (fair bind), `ifte`, `once`, `lnot`, `msplit`, `observe`/`observeMany`/`observeAll`, and `delay` for recursive searches (stack-safe) |
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
 | `prelude.Control.Monad.ST`, `prelude.Data.STRef` | `runST` and local mutable references |
 | `prelude.Control.Concurrent` (`.MVar`, `.Chan`) | `forkIO`, `threadDelay`, `MVar`s, and `Chan`s on Python threads |

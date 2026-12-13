@@ -1,0 +1,725 @@
+"""
+Data.ByteString.Char8: byte strings as strings of 8-bit characters.
+
+The same bytes objects as Data.ByteString, but every element is a
+one-character str (Latin-1, so chr(w) for each byte w), and pack keeps only
+the low 8 bits of each character's code point, as Haskell's does:
+
+    import prelude.Data.ByteString.Char8 as C
+
+    C.pack("hi there") == b"hi there"
+    C.words(b"  one two\\nthree ") == [b"one", b"two", b"three"]
+    C.readInt(b"-42 rest") == Just((-42, b" rest"))
+"""
+
+import builtins as _builtins
+import typing as T
+
+import prelude.Data.ByteString as _B
+from prelude.Data.ByteString import (
+    ByteString,
+    empty,
+    fromStrict,
+    toStrict,
+    append,
+    tail,
+    init,
+    null,
+    length,
+    reverse,
+    intercalate,
+    transpose,
+    concat,
+    take,
+    takeEnd,
+    drop,
+    dropEnd,
+    splitAt,
+    strip,
+    breakSubstring,
+    group,
+    inits,
+    tails,
+    stripPrefix,
+    stripSuffix,
+    isPrefixOf,
+    isSuffixOf,
+    isInfixOf,
+    sort,
+    copy,
+    readFile,
+    writeFile,
+    appendFile,
+    hGet,
+    hGetSome,
+    hGetLine,
+    hGetContents,
+    hPut,
+    hPutStr,
+    putStr,
+    getLine,
+    getContents,
+    interact,
+)  # NOQA (re-exported)
+from prelude.base.types import Maybe, Just, nothing, maybe
+from prelude.base.io import IO
+
+
+def _w(c: str) -> int =
+    # a character's byte: the low 8 bits of its code point
+    ord(c) & 0xFF
+
+
+def _on_char[A](func: str -> A) -> (int -> A) =
+    # a function of characters as a function of bytes
+    chr ..> func
+
+
+def _char_to_char(func: str -> str) -> (int -> int) =
+    chr ..> func ..> _w
+
+
+def _maybe_char(m: Maybe[int]) -> Maybe[str] = fmap(chr, m)
+
+
+# Introducing and eliminating ByteStrings:
+
+
+def singleton(c: str) -> bytes =
+    """
+    singleton :: Char -> ByteString
+    """
+    _B.singleton(_w(c))
+
+
+def pack(s: T.Iterable[str]) -> bytes =
+    """
+    pack :: String -> ByteString
+    """
+    bytes(_w(c) for c in s)
+
+
+def unpack(bs: bytes) -> str =
+    """
+    unpack :: ByteString -> String
+    """
+    bs.decode("latin-1")
+
+
+# Basic interface:
+
+
+def cons(c: str, bs: bytes) -> bytes =
+    """
+    cons :: Char -> ByteString -> ByteString
+    """
+    _B.cons(_w(c), bs)
+
+
+def snoc(bs: bytes, c: str) -> bytes =
+    """
+    snoc :: ByteString -> Char -> ByteString
+    """
+    _B.snoc(bs, _w(c))
+
+
+def head(bs: bytes) -> str =
+    """
+    head :: ByteString -> Char
+    """
+    chr(_B.head(bs))
+
+
+def last(bs: bytes) -> str =
+    """
+    last :: ByteString -> Char
+    """
+    chr(_B.last(bs))
+
+
+def uncons(bs: bytes) -> Maybe[(str; bytes)] =
+    """
+    uncons :: ByteString -> Maybe (Char, ByteString)
+    """
+    Just((chr(bs[0]), bs[1:])) if bs else nothing
+
+
+def unsnoc(bs: bytes) -> Maybe[(bytes; str)] =
+    """
+    unsnoc :: ByteString -> Maybe (ByteString, Char)
+    """
+    Just((bs[:-1], chr(bs[-1]))) if bs else nothing
+
+
+# Transformations and folds:
+
+
+def \map(func: str -> str, bs: bytes) -> bytes =
+    """
+    map :: (Char -> Char) -> ByteString -> ByteString
+    """
+    _B.map(_char_to_char(func), bs)
+
+
+def intersperse(c: str, bs: bytes) -> bytes =
+    """
+    intersperse :: Char -> ByteString -> ByteString
+    """
+    _B.intersperse(_w(c), bs)
+
+
+def foldl[A](func: (A, str) -> A, z: A, bs: bytes) -> A =
+    """
+    foldl :: (a -> Char -> a) -> a -> ByteString -> a
+    """
+    reduce(func, unpack(bs), z)
+
+
+foldl_ = foldl
+
+
+def foldr[A](func: (str, A) -> A, z: A, bs: bytes) -> A =
+    """
+    foldr :: (Char -> a -> a) -> a -> ByteString -> a
+    """
+    reduce((acc, c) => func(c, acc), reversed(unpack(bs)), z)
+
+
+foldr_ = foldr
+
+
+def foldl1(func: (str, str) -> str, bs: bytes) -> str =
+    """
+    foldl1 :: (Char -> Char -> Char) -> ByteString -> Char
+    """
+    reduce(func, unpack(_B._nonempty("foldl1", bs)))
+
+
+foldl1_ = foldl1
+
+
+def foldr1(func: (str, str) -> str, bs: bytes) -> str =
+    """
+    foldr1 :: (Char -> Char -> Char) -> ByteString -> Char
+    """
+    reduce((acc, c) => func(c, acc), reversed(unpack(_B._nonempty("foldr1", bs))))
+
+
+foldr1_ = foldr1
+
+
+def concatMap(func: str -> bytes, bs: bytes) -> bytes =
+    """
+    concatMap :: (Char -> ByteString) -> ByteString -> ByteString
+    """
+    _B.concatMap(_on_char(func), bs)
+
+
+def \any(pred: str -> bool, bs: bytes) -> bool =
+    """
+    any :: (Char -> Bool) -> ByteString -> Bool
+    """
+    _B.any(_on_char(pred), bs)
+
+
+def \all(pred: str -> bool, bs: bytes) -> bool =
+    """
+    all :: (Char -> Bool) -> ByteString -> Bool
+    """
+    _B.all(_on_char(pred), bs)
+
+
+def maximum(bs: bytes) -> str =
+    """
+    maximum :: ByteString -> Char
+    """
+    chr(_B.maximum(bs))
+
+
+def minimum(bs: bytes) -> str =
+    """
+    minimum :: ByteString -> Char
+    """
+    chr(_B.minimum(bs))
+
+
+def scanl(func: (str, str) -> str, z: str, bs: bytes) -> bytes =
+    """
+    scanl :: (Char -> Char -> Char) -> Char -> ByteString -> ByteString
+    """
+    scan(func, unpack(bs), z) |> pack
+
+
+def scanl1(func: (str, str) -> str, bs: bytes) -> bytes =
+    """
+    scanl1 :: (Char -> Char -> Char) -> ByteString -> ByteString
+    """
+    scan(func, unpack(bs)) |> pack
+
+
+def scanr(func: (str, str) -> str, z: str, bs: bytes) -> bytes =
+    """
+    scanr :: (Char -> Char -> Char) -> Char -> ByteString -> ByteString
+    """
+    (
+        scan((acc, c) => func(c, acc), reversed(unpack(bs)), z)
+        |> pack
+        |> reverse
+    )
+
+
+def scanr1(func: (str, str) -> str, bs: bytes) -> bytes =
+    """
+    scanr1 :: (Char -> Char -> Char) -> ByteString -> ByteString
+    """
+    (
+        scan((acc, c) => func(c, acc), reversed(unpack(bs)))
+        |> pack
+        |> reverse
+    )
+
+
+def mapAccumL[A](func: (A, str) -> (A; str), acc: A, bs: bytes) -> (A; bytes) =
+    """
+    mapAccumL :: (acc -> Char -> (acc, Char)) -> acc -> ByteString -> (acc, ByteString)
+    """
+    _B.mapAccumL((a, w) => func(a, chr(w)) |> (r => (r[0], _w(r[1]))), acc, bs)
+
+
+def mapAccumR[A](func: (A, str) -> (A; str), acc: A, bs: bytes) -> (A; bytes) =
+    """
+    mapAccumR :: (acc -> Char -> (acc, Char)) -> acc -> ByteString -> (acc, ByteString)
+    """
+    _B.mapAccumR((a, w) => func(a, chr(w)) |> (r => (r[0], _w(r[1]))), acc, bs)
+
+
+def replicate(n: int, c: str) -> bytes =
+    """
+    replicate :: Int -> Char -> ByteString
+    """
+    _B.replicate(n, _w(c))
+
+
+def unfoldr[B](func: B -> Maybe[(str; B)], seed: B) -> bytes =
+    """
+    unfoldr :: (a -> Maybe (Char, a)) -> a -> ByteString
+    """
+    unfold(b => maybe(None, ident, func(b)), seed) |> pack
+
+
+def unfoldrN[B](n: int, func: B -> Maybe[(str; B)], seed: B) -> (bytes; Maybe[B]) =
+    """
+    unfoldrN :: Int -> (a -> Maybe (Char, a)) -> a -> (ByteString, Maybe a)
+    """
+    _B.unfoldrN(n, func ..> _byte_step, seed)
+
+
+def _byte_step(step: T.Any) -> T.Any =
+    fmap((def ((c, b)) => (_w(c), b)), step)
+
+
+# Substrings:
+
+
+def takeWhile(pred: str -> bool, bs: bytes) -> bytes =
+    """
+    takeWhile :: (Char -> Bool) -> ByteString -> ByteString
+    """
+    _B.takeWhile(_on_char(pred), bs)
+
+
+def takeWhileEnd(pred: str -> bool, bs: bytes) -> bytes =
+    """
+    takeWhileEnd :: (Char -> Bool) -> ByteString -> ByteString
+    """
+    _B.takeWhileEnd(_on_char(pred), bs)
+
+
+def dropWhile(pred: str -> bool, bs: bytes) -> bytes =
+    """
+    dropWhile :: (Char -> Bool) -> ByteString -> ByteString
+    """
+    _B.dropWhile(_on_char(pred), bs)
+
+
+def dropWhileEnd(pred: str -> bool, bs: bytes) -> bytes =
+    """
+    dropWhileEnd :: (Char -> Bool) -> ByteString -> ByteString
+    """
+    _B.dropWhileEnd(_on_char(pred), bs)
+
+
+def dropSpace(bs: bytes) -> bytes =
+    """
+    dropSpace :: ByteString -> ByteString
+    -- drops leading (Latin-1) whitespace
+    """
+    dropWhile(.isspace(), bs)
+
+
+def span(pred: str -> bool, bs: bytes) -> (bytes; bytes) =
+    """
+    span :: (Char -> Bool) -> ByteString -> (ByteString, ByteString)
+    """
+    _B.span(_on_char(pred), bs)
+
+
+def spanEnd(pred: str -> bool, bs: bytes) -> (bytes; bytes) =
+    """
+    spanEnd :: (Char -> Bool) -> ByteString -> (ByteString, ByteString)
+    """
+    _B.spanEnd(_on_char(pred), bs)
+
+
+def break_(pred: str -> bool, bs: bytes) -> (bytes; bytes) =
+    """
+    break :: (Char -> Bool) -> ByteString -> (ByteString, ByteString)
+    """
+    _B.break_(_on_char(pred), bs)
+
+
+def breakEnd(pred: str -> bool, bs: bytes) -> (bytes; bytes) =
+    """
+    breakEnd :: (Char -> Bool) -> ByteString -> (ByteString, ByteString)
+    """
+    _B.breakEnd(_on_char(pred), bs)
+
+
+def groupBy(eq: (str, str) -> bool, bs: bytes) -> T.List[bytes] =
+    """
+    groupBy :: (Char -> Char -> Bool) -> ByteString -> [ByteString]
+    """
+    _B.groupBy((a, b) => eq(chr(a), chr(b)), bs)
+
+
+# Breaking into many substrings:
+
+
+def split(c: str, bs: bytes) -> T.List[bytes] =
+    """
+    split :: Char -> ByteString -> [ByteString]
+    """
+    _B.split(_w(c), bs)
+
+
+def splitWith(pred: str -> bool, bs: bytes) -> T.List[bytes] =
+    """
+    splitWith :: (Char -> Bool) -> ByteString -> [ByteString]
+    """
+    _B.splitWith(_on_char(pred), bs)
+
+
+def lines(bs: bytes) -> T.List[bytes] =
+    """
+    lines :: ByteString -> [ByteString]
+    -- splits at "\\n" only (a final newline doesn't start another line)
+    """
+    bs.split(b"\n")[: -1 if bs.endswith(b"\n") else None] if bs else []
+
+
+def words(bs: bytes) -> T.List[bytes] =
+    """
+    words :: ByteString -> [ByteString]
+    """
+    bs.split()
+
+
+def unlines(bss: T.Iterable[bytes]) -> bytes =
+    """
+    unlines :: [ByteString] -> ByteString
+    """
+    b"".join(line + b"\n" for line in bss)
+
+
+def unwords(bss: T.Iterable[bytes]) -> bytes =
+    """
+    unwords :: [ByteString] -> ByteString
+    """
+    b" ".join(bss)
+
+
+# Searching and indexing:
+
+
+def elem(c: str, bs: bytes) -> bool =
+    """
+    elem :: Char -> ByteString -> Bool
+    """
+    _w(c) in bs
+
+
+def notElem(c: str, bs: bytes) -> bool =
+    """
+    notElem :: Char -> ByteString -> Bool
+    """
+    _w(c) not in bs
+
+
+def find(pred: str -> bool, bs: bytes) -> Maybe[str] =
+    """
+    find :: (Char -> Bool) -> ByteString -> Maybe Char
+    """
+    _B.find(_on_char(pred), bs) |> _maybe_char
+
+
+def \filter(pred: str -> bool, bs: bytes) -> bytes =
+    """
+    filter :: (Char -> Bool) -> ByteString -> ByteString
+    """
+    _B.filter(_on_char(pred), bs)
+
+
+def partition(pred: str -> bool, bs: bytes) -> (bytes; bytes) =
+    """
+    partition :: (Char -> Bool) -> ByteString -> (ByteString, ByteString)
+    """
+    _B.partition(_on_char(pred), bs)
+
+
+def index(bs: bytes, n: int) -> str =
+    """
+    index :: ByteString -> Int -> Char
+    """
+    chr(_B.index(bs, n))
+
+
+def indexMaybe(bs: bytes, n: int) -> Maybe[str] =
+    """
+    indexMaybe :: ByteString -> Int -> Maybe Char
+    """
+    _B.indexMaybe(bs, n) |> _maybe_char
+
+
+def elemIndex(c: str, bs: bytes) -> Maybe[int] =
+    """
+    elemIndex :: Char -> ByteString -> Maybe Int
+    """
+    _B.elemIndex(_w(c), bs)
+
+
+def elemIndexEnd(c: str, bs: bytes) -> Maybe[int] =
+    """
+    elemIndexEnd :: Char -> ByteString -> Maybe Int
+    """
+    _B.elemIndexEnd(_w(c), bs)
+
+
+def elemIndices(c: str, bs: bytes) -> T.List[int] =
+    """
+    elemIndices :: Char -> ByteString -> [Int]
+    """
+    _B.elemIndices(_w(c), bs)
+
+
+def findIndex(pred: str -> bool, bs: bytes) -> Maybe[int] =
+    """
+    findIndex :: (Char -> Bool) -> ByteString -> Maybe Int
+    """
+    _B.findIndex(_on_char(pred), bs)
+
+
+def findIndexEnd(pred: str -> bool, bs: bytes) -> Maybe[int] =
+    """
+    findIndexEnd :: (Char -> Bool) -> ByteString -> Maybe Int
+    """
+    _B.findIndexEnd(_on_char(pred), bs)
+
+
+def findIndices(pred: str -> bool, bs: bytes) -> T.List[int] =
+    """
+    findIndices :: (Char -> Bool) -> ByteString -> [Int]
+    """
+    _B.findIndices(_on_char(pred), bs)
+
+
+def \count(c: str, bs: bytes) -> int =
+    """
+    count :: Char -> ByteString -> Int
+    """
+    _B.count(_w(c), bs)
+
+
+# Zipping:
+
+
+def \zip(a: bytes, b: bytes) -> T.List[(str; str)] =
+    """
+    zip :: ByteString -> ByteString -> [(Char, Char)]
+    """
+    list(_builtins.zip(unpack(a), unpack(b)))
+
+
+def zipWith[A](func: (str, str) -> A, a: bytes, b: bytes) -> T.List[A] =
+    """
+    zipWith :: (Char -> Char -> a) -> ByteString -> ByteString -> [a]
+    """
+    list(_builtins.map(func, unpack(a), unpack(b)))
+
+
+def packZipWith(func: (str, str) -> str, a: bytes, b: bytes) -> bytes =
+    """
+    packZipWith :: (Char -> Char -> Char) -> ByteString -> ByteString -> ByteString
+    """
+    _builtins.map(func, unpack(a), unpack(b)) |> pack
+
+
+def unzip(pairs: T.Iterable[(str; str)]) -> (bytes; bytes) =
+    """
+    unzip :: [(Char, Char)] -> (ByteString, ByteString)
+    """
+    (pack(a for a, _ in ps), pack(b for _, b in ps)) where:
+        ps = list(pairs)
+
+
+# Reading numbers:
+
+
+def readInt(bs: bytes) -> Maybe[(int; bytes)] =
+    """
+    readInt :: ByteString -> Maybe (Int, ByteString)
+    -- an optionally signed decimal number at the start of bs, and the rest
+    """
+    (
+        Just((int(bs[: sign_len + n_digits]), bs[sign_len + n_digits :]))
+        if n_digits else nothing
+    ) where:
+        sign_len = 1 if bs[:1] in (b"-", b"+") else 0
+        n_digits = len(_B.takeWhile(=> 48 <= _ <= 57, bs[sign_len:]))
+
+
+readInteger = readInt
+
+
+# Output:
+
+
+def putStrLn(bs: bytes) -> IO =
+    """
+    putStrLn :: ByteString -> IO ()
+    """
+    putStr(bs + b"\n")
+
+
+def hPutStrLn(handle: T.Any, bs: bytes) -> IO =
+    """
+    hPutStrLn :: Handle -> ByteString -> IO ()
+    """
+    hPut(handle, bs + b"\n")
+
+
+__all__ = [
+    "ByteString",
+    "empty",
+    "singleton",
+    "pack",
+    "unpack",
+    "fromStrict",
+    "toStrict",
+    "cons",
+    "snoc",
+    "append",
+    "head",
+    "uncons",
+    "unsnoc",
+    "last",
+    "tail",
+    "init",
+    "null",
+    "length",
+    "map",
+    "reverse",
+    "intersperse",
+    "intercalate",
+    "transpose",
+    "foldl",
+    "foldl_",
+    "foldl1",
+    "foldl1_",
+    "foldr",
+    "foldr_",
+    "foldr1",
+    "foldr1_",
+    "concat",
+    "concatMap",
+    "any",
+    "all",
+    "maximum",
+    "minimum",
+    "scanl",
+    "scanl1",
+    "scanr",
+    "scanr1",
+    "mapAccumL",
+    "mapAccumR",
+    "replicate",
+    "unfoldr",
+    "unfoldrN",
+    "take",
+    "takeEnd",
+    "drop",
+    "dropEnd",
+    "splitAt",
+    "takeWhile",
+    "takeWhileEnd",
+    "dropWhile",
+    "dropWhileEnd",
+    "dropSpace",
+    "strip",
+    "span",
+    "spanEnd",
+    "break_",
+    "breakEnd",
+    "breakSubstring",
+    "group",
+    "groupBy",
+    "inits",
+    "tails",
+    "stripPrefix",
+    "stripSuffix",
+    "split",
+    "splitWith",
+    "lines",
+    "words",
+    "unlines",
+    "unwords",
+    "isPrefixOf",
+    "isSuffixOf",
+    "isInfixOf",
+    "elem",
+    "notElem",
+    "find",
+    "filter",
+    "partition",
+    "index",
+    "indexMaybe",
+    "elemIndex",
+    "elemIndexEnd",
+    "elemIndices",
+    "findIndex",
+    "findIndexEnd",
+    "findIndices",
+    "count",
+    "zip",
+    "zipWith",
+    "packZipWith",
+    "unzip",
+    "sort",
+    "copy",
+    "readInt",
+    "readInteger",
+    "readFile",
+    "writeFile",
+    "appendFile",
+    "hGet",
+    "hGetSome",
+    "hGetLine",
+    "hGetContents",
+    "hPut",
+    "hPutStr",
+    "hPutStrLn",
+    "putStr",
+    "putStrLn",
+    "getLine",
+    "getContents",
+    "interact",
+]

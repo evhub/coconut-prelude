@@ -1,0 +1,228 @@
+"""Tests for Control.Monad.Logic, Data.Functor.Foldable, and Data.ByteString."""
+
+import sys
+import typing as T
+from itertools import count as _count
+
+import pytest
+
+from prelude.base.classes import pure, empty, bind, \fmap, guard, alt
+from prelude.base.types import Just, nothing, Left, Right
+from prelude.base.do_notation import do
+from prelude.base.foldable import toList
+from prelude.Data.Tree import Node
+import prelude.Control.Monad.Logic as L
+from prelude.Control.Monad.Logic import operator >>-
+import prelude.Data.Functor.Foldable as R
+import prelude.Data.ByteString as B
+import prelude.Data.ByteString.Char8 as C
+
+
+# Control.Monad.Logic:
+
+
+def nats_from(n: int) -> L.Logic =
+    alt(L.asLogic(pure(n)), L.delay(() => nats_from(n + 1)))
+
+
+@do
+def pythagorean() -> T.Generator[T.Any, T.Any, T.Any]:
+    c = yield L.choose(_count(1))
+    b = yield L.choose(range(1, c))
+    a = yield L.choose(range(1, b))
+    yield guard(a**2 + b**2 == c**2)
+    return (a, b, c)
+
+
+def test_logic_basics() -> None:
+    xs = L.choose([1, 2, 3])
+    assert L.observeAll(xs) == [1, 2, 3]
+    assert L.observeAll(fmap((.*10), xs)) == [10, 20, 30]
+    assert L.observeAll(xs `bind` (x => L.choose([x, -x]))) == [1, -1, 2, -2, 3, -3]
+    assert L.observeAll(alt(xs, L.choose("ab"))) == [1, 2, 3, "a", "b"]
+    assert L.observe(xs) == 1
+    assert L.observeMany(2, xs) == [1, 2]
+    assert L.observeAll(L.asLogic(empty)) == []
+    assert list(toList(xs)) == [1, 2, 3]
+    assert L.observeMany(2, pythagorean()) == [(3, 4, 5), (6, 8, 10)]
+    # a one-shot iterator is cached, so every run and branch sees all of it
+    odds = L.choose(_count(1, 2))
+    assert L.observeMany(3, odds) == L.observeMany(3, odds) == [1, 3, 5]
+
+
+def test_logic_fairness() -> None:
+    nats = L.choose(_count())
+    assert L.observeMany(4, L.interleave(nats, L.choose("ab"))) == [0, "a", 1, "b"]
+    assert L.observeMany(6, L.choose([0, 1]) >>- (s => L.choose(_count(s, 2)))) == [0, 1, 2, 3, 4, 5]
+    # the logict docs' example: unfair bind never gets past the first branch
+    odds = L.choose(_count(1, 2))
+    odds_plus = (n => odds `bind` (a => pure(a + n)))
+    even = (x => pure(x) if x % 2 == 0 else empty)
+    assert L.observe((L.asLogic(pure(0)) `alt` pure(1)) >>- odds_plus `bind` even) == 2
+
+
+def test_logic_pruning() -> None:
+    xs = L.choose([1, 2])
+    assert L.observeAll(L.ifte(xs, x => pure(x * 10), pure(0))) == [10, 20]
+    assert L.observeAll(L.ifte(empty, pure, pure(0))) == [0]
+    assert L.observeAll(L.once(L.choose(_count(7)))) == [7]
+    assert L.observeAll(L.lnot(empty)) == [()]
+    assert L.observeAll(L.lnot(xs)) == []
+    assert L.observeAll(L.msplit(xs) `bind` L.reflect) == [1, 2]
+    assert L.observeAll(L.msplit(empty)) == [nothing]
+    with pytest.raises(Exception, match="No answer"):
+        L.observe(empty)
+
+
+def test_logic_stack_safety() -> None:
+    limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(400)
+    try:
+        assert L.observe(nats_from(0) `bind` (x => pure(x) if x > 20000 else empty)) == 20001
+        assert len(L.observeMany(20000, L.choose(_count()) >>- pure)) == 20000
+        deep = reduce((m, _) => m `bind` (x => pure(x + 1)), range(20000), L.asLogic(pure(0)))
+        assert L.observe(deep) == 20000
+    finally:
+        sys.setrecursionlimit(limit)
+
+
+# Data.Functor.Foldable:
+
+
+case data ExprF:
+    case Lit(n: int)
+    case Add(a: T.Any, b: T.Any)
+    case Mul(c: T.Any, d: T.Any)
+
+    def __fmap__(self, f: T.Callable[[T.Any], T.Any]) -> ExprF = match self:
+        case Add(a, b):
+            Add(f(a), f(b))
+        case Mul(c, d):
+            Mul(f(c), f(d))
+        case _:
+            T.cast(ExprF, self)
+
+
+def eval_alg(e: ExprF) -> int = match e:
+    case Add(a, b):
+        a + b
+    case Mul(c, d):
+        c * d
+    case Lit(n):
+        n
+
+
+def sum_alg(layer: T.Any) -> int = match layer:
+    case R.Cons(h, t):
+        h + t
+    case _:
+        0
+
+
+def test_recursion_schemes_folds() -> None:
+    expr = R.Fix(Add(R.Fix(Lit(2)), R.Fix(Mul(R.Fix(Lit(3)), R.Fix(Lit(4))))))
+    assert R.cata(eval_alg, expr) == 14
+    assert R.cata(sum_alg, [1, 2, 3]) == 6
+    assert R.cata(sum_alg, R.refix([1, 2, 3])) == 6
+    assert (
+        R.para((def (layer) => [layer.tail[0]] + layer.tail[1] if layer `isinstance` R.Cons else []), [1, 2, 3])
+        == [[2, 3], [3], []]
+    )
+    assert R.para((def (m) => (m.x[0] + 1) * m.x[1] if m `isinstance` Just else 1), 5) == 120
+
+    def fib_alg(m: T.Any) -> int = match m:
+        case Just(R.Cofree(a, Just(R.Cofree(b, _)))):
+            a + b
+        case Just(_):
+            1
+        case _:
+            0
+
+    assert [R.histo(fib_alg, n) for n in range(10)] == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+    tree = Node(1, [Node(2, [Node(4)]), Node(3)])
+    assert R.cata(layer => layer.rootLabel + sum(layer.subForest), tree) == 10
+
+
+def test_recursion_schemes_unfolds() -> None:
+    range_coalg = (n => R.Nil() if n == 0 else R.Cons(n, n - 1))
+    assert R.ana(range_coalg, 5) == [5, 4, 3, 2, 1]
+    assert R.ana(n => nothing if n == 0 else Just(n - 1), 7) == 7
+    assert R.hylo(sum_alg, range_coalg, 100) == 5050
+
+    def insert_coalg(x: int, xs: T.List[int]) -> R.ListF = match xs:
+        case []:
+            R.Cons(x, Left([]))
+        case [y] + ys:
+            R.Cons(x, Left(xs)) if x <= y else R.Cons(y, Right(ys))
+
+    assert R.apo(insert_coalg$(3), [1, 2, 4, 5]) == [1, 2, 3, 4, 5]
+    assert R.ana(n => R.NodeF(n, [2 * n, 2 * n + 1] if n < 2 else []), 1) == Node(1, [Node(2), Node(3)])
+    assert R.project([1, 2]) == R.Cons(1, [2])
+    assert R.embed(R.Cons(0, [1])) == [0, 1]
+
+
+def test_recursion_schemes_stack_safety() -> None:
+    deep = reduce((acc, i) => R.Fix(Add(R.Fix(Lit(i)), acc)), range(20000), R.Fix(Lit(0)))
+    assert R.cata(eval_alg, deep) == sum(range(20000))
+    assert len(R.ana(n => R.Nil() if n == 0 else R.Cons(n, n - 1), 20000)) == 20000
+
+
+# Data.ByteString:
+
+
+def test_bytestring() -> None:
+    assert B.pack([104, 105]) == b"hi"
+    assert B.unpack(b"hi") == [104, 105]
+    assert B.head(b"abc") == 97
+    assert B.uncons(b"ab") == Just((97, b"b"))
+    assert B.uncons(b"") == nothing
+    assert B.map((.+1), b"HAL") == b"IBM"
+    assert B.intersperse(44, b"abc") == b"a,b,c"
+    assert B.split(ord(","), b"a,b,,c") == [b"a", b"b", b"", b"c"]
+    assert B.split(ord(","), b"") == []
+    assert B.splitWith(=> _ in b" ,", b"a b,c") == [b"a", b"b", b"c"]
+    assert B.breakSubstring(b"::", b"key::value") == (b"key", b"::value")
+    assert B.span(=> _ < 100, b"abcdef") == (b"abc", b"def")
+    assert B.spanEnd(=> _ > 100, b"abcdef") == (b"abcd", b"ef")
+    assert B.group(b"aabccc") == [b"aa", b"b", b"ccc"]
+    assert B.foldr((w, acc) => acc + [w], [], b"ab") == [98, 97]
+    assert B.scanl((+), 0, b"\x01\x02\x03") == b"\x00\x01\x03\x06"
+    assert B.mapAccumL((acc, w) => (acc + w, w * 2), 0, b"\x01\x02") == (3, b"\x02\x04")
+    assert B.unfoldr(n => Just((n, n + 1)) if n < 3 else nothing, 0) == b"\x00\x01\x02"
+    assert B.unfoldrN(2, n => Just((n, n + 1)), 0) == (b"\x00\x01", Just(2))
+    assert B.unfoldrN(5, n => Just((n, n + 1)) if n < 3 else nothing, 0) == (b"\x00\x01\x02", nothing)
+    assert B.elemIndex(ord("c"), b"abcabc") == Just(2)
+    assert B.elemIndexEnd(ord("c"), b"abcabc") == Just(5)
+    assert B.findIndex(=> _ > 200, b"abc") == nothing
+    assert B.count(ord("a"), b"banana") == 3
+    assert B.indexMaybe(b"ab", 2) == nothing
+    assert B.takeEnd(2, b"abcd") == b"cd"
+    assert B.stripSuffix(b"cd", b"abcd") == Just(b"ab")
+    assert B.isValidUtf8("é".encode()) and not B.isValidUtf8(b"\xff")
+    assert B.transpose([b"abc", b"de"]) == [b"ad", b"be", b"c"]
+    assert B.sort(b"cab") == b"abc"
+
+
+def test_bytestring_char8(tmp_path: T.Any) -> None:
+    assert C.pack("hi there") == b"hi there"
+    assert C.unpack(b"hi") == "hi"
+    assert C.pack("Ł") == b"A"  # only the low 8 bits, as in Haskell
+    assert C.head(b"xyz") == "x"
+    assert C.map(.upper(), b"abc") == b"ABC"
+    assert C.filter(.isalpha(), b"a1b2") == b"ab"
+    assert C.words(b"  one two\nthree ") == [b"one", b"two", b"three"]
+    assert C.lines(b"a\nb\n") == [b"a", b"b"]
+    assert C.lines(b"a\n\nb") == [b"a", b"", b"b"]
+    assert C.unlines([b"a", b"b"]) == b"a\nb\n"
+    assert C.readInt(b"-42 rest") == Just((-42, b" rest"))
+    assert C.readInt(b"x") == nothing
+    assert C.split(",", b"a,b") == [b"a", b"b"]
+    assert C.find(.isdigit(), b"ab3") == Just("3")
+    assert C.foldr((c, acc) => acc + c, "", b"abc") == "cba"
+    assert C.unfoldrN(2, n => Just((str(n), n + 1)), 0) == (b"01", Just(2))
+    assert C.dropSpace(b"  x ") == b"x "
+    path = str(tmp_path / "data.bin")
+    from prelude.base.io import unIO
+    unIO(C.writeFile(path, b"\x00\xffabc"))
+    unIO(C.appendFile(path, b"!"))
+    assert unIO(B.readFile(path)) == b"\x00\xffabc!"

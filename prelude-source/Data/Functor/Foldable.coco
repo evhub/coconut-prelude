@@ -1,0 +1,307 @@
+"""
+Data.Functor.Foldable: recursion schemes (the recursion-schemes package).
+
+A recursive type is the fixed point of a base functor: project unrolls one
+layer of a value (Python lists project to ListF, non-negative ints to
+Maybe, Data.Tree's Node to TreeF, and Fix(layer) to its layer), and embed
+rolls one back up. The schemes fold (cata, para, histo), unfold (ana, apo),
+or both (hylo) one layer at a time:
+
+    case data ExprF:
+        case Lit(n)
+        case Add(a, b)
+        case Mul(a, b)
+
+        def __fmap__(self, f) = match self:
+            case Add(a, b): Add(f(a), f(b))
+            case Mul(a, b): Mul(f(a), f(b))
+            case Lit(n): Lit(n)
+
+    def evalAlg(e) = match e:
+        case Add(a, b): a + b
+        case Mul(a, b): a * b
+        case Lit(n): n
+
+    cata(evalAlg, Fix(Add(Fix(Lit(2)), Fix(Mul(Fix(Lit(3)), Fix(Lit(4))))))) == 14
+
+Every scheme runs in constant stack space, whatever the depth: one pass
+unrolls the structure into a flat table of layers whose children are
+indices (with fmap), and a second pass folds the table from the leaves up.
+A base functor's __fmap__ must call its function once on each child.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, _is_plain_tuple
+from prelude.base.types import Just, nothing, Right
+from prelude.Data.Tree import Node
+
+
+data Fix(unFix):
+    """
+    newtype Fix f = Fix {unFix :: f (Fix f)}
+    """
+
+
+unFix = .unFix
+
+
+case data ListF[A]:
+    """
+    data ListF a b = Nil | Cons a b
+    -- the base functor of lists: fmap maps over the tail
+    """
+    case Nil()
+    case Cons(head: A, tail: T.Any)
+
+    def __fmap__(self, func: T.Any) -> ListF = match self:
+        case Cons(h, t): Cons(h, func(t))
+        case _: Nil()
+
+
+data NodeF(rootLabel, subForest: T.Sequence[T.Any]):
+    """
+    data TreeF a b = NodeF {rootLabel :: a, subForest :: [b]}
+    -- the base functor of Data.Tree's rose trees
+    """
+
+    def __fmap__(self, func: T.Any) -> NodeF =
+        NodeF(self.rootLabel, tuple(func(t) for t in self.subForest))
+
+
+TreeF = NodeF
+
+
+def _is_sequence(t: T.Any) -> bool =
+    """Whether t is a Haskell list: a list, str, or plain tuple (not a data type)."""
+    t `isinstance` (list, str) or _is_plain_tuple(t)
+
+
+def project(t: T.Any) -> T.Any:
+    """
+    project :: Recursive t => t -> Base t t
+    -- unrolls one layer: Fix(layer) to layer, a list (or str or tuple) to
+    --  ListF, an int n >= 0 to Maybe (Nothing for 0, Just(n - 1) otherwise),
+    --  a Data.Tree Node to NodeF, or anything with a __project__ method
+    """
+    match t:
+        case Fix(layer):
+            return layer
+        case _ if hasattr(t, "__project__"):
+            return t.__project__()
+        case _ if _is_sequence(t):
+            return Cons(t[0], t[1:]) if t else Nil()
+        case int() if t >= 0:
+            return Just(t - 1) if t else nothing
+        case Node(label, children):
+            return NodeF(label, tuple(children))
+        case _:
+            raise TypeError("no base functor for " + repr(t))
+
+
+def embed(layer: T.Any) -> T.Any:
+    """
+    embed :: Corecursive t => Base t t -> t
+    -- rolls one layer back up: ListF to a list, Maybe to an int, NodeF to
+    --  a Data.Tree Node, anything with an __embed__ method by that method,
+    --  and any other layer to Fix(layer)
+    """
+    match layer:
+        case Nil():
+            return []
+        case Cons(h, t):
+            return [h] + list(t)
+        case Just(n):
+            return n + 1
+        case _ if layer == nothing:
+            return 0
+        case NodeF(label, children):
+            return Node(label, list(children))
+        case _ if hasattr(layer, "__embed__"):
+            return layer.__embed__()
+    return Fix(layer)
+
+
+# The engine: unroll into a table, then fold it from the leaves up.
+
+
+data _Hole(index: int)
+
+
+data _Done(value)
+
+
+def _unroll(
+    coalg: T.Callable[[T.Any], T.Any], seed: T.Any, expand: T.Callable[[T.Any], bool] = const(True)
+) -> T.Tuple[T.List[T.Any], T.List[T.Any]]:
+    """
+    Unroll seed with coalg into (seeds, layers), where layers[i] is
+    coalg(seeds[i]) with each child replaced by the _Hole of its index (or
+    left alone if expand(child) is False); children always come after
+    their parents.
+    """
+    seeds: T.List[T.Any] = [seed]
+    layers: T.List[T.Any] = []
+
+    def hole(child: T.Any) -> T.Any:
+        if not expand(child):
+            return child
+        seeds.append(child)  # NOQA (building the table)
+        return _Hole(len(seeds) - 1)
+
+    for s in seeds:  # seeds grows as the loop runs, so this visits every seed
+        layers.append(fmap(hole, coalg(s)))  # NOQA (building the table)
+    return (seeds, layers)
+
+
+def _fill(value: T.Callable[[int], T.Any], layer: T.Any) -> T.Any =
+    """Replace each _Hole child of layer with value(index), and unwrap finished (_Done) children."""
+    fmap(
+        child => value(
+            child.index
+        ) if child `isinstance` _Hole else child.value if child `isinstance` _Done else child,
+        layer,
+    )
+
+
+def _fold_table(layers: T.List[T.Any], combine: T.Callable[[int, T.Any, T.Callable[[int], T.Any]], T.Any]) -> T.Any:
+    results: T.List[T.Any] = [None] * len(layers)
+    for i in reversed(range(len(layers))):
+        results[i] = combine(i, layers[i], results.__getitem__)  # NOQA (filling in the table)
+    return results[0]
+
+
+# Folds:
+
+
+def hylo(alg: T.Callable[[T.Any], T.Any], coalg: T.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any =
+    """
+    hylo :: Functor f => (f b -> b) -> (a -> f a) -> a -> b
+    -- unfolds seed with coalg and folds the result with alg, without
+    --  building the intermediate structure
+    """
+    _fold_table(_unroll(coalg, seed)[1], (i, layer, result) => alg(_fill(result, layer)))
+
+
+def cata(alg: T.Callable[[T.Any], T.Any], t: T.Any) -> T.Any =
+    """
+    cata :: Recursive t => (Base t a -> a) -> t -> a
+    -- folds t bottom-up: alg gets each layer with its children already folded
+    """
+    (
+        reduce((acc, x) => alg(Cons(x, acc)), reversed(t), alg(Nil()))
+        if _is_sequence(t)
+        else hylo(alg, project, t)
+    )
+
+
+fold = cata
+
+
+def para(alg: T.Callable[[T.Any], T.Any], t: T.Any) -> T.Any =
+    """
+    para :: Recursive t => (Base t (t, a) -> a) -> t -> a
+    -- like cata, but alg also sees each original child: its children are
+    --  (subtree, folded result) pairs
+    """
+    _fold_table(layers, (i, layer, result) => alg(_fill(j => (seeds[j], result(j)), layer))) where:
+        seeds, layers = _unroll(project, t)
+
+
+data Cofree(head, tail):
+    """
+    data Cofree f a = a :< f (Cofree f a)
+    -- a folded result, with the results for every layer below it
+    """
+
+
+def histo(alg: T.Callable[[T.Any], T.Any], t: T.Any) -> T.Any =
+    """
+    histo :: Recursive t => (Base t (Cofree (Base t) a) -> a) -> t -> a
+    -- like cata, but alg sees the whole history of results below each
+    --  layer, as Cofree values (head is a child's result, tail its layer)
+    """
+    _fold_table(_unroll(project, t)[1], (i, layer, result) => _histo_step(alg, _fill(result, layer))).head
+
+
+def _histo_step(alg: T.Callable[[T.Any], T.Any], filled: T.Any) -> Cofree =
+    Cofree(alg(filled), filled)
+
+
+# Unfolds:
+
+
+def ana(coalg: T.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any =
+    """
+    ana :: Corecursive t => (a -> Base t a) -> a -> t
+    -- unfolds seed top-down, building the structure with embed (ListF
+    --  layers build a list, Maybe layers an int, other layers Fix values)
+    """
+    (
+        _ana_list(layers)
+        if all(layer `isinstance` (Nil, Cons) for layer in layers)
+        else _fold_table(layers, (i, layer, result) => embed(_fill(result, layer)))
+    ) where:
+        layers = _unroll(coalg, seed)[1]
+
+
+def _ana_list(layers: T.List[T.Any]) -> T.List[T.Any] =
+    [layer.head for layer in layers if layer `isinstance` Cons]
+
+
+unfold_ = ana
+
+
+def apo(coalg: T.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any =
+    """
+    apo :: Corecursive t => (a -> Base t (Either t a)) -> a -> t
+    -- like ana, but coalg can end a branch early with Left(finished subtree)
+    --  (and continue it with Right(seed))
+    """
+    _fold_table(layers, (i, layer, result) => embed(_fill(result, layer))) where:
+        layers = _unroll(coalg ..> fmap$(_unwrap_apo), seed, child => not (child `isinstance` _Done))[1]
+
+
+def _unwrap_apo(e: T.Any) -> T.Any =
+    e.x if e `isinstance` Right else _Done(e.x)
+
+
+def refix(t: T.Any) -> T.Any =
+    """
+    refix :: (Recursive s, Corecursive t, Base s ~ Base t) => s -> t
+    -- converts between fixed points of the same base functor, e.g. a list
+    --  to a Fix of ListF layers
+    """
+    cata(Fix, t)
+
+
+def hoist(nat: T.Callable[[T.Any], T.Any], t: T.Any) -> T.Any =
+    """
+    hoist :: (Recursive s, Corecursive t) => (forall a. Base s a -> Base t a) -> s -> t
+    -- applies nat to every layer
+    """
+    cata(nat ..> embed, t)
+
+
+__all__ = [
+    "Fix",
+    "unFix",
+    "ListF",
+    "Nil",
+    "Cons",
+    "NodeF",
+    "TreeF",
+    "project",
+    "embed",
+    "hylo",
+    "cata",
+    "fold",
+    "para",
+    "Cofree",
+    "histo",
+    "ana",
+    "unfold_",
+    "apo",
+    "refix",
+    "hoist",
+]

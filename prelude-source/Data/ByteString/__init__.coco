@@ -1,0 +1,951 @@
+"""
+Data.ByteString: strict byte strings (the bytestring package).
+
+A ByteString is a Python bytes object, and its elements (Word8s) are ints
+from 0 to 255, as indexing and iterating over bytes give them. For the
+Char8 view, where the elements are characters, see Data.ByteString.Char8.
+
+    import prelude.Data.ByteString as B
+
+    B.pack([104, 105]) == b"hi"
+    B.split(ord(","), b"a,b,,c") == [b"a", b"b", b"", b"c"]
+    B.breakSubstring(b"::", b"key::value") == (b"key", b"::value")
+
+The lazy (Data.ByteString.Lazy) and builder interfaces aren't separate
+types: toStrict and fromStrict are the identity.
+"""
+
+import builtins as _builtins
+import sys as _sys
+import typing as T
+from itertools import accumulate as _accumulate
+
+from prelude.base.types import Maybe, Just, nothing, maybe, error
+from prelude.base.io import IO
+
+
+ByteString = bytes
+Word8 = int
+StrictByteString = bytes
+LazyByteString = bytes
+
+
+def _nonempty(name: str, bs: bytes) -> bytes =
+    bs if bs else error(f"Data.ByteString.{name}: empty ByteString")
+
+
+# Introducing and eliminating ByteStrings:
+
+#: empty :: ByteString
+empty: bytes = b""
+
+
+def singleton(w: int) -> bytes =
+    """
+    singleton :: Word8 -> ByteString
+    """
+    bytes((w,))
+
+
+def pack(ws: T.Iterable[int]) -> bytes =
+    """
+    pack :: [Word8] -> ByteString
+    """
+    bytes(ws)
+
+
+def unpack(bs: bytes) -> T.List[int] =
+    """
+    unpack :: ByteString -> [Word8]
+    """
+    list(bs)
+
+
+def fromStrict(bs: bytes) -> bytes =
+    """
+    fromStrict :: StrictByteString -> LazyByteString
+    """
+    bs
+
+
+toStrict = fromStrict
+
+
+# Basic interface:
+
+
+def cons(w: int, bs: bytes) -> bytes =
+    """
+    cons :: Word8 -> ByteString -> ByteString
+    """
+    singleton(w) + bs
+
+
+def snoc(bs: bytes, w: int) -> bytes =
+    """
+    snoc :: ByteString -> Word8 -> ByteString
+    """
+    bs + singleton(w)
+
+
+def append(a: bytes, b: bytes) -> bytes =
+    """
+    append :: ByteString -> ByteString -> ByteString
+    """
+    a + b
+
+
+def head(bs: bytes) -> int =
+    """
+    head :: ByteString -> Word8
+    """
+    _nonempty("head", bs)[0]
+
+
+def uncons(bs: bytes) -> Maybe[(int; bytes)] =
+    """
+    uncons :: ByteString -> Maybe (Word8, ByteString)
+    """
+    Just((bs[0], bs[1:])) if bs else nothing
+
+
+def unsnoc(bs: bytes) -> Maybe[(bytes; int)] =
+    """
+    unsnoc :: ByteString -> Maybe (ByteString, Word8)
+    """
+    Just((bs[:-1], bs[-1])) if bs else nothing
+
+
+def last(bs: bytes) -> int =
+    """
+    last :: ByteString -> Word8
+    """
+    _nonempty("last", bs)[-1]
+
+
+def tail(bs: bytes) -> bytes =
+    """
+    tail :: ByteString -> ByteString
+    """
+    _nonempty("tail", bs)[1:]
+
+
+def init(bs: bytes) -> bytes =
+    """
+    init :: ByteString -> ByteString
+    """
+    _nonempty("init", bs)[:-1]
+
+
+def null(bs: bytes) -> bool =
+    """
+    null :: ByteString -> Bool
+    """
+    not bs
+
+
+def length(bs: bytes) -> int =
+    """
+    length :: ByteString -> Int
+    """
+    len(bs)
+
+
+# Transforming ByteStrings:
+
+
+def \map(func: int -> int, bs: bytes) -> bytes =
+    """
+    map :: (Word8 -> Word8) -> ByteString -> ByteString
+    """
+    bytes(func(w) for w in bs)
+
+
+def reverse(bs: bytes) -> bytes =
+    """
+    reverse :: ByteString -> ByteString
+    """
+    bs[::-1]
+
+
+def intersperse(w: int, bs: bytes) -> bytes =
+    """
+    intersperse :: Word8 -> ByteString -> ByteString
+    """
+    singleton(w).join(bs[i : i + 1] for i in range(len(bs)))
+
+
+def intercalate(sep: bytes, bss: T.Iterable[bytes]) -> bytes =
+    """
+    intercalate :: ByteString -> [ByteString] -> ByteString
+    """
+    sep.join(bss)
+
+
+def transpose(bss: T.Iterable[bytes]) -> T.List[bytes] =
+    """
+    transpose :: [ByteString] -> [ByteString]
+    """
+    [bytes(w for w in column if w is not None) for column in zip_longest(*bss)]
+
+
+# Reducing ByteStrings (folds):
+
+
+def foldl[A](func: (A, int) -> A, z: A, bs: bytes) -> A =
+    """
+    foldl :: (a -> Word8 -> a) -> a -> ByteString -> a
+    """
+    reduce(func, bs, z)
+
+
+foldl_ = foldl
+
+
+def foldl1(func: (int, int) -> int, bs: bytes) -> int =
+    """
+    foldl1 :: (Word8 -> Word8 -> Word8) -> ByteString -> Word8
+    """
+    reduce(func, _nonempty("foldl1", bs))
+
+
+foldl1_ = foldl1
+
+
+def foldr[A](func: (int, A) -> A, z: A, bs: bytes) -> A =
+    """
+    foldr :: (Word8 -> a -> a) -> a -> ByteString -> a
+    """
+    reduce((acc, w) => func(w, acc), reversed(bs), z)
+
+
+foldr_ = foldr
+
+
+def foldr1(func: (int, int) -> int, bs: bytes) -> int =
+    """
+    foldr1 :: (Word8 -> Word8 -> Word8) -> ByteString -> Word8
+    """
+    reduce((acc, w) => func(w, acc), reversed(_nonempty("foldr1", bs)))
+
+
+foldr1_ = foldr1
+
+
+def concat(bss: T.Iterable[bytes]) -> bytes =
+    """
+    concat :: [ByteString] -> ByteString
+    """
+    b"".join(bss)
+
+
+def concatMap(func: int -> bytes, bs: bytes) -> bytes =
+    """
+    concatMap :: (Word8 -> ByteString) -> ByteString -> ByteString
+    """
+    b"".join(func(w) for w in bs)
+
+
+def \any(pred: int -> bool, bs: bytes) -> bool =
+    """
+    any :: (Word8 -> Bool) -> ByteString -> Bool
+    """
+    _builtins.any(pred(w) for w in bs)
+
+
+def \all(pred: int -> bool, bs: bytes) -> bool =
+    """
+    all :: (Word8 -> Bool) -> ByteString -> Bool
+    """
+    _builtins.all(pred(w) for w in bs)
+
+
+def maximum(bs: bytes) -> int =
+    """
+    maximum :: ByteString -> Word8
+    """
+    max(_nonempty("maximum", bs))
+
+
+def minimum(bs: bytes) -> int =
+    """
+    minimum :: ByteString -> Word8
+    """
+    min(_nonempty("minimum", bs))
+
+
+# Building ByteStrings:
+
+
+def scanl(func: (int, int) -> int, z: int, bs: bytes) -> bytes =
+    """
+    scanl :: (Word8 -> Word8 -> Word8) -> Word8 -> ByteString -> ByteString
+    """
+    bytes(scan(func, bs, z))
+
+
+def scanl1(func: (int, int) -> int, bs: bytes) -> bytes =
+    """
+    scanl1 :: (Word8 -> Word8 -> Word8) -> ByteString -> ByteString
+    """
+    bytes(scan(func, bs))
+
+
+def scanr(func: (int, int) -> int, z: int, bs: bytes) -> bytes =
+    """
+    scanr :: (Word8 -> Word8 -> Word8) -> Word8 -> ByteString -> ByteString
+    """
+    bytes(scan((acc, w) => func(w, acc), reversed(bs), z))[::-1]
+
+
+def scanr1(func: (int, int) -> int, bs: bytes) -> bytes =
+    """
+    scanr1 :: (Word8 -> Word8 -> Word8) -> ByteString -> ByteString
+    """
+    bytes(scan((acc, w) => func(w, acc), reversed(bs)))[::-1]
+
+
+def mapAccumL[A](func: (A, int) -> (A; int), acc: A, bs: bytes) -> (A; bytes) =
+    """
+    mapAccumL :: (acc -> Word8 -> (acc, Word8)) -> acc -> ByteString -> (acc, ByteString)
+    """
+    (steps[-1][0], bytes(w for _, w in steps[1:])) where:
+        steps: T.List[T.Any] = list(_accumulate(bs, (state, w) => func(state[0], w), initial=(acc, 0)))
+
+
+def mapAccumR[A](func: (A, int) -> (A; int), acc: A, bs: bytes) -> (A; bytes) =
+    """
+    mapAccumR :: (acc -> Word8 -> (acc, Word8)) -> acc -> ByteString -> (acc, ByteString)
+    """
+    (final, reverse(mapped)) where:
+        final, mapped = mapAccumL(func, acc, reverse(bs))
+
+
+def replicate(n: int, w: int) -> bytes =
+    """
+    replicate :: Int -> Word8 -> ByteString
+    """
+    singleton(w) * max(n, 0)
+
+
+def unfoldr[B](func: B -> Maybe[(int; B)], seed: B) -> bytes =
+    """
+    unfoldr :: (a -> Maybe (Word8, a)) -> a -> ByteString
+    """
+    unfold(b => maybe(None, ident, func(b)), seed) |> bytes
+
+
+def unfoldrN[B](n: int, func: B -> Maybe[(int; B)], seed: B) -> (bytes; Maybe[B]) =
+    """
+    unfoldrN :: Int -> (a -> Maybe (Word8, a)) -> a -> (ByteString, Maybe a)
+    -- at most n elements, and Just(the seed to continue from), or Nothing
+    --  if func stopped first
+    """
+    (
+        bytes(step.x[0] for step in steps),
+        Just(seed) if n <= 0 else Just(steps[-1].x[1]) if len(steps) == n else nothing,
+    ) where:
+        steps: T.List[T.Any] = (
+            iterate(step => func(step.x[1]) if step `isinstance` Just else step, Just((0, seed)))$[1 : max(n, 0) + 1]
+            |> takewhile$(=> _ `isinstance` Just)
+            |> list
+        )
+
+
+# Substrings:
+
+
+def take(n: int, bs: bytes) -> bytes =
+    """
+    take :: Int -> ByteString -> ByteString
+    """
+    bs[: max(n, 0)]
+
+
+def takeEnd(n: int, bs: bytes) -> bytes =
+    """
+    takeEnd :: Int -> ByteString -> ByteString
+    """
+    bs[len(bs) - n :] if n < len(bs) else bs if n > 0 else b""
+
+
+def drop(n: int, bs: bytes) -> bytes =
+    """
+    drop :: Int -> ByteString -> ByteString
+    """
+    bs[max(n, 0) :]
+
+
+def dropEnd(n: int, bs: bytes) -> bytes =
+    """
+    dropEnd :: Int -> ByteString -> ByteString
+    """
+    bs[: len(bs) - n] if n > 0 else bs
+
+
+def splitAt(n: int, bs: bytes) -> (bytes; bytes) =
+    """
+    splitAt :: Int -> ByteString -> (ByteString, ByteString)
+    """
+    (take(n, bs), drop(n, bs))
+
+
+def _prefix_length(pred: int -> bool, ws: T.Iterable[int]) -> int =
+    sum(1 for _ in takewhile(pred, ws))
+
+
+def takeWhile(pred: int -> bool, bs: bytes) -> bytes =
+    """
+    takeWhile :: (Word8 -> Bool) -> ByteString -> ByteString
+    """
+    bs[: _prefix_length(pred, bs)]
+
+
+def takeWhileEnd(pred: int -> bool, bs: bytes) -> bytes =
+    """
+    takeWhileEnd :: (Word8 -> Bool) -> ByteString -> ByteString
+    """
+    bs[len(bs) - _prefix_length(pred, reversed(bs)) :]
+
+
+def dropWhile(pred: int -> bool, bs: bytes) -> bytes =
+    """
+    dropWhile :: (Word8 -> Bool) -> ByteString -> ByteString
+    """
+    bs[_prefix_length(pred, bs) :]
+
+
+def dropWhileEnd(pred: int -> bool, bs: bytes) -> bytes =
+    """
+    dropWhileEnd :: (Word8 -> Bool) -> ByteString -> ByteString
+    """
+    bs[: len(bs) - _prefix_length(pred, reversed(bs))]
+
+
+def strip(bs: bytes) -> bytes =
+    """
+    strip :: ByteString -> ByteString
+    -- drops ASCII whitespace from both ends
+    """
+    bs.strip()
+
+
+def span(pred: int -> bool, bs: bytes) -> (bytes; bytes) =
+    """
+    span :: (Word8 -> Bool) -> ByteString -> (ByteString, ByteString)
+    """
+    splitAt(_prefix_length(pred, bs), bs)
+
+
+def spanEnd(pred: int -> bool, bs: bytes) -> (bytes; bytes) =
+    """
+    spanEnd :: (Word8 -> Bool) -> ByteString -> (ByteString, ByteString)
+    -- span from the end: (the rest, the longest suffix satisfying pred)
+    """
+    splitAt(len(bs) - _prefix_length(pred, reversed(bs)), bs)
+
+
+def break_(pred: int -> bool, bs: bytes) -> (bytes; bytes) =
+    """
+    break :: (Word8 -> Bool) -> ByteString -> (ByteString, ByteString)
+    """
+    span(pred ..> (not), bs)
+
+
+def breakEnd(pred: int -> bool, bs: bytes) -> (bytes; bytes) =
+    """
+    breakEnd :: (Word8 -> Bool) -> ByteString -> (ByteString, ByteString)
+    """
+    spanEnd(pred ..> (not), bs)
+
+
+def breakSubstring(needle: bytes, haystack: bytes) -> (bytes; bytes) =
+    """
+    breakSubstring :: ByteString -> ByteString -> (ByteString, ByteString)
+    -- splits at the first occurrence of needle (the second part starts
+    --  with it, or is empty if there's none)
+    """
+    splitAt(i if i >= 0 else len(haystack), haystack) where:
+        i = haystack.find(needle)
+
+
+def groupBy(eq: (int, int) -> bool, bs: bytes) -> T.List[bytes] =
+    """
+    groupBy :: (Word8 -> Word8 -> Bool) -> ByteString -> [ByteString]
+    -- each group runs while eq(first element of the group, w)
+    """
+    (
+        iterate(rest => rest[_group_length(eq, rest) :], bs)
+        |> takewhile$(bool)
+        |> fmap$(rest => rest[: _group_length(eq, rest)])
+        |> list
+    )
+
+
+def _group_length(eq: (int, int) -> bool, bs: bytes) -> int =
+    1 + _prefix_length(eq$(bs[0]), bs[1:])
+
+
+def group(bs: bytes) -> T.List[bytes] =
+    """
+    group :: ByteString -> [ByteString]
+    """
+    groupBy((==), bs)
+
+
+def inits(bs: bytes) -> T.List[bytes] =
+    """
+    inits :: ByteString -> [ByteString]
+    """
+    [bs[:i] for i in range(len(bs) + 1)]
+
+
+def tails(bs: bytes) -> T.List[bytes] =
+    """
+    tails :: ByteString -> [ByteString]
+    """
+    [bs[i:] for i in range(len(bs) + 1)]
+
+
+def stripPrefix(prefix: bytes, bs: bytes) -> Maybe[bytes] =
+    """
+    stripPrefix :: ByteString -> ByteString -> Maybe ByteString
+    """
+    Just(bs[len(prefix) :]) if bs.startswith(prefix) else nothing
+
+
+def stripSuffix(suffix: bytes, bs: bytes) -> Maybe[bytes] =
+    """
+    stripSuffix :: ByteString -> ByteString -> Maybe ByteString
+    """
+    Just(bs[: len(bs) - len(suffix)]) if bs.endswith(suffix) else nothing
+
+
+# Breaking into many substrings:
+
+
+def split(w: int, bs: bytes) -> T.List[bytes] =
+    """
+    split :: Word8 -> ByteString -> [ByteString]
+    -- splits at every occurrence of w (the empty string splits to [])
+    """
+    bs.split(singleton(w)) if bs else []
+
+
+def splitWith(pred: int -> bool, bs: bytes) -> T.List[bytes] =
+    """
+    splitWith :: (Word8 -> Bool) -> ByteString -> [ByteString]
+    """
+    [bs[i:j] for i, j in _builtins.zip((0,) :: (k + 1 for k in cuts), cuts :: (len(bs),))] if bs else [] where:
+        cuts = [k for k, w in enumerate(bs) if pred(w)]
+
+
+# Predicates:
+
+
+def isPrefixOf(a: bytes, b: bytes) -> bool =
+    """
+    isPrefixOf :: ByteString -> ByteString -> Bool
+    """
+    b.startswith(a)
+
+
+def isSuffixOf(a: bytes, b: bytes) -> bool =
+    """
+    isSuffixOf :: ByteString -> ByteString -> Bool
+    """
+    b.endswith(a)
+
+
+def isInfixOf(a: bytes, b: bytes) -> bool =
+    """
+    isInfixOf :: ByteString -> ByteString -> Bool
+    """
+    a in b
+
+
+def isValidUtf8(bs: bytes) -> bool =
+    """
+    isValidUtf8 :: ByteString -> Bool
+    """
+    safe_call(bs.decode, "utf-8") |> .error is None
+
+
+# Searching:
+
+
+def elem(w: int, bs: bytes) -> bool =
+    """
+    elem :: Word8 -> ByteString -> Bool
+    """
+    w in bs
+
+
+def notElem(w: int, bs: bytes) -> bool =
+    """
+    notElem :: Word8 -> ByteString -> Bool
+    """
+    w not in bs
+
+
+def find(pred: int -> bool, bs: bytes) -> Maybe[int] =
+    """
+    find :: (Word8 -> Bool) -> ByteString -> Maybe Word8
+    """
+    findIndex(pred, bs) |> fmap$(bs.__getitem__)
+
+
+def \filter(pred: int -> bool, bs: bytes) -> bytes =
+    """
+    filter :: (Word8 -> Bool) -> ByteString -> ByteString
+    """
+    bytes(w for w in bs if pred(w))
+
+
+def partition(pred: int -> bool, bs: bytes) -> (bytes; bytes) =
+    """
+    partition :: (Word8 -> Bool) -> ByteString -> (ByteString, ByteString)
+    """
+    (filter(pred, bs), filter(pred ..> (not), bs))
+
+
+# Indexing:
+
+
+def index(bs: bytes, n: int) -> int =
+    """
+    index :: ByteString -> Int -> Word8
+    """
+    bs[n] if 0 <= n < len(bs) else error(f"Data.ByteString.index: index {n} out of range")
+
+
+def indexMaybe(bs: bytes, n: int) -> Maybe[int] =
+    """
+    indexMaybe :: ByteString -> Int -> Maybe Word8
+    (!?) :: ByteString -> Int -> Maybe Word8
+    """
+    Just(bs[n]) if 0 <= n < len(bs) else nothing
+
+
+def elemIndex(w: int, bs: bytes) -> Maybe[int] =
+    """
+    elemIndex :: Word8 -> ByteString -> Maybe Int
+    """
+    Just(i) if i >= 0 else nothing where:
+        i = bs.find(singleton(w))
+
+
+def elemIndexEnd(w: int, bs: bytes) -> Maybe[int] =
+    """
+    elemIndexEnd :: Word8 -> ByteString -> Maybe Int
+    """
+    Just(i) if i >= 0 else nothing where:
+        i = bs.rfind(singleton(w))
+
+
+def elemIndices(w: int, bs: bytes) -> T.List[int] =
+    """
+    elemIndices :: Word8 -> ByteString -> [Int]
+    """
+    findIndices(=> _ == w, bs)
+
+
+def findIndex(pred: int -> bool, bs: bytes) -> Maybe[int] =
+    """
+    findIndex :: (Word8 -> Bool) -> ByteString -> Maybe Int
+    """
+    Just(i) if i < len(bs) else nothing where:
+        i = _prefix_length(pred ..> (not), bs)
+
+
+def findIndexEnd(pred: int -> bool, bs: bytes) -> Maybe[int] =
+    """
+    findIndexEnd :: (Word8 -> Bool) -> ByteString -> Maybe Int
+    """
+    Just(len(bs) - 1 - i) if i < len(bs) else nothing where:
+        i = _prefix_length(pred ..> (not), reversed(bs))
+
+
+def findIndices(pred: int -> bool, bs: bytes) -> T.List[int] =
+    """
+    findIndices :: (Word8 -> Bool) -> ByteString -> [Int]
+    """
+    [i for i, w in enumerate(bs) if pred(w)]
+
+
+def \count(w: int, bs: bytes) -> int =
+    """
+    count :: Word8 -> ByteString -> Int
+    """
+    bs.count(singleton(w))
+
+
+# Zipping and unzipping:
+
+
+def \zip(a: bytes, b: bytes) -> T.List[(int; int)] =
+    """
+    zip :: ByteString -> ByteString -> [(Word8, Word8)]
+    """
+    list(_builtins.zip(a, b))
+
+
+def zipWith[A](func: (int, int) -> A, a: bytes, b: bytes) -> T.List[A] =
+    """
+    zipWith :: (Word8 -> Word8 -> a) -> ByteString -> ByteString -> [a]
+    """
+    list(_builtins.map(func, a, b))
+
+
+def packZipWith(func: (int, int) -> int, a: bytes, b: bytes) -> bytes =
+    """
+    packZipWith :: (Word8 -> Word8 -> Word8) -> ByteString -> ByteString -> ByteString
+    """
+    bytes(_builtins.map(func, a, b))
+
+
+def unzip(pairs: T.Iterable[(int; int)]) -> (bytes; bytes) =
+    """
+    unzip :: [(Word8, Word8)] -> (ByteString, ByteString)
+    """
+    (bytes(a for a, _ in ps), bytes(b for _, b in ps)) where:
+        ps = list(pairs)
+
+
+# Ordered ByteStrings:
+
+
+def sort(bs: bytes) -> bytes =
+    """
+    sort :: ByteString -> ByteString
+    """
+    bytes(sorted(bs))
+
+
+# Copying:
+
+
+def copy(bs: bytes) -> bytes =
+    """
+    copy :: ByteString -> ByteString
+    -- bytes are immutable, so this returns bs
+    """
+    bs
+
+
+# Reading and writing (binary mode):
+
+
+def _read_bytes(path: str) -> bytes:
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def _write_bytes(path: str, bs: bytes, mode: str) -> T.Tuple[()]:
+    with open(path, mode) as f:
+        f.write(bs)
+    return ()
+
+
+def readFile(path: str) -> IO =
+    """
+    readFile :: FilePath -> IO ByteString
+    """
+    IO(() => _read_bytes(path))
+
+
+def writeFile(path: str, bs: bytes) -> IO =
+    """
+    writeFile :: FilePath -> ByteString -> IO ()
+    """
+    IO(() => _write_bytes(path, bs, "wb"))
+
+
+def appendFile(path: str, bs: bytes) -> IO =
+    """
+    appendFile :: FilePath -> ByteString -> IO ()
+    """
+    IO(() => _write_bytes(path, bs, "ab"))
+
+
+def _binary(handle: T.Any) -> T.Any =
+    # a text handle's underlying binary buffer (a binary handle is its own)
+    handle.buffer if handle `hasattr` "buffer" else handle
+
+
+def hGet(handle: T.Any, n: int) -> IO =
+    """
+    hGet :: Handle -> Int -> IO ByteString
+    -- reads up to n bytes (fewer only at the end of the file)
+    """
+    IO(() => _binary(handle).read(n))
+
+
+def hGetSome(handle: T.Any, n: int) -> IO =
+    """
+    hGetSome :: Handle -> Int -> IO ByteString
+    -- reads up to n bytes, returning as soon as any are available
+    """
+    IO(() => _binary(handle) |> (h => h.read1(n) if h `hasattr` "read1" else h.read(n)))
+
+
+def hGetLine(handle: T.Any) -> IO =
+    """
+    hGetLine :: Handle -> IO ByteString
+    """
+    IO(() => _binary(handle).readline() |> _get_line)
+
+
+def _get_line(line: bytes) -> bytes =
+    line.removesuffix(b"\n") if line else error("Data.ByteString.hGetLine: end of file")
+
+
+def hGetContents(handle: T.Any) -> IO =
+    """
+    hGetContents :: Handle -> IO ByteString
+    """
+    IO(() => _binary(handle).read())
+
+
+def hPut(handle: T.Any, bs: bytes) -> IO =
+    """
+    hPut :: Handle -> ByteString -> IO ()
+    """
+    IO(() => ident((), side_effect=_ => _binary(handle).write(bs)))
+
+
+hPutStr = hPut
+
+
+def putStr(bs: bytes) -> IO =
+    """
+    putStr :: ByteString -> IO ()
+    """
+    IO(() => ident((), side_effect=_ => _sys.stdout.flush() ?? _sys.stdout.buffer.write(bs)))
+
+
+#: getLine :: IO ByteString
+getLine: IO = IO(() => _sys.stdin.buffer.readline().removesuffix(b"\n"))
+
+#: getContents :: IO ByteString
+getContents: IO = IO(() => _sys.stdin.buffer.read())
+
+
+def interact(func: bytes -> bytes) -> IO =
+    """
+    interact :: (ByteString -> ByteString) -> IO ()
+    """
+    getContents.__bind__(func ..> putStr)
+
+
+__all__ = [
+    "ByteString",
+    "StrictByteString",
+    "LazyByteString",
+    "Word8",
+    "empty",
+    "singleton",
+    "pack",
+    "unpack",
+    "fromStrict",
+    "toStrict",
+    "cons",
+    "snoc",
+    "append",
+    "head",
+    "uncons",
+    "unsnoc",
+    "last",
+    "tail",
+    "init",
+    "null",
+    "length",
+    "map",
+    "reverse",
+    "intersperse",
+    "intercalate",
+    "transpose",
+    "foldl",
+    "foldl_",
+    "foldl1",
+    "foldl1_",
+    "foldr",
+    "foldr_",
+    "foldr1",
+    "foldr1_",
+    "concat",
+    "concatMap",
+    "any",
+    "all",
+    "maximum",
+    "minimum",
+    "scanl",
+    "scanl1",
+    "scanr",
+    "scanr1",
+    "mapAccumL",
+    "mapAccumR",
+    "replicate",
+    "unfoldr",
+    "unfoldrN",
+    "take",
+    "takeEnd",
+    "drop",
+    "dropEnd",
+    "splitAt",
+    "takeWhile",
+    "takeWhileEnd",
+    "dropWhile",
+    "dropWhileEnd",
+    "strip",
+    "span",
+    "spanEnd",
+    "break_",
+    "breakEnd",
+    "breakSubstring",
+    "group",
+    "groupBy",
+    "inits",
+    "tails",
+    "stripPrefix",
+    "stripSuffix",
+    "split",
+    "splitWith",
+    "isPrefixOf",
+    "isSuffixOf",
+    "isInfixOf",
+    "isValidUtf8",
+    "elem",
+    "notElem",
+    "find",
+    "filter",
+    "partition",
+    "index",
+    "indexMaybe",
+    "elemIndex",
+    "elemIndexEnd",
+    "elemIndices",
+    "findIndex",
+    "findIndexEnd",
+    "findIndices",
+    "count",
+    "zip",
+    "zipWith",
+    "packZipWith",
+    "unzip",
+    "sort",
+    "copy",
+    "readFile",
+    "writeFile",
+    "appendFile",
+    "hGet",
+    "hGetSome",
+    "hGetLine",
+    "hGetContents",
+    "hPut",
+    "hPutStr",
+    "putStr",
+    "getLine",
+    "getContents",
+    "interact",
+]
