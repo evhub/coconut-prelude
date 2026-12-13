@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x17c108c2
+# __coconut_hash__ = 0x1a1889f
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from Strategies.coco by the Coconut compiler; edit that file rather than this one.
@@ -116,7 +116,7 @@ def parListChunk(n: int, strategy: Strategy) -> Strategy:  #42 (line in Coconut 
     parListChunk :: Int -> Strategy a -> Strategy [a]
     -- like strategy, but handing items to workers n at a time
     """  #46 (line in Coconut source)
-    return lambda func, xs: _coconut_partial(T.cast(T.Any, strategy), chunksize=n)(func, xs) if strategy in (rpar, rparProcesses) else strategy(func, xs)  #47 (line in Coconut source)
+    return _coconut_partial(T.cast(T.Any, strategy), chunksize=n) if strategy in (rpar, rparProcesses) else strategy  #47 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parListChunk)  #49 (line in Coconut source)

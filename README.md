@@ -107,8 +107,11 @@ unIO(main)
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
 | `prelude.Control.Monad.ST`, `prelude.Data.STRef` | `runST` and local mutable references |
 | `prelude.Control.Concurrent` (`.MVar`, `.Chan`) | `forkIO`, `threadDelay`, `MVar`s, and `Chan`s on Python threads |
+| `prelude.Control.Concurrent.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `TMVar`, `TQueue` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
 | `prelude.Control.Concurrent.Async` | `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative (on Coconut's `thread_map`) |
 | `prelude.Control.Parallel.Strategies` | `parMap`, `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
+| `prelude.Control.Lens` | Van Laarhoven lenses and traversals that compose with Coconut's `..`: `view`/`^.`, `over`/`%~`, `set`/`.~`, `^..`, `^?`, `_1`…`_5`, `ix`, `at`, `traversed`, `both`, `filtered`, `_Just`/`_Left`/`_Right`, `field`, `makeLenses`, … |
+| `prelude.Test.QuickCheck` | Property-based testing: `quickCheck` on functions whose parameter annotations choose the generators, the `Gen` monad (`choose`, `elements`, `frequency`, `listOf`, `sized`, …), `forAll`, `==>`, `===`, `label`/`classify`, modifiers like `Positive`, shrinking to minimal counterexamples, and `assertProperty` for pytest |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
 | `prelude.Control.Exception` | `catch`, `handle`, `try_`, `bracket`, `finally_`, `throwIO`, `evaluate`, … |
 | `prelude.Control.Arrow` | `first`, `second`, `***`, `&&&`, `+++`, `\|\|\|` on functions |
@@ -177,6 +180,7 @@ Give your types the dunder methods for the type classes they belong to:
 | Traversable | `__traverse__(self, func)` |
 | Show | `__show__(self)` or `__showsPrec__(self, d)` |
 | Enum / Bounded | `__fromEnum__`, `__toEnum__`, `__succ__`, `__pred__` / `__minBound__`, `__maxBound__` |
+| Arbitrary (QuickCheck) | `__arbitrary__(*type_args)` (classmethod, returning a `Gen`), `__shrink__(self, *type_args)`; `data` types without them are generated from their field annotations |
 
 For example:
 

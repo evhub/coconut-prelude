@@ -44,7 +44,7 @@ def parListChunk(n: int, strategy: Strategy) -> Strategy =
     parListChunk :: Int -> Strategy a -> Strategy [a]
     -- like strategy, but handing items to workers n at a time
     """
-    (func, xs) => T.cast(T.Any, strategy)$(chunksize=n)(func, xs) if strategy in (rpar, rparProcesses) else strategy(func, xs)
+    T.cast(T.Any, strategy)$(chunksize=n) if strategy in (rpar, rparProcesses) else strategy
 
 
 def parList(strategy: Strategy) -> Strategy =

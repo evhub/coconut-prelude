@@ -33,6 +33,11 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | Scanning a list for successive non-overlapping matches | `iterate` from match to match, then `takewhile` | `Data.List.Split` |
 | Free monads running long programs in constant stack | binds kept as `FreeBind` nodes and reassociated by a tail-recursive `resume`, whose pending continuations form a rope (a cons list whose elements can be cons lists), so each step is O(1) | `Control.Monad.Free` |
 | `ContT` running long chains of binds in constant stack | tail call optimization, with continuations as small `data` objects whose `apply` method makes the tail call (TCO follows bound methods of TCO'd functions, but not closures or partials) | `Control.Monad.Trans.Cont` |
+| Lens composition (`_2 . _1`) and `s & l .~ x` | lenses are functions `k => s => ...`, so Coconut's `..` composes them in Haskell's order; custom operators bind more loosely than `..` and more tightly than `\|>`, so `s \|> (_2 .. _1) .~ x` and `s ^. _2 .. _1` parse as in Haskell | `Control.Lens` |
+| `view`, `over`, `toListOf` (choosing the functor) | the prelude's `Const` and `Identity` (`__fmap__`, `__ap__`), with `asTypeOf` resolving a traversal's `pure(s)` | `Control.Lens` |
+| The `STM` monad | the same trampoline as `IO` and `State` (`drive`), with the transaction log threaded through as state; `retry` is an exception, and `empty`/`<\|>` are `retry`/`orElse` | `Control.Concurrent.STM` |
+| QuickCheck's test loop and shrinking | `iterate` over the run's state, then `dropwhile`; shrinking walks a rose tree with lazy children (`::` chains the shrinks of each argument) by `iterate`, `takewhile`, and iterator slicing (`$[:maxShrinks]`) | `Test.QuickCheck` |
+| `\_ _ -> x` | `const(x)`, which ignores any number of arguments | `Test.QuickCheck` |
 | `Data.Text` | `str` itself: Text functions are `str` methods, slices, and joins, with `scan`, `unfold`, `zip_longest`, and `::` chaining (`Data.Text.split` builds its slice bounds as `(0,) :: (i + 1 for i in cuts)`) | `Data.Text` |
 | `Data.Text.Read`'s `signed` | `case def` with string-prefix patterns (`case(reader, "-" + rest) = ...`) | `Data.Text.Read` |
 | `decodeUtf8'` (an `Either` of a decoding error) | `safe_call(decodeUtf8, b)`, converted with `fromExpected` | `Data.Text.Encoding` |
@@ -55,7 +60,11 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 - **Constructors named after their type.** A `case data` type can't have a case with its own name, so Haskell's `data Free f a = Pure a | Free (f (Free f a))` becomes the type `FreeMonad` with constructors `Pure` and `Free`.
 - **Re-exporting a whole module.** `from m import *` is flagged under `--strict`, and `__all__ += m.__all__` (the form pyright understands) is reassignment under `--pure`, so `Data.IntMap` and `Data.IntSet` list every name explicitly.
 - **Built-in types across packages.** Every separately compiled package has its own `Expected`, `frozendict`, and so on, so the prelude recognizes users' `Expected` values by interface rather than with `isinstance`.
-- **`where:` clauses and lambdas.** A `where:` block scopes over the function body, not over a lambda the body returns, so a function returning a closure (like `Data.Text.Read`'s readers) has to be a partial of a helper. A `where:` variable used inside an f-string isn't renamed, so the f-string raises `NameError` at runtime; `System.FilePath` uses string concatenation instead.
+- **`where:` clauses and lambdas.** A `where:` block scopes over the function body, not over a lambda the body returns, so a function returning a closure (like `Data.Text.Read`'s readers) has to be a partial of a helper. Renaming `where:` variables also misses names inside f-strings (a `NameError` at runtime; `System.FilePath` uses string concatenation instead), and wrongly renames attributes and keyword arguments with the same name (`x = obj.x` reads `obj._coconut_where_x_0`), so `where:` variables need names that differ from the fields around them.
+- **Operator fixity.** Every custom operator has the same precedence, so ones Haskell declares `infixr 0` (QuickCheck's `==>`) need parentheses: `(x > 0) ==> (x * 2 > x)`.
+- **Type-directed generation needs annotations.** QuickCheck picks generators by type inference; here `quickCheck` reads parameter annotations, so property lambdas have to be statement lambdas: `def (xs: list[int]) => ...`.
+- **Repeated `_` parameters.** `(_, _) => x` isn't allowed (`match def` and `case def` accept repeated `_`, but lambdas don't), so ignoring several arguments takes `const(x)` or named parameters.
+- **The formatter and operators that start with `.`.** It can't respace lines using `.&.` or `.|.`, and it rewrites `l .~ x` as `l .~x`.
 - **Importing several operators.** `from m import operator </>, operator <.>` doesn't parse, so each operator needs its own import line.
 - **Name clashes with Coconut built-ins.** Haskell's `lift` (monad transformers) clashes with Coconut's `lift` (the S' combinator), and the prelude's `fmap` shadows Coconut's (it has to treat `dict`s as maps over values, and `str`s with non-`str` results as lists).
 
@@ -77,6 +86,9 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | `System.Directory` | no file-system functions | `os`, `shutil`, `tempfile` |
 | `System.Process` | no process functions | `subprocess`, whose pipes are already Handles (Python file objects) |
 | `Data.Text.Read` (`decimal`, `rational`, …) | no number-prefix parsing; `ReadP` would work, but a regex is shorter | `re` |
+| STM's blocking `retry` | no locks, condition variables, or transactional memory | one global `threading.Condition`: transactions run one at a time, and `retry` waits for the next commit |
+| QuickCheck's `Arbitrary` instances | no type-directed dispatch, and no random-number built-ins | `typing.get_type_hints`/`get_origin` to choose a generator from an annotation, and `random.Random` |
+| `makeLenses` | no anonymous records | `types.SimpleNamespace` of field lenses |
 | `Read` | no parser combinators | a hand-written lexer and parser (and `Text.ParserCombinators.ReadP`) |
 
 The Coconut bugs and feature requests these turned up are filed separately, each with a minimal reproduction.

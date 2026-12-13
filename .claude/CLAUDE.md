@@ -52,17 +52,18 @@ prelude-source/
 │   ├── num.coco             # the numeric classes and functions
 │   ├── foldable.coco        # Foldable and Traversable
 │   ├── show.coco, read.coco # Haskell-syntax show/read
-│   ├── trampoline.coco      # stack-safe interpreter for IO, State, and Reader
+│   ├── trampoline.coco      # stack-safe interpreter for IO, State, Reader, and STM
 │   ├── io.coco              # the IO monad and basic I/O
 │   ├── do_notation.coco     # generator-based do notation
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
 │   └── operators.coco       # custom operator definitions
 ├── Data/                    # Data.List (package, with NonEmpty and Split), Text (package), Maybe, Either, Monoid, Map, Set,
 │                            #   Sequence, Tree, Array, Graph, Char, …
-├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Trans.*, IO.Class, ST),
-│                            #   Applicative, Exception, Arrow, Concurrent
+├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Free, Trans.*, IO.Class, ST), Lens,
+│                            #   Applicative, Exception, Arrow, Concurrent (+ STM, Async), Parallel.Strategies
 ├── Text/                    # Read, Show, Printf, ParserCombinators.ReadP
 ├── Debug/                   # Debug.Trace
+├── Test/                    # Test.QuickCheck
 ├── System/                  # IO, Exit, Environment, Timeout, FilePath, Directory, Process, CPUTime, Info, Mem
 ├── Numeric.coco
 └── tests/                   # pytest tests (test_*.coco)
@@ -73,7 +74,7 @@ prelude-source/
 - **Type classes are dunder methods** (`__fmap__`, `__pure__`, `__ap__`, `__bind__`/`__join__`, `__fail__`, `__mappend__`, `__mempty__`, `__empty__`, `__alt__`, `__toList__`, `__traverse__`, `__show__`/`__showsPrec__`, `__fromEnum__`/`__toEnum__`, `__minBound__`/`__maxBound__`). The generic functions in `base/` check for these first, then fall back to default instances for Python's built-in types. Static methods like `__pure__` are called on an example value.
 - **Return-type polymorphism** uses placeholder values (`Pure`, `Fail`, `Mempty`, `Empty`, all subclasses of `Polymorphic`), resolved against a concrete value with `asTypeOf`.
 - **Sum types** are `case data` (generic where appropriate) so pyright checks exhaustiveness. `deriving(...)` in `util.coco` adds Ord/Enum/Bounded/Read.
-- **Effects** (`IO`, `State`, `Reader`) wrap either a primitive or a `Bind` node, and run through `trampoline.drive`, which relies on Coconut's TCO for stack safety. The monad transformers (`Control/Monad/Trans/`) also build `Bind` nodes, which their tail-recursive `_run` loops unwind; `lift(m)`/`liftIO(io)` return `Lift`/`LiftIO` placeholders resolved by the transformer they're bound into.
+- **Effects** (`IO`, `State`, `Reader`, `STM`) wrap either a primitive or a `Bind` node, and run through `trampoline.drive`, which relies on Coconut's TCO for stack safety. The monad transformers (`Control/Monad/Trans/`) also build `Bind` nodes, which their tail-recursive `_run` loops unwind; `lift(m)`/`liftIO(io)` return `Lift`/`LiftIO` placeholders resolved by the transformer they're bound into.
 - **Containers**: lists, tuples, and strs are Haskell lists (`rebuild` keeps the input's type); any Mapping is accepted as a `Data.Map` (Functor/Foldable/Traversable over values), and Data.Map functions return Coconut `frozendict`s; frozensets are `Data.Set`.
 
 - **Back things with Coconut built-ins.** Part of the point of this project is to find out which Haskell features Coconut handles well, so use Coconut's own constructs wherever one fits (`fmap`, `lift`/`lift_apart`, `ident`/`const`/`flip`/`call`, `scan`/`iterate`/`cycle`/`unfold`/`flatten`/`cartesian_product`, `::` chaining, iterator slicing, `frozendict`, `collectby`/`mapreduce`, `thread_map`/`process_map`, `Expected`/`safe_call`, `makedata`, `ident(x, side_effect=...)`) rather than the Python standard library. When nothing fits, use plain Python and record the gap in `docs/haskell-in-coconut.md`.

@@ -1,0 +1,441 @@
+"""
+Control.Concurrent.STM: software transactional memory (the stm package).
+
+An STM action reads and writes TVars; atomically(stm) runs it as a single
+atomic IO action. retry blocks the transaction until another one commits,
+and orElse(a, b) runs b if a retries. Transactions are run one at a time
+under a global lock, which makes them trivially atomic and isolated (Python
+threads don't run Python code in parallel anyway), and like IO, State, and
+the transformers, STM runs long chains of binds in constant stack space.
+
+    @do
+    def transfer(src, dst, n):
+        balance = yield readTVar(src)
+        yield check(balance >= n)
+        yield modifyTVar(src, (.-n))
+        yield modifyTVar(dst, (.+n))
+"""
+
+import typing as T
+import threading as _threading
+
+from prelude.base.classes import asTypeOf, seqM, bind, \fmap
+from prelude.base.types import Just, nothing
+from prelude.base.trampoline import Bind, drive
+from prelude.base.io import IO
+
+
+class _Retry(Exception):
+    """Raised (and caught by atomically or orElse) when a transaction retries."""
+
+
+#: the log of a running transaction: the new value of every TVar it wrote
+_Log = T.Mapping[T.Any, T.Any]
+
+
+data STM(stm_func):
+    """
+    newtype STM a
+    -- STM(func) is the primitive transaction that calls func(log) and
+    --  returns (result, new_log); build transactions from readTVar,
+    --  writeTVar, retry, and the Monad/Alternative instances
+    --  (empty is retry, and <|> is orElse)
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> STM = STM(log => (x, log))
+
+    def __fmap__(self, func: T.Any) -> STM =
+        self.__bind__(x => STM(log => (func(x), log)))
+
+    def __bind__(self, func: T.Any) -> STM =
+        STM(Bind(self, func))
+
+    @staticmethod
+    def __empty__() -> STM = retry
+
+    def __alt__(self, other: STM) -> STM = orElse(self, other)
+
+    def __repr__(self) -> str = "<STM>"
+
+
+def asSTM(stm: T.Any) -> STM =
+    """
+    asSTM :: STM a -> STM a
+    -- resolves placeholders like pure(x) to STM
+    """
+    stm `asTypeOf` retry
+
+
+def _step(func: T.Any, log: _Log) -> (T.Any; _Log) =
+    func(log)
+
+
+def _run(stm: T.Any, log: _Log) -> (T.Any; _Log) =
+    drive(asSTM(stm), _step, log, asSTM)
+
+
+class TVar:
+    """
+    data TVar a
+    -- a transactional variable; TVars compare and hash by identity
+    """
+    __slots__ = ("_value",)
+
+    def __init__(self, value: T.Any) -> None:
+        self._value = value  # NOQA (initialization)
+
+    def __repr__(self) -> str = "<TVar>"
+
+
+_lock = _threading.Condition(_threading.RLock())
+
+
+def _commit(log: _Log) -> None:
+    for tvar, value in log.items():
+        tvar._value = value  # NOQA (committing a transaction is the point)
+    if log:
+        _lock.notify_all()
+
+
+def _atomically(stm: T.Any) -> T.Any:
+    with _lock:
+        while True:
+            try:
+                result, log = _run(stm, {})
+            except _Retry:
+                _lock.wait()
+            else:
+                _commit(log)
+                return result
+
+
+def atomically(stm: T.Any) -> IO =
+    """
+    atomically :: STM a -> IO a
+    -- runs stm atomically, blocking (and starting over) whenever it retries
+    """
+    IO(() => _atomically(stm))
+
+
+def _raise_retry(log: _Log) -> T.NoReturn:
+    raise _Retry()
+
+
+#: retry :: STM a
+#: -- abandons the transaction, and runs it again once another transaction
+#: --  has committed
+retry: STM = STM(_raise_retry)
+
+
+def _or_else(first: T.Any, second: T.Any, log: _Log) -> (T.Any; _Log):
+    try:
+        return _run(first, log)
+    except _Retry:
+        return _run(second, log)
+
+
+def orElse(first: T.Any, second: T.Any) -> STM =
+    """
+    orElse :: STM a -> STM a -> STM a
+    -- runs first; if it retries, discards its writes and runs second
+    """
+    STM(log => _or_else(first, second, log))
+
+
+def check(b: bool) -> STM =
+    """
+    check :: Bool -> STM ()
+    -- retries unless b
+    """
+    STM(log => ((), log)) if b else retry
+
+
+def _throw(err: BaseException) -> T.NoReturn:
+    raise err
+
+
+def throwSTM(err: BaseException) -> STM =
+    """
+    throwSTM :: Exception e => e -> STM a
+    -- raises err, discarding the transaction's writes
+    """
+    STM(_ => _throw(err))
+
+
+def _catch(stm: T.Any, handler: T.Any, log: _Log) -> (T.Any; _Log):
+    try:
+        return _run(stm, log)
+    except _Retry:
+        raise
+    except Exception as err:
+        return _run(handler(err), log)
+
+
+def catchSTM(stm: T.Any, handler: T.Any) -> STM =
+    """
+    catchSTM :: Exception e => STM a -> (e -> STM a) -> STM a
+    -- if stm raises, discards its writes and runs handler(err)
+    """
+    STM(log => _catch(stm, handler, log))
+
+
+# TVars:
+
+
+def newTVar(value: T.Any) -> STM =
+    """
+    newTVar :: a -> STM (TVar a)
+    """
+    STM(log => (TVar(value), log))
+
+
+def newTVarIO(value: T.Any) -> IO =
+    """
+    newTVarIO :: a -> IO (TVar a)
+    """
+    IO(() => TVar(value))
+
+
+def _read(tvar: TVar, log: _Log) -> T.Any =
+    log[tvar] if tvar in log else tvar._value
+
+
+def readTVar(tvar: TVar) -> STM =
+    """
+    readTVar :: TVar a -> STM a
+    """
+    STM(log => (_read(tvar, log), log))
+
+
+def readTVarIO(tvar: TVar) -> IO =
+    """
+    readTVarIO :: TVar a -> IO a
+    -- reads tvar without a transaction
+    """
+    IO(() => tvar._value)
+
+
+def writeTVar(tvar: TVar, value: T.Any) -> STM =
+    """
+    writeTVar :: TVar a -> a -> STM ()
+    """
+    STM(log => ((), {**log, tvar: value}))
+
+
+def modifyTVar(tvar: TVar, func: T.Any -> T.Any) -> STM =
+    """
+    modifyTVar :: TVar a -> (a -> a) -> STM ()
+    """
+    STM(log => ((), {**log, tvar: func(_read(tvar, log))}))
+
+
+modifyTVar_ = modifyTVar
+
+
+def stateTVar(tvar: TVar, func: T.Any -> (T.Any; T.Any)) -> STM =
+    """
+    stateTVar :: TVar s -> (s -> (a, s)) -> STM a
+    """
+    readTVar(tvar) `bind` (s => func(s) |> (def ((a, new_s)) => writeTVar(tvar, new_s) `seqM` STM.__pure__(a)))
+
+
+def swapTVar(tvar: TVar, value: T.Any) -> STM =
+    """
+    swapTVar :: TVar a -> a -> STM a
+    -- writes value, returning the old value
+    """
+    stateTVar(tvar, old => (old, value))
+
+
+# TMVars (built from TVars of Maybes, as in the stm package):
+
+
+data TMVar(tvar: TVar):
+    """
+    data TMVar a
+    -- a TVar that's either empty or full: the STM version of an MVar
+    """
+    def __repr__(self) -> str = "<TMVar>"
+
+
+def newTMVar(value: T.Any) -> STM =
+    """
+    newTMVar :: a -> STM (TMVar a)
+    """
+    newTVar(Just(value)) |> fmap$(TMVar)
+
+
+#: newEmptyTMVar :: STM (TMVar a)
+newEmptyTMVar: STM = newTVar(nothing) |> fmap$(TMVar)
+
+
+def newTMVarIO(value: T.Any) -> IO =
+    """
+    newTMVarIO :: a -> IO (TMVar a)
+    """
+    IO(() => TMVar(TVar(Just(value))))
+
+
+#: newEmptyTMVarIO :: IO (TMVar a)
+newEmptyTMVarIO: IO = IO(() => TMVar(TVar(nothing)))
+
+
+def tryTakeTMVar(m: TMVar) -> STM =
+    """
+    tryTakeTMVar :: TMVar a -> STM (Maybe a)
+    """
+    readTVar(m.tvar) `bind` (x => writeTVar(m.tvar, nothing) `seqM` STM.__pure__(x))
+
+
+def takeTMVar(m: TMVar) -> STM =
+    """
+    takeTMVar :: TMVar a -> STM a
+    -- empties m, retrying while it's empty
+    """
+    readTVar(m.tvar) `bind` (
+        x => writeTVar(m.tvar, nothing) `seqM` STM.__pure__(x.x) if x `isinstance` Just else retry
+    )
+
+
+def readTMVar(m: TMVar) -> STM =
+    """
+    readTMVar :: TMVar a -> STM a
+    -- retries while m is empty
+    """
+    readTVar(m.tvar) `bind` (x => STM.__pure__(x.x) if x `isinstance` Just else retry)
+
+
+def tryReadTMVar(m: TMVar) -> STM =
+    """
+    tryReadTMVar :: TMVar a -> STM (Maybe a)
+    """
+    readTVar(m.tvar)
+
+
+def tryPutTMVar(m: TMVar, value: T.Any) -> STM =
+    """
+    tryPutTMVar :: TMVar a -> a -> STM Bool
+    """
+    readTVar(m.tvar) `bind` (
+        x => STM.__pure__(False) if x `isinstance` Just else writeTVar(m.tvar, Just(value)) `seqM` STM.__pure__(True)
+    )
+
+
+def putTMVar(m: TMVar, value: T.Any) -> STM =
+    """
+    putTMVar :: TMVar a -> a -> STM ()
+    -- fills m, retrying while it's full
+    """
+    tryPutTMVar(m, value) `bind` check
+
+
+def isEmptyTMVar(m: TMVar) -> STM =
+    """
+    isEmptyTMVar :: TMVar a -> STM Bool
+    """
+    readTVar(m.tvar) |> fmap$(x => not (x `isinstance` Just))
+
+
+# TQueues (a TVar holding an immutable tuple):
+
+
+data TQueue(tvar: TVar):
+    """
+    data TQueue a
+    -- an unbounded FIFO queue
+    """
+    def __repr__(self) -> str = "<TQueue>"
+
+
+#: newTQueue :: STM (TQueue a)
+newTQueue: STM = newTVar(()) |> fmap$(TQueue)
+
+#: newTQueueIO :: IO (TQueue a)
+newTQueueIO: IO = IO(() => TQueue(TVar(())))
+
+
+def writeTQueue(q: TQueue, value: T.Any) -> STM =
+    """
+    writeTQueue :: TQueue a -> a -> STM ()
+    """
+    modifyTVar(q.tvar, (. + (value,)))
+
+
+def tryReadTQueue(q: TQueue) -> STM =
+    """
+    tryReadTQueue :: TQueue a -> STM (Maybe a)
+    """
+    stateTVar(q.tvar, xs => (Just(xs[0]), xs[1:]) if xs else (nothing, xs))
+
+
+def readTQueue(q: TQueue) -> STM =
+    """
+    readTQueue :: TQueue a -> STM a
+    -- retries while q is empty
+    """
+    tryReadTQueue(q) `bind` (x => STM.__pure__(x.x) if x `isinstance` Just else retry)
+
+
+def flushTQueue(q: TQueue) -> STM =
+    """
+    flushTQueue :: TQueue a -> STM [a]
+    -- removes and returns everything in q
+    """
+    stateTVar(q.tvar, xs => (list(xs), ()))
+
+
+def peekTQueue(q: TQueue) -> STM =
+    """
+    peekTQueue :: TQueue a -> STM a
+    """
+    readTVar(q.tvar) `bind` (xs => STM.__pure__(xs[0]) if xs else retry)
+
+
+def isEmptyTQueue(q: TQueue) -> STM =
+    """
+    isEmptyTQueue :: TQueue a -> STM Bool
+    """
+    readTVar(q.tvar) |> fmap$(xs => not xs)
+
+
+__all__ = [
+    "STM",
+    "asSTM",
+    "atomically",
+    "retry",
+    "orElse",
+    "check",
+    "throwSTM",
+    "catchSTM",
+    "TVar",
+    "newTVar",
+    "newTVarIO",
+    "readTVar",
+    "readTVarIO",
+    "writeTVar",
+    "modifyTVar",
+    "modifyTVar_",
+    "stateTVar",
+    "swapTVar",
+    "TMVar",
+    "newTMVar",
+    "newEmptyTMVar",
+    "newTMVarIO",
+    "newEmptyTMVarIO",
+    "takeTMVar",
+    "tryTakeTMVar",
+    "readTMVar",
+    "tryReadTMVar",
+    "putTMVar",
+    "tryPutTMVar",
+    "isEmptyTMVar",
+    "TQueue",
+    "newTQueue",
+    "newTQueueIO",
+    "writeTQueue",
+    "readTQueue",
+    "tryReadTQueue",
+    "flushTQueue",
+    "peekTQueue",
+    "isEmptyTQueue",
+]
