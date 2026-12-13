@@ -1,0 +1,179 @@
+"""Tests for Text.Parsec and Text.Parsec.Expr."""
+
+import sys
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.types import Just, nothing, Left, Right
+from prelude.base.do_notation import do
+from prelude.Text.Parsec import (
+    parse,
+    runParser,
+    char,
+    string,
+    string_,
+    digit,
+    letter,
+    spaces,
+    many,
+    many1,
+    sepBy,
+    sepEndBy,
+    between,
+    try_,
+    eof,
+    lazy,
+    oneOf,
+    noneOf,
+    anyChar,
+    option,
+    optionMaybe,
+    choice,
+    \count,
+    chainl1,
+    chainr1,
+    manyTill,
+    notFollowedBy,
+    lookAhead,
+    getPosition,
+    getState,
+    modifyState,
+    sourceLine,
+    sourceColumn,
+    skipMany1,
+    endBy,
+    unexpected,
+    parserFail,
+)
+from prelude.Text.Parsec import operator <?>
+from prelude.Text.Parsec.Expr import buildExpressionParser, Infix, Prefix, Postfix, AssocLeft, AssocRight, AssocNone
+from prelude import operator <|>
+from prelude import operator <$>
+from prelude import operator *>
+from prelude import operator <*
+
+
+def ok(p: T.Any, s: str) -> T.Any:
+    match parse(p, "", s):
+        case Right(x):
+            return x
+        case Left(e):
+            raise AssertionError(str(e))
+    raise TypeError("not an Either")
+
+
+def err(p: T.Any, s: str, name: str = "") -> str:
+    match parse(p, name, s):
+        case Left(e):
+            return str(e)
+        case Right(x):
+            raise AssertionError(f"expected a parse error, got {x!r}")
+    raise TypeError("not an Either")
+
+
+number = (("".join ..> int) <$> many1(digit)) <?> "number"
+
+
+def test_parsec_basics() -> None:
+    assert ok(sepBy(number, char(",")) <* eof, "1,22,333") == [1, 22, 333]
+    assert ok(many(letter), "abc1") == ["a", "b", "c"]
+    assert ok(string("let") <|> string("in"), "in") == "in"
+    assert ok(between(char("("), char(")"), number), "(42)") == 42
+    assert ok(option(0, number), "x") == 0
+    assert ok(optionMaybe(number), "7") == Just(7)
+    assert ok(optionMaybe(number), "") == nothing
+    assert ok(choice([string("a"), string("b")]), "b") == "b"
+    assert ok(count(3, anyChar), "abcd") == ["a", "b", "c"]
+    assert ok(manyTill(anyChar, try_(string("-->"))), "ab-c-->") == ["a", "b", "-", "c"]
+    assert ok(sepEndBy(number, char(";")), "1;2;") == [1, 2]
+    assert ok(endBy(number, char(";")), "1;2;") == [1, 2]
+    assert ok(lookAhead(string("ab")) *> string("abc"), "abc") == "abc"
+    assert ok(noneOf("\"") |> many, "ab\"") == ["a", "b"]
+    assert ok(oneOf("xyz") |> many1, "zyxa") == ["z", "y", "x"]
+    assert ok(skipMany1(char(" ")) *> number, "   5") == 5
+
+
+def test_parsec_do_notation() -> None:
+    @do
+    def assignment() -> T.Generator[T.Any, T.Any, T.Any]:
+        name = yield many1(letter)
+        yield spaces *> char("=") <* spaces
+        value = yield number
+        return (str("".join(name)), value)
+
+    assert ok(sepBy(assignment(), char(";") *> spaces), "x = 1; yy=22") == [("x", 1), ("yy", 22)]
+
+
+def test_parsec_errors() -> None:
+    p = sepBy(number, char(",")) <* eof
+    assert err(p, "1,x", "input") == '"input" (line 1, column 3):\nunexpected "x"\nexpecting number'
+    assert err(p, "1;", "") == '(line 1, column 2):\nunexpected \';\'\nexpecting digit, "," or end of input'
+    assert err(number, "") == "(line 1, column 1):\nunexpected end of input\nexpecting number"
+    assert err(char("a") *> char("b"), "a\n\tc") == '(line 1, column 2):\nunexpected "\\n"\nexpecting "b"'
+    assert err(string("ab") *> char("x") <|> pure("y"), "abc") == '(line 1, column 3):\nunexpected "c"\nexpecting "x"'
+    assert (
+        err(many(char(" ")) *> (char("\n") *> char("\t") *> char("x")), "  \n\ty")
+        == '(line 2, column 9):\nunexpected "y"\nexpecting "x"'
+    )
+    assert err(unexpected("thing") <?> "other", "") == "(line 1, column 1):\nunexpected thing\nexpecting other"
+    assert err(eof, "z") == "(line 1, column 1):\nunexpected 'z'\nexpecting end of input"
+    assert err(parserFail("custom"), "") == "(line 1, column 1):\ncustom"
+
+
+def test_parsec_committed_choice_and_try() -> None:
+    # string consumes "le" before failing, so <|> doesn't try the second branch
+    assert "unexpected" in err(string("let") <|> string("lex"), "lex")
+    assert ok(try_(string("let")) <|> string("lex"), "lex") == "lex"
+    assert ok(string_("let") <|> string("lex"), "lex") == "lex"
+    keyword = (s => try_(string(s) <* notFollowedBy(letter)))
+    assert ok(keyword("let") <|> (("".join) <$> many1(letter)), "lets") == "lets"
+
+
+def test_parsec_state_and_position() -> None:
+    @do
+    def counted() -> T.Generator[T.Any, T.Any, T.Any]:
+        yield many(char("a") *> modifyState((.+1)))
+        pos = yield getPosition
+        n = yield getState
+        return (n, sourceLine(pos), sourceColumn(pos))
+
+    assert runParser(counted(), 0, "", "aaa") == Right((3, 1, 4))
+
+
+def test_parsec_chains_and_expressions() -> None:
+    sym = (s => string(s) <* spaces)
+    num = number <* spaces
+    assert ok(chainl1(num, sym("-") *> pure((-))), "10 - 3 - 2") == 5
+    assert ok(chainr1(num, sym("^") *> pure((**))), "2 ^ 3 ^ 2") == 512
+
+    def binary(s: str, f: T.Any, assoc: T.Any) -> Infix = Infix(sym(s) *> pure(f), assoc)
+
+    table = [
+        [Prefix(sym("-") *> pure((-)))],
+        [Postfix(sym("!") *> pure(n => n * 10))],
+        [binary("^", (**), AssocRight())],
+        [binary("*", (*), AssocLeft()), binary("/", (//), AssocLeft())],
+        [binary("+", (+), AssocLeft()), binary("-", (-), AssocLeft())],
+        [binary("==", (==), AssocNone())],
+    ]
+    expr = buildExpressionParser(table, lazy(() => term))
+    term = between(sym("("), sym(")"), expr) <|> num
+    whole = spaces *> expr <* eof
+    assert ok(whole, "1 + 2 * -3") == -5
+    assert ok(whole, " (1 + 2) * 3 ^ 2 ^ 1 ") == 27
+    assert ok(whole, "2! - 1") == 19
+    assert ok(whole, "7 - 2 - 1 == 4") is True
+    assert "ambiguous use of a non associative operator" in err(whole, "1 == 1 == 1")
+
+
+def test_parsec_stack_safety() -> None:
+    limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(400)
+    try:
+        assert len(ok(many(char("a")), "a" * 20000)) == 20000
+        assert ok(sepBy(number, char(",")), ",".join(["1"] * 5000)) == [1] * 5000
+        nested = lazy(() => between(char("("), char(")"), nested) <|> pure(0))
+        assert ok(nested <* eof, "(" * 3000 + ")" * 3000) == 0
+        assert ok(chainl1(number, char("+") *> pure((+))), "+".join(["1"] * 5000)) == 5000
+    finally:
+        sys.setrecursionlimit(limit)

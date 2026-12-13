@@ -61,7 +61,7 @@ prelude-source/
 │                            #   Monoid, Map, Set, Sequence, Tree, Array, Graph, Functor.Foldable (recursion schemes), Char, …
 ├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Free, Logic, Trans.*, IO.Class, ST), Lens,
 │                            #   Applicative, Exception, Arrow, Concurrent (+ STM, Async), Parallel.Strategies
-├── Text/                    # Read, Show, Printf, ParserCombinators.ReadP
+├── Text/                    # Read, Show, Printf, ParserCombinators.ReadP, Parsec (+ Expr)
 ├── Debug/                   # Debug.Trace
 ├── Test/                    # Test.QuickCheck
 ├── System/                  # IO, Exit, Environment, Timeout, FilePath, Directory, Process, CPUTime, Info, Mem
@@ -75,7 +75,7 @@ prelude-source/
 - **Return-type polymorphism** uses placeholder values (`Pure`, `Fail`, `Mempty`, `Empty`, all subclasses of `Polymorphic`), resolved against a concrete value with `asTypeOf`.
 - **Sum types** are `case data` (generic where appropriate) so pyright checks exhaustiveness. `deriving(...)` in `util.coco` adds Ord/Enum/Bounded/Read.
 - **Effects** (`IO`, `State`, `Reader`, `STM`) wrap either a primitive or a `Bind` node, and run through `trampoline.drive`, which relies on Coconut's TCO for stack safety. The monad transformers (`Control/Monad/Trans/`) also build `Bind` nodes, which their tail-recursive `_run` loops unwind; `lift(m)`/`liftIO(io)` return `Lift`/`LiftIO` placeholders resolved by the transformer they're bound into.
-- **Searches and folds** that must not overflow the stack use small interpreters too: `Logic` is a `case data` of computation nodes (`_Alt`, `_Bind`, `_Interleave`, …) that the mutually tail-recursive `_pull`/`_answer` evaluate with an explicit frame stack, and the recursion schemes in `Data/Functor/Foldable.coco` unroll a structure into a flat table of layers and fold it from the leaves up.
+- **Searches and folds** that must not overflow the stack use small interpreters too: `Logic` is a `case data` of computation nodes (`_Alt`, `_Bind`, `_Interleave`, …) that the mutually tail-recursive `_pull`/`_answer` evaluate with an explicit frame stack, `Parsec` parsers are interpreted the same way (`_parse`/`_reply`, with frames that implement Parsec's consumed/empty rules), and the recursion schemes in `Data/Functor/Foldable.coco` unroll a structure into a flat table of layers and fold it from the leaves up.
 - **`data` types are namedtuples**: `isinstance(x, tuple)` is true for them (use `_is_plain_tuple` to recognize Haskell tuples), and they iterate over their fields, so a `__iter__` defined on a `case data` base is shadowed by `tuple.__iter__` (give such types `__toList__` instead).
 - **Containers**: lists, tuples, and strs are Haskell lists (`rebuild` keeps the input's type); any Mapping is accepted as a `Data.Map` (Functor/Foldable/Traversable over values), and Data.Map functions return Coconut `frozendict`s; frozensets are `Data.Set`.
 

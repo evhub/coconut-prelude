@@ -48,6 +48,8 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | Base functors and `fmap` over one layer | `case data ListF`, `data NodeF` with `__fmap__`, so the built-in `fmap` maps over a layer's children | `Data.Functor.Foldable` |
 | `foldr` over a list in constant stack (the `cata` fast path) | `reduce` over `reversed(xs)` | `Data.Functor.Foldable`, `Data.ByteString` |
 | `Data.ByteString` | `bytes` itself: slicing, `split`, `find`, `join`, with `scan`, `unfold`, `iterate`/`takewhile` (`groupBy`), and `safe_call` (`isValidUtf8`) | `Data.ByteString` |
+| Parsec's four continuations (consumed/empty × ok/error) | parsers are a `case data` that a pair of mutually tail-recursive functions interpret (TCO), with one small `case data` frame per combinator deciding what its child's reply means (a consumed error skips `<\|>`'s right side; `try_` turns it into an empty one); errors merge by position as in Parsec | `Text.Parsec` |
+| `many`'s accumulator | a cons list of tuples built in reverse, unrolled at the end with `iterate(.[1], items) \|> takewhile$(bool) \|> map$(.[0])` | `Text.Parsec` |
 
 ## Features that work, with friction
 

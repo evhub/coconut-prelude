@@ -1,0 +1,885 @@
+"""
+Text.Parsec: monadic parser combinators with good error messages (the
+parsec package).
+
+A Parsec parser commits to an alternative as soon as it consumes input:
+p <|> q only tries q if p failed without consuming anything, and try_(p)
+makes p backtrack. Errors say where parsing failed, what was found, and
+what was expected, as in Haskell:
+
+    from prelude.Text.Parsec import *
+    from prelude import operator <|>
+    from prelude import operator <*
+    from prelude import operator <$>
+
+    number = (int <$> many1(digit)) <?> "number"
+    numbers = sepBy(number, char(",")) <* eof
+    parse(numbers, "", "1,22,333") == Right([1, 22, 333])
+    str(parse(numbers, "input", "1,x").x)
+    # 'input' (line 1, column 3):
+    # unexpected "x"
+    # expecting number
+
+Parsers are data (a small interpreter runs them), so parsing never
+overflows the stack however long the input or deep the grammar. A
+recursive grammar refers to itself through lazy, which defers building
+a parser until it runs:
+
+    expr = lazy(() => number <|> between(char("("), char(")"), expr))
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf
+from prelude.base.types import Just, nothing, Left, Right, Either
+from prelude.base.show import show
+from prelude.base.io import IO, putStrLn
+from prelude.Data.Char import isSpace, isUpper, isLower, isAlphaNum, isAlpha, isDigit, isHexDigit, isOctDigit
+
+
+# Positions:
+
+
+data SourcePos(sourceName: str, sourceLine: int, sourceColumn: int):
+    """
+    data SourcePos
+    -- a line and column (both from 1) in a named source
+    """
+
+    def __str__(self) -> str =
+        (f'"{self.sourceName}" ' if self.sourceName else "") + f"(line {self.sourceLine}, column {self.sourceColumn})"
+
+
+def _position(name: str, inp: str, idx: int) -> SourcePos =
+    """The position of inp[idx]: tabs move to the next multiple of 8, plus 1, as in Parsec."""
+    SourcePos(name, line, reduce(_advance_column, inp[line_start:idx], 1)) where:
+        line = inp.count("\n", 0, idx) + 1
+        line_start = inp.rfind("\n", 0, idx) + 1
+
+
+def _advance_column(col: int, c: str) -> int =
+    col + 8 - (col - 1) % 8 if c == "\t" else col + 1
+
+
+sourceName = .sourceName
+sourceLine = .sourceLine
+sourceColumn = .sourceColumn
+
+
+# Errors:
+
+
+case data Message:
+    """
+    data Message = SysUnExpect String | UnExpect String | Expect String | Message String
+    -- (Message is Msg here, since a case can't share its type's name)
+    """
+    case SysUnExpect(msg: str)
+    case UnExpect(msg: str)
+    case Expect(msg: str)
+    case Msg(msg: str)
+
+
+def messageString(m: Message) -> str =
+    """
+    messageString :: Message -> String
+    """
+    m.msg
+
+
+_message_order: T.Dict[type, int] = {SysUnExpect: 0, UnExpect: 1, Expect: 2, Msg: 3}
+
+
+data _Err(index: int, messages: T.Tuple[Message, ...])
+
+
+def _unknown(idx: int) -> _Err = _Err(idx, ())
+
+
+def _merge(e1: _Err, e2: _Err) -> _Err = (
+    e1 if e1.messages and not e2.messages
+    else e2 if e2.messages and not e1.messages
+    else _Err(e1.index, e1.messages + e2.messages) if e1.index == e2.index
+    else e1 if e1.index > e2.index
+    else e2
+)
+
+
+def _set_expect(err: _Err, labels: T.Tuple[str, ...]) -> _Err =
+    # setExpectErrors: replace err's Expect messages with labels
+    _Err(
+        err.index,
+        tuple(m for m in err.messages if not m `isinstance` Expect) + (
+            tuple(Expect(l) for l in labels) or (Expect(""),)
+        ),
+    )
+
+
+data ParseError(errorPos: SourcePos, messages: T.Tuple[Message, ...]):
+    """
+    data ParseError
+    -- where parsing failed (errorPos) and why (errorMessages); str(err)
+    --  gives Parsec's message
+    """
+    def __str__(self) -> str = str(self.errorPos) + ":" + showErrorMessages(self.messages)
+
+
+errorPos = .errorPos
+
+
+def errorMessages(err: ParseError) -> T.List[Message] =
+    """
+    errorMessages :: ParseError -> [Message]
+    -- sorted by kind, as Parsec does
+    """
+    sorted(err.messages, key=m => _message_order[type(m)])
+
+
+def errorIsUnknown(err: ParseError) -> bool =
+    """
+    errorIsUnknown :: ParseError -> Bool
+    """
+    not err.messages
+
+
+def _clean(strs: T.Iterable[str]) -> T.List[str] =
+    # nub . filter (not . null)
+    list(dict.fromkeys(s for s in strs if s))
+
+
+def _commas_or(ms: T.List[str]) -> str = (
+    "" if not ms
+    else ms[0] if len(ms) == 1
+    else ", ".join(ms[:-1]) + " or " + ms[-1]
+)
+
+
+def _show_many(pre: str, msgs: T.Sequence[Message]) -> str =
+    "" if not ms else _commas_or(ms) if not pre else pre + " " + _commas_or(ms) where:
+        ms = _clean(m.msg for m in msgs)
+
+
+def showErrorMessages(msgs: T.Iterable[Message]) -> str =
+    """
+    showErrorMessages :: ... -> [Message] -> String
+    -- Parsec's English rendering of error messages
+    """
+    (
+        "\n".join(_clean((show_sys, _show_many("unexpected", unexpect), _show_many("expecting", expect), _show_many("", other))))
+        |> ("\n"+.) if ordered else "unknown parse error"
+    ) where:
+        ordered = sorted(msgs, key=m => _message_order[type(m)])
+        sys = [m for m in ordered if m `isinstance` SysUnExpect]
+        unexpect = [m for m in ordered if m `isinstance` UnExpect]
+        expect = [m for m in ordered if m `isinstance` Expect]
+        other = [m for m in ordered if m `isinstance` Msg]
+        show_sys = "" if unexpect or not sys else "unexpected " + (sys[0].msg or "end of input")
+
+
+# Parsers:
+
+
+case data _Reply:
+    case _Ok(value: T.Any, index: int, user: T.Any, err: _Err)
+    case _Error(err: _Err, consumed: bool)
+
+
+data _Ctx(inp: str, name: str)
+
+
+case data Parsec:
+    """
+    data Parsec s u a
+    -- a parser of strs with user state; a Functor, Applicative, Monad,
+    --  MonadFail, and Alternative (where <|> is Parsec's committed choice)
+    """
+    case _Prim(run: T.Callable[[_Ctx, int, T.Any], _Reply])
+    case _Pure(x: T.Any)
+    case _Lazy(thunk: T.Callable[[], T.Any])
+    case _Bind(p: Parsec, func: T.Callable[[T.Any], T.Any])
+    case _Alt(left: Parsec, right: Parsec)
+    case _Try(inner: Parsec)
+    case _Label(labelled: Parsec, labels: T.Tuple[str, ...])
+    case _LookAhead(ahead: Parsec)
+    case _Many(repeated: Parsec)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Parsec = _Pure(x)
+
+    @staticmethod
+    def __fail__(msg: str) -> Parsec = parserFail(msg)
+
+    @staticmethod
+    def __empty__() -> Parsec = parserZero
+
+    def __fmap__(self, func: T.Callable[[T.Any], T.Any]) -> Parsec =
+        _Bind(_this(self), func ..> _Pure)
+
+    def __ap__(self, other: T.Any) -> Parsec =
+        _Bind(_this(self), f => asParsec(other).__fmap__(f))
+
+    def __bind__(self, func: T.Callable[[T.Any], T.Any]) -> Parsec =
+        _Bind(_this(self), func)
+
+    def __alt__(self, other: T.Any) -> Parsec =
+        _Alt(_this(self), asParsec(other))
+
+
+#: Parser a = Parsec String () a
+Parser = Parsec
+
+#: GenParser tok st a = Parsec [tok] st a
+GenParser = Parsec
+
+
+def _this(self: T.Any) -> Parsec =
+    # pyright types a case data method's self as its private base class
+    self
+
+
+#: parserZero :: Parsec s u a
+#: -- always fails, without consuming input or saying why (empty, mzero)
+parserZero: Parsec = _Prim((ctx, idx, user) => _Error(_unknown(idx), False))
+
+
+def asParsec(p: T.Any) -> Parsec =
+    """
+    asParsec :: Parsec s u a -> Parsec s u a
+    -- resolves placeholders like pure(x) and empty to Parsec
+    """
+    p `asTypeOf` parserZero
+
+
+def lazy(thunk: T.Callable[[], T.Any]) -> Parsec =
+    """
+    lazy :: (() -> Parsec s u a) -> Parsec s u a
+    -- the parser thunk() returns, built only when it runs (for recursive
+    --  grammars, since Python evaluates p <|> q eagerly)
+    """
+    _Lazy(thunk)
+
+
+# The interpreter: _parse(node, ctx, idx, user, stack) runs node at idx,
+# pushing a frame for each combinator it descends into; _reply pops the
+# frames off again, each one turning its child's reply into its own. They
+# call each other in tail position, so Coconut's TCO runs them as a loop,
+# and the stack is a linked list of (frame, rest) pairs.
+
+
+case data _Frame:
+    case _BindK(func: T.Callable[[T.Any], T.Any], start: int)
+    case _ThenK(start: int, mid: int, err: _Err)
+    case _AltK(right: Parsec, start: int, user: T.Any)
+    case _OrElseK(start: int, err: _Err)
+    case _TryK()
+    case _LabelK(labels: T.Tuple[str, ...], start: int)
+    case _LookAheadK(start: int, user: T.Any)
+    case _ManyK(repeated: Parsec, items: T.Tuple[T.Any, ...], start: int, user: T.Any)
+
+
+_Stack = T.Tuple[T.Any, ...]
+
+
+def _parse(node: Parsec, ctx: _Ctx, idx: int, user: T.Any, stack: _Stack) -> _Reply:
+    match node:
+        case _Prim(run):
+            return _reply(run(ctx, idx, user), ctx, stack)
+        case _Pure(x):
+            return _reply(_Ok(x, idx, user, _unknown(idx)), ctx, stack)
+        case _Lazy(thunk):
+            return _parse(asParsec(thunk()), ctx, idx, user, stack)
+        case _Bind(p, func):
+            return _parse(p, ctx, idx, user, (_BindK(func, idx), stack))
+        case _Alt(left, right):
+            return _parse(left, ctx, idx, user, (_AltK(right, idx, user), stack))
+        case _Try(inner):
+            return _parse(inner, ctx, idx, user, (_TryK(), stack))
+        case _Label(labelled, labels):
+            return _parse(labelled, ctx, idx, user, (_LabelK(labels, idx), stack))
+        case _LookAhead(ahead):
+            return _parse(ahead, ctx, idx, user, (_LookAheadK(idx, user), stack))
+        case _Many(repeated):
+            return _parse(repeated, ctx, idx, user, (_ManyK(repeated, (), idx, user), stack))
+    raise TypeError(f"not a parser: {node!r}")
+
+
+def _reply(reply: _Reply, ctx: _Ctx, stack: _Stack) -> _Reply:
+    if not stack:
+        return reply
+    frame, above = stack
+    if reply `isinstance` _Ok:
+        return _on_ok(frame, reply, ctx, above)
+    return _on_error(frame, T.cast(_Error, reply), ctx, above)
+
+
+def _on_ok(frame: _Frame, ok: _Ok, ctx: _Ctx, above: _Stack) -> _Reply:
+    match frame:
+        case _BindK(func, bind_start):
+            return _parse(
+                asParsec(func(ok.value)), ctx, ok.index, ok.user, (_ThenK(bind_start, ok.index, ok.err), above)
+            )
+        case _ThenK(_, mid, first_err) if ok.index == mid:
+            # an empty ok after p keeps p's error (for its "expecting"s)
+            return _reply(ok._replace(err=_merge(first_err, ok.err)), ctx, above)
+        case _OrElseK(start, left_err) if ok.index == start:
+            return _reply(ok._replace(err=_merge(left_err, ok.err)), ctx, above)
+        case _LabelK(labels, label_start) if ok.index == label_start and ok.err.messages:
+            return _reply(ok._replace(err=_set_expect(ok.err, labels)), ctx, above)
+        case _LookAheadK(ahead_start, ahead_user):
+            return _reply(_Ok(ok.value, ahead_start, ahead_user, _unknown(ahead_start)), ctx, above)
+        case _ManyK(repeated, items, iter_start, _):
+            if ok.index == iter_start:
+                raise ValueError(
+                    "Text.ParserCombinators.Parsec.Prim.many: combinator 'many' is applied to a parser that accepts an empty string."
+                )
+            return _parse(
+                repeated, ctx, ok.index, ok.user, (_ManyK(repeated, (ok.value, items), ok.index, ok.user), above)
+            )
+        case _:
+            pass
+    # the other frames pass a successful reply through unchanged
+    return _reply(ok, ctx, above)
+
+
+def _on_error(frame: _Frame, error: _Error, ctx: _Ctx, above: _Stack) -> _Reply:
+    if error.consumed:
+        # only try_ catches an error after input was consumed
+        return _reply(_Error(error.err, False) if frame `isinstance` _TryK else error, ctx, above)
+    match frame:
+        case _ThenK(start, mid, then_err):
+            return _reply(_Error(_merge(then_err, error.err), mid > start), ctx, above)
+        case _AltK(right, alt_start, alt_user):
+            return _parse(right, ctx, alt_start, alt_user, (_OrElseK(alt_start, error.err), above))
+        case _OrElseK(_, else_err):
+            return _reply(_Error(_merge(else_err, error.err), False), ctx, above)
+        case _LabelK(labels, _):
+            return _reply(_Error(_set_expect(error.err, labels), False), ctx, above)
+        case _ManyK(_, items, done_start, done_user):
+            return _reply(_Ok(_unroll(items), done_start, done_user, error.err), ctx, above)
+        case _:
+            pass
+    return _reply(error, ctx, above)
+
+
+def _unroll(items: T.Tuple[T.Any, ...]) -> T.List[T.Any] =
+    """The list a cons list (x, (y, (z, ()))) built in reverse holds, in order."""
+    (
+        iterate(.[1], items)
+        |> takewhile$(bool)
+        |> map$(.[0])
+        |> list
+        |> reversed
+        |> list
+    )
+
+
+# Running parsers:
+
+
+def runParser(p: T.Any, state: T.Any, name: str, inp: str) -> Either:
+    """
+    runParser :: Parsec s u a -> u -> SourceName -> s -> Either ParseError a
+    """
+    match _parse(asParsec(p), _Ctx(inp, name), 0, state, ()):
+        case _Ok(x, _, _, _):
+            return Right(x)
+        case _Error(err, _):
+            return Left(ParseError(_position(name, inp, err.index), err.messages))
+    raise TypeError("not a reply")
+
+
+runP = runParser
+
+
+def parse(p: T.Any, name: str, inp: str) -> Either =
+    """
+    parse :: Parsec s () a -> SourceName -> s -> Either ParseError a
+    """
+    runParser(p, (), name, inp)
+
+
+def parseTest(p: T.Any, inp: str) -> IO:
+    """
+    parseTest :: Show a => Parsec s () a -> s -> IO ()
+    -- prints the result, or the error
+    """
+    match parse(p, "", inp):
+        case Right(x):
+            return putStrLn(show(x))
+        case Left(err):
+            return putStrLn("parse error at " + str(err))
+    raise TypeError("not an Either")
+
+
+# Primitive parsers:
+
+
+def _show_token(c: str) -> str =
+    # how Parsec shows an unexpected character: as a one-Char String
+    show(c)
+
+
+def _show_char(c: str) -> str =
+    # how Haskell shows a Char
+    "'" + show(c)[1:-1] + "'"
+
+
+def satisfy(pred: str -> bool) -> Parsec =
+    """
+    satisfy :: (Char -> Bool) -> Parsec s u Char
+    """
+    _Prim(_satisfy$(pred))
+
+
+def _satisfy(pred: str -> bool, ctx: _Ctx, idx: int, user: T.Any) -> _Reply = (
+    _Ok(ctx.inp[idx], idx + 1, user, _unknown(idx + 1))
+    if idx < len(ctx.inp) and pred(ctx.inp[idx])
+    else _Error(_Err(idx, (SysUnExpect(_show_token(ctx.inp[idx]) if idx < len(ctx.inp) else ""),)), False)
+)
+
+
+def string(s: str) -> Parsec =
+    """
+    string :: String -> Parsec s u String
+    -- consumes input if it matches a nonempty prefix of s, even if it then
+    --  fails (wrap it in try_ to backtrack, or use string_)
+    """
+    _Prim(_string$(s))
+
+
+def _string(s: str, ctx: _Ctx, idx: int, user: T.Any) -> _Reply =
+    (
+        _Ok(s, idx + len(s), user, _unknown(idx + len(s)))
+        if ctx.inp.startswith(s, idx)
+        else _Error(_Err(idx, (SysUnExpect(_show_token(found) if found else ""), Expect(show(s)))), matched > 0)
+    ) where:
+        matched = next(
+            (i for i, (a, b) in enumerate(zip(s, ctx.inp[idx:])) if a != b), min(len(s), len(ctx.inp) - idx)
+        )
+        found = ctx.inp[idx + matched : idx + matched + 1]
+
+
+def string_(s: str) -> Parsec =
+    """
+    string' :: String -> Parsec s u String
+    -- like string, but doesn't consume input when it fails
+    """
+    try_(string(s))
+
+
+#: eof :: Parsec s u ()
+#: -- succeeds only at the end of the input
+eof: Parsec = _Prim((ctx, idx, user) => (
+    _Ok((), idx, user, _unknown(idx))
+    if idx >= len(ctx.inp)
+    else _Error(_Err(idx, (UnExpect(_show_char(ctx.inp[idx])), Expect("end of input"))), False)
+))
+
+
+def unexpected(msg: str) -> Parsec =
+    """
+    unexpected :: String -> Parsec s u a
+    -- fails (without consuming input) with "unexpected msg"
+    """
+    _Prim((ctx, idx, user) => _Error(_Err(idx, (UnExpect(msg),)), False))
+
+
+def parserFail(msg: str) -> Parsec =
+    """
+    parserFail :: String -> Parsec s u a
+    -- fails (without consuming input) with the message msg (also fail)
+    """
+    _Prim((ctx, idx, user) => _Error(_Err(idx, (Msg(msg),)), False))
+
+
+def try_(p: T.Any) -> Parsec =
+    """
+    try :: Parsec s u a -> Parsec s u a
+    -- p, but if p fails after consuming input, as if it hadn't consumed any
+    """
+    _Try(asParsec(p))
+
+
+def lookAhead(p: T.Any) -> Parsec =
+    """
+    lookAhead :: Parsec s u a -> Parsec s u a
+    -- p's result, without consuming input (if p fails after consuming
+    --  input, lookAhead does too)
+    """
+    _LookAhead(asParsec(p))
+
+
+def label(p: T.Any, msg: str) -> Parsec =
+    """
+    label :: Parsec s u a -> String -> Parsec s u a
+    (<?>) :: Parsec s u a -> String -> Parsec s u a
+    -- if p fails without consuming input, it says it expected msg
+    """
+    labels(p, (msg,))
+
+
+def labels(p: T.Any, msgs: T.Iterable[str]) -> Parsec =
+    """
+    labels :: Parsec s u a -> [String] -> Parsec s u a
+    """
+    _Label(asParsec(p), tuple(msgs))
+
+
+operator <?>
+
+def (p) <?> (msg) -> Parsec =
+    """
+    (<?>) :: Parsec s u a -> String -> Parsec s u a
+    """
+    label(p, msg)
+
+
+def many(p: T.Any) -> Parsec =
+    """
+    many :: Parsec s u a -> Parsec s u [a]
+    -- p zero or more times (p must consume input when it succeeds)
+    """
+    _Many(asParsec(p))
+
+
+def skipMany(p: T.Any) -> Parsec =
+    """
+    skipMany :: Parsec s u a -> Parsec s u ()
+    """
+    many(p).__fmap__(const(()))
+
+
+# State and position:
+
+#: getPosition :: Parsec s u SourcePos
+getPosition: Parsec = _Prim((ctx, idx, user) => _Ok(_position(ctx.name, ctx.inp, idx), idx, user, _unknown(idx)))
+
+#: getInput :: Parsec s u s
+#: -- the rest of the input
+getInput: Parsec = _Prim((ctx, idx, user) => _Ok(ctx.inp[idx:], idx, user, _unknown(idx)))
+
+#: getState :: Parsec s u u
+getState: Parsec = _Prim((ctx, idx, user) => _Ok(user, idx, user, _unknown(idx)))
+
+
+def putState(state: T.Any) -> Parsec =
+    """
+    putState :: u -> Parsec s u ()
+    """
+    _Prim((ctx, idx, user) => _Ok((), idx, state, _unknown(idx)))
+
+
+def modifyState(func: T.Callable[[T.Any], T.Any]) -> Parsec =
+    """
+    modifyState :: (u -> u) -> Parsec s u ()
+    """
+    _Prim((ctx, idx, user) => _Ok((), idx, func(user), _unknown(idx)))
+
+
+setState = putState
+updateState = modifyState
+
+
+# Helpers for building parsers out of parsers:
+
+
+def _then(p: T.Any, q: T.Any) -> Parsec =
+    asParsec(p).__bind__(const(q))
+
+
+def _alt(p: T.Any, q: T.Any) -> Parsec =
+    asParsec(p).__alt__(q)
+
+
+def _map(func: T.Callable[[T.Any], T.Any], p: T.Any) -> Parsec =
+    asParsec(p).__fmap__(func)
+
+
+def _cons_onto(p: T.Any, rest: T.Any) -> Parsec =
+    # x <- p; xs <- rest; return (x : xs)
+    asParsec(p).__bind__(x => _map(xs => [x] + xs, rest))
+
+
+# Text.Parsec.Char:
+
+
+def char(c: str) -> Parsec =
+    """
+    char :: Char -> Parsec s u Char
+    """
+    satisfy(=> _ == c) <?> show(c)
+
+
+def oneOf(cs: str) -> Parsec =
+    """
+    oneOf :: [Char] -> Parsec s u Char
+    """
+    satisfy(=> _ in cs)
+
+
+def noneOf(cs: str) -> Parsec =
+    """
+    noneOf :: [Char] -> Parsec s u Char
+    """
+    satisfy(=> _ not in cs)
+
+
+#: anyChar :: Parsec s u Char
+anyChar: Parsec = satisfy(const(True))
+anyToken = anyChar
+
+space: Parsec = satisfy(isSpace) <?> "space"
+spaces: Parsec = skipMany(space) <?> "white space"
+newline: Parsec = char("\n") <?> "lf new-line"
+crlf: Parsec = (char("\r") `_then` char("\n")) <?> "crlf new-line"
+endOfLine: Parsec = (newline `_alt` crlf) <?> "new-line"
+tab: Parsec = char("\t") <?> "tab"
+upper: Parsec = satisfy(isUpper) <?> "uppercase letter"
+lower: Parsec = satisfy(isLower) <?> "lowercase letter"
+alphaNum: Parsec = satisfy(isAlphaNum) <?> "letter or digit"
+letter: Parsec = satisfy(isAlpha) <?> "letter"
+digit: Parsec = satisfy(isDigit) <?> "digit"
+hexDigit: Parsec = satisfy(isHexDigit) <?> "hexadecimal digit"
+octDigit: Parsec = satisfy(isOctDigit) <?> "octal digit"
+
+
+# Text.Parsec.Combinator:
+
+
+def choice(ps: T.Iterable[T.Any]) -> Parsec =
+    """
+    choice :: [Parsec s u a] -> Parsec s u a
+    """
+    reduce((acc, p) => _alt(p, acc), reversed(list(ps)), parserZero)
+
+
+def option(x: T.Any, p: T.Any) -> Parsec =
+    """
+    option :: a -> Parsec s u a -> Parsec s u a
+    """
+    _alt(p, _Pure(x))
+
+
+def optionMaybe(p: T.Any) -> Parsec =
+    """
+    optionMaybe :: Parsec s u a -> Parsec s u (Maybe a)
+    """
+    option(nothing, _map(Just, p))
+
+
+def optional(p: T.Any) -> Parsec =
+    """
+    optional :: Parsec s u a -> Parsec s u ()
+    """
+    _alt(_then(p, _Pure(())), _Pure(()))
+
+
+def between(\open: T.Any, close: T.Any, p: T.Any) -> Parsec =
+    """
+    between :: Parsec s u open -> Parsec s u close -> Parsec s u a -> Parsec s u a
+    """
+    _then(\open, asParsec(p).__bind__(x => _then(close, _Pure(x))))
+
+
+def skipMany1(p: T.Any) -> Parsec =
+    """
+    skipMany1 :: Parsec s u a -> Parsec s u ()
+    """
+    _then(p, skipMany(p))
+
+
+def many1(p: T.Any) -> Parsec =
+    """
+    many1 :: Parsec s u a -> Parsec s u [a]
+    """
+    _cons_onto(p, many(p))
+
+
+def sepBy1(p: T.Any, sep: T.Any) -> Parsec =
+    """
+    sepBy1 :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
+    """
+    _cons_onto(p, many(_then(sep, p)))
+
+
+def sepBy(p: T.Any, sep: T.Any) -> Parsec =
+    """
+    sepBy :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
+    """
+    _alt(sepBy1(p, sep), _Pure([]))
+
+
+def endBy1(p: T.Any, sep: T.Any) -> Parsec =
+    """
+    endBy1 :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
+    """
+    many1(asParsec(p).__bind__(x => _then(sep, _Pure(x))))
+
+
+def endBy(p: T.Any, sep: T.Any) -> Parsec =
+    """
+    endBy :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
+    """
+    many(asParsec(p).__bind__(x => _then(sep, _Pure(x))))
+
+
+def sepEndBy1(p: T.Any, sep: T.Any) -> Parsec =
+    """
+    sepEndBy1 :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
+    -- separated by sep, optionally ending with it
+    """
+    asParsec(p).__bind__(x => _alt(_then(sep, _map(xs => [x] + xs, lazy(() => sepEndBy(p, sep)))), _Pure([x])))
+
+
+def sepEndBy(p: T.Any, sep: T.Any) -> Parsec =
+    """
+    sepEndBy :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
+    """
+    _alt(sepEndBy1(p, sep), _Pure([]))
+
+
+def \count(n: int, p: T.Any) -> Parsec =
+    """
+    count :: Int -> Parsec s u a -> Parsec s u [a]
+    -- p exactly n times
+    """
+    reduce((acc, _) => _cons_onto(p, acc), range(n), _Pure([])) if n > 0 else _Pure([])
+
+
+def chainl1(p: T.Any, op: T.Any) -> Parsec =
+    """
+    chainl1 :: Parsec s u a -> Parsec s u (a -> a -> a) -> Parsec s u a
+    -- one or more p separated by op, combined left-associatively
+    """
+    asParsec(p).__bind__(_chainl_rest$(p, op))
+
+
+def _chainl_rest(p: T.Any, op: T.Any, x: T.Any) -> Parsec =
+    _alt(asParsec(op).__bind__(f => asParsec(p).__bind__(y => _chainl_rest(p, op, f(x, y)))), _Pure(x))
+
+
+def chainl(p: T.Any, op: T.Any, x: T.Any) -> Parsec =
+    """
+    chainl :: Parsec s u a -> Parsec s u (a -> a -> a) -> a -> Parsec s u a
+    """
+    option(x, chainl1(p, op))
+
+
+def chainr1(p: T.Any, op: T.Any) -> Parsec =
+    """
+    chainr1 :: Parsec s u a -> Parsec s u (a -> a -> a) -> Parsec s u a
+    -- one or more p separated by op, combined right-associatively
+    """
+    asParsec(p).__bind__(
+        x => _alt(asParsec(op).__bind__(f => _map(y => f(x, y), lazy(() => chainr1(p, op)))), _Pure(x))
+    )
+
+
+def chainr(p: T.Any, op: T.Any, x: T.Any) -> Parsec =
+    """
+    chainr :: Parsec s u a -> Parsec s u (a -> a -> a) -> a -> Parsec s u a
+    """
+    option(x, chainr1(p, op))
+
+
+def manyTill(p: T.Any, end: T.Any) -> Parsec =
+    """
+    manyTill :: Parsec s u a -> Parsec s u end -> Parsec s u [a]
+    -- p until end succeeds (end's result is dropped)
+    """
+    _alt(_then(end, _Pure([])), _cons_onto(p, lazy(() => manyTill(p, end))))
+
+
+def notFollowedBy(p: T.Any) -> Parsec =
+    """
+    notFollowedBy :: Show a => Parsec s u a -> Parsec s u ()
+    -- succeeds (without consuming input) only if p fails
+    """
+    try_(_alt(try_(p).__bind__(x => unexpected(show(x))), _Pure(())))
+
+
+__all__ = [
+    "SourcePos",
+    "sourceName",
+    "sourceLine",
+    "sourceColumn",
+    "Message",
+    "SysUnExpect",
+    "UnExpect",
+    "Expect",
+    "Msg",
+    "messageString",
+    "ParseError",
+    "errorPos",
+    "errorMessages",
+    "errorIsUnknown",
+    "showErrorMessages",
+    "Parsec",
+    "Parser",
+    "GenParser",
+    "parserZero",
+    "asParsec",
+    "lazy",
+    "runParser",
+    "runP",
+    "parse",
+    "parseTest",
+    "satisfy",
+    "string",
+    "string_",
+    "eof",
+    "unexpected",
+    "parserFail",
+    "try_",
+    "lookAhead",
+    "label",
+    "labels",
+    "_coconut_op_U3c_U3f_U3e",
+    "many",
+    "skipMany",
+    "getPosition",
+    "getInput",
+    "getState",
+    "putState",
+    "modifyState",
+    "setState",
+    "updateState",
+    "char",
+    "oneOf",
+    "noneOf",
+    "anyChar",
+    "anyToken",
+    "space",
+    "spaces",
+    "newline",
+    "crlf",
+    "endOfLine",
+    "tab",
+    "upper",
+    "lower",
+    "alphaNum",
+    "letter",
+    "digit",
+    "hexDigit",
+    "octDigit",
+    "choice",
+    "option",
+    "optionMaybe",
+    "optional",
+    "between",
+    "skipMany1",
+    "many1",
+    "sepBy",
+    "sepBy1",
+    "endBy",
+    "endBy1",
+    "sepEndBy",
+    "sepEndBy1",
+    "count",
+    "chainl",
+    "chainl1",
+    "chainr",
+    "chainr1",
+    "manyTill",
+    "notFollowedBy",
+]

@@ -1,0 +1,127 @@
+"""
+Text.Parsec.Expr: expression parsers from operator tables.
+
+buildExpressionParser(table, term) parses expressions over term with the
+operators in table, a list of precedence levels (tightest first), each a
+list of Infix(op, assoc), Prefix(op), and Postfix(op) operators whose op
+parser returns the function to apply:
+
+    from prelude.Text.Parsec import *
+    from prelude.Text.Parsec.Expr import *
+    from prelude import operator <$>
+    from prelude import operator *>
+    from prelude import operator <*
+
+    def symbol(s) = string(s) <* spaces
+    def binary(s, f, assoc) = Infix(symbol(s) *> pure(f), assoc)
+
+    table = [
+        [Prefix(symbol("-") *> pure((-)))],
+        [binary("*", (*), AssocLeft()), binary("/", (/), AssocLeft())],
+        [binary("+", (+), AssocLeft()), binary("-", (-), AssocLeft())],
+    ]
+    expr = buildExpressionParser(table, lazy(() => term))
+    term = between(symbol("("), symbol(")"), expr) <|> (int <$> many1(digit) <* spaces)
+
+    parse(expr, "", "1 + 2 * -3") == Right(-5)
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.Text.Parsec import Parsec, asParsec, choice, label, try_, parserFail
+
+
+case data Assoc:
+    """
+    data Assoc = AssocNone | AssocLeft | AssocRight
+    """
+    case AssocNone()
+    case AssocLeft()
+    case AssocRight()
+
+
+case data Operator:
+    """
+    data Operator s u m a = Infix (ParsecT s u m (a -> a -> a)) Assoc
+                          | Prefix (ParsecT s u m (a -> a))
+                          | Postfix (ParsecT s u m (a -> a))
+    """
+    case Infix(op: T.Any, assoc: Assoc)
+    case Prefix(op: T.Any)
+    case Postfix(op: T.Any)
+
+
+OperatorTable = T.List[T.List[Operator]]
+
+
+def buildExpressionParser(table: T.Iterable[T.Iterable[Operator]], term: T.Any) -> Parsec =
+    """
+    buildExpressionParser :: OperatorTable s u m a -> ParsecT s u m a -> ParsecT s u m a
+    """
+    reduce(_make_level, table, asParsec(term))
+
+
+def _make_level(term: Parsec, ops: T.Iterable[Operator]) -> Parsec =
+    (termP `_bind` (x => rassocP(x) `_alt` lassocP(x) `_alt` nassocP(x) `_alt` ret(x)) |> label$(?, "operator")) where:
+        ops_list = list(ops)
+        rassoc = [op.op for op in ops_list if op `isinstance` Infix and op.assoc `isinstance` AssocRight]
+        lassoc = [op.op for op in ops_list if op `isinstance` Infix and op.assoc `isinstance` AssocLeft]
+        nassoc = [op.op for op in ops_list if op `isinstance` Infix and op.assoc `isinstance` AssocNone]
+        prefix = [op.op for op in ops_list if op `isinstance` Prefix]
+        postfix = [op.op for op in ops_list if op `isinstance` Postfix]
+        rassocOp = choice(rassoc)
+        lassocOp = choice(lassoc)
+        nassocOp = choice(nassoc)
+        prefixOp = label(choice(prefix), "")
+        postfixOp = label(choice(postfix), "")
+        ret = pure ..> asParsec
+        ambiguousRight = _ambiguous("right", rassocOp)
+        ambiguousLeft = _ambiguous("left", lassocOp)
+        ambiguousNon = _ambiguous("non", nassocOp)
+        prefixP = prefixOp `_alt` ret(ident)
+        postfixP = postfixOp `_alt` ret(ident)
+        termP = prefixP `_bind` (pre => term `_bind` (x => postfixP `_bind` (post => ret(post(pre(x))))))
+        rassocP = (
+            x => (
+                rassocOp `_bind` (f => termP `_bind` rassocP1 `_bind` (y => ret(f(x, y))))
+            ) `_alt` ambiguousLeft `_alt` ambiguousNon
+        )
+        rassocP1 = (x => rassocP(x) `_alt` ret(x))
+        lassocP = (
+            x => (
+                lassocOp `_bind` (f => termP `_bind` (y => lassocP1(f(x, y))))
+            ) `_alt` ambiguousRight `_alt` ambiguousNon
+        )
+        lassocP1 = (x => lassocP(x) `_alt` ret(x))
+        nassocP = (
+            x => nassocOp `_bind` (
+                f => termP `_bind` (y => ambiguousRight `_alt` ambiguousLeft `_alt` ambiguousNon `_alt` ret(f(x, y)))
+            )
+        )
+
+
+def _bind(p: T.Any, func: T.Callable[[T.Any], T.Any]) -> Parsec =
+    asParsec(p).__bind__(func)
+
+
+def _alt(p: T.Any, q: T.Any) -> Parsec =
+    asParsec(p).__alt__(q)
+
+
+def _ambiguous(assoc: str, op: Parsec) -> Parsec =
+    try_(op `_bind` (_ => parserFail(f"ambiguous use of a {assoc} associative operator")))
+
+
+__all__ = [
+    "Assoc",
+    "AssocNone",
+    "AssocLeft",
+    "AssocRight",
+    "Operator",
+    "Infix",
+    "Prefix",
+    "Postfix",
+    "OperatorTable",
+    "buildExpressionParser",
+]

@@ -120,6 +120,7 @@ unIO(main)
 | `prelude.Control.Arrow` | `first`, `second`, `***`, `&&&`, `+++`, `\|\|\|` on functions |
 | `prelude.Text.Read`, `.Show`, `.Printf` | `readMaybe`, `readEither`, Haskell-compatible `printf` |
 | `prelude.Text.ParserCombinators.ReadP` | Parallel parser combinators: `munch`, `sepBy`, `chainl1`, `between`, `+++`, `<++`, `manyTill`, … |
+| `prelude.Text.Parsec` (`.Expr`) | Parsec's committed-choice parser combinators with its error messages (`"name" (line 1, column 3):` / `unexpected "x"` / `expecting digit or ","`): `try_`, `<?>`, `many1`, `sepBy`, `between`, `chainl1`, `manyTill`, `notFollowedBy`, user state, `getPosition`, and `buildExpressionParser` for operator tables; stack-safe, with `lazy` for recursive grammars |
 | `prelude.Debug.Trace` | `trace`, `traceShow`, `traceShowId`, `traceM`, … |
 | `prelude.Data.Fixed` | `mod_` (`mod'`), `div_` (`div'`), `divMod_`, `showFixed` |
 | `prelude.System.IO`, `.Exit`, `.Environment` | Handles, `withFile`, `hGetLine`, `exitWith`, `getArgs`, `lookupEnv`, … |
