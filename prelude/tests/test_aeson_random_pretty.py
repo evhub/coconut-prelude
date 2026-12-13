@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x47f9d8a9
+# __coconut_hash__ = 0x933ecc13
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from test_aeson_random_pretty.coco by the Coconut compiler; edit that file rather than this one.
@@ -484,7 +484,7 @@ def test_vector_construction_and_access() -> None:  #290 (line in Coconut source
     assert V.constructN(5, lambda xs: V.sum(xs) + 1) == (1, 2, 4, 8, 16)  #301 (line in Coconut source)
     assert V.enumFromN(5, 3) == (5, 6, 7) and V.enumFromStepN(1.0, 0.5, 3) == (1.0, 1.5, 2.0)  #302 (line in Coconut source)
     assert V.enumFromTo(1, 4) == (1, 2, 3, 4) and V.enumFromThenTo(10, 7, 0) == (10, 7, 4, 1)  #303 (line in Coconut source)
-    assert V.cons(0, (1,)) == (0, 1) and V.snoc((1,), 2) == (1, 2) and V.append((1,), [2,]) == (1, 2)  #304 (line in Coconut source)
+    assert V.cons(0, (1,)) == (0, 1) and V.snoc((1,), 2) == (1, 2) and V.append((1,), (2,)) == (1, 2)  #304 (line in Coconut source)
     assert V.concat([(1,), (), (2, 3)]) == (1, 2, 3)  #305 (line in Coconut source)
     assert V.slice(1, 2, v) == (1, 4) and V.init(v) == (0, 1, 4, 9) and V.tail(v) == (1, 4, 9, 16)  #306 (line in Coconut source)
     with pytest.raises(IndexError):  #307 (line in Coconut source)

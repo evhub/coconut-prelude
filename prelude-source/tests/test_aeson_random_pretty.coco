@@ -301,7 +301,7 @@ def test_vector_construction_and_access() -> None:
     assert V.constructN(5, xs => V.sum(xs) + 1) == (1, 2, 4, 8, 16)
     assert V.enumFromN(5, 3) == (5, 6, 7) and V.enumFromStepN(1.0, 0.5, 3) == (1.0, 1.5, 2.0)
     assert V.enumFromTo(1, 4) == (1, 2, 3, 4) and V.enumFromThenTo(10, 7, 0) == (10, 7, 4, 1)
-    assert V.cons(0, (1,)) == (0, 1) and V.snoc((1,), 2) == (1, 2) and V.append((1,), [2]) == (1, 2)
+    assert V.cons(0, (1,)) == (0, 1) and V.snoc((1,), 2) == (1, 2) and V.append((1,), (2,)) == (1, 2)
     assert V.concat([(1,), (), (2, 3)]) == (1, 2, 3)
     assert V.slice(1, 2, v) == (1, 4) and V.init(v) == (0, 1, 4, 9) and V.tail(v) == (1, 4, 9, 16)
     with pytest.raises(IndexError):
