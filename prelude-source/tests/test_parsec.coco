@@ -46,6 +46,8 @@ from prelude.Text.Parsec import (
     parserFail,
 )
 from prelude.Text.Parsec import operator <?>
+from prelude.Text.Parsec.Language import haskellDef, javaStyle
+from prelude.Text.Parsec.Token import makeTokenParser
 from prelude.Text.Parsec.Expr import buildExpressionParser, Infix, Prefix, Postfix, AssocLeft, AssocRight, AssocNone
 from prelude import operator <|>
 from prelude import operator <$>
@@ -177,3 +179,26 @@ def test_parsec_stack_safety() -> None:
         assert ok(chainl1(number, char("+") *> pure((+))), "+".join(["1"] * 5000)) == 5000
     finally:
         sys.setrecursionlimit(limit)
+
+
+def test_parsec_token() -> None:
+    lexer = makeTokenParser(haskellDef)
+    whole = (p => lexer.whiteSpace *> p <* eof)
+    assert ok(whole(lexer.parens(lexer.commaSep(lexer.integer))), "( 1, -2 {- two {- nested -} -}, 3 ) -- end") == [
+        1, -2, 3
+    ]
+    assert ok(whole(lexer.identifier), "foo'") == "foo'"
+    assert "unexpected reserved word \"let\"" in err(whole(lexer.identifier), "let")
+    assert ok(whole(lexer.reserved("let")), "let ") == ()
+    assert err(whole(lexer.reserved("let")), "lets") == "(line 1, column 5):\nunexpected 's'\nexpecting end of \"let\""
+    assert ok(whole(lexer.operator), "<+>") == "<+>"
+    assert "reserved operator" in err(whole(lexer.operator), "->")
+    assert ok(whole(lexer.stringLiteral), r'"a\nb\"c\65\x41\&d\   \e"') == 'a\nb"cAAde'
+    assert ok(whole(lexer.charLiteral), r"'\t'") == "\t"
+    assert ok(whole(lexer.naturalOrFloat), "3.5e2") == Right(350.0)
+    assert ok(whole(lexer.naturalOrFloat), "0x1F") == Left(31)
+    assert ok(whole(lexer.natural), "0o17") == 15
+    assert ok(whole(lexer.brackets(lexer.semiSep1(lexer.natural))), "[1; 2]") == [1, 2]
+    java = makeTokenParser(javaStyle._replace(reservedNames=["class"]))
+    assert ok(java.whiteSpace *> java.reserved("class"), "/* c */ CLASS") == ()
+    assert "reserved word" in err(java.identifier, "Class")

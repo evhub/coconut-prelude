@@ -795,7 +795,12 @@ def notFollowedBy(p: T.Any) -> Parsec =
     notFollowedBy :: Show a => Parsec s u a -> Parsec s u ()
     -- succeeds (without consuming input) only if p fails
     """
-    try_(_alt(try_(p).__bind__(x => unexpected(show(x))), _Pure(())))
+    try_(
+        _alt(
+            try_(p).__bind__(x => unexpected(_show_char(x) if x `isinstance` str and len(x) == 1 else show(x))),
+            _Pure(()),
+        )
+    )
 
 
 __all__ = [

@@ -1,0 +1,111 @@
+"""
+Text.Parsec.Language: language definitions for Text.Parsec.Token.
+
+A LanguageDef describes a language's lexical structure (comments,
+identifiers, operators, and reserved words); emptyDef, haskellStyle,
+javaStyle, haskell98Def, and haskellDef are ready-made ones, and
+._replace(...) makes a variant:
+
+    from prelude.Text.Parsec.Language import javaStyle
+
+    calc = javaStyle._replace(reservedNames=["let", "in"], reservedOpNames=["=", "+", "*"])
+"""
+
+import typing as T
+
+from prelude.Text.Parsec import Parsec, letter, alphaNum, oneOf, char
+
+
+#: the characters Haskell's operators are made of
+_op_chars = ":!#$%&*+./<=>?@\\^|-~"
+
+
+data LanguageDef(
+    commentStart: str = "",
+    commentEnd: str = "",
+    commentLine: str = "",
+    nestedComments: bool = True,
+    identStart: T.Any = None,
+    identLetter: T.Any = None,
+    opStart: T.Any = None,
+    opLetter: T.Any = None,
+    reservedNames: T.Sequence[str] = (),
+    reservedOpNames: T.Sequence[str] = (),
+    caseSensitive: bool = True,
+):
+    """
+    data GenLanguageDef s u m = LanguageDef {
+        commentStart, commentEnd, commentLine :: String,
+        nestedComments :: Bool,
+        identStart, identLetter, opStart, opLetter :: ParsecT s u m Char,
+        reservedNames, reservedOpNames :: [String],
+        caseSensitive :: Bool}
+    -- (an empty comment string means the language has no such comments)
+    """
+
+
+GenLanguageDef = LanguageDef
+
+
+def _alt(p: T.Any, q: T.Any) -> Parsec = p.__alt__(q)
+
+_ident_letter: Parsec = alphaNum `_alt` oneOf("_'")
+_op_letter: Parsec = oneOf(_op_chars)
+
+
+#: emptyDef :: LanguageDef st
+#: -- no comments or reserved words; identifiers start with a letter or _
+emptyDef: LanguageDef = LanguageDef(
+    identStart=letter `_alt` char("_"),
+    identLetter=_ident_letter,
+    opStart=_op_letter,
+    opLetter=_op_letter,
+)
+
+#: haskellStyle :: LanguageDef st
+#: -- Haskell's comments ({- -} nested, and --), identifiers, and operators
+haskellStyle: LanguageDef = emptyDef._replace(
+    commentStart="{-",
+    commentEnd="-}",
+    commentLine="--",
+    identStart=letter,
+)
+
+#: javaStyle :: LanguageDef st
+#: -- Java's comments (/* */ and //) and identifiers; not case sensitive
+javaStyle: LanguageDef = emptyDef._replace(
+    commentStart="/*",
+    commentEnd="*/",
+    commentLine="//",
+    identStart=letter,
+    caseSensitive=False,
+)
+
+#: haskell98Def :: LanguageDef st
+haskell98Def: LanguageDef = haskellStyle._replace(
+    reservedOpNames=("::", "..", "=", "\\", "|", "<-", "->", "@", "~", "=>"),
+    reservedNames=(
+        "let", "in", "case", "of", "if", "then", "else", "data", "type", "class", "default", "deriving", "do",
+        "import", "infix", "infixl", "infixr", "instance", "module", "newtype", "where", "primitive",
+    ),
+)
+
+#: haskellDef :: LanguageDef st
+#: -- Haskell 98 plus GHC's extra reserved words and # in identifiers
+haskellDef: LanguageDef = haskell98Def._replace(
+    identLetter=_ident_letter `_alt` char("#"),
+    reservedNames=tuple(haskell98Def.reservedNames) + (
+        "foreign", "import", "export", "primitive", "_ccall_", "_casm_", "forall"
+    ),
+)
+
+
+__all__ = [
+    "LanguageDef",
+    "GenLanguageDef",
+    "emptyDef",
+    "haskellStyle",
+    "javaStyle",
+    "haskell98Def",
+    "haskellDef",
+]

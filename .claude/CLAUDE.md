@@ -61,7 +61,7 @@ prelude-source/
 │                            #   Monoid, Map, Set, Sequence, Tree, Array, Graph, Functor.Foldable (recursion schemes), Char, …
 ├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Free, Logic, Trans.*, IO.Class, ST), Lens,
 │                            #   Applicative, Exception, Arrow, Concurrent (+ STM, Async), Parallel.Strategies
-├── Text/                    # Read, Show, Printf, ParserCombinators.ReadP, Parsec (+ Expr)
+├── Text/                    # Read, Show, Printf, ParserCombinators.ReadP, Parsec (+ Expr, Token, Language)
 ├── Debug/                   # Debug.Trace
 ├── Test/                    # Test.QuickCheck
 ├── System/                  # IO, Exit, Environment, Timeout, FilePath, Directory, Process, CPUTime, Info, Mem

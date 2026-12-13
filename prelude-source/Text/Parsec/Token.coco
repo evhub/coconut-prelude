@@ -1,0 +1,356 @@
+"""
+Text.Parsec.Token: lexers built from a language definition.
+
+makeTokenParser(languageDef) gives a GenTokenParser whose fields are
+lexeme parsers (each skips the white space and comments after it) for
+the language's identifiers, reserved words, operators, literals, and
+punctuation:
+
+    from prelude.Text.Parsec import parse
+    from prelude.Text.Parsec.Language import haskellDef
+    from prelude.Text.Parsec.Token import makeTokenParser
+
+    lexer = makeTokenParser(haskellDef)
+    parse(lexer.whiteSpace *> lexer.parens(lexer.commaSep(lexer.integer)), "", "( 1, -2 {- two -}, 3 )")
+    # Right([1, -2, 3])
+
+Character and string literals understand Haskell's escapes, except the
+ASCII control-code names (like \\NUL); naturalOrFloat returns Left(an int)
+or Right(a float).
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.types import Just, nothing, Left, Right
+from prelude.base.show import show
+from prelude.Text.Parsec import (
+    Parsec,
+    asParsec,
+    lazy,
+    satisfy,
+    char,
+    string,
+    oneOf,
+    noneOf,
+    digit,
+    hexDigit,
+    octDigit,
+    many,
+    many1,
+    skipMany,
+    skipMany1,
+    try_,
+    label,
+    unexpected,
+    notFollowedBy,
+    between,
+    sepBy,
+    sepBy1,
+    option,
+    choice,
+)
+from prelude.Text.Parsec.Language import LanguageDef
+
+
+data GenTokenParser(
+    identifier: Parsec,
+    reserved: T.Callable[[str], Parsec],
+    operator: Parsec,
+    reservedOp: T.Callable[[str], Parsec],
+    charLiteral: Parsec,
+    stringLiteral: Parsec,
+    natural: Parsec,
+    integer: Parsec,
+    float: Parsec,
+    naturalOrFloat: Parsec,
+    decimal: Parsec,
+    hexadecimal: Parsec,
+    octal: Parsec,
+    symbol: T.Callable[[str], Parsec],
+    lexeme: T.Callable[[T.Any], Parsec],
+    whiteSpace: Parsec,
+    parens: T.Callable[[T.Any], Parsec],
+    braces: T.Callable[[T.Any], Parsec],
+    angles: T.Callable[[T.Any], Parsec],
+    brackets: T.Callable[[T.Any], Parsec],
+    squares: T.Callable[[T.Any], Parsec],
+    semi: Parsec,
+    comma: Parsec,
+    colon: Parsec,
+    dot: Parsec,
+    semiSep: T.Callable[[T.Any], Parsec],
+    semiSep1: T.Callable[[T.Any], Parsec],
+    commaSep: T.Callable[[T.Any], Parsec],
+    commaSep1: T.Callable[[T.Any], Parsec],
+):
+    """
+    data GenTokenParser s u m = TokenParser {identifier :: ParsecT s u m String, ...}
+    -- the lexers makeTokenParser builds (the ones taking a parser or a
+    --  string are functions)
+    """
+
+
+TokenParser = GenTokenParser
+
+
+# Small combinators (on Parsec values, which have no operators of their own):
+
+
+def _then(p: T.Any, q: T.Any) -> Parsec = asParsec(p).__bind__(const(q))
+
+
+def _keep(p: T.Any, q: T.Any) -> Parsec = asParsec(p).__bind__(x => _then(q, _pure(x)))
+
+
+def _alt(p: T.Any, q: T.Any) -> Parsec = asParsec(p).__alt__(q)
+
+
+def _map(func: T.Callable[[T.Any], T.Any], p: T.Any) -> Parsec = asParsec(p).__fmap__(func)
+
+
+def _bind(p: T.Any, func: T.Callable[[T.Any], T.Any]) -> Parsec = asParsec(p).__bind__(func)
+
+
+def _pure(x: T.Any) -> Parsec = asParsec(pure(x))
+
+
+#: succeeds with () without consuming input
+_unit: Parsec = _pure(())
+
+
+def _join(p: T.Any) -> Parsec = _map("".join, p)
+
+
+def _cons_str(p: T.Any, rest: T.Any) -> Parsec =
+    # c <- p; cs <- rest; return (c : cs), as a str
+    _bind(p, c => _map(cs => c + "".join(cs), rest))
+
+
+# Numbers:
+
+
+def _number(base: int, digit_parser: Parsec) -> Parsec =
+    _map(ds => int("".join(ds), base), many1(digit_parser))
+
+
+_decimal: Parsec = _number(10, digit)
+_hexadecimal: Parsec = _then(oneOf("xX"), _number(16, hexDigit))
+_octal: Parsec = _then(oneOf("oO"), _number(8, octDigit))
+
+#: 0x1F, 0o17, 017 (a decimal with a leading zero), or 0
+_zero_number: Parsec = label(_then(char("0"), choice([_hexadecimal, _octal, _decimal, _pure(0)])), "")
+_nat: Parsec = _zero_number `_alt` _decimal
+
+_sign: Parsec = choice([
+    _then(char("-"), _pure(n => -n)),
+    _then(char("+"), _pure(ident)),
+    _pure(ident),
+])
+
+_fraction: Parsec = label(_then(char("."), _map(ds => "." + "".join(ds), label(many1(digit), "fraction"))), "fraction")
+
+_exponent: Parsec = label(
+    _then(oneOf("eE"), _bind(_sign, f => _map(e => "e" + str(f(e)), label(_decimal, "exponent")))),
+    "exponent",
+)
+
+
+def _fract_exponent(n: int) -> Parsec =
+    _alt(
+        _bind(_fraction, fract => _map(expo => float(str(n) + fract + expo), option("", _exponent))),
+        _map(expo => float(str(n) + expo), _exponent),
+    )
+
+
+_floating: Parsec = _bind(_decimal, _fract_exponent)
+_decimal_float: Parsec = _bind(_decimal, n => option(Left(n), _map(Right, _fract_exponent(n))))
+_zero_num_float: Parsec = choice([
+    _map(Left, _hexadecimal `_alt` _octal),
+    _decimal_float,
+    _map(Right, _fract_exponent(0)),
+    _pure(Left(0)),
+])
+_nat_float: Parsec = _then(char("0"), _zero_num_float) `_alt` _decimal_float
+
+
+# Character and string literals:
+
+_escapes: T.Dict[str, str] = {
+    "a": "\a", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v", "\\": "\\", '"': '"', "'": "'"
+}
+
+_char_esc: Parsec = _map(_escapes.__getitem__, oneOf("".join(_escapes)))
+_char_num: Parsec = _map(
+    chr, choice([_decimal, _then(char("x"), _number(16, hexDigit)), _then(char("o"), _number(8, octDigit))])
+)
+_char_control: Parsec = _then(char("^"), _map(c => chr(ord(c) - ord("A") + 1), satisfy(c => "A" <= c <= "_")))
+_escape_code: Parsec = label(choice([_char_esc, _char_num, _char_control]), "escape code")
+
+_char_letter: Parsec = satisfy(c => c != "'" and c != "\\" and c > "\x1a")
+_char_escape: Parsec = _then(char("\\"), _escape_code)
+_character_char: Parsec = label(_char_letter `_alt` _char_escape, "literal character")
+
+_string_letter: Parsec = satisfy(c => c != '"' and c != "\\" and c > "\x1a")
+#: a gap (backslash, white space, backslash) or \& stands for no character
+_escape_gap: Parsec = _then(many1(satisfy(.isspace())), label(char("\\"), "end of string gap"))
+_escape_empty: Parsec = char("&")
+_string_escape: Parsec = _then(
+    char("\\"),
+    choice([_then(_escape_gap, _pure(nothing)), _then(_escape_empty, _pure(nothing)), _map(Just, _escape_code)]),
+)
+_string_char: Parsec = label(_map(Just, _string_letter) `_alt` _string_escape, "string character")
+
+
+def _string_from_chars(chars: T.List[T.Any]) -> str =
+    "".join(c.x for c in chars if c `isinstance` Just)
+
+
+# The token parser:
+
+
+def makeTokenParser(lang: LanguageDef) -> GenTokenParser:
+    """
+    makeTokenParser :: GenLanguageDef s u m -> GenTokenParser s u m
+    """
+    ident_letter = asParsec(lang.identLetter)
+    op_letter = asParsec(lang.opLetter)
+
+    # white space and comments
+    simple_space = skipMany1(satisfy(.isspace()))
+    one_line_comment = _then(try_(string(lang.commentLine)), skipMany(satisfy(=> _ != "\n")))
+    start_end = "".join(dict.fromkeys(lang.commentEnd + lang.commentStart))
+    in_comment: Parsec = lazy(() => in_comment_multi if lang.nestedComments else in_comment_single)
+    multi_line_comment = _then(try_(string(lang.commentStart)), in_comment)
+    in_comment_multi: Parsec = label(choice([
+        _then(try_(string(lang.commentEnd)), _unit),
+        _then(multi_line_comment, lazy(() => in_comment_multi)),
+        _then(skipMany1(noneOf(start_end)), lazy(() => in_comment_multi)),
+        _then(oneOf(start_end), lazy(() => in_comment_multi)),
+    ]), "end of comment")
+    in_comment_single: Parsec = label(choice([
+        _then(try_(string(lang.commentEnd)), _unit),
+        _then(skipMany1(noneOf(start_end)), lazy(() => in_comment_single)),
+        _then(oneOf(start_end), lazy(() => in_comment_single)),
+    ]), "end of comment")
+    no_line = not lang.commentLine
+    no_multi = not lang.commentStart
+    white_space = (
+        skipMany(label(simple_space, "")) if no_line and no_multi
+        else skipMany(label(simple_space `_alt` multi_line_comment, "")) if no_line
+        else skipMany(label(simple_space `_alt` one_line_comment, "")) if no_multi
+        else skipMany(label(choice([simple_space, one_line_comment, multi_line_comment]), ""))
+    )
+
+    def lexeme(p: T.Any) -> Parsec = _keep(p, white_space)
+
+    def symbol(name: str) -> Parsec = lexeme(string(name))
+
+    # identifiers and reserved words
+    reserved_names = (
+        frozenset(lang.reservedNames) if lang.caseSensitive else frozenset(n.lower() for n in lang.reservedNames)
+    )
+
+    def is_reserved_name(name: str) -> bool = (name if lang.caseSensitive else name.lower()) in reserved_names
+
+    ident_parser = label(_cons_str(lang.identStart, many(ident_letter)), "identifier")
+    identifier = lexeme(
+        try_(
+            _bind(
+                ident_parser,
+                name => unexpected("reserved word " + show(name)) if is_reserved_name(name) else _pure(name),
+            )
+        )
+    )
+
+    def case_string(name: str) -> Parsec = string(name) if lang.caseSensitive else _caseless(name)
+
+    def reserved(name: str) -> Parsec =
+        lexeme(try_(_then(case_string(name), label(notFollowedBy(ident_letter), "end of " + show(name)))))
+
+    # operators
+    oper = label(_cons_str(lang.opStart, many(op_letter)), "operator")
+    operator = lexeme(
+        try_(
+            _bind(
+                oper,
+                name => unexpected("reserved operator " + show(name)) if name in lang.reservedOpNames else _pure(name),
+            )
+        )
+    )
+
+    def reservedOp(name: str) -> Parsec =
+        lexeme(try_(_then(string(name), label(notFollowedBy(op_letter), "end of " + show(name)))))
+
+    # literals
+    char_literal = label(
+        lexeme(between(char("'"), label(char("'"), "end of character"), _character_char)), "character"
+    )
+    string_literal = label(
+        lexeme(_map(_string_from_chars, between(char('"'), label(char('"'), "end of string"), many(_string_char)))),
+        "literal string",
+    )
+    natural = label(lexeme(_nat), "natural")
+    integer = label(lexeme(_bind(lexeme(_sign), f => _map(f, _nat))), "integer")
+    float_ = label(lexeme(_floating), "float")
+    natural_or_float = label(lexeme(_nat_float), "number")
+
+    # punctuation
+    def parens(p: T.Any) -> Parsec = between(symbol("("), symbol(")"), p)
+
+    def braces(p: T.Any) -> Parsec = between(symbol("{"), symbol("}"), p)
+
+    def angles(p: T.Any) -> Parsec = between(symbol("<"), symbol(">"), p)
+
+    def brackets(p: T.Any) -> Parsec = between(symbol("["), symbol("]"), p)
+
+    semi = symbol(";")
+    comma = symbol(",")
+
+    return GenTokenParser(
+        identifier=identifier,
+        reserved=reserved,
+        operator=operator,
+        reservedOp=reservedOp,
+        charLiteral=char_literal,
+        stringLiteral=string_literal,
+        natural=natural,
+        integer=integer,
+        float=float_,
+        naturalOrFloat=natural_or_float,
+        decimal=_decimal,
+        hexadecimal=_hexadecimal,
+        octal=_octal,
+        symbol=symbol,
+        lexeme=lexeme,
+        whiteSpace=white_space,
+        parens=parens,
+        braces=braces,
+        angles=angles,
+        brackets=brackets,
+        squares=brackets,
+        semi=semi,
+        comma=comma,
+        colon=symbol(":"),
+        dot=symbol("."),
+        semiSep=p => sepBy(p, semi),
+        semiSep1=p => sepBy1(p, semi),
+        commaSep=p => sepBy(p, comma),
+        commaSep1=p => sepBy1(p, comma),
+    )
+
+
+def _caseless(name: str) -> Parsec =
+    """name, matched without regard to case (returning name itself)."""
+    reduce(
+        (acc, c) => _then(acc, label(satisfy(=> _.lower() == c.lower()), show(c))),
+        name,
+        _unit,
+    ) |> _then$(?, _pure(name))
+
+
+__all__ = [
+    "GenTokenParser",
+    "TokenParser",
+    "makeTokenParser",
+]
