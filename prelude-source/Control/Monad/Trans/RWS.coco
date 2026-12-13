@@ -36,6 +36,22 @@ data RWST(action):
     @staticmethod
     def __liftIO__(io: T.Any) -> RWST = RWST.__lift__(liftIO(io))
 
+    @staticmethod
+    def __state__(func: T.Any) -> RWST = RWST((r, s) => pure(func(s) |> (def ((a, s2)) => (a, s2, mempty))))
+
+    @staticmethod
+    def __reader__(func: T.Any) -> RWST = RWST((r, s) => pure((func(r), s, mempty)))
+
+    @staticmethod
+    def __writer__(aw: (T.Any; T.Any)) -> RWST = RWST((r, s) => pure((aw[0], s, aw[1])))
+
+    def __local__(self, func: T.Any) -> RWST = local(func, self)
+
+    def __listen__(self) -> RWST = listen(self)
+
+    def __pass__(self) -> RWST =
+        RWST((r, s) => fmap((def (((a, f), s2, w)) => (a, s2, f(w))), runRWST(self, r, s)))
+
     def __repr__(self) -> str = "<RWST>"
 
 

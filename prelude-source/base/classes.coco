@@ -12,6 +12,9 @@ methods on it:
     MonadFail     __fail__(msg) [static]
     MonadError    __throwError__(err) [static], __catchError__(self, handler)
                   (see Control.Monad.Except)
+    MonadState    __state__(func) [static] (see Control.Monad.State.Class)
+    MonadReader   __reader__(func) [static], __local__(self, func)
+    MonadWriter   __writer__(aw) [static], __listen__(self), __pass__(self)
     Semigroup     __mappend__(self, other)
     Monoid        __mempty__() [static]
     Alternative   __empty__() [static], __alt__(self, other)

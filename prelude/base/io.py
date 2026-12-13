@@ -208,7 +208,7 @@ def putStr(s: str) -> IO:  #98 (line in Coconut source)
     """
     putStr :: String -> IO ()
     """  #101 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: (() if (__coconut_none_coalesce_2__ := _builtins.print(s, end="")) is None else __coconut_none_coalesce_2__))  #102 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: (() if (__coconut_none_coalesce_0__ := _builtins.print(s, end="")) is None else __coconut_none_coalesce_0__))  #102 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(putStr)  #104 (line in Coconut source)
@@ -228,7 +228,7 @@ def putStrLn(s: str) -> IO:  #112 (line in Coconut source)
     """
     putStrLn :: String -> IO ()
     """  #115 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: (() if (__coconut_none_coalesce_5__ := _builtins.print(s)) is None else __coconut_none_coalesce_5__))  #116 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: (() if (__coconut_none_coalesce_1__ := _builtins.print(s)) is None else __coconut_none_coalesce_1__))  #116 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(putStrLn)  #118 (line in Coconut source)

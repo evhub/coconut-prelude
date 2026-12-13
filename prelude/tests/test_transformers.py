@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4229c4d8
+# __coconut_hash__ = 0xc808ad4
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from test_transformers.coco by the Coconut compiler; edit that file rather than this one.
@@ -361,4 +361,98 @@ def test_MonadError() -> None:  #176 (line in Coconut source)
     recovered = catchError((asTypeOf)(stateful(), StateT(lambda s: Right((0, s)))), lambda e: pure(e))  #230 (line in Coconut source)
     assert (asTypeOf)(runStateT(recovered, 0), Right(0)) == Right(("stop", 0))  #231 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_MonadError)  #232 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_MonadError)  #233 (line in Coconut source)
+
+def test_mtl_classes() -> None:  #234 (line in Coconut source)
+    import prelude.Control.Monad.State.Class as SC  #235 (line in Coconut source)
+    import prelude.Control.Monad.Reader.Class as RC  #236 (line in Coconut source)
+    import prelude.Control.Monad.Writer.Class as WC  #237 (line in Coconut source)
+    import prelude.Control.Monad.State as St  #238 (line in Coconut source)
+    import prelude.Control.Monad.Reader as Rd  #239 (line in Coconut source)
+    import prelude.Control.Monad.Writer as Wr  #240 (line in Coconut source)
+    import prelude.Control.Monad.Except as E  #241 (line in Coconut source)
+    import prelude.Control.Monad.Trans.RWS as RWST_  #242 (line in Coconut source)
+    import prelude.Data.Functor.Identity as Id  #243 (line in Coconut source)
+
+    @do  #245 (line in Coconut source)
+    def counter() -> T.Any:  #246 (line in Coconut source)
+        n = yield SC.get  #247 (line in Coconut source)
+        yield SC.put(n + 1)  #248 (line in Coconut source)
+        yield SC.modify((_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ())))  #249 (line in Coconut source)
+        m = yield SC.gets(str)  #250 (line in Coconut source)
+        return m  #251 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counter, None, {"T": lambda: T})  # the same code runs in State, StateT, and RWST  #253 (line in Coconut source)
+
+    assert St.runState(counter(), 1) == ("20", 20)  #254 (line in Coconut source)
+    assert unIO((asTypeOf)(runStateT(counter(), 1), IO(lambda: None))) == ("20", 20)  #255 (line in Coconut source)
+    assert ((asTypeOf)(RWST_.runRWST(counter(), None, 1), Id.Identity(None))).runIdentity[:2] == ("20", 20)  #256 (line in Coconut source)
+
+# get and put are lifted through ExceptT
+    @do  #259 (line in Coconut source)
+    def guarded() -> T.Any:  #260 (line in Coconut source)
+        n = yield SC.get  #261 (line in Coconut source)
+        yield SC.put(n * 2)  #262 (line in Coconut source)
+        if n > 5:  #263 (line in Coconut source)
+            yield E.throwError("too big")  #264 (line in Coconut source)
+        return n  #265 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(guarded, None, {"T": lambda: T})  #266 (line in Coconut source)
+
+    assert St.runState(runExceptT(guarded()), 2) == (Right(2), 4)  #267 (line in Coconut source)
+    assert St.runState(runExceptT(guarded()), 9) == (Left("too big"), 18)  #268 (line in Coconut source)
+    assert St.runState(runExceptT(E.catchError(guarded(), lambda e: pure(len(e)))), 9) == (Right(7), 18)  #269 (line in Coconut source)
+
+# ask and local through StateT
+    @do  #272 (line in Coconut source)
+    def env_and_state() -> T.Any:  #273 (line in Coconut source)
+        r = yield RC.ask  #274 (line in Coconut source)
+        n = yield SC.get  #275 (line in Coconut source)
+        inner = yield RC.local((_coconut_complex_partial(_coconut.operator.add, {1: 100}, 2, ())), RC.asks(_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())))  #276 (line in Coconut source)
+        yield SC.put(n + r)  #277 (line in Coconut source)
+        return inner  #278 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(env_and_state, None, {"T": lambda: T})  #279 (line in Coconut source)
+
+    assert Rd.runReader(runStateT(env_and_state(), 1), 5) == (210, 6)  #280 (line in Coconut source)
+    assert Rd.runReader(RC.local((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), RC.ask), 1) == 2  #281 (line in Coconut source)
+# plain functions are Reader monads
+    assert ((asTypeOf)(RC.ask, (lambda x: x)))(3) == 3  # type: ignore  #283 (line in Coconut source)
+    assert RC.local((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))(5) == 11  #284 (line in Coconut source)
+
+# tell, listen, and censor through StateT
+    @do  #287 (line in Coconut source)
+    def logged() -> T.Any:  #288 (line in Coconut source)
+        n = yield SC.get  #289 (line in Coconut source)
+        yield WC.tell(["saw {_coconut_format_0}".format(_coconut_format_0=(n)),])  #290 (line in Coconut source)
+        yield SC.put(n + 1)  #291 (line in Coconut source)
+        return n  #292 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, {"T": lambda: T})  #293 (line in Coconut source)
+
+    assert Wr.runWriter(runStateT(logged(), 1)) == ((1, 2), ["saw 1",])  #294 (line in Coconut source)
+    assert Wr.runWriter(runStateT(WC.listen(logged()), 1)) == (((1, ["saw 1",]), 2), ["saw 1",])  #295 (line in Coconut source)
+    assert Wr.runWriter(runStateT(WC.censor(lambda ws: [w.upper() for w in ws], logged()), 1)) == ((1, 2), ["SAW 1",])  #296 (line in Coconut source)
+    assert Wr.runWriter(WC.listens(len, WC.tell("abc"))) == (((), 3), "abc")  #297 (line in Coconut source)
+
+# all three in RWST
+    @do  #300 (line in Coconut source)
+    def rws_prog() -> T.Any:  #301 (line in Coconut source)
+        r = yield RC.ask  #302 (line in Coconut source)
+        yield WC.tell([r,])  #303 (line in Coconut source)
+        yield SC.modify((_coconut_complex_partial(_coconut.operator.add, {1: r}, 2, ())))  #304 (line in Coconut source)
+        s = yield SC.get  #305 (line in Coconut source)
+        return s  #306 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(rws_prog, None, {"T": lambda: T})  #307 (line in Coconut source)
+
+    assert (asTypeOf)(RWST_.runRWST(rws_prog(), 3, 10), Id.Identity(None)) == Id.Identity((13, 13, [3,]))  #308 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mtl_classes)  #309 (line in Coconut source)

@@ -42,6 +42,19 @@ data ReaderT(action):
         from prelude.Control.Monad.Except import catchError
         ReaderT(r => catchError(runReaderT(self, r), e => runReaderT(handler(e), r)))
 
+    @staticmethod
+    def __reader__(func: T.Any) -> ReaderT = ReaderT(r => pure(func(r)))
+
+    def __local__(self, func: T.Any) -> ReaderT = local(func, self)
+
+    def __listen__(self) -> ReaderT =
+        from prelude.Control.Monad.Writer.Class import listen
+        ReaderT(r => listen(runReaderT(self, r)))
+
+    def __pass__(self) -> ReaderT =
+        from prelude.Control.Monad.Writer.Class import pass_
+        ReaderT(r => pass_(runReaderT(self, r)))
+
     def __repr__(self) -> str = "<ReaderT>"
 
 

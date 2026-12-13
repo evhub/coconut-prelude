@@ -45,6 +45,21 @@ data StateT(action):
         from prelude.Control.Monad.Except import catchError
         StateT(s => catchError(runStateT(self, s), e => runStateT(handler(e), s)))
 
+    @staticmethod
+    def __state__(func: T.Any) -> StateT = StateT(s => pure(func(s)))
+
+    def __local__(self, func: T.Any) -> StateT =
+        from prelude.Control.Monad.Reader.Class import local
+        StateT(s => local(func, runStateT(self, s)))
+
+    def __listen__(self) -> StateT =
+        from prelude.Control.Monad.Writer.Class import listen
+        StateT(s => fmap((def (((a, s2), w)) => ((a, w), s2)), listen(runStateT(self, s))))
+
+    def __pass__(self) -> StateT =
+        from prelude.Control.Monad.Writer.Class import pass_
+        StateT(s => pass_(fmap((def (((a, f), s2)) => ((a, s2), f)), runStateT(self, s))))
+
     def __repr__(self) -> str = "<StateT>"
 
 

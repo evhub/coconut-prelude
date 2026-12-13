@@ -1,0 +1,171 @@
+"""Tests for Control.Monad.Free and Data.List.Split."""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, bind
+from prelude.base.types import Right, Left
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.foldable import forM_
+from prelude.base.do_notation import do
+from prelude.Control.Monad.State import State, runState
+import prelude.Control.Monad.Writer as W
+from prelude.Control.Monad.Free import (
+    Free,
+    Pure,
+    liftF,
+    resume,
+    foldFree,
+    iterM,
+    \iter,
+    retract,
+    hoistFree,
+)
+from prelude.Data.List.Split import (
+    split,
+    oneOf,
+    onSublist,
+    whenElt,
+    dropDelims,
+    keepDelimsL,
+    keepDelimsR,
+    condense,
+    dropInitBlank,
+    dropFinalBlank,
+    dropInnerBlanks,
+    dropBlanks,
+    startsWith,
+    endsWith,
+    splitOn,
+    splitOneOf,
+    splitWhen,
+    endBy,
+    endByOneOf,
+    wordsBy,
+    linesBy,
+    chunksOf,
+    splitPlaces,
+    splitPlacesBlanks,
+    divvy,
+)
+
+
+# A small teletype language
+
+
+data Say(msg: str, next: T.Any):
+    def __fmap__(self, func: T.Any) -> Say = Say(self.msg, func(self.next))
+
+
+data Ask(cont: T.Any):
+    def __fmap__(self, func: T.Any) -> Ask = Ask(self.cont ..> func)
+
+
+def say(msg: str) -> T.Any = liftF(Say(msg, ()))
+
+
+ask: T.Any = liftF(Ask(ident))
+
+
+@do
+def greeter() -> T.Any:
+    name = yield ask
+    yield say("hello " + name)
+    other = yield ask
+    yield say("bye " + other)
+    return len(name)
+
+
+def to_state(instr: T.Any) -> State:
+    """Run instructions against (inputs, outputs)."""
+    match instr:
+        case Say(msg, nxt):
+            return State(s => (nxt, (s[0], s[1] + [msg])))
+        case Ask(cont):
+            return State(s => (cont(s[0][0]), (s[0][1:], s[1])))
+    raise TypeError(instr)
+
+
+def test_Free_interpreters() -> None:
+    assert runState(foldFree(to_state, greeter()), (["ann", "bob"], [])) == (3, ([], ["hello ann", "bye bob"]))
+
+    # iter folds with a pure algebra: count the instructions
+    def count_instrs(instr: T.Any) -> int:
+        match instr:
+            case Say(_, n):
+                return n + 1
+            case Ask(cont):
+                return cont("someone") + 1
+        raise TypeError(instr)
+
+    assert iter(count_instrs, fmap(_ => 0, greeter())) == 4
+
+    # iterM into Writer
+    def to_writer(instr: T.Any) -> T.Any:
+        match instr:
+            case Say(msg, nxt):
+                return W.tell([msg]) `bind` (_ => nxt)
+            case Ask(cont):
+                return cont("w")
+        raise TypeError(instr)
+
+    assert W.runWriter(iterM(to_writer, greeter())) == (1, ["hello w", "bye w"])
+
+    # retract runs a program whose instructions are actions
+    assert unIO(retract(fmap(x => x + 1, liftF(IO(() => 41))))) == 42
+
+    # hoistFree translates instructions
+    shout = hoistFree(i => Say(i.msg.upper(), i.next) if i `isinstance` Say else i, greeter())
+    assert runState(foldFree(to_state, shout), (["a", "b"], []))[1][1] == ["HELLO A", "BYE B"]
+
+
+def test_Free_structure() -> None:
+    assert resume(pure(1) `bind` (x => pure(x + 1))) == Right(2)
+    step = resume(say("hi"))
+    assert step `isinstance` Left and step.x.msg == "hi"
+    assert show(liftF(Say("x", 1))) == 'Free (Say "x" (Pure 1))'
+    assert show(Pure(3)) == "Pure 3"
+    assert Free(Say("x", Pure(1))) == liftF(Say("x", 1))
+
+
+def test_Free_is_stack_safe() -> None:
+    long = forM_(range(20000), i => say(str(i))) `bind` (_ => pure("done"))
+    result, (_, out) = runState(foldFree(to_state, long), ([], []))
+    assert result == "done" and len(out) == 20000 and out[-1] == "19999"
+
+
+def test_split_combinators() -> None:
+    assert split(oneOf(",;"), "a,b;c") == ["a", ",", "b", ";", "c"]
+    assert split(condense(oneOf(" ")), "a  b") == ["a", "  ", "b"]
+    assert split(keepDelimsL(oneOf("xyz")), "aazbxyzcxd") == ["aa", "zb", "x", "y", "zc", "xd"]
+    assert split(keepDelimsR(oneOf("xyz")), "aazbxyzcxd") == ["aaz", "bx", "y", "z", "cx", "d"]
+    assert split(onSublist("xyz"), "aazbxyzcxd") == ["aazb", "xyz", "cxd"]
+    assert split(whenElt(x => x < 0), [2, 4, -3, 6, -9, 1]) == [[2, 4], [-3], [6], [-9], [1]]
+    assert split(dropDelims(oneOf(":")), "::b:::a") == ["", "", "b", "", "", "a"]
+    assert split(condense(dropDelims(oneOf(":"))), "::b:::a") == ["", "b", "a"]
+    assert split(dropInnerBlanks(dropDelims(oneOf(":"))), "::b:::a") == ["", "b", "a"]
+    assert split(dropInitBlank(dropDelims(oneOf(":"))), ":a:") == ["a", ""]
+    assert split(dropFinalBlank(dropDelims(oneOf(":"))), ":a:") == ["", "a"]
+    assert split(dropBlanks(dropDelims(oneOf(":"))), "::b:::a::") == ["b", "a"]
+    assert split(startsWith("ab"), "abcabd") == ["abc", "abd"]
+    assert split(endsWith("."), "a.b.c") == ["a.", "b.", "c"]
+
+
+def test_split_functions() -> None:
+    assert splitOn(",", "a,b,,c") == ["a", "b", "", "c"]
+    assert splitOn("..", "a..b...c....d..") == ["a", "b", ".c", "", "d", ""]
+    assert splitOn([0], [1, 0, 2, 0, 0]) == [[1], [2], [], []]
+    assert splitOn("", "abc") == ["", "a", "b", "c"]
+    assert splitOneOf(";.,", "foo,bar;baz.glurk") == ["foo", "bar", "baz", "glurk"]
+    assert splitWhen(x => x < 0, [1, 3, -4, 5, 7, -9, 0, 2]) == [[1, 3], [5, 7], [0, 2]]
+    assert endBy(";", "foo;bar;baz;") == ["foo", "bar", "baz"]
+    assert endByOneOf(";,", "foo;bar,baz;") == ["foo", "bar", "baz"]
+    assert wordsBy(c => c == "x", "dogxxxcatxbirdxx") == ["dog", "cat", "bird"]
+    assert linesBy(c => c == "x", "dogxxxcatxbirdxx") == ["dog", "", "", "cat", "bird", ""]
+    assert chunksOf(3, "abcdefgh") == ["abc", "def", "gh"] and chunksOf(2, range(5)) == [[0, 1], [2, 3], [4]]
+    assert splitPlaces([2, 3, 4], range(1, 21)) == [[1, 2], [3, 4, 5], [6, 7, 8, 9]]
+    assert splitPlaces([4, 9], range(1, 11)) == [[1, 2, 3, 4], [5, 6, 7, 8, 9, 10]]
+    assert splitPlaces([4, 9, 3], range(1, 11)) == [[1, 2, 3, 4], [5, 6, 7, 8, 9, 10]]
+    assert splitPlacesBlanks([4, 9, 3], range(1, 11)) == [[1, 2, 3, 4], [5, 6, 7, 8, 9, 10], []]
+    assert divvy(5, 5, range(1, 21)) == [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15], [16, 17, 18, 19, 20]]
+    assert divvy(5, 2, range(1, 11)) == [[1, 2, 3, 4, 5], [3, 4, 5, 6, 7], [5, 6, 7, 8, 9]]

@@ -1,0 +1,80 @@
+"""
+Control.Monad.State.Class: the MonadState class (as in Haskell's mtl), whose
+get, put, state, modify, and gets work in any monad with a state: State,
+StateT, RWST, and any other monad transformer over one of those, into which
+they are lifted automatically (e.g. get in an ExceptT over a StateT).
+
+Instances: a static __state__(func) method, where func maps a state to a
+(result, new state) pair. Transformers without __state__ lift it with
+__lift__.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, Polymorphic, Deferred
+
+
+data StateOp(func) from Polymorphic:
+    """
+    state(func) before it knows what MonadState it's in; resolved using the
+    __state__ method, or lifted with __lift__ (see asTypeOf)
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any:
+        if example `hasattr` "__state__":
+            return example.__state__(self.func)
+        if example `hasattr` "__lift__":
+            return example.__lift__(self)
+        raise TypeError(f"no MonadState instance for {type(example).__name__}")
+
+    def __fmap__(self, func: T.Any) -> T.Any = Deferred(self, fmap$(func))
+
+    def __bind__(self, func: T.Any) -> T.Any = Deferred(self, bind$(?, func))
+
+    def __repr__(self) -> str = "<state>"
+
+
+def state(func: T.Any -> (T.Any; T.Any)) -> StateOp =
+    """
+    state :: MonadState s m => (s -> (a, s)) -> m a
+    """
+    StateOp(func)
+
+
+# get :: MonadState s m => m s
+get: StateOp = state(s => (s, s))
+
+
+def put(s: T.Any) -> StateOp =
+    """
+    put :: MonadState s m => s -> m ()
+    """
+    state(_ => ((), s))
+
+
+def modify(func: T.Any -> T.Any) -> StateOp =
+    """
+    modify :: MonadState s m => (s -> s) -> m ()
+    """
+    state(s => ((), func(s)))
+
+
+modify_ = modify
+
+
+def gets(func: T.Any -> T.Any) -> StateOp =
+    """
+    gets :: MonadState s m => (s -> a) -> m a
+    """
+    state(s => (func(s), s))
+
+
+__all__ = [
+    "StateOp",
+    "state",
+    "get",
+    "put",
+    "modify",
+    "modify_",
+    "gets",
+]

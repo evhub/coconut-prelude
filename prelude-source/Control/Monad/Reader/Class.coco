@@ -1,0 +1,80 @@
+"""
+Control.Monad.Reader.Class: the MonadReader class (as in Haskell's mtl),
+whose ask, asks, reader, and local work in any monad with an environment:
+Reader, ReaderT, RWST, plain functions, and any other monad transformer
+over one of those (ask is lifted into it automatically, and local runs
+the inner computation in the modified environment).
+
+Instances: a static __reader__(func) method, where func maps the
+environment to a result, and a __local__(self, func) method.
+Transformers without __reader__ lift it with __lift__.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, Polymorphic, Pure, Deferred
+
+
+def _is_function(x: T.Any) -> bool =
+    callable(x) and not x `isinstance` Polymorphic and not x `hasattr` "__fmap__"
+
+
+data ReaderOp(func) from Polymorphic:
+    """
+    reader(func) before it knows what MonadReader it's in; resolved using
+    the __reader__ method, or lifted with __lift__ (see asTypeOf)
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any:
+        if example `hasattr` "__reader__":
+            return example.__reader__(self.func)
+        if example `hasattr` "__lift__":
+            return example.__lift__(self)
+        if _is_function(example):
+            return self.func
+        raise TypeError(f"no MonadReader instance for {type(example).__name__}")
+
+    def __fmap__(self, func: T.Any) -> T.Any = Deferred(self, fmap$(func))
+
+    def __bind__(self, func: T.Any) -> T.Any = Deferred(self, bind$(?, func))
+
+    def __repr__(self) -> str = "<reader>"
+
+
+def reader(func: T.Any -> T.Any) -> ReaderOp =
+    """
+    reader :: MonadReader r m => (r -> a) -> m a
+    """
+    ReaderOp(func)
+
+
+# ask :: MonadReader r m => m r
+ask: ReaderOp = reader(ident)
+
+asks = reader
+
+
+def local(func: T.Any -> T.Any, m: T.Any) -> T.Any:
+    """
+    local :: MonadReader r m => (r -> r) -> m a -> m a
+    -- runs m in an environment modified by func (local is overridden by
+    --  the __local__ method)
+    """
+    if m `isinstance` Pure:
+        return m
+    if m `isinstance` Polymorphic:
+        return Deferred(m, local$(func))
+    if m `hasattr` "__local__":
+        return m.__local__(func)
+    if _is_function(m):
+        return func ..> m
+    raise TypeError(f"no MonadReader instance for {type(m).__name__}")
+
+
+__all__ = [
+    "ReaderOp",
+    "reader",
+    "ask",
+    "asks",
+    "local",
+]

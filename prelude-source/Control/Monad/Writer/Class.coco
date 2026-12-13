@@ -1,0 +1,108 @@
+"""
+Control.Monad.Writer.Class: the MonadWriter class (as in Haskell's mtl),
+whose writer, tell, listen, listens, pass_, and censor work in any monad
+with an output: Writer, WriterT, RWST, and any other monad transformer over
+one of those (tell is lifted into it automatically, and listen and pass_
+reach the inner output).
+
+Instances: a static __writer__(aw) method, where aw is a (result, output)
+pair, and __listen__(self) and __pass__(self) methods. Transformers
+without __writer__ lift it with __lift__.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, Polymorphic, Pure, Deferred, mempty
+
+
+data WriterOp(aw) from Polymorphic:
+    """
+    writer(aw) before it knows what MonadWriter it's in; resolved using the
+    __writer__ method, or lifted with __lift__ (see asTypeOf)
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any:
+        if example `hasattr` "__writer__":
+            return example.__writer__(self.aw)
+        if example `hasattr` "__lift__":
+            return example.__lift__(self)
+        raise TypeError(f"no MonadWriter instance for {type(example).__name__}")
+
+    def __fmap__(self, func: T.Any) -> T.Any = Deferred(self, fmap$(func))
+
+    def __bind__(self, func: T.Any) -> T.Any = Deferred(self, bind$(?, func))
+
+    def __repr__(self) -> str = "<writer>"
+
+
+def writer(aw: (T.Any; T.Any)) -> WriterOp =
+    """
+    writer :: MonadWriter w m => (a, w) -> m a
+    """
+    WriterOp(aw)
+
+
+def tell(w: T.Any) -> WriterOp =
+    """
+    tell :: MonadWriter w m => w -> m ()
+    """
+    writer(((), w))
+
+
+def listen(m: T.Any) -> T.Any:
+    """
+    listen :: MonadWriter w m => m a -> m (a, w)
+    -- pairs m's result with the output it produced (listen is overridden
+    --  by the __listen__ method)
+    """
+    match Pure(a) in m:
+        return Pure((a, mempty))
+    match WriterOp((x, out)) in m:
+        return WriterOp(((x, out), out))
+    if m `isinstance` Polymorphic:
+        return Deferred(m, listen)
+    if m `hasattr` "__listen__":
+        return m.__listen__()
+    raise TypeError(f"no MonadWriter instance for {type(m).__name__}")
+
+
+def pass_(m: T.Any) -> T.Any:
+    """
+    pass :: MonadWriter w m => m (a, w -> w) -> m a
+    -- m returns a result and a function, which is applied to m's output
+    --  (pass_ is overridden by the __pass__ method)
+    """
+    match Pure((a, _)) in m:
+        return Pure(a)
+    match WriterOp(((x, func), out)) in m:
+        return WriterOp((x, func(out)))
+    if m `isinstance` Polymorphic:
+        return Deferred(m, pass_)
+    if m `hasattr` "__pass__":
+        return m.__pass__()
+    raise TypeError(f"no MonadWriter instance for {type(m).__name__}")
+
+
+def listens(func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    listens :: MonadWriter w m => (w -> b) -> m a -> m (a, b)
+    """
+    fmap((def ((a, w)) => (a, func(w))), listen(m))
+
+
+def censor(func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    censor :: MonadWriter w m => (w -> w) -> m a -> m a
+    """
+    pass_(fmap(a => (a, func), m))
+
+
+__all__ = [
+    "WriterOp",
+    "writer",
+    "tell",
+    "listen",
+    "pass_",
+    "listens",
+    "censor",
+]

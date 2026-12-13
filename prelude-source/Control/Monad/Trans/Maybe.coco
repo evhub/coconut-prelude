@@ -39,6 +39,18 @@ data MaybeT(action):
     @staticmethod
     def __liftIO__(io: T.Any) -> MaybeT = MaybeT.__lift__(liftIO(io))
 
+    def __local__(self, func: T.Any) -> MaybeT =
+        from prelude.Control.Monad.Reader.Class import local
+        MaybeT(local(func, runMaybeT(self)))
+
+    def __listen__(self) -> MaybeT =
+        from prelude.Control.Monad.Writer.Class import listen
+        MaybeT(fmap((def ((ma, w)) => fmap(a => (a, w), ma)), listen(runMaybeT(self))))
+
+    def __pass__(self) -> MaybeT =
+        from prelude.Control.Monad.Writer.Class import pass_
+        MaybeT(pass_(fmap(ma => (Just(ma.x[0]), ma.x[1]) if ma `isinstance` Just else (ma, ident), runMaybeT(self))))
+
     def __repr__(self) -> str = "<MaybeT>"
 
 

@@ -38,6 +38,17 @@ data WriterT(action):
         from prelude.Control.Monad.Except import catchError
         WriterT(catchError(runWriterT(self), e => runWriterT(handler(e))))
 
+    @staticmethod
+    def __writer__(aw: (T.Any; T.Any)) -> WriterT = WriterT(pure(aw))
+
+    def __listen__(self) -> WriterT = listen(self)
+
+    def __pass__(self) -> WriterT = WriterT(fmap((def (((a, f), w)) => (a, f(w))), runWriterT(self)))
+
+    def __local__(self, func: T.Any) -> WriterT =
+        from prelude.Control.Monad.Reader.Class import local
+        WriterT(local(func, runWriterT(self)))
+
     def __repr__(self) -> str = "<WriterT>"
 
 

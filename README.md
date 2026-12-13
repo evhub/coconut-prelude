@@ -95,11 +95,14 @@ unIO(main)
 | `prelude.Data.Graph` | `buildG`, `graphFromEdges`, `dfs`, `topSort`, `scc`, `stronglyConnComp`, `reachable`, … |
 | `prelude.Data.Version` | `Version`, `showVersion`, and `parseVersion` (a `ReadP` parser) |
 | `prelude.Data.List.NonEmpty` | Non-empty lists |
+| `prelude.Data.List.Split` | The split package: `splitOn`, `splitWhen`, `chunksOf`, `wordsBy`, `linesBy`, `splitPlaces`, `divvy`, and its `Splitter` combinators (`oneOf`, `dropDelims`, `keepDelimsL`, `condense`, `dropBlanks`, …) |
 | `prelude.Control.Monad.Zip` | `mzip`, `mzipWith`, `munzip` |
 | `prelude.Control.Monad` | `when`, `unless`, `forever`, `replicateM`, `filterM`, `foldM`, `zipWithM`, `mfilter`, `liftM3`, … |
 | `prelude.Control.Monad.State`, `.Reader`, `.Writer`, `.RWS` | The standard effect monads (State, Reader, and RWS are stack-safe) |
 | `prelude.Control.Monad.Trans.State`, `.Reader`, `.Writer`, `.RWS`, `.Maybe`, `.Except`, `.Cont` | Stack-safe monad transformers (`StateT`, `ReaderT`, `WriterT`, `RWST`, `MaybeT`, `ExceptT`, `ContT`) with `lift` and `liftIO` (`Control.Monad.Trans`, `Control.Monad.IO.Class`) |
 | `prelude.Control.Monad.Cont` | The continuation monad: `callCC` for early exits, `reset`/`shift` for delimited continuations |
+| `prelude.Control.Monad.State.Class`, `.Reader.Class`, `.Writer.Class` | mtl's `MonadState`, `MonadReader`, `MonadWriter`: `get`, `put`, `modify`, `ask`, `local`, `tell`, `listen`, `censor`, … that work in any monad stack with that effect (lifted through the other transformers automatically) |
+| `prelude.Control.Monad.Free` | Free monads (the free package): `liftF`, `foldFree`, `iterM`, `iter`, `retract`, `hoistFree`, `resume` (stack-safe) |
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
 | `prelude.Control.Monad.ST`, `prelude.Data.STRef` | `runST` and local mutable references |
 | `prelude.Control.Concurrent` (`.MVar`, `.Chan`) | `forkIO`, `threadDelay`, `MVar`s, and `Chan`s on Python threads |
@@ -162,6 +165,7 @@ Give your types the dunder methods for the type classes they belong to:
 | Monad | `__bind__(self, func)`, or `__join__(self)` |
 | MonadFail | `__fail__(msg)` (static) |
 | MonadError | `__throwError__(err)` (static), `__catchError__(self, handler)` |
+| MonadState / MonadReader / MonadWriter | `__state__(func)` / `__reader__(func)`, `__local__(self, func)` / `__writer__(aw)`, `__listen__(self)`, `__pass__(self)` (the statics are lifted with `__lift__` when missing) |
 | Semigroup / Monoid | `__mappend__(self, other)` / `__mempty__()` (static) |
 | Alternative | `__empty__()` (static), `__alt__(self, other)` |
 | Foldable | `__toList__(self)` (defaults to `__iter__`) |

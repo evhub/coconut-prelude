@@ -1,0 +1,174 @@
+"""
+Control.Monad.Free: free monads (as in Haskell's free package), for
+writing a program against a functor of instructions and interpreting it
+in different ways (foldFree, iterM, iter).
+
+A free monad is Pure(x) (a finished program) or Free(fx) (an instruction
+fx whose fields hold the rest of the program). A third case, FreeBind,
+holds binds unevaluated until resume reassociates them, so long programs
+don't overflow the stack. Inspect programs with resume, which only ever
+returns Pure or Free steps, rather than by matching on them directly.
+
+The instruction type needs an __fmap__ that maps over the rest of the
+program only, e.g.
+
+    data Say(msg, next):
+        def __fmap__(self, func) = Say(self.msg, func(self.next))
+
+    data Ask(cont):
+        def __fmap__(self, func) = Ask(self.cont ..> func)
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left, Right, either
+from prelude.base.classes import \fmap, pure, bind, asTypeOf
+
+
+case data FreeMonad[A]:
+    """
+    data Free f a = Pure a | Free (f (Free f a))
+    -- the type is FreeMonad (in Coconut, a case data type's name can't
+    --  also be one of its constructors' names)
+    """
+    case Pure(x: A)
+    case Free(fx: T.Any)
+    case FreeBind(m: T.Any, cont: T.Any)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> FreeMonad[T.Any] = Pure(x)
+
+    def __fmap__(self, func: T.Any) -> FreeMonad[T.Any] = FreeBind(self, x => Pure(func(x)))
+
+    def __bind__(self, func: T.Any) -> FreeMonad[T.Any] = FreeBind(self, func)
+
+    def __showsPrec__(self, d: int) -> T.Callable[[str], str] =
+        from prelude.base.show import showsPrec
+        s => ("(" + inner + ")" if d > 10 else inner) + s where:
+            step = resume(self)
+            inner = (
+                "Free " + showsPrec(11, step.x)("") if step `isinstance` Left
+                else "Pure " + showsPrec(11, step.x)("")
+            )
+
+
+_nullFree: FreeMonad[T.Any] = Pure(None)
+
+
+def asFree(m: T.Any) -> FreeMonad[T.Any] =
+    """
+    asFree :: Free f a -> Free f a
+    -- resolves placeholders like pure(x) to Free
+    """
+    m `asTypeOf` _nullFree
+
+
+data _Conts(conts):
+    """
+    A cons list of pending continuations, kept as a single continuation
+    (so the conts list is a rope: _resume unpacks one element at a time,
+    and nothing is ever copied or nested more than one level).
+    """
+
+    def __call__(self, x: T.Any) -> FreeMonad[T.Any] = FreeBind(Pure(x), self)
+
+
+def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:
+    match m:
+        case FreeBind(inner, cont):
+            return _resume(asFree(inner), (cont, conts))
+        case Pure(x):
+            if not conts:
+                return Right(x)
+            next_cont, rest = conts
+            match _Conts(inner_conts) in next_cont:
+                return _resume(m, (inner_conts[0], (_Conts(inner_conts[1]), rest)) if inner_conts else rest)
+            return _resume(asFree(next_cont(x)), rest)
+        case Free(fx):
+            return Left(fmap(sub => FreeBind(sub, _Conts(conts)), fx) if conts else fx)
+    raise TypeError(f"not a free monad: {m!r}")
+
+
+def resume(m: T.Any) -> Either[T.Any, T.Any] =
+    """
+    resume :: Functor f => Free f a -> Either (f (Free f a)) a
+    -- the program's next step: Left(fx) for an instruction (whose fields
+    --  hold the rest of the program), or Right(x) when it has finished
+    """
+    _resume(asFree(m), ())
+
+
+def liftF(fx: T.Any) -> FreeMonad[T.Any] =
+    """
+    liftF :: Functor f => f a -> Free f a
+    -- the program that runs the single instruction fx
+    """
+    Free(fmap(Pure, fx))
+
+
+def wrap(fx: T.Any) -> FreeMonad[T.Any] =
+    """
+    wrap :: f (Free f a) -> Free f a
+    """
+    Free(fx)
+
+
+def foldFree(nat: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    foldFree :: Monad m => (forall x. f x -> m x) -> Free f a -> m a
+    -- interprets each instruction in the monad m with nat, a function
+    --  from an instruction to an action of m (stack-safe for monads
+    --  like IO and State)
+    """
+    resume(m) |> either$(fx => nat(fx) `bind` foldFree$(nat), pure)
+
+
+def iterM(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    iterM :: (Traversable f, Monad m) => (f (m a) -> m a) -> Free f a -> m a
+    -- interprets the program with an algebra whose instruction fields
+    --  hold the actions for the rest of the program
+    """
+    resume(m) |> either$(fx => alg(fmap(iterM$(alg), fx)), pure)
+
+
+def \iter(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    iter :: Functor f => (f a -> a) -> Free f a -> a
+    -- folds the program with an algebra whose instruction fields hold the
+    --  results of the rest of the program
+    """
+    resume(m) |> either$(fx => alg(fmap(iter$(alg), fx)), ident)
+
+
+def retract(m: T.Any) -> T.Any =
+    """
+    retract :: Monad f => Free f a -> f a
+    -- runs a program whose instructions are themselves actions of a monad
+    """
+    foldFree(ident, m)
+
+
+def hoistFree(nat: T.Any -> T.Any, m: T.Any) -> FreeMonad[T.Any] =
+    """
+    hoistFree :: Functor g => (forall a. f a -> g a) -> Free f b -> Free g b
+    -- translates every instruction with nat
+    """
+    resume(m) |> either$(fx => Free(fmap(hoistFree$(nat), nat(fx))), Pure)
+
+
+__all__ = [
+    "FreeMonad",
+    "Free",
+    "Pure",
+    "FreeBind",
+    "asFree",
+    "resume",
+    "liftF",
+    "wrap",
+    "foldFree",
+    "iterM",
+    "iter",
+    "retract",
+    "hoistFree",
+]

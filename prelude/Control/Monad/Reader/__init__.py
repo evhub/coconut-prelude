@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf0dfa74a
+# __coconut_hash__ = 0x69d4ef66
 
 # Compiled with Coconut version 3.3.1-post_dev3
-# This file was compiled from Reader.coco by the Coconut compiler; edit that file rather than this one.
+# This file was compiled from __init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 import os as _coconut_os
 _coconut_header_info = ('3.3.1-post_dev3', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
     if _coconut_cached__coconut__ is not None:
@@ -114,78 +114,89 @@ class Reader(_coconut.collections.namedtuple("Reader", ('action',))):  #15 (line
         return _coconut_tail_call(Reader, Bind(self, func))  #28 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #30 (line in Coconut source)
-        return "<Reader>"  #30 (line in Coconut source)
+    @staticmethod  #30 (line in Coconut source)
+    @_coconut_tco  #31 (line in Coconut source)
+    def __reader__(func: T.Any) -> Reader:  #31 (line in Coconut source)
+        return _coconut_tail_call(Reader, func)  #31 (line in Coconut source)
+
+
+    @_coconut_tco  #33 (line in Coconut source)
+    def __local__(self, func: T.Any) -> Reader:  #33 (line in Coconut source)
+        return _coconut_tail_call(local, func, self)  #33 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #35 (line in Coconut source)
+        return "<Reader>"  #35 (line in Coconut source)
 
 
 
-_nullReader: Reader = Reader(lambda _: None)  #33 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #33 (line in Coconut source)
+_nullReader: Reader = Reader(lambda _: None)  #38 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #38 (line in Coconut source)
 
 
-@_coconut_tco  #36 (line in Coconut source)
-def asReader(m: T.Any) -> Reader:  #36 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def asReader(m: T.Any) -> Reader:  #41 (line in Coconut source)
     """
     asReader :: Reader r a -> Reader r a
     -- resolves placeholders like pure(x) to Reader
-    """  #40 (line in Coconut source)
-    return _coconut_tail_call((asTypeOf), m, _nullReader)  #41 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return _coconut_tail_call((asTypeOf), m, _nullReader)  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asReader)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asReader)  #48 (line in Coconut source)
 
-def _run_step(func: T.Any, env: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #44 (line in Coconut source)
-    return (func(env), env)  #44 (line in Coconut source)
+def _run_step(func: T.Any, env: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #49 (line in Coconut source)
+    return (func(env), env)  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_step)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_step)  #51 (line in Coconut source)
 
-@_coconut_tco  #47 (line in Coconut source)
-def reader(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Reader:  #47 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def reader(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Reader:  #52 (line in Coconut source)
     """
     reader :: (r -> a) -> Reader r a
-    """  #50 (line in Coconut source)
-    return _coconut_tail_call(Reader, func)  #51 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return _coconut_tail_call(Reader, func)  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reader)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reader)  #58 (line in Coconut source)
 
-def runReader(m: Reader, env: T.Any) -> T.Any:  #54 (line in Coconut source)
+def runReader(m: Reader, env: T.Any) -> T.Any:  #59 (line in Coconut source)
     """
     runReader :: Reader r a -> r -> a
-    """  #57 (line in Coconut source)
-    return drive(asReader(m), _run_step, env, asReader)[0]  #58 (line in Coconut source)
+    """  #62 (line in Coconut source)
+    return drive(asReader(m), _run_step, env, asReader)[0]  #63 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runReader)  #: ask :: Reader r r  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runReader)  #: ask :: Reader r r  #66 (line in Coconut source)
 
-ask: Reader = Reader(lambda env: env)  #62 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #62 (line in Coconut source)
+ask: Reader = Reader(lambda env: env)  #67 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #67 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def asks(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Reader:  #65 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def asks(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Reader:  #70 (line in Coconut source)
     """
     asks :: (r -> a) -> Reader r a
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call(Reader, func)  #69 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call(Reader, func)  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #76 (line in Coconut source)
 
-@_coconut_tco  #72 (line in Coconut source)
-def local(func: _coconut.typing.Callable[[T.Any], T.Any], m: Reader) -> Reader:  #72 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def local(func: _coconut.typing.Callable[[T.Any], T.Any], m: Reader) -> Reader:  #77 (line in Coconut source)
     """
     local :: (r -> r) -> Reader r a -> Reader r a
     -- runs m in an environment modified by func
-    """  #76 (line in Coconut source)
-    return _coconut_tail_call(Reader, lambda env: runReader(m, func(env)))  #77 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call(Reader, lambda env: runReader(m, func(env)))  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #84 (line in Coconut source)
 
-withReader = local  #80 (line in Coconut source)
+withReader = local  #85 (line in Coconut source)
 
 
-__all__ = ["Reader", "asReader", "reader", "runReader", "ask", "asks", "local", "withReader"]  #83 (line in Coconut source)
+__all__ = ["Reader", "asReader", "reader", "runReader", "ask", "asks", "local", "withReader"]  #88 (line in Coconut source)

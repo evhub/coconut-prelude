@@ -24,6 +24,13 @@ data Writer(runWriter: (T.Any; T.Any)):
         a, w1 = self.runWriter
         b, w2 = asWriter(func(a)).runWriter
 
+    @staticmethod
+    def __writer__(aw: (T.Any; T.Any)) -> Writer = Writer(aw)
+
+    def __listen__(self) -> Writer = listen(self)
+
+    def __pass__(self) -> Writer = pass_(self)
+
 
 def asWriter(m: T.Any) -> Writer =
     """

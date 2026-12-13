@@ -41,10 +41,26 @@ data ExceptT(action):
 
     def __catchError__(self, handler: T.Any) -> ExceptT = catchE(self, handler)
 
+    def __local__(self, func: T.Any) -> ExceptT =
+        from prelude.Control.Monad.Reader.Class import local
+        ExceptT(local(func, runExceptT(self)))
+
+    def __listen__(self) -> ExceptT =
+        from prelude.Control.Monad.Writer.Class import listen
+        ExceptT(fmap((def ((ea, w)) => fmap(a => (a, w), ea)), listen(runExceptT(self))))
+
+    def __pass__(self) -> ExceptT =
+        from prelude.Control.Monad.Writer.Class import pass_
+        ExceptT(pass_(fmap(_pass_either, runExceptT(self))))
+
     def __repr__(self) -> str = "<ExceptT>"
 
 
 _nullExceptT: ExceptT = ExceptT(pure(Right(None)))
+
+
+def _pass_either(ea: Either[T.Any, T.Any]) -> (Either[T.Any, T.Any]; T.Any -> T.Any) =
+    (Right(ea.x[0]), ea.x[1]) if ea `isinstance` Right else (ea, ident)
 
 
 def asExceptT(m: T.Any) -> ExceptT =

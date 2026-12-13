@@ -229,3 +229,80 @@ def test_MonadError() -> None:
     assert runStateT(stateful(), 0) `asTypeOf` Right(0) == Left("stop")
     recovered = catchError(stateful() `asTypeOf` StateT(s => Right((0, s))), e => pure(e))
     assert runStateT(recovered, 0) `asTypeOf` Right(0) == Right(("stop", 0))
+
+
+def test_mtl_classes() -> None:
+    import prelude.Control.Monad.State.Class as SC
+    import prelude.Control.Monad.Reader.Class as RC
+    import prelude.Control.Monad.Writer.Class as WC
+    import prelude.Control.Monad.State as St
+    import prelude.Control.Monad.Reader as Rd
+    import prelude.Control.Monad.Writer as Wr
+    import prelude.Control.Monad.Except as E
+    import prelude.Control.Monad.Trans.RWS as RWST_
+    import prelude.Data.Functor.Identity as Id
+
+    @do
+    def counter() -> T.Any:
+        n = yield SC.get
+        yield SC.put(n + 1)
+        yield SC.modify((.*10))
+        m = yield SC.gets(str)
+        return m
+
+    # the same code runs in State, StateT, and RWST
+    assert St.runState(counter(), 1) == ("20", 20)
+    assert unIO(runStateT(counter(), 1) `asTypeOf` IO(() => None)) == ("20", 20)
+    assert (RWST_.runRWST(counter(), None, 1) `asTypeOf` Id.Identity(None)).runIdentity[:2] == ("20", 20)
+
+    # get and put are lifted through ExceptT
+    @do
+    def guarded() -> T.Any:
+        n = yield SC.get
+        yield SC.put(n * 2)
+        if n > 5:
+            yield E.throwError("too big")
+        return n
+
+    assert St.runState(runExceptT(guarded()), 2) == (Right(2), 4)
+    assert St.runState(runExceptT(guarded()), 9) == (Left("too big"), 18)
+    assert St.runState(runExceptT(E.catchError(guarded(), e => pure(len(e)))), 9) == (Right(7), 18)
+
+    # ask and local through StateT
+    @do
+    def env_and_state() -> T.Any:
+        r = yield RC.ask
+        n = yield SC.get
+        inner = yield RC.local((.+100), RC.asks(.*2))
+        yield SC.put(n + r)
+        return inner
+
+    assert Rd.runReader(runStateT(env_and_state(), 1), 5) == (210, 6)
+    assert Rd.runReader(RC.local((.+1), RC.ask), 1) == 2
+    # plain functions are Reader monads
+    assert (RC.ask `asTypeOf` (x => x))(3) == 3  # type: ignore
+    assert RC.local((.*2), (.+1))(5) == 11
+
+    # tell, listen, and censor through StateT
+    @do
+    def logged() -> T.Any:
+        n = yield SC.get
+        yield WC.tell([f"saw {n}"])
+        yield SC.put(n + 1)
+        return n
+
+    assert Wr.runWriter(runStateT(logged(), 1)) == ((1, 2), ["saw 1"])
+    assert Wr.runWriter(runStateT(WC.listen(logged()), 1)) == (((1, ["saw 1"]), 2), ["saw 1"])
+    assert Wr.runWriter(runStateT(WC.censor(ws => [w.upper() for w in ws], logged()), 1)) == ((1, 2), ["SAW 1"])
+    assert Wr.runWriter(WC.listens(len, WC.tell("abc"))) == (((), 3), "abc")
+
+    # all three in RWST
+    @do
+    def rws_prog() -> T.Any:
+        r = yield RC.ask
+        yield WC.tell([r])
+        yield SC.modify((.+r))
+        s = yield SC.get
+        return s
+
+    assert RWST_.runRWST(rws_prog(), 3, 10) `asTypeOf` Id.Identity(None) == Id.Identity((13, 13, [3]))

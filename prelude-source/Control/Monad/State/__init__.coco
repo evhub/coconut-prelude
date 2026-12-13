@@ -26,6 +26,9 @@ data State(action):
     def __bind__(self, func: T.Any) -> State =
         State(Bind(self, func))
 
+    @staticmethod
+    def __state__(func: T.Any) -> State = State(func)
+
     def __repr__(self) -> str = "<State>"
 
 
