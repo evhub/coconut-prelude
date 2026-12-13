@@ -73,7 +73,9 @@ prelude-source/
 - **Return-type polymorphism** uses placeholder values (`Pure`, `Fail`, `Mempty`, `Empty`, all subclasses of `Polymorphic`), resolved against a concrete value with `asTypeOf`.
 - **Sum types** are `case data` (generic where appropriate) so pyright checks exhaustiveness. `deriving(...)` in `util.coco` adds Ord/Enum/Bounded/Read.
 - **Effects** (`IO`, `State`, `Reader`) wrap either a primitive or a `Bind` node, and run through `trampoline.drive`, which relies on Coconut's TCO for stack safety. The monad transformers (`Control/Monad/Trans/`) also build `Bind` nodes, which their tail-recursive `_run` loops unwind; `lift(m)`/`liftIO(io)` return `Lift`/`LiftIO` placeholders resolved by the transformer they're bound into.
-- **Containers**: lists, tuples, and strs are Haskell lists (`rebuild` keeps the input's type); dicts are `Data.Map` (Functor/Foldable/Traversable over values) and frozensets are `Data.Set`. Data.Map and Data.Set functions never mutate their inputs.
+- **Containers**: lists, tuples, and strs are Haskell lists (`rebuild` keeps the input's type); any Mapping is accepted as a `Data.Map` (Functor/Foldable/Traversable over values), and Data.Map functions return Coconut `frozendict`s; frozensets are `Data.Set`.
+
+- **Back things with Coconut built-ins.** Part of the point of this project is to find out which Haskell features Coconut handles well, so use Coconut's own constructs wherever one fits (`fmap`, `lift`/`lift_apart`, `ident`/`const`/`flip`/`call`, `scan`/`iterate`/`cycle`/`unfold`/`flatten`/`cartesian_product`, `::` chaining, iterator slicing, `frozendict`, `collectby`/`mapreduce`, `thread_map`/`process_map`, `Expected`/`safe_call`, `makedata`, `ident(x, side_effect=...)`) rather than the Python standard library. When nothing fits, use plain Python and record the gap in `docs/haskell-in-coconut.md`.
 
 ### Haskell to Python Name Mappings
 

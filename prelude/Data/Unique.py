@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x838ee88
+# __coconut_hash__ = 0xabf885ec
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from Unique.coco by the Coconut compiler; edit that file rather than this one.
@@ -63,53 +63,52 @@ else:
 
 
 
-import itertools as _itertools  #5 (line in Coconut source)
-import threading as _threading  #6 (line in Coconut source)
+import threading as _threading  #5 (line in Coconut source)
 
-from prelude.base.io import IO  #8 (line in Coconut source)
-
-
-_lock = _threading.Lock()  #11 (line in Coconut source)
-_counter = _itertools.count()  #12 (line in Coconut source)
+from prelude.base.io import IO  #7 (line in Coconut source)
 
 
-class Unique(_coconut.typing.NamedTuple("Unique", [("n", 'int')])):  #15 (line in Coconut source)
+_lock = _threading.Lock()  #10 (line in Coconut source)
+_counter = (iter)(count())  #11 (line in Coconut source)
+
+
+class Unique(_coconut.typing.NamedTuple("Unique", [("n", 'int')])):  #14 (line in Coconut source)
     """
     data Unique
     -- each call to newUnique gives a new Unique, ordered by creation
-    """  #19 (line in Coconut source)
+    """  #18 (line in Coconut source)
 
 
-    __slots__ = ()  #15 (line in Coconut source)
-    _coconut_is_data = True  #15 (line in Coconut source)
-    __match_args__ = ('n',)  #15 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #15 (line in Coconut source)
-    def __eq__(self, other):  #15 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #15 (line in Coconut source)
-    def __hash__(self):  #15 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #15 (line in Coconut source)
-def _new() -> Unique:  #22 (line in Coconut source)
-    with _lock:  #23 (line in Coconut source)
-        return Unique(next(_counter))  #24 (line in Coconut source)
+    __slots__ = ()  #14 (line in Coconut source)
+    _coconut_is_data = True  #14 (line in Coconut source)
+    __match_args__ = ('n',)  #14 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #14 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #14 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #14 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #14 (line in Coconut source)
+    def __eq__(self, other):  #14 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #14 (line in Coconut source)
+    def __hash__(self):  #14 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #14 (line in Coconut source)
+def _new() -> Unique:  #21 (line in Coconut source)
+    with _lock:  #22 (line in Coconut source)
+        return Unique(next(_counter))  #23 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new)  #: newUnique :: IO Unique  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new)  #: newUnique :: IO Unique  #26 (line in Coconut source)
 
-newUnique: IO = IO(_new)  #28 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #28 (line in Coconut source)
+newUnique: IO = IO(_new)  #27 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #27 (line in Coconut source)
 
 
-def hashUnique(u: Unique) -> int:  #31 (line in Coconut source)
+def hashUnique(u: Unique) -> int:  #30 (line in Coconut source)
     """
     hashUnique :: Unique -> Int
-    """  #34 (line in Coconut source)
-    return u.n  #35 (line in Coconut source)
+    """  #33 (line in Coconut source)
+    return u.n  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hashUnique)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hashUnique)  #36 (line in Coconut source)
 
-__all__ = ["Unique", "newUnique", "hashUnique"]  #38 (line in Coconut source)
+__all__ = ["Unique", "newUnique", "hashUnique"]  #37 (line in Coconut source)

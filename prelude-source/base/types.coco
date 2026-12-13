@@ -262,7 +262,7 @@ def uncurry[A, B, C](func: (A, B) -> C) -> (A; B) -> C =
     -- uncurry a function of two arguments into a function of a pair
     --  (see also uncurried to uncurry a Haskell-style function)
     """
-    pair => func(*pair)
+    pair => pair |*> func
 
 
 def swap[A, B](pair: (A; B)) -> (B; A) =
@@ -276,28 +276,24 @@ def swap[A, B](pair: (A; B)) -> (B; A) =
 # Miscellaneous functions:
 
 
-def \id[A](x: A) -> A =
-    """
-    id :: a -> a
-    """
-    x
+#: id :: a -> a
+#: -- Coconut's ident
+\id = ident
 
 
 def dot[A, B, C](f: B -> C, g: A -> B) -> A -> C =
     """
     dot :: (b -> c) -> (a -> b) -> a -> c
     dot = (.)
+    -- Coconut's f .. g
     """
-    x => f(g(x))
+    f .. g
 
 
-def apply[A, B](func: A -> B, arg: A) -> B =
-    """
-    apply :: (a -> b) -> a -> b
-    apply = ($)
-    -- see of for application that curries like Haskell's
-    """
-    func(arg)
+#: apply :: (a -> b) -> a -> b
+#: apply = ($)
+#: -- Coconut's call; see of for application that curries like Haskell's
+apply = call
 
 
 def until[A](cond: A -> bool, func: A -> A, x: A) -> A:

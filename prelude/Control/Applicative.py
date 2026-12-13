@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb69af166
+# __coconut_hash__ = 0x44066c1
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from Applicative.coco by the Coconut compiler; edit that file rather than this one.
@@ -70,101 +70,100 @@ else:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
-import itertools as _itertools  #6 (line in Coconut source)
-from collections.abc import Sized as _Sized  #7 (line in Coconut source)
+from collections.abc import Sized as _Sized  #6 (line in Coconut source)
 
-from prelude.base.classes import fmap  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import fmapConst  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import pure  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import ap  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import liftA  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import liftA2  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import liftA3  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import seqAr  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import seqAl  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import apFlipped  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import empty  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import alt  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import optional  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.foldable import asum  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.base.newtype import Wrapper  #25 (line in Coconut source)
-from prelude.Data.Functor.Const import Const  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Data.Functor.Const import getConst  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Data.Functor.Identity import Identity  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.Functor.Identity import runIdentity  # NOQA (re-exported)  #27 (line in Coconut source)
+from prelude.base.classes import fmap  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import fmapConst  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import pure  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import ap  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import liftA  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import liftA2  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import liftA3  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import seqAr  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import seqAl  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import apFlipped  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import empty  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import alt  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import optional  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.foldable import asum  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.base.newtype import Wrapper  #24 (line in Coconut source)
+from prelude.Data.Functor.Const import Const  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Data.Functor.Const import getConst  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Data.Functor.Identity import Identity  # NOQA (re-exported)  #26 (line in Coconut source)
+from prelude.Data.Functor.Identity import runIdentity  # NOQA (re-exported)  #26 (line in Coconut source)
 
 
-class ZipList(_coconut.typing.NamedTuple("ZipList", [("getZipList", 'T.Iterable[T.Any]')]), Wrapper):  #30 (line in Coconut source)
+class ZipList(_coconut.typing.NamedTuple("ZipList", [("getZipList", 'T.Iterable[T.Any]')]), Wrapper):  #29 (line in Coconut source)
     """
     newtype ZipList a = ZipList {getZipList :: [a]}
     -- the Applicative that zips rather than taking all combinations; e.g.
     --  ZipList([f, g]) <*> ZipList([x, y]) == ZipList([f(x), g(y)]), and
     --  pure(x) is the infinite ZipList(repeat(x))
-    """  #36 (line in Coconut source)
-    __slots__ = ()  #30 (line in Coconut source)
-    _coconut_is_data = True  #30 (line in Coconut source)
-    __match_args__ = ('getZipList',)  #30 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #30 (line in Coconut source)
-    def __eq__(self, other):  #30 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
-    def __hash__(self):  #30 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #30 (line in Coconut source)
+    """  #35 (line in Coconut source)
+    __slots__ = ()  #29 (line in Coconut source)
+    _coconut_is_data = True  #29 (line in Coconut source)
+    __match_args__ = ('getZipList',)  #29 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #29 (line in Coconut source)
+    def __eq__(self, other):  #29 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #29 (line in Coconut source)
+    def __hash__(self):  #29 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #29 (line in Coconut source)
 
-    @_coconut_tco  #37 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> ZipList:  #37 (line in Coconut source)
-        return _coconut_tail_call(ZipList, _to_list_if_sized(self.getZipList, map(func, self.getZipList)))  #37 (line in Coconut source)
-
-
-    @classmethod  #41 (line in Coconut source)
-    @_coconut_tco  #42 (line in Coconut source)
-    def __pure__(cls, x: T.Any) -> ZipList:  #42 (line in Coconut source)
-        return _coconut_tail_call(ZipList, _itertools.repeat(x))  #42 (line in Coconut source)
+    @_coconut_tco  #36 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> ZipList:  #36 (line in Coconut source)
+        return _coconut_tail_call(ZipList, _to_list_if_sized(self.getZipList, map(func, self.getZipList)))  #36 (line in Coconut source)
 
 
-    @_coconut_tco  #44 (line in Coconut source)
-    def __ap__(self, other: ZipList) -> ZipList:  #44 (line in Coconut source)
-        return _coconut_tail_call(ZipList, _to_list_if_sized(self.getZipList if (isinstance)(self.getZipList, _Sized) else other.getZipList, map(lambda f, x: f(x), self.getZipList, other.getZipList)))  #45 (line in Coconut source)
+    @classmethod  #40 (line in Coconut source)
+    @_coconut_tco  #41 (line in Coconut source)
+    def __pure__(cls, x: T.Any) -> ZipList:  #41 (line in Coconut source)
+        return _coconut_tail_call(ZipList, cycle((x,)))  #41 (line in Coconut source)
 
 
-    @_coconut_tco  #52 (line in Coconut source)
-    def __mappend__(self, other: ZipList) -> ZipList:  #52 (line in Coconut source)
-        from prelude.base.classes import mappend  #53 (line in Coconut source)
-        return _coconut_tail_call(liftA2, mappend, self, other)  #54 (line in Coconut source)
+    @_coconut_tco  #43 (line in Coconut source)
+    def __ap__(self, other: ZipList) -> ZipList:  #43 (line in Coconut source)
+        return _coconut_tail_call(ZipList, _to_list_if_sized(self.getZipList if (isinstance)(self.getZipList, _Sized) else other.getZipList, map(lambda f, x: f(x), self.getZipList, other.getZipList)))  #44 (line in Coconut source)
 
 
-    def __alt__(self, other: ZipList) -> ZipList:  #56 (line in Coconut source)
-        _coconut_where_xs_0 = list(self.getZipList)  #57 (line in Coconut source)
-
-        return ZipList(_coconut_where_xs_0 + list(_coconut_iter_getitem(other.getZipList, _coconut.slice(len(_coconut_where_xs_0), None))))  #56 (line in Coconut source)
-
-
-    @staticmethod  #59 (line in Coconut source)
-    @_coconut_tco  #60 (line in Coconut source)
-    def __empty__() -> ZipList:  #60 (line in Coconut source)
-        return _coconut_tail_call(ZipList, [])  #60 (line in Coconut source)
+    @_coconut_tco  #51 (line in Coconut source)
+    def __mappend__(self, other: ZipList) -> ZipList:  #51 (line in Coconut source)
+        from prelude.base.classes import mappend  #52 (line in Coconut source)
+        return _coconut_tail_call(liftA2, mappend, self, other)  #53 (line in Coconut source)
 
 
-    def __toList__(self) -> T.Iterable[T.Any]:  #62 (line in Coconut source)
-        return self.getZipList  #62 (line in Coconut source)
+    def __alt__(self, other: ZipList) -> ZipList:  #55 (line in Coconut source)
+        _coconut_where_xs_0 = list(self.getZipList)  #56 (line in Coconut source)
+
+        return ZipList(_coconut_where_xs_0 + list(_coconut_iter_getitem(other.getZipList, _coconut.slice(len(_coconut_where_xs_0), None))))  #55 (line in Coconut source)
 
 
-    @_coconut_tco  #64 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #64 (line in Coconut source)
-        from prelude.base.foldable import traverse  #65 (line in Coconut source)
-        return _coconut_tail_call(fmap, ZipList, traverse(func, list(self.getZipList)))  #66 (line in Coconut source)
+    @staticmethod  #58 (line in Coconut source)
+    @_coconut_tco  #59 (line in Coconut source)
+    def __empty__() -> ZipList:  #59 (line in Coconut source)
+        return _coconut_tail_call(ZipList, [])  #59 (line in Coconut source)
+
+
+    def __toList__(self) -> T.Iterable[T.Any]:  #61 (line in Coconut source)
+        return self.getZipList  #61 (line in Coconut source)
+
+
+    @_coconut_tco  #63 (line in Coconut source)
+    def __traverse__(self, func: T.Any) -> T.Any:  #63 (line in Coconut source)
+        from prelude.base.foldable import traverse  #64 (line in Coconut source)
+        return _coconut_tail_call(fmap, ZipList, traverse(func, list(self.getZipList)))  #65 (line in Coconut source)
 
 
 
-def _to_list_if_sized(example: T.Iterable[T.Any], items: T.Iterable[T.Any]) -> T.Iterable[T.Any]:  #69 (line in Coconut source)
-    return list(items) if (isinstance)(example, _Sized) else items  #70 (line in Coconut source)
+def _to_list_if_sized(example: T.Iterable[T.Any], items: T.Iterable[T.Any]) -> T.Iterable[T.Any]:  #68 (line in Coconut source)
+    return list(items) if (isinstance)(example, _Sized) else items  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_to_list_if_sized)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_to_list_if_sized)  #71 (line in Coconut source)
 
-getZipList = ((lambda _coconut_obj: _coconut_obj.getZipList) if TYPE_CHECKING else _coconut.operator.attrgetter("getZipList"))  #73 (line in Coconut source)
+getZipList = ((lambda _coconut_obj: _coconut_obj.getZipList) if TYPE_CHECKING else _coconut.operator.attrgetter("getZipList"))  #72 (line in Coconut source)
 
 
-__all__ = ["fmap", "fmapConst", "pure", "ap", "liftA", "liftA2", "liftA3", "seqAr", "seqAl", "apFlipped", "empty", "alt", "optional", "asum", "Const", "getConst", "Identity", "runIdentity", "ZipList", "getZipList"]  #76 (line in Coconut source)
+__all__ = ["fmap", "fmapConst", "pure", "ap", "liftA", "liftA2", "liftA3", "seqAr", "seqAl", "apFlipped", "empty", "alt", "optional", "asum", "Const", "getConst", "Identity", "runIdentity", "ZipList", "getZipList"]  #75 (line in Coconut source)

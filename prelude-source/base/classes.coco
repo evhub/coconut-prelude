@@ -94,10 +94,26 @@ def _no_instance(cls_name: str, example: T.Any) -> T.NoReturn:
     raise TypeError("no " + cls_name + " instance for " + repr(_type_of(example)))
 
 
+def is_expected(x: T.Any) -> bool =
+    """
+    Whether x is a Coconut Expected. Each separately compiled Coconut package
+    has its own Expected class, so this recognizes any of them by interface.
+    """
+    x `isinstance` Expected or (
+        type(x).__name__ == "Expected"
+        and x `hasattr` "and_then"
+        and x `hasattr` "result_or_else"
+    )
+
+
 def pure_as(x: T.Any, example: T.Any) -> T.Any:
     """Implementation of pure(x) at the type of example."""
     if example `hasattr` "__pure__":
         return example.__pure__(x)
+    if is_expected(example):
+        return type(example)(x)
+    if example is Expected:
+        return Expected(x)
     if _is_function(example) and not example `isinstance` type:
         return const(x)
     if example `isinstance` _Iterable or _type_of(example) `issubclass` _Iterable:
@@ -109,6 +125,10 @@ def fail_as(msg: str, example: T.Any) -> T.Any:
     """Implementation of fail(msg) at the type of example."""
     if example `hasattr` "__fail__":
         return example.__fail__(msg)
+    if is_expected(example):
+        return type(example)(error=ValueError(msg))
+    if example is Expected:
+        return Expected(error=ValueError(msg))
     if example `isinstance` _Iterable or _type_of(example) `issubclass` _Iterable:
         return rebuild(example, ())
     raise ValueError(msg)
@@ -498,6 +518,8 @@ def _bind(m: T.Any, func: T.Any) -> T.Any:
         return m.__bind__(resolving_func)
     if m `hasattr` "__join__":
         return _builtin_fmap(resolving_func, m).__join__()
+    if is_expected(m):
+        return m.and_then(resolving_func)
     if _is_function(m):
         return r => func(m(r))(r)
     if m `isinstance` _Iterator:

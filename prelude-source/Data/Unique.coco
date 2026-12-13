@@ -2,14 +2,13 @@
 Data.Unique: unique, ordered identifiers.
 """
 
-import itertools as _itertools
 import threading as _threading
 
 from prelude.base.io import IO
 
 
 _lock = _threading.Lock()
-_counter = _itertools.count()
+_counter = count() |> iter
 
 
 data Unique(n: int):

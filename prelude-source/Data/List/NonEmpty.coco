@@ -187,8 +187,9 @@ def groupWith[A](key: A -> T.Any, xs: T.Iterable[A]) -> T.List[NonEmpty[A]] =
 def groupAllWith[A](key: A -> T.Any, xs: T.Iterable[A]) -> T.List[NonEmpty[A]] =
     """
     groupAllWith :: Ord b => (a -> b) -> [a] -> [NonEmpty a]
+    -- Coconut's collectby, in key order
     """
-    groupWith(key, sorted(xs, key=key))
+    [fromList(members) for _, members in sorted(collectby(key, xs).items(), key=.[0])]
 
 
 def \zip[A, B](ne1: NonEmpty[A], ne2: NonEmpty[B]) -> NonEmpty[(A; B)] =

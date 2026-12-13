@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc26b5ad5
+# __coconut_hash__ = 0xe89fdeef
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from Timeout.coco by the Coconut compiler; edit that file rather than this one.
@@ -70,41 +70,38 @@ else:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
-import concurrent.futures as _futures  #6 (line in Coconut source)
 
-from prelude.base.types import Just  #8 (line in Coconut source)
-from prelude.base.types import nothing  #8 (line in Coconut source)
-from prelude.base.io import IO  #9 (line in Coconut source)
-from prelude.base.io import unIO  #9 (line in Coconut source)
-
-
-@_coconut_tco  #12 (line in Coconut source)
-def _timeout(microseconds: int, io: T.Any) -> T.Any:  #12 (line in Coconut source)
-    if microseconds < 0:  #13 (line in Coconut source)
-        return _coconut_tail_call(Just, unIO(io))  #14 (line in Coconut source)
-    executor = _futures.ThreadPoolExecutor(max_workers=1)  #15 (line in Coconut source)
-    future = executor.submit(unIO, io)  #16 (line in Coconut source)
-    try:  #17 (line in Coconut source)
-        return Just(future.result(timeout=microseconds / 10**6))  #18 (line in Coconut source)
-    except _futures.TimeoutError:  #19 (line in Coconut source)
-        return nothing  #20 (line in Coconut source)
-    finally:  #21 (line in Coconut source)
-        executor.shutdown(wait=False)  #22 (line in Coconut source)
+from prelude.base.types import Just  #7 (line in Coconut source)
+from prelude.base.types import nothing  #7 (line in Coconut source)
+from prelude.base.types import Left  #7 (line in Coconut source)
+from prelude.base.io import IO  #8 (line in Coconut source)
+from prelude.base.io import unIO  #8 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_timeout)  #24 (line in Coconut source)
+@_coconut_tco  #11 (line in Coconut source)
+def _timeout(microseconds: int, io: T.Any) -> T.Any:  #11 (line in Coconut source)
+    from prelude.Control.Concurrent import threadDelay  #12 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import race  #13 (line in Coconut source)
+    if microseconds < 0:  #14 (line in Coconut source)
+        return _coconut_tail_call(Just, unIO(io))  #15 (line in Coconut source)
+    return _coconut_tail_call(((lambda e: nothing if (isinstance)(e, Left) else Just(e.x))), unIO(race(threadDelay(microseconds), io)))  #16 (line in Coconut source)
 
-@_coconut_tco  #25 (line in Coconut source)
-def timeout(microseconds: int, io: T.Any) -> IO:  #25 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_timeout)  #18 (line in Coconut source)
+
+@_coconut_tco  #19 (line in Coconut source)
+def timeout(microseconds: int, io: T.Any) -> IO:  #19 (line in Coconut source)
     """
     timeout :: Int -> IO a -> IO (Maybe a)
     -- Just(result) if io finishes within the time limit (or the limit is
-    --  negative), else Nothing. Python can't interrupt a thread, so an
-    --  action that times out keeps running in the background.
-    """  #31 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _timeout(microseconds, io))  #32 (line in Coconut source)
+    --  negative), else Nothing. Like Haskell's, this races io against a
+    --  delay (see Control.Concurrent.Async.race); Python can't cancel a
+    --  thread, though, so an action that times out keeps running in the
+    --  background.
+    """  #27 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: _timeout(microseconds, io))  #28 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeout)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeout)  #30 (line in Coconut source)
 
-__all__ = ["timeout",]  #35 (line in Coconut source)
+__all__ = ["timeout",]  #31 (line in Coconut source)

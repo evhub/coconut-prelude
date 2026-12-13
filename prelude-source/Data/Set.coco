@@ -140,7 +140,7 @@ def cartesianProduct(s1: T.AbstractSet[A], s2: T.AbstractSet[B]) -> T.FrozenSet[
     """
     cartesianProduct :: Set a -> Set b -> Set (a, b)
     """
-    frozenset(_itertools.product(s1, s2))
+    cartesian_product(s1, s2) |> frozenset
 
 
 def powerSet(s: T.AbstractSet[A]) -> T.FrozenSet[T.FrozenSet[A]] =

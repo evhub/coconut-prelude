@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x605c90c9
+# __coconut_hash__ = 0xd64d7a61
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from Exception.coco by the Coconut compiler; edit that file rather than this one.
@@ -87,376 +87,295 @@ from prelude.base.io import unIO  # NOQA (re-exported)  #14 (line in Coconut sou
 from prelude.base.io import IOError  # NOQA (re-exported)  #14 (line in Coconut source)
 from prelude.base.io import ioError  # NOQA (re-exported)  #14 (line in Coconut source)
 from prelude.base.io import userError  # NOQA (re-exported)  #14 (line in Coconut source)
+from prelude.base.classes import fmap  #15 (line in Coconut source)
+from prelude.Data.Either import fromExpected  #16 (line in Coconut source)
 
 
-SomeException = Exception  #17 (line in Coconut source)
-IOException = OSError  #18 (line in Coconut source)
-ArithException = ArithmeticError  #19 (line in Coconut source)
-ArrayException = IndexError  #20 (line in Coconut source)
-AssertionFailed = AssertionError  #21 (line in Coconut source)
+SomeException = Exception  #19 (line in Coconut source)
+IOException = OSError  #20 (line in Coconut source)
+ArithException = ArithmeticError  #21 (line in Coconut source)
+ArrayException = IndexError  #22 (line in Coconut source)
+AssertionFailed = AssertionError  #23 (line in Coconut source)
 
 
-def _handled_type(handler: T.Callable[..., T.Any]) -> T.Any:  #24 (line in Coconut source)
-    """The exception type(s) a handler catches, from its first parameter's annotation."""  #25 (line in Coconut source)
-    try:  #26 (line in Coconut source)
-        params = (tuple)(_inspect.signature(handler).parameters)  #27 (line in Coconut source)
-        hints = T.get_type_hints(handler)  #28 (line in Coconut source)
-    except Exception:  #29 (line in Coconut source)
-        return Exception  #30 (line in Coconut source)
-    if not params or params[0] not in hints:  #31 (line in Coconut source)
+def _handled_type(handler: T.Callable[..., T.Any]) -> T.Any:  #26 (line in Coconut source)
+    """The exception type(s) a handler catches, from its first parameter's annotation."""  #27 (line in Coconut source)
+    try:  #28 (line in Coconut source)
+        params = (tuple)(_inspect.signature(handler).parameters)  #29 (line in Coconut source)
+        hints = T.get_type_hints(handler)  #30 (line in Coconut source)
+    except Exception:  #31 (line in Coconut source)
         return Exception  #32 (line in Coconut source)
-    ann = hints[params[0]]  #33 (line in Coconut source)
-    args = T.get_args(ann)  #34 (line in Coconut source)
-    return args if args and all(((isinstance)(a, type) and (issubclass)(a, BaseException) for a in args)) else ann  #35 (line in Coconut source)
+    if not params or params[0] not in hints:  #33 (line in Coconut source)
+        return Exception  #34 (line in Coconut source)
+    ann = hints[params[0]]  #35 (line in Coconut source)
+    args = T.get_args(ann)  #36 (line in Coconut source)
+    return args if args and all(((isinstance)(a, type) and (issubclass)(a, BaseException) for a in args)) else ann  #37 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_handled_type)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_handled_type)  #39 (line in Coconut source)
 
-def throw(exc: BaseException) -> T.NoReturn:  #38 (line in Coconut source)
+def throw(exc: BaseException) -> T.NoReturn:  #40 (line in Coconut source)
     """
     throw :: Exception e => e -> a
-    """  #41 (line in Coconut source)
-    raise exc  #42 (line in Coconut source)
+    """  #43 (line in Coconut source)
+    raise exc  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(throw)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(throw)  #46 (line in Coconut source)
 
-@_coconut_tco  #45 (line in Coconut source)
-def throwIO(exc: BaseException) -> IO:  #45 (line in Coconut source)
+@_coconut_tco  #47 (line in Coconut source)
+def throwIO(exc: BaseException) -> IO:  #47 (line in Coconut source)
     """
     throwIO :: Exception e => e -> IO a
-    """  #48 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: throw(exc))  #49 (line in Coconut source)
+    """  #50 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: throw(exc))  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwIO)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwIO)  #53 (line in Coconut source)
 
-@_coconut_tco  #52 (line in Coconut source)
-def evaluate(x: T.Any) -> IO:  #52 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def evaluate(x: T.Any) -> IO:  #54 (line in Coconut source)
     """
     evaluate :: a -> IO a
     -- since Python is strict, x is already evaluated; if x is a
     --  zero-argument function, evaluate calls it when the action is run
-    """  #57 (line in Coconut source)
-    return _coconut_tail_call(IO, x if callable(x) else lambda: x)  #58 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    return _coconut_tail_call(IO, x if callable(x) else lambda: x)  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(evaluate)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(evaluate)  #62 (line in Coconut source)
 
-@_coconut_tco  #61 (line in Coconut source)
-def catch(action: T.Any, handler: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #61 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
+def catch(action: T.Any, handler: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #63 (line in Coconut source)
     """
     catch :: Exception e => IO a -> (e -> IO a) -> IO a
-    """  #64 (line in Coconut source)
-    exc_type = _handled_type(handler)  #65 (line in Coconut source)
-
-    @_coconut_tco  #67 (line in Coconut source)
-    def run() -> T.Any:  #67 (line in Coconut source)
-        try:  #68 (line in Coconut source)
-            return unIO(action)  #69 (line in Coconut source)
-        except exc_type as err:  #70 (line in Coconut source)
-            return _coconut_tail_call(unIO, handler(err))  #71 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"T": lambda: T})  #72 (line in Coconut source)
-
-    return _coconut_tail_call(IO, run)  #73 (line in Coconut source)
+    -- catches the exception type that handler's parameter is annotated with
+    --  (any Exception if it isn't)
+    """  #68 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: safe_call(unIO, action).handle(_handled_type(handler), _coconut_base_compose(handler, (unIO, 0, False))).unwrap())  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(catch)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(catch)  #71 (line in Coconut source)
 
-@_coconut_tco  #76 (line in Coconut source)
-def handle(handler: _coconut.typing.Callable[[T.Any], T.Any], action: T.Any) -> IO:  #76 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def handle(handler: _coconut.typing.Callable[[T.Any], T.Any], action: T.Any) -> IO:  #72 (line in Coconut source)
     """
     handle :: Exception e => (e -> IO a) -> IO a -> IO a
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call(catch, action, handler)  #80 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call(catch, action, handler)  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(handle)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(handle)  #78 (line in Coconut source)
 
-@_coconut_tco  #83 (line in Coconut source)
-def catchJust(pred: _coconut.typing.Callable[[T.Any], T.Any], action: T.Any, handler: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #83 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def _catch_just(pred: _coconut.typing.Callable[[T.Any], T.Any], action: T.Any, handler: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #79 (line in Coconut source)
+    result = safe_call(unIO, action)  #80 (line in Coconut source)
+    if result:  #81 (line in Coconut source)
+        return result.result  #82 (line in Coconut source)
+    _coconut_match_to_0 = pred(result.error)  #83 (line in Coconut source)
+    _coconut_match_check_0 = False  #83 (line in Coconut source)
+    if TYPE_CHECKING:  #83 (line in Coconut source)
+        b = _coconut_sentinel  #83 (line in Coconut source)
+    _coconut_match_temp_1 = Just  #83 (line in Coconut source)
+    _coconut_match_temp_0 = _coconut.getattr(_coconut_match_temp_1, "_coconut_is_data", False) or _coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_1)  #83 (line in Coconut source)
+    _coconut_match_check_0 = True  #83 (line in Coconut source)
+    if _coconut_match_check_0:  #83 (line in Coconut source)
+        _coconut_match_check_0 = False  #83 (line in Coconut source)
+        if not _coconut_match_check_0 and not TYPE_CHECKING:  #83 (line in Coconut source)
+            _coconut_match_set_name_b = _coconut_sentinel  #83 (line in Coconut source)
+            if (_coconut_match_temp_0) and (_coconut.isinstance(_coconut_match_to_0, Just)) and (_coconut.len(_coconut_match_to_0) >= 1):  #83 (line in Coconut source)
+                _coconut_match_set_name_b = _coconut_match_to_0[0]  #83 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut.len(_coconut_match_to_0) <= _coconut.max(1, _coconut.len(_coconut.getattr(_coconut_match_to_0, "__match_args__"))) and _coconut.all(i in _coconut.getattr(_coconut_match_to_0, "_coconut_data_defaults", {}) and _coconut_match_to_0[i] == _coconut.getattr(_coconut_match_to_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_match_to_0, "__match_args__")))) if _coconut.hasattr(_coconut_match_to_0, "__match_args__") else _coconut.len(_coconut_match_to_0) == 1  #83 (line in Coconut source)
+                if _coconut_match_temp_2:  #83 (line in Coconut source)
+                    _coconut_match_check_0 = True  #83 (line in Coconut source)
+            if _coconut_match_check_0:  #83 (line in Coconut source)
+                if _coconut_match_set_name_b is not _coconut_sentinel:  #83 (line in Coconut source)
+                    b = _coconut_match_set_name_b  #83 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #83 (line in Coconut source)
+            if (not _coconut_match_temp_0) and (_coconut.isinstance(_coconut_match_to_0, Just)):  #83 (line in Coconut source)
+                _coconut_match_check_0 = True  #83 (line in Coconut source)
+            if _coconut_match_check_0:  #83 (line in Coconut source)
+                _coconut_match_check_0 = False  #83 (line in Coconut source)
+                if not _coconut_match_check_0 and not TYPE_CHECKING:  #83 (line in Coconut source)
+                    _coconut_match_set_name_b = _coconut_sentinel  #83 (line in Coconut source)
+                    if _coconut_type(_coconut_match_to_0) in _coconut_self_match_types:  #83 (line in Coconut source)
+                        _coconut_match_set_name_b = _coconut_match_to_0  #83 (line in Coconut source)
+                        _coconut_match_check_0 = True  #83 (line in Coconut source)
+                    if _coconut_match_check_0:  #83 (line in Coconut source)
+                        if _coconut_match_set_name_b is not _coconut_sentinel:  #83 (line in Coconut source)
+                            b = _coconut_match_set_name_b  #83 (line in Coconut source)
+
+                if not _coconut_match_check_0:  #83 (line in Coconut source)
+                    _coconut_match_set_name_b = _coconut_sentinel  #83 (line in Coconut source)
+                    if not _coconut_type(_coconut_match_to_0) in _coconut_self_match_types:  #83 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut.getattr(Just, '__match_args__', ())  # type: _coconut.typing.Any  #83 (line in Coconut source)
+                        if not _coconut.isinstance(_coconut_match_temp_3, _coconut.tuple):  #83 (line in Coconut source)
+                            raise _coconut.TypeError("Just.__match_args__ must be a tuple")  #83 (line in Coconut source)
+                        if _coconut.len(_coconut_match_temp_3) < 1:  #83 (line in Coconut source)
+                            raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Just' only supports %s)" % (_coconut.len(_coconut_match_temp_3),))  #83 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut.getattr(_coconut_match_to_0, _coconut_match_temp_3[0], _coconut_sentinel)  #83 (line in Coconut source)
+                        if _coconut_match_temp_4 is not _coconut_sentinel:  #83 (line in Coconut source)
+                            _coconut_match_set_name_b = _coconut_match_temp_4  #83 (line in Coconut source)
+                            _coconut_match_check_0 = True  #83 (line in Coconut source)
+                    if _coconut_match_check_0:  #83 (line in Coconut source)
+                        if _coconut_match_set_name_b is not _coconut_sentinel:  #83 (line in Coconut source)
+                            b = _coconut_match_set_name_b  #83 (line in Coconut source)
+
+
+
+
+    if _coconut_match_check_0:  #83 (line in Coconut source)
+        return _coconut_tail_call(unIO, handler(b))  #84 (line in Coconut source)
+    return _coconut_tail_call(result.unwrap)  #85 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_catch_just)  #87 (line in Coconut source)
+
+@_coconut_tco  #88 (line in Coconut source)
+def catchJust(pred: _coconut.typing.Callable[[T.Any], T.Any], action: T.Any, handler: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #88 (line in Coconut source)
     """
     catchJust :: Exception e => (e -> Maybe b) -> IO a -> (b -> IO a) -> IO a
-    """  #86 (line in Coconut source)
-
-    @_coconut_tco  #88 (line in Coconut source)
-    def run() -> T.Any:  #88 (line in Coconut source)
-        try:  #89 (line in Coconut source)
-            return unIO(action)  #90 (line in Coconut source)
-        except Exception as err:  #91 (line in Coconut source)
-            _coconut_match_to_0 = pred(err)  #92 (line in Coconut source)
-            _coconut_match_check_0 = False  #92 (line in Coconut source)
-            if TYPE_CHECKING:  #92 (line in Coconut source)
-                b = _coconut_sentinel  #92 (line in Coconut source)
-            _coconut_match_temp_1 = Just  #92 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut.getattr(_coconut_match_temp_1, "_coconut_is_data", False) or _coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_1)  #92 (line in Coconut source)
-            _coconut_match_check_0 = True  #92 (line in Coconut source)
-            if _coconut_match_check_0:  #92 (line in Coconut source)
-                _coconut_match_check_0 = False  #92 (line in Coconut source)
-                if not _coconut_match_check_0 and not TYPE_CHECKING:  #92 (line in Coconut source)
-                    _coconut_match_set_name_b = _coconut_sentinel  #92 (line in Coconut source)
-                    if (_coconut_match_temp_0) and (_coconut.isinstance(_coconut_match_to_0, Just)) and (_coconut.len(_coconut_match_to_0) >= 1):  #92 (line in Coconut source)
-                        _coconut_match_set_name_b = _coconut_match_to_0[0]  #92 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut.len(_coconut_match_to_0) <= _coconut.max(1, _coconut.len(_coconut.getattr(_coconut_match_to_0, "__match_args__"))) and _coconut.all(i in _coconut.getattr(_coconut_match_to_0, "_coconut_data_defaults", {}) and _coconut_match_to_0[i] == _coconut.getattr(_coconut_match_to_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_match_to_0, "__match_args__")))) if _coconut.hasattr(_coconut_match_to_0, "__match_args__") else _coconut.len(_coconut_match_to_0) == 1  #92 (line in Coconut source)
-                        if _coconut_match_temp_2:  #92 (line in Coconut source)
-                            _coconut_match_check_0 = True  #92 (line in Coconut source)
-                    if _coconut_match_check_0:  #92 (line in Coconut source)
-                        if _coconut_match_set_name_b is not _coconut_sentinel:  #92 (line in Coconut source)
-                            b = _coconut_match_set_name_b  #92 (line in Coconut source)
-
-                if not _coconut_match_check_0:  #92 (line in Coconut source)
-                    if (not _coconut_match_temp_0) and (_coconut.isinstance(_coconut_match_to_0, Just)):  #92 (line in Coconut source)
-                        _coconut_match_check_0 = True  #92 (line in Coconut source)
-                    if _coconut_match_check_0:  #92 (line in Coconut source)
-                        _coconut_match_check_0 = False  #92 (line in Coconut source)
-                        if not _coconut_match_check_0 and not TYPE_CHECKING:  #92 (line in Coconut source)
-                            _coconut_match_set_name_b = _coconut_sentinel  #92 (line in Coconut source)
-                            if _coconut_type(_coconut_match_to_0) in _coconut_self_match_types:  #92 (line in Coconut source)
-                                _coconut_match_set_name_b = _coconut_match_to_0  #92 (line in Coconut source)
-                                _coconut_match_check_0 = True  #92 (line in Coconut source)
-                            if _coconut_match_check_0:  #92 (line in Coconut source)
-                                if _coconut_match_set_name_b is not _coconut_sentinel:  #92 (line in Coconut source)
-                                    b = _coconut_match_set_name_b  #92 (line in Coconut source)
-
-                        if not _coconut_match_check_0:  #92 (line in Coconut source)
-                            _coconut_match_set_name_b = _coconut_sentinel  #92 (line in Coconut source)
-                            if not _coconut_type(_coconut_match_to_0) in _coconut_self_match_types:  #92 (line in Coconut source)
-                                _coconut_match_temp_3 = _coconut.getattr(Just, '__match_args__', ())  # type: _coconut.typing.Any  #92 (line in Coconut source)
-                                if not _coconut.isinstance(_coconut_match_temp_3, _coconut.tuple):  #92 (line in Coconut source)
-                                    raise _coconut.TypeError("Just.__match_args__ must be a tuple")  #92 (line in Coconut source)
-                                if _coconut.len(_coconut_match_temp_3) < 1:  #92 (line in Coconut source)
-                                    raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Just' only supports %s)" % (_coconut.len(_coconut_match_temp_3),))  #92 (line in Coconut source)
-                                _coconut_match_temp_4 = _coconut.getattr(_coconut_match_to_0, _coconut_match_temp_3[0], _coconut_sentinel)  #92 (line in Coconut source)
-                                if _coconut_match_temp_4 is not _coconut_sentinel:  #92 (line in Coconut source)
-                                    _coconut_match_set_name_b = _coconut_match_temp_4  #92 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #92 (line in Coconut source)
-                            if _coconut_match_check_0:  #92 (line in Coconut source)
-                                if _coconut_match_set_name_b is not _coconut_sentinel:  #92 (line in Coconut source)
-                                    b = _coconut_match_set_name_b  #92 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: _catch_just(pred, action, handler))  #92 (line in Coconut source)
 
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchJust)  #94 (line in Coconut source)
 
-
-            if _coconut_match_check_0:  #92 (line in Coconut source)
-                return _coconut_tail_call(unIO, handler(b))  #93 (line in Coconut source)
-            raise  #94 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"T": lambda: T})  #95 (line in Coconut source)
-
-    return _coconut_tail_call(IO, run)  #96 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchJust)  #98 (line in Coconut source)
-
-@_coconut_tco  #99 (line in Coconut source)
-def handleJust(pred: _coconut.typing.Callable[[T.Any], T.Any], handler: _coconut.typing.Callable[[T.Any], T.Any], action: T.Any) -> IO:  #99 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def handleJust(pred: _coconut.typing.Callable[[T.Any], T.Any], handler: _coconut.typing.Callable[[T.Any], T.Any], action: T.Any) -> IO:  #95 (line in Coconut source)
     """
     handleJust :: Exception e => (e -> Maybe b) -> (b -> IO a) -> IO a -> IO a
-    """  #102 (line in Coconut source)
-    return _coconut_tail_call(catchJust, pred, action, handler)  #103 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call(catchJust, pred, action, handler)  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleJust)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleJust)  #101 (line in Coconut source)
 
-@_coconut_tco  #106 (line in Coconut source)
-def try_(action: T.Any, exc_type: T.Any=Exception) -> IO:  #106 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def try_(action: T.Any, exc_type: T.Any=Exception) -> IO:  #102 (line in Coconut source)
     """
     try :: Exception e => IO a -> IO (Either e a)
-    -- catches exceptions of type exc_type (by default, any Exception)
-    """  #110 (line in Coconut source)
-
-    @_coconut_tco  #112 (line in Coconut source)
-    def run() -> T.Any:  #112 (line in Coconut source)
-        try:  #113 (line in Coconut source)
-            return Right(unIO(action))  #114 (line in Coconut source)
-        except exc_type as err:  #115 (line in Coconut source)
-            return _coconut_tail_call(Left, err)  #116 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"T": lambda: T})  #117 (line in Coconut source)
-
-    return _coconut_tail_call(IO, run)  #118 (line in Coconut source)
+    -- catches exceptions of type exc_type (by default, any Exception); this
+    --  is Coconut's safe_call, with the Expected it returns as an Either
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: (fromExpected)(safe_call(unIO, action).expect_error(exc_type)))  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(try_)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(try_)  #110 (line in Coconut source)
 
-@_coconut_tco  #121 (line in Coconut source)
-def tryJust(pred: _coconut.typing.Callable[[T.Any], T.Any], action: T.Any) -> IO:  #121 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
+def tryJust(pred: _coconut.typing.Callable[[T.Any], T.Any], action: T.Any) -> IO:  #111 (line in Coconut source)
     """
     tryJust :: Exception e => (e -> Maybe b) -> IO a -> IO (Either b a)
-    """  #124 (line in Coconut source)
-
-    @_coconut_tco  #126 (line in Coconut source)
-    def run() -> T.Any:  #126 (line in Coconut source)
-        try:  #127 (line in Coconut source)
-            return Right(unIO(action))  #128 (line in Coconut source)
-        except Exception as err:  #129 (line in Coconut source)
-            _coconut_match_to_1 = pred(err)  #130 (line in Coconut source)
-            _coconut_match_check_1 = False  #130 (line in Coconut source)
-            if TYPE_CHECKING:  #130 (line in Coconut source)
-                b = _coconut_sentinel  #130 (line in Coconut source)
-            _coconut_match_temp_6 = Just  #130 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut.getattr(_coconut_match_temp_6, "_coconut_is_data", False) or _coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_6)  #130 (line in Coconut source)
-            _coconut_match_check_1 = True  #130 (line in Coconut source)
-            if _coconut_match_check_1:  #130 (line in Coconut source)
-                _coconut_match_check_1 = False  #130 (line in Coconut source)
-                if not _coconut_match_check_1 and not TYPE_CHECKING:  #130 (line in Coconut source)
-                    _coconut_match_set_name_b = _coconut_sentinel  #130 (line in Coconut source)
-                    if (_coconut_match_temp_5) and (_coconut.isinstance(_coconut_match_to_1, Just)) and (_coconut.len(_coconut_match_to_1) >= 1):  #130 (line in Coconut source)
-                        _coconut_match_set_name_b = _coconut_match_to_1[0]  #130 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut.len(_coconut_match_to_1) <= _coconut.max(1, _coconut.len(_coconut.getattr(_coconut_match_to_1, "__match_args__"))) and _coconut.all(i in _coconut.getattr(_coconut_match_to_1, "_coconut_data_defaults", {}) and _coconut_match_to_1[i] == _coconut.getattr(_coconut_match_to_1, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_match_to_1, "__match_args__")))) if _coconut.hasattr(_coconut_match_to_1, "__match_args__") else _coconut.len(_coconut_match_to_1) == 1  #130 (line in Coconut source)
-                        if _coconut_match_temp_7:  #130 (line in Coconut source)
-                            _coconut_match_check_1 = True  #130 (line in Coconut source)
-                    if _coconut_match_check_1:  #130 (line in Coconut source)
-                        if _coconut_match_set_name_b is not _coconut_sentinel:  #130 (line in Coconut source)
-                            b = _coconut_match_set_name_b  #130 (line in Coconut source)
-
-                if not _coconut_match_check_1:  #130 (line in Coconut source)
-                    if (not _coconut_match_temp_5) and (_coconut.isinstance(_coconut_match_to_1, Just)):  #130 (line in Coconut source)
-                        _coconut_match_check_1 = True  #130 (line in Coconut source)
-                    if _coconut_match_check_1:  #130 (line in Coconut source)
-                        _coconut_match_check_1 = False  #130 (line in Coconut source)
-                        if not _coconut_match_check_1 and not TYPE_CHECKING:  #130 (line in Coconut source)
-                            _coconut_match_set_name_b = _coconut_sentinel  #130 (line in Coconut source)
-                            if _coconut_type(_coconut_match_to_1) in _coconut_self_match_types:  #130 (line in Coconut source)
-                                _coconut_match_set_name_b = _coconut_match_to_1  #130 (line in Coconut source)
-                                _coconut_match_check_1 = True  #130 (line in Coconut source)
-                            if _coconut_match_check_1:  #130 (line in Coconut source)
-                                if _coconut_match_set_name_b is not _coconut_sentinel:  #130 (line in Coconut source)
-                                    b = _coconut_match_set_name_b  #130 (line in Coconut source)
-
-                        if not _coconut_match_check_1:  #130 (line in Coconut source)
-                            _coconut_match_set_name_b = _coconut_sentinel  #130 (line in Coconut source)
-                            if not _coconut_type(_coconut_match_to_1) in _coconut_self_match_types:  #130 (line in Coconut source)
-                                _coconut_match_temp_8 = _coconut.getattr(Just, '__match_args__', ())  # type: _coconut.typing.Any  #130 (line in Coconut source)
-                                if not _coconut.isinstance(_coconut_match_temp_8, _coconut.tuple):  #130 (line in Coconut source)
-                                    raise _coconut.TypeError("Just.__match_args__ must be a tuple")  #130 (line in Coconut source)
-                                if _coconut.len(_coconut_match_temp_8) < 1:  #130 (line in Coconut source)
-                                    raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Just' only supports %s)" % (_coconut.len(_coconut_match_temp_8),))  #130 (line in Coconut source)
-                                _coconut_match_temp_9 = _coconut.getattr(_coconut_match_to_1, _coconut_match_temp_8[0], _coconut_sentinel)  #130 (line in Coconut source)
-                                if _coconut_match_temp_9 is not _coconut_sentinel:  #130 (line in Coconut source)
-                                    _coconut_match_set_name_b = _coconut_match_temp_9  #130 (line in Coconut source)
-                                    _coconut_match_check_1 = True  #130 (line in Coconut source)
-                            if _coconut_match_check_1:  #130 (line in Coconut source)
-                                if _coconut_match_set_name_b is not _coconut_sentinel:  #130 (line in Coconut source)
-                                    b = _coconut_match_set_name_b  #130 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: _catch_just(lambda e: fmap(Left, pred(e)), fmap(Right, action), lambda x: IO(lambda: x)))  #115 (line in Coconut source)
 
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryJust)  #117 (line in Coconut source)
 
-
-            if _coconut_match_check_1:  #130 (line in Coconut source)
-                return _coconut_tail_call(Left, b)  #131 (line in Coconut source)
-            raise  #132 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"T": lambda: T})  #133 (line in Coconut source)
-
-    return _coconut_tail_call(IO, run)  #134 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryJust)  #136 (line in Coconut source)
-
-@_coconut_tco  #137 (line in Coconut source)
-def bracket(acquire: T.Any, release: _coconut.typing.Callable[[T.Any], T.Any], use: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #137 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
+def bracket(acquire: T.Any, release: _coconut.typing.Callable[[T.Any], T.Any], use: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #118 (line in Coconut source)
     """
     bracket :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
     -- e.g. bracket(openFile(path, ReadMode), hClose, hGetContents)
-    """  #141 (line in Coconut source)
+    """  #122 (line in Coconut source)
 
-    def run() -> T.Any:  #143 (line in Coconut source)
-        resource = unIO(acquire)  #144 (line in Coconut source)
-        try:  #145 (line in Coconut source)
-            return unIO(use(resource))  #146 (line in Coconut source)
-        finally:  #147 (line in Coconut source)
-            unIO(release(resource))  #148 (line in Coconut source)
+    def run() -> T.Any:  #124 (line in Coconut source)
+        resource = unIO(acquire)  #125 (line in Coconut source)
+        try:  #126 (line in Coconut source)
+            return unIO(use(resource))  #127 (line in Coconut source)
+        finally:  #128 (line in Coconut source)
+            unIO(release(resource))  #129 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"T": lambda: T})  #149 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"T": lambda: T})  #130 (line in Coconut source)
 
-    return _coconut_tail_call(IO, run)  #150 (line in Coconut source)
+    return _coconut_tail_call(IO, run)  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracket)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracket)  #133 (line in Coconut source)
 
-@_coconut_tco  #153 (line in Coconut source)
-def bracket_(before: T.Any, after: T.Any, action: T.Any) -> IO:  #153 (line in Coconut source)
+@_coconut_tco  #134 (line in Coconut source)
+def bracket_(before: T.Any, after: T.Any, action: T.Any) -> IO:  #134 (line in Coconut source)
     """
     bracket_ :: IO a -> IO b -> IO c -> IO c
-    """  #156 (line in Coconut source)
-    return _coconut_tail_call(bracket, before, lambda _: after, lambda _: action)  #157 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    return _coconut_tail_call(bracket, before, lambda _: after, lambda _: action)  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracket_)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracket_)  #140 (line in Coconut source)
 
-@_coconut_tco  #160 (line in Coconut source)
-def bracketOnError(acquire: T.Any, release: _coconut.typing.Callable[[T.Any], T.Any], use: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #160 (line in Coconut source)
+@_coconut_tco  #141 (line in Coconut source)
+def bracketOnError(acquire: T.Any, release: _coconut.typing.Callable[[T.Any], T.Any], use: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #141 (line in Coconut source)
     """
     bracketOnError :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
     -- like bracket, but only runs release if use raises an exception
-    """  #164 (line in Coconut source)
+    """  #145 (line in Coconut source)
 
-    def run() -> T.Any:  #166 (line in Coconut source)
-        resource = unIO(acquire)  #167 (line in Coconut source)
-        try:  #168 (line in Coconut source)
-            return unIO(use(resource))  #169 (line in Coconut source)
-        except BaseException:  #170 (line in Coconut source)
-            unIO(release(resource))  #171 (line in Coconut source)
-            raise  #172 (line in Coconut source)
+    def run() -> T.Any:  #147 (line in Coconut source)
+        resource = unIO(acquire)  #148 (line in Coconut source)
+        try:  #149 (line in Coconut source)
+            return unIO(use(resource))  #150 (line in Coconut source)
+        except BaseException:  #151 (line in Coconut source)
+            unIO(release(resource))  #152 (line in Coconut source)
+            raise  #153 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"T": lambda: T})  #173 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"T": lambda: T})  #154 (line in Coconut source)
 
-    return _coconut_tail_call(IO, run)  #174 (line in Coconut source)
+    return _coconut_tail_call(IO, run)  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracketOnError)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracketOnError)  #157 (line in Coconut source)
 
-@_coconut_tco  #177 (line in Coconut source)
-def finally_(action: T.Any, finalizer: T.Any) -> IO:  #177 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def finally_(action: T.Any, finalizer: T.Any) -> IO:  #158 (line in Coconut source)
     """
     finally :: IO a -> IO b -> IO a
-    """  #180 (line in Coconut source)
+    """  #161 (line in Coconut source)
 
-    def run() -> T.Any:  #182 (line in Coconut source)
-        try:  #183 (line in Coconut source)
-            return unIO(action)  #184 (line in Coconut source)
-        finally:  #185 (line in Coconut source)
-            unIO(finalizer)  #186 (line in Coconut source)
+    def run() -> T.Any:  #163 (line in Coconut source)
+        try:  #164 (line in Coconut source)
+            return unIO(action)  #165 (line in Coconut source)
+        finally:  #166 (line in Coconut source)
+            unIO(finalizer)  #167 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"T": lambda: T})  #187 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"T": lambda: T})  #168 (line in Coconut source)
 
-    return _coconut_tail_call(IO, run)  #188 (line in Coconut source)
+    return _coconut_tail_call(IO, run)  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(finally_)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(finally_)  #171 (line in Coconut source)
 
-@_coconut_tco  #191 (line in Coconut source)
-def onException(action: T.Any, handler: T.Any) -> IO:  #191 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
+def onException(action: T.Any, handler: T.Any) -> IO:  #172 (line in Coconut source)
     """
     onException :: IO a -> IO b -> IO a
     -- runs handler and re-raises if action raises an exception
-    """  #195 (line in Coconut source)
+    """  #176 (line in Coconut source)
 
-    def run() -> T.Any:  #197 (line in Coconut source)
-        try:  #198 (line in Coconut source)
-            return unIO(action)  #199 (line in Coconut source)
-        except BaseException:  #200 (line in Coconut source)
-            unIO(handler)  #201 (line in Coconut source)
-            raise  #202 (line in Coconut source)
+    def run() -> T.Any:  #178 (line in Coconut source)
+        try:  #179 (line in Coconut source)
+            return unIO(action)  #180 (line in Coconut source)
+        except BaseException:  #181 (line in Coconut source)
+            unIO(handler)  #182 (line in Coconut source)
+            raise  #183 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"T": lambda: T})  #203 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"T": lambda: T})  #184 (line in Coconut source)
 
-    return _coconut_tail_call(IO, run)  #204 (line in Coconut source)
+    return _coconut_tail_call(IO, run)  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(onException)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(onException)  #187 (line in Coconut source)
 
-def assert_(cond: bool, x: T.Any) -> T.Any:  #207 (line in Coconut source)
+def assert_(cond: bool, x: T.Any) -> T.Any:  #188 (line in Coconut source)
     """
     assert :: Bool -> a -> a
-    """  #210 (line in Coconut source)
-    if not cond:  #211 (line in Coconut source)
-        raise AssertionError("Assertion failed")  #212 (line in Coconut source)
-    return x  #213 (line in Coconut source)
+    """  #191 (line in Coconut source)
+    if not cond:  #192 (line in Coconut source)
+        raise AssertionError("Assertion failed")  #193 (line in Coconut source)
+    return x  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assert_)  #215 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assert_)  #196 (line in Coconut source)
 
-__all__ = ["SomeException", "IOException", "ArithException", "ArrayException", "AssertionFailed", "ErrorCall", "IOError", "ioError", "userError", "throw", "throwIO", "evaluate", "catch", "handle", "catchJust", "handleJust", "try_", "tryJust", "bracket", "bracket_", "bracketOnError", "finally_", "onException", "assert_"]  #216 (line in Coconut source)
+__all__ = ["SomeException", "IOException", "ArithException", "ArrayException", "AssertionFailed", "ErrorCall", "IOError", "ioError", "userError", "throw", "throwIO", "evaluate", "catch", "handle", "catchJust", "handleJust", "try_", "tryJust", "bracket", "bracket_", "bracketOnError", "finally_", "onException", "assert_"]  #197 (line in Coconut source)

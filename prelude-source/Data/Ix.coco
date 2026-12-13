@@ -4,7 +4,6 @@ Bools, Orderings, other Enum types, and tuples of them.
 """
 
 import typing as T
-import itertools as _itertools
 import math as _math
 
 from prelude.base.enum import enumFromTo, fromEnum
@@ -18,7 +17,7 @@ def range_(bounds: (T.Any; T.Any)) -> T.List[T.Any]:
     """
     lo, hi = bounds
     if lo `isinstance` tuple:
-        return [tuple(ix) for ix in _itertools.product(*(range_((l, h)) for l, h in zip(lo, hi)))]
+        return cartesian_product(*(range_((l, h)) for l, h in zip(lo, hi))) |> list
     return list(enumFromTo(lo, hi))
 
 

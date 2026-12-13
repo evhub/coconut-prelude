@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9777a6f1
+# __coconut_hash__ = 0xac1c13f1
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from Ix.coco by the Coconut compiler; edit that file rather than this one.
@@ -71,68 +71,67 @@ else:  #6 (line in Coconut source)
         T = _coconut.typing  #6 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
-import itertools as _itertools  #7 (line in Coconut source)
-import math as _math  #8 (line in Coconut source)
+import math as _math  #7 (line in Coconut source)
 
-from prelude.base.enum import enumFromTo  #10 (line in Coconut source)
-from prelude.base.enum import fromEnum  #10 (line in Coconut source)
+from prelude.base.enum import enumFromTo  #9 (line in Coconut source)
+from prelude.base.enum import fromEnum  #9 (line in Coconut source)
 
 
-@_coconut_tco  #13 (line in Coconut source)
-def range_(bounds: (_coconut.typing.Tuple[T.Any, T.Any])) -> T.List[T.Any]:  #13 (line in Coconut source)
+@_coconut_tco  #12 (line in Coconut source)
+def range_(bounds: (_coconut.typing.Tuple[T.Any, T.Any])) -> T.List[T.Any]:  #12 (line in Coconut source)
     """
     range :: Ix a => (a, a) -> [a]
     -- all the indices between the bounds, in order (tuples vary their
     --  last component fastest)
-    """  #18 (line in Coconut source)
-    lo, hi = bounds  #19 (line in Coconut source)
-    if (isinstance)(lo, tuple):  #20 (line in Coconut source)
-        return [tuple(ix) for ix in _itertools.product(*(range_((l, h)) for l, h in zip(lo, hi)))]  #21 (line in Coconut source)
-    return _coconut_tail_call(list, enumFromTo(lo, hi))  #22 (line in Coconut source)
+    """  #17 (line in Coconut source)
+    lo, hi = bounds  #18 (line in Coconut source)
+    if (isinstance)(lo, tuple):  #19 (line in Coconut source)
+        return _coconut_tail_call((list), cartesian_product(*(range_((l, h)) for l, h in zip(lo, hi))))  #20 (line in Coconut source)
+    return _coconut_tail_call(list, enumFromTo(lo, hi))  #21 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(range_)  #24 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(range_)  #23 (line in Coconut source)
 
-def inRange(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), ix: T.Any) -> bool:  #25 (line in Coconut source)
+def inRange(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), ix: T.Any) -> bool:  #24 (line in Coconut source)
     """
     inRange :: Ix a => (a, a) -> a -> Bool
-    """  #28 (line in Coconut source)
-    lo, hi = bounds  #29 (line in Coconut source)
-    if (isinstance)(lo, tuple):  #30 (line in Coconut source)
-        return len(ix) == len(lo) and all((inRange((l, h), i) for l, h, i in zip(lo, hi, ix)))  #31 (line in Coconut source)
-    return fromEnum(lo) <= fromEnum(ix) <= fromEnum(hi)  #32 (line in Coconut source)
+    """  #27 (line in Coconut source)
+    lo, hi = bounds  #28 (line in Coconut source)
+    if (isinstance)(lo, tuple):  #29 (line in Coconut source)
+        return len(ix) == len(lo) and all((inRange((l, h), i) for l, h, i in zip(lo, hi, ix)))  #30 (line in Coconut source)
+    return fromEnum(lo) <= fromEnum(ix) <= fromEnum(hi)  #31 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inRange)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inRange)  #33 (line in Coconut source)
 
-@_coconut_tco  #35 (line in Coconut source)
-def rangeSize(bounds: (_coconut.typing.Tuple[T.Any, T.Any])) -> int:  #35 (line in Coconut source)
+@_coconut_tco  #34 (line in Coconut source)
+def rangeSize(bounds: (_coconut.typing.Tuple[T.Any, T.Any])) -> int:  #34 (line in Coconut source)
     """
     rangeSize :: Ix a => (a, a) -> Int
-    """  #38 (line in Coconut source)
-    lo, hi = bounds  #39 (line in Coconut source)
-    if (isinstance)(lo, tuple):  #40 (line in Coconut source)
-        return _coconut_tail_call(_math.prod, (rangeSize((l, h)) for l, h in zip(lo, hi)))  #41 (line in Coconut source)
-    return _coconut_tail_call(max, 0, fromEnum(hi) - fromEnum(lo) + 1)  #42 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    lo, hi = bounds  #38 (line in Coconut source)
+    if (isinstance)(lo, tuple):  #39 (line in Coconut source)
+        return _coconut_tail_call(_math.prod, (rangeSize((l, h)) for l, h in zip(lo, hi)))  #40 (line in Coconut source)
+    return _coconut_tail_call(max, 0, fromEnum(hi) - fromEnum(lo) + 1)  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rangeSize)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rangeSize)  #43 (line in Coconut source)
 
-@_coconut_tco  #45 (line in Coconut source)
-def index(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), ix: T.Any) -> int:  #45 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def index(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), ix: T.Any) -> int:  #44 (line in Coconut source)
     """
     index :: Ix a => (a, a) -> a -> Int
     -- the position of ix in range(bounds); raises IndexError if ix is out
     --  of range
-    """  #50 (line in Coconut source)
-    if not inRange(bounds, ix):  #51 (line in Coconut source)
-        raise IndexError("Ix.index: index {_coconut_format_0!r} out of range {_coconut_format_1!r}".format(_coconut_format_0=(ix), _coconut_format_1=(bounds)))  #52 (line in Coconut source)
-    lo, hi = bounds  #53 (line in Coconut source)
-    if (isinstance)(lo, tuple):  #54 (line in Coconut source)
-        return _coconut_tail_call(reduce, lambda acc, lhi: acc * rangeSize((lhi[0], lhi[1])) + index((lhi[0], lhi[1]), lhi[2]), zip(lo, hi, ix), 0)  #55 (line in Coconut source)
-    return fromEnum(ix) - fromEnum(lo)  #60 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    if not inRange(bounds, ix):  #50 (line in Coconut source)
+        raise IndexError("Ix.index: index {_coconut_format_0!r} out of range {_coconut_format_1!r}".format(_coconut_format_0=(ix), _coconut_format_1=(bounds)))  #51 (line in Coconut source)
+    lo, hi = bounds  #52 (line in Coconut source)
+    if (isinstance)(lo, tuple):  #53 (line in Coconut source)
+        return _coconut_tail_call(reduce, lambda acc, lhi: acc * rangeSize((lhi[0], lhi[1])) + index((lhi[0], lhi[1]), lhi[2]), zip(lo, hi, ix), 0)  #54 (line in Coconut source)
+    return fromEnum(ix) - fromEnum(lo)  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #61 (line in Coconut source)
 
-__all__ = ["range_", "inRange", "rangeSize", "index"]  #63 (line in Coconut source)
+__all__ = ["range_", "inRange", "rangeSize", "index"]  #62 (line in Coconut source)

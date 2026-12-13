@@ -1,0 +1,90 @@
+"""
+Control.Parallel.Strategies (from the parallel package): deterministic
+parallelism.
+
+A Strategy here is a map-like function, (func, iterable) -> iterable,
+that decides how to evaluate func over the iterable: rseq evaluates in
+order (Coconut's map), rpar in a thread pool (Coconut's thread_map,
+which runs CPU-bound code in parallel on free-threaded Python), and
+rparProcesses in a process pool (Coconut's process_map, for CPU-bound
+work; func and the items must be pickleable). Haskell's strategies
+describe how to evaluate an already-built lazy structure, which has no
+equivalent under strict evaluation, so these strategies instead say how
+to map a function.
+"""
+
+import typing as T
+
+from prelude.base.classes import rebuild
+
+
+Strategy = T.Callable[[T.Callable[[T.Any], T.Any], T.Iterable[T.Any]], T.Iterable[T.Any]]
+
+
+#: rseq :: Strategy a
+#: -- evaluate sequentially
+rseq: Strategy = map
+
+#: rpar :: Strategy a
+#: -- evaluate in parallel, in threads
+rpar: Strategy = thread_map
+
+#: rparProcesses :: Strategy a
+#: -- evaluate in parallel, in processes
+rparProcesses: Strategy = process_map
+
+#: r0 :: Strategy a
+#: -- (strict Python always evaluates, so this is rseq)
+r0: Strategy = rseq
+rdeepseq: Strategy = rseq
+
+
+def parListChunk(n: int, strategy: Strategy) -> Strategy =
+    """
+    parListChunk :: Int -> Strategy a -> Strategy [a]
+    -- like strategy, but handing items to workers n at a time
+    """
+    (func, xs) => T.cast(T.Any, strategy)$(chunksize=n)(func, xs) if strategy in (rpar, rparProcesses) else strategy(func, xs)
+
+
+def parList(strategy: Strategy) -> Strategy =
+    """
+    parList :: Strategy a -> Strategy [a]
+    """
+    strategy
+
+
+def parMap(strategy: Strategy, func: T.Any -> T.Any, xs: T.Iterable[T.Any]) -> T.Any =
+    """
+    parMap :: Strategy b -> (a -> b) -> [a] -> [b]
+    -- e.g. parMap(rpar, expensive, xs); the result has the type of xs
+    """
+    rebuild(xs, strategy(func, xs))
+
+
+def using(xs: T.Iterable[T.Any], strategy: Strategy) -> T.Any =
+    """
+    using :: a -> Strategy a -> a
+    -- evaluates (the items of) xs with strategy; e.g. using(map(f, xs), rpar)
+    --  runs f over xs in parallel (Coconut's map objects remember their
+    --  function and inputs, which is what using takes apart)
+    """
+    rebuild(xs, strategy(xs.func, *xs.iters)) if xs `isinstance` map else rebuild(xs, strategy(ident, xs))  # type: ignore
+
+
+withStrategy = (strategy, xs) => using(xs, strategy)
+
+
+__all__ = [
+    "Strategy",
+    "rseq",
+    "rpar",
+    "rparProcesses",
+    "r0",
+    "rdeepseq",
+    "parListChunk",
+    "parList",
+    "parMap",
+    "using",
+    "withStrategy",
+]

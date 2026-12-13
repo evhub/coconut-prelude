@@ -14,13 +14,12 @@ def _emit(msg: str) -> None:
     _sys.stderr.flush()
 
 
-def trace[A](msg: str, x: A) -> A:
+def trace[A](msg: str, x: A) -> A =
     """
     trace :: String -> a -> a
-    -- prints msg to stderr and returns x
+    -- prints msg to stderr and returns x (Coconut's ident with a side effect)
     """
-    _emit(msg)
-    return x
+    ident(x, side_effect=_ => _emit(msg))
 
 
 def traceShow[A](obj: T.Any, x: A) -> A =
@@ -41,21 +40,21 @@ def traceShowId[A](x: A) -> A =
     """
     traceShowId :: Show a => a -> a
     """
-    trace(show(x), x)
+    ident(x, side_effect=show ..> _emit)
 
 
 def traceWith[A](func: A -> str, x: A) -> A =
     """
     traceWith :: (a -> String) -> a -> a
     """
-    trace(func(x), x)
+    ident(x, side_effect=func ..> _emit)
 
 
 def traceShowWith[A](func: A -> T.Any, x: A) -> A =
     """
     traceShowWith :: Show b => (a -> b) -> a -> a
     """
-    trace(show(func(x)), x)
+    ident(x, side_effect=func ..> show ..> _emit)
 
 
 def traceM(msg: str) -> T.Any =

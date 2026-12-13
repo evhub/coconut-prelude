@@ -11,10 +11,6 @@ functions that rebuild a String from a String return a str.
 import typing as T
 import builtins as _builtins
 from functools import cmp_to_key as _cmp_to_key
-from itertools import (
-    zip_longest as _zip_longest,
-    repeat as _repeat,
-)
 
 
 from prelude.base.types import (
@@ -223,7 +219,7 @@ def transpose[A](xss: A$[]$[]) -> A[][] =
     transpose :: [[a]] -> [[a]]
     -- rows may have different lengths, as in Haskell
     """
-    _zip_longest(*xss, fillvalue=_missing) |> map$(row => [x for x in row if x is not _missing]) |> list  # type: ignore
+    zip_longest(*xss, fillvalue=_missing) |> map$(row => [x for x in row if x is not _missing]) |> list  # type: ignore
 
 
 _missing = object()
@@ -334,8 +330,9 @@ iterate_ = iterate
 def repeat[A](x: A) -> A$[] =
     """
     repeat :: a -> [a]
+    -- Coconut's cycle of a single item (lazy, indexable, and reiterable)
     """
-    _repeat(x)
+    cycle((x,))
 
 
 def replicate[A](n: int, x: A) -> A[] =

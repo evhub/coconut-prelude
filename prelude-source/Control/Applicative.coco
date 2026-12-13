@@ -3,7 +3,6 @@ Control.Applicative: the Applicative and Alternative classes, and ZipList.
 """
 
 import typing as T
-import itertools as _itertools
 from collections.abc import Sized as _Sized
 
 from prelude.base.classes import (
@@ -39,7 +38,7 @@ data ZipList(getZipList: T.Iterable[T.Any]) from Wrapper:
     )
 
     @classmethod
-    def __pure__(cls, x: T.Any) -> ZipList = ZipList(_itertools.repeat(x))
+    def __pure__(cls, x: T.Any) -> ZipList = ZipList(cycle((x,)))
 
     def __ap__(self, other: ZipList) -> ZipList =
         ZipList(

@@ -1,0 +1,163 @@
+"""
+Control.Concurrent.Async (from the async package): running IO actions
+concurrently and waiting for their results.
+
+Everything here is built on Coconut's thread_map, which runs a function
+over an iterable in a thread pool. Results come back in order, and an
+exception in any action is re-raised when its result is collected, as in
+Haskell. One difference: Python threads can't be cancelled, so the loser
+of race keeps running in the background (its result is discarded).
+Coconut has no way to start an action without waiting for it, so async
+and wait aren't provided; use forkIO with an MVar instead.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping
+
+from prelude.base.types import Left, Right
+from prelude.base.classes import rebuild, \fmap
+from prelude.base.foldable import toList
+from prelude.base.io import IO, unIO
+from prelude.base.newtype import Wrapper
+
+
+def _run_all(actions: T.Iterable[T.Any]) -> T.Tuple[T.Any, ...] =
+    thread_map(unIO, actions) |> tuple
+
+
+def _map_concurrently(func: T.Any -> T.Any, xs: T.Any) -> T.Any:
+    if xs `isinstance` _Mapping:
+        return fd{k: v for k, v in zip(xs.keys(), _run_all(xs.values() |> map$(func)))}
+    results = _run_all(toList(xs) |> map$(func))
+    if xs `hasattr` "__traverse__":
+        # rebuild a general Traversable by traversing it with a supply of results
+        from prelude.Control.Monad.State import evalState, state
+        return evalState(xs.__traverse__(_ => state(def ((r, *rs)) => (r, rs))), results)
+    return rebuild(xs, results)
+
+
+def mapConcurrently(func: T.Any -> T.Any, xs: T.Any) -> IO =
+    """
+    mapConcurrently :: Traversable t => (a -> IO b) -> t a -> IO (t b)
+    -- runs func(x) for every x at once, and collects the results in the
+    --  shape of xs
+    """
+    IO(() => _map_concurrently(func, xs))
+
+
+def mapConcurrently_(func: T.Any -> T.Any, xs: T.Iterable[T.Any]) -> IO =
+    """
+    mapConcurrently_ :: Foldable f => (a -> IO b) -> f a -> IO ()
+    """
+    IO(() => _run_all(toList(xs) |> map$(func)) and ())
+
+
+def forConcurrently(xs: T.Any, func: T.Any -> T.Any) -> IO =
+    """
+    forConcurrently :: Traversable t => t a -> (a -> IO b) -> IO (t b)
+    """
+    mapConcurrently(func, xs)
+
+
+def forConcurrently_(xs: T.Iterable[T.Any], func: T.Any -> T.Any) -> IO =
+    """
+    forConcurrently_ :: Foldable f => f a -> (a -> IO b) -> IO ()
+    """
+    mapConcurrently_(func, xs)
+
+
+def replicateConcurrently(n: int, action: T.Any) -> IO =
+    """
+    replicateConcurrently :: Int -> IO a -> IO [a]
+    """
+    IO(() => _run_all((action,) * max(n, 0)) |> list)
+
+
+def replicateConcurrently_(n: int, action: T.Any) -> IO =
+    """
+    replicateConcurrently_ :: Int -> IO a -> IO ()
+    """
+    IO(() => _run_all((action,) * max(n, 0)) and ())
+
+
+def concurrently(a: T.Any, b: T.Any) -> IO =
+    """
+    concurrently :: IO a -> IO b -> IO (a, b)
+    """
+    IO(() => _run_all((a, b)))
+
+
+def concurrently_(a: T.Any, b: T.Any) -> IO =
+    """
+    concurrently_ :: IO a -> IO b -> IO ()
+    """
+    IO(() => _run_all((a, b)) and ())
+
+
+def _race(a: T.Any, b: T.Any) -> T.Any:
+    tagged = (fmap(Left, a), fmap(Right, b))
+    with thread_map.multiple_sequential_calls(max_workers=2):
+        return (
+            thread_map(unIO, tagged, ordered=False, stream=True)
+            |> iter
+            |> next
+        )
+
+
+def race(a: T.Any, b: T.Any) -> IO =
+    """
+    race :: IO a -> IO b -> IO (Either a b)
+    -- runs a and b at once, and returns Left(result of a) or
+    --  Right(result of b), whichever finishes first (the other keeps
+    --  running in the background, since Python can't cancel threads)
+    """
+    IO(() => _race(a, b))
+
+
+def race_(a: T.Any, b: T.Any) -> IO =
+    """
+    race_ :: IO a -> IO b -> IO ()
+    """
+    IO(() => _race(a, b) and ())
+
+
+data Concurrently(runConcurrently) from Wrapper:
+    """
+    newtype Concurrently a = Concurrently {runConcurrently :: IO a}
+    -- an Applicative whose (<*>) runs both sides concurrently, and an
+    --  Alternative whose (<|>) races them, so that e.g.
+    --  traverse(Concurrently ..> ..., xs) runs everything at once
+    """
+    def __fmap__(self, func: T.Any) -> Concurrently = Concurrently(fmap(func, self.runConcurrently))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Concurrently = Concurrently(IO(() => x))
+
+    def __ap__(self, other: Concurrently) -> Concurrently =
+        Concurrently(concurrently(self.runConcurrently, other.runConcurrently) |> fmap$(def ((f, x)) => f(x)))
+
+    def __alt__(self, other: Concurrently) -> Concurrently =
+        Concurrently(race(self.runConcurrently, other.runConcurrently) |> fmap$(.x))
+
+    def __mappend__(self, other: Concurrently) -> Concurrently =
+        from prelude.base.classes import mappend
+        Concurrently(concurrently(self.runConcurrently, other.runConcurrently) |> fmap$(def ((x, y)) => mappend(x, y)))
+
+
+runConcurrently = .runConcurrently
+
+
+__all__ = [
+    "mapConcurrently",
+    "mapConcurrently_",
+    "forConcurrently",
+    "forConcurrently_",
+    "replicateConcurrently",
+    "replicateConcurrently_",
+    "concurrently",
+    "concurrently_",
+    "race",
+    "race_",
+    "Concurrently",
+    "runConcurrently",
+]

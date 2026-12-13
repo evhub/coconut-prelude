@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9ec39031
+# __coconut_hash__ = 0x43281e8e
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from Set.coco by the Coconut compiler; edit that file rather than this one.
@@ -256,7 +256,7 @@ def cartesianProduct(s1: T.AbstractSet[A], s2: T.AbstractSet[B]) -> T.FrozenSet[
     """
     cartesianProduct :: Set a -> Set b -> Set (a, b)
     """  #142 (line in Coconut source)
-    return _coconut_tail_call(frozenset, _itertools.product(s1, s2))  #143 (line in Coconut source)
+    return _coconut_tail_call((frozenset), cartesian_product(s1, s2))  #143 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(cartesianProduct)  #145 (line in Coconut source)

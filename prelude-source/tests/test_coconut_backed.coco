@@ -1,0 +1,116 @@
+"""Tests for the parts of the prelude backed directly by Coconut built-ins
+(thread_map concurrency, frozendict maps, Expected, lift/lift_apart)."""
+
+import time
+
+from prelude.base.types import Just, nothing, Left, Right
+from prelude.base.classes import bind, pure, \fmap, seqM
+from prelude.base.foldable import traverse
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import (
+    mapConcurrently,
+    mapConcurrently_,
+    forConcurrently,
+    replicateConcurrently,
+    concurrently,
+    race,
+    Concurrently,
+    runConcurrently,
+)
+from prelude.Control.Parallel.Strategies import parMap, rpar, rseq, using, parListChunk
+from prelude.Control.Exception import try_, catch, tryJust
+from prelude.Control.Arrow import split, fanout
+from prelude.Data.Either import fromExpected, toExpected, tryEither
+from prelude.Data.List.NonEmpty import NonEmpty, groupAllWith
+import prelude.Data.Map as M
+import prelude.Data.Set as S
+from prelude import operator <|>
+
+
+def _slow(n: int) -> IO = threadDelay(n * 5 * 10**4) `seqM` IO(() => n)
+
+
+def test_map_concurrently_runs_at_once() -> None:
+    start = time.time()
+    assert unIO(mapConcurrently(_slow, [3, 1, 2])) == [3, 1, 2]
+    assert time.time() - start < 0.25
+    assert unIO(mapConcurrently(_slow, (1, 2))) == (1, 2)
+    assert unIO(mapConcurrently(_slow, {"a": 1, "b": 2})) == {"a": 1, "b": 2}
+    assert unIO(mapConcurrently(_slow, Just(1))) == Just(1)
+    assert unIO(forConcurrently(NonEmpty(1, [2]), _slow)) == NonEmpty(1, [2])
+    assert unIO(replicateConcurrently(3, IO(() => 7))) == [7, 7, 7]
+    assert unIO(mapConcurrently_(_slow, [1, 2])) == ()
+
+
+def test_concurrently_and_race() -> None:
+    assert unIO(concurrently(_slow(2), _slow(1))) == (2, 1)
+    assert unIO(race(_slow(4), _slow(1))) == Right(1)
+    assert unIO(race(_slow(1), _slow(4))) == Left(1)
+    start = time.time()
+    assert unIO(runConcurrently(traverse(_slow ..> Concurrently, [3, 3, 3]))) == [3, 3, 3]
+    assert time.time() - start < 0.4
+    assert unIO(runConcurrently(Concurrently(_slow(4)) <|> Concurrently(_slow(1)))) == 1
+
+
+def test_exceptions_propagate_from_threads() -> None:
+    def boom() -> int:
+        raise KeyError("k")
+
+    assert unIO(try_(mapConcurrently(x => IO(boom), [1]))) `isinstance` Left
+
+
+def test_strategies() -> None:
+    assert parMap(rpar, (.*2), [1, 2, 3]) == [2, 4, 6]
+    assert parMap(rseq, (.*2), (1, 2)) == (2, 4)
+    assert parMap(parListChunk(2, rpar), (.**2), [1, 2, 3, 4]) == [1, 4, 9, 16]
+    assert list(using(map((.+1), range(4)), rpar)) == [1, 2, 3, 4]
+
+
+def test_expected_is_a_monad() -> None:
+    assert bind(Expected(2), x => pure(x + 1)) == Expected(3)  # type: ignore
+    err = KeyError("k")
+    assert bind(Expected(error=err), x => pure(1)) == Expected(error=err)
+    assert fmap((.+1), Expected(1)) == Expected(2)
+    assert fromExpected(Expected(1)) == Right(1)
+    assert fromExpected(Expected(error=err)) == Left(err)
+    assert toExpected(Right(1)) == Expected(1)
+    assert tryEither(() => 1 // 0) `isinstance` Left
+
+
+def test_exceptions_via_safe_call() -> None:
+    def boom() -> int:
+        raise KeyError("k")
+
+    def on_key_error(e: KeyError) -> IO = IO(() => "handled")
+
+    assert unIO(try_(IO(boom))) `isinstance` Left
+    assert unIO(try_(IO(() => 5))) == Right(5)
+    assert unIO(catch(IO(boom), on_key_error)) == "handled"
+    try:
+        unIO(catch(IO(() => 1 // 0), on_key_error))
+    except ZeroDivisionError:
+        pass
+    else:
+        assert False
+    assert unIO(tryJust(e => Just("key") if e `isinstance` KeyError else nothing, IO(boom))) == Left("key")
+
+
+def test_maps_are_frozendicts() -> None:
+    m = M.fromList([(2, "b"), (1, "a")])
+    assert m `isinstance` frozendict
+    assert show(m) == 'fromList [(1,"a"),(2,"b")]'
+    assert hash(m) == hash(M.fromList([(1, "a"), (2, "b")]))
+    assert fmap(str.upper, m) == {1: "A", 2: "B"}
+    assert fmap(str.upper, m) `isinstance` frozendict
+    assert M.insert(0, "z", m) `isinstance` frozendict
+    assert M.fromListWith((new, old) => new + old, [("x", "a"), ("x", "c")]) == {"x": "ca"}
+    assert M.fromListWithKey((k, new, old) => k + new + old, [("x", "a"), ("x", "c")]) == {"x": "xca"}
+    assert S.size(S.fromList([m, M.fromList([(1, "a"), (2, "b")])])) == 1
+
+
+def test_arrow_and_grouping() -> None:
+    assert split((.+1), str)((1, 2)) == (2, "2")
+    assert fanout((.+1), str)(1) == (2, "1")
+    assert groupAllWith(len, ["ab", "c", "de", "f"]) == [NonEmpty("c", ["f"]), NonEmpty("ab", ["de"])]

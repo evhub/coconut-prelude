@@ -34,15 +34,17 @@ def second[A, B, C](func: A -> B) -> (C; A) -> (C; B) =
 def split[A, B, C, D](f: A -> B, g: C -> D) -> (A; C) -> (B; D) =
     """
     (***) :: a b c -> a b' c' -> a (b, b') (c, c')
+    -- Coconut's lift_apart((,))(f, g), applied to a pair
     """
-    def ((x, y)) => (f(x), g(y))
+    pair => pair |*> lift_apart((,), f, g)
 
 
 def fanout[A, B, C](f: A -> B, g: A -> C) -> A -> (B; C) =
     """
     (&&&) :: a b c -> a b c' -> a b (c, c')
+    -- Coconut's lift((,))(f, g)
     """
-    x => (f(x), g(x))
+    lift((,), f, g)
 
 
 def left[A, B, C](func: A -> B) -> Either[A, C] -> Either[B, C] =

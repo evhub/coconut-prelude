@@ -1,0 +1,5 @@
+"""
+Control.Parallel (from the parallel package). Python is strict, so par
+and pseq can't spark lazy evaluation; see Control.Parallel.Strategies for
+parallel maps built on Coconut's thread_map and process_map.
+"""

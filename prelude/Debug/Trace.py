@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9365b3e6
+# __coconut_hash__ = 0x1c5d21ab
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from Trace.coco by the Coconut compiler; edit that file rather than this one.
@@ -85,106 +85,106 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_emit)  #16 (line in Coconut so
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #17 (line in Coconut source)
 
+@_coconut_tco  #17 (line in Coconut source)
 def trace(msg: str, x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #17 (line in Coconut source)
     """
     trace :: String -> a -> a
-    -- prints msg to stderr and returns x
+    -- prints msg to stderr and returns x (Coconut's ident with a side effect)
     """  #21 (line in Coconut source)
-    _emit(msg)  #22 (line in Coconut source)
-    return x  #23 (line in Coconut source)
+    return _coconut_tail_call(ident, x, side_effect=lambda _: _emit(msg))  #22 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(trace)  #25 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(trace)  #24 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #26 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #25 (line in Coconut source)
 
-@_coconut_tco  #26 (line in Coconut source)
-def traceShow(obj: T.Any, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #26 (line in Coconut source)
+@_coconut_tco  #25 (line in Coconut source)
+def traceShow(obj: T.Any, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #25 (line in Coconut source)
     """
     traceShow :: Show a => a -> b -> b
-    """  #29 (line in Coconut source)
-    return _coconut_tail_call(trace, show(obj), x)  #30 (line in Coconut source)
+    """  #28 (line in Coconut source)
+    return _coconut_tail_call(trace, show(obj), x)  #29 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceShow)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceShow)  #31 (line in Coconut source)
 
-@_coconut_tco  #33 (line in Coconut source)
-def traceId(msg: str) -> str:  #33 (line in Coconut source)
+@_coconut_tco  #32 (line in Coconut source)
+def traceId(msg: str) -> str:  #32 (line in Coconut source)
     """
     traceId :: String -> String
-    """  #36 (line in Coconut source)
-    return _coconut_tail_call(trace, msg, msg)  #37 (line in Coconut source)
+    """  #35 (line in Coconut source)
+    return _coconut_tail_call(trace, msg, msg)  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceId)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceId)  #38 (line in Coconut source)
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #40 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #39 (line in Coconut source)
 
-@_coconut_tco  #40 (line in Coconut source)
-def traceShowId(x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #40 (line in Coconut source)
+@_coconut_tco  #39 (line in Coconut source)
+def traceShowId(x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #39 (line in Coconut source)
     """
     traceShowId :: Show a => a -> a
-    """  #43 (line in Coconut source)
-    return _coconut_tail_call(trace, show(x), x)  #44 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    return _coconut_tail_call(ident, x, side_effect=_coconut_base_compose(show, (_emit, 0, False)))  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceShowId)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceShowId)  #45 (line in Coconut source)
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #47 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #46 (line in Coconut source)
 
-@_coconut_tco  #47 (line in Coconut source)
-def traceWith(func: _coconut.typing.Callable[[_coconut_typevar_A_3], str], x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #47 (line in Coconut source)
+@_coconut_tco  #46 (line in Coconut source)
+def traceWith(func: _coconut.typing.Callable[[_coconut_typevar_A_3], str], x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #46 (line in Coconut source)
     """
     traceWith :: (a -> String) -> a -> a
-    """  #50 (line in Coconut source)
-    return _coconut_tail_call(trace, func(x), x)  #51 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call(ident, x, side_effect=_coconut_base_compose(func, (_emit, 0, False)))  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceWith)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceWith)  #52 (line in Coconut source)
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #54 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #53 (line in Coconut source)
 
-@_coconut_tco  #54 (line in Coconut source)
-def traceShowWith(func: _coconut.typing.Callable[[_coconut_typevar_A_4], T.Any], x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #54 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def traceShowWith(func: _coconut.typing.Callable[[_coconut_typevar_A_4], T.Any], x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #53 (line in Coconut source)
     """
     traceShowWith :: Show b => (a -> b) -> a -> a
-    """  #57 (line in Coconut source)
-    return _coconut_tail_call(trace, show(func(x)), x)  #58 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return _coconut_tail_call(ident, x, side_effect=_coconut_base_compose(func, (show, 0, False), (_emit, 0, False)))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceShowWith)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceShowWith)  #59 (line in Coconut source)
 
-@_coconut_tco  #61 (line in Coconut source)
-def traceM(msg: str) -> T.Any:  #61 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def traceM(msg: str) -> T.Any:  #60 (line in Coconut source)
     """
     traceM :: Applicative f => String -> f ()
     -- prints msg when the action is created (as Haskell does when it's
     --  evaluated), and returns pure(())
-    """  #66 (line in Coconut source)
-    return _coconut_tail_call(trace, msg, pure(()))  #67 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call(trace, msg, pure(()))  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceM)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceM)  #68 (line in Coconut source)
 
-@_coconut_tco  #70 (line in Coconut source)
-def traceShowM(obj: T.Any) -> T.Any:  #70 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def traceShowM(obj: T.Any) -> T.Any:  #69 (line in Coconut source)
     """
     traceShowM :: (Show a, Applicative f) => a -> f ()
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call(traceM, show(obj))  #74 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call(traceM, show(obj))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceShowM)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceShowM)  #75 (line in Coconut source)
 
-@_coconut_tco  #77 (line in Coconut source)
-def traceIO(msg: str) -> T.Any:  #77 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def traceIO(msg: str) -> T.Any:  #76 (line in Coconut source)
     """
     traceIO :: String -> IO ()
-    """  #80 (line in Coconut source)
-    from prelude.base.io import IO  #81 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _emit(msg) or ())  #82 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    from prelude.base.io import IO  #80 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: _emit(msg) or ())  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceIO)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceIO)  #83 (line in Coconut source)
 
-__all__ = ["trace", "traceShow", "traceId", "traceShowId", "traceWith", "traceShowWith", "traceM", "traceShowM", "traceIO"]  #85 (line in Coconut source)
+__all__ = ["trace", "traceShow", "traceId", "traceShowId", "traceWith", "traceShowWith", "traceM", "traceShowM", "traceIO"]  #84 (line in Coconut source)

@@ -12,6 +12,8 @@ import inspect as _inspect
 
 from prelude.base.types import ErrorCall, Left, Right, Just  # NOQA (re-exported)
 from prelude.base.io import IO, asIO, unIO, \IOError, ioError, userError  # NOQA (re-exported)
+from prelude.base.classes import \fmap
+from prelude.Data.Either import fromExpected
 
 
 SomeException = Exception
@@ -58,19 +60,13 @@ def evaluate(x: T.Any) -> IO =
     IO(x if callable(x) else () => x)
 
 
-def catch(action: T.Any, handler: T.Any -> T.Any) -> IO:
+def catch(action: T.Any, handler: T.Any -> T.Any) -> IO =
     """
     catch :: Exception e => IO a -> (e -> IO a) -> IO a
+    -- catches the exception type that handler's parameter is annotated with
+    --  (any Exception if it isn't)
     """
-    exc_type = _handled_type(handler)
-
-    def run() -> T.Any:
-        try:
-            return unIO(action)
-        except exc_type as err:
-            return unIO(handler(err))
-
-    return IO(run)
+    IO(() => safe_call(unIO, action).handle(_handled_type(handler), handler ..> unIO).unwrap())
 
 
 def handle(handler: T.Any -> T.Any, action: T.Any) -> IO =
@@ -80,20 +76,20 @@ def handle(handler: T.Any -> T.Any, action: T.Any) -> IO =
     catch(action, handler)
 
 
-def catchJust(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) -> IO:
+def _catch_just(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) -> T.Any:
+    result = safe_call(unIO, action)
+    if result:
+        return result.result
+    match Just(b) in pred(result.error):
+        return unIO(handler(b))
+    return result.unwrap()
+
+
+def catchJust(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) -> IO =
     """
     catchJust :: Exception e => (e -> Maybe b) -> IO a -> (b -> IO a) -> IO a
     """
-
-    def run() -> T.Any:
-        try:
-            return unIO(action)
-        except Exception as err:
-            match Just(b) in pred(err):
-                return unIO(handler(b))
-            raise
-
-    return IO(run)
+    IO(() => _catch_just(pred, action, handler))
 
 
 def handleJust(pred: T.Any -> T.Any, handler: T.Any -> T.Any, action: T.Any) -> IO =
@@ -103,35 +99,20 @@ def handleJust(pred: T.Any -> T.Any, handler: T.Any -> T.Any, action: T.Any) -> 
     catchJust(pred, action, handler)
 
 
-def try_(action: T.Any, exc_type: T.Any = Exception) -> IO:
+def try_(action: T.Any, exc_type: T.Any = Exception) -> IO =
     """
     try :: Exception e => IO a -> IO (Either e a)
-    -- catches exceptions of type exc_type (by default, any Exception)
+    -- catches exceptions of type exc_type (by default, any Exception); this
+    --  is Coconut's safe_call, with the Expected it returns as an Either
     """
-
-    def run() -> T.Any:
-        try:
-            return Right(unIO(action))
-        except exc_type as err:
-            return Left(err)
-
-    return IO(run)
+    IO(() => safe_call(unIO, action).expect_error(exc_type) |> fromExpected)
 
 
-def tryJust(pred: T.Any -> T.Any, action: T.Any) -> IO:
+def tryJust(pred: T.Any -> T.Any, action: T.Any) -> IO =
     """
     tryJust :: Exception e => (e -> Maybe b) -> IO a -> IO (Either b a)
     """
-
-    def run() -> T.Any:
-        try:
-            return Right(unIO(action))
-        except Exception as err:
-            match Just(b) in pred(err):
-                return Left(b)
-            raise
-
-    return IO(run)
+    IO(() => _catch_just(e => fmap(Left, pred(e)), fmap(Right, action), x => IO(() => x)))
 
 
 def bracket(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> IO:

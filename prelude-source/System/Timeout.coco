@@ -3,31 +3,27 @@ System.Timeout: running IO actions with a time limit.
 """
 
 import typing as T
-import concurrent.futures as _futures
 
-from prelude.base.types import Just, nothing
+from prelude.base.types import Just, nothing, Left
 from prelude.base.io import IO, unIO
 
 
 def _timeout(microseconds: int, io: T.Any) -> T.Any:
+    from prelude.Control.Concurrent import threadDelay
+    from prelude.Control.Concurrent.Async import race
     if microseconds < 0:
         return Just(unIO(io))
-    executor = _futures.ThreadPoolExecutor(max_workers=1)
-    future = executor.submit(unIO, io)
-    try:
-        return Just(future.result(timeout=microseconds / 10**6))
-    except _futures.TimeoutError:
-        return nothing
-    finally:
-        executor.shutdown(wait=False)
+    return unIO(race(threadDelay(microseconds), io)) |> (e => nothing if e `isinstance` Left else Just(e.x))
 
 
 def timeout(microseconds: int, io: T.Any) -> IO =
     """
     timeout :: Int -> IO a -> IO (Maybe a)
     -- Just(result) if io finishes within the time limit (or the limit is
-    --  negative), else Nothing. Python can't interrupt a thread, so an
-    --  action that times out keeps running in the background.
+    --  negative), else Nothing. Like Haskell's, this races io against a
+    --  delay (see Control.Concurrent.Async.race); Python can't cancel a
+    --  thread, though, so an action that times out keeps running in the
+    --  background.
     """
     IO(() => _timeout(microseconds, io))
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x13d117c2
+# __coconut_hash__ = 0x4390e887
 
 # Compiled with Coconut version 3.3.1-post_dev3
 # This file was compiled from types.coco by the Coconut compiler; edit that file rather than this one.
@@ -1494,7 +1494,7 @@ def uncurry(func: _coconut.typing.Callable[[_coconut_typevar_A_9, _coconut_typev
     -- uncurry a function of two arguments into a function of a pair
     --  (see also uncurried to uncurry a Haskell-style function)
     """  #264 (line in Coconut source)
-    return lambda pair: func(*pair)  #265 (line in Coconut source)
+    return lambda pair: (func)(*pair)  #265 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncurry)  #267 (line in Coconut source)
@@ -1513,149 +1513,136 @@ def swap(pair: (_coconut.typing.Tuple[_coconut_typevar_A_10, _coconut_typevar_B_
 # Miscellaneous functions:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(swap)  #278 (line in Coconut source)
+#: id :: a -> a
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #279 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(swap)  #: -- Coconut's ident  #280 (line in Coconut source)
 
-def id(x: _coconut_typevar_A_11) -> _coconut_typevar_A_11:  #279 (line in Coconut source)
-    """
-    id :: a -> a
-    """  #282 (line in Coconut source)
-    return x  #283 (line in Coconut source)
+id = ident  #281 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(id)  #285 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #284 (line in Coconut source)
+_coconut_typevar_B_11 = _coconut.typing.TypeVar("_coconut_typevar_B_11", infer_variance=True)  #284 (line in Coconut source)
+_coconut_typevar_C_3 = _coconut.typing.TypeVar("_coconut_typevar_C_3", infer_variance=True)  #284 (line in Coconut source)
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #286 (line in Coconut source)
-_coconut_typevar_B_11 = _coconut.typing.TypeVar("_coconut_typevar_B_11", infer_variance=True)  #286 (line in Coconut source)
-_coconut_typevar_C_3 = _coconut.typing.TypeVar("_coconut_typevar_C_3", infer_variance=True)  #286 (line in Coconut source)
-
-def dot(f: _coconut.typing.Callable[[_coconut_typevar_B_11], _coconut_typevar_C_3], g: _coconut.typing.Callable[[_coconut_typevar_A_12], _coconut_typevar_B_11]) -> _coconut.typing.Callable[[_coconut_typevar_A_12], _coconut_typevar_C_3]:  #286 (line in Coconut source)
+@_coconut_tco  #284 (line in Coconut source)
+def dot(f: _coconut.typing.Callable[[_coconut_typevar_B_11], _coconut_typevar_C_3], g: _coconut.typing.Callable[[_coconut_typevar_A_11], _coconut_typevar_B_11]) -> _coconut.typing.Callable[[_coconut_typevar_A_11], _coconut_typevar_C_3]:  #284 (line in Coconut source)
     """
     dot :: (b -> c) -> (a -> b) -> a -> c
     dot = (.)
-    """  #290 (line in Coconut source)
-    return lambda x: f(g(x))  #291 (line in Coconut source)
+    -- Coconut's f .. g
+    """  #289 (line in Coconut source)
+    return _coconut_tail_call(_coconut_forward_compose, g, f)  #290 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dot)  #293 (line in Coconut source)
+#: apply :: (a -> b) -> a -> b
+#: apply = ($)
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #294 (line in Coconut source)
-_coconut_typevar_B_12 = _coconut.typing.TypeVar("_coconut_typevar_B_12", infer_variance=True)  #294 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dot)  #: -- Coconut's call; see of for application that curries like Haskell's  #295 (line in Coconut source)
 
-@_coconut_tco  #294 (line in Coconut source)
-def apply(func: _coconut.typing.Callable[[_coconut_typevar_A_13], _coconut_typevar_B_12], arg: _coconut_typevar_A_13) -> _coconut_typevar_B_12:  #294 (line in Coconut source)
-    """
-    apply :: (a -> b) -> a -> b
-    apply = ($)
-    -- see of for application that curries like Haskell's
-    """  #299 (line in Coconut source)
-    return _coconut_tail_call(func, arg)  #300 (line in Coconut source)
+apply = call  #296 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(apply)  #302 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #299 (line in Coconut source)
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #303 (line in Coconut source)
-
-@_coconut_tco  #303 (line in Coconut source)
-def until(cond: _coconut.typing.Callable[[_coconut_typevar_A_14], bool], func: _coconut.typing.Callable[[_coconut_typevar_A_14], _coconut_typevar_A_14], x: _coconut_typevar_A_14) -> _coconut_typevar_A_14:  #303 (line in Coconut source)
+@_coconut_tco  #299 (line in Coconut source)
+def until(cond: _coconut.typing.Callable[[_coconut_typevar_A_12], bool], func: _coconut.typing.Callable[[_coconut_typevar_A_12], _coconut_typevar_A_12], x: _coconut_typevar_A_12) -> _coconut_typevar_A_12:  #299 (line in Coconut source)
     """
     until :: (a -> Bool) -> (a -> a) -> a -> a
-    """  #306 (line in Coconut source)
-    while True:  #307 (line in Coconut source)
-        if cond(x):  #307 (line in Coconut source)
-            return x  #308 (line in Coconut source)
-        try:  #309 (line in Coconut source)
-            _coconut_tre_check_0 = until is _coconut_recursive_func_14  #309 (line in Coconut source)
-        except _coconut.NameError:  #309 (line in Coconut source)
-            _coconut_tre_check_0 = False  #309 (line in Coconut source)
-        if _coconut_tre_check_0:  #309 (line in Coconut source)
-            (cond, func, x,) = (cond, func, func(x),)  #309 (line in Coconut source)
-            continue  #309 (line in Coconut source)
-        else:  #309 (line in Coconut source)
-            return _coconut_tail_call(until, cond, func, func(x))  #309 (line in Coconut source)
-        return None  #310 (line in Coconut source)
+    """  #302 (line in Coconut source)
+    while True:  #303 (line in Coconut source)
+        if cond(x):  #303 (line in Coconut source)
+            return x  #304 (line in Coconut source)
+        try:  #305 (line in Coconut source)
+            _coconut_tre_check_0 = until is _coconut_recursive_func_12  #305 (line in Coconut source)
+        except _coconut.NameError:  #305 (line in Coconut source)
+            _coconut_tre_check_0 = False  #305 (line in Coconut source)
+        if _coconut_tre_check_0:  #305 (line in Coconut source)
+            (cond, func, x,) = (cond, func, func(x),)  #305 (line in Coconut source)
+            continue  #305 (line in Coconut source)
+        else:  #305 (line in Coconut source)
+            return _coconut_tail_call(until, cond, func, func(x))  #305 (line in Coconut source)
+        return None  #306 (line in Coconut source)
 
 
-_coconut_recursive_func_14 = until  #310 (line in Coconut source)
+_coconut_recursive_func_12 = until  #306 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(until)  #311 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(until)  #307 (line in Coconut source)
 
-class ErrorCall(Exception):  #312 (line in Coconut source)
+class ErrorCall(Exception):  #308 (line in Coconut source)
     """
     The exception raised by error and undefined.
-    """  #315 (line in Coconut source)
+    """  #311 (line in Coconut source)
 
 
-def error(msg: str) -> T.NoReturn:  #318 (line in Coconut source)
+def error(msg: str) -> T.NoReturn:  #314 (line in Coconut source)
     """
     error :: [Char] -> a
-    """  #321 (line in Coconut source)
-    raise ErrorCall(msg)  #322 (line in Coconut source)
+    """  #317 (line in Coconut source)
+    raise ErrorCall(msg)  #318 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(error)  #324 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(error)  #320 (line in Coconut source)
 
-def errorWithoutStackTrace(msg: str) -> T.NoReturn:  #325 (line in Coconut source)
+def errorWithoutStackTrace(msg: str) -> T.NoReturn:  #321 (line in Coconut source)
     """
     errorWithoutStackTrace :: [Char] -> a
-    """  #328 (line in Coconut source)
-    raise ErrorCall(msg) from None  #329 (line in Coconut source)
+    """  #324 (line in Coconut source)
+    raise ErrorCall(msg) from None  #325 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorWithoutStackTrace)  #331 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorWithoutStackTrace)  #327 (line in Coconut source)
 
-class _Undefined():  #332 (line in Coconut source)
+class _Undefined():  #328 (line in Coconut source)
     """
     undefined :: a
     -- undefined raises ErrorCall whenever it is used
-    """  #336 (line in Coconut source)
-    __slots__ = ()  #337 (line in Coconut source)
+    """  #332 (line in Coconut source)
+    __slots__ = ()  #333 (line in Coconut source)
 
-    def __repr__(self) -> str:  #339 (line in Coconut source)
-        return "undefined"  #339 (line in Coconut source)
-
-
-    def _raise(self, *args: T.Any, **kwargs: T.Any) -> T.NoReturn:  #341 (line in Coconut source)
-        raise ErrorCall("Prelude.undefined")  #342 (line in Coconut source)
+    def __repr__(self) -> str:  #335 (line in Coconut source)
+        return "undefined"  #335 (line in Coconut source)
 
 
-    __call__ = __bool__ = __eq__ = __hash__ = __iter__ = __len__ = __getitem__ = _raise  #344 (line in Coconut source)
-
-    def __getattr__(self, name: str) -> T.NoReturn:  #346 (line in Coconut source)
-        raise ErrorCall("Prelude.undefined")  #347 (line in Coconut source)
+    def _raise(self, *args: T.Any, **kwargs: T.Any) -> T.NoReturn:  #337 (line in Coconut source)
+        raise ErrorCall("Prelude.undefined")  #338 (line in Coconut source)
 
 
+    __call__ = __bool__ = __eq__ = __hash__ = __iter__ = __len__ = __getitem__ = _raise  #340 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #349 (line in Coconut source)
-undefined: T.Any = _Undefined()  #350 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #350 (line in Coconut source)
+    def __getattr__(self, name: str) -> T.NoReturn:  #342 (line in Coconut source)
+        raise ErrorCall("Prelude.undefined")  #343 (line in Coconut source)
 
 
-_coconut_typevar_B_13 = _coconut.typing.TypeVar("_coconut_typevar_B_13", infer_variance=True)  #353 (line in Coconut source)
 
-def seq(x: object, y: _coconut_typevar_B_13) -> _coconut_typevar_B_13:  #353 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #345 (line in Coconut source)
+undefined: T.Any = _Undefined()  #346 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #346 (line in Coconut source)
+
+
+_coconut_typevar_B_12 = _coconut.typing.TypeVar("_coconut_typevar_B_12", infer_variance=True)  #349 (line in Coconut source)
+
+def seq(x: object, y: _coconut_typevar_B_12) -> _coconut_typevar_B_12:  #349 (line in Coconut source)
     """
     seq :: a -> b -> b
     -- seq doesn't need to do anything, since Python is already strict
-    """  #357 (line in Coconut source)
-    return y  #358 (line in Coconut source)
+    """  #353 (line in Coconut source)
+    return y  #354 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(seq)  #360 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(seq)  #356 (line in Coconut source)
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #361 (line in Coconut source)
-_coconut_typevar_B_14 = _coconut.typing.TypeVar("_coconut_typevar_B_14", infer_variance=True)  #361 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #357 (line in Coconut source)
+_coconut_typevar_B_13 = _coconut.typing.TypeVar("_coconut_typevar_B_13", infer_variance=True)  #357 (line in Coconut source)
 
-@_coconut_tco  #361 (line in Coconut source)
-def cbv(func: _coconut.typing.Callable[[_coconut_typevar_A_15], _coconut_typevar_B_14], arg: _coconut_typevar_A_15) -> _coconut_typevar_B_14:  #361 (line in Coconut source)
+@_coconut_tco  #357 (line in Coconut source)
+def cbv(func: _coconut.typing.Callable[[_coconut_typevar_A_13], _coconut_typevar_B_13], arg: _coconut_typevar_A_13) -> _coconut_typevar_B_13:  #357 (line in Coconut source)
     """
     cbv :: (a -> b) -> a -> b
     cbv = ($!)
-    """  #365 (line in Coconut source)
-    return _coconut_tail_call(func, arg)  #366 (line in Coconut source)
+    """  #361 (line in Coconut source)
+    return _coconut_tail_call(func, arg)  #362 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cbv)  #368 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cbv)  #364 (line in Coconut source)
 
-__all__ = ["Bool", "not_", "otherwise", "Eq", "Ord", "Ordering", "LT", "EQ", "GT", "lt", "eq", "gt", "compare", "max", "min", "Maybe", "Nothing", "Just", "nothing", "maybe", "Either", "Left", "Right", "either", "Char", "String", "fst", "snd", "curry", "uncurry", "swap", "id", "dot", "apply", "until", "ErrorCall", "error", "errorWithoutStackTrace", "undefined", "seq", "cbv"]  #369 (line in Coconut source)
+__all__ = ["Bool", "not_", "otherwise", "Eq", "Ord", "Ordering", "LT", "EQ", "GT", "lt", "eq", "gt", "compare", "max", "min", "Maybe", "Nothing", "Just", "nothing", "maybe", "Either", "Left", "Right", "either", "Char", "String", "fst", "snd", "curry", "uncurry", "swap", "id", "dot", "apply", "until", "ErrorCall", "error", "errorWithoutStackTrace", "undefined", "seq", "cbv"]  #365 (line in Coconut source)

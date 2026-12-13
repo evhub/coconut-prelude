@@ -88,7 +88,7 @@ unIO(main)
 | `prelude.Data.Ratio`, `.Complex`, `.Bits` | `approxRational`, `mkPolar`, `.&.`, `.\|.`, `popCount`, `rotate`, … |
 | `prelude.Data.IORef`, `.Void`, `.Unique`, `.Proxy` | Mutable references in IO; the uninhabited type; unique identifiers; proxies |
 | `prelude.Data.Ix` | `range_`, `index`, `inRange`, `rangeSize` (including tuple indices) |
-| `prelude.Data.Map`, `.Set` | Persistent (non-mutating) maps and sets backed by `dict`s and `frozenset`s |
+| `prelude.Data.Map`, `.Set` | Immutable, hashable maps and sets: Coconut `frozendict`s and `frozenset`s |
 | `prelude.Data.List.NonEmpty` | Non-empty lists |
 | `prelude.Control.Monad.Zip` | `mzip`, `mzipWith`, `munzip` |
 | `prelude.Control.Monad` | `when`, `unless`, `forever`, `replicateM`, `filterM`, `foldM`, `zipWithM`, `mfilter`, `liftM3`, … |
@@ -96,6 +96,8 @@ unIO(main)
 | `prelude.Control.Monad.Trans.State`, `.Reader`, `.Writer`, `.RWS`, `.Maybe`, `.Except` | Stack-safe monad transformers (`StateT`, `ReaderT`, `WriterT`, `RWST`, `MaybeT`, `ExceptT`) with `lift` and `liftIO` (`Control.Monad.Trans`, `Control.Monad.IO.Class`) |
 | `prelude.Control.Monad.ST`, `prelude.Data.STRef` | `runST` and local mutable references |
 | `prelude.Control.Concurrent` (`.MVar`, `.Chan`) | `forkIO`, `threadDelay`, `MVar`s, and `Chan`s on Python threads |
+| `prelude.Control.Concurrent.Async` | `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative (on Coconut's `thread_map`) |
+| `prelude.Control.Parallel.Strategies` | `parMap`, `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
 | `prelude.Control.Exception` | `catch`, `handle`, `try_`, `bracket`, `finally_`, `throwIO`, `evaluate`, … |
 | `prelude.Control.Arrow` | `first`, `second`, `***`, `&&&`, `+++`, `\|\|\|` on functions |
@@ -138,6 +140,7 @@ Operators are imported individually in Coconut, e.g. `from prelude import operat
 - **Laziness:** functions that return lists in Haskell return lazy iterators when that matters (`map`, `filter`, `iterate`, `concatMap`, `catMaybes`, …) and concrete lists or strings otherwise. Functions on `str`s return `str`s (e.g. `filter(isUpper, "aBc") == "B"`).
 - **Return-type polymorphism:** `pure(x)`, `fail(msg)`, `mempty`, and `empty` resolve their type from context. To pin one down explicitly, use `asTypeOf`: `pure(1) `asTypeOf` [0] == [1]`.
 - **Strings** are `str`s and `Char`s are one-character `str`s.
+- **Coconut built-ins are Haskell instances too:** Coconut's `Expected` (which `safe_call` returns) is a Monad (`Data.Either.fromExpected`/`toExpected` convert it), Coconut's lazy `map`/`iterate`/`scan`/`unfold` objects are lazy lists, and `frozendict`s are `Data.Map`s. Where Coconut has a built-in for something Haskell does, the prelude uses it; see [docs/haskell-in-coconut.md](docs/haskell-in-coconut.md) for what maps onto what, and for what Coconut makes hard.
 - **`undefined`** raises an `ErrorCall` when it's used, and `error(msg)` raises `ErrorCall(msg)` immediately.
 - **Numbers:** `int` is `Integer` (bounded `Int` operations assume 64 bits), `float` is `Double`, `Fraction` is `Rational`, and `complex` is `Complex Double`. Numbers have no default Monoid instance (as in Haskell); use `Sum`, `Product`, etc.
 
