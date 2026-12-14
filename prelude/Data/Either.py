@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8faa1468
+# __coconut_hash__ = 0xe6b591
 
 # Compiled with Coconut version 3.3.1-post_dev4
 # This file was compiled from ../../prelude-source/Data/Either.coco by the Coconut compiler; edit that file rather than this one.
@@ -191,7 +191,7 @@ def fromExpected(e: Expected[_coconut_typevar_A_3]) -> Either[BaseException, _co
     -- converts Coconut's Expected into an Either (not in Haskell)
     """  #71 (line in Coconut source)
     if e:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #72 (line in Coconut source)
-        return _coconut_tail_call(Right, e.result)  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #72 (line in Coconut source)
+        return _coconut_tail_call(Right, e.unwrap())  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #72 (line in Coconut source)
     return _coconut_tail_call(Left, e.error)  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #72 (line in Coconut source)
 
 
