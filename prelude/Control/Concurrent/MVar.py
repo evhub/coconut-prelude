@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeeeabc59
+# __coconut_hash__ = 0x914cc7bd
 
-# Compiled with Coconut version 3.3.1-post_dev3
-# This file was compiled from MVar.coco by the Coconut compiler; edit that file rather than this one.
+# Compiled with Coconut version 3.3.1-post_dev4
+# This file was compiled from ../../../prelude-source/Control/Concurrent/MVar.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
@@ -16,34 +16,51 @@ empty or full.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev3', '39', True)
+_coconut_header_info = ('3.3.1-post_dev4', '39', True, 'f782bac554499d29')
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
+_coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
-    if _coconut_cached__coconut__ is not None:
-        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_cached__coconut__
-        del _coconut_sys.modules['__coconut__']
-    _coconut_sys.path.insert(0, _coconut_file_dir)
-    _coconut_pop_path = True
-    _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-    if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
-        _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
-        import __coconut__ as _coconut__coconut__
-        _coconut__coconut__.__name__ = _coconut_full_module_name
-        for _coconut_v in vars(_coconut__coconut__).values():
-            if getattr(_coconut_v, "__module__", None) == '__coconut__':
-                try:
-                    _coconut_v.__module__ = _coconut_full_module_name
-                except AttributeError:
-                    _coconut_v_type = type(_coconut_v)
-                    if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
-                        _coconut_v_type.__module__ = _coconut_full_module_name
-        _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_reiterable, _coconut_self_match_types, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -126,14 +143,16 @@ class MVar():  #13 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #53 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #51 (line in Coconut source)
+
 def _new_full(x: T.Any) -> MVar:  #54 (line in Coconut source)
     mvar = MVar()  #55 (line in Coconut source)
     mvar._put(x)  #56 (line in Coconut source)
     return mvar  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new_full)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new_full)  #54 (line in Coconut source)
+
 
 @_coconut_tco  #60 (line in Coconut source)
 def newMVar(x: T.Any) -> IO:  #60 (line in Coconut source)
@@ -143,8 +162,9 @@ def newMVar(x: T.Any) -> IO:  #60 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: _new_full(x))  #64 (line in Coconut source)
 
 
+#: newEmptyMVar :: IO (MVar a)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newMVar)  #60 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newMVar)  #: newEmptyMVar :: IO (MVar a)  #67 (line in Coconut source)
 
 newEmptyMVar: IO = IO(MVar)  #68 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #68 (line in Coconut source)
@@ -158,7 +178,8 @@ def takeMVar(mvar: MVar) -> IO:  #71 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: mvar._take())  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeMVar)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeMVar)  #71 (line in Coconut source)
+
 
 @_coconut_tco  #78 (line in Coconut source)
 def putMVar(mvar: MVar, x: T.Any) -> IO:  #78 (line in Coconut source)
@@ -168,7 +189,8 @@ def putMVar(mvar: MVar, x: T.Any) -> IO:  #78 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: mvar._put(x))  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putMVar)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putMVar)  #78 (line in Coconut source)
+
 
 @_coconut_tco  #85 (line in Coconut source)
 def readMVar(mvar: MVar) -> IO:  #85 (line in Coconut source)
@@ -178,7 +200,8 @@ def readMVar(mvar: MVar) -> IO:  #85 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: mvar._read())  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readMVar)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readMVar)  #85 (line in Coconut source)
+
 
 @_coconut_tco  #92 (line in Coconut source)
 def tryTakeMVar(mvar: MVar) -> IO:  #92 (line in Coconut source)
@@ -188,7 +211,8 @@ def tryTakeMVar(mvar: MVar) -> IO:  #92 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: mvar._take(block=False))  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryTakeMVar)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryTakeMVar)  #92 (line in Coconut source)
+
 
 @_coconut_tco  #99 (line in Coconut source)
 def tryPutMVar(mvar: MVar, x: T.Any) -> IO:  #99 (line in Coconut source)
@@ -198,7 +222,8 @@ def tryPutMVar(mvar: MVar, x: T.Any) -> IO:  #99 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: mvar._put(x, block=False))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPutMVar)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPutMVar)  #99 (line in Coconut source)
+
 
 def _modify(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #106 (line in Coconut source)
     value = mvar._take()  #107 (line in Coconut source)
@@ -211,7 +236,8 @@ def _modify(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any
     return result  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_modify)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_modify)  #106 (line in Coconut source)
+
 
 @_coconut_tco  #117 (line in Coconut source)
 def modifyMVar(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #117 (line in Coconut source)
@@ -222,7 +248,8 @@ def modifyMVar(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO
     return _coconut_tail_call(IO, lambda: _modify(mvar, func))  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVar)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVar)  #117 (line in Coconut source)
+
 
 @_coconut_tco  #125 (line in Coconut source)
 def modifyMVar_(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #125 (line in Coconut source)
@@ -233,6 +260,7 @@ def modifyMVar_(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> I
     return _coconut_tail_call(modifyMVar, mvar, lambda x: fmap(lambda y: (y, ()), func(x)))  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVar_)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVar_)  #125 (line in Coconut source)
+
 
 __all__ = ["MVar", "newMVar", "newEmptyMVar", "takeMVar", "putMVar", "readMVar", "tryTakeMVar", "tryPutMVar", "modifyMVar", "modifyMVar_"]  #133 (line in Coconut source)

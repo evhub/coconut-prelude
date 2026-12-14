@@ -534,7 +534,7 @@ def breakOnAll(needle: str, haystack: str) -> T.List[(str; str)] =
     [(haystack[:i], haystack[i:]) for i in _find_all(_nonempty("breakOnAll", needle), haystack)]
 
 
-def _find_all(needle: str, haystack: str) -> T.Iterator[int] =
+def _find_all(needle: str, haystack: str) -> T.Iterable[int] =
     iterate(i => haystack.find(needle, i + len(needle)), haystack.find(needle)) |> takewhile$(.>=0)
 
 

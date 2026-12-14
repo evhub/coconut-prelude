@@ -138,6 +138,7 @@ def dropExtensions(p: str) -> str =
 
 operator <.>
 
+
 def (p: str) <.> (ext: str) -> str =
     """
     (<.>) :: FilePath -> String -> FilePath
@@ -224,6 +225,7 @@ def combine(a: str, b: str) -> str =
 
 
 operator </>
+
 
 def (a: str) </> (b: str) -> str =
     """

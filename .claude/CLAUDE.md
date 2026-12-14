@@ -15,14 +15,14 @@ Always try your best to use the most idiomatic Coconut rather than just writing 
 The project compiles with `--strict --pure` (configured in `pyproject.toml` under `[tool.coconut]`), which means:
 - No variable reassignment (even across `if` branches: use distinct names) and no mutation. Where mutation is truly needed (e.g. `IORef`), add `# NOQA (reason)`.
 - Shadowing a builtin or imported name needs a backslash: `def \map(...)`, `\IOError = OSError`, `from x import \fmap`.
-- Unused imports are errors, even if they're re-exported in `__all__`; mark re-export blocks with `)  # NOQA (re-exported)`. NOQA doesn't work on `from x import operator <op>` lines, so reference imported operators in a tuple (see `Prelude.coco`).
+- Unused imports are errors, even if they're re-exported in `__all__`; mark re-export blocks with `)  # NOQA (re-exported)`, and `from x import operator <op>  # NOQA (re-exported)` lines likewise.
 - Multi-case `match` statements must be exhaustive.
 - Match comprehensions (`x for Just(x) in xs`) raise on non-matching items, so filter with `isinstance` instead.
 
 ## Common Commands
 
 ```bash
-make setup         # Install dev dependencies (coconut-develop, pyright, pytest)
+make setup         # Install dev dependencies (coconut-develop from the commit pinned in the Makefile, pyright, pytest)
 make build         # Compile .coco files to Python and type-check with pyright
 make build-fast    # Compile without type checking (much faster)
 make test          # Build, then run pytest on prelude/tests
@@ -78,7 +78,7 @@ prelude-source/
 - **Sum types** are `case data` (generic where appropriate) so pyright checks exhaustiveness. `deriving(...)` in `util.coco` adds Ord/Enum/Bounded/Read.
 - **Effects** (`IO`, `State`, `Reader`, `STM`) wrap either a primitive or a `Bind` node, and run through `trampoline.drive`, which relies on Coconut's TCO for stack safety. The monad transformers (`Control/Monad/Trans/`) also build `Bind` nodes, which their tail-recursive `_run` loops unwind; `lift(m)`/`liftIO(io)` return `Lift`/`LiftIO` placeholders resolved by the transformer they're bound into.
 - **Searches and folds** that must not overflow the stack use small interpreters too: `Logic` is a `case data` of computation nodes (`_Alt`, `_Bind`, `_Interleave`, …) that the mutually tail-recursive `_pull`/`_answer` evaluate with an explicit frame stack, `Parsec` parsers are interpreted the same way (`_parse`/`_reply`, with frames that implement Parsec's consumed/empty rules), `Prettyprinter` lays out a `Doc` with a tail-recursive `_best` over a stack of `(indent, flat?, doc)` items (with `_fits` doing the one-line lookahead), and the recursion schemes in `Data/Functor/Foldable.coco` unroll a structure into a flat table of layers and fold it from the leaves up.
-- **`data` types are namedtuples**: `isinstance(x, tuple)` is true for them (use `_is_plain_tuple` to recognize Haskell tuples), and they iterate over their fields, so a `__iter__` defined on a `case data` base is shadowed by `tuple.__iter__` (give such types `__toList__` instead); likewise every case gets generated `__add__`, `__mul__`, `__eq__`, and `__hash__` that shadow the base's.
+- **`data` types are namedtuples**: `isinstance(x, tuple)` is true for them (use `_is_plain_tuple` to recognize Haskell tuples), and they iterate over their fields, and they have `tuple`'s methods (`__len__`, `__getitem__`, `__iter__`, …) unless a `data` body or a shared `case data` body overrides them.
 - **Containers**: lists, tuples, and strs are Haskell lists (`rebuild` keeps the input's type); any Mapping is accepted as a `Data.Map` (Functor/Foldable/Traversable over values), and Data.Map functions return Coconut `frozendict`s; frozensets are `Data.Set`.
 
 - **Back things with Coconut built-ins.** Part of the point of this project is to find out which Haskell features Coconut handles well, so use Coconut's own constructs wherever one fits (`fmap`, `lift`/`lift_apart`, `ident`/`const`/`flip`/`call`, `scan`/`iterate`/`cycle`/`unfold`/`flatten`/`cartesian_product`, `::` chaining, iterator slicing, `frozendict`, `collectby`/`mapreduce`, `thread_map`/`process_map`, `Expected`/`safe_call`, `makedata`, `ident(x, side_effect=...)`) rather than the Python standard library. When nothing fits, use plain Python and record the gap in `docs/haskell-in-coconut.md`.
@@ -89,7 +89,7 @@ prelude-source/
 - `not_`, `and_`, `or_`, `return_`, `break_`, `pass_`, `try_`, `finally_`, `bool_`: underscore suffix for names that are reserved or shadow important builtins
 - `foldl_` = `foldl'` (a prime becomes an underscore)
 - `at` = `(!!)`, `cons` = `(:)`, `chain` = `(++)`, `over` = `(%)`
-- Custom Coconut operators (`>>>=`, `<$>`, `<>`, …) are defined in `base/operators.coco` and must be imported individually (`from prelude import operator <>`). In `__all__`, they appear as mangled names (`_coconut_op_U3c_U3e`, …). To find an operator's mangled name, evaluate `(<op>).__name__`; this only works for operators defined with `def (x) <op> (y)`, since an alias like `(<>) = mappend` reports `mappend`. Keep the literal strings in `__all__`, though: pyright can't read computed entries (`reportUnsupportedDunderAll`) and stops tracking the module's exports.
+- Custom Coconut operators (`>>>=`, `<$>`, `<>`, …) are defined in `base/operators.coco` and must be imported individually (`from prelude import operator <>`). In `__all__`, they appear as mangled names (`_coconut_op_U3c_U3e`, …). To find an operator's mangled name, evaluate `(<op>).__name__`. Keep the literal strings in `__all__`, though: pyright can't read computed entries (`reportUnsupportedDunderAll`) and stops tracking the module's exports.
 
 ## Development Workflow
 

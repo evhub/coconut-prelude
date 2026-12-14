@@ -1,5 +1,7 @@
 # target, --strict, and --pure come from [tool.coconut] in pyproject.toml
 COCONUT = coconut "prelude-source" prelude --jobs sys
+# the source needs fixes on Coconut's develop branch that aren't on PyPI yet
+COCONUT_COMMIT = d94b41bbb4fc094da955864cb0a53e35f8dcf52b
 
 .PHONY: all
 all: test docs
@@ -7,7 +9,7 @@ all: test docs
 .PHONY: setup
 setup:
 	python -m pip install -U setuptools wheel pip
-	python -m pip install -U "coconut-develop[watch,pyright]" pytest
+	python -m pip install -U "coconut-develop[watch,pyright] @ git+https://github.com/evhub/coconut.git@$(COCONUT_COMMIT)" pytest
 
 # compile and type check with Pyright
 .PHONY: build

@@ -57,9 +57,6 @@ def approxRational(x: float | Fraction | int, eps: float | Fraction | int) -> Fr
     _simplest(toRational(x) - toRational(eps), toRational(x) + toRational(eps))
 
 
-_operators = ((%%),)
-
-
 __all__ = [
     "Ratio",
     "Rational",

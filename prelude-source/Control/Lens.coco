@@ -377,7 +377,7 @@ def (l: Setter) %~ (func: T.Callable[[T.Any], T.Any]) -> T.Callable[[T.Any], T.A
     over$(l, func)
 
 
-def (l: Setter) .~(b) -> T.Callable[[T.Any], T.Any] =
+def (l: Setter) .~ (b) -> T.Callable[[T.Any], T.Any] =
     """
     (.~) :: Setter s t a b -> b -> s -> t
     """

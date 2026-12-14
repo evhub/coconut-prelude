@@ -24,12 +24,14 @@ def _size(x: int, size: int | None) -> int =
 operator .&.
 operator .|.
 
+
 def (x: int) .&. (y: int) -> int =
     """
     (.&.) :: Bits a => a -> a -> a
     -- bitwise and (Python's &)
     """
     x & y
+
 
 def (x: int) .|. (y: int) -> int =
     """

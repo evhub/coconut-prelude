@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc315bf50
+# __coconut_hash__ = 0xd8e8ac7f
 
-# Compiled with Coconut version 3.3.1-post_dev3
-# This file was compiled from Random.coco by the Coconut compiler; edit that file rather than this one.
+# Compiled with Coconut version 3.3.1-post_dev4
+# This file was compiled from ../../prelude-source/System/Random.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
@@ -35,34 +35,51 @@ __split__.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev3', '39', True)
+_coconut_header_info = ('3.3.1-post_dev4', '39', True, 'f782bac554499d29')
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
+_coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
-    if _coconut_cached__coconut__ is not None:
-        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_cached__coconut__
-        del _coconut_sys.modules['__coconut__']
-    _coconut_sys.path.insert(0, _coconut_file_dir)
-    _coconut_pop_path = True
-    _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-    if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
-        _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
-        import __coconut__ as _coconut__coconut__
-        _coconut__coconut__.__name__ = _coconut_full_module_name
-        for _coconut_v in vars(_coconut__coconut__).values():
-            if getattr(_coconut_v, "__module__", None) == '__coconut__':
-                try:
-                    _coconut_v.__module__ = _coconut_full_module_name
-                except AttributeError:
-                    _coconut_v_type = type(_coconut_v)
-                    if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
-                        _coconut_v_type.__module__ = _coconut_full_module_name
-        _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_reiterable, _coconut_self_match_types, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -115,33 +132,37 @@ def _shift_xor_multiply(n: int, k: int, z: int) -> int:  #40 (line in Coconut so
     return ((z ^ (z >> n)) * k) & _MASK64  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shift_xor_multiply)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shift_xor_multiply)  #40 (line in Coconut source)
+
 
 @_coconut_tco  #43 (line in Coconut source)
 def _mix64(z: int) -> int:  #43 (line in Coconut source)
     return _coconut_tail_call(((lambda y: y ^ (y >> 33))), (_shift_xor_multiply)(33, 0xC4CEB9FE1A85EC53, (_shift_xor_multiply)(33, 0xFF51AFD7ED558CCD, z)))  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mix64)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mix64)  #43 (line in Coconut source)
+
 
 @_coconut_tco  #52 (line in Coconut source)
 def _mix64_variant13(z: int) -> int:  #52 (line in Coconut source)
     return _coconut_tail_call(((lambda y: y ^ (y >> 31))), (_shift_xor_multiply)(27, 0x94D049BB133111EB, (_shift_xor_multiply)(30, 0xBF58476D1CE4E5B9, z)))  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mix64_variant13)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mix64_variant13)  #52 (line in Coconut source)
+
 
 def _mix_gamma(z: int) -> int:  #61 (line in Coconut source)
-
+# an odd gamma with enough bit transitions
     _coconut_where_g_0 = _mix64_variant13(z) | 1  #64 (line in Coconut source)
 
 
     return (_coconut_where_g_0 if bin(_coconut_where_g_0 ^ (_coconut_where_g_0 >> 1)).count("1") >= 24 else _coconut_where_g_0 ^ 0xAAAAAAAAAAAAAAAA)  #63 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mix_gamma)  # an odd gamma with enough bit transitions  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mix_gamma)  #61 (line in Coconut source)
 
-class StdGen(_coconut.typing.NamedTuple("StdGen", [("seed", 'int'), ("gamma", 'int')])):  #63 (line in Coconut source)
+
+class StdGen(_coconut.typing.NamedTuple("StdGen", [("seed", 'int'), ("gamma", 'int')])):  #67 (line in Coconut source)
     """
     data StdGen  -- a SplitMix64 generator: StdGen(seed, gamma)
     """  #70 (line in Coconut source)
@@ -157,6 +178,8 @@ class StdGen(_coconut.typing.NamedTuple("StdGen", [("seed", 'int'), ("gamma", 'i
         return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #67 (line in Coconut source)
     def __hash__(self):  #67 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #67 (line in Coconut source)
+    if not TYPE_CHECKING:  #67 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #67 (line in Coconut source)
 
     def __genWord64__(self) -> (_coconut.typing.Tuple[int, StdGen]):  #72 (line in Coconut source)
         _coconut_where_seed2_0 = (self.seed + self.gamma) & _MASK64  #74 (line in Coconut source)
@@ -180,7 +203,8 @@ def mkStdGen(n: int) -> StdGen:  #82 (line in Coconut source)
     return _coconut_tail_call(StdGen, _mix64(n & _MASK64), _mix_gamma((n + _GOLDEN_GAMMA) & _MASK64))  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkStdGen)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkStdGen)  #82 (line in Coconut source)
+
 
 @_coconut_tco  #89 (line in Coconut source)
 def genWord64(g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #89 (line in Coconut source)
@@ -190,7 +214,8 @@ def genWord64(g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #89 (line in Co
     return _coconut_tail_call(g.__genWord64__)  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(genWord64)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(genWord64)  #89 (line in Coconut source)
+
 
 @_coconut_tco  #96 (line in Coconut source)
 def genWord32(g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #96 (line in Coconut source)
@@ -201,7 +226,7 @@ def genWord32(g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #96 (line in Co
     @_coconut_mark_as_match  #101 (line in Coconut source)
     def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #101 (line in Coconut source)
         _coconut_match_check_0 = False  #101 (line in Coconut source)
-        _coconut_match_temp_0 = False  #101 (line in Coconut source)
+        _coconut_match_temp_1 = False  #101 (line in Coconut source)
         _coconut_match_set_name_w = _coconut_sentinel  #101 (line in Coconut source)
         _coconut_match_set_name_g2 = _coconut_sentinel  #101 (line in Coconut source)
         if TYPE_CHECKING:  #101 (line in Coconut source)
@@ -211,10 +236,11 @@ def genWord32(g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #96 (line in Co
         if _coconut_match_first_arg is not _coconut_sentinel:  #101 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #101 (line in Coconut source)
         if _coconut.len(_coconut_match_args) == 1:  #101 (line in Coconut source)
-            if (_coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence)) and (_coconut.len(_coconut_match_args[0]) == 2):  #101 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut.isinstance(_coconut_match_args[0], _coconut.str_like_types)  #101 (line in Coconut source)
-                _coconut_match_set_name_w = _coconut_match_args[0][0]  #101 (line in Coconut source)
-                _coconut_match_set_name_g2 = _coconut_match_args[0][1]  #101 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #101 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_0, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #101 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)  #101 (line in Coconut source)
+                _coconut_match_set_name_w = _coconut_match_temp_0[0]  #101 (line in Coconut source)
+                _coconut_match_set_name_g2 = _coconut_match_temp_0[1]  #101 (line in Coconut source)
                 if not _coconut_match_kwargs:  #101 (line in Coconut source)
                     _coconut_match_check_0 = True  #101 (line in Coconut source)
         if _coconut_match_check_0:  #101 (line in Coconut source)
@@ -222,7 +248,7 @@ def genWord32(g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #96 (line in Co
                 w = _coconut_match_set_name_w  #101 (line in Coconut source)
             if _coconut_match_set_name_g2 is not _coconut_sentinel:  #101 (line in Coconut source)
                 g2 = _coconut_match_set_name_g2  #101 (line in Coconut source)
-        if _coconut_match_check_0 and (_coconut_match_temp_0):  #101 (line in Coconut source)
+        if _coconut_match_check_0 and (_coconut_match_temp_1):  #101 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'genWord64(g) |> def ((w, g2)) => (w & 0xFFFFFFFF, g2)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #101 (line in Coconut source)
         if _coconut_match_check_0 is False:  #101 (line in Coconut source)
             raise _coconut_FunctionMatchError('genWord64(g) |> def ((w, g2)) => (w & 0xFFFFFFFF, g2)', _coconut_match_args)  #101 (line in Coconut source)
@@ -231,7 +257,8 @@ def genWord32(g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #96 (line in Co
     return _coconut_tail_call((_coconut_lambda_0), genWord64(g))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(genWord32)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(genWord32)  #96 (line in Coconut source)
+
 
 @_coconut_tco  #104 (line in Coconut source)
 def split(g: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #104 (line in Coconut source)
@@ -241,7 +268,8 @@ def split(g: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #104 (line in Coc
     return _coconut_tail_call(g.__split__)  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #104 (line in Coconut source)
+
 
 @_coconut_tco  #111 (line in Coconut source)
 def genWord64R(m: int, g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #111 (line in Coconut source)
@@ -252,26 +280,43 @@ def genWord64R(m: int, g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #111 (
     return _coconut_tail_call(_bitmask_with_rejection, m, g)  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(genWord64R)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(genWord64R)  #111 (line in Coconut source)
 
+
+@_coconut_tco  #119 (line in Coconut source)
 def _bitmask_with_rejection(r: int, g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #119 (line in Coconut source)
     """A uniform integer in [0, r], from as many 64-bit words as r needs."""  #120 (line in Coconut source)
-    words = max(1, (r.bit_length() + 63) // 64)  #121 (line in Coconut source)
-    mask = (1 << max(1, r.bit_length())) - 1  #122 (line in Coconut source)
-    x, g2 = _gen_words(words, 0, g)  #123 (line in Coconut source)
-    return (x & mask, g2) if x & mask <= r else _bitmask_with_rejection(r, g2)  #124 (line in Coconut source)
+    while True:  #119 (line in Coconut source)
+        words = max(1, (r.bit_length() + 63) // 64)  #121 (line in Coconut source)
+        mask = (1 << max(1, r.bit_length())) - 1  #122 (line in Coconut source)
+        x, g2 = _gen_words(words, 0, g)  #123 (line in Coconut source)
+        if x & mask <= r:  #124 (line in Coconut source)
+            return (x & mask, g2)  #124 (line in Coconut source)
+        try:  #124 (line in Coconut source)
+            _coconut_tre_check_0 = _bitmask_with_rejection is _coconut_recursive_func_11  #124 (line in Coconut source)
+        except _coconut.NameError:  #124 (line in Coconut source)
+            _coconut_tre_check_0 = False  #124 (line in Coconut source)
+        if _coconut_tre_check_0:  #124 (line in Coconut source)
+            (r, g,) = (r, g2,)  #124 (line in Coconut source)
+            continue  #124 (line in Coconut source)
+        else:  #124 (line in Coconut source)
+            return _coconut_tail_call(_bitmask_with_rejection, r, g2)  #124 (line in Coconut source)
+        return None  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bitmask_with_rejection)  #126 (line in Coconut source)
+_coconut_recursive_func_11 = _bitmask_with_rejection  #119 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bitmask_with_rejection)  #119 (line in Coconut source)
+
 
 @_coconut_tco  #127 (line in Coconut source)
 def _gen_words(n: int, acc: int, g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #127 (line in Coconut source)
-    while True:  #128 (line in Coconut source)
+    while True:  #127 (line in Coconut source)
         if n == 0:  #128 (line in Coconut source)
             return (acc, g)  #129 (line in Coconut source)
         w, g2 = genWord64(g)  #130 (line in Coconut source)
         try:  #131 (line in Coconut source)
-            _coconut_tre_check_0 = _gen_words is _coconut_recursive_func_10  #131 (line in Coconut source)
+            _coconut_tre_check_0 = _gen_words is _coconut_recursive_func_12  #131 (line in Coconut source)
         except _coconut.NameError:  #131 (line in Coconut source)
             _coconut_tre_check_0 = False  #131 (line in Coconut source)
         if _coconut_tre_check_0:  #131 (line in Coconut source)
@@ -279,15 +324,16 @@ def _gen_words(n: int, acc: int, g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]
             continue  #131 (line in Coconut source)
         else:  #131 (line in Coconut source)
             return _coconut_tail_call(_gen_words, n - 1, (acc << 64) | w, g2)  #131 (line in Coconut source)
-        return None  #132 (line in Coconut source)
+        return None  #127 (line in Coconut source)
 
 
 
 
 
-_coconut_recursive_func_10 = _gen_words  #132 (line in Coconut source)
+_coconut_recursive_func_12 = _gen_words  #127 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gen_words)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gen_words)  #127 (line in Coconut source)
+
 
 @_coconut_tco  #137 (line in Coconut source)
 def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #137 (line in Coconut source)
@@ -302,20 +348,21 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
     _coconut_case_match_to_0 = lo  #146 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #147 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, bool):  #147 (line in Coconut source)
+        _coconut_match_temp_8 = _coconut_self_match(bool, _coconut_case_match_to_0)  # type: _coconut.bool  #147 (line in Coconut source)
         _coconut_case_match_check_0 = True  #147 (line in Coconut source)
     if _coconut_case_match_check_0:  #147 (line in Coconut source)
         _coconut_case_match_check_0 = False  #147 (line in Coconut source)
         if not _coconut_case_match_check_0:  #147 (line in Coconut source)
-            if _coconut_type(_coconut_case_match_to_0) in _coconut_self_match_types:  #147 (line in Coconut source)
+            if _coconut_match_temp_8:  #147 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #147 (line in Coconut source)
 
         if not _coconut_case_match_check_0:  #147 (line in Coconut source)
-            if not _coconut_type(_coconut_case_match_to_0) in _coconut_self_match_types:  #147 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut.getattr(bool, '__match_args__', ())  # type: _coconut.typing.Any  #147 (line in Coconut source)
-                if not _coconut.isinstance(_coconut_match_temp_4, _coconut.tuple):  #147 (line in Coconut source)
+            if not _coconut_match_temp_8:  #147 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut.getattr(bool, '__match_args__', ())  # type: _coconut.typing.Any  #147 (line in Coconut source)
+                if not _coconut.isinstance(_coconut_match_temp_9, _coconut.tuple):  #147 (line in Coconut source)
                     raise _coconut.TypeError("bool.__match_args__ must be a tuple")  #147 (line in Coconut source)
-                if _coconut.len(_coconut_match_temp_4) < 0:  #147 (line in Coconut source)
-                    raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'bool' only supports %s)" % (_coconut.len(_coconut_match_temp_4),))  #147 (line in Coconut source)
+                if _coconut.len(_coconut_match_temp_9) < 0:  #147 (line in Coconut source)
+                    raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'bool' only supports %s)" % (_coconut.len(_coconut_match_temp_9),))  #147 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #147 (line in Coconut source)
 
 
@@ -323,7 +370,7 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
         @_coconut_mark_as_match  #148 (line in Coconut source)
         def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #148 (line in Coconut source)
             _coconut_match_check_1 = False  #148 (line in Coconut source)
-            _coconut_match_temp_1 = False  #148 (line in Coconut source)
+            _coconut_match_temp_3 = False  #148 (line in Coconut source)
             _coconut_match_set_name_n = _coconut_sentinel  #148 (line in Coconut source)
             _coconut_match_set_name_g2 = _coconut_sentinel  #148 (line in Coconut source)
             if TYPE_CHECKING:  #148 (line in Coconut source)
@@ -333,10 +380,11 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
             if _coconut_match_first_arg is not _coconut_sentinel:  #148 (line in Coconut source)
                 _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #148 (line in Coconut source)
             if _coconut.len(_coconut_match_args) == 1:  #148 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence)) and (_coconut.len(_coconut_match_args[0]) == 2):  #148 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut.isinstance(_coconut_match_args[0], _coconut.str_like_types)  #148 (line in Coconut source)
-                    _coconut_match_set_name_n = _coconut_match_args[0][0]  #148 (line in Coconut source)
-                    _coconut_match_set_name_g2 = _coconut_match_args[0][1]  #148 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #148 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_2, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #148 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)  #148 (line in Coconut source)
+                    _coconut_match_set_name_n = _coconut_match_temp_2[0]  #148 (line in Coconut source)
+                    _coconut_match_set_name_g2 = _coconut_match_temp_2[1]  #148 (line in Coconut source)
                     if not _coconut_match_kwargs:  #148 (line in Coconut source)
                         _coconut_match_check_1 = True  #148 (line in Coconut source)
             if _coconut_match_check_1:  #148 (line in Coconut source)
@@ -344,7 +392,7 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
                     n = _coconut_match_set_name_n  #148 (line in Coconut source)
                 if _coconut_match_set_name_g2 is not _coconut_sentinel:  #148 (line in Coconut source)
                     g2 = _coconut_match_set_name_g2  #148 (line in Coconut source)
-            if _coconut_match_check_1 and (_coconut_match_temp_1):  #148 (line in Coconut source)
+            if _coconut_match_check_1 and (_coconut_match_temp_3):  #148 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'return _random_int_r(int(lo), int(hi), g) |> def ((n, g2)) => (bool(n), g2)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #148 (line in Coconut source)
             if _coconut_match_check_1 is False:  #148 (line in Coconut source)
                 raise _coconut_FunctionMatchError('return _random_int_r(int(lo), int(hi), g) |> def ((n, g2)) => (bool(n), g2)', _coconut_match_args)  #148 (line in Coconut source)
@@ -353,20 +401,21 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
         return _coconut_tail_call((_coconut_lambda_1), _random_int_r(int(lo), int(hi), g))  #148 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #149 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, int):  #149 (line in Coconut source)
+            _coconut_match_temp_10 = _coconut_self_match(int, _coconut_case_match_to_0)  # type: _coconut.bool  #149 (line in Coconut source)
             _coconut_case_match_check_0 = True  #149 (line in Coconut source)
         if _coconut_case_match_check_0:  #149 (line in Coconut source)
             _coconut_case_match_check_0 = False  #149 (line in Coconut source)
             if not _coconut_case_match_check_0:  #149 (line in Coconut source)
-                if _coconut_type(_coconut_case_match_to_0) in _coconut_self_match_types:  #149 (line in Coconut source)
+                if _coconut_match_temp_10:  #149 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #149 (line in Coconut source)
 
             if not _coconut_case_match_check_0:  #149 (line in Coconut source)
-                if not _coconut_type(_coconut_case_match_to_0) in _coconut_self_match_types:  #149 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut.getattr(int, '__match_args__', ())  # type: _coconut.typing.Any  #149 (line in Coconut source)
-                    if not _coconut.isinstance(_coconut_match_temp_5, _coconut.tuple):  #149 (line in Coconut source)
+                if not _coconut_match_temp_10:  #149 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut.getattr(int, '__match_args__', ())  # type: _coconut.typing.Any  #149 (line in Coconut source)
+                    if not _coconut.isinstance(_coconut_match_temp_11, _coconut.tuple):  #149 (line in Coconut source)
                         raise _coconut.TypeError("int.__match_args__ must be a tuple")  #149 (line in Coconut source)
-                    if _coconut.len(_coconut_match_temp_5) < 0:  #149 (line in Coconut source)
-                        raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'int' only supports %s)" % (_coconut.len(_coconut_match_temp_5),))  #149 (line in Coconut source)
+                    if _coconut.len(_coconut_match_temp_11) < 0:  #149 (line in Coconut source)
+                        raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'int' only supports %s)" % (_coconut.len(_coconut_match_temp_11),))  #149 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #149 (line in Coconut source)
 
 
@@ -374,20 +423,21 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
             return _coconut_tail_call(_random_int_r, lo, hi, g)  #150 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #151 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, float):  #151 (line in Coconut source)
+            _coconut_match_temp_12 = _coconut_self_match(float, _coconut_case_match_to_0)  # type: _coconut.bool  #151 (line in Coconut source)
             _coconut_case_match_check_0 = True  #151 (line in Coconut source)
         if _coconut_case_match_check_0:  #151 (line in Coconut source)
             _coconut_case_match_check_0 = False  #151 (line in Coconut source)
             if not _coconut_case_match_check_0:  #151 (line in Coconut source)
-                if _coconut_type(_coconut_case_match_to_0) in _coconut_self_match_types:  #151 (line in Coconut source)
+                if _coconut_match_temp_12:  #151 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #151 (line in Coconut source)
 
             if not _coconut_case_match_check_0:  #151 (line in Coconut source)
-                if not _coconut_type(_coconut_case_match_to_0) in _coconut_self_match_types:  #151 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut.getattr(float, '__match_args__', ())  # type: _coconut.typing.Any  #151 (line in Coconut source)
-                    if not _coconut.isinstance(_coconut_match_temp_6, _coconut.tuple):  #151 (line in Coconut source)
+                if not _coconut_match_temp_12:  #151 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut.getattr(float, '__match_args__', ())  # type: _coconut.typing.Any  #151 (line in Coconut source)
+                    if not _coconut.isinstance(_coconut_match_temp_13, _coconut.tuple):  #151 (line in Coconut source)
                         raise _coconut.TypeError("float.__match_args__ must be a tuple")  #151 (line in Coconut source)
-                    if _coconut.len(_coconut_match_temp_6) < 0:  #151 (line in Coconut source)
-                        raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'float' only supports %s)" % (_coconut.len(_coconut_match_temp_6),))  #151 (line in Coconut source)
+                    if _coconut.len(_coconut_match_temp_13) < 0:  #151 (line in Coconut source)
+                        raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'float' only supports %s)" % (_coconut.len(_coconut_match_temp_13),))  #151 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #151 (line in Coconut source)
 
 
@@ -395,20 +445,21 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
             return _coconut_tail_call(_random_float_r, lo, float(hi), g)  #152 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #153 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, str):  #153 (line in Coconut source)
+            _coconut_match_temp_14 = _coconut_self_match(str, _coconut_case_match_to_0)  # type: _coconut.bool  #153 (line in Coconut source)
             _coconut_case_match_check_0 = True  #153 (line in Coconut source)
         if _coconut_case_match_check_0:  #153 (line in Coconut source)
             _coconut_case_match_check_0 = False  #153 (line in Coconut source)
             if not _coconut_case_match_check_0:  #153 (line in Coconut source)
-                if _coconut_type(_coconut_case_match_to_0) in _coconut_self_match_types:  #153 (line in Coconut source)
+                if _coconut_match_temp_14:  #153 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #153 (line in Coconut source)
 
             if not _coconut_case_match_check_0:  #153 (line in Coconut source)
-                if not _coconut_type(_coconut_case_match_to_0) in _coconut_self_match_types:  #153 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut.getattr(str, '__match_args__', ())  # type: _coconut.typing.Any  #153 (line in Coconut source)
-                    if not _coconut.isinstance(_coconut_match_temp_7, _coconut.tuple):  #153 (line in Coconut source)
+                if not _coconut_match_temp_14:  #153 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut.getattr(str, '__match_args__', ())  # type: _coconut.typing.Any  #153 (line in Coconut source)
+                    if not _coconut.isinstance(_coconut_match_temp_15, _coconut.tuple):  #153 (line in Coconut source)
                         raise _coconut.TypeError("str.__match_args__ must be a tuple")  #153 (line in Coconut source)
-                    if _coconut.len(_coconut_match_temp_7) < 0:  #153 (line in Coconut source)
-                        raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'str' only supports %s)" % (_coconut.len(_coconut_match_temp_7),))  #153 (line in Coconut source)
+                    if _coconut.len(_coconut_match_temp_15) < 0:  #153 (line in Coconut source)
+                        raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'str' only supports %s)" % (_coconut.len(_coconut_match_temp_15),))  #153 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #153 (line in Coconut source)
 
 
@@ -416,7 +467,7 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
             @_coconut_mark_as_match  #154 (line in Coconut source)
             def _coconut_lambda_2(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #154 (line in Coconut source)
                 _coconut_match_check_2 = False  #154 (line in Coconut source)
-                _coconut_match_temp_2 = False  #154 (line in Coconut source)
+                _coconut_match_temp_5 = False  #154 (line in Coconut source)
                 _coconut_match_set_name_c = _coconut_sentinel  #154 (line in Coconut source)
                 _coconut_match_set_name_g3 = _coconut_sentinel  #154 (line in Coconut source)
                 if TYPE_CHECKING:  #154 (line in Coconut source)
@@ -426,10 +477,11 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
                 if _coconut_match_first_arg is not _coconut_sentinel:  #154 (line in Coconut source)
                     _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #154 (line in Coconut source)
                 if _coconut.len(_coconut_match_args) == 1:  #154 (line in Coconut source)
-                    if (_coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence)) and (_coconut.len(_coconut_match_args[0]) == 2):  #154 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut.isinstance(_coconut_match_args[0], _coconut.str_like_types)  #154 (line in Coconut source)
-                        _coconut_match_set_name_c = _coconut_match_args[0][0]  #154 (line in Coconut source)
-                        _coconut_match_set_name_g3 = _coconut_match_args[0][1]  #154 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[0]  #154 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_4, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2):  #154 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)  #154 (line in Coconut source)
+                        _coconut_match_set_name_c = _coconut_match_temp_4[0]  #154 (line in Coconut source)
+                        _coconut_match_set_name_g3 = _coconut_match_temp_4[1]  #154 (line in Coconut source)
                         if not _coconut_match_kwargs:  #154 (line in Coconut source)
                             _coconut_match_check_2 = True  #154 (line in Coconut source)
                 if _coconut_match_check_2:  #154 (line in Coconut source)
@@ -437,7 +489,7 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
                         c = _coconut_match_set_name_c  #154 (line in Coconut source)
                     if _coconut_match_set_name_g3 is not _coconut_sentinel:  #154 (line in Coconut source)
                         g3 = _coconut_match_set_name_g3  #154 (line in Coconut source)
-                if _coconut_match_check_2 and (_coconut_match_temp_2):  #154 (line in Coconut source)
+                if _coconut_match_check_2 and (_coconut_match_temp_5):  #154 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'return _random_int_r(ord(lo), ord(hi), g) |> def ((c, g3)) => (chr(c), g3)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #154 (line in Coconut source)
                 if _coconut_match_check_2 is False:  #154 (line in Coconut source)
                     raise _coconut_FunctionMatchError('return _random_int_r(ord(lo), ord(hi), g) |> def ((c, g3)) => (chr(c), g3)', _coconut_match_args)  #154 (line in Coconut source)
@@ -449,10 +501,12 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
         if _coconut_case_match_check_0 and not (_is_derived(lo)):  #155 (line in Coconut source)
             _coconut_case_match_check_0 = False  #155 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #155 (line in Coconut source)
+            if TYPE_CHECKING:  #155 (line in Coconut source)
+                assert _is_derived(lo)  #155 (line in Coconut source)
             @_coconut_mark_as_match  #156 (line in Coconut source)
             def _coconut_lambda_3(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #156 (line in Coconut source)
                 _coconut_match_check_3 = False  #156 (line in Coconut source)
-                _coconut_match_temp_3 = False  #156 (line in Coconut source)
+                _coconut_match_temp_7 = False  #156 (line in Coconut source)
                 _coconut_match_set_name_e = _coconut_sentinel  #156 (line in Coconut source)
                 _coconut_match_set_name_g4 = _coconut_sentinel  #156 (line in Coconut source)
                 if TYPE_CHECKING:  #156 (line in Coconut source)
@@ -462,10 +516,11 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
                 if _coconut_match_first_arg is not _coconut_sentinel:  #156 (line in Coconut source)
                     _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #156 (line in Coconut source)
                 if _coconut.len(_coconut_match_args) == 1:  #156 (line in Coconut source)
-                    if (_coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence)) and (_coconut.len(_coconut_match_args[0]) == 2):  #156 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut.isinstance(_coconut_match_args[0], _coconut.str_like_types)  #156 (line in Coconut source)
-                        _coconut_match_set_name_e = _coconut_match_args[0][0]  #156 (line in Coconut source)
-                        _coconut_match_set_name_g4 = _coconut_match_args[0][1]  #156 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_args[0]  #156 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_6, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2):  #156 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)  #156 (line in Coconut source)
+                        _coconut_match_set_name_e = _coconut_match_temp_6[0]  #156 (line in Coconut source)
+                        _coconut_match_set_name_g4 = _coconut_match_temp_6[1]  #156 (line in Coconut source)
                         if not _coconut_match_kwargs:  #156 (line in Coconut source)
                             _coconut_match_check_3 = True  #156 (line in Coconut source)
                 if _coconut_match_check_3:  #156 (line in Coconut source)
@@ -473,7 +528,7 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
                         e = _coconut_match_set_name_e  #156 (line in Coconut source)
                     if _coconut_match_set_name_g4 is not _coconut_sentinel:  #156 (line in Coconut source)
                         g4 = _coconut_match_set_name_g4  #156 (line in Coconut source)
-                if _coconut_match_check_3 and (_coconut_match_temp_3):  #156 (line in Coconut source)
+                if _coconut_match_check_3 and (_coconut_match_temp_7):  #156 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'return _random_int_r(fromEnum(lo), fromEnum(hi), g) |> def ((e, g4)) => (toEnum(e, type(lo)), g4)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #156 (line in Coconut source)
                 if _coconut_match_check_3 is False:  #156 (line in Coconut source)
                     raise _coconut_FunctionMatchError('return _random_int_r(fromEnum(lo), fromEnum(hi), g) |> def ((e, g4)) => (toEnum(e, type(lo)), g4)', _coconut_match_args)  #156 (line in Coconut source)
@@ -485,25 +540,22 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
         if _coconut_case_match_check_0 and not ((isinstance)(lo, tuple) and (isinstance)(hi, tuple) and len(lo) == len(hi)):  #157 (line in Coconut source)
             _coconut_case_match_check_0 = False  #157 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #157 (line in Coconut source)
+            if TYPE_CHECKING:  #157 (line in Coconut source)
+                assert (isinstance)(lo, tuple) and (isinstance)(hi, tuple) and len(lo) == len(hi)  #157 (line in Coconut source)
             return _coconut_tail_call(_random_each, randomR, zip(lo, hi), g)  #158 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #159 (line in Coconut source)
-        _coconut_case_match_check_0 = True  #159 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #159 (line in Coconut source)
-            raise TypeError("no Random instance for {_coconut_format_0}".format(_coconut_format_0=(type(lo).__name__)))  #160 (line in Coconut source)
+        raise TypeError("no Random instance for {_coconut_format_0}".format(_coconut_format_0=(type(lo).__name__)))  #160 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #146 (line in Coconut source)
-        if TYPE_CHECKING:  #146 (line in Coconut source)
-            _coconut.match_already_handled()  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(randomR)  #137 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(randomR)  #162 (line in Coconut source)
 
 @_coconut_tco  #163 (line in Coconut source)
 def _random_int_r(lo: int, hi: int, g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #163 (line in Coconut source)
     @_coconut_mark_as_match  #164 (line in Coconut source)
     def _coconut_lambda_4(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #164 (line in Coconut source)
         _coconut_match_check_4 = False  #164 (line in Coconut source)
-        _coconut_match_temp_8 = False  #164 (line in Coconut source)
+        _coconut_match_temp_17 = False  #164 (line in Coconut source)
         _coconut_match_set_name_x = _coconut_sentinel  #164 (line in Coconut source)
         _coconut_match_set_name_g2 = _coconut_sentinel  #164 (line in Coconut source)
         if TYPE_CHECKING:  #164 (line in Coconut source)
@@ -513,10 +565,11 @@ def _random_int_r(lo: int, hi: int, g: T.Any) -> (_coconut.typing.Tuple[int, T.A
         if _coconut_match_first_arg is not _coconut_sentinel:  #164 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #164 (line in Coconut source)
         if _coconut.len(_coconut_match_args) == 1:  #164 (line in Coconut source)
-            if (_coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence)) and (_coconut.len(_coconut_match_args[0]) == 2):  #164 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut.isinstance(_coconut_match_args[0], _coconut.str_like_types)  #164 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_args[0][0]  #164 (line in Coconut source)
-                _coconut_match_set_name_g2 = _coconut_match_args[0][1]  #164 (line in Coconut source)
+            _coconut_match_temp_16 = _coconut_match_args[0]  #164 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_16, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_16, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_16) == 2):  #164 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut.isinstance(_coconut_match_temp_16, _coconut.str_like_types)  #164 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_16[0]  #164 (line in Coconut source)
+                _coconut_match_set_name_g2 = _coconut_match_temp_16[1]  #164 (line in Coconut source)
                 if not _coconut_match_kwargs:  #164 (line in Coconut source)
                     _coconut_match_check_4 = True  #164 (line in Coconut source)
         if _coconut_match_check_4:  #164 (line in Coconut source)
@@ -524,7 +577,7 @@ def _random_int_r(lo: int, hi: int, g: T.Any) -> (_coconut.typing.Tuple[int, T.A
                 x = _coconut_match_set_name_x  #164 (line in Coconut source)
             if _coconut_match_set_name_g2 is not _coconut_sentinel:  #164 (line in Coconut source)
                 g2 = _coconut_match_set_name_g2  #164 (line in Coconut source)
-        if _coconut_match_check_4 and (_coconut_match_temp_8):  #164 (line in Coconut source)
+        if _coconut_match_check_4 and (_coconut_match_temp_17):  #164 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_bitmask_with_rejection(abs(hi - lo), g) |> def ((x, g2)) => (min(lo, hi) + x, g2)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #164 (line in Coconut source)
         if _coconut_match_check_4 is False:  #164 (line in Coconut source)
             raise _coconut_FunctionMatchError('_bitmask_with_rejection(abs(hi - lo), g) |> def ((x, g2)) => (min(lo, hi) + x, g2)', _coconut_match_args)  #164 (line in Coconut source)
@@ -533,7 +586,8 @@ def _random_int_r(lo: int, hi: int, g: T.Any) -> (_coconut.typing.Tuple[int, T.A
     return _coconut_tail_call((_coconut_lambda_4), _bitmask_with_rejection(abs(hi - lo), g))  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_random_int_r)  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_random_int_r)  #163 (line in Coconut source)
+
 
 def _random_float_r(lo: float, hi: float, g: T.Any) -> (_coconut.typing.Tuple[float, T.Any]):  #167 (line in Coconut source)
     if lo == hi:  #168 (line in Coconut source)
@@ -543,17 +597,23 @@ def _random_float_r(lo: float, hi: float, g: T.Any) -> (_coconut.typing.Tuple[fl
     return (x * lo + (1 - x) * hi, g2)  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_random_float_r)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_random_float_r)  #167 (line in Coconut source)
 
-@_coconut_tco  #175 (line in Coconut source)
+
 def _random_each(step: T.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], args: T.Iterable[T.Any], g: T.Any) -> (_coconut.typing.Tuple[tuple, T.Any]):  #175 (line in Coconut source)
 # a tuple of step(arg, g) for each arg, threading g through
-    def _coconut_lambda_builder_0(acc, arg, **_coconut_other_locals):  #177 (line in Coconut source)
-        del _coconut_other_locals  #177 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #177 (line in Coconut source)
+        if TYPE_CHECKING:  #177 (line in Coconut source)
+            acc = arg = _coconut.typing.cast(_coconut.typing.Any, None)  #177 (line in Coconut source)
+        else:  #177 (line in Coconut source)
+            try: acc = _coconut_lambda_locals_0['acc'] if 'acc' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #177 (line in Coconut source)
+            except _coconut.NameError: pass  #177 (line in Coconut source)
+            try: arg = _coconut_lambda_locals_0['arg'] if 'arg' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #177 (line in Coconut source)
+            except _coconut.NameError: pass  #177 (line in Coconut source)
         @_coconut_mark_as_match  #177 (line in Coconut source)
         def _coconut_lambda_5(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #177 (line in Coconut source)
             _coconut_match_check_5 = False  #177 (line in Coconut source)
-            _coconut_match_temp_9 = False  #177 (line in Coconut source)
+            _coconut_match_temp_19 = False  #177 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_sentinel  #177 (line in Coconut source)
             _coconut_match_set_name_g2 = _coconut_sentinel  #177 (line in Coconut source)
             if TYPE_CHECKING:  #177 (line in Coconut source)
@@ -563,10 +623,11 @@ def _random_each(step: T.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, 
             if _coconut_match_first_arg is not _coconut_sentinel:  #177 (line in Coconut source)
                 _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #177 (line in Coconut source)
             if _coconut.len(_coconut_match_args) == 1:  #177 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence)) and (_coconut.len(_coconut_match_args[0]) == 2):  #177 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut.isinstance(_coconut_match_args[0], _coconut.str_like_types)  #177 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_args[0][0]  #177 (line in Coconut source)
-                    _coconut_match_set_name_g2 = _coconut_match_args[0][1]  #177 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[0]  #177 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_18, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_18, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_18) == 2):  #177 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut.isinstance(_coconut_match_temp_18, _coconut.str_like_types)  #177 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_18[0]  #177 (line in Coconut source)
+                    _coconut_match_set_name_g2 = _coconut_match_temp_18[1]  #177 (line in Coconut source)
                     if not _coconut_match_kwargs:  #177 (line in Coconut source)
                         _coconut_match_check_5 = True  #177 (line in Coconut source)
             if _coconut_match_check_5:  #177 (line in Coconut source)
@@ -574,17 +635,18 @@ def _random_each(step: T.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, 
                     x = _coconut_match_set_name_x  #177 (line in Coconut source)
                 if _coconut_match_set_name_g2 is not _coconut_sentinel:  #177 (line in Coconut source)
                     g2 = _coconut_match_set_name_g2  #177 (line in Coconut source)
-            if _coconut_match_check_5 and (_coconut_match_temp_9):  #177 (line in Coconut source)
+            if _coconut_match_check_5 and (_coconut_match_temp_19):  #177 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(acc, arg) => step(arg, acc[1]) |> (def ((x, g2)) => (acc[0] + (x,), g2)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #177 (line in Coconut source)
             if _coconut_match_check_5 is False:  #177 (line in Coconut source)
                 raise _coconut_FunctionMatchError('(acc, arg) => step(arg, acc[1]) |> (def ((x, g2)) => (acc[0] + (x,), g2)),', _coconut_match_args)  #177 (line in Coconut source)
             return (acc[0] + (x,), g2)  #177 (line in Coconut source)
 
         return _coconut_lambda_5  #177 (line in Coconut source)
-    return _coconut_tail_call(reduce, lambda acc, arg: ((_coconut_lambda_builder_0(**_coconut.locals())))(step(arg, acc[1])), args, ((), g))  #177 (line in Coconut source)
+    return reduce(lambda acc, arg: ((_coconut_lambda_builder_0(_coconut.locals(), None if TYPE_CHECKING else (lambda: (lambda: acc, lambda: arg, )))))(step(arg, acc[1])), args, ((), g))  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_random_each)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_random_each)  #175 (line in Coconut source)
+
 
 @_coconut_tco  #184 (line in Coconut source)
 def random(tp: T.Any, g: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #184 (line in Coconut source)
@@ -604,7 +666,7 @@ def random(tp: T.Any, g: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #184 
         @_coconut_mark_as_match  #198 (line in Coconut source)
         def _coconut_lambda_6(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #198 (line in Coconut source)
             _coconut_match_check_6 = False  #198 (line in Coconut source)
-            _coconut_match_temp_10 = False  #198 (line in Coconut source)
+            _coconut_match_temp_21 = False  #198 (line in Coconut source)
             _coconut_match_set_name_w = _coconut_sentinel  #198 (line in Coconut source)
             _coconut_match_set_name_g2 = _coconut_sentinel  #198 (line in Coconut source)
             if TYPE_CHECKING:  #198 (line in Coconut source)
@@ -614,10 +676,11 @@ def random(tp: T.Any, g: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #184 
             if _coconut_match_first_arg is not _coconut_sentinel:  #198 (line in Coconut source)
                 _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #198 (line in Coconut source)
             if _coconut.len(_coconut_match_args) == 1:  #198 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence)) and (_coconut.len(_coconut_match_args[0]) == 2):  #198 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut.isinstance(_coconut_match_args[0], _coconut.str_like_types)  #198 (line in Coconut source)
-                    _coconut_match_set_name_w = _coconut_match_args[0][0]  #198 (line in Coconut source)
-                    _coconut_match_set_name_g2 = _coconut_match_args[0][1]  #198 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[0]  #198 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_20, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_20, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_20) == 2):  #198 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut.isinstance(_coconut_match_temp_20, _coconut.str_like_types)  #198 (line in Coconut source)
+                    _coconut_match_set_name_w = _coconut_match_temp_20[0]  #198 (line in Coconut source)
+                    _coconut_match_set_name_g2 = _coconut_match_temp_20[1]  #198 (line in Coconut source)
                     if not _coconut_match_kwargs:  #198 (line in Coconut source)
                         _coconut_match_check_6 = True  #198 (line in Coconut source)
             if _coconut_match_check_6:  #198 (line in Coconut source)
@@ -625,7 +688,7 @@ def random(tp: T.Any, g: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #184 
                     w = _coconut_match_set_name_w  #198 (line in Coconut source)
                 if _coconut_match_set_name_g2 is not _coconut_sentinel:  #198 (line in Coconut source)
                     g2 = _coconut_match_set_name_g2  #198 (line in Coconut source)
-            if _coconut_match_check_6 and (_coconut_match_temp_10):  #198 (line in Coconut source)
+            if _coconut_match_check_6 and (_coconut_match_temp_21):  #198 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'return genWord64(g) |> def ((w, g2)) => (w - 2**64 if w >= 2**63 else w, g2)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #198 (line in Coconut source)
             if _coconut_match_check_6 is False:  #198 (line in Coconut source)
                 raise _coconut_FunctionMatchError('return genWord64(g) |> def ((w, g2)) => (w - 2**64 if w >= 2**63 else w, g2)', _coconut_match_args)  #198 (line in Coconut source)
@@ -639,7 +702,8 @@ def random(tp: T.Any, g: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #184 
     raise TypeError("no Random instance for {_coconut_format_0!r}".format(_coconut_format_0=(origin)))  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(random)  #205 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(random)  #184 (line in Coconut source)
+
 
 @_coconut_tco  #206 (line in Coconut source)
 def randomRs(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> T.Iterable[T.Any]:  #206 (line in Coconut source)
@@ -650,7 +714,8 @@ def randomRs(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> T.Itera
     return _coconut_tail_call(unfold, _coconut_partial(randomR, bounds), g)  #211 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(randomRs)  #213 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(randomRs)  #206 (line in Coconut source)
+
 
 @_coconut_tco  #214 (line in Coconut source)
 def randoms(tp: T.Any, g: T.Any) -> T.Iterable[T.Any]:  #214 (line in Coconut source)
@@ -661,7 +726,8 @@ def randoms(tp: T.Any, g: T.Any) -> T.Iterable[T.Any]:  #214 (line in Coconut so
     return _coconut_tail_call(unfold, _coconut_partial(random, tp), g)  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(randoms)  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(randoms)  #214 (line in Coconut source)
+
 
 uniform = random  #222 (line in Coconut source)
 uniformR = randomR  #223 (line in Coconut source)
@@ -675,7 +741,8 @@ def _entropy() -> int:  #229 (line in Coconut source)
     return _coconut_tail_call(int.from_bytes, _os.urandom(8), "little")  #229 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entropy)  #231 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entropy)  #229 (line in Coconut source)
+
 
 _theStdGen: IORef = IORef(mkStdGen(_entropy()))  #232 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #232 (line in Coconut source)
@@ -690,7 +757,8 @@ def initStdGen() -> IO:  #235 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: mkStdGen(_entropy()))  #240 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(initStdGen)  #242 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(initStdGen)  #235 (line in Coconut source)
+
 
 getStdGen: IO = readIORef(_theStdGen)  #243 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #243 (line in Coconut source)
@@ -704,7 +772,8 @@ def setStdGen(g: StdGen) -> IO:  #246 (line in Coconut source)
     return _coconut_tail_call(writeIORef, _theStdGen, g)  #250 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setStdGen)  #252 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setStdGen)  #246 (line in Coconut source)
+
 
 newStdGen: IO = atomicModifyIORef(_theStdGen, split)  #253 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #253 (line in Coconut source)
@@ -720,7 +789,8 @@ def getStdRandom(func: T.Callable[[StdGen,], (_coconut.typing.Tuple[T.Any, StdGe
     return _coconut_tail_call(atomicModifyIORef, _theStdGen, _coconut_base_compose(func, (swap, 0, False)))  #262 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getStdRandom)  #264 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getStdRandom)  #256 (line in Coconut source)
+
 
 @_coconut_tco  #265 (line in Coconut source)
 def randomIO(tp: T.Any) -> IO:  #265 (line in Coconut source)
@@ -730,7 +800,8 @@ def randomIO(tp: T.Any) -> IO:  #265 (line in Coconut source)
     return _coconut_tail_call(getStdRandom, _coconut_partial(random, tp))  #269 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(randomIO)  #271 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(randomIO)  #265 (line in Coconut source)
+
 
 @_coconut_tco  #272 (line in Coconut source)
 def randomRIO(bounds: (_coconut.typing.Tuple[T.Any, T.Any])) -> IO:  #272 (line in Coconut source)
@@ -740,6 +811,7 @@ def randomRIO(bounds: (_coconut.typing.Tuple[T.Any, T.Any])) -> IO:  #272 (line 
     return _coconut_tail_call(getStdRandom, _coconut_partial(randomR, bounds))  #276 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(randomRIO)  #278 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(randomRIO)  #272 (line in Coconut source)
+
 
 __all__ = ["StdGen", "mkStdGen", "genWord64", "genWord32", "genWord64R", "split", "randomR", "random", "randomRs", "randoms", "uniform", "uniformR", "initStdGen", "getStdGen", "setStdGen", "newStdGen", "getStdRandom", "randomIO", "randomRIO"]  #279 (line in Coconut source)

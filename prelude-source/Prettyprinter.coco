@@ -17,10 +17,10 @@ it fits, and the layout algorithm picks the best layout for a page width:
     #           , a third )
 
 str(doc) renders with the default options (80 columns), and so does
-show(doc). Docs combine with mappend (<>) or with the (<+>) operator,
-which puts a space between them, and strings combine with docs as if
-they were pretty(string), as with OverloadedStrings. pretty(x) uses the
-__pretty__ method if x has one.
+show(doc). Docs combine with mappend (<>), with +, or with the (<+>)
+operator, which puts a space between them, and strings combine with
+docs as if they were pretty(string), as with OverloadedStrings.
+pretty(x) uses the __pretty__ method if x has one.
 
 The layout engine is an interpreter over an explicit stack, so documents
 of any depth lay out without recursion. group is a node evaluated in flat
@@ -64,7 +64,8 @@ case data Doc:
     @staticmethod
     def __mempty__() -> Doc = _Empty()
 
-    # (no __add__: the cases' generated __add__ would shadow it)
+    def __add__(self, other: T.Any) -> Doc = _Cat(_this(self), _doc(other))  # type: ignore[override]
+
     def __radd__(self, other: T.Any) -> Doc = _Cat(_doc(other), _this(self))
 
     def __fmap__(self, func: T.Callable[[T.Any], T.Any]) -> Doc = reAnnotate(func, _this(self))
@@ -271,6 +272,7 @@ def fillBreak(n: int, doc: T.Any) -> Doc =
 
 
 operator <+>
+
 
 def (x) <+> (y) =
     """

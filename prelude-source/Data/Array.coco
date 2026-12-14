@@ -44,7 +44,7 @@ data Array[E](arrBounds: (T.Any; T.Any), arrElems: T.Tuple[E, ...]):
     def __toList__(self) -> T.List[E] = elems(self)
 
     def __fmap__[B](self, func: E -> B) -> Array[B] =
-        Array(self.arrBounds, self.arrElems |> map$(x => x if x is _unset else func(x)) |> tuple)
+        Array(self.arrBounds, self.arrElems |> map$(x => _unset if x is _unset else func(x)) |> tuple)
 
     def __traverse__(self, func: T.Any) -> T.Any =
         fmap(xs => Array(self.arrBounds, tuple(xs)), traverse(func, elems(self)))
@@ -173,7 +173,7 @@ def amap[B](func: E -> B, arr: Array[E]) -> Array[B] =
     """
     amap :: (a -> b) -> Array i a -> Array i b
     """
-    fmap(func, arr)
+    fmap(func, arr)  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)
 
 
 __all__ = [

@@ -310,32 +310,6 @@ from prelude.base.operators import operator !?  # NOQA (re-exported)
 from prelude.base.operators import operator ^^  # NOQA (re-exported)
 
 
-# (referenced so that Coconut doesn't consider the operator imports unused)
-_operators = (
-    ($$),
-    ($!),
-    (%%),
-    (<$>),
-    (<$),
-    ($>),
-    (<&>),
-    (<*>),
-    (*>),
-    (<*),
-    (<**>),
-    (>>>=),
-    (>>>),
-    (=<<<),
-    (>=>),
-    (<=<),
-    (<>),
-    (<|>),
-    (++),
-    (!!),
-    (!?),
-    (^^),
-)
-
 # backwards-compatible names
 curry_tuple = curry
 uncurry_tuple = uncurry

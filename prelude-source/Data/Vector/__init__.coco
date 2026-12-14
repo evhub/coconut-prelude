@@ -93,7 +93,7 @@ def constructN(n: int, func: Vector[A] -> A) -> Vector[A] =
     constructN :: Int -> (Vector a -> a) -> Vector a
     -- each element computed from the ones before it
     """
-    iterate(v => v + (func(v),), ())$[max(0, n)]
+    iterate((def (v: Vector[A]) => v + (func(v),)), ())$[max(0, n)]
 
 
 def enumFromN(x: T.Any, n: int) -> Vector[T.Any] =

@@ -64,9 +64,8 @@ def \object(pairs: T.Any = (), **kwargs: T.Any) -> Value =
     -- from (key, value) pairs (from pair), a mapping, or keyword arguments;
     --  the values are converted with toJSON
     """
-    # (not named items: a where: variable would also rename the .items() calls)
-    Object(fd{str(k): toJSON(v) for k, v in kvs}) where:
-        kvs = list(pairs.items() if pairs `isinstance` _abc.Mapping else pairs) + list(kwargs.items())
+    Object(fd{str(k): toJSON(v) for k, v in items}) where:
+        items = list(pairs.items() if pairs `isinstance` _abc.Mapping else pairs) + list(kwargs.items())
 
 
 def pair(key: str, value: T.Any) -> T.Tuple[str, Value] =
@@ -245,13 +244,6 @@ def _at(path: str, result: Either) -> Either =
     Left(path + _path_sep(result.x)) if result `isinstance` Left else result
 
 
-# (helpers rather than f-strings inside generators, which crash the released formatter)
-def _index_path(i: int) -> str = f"[{i}]"
-
-
-def _key_path(key: str) -> str = f".{key}"
-
-
 def _path_sep(msg: str) -> str =
     msg if msg.startswith((".", "[")) else ": " + msg
 
@@ -359,7 +351,7 @@ def _parse_array(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], elems: T.T
 
 
 def _parse_elems(tps: T.List[T.Any], elems: T.Sequence[Value]) -> Either =
-    _sequence(_at(_index_path(i), _parse(tp, e)) for i, (tp, e) in enumerate(zip(tps, elems)))
+    _sequence(_at(f"[{i}]", _parse(tp, e)) for i, (tp, e) in enumerate(zip(tps, elems)))
 
 
 def _parse_key(tp: T.Any, key: str) -> Either:
@@ -373,7 +365,7 @@ def _parse_key(tp: T.Any, key: str) -> Either:
 
 def _parse_mapping(args: T.Tuple[T.Any, ...], items: T.Mapping[str, Value]) -> Either =
     _sequence(
-        _parse_key(key_tp, k) `_both` _at(_key_path(k), _parse(value_tp, item))
+        _parse_key(key_tp, k) `_both` _at(f".{k}", _parse(value_tp, item))
         for k, item in items.items()
     ) |> fmap$(dict) where:
         key_tp = args[0] if args else str
@@ -394,7 +386,7 @@ def _parse_data(cls: T.Any, v: Value) -> Either:
     for name in cls._fields:
         tp = hints.get(name, T.Any)
         if name in items:
-            results.append(_at(_key_path(name), _parse(tp, items[name])))  # NOQA (collecting the fields)
+            results.append(_at(f".{name}", _parse(tp, items[name])))  # NOQA (collecting the fields)
         elif _is_optional(tp):
             results.append(Right(nothing if (T.get_origin(tp) or tp) in (Maybe, Just) else None))  # NOQA (collecting the fields)
         else:
@@ -520,7 +512,7 @@ def field(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Either =
     (.:) :: FromJSON a => Object -> Key -> Parser a
     -- the key's value, parsed at tp (plain Python by default)
     """
-    _at(_key_path(key), _parse(tp, obj[key])) if key in obj else Left(f'key "{key}" not found')
+    _at(f".{key}", _parse(tp, obj[key])) if key in obj else Left(f'key "{key}" not found')
 
 
 def fieldMaybe(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Either =
@@ -532,6 +524,7 @@ def fieldMaybe(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Eithe
 
 
 operator .!=
+
 
 def (parser: Either) .!= (default: T.Any) -> Either =
     """

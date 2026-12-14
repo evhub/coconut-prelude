@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf1f16287
+# __coconut_hash__ = 0x7a12e20c
 
-# Compiled with Coconut version 3.3.1-post_dev3
-# This file was compiled from Token.coco by the Coconut compiler; edit that file rather than this one.
+# Compiled with Coconut version 3.3.1-post_dev4
+# This file was compiled from ../../../prelude-source/Text/Parsec/Token.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
@@ -32,34 +32,51 @@ or Right(a float).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev3', '39', True)
+_coconut_header_info = ('3.3.1-post_dev4', '39', True, 'f782bac554499d29')
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
+_coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
-    if _coconut_cached__coconut__ is not None:
-        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_cached__coconut__
-        del _coconut_sys.modules['__coconut__']
-    _coconut_sys.path.insert(0, _coconut_file_dir)
-    _coconut_pop_path = True
-    _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-    if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
-        _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
-        import __coconut__ as _coconut__coconut__
-        _coconut__coconut__.__name__ = _coconut_full_module_name
-        for _coconut_v in vars(_coconut__coconut__).values():
-            if getattr(_coconut_v, "__module__", None) == '__coconut__':
-                try:
-                    _coconut_v.__module__ = _coconut_full_module_name
-                except AttributeError:
-                    _coconut_v_type = type(_coconut_v)
-                    if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
-                        _coconut_v_type.__module__ = _coconut_full_module_name
-        _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_reiterable, _coconut_self_match_types, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -140,6 +157,9 @@ class GenTokenParser(_coconut.typing.NamedTuple("GenTokenParser", [("identifier"
         return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #56 (line in Coconut source)
     def __hash__(self):  #56 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #56 (line in Coconut source)
+    if not TYPE_CHECKING:  #56 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #56 (line in Coconut source)
+
 TokenParser = GenTokenParser  #94 (line in Coconut source)
 
 
@@ -151,43 +171,49 @@ def _then(p: T.Any, q: T.Any) -> Parsec:  #100 (line in Coconut source)
     return _coconut_tail_call(asParsec(p).__bind__, const(q))  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_then)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_then)  #100 (line in Coconut source)
+
 
 @_coconut_tco  #103 (line in Coconut source)
 def _keep(p: T.Any, q: T.Any) -> Parsec:  #103 (line in Coconut source)
     return _coconut_tail_call(asParsec(p).__bind__, lambda x: _then(q, _pure(x)))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_keep)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_keep)  #103 (line in Coconut source)
+
 
 @_coconut_tco  #106 (line in Coconut source)
 def _alt(p: T.Any, q: T.Any) -> Parsec:  #106 (line in Coconut source)
     return _coconut_tail_call(asParsec(p).__alt__, q)  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_alt)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_alt)  #106 (line in Coconut source)
+
 
 @_coconut_tco  #109 (line in Coconut source)
 def _map(func: T.Callable[[T.Any,], T.Any], p: T.Any) -> Parsec:  #109 (line in Coconut source)
     return _coconut_tail_call(asParsec(p).__fmap__, func)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_map)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_map)  #109 (line in Coconut source)
+
 
 @_coconut_tco  #112 (line in Coconut source)
 def _bind(p: T.Any, func: T.Callable[[T.Any,], T.Any]) -> Parsec:  #112 (line in Coconut source)
     return _coconut_tail_call(asParsec(p).__bind__, func)  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bind)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bind)  #112 (line in Coconut source)
+
 
 @_coconut_tco  #115 (line in Coconut source)
 def _pure(x: T.Any) -> Parsec:  #115 (line in Coconut source)
     return _coconut_tail_call(asParsec, pure(x))  #115 (line in Coconut source)
 
 
+#: succeeds with () without consuming input
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pure)  #115 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pure)  #: succeeds with () without consuming input  #118 (line in Coconut source)
 
 _unit: Parsec = _pure(())  #119 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #119 (line in Coconut source)
@@ -198,7 +224,8 @@ def _join(p: T.Any) -> Parsec:  #122 (line in Coconut source)
     return _coconut_tail_call(_map, "".join, p)  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_join)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_join)  #122 (line in Coconut source)
+
 
 @_coconut_tco  #125 (line in Coconut source)
 def _cons_str(p: T.Any, rest: T.Any) -> Parsec:  #125 (line in Coconut source)
@@ -209,14 +236,16 @@ def _cons_str(p: T.Any, rest: T.Any) -> Parsec:  #125 (line in Coconut source)
 # Numbers:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cons_str)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cons_str)  #125 (line in Coconut source)
+
 
 @_coconut_tco  #133 (line in Coconut source)
 def _number(base: int, digit_parser: Parsec) -> Parsec:  #133 (line in Coconut source)
     return _coconut_tail_call(_map, lambda ds: int("".join(ds), base), many1(digit_parser))  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #133 (line in Coconut source)
+
 
 _decimal: Parsec = _number(10, digit)  #137 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #137 (line in Coconut source)
@@ -246,7 +275,8 @@ def _fract_exponent(n: int) -> Parsec:  #159 (line in Coconut source)
     return _coconut_tail_call(_alt, _bind(_fraction, lambda fract: _map(lambda expo: float(str(n) + fract + expo), option("", _exponent))), _map(lambda expo: float(str(n) + expo), _exponent))  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fract_exponent)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fract_exponent)  #159 (line in Coconut source)
+
 
 _floating: Parsec = _bind(_decimal, _fract_exponent)  #166 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #166 (line in Coconut source)
@@ -300,7 +330,8 @@ def _string_from_chars(chars: T.List[T.Any]) -> str:  #205 (line in Coconut sour
 # The token parser:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_string_from_chars)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_string_from_chars)  #205 (line in Coconut source)
+
 
 @_coconut_tco  #212 (line in Coconut source)
 def makeTokenParser(lang: LanguageDef) -> GenTokenParser:  #212 (line in Coconut source)
@@ -326,36 +357,44 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:  #212 (line in Coconut
     def lexeme(p: T.Any) -> Parsec:  #245 (line in Coconut source)
         return _coconut_tail_call(_keep, p, white_space)  #245 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(lexeme, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #246 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(lexeme, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #245 (line in Coconut source)
+
 
     @_coconut_tco  #247 (line in Coconut source)
     def symbol(name: str) -> Parsec:  #247 (line in Coconut source)
         return _coconut_tail_call(lexeme, string(name))  #247 (line in Coconut source)
 
+# identifiers and reserved words
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbol, None, {"str": lambda: str, "Parsec": lambda: Parsec})  #247 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbol, None, {"str": lambda: str, "Parsec": lambda: Parsec})  # identifiers and reserved words  #249 (line in Coconut source)
 
     reserved_names = (frozenset(lang.reservedNames) if lang.caseSensitive else frozenset((n.lower() for n in lang.reservedNames)))  #250 (line in Coconut source)
 
     def is_reserved_name(name: str) -> bool:  #254 (line in Coconut source)
         return (name if lang.caseSensitive else name.lower()) in reserved_names  #254 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_reserved_name, None, {"str": lambda: str, "bool": lambda: bool})  #255 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_reserved_name, None, {"str": lambda: str, "bool": lambda: bool})  #254 (line in Coconut source)
+
 
     ident_parser = label(_cons_str(lang.identStart, many(ident_letter)), "identifier")  #256 (line in Coconut source)
     identifier = lexeme(try_(_bind(ident_parser, lambda name: unexpected("reserved word " + show(name)) if is_reserved_name(name) else _pure(name))))  #257 (line in Coconut source)
 
+    @_coconut_tco  #266 (line in Coconut source)
     def case_string(name: str) -> Parsec:  #266 (line in Coconut source)
-        return string(name) if lang.caseSensitive else _caseless(name)  #266 (line in Coconut source)
+        if lang.caseSensitive:  #266 (line in Coconut source)
+            return _coconut_tail_call(string, name)  #266 (line in Coconut source)
+        return _coconut_tail_call(_caseless, name)  #266 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(case_string, None, {"str": lambda: str, "Parsec": lambda: Parsec})  #267 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(case_string, None, {"str": lambda: str, "Parsec": lambda: Parsec})  #266 (line in Coconut source)
+
 
     @_coconut_tco  #268 (line in Coconut source)
     def reserved(name: str) -> Parsec:  #268 (line in Coconut source)
         return _coconut_tail_call(lexeme, try_(_then(case_string(name), label(notFollowedBy(ident_letter), "end of " + show(name)))))  #269 (line in Coconut source)
 
+# operators
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(reserved, None, {"str": lambda: str, "Parsec": lambda: Parsec})  #268 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(reserved, None, {"str": lambda: str, "Parsec": lambda: Parsec})  # operators  #271 (line in Coconut source)
 
     oper = label(_cons_str(lang.opStart, many(op_letter)), "operator")  #272 (line in Coconut source)
     operator = lexeme(try_(_bind(oper, lambda name: unexpected("reserved operator " + show(name)) if name in lang.reservedOpNames else _pure(name))))  #273 (line in Coconut source)
@@ -364,8 +403,9 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:  #212 (line in Coconut
     def reservedOp(name: str) -> Parsec:  #282 (line in Coconut source)
         return _coconut_tail_call(lexeme, try_(_then(string(name), label(notFollowedBy(op_letter), "end of " + show(name)))))  #283 (line in Coconut source)
 
+# literals
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(reservedOp, None, {"str": lambda: str, "Parsec": lambda: Parsec})  #282 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(reservedOp, None, {"str": lambda: str, "Parsec": lambda: Parsec})  # literals  #285 (line in Coconut source)
 
     char_literal = label(lexeme(between(char("'"), label(char("'"), "end of character"), _character_char)), "character")  #286 (line in Coconut source)
     string_literal = label(lexeme(_map(_string_from_chars, between(char('"'), label(char('"'), "end of string"), many(_string_char)))), "literal string")  #289 (line in Coconut source)
@@ -379,25 +419,29 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:  #212 (line in Coconut
     def parens(p: T.Any) -> Parsec:  #299 (line in Coconut source)
         return _coconut_tail_call(between, symbol("("), symbol(")"), p)  #299 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parens, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #300 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parens, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #299 (line in Coconut source)
+
 
     @_coconut_tco  #301 (line in Coconut source)
     def braces(p: T.Any) -> Parsec:  #301 (line in Coconut source)
         return _coconut_tail_call(between, symbol("{"), symbol("}"), p)  #301 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(braces, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #302 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(braces, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #301 (line in Coconut source)
+
 
     @_coconut_tco  #303 (line in Coconut source)
     def angles(p: T.Any) -> Parsec:  #303 (line in Coconut source)
         return _coconut_tail_call(between, symbol("<"), symbol(">"), p)  #303 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(angles, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #304 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(angles, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #303 (line in Coconut source)
+
 
     @_coconut_tco  #305 (line in Coconut source)
     def brackets(p: T.Any) -> Parsec:  #305 (line in Coconut source)
         return _coconut_tail_call(between, symbol("["), symbol("]"), p)  #305 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(brackets, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #306 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(brackets, None, {"T": lambda: T, "Parsec": lambda: Parsec})  #305 (line in Coconut source)
+
 
     semi = symbol(";")  #307 (line in Coconut source)
     comma = symbol(",")  #308 (line in Coconut source)
@@ -405,7 +449,8 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:  #212 (line in Coconut
     return _coconut_tail_call(GenTokenParser, identifier=identifier, reserved=reserved, operator=operator, reservedOp=reservedOp, charLiteral=char_literal, stringLiteral=string_literal, natural=natural, integer=integer, float=float_, naturalOrFloat=natural_or_float, decimal=_decimal, hexadecimal=_hexadecimal, octal=_octal, symbol=symbol, lexeme=lexeme, whiteSpace=white_space, parens=parens, braces=braces, angles=angles, brackets=brackets, squares=brackets, semi=semi, comma=comma, colon=symbol(":"), dot=symbol("."), semiSep=lambda p: sepBy(p, semi), semiSep1=lambda p: sepBy1(p, semi), commaSep=lambda p: sepBy(p, comma), commaSep1=lambda p: sepBy1(p, comma))  #310 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeTokenParser)  #342 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeTokenParser)  #212 (line in Coconut source)
+
 
 @_coconut_tco  #343 (line in Coconut source)
 def _caseless(name: str) -> Parsec:  #343 (line in Coconut source)
@@ -413,6 +458,7 @@ def _caseless(name: str) -> Parsec:  #343 (line in Coconut source)
     return _coconut_tail_call((_coconut_complex_partial(_then, {1: _pure(name)}, 2, ())), reduce(lambda acc, c: _then(acc, label(satisfy(((lambda _: _.lower() == c.lower()) if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _.lower() == c.lower()))), show(c))), name, _unit))  #345 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_caseless)  #351 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_caseless)  #343 (line in Coconut source)
+
 
 __all__ = ["GenTokenParser", "TokenParser", "makeTokenParser"]  #352 (line in Coconut source)

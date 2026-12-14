@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x675f7695
+# __coconut_hash__ = 0x5da48f67
 
-# Compiled with Coconut version 3.3.1-post_dev3
-# This file was compiled from Numeric.coco by the Coconut compiler; edit that file rather than this one.
+# Compiled with Coconut version 3.3.1-post_dev4
+# This file was compiled from ../prelude-source/Numeric.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
@@ -17,34 +17,51 @@ exactly as Haskell does).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev3', '39', True)
+_coconut_header_info = ('3.3.1-post_dev4', '39', True, 'f782bac554499d29')
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
+_coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
-    if _coconut_cached__coconut__ is not None:
-        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_cached__coconut__
-        del _coconut_sys.modules['__coconut__']
-    _coconut_sys.path.insert(0, _coconut_file_dir)
-    _coconut_pop_path = True
-    _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-    if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
-        _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
-        import __coconut__ as _coconut__coconut__
-        _coconut__coconut__.__name__ = _coconut_full_module_name
-        for _coconut_v in vars(_coconut__coconut__).values():
-            if getattr(_coconut_v, "__module__", None) == '__coconut__':
-                try:
-                    _coconut_v.__module__ = _coconut_full_module_name
-                except AttributeError:
-                    _coconut_v_type = type(_coconut_v)
-                    if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
-                        _coconut_v_type.__module__ = _coconut_full_module_name
-        _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_reiterable, _coconut_self_match_types, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -91,16 +108,22 @@ from prelude.Data.Char import isHexDigit  #14 (line in Coconut source)
 # Showing integers:
 
 
+@_coconut_tco  #20 (line in Coconut source)
 def showSigned(show_pos: _coconut.typing.Callable[[T.Any], ShowS], d: int, x: T.Any) -> ShowS:  #20 (line in Coconut source)
     """
     showSigned :: Real a => (a -> ShowS) -> Int -> a -> ShowS
     -- shows x with show_pos, adding a minus sign (and parentheses, if
     --  the precedence d is above 6) for negative numbers
     """  #25 (line in Coconut source)
-    return ((lambda s: "(-" + show_pos(-x)(")" + s)) if x < 0 and d > 6 else (lambda s: "-" + show_pos(-x)(s)) if x < 0 else show_pos(x))  #26 (line in Coconut source)
+    if x < 0 and d > 6:  #26 (line in Coconut source)
+        return (lambda s: "(-" + show_pos(-x)(")" + s))  #26 (line in Coconut source)
+    if x < 0:  #26 (line in Coconut source)
+        return (lambda s: "-" + show_pos(-x)(s))  #26 (line in Coconut source)
+    return _coconut_tail_call(show_pos, x)  #26 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showSigned)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showSigned)  #20 (line in Coconut source)
+
 
 def showIntAtBase(base: int, to_chr: _coconut.typing.Callable[[int], str], n: int) -> ShowS:  #33 (line in Coconut source)
     """
@@ -114,13 +137,15 @@ def showIntAtBase(base: int, to_chr: _coconut.typing.Callable[[int], str], n: in
     return lambda s: "".join(map(to_chr, digits)) + s  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showIntAtBase)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showIntAtBase)  #33 (line in Coconut source)
+
 
 def _int_digits(base: int, n: int) -> list[int]:  #45 (line in Coconut source)
     return [n,] if n < base else _int_digits(base, n // base) + [n % base,]  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_int_digits)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_int_digits)  #45 (line in Coconut source)
+
 
 @_coconut_tco  #49 (line in Coconut source)
 def showInt(n: int) -> ShowS:  #49 (line in Coconut source)
@@ -131,7 +156,8 @@ def showInt(n: int) -> ShowS:  #49 (line in Coconut source)
     return _coconut_tail_call(showIntAtBase, 10, intToDigit, n)  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showInt)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showInt)  #49 (line in Coconut source)
+
 
 @_coconut_tco  #57 (line in Coconut source)
 def showHex(n: int) -> ShowS:  #57 (line in Coconut source)
@@ -142,7 +168,8 @@ def showHex(n: int) -> ShowS:  #57 (line in Coconut source)
     return _coconut_tail_call(showIntAtBase, 16, intToDigit, n)  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showHex)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showHex)  #57 (line in Coconut source)
+
 
 @_coconut_tco  #65 (line in Coconut source)
 def showOct(n: int) -> ShowS:  #65 (line in Coconut source)
@@ -152,7 +179,8 @@ def showOct(n: int) -> ShowS:  #65 (line in Coconut source)
     return _coconut_tail_call(showIntAtBase, 8, intToDigit, n)  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showOct)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showOct)  #65 (line in Coconut source)
+
 
 @_coconut_tco  #72 (line in Coconut source)
 def showBin(n: int) -> ShowS:  #72 (line in Coconut source)
@@ -165,7 +193,8 @@ def showBin(n: int) -> ShowS:  #72 (line in Coconut source)
 # Showing floats:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showBin)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showBin)  #72 (line in Coconut source)
+
 
 @_coconut_tco  #82 (line in Coconut source)
 def floatToDigits(base: int, x: _coconut.typing.Union[float, _Fraction, int]) -> (_coconut.typing.Tuple[list[int], int]):  #82 (line in Coconut source)
@@ -184,7 +213,8 @@ def floatToDigits(base: int, x: _coconut.typing.Union[float, _Fraction, int]) ->
     return _coconut_tail_call(_exact_digits, base, _Fraction(x))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(floatToDigits)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(floatToDigits)  #82 (line in Coconut source)
+
 
 def _exact_digits(base: int, x: _Fraction) -> (_coconut.typing.Tuple[list[int], int]):  #98 (line in Coconut source)
     e = _base_exponent(base, x, 0)  #99 (line in Coconut source)
@@ -192,19 +222,49 @@ def _exact_digits(base: int, x: _Fraction) -> (_coconut.typing.Tuple[list[int], 
     return (_frac_digits(base, scaled, 64), e)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_exact_digits)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_exact_digits)  #98 (line in Coconut source)
 
+
+@_coconut_tco  #104 (line in Coconut source)
 def _base_exponent(base: int, x: _Fraction, e: int) -> int:  #104 (line in Coconut source)
-    return (_base_exponent(base, x, e + 1) if x >= _Fraction(base)**e else _base_exponent(base, x, e - 1) if x < _Fraction(base)**(e - 1) else e)  #105 (line in Coconut source)
+    while True:  #104 (line in Coconut source)
+        if x >= _Fraction(base)**e:  #105 (line in Coconut source)
+            try:  #105 (line in Coconut source)
+                _coconut_tre_check_0 = _base_exponent is _coconut_recursive_func_9  #105 (line in Coconut source)
+            except _coconut.NameError:  #105 (line in Coconut source)
+                _coconut_tre_check_0 = False  #105 (line in Coconut source)
+            if _coconut_tre_check_0:  #105 (line in Coconut source)
+                (base, x, e,) = (base, x, e + 1,)  #105 (line in Coconut source)
+                continue  #105 (line in Coconut source)
+            else:  #105 (line in Coconut source)
+                return _coconut_tail_call(_base_exponent, base, x, e + 1)  #105 (line in Coconut source)
+
+        if x < _Fraction(base)**(e - 1):  #105 (line in Coconut source)
+            try:  #105 (line in Coconut source)
+                _coconut_tre_check_0 = _base_exponent is _coconut_recursive_func_9  #105 (line in Coconut source)
+            except _coconut.NameError:  #105 (line in Coconut source)
+                _coconut_tre_check_0 = False  #105 (line in Coconut source)
+            if _coconut_tre_check_0:  #105 (line in Coconut source)
+                (base, x, e,) = (base, x, e - 1,)  #105 (line in Coconut source)
+                continue  #105 (line in Coconut source)
+            else:  #105 (line in Coconut source)
+                return _coconut_tail_call(_base_exponent, base, x, e - 1)  #105 (line in Coconut source)
+
+        return e  #105 (line in Coconut source)
+        return None  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_base_exponent)  #111 (line in Coconut source)
+_coconut_recursive_func_9 = _base_exponent  #104 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_base_exponent)  #104 (line in Coconut source)
+
 
 def _frac_digits(base: int, x: _Fraction, limit: int) -> list[int]:  #112 (line in Coconut source)
     return [] if x == 0 or limit == 0 else [int(x * base),] + _frac_digits(base, x * base - int(x * base), limit - 1)  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_frac_digits)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_frac_digits)  #112 (line in Coconut source)
+
 
 def _round_to(base: int, d: int, digits: list[int]) -> (_coconut.typing.Tuple[int, list[int]]):  #116 (line in Coconut source)
     """GHC's roundTo: round digits to d digits, returning (carry, digits)."""  #117 (line in Coconut source)
@@ -223,32 +283,37 @@ def _round_to(base: int, d: int, digits: list[int]) -> (_coconut.typing.Tuple[in
         i2 = c + i  #130 (line in Coconut source)
         return (1, [0,] + rest_digits) if i2 == base else (0, [i2,] + rest_digits)  #131 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(f, None, {"int": lambda: int, "bool": lambda: bool, "list": lambda: list, "_coconut": lambda: _coconut})  #132 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(f, None, {"int": lambda: int, "bool": lambda: bool, "list": lambda: list, "_coconut": lambda: _coconut})  #120 (line in Coconut source)
+
 
     carry, rounded = f(d, True, digits)  #133 (line in Coconut source)
     return (1, [1,] + rounded) if carry == 1 else (0, rounded)  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_round_to)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_round_to)  #116 (line in Coconut source)
+
 
 @_coconut_tco  #137 (line in Coconut source)
 def _digit_str(ds: T.Iterable[int]) -> str:  #137 (line in Coconut source)
     return _coconut_tail_call("".join, map(intToDigit, ds))  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_digit_str)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_digit_str)  #137 (line in Coconut source)
+
 
 def _mk0(s: str) -> str:  #140 (line in Coconut source)
     return s or "0"  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mk0)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mk0)  #140 (line in Coconut source)
+
 
 def _special(x: float) -> _coconut.typing.Optional[str]:  #143 (line in Coconut source)
     return "NaN" if x != x else "Infinity" if x == float("inf") else "-Infinity" if x == float("-inf") else None  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_special)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_special)  #143 (line in Coconut source)
+
 
 def _fmt_exponent(digits: list[int], e: int, decs: _coconut.typing.Optional[int]) -> str:  #147 (line in Coconut source)
     if decs is None:  #148 (line in Coconut source)
@@ -269,7 +334,8 @@ def _fmt_exponent(digits: list[int], e: int, decs: _coconut.typing.Optional[int]
     return ds1[0] + "." + ds1[1:] + "e" + str(e - 1 + ei1)  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fmt_exponent)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fmt_exponent)  #147 (line in Coconut source)
+
 
 def _fmt_fixed(digits: list[int], e: int, decs: _coconut.typing.Optional[int]) -> str:  #166 (line in Coconut source)
     if decs is None:  #167 (line in Coconut source)
@@ -289,11 +355,12 @@ def _fmt_fixed(digits: list[int], e: int, decs: _coconut.typing.Optional[int]) -
     return ds2[0] + ("." + ds2[1:] if ds2[1:] else "")  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fmt_fixed)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fmt_fixed)  #166 (line in Coconut source)
+
 
 @_coconut_tco  #184 (line in Coconut source)
 def _format_real_float(fmt: str, decs: _coconut.typing.Optional[int], alt: bool, x: float) -> str:  #184 (line in Coconut source)
-    while True:  #185 (line in Coconut source)
+    while True:  #184 (line in Coconut source)
         special = _special(x)  #185 (line in Coconut source)
         if special is not None:  #186 (line in Coconut source)
             return special  #187 (line in Coconut source)
@@ -315,12 +382,13 @@ def _format_real_float(fmt: str, decs: _coconut.typing.Optional[int], alt: bool,
             return _coconut_tail_call(_fmt_exponent, digits, e, decs)  #194 (line in Coconut source)
         fixed = _fmt_fixed(digits, e, decs)  #195 (line in Coconut source)
         return fixed + "." if alt and "." not in fixed else fixed  #196 (line in Coconut source)
-        return None  #197 (line in Coconut source)
+        return None  #184 (line in Coconut source)
 
 
-_coconut_recursive_func_18 = _format_real_float  #197 (line in Coconut source)
+_coconut_recursive_func_18 = _format_real_float  #184 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_format_real_float)  #198 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_format_real_float)  #184 (line in Coconut source)
+
 
 def _decs_of(decs: Maybe[int]) -> _coconut.typing.Optional[int]:  #199 (line in Coconut source)
     _coconut_case_match_to_0 = decs  #199 (line in Coconut source)
@@ -336,7 +404,7 @@ def _decs_of(decs: Maybe[int]) -> _coconut.typing.Optional[int]:  #199 (line in 
             _coconut_match_set_name_n = _coconut_sentinel  #200 (line in Coconut source)
             if (_coconut_match_temp_0) and (_coconut.isinstance(_coconut_case_match_to_0, Just)) and (_coconut.len(_coconut_case_match_to_0) >= 1):  #200 (line in Coconut source)
                 _coconut_match_set_name_n = _coconut_case_match_to_0[0]  #200 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut.len(_coconut_case_match_to_0) <= _coconut.max(1, _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__"))) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {}) and _coconut_case_match_to_0[i] == _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")))) if _coconut.hasattr(_coconut_case_match_to_0, "__match_args__") else _coconut.len(_coconut_case_match_to_0) == 1  #200 (line in Coconut source)
+                _coconut_match_temp_2 = (_coconut.len(_coconut_case_match_to_0) <= 1 if _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")) <= 1 else _coconut.len(_coconut_case_match_to_0) <= _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {}) and _coconut_case_match_to_0[i] == _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__"))))) if _coconut.hasattr(_coconut_case_match_to_0, "__match_args__") else _coconut.len(_coconut_case_match_to_0) == 1  #200 (line in Coconut source)
                 if _coconut_match_temp_2:  #200 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #200 (line in Coconut source)
             if _coconut_case_match_check_0:  #200 (line in Coconut source)
@@ -345,12 +413,13 @@ def _decs_of(decs: Maybe[int]) -> _coconut.typing.Optional[int]:  #199 (line in 
 
         if not _coconut_case_match_check_0:  #200 (line in Coconut source)
             if (not _coconut_match_temp_0) and (_coconut.isinstance(_coconut_case_match_to_0, Just)):  #200 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_self_match(Just, _coconut_case_match_to_0)  # type: _coconut.bool  #200 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #200 (line in Coconut source)
             if _coconut_case_match_check_0:  #200 (line in Coconut source)
                 _coconut_case_match_check_0 = False  #200 (line in Coconut source)
                 if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #200 (line in Coconut source)
                     _coconut_match_set_name_n = _coconut_sentinel  #200 (line in Coconut source)
-                    if _coconut_type(_coconut_case_match_to_0) in _coconut_self_match_types:  #200 (line in Coconut source)
+                    if _coconut_match_temp_3:  #200 (line in Coconut source)
                         _coconut_match_set_name_n = _coconut_case_match_to_0  #200 (line in Coconut source)
                         _coconut_case_match_check_0 = True  #200 (line in Coconut source)
                     if _coconut_case_match_check_0:  #200 (line in Coconut source)
@@ -359,15 +428,15 @@ def _decs_of(decs: Maybe[int]) -> _coconut.typing.Optional[int]:  #199 (line in 
 
                 if not _coconut_case_match_check_0:  #200 (line in Coconut source)
                     _coconut_match_set_name_n = _coconut_sentinel  #200 (line in Coconut source)
-                    if not _coconut_type(_coconut_case_match_to_0) in _coconut_self_match_types:  #200 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut.getattr(Just, '__match_args__', ())  # type: _coconut.typing.Any  #200 (line in Coconut source)
-                        if not _coconut.isinstance(_coconut_match_temp_3, _coconut.tuple):  #200 (line in Coconut source)
+                    if not _coconut_match_temp_3:  #200 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut.getattr(Just, '__match_args__', ())  # type: _coconut.typing.Any  #200 (line in Coconut source)
+                        if not _coconut.isinstance(_coconut_match_temp_4, _coconut.tuple):  #200 (line in Coconut source)
                             raise _coconut.TypeError("Just.__match_args__ must be a tuple")  #200 (line in Coconut source)
-                        if _coconut.len(_coconut_match_temp_3) < 1:  #200 (line in Coconut source)
-                            raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Just' only supports %s)" % (_coconut.len(_coconut_match_temp_3),))  #200 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut.getattr(_coconut_case_match_to_0, _coconut_match_temp_3[0], _coconut_sentinel)  #200 (line in Coconut source)
-                        if _coconut_match_temp_4 is not _coconut_sentinel:  #200 (line in Coconut source)
-                            _coconut_match_set_name_n = _coconut_match_temp_4  #200 (line in Coconut source)
+                        if _coconut.len(_coconut_match_temp_4) < 1:  #200 (line in Coconut source)
+                            raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Just' only supports %s)" % (_coconut.len(_coconut_match_temp_4),))  #200 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut.getattr(_coconut_case_match_to_0, _coconut_match_temp_4[0], _coconut_sentinel)  #200 (line in Coconut source)
+                        if _coconut_match_temp_5 is not _coconut_sentinel:  #200 (line in Coconut source)
+                            _coconut_match_set_name_n = _coconut_match_temp_5  #200 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #200 (line in Coconut source)
                     if _coconut_case_match_check_0:  #200 (line in Coconut source)
                         if _coconut_match_set_name_n is not _coconut_sentinel:  #200 (line in Coconut source)
@@ -378,19 +447,11 @@ def _decs_of(decs: Maybe[int]) -> _coconut.typing.Optional[int]:  #199 (line in 
 
     if _coconut_case_match_check_0 is True:  #200 (line in Coconut source)
         return n  #200 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #201 (line in Coconut source)
-        _coconut_case_match_check_0 = True  #201 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #201 (line in Coconut source)
-            return None  #201 (line in Coconut source)
+    return None  #201 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #199 (line in Coconut source)
-        if TYPE_CHECKING:  #199 (line in Coconut source)
-            _coconut.match_already_handled()  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decs_of)  #199 (line in Coconut source)
 
-    raise _coconut_MatchError('def _decs_of(decs: Maybe[int]) -> int? = match decs:', _coconut_case_match_to_0)  #199 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decs_of)  #203 (line in Coconut source)
 
 def showEFloat(decs: Maybe[int], x: float) -> ShowS:  #204 (line in Coconut source)
     """
@@ -402,7 +463,8 @@ def showEFloat(decs: Maybe[int], x: float) -> ShowS:  #204 (line in Coconut sour
     return lambda s: _format_real_float("exponent", _decs_of(decs), False, float(x)) + s  #211 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showEFloat)  #213 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showEFloat)  #204 (line in Coconut source)
+
 
 def showFFloat(decs: Maybe[int], x: float) -> ShowS:  #214 (line in Coconut source)
     """
@@ -413,7 +475,8 @@ def showFFloat(decs: Maybe[int], x: float) -> ShowS:  #214 (line in Coconut sour
     return lambda s: _format_real_float("fixed", _decs_of(decs), False, float(x)) + s  #220 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showFFloat)  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showFFloat)  #214 (line in Coconut source)
+
 
 def showGFloat(decs: Maybe[int], x: float) -> ShowS:  #223 (line in Coconut source)
     """
@@ -423,7 +486,8 @@ def showGFloat(decs: Maybe[int], x: float) -> ShowS:  #223 (line in Coconut sour
     return lambda s: _format_real_float("generic", _decs_of(decs), False, float(x)) + s  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showGFloat)  #230 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showGFloat)  #223 (line in Coconut source)
+
 
 def showFFloatAlt(decs: Maybe[int], x: float) -> ShowS:  #231 (line in Coconut source)
     """
@@ -433,7 +497,8 @@ def showFFloatAlt(decs: Maybe[int], x: float) -> ShowS:  #231 (line in Coconut s
     return lambda s: _format_real_float("fixed", _decs_of(decs), True, float(x)) + s  #236 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showFFloatAlt)  #238 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showFFloatAlt)  #231 (line in Coconut source)
+
 
 def showGFloatAlt(decs: Maybe[int], x: float) -> ShowS:  #239 (line in Coconut source)
     """
@@ -443,7 +508,8 @@ def showGFloatAlt(decs: Maybe[int], x: float) -> ShowS:  #239 (line in Coconut s
     return lambda s: _format_real_float("generic", _decs_of(decs), True, float(x)) + s  #244 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showGFloatAlt)  #246 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showGFloatAlt)  #239 (line in Coconut source)
+
 
 def showFloat(x: float) -> ShowS:  #247 (line in Coconut source)
     """
@@ -453,7 +519,8 @@ def showFloat(x: float) -> ShowS:  #247 (line in Coconut source)
     return lambda s: _showFloat_str(float(x)) + s  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showFloat)  #254 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showFloat)  #247 (line in Coconut source)
+
 
 def showHFloat(x: float) -> ShowS:  #255 (line in Coconut source)
     """
@@ -463,7 +530,8 @@ def showHFloat(x: float) -> ShowS:  #255 (line in Coconut source)
     return lambda s: _hfloat(float(x)) + s  #260 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showHFloat)  #262 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showHFloat)  #255 (line in Coconut source)
+
 
 def _hfloat(x: float) -> str:  #263 (line in Coconut source)
     special = _special(x)  #264 (line in Coconut source)
@@ -479,20 +547,21 @@ def _hfloat(x: float) -> str:  #263 (line in Coconut source)
     return "0x" + lead + ("." + frac_stripped if frac_stripped else "") + "p" + str(int(exp))  #274 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hfloat)  #276 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hfloat)  #263 (line in Coconut source)
 
-@_coconut_tco  #277 (line in Coconut source)
+
 def fromRat(x: _Fraction) -> float:  #277 (line in Coconut source)
     """
     fromRat :: RealFloat a => Rational -> a
     """  #280 (line in Coconut source)
-    return _coconut_tail_call(float, x)  #281 (line in Coconut source)
+    return float(x)  #281 (line in Coconut source)
 
 
 # Reading numbers:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRat)  #286 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRat)  #277 (line in Coconut source)
+
 
 def readInt(base: int, is_digit: _coconut.typing.Callable[[str], bool], digit_value: _coconut.typing.Callable[[str], int], s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #287 (line in Coconut source)
     """
@@ -504,7 +573,8 @@ def readInt(base: int, is_digit: _coconut.typing.Callable[[str], bool], digit_va
     return [((_coconut_complex_partial(reduce, {0: lambda acc, c: acc * base + digit_value(c), 2: 0}, 3, ()))(s[:n]), s[n:]),]  #294 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readInt)  #296 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readInt)  #287 (line in Coconut source)
+
 
 @_coconut_tco  #297 (line in Coconut source)
 def readDec(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #297 (line in Coconut source)
@@ -514,7 +584,8 @@ def readDec(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str]
     return _coconut_tail_call(readInt, 10, isDigit, digitToInt, s)  #301 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readDec)  #303 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readDec)  #297 (line in Coconut source)
+
 
 @_coconut_tco  #304 (line in Coconut source)
 def readOct(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #304 (line in Coconut source)
@@ -524,7 +595,8 @@ def readOct(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str]
     return _coconut_tail_call(readInt, 8, isOctDigit, digitToInt, s)  #308 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readOct)  #310 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readOct)  #304 (line in Coconut source)
+
 
 @_coconut_tco  #311 (line in Coconut source)
 def readHex(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #311 (line in Coconut source)
@@ -535,7 +607,8 @@ def readHex(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str]
     return _coconut_tail_call(readInt, 16, isHexDigit, digitToInt, s)  #316 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readHex)  #318 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readHex)  #311 (line in Coconut source)
+
 
 @_coconut_tco  #319 (line in Coconut source)
 def readBin(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #319 (line in Coconut source)
@@ -545,7 +618,8 @@ def readBin(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str]
     return _coconut_tail_call(readInt, 2, lambda c: c in "01", digitToInt, s)  #323 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readBin)  #325 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readBin)  #319 (line in Coconut source)
+
 
 def readSigned(read_pos: _coconut.typing.Callable[[str], _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]]) -> _coconut.typing.Callable[[str], _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]]:  #326 (line in Coconut source)
     """
@@ -559,12 +633,14 @@ def readSigned(read_pos: _coconut.typing.Callable[[str], _coconut.typing.Sequenc
             return [(-x, t) for x, t in read_pos(stripped[1:].lstrip())]  #334 (line in Coconut source)
         return _coconut_tail_call(read_pos, stripped)  #335 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"str": lambda: str, "_coconut": lambda: _coconut, "T": lambda: T})  #336 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"str": lambda: str, "_coconut": lambda: _coconut, "T": lambda: T})  #331 (line in Coconut source)
+
 
     return go  #337 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readSigned)  #339 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readSigned)  #326 (line in Coconut source)
+
 
 def readFloat(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[float, str])]:  #340 (line in Coconut source)
     """
@@ -574,6 +650,7 @@ def readFloat(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[float, 
     return [(float(x), t) for x, t in readsPrec(11, s) if (isinstance)(x, (int, float)) and not (isinstance)(x, bool) and x >= 0]  #345 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFloat)  #347 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFloat)  #340 (line in Coconut source)
+
 
 __all__ = ["showSigned", "showIntAtBase", "showInt", "showHex", "showOct", "showBin", "floatToDigits", "showEFloat", "showFFloat", "showGFloat", "showFFloatAlt", "showGFloatAlt", "showFloat", "showHFloat", "fromRat", "readInt", "readDec", "readOct", "readHex", "readBin", "readSigned", "readFloat", "lexDigits"]  #348 (line in Coconut source)

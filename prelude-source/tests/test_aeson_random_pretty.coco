@@ -208,6 +208,7 @@ def test_pretty_layouts() -> None:
     # a hardline can't be flattened, so its group breaks:
     assert str(P.group(P.vsep(["a", P.hardline, "b"]))) == "a\n\n\nb"
     assert render(5, P.hsep(["aaaa", "bbbb"])) == "aaaa bbbb"
+    assert str(P.pretty("a") + "b" + P.pretty(1)) == "ab1" and str("x" + P.pretty("y")) == "xy"
     # the ribbon limits the non-indentation characters on a line:
     assert (
         P.renderString(P.layoutPretty(P.LayoutOptions(P.AvailablePerLine(80, 0.1)), P.sep(["aaaa", "bbbb"])))

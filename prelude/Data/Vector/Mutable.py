@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb56d38e2
+# __coconut_hash__ = 0x44fc44b6
 
-# Compiled with Coconut version 3.3.1-post_dev3
-# This file was compiled from Mutable.coco by the Coconut compiler; edit that file rather than this one.
+# Compiled with Coconut version 3.3.1-post_dev4
+# This file was compiled from ../../../prelude-source/Data/Vector/Mutable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
@@ -26,34 +26,51 @@ an ST action (ST is IO here):
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev3', '39', True)
+_coconut_header_info = ('3.3.1-post_dev4', '39', True, 'f782bac554499d29')
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
+_coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
-    if _coconut_cached__coconut__ is not None:
-        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_cached__coconut__
-        del _coconut_sys.modules['__coconut__']
-    _coconut_sys.path.insert(0, _coconut_file_dir)
-    _coconut_pop_path = True
-    _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-    if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
-        _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
-        import __coconut__ as _coconut__coconut__
-        _coconut__coconut__.__name__ = _coconut_full_module_name
-        for _coconut_v in vars(_coconut__coconut__).values():
-            if getattr(_coconut_v, "__module__", None) == '__coconut__':
-                try:
-                    _coconut_v.__module__ = _coconut_full_module_name
-                except AttributeError:
-                    _coconut_v_type = type(_coconut_v)
-                    if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
-                        _coconut_v_type.__module__ = _coconut_full_module_name
-        _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_reiterable, _coconut_self_match_types, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -108,7 +125,8 @@ class MVector():  #22 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #36 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #34 (line in Coconut source)
+
 def _position(mv: MVector, i: int) -> int:  #37 (line in Coconut source)
     """The index into mv's list of its element i."""  #38 (line in Coconut source)
     if not 0 <= i < mv._length:  #39 (line in Coconut source)
@@ -116,19 +134,22 @@ def _position(mv: MVector, i: int) -> int:  #37 (line in Coconut source)
     return mv._offset + i  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_position)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_position)  #37 (line in Coconut source)
+
 
 def _get(mv: MVector, i: int) -> T.Any:  #44 (line in Coconut source)
     return mv._items[_position(mv, i)]  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get)  #44 (line in Coconut source)
+
 
 def _put(mv: MVector, i: int, x: T.Any) -> None:  #47 (line in Coconut source)
     mv._items[_position(mv, i)] = x  # NOQA (MVector is mutable by design)  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put)  #47 (line in Coconut source)
+
 
 def _elems(mv: MVector) -> T.List[T.Any]:  #51 (line in Coconut source)
     return mv._items[mv._offset:mv._offset + mv._length]  #51 (line in Coconut source)
@@ -137,7 +158,8 @@ def _elems(mv: MVector) -> T.List[T.Any]:  #51 (line in Coconut source)
 # Construction:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_elems)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_elems)  #51 (line in Coconut source)
+
 
 @_coconut_tco  #57 (line in Coconut source)
 def new(n: int) -> IO:  #57 (line in Coconut source)
@@ -148,7 +170,8 @@ def new(n: int) -> IO:  #57 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: MVector([None,] * n))  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(new)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(new)  #57 (line in Coconut source)
+
 
 unsafeNew = new  #65 (line in Coconut source)
 
@@ -161,7 +184,8 @@ def replicate(n: int, x: T.Any) -> IO:  #68 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: MVector([x,] * n))  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #68 (line in Coconut source)
+
 
 @_coconut_tco  #75 (line in Coconut source)
 def generate(n: int, func: _coconut.typing.Callable[[int], T.Any]) -> IO:  #75 (line in Coconut source)
@@ -171,7 +195,8 @@ def generate(n: int, func: _coconut.typing.Callable[[int], T.Any]) -> IO:  #75 (
     return _coconut_tail_call(IO, lambda: MVector([func(i) for i in range(n)]))  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(generate)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(generate)  #75 (line in Coconut source)
+
 
 @_coconut_tco  #82 (line in Coconut source)
 def thaw(v: T.Iterable[T.Any]) -> IO:  #82 (line in Coconut source)
@@ -182,7 +207,8 @@ def thaw(v: T.Iterable[T.Any]) -> IO:  #82 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: MVector(list(v)))  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(thaw)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(thaw)  #82 (line in Coconut source)
+
 
 unsafeThaw = thaw  #90 (line in Coconut source)
 
@@ -196,7 +222,8 @@ def freeze(mv: MVector) -> IO:  #93 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: tuple(_elems(mv)))  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(freeze)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(freeze)  #93 (line in Coconut source)
+
 
 unsafeFreeze = freeze  #101 (line in Coconut source)
 
@@ -209,7 +236,8 @@ def clone(mv: MVector) -> IO:  #104 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: MVector(_elems(mv)))  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(clone)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(clone)  #104 (line in Coconut source)
+
 
 @_coconut_tco  #111 (line in Coconut source)
 def grow(mv: MVector, by: int) -> IO:  #111 (line in Coconut source)
@@ -223,19 +251,22 @@ def grow(mv: MVector, by: int) -> IO:  #111 (line in Coconut source)
 # Slices (sharing mv's storage):
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(grow)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(grow)  #111 (line in Coconut source)
+
 
 def length(mv: MVector) -> int:  #122 (line in Coconut source)
     return mv._length  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #122 (line in Coconut source)
+
 
 def null(mv: MVector) -> bool:  #125 (line in Coconut source)
     return mv._length == 0  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #125 (line in Coconut source)
+
 
 @_coconut_tco  #128 (line in Coconut source)
 def slice(i: int, n: int, mv: MVector) -> MVector:  #128 (line in Coconut source)
@@ -248,14 +279,16 @@ def slice(i: int, n: int, mv: MVector) -> MVector:  #128 (line in Coconut source
     return _coconut_tail_call(MVector, mv._items, mv._offset + i, n)  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(slice)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(slice)  #128 (line in Coconut source)
+
 
 @_coconut_tco  #138 (line in Coconut source)
 def take(n: int, mv: MVector) -> MVector:  #138 (line in Coconut source)
     return _coconut_tail_call(slice, 0, min(max(0, n), mv._length), mv)  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(take)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(take)  #138 (line in Coconut source)
+
 
 def drop(n: int, mv: MVector) -> MVector:  #141 (line in Coconut source)
     _coconut_where_k_0 = min(max(0, n), mv._length)  #142 (line in Coconut source)
@@ -266,18 +299,21 @@ def drop(n: int, mv: MVector) -> MVector:  #141 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(drop)  #141 (line in Coconut source)
 
+
 def splitAt(n: int, mv: MVector) -> (_coconut.typing.Tuple[MVector, MVector]):  #142 (line in Coconut source)
     return (take(n, mv), drop(n, mv))  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #145 (line in Coconut source)
+
 
 @_coconut_tco  #148 (line in Coconut source)
 def init(mv: MVector) -> MVector:  #148 (line in Coconut source)
     return _coconut_tail_call(slice, 0, mv._length - 1, mv)  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(init)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(init)  #148 (line in Coconut source)
+
 
 @_coconut_tco  #151 (line in Coconut source)
 def tail(mv: MVector) -> MVector:  #151 (line in Coconut source)
@@ -287,7 +323,8 @@ def tail(mv: MVector) -> MVector:  #151 (line in Coconut source)
 # Elements:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail)  #156 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail)  #151 (line in Coconut source)
+
 
 @_coconut_tco  #157 (line in Coconut source)
 def read(mv: MVector, i: int) -> IO:  #157 (line in Coconut source)
@@ -297,7 +334,8 @@ def read(mv: MVector, i: int) -> IO:  #157 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: _get(mv, i))  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(read)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(read)  #157 (line in Coconut source)
+
 
 @_coconut_tco  #164 (line in Coconut source)
 def readMaybe(mv: MVector, i: int) -> IO:  #164 (line in Coconut source)
@@ -307,7 +345,8 @@ def readMaybe(mv: MVector, i: int) -> IO:  #164 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: Just(_get(mv, i)) if 0 <= i < mv._length else nothing)  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readMaybe)  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readMaybe)  #164 (line in Coconut source)
+
 
 @_coconut_tco  #171 (line in Coconut source)
 def write(mv: MVector, i: int, x: T.Any) -> IO:  #171 (line in Coconut source)
@@ -317,7 +356,8 @@ def write(mv: MVector, i: int, x: T.Any) -> IO:  #171 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: (() if (__coconut_none_coalesce_0__ := _put(mv, i, x)) is None else __coconut_none_coalesce_0__))  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(write)  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(write)  #171 (line in Coconut source)
+
 
 @_coconut_tco  #178 (line in Coconut source)
 def modify(mv: MVector, func: _coconut.typing.Callable[[T.Any], T.Any], i: int) -> IO:  #178 (line in Coconut source)
@@ -327,7 +367,8 @@ def modify(mv: MVector, func: _coconut.typing.Callable[[T.Any], T.Any], i: int) 
     return _coconut_tail_call(IO, lambda: (() if (__coconut_none_coalesce_1__ := _put(mv, i, func(_get(mv, i)))) is None else __coconut_none_coalesce_1__))  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modify)  #184 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modify)  #178 (line in Coconut source)
+
 
 @_coconut_tco  #185 (line in Coconut source)
 def exchange(mv: MVector, i: int, x: T.Any) -> IO:  #185 (line in Coconut source)
@@ -338,7 +379,8 @@ def exchange(mv: MVector, i: int, x: T.Any) -> IO:  #185 (line in Coconut source
     return _coconut_tail_call(IO, lambda: ident(_get(mv, i), side_effect=lambda _: _put(mv, i, x)))  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exchange)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exchange)  #185 (line in Coconut source)
+
 
 @_coconut_tco  #193 (line in Coconut source)
 def swap(mv: MVector, i: int, j: int) -> IO:  #193 (line in Coconut source)
@@ -348,7 +390,8 @@ def swap(mv: MVector, i: int, j: int) -> IO:  #193 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: _swap(mv, i, j))  #197 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(swap)  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(swap)  #193 (line in Coconut source)
+
 
 def _swap(mv: MVector, i: int, j: int) -> T.Tuple[()]:  #200 (line in Coconut source)
     x, y = _get(mv, i), _get(mv, j)  #201 (line in Coconut source)
@@ -357,7 +400,8 @@ def _swap(mv: MVector, i: int, j: int) -> T.Tuple[()]:  #200 (line in Coconut so
     return ()  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_swap)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_swap)  #200 (line in Coconut source)
+
 
 @_coconut_tco  #207 (line in Coconut source)
 def set(mv: MVector, x: T.Any) -> IO:  #207 (line in Coconut source)
@@ -368,14 +412,16 @@ def set(mv: MVector, x: T.Any) -> IO:  #207 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: _fill(mv, (x,) * mv._length))  #212 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(set)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(set)  #207 (line in Coconut source)
+
 
 def _fill(mv: MVector, xs: T.Sequence[T.Any]) -> T.Tuple[()]:  #215 (line in Coconut source)
     mv._items[mv._offset:mv._offset + mv._length] = xs  # NOQA (MVector is mutable by design)  #216 (line in Coconut source)
     return ()  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fill)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fill)  #215 (line in Coconut source)
+
 
 @_coconut_tco  #220 (line in Coconut source)
 def copy(target: MVector, source: MVector) -> IO:  #220 (line in Coconut source)
@@ -386,7 +432,8 @@ def copy(target: MVector, source: MVector) -> IO:  #220 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: _copy(target, source))  #225 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(copy)  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(copy)  #220 (line in Coconut source)
+
 
 @_coconut_tco  #228 (line in Coconut source)
 def _copy(target: MVector, source: MVector) -> T.Tuple[()]:  #228 (line in Coconut source)
@@ -395,7 +442,8 @@ def _copy(target: MVector, source: MVector) -> T.Tuple[()]:  #228 (line in Cocon
     return _coconut_tail_call(_fill, target, _elems(source))  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_copy)  #233 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_copy)  #228 (line in Coconut source)
+
 
 move = copy  #234 (line in Coconut source)
 
@@ -410,7 +458,8 @@ def nextPermutation(mv: MVector) -> IO:  #237 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: _next_permutation(mv))  #243 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nextPermutation)  #245 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nextPermutation)  #237 (line in Coconut source)
+
 
 def _next_permutation(mv: MVector) -> bool:  #246 (line in Coconut source)
     xs = _elems(mv)  #247 (line in Coconut source)
@@ -424,7 +473,8 @@ def _next_permutation(mv: MVector) -> bool:  #246 (line in Coconut source)
     return True  #255 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_permutation)  #257 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_permutation)  #246 (line in Coconut source)
+
 
 @_coconut_tco  #258 (line in Coconut source)
 def mapM_(func: _coconut.typing.Callable[[T.Any], T.Any], mv: MVector) -> IO:  #258 (line in Coconut source)
@@ -435,7 +485,8 @@ def mapM_(func: _coconut.typing.Callable[[T.Any], T.Any], mv: MVector) -> IO:  #
     return _coconut_tail_call(IO, lambda: ident((), side_effect=lambda _: (consume)((map)(_coconut_base_compose(func, (unIO, 0, False)), _elems(mv)))))  #263 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapM_)  #265 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapM_)  #258 (line in Coconut source)
+
 
 @_coconut_tco  #266 (line in Coconut source)
 def imapM_(func: _coconut.typing.Callable[[int, T.Any], T.Any], mv: MVector) -> IO:  #266 (line in Coconut source)
@@ -445,7 +496,8 @@ def imapM_(func: _coconut.typing.Callable[[int, T.Any], T.Any], mv: MVector) -> 
     return _coconut_tail_call(IO, lambda: ident((), side_effect=lambda _: (consume)((starmap)(_coconut_base_compose(func, (unIO, 0, False)), (enumerate)(_elems(mv))))))  #270 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imapM_)  #272 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imapM_)  #266 (line in Coconut source)
+
 
 @_coconut_tco  #273 (line in Coconut source)
 def foldl(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any, mv: MVector) -> IO:  #273 (line in Coconut source)
@@ -455,7 +507,8 @@ def foldl(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any, mv
     return _coconut_tail_call(IO, lambda: reduce(func, _elems(mv), init))  #277 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl)  #279 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl)  #273 (line in Coconut source)
+
 
 foldl_ = foldl  #280 (line in Coconut source)
 
@@ -468,7 +521,8 @@ def ifoldl(func: T.Callable[[T.Any, int, T.Any], T.Any], init: T.Any, mv: MVecto
     return _coconut_tail_call(IO, lambda: reduce(lambda acc, ix: func(acc, ix[0], ix[1]), enumerate(_elems(mv)), init))  #287 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldl)  #289 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldl)  #283 (line in Coconut source)
+
 
 ifoldl_ = ifoldl  #290 (line in Coconut source)
 

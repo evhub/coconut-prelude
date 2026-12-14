@@ -51,14 +51,14 @@ def left[A, B, C](func: A -> B) -> Either[A, C] -> Either[B, C] =
     """
     left :: a b c -> a (Either b d) (Either c d)
     """
-    e => either(x => Left(func(x)), Right, e)
+    e => either(x => Left(func(x)), Right, e)  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)
 
 
 def right[A, B, C](func: A -> B) -> Either[C, A] -> Either[C, B] =
     """
     right :: a b c -> a (Either d b) (Either d c)
     """
-    e => either(Left, x => Right(func(x)), e)
+    e => either(Left, x => Right(func(x)), e)  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)
 
 
 def choose[A, B, C, D](f: A -> B, g: C -> D) -> Either[A, C] -> Either[B, D] =

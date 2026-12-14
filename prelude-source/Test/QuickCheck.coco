@@ -606,6 +606,7 @@ def implies(cond: bool, prop: T.Any) -> Property =
 
 operator ==>
 
+
 def (cond: bool) ==> (prop) -> Property =
     """
     (==>) :: Testable prop => Bool -> prop -> Property
@@ -615,6 +616,7 @@ def (cond: bool) ==> (prop) -> Property =
 
 
 operator ===
+
 
 def (x) === (y) -> Property =
     """
@@ -811,7 +813,7 @@ def _test_once(args: Args, p: Property, max_success: int, rng: _random.Random, r
 
 
 def _check(args: Args, prop: T.Any) -> Result =
-    iterate(_test_once$(args, p, p.max_success ?? args.maxSuccess, _random.Random(args.seed)), _Run()) |> dropwhile$(run => run.result is None) |> next |> .result |> T.cast$(Result) where:
+    iterate(_test_once$(args, p, p.max_success ?? args.maxSuccess, _random.Random(args.seed)), _Run()) |> dropwhile$(run => run.result is None) |> .$[0] |> .result |> T.cast$(Result) where:
         p = property(prop)
 
 
