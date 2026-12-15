@@ -195,7 +195,7 @@ case data Either[L, R]:
     def __fail__(msg: str) -> Either[T.Any, T.Any] = Left(msg)
 
     def __fmap__[B](self, func: R -> B) -> Either[L, B] = match self:
-        case Right(x): Right(func(x))  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)
+        case Right(x): Right(func(x))
         case _: self  # type: ignore
 
     def __bind__[B](self, func: R -> Either[L, B]) -> Either[L, B] = match self:

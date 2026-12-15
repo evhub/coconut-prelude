@@ -59,23 +59,20 @@ case data Doc:
     case _Annotated(ann: T.Any, doc: T.Any)
     case _Alter(func: T.Callable[[T.Any], T.Sequence[T.Any]], doc: T.Any)
 
-    def __mappend__(self, other: T.Any) -> Doc = _Cat(_this(self), _doc(other))
+    def __mappend__(self, other: T.Any) -> Doc = _Cat(self, _doc(other))
 
     @staticmethod
     def __mempty__() -> Doc = _Empty()
 
-    def __add__(self, other: T.Any) -> Doc = _Cat(_this(self), _doc(other))  # type: ignore[override]
+    def __add__(self, other: T.Any) -> Doc = _Cat(self, _doc(other))  # type: ignore[override]
 
-    def __radd__(self, other: T.Any) -> Doc = _Cat(_doc(other), _this(self))
+    def __radd__(self, other: T.Any) -> Doc = _Cat(_doc(other), self)
 
-    def __fmap__(self, func: T.Callable[[T.Any], T.Any]) -> Doc = reAnnotate(func, _this(self))
+    def __fmap__(self, func: T.Callable[[T.Any], T.Any]) -> Doc = reAnnotate(func, self)
 
-    def __str__(self) -> str = renderString(layoutPretty(defaultLayoutOptions, _this(self)))
+    def __str__(self) -> str = renderString(layoutPretty(defaultLayoutOptions, self))
 
     def __show__(self) -> str = str(self)
-
-
-def _this(doc: T.Any) -> Doc = doc
 
 
 def _doc(x: T.Any) -> Doc = x if x `isinstance` Doc else pretty(x)

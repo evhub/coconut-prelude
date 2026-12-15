@@ -22,7 +22,7 @@ The project compiles with `--strict --pure` (configured in `pyproject.toml` unde
 ## Common Commands
 
 ```bash
-make setup         # Install dev dependencies (coconut-develop from the commit pinned in the Makefile, pyright, pytest)
+make setup         # Install dev dependencies (coconut-develop, pyright, pytest)
 make build         # Compile .coco files to Python and type-check with pyright
 make build-fast    # Compile without type checking (much faster)
 make test          # Build, then run pytest on prelude/tests

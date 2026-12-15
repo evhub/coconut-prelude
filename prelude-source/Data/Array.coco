@@ -173,7 +173,7 @@ def amap[B](func: E -> B, arr: Array[E]) -> Array[B] =
     """
     amap :: (a -> b) -> Array i a -> Array i b
     """
-    fmap(func, arr)  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)
+    fmap(func, arr)  # type: ignore  # (see "Typing fmap" in docs/haskell-in-coconut.md)
 
 
 __all__ = [

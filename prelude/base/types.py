@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4f157bd8
+# __coconut_hash__ = 0xc23eae99
 
-# Compiled with Coconut version 3.3.1-post_dev4
+# Compiled with Coconut version 3.3.1-post_dev6
 # This file was compiled from ../../prelude-source/base/types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ the Eq and Ord type classes, and basic combinators.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev4', '39', True, 'f782bac554499d29')
+_coconut_header_info = ('3.3.1-post_dev6', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -51,7 +51,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -175,7 +175,7 @@ class _coconut_case_data_Ordering(_coconut.case_data):  #63 (line in Coconut sou
 
 
 
-    def __mappend__(self, other: Ordering) -> Ordering:  #78 (line in Coconut source)
+    def __mappend__(self: Ordering, other: Ordering) -> Ordering:  # pyright: ignore[reportGeneralTypeIssues]  #78 (line in Coconut source)
         return other if (isinstance)(self, EQ) else self  # type: ignore  #79 (line in Coconut source)
 
 
@@ -413,7 +413,7 @@ class _coconut_case_data_Maybe(_coconut.case_data, _coconut.typing.Generic[_coco
 
 
     @_coconut_tco  #141 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_B_0]) -> Maybe[_coconut_typevar_B_0]:  #141 (line in Coconut source)
+    def __fmap__(self: Maybe[_coconut_typevar_A_3], func: _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_B_0]) -> Maybe[_coconut_typevar_B_0]:  # pyright: ignore[reportGeneralTypeIssues]  #141 (line in Coconut source)
         _coconut_case_match_to_0 = self  #141 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #142 (line in Coconut source)
         if TYPE_CHECKING:  #142 (line in Coconut source)
@@ -475,7 +475,7 @@ class _coconut_case_data_Maybe(_coconut.case_data, _coconut.typing.Generic[_coco
 
 
     @_coconut_tco  #145 (line in Coconut source)
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_3], Maybe[_coconut_typevar_B_1]]) -> Maybe[_coconut_typevar_B_1]:  #145 (line in Coconut source)
+    def __bind__(self: Maybe[_coconut_typevar_A_3], func: _coconut.typing.Callable[[_coconut_typevar_A_3], Maybe[_coconut_typevar_B_1]]) -> Maybe[_coconut_typevar_B_1]:  # pyright: ignore[reportGeneralTypeIssues]  #145 (line in Coconut source)
         _coconut_case_match_to_1 = self  #145 (line in Coconut source)
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #146 (line in Coconut source)
         if TYPE_CHECKING:  #146 (line in Coconut source)
@@ -537,7 +537,7 @@ class _coconut_case_data_Maybe(_coconut.case_data, _coconut.typing.Generic[_coco
 
 
     @_coconut_tco  #149 (line in Coconut source)
-    def __mappend__(self, other: T.Any) -> Maybe[_coconut_typevar_A_3]:  #149 (line in Coconut source)
+    def __mappend__(self: Maybe[_coconut_typevar_A_3], other: T.Any) -> Maybe[_coconut_typevar_A_3]:  # pyright: ignore[reportGeneralTypeIssues]  #149 (line in Coconut source)
         _coconut_case_match_to_2 = (self, other)  #149 (line in Coconut source)
         _coconut_case_match_check_2 = False  # type: _coconut.bool  #150 (line in Coconut source)
         _coconut_match_temp_16 = False  #150 (line in Coconut source)
@@ -699,13 +699,13 @@ class _coconut_case_data_Maybe(_coconut.case_data, _coconut.typing.Generic[_coco
 
 
 
-    def __alt__(self, other: T.Any) -> Maybe[_coconut_typevar_A_3]:  #154 (line in Coconut source)
+    def __alt__(self: Maybe[_coconut_typevar_A_3], other: T.Any) -> Maybe[_coconut_typevar_A_3]:  # pyright: ignore[reportGeneralTypeIssues]  #154 (line in Coconut source)
         return self if (isinstance)(self, Just) else other  # type: ignore  #155 (line in Coconut source)
 
 
 
     @_coconut_tco  #157 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #157 (line in Coconut source)
+    def __traverse__(self: Maybe[_coconut_typevar_A_3], func: T.Any) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #157 (line in Coconut source)
         _coconut_case_match_to_3 = self  #157 (line in Coconut source)
         _coconut_case_match_check_3 = False  # type: _coconut.bool  #158 (line in Coconut source)
         if TYPE_CHECKING:  #158 (line in Coconut source)
@@ -1008,69 +1008,69 @@ class _coconut_case_data_Either(_coconut.case_data, _coconut.typing.Generic[_coc
 
 
     @_coconut_tco  #197 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_B_3]) -> Either[_coconut_typevar_L_0, _coconut_typevar_B_3]:  #197 (line in Coconut source)
+    def __fmap__(self: Either[_coconut_typevar_L_0, _coconut_typevar_R_0], func: _coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_B_3]) -> Either[_coconut_typevar_L_0, _coconut_typevar_B_3]:  # pyright: ignore[reportGeneralTypeIssues]  #197 (line in Coconut source)
         _coconut_case_match_to_4 = self  #197 (line in Coconut source)
-        _coconut_case_match_check_4 = False  # type: _coconut.bool  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-        if TYPE_CHECKING:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-            x = _coconut_sentinel  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-        _coconut_match_temp_61 = Right  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-        _coconut_match_temp_60 = _coconut.getattr(_coconut_match_temp_61, "_coconut_is_data", False) or _coconut.isinstance(_coconut_match_temp_61, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_61)  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-        _coconut_case_match_check_4 = True  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-        if _coconut_case_match_check_4:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-            _coconut_case_match_check_4 = False  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-            if not _coconut_case_match_check_4 and not TYPE_CHECKING:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                if (_coconut_match_temp_60) and (_coconut.isinstance(_coconut_case_match_to_4, Right)) and (_coconut.len(_coconut_case_match_to_4) >= 1):  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_case_match_to_4[0]  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                    _coconut_match_temp_62 = (_coconut.len(_coconut_case_match_to_4) <= 1 if _coconut.len(_coconut.getattr(_coconut_case_match_to_4, "__match_args__")) <= 1 else _coconut.len(_coconut_case_match_to_4) <= _coconut.len(_coconut.getattr(_coconut_case_match_to_4, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_4, "_coconut_data_defaults", {}) and _coconut_case_match_to_4[i] == _coconut.getattr(_coconut_case_match_to_4, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_case_match_to_4, "__match_args__"))))) if _coconut.hasattr(_coconut_case_match_to_4, "__match_args__") else _coconut.len(_coconut_case_match_to_4) == 1  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                    if _coconut_match_temp_62:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                        _coconut_case_match_check_4 = True  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                if _coconut_case_match_check_4:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                    if _coconut_match_set_name_x is not _coconut_sentinel:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                        x = _coconut_match_set_name_x  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
+        _coconut_case_match_check_4 = False  # type: _coconut.bool  #198 (line in Coconut source)
+        if TYPE_CHECKING:  #198 (line in Coconut source)
+            x = _coconut_sentinel  #198 (line in Coconut source)
+        _coconut_match_temp_61 = Right  #198 (line in Coconut source)
+        _coconut_match_temp_60 = _coconut.getattr(_coconut_match_temp_61, "_coconut_is_data", False) or _coconut.isinstance(_coconut_match_temp_61, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_61)  #198 (line in Coconut source)
+        _coconut_case_match_check_4 = True  #198 (line in Coconut source)
+        if _coconut_case_match_check_4:  #198 (line in Coconut source)
+            _coconut_case_match_check_4 = False  #198 (line in Coconut source)
+            if not _coconut_case_match_check_4 and not TYPE_CHECKING:  #198 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #198 (line in Coconut source)
+                if (_coconut_match_temp_60) and (_coconut.isinstance(_coconut_case_match_to_4, Right)) and (_coconut.len(_coconut_case_match_to_4) >= 1):  #198 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_case_match_to_4[0]  #198 (line in Coconut source)
+                    _coconut_match_temp_62 = (_coconut.len(_coconut_case_match_to_4) <= 1 if _coconut.len(_coconut.getattr(_coconut_case_match_to_4, "__match_args__")) <= 1 else _coconut.len(_coconut_case_match_to_4) <= _coconut.len(_coconut.getattr(_coconut_case_match_to_4, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_4, "_coconut_data_defaults", {}) and _coconut_case_match_to_4[i] == _coconut.getattr(_coconut_case_match_to_4, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_case_match_to_4, "__match_args__"))))) if _coconut.hasattr(_coconut_case_match_to_4, "__match_args__") else _coconut.len(_coconut_case_match_to_4) == 1  #198 (line in Coconut source)
+                    if _coconut_match_temp_62:  #198 (line in Coconut source)
+                        _coconut_case_match_check_4 = True  #198 (line in Coconut source)
+                if _coconut_case_match_check_4:  #198 (line in Coconut source)
+                    if _coconut_match_set_name_x is not _coconut_sentinel:  #198 (line in Coconut source)
+                        x = _coconut_match_set_name_x  #198 (line in Coconut source)
 
-            if not _coconut_case_match_check_4:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                if (not _coconut_match_temp_60) and (_coconut.isinstance(_coconut_case_match_to_4, Right)):  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                    _coconut_match_temp_63 = _coconut_self_match(Right, _coconut_case_match_to_4)  # type: _coconut.bool  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                    _coconut_case_match_check_4 = True  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                if _coconut_case_match_check_4:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                    _coconut_case_match_check_4 = False  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                    if not _coconut_case_match_check_4 and not TYPE_CHECKING:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_sentinel  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                        if _coconut_match_temp_63:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                            _coconut_match_set_name_x = _coconut_case_match_to_4  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                            _coconut_case_match_check_4 = True  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                        if _coconut_case_match_check_4:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                            if _coconut_match_set_name_x is not _coconut_sentinel:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                                x = _coconut_match_set_name_x  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
+            if not _coconut_case_match_check_4:  #198 (line in Coconut source)
+                if (not _coconut_match_temp_60) and (_coconut.isinstance(_coconut_case_match_to_4, Right)):  #198 (line in Coconut source)
+                    _coconut_match_temp_63 = _coconut_self_match(Right, _coconut_case_match_to_4)  # type: _coconut.bool  #198 (line in Coconut source)
+                    _coconut_case_match_check_4 = True  #198 (line in Coconut source)
+                if _coconut_case_match_check_4:  #198 (line in Coconut source)
+                    _coconut_case_match_check_4 = False  #198 (line in Coconut source)
+                    if not _coconut_case_match_check_4 and not TYPE_CHECKING:  #198 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_sentinel  #198 (line in Coconut source)
+                        if _coconut_match_temp_63:  #198 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_case_match_to_4  #198 (line in Coconut source)
+                            _coconut_case_match_check_4 = True  #198 (line in Coconut source)
+                        if _coconut_case_match_check_4:  #198 (line in Coconut source)
+                            if _coconut_match_set_name_x is not _coconut_sentinel:  #198 (line in Coconut source)
+                                x = _coconut_match_set_name_x  #198 (line in Coconut source)
 
-                    if not _coconut_case_match_check_4:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_sentinel  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                        if not _coconut_match_temp_63:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                            _coconut_match_temp_64 = _coconut.getattr(Right, '__match_args__', ())  # type: _coconut.typing.Any  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                            if not _coconut.isinstance(_coconut_match_temp_64, _coconut.tuple):  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                                raise _coconut.TypeError("Right.__match_args__ must be a tuple")  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                            if _coconut.len(_coconut_match_temp_64) < 1:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                                raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Right' only supports %s)" % (_coconut.len(_coconut_match_temp_64),))  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                            _coconut_match_temp_65 = _coconut.getattr(_coconut_case_match_to_4, _coconut_match_temp_64[0], _coconut_sentinel)  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                            if _coconut_match_temp_65 is not _coconut_sentinel:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                                _coconut_match_set_name_x = _coconut_match_temp_65  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                                _coconut_case_match_check_4 = True  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                        if _coconut_case_match_check_4:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                            if _coconut_match_set_name_x is not _coconut_sentinel:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-                                x = _coconut_match_set_name_x  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-
-
+                    if not _coconut_case_match_check_4:  #198 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_sentinel  #198 (line in Coconut source)
+                        if not _coconut_match_temp_63:  #198 (line in Coconut source)
+                            _coconut_match_temp_64 = _coconut.getattr(Right, '__match_args__', ())  # type: _coconut.typing.Any  #198 (line in Coconut source)
+                            if not _coconut.isinstance(_coconut_match_temp_64, _coconut.tuple):  #198 (line in Coconut source)
+                                raise _coconut.TypeError("Right.__match_args__ must be a tuple")  #198 (line in Coconut source)
+                            if _coconut.len(_coconut_match_temp_64) < 1:  #198 (line in Coconut source)
+                                raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Right' only supports %s)" % (_coconut.len(_coconut_match_temp_64),))  #198 (line in Coconut source)
+                            _coconut_match_temp_65 = _coconut.getattr(_coconut_case_match_to_4, _coconut_match_temp_64[0], _coconut_sentinel)  #198 (line in Coconut source)
+                            if _coconut_match_temp_65 is not _coconut_sentinel:  #198 (line in Coconut source)
+                                _coconut_match_set_name_x = _coconut_match_temp_65  #198 (line in Coconut source)
+                                _coconut_case_match_check_4 = True  #198 (line in Coconut source)
+                        if _coconut_case_match_check_4:  #198 (line in Coconut source)
+                            if _coconut_match_set_name_x is not _coconut_sentinel:  #198 (line in Coconut source)
+                                x = _coconut_match_set_name_x  #198 (line in Coconut source)
 
 
-        if _coconut_case_match_check_4 is True:  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
-            return _coconut_tail_call(Right, func(x))  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)  #198 (line in Coconut source)
+
+
+        if _coconut_case_match_check_4 is True:  #198 (line in Coconut source)
+            return _coconut_tail_call(Right, func(x))  #198 (line in Coconut source)
         return self  # type: ignore  #199 (line in Coconut source)
 
 
 
     @_coconut_tco  #201 (line in Coconut source)
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_R_0], Either[_coconut_typevar_L_0, _coconut_typevar_B_4]]) -> Either[_coconut_typevar_L_0, _coconut_typevar_B_4]:  #201 (line in Coconut source)
+    def __bind__(self: Either[_coconut_typevar_L_0, _coconut_typevar_R_0], func: _coconut.typing.Callable[[_coconut_typevar_R_0], Either[_coconut_typevar_L_0, _coconut_typevar_B_4]]) -> Either[_coconut_typevar_L_0, _coconut_typevar_B_4]:  # pyright: ignore[reportGeneralTypeIssues]  #201 (line in Coconut source)
         _coconut_case_match_to_5 = self  #201 (line in Coconut source)
         _coconut_case_match_check_5 = False  # type: _coconut.bool  #202 (line in Coconut source)
         if TYPE_CHECKING:  #202 (line in Coconut source)
@@ -1131,7 +1131,7 @@ class _coconut_case_data_Either(_coconut.case_data, _coconut.typing.Generic[_coc
 
 
 
-    def __mappend__(self, other: T.Any) -> Either[_coconut_typevar_L_0, _coconut_typevar_R_0]:  #205 (line in Coconut source)
+    def __mappend__(self: Either[_coconut_typevar_L_0, _coconut_typevar_R_0], other: T.Any) -> Either[_coconut_typevar_L_0, _coconut_typevar_R_0]:  # pyright: ignore[reportGeneralTypeIssues]  #205 (line in Coconut source)
         return other if (isinstance)(self, Left) else self  # type: ignore  #206 (line in Coconut source)
 
 
@@ -1139,7 +1139,7 @@ class _coconut_case_data_Either(_coconut.case_data, _coconut.typing.Generic[_coc
 
 
     @_coconut_tco  #210 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #210 (line in Coconut source)
+    def __traverse__(self: Either[_coconut_typevar_L_0, _coconut_typevar_R_0], func: T.Any) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #210 (line in Coconut source)
         _coconut_case_match_to_6 = self  #210 (line in Coconut source)
         _coconut_case_match_check_6 = False  # type: _coconut.bool  #211 (line in Coconut source)
         if TYPE_CHECKING:  #211 (line in Coconut source)
@@ -1204,8 +1204,8 @@ _coconut_case_data_Either.__name__ = _coconut_case_data_Either.__qualname__ = _c
 if TYPE_CHECKING:  #184 (line in Coconut source)
     class _coconut_data_fields_Left(_coconut.typing.Tuple['_coconut_typevar_L_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_L_0, _coconut_typevar_R_0]):  #184 (line in Coconut source)
         __match_args__ = ('x',)  #184 (line in Coconut source)
-        def __new__(cls, x: '_coconut_typevar_L_0'):  #184 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #184 (line in Coconut source)
+        def __new__(cls, x: '_coconut_typevar_L_0') -> 'Left[_coconut_typevar_L_0, _coconut.typing.Any]':  #184 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #184 (line in Coconut source)
         @_coconut.property  #184 (line in Coconut source)
         def x(self) -> '_coconut_typevar_L_0':  #184 (line in Coconut source)
             raise _coconut.NotImplementedError()  #184 (line in Coconut source)
@@ -1238,8 +1238,8 @@ class Left(_coconut_case_data_Either[_coconut_typevar_L_0, _coconut_typevar_R_0]
 if TYPE_CHECKING:  #189 (line in Coconut source)
     class _coconut_data_fields_Right(_coconut.typing.Tuple['_coconut_typevar_R_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_L_0, _coconut_typevar_R_0]):  #189 (line in Coconut source)
         __match_args__ = ('x',)  #189 (line in Coconut source)
-        def __new__(cls, x: '_coconut_typevar_R_0'):  #189 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #189 (line in Coconut source)
+        def __new__(cls, x: '_coconut_typevar_R_0') -> 'Right[_coconut.typing.Any, _coconut_typevar_R_0]':  #189 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #189 (line in Coconut source)
         @_coconut.property  #189 (line in Coconut source)
         def x(self) -> '_coconut_typevar_R_0':  #189 (line in Coconut source)
             raise _coconut.NotImplementedError()  #189 (line in Coconut source)

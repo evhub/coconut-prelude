@@ -213,16 +213,16 @@ case data Parsec:
     def __empty__() -> Parsec = parserZero
 
     def __fmap__(self, func: T.Callable[[T.Any], T.Any]) -> Parsec =
-        _Bind(_this(self), func ..> _Pure)
+        _Bind(self, func ..> _Pure)
 
     def __ap__(self, other: T.Any) -> Parsec =
-        _Bind(_this(self), f => asParsec(other).__fmap__(f))
+        _Bind(self, f => asParsec(other).__fmap__(f))
 
     def __bind__(self, func: T.Callable[[T.Any], T.Any]) -> Parsec =
-        _Bind(_this(self), func)
+        _Bind(self, func)
 
     def __alt__(self, other: T.Any) -> Parsec =
-        _Alt(_this(self), asParsec(other))
+        _Alt(self, asParsec(other))
 
 
 #: Parser a = Parsec String () a
@@ -230,11 +230,6 @@ Parser = Parsec
 
 #: GenParser tok st a = Parsec [tok] st a
 GenParser = Parsec
-
-
-def _this(self: T.Any) -> Parsec =
-    # pyright types a case data method's self as its private base class
-    self
 
 
 #: parserZero :: Parsec s u a

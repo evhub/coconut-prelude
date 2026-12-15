@@ -130,7 +130,7 @@ def \map[A, B](func: A -> B, ne: NonEmpty[A]) -> NonEmpty[B] =
     """
     map :: (a -> b) -> NonEmpty a -> NonEmpty b
     """
-    fmap(func, ne)  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)
+    fmap(func, ne)  # type: ignore  # (see "Typing fmap" in docs/haskell-in-coconut.md)
 
 
 def reverse[A](ne: NonEmpty[A]) -> NonEmpty[A] =

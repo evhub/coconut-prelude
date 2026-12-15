@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.3.1-post_dev4
+# Compiled with Coconut version 3.3.1-post_dev6
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev4', '39', True, 'f782bac554499d29')
+_coconut_header_info = ('3.3.1-post_dev6', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -648,7 +648,8 @@ class _coconut_base_FunctionMatchError(MatchError):
     def __getattr__(self, name):
         if name in ("pattern", "value", "_message"):
             MatchError.__init__(self, *self.args[:2])
-        return _coconut.object.__getattribute__(self, name)
+        # (not object.__getattribute__, which on Python 2 is that of Coconut's own object class, which PyPy only lets take instances of it)
+        return _coconut.Exception.__getattribute__(self, name)
 class _coconut_tail_call(_coconut_baseclass):
     __slots__ = ("func", "args", "kwargs")
     def __init__(self, _coconut_func, *args, **kwargs):
@@ -894,6 +895,12 @@ def _coconut_reverse_for_iter(iterable):
         if _coconut.getattr(iterable, "__reversed__", None) is not None:
             raise
         raise _coconut.TypeError("'%s' object is not reversible, so reversed() of it can be indexed and sliced but not iterated over (use reversed(list(...)) to iterate over it in reverse)" % (iterable.__class__.__name__,))
+def _coconut_reversed_arg(iterable):
+    """Coconut's reversed() of iterable, for passing to a built-in like map that iterates over its arguments right away: if it can't be iterated over, raise the error explaining why now, since PyPy's built-ins replace it with their own."""
+    reversed_iterable = reversed(iterable)
+    if _coconut.isinstance(reversed_iterable, reversed) and _coconut.getattr(reversed_iterable, "next_iter", None) is None:
+        _coconut_reverse_for_iter(iterable)
+    return reversed_iterable
 def _coconut_slice_needs_len(index):
     """Whether slicing by index counts from the end or backwards, which needs the length of what's being sliced."""
     return (index.start is not None and index.start < 0) or (index.stop is not None and index.stop < 0) or (index.step is not None and index.step < 0)
@@ -1870,7 +1877,7 @@ class map(_coconut_baseclass, _coconut.map):
     def __reversed__(self):
         if _coconut.len(self.iters) > 1:
             return self._coconut_same_kind(self.func, *zip(*self.iters).__reversed__().iters)
-        return self._coconut_same_kind(self.func, *(reversed(it) for it in self.iters))
+        return self._coconut_same_kind(self.func, *(_coconut_reversed_arg(it) for it in self.iters))
     def __len__(self):
         iters = self.iters
         if _coconut.len(iters) == 1:
@@ -2156,7 +2163,7 @@ class zip(_coconut_baseclass, _coconut.zip):
             min_len = _coconut.min(iter_lens)
             if _coconut.max(iter_lens) != min_len:
                 return self.__class__(*(_coconut_iter_getitem(it, _coconut_slice_for_len(_coconut.slice(None, None, -1), min_len)) for it in self.iters))
-        return self.__class__(*(reversed(it) for it in self.iters), strict=self.strict)
+        return self.__class__(*(_coconut_reversed_arg(it) for it in self.iters), strict=self.strict)
     def __len__(self):
         iters = self.iters
         for it in iters:
@@ -2248,7 +2255,7 @@ class filter(_coconut_baseclass, _coconut.filter):
         self.iter = iterable
         return self
     def __reversed__(self):
-        return self.__class__(self.func, reversed(self.iter))
+        return self.__class__(self.func, _coconut_reversed_arg(self.iter))
     def __repr__(self):
         return "filter(%r, %s)" % (self.func, _coconut.repr(self.iter))
     def __reduce__(self):
@@ -2936,14 +2943,6 @@ class recursive_generator(_coconut_base_callable):
         return "recursive_generator(%r)" % (self.func,)
     def __reduce__(self):
         return _coconut_name_to_pickle_by(self) or (self.__class__, (self.func,))
-def recursive(func):
-    """Decorator that asserts that tail recursion elimination turns all of a function's recursion into a loop.
-
-    The check is done at compile time: a function definition decorated with exactly '@recursive' is only
-    compiled if every use that the function makes of itself is a tail call that is turned into a loop
-    iteration, so that it can't run into Python's recursion limit. Nothing is left of the decorator in
-    the compiled code, and calling recursive(func) yourself just returns func."""
-    return func
 _coconut_function_match_error_ns = _coconut_sys.__dict__.setdefault("_coconut_function_match_error_ns", _coconut.threading.local())
 def _coconut_get_function_match_error():
     """Get the MatchError for a pattern-matching function to raise if its arguments don't match.
@@ -3473,7 +3472,7 @@ If map_using is passed, instead returns map_using(args => function(*args), itera
             return self.__class__(self.func, _coconut_iter_getitem(self.iter, index))
         return self.func(*_coconut_iter_getitem(self.iter, index))
     def __reversed__(self):
-        return self.__class__(self.func, reversed(self.iter))
+        return self.__class__(self.func, _coconut_reversed_arg(self.iter))
     def __len__(self):
         if not _coconut_is_sized(self.iter):
             raise _coconut_no_len_error(self)
@@ -4746,10 +4745,11 @@ def reduce(function, iterable, initial=_coconut_sentinel):
         return _coconut.functools.reduce(function, iterable)
     return _coconut.functools.reduce(function, iterable, initial)
 class _coconut_base_while(_coconut_has_iter):
-    __slots__ = ("func",)
+    __slots__ = ("func", "next_iter")
     def __new__(cls, predicate, iterable):
         self = _coconut.super(_coconut_base_while, cls).__new__(cls, iterable)
         self.func = predicate
+        self.next_iter = None
         return self
     def __repr__(self):
         return "%s(%r, %s)" % (self.__class__.__name__, self.func, _coconut.repr(self.iter))
@@ -4757,6 +4757,14 @@ class _coconut_base_while(_coconut_has_iter):
         return (self.__class__, (self.func, self.iter))
     def __copy__(self):
         return self.__class__(self.func, self.get_new_iter())
+    def __next__(self):
+        next_iter = self.next_iter
+        if next_iter is None:
+            with _coconut_reiterable_lock:
+                next_iter = self.next_iter
+                if next_iter is None:
+                    next_iter = self.next_iter = _coconut.iter(self)
+        return _coconut.next(next_iter)
     __contains__ = _coconut_iter_contains
     count = _coconut_iter_count
     index = _coconut_iter_index
@@ -4808,4 +4816,4 @@ def _coconut_self_match(cls, item):
     if _coconut.isinstance(cls, _coconut_type):
         return _coconut.issubclass(cls, _coconut_self_match_types) and not _coconut.hasattr(cls, "__match_args__")
     return _coconut_type(item) in _coconut_self_match_types
-TYPE_CHECKING, _coconut_Expected, _coconut_MatchError, _coconut_cartesian_product, _coconut_count, _coconut_cycle, _coconut_enumerate, _coconut_flatten, _coconut_fmap, _coconut_filter, _coconut_groupsof, _coconut_ident, _coconut_lift, _coconut_map, _coconut_mapreduce, _coconut_multiset, _coconut_frozendict, _coconut_range, _coconut_reiterable, _coconut_reversed, _coconut_scan, _coconut_starmap, _coconut_tee, _coconut_windowsof, _coconut_zip, _coconut_zip_longest, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_update_target, _coconut_mk_dict = False, Expected, MatchError, cartesian_product, count, cycle, enumerate, flatten, fmap, filter, groupsof, ident, lift, map, mapreduce, multiset, frozendict, range, reiterable, reversed, scan, starmap, tee, windowsof, zip, zip_longest, _coconut_partial, _coconut_partial, _coconut_partial, ident, _coconut.dict
+TYPE_CHECKING, _coconut_Expected, _coconut_MatchError, _coconut_cartesian_product, _coconut_count, _coconut_cycle, _coconut_enumerate, _coconut_flatten, _coconut_fmap, _coconut_filter, _coconut_groupsof, _coconut_ident, _coconut_lift, _coconut_map, _coconut_mapreduce, _coconut_multiset, _coconut_frozendict, _coconut_range, _coconut_reiterable, _coconut_reversed, _coconut_scan, _coconut_starmap, _coconut_tee, _coconut_windowsof, _coconut_zip, _coconut_zip_longest, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_update_target, _coconut_mk_dict, _coconut_match_signature = False, Expected, MatchError, cartesian_product, count, cycle, enumerate, flatten, fmap, filter, groupsof, ident, lift, map, mapreduce, multiset, frozendict, range, reiterable, reversed, scan, starmap, tee, windowsof, zip, zip_longest, _coconut_partial, _coconut_partial, _coconut_partial, ident, _coconut.dict, ident

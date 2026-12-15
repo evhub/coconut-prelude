@@ -69,7 +69,7 @@ def fromExpected[A](e: Expected[A]) -> Either[BaseException, A] =
     fromExpected :: Expected a -> Either Exception a
     -- converts Coconut's Expected into an Either (not in Haskell)
     """
-    Right(e.unwrap()) if e else Left(e.error)  # type: ignore  # (develop typing regression; see docs/haskell-in-coconut.md)
+    Right(e.unwrap()) if e else Left(e.error)
 
 
 def toExpected[A](e: Either[BaseException, A]) -> Expected[A] =

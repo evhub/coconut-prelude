@@ -68,13 +68,13 @@ case data Logic:
     def __mempty__() -> Logic = _Empty()
 
     def __fmap__(self, func: T.Callable[[T.Any], T.Any]) -> Logic =
-        _Bind(_this(self), func ..> _Pure)
+        _Bind(self, func ..> _Pure)
 
     def __bind__(self, func: T.Callable[[T.Any], T.Any]) -> Logic =
-        _Bind(_this(self), func)
+        _Bind(self, func)
 
     def __alt__(self, other: T.Any) -> Logic =
-        _Alt(_this(self), asLogic(other))
+        _Alt(self, asLogic(other))
 
     def __mappend__(self, other: T.Any) -> Logic = self.__alt__(other)
 
@@ -86,12 +86,6 @@ case data Logic:
 
 
 _mzero: Logic = _Empty()
-
-
-def _this(self: T.Any) -> Logic =
-    # pyright types a case data method's self as the private base class,
-    #  not the union of cases that the name Logic means to it
-    self
 
 
 def choose(xs: T.Iterable[T.Any]) -> Logic =
