@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x28afa3d3
+# __coconut_hash__ = 0x6898b46b
 
-# Compiled with Coconut version 3.3.1-post_dev6
+# Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/base/read.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ The Read type class: parsing values from Haskell syntax.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev6', '39', True)
+_coconut_header_info = ('3.3.1-post_dev8', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -50,7 +50,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -240,7 +240,7 @@ def _read_string_body(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple
                 return [("".join(acc), rest[1:]),]  #143 (line in Coconut source)
             if rest.startswith("\\&"):  #144 (line in Coconut source)
                 try:  #145 (line in Coconut source)
-                    _coconut_tre_check_0 = go is _coconut_recursive_func_7  #145 (line in Coconut source)
+                    _coconut_tre_check_0 = go is _coconut_recursive_func_0  #145 (line in Coconut source)
                 except _coconut.NameError:  #145 (line in Coconut source)
                     _coconut_tre_check_0 = False  #145 (line in Coconut source)
                 if _coconut_tre_check_0:  #145 (line in Coconut source)
@@ -254,7 +254,7 @@ def _read_string_body(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple
                 gap_end = rest.find("\\", 1)  #148 (line in Coconut source)
                 if gap_end >= 0:  #149 (line in Coconut source)
                     try:  #149 (line in Coconut source)
-                        _coconut_tre_check_0 = go is _coconut_recursive_func_7  #149 (line in Coconut source)
+                        _coconut_tre_check_0 = go is _coconut_recursive_func_0  #149 (line in Coconut source)
                     except _coconut.NameError:  #149 (line in Coconut source)
                         _coconut_tre_check_0 = False  #149 (line in Coconut source)
                     if _coconut_tre_check_0:  #149 (line in Coconut source)
@@ -267,7 +267,7 @@ def _read_string_body(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple
             _coconut_match_to_0 = readLitChar(rest)  #150 (line in Coconut source)
             _coconut_match_check_0 = False  #150 (line in Coconut source)
             _coconut_match_temp_0 = False  #150 (line in Coconut source)
-            _coconut_match_temp_2 = False  #150 (line in Coconut source)
+            _coconut_match_temp_1 = False  #150 (line in Coconut source)
             _coconut_match_set_name_c = _coconut_sentinel  #150 (line in Coconut source)
             _coconut_match_set_name_rest2 = _coconut_sentinel  #150 (line in Coconut source)
             if TYPE_CHECKING:  #150 (line in Coconut source)
@@ -275,22 +275,22 @@ def _read_string_body(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple
                 rest2 = _coconut_sentinel  #150 (line in Coconut source)
             if ((_coconut.isinstance(_coconut_match_to_0, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_0) == 1):  #150 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut.isinstance(_coconut_match_to_0, _coconut.str_like_types)  #150 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_to_0[0]  #150 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_1, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #150 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)  #150 (line in Coconut source)
-                    _coconut_match_set_name_c = _coconut_match_temp_1[0]  #150 (line in Coconut source)
-                    _coconut_match_set_name_rest2 = _coconut_match_temp_1[1]  #150 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_to_0[0]  #150 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_2, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #150 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)  #150 (line in Coconut source)
+                    _coconut_match_set_name_c = _coconut_match_temp_2[0]  #150 (line in Coconut source)
+                    _coconut_match_set_name_rest2 = _coconut_match_temp_2[1]  #150 (line in Coconut source)
                     _coconut_match_check_0 = True  #150 (line in Coconut source)
             if _coconut_match_check_0:  #150 (line in Coconut source)
                 if _coconut_match_set_name_c is not _coconut_sentinel:  #150 (line in Coconut source)
                     c = _coconut_match_set_name_c  #150 (line in Coconut source)
                 if _coconut_match_set_name_rest2 is not _coconut_sentinel:  #150 (line in Coconut source)
                     rest2 = _coconut_match_set_name_rest2  #150 (line in Coconut source)
-            if _coconut_match_check_0 and (_coconut_match_temp_0 or _coconut_match_temp_2):  #150 (line in Coconut source)
+            if _coconut_match_check_0 and (_coconut_match_temp_0 or _coconut_match_temp_1):  #150 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'match [(c, rest2)] in readLitChar(rest):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #150 (line in Coconut source)
             if _coconut_match_check_0:  #150 (line in Coconut source)
                 try:  #151 (line in Coconut source)
-                    _coconut_tre_check_0 = go is _coconut_recursive_func_7  #151 (line in Coconut source)
+                    _coconut_tre_check_0 = go is _coconut_recursive_func_0  #151 (line in Coconut source)
                 except _coconut.NameError:  #151 (line in Coconut source)
                     _coconut_tre_check_0 = False  #151 (line in Coconut source)
                 if _coconut_tre_check_0:  #151 (line in Coconut source)
@@ -302,7 +302,7 @@ def _read_string_body(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple
             return []  #152 (line in Coconut source)
             return None  #139 (line in Coconut source)
 
-    _coconut_recursive_func_7 = go  #139 (line in Coconut source)
+    _coconut_recursive_func_0 = go  #139 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"T": lambda: T, "str": lambda: str, "_coconut": lambda: _coconut})  #139 (line in Coconut source)
 
@@ -357,21 +357,21 @@ def _expect(token: str, s: str) -> _coconut.typing.Optional[str]:  #200 (line in
     _coconut_match_to_1 = lex(s)  #202 (line in Coconut source)
     _coconut_match_check_1 = False  #202 (line in Coconut source)
     _coconut_match_temp_3 = False  #202 (line in Coconut source)
-    _coconut_match_temp_5 = False  #202 (line in Coconut source)
+    _coconut_match_temp_4 = False  #202 (line in Coconut source)
     _coconut_match_set_name_rest = _coconut_sentinel  #202 (line in Coconut source)
     if TYPE_CHECKING:  #202 (line in Coconut source)
         rest = _coconut_sentinel  #202 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_match_to_1, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_1) == 1):  #202 (line in Coconut source)
         _coconut_match_temp_3 = _coconut.isinstance(_coconut_match_to_1, _coconut.str_like_types)  #202 (line in Coconut source)
-        _coconut_match_temp_4 = _coconut_match_to_1[0]  #202 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_match_temp_4, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2) and (_coconut_match_temp_4[0] == token):  #202 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)  #202 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_match_temp_4[1]  #202 (line in Coconut source)
+        _coconut_match_temp_5 = _coconut_match_to_1[0]  #202 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_match_temp_5, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2) and (_coconut_match_temp_5[0] == token):  #202 (line in Coconut source)
+            _coconut_match_temp_4 = _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)  #202 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_match_temp_5[1]  #202 (line in Coconut source)
             _coconut_match_check_1 = True  #202 (line in Coconut source)
     if _coconut_match_check_1:  #202 (line in Coconut source)
         if _coconut_match_set_name_rest is not _coconut_sentinel:  #202 (line in Coconut source)
             rest = _coconut_match_set_name_rest  #202 (line in Coconut source)
-    if _coconut_match_check_1 and (_coconut_match_temp_3 or _coconut_match_temp_5):  #202 (line in Coconut source)
+    if _coconut_match_check_1 and (_coconut_match_temp_3 or _coconut_match_temp_4):  #202 (line in Coconut source)
         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'match [(==token, rest)] in lex(s):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #202 (line in Coconut source)
     if _coconut_match_check_1:  #202 (line in Coconut source)
         return rest  #203 (line in Coconut source)

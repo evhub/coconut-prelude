@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb119ecef
+# __coconut_hash__ = 0x14383dbf
 
-# Compiled with Coconut version 3.3.1-post_dev6
+# Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/tests/test_data.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev6', '39', True)
+_coconut_header_info = ('3.3.1-post_dev8', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -48,7 +48,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -220,160 +220,162 @@ def test_Ord() -> None:  #80 (line in Coconut source)
     assert comparing(len, "ab", "c") == gt  #81 (line in Coconut source)
     assert sortOn(Down, [1, 3, 2]) == [3, 2, 1]  #82 (line in Coconut source)
     assert Down(1) > Down(2)  #83 (line in Coconut source)
-    assert sortBy(_coconut_partial(comparing, Down), [1, 3, 2]) == [3, 2, 1]  #84 (line in Coconut source)
-    assert show(Down(1)) == "Down {getDown = 1}"  #85 (line in Coconut source)
-    assert read("Down {getDown = 1}") == Down(1)  #86 (line in Coconut source)
-    assert clamp((0, 10), 11) == 10 and clamp((0, 10), -1) == 0 and clamp((0, 10), 5) == 5  #87 (line in Coconut source)
-    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Down(1)) == Down(2)  #88 (line in Coconut source)
+# (<=, >, and >= are derived from __lt__ by derive_data_methods)
+    assert Down(1) >= Down(2) and Down(2) <= Down(1) and Down(1) <= Down(1) and not Down(2) > Down(1)  #85 (line in Coconut source)
+    assert sortBy(_coconut_partial(comparing, Down), [1, 3, 2]) == [3, 2, 1]  #86 (line in Coconut source)
+    assert show(Down(1)) == "Down {getDown = 1}"  #87 (line in Coconut source)
+    assert read("Down {getDown = 1}") == Down(1)  #88 (line in Coconut source)
+    assert clamp((0, 10), 11) == 10 and clamp((0, 10), -1) == 0 and clamp((0, 10), 5) == 5  #89 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Down(1)) == Down(2)  #90 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Ord)  #80 (line in Coconut source)
 
 
-def test_Monoid() -> None:  #91 (line in Coconut source)
-    assert mconcat([Sum(1), Sum(2)]) == Sum(3)  #92 (line in Coconut source)
-    assert (getSum)(foldMap(Sum, [1, 2, 3])) == 6  #93 (line in Coconut source)
-    assert foldMap(Product, [1, 2, 3, 4]) == Product(24)  #94 (line in Coconut source)
-    assert mconcat([Min(3), Min(1), Min(2)]) == Min(1)  #95 (line in Coconut source)
-    assert mconcat([Max(3), Max(1), Max(2)]) == Max(3)  #96 (line in Coconut source)
-    assert mappend(Min(2), Min(2).__mempty__()) == Min(2)  #97 (line in Coconut source)
-    assert foldMap(lambda x: Any(x > 2), [1, 2, 3]) == Any(True)  #98 (line in Coconut source)
-    assert foldMap(lambda x: All(x > 2), [1, 2, 3]) == All(False)  #99 (line in Coconut source)
-    assert (asTypeOf)(mconcat([]), Any(False)) == Any(False)  #100 (line in Coconut source)
-    assert mconcat([First(nothing), First(Just(1)), First(Just(2))]) == First(Just(1))  #101 (line in Coconut source)
-    assert mconcat([Last(Just(1)), Last(Just(2)), Last(nothing)]) == Last(Just(2))  #102 (line in Coconut source)
-    assert appEndo((_coconut_op_U3c_U3e)(Endo((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), Endo((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())))))(5) == 11  #103 (line in Coconut source)
-    assert mconcat([Dual([1,]), Dual([2,])]) == Dual([2, 1])  #104 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)(Ap(Just([1,])), Ap(Just([2,]))) == Ap(Just([1, 2]))  #105 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)(Alt(nothing), Alt(Just(1))) == Alt(Just(1))  #106 (line in Coconut source)
-    assert show(Sum(1)) == "Sum {getSum = 1}"  #107 (line in Coconut source)
-    assert show(Just(Sum(-1))) == "Just (Sum {getSum = -1})"  #108 (line in Coconut source)
-    assert read("Just (Product {getProduct = 2})") == Just(Product(2))  #109 (line in Coconut source)
-    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Sum(1)) == Sum(2)  #110 (line in Coconut source)
-    assert (_coconut_op_U3e_U3e_U3e_U3d)(Sum(1), (lambda x: pure(x + 1))) == Sum(2)  #111 (line in Coconut source)
-    assert traverse(lambda x: [x, -x], Sum(1)) == [Sum(1), Sum(-1)]  #112 (line in Coconut source)
-    assert Sum(1) < Sum(2)  #113 (line in Coconut source)
-    assert sum(Sum(3)) == 3  #114 (line in Coconut source)
+def test_Monoid() -> None:  #93 (line in Coconut source)
+    assert mconcat([Sum(1), Sum(2)]) == Sum(3)  #94 (line in Coconut source)
+    assert (getSum)(foldMap(Sum, [1, 2, 3])) == 6  #95 (line in Coconut source)
+    assert foldMap(Product, [1, 2, 3, 4]) == Product(24)  #96 (line in Coconut source)
+    assert mconcat([Min(3), Min(1), Min(2)]) == Min(1)  #97 (line in Coconut source)
+    assert mconcat([Max(3), Max(1), Max(2)]) == Max(3)  #98 (line in Coconut source)
+    assert mappend(Min(2), Min(2).__mempty__()) == Min(2)  #99 (line in Coconut source)
+    assert foldMap(lambda x: Any(x > 2), [1, 2, 3]) == Any(True)  #100 (line in Coconut source)
+    assert foldMap(lambda x: All(x > 2), [1, 2, 3]) == All(False)  #101 (line in Coconut source)
+    assert (asTypeOf)(mconcat([]), Any(False)) == Any(False)  #102 (line in Coconut source)
+    assert mconcat([First(nothing), First(Just(1)), First(Just(2))]) == First(Just(1))  #103 (line in Coconut source)
+    assert mconcat([Last(Just(1)), Last(Just(2)), Last(nothing)]) == Last(Just(2))  #104 (line in Coconut source)
+    assert appEndo((_coconut_op_U3c_U3e)(Endo((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), Endo((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())))))(5) == 11  #105 (line in Coconut source)
+    assert mconcat([Dual([1,]), Dual([2,])]) == Dual([2, 1])  #106 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(Ap(Just([1,])), Ap(Just([2,]))) == Ap(Just([1, 2]))  #107 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(Alt(nothing), Alt(Just(1))) == Alt(Just(1))  #108 (line in Coconut source)
+    assert show(Sum(1)) == "Sum {getSum = 1}"  #109 (line in Coconut source)
+    assert show(Just(Sum(-1))) == "Just (Sum {getSum = -1})"  #110 (line in Coconut source)
+    assert read("Just (Product {getProduct = 2})") == Just(Product(2))  #111 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Sum(1)) == Sum(2)  #112 (line in Coconut source)
+    assert (_coconut_op_U3e_U3e_U3e_U3d)(Sum(1), (lambda x: pure(x + 1))) == Sum(2)  #113 (line in Coconut source)
+    assert traverse(lambda x: [x, -x], Sum(1)) == [Sum(1), Sum(-1)]  #114 (line in Coconut source)
+    assert Sum(1) < Sum(2)  #115 (line in Coconut source)
+    assert sum(Sum(3)) == 3  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Monoid)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Monoid)  #93 (line in Coconut source)
 
 
-def test_Semigroup() -> None:  #117 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)(S.First(1), S.First(2)) == S.First(1)  #118 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)(S.Last(1), S.Last(2)) == S.Last(2)  #119 (line in Coconut source)
-    assert S.sconcat([S.Max(1), S.Max(3)]) == S.Max(3)  #120 (line in Coconut source)
-    assert S.stimes(3, [1,]) == [1, 1, 1]  #121 (line in Coconut source)
-    assert (asTypeOf)(S.mtimesDefault(0, [1,]), [0,]) == []  #122 (line in Coconut source)
-    assert appEndo(S.diff([1,]))([2,]) == [1, 2]  #123 (line in Coconut source)
+def test_Semigroup() -> None:  #119 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(S.First(1), S.First(2)) == S.First(1)  #120 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(S.Last(1), S.Last(2)) == S.Last(2)  #121 (line in Coconut source)
+    assert S.sconcat([S.Max(1), S.Max(3)]) == S.Max(3)  #122 (line in Coconut source)
+    assert S.stimes(3, [1,]) == [1, 1, 1]  #123 (line in Coconut source)
+    assert (asTypeOf)(S.mtimesDefault(0, [1,]), [0,]) == []  #124 (line in Coconut source)
+    assert appEndo(S.diff([1,]))([2,]) == [1, 2]  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Semigroup)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Semigroup)  #119 (line in Coconut source)
 
 
-def test_Functor() -> None:  #126 (line in Coconut source)
-    assert funzip(Just((1, "a"))) == (Just(1), Just("a"))  #127 (line in Coconut source)
-    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Identity(1)) == Identity(2)  #128 (line in Coconut source)
-    assert runIdentity((_coconut_op_U3e_U3e_U3e_U3d)(Identity(1), (lambda x: pure(x + 1)))) == 2  #129 (line in Coconut source)
-    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Const("a")) == Const("a")  #130 (line in Coconut source)
-    assert (_coconut_op_U3c_U2a_U3e)(Const("a"), Const("b")) == Const("ab")  #131 (line in Coconut source)
-    assert (asTypeOf)(traverse(lambda x: Const([x,]), [1, 2]), Const([])) == Const([1, 2])  #132 (line in Coconut source)
-    assert not hasattr(Const(1), "__bind__")  #133 (line in Coconut source)
-    c = Compose([Just(1), nothing])  #134 (line in Coconut source)
-    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), c) == Compose([Just(2), nothing])  #135 (line in Coconut source)
-    assert (list)(toList(c)) == [1,]  #136 (line in Coconut source)
-    assert (_coconut_op_U3c_U2a_U3e)(Compose([Just((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))),]), Compose([Just(1), Just(2)])) == Compose([Just(2), Just(3)])  #137 (line in Coconut source)
+def test_Functor() -> None:  #128 (line in Coconut source)
+    assert funzip(Just((1, "a"))) == (Just(1), Just("a"))  #129 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Identity(1)) == Identity(2)  #130 (line in Coconut source)
+    assert runIdentity((_coconut_op_U3e_U3e_U3e_U3d)(Identity(1), (lambda x: pure(x + 1)))) == 2  #131 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Const("a")) == Const("a")  #132 (line in Coconut source)
+    assert (_coconut_op_U3c_U2a_U3e)(Const("a"), Const("b")) == Const("ab")  #133 (line in Coconut source)
+    assert (asTypeOf)(traverse(lambda x: Const([x,]), [1, 2]), Const([])) == Const([1, 2])  #134 (line in Coconut source)
+    assert not hasattr(Const(1), "__bind__")  #135 (line in Coconut source)
+    c = Compose([Just(1), nothing])  #136 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), c) == Compose([Just(2), nothing])  #137 (line in Coconut source)
+    assert (list)(toList(c)) == [1,]  #138 (line in Coconut source)
+    assert (_coconut_op_U3c_U2a_U3e)(Compose([Just((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))),]), Compose([Just(1), Just(2)])) == Compose([Just(2), Just(3)])  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Functor)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Functor)  #128 (line in Coconut source)
 
 
-def test_Bool() -> None:  #140 (line in Coconut source)
-    assert bool_("f", "t", True) == "t" and bool_("f", "t", False) == "f"  #141 (line in Coconut source)
+def test_Bool() -> None:  #142 (line in Coconut source)
+    assert bool_("f", "t", True) == "t" and bool_("f", "t", False) == "f"  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Bool)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Bool)  #142 (line in Coconut source)
 
 
-def test_Char() -> None:  #144 (line in Coconut source)
-    assert generalCategory("a") == LowercaseLetter()  #145 (line in Coconut source)
-    assert (show(list(map(generalCategory, "aA1 ,+"))) == "[LowercaseLetter,UppercaseLetter,DecimalNumber,Space,OtherPunctuation,MathSymbol]")  #146 (line in Coconut source)
-    assert minBound(GeneralCategory) == UppercaseLetter()  #150 (line in Coconut source)
-    assert maxBound(GeneralCategory) == NotAssigned()  #151 (line in Coconut source)
-    assert fromEnum(Space()) == 22  #152 (line in Coconut source)
-    assert isSpace("\xa0") and isSpace("\t") and not isSpace("a")  #153 (line in Coconut source)
-    assert isUpper("A") and isLower("a") and isAlpha("é") and not isAlpha("1")  #154 (line in Coconut source)
-    assert isDigit("1") and not isDigit("٣") and isNumber("٣")  #155 (line in Coconut source)
-    assert isHexDigit("f") and not isHexDigit("g") and isOctDigit("7") and not isOctDigit("8")  #156 (line in Coconut source)
-    assert isPunctuation("!") and isSymbol("+") and isPrint(" ") and not isPrint("\n") and isControl("\n")  #157 (line in Coconut source)
-    assert toUpper("a") == "A" and toUpper("ß") == "ß" and toLower("A") == "a"  #158 (line in Coconut source)
-    assert digitToInt("F") == 15 and intToDigit(11) == "b"  #159 (line in Coconut source)
-    assert ord("a") == 97 and chr(97) == "a"  #160 (line in Coconut source)
+def test_Char() -> None:  #146 (line in Coconut source)
+    assert generalCategory("a") == LowercaseLetter()  #147 (line in Coconut source)
+    assert (show(list(map(generalCategory, "aA1 ,+"))) == "[LowercaseLetter,UppercaseLetter,DecimalNumber,Space,OtherPunctuation,MathSymbol]")  #148 (line in Coconut source)
+    assert minBound(GeneralCategory) == UppercaseLetter()  #152 (line in Coconut source)
+    assert maxBound(GeneralCategory) == NotAssigned()  #153 (line in Coconut source)
+    assert fromEnum(Space()) == 22  #154 (line in Coconut source)
+    assert isSpace("\xa0") and isSpace("\t") and not isSpace("a")  #155 (line in Coconut source)
+    assert isUpper("A") and isLower("a") and isAlpha("é") and not isAlpha("1")  #156 (line in Coconut source)
+    assert isDigit("1") and not isDigit("٣") and isNumber("٣")  #157 (line in Coconut source)
+    assert isHexDigit("f") and not isHexDigit("g") and isOctDigit("7") and not isOctDigit("8")  #158 (line in Coconut source)
+    assert isPunctuation("!") and isSymbol("+") and isPrint(" ") and not isPrint("\n") and isControl("\n")  #159 (line in Coconut source)
+    assert toUpper("a") == "A" and toUpper("ß") == "ß" and toLower("A") == "a"  #160 (line in Coconut source)
+    assert digitToInt("F") == 15 and intToDigit(11) == "b"  #161 (line in Coconut source)
+    assert ord("a") == 97 and chr(97) == "a"  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Char)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Char)  #146 (line in Coconut source)
 
 
-def test_Ratio() -> None:  #163 (line in Coconut source)
-    assert numerator(Fraction(2, 4)) == 1 and denominator(Fraction(2, 4)) == 2  #164 (line in Coconut source)
-    assert approxRational(3.14159, 0.001) == Fraction(201, 64)  #165 (line in Coconut source)
-    assert approxRational(0.333, 0.01) == Fraction(1, 3)  #166 (line in Coconut source)
-    assert approxRational(-0.5, 0.1) == Fraction(-1, 2)  #167 (line in Coconut source)
-    assert approxRational(0.0, 0.1) == 0  #168 (line in Coconut source)
+def test_Ratio() -> None:  #165 (line in Coconut source)
+    assert numerator(Fraction(2, 4)) == 1 and denominator(Fraction(2, 4)) == 2  #166 (line in Coconut source)
+    assert approxRational(3.14159, 0.001) == Fraction(201, 64)  #167 (line in Coconut source)
+    assert approxRational(0.333, 0.01) == Fraction(1, 3)  #168 (line in Coconut source)
+    assert approxRational(-0.5, 0.1) == Fraction(-1, 2)  #169 (line in Coconut source)
+    assert approxRational(0.0, 0.1) == 0  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Ratio)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Ratio)  #165 (line in Coconut source)
 
 
-def test_Bits() -> None:  #171 (line in Coconut source)
-    assert (_coconut_op_U2e_U26_U2e)(12, 10) == 8 and (_coconut_op_U2e_U7c_U2e)(12, 3) == 15 and B.xor(5, 3) == 6  #172 (line in Coconut source)
-    assert B.complement(0) == -1 and B.shift(1, 3) == 8 and B.shift(8, -2) == 2  #173 (line in Coconut source)
-    assert B.shiftL(1, 4) == 16 and B.shiftR(-16, 2) == -4  #174 (line in Coconut source)
-    assert B.rotate(0b10000001, 1, 8) == 3 and B.rotate(1, -1, 8) == -128 and B.rotateR(1, 1, 8) == -128  #175 (line in Coconut source)
-    assert B.bit(3) == 8 and B.setBit(0, 2) == 4 and B.clearBit(7, 0) == 6 and B.complementBit(5, 0) == 4  #176 (line in Coconut source)
-    assert B.testBit(5, 2) and not B.testBit(5, 1)  #177 (line in Coconut source)
-    assert B.popCount(255) == 8 and B.popCount(-1) == -1 and B.popCount(-2) == -1  #178 (line in Coconut source)
-    assert B.countLeadingZeros(1) == 63 and B.countTrailingZeros(8) == 3 and B.countTrailingZeros(0) == 64  #179 (line in Coconut source)
-    assert B.zeroBits == 0 and B.finiteBitSize(0) == 64  #180 (line in Coconut source)
+def test_Bits() -> None:  #173 (line in Coconut source)
+    assert (_coconut_op_U2e_U26_U2e)(12, 10) == 8 and (_coconut_op_U2e_U7c_U2e)(12, 3) == 15 and B.xor(5, 3) == 6  #174 (line in Coconut source)
+    assert B.complement(0) == -1 and B.shift(1, 3) == 8 and B.shift(8, -2) == 2  #175 (line in Coconut source)
+    assert B.shiftL(1, 4) == 16 and B.shiftR(-16, 2) == -4  #176 (line in Coconut source)
+    assert B.rotate(0b10000001, 1, 8) == 3 and B.rotate(1, -1, 8) == -128 and B.rotateR(1, 1, 8) == -128  #177 (line in Coconut source)
+    assert B.bit(3) == 8 and B.setBit(0, 2) == 4 and B.clearBit(7, 0) == 6 and B.complementBit(5, 0) == 4  #178 (line in Coconut source)
+    assert B.testBit(5, 2) and not B.testBit(5, 1)  #179 (line in Coconut source)
+    assert B.popCount(255) == 8 and B.popCount(-1) == -1 and B.popCount(-2) == -1  #180 (line in Coconut source)
+    assert B.countLeadingZeros(1) == 63 and B.countTrailingZeros(8) == 3 and B.countTrailingZeros(0) == 64  #181 (line in Coconut source)
+    assert B.zeroBits == 0 and B.finiteBitSize(0) == 64  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Bits)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Bits)  #173 (line in Coconut source)
 
 
-def test_Complex() -> None:  #183 (line in Coconut source)
-    z = mkComplex(3, 4)  #184 (line in Coconut source)
-    assert magnitude(z) == 5 and realPart(z) == 3 and imagPart(z) == 4  #185 (line in Coconut source)
-    assert conjugate(z) == mkComplex(3, -4)  #186 (line in Coconut source)
-    assert abs(mkPolar(*polar(z)) - z) < 1e-9  #187 (line in Coconut source)
-    assert show(mkComplex(1, -2)) == "1.0 :+ (-2.0)"  #188 (line in Coconut source)
-    assert read("1.0 :+ 2.0") == mkComplex(1, 2)  #189 (line in Coconut source)
+def test_Complex() -> None:  #185 (line in Coconut source)
+    z = mkComplex(3, 4)  #186 (line in Coconut source)
+    assert magnitude(z) == 5 and realPart(z) == 3 and imagPart(z) == 4  #187 (line in Coconut source)
+    assert conjugate(z) == mkComplex(3, -4)  #188 (line in Coconut source)
+    assert abs(mkPolar(*polar(z)) - z) < 1e-9  #189 (line in Coconut source)
+    assert show(mkComplex(1, -2)) == "1.0 :+ (-2.0)"  #190 (line in Coconut source)
+    assert read("1.0 :+ 2.0") == mkComplex(1, 2)  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Complex)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Complex)  #185 (line in Coconut source)
 
 
-def test_IORef() -> None:  #192 (line in Coconut source)
-    prog = (_coconut_op_U3e_U3e_U3e_U3d)(newIORef(0), (lambda ref: (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(mapM_(lambda i: modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: i}, 2, ()))), range(10)), atomicModifyIORef(ref, lambda x: (x * 2, x))), (lambda old: (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(writeIORef(ref, 1000), readIORef(ref)), (lambda new: pure((old, new))))))))  #193 (line in Coconut source)
-    assert unIO(prog) == (45, 1000)  #197 (line in Coconut source)
+def test_IORef() -> None:  #194 (line in Coconut source)
+    prog = (_coconut_op_U3e_U3e_U3e_U3d)(newIORef(0), (lambda ref: (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(mapM_(lambda i: modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: i}, 2, ()))), range(10)), atomicModifyIORef(ref, lambda x: (x * 2, x))), (lambda old: (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(writeIORef(ref, 1000), readIORef(ref)), (lambda new: pure((old, new))))))))  #195 (line in Coconut source)
+    assert unIO(prog) == (45, 1000)  #199 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_IORef)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_IORef)  #194 (line in Coconut source)
 
 
-def test_Void() -> None:  #200 (line in Coconut source)
-    try:  #201 (line in Coconut source)
-        absurd(T.cast(T.NoReturn, None))  #202 (line in Coconut source)
-    except TypeError:  #203 (line in Coconut source)
-        pass  #204 (line in Coconut source)
-    else:  #205 (line in Coconut source)
-        assert False  #206 (line in Coconut source)
+def test_Void() -> None:  #202 (line in Coconut source)
+    try:  #203 (line in Coconut source)
+        absurd(T.cast(T.NoReturn, None))  #204 (line in Coconut source)
+    except TypeError:  #205 (line in Coconut source)
+        pass  #206 (line in Coconut source)
+    else:  #207 (line in Coconut source)
+        assert False  #208 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Void)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Void)  #202 (line in Coconut source)
 
 
-def test_Traversable() -> None:  #209 (line in Coconut source)
-    assert forA([1, 2], lambda x: Just(x)) == Just([1, 2])  #210 (line in Coconut source)
-    assert mapAccumL(lambda acc, x: (acc + x, acc * x), 0, [1, 2, 3]) == (6, [0, 2, 9])  #211 (line in Coconut source)
+def test_Traversable() -> None:  #211 (line in Coconut source)
+    assert forA([1, 2], lambda x: Just(x)) == Just([1, 2])  #212 (line in Coconut source)
+    assert mapAccumL(lambda acc, x: (acc + x, acc * x), 0, [1, 2, 3]) == (6, [0, 2, 9])  #213 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Traversable)  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Traversable)  #211 (line in Coconut source)

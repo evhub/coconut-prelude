@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1b7c3051
+# __coconut_hash__ = 0x6d1c6981
 
-# Compiled with Coconut version 3.3.1-post_dev6
+# Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Data/Char.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Char: characters (one-character strs) and their properties.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev6', '39', True)
+_coconut_header_info = ('3.3.1-post_dev8', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -50,7 +50,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -118,6 +118,10 @@ class UppercaseLetter(_coconut_case_data_GeneralCategory, _coconut.collections.n
     def __hash__(self):  #20 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #20 (line in Coconut source)
     if not TYPE_CHECKING:  #20 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #20 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #20 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #20 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
 
 class LowercaseLetter(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("LowercaseLetter", ()), _coconut.case_data_variant):  #21 (line in Coconut source)
@@ -133,6 +137,10 @@ class LowercaseLetter(_coconut_case_data_GeneralCategory, _coconut.collections.n
     def __hash__(self):  #21 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
     if not TYPE_CHECKING:  #21 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
 
 class TitlecaseLetter(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("TitlecaseLetter", ()), _coconut.case_data_variant):  #22 (line in Coconut source)
@@ -148,6 +156,10 @@ class TitlecaseLetter(_coconut_case_data_GeneralCategory, _coconut.collections.n
     def __hash__(self):  #22 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
     if not TYPE_CHECKING:  #22 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
 
 class ModifierLetter(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("ModifierLetter", ()), _coconut.case_data_variant):  #23 (line in Coconut source)
@@ -163,6 +175,10 @@ class ModifierLetter(_coconut_case_data_GeneralCategory, _coconut.collections.na
     def __hash__(self):  #23 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #23 (line in Coconut source)
     if not TYPE_CHECKING:  #23 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #23 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
 
 class OtherLetter(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("OtherLetter", ()), _coconut.case_data_variant):  #24 (line in Coconut source)
@@ -178,6 +194,10 @@ class OtherLetter(_coconut_case_data_GeneralCategory, _coconut.collections.named
     def __hash__(self):  #24 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #24 (line in Coconut source)
     if not TYPE_CHECKING:  #24 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #24 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #24 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
 
 class NonSpacingMark(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("NonSpacingMark", ()), _coconut.case_data_variant):  #25 (line in Coconut source)
@@ -193,6 +213,10 @@ class NonSpacingMark(_coconut_case_data_GeneralCategory, _coconut.collections.na
     def __hash__(self):  #25 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #25 (line in Coconut source)
     if not TYPE_CHECKING:  #25 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
 
 class SpacingCombiningMark(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("SpacingCombiningMark", ()), _coconut.case_data_variant):  #26 (line in Coconut source)
@@ -208,6 +232,10 @@ class SpacingCombiningMark(_coconut_case_data_GeneralCategory, _coconut.collecti
     def __hash__(self):  #26 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
     if not TYPE_CHECKING:  #26 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
 
 class EnclosingMark(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("EnclosingMark", ()), _coconut.case_data_variant):  #27 (line in Coconut source)
@@ -223,6 +251,10 @@ class EnclosingMark(_coconut_case_data_GeneralCategory, _coconut.collections.nam
     def __hash__(self):  #27 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #27 (line in Coconut source)
     if not TYPE_CHECKING:  #27 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #27 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #27 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #27 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #27 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
 
 class DecimalNumber(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("DecimalNumber", ()), _coconut.case_data_variant):  #28 (line in Coconut source)
@@ -238,6 +270,10 @@ class DecimalNumber(_coconut_case_data_GeneralCategory, _coconut.collections.nam
     def __hash__(self):  #28 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #28 (line in Coconut source)
     if not TYPE_CHECKING:  #28 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #28 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #28 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #28 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #28 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #28 (line in Coconut source)
 
 class LetterNumber(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("LetterNumber", ()), _coconut.case_data_variant):  #29 (line in Coconut source)
@@ -253,6 +289,10 @@ class LetterNumber(_coconut_case_data_GeneralCategory, _coconut.collections.name
     def __hash__(self):  #29 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #29 (line in Coconut source)
     if not TYPE_CHECKING:  #29 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #29 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #29 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #29 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #29 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
 
 class OtherNumber(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("OtherNumber", ()), _coconut.case_data_variant):  #30 (line in Coconut source)
@@ -268,6 +308,10 @@ class OtherNumber(_coconut_case_data_GeneralCategory, _coconut.collections.named
     def __hash__(self):  #30 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #30 (line in Coconut source)
     if not TYPE_CHECKING:  #30 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #30 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #30 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
 class ConnectorPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("ConnectorPunctuation", ()), _coconut.case_data_variant):  #31 (line in Coconut source)
@@ -283,6 +327,10 @@ class ConnectorPunctuation(_coconut_case_data_GeneralCategory, _coconut.collecti
     def __hash__(self):  #31 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
     if not TYPE_CHECKING:  #31 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #31 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #31 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
 
 class DashPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("DashPunctuation", ()), _coconut.case_data_variant):  #32 (line in Coconut source)
@@ -298,6 +346,10 @@ class DashPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.n
     def __hash__(self):  #32 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #32 (line in Coconut source)
     if not TYPE_CHECKING:  #32 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #32 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #32 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #32 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #32 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
 
 class OpenPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("OpenPunctuation", ()), _coconut.case_data_variant):  #33 (line in Coconut source)
@@ -313,6 +365,10 @@ class OpenPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.n
     def __hash__(self):  #33 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #33 (line in Coconut source)
     if not TYPE_CHECKING:  #33 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #33 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #33 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #33 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #33 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
 
 class ClosePunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("ClosePunctuation", ()), _coconut.case_data_variant):  #34 (line in Coconut source)
@@ -328,6 +384,10 @@ class ClosePunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.
     def __hash__(self):  #34 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #34 (line in Coconut source)
     if not TYPE_CHECKING:  #34 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #34 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #34 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #34 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #34 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
 
 class InitialQuote(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("InitialQuote", ()), _coconut.case_data_variant):  #35 (line in Coconut source)
@@ -343,6 +403,10 @@ class InitialQuote(_coconut_case_data_GeneralCategory, _coconut.collections.name
     def __hash__(self):  #35 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #35 (line in Coconut source)
     if not TYPE_CHECKING:  #35 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #35 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #35 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #35 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
 
 class FinalQuote(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("FinalQuote", ()), _coconut.case_data_variant):  #36 (line in Coconut source)
@@ -358,6 +422,10 @@ class FinalQuote(_coconut_case_data_GeneralCategory, _coconut.collections.namedt
     def __hash__(self):  #36 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #36 (line in Coconut source)
     if not TYPE_CHECKING:  #36 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #36 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #36 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
 
 class OtherPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("OtherPunctuation", ()), _coconut.case_data_variant):  #37 (line in Coconut source)
@@ -373,6 +441,10 @@ class OtherPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.
     def __hash__(self):  #37 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #37 (line in Coconut source)
     if not TYPE_CHECKING:  #37 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #37 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #37 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #37 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
 
 class MathSymbol(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("MathSymbol", ()), _coconut.case_data_variant):  #38 (line in Coconut source)
@@ -388,6 +460,10 @@ class MathSymbol(_coconut_case_data_GeneralCategory, _coconut.collections.namedt
     def __hash__(self):  #38 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #38 (line in Coconut source)
     if not TYPE_CHECKING:  #38 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #38 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #38 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #38 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #38 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
 
 class CurrencySymbol(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("CurrencySymbol", ()), _coconut.case_data_variant):  #39 (line in Coconut source)
@@ -403,6 +479,10 @@ class CurrencySymbol(_coconut_case_data_GeneralCategory, _coconut.collections.na
     def __hash__(self):  #39 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #39 (line in Coconut source)
     if not TYPE_CHECKING:  #39 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #39 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #39 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #39 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
 
 class ModifierSymbol(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("ModifierSymbol", ()), _coconut.case_data_variant):  #40 (line in Coconut source)
@@ -418,6 +498,10 @@ class ModifierSymbol(_coconut_case_data_GeneralCategory, _coconut.collections.na
     def __hash__(self):  #40 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #40 (line in Coconut source)
     if not TYPE_CHECKING:  #40 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #40 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #40 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #40 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #40 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
 
 class OtherSymbol(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("OtherSymbol", ()), _coconut.case_data_variant):  #41 (line in Coconut source)
@@ -433,6 +517,10 @@ class OtherSymbol(_coconut_case_data_GeneralCategory, _coconut.collections.named
     def __hash__(self):  #41 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
     if not TYPE_CHECKING:  #41 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #41 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #41 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #41 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
 
 class Space(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("Space", ()), _coconut.case_data_variant):  #42 (line in Coconut source)
@@ -448,6 +536,10 @@ class Space(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple(
     def __hash__(self):  #42 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #42 (line in Coconut source)
     if not TYPE_CHECKING:  #42 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #42 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #42 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #42 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #42 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #42 (line in Coconut source)
 
 class LineSeparator(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("LineSeparator", ()), _coconut.case_data_variant):  #43 (line in Coconut source)
@@ -463,6 +555,10 @@ class LineSeparator(_coconut_case_data_GeneralCategory, _coconut.collections.nam
     def __hash__(self):  #43 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #43 (line in Coconut source)
     if not TYPE_CHECKING:  #43 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #43 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #43 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #43 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #43 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
 
 class ParagraphSeparator(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("ParagraphSeparator", ()), _coconut.case_data_variant):  #44 (line in Coconut source)
@@ -478,6 +574,10 @@ class ParagraphSeparator(_coconut_case_data_GeneralCategory, _coconut.collection
     def __hash__(self):  #44 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #44 (line in Coconut source)
     if not TYPE_CHECKING:  #44 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #44 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #44 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #44 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #44 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
 
 class Control(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("Control", ()), _coconut.case_data_variant):  #45 (line in Coconut source)
@@ -493,6 +593,10 @@ class Control(_coconut_case_data_GeneralCategory, _coconut.collections.namedtupl
     def __hash__(self):  #45 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #45 (line in Coconut source)
     if not TYPE_CHECKING:  #45 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #45 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #45 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #45 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
 
 class Format(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("Format", ()), _coconut.case_data_variant):  #46 (line in Coconut source)
@@ -508,6 +612,10 @@ class Format(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple
     def __hash__(self):  #46 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #46 (line in Coconut source)
     if not TYPE_CHECKING:  #46 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #46 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #46 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #46 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #46 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
 
 class Surrogate(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("Surrogate", ()), _coconut.case_data_variant):  #47 (line in Coconut source)
@@ -523,6 +631,10 @@ class Surrogate(_coconut_case_data_GeneralCategory, _coconut.collections.namedtu
     def __hash__(self):  #47 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
     if not TYPE_CHECKING:  #47 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #47 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #47 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #47 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #47 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
 
 class PrivateUse(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("PrivateUse", ()), _coconut.case_data_variant):  #48 (line in Coconut source)
@@ -538,6 +650,10 @@ class PrivateUse(_coconut_case_data_GeneralCategory, _coconut.collections.namedt
     def __hash__(self):  #48 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #48 (line in Coconut source)
     if not TYPE_CHECKING:  #48 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #48 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #48 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #48 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #48 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
 
 class NotAssigned(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("NotAssigned", ()), _coconut.case_data_variant):  #49 (line in Coconut source)
@@ -553,6 +669,10 @@ class NotAssigned(_coconut_case_data_GeneralCategory, _coconut.collections.named
     def __hash__(self):  #49 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #49 (line in Coconut source)
     if not TYPE_CHECKING:  #49 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #49 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #49 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #49 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #49 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
 
 

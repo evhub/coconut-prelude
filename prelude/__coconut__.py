@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.3.1-post_dev6
+# Compiled with Coconut version 3.3.1-post_dev8
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev6', '39', True)
+_coconut_header_info = ('3.3.1-post_dev8', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -212,7 +212,7 @@ def _coconut_super(type=None, object_or_type=None):
     return _coconut_py_super(type, object_or_type)
 super = py_super
 class _coconut:
-    import collections, copy, functools, types, itertools, operator, threading, os, warnings, contextlib, weakref
+    import collections, copy, functools, types, itertools, operator, threading, os, warnings, contextlib, weakref, time
     class _coconut_lazy_import(object):
         """Decorator for a function that imports a module, making it a class attribute that imports the module the first time it's used (and then replaces itself with the module), so that compiled code doesn't have to import modules it never uses when it starts up."""
         __slots__ = ("load",)
@@ -327,7 +327,7 @@ class _coconut:
     reiterables = abc.Sequence, abc.Mapping, abc.Set
     fmappables = list, tuple, dict, set, frozenset, bytes, bytearray
     abc.Sequence.register(collections.deque)
-    Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, print, StopAsyncIteration = Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, print, StopAsyncIteration
+    Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, print, bytearray, StopAsyncIteration = Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, print, bytearray, StopAsyncIteration
     str_like_types = str, bytes, bytearray
     class case_data(tuple):
         """Base class of the base classes of all case data types (a tuple at runtime, such that the base class of the variants of a case data, which comes before their fields' tuple class, puts tuple before its own base classes)."""
@@ -351,7 +351,48 @@ class _coconut:
                 if base_hash is None:
                     break
                 return base_hash.__get__(self, self.__class__)()
-        raise _coconut.TypeError("unhashable type: " + _coconut.repr(self.__class__.__name__))
+        raise _coconut.TypeError("unhashable type: '" + self.__class__.__name__ + "'")
+    @staticmethod
+    def data_fields_make(cls, iterable, _new=tuple.__new__, _tuple=tuple, _len=len):
+        """The _make of a data type, which counts the fields it gets without going through its __len__ (which namedtuple's goes through)."""
+        fields = _tuple(iterable)
+        if _len(fields) != _len(cls._fields):
+            raise _coconut.TypeError("Expected %d arguments, got %d" % (_len(cls._fields), _len(fields)))
+        return _new(cls, fields)
+    @staticmethod
+    def data_fields_replace(_self, **kwds):
+        """The _replace of a data type, which gets its fields without going through its __iter__ (which namedtuple's goes through)."""
+        result = _coconut.tuple.__new__(_self.__class__, _coconut.map(kwds.pop, _self._fields, _coconut.tuple.__iter__(_self)))
+        if kwds:
+            raise _coconut.ValueError("Got unexpected field names: " + _coconut.repr(_coconut.list(kwds)))
+        return result
+    @staticmethod
+    def data_fields_asdict(self):
+        """The _asdict of a data type, which gets its fields without going through its __iter__ (which namedtuple's goes through)."""
+        return (_coconut.dict if _coconut_sys.version_info >= (3, 8) else _coconut.OrderedDict)(_coconut.zip(self._fields, _coconut.tuple.__iter__(self)))
+    @staticmethod
+    def data_fields_repr(self):
+        """The __repr__ of a data type, which gets its fields without going through its __len__ and __iter__ (which namedtuple's goes through on PyPy 2)."""
+        return self.__class__.__name__ + "(" + ", ".join(_coconut.map("%s=%r".__mod__, _coconut.zip(self._fields, _coconut.tuple.__iter__(self)))) + ")"
+    class namedtuple_fields_probe(collections.namedtuple("namedtuple_fields_probe", ("field",))):
+        __slots__ = ()
+        def __getitem__(self, index):
+            return True
+        def __len__(self):
+            return 0
+    try:
+        namedtuple_fields_use_overrides = namedtuple_fields_probe(False).field is not False
+    except IndexError:
+        namedtuple_fields_use_overrides = True
+    del namedtuple_fields_probe
+    @staticmethod
+    def data_field_getters(num_fields):
+        """The properties for the fields of a data type where namedtuple's go through its own __getitem__ or __len__ rather than reading the tuple of its fields (see namedtuple_fields_use_overrides)."""
+        def field_getter(index):
+            def data_field_get(self):
+                return _coconut_tuple_getitem(self, index)
+            return _coconut.property(data_field_get, doc="Alias for field number %d" % (index,))
+        return _coconut.tuple(field_getter(index) for index in _coconut.range(num_fields))
     @staticmethod
     def match_must_be_total(unhandled):
         """Only ever used by type checkers, for exhaustiveness checking."""
@@ -464,7 +505,7 @@ def _coconut_parts_eq(parts, other_parts):
             if part.__class__ is not other_part.__class__ or not _coconut_parts_eq(part, other_part):
                 return False
             continue
-        if not _coconut.isinstance(part, _coconut_baseclass):
+        if not _coconut.isinstance(part, (_coconut_baseclass, _coconut_partial)):
             try:
                 _coconut.hash(part)
                 _coconut.hash(other_part)
@@ -518,6 +559,17 @@ class _coconut_baseclass:
         return getitem(index)
     def __bool__(self):
         return True
+def _coconut_partial_parts(self):
+    keywords = self.keywords
+    parts = [self.__class__, self.func, _coconut.len(self.args)]
+    parts += self.args
+    if keywords:
+        for k in _coconut.sorted(keywords):
+            parts += (k, keywords[k])
+    return parts
+_coconut_partial._coconut_parts = _coconut_partial_parts
+_coconut_partial.__eq__ = _coconut_baseclass.__dict__["__eq__"]
+_coconut_partial.__hash__ = _coconut_baseclass.__dict__["__hash__"]
 class _coconut_base_callable(_coconut_baseclass):
     __slots__ = ()
     def __get__(self, obj, objtype=None):
@@ -1401,11 +1453,42 @@ def _coconut_update_needs_old(updates):
     first_path, first_op, _ = updates[0]
     return first_path or first_op != "="
 def _coconut_same_update_step(step, other_step):
-    """Whether two steps of update paths are the same (if that can't be determined, they're treated as different, which only means more copies)."""
+    """Whether two steps of update paths are the same, such that updates starting with them can be applied together (if that can't be determined, they're treated as different, which only means more copies)."""
+    if _coconut.isinstance(step, _coconut.list):
+        if not _coconut.isinstance(other_step, _coconut.list):
+            return False
+        step, other_step = step[0], other_step[0]
+    elif _coconut.isinstance(other_step, _coconut.list):
+        return False
+    if _coconut_type(step) is not _coconut_type(other_step):
+        return False
     try:
         return _coconut.bool(step == other_step)
     except _coconut.Exception:
         return False
+_coconut_update_generic_getattributes = (_coconut.object.__getattribute__, _coconut.tuple.__getattribute__, _coconut.list.__getattribute__, _coconut.dict.__getattribute__)
+def _coconut_update_round_trips(obj, step):
+    """Whether getting step (an attribute name or a one-element list of an index) from obj just gives back what it was last set to, without setting it doing anything else, such that consecutive updates starting with step can be applied together, setting it only once."""
+    cls = _coconut_type(obj)
+    if _coconut.isinstance(step, _coconut.list):
+        return (cls is _coconut.list or cls is _coconut.dict) and not _coconut.isinstance(step[0], _coconut.slice)
+    if cls.__setattr__ is not _coconut.object.__setattr__ or cls.__getattribute__ not in _coconut_update_generic_getattributes:
+        return False
+    for base in cls.__mro__:
+        if step in base.__dict__:
+            attr_cls = _coconut_type(base.__dict__[step])
+            return not (_coconut.hasattr(attr_cls, "__set__") or _coconut.hasattr(attr_cls, "__delete__"))
+    return True
+def _coconut_field_round_trips(cls, name):
+    """Whether getting the field name of a namedtuple of type cls just gives back what namedtuple's _replace last set it to."""
+    if cls.__getattribute__ not in _coconut_update_generic_getattributes:
+        return False
+    for base in cls.__mro__:
+        if name in base.__dict__:
+            if "_fields" in base.__dict__:
+                return not _coconut.namedtuple_fields_use_overrides or _coconut.all(_coconut.next(b for b in cls.__mro__ if method in b.__dict__) is _coconut.tuple for method in ("__getitem__", "__len__"))
+            return _coconut.getattr(_coconut.getattr(base.__dict__[name], "fget", None), "__name__", None) == "data_field_get"
+    return False
 def _coconut_update_copy(obj, new_obj, updates, items_only=False):
     """Apply the given updates to new_obj, a fresh shallow copy of obj, in order, by setting its items and attributes."""
     i = 0
@@ -1415,8 +1498,9 @@ def _coconut_update_copy(obj, new_obj, updates, items_only=False):
         if items_only and not is_item:
             raise _coconut_update_error(obj, step, " (only the items of lists, dicts, and tuples can be updated)")
         j = i + 1
-        while j < _coconut.len(updates) and _coconut_same_update_step(updates[j][0][0], step):
-            j += 1
+        if j < _coconut.len(updates) and _coconut_same_update_step(updates[j][0][0], step) and _coconut_update_round_trips(new_obj, step):
+            while j < _coconut.len(updates) and _coconut_same_update_step(updates[j][0][0], step):
+                j += 1
         step_updates = [(path[1:], op, value) for path, op, value in updates[i:j]]
         needs_old = _coconut_update_needs_old(step_updates)
         if is_item:
@@ -1426,11 +1510,35 @@ def _coconut_update_copy(obj, new_obj, updates, items_only=False):
             _coconut.setattr(new_obj, step, _coconut_update_value(_coconut.getattr(new_obj, step) if needs_old else _coconut_sentinel, step_updates))
         i = j
 def _coconut_replace_substitutes(cls):
-    """Whether cls._replace is namedtuple's, which just substitutes in new field values."""
-    for base in cls.__mro__:
-        if "_replace" in base.__dict__:
-            return "_fields" in base.__dict__
-    return False
+    """Whether cls._replace is namedtuple's or a data type's, which just substitute in new field values, using a cls._make that's also namedtuple's or a data type's, and, if cls._replace is namedtuple's, which makes the new object by calling cls on PyPy, a cls.__new__ and cls.__init__ that are also namedtuple's."""
+    for method, data_method in (("_replace", "data_fields_replace"), ("_make", "data_fields_make")):
+        for base in cls.__mro__:
+            if method in base.__dict__:
+                if "_fields" not in base.__dict__:
+                    func = base.__dict__[method]
+                    if _coconut.getattr(_coconut.getattr(func, "__func__", func), "__name__", None) != data_method:
+                        return False
+                elif method == "_replace":
+                    for constructor in ("__new__", "__init__"):
+                        owner = _coconut.next(b for b in cls.__mro__ if constructor in b.__dict__)
+                        if "_fields" not in owner.__dict__ and owner is not _coconut.tuple and owner is not _coconut.object:
+                            return False
+                break
+        else:
+            return False
+    return True
+_coconut_update_plain_fields_cache = {}
+def _coconut_update_plain_fields_uncache(ref, cache=_coconut_update_plain_fields_cache):
+    cache.pop(ref, None)
+def _coconut_update_plain_fields(cls):
+    """Get the names of the fields of namedtuple type cls whose getters just give back what namedtuple's _replace last set them to, if cls._replace and cls._make are namedtuple's (such that _replace just substitutes in the new values), and otherwise None.
+
+    Since this only depends on cls, it's only worked out once for each class (in a cache that doesn't keep classes alive)."""
+    plain_fields = _coconut_update_plain_fields_cache.get(_coconut.weakref.ref(cls), _coconut_sentinel)
+    if plain_fields is _coconut_sentinel:
+        plain_fields = _coconut.frozenset(name for name in cls._fields if _coconut_field_round_trips(cls, name)) if _coconut_replace_substitutes(cls) else None
+        _coconut_update_plain_fields_cache[_coconut.weakref.ref(cls, _coconut_update_plain_fields_uncache)] = plain_fields
+    return plain_fields
 def _coconut_data_star_field(cls):
     """Get the name of the starred field of the given data type, or None if it doesn't have one."""
     for base in cls.__mro__:
@@ -1448,9 +1556,10 @@ def _coconut_update_field(obj, path):
     if _coconut.isinstance(index, _coconut.slice):
         raise _coconut.TypeError("cannot update a slice of '" + _coconut_type(obj).__name__ + "' object (only integer indices of data types and namedtuples can be updated)")
     index = _coconut.operator.index(index)
+    num_items = _coconut.tuple.__len__(obj)
     if index < 0:
-        index += _coconut.len(obj)
-    if not 0 <= index < _coconut.len(obj):
+        index += num_items
+    if not 0 <= index < num_items:
         raise _coconut.IndexError("tuple index out of range")
     fields = obj._fields
     star_field = _coconut_data_star_field(_coconut_type(obj))
@@ -1470,9 +1579,11 @@ def _coconut_update(obj, *updates, **kwargs):
     Each path is a tuple of steps, each either an attribute name or a one-element list of an index.
     Data types, namedtuples, dataclasses, and objects that define __replace__ are updated by
     replacing their fields, and any other object by setting its items and attributes on a shallow copy.
-    Gives the same result as applying the updates one at a time, but only makes one copy
-    of each object updated where doing so can't change the result. The only keyword argument
-    is _coconut_check, which is only there for type checkers, and is ignored."""
+    Gives the same result as applying the updates one at a time (including raising the same
+    error, if any), but, where doing so can't change the result, only copies obj once, and
+    each object along the paths of consecutive updates that start with the same step once.
+    The only keyword argument is _coconut_check, which is only there for type checkers, and
+    is ignored."""
     cls = _coconut_type(obj)
     if cls is _coconut.list:
         new_obj = obj[:]
@@ -1502,27 +1613,44 @@ def _coconut_update(obj, *updates, **kwargs):
             raise _coconut_update_error(obj, updates[0][0][0], " without mutating it, since copy.copy doesn't make a new copy of it")
         _coconut_update_copy(obj, new_obj, updates)
         return new_obj
-    if kind != "namedtuple":
-        for path, _, _ in updates:
-            if _coconut.isinstance(path[0], _coconut.list):
-                raise _coconut_update_error(obj, path[0], " (only the attributes of dataclasses and objects that define __replace__ can be updated)")
-    if kind == "namedtuple" and _coconut_replace_substitutes(cls):
-        # since setting one field can't affect any other, we can make all the changes with one copy
-        field_names = []
-        field_updates = _coconut.dict()
-        for path, op, value in updates:
-            name, rest = _coconut_update_field(obj, path)
-            if name not in field_updates:
-                field_names.append(name)
-                field_updates[name] = []
-            field_updates[name].append((rest, op, value))
+    plain_fields = _coconut_update_plain_fields(cls) if kind == "namedtuple" else None
+    if plain_fields is not None:
+        # since namedtuple's _replace just substitutes in the new values, and setting one field can't affect any other, all
+        #  the changes can be made with one copy, applying the updates in order (as _coconut_update_copy does) such that
+        #  they do exactly what applying them one at a time would, including which error they raise, if any
         changes = _coconut.dict()
-        for name in field_names:
-            name_updates = field_updates[name]
-            changes[name] = _coconut_update_value(_coconut.getattr(obj, name) if _coconut_update_needs_old(name_updates) else _coconut_sentinel, name_updates)
+        num_updates = _coconut.len(updates)
+        i = 0
+        while i < num_updates:
+            path, op, value = updates[i]
+            i += 1
+            step = path[0]
+            if _coconut.len(path) == 1 and not _coconut.isinstance(step, _coconut.list) and step in plain_fields:
+                changes[step] = value if op == "=" else _coconut_update_op_funcs[op](changes[step] if step in changes else _coconut.getattr(obj, step), value)
+                continue
+            if _coconut.isinstance(step, _coconut.list):
+                name, rest = _coconut_update_field(obj, path)
+            else:
+                name, rest = step, path[1:]
+            name_updates = [(rest, op, value)]
+            if name in plain_fields:
+                while i < num_updates and _coconut_same_update_step(updates[i][0][0], step):
+                    name_updates.append((_coconut_update_field(obj, updates[i][0])[1],) + updates[i][1:])
+                    i += 1
+            elif changes:
+                obj = obj._replace(**changes)
+                changes = _coconut.dict()
+            changes[name] = _coconut_update_value(((changes[name] if name in changes else _coconut.getattr(obj, name)) if _coconut_update_needs_old(name_updates) else _coconut_sentinel), name_updates)
+            if name not in obj._fields:
+                obj._replace(**changes)
         return obj._replace(**changes)
-    # otherwise, copying might do more than substitute in new values (e.g. checking them), so do one update at a time
-    for path, op, value in updates:
+    # otherwise, making a copy might do more than substitute in the new values (e.g. check them), or even make an object
+    #  of another type, so the updates are applied one at a time
+    for i, (path, op, value) in _coconut.enumerate(updates):
+        if i and _coconut_type(obj) is not cls:
+            return _coconut_update(obj, *updates[i:])
+        if kind != "namedtuple" and _coconut.isinstance(path[0], _coconut.list):
+            raise _coconut_update_error(obj, path[0], " (only the attributes of dataclasses and objects that define __replace__ can be updated)")
         name, rest = _coconut_update_field(obj, path) if kind == "namedtuple" else (path[0], path[1:])
         name_updates = ((rest, op, value),)
         changes = _coconut.dict()
@@ -1924,16 +2052,56 @@ class _coconut_parallel_map_func_wrapper(_coconut_baseclass):
             raise
         finally:
             assert self.map_cls._get_pool_stack().pop() is None, "internal process_map/thread_map error (you should report this at https://github.com/evhub/coconut/issues/new)"
+class _coconut_parallel_map_chunk_wrapper(_coconut_baseclass):
+    __slots__ = ("func_wrapper",)
+    def __init__(self, func_wrapper):
+        self.func_wrapper = func_wrapper
+    def __reduce__(self):
+        return (self.__class__, (self.func_wrapper,))
+    def __call__(self, chunk):
+        return [self.func_wrapper(item) for item in chunk]
 class _coconut_serial_pool(_coconut_baseclass):
-    __slots__ = ("_coconut_streamed", "_coconut_shut_down")
+    __slots__ = ("_coconut_may_be_busy", "_coconut_shut_down")
     def imap(self, func, iterable, chunksize=1):
         return _coconut.map(func, iterable)
     imap_unordered = imap
     def terminate(self):
         pass
     close = join = terminate
+def _coconut_parallel_map_results_in_time(results, pool, map_name, timeout, chunked):
+    """Iterate over the results of a parallel map (given in chunks if chunked), raising TimeoutError if one isn't available within timeout seconds of when this was called."""
+    clock = _coconut.getattr(_coconut.time, "monotonic", _coconut.time.time)
+    deadline = clock() + timeout
+    serial = _coconut.isinstance(pool, _coconut_serial_pool)
+    def results_in_time():
+        while True:
+            late = False
+            if serial:
+                late = clock() >= deadline
+                if not late:
+                    try:
+                        result = _coconut.next(results)
+                    except _coconut.StopIteration:
+                        return
+                    late = clock() > deadline
+            else:
+                try:
+                    result = results.next(deadline - clock())
+                except _coconut.StopIteration:
+                    return
+                except _coconut.multiprocessing.TimeoutError:
+                    late = True
+            if late:
+                pool._coconut_may_be_busy = True
+                raise _coconut.TimeoutError(map_name + " result not available within " + _coconut.repr(timeout) + " seconds")
+            if chunked:
+                for item in result:
+                    yield item
+            else:
+                yield result
+    return results_in_time()
 class _coconut_base_parallel_map(map):
-    __slots__ = ("result", "chunksize", "strict", "stream", "ordered", "lock", "next_iter")
+    __slots__ = ("result", "chunksize", "strict", "stream", "ordered", "timeout", "lock", "next_iter")
     @classmethod
     def _get_pool_stack(cls):
         return cls._threadlocal_ns.__dict__.setdefault("pool_stack", [None])
@@ -1954,6 +2122,7 @@ class _coconut_base_parallel_map(map):
         self.strict = kwargs.pop("strict", False)
         self.stream = kwargs.pop("stream", False)
         self.ordered = kwargs.pop("ordered", True)
+        self.timeout = kwargs.pop("timeout", None)
         if kwargs:
             raise _coconut.TypeError(cls.__name__ + "() got unexpected keyword arguments " + _coconut.repr(kwargs))
         if not self.stream and cls._get_pool_stack()[-1] is not None:
@@ -1961,9 +2130,9 @@ class _coconut_base_parallel_map(map):
         return self
     def __reduce__(self):
         with self.lock:
-            return (self.__class__, (self.func,) + self.iters, {"chunksize": self.chunksize, "strict": self.strict, "stream": self.stream, "ordered": self.ordered})
+            return (self.__class__, (self.func,) + self.iters, {"chunksize": self.chunksize, "strict": self.strict, "stream": self.stream, "ordered": self.ordered, "timeout": self.timeout})
     def _coconut_same_kind(self, function, *iterables):
-        return self.__class__(function, *iterables, chunksize=self.chunksize, strict=self.strict, stream=self.stream, ordered=self.ordered)
+        return self.__class__(function, *iterables, chunksize=self.chunksize, strict=self.strict, stream=self.stream, ordered=self.ordered, timeout=self.timeout)
     @staticmethod
     @_coconut.contextlib.contextmanager
     def _shutting_down(pool):
@@ -1975,8 +2144,8 @@ class _coconut_base_parallel_map(map):
             raise
         else:
             pool._coconut_shut_down = True
-            # (once all of a pool's work is done, its workers are left to exit on their own, so they can clean up first (e.g. so that coverage.py can save which lines they ran), but a stream might not have been used up, so pools that streamed are terminated)
-            if _coconut.getattr(pool, "_coconut_streamed", False):
+            # (once all of a pool's work is done, its workers are left to exit on their own, so they can clean up first (e.g. so that coverage.py can save which lines they ran), but a stream might not have been used up, and a worker might still be stuck on a call that a map timed out waiting for, so pools that streamed or timed out are terminated)
+            if _coconut.getattr(pool, "_coconut_may_be_busy", False):
                 pool.terminate()
             else:
                 pool.close()
@@ -2002,13 +2171,22 @@ class _coconut_base_parallel_map(map):
         else:
             yield
     def _execute_map(self):
-        map_func = self._get_pool_stack()[-1].imap if self.ordered else self._get_pool_stack()[-1].imap_unordered
+        pool = self._get_pool_stack()[-1]
+        map_func = pool.imap if self.ordered else pool.imap_unordered
         if _coconut.len(self.iters) == 1:
-            return map_func(_coconut_parallel_map_func_wrapper(self.__class__, self.func, False), self.iters[0], self.chunksize)
+            func_wrapper, args = _coconut_parallel_map_func_wrapper(self.__class__, self.func, False), self.iters[0]
         elif self.strict:
-            return map_func(_coconut_parallel_map_func_wrapper(self.__class__, self.func, True), zip(*self.iters, strict=True), self.chunksize)
+            func_wrapper, args = _coconut_parallel_map_func_wrapper(self.__class__, self.func, True), zip(*self.iters, strict=True)
         else:
-            return map_func(_coconut_parallel_map_func_wrapper(self.__class__, self.func, True), _coconut.zip(*self.iters), self.chunksize)
+            func_wrapper, args = _coconut_parallel_map_func_wrapper(self.__class__, self.func, True), _coconut.zip(*self.iters)
+        if self.timeout is None:
+            return map_func(func_wrapper, args, self.chunksize)
+        chunked = self.chunksize != 1 and not _coconut.isinstance(pool, _coconut_serial_pool)
+        if chunked:
+            results = map_func(_coconut_parallel_map_chunk_wrapper(func_wrapper), groupsof(self.chunksize, args), 1)
+        else:
+            results = map_func(func_wrapper, args, self.chunksize)
+        return _coconut_parallel_map_results_in_time(results, pool, self.__class__.__name__, self.timeout, chunked)
     def to_tuple(self):
         """Execute the map operation and return the results as a tuple."""
         result = self.result
@@ -2028,7 +2206,7 @@ class _coconut_base_parallel_map(map):
         pool = self._get_pool_stack()[-1]
         if pool is None:
             raise _coconut.RuntimeError("cannot stream outside of " + self.__class__.__name__ + ".multiple_sequential_calls context")
-        pool._coconut_streamed = True
+        pool._coconut_may_be_busy = True
         return self._execute_map()
     def __iter__(self):
         if self.stream:
@@ -3314,7 +3492,7 @@ class _coconut_TypeAliasType:
         return _coconut.typing.Union[other, self]
     def __call__(self, *args, **kwargs):
         # (being callable is what lets type aliases go in typing.Union before Python 3.11)
-        raise _coconut.TypeError("Type alias " + _coconut.repr(self.__name__) + " is not callable")
+        raise _coconut.TypeError("Type alias '" + self.__name__ + "' is not callable")
     def __repr__(self):
         return self.__name__
     def __reduce__(self):
@@ -3699,12 +3877,15 @@ def _coconut_base_makedata(data_type, args, from_fmap=False, fallback_to_init=Fa
     if from_fmap and _coconut.issubclass(data_type, _coconut.str_like_types):
         args = _coconut.tuple(args)
         try:
-            return "".join(args) if is_str else data_type(args)
+            joined = "".join(args) if is_str else (_coconut.bytearray if _coconut.issubclass(data_type, _coconut.bytearray) else _coconut.bytes)(args)
         except _coconut.TypeError as err:
             err_msg = _coconut.str(err)
+        else:
+            return joined if _coconut_type(joined) is data_type else data_type(joined)
         raise _coconut.TypeError("fmap over " + ("a str" if is_str else data_type.__name__) + " puts what the function returns back together into " + ("a str" if is_str else data_type.__name__) + ", so the function has to return " + ("strs" if is_str else "ints") + " (" + err_msg + "); for other results, use map instead of fmap")
     if is_str:
-        return "".join(args)
+        joined = "".join(args)
+        return joined if _coconut_type(joined) is data_type else data_type(joined)
     if fallback_to_init or _coconut.issubclass(data_type, _coconut.fmappables):
         return data_type(args)
     if from_fmap:
@@ -3738,8 +3919,90 @@ def _coconut_data_reduce(self):
     if getnewargs is not None:
         reduced = (_coconut.copyreg.__newobj__, (cls,) + _coconut.tuple(getnewargs()))
     else:
-        reduced = (_coconut_base_makedata, (cls, _coconut.tuple(self)))
+        reduced = (_coconut_base_makedata, (cls, _coconut.tuple(_coconut.tuple.__iter__(self))))
     return reduced + (state,) if state else reduced
+def _coconut_user_defines(cls, name):
+    """Whether the data type cls gets the method name from somewhere other than tuple and object, rather than from them or from derive_data_methods."""
+    for base in cls.__mro__:
+        base_dict = _coconut.vars(base)
+        if name in base_dict:
+            return base is not _coconut.tuple and base is not _coconut.object and not _coconut.getattr(base_dict[name], "_coconut_is_derived", False)
+    return False
+def derive_data_methods(cls):
+    """Class decorator for data types that derives the comparison and sequence methods that a data type doesn't define from the ones that it does, so that they're consistent with each other, rather than coming from the tuple of its fields.
+
+    From one or more of __lt__, __le__, __gt__, and __ge__, it derives the others, as functools.total_ordering does (which can't for data types, since tuple defines them all). From __getitem__ and __len__, it derives __iter__, and from __iter__, it derives __contains__, count, and index; reversed() and iterator slicing already go through __getitem__ and __len__. It raises a TypeError for a data type that defines other sequence methods without both __getitem__ and __len__, since those would still come from the tuple of its fields."""
+    if not (_coconut.isinstance(cls, _coconut_type) and _coconut.issubclass(cls, _coconut.tuple) and _coconut.getattr(cls, "_coconut_is_data", False)):
+        if _coconut.isinstance(cls, _coconut_type) and _coconut.issubclass(cls, _coconut.case_data):
+            raise _coconut.TypeError("derive_data_methods can't be applied to case data '" + cls.__name__ + "' as a whole; put @derive_data_methods before each of its case lines instead")
+        raise _coconut.TypeError("derive_data_methods only works on data types, not " + _coconut.repr(cls) + " (for other classes, use functools.total_ordering to derive comparison methods, or inherit from collections.abc.Sequence to derive sequence methods)")
+    def derive(name, method):
+        method.__name__ = _coconut_py_str(name)
+        method.__qualname__ = _coconut.getattr(cls, "__qualname__", cls.__name__) + "." + name
+        method._coconut_is_derived = True
+        _coconut.setattr(cls, name, method)
+    cmp_defined = [name for name in ("__lt__", "__le__", "__gt__", "__ge__") if _coconut_user_defines(cls, name)]
+    if cmp_defined:
+        root = _coconut.max(cmp_defined)
+        def not_root_and_ne(self, other):
+            result = _coconut.getattr(_coconut_type(self), root)(self, other)
+            if result is _coconut.NotImplemented:
+                return result
+            return not result and self != other
+        def root_and_ne(self, other):
+            result = _coconut.getattr(_coconut_type(self), root)(self, other)
+            if result is _coconut.NotImplemented:
+                return result
+            return result and self != other
+        def root_or_eq(self, other):
+            result = _coconut.getattr(_coconut_type(self), root)(self, other)
+            if result is _coconut.NotImplemented:
+                return result
+            return result or self == other
+        def not_root_or_eq(self, other):
+            result = _coconut.getattr(_coconut_type(self), root)(self, other)
+            if result is _coconut.NotImplemented:
+                return result
+            return not result or self == other
+        def not_root(self, other):
+            result = _coconut.getattr(_coconut_type(self), root)(self, other)
+            if result is _coconut.NotImplemented:
+                return result
+            return not result
+        for name, method in (
+            (("__gt__", not_root_and_ne), ("__le__", root_or_eq), ("__ge__", not_root)) if root == "__lt__"
+            else (("__ge__", not_root_or_eq), ("__lt__", root_and_ne), ("__gt__", not_root)) if root == "__le__"
+            else (("__lt__", not_root_and_ne), ("__ge__", root_or_eq), ("__le__", not_root)) if root == "__gt__"
+            else (("__le__", not_root_or_eq), ("__gt__", root_and_ne), ("__lt__", not_root))
+        ):
+            if name not in cmp_defined:
+                derive(name, method)
+    seq_defined = [name for name in ("__iter__", "__getitem__", "__len__", "__reversed__", "__iter_getitem__") if _coconut_user_defines(cls, name)]
+    if seq_defined:
+        seq_missing = [name for name in ("__getitem__", "__len__") if name not in seq_defined]
+        if seq_missing:
+            raise _coconut.TypeError("derive_data_methods can't derive " + " or ".join(seq_missing) + " for data type '" + cls.__name__ + "', which defines " + ", ".join(seq_defined) + ", so " + ("they" if _coconut.len(seq_missing) > 1 else "it") + " would still come from the tuple of its fields; define " + " and ".join(seq_missing) + " too (derive_data_methods derives its other sequence methods from __getitem__ and __len__)")
+        if "__iter__" not in seq_defined:
+            def __iter__(self):
+                return _coconut.iter(_coconut.map(self.__getitem__, _coconut.range(_coconut.len(self))))
+            derive("__iter__", __iter__)
+        if not _coconut_user_defines(cls, "__contains__"):
+            def __contains__(self, value):
+                return value in _coconut.iter(self)
+            derive("__contains__", __contains__)
+        if not _coconut_user_defines(cls, "count"):
+            def count(self, value):
+                return _coconut.operator.countOf(self, value)
+            derive("count", count)
+        if not _coconut_user_defines(cls, "index"):
+            def index(self, value, *start_stop):
+                try:
+                    return _coconut.list(self).index(value, *start_stop) if start_stop else _coconut.operator.indexOf(self, value)
+                except _coconut.ValueError:
+                    pass
+                raise _coconut.ValueError(_coconut.repr(value) + " is not in " + self.__class__.__name__)
+            derive("index", index)
+    return cls
 class _coconut_amap(_coconut_baseclass):
     __slots__ = ("func", "aiter")
     def __init__(self, func, aiter):
@@ -3812,7 +4075,7 @@ def fmap(func, obj, **kwargs):
         if _coconut.isinstance(obj, _coconut.collections.Counter):
             return obj.__class__(_coconut_py_dict(mapped_obj))
     else:
-        mapped_obj = _coconut_map(func, obj)
+        mapped_obj = _coconut_map(func, _coconut.tuple.__iter__(obj) if _coconut.isinstance(obj, _coconut.tuple) and _coconut_type(obj) is not _coconut.tuple else obj)
         if _coconut.isinstance(obj, _coconut.collections.deque):
             return obj.__class__(mapped_obj, obj.maxlen)
     return _coconut_base_makedata(obj.__class__, mapped_obj, from_fmap=True, fallback_to_init=fallback_to_init)
@@ -4248,6 +4511,11 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")),
     def __mul__(self, other): return _coconut.NotImplemented
     def __rmul__(self, other): return _coconut.NotImplemented
     __ne__ = _coconut.object.__ne__
+    _make = _coconut.classmethod(_coconut.data_fields_make)
+    _replace = _coconut.data_fields_replace
+    _asdict = _coconut.data_fields_asdict
+    if _coconut.namedtuple_fields_use_overrides:
+        result, error = _coconut.data_field_getters(2)
     def __eq__(self, other):
         return (self.__class__ is other.__class__ or self.__class__ is Expected and _coconut_type(other).__dict__.get("_coconut_shared_as") == "Expected:1") and _coconut.tuple.__eq__(self, other)
     def __hash__(self):
@@ -4491,7 +4759,7 @@ def mapreduce(key_value_func, iterable, **kwargs):
 def _coconut_parallel_mapreduce(mapreduce_func, map_cls, *args, **kwargs):
     if "map_using" in kwargs:
         raise _coconut.TypeError("redundant map_using argument to process/thread mapreduce/collectby")
-    kwargs["map_using"] = _coconut_partial(map_cls, stream=True, ordered=kwargs.pop("ordered", False), chunksize=kwargs.pop("chunksize", 1))
+    kwargs["map_using"] = _coconut_partial(map_cls, stream=True, ordered=kwargs.pop("ordered", False), chunksize=kwargs.pop("chunksize", 1), timeout=kwargs.pop("timeout", None))
     with map_cls.multiple_sequential_calls(max_workers=kwargs.pop("max_workers", None)):
         return mapreduce_func(*args, **kwargs)
 mapreduce.using_processes = _coconut_partial(_coconut_parallel_mapreduce, mapreduce, process_map)
@@ -4809,6 +5077,7 @@ def recursive_iterator(*args, **kwargs):
     """Deprecated Coconut built-in 'recursive_iterator' disabled by --strict compilation; use 'recursive_generator' instead."""
     raise _coconut.NameError("deprecated Coconut built-in 'recursive_iterator' disabled by --strict compilation; use 'recursive_generator' instead")
 _coconut_self_match_types = (bool, bytearray, bytes, dict, float, frozenset, int, py_int, list, set, str, py_str, tuple)
+_coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields = _coconut.tuple.__getitem__, _coconut.tuple.__len__, _coconut.slice(None)
 def _coconut_self_match(cls, item):
     """Whether a class pattern for cls matches item itself to its one positional pattern, as int(x) does (as in Python, for _coconut_self_match_types and their subclasses that don't define __match_args__, or, when cls isn't a class, as with a tuple of classes, when item's type is one of _coconut_self_match_types)."""
     if cls in _coconut_self_match_types:

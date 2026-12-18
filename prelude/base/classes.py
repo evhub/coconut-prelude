@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd4fb5198
+# __coconut_hash__ = 0x28e1ac3c
 
-# Compiled with Coconut version 3.3.1-post_dev6
+# Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/base/classes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ Just(1) `bind` (x => pure(x + 1)) == Just(2).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev6', '39', True)
+_coconut_header_info = ('3.3.1-post_dev8', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -76,7 +76,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -309,6 +309,10 @@ class Pure(_coconut.collections.namedtuple("Pure", ('val',)), Polymorphic):  #17
     def __hash__(self):  #170 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #170 (line in Coconut source)
     if not TYPE_CHECKING:  #170 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #170 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #170 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #170 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (val,) = _coconut.data_field_getters(1)  #170 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #170 (line in Coconut source)
 
     @_coconut_tco  #176 (line in Coconut source)
@@ -354,6 +358,10 @@ class Fail(_coconut.collections.namedtuple("Fail", ('msg',)), Polymorphic):  #19
     def __hash__(self):  #193 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #193 (line in Coconut source)
     if not TYPE_CHECKING:  #193 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #193 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #193 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #193 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (msg,) = _coconut.data_field_getters(1)  #193 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #193 (line in Coconut source)
 
     @_coconut_tco  #199 (line in Coconut source)
@@ -401,6 +409,10 @@ class Deferred(_coconut.collections.namedtuple("Deferred", ('inner', 'op')), Pol
     def __hash__(self):  #214 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #214 (line in Coconut source)
     if not TYPE_CHECKING:  #214 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #214 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #214 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #214 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (inner, op,) = _coconut.data_field_getters(2)  #214 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #214 (line in Coconut source)
 
     @_coconut_tco  #221 (line in Coconut source)
@@ -441,6 +453,10 @@ class Lift(_coconut.collections.namedtuple("Lift", ('m',)), Polymorphic):  #233 
     def __hash__(self):  #233 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #233 (line in Coconut source)
     if not TYPE_CHECKING:  #233 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #233 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #233 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #233 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (m,) = _coconut.data_field_getters(1)  #233 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #233 (line in Coconut source)
 
     @_coconut_tco  #239 (line in Coconut source)
@@ -483,6 +499,10 @@ class LiftIO(_coconut.collections.namedtuple("LiftIO", ('io',)), Polymorphic):  
     def __hash__(self):  #251 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #251 (line in Coconut source)
     if not TYPE_CHECKING:  #251 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #251 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #251 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #251 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (io,) = _coconut.data_field_getters(1)  #251 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #251 (line in Coconut source)
 
     @_coconut_tco  #257 (line in Coconut source)
@@ -550,6 +570,9 @@ class Mempty(_coconut.collections.namedtuple("Mempty", ()), Polymorphic):  #286 
     def __hash__(self):  #286 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #286 (line in Coconut source)
     if not TYPE_CHECKING:  #286 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #286 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #286 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #286 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #286 (line in Coconut source)
 
     @_coconut_tco  #292 (line in Coconut source)
@@ -584,6 +607,9 @@ class Empty(_coconut.collections.namedtuple("Empty", ()), Polymorphic):  #300 (l
     def __hash__(self):  #300 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #300 (line in Coconut source)
     if not TYPE_CHECKING:  #300 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #300 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #300 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #300 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #300 (line in Coconut source)
 
     @_coconut_tco  #306 (line in Coconut source)
@@ -651,17 +677,17 @@ _RESOLUTION_LIMIT = 8  #346 (line in Coconut source)
 
 @_coconut_tco  #349 (line in Coconut source)
 def _resolve(x: T.Any, y: T.Any, depth: int=0) -> T.Any:  #349 (line in Coconut source)
-    def _coconut_mock_47(x, y, depth=_coconut_sentinel):  # type: (...) -> _coconut.typing.Any  #349 (line in Coconut source)
-        if depth is _coconut_sentinel: depth = _coconut_recursive_func_47._coconut_tco_func.__defaults__[0]  # type: ignore  #349 (line in Coconut source)
+    def _coconut_mock_0(x, y, depth=_coconut_sentinel):  # type: (...) -> _coconut.typing.Any  #349 (line in Coconut source)
+        if depth is _coconut_sentinel: depth = _coconut_recursive_func_0._coconut_tco_func.__defaults__[0]  # type: ignore  #349 (line in Coconut source)
         return (x, y, depth,)  #349 (line in Coconut source)
     while True:  #349 (line in Coconut source)
         if depth < _RESOLUTION_LIMIT and (isinstance)(x, Polymorphic) and not (isinstance)(y, Polymorphic):  #350 (line in Coconut source)
             try:  #351 (line in Coconut source)
-                _coconut_tre_check_0 = _resolve is _coconut_recursive_func_47  #351 (line in Coconut source)
+                _coconut_tre_check_0 = _resolve is _coconut_recursive_func_0  #351 (line in Coconut source)
             except _coconut.NameError:  #351 (line in Coconut source)
                 _coconut_tre_check_0 = False  #351 (line in Coconut source)
             if _coconut_tre_check_0:  #351 (line in Coconut source)
-                (x, y, depth,) = _coconut_mock_47(x.resolve_as(y), y, depth + 1)  #351 (line in Coconut source)
+                (x, y, depth,) = _coconut_mock_0(x.resolve_as(y), y, depth + 1)  #351 (line in Coconut source)
                 continue  #351 (line in Coconut source)
             else:  #351 (line in Coconut source)
                 return _coconut_tail_call(_resolve, x.resolve_as(y), y, depth + 1)  #351 (line in Coconut source)
@@ -670,7 +696,7 @@ def _resolve(x: T.Any, y: T.Any, depth: int=0) -> T.Any:  #349 (line in Coconut 
         return None  #349 (line in Coconut source)
 
 
-_coconut_recursive_func_47 = _resolve  #349 (line in Coconut source)
+_coconut_recursive_func_0 = _resolve  #349 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resolve)  #349 (line in Coconut source)
 

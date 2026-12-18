@@ -1,6 +1,6 @@
 # Haskell in Coconut: what maps cleanly, what's awkward, and what's missing
 
-coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find out which Haskell features Coconut's built-in constructs can express directly, so the library uses a Coconut construct wherever one fits. Plain Python appears only where none does. This page records the results, as of coconut-develop 3.3.1.post0.dev6 (where 3.3.1.post0.dev3, the version coconut-prelude first targeted, behaves differently, the notes say so).
+coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find out which Haskell features Coconut's built-in constructs can express directly, so the library uses a Coconut construct wherever one fits. Plain Python appears only where none does. This page records the results, as of coconut-develop 3.3.1.post0.dev8 (where 3.3.1.post0.dev3, the version coconut-prelude first targeted, behaves differently, the notes say so).
 
 ## Features that map directly onto Coconut
 
@@ -8,6 +8,7 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | --- | --- | --- |
 | Algebraic data types, exhaustive `case` | `case data` (pyright checks exhaustiveness), `match` | `Maybe`, `Either`, `Ordering`, `Sum`, … in `base/types.coco` |
 | Pattern-matching function definitions | `case def` | `fmap`, `bind`, `compare`, … |
+| A hand-written `Ord` instance (`compare` or `(<)`, the rest derived) | `@derive_data_methods` derives `<=`, `>`, and `>=` from `__lt__` | `Down`, `NonEmpty` (`Version` and `Array` write all four, since their `==` compares more than their ordering does, and the derived `<=` is `<` or `==`) |
 | Records / newtypes | `data` with fields, `makedata` | `base/newtype.coco`, `rebuild` |
 | `where` clauses, guards | `where:`, `case ... if ...` | throughout |
 | Type variables | `def f[A, B](...)`, `->` types | throughout |
@@ -86,7 +87,7 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 - **Defining a function named after a builtin.** `def \zip(...)` or `def \any(...)` rebinds the name for the whole module, so the module's other functions (and the function itself) need `_builtins.zip` to reach the builtin; a call that's missed recurses forever (`Data.Text`, `Data.ByteString`).
 - **Name clashes with Coconut built-ins.** Haskell's `lift` (monad transformers) clashes with Coconut's `lift` (the S' combinator), and the prelude's `fmap` shadows Coconut's (it has to treat `dict`s as maps over values, and `str`s with non-`str` results as lists).
 - **Typing `fmap` over a generic `__fmap__`.** Since 3.3.1.post0.dev4, `fmap` on a value whose `__fmap__` is generic (`def __fmap__[B](self, func: A -> B) -> Box[B]`, the usual way to write one) is typed as `Box[B@__fmap__]`, with the method's type variable unsolved, because `fmap`'s overload matches `__fmap__` against a protocol. Passing a class (`fmap(str, w)`) works, but not an ordinary function, so the two lines that hit it (`Data.Array.amap` and `Data.List.NonEmpty.map`) carry a `# type: ignore` that points here.
-- **Data types that iterate as something else.** `$[...]` on a `data` or `case data` indexes its fields, since it's a tuple, so a data type that should slice like an iterator (`Logic`) needs an `__iter_getitem__`. It can't define `__iter__` instead: on a data type that breaks copying and pickling (and `fmap`, `_replace`, and update sections when Coconut's own implementations are used), so `Logic` computations iterate through `results(m)`.
+- **Data types that iterate as something else.** A `data` type is the tuple of its fields, so iteration, `len`, and `$[...]` see the fields. A type can redefine them, but only as a whole sequence protocol (`__getitem__` and `__len__`, with `@derive_data_methods` filling in the rest); defining part of it is an error under `--strict`. A lazy, possibly infinite search (`Logic`) has no length, so its results come out through a function instead: `results(m)$[:10]`, `for x in results(m)`.
 
 ## Features with no Coconut construct (plain Python)
 

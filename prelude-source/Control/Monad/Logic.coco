@@ -20,10 +20,10 @@ one branch is infinite:
     observeMany(2, pythagorean()) == [(3, 4, 5), (6, 8, 10)]
 
 Results are computed on demand, so infinite searches are fine as long as
-you only ask for finitely many results (observe, observeMany, slicing
-the computation with m$[:10], or for x in results(m)). Since Python
-is strict, a recursively defined search needs delay to stop it from
-unfolding forever; with delay, the search runs in constant stack space
+you only ask for finitely many results (observe, observeMany, or the
+lazy iterator results(m): results(m)$[:10], for x in results(m)).
+Since Python is strict, a recursively defined search needs delay to stop
+it from unfolding forever; with delay, the search runs in constant stack space
 however deep it goes.
 """
 
@@ -77,10 +77,6 @@ case data Logic:
         _Alt(self, asLogic(other))
 
     def __mappend__(self, other: T.Any) -> Logic = self.__alt__(other)
-
-    # (a case data is a tuple, so $[...] would otherwise index its fields; it
-    # doesn't define __iter__, which would break copying and pickling it)
-    def __iter_getitem__(self, index: T.Any) -> T.Any = results(self)$[index]
 
     def __toList__(self) -> T.Iterator[T.Any] = results(self)
 

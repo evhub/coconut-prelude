@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5d24e6ec
+# __coconut_hash__ = 0xfcf63aa7
 
-# Compiled with Coconut version 3.3.1-post_dev6
+# Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Test/QuickCheck.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ Since custom operators bind more tightly than comparisons, write
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev6', '39', True)
+_coconut_header_info = ('3.3.1-post_dev8', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -71,7 +71,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -145,6 +145,10 @@ class Gen(_coconut.typing.NamedTuple("Gen", [("run", 'T.Callable[[int, _random.R
     def __hash__(self):  #41 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
     if not TYPE_CHECKING:  #41 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #41 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #41 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (run,) = _coconut.data_field_getters(1)  #41 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
 
     @staticmethod  #46 (line in Coconut source)
@@ -833,6 +837,11 @@ class Positive(_coconut_data_fields_Positive[_coconut_typevar_A_0], _coconut.typ
     def __hash__(self):  #407 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #407 (line in Coconut source)
     if not TYPE_CHECKING:  #407 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #407 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #407 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #407 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #407 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getPositive,) = _coconut.data_field_getters(1)  #407 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #407 (line in Coconut source)
 
     @classmethod  #413 (line in Coconut source)
@@ -874,6 +883,11 @@ class NonNegative(_coconut_data_fields_NonNegative[_coconut_typevar_A_1], _cocon
     def __hash__(self):  #421 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #421 (line in Coconut source)
     if not TYPE_CHECKING:  #421 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #421 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #421 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #421 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #421 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getNonNegative,) = _coconut.data_field_getters(1)  #421 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #421 (line in Coconut source)
 
     @classmethod  #426 (line in Coconut source)
@@ -915,6 +929,11 @@ class NonZero(_coconut_data_fields_NonZero[_coconut_typevar_A_2], _coconut.typin
     def __hash__(self):  #434 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #434 (line in Coconut source)
     if not TYPE_CHECKING:  #434 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #434 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #434 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #434 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #434 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getNonZero,) = _coconut.data_field_getters(1)  #434 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #434 (line in Coconut source)
 
     @classmethod  #439 (line in Coconut source)
@@ -957,6 +976,11 @@ class NonEmptyList(_coconut_data_fields_NonEmptyList[_coconut_typevar_A_3], _coc
     def __hash__(self):  #447 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #447 (line in Coconut source)
     if not TYPE_CHECKING:  #447 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #447 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #447 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #447 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #447 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getNonEmpty,) = _coconut.data_field_getters(1)  #447 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #447 (line in Coconut source)
 
     @classmethod  #453 (line in Coconut source)
@@ -985,6 +1009,11 @@ class _Outcome(_coconut.typing.NamedTuple("_Outcome", [("ok", 'T.Optional[bool]'
     def __hash__(self):  #464 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #464 (line in Coconut source)
     if not TYPE_CHECKING:  #464 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #464 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #464 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #464 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #464 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (ok, args, labels, messages, error,) = _coconut.data_field_getters(5)  #464 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #464 (line in Coconut source)
     def __new__(cls, ok: T.Optional[bool], args: T.Tuple[str, ...]=(), labels: T.Tuple[str, ...]=(), messages: T.Tuple[str, ...]=(), error: T.Optional[BaseException]=None):  #464 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (ok, args, labels, messages, error))  #464 (line in Coconut source)
@@ -1006,6 +1035,11 @@ class _Rose(_coconut.typing.NamedTuple("_Rose", [("outcome", '_Outcome'), ("chil
     def __hash__(self):  #473 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #473 (line in Coconut source)
     if not TYPE_CHECKING:  #473 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #473 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #473 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #473 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #473 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (outcome, children,) = _coconut.data_field_getters(2)  #473 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #473 (line in Coconut source)
     def __new__(cls, outcome: _Outcome, children: T.Callable[[], T.Iterable[T.Any]]=lambda: ()):  #473 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (outcome, children))  #473 (line in Coconut source)
@@ -1031,6 +1065,10 @@ class Property(_coconut.typing.NamedTuple("Property", [("rose", 'T.Callable[[int
     def __hash__(self):  #476 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #476 (line in Coconut source)
     if not TYPE_CHECKING:  #476 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #476 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #476 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #476 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (rose, max_success,) = _coconut.data_field_getters(2)  #476 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #476 (line in Coconut source)
     def __new__(cls, rose: T.Callable[[int, _random.Random], _Rose], max_success: T.Optional[int]=None):  #476 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (rose, max_success))  #476 (line in Coconut source)
@@ -1091,34 +1129,38 @@ def property(prop: T.Any) -> Property:  #516 (line in Coconut source)
     """  #522 (line in Coconut source)
     _coconut_case_match_to_3 = prop  #523 (line in Coconut source)
     _coconut_case_match_check_3 = False  # type: _coconut.bool  #524 (line in Coconut source)
-    _coconut_match_temp_1 = Property  #524 (line in Coconut source)
-    _coconut_match_temp_0 = _coconut.getattr(_coconut_match_temp_1, "_coconut_is_data", False) or _coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_1)  #524 (line in Coconut source)
+    _coconut_match_temp_0 = Property  #524 (line in Coconut source)
+    _coconut_match_temp_1 = _coconut.getattr(_coconut_match_temp_0, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_0)  #524 (line in Coconut source)
     _coconut_case_match_check_3 = True  #524 (line in Coconut source)
     if _coconut_case_match_check_3:  #524 (line in Coconut source)
         _coconut_case_match_check_3 = False  #524 (line in Coconut source)
         if not _coconut_case_match_check_3:  #524 (line in Coconut source)
-            if (_coconut_match_temp_0) and (_coconut.isinstance(_coconut_case_match_to_3, Property)):  #524 (line in Coconut source)
+            if (_coconut_match_temp_1) and (_coconut.isinstance(_coconut_case_match_to_3, Property)):  #524 (line in Coconut source)
+                if TYPE_CHECKING:  #524 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_case_match_to_3  #524 (line in Coconut source)
+                else:  #524 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_tuple_getitem(_coconut_case_match_to_3, _coconut_all_fields)  #524 (line in Coconut source)
                 _coconut_case_match_check_3 = True  #524 (line in Coconut source)
 
         if not _coconut_case_match_check_3 and not TYPE_CHECKING:  #524 (line in Coconut source)
-            if (not _coconut_match_temp_0) and (_coconut.isinstance(_coconut_case_match_to_3, Property)):  #524 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_self_match(Property, _coconut_case_match_to_3)  # type: _coconut.bool  #524 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut.getattr(Property, '__match_args__', ())  #524 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut.tuple(_coconut.getattr(_coconut_case_match_to_3, _coconut_match_temp_5[i]) for i in _coconut.range(0, _coconut.len(_coconut_match_temp_5)))  #524 (line in Coconut source)
+            if (not _coconut_match_temp_1) and (_coconut.isinstance(_coconut_case_match_to_3, Property)):  #524 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_self_match(Property, _coconut_case_match_to_3)  # type: _coconut.bool  #524 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut.getattr(Property, '__match_args__', ())  #524 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut.tuple(_coconut.getattr(_coconut_case_match_to_3, _coconut_match_temp_4[i]) for i in _coconut.range(0, _coconut.len(_coconut_match_temp_4)))  #524 (line in Coconut source)
                 _coconut_case_match_check_3 = True  #524 (line in Coconut source)
             if _coconut_case_match_check_3:  #524 (line in Coconut source)
                 _coconut_case_match_check_3 = False  #524 (line in Coconut source)
                 if not _coconut_case_match_check_3 and not TYPE_CHECKING:  #524 (line in Coconut source)
-                    if _coconut_match_temp_2:  #524 (line in Coconut source)
+                    if _coconut_match_temp_3:  #524 (line in Coconut source)
                         _coconut_case_match_check_3 = True  #524 (line in Coconut source)
 
                 if not _coconut_case_match_check_3:  #524 (line in Coconut source)
-                    if not _coconut_match_temp_2:  #524 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut.getattr(Property, '__match_args__', ())  # type: _coconut.typing.Any  #524 (line in Coconut source)
-                        if not _coconut.isinstance(_coconut_match_temp_3, _coconut.tuple):  #524 (line in Coconut source)
+                    if not _coconut_match_temp_3:  #524 (line in Coconut source)
+                        _coconut_match_temp_6 = _coconut.getattr(Property, '__match_args__', ())  # type: _coconut.typing.Any  #524 (line in Coconut source)
+                        if not _coconut.isinstance(_coconut_match_temp_6, _coconut.tuple):  #524 (line in Coconut source)
                             raise _coconut.TypeError("Property.__match_args__ must be a tuple")  #524 (line in Coconut source)
-                        if _coconut.len(_coconut_match_temp_3) < 0:  #524 (line in Coconut source)
-                            raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'Property' only supports %s)" % (_coconut.len(_coconut_match_temp_3),))  #524 (line in Coconut source)
+                        if _coconut.len(_coconut_match_temp_6) < 0:  #524 (line in Coconut source)
+                            raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'Property' only supports %s)" % (_coconut.len(_coconut_match_temp_6),))  #524 (line in Coconut source)
                         _coconut_case_match_check_3 = True  #524 (line in Coconut source)
 
 
@@ -1132,21 +1174,21 @@ def property(prop: T.Any) -> Property:  #516 (line in Coconut source)
             _coconut_case_match_check_3 = False  #526 (line in Coconut source)
             if not _coconut_case_match_check_3:  #526 (line in Coconut source)
                 if _coconut.isinstance(_coconut_case_match_to_3, bool):  #526 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_self_match(bool, _coconut_case_match_to_3)  # type: _coconut.bool  #526 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_self_match(bool, _coconut_case_match_to_3)  # type: _coconut.bool  #526 (line in Coconut source)
                     _coconut_case_match_check_3 = True  #526 (line in Coconut source)
                 if _coconut_case_match_check_3:  #526 (line in Coconut source)
                     _coconut_case_match_check_3 = False  #526 (line in Coconut source)
                     if not _coconut_case_match_check_3:  #526 (line in Coconut source)
-                        if _coconut_match_temp_6:  #526 (line in Coconut source)
+                        if _coconut_match_temp_7:  #526 (line in Coconut source)
                             _coconut_case_match_check_3 = True  #526 (line in Coconut source)
 
                     if not _coconut_case_match_check_3:  #526 (line in Coconut source)
-                        if not _coconut_match_temp_6:  #526 (line in Coconut source)
-                            _coconut_match_temp_7 = _coconut.getattr(bool, '__match_args__', ())  # type: _coconut.typing.Any  #526 (line in Coconut source)
-                            if not _coconut.isinstance(_coconut_match_temp_7, _coconut.tuple):  #526 (line in Coconut source)
+                        if not _coconut_match_temp_7:  #526 (line in Coconut source)
+                            _coconut_match_temp_8 = _coconut.getattr(bool, '__match_args__', ())  # type: _coconut.typing.Any  #526 (line in Coconut source)
+                            if not _coconut.isinstance(_coconut_match_temp_8, _coconut.tuple):  #526 (line in Coconut source)
                                 raise _coconut.TypeError("bool.__match_args__ must be a tuple")  #526 (line in Coconut source)
-                            if _coconut.len(_coconut_match_temp_7) < 0:  #526 (line in Coconut source)
-                                raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'bool' only supports %s)" % (_coconut.len(_coconut_match_temp_7),))  #526 (line in Coconut source)
+                            if _coconut.len(_coconut_match_temp_8) < 0:  #526 (line in Coconut source)
+                                raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'bool' only supports %s)" % (_coconut.len(_coconut_match_temp_8),))  #526 (line in Coconut source)
                             _coconut_case_match_check_3 = True  #526 (line in Coconut source)
 
 
@@ -1452,6 +1494,11 @@ class Args(_coconut.typing.NamedTuple("Args", [("maxSuccess", 'int'), ("maxDisca
     def __hash__(self):  #712 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #712 (line in Coconut source)
     if not TYPE_CHECKING:  #712 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #712 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #712 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #712 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #712 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (maxSuccess, maxDiscardRatio, maxSize, maxShrinks, chatty, seed,) = _coconut.data_field_getters(6)  #712 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #712 (line in Coconut source)
     def __new__(cls, maxSuccess: int=100, maxDiscardRatio: int=10, maxSize: int=100, maxShrinks: int=1000, chatty: bool=True, seed: T.Optional[int]=None):  #712 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (maxSuccess, maxDiscardRatio, maxSize, maxShrinks, chatty, seed))  #712 (line in Coconut source)
@@ -1480,6 +1527,11 @@ class Success(_coconut_case_data_Result, _coconut.typing.NamedTuple("Success", [
     def __hash__(self):  #733 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #733 (line in Coconut source)
     if not TYPE_CHECKING:  #733 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #733 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #733 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #733 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #733 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (numTests, labels, output,) = _coconut.data_field_getters(3)  #733 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #733 (line in Coconut source)
 
 class GaveUp(_coconut_case_data_Result, _coconut.typing.NamedTuple("GaveUp", [("numTests", 'int'), ("numDiscarded", 'int'), ("output", 'str')]), _coconut.case_data_variant):  #734 (line in Coconut source)
@@ -1495,6 +1547,11 @@ class GaveUp(_coconut_case_data_Result, _coconut.typing.NamedTuple("GaveUp", [("
     def __hash__(self):  #734 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #734 (line in Coconut source)
     if not TYPE_CHECKING:  #734 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #734 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #734 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #734 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #734 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (numTests, numDiscarded, output,) = _coconut.data_field_getters(3)  #734 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #734 (line in Coconut source)
 
 class Failure(_coconut_case_data_Result, _coconut.typing.NamedTuple("Failure", [("numTests", 'int'), ("numShrinks", 'int'), ("failingTestCase", 'T.List[str]'), ("reason", 'str'), ("theException", 'T.Optional[BaseException]'), ("output", 'str')]), _coconut.case_data_variant):  #735 (line in Coconut source)
@@ -1510,6 +1567,11 @@ class Failure(_coconut_case_data_Result, _coconut.typing.NamedTuple("Failure", [
     def __hash__(self):  #735 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #735 (line in Coconut source)
     if not TYPE_CHECKING:  #735 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #735 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #735 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #735 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #735 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (numTests, numShrinks, failingTestCase, reason, theException, output,) = _coconut.data_field_getters(6)  #735 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #735 (line in Coconut source)
 
 
@@ -1587,6 +1649,11 @@ class _Run(_coconut.typing.NamedTuple("_Run", [("passed", 'int'), ("discarded", 
     def __hash__(self):  #777 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #777 (line in Coconut source)
     if not TYPE_CHECKING:  #777 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #777 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #777 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #777 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #777 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (passed, discarded, labels, result,) = _coconut.data_field_getters(4)  #777 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #777 (line in Coconut source)
     def __new__(cls, passed: int=0, discarded: int=0, labels: T.Dict[str, int]={}, result: T.Optional[Result]=None):  #777 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (passed, discarded, labels, result))  #777 (line in Coconut source)

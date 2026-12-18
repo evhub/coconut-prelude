@@ -14,6 +14,7 @@ from prelude.base.show import showsPrec
 from prelude.util import readable_infix_constructors
 
 
+@derive_data_methods
 data NonEmpty[A](head: A, tail: T.List[A]):
     """
     data NonEmpty a = a :| [a]
@@ -45,9 +46,6 @@ data NonEmpty[A](head: A, tail: T.List[A]):
             inner = showsPrec(6, self.head)(" :| " + showsPrec(6, self.tail)(""))
 
     def __lt__(self, other: NonEmpty[A]) -> bool = toList(self) < toList(other)  # type: ignore
-    def __le__(self, other: NonEmpty[A]) -> bool = toList(self) <= toList(other)  # type: ignore
-    def __gt__(self, other: NonEmpty[A]) -> bool = toList(self) > toList(other)  # type: ignore
-    def __ge__(self, other: NonEmpty[A]) -> bool = toList(self) >= toList(other)  # type: ignore
 
 
 readable_infix_constructors[":|"] = (5, NonEmpty)  # NOQA (registering the constructor with read)

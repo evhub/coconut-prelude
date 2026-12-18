@@ -96,6 +96,7 @@ def test_NonEmpty() -> None:
     assert read("1 :| [2,3]") == ne and read("Just ('a' :| \"bc\")") == Just(NonEmpty("a", "bc"))
     assert NE.nonEmpty([]) == nothing and NE.nonEmpty([1, 2]) == Just(NonEmpty(1, [2]))
     assert NE.fromList([1, 2]) == NonEmpty(1, [2]) and NE.toList(ne) == [1, 2, 3]
+    assert NonEmpty(1, [10]) < NonEmpty(2, []) and NonEmpty(2, []) >= NonEmpty(1, [10]) and ne <= ne and not ne > ne
     assert NE.head(ne) == 1 and NE.tail(ne) == [2, 3] and NE.last(ne) == 3 and NE.init(ne) == [1, 2]
     assert NE.cons(0, ne) == NonEmpty(0, [1, 2, 3]) and NE.uncons(NonEmpty(1)) == (1, nothing)
     assert NE.length(ne) == 3 == length(ne) and sum(ne) == 6 and 2 `elem` ne
