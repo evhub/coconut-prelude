@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd42bb089
+# __coconut_hash__ = 0x8f5d507a
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/base/enum.coco by the Coconut compiler; edit that file rather than this one.
@@ -1183,119 +1183,494 @@ def _fractional_enum_from_then(n: T.Any, n2: T.Any) -> _coconut.typing.Iterable[
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fractional_enum_from_then)  #184 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #188 (line in Coconut source)
-
-@_coconut_tco  #188 (line in Coconut source)
-def enumFrom(x: _coconut_typevar_A_2) -> _coconut.typing.Iterable[_coconut_typevar_A_2]:  #188 (line in Coconut source)
-    """
+if TYPE_CHECKING:  #188 (line in Coconut source)
+    _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #188 (line in Coconut source)
+    @_coconut_tco  #188 (line in Coconut source)
+    def enumFrom(x: _coconut_typevar_A_2) -> _coconut.typing.Iterable[_coconut_typevar_A_2]:  #188 (line in Coconut source)
+        """
     enumFrom :: Enum a => a -> [a]
     enumFrom(x) == [x..]
-    """  #192 (line in Coconut source)
-    if _is_fractional(x):  #193 (line in Coconut source)
-        return _coconut_tail_call(_fractional_enum_from_then, x, x + 1)  # type: ignore  #194 (line in Coconut source)
-    if (isinstance)(x, int) and not (isinstance)(x, bool):  #195 (line in Coconut source)
-        return count(x)  # type: ignore  #196 (line in Coconut source)
-    _coconut_match_to_0 = _bounds(x)  #197 (line in Coconut source)
-    _coconut_match_check_6 = False  #197 (line in Coconut source)
-    _coconut_match_temp_43 = False  #197 (line in Coconut source)
-    _coconut_match_set_name_hi = _coconut_sentinel  #197 (line in Coconut source)
-    if TYPE_CHECKING:  #197 (line in Coconut source)
-        hi = _coconut_sentinel  #197 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_match_to_0, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_0) == 2):  #197 (line in Coconut source)
-        _coconut_match_temp_43 = _coconut.isinstance(_coconut_match_to_0, _coconut.str_like_types)  #197 (line in Coconut source)
-        _coconut_match_set_name_hi = _coconut_match_to_0[1]  #197 (line in Coconut source)
-        _coconut_match_check_6 = True  #197 (line in Coconut source)
-    if _coconut_match_check_6:  #197 (line in Coconut source)
-        if _coconut_match_set_name_hi is not _coconut_sentinel:  #197 (line in Coconut source)
-            hi = _coconut_match_set_name_hi  #197 (line in Coconut source)
-    if _coconut_match_check_6 and (_coconut_match_temp_43):  #197 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'match (_, hi) in _bounds(x):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #197 (line in Coconut source)
-    if _coconut_match_check_6:  #197 (line in Coconut source)
-        return _coconut_tail_call(enumFromTo, x, toEnum(hi, type(x)))  #198 (line in Coconut source)
-    return (map)(_to_enum_like(x), count(fromEnum(x)))  #199 (line in Coconut source)
+    """  #188 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #188 (line in Coconut source)
+else:  #188 (line in Coconut source)
+    @_coconut_tco  #188 (line in Coconut source)
+    @_coconut_mark_as_match  #192 (line in Coconut source)
+    def enumFrom(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #188 (line in Coconut source)
+        """
+    enumFrom :: Enum a => a -> [a]
+    enumFrom(x) == [x..]
+    """  #188 (line in Coconut source)
+
+        _coconut_match_check_6 = False  # type: _coconut.bool  #188 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #188 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #188 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #188 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #188 (line in Coconut source)
+        if not _coconut_match_check_6:  # type: ignore  #194 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  # type: ignore  #194 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  # type: ignore  #194 (line in Coconut source)
+            if TYPE_CHECKING:  # type: ignore  #194 (line in Coconut source)
+                x = _coconut_sentinel  # type: ignore  #194 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)):  # type: ignore  #194 (line in Coconut source)
+                _coconut_match_temp_43 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  # type: ignore  #194 (line in Coconut source)
+                if (_is_fractional)(_coconut_match_temp_43):  # type: ignore  #194 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_43  # type: ignore  #194 (line in Coconut source)
+                    if not _coconut_match_kwargs:  # type: ignore  #194 (line in Coconut source)
+                        _coconut_match_check_6 = True  # type: ignore  #194 (line in Coconut source)
+            if _coconut_match_check_6:  # type: ignore  #194 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  # type: ignore  #194 (line in Coconut source)
+                    x = _coconut_match_set_name_x  # type: ignore  #194 (line in Coconut source)
+# an Integer (since the fractional case came first)
+            if _coconut_match_check_6:  # type: ignore  #194 (line in Coconut source)
+
+                    return _coconut_tail_call(_fractional_enum_from_then, x, x + 1)  # type: ignore  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumFrom)  #188 (line in Coconut source)
+        if not _coconut_match_check_6:  # type: ignore  #196 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  # type: ignore  #196 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  # type: ignore  #196 (line in Coconut source)
+            if TYPE_CHECKING:  # type: ignore  #196 (line in Coconut source)
+                x = _coconut_sentinel  # type: ignore  #196 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)):  # type: ignore  #196 (line in Coconut source)
+                _coconut_match_temp_44 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  # type: ignore  #196 (line in Coconut source)
+                if (_is_number)(_coconut_match_temp_44):  # type: ignore  #196 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_44  # type: ignore  #196 (line in Coconut source)
+                    if not _coconut_match_kwargs:  # type: ignore  #196 (line in Coconut source)
+                        _coconut_match_check_6 = True  # type: ignore  #196 (line in Coconut source)
+            if _coconut_match_check_6:  # type: ignore  #196 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  # type: ignore  #196 (line in Coconut source)
+                    x = _coconut_match_set_name_x  # type: ignore  #196 (line in Coconut source)
+
+            if _coconut_match_check_6:  # type: ignore  #196 (line in Coconut source)
+
+                    return count(x)  # type: ignore  #196 (line in Coconut source)
+
+        if not _coconut_match_check_6:  # type: ignore  #197 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  # type: ignore  #197 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  # type: ignore  #197 (line in Coconut source)
+            if TYPE_CHECKING:  # type: ignore  #197 (line in Coconut source)
+                x = _coconut_sentinel  # type: ignore  #197 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)):  # type: ignore  #197 (line in Coconut source)
+                _coconut_match_temp_45 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  # type: ignore  #197 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_45  # type: ignore  #197 (line in Coconut source)
+                if not _coconut_match_kwargs:  # type: ignore  #197 (line in Coconut source)
+                    _coconut_match_check_6 = True  # type: ignore  #197 (line in Coconut source)
+            if _coconut_match_check_6:  # type: ignore  #197 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  # type: ignore  #197 (line in Coconut source)
+                    x = _coconut_match_set_name_x  # type: ignore  #197 (line in Coconut source)
+            if _coconut_match_check_6 and not (_bounds(x) is not None):  # type: ignore  #197 (line in Coconut source)
+                _coconut_match_check_6 = False  # type: ignore  #197 (line in Coconut source)
+
+            if _coconut_match_check_6:  # type: ignore  #197 (line in Coconut source)
+
+                    if TYPE_CHECKING:  # type: ignore  #197 (line in Coconut source)
+                        assert _bounds(x) is not None  # type: ignore  #197 (line in Coconut source)
+                    return _coconut_tail_call(enumFromTo, x, toEnum(_bounds(x)[1], type(x)))  # type: ignore  #197 (line in Coconut source)
+
+        if not _coconut_match_check_6:  #198 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #198 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #198 (line in Coconut source)
+            if TYPE_CHECKING:  #198 (line in Coconut source)
+                x = _coconut_sentinel  #198 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)):  #198 (line in Coconut source)
+                _coconut_match_temp_46 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  #198 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_46  #198 (line in Coconut source)
+                if not _coconut_match_kwargs:  #198 (line in Coconut source)
+                    _coconut_match_check_6 = True  #198 (line in Coconut source)
+            if _coconut_match_check_6:  #198 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  #198 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #198 (line in Coconut source)
+
+            if _coconut_match_check_6:  #198 (line in Coconut source)
+
+                    return (map)(_to_enum_like(x), count(fromEnum(x)))  #198 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #202 (line in Coconut source)
 
-@_coconut_tco  #202 (line in Coconut source)
-def enumFromThen(x: _coconut_typevar_A_3, x2: _coconut_typevar_A_3) -> _coconut.typing.Iterable[_coconut_typevar_A_3]:  #202 (line in Coconut source)
-    """
+        if _coconut_match_check_6 is False:  #188 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def enumFrom[A]:', _coconut_match_args)  #188 (line in Coconut source)
+
+
+
+
+if TYPE_CHECKING:  #201 (line in Coconut source)
+    _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #201 (line in Coconut source)
+    @_coconut_tco  #201 (line in Coconut source)
+    def enumFromThen(x: _coconut_typevar_A_3, x2: _coconut_typevar_A_3) -> _coconut.typing.Iterable[_coconut_typevar_A_3]:  #201 (line in Coconut source)
+        """
     enumFromThen :: Enum a => a -> a -> [a]
     enumFromThen(x, x2) == [x, x2..]
-    """  #206 (line in Coconut source)
-    if _is_fractional(x) or _is_fractional(x2):  #207 (line in Coconut source)
-        return _coconut_tail_call(_fractional_enum_from_then, x, x2)  #208 (line in Coconut source)
-    if (isinstance)(x, int) and not (isinstance)(x, bool):  #209 (line in Coconut source)
-        return count(x, x2 - x)  # type: ignore  #210 (line in Coconut source)
-    _coconut_match_to_1 = _bounds(x)  #211 (line in Coconut source)
-    _coconut_match_check_7 = False  #211 (line in Coconut source)
-    _coconut_match_temp_44 = False  #211 (line in Coconut source)
-    _coconut_match_set_name_lo = _coconut_sentinel  #211 (line in Coconut source)
-    _coconut_match_set_name_hi = _coconut_sentinel  #211 (line in Coconut source)
-    if TYPE_CHECKING:  #211 (line in Coconut source)
-        lo = _coconut_sentinel  #211 (line in Coconut source)
-        hi = _coconut_sentinel  #211 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_match_to_1, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_1) == 2):  #211 (line in Coconut source)
-        _coconut_match_temp_44 = _coconut.isinstance(_coconut_match_to_1, _coconut.str_like_types)  #211 (line in Coconut source)
-        _coconut_match_set_name_lo = _coconut_match_to_1[0]  #211 (line in Coconut source)
-        _coconut_match_set_name_hi = _coconut_match_to_1[1]  #211 (line in Coconut source)
-        _coconut_match_check_7 = True  #211 (line in Coconut source)
-    if _coconut_match_check_7:  #211 (line in Coconut source)
-        if _coconut_match_set_name_lo is not _coconut_sentinel:  #211 (line in Coconut source)
-            lo = _coconut_match_set_name_lo  #211 (line in Coconut source)
-        if _coconut_match_set_name_hi is not _coconut_sentinel:  #211 (line in Coconut source)
-            hi = _coconut_match_set_name_hi  #211 (line in Coconut source)
-    if _coconut_match_check_7 and (_coconut_match_temp_44):  #211 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'match (lo, hi) in _bounds(x):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #211 (line in Coconut source)
-    if _coconut_match_check_7:  #211 (line in Coconut source)
-        return _coconut_tail_call(enumFromThenTo, x, x2, toEnum(hi if fromEnum(x2) >= fromEnum(x) else lo, type(x)))  #212 (line in Coconut source)
-    return (map)(_to_enum_like(x), count(fromEnum(x), fromEnum(x2) - fromEnum(x)))  #213 (line in Coconut source)
+    """  #201 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #201 (line in Coconut source)
+else:  #201 (line in Coconut source)
+    @_coconut_tco  #201 (line in Coconut source)
+    @_coconut_mark_as_match  #205 (line in Coconut source)
+    def enumFromThen(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #201 (line in Coconut source)
+        """
+    enumFromThen :: Enum a => a -> a -> [a]
+    enumFromThen(x, x2) == [x, x2..]
+    """  #201 (line in Coconut source)
+
+        _coconut_match_check_7 = False  # type: _coconut.bool  #201 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #201 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #201 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #201 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #201 (line in Coconut source)
+        if not _coconut_match_check_7:  #207 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #207 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #207 (line in Coconut source)
+            _coconut_match_set_name_x2 = _coconut_sentinel  #207 (line in Coconut source)
+            if TYPE_CHECKING:  #207 (line in Coconut source)
+                x = _coconut_sentinel  #207 (line in Coconut source)
+                x2 = _coconut_sentinel  #207 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("x2" in _coconut_match_kwargs)):  #207 (line in Coconut source)
+                _coconut_match_temp_47 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  #207 (line in Coconut source)
+                _coconut_match_temp_48 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("x2")  #207 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_47  #207 (line in Coconut source)
+                _coconut_match_set_name_x2 = _coconut_match_temp_48  #207 (line in Coconut source)
+                if not _coconut_match_kwargs:  #207 (line in Coconut source)
+                    _coconut_match_check_7 = True  #207 (line in Coconut source)
+            if _coconut_match_check_7:  #207 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  #207 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #207 (line in Coconut source)
+                if _coconut_match_set_name_x2 is not _coconut_sentinel:  #207 (line in Coconut source)
+                    x2 = _coconut_match_set_name_x2  #207 (line in Coconut source)
+            if _coconut_match_check_7 and not (_is_fractional(x) or _is_fractional(x2)):  #207 (line in Coconut source)
+                _coconut_match_check_7 = False  #207 (line in Coconut source)
+
+            if _coconut_match_check_7:  #207 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #207 (line in Coconut source)
+                        assert _is_fractional(x) or _is_fractional(x2)  #207 (line in Coconut source)
+                    return _coconut_tail_call(_fractional_enum_from_then, x, x2)  #207 (line in Coconut source)
+
+        if not _coconut_match_check_7:  # type: ignore  #208 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  # type: ignore  #208 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  # type: ignore  #208 (line in Coconut source)
+            _coconut_match_set_name_x2 = _coconut_sentinel  # type: ignore  #208 (line in Coconut source)
+            if TYPE_CHECKING:  # type: ignore  #208 (line in Coconut source)
+                x = _coconut_sentinel  # type: ignore  #208 (line in Coconut source)
+                x2 = _coconut_sentinel  # type: ignore  #208 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("x2" in _coconut_match_kwargs)):  # type: ignore  #208 (line in Coconut source)
+                _coconut_match_temp_49 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  # type: ignore  #208 (line in Coconut source)
+                _coconut_match_temp_50 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("x2")  # type: ignore  #208 (line in Coconut source)
+                if (_is_number)(_coconut_match_temp_49):  # type: ignore  #208 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_49  # type: ignore  #208 (line in Coconut source)
+                    _coconut_match_set_name_x2 = _coconut_match_temp_50  # type: ignore  #208 (line in Coconut source)
+                    if not _coconut_match_kwargs:  # type: ignore  #208 (line in Coconut source)
+                        _coconut_match_check_7 = True  # type: ignore  #208 (line in Coconut source)
+            if _coconut_match_check_7:  # type: ignore  #208 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  # type: ignore  #208 (line in Coconut source)
+                    x = _coconut_match_set_name_x  # type: ignore  #208 (line in Coconut source)
+                if _coconut_match_set_name_x2 is not _coconut_sentinel:  # type: ignore  #208 (line in Coconut source)
+                    x2 = _coconut_match_set_name_x2  # type: ignore  #208 (line in Coconut source)
+
+            if _coconut_match_check_7:  # type: ignore  #208 (line in Coconut source)
+
+                    return count(x, x2 - x)  # type: ignore  #208 (line in Coconut source)
+
+        if not _coconut_match_check_7:  # type: ignore  #209 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  # type: ignore  #209 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  # type: ignore  #209 (line in Coconut source)
+            _coconut_match_set_name_x2 = _coconut_sentinel  # type: ignore  #209 (line in Coconut source)
+            if TYPE_CHECKING:  # type: ignore  #209 (line in Coconut source)
+                x = _coconut_sentinel  # type: ignore  #209 (line in Coconut source)
+                x2 = _coconut_sentinel  # type: ignore  #209 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("x2" in _coconut_match_kwargs)):  # type: ignore  #209 (line in Coconut source)
+                _coconut_match_temp_51 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  # type: ignore  #209 (line in Coconut source)
+                _coconut_match_temp_52 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("x2")  # type: ignore  #209 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_51  # type: ignore  #209 (line in Coconut source)
+                _coconut_match_set_name_x2 = _coconut_match_temp_52  # type: ignore  #209 (line in Coconut source)
+                if not _coconut_match_kwargs:  # type: ignore  #209 (line in Coconut source)
+                    _coconut_match_check_7 = True  # type: ignore  #209 (line in Coconut source)
+            if _coconut_match_check_7:  # type: ignore  #209 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  # type: ignore  #209 (line in Coconut source)
+                    x = _coconut_match_set_name_x  # type: ignore  #209 (line in Coconut source)
+                if _coconut_match_set_name_x2 is not _coconut_sentinel:  # type: ignore  #209 (line in Coconut source)
+                    x2 = _coconut_match_set_name_x2  # type: ignore  #209 (line in Coconut source)
+            if _coconut_match_check_7 and not (_bounds(x) is not None):  # type: ignore  #209 (line in Coconut source)
+                _coconut_match_check_7 = False  # type: ignore  #209 (line in Coconut source)
+
+            if _coconut_match_check_7:  # type: ignore  #209 (line in Coconut source)
+
+                    if TYPE_CHECKING:  # type: ignore  #209 (line in Coconut source)
+                        assert _bounds(x) is not None  # type: ignore  #209 (line in Coconut source)
+                    return _coconut_tail_call(enumFromThenTo, x, x2, toEnum(_bounds(x)[1] if fromEnum(x2) >= fromEnum(x) else _bounds(x)[0], type(x)))  # type: ignore  #209 (line in Coconut source)
+
+        if not _coconut_match_check_7:  #212 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #212 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #212 (line in Coconut source)
+            _coconut_match_set_name_x2 = _coconut_sentinel  #212 (line in Coconut source)
+            if TYPE_CHECKING:  #212 (line in Coconut source)
+                x = _coconut_sentinel  #212 (line in Coconut source)
+                x2 = _coconut_sentinel  #212 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("x2" in _coconut_match_kwargs)):  #212 (line in Coconut source)
+                _coconut_match_temp_53 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  #212 (line in Coconut source)
+                _coconut_match_temp_54 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("x2")  #212 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_53  #212 (line in Coconut source)
+                _coconut_match_set_name_x2 = _coconut_match_temp_54  #212 (line in Coconut source)
+                if not _coconut_match_kwargs:  #212 (line in Coconut source)
+                    _coconut_match_check_7 = True  #212 (line in Coconut source)
+            if _coconut_match_check_7:  #212 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  #212 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #212 (line in Coconut source)
+                if _coconut_match_set_name_x2 is not _coconut_sentinel:  #212 (line in Coconut source)
+                    x2 = _coconut_match_set_name_x2  #212 (line in Coconut source)
+
+            if _coconut_match_check_7:  #212 (line in Coconut source)
+
+                    return (map)(_to_enum_like(x), count(fromEnum(x), fromEnum(x2) - fromEnum(x)))  #212 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumFromThen)  #202 (line in Coconut source)
+
+        if _coconut_match_check_7 is False:  #201 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def enumFromThen[A]:', _coconut_match_args)  #201 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #216 (line in Coconut source)
 
-@_coconut_tco  #216 (line in Coconut source)
-def enumFromTo(x: _coconut_typevar_A_4, y: _coconut_typevar_A_4) -> _coconut.typing.Iterable[_coconut_typevar_A_4]:  #216 (line in Coconut source)
-    """
+
+if TYPE_CHECKING:  #215 (line in Coconut source)
+    _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #215 (line in Coconut source)
+    @_coconut_tco  #215 (line in Coconut source)
+    def enumFromTo(x: _coconut_typevar_A_4, y: _coconut_typevar_A_4) -> _coconut.typing.Iterable[_coconut_typevar_A_4]:  #215 (line in Coconut source)
+        """
     enumFromTo :: Enum a => a -> a -> [a]
     enumFromTo(x, y) == [x..y]
     -- enumerations of Chars are Strings, as in Haskell
-    """  #221 (line in Coconut source)
-    if _is_fractional(x) or _is_fractional(y):  #222 (line in Coconut source)
-        return (takewhile)(_coconut_complex_partial(_coconut.operator.le, {1: y + _Fraction(1, 2)}, 2, ()), _fractional_enum_from_then(x, x + 1))  # type: ignore  #223 (line in Coconut source)
-    if (isinstance)(x, int) and not (isinstance)(x, bool):  #224 (line in Coconut source)
-        return range(x, y + 1)  # type: ignore  #225 (line in Coconut source)
-    return _coconut_tail_call((_as_string_if_char), x, (map)(_to_enum_like(x), range(fromEnum(x), fromEnum(y) + 1)))  #226 (line in Coconut source)
+    """  #215 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #215 (line in Coconut source)
+else:  #215 (line in Coconut source)
+    @_coconut_tco  #215 (line in Coconut source)
+    @_coconut_mark_as_match  #220 (line in Coconut source)
+    def enumFromTo(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #215 (line in Coconut source)
+        """
+    enumFromTo :: Enum a => a -> a -> [a]
+    enumFromTo(x, y) == [x..y]
+    -- enumerations of Chars are Strings, as in Haskell
+    """  #215 (line in Coconut source)
+
+        _coconut_match_check_8 = False  # type: _coconut.bool  #215 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #215 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #215 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #215 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #215 (line in Coconut source)
+        if not _coconut_match_check_8:  # type: ignore  #222 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  # type: ignore  #222 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  # type: ignore  #222 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_sentinel  # type: ignore  #222 (line in Coconut source)
+            if TYPE_CHECKING:  # type: ignore  #222 (line in Coconut source)
+                x = _coconut_sentinel  # type: ignore  #222 (line in Coconut source)
+                y = _coconut_sentinel  # type: ignore  #222 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("y" in _coconut_match_kwargs)):  # type: ignore  #222 (line in Coconut source)
+                _coconut_match_temp_55 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  # type: ignore  #222 (line in Coconut source)
+                _coconut_match_temp_56 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("y")  # type: ignore  #222 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_55  # type: ignore  #222 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_56  # type: ignore  #222 (line in Coconut source)
+                if not _coconut_match_kwargs:  # type: ignore  #222 (line in Coconut source)
+                    _coconut_match_check_8 = True  # type: ignore  #222 (line in Coconut source)
+            if _coconut_match_check_8:  # type: ignore  #222 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  # type: ignore  #222 (line in Coconut source)
+                    x = _coconut_match_set_name_x  # type: ignore  #222 (line in Coconut source)
+                if _coconut_match_set_name_y is not _coconut_sentinel:  # type: ignore  #222 (line in Coconut source)
+                    y = _coconut_match_set_name_y  # type: ignore  #222 (line in Coconut source)
+            if _coconut_match_check_8 and not (_is_fractional(x) or _is_fractional(y)):  # type: ignore  #222 (line in Coconut source)
+                _coconut_match_check_8 = False  # type: ignore  #222 (line in Coconut source)
+
+            if _coconut_match_check_8:  # type: ignore  #222 (line in Coconut source)
+
+                    if TYPE_CHECKING:  # type: ignore  #222 (line in Coconut source)
+                        assert _is_fractional(x) or _is_fractional(y)  # type: ignore  #222 (line in Coconut source)
+                    return ((takewhile)(_coconut_complex_partial(_coconut.operator.le, {1: y + _Fraction(1, 2)}, 2, ()), _fractional_enum_from_then(x, x + 1)))  # type: ignore  #222 (line in Coconut source)
+
+        if not _coconut_match_check_8:  # type: ignore  #225 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  # type: ignore  #225 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  # type: ignore  #225 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_sentinel  # type: ignore  #225 (line in Coconut source)
+            if TYPE_CHECKING:  # type: ignore  #225 (line in Coconut source)
+                x = _coconut_sentinel  # type: ignore  #225 (line in Coconut source)
+                y = _coconut_sentinel  # type: ignore  #225 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("y" in _coconut_match_kwargs)):  # type: ignore  #225 (line in Coconut source)
+                _coconut_match_temp_57 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  # type: ignore  #225 (line in Coconut source)
+                _coconut_match_temp_58 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("y")  # type: ignore  #225 (line in Coconut source)
+                if (_is_number)(_coconut_match_temp_57):  # type: ignore  #225 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_57  # type: ignore  #225 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_58  # type: ignore  #225 (line in Coconut source)
+                    if not _coconut_match_kwargs:  # type: ignore  #225 (line in Coconut source)
+                        _coconut_match_check_8 = True  # type: ignore  #225 (line in Coconut source)
+            if _coconut_match_check_8:  # type: ignore  #225 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  # type: ignore  #225 (line in Coconut source)
+                    x = _coconut_match_set_name_x  # type: ignore  #225 (line in Coconut source)
+                if _coconut_match_set_name_y is not _coconut_sentinel:  # type: ignore  #225 (line in Coconut source)
+                    y = _coconut_match_set_name_y  # type: ignore  #225 (line in Coconut source)
+
+            if _coconut_match_check_8:  # type: ignore  #225 (line in Coconut source)
+
+                    return range(x, y + 1)  # type: ignore  #225 (line in Coconut source)
+
+        if not _coconut_match_check_8:  #226 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #226 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #226 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_sentinel  #226 (line in Coconut source)
+            if TYPE_CHECKING:  #226 (line in Coconut source)
+                x = _coconut_sentinel  #226 (line in Coconut source)
+                y = _coconut_sentinel  #226 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("y" in _coconut_match_kwargs)):  #226 (line in Coconut source)
+                _coconut_match_temp_59 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  #226 (line in Coconut source)
+                _coconut_match_temp_60 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("y")  #226 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_59  #226 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_60  #226 (line in Coconut source)
+                if not _coconut_match_kwargs:  #226 (line in Coconut source)
+                    _coconut_match_check_8 = True  #226 (line in Coconut source)
+            if _coconut_match_check_8:  #226 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  #226 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #226 (line in Coconut source)
+                if _coconut_match_set_name_y is not _coconut_sentinel:  #226 (line in Coconut source)
+                    y = _coconut_match_set_name_y  #226 (line in Coconut source)
+
+            if _coconut_match_check_8:  #226 (line in Coconut source)
+
+                    return _coconut_tail_call((_as_string_if_char), x, (map)(_to_enum_like(x), range(fromEnum(x), fromEnum(y) + 1)))  #226 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumFromTo)  #216 (line in Coconut source)
+
+        if _coconut_match_check_8 is False:  #215 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def enumFromTo[A]:', _coconut_match_args)  #215 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #233 (line in Coconut source)
 
-@_coconut_tco  #233 (line in Coconut source)
-def enumFromThenTo(x: _coconut_typevar_A_5, x2: _coconut_typevar_A_5, y: _coconut_typevar_A_5) -> _coconut.typing.Iterable[_coconut_typevar_A_5]:  #233 (line in Coconut source)
-    """
+
+if TYPE_CHECKING:  #233 (line in Coconut source)
+    _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #233 (line in Coconut source)
+    @_coconut_tco  #233 (line in Coconut source)
+    def enumFromThenTo(x: _coconut_typevar_A_5, x2: _coconut_typevar_A_5, y: _coconut_typevar_A_5) -> _coconut.typing.Iterable[_coconut_typevar_A_5]:  #233 (line in Coconut source)
+        """
     enumFromThenTo :: Enum a => a -> a -> a -> [a]
     enumFromThenTo(x, x2, y) == [x, x2..y]
     -- enumerations of Chars are Strings, as in Haskell
-    """  #238 (line in Coconut source)
-    if _is_fractional(x) or _is_fractional(x2) or _is_fractional(y):  #239 (line in Coconut source)
-        mid = (x2 - x) / 2  # type: ignore  #240 (line in Coconut source)
-        cond = (_coconut_complex_partial(_coconut.operator.le, {1: y + mid}, 2, ())) if x2 >= x else (_coconut_complex_partial(_coconut.operator.ge, {1: y + mid}, 2, ()))  # type: ignore  #241 (line in Coconut source)
-        return (takewhile)(cond, _fractional_enum_from_then(x, x2))  #242 (line in Coconut source)
-    if (isinstance)(x, int) and not (isinstance)(x, bool):  #243 (line in Coconut source)
-        return _coconut_tail_call(_int_enum_from_then_to, x, x2, y)  # type: ignore  #244 (line in Coconut source)
-    return _coconut_tail_call((_as_string_if_char), x, (map)(_to_enum_like(x), _int_enum_from_then_to(fromEnum(x), fromEnum(x2), fromEnum(y))))  #245 (line in Coconut source)
+    """  #233 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #233 (line in Coconut source)
+else:  #233 (line in Coconut source)
+    @_coconut_tco  #233 (line in Coconut source)
+    @_coconut_mark_as_match  #238 (line in Coconut source)
+    def enumFromThenTo(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #233 (line in Coconut source)
+        """
+    enumFromThenTo :: Enum a => a -> a -> a -> [a]
+    enumFromThenTo(x, x2, y) == [x, x2..y]
+    -- enumerations of Chars are Strings, as in Haskell
+    """  #233 (line in Coconut source)
+
+        _coconut_match_check_9 = False  # type: _coconut.bool  #233 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #233 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #233 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #233 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #233 (line in Coconut source)
+        if not _coconut_match_check_9:  #240 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #240 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #240 (line in Coconut source)
+            _coconut_match_set_name_x2 = _coconut_sentinel  #240 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_sentinel  #240 (line in Coconut source)
+            if TYPE_CHECKING:  #240 (line in Coconut source)
+                x = _coconut_sentinel  #240 (line in Coconut source)
+                x2 = _coconut_sentinel  #240 (line in Coconut source)
+                y = _coconut_sentinel  #240 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 3) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("x2" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 2) != ("y" in _coconut_match_kwargs)):  #240 (line in Coconut source)
+                _coconut_match_temp_61 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  #240 (line in Coconut source)
+                _coconut_match_temp_62 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("x2")  #240 (line in Coconut source)
+                _coconut_match_temp_63 = _coconut_match_args[2] if _coconut.len(_coconut_match_args) > 2 else _coconut_match_kwargs.pop("y")  #240 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_61  #240 (line in Coconut source)
+                _coconut_match_set_name_x2 = _coconut_match_temp_62  #240 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_63  #240 (line in Coconut source)
+                if not _coconut_match_kwargs:  #240 (line in Coconut source)
+                    _coconut_match_check_9 = True  #240 (line in Coconut source)
+            if _coconut_match_check_9:  #240 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  #240 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #240 (line in Coconut source)
+                if _coconut_match_set_name_x2 is not _coconut_sentinel:  #240 (line in Coconut source)
+                    x2 = _coconut_match_set_name_x2  #240 (line in Coconut source)
+                if _coconut_match_set_name_y is not _coconut_sentinel:  #240 (line in Coconut source)
+                    y = _coconut_match_set_name_y  #240 (line in Coconut source)
+            if _coconut_match_check_9 and not (_is_fractional(x) or _is_fractional(x2) or _is_fractional(y)):  #240 (line in Coconut source)
+                _coconut_match_check_9 = False  #240 (line in Coconut source)
+
+            if _coconut_match_check_9:  #240 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #240 (line in Coconut source)
+                        assert _is_fractional(x) or _is_fractional(x2) or _is_fractional(y)  #240 (line in Coconut source)
+                    mid = (x2 - x) / 2  # type: ignore  #241 (line in Coconut source)
+                    cond = (_coconut_complex_partial(_coconut.operator.le, {1: y + mid}, 2, ())) if x2 >= x else (_coconut_complex_partial(_coconut.operator.ge, {1: y + mid}, 2, ()))  # type: ignore  #242 (line in Coconut source)
+                    return (takewhile)(cond, _fractional_enum_from_then(x, x2))  #243 (line in Coconut source)
+
+        if not _coconut_match_check_9:  # type: ignore  #244 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  # type: ignore  #244 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  # type: ignore  #244 (line in Coconut source)
+            _coconut_match_set_name_x2 = _coconut_sentinel  # type: ignore  #244 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_sentinel  # type: ignore  #244 (line in Coconut source)
+            if TYPE_CHECKING:  # type: ignore  #244 (line in Coconut source)
+                x = _coconut_sentinel  # type: ignore  #244 (line in Coconut source)
+                x2 = _coconut_sentinel  # type: ignore  #244 (line in Coconut source)
+                y = _coconut_sentinel  # type: ignore  #244 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 3) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("x2" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 2) != ("y" in _coconut_match_kwargs)):  # type: ignore  #244 (line in Coconut source)
+                _coconut_match_temp_64 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  # type: ignore  #244 (line in Coconut source)
+                _coconut_match_temp_65 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("x2")  # type: ignore  #244 (line in Coconut source)
+                _coconut_match_temp_66 = _coconut_match_args[2] if _coconut.len(_coconut_match_args) > 2 else _coconut_match_kwargs.pop("y")  # type: ignore  #244 (line in Coconut source)
+                if (_is_number)(_coconut_match_temp_64):  # type: ignore  #244 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_64  # type: ignore  #244 (line in Coconut source)
+                    _coconut_match_set_name_x2 = _coconut_match_temp_65  # type: ignore  #244 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_66  # type: ignore  #244 (line in Coconut source)
+                    if not _coconut_match_kwargs:  # type: ignore  #244 (line in Coconut source)
+                        _coconut_match_check_9 = True  # type: ignore  #244 (line in Coconut source)
+            if _coconut_match_check_9:  # type: ignore  #244 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  # type: ignore  #244 (line in Coconut source)
+                    x = _coconut_match_set_name_x  # type: ignore  #244 (line in Coconut source)
+                if _coconut_match_set_name_x2 is not _coconut_sentinel:  # type: ignore  #244 (line in Coconut source)
+                    x2 = _coconut_match_set_name_x2  # type: ignore  #244 (line in Coconut source)
+                if _coconut_match_set_name_y is not _coconut_sentinel:  # type: ignore  #244 (line in Coconut source)
+                    y = _coconut_match_set_name_y  # type: ignore  #244 (line in Coconut source)
+
+            if _coconut_match_check_9:  # type: ignore  #244 (line in Coconut source)
+
+                    return _coconut_tail_call(_int_enum_from_then_to, x, x2, y)  # type: ignore  #244 (line in Coconut source)
+
+        if not _coconut_match_check_9:  #245 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #245 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #245 (line in Coconut source)
+            _coconut_match_set_name_x2 = _coconut_sentinel  #245 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_sentinel  #245 (line in Coconut source)
+            if TYPE_CHECKING:  #245 (line in Coconut source)
+                x = _coconut_sentinel  #245 (line in Coconut source)
+                x2 = _coconut_sentinel  #245 (line in Coconut source)
+                y = _coconut_sentinel  #245 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 3) and ((_coconut.len(_coconut_match_args) > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("x2" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 2) != ("y" in _coconut_match_kwargs)):  #245 (line in Coconut source)
+                _coconut_match_temp_67 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("x")  #245 (line in Coconut source)
+                _coconut_match_temp_68 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("x2")  #245 (line in Coconut source)
+                _coconut_match_temp_69 = _coconut_match_args[2] if _coconut.len(_coconut_match_args) > 2 else _coconut_match_kwargs.pop("y")  #245 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_67  #245 (line in Coconut source)
+                _coconut_match_set_name_x2 = _coconut_match_temp_68  #245 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_69  #245 (line in Coconut source)
+                if not _coconut_match_kwargs:  #245 (line in Coconut source)
+                    _coconut_match_check_9 = True  #245 (line in Coconut source)
+            if _coconut_match_check_9:  #245 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  #245 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #245 (line in Coconut source)
+                if _coconut_match_set_name_x2 is not _coconut_sentinel:  #245 (line in Coconut source)
+                    x2 = _coconut_match_set_name_x2  #245 (line in Coconut source)
+                if _coconut_match_set_name_y is not _coconut_sentinel:  #245 (line in Coconut source)
+                    y = _coconut_match_set_name_y  #245 (line in Coconut source)
+
+            if _coconut_match_check_9:  #245 (line in Coconut source)
+
+                    return _coconut_tail_call((_as_string_if_char), x, (map)(_to_enum_like(x), _int_enum_from_then_to(fromEnum(x), fromEnum(x2), fromEnum(y))))  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumFromThenTo)  #233 (line in Coconut source)
+
+        if _coconut_match_check_9 is False:  #233 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def enumFromThenTo[A]:', _coconut_match_args)  #233 (line in Coconut source)
+
+
 
 
 __all__ = ["Enum", "Bounded", "INT_MIN_BOUND", "INT_MAX_BOUND", "minBound", "maxBound", "fromEnum", "toEnum", "succ", "pred", "enumFrom", "enumFromThen", "enumFromTo", "enumFromThenTo"]  #252 (line in Coconut source)

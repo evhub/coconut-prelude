@@ -185,64 +185,64 @@ def _fractional_enum_from_then(n: T.Any, n2: T.Any) -> T.Any$[] =
     (n,) :: _fractional_enum_from_then(n2, n2 + n2 - n)  # type: ignore
 
 
-def enumFrom[A](x: A) -> A$[]:
+case def enumFrom[A]:
     """
     enumFrom :: Enum a => a -> [a]
     enumFrom(x) == [x..]
     """
-    if _is_fractional(x):
-        return _fractional_enum_from_then(x, x + 1)  # type: ignore
-    if x `isinstance` int and not x `isinstance` bool:
-        return count(x)  # type: ignore
-    match (_, hi) in _bounds(x):
-        return enumFromTo(x, toEnum(hi, type(x)))
-    return count(fromEnum(x)) |> map$(_to_enum_like(x))
+    type(x: A) -> A$[]
+    case(x `_is_fractional`) = _fractional_enum_from_then(x, x + 1)  # type: ignore
+    # an Integer (since the fractional case came first)
+    case(x `_is_number`) = count(x)  # type: ignore
+    case(x if _bounds(x) is not None) = enumFromTo(x, toEnum(_bounds(x)[1], type(x)))  # type: ignore
+    case(x) = count(fromEnum(x)) |> map$(_to_enum_like(x))
 
 
-def enumFromThen[A](x: A, x2: A) -> A$[]:
+case def enumFromThen[A]:
     """
     enumFromThen :: Enum a => a -> a -> [a]
     enumFromThen(x, x2) == [x, x2..]
     """
-    if _is_fractional(x) or _is_fractional(x2):
-        return _fractional_enum_from_then(x, x2)
-    if x `isinstance` int and not x `isinstance` bool:
-        return count(x, x2 - x)  # type: ignore
-    match (lo, hi) in _bounds(x):
-        return enumFromThenTo(x, x2, toEnum(hi if fromEnum(x2) >= fromEnum(x) else lo, type(x)))
-    return count(fromEnum(x), fromEnum(x2) - fromEnum(x)) |> map$(_to_enum_like(x))
+    type(x: A, x2: A) -> A$[]
+    case(x, x2 if _is_fractional(x) or _is_fractional(x2)) = _fractional_enum_from_then(x, x2)
+    case(x `_is_number`, x2) = count(x, x2 - x)  # type: ignore
+    case(x, x2 if _bounds(x) is not None) = enumFromThenTo(  # type: ignore
+        x, x2, toEnum(_bounds(x)[1] if fromEnum(x2) >= fromEnum(x) else _bounds(x)[0], type(x))  # type: ignore
+    )
+    case(x, x2) = count(fromEnum(x), fromEnum(x2) - fromEnum(x)) |> map$(_to_enum_like(x))
 
 
-def enumFromTo[A](x: A, y: A) -> A$[]:
+case def enumFromTo[A]:
     """
     enumFromTo :: Enum a => a -> a -> [a]
     enumFromTo(x, y) == [x..y]
     -- enumerations of Chars are Strings, as in Haskell
     """
-    if _is_fractional(x) or _is_fractional(y):
-        return _fractional_enum_from_then(x, x + 1) |> takewhile$(. <= y + _Fraction(1, 2))  # type: ignore
-    if x `isinstance` int and not x `isinstance` bool:
-        return range(x, y + 1)  # type: ignore
-    return (
+    type(x: A, y: A) -> A$[]
+    case(x, y if _is_fractional(x) or _is_fractional(y)) = (
+        _fractional_enum_from_then(x, x + 1) |> takewhile$(. <= y + _Fraction(1, 2))  # type: ignore
+    )
+    case(x `_is_number`, y) = range(x, y + 1)  # type: ignore
+    case(x, y) = (
         range(fromEnum(x), fromEnum(y) + 1)
         |> map$(_to_enum_like(x))
         |> _as_string_if_char$(x)
     )
 
 
-def enumFromThenTo[A](x: A, x2: A, y: A) -> A$[]:
+case def enumFromThenTo[A]:
     """
     enumFromThenTo :: Enum a => a -> a -> a -> [a]
     enumFromThenTo(x, x2, y) == [x, x2..y]
     -- enumerations of Chars are Strings, as in Haskell
     """
-    if _is_fractional(x) or _is_fractional(x2) or _is_fractional(y):
+    type(x: A, x2: A, y: A) -> A$[]
+    case(x, x2, y if _is_fractional(x) or _is_fractional(x2) or _is_fractional(y)) =
         mid = (x2 - x) / 2  # type: ignore
         cond = (. <= y + mid) if x2 >= x else (. >= y + mid)  # type: ignore
-        return _fractional_enum_from_then(x, x2) |> takewhile$(cond)
-    if x `isinstance` int and not x `isinstance` bool:
-        return _int_enum_from_then_to(x, x2, y)  # type: ignore
-    return (
+        _fractional_enum_from_then(x, x2) |> takewhile$(cond)
+    case(x `_is_number`, x2, y) = _int_enum_from_then_to(x, x2, y)  # type: ignore
+    case(x, x2, y) = (
         _int_enum_from_then_to(fromEnum(x), fromEnum(x2), fromEnum(y))
         |> map$(_to_enum_like(x))
         |> _as_string_if_char$(x)

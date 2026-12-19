@@ -72,15 +72,6 @@ def _is_function(obj: T.Any) -> bool =
     callable(obj) and not obj `isinstance` (_Iterable, Polymorphic)
 
 
-def _rebuild_string(cls: type, items: T.Tuple[T.Any, ...]) -> T.Any:
-    """Rebuild a string type, falling back to a list if the items don't fit (as for [Char] in Haskell)."""
-    if issubclass(cls, str):
-        return "".join(items) if all(x `isinstance` str and len(x) == 1 for x in items) else list(items)
-    if all(x `isinstance` int and 0 <= x < 256 for x in items):
-        return bytearray(items) if issubclass(cls, bytearray) else bytes(items)
-    return list(items)
-
-
 def _is_subtype(example: T.Any, classes: type | T.Tuple[type, ...]) -> bool =
     _type_of(example) `issubclass` classes
 
@@ -88,9 +79,17 @@ def _is_subtype(example: T.Any, classes: type | T.Tuple[type, ...]) -> bool =
 case def rebuild:
     """Build a container like example (an instance or a type) holding items."""
     type(example: T.Any, items: T.Any$[]) -> T.Any
-    case(example, items if _is_subtype(example, (str, bytes, bytearray))) = _rebuild_string(
-        _type_of(example), tuple(items)
-    )
+    # a String, or a [Char] if the items aren't all Chars
+    case(example, items if _is_subtype(example, str)) =
+        chars = tuple(items)
+        "".join(chars) if all(c `isinstance` str and len(c) == 1 for c in chars) else list(chars)
+    case(example, items if _is_subtype(example, (bytes, bytearray))) =
+        byte_values = tuple(items)
+        (
+            list(byte_values) if not all(b `isinstance` int and 0 <= b < 256 for b in byte_values)
+            else bytearray(byte_values) if _is_subtype(example, bytearray)
+            else bytes(byte_values)
+        )
     case(example, items if _is_subtype(example, range)) = list(items)
     case(example, items if _is_subtype(example, _Mapping)) = _type_of(example)(items)  # type: ignore
     case(example, items if _is_subtype(example, _Iterator) or not _is_subtype(example, _Iterable)) = iter(tuple(items))
@@ -160,13 +159,12 @@ case def mempty_as:
     case(example) = _no_instance("Monoid", example)
 
 
-def empty_as(example: T.Any) -> T.Any:
+case def empty_as:
     """Implementation of empty (the Alternative identity) at the type of example."""
-    if example `hasattr` "__empty__":
-        return example.__empty__()
-    if example `isinstance` _Iterable or _type_of(example) `issubclass` _Iterable:
-        return rebuild(example, ())
-    _no_instance("Alternative", example)
+    type(example: T.Any) -> T.Any
+    case(example if example `hasattr` "__empty__") = example.__empty__()
+    case(example `_iterable_like`) = rebuild(example, ())
+    case(example) = _no_instance("Alternative", example)
 
 
 data Pure(val) from Polymorphic:

@@ -5,7 +5,7 @@ The Read type class: parsing values from Haskell syntax.
 import typing as T
 from fractions import Fraction as _Fraction
 
-from prelude.util import readable_constructors, readable_infix_constructors
+from prelude.util import readable_constructors, readable_infix_constructors, unalias
 
 
 class Read(T.Protocol):
@@ -56,25 +56,32 @@ def lexDigits(s: str) -> (str; str)[] =
         ds, rest = _span(.isdigit(), s)
 
 
-def _lex_exp(s: str) -> (str; str)[]:
-    if s[:1] in ("e", "E") and s[:1]:
-        signed = [(s[0] + s[1] + ds, u) for ds, u in lexDigits(s[2:])] if s[1:2] in ("+", "-") and s[1:2] else []
+case def _lex_exp:
+    type(s: str) -> (str; str)[]
+    case(s if s[:1] in ("e", "E")) =
+        signed = [(s[:2] + ds, u) for ds, u in lexDigits(s[2:])] if s[1:2] in ("+", "-") else []
         unsigned = [(s[0] + ds, u) for ds, u in lexDigits(s[1:])]
-        return (signed + unsigned) or [("", s)]
-    return [("", s)]
+        (signed + unsigned) or [("", s)]
+    case(s) = [("", s)]
 
 
-def _lex_frac_exp(s: str) -> (str; str)[]:
-    if s[:1] == "." and s[1:2].isdigit():
-        return [("." + ds + e, u) for ds, t in lexDigits(s[1:]) for e, u in _lex_exp(t)]
-    return _lex_exp(s)
+case def _lex_frac_exp:
+    type(s: str) -> (str; str)[]
+    case("." + frac if frac[:1].isdigit()) = [("." + ds + e, u) for ds, t in lexDigits(frac) for e, u in _lex_exp(t)]
+    case(s) = _lex_exp(s)
 
 
 _ascii_names: T.Tuple[str, ...] = (
     "NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL", "BS", "HT", "LF", "VT",
     "FF", "CR", "SO", "SI", "DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB",
-    "CAN", "EM", "SUB", "ESC", "FS", "GS", "RS", "US", "SP", "DEL",
+    "CAN", "EM", "SUB", "ESC", "FS", "GS", "RS", "US", "SP",
 )
+
+#: the characters with ASCII control names (and SP and DEL)
+_ascii_codes: T.Dict[str, str] = {**{name: chr(i) for i, name in enumerate(_ascii_names)}, "DEL": "\x7f"}
+
+#: longest first, so that SOH isn't read as SO followed by H
+_ascii_by_length: T.List[str] = sorted(_ascii_codes, key=len, reverse=True)
 
 _simple_escapes: T.Dict[str, str] = {
     "a": "\a",
@@ -90,38 +97,29 @@ _simple_escapes: T.Dict[str, str] = {
 }
 
 
-def readLitChar(s: str) -> (str; str)[]:
+def _char_in_base(base: int, digits: str, s: str) -> (str; str)[] =
+    [(chr(int(ds, base)), rest)] if ds else [] where:
+        ds, rest = _span(c => c in digits, s)
+
+
+case def readLitChar:
     """
     import Data.Char
     readLitChar :: ReadS Char
     -- reads one (possibly escaped) character, as it would appear in a
     --  Haskell character or string literal
     """
-    if not s:
-        return []
-    if s[0] != "\\":
-        return [(s[0], s[1:])]
-    esc = s[1:]
-    if esc[:1] in _simple_escapes and esc[:1]:
-        return [(_simple_escapes[esc[0]], esc[1:])]
-    if esc[:1] == "^" and len(esc) >= 2 and "@" <= esc[1] <= "_":
-        return [(chr(ord(esc[1]) - 64), esc[2:])]
-    if esc[:1].isdigit():
-        ds, rest = _span(.isdigit(), esc)
-        return [(chr(int(ds)), rest)]
-    if esc[:1] == "x":
-        hex_ds, hex_rest = _span(c => c in "0123456789abcdefABCDEF", esc[1:])
-        return [(chr(int(hex_ds, 16)), hex_rest)] if hex_ds else []
-    if esc[:1] == "o":
-        oct_ds, oct_rest = _span(c => c in "01234567", esc[1:])
-        return [(chr(int(oct_ds, 8)), oct_rest)] if oct_ds else []
-    # longest match first, so that SOH isn't read as SO followed by H
-    return (
-        sorted(enumerate(_ascii_names), key=(.[1]) ..> len, reverse=True)
-        |> filter$(i_name => esc.startswith(i_name[1]))
-        |> map$(i_name => [(chr(i_name[0]) if i_name[1] not in ("SP", "DEL") else " " if i_name[1] == "SP" else "\x7f", esc[len(i_name[1]) :])])
-        |> next$(?, [])
-    )  # type: ignore
+    type(s: str) -> (str; str)[]
+    case("") = []
+    case("\\" + esc if esc[:1] in _simple_escapes and esc[:1]) = [(_simple_escapes[esc[0]], esc[1:])]
+    case("\\^" + esc if esc[:1] and "@" <= esc[0] <= "_") = [(chr(ord(esc[0]) - 64), esc[1:])]
+    case("\\" + esc if esc[:1].isdigit()) = _char_in_base(10, "0123456789", esc)
+    case("\\x" + esc) = _char_in_base(16, "0123456789abcdefABCDEF", esc)
+    case("\\o" + esc) = _char_in_base(8, "01234567", esc)
+    case("\\" + esc) = [(_ascii_codes[name], esc[len(name) :]) for name in _ascii_by_length if esc.startswith(name)][
+        :1
+    ]
+    case(s) = [(s[0], s[1:])]
 
 
 def lexLitChar(s: str) -> (str; str)[] =
@@ -133,65 +131,53 @@ def lexLitChar(s: str) -> (str; str)[] =
     [(s[: len(s) - len(rest)], rest) for _, rest in readLitChar(s)]
 
 
-def _read_string_body(s: str) -> (str; str)[]:
-    """Read the rest of a string literal after its opening quote."""
-
-    def go(acc: T.Tuple[str, ...], rest: str) -> (str; str)[]:
-        if not rest:
-            return []
-        if rest[0] == '"':
-            return [("".join(acc), rest[1:])]
-        if rest.startswith("\\&"):
-            return go(acc, rest[2:])
-        if rest[:1] == "\\" and rest[1:2].isspace() and rest[1:2]:
-            # a string gap
-            gap_end = rest.find("\\", 1)
-            return go(acc, rest[gap_end + 1 :]) if gap_end >= 0 else []
-        match [(c, rest2)] in readLitChar(rest):
-            return go(acc + (c,), rest2)
-        return []
-
-    return go((), s)
+case def _read_string_body:
+    """Read the rest of a string literal after its opening quote, after the characters in acc."""
+    type(acc: T.Tuple[str, ...], rest: str) -> (str; str)[]
+    case(_, "") = []
+    case(acc, '"' + rest) = [("".join(acc), rest)]
+    case(acc, "\\&" + rest) = _read_string_body(acc, rest)
+    # a string gap: backslash, whitespace, backslash
+    case(acc, "\\" + gap if gap[:1].isspace()) =
+        gap_end = gap.find("\\")
+        _read_string_body(acc, gap[gap_end + 1 :]) if gap_end >= 0 else []
+    case(acc, rest if readLitChar(rest)) =
+        [(c, after)] = readLitChar(rest)
+        _read_string_body(acc + (c,), after)
+    case(_, _) = []
 
 
-def lex(s: str) -> (str; str)[]:
+#: the digits of each base that a number literal can be written in
+_base_digits: T.Dict[str, str] = {"x": "0123456789abcdefABCDEF", "o": "01234567", "b": "01"}
+
+
+case def lex:
     """
     lex :: ReadS String
     -- lex reads a single Haskell token from the beginning of a string,
     --  skipping leading whitespace, as in the Haskell Report
     """
-    stripped = s.lstrip()
-    if not stripped:
-        return [("", "")]
-    c, rest = stripped[0], stripped[1:]
-    if c == "'":
-        return [
-            ("'" + ch + "'", t[1:])
-            for ch, t in lexLitChar(rest)
-            if ch != "'" and t[:1] == "'"
-        ]
-    if c == '"':
-        return [
-            ('"' + rest[: len(rest) - len(t)], t)
-            for _, t in _read_string_body(rest)
-        ]
-    if c in _single_chars:
-        return [(c, rest)]
-    if c in _symbol_chars:
-        sym, sym_t = _span(x => x in _symbol_chars, rest)
-        return [(c + sym, sym_t)]
-    if c.isalpha():
-        name, name_t = _span(_is_id_char, rest)
-        return [(c + name, name_t)]
-    if c.isdigit():
-        if c == "0" and rest[:1] in ("x", "X", "o", "O", "b", "B") and rest[:1]:
-            base_digits = {"x": "0123456789abcdefABCDEF", "o": "01234567", "b": "01"}[rest[0].lower()]
-            base_ds, base_t = _span(x => x in base_digits, rest[1:])
-            if base_ds:
-                return [(c + rest[0] + base_ds, base_t)]
-        ds, t = _span(.isdigit(), rest)
-        return [(c + ds + fe, u) for fe, u in _lex_frac_exp(t)]
-    return []
+    type(s: str) -> (str; str)[]
+    case(s if s[:1].isspace()) = lex(s.lstrip())
+    case("") = [("", "")]
+    case("'" + rest) = [
+        ("'" + ch + "'", t[1:])
+        for ch, t in lexLitChar(rest)
+        if ch != "'" and t[:1] == "'"
+    ]
+    case('"' + rest) = [('"' + rest[: len(rest) - len(t)], t) for _, t in _read_string_body((), rest)]
+    case(s if s[0] in _single_chars) = [(s[0], s[1:])]
+    case(s if s[0] in _symbol_chars) = [_span(x => x in _symbol_chars, s)]
+    case(s if s[0].isalpha()) = [_span(_is_id_char, s)]
+    case(
+        "0" + based if based[:1].lower() in _base_digits and based[1:2] and based[1] in _base_digits[based[0].lower()]
+    ) =
+        [("0" + based[0] + ds, rest)] where:
+            ds, rest = _span(x => x in _base_digits[based[0].lower()], based[1:])
+    case(s if s[0].isdigit()) =
+        [(ds + fe, u) for fe, u in _lex_frac_exp(t)] where:
+            ds, t = _span(.isdigit(), s)
+    case(_) = []
 
 
 # Parsing:
@@ -204,142 +190,111 @@ def _expect(token: str, s: str) -> str?:
     return None
 
 
-def _read_number_token(token: str) -> T.Any:
-    if token[:2].lower() in ("0x", "0o", "0b"):
-        return int(token, 0)
-    if any(c in token for c in ".eE"):
-        return float(token)
-    return int(token)
+def _after(tokens: str$[], s: str) -> str[] =
+    """The rest of s after tokens, if they come next (as a list of zero or one strs)."""
+    reduce((rests, token) => [u for t in rests for u in (_expect(token, t),) if u is not None], tokens, [s])
 
 
-def _read_sequence(s: str, close: str) -> (T.List[T.Any]; str)[]:
-    """Read comma-separated values up to close (after the opening bracket)."""
-    after_close = _expect(close, s)
-    if after_close is not None:
-        return [([], after_close)]
-
-    def rest_items(acc: T.Tuple[T.Any, ...], t: str) -> (T.List[T.Any]; str)[]:
-        end = _expect(close, t)
-        if end is not None:
-            return [(list(acc), end)]
-        after_comma = _expect(",", t)
-        if after_comma is None:
-            return []
-        return [r for x, u in readsPrec(0, after_comma) for r in rest_items(acc + (x,), u)]
-
-    return [r for x, t in readsPrec(0, s) for r in rest_items((x,), t)]
+case def _read_number_token:
+    type(token: str) -> T.Any
+    case(token if token[:2].lower() in ("0x", "0o", "0b")) = int(token, 0)
+    case(token if any(c in token for c in ".eE")) = float(token)
+    case(token) = int(token)
 
 
-def _read_constructor_args(con: T.Any, n: int, s: str) -> (T.Any; str)[]:
-    def go(acc: T.Tuple[T.Any, ...], t: str) -> (T.Any; str)[]:
-        if len(acc) == n:
-            return [(con(*acc), t)]
-        return [r for x, u in readsPrec(11, t) for r in go(acc + (x,), u)]
-
-    return go((), s)
-
-
-def _read_record(con: T.Any, s: str) -> (T.Any; str)[]:
-    """Read the {field = value, ...} part of record syntax."""
-    fields = con._fields
-
-    def go(acc: T.Tuple[T.Any, ...], t: str) -> (T.Any; str)[]:
-        sep = _expect("}" if len(acc) == len(fields) else ("{" if not acc else ","), t)
-        if sep is None:
-            return []
-        if len(acc) == len(fields):
-            return [(con(*acc), sep)]
-        after_name = _expect(fields[len(acc)], sep)
-        after_eq = None if after_name is None else _expect("=", after_name)
-        if after_eq is None:
-            return []
-        return [r for x, u in readsPrec(0, after_eq) for r in go(acc + (x,), u)]
-
-    return go((), s)
+case def _read_items:
+    """Read the rest of a comma-separated sequence (after the items in acc) up to close."""
+    type(close: str, acc: T.Tuple[T.Any, ...], s: str) -> (T.List[T.Any]; str)[]
+    case(close, acc, s if _after([close], s)) = [(list(acc), end) for end in _after([close], s)]
+    case(close, (), s) = [r for x, t in readsPrec(0, s) for r in _read_items(close, (x,), t)]
+    case(close, acc, s) = [
+        r for t in _after([","], s) for x, u in readsPrec(0, t) for r in _read_items(close, acc + (x,), u)
+    ]
 
 
-def _read_atom(d: int, s: str) -> (T.Any; str)[]:
-    results: T.List[T.Any] = []
-    for token, rest in lex(s):
-        if not token:
-            return []
-        if token == "(":
-            end = _expect(")", rest)
-            if end is not None:
-                return [((), end)]
-            return [
-                (items[0] if len(items) == 1 else tuple(items), t)
-                for items, t in _read_sequence(rest, ")")
-            ]
-        if token == "[":
-            return _read_sequence(rest, "]")
-        if token[0].isdigit():
-            return [(_read_number_token(token), rest)]
-        if token == "-" and d <= 6:
-            return [(-x, t) for x, t in _read_atom(7, rest) if x `isinstance` (int, float, _Fraction)]
-        if token[0] == '"':
-            return (
-                [(val, "") for val, _ in _read_string_body(token[1:])]
-                |> map$(vt => (vt[0], rest))
-                |> list
-            )
-        if token[0] == "'":
-            return [(c, rest) for c, _ in readLitChar(token[1:-1])]
-        if token in ("True", "False"):
-            return [(token == "True", rest)]
-        if token == "fromList" and d <= 10:
-            return [
-                (dict(items) if all(i `isinstance` tuple and len(i) == 2 for i in items) else set(items), t)
-                for items, t in readsPrec(11, rest)
-                if items `isinstance` list
-            ]
-        if token in ("NaN", "Infinity"):
-            return [(float(token.lower().replace("infinity", "inf")), rest)]
-        if token in readable_constructors:
-            return [r for con in readable_constructors[token] for r in _read_constructor(d, con, rest)]
-    return results
+case def _read_constructor_args:
+    """Read the rest of a constructor's arguments (after the ones in acc)."""
+    type(con: T.Any, acc: T.Tuple[T.Any, ...], s: str) -> (T.Any; str)[]
+    case(con, acc, s if len(acc) == len(con._fields)) = [(con(*acc), s)]
+    case(con, acc, s) = [r for x, t in readsPrec(11, s) for r in _read_constructor_args(con, acc + (x,), t)]
 
 
-def _read_constructor(d: int, con: T.Any, rest: str) -> (T.Any; str)[]:
-    n = len(con._fields)
-    if n == 0:
-        return [(con(), rest)]
-    if getattr(con, "__record_syntax__", False) and d <= 11:
-        return _read_record(con, rest)
-    if d <= 10:
-        return _read_constructor_args(con, n, rest)
-    return []
+case def _read_record:
+    """Read the rest of the {field = value, ...} part of record syntax (after the fields in acc)."""
+    type(con: T.Any, acc: T.Tuple[T.Any, ...], s: str) -> (T.Any; str)[]
+    case(con, acc, s if len(acc) == len(con._fields)) = [(con(*acc), t) for t in _after(["}"], s)]
+    case(con, acc, s) = [
+        r
+        for t in _after(["," if acc else "{", con._fields[len(acc)], "="], s)
+        for x, u in readsPrec(0, t)
+        for r in _read_record(con, acc + (x,), u)
+    ]
 
 
-def readsPrec(d: int, s: str) -> (T.Any; str)[]:
+case def _read_constructor:
+    type(d: int, con: T.Any, rest: str) -> (T.Any; str)[]
+    case(_, con, rest if not con._fields) = [(con(), rest)]
+    case(d, con, rest if getattr(con, "__record_syntax__", False) and d <= 11) = _read_record(con, (), rest)
+    case(d, con, rest if d <= 10) = _read_constructor_args(con, (), rest)
+    case(_, _, _) = []
+
+
+case def _read_token:
+    """Read the value that starts with token (with rest after it) at precedence d."""
+    type(d: int, token: str, rest: str) -> (T.Any; str)[]
+    case(_, "", _) = []
+    case(_, "(", rest) = [
+        (items[0] if len(items) == 1 else tuple(items), t) for items, t in _read_items(")", (), rest)
+    ]
+    case(_, "[", rest) = _read_items("]", (), rest)
+    case(_, token, rest if token[0].isdigit()) = [(_read_number_token(token), rest)]
+    case(d, "-", rest if d <= 6) = [(-x, t) for x, t in _read_atom(7, rest) if x `isinstance` (int, float, _Fraction)]
+    case(_, '"' + body, rest) = [(val, rest) for val, _ in _read_string_body((), body)]
+    case(_, "'" + body, rest) = [(c, rest) for c, _ in readLitChar(body[:-1])]
+    case(_, ("True" | "False") as token, rest) = [(token == "True", rest)]
+    case(d, "fromList", rest if d <= 10) = [
+        (dict(items) if all(i `isinstance` tuple and len(i) == 2 for i in items) else set(items), t)
+        for items, t in readsPrec(11, rest)
+        if items `isinstance` list
+    ]
+    case(_, ("NaN" | "Infinity") as token, rest) = [(float(token.lower().replace("infinity", "inf")), rest)]
+    case(d, token, rest if token in readable_constructors) = [
+        r for con in readable_constructors[token] for r in _read_constructor(d, con, rest)
+    ]
+    case(_, _, _) = []
+
+
+def _read_atom(d: int, s: str) -> (T.Any; str)[] =
+    [r for token, rest in lex(s) for r in _read_token(d, token, rest)]
+
+
+case def _read_operators:
+    """Read any operators (%, :+, and infix constructors) that follow x."""
+    type(d: int, x: T.Any, t: str) -> (T.Any; str)[]
+    case(d, x `isinstance` int, t if d <= 7 and _after(["%"], t)) = [
+        (_Fraction(x, y), v) for u in _after(["%"], t) for y, v in _read_atom(8, u) if y `isinstance` int
+    ]
+    case(d, x `isinstance` (int, float), t if d <= 6 and _after([":+"], t)) = [
+        (complex(x, y), v) for u in _after([":+"], t) for y, v in readsPrec(7, u) if y `isinstance` (int, float)
+    ]
+    case(d, x, t) = (
+        [(con(x, y), v) for u in after_op for y, v in readsPrec(prec + 1, u)]
+        for op, (prec, con) in readable_infix_constructors.items()
+        if d <= prec
+        for after_op in (_after([op], t),)
+        if after_op
+    ) |> next$(?, [(x, t)])
+
+
+def readsPrec(d: int, s: str) -> (T.Any; str)[] =
     """
     readsPrec :: Read a => Int -> ReadS a
     -- d is the operator precedence of the enclosing context (0-11)
     """
-    atoms = _read_atom(d, s)
-
-    def with_ops(x: T.Any, t: str) -> (T.Any; str)[]:
-        if d <= 7 and x `isinstance` int:
-            after_ratio = _expect("%", t)
-            if after_ratio is not None:
-                return [(_Fraction(x, y), u) for y, u in _read_atom(8, after_ratio) if y `isinstance` int]
-        if d <= 6 and x `isinstance` (int, float):
-            after_complex = _expect(":+", t)
-            if after_complex is not None:
-                return [(complex(x, y), u) for y, u in readsPrec(7, after_complex) if y `isinstance` (int, float)]
-        for op, (prec, con) in readable_infix_constructors.items():
-            after_op = _expect(op, t) if d <= prec else None
-            if after_op is not None:
-                return [(con(x, y), u) for y, u in readsPrec(prec + 1, after_op)]
-        return [(x, t)]
-
-    parens = [
-        (x, u)
-        for x, t in readsPrec(0, inner)
-        for u in (_expect(")", t),)
-        if u is not None
-    ] if (inner := _expect("(", s)) is not None else []
-    return [r for x, t in atoms for r in with_ops(x, t)] or parens
+    (
+        [r for x, t in _read_atom(d, s) for r in _read_operators(d, x, t)]
+        or [(x, v) for t in _after(["("], s) for x, u in readsPrec(0, t) for v in _after([")"], u)]
+    )
 
 
 def reads(s: str) -> (T.Any; str)[] =
@@ -359,12 +314,9 @@ def readParen[A](mandatory: bool, g: ReadS[A]) -> ReadS[A]:
     def optional(r: str) -> (A; str)[] =
         list(g(r)) + list(mandatory_(r))
 
-    def mandatory_(r: str) -> (A; str)[] = [
-        (x, u)
-        for s in (_expect("(", r),) if s is not None
-        for x, t in optional(s)
-        for u in (_expect(")", t),) if u is not None
-    ]
+    def mandatory_(r: str) -> (A; str)[] =
+        [(x, v) for s in _after(["("], r) for x, t in optional(s) for v in _after([")"], t)]
+
     return mandatory_ if mandatory else optional
 
 
@@ -375,20 +327,17 @@ def readList(s: str) -> (T.List[T.Any]; str)[] =
     [r for r in reads(s) if r[0] `isinstance` list]
 
 
-def _convert(x: T.Any, typ: T.Any) -> T.Any:
-    if typ is None:
-        return x
-    if typ `issubclass` float and x `isinstance` int and not x `isinstance` bool:
-        return float(x)
-    if typ `issubclass` complex and x `isinstance` (int, float) and not x `isinstance` bool:
-        return complex(x)
-    if typ `issubclass` _Fraction and x `isinstance` int and not x `isinstance` bool:
-        return _Fraction(x)
-    if typ `issubclass` str and x `isinstance` str:
-        return x
-    if not x `isinstance` typ:
+case def _convert:
+    type(x: T.Any, typ: T.Any) -> T.Any
+    case(x, None) = x
+    case(x, typ if unalias(typ) is not typ) = _convert(x, unalias(typ))
+    case(x `isinstance` int, typ if not x `isinstance` bool and typ `issubclass` float) = float(x)
+    case(x `isinstance` (int, float), typ if not x `isinstance` bool and typ `issubclass` complex) = complex(x)
+    case(x `isinstance` int, typ if not x `isinstance` bool and typ `issubclass` _Fraction) = _Fraction(x)
+    case(x `isinstance` str, typ if typ `issubclass` str) = x
+    case(x, typ if x `isinstance` typ) = x
+    case(x, typ):
         raise ValueError("Prelude.read: no parse (expected " + typ.__name__ + " but got " + repr(x) + ")")
-    return x
 
 
 def read(s: str, typ: T.Any = None) -> T.Any:
@@ -398,12 +347,13 @@ def read(s: str, typ: T.Any = None) -> T.Any:
     --  checks that the result is a T, converting numbers if necessary
     --  (e.g. read("1", float) == 1.0)
     """
-    parses = [x for x, t in reads(s) if lex(t) == [("", "")]]
-    if not parses:
-        raise ValueError("Prelude.read: no parse")
-    if len(parses) > 1:
-        raise ValueError("Prelude.read: ambiguous parse")
-    return _convert(parses[0], typ)
+    match [x for x, t in reads(s) if lex(t) == [("", "")]]:
+        case [x]:
+            return _convert(x, typ)
+        case []:
+            raise ValueError("Prelude.read: no parse")
+        case _:
+            raise ValueError("Prelude.read: ambiguous parse")
 
 
 __all__ = [

@@ -59,15 +59,12 @@ _ascii_names: T.Tuple[str, ...] = (
 )
 
 
-def _escape_char(c: str) -> str:
-    if c in _char_escapes:
-        return _char_escapes[c]
-    n = ord(c)
-    if n < 32:
-        return "\\" + _ascii_names[n]
-    if n > 126:
-        return "\\" + str(n)
-    return c
+case def _escape_char:
+    type(c: str) -> str
+    case(c if c in _char_escapes) = _char_escapes[c]
+    case(c if ord(c) < 32) = "\\" + _ascii_names[ord(c)]
+    case(c if ord(c) > 126) = "\\" + str(ord(c))
+    case(c) = c
 
 
 def showLitString(s: str) -> str:
@@ -96,26 +93,25 @@ def showLitChar(c: str) -> str =
     "'" + ("\\'" if c == "'" else _escape_char(c)) + "'"
 
 
-def showFloat(x: float) -> str:
+case def showFloat:
     """
     Show a float as Haskell does: in fixed notation for 0.1 <= |x| < 10^7,
     and in scientific notation otherwise (e.g. "1.0e-2", "1.0e7").
     """
-    if x != x:
-        return "NaN"
-    if x in (float("inf"), float("-inf")):
-        return "Infinity" if x > 0 else "-Infinity"
-    if x == 0:
-        return "-0.0" if str(x).startswith("-") else "0.0"
-    sign = "-" if x < 0 else ""
-    digits_tuple = _Decimal(repr(abs(x))).normalize().as_tuple()
-    digits = "".join(str(d) for d in digits_tuple.digits)
-    exp10 = len(digits) + T.cast(int, digits_tuple.exponent)  # x = 0.digits * 10^exp10
-    if 0 <= exp10 <= 7:
-        int_part = digits[:exp10].ljust(exp10, "0") or "0"
-        frac_part = digits[exp10:] or "0"
-        return sign + int_part + "." + frac_part
-    return sign + digits[0] + "." + (digits[1:] or "0") + "e" + str(exp10 - 1)
+    type(x: float) -> str
+    case(x if x != x) = "NaN"
+    case(x if x == float("inf")) = "Infinity"
+    case(x if x == float("-inf")) = "-Infinity"
+    case(x if x == 0) = "-0.0" if str(x).startswith("-") else "0.0"
+    case(x) =
+        sign = "-" if x < 0 else ""
+        digits_tuple = _Decimal(repr(abs(x))).normalize().as_tuple()
+        digits = "".join(str(d) for d in digits_tuple.digits)
+        exp10 = len(digits) + T.cast(int, digits_tuple.exponent)  # x = 0.digits * 10^exp10
+        (
+            sign + (digits[:exp10].ljust(exp10, "0") or "0") + "." + (digits[exp10:] or "0") if 0 <= exp10 <= 7
+            else sign + digits[0] + "." + (digits[1:] or "0") + "e" + str(exp10 - 1)
+        )
 
 
 # showsPrec:
