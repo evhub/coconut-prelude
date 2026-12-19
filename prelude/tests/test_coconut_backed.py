@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa19650e1
+# __coconut_hash__ = 0xcd60baef
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/tests/test_coconut_backed.coco by the Coconut compiler; edit that file rather than this one.
@@ -80,169 +80,174 @@ else:
 
 
 import time  #4 (line in Coconut source)
+from collections import OrderedDict as _OrderedDict  #5 (line in Coconut source)
 
-from prelude.base.types import Just  #6 (line in Coconut source)
-from prelude.base.types import nothing  #6 (line in Coconut source)
-from prelude.base.types import Left  #6 (line in Coconut source)
-from prelude.base.types import Right  #6 (line in Coconut source)
-from prelude.base.classes import bind  #7 (line in Coconut source)
-from prelude.base.classes import pure  #7 (line in Coconut source)
-from prelude.base.classes import fmap  #7 (line in Coconut source)
-from prelude.base.classes import seqM  #7 (line in Coconut source)
-from prelude.base.foldable import traverse  #8 (line in Coconut source)
-from prelude.base.io import IO  #9 (line in Coconut source)
-from prelude.base.io import unIO  #9 (line in Coconut source)
-from prelude.base.show import show  #10 (line in Coconut source)
-from prelude.Control.Concurrent import threadDelay  #11 (line in Coconut source)
-from prelude.Control.Concurrent.Async import mapConcurrently  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import mapConcurrently_  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import forConcurrently  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import replicateConcurrently  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import concurrently  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import race  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import Concurrently  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import runConcurrently  #12 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import parMap  #22 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import rpar  #22 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import rseq  #22 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import using  #22 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import parListChunk  #22 (line in Coconut source)
-from prelude.Control.Exception import try_  #23 (line in Coconut source)
-from prelude.Control.Exception import catch  #23 (line in Coconut source)
-from prelude.Control.Exception import tryJust  #23 (line in Coconut source)
-from prelude.Control.Arrow import split  #24 (line in Coconut source)
-from prelude.Control.Arrow import fanout  #24 (line in Coconut source)
-from prelude.Data.Either import fromExpected  #25 (line in Coconut source)
-from prelude.Data.Either import toExpected  #25 (line in Coconut source)
-from prelude.Data.Either import tryEither  #25 (line in Coconut source)
-from prelude.Data.List.NonEmpty import NonEmpty  #26 (line in Coconut source)
-from prelude.Data.List.NonEmpty import groupAllWith  #26 (line in Coconut source)
-import prelude.Data.Map as M  #27 (line in Coconut source)
-import prelude.Data.Set as S  #28 (line in Coconut source)
-from prelude import _coconut_op_U3c_U7c_U3e  #29 (line in Coconut source)
-
-
-@_coconut_tco  #32 (line in Coconut source)
-def _slow(n: int) -> IO:  #32 (line in Coconut source)
-    return _coconut_tail_call((seqM), threadDelay(n * 5 * 10**4), IO(lambda: n))  #32 (line in Coconut source)
+from prelude.base.types import Just  #7 (line in Coconut source)
+from prelude.base.types import nothing  #7 (line in Coconut source)
+from prelude.base.types import Left  #7 (line in Coconut source)
+from prelude.base.types import Right  #7 (line in Coconut source)
+from prelude.base.classes import bind  #8 (line in Coconut source)
+from prelude.base.classes import pure  #8 (line in Coconut source)
+from prelude.base.classes import fmap  #8 (line in Coconut source)
+from prelude.base.classes import seqM  #8 (line in Coconut source)
+from prelude.base.foldable import traverse  #9 (line in Coconut source)
+from prelude.base.io import IO  #10 (line in Coconut source)
+from prelude.base.io import unIO  #10 (line in Coconut source)
+from prelude.base.show import show  #11 (line in Coconut source)
+from prelude.Control.Concurrent import threadDelay  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import mapConcurrently  #13 (line in Coconut source)
+from prelude.Control.Concurrent.Async import mapConcurrently_  #13 (line in Coconut source)
+from prelude.Control.Concurrent.Async import forConcurrently  #13 (line in Coconut source)
+from prelude.Control.Concurrent.Async import replicateConcurrently  #13 (line in Coconut source)
+from prelude.Control.Concurrent.Async import concurrently  #13 (line in Coconut source)
+from prelude.Control.Concurrent.Async import race  #13 (line in Coconut source)
+from prelude.Control.Concurrent.Async import Concurrently  #13 (line in Coconut source)
+from prelude.Control.Concurrent.Async import runConcurrently  #13 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import parMap  #23 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import rpar  #23 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import rseq  #23 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import using  #23 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import parListChunk  #23 (line in Coconut source)
+from prelude.Control.Exception import try_  #24 (line in Coconut source)
+from prelude.Control.Exception import catch  #24 (line in Coconut source)
+from prelude.Control.Exception import tryJust  #24 (line in Coconut source)
+from prelude.Control.Arrow import split  #25 (line in Coconut source)
+from prelude.Control.Arrow import fanout  #25 (line in Coconut source)
+from prelude.Data.Either import fromExpected  #26 (line in Coconut source)
+from prelude.Data.Either import toExpected  #26 (line in Coconut source)
+from prelude.Data.Either import tryEither  #26 (line in Coconut source)
+from prelude.Data.List.NonEmpty import NonEmpty  #27 (line in Coconut source)
+from prelude.Data.List.NonEmpty import groupAllWith  #27 (line in Coconut source)
+import prelude.Data.Map as M  #28 (line in Coconut source)
+import prelude.Data.Set as S  #29 (line in Coconut source)
+from prelude import _coconut_op_U3c_U7c_U3e  #30 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_slow)  #32 (line in Coconut source)
+@_coconut_tco  #33 (line in Coconut source)
+def _slow(n: int) -> IO:  #33 (line in Coconut source)
+    return _coconut_tail_call((seqM), threadDelay(n * 5 * 10**4), IO(lambda: n))  #33 (line in Coconut source)
 
 
-def test_map_concurrently_runs_at_once() -> None:  #35 (line in Coconut source)
-    start = time.time()  #36 (line in Coconut source)
-    assert unIO(mapConcurrently(_slow, [3, 1, 2])) == [3, 1, 2]  #37 (line in Coconut source)
-    assert time.time() - start < 0.25  #38 (line in Coconut source)
-    assert unIO(mapConcurrently(_slow, (1, 2))) == (1, 2)  #39 (line in Coconut source)
-    assert unIO(mapConcurrently(_slow, {"a": 1, "b": 2})) == {"a": 1, "b": 2}  #40 (line in Coconut source)
-    assert unIO(mapConcurrently(_slow, Just(1))) == Just(1)  #41 (line in Coconut source)
-    assert unIO(forConcurrently(NonEmpty(1, [2,]), _slow)) == NonEmpty(1, [2,])  #42 (line in Coconut source)
-    assert unIO(replicateConcurrently(3, IO(lambda: 7))) == [7, 7, 7]  #43 (line in Coconut source)
-    assert unIO(mapConcurrently_(_slow, [1, 2])) == ()  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_slow)  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_map_concurrently_runs_at_once)  #35 (line in Coconut source)
+def test_map_concurrently_runs_at_once() -> None:  #36 (line in Coconut source)
+    start = time.time()  #37 (line in Coconut source)
+    assert unIO(mapConcurrently(_slow, [3, 1, 2])) == [3, 1, 2]  #38 (line in Coconut source)
+    assert time.time() - start < 0.25  #39 (line in Coconut source)
+    assert unIO(mapConcurrently(_slow, (1, 2))) == (1, 2)  #40 (line in Coconut source)
+    assert unIO(mapConcurrently(_slow, {"a": 1, "b": 2})) == {"a": 1, "b": 2}  #41 (line in Coconut source)
+    assert unIO(mapConcurrently(_slow, Just(1))) == Just(1)  #42 (line in Coconut source)
+    assert unIO(forConcurrently(NonEmpty(1, [2,]), _slow)) == NonEmpty(1, [2,])  #43 (line in Coconut source)
+    assert unIO(replicateConcurrently(3, IO(lambda: 7))) == [7, 7, 7]  #44 (line in Coconut source)
+    assert unIO(mapConcurrently_(_slow, [1, 2])) == ()  #45 (line in Coconut source)
 
 
-def test_concurrently_and_race() -> None:  #47 (line in Coconut source)
-    assert unIO(concurrently(_slow(2), _slow(1))) == (2, 1)  #48 (line in Coconut source)
-    assert unIO(race(_slow(4), _slow(1))) == Right(1)  #49 (line in Coconut source)
-    assert unIO(race(_slow(1), _slow(4))) == Left(1)  #50 (line in Coconut source)
-    start = time.time()  #51 (line in Coconut source)
-    assert unIO(runConcurrently(traverse(_coconut_base_compose(_slow, (Concurrently, 0, False)), [3, 3, 3]))) == [3, 3, 3]  #52 (line in Coconut source)
-    assert time.time() - start < 0.4  #53 (line in Coconut source)
-    assert unIO(runConcurrently((_coconut_op_U3c_U7c_U3e)(Concurrently(_slow(4)), Concurrently(_slow(1))))) == 1  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_map_concurrently_runs_at_once)  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_concurrently_and_race)  #47 (line in Coconut source)
+def test_concurrently_and_race() -> None:  #48 (line in Coconut source)
+    assert unIO(concurrently(_slow(2), _slow(1))) == (2, 1)  #49 (line in Coconut source)
+    assert unIO(race(_slow(4), _slow(1))) == Right(1)  #50 (line in Coconut source)
+    assert unIO(race(_slow(1), _slow(4))) == Left(1)  #51 (line in Coconut source)
+    start = time.time()  #52 (line in Coconut source)
+    assert unIO(runConcurrently(traverse(_coconut_base_compose(_slow, (Concurrently, 0, False)), [3, 3, 3]))) == [3, 3, 3]  #53 (line in Coconut source)
+    assert time.time() - start < 0.4  #54 (line in Coconut source)
+    assert unIO(runConcurrently((_coconut_op_U3c_U7c_U3e)(Concurrently(_slow(4)), Concurrently(_slow(1))))) == 1  #55 (line in Coconut source)
 
 
-def test_exceptions_propagate_from_threads() -> None:  #57 (line in Coconut source)
-    def boom() -> int:  #58 (line in Coconut source)
-        raise KeyError("k")  #59 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(boom, None, {"int": lambda: int})  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_concurrently_and_race)  #48 (line in Coconut source)
 
 
-    assert (isinstance)(unIO(try_(mapConcurrently(lambda x: IO(boom), [1,]))), Left)  #61 (line in Coconut source)
+def test_exceptions_propagate_from_threads() -> None:  #58 (line in Coconut source)
+    def boom() -> int:  #59 (line in Coconut source)
+        raise KeyError("k")  #60 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(boom, None, {"int": lambda: int})  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions_propagate_from_threads)  #57 (line in Coconut source)
+    assert (isinstance)(unIO(try_(mapConcurrently(lambda x: IO(boom), [1,]))), Left)  #62 (line in Coconut source)
 
 
-def test_strategies() -> None:  #64 (line in Coconut source)
-    assert parMap(rpar, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), [1, 2, 3]) == [2, 4, 6]  #65 (line in Coconut source)
-    assert parMap(rseq, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), (1, 2)) == (2, 4)  #66 (line in Coconut source)
-    assert parMap(parListChunk(2, rpar), (_coconut_complex_partial(_coconut.operator.pow, {1: 2}, 2, ())), [1, 2, 3, 4]) == [1, 4, 9, 16]  #67 (line in Coconut source)
-    assert list(using(map((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), range(4)), rpar)) == [1, 2, 3, 4]  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions_propagate_from_threads)  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_strategies)  #64 (line in Coconut source)
+def test_strategies() -> None:  #65 (line in Coconut source)
+    assert parMap(rpar, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), [1, 2, 3]) == [2, 4, 6]  #66 (line in Coconut source)
+    assert parMap(rseq, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), (1, 2)) == (2, 4)  #67 (line in Coconut source)
+    assert parMap(parListChunk(2, rpar), (_coconut_complex_partial(_coconut.operator.pow, {1: 2}, 2, ())), [1, 2, 3, 4]) == [1, 4, 9, 16]  #68 (line in Coconut source)
+    assert list(using(map((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), range(4)), rpar)) == [1, 2, 3, 4]  #69 (line in Coconut source)
 
 
-def test_expected_is_a_monad() -> None:  #71 (line in Coconut source)
-    assert bind(Expected(2), lambda x: pure(x + 1)) == Expected(3)  # type: ignore  #72 (line in Coconut source)
-    err = KeyError("k")  #73 (line in Coconut source)
-    assert bind(Expected(error=err), lambda x: pure(1)) == Expected(error=err)  #74 (line in Coconut source)
-    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Expected(1)) == Expected(2)  #75 (line in Coconut source)
-    assert fromExpected(Expected(1)) == Right(1)  #76 (line in Coconut source)
-    assert fromExpected(Expected(error=err)) == Left(err)  #77 (line in Coconut source)
-    assert toExpected(Right(1)) == Expected(1)  #78 (line in Coconut source)
-    assert (isinstance)(tryEither(lambda: 1 // 0), Left)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_strategies)  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_expected_is_a_monad)  #71 (line in Coconut source)
+def test_expected_is_a_monad() -> None:  #72 (line in Coconut source)
+    assert bind(Expected(2), lambda x: pure(x + 1)) == Expected(3)  # type: ignore  #73 (line in Coconut source)
+    err = KeyError("k")  #74 (line in Coconut source)
+    assert bind(Expected(error=err), lambda x: pure(1)) == Expected(error=err)  #75 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Expected(1)) == Expected(2)  #76 (line in Coconut source)
+    assert fromExpected(Expected(1)) == Right(1)  #77 (line in Coconut source)
+    assert fromExpected(Expected(error=err)) == Left(err)  #78 (line in Coconut source)
+    assert toExpected(Right(1)) == Expected(1)  #79 (line in Coconut source)
+    assert (isinstance)(tryEither(lambda: 1 // 0), Left)  #80 (line in Coconut source)
 
 
-def test_exceptions_via_safe_call() -> None:  #82 (line in Coconut source)
-    def boom() -> int:  #83 (line in Coconut source)
-        raise KeyError("k")  #84 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(boom, None, {"int": lambda: int})  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_expected_is_a_monad)  #72 (line in Coconut source)
 
 
-    @_coconut_tco  #86 (line in Coconut source)
-    def on_key_error(e: KeyError) -> IO:  #86 (line in Coconut source)
-        return _coconut_tail_call(IO, lambda: "handled")  #86 (line in Coconut source)
+def test_exceptions_via_safe_call() -> None:  #83 (line in Coconut source)
+    def boom() -> int:  #84 (line in Coconut source)
+        raise KeyError("k")  #85 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(on_key_error, None, {"KeyError": lambda: KeyError, "IO": lambda: IO})  #86 (line in Coconut source)
-
-
-    assert (isinstance)(unIO(try_(IO(boom))), Left)  #88 (line in Coconut source)
-    assert unIO(try_(IO(lambda: 5))) == Right(5)  #89 (line in Coconut source)
-    assert unIO(catch(IO(boom), on_key_error)) == "handled"  #90 (line in Coconut source)
-    try:  #91 (line in Coconut source)
-        unIO(catch(IO(lambda: 1 // 0), on_key_error))  #92 (line in Coconut source)
-    except ZeroDivisionError:  #93 (line in Coconut source)
-        pass  #94 (line in Coconut source)
-    else:  #95 (line in Coconut source)
-        assert False  #96 (line in Coconut source)
-    assert unIO(tryJust(lambda e: Just("key") if (isinstance)(e, KeyError) else nothing, IO(boom))) == Left("key")  #97 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(boom, None, {"int": lambda: int})  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions_via_safe_call)  #82 (line in Coconut source)
+    @_coconut_tco  #87 (line in Coconut source)
+    def on_key_error(e: KeyError) -> IO:  #87 (line in Coconut source)
+        return _coconut_tail_call(IO, lambda: "handled")  #87 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(on_key_error, None, {"KeyError": lambda: KeyError, "IO": lambda: IO})  #87 (line in Coconut source)
 
 
-def test_maps_are_frozendicts() -> None:  #100 (line in Coconut source)
-    m = M.fromList([(2, "b"), (1, "a")])  #101 (line in Coconut source)
-    assert (isinstance)(m, frozendict)  #102 (line in Coconut source)
-    assert show(m) == 'fromList [(1,"a"),(2,"b")]'  #103 (line in Coconut source)
-    assert hash(m) == hash(M.fromList([(1, "a"), (2, "b")]))  #104 (line in Coconut source)
-    assert fmap(str.upper, m) == {1: "A", 2: "B"}  #105 (line in Coconut source)
-    assert (isinstance)(fmap(str.upper, m), frozendict)  #106 (line in Coconut source)
-    assert (isinstance)(M.insert(0, "z", m), frozendict)  #107 (line in Coconut source)
-    assert M.fromListWith(lambda new, old: new + old, [("x", "a"), ("x", "c")]) == {"x": "ca"}  #108 (line in Coconut source)
-    assert M.fromListWithKey(lambda k, new, old: k + new + old, [("x", "a"), ("x", "c")]) == {"x": "xca"}  #109 (line in Coconut source)
-    assert S.size(S.fromList([m, M.fromList([(1, "a"), (2, "b")])])) == 1  #110 (line in Coconut source)
+    assert (isinstance)(unIO(try_(IO(boom))), Left)  #89 (line in Coconut source)
+    assert unIO(try_(IO(lambda: 5))) == Right(5)  #90 (line in Coconut source)
+    assert unIO(catch(IO(boom), on_key_error)) == "handled"  #91 (line in Coconut source)
+    try:  #92 (line in Coconut source)
+        unIO(catch(IO(lambda: 1 // 0), on_key_error))  #93 (line in Coconut source)
+    except ZeroDivisionError:  #94 (line in Coconut source)
+        pass  #95 (line in Coconut source)
+    else:  #96 (line in Coconut source)
+        assert False  #97 (line in Coconut source)
+    assert unIO(tryJust(lambda e: Just("key") if (isinstance)(e, KeyError) else nothing, IO(boom))) == Left("key")  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_maps_are_frozendicts)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions_via_safe_call)  #83 (line in Coconut source)
 
 
-def test_arrow_and_grouping() -> None:  #113 (line in Coconut source)
-    assert split((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), str)((1, 2)) == (2, "2")  #114 (line in Coconut source)
-    assert fanout((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), str)(1) == (2, "1")  #115 (line in Coconut source)
-    assert groupAllWith(len, ["ab", "c", "de", "f"]) == [NonEmpty("c", ["f",]), NonEmpty("ab", ["de",])]  #116 (line in Coconut source)
+def test_maps_are_frozendicts() -> None:  #101 (line in Coconut source)
+    m = M.fromList([(2, "b"), (1, "a")])  #102 (line in Coconut source)
+    assert (isinstance)(m, frozendict)  #103 (line in Coconut source)
+    assert show(m) == 'fromList [(1,"a"),(2,"b")]'  #104 (line in Coconut source)
+    assert hash(m) == hash(M.fromList([(1, "a"), (2, "b")]))  #105 (line in Coconut source)
+    assert fmap(str.upper, m) == {1: "A", 2: "B"}  #106 (line in Coconut source)
+    assert (isinstance)(fmap(str.upper, m), frozendict)  #107 (line in Coconut source)
+# fmap maps a Mapping's values, and Coconut's fmap keeps its type
+    assert (fmap(str.upper, _OrderedDict(k="v")) == _OrderedDict(k="V") and (isinstance)(fmap(str.upper, _OrderedDict(k="v")), _OrderedDict))  #109 (line in Coconut source)
+# a str is a list of Chars, so fmap only gives a str back for Char results
+    assert fmap(lambda c: c * 2, "ab") == ["aa", "bb"] and fmap(ord, "ab") == [97, 98] and fmap(str.upper, "ab") == "AB"  #114 (line in Coconut source)
+    assert (isinstance)(M.insert(0, "z", m), frozendict)  #115 (line in Coconut source)
+    assert M.fromListWith(lambda new, old: new + old, [("x", "a"), ("x", "c")]) == {"x": "ca"}  #116 (line in Coconut source)
+    assert M.fromListWithKey(lambda k, new, old: k + new + old, [("x", "a"), ("x", "c")]) == {"x": "xca"}  #117 (line in Coconut source)
+    assert S.size(S.fromList([m, M.fromList([(1, "a"), (2, "b")])])) == 1  #118 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_arrow_and_grouping)  #113 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_maps_are_frozendicts)  #101 (line in Coconut source)
+
+
+def test_arrow_and_grouping() -> None:  #121 (line in Coconut source)
+    assert split((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), str)((1, 2)) == (2, "2")  #122 (line in Coconut source)
+    assert fanout((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), str)(1) == (2, "1")  #123 (line in Coconut source)
+    assert groupAllWith(len, ["ab", "c", "de", "f"]) == [NonEmpty("c", ["f",]), NonEmpty("ab", ["de",])]  #124 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_arrow_and_grouping)  #121 (line in Coconut source)

@@ -2,6 +2,7 @@
 (thread_map concurrency, frozendict maps, Expected, lift/lift_apart)."""
 
 import time
+from collections import OrderedDict as _OrderedDict
 
 from prelude.base.types import Just, nothing, Left, Right
 from prelude.base.classes import bind, pure, \fmap, seqM
@@ -104,6 +105,13 @@ def test_maps_are_frozendicts() -> None:
     assert hash(m) == hash(M.fromList([(1, "a"), (2, "b")]))
     assert fmap(str.upper, m) == {1: "A", 2: "B"}
     assert fmap(str.upper, m) `isinstance` frozendict
+    # fmap maps a Mapping's values, and Coconut's fmap keeps its type
+    assert (
+        fmap(str.upper, _OrderedDict(k="v")) == _OrderedDict(k="V")
+        and fmap(str.upper, _OrderedDict(k="v")) `isinstance` _OrderedDict
+    )
+    # a str is a list of Chars, so fmap only gives a str back for Char results
+    assert fmap(c => c * 2, "ab") == ["aa", "bb"] and fmap(ord, "ab") == [97, 98] and fmap(str.upper, "ab") == "AB"
     assert M.insert(0, "z", m) `isinstance` frozendict
     assert M.fromListWith((new, old) => new + old, [("x", "a"), ("x", "c")]) == {"x": "ca"}
     assert M.fromListWithKey((k, new, old) => k + new + old, [("x", "a"), ("x", "c")]) == {"x": "xca"}

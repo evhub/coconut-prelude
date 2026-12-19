@@ -372,9 +372,8 @@ class SupportsFmap[F, R](T.Protocol):
 def _fmap(func: T.Any, obj: T.Any) -> T.Any = (
     func .. obj if not obj `hasattr` "__fmap__" and _is_function(obj)
     else rebuild(obj, map(func, obj)) if obj `isinstance` (str, bytes, bytearray)
-    else rebuild(
-        obj, ((k, func(v)) for k, v in obj.items())
-    ) if obj `isinstance` _Mapping and not obj `hasattr` "__fmap__"
+    # (Coconut's fmap maps a Mapping's items and rebuilds it; Haskell's maps its values)
+    else _builtin_fmap((def ((k, v)) => (k, func(v))), obj) if obj `isinstance` _Mapping and not obj `hasattr` "__fmap__"
     else _builtin_fmap(func, obj)
 )
 
