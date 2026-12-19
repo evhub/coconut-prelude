@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd53095df
+# __coconut_hash__ = 0xad03d8b9
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/tests/test_api_gaps.coco by the Coconut compiler; edit that file rather than this one.
@@ -333,4 +333,21 @@ def test_mtl_reexports() -> None:  #177 (line in Coconut source)
     assert callable(runReaderT) and callable(runWriterT)  #182 (line in Coconut source)
     assert return_ is not None and mempty is not None  #183 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mtl_reexports)  #177 (line in Coconut source)
+
+
+def test_tree_additions() -> None:  #186 (line in Coconut source)
+    from prelude.Data.Tree import Node  #187 (line in Coconut source)
+    from prelude.Data.Tree import leaves  #187 (line in Coconut source)
+    from prelude.Data.Tree import edges  #187 (line in Coconut source)
+    from prelude.Data.Tree import pathsToRoot  #187 (line in Coconut source)
+    from prelude.Data.Tree import pathsFromRoot  #187 (line in Coconut source)
+    t = Node(1, [Node(2, [Node(4),]), Node(3)])  #188 (line in Coconut source)
+    assert leaves(t) == [4, 3]  #189 (line in Coconut source)
+    assert edges(t) == [(1, 2), (1, 3), (2, 4)]  #190 (line in Coconut source)
+    assert (NE.toList)(pathsToRoot(t).subForest[0].subForest[0].rootLabel) == [4, 2, 1]  #191 (line in Coconut source)
+    assert (NE.toList)(pathsFromRoot(t).subForest[0].subForest[0].rootLabel) == [1, 2, 4]  #192 (line in Coconut source)
+    assert pathsFromRoot(t).rootLabel == NE.singleton(1)  #193 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tree_additions)  #186 (line in Coconut source)

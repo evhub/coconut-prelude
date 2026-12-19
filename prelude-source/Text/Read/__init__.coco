@@ -1,0 +1,158 @@
+"""
+Text.Read: converting Strings to values.
+
+Besides read and reads, this has the ReadPrec interface that Haskell's
+Read instances are written in (see Text.ParserCombinators.ReadPrec):
+readPrec reads any value that read knows, at the context's precedence,
+lexP reads one Lexeme, and parens(p) also accepts p in any number of
+parentheses.
+"""
+
+import typing as T
+
+from prelude.base.read import (
+    Read,
+    ReadS,
+    lex,
+    readsPrec,
+    reads,
+    readParen,
+    readList,
+    read,
+)  # NOQA (re-exported)
+from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
+from prelude.base.operators import operator *>
+from prelude.base.operators import operator <*
+from prelude.Text.ParserCombinators.ReadPrec import (
+    ReadPrec,
+    Prec,
+    minPrec,
+    \lift,
+    prec,
+    step,
+    reset,
+    get,
+    look,
+    pfail,
+    choice,
+    readPrec_to_P,
+    readP_to_Prec,
+    readPrec_to_S,
+    readS_to_Prec,
+)  # NOQA (re-exported)
+from prelude.Text.ParserCombinators.ReadPrec import operator +++  # NOQA (re-exported)
+from prelude.Text.ParserCombinators.ReadPrec import operator <++  # NOQA (re-exported)
+from prelude.Text.Read.Lex import Lexeme, Char, String, Punc, Ident, Symbol, Number, EOF  # NOQA (re-exported)
+import prelude.Text.Read.Lex as _L
+
+
+def readEither(s: str, typ: T.Any = None) -> Either[str, T.Any]:
+    """
+    readEither :: Read a => String -> Either String a
+    -- Left contains "Prelude.read: no parse" or
+    --  "Prelude.read: ambiguous parse"
+    """
+    try:
+        return Right(read(s, typ))
+    except ValueError as err:
+        return Left(str(err))
+
+
+def readMaybe(s: str, typ: T.Any = None) -> Maybe[T.Any]:
+    """
+    readMaybe :: Read a => String -> Maybe a
+    """
+    match Right(x) in readEither(s, typ):
+        return Just(x)
+    return nothing
+
+
+#: readPrec :: Read a => ReadPrec a
+#: -- reads anything read knows, at the context's precedence
+readPrec: ReadPrec = readS_to_Prec(n => readsPrec$(n))
+
+#: readListPrec :: Read a => ReadPrec [a]
+readListPrec: ReadPrec = readS_to_Prec(_ => readList)
+
+#: readListDefault :: Read a => ReadS [a]
+readListDefault = readList
+
+#: readListPrecDefault :: Read a => ReadPrec [a]
+readListPrecDefault: ReadPrec = readListPrec
+
+#: lexP :: ReadPrec Lexeme
+#: -- skips whitespace, then reads one token
+lexP: ReadPrec = \lift(_L.lex)
+
+
+def expectP(lexeme: Lexeme) -> ReadPrec =
+    """
+    expectP :: Lexeme -> ReadPrec ()
+    -- succeeds (consuming it) if the next token is lexeme
+    """
+    \lift(_L.expect(lexeme))
+
+
+def paren(p: ReadPrec) -> ReadPrec =
+    """
+    paren :: ReadPrec a -> ReadPrec a
+    -- p, at precedence 0, inside one pair of parentheses
+    """
+    expectP(Punc("(")) *> reset(p) <* expectP(Punc(")"))
+
+
+def parens(p: ReadPrec) -> ReadPrec =
+    """
+    parens :: ReadPrec a -> ReadPrec a
+    -- p, in any number of parentheses (at precedence 0 inside them)
+    """
+    optional where:
+        optional: ReadPrec = ReadPrec(n => (p +++ mandatory).run(n))
+        mandatory: ReadPrec = paren(optional)
+
+
+__all__ = [
+    "Read",
+    "ReadS",
+    "lex",
+    "readsPrec",
+    "reads",
+    "readParen",
+    "readList",
+    "read",
+    "readEither",
+    "readMaybe",
+    "readPrec",
+    "readListPrec",
+    "readListDefault",
+    "readListPrecDefault",
+    "Lexeme",
+    "Char",
+    "String",
+    "Punc",
+    "Ident",
+    "Symbol",
+    "Number",
+    "EOF",
+    "lexP",
+    "expectP",
+    "paren",
+    "parens",
+    "ReadPrec",
+    "Prec",
+    "minPrec",
+    "lift",
+    "prec",
+    "step",
+    "reset",
+    "get",
+    "look",
+    "pfail",
+    "choice",
+    "readPrec_to_P",
+    "readP_to_Prec",
+    "readPrec_to_S",
+    "readS_to_Prec",
+    (+++).__name__,
+    (<++).__name__,
+]

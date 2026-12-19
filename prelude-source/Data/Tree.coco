@@ -11,6 +11,8 @@ from prelude.base.classes import \fmap, bind, asTypeOf
 from prelude.base.foldable import traverse
 from prelude.base.show import show
 from prelude.util import deriving
+from prelude.Data.List.NonEmpty import NonEmpty
+import prelude.Data.List.NonEmpty as NE
 
 
 data Node[A](rootLabel: A, subForest: T.List[Node[A]]):
@@ -171,6 +173,41 @@ def unfoldForestM(func: T.Any -> T.Any, seeds: T.Any$[]) -> T.Any =
     traverse(unfoldTreeM$(func), list(seeds))
 
 
+def leaves[A](tree: Node[A]) -> T.List[A] =
+    """
+    leaves :: Tree a -> [a]
+    -- the labels of the nodes with no children, left to right
+    """
+    [t.rootLabel for t in preorder(tree) if not t.subForest]
+
+
+def edges[A](tree: Node[A]) -> T.List[(A; A)] =
+    """
+    edges :: Tree a -> [(a, a)]
+    -- each (parent, child) pair of labels, in preorder
+    """
+    [(t.rootLabel, child.rootLabel) for t in preorder(tree) for child in t.subForest]
+
+
+def pathsToRoot[A](tree: Node[A]) -> Node[NonEmpty[A]] =
+    """
+    pathsToRoot :: Tree a -> Tree (NonEmpty a)
+    -- labels each node with the path from it up to the root
+    """
+    unfoldTree(
+        (def ((t, up)) => (NonEmpty(t.rootLabel, up), [(child, [t.rootLabel] + up) for child in t.subForest])),
+        (tree, []),
+    )
+
+
+def pathsFromRoot[A](tree: Node[A]) -> Node[NonEmpty[A]] =
+    """
+    pathsFromRoot :: Tree a -> Tree (NonEmpty a)
+    -- labels each node with the path from the root down to it
+    """
+    pathsToRoot(tree) |> fmap$(NE.reverse)
+
+
 def _draw_node(label: str, children: T.List[T.List[str]]) -> T.List[str] =
     (label.splitlines() or [""]) + [
         line
@@ -218,6 +255,10 @@ __all__ = [
     "preorder",
     "postorder",
     "levels",
+    "leaves",
+    "edges",
+    "pathsToRoot",
+    "pathsFromRoot",
     "unfoldTree",
     "unfoldForest",
     "unfoldTreeM",

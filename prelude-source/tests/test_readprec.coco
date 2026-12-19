@@ -1,0 +1,119 @@
+"""Tests for Text.ParserCombinators.ReadPrec, Text.Read.Lex, and Text.Read's ReadPrec interface."""
+
+import typing as T
+from fractions import Fraction
+
+from prelude import Just, nothing, do
+from prelude.base.operators import operator *>
+from prelude.base.operators import operator <$>
+from prelude.Control.Applicative import many
+from prelude.Text.ParserCombinators.ReadP import readP_to_S
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec
+from prelude.Text.Read import (
+    readPrec,
+    readListPrec,
+    readPrec_to_S,
+    readS_to_Prec,
+    lexP,
+    expectP,
+    parens,
+    prec,
+    step,
+    reset,
+    get,
+    look,
+    pfail,
+    choice,
+    Char,
+    String,
+    Punc,
+    Ident,
+    Symbol,
+    Number,
+    EOF,
+)
+from prelude.Text.Read import operator +++
+from prelude.Text.Read import operator <++
+from prelude.Text.Read.Lex import hsLex, expect, numberToInteger, numberToRational, readHexP, isSymbolChar
+
+
+data V(x)
+
+
+#: readPrec for "data V = V Int" written as GHC derives it
+readV: ReadPrec = parens(prec(10, expectP(Ident("V")) *> (V <$> step(readPrec))))
+
+
+data Plus(x, y)
+
+
+@do
+def _plus() -> T.Generator[T.Any, T.Any, Plus]:
+    x = yield step(readPrec)
+    yield expectP(Symbol(":+:"))
+    y = yield step(readPrec)
+    return Plus(x, y)
+
+
+#: an infix constructor of precedence 6
+readPlus: ReadPrec = parens(prec(6, _plus()))
+
+
+def test_derived_style_reader() -> None:
+    assert readPrec_to_S(readV, 0)("V 3") == [(V(3), "")]
+    assert readPrec_to_S(readV, 0)("((V (Just 2)))") == [(V(Just(2)), "")]
+    assert readPrec_to_S(readV, 11)("V 3") == []
+    assert readPrec_to_S(readV, 11)("(V 3)") == [(V(3), "")]
+    assert readPrec_to_S(readV, 0)("V") == []
+
+
+def test_do_notation_and_infix() -> None:
+    assert readPrec_to_S(readPlus, 0)("1 :+: 2") == [(Plus(1, 2), "")]
+    assert readPrec_to_S(readPlus, 7)("1 :+: 2") == []
+    assert readPrec_to_S(readPlus, 7)("(1 :+: 2)") == [(Plus(1, 2), "")]
+
+
+def test_precedence_combinators() -> None:
+    assert readPrec_to_S(prec(10, readPrec), 11)("Just 5") == []
+    assert readPrec_to_S(readPrec, 0)("Just 5 rest") == [(Just(5), " rest")]
+    assert readPrec_to_S(step(readPrec), 10)("Just 5") == []
+    assert readPrec_to_S(reset(step(readPrec)), 10)("Just 5") == [(Just(5), "")]
+    assert readPrec_to_S(readListPrec, 0)("[1,2]") == [([1, 2], "")]
+    assert readPrec_to_S(readS_to_Prec(n => s => [(n, s)]), 4)("x") == [(4, "x")]
+
+
+def test_choice_and_primitives() -> None:
+    assert readPrec_to_S(get, 0)("ab") == [("a", "b")]
+    assert readPrec_to_S(look, 0)("ab") == [("ab", "ab")]
+    assert readPrec_to_S(pfail, 0)("ab") == []
+    one = expectP(Ident("a"))
+    assert len(readPrec_to_S(one +++ one, 0)("a")) == 2
+    assert len(readPrec_to_S(one <++ one, 0)("a")) == 1
+    assert len(readPrec_to_S(choice([one, pfail, one]), 0)("a")) == 2
+
+
+def test_lexemes() -> None:
+    tokens = readPrec_to_S(many(lexP), 0)("'a' \"bc\" 12 1.5 -> +. foo , _ ")[-1]
+    assert tokens == (
+        [
+            Char("a"),
+            String("bc"),
+            Number(12),
+            Number(1.5),
+            Punc("->"),
+            Symbol("+."),
+            Ident("foo"),
+            Punc(","),
+            Ident("_"),
+            EOF(),
+        ],
+        "",
+    )
+    assert readP_to_S(hsLex, "  foo bar") == [("foo", " bar")]
+    assert readP_to_S(expect(Punc("(")), "( x") == [((), " x")]
+    assert readP_to_S(expect(Punc("(")), "x") == []
+    assert numberToInteger(Number(3)) == Just(3)
+    assert numberToInteger(Number(1.5)) == nothing
+    assert numberToRational(Number(1.1)) == Fraction(11, 10)
+    assert readP_to_S(readHexP, "ff!") == [(255, "!")]
+    assert isSymbolChar("+") and not isSymbolChar("a")

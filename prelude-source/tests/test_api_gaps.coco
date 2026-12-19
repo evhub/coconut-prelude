@@ -181,3 +181,13 @@ def test_mtl_reexports() -> None:
     assert callable(runStateT) and callable(evalStateT) and callable(execStateT)
     assert callable(runReaderT) and callable(runWriterT)
     assert return_ is not None and mempty is not None
+
+
+def test_tree_additions() -> None:
+    from prelude.Data.Tree import Node, leaves, edges, pathsToRoot, pathsFromRoot
+    t = Node(1, [Node(2, [Node(4)]), Node(3)])
+    assert leaves(t) == [4, 3]
+    assert edges(t) == [(1, 2), (1, 3), (2, 4)]
+    assert pathsToRoot(t).subForest[0].subForest[0].rootLabel |> NE.toList == [4, 2, 1]
+    assert pathsFromRoot(t).subForest[0].subForest[0].rootLabel |> NE.toList == [1, 2, 4]
+    assert pathsFromRoot(t).rootLabel == NE.singleton(1)

@@ -69,7 +69,7 @@ prelude-source/
 │                            #   Functor.Foldable (recursion schemes), Functor.Classes, Aeson (JSON), Typeable, Dynamic, Coerce, Char, …
 ├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Fix, Free, Logic, Trans.*, IO.Class, ST), Lens,
 │                            #   Applicative, Exception, Arrow, Category, Concurrent (+ STM, Async, QSem), Parallel.Strategies, DeepSeq
-├── Text/                    # Read, Show, Printf, ParserCombinators.ReadP, Parsec (+ Expr, Token, Language)
+├── Text/                    # Read (+ Lex), Show, Printf, ParserCombinators.ReadP/ReadPrec, Parsec (+ Expr, Token, Language)
 ├── Debug/                   # Debug.Trace
 ├── Test/                    # Test.QuickCheck
 ├── System/                  # IO (+ Error), Exit, Environment, Timeout, Console.GetOpt, FilePath, Directory, Process, Random, CPUTime, Info, Mem

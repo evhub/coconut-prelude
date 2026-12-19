@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x8012ff4b
+
+# Compiled with Coconut version 3.3.1-post_dev10
+# This file was compiled from ../../prelude-source/tests/test_readprec.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""Tests for Text.ParserCombinators.ReadPrec, Text.Read.Lex, and Text.Read's ReadPrec interface."""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #3 (line in Coconut source)
+    import typing as T  #3 (line in Coconut source)
+else:  #3 (line in Coconut source)
+    try:  #3 (line in Coconut source)
+        T = _coconut.typing  #3 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+from fractions import Fraction  #4 (line in Coconut source)
+
+from prelude import Just  #6 (line in Coconut source)
+from prelude import nothing  #6 (line in Coconut source)
+from prelude import do  #6 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U2a_U3e  #7 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U24_U3e  #8 (line in Coconut source)
+from prelude.Control.Applicative import many  #9 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadP import readP_to_S  #10 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec  #11 (line in Coconut source)
+from prelude.Text.Read import readPrec  #12 (line in Coconut source)
+from prelude.Text.Read import readListPrec  #12 (line in Coconut source)
+from prelude.Text.Read import readPrec_to_S  #12 (line in Coconut source)
+from prelude.Text.Read import readS_to_Prec  #12 (line in Coconut source)
+from prelude.Text.Read import lexP  #12 (line in Coconut source)
+from prelude.Text.Read import expectP  #12 (line in Coconut source)
+from prelude.Text.Read import parens  #12 (line in Coconut source)
+from prelude.Text.Read import prec  #12 (line in Coconut source)
+from prelude.Text.Read import step  #12 (line in Coconut source)
+from prelude.Text.Read import reset  #12 (line in Coconut source)
+from prelude.Text.Read import get  #12 (line in Coconut source)
+from prelude.Text.Read import look  #12 (line in Coconut source)
+from prelude.Text.Read import pfail  #12 (line in Coconut source)
+from prelude.Text.Read import choice  #12 (line in Coconut source)
+from prelude.Text.Read import Char  #12 (line in Coconut source)
+from prelude.Text.Read import String  #12 (line in Coconut source)
+from prelude.Text.Read import Punc  #12 (line in Coconut source)
+from prelude.Text.Read import Ident  #12 (line in Coconut source)
+from prelude.Text.Read import Symbol  #12 (line in Coconut source)
+from prelude.Text.Read import Number  #12 (line in Coconut source)
+from prelude.Text.Read import EOF  #12 (line in Coconut source)
+from prelude.Text.Read import _coconut_op_U2b_U2b_U2b  #35 (line in Coconut source)
+from prelude.Text.Read import _coconut_op_U3c_U2b_U2b  #36 (line in Coconut source)
+from prelude.Text.Read.Lex import hsLex  #37 (line in Coconut source)
+from prelude.Text.Read.Lex import expect  #37 (line in Coconut source)
+from prelude.Text.Read.Lex import numberToInteger  #37 (line in Coconut source)
+from prelude.Text.Read.Lex import numberToRational  #37 (line in Coconut source)
+from prelude.Text.Read.Lex import readHexP  #37 (line in Coconut source)
+from prelude.Text.Read.Lex import isSymbolChar  #37 (line in Coconut source)
+
+
+class V(_coconut.collections.namedtuple("V", ('x',))):  #40 (line in Coconut source)
+    __slots__ = ()  #40 (line in Coconut source)
+    _coconut_is_data = True  #40 (line in Coconut source)
+    __match_args__ = ('x',)  #40 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #40 (line in Coconut source)
+    def __eq__(self, other):  #40 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #40 (line in Coconut source)
+    def __hash__(self):  #40 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #40 (line in Coconut source)
+    if not TYPE_CHECKING:  #40 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #40 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #40 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #40 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #40 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #40 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
+
+
+
+#: readPrec for "data V = V Int" written as GHC derives it
+readV: ReadPrec = parens(prec(10, (_coconut_op_U2a_U3e)(expectP(Ident("V")), ((_coconut_op_U3c_U24_U3e)(V, step(readPrec))))))  #44 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #44 (line in Coconut source)
+
+
+class Plus(_coconut.collections.namedtuple("Plus", ('x', 'y'))):  #47 (line in Coconut source)
+    __slots__ = ()  #47 (line in Coconut source)
+    _coconut_is_data = True  #47 (line in Coconut source)
+    __match_args__ = ('x', 'y')  #47 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
+    def __eq__(self, other):  #47 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
+    def __hash__(self):  #47 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
+    if not TYPE_CHECKING:  #47 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #47 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #47 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #47 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #47 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (x, y,) = _coconut.data_field_getters(2)  #47 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
+
+
+
+@do  #50 (line in Coconut source)
+def _plus() -> T.Generator[T.Any, T.Any, Plus]:  #51 (line in Coconut source)
+    x = yield step(readPrec)  #52 (line in Coconut source)
+    yield expectP(Symbol(":+:"))  #53 (line in Coconut source)
+    y = yield step(readPrec)  #54 (line in Coconut source)
+    return Plus(x, y)  #55 (line in Coconut source)
+
+
+#: an infix constructor of precedence 6
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plus)  #50 (line in Coconut source)
+
+
+readPlus: ReadPrec = parens(prec(6, _plus()))  #59 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #59 (line in Coconut source)
+
+
+def test_derived_style_reader() -> None:  #62 (line in Coconut source)
+    assert readPrec_to_S(readV, 0)("V 3") == [(V(3), ""),]  #63 (line in Coconut source)
+    assert readPrec_to_S(readV, 0)("((V (Just 2)))") == [(V(Just(2)), ""),]  #64 (line in Coconut source)
+    assert readPrec_to_S(readV, 11)("V 3") == []  #65 (line in Coconut source)
+    assert readPrec_to_S(readV, 11)("(V 3)") == [(V(3), ""),]  #66 (line in Coconut source)
+    assert readPrec_to_S(readV, 0)("V") == []  #67 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_derived_style_reader)  #62 (line in Coconut source)
+
+
+def test_do_notation_and_infix() -> None:  #70 (line in Coconut source)
+    assert readPrec_to_S(readPlus, 0)("1 :+: 2") == [(Plus(1, 2), ""),]  #71 (line in Coconut source)
+    assert readPrec_to_S(readPlus, 7)("1 :+: 2") == []  #72 (line in Coconut source)
+    assert readPrec_to_S(readPlus, 7)("(1 :+: 2)") == [(Plus(1, 2), ""),]  #73 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_notation_and_infix)  #70 (line in Coconut source)
+
+
+def test_precedence_combinators() -> None:  #76 (line in Coconut source)
+    assert readPrec_to_S(prec(10, readPrec), 11)("Just 5") == []  #77 (line in Coconut source)
+    assert readPrec_to_S(readPrec, 0)("Just 5 rest") == [(Just(5), " rest"),]  #78 (line in Coconut source)
+    assert readPrec_to_S(step(readPrec), 10)("Just 5") == []  #79 (line in Coconut source)
+    assert readPrec_to_S(reset(step(readPrec)), 10)("Just 5") == [(Just(5), ""),]  #80 (line in Coconut source)
+    assert readPrec_to_S(readListPrec, 0)("[1,2]") == [([1, 2], ""),]  #81 (line in Coconut source)
+    assert readPrec_to_S(readS_to_Prec(lambda n: lambda s: [(n, s),]), 4)("x") == [(4, "x"),]  #82 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_precedence_combinators)  #76 (line in Coconut source)
+
+
+def test_choice_and_primitives() -> None:  #85 (line in Coconut source)
+    assert readPrec_to_S(get, 0)("ab") == [("a", "b"),]  #86 (line in Coconut source)
+    assert readPrec_to_S(look, 0)("ab") == [("ab", "ab"),]  #87 (line in Coconut source)
+    assert readPrec_to_S(pfail, 0)("ab") == []  #88 (line in Coconut source)
+    one = expectP(Ident("a"))  #89 (line in Coconut source)
+    assert len(readPrec_to_S((_coconut_op_U2b_U2b_U2b)(one, one), 0)("a")) == 2  #90 (line in Coconut source)
+    assert len(readPrec_to_S((_coconut_op_U3c_U2b_U2b)(one, one), 0)("a")) == 1  #91 (line in Coconut source)
+    assert len(readPrec_to_S(choice([one, pfail, one]), 0)("a")) == 2  #92 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_choice_and_primitives)  #85 (line in Coconut source)
+
+
+def test_lexemes() -> None:  #95 (line in Coconut source)
+    tokens = readPrec_to_S(many(lexP), 0)("'a' \"bc\" 12 1.5 -> +. foo , _ ")[-1]  #96 (line in Coconut source)
+    assert tokens == ([Char("a"), String("bc"), Number(12), Number(1.5), Punc("->"), Symbol("+."), Ident("foo"), Punc(","), Ident("_"), EOF()], "")  #97 (line in Coconut source)
+    assert readP_to_S(hsLex, "  foo bar") == [("foo", " bar"),]  #112 (line in Coconut source)
+    assert readP_to_S(expect(Punc("(")), "( x") == [((), " x"),]  #113 (line in Coconut source)
+    assert readP_to_S(expect(Punc("(")), "x") == []  #114 (line in Coconut source)
+    assert numberToInteger(Number(3)) == Just(3)  #115 (line in Coconut source)
+    assert numberToInteger(Number(1.5)) == nothing  #116 (line in Coconut source)
+    assert numberToRational(Number(1.1)) == Fraction(11, 10)  #117 (line in Coconut source)
+    assert readP_to_S(readHexP, "ff!") == [(255, "!"),]  #118 (line in Coconut source)
+    assert isSymbolChar("+") and not isSymbolChar("a")  #119 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lexemes)  #95 (line in Coconut source)

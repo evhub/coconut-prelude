@@ -1,0 +1,205 @@
+"""
+Text.ParserCombinators.ReadPrec: ReadP parsers that know the operator
+precedence of the context they're parsing in, which is how Read
+instances decide where parentheses are needed.
+
+A ReadPrec is a function from the current precedence (0 to 11) to a
+ReadP. prec(n, p) only parses p in a context of precedence n or less,
+step(p) parses p one level tighter (as the argument of a constructor or
+an operator), and reset(p) goes back to precedence 0 (inside
+parentheses or brackets). ReadPrec is a Functor, Applicative, Monad,
+MonadFail, and Alternative, so it works with do notation and the generic
+combinators:
+
+    from prelude.Text.Read import *
+    from prelude import operator *>, operator <$>
+    data V(x)
+    readV = parens(prec(10, expectP(Ident("V")) *> (V <$> step(readPrec))))
+    readPrec_to_S(readV, 0)("(V 3)")  # [(V(3), "")]
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, Polymorphic
+import prelude.Text.ParserCombinators.ReadP as _P
+from prelude.base.read import ReadS
+from prelude.Text.ParserCombinators.ReadP import ReadP, readP_to_S, readS_to_P
+
+
+#: type Prec = Int
+type Prec = int
+
+#: minPrec :: Prec
+minPrec: Prec = 0
+
+
+data ReadPrec(run: Prec -> ReadP):
+    """
+    newtype ReadPrec a = P (Prec -> ReadP a)
+    -- ReadPrec(run) wraps a function from the precedence of the context to
+    --  the ReadP to parse with there
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> ReadPrec = \lift(ReadP.__pure__(x))
+
+    def __fmap__(self, func: T.Any -> T.Any) -> ReadPrec =
+        ReadPrec(n => self.run(n).__fmap__(func))
+
+    def __ap__(self, other: T.Any) -> ReadPrec =
+        self.__bind__(f => asReadPrec(other).__fmap__(f))
+
+    def __bind__(self, func: T.Any -> T.Any) -> ReadPrec =
+        ReadPrec(n => self.run(n).__bind__(a => asReadPrec(func(a)).run(n)))
+
+    @staticmethod
+    def __fail__(msg: str) -> ReadPrec = pfail
+
+    @staticmethod
+    def __empty__() -> ReadPrec = pfail
+
+    def __alt__(self, other: T.Any) -> ReadPrec = self `choice2` asReadPrec(other)
+
+    def __many__(self) -> ReadPrec = ReadPrec(n => _P.many(self.run(n)))
+
+    def __some__(self) -> ReadPrec = ReadPrec(n => _P.many1(self.run(n)))
+
+    def __repr__(self) -> str = "<ReadPrec>"
+
+
+case def asReadPrec:
+    """
+    asReadPrec :: ReadPrec a -> ReadPrec a
+    -- resolves placeholders like pure(x) and empty to ReadPrec, and lifts
+    --  a ReadP
+    """
+    type(p: T.Any) -> ReadPrec
+    case(p `isinstance` ReadPrec) = p
+    case(p `isinstance` ReadP) = \lift(p)
+    case(p `isinstance` Polymorphic) = T.cast(ReadPrec, p `asTypeOf` pfail)
+    case(p):
+        raise TypeError(f"expected a ReadPrec parser, got {p!r}")
+
+
+def \lift(p: ReadP) -> ReadPrec =
+    """
+    lift :: ReadP a -> ReadPrec a
+    -- p, at any precedence
+    """
+    ReadPrec(_ => p)
+
+
+def prec(n: Prec, p: ReadPrec) -> ReadPrec =
+    """
+    prec :: Prec -> ReadPrec a -> ReadPrec a
+    -- p at precedence n, if the context's precedence is at most n (and
+    --  nothing otherwise)
+    """
+    ReadPrec(c => p.run(n) if c <= n else _P.pfail)
+
+
+def step(p: ReadPrec) -> ReadPrec =
+    """
+    step :: ReadPrec a -> ReadPrec a
+    -- p at one more than the context's precedence
+    """
+    ReadPrec(c => p.run(c + 1))
+
+
+def reset(p: ReadPrec) -> ReadPrec =
+    """
+    reset :: ReadPrec a -> ReadPrec a
+    -- p at minPrec, as inside parentheses
+    """
+    ReadPrec(_ => p.run(minPrec))
+
+
+#: get :: ReadPrec Char
+get: ReadPrec = \lift(_P.get)
+
+#: look :: ReadPrec String
+look: ReadPrec = \lift(_P.look)
+
+#: pfail :: ReadPrec a
+pfail: ReadPrec = \lift(_P.pfail)
+
+
+def choice2(p: ReadPrec, q: ReadPrec) -> ReadPrec =
+    """
+    (+++) :: ReadPrec a -> ReadPrec a -> ReadPrec a
+    -- symmetric choice
+    """
+    ReadPrec(n => _P.choice2(p.run(n), q.run(n)))
+
+
+def leftChoice(p: ReadPrec, q: ReadPrec) -> ReadPrec =
+    """
+    (<++) :: ReadPrec a -> ReadPrec a -> ReadPrec a
+    -- left-biased choice: q's parses only if p has none
+    """
+    ReadPrec(n => _P.leftChoice(p.run(n), q.run(n)))
+
+
+operator +++
+operator <++
+(+++) = choice2
+(<++) = leftChoice
+
+
+def choice(ps: ReadPrec$[]) -> ReadPrec =
+    """
+    choice :: [ReadPrec a] -> ReadPrec a
+    """
+    reduce(choice2, ps, pfail)
+
+
+def readPrec_to_P(p: ReadPrec, n: Prec) -> ReadP =
+    """
+    readPrec_to_P :: ReadPrec a -> (Int -> ReadP a)
+    """
+    asReadPrec(p).run(n)
+
+
+def readP_to_Prec(func: Prec -> ReadP) -> ReadPrec =
+    """
+    readP_to_Prec :: (Int -> ReadP a) -> ReadPrec a
+    """
+    ReadPrec(func)
+
+
+def readPrec_to_S(p: ReadPrec, n: Prec) -> ReadS[T.Any] =
+    """
+    readPrec_to_S :: ReadPrec a -> (Int -> ReadS a)
+    """
+    readP_to_S$(readPrec_to_P(p, n))
+
+
+def readS_to_Prec(func: Prec -> ReadS[T.Any]) -> ReadPrec =
+    """
+    readS_to_Prec :: (Int -> ReadS a) -> ReadPrec a
+    -- e.g. readS_to_Prec(n => readsPrec$(n)) reads any value Read knows
+    """
+    ReadPrec(n => readS_to_P(func(n)))
+
+
+__all__ = [
+    "ReadPrec",
+    "Prec",
+    "minPrec",
+    "asReadPrec",
+    "lift",
+    "prec",
+    "step",
+    "reset",
+    "get",
+    "look",
+    "pfail",
+    "choice2",
+    "leftChoice",
+    "choice",
+    "readPrec_to_P",
+    "readP_to_Prec",
+    "readPrec_to_S",
+    "readS_to_Prec",
+    (+++).__name__,
+    (<++).__name__,
+]
