@@ -36,6 +36,7 @@ import typing as T
 import collections.abc as _abc
 
 from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
+from prelude.util import _union_of as _variant_base, _union_variants as _cases
 
 
 # Values:
@@ -80,15 +81,6 @@ emptyArray: Value = Array(())
 
 
 # Encoding:
-
-
-def _variant_base(cls: type) -> type? =
-    """The union that cls is a variant of, if any (the class that lists its variants)."""
-    next((c for c in cls.__mro__ if "_coconut_union_variants" in c.__dict__), None)
-
-
-def _cases(base: type) -> T.List[type] =
-    [c for c in base.__subclasses__() if hasattr(c, "_fields")]
 
 
 def _all_nullary(base: type) -> bool =

@@ -102,6 +102,9 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | `Data.Map` ordered queries (`lookupLT`, `split`, `elemAt`) and fast `insert` | `frozendict` is insertion-ordered, not a sorted or persistent tree, so updates copy | `bisect` over sorted keys |
 | Catching any exception (`try` at `SomeException`, which includes `ThreadKilled`) | `safe_call` only catches `Exception`s | a small `try`/`except BaseException` that returns an `Expected` |
 | Exception types with fields (`ExceptionInLinkedThread`) | a `data` type is a tuple, so it can't also inherit from `Exception` (the instance layouts conflict) | a plain `Exception` subclass whose fields are properties over `args` |
+| `Data.Typeable` (`typeOf`, `cast`, `eqT`) and `Data.Dynamic` | no runtime type representation: a `data` value knows its class but not its type arguments (`Just(1)` vs `Maybe[int]`), and a function knows nothing | `type(x)` and `typing.get_type_hints` on a `data` type's fields and on a function's annotations, inferring type arguments from the field values |
+| `IOErrorType` and `ioeGetErrorType` (`isDoesNotExistError`, …) | no I/O error classification | `OSError`'s subclasses and `errno`, with the GHC fields (`ioe_location`, `ioe_filename`, …) set as attributes on the exception |
+| `System.Console.GetOpt` | no argument-parsing construct (`argparse` exits on errors and formats differently) | a port of GHC's algorithm |
 | `sortBy` with a comparator | no comparator-sorting built-in | `functools.cmp_to_key` |
 | Type-directed `catch` (`catch action (\(e :: IOException) -> ...)`) | no type-directed dispatch | reads the handler's parameter annotation with `typing.get_type_hints` |
 | `subsequences`-style combinations, `Data.Set.powerSet` | no `combinations` built-in | `itertools.combinations` |

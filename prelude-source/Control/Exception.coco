@@ -193,7 +193,7 @@ def tryJust(pred: T.Any -> T.Any, action: T.Any) -> IO =
 def bracket(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> IO =
     """
     bracket :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
-    -- e.g. bracket(openFile(path, ReadMode), hClose, hGetContents); as in
+    -- e.g. bracket(openFile(path, ReadMode()), hClose, hGetContents); as in
     --  base, acquire and release run masked, so an exception thrown to the
     --  thread can't come between acquiring the resource and releasing it
     """

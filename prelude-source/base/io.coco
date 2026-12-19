@@ -15,6 +15,7 @@ from prelude.base.classes import (
 from prelude.base.trampoline import Bind, drive
 from prelude.base.show import show
 from prelude.base.read import read
+from prelude.base.ioerror import _UserIOError
 
 
 data IO(io_func):
@@ -210,8 +211,9 @@ def ioError(err: BaseException) -> IO =
 def userError(msg: str) -> OSError =
     """
     userError :: String -> IOError
+    -- an OSError (shown as in GHC, "user error (msg)")
     """
-    OSError(msg)
+    _UserIOError(msg)
 
 
 __all__ = [

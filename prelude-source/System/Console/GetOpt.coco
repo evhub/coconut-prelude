@@ -1,0 +1,243 @@
+"""
+System.Console.GetOpt: command-line option parsing, as in base.
+
+    data Flag = Verbose | Output String | Level (Maybe String)
+    options = [
+        Option("v", ["verbose"], NoArg(Verbose()), "chatty output"),
+        Option("o", ["output"], ReqArg(Output, "FILE"), "output FILE"),
+        Option("l", ["level"], OptArg(Level, "N"), "level, if any"),
+    ]
+    getOpt(Permute(), options, ["-v", "--output=out.txt", "in.txt"])
+        == ([Verbose(), Output("out.txt")], ["in.txt"], [])
+
+getOpt returns the options found, the arguments that aren't options, and
+error messages; long options may be abbreviated to any unambiguous prefix,
+short options may be grouped ("-vo out.txt"), and "--" ends the options.
+usageInfo lays out a help message from the options' descriptions.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing
+
+
+union ArgOrder[A]:
+    """
+    data ArgOrder a = RequireOrder | Permute | ReturnInOrder (String -> a)
+    -- what to do with the arguments that aren't options: stop at the
+    --  first one, collect them all, or turn each into an option with func
+    """
+    data RequireOrder()
+    data Permute()
+    data ReturnInOrder(func: str -> A)
+
+
+union ArgDescr[A]:
+    """
+    data ArgDescr a = NoArg a | ReqArg (String -> a) String | OptArg (Maybe String -> a) String
+    -- whether an option takes an argument (named name in usageInfo)
+    """
+    data NoArg(value: A)
+    data ReqArg(func: str -> A, name: str)
+    data OptArg(func: Maybe[str] -> A, name: str)
+
+
+data Option[A](short: str, long: str[], argDescr: ArgDescr[A], description: str):
+    """
+    data OptDescr a = Option [Char] [String] (ArgDescr a) String
+    -- the option's short names (one character each), its long names, its
+    --  argument, and its description
+    """
+
+
+type OptDescr = Option
+
+
+union _OptKind:
+    """What one command-line argument turned out to be."""
+    data _Opt(value: T.Any)
+    data _UnreqOpt(text: str)
+    data _NonOpt(text: str)
+    data _EndOfOpts()
+    data _OptErr(message: str)
+
+
+# Error messages, as in base:
+
+
+def _err_ambig(options: Option[], optstr: str) -> _OptKind =
+    _OptErr(usageInfo(f"option `{optstr}' is ambiguous; could be one of:", options))
+
+
+def _err_req(name: str, optstr: str) -> _OptKind =
+    _OptErr(f"option `{optstr}' requires an argument {name}\n")
+
+
+def _err_no_arg(optstr: str) -> _OptKind =
+    _OptErr(f"option `{optstr}' doesn't allow an argument\n")
+
+
+def _err_unrec(optstr: str) -> str =
+    f"unrecognized option `{optstr}'\n"
+
+
+# Reading one argument:
+
+
+case def _get_next:
+    type(arg: str, rest: T.List[str], descrs: Option[]) -> (_OptKind; T.List[str])
+    case("--", rest, _) = (_EndOfOpts(), rest)
+    case("--" + text, rest, descrs) = _long_opt(text, rest, descrs)
+    case("-" + text, rest, descrs if text) = _short_opt(text[0], text[1:], rest, descrs)
+    case(arg, rest, _) = (_NonOpt(arg), rest)
+
+
+def _long_opt(text: str, rest: T.List[str], descrs: Option[]) -> (_OptKind; T.List[str]) =
+    """A long option, matched exactly or else by an unambiguous prefix."""
+    _long(options, "--" + name, text, arg, rest) where:
+        name, eq, value = text.partition("=")
+        arg = eq + value
+        exact = [o for o in descrs if name in o.long]
+        options = exact or [o for o in descrs if any(lo.startswith(name) for lo in o.long)]
+
+
+case def _long:
+    type(options: Option[], optstr: str, text: str, arg: str, rest: T.List[str]) -> (_OptKind; T.List[str])
+    case(options, optstr, _, _, rest if len(options) > 1) = (_err_ambig(options, optstr), rest)
+    case([Option(_, _, NoArg(value), _)], _, _, "", rest) = (_Opt(value), rest)
+    case([Option(_, _, NoArg(_), _)], optstr, _, "=" + _, rest) = (_err_no_arg(optstr), rest)
+    case([Option(_, _, ReqArg(_, name), _)], optstr, _, "", []) = (_err_req(name, optstr), [])
+    case([Option(_, _, ReqArg(func, _), _)], _, _, "", [r] + rest) = (_Opt(func(r)), rest)
+    case([Option(_, _, ReqArg(func, _), _)], _, _, "=" + value, rest) = (_Opt(func(value)), rest)
+    case([Option(_, _, OptArg(func, _), _)], _, _, "", rest) = (_Opt(func(nothing)), rest)
+    case([Option(_, _, OptArg(func, _), _)], _, _, "=" + value, rest) = (_Opt(func(Just(value))), rest)
+    case(_, _, text, _, rest) = (_UnreqOpt("--" + text), rest)
+
+
+def _short_opt(char: str, more: str, rest: T.List[str], descrs: Option[]) -> (_OptKind; T.List[str]) =
+    """A short option; more is what follows it in the same argument (more options, or its argument)."""
+    _short([o for o in descrs if char in o.short], "-" + char, more, rest)
+
+
+case def _short:
+    type(options: Option[], optstr: str, more: str, rest: T.List[str]) -> (_OptKind; T.List[str])
+    case(options, optstr, _, rest if len(options) > 1) = (_err_ambig(options, optstr), rest)
+    case([Option(_, _, NoArg(value), _)], _, "", rest) = (_Opt(value), rest)
+    case([Option(_, _, NoArg(value), _)], _, more, rest) = (_Opt(value), ["-" + more] + rest)
+    case([Option(_, _, ReqArg(_, name), _)], optstr, "", []) = (_err_req(name, optstr), [])
+    case([Option(_, _, ReqArg(func, _), _)], _, "", [r] + rest) = (_Opt(func(r)), rest)
+    case([Option(_, _, ReqArg(func, _), _)], _, more, rest) = (_Opt(func(more)), rest)
+    case([Option(_, _, OptArg(func, _), _)], _, "", rest) = (_Opt(func(nothing)), rest)
+    case([Option(_, _, OptArg(func, _), _)], _, more, rest) = (_Opt(func(Just(more))), rest)
+    case(_, optstr, "", rest) = (_UnreqOpt(optstr), rest)
+    case(_, optstr, more, rest) = (_UnreqOpt(optstr), ["-" + more] + rest)
+
+
+# Reading all the arguments (tail-recursively, accumulating the options,
+# non-options, unrecognized options, and errors):
+
+
+type _Found = (T.Tuple[T.Any, ...]; T.Tuple[str, ...]; T.Tuple[str, ...]; T.Tuple[str, ...])
+
+
+case def _get_opt:
+    type(ordering: ArgOrder, descrs: Option[], args: T.List[str], found: _Found) -> _Found
+    case(_, _, [], found) = found
+    case(ordering, descrs, [arg] + args, found) =
+        kind, rest = _get_next(arg, args, descrs)
+        _proceed(ordering, descrs, kind, rest, found)
+
+
+case def _proceed:
+    type(ordering: ArgOrder, descrs: Option[], kind: _OptKind, rest: T.List[str], found: _Found) -> _Found
+    case(ordering, descrs, _Opt(value), rest, (os, xs, us, es)) = _get_opt(
+        ordering, descrs, rest, (os + (value,), xs, us, es)
+    )
+    case(ordering, descrs, _UnreqOpt(text), rest, (os, xs, us, es)) = _get_opt(
+        ordering, descrs, rest, (os, xs, us + (text,), es)
+    )
+    case(ordering, descrs, _OptErr(message), rest, (os, xs, us, es)) = _get_opt(
+        ordering, descrs, rest, (os, xs, us, es + (message,))
+    )
+    case(RequireOrder(), _, _NonOpt(text), rest, (os, xs, us, es)) = (os, xs + (text,) + tuple(rest), us, es)
+    case(Permute() as ordering, descrs, _NonOpt(text), rest, (os, xs, us, es)) = _get_opt(
+        ordering, descrs, rest, (os, xs + (text,), us, es)
+    )
+    case(ReturnInOrder(func) as ordering, descrs, _NonOpt(text), rest, (os, xs, us, es)) = _get_opt(
+        ordering, descrs, rest, (os + (func(text),), xs, us, es)
+    )
+    case(ReturnInOrder(func), _, _EndOfOpts(), rest, (os, xs, us, es)) = (os + tuple(map(func, rest)), xs, us, es)
+    case(_, _, _EndOfOpts(), rest, (os, xs, us, es)) = (os, xs + tuple(rest), us, es)
+
+
+def getOpt_(ordering: ArgOrder, descrs: Option$[], args: str$[]) -> (T.List[T.Any]; T.List[str]; T.List[str]; T.List[str]) =
+    """
+    getOpt' :: ArgOrder a -> [OptDescr a] -> [String] -> ([a], [String], [String], [String])
+    -- like getOpt, but returns the unrecognized options separately rather
+    --  than as errors
+    """
+    _get_opt(ordering, list(descrs), list(args), ((), (), (), ())) |> map$(list) |> tuple  # type: ignore
+
+
+def getOpt(ordering: ArgOrder, descrs: Option$[], args: str$[]) -> (T.List[T.Any]; T.List[str]; T.List[str]) =
+    """
+    getOpt :: ArgOrder a -> [OptDescr a] -> [String] -> ([a], [String], [String])
+    -- the options found, the arguments that aren't options, and error
+    --  messages (including one for each unrecognized option)
+    """
+    (opts, non_opts, errors + [_err_unrec(u) for u in unrecognized]) where:
+        opts, non_opts, unrecognized, errors = getOpt_(ordering, descrs, args)
+
+
+# Usage information:
+
+
+case def _fmt_short:
+    type(arg: ArgDescr, char: str) -> str
+    case(NoArg(_), char) = "-" + char
+    case(ReqArg(_, name), char) = f"-{char} {name}"
+    case(OptArg(_, name), char) = f"-{char}[{name}]"
+
+
+case def _fmt_long:
+    type(arg: ArgDescr, name: str) -> str
+    case(NoArg(_), name) = "--" + name
+    case(ReqArg(_, arg_name), name) = f"--{name}={arg_name}"
+    case(OptArg(_, arg_name), name) = f"--{name}[={arg_name}]"
+
+
+def _fmt_opt(descr: Option) -> T.List[(str; str; str)] =
+    """The rows of usageInfo's table for one option (one per line of its description)."""
+    [(shorts, longs, first)] + [("", "", d) for d in more] where:
+        shorts = ", ".join(_fmt_short(descr.argDescr, c) for c in descr.short)
+        longs = ", ".join(_fmt_long(descr.argDescr, lo) for lo in descr.long)
+        first, *more = descr.description.splitlines() or [""]
+
+
+def usageInfo(header: str, descrs: Option$[]) -> str =
+    """
+    usageInfo :: String -> [OptDescr a] -> String
+    -- header, then a table of the options and their descriptions
+    """
+    "".join(line + "\n" for line in [header] + table) where:
+        rows = [row for descr in descrs for row in _fmt_opt(descr)]
+        short_width = max((len(s) for s, _, _ in rows), default=0)
+        long_width = max((len(lo) for _, lo, _ in rows), default=0)
+        table = [f"  {s.ljust(short_width)}  {lo.ljust(long_width)}  {d}" for s, lo, d in rows]
+
+
+__all__ = [
+    "ArgOrder",
+    "RequireOrder",
+    "Permute",
+    "ReturnInOrder",
+    "ArgDescr",
+    "NoArg",
+    "ReqArg",
+    "OptArg",
+    "Option",
+    "OptDescr",
+    "getOpt",
+    "getOpt_",
+    "usageInfo",
+]

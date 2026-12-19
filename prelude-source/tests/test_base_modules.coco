@@ -1,0 +1,178 @@
+"""Tests for System.IO.Error, System.Console.GetOpt, Data.Typeable, Data.Dynamic, Numeric.Natural, and the other smaller base modules."""
+
+import io
+
+from prelude import Just, nothing, Left, Right, show, userError
+from prelude.base.io import IO, unIO
+import prelude.System.IO.Error as E
+from prelude.System.IO import openFile, ReadMode, hGetLine
+
+
+def _raising(exc: BaseException) -> IO =
+    from prelude.Control.Exception import throwIO
+    throwIO(exc)
+
+
+def test_IOError_types_and_show() -> None:
+    e = E.mkIOError(E.doesNotExistErrorType, "loadConfig", nothing, Just("app.cfg"))
+    assert e `isinstance` FileNotFoundError
+    assert show(e) == "app.cfg: loadConfig: does not exist"
+    assert E.isDoesNotExistError(e) and not E.isPermissionError(e)
+    assert E.ioeGetFileName(e) == Just("app.cfg")
+    assert E.ioeGetLocation(e) == "loadConfig"
+    assert E.ioeGetHandle(e) == nothing
+    assert show(userError("boom")) == "user error (boom)"
+    assert E.isUserError(userError("boom"))
+    assert E.ioeGetErrorString(userError("boom")) == "boom"
+    assert E.ioeGetErrorString(e) == "does not exist"
+    assert (
+        show(E.annotateIOError(userError("bad"), "parse", nothing, Just("in.txt")))
+        == "in.txt: parse: user error (bad)"
+    )
+    assert E.isFullError(OSError(28, "No space left on device"))
+    assert E.isAlreadyExistsError(FileExistsError(17, "File exists"))
+    assert E.isResourceVanishedError(BrokenPipeError())
+    assert show(E.permissionErrorType) == "permission denied"
+    assert E.ioeGetErrorType(ValueError("x")) == E.ioeGetErrorType(OSError("x"))  # OtherError
+
+
+def test_IOError_setters_are_pure() -> None:
+    e = FileNotFoundError(2, "No such file or directory", "x.txt")
+    e2 = E.ioeSetLocation(E.ioeSetErrorString(e, "gone"), "readConfig")
+    assert show(e2) == "x.txt: readConfig: does not exist (gone)"
+    assert show(e) == "x.txt: does not exist (No such file or directory)"
+    assert E.ioeSetErrorType(e, E.permissionErrorType) `isinstance` PermissionError
+    assert E.ioeGetFileName(E.ioeSetFileName(userError("u"), "f")) == Just("f")
+
+
+def test_catching_IOErrors() -> None:
+    missing = unIO(E.tryIOError(openFile("/nonexistent/dir/x", ReadMode())))
+    assert missing `isinstance` Left and E.isDoesNotExistError(missing.x)
+    assert unIO(E.tryIOError(IO(() => 1))) == Right(1)
+    caught = unIO(E.catchIOError(_raising(PermissionError(13, "Permission denied", "/x")), e => IO(() => show(e))))
+    assert caught == "/x: permission denied (Permission denied)"
+    from prelude.Control.Exception import try_
+    not_io = unIO(try_(E.catchIOError(_raising(ValueError("v")), _ => IO(() => "no"))))
+    assert not_io `isinstance` Left and not_io.x `isinstance` ValueError  # not an IOError, so not caught
+    assert unIO(try_(E.tryIOError(_raising(ValueError("w"))))) `isinstance` Left
+    modified = unIO(
+        E.tryIOError(E.modifyIOError(E.ioeSetLocation$(?, "here"), _raising(FileExistsError(17, "File exists", "f"))))
+    )
+    assert show(modified.x) == "f: here: already exists (File exists)"
+
+
+def test_end_of_file_is_an_IOError() -> None:
+    handle = io.StringIO("")
+    handle.name = "<stdin>"  # type: ignore  # NOQA (naming a test handle)
+    eof = unIO(E.tryIOError(hGetLine(handle)))
+    assert eof `isinstance` Left and E.isEOFError(eof.x)
+    assert eof.x `isinstance` EOFError  # Python code can still catch EOFError
+    assert show(eof.x) == "<stdin>: hGetLine: end of file"
+
+
+def test_GetOpt() -> None:
+    from prelude.System.Console.GetOpt import (
+        Option,
+        NoArg,
+        ReqArg,
+        OptArg,
+        Permute,
+        RequireOrder,
+        ReturnInOrder,
+        getOpt,
+        getOpt_,
+        usageInfo,
+    )
+    options = [
+        Option("v", ["verbose"], NoArg("verbose"), "chatty output"),
+        Option("o", ["output"], ReqArg(f => ("output", f), "FILE"), "output FILE"),
+        Option("l", ["level", "lev"], OptArg(n => ("level", n), "N"), "level\nsecond line"),
+        Option("", ["version"], NoArg("version"), "show version"),
+    ]
+    args = ["-v", "--output=out.txt", "in.txt", "-lo", "x", "--lev=3", "-ofile", "--", "-v"]
+    assert getOpt(Permute(), options, args) == (
+        ["verbose", ("output", "out.txt"), ("level", Just("o")), ("level", Just("3")), ("output", "file")],
+        ["in.txt", "x", "-v"],
+        [],
+    )
+    assert getOpt(RequireOrder(), options, ["-v", "in.txt", "-v"]) == (["verbose"], ["in.txt", "-v"], [])
+    assert getOpt(ReturnInOrder(a => ("arg", a)), options, ["a", "-v", "--", "-c"]) == (
+        [("arg", "a"), "verbose", ("arg", "-c")],
+        [],
+        [],
+    )
+    opts, non_opts, errors = getOpt(Permute(), options, ["--verb", "-x", "--ver", "-o"])
+    assert opts == ["verbose"] and non_opts == []
+    assert errors == [
+        "option `--ver' is ambiguous; could be one of:\n  -v  --verbose  chatty output\n      --version  show version\n",
+        "option `-o' requires an argument FILE\n",
+        "unrecognized option `-x'\n",
+    ]
+    assert getOpt(Permute(), options, ["--verbose=1"])[2] == ["option `--verbose' doesn't allow an argument\n"]
+    assert getOpt_(Permute(), options, ["-vxv", "--nope"]) == (["verbose", "verbose"], [], ["-x", "--nope"], [])
+    assert usageInfo("Usage: prog [OPTION...] files...", options) == """Usage: prog [OPTION...] files...
+  -v       --verbose               chatty output
+  -o FILE  --output=FILE           output FILE
+  -l[N]    --level[=N], --lev[=N]  level
+                                   second line
+           --version               show version
+"""
+
+
+def test_typeable() -> None:
+    from prelude import show, Just, nothing
+    from prelude.Data.Typeable import (
+        Refl,
+        cast,
+        eqT,
+        funResultTy,
+        splitTyConApp,
+        typeOf,
+        typeRep,
+        typeRepArgs,
+        tyConName,
+        typeRepTyCon,
+    )
+    assert show(typeOf(1)) == "Integer"
+    assert show(typeOf("ab")) == "[Char]"
+    assert show(typeOf(Just([1, 2]))) == "Maybe [Integer]"
+    assert show(typeOf((1, "a"))) == "(Integer,[Char])"
+    assert typeOf(1) == typeRep(int)
+    assert tyConName(typeRepTyCon(typeOf(Just(1)))) == "Maybe"
+    assert typeRepArgs(typeOf(Just(1))) == [typeRep(int)]
+    assert splitTyConApp(typeOf(Just(1)))[1] == [typeRep(int)]
+    assert cast(int, 3) == Just(3)
+    assert cast(str, 3) == nothing
+    assert eqT(int, int) == Just(Refl())
+    assert eqT(int, str) == nothing
+
+    def inc(x: int) -> int:
+        return x + 1
+
+    assert show(typeOf(inc)) == "Integer -> Integer"
+    assert funResultTy(typeOf(inc), typeRep(int)) == Just(typeRep(int))
+    assert funResultTy(typeOf(inc), typeRep(str)) == nothing
+
+
+def test_dynamic() -> None:
+    import pytest
+    from prelude import show, Just, nothing
+    from prelude.Control.Exception import ErrorCall
+    from prelude.Data.Dynamic import dynApp, dynApply, dynTypeRep, fromDyn, fromDynamic, toDyn
+    from prelude.Data.Typeable import typeRep
+
+    def inc(x: int) -> int:
+        return x + 1
+
+    d = toDyn(1)
+    assert show(d) == "<<Integer>>"
+    assert dynTypeRep(d) == typeRep(int)
+    assert fromDynamic(int, d) == Just(1)
+    assert fromDynamic(str, d) == nothing
+    assert fromDyn(d, 0) == 1
+    assert fromDyn(d, "x") == "x"
+    assert dynApply(toDyn(inc), d) |> fmap$(fromDyn$(?, 0)) == Just(2)
+    assert dynApply(toDyn(inc), toDyn("s")) == nothing
+    assert fromDyn(dynApp(toDyn(inc), d), 0) == 2
+    with pytest.raises(ErrorCall):
+        dynApp(toDyn(inc), toDyn("s"))

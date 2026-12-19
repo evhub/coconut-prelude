@@ -32,6 +32,7 @@ from prelude.base.io import (
     userError,
 )  # NOQA (re-exported)
 from prelude.base.show import show
+from prelude.base.ioerror import _eof_error
 from prelude.base.types import Maybe
 from prelude.Control.Exception import bracket
 
@@ -128,7 +129,7 @@ def hGetLine(handle: T.Any) -> IO =
 def _get_line(handle: T.Any) -> str:
     line = handle.readline()
     if not line:
-        raise EOFError("hGetLine: end of file")
+        raise _eof_error("hGetLine", handle)
     return line.removesuffix("\n")
 
 
@@ -152,7 +153,7 @@ def hGetChar(handle: T.Any) -> IO =
 def _get_char(handle: T.Any) -> str:
     c = handle.read(1)
     if not c:
-        raise EOFError("hGetChar: end of file")
+        raise _eof_error("hGetChar", handle)
     return c
 
 

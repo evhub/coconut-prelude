@@ -1,0 +1,305 @@
+"""
+IOErrors (Python's OSErrors) as Haskell sees them: their IOErrorType,
+location, description, handle, and file name, which System.IO.Error
+exports.
+
+An IOError is any OSError (or EOFError, which Python raises at the end of
+input). Its IOErrorType comes from its class and errno (FileNotFoundError
+is "does not exist", PermissionError is "permission denied", ...), its
+description is its strerror, and its file name is its filename; the
+location and handle, which Python's exceptions don't have, are kept in
+ioe_location and ioe_handle attributes. The IOErrors the prelude makes
+(mkIOError, userError, and those the ioeSet functions return) are ordinary
+OSErrors of the matching class, so Python code can catch them as usual.
+"""
+
+import typing as T
+import errno as _errno
+
+from prelude.base.types import Maybe, Just, nothing
+
+
+class _UserIOError(OSError):
+    """The IOError userError makes (an OSError, so Python code can catch it too)."""
+
+
+class _EOFIOError(OSError, EOFError):
+    """The IOError for reading past the end of input (both an OSError and an EOFError)."""
+
+
+union IOErrorType:
+    """
+    data IOErrorType = AlreadyExists | NoSuchThing | ResourceBusy | ...
+    -- shown as in GHC ("does not exist", "permission denied", ...)
+    """
+    data AlreadyExists()
+    data NoSuchThing()
+    data ResourceBusy()
+    data ResourceExhausted()
+    data EOF()
+    data IllegalOperation()
+    data PermissionDenied()
+    data UserError()
+    data UnsatisfiedConstraints()
+    data SystemFailure()
+    data ProtocolError()
+    data OtherError()
+    data InvalidArgument()
+    data InappropriateType()
+    data HardwareFault()
+    data UnsupportedOperation()
+    data TimeExpired()
+    data ResourceVanished()
+    data Interrupted()
+
+    with:
+        def __show__(self) -> str = _type_names[type(self).__name__]
+
+        def __str__(self) -> str = self.__show__()
+
+
+_type_names: T.Dict[str, str] = {
+    "AlreadyExists": "already exists",
+    "NoSuchThing": "does not exist",
+    "ResourceBusy": "resource busy",
+    "ResourceExhausted": "resource exhausted",
+    "EOF": "end of file",
+    "IllegalOperation": "illegal operation",
+    "PermissionDenied": "permission denied",
+    "UserError": "user error",
+    "UnsatisfiedConstraints": "unsatisfied constraints",
+    "SystemFailure": "system error",
+    "ProtocolError": "protocol error",
+    "OtherError": "failed",
+    "InvalidArgument": "invalid argument",
+    "InappropriateType": "inappropriate type",
+    "HardwareFault": "hardware fault",
+    "UnsupportedOperation": "unsupported operation",
+    "TimeExpired": "timeout",
+    "ResourceVanished": "resource vanished",
+    "Interrupted": "interrupted",
+}
+
+#: the errno each IOErrorType gets when the prelude makes an IOError of it,
+#: so that the OSError is of the matching class (FileNotFoundError, ...)
+_errnos: T.Dict[str, int] = {
+    "AlreadyExists": _errno.EEXIST,
+    "NoSuchThing": _errno.ENOENT,
+    "ResourceBusy": _errno.EBUSY,
+    "ResourceExhausted": _errno.ENOSPC,
+    "PermissionDenied": _errno.EACCES,
+    "InvalidArgument": _errno.EINVAL,
+    "UnsupportedOperation": _errno.EOPNOTSUPP,
+    "TimeExpired": _errno.ETIMEDOUT,
+    "ResourceVanished": _errno.EPIPE,
+    "Interrupted": _errno.EINTR,
+    "HardwareFault": _errno.EIO,
+}
+
+#: the IOErrorType of an OSError whose class doesn't decide it, by errno
+_errno_types: T.Dict[int, IOErrorType] = {
+    _errno.EBUSY: ResourceBusy(),
+    _errno.ENOSPC: ResourceExhausted(),
+    _errno.EDQUOT: ResourceExhausted(),
+    _errno.EMFILE: ResourceExhausted(),
+    _errno.ENOMEM: ResourceExhausted(),
+    _errno.EINVAL: InvalidArgument(),
+    _errno.EOPNOTSUPP: UnsupportedOperation(),
+    _errno.EIO: HardwareFault(),
+    _errno.EBADF: InvalidArgument(),
+    _errno.EROFS: PermissionDenied(),
+    _errno.EPROTO: ProtocolError(),
+}
+
+
+case def ioeGetErrorType:
+    """
+    ioeGetErrorType :: IOError -> IOErrorType
+    """
+    type(e: BaseException) -> IOErrorType
+    case(e if "ioe_type" in vars(e)) = vars(e)["ioe_type"]
+    case(_UserIOError()) = UserError()
+    case(EOFError()) = EOF()
+    case(FileExistsError()) = AlreadyExists()
+    case(FileNotFoundError()) = NoSuchThing()
+    case(PermissionError()) = PermissionDenied()
+    case(BrokenPipeError() or ConnectionResetError() or ConnectionAbortedError()) = ResourceVanished()
+    case(InterruptedError()) = Interrupted()
+    case(TimeoutError()) = TimeExpired()
+    case(IsADirectoryError() or NotADirectoryError()) = InappropriateType()
+    case(OSError() as e if e.errno in _errno_types) = _errno_types[e.errno]
+    case(_) = OtherError()
+
+
+def _description(e: BaseException) -> str =
+    """The description of e: its strerror, or the message it was made with."""
+    (
+        e.strerror if e `isinstance` OSError and e.strerror is not None
+        else str(e.args[0]) if e.args
+        else ""
+    )
+
+
+def ioeGetErrorString(e: BaseException) -> str =
+    """
+    ioeGetErrorString :: IOError -> String
+    -- the description of a user error, or else the error type
+    """
+    _description(e) if ioeGetErrorType(e) `isinstance` UserError else str(ioeGetErrorType(e))
+
+
+def ioeGetLocation(e: BaseException) -> str =
+    """
+    ioeGetLocation :: IOError -> String
+    """
+    vars(e).get("ioe_location", "")
+
+
+def ioeGetHandle(e: BaseException) -> Maybe[T.Any] =
+    """
+    ioeGetHandle :: IOError -> Maybe Handle
+    """
+    Just(h) if (h := vars(e).get("ioe_handle")) is not None else nothing
+
+
+def ioeGetFileName(e: BaseException) -> Maybe[str] =
+    """
+    ioeGetFileName :: IOError -> Maybe FilePath
+    """
+    Just(e.filename) if e `isinstance` OSError and e.filename is not None else nothing
+
+
+def _from_maybe(m: Maybe[T.Any]) -> T.Any = m.x if m `isinstance` Just else None
+
+
+def _make(
+    t: IOErrorType,
+    location: str,
+    description: str,
+    handle: T.Any,
+    filename: str?,
+) -> OSError:
+    """A new IOError, of the OSError class that matches t."""
+    cls = _UserIOError if t `isinstance` UserError else _EOFIOError if t `isinstance` EOF else OSError
+    code = _errnos.get(type(t).__name__) if cls is OSError else None
+    err = cls(code, description, filename) if code is not None or filename is not None else cls(description)
+    vars(err).update(ioe_type=t, ioe_location=location, ioe_handle=handle)  # NOQA (initializing a new exception)
+    return err
+
+
+def _eof_error(location: str, handle: T.Any) -> OSError =
+    """The IOError for reading past the end of handle, as in GHC ("<stdin>: hGetLine: end of file")."""
+    _make(EOF(), location, "", handle, None)
+
+
+def mkIOError(t: IOErrorType, location: str, handle: Maybe[T.Any], filename: Maybe[str]) -> OSError =
+    """
+    mkIOError :: IOErrorType -> String -> Maybe Handle -> Maybe FilePath -> IOError
+    -- e.g. mkIOError(doesNotExistErrorType, "loadConfig", nothing, Just("app.cfg"))
+    --  is a FileNotFoundError
+    """
+    _make(t, location, "", _from_maybe(handle), _from_maybe(filename))
+
+
+def _rebuilt(e: BaseException, **changes: T.Any) -> OSError =
+    """A copy of e (as an IOError) with some of its parts changed."""
+    _make(
+        changes.get("t", ioeGetErrorType(e)),
+        changes.get("location", ioeGetLocation(e)),
+        changes.get("description", _description(e)),
+        changes.get("handle", _from_maybe(ioeGetHandle(e))),
+        changes.get("filename", _from_maybe(ioeGetFileName(e))),
+    )
+
+
+def ioeSetErrorType(e: BaseException, t: IOErrorType) -> OSError =
+    """
+    ioeSetErrorType :: IOError -> IOErrorType -> IOError
+    """
+    _rebuilt(e, t=t)
+
+
+def ioeSetErrorString(e: BaseException, description: str) -> OSError =
+    """
+    ioeSetErrorString :: IOError -> String -> IOError
+    """
+    _rebuilt(e, description=description)
+
+
+def ioeSetLocation(e: BaseException, location: str) -> OSError =
+    """
+    ioeSetLocation :: IOError -> String -> IOError
+    """
+    _rebuilt(e, location=location)
+
+
+def ioeSetHandle(e: BaseException, handle: T.Any) -> OSError =
+    """
+    ioeSetHandle :: IOError -> Handle -> IOError
+    """
+    _rebuilt(e, handle=handle)
+
+
+def ioeSetFileName(e: BaseException, filename: str) -> OSError =
+    """
+    ioeSetFileName :: IOError -> FilePath -> IOError
+    """
+    _rebuilt(e, filename=filename)
+
+
+def annotateIOError(e: BaseException, location: str, handle: Maybe[T.Any], filename: Maybe[str]) -> OSError =
+    """
+    annotateIOError :: IOError -> String -> Maybe Handle -> Maybe FilePath -> IOError
+    -- sets the location, and the handle and file name if e has none
+    """
+    _rebuilt(
+        e,
+        location=location,
+        handle=_from_maybe(ioeGetHandle(e)) or _from_maybe(handle),
+        filename=_from_maybe(ioeGetFileName(e)) or _from_maybe(filename),
+    )
+
+
+def _show_ioerror(e: BaseException) -> str =
+    """IOErrors are shown as in GHC: "file: location: error type (description)"."""
+    "".join([
+        f"{name}: " if (name := _from_maybe(ioeGetFileName(e))) is not None
+        else f"{getattr(handle, 'name', handle)}: " if (handle := _from_maybe(ioeGetHandle(e))) is not None
+        else "",
+        f"{loc}: " if (loc := ioeGetLocation(e)) else "",
+        str(ioeGetErrorType(e)),
+        f" ({desc})" if (desc := _description(e)) else "",
+    ])
+
+
+# The error types and their predicates:
+
+alreadyExistsErrorType: IOErrorType = AlreadyExists()
+doesNotExistErrorType: IOErrorType = NoSuchThing()
+alreadyInUseErrorType: IOErrorType = ResourceBusy()
+fullErrorType: IOErrorType = ResourceExhausted()
+eofErrorType: IOErrorType = EOF()
+illegalOperationErrorType: IOErrorType = IllegalOperation()
+permissionErrorType: IOErrorType = PermissionDenied()
+userErrorType: IOErrorType = UserError()
+resourceVanishedErrorType: IOErrorType = ResourceVanished()
+
+isAlreadyExistsErrorType = isinstance$(?, AlreadyExists)
+isDoesNotExistErrorType = isinstance$(?, NoSuchThing)
+isAlreadyInUseErrorType = isinstance$(?, ResourceBusy)
+isFullErrorType = isinstance$(?, ResourceExhausted)
+isEOFErrorType = isinstance$(?, EOF)
+isIllegalOperationErrorType = isinstance$(?, IllegalOperation)
+isPermissionErrorType = isinstance$(?, PermissionDenied)
+isUserErrorType = isinstance$(?, UserError)
+isResourceVanishedErrorType = isinstance$(?, ResourceVanished)
+
+isAlreadyExistsError = ioeGetErrorType ..> isAlreadyExistsErrorType
+isDoesNotExistError = ioeGetErrorType ..> isDoesNotExistErrorType
+isAlreadyInUseError = ioeGetErrorType ..> isAlreadyInUseErrorType
+isFullError = ioeGetErrorType ..> isFullErrorType
+isEOFError = ioeGetErrorType ..> isEOFErrorType
+isIllegalOperation = ioeGetErrorType ..> isIllegalOperationErrorType
+isPermissionError = ioeGetErrorType ..> isPermissionErrorType
+isUserError = ioeGetErrorType ..> isUserErrorType
+isResourceVanishedError = ioeGetErrorType ..> isResourceVanishedErrorType

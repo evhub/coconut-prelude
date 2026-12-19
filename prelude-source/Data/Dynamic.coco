@@ -1,0 +1,85 @@
+"""
+Data.Dynamic: values of any type, packed with their TypeRep (see
+Data.Typeable), to be taken out again at the type they were put in at.
+
+    d = toDyn(1)
+    show(d) == "<<Integer>>"
+    fromDynamic(int, d) == Just(1) and fromDynamic(str, d) == Nothing
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing, error
+from prelude.Data.Typeable import TypeRep, typeOf, typeRep, funResultTy, _matches, _show_rep
+
+
+data Dynamic(value: T.Any, rep: TypeRep):
+    """
+    data Dynamic
+    -- shown as its type, as in GHC: <<Integer>>
+    """
+
+    def __show__(self) -> str = "<<" + _show_rep(0, self.rep) + ">>"
+
+
+def toDyn(x: T.Any) -> Dynamic =
+    """
+    toDyn :: Typeable a => a -> Dynamic
+    """
+    Dynamic(x, typeOf(x))
+
+
+def fromDynamic(tp: T.Any, d: Dynamic) -> Maybe =
+    """
+    fromDynamic :: Typeable a => Dynamic -> Maybe a
+    -- Just(the value) if d holds a tp, else Nothing
+    """
+    Just(d.value) if _matches(d.rep, typeRep(tp)) else nothing
+
+
+def fromDyn(d: Dynamic, default: T.Any) -> T.Any =
+    """
+    fromDyn :: Typeable a => Dynamic -> a -> a
+    -- d's value if it has the same type as default, else default
+    """
+    d.value if _matches(d.rep, typeOf(default)) else default
+
+
+def dynTypeRep(d: Dynamic) -> TypeRep =
+    """
+    dynTypeRep :: Dynamic -> SomeTypeRep
+    """
+    d.rep
+
+
+def dynApply(func: Dynamic, arg: Dynamic) -> Maybe =
+    """
+    dynApply :: Dynamic -> Dynamic -> Maybe Dynamic
+    -- Just(func applied to arg) if func holds a function that takes arg's
+    --  type, else Nothing
+    """
+    funResultTy(func.rep, arg.rep) |> fmap$(res => Dynamic(func.value(arg.value), res))
+
+
+def dynApp(func: Dynamic, arg: Dynamic) -> Dynamic =
+    """
+    dynApp :: Dynamic -> Dynamic -> Dynamic
+    -- dynApply, raising an error if the types don't match
+    """
+    (
+        result.x if (result := dynApply(func, arg)) `isinstance` Just
+        else error(
+            f"Type error in dynamic application.\nCan't apply function {_show_rep(0, func.rep)} to argument {_show_rep(0, arg.rep)}"
+        )
+    )
+
+
+__all__ = [
+    "Dynamic",
+    "toDyn",
+    "fromDynamic",
+    "fromDyn",
+    "dynTypeRep",
+    "dynApply",
+    "dynApp",
+]

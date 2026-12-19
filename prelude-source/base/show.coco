@@ -177,6 +177,9 @@ def showPrec(d: int, x: T.Any) -> str:
         return showLitString(x.decode("latin-1"))
     if x `isinstance` _Iterable:
         return _show_items(x, "[", "]")
+    if x `isinstance` (OSError, EOFError):
+        from prelude.base.ioerror import _show_ioerror
+        return _show_ioerror(x)
     return repr(x)
 
 

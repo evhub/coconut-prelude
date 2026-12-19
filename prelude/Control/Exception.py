@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2318f6f1
+# __coconut_hash__ = 0x5c460b6c
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/Control/Exception.coco by the Coconut compiler; edit that file rather than this one.
@@ -490,7 +490,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryJust)  #186 (line in Coconut
 def bracket(acquire: T.Any, release: _coconut.typing.Callable[[T.Any], T.Any], use: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #193 (line in Coconut source)
     """
     bracket :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
-    -- e.g. bracket(openFile(path, ReadMode), hClose, hGetContents); as in
+    -- e.g. bracket(openFile(path, ReadMode()), hClose, hGetContents); as in
     --  base, acquire and release run masked, so an exception thrown to the
     --  thread can't come between acquiring the resource and releasing it
     """  #199 (line in Coconut source)

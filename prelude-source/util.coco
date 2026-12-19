@@ -95,6 +95,19 @@ def _set_attr(obj: T.Any, name: str, val: T.Any) -> None =
     setattr(obj, name, val)
 
 
+def _union_of(cls: type) -> type? =
+    """
+    The union that cls is a variant of, if any (the class in its MRO that
+    lists the union's variants; Coconut has no public way to ask)
+    """
+    next((c for c in cls.__mro__ if "_coconut_union_variants" in c.__dict__), None)
+
+
+def _union_variants(union: type) -> T.List[type] =
+    """The data variants of a union."""
+    [c for c in union.__subclasses__() if hasattr(c, "_fields")]
+
+
 def _constructors_of(types: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...]:
     """Expand unions into their variants."""
     if len(types) == 1 and not types[0] `hasattr` "_fields":

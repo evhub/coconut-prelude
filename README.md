@@ -96,6 +96,7 @@ unIO(main)
 | `prelude.Data.Array` | Immutable arrays indexed by any `Ix` type: `listArray`, `accumArray`, `index` (`!`), `update` (`//`), `ixmap`, … |
 | `prelude.Data.Vector` (`.Mutable`) | The vector package on tuples (import it qualified): `generate`, `index`/`!?`, `update` (`//`), `slice`, `imap`, `ifoldl`, `izipWith`, `backpermute`, `accum`, `uniq`, `prescanl`/`postscanl`, …; mutable vectors in ST/IO (`read`, `write`, `swap`, `nextPermutation`, slices that share storage) with `create`, `modify`, `thaw`, and `freeze` |
 | `prelude.Data.Graph` | `buildG`, `graphFromEdges`, `dfs`, `topSort`, `scc`, `stronglyConnComp`, `reachable`, … |
+| `prelude.Data.Typeable`, `.Dynamic` | `typeOf`/`typeRep` built from values and annotations (`typeOf(Just([1]))` shows as `Maybe [Integer]`, functions as `Integer -> Integer`), `cast`, `eqT`, `funResultTy`; `toDyn`, `fromDynamic`, `fromDyn`, `dynApply`, `dynApp` |
 | `prelude.Data.Version` | `Version`, `showVersion`, and `parseVersion` (a `ReadP` parser) |
 | `prelude.Data.List.NonEmpty` | Non-empty lists |
 | `prelude.Data.Text` (`.IO`, `.Read`, `.Encoding`) | The text package's API on `str` (import it qualified): `splitOn`, `breakOn`, `strip`, `justifyLeft`, `toCaseFold`, `commonPrefixes`, …; `decimal`/`signed`/`rational` readers; `encodeUtf8`/`decodeUtf8_` |
@@ -130,6 +131,8 @@ unIO(main)
 | `prelude.Debug.Trace` | `trace`, `traceShow`, `traceShowId`, `traceM`, … |
 | `prelude.Data.Fixed` | `mod_` (`mod'`), `div_` (`div'`), `divMod_`, `showFixed` |
 | `prelude.System.IO`, `.Exit`, `.Environment` | Handles, `withFile`, `hGetLine`, `exitWith`, `getArgs`, `lookupEnv`, … |
+| `prelude.System.IO.Error` | `IOError`s as in GHC: `mkIOError`, `ioeGetErrorType`/`ioeGetFileName`/…, `annotateIOError`, `isDoesNotExistError`, `isEOFError`, `catchIOError`, `tryIOError`, and GHC's `show` format |
+| `prelude.System.Console.GetOpt` | `getOpt`/`getOpt_` with `Permute`/`RequireOrder`/`ReturnInOrder`, `NoArg`/`ReqArg`/`OptArg`, unique prefixes of long options, and `usageInfo` (output and error messages match GHC's) |
 | `prelude.System.Timeout`, `.IO.Unsafe` | `timeout`; `unsafePerformIO` |
 | `prelude.System.FilePath` | The filepath package: `</>`, `<.>`, `splitExtension`, `takeBaseName`, `splitPath`, `normalise`, `makeRelative`, … (matching its documented examples) |
 | `prelude.System.Directory` | The directory package: `createDirectoryIfMissing`, `listDirectory`, `doesFileExist`, `withCurrentDirectory`, `findExecutable`, `getPermissions`, … |
@@ -248,6 +251,6 @@ make watch    # recompile on changes
 - `reverse` returns a list (or a `str` for `str`s).
 - `show` and `read` now produce and accept Haskell syntax.
 
-Since 0.3.0: asynchronous exceptions (`throwTo`, `killThread`, `mask`, with `bracket` and friends masked as in base), the async package's `Async` handles, a `timeout` that stops the action, and more of `Data.Map`, `Data.Traversable`, `Control.Concurrent.MVar`, and `Control.Exception`.
+Since 0.3.0: asynchronous exceptions (`throwTo`, `killThread`, `mask`, with `bracket` and friends masked as in base), the async package's `Async` handles, a `timeout` that stops the action, `System.IO.Error`, `System.Console.GetOpt`, `Data.Typeable`, `Data.Dynamic`, and more of `Data.Map`, `Data.Traversable`, `Control.Concurrent.MVar`, and `Control.Exception`.
 
 New in 0.3.0: most of Haskell's `base` (see the modules table above), including `Data.Map`/`Data.Set`, monad transformers, `ReadP`, `Numeric`, `Text.Printf`, `Control.Exception`, and `Control.Concurrent`.
