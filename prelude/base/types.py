@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x26c2b3de
+# __coconut_hash__ = 0x2b3bc442
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/base/types.coco by the Coconut compiler; edit that file rather than this one.
@@ -1680,80 +1680,135 @@ class ErrorCall(Exception):  #315 (line in Coconut source)
     """  #318 (line in Coconut source)
 
 
-def error(msg: str) -> T.NoReturn:  #321 (line in Coconut source)
+class NonTermination(Exception):  #321 (line in Coconut source)
+    """
+    The exception raised when a value depends on itself (GHC's <<loop>>),
+    as when mfix's knot is forced too early.
+    """  #325 (line in Coconut source)
+    def __str__(self) -> str:  #326 (line in Coconut source)
+        return "<<loop>>"  #326 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #326 (line in Coconut source)
+
+class FixIOException(Exception):  #329 (line in Coconut source)
+    """
+    The exception raised when fixIO's result is used before the action
+    finishes.
+    """  #333 (line in Coconut source)
+    def __str__(self) -> str:  #334 (line in Coconut source)
+        return "cyclic evaluation in fixIO"  #334 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #334 (line in Coconut source)
+
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #348 (line in Coconut source)
+class _Knot():  #337 (line in Coconut source)
+    """
+    A thunk for a value that's still being computed: mfix passes one to
+    its function and ties it to the result, and forcing it before then
+    raises the exception it was made with.
+    """  #342 (line in Coconut source)
+    __slots__ = ("_value", "_exc")  #343 (line in Coconut source)
+
+    def __init__(self, exc: type=NonTermination) -> None:  #345 (line in Coconut source)
+        self._exc = exc  # NOQA (a knot is tied once, after it's made)  #346 (line in Coconut source)
+
+
+    def tie(self, value: _coconut_typevar_A_13) -> _coconut_typevar_A_13:  #348 (line in Coconut source)
+        self._value = value  # NOQA (a knot is tied once, after it's made)  #349 (line in Coconut source)
+        return value  #350 (line in Coconut source)
+
+
+    def __call__(self) -> T.Any:  #352 (line in Coconut source)
+        if not (hasattr)(self, "_value"):  #353 (line in Coconut source)
+            raise self._exc()  #354 (line in Coconut source)
+        return self._value  #355 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #357 (line in Coconut source)
+        return "<knot>"  #357 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #357 (line in Coconut source)
+
+def error(msg: str) -> T.NoReturn:  #360 (line in Coconut source)
     """
     error :: [Char] -> a
-    """  #324 (line in Coconut source)
-    raise ErrorCall(msg)  #325 (line in Coconut source)
+    """  #363 (line in Coconut source)
+    raise ErrorCall(msg)  #364 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(error)  #321 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(error)  #360 (line in Coconut source)
 
 
-def errorWithoutStackTrace(msg: str) -> T.NoReturn:  #328 (line in Coconut source)
+def errorWithoutStackTrace(msg: str) -> T.NoReturn:  #367 (line in Coconut source)
     """
     errorWithoutStackTrace :: [Char] -> a
-    """  #331 (line in Coconut source)
-    raise ErrorCall(msg) from None  #332 (line in Coconut source)
+    """  #370 (line in Coconut source)
+    raise ErrorCall(msg) from None  #371 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorWithoutStackTrace)  #328 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorWithoutStackTrace)  #367 (line in Coconut source)
 
 
-class _Undefined():  #335 (line in Coconut source)
+class _Undefined():  #374 (line in Coconut source)
     """
     undefined :: a
     -- undefined raises ErrorCall whenever it is used
-    """  #339 (line in Coconut source)
-    __slots__ = ()  #340 (line in Coconut source)
+    """  #378 (line in Coconut source)
+    __slots__ = ()  #379 (line in Coconut source)
 
-    def __repr__(self) -> str:  #342 (line in Coconut source)
-        return "undefined"  #342 (line in Coconut source)
-
-
-    def _raise(self, *args: T.Any, **kwargs: T.Any) -> T.NoReturn:  #344 (line in Coconut source)
-        raise ErrorCall("Prelude.undefined")  #345 (line in Coconut source)
+    def __repr__(self) -> str:  #381 (line in Coconut source)
+        return "undefined"  #381 (line in Coconut source)
 
 
-    __call__ = __bool__ = __eq__ = __hash__ = __iter__ = __len__ = __getitem__ = _raise  #347 (line in Coconut source)
-
-    def __getattr__(self, name: str) -> T.NoReturn:  #349 (line in Coconut source)
-        raise ErrorCall("Prelude.undefined")  #350 (line in Coconut source)
+    def _raise(self, *args: T.Any, **kwargs: T.Any) -> T.NoReturn:  #383 (line in Coconut source)
+        raise ErrorCall("Prelude.undefined")  #384 (line in Coconut source)
 
 
+    __call__ = __bool__ = __eq__ = __hash__ = __iter__ = __len__ = __getitem__ = _raise  #386 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #350 (line in Coconut source)
-
-undefined: T.Any = _Undefined()  #353 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #353 (line in Coconut source)
+    def __getattr__(self, name: str) -> T.NoReturn:  #388 (line in Coconut source)
+        raise ErrorCall("Prelude.undefined")  #389 (line in Coconut source)
 
 
-_coconut_typevar_B_12 = _coconut.typing.TypeVar("_coconut_typevar_B_12", infer_variance=True)  #356 (line in Coconut source)
 
-def seq(x: object, y: _coconut_typevar_B_12) -> _coconut_typevar_B_12:  #356 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #389 (line in Coconut source)
+
+undefined: T.Any = _Undefined()  #392 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #392 (line in Coconut source)
+
+
+_coconut_typevar_B_12 = _coconut.typing.TypeVar("_coconut_typevar_B_12", infer_variance=True)  #395 (line in Coconut source)
+
+def seq(x: object, y: _coconut_typevar_B_12) -> _coconut_typevar_B_12:  #395 (line in Coconut source)
     """
     seq :: a -> b -> b
     -- seq doesn't need to do anything, since Python is already strict
-    """  #360 (line in Coconut source)
-    return y  #361 (line in Coconut source)
+    """  #399 (line in Coconut source)
+    return y  #400 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(seq)  #356 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(seq)  #395 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #364 (line in Coconut source)
-_coconut_typevar_B_13 = _coconut.typing.TypeVar("_coconut_typevar_B_13", infer_variance=True)  #364 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #403 (line in Coconut source)
+_coconut_typevar_B_13 = _coconut.typing.TypeVar("_coconut_typevar_B_13", infer_variance=True)  #403 (line in Coconut source)
 
-@_coconut_tco  #364 (line in Coconut source)
-def cbv(func: _coconut.typing.Callable[[_coconut_typevar_A_13], _coconut_typevar_B_13], arg: _coconut_typevar_A_13) -> _coconut_typevar_B_13:  #364 (line in Coconut source)
+@_coconut_tco  #403 (line in Coconut source)
+def cbv(func: _coconut.typing.Callable[[_coconut_typevar_A_14], _coconut_typevar_B_13], arg: _coconut_typevar_A_14) -> _coconut_typevar_B_13:  #403 (line in Coconut source)
     """
     cbv :: (a -> b) -> a -> b
     cbv = ($!)
-    """  #368 (line in Coconut source)
-    return _coconut_tail_call(func, arg)  #369 (line in Coconut source)
+    """  #407 (line in Coconut source)
+    return _coconut_tail_call(func, arg)  #408 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cbv)  #364 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cbv)  #403 (line in Coconut source)
 
 
-__all__ = ["Bool", "not_", "otherwise", "Eq", "Ord", "Ordering", "LT", "EQ", "GT", "lt", "eq", "gt", "compare", "max", "min", "Maybe", "Nothing", "Just", "nothing", "maybe", "Either", "Left", "Right", "either", "Char", "String", "fst", "snd", "curry", "uncurry", "swap", "id", "dot", "apply", "until", "ErrorCall", "error", "errorWithoutStackTrace", "undefined", "seq", "cbv"]  #372 (line in Coconut source)
+__all__ = ["Bool", "not_", "otherwise", "Eq", "Ord", "Ordering", "LT", "EQ", "GT", "lt", "eq", "gt", "compare", "max", "min", "Maybe", "Nothing", "Just", "nothing", "maybe", "Either", "Left", "Right", "either", "Char", "String", "fst", "snd", "curry", "uncurry", "swap", "id", "dot", "apply", "until", "ErrorCall", "NonTermination", "FixIOException", "error", "errorWithoutStackTrace", "undefined", "seq", "cbv"]  #411 (line in Coconut source)

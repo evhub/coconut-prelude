@@ -1,0 +1,20 @@
+"""
+Control.Category: identity and composition.
+
+Only the function instance is provided: (<<<) is dot, or Coconut's <..,
+and (>>>) is andThen, or Coconut's ..>. Kleisli arrows compose with >=>
+and <=< (Control.Monad).
+"""
+
+from prelude.base.types import \id, dot  # NOQA (re-exported)
+
+
+def andThen[A, B, C](f: A -> B, g: B -> C) -> A -> C =
+    """
+    (>>>) :: Category cat => cat a b -> cat b c -> cat a c
+    -- Coconut's f ..> g
+    """
+    f ..> g
+
+
+__all__ = ["id", "dot", "andThen"]

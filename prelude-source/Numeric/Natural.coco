@@ -1,0 +1,47 @@
+"""
+Numeric.Natural: nonnegative integers of any size.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Control.Exception import Underflow
+from prelude.Data.Int import _IntBase
+
+
+class Natural(_IntBase):
+    """
+    data Natural -- a nonnegative integer of any size
+    -- a subclass of int whose arithmetic stays Natural, so a result that
+    --  would be negative (Natural(2) - 3) raises Underflow, as in GHC
+    """
+
+    def __new__(cls, x: T.SupportsInt = 0) -> T.Self:
+        n = int(x)
+        if n < 0:
+            raise Underflow()
+        return int.__new__(cls, n)
+
+    @classmethod
+    def __minBound__(cls) -> T.Self = cls(0)
+
+    @classmethod
+    def __toEnum__(cls, n: int) -> T.Self = cls(n)
+
+    def __succ__(self) -> T.Self = type(self)(int(self) + 1)
+
+    def __pred__(self) -> T.Self = type(self)(int(self) - 1)
+
+    def __invert__(self) -> T.NoReturn:
+        raise ArithmeticError("Bits.complement: Natural complement undefined")
+
+
+def minusNaturalMaybe(x: Natural, y: Natural) -> Maybe[Natural] =
+    """
+    minusNaturalMaybe :: Natural -> Natural -> Maybe Natural
+    -- x - y, or Nothing if that would be negative
+    """
+    Just(Natural(x - y)) if x >= y else nothing
+
+
+__all__ = ["Natural", "minusNaturalMaybe"]

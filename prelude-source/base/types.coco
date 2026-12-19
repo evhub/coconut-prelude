@@ -318,6 +318,45 @@ class ErrorCall(Exception):
     """
 
 
+class NonTermination(Exception):
+    """
+    The exception raised when a value depends on itself (GHC's <<loop>>),
+    as when mfix's knot is forced too early.
+    """
+    def __str__(self) -> str = "<<loop>>"
+
+
+class FixIOException(Exception):
+    """
+    The exception raised when fixIO's result is used before the action
+    finishes.
+    """
+    def __str__(self) -> str = "cyclic evaluation in fixIO"
+
+
+class _Knot:
+    """
+    A thunk for a value that's still being computed: mfix passes one to
+    its function and ties it to the result, and forcing it before then
+    raises the exception it was made with.
+    """
+    __slots__ = ("_value", "_exc")
+
+    def __init__(self, exc: type = NonTermination) -> None:
+        self._exc = exc  # NOQA (a knot is tied once, after it's made)
+
+    def tie[A](self, value: A) -> A =
+        self._value = value  # NOQA (a knot is tied once, after it's made)
+        value
+
+    def __call__(self) -> T.Any:
+        if not self `hasattr` "_value":
+            raise self._exc()
+        return self._value
+
+    def __repr__(self) -> str = "<knot>"
+
+
 def error(msg: str) -> T.NoReturn:
     """
     error :: [Char] -> a
@@ -406,6 +445,8 @@ __all__ = [
     "apply",
     "until",
     "ErrorCall",
+    "NonTermination",
+    "FixIOException",
     "error",
     "errorWithoutStackTrace",
     "undefined",

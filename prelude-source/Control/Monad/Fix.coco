@@ -1,0 +1,56 @@
+"""
+Control.Monad.Fix: monadic fixed points (MonadFix).
+
+Python is strict, so as with Data.Function.fix, the function receives a
+thunk for its own result rather than the result itself: call it (only
+from inside something lazy, like a lambda) to get the value. Forcing it
+too early raises NonTermination (FixIOException in IO).
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, rebuild
+from prelude.base.types import _Knot, nothing, Just
+from prelude.base.io import fixIO  # NOQA (re-exported)
+from prelude.Data.Function import fix  # NOQA (re-exported)
+from prelude.Data.Maybe import isJust
+
+
+def mfix(func: (() -> T.Any) -> T.Any) -> T.Any =
+    """
+    mfix :: MonadFix m => (a -> m a) -> m a
+    -- the monadic fixed point of func: a type's __mfix__(func) static
+    --  method defines it (IO, State, and Reader have one); lists tie each
+    --  element separately, functions tie a knot per argument, and other
+    --  monads (Maybe, Either, Identity, …) tie the knot to the result's
+    --  value; e.g. mfix(xs => Just(lazy_cons(1, xs))) is an infinite
+    --  stream of 1s inside a Just
+    """
+    knot = _Knot()
+    match func(knot):
+        case m if m `hasattr` "__mfix__" =
+            type(m).__mfix__(func)
+        case xs `isinstance` (list, tuple, str) =
+            def element(i: int) -> T.Any:
+                knot_i = _Knot()
+                ys = func(knot_i)
+                return Just(knot_i.tie(ys[i])) if i < len(ys) else nothing
+
+            (
+                count()
+                |> map$(element)
+                |> takewhile$(isJust)
+                |> map$(.x)
+                |> rebuild$(xs)
+            )
+        case reader `callable` =
+            def run(r: T.Any) -> T.Any:
+                knot_r = _Knot()
+                return knot_r.tie(func(knot_r)(r))
+
+            run
+        case m =
+            fmap(knot.tie, m)
+
+
+__all__ = ["mfix", "fix", "fixIO"]

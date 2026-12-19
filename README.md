@@ -97,6 +97,9 @@ unIO(main)
 | `prelude.Data.Vector` (`.Mutable`) | The vector package on tuples (import it qualified): `generate`, `index`/`!?`, `update` (`//`), `slice`, `imap`, `ifoldl`, `izipWith`, `backpermute`, `accum`, `uniq`, `prescanl`/`postscanl`, …; mutable vectors in ST/IO (`read`, `write`, `swap`, `nextPermutation`, slices that share storage) with `create`, `modify`, `thaw`, and `freeze` |
 | `prelude.Data.Graph` | `buildG`, `graphFromEdges`, `dfs`, `topSort`, `scc`, `stronglyConnComp`, `reachable`, … |
 | `prelude.Data.Typeable`, `.Dynamic` | `typeOf`/`typeRep` built from values and annotations (`typeOf(Just([1]))` shows as `Maybe [Integer]`, functions as `Integer -> Integer`), `cast`, `eqT`, `funResultTy`; `toDyn`, `fromDynamic`, `fromDyn`, `dynApply`, `dynApp` |
+| `prelude.Data.Functor.Classes` | `liftEq`, `liftCompare`, `liftShowsPrec`, `eq1`, `compare1`, `showsPrec1`, their `2` versions for Bifunctors, `showsUnaryWith`: work for any Functor, the way derived instances do |
+| `prelude.Data.Coerce` | `coerce(tp, x)`: wrap and unwrap newtypes anywhere inside tuples, lists, Maybes, Eithers, Map values, and functions (`coerce(T.List[Sum[int]], [1, 2])`) |
+| `prelude.Data.Foldable1` | Folds over non-empty structures: `foldMap1`, `fold1`, `foldrMap1`, `foldlMap1`, `intercalate1`, `head`, `last`, `toNonEmpty`, … |
 | `prelude.Data.Version` | `Version`, `showVersion`, and `parseVersion` (a `ReadP` parser) |
 | `prelude.Data.List.NonEmpty` | Non-empty lists |
 | `prelude.Data.Text` (`.IO`, `.Read`, `.Encoding`) | The text package's API on `str` (import it qualified): `splitOn`, `breakOn`, `strip`, `justifyLeft`, `toCaseFold`, `commonPrefixes`, …; `decimal`/`signed`/`rational` readers; `encodeUtf8`/`decodeUtf8_` |
@@ -105,6 +108,7 @@ unIO(main)
 | `prelude.Prettyprinter` | Wadler/Leijen pretty printing (the prettyprinter package): `group`, `nest`, `align`, `hang`, `sep`/`vsep`/`fillSep`, `list`/`tupled`, `fill`, `<+>`, annotations, and `layoutPretty` with page and ribbon widths (stack-safe) |
 | `prelude.Data.Functor.Foldable` | Recursion schemes (the recursion-schemes package): `Fix`, `ListF`, `TreeF`, `project`/`embed`, `cata`, `para`, `histo` (with `Cofree`), `ana`, `apo`, `hylo`, `refix`, `hoist`, all in constant stack space |
 | `prelude.Data.List.Split` | The split package: `splitOn`, `splitWhen`, `chunksOf`, `wordsBy`, `linesBy`, `splitPlaces`, `divvy`, and its `Splitter` combinators (`oneOf`, `dropDelims`, `keepDelimsL`, `condense`, `dropBlanks`, …) |
+| `prelude.Control.Monad.Fix`, `.Fail`, `prelude.Control.Category` | `mfix` for Maybe, Either, lists, functions, IO (`fixIO`), State, Reader, and newtypes, passing a thunk that raises `NonTermination` if forced too early; `fail`; `andThen` (`>>>`) |
 | `prelude.Control.Monad.Zip` | `mzip`, `mzipWith`, `munzip` |
 | `prelude.Control.Monad` | `when`, `unless`, `forever`, `replicateM`, `filterM`, `foldM`, `zipWithM`, `mfilter`, `liftM3`, … |
 | `prelude.Control.Monad.State`, `.Reader`, `.Writer`, `.RWS` | The standard effect monads (State, Reader, and RWS are stack-safe) |
@@ -115,7 +119,7 @@ unIO(main)
 | `prelude.Control.Monad.Logic` | Fair backtracking search (the logict package): `Logic` with `interleave`, `>>-` (fair bind), `ifte`, `once`, `lnot`, `msplit`, `observe`/`observeMany`/`observeAll`, and `delay` for recursive searches (stack-safe) |
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
 | `prelude.Control.Monad.ST`, `prelude.Data.STRef` | `runST` and local mutable references |
-| `prelude.Control.Concurrent` (`.MVar`, `.Chan`, `.Async`) | `forkIO`, `forkFinally`, `killThread`, `threadDelay`, `MVar`s, and `Chan`s on Python threads, and the async package's `async_`/`wait`/`cancel`/`withAsync`/`race`/`concurrently` (the losers and siblings are cancelled) |
+| `prelude.Control.Concurrent` (`.MVar`, `.Chan`, `.QSem`, `.QSemN`, `.Async`) | `forkIO`, `forkFinally`, `killThread`, `threadDelay`, `MVar`s, `Chan`s, and semaphores on Python threads, and the async package's `async_`/`wait`/`cancel`/`withAsync`/`race`/`concurrently` (the losers and siblings are cancelled) |
 | `prelude.Control.Concurrent.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `TMVar`, `TQueue` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
 | `prelude.Control.Concurrent.Async` | `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative (on Coconut's `thread_map`) |
 | `prelude.Control.Parallel.Strategies` | `parMap`, `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
@@ -139,6 +143,7 @@ unIO(main)
 | `prelude.System.Process` | The process package: `readProcess`, `readProcessWithExitCode`, `callProcess`, `proc`/`shell` with `CreateProcess` fields, `createProcess` pipes as Handles, `waitForProcess`, … |
 | `prelude.System.Random` | The random package: the SplitMix `StdGen` (`mkStdGen 42` and its outputs match Haskell's), `randomR`, `random`, `randomRs`/`randoms` (infinite iterators), `split`, `uniformR`, and `randomRIO`/`getStdRandom` in IO |
 | `prelude.System.CPUTime`, `.Info`, `.Mem` | `getCPUTime`; `os`, `arch`, `compilerVersion`; `performGC` |
+| `prelude.Numeric.Natural` | `Natural`, an int subclass whose arithmetic raises `Underflow` instead of going negative, and `minusNaturalMaybe` |
 | `prelude.Numeric` | `showHex`, `showFFloat`, `showEFloat`, `readHex`, `floatToDigits`, … (formatting exactly as GHC does) |
 
 Every function has a docstring with its Haskell type signature; use `help(...)`.
@@ -251,6 +256,6 @@ make watch    # recompile on changes
 - `reverse` returns a list (or a `str` for `str`s).
 - `show` and `read` now produce and accept Haskell syntax.
 
-Since 0.3.0: asynchronous exceptions (`throwTo`, `killThread`, `mask`, with `bracket` and friends masked as in base), the async package's `Async` handles, a `timeout` that stops the action, `System.IO.Error`, `System.Console.GetOpt`, `Data.Typeable`, `Data.Dynamic`, and more of `Data.Map`, `Data.Traversable`, `Control.Concurrent.MVar`, and `Control.Exception`.
+Since 0.3.0: asynchronous exceptions (`throwTo`, `killThread`, `mask`, with `bracket` and friends masked as in base), the async package's `Async` handles, a `timeout` that stops the action, `System.IO.Error`, `System.Console.GetOpt`, `Data.Typeable`, `Data.Dynamic`, `Data.Coerce`, `Data.Functor.Classes`, `Data.Foldable1`, `Control.Monad.Fix`, `Numeric.Natural`, `QSem`/`QSemN`, and more of `Data.Map`, `Data.Traversable`, `Control.Concurrent.MVar`, and `Control.Exception`.
 
 New in 0.3.0: most of Haskell's `base` (see the modules table above), including `Data.Map`/`Data.Set`, monad transformers, `ReadP`, `Numeric`, `Text.Printf`, `Control.Exception`, and `Control.Concurrent`.

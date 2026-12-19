@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x114845e3
+# __coconut_hash__ = 0x96cd929e
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/base/foldable.coco by the Coconut compiler; edit that file rather than this one.
@@ -596,84 +596,178 @@ def _snoc(xs: T.Tuple[T.Any, ...], x: T.Any) -> T.Tuple[T.Any, ...]:  #347 (line
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_snoc)  #347 (line in Coconut source)
 
 
-@_coconut_tco  #351 (line in Coconut source)
-def traverse(func: T.Any, xs: T.Any) -> T.Any:  #351 (line in Coconut source)
-    """
+if TYPE_CHECKING:  #351 (line in Coconut source)
+    @_coconut_tco  #351 (line in Coconut source)
+    def traverse(func: T.Any, xs: T.Any) -> T.Any:  #351 (line in Coconut source)
+        """
     traverse :: (Traversable t, Applicative f) => (a -> f b) -> t a -> f (t b)
     -- traverse is overridden by the __traverse__ method; by default, it
     --  traverses sequences (and the values of mappings), rebuilding the
     --  same type of container
-    """  #357 (line in Coconut source)
-    if (hasattr)(xs, "__traverse__"):  #358 (line in Coconut source)
-        return _coconut_tail_call(xs.__traverse__, func)  #359 (line in Coconut source)
-    if (isinstance)(xs, _Mapping):  #360 (line in Coconut source)
-        keys = (tuple)(xs.keys())  #361 (line in Coconut source)
-        return (fmap)(lambda vals: rebuild(xs, zip(keys, vals)), traverse(func, (tuple)(xs.values())))  #362 (line in Coconut source)
-    return ((fmap)(_coconut_partial(rebuild, xs), reduce(lambda acc, x: liftA2(_snoc, acc, func(x)), toList(xs), pure(()))))  #363 (line in Coconut source)
+    """  #351 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #351 (line in Coconut source)
+else:  #351 (line in Coconut source)
+    @_coconut_tco  #351 (line in Coconut source)
+    @_coconut_mark_as_match  #357 (line in Coconut source)
+    def traverse(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #351 (line in Coconut source)
+        """
+    traverse :: (Traversable t, Applicative f) => (a -> f b) -> t a -> f (t b)
+    -- traverse is overridden by the __traverse__ method; by default, it
+    --  traverses sequences (and the values of mappings), rebuilding the
+    --  same type of container
+    """  #351 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #351 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #351 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #351 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #351 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #351 (line in Coconut source)
+        if not _coconut_match_check_0:  #359 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #359 (line in Coconut source)
+            _coconut_match_set_name_func = _coconut_sentinel  #359 (line in Coconut source)
+            _coconut_match_set_name_xs = _coconut_sentinel  #359 (line in Coconut source)
+            if TYPE_CHECKING:  #359 (line in Coconut source)
+                func = _coconut_sentinel  #359 (line in Coconut source)
+                xs = _coconut_sentinel  #359 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("xs" in _coconut_match_kwargs)):  #359 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("func")  #359 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("xs")  #359 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_0  #359 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_match_temp_1  #359 (line in Coconut source)
+                if not _coconut_match_kwargs:  #359 (line in Coconut source)
+                    _coconut_match_check_0 = True  #359 (line in Coconut source)
+            if _coconut_match_check_0:  #359 (line in Coconut source)
+                if _coconut_match_set_name_func is not _coconut_sentinel:  #359 (line in Coconut source)
+                    func = _coconut_match_set_name_func  #359 (line in Coconut source)
+                if _coconut_match_set_name_xs is not _coconut_sentinel:  #359 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #359 (line in Coconut source)
+            if _coconut_match_check_0 and not ((hasattr)(xs, "__traverse__")):  #359 (line in Coconut source)
+                _coconut_match_check_0 = False  #359 (line in Coconut source)
+
+            if _coconut_match_check_0:  #359 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #359 (line in Coconut source)
+                        assert (hasattr)(xs, "__traverse__")  #359 (line in Coconut source)
+                    return _coconut_tail_call(xs.__traverse__, func)  #359 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #360 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #360 (line in Coconut source)
+            _coconut_match_set_name_func = _coconut_sentinel  #360 (line in Coconut source)
+            _coconut_match_set_name_xs = _coconut_sentinel  #360 (line in Coconut source)
+            if TYPE_CHECKING:  #360 (line in Coconut source)
+                func = _coconut_sentinel  #360 (line in Coconut source)
+                xs = _coconut_sentinel  #360 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("xs" in _coconut_match_kwargs)):  #360 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("func")  #360 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("xs")  #360 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_3, _Mapping):  #360 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_2  #360 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_3  #360 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #360 (line in Coconut source)
+                        _coconut_match_check_0 = True  #360 (line in Coconut source)
+            if _coconut_match_check_0:  #360 (line in Coconut source)
+                if _coconut_match_set_name_func is not _coconut_sentinel:  #360 (line in Coconut source)
+                    func = _coconut_match_set_name_func  #360 (line in Coconut source)
+                if _coconut_match_set_name_xs is not _coconut_sentinel:  #360 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #360 (line in Coconut source)
+
+            if _coconut_match_check_0:  #360 (line in Coconut source)
+
+                    keys = (tuple)(xs.keys())  #361 (line in Coconut source)
+                    return (fmap)(lambda vals: rebuild(xs, zip(keys, vals)), traverse(func, (tuple)(xs.values())))  #362 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #363 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #363 (line in Coconut source)
+            _coconut_match_set_name_func = _coconut_sentinel  #363 (line in Coconut source)
+            _coconut_match_set_name_xs = _coconut_sentinel  #363 (line in Coconut source)
+            if TYPE_CHECKING:  #363 (line in Coconut source)
+                func = _coconut_sentinel  #363 (line in Coconut source)
+                xs = _coconut_sentinel  #363 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("xs" in _coconut_match_kwargs)):  #363 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("func")  #363 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("xs")  #363 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_4  #363 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_match_temp_5  #363 (line in Coconut source)
+                if not _coconut_match_kwargs:  #363 (line in Coconut source)
+                    _coconut_match_check_0 = True  #363 (line in Coconut source)
+            if _coconut_match_check_0:  #363 (line in Coconut source)
+                if _coconut_match_set_name_func is not _coconut_sentinel:  #363 (line in Coconut source)
+                    func = _coconut_match_set_name_func  #363 (line in Coconut source)
+                if _coconut_match_set_name_xs is not _coconut_sentinel:  #363 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #363 (line in Coconut source)
+
+            if _coconut_match_check_0:  #363 (line in Coconut source)
+
+                    return (fmap)(_coconut_partial(rebuild, xs), reduce(lambda acc, x: liftA2(_snoc, acc, func(x)), toList(xs), pure(())))  #364 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverse)  #351 (line in Coconut source)
+
+        if _coconut_match_check_0 is False:  #351 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def traverse:', _coconut_match_args)  #351 (line in Coconut source)
 
 
-@_coconut_tco  #369 (line in Coconut source)
-def sequenceA(xs: T.Any) -> T.Any:  #369 (line in Coconut source)
+
+
+@_coconut_tco  #367 (line in Coconut source)
+def sequenceA(xs: T.Any) -> T.Any:  #367 (line in Coconut source)
     """
     sequenceA :: (Traversable t, Applicative f) => t (f a) -> f (t a)
-    """  #372 (line in Coconut source)
-    return _coconut_tail_call(traverse, ident, xs)  #373 (line in Coconut source)
+    """  #370 (line in Coconut source)
+    return _coconut_tail_call(traverse, ident, xs)  #371 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequenceA)  #369 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequenceA)  #367 (line in Coconut source)
 
 
-mapM = traverse  #376 (line in Coconut source)
-sequence = sequenceA  #377 (line in Coconut source)
+mapM = traverse  #374 (line in Coconut source)
+sequence = sequenceA  #375 (line in Coconut source)
 
 
-@_coconut_tco  #380 (line in Coconut source)
-def forM(xs: T.Any, func: T.Any) -> T.Any:  #380 (line in Coconut source)
+@_coconut_tco  #378 (line in Coconut source)
+def forM(xs: T.Any, func: T.Any) -> T.Any:  #378 (line in Coconut source)
     """
     import Control.Monad
     forM :: (Traversable t, Monad m) => t a -> (a -> m b) -> m (t b)
-    """  #384 (line in Coconut source)
-    return _coconut_tail_call(traverse, func, xs)  #385 (line in Coconut source)
+    """  #382 (line in Coconut source)
+    return _coconut_tail_call(traverse, func, xs)  #383 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forM)  #380 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forM)  #378 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #388 (line in Coconut source)
-_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #388 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #388 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #386 (line in Coconut source)
+_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #386 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #386 (line in Coconut source)
 
-def mapAccumL(func: _coconut.typing.Callable[[_coconut_typevar_S_0, _coconut_typevar_A_21], (_coconut.typing.Tuple[_coconut_typevar_S_0, _coconut_typevar_B_5])], init: _coconut_typevar_S_0, xs: _coconut.typing.Iterable[_coconut_typevar_A_21]) -> (_coconut.typing.Tuple[_coconut_typevar_S_0, _coconut.typing.Sequence[_coconut_typevar_B_5]]):  #388 (line in Coconut source)
+def mapAccumL(func: _coconut.typing.Callable[[_coconut_typevar_S_0, _coconut_typevar_A_21], (_coconut.typing.Tuple[_coconut_typevar_S_0, _coconut_typevar_B_5])], init: _coconut_typevar_S_0, xs: _coconut.typing.Iterable[_coconut_typevar_A_21]) -> (_coconut.typing.Tuple[_coconut_typevar_S_0, _coconut.typing.Sequence[_coconut_typevar_B_5]]):  #386 (line in Coconut source)
     """
     import Data.Traversable
     mapAccumL :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
-    """  #392 (line in Coconut source)
-    steps: T.List[T.Any] = (list)(scan(lambda acc_y, x: func(acc_y[0], x), toList(xs), (init, None)))  #393 (line in Coconut source)
-    return (steps[-1][0], (list)((map)(_coconut.operator.itemgetter((1)), steps[1:])))  #394 (line in Coconut source)
+    """  #390 (line in Coconut source)
+    steps: T.List[T.Any] = (list)(scan(lambda acc_y, x: func(acc_y[0], x), toList(xs), (init, None)))  #391 (line in Coconut source)
+    return (steps[-1][0], (list)((map)(_coconut.operator.itemgetter((1)), steps[1:])))  #392 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumL)  #388 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumL)  #386 (line in Coconut source)
 
 
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #397 (line in Coconut source)
-_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #397 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #397 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #395 (line in Coconut source)
+_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #395 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #395 (line in Coconut source)
 
-def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_S_1, _coconut_typevar_A_22], (_coconut.typing.Tuple[_coconut_typevar_S_1, _coconut_typevar_B_6])], init: _coconut_typevar_S_1, xs: _coconut.typing.Iterable[_coconut_typevar_A_22]) -> (_coconut.typing.Tuple[_coconut_typevar_S_1, _coconut.typing.Sequence[_coconut_typevar_B_6]]):  #397 (line in Coconut source)
+def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_S_1, _coconut_typevar_A_22], (_coconut.typing.Tuple[_coconut_typevar_S_1, _coconut_typevar_B_6])], init: _coconut_typevar_S_1, xs: _coconut.typing.Iterable[_coconut_typevar_A_22]) -> (_coconut.typing.Tuple[_coconut_typevar_S_1, _coconut.typing.Sequence[_coconut_typevar_B_6]]):  #395 (line in Coconut source)
     """
     import Data.Traversable
     mapAccumR :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
-    """  #401 (line in Coconut source)
-    _coconut_where_acc_0, _coconut_where_ys_0 = mapAccumL(func, init, reversed(_list(xs)))  #403 (line in Coconut source)
+    """  #399 (line in Coconut source)
+    _coconut_where_acc_0, _coconut_where_ys_0 = mapAccumL(func, init, reversed(_list(xs)))  #401 (line in Coconut source)
 
 
-    return (_coconut_where_acc_0, _coconut_where_ys_0[::-1])  #402 (line in Coconut source)
+    return (_coconut_where_acc_0, _coconut_where_ys_0[::-1])  #400 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumR)  #397 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumR)  #395 (line in Coconut source)
 
 
-__all__ = ["Foldable", "toList", "foldr", "foldl", "foldr_", "foldl_", "foldMap_", "foldr1", "foldl1", "foldMap", "fold", "null", "length", "elem", "notElem", "maximum", "minimum", "maximumBy", "minimumBy", "sum", "product", "and_", "or_", "any", "all", "concat", "concatMap", "find", "traverse_", "for_", "mapM_", "forM_", "sequenceA_", "sequence_", "asum", "msum", "foldrM", "foldlM", "Traversable", "traverse", "sequenceA", "mapM", "sequence", "forM", "mapAccumL", "mapAccumR"]  #406 (line in Coconut source)
+__all__ = ["Foldable", "toList", "foldr", "foldl", "foldr_", "foldl_", "foldMap_", "foldr1", "foldl1", "foldMap", "fold", "null", "length", "elem", "notElem", "maximum", "minimum", "maximumBy", "minimumBy", "sum", "product", "and_", "or_", "any", "all", "concat", "concatMap", "find", "traverse_", "for_", "mapM_", "forM_", "sequenceA_", "sequence_", "asum", "msum", "foldrM", "foldlM", "Traversable", "traverse", "sequenceA", "mapM", "sequence", "forM", "mapAccumL", "mapAccumR"]  #404 (line in Coconut source)

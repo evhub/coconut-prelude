@@ -54,21 +54,19 @@ ask: ReaderOp = reader(ident)
 asks = reader
 
 
-def local(func: T.Any -> T.Any, m: T.Any) -> T.Any:
+case def local:
     """
     local :: MonadReader r m => (r -> r) -> m a -> m a
     -- runs m in an environment modified by func (local is overridden by
     --  the __local__ method)
     """
-    if m `isinstance` Pure:
-        return m
-    if m `isinstance` Polymorphic:
-        return Deferred(m, local$(func))
-    if m `hasattr` "__local__":
-        return m.__local__(func)
-    if _is_function(m):
-        return func ..> m
-    raise TypeError(f"no MonadReader instance for {type(m).__name__}")
+    type(func: T.Any -> T.Any, m: T.Any) -> T.Any
+    case(_, m `isinstance` Pure) = m
+    case(func, m `isinstance` Polymorphic) = Deferred(m, local$(func))
+    case(func, m if m `hasattr` "__local__") = m.__local__(func)
+    case(func, m `_is_function`) = func ..> m
+    case(_, m):
+        raise TypeError(f"no MonadReader instance for {type(m).__name__}")
 
 
 __all__ = [

@@ -22,7 +22,7 @@ import ctypes as _ctypes
 import inspect as _inspect
 import threading as _threading
 
-from prelude.base.types import ErrorCall, Left, Right, Just  # NOQA (re-exported)
+from prelude.base.types import ErrorCall, NonTermination, FixIOException, Left, Right, Just  # NOQA (re-exported)
 from prelude.base.io import IO, asIO, unIO, \IOError, ioError, userError  # NOQA (re-exported)
 from prelude.base.classes import \fmap, bind, seqM, pure
 from prelude.Data.Either import fromExpected
@@ -31,11 +31,36 @@ from prelude.Data.Either import fromExpected
 SomeException = Exception
 IOException = OSError
 ArithException = ArithmeticError
+Overflow = OverflowError
+DivideByZero = ZeroDivisionError
 ArrayException = IndexError
 AssertionFailed = AssertionError
 StackOverflow = RecursionError
 HeapOverflow = MemoryError
 UserInterrupt = KeyboardInterrupt
+
+
+class Underflow(ArithmeticError):
+    """
+    The ArithException raised by arithmetic that goes below a type's range
+    (as when a Natural would go negative).
+    """
+    def __str__(self) -> str = "arithmetic underflow"
+
+
+class LossOfPrecision(ArithmeticError):
+    """An ArithException: loss of precision."""
+    def __str__(self) -> str = "loss of precision"
+
+
+class Denormal(ArithmeticError):
+    """An ArithException: a denormalized number."""
+    def __str__(self) -> str = "denormal"
+
+
+class RatioZeroDenominator(ZeroDivisionError):
+    """An ArithException: a Ratio with a zero denominator."""
+    def __str__(self) -> str = "Ratio has zero denominator"
 
 
 class AsyncException(BaseException):
@@ -423,6 +448,14 @@ __all__ = [
     "Handler",
     "catches",
     "ErrorCall",
+    "NonTermination",
+    "FixIOException",
+    "Overflow",
+    "Underflow",
+    "LossOfPrecision",
+    "DivideByZero",
+    "Denormal",
+    "RatioZeroDenominator",
     "IOError",
     "ioError",
     "userError",

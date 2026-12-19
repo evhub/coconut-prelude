@@ -9,7 +9,49 @@ with other ints stays in the fixed-width type.
 import typing as T
 
 
-class FixedInt(int):
+class _IntBase(int):
+    """
+    The base class of int subclasses whose arithmetic stays in the
+    subclass: every result goes through the subclass's constructor, which
+    wraps it (FixedInt) or checks it (Natural).
+    """
+    def __fromEnum__(self) -> int = int(self)
+
+    def __add__(self, other: int) -> T.Self = type(self)(int(self) + int(other))  # type: ignore[override]
+    def __radd__(self, other: int) -> T.Self = type(self)(int(other) + int(self))  # type: ignore[override]
+    def __sub__(self, other: int) -> T.Self = type(self)(int(self) - int(other))  # type: ignore[override]
+    def __rsub__(self, other: int) -> T.Self = type(self)(int(other) - int(self))  # type: ignore[override]
+    def __mul__(self, other: int) -> T.Self = type(self)(int(self) * int(other))  # type: ignore[override]
+    def __rmul__(self, other: int) -> T.Self = type(self)(int(other) * int(self))  # type: ignore[override]
+    def __floordiv__(self, other: int) -> T.Self = type(self)(int(self) // int(other))  # type: ignore[override]
+    def __rfloordiv__(self, other: int) -> T.Self = type(self)(int(other) // int(self))  # type: ignore[override]
+    def __mod__(self, other: int) -> T.Self = type(self)(int(self) % int(other))  # type: ignore[override]
+    def __rmod__(self, other: int) -> T.Self = type(self)(int(other) % int(self))  # type: ignore[override]
+    def __pow__(self, other: int) -> T.Self = type(self)(int(self) ** int(other))  # type: ignore[override]
+    def __neg__(self) -> T.Self = type(self)(-int(self))
+    def __pos__(self) -> T.Self = self
+    def __abs__(self) -> T.Self = type(self)(abs(int(self)))
+    def __invert__(self) -> T.Self = type(self)(~int(self))
+    def __and__(self, other: int) -> T.Self = type(self)(int(self) & int(other))  # type: ignore[override]
+    def __rand__(self, other: int) -> T.Self = type(self)(int(other) & int(self))  # type: ignore[override]
+    def __or__(self, other: int) -> T.Self = type(self)(int(self) | int(other))  # type: ignore[override]
+    def __ror__(self, other: int) -> T.Self = type(self)(int(other) | int(self))  # type: ignore[override]
+    def __xor__(self, other: int) -> T.Self = type(self)(int(self) ^ int(other))  # type: ignore[override]
+    def __rxor__(self, other: int) -> T.Self = type(self)(int(other) ^ int(self))  # type: ignore[override]
+    def __lshift__(self, other: int) -> T.Self = type(self)(int(self) << int(other))  # type: ignore[override]
+    def __rshift__(self, other: int) -> T.Self = type(self)(int(self) >> int(other))  # type: ignore[override]
+
+    def __divmod__(self, other: int) -> (T.Self; T.Self) =  # type: ignore[override]
+        (self // other, self % other)
+
+    def __repr__(self) -> str = f"{type(self).__name__}({int(self)})"
+
+    def __str__(self) -> str = str(int(self))
+
+    def __show__(self) -> str = str(int(self))
+
+
+class FixedInt(_IntBase):
     """
     The base class of fixed-width integers: subclasses set _bits and
     _signed. Arithmetic wraps modulo 2**_bits.
@@ -34,8 +76,6 @@ class FixedInt(int):
             raise ValueError(f"toEnum: {n} is out of range for {cls.__name__}")
         return cls(n)
 
-    def __fromEnum__(self) -> int = int(self)
-
     def __succ__(self) -> T.Self:
         if self == self.__maxBound__():
             raise OverflowError(f"succ: {type(self).__name__} maxBound")
@@ -46,38 +86,7 @@ class FixedInt(int):
             raise OverflowError(f"pred: {type(self).__name__} minBound")
         return type(self)(int(self) - 1)
 
-    def __add__(self, other: int) -> T.Self = type(self)(int(self) + int(other))  # type: ignore[override]
-    def __radd__(self, other: int) -> T.Self = type(self)(int(other) + int(self))  # type: ignore[override]
-    def __sub__(self, other: int) -> T.Self = type(self)(int(self) - int(other))  # type: ignore[override]
-    def __rsub__(self, other: int) -> T.Self = type(self)(int(other) - int(self))  # type: ignore[override]
-    def __mul__(self, other: int) -> T.Self = type(self)(int(self) * int(other))  # type: ignore[override]
-    def __rmul__(self, other: int) -> T.Self = type(self)(int(other) * int(self))  # type: ignore[override]
-    def __floordiv__(self, other: int) -> T.Self = type(self)(int(self) // int(other))  # type: ignore[override]
-    def __rfloordiv__(self, other: int) -> T.Self = type(self)(int(other) // int(self))  # type: ignore[override]
-    def __mod__(self, other: int) -> T.Self = type(self)(int(self) % int(other))  # type: ignore[override]
-    def __rmod__(self, other: int) -> T.Self = type(self)(int(other) % int(self))  # type: ignore[override]
     def __pow__(self, other: int) -> T.Self = type(self)(pow(int(self), int(other), 1 << self._bits))  # type: ignore[override]
-    def __neg__(self) -> T.Self = type(self)(-int(self))
-    def __pos__(self) -> T.Self = self
-    def __abs__(self) -> T.Self = type(self)(abs(int(self)))
-    def __invert__(self) -> T.Self = type(self)(~int(self))
-    def __and__(self, other: int) -> T.Self = type(self)(int(self) & int(other))  # type: ignore[override]
-    def __rand__(self, other: int) -> T.Self = type(self)(int(other) & int(self))  # type: ignore[override]
-    def __or__(self, other: int) -> T.Self = type(self)(int(self) | int(other))  # type: ignore[override]
-    def __ror__(self, other: int) -> T.Self = type(self)(int(other) | int(self))  # type: ignore[override]
-    def __xor__(self, other: int) -> T.Self = type(self)(int(self) ^ int(other))  # type: ignore[override]
-    def __rxor__(self, other: int) -> T.Self = type(self)(int(other) ^ int(self))  # type: ignore[override]
-    def __lshift__(self, other: int) -> T.Self = type(self)(int(self) << int(other))  # type: ignore[override]
-    def __rshift__(self, other: int) -> T.Self = type(self)(int(self) >> int(other))  # type: ignore[override]
-
-    def __divmod__(self, other: int) -> (T.Self; T.Self) =  # type: ignore[override]
-        (self // other, self % other)
-
-    def __repr__(self) -> str = f"{type(self).__name__}({int(self)})"
-
-    def __str__(self) -> str = str(int(self))
-
-    def __show__(self) -> str = str(int(self))
 
     def __bitSize__(self) -> int = self._bits
 

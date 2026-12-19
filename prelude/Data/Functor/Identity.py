@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9453eec2
+# __coconut_hash__ = 0x15c76619
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../../prelude-source/Data/Functor/Identity.coco by the Coconut compiler; edit that file rather than this one.
@@ -84,7 +84,19 @@ from prelude.base.newtype import Newtype  #5 (line in Coconut source)
 from prelude.util import deriving  #6 (line in Coconut source)
 
 
-class Identity(_coconut.collections.namedtuple("Identity", ('runIdentity',)), Newtype):  #9 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #9 (line in Coconut source)
+if TYPE_CHECKING:  #9 (line in Coconut source)
+    class _coconut_data_fields_Identity(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #9 (line in Coconut source)
+        __match_args__ = ('runIdentity',)  #9 (line in Coconut source)
+        def __new__(cls, runIdentity: '_coconut_typevar_A_0'):  #9 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #9 (line in Coconut source)
+        @_coconut.property  #9 (line in Coconut source)
+        def runIdentity(self) -> '_coconut_typevar_A_0':  #9 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #9 (line in Coconut source)
+else:  #9 (line in Coconut source)
+    class _coconut_data_fields_Identity(_coconut.typing.NamedTuple("Identity", [("runIdentity", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #9 (line in Coconut source)
+        __slots__ = ()  #9 (line in Coconut source)
+class Identity(_coconut_data_fields_Identity[_coconut_typevar_A_0], Newtype, _coconut.typing.Generic[_coconut_typevar_A_0]):  #9 (line in Coconut source)
     """
     newtype Identity a = Identity {runIdentity :: a}
     """  #12 (line in Coconut source)
@@ -109,7 +121,7 @@ class Identity(_coconut.collections.namedtuple("Identity", ('runIdentity',)), Ne
         __reduce__ = _coconut_data_reduce  #9 (line in Coconut source)
 
     @_coconut_tco  #14 (line in Coconut source)
-    def __mappend__(self, other: Identity) -> Identity:  #14 (line in Coconut source)
+    def __mappend__(self, other: Identity[_coconut_typevar_A_0]) -> Identity[_coconut_typevar_A_0]:  #14 (line in Coconut source)
         from prelude.base.classes import mappend  #15 (line in Coconut source)
         return _coconut_tail_call(Identity, mappend(self.runIdentity, other.runIdentity))  #16 (line in Coconut source)
 

@@ -1,0 +1,180 @@
+"""
+Data.Functor.Classes: equality, ordering, and showing lifted to the
+elements of a Functor (Eq1, Ord1, Show1) or Bifunctor (Eq2, Ord2, Show2).
+
+They work for any Functor (or Bifunctor) with Eq, Ord, or Show, the way
+GHC's derived instances do: each element is wrapped in a value that
+compares (or shows) itself with the given function, and the wrapped
+structures are then compared (or shown) as usual.
+"""
+
+import typing as T
+
+from prelude.base.types import Ordering, lt, eq, gt, compare
+from prelude.base.classes import \fmap
+from prelude.base.show import ShowS, showsPrec, showList, showParen, showString, showChar
+from prelude.Data.Bifunctor import bimap
+
+
+data _EqSide(rel: (T.Any, T.Any) -> bool, x: T.Any, left: bool):
+    """An element of one side of liftEq, equal to the other side's when rel says so."""
+
+    def __eq__(self, other: object) -> bool =
+        bool(self.rel(self.x, other.x) if self.left else self.rel(other.x, self.x))  # type: ignore
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = 0
+
+
+data _OrdSide(cmp: (T.Any, T.Any) -> Ordering, x: T.Any, left: bool):
+    """An element of one side of liftCompare, ordered against the other side's by cmp."""
+
+    def _order(self, other: _OrdSide) -> Ordering =
+        self.cmp(self.x, other.x) if self.left else self.cmp(other.x, self.x)
+
+    def __eq__(self, other: object) -> bool = self._order(other) == eq  # type: ignore
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __lt__(self, other: _OrdSide) -> bool = self._order(other) == (lt if self.left else gt)  # type: ignore[override]
+
+    def __gt__(self, other: _OrdSide) -> bool = self._order(other) == (gt if self.left else lt)  # type: ignore[override]
+
+    def __le__(self, other: _OrdSide) -> bool = not self > other  # type: ignore[override]
+
+    def __ge__(self, other: _OrdSide) -> bool = not self < other  # type: ignore[override]
+
+    def __hash__(self) -> int = 0
+
+
+data _ShowSide(sp: (int, T.Any) -> ShowS, x: T.Any):
+    """An element of liftShowsPrec, shown by sp."""
+    def __showsPrec__(self, d: int) -> ShowS = self.sp(d, self.x)
+
+
+def liftEq[A, B](rel: (A, B) -> bool, xs: T.Any, ys: T.Any) -> bool =
+    """
+    liftEq :: Eq1 f => (a -> b -> Bool) -> f a -> f b -> Bool
+    """
+    fmap(_EqSide$(rel, ?, True), xs) == fmap(_EqSide$(rel, ?, False), ys)
+
+
+def liftCompare[A, B](cmp: (A, B) -> Ordering, xs: T.Any, ys: T.Any) -> Ordering =
+    """
+    liftCompare :: Ord1 f => (a -> b -> Ordering) -> f a -> f b -> Ordering
+    """
+    compare(fmap(_OrdSide$(cmp, ?, True), xs), fmap(_OrdSide$(cmp, ?, False), ys))
+
+
+case def liftShowsPrec[A]:
+    """
+    liftShowsPrec :: Show1 f => (Int -> a -> ShowS) -> ([a] -> ShowS) -> Int -> f a -> ShowS
+    -- a list is shown with the given showList, anything else by showing
+    --  its elements with the given showsPrec
+    """
+    type(sp: (int, A) -> ShowS, sl: A[] -> ShowS, d: int, xs: T.Any) -> ShowS
+    case(_, sl, _, xs `isinstance` (list, str)) = sl(xs)
+    case(sp, _, d, xs) = showsPrec(d, fmap(_ShowSide$(sp), xs))
+
+
+def liftEq2[A, B, C, D](rel1: (A, B) -> bool, rel2: (C, D) -> bool, x: T.Any, y: T.Any) -> bool =
+    """
+    liftEq2 :: Eq2 f => (a -> b -> Bool) -> (c -> d -> Bool) -> f a c -> f b d -> Bool
+    """
+    bimap(_EqSide$(rel1, ?, True), _EqSide$(rel2, ?, True), x) == bimap(
+        _EqSide$(rel1, ?, False), _EqSide$(rel2, ?, False), y
+    )
+
+
+def liftCompare2[A, B, C, D](cmp1: (A, B) -> Ordering, cmp2: (C, D) -> Ordering, x: T.Any, y: T.Any) -> Ordering =
+    """
+    liftCompare2 :: Ord2 f => (a -> b -> Ordering) -> (c -> d -> Ordering) -> f a c -> f b d -> Ordering
+    """
+    compare(
+        bimap(_OrdSide$(cmp1, ?, True), _OrdSide$(cmp2, ?, True), x),
+        bimap(_OrdSide$(cmp1, ?, False), _OrdSide$(cmp2, ?, False), y),
+    )
+
+
+def liftShowsPrec2[A, B](sp1: (int, A) -> ShowS, sp2: (int, B) -> ShowS, d: int, x: T.Any) -> ShowS =
+    """
+    liftShowsPrec2 :: Show2 f => (Int -> a -> ShowS) -> … -> (Int -> b -> ShowS) -> … -> Int -> f a b -> ShowS
+    -- (without the showList arguments, which only lists need)
+    """
+    showsPrec(d, bimap(_ShowSide$(sp1), _ShowSide$(sp2), x))
+
+
+def eq1(xs: T.Any, ys: T.Any) -> bool =
+    """
+    eq1 :: (Eq1 f, Eq a) => f a -> f a -> Bool
+    """
+    liftEq((==), xs, ys)
+
+
+def compare1(xs: T.Any, ys: T.Any) -> Ordering =
+    """
+    compare1 :: (Ord1 f, Ord a) => f a -> f a -> Ordering
+    """
+    liftCompare(compare, xs, ys)
+
+
+def showsPrec1(d: int, xs: T.Any) -> ShowS =
+    """
+    showsPrec1 :: (Show1 f, Show a) => Int -> f a -> ShowS
+    """
+    liftShowsPrec(showsPrec, showList, d, xs)
+
+
+def eq2(x: T.Any, y: T.Any) -> bool =
+    """
+    eq2 :: (Eq2 f, Eq a, Eq b) => f a b -> f a b -> Bool
+    """
+    liftEq2((==), (==), x, y)
+
+
+def compare2(x: T.Any, y: T.Any) -> Ordering =
+    """
+    compare2 :: (Ord2 f, Ord a, Ord b) => f a b -> f a b -> Ordering
+    """
+    liftCompare2(compare, compare, x, y)
+
+
+def showsPrec2(d: int, x: T.Any) -> ShowS =
+    """
+    showsPrec2 :: (Show2 f, Show a, Show b) => Int -> f a b -> ShowS
+    """
+    liftShowsPrec2(showsPrec, showsPrec, d, x)
+
+
+def showsUnaryWith[A](sp: (int, A) -> ShowS, name: str, d: int, x: A) -> ShowS =
+    """
+    showsUnaryWith :: (Int -> a -> ShowS) -> String -> Int -> a -> ShowS
+    -- e.g. showsUnaryWith(showsPrec, "Just", 11, 3)("") == "(Just 3)"
+    """
+    showParen(d > 10, showString(name) .. showChar(" ") .. sp(11, x))
+
+
+def showsBinaryWith[A, B](sp1: (int, A) -> ShowS, sp2: (int, B) -> ShowS, name: str, d: int, x: A, y: B) -> ShowS =
+    """
+    showsBinaryWith :: (Int -> a -> ShowS) -> (Int -> b -> ShowS) -> String -> Int -> a -> b -> ShowS
+    """
+    showParen(d > 10, showString(name) .. showChar(" ") .. sp1(11, x) .. showChar(" ") .. sp2(11, y))
+
+
+__all__ = [
+    "liftEq",
+    "liftCompare",
+    "liftShowsPrec",
+    "liftEq2",
+    "liftCompare2",
+    "liftShowsPrec2",
+    "eq1",
+    "compare1",
+    "showsPrec1",
+    "eq2",
+    "compare2",
+    "showsPrec2",
+    "showsUnaryWith",
+    "showsBinaryWith",
+]

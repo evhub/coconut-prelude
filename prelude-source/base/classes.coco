@@ -81,18 +81,20 @@ def _rebuild_string(cls: type, items: T.Tuple[T.Any, ...]) -> T.Any:
     return list(items)
 
 
-def rebuild(example: T.Any, items: T.Any$[]) -> T.Any:
+def _is_subtype(example: T.Any, classes: type | T.Tuple[type, ...]) -> bool =
+    _type_of(example) `issubclass` classes
+
+
+case def rebuild:
     """Build a container like example (an instance or a type) holding items."""
-    cls = _type_of(example)
-    if issubclass(cls, (str, bytes, bytearray)):
-        return _rebuild_string(cls, tuple(items))
-    if issubclass(cls, range):
-        return list(items)
-    if issubclass(cls, _Mapping):
-        return cls(items)  # type: ignore
-    if issubclass(cls, _Iterator) or not issubclass(cls, _Iterable):
-        return iter(tuple(items))
-    return makedata(cls, *items, fallback_to_init=True)
+    type(example: T.Any, items: T.Any$[]) -> T.Any
+    case(example, items if _is_subtype(example, (str, bytes, bytearray))) = _rebuild_string(
+        _type_of(example), tuple(items)
+    )
+    case(example, items if _is_subtype(example, range)) = list(items)
+    case(example, items if _is_subtype(example, _Mapping)) = _type_of(example)(items)  # type: ignore
+    case(example, items if _is_subtype(example, _Iterator) or not _is_subtype(example, _Iterable)) = iter(tuple(items))
+    case(example, items) = makedata(_type_of(example), *items, fallback_to_init=True)
 
 
 def _no_instance(cls_name: str, example: T.Any) -> T.NoReturn:
@@ -111,51 +113,51 @@ def is_expected(x: T.Any) -> bool =
     )
 
 
-def pure_as(x: T.Any, example: T.Any) -> T.Any:
+def _function_value(example: T.Any) -> bool =
+    """Whether example is a function (rather than a type), for the function instances."""
+    _is_function(example) and not example `isinstance` type
+
+
+def _iterable_like(example: T.Any) -> bool =
+    """Whether example is an iterable or an iterable type, for the list instances."""
+    example `isinstance` _Iterable or _is_subtype(example, _Iterable)
+
+
+case def pure_as:
     """Implementation of pure(x) at the type of example."""
-    if example `hasattr` "__pure__":
-        return example.__pure__(x)
-    if is_expected(example):
-        return type(example)(x)
-    if example is Expected:
-        return Expected(x)
-    if _is_function(example) and not example `isinstance` type:
-        return const(x)
-    if example `isinstance` _Iterable or _type_of(example) `issubclass` _Iterable:
-        return rebuild(example, (x,))
-    _no_instance("Applicative", example)
+    type(x: T.Any, example: T.Any) -> T.Any
+    case(x, example if example `hasattr` "__pure__") = example.__pure__(x)
+    case(x, example `is_expected`) = type(example)(x)
+    case(x, example if example is Expected) = Expected(x)
+    case(x, example `_function_value`) = const(x)
+    case(x, example `_iterable_like`) = rebuild(example, (x,))
+    case(_, example) = _no_instance("Applicative", example)
 
 
-def fail_as(msg: str, example: T.Any) -> T.Any:
+case def fail_as:
     """Implementation of fail(msg) at the type of example."""
-    if example `hasattr` "__fail__":
-        return example.__fail__(msg)
-    if is_expected(example):
-        return type(example)(error=ValueError(msg))
-    if example is Expected:
-        return Expected(error=ValueError(msg))
-    if example `isinstance` _Iterable or _type_of(example) `issubclass` _Iterable:
-        return rebuild(example, ())
-    raise ValueError(msg)
+    type(msg: str, example: T.Any) -> T.Any
+    case(msg, example if example `hasattr` "__fail__") = example.__fail__(msg)
+    case(msg, example `is_expected`) = type(example)(error=ValueError(msg))
+    case(msg, example if example is Expected) = Expected(error=ValueError(msg))
+    case(_, example `_iterable_like`) = rebuild(example, ())
+    case(msg, _):
+        raise ValueError(msg)
 
 
-def mempty_as(example: T.Any) -> T.Any:
+case def mempty_as:
     """Implementation of mempty at the type of example."""
-    if example `hasattr` "__mempty__":
-        return example.__mempty__()
-    if example is None or example is type(None):
-        return None
-    if _is_plain_tuple(example) and not example `isinstance` type:
-        return tuple(mempty_as(x) for x in example)
-    if _is_function(example) and not example `isinstance` type:
-        return const(mempty)
-    if issubclass(_type_of(example), (bool, int, float, complex)):
+    type(example: T.Any) -> T.Any
+    case(example if example `hasattr` "__mempty__") = example.__mempty__()
+    case(example if example is None or example is type(None)) = None
+    case(example if _is_plain_tuple(example) and not example `isinstance` type) = tuple(mempty_as(x) for x in example)
+    case(example `_function_value`) = const(mempty)
+    case(example if _is_subtype(example, (bool, int, float, complex))):
         raise TypeError(
             "numbers have multiple Monoid instances; use Sum, Product, Min, Max, Any, or All from prelude.Data.Monoid"
         )
-    if example `isinstance` _Iterable or _type_of(example) `issubclass` _Iterable:
-        return rebuild(example, ())
-    _no_instance("Monoid", example)
+    case(example `_iterable_like`) = rebuild(example, ())
+    case(example) = _no_instance("Monoid", example)
 
 
 def empty_as(example: T.Any) -> T.Any:
@@ -592,41 +594,28 @@ def liftM2[A, B, C](func: (A, B) -> C, m1: T.Any, m2: T.Any) -> T.Any =
 # Semigroup and Monoid:
 
 
-def _mappend(x: T.Any, y: T.Any) -> T.Any:
-    if x `isinstance` Mempty:
-        return y
-    if y `isinstance` Mempty:
-        return x
-    rx = x `asTypeOf` y
-    ry = y `asTypeOf` rx
-    if rx `hasattr` "__mappend__":
-        return rx.__mappend__(ry)
-    if rx is None:
-        return None
-    if _is_plain_tuple(rx):
-        if len(rx) != len(ry):
-            raise TypeError("mappend: tuples must have the same length")
-        return tuple(_mappend(a, b) for a, b in zip(rx, ry))
-    if rx `isinstance` (bool, int, float, complex):
+case def _mappend:
+    """mappend on two values of the same type (once placeholders are resolved)."""
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x, y if x `hasattr` "__mappend__") = x.__mappend__(y)
+    case(None, _) = None
+    case(x `_is_plain_tuple`, y if len(x) == len(y)) = tuple(mappend(a, b) for a, b in zip(x, y))
+    case(_ `_is_plain_tuple`, _):
+        raise TypeError("mappend: tuples must have the same length")
+    case(_ `isinstance` (bool, int, float, complex), _):
         raise TypeError(
             "numbers have multiple Semigroup instances; use Sum, Product, Min, Max, Any, or All from prelude.Data.Monoid"
         )
-    if rx `isinstance` (str, bytes, list):
-        return rx + ry
-    if rx `isinstance` (set, frozenset):
-        return rx | ry
-    if rx `isinstance` _Mapping:
-        return rebuild(rx, (|ry.items(), rx.items()|) |> flatten)
-    if _is_function(rx):
-        return (*args, **kwargs) => _mappend(rx(*args, **kwargs), ry(*args, **kwargs))
-    if rx `isinstance` _Iterator:
-        return rx :: ry
-    if rx `isinstance` _Iterable:
-        return rebuild(rx, rx :: ry)
-    _no_instance("Semigroup", rx)
+    case(x `isinstance` (str, bytes, list), y) = x + y
+    case(x `isinstance` (set, frozenset), y) = x | y
+    case(x `isinstance` _Mapping, y) = rebuild(x, (|y.items(), x.items()|) |> flatten)
+    case(f `_is_function`, g) = (*args, **kwargs) => mappend(f(*args, **kwargs), g(*args, **kwargs))
+    case(x `isinstance` _Iterator, y) = x :: y
+    case(x `isinstance` _Iterable, y) = rebuild(x, x :: y)
+    case(x, _) = _no_instance("Semigroup", x)
 
 
-def mappend[A](x: A, y: A) -> A =
+case def mappend[A]:
     """
     mappend :: Semigroup a => a -> a -> a
     mappend = (<>)
@@ -635,7 +624,10 @@ def mappend[A](x: A, y: A) -> A =
     --  sequences, union for sets, left-biased union for mappings,
     --  componentwise for tuples, and pointwise for functions
     """
-    _mappend(x, y)
+    type(x: A, y: A) -> A
+    case(Mempty(), y) = y
+    case(x, Mempty()) = x
+    case(x, y) = (x `asTypeOf` y) |> rx => _mappend(rx, y `asTypeOf` rx)
 
 
 def mconcat[A](xs: A$[]) -> A =
@@ -664,30 +656,28 @@ def stimes[A](n: int, x: A) -> A:
 # Alternative and MonadPlus:
 
 
-def alt(x: T.Any, y: T.Any) -> T.Any:
+case def _alt:
+    """alt on two values of the same type (once placeholders are resolved)."""
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x, y if x `hasattr` "__alt__") = x.__alt__(y)
+    case(_ `isinstance` (Fail, Empty), y) = y
+    case(x `isinstance` (str, bytes, list, tuple), y) = x + y
+    case(x `isinstance` _Iterator, y) = x :: y
+    case(x `isinstance` _Iterable, y) = rebuild(x, x :: y)
+    case(x, _) = _no_instance("Alternative", x)
+
+
+case def alt:
     """
     alt :: Alternative f => f a -> f a -> f a
     alt = (<|>)
     -- alt is overridden by the __alt__ method (and empty by the
     --  __empty__ method); the default instance is concatenation
     """
-    if x `isinstance` Empty:
-        return y
-    if y `isinstance` Empty:
-        return x
-    rx = x `asTypeOf` y
-    ry = y `asTypeOf` rx
-    if rx `hasattr` "__alt__":
-        return rx.__alt__(ry)
-    if rx `isinstance` (Fail, Empty):
-        return ry
-    if rx `isinstance` (str, bytes, list, tuple):
-        return rx + ry
-    if rx `isinstance` _Iterator:
-        return rx :: ry
-    if rx `isinstance` _Iterable:
-        return rebuild(rx, rx :: ry)
-    _no_instance("Alternative", rx)
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(Empty(), y) = y
+    case(x, Empty()) = x
+    case(x, y) = (x `asTypeOf` y) |> rx => _alt(rx, y `asTypeOf` rx)
 
 
 mplus = alt

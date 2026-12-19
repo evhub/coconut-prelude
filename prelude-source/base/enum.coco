@@ -48,88 +48,82 @@ INT_MIN_BOUND: int = -2**63
 INT_MAX_BOUND: int = 2**63 - 1
 
 
-def minBound(x: T.Any) -> T.Any:
+def _is_subtype(x: T.Any, classes: type | T.Tuple[type, ...]) -> bool =
+    _type_of(x) `issubclass` classes
+
+
+def _is_unit(x: T.Any) -> bool =
+    x is None or x is type(None)
+
+
+def _tuple_value(x: T.Any) -> bool =
+    type(x) is tuple
+
+
+case def minBound:
     """
     minBound :: Bounded a => a
     -- minBound(T) or minBound(x) gives the minimum value of the type T or of
     --  the type of x; overridden by the __minBound__ static method
     """
-    if x `hasattr` "__minBound__":
-        return x.__minBound__()
-    cls = _type_of(x)
-    if cls `issubclass` bool:
-        return False
-    if cls `issubclass` int:
-        return INT_MIN_BOUND
-    if cls `issubclass` str:
-        return "\x00"
-    if x is None or cls is type(None):
-        return None
-    if cls is tuple and not x `isinstance` type:
-        return tuple(minBound(y) for y in x)
-    raise TypeError("no Bounded instance for " + repr(cls))
+    type(x: T.Any) -> T.Any
+    case(x if x `hasattr` "__minBound__") = x.__minBound__()
+    case(x if _is_subtype(x, bool)) = False
+    case(x if _is_subtype(x, int)) = INT_MIN_BOUND
+    case(x if _is_subtype(x, str)) = "\x00"
+    case(x `_is_unit`) = None
+    case(x `_tuple_value`) = tuple(minBound(y) for y in x)
+    case(x):
+        raise TypeError("no Bounded instance for " + repr(_type_of(x)))
 
 
-def maxBound(x: T.Any) -> T.Any:
+case def maxBound:
     """
     maxBound :: Bounded a => a
     -- maxBound(T) or maxBound(x) gives the maximum value of the type T or of
     --  the type of x; overridden by the __maxBound__ static method
     """
-    if x `hasattr` "__maxBound__":
-        return x.__maxBound__()
-    cls = _type_of(x)
-    if cls `issubclass` bool:
-        return True
-    if cls `issubclass` int:
-        return INT_MAX_BOUND
-    if cls `issubclass` str:
-        return "\U0010ffff"
-    if x is None or cls is type(None):
-        return None
-    if cls is tuple and not x `isinstance` type:
-        return tuple(maxBound(y) for y in x)
-    raise TypeError("no Bounded instance for " + repr(cls))
+    type(x: T.Any) -> T.Any
+    case(x if x `hasattr` "__maxBound__") = x.__maxBound__()
+    case(x if _is_subtype(x, bool)) = True
+    case(x if _is_subtype(x, int)) = INT_MAX_BOUND
+    case(x if _is_subtype(x, str)) = "\U0010ffff"
+    case(x `_is_unit`) = None
+    case(x `_tuple_value`) = tuple(maxBound(y) for y in x)
+    case(x):
+        raise TypeError("no Bounded instance for " + repr(_type_of(x)))
 
 
 # Enum:
 
 
-def fromEnum(x: T.Any) -> int:
+case def fromEnum:
     """
     fromEnum :: Enum a => a -> Int
     -- overridden by the __fromEnum__ method
     """
-    if x `hasattr` "__fromEnum__":
-        return x.__fromEnum__()
-    if x `isinstance` str:
-        return ord(x)
-    if x is None or x == ():
-        return 0
-    return int(x)
+    type(x: T.Any) -> int
+    case(x if x `hasattr` "__fromEnum__") = x.__fromEnum__()
+    case(x `isinstance` str) = ord(x)
+    case(x if x is None or x == ()) = 0
+    case(x) = int(x)
 
 
-def toEnum(n: int, typ: T.Any = int) -> T.Any:
+case def toEnum:
     """
     toEnum :: Enum a => Int -> a
     -- toEnum(n, T) converts n to the type T, which defaults to int
     --  (e.g. toEnum(1, Ordering) == eq); overridden by the __toEnum__
     --  static method
     """
-    if typ `hasattr` "__toEnum__":
-        return typ.__toEnum__(n)
-    cls = _type_of(typ)
-    if cls `issubclass` bool:
-        if n not in (0, 1):
-            raise ValueError("toEnum: bad argument " + repr(n) + " for Bool")
-        return bool(n)
-    if cls `issubclass` str:
-        return chr(n)
-    if typ is None or cls is type(None):
-        if n != 0:
-            raise ValueError("toEnum: bad argument " + repr(n) + " for ()")
-        return None
-    return cls(n)
+    type(n: int, typ: T.Any = int) -> T.Any
+    case(n, typ=int if typ `hasattr` "__toEnum__") = typ.__toEnum__(n)
+    case(n, typ=int if _is_subtype(typ, bool) and n in (0, 1)) = bool(n)
+    case(n, typ=int if _is_subtype(typ, str)) = chr(n)
+    case(0, typ=int if _is_unit(typ)) = None
+    case(n, typ=int if _is_subtype(typ, bool) or _is_unit(typ)):
+        raise ValueError("toEnum: bad argument " + repr(n) + " for " + ("Bool" if _is_subtype(typ, bool) else "()"))
+    case(n, typ=int) = _type_of(typ)(n)
 
 
 def _is_derived(x: T.Any) -> bool =
@@ -146,32 +140,32 @@ def _to_enum_like(x: T.Any) -> int -> T.Any =
     toEnum$(?, type(x))
 
 
-def succ[A](x: A) -> A:
+def _is_number(x: T.Any) -> bool =
+    x `isinstance` (int, float, _Fraction) and not x `isinstance` bool
+
+
+case def succ[A]:
     """
     succ :: Enum a => a -> a
     """
-    if x `hasattr` "__succ__":
-        return x.__succ__()  # type: ignore
-    if x `isinstance` (int, float, _Fraction) and not x `isinstance` bool:
-        return x + 1  # type: ignore
-    bounds = _bounds(x)
-    if bounds is not None and fromEnum(x) >= bounds[1]:
+    type(x: A) -> A
+    case(x if x `hasattr` "__succ__") = x.__succ__()  # type: ignore
+    case(x `_is_number`) = x + 1  # type: ignore
+    case(x if _bounds(x) is not None and fromEnum(x) >= _bounds(x)[1]):  # type: ignore
         raise ValueError("succ: bad argument " + repr(x))
-    return _to_enum_like(x)(fromEnum(x) + 1)
+    case(x) = _to_enum_like(x)(fromEnum(x) + 1)
 
 
-def pred[A](x: A) -> A:
+case def pred[A]:
     """
     pred :: Enum a => a -> a
     """
-    if x `hasattr` "__pred__":
-        return x.__pred__()  # type: ignore
-    if x `isinstance` (int, float, _Fraction) and not x `isinstance` bool:
-        return x - 1  # type: ignore
-    bounds = _bounds(x)
-    if bounds is not None and fromEnum(x) <= bounds[0]:
+    type(x: A) -> A
+    case(x if x `hasattr` "__pred__") = x.__pred__()  # type: ignore
+    case(x `_is_number`) = x - 1  # type: ignore
+    case(x if _bounds(x) is not None and fromEnum(x) <= _bounds(x)[0]):  # type: ignore
         raise ValueError("pred: bad argument " + repr(x))
-    return _to_enum_like(x)(fromEnum(x) - 1)
+    case(x) = _to_enum_like(x)(fromEnum(x) - 1)
 
 
 def _as_string_if_char(x: T.Any, xs: T.Any$[]) -> T.Any =

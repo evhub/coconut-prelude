@@ -1,0 +1,11 @@
+"""
+Control.Monad.Fail: monads that can fail with a message (MonadFail).
+
+A type is a MonadFail by defining a __fail__(msg) static method; fail
+also works for lists, Maybe, Either, Expected, and IO.
+"""
+
+from prelude.base.classes import fail  # NOQA (re-exported)
+
+
+__all__ = ["fail"]

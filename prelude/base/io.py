@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2184b93a
+# __coconut_hash__ = 0x1fb8d4d9
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/base/io.coco by the Coconut compiler; edit that file rather than this one.
@@ -99,119 +99,141 @@ from prelude.base.trampoline import drive  #15 (line in Coconut source)
 from prelude.base.show import show  #16 (line in Coconut source)
 from prelude.base.read import read  #17 (line in Coconut source)
 from prelude.base.ioerror import _UserIOError  #18 (line in Coconut source)
+from prelude.base.types import _Knot  #19 (line in Coconut source)
+from prelude.base.types import FixIOException  #19 (line in Coconut source)
 
 
-class IO(_coconut.collections.namedtuple("IO", ('io_func',))):  #21 (line in Coconut source)
+class IO(_coconut.collections.namedtuple("IO", ('io_func',))):  #22 (line in Coconut source)
     """
     newtype IO a
     -- IO(func) is the IO action that, when run, calls func() and returns its
     --  result; nothing happens until an IO action is run with unIO (or
     --  returned from a function decorated with @runIO); IO is a Monad,
     --  MonadFail, Semigroup, and Monoid, and runs in constant stack space
-    """  #28 (line in Coconut source)
-    __slots__ = ()  #21 (line in Coconut source)
-    _coconut_is_data = True  #21 (line in Coconut source)
-    __match_args__ = ('io_func',)  #21 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
-    def __eq__(self, other):  #21 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
-    def __hash__(self):  #21 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
-    if not TYPE_CHECKING:  #21 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (io_func,) = _coconut.data_field_getters(1)  #21 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
+    """  #29 (line in Coconut source)
+    __slots__ = ()  #22 (line in Coconut source)
+    _coconut_is_data = True  #22 (line in Coconut source)
+    __match_args__ = ('io_func',)  #22 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
+    def __eq__(self, other):  #22 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+    def __hash__(self):  #22 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
+    if not TYPE_CHECKING:  #22 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (io_func,) = _coconut.data_field_getters(1)  #22 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
 
-    @staticmethod  #29 (line in Coconut source)
-    @_coconut_tco  #30 (line in Coconut source)
-    def __pure__(x: T.Any) -> IO:  #30 (line in Coconut source)
-        return _coconut_tail_call(IO, const(x))  #30 (line in Coconut source)
-
-
-    @staticmethod  #32 (line in Coconut source)
-    @_coconut_tco  #33 (line in Coconut source)
-    def __fail__(msg: str) -> IO:  #33 (line in Coconut source)
-        return _coconut_tail_call(ioError, userError(msg))  #33 (line in Coconut source)
+    @staticmethod  #30 (line in Coconut source)
+    @_coconut_tco  #31 (line in Coconut source)
+    def __pure__(x: T.Any) -> IO:  #31 (line in Coconut source)
+        return _coconut_tail_call(IO, const(x))  #31 (line in Coconut source)
 
 
-    @_coconut_tco  #35 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> IO:  #35 (line in Coconut source)
-        return _coconut_tail_call(self.__bind__, lambda x: IO(lambda: func(x)))  #36 (line in Coconut source)
+    @staticmethod  #33 (line in Coconut source)
+    @_coconut_tco  #34 (line in Coconut source)
+    def __fail__(msg: str) -> IO:  #34 (line in Coconut source)
+        return _coconut_tail_call(ioError, userError(msg))  #34 (line in Coconut source)
 
 
-    @_coconut_tco  #38 (line in Coconut source)
-    def __bind__(self, func: T.Any) -> IO:  #38 (line in Coconut source)
-        return _coconut_tail_call(IO, Bind(self, func))  #39 (line in Coconut source)
+    @_coconut_tco  #36 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> IO:  #36 (line in Coconut source)
+        return _coconut_tail_call(self.__bind__, lambda x: IO(lambda: func(x)))  #37 (line in Coconut source)
 
 
-    @staticmethod  #41 (line in Coconut source)
-    @_coconut_tco  #42 (line in Coconut source)
-    def __mempty__() -> IO:  #42 (line in Coconut source)
-        return _coconut_tail_call(IO, lambda: mempty)  #42 (line in Coconut source)
+    @_coconut_tco  #39 (line in Coconut source)
+    def __bind__(self, func: T.Any) -> IO:  #39 (line in Coconut source)
+        return _coconut_tail_call(IO, Bind(self, func))  #40 (line in Coconut source)
 
 
-    @_coconut_tco  #44 (line in Coconut source)
-    def __mappend__(self, other: IO) -> IO:  #44 (line in Coconut source)
-        return _coconut_tail_call(liftA2, mappend, self, other)  #45 (line in Coconut source)
+    @staticmethod  #42 (line in Coconut source)
+    @_coconut_tco  #43 (line in Coconut source)
+    def __mempty__() -> IO:  #43 (line in Coconut source)
+        return _coconut_tail_call(IO, lambda: mempty)  #43 (line in Coconut source)
 
 
-    @staticmethod  #47 (line in Coconut source)
-    @_coconut_tco  #48 (line in Coconut source)
-    def __liftIO__(io: T.Any) -> IO:  #48 (line in Coconut source)
-        return _coconut_tail_call(asIO, io)  #48 (line in Coconut source)
+    @_coconut_tco  #45 (line in Coconut source)
+    def __mappend__(self, other: IO) -> IO:  #45 (line in Coconut source)
+        return _coconut_tail_call(liftA2, mappend, self, other)  #46 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #50 (line in Coconut source)
-        return "<IO>"  #50 (line in Coconut source)
+    @staticmethod  #48 (line in Coconut source)
+    @_coconut_tco  #49 (line in Coconut source)
+    def __liftIO__(io: T.Any) -> IO:  #49 (line in Coconut source)
+        return _coconut_tail_call(asIO, io)  #49 (line in Coconut source)
+
+
+    @staticmethod  #51 (line in Coconut source)
+    @_coconut_tco  #52 (line in Coconut source)
+    def __mfix__(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T.Any]) -> IO:  #52 (line in Coconut source)
+        return _coconut_tail_call(fixIO, func)  #52 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #54 (line in Coconut source)
+        return "<IO>"  #54 (line in Coconut source)
 
 
 
-_nullIO: IO = IO(lambda: None)  #53 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #53 (line in Coconut source)
+_nullIO: IO = IO(lambda: None)  #57 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #57 (line in Coconut source)
 
 
-@_coconut_tco  #56 (line in Coconut source)
-def asIO(io: T.Any) -> IO:  #56 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def asIO(io: T.Any) -> IO:  #60 (line in Coconut source)
     """
     asIO :: IO a -> IO a
     -- asIO(x) is x `asTypeOf` IO(...), which resolves placeholders like
     --  pure(x) to IO
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call((asTypeOf), io, _nullIO)  #62 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call((asTypeOf), io, _nullIO)  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asIO)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asIO)  #60 (line in Coconut source)
 
 
-def _run_primitive(func: T.Any, state: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #65 (line in Coconut source)
-    return (func(), state)  #66 (line in Coconut source)
+def _run_primitive(func: T.Any, state: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #69 (line in Coconut source)
+    return (func(), state)  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_primitive)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_primitive)  #69 (line in Coconut source)
 
 
-def unIO(io: IO) -> T.Any:  #69 (line in Coconut source)
+def unIO(io: IO) -> T.Any:  #73 (line in Coconut source)
     """
     unIO :: IO a -> a
     -- unIO is an impure function which performs the I/O contained in the
     --  given IO action and returns its result; it is the analogue of
     --  Haskell's runtime running main (see also runIO)
-    """  #75 (line in Coconut source)
-    return drive(asIO(io), _run_primitive, None, asIO)[0]  #76 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return drive(asIO(io), _run_primitive, None, asIO)[0]  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unIO)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unIO)  #73 (line in Coconut source)
 
 
-unsafePerformIO = unIO  #79 (line in Coconut source)
+unsafePerformIO = unIO  #83 (line in Coconut source)
 
 
-def runIO(func: _coconut.typing.Callable[..., T.Any]) -> _coconut.typing.Callable[..., T.Any]:  #82 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def fixIO(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T.Any]) -> IO:  #86 (line in Coconut source)
+    """
+    fixIO :: (a -> IO a) -> IO a
+    -- func receives a thunk for the action's own result, which raises
+    --  FixIOException if it's forced before the action finishes; e.g.
+    --  fixIO(xs => pure(Node(1, xs))) builds a cyclic structure
+    """  #92 (line in Coconut source)
+    return _coconut_tail_call(IO(lambda: _Knot(FixIOException)).__bind__, lambda knot: asIO(func(knot)).__fmap__(knot.tie))  #93 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fixIO)  #86 (line in Coconut source)
+
+
+def runIO(func: _coconut.typing.Callable[..., T.Any]) -> _coconut.typing.Callable[..., T.Any]:  #96 (line in Coconut source)
     """
     runIO is a decorator that makes a function that returns an IO action
     into one that runs it; e.g.
@@ -221,191 +243,191 @@ def runIO(func: _coconut.typing.Callable[..., T.Any]) -> _coconut.typing.Callabl
             name = yield getLine
             yield putStrLn("Hello, " + name)
     defines main() to run the IO action.
-    """  #92 (line in Coconut source)
-    return lambda *args, **kwargs: unIO(func(*args, **kwargs))  #93 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    return lambda *args, **kwargs: unIO(func(*args, **kwargs))  #107 (line in Coconut source)
 
 
 # Output functions:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runIO)  #82 (line in Coconut source)
-
-
-@_coconut_tco  #99 (line in Coconut source)
-def putStr(s: str) -> IO:  #99 (line in Coconut source)
-    """
-    putStr :: String -> IO ()
-    """  #102 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: (() if (__coconut_none_coalesce_0__ := _builtins.print(s, end="")) is None else __coconut_none_coalesce_0__))  #103 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putStr)  #99 (line in Coconut source)
-
-
-@_coconut_tco  #106 (line in Coconut source)
-def putChar(c: str) -> IO:  #106 (line in Coconut source)
-    """
-    putChar :: Char -> IO ()
-    """  #109 (line in Coconut source)
-    return _coconut_tail_call(putStr, c)  #110 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putChar)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runIO)  #96 (line in Coconut source)
 
 
 @_coconut_tco  #113 (line in Coconut source)
-def putStrLn(s: str) -> IO:  #113 (line in Coconut source)
+def putStr(s: str) -> IO:  #113 (line in Coconut source)
     """
-    putStrLn :: String -> IO ()
+    putStr :: String -> IO ()
     """  #116 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: (() if (__coconut_none_coalesce_1__ := _builtins.print(s)) is None else __coconut_none_coalesce_1__))  #117 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: (() if (__coconut_none_coalesce_0__ := _builtins.print(s, end="")) is None else __coconut_none_coalesce_0__))  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putStrLn)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putStr)  #113 (line in Coconut source)
 
 
 @_coconut_tco  #120 (line in Coconut source)
-def print(x: T.Any) -> IO:  #120 (line in Coconut source)
+def putChar(c: str) -> IO:  #120 (line in Coconut source)
+    """
+    putChar :: Char -> IO ()
+    """  #123 (line in Coconut source)
+    return _coconut_tail_call(putStr, c)  #124 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putChar)  #120 (line in Coconut source)
+
+
+@_coconut_tco  #127 (line in Coconut source)
+def putStrLn(s: str) -> IO:  #127 (line in Coconut source)
+    """
+    putStrLn :: String -> IO ()
+    """  #130 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: (() if (__coconut_none_coalesce_1__ := _builtins.print(s)) is None else __coconut_none_coalesce_1__))  #131 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putStrLn)  #127 (line in Coconut source)
+
+
+@_coconut_tco  #134 (line in Coconut source)
+def print(x: T.Any) -> IO:  #134 (line in Coconut source)
     """
     print :: Show a => a -> IO ()
     -- print(x) is an IO action that prints show(x) (see repr for Python syntax)
-    """  #124 (line in Coconut source)
-    return _coconut_tail_call(putStrLn, show(x))  #125 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return _coconut_tail_call(putStrLn, show(x))  #139 (line in Coconut source)
 
 
 # Input functions:
 
 #: getChar :: IO Char
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(print)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(print)  #134 (line in Coconut source)
 
 
-getChar: IO = IO(lambda: _sys.stdin.read(1))  #131 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #131 (line in Coconut source)
+getChar: IO = IO(lambda: _sys.stdin.read(1))  #145 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #145 (line in Coconut source)
 
 #: getLine :: IO String
-getLine: IO = IO(lambda: _builtins.input())  #134 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #134 (line in Coconut source)
+getLine: IO = IO(lambda: _builtins.input())  #148 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #148 (line in Coconut source)
 
 #: getContents :: IO String
-getContents: IO = IO(lambda: _sys.stdin.read())  #137 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #137 (line in Coconut source)
+getContents: IO = IO(lambda: _sys.stdin.read())  #151 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #151 (line in Coconut source)
 
 
-@_coconut_tco  #140 (line in Coconut source)
-def interact(func: _coconut.typing.Callable[[str], str]) -> IO:  #140 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def interact(func: _coconut.typing.Callable[[str], str]) -> IO:  #154 (line in Coconut source)
     """
     interact :: (String -> String) -> IO ()
-    """  #143 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: (unIO)(putStr(func(_sys.stdin.read()))))  #144 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: (unIO)(putStr(func(_sys.stdin.read()))))  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interact)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interact)  #154 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def readIO(s: str) -> IO:  #147 (line in Coconut source)
+@_coconut_tco  #161 (line in Coconut source)
+def readIO(s: str) -> IO:  #161 (line in Coconut source)
     """
     readIO :: Read a => String -> IO a
-    """  #150 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: read(s))  #151 (line in Coconut source)
+    """  #164 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: read(s))  #165 (line in Coconut source)
 
 
 #: readLn :: Read a => IO a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readIO)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readIO)  #161 (line in Coconut source)
 
 
-readLn: IO = getLine.__bind__(readIO)  #155 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #155 (line in Coconut source)
+readLn: IO = getLine.__bind__(readIO)  #169 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #169 (line in Coconut source)
 
 
 # Files:
 
-FilePath = str  #160 (line in Coconut source)
+FilePath = str  #174 (line in Coconut source)
 
 
-def _read_file(path: str) -> str:  #163 (line in Coconut source)
-    with open(path) as f:  #164 (line in Coconut source)
-        return f.read()  #165 (line in Coconut source)
+def _read_file(path: str) -> str:  #177 (line in Coconut source)
+    with open(path) as f:  #178 (line in Coconut source)
+        return f.read()  #179 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_file)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_file)  #177 (line in Coconut source)
 
 
-def _write_file(path: str, text: str, mode: str) -> T.Tuple[()]:  #168 (line in Coconut source)
-    with open(path, mode) as f:  #169 (line in Coconut source)
-        f.write(text)  #170 (line in Coconut source)
-    return ()  #171 (line in Coconut source)
+def _write_file(path: str, text: str, mode: str) -> T.Tuple[()]:  #182 (line in Coconut source)
+    with open(path, mode) as f:  #183 (line in Coconut source)
+        f.write(text)  #184 (line in Coconut source)
+    return ()  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_file)  #168 (line in Coconut source)
-
-
-@_coconut_tco  #174 (line in Coconut source)
-def readFile(path: FilePath) -> IO:  #174 (line in Coconut source)
-    """
-    readFile :: FilePath -> IO String
-    """  #177 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _read_file(path))  #178 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFile)  #174 (line in Coconut source)
-
-
-@_coconut_tco  #181 (line in Coconut source)
-def writeFile(path: FilePath, text: str) -> IO:  #181 (line in Coconut source)
-    """
-    writeFile :: FilePath -> String -> IO ()
-    """  #184 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _write_file(path, text, "w"))  #185 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFile)  #181 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_file)  #182 (line in Coconut source)
 
 
 @_coconut_tco  #188 (line in Coconut source)
-def appendFile(path: FilePath, text: str) -> IO:  #188 (line in Coconut source)
+def readFile(path: FilePath) -> IO:  #188 (line in Coconut source)
+    """
+    readFile :: FilePath -> IO String
+    """  #191 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: _read_file(path))  #192 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFile)  #188 (line in Coconut source)
+
+
+@_coconut_tco  #195 (line in Coconut source)
+def writeFile(path: FilePath, text: str) -> IO:  #195 (line in Coconut source)
+    """
+    writeFile :: FilePath -> String -> IO ()
+    """  #198 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: _write_file(path, text, "w"))  #199 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFile)  #195 (line in Coconut source)
+
+
+@_coconut_tco  #202 (line in Coconut source)
+def appendFile(path: FilePath, text: str) -> IO:  #202 (line in Coconut source)
     """
     appendFile :: FilePath -> String -> IO ()
-    """  #191 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _write_file(path, text, "a"))  #192 (line in Coconut source)
+    """  #205 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: _write_file(path, text, "a"))  #206 (line in Coconut source)
 
 
 # Exceptions:
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(appendFile)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(appendFile)  #202 (line in Coconut source)
 
 
-IOError = OSError  #197 (line in Coconut source)
+IOError = OSError  #211 (line in Coconut source)
 
 
-def _raise(err: BaseException) -> T.NoReturn:  #200 (line in Coconut source)
-    raise err  #201 (line in Coconut source)
+def _raise(err: BaseException) -> T.NoReturn:  #214 (line in Coconut source)
+    raise err  #215 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raise)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raise)  #214 (line in Coconut source)
 
 
-@_coconut_tco  #204 (line in Coconut source)
-def ioError(err: BaseException) -> IO:  #204 (line in Coconut source)
+@_coconut_tco  #218 (line in Coconut source)
+def ioError(err: BaseException) -> IO:  #218 (line in Coconut source)
     """
     ioError :: IOError -> IO a
-    """  #207 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _raise(err))  #208 (line in Coconut source)
+    """  #221 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: _raise(err))  #222 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioError)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioError)  #218 (line in Coconut source)
 
 
-@_coconut_tco  #211 (line in Coconut source)
-def userError(msg: str) -> OSError:  #211 (line in Coconut source)
+@_coconut_tco  #225 (line in Coconut source)
+def userError(msg: str) -> OSError:  #225 (line in Coconut source)
     """
     userError :: String -> IOError
     -- an OSError (shown as in GHC, "user error (msg)")
-    """  #215 (line in Coconut source)
-    return _coconut_tail_call(_UserIOError, msg)  #216 (line in Coconut source)
+    """  #229 (line in Coconut source)
+    return _coconut_tail_call(_UserIOError, msg)  #230 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(userError)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(userError)  #225 (line in Coconut source)
 
 
-__all__ = ["IO", "asIO", "unIO", "unsafePerformIO", "runIO", "putStr", "putChar", "putStrLn", "print", "getChar", "getLine", "getContents", "interact", "readIO", "readLn", "FilePath", "readFile", "writeFile", "appendFile", "IOError", "ioError", "userError"]  #219 (line in Coconut source)
+__all__ = ["IO", "asIO", "unIO", "unsafePerformIO", "fixIO", "runIO", "putStr", "putChar", "putStrLn", "print", "getChar", "getLine", "getContents", "interact", "readIO", "readLn", "FilePath", "readFile", "writeFile", "appendFile", "IOError", "ioError", "userError"]  #233 (line in Coconut source)

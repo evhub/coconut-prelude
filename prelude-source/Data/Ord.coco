@@ -18,6 +18,7 @@ from prelude.base.types import (
     \min,
 )  # NOQA (re-exported)
 from prelude.util import deriving
+from prelude.base.newtype import Wrapper
 
 
 def comparing[A, B <: Ord](func: A -> B, x: A, y: A) -> Ordering =
@@ -29,14 +30,12 @@ def comparing[A, B <: Ord](func: A -> B, x: A, y: A) -> Ordering =
 
 
 @derive_data_methods
-data Down[A](getDown: A):
+data Down[A](getDown: A) from Wrapper:
     """
     newtype Down a = Down {getDown :: a}
     -- reverses the ordering of the wrapped value; e.g. sortOn(Down, xs)
     --  sorts xs in descending order
     """
-    __record_syntax__ = True
-
     def __lt__(self, other: Down[A]) -> bool = other.getDown < self.getDown  # type: ignore
 
     def __fmap__[B](self, func: A -> B) -> Down[B] = Down(func(self.getDown))

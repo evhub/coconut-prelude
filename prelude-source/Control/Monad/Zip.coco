@@ -5,24 +5,22 @@ types with a __mzipWith__(self, func, other) method).
 
 import typing as T
 
-from prelude.base.types import Just, nothing
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Functor.Identity import Identity
 from prelude.base.classes import rebuild
 
 
-def mzipWith(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any:
+case def mzipWith:
     """
     mzipWith :: MonadZip m => (a -> b -> c) -> m a -> m b -> m c
     """
-    if xs `hasattr` "__mzipWith__":
-        return xs.__mzipWith__(func, ys)
-    if xs `isinstance` Just or xs == nothing:
-        return Just(func(xs.x, ys.x)) if xs `isinstance` Just and ys `isinstance` Just else nothing
-    from prelude.Data.Functor.Identity import Identity
-    if xs `isinstance` Identity:
-        return Identity(func(xs.runIdentity, ys.runIdentity))
-    if xs `isinstance` (list, tuple, str):
-        return rebuild(xs, (func(x, y) for x, y in zip(xs, ys)))
-    return map(func, xs, ys)
+    type(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any
+    case(func, xs, ys if xs `hasattr` "__mzipWith__") = xs.__mzipWith__(func, ys)
+    case(func, Just(x), Just(y)) = Just(func(x, y))
+    case(_, xs `isinstance` Maybe, _) = nothing
+    case(func, Identity(x), Identity(y)) = Identity(func(x, y))
+    case(func, xs `isinstance` (list, tuple, str), ys) = rebuild(xs, (func(x, y) for x, y in zip(xs, ys)))
+    case(func, xs, ys) = map(func, xs, ys)
 
 
 def mzip(xs: T.Any, ys: T.Any) -> T.Any =

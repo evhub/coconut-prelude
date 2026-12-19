@@ -36,20 +36,18 @@ from prelude.Control.Monad.Trans.Except import (  # NOQA (re-exported)
 )
 
 
-def _throw_as(err: T.Any, example: T.Any) -> T.Any:
-    if example `hasattr` "__throwError__":
-        return example.__throwError__(err)
-    if example `isinstance` (Left, Right):
-        return Left(err)
-    if example `isinstance` (Just, Nothing):
-        return nothing
-    if example `isinstance` IO:
-        return ioError(err if err `isinstance` BaseException else userError(str(err)))
-    if is_expected(example):
-        return type(example)(error=err)
-    if example `hasattr` "__lift__":
-        return example.__lift__(ThrowError(err))
-    raise TypeError(f"no MonadError instance for {type(example).__name__}")
+case def _throw_as:
+    """throwError(err) at the type of example."""
+    type(err: T.Any, example: T.Any) -> T.Any
+    case(err, example if example `hasattr` "__throwError__") = example.__throwError__(err)
+    case(err, _ `isinstance` (Left, Right)) = Left(err)
+    case(_, _ `isinstance` (Just, Nothing)) = nothing
+    case(err `isinstance` BaseException, _ `isinstance` IO) = ioError(err)
+    case(err, _ `isinstance` IO) = ioError(userError(str(err)))
+    case(err, example `is_expected`) = type(example)(error=err)
+    case(err, example if example `hasattr` "__lift__") = example.__lift__(ThrowError(err))
+    case(_, example):
+        raise TypeError(f"no MonadError instance for {type(example).__name__}")
 
 
 data ThrowError(err) from Polymorphic:
@@ -78,29 +76,24 @@ def _catch_io(m: IO, handler: T.Any -> T.Any) -> T.Any =
     safe_call(unIO, m).handle(Exception, e => unIO(handler(e) `asTypeOf` m)).unwrap()
 
 
-def catchError(m: T.Any, handler: T.Any -> T.Any) -> T.Any:
+case def catchError:
     """
     catchError :: MonadError e m => m a -> (e -> m a) -> m a
     -- runs handler on the error if m fails with one (catchError is
     --  overridden by the __catchError__ method)
     """
-    match ThrowError(err) in m:
-        return handler(err)
-    if m `isinstance` Pure:
-        return m
-    if m `isinstance` Polymorphic:
-        return Deferred(m, catchError$(?, handler))
-    if m `hasattr` "__catchError__":
-        return m.__catchError__(handler)
-    if m `isinstance` (Left, Right):
-        return handler(m.x) if m `isinstance` Left else m
-    if m `isinstance` (Just, Nothing):
-        return handler(()) if m `isinstance` Nothing else m
-    if m `isinstance` IO:
-        return IO(() => _catch_io(m, handler))
-    if is_expected(m):
-        return m if m else handler(m.error)
-    raise TypeError(f"no MonadError instance for {type(m).__name__}")
+    type(m: T.Any, handler: T.Any -> T.Any) -> T.Any
+    case(ThrowError(err), handler) = handler(err)
+    case(m `isinstance` Pure, _) = m
+    case(m `isinstance` Polymorphic, handler) = Deferred(m, catchError$(?, handler))
+    case(m, handler if m `hasattr` "__catchError__") = m.__catchError__(handler)
+    case(Left(err), handler) = handler(err)
+    case(Nothing(), handler) = handler(())
+    case(m `isinstance` (Right, Just), _) = m
+    case(m `isinstance` IO, handler) = IO(() => _catch_io(m, handler))
+    case(m `is_expected`, handler) = m if m else handler(m.error)
+    case(m, _):
+        raise TypeError(f"no MonadError instance for {type(m).__name__}")
 
 
 def handleError(handler: T.Any -> T.Any, m: T.Any) -> T.Any =

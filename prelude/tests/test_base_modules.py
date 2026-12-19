@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3c1b16dc
+# __coconut_hash__ = 0xcd7cf5f0
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/tests/test_base_modules.coco by the Coconut compiler; edit that file rather than this one.
@@ -274,4 +274,284 @@ def test_dynamic() -> None:  #157 (line in Coconut source)
     with pytest.raises(ErrorCall):  #177 (line in Coconut source)
         dynApp(toDyn(inc), toDyn("s"))  #178 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_dynamic)  #157 (line in Coconut source)
+
+
+def test_mfix() -> None:  #181 (line in Coconut source)
+    import pytest  #182 (line in Coconut source)
+    from prelude import pure  #183 (line in Coconut source)
+    from prelude import fmap  #183 (line in Coconut source)
+    from prelude.Control.Exception import NonTermination  #184 (line in Coconut source)
+    from prelude.Control.Exception import FixIOException  #184 (line in Coconut source)
+    from prelude.Control.Monad.Fix import mfix  #185 (line in Coconut source)
+    from prelude.Control.Monad.Fix import fixIO  #185 (line in Coconut source)
+    from prelude.Control.Monad.Fix import fix  #185 (line in Coconut source)
+    from prelude.Control.Monad.State import runState  #186 (line in Coconut source)
+    from prelude.Control.Monad.State import State  #186 (line in Coconut source)
+    from prelude.Control.Monad.Reader import runReader  #187 (line in Coconut source)
+    from prelude.Control.Monad.Reader import ask  #187 (line in Coconut source)
+    from prelude.Data.Functor.Identity import Identity  #188 (line in Coconut source)
+
+    assert fix(lambda rec: lambda n: 1 if n == 0 else n * rec()(n - 1))(5) == 120  #190 (line in Coconut source)
+    ones = mfix(lambda xs: Just((1, xs)))  #191 (line in Coconut source)
+    assert ones.x[0] == 1 and ones.x[1]()[1]()[0] == 1  #192 (line in Coconut source)
+    assert mfix(lambda xs: nothing) == nothing  #193 (line in Coconut source)
+    knotted = mfix(lambda k: Right(k))  #194 (line in Coconut source)
+    assert knotted.x() is knotted.x  #195 (line in Coconut source)
+    pairs = mfix(lambda k: [(1, k), (2, k)])  #196 (line in Coconut source)
+    assert pairs[0][1]() == (1, pairs[0][1]) and pairs[1][1]()[0] == 2  #197 (line in Coconut source)
+    cyclic = unIO(fixIO(lambda k: pure((5, k))))  #198 (line in Coconut source)
+    assert cyclic[1]()[0] == 5  #199 (line in Coconut source)
+    with pytest.raises(FixIOException):  #200 (line in Coconut source)
+        unIO(fixIO(lambda k: pure(k())))  #201 (line in Coconut source)
+    with pytest.raises(NonTermination):  #202 (line in Coconut source)
+        mfix(lambda k: Just(k()))  #203 (line in Coconut source)
+    reader_fn = mfix(lambda k: (lambda r: (r, k)))  #204 (line in Coconut source)
+    assert reader_fn(3)[1]()[0] == 3  #205 (line in Coconut source)
+    (st_val, st_knot), st_final = runState(mfix(lambda k: State(lambda s: ((s, k), s + 1))), 10)  #206 (line in Coconut source)
+    assert st_val == 10 and st_knot()[0] == 10 and st_final == 11  #207 (line in Coconut source)
+    rd = runReader(mfix(lambda k: (fmap)(lambda env: (env, k), ask)), 7)  #208 (line in Coconut source)
+    assert rd[1]()[0] == 7  #209 (line in Coconut source)
+    assert mfix(lambda k: Identity((1, k))).runIdentity[1]()[0] == 1  #210 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mfix)  #181 (line in Coconut source)
+
+
+def test_natural() -> None:  #213 (line in Coconut source)
+    import pytest  #214 (line in Coconut source)
+    from prelude import succ  #215 (line in Coconut source)
+    from prelude import pred  #215 (line in Coconut source)
+    from prelude.Control.Exception import Underflow  #216 (line in Coconut source)
+    from prelude.Numeric.Natural import Natural  #217 (line in Coconut source)
+    from prelude.Numeric.Natural import minusNaturalMaybe  #217 (line in Coconut source)
+
+    assert Natural(3) + 4 == 7 and (isinstance)(Natural(3) + 4, Natural)  #219 (line in Coconut source)
+    assert (isinstance)(Natural(3) * 2, Natural) and Natural(7) // 2 == 3  #220 (line in Coconut source)
+    assert show(Natural(12)) == "12"  #221 (line in Coconut source)
+    assert minusNaturalMaybe(Natural(2), Natural(3)) == nothing  #222 (line in Coconut source)
+    assert minusNaturalMaybe(Natural(5), Natural(3)) == Just(Natural(2))  #223 (line in Coconut source)
+    assert succ(Natural(0)) == 1  #224 (line in Coconut source)
+    pytest.raises(Underflow, (_coconut_minus), Natural(2), 3)  #225 (line in Coconut source)
+    with pytest.raises(Underflow):  #226 (line in Coconut source)
+        Natural(-1)  #227 (line in Coconut source)
+    with pytest.raises(Underflow):  #228 (line in Coconut source)
+        pred(Natural(0))  #229 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_natural)  #213 (line in Coconut source)
+
+
+def test_functor_classes() -> None:  #232 (line in Coconut source)
+    from prelude import compare  #233 (line in Coconut source)
+    from prelude import lt  #233 (line in Coconut source)
+    from prelude import gt  #233 (line in Coconut source)
+    from prelude import showsPrec  #233 (line in Coconut source)
+    from prelude import Ordering  #233 (line in Coconut source)
+    from prelude.base.show import ShowS  #234 (line in Coconut source)
+    from prelude.Data.Functor.Classes import liftEq  #235 (line in Coconut source)
+    from prelude.Data.Functor.Classes import liftCompare  #235 (line in Coconut source)
+    from prelude.Data.Functor.Classes import liftShowsPrec  #235 (line in Coconut source)
+    from prelude.Data.Functor.Classes import eq1  #235 (line in Coconut source)
+    from prelude.Data.Functor.Classes import compare1  #235 (line in Coconut source)
+    from prelude.Data.Functor.Classes import showsPrec1  #235 (line in Coconut source)
+    from prelude.Data.Functor.Classes import eq2  #235 (line in Coconut source)
+    from prelude.Data.Functor.Classes import compare2  #235 (line in Coconut source)
+    from prelude.Data.Functor.Classes import showsPrec2  #235 (line in Coconut source)
+    from prelude.Data.Functor.Classes import showsUnaryWith  #235 (line in Coconut source)
+    from prelude.Data.Functor.Classes import showsBinaryWith  #235 (line in Coconut source)
+    def len_eq(n: int, s: str) -> bool:  #248 (line in Coconut source)
+        return n == len(s)  #248 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(len_eq, None, {"int": lambda: int, "str": lambda: str, "bool": lambda: bool})  #248 (line in Coconut source)
+
+
+    @_coconut_tco  #249 (line in Coconut source)
+    def len_compare(n: int, s: str) -> Ordering:  #249 (line in Coconut source)
+        return _coconut_tail_call(compare, n, len(s))  #249 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(len_compare, None, {"int": lambda: int, "str": lambda: str, "Ordering": lambda: Ordering})  #249 (line in Coconut source)
+
+
+    @_coconut_tco  #250 (line in Coconut source)
+    def times_ten(d: int, x: int) -> ShowS:  #250 (line in Coconut source)
+        return _coconut_tail_call(showsPrec, d, x * 10)  #250 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(times_ten, None, {"int": lambda: int, "ShowS": lambda: ShowS})  #250 (line in Coconut source)
+
+
+    assert liftEq(len_eq, [1, 2], ["a", "bb"])  #252 (line in Coconut source)
+    assert not liftEq(len_eq, [1, 2], ["a", "b"])  #253 (line in Coconut source)
+    assert not liftEq((_coconut.operator.eq), [1,], [1, 2])  #254 (line in Coconut source)
+    assert liftCompare(len_compare, [3,], ["a", "bb"]) == gt  #255 (line in Coconut source)
+    assert liftCompare(compare, [1, 2], [1, 2, 3]) == lt  #256 (line in Coconut source)
+    assert compare1(nothing, Just(1)) == lt and compare1(Just(2), Just(1)) == gt  #257 (line in Coconut source)
+    assert eq1(Just(1), Just(1)) and not eq1(Just(1), nothing)  #258 (line in Coconut source)
+    assert compare1(Left(5), Right(1)) == lt and compare2(Left(1), Left(2)) == lt  #259 (line in Coconut source)
+    assert eq2((1, "a"), (1, "a")) and compare2((1, 2), (1, 1)) == gt  #260 (line in Coconut source)
+    assert showsPrec1(11, Just(-3))("") == "(Just (-3))"  #261 (line in Coconut source)
+    assert showsPrec1(0, "ab")("") == '"ab"'  #262 (line in Coconut source)
+    assert showsPrec2(11, Left("x"))("") == '(Left "x")'  #263 (line in Coconut source)
+    assert liftShowsPrec(times_ten, lambda xs: lambda s: "list" + s, 11, Just(2))("") == "(Just 20)"  #264 (line in Coconut source)
+    assert liftShowsPrec(lambda d, x: showsPrec(d, x), lambda xs: lambda s: "list" + s, 0, [1,])("") == "list"  #265 (line in Coconut source)
+    assert showsUnaryWith(showsPrec, "Just", 11, 3)("") == "(Just 3)"  #266 (line in Coconut source)
+    assert showsBinaryWith(showsPrec, showsPrec, "Pair", 0, 1, Just(2))("") == "Pair 1 (Just 2)"  #267 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functor_classes)  #232 (line in Coconut source)
+
+
+def test_coerce() -> None:  #270 (line in Coconut source)
+    if TYPE_CHECKING:  #271 (line in Coconut source)
+        import typing as T  #271 (line in Coconut source)
+    else:  #271 (line in Coconut source)
+        try:  #271 (line in Coconut source)
+            T = _coconut.typing  #271 (line in Coconut source)
+        except _coconut.AttributeError as _coconut_imp_err:  #271 (line in Coconut source)
+            raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #271 (line in Coconut source)
+    from prelude import Maybe  #272 (line in Coconut source)
+    from prelude import Either  #272 (line in Coconut source)
+    from prelude.Data.Coerce import coerce  #273 (line in Coconut source)
+    from prelude.Data.Monoid import Sum  #274 (line in Coconut source)
+    from prelude.Data.Monoid import Product  #274 (line in Coconut source)
+    from prelude.Data.Monoid import First  #274 (line in Coconut source)
+    from prelude.Data.Monoid import Endo  #274 (line in Coconut source)
+    from prelude.Data.Monoid import appEndo  #274 (line in Coconut source)
+    from prelude.Data.Ord import Down  #275 (line in Coconut source)
+    from prelude.Data.Functor.Identity import Identity  #276 (line in Coconut source)
+
+    assert coerce(Sum[int], 3) == Sum(3) and coerce(Sum, 3) == Sum(3)  #278 (line in Coconut source)
+    assert coerce(int, Sum(3)) == 3 and coerce(int, Identity(Sum(5))) == 5  #279 (line in Coconut source)
+    assert coerce(T.List[Sum[int]], [1, 2]) == [Sum(1), Sum(2)]  #280 (line in Coconut source)
+    assert coerce(T.Sequence[int], [Sum(1),]) == [1,]  #281 (line in Coconut source)
+    assert coerce(T.Tuple[int, Sum[int]], (1, 2)) == (1, Sum(2))  #282 (line in Coconut source)
+    assert coerce(Maybe[Product[int]], Just(4)) == Just(Product(4))  #283 (line in Coconut source)
+    assert coerce(Either[Sum[int], str], Left(1)) == Left(Sum(1))  #284 (line in Coconut source)
+    assert coerce(Either[Sum[int], Sum[int]], Right(1)) == Right(Sum(1))  #285 (line in Coconut source)
+    assert coerce(First[int], Just(1)) == First(Just(1))  #286 (line in Coconut source)
+    assert coerce(T.Dict[str, Sum[int]], {"a": 1}) == {"a": Sum(1)}  #287 (line in Coconut source)
+    assert coerce(Identity[Sum[int]], 5) == Identity(Sum(5))  #288 (line in Coconut source)
+    assert coerce(Down[int], 3) == Down(3)  #289 (line in Coconut source)
+
+    def inc(x: int) -> int:  #291 (line in Coconut source)
+        return x + 1  #292 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, {"int": lambda: int})  #291 (line in Coconut source)
+
+
+    assert coerce(T.Callable[[Sum[int],], Sum[int]], inc)(Sum(1)) == Sum(2)  #294 (line in Coconut source)
+    assert appEndo(coerce(Endo[int], inc))(1) == 2  #295 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_coerce)  #270 (line in Coconut source)
+
+
+def test_qsem() -> None:  #298 (line in Coconut source)
+    if TYPE_CHECKING:  #299 (line in Coconut source)
+        import typing as T  #299 (line in Coconut source)
+    else:  #299 (line in Coconut source)
+        try:  #299 (line in Coconut source)
+            T = _coconut.typing  #299 (line in Coconut source)
+        except _coconut.AttributeError as _coconut_imp_err:  #299 (line in Coconut source)
+            raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #299 (line in Coconut source)
+    import threading  #300 (line in Coconut source)
+    import time  #301 (line in Coconut source)
+    import pytest  #302 (line in Coconut source)
+    from prelude.Control.Concurrent.QSem import newQSem  #303 (line in Coconut source)
+    from prelude.Control.Concurrent.QSem import waitQSem  #303 (line in Coconut source)
+    from prelude.Control.Concurrent.QSem import signalQSem  #303 (line in Coconut source)
+    from prelude.Control.Concurrent.QSemN import newQSemN  #304 (line in Coconut source)
+    from prelude.Control.Concurrent.QSemN import waitQSemN  #304 (line in Coconut source)
+    from prelude.Control.Concurrent.QSemN import signalQSemN  #304 (line in Coconut source)
+
+    sem = unIO(newQSem(2))  #306 (line in Coconut source)
+    holders: T.List[int] = []  #307 (line in Coconut source)
+    peak: T.List[int] = []  #308 (line in Coconut source)
+    lock = threading.Lock()  #309 (line in Coconut source)
+
+    def work() -> None:  #311 (line in Coconut source)
+        unIO(waitQSem(sem))  #312 (line in Coconut source)
+        with lock:  #313 (line in Coconut source)
+            holders.append(1)  # NOQA (test bookkeeping)  #314 (line in Coconut source)
+            peak.append(len(holders))  # NOQA (test bookkeeping)  #315 (line in Coconut source)
+        time.sleep(0.05)  #316 (line in Coconut source)
+        with lock:  #317 (line in Coconut source)
+            holders.pop()  # NOQA (test bookkeeping)  #318 (line in Coconut source)
+        unIO(signalQSem(sem))  #319 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(work)  #311 (line in Coconut source)
+
+
+    threads = [threading.Thread(target=work) for _ in range(6)]  #321 (line in Coconut source)
+    ((consume)((map)(((lambda _coconut_obj: _coconut_obj.start()) if TYPE_CHECKING else _coconut.operator.methodcaller("start")), threads)))  #322 (line in Coconut source)
+    ((consume)((map)(((lambda _coconut_obj: _coconut_obj.join()) if TYPE_CHECKING else _coconut.operator.methodcaller("join")), threads)))  #327 (line in Coconut source)
+    assert max(peak) == 2  #332 (line in Coconut source)
+
+    q = unIO(newQSemN(1))  #334 (line in Coconut source)
+    done: T.List[int] = []  #335 (line in Coconut source)
+    waiter = threading.Thread(target=lambda: (unIO(waitQSemN(q, 3)), done.append(1)))  # NOQA (test bookkeeping)  #336 (line in Coconut source)
+    waiter.start()  #337 (line in Coconut source)
+    time.sleep(0.1)  #338 (line in Coconut source)
+    assert done == []  #339 (line in Coconut source)
+    unIO(signalQSemN(q, 2))  #340 (line in Coconut source)
+    waiter.join(2)  #341 (line in Coconut source)
+    assert done == [1,]  #342 (line in Coconut source)
+    with pytest.raises(OSError):  #343 (line in Coconut source)
+        unIO(newQSemN(-1))  #344 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_qsem)  #298 (line in Coconut source)
+
+
+def test_foldable1() -> None:  #347 (line in Coconut source)
+    import pytest  #348 (line in Coconut source)
+    from prelude.Control.Exception import ErrorCall  #349 (line in Coconut source)
+    from prelude.Data.Monoid import Sum  #350 (line in Coconut source)
+    from prelude.Data.Semigroup import Max  #351 (line in Coconut source)
+    from prelude.Data.List.NonEmpty import NonEmpty  #352 (line in Coconut source)
+    from prelude.Data.Foldable1 import fold1  #353 (line in Coconut source)
+    from prelude.Data.Foldable1 import foldMap1  #353 (line in Coconut source)
+    from prelude.Data.Foldable1 import toNonEmpty  #353 (line in Coconut source)
+    from prelude.Data.Foldable1 import head  #353 (line in Coconut source)
+    from prelude.Data.Foldable1 import last  #353 (line in Coconut source)
+    from prelude.Data.Foldable1 import maximum  #353 (line in Coconut source)
+    from prelude.Data.Foldable1 import foldrMap1  #353 (line in Coconut source)
+    from prelude.Data.Foldable1 import foldlMap1  #353 (line in Coconut source)
+    from prelude.Data.Foldable1 import intercalate1  #353 (line in Coconut source)
+    from prelude.Data.Foldable1 import foldlM1  #353 (line in Coconut source)
+    from prelude.Data.Foldable1 import foldrM1  #353 (line in Coconut source)
+    assert fold1([Sum(1), Sum(2)]) == Sum(3)  #366 (line in Coconut source)
+    assert foldMap1(Max, [3, 1, 2]) == Max(3)  #367 (line in Coconut source)
+    assert toNonEmpty((1, 2, 3)) == NonEmpty(1, [2, 3])  #368 (line in Coconut source)
+    assert head(Just(5)) == 5 and last([1, 2, 3]) == 3  #369 (line in Coconut source)
+    assert maximum({1: "b", 2: "a"}) == "b"  #370 (line in Coconut source)
+    assert foldrMap1(str, lambda x, acc: "({_coconut_format_0}+{_coconut_format_1})".format(_coconut_format_0=(x), _coconut_format_1=(acc)), [1, 2, 3]) == "(1+(2+3))"  #371 (line in Coconut source)
+    assert foldlMap1(str, lambda acc, x: "({_coconut_format_0}+{_coconut_format_1})".format(_coconut_format_0=(acc), _coconut_format_1=(x)), [1, 2, 3]) == "((1+2)+3)"  #372 (line in Coconut source)
+    assert intercalate1(", ", ["a", "b", "c"]) == "a, b, c"  #373 (line in Coconut source)
+    assert foldlM1(lambda a, b: Just(a - b), [10, 1, 2]) == Just(7)  #374 (line in Coconut source)
+    assert foldrM1(lambda a, b: Just(a - b), [10, 1, 2]) == Just(11)  #375 (line in Coconut source)
+    with pytest.raises(ErrorCall):  #376 (line in Coconut source)
+        head([])  #377 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_foldable1)  #347 (line in Coconut source)
+
+
+def test_category_and_fail() -> None:  #380 (line in Coconut source)
+    from prelude import bind  #381 (line in Coconut source)
+    from prelude.Control.Category import andThen  #382 (line in Coconut source)
+    from prelude.Control.Category import dot  #382 (line in Coconut source)
+    from prelude.Control.Category import id  #382 (line in Coconut source)
+    from prelude.Control.Monad.Fail import fail  #383 (line in Coconut source)
+
+    assert bind(Just(1), lambda _: fail("no")) == nothing  #385 (line in Coconut source)
+    def inc(x: int) -> int:  #386 (line in Coconut source)
+        return x + 1  #386 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, {"int": lambda: int})  #386 (line in Coconut source)
+
+
+    assert andThen(inc, str)(1) == "2" and dot(str, inc)(1) == "2" and id(3) == 3  #388 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_category_and_fail)  #380 (line in Coconut source)

@@ -1,0 +1,110 @@
+"""
+Data.Coerce: converting between a type and its newtypes, anywhere inside
+a structure.
+
+Haskell infers the target type of coerce; here it's passed first, as a
+type (with type arguments to coerce inside containers and functions):
+coerce(T.List[Sum[int]], [1, 2]) == [Sum(1), Sum(2)].
+"""
+
+import typing as T
+import collections.abc as _abc
+
+from prelude.base.classes import \fmap
+from prelude.base.newtype import Wrapper
+from prelude.Data.Bifunctor import bimap
+
+
+def _origin(tp: T.Any) -> T.Any = T.get_origin(tp) or tp
+
+
+def _unknown(tp: T.Any) -> bool =
+    tp is T.Any or tp is object or tp `isinstance` T.TypeVar
+
+
+def _is(x: T.Any, tp: T.Any) -> bool =
+    _origin(tp) `isinstance` type and x `isinstance` _origin(tp)
+
+
+def _newtype(tp: T.Any) -> bool =
+    _origin(tp) `isinstance` type and _origin(tp) `issubclass` Wrapper
+
+
+def _function_type(tp: T.Any) -> bool = _origin(tp) is _abc.Callable
+
+
+def _fixed_tuple(tp: T.Any) -> bool = _origin(tp) is tuple and T.get_args(tp)[-1:] != (...,)
+
+
+def _mapping_type(tp: T.Any) -> bool =
+    _origin(tp) `isinstance` type and _origin(tp) `issubclass` _abc.Mapping
+
+
+def _binary(tp: T.Any) -> bool = len(T.get_args(tp)) == 2 and T.get_args(tp)[-1] is not ...
+
+
+def _substitute(hint: T.Any, subst: T.Dict[T.Any, T.Any]) -> T.Any =
+    """hint with its type variables replaced as subst says."""
+    params = getattr(hint, "__parameters__", ())
+    subst.get(hint, hint) if hint `isinstance` T.TypeVar else hint[
+        params |> map$(p => subst.get(p, p)) |> tuple
+    ] if params else hint
+
+
+def _field_type(tp: T.Any) -> T.Any =
+    """The type of the field of the newtype tp (with tp's type arguments filled in)."""
+    cls = _origin(tp)
+    params = getattr(cls, "__parameters__", ())
+    hint = (
+        safe_call(T.get_type_hints, cls).result_or({}).values()
+        |> iter
+        |> next$(?, T.Any)
+    )
+    (
+        _substitute(hint, zip(params, T.get_args(tp)) |> dict) if params
+        # a newtype that isn't declared generic (Identity) wraps its one type argument
+        else T.get_args(tp)[0] if len(T.get_args(tp)) == 1 and _unknown(hint)
+        else hint
+    )
+
+
+def _coerced_function(tp: T.Any, func: (...) -> T.Any) -> (...) -> T.Any =
+    """func with its arguments coerced to its own annotations and its result to tp's."""
+    *_, result = T.get_args(tp) or (T.Any,)
+    hints = safe_call(T.get_type_hints, func).result_or({})
+    params = getattr(func, "__code__", None) |> c => c.co_varnames[: c.co_argcount] if c is not None else ()
+    arg_types = (
+        params
+        |> map$(hints.get$(?, T.Any))
+        |> tuple
+    )
+    (*args) => coerce(result, func(*(coerce(t, a) for t, a in zip(arg_types, args)), *args[len(arg_types) :]))
+
+
+case def coerce:
+    """
+    coerce :: Coercible a b => a -> b
+    -- coerce(tp, x) converts x to the type tp by wrapping and unwrapping
+    --  newtypes (Wrapper subclasses like Sum, Down, or Identity), inside
+    --  tuples, lists, Maybes, Eithers, Map values, and the arguments and
+    --  results of functions, as far as tp's type arguments say:
+    --  coerce(Sum[int], 3) == Sum(3), coerce(int, Sum(3)) == 3, and
+    --  coerce(T.Tuple[int, Sum[int]], (1, 2)) == (1, Sum(2))
+    """
+    type(tp: T.Any, x: T.Any) -> T.Any
+    case(tp `_unknown`, x) = x
+    case(tp `_newtype`, x if not _is(x, tp)) = _origin(tp)(coerce(_field_type(tp), x))
+    case(tp, x `isinstance` Wrapper if not _is(x, tp)) = coerce(tp, x.unwrap())
+    case(tp `_function_type`, func `callable`) = _coerced_function(tp, func)
+    case(tp `_fixed_tuple`, xs) = (
+        zip(T.get_args(tp), xs)
+        |> starmap$(coerce)
+        |> tuple
+    )
+    case(tp `_mapping_type`, m) = fmap(coerce$(T.get_args(tp)[-1]), m) if T.get_args(tp) else m
+    case(tp `_binary`, x) = bimap(coerce$(T.get_args(tp)[0]), coerce$(T.get_args(tp)[1]), x)
+    case(tp `T.get_args`, x) = fmap(coerce$(T.get_args(tp)[0]), x)
+    case(_, x) = x
+
+
+__all__ = ["coerce"]

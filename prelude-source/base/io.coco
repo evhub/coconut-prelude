@@ -16,6 +16,7 @@ from prelude.base.trampoline import Bind, drive
 from prelude.base.show import show
 from prelude.base.read import read
 from prelude.base.ioerror import _UserIOError
+from prelude.base.types import _Knot, FixIOException
 
 
 data IO(io_func):
@@ -47,6 +48,9 @@ data IO(io_func):
     @staticmethod
     def __liftIO__(io: T.Any) -> IO = asIO(io)
 
+    @staticmethod
+    def __mfix__(func: (() -> T.Any) -> T.Any) -> IO = fixIO(func)
+
     def __repr__(self) -> str = "<IO>"
 
 
@@ -77,6 +81,16 @@ def unIO(io: IO) -> T.Any =
 
 
 unsafePerformIO = unIO
+
+
+def fixIO(func: (() -> T.Any) -> T.Any) -> IO =
+    """
+    fixIO :: (a -> IO a) -> IO a
+    -- func receives a thunk for the action's own result, which raises
+    --  FixIOException if it's forced before the action finishes; e.g.
+    --  fixIO(xs => pure(Node(1, xs))) builds a cyclic structure
+    """
+    IO(() => _Knot(FixIOException)).__bind__(knot => asIO(func(knot)).__fmap__(knot.tie))
 
 
 def runIO(func: (...) -> T.Any) -> (...) -> T.Any =
@@ -221,6 +235,7 @@ __all__ = [
     "asIO",
     "unIO",
     "unsafePerformIO",
+    "fixIO",
     "runIO",
     "putStr",
     "putChar",

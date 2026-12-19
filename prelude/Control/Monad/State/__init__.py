@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2e07f9e3
+# __coconut_hash__ = 0x2b18edd0
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../../../prelude-source/Control/Monad/State/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -94,187 +94,203 @@ else:  #8 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #10 (line in Coconut source)
 from prelude.base.trampoline import Bind  #11 (line in Coconut source)
 from prelude.base.trampoline import drive  #11 (line in Coconut source)
+from prelude.base.types import _Knot  #12 (line in Coconut source)
 
 
-class State(_coconut.collections.namedtuple("State", ('action',))):  #14 (line in Coconut source)
+class State(_coconut.collections.namedtuple("State", ('action',))):  #15 (line in Coconut source)
     """
     newtype State s a = State {runState :: s -> (a, s)}
     -- State(func) wraps a function from a state to a (result, new state)
     --  pair; run it with runState(m, initial_state)
-    """  #19 (line in Coconut source)
-    __slots__ = ()  #14 (line in Coconut source)
-    _coconut_is_data = True  #14 (line in Coconut source)
-    __match_args__ = ('action',)  #14 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #14 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #14 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #14 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #14 (line in Coconut source)
-    def __eq__(self, other):  #14 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #14 (line in Coconut source)
-    def __hash__(self):  #14 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #14 (line in Coconut source)
-    if not TYPE_CHECKING:  #14 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #14 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #14 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #14 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #14 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
+    """  #20 (line in Coconut source)
+    __slots__ = ()  #15 (line in Coconut source)
+    _coconut_is_data = True  #15 (line in Coconut source)
+    __match_args__ = ('action',)  #15 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #15 (line in Coconut source)
+    def __eq__(self, other):  #15 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #15 (line in Coconut source)
+    def __hash__(self):  #15 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #15 (line in Coconut source)
+    if not TYPE_CHECKING:  #15 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #15 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #15 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #15 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #15 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
 
-    @staticmethod  #20 (line in Coconut source)
-    @_coconut_tco  #21 (line in Coconut source)
-    def __pure__(x: T.Any) -> State:  #21 (line in Coconut source)
-        return _coconut_tail_call(State, lambda s: (x, s))  #21 (line in Coconut source)
-
-
-    @_coconut_tco  #23 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> State:  #23 (line in Coconut source)
-        return _coconut_tail_call(self.__bind__, lambda x: State(lambda s: (func(x), s)))  #24 (line in Coconut source)
+    @staticmethod  #21 (line in Coconut source)
+    @_coconut_tco  #22 (line in Coconut source)
+    def __pure__(x: T.Any) -> State:  #22 (line in Coconut source)
+        return _coconut_tail_call(State, lambda s: (x, s))  #22 (line in Coconut source)
 
 
-    @_coconut_tco  #26 (line in Coconut source)
-    def __bind__(self, func: T.Any) -> State:  #26 (line in Coconut source)
-        return _coconut_tail_call(State, Bind(self, func))  #27 (line in Coconut source)
+    @_coconut_tco  #24 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> State:  #24 (line in Coconut source)
+        return _coconut_tail_call(self.__bind__, lambda x: State(lambda s: (func(x), s)))  #25 (line in Coconut source)
 
 
-    @staticmethod  #29 (line in Coconut source)
-    @_coconut_tco  #30 (line in Coconut source)
-    def __state__(func: T.Any) -> State:  #30 (line in Coconut source)
-        return _coconut_tail_call(State, func)  #30 (line in Coconut source)
+    @_coconut_tco  #27 (line in Coconut source)
+    def __bind__(self, func: T.Any) -> State:  #27 (line in Coconut source)
+        return _coconut_tail_call(State, Bind(self, func))  #28 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #32 (line in Coconut source)
-        return "<State>"  #32 (line in Coconut source)
+    @staticmethod  #30 (line in Coconut source)
+    @_coconut_tco  #31 (line in Coconut source)
+    def __state__(func: T.Any) -> State:  #31 (line in Coconut source)
+        return _coconut_tail_call(State, func)  #31 (line in Coconut source)
+
+
+    @staticmethod  #33 (line in Coconut source)
+    @_coconut_tco  #34 (line in Coconut source)
+    def __mfix__(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T.Any]) -> State:  #34 (line in Coconut source)
+        def action(s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #35 (line in Coconut source)
+            knot = _Knot()  #36 (line in Coconut source)
+            result = runState(func(knot), s)  #37 (line in Coconut source)
+            knot.tie(result[0])  #38 (line in Coconut source)
+            return result  #39 (line in Coconut source)
+
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(action, None, {"T": lambda: T, "_coconut": lambda: _coconut})  #35 (line in Coconut source)
+
+
+        return _coconut_tail_call(State, action)  #41 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #43 (line in Coconut source)
+        return "<State>"  #43 (line in Coconut source)
 
 
 
-_nullState: State = State(lambda s: (None, s))  #35 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #35 (line in Coconut source)
-
-
-@_coconut_tco  #38 (line in Coconut source)
-def asState(m: T.Any) -> State:  #38 (line in Coconut source)
-    """
-    asState :: State s a -> State s a
-    -- resolves placeholders like pure(x) to State
-    """  #42 (line in Coconut source)
-    return _coconut_tail_call((asTypeOf), m, _nullState)  #43 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asState)  #38 (line in Coconut source)
-
-
-@_coconut_tco  #46 (line in Coconut source)
-def _run_step(func: T.Any, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #46 (line in Coconut source)
-    return _coconut_tail_call(func, s)  #46 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_step)  #46 (line in Coconut source)
+_nullState: State = State(lambda s: (None, s))  #46 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #46 (line in Coconut source)
 
 
 @_coconut_tco  #49 (line in Coconut source)
-def state(func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]) -> State:  #49 (line in Coconut source)
+def asState(m: T.Any) -> State:  #49 (line in Coconut source)
+    """
+    asState :: State s a -> State s a
+    -- resolves placeholders like pure(x) to State
+    """  #53 (line in Coconut source)
+    return _coconut_tail_call((asTypeOf), m, _nullState)  #54 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asState)  #49 (line in Coconut source)
+
+
+@_coconut_tco  #57 (line in Coconut source)
+def _run_step(func: T.Any, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #57 (line in Coconut source)
+    return _coconut_tail_call(func, s)  #57 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_step)  #57 (line in Coconut source)
+
+
+@_coconut_tco  #60 (line in Coconut source)
+def state(func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]) -> State:  #60 (line in Coconut source)
     """
     state :: (s -> (a, s)) -> State s a
-    """  #52 (line in Coconut source)
-    return _coconut_tail_call(State, func)  #53 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call(State, func)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(state)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(state)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #56 (line in Coconut source)
-def runState(m: State, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #56 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def runState(m: State, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #67 (line in Coconut source)
     """
     runState :: State s a -> s -> (a, s)
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call(drive, asState(m), _run_step, s, asState)  #60 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return _coconut_tail_call(drive, asState(m), _run_step, s, asState)  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runState)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runState)  #67 (line in Coconut source)
 
 
-def evalState(m: State, s: T.Any) -> T.Any:  #63 (line in Coconut source)
+def evalState(m: State, s: T.Any) -> T.Any:  #74 (line in Coconut source)
     """
     evalState :: State s a -> s -> a
-    """  #66 (line in Coconut source)
-    return runState(m, s)[0]  #67 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return runState(m, s)[0]  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalState)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalState)  #74 (line in Coconut source)
 
 
-def execState(m: State, s: T.Any) -> T.Any:  #70 (line in Coconut source)
+def execState(m: State, s: T.Any) -> T.Any:  #81 (line in Coconut source)
     """
     execState :: State s a -> s -> s
-    """  #73 (line in Coconut source)
-    return runState(m, s)[1]  #74 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    return runState(m, s)[1]  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(execState)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(execState)  #81 (line in Coconut source)
 
 
-@_coconut_tco  #77 (line in Coconut source)
-def withState(func: _coconut.typing.Callable[[T.Any], T.Any], m: State) -> State:  #77 (line in Coconut source)
+@_coconut_tco  #88 (line in Coconut source)
+def withState(func: _coconut.typing.Callable[[T.Any], T.Any], m: State) -> State:  #88 (line in Coconut source)
     """
     withState :: (s -> s) -> State s a -> State s a
     -- runs m on the state after applying func to it
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call(State, lambda s: runState(m, func(s)))  #82 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    return _coconut_tail_call(State, lambda s: runState(m, func(s)))  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withState)  #77 (line in Coconut source)
-
-
-@_coconut_tco  #85 (line in Coconut source)
-def mapState(func: _coconut.typing.Callable[[(_coconut.typing.Tuple[T.Any, T.Any])], (_coconut.typing.Tuple[T.Any, T.Any])], m: State) -> State:  #85 (line in Coconut source)
-    """
-    mapState :: ((a, s) -> (b, s)) -> State s a -> State s b
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call(State, lambda s: func(runState(m, s)))  #89 (line in Coconut source)
-
-
-#: get :: State s s
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapState)  #85 (line in Coconut source)
-
-
-get: State = State(lambda s: (s, s))  #93 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withState)  #88 (line in Coconut source)
 
 
 @_coconut_tco  #96 (line in Coconut source)
-def put(s: T.Any) -> State:  #96 (line in Coconut source)
+def mapState(func: _coconut.typing.Callable[[(_coconut.typing.Tuple[T.Any, T.Any])], (_coconut.typing.Tuple[T.Any, T.Any])], m: State) -> State:  #96 (line in Coconut source)
+    """
+    mapState :: ((a, s) -> (b, s)) -> State s a -> State s b
+    """  #99 (line in Coconut source)
+    return _coconut_tail_call(State, lambda s: func(runState(m, s)))  #100 (line in Coconut source)
+
+
+#: get :: State s s
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapState)  #96 (line in Coconut source)
+
+
+get: State = State(lambda s: (s, s))  #104 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #104 (line in Coconut source)
+
+
+@_coconut_tco  #107 (line in Coconut source)
+def put(s: T.Any) -> State:  #107 (line in Coconut source)
     """
     put :: s -> State s ()
-    """  #99 (line in Coconut source)
-    return _coconut_tail_call(State, lambda _: ((), s))  #100 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    return _coconut_tail_call(State, lambda _: ((), s))  #111 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #107 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def modify(func: _coconut.typing.Callable[[T.Any], T.Any]) -> State:  #103 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
+def modify(func: _coconut.typing.Callable[[T.Any], T.Any]) -> State:  #114 (line in Coconut source)
     """
     modify :: (s -> s) -> State s ()
-    """  #106 (line in Coconut source)
-    return _coconut_tail_call(State, lambda s: ((), func(s)))  #107 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return _coconut_tail_call(State, lambda s: ((), func(s)))  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modify)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modify)  #114 (line in Coconut source)
 
 
-modify_ = modify  #110 (line in Coconut source)
+modify_ = modify  #121 (line in Coconut source)
 
 
-@_coconut_tco  #113 (line in Coconut source)
-def gets(func: _coconut.typing.Callable[[T.Any], T.Any]) -> State:  #113 (line in Coconut source)
+@_coconut_tco  #124 (line in Coconut source)
+def gets(func: _coconut.typing.Callable[[T.Any], T.Any]) -> State:  #124 (line in Coconut source)
     """
     gets :: (s -> a) -> State s a
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call(State, lambda s: (func(s), s))  #117 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    return _coconut_tail_call(State, lambda s: (func(s), s))  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gets)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gets)  #124 (line in Coconut source)
 
 
-__all__ = ["State", "asState", "state", "runState", "evalState", "execState", "withState", "mapState", "get", "put", "modify", "modify_", "gets"]  #120 (line in Coconut source)
+__all__ = ["State", "asState", "state", "runState", "evalState", "execState", "withState", "mapState", "get", "put", "modify", "modify_", "gets"]  #131 (line in Coconut source)

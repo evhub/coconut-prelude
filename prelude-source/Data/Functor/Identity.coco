@@ -6,12 +6,12 @@ from prelude.base.newtype import Newtype
 from prelude.util import deriving
 
 
-data Identity(runIdentity) from Newtype:
+data Identity[A](runIdentity: A) from Newtype:
     """
     newtype Identity a = Identity {runIdentity :: a}
     """
 
-    def __mappend__(self, other: Identity) -> Identity =
+    def __mappend__(self, other: Identity[A]) -> Identity[A] =
         from prelude.base.classes import mappend
         Identity(mappend(self.runIdentity, other.runIdentity))
 

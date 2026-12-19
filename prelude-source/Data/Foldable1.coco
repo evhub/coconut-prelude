@@ -1,0 +1,159 @@
+"""
+Data.Foldable1: folds over non-empty structures, which need no starting
+value (a Semigroup is enough for fold1 and foldMap1).
+
+Haskell's types rule out empty structures; here an empty one raises
+ErrorCall.
+"""
+
+import typing as T
+
+from prelude.base.types import Ord, error
+from prelude.base.classes import mappend
+from prelude.base.foldable import toList, foldrM, foldlM, maximumBy, minimumBy  # NOQA (re-exported)
+from prelude.Data.List.NonEmpty import NonEmpty
+
+
+def _elements[A](name: str, xs: A$[]) -> A[] =
+    """The elements of xs, which mustn't be empty."""
+    toList(xs) |> tuple |> ys => ys if ys else error(f"Data.Foldable1.{name}: empty structure")
+
+
+def foldMap1[A, S](func: A -> S, xs: A$[]) -> S =
+    """
+    foldMap1 :: (Foldable1 t, Semigroup s) => (a -> s) -> t a -> s
+    """
+    (
+        _elements("foldMap1", xs)
+        |> reversed
+        |> map$(func)
+        |> reduce$((acc, x) => mappend(x, acc))
+    )
+
+
+foldMap1_ = foldMap1  # foldMap1' (evaluation is already strict)
+
+
+def fold1[S](xs: S$[]) -> S =
+    """
+    fold1 :: (Foldable1 t, Semigroup m) => t m -> m
+    """
+    foldMap1(ident, xs)
+
+
+def toNonEmpty[A](xs: A$[]) -> NonEmpty[A] =
+    """
+    toNonEmpty :: Foldable1 t => t a -> NonEmpty a
+    """
+    _elements("toNonEmpty", xs) |> ys => NonEmpty(ys[0], list(ys[1:]))
+
+
+def head[A](xs: A$[]) -> A =
+    """
+    head :: Foldable1 t => t a -> a
+    """
+    _elements("head", xs)[0]
+
+
+def last[A](xs: A$[]) -> A =
+    """
+    last :: Foldable1 t => t a -> a
+    """
+    _elements("last", xs)[-1]
+
+
+def \maximum[A <: Ord](xs: A$[]) -> A =
+    """
+    maximum :: (Foldable1 t, Ord a) => t a -> a
+    """
+    _elements("maximum", xs) |> max
+
+
+def \minimum[A <: Ord](xs: A$[]) -> A =
+    """
+    minimum :: (Foldable1 t, Ord a) => t a -> a
+    """
+    _elements("minimum", xs) |> min
+
+
+def foldrMap1[A, B](func: A -> B, step: (A, B) -> B, xs: A$[]) -> B =
+    """
+    foldrMap1 :: Foldable1 t => (a -> b) -> (a -> b -> b) -> t a -> b
+    -- maps the last element with func, then folds the rest into it from
+    --  the right with step
+    """
+    _elements("foldrMap1", xs) |> ys => ys[:-1] |> reversed |> reduce$((acc, x) => step(x, acc), ?, func(ys[-1]))
+
+
+foldrMap1_ = foldrMap1
+
+
+def foldlMap1[A, B](func: A -> B, step: (B, A) -> B, xs: A$[]) -> B =
+    """
+    foldlMap1 :: Foldable1 t => (a -> b) -> (b -> a -> b) -> t a -> b
+    -- maps the first element with func, then folds the rest into it from
+    --  the left with step
+    """
+    _elements("foldlMap1", xs) |> ys => reduce(step, ys[1:], func(ys[0]))
+
+
+foldlMap1_ = foldlMap1
+
+
+def foldr1[A](func: (A, A) -> A, xs: A$[]) -> A =
+    """
+    foldr1 :: Foldable1 t => (a -> a -> a) -> t a -> a
+    """
+    foldrMap1(ident, func, xs)
+
+
+def foldl1[A](func: (A, A) -> A, xs: A$[]) -> A =
+    """
+    foldl1 :: Foldable1 t => (a -> a -> a) -> t a -> a
+    """
+    foldlMap1(ident, func, xs)
+
+
+def intercalate1[S](sep: S, xs: S$[]) -> S =
+    """
+    intercalate1 :: (Foldable1 t, Semigroup m) => m -> t m -> m
+    -- e.g. intercalate1(", ", ["a", "b", "c"]) == "a, b, c"
+    """
+    foldr1((x, acc) => mappend(x, mappend(sep, acc)), xs)
+
+
+def foldrM1[A](func: (A, A) -> T.Any, xs: A$[]) -> T.Any =
+    """
+    foldrM1 :: (Foldable1 t, Monad m) => (a -> a -> m a) -> t a -> m a
+    """
+    _elements("foldrM1", xs) |> ys => foldrM(func, ys[-1], ys[:-1])
+
+
+def foldlM1[A](func: (A, A) -> T.Any, xs: A$[]) -> T.Any =
+    """
+    foldlM1 :: (Foldable1 t, Monad m) => (a -> a -> m a) -> t a -> m a
+    """
+    _elements("foldlM1", xs) |> ys => foldlM(func, ys[0], ys[1:])
+
+
+__all__ = [
+    "foldMap1",
+    "foldMap1_",
+    "fold1",
+    "toNonEmpty",
+    "head",
+    "last",
+    "maximum",
+    "minimum",
+    "foldrMap1",
+    "foldrMap1_",
+    "foldlMap1",
+    "foldlMap1_",
+    "foldr1",
+    "foldl1",
+    "intercalate1",
+    "foldrM1",
+    "foldlM1",
+    "maximumBy",
+    "minimumBy",
+]

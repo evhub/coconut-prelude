@@ -9,6 +9,7 @@ import typing as T
 
 from prelude.base.classes import asTypeOf
 from prelude.base.trampoline import Bind, drive
+from prelude.base.types import _Knot
 
 
 data State(action):
@@ -28,6 +29,16 @@ data State(action):
 
     @staticmethod
     def __state__(func: T.Any) -> State = State(func)
+
+    @staticmethod
+    def __mfix__(func: (() -> T.Any) -> T.Any) -> State =
+        def action(s: T.Any) -> (T.Any; T.Any):
+            knot = _Knot()
+            result = runState(func(knot), s)
+            knot.tie(result[0])
+            return result
+
+        State(action)
 
     def __repr__(self) -> str = "<State>"
 

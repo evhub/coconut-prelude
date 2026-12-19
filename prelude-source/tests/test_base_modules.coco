@@ -176,3 +176,213 @@ def test_dynamic() -> None:
     assert fromDyn(dynApp(toDyn(inc), d), 0) == 2
     with pytest.raises(ErrorCall):
         dynApp(toDyn(inc), toDyn("s"))
+
+
+def test_mfix() -> None:
+    import pytest
+    from prelude import pure, \fmap
+    from prelude.Control.Exception import NonTermination, FixIOException
+    from prelude.Control.Monad.Fix import mfix, fixIO, fix
+    from prelude.Control.Monad.State import runState, State
+    from prelude.Control.Monad.Reader import runReader, ask
+    from prelude.Data.Functor.Identity import Identity
+
+    assert fix(rec => n => 1 if n == 0 else n * rec()(n - 1))(5) == 120
+    ones = mfix(xs => Just((1, xs)))
+    assert ones.x[0] == 1 and ones.x[1]()[1]()[0] == 1
+    assert mfix(xs => nothing) == nothing
+    knotted = mfix(k => Right(k))
+    assert knotted.x() is knotted.x
+    pairs = mfix(k => [(1, k), (2, k)])
+    assert pairs[0][1]() == (1, pairs[0][1]) and pairs[1][1]()[0] == 2
+    cyclic = unIO(fixIO(k => pure((5, k))))
+    assert cyclic[1]()[0] == 5
+    with pytest.raises(FixIOException):
+        unIO(fixIO(k => pure(k())))
+    with pytest.raises(NonTermination):
+        mfix(k => Just(k()))
+    reader_fn = mfix(k => (r => (r, k)))
+    assert reader_fn(3)[1]()[0] == 3
+    (st_val, st_knot), st_final = runState(mfix(k => State(s => ((s, k), s + 1))), 10)
+    assert st_val == 10 and st_knot()[0] == 10 and st_final == 11
+    rd = runReader(mfix(k => ask |> fmap$(env => (env, k))), 7)
+    assert rd[1]()[0] == 7
+    assert mfix(k => Identity((1, k))).runIdentity[1]()[0] == 1
+
+
+def test_natural() -> None:
+    import pytest
+    from prelude import succ, pred
+    from prelude.Control.Exception import Underflow
+    from prelude.Numeric.Natural import Natural, minusNaturalMaybe
+
+    assert Natural(3) + 4 == 7 and Natural(3) + 4 `isinstance` Natural
+    assert Natural(3) * 2 `isinstance` Natural and Natural(7) // 2 == 3
+    assert show(Natural(12)) == "12"
+    assert minusNaturalMaybe(Natural(2), Natural(3)) == nothing
+    assert minusNaturalMaybe(Natural(5), Natural(3)) == Just(Natural(2))
+    assert succ(Natural(0)) == 1
+    pytest.raises(Underflow, (-), Natural(2), 3)
+    with pytest.raises(Underflow):
+        Natural(-1)
+    with pytest.raises(Underflow):
+        pred(Natural(0))
+
+
+def test_functor_classes() -> None:
+    from prelude import compare, lt, gt, showsPrec, Ordering
+    from prelude.base.show import ShowS
+    from prelude.Data.Functor.Classes import (
+        liftEq,
+        liftCompare,
+        liftShowsPrec,
+        eq1,
+        compare1,
+        showsPrec1,
+        eq2,
+        compare2,
+        showsPrec2,
+        showsUnaryWith,
+        showsBinaryWith,
+    )
+    def len_eq(n: int, s: str) -> bool = n == len(s)
+    def len_compare(n: int, s: str) -> Ordering = compare(n, len(s))
+    def times_ten(d: int, x: int) -> ShowS = showsPrec(d, x * 10)
+
+    assert liftEq(len_eq, [1, 2], ["a", "bb"])
+    assert not liftEq(len_eq, [1, 2], ["a", "b"])
+    assert not liftEq((==), [1], [1, 2])
+    assert liftCompare(len_compare, [3], ["a", "bb"]) == gt
+    assert liftCompare(compare, [1, 2], [1, 2, 3]) == lt
+    assert compare1(nothing, Just(1)) == lt and compare1(Just(2), Just(1)) == gt
+    assert eq1(Just(1), Just(1)) and not eq1(Just(1), nothing)
+    assert compare1(Left(5), Right(1)) == lt and compare2(Left(1), Left(2)) == lt
+    assert eq2((1, "a"), (1, "a")) and compare2((1, 2), (1, 1)) == gt
+    assert showsPrec1(11, Just(-3))("") == "(Just (-3))"
+    assert showsPrec1(0, "ab")("") == '"ab"'
+    assert showsPrec2(11, Left("x"))("") == '(Left "x")'
+    assert liftShowsPrec(times_ten, xs => s => "list" + s, 11, Just(2))("") == "(Just 20)"
+    assert liftShowsPrec((d, x) => showsPrec(d, x), xs => s => "list" + s, 0, [1])("") == "list"
+    assert showsUnaryWith(showsPrec, "Just", 11, 3)("") == "(Just 3)"
+    assert showsBinaryWith(showsPrec, showsPrec, "Pair", 0, 1, Just(2))("") == "Pair 1 (Just 2)"
+
+
+def test_coerce() -> None:
+    import typing as T
+    from prelude import Maybe, Either
+    from prelude.Data.Coerce import coerce
+    from prelude.Data.Monoid import Sum, Product, First, Endo, appEndo
+    from prelude.Data.Ord import Down
+    from prelude.Data.Functor.Identity import Identity
+
+    assert coerce(Sum[int], 3) == Sum(3) and coerce(Sum, 3) == Sum(3)
+    assert coerce(int, Sum(3)) == 3 and coerce(int, Identity(Sum(5))) == 5
+    assert coerce(T.List[Sum[int]], [1, 2]) == [Sum(1), Sum(2)]
+    assert coerce(T.Sequence[int], [Sum(1)]) == [1]
+    assert coerce(T.Tuple[int, Sum[int]], (1, 2)) == (1, Sum(2))
+    assert coerce(Maybe[Product[int]], Just(4)) == Just(Product(4))
+    assert coerce(Either[Sum[int], str], Left(1)) == Left(Sum(1))
+    assert coerce(Either[Sum[int], Sum[int]], Right(1)) == Right(Sum(1))
+    assert coerce(First[int], Just(1)) == First(Just(1))
+    assert coerce(T.Dict[str, Sum[int]], {"a": 1}) == {"a": Sum(1)}
+    assert coerce(Identity[Sum[int]], 5) == Identity(Sum(5))
+    assert coerce(Down[int], 3) == Down(3)
+
+    def inc(x: int) -> int:
+        return x + 1
+
+    assert coerce(T.Callable[[Sum[int]], Sum[int]], inc)(Sum(1)) == Sum(2)
+    assert appEndo(coerce(Endo[int], inc))(1) == 2
+
+
+def test_qsem() -> None:
+    import typing as T
+    import threading
+    import time
+    import pytest
+    from prelude.Control.Concurrent.QSem import newQSem, waitQSem, signalQSem
+    from prelude.Control.Concurrent.QSemN import newQSemN, waitQSemN, signalQSemN
+
+    sem = unIO(newQSem(2))
+    holders: T.List[int] = []
+    peak: T.List[int] = []
+    lock = threading.Lock()
+
+    def work() -> None:
+        unIO(waitQSem(sem))
+        with lock:
+            holders.append(1)  # NOQA (test bookkeeping)
+            peak.append(len(holders))  # NOQA (test bookkeeping)
+        time.sleep(0.05)
+        with lock:
+            holders.pop()  # NOQA (test bookkeeping)
+        unIO(signalQSem(sem))
+
+    threads = [threading.Thread(target=work) for _ in range(6)]
+    (
+        threads
+        |> map$(.start())
+        |> consume
+    )
+    (
+        threads
+        |> map$(.join())
+        |> consume
+    )
+    assert max(peak) == 2
+
+    q = unIO(newQSemN(1))
+    done: T.List[int] = []
+    waiter = threading.Thread(target=() => (unIO(waitQSemN(q, 3)), done.append(1)))  # NOQA (test bookkeeping)
+    waiter.start()
+    time.sleep(0.1)
+    assert done == []
+    unIO(signalQSemN(q, 2))
+    waiter.join(2)
+    assert done == [1]
+    with pytest.raises(OSError):
+        unIO(newQSemN(-1))
+
+
+def test_foldable1() -> None:
+    import pytest
+    from prelude.Control.Exception import ErrorCall
+    from prelude.Data.Monoid import Sum
+    from prelude.Data.Semigroup import Max
+    from prelude.Data.List.NonEmpty import NonEmpty
+    from prelude.Data.Foldable1 import (
+        fold1,
+        foldMap1,
+        toNonEmpty,
+        head,
+        last,
+        maximum,
+        foldrMap1,
+        foldlMap1,
+        intercalate1,
+        foldlM1,
+        foldrM1,
+    )
+    assert fold1([Sum(1), Sum(2)]) == Sum(3)
+    assert foldMap1(Max, [3, 1, 2]) == Max(3)
+    assert toNonEmpty((1, 2, 3)) == NonEmpty(1, [2, 3])
+    assert head(Just(5)) == 5 and last([1, 2, 3]) == 3
+    assert maximum({1: "b", 2: "a"}) == "b"
+    assert foldrMap1(str, (x, acc) => f"({x}+{acc})", [1, 2, 3]) == "(1+(2+3))"
+    assert foldlMap1(str, (acc, x) => f"({acc}+{x})", [1, 2, 3]) == "((1+2)+3)"
+    assert intercalate1(", ", ["a", "b", "c"]) == "a, b, c"
+    assert foldlM1((a, b) => Just(a - b), [10, 1, 2]) == Just(7)
+    assert foldrM1((a, b) => Just(a - b), [10, 1, 2]) == Just(11)
+    with pytest.raises(ErrorCall):
+        head([])
+
+
+def test_category_and_fail() -> None:
+    from prelude import bind
+    from prelude.Control.Category import andThen, dot, \id
+    from prelude.Control.Monad.Fail import fail
+
+    assert bind(Just(1), _ => fail("no")) == nothing
+    def inc(x: int) -> int = x + 1
+
+    assert andThen(inc, str)(1) == "2" and dot(str, inc)(1) == "2" and id(3) == 3

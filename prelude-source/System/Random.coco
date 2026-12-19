@@ -181,26 +181,26 @@ def _random_each(step: (T.Any, T.Any) -> (T.Any; T.Any), args: T.Any$[], g: T.An
     )
 
 
-def random(tp: T.Any, g: T.Any) -> (T.Any; T.Any):
+def _origin(tp: T.Any) -> T.Any = T.get_origin(tp) or tp
+
+
+case def random:
     """
     random :: (Random a, RandomGen g) => g -> (a, g)
     -- random(T, g): a value of type T (ints span Haskell's Int, floats are
     --  in [0, 1], and Bounded Enum types span their bounds)
     """
-    origin = T.get_origin(tp) or tp
-    if origin `hasattr` "__random__":
-        return origin.__random__(g)
-    if origin is tuple:
-        return _random_each(random, T.get_args(tp), g)
-    if origin is bool:
-        return randomR((False, True), g)
-    if origin is int:
-        return genWord64(g) |> def ((w, g2)) => (w - 2**64 if w >= 2**63 else w, g2)
-    if origin is float:
-        return randomR((0.0, 1.0), g)
-    if origin is str or _is_derived(origin):
-        return randomR((minBound(origin), maxBound(origin)), g)
-    raise TypeError(f"no Random instance for {origin!r}")
+    type(tp: T.Any, g: T.Any) -> (T.Any; T.Any)
+    case(tp, g if _origin(tp) `hasattr` "__random__") = _origin(tp).__random__(g)
+    case(tp, g if _origin(tp) is tuple) = _random_each(random, T.get_args(tp), g)
+    case(tp, g if _origin(tp) is bool) = randomR((False, True), g)
+    case(tp, g if _origin(tp) is int) = genWord64(g) |> def ((w, g2)) => (w - 2**64 if w >= 2**63 else w, g2)
+    case(tp, g if _origin(tp) is float) = randomR((0.0, 1.0), g)
+    case(tp, g if _origin(tp) is str or _is_derived(_origin(tp))) = randomR(
+        (minBound(_origin(tp)), maxBound(_origin(tp))), g
+    )
+    case(tp, _):
+        raise TypeError(f"no Random instance for {_origin(tp)!r}")
 
 
 def randomRs(bounds: (T.Any; T.Any), g: T.Any) -> T.Any$[] =

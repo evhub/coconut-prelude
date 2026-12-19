@@ -60,19 +60,20 @@ prelude-source/
 │   ├── show.coco, read.coco # Haskell-syntax show/read
 │   ├── trampoline.coco      # stack-safe interpreter for IO, State, Reader, and STM
 │   ├── io.coco              # the IO monad and basic I/O
+│   ├── ioerror.coco         # IOErrorType and GHC's IOError fields on OSErrors
 │   ├── do_notation.coco     # generator-based do notation
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
 │   └── operators.coco       # custom operator definitions
 ├── Data/                    # Data.List (package, with NonEmpty and Split), Text and ByteString (packages), Maybe, Either,
 │                            #   Monoid, Map, Set, HashMap, HashSet, Sequence, Vector (+ Mutable), Tree, Array, Graph,
-│                            #   Functor.Foldable (recursion schemes), Aeson (JSON), Char, …
-├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Free, Logic, Trans.*, IO.Class, ST), Lens,
-│                            #   Applicative, Exception, Arrow, Concurrent (+ STM, Async), Parallel.Strategies, DeepSeq
+│                            #   Functor.Foldable (recursion schemes), Functor.Classes, Aeson (JSON), Typeable, Dynamic, Coerce, Char, …
+├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Fix, Free, Logic, Trans.*, IO.Class, ST), Lens,
+│                            #   Applicative, Exception, Arrow, Category, Concurrent (+ STM, Async, QSem), Parallel.Strategies, DeepSeq
 ├── Text/                    # Read, Show, Printf, ParserCombinators.ReadP, Parsec (+ Expr, Token, Language)
 ├── Debug/                   # Debug.Trace
 ├── Test/                    # Test.QuickCheck
-├── System/                  # IO, Exit, Environment, Timeout, FilePath, Directory, Process, Random, CPUTime, Info, Mem
-├── Numeric.coco
+├── System/                  # IO (+ Error), Exit, Environment, Timeout, Console.GetOpt, FilePath, Directory, Process, Random, CPUTime, Info, Mem
+├── Numeric/                 # Numeric and Numeric.Natural
 ├── Prettyprinter.coco       # Wadler/Leijen pretty printing (the prettyprinter package)
 └── tests/                   # pytest tests (test_*.coco)
 ```

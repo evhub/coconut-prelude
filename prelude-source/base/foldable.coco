@@ -348,22 +348,20 @@ def _snoc(xs: T.Tuple[T.Any, ...], x: T.Any) -> T.Tuple[T.Any, ...] =
     xs + (x,)
 
 
-def traverse(func: T.Any, xs: T.Any) -> T.Any:
+case def traverse:
     """
     traverse :: (Traversable t, Applicative f) => (a -> f b) -> t a -> f (t b)
     -- traverse is overridden by the __traverse__ method; by default, it
     --  traverses sequences (and the values of mappings), rebuilding the
     --  same type of container
     """
-    if xs `hasattr` "__traverse__":
-        return xs.__traverse__(func)
-    if xs `isinstance` _Mapping:
+    type(func: T.Any, xs: T.Any) -> T.Any
+    case(func, xs if xs `hasattr` "__traverse__") = xs.__traverse__(func)
+    case(func, xs `isinstance` _Mapping) =
         keys = xs.keys() |> tuple
-        return traverse(func, xs.values() |> tuple) |> fmap$(vals => rebuild(xs, zip(keys, vals)))
-    return (
-        reduce((acc, x) => liftA2(_snoc, acc, func(x)), toList(xs), pure(()))
-        |> fmap$(rebuild$(xs))
-    )
+        traverse(func, xs.values() |> tuple) |> fmap$(vals => rebuild(xs, zip(keys, vals)))
+    case(func, xs) =
+        reduce((acc, x) => liftA2(_snoc, acc, func(x)), toList(xs), pure(())) |> fmap$(rebuild$(xs))
 
 
 def sequenceA(xs: T.Any) -> T.Any =

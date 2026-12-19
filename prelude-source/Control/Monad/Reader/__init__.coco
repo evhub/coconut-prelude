@@ -10,6 +10,7 @@ import typing as T
 
 from prelude.base.classes import asTypeOf
 from prelude.base.trampoline import Bind, drive
+from prelude.base.types import _Knot
 
 
 data Reader(action):
@@ -31,6 +32,14 @@ data Reader(action):
     def __reader__(func: T.Any) -> Reader = Reader(func)
 
     def __local__(self, func: T.Any) -> Reader = local(func, self)
+
+    @staticmethod
+    def __mfix__(func: (() -> T.Any) -> T.Any) -> Reader =
+        def action(r: T.Any) -> T.Any:
+            knot = _Knot()
+            return knot.tie(runReader(func(knot), r))
+
+        Reader(action)
 
     def __repr__(self) -> str = "<Reader>"
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x31961324
+# __coconut_hash__ = 0xc60590be
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/Data/Int.coco by the Coconut compiler; edit that file rather than this one.
@@ -93,193 +93,207 @@ else:  #9 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #9 (line in Coconut source)
 
 
-class FixedInt(int):  #12 (line in Coconut source)
+class _IntBase(int):  #12 (line in Coconut source)
+    """
+    The base class of int subclasses whose arithmetic stays in the
+    subclass: every result goes through the subclass's constructor, which
+    wraps it (FixedInt) or checks it (Natural).
+    """  #17 (line in Coconut source)
+    def __fromEnum__(self) -> int:  #18 (line in Coconut source)
+        return int(self)  #18 (line in Coconut source)
+
+
+    @_coconut_tco  # type: ignore[override]  #20 (line in Coconut source)
+    def __add__(self, other: int) -> T.Self:  # type: ignore[override]  #20 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self) + int(other))  # type: ignore[override]  #20 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #21 (line in Coconut source)
+    def __radd__(self, other: int) -> T.Self:  # type: ignore[override]  #21 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(other) + int(self))  # type: ignore[override]  #21 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #22 (line in Coconut source)
+    def __sub__(self, other: int) -> T.Self:  # type: ignore[override]  #22 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self) - int(other))  # type: ignore[override]  #22 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #23 (line in Coconut source)
+    def __rsub__(self, other: int) -> T.Self:  # type: ignore[override]  #23 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(other) - int(self))  # type: ignore[override]  #23 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #24 (line in Coconut source)
+    def __mul__(self, other: int) -> T.Self:  # type: ignore[override]  #24 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self) * int(other))  # type: ignore[override]  #24 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #25 (line in Coconut source)
+    def __rmul__(self, other: int) -> T.Self:  # type: ignore[override]  #25 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(other) * int(self))  # type: ignore[override]  #25 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #26 (line in Coconut source)
+    def __floordiv__(self, other: int) -> T.Self:  # type: ignore[override]  #26 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self) // int(other))  # type: ignore[override]  #26 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #27 (line in Coconut source)
+    def __rfloordiv__(self, other: int) -> T.Self:  # type: ignore[override]  #27 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(other) // int(self))  # type: ignore[override]  #27 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #28 (line in Coconut source)
+    def __mod__(self, other: int) -> T.Self:  # type: ignore[override]  #28 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self) % int(other))  # type: ignore[override]  #28 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #29 (line in Coconut source)
+    def __rmod__(self, other: int) -> T.Self:  # type: ignore[override]  #29 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(other) % int(self))  # type: ignore[override]  #29 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #30 (line in Coconut source)
+    def __pow__(self, other: int) -> T.Self:  # type: ignore[override]  #30 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self)**int(other))  # type: ignore[override]  #30 (line in Coconut source)
+
+    @_coconut_tco  #31 (line in Coconut source)
+    def __neg__(self) -> T.Self:  #31 (line in Coconut source)
+        return _coconut_tail_call(type(self), -int(self))  #31 (line in Coconut source)
+
+    def __pos__(self) -> T.Self:  #32 (line in Coconut source)
+        return self  #32 (line in Coconut source)
+
+    @_coconut_tco  #33 (line in Coconut source)
+    def __abs__(self) -> T.Self:  #33 (line in Coconut source)
+        return _coconut_tail_call(type(self), abs(int(self)))  #33 (line in Coconut source)
+
+    @_coconut_tco  #34 (line in Coconut source)
+    def __invert__(self) -> T.Self:  #34 (line in Coconut source)
+        return _coconut_tail_call(type(self), ~int(self))  #34 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #35 (line in Coconut source)
+    def __and__(self, other: int) -> T.Self:  # type: ignore[override]  #35 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self) & int(other))  # type: ignore[override]  #35 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #36 (line in Coconut source)
+    def __rand__(self, other: int) -> T.Self:  # type: ignore[override]  #36 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(other) & int(self))  # type: ignore[override]  #36 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #37 (line in Coconut source)
+    def __or__(self, other: int) -> T.Self:  # type: ignore[override]  #37 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self) | int(other))  # type: ignore[override]  #37 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #38 (line in Coconut source)
+    def __ror__(self, other: int) -> T.Self:  # type: ignore[override]  #38 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(other) | int(self))  # type: ignore[override]  #38 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #39 (line in Coconut source)
+    def __xor__(self, other: int) -> T.Self:  # type: ignore[override]  #39 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self) ^ int(other))  # type: ignore[override]  #39 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #40 (line in Coconut source)
+    def __rxor__(self, other: int) -> T.Self:  # type: ignore[override]  #40 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(other) ^ int(self))  # type: ignore[override]  #40 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #41 (line in Coconut source)
+    def __lshift__(self, other: int) -> T.Self:  # type: ignore[override]  #41 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self) << int(other))  # type: ignore[override]  #41 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #42 (line in Coconut source)
+    def __rshift__(self, other: int) -> T.Self:  # type: ignore[override]  #42 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self) >> int(other))  # type: ignore[override]  #42 (line in Coconut source)
+
+
+    def __divmod__(self, other: int) -> (_coconut.typing.Tuple[T.Self, T.Self]):  # type: ignore[override]  #44 (line in Coconut source)
+        return (self // other, self % other)  #45 (line in Coconut source)
+
+
+    @_coconut_tco  #47 (line in Coconut source)
+    def __repr__(self) -> str:  #47 (line in Coconut source)
+        return _coconut_tail_call("{_coconut_format_0}({_coconut_format_1})".format, _coconut_format_0=(type(self).__name__), _coconut_format_1=(int(self)))  #47 (line in Coconut source)
+
+
+    def __str__(self) -> str:  #49 (line in Coconut source)
+        return str(int(self))  #49 (line in Coconut source)
+
+
+    def __show__(self) -> str:  #51 (line in Coconut source)
+        return str(int(self))  #51 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #51 (line in Coconut source)
+
+class FixedInt(_IntBase):  #54 (line in Coconut source)
     """
     The base class of fixed-width integers: subclasses set _bits and
     _signed. Arithmetic wraps modulo 2**_bits.
-    """  #16 (line in Coconut source)
-    _bits: T.ClassVar[int] = 64  #17 (line in Coconut source)
-    _signed: T.ClassVar[bool] = True  #18 (line in Coconut source)
-
-    @_coconut_tco  #20 (line in Coconut source)
-    def __new__(cls, x: T.SupportsInt=0) -> T.Self:  #20 (line in Coconut source)
-        n = int(x) % (1 << cls._bits)  #21 (line in Coconut source)
-        wrapped = n - (1 << cls._bits) if cls._signed and n >= 1 << (cls._bits - 1) else n  #22 (line in Coconut source)
-        return _coconut_tail_call(int.__new__, cls, wrapped)  #23 (line in Coconut source)
-
-
-    @classmethod  #25 (line in Coconut source)
-    @_coconut_tco  #26 (line in Coconut source)
-    def __minBound__(cls) -> T.Self:  #26 (line in Coconut source)
-        return _coconut_tail_call(cls, -(1 << (cls._bits - 1)) if cls._signed else 0)  #26 (line in Coconut source)
-
-
-    @classmethod  #28 (line in Coconut source)
-    @_coconut_tco  #29 (line in Coconut source)
-    def __maxBound__(cls) -> T.Self:  #29 (line in Coconut source)
-        return _coconut_tail_call(cls, (1 << (cls._bits - 1)) - 1 if cls._signed else (1 << cls._bits) - 1)  #29 (line in Coconut source)
-
-
-    @classmethod  #31 (line in Coconut source)
-    @_coconut_tco  #32 (line in Coconut source)
-    def __toEnum__(cls, n: int) -> T.Self:  #32 (line in Coconut source)
-        if not int(cls.__minBound__()) <= n <= int(cls.__maxBound__()):  #33 (line in Coconut source)
-            raise ValueError("toEnum: {_coconut_format_0} is out of range for {_coconut_format_1}".format(_coconut_format_0=(n), _coconut_format_1=(cls.__name__)))  #34 (line in Coconut source)
-        return _coconut_tail_call(cls, n)  #35 (line in Coconut source)
-
-
-    def __fromEnum__(self) -> int:  #37 (line in Coconut source)
-        return int(self)  #37 (line in Coconut source)
-
-
-    @_coconut_tco  #39 (line in Coconut source)
-    def __succ__(self) -> T.Self:  #39 (line in Coconut source)
-        if self == self.__maxBound__():  #40 (line in Coconut source)
-            raise OverflowError("succ: {_coconut_format_0} maxBound".format(_coconut_format_0=(type(self).__name__)))  #41 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(self) + 1)  #42 (line in Coconut source)
-
-
-    @_coconut_tco  #44 (line in Coconut source)
-    def __pred__(self) -> T.Self:  #44 (line in Coconut source)
-        if self == self.__minBound__():  #45 (line in Coconut source)
-            raise OverflowError("pred: {_coconut_format_0} minBound".format(_coconut_format_0=(type(self).__name__)))  #46 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(self) - 1)  #47 (line in Coconut source)
-
-
-    @_coconut_tco  # type: ignore[override]  #49 (line in Coconut source)
-    def __add__(self, other: int) -> T.Self:  # type: ignore[override]  #49 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(self) + int(other))  # type: ignore[override]  #49 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #50 (line in Coconut source)
-    def __radd__(self, other: int) -> T.Self:  # type: ignore[override]  #50 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(other) + int(self))  # type: ignore[override]  #50 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #51 (line in Coconut source)
-    def __sub__(self, other: int) -> T.Self:  # type: ignore[override]  #51 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(self) - int(other))  # type: ignore[override]  #51 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #52 (line in Coconut source)
-    def __rsub__(self, other: int) -> T.Self:  # type: ignore[override]  #52 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(other) - int(self))  # type: ignore[override]  #52 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #53 (line in Coconut source)
-    def __mul__(self, other: int) -> T.Self:  # type: ignore[override]  #53 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(self) * int(other))  # type: ignore[override]  #53 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #54 (line in Coconut source)
-    def __rmul__(self, other: int) -> T.Self:  # type: ignore[override]  #54 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(other) * int(self))  # type: ignore[override]  #54 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #55 (line in Coconut source)
-    def __floordiv__(self, other: int) -> T.Self:  # type: ignore[override]  #55 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(self) // int(other))  # type: ignore[override]  #55 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #56 (line in Coconut source)
-    def __rfloordiv__(self, other: int) -> T.Self:  # type: ignore[override]  #56 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(other) // int(self))  # type: ignore[override]  #56 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #57 (line in Coconut source)
-    def __mod__(self, other: int) -> T.Self:  # type: ignore[override]  #57 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(self) % int(other))  # type: ignore[override]  #57 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #58 (line in Coconut source)
-    def __rmod__(self, other: int) -> T.Self:  # type: ignore[override]  #58 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(other) % int(self))  # type: ignore[override]  #58 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #59 (line in Coconut source)
-    def __pow__(self, other: int) -> T.Self:  # type: ignore[override]  #59 (line in Coconut source)
-        return _coconut_tail_call(type(self), pow(int(self), int(other), 1 << self._bits))  # type: ignore[override]  #59 (line in Coconut source)
-
-    @_coconut_tco  #60 (line in Coconut source)
-    def __neg__(self) -> T.Self:  #60 (line in Coconut source)
-        return _coconut_tail_call(type(self), -int(self))  #60 (line in Coconut source)
-
-    def __pos__(self) -> T.Self:  #61 (line in Coconut source)
-        return self  #61 (line in Coconut source)
+    """  #58 (line in Coconut source)
+    _bits: T.ClassVar[int] = 64  #59 (line in Coconut source)
+    _signed: T.ClassVar[bool] = True  #60 (line in Coconut source)
 
     @_coconut_tco  #62 (line in Coconut source)
-    def __abs__(self) -> T.Self:  #62 (line in Coconut source)
-        return _coconut_tail_call(type(self), abs(int(self)))  #62 (line in Coconut source)
-
-    @_coconut_tco  #63 (line in Coconut source)
-    def __invert__(self) -> T.Self:  #63 (line in Coconut source)
-        return _coconut_tail_call(type(self), ~int(self))  #63 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #64 (line in Coconut source)
-    def __and__(self, other: int) -> T.Self:  # type: ignore[override]  #64 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(self) & int(other))  # type: ignore[override]  #64 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #65 (line in Coconut source)
-    def __rand__(self, other: int) -> T.Self:  # type: ignore[override]  #65 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(other) & int(self))  # type: ignore[override]  #65 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #66 (line in Coconut source)
-    def __or__(self, other: int) -> T.Self:  # type: ignore[override]  #66 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(self) | int(other))  # type: ignore[override]  #66 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #67 (line in Coconut source)
-    def __ror__(self, other: int) -> T.Self:  # type: ignore[override]  #67 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(other) | int(self))  # type: ignore[override]  #67 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #68 (line in Coconut source)
-    def __xor__(self, other: int) -> T.Self:  # type: ignore[override]  #68 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(self) ^ int(other))  # type: ignore[override]  #68 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #69 (line in Coconut source)
-    def __rxor__(self, other: int) -> T.Self:  # type: ignore[override]  #69 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(other) ^ int(self))  # type: ignore[override]  #69 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #70 (line in Coconut source)
-    def __lshift__(self, other: int) -> T.Self:  # type: ignore[override]  #70 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(self) << int(other))  # type: ignore[override]  #70 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #71 (line in Coconut source)
-    def __rshift__(self, other: int) -> T.Self:  # type: ignore[override]  #71 (line in Coconut source)
-        return _coconut_tail_call(type(self), int(self) >> int(other))  # type: ignore[override]  #71 (line in Coconut source)
+    def __new__(cls, x: T.SupportsInt=0) -> T.Self:  #62 (line in Coconut source)
+        n = int(x) % (1 << cls._bits)  #63 (line in Coconut source)
+        wrapped = n - (1 << cls._bits) if cls._signed and n >= 1 << (cls._bits - 1) else n  #64 (line in Coconut source)
+        return _coconut_tail_call(int.__new__, cls, wrapped)  #65 (line in Coconut source)
 
 
-    def __divmod__(self, other: int) -> (_coconut.typing.Tuple[T.Self, T.Self]):  # type: ignore[override]  #73 (line in Coconut source)
-        return (self // other, self % other)  #74 (line in Coconut source)
+    @classmethod  #67 (line in Coconut source)
+    @_coconut_tco  #68 (line in Coconut source)
+    def __minBound__(cls) -> T.Self:  #68 (line in Coconut source)
+        return _coconut_tail_call(cls, -(1 << (cls._bits - 1)) if cls._signed else 0)  #68 (line in Coconut source)
 
 
-    @_coconut_tco  #76 (line in Coconut source)
-    def __repr__(self) -> str:  #76 (line in Coconut source)
-        return _coconut_tail_call("{_coconut_format_0}({_coconut_format_1})".format, _coconut_format_0=(type(self).__name__), _coconut_format_1=(int(self)))  #76 (line in Coconut source)
+    @classmethod  #70 (line in Coconut source)
+    @_coconut_tco  #71 (line in Coconut source)
+    def __maxBound__(cls) -> T.Self:  #71 (line in Coconut source)
+        return _coconut_tail_call(cls, (1 << (cls._bits - 1)) - 1 if cls._signed else (1 << cls._bits) - 1)  #71 (line in Coconut source)
 
 
-    def __str__(self) -> str:  #78 (line in Coconut source)
-        return str(int(self))  #78 (line in Coconut source)
+    @classmethod  #73 (line in Coconut source)
+    @_coconut_tco  #74 (line in Coconut source)
+    def __toEnum__(cls, n: int) -> T.Self:  #74 (line in Coconut source)
+        if not int(cls.__minBound__()) <= n <= int(cls.__maxBound__()):  #75 (line in Coconut source)
+            raise ValueError("toEnum: {_coconut_format_0} is out of range for {_coconut_format_1}".format(_coconut_format_0=(n), _coconut_format_1=(cls.__name__)))  #76 (line in Coconut source)
+        return _coconut_tail_call(cls, n)  #77 (line in Coconut source)
 
 
-    def __show__(self) -> str:  #80 (line in Coconut source)
-        return str(int(self))  #80 (line in Coconut source)
+    @_coconut_tco  #79 (line in Coconut source)
+    def __succ__(self) -> T.Self:  #79 (line in Coconut source)
+        if self == self.__maxBound__():  #80 (line in Coconut source)
+            raise OverflowError("succ: {_coconut_format_0} maxBound".format(_coconut_format_0=(type(self).__name__)))  #81 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self) + 1)  #82 (line in Coconut source)
 
 
-    def __bitSize__(self) -> int:  #82 (line in Coconut source)
-        return self._bits  #82 (line in Coconut source)
+    @_coconut_tco  #84 (line in Coconut source)
+    def __pred__(self) -> T.Self:  #84 (line in Coconut source)
+        if self == self.__minBound__():  #85 (line in Coconut source)
+            raise OverflowError("pred: {_coconut_format_0} minBound".format(_coconut_format_0=(type(self).__name__)))  #86 (line in Coconut source)
+        return _coconut_tail_call(type(self), int(self) - 1)  #87 (line in Coconut source)
+
+
+    @_coconut_tco  # type: ignore[override]  #89 (line in Coconut source)
+    def __pow__(self, other: int) -> T.Self:  # type: ignore[override]  #89 (line in Coconut source)
+        return _coconut_tail_call(type(self), pow(int(self), int(other), 1 << self._bits))  # type: ignore[override]  #89 (line in Coconut source)
+
+
+    def __bitSize__(self) -> int:  #91 (line in Coconut source)
+        return self._bits  #91 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #82 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #91 (line in Coconut source)
 
-class Int8(FixedInt):  #85 (line in Coconut source)
-    """data Int8 -- an 8-bit signed integer"""  #86 (line in Coconut source)
-    _bits = 8  #87 (line in Coconut source)
-
-
-class Int16(FixedInt):  #90 (line in Coconut source)
-    """data Int16 -- a 16-bit signed integer"""  #91 (line in Coconut source)
-    _bits = 16  #92 (line in Coconut source)
+class Int8(FixedInt):  #94 (line in Coconut source)
+    """data Int8 -- an 8-bit signed integer"""  #95 (line in Coconut source)
+    _bits = 8  #96 (line in Coconut source)
 
 
-class Int32(FixedInt):  #95 (line in Coconut source)
-    """data Int32 -- a 32-bit signed integer"""  #96 (line in Coconut source)
-    _bits = 32  #97 (line in Coconut source)
+class Int16(FixedInt):  #99 (line in Coconut source)
+    """data Int16 -- a 16-bit signed integer"""  #100 (line in Coconut source)
+    _bits = 16  #101 (line in Coconut source)
 
 
-class Int64(FixedInt):  #100 (line in Coconut source)
-    """data Int64 -- a 64-bit signed integer"""  #101 (line in Coconut source)
-    _bits = 64  #102 (line in Coconut source)
+class Int32(FixedInt):  #104 (line in Coconut source)
+    """data Int32 -- a 32-bit signed integer"""  #105 (line in Coconut source)
+    _bits = 32  #106 (line in Coconut source)
 
 
-__all__ = ["FixedInt", "Int8", "Int16", "Int32", "Int64"]  #105 (line in Coconut source)
+class Int64(FixedInt):  #109 (line in Coconut source)
+    """data Int64 -- a 64-bit signed integer"""  #110 (line in Coconut source)
+    _bits = 64  #111 (line in Coconut source)
+
+
+__all__ = ["FixedInt", "Int8", "Int16", "Int32", "Int64"]  #114 (line in Coconut source)
