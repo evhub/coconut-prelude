@@ -21,6 +21,7 @@ from prelude.base.classes import (
     optional,
 )  # NOQA (re-exported)
 from prelude.base.foldable import asum  # NOQA (re-exported)
+from prelude.base.types import Nothing, Just, nothing, NonTermination
 from prelude.base.newtype import Wrapper
 from prelude.Data.Functor.Const import Const, getConst  # NOQA (re-exported)
 from prelude.Data.Functor.Identity import Identity, runIdentity  # NOQA (re-exported)
@@ -72,6 +73,38 @@ def _to_list_if_sized(example: T.Any$[], items: T.Any$[]) -> T.Any$[] =
 getZipList = .getZipList
 
 
+case def some:
+    """
+    some :: Alternative f => f a -> f [a]
+    -- one or more: a type's __some__ method defines it (ReadP and Parsec
+    --  parsers have one, as many1); Nothing and empty lists give
+    --  themselves, and anything else would never finish (as in Haskell,
+    --  where only a lazy type gets an answer) and raises NonTermination
+    """
+    type(v: T.Any) -> T.Any
+    case(v if v `hasattr` "__some__") = v.__some__()
+    case(Nothing()) = nothing
+    case(v if v `isinstance` (list, tuple) and not v) = v
+    case(_):
+        raise NonTermination()
+
+
+case def many:
+    """
+    many :: Alternative f => f a -> f [a]
+    -- zero or more: a type's __many__ method defines it (ReadP and Parsec
+    --  parsers have one); many(Nothing) is Just([]), many([]) is [[]], and
+    --  anything else would never finish (as in Haskell) and raises
+    --  NonTermination
+    """
+    type(v: T.Any) -> T.Any
+    case(v if v `hasattr` "__many__") = v.__many__()
+    case(Nothing()) = Just([])
+    case(v if v `isinstance` (list, tuple) and not v) = type(v)(([],))
+    case(_):
+        raise NonTermination()
+
+
 __all__ = [
     "fmap",
     "fmapConst",
@@ -86,6 +119,8 @@ __all__ = [
     "empty",
     "alt",
     "optional",
+    "some",
+    "many",
     "asum",
     "Const",
     "getConst",

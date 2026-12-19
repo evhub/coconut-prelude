@@ -11,6 +11,7 @@ import typing as T
 from prelude.base.classes import asTypeOf
 from prelude.base.trampoline import Bind, drive
 from prelude.base.types import _Knot
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT, mapReaderT, withReaderT  # NOQA (re-exported, as mtl does)
 
 
 data Reader(action):
@@ -103,4 +104,8 @@ __all__ = [
     "asks",
     "local",
     "withReader",
+    "ReaderT",
+    "runReaderT",
+    "mapReaderT",
+    "withReaderT",
 ]

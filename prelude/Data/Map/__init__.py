@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb34f25d
+# __coconut_hash__ = 0x2f725107
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../../prelude-source/Data/Map/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -1708,7 +1708,289 @@ def maxView(m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[V, T.Mapping
     return nothing  #771 (line in Coconut source)
 
 
+# More of containers' API:
+
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxView)  #767 (line in Coconut source)
 
 
-__all__ = ["Map", "empty", "singleton", "fromList", "fromAscList", "fromDistinctAscList", "fromListWith", "fromListWithKey", "fromSet", "insert", "insertWith", "insertWithKey", "delete", "adjust", "adjustWithKey", "update", "alter", "alterF", "insertLookupWithKey", "updateLookupWithKey", "mapEither", "mapEitherWithKey", "mergeWithKey", "compose", "splitAt", "lookup", "index", "findWithDefault", "member", "notMember", "size", "null", "lookupLT", "lookupGT", "lookupLE", "lookupGE", "union", "unionWith", "unionWithKey", "unions", "unionsWith", "difference", "differenceWith", "intersection", "intersectionWith", "withoutKeys", "restrictKeys", "disjoint", "isSubmapOf", "map", "mapWithKey", "mapKeys", "mapKeysWith", "traverseWithKey", "mapAccum", "mapAccumWithKey", "mapMaybe", "mapMaybeWithKey", "foldr", "foldl", "foldrWithKey", "foldlWithKey", "foldMapWithKey", "elems", "keys", "keysSet", "toList", "assocs", "toAscList", "toDescList", "filter", "filterWithKey", "partition", "partitionWithKey", "split", "splitLookup", "lookupIndex", "findIndex", "elemAt", "take", "drop", "lookupMin", "lookupMax", "findMin", "findMax", "deleteMin", "deleteMax", "minViewWithKey", "maxViewWithKey", "minView", "maxView"]  #774 (line in Coconut source)
+@_coconut_tco  #777 (line in Coconut source)
+def updateWithKey(func: _coconut.typing.Callable[[T.Any, V], Maybe[V]], k: T.Any, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:  #777 (line in Coconut source)
+    """
+    updateWithKey :: Ord k => (k -> a -> Maybe a) -> k -> Map k a -> Map k a
+    """  #780 (line in Coconut source)
+    return _coconut_tail_call(update, _coconut_partial(func, k), k, m)  #781 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateWithKey)  #777 (line in Coconut source)
+
+
+@_coconut_tco  #784 (line in Coconut source)
+def intersectionWithKey(func: _coconut.typing.Callable[[T.Any, V, W], T.Any], m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]) -> T.Mapping[T.Any, T.Any]:  #784 (line in Coconut source)
+    """
+    intersectionWithKey :: Ord k => (k -> a -> b -> c) -> Map k a -> Map k b -> Map k c
+    """  #789 (line in Coconut source)
+    return _coconut_tail_call(_coconut_frozendict, {k: func(k, v, m2[k]) for k, v in m1.items() if k in m2})  #790 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersectionWithKey)  #784 (line in Coconut source)
+
+
+@_coconut_tco  #793 (line in Coconut source)
+def mapAccumRWithKey(func: _coconut.typing.Callable[[T.Any, T.Any, V], (_coconut.typing.Tuple[T.Any, W])], acc: T.Any, m: T.Mapping[T.Any, V]) -> (_coconut.typing.Tuple[T.Any, T.Mapping[T.Any, W]]):  #793 (line in Coconut source)
+    """
+    mapAccumRWithKey :: (a -> k -> b -> (a, c)) -> a -> Map k b -> (a, Map k c)
+    -- mapAccumWithKey from the largest key down
+    """  #797 (line in Coconut source)
+    @_coconut_mark_as_match  #798 (line in Coconut source)
+    def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #798 (line in Coconut source)
+        _coconut_match_check_3 = False  #798 (line in Coconut source)
+        _coconut_match_temp_55 = False  #798 (line in Coconut source)
+        _coconut_match_set_name_a = _coconut_sentinel  #798 (line in Coconut source)
+        _coconut_match_set_name_d = _coconut_sentinel  #798 (line in Coconut source)
+        if TYPE_CHECKING:  #798 (line in Coconut source)
+            a = _coconut_sentinel  #798 (line in Coconut source)
+            d = _coconut_sentinel  #798 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #798 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #798 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #798 (line in Coconut source)
+        if _coconut.len(_coconut_match_args) == 1:  #798 (line in Coconut source)
+            _coconut_match_temp_56 = _coconut_match_args[0]  #798 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_56, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_56, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_56) == 2):  #798 (line in Coconut source)
+                _coconut_match_temp_55 = _coconut.isinstance(_coconut_match_temp_56, _coconut.str_like_types)  #798 (line in Coconut source)
+                _coconut_match_set_name_a = _coconut_match_temp_56[0]  #798 (line in Coconut source)
+                _coconut_match_set_name_d = _coconut_match_temp_56[1]  #798 (line in Coconut source)
+                if not _coconut_match_kwargs:  #798 (line in Coconut source)
+                    _coconut_match_check_3 = True  #798 (line in Coconut source)
+        if _coconut_match_check_3:  #798 (line in Coconut source)
+            if _coconut_match_set_name_a is not _coconut_sentinel:  #798 (line in Coconut source)
+                a = _coconut_match_set_name_a  #798 (line in Coconut source)
+            if _coconut_match_set_name_d is not _coconut_sentinel:  #798 (line in Coconut source)
+                d = _coconut_match_set_name_d  #798 (line in Coconut source)
+        if _coconut_match_check_3 and (_coconut_match_temp_55):  #798 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'reversed(_keys(m)) |> reduce$(_accum_step$(func, m), ?, (acc, fd{})) |> def ((a, d)) => (a, _sorted_dict(d.items()))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #798 (line in Coconut source)
+        if _coconut_match_check_3 is False:  #798 (line in Coconut source)
+            raise _coconut_FunctionMatchError('reversed(_keys(m)) |> reduce$(_accum_step$(func, m), ?, (acc, fd{})) |> def ((a, d)) => (a, _sorted_dict(d.items()))', _coconut_match_args)  #798 (line in Coconut source)
+        return (a, _sorted_dict(d.items()))  #798 (line in Coconut source)
+
+    return _coconut_tail_call((_coconut_lambda_0), (_coconut_complex_partial(reduce, {0: _coconut_partial(_accum_step, func, m), 2: (acc, _coconut_frozendict())}, 3, ()))(reversed(_keys(m))))  #798 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumRWithKey)  #793 (line in Coconut source)
+
+
+mapKeysMonotonic = mapKeys  #801 (line in Coconut source)
+foldr_ = foldr  # foldr' (evaluation is already strict)  #802 (line in Coconut source)
+foldl_ = foldl  # foldl'  #803 (line in Coconut source)
+foldrWithKey_ = foldrWithKey  # foldrWithKey'  #804 (line in Coconut source)
+foldlWithKey_ = foldlWithKey  # foldlWithKey'  #805 (line in Coconut source)
+
+
+def isSubmapOfBy(eq: _coconut.typing.Callable[[V, W], bool], m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]) -> bool:  #808 (line in Coconut source)
+    """
+    isSubmapOfBy :: Ord k => (a -> b -> Bool) -> Map k a -> Map k b -> Bool
+    """  #811 (line in Coconut source)
+    return all((k in m2 and eq(v, m2[k]) for k, v in m1.items()))  #812 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubmapOfBy)  #808 (line in Coconut source)
+
+
+def isProperSubmapOf(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> bool:  #815 (line in Coconut source)
+    """
+    isProperSubmapOf :: (Ord k, Eq a) => Map k a -> Map k a -> Bool
+    """  #818 (line in Coconut source)
+    return len(m1) < len(m2) and isSubmapOf(m1, m2)  #819 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperSubmapOf)  #815 (line in Coconut source)
+
+
+def spanAntitone(pred: _coconut.typing.Callable[[T.Any], bool], m: T.Mapping[T.Any, V]) -> (_coconut.typing.Tuple[T.Mapping[T.Any, V], T.Mapping[T.Any, V]]):  #822 (line in Coconut source)
+    """
+    spanAntitone :: (k -> Bool) -> Map k a -> (Map k a, Map k a)
+    -- splits where pred (true for a prefix of the keys) becomes false
+    """  #826 (line in Coconut source)
+    _coconut_where_n_0 = ((len)((tuple)((takewhile)(pred, _keys(m)))))  #828 (line in Coconut source)
+
+
+    return (lambda items: (frozendict(items[:_coconut_where_n_0]), frozendict(items[_coconut_where_n_0:])))(toList(m))  #827 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanAntitone)  #822 (line in Coconut source)
+
+
+def takeWhileAntitone(pred: _coconut.typing.Callable[[T.Any], bool], m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:  #836 (line in Coconut source)
+    """
+    takeWhileAntitone :: (k -> Bool) -> Map k a -> Map k a
+    """  #839 (line in Coconut source)
+    return spanAntitone(pred, m)[0]  #840 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileAntitone)  #836 (line in Coconut source)
+
+
+def dropWhileAntitone(pred: _coconut.typing.Callable[[T.Any], bool], m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:  #843 (line in Coconut source)
+    """
+    dropWhileAntitone :: (k -> Bool) -> Map k a -> Map k a
+    """  #846 (line in Coconut source)
+    return spanAntitone(pred, m)[1]  #847 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropWhileAntitone)  #843 (line in Coconut source)
+
+
+def splitRoot(m: T.Mapping[T.Any, V]) -> T.List[T.Mapping[T.Any, V]]:  #850 (line in Coconut source)
+    """
+    splitRoot :: Map k b -> [Map k b]
+    -- the map split around its middle key (no pieces if it's empty)
+    """  #854 (line in Coconut source)
+    _coconut_where_n_1 = len(m) // 2  #856 (line in Coconut source)
+
+
+    return [take(_coconut_where_n_1, m), take(1, drop(_coconut_where_n_1, m)), drop(_coconut_where_n_1 + 1, m)] if m else []  #855 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitRoot)  #850 (line in Coconut source)
+
+
+@_coconut_tco  #855 (line in Coconut source)
+def updateAt(func: _coconut.typing.Callable[[T.Any, V], Maybe[V]], i: int, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:  #859 (line in Coconut source)
+    """
+    updateAt :: (k -> a -> Maybe a) -> Int -> Map k a -> Map k a
+    """  #862 (line in Coconut source)
+    @_coconut_tco  #863 (line in Coconut source)
+    @_coconut_mark_as_match  #863 (line in Coconut source)
+    def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #863 (line in Coconut source)
+        _coconut_match_check_4 = False  #863 (line in Coconut source)
+        _coconut_match_temp_57 = False  #863 (line in Coconut source)
+        _coconut_match_set_name_k = _coconut_sentinel  #863 (line in Coconut source)
+        _coconut_match_set_name_v = _coconut_sentinel  #863 (line in Coconut source)
+        if TYPE_CHECKING:  #863 (line in Coconut source)
+            k = _coconut_sentinel  #863 (line in Coconut source)
+            v = _coconut_sentinel  #863 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #863 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #863 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #863 (line in Coconut source)
+        if _coconut.len(_coconut_match_args) == 1:  #863 (line in Coconut source)
+            _coconut_match_temp_58 = _coconut_match_args[0]  #863 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_58, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_58, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_58) == 2):  #863 (line in Coconut source)
+                _coconut_match_temp_57 = _coconut.isinstance(_coconut_match_temp_58, _coconut.str_like_types)  #863 (line in Coconut source)
+                _coconut_match_set_name_k = _coconut_match_temp_58[0]  #863 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut_match_temp_58[1]  #863 (line in Coconut source)
+                if not _coconut_match_kwargs:  #863 (line in Coconut source)
+                    _coconut_match_check_4 = True  #863 (line in Coconut source)
+        if _coconut_match_check_4:  #863 (line in Coconut source)
+            if _coconut_match_set_name_k is not _coconut_sentinel:  #863 (line in Coconut source)
+                k = _coconut_match_set_name_k  #863 (line in Coconut source)
+            if _coconut_match_set_name_v is not _coconut_sentinel:  #863 (line in Coconut source)
+                v = _coconut_match_set_name_v  #863 (line in Coconut source)
+        if _coconut_match_check_4 and (_coconut_match_temp_57):  #863 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'elemAt(i, m) |> def ((k, v)) => _set(k, m, func(k, v))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #863 (line in Coconut source)
+        if _coconut_match_check_4 is False:  #863 (line in Coconut source)
+            raise _coconut_FunctionMatchError('elemAt(i, m) |> def ((k, v)) => _set(k, m, func(k, v))', _coconut_match_args)  #863 (line in Coconut source)
+        return _coconut_tail_call(_set, k, m, func(k, v))  #863 (line in Coconut source)
+
+    return _coconut_tail_call((_coconut_lambda_1), elemAt(i, m))  #863 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateAt)  #859 (line in Coconut source)
+
+
+@_coconut_tco  #866 (line in Coconut source)
+def deleteAt(i: int, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:  #866 (line in Coconut source)
+    """
+    deleteAt :: Int -> Map k a -> Map k a
+    """  #869 (line in Coconut source)
+    return _coconut_tail_call(delete, elemAt(i, m)[0], m)  #870 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteAt)  #866 (line in Coconut source)
+
+
+@_coconut_tco  #873 (line in Coconut source)
+def deleteFindMin(m: T.Mapping[T.Any, V]) -> (_coconut.typing.Tuple[(_coconut.typing.Tuple[T.Any, V]), T.Mapping[T.Any, V]]):  #873 (line in Coconut source)
+    """
+    deleteFindMin :: Map k a -> ((k, a), Map k a)
+    """  #876 (line in Coconut source)
+    if m:  #877 (line in Coconut source)
+        return (findMin(m), deleteMin(m))  #877 (line in Coconut source)
+    return _coconut_tail_call(error, "Map.deleteFindMin: can not return the minimal element of an empty map")  #877 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMin)  #873 (line in Coconut source)
+
+
+@_coconut_tco  #880 (line in Coconut source)
+def deleteFindMax(m: T.Mapping[T.Any, V]) -> (_coconut.typing.Tuple[(_coconut.typing.Tuple[T.Any, V]), T.Mapping[T.Any, V]]):  #880 (line in Coconut source)
+    """
+    deleteFindMax :: Map k a -> ((k, a), Map k a)
+    """  #883 (line in Coconut source)
+    if m:  #884 (line in Coconut source)
+        return (findMax(m), deleteMax(m))  #884 (line in Coconut source)
+    return _coconut_tail_call(error, "Map.deleteFindMax: can not return the maximal element of an empty map")  #884 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMax)  #880 (line in Coconut source)
+
+
+@_coconut_tco  #887 (line in Coconut source)
+def updateMinWithKey(func: _coconut.typing.Callable[[T.Any, V], Maybe[V]], m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:  #887 (line in Coconut source)
+    """
+    updateMinWithKey :: (k -> a -> Maybe a) -> Map k a -> Map k a
+    """  #890 (line in Coconut source)
+    if m:  #891 (line in Coconut source)
+        return _coconut_tail_call(updateAt, func, 0, m)  #891 (line in Coconut source)
+    return m  #891 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateMinWithKey)  #887 (line in Coconut source)
+
+
+@_coconut_tco  #894 (line in Coconut source)
+def updateMaxWithKey(func: _coconut.typing.Callable[[T.Any, V], Maybe[V]], m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:  #894 (line in Coconut source)
+    """
+    updateMaxWithKey :: (k -> a -> Maybe a) -> Map k a -> Map k a
+    """  #897 (line in Coconut source)
+    if m:  #898 (line in Coconut source)
+        return _coconut_tail_call(updateAt, func, len(m) - 1, m)  #898 (line in Coconut source)
+    return m  #898 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateMaxWithKey)  #894 (line in Coconut source)
+
+
+@_coconut_tco  #901 (line in Coconut source)
+def updateMin(func: _coconut.typing.Callable[[V], Maybe[V]], m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:  #901 (line in Coconut source)
+    """
+    updateMin :: (a -> Maybe a) -> Map k a -> Map k a
+    """  #904 (line in Coconut source)
+    return _coconut_tail_call(updateMinWithKey, lambda _, v: func(v), m)  #905 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateMin)  #901 (line in Coconut source)
+
+
+@_coconut_tco  #908 (line in Coconut source)
+def updateMax(func: _coconut.typing.Callable[[V], Maybe[V]], m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:  #908 (line in Coconut source)
+    """
+    updateMax :: (a -> Maybe a) -> Map k a -> Map k a
+    """  #911 (line in Coconut source)
+    return _coconut_tail_call(updateMaxWithKey, lambda _, v: func(v), m)  #912 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateMax)  #908 (line in Coconut source)
+
+
+def argSet(m: T.Mapping[T.Any, V]) -> T.FrozenSet[T.Any]:  #915 (line in Coconut source)
+    """
+    argSet :: Map k a -> Set (Arg k a)
+    """  #918 (line in Coconut source)
+    from prelude.Data.Semigroup import Arg  #919 (line in Coconut source)
+    return frozenset((Arg(k, v) for k, v in m.items()))  #920 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(argSet)  #915 (line in Coconut source)
+
+
+__all__ = ["Map", "empty", "singleton", "fromList", "fromAscList", "fromDistinctAscList", "fromListWith", "fromListWithKey", "fromSet", "insert", "insertWith", "insertWithKey", "delete", "adjust", "adjustWithKey", "update", "alter", "alterF", "insertLookupWithKey", "updateLookupWithKey", "mapEither", "mapEitherWithKey", "mergeWithKey", "compose", "splitAt", "lookup", "index", "findWithDefault", "member", "notMember", "size", "null", "lookupLT", "lookupGT", "lookupLE", "lookupGE", "union", "unionWith", "unionWithKey", "unions", "unionsWith", "difference", "differenceWith", "intersection", "intersectionWith", "withoutKeys", "restrictKeys", "disjoint", "isSubmapOf", "map", "mapWithKey", "mapKeys", "mapKeysWith", "traverseWithKey", "mapAccum", "mapAccumWithKey", "mapMaybe", "mapMaybeWithKey", "foldr", "foldl", "foldrWithKey", "foldlWithKey", "foldMapWithKey", "elems", "keys", "keysSet", "toList", "assocs", "toAscList", "toDescList", "filter", "filterWithKey", "partition", "partitionWithKey", "split", "splitLookup", "lookupIndex", "findIndex", "elemAt", "take", "drop", "lookupMin", "lookupMax", "findMin", "findMax", "deleteMin", "deleteMax", "minViewWithKey", "maxViewWithKey", "minView", "maxView", "updateWithKey", "intersectionWithKey", "mapAccumRWithKey", "mapKeysMonotonic", "foldr_", "foldl_", "foldrWithKey_", "foldlWithKey_", "isSubmapOfBy", "isProperSubmapOf", "spanAntitone", "takeWhileAntitone", "dropWhileAntitone", "splitRoot", "updateAt", "deleteAt", "deleteFindMin", "deleteFindMax", "updateMinWithKey", "updateMaxWithKey", "updateMin", "updateMax", "argSet"]  #923 (line in Coconut source)

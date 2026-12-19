@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7cfd5cd6
+# __coconut_hash__ = 0x24178dad
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../../prelude-source/Data/IntMap/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -173,10 +173,33 @@ from prelude.Data.Map import minViewWithKey  # NOQA (re-exported)  #7 (line in C
 from prelude.Data.Map import maxViewWithKey  # NOQA (re-exported)  #7 (line in Coconut source)
 from prelude.Data.Map import minView  # NOQA (re-exported)  #7 (line in Coconut source)
 from prelude.Data.Map import maxView  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import updateWithKey  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import intersectionWithKey  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import mapAccumRWithKey  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import mapKeysMonotonic  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import foldr_  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import foldl_  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import foldrWithKey_  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import foldlWithKey_  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import isSubmapOfBy  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import isProperSubmapOf  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import spanAntitone  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import takeWhileAntitone  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import dropWhileAntitone  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import splitRoot  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import updateAt  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import deleteAt  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import deleteFindMin  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import deleteFindMax  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import updateMinWithKey  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import updateMaxWithKey  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import updateMin  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import updateMax  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import argSet  # NOQA (re-exported)  #7 (line in Coconut source)
 
 
-IntMap = Map  #102 (line in Coconut source)
-Key = int  #103 (line in Coconut source)
+IntMap = Map  #125 (line in Coconut source)
+Key = int  #126 (line in Coconut source)
 
 
-__all__ = ["IntMap", "Key", "Map", "empty", "singleton", "fromList", "fromAscList", "fromDistinctAscList", "fromListWith", "fromListWithKey", "fromSet", "insert", "insertWith", "insertWithKey", "delete", "adjust", "adjustWithKey", "update", "alter", "alterF", "insertLookupWithKey", "updateLookupWithKey", "mapEither", "mapEitherWithKey", "mergeWithKey", "compose", "splitAt", "lookup", "index", "findWithDefault", "member", "notMember", "size", "null", "lookupLT", "lookupGT", "lookupLE", "lookupGE", "union", "unionWith", "unionWithKey", "unions", "unionsWith", "difference", "differenceWith", "intersection", "intersectionWith", "withoutKeys", "restrictKeys", "disjoint", "isSubmapOf", "map", "mapWithKey", "mapKeys", "mapKeysWith", "traverseWithKey", "mapAccum", "mapAccumWithKey", "mapMaybe", "mapMaybeWithKey", "foldr", "foldl", "foldrWithKey", "foldlWithKey", "foldMapWithKey", "elems", "keys", "keysSet", "toList", "assocs", "toAscList", "toDescList", "filter", "filterWithKey", "partition", "partitionWithKey", "split", "splitLookup", "lookupIndex", "findIndex", "elemAt", "take", "drop", "lookupMin", "lookupMax", "findMin", "findMax", "deleteMin", "deleteMax", "minViewWithKey", "maxViewWithKey", "minView", "maxView"]  #106 (line in Coconut source)
+__all__ = ["IntMap", "Key", "Map", "empty", "singleton", "fromList", "fromAscList", "fromDistinctAscList", "fromListWith", "fromListWithKey", "fromSet", "insert", "insertWith", "insertWithKey", "delete", "adjust", "adjustWithKey", "update", "alter", "alterF", "insertLookupWithKey", "updateLookupWithKey", "mapEither", "mapEitherWithKey", "mergeWithKey", "compose", "splitAt", "lookup", "index", "findWithDefault", "member", "notMember", "size", "null", "lookupLT", "lookupGT", "lookupLE", "lookupGE", "union", "unionWith", "unionWithKey", "unions", "unionsWith", "difference", "differenceWith", "intersection", "intersectionWith", "withoutKeys", "restrictKeys", "disjoint", "isSubmapOf", "map", "mapWithKey", "mapKeys", "mapKeysWith", "traverseWithKey", "mapAccum", "mapAccumWithKey", "mapMaybe", "mapMaybeWithKey", "foldr", "foldl", "foldrWithKey", "foldlWithKey", "foldMapWithKey", "elems", "keys", "keysSet", "toList", "assocs", "toAscList", "toDescList", "filter", "filterWithKey", "partition", "partitionWithKey", "split", "splitLookup", "lookupIndex", "findIndex", "elemAt", "take", "drop", "lookupMin", "lookupMax", "findMin", "findMax", "deleteMin", "deleteMax", "minViewWithKey", "maxViewWithKey", "minView", "maxView", "updateWithKey", "intersectionWithKey", "mapAccumRWithKey", "mapKeysMonotonic", "foldr_", "foldl_", "foldrWithKey_", "foldlWithKey_", "isSubmapOfBy", "isProperSubmapOf", "spanAntitone", "takeWhileAntitone", "dropWhileAntitone", "splitRoot", "updateAt", "deleteAt", "deleteFindMin", "deleteFindMax", "updateMinWithKey", "updateMaxWithKey", "updateMin", "updateMax", "argSet"]  #129 (line in Coconut source)

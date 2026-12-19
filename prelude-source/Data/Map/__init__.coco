@@ -771,6 +771,155 @@ def maxView(m: T.Mapping[T.Any, V]) -> Maybe[(V; T.Mapping[T.Any, V])] =
     Just((findMax(m)[1], deleteMax(m))) if m else nothing
 
 
+# More of containers' API:
+
+
+def updateWithKey(func: (T.Any, V) -> Maybe[V], k: T.Any, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    updateWithKey :: Ord k => (k -> a -> Maybe a) -> k -> Map k a -> Map k a
+    """
+    update(func$(k), k, m)
+
+
+def intersectionWithKey(
+    func: (T.Any, V, W) -> T.Any, m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]
+) -> T.Mapping[T.Any, T.Any] =
+    """
+    intersectionWithKey :: Ord k => (k -> a -> b -> c) -> Map k a -> Map k b -> Map k c
+    """
+    fd{k: func(k, v, m2[k]) for k, v in m1.items() if k in m2}
+
+
+def mapAccumRWithKey(func: (T.Any, T.Any, V) -> (T.Any; W), acc: T.Any, m: T.Mapping[T.Any, V]) -> (T.Any; T.Mapping[T.Any, W]) =
+    """
+    mapAccumRWithKey :: (a -> k -> b -> (a, c)) -> a -> Map k b -> (a, Map k c)
+    -- mapAccumWithKey from the largest key down
+    """
+    reversed(_keys(m)) |> reduce$(_accum_step$(func, m), ?, (acc, fd{})) |> def ((a, d)) => (a, _sorted_dict(d.items()))
+
+
+mapKeysMonotonic = mapKeys
+foldr_ = foldr  # foldr' (evaluation is already strict)
+foldl_ = foldl  # foldl'
+foldrWithKey_ = foldrWithKey  # foldrWithKey'
+foldlWithKey_ = foldlWithKey  # foldlWithKey'
+
+
+def isSubmapOfBy(eq: (V, W) -> bool, m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]) -> bool =
+    """
+    isSubmapOfBy :: Ord k => (a -> b -> Bool) -> Map k a -> Map k b -> Bool
+    """
+    all(k in m2 and eq(v, m2[k]) for k, v in m1.items())
+
+
+def isProperSubmapOf(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> bool =
+    """
+    isProperSubmapOf :: (Ord k, Eq a) => Map k a -> Map k a -> Bool
+    """
+    len(m1) < len(m2) and isSubmapOf(m1, m2)
+
+
+def spanAntitone(pred: T.Any -> bool, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
+    """
+    spanAntitone :: (k -> Bool) -> Map k a -> (Map k a, Map k a)
+    -- splits where pred (true for a prefix of the keys) becomes false
+    """
+    toList(m) |> items => (frozendict(items[:n]), frozendict(items[n:])) where:
+        n = (
+            _keys(m)
+            |> takewhile$(pred)
+            |> tuple
+            |> len
+        )
+
+
+def takeWhileAntitone(pred: T.Any -> bool, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    takeWhileAntitone :: (k -> Bool) -> Map k a -> Map k a
+    """
+    spanAntitone(pred, m)[0]
+
+
+def dropWhileAntitone(pred: T.Any -> bool, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    dropWhileAntitone :: (k -> Bool) -> Map k a -> Map k a
+    """
+    spanAntitone(pred, m)[1]
+
+
+def splitRoot(m: T.Mapping[T.Any, V]) -> T.List[T.Mapping[T.Any, V]] =
+    """
+    splitRoot :: Map k b -> [Map k b]
+    -- the map split around its middle key (no pieces if it's empty)
+    """
+    [take(n, m), take(1, drop(n, m)), drop(n + 1, m)] if m else [] where:
+        n = len(m) // 2
+
+
+def updateAt(func: (T.Any, V) -> Maybe[V], i: int, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    updateAt :: (k -> a -> Maybe a) -> Int -> Map k a -> Map k a
+    """
+    elemAt(i, m) |> def ((k, v)) => _set(k, m, func(k, v))
+
+
+def deleteAt(i: int, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    deleteAt :: Int -> Map k a -> Map k a
+    """
+    delete(elemAt(i, m)[0], m)
+
+
+def deleteFindMin(m: T.Mapping[T.Any, V]) -> ((T.Any; V); T.Mapping[T.Any, V]) =
+    """
+    deleteFindMin :: Map k a -> ((k, a), Map k a)
+    """
+    (findMin(m), deleteMin(m)) if m else error("Map.deleteFindMin: can not return the minimal element of an empty map")
+
+
+def deleteFindMax(m: T.Mapping[T.Any, V]) -> ((T.Any; V); T.Mapping[T.Any, V]) =
+    """
+    deleteFindMax :: Map k a -> ((k, a), Map k a)
+    """
+    (findMax(m), deleteMax(m)) if m else error("Map.deleteFindMax: can not return the maximal element of an empty map")
+
+
+def updateMinWithKey(func: (T.Any, V) -> Maybe[V], m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    updateMinWithKey :: (k -> a -> Maybe a) -> Map k a -> Map k a
+    """
+    updateAt(func, 0, m) if m else m
+
+
+def updateMaxWithKey(func: (T.Any, V) -> Maybe[V], m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    updateMaxWithKey :: (k -> a -> Maybe a) -> Map k a -> Map k a
+    """
+    updateAt(func, len(m) - 1, m) if m else m
+
+
+def updateMin(func: V -> Maybe[V], m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    updateMin :: (a -> Maybe a) -> Map k a -> Map k a
+    """
+    updateMinWithKey((_, v) => func(v), m)
+
+
+def updateMax(func: V -> Maybe[V], m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    updateMax :: (a -> Maybe a) -> Map k a -> Map k a
+    """
+    updateMaxWithKey((_, v) => func(v), m)
+
+
+def argSet(m: T.Mapping[T.Any, V]) -> T.FrozenSet[T.Any] =
+    """
+    argSet :: Map k a -> Set (Arg k a)
+    """
+    from prelude.Data.Semigroup import Arg
+    frozenset(Arg(k, v) for k, v in m.items())
+
+
 __all__ = [
     "Map",
     "empty",
@@ -863,4 +1012,27 @@ __all__ = [
     "maxViewWithKey",
     "minView",
     "maxView",
+    "updateWithKey",
+    "intersectionWithKey",
+    "mapAccumRWithKey",
+    "mapKeysMonotonic",
+    "foldr_",
+    "foldl_",
+    "foldrWithKey_",
+    "foldlWithKey_",
+    "isSubmapOfBy",
+    "isProperSubmapOf",
+    "spanAntitone",
+    "takeWhileAntitone",
+    "dropWhileAntitone",
+    "splitRoot",
+    "updateAt",
+    "deleteAt",
+    "deleteFindMin",
+    "deleteFindMax",
+    "updateMinWithKey",
+    "updateMaxWithKey",
+    "updateMin",
+    "updateMax",
+    "argSet",
 ]

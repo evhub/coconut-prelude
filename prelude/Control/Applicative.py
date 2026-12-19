@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb9a83a99
+# __coconut_hash__ = 0x719269df
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/Control/Applicative.coco by the Coconut compiler; edit that file rather than this one.
@@ -103,91 +103,363 @@ from prelude.base.classes import empty  # NOQA (re-exported)  #8 (line in Coconu
 from prelude.base.classes import alt  # NOQA (re-exported)  #8 (line in Coconut source)
 from prelude.base.classes import optional  # NOQA (re-exported)  #8 (line in Coconut source)
 from prelude.base.foldable import asum  # NOQA (re-exported)  #23 (line in Coconut source)
-from prelude.base.newtype import Wrapper  #24 (line in Coconut source)
-from prelude.Data.Functor.Const import Const  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.Functor.Const import getConst  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.Functor.Identity import Identity  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Data.Functor.Identity import runIdentity  # NOQA (re-exported)  #26 (line in Coconut source)
+from prelude.base.types import Nothing  #24 (line in Coconut source)
+from prelude.base.types import Just  #24 (line in Coconut source)
+from prelude.base.types import nothing  #24 (line in Coconut source)
+from prelude.base.types import NonTermination  #24 (line in Coconut source)
+from prelude.base.newtype import Wrapper  #25 (line in Coconut source)
+from prelude.Data.Functor.Const import Const  # NOQA (re-exported)  #26 (line in Coconut source)
+from prelude.Data.Functor.Const import getConst  # NOQA (re-exported)  #26 (line in Coconut source)
+from prelude.Data.Functor.Identity import Identity  # NOQA (re-exported)  #27 (line in Coconut source)
+from prelude.Data.Functor.Identity import runIdentity  # NOQA (re-exported)  #27 (line in Coconut source)
 
 
-class ZipList(_coconut.typing.NamedTuple("ZipList", [("getZipList", '_coconut.typing.Iterable[T.Any]')]), Wrapper):  #29 (line in Coconut source)
+class ZipList(_coconut.typing.NamedTuple("ZipList", [("getZipList", '_coconut.typing.Iterable[T.Any]')]), Wrapper):  #30 (line in Coconut source)
     """
     newtype ZipList a = ZipList {getZipList :: [a]}
     -- the Applicative that zips rather than taking all combinations; e.g.
     --  ZipList([f, g]) <*> ZipList([x, y]) == ZipList([f(x), g(y)]), and
     --  pure(x) is the infinite ZipList(repeat(x))
-    """  #35 (line in Coconut source)
-    __slots__ = ()  #29 (line in Coconut source)
-    _coconut_is_data = True  #29 (line in Coconut source)
-    __match_args__ = ('getZipList',)  #29 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #29 (line in Coconut source)
-    def __eq__(self, other):  #29 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #29 (line in Coconut source)
-    def __hash__(self):  #29 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #29 (line in Coconut source)
-    if not TYPE_CHECKING:  #29 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #29 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #29 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #29 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #29 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getZipList,) = _coconut.data_field_getters(1)  #29 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
+    """  #36 (line in Coconut source)
+    __slots__ = ()  #30 (line in Coconut source)
+    _coconut_is_data = True  #30 (line in Coconut source)
+    __match_args__ = ('getZipList',)  #30 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #30 (line in Coconut source)
+    def __eq__(self, other):  #30 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
+    def __hash__(self):  #30 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #30 (line in Coconut source)
+    if not TYPE_CHECKING:  #30 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #30 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #30 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getZipList,) = _coconut.data_field_getters(1)  #30 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
-    @_coconut_tco  #36 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> ZipList:  #36 (line in Coconut source)
-        return _coconut_tail_call(ZipList, _to_list_if_sized(self.getZipList, map(func, self.getZipList)))  #36 (line in Coconut source)
-
-
-    @classmethod  #40 (line in Coconut source)
-    @_coconut_tco  #41 (line in Coconut source)
-    def __pure__(cls, x: T.Any) -> ZipList:  #41 (line in Coconut source)
-        return _coconut_tail_call(ZipList, cycle((x,)))  #41 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> ZipList:  #37 (line in Coconut source)
+        return _coconut_tail_call(ZipList, _to_list_if_sized(self.getZipList, map(func, self.getZipList)))  #37 (line in Coconut source)
 
 
-    @_coconut_tco  #43 (line in Coconut source)
-    def __ap__(self, other: ZipList) -> ZipList:  #43 (line in Coconut source)
-        return _coconut_tail_call(ZipList, _to_list_if_sized(self.getZipList if (isinstance)(self.getZipList, _Sized) else other.getZipList, map(lambda f, x: f(x), self.getZipList, other.getZipList)))  #44 (line in Coconut source)
+    @classmethod  #41 (line in Coconut source)
+    @_coconut_tco  #42 (line in Coconut source)
+    def __pure__(cls, x: T.Any) -> ZipList:  #42 (line in Coconut source)
+        return _coconut_tail_call(ZipList, cycle((x,)))  #42 (line in Coconut source)
 
 
-    @_coconut_tco  #51 (line in Coconut source)
-    def __mappend__(self, other: ZipList) -> ZipList:  #51 (line in Coconut source)
-        from prelude.base.classes import mappend  #52 (line in Coconut source)
-        return _coconut_tail_call(liftA2, mappend, self, other)  #53 (line in Coconut source)
+    @_coconut_tco  #44 (line in Coconut source)
+    def __ap__(self, other: ZipList) -> ZipList:  #44 (line in Coconut source)
+        return _coconut_tail_call(ZipList, _to_list_if_sized(self.getZipList if (isinstance)(self.getZipList, _Sized) else other.getZipList, map(lambda f, x: f(x), self.getZipList, other.getZipList)))  #45 (line in Coconut source)
 
 
-    def __alt__(self, other: ZipList) -> ZipList:  #55 (line in Coconut source)
-        _coconut_where_xs_0 = list(self.getZipList)  #56 (line in Coconut source)
-
-        return ZipList(_coconut_where_xs_0 + list(_coconut_iter_getitem(other.getZipList, _coconut.slice(len(_coconut_where_xs_0), None))))  #55 (line in Coconut source)
-
-
-    @staticmethod  #58 (line in Coconut source)
-    @_coconut_tco  #59 (line in Coconut source)
-    def __empty__() -> ZipList:  #59 (line in Coconut source)
-        return _coconut_tail_call(ZipList, [])  #59 (line in Coconut source)
+    @_coconut_tco  #52 (line in Coconut source)
+    def __mappend__(self, other: ZipList) -> ZipList:  #52 (line in Coconut source)
+        from prelude.base.classes import mappend  #53 (line in Coconut source)
+        return _coconut_tail_call(liftA2, mappend, self, other)  #54 (line in Coconut source)
 
 
-    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #61 (line in Coconut source)
-        return self.getZipList  #61 (line in Coconut source)
+    def __alt__(self, other: ZipList) -> ZipList:  #56 (line in Coconut source)
+        _coconut_where_xs_0 = list(self.getZipList)  #57 (line in Coconut source)
+
+        return ZipList(_coconut_where_xs_0 + list(_coconut_iter_getitem(other.getZipList, _coconut.slice(len(_coconut_where_xs_0), None))))  #56 (line in Coconut source)
 
 
-    def __traverse__(self, func: T.Any) -> T.Any:  #63 (line in Coconut source)
-        from prelude.base.foldable import traverse  #64 (line in Coconut source)
-        return fmap(ZipList, traverse(func, list(self.getZipList)))  #65 (line in Coconut source)
+    @staticmethod  #59 (line in Coconut source)
+    @_coconut_tco  #60 (line in Coconut source)
+    def __empty__() -> ZipList:  #60 (line in Coconut source)
+        return _coconut_tail_call(ZipList, [])  #60 (line in Coconut source)
+
+
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #62 (line in Coconut source)
+        return self.getZipList  #62 (line in Coconut source)
+
+
+    def __traverse__(self, func: T.Any) -> T.Any:  #64 (line in Coconut source)
+        from prelude.base.foldable import traverse  #65 (line in Coconut source)
+        return fmap(ZipList, traverse(func, list(self.getZipList)))  #66 (line in Coconut source)
 
 
 
-def _to_list_if_sized(example: _coconut.typing.Iterable[T.Any], items: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #68 (line in Coconut source)
-    return list(items) if (isinstance)(example, _Sized) else items  #69 (line in Coconut source)
+def _to_list_if_sized(example: _coconut.typing.Iterable[T.Any], items: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #69 (line in Coconut source)
+    return list(items) if (isinstance)(example, _Sized) else items  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_to_list_if_sized)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_to_list_if_sized)  #69 (line in Coconut source)
 
 
-getZipList = ((lambda _coconut_obj: _coconut_obj.getZipList) if TYPE_CHECKING else _coconut.operator.attrgetter("getZipList"))  #72 (line in Coconut source)
+getZipList = ((lambda _coconut_obj: _coconut_obj.getZipList) if TYPE_CHECKING else _coconut.operator.attrgetter("getZipList"))  #73 (line in Coconut source)
 
 
-__all__ = ["fmap", "fmapConst", "pure", "ap", "liftA", "liftA2", "liftA3", "seqAr", "seqAl", "apFlipped", "empty", "alt", "optional", "asum", "Const", "getConst", "Identity", "runIdentity", "ZipList", "getZipList"]  #75 (line in Coconut source)
+if TYPE_CHECKING:  #76 (line in Coconut source)
+    @_coconut_tco  #76 (line in Coconut source)
+    def some(v: T.Any) -> T.Any:  #76 (line in Coconut source)
+        """
+    some :: Alternative f => f a -> f [a]
+    -- one or more: a type's __some__ method defines it (ReadP and Parsec
+    --  parsers have one, as many1); Nothing and empty lists give
+    --  themselves, and anything else would never finish (as in Haskell,
+    --  where only a lazy type gets an answer) and raises NonTermination
+    """  #76 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #76 (line in Coconut source)
+else:  #76 (line in Coconut source)
+    @_coconut_tco  #76 (line in Coconut source)
+    @_coconut_mark_as_match  #83 (line in Coconut source)
+    def some(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #76 (line in Coconut source)
+        """
+    some :: Alternative f => f a -> f [a]
+    -- one or more: a type's __some__ method defines it (ReadP and Parsec
+    --  parsers have one, as many1); Nothing and empty lists give
+    --  themselves, and anything else would never finish (as in Haskell,
+    --  where only a lazy type gets an answer) and raises NonTermination
+    """  #76 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #76 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #76 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #76 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #76 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #76 (line in Coconut source)
+        if not _coconut_match_check_0:  #85 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #85 (line in Coconut source)
+            _coconut_match_set_name_v = _coconut_sentinel  #85 (line in Coconut source)
+            if TYPE_CHECKING:  #85 (line in Coconut source)
+                v = _coconut_sentinel  #85 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("v" in _coconut_match_kwargs)):  #85 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("v")  #85 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut_match_temp_0  #85 (line in Coconut source)
+                if not _coconut_match_kwargs:  #85 (line in Coconut source)
+                    _coconut_match_check_0 = True  #85 (line in Coconut source)
+            if _coconut_match_check_0:  #85 (line in Coconut source)
+                if _coconut_match_set_name_v is not _coconut_sentinel:  #85 (line in Coconut source)
+                    v = _coconut_match_set_name_v  #85 (line in Coconut source)
+            if _coconut_match_check_0 and not ((hasattr)(v, "__some__")):  #85 (line in Coconut source)
+                _coconut_match_check_0 = False  #85 (line in Coconut source)
+
+            if _coconut_match_check_0:  #85 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #85 (line in Coconut source)
+                        assert (hasattr)(v, "__some__")  #85 (line in Coconut source)
+                    return _coconut_tail_call(v.__some__)  #85 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #86 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #86 (line in Coconut source)
+            if _coconut.len(_coconut_match_args) == 1:  #86 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #86 (line in Coconut source)
+                _coconut_match_temp_2 = Nothing  #86 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut.getattr(_coconut_match_temp_2, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_2)  #86 (line in Coconut source)
+                if not _coconut_match_kwargs:  #86 (line in Coconut source)
+                    _coconut_match_check_0 = True  #86 (line in Coconut source)
+            if _coconut_match_check_0:  #86 (line in Coconut source)
+                _coconut_match_check_0 = False  #86 (line in Coconut source)
+                if not _coconut_match_check_0 and not TYPE_CHECKING:  #86 (line in Coconut source)
+                    if (_coconut_match_temp_3) and (_coconut.isinstance(_coconut_match_temp_1, Nothing)):  #86 (line in Coconut source)
+                        _coconut_match_temp_4 = (_coconut_tuple_len(_coconut_match_temp_1) <= 0 if _coconut.len(_coconut.getattr(_coconut_match_temp_1, "__match_args__")) <= 0 else _coconut_tuple_len(_coconut_match_temp_1) <= _coconut.len(_coconut.getattr(_coconut_match_temp_1, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_match_temp_1, "_coconut_data_defaults", {}) and _coconut_tuple_getitem(_coconut_match_temp_1, i) == _coconut.getattr(_coconut_match_temp_1, "_coconut_data_defaults", {})[i] for i in _coconut.range(0, _coconut.len(_coconut.getattr(_coconut_match_temp_1, "__match_args__"))))) if _coconut.hasattr(_coconut_match_temp_1, "__match_args__") else _coconut_tuple_len(_coconut_match_temp_1) == 0  #86 (line in Coconut source)
+                        if _coconut_match_temp_4:  #86 (line in Coconut source)
+                            _coconut_match_check_0 = True  #86 (line in Coconut source)
+
+                if not _coconut_match_check_0:  #86 (line in Coconut source)
+                    if (not _coconut_match_temp_3) and (_coconut.isinstance(_coconut_match_temp_1, Nothing)):  #86 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut_self_match(Nothing, _coconut_match_temp_1)  # type: _coconut.bool  #86 (line in Coconut source)
+                        _coconut_match_check_0 = True  #86 (line in Coconut source)
+                    if _coconut_match_check_0:  #86 (line in Coconut source)
+                        _coconut_match_check_0 = False  #86 (line in Coconut source)
+                        if not _coconut_match_check_0 and not TYPE_CHECKING:  #86 (line in Coconut source)
+                            if _coconut_match_temp_5:  #86 (line in Coconut source)
+                                _coconut_match_check_0 = True  #86 (line in Coconut source)
+
+                        if not _coconut_match_check_0:  #86 (line in Coconut source)
+                            if not _coconut_match_temp_5:  #86 (line in Coconut source)
+                                _coconut_match_temp_6 = _coconut.getattr(Nothing, '__match_args__', ())  # type: _coconut.typing.Any  #86 (line in Coconut source)
+                                if not _coconut.isinstance(_coconut_match_temp_6, _coconut.tuple):  #86 (line in Coconut source)
+                                    raise _coconut.TypeError("Nothing.__match_args__ must be a tuple")  #86 (line in Coconut source)
+                                if _coconut.len(_coconut_match_temp_6) < 0:  #86 (line in Coconut source)
+                                    raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'Nothing' only supports %s)" % (_coconut.len(_coconut_match_temp_6),))  #86 (line in Coconut source)
+                                _coconut_match_check_0 = True  #86 (line in Coconut source)
+
+
+
+
+
+            if _coconut_match_check_0:  #86 (line in Coconut source)
+
+                    return nothing  #86 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #87 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #87 (line in Coconut source)
+            _coconut_match_set_name_v = _coconut_sentinel  #87 (line in Coconut source)
+            if TYPE_CHECKING:  #87 (line in Coconut source)
+                v = _coconut_sentinel  #87 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("v" in _coconut_match_kwargs)):  #87 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("v")  #87 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut_match_temp_7  #87 (line in Coconut source)
+                if not _coconut_match_kwargs:  #87 (line in Coconut source)
+                    _coconut_match_check_0 = True  #87 (line in Coconut source)
+            if _coconut_match_check_0:  #87 (line in Coconut source)
+                if _coconut_match_set_name_v is not _coconut_sentinel:  #87 (line in Coconut source)
+                    v = _coconut_match_set_name_v  #87 (line in Coconut source)
+            if _coconut_match_check_0 and not ((isinstance)(v, (list, tuple)) and not v):  #87 (line in Coconut source)
+                _coconut_match_check_0 = False  #87 (line in Coconut source)
+
+            if _coconut_match_check_0:  #87 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #87 (line in Coconut source)
+                        assert (isinstance)(v, (list, tuple)) and not v  #87 (line in Coconut source)
+                    return v  #87 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #88 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #88 (line in Coconut source)
+            if _coconut.len(_coconut_match_args) == 1:  #88 (line in Coconut source)
+                if not _coconut_match_kwargs:  #88 (line in Coconut source)
+                    _coconut_match_check_0 = True  #88 (line in Coconut source)
+
+            if _coconut_match_check_0:  #88 (line in Coconut source)
+
+                    raise NonTermination()  #89 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #76 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def some:', _coconut_match_args)  #76 (line in Coconut source)
+
+
+
+
+if TYPE_CHECKING:  #92 (line in Coconut source)
+    @_coconut_tco  #92 (line in Coconut source)
+    def many(v: T.Any) -> T.Any:  #92 (line in Coconut source)
+        """
+    many :: Alternative f => f a -> f [a]
+    -- zero or more: a type's __many__ method defines it (ReadP and Parsec
+    --  parsers have one); many(Nothing) is Just([]), many([]) is [[]], and
+    --  anything else would never finish (as in Haskell) and raises
+    --  NonTermination
+    """  #92 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #92 (line in Coconut source)
+else:  #92 (line in Coconut source)
+    @_coconut_tco  #92 (line in Coconut source)
+    @_coconut_mark_as_match  #99 (line in Coconut source)
+    def many(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #92 (line in Coconut source)
+        """
+    many :: Alternative f => f a -> f [a]
+    -- zero or more: a type's __many__ method defines it (ReadP and Parsec
+    --  parsers have one); many(Nothing) is Just([]), many([]) is [[]], and
+    --  anything else would never finish (as in Haskell) and raises
+    --  NonTermination
+    """  #92 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #92 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #92 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #92 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #92 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #92 (line in Coconut source)
+        if not _coconut_match_check_1:  #101 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #101 (line in Coconut source)
+            _coconut_match_set_name_v = _coconut_sentinel  #101 (line in Coconut source)
+            if TYPE_CHECKING:  #101 (line in Coconut source)
+                v = _coconut_sentinel  #101 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("v" in _coconut_match_kwargs)):  #101 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("v")  #101 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut_match_temp_8  #101 (line in Coconut source)
+                if not _coconut_match_kwargs:  #101 (line in Coconut source)
+                    _coconut_match_check_1 = True  #101 (line in Coconut source)
+            if _coconut_match_check_1:  #101 (line in Coconut source)
+                if _coconut_match_set_name_v is not _coconut_sentinel:  #101 (line in Coconut source)
+                    v = _coconut_match_set_name_v  #101 (line in Coconut source)
+            if _coconut_match_check_1 and not ((hasattr)(v, "__many__")):  #101 (line in Coconut source)
+                _coconut_match_check_1 = False  #101 (line in Coconut source)
+
+            if _coconut_match_check_1:  #101 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #101 (line in Coconut source)
+                        assert (hasattr)(v, "__many__")  #101 (line in Coconut source)
+                    return _coconut_tail_call(v.__many__)  #101 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #102 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #102 (line in Coconut source)
+            if _coconut.len(_coconut_match_args) == 1:  #102 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0]  #102 (line in Coconut source)
+                _coconut_match_temp_10 = Nothing  #102 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut.getattr(_coconut_match_temp_10, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_10)  #102 (line in Coconut source)
+                if not _coconut_match_kwargs:  #102 (line in Coconut source)
+                    _coconut_match_check_1 = True  #102 (line in Coconut source)
+            if _coconut_match_check_1:  #102 (line in Coconut source)
+                _coconut_match_check_1 = False  #102 (line in Coconut source)
+                if not _coconut_match_check_1 and not TYPE_CHECKING:  #102 (line in Coconut source)
+                    if (_coconut_match_temp_11) and (_coconut.isinstance(_coconut_match_temp_9, Nothing)):  #102 (line in Coconut source)
+                        _coconut_match_temp_12 = (_coconut_tuple_len(_coconut_match_temp_9) <= 0 if _coconut.len(_coconut.getattr(_coconut_match_temp_9, "__match_args__")) <= 0 else _coconut_tuple_len(_coconut_match_temp_9) <= _coconut.len(_coconut.getattr(_coconut_match_temp_9, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_match_temp_9, "_coconut_data_defaults", {}) and _coconut_tuple_getitem(_coconut_match_temp_9, i) == _coconut.getattr(_coconut_match_temp_9, "_coconut_data_defaults", {})[i] for i in _coconut.range(0, _coconut.len(_coconut.getattr(_coconut_match_temp_9, "__match_args__"))))) if _coconut.hasattr(_coconut_match_temp_9, "__match_args__") else _coconut_tuple_len(_coconut_match_temp_9) == 0  #102 (line in Coconut source)
+                        if _coconut_match_temp_12:  #102 (line in Coconut source)
+                            _coconut_match_check_1 = True  #102 (line in Coconut source)
+
+                if not _coconut_match_check_1:  #102 (line in Coconut source)
+                    if (not _coconut_match_temp_11) and (_coconut.isinstance(_coconut_match_temp_9, Nothing)):  #102 (line in Coconut source)
+                        _coconut_match_temp_13 = _coconut_self_match(Nothing, _coconut_match_temp_9)  # type: _coconut.bool  #102 (line in Coconut source)
+                        _coconut_match_check_1 = True  #102 (line in Coconut source)
+                    if _coconut_match_check_1:  #102 (line in Coconut source)
+                        _coconut_match_check_1 = False  #102 (line in Coconut source)
+                        if not _coconut_match_check_1 and not TYPE_CHECKING:  #102 (line in Coconut source)
+                            if _coconut_match_temp_13:  #102 (line in Coconut source)
+                                _coconut_match_check_1 = True  #102 (line in Coconut source)
+
+                        if not _coconut_match_check_1:  #102 (line in Coconut source)
+                            if not _coconut_match_temp_13:  #102 (line in Coconut source)
+                                _coconut_match_temp_14 = _coconut.getattr(Nothing, '__match_args__', ())  # type: _coconut.typing.Any  #102 (line in Coconut source)
+                                if not _coconut.isinstance(_coconut_match_temp_14, _coconut.tuple):  #102 (line in Coconut source)
+                                    raise _coconut.TypeError("Nothing.__match_args__ must be a tuple")  #102 (line in Coconut source)
+                                if _coconut.len(_coconut_match_temp_14) < 0:  #102 (line in Coconut source)
+                                    raise _coconut.TypeError("too many positional args in class match (pattern requires 0; 'Nothing' only supports %s)" % (_coconut.len(_coconut_match_temp_14),))  #102 (line in Coconut source)
+                                _coconut_match_check_1 = True  #102 (line in Coconut source)
+
+
+
+
+
+            if _coconut_match_check_1:  #102 (line in Coconut source)
+
+                    return _coconut_tail_call(Just, [])  #102 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #103 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #103 (line in Coconut source)
+            _coconut_match_set_name_v = _coconut_sentinel  #103 (line in Coconut source)
+            if TYPE_CHECKING:  #103 (line in Coconut source)
+                v = _coconut_sentinel  #103 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("v" in _coconut_match_kwargs)):  #103 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("v")  #103 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut_match_temp_15  #103 (line in Coconut source)
+                if not _coconut_match_kwargs:  #103 (line in Coconut source)
+                    _coconut_match_check_1 = True  #103 (line in Coconut source)
+            if _coconut_match_check_1:  #103 (line in Coconut source)
+                if _coconut_match_set_name_v is not _coconut_sentinel:  #103 (line in Coconut source)
+                    v = _coconut_match_set_name_v  #103 (line in Coconut source)
+            if _coconut_match_check_1 and not ((isinstance)(v, (list, tuple)) and not v):  #103 (line in Coconut source)
+                _coconut_match_check_1 = False  #103 (line in Coconut source)
+
+            if _coconut_match_check_1:  #103 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #103 (line in Coconut source)
+                        assert (isinstance)(v, (list, tuple)) and not v  #103 (line in Coconut source)
+                    return _coconut_tail_call(type(v), ([],))  #103 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #104 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #104 (line in Coconut source)
+            if _coconut.len(_coconut_match_args) == 1:  #104 (line in Coconut source)
+                if not _coconut_match_kwargs:  #104 (line in Coconut source)
+                    _coconut_match_check_1 = True  #104 (line in Coconut source)
+
+            if _coconut_match_check_1:  #104 (line in Coconut source)
+
+                    raise NonTermination()  #105 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #92 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def many:', _coconut_match_args)  #92 (line in Coconut source)
+
+
+
+
+__all__ = ["fmap", "fmapConst", "pure", "ap", "liftA", "liftA2", "liftA3", "seqAr", "seqAl", "apFlipped", "empty", "alt", "optional", "some", "many", "asum", "Const", "getConst", "Identity", "runIdentity", "ZipList", "getZipList"]  #108 (line in Coconut source)

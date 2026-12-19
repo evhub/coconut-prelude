@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x54856711
+# __coconut_hash__ = 0xa0a9e6ca
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/Data/Set.coco by the Coconut compiler; edit that file rather than this one.
@@ -98,513 +98,658 @@ from prelude.base.types import Maybe  #13 (line in Coconut source)
 from prelude.base.types import Just  #13 (line in Coconut source)
 from prelude.base.types import nothing  #13 (line in Coconut source)
 from prelude.base.types import error  #13 (line in Coconut source)
+from prelude.base.types import Either  #13 (line in Coconut source)
+from prelude.base.types import Left  #13 (line in Coconut source)
+from prelude.base.types import Right  #13 (line in Coconut source)
+from prelude.base.classes import fmap  #14 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #16 (line in Coconut source)
-if TYPE_CHECKING:  #16 (line in Coconut source)
-    Set: _coconut.typing.TypeAlias = 'T.AbstractSet[_coconut_typevar_A_0]'  #16 (line in Coconut source)
-else:  #16 (line in Coconut source)
-    Set = _coconut_type_alias('Set', 'T.AbstractSet[_coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #16 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #17 (line in Coconut source)
+if TYPE_CHECKING:  #17 (line in Coconut source)
+    Set: _coconut.typing.TypeAlias = 'T.AbstractSet[_coconut_typevar_A_0]'  #17 (line in Coconut source)
+else:  #17 (line in Coconut source)
+    Set = _coconut_type_alias('Set', 'T.AbstractSet[_coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #17 (line in Coconut source)
 
 
-A = T.TypeVar("A")  #18 (line in Coconut source)
-B = T.TypeVar("B")  #19 (line in Coconut source)
+A = T.TypeVar("A")  #19 (line in Coconut source)
+B = T.TypeVar("B")  #20 (line in Coconut source)
 
 
-def _sorted(s: T.AbstractSet[A]) -> T.List[A]:  # type: ignore  #22 (line in Coconut source)
-    return sorted(s)  # type: ignore  #22 (line in Coconut source)
+def _sorted(s: T.AbstractSet[A]) -> T.List[A]:  # type: ignore  #23 (line in Coconut source)
+    return sorted(s)  # type: ignore  #23 (line in Coconut source)
 
 
 #: empty :: Set a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sorted)  # type: ignore  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sorted)  # type: ignore  #23 (line in Coconut source)
 
 
-empty: T.FrozenSet[T.Any] = frozenset()  #26 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #26 (line in Coconut source)
+empty: T.FrozenSet[T.Any] = frozenset()  #27 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #27 (line in Coconut source)
 
 
-def singleton(x: A) -> T.FrozenSet[A]:  #29 (line in Coconut source)
+def singleton(x: A) -> T.FrozenSet[A]:  #30 (line in Coconut source)
     """
     singleton :: a -> Set a
-    """  #32 (line in Coconut source)
-    return frozenset((x,))  #33 (line in Coconut source)
+    """  #33 (line in Coconut source)
+    return frozenset((x,))  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #30 (line in Coconut source)
 
 
-def fromList(xs: _coconut.typing.Iterable[A]) -> T.FrozenSet[A]:  #36 (line in Coconut source)
+def fromList(xs: _coconut.typing.Iterable[A]) -> T.FrozenSet[A]:  #37 (line in Coconut source)
     """
     fromList :: Ord a => [a] -> Set a
-    """  #39 (line in Coconut source)
-    return frozenset(xs)  #40 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    return frozenset(xs)  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #37 (line in Coconut source)
 
 
-fromAscList = fromList  #43 (line in Coconut source)
-fromDistinctAscList = fromList  #44 (line in Coconut source)
+fromAscList = fromList  #44 (line in Coconut source)
+fromDistinctAscList = fromList  #45 (line in Coconut source)
 
 
-def insert(x: A, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #47 (line in Coconut source)
+def insert(x: A, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #48 (line in Coconut source)
     """
     insert :: Ord a => a -> Set a -> Set a
-    """  #50 (line in Coconut source)
-    return frozenset(s) | {x}  #51 (line in Coconut source)
+    """  #51 (line in Coconut source)
+    return frozenset(s) | {x}  #52 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #48 (line in Coconut source)
 
 
-def delete(x: A, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #54 (line in Coconut source)
+def delete(x: A, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #55 (line in Coconut source)
     """
     delete :: Ord a => a -> Set a -> Set a
-    """  #57 (line in Coconut source)
-    return frozenset(s) - {x}  #58 (line in Coconut source)
+    """  #58 (line in Coconut source)
+    return frozenset(s) - {x}  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #55 (line in Coconut source)
 
 
-def member(x: A, s: T.AbstractSet[A]) -> bool:  #61 (line in Coconut source)
+def member(x: A, s: T.AbstractSet[A]) -> bool:  #62 (line in Coconut source)
     """
     member :: Ord a => a -> Set a -> Bool
-    """  #64 (line in Coconut source)
-    return x in s  #65 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return x in s  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(member)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(member)  #62 (line in Coconut source)
 
 
-def notMember(x: A, s: T.AbstractSet[A]) -> bool:  #68 (line in Coconut source)
+def notMember(x: A, s: T.AbstractSet[A]) -> bool:  #69 (line in Coconut source)
     """
     notMember :: Ord a => a -> Set a -> Bool
-    """  #71 (line in Coconut source)
-    return x not in s  #72 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return x not in s  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(notMember)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(notMember)  #69 (line in Coconut source)
 
 
-def size(s: T.AbstractSet[A]) -> int:  #75 (line in Coconut source)
+def size(s: T.AbstractSet[A]) -> int:  #76 (line in Coconut source)
     """
     size :: Set a -> Int
-    """  #78 (line in Coconut source)
-    return len(s)  #79 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return len(s)  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(size)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(size)  #76 (line in Coconut source)
 
 
-def null(s: T.AbstractSet[A]) -> bool:  #82 (line in Coconut source)
+def null(s: T.AbstractSet[A]) -> bool:  #83 (line in Coconut source)
     """
     null :: Set a -> Bool
-    """  #85 (line in Coconut source)
-    return not s  #86 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return not s  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #83 (line in Coconut source)
 
 
-def isSubsetOf(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> bool:  #89 (line in Coconut source)
+def isSubsetOf(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> bool:  #90 (line in Coconut source)
     """
     isSubsetOf :: Ord a => Set a -> Set a -> Bool
-    """  #92 (line in Coconut source)
-    return s1 <= s2  #93 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return s1 <= s2  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubsetOf)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubsetOf)  #90 (line in Coconut source)
 
 
-def isProperSubsetOf(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> bool:  #96 (line in Coconut source)
+def isProperSubsetOf(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> bool:  #97 (line in Coconut source)
     """
     isProperSubsetOf :: Ord a => Set a -> Set a -> Bool
-    """  #99 (line in Coconut source)
-    return s1 < s2  #100 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return s1 < s2  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperSubsetOf)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperSubsetOf)  #97 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def disjoint(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> bool:  #103 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def disjoint(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> bool:  #104 (line in Coconut source)
     """
     disjoint :: Ord a => Set a -> Set a -> Bool
-    """  #106 (line in Coconut source)
-    return _coconut_tail_call(s1.isdisjoint, s2)  #107 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call(s1.isdisjoint, s2)  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(disjoint)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(disjoint)  #104 (line in Coconut source)
 
 
-def union(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> T.FrozenSet[A]:  #110 (line in Coconut source)
+def union(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> T.FrozenSet[A]:  #111 (line in Coconut source)
     """
     union :: Ord a => Set a -> Set a -> Set a
-    """  #113 (line in Coconut source)
-    return frozenset(s1) | frozenset(s2)  #114 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return frozenset(s1) | frozenset(s2)  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #111 (line in Coconut source)
 
 
-@_coconut_tco  #117 (line in Coconut source)
-def unions(ss: _coconut.typing.Iterable[T.AbstractSet[A]]) -> T.FrozenSet[A]:  #117 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
+def unions(ss: _coconut.typing.Iterable[T.AbstractSet[A]]) -> T.FrozenSet[A]:  #118 (line in Coconut source)
     """
     unions :: (Foldable f, Ord a) => f (Set a) -> Set a
-    """  #120 (line in Coconut source)
-    return _coconut_tail_call(frozenset().union, *ss)  #121 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return _coconut_tail_call(frozenset().union, *ss)  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #118 (line in Coconut source)
 
 
-def difference(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> T.FrozenSet[A]:  #124 (line in Coconut source)
+def difference(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> T.FrozenSet[A]:  #125 (line in Coconut source)
     """
     difference :: Ord a => Set a -> Set a -> Set a
     (\\\\) = difference
-    """  #128 (line in Coconut source)
-    return frozenset(s1) - frozenset(s2)  #129 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return frozenset(s1) - frozenset(s2)  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(difference)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(difference)  #125 (line in Coconut source)
 
 
-def intersection(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> T.FrozenSet[A]:  #132 (line in Coconut source)
+def intersection(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> T.FrozenSet[A]:  #133 (line in Coconut source)
     """
     intersection :: Ord a => Set a -> Set a -> Set a
-    """  #135 (line in Coconut source)
-    return frozenset(s1) & frozenset(s2)  #136 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return frozenset(s1) & frozenset(s2)  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersection)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersection)  #133 (line in Coconut source)
 
 
-def cartesianProduct(s1: T.AbstractSet[A], s2: T.AbstractSet[B]) -> T.FrozenSet[(_coconut.typing.Tuple[A, B])]:  #139 (line in Coconut source)
+def cartesianProduct(s1: T.AbstractSet[A], s2: T.AbstractSet[B]) -> T.FrozenSet[(_coconut.typing.Tuple[A, B])]:  #140 (line in Coconut source)
     """
     cartesianProduct :: Set a -> Set b -> Set (a, b)
-    """  #142 (line in Coconut source)
-    return (frozenset)(cartesian_product(s1, s2))  #143 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return (frozenset)(cartesian_product(s1, s2))  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cartesianProduct)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cartesianProduct)  #140 (line in Coconut source)
 
 
-def powerSet(s: T.AbstractSet[A]) -> T.FrozenSet[T.FrozenSet[A]]:  #146 (line in Coconut source)
+def powerSet(s: T.AbstractSet[A]) -> T.FrozenSet[T.FrozenSet[A]]:  #147 (line in Coconut source)
     """
     powerSet :: Set a -> Set (Set a)
-    """  #149 (line in Coconut source)
-    return frozenset((frozenset(combo) for n in range(len(s) + 1) for combo in _itertools.combinations(_sorted(s), n)))  #150 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return frozenset((frozenset(combo) for n in range(len(s) + 1) for combo in _itertools.combinations(_sorted(s), n)))  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(powerSet)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(powerSet)  #147 (line in Coconut source)
 
 
-def filter(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #157 (line in Coconut source)
+def filter(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #158 (line in Coconut source)
     """
     filter :: (a -> Bool) -> Set a -> Set a
-    """  #160 (line in Coconut source)
-    return frozenset((x for x in s if pred(x)))  #161 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return frozenset((x for x in s if pred(x)))  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #158 (line in Coconut source)
 
 
-def partition(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet[A], T.FrozenSet[A]]):  #164 (line in Coconut source)
+def partition(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet[A], T.FrozenSet[A]]):  #165 (line in Coconut source)
     """
     partition :: (a -> Bool) -> Set a -> (Set a, Set a)
-    """  #167 (line in Coconut source)
-    return (filter(pred, s), filter(lambda x: not pred(x), s))  #168 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    return (filter(pred, s), filter(lambda x: not pred(x), s))  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #165 (line in Coconut source)
 
 
-def split(x: A, s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet[A], T.FrozenSet[A]]):  #171 (line in Coconut source)
+def split(x: A, s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet[A], T.FrozenSet[A]]):  #172 (line in Coconut source)
     """
     split :: Ord a => a -> Set a -> (Set a, Set a)
     -- the elements smaller than x, and the elements larger than x
-    """  #175 (line in Coconut source)
-    return (filter(lambda y: y < x, s), filter(lambda y: y > x, s))  # type: ignore  #176 (line in Coconut source)
+    """  #176 (line in Coconut source)
+    return (filter(lambda y: y < x, s), filter(lambda y: y > x, s))  # type: ignore  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #172 (line in Coconut source)
 
 
-def splitMember(x: A, s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet[A], bool, T.FrozenSet[A]]):  #179 (line in Coconut source)
+def splitMember(x: A, s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet[A], bool, T.FrozenSet[A]]):  #180 (line in Coconut source)
     """
     splitMember :: Ord a => a -> Set a -> (Set a, Bool, Set a)
-    """  #182 (line in Coconut source)
-    _coconut_where_lo_0, _coconut_where_hi_0 = split(x, s)  #184 (line in Coconut source)
+    """  #183 (line in Coconut source)
+    _coconut_where_lo_0, _coconut_where_hi_0 = split(x, s)  #185 (line in Coconut source)
 
 
-    return (_coconut_where_lo_0, x in s, _coconut_where_hi_0)  #183 (line in Coconut source)
+    return (_coconut_where_lo_0, x in s, _coconut_where_hi_0)  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitMember)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitMember)  #180 (line in Coconut source)
 
 
-def map(func: _coconut.typing.Callable[[A], B], s: T.AbstractSet[A]) -> T.FrozenSet[B]:  #187 (line in Coconut source)
+def map(func: _coconut.typing.Callable[[A], B], s: T.AbstractSet[A]) -> T.FrozenSet[B]:  #188 (line in Coconut source)
     """
     map :: Ord b => (a -> b) -> Set a -> Set b
-    """  #190 (line in Coconut source)
-    return frozenset((func(x) for x in s))  #191 (line in Coconut source)
+    """  #191 (line in Coconut source)
+    return frozenset((func(x) for x in s))  #192 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #188 (line in Coconut source)
 
 
-@_coconut_tco  #194 (line in Coconut source)
-def foldr(func: _coconut.typing.Callable[[A, T.Any], T.Any], z: T.Any, s: T.AbstractSet[A]) -> T.Any:  #194 (line in Coconut source)
+@_coconut_tco  #195 (line in Coconut source)
+def foldr(func: _coconut.typing.Callable[[A, T.Any], T.Any], z: T.Any, s: T.AbstractSet[A]) -> T.Any:  #195 (line in Coconut source)
     """
     foldr :: (a -> b -> b) -> b -> Set a -> b
-    """  #197 (line in Coconut source)
-    return _coconut_tail_call((_coconut_complex_partial(reduce, {0: lambda acc, x: func(x, acc), 2: z}, 3, ())), reversed(_sorted(s)))  #198 (line in Coconut source)
+    """  #198 (line in Coconut source)
+    return _coconut_tail_call((_coconut_complex_partial(reduce, {0: lambda acc, x: func(x, acc), 2: z}, 3, ())), reversed(_sorted(s)))  #199 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr)  #194 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr)  #195 (line in Coconut source)
 
 
-@_coconut_tco  #201 (line in Coconut source)
-def foldl(func: _coconut.typing.Callable[[T.Any, A], T.Any], z: T.Any, s: T.AbstractSet[A]) -> T.Any:  #201 (line in Coconut source)
+@_coconut_tco  #202 (line in Coconut source)
+def foldl(func: _coconut.typing.Callable[[T.Any, A], T.Any], z: T.Any, s: T.AbstractSet[A]) -> T.Any:  #202 (line in Coconut source)
     """
     foldl :: (a -> b -> a) -> a -> Set b -> a
-    """  #204 (line in Coconut source)
-    return _coconut_tail_call((_coconut_complex_partial(reduce, {0: func, 2: z}, 3, ())), _sorted(s))  #205 (line in Coconut source)
+    """  #205 (line in Coconut source)
+    return _coconut_tail_call((_coconut_complex_partial(reduce, {0: func, 2: z}, 3, ())), _sorted(s))  #206 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl)  #201 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl)  #202 (line in Coconut source)
 
 
-@_coconut_tco  #208 (line in Coconut source)
-def toList(s: T.AbstractSet[A]) -> T.List[A]:  #208 (line in Coconut source)
+@_coconut_tco  #209 (line in Coconut source)
+def toList(s: T.AbstractSet[A]) -> T.List[A]:  #209 (line in Coconut source)
     """
     toList :: Set a -> [a]
     -- in ascending order
-    """  #212 (line in Coconut source)
-    return _coconut_tail_call(_sorted, s)  #213 (line in Coconut source)
+    """  #213 (line in Coconut source)
+    return _coconut_tail_call(_sorted, s)  #214 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #209 (line in Coconut source)
 
 
-elems = toList  #216 (line in Coconut source)
-toAscList = toList  #217 (line in Coconut source)
+elems = toList  #217 (line in Coconut source)
+toAscList = toList  #218 (line in Coconut source)
 
 
-def toDescList(s: T.AbstractSet[A]) -> T.List[A]:  #220 (line in Coconut source)
+def toDescList(s: T.AbstractSet[A]) -> T.List[A]:  #221 (line in Coconut source)
     """
     toDescList :: Set a -> [a]
-    """  #223 (line in Coconut source)
-    return _sorted(s)[::-1]  #224 (line in Coconut source)
+    """  #224 (line in Coconut source)
+    return _sorted(s)[::-1]  #225 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDescList)  #220 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDescList)  #221 (line in Coconut source)
 
 
-@_coconut_tco  #227 (line in Coconut source)
-def lookupMin(s: T.AbstractSet[A]) -> Maybe[A]:  #227 (line in Coconut source)
+@_coconut_tco  #228 (line in Coconut source)
+def lookupMin(s: T.AbstractSet[A]) -> Maybe[A]:  #228 (line in Coconut source)
     """
     lookupMin :: Set a -> Maybe a
-    """  #230 (line in Coconut source)
-    if s:  # type: ignore  #231 (line in Coconut source)
-        return _coconut_tail_call(Just, min(s))  # type: ignore  #231 (line in Coconut source)
-    return nothing  # type: ignore  #231 (line in Coconut source)
+    """  #231 (line in Coconut source)
+    if s:  # type: ignore  #232 (line in Coconut source)
+        return _coconut_tail_call(Just, min(s))  # type: ignore  #232 (line in Coconut source)
+    return nothing  # type: ignore  #232 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupMin)  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupMin)  #228 (line in Coconut source)
 
 
-@_coconut_tco  #234 (line in Coconut source)
-def lookupMax(s: T.AbstractSet[A]) -> Maybe[A]:  #234 (line in Coconut source)
+@_coconut_tco  #235 (line in Coconut source)
+def lookupMax(s: T.AbstractSet[A]) -> Maybe[A]:  #235 (line in Coconut source)
     """
     lookupMax :: Set a -> Maybe a
-    """  #237 (line in Coconut source)
-    if s:  # type: ignore  #238 (line in Coconut source)
-        return _coconut_tail_call(Just, max(s))  # type: ignore  #238 (line in Coconut source)
-    return nothing  # type: ignore  #238 (line in Coconut source)
+    """  #238 (line in Coconut source)
+    if s:  # type: ignore  #239 (line in Coconut source)
+        return _coconut_tail_call(Just, max(s))  # type: ignore  #239 (line in Coconut source)
+    return nothing  # type: ignore  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupMax)  #234 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupMax)  #235 (line in Coconut source)
 
 
-@_coconut_tco  #241 (line in Coconut source)
-def findMin(s: T.AbstractSet[A]) -> A:  #241 (line in Coconut source)
+@_coconut_tco  #242 (line in Coconut source)
+def findMin(s: T.AbstractSet[A]) -> A:  #242 (line in Coconut source)
     """
     findMin :: Set a -> a
-    """  #244 (line in Coconut source)
-    if s:  # type: ignore  #245 (line in Coconut source)
-        return min(s)  # type: ignore  #245 (line in Coconut source)
-    return _coconut_tail_call(error, "Set.findMin: empty set has no minimal element")  # type: ignore  #245 (line in Coconut source)
+    """  #245 (line in Coconut source)
+    if s:  # type: ignore  #246 (line in Coconut source)
+        return min(s)  # type: ignore  #246 (line in Coconut source)
+    return _coconut_tail_call(error, "Set.findMin: empty set has no minimal element")  # type: ignore  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMin)  #241 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMin)  #242 (line in Coconut source)
 
 
-@_coconut_tco  #248 (line in Coconut source)
-def findMax(s: T.AbstractSet[A]) -> A:  #248 (line in Coconut source)
+@_coconut_tco  #249 (line in Coconut source)
+def findMax(s: T.AbstractSet[A]) -> A:  #249 (line in Coconut source)
     """
     findMax :: Set a -> a
-    """  #251 (line in Coconut source)
-    if s:  # type: ignore  #252 (line in Coconut source)
-        return max(s)  # type: ignore  #252 (line in Coconut source)
-    return _coconut_tail_call(error, "Set.findMax: empty set has no maximal element")  # type: ignore  #252 (line in Coconut source)
+    """  #252 (line in Coconut source)
+    if s:  # type: ignore  #253 (line in Coconut source)
+        return max(s)  # type: ignore  #253 (line in Coconut source)
+    return _coconut_tail_call(error, "Set.findMax: empty set has no maximal element")  # type: ignore  #253 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMax)  #248 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMax)  #249 (line in Coconut source)
 
 
-@_coconut_tco  #255 (line in Coconut source)
-def deleteMin(s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #255 (line in Coconut source)
+@_coconut_tco  #256 (line in Coconut source)
+def deleteMin(s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #256 (line in Coconut source)
     """
     deleteMin :: Set a -> Set a
-    """  #258 (line in Coconut source)
-    if s:  # type: ignore  #259 (line in Coconut source)
-        return _coconut_tail_call(delete, min(s), s)  # type: ignore  #259 (line in Coconut source)
-    return frozenset()  # type: ignore  #259 (line in Coconut source)
+    """  #259 (line in Coconut source)
+    if s:  # type: ignore  #260 (line in Coconut source)
+        return _coconut_tail_call(delete, min(s), s)  # type: ignore  #260 (line in Coconut source)
+    return frozenset()  # type: ignore  #260 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMin)  #255 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMin)  #256 (line in Coconut source)
 
 
-@_coconut_tco  #262 (line in Coconut source)
-def deleteMax(s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #262 (line in Coconut source)
+@_coconut_tco  #263 (line in Coconut source)
+def deleteMax(s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #263 (line in Coconut source)
     """
     deleteMax :: Set a -> Set a
-    """  #265 (line in Coconut source)
-    if s:  # type: ignore  #266 (line in Coconut source)
-        return _coconut_tail_call(delete, max(s), s)  # type: ignore  #266 (line in Coconut source)
-    return frozenset()  # type: ignore  #266 (line in Coconut source)
+    """  #266 (line in Coconut source)
+    if s:  # type: ignore  #267 (line in Coconut source)
+        return _coconut_tail_call(delete, max(s), s)  # type: ignore  #267 (line in Coconut source)
+    return frozenset()  # type: ignore  #267 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMax)  #262 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMax)  #263 (line in Coconut source)
 
 
-@_coconut_tco  #269 (line in Coconut source)
-def minView(s: T.AbstractSet[A]) -> Maybe[(_coconut.typing.Tuple[A, T.FrozenSet[A]])]:  #269 (line in Coconut source)
+@_coconut_tco  #270 (line in Coconut source)
+def minView(s: T.AbstractSet[A]) -> Maybe[(_coconut.typing.Tuple[A, T.FrozenSet[A]])]:  #270 (line in Coconut source)
     """
     minView :: Set a -> Maybe (a, Set a)
-    """  #272 (line in Coconut source)
-    if s:  #273 (line in Coconut source)
-        return _coconut_tail_call(Just, (findMin(s), deleteMin(s)))  #273 (line in Coconut source)
-    return nothing  #273 (line in Coconut source)
+    """  #273 (line in Coconut source)
+    if s:  #274 (line in Coconut source)
+        return _coconut_tail_call(Just, (findMin(s), deleteMin(s)))  #274 (line in Coconut source)
+    return nothing  #274 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minView)  #269 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minView)  #270 (line in Coconut source)
 
 
-@_coconut_tco  #276 (line in Coconut source)
-def maxView(s: T.AbstractSet[A]) -> Maybe[(_coconut.typing.Tuple[A, T.FrozenSet[A]])]:  #276 (line in Coconut source)
+@_coconut_tco  #277 (line in Coconut source)
+def maxView(s: T.AbstractSet[A]) -> Maybe[(_coconut.typing.Tuple[A, T.FrozenSet[A]])]:  #277 (line in Coconut source)
     """
     maxView :: Set a -> Maybe (a, Set a)
-    """  #279 (line in Coconut source)
-    if s:  #280 (line in Coconut source)
-        return _coconut_tail_call(Just, (findMax(s), deleteMax(s)))  #280 (line in Coconut source)
-    return nothing  #280 (line in Coconut source)
+    """  #280 (line in Coconut source)
+    if s:  #281 (line in Coconut source)
+        return _coconut_tail_call(Just, (findMax(s), deleteMax(s)))  #281 (line in Coconut source)
+    return nothing  #281 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxView)  #276 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxView)  #277 (line in Coconut source)
 
 
-@_coconut_tco  #283 (line in Coconut source)
-def _lookup_one(xs: T.List[A]) -> Maybe[A]:  #283 (line in Coconut source)
-    if xs:  #283 (line in Coconut source)
-        return _coconut_tail_call(Just, xs[0])  #283 (line in Coconut source)
-    return nothing  #283 (line in Coconut source)
+@_coconut_tco  #284 (line in Coconut source)
+def _lookup_one(xs: T.List[A]) -> Maybe[A]:  #284 (line in Coconut source)
+    if xs:  #284 (line in Coconut source)
+        return _coconut_tail_call(Just, xs[0])  #284 (line in Coconut source)
+    return nothing  #284 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lookup_one)  #283 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lookup_one)  #284 (line in Coconut source)
 
 
-def lookupLT(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #286 (line in Coconut source)
+def lookupLT(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #287 (line in Coconut source)
     """
     lookupLT :: Ord a => a -> Set a -> Maybe a
-    """  #289 (line in Coconut source)
-    _coconut_where_xs_0 = _sorted(s)  #291 (line in Coconut source)
+    """  #290 (line in Coconut source)
+    _coconut_where_xs_0 = _sorted(s)  #292 (line in Coconut source)
 
 
-    return _lookup_one(_coconut_where_xs_0[:_bisect.bisect_left(_coconut_where_xs_0, x)][-1:])  # type: ignore  #290 (line in Coconut source)
+    return _lookup_one(_coconut_where_xs_0[:_bisect.bisect_left(_coconut_where_xs_0, x)][-1:])  # type: ignore  #291 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupLT)  #286 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupLT)  #287 (line in Coconut source)
 
 
-def lookupGT(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #294 (line in Coconut source)
+def lookupGT(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #295 (line in Coconut source)
     """
     lookupGT :: Ord a => a -> Set a -> Maybe a
-    """  #297 (line in Coconut source)
-    _coconut_where_xs_1 = _sorted(s)  #299 (line in Coconut source)
+    """  #298 (line in Coconut source)
+    _coconut_where_xs_1 = _sorted(s)  #300 (line in Coconut source)
 
 
-    return _lookup_one(_coconut_where_xs_1[_bisect.bisect_right(_coconut_where_xs_1, x):][:1])  # type: ignore  #298 (line in Coconut source)
+    return _lookup_one(_coconut_where_xs_1[_bisect.bisect_right(_coconut_where_xs_1, x):][:1])  # type: ignore  #299 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupGT)  #294 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupGT)  #295 (line in Coconut source)
 
 
-def lookupLE(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #302 (line in Coconut source)
+def lookupLE(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #303 (line in Coconut source)
     """
     lookupLE :: Ord a => a -> Set a -> Maybe a
-    """  #305 (line in Coconut source)
-    _coconut_where_xs_2 = _sorted(s)  #307 (line in Coconut source)
+    """  #306 (line in Coconut source)
+    _coconut_where_xs_2 = _sorted(s)  #308 (line in Coconut source)
 
 
-    return _lookup_one(_coconut_where_xs_2[:_bisect.bisect_right(_coconut_where_xs_2, x)][-1:])  # type: ignore  #306 (line in Coconut source)
+    return _lookup_one(_coconut_where_xs_2[:_bisect.bisect_right(_coconut_where_xs_2, x)][-1:])  # type: ignore  #307 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupLE)  #302 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupLE)  #303 (line in Coconut source)
 
 
-def lookupGE(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #310 (line in Coconut source)
+def lookupGE(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #311 (line in Coconut source)
     """
     lookupGE :: Ord a => a -> Set a -> Maybe a
-    """  #313 (line in Coconut source)
-    _coconut_where_xs_3 = _sorted(s)  #315 (line in Coconut source)
+    """  #314 (line in Coconut source)
+    _coconut_where_xs_3 = _sorted(s)  #316 (line in Coconut source)
 
 
-    return _lookup_one(_coconut_where_xs_3[_bisect.bisect_left(_coconut_where_xs_3, x):][:1])  # type: ignore  #314 (line in Coconut source)
+    return _lookup_one(_coconut_where_xs_3[_bisect.bisect_left(_coconut_where_xs_3, x):][:1])  # type: ignore  #315 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupGE)  #310 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupGE)  #311 (line in Coconut source)
 
 
-@_coconut_tco  # type: ignore  #314 (line in Coconut source)
-def elemAt(i: int, s: T.AbstractSet[A]) -> A:  #318 (line in Coconut source)
+@_coconut_tco  # type: ignore  #315 (line in Coconut source)
+def elemAt(i: int, s: T.AbstractSet[A]) -> A:  #319 (line in Coconut source)
     """
     elemAt :: Int -> Set a -> a
-    """  #321 (line in Coconut source)
-    if 0 <= i < len(s):  #322 (line in Coconut source)
-        return _sorted(s)[i]  #322 (line in Coconut source)
-    return _coconut_tail_call(error, "Set.elemAt: index out of range")  #322 (line in Coconut source)
+    """  #322 (line in Coconut source)
+    if 0 <= i < len(s):  #323 (line in Coconut source)
+        return _sorted(s)[i]  #323 (line in Coconut source)
+    return _coconut_tail_call(error, "Set.elemAt: index out of range")  #323 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(elemAt)  #318 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(elemAt)  #319 (line in Coconut source)
 
 
-@_coconut_tco  #325 (line in Coconut source)
-def findIndex(x: A, s: T.AbstractSet[A]) -> int:  #325 (line in Coconut source)
+@_coconut_tco  #326 (line in Coconut source)
+def findIndex(x: A, s: T.AbstractSet[A]) -> int:  #326 (line in Coconut source)
     """
     findIndex :: Ord a => a -> Set a -> Int
-    """  #328 (line in Coconut source)
-    if x in s:  #329 (line in Coconut source)
-        return _coconut_tail_call(_sorted(s).index, x)  #329 (line in Coconut source)
-    return _coconut_tail_call(error, "Set.findIndex: element is not in the set")  #329 (line in Coconut source)
+    """  #329 (line in Coconut source)
+    if x in s:  #330 (line in Coconut source)
+        return _coconut_tail_call(_sorted(s).index, x)  #330 (line in Coconut source)
+    return _coconut_tail_call(error, "Set.findIndex: element is not in the set")  #330 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndex)  #325 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndex)  #326 (line in Coconut source)
 
 
-@_coconut_tco  #332 (line in Coconut source)
-def lookupIndex(x: A, s: T.AbstractSet[A]) -> Maybe[int]:  #332 (line in Coconut source)
+@_coconut_tco  #333 (line in Coconut source)
+def lookupIndex(x: A, s: T.AbstractSet[A]) -> Maybe[int]:  #333 (line in Coconut source)
     """
     lookupIndex :: Ord a => a -> Set a -> Maybe Int
-    """  #335 (line in Coconut source)
-    if x in s:  #336 (line in Coconut source)
-        return _coconut_tail_call(Just, _sorted(s).index(x))  #336 (line in Coconut source)
-    return nothing  #336 (line in Coconut source)
+    """  #336 (line in Coconut source)
+    if x in s:  #337 (line in Coconut source)
+        return _coconut_tail_call(Just, _sorted(s).index(x))  #337 (line in Coconut source)
+    return nothing  #337 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupIndex)  #332 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupIndex)  #333 (line in Coconut source)
 
 
-__all__ = ["Set", "empty", "singleton", "fromList", "fromAscList", "fromDistinctAscList", "insert", "delete", "member", "notMember", "size", "null", "isSubsetOf", "isProperSubsetOf", "disjoint", "union", "unions", "difference", "intersection", "cartesianProduct", "powerSet", "filter", "partition", "split", "splitMember", "map", "foldr", "foldl", "toList", "elems", "toAscList", "toDescList", "lookupMin", "lookupMax", "findMin", "findMax", "deleteMin", "deleteMax", "minView", "maxView", "lookupLT", "lookupGT", "lookupLE", "lookupGE", "elemAt", "findIndex", "lookupIndex"]  #339 (line in Coconut source)
+def alterF(func: _coconut.typing.Callable[[bool], T.Any], x: A, s: T.AbstractSet[A]) -> T.Any:  #340 (line in Coconut source)
+    """
+    alterF :: (Ord a, Functor f) => (Bool -> f Bool) -> a -> Set a -> f (Set a)
+    -- func gets whether x is in s, and says (in any Functor) whether it
+    --  should be
+    """  #345 (line in Coconut source)
+    return fmap(lambda keep: insert(x, s) if keep else delete(x, s), func(x in s))  #346 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(alterF)  #340 (line in Coconut source)
+
+
+def disjointUnion(s1: T.AbstractSet[A], s2: T.AbstractSet[B]) -> T.FrozenSet[Either[A, B]]:  #349 (line in Coconut source)
+    """
+    disjointUnion :: Set a -> Set b -> Set (Either a b)
+    """  #352 (line in Coconut source)
+    return frozenset(map(Left, s1)) | frozenset(map(Right, s2))  #353 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(disjointUnion)  #349 (line in Coconut source)
+
+
+mapMonotonic = map  #356 (line in Coconut source)
+
+
+def spanAntitone(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet[A], T.FrozenSet[A]]):  #359 (line in Coconut source)
+    """
+    spanAntitone :: (a -> Bool) -> Set a -> (Set a, Set a)
+    -- splits where pred (true for a prefix of the elements) becomes false
+    """  #363 (line in Coconut source)
+    _coconut_where_n_0 = ((len)((tuple)((takewhile)(pred, _sorted(s)))))  #365 (line in Coconut source)
+
+
+    return (lambda xs: (frozenset(xs[:_coconut_where_n_0]), frozenset(xs[_coconut_where_n_0:])))(_sorted(s))  #364 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanAntitone)  #359 (line in Coconut source)
+
+
+def takeWhileAntitone(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #373 (line in Coconut source)
+    """
+    takeWhileAntitone :: (a -> Bool) -> Set a -> Set a
+    """  #376 (line in Coconut source)
+    return spanAntitone(pred, s)[0]  #377 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileAntitone)  #373 (line in Coconut source)
+
+
+def dropWhileAntitone(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #380 (line in Coconut source)
+    """
+    dropWhileAntitone :: (a -> Bool) -> Set a -> Set a
+    """  #383 (line in Coconut source)
+    return spanAntitone(pred, s)[1]  #384 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropWhileAntitone)  #380 (line in Coconut source)
+
+
+def take(n: int, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #387 (line in Coconut source)
+    """
+    take :: Int -> Set a -> Set a
+    -- the n smallest elements
+    """  #391 (line in Coconut source)
+    return frozenset(_sorted(s)[:max(n, 0)])  #392 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(take)  #387 (line in Coconut source)
+
+
+def drop(n: int, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #395 (line in Coconut source)
+    """
+    drop :: Int -> Set a -> Set a
+    """  #398 (line in Coconut source)
+    return frozenset(_sorted(s)[max(n, 0):])  #399 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(drop)  #395 (line in Coconut source)
+
+
+def splitAt(n: int, s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet[A], T.FrozenSet[A]]):  #402 (line in Coconut source)
+    """
+    splitAt :: Int -> Set a -> (Set a, Set a)
+    """  #405 (line in Coconut source)
+    return (take(n, s), drop(n, s))  #406 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #402 (line in Coconut source)
+
+
+def splitRoot(s: T.AbstractSet[A]) -> T.List[T.FrozenSet[A]]:  #409 (line in Coconut source)
+    """
+    splitRoot :: Set a -> [Set a]
+    -- the set split around its middle element (no pieces if it's empty)
+    """  #413 (line in Coconut source)
+    _coconut_where_n_1 = len(s) // 2  #415 (line in Coconut source)
+
+
+    return [take(_coconut_where_n_1, s), take(1, drop(_coconut_where_n_1, s)), drop(_coconut_where_n_1 + 1, s)] if s else []  #414 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitRoot)  #409 (line in Coconut source)
+
+
+@_coconut_tco  #414 (line in Coconut source)
+def deleteAt(i: int, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #418 (line in Coconut source)
+    """
+    deleteAt :: Int -> Set a -> Set a
+    """  #421 (line in Coconut source)
+    return _coconut_tail_call(delete, elemAt(i, s), s)  #422 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteAt)  #418 (line in Coconut source)
+
+
+@_coconut_tco  #425 (line in Coconut source)
+def deleteFindMin(s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[A, T.FrozenSet[A]]):  #425 (line in Coconut source)
+    """
+    deleteFindMin :: Set a -> (a, Set a)
+    """  #428 (line in Coconut source)
+    if s:  #429 (line in Coconut source)
+        return (findMin(s), deleteMin(s))  #429 (line in Coconut source)
+    return _coconut_tail_call(error, "Set.deleteFindMin: can not return the minimal element of an empty set")  #429 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMin)  #425 (line in Coconut source)
+
+
+@_coconut_tco  #432 (line in Coconut source)
+def deleteFindMax(s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[A, T.FrozenSet[A]]):  #432 (line in Coconut source)
+    """
+    deleteFindMax :: Set a -> (a, Set a)
+    """  #435 (line in Coconut source)
+    if s:  #436 (line in Coconut source)
+        return (findMax(s), deleteMax(s))  #436 (line in Coconut source)
+    return _coconut_tail_call(error, "Set.deleteFindMax: can not return the maximal element of an empty set")  #436 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMax)  #432 (line in Coconut source)
+
+
+__all__ = ["Set", "empty", "singleton", "fromList", "fromAscList", "fromDistinctAscList", "insert", "delete", "member", "notMember", "size", "null", "isSubsetOf", "isProperSubsetOf", "disjoint", "union", "unions", "difference", "intersection", "cartesianProduct", "powerSet", "filter", "partition", "split", "splitMember", "map", "foldr", "foldl", "toList", "elems", "toAscList", "toDescList", "lookupMin", "lookupMax", "findMin", "findMax", "deleteMin", "deleteMax", "minView", "maxView", "lookupLT", "lookupGT", "lookupLE", "lookupGE", "elemAt", "findIndex", "lookupIndex", "alterF", "disjointUnion", "mapMonotonic", "spanAntitone", "takeWhileAntitone", "dropWhileAntitone", "take", "drop", "splitAt", "splitRoot", "deleteAt", "deleteFindMin", "deleteFindMax"]  #439 (line in Coconut source)

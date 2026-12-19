@@ -53,6 +53,10 @@ data ReadP(run: (str, int) -> Results):
 
     def __alt__(self, other: T.Any) -> ReadP = self `choice2` asReadP(other)
 
+    def __many__(self) -> ReadP = many(self)
+
+    def __some__(self) -> ReadP = many1(self)
+
     def __repr__(self) -> str = "<ReadP>"
 
 

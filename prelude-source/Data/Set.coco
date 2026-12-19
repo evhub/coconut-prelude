@@ -10,7 +10,8 @@ import typing as T
 import bisect as _bisect
 import itertools as _itertools
 
-from prelude.base.types import Maybe, Just, nothing, error
+from prelude.base.types import Maybe, Just, nothing, error, Either, Left, Right
+from prelude.base.classes import \fmap
 
 
 type Set[A] = T.AbstractSet[A]
@@ -336,6 +337,105 @@ def lookupIndex(x: A, s: T.AbstractSet[A]) -> Maybe[int] =
     Just(_sorted(s).index(x)) if x in s else nothing
 
 
+def alterF(func: bool -> T.Any, x: A, s: T.AbstractSet[A]) -> T.Any =
+    """
+    alterF :: (Ord a, Functor f) => (Bool -> f Bool) -> a -> Set a -> f (Set a)
+    -- func gets whether x is in s, and says (in any Functor) whether it
+    --  should be
+    """
+    fmap(keep => insert(x, s) if keep else delete(x, s), func(x in s))
+
+
+def disjointUnion(s1: T.AbstractSet[A], s2: T.AbstractSet[B]) -> T.FrozenSet[Either[A, B]] =
+    """
+    disjointUnion :: Set a -> Set b -> Set (Either a b)
+    """
+    frozenset(map(Left, s1)) | frozenset(map(Right, s2))
+
+
+mapMonotonic = \map
+
+
+def spanAntitone(pred: A -> bool, s: T.AbstractSet[A]) -> (T.FrozenSet[A]; T.FrozenSet[A]) =
+    """
+    spanAntitone :: (a -> Bool) -> Set a -> (Set a, Set a)
+    -- splits where pred (true for a prefix of the elements) becomes false
+    """
+    _sorted(s) |> xs => (frozenset(xs[:n]), frozenset(xs[n:])) where:
+        n = (
+            _sorted(s)
+            |> takewhile$(pred)
+            |> tuple
+            |> len
+        )
+
+
+def takeWhileAntitone(pred: A -> bool, s: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    takeWhileAntitone :: (a -> Bool) -> Set a -> Set a
+    """
+    spanAntitone(pred, s)[0]
+
+
+def dropWhileAntitone(pred: A -> bool, s: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    dropWhileAntitone :: (a -> Bool) -> Set a -> Set a
+    """
+    spanAntitone(pred, s)[1]
+
+
+def take(n: int, s: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    take :: Int -> Set a -> Set a
+    -- the n smallest elements
+    """
+    frozenset(_sorted(s)[: max(n, 0)])
+
+
+def drop(n: int, s: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    drop :: Int -> Set a -> Set a
+    """
+    frozenset(_sorted(s)[max(n, 0) :])
+
+
+def splitAt(n: int, s: T.AbstractSet[A]) -> (T.FrozenSet[A]; T.FrozenSet[A]) =
+    """
+    splitAt :: Int -> Set a -> (Set a, Set a)
+    """
+    (take(n, s), drop(n, s))
+
+
+def splitRoot(s: T.AbstractSet[A]) -> T.List[T.FrozenSet[A]] =
+    """
+    splitRoot :: Set a -> [Set a]
+    -- the set split around its middle element (no pieces if it's empty)
+    """
+    [take(n, s), take(1, drop(n, s)), drop(n + 1, s)] if s else [] where:
+        n = len(s) // 2
+
+
+def deleteAt(i: int, s: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    deleteAt :: Int -> Set a -> Set a
+    """
+    delete(elemAt(i, s), s)
+
+
+def deleteFindMin(s: T.AbstractSet[A]) -> (A; T.FrozenSet[A]) =
+    """
+    deleteFindMin :: Set a -> (a, Set a)
+    """
+    (findMin(s), deleteMin(s)) if s else error("Set.deleteFindMin: can not return the minimal element of an empty set")
+
+
+def deleteFindMax(s: T.AbstractSet[A]) -> (A; T.FrozenSet[A]) =
+    """
+    deleteFindMax :: Set a -> (a, Set a)
+    """
+    (findMax(s), deleteMax(s)) if s else error("Set.deleteFindMax: can not return the maximal element of an empty set")
+
+
 __all__ = [
     "Set",
     "empty",
@@ -384,4 +484,17 @@ __all__ = [
     "elemAt",
     "findIndex",
     "lookupIndex",
+    "alterF",
+    "disjointUnion",
+    "mapMonotonic",
+    "spanAntitone",
+    "takeWhileAntitone",
+    "dropWhileAntitone",
+    "take",
+    "drop",
+    "splitAt",
+    "splitRoot",
+    "deleteAt",
+    "deleteFindMin",
+    "deleteFindMax",
 ]

@@ -12,6 +12,8 @@ from prelude.base.classes import (
     sconcat,
     stimes,
 )  # NOQA (re-exported)
+from prelude.base.classes import mempty, mempty_as, _is_plain_tuple
+from prelude.base.types import NonTermination, error
 from prelude.Data.Monoid import (
     Newtype,
     Sum,
@@ -75,7 +77,85 @@ def mtimesDefault[A](n: int, x: A) -> A:
     return stimes(n, x)
 
 
+@derive_data_methods
+data Arg[A, B](arg: A, value: B):
+    """
+    data Arg a b = Arg a b
+    -- a value b tagged with a key a; Args are compared (and hashed) by
+    --  their keys alone, so minimum and maximum (or Min and Max) of Args
+    --  find the value with the smallest or largest key
+    """
+    def __eq__(self, other: object) -> bool = other `isinstance` Arg and self.arg == other.arg  # type: ignore
+
+    def __hash__(self) -> int = hash(self.arg)
+
+    def __lt__(self, other: Arg[A, B]) -> bool = self.arg < other.arg  # type: ignore
+
+    def __fmap__[C](self, func: B -> C) -> Arg[A, C] = Arg(self.arg, func(self.value))
+
+
+deriving("Read")(Arg)
+
+type ArgMin[A, B] = Min[Arg[A, B]]
+type ArgMax[A, B] = Max[Arg[A, B]]
+
+
+data WrappedMonoid[M](unwrapMonoid: M) from Newtype:
+    """
+    newtype WrappedMonoid m = WrapMonoid {unwrapMonoid :: m}
+    -- a Monoid used as a Semigroup
+    """
+
+    def __mappend__(self, other: WrappedMonoid[M]) -> WrappedMonoid[M] =
+        WrappedMonoid(mappend(self.unwrapMonoid, other.unwrapMonoid))
+
+    @staticmethod
+    def __mempty__() -> WrappedMonoid[T.Any] = WrappedMonoid(mempty)
+
+
+WrapMonoid = WrappedMonoid
+unwrapMonoid = .unwrapMonoid
+
+
+case def cycle1:
+    """
+    cycle1 :: Semigroup m => m -> m
+    -- x <> x <> x <> …: an infinite (lazy) iterator for a list, and
+    --  NonTermination for anything else, which can't be infinite
+    """
+    type(x: T.Any) -> T.Any
+    case(xs `isinstance` (list, str)) = cycle(xs)
+    case(xs `_is_plain_tuple`) = cycle(xs)
+    case(_):
+        raise NonTermination()
+
+
+def stimesMonoid[A](n: int, x: A) -> A =
+    """
+    stimesMonoid :: (Integral b, Monoid a) => b -> a -> a
+    -- stimes, with stimes 0 x = mempty
+    """
+    mempty_as(x) if n == 0 else stimes(n, x)
+
+
+def stimesIdempotent[A](n: int, x: A) -> A =
+    """
+    stimesIdempotent :: Integral b => b -> a -> a
+    -- stimes for an idempotent semigroup (x <> x == x), which is just x
+    """
+    x if n > 0 else error("stimesIdempotent: positive multiplier expected")
+
+
 __all__ = [
+    "Arg",
+    "ArgMin",
+    "ArgMax",
+    "WrappedMonoid",
+    "WrapMonoid",
+    "unwrapMonoid",
+    "cycle1",
+    "stimesMonoid",
+    "stimesIdempotent",
     "mappend",
     "sconcat",
     "stimes",

@@ -10,6 +10,7 @@ import typing as T
 from prelude.base.classes import asTypeOf
 from prelude.base.trampoline import Bind, drive
 from prelude.base.types import _Knot
+from prelude.Control.Monad.Trans.State import StateT, runStateT, evalStateT, execStateT, mapStateT, withStateT  # NOQA (re-exported, as mtl does)
 
 
 data State(action):
@@ -142,4 +143,10 @@ __all__ = [
     "modify",
     "modify_",
     "gets",
+    "StateT",
+    "runStateT",
+    "evalStateT",
+    "execStateT",
+    "mapStateT",
+    "withStateT",
 ]

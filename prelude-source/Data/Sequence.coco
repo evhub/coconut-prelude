@@ -15,10 +15,11 @@ import typing as T
 import builtins as _builtins
 
 from prelude.base.types import Maybe, Just, nothing, Ordering
-from prelude.base.classes import \fmap
+from prelude.base.classes import \fmap, mconcat
 from prelude.base.foldable import traverse
 from prelude.base.show import showsPrec
 from prelude.Data.List import sortBy as _list_sortBy, unfoldr as _list_unfoldr
+import prelude.Data.List as _L
 
 
 A = T.TypeVar("A")
@@ -440,6 +441,140 @@ def unzip(s: Seq[(A; B)]) -> (Seq[A]; Seq[B]) =
     (Seq(*(a for a, _ in s)), Seq(*(b for _, b in s)))
 
 
+# More of containers' API:
+
+
+def replicateA(n: int, action: T.Any) -> T.Any =
+    """
+    replicateA :: Applicative f => Int -> f a -> f (Seq a)
+    """
+    from prelude.Control.Monad import replicateM as _replicateM
+    fmap(fromList, _replicateM(n, action))
+
+
+replicateM = replicateA
+
+
+def cycleTaking(n: int, s: Seq[A]) -> Seq[A] =
+    """
+    cycleTaking :: Int -> Seq a -> Seq a
+    -- the first n elements of s repeated forever
+    """
+    fromList(cycle(s)$[: max(n, 0)]) if s else s
+
+
+def unfoldl(func: B -> Maybe[(B; A)], seed: B) -> Seq[A] =
+    """
+    unfoldl :: (b -> Maybe (b, a)) -> b -> Seq a
+    -- unfoldr's mirror image, which builds the sequence from the right
+    """
+    _list_unfoldr(b => fmap((def ((b2, a)) => (a, b2)), func(b)), seed) |> list |> reversed |> fromList
+
+
+def scanl1(func: (A, A) -> A, s: Seq[A]) -> Seq[A] =
+    """
+    scanl1 :: (a -> a -> a) -> Seq a -> Seq a
+    """
+    fromList(_L.scanl1(func, list(s)))
+
+
+def scanr(func: (A, B) -> B, init: B, s: Seq[A]) -> Seq[B] =
+    """
+    scanr :: (a -> b -> b) -> b -> Seq a -> Seq b
+    """
+    fromList(_L.scanr(func, init, list(s)))
+
+
+def scanr1(func: (A, A) -> A, s: Seq[A]) -> Seq[A] =
+    """
+    scanr1 :: (a -> a -> a) -> Seq a -> Seq a
+    """
+    fromList(_L.scanr1(func, list(s)))
+
+
+def spanr(pred: A -> bool, s: Seq[A]) -> (Seq[A]; Seq[A]) =
+    """
+    spanr :: (a -> Bool) -> Seq a -> (Seq a, Seq a)
+    -- takeWhileR and dropWhileR
+    """
+    (takeWhileR(pred, s), dropWhileR(pred, s))
+
+
+def breakr(pred: A -> bool, s: Seq[A]) -> (Seq[A]; Seq[A]) =
+    """
+    breakr :: (a -> Bool) -> Seq a -> (Seq a, Seq a)
+    """
+    spanr(x => not pred(x), s)
+
+
+adjust_ = adjust  # adjust' (evaluation is already strict)
+
+
+def findIndicesL(pred: A -> bool, s: Seq[A]) -> T.List[int] =
+    """
+    findIndicesL :: (a -> Bool) -> Seq a -> [Int]
+    """
+    [i for i, x in enumerate(s) if pred(x)]
+
+
+def findIndicesR(pred: A -> bool, s: Seq[A]) -> T.List[int] =
+    """
+    findIndicesR :: (a -> Bool) -> Seq a -> [Int]
+    -- from the right
+    """
+    findIndicesL(pred, s)[::-1]
+
+
+def findIndexR(pred: A -> bool, s: Seq[A]) -> Maybe[int] =
+    """
+    findIndexR :: (a -> Bool) -> Seq a -> Maybe Int
+    -- the last index whose element satisfies pred
+    """
+    findIndicesR(pred, s) |> ixs => Just(ixs[0]) if ixs else nothing
+
+
+def elemIndexR(x: A, s: Seq[A]) -> Maybe[int] =
+    """
+    elemIndexR :: Eq a => a -> Seq a -> Maybe Int
+    """
+    findIndexR((.==x), s)
+
+
+def elemIndicesR(x: A, s: Seq[A]) -> T.List[int] =
+    """
+    elemIndicesR :: Eq a => a -> Seq a -> [Int]
+    """
+    findIndicesR((.==x), s)
+
+
+def foldMapWithIndex(func: (int, A) -> T.Any, s: Seq[A]) -> T.Any =
+    """
+    foldMapWithIndex :: Monoid m => (Int -> a -> m) -> Seq a -> m
+    """
+    mconcat([func(i, x) for i, x in enumerate(s)])
+
+
+def zip3(s: Seq[A], t: Seq[B], u: Seq[T.Any]) -> Seq[(A; B; T.Any)] =
+    """
+    zip3 :: Seq a -> Seq b -> Seq c -> Seq (a, b, c)
+    """
+    Seq(*zip(s, t, u))
+
+
+def zipWith3(func: (A, B, T.Any) -> T.Any, s: Seq[A], t: Seq[B], u: Seq[T.Any]) -> Seq[T.Any] =
+    """
+    zipWith3 :: (a -> b -> c -> d) -> Seq a -> Seq b -> Seq c -> Seq d
+    """
+    Seq(*map(func, s, t, u))
+
+
+def unzipWith(func: A -> (T.Any; T.Any), s: Seq[A]) -> (Seq[T.Any]; Seq[T.Any]) =
+    """
+    unzipWith :: (a -> (b, c)) -> Seq a -> (Seq b, Seq c)
+    """
+    unzip(Seq(*map(func, s)))
+
+
 __all__ = [
     "Seq",
     "ViewL",
@@ -500,4 +635,23 @@ __all__ = [
     "zip_",
     "zipWith",
     "unzip",
+    "replicateA",
+    "replicateM",
+    "cycleTaking",
+    "unfoldl",
+    "scanl1",
+    "scanr",
+    "scanr1",
+    "spanr",
+    "breakr",
+    "adjust_",
+    "findIndicesL",
+    "findIndicesR",
+    "findIndexR",
+    "elemIndexR",
+    "elemIndicesR",
+    "foldMapWithIndex",
+    "zip3",
+    "zipWith3",
+    "unzipWith",
 ]

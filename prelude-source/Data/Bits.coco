@@ -10,10 +10,13 @@ plain ints.
 
 import typing as T
 
+from prelude.base.types import Maybe, Just, nothing
+from prelude.base.newtype import Newtype
+
 INT_BITS: int = 64
 
 
-def _size(x: int, size: int | None) -> int =
+def _size(x: int, size: int?) -> int =
     (
         size if size is not None
         else T.cast(T.Any, x).__bitSize__() if x `hasattr` "__bitSize__"
@@ -195,6 +198,109 @@ def countTrailingZeros(x: int, size: int | None = None) -> int =
         u = int(x) & ((1 << bits) - 1)
 
 
+operator .^.
+operator .>>.
+operator .<<.
+
+(.^.) = xor
+(.>>.) = shiftR
+(.<<.) = shiftL
+
+
+def oneBits(x: int = 0) -> int =
+    """
+    oneBits :: FiniteBits a => a
+    -- every bit set, at the type of x: -1 for ints, maxBound for Word types
+    """
+    _rebuild_int(x, -1)
+
+
+bitDefault = bit
+testBitDefault = testBit
+popCountDefault = popCount
+
+
+def bitSizeMaybe(x: int) -> Maybe[int] =
+    """
+    bitSizeMaybe :: Bits a => a -> Maybe Int
+    -- Just the size of a fixed-width integer; Nothing for a plain int,
+    --  which is an Integer here
+    """
+    Just(_size(x, None)) if x `hasattr` "__bitSize__" else nothing
+
+
+def bitSize(x: int, size: int? = None) -> int =
+    """
+    bitSize :: Bits a => a -> Int
+    """
+    _size(x, size)
+
+
+def isSigned(x: int) -> bool =
+    """
+    isSigned :: Bits a => a -> Bool
+    """
+    getattr(type(x), "_signed", True)
+
+
+def toIntegralSized(tp: type, x: int) -> Maybe[int] =
+    """
+    toIntegralSized :: (Integral a, Integral b, Bits a, Bits b) => a -> Maybe b
+    -- toIntegralSized(T, x) is Just(T(x)) if x fits in T (by its minBound
+    --  and maxBound), and Nothing otherwise; any int fits in int
+    """
+    from prelude.base.enum import minBound, maxBound
+    (
+        Just(tp(x)) if not tp `hasattr` "__minBound__" or int(minBound(tp)) <= x <= int(maxBound(tp))
+        else nothing
+    )
+
+
+data And[A](getAnd: A) from Newtype:
+    """
+    newtype And a = And {getAnd :: a}
+    -- the monoid of .&. (mempty has every bit set)
+    """
+    def __mappend__(self, other: And[A]) -> And[A] = And(self.getAnd .&. other.getAnd)  # type: ignore
+
+    @staticmethod
+    def __mempty__() -> And[int] = And(-1)
+
+
+data Ior[A](getIor: A) from Newtype:
+    """
+    newtype Ior a = Ior {getIor :: a}
+    -- the monoid of .|. (mempty is 0)
+    """
+    def __mappend__(self, other: Ior[A]) -> Ior[A] = Ior(self.getIor .|. other.getIor)  # type: ignore
+
+    @staticmethod
+    def __mempty__() -> Ior[int] = Ior(0)
+
+
+data Xor[A](getXor: A) from Newtype:
+    """
+    newtype Xor a = Xor {getXor :: a}
+    -- the monoid of xor (mempty is 0)
+    """
+    def __mappend__(self, other: Xor[A]) -> Xor[A] = Xor(xor(self.getXor, other.getXor))  # type: ignore
+
+    @staticmethod
+    def __mempty__() -> Xor[int] = Xor(0)
+
+
+data Iff[A](getIff: A) from Newtype:
+    """
+    newtype Iff a = Iff {getIff :: a}
+    -- the monoid of bitwise equality, complement . xor (mempty has every
+    --  bit set)
+    """
+    def __mappend__(self, other: Iff[A]) -> Iff[A] = Iff(complement(xor(self.getIff, other.getIff)))  # type: ignore
+
+    @staticmethod
+    def __mempty__() -> Iff[int] = Iff(-1)
+
+
 __all__ = [
     (.&.).__name__,
     (.|.).__name__,
@@ -218,4 +324,19 @@ __all__ = [
     "finiteBitSize",
     "countLeadingZeros",
     "countTrailingZeros",
+    "oneBits",
+    "bitDefault",
+    "testBitDefault",
+    "popCountDefault",
+    "bitSizeMaybe",
+    "bitSize",
+    "isSigned",
+    "toIntegralSized",
+    "And",
+    "Ior",
+    "Xor",
+    "Iff",
+    (.^.).__name__,
+    (.>>.).__name__,
+    (.<<.).__name__,
 ]

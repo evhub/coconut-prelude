@@ -5,6 +5,7 @@ Control.Monad.Writer: the Writer monad, which accumulates a Monoid output.
 import typing as T
 
 from prelude.base.classes import mappend, mempty
+from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, execWriterT, mapWriterT  # NOQA (re-exported, as mtl does)
 
 
 data Writer(runWriter: (T.Any; T.Any)):
@@ -93,6 +94,13 @@ def pass_(m: Writer) -> Writer =
         (a, f), w = runWriter(m)
 
 
+def mapWriter(func: (T.Any; T.Any) -> (T.Any; T.Any), m: Writer) -> Writer =
+    """
+    mapWriter :: ((a, w) -> (b, w')) -> Writer w a -> Writer w' b
+    """
+    Writer(func(runWriter(m)))
+
+
 def censor(func: T.Any -> T.Any, m: Writer) -> Writer =
     """
     censor :: (w -> w) -> Writer w a -> Writer w a
@@ -112,4 +120,9 @@ __all__ = [
     "listens",
     "pass_",
     "censor",
+    "mapWriter",
+    "WriterT",
+    "runWriterT",
+    "execWriterT",
+    "mapWriterT",
 ]

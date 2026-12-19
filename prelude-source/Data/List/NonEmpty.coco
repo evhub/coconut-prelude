@@ -2,11 +2,15 @@
 Data.List.NonEmpty: non-empty lists.
 
 NonEmpty(head, tail) is Haskell's head :| tail (Coconut operators can't
-contain ':'), and is shown and read as "x :| [y,z]".
+contain ':'), and is shown and read as "x :| [y,z]". Its tail is a list,
+so the infinite NonEmptys of Haskell's iterate, repeat, and cycle aren't
+available (Data.List's lazy versions are).
 """
 
 import typing as T
 import builtins as _builtins
+
+import prelude.Data.List as _L
 
 from prelude.base.types import Maybe, Just, nothing, error
 from prelude.base.classes import \fmap, mappend
@@ -211,6 +215,280 @@ def unzip[A, B](ne: NonEmpty[(A; B)]) -> (NonEmpty[A]; NonEmpty[B]) =
     (NonEmpty(ne.head[0], [x for x, _ in ne.tail]), NonEmpty(ne.head[1], [y for _, y in ne.tail]))
 
 
+def singleton[A](x: A) -> NonEmpty[A] =
+    """
+    singleton :: a -> NonEmpty a
+    """
+    NonEmpty(x)
+
+
+def at[A](ne: NonEmpty[A], n: int) -> A =
+    """
+    (!!) :: HasCallStack => NonEmpty a -> Int -> a
+    """
+    _L.at(toList(ne), n)
+
+
+def append[A](ne1: NonEmpty[A], ne2: NonEmpty[A]) -> NonEmpty[A] =
+    """
+    append :: NonEmpty a -> NonEmpty a -> NonEmpty a
+    """
+    NonEmpty(ne1.head, ne1.tail + toList(ne2))
+
+
+def appendList[A](ne: NonEmpty[A], xs: A$[]) -> NonEmpty[A] =
+    """
+    appendList :: NonEmpty a -> [a] -> NonEmpty a
+    """
+    NonEmpty(ne.head, ne.tail + list(xs))
+
+
+def prependList[A](xs: A$[], ne: NonEmpty[A]) -> NonEmpty[A] =
+    """
+    prependList :: [a] -> NonEmpty a -> NonEmpty a
+    """
+    fromList(list(xs) + toList(ne))
+
+
+def unfoldr[A, B](func: B -> (A; Maybe[B]), seed: B) -> NonEmpty[A] =
+    """
+    unfoldr :: (a -> (b, Maybe a)) -> a -> NonEmpty b
+    -- func gives an element and maybe the next seed
+    """
+    _L.unfoldr(fmap$(func), Just(seed)) |> fromList
+
+
+def intersperse[A](sep: A, ne: NonEmpty[A]) -> NonEmpty[A] =
+    """
+    intersperse :: a -> NonEmpty a -> NonEmpty a
+    """
+    _L.intersperse(sep, toList(ne)) |> fromList
+
+
+def scanl[A, B](func: (B, A) -> B, init: B, xs: A$[]) -> NonEmpty[B] =
+    """
+    scanl :: Foldable f => (b -> a -> b) -> b -> f a -> NonEmpty b
+    """
+    _L.scanl(func, init, list(xs)) |> fromList
+
+
+def scanr[A, B](func: (A, B) -> B, init: B, xs: A$[]) -> NonEmpty[B] =
+    """
+    scanr :: Foldable f => (a -> b -> b) -> b -> f a -> NonEmpty b
+    """
+    _L.scanr(func, init, list(xs)) |> fromList
+
+
+def scanl1[A](func: (A, A) -> A, ne: NonEmpty[A]) -> NonEmpty[A] =
+    """
+    scanl1 :: (a -> a -> a) -> NonEmpty a -> NonEmpty a
+    """
+    _L.scanl1(func, toList(ne)) |> fromList
+
+
+def scanr1[A](func: (A, A) -> A, ne: NonEmpty[A]) -> NonEmpty[A] =
+    """
+    scanr1 :: (a -> a -> a) -> NonEmpty a -> NonEmpty a
+    """
+    _L.scanr1(func, toList(ne)) |> fromList
+
+
+def transpose[A](nes: NonEmpty[NonEmpty[A]]) -> NonEmpty[NonEmpty[A]] =
+    """
+    transpose :: NonEmpty (NonEmpty a) -> NonEmpty (NonEmpty a)
+    """
+    [fromList(row) for row in _L.transpose([toList(ne) for ne in toList(nes)])] |> fromList
+
+
+def inits[A](xs: A$[]) -> NonEmpty[A[]] =
+    """
+    inits :: Foldable f => f a -> NonEmpty [a]
+    -- starts with []
+    """
+    _L.inits(list(xs)) |> fromList
+
+
+def tails[A](xs: A$[]) -> NonEmpty[A[]] =
+    """
+    tails :: Foldable f => f a -> NonEmpty [a]
+    -- ends with []
+    """
+    _L.tails(list(xs)) |> fromList
+
+
+def inits1[A](ne: NonEmpty[A]) -> NonEmpty[NonEmpty[A]] =
+    """
+    inits1 :: NonEmpty a -> NonEmpty (NonEmpty a)
+    """
+    [fromList(xs) for xs in _L.inits(toList(ne))[1:]] |> fromList
+
+
+def tails1[A](ne: NonEmpty[A]) -> NonEmpty[NonEmpty[A]] =
+    """
+    tails1 :: NonEmpty a -> NonEmpty (NonEmpty a)
+    """
+    [fromList(xs) for xs in _L.tails(toList(ne))[:-1]] |> fromList
+
+
+def insert[A](x: A, xs: A$[]) -> NonEmpty[A] =
+    """
+    insert :: (Foldable f, Ord a) => a -> f a -> NonEmpty a
+    -- inserts x before the first element that's greater than it
+    """
+    _L.insert(x, list(xs)) |> fromList
+
+
+def take[A](n: int, ne: NonEmpty[A]) -> T.List[A] =
+    """
+    take :: Int -> NonEmpty a -> [a]
+    """
+    toList(ne)[: max(n, 0)]
+
+
+def drop[A](n: int, ne: NonEmpty[A]) -> T.List[A] =
+    """
+    drop :: Int -> NonEmpty a -> [a]
+    """
+    toList(ne)[max(n, 0) :]
+
+
+def splitAt[A](n: int, ne: NonEmpty[A]) -> (T.List[A]; T.List[A]) =
+    """
+    splitAt :: Int -> NonEmpty a -> ([a], [a])
+    """
+    (take(n, ne), drop(n, ne))
+
+
+def takeWhile[A](pred: A -> bool, ne: NonEmpty[A]) -> T.List[A] =
+    """
+    takeWhile :: (a -> Bool) -> NonEmpty a -> [a]
+    """
+    _L.takeWhile(pred, toList(ne)) |> list
+
+
+def dropWhile[A](pred: A -> bool, ne: NonEmpty[A]) -> T.List[A] =
+    """
+    dropWhile :: (a -> Bool) -> NonEmpty a -> [a]
+    """
+    _L.dropWhile(pred, toList(ne)) |> list
+
+
+def span[A](pred: A -> bool, ne: NonEmpty[A]) -> (A[]; A[]) =
+    """
+    span :: (a -> Bool) -> NonEmpty a -> ([a], [a])
+    """
+    _L.span(pred, toList(ne))
+
+
+def break_[A](pred: A -> bool, ne: NonEmpty[A]) -> (A[]; A[]) =
+    """
+    break :: (a -> Bool) -> NonEmpty a -> ([a], [a])
+    """
+    span(pred ..> (not), ne)
+
+
+def \filter[A](pred: A -> bool, ne: NonEmpty[A]) -> T.List[A] =
+    """
+    filter :: (a -> Bool) -> NonEmpty a -> [a]
+    """
+    [x for x in toList(ne) if pred(x)]
+
+
+def partition[A](pred: A -> bool, ne: NonEmpty[A]) -> (A[]; A[]) =
+    """
+    partition :: (a -> Bool) -> NonEmpty a -> ([a], [a])
+    """
+    _L.partition(pred, toList(ne))
+
+
+def isPrefixOf[A](xs: A$[], ne: NonEmpty[A]) -> bool =
+    """
+    isPrefixOf :: Eq a => [a] -> NonEmpty a -> Bool
+    """
+    _L.isPrefixOf(list(xs), toList(ne))
+
+
+def nubBy[A](eq: (A, A) -> bool, ne: NonEmpty[A]) -> NonEmpty[A] =
+    """
+    nubBy :: (a -> a -> Bool) -> NonEmpty a -> NonEmpty a
+    """
+    _L.nubBy(eq, toList(ne)) |> fromList
+
+
+def nub[A](ne: NonEmpty[A]) -> NonEmpty[A] =
+    """
+    nub :: Eq a => NonEmpty a -> NonEmpty a
+    """
+    nubBy((==), ne)
+
+
+def sortOn[A](key: A -> T.Any, ne: NonEmpty[A]) -> NonEmpty[A] =
+    """
+    sortOn :: Ord b => (a -> b) -> NonEmpty a -> NonEmpty a
+    -- (key is called once per element)
+    """
+    _L.sortOn(key, toList(ne)) |> fromList
+
+
+def groupBy1[A](eq: (A, A) -> bool, ne: NonEmpty[A]) -> NonEmpty[NonEmpty[A]] =
+    """
+    groupBy1 :: (a -> a -> Bool) -> NonEmpty a -> NonEmpty (NonEmpty a)
+    """
+    groupBy(eq, toList(ne)) |> fromList
+
+
+def group1[A](ne: NonEmpty[A]) -> NonEmpty[NonEmpty[A]] =
+    """
+    group1 :: Eq a => NonEmpty a -> NonEmpty (NonEmpty a)
+    """
+    groupBy1((==), ne)
+
+
+def groupWith1[A](key: A -> T.Any, ne: NonEmpty[A]) -> NonEmpty[NonEmpty[A]] =
+    """
+    groupWith1 :: Eq b => (a -> b) -> NonEmpty a -> NonEmpty (NonEmpty a)
+    """
+    groupWith(key, toList(ne)) |> fromList
+
+
+def groupAllWith1[A](key: A -> T.Any, ne: NonEmpty[A]) -> NonEmpty[NonEmpty[A]] =
+    """
+    groupAllWith1 :: Ord b => (a -> b) -> NonEmpty a -> NonEmpty (NonEmpty a)
+    """
+    groupAllWith(key, toList(ne)) |> fromList
+
+
+def permutations[A](xs: A$[]) -> NonEmpty[A[]] =
+    """
+    permutations :: [a] -> NonEmpty [a]
+    -- in Data.List's order, starting with xs itself
+    """
+    _L.permutations(list(xs)) |> fromList
+
+
+def permutations1[A](ne: NonEmpty[A]) -> NonEmpty[NonEmpty[A]] =
+    """
+    permutations1 :: NonEmpty a -> NonEmpty (NonEmpty a)
+    """
+    [fromList(xs) for xs in _L.permutations(toList(ne))] |> fromList
+
+
+def xor(ne: NonEmpty[bool]) -> bool =
+    """
+    xor :: NonEmpty Bool -> Bool
+    -- whether an odd number of the elements are True
+    """
+    toList(ne) |> reduce$((!=))
+
+
+def some1(v: T.Any) -> T.Any =
+    """
+    some1 :: Alternative f => f a -> f (NonEmpty a)
+    """
+    from prelude.Control.Applicative import some
+    fmap(fromList, some(v))
+
+
 def sconcat(ne: NonEmpty[T.Any]) -> T.Any =
     """
     sconcat :: Semigroup a => NonEmpty a -> a
@@ -243,4 +521,42 @@ __all__ = [
     "zipWith",
     "unzip",
     "sconcat",
+    "singleton",
+    "at",
+    "append",
+    "appendList",
+    "prependList",
+    "unfoldr",
+    "intersperse",
+    "scanl",
+    "scanr",
+    "scanl1",
+    "scanr1",
+    "transpose",
+    "inits",
+    "tails",
+    "inits1",
+    "tails1",
+    "insert",
+    "take",
+    "drop",
+    "splitAt",
+    "takeWhile",
+    "dropWhile",
+    "span",
+    "break_",
+    "filter",
+    "partition",
+    "isPrefixOf",
+    "nubBy",
+    "nub",
+    "sortOn",
+    "groupBy1",
+    "group1",
+    "groupWith1",
+    "groupAllWith1",
+    "permutations",
+    "permutations1",
+    "xor",
+    "some1",
 ]

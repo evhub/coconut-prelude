@@ -225,6 +225,10 @@ union Parsec:
         def __alt__(self, other: T.Any) -> Parsec =
             _Alt(self, asParsec(other))
 
+        def __many__(self) -> Parsec = many(self)
+
+        def __some__(self) -> Parsec = many1(self)
+
 
 #: Parser a = Parsec String () a
 Parser = Parsec
