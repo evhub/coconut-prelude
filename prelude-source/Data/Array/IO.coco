@@ -1,0 +1,58 @@
+"""
+Data.Array.IO: mutable arrays in the IO monad (see Data.Array.MArray).
+IOUArray is the same as IOArray, since Python has no unboxed arrays.
+"""
+
+from prelude.Data.Array.MArray import (  # NOQA (re-exported)
+    MArray,
+    newArray,
+    newArray_,
+    newListArray,
+    newGenArray,
+    readArray,
+    writeArray,
+    modifyArray,
+    modifyArray_,
+    getBounds,
+    getNumElements,
+    getElems,
+    getAssocs,
+    freeze,
+    thaw,
+    unsafeFreeze,
+    unsafeThaw,
+    mapArray,
+    mapIndices,
+)
+
+
+#: data IOArray i e
+IOArray = MArray
+
+#: data IOUArray i e
+IOUArray = MArray
+
+
+__all__ = [
+    "IOArray",
+    "IOUArray",
+    "MArray",
+    "newArray",
+    "newArray_",
+    "newListArray",
+    "newGenArray",
+    "readArray",
+    "writeArray",
+    "modifyArray",
+    "modifyArray_",
+    "getBounds",
+    "getNumElements",
+    "getElems",
+    "getAssocs",
+    "freeze",
+    "thaw",
+    "unsafeFreeze",
+    "unsafeThaw",
+    "mapArray",
+    "mapIndices",
+]

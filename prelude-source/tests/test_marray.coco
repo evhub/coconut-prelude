@@ -1,0 +1,71 @@
+"""Tests for Data.Array.MArray, Data.Array.ST, Data.Array.IO, and Data.Array.Unboxed."""
+
+import pytest
+
+from prelude import bind, seqM, pure, mapM_
+from prelude.base.io import unIO
+from prelude.Control.Monad import forM_, when
+from prelude.Control.Exception import ErrorCall
+from prelude.Data.Array import elems, assocs, listArray, Array
+from prelude.Data.Array.ST import (
+    runSTArray,
+    newArray,
+    newArray_,
+    readArray,
+    writeArray,
+    modifyArray,
+    getElems,
+    getBounds,
+    getNumElements,
+    freeze,
+    thaw,
+    mapArray,
+    mapIndices,
+    newListArray,
+    newGenArray,
+    getAssocs,
+    STArray,
+)
+from prelude.Data.Array.IO import IOArray
+from prelude.Data.Array.Unboxed import UArray
+
+
+def sieve(n: int) -> Array =
+    runSTArray(newArray((2, n), True) `bind` (arr =>
+        forM_(range(2, n + 1), i =>
+            readArray(arr, i) `bind` (prime =>
+                when(prime, forM_(range(i * i, n + 1, i), j => writeArray(arr, j, False)))))
+        `seqM` pure(arr)))
+
+
+def test_st_arrays() -> None:
+    assert [i for i, p in assocs(sieve(30)) if p] == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+    counts = runSTArray(
+        newArray((0, 3), 0) `bind` (arr => mapM_(i => modifyArray(arr, i % 4, (.+1)), range(10)) `seqM` pure(arr))
+    )
+    assert elems(counts) == [3, 3, 2, 2]
+    assert STArray is IOArray
+
+
+def test_array_construction_and_queries() -> None:
+    assert unIO(newListArray((1, 3), "abc") `bind` getAssocs) == [(1, "a"), (2, "b"), (3, "c")]
+    assert unIO(newGenArray((1, 3), i => pure(i * 10)) `bind` getElems) == [10, 20, 30]
+    assert unIO(newArray(((0, 0), (1, 2)), 0) `bind` getNumElements) == 6
+    assert unIO(newArray((0, 1), 0) `bind` getBounds) == (0, 1)
+
+
+def test_freeze_thaw_and_maps() -> None:
+    frozen = unIO(thaw(listArray((0, 2), [1, 2, 3])) `bind` (m => mapArray(x => -x, m)) `bind` freeze)
+    assert elems(frozen) == [-1, -2, -3]
+    original = listArray((0, 1), [1, 2])
+    unIO(thaw(original) `bind` writeArray$(?, 0, 9))
+    assert elems(original) == [1, 2]
+    assert unIO(newListArray((0, 2), [1, 2, 3]) `bind` mapIndices$((0, 2), i => 2 - i) `bind` getElems) == [3, 2, 1]
+    assert UArray is Array
+
+
+def test_errors() -> None:
+    with pytest.raises(ErrorCall):
+        unIO(newArray_((0, 1)) `bind` readArray$(?, 0))
+    with pytest.raises(IndexError):
+        unIO(newArray((0, 1), 0) `bind` readArray$(?, 5))

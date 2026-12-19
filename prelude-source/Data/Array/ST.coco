@@ -1,0 +1,76 @@
+"""
+Data.Array.ST: mutable arrays in the ST monad (see Data.Array.MArray).
+STUArray is the same as STArray, since Python has no unboxed arrays.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, asIO, unIO
+from prelude.Data.Array import Array
+from prelude.Data.Array.MArray import (  # NOQA (re-exported)
+    MArray,
+    newArray,
+    newArray_,
+    newListArray,
+    newGenArray,
+    readArray,
+    writeArray,
+    modifyArray,
+    modifyArray_,
+    getBounds,
+    getNumElements,
+    getElems,
+    getAssocs,
+    freeze,
+    thaw,
+    unsafeFreeze,
+    unsafeThaw,
+    mapArray,
+    mapIndices,
+)
+
+
+#: data STArray s i e
+STArray = MArray
+
+#: data STUArray s i e
+STUArray = MArray
+
+
+def runSTArray(st: IO) -> Array[T.Any] =
+    """
+    runSTArray :: (forall s. ST s (STArray s i e)) -> Array i e
+    -- runs st and freezes the array it returns
+    """
+    asIO(st).__bind__(freeze) |> unIO
+
+
+#: runSTUArray :: (forall s. ST s (STUArray s i e)) -> UArray i e
+runSTUArray = runSTArray
+
+
+__all__ = [
+    "STArray",
+    "STUArray",
+    "runSTArray",
+    "runSTUArray",
+    "MArray",
+    "newArray",
+    "newArray_",
+    "newListArray",
+    "newGenArray",
+    "readArray",
+    "writeArray",
+    "modifyArray",
+    "modifyArray_",
+    "getBounds",
+    "getNumElements",
+    "getElems",
+    "getAssocs",
+    "freeze",
+    "thaw",
+    "unsafeFreeze",
+    "unsafeThaw",
+    "mapArray",
+    "mapIndices",
+]

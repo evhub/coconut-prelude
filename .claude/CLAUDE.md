@@ -65,7 +65,7 @@ prelude-source/
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
 │   └── operators.coco       # custom operator definitions
 ├── Data/                    # Data.List (package, with NonEmpty and Split), Text and ByteString (packages), Maybe, Either,
-│                            #   Monoid, Map, Set, HashMap, HashSet, Sequence, Vector (+ Mutable), Tree, Array, Graph,
+│                            #   Monoid, Map, Set, HashMap, HashSet, Sequence, Vector (+ Mutable), Tree, Array (+ MArray, ST, IO, Unboxed), Graph,
 │                            #   Functor.Foldable (recursion schemes), Functor.Classes, Aeson (JSON), Typeable, Dynamic, Coerce, Char, …
 ├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Fix, Free, Logic, Trans.*, IO.Class, ST), Lens,
 │                            #   Applicative, Exception, Arrow, Category, Concurrent (+ STM, Async, QSem), Parallel.Strategies, DeepSeq

@@ -1,0 +1,185 @@
+"""
+Data.Array.MArray: mutable arrays, read and written in IO or ST.
+
+An MArray is the one mutable array type here: IOArray, IOUArray (in
+Data.Array.IO), STArray, and STUArray (in Data.Array.ST) are all
+MArray, since Python has no unboxed arrays. freeze and thaw copy to and
+from an immutable Data.Array.Array. Elements that newArray_ leaves unset
+raise ErrorCall when read.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, asIO
+from prelude.base.foldable import traverse
+from prelude.Data.Array import Array, _unset, _defined
+from prelude.Data.Ix import range_, rangeSize, index as ix_index
+
+
+class MArray:
+    """
+    class Monad m => MArray a e m
+    data IOArray i e
+    data STArray s i e
+    -- a mutable array with fixed bounds, holding its elements in
+    --  range_(bounds) order; only accessible through IO (or ST) actions
+    """
+    __slots__ = ("arrBounds", "_elems")
+
+    def __init__(self, bounds: (T.Any; T.Any), elems: T.List[T.Any]) -> None:
+        self.arrBounds = bounds  # NOQA (mutable arrays are mutable by design)
+        self._elems = elems  # NOQA (mutable arrays are mutable by design)
+
+    def __repr__(self) -> str = f"<MArray {self.arrBounds!r}>"
+
+
+def _store(arr: MArray, i: T.Any, x: T.Any) -> tuple:
+    arr._elems[ix_index(arr.arrBounds, i)] = x  # NOQA (mutable arrays are mutable by design)
+    return ()
+
+
+def newArray(bnds: (T.Any; T.Any), x: T.Any) -> IO =
+    """
+    newArray :: (MArray a e m, Ix i) => (i, i) -> e -> m (a i e)
+    -- an array with every element x
+    """
+    IO(() => MArray(bnds, [x] * rangeSize(bnds)))
+
+
+def newArray_(bnds: (T.Any; T.Any)) -> IO =
+    """
+    newArray_ :: (MArray a e m, Ix i) => (i, i) -> m (a i e)
+    -- an array whose elements are undefined until written
+    """
+    newArray(bnds, _unset)
+
+
+def newListArray(bnds: (T.Any; T.Any), xs: T.Any$[]) -> IO =
+    """
+    newListArray :: (MArray a e m, Ix i) => (i, i) -> [e] -> m (a i e)
+    -- fills the array in index order; a short list leaves the rest undefined
+    """
+    IO(() => MArray(bnds, items + [_unset] * (size - len(items)))) where:
+        size = rangeSize(bnds)
+        items = xs$[:size] |> list
+
+
+def newGenArray(bnds: (T.Any; T.Any), func: T.Any -> T.Any) -> IO =
+    """
+    newGenArray :: (MArray a e m, Ix i) => (i, i) -> (i -> m e) -> m (a i e)
+    -- each element is the result of running func on its index, in order
+    """
+    asIO(traverse(func, range_(bnds))).__fmap__(xs => MArray(bnds, list(xs)))
+
+
+def readArray(arr: MArray, i: T.Any) -> IO =
+    """
+    readArray :: (MArray a e m, Ix i) => a i e -> i -> m e
+    """
+    IO(() => _defined(arr._elems[ix_index(arr.arrBounds, i)]))
+
+
+def writeArray(arr: MArray, i: T.Any, x: T.Any) -> IO =
+    """
+    writeArray :: (MArray a e m, Ix i) => a i e -> i -> e -> m ()
+    """
+    IO(() => _store(arr, i, x))
+
+
+def modifyArray(arr: MArray, i: T.Any, func: T.Any -> T.Any) -> IO =
+    """
+    modifyArray :: (MArray a e m, Ix i) => a i e -> i -> (e -> e) -> m ()
+    """
+    readArray(arr, i).__bind__(x => writeArray(arr, i, func(x)))
+
+
+#: modifyArray' (evaluation is already strict)
+modifyArray_ = modifyArray
+
+
+def getBounds(arr: MArray) -> IO =
+    """
+    getBounds :: (MArray a e m, Ix i) => a i e -> m (i, i)
+    """
+    IO(() => arr.arrBounds)
+
+
+def getNumElements(arr: MArray) -> IO =
+    """
+    getNumElements :: (MArray a e m, Ix i) => a i e -> m Int
+    """
+    IO(() => len(arr._elems))
+
+
+def getElems(arr: MArray) -> IO =
+    """
+    getElems :: (MArray a e m, Ix i) => a i e -> m [e]
+    """
+    IO(() => arr._elems |> map$(_defined) |> list)
+
+
+def getAssocs(arr: MArray) -> IO =
+    """
+    getAssocs :: (MArray a e m, Ix i) => a i e -> m [(i, e)]
+    """
+    IO(() => zip(range_(arr.arrBounds), arr._elems |> map$(_defined)) |> list)
+
+
+def freeze(arr: MArray) -> IO =
+    """
+    freeze :: (Ix i, MArray a e m, IArray b e) => a i e -> m (b i e)
+    -- an immutable copy
+    """
+    IO(() => Array(arr.arrBounds, tuple(arr._elems)))
+
+
+def thaw(arr: Array) -> IO =
+    """
+    thaw :: (Ix i, IArray a e, MArray b e m) => a i e -> m (b i e)
+    -- a mutable copy
+    """
+    IO(() => MArray(arr.arrBounds, list(arr.arrElems)))
+
+
+#: unsafeFreeze and unsafeThaw copy too, which is always safe
+unsafeFreeze = freeze
+unsafeThaw = thaw
+
+
+def mapArray(func: T.Any -> T.Any, arr: MArray) -> IO =
+    """
+    mapArray :: (MArray a e' m, MArray a e m, Ix i) => (e' -> e) -> a i e' -> m (a i e)
+    -- a new array of func applied to each element
+    """
+    IO(() => MArray(arr.arrBounds, [x if x is _unset else func(x) for x in arr._elems]))
+
+
+def mapIndices(bnds: (T.Any; T.Any), func: T.Any -> T.Any, arr: MArray) -> IO =
+    """
+    mapIndices :: (MArray a e m, Ix i, Ix j) => (i, i) -> (i -> j) -> a j e -> m (a i e)
+    -- a new array with bounds bnds, whose element at i is arr's at func(i)
+    """
+    IO(() => MArray(bnds, [arr._elems[ix_index(arr.arrBounds, func(i))] for i in range_(bnds)]))
+
+
+__all__ = [
+    "MArray",
+    "newArray",
+    "newArray_",
+    "newListArray",
+    "newGenArray",
+    "readArray",
+    "writeArray",
+    "modifyArray",
+    "modifyArray_",
+    "getBounds",
+    "getNumElements",
+    "getElems",
+    "getAssocs",
+    "freeze",
+    "thaw",
+    "unsafeFreeze",
+    "unsafeThaw",
+    "mapArray",
+    "mapIndices",
+]
