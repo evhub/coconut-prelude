@@ -7,26 +7,19 @@ iterable of Left and Right items).
 import typing as T
 
 from prelude.base.types import Left, Right
+from prelude.base.classes import _is_plain_tuple
 from prelude.base.classes import mappend, mempty
 
 
-def _bitoList(x: T.Any) -> T.List[T.Any]:
+case def _bitoList:
     """The contents of x, as Left(a)s and Right(b)s."""
-    if x `hasattr` "__bitoList__":
-        return list(x.__bitoList__())
-    match x:
-        case Left(a):
-            return [Left(a)]
-        case Right(b):
-            return [Right(b)]
-        case (*_, p, q) if x `isinstance` tuple:
-            return [Left(p), Right(q)]
-        case _:
-            pass
-    from prelude.Data.Functor.Const import Const
-    if x `isinstance` Const:
-        return [Left(x.getConst)]
-    raise TypeError(f"{type(x).__name__} is not Bifoldable")
+    type(x: T.Any) -> T.List[T.Any]
+    case(x if x `hasattr` "__bitoList__") = list(x.__bitoList__())
+    case(Left(a)) = [Left(a)]
+    case(Right(b)) = [Right(b)]
+    case((*_, p, q) as x if _is_plain_tuple(x)) = [Left(p), Right(q)]
+    case(x):
+        raise TypeError(f"{type(x).__name__} is not Bifoldable")
 
 
 def _either(f: T.Any -> T.Any, g: T.Any -> T.Any, e: T.Any) -> T.Any =

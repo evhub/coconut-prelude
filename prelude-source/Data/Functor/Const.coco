@@ -4,7 +4,8 @@ Data.Functor.Const: the constant functor.
 
 import typing as T
 
-from prelude.base.classes import mappend, mempty
+from prelude.base.classes import mappend, mempty, \fmap
+from prelude.base.types import Left
 from prelude.base.newtype import Wrapper
 from prelude.util import deriving
 
@@ -32,6 +33,13 @@ data Const(getConst) from Wrapper:
     def __traverse__(self, func: T.Any) -> T.Any =
         from prelude.base.classes import pure
         pure(self)
+
+    # Const is a Bifunctor, Bifoldable, and Bitraversable over its one value
+    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Const = Const(f(self.getConst))
+
+    def __bitoList__(self) -> T.List[T.Any] = [Left(self.getConst)]
+
+    def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any = fmap(Const, f(self.getConst))
 
 
 # Const isn't a Monad

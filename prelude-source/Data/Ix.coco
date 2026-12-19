@@ -9,54 +9,53 @@ import math as _math
 from prelude.base.enum import enumFromTo, fromEnum
 
 
-def range_(bounds: (T.Any; T.Any)) -> T.List[T.Any]:
+case def range_:
     """
     range :: Ix a => (a, a) -> [a]
     -- all the indices between the bounds, in order (tuples vary their
     --  last component fastest)
     """
-    lo, hi = bounds
-    if lo `isinstance` tuple:
-        return cartesian_product(*(range_((l, h)) for l, h in zip(lo, hi))) |> list
-    return list(enumFromTo(lo, hi))
+    type(bounds: (T.Any; T.Any)) -> T.List[T.Any]
+    case((lo `isinstance` tuple, hi)) = cartesian_product(*(range_((l, h)) for l, h in zip(lo, hi))) |> list
+    case((lo, hi)) = list(enumFromTo(lo, hi))
 
 
-def inRange(bounds: (T.Any; T.Any), ix: T.Any) -> bool:
+case def inRange:
     """
     inRange :: Ix a => (a, a) -> a -> Bool
     """
-    lo, hi = bounds
-    if lo `isinstance` tuple:
-        return len(ix) == len(lo) and all(inRange((l, h), i) for l, h, i in zip(lo, hi, ix))
-    return fromEnum(lo) <= fromEnum(ix) <= fromEnum(hi)
+    type(bounds: (T.Any; T.Any), ix: T.Any) -> bool
+    case((lo `isinstance` tuple, hi), ix) = len(ix) == len(lo) and all(
+        inRange((l, h), i) for l, h, i in zip(lo, hi, ix)
+    )
+    case((lo, hi), ix) = fromEnum(lo) <= fromEnum(ix) <= fromEnum(hi)
 
 
-def rangeSize(bounds: (T.Any; T.Any)) -> int:
+case def rangeSize:
     """
     rangeSize :: Ix a => (a, a) -> Int
     """
-    lo, hi = bounds
-    if lo `isinstance` tuple:
-        return _math.prod(rangeSize((l, h)) for l, h in zip(lo, hi))
-    return max(0, fromEnum(hi) - fromEnum(lo) + 1)
+    type(bounds: (T.Any; T.Any)) -> int
+    case((lo `isinstance` tuple, hi)) = _math.prod(rangeSize((l, h)) for l, h in zip(lo, hi))
+    case((lo, hi)) = max(0, fromEnum(hi) - fromEnum(lo) + 1)
 
 
-def index(bounds: (T.Any; T.Any), ix: T.Any) -> int:
+case def index:
     """
     index :: Ix a => (a, a) -> a -> Int
     -- the position of ix in range(bounds); raises IndexError if ix is out
     --  of range
     """
-    if not inRange(bounds, ix):
+    type(bounds: (T.Any; T.Any), ix: T.Any) -> int
+    case(bounds, ix if not inRange(bounds, ix)):
         raise IndexError(f"Ix.index: index {ix!r} out of range {bounds!r}")
-    lo, hi = bounds
-    if lo `isinstance` tuple:
-        return reduce(
-            (acc, lhi) => acc * rangeSize((lhi[0], lhi[1])) + index((lhi[0], lhi[1]), lhi[2]),
-            zip(lo, hi, ix),
-            0,
-        )
-    return fromEnum(ix) - fromEnum(lo)
+    # the indices of tuples are in row-major order
+    case((lo `isinstance` tuple, hi), ix) = reduce(
+        (def (acc, (l, h, i)) => acc * rangeSize((l, h)) + index((l, h), i)),
+        zip(lo, hi, ix),
+        0,
+    )
+    case((lo, _), ix) = fromEnum(ix) - fromEnum(lo)
 
 
 __all__ = [

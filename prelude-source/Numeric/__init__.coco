@@ -5,6 +5,7 @@ exactly as Haskell does).
 """
 
 import typing as T
+import math as _math
 from decimal import Decimal as _Decimal
 from fractions import Fraction as _Fraction
 
@@ -30,16 +31,16 @@ def showSigned(show_pos: T.Any -> ShowS, d: int, x: T.Any) -> ShowS =
     )
 
 
-def showIntAtBase(base: int, to_chr: int -> str, n: int) -> ShowS:
+case def showIntAtBase:
     """
     showIntAtBase :: Integral a => a -> (Int -> Char) -> a -> ShowS
     """
-    if base <= 1:
+    type(base: int, to_chr: int -> str, n: int) -> ShowS
+    case(base, _, _ if base <= 1):
         raise ValueError("Numeric.showIntAtBase: applied to unsupported base " + str(base))
-    if n < 0:
+    case(_, _, n if n < 0):
         raise ValueError("Numeric.showIntAtBase: applied to negative number " + str(n))
-    digits = _int_digits(base, n)
-    return s => "".join(map(to_chr, digits)) + s
+    case(base, to_chr, n) = s => "".join(map(to_chr, _int_digits(base, n))) + s
 
 
 def _int_digits(base: int, n: int) -> list[int] =
@@ -113,25 +114,22 @@ def _frac_digits(base: int, x: _Fraction, limit: int) -> list[int] =
     [] if x == 0 or limit == 0 else [int(x * base)] + _frac_digits(base, x * base - int(x * base), limit - 1)
 
 
-def _round_to(base: int, d: int, digits: list[int]) -> (int; list[int]):
+case def _round_digits:
+    """GHC's roundTo's f: round ds to n digits (after an even digit if even_prev), returning (carry, digits)."""
+    type(base: int, n: int, even_prev: bool, ds: list[int]) -> (int; list[int])
+    case(_, n, _, []) = (0, [0] * n)
+    # round half to even
+    case(base, 0, even_prev, [x] + rest if x == base // 2 and even_prev and all(r == 0 for r in rest)) = (0, [])
+    case(base, 0, _, [x] + _) = (1 if x >= base // 2 else 0, [])
+    case(base, n, _, [i] + rest) =
+        c, rest_digits = _round_digits(base, n - 1, i % 2 == 0, rest)
+        (1, [0] + rest_digits) if c + i == base else (0, [c + i] + rest_digits)
+
+
+def _round_to(base: int, d: int, digits: list[int]) -> (int; list[int]) =
     """GHC's roundTo: round digits to d digits, returning (carry, digits)."""
-    half = base // 2
-
-    def f(n: int, even_prev: bool, ds: list[int]) -> (int; list[int]):
-        if not ds:
-            return (0, [0] * n)
-        if n == 0:
-            x, rest = ds[0], ds[1:]
-            if x == half and even_prev and all(r == 0 for r in rest):
-                return (0, [])
-            return (1 if x >= half else 0, [])
-        i = ds[0]
-        c, rest_digits = f(n - 1, i % 2 == 0, ds[1:])
-        i2 = c + i
-        return (1, [0] + rest_digits) if i2 == base else (0, [i2] + rest_digits)
-
-    carry, rounded = f(d, True, digits)
-    return (1, [1] + rounded) if carry == 1 else (0, rounded)
+    (carry, [1] + rounded if carry == 1 else rounded) where:
+        carry, rounded = _round_digits(base, d, True, digits)
 
 
 def _digit_str(ds: int$[]) -> str = "".join(map(intToDigit, ds))
@@ -140,66 +138,64 @@ def _digit_str(ds: int$[]) -> str = "".join(map(intToDigit, ds))
 def _mk0(s: str) -> str = s or "0"
 
 
-def _special(x: float) -> str? =
-    "NaN" if x != x else "Infinity" if x == float("inf") else "-Infinity" if x == float("-inf") else None
+def _is_negative(x: float) -> bool =
+    """Whether x is negative, including -0.0."""
+    _math.copysign(1.0, x) < 0
 
 
-def _fmt_exponent(digits: list[int], e: int, decs: int?) -> str:
-    if decs is None:
+case def _show_special:
+    """How Haskell shows a NaN or an infinity."""
+    type(x: float) -> str
+    case(x if x != x) = "NaN"
+    case(x if x > 0) = "Infinity"
+    case(_) = "-Infinity"
+
+
+case def _fmt_exponent:
+    """The scientific notation for 0.digits * 10^e, with decs digits after the point (all of them for Nothing)."""
+    type(digits: list[int], e: int, decs: Maybe[int]) -> str
+    case([0], _, Nothing()) = "0.0e0"
+    case(digits, e, Nothing()) =
         ds = _digit_str(digits)
-        if ds == "0":
-            return "0.0e0"
-        return ds[0] + "." + (ds[1:] or "0") + "e" + str(e - 1)
-    if decs <= 0:
-        if digits == [0]:
-            return "0e0"
+        ds[0] + "." + (ds[1:] or "0") + "e" + str(e - 1)
+    case([0], _, Just(n) if n <= 0) = "0e0"
+    case(digits, e, Just(n) if n <= 0) =
         ei, rounded = _round_to(10, 1, digits)
-        return _digit_str(rounded[:-1] if ei > 0 else rounded)[0] + "e" + str(e - 1 + ei)
-    dec1 = max(decs, 1)
-    if digits == [0]:
-        return "0." + "0" * dec1 + "e0"
-    ei1, rounded1 = _round_to(10, dec1 + 1, digits)
-    ds1 = _digit_str(rounded1[:-1] if ei1 > 0 else rounded1)
-    return ds1[0] + "." + ds1[1:] + "e" + str(e - 1 + ei1)
+        _digit_str(rounded[:-1] if ei > 0 else rounded)[0] + "e" + str(e - 1 + ei)
+    case([0], _, Just(n)) = "0." + "0" * n + "e0"
+    case(digits, e, Just(n)) =
+        ei1, rounded1 = _round_to(10, n + 1, digits)
+        ds1 = _digit_str(rounded1[:-1] if ei1 > 0 else rounded1)
+        ds1[0] + "." + ds1[1:] + "e" + str(e - 1 + ei1)
 
 
-def _fmt_fixed(digits: list[int], e: int, decs: int?) -> str:
-    if decs is None:
+case def _fmt_fixed:
+    """The fixed notation for 0.digits * 10^e, with decs digits after the point (all of them for Nothing)."""
+    type(digits: list[int], e: int, decs: Maybe[int]) -> str
+    case(digits, e, Nothing() if e <= 0) = "0." + "0" * -e + _digit_str(digits)
+    case(digits, e, Nothing()) =
         ds = _digit_str(digits)
-        if e <= 0:
-            return "0." + "0" * -e + ds
-        int_part = ds[:e].ljust(e, "0")
-        return _mk0(int_part) + "." + _mk0(ds[e:])
-    dec0 = max(decs, 0)
-    if e >= 0:
-        ei, rounded = _round_to(10, dec0 + e, digits)
+        _mk0(ds[:e].ljust(e, "0")) + "." + _mk0(ds[e:])
+    case(digits, e, Just(n) if e >= 0) =
+        ei, rounded = _round_to(10, max(n, 0) + e, digits)
         ds1 = _digit_str(rounded)
-        ls, rs = ds1[: e + ei], ds1[e + ei :]
-        return _mk0(ls) + ("." + rs if rs else "")
-    ei2, rounded2 = _round_to(10, dec0, [0] * -e + digits)
-    ds2 = _digit_str(rounded2 if ei2 > 0 else [0] + rounded2)
-    return ds2[0] + ("." + ds2[1:] if ds2[1:] else "")
+        _mk0(ds1[: e + ei]) + ("." + ds1[e + ei :] if ds1[e + ei :] else "")
+    case(digits, e, Just(n)) =
+        ei2, rounded2 = _round_to(10, max(n, 0), [0] * -e + digits)
+        ds2 = _digit_str(rounded2 if ei2 > 0 else [0] + rounded2)
+        ds2[0] + ("." + ds2[1:] if ds2[1:] else "")
 
 
-def _format_real_float(fmt: str, decs: int?, alt: bool, x: float) -> str:
-    special = _special(x)
-    if special is not None:
-        return special
-    if x < 0 or (x == 0 and str(x).startswith("-")):
-        return "-" + _format_real_float(fmt, decs, alt, -x)
-    digits, e = floatToDigits(10, x)
-    if fmt == "generic":
-        return _format_real_float("exponent" if x < 0.1 or x >= 10**7 else "fixed", decs, alt, x)
-    if fmt == "exponent":
-        return _fmt_exponent(digits, e, decs)
-    fixed = _fmt_fixed(digits, e, decs)
-    return fixed + "." if alt and "." not in fixed else fixed
-
-
-case def _decs_of:
-    type(decs: Maybe[int]) -> int?
-    case(Just(n)) = n
-    case(Nothing()) = None
+case def _format_real_float:
+    """Format x in fmt ("exponent", "fixed", or "generic"), with decs digits after the point, and always a point if alt."""
+    type(fmt: str, decs: Maybe[int], alt: bool, x: float) -> str
+    case(_, _, _, x if not _math.isfinite(x)) = _show_special(x)
+    case(fmt, decs, alt, x `_is_negative`) = "-" + _format_real_float(fmt, decs, alt, -x)
+    case("generic", decs, alt, x) = _format_real_float("exponent" if x < 0.1 or x >= 10**7 else "fixed", decs, alt, x)
+    case("exponent", decs, _, x) = _fmt_exponent(*floatToDigits(10, x), decs)
+    case(_, decs, alt, x) =
+        fixed = _fmt_fixed(*floatToDigits(10, x), decs)
+        fixed + "." if alt and "." not in fixed else fixed
 
 
 def showEFloat(decs: Maybe[int], x: float) -> ShowS =
@@ -209,7 +205,7 @@ def showEFloat(decs: Maybe[int], x: float) -> ShowS =
     --  needed digits for Nothing); e.g. showEFloat(Just(2), 1234.5)("")
     --  == "1.23e3"
     """
-    s => _format_real_float("exponent", _decs_of(decs), False, float(x)) + s
+    s => _format_real_float("exponent", decs, False, float(x)) + s
 
 
 def showFFloat(decs: Maybe[int], x: float) -> ShowS =
@@ -218,7 +214,7 @@ def showFFloat(decs: Maybe[int], x: float) -> ShowS =
     -- fixed notation with decs digits after the decimal point (all needed
     --  digits for Nothing); e.g. showFFloat(Just(2), 3.14159)("") == "3.14"
     """
-    s => _format_real_float("fixed", _decs_of(decs), False, float(x)) + s
+    s => _format_real_float("fixed", decs, False, float(x)) + s
 
 
 def showGFloat(decs: Maybe[int], x: float) -> ShowS =
@@ -226,7 +222,7 @@ def showGFloat(decs: Maybe[int], x: float) -> ShowS =
     showGFloat :: RealFloat a => Maybe Int -> a -> ShowS
     -- fixed notation for 0.1 <= |x| < 10^7, and scientific otherwise
     """
-    s => _format_real_float("generic", _decs_of(decs), False, float(x)) + s
+    s => _format_real_float("generic", decs, False, float(x)) + s
 
 
 def showFFloatAlt(decs: Maybe[int], x: float) -> ShowS =
@@ -234,7 +230,7 @@ def showFFloatAlt(decs: Maybe[int], x: float) -> ShowS =
     showFFloatAlt :: RealFloat a => Maybe Int -> a -> ShowS
     -- like showFFloat, but always includes a decimal point
     """
-    s => _format_real_float("fixed", _decs_of(decs), True, float(x)) + s
+    s => _format_real_float("fixed", decs, True, float(x)) + s
 
 
 def showGFloatAlt(decs: Maybe[int], x: float) -> ShowS =
@@ -242,7 +238,7 @@ def showGFloatAlt(decs: Maybe[int], x: float) -> ShowS =
     showGFloatAlt :: RealFloat a => Maybe Int -> a -> ShowS
     -- like showGFloat, but always includes a decimal point
     """
-    s => _format_real_float("generic", _decs_of(decs), True, float(x)) + s
+    s => _format_real_float("generic", decs, True, float(x)) + s
 
 
 def showFloat(x: float) -> ShowS =
@@ -261,18 +257,16 @@ def showHFloat(x: float) -> ShowS =
     s => _hfloat(float(x)) + s
 
 
-def _hfloat(x: float) -> str:
-    special = _special(x)
-    if special is not None:
-        return special
-    if x < 0 or (x == 0 and str(x).startswith("-")):
-        return "-" + _hfloat(-x)
-    if x == 0:
-        return "0x0p+0"
-    mant, exp = x.hex()[2:].split("p")  # e.g. "1.8000000000000p+1"
-    lead, _, frac = mant.partition(".")
-    frac_stripped = frac.rstrip("0")
-    return "0x" + lead + ("." + frac_stripped if frac_stripped else "") + "p" + str(int(exp))
+case def _hfloat:
+    type(x: float) -> str
+    case(x if not _math.isfinite(x)) = _show_special(x)
+    case(x `_is_negative`) = "-" + _hfloat(-x)
+    case(x if x == 0) = "0x0p+0"
+    case(x) =
+        mant, exp = x.hex()[2:].split("p")  # e.g. "1.8000000000000p+1"
+        lead, _, frac = mant.partition(".")
+        frac_stripped = frac.rstrip("0")
+        "0x" + lead + ("." + frac_stripped if frac_stripped else "") + "p" + str(int(exp))
 
 
 def fromRat(x: _Fraction) -> float =

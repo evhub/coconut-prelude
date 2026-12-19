@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x83a06e9a
+# __coconut_hash__ = 0x5ccf9db0
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/Data/Ix.coco by the Coconut compiler; edit that file rather than this one.
@@ -94,63 +94,439 @@ from prelude.base.enum import enumFromTo  #9 (line in Coconut source)
 from prelude.base.enum import fromEnum  #9 (line in Coconut source)
 
 
-def range_(bounds: (_coconut.typing.Tuple[T.Any, T.Any])) -> T.List[T.Any]:  #12 (line in Coconut source)
-    """
+if TYPE_CHECKING:  #12 (line in Coconut source)
+    def range_(bounds: (_coconut.typing.Tuple[T.Any, T.Any])) -> T.List[T.Any]:  #12 (line in Coconut source)
+        """
     range :: Ix a => (a, a) -> [a]
     -- all the indices between the bounds, in order (tuples vary their
     --  last component fastest)
-    """  #17 (line in Coconut source)
-    lo, hi = bounds  #18 (line in Coconut source)
-    if (isinstance)(lo, tuple):  #19 (line in Coconut source)
-        return (list)(cartesian_product(*(range_((l, h)) for l, h in zip(lo, hi))))  #20 (line in Coconut source)
-    return list(enumFromTo(lo, hi))  #21 (line in Coconut source)
+    """  #12 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #12 (line in Coconut source)
+else:  #12 (line in Coconut source)
+    @_coconut_mark_as_match  #12 (line in Coconut source)
+    def range_(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #12 (line in Coconut source)
+        """
+    range :: Ix a => (a, a) -> [a]
+    -- all the indices between the bounds, in order (tuples vary their
+    --  last component fastest)
+    """  #12 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #12 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #12 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #12 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #12 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #12 (line in Coconut source)
+        if not _coconut_match_check_0:  #19 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #19 (line in Coconut source)
+            _coconut_match_temp_0 = False  #19 (line in Coconut source)
+            _coconut_match_set_name_lo = _coconut_sentinel  #19 (line in Coconut source)
+            _coconut_match_set_name_hi = _coconut_sentinel  #19 (line in Coconut source)
+            if TYPE_CHECKING:  #19 (line in Coconut source)
+                lo = _coconut_sentinel  #19 (line in Coconut source)
+                hi = _coconut_sentinel  #19 (line in Coconut source)
+            if _coconut.len(_coconut_match_args) == 1:  #19 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #19 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_1, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2) and ((isinstance)(_coconut_match_temp_1[0], tuple)):  #19 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)  #19 (line in Coconut source)
+                    _coconut_match_set_name_lo = _coconut_match_temp_1[0]  #19 (line in Coconut source)
+                    _coconut_match_set_name_hi = _coconut_match_temp_1[1]  #19 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #19 (line in Coconut source)
+                        _coconut_match_check_0 = True  #19 (line in Coconut source)
+            if _coconut_match_check_0:  #19 (line in Coconut source)
+                if _coconut_match_set_name_lo is not _coconut_sentinel:  #19 (line in Coconut source)
+                    lo = _coconut_match_set_name_lo  #19 (line in Coconut source)
+                if _coconut_match_set_name_hi is not _coconut_sentinel:  #19 (line in Coconut source)
+                    hi = _coconut_match_set_name_hi  #19 (line in Coconut source)
+            if _coconut_match_check_0 and (_coconut_match_temp_0):  #19 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def range_:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #19 (line in Coconut source)
+
+            if _coconut_match_check_0:  #19 (line in Coconut source)
+
+                    return (list)(cartesian_product(*(range_((l, h)) for l, h in zip(lo, hi))))  #19 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #20 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #20 (line in Coconut source)
+            _coconut_match_temp_2 = False  #20 (line in Coconut source)
+            _coconut_match_set_name_lo = _coconut_sentinel  #20 (line in Coconut source)
+            _coconut_match_set_name_hi = _coconut_sentinel  #20 (line in Coconut source)
+            if TYPE_CHECKING:  #20 (line in Coconut source)
+                lo = _coconut_sentinel  #20 (line in Coconut source)
+                hi = _coconut_sentinel  #20 (line in Coconut source)
+            if _coconut.len(_coconut_match_args) == 1:  #20 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0]  #20 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_3, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2):  #20 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)  #20 (line in Coconut source)
+                    _coconut_match_set_name_lo = _coconut_match_temp_3[0]  #20 (line in Coconut source)
+                    _coconut_match_set_name_hi = _coconut_match_temp_3[1]  #20 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #20 (line in Coconut source)
+                        _coconut_match_check_0 = True  #20 (line in Coconut source)
+            if _coconut_match_check_0:  #20 (line in Coconut source)
+                if _coconut_match_set_name_lo is not _coconut_sentinel:  #20 (line in Coconut source)
+                    lo = _coconut_match_set_name_lo  #20 (line in Coconut source)
+                if _coconut_match_set_name_hi is not _coconut_sentinel:  #20 (line in Coconut source)
+                    hi = _coconut_match_set_name_hi  #20 (line in Coconut source)
+            if _coconut_match_check_0 and (_coconut_match_temp_2):  #20 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def range_:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #20 (line in Coconut source)
+
+            if _coconut_match_check_0:  #20 (line in Coconut source)
+
+                    return list(enumFromTo(lo, hi))  #20 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(range_)  #12 (line in Coconut source)
+
+        if _coconut_match_check_0 is False:  #12 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def range_:', _coconut_match_args)  #12 (line in Coconut source)
 
 
-def inRange(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), ix: T.Any) -> bool:  #24 (line in Coconut source)
-    """
+
+
+if TYPE_CHECKING:  #23 (line in Coconut source)
+    def inRange(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), ix: T.Any) -> bool:  #23 (line in Coconut source)
+        """
     inRange :: Ix a => (a, a) -> a -> Bool
-    """  #27 (line in Coconut source)
-    lo, hi = bounds  #28 (line in Coconut source)
-    if (isinstance)(lo, tuple):  #29 (line in Coconut source)
-        return len(ix) == len(lo) and all((inRange((l, h), i) for l, h, i in zip(lo, hi, ix)))  #30 (line in Coconut source)
-    return fromEnum(lo) <= fromEnum(ix) <= fromEnum(hi)  #31 (line in Coconut source)
+    """  #23 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #23 (line in Coconut source)
+else:  #23 (line in Coconut source)
+    @_coconut_mark_as_match  #23 (line in Coconut source)
+    def inRange(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #23 (line in Coconut source)
+        """
+    inRange :: Ix a => (a, a) -> a -> Bool
+    """  #23 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #23 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #23 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #23 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #23 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #23 (line in Coconut source)
+        if not _coconut_match_check_1:  #28 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #28 (line in Coconut source)
+            _coconut_match_temp_4 = False  #28 (line in Coconut source)
+            _coconut_match_set_name_lo = _coconut_sentinel  #28 (line in Coconut source)
+            _coconut_match_set_name_hi = _coconut_sentinel  #28 (line in Coconut source)
+            _coconut_match_set_name_ix = _coconut_sentinel  #28 (line in Coconut source)
+            if TYPE_CHECKING:  #28 (line in Coconut source)
+                lo = _coconut_sentinel  #28 (line in Coconut source)
+                hi = _coconut_sentinel  #28 (line in Coconut source)
+                ix = _coconut_sentinel  #28 (line in Coconut source)
+            if (1 <= _coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 1) != ("ix" in _coconut_match_kwargs)):  #28 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0]  #28 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("ix")  #28 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_5, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2) and ((isinstance)(_coconut_match_temp_5[0], tuple)):  #28 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)  #28 (line in Coconut source)
+                    _coconut_match_set_name_lo = _coconut_match_temp_5[0]  #28 (line in Coconut source)
+                    _coconut_match_set_name_hi = _coconut_match_temp_5[1]  #28 (line in Coconut source)
+                    _coconut_match_set_name_ix = _coconut_match_temp_6  #28 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #28 (line in Coconut source)
+                        _coconut_match_check_1 = True  #28 (line in Coconut source)
+            if _coconut_match_check_1:  #28 (line in Coconut source)
+                if _coconut_match_set_name_lo is not _coconut_sentinel:  #28 (line in Coconut source)
+                    lo = _coconut_match_set_name_lo  #28 (line in Coconut source)
+                if _coconut_match_set_name_hi is not _coconut_sentinel:  #28 (line in Coconut source)
+                    hi = _coconut_match_set_name_hi  #28 (line in Coconut source)
+                if _coconut_match_set_name_ix is not _coconut_sentinel:  #28 (line in Coconut source)
+                    ix = _coconut_match_set_name_ix  #28 (line in Coconut source)
+            if _coconut_match_check_1 and (_coconut_match_temp_4):  #28 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def inRange:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #28 (line in Coconut source)
+
+            if _coconut_match_check_1:  #28 (line in Coconut source)
+
+                    return len(ix) == len(lo) and all((inRange((l, h), i) for l, h, i in zip(lo, hi, ix)))  #28 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #31 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #31 (line in Coconut source)
+            _coconut_match_temp_7 = False  #31 (line in Coconut source)
+            _coconut_match_set_name_lo = _coconut_sentinel  #31 (line in Coconut source)
+            _coconut_match_set_name_hi = _coconut_sentinel  #31 (line in Coconut source)
+            _coconut_match_set_name_ix = _coconut_sentinel  #31 (line in Coconut source)
+            if TYPE_CHECKING:  #31 (line in Coconut source)
+                lo = _coconut_sentinel  #31 (line in Coconut source)
+                hi = _coconut_sentinel  #31 (line in Coconut source)
+                ix = _coconut_sentinel  #31 (line in Coconut source)
+            if (1 <= _coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 1) != ("ix" in _coconut_match_kwargs)):  #31 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #31 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("ix")  #31 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_8, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) == 2):  #31 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut.isinstance(_coconut_match_temp_8, _coconut.str_like_types)  #31 (line in Coconut source)
+                    _coconut_match_set_name_lo = _coconut_match_temp_8[0]  #31 (line in Coconut source)
+                    _coconut_match_set_name_hi = _coconut_match_temp_8[1]  #31 (line in Coconut source)
+                    _coconut_match_set_name_ix = _coconut_match_temp_9  #31 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #31 (line in Coconut source)
+                        _coconut_match_check_1 = True  #31 (line in Coconut source)
+            if _coconut_match_check_1:  #31 (line in Coconut source)
+                if _coconut_match_set_name_lo is not _coconut_sentinel:  #31 (line in Coconut source)
+                    lo = _coconut_match_set_name_lo  #31 (line in Coconut source)
+                if _coconut_match_set_name_hi is not _coconut_sentinel:  #31 (line in Coconut source)
+                    hi = _coconut_match_set_name_hi  #31 (line in Coconut source)
+                if _coconut_match_set_name_ix is not _coconut_sentinel:  #31 (line in Coconut source)
+                    ix = _coconut_match_set_name_ix  #31 (line in Coconut source)
+            if _coconut_match_check_1 and (_coconut_match_temp_7):  #31 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def inRange:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #31 (line in Coconut source)
+
+            if _coconut_match_check_1:  #31 (line in Coconut source)
+
+                    return fromEnum(lo) <= fromEnum(ix) <= fromEnum(hi)  #31 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inRange)  #24 (line in Coconut source)
+
+        if _coconut_match_check_1 is False:  #23 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def inRange:', _coconut_match_args)  #23 (line in Coconut source)
 
 
-@_coconut_tco  #34 (line in Coconut source)
-def rangeSize(bounds: (_coconut.typing.Tuple[T.Any, T.Any])) -> int:  #34 (line in Coconut source)
-    """
+
+
+if TYPE_CHECKING:  #34 (line in Coconut source)
+    @_coconut_tco  #34 (line in Coconut source)
+    def rangeSize(bounds: (_coconut.typing.Tuple[T.Any, T.Any])) -> int:  #34 (line in Coconut source)
+        """
     rangeSize :: Ix a => (a, a) -> Int
-    """  #37 (line in Coconut source)
-    lo, hi = bounds  #38 (line in Coconut source)
-    if (isinstance)(lo, tuple):  #39 (line in Coconut source)
-        return _coconut_tail_call(_math.prod, (rangeSize((l, h)) for l, h in zip(lo, hi)))  #40 (line in Coconut source)
-    return max(0, fromEnum(hi) - fromEnum(lo) + 1)  #41 (line in Coconut source)
+    """  #34 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #34 (line in Coconut source)
+else:  #34 (line in Coconut source)
+    @_coconut_tco  #34 (line in Coconut source)
+    @_coconut_mark_as_match  #37 (line in Coconut source)
+    def rangeSize(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #34 (line in Coconut source)
+        """
+    rangeSize :: Ix a => (a, a) -> Int
+    """  #34 (line in Coconut source)
+
+        _coconut_match_check_2 = False  # type: _coconut.bool  #34 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #34 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #34 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #34 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #34 (line in Coconut source)
+        if not _coconut_match_check_2:  #39 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #39 (line in Coconut source)
+            _coconut_match_temp_10 = False  #39 (line in Coconut source)
+            _coconut_match_set_name_lo = _coconut_sentinel  #39 (line in Coconut source)
+            _coconut_match_set_name_hi = _coconut_sentinel  #39 (line in Coconut source)
+            if TYPE_CHECKING:  #39 (line in Coconut source)
+                lo = _coconut_sentinel  #39 (line in Coconut source)
+                hi = _coconut_sentinel  #39 (line in Coconut source)
+            if _coconut.len(_coconut_match_args) == 1:  #39 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0]  #39 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_11, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_11, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_11) == 2) and ((isinstance)(_coconut_match_temp_11[0], tuple)):  #39 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut.isinstance(_coconut_match_temp_11, _coconut.str_like_types)  #39 (line in Coconut source)
+                    _coconut_match_set_name_lo = _coconut_match_temp_11[0]  #39 (line in Coconut source)
+                    _coconut_match_set_name_hi = _coconut_match_temp_11[1]  #39 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #39 (line in Coconut source)
+                        _coconut_match_check_2 = True  #39 (line in Coconut source)
+            if _coconut_match_check_2:  #39 (line in Coconut source)
+                if _coconut_match_set_name_lo is not _coconut_sentinel:  #39 (line in Coconut source)
+                    lo = _coconut_match_set_name_lo  #39 (line in Coconut source)
+                if _coconut_match_set_name_hi is not _coconut_sentinel:  #39 (line in Coconut source)
+                    hi = _coconut_match_set_name_hi  #39 (line in Coconut source)
+            if _coconut_match_check_2 and (_coconut_match_temp_10):  #39 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def rangeSize:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #39 (line in Coconut source)
+
+            if _coconut_match_check_2:  #39 (line in Coconut source)
+
+                    return _coconut_tail_call(_math.prod, (rangeSize((l, h)) for l, h in zip(lo, hi)))  #39 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #40 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #40 (line in Coconut source)
+            _coconut_match_temp_12 = False  #40 (line in Coconut source)
+            _coconut_match_set_name_lo = _coconut_sentinel  #40 (line in Coconut source)
+            _coconut_match_set_name_hi = _coconut_sentinel  #40 (line in Coconut source)
+            if TYPE_CHECKING:  #40 (line in Coconut source)
+                lo = _coconut_sentinel  #40 (line in Coconut source)
+                hi = _coconut_sentinel  #40 (line in Coconut source)
+            if _coconut.len(_coconut_match_args) == 1:  #40 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[0]  #40 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_13, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_13, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_13) == 2):  #40 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut.isinstance(_coconut_match_temp_13, _coconut.str_like_types)  #40 (line in Coconut source)
+                    _coconut_match_set_name_lo = _coconut_match_temp_13[0]  #40 (line in Coconut source)
+                    _coconut_match_set_name_hi = _coconut_match_temp_13[1]  #40 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #40 (line in Coconut source)
+                        _coconut_match_check_2 = True  #40 (line in Coconut source)
+            if _coconut_match_check_2:  #40 (line in Coconut source)
+                if _coconut_match_set_name_lo is not _coconut_sentinel:  #40 (line in Coconut source)
+                    lo = _coconut_match_set_name_lo  #40 (line in Coconut source)
+                if _coconut_match_set_name_hi is not _coconut_sentinel:  #40 (line in Coconut source)
+                    hi = _coconut_match_set_name_hi  #40 (line in Coconut source)
+            if _coconut_match_check_2 and (_coconut_match_temp_12):  #40 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def rangeSize:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #40 (line in Coconut source)
+
+            if _coconut_match_check_2:  #40 (line in Coconut source)
+
+                    return max(0, fromEnum(hi) - fromEnum(lo) + 1)  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rangeSize)  #34 (line in Coconut source)
+
+        if _coconut_match_check_2 is False:  #34 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def rangeSize:', _coconut_match_args)  #34 (line in Coconut source)
 
 
-def index(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), ix: T.Any) -> int:  #44 (line in Coconut source)
-    """
+
+
+if TYPE_CHECKING:  #43 (line in Coconut source)
+    def index(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), ix: T.Any) -> int:  #43 (line in Coconut source)
+        """
     index :: Ix a => (a, a) -> a -> Int
     -- the position of ix in range(bounds); raises IndexError if ix is out
     --  of range
-    """  #49 (line in Coconut source)
-    if not inRange(bounds, ix):  #50 (line in Coconut source)
-        raise IndexError("Ix.index: index {_coconut_format_0!r} out of range {_coconut_format_1!r}".format(_coconut_format_0=(ix), _coconut_format_1=(bounds)))  #51 (line in Coconut source)
-    lo, hi = bounds  #52 (line in Coconut source)
-    if (isinstance)(lo, tuple):  #53 (line in Coconut source)
-        return reduce(lambda acc, lhi: acc * rangeSize((lhi[0], lhi[1])) + index((lhi[0], lhi[1]), lhi[2]), zip(lo, hi, ix), 0)  #54 (line in Coconut source)
-    return fromEnum(ix) - fromEnum(lo)  #59 (line in Coconut source)
+    """  #43 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #43 (line in Coconut source)
+else:  #43 (line in Coconut source)
+    @_coconut_mark_as_match  #43 (line in Coconut source)
+    def index(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #43 (line in Coconut source)
+        """
+    index :: Ix a => (a, a) -> a -> Int
+    -- the position of ix in range(bounds); raises IndexError if ix is out
+    --  of range
+    """  #43 (line in Coconut source)
+
+        _coconut_match_check_3 = False  # type: _coconut.bool  #43 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #43 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #43 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #43 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #43 (line in Coconut source)
+        if not _coconut_match_check_3:  #50 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #50 (line in Coconut source)
+            _coconut_match_set_name_bounds = _coconut_sentinel  #50 (line in Coconut source)
+            _coconut_match_set_name_ix = _coconut_sentinel  #50 (line in Coconut source)
+            if TYPE_CHECKING:  #50 (line in Coconut source)
+                bounds = _coconut_sentinel  #50 (line in Coconut source)
+                ix = _coconut_sentinel  #50 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 0) != ("bounds" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 1) != ("ix" in _coconut_match_kwargs)):  #50 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("bounds")  #50 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("ix")  #50 (line in Coconut source)
+                _coconut_match_set_name_bounds = _coconut_match_temp_14  #50 (line in Coconut source)
+                _coconut_match_set_name_ix = _coconut_match_temp_15  #50 (line in Coconut source)
+                if not _coconut_match_kwargs:  #50 (line in Coconut source)
+                    _coconut_match_check_3 = True  #50 (line in Coconut source)
+            if _coconut_match_check_3:  #50 (line in Coconut source)
+                if _coconut_match_set_name_bounds is not _coconut_sentinel:  #50 (line in Coconut source)
+                    bounds = _coconut_match_set_name_bounds  #50 (line in Coconut source)
+                if _coconut_match_set_name_ix is not _coconut_sentinel:  #50 (line in Coconut source)
+                    ix = _coconut_match_set_name_ix  #50 (line in Coconut source)
+            if _coconut_match_check_3 and not (not inRange(bounds, ix)):  #50 (line in Coconut source)
+                _coconut_match_check_3 = False  #50 (line in Coconut source)
+
+            if _coconut_match_check_3:  #50 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #50 (line in Coconut source)
+                        assert not inRange(bounds, ix)  #50 (line in Coconut source)
+                    raise IndexError("Ix.index: index {_coconut_format_0!r} out of range {_coconut_format_1!r}".format(_coconut_format_0=(ix), _coconut_format_1=(bounds)))  #51 (line in Coconut source)
+# the indices of tuples are in row-major order
+
+        if not _coconut_match_check_3:  #53 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #53 (line in Coconut source)
+            _coconut_match_temp_16 = False  #53 (line in Coconut source)
+            _coconut_match_set_name_lo = _coconut_sentinel  #53 (line in Coconut source)
+            _coconut_match_set_name_hi = _coconut_sentinel  #53 (line in Coconut source)
+            _coconut_match_set_name_ix = _coconut_sentinel  #53 (line in Coconut source)
+            if TYPE_CHECKING:  #53 (line in Coconut source)
+                lo = _coconut_sentinel  #53 (line in Coconut source)
+                hi = _coconut_sentinel  #53 (line in Coconut source)
+                ix = _coconut_sentinel  #53 (line in Coconut source)
+            if (1 <= _coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 1) != ("ix" in _coconut_match_kwargs)):  #53 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0]  #53 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("ix")  #53 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_17, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_17, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_17) == 2) and ((isinstance)(_coconut_match_temp_17[0], tuple)):  #53 (line in Coconut source)
+                    _coconut_match_temp_16 = _coconut.isinstance(_coconut_match_temp_17, _coconut.str_like_types)  #53 (line in Coconut source)
+                    _coconut_match_set_name_lo = _coconut_match_temp_17[0]  #53 (line in Coconut source)
+                    _coconut_match_set_name_hi = _coconut_match_temp_17[1]  #53 (line in Coconut source)
+                    _coconut_match_set_name_ix = _coconut_match_temp_18  #53 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #53 (line in Coconut source)
+                        _coconut_match_check_3 = True  #53 (line in Coconut source)
+            if _coconut_match_check_3:  #53 (line in Coconut source)
+                if _coconut_match_set_name_lo is not _coconut_sentinel:  #53 (line in Coconut source)
+                    lo = _coconut_match_set_name_lo  #53 (line in Coconut source)
+                if _coconut_match_set_name_hi is not _coconut_sentinel:  #53 (line in Coconut source)
+                    hi = _coconut_match_set_name_hi  #53 (line in Coconut source)
+                if _coconut_match_set_name_ix is not _coconut_sentinel:  #53 (line in Coconut source)
+                    ix = _coconut_match_set_name_ix  #53 (line in Coconut source)
+            if _coconut_match_check_3 and (_coconut_match_temp_16):  #53 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def index:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #53 (line in Coconut source)
+
+            if _coconut_match_check_3:  #53 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #58 (line in Coconut source)
+                        _coconut_lambda_0 = (lambda acc, _coconut_lambda_arg_1: ([(acc * rangeSize((l, h)) + index((l, h), i)) for [l, h, i] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #58 (line in Coconut source)
+                    else:  #58 (line in Coconut source)
+                        @_coconut_mark_as_match  #58 (line in Coconut source)
+                        def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #58 (line in Coconut source)
+                            _coconut_match_check_4 = False  #58 (line in Coconut source)
+                            _coconut_match_temp_19 = False  #58 (line in Coconut source)
+                            _coconut_match_set_name_acc = _coconut_sentinel  #58 (line in Coconut source)
+                            _coconut_match_set_name_l = _coconut_sentinel  #58 (line in Coconut source)
+                            _coconut_match_set_name_h = _coconut_sentinel  #58 (line in Coconut source)
+                            _coconut_match_set_name_i = _coconut_sentinel  #58 (line in Coconut source)
+                            if TYPE_CHECKING:  #58 (line in Coconut source)
+                                acc = _coconut_sentinel  #58 (line in Coconut source)
+                                l = _coconut_sentinel  #58 (line in Coconut source)
+                                h = _coconut_sentinel  #58 (line in Coconut source)
+                                i = _coconut_sentinel  #58 (line in Coconut source)
+                            _coconut_FunctionMatchError = _coconut_get_function_match_error()  #58 (line in Coconut source)
+                            if _coconut_match_first_arg is not _coconut_sentinel:  #58 (line in Coconut source)
+                                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #58 (line in Coconut source)
+                            if (_coconut.len(_coconut_match_args) == 2) and ("acc" not in _coconut_match_kwargs):  #58 (line in Coconut source)
+                                _coconut_match_temp_20 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("acc")  #58 (line in Coconut source)
+                                _coconut_match_temp_21 = _coconut_match_args[1]  #58 (line in Coconut source)
+                                if ((_coconut.isinstance(_coconut_match_temp_21, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_21, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_21) == 3):  #58 (line in Coconut source)
+                                    _coconut_match_set_name_acc = _coconut_match_temp_20  #58 (line in Coconut source)
+                                    _coconut_match_temp_19 = _coconut.isinstance(_coconut_match_temp_21, _coconut.str_like_types)  #58 (line in Coconut source)
+                                    _coconut_match_set_name_l = _coconut_match_temp_21[0]  #58 (line in Coconut source)
+                                    _coconut_match_set_name_h = _coconut_match_temp_21[1]  #58 (line in Coconut source)
+                                    _coconut_match_set_name_i = _coconut_match_temp_21[2]  #58 (line in Coconut source)
+                                    if not _coconut_match_kwargs:  #58 (line in Coconut source)
+                                        _coconut_match_check_4 = True  #58 (line in Coconut source)
+                            if _coconut_match_check_4:  #58 (line in Coconut source)
+                                if _coconut_match_set_name_acc is not _coconut_sentinel:  #58 (line in Coconut source)
+                                    acc = _coconut_match_set_name_acc  #58 (line in Coconut source)
+                                if _coconut_match_set_name_l is not _coconut_sentinel:  #58 (line in Coconut source)
+                                    l = _coconut_match_set_name_l  #58 (line in Coconut source)
+                                if _coconut_match_set_name_h is not _coconut_sentinel:  #58 (line in Coconut source)
+                                    h = _coconut_match_set_name_h  #58 (line in Coconut source)
+                                if _coconut_match_set_name_i is not _coconut_sentinel:  #58 (line in Coconut source)
+                                    i = _coconut_match_set_name_i  #58 (line in Coconut source)
+                            if _coconut_match_check_4 and (_coconut_match_temp_19):  #58 (line in Coconut source)
+                                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def (acc, (l, h, i)) => acc * rangeSize((l, h)) + index((l, h), i)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #58 (line in Coconut source)
+                            if _coconut_match_check_4 is False:  #58 (line in Coconut source)
+                                raise _coconut_FunctionMatchError('(def (acc, (l, h, i)) => acc * rangeSize((l, h)) + index((l, h), i)),', _coconut_match_args)  #58 (line in Coconut source)
+                            return acc * rangeSize((l, h)) + index((l, h), i)  #58 (line in Coconut source)
+
+                    return reduce((((lambda acc, _coconut_lambda_arg_1: ([(acc * rangeSize((l, h)) + index((l, h), i)) for [l, h, i] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), zip(lo, hi, ix), 0)  #53 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #58 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #58 (line in Coconut source)
+            _coconut_match_temp_22 = False  #58 (line in Coconut source)
+            _coconut_match_set_name_lo = _coconut_sentinel  #58 (line in Coconut source)
+            _coconut_match_set_name_ix = _coconut_sentinel  #58 (line in Coconut source)
+            if TYPE_CHECKING:  #58 (line in Coconut source)
+                lo = _coconut_sentinel  #58 (line in Coconut source)
+                ix = _coconut_sentinel  #58 (line in Coconut source)
+            if (1 <= _coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 1) != ("ix" in _coconut_match_kwargs)):  #58 (line in Coconut source)
+                _coconut_match_temp_23 = _coconut_match_args[0]  #58 (line in Coconut source)
+                _coconut_match_temp_24 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("ix")  #58 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_23, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_23, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_23) == 2):  #58 (line in Coconut source)
+                    _coconut_match_temp_22 = _coconut.isinstance(_coconut_match_temp_23, _coconut.str_like_types)  #58 (line in Coconut source)
+                    _coconut_match_set_name_lo = _coconut_match_temp_23[0]  #58 (line in Coconut source)
+                    _coconut_match_set_name_ix = _coconut_match_temp_24  #58 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #58 (line in Coconut source)
+                        _coconut_match_check_3 = True  #58 (line in Coconut source)
+            if _coconut_match_check_3:  #58 (line in Coconut source)
+                if _coconut_match_set_name_lo is not _coconut_sentinel:  #58 (line in Coconut source)
+                    lo = _coconut_match_set_name_lo  #58 (line in Coconut source)
+                if _coconut_match_set_name_ix is not _coconut_sentinel:  #58 (line in Coconut source)
+                    ix = _coconut_match_set_name_ix  #58 (line in Coconut source)
+            if _coconut_match_check_3 and (_coconut_match_temp_22):  #58 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def index:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #58 (line in Coconut source)
+
+            if _coconut_match_check_3:  #58 (line in Coconut source)
+
+                    return fromEnum(ix) - fromEnum(lo)  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #44 (line in Coconut source)
+
+        if _coconut_match_check_3 is False:  #43 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def index:', _coconut_match_args)  #43 (line in Coconut source)
 
 
-__all__ = ["range_", "inRange", "rangeSize", "index"]  #62 (line in Coconut source)
+
+
+__all__ = ["range_", "inRange", "rangeSize", "index"]  #61 (line in Coconut source)

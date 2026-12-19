@@ -195,16 +195,13 @@ def _chunks(s: Splitter, xs: T.Any[]) -> T.List[(str; T.Any)]:
     return [texts[0]] + [chunk for pair in zip(delims, texts[1:]) for chunk in pair]
 
 
-def _apply_delim_policy(policy: str, chunks: T.List[(str; T.Any)]) -> T.List[(str; T.Any)]:
-    texts = chunks[::2]
-    delims = chunks[1::2]
-    if policy == "drop":
-        return texts
-    if policy == "left":
-        return [texts[0]] + [("text", d[1] + t[1]) for d, t in zip(delims, texts[1:])]
-    if policy == "right":
-        return [("text", t[1] + d[1]) for t, d in zip(texts, delims)] + [texts[-1]]
-    return chunks
+case def _apply_delim_policy:
+    """Drop the delimiters, or merge them into the chunks on their left or right (chunks alternate text, delim, ..., text)."""
+    type(policy: str, chunks: T.List[(str; T.Any)]) -> T.List[(str; T.Any)]
+    case("drop", chunks) = chunks[::2]
+    case("left", chunks) = [chunks[0]] + [("text", d[1] + t[1]) for d, t in zip(chunks[1::2], chunks[2::2])]
+    case("right", chunks) = [("text", t[1] + d[1]) for t, d in zip(chunks[::2], chunks[1::2])] + [chunks[-1]]
+    case(_, chunks) = chunks
 
 
 def _apply_blank_policy(s: Splitter, chunks: T.List[(str; T.Any)]) -> T.List[(str; T.Any)] =

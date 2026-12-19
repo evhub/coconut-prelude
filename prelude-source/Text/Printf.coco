@@ -43,64 +43,63 @@ def _float_body(conv: str, alt: bool, x: float, prec: int?) -> str:
     return body.upper() if conv.isupper() else body
 
 
-def _pad(sign: str, prefix: str, body: str, width: int?, left: bool, zero: bool) -> str:
-    content_len = len(sign) + len(prefix) + len(body)
-    if width is None or content_len >= width:
-        return sign + prefix + body
-    fill = width - content_len
-    if left:
-        return sign + prefix + body + " " * fill
-    if zero:
-        return sign + prefix + "0" * fill + body
-    return " " * fill + sign + prefix + body
+def _pad(sign: str, prefix: str, body: str, width: int?, left: bool, zero: bool) -> str =
+    """Pad to width: with spaces on the right if left, with zeros after the sign and prefix if zero, and with spaces on the left otherwise."""
+    (
+        sign + prefix + body + " " * fill if left
+        else sign + prefix + "0" * fill + body if zero
+        else " " * fill + sign + prefix + body
+    ) where:
+        fill = max(0, (width or 0) - len(sign + prefix + body))
 
 
-def _format_one(flags: str, width: int?, prec: int?, conv: str, arg: T.Any) -> str:
-    left = "-" in flags
-    zero = "0" in flags
-    alt = "#" in flags
-    plus_sign = "+" if "+" in flags else " " if " " in flags else ""
-    real_conv = (
-        conv if conv != "v"
-        else "c" if arg `isinstance` str and len(arg) == 1
-        else "s" if arg `isinstance` str
-        else "d" if arg `isinstance` int
-        else "g"
-    )
-    if real_conv == "c":
-        return _pad("", "", str(arg), width, left, False)
-    if real_conv == "s":
-        s = arg if arg `isinstance` str else show(arg)
-        return _pad("", "", s[:prec] if prec is not None else s, width, left, False)
-    if real_conv in "diuxXob":
-        if not arg `isinstance` int:
-            raise ErrorCall("printf: bad formatting char " + repr(conv))
-        prefix, digits = _int_body(real_conv, alt, arg, prec)
-        sign = "-" if arg < 0 else plus_sign if real_conv in "di" else ""
-        return _pad(sign, prefix, digits, width, left, zero and prec is None)
-    if real_conv in "eEfFgG":
-        if not arg `isinstance` (int, float):
-            raise ErrorCall("printf: bad formatting char " + repr(conv))
+def _sign_flag(flags: str) -> str =
+    """The sign to show for a non-negative number: "+" for the + flag, " " for the space flag."""
+    "+" if "+" in flags else " " if " " in flags else ""
+
+
+case def _default_conv:
+    """The conversion that %v uses for arg."""
+    type(arg: T.Any) -> str
+    case(arg `isinstance` str if len(arg) == 1) = "c"
+    case(arg `isinstance` str) = "s"
+    case(arg `isinstance` int) = "d"
+    case(_) = "g"
+
+
+case def _format_one:
+    type(flags: str, width: int?, prec: int?, conv: str, arg: T.Any) -> str
+    case(flags, width, prec, "v", arg) = _format_one(flags, width, prec, _default_conv(arg), arg)
+    case(flags, width, _, "c", arg) = _pad("", "", str(arg), width, "-" in flags, False)
+    case(flags, width, prec, "s", arg) =
+        text = arg if arg `isinstance` str else show(arg)
+        _pad("", "", text[:prec] if prec is not None else text, width, "-" in flags, False)
+    case(flags, width, prec, conv, arg `isinstance` int if conv in "diuxXob") =
+        prefix, digits = _int_body(conv, "#" in flags, arg, prec)
+        sign = "-" if arg < 0 else _sign_flag(flags) if conv in "di" else ""
+        _pad(sign, prefix, digits, width, "-" in flags, "0" in flags and prec is None)
+    case(flags, width, prec, conv, arg `isinstance` (int, float) if conv in "eEfFgG") =
         x = float(arg)
-        float_sign = "-" if x < 0 or str(x).startswith("-") else plus_sign
-        return _pad(float_sign, "", _float_body(real_conv, alt, x, prec), width, left, zero and x == x)
-    raise ErrorCall("printf: bad formatting char " + repr(conv))
+        float_sign = "-" if x < 0 or str(x).startswith("-") else _sign_flag(flags)
+        _pad(float_sign, "", _float_body(conv, "#" in flags, x, prec), width, "-" in flags, "0" in flags and x == x)
+    case(_, _, _, conv, _):
+        raise ErrorCall("printf: bad formatting char " + repr(conv))
 
 
-def _format_spec(groups: T.Tuple[str, ...], next_arg: () -> T.Any) -> str:
-    flags, width_s, prec_s, conv = groups
-    if conv == "%":
-        return "%"
-    width_arg = next_arg() if width_s == "*" else (int(width_s) if width_s else None)
-    prec_arg = next_arg() if prec_s == "*" else (int(prec_s) if prec_s else (0 if prec_s == "" else None))
-    neg_width = width_arg is not None and width_arg < 0
-    return _format_one(
-        flags + ("-" if neg_width else ""),
-        abs(width_arg) if width_arg is not None else None,
-        prec_arg,
-        conv,
-        next_arg(),
-    )
+case def _format_spec:
+    type(groups: T.Tuple[str, ...], next_arg: () -> T.Any) -> str
+    case((_, _, _, "%"), _) = "%"
+    case((flags, width_s, prec_s, conv), next_arg) =
+        width_arg = next_arg() if width_s == "*" else (int(width_s) if width_s else None)
+        prec_arg = next_arg() if prec_s == "*" else (int(prec_s) if prec_s else (0 if prec_s == "" else None))
+        neg_width = width_arg is not None and width_arg < 0
+        _format_one(
+            flags + ("-" if neg_width else ""),
+            abs(width_arg) if width_arg is not None else None,
+            prec_arg,
+            conv,
+            next_arg(),
+        )
 
 
 _missing = object()
