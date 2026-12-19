@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc79bf0df
+# __coconut_hash__ = 0x5cb3431d
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../prelude-source/util.coco by the Coconut compiler; edit that file rather than this one.
@@ -94,7 +94,7 @@ import inspect as _inspect  #7 (line in Coconut source)
 # Haskell-style function application:
 
 
-def _arity(func: T.Callable[..., T.Any], args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any]) -> _coconut.typing.Optional[int]:  #13 (line in Coconut source)
+def _arity(func: _coconut.typing.Callable[..., T.Any], args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any]) -> _coconut.typing.Optional[int]:  #13 (line in Coconut source)
     """
     The number of the given positional args that func can take right now,
     if it's fewer than were given or func needs more than were given,
@@ -126,7 +126,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_arity)  #13 (line in Coconut s
 
 
 @_coconut_tco  #46 (line in Coconut source)
-def of(func: T.Callable[..., T.Any], *args: T.Any, **kwargs: T.Any) -> T.Any:  #46 (line in Coconut source)
+def of(func: _coconut.typing.Callable[..., T.Any], *args: T.Any, **kwargs: T.Any) -> T.Any:  #46 (line in Coconut source)
     """
     of :: (a -> b) -> a -> b
     -- of(func, *args, **kwargs) applies func to the given arguments as in
@@ -196,7 +196,7 @@ class curried(_coconut.collections.namedtuple("curried", ('func',))):  #63 (line
 
 
 
-def uncurried(func: T.Callable[..., T.Any]) -> T.Callable[..., T.Any]:  #78 (line in Coconut source)
+def uncurried(func: _coconut.typing.Callable[..., T.Any]) -> _coconut.typing.Callable[..., T.Any]:  #78 (line in Coconut source)
     """
     uncurried(func) turns a Haskell-style curried function, which takes its
     arguments one at a time, into a Python function that takes them all at once
@@ -242,10 +242,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_constructors_of)  #98 (line in
 def _derive_ord(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple[T.Any, ...]) -> None:  #105 (line in Coconut source)
     index = constructors.index  #106 (line in Coconut source)
 
-    def key(x: T.Any) -> T.Tuple[int, T.Tuple[T.Any, ...]]:  #108 (line in Coconut source)
+    def key(x: T.Any) -> (_coconut.typing.Tuple[int, T.Tuple[T.Any, ...]]):  #108 (line in Coconut source)
         return (index(type(x)), (tuple)(tuple.__iter__(x)))  #109 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(key, None, {"T": lambda: T, "int": lambda: int})  #108 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(key, None, {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int})  #108 (line in Coconut source)
 
 
     def same_family(x: T.Any, y: T.Any) -> bool:  #111 (line in Coconut source)
@@ -303,7 +303,7 @@ readable_constructors: T.Dict[str, T.Tuple[T.Any, ...]] = {}  #146 (line in Coco
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #146 (line in Coconut source)
 
 #: infix constructors that read understands, as {operator: (precedence, constructor)}
-readable_infix_constructors: T.Dict[str, T.Tuple[int, T.Any]] = {}  #149 (line in Coconut source)
+readable_infix_constructors: T.Dict[str, (_coconut.typing.Tuple[int, T.Any])] = {}  #149 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #149 (line in Coconut source)
 
 
@@ -322,11 +322,11 @@ def _derive_nothing(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_nothing)  #159 (line in Coconut source)
 
 
-_derivers: T.Dict[str, T.Callable[[_coconut.typing.Optional[T.Any], T.Tuple[T.Any, ...]], None]] = {"Eq": _derive_nothing, "Show": _derive_nothing, "Ord": _derive_ord, "Enum": _derive_enum, "Bounded": _derive_bounded, "Read": _derive_read}  # show already works on all data types  # data types already have structural equality  #163 (line in Coconut source)
+_derivers: T.Dict[str, _coconut.typing.Callable[[_coconut.typing.Optional[T.Any], T.Tuple[T.Any, ...]], None]] = {"Eq": _derive_nothing, "Show": _derive_nothing, "Ord": _derive_ord, "Enum": _derive_enum, "Bounded": _derive_bounded, "Read": _derive_read}  # show already works on all data types  # data types already have structural equality  #163 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  # show already works on all data types  # data types already have structural equality  #163 (line in Coconut source)
 
 
-def deriving(*classes: T.Any) -> T.Callable[..., None]:  #173 (line in Coconut source)
+def deriving(*classes: T.Any) -> _coconut.typing.Callable[..., None]:  #173 (line in Coconut source)
     """
     The statement
         deriving(Ord, Enum, Bounded, Read)(MyType)

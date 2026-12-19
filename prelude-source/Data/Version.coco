@@ -18,7 +18,7 @@ data Version(versionBranch: T.List[int], versionTags: T.List[str]):
     """
     __record_syntax__ = True
 
-    def __new__(cls, versionBranch: T.Iterable[int], versionTags: T.Iterable[str] = ()) -> Version =
+    def __new__(cls, versionBranch: int$[], versionTags: str$[] = ()) -> Version =
         makedata(cls, list(versionBranch), list(versionTags))  # type: ignore
 
     def __eq__(self, other: T.Any) -> bool =
@@ -38,7 +38,7 @@ data Version(versionBranch: T.List[int], versionTags: T.List[str]):
 deriving("Read")(Version)
 
 
-def makeVersion(branch: T.Iterable[int]) -> Version =
+def makeVersion(branch: int$[]) -> Version =
     """
     makeVersion :: [Int] -> Version
     """

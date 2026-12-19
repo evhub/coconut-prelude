@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x723219b2
+# __coconut_hash__ = 0xf62ec8fb
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/base/do_notation.coco by the Coconut compiler; edit that file rather than this one.
@@ -105,7 +105,7 @@ def _advance(gen: T.Generator[T.Any, T.Any, T.Any], value: T.Any) -> (_coconut.t
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_advance)  #12 (line in Coconut source)
 
 
-def _replay(gen_func: T.Callable[..., T.Any], args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any], history: T.Tuple[T.Any, ...]) -> (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[bool, T.Any])]):  #20 (line in Coconut source)
+def _replay(gen_func: _coconut.typing.Callable[..., T.Any], args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any], history: T.Tuple[T.Any, ...]) -> (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[bool, T.Any])]):  #20 (line in Coconut source)
     """Start a fresh generator and send it the values in history."""  #21 (line in Coconut source)
     gen = gen_func(*args, **kwargs)  #22 (line in Coconut source)
     return (gen, reduce(lambda _, x: _advance(gen, x), history, _advance(gen, None)))  #23 (line in Coconut source)
@@ -115,7 +115,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_replay)  #20 (line in Coconut 
 
 
 @_coconut_tco  #26 (line in Coconut source)
-def _continue(gen_func: T.Callable[..., T.Any], args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any], history: T.Tuple[T.Any, ...], gen: T.Any, step: (_coconut.typing.Tuple[bool, T.Any]),) -> T.Any:  #26 (line in Coconut source)
+def _continue(gen_func: _coconut.typing.Callable[..., T.Any], args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any], history: T.Tuple[T.Any, ...], gen: T.Any, step: (_coconut.typing.Tuple[bool, T.Any]),) -> T.Any:  #26 (line in Coconut source)
     is_yield, val = step  #34 (line in Coconut source)
     if not is_yield:  #35 (line in Coconut source)
         return _coconut_tail_call(pure, val)  #36 (line in Coconut source)
@@ -141,7 +141,7 @@ def _continue(gen_func: T.Callable[..., T.Any], args: T.Tuple[T.Any, ...], kwarg
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_continue)  #26 (line in Coconut source)
 
 
-def _do_block(gen_func: T.Callable[..., T.Any]) -> T.Callable[..., T.Any]:  #52 (line in Coconut source)
+def _do_block(gen_func: _coconut.typing.Callable[..., T.Any]) -> _coconut.typing.Callable[..., T.Any]:  #52 (line in Coconut source)
     @_functools.wraps(gen_func)  #53 (line in Coconut source)
     @_coconut_tco  #54 (line in Coconut source)
     def run_do(*args: T.Any, **kwargs: T.Any) -> T.Any:  #54 (line in Coconut source)
@@ -159,7 +159,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_do_block)  #52 (line in Coconu
 
 if TYPE_CHECKING:  #61 (line in Coconut source)
     @_coconut_tco  #61 (line in Coconut source)
-    def _do_binds(monads: T.List[T.Any], func: T.Callable[..., T.Any]) -> T.Any:  #61 (line in Coconut source)
+    def _do_binds(monads: T.List[T.Any], func: _coconut.typing.Callable[..., T.Any]) -> T.Any:  #61 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #61 (line in Coconut source)
 else:  #61 (line in Coconut source)

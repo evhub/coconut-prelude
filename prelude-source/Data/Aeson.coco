@@ -50,7 +50,7 @@ case data Value:
     case Object(items: T.Mapping[str, T.Any])
     case Array(elems: T.Tuple[T.Any, ...])
     case String(text: str)
-    case Number(n: T.Union[int, float])
+    case Number(n: int | float)
     case Bool(b: bool)
     case Null()
 
@@ -68,7 +68,7 @@ def \object(pairs: T.Any = (), **kwargs: T.Any) -> Value =
         items = list(pairs.items() if pairs `isinstance` _abc.Mapping else pairs) + list(kwargs.items())
 
 
-def pair(key: str, value: T.Any) -> T.Tuple[str, Value] =
+def pair(key: str, value: T.Any) -> (str; Value) =
     """
     (.=) :: ToJSON v => Key -> v -> Pair
     """
@@ -82,7 +82,7 @@ emptyArray: Value = Array(())
 # Encoding:
 
 
-def _variant_base(cls: type) -> T.Optional[type]:
+def _variant_base(cls: type) -> type?:
     """The case data type that cls is a case of, if any."""
     mro = cls.__mro__
     names = [c.__name__ for c in mro]
@@ -136,7 +136,7 @@ def toJSON(x: T.Any) -> Value:
             raise TypeError(f"no ToJSON instance for {type(x).__name__}")
 
 
-def _sorted_if_possible(xs: T.Iterable[T.Any]) -> T.List[T.Any] =
+def _sorted_if_possible(xs: T.Any$[]) -> T.List[T.Any] =
     sorted(xs) if all(x `isinstance` (int, float, str) for x in xs) else list(xs)
 
 
@@ -229,7 +229,7 @@ def _mismatch(tp_name: str, expected: str, v: T.Any) -> Either =
     Left(f"parsing {tp_name} failed, expected {expected}, but encountered {_value_type_name(v)}")
 
 
-def _sequence(results: T.Iterable[Either]) -> Either:
+def _sequence(results: Either$[]) -> Either:
     """Right of the list of the values, or the first Left."""
     values: T.List[T.Any] = []
     for r in results:
@@ -350,7 +350,7 @@ def _parse_array(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], elems: T.T
     return _parse_elems(list(args) or [T.Any] * len(elems), elems) |> fmap$(tuple)
 
 
-def _parse_elems(tps: T.List[T.Any], elems: T.Sequence[Value]) -> Either =
+def _parse_elems(tps: T.List[T.Any], elems: Value[]) -> Either =
     _sequence(_at(f"[{i}]", _parse(tp, e)) for i, (tp, e) in enumerate(zip(tps, elems)))
 
 
@@ -422,7 +422,7 @@ def parseJSON(tp: T.Any, v: Value) -> Either =
     _parse(tp, v)
 
 
-def eitherDecode(tp: T.Any, s: T.Union[bytes, str]) -> Either:
+def eitherDecode(tp: T.Any, s: bytes | str) -> Either:
     """
     eitherDecode :: FromJSON a => ByteString -> Either String a
     """
@@ -438,7 +438,7 @@ def _with_path_prefix(result: Either) -> Either =
     Left("Error in $" + _path_sep(result.x)) if result `isinstance` Left else result
 
 
-def decode(tp: T.Any, s: T.Union[bytes, str]) -> Maybe =
+def decode(tp: T.Any, s: bytes | str) -> Maybe =
     """
     decode :: FromJSON a => ByteString -> Maybe a
     """
@@ -452,55 +452,55 @@ eitherDecodeStrict = eitherDecode
 # Parsers for writing __parseJSON__:
 
 
-def parseEither(func: T.Callable[[T.Any], Either], x: T.Any) -> Either =
+def parseEither(func: T.Any -> Either, x: T.Any) -> Either =
     """
     parseEither :: (a -> Parser b) -> a -> Either String b
     """
     func(x)
 
 
-def parseMaybe(func: T.Callable[[T.Any], Either], x: T.Any) -> Maybe =
+def parseMaybe(func: T.Any -> Either, x: T.Any) -> Maybe =
     """
     parseMaybe :: (a -> Parser b) -> a -> Maybe b
     """
     func(x) |> (r => Just(r.x) if r `isinstance` Right else nothing)
 
 
-def _with(name: str, kind: type, func: T.Callable[[T.Any], Either], v: T.Any) -> Either =
+def _with(name: str, kind: type, func: T.Any -> Either, v: T.Any) -> Either =
     func(v[0]) if v `isinstance` kind else Left(
         f"parsing {name} failed, expected {kind.__name__}, but encountered {_value_type_name(v)}"
     )
 
 
-def withObject(name: str, func: T.Callable[[T.Mapping[str, Value]], Either], v: Value) -> Either =
+def withObject(name: str, func: T.Mapping[str, Value] -> Either, v: Value) -> Either =
     """
     withObject :: String -> (Object -> Parser a) -> Value -> Parser a
     """
     _with(name, Object, func, v)
 
 
-def withArray(name: str, func: T.Callable[[T.Tuple[Value, ...]], Either], v: Value) -> Either =
+def withArray(name: str, func: T.Tuple[Value, ...] -> Either, v: Value) -> Either =
     """
     withArray :: String -> (Array -> Parser a) -> Value -> Parser a
     """
     _with(name, Array, func, v)
 
 
-def withText(name: str, func: T.Callable[[str], Either], v: Value) -> Either =
+def withText(name: str, func: str -> Either, v: Value) -> Either =
     """
     withText :: String -> (Text -> Parser a) -> Value -> Parser a
     """
     _with(name, String, func, v)
 
 
-def withScientific(name: str, func: T.Callable[[T.Union[int, float]], Either], v: Value) -> Either =
+def withScientific(name: str, func: (int | float) -> Either, v: Value) -> Either =
     """
     withScientific :: String -> (Scientific -> Parser a) -> Value -> Parser a
     """
     _with(name, Number, func, v)
 
 
-def withBool(name: str, func: T.Callable[[bool], Either], v: Value) -> Either =
+def withBool(name: str, func: bool -> Either, v: Value) -> Either =
     """
     withBool :: String -> (Bool -> Parser a) -> Value -> Parser a
     """

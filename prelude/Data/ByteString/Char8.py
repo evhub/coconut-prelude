@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7a97f62f
+# __coconut_hash__ = 0xdf252b55
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/ByteString/Char8.coco by the Coconut compiler; edit that file rather than this one.
@@ -198,7 +198,7 @@ def singleton(c: str) -> bytes:  #88 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #88 (line in Coconut source)
 
 
-def pack(s: T.Iterable[str]) -> bytes:  #95 (line in Coconut source)
+def pack(s: _coconut.typing.Iterable[str]) -> bytes:  #95 (line in Coconut source)
     """
     pack :: String -> ByteString
     """  #98 (line in Coconut source)
@@ -734,7 +734,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(words)  #420 (line in Coconut s
 
 
 @_coconut_tco  #427 (line in Coconut source)
-def unlines(bss: T.Iterable[bytes]) -> bytes:  #427 (line in Coconut source)
+def unlines(bss: _coconut.typing.Iterable[bytes]) -> bytes:  #427 (line in Coconut source)
     """
     unlines :: [ByteString] -> ByteString
     """  #430 (line in Coconut source)
@@ -745,7 +745,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlines)  #427 (line in Coconut
 
 
 @_coconut_tco  #434 (line in Coconut source)
-def unwords(bss: T.Iterable[bytes]) -> bytes:  #434 (line in Coconut source)
+def unwords(bss: _coconut.typing.Iterable[bytes]) -> bytes:  #434 (line in Coconut source)
     """
     unwords :: [ByteString] -> ByteString
     """  #437 (line in Coconut source)
@@ -945,7 +945,7 @@ def packZipWith(func: _coconut.typing.Callable[[str, str], str], a: bytes, b: by
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(packZipWith)  #559 (line in Coconut source)
 
 
-def unzip(pairs: T.Iterable[(_coconut.typing.Tuple[str, str])]) -> (_coconut.typing.Tuple[bytes, bytes]):  #566 (line in Coconut source)
+def unzip(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, str])]) -> (_coconut.typing.Tuple[bytes, bytes]):  #566 (line in Coconut source)
     """
     unzip :: [(Char, Char)] -> (ByteString, ByteString)
     """  #569 (line in Coconut source)

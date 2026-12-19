@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8fb76cbc
+# __coconut_hash__ = 0x82e13bf8
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Data/Maybe.coco by the Coconut compiler; edit that file rather than this one.
@@ -218,7 +218,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeToList)  #48 (line in Coco
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #55 (line in Coconut source)
 
-def listToMaybe(xs: T.Iterable[_coconut_typevar_A_3]) -> Maybe[_coconut_typevar_A_3]:  #55 (line in Coconut source)
+def listToMaybe(xs: _coconut.typing.Iterable[_coconut_typevar_A_3]) -> Maybe[_coconut_typevar_A_3]:  #55 (line in Coconut source)
     """
     listToMaybe :: [a] -> Maybe a
     -- lazy: only forces the first element
@@ -231,7 +231,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(listToMaybe)  #55 (line in Coco
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #63 (line in Coconut source)
 
-def catMaybes(ms: T.Iterable[Maybe[_coconut_typevar_A_4]]) -> T.Iterator[_coconut_typevar_A_4]:  #63 (line in Coconut source)
+def catMaybes(ms: _coconut.typing.Iterable[Maybe[_coconut_typevar_A_4]]) -> T.Iterator[_coconut_typevar_A_4]:  #63 (line in Coconut source)
     """
     catMaybes :: [Maybe a] -> [a]
     -- lazy
@@ -246,7 +246,7 @@ _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_var
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #71 (line in Coconut source)
 
 @_coconut_tco  #71 (line in Coconut source)
-def mapMaybe(func: _coconut.typing.Callable[[_coconut_typevar_A_5], Maybe[_coconut_typevar_B_0]], xs: T.Iterable[_coconut_typevar_A_5]) -> T.Iterator[_coconut_typevar_B_0]:  #71 (line in Coconut source)
+def mapMaybe(func: _coconut.typing.Callable[[_coconut_typevar_A_5], Maybe[_coconut_typevar_B_0]], xs: _coconut.typing.Iterable[_coconut_typevar_A_5]) -> T.Iterator[_coconut_typevar_B_0]:  #71 (line in Coconut source)
     """
     mapMaybe :: (a -> Maybe b) -> [a] -> [b]
     -- lazy

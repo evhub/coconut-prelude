@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc0031d65
+# __coconut_hash__ = 0x29d32dc3
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/System/Directory.coco by the Coconut compiler; edit that file rather than this one.
@@ -107,7 +107,7 @@ from prelude.Control.Exception import bracket  #18 (line in Coconut source)
 
 
 @_coconut_tco  #21 (line in Coconut source)
-def _unit_io(func: T.Callable[..., T.Any], *args: T.Any, **kwargs: T.Any) -> IO:  #21 (line in Coconut source)
+def _unit_io(func: _coconut.typing.Callable[..., T.Any], *args: T.Any, **kwargs: T.Any) -> IO:  #21 (line in Coconut source)
     """IO action that calls func(*args, **kwargs) and returns ()."""  #22 (line in Coconut source)
     return _coconut_tail_call(IO, lambda: ident((), side_effect=lambda _: func(*args, **kwargs)))  #23 (line in Coconut source)
 
@@ -458,7 +458,7 @@ def findExecutable(name: str) -> IO:  #249 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findExecutable)  #249 (line in Coconut source)
 
 
-def _find_files(dirs: T.Iterable[str], name: str, cond: T.Callable[[str,], bool]) -> T.List[str]:  #257 (line in Coconut source)
+def _find_files(dirs: _coconut.typing.Iterable[str], name: str, cond: _coconut.typing.Callable[[str], bool]) -> T.List[str]:  #257 (line in Coconut source)
     return [p for p in (_os.path.join(d, name) for d in dirs) if _os.path.isfile(p) and cond(p)]  #258 (line in Coconut source)
 
 
@@ -466,7 +466,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_find_files)  #257 (line in Coc
 
 
 @_coconut_tco  #261 (line in Coconut source)
-def findFiles(dirs: T.Iterable[str], name: str) -> IO:  #261 (line in Coconut source)
+def findFiles(dirs: _coconut.typing.Iterable[str], name: str) -> IO:  #261 (line in Coconut source)
     """
     findFiles :: [FilePath] -> String -> IO [FilePath]
     -- every dir </> name in dirs that's a file
@@ -478,7 +478,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFiles)  #261 (line in Cocon
 
 
 @_coconut_tco  #269 (line in Coconut source)
-def findFilesWith(cond: T.Callable[[str,], T.Any], dirs: T.Iterable[str], name: str) -> IO:  #269 (line in Coconut source)
+def findFilesWith(cond: _coconut.typing.Callable[[str], T.Any], dirs: _coconut.typing.Iterable[str], name: str) -> IO:  #269 (line in Coconut source)
     """
     findFilesWith :: (FilePath -> IO Bool) -> [FilePath] -> String -> IO [FilePath]
     """  #272 (line in Coconut source)
@@ -488,7 +488,7 @@ def findFilesWith(cond: T.Callable[[str,], T.Any], dirs: T.Iterable[str], name: 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFilesWith)  #269 (line in Coconut source)
 
 
-def findFile(dirs: T.Iterable[str], name: str) -> IO:  #276 (line in Coconut source)
+def findFile(dirs: _coconut.typing.Iterable[str], name: str) -> IO:  #276 (line in Coconut source)
     """
     findFile :: [FilePath] -> String -> IO (Maybe FilePath)
     -- the first dir </> name in dirs that's a file

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3d2648ca
+# __coconut_hash__ = 0x94a454dc
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadP.coco by the Coconut compiler; edit that file rather than this one.
@@ -106,10 +106,18 @@ from prelude.base.classes import Polymorphic  #20 (line in Coconut source)
 
 
 #: the state a parser runs on: the whole input and the current position
-Input = T.Tuple[str, int]  #24 (line in Coconut source)
+if TYPE_CHECKING:  #24 (line in Coconut source)
+    Input: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[str, int])'  #24 (line in Coconut source)
+else:  #24 (line in Coconut source)
+    Input = _coconut_type_alias('Input', '(_coconut.typing.Tuple[str, int])', _coconut.globals())  #24 (line in Coconut source)
+
 
 #: the results of running a parser: each result and the position after it
-Results = T.List[T.Tuple[T.Any, int]]  #27 (line in Coconut source)
+if TYPE_CHECKING:  #27 (line in Coconut source)
+    Results: _coconut.typing.TypeAlias = 'T.List[(_coconut.typing.Tuple[T.Any, int])]'  #27 (line in Coconut source)
+else:  #27 (line in Coconut source)
+    Results = _coconut_type_alias('Results', 'T.List[(_coconut.typing.Tuple[T.Any, int])]', _coconut.globals())  #27 (line in Coconut source)
+
 
 
 class ReadP(_coconut.typing.NamedTuple("ReadP", [("run", '_coconut.typing.Callable[[str, int], Results]')])):  #30 (line in Coconut source)
@@ -199,7 +207,7 @@ def asReadP(p: T.Any) -> ReadP:  #64 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asReadP)  #64 (line in Coconut source)
 
 
-def readP_to_S(p: T.Any, s: str) -> T.List[T.Tuple[T.Any, str]]:  #76 (line in Coconut source)
+def readP_to_S(p: T.Any, s: str) -> T.List[(_coconut.typing.Tuple[T.Any, str])]:  #76 (line in Coconut source)
     """
     readP_to_S :: ReadP a -> ReadS a
     -- all parses of s, with the unconsumed input; parses that consume
@@ -212,7 +220,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(readP_to_S)  #76 (line in Cocon
 
 
 @_coconut_tco  #85 (line in Coconut source)
-def readS_to_P(func: _coconut.typing.Callable[[str], T.Iterable[T.Tuple[T.Any, str]]]) -> ReadP:  #85 (line in Coconut source)
+def readS_to_P(func: _coconut.typing.Callable[[str], _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, str])]]) -> ReadP:  #85 (line in Coconut source)
     """
     readS_to_P :: ReadS a -> ReadP a
     -- converts a ReadS parser (like reads) into a ReadP
@@ -388,7 +396,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #201 (
 
 
 @_coconut_tco  #207 (line in Coconut source)
-def choice(ps: T.Iterable[ReadP]) -> ReadP:  #207 (line in Coconut source)
+def choice(ps: _coconut.typing.Iterable[ReadP]) -> ReadP:  #207 (line in Coconut source)
     """
     choice :: [ReadP a] -> ReadP a
     """  #210 (line in Coconut source)
@@ -404,7 +412,7 @@ def _repeat(p: ReadP, s: str, i: int, at_least: int, at_most: _coconut.typing.Un
     breadth-first (so without deep recursion)."""  #220 (line in Coconut source)
 
     @_coconut_tco  #222 (line in Coconut source)
-    def step(frontier: T.List[T.Tuple[T.Tuple[T.Any, ...], int]], n: int, found: Results) -> Results:  #222 (line in Coconut source)
+    def step(frontier: T.List[(_coconut.typing.Tuple[T.Tuple[T.Any, ...], int])], n: int, found: Results) -> Results:  #222 (line in Coconut source)
         while True:  #222 (line in Coconut source)
             new_found = found + [(list(xs), j) for xs, j in frontier] if n >= at_least else found  #223 (line in Coconut source)
             if not frontier or (at_most is not None and n >= at_most):  #224 (line in Coconut source)
@@ -423,7 +431,7 @@ def _repeat(p: ReadP, s: str, i: int, at_least: int, at_most: _coconut.typing.Un
 
     _coconut_recursive_func_0 = step  #222 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"T": lambda: T, "int": lambda: int, "Results": lambda: Results})  #222 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "Results": lambda: Results})  #222 (line in Coconut source)
 
 
     return _coconut_tail_call(step, [((), i),], 0, [])  #235 (line in Coconut source)
@@ -584,7 +592,7 @@ def manyTill(p: ReadP, end: ReadP) -> ReadP:  #328 (line in Coconut source)
     @_coconut_tco  #334 (line in Coconut source)
     def run(s: str, i: int) -> Results:  #334 (line in Coconut source)
         @_coconut_tco  #335 (line in Coconut source)
-        def step(frontier: T.List[T.Tuple[T.Tuple[T.Any, ...], int]], found: Results) -> Results:  #335 (line in Coconut source)
+        def step(frontier: T.List[(_coconut.typing.Tuple[T.Tuple[T.Any, ...], int])], found: Results) -> Results:  #335 (line in Coconut source)
             while True:  #335 (line in Coconut source)
                 if not frontier:  #336 (line in Coconut source)
                     return found  #337 (line in Coconut source)
@@ -603,7 +611,7 @@ def manyTill(p: ReadP, end: ReadP) -> ReadP:  #328 (line in Coconut source)
 
         _coconut_recursive_func_1 = step  #335 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"T": lambda: T, "int": lambda: int, "Results": lambda: Results})  #335 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "Results": lambda: Results})  #335 (line in Coconut source)
 
 
         return _coconut_tail_call(step, [((), i),], [])  #342 (line in Coconut source)
@@ -638,14 +646,14 @@ def chainr1(p: ReadP, op: ReadP) -> ReadP:  #356 (line in Coconut source)
     """  #360 (line in Coconut source)
     rest = many(op.__bind__(lambda f: p.__fmap__(lambda y: (f, y))))  #361 (line in Coconut source)
 
-    def combine(x: T.Any, pairs: T.List[T.Tuple[T.Any, T.Any]]) -> T.Any:  #363 (line in Coconut source)
+    def combine(x: T.Any, pairs: T.List[(_coconut.typing.Tuple[T.Any, T.Any])]) -> T.Any:  #363 (line in Coconut source)
         if not pairs:  #364 (line in Coconut source)
             return x  #365 (line in Coconut source)
         values = [x,] + [y for _, y in pairs]  #366 (line in Coconut source)
         funcs = [f for f, _ in pairs]  #367 (line in Coconut source)
         return reduce(lambda acc, fx: fx[0](fx[1], acc), zip(reversed(funcs), reversed(values[:-1])), values[-1])  #368 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(combine, None, {"T": lambda: T})  #363 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(combine, None, {"T": lambda: T, "_coconut": lambda: _coconut})  #363 (line in Coconut source)
 
 
     return _coconut_tail_call(p.__bind__, lambda x: rest.__fmap__(_coconut_partial(combine, x)))  #374 (line in Coconut source)

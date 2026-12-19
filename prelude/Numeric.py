@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef1b7bff
+# __coconut_hash__ = 0xb00f5f8b
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../prelude-source/Numeric.coco by the Coconut compiler; edit that file rather than this one.
@@ -294,7 +294,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_round_to)  #116 (line in Cocon
 
 
 @_coconut_tco  #137 (line in Coconut source)
-def _digit_str(ds: T.Iterable[int]) -> str:  #137 (line in Coconut source)
+def _digit_str(ds: _coconut.typing.Iterable[int]) -> str:  #137 (line in Coconut source)
     return _coconut_tail_call("".join, map(intToDigit, ds))  #137 (line in Coconut source)
 
 

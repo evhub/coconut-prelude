@@ -102,7 +102,7 @@ case data ExprF:
     case Add(a: T.Any, b: T.Any)
     case Mul(c: T.Any, d: T.Any)
 
-    def __fmap__(self, f: T.Callable[[T.Any], T.Any]) -> ExprF = match self:
+    def __fmap__(self, f: T.Any -> T.Any) -> ExprF = match self:
         case Add(a, b):
             Add(f(a), f(b))
         case Mul(c, d):

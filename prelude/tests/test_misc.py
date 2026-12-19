@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x98e577ca
+# __coconut_hash__ = 0xa207081a
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/tests/test_misc.coco by the Coconut compiler; edit that file rather than this one.
@@ -156,10 +156,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fixed)  #47 (line in Cocon
 
 def test_st() -> None:  #58 (line in Coconut source)
     @_coconut_tco  #59 (line in Coconut source)
-    def sumST(xs: T.Iterable[int]) -> int:  #59 (line in Coconut source)
+    def sumST(xs: _coconut.typing.Iterable[int]) -> int:  #59 (line in Coconut source)
         return _coconut_tail_call(runST, (bind)(newSTRef(0), (lambda ref: (seqM)(mapM_(lambda x: modifySTRef(ref, _coconut_partial((_coconut.operator.add), x)), xs), readSTRef(ref)))))  #60 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumST, None, {"T": lambda: T, "int": lambda: int})  #59 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumST, None, {"_coconut": lambda: _coconut, "int": lambda: int})  #59 (line in Coconut source)
 
 
     assert sumST(range(101)) == 5050  #62 (line in Coconut source)

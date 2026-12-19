@@ -45,15 +45,15 @@ case data Logic:
     --  functions below, and get its results with observe* or results
     --  (or toList)
     """
-    case _Source(make: T.Callable[[], T.Iterable[T.Any]])
+    case _Source(make: () -> T.Any$[])
     case _Iter(it: T.Iterator[T.Any])
     case _Pure(x: T.Any)
     case _Empty()
-    case _Delay(thunk: T.Callable[[], T.Any])
+    case _Delay(thunk: () -> T.Any)
     case _Alt(left: Logic, right: Logic)
     case _Interleave(left: Logic, right: Logic)
-    case _Bind(m: Logic, func: T.Callable[[T.Any], T.Any])
-    case _FairBind(m: Logic, func: T.Callable[[T.Any], T.Any])
+    case _Bind(m: Logic, func: T.Any -> T.Any)
+    case _FairBind(m: Logic, func: T.Any -> T.Any)
 
     @staticmethod
     def __pure__(x: T.Any) -> Logic = _Pure(x)
@@ -67,10 +67,10 @@ case data Logic:
     @staticmethod
     def __mempty__() -> Logic = _Empty()
 
-    def __fmap__(self, func: T.Callable[[T.Any], T.Any]) -> Logic =
+    def __fmap__(self, func: T.Any -> T.Any) -> Logic =
         _Bind(self, func ..> _Pure)
 
-    def __bind__(self, func: T.Callable[[T.Any], T.Any]) -> Logic =
+    def __bind__(self, func: T.Any -> T.Any) -> Logic =
         _Bind(self, func)
 
     def __alt__(self, other: T.Any) -> Logic =
@@ -84,7 +84,7 @@ case data Logic:
 _mzero: Logic = _Empty()
 
 
-def choose(xs: T.Iterable[T.Any]) -> Logic =
+def choose(xs: T.Any$[]) -> Logic =
     """
     choose :: [a] -> Logic a
     -- the elements of xs as results (each run iterates over xs afresh; a
@@ -113,14 +113,14 @@ def asLogic(m: T.Any) -> Logic =
 case data _Frame:
     case _AltK(right: Logic)
     case _InterleaveK(right: Logic)
-    case _BindK(func: T.Callable[[T.Any], T.Any])
-    case _FairBindK(func: T.Callable[[T.Any], T.Any])
+    case _BindK(func: T.Any -> T.Any)
+    case _FairBindK(func: T.Any -> T.Any)
 
 
-_Stack = T.Tuple[T.Any, ...]
+type _Stack = T.Tuple[T.Any, ...]
 
 
-def _pull(node: Logic, stack: _Stack) -> T.Tuple[T.Any, Logic]:
+def _pull(node: Logic, stack: _Stack) -> (T.Any; Logic):
     match node:
         case _Source(make):
             return _pull(_Iter(iter(make())), stack)
@@ -144,7 +144,7 @@ def _pull(node: Logic, stack: _Stack) -> T.Tuple[T.Any, Logic]:
     raise TypeError(f"not a Logic computation: {node!r}")
 
 
-def _answer(x: T.Any, rest: Logic, stack: _Stack) -> T.Tuple[T.Any, Logic]:
+def _answer(x: T.Any, rest: Logic, stack: _Stack) -> (T.Any; Logic):
     if not stack:
         return (x, rest)
     frame, above = stack
@@ -186,7 +186,7 @@ def _interleave(left: Logic, right: Logic) -> Logic = (
 )
 
 
-def _pull_from(state: T.Tuple[T.Any, Logic]) -> T.Tuple[T.Any, Logic] =
+def _pull_from(state: (T.Any; Logic)) -> (T.Any; Logic) =
     _pull(state[1], ())
 
 
@@ -203,11 +203,11 @@ def results(m: T.Any) -> T.Iterator[T.Any] =
     )
 
 
-def _split(m: T.Any) -> T.Tuple[T.Any, Logic] =
+def _split(m: T.Any) -> (T.Any; Logic) =
     _pull(asLogic(m), ())
 
 
-def delay(thunk: T.Callable[[], T.Any]) -> Logic =
+def delay(thunk: () -> T.Any) -> Logic =
     """
     delay :: (() -> Logic a) -> Logic a
     -- the computation thunk() returns, computed only once its results are
@@ -226,7 +226,7 @@ def interleave(m1: T.Any, m2: T.Any) -> Logic =
     _interleave(asLogic(m1), asLogic(m2))
 
 
-def fairBind(m: T.Any, func: T.Callable[[T.Any], T.Any]) -> Logic =
+def fairBind(m: T.Any, func: T.Any -> T.Any) -> Logic =
     """
     (>>-) :: MonadLogic m => m a -> (a -> m b) -> m b
     -- fair conjunction: like bind, but interleaves the results of func
@@ -255,11 +255,11 @@ def msplit(m: T.Any) -> Logic =
     _Delay(() => _split(m) |> _msplit_result)
 
 
-def _msplit_result(split: T.Tuple[T.Any, Logic]) -> Logic =
+def _msplit_result(split: (T.Any; Logic)) -> Logic =
     _Pure(nothing if split[0] is _end else Just(split))
 
 
-def ifte(cond: T.Any, then: T.Callable[[T.Any], T.Any], else_: T.Any) -> Logic =
+def ifte(cond: T.Any, then: T.Any -> T.Any, else_: T.Any) -> Logic =
     """
     ifte :: MonadLogic m => m a -> (a -> m b) -> m b -> m b
     -- logical conditional (soft cut): cond >>= then if cond has any
@@ -269,9 +269,9 @@ def ifte(cond: T.Any, then: T.Callable[[T.Any], T.Any], else_: T.Any) -> Logic =
 
 
 def _ifte_result(
-    then: T.Callable[[T.Any], T.Any],
+    then: T.Any -> T.Any,
     else_: T.Any,
-    split: T.Tuple[T.Any, Logic],
+    split: (T.Any; Logic),
 ) -> Logic =
     asLogic(else_) if x is _end else _Bind(_alt(_Pure(x), rest), then) where:
         x, rest = split

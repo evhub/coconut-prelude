@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbfa4c33a
+# __coconut_hash__ = 0x3db4119a
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Control/Lens.coco by the Coconut compiler; edit that file rather than this one.
@@ -120,8 +120,16 @@ from prelude.Data.Functor.Identity import Identity  #26 (line in Coconut source)
 from prelude.Data.Functor.Const import Const  #27 (line in Coconut source)
 
 
-Lens = T.Callable[[T.Callable[[T.Any,], T.Any],], T.Callable[[T.Any,], T.Any]]  #30 (line in Coconut source)
-Traversal = Lens  #31 (line in Coconut source)
+if TYPE_CHECKING:  #30 (line in Coconut source)
+    Lens: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], _coconut.typing.Callable[[T.Any], T.Any]]'  #30 (line in Coconut source)
+else:  #30 (line in Coconut source)
+    Lens = _coconut_type_alias('Lens', '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], _coconut.typing.Callable[[T.Any], T.Any]]', _coconut.globals())  #30 (line in Coconut source)
+
+if TYPE_CHECKING:  #31 (line in Coconut source)
+    Traversal: _coconut.typing.TypeAlias = 'Lens'  #31 (line in Coconut source)
+else:  #31 (line in Coconut source)
+    Traversal = _coconut_type_alias('Traversal', 'Lens', _coconut.globals())  #31 (line in Coconut source)
+
 Getter = Lens  #32 (line in Coconut source)
 Setter = Lens  #33 (line in Coconut source)
 
@@ -144,7 +152,7 @@ def _get_const(x: T.Any, example: T.Any) -> T.Any:  #40 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_const)  #40 (line in Coconut source)
 
 
-def lens(getter: T.Callable[[T.Any,], T.Any], setter: T.Callable[[T.Any, T.Any], T.Any]) -> Lens:  #47 (line in Coconut source)
+def lens(getter: _coconut.typing.Callable[[T.Any], T.Any], setter: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> Lens:  #47 (line in Coconut source)
     """
     lens :: (s -> a) -> (s -> b -> t) -> Lens s t a b
     -- lens(getter, setter), where setter(s, b) returns s with its focus set to b
@@ -155,7 +163,7 @@ def lens(getter: T.Callable[[T.Any,], T.Any], setter: T.Callable[[T.Any, T.Any],
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lens)  #47 (line in Coconut source)
 
 
-def sets(modify: T.Callable[[T.Callable[[T.Any,], T.Any], T.Any], T.Any]) -> Setter:  #55 (line in Coconut source)
+def sets(modify: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], T.Any], T.Any]) -> Setter:  #55 (line in Coconut source)
     """
     sets :: ((a -> b) -> s -> t) -> Setter s t a b
     -- sets(fmap) is mapped
@@ -166,7 +174,7 @@ def sets(modify: T.Callable[[T.Callable[[T.Any,], T.Any], T.Any], T.Any]) -> Set
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sets)  #55 (line in Coconut source)
 
 
-def to(func: T.Callable[[T.Any,], T.Any]) -> Getter:  #63 (line in Coconut source)
+def to(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Getter:  #63 (line in Coconut source)
     """
     to :: (s -> a) -> Getter s a
     -- a read-only lens: view(to(len), "abc") == 3
@@ -278,7 +286,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(at)  #124 (line in Coconut sour
 
 
 @_coconut_tco  #133 (line in Coconut source)
-def traversed(k: T.Callable[[T.Any,], T.Any]) -> T.Callable[[T.Any,], T.Any]:  #133 (line in Coconut source)
+def traversed(k: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #133 (line in Coconut source)
     """
     traversed :: Traversable t => Traversal (t a) (t b) a b
     -- every element of any Traversable (lists, tuples, Maybe, mappings'
@@ -293,7 +301,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(traversed)  #133 (line in Cocon
 each = traversed  #142 (line in Coconut source)
 
 
-def both(k: T.Callable[[T.Any,], T.Any]) -> T.Callable[[T.Any,], T.Any]:  #145 (line in Coconut source)
+def both(k: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #145 (line in Coconut source)
     """
     both :: Traversal (a, a) (b, b) a b
     -- both elements of a pair
@@ -342,7 +350,7 @@ mapped: Setter = sets(fmap)  #155 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #155 (line in Coconut source)
 
 
-def filtered(pred: T.Callable[[T.Any,], bool]) -> Traversal:  #158 (line in Coconut source)
+def filtered(pred: _coconut.typing.Callable[[T.Any], bool]) -> Traversal:  #158 (line in Coconut source)
     """
     filtered :: (a -> Bool) -> Traversal' a a
     -- focuses on its input only if it satisfies pred (use after a traversal)
@@ -353,7 +361,7 @@ def filtered(pred: T.Callable[[T.Any,], bool]) -> Traversal:  #158 (line in Coco
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filtered)  #158 (line in Coconut source)
 
 
-def _prism_apply(match_: T.Callable[[T.Any,], Maybe], build: T.Callable[[T.Any,], T.Any], k: T.Callable[[T.Any,], T.Any], s: T.Any) -> T.Any:  #166 (line in Coconut source)
+def _prism_apply(match_: _coconut.typing.Callable[[T.Any], Maybe], build: _coconut.typing.Callable[[T.Any], T.Any], k: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #166 (line in Coconut source)
     _coconut_where_m_0 = match_(s)  #170 (line in Coconut source)
 
 
@@ -363,7 +371,7 @@ def _prism_apply(match_: T.Callable[[T.Any,], Maybe], build: T.Callable[[T.Any,]
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prism_apply)  #166 (line in Coconut source)
 
 
-def prism_(build: T.Callable[[T.Any,], T.Any], match_: T.Callable[[T.Any,], Maybe]) -> Traversal:  #173 (line in Coconut source)
+def prism_(build: _coconut.typing.Callable[[T.Any], T.Any], match_: _coconut.typing.Callable[[T.Any], Maybe]) -> Traversal:  #173 (line in Coconut source)
     """
     prism' :: (b -> s) -> (s -> Maybe a) -> Prism s s a b
     -- a traversal onto zero or one value (here, prisms are traversals,
@@ -398,7 +406,7 @@ def view(l: Getter, s: T.Any) -> T.Any:  #190 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(view)  #190 (line in Coconut source)
 
 
-def views(l: Getter, func: T.Callable[[T.Any,], T.Any], s: T.Any) -> T.Any:  #199 (line in Coconut source)
+def views(l: Getter, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #199 (line in Coconut source)
     """
     views :: Getter s a -> (a -> r) -> s -> r
     """  #202 (line in Coconut source)
@@ -409,7 +417,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(views)  #199 (line in Coconut s
 
 
 @_coconut_tco  #206 (line in Coconut source)
-def over(l: Setter, func: T.Callable[[T.Any,], T.Any], s: T.Any) -> T.Any:  #206 (line in Coconut source)
+def over(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #206 (line in Coconut source)
     """
     over :: Setter s t a b -> (a -> b) -> s -> t
     (%~) = over
@@ -444,7 +452,7 @@ def toListOf(l: Traversal, s: T.Any) -> T.List[T.Any]:  #222 (line in Coconut so
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toListOf)  #222 (line in Coconut source)
 
 
-def foldMapOf(l: Traversal, func: T.Callable[[T.Any,], T.Any], s: T.Any) -> T.Any:  #230 (line in Coconut source)
+def foldMapOf(l: Traversal, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #230 (line in Coconut source)
     """
     foldMapOf :: Monoid m => Traversal s t a b -> (a -> m) -> s -> m
     """  #233 (line in Coconut source)
@@ -521,7 +529,7 @@ def productOf(l: Traversal, s: T.Any) -> T.Any:  #277 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(productOf)  #277 (line in Coconut source)
 
 
-def anyOf(l: Traversal, pred: T.Callable[[T.Any,], bool], s: T.Any) -> bool:  #284 (line in Coconut source)
+def anyOf(l: Traversal, pred: _coconut.typing.Callable[[T.Any], bool], s: T.Any) -> bool:  #284 (line in Coconut source)
     """
     anyOf :: Traversal s t a b -> (a -> Bool) -> s -> Bool
     """  #287 (line in Coconut source)
@@ -531,7 +539,7 @@ def anyOf(l: Traversal, pred: T.Callable[[T.Any,], bool], s: T.Any) -> bool:  #2
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyOf)  #284 (line in Coconut source)
 
 
-def allOf(l: Traversal, pred: T.Callable[[T.Any,], bool], s: T.Any) -> bool:  #291 (line in Coconut source)
+def allOf(l: Traversal, pred: _coconut.typing.Callable[[T.Any], bool], s: T.Any) -> bool:  #291 (line in Coconut source)
     """
     allOf :: Traversal s t a b -> (a -> Bool) -> s -> Bool
     """  #294 (line in Coconut source)
@@ -574,7 +582,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumOf)  #312 (line in Cocon
 
 
 @_coconut_tco  #319 (line in Coconut source)
-def traverseOf(l: Traversal, func: T.Callable[[T.Any,], T.Any], s: T.Any) -> T.Any:  #319 (line in Coconut source)
+def traverseOf(l: Traversal, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #319 (line in Coconut source)
     """
     traverseOf :: Applicative f => Traversal s t a b -> (a -> f b) -> s -> f t
     -- runs an effectful function on every focus: a traversal is just a
@@ -590,7 +598,7 @@ mapMOf = traverseOf  #328 (line in Coconut source)
 
 
 @_coconut_tco  #331 (line in Coconut source)
-def forOf(l: Traversal, s: T.Any, func: T.Callable[[T.Any,], T.Any]) -> T.Any:  #331 (line in Coconut source)
+def forOf(l: Traversal, s: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #331 (line in Coconut source)
     """
     forOf :: Applicative f => Traversal s t a b -> s -> (a -> f b) -> f t
     """  #334 (line in Coconut source)
@@ -638,7 +646,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U3f)  #366 (lin
 
 
 @_coconut_tco  #373 (line in Coconut source)
-def _coconut_op_U25_U7e(l: Setter, func: T.Callable[[T.Any,], T.Any]) -> T.Callable[[T.Any,], T.Any]:  #373 (line in Coconut source)
+def _coconut_op_U25_U7e(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #373 (line in Coconut source)
     """
     (%~) :: Setter s t a b -> (a -> b) -> s -> t
     """  #376 (line in Coconut source)
@@ -649,7 +657,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U7e)  #373 (lin
 
 
 @_coconut_tco  #380 (line in Coconut source)
-def _coconut_op_U2e_U7e(l: Setter, b) -> T.Callable[[T.Any,], T.Any]:  #380 (line in Coconut source)
+def _coconut_op_U2e_U7e(l: Setter, b) -> _coconut.typing.Callable[[T.Any], T.Any]:  #380 (line in Coconut source)
     """
     (.~) :: Setter s t a b -> b -> s -> t
     """  #383 (line in Coconut source)
@@ -660,7 +668,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U7e)  #380 (lin
 
 
 @_coconut_tco  #387 (line in Coconut source)
-def _coconut_op_U3f_U7e(l: Setter, b) -> T.Callable[[T.Any,], T.Any]:  #387 (line in Coconut source)
+def _coconut_op_U3f_U7e(l: Setter, b) -> _coconut.typing.Callable[[T.Any], T.Any]:  #387 (line in Coconut source)
     """
     (?~) :: Setter s t a (Maybe b) -> b -> s -> t
     """  #390 (line in Coconut source)
@@ -671,7 +679,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3f_U7e)  #387 (lin
 
 
 @_coconut_tco  #394 (line in Coconut source)
-def _coconut_op_U2b_U7e(l: Setter, n) -> T.Callable[[T.Any,], T.Any]:  #394 (line in Coconut source)
+def _coconut_op_U2b_U7e(l: Setter, n) -> _coconut.typing.Callable[[T.Any], T.Any]:  #394 (line in Coconut source)
     """
     (+~) :: Num a => Setter s t a a -> a -> s -> t
     """  #397 (line in Coconut source)
@@ -682,7 +690,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2b_U7e)  #394 (lin
 
 
 @_coconut_tco  #401 (line in Coconut source)
-def _coconut_op_U2d_U7e(l: Setter, n) -> T.Callable[[T.Any,], T.Any]:  #401 (line in Coconut source)
+def _coconut_op_U2d_U7e(l: Setter, n) -> _coconut.typing.Callable[[T.Any], T.Any]:  #401 (line in Coconut source)
     """
     (-~) :: Num a => Setter s t a a -> a -> s -> t
     """  #404 (line in Coconut source)
@@ -693,7 +701,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2d_U7e)  #401 (lin
 
 
 @_coconut_tco  #408 (line in Coconut source)
-def _coconut_op_U2a_U7e(l: Setter, n) -> T.Callable[[T.Any,], T.Any]:  #408 (line in Coconut source)
+def _coconut_op_U2a_U7e(l: Setter, n) -> _coconut.typing.Callable[[T.Any], T.Any]:  #408 (line in Coconut source)
     """
     (*~) :: Num a => Setter s t a a -> a -> s -> t
     """  #411 (line in Coconut source)
@@ -704,7 +712,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2a_U7e)  #408 (lin
 
 
 @_coconut_tco  #415 (line in Coconut source)
-def _coconut_op_U3c_U3e_U7e(l: Setter, x) -> T.Callable[[T.Any,], T.Any]:  #415 (line in Coconut source)
+def _coconut_op_U3c_U3e_U7e(l: Setter, x) -> _coconut.typing.Callable[[T.Any], T.Any]:  #415 (line in Coconut source)
     """
     (<>~) :: Monoid a => Setter s t a a -> a -> s -> t
     """  #418 (line in Coconut source)

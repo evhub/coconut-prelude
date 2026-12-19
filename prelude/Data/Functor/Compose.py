@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b73c772
+# __coconut_hash__ = 0x817ea29e
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/Functor/Compose.coco by the Coconut compiler; edit that file rather than this one.
@@ -137,7 +137,7 @@ class Compose(_coconut.collections.namedtuple("Compose", ('getCompose',)), Wrapp
 
 
     @_coconut_tco  #24 (line in Coconut source)
-    def __toList__(self) -> T.Iterable[T.Any]:  #24 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #24 (line in Coconut source)
         from prelude.base.foldable import concatMap  #25 (line in Coconut source)
         from prelude.base.foldable import toList  #25 (line in Coconut source)
         return _coconut_tail_call(concatMap, toList, toList(self.getCompose))  #26 (line in Coconut source)

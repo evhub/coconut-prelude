@@ -125,7 +125,7 @@ case data Tree[A]:
         case Node(l, x, r): Node(fmap(func, l), func(x), fmap(func, r))
         case _: self  # type: ignore
 
-    def __toList__(self) -> T.Iterable[A] = match self:
+    def __toList__(self) -> A$[] = match self:
         case Node(l, x, r): toList(l) :: (x,) :: toList(r)
         case _: ()
 

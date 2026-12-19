@@ -17,14 +17,14 @@ def _advance(gen: T.Generator[T.Any, T.Any, T.Any], value: T.Any) -> (bool; T.An
         return (False, err.value)
 
 
-def _replay(gen_func: T.Callable[..., T.Any], args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any], history: T.Tuple[T.Any, ...]) -> (T.Any; (bool; T.Any)):
+def _replay(gen_func: (...) -> T.Any, args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any], history: T.Tuple[T.Any, ...]) -> (T.Any; (bool; T.Any)):
     """Start a fresh generator and send it the values in history."""
     gen = gen_func(*args, **kwargs)
     return (gen, reduce((_, x) => _advance(gen, x), history, _advance(gen, None)))
 
 
 def _continue(
-    gen_func: T.Callable[..., T.Any],
+    gen_func: (...) -> T.Any,
     args: T.Tuple[T.Any, ...],
     kwargs: T.Dict[str, T.Any],
     history: T.Tuple[T.Any, ...],
@@ -49,7 +49,7 @@ def _continue(
     return val `bind` cont
 
 
-def _do_block(gen_func: T.Callable[..., T.Any]) -> T.Callable[..., T.Any]:
+def _do_block(gen_func: (...) -> T.Any) -> (...) -> T.Any:
     @_functools.wraps(gen_func)
     def run_do(*args: T.Any, **kwargs: T.Any) -> T.Any:
         gen, step = _replay(gen_func, args, kwargs, ())
@@ -59,7 +59,7 @@ def _do_block(gen_func: T.Callable[..., T.Any]) -> T.Callable[..., T.Any]:
 
 
 case def _do_binds:
-    type(monads: T.List[T.Any], func: T.Callable[..., T.Any]) -> T.Any
+    type(monads: T.List[T.Any], func: (...) -> T.Any) -> T.Any
     case([], func) = func()
     case([m] + ms, func) = m `bind` (x => _do_binds(ms, func$(x)))
 

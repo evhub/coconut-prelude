@@ -122,10 +122,10 @@ def enumFromThenTo(x: int, x2: int, y: int) -> Vector[int]:
     raise ValueError("enumFromThenTo: infinite vector")
 
 
-def fromList(xs: T.Iterable[A]) -> Vector[A] = tuple(xs)
+def fromList(xs: A$[]) -> Vector[A] = tuple(xs)
 
 
-def fromListN(n: int, xs: T.Iterable[A]) -> Vector[A] = xs$[: max(0, n)] |> tuple
+def fromListN(n: int, xs: A$[]) -> Vector[A] = xs$[: max(0, n)] |> tuple
 
 
 def toList(v: Vector[A]) -> T.List[A] = list(v)
@@ -144,7 +144,7 @@ def append(v1: Vector[A], v2: Vector[A]) -> Vector[A] =
     tuple(v1) + tuple(v2)
 
 
-def concat(vs: T.Iterable[Vector[A]]) -> Vector[A] = (
+def concat(vs: Vector[A]$[]) -> Vector[A] = (
     vs
     |> flatten
     |> tuple
@@ -226,7 +226,7 @@ def unsnoc(v: Vector[A]) -> Maybe[(Vector[A]; A)] = Just((tuple(v[:-1]), v[-1]))
 # Updates:
 
 
-def update(v: Vector[A], updates: T.Iterable[(int; A)]) -> Vector[A] =
+def update(v: Vector[A], updates: (int; A)$[]) -> Vector[A] =
     """
     (//) :: Vector a -> [(Int, a)] -> Vector a
     -- v with the elements at the given indices replaced (later ones win)
@@ -235,7 +235,7 @@ def update(v: Vector[A], updates: T.Iterable[(int; A)]) -> Vector[A] =
         new = dict(_checked(len(v), updates))
 
 
-def _checked(n: int, updates: T.Iterable[(int; T.Any)]) -> T.Iterator[(int; T.Any)] =
+def _checked(n: int, updates: (int; T.Any)$[]) -> T.Iterator[(int; T.Any)] =
     updates |> _builtins.map$(_check_index$(n))
 
 
@@ -245,7 +245,7 @@ def _check_index(n: int, update: (int; T.Any)) -> (int; T.Any):
     return update
 
 
-def accum(func: (A, B) -> A, v: Vector[A], updates: T.Iterable[(int; B)]) -> Vector[A] =
+def accum(func: (A, B) -> A, v: Vector[A], updates: (int; B)$[]) -> Vector[A] =
     """
     accum :: (a -> b -> a) -> Vector a -> [(Int, b)] -> Vector a
     -- each element combined with the values given for its index, in order
@@ -260,7 +260,7 @@ accumulate = accum
 def reverse(v: Vector[A]) -> Vector[A] = tuple(v[::-1])
 
 
-def backpermute(v: Vector[A], indices: T.Iterable[int]) -> Vector[A] =
+def backpermute(v: Vector[A], indices: int$[]) -> Vector[A] =
     """
     backpermute :: Vector a -> Vector Int -> Vector a
     -- the elements of v at the indices, in order
@@ -352,12 +352,12 @@ def zipWith(
 
 
 def zipWith3(
-    func: T.Callable[[T.Any, T.Any, T.Any], T.Any], v1: Vector[T.Any], v2: Vector[T.Any], v3: Vector[T.Any]
+    func: (T.Any, T.Any, T.Any) -> T.Any, v1: Vector[T.Any], v2: Vector[T.Any], v3: Vector[T.Any]
 ) -> Vector[T.Any] =
     _builtins.map(func, v1, v2, v3) |> tuple
 
 
-def izipWith(func: T.Callable[[int, A, B], T.Any], v1: Vector[A], v2: Vector[B]) -> Vector[T.Any] =
+def izipWith(func: (int, A, B) -> T.Any, v1: Vector[A], v2: Vector[B]) -> Vector[T.Any] =
     _builtins.map(func, count(), v1, v2) |> tuple
 
 
@@ -480,7 +480,7 @@ def foldr1(func: (A, A) -> A, v: Vector[A]) -> A = (
 )
 
 
-def ifoldl(func: T.Callable[[B, int, A], B], init: B, v: Vector[A]) -> B =
+def ifoldl(func: (B, int, A) -> B, init: B, v: Vector[A]) -> B =
     """
     ifoldl :: (a -> Int -> b -> a) -> a -> Vector b -> a
     """
@@ -490,7 +490,7 @@ def ifoldl(func: T.Callable[[B, int, A], B], init: B, v: Vector[A]) -> B =
 ifoldl_ = ifoldl
 
 
-def ifoldr(func: T.Callable[[int, A, B], B], init: B, v: Vector[A]) -> B =
+def ifoldr(func: (int, A, B) -> B, init: B, v: Vector[A]) -> B =
     """
     ifoldr :: (Int -> a -> b -> b) -> b -> Vector a -> b
     """
@@ -572,7 +572,7 @@ def scanl(func: (B, A) -> B, init: B, v: Vector[A]) -> Vector[B] =
 def scanl1(func: (A, A) -> A, v: Vector[A]) -> Vector[A] = scan(func, v) |> tuple
 
 
-def iscanl(func: T.Callable[[int, B, A], B], init: B, v: Vector[A]) -> Vector[B] =
+def iscanl(func: (int, B, A) -> B, init: B, v: Vector[A]) -> Vector[B] =
     """
     iscanl :: (Int -> a -> b -> a) -> a -> Vector b -> Vector a
     """
@@ -598,7 +598,7 @@ def scanr1(func: (A, A) -> A, v: Vector[A]) -> Vector[A] =
 # Conversions:
 
 
-def convert(v: T.Iterable[A]) -> Vector[A] = tuple(v)
+def convert(v: A$[]) -> Vector[A] = tuple(v)
 
 
 __all__ = [

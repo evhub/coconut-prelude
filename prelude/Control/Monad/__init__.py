@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xed8bf0c3
+# __coconut_hash__ = 0x392e7682
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Control/Monad/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -179,7 +179,7 @@ def replicateM_(n: int, m: T.Any) -> T.Any:  #71 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicateM_)  #71 (line in Coconut source)
 
 
-def _cons_if(x: T.Any) -> T.Callable[[bool, list], list]:  #78 (line in Coconut source)
+def _cons_if(x: T.Any) -> _coconut.typing.Callable[[bool, list], list]:  #78 (line in Coconut source)
     return lambda keep, ys: [x,] + ys if keep else ys  #79 (line in Coconut source)
 
 
@@ -187,7 +187,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cons_if)  #78 (line in Coconut
 
 
 @_coconut_tco  #82 (line in Coconut source)
-def filterM(pred: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Iterable[T.Any]) -> T.Any:  #82 (line in Coconut source)
+def filterM(pred: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #82 (line in Coconut source)
     """
     filterM :: Applicative m => (a -> m Bool) -> [a] -> m [a]
     -- e.g. filterM(const([True, False]), xs) is the powerset of xs
@@ -199,7 +199,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterM)  #82 (line in Coconut 
 
 
 @_coconut_tco  #94 (line in Coconut source)
-def foldM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], z: T.Any, xs: T.Iterable[T.Any]) -> T.Any:  #94 (line in Coconut source)
+def foldM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], z: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #94 (line in Coconut source)
     """
     foldM :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m b
     """  #97 (line in Coconut source)
@@ -210,7 +210,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM)  #94 (line in Coconut so
 
 
 @_coconut_tco  #101 (line in Coconut source)
-def foldM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], z: T.Any, xs: T.Iterable[T.Any]) -> T.Any:  #101 (line in Coconut source)
+def foldM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], z: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #101 (line in Coconut source)
     """
     foldM_ :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m ()
     """  #104 (line in Coconut source)
@@ -221,7 +221,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM_)  #101 (line in Coconut 
 
 
 @_coconut_tco  #108 (line in Coconut source)
-def zipWithM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Iterable[T.Any], ys: T.Iterable[T.Any]) -> T.Any:  #108 (line in Coconut source)
+def zipWithM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> T.Any:  #108 (line in Coconut source)
     """
     zipWithM :: Applicative m => (a -> b -> m c) -> [a] -> [b] -> m [c]
     """  #111 (line in Coconut source)
@@ -232,7 +232,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithM)  #108 (line in Coconu
 
 
 @_coconut_tco  #115 (line in Coconut source)
-def zipWithM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Iterable[T.Any], ys: T.Iterable[T.Any]) -> T.Any:  #115 (line in Coconut source)
+def zipWithM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> T.Any:  #115 (line in Coconut source)
     """
     zipWithM_ :: Applicative m => (a -> b -> m c) -> [a] -> [b] -> m ()
     """  #118 (line in Coconut source)
@@ -242,7 +242,7 @@ def zipWithM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Itera
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithM_)  #115 (line in Coconut source)
 
 
-def mapAndUnzipM(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Iterable[T.Any]) -> T.Any:  #122 (line in Coconut source)
+def mapAndUnzipM(func: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #122 (line in Coconut source)
     """
     mapAndUnzipM :: Applicative m => (a -> m (b, c)) -> [a] -> m ([b], [c])
     """  #125 (line in Coconut source)

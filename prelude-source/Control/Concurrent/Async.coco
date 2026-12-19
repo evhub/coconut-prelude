@@ -21,7 +21,7 @@ from prelude.base.io import IO, unIO
 from prelude.base.newtype import Wrapper
 
 
-def _run_all(actions: T.Iterable[T.Any]) -> T.Tuple[T.Any, ...] =
+def _run_all(actions: T.Any$[]) -> T.Tuple[T.Any, ...] =
     thread_map(unIO, actions) |> tuple
 
 
@@ -45,7 +45,7 @@ def mapConcurrently(func: T.Any -> T.Any, xs: T.Any) -> IO =
     IO(() => _map_concurrently(func, xs))
 
 
-def mapConcurrently_(func: T.Any -> T.Any, xs: T.Iterable[T.Any]) -> IO =
+def mapConcurrently_(func: T.Any -> T.Any, xs: T.Any$[]) -> IO =
     """
     mapConcurrently_ :: Foldable f => (a -> IO b) -> f a -> IO ()
     """
@@ -59,7 +59,7 @@ def forConcurrently(xs: T.Any, func: T.Any -> T.Any) -> IO =
     mapConcurrently(func, xs)
 
 
-def forConcurrently_(xs: T.Iterable[T.Any], func: T.Any -> T.Any) -> IO =
+def forConcurrently_(xs: T.Any$[], func: T.Any -> T.Any) -> IO =
     """
     forConcurrently_ :: Foldable f => f a -> (a -> IO b) -> IO ()
     """

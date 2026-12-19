@@ -29,8 +29,8 @@ data LanguageDef(
     identLetter: T.Any = None,
     opStart: T.Any = None,
     opLetter: T.Any = None,
-    reservedNames: T.Sequence[str] = (),
-    reservedOpNames: T.Sequence[str] = (),
+    reservedNames: str[] = (),
+    reservedOpNames: str[] = (),
     caseSensitive: bool = True,
 ):
     """

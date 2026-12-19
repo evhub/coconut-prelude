@@ -129,11 +129,11 @@ def _is_data(x: T.Any) -> bool =
     x `isinstance` tuple and type(x) is not tuple and x `hasattr` "_fields"
 
 
-def _show_items(items: T.Iterable[T.Any], open_: str, close: str) -> str =
+def _show_items(items: T.Any$[], open_: str, close: str) -> str =
     open_ + ",".join(showPrec(0, x) for x in items) + close
 
 
-def _sorted_if_possible(xs: T.Iterable[T.Any], key: T.Any -> T.Any) -> T.List[T.Any]:
+def _sorted_if_possible(xs: T.Any$[], key: T.Any -> T.Any) -> T.List[T.Any]:
     """Sort xs by key (as Haskell's Map and Set always are), if the keys are comparable."""
     try:
         return sorted(xs, key=key)
@@ -226,7 +226,7 @@ def shows(x: T.Any) -> ShowS =
     showsPrec(0, x)
 
 
-def showList(xs: T.Iterable[T.Any]) -> ShowS =
+def showList(xs: T.Any$[]) -> ShowS =
     """
     showList :: Show a => [a] -> ShowS
     """

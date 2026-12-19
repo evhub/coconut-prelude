@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xac03d045
+# __coconut_hash__ = 0x74ddfd66
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Data/Array.coco by the Coconut compiler; edit that file rather than this one.
@@ -177,7 +177,7 @@ class Array(_coconut_data_fields_Array[_coconut_typevar_E_0], _coconut.typing.Ge
         return fmap(lambda xs: Array(self.arrBounds, tuple(xs)), traverse(func, elems(self)))  #50 (line in Coconut source)
 
 
-    def __showsPrec__(self, d: int) -> T.Callable[[str,], str]:  #52 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #52 (line in Coconut source)
         _coconut_where_inner_0 = "array " + showsPrec(11, self.arrBounds)("") + " " + showsPrec(11, assocs(self))("")  #54 (line in Coconut source)
 
 # Haskell orders arrays by their assocs
@@ -208,14 +208,14 @@ def _defined(x: T.Any) -> T.Any:  #63 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_defined)  #63 (line in Coconut source)
 
 
-def _positions(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), assocs_: T.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> T.Iterable[(_coconut.typing.Tuple[int, T.Any])]:  #67 (line in Coconut source)
+def _positions(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), assocs_: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[int, T.Any])]:  #67 (line in Coconut source)
     return ((ix_index(bnds, i), v) for i, v in assocs_)  #68 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_positions)  #67 (line in Coconut source)
 
 
-def array(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), assocs_: T.Iterable[(_coconut.typing.Tuple[T.Any, E])]) -> Array[E]:  #71 (line in Coconut source)
+def array(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), assocs_: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, E])]) -> Array[E]:  #71 (line in Coconut source)
     """
     array :: Ix i => (i, i) -> [(i, e)] -> Array i e
     -- indices missing from the list are undefined (reading one is an
@@ -230,7 +230,7 @@ def array(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), assocs_: T.Iterable[(_coc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(array)  #71 (line in Coconut source)
 
 
-def listArray(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), xs: T.Iterable[E]) -> Array[E]:  #81 (line in Coconut source)
+def listArray(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), xs: _coconut.typing.Iterable[E]) -> Array[E]:  #81 (line in Coconut source)
     """
     listArray :: Ix i => (i, i) -> [e] -> Array i e
     -- fills the array in index order; a short list leaves the rest undefined
@@ -248,7 +248,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(listArray)  #81 (line in Coconu
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #86 (line in Coconut source)
 
 @_coconut_tco  #86 (line in Coconut source)
-def accumArray(func: _coconut.typing.Callable[[E, _coconut_typevar_A_0], E], init: E, bnds: (_coconut.typing.Tuple[T.Any, T.Any]), assocs_: T.Iterable[(_coconut.typing.Tuple[T.Any, _coconut_typevar_A_0])]) -> Array[E]:  #91 (line in Coconut source)
+def accumArray(func: _coconut.typing.Callable[[E, _coconut_typevar_A_0], E], init: E, bnds: (_coconut.typing.Tuple[T.Any, T.Any]), assocs_: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, _coconut_typevar_A_0])]) -> Array[E]:  #91 (line in Coconut source)
     """
     accumArray :: Ix i => (e -> a -> e) -> e -> (i, i) -> [(i, a)] -> Array i e
     -- each element is init combined, from the left, with the values given
@@ -322,7 +322,7 @@ def assocs(arr: Array[E]) -> T.List[(_coconut.typing.Tuple[T.Any, E])]:  #139 (l
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(assocs)  #139 (line in Coconut source)
 
 
-def update(arr: Array[E], assocs_: T.Iterable[(_coconut.typing.Tuple[T.Any, E])]) -> Array[E]:  #146 (line in Coconut source)
+def update(arr: Array[E], assocs_: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, E])]) -> Array[E]:  #146 (line in Coconut source)
     """
     (//) :: Ix i => Array i e -> [(i, e)] -> Array i e
     -- a copy of arr with the given elements replaced
@@ -338,7 +338,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #146 (line in Coconut 
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #151 (line in Coconut source)
 
-def accum(func: _coconut.typing.Callable[[E, _coconut_typevar_A_1], E], arr: Array[E], assocs_: T.Iterable[(_coconut.typing.Tuple[T.Any, _coconut_typevar_A_1])]) -> Array[E]:  #155 (line in Coconut source)
+def accum(func: _coconut.typing.Callable[[E, _coconut_typevar_A_1], E], arr: Array[E], assocs_: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, _coconut_typevar_A_1])]) -> Array[E]:  #155 (line in Coconut source)
     """
     accum :: Ix i => (e -> a -> e) -> Array i e -> [(i, a)] -> Array i e
     -- combines each element with the values given for its index

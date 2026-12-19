@@ -52,7 +52,7 @@ def getChanContents(chan: Chan) -> IO =
     IO(() => _contents(chan))
 
 
-def writeList2Chan(chan: Chan, xs: T.Iterable[T.Any]) -> IO =
+def writeList2Chan(chan: Chan, xs: T.Any$[]) -> IO =
     """
     writeList2Chan :: Chan a -> [a] -> IO ()
     """

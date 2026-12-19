@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x78cdc1d4
+# __coconut_hash__ = 0xd5f63868
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../prelude-source/Prettyprinter.coco by the Coconut compiler; edit that file rather than this one.
@@ -159,7 +159,7 @@ class _coconut_case_data_Doc(_coconut.case_data):  #44 (line in Coconut source)
 
 
     @_coconut_tco  #71 (line in Coconut source)
-    def __fmap__(self: Doc, func: T.Callable[[T.Any,], T.Any]) -> Doc:  # pyright: ignore[reportGeneralTypeIssues]  #71 (line in Coconut source)
+    def __fmap__(self: Doc, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Doc:  # pyright: ignore[reportGeneralTypeIssues]  #71 (line in Coconut source)
         return _coconut_tail_call(reAnnotate, func, self)  #71 (line in Coconut source)
 
 
@@ -325,7 +325,7 @@ class _Union(_coconut_case_data_Doc, _coconut.typing.NamedTuple("_Union", [("fla
         if _coconut.namedtuple_fields_use_overrides: (flat, broken,) = _coconut.data_field_getters(2)  #55 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #55 (line in Coconut source)
 
-class _Column(_coconut_case_data_Doc, _coconut.typing.NamedTuple("_Column", [("func", 'T.Callable[[int,], T.Any]')]), _coconut.case_data_variant):  #56 (line in Coconut source)
+class _Column(_coconut_case_data_Doc, _coconut.typing.NamedTuple("_Column", [("func", '_coconut.typing.Callable[[int], T.Any]')]), _coconut.case_data_variant):  #56 (line in Coconut source)
     __slots__ = ()  #56 (line in Coconut source)
     _coconut_is_data = True  #56 (line in Coconut source)
     __match_args__ = ('func',)  #56 (line in Coconut source)
@@ -344,7 +344,7 @@ class _Column(_coconut_case_data_Doc, _coconut.typing.NamedTuple("_Column", [("f
         if _coconut.namedtuple_fields_use_overrides: (func,) = _coconut.data_field_getters(1)  #56 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #56 (line in Coconut source)
 
-class _Nesting(_coconut_case_data_Doc, _coconut.typing.NamedTuple("_Nesting", [("func", 'T.Callable[[int,], T.Any]')]), _coconut.case_data_variant):  #57 (line in Coconut source)
+class _Nesting(_coconut_case_data_Doc, _coconut.typing.NamedTuple("_Nesting", [("func", '_coconut.typing.Callable[[int], T.Any]')]), _coconut.case_data_variant):  #57 (line in Coconut source)
     __slots__ = ()  #57 (line in Coconut source)
     _coconut_is_data = True  #57 (line in Coconut source)
     __match_args__ = ('func',)  #57 (line in Coconut source)
@@ -363,7 +363,7 @@ class _Nesting(_coconut_case_data_Doc, _coconut.typing.NamedTuple("_Nesting", [(
         if _coconut.namedtuple_fields_use_overrides: (func,) = _coconut.data_field_getters(1)  #57 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #57 (line in Coconut source)
 
-class _WithPageWidth(_coconut_case_data_Doc, _coconut.typing.NamedTuple("_WithPageWidth", [("func", 'T.Callable[[T.Any,], T.Any]')]), _coconut.case_data_variant):  #58 (line in Coconut source)
+class _WithPageWidth(_coconut_case_data_Doc, _coconut.typing.NamedTuple("_WithPageWidth", [("func", '_coconut.typing.Callable[[T.Any], T.Any]')]), _coconut.case_data_variant):  #58 (line in Coconut source)
     __slots__ = ()  #58 (line in Coconut source)
     _coconut_is_data = True  #58 (line in Coconut source)
     __match_args__ = ('func',)  #58 (line in Coconut source)
@@ -401,7 +401,7 @@ class _Annotated(_coconut_case_data_Doc, _coconut.typing.NamedTuple("_Annotated"
         if _coconut.namedtuple_fields_use_overrides: (ann, doc,) = _coconut.data_field_getters(2)  #59 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #59 (line in Coconut source)
 
-class _Alter(_coconut_case_data_Doc, _coconut.typing.NamedTuple("_Alter", [("func", 'T.Callable[[T.Any,], T.Sequence[T.Any]]'), ("doc", 'T.Any')]), _coconut.case_data_variant):  #60 (line in Coconut source)
+class _Alter(_coconut_case_data_Doc, _coconut.typing.NamedTuple("_Alter", [("func", '_coconut.typing.Callable[[T.Any], _coconut.typing.Sequence[T.Any]]'), ("doc", 'T.Any')]), _coconut.case_data_variant):  #60 (line in Coconut source)
     __slots__ = ()  #60 (line in Coconut source)
     _coconut_is_data = True  #60 (line in Coconut source)
     __match_args__ = ('func', 'doc')  #60 (line in Coconut source)
@@ -775,7 +775,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(nest)  #182 (line in Coconut so
 
 
 @_coconut_tco  #190 (line in Coconut source)
-def column(func: T.Callable[[int,], T.Any]) -> Doc:  #190 (line in Coconut source)
+def column(func: _coconut.typing.Callable[[int], T.Any]) -> Doc:  #190 (line in Coconut source)
     """
     column :: (Int -> Doc ann) -> Doc ann
     -- the doc for the current column
@@ -787,7 +787,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(column)  #190 (line in Coconut 
 
 
 @_coconut_tco  #198 (line in Coconut source)
-def nesting(func: T.Callable[[int,], T.Any]) -> Doc:  #198 (line in Coconut source)
+def nesting(func: _coconut.typing.Callable[[int], T.Any]) -> Doc:  #198 (line in Coconut source)
     """
     nesting :: (Int -> Doc ann) -> Doc ann
     -- the doc for the current nesting level
@@ -799,7 +799,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(nesting)  #198 (line in Coconut
 
 
 @_coconut_tco  #206 (line in Coconut source)
-def pageWidth(func: T.Callable[[T.Any,], T.Any]) -> Doc:  #206 (line in Coconut source)
+def pageWidth(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Doc:  #206 (line in Coconut source)
     """
     pageWidth :: (PageWidth -> Doc ann) -> Doc ann
     """  #209 (line in Coconut source)
@@ -857,7 +857,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(spaces)  #237 (line in Coconut 
 
 
 @_coconut_tco  #244 (line in Coconut source)
-def width(doc: T.Any, func: T.Callable[[int,], T.Any]) -> Doc:  #244 (line in Coconut source)
+def width(doc: T.Any, func: _coconut.typing.Callable[[int], T.Any]) -> Doc:  #244 (line in Coconut source)
     """
     width :: Doc ann -> (Int -> Doc ann) -> Doc ann
     -- doc, followed by func of the width doc took up
@@ -907,7 +907,7 @@ def _coconut_op_U3c_U2b_U3e(x, y):  #274 (line in Coconut source)
 
 
 
-def concatWith(func: T.Callable[[Doc, Doc], Doc], docs: T.Iterable[T.Any]) -> Doc:  #282 (line in Coconut source)
+def concatWith(func: _coconut.typing.Callable[[Doc, Doc], Doc], docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #282 (line in Coconut source)
     """
     concatWith :: Foldable t => (Doc ann -> Doc ann -> Doc ann) -> t (Doc ann) -> Doc ann
     """  #285 (line in Coconut source)
@@ -921,7 +921,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatWith)  #282 (line in Coco
 
 
 @_coconut_tco  #286 (line in Coconut source)
-def hsep(docs: T.Iterable[T.Any]) -> Doc:  #290 (line in Coconut source)
+def hsep(docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #290 (line in Coconut source)
     """
     hsep :: [Doc ann] -> Doc ann
     -- docs separated by spaces
@@ -933,7 +933,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hsep)  #290 (line in Coconut so
 
 
 @_coconut_tco  #298 (line in Coconut source)
-def vsep(docs: T.Iterable[T.Any]) -> Doc:  #298 (line in Coconut source)
+def vsep(docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #298 (line in Coconut source)
     """
     vsep :: [Doc ann] -> Doc ann
     -- docs separated by lines (spaces when grouped)
@@ -945,7 +945,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(vsep)  #298 (line in Coconut so
 
 
 @_coconut_tco  #306 (line in Coconut source)
-def fillSep(docs: T.Iterable[T.Any]) -> Doc:  #306 (line in Coconut source)
+def fillSep(docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #306 (line in Coconut source)
     """
     fillSep :: [Doc ann] -> Doc ann
     -- docs separated by softlines: as many on each line as fit
@@ -957,7 +957,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fillSep)  #306 (line in Coconut
 
 
 @_coconut_tco  #314 (line in Coconut source)
-def sep(docs: T.Iterable[T.Any]) -> Doc:  #314 (line in Coconut source)
+def sep(docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #314 (line in Coconut source)
     """
     sep :: [Doc ann] -> Doc ann
     -- hsep if it fits, else vsep
@@ -969,7 +969,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(sep)  #314 (line in Coconut sou
 
 
 @_coconut_tco  #322 (line in Coconut source)
-def hcat(docs: T.Iterable[T.Any]) -> Doc:  #322 (line in Coconut source)
+def hcat(docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #322 (line in Coconut source)
     """
     hcat :: [Doc ann] -> Doc ann
     """  #325 (line in Coconut source)
@@ -980,7 +980,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hcat)  #322 (line in Coconut so
 
 
 @_coconut_tco  #329 (line in Coconut source)
-def vcat(docs: T.Iterable[T.Any]) -> Doc:  #329 (line in Coconut source)
+def vcat(docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #329 (line in Coconut source)
     """
     vcat :: [Doc ann] -> Doc ann
     -- docs separated by line's (nothing when grouped)
@@ -992,7 +992,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(vcat)  #329 (line in Coconut so
 
 
 @_coconut_tco  #337 (line in Coconut source)
-def fillCat(docs: T.Iterable[T.Any]) -> Doc:  #337 (line in Coconut source)
+def fillCat(docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #337 (line in Coconut source)
     """
     fillCat :: [Doc ann] -> Doc ann
     """  #340 (line in Coconut source)
@@ -1003,7 +1003,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fillCat)  #337 (line in Coconut
 
 
 @_coconut_tco  #344 (line in Coconut source)
-def cat(docs: T.Iterable[T.Any]) -> Doc:  #344 (line in Coconut source)
+def cat(docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #344 (line in Coconut source)
     """
     cat :: [Doc ann] -> Doc ann
     -- hcat if it fits, else vcat
@@ -1014,7 +1014,7 @@ def cat(docs: T.Iterable[T.Any]) -> Doc:  #344 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(cat)  #344 (line in Coconut source)
 
 
-def punctuate(p: T.Any, docs: T.Iterable[T.Any]) -> T.List[Doc]:  #352 (line in Coconut source)
+def punctuate(p: T.Any, docs: _coconut.typing.Iterable[T.Any]) -> T.List[Doc]:  #352 (line in Coconut source)
     """
     punctuate :: Doc ann -> [Doc ann] -> [Doc ann]
     -- p appended to every doc but the last
@@ -1051,7 +1051,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(surround)  #368 (line in Coconu
 
 
 @_coconut_tco  #375 (line in Coconut source)
-def encloseSep(l: T.Any, r: T.Any, s: T.Any, docs: T.Iterable[T.Any]) -> Doc:  #375 (line in Coconut source)
+def encloseSep(l: T.Any, r: T.Any, s: T.Any, docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #375 (line in Coconut source)
     """
     encloseSep :: Doc ann -> Doc ann -> Doc ann -> [Doc ann] -> Doc ann
     -- docs between l and r, with s before every doc but the first:
@@ -1067,7 +1067,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(encloseSep)  #375 (line in Coco
 
 
 @_coconut_tco  #387 (line in Coconut source)
-def list(docs: T.Iterable[T.Any]) -> Doc:  #387 (line in Coconut source)
+def list(docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #387 (line in Coconut source)
     """
     list :: [Doc ann] -> Doc ann
     -- [a, b, c] on one line, or one item per line with leading commas
@@ -1079,7 +1079,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(list)  #387 (line in Coconut so
 
 
 @_coconut_tco  #395 (line in Coconut source)
-def tupled(docs: T.Iterable[T.Any]) -> Doc:  #395 (line in Coconut source)
+def tupled(docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #395 (line in Coconut source)
     """
     tupled :: [Doc ann] -> Doc ann
     -- (a, b, c) on one line, or one item per line with leading commas
@@ -1162,7 +1162,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(annotate)  #425 (line in Coconu
 
 
 @_coconut_tco  #432 (line in Coconut source)
-def alterAnnotations(func: T.Callable[[T.Any,], T.Sequence[T.Any]], doc: T.Any) -> Doc:  #432 (line in Coconut source)
+def alterAnnotations(func: _coconut.typing.Callable[[T.Any], _coconut.typing.Sequence[T.Any]], doc: T.Any) -> Doc:  #432 (line in Coconut source)
     """
     alterAnnotations :: (ann -> [ann']) -> Doc ann -> Doc ann'
     """  #435 (line in Coconut source)
@@ -1184,7 +1184,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(unAnnotate)  #439 (line in Coco
 
 
 @_coconut_tco  #446 (line in Coconut source)
-def reAnnotate(func: T.Callable[[T.Any,], T.Any], doc: T.Any) -> Doc:  #446 (line in Coconut source)
+def reAnnotate(func: _coconut.typing.Callable[[T.Any], T.Any], doc: T.Any) -> Doc:  #446 (line in Coconut source)
     """
     reAnnotate :: (ann -> ann') -> Doc ann -> Doc ann'
     """  #449 (line in Coconut source)
@@ -1368,11 +1368,15 @@ if TYPE_CHECKING:  #471 (line in Coconut source)
 else:  #471 (line in Coconut source)
     SimpleDoc = _coconut_case_data_SimpleDoc  #471 (line in Coconut source)
 
-SimpleDocStream = T.Tuple[SimpleDoc, ...]  #481 (line in Coconut source)
+if TYPE_CHECKING:  #481 (line in Coconut source)
+    SimpleDocStream: _coconut.typing.TypeAlias = 'T.Tuple[SimpleDoc, ...]'  #481 (line in Coconut source)
+else:  #481 (line in Coconut source)
+    SimpleDocStream = _coconut_type_alias('SimpleDocStream', 'T.Tuple[SimpleDoc, ...]', _coconut.globals())  #481 (line in Coconut source)
+
 
 
 # The engine's stack is a linked list (item, rest) of these:
-class _Item(_coconut.typing.NamedTuple("_Item", [("indent", 'int'), ("flat", 'bool'), ("alter", 'T.Callable[[T.Any,], T.Sequence[T.Any]]'), ("doc", 'Doc')])):  #485 (line in Coconut source)
+class _Item(_coconut.typing.NamedTuple("_Item", [("indent", 'int'), ("flat", 'bool'), ("alter", '_coconut.typing.Callable[[T.Any], _coconut.typing.Sequence[T.Any]]'), ("doc", 'Doc')])):  #485 (line in Coconut source)
     __slots__ = ()  #485 (line in Coconut source)
     _coconut_is_data = True  #485 (line in Coconut source)
     __match_args__ = ('indent', 'flat', 'alter', 'doc')  #485 (line in Coconut source)
@@ -1414,14 +1418,14 @@ class _Undo(_coconut.typing.NamedTuple("_Undo", [("count", 'int')])):  #486 (lin
 
 
 
-def _single(ann: T.Any) -> T.Sequence[T.Any]:  #489 (line in Coconut source)
+def _single(ann: T.Any) -> _coconut.typing.Sequence[T.Any]:  #489 (line in Coconut source)
     return (ann,)  #489 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_single)  #489 (line in Coconut source)
 
 
-def _limit(page: T.Optional[PageWidth], nl: int) -> float:  #492 (line in Coconut source)
+def _limit(page: _coconut.typing.Optional[PageWidth], nl: int) -> float:  #492 (line in Coconut source)
     """The last column the current line may reach."""  #493 (line in Coconut source)
     _coconut_case_match_to_1 = page  #494 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #495 (line in Coconut source)
@@ -1498,7 +1502,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_limit)  #492 (line in Coconut 
 
 
 @_coconut_tco  #501 (line in Coconut source)
-def _layout(page: T.Optional[PageWidth], doc: Doc) -> SimpleDocStream:  #501 (line in Coconut source)
+def _layout(page: _coconut.typing.Optional[PageWidth], doc: Doc) -> SimpleDocStream:  #501 (line in Coconut source)
 # page is None for layoutCompact
     return _coconut_tail_call((_fix_trailing), _best(page, 0, 0, (_Item(0, False, _single, doc), ()), ()))  #503 (line in Coconut source)
 
@@ -1507,7 +1511,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_layout)  #501 (line in Coconut
 
 
 @_coconut_tco  #506 (line in Coconut source)
-def _best(page: T.Optional[PageWidth], nl: int, cc: int, stack: T.Any, out: T.Any) -> T.Any:  #506 (line in Coconut source)
+def _best(page: _coconut.typing.Optional[PageWidth], nl: int, cc: int, stack: T.Any, out: T.Any) -> T.Any:  #506 (line in Coconut source)
     """Lay out the items on stack, consing the elements onto out (reversed)."""  #507 (line in Coconut source)
     while True:  #506 (line in Coconut source)
         if not stack:  #508 (line in Coconut source)
@@ -1563,7 +1567,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_push)  #519 (line in Coconut s
 
 
 @_coconut_tco  #522 (line in Coconut source)
-def _best_item(page: T.Optional[PageWidth], nl: int, cc: int, item: _Item, rest: T.Any, out: T.Any) -> T.Any:  #522 (line in Coconut source)
+def _best_item(page: _coconut.typing.Optional[PageWidth], nl: int, cc: int, item: _Item, rest: T.Any, out: T.Any) -> T.Any:  #522 (line in Coconut source)
     i, flat, alter, doc = item  #523 (line in Coconut source)
     _coconut_case_match_to_2 = doc  #524 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #525 (line in Coconut source)
@@ -2287,7 +2291,7 @@ def _best_item(page: T.Optional[PageWidth], nl: int, cc: int, item: _Item, rest:
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_best_item)  #522 (line in Coconut source)
 
 
-def _choose(page: T.Optional[PageWidth], nl: int, cc: int, item: _Item, x: Doc, y: Doc, rest: T.Any) -> T.Any:  #556 (line in Coconut source)
+def _choose(page: _coconut.typing.Optional[PageWidth], nl: int, cc: int, item: _Item, x: Doc, y: Doc, rest: T.Any) -> T.Any:  #556 (line in Coconut source)
 # x flattened if it (and the rest of its line) fits, else y
     _coconut_where_flat_stack_0 = (_Item(item.indent, True, item.alter, x), rest)  #559 (line in Coconut source)
 

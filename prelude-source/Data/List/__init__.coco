@@ -60,7 +60,7 @@ _builtin_iterate: T.Any = iterate
 _builtin_cycle: T.Any = cycle
 
 
-def _like(xs: T.Any, items: T.Iterable[T.Any]) -> T.Any =
+def _like(xs: T.Any, items: T.Any$[]) -> T.Any =
     """A str if xs is a str, otherwise a list."""
     "".join(items) if xs `isinstance` str else list(items)
 
@@ -69,7 +69,7 @@ def _ordering_to_int(o: Ordering) -> int =
     -1 if o == lt else 1 if o == gt else 0
 
 
-def _key_of[A](cmp: (A, A) -> Ordering) -> T.Callable[[A], T.Any] =
+def _key_of[A](cmp: (A, A) -> Ordering) -> A -> T.Any =
     _cmp_to_key((x, y) => _ordering_to_int(cmp(x, y)))  # type: ignore
 
 
@@ -254,7 +254,7 @@ def _perms(tts: T.List[T.Any], is_: T.List[T.Any]) -> T.List[T.List[T.Any]]:
         return []
     t, ts = tts[0], tts[1:]
 
-    def interleave_(f: T.Callable[[T.List[T.Any]], T.List[T.Any]], ys: T.List[T.Any], r: T.List[T.List[T.Any]]) -> (T.List[T.Any]; T.List[T.List[T.Any]]):
+    def interleave_(f: T.List[T.Any] -> T.List[T.Any], ys: T.List[T.Any], r: T.List[T.List[T.Any]]) -> (T.List[T.Any]; T.List[T.List[T.Any]]):
         if not ys:
             return (ts, r)
         y, ys_rest = ys[0], ys[1:]
@@ -604,7 +604,7 @@ def zip3[A, B, C](xs: A$[], ys: B$[], zs: C$[]) -> (A; B; C)$[] =
     _builtin_zip(xs, ys, zs)
 
 
-def zipN(*xss: T.Iterable[T.Any]) -> T.Iterator[T.Tuple[T.Any, ...]] =
+def zipN(*xss: T.Any$[]) -> T.Iterator[T.Tuple[T.Any, ...]] =
     """
     zipN(xs1, xs2, ...) is zip, zip3, zip4, ... for any number of lists
     """
@@ -628,7 +628,7 @@ def zipWith3[A, B, C, D](func: (A, B, C) -> D, xs: A$[], ys: B$[], zs: C$[]) -> 
     _builtin_map(func, xs, ys, zs)
 
 
-def zipWithN(func: T.Callable[..., T.Any], *xss: T.Iterable[T.Any]) -> T.Iterator[T.Any] =
+def zipWithN(func: (...) -> T.Any, *xss: T.Any$[]) -> T.Iterator[T.Any] =
     """
     zipWithN(func, xs1, xs2, ...) is zipWith, zipWith3, ... for any number of lists
     """
@@ -652,7 +652,7 @@ def unzip3[A, B, C](triples: (A; B; C)$[]) -> (A[]; B[]; C[]) =
     unzipN(triples, 3)  # type: ignore
 
 
-def unzipN(tuples: T.Iterable[T.Tuple[T.Any, ...]], n: int) -> T.Tuple[T.List[T.Any], ...] =
+def unzipN(tuples: T.Tuple[T.Any, ...]$[], n: int) -> T.Tuple[T.List[T.Any], ...] =
     """
     unzipN(tuples, n) is unzip, unzip3, ... for tuples of length n
     """

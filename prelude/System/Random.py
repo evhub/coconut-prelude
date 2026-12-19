@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1147c55b
+# __coconut_hash__ = 0x4a848e97
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/System/Random.coco by the Coconut compiler; edit that file rather than this one.
@@ -605,7 +605,7 @@ def _random_float_r(lo: float, hi: float, g: T.Any) -> (_coconut.typing.Tuple[fl
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_random_float_r)  #167 (line in Coconut source)
 
 
-def _random_each(step: T.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], args: T.Iterable[T.Any], g: T.Any) -> (_coconut.typing.Tuple[tuple, T.Any]):  #175 (line in Coconut source)
+def _random_each(step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], args: _coconut.typing.Iterable[T.Any], g: T.Any) -> (_coconut.typing.Tuple[tuple, T.Any]):  #175 (line in Coconut source)
 # a tuple of step(arg, g) for each arg, threading g through
     def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #177 (line in Coconut source)
         if TYPE_CHECKING:  #177 (line in Coconut source)
@@ -711,7 +711,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(random)  #184 (line in Coconut 
 
 
 @_coconut_tco  #206 (line in Coconut source)
-def randomRs(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> T.Iterable[T.Any]:  #206 (line in Coconut source)
+def randomRs(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> _coconut.typing.Iterable[T.Any]:  #206 (line in Coconut source)
     """
     randomRs :: (Random a, RandomGen g) => (a, a) -> g -> [a]
     -- an infinite iterator
@@ -723,7 +723,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(randomRs)  #206 (line in Coconu
 
 
 @_coconut_tco  #214 (line in Coconut source)
-def randoms(tp: T.Any, g: T.Any) -> T.Iterable[T.Any]:  #214 (line in Coconut source)
+def randoms(tp: T.Any, g: T.Any) -> _coconut.typing.Iterable[T.Any]:  #214 (line in Coconut source)
     """
     randoms :: (Random a, RandomGen g) => g -> [a]
     -- an infinite iterator
@@ -785,7 +785,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #253 (
 
 
 @_coconut_tco  #256 (line in Coconut source)
-def getStdRandom(func: T.Callable[[StdGen,], (_coconut.typing.Tuple[T.Any, StdGen])]) -> IO:  #256 (line in Coconut source)
+def getStdRandom(func: _coconut.typing.Callable[[StdGen], (_coconut.typing.Tuple[T.Any, StdGen])]) -> IO:  #256 (line in Coconut source)
     """
     getStdRandom :: (StdGen -> (a, StdGen)) -> IO a
     -- applies func to the global generator, keeps the new generator, and

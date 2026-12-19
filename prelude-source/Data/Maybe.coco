@@ -52,7 +52,7 @@ def maybeToList[A](m: Maybe[A]) -> list[A] =
     list(m)
 
 
-def listToMaybe[A](xs: T.Iterable[A]) -> Maybe[A] =
+def listToMaybe[A](xs: A$[]) -> Maybe[A] =
     """
     listToMaybe :: [a] -> Maybe a
     -- lazy: only forces the first element
@@ -60,7 +60,7 @@ def listToMaybe[A](xs: T.Iterable[A]) -> Maybe[A] =
     next(iter(xs) |> map$(Just), nothing)
 
 
-def catMaybes[A](ms: T.Iterable[Maybe[A]]) -> T.Iterator[A] =
+def catMaybes[A](ms: Maybe[A]$[]) -> T.Iterator[A] =
     """
     catMaybes :: [Maybe a] -> [a]
     -- lazy
@@ -68,7 +68,7 @@ def catMaybes[A](ms: T.Iterable[Maybe[A]]) -> T.Iterator[A] =
     (m.x for m in ms if m `isinstance` Just)
 
 
-def mapMaybe[A, B](func: A -> Maybe[B], xs: T.Iterable[A]) -> T.Iterator[B] =
+def mapMaybe[A, B](func: A -> Maybe[B], xs: A$[]) -> T.Iterator[B] =
     """
     mapMaybe :: (a -> Maybe b) -> [a] -> [b]
     -- lazy

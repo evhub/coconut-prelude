@@ -22,7 +22,7 @@ V = T.TypeVar("V")
 W = T.TypeVar("W")
 
 
-def _sorted_dict(items: T.Iterable[(T.Any; V)]) -> T.Mapping[T.Any, V] =
+def _sorted_dict(items: (T.Any; V)$[]) -> T.Mapping[T.Any, V] =
     """A frozendict of items (later items win) in ascending key order."""
     fd{k: d[k] for k in sorted(d)} where:
         d = dict(items)
@@ -44,7 +44,7 @@ def singleton(k: T.Any, v: V) -> T.Mapping[T.Any, V] =
     fd{k: v}
 
 
-def fromList(items: T.Iterable[(T.Any; V)]) -> T.Mapping[T.Any, V] =
+def fromList(items: (T.Any; V)$[]) -> T.Mapping[T.Any, V] =
     """
     fromList :: Ord k => [(k, a)] -> Map k a
     -- later values win for duplicate keys
@@ -56,7 +56,7 @@ fromAscList = fromList
 fromDistinctAscList = fromList
 
 
-def fromListWith(func: (V, V) -> V, items: T.Iterable[(T.Any; V)]) -> T.Mapping[T.Any, V] =
+def fromListWith(func: (V, V) -> V, items: (T.Any; V)$[]) -> T.Mapping[T.Any, V] =
     """
     fromListWith :: Ord k => (a -> a -> a) -> [(k, a)] -> Map k a
     -- func(new, old) combines duplicate keys
@@ -69,7 +69,7 @@ def fromListWith(func: (V, V) -> V, items: T.Iterable[(T.Any; V)]) -> T.Mapping[
     )
 
 
-def fromListWithKey(func: (T.Any, V, V) -> V, items: T.Iterable[(T.Any; V)]) -> T.Mapping[T.Any, V] =
+def fromListWithKey(func: (T.Any, V, V) -> V, items: (T.Any; V)$[]) -> T.Mapping[T.Any, V] =
     """
     fromListWithKey :: Ord k => (k -> a -> a -> a) -> [(k, a)] -> Map k a
     """
@@ -79,7 +79,7 @@ def fromListWithKey(func: (T.Any, V, V) -> V, items: T.Iterable[(T.Any; V)]) -> 
     )
 
 
-def fromSet(func: T.Any -> V, keys: T.Iterable[T.Any]) -> T.Mapping[T.Any, V] =
+def fromSet(func: T.Any -> V, keys: T.Any$[]) -> T.Mapping[T.Any, V] =
     """
     fromSet :: (k -> a) -> Set k -> Map k a
     """
@@ -270,7 +270,7 @@ def unionWithKey(func: (T.Any, V, V) -> V, m1: T.Mapping[T.Any, V], m2: T.Mappin
     )
 
 
-def unions(ms: T.Iterable[T.Mapping[T.Any, V]]) -> T.Mapping[T.Any, V] =
+def unions(ms: T.Mapping[T.Any, V]$[]) -> T.Mapping[T.Any, V] =
     """
     unions :: (Foldable f, Ord k) => f (Map k a) -> Map k a
     """
@@ -281,7 +281,7 @@ def unions(ms: T.Iterable[T.Mapping[T.Any, V]]) -> T.Mapping[T.Any, V] =
     )
 
 
-def unionsWith(func: (V, V) -> V, ms: T.Iterable[T.Mapping[T.Any, V]]) -> T.Mapping[T.Any, V] =
+def unionsWith(func: (V, V) -> V, ms: T.Mapping[T.Any, V]$[]) -> T.Mapping[T.Any, V] =
     """
     unionsWith :: (Foldable f, Ord k) => (a -> a -> a) -> f (Map k a) -> Map k a
     """

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75bd250e
+# __coconut_hash__ = 0xa41493cc
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Control/Concurrent/Async.coco by the Coconut compiler; edit that file rather than this one.
@@ -108,7 +108,7 @@ from prelude.base.io import unIO  #20 (line in Coconut source)
 from prelude.base.newtype import Wrapper  #21 (line in Coconut source)
 
 
-def _run_all(actions: T.Iterable[T.Any]) -> T.Tuple[T.Any, ...]:  #24 (line in Coconut source)
+def _run_all(actions: _coconut.typing.Iterable[T.Any]) -> T.Tuple[T.Any, ...]:  #24 (line in Coconut source)
     return (tuple)(thread_map(unIO, actions))  #25 (line in Coconut source)
 
 
@@ -185,7 +185,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapConcurrently)  #39 (line in 
 
 
 @_coconut_tco  #48 (line in Coconut source)
-def mapConcurrently_(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Iterable[T.Any]) -> IO:  #48 (line in Coconut source)
+def mapConcurrently_(func: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> IO:  #48 (line in Coconut source)
     """
     mapConcurrently_ :: Foldable f => (a -> IO b) -> f a -> IO ()
     """  #51 (line in Coconut source)
@@ -207,7 +207,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(forConcurrently)  #55 (line in 
 
 
 @_coconut_tco  #62 (line in Coconut source)
-def forConcurrently_(xs: T.Iterable[T.Any], func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #62 (line in Coconut source)
+def forConcurrently_(xs: _coconut.typing.Iterable[T.Any], func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #62 (line in Coconut source)
     """
     forConcurrently_ :: Foldable f => f a -> (a -> IO b) -> IO ()
     """  #65 (line in Coconut source)

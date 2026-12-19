@@ -65,7 +65,7 @@ foldrWithKey_ = foldrWithKey
 foldlWithKey_ = foldlWithKey
 
 
-def alterF(func: T.Callable[[T.Any], T.Any], k: T.Any, m: T.Mapping[T.Any, T.Any]) -> T.Any =
+def alterF(func: T.Any -> T.Any, k: T.Any, m: T.Mapping[T.Any, T.Any]) -> T.Any =
     """
     alterF :: (Functor f, Eq k, Hashable k) => (Maybe v -> f (Maybe v)) -> k -> HashMap k v -> f (HashMap k v)
     """
@@ -73,7 +73,7 @@ def alterF(func: T.Callable[[T.Any], T.Any], k: T.Any, m: T.Mapping[T.Any, T.Any
 
 
 def isSubmapOfBy(
-    func: T.Callable[[T.Any, T.Any], bool], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]
+    func: (T.Any, T.Any) -> bool, m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]
 ) -> bool =
     """
     isSubmapOfBy :: (Eq k, Hashable k) => (v1 -> v2 -> Bool) -> HashMap k v1 -> HashMap k v2 -> Bool
@@ -90,7 +90,7 @@ def compose(bc: T.Mapping[T.Any, T.Any], ab: T.Mapping[T.Any, T.Any]) -> T.Mappi
 
 
 def intersectionWithKey(
-    func: T.Callable[[T.Any, T.Any, T.Any], T.Any], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]
+    func: (T.Any, T.Any, T.Any) -> T.Any, m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]
 ) -> T.Mapping[T.Any, T.Any] =
     """
     intersectionWithKey :: (Eq k, Hashable k) => (k -> v1 -> v2 -> v3) -> HashMap k v1 -> HashMap k v2 -> HashMap k v3

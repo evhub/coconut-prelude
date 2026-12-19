@@ -120,7 +120,7 @@ data First[A](getFirst: Maybe[A]) from Newtype:
         case Just(x): func(x) `asTypeOf` self
         case _: self
 
-    def __toList__(self) -> T.Iterable[T.Any] = tuple(self.getFirst)
+    def __toList__(self) -> T.Any$[] = tuple(self.getFirst)
 
 
 data Last[A](getLast: Maybe[A]) from Newtype:
@@ -144,7 +144,7 @@ data Last[A](getLast: Maybe[A]) from Newtype:
         case Just(x): func(x) `asTypeOf` self
         case _: self
 
-    def __toList__(self) -> T.Iterable[T.Any] = tuple(self.getLast)
+    def __toList__(self) -> T.Any$[] = tuple(self.getLast)
 
 
 # Function and wrapper monoids:

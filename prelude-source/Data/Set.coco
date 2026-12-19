@@ -33,7 +33,7 @@ def singleton(x: A) -> T.FrozenSet[A] =
     frozenset((x,))
 
 
-def fromList(xs: T.Iterable[A]) -> T.FrozenSet[A] =
+def fromList(xs: A$[]) -> T.FrozenSet[A] =
     """
     fromList :: Ord a => [a] -> Set a
     """
@@ -114,7 +114,7 @@ def union(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> T.FrozenSet[A] =
     frozenset(s1) | frozenset(s2)
 
 
-def unions(ss: T.Iterable[T.AbstractSet[A]]) -> T.FrozenSet[A] =
+def unions(ss: T.AbstractSet[A]$[]) -> T.FrozenSet[A] =
     """
     unions :: (Foldable f, Ord a) => f (Set a) -> Set a
     """

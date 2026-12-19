@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf35a577
+# __coconut_hash__ = 0x1ff9a231
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Data/Aeson.coco by the Coconut compiler; edit that file rather than this one.
@@ -198,7 +198,7 @@ class String(_coconut_case_data_Value, _coconut.typing.NamedTuple("String", [("t
         if _coconut.namedtuple_fields_use_overrides: (text,) = _coconut.data_field_getters(1)  #52 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #52 (line in Coconut source)
 
-class Number(_coconut_case_data_Value, _coconut.typing.NamedTuple("Number", [("n", 'T.Union[int, float]')]), _coconut.case_data_variant):  #53 (line in Coconut source)
+class Number(_coconut_case_data_Value, _coconut.typing.NamedTuple("Number", [("n", '_coconut.typing.Union[int, float]')]), _coconut.case_data_variant):  #53 (line in Coconut source)
     __slots__ = ()  #53 (line in Coconut source)
     _coconut_is_data = True  #53 (line in Coconut source)
     __match_args__ = ('n',)  #53 (line in Coconut source)
@@ -286,7 +286,7 @@ def object(pairs: T.Any=(), **kwargs: T.Any) -> Value:  #61 (line in Coconut sou
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(object)  #61 (line in Coconut source)
 
 
-def pair(key: str, value: T.Any) -> T.Tuple[str, Value]:  #71 (line in Coconut source)
+def pair(key: str, value: T.Any) -> (_coconut.typing.Tuple[str, Value]):  #71 (line in Coconut source)
     """
     (.=) :: ToJSON v => Key -> v -> Pair
     """  #74 (line in Coconut source)
@@ -305,7 +305,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #79 (l
 # Encoding:
 
 
-def _variant_base(cls: type) -> T.Optional[type]:  #85 (line in Coconut source)
+def _variant_base(cls: type) -> _coconut.typing.Optional[type]:  #85 (line in Coconut source)
     """The case data type that cls is a case of, if any."""  #86 (line in Coconut source)
     mro = cls.__mro__  #87 (line in Coconut source)
     names = [c.__name__ for c in mro]  #88 (line in Coconut source)
@@ -678,7 +678,7 @@ _coconut_recursive_func_0 = toJSON  #102 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toJSON)  #102 (line in Coconut source)
 
 
-def _sorted_if_possible(xs: T.Iterable[T.Any]) -> T.List[T.Any]:  #139 (line in Coconut source)
+def _sorted_if_possible(xs: _coconut.typing.Iterable[T.Any]) -> T.List[T.Any]:  #139 (line in Coconut source)
     return sorted(xs) if all(((isinstance)(x, (int, float, str)) for x in xs)) else list(xs)  #140 (line in Coconut source)
 
 
@@ -1244,7 +1244,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mismatch)  #228 (line in Cocon
 
 
 @_coconut_tco  #232 (line in Coconut source)
-def _sequence(results: T.Iterable[Either]) -> Either:  #232 (line in Coconut source)
+def _sequence(results: _coconut.typing.Iterable[Either]) -> Either:  #232 (line in Coconut source)
     """Right of the list of the values, or the first Left."""  #233 (line in Coconut source)
     values: T.List[T.Any] = []  #234 (line in Coconut source)
     for r in results:  #235 (line in Coconut source)
@@ -1871,7 +1871,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_array)  #338 (line in Co
 
 
 @_coconut_tco  #353 (line in Coconut source)
-def _parse_elems(tps: T.List[T.Any], elems: T.Sequence[Value]) -> Either:  #353 (line in Coconut source)
+def _parse_elems(tps: T.List[T.Any], elems: _coconut.typing.Sequence[Value]) -> Either:  #353 (line in Coconut source)
     return _coconut_tail_call(_sequence, (_at("[{_coconut_format_0}]".format(_coconut_format_0=(i)), _parse(tp, e)) for i, (tp, e) in enumerate(zip(tps, elems))))  #354 (line in Coconut source)
 
 
@@ -2101,7 +2101,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseJSON)  #417 (line in Cocon
 
 
 @_coconut_tco  #425 (line in Coconut source)
-def eitherDecode(tp: T.Any, s: T.Union[bytes, str]) -> Either:  #425 (line in Coconut source)
+def eitherDecode(tp: T.Any, s: _coconut.typing.Union[bytes, str]) -> Either:  #425 (line in Coconut source)
     """
     eitherDecode :: FromJSON a => ByteString -> Either String a
     """  #428 (line in Coconut source)
@@ -2127,7 +2127,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_path_prefix)  #436 (line 
 
 
 @_coconut_tco  #441 (line in Coconut source)
-def decode(tp: T.Any, s: T.Union[bytes, str]) -> Maybe:  #441 (line in Coconut source)
+def decode(tp: T.Any, s: _coconut.typing.Union[bytes, str]) -> Maybe:  #441 (line in Coconut source)
     """
     decode :: FromJSON a => ByteString -> Maybe a
     """  #444 (line in Coconut source)
@@ -2145,7 +2145,7 @@ eitherDecodeStrict = eitherDecode  #449 (line in Coconut source)
 
 
 @_coconut_tco  #455 (line in Coconut source)
-def parseEither(func: T.Callable[[T.Any,], Either], x: T.Any) -> Either:  #455 (line in Coconut source)
+def parseEither(func: _coconut.typing.Callable[[T.Any], Either], x: T.Any) -> Either:  #455 (line in Coconut source)
     """
     parseEither :: (a -> Parser b) -> a -> Either String b
     """  #458 (line in Coconut source)
@@ -2156,7 +2156,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseEither)  #455 (line in Coc
 
 
 @_coconut_tco  #462 (line in Coconut source)
-def parseMaybe(func: T.Callable[[T.Any,], Either], x: T.Any) -> Maybe:  #462 (line in Coconut source)
+def parseMaybe(func: _coconut.typing.Callable[[T.Any], Either], x: T.Any) -> Maybe:  #462 (line in Coconut source)
     """
     parseMaybe :: (a -> Parser b) -> a -> Maybe b
     """  #465 (line in Coconut source)
@@ -2167,7 +2167,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseMaybe)  #462 (line in Coco
 
 
 @_coconut_tco  #469 (line in Coconut source)
-def _with(name: str, kind: type, func: T.Callable[[T.Any,], Either], v: T.Any) -> Either:  #469 (line in Coconut source)
+def _with(name: str, kind: type, func: _coconut.typing.Callable[[T.Any], Either], v: T.Any) -> Either:  #469 (line in Coconut source)
     if (isinstance)(v, kind):  #470 (line in Coconut source)
         return _coconut_tail_call(func, v[0])  #470 (line in Coconut source)
     return _coconut_tail_call(Left, "parsing {_coconut_format_0} failed, expected {_coconut_format_1}, but encountered {_coconut_format_2}".format(_coconut_format_0=(name), _coconut_format_1=(kind.__name__), _coconut_format_2=(_value_type_name(v))))  #470 (line in Coconut source)
@@ -2177,7 +2177,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with)  #469 (line in Coconut s
 
 
 @_coconut_tco  #475 (line in Coconut source)
-def withObject(name: str, func: T.Callable[[T.Mapping[str, Value],], Either], v: Value) -> Either:  #475 (line in Coconut source)
+def withObject(name: str, func: _coconut.typing.Callable[[T.Mapping[str, Value]], Either], v: Value) -> Either:  #475 (line in Coconut source)
     """
     withObject :: String -> (Object -> Parser a) -> Value -> Parser a
     """  #478 (line in Coconut source)
@@ -2188,7 +2188,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withObject)  #475 (line in Coco
 
 
 @_coconut_tco  #482 (line in Coconut source)
-def withArray(name: str, func: T.Callable[[T.Tuple[Value, ...],], Either], v: Value) -> Either:  #482 (line in Coconut source)
+def withArray(name: str, func: _coconut.typing.Callable[[T.Tuple[Value, ...]], Either], v: Value) -> Either:  #482 (line in Coconut source)
     """
     withArray :: String -> (Array -> Parser a) -> Value -> Parser a
     """  #485 (line in Coconut source)
@@ -2199,7 +2199,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withArray)  #482 (line in Cocon
 
 
 @_coconut_tco  #489 (line in Coconut source)
-def withText(name: str, func: T.Callable[[str,], Either], v: Value) -> Either:  #489 (line in Coconut source)
+def withText(name: str, func: _coconut.typing.Callable[[str], Either], v: Value) -> Either:  #489 (line in Coconut source)
     """
     withText :: String -> (Text -> Parser a) -> Value -> Parser a
     """  #492 (line in Coconut source)
@@ -2210,7 +2210,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withText)  #489 (line in Coconu
 
 
 @_coconut_tco  #496 (line in Coconut source)
-def withScientific(name: str, func: T.Callable[[T.Union[int, float],], Either], v: Value) -> Either:  #496 (line in Coconut source)
+def withScientific(name: str, func: _coconut.typing.Callable[[_coconut.typing.Union[int, float]], Either], v: Value) -> Either:  #496 (line in Coconut source)
     """
     withScientific :: String -> (Scientific -> Parser a) -> Value -> Parser a
     """  #499 (line in Coconut source)
@@ -2221,7 +2221,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withScientific)  #496 (line in 
 
 
 @_coconut_tco  #503 (line in Coconut source)
-def withBool(name: str, func: T.Callable[[bool,], Either], v: Value) -> Either:  #503 (line in Coconut source)
+def withBool(name: str, func: _coconut.typing.Callable[[bool], Either], v: Value) -> Either:  #503 (line in Coconut source)
     """
     withBool :: String -> (Bool -> Parser a) -> Value -> Parser a
     """  #506 (line in Coconut source)

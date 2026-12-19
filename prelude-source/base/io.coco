@@ -78,7 +78,7 @@ def unIO(io: IO) -> T.Any =
 unsafePerformIO = unIO
 
 
-def runIO(func: T.Callable[..., T.Any]) -> T.Callable[..., T.Any] =
+def runIO(func: (...) -> T.Any) -> (...) -> T.Any =
     """
     runIO is a decorator that makes a function that returns an IO action
     into one that runs it; e.g.

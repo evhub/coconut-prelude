@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbbed521c
+# __coconut_hash__ = 0x480fd6f0
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/tests/test_logic_schemes_bytes.coco by the Coconut compiler; edit that file rather than this one.
@@ -213,7 +213,7 @@ class _coconut_case_data_ExprF(_coconut.case_data):  #100 (line in Coconut sourc
     __slots__ = ()  #100 (line in Coconut source)
 
     @_coconut_tco  #105 (line in Coconut source)
-    def __fmap__(self: ExprF, f: T.Callable[[T.Any,], T.Any]) -> ExprF:  # pyright: ignore[reportGeneralTypeIssues]  #105 (line in Coconut source)
+    def __fmap__(self: ExprF, f: _coconut.typing.Callable[[T.Any], T.Any]) -> ExprF:  # pyright: ignore[reportGeneralTypeIssues]  #105 (line in Coconut source)
         _coconut_case_match_to_0 = self  #105 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #106 (line in Coconut source)
         if TYPE_CHECKING:  #106 (line in Coconut source)

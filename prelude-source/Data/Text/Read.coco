@@ -11,7 +11,7 @@ import re as _re
 from prelude.base.types import Either, Left, Right
 
 
-Reader = T.Callable[[str], Either[str, T.Tuple[T.Any, str]]]
+type Reader = str -> Either[str, (T.Any; str)]
 
 _digits = _re.compile(r"[0-9]+")
 _hex_digits = _re.compile(r"[0-9a-fA-F]+")
@@ -19,13 +19,13 @@ _rational = _re.compile(r"[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?")
 
 
 def _read_match(
-    pattern: _re.Pattern, convert: T.Callable[[str], T.Any], expected: str, t: str
-) -> Either[str, T.Tuple[T.Any, str]] =
+    pattern: _re.Pattern, convert: str -> T.Any, expected: str, t: str
+) -> Either[str, (T.Any; str)] =
     Left("input does not start with " + expected) if m is None else Right((convert(m.group()), t[m.end() :])) where:
         m = pattern.match(t)
 
 
-def _reader(pattern: _re.Pattern, convert: T.Callable[[str], T.Any], expected: str) -> Reader =
+def _reader(pattern: _re.Pattern, convert: str -> T.Any, expected: str) -> Reader =
     _read_match$(pattern, convert, expected)
 
 
@@ -46,7 +46,7 @@ double: Reader = rational
 
 
 case def _signed:
-    type(reader: Reader, t: str) -> Either[str, T.Tuple[T.Any, str]]
+    type(reader: Reader, t: str) -> Either[str, (T.Any; str)]
     case(reader, "-" + rest) = reader(rest) |> fmap$(def ((x, more)) => (-x, more))
     case(reader, "+" + rest) = reader(rest)
     case(reader, t) = reader(t)

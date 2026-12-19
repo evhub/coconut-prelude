@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ebae0ad
+# __coconut_hash__ = 0xccc87985
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Data/Monoid.coco by the Coconut compiler; edit that file rather than this one.
@@ -502,7 +502,7 @@ class First(_coconut_data_fields_First[_coconut_typevar_A_4], Newtype, _coconut.
         return self  #121 (line in Coconut source)
 
 
-    def __toList__(self) -> T.Iterable[T.Any]:  #123 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #123 (line in Coconut source)
         return tuple(self.getFirst)  #123 (line in Coconut source)
 
 
@@ -631,7 +631,7 @@ class Last(_coconut_data_fields_Last[_coconut_typevar_A_5], Newtype, _coconut.ty
         return self  #145 (line in Coconut source)
 
 
-    def __toList__(self) -> T.Iterable[T.Any]:  #147 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #147 (line in Coconut source)
         return tuple(self.getLast)  #147 (line in Coconut source)
 
 

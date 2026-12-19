@@ -15,8 +15,8 @@ from prelude.Data.Tree import Node, \flatten, postorder
 
 
 Vertex = int
-Edge = T.Tuple[int, int]
-Bounds = T.Tuple[int, int]
+type Edge = (int; int)
+type Bounds = (int; int)
 Graph = Array
 Table = Array
 
@@ -54,7 +54,7 @@ def flattenSCC[A](scc: SCC[A]) -> T.List[A]:
             return list(vs)
 
 
-def flattenSCCs[A](sccs: T.Iterable[SCC[A]]) -> T.List[A] =
+def flattenSCCs[A](sccs: SCC[A]$[]) -> T.List[A] =
     """
     flattenSCCs :: [SCC a] -> [a]
     """
@@ -78,7 +78,7 @@ def edges(g: Array[T.List[int]]) -> T.List[Edge] =
     [(v, w) for v, ws in assocs(g) for w in ws]
 
 
-def buildG(bnds: Bounds, edges_: T.Iterable[Edge]) -> Array[T.List[int]] =
+def buildG(bnds: Bounds, edges_: Edge$[]) -> Array[T.List[int]] =
     """
     buildG :: Bounds -> [Edge] -> Graph
     -- each vertex's successors are listed in the order of the edges
@@ -109,7 +109,7 @@ def indegree(g: Array[T.List[int]]) -> Array[int] =
 
 
 def graphFromEdges[N, K](
-    entries: T.Iterable[(N; K; T.List[K])],
+    entries: (N; K; T.List[K])$[],
 ) -> (Array[T.List[int]]; int -> (N; K; T.List[K]); K -> Maybe[int]):
     """
     graphFromEdges :: Ord key => [(node, key, [key])] -> (Graph, Vertex -> (node, key, [key]), key -> Maybe Vertex)
@@ -124,7 +124,7 @@ def graphFromEdges[N, K](
     return graph, table.__getitem__, (k => Just(vertex_of[k]) if k in vertex_of else nothing)
 
 
-def graphFromEdges_[N, K](entries: T.Iterable[(N; K; T.List[K])]) -> (Array[T.List[int]]; int -> (N; K; T.List[K])) =
+def graphFromEdges_[N, K](entries: (N; K; T.List[K])$[]) -> (Array[T.List[int]]; int -> (N; K; T.List[K])) =
     """
     graphFromEdges' :: Ord key => [(node, key, [key])] -> (Graph, Vertex -> (node, key, [key]))
     """
@@ -135,7 +135,7 @@ def graphFromEdges_[N, K](entries: T.Iterable[(N; K; T.List[K])]) -> (Array[T.Li
 # Depth-first search:
 
 
-def dfs(g: Array[T.List[int]], roots: T.Iterable[int]) -> T.List[Node[int]]:
+def dfs(g: Array[T.List[int]], roots: int$[]) -> T.List[Node[int]]:
     """
     dfs :: Graph -> [Vertex] -> [Tree Vertex]
     -- the spanning forest of the vertices reachable from roots, visiting
@@ -226,7 +226,7 @@ def path(g: Array[T.List[int]], v: int, w: int) -> bool =
 # Strongly connected components of keyed nodes:
 
 
-def stronglyConnCompR[N, K](entries: T.Iterable[(N; K; T.List[K])]) -> T.List[SCC[(N; K; T.List[K])]]:
+def stronglyConnCompR[N, K](entries: (N; K; T.List[K])$[]) -> T.List[SCC[(N; K; T.List[K])]]:
     """
     stronglyConnCompR :: Ord key => [(node, key, [key])] -> [SCC (node, key, [key])]
     -- the strongly connected components, in reverse topological order
@@ -246,7 +246,7 @@ def stronglyConnCompR[N, K](entries: T.Iterable[(N; K; T.List[K])]) -> T.List[SC
     return [decode(t) for t in scc(g)]
 
 
-def stronglyConnComp[N, K](entries: T.Iterable[(N; K; T.List[K])]) -> T.List[SCC[N]] =
+def stronglyConnComp[N, K](entries: (N; K; T.List[K])$[]) -> T.List[SCC[N]] =
     """
     stronglyConnComp :: Ord key => [(node, key, [key])] -> [SCC node]
     """

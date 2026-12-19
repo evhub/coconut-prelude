@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8de9bbd0
+# __coconut_hash__ = 0x6b7f3aca
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/base/show.coco by the Coconut compiler; edit that file rather than this one.
@@ -223,14 +223,14 @@ def _is_data(x: T.Any) -> bool:  #128 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_data)  #128 (line in Coconut source)
 
 
-def _show_items(items: T.Iterable[T.Any], open_: str, close: str) -> str:  #132 (line in Coconut source)
+def _show_items(items: _coconut.typing.Iterable[T.Any], open_: str, close: str) -> str:  #132 (line in Coconut source)
     return open_ + ",".join((showPrec(0, x) for x in items)) + close  #133 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_items)  #132 (line in Coconut source)
 
 
-def _sorted_if_possible(xs: T.Iterable[T.Any], key: _coconut.typing.Callable[[T.Any], T.Any]) -> T.List[T.Any]:  #136 (line in Coconut source)
+def _sorted_if_possible(xs: _coconut.typing.Iterable[T.Any], key: _coconut.typing.Callable[[T.Any], T.Any]) -> T.List[T.Any]:  #136 (line in Coconut source)
     """Sort xs by key (as Haskell's Map and Set always are), if the keys are comparable."""  #137 (line in Coconut source)
     try:  #138 (line in Coconut source)
         return sorted(xs, key=key)  #139 (line in Coconut source)
@@ -537,7 +537,7 @@ def shows(x: T.Any) -> ShowS:  #222 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(shows)  #222 (line in Coconut source)
 
 
-def showList(xs: T.Iterable[T.Any]) -> ShowS:  #229 (line in Coconut source)
+def showList(xs: _coconut.typing.Iterable[T.Any]) -> ShowS:  #229 (line in Coconut source)
     """
     showList :: Show a => [a] -> ShowS
     """  #232 (line in Coconut source)

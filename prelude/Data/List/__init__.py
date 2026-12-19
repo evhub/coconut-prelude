@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1caca601
+# __coconut_hash__ = 0x82b641a1
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/List/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -146,7 +146,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #60 (l
 
 
 @_coconut_tco  #63 (line in Coconut source)
-def _like(xs: T.Any, items: T.Iterable[T.Any]) -> T.Any:  #63 (line in Coconut source)
+def _like(xs: T.Any, items: _coconut.typing.Iterable[T.Any]) -> T.Any:  #63 (line in Coconut source)
     """A str if xs is a str, otherwise a list."""  #64 (line in Coconut source)
     if (isinstance)(xs, str):  #65 (line in Coconut source)
         return _coconut_tail_call("".join, items)  #65 (line in Coconut source)
@@ -166,7 +166,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ordering_to_int)  #68 (line in
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #72 (line in Coconut source)
 
 @_coconut_tco  #72 (line in Coconut source)
-def _key_of(cmp: _coconut.typing.Callable[[_coconut_typevar_A_0, _coconut_typevar_A_0], Ordering]) -> T.Callable[[_coconut_typevar_A_0,], T.Any]:  #72 (line in Coconut source)
+def _key_of(cmp: _coconut.typing.Callable[[_coconut_typevar_A_0, _coconut_typevar_A_0], Ordering]) -> _coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]:  #72 (line in Coconut source)
     return _coconut_tail_call(_cmp_to_key, lambda x, y: _ordering_to_int(cmp(x, y)))  # type: ignore  #73 (line in Coconut source)
 
 
@@ -478,14 +478,14 @@ def _perms(tts: T.List[T.Any], is_: T.List[T.Any]) -> T.List[T.List[T.Any]]:  #2
         return []  #254 (line in Coconut source)
     t, ts = tts[0], tts[1:]  #255 (line in Coconut source)
 
-    def interleave_(f: T.Callable[[T.List[T.Any],], T.List[T.Any]], ys: T.List[T.Any], r: T.List[T.List[T.Any]]) -> (_coconut.typing.Tuple[T.List[T.Any], T.List[T.List[T.Any]]]):  #257 (line in Coconut source)
+    def interleave_(f: _coconut.typing.Callable[[T.List[T.Any]], T.List[T.Any]], ys: T.List[T.Any], r: T.List[T.List[T.Any]]) -> (_coconut.typing.Tuple[T.List[T.Any], T.List[T.List[T.Any]]]):  #257 (line in Coconut source)
         if not ys:  #258 (line in Coconut source)
             return (ts, r)  #259 (line in Coconut source)
         y, ys_rest = ys[0], ys[1:]  #260 (line in Coconut source)
         us, zs = interleave_(_coconut_base_compose((_coconut_left_section(_coconut.operator.add, [y,])), (f, 0, False)), ys_rest, r)  #261 (line in Coconut source)
         return ([y,] + us, [f([t, y] + us),] + zs)  #262 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(interleave_, None, {"T": lambda: T, "_coconut": lambda: _coconut})  #257 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(interleave_, None, {"_coconut": lambda: _coconut, "T": lambda: T})  #257 (line in Coconut source)
 
 
     def interleave(xs_: T.List[T.Any], r: T.List[T.List[T.Any]]) -> T.List[T.List[T.Any]]:  #264 (line in Coconut source)
@@ -1027,7 +1027,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip3)  #600 (line in Coconut so
 
 
 @_coconut_tco  #607 (line in Coconut source)
-def zipN(*xss: T.Iterable[T.Any]) -> T.Iterator[T.Tuple[T.Any, ...]]:  #607 (line in Coconut source)
+def zipN(*xss: _coconut.typing.Iterable[T.Any]) -> T.Iterator[T.Tuple[T.Any, ...]]:  #607 (line in Coconut source)
     """
     zipN(xs1, xs2, ...) is zip, zip3, zip4, ... for any number of lists
     """  #610 (line in Coconut source)
@@ -1072,7 +1072,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith3)  #624 (line in Coconu
 
 
 @_coconut_tco  #631 (line in Coconut source)
-def zipWithN(func: T.Callable[..., T.Any], *xss: T.Iterable[T.Any]) -> T.Iterator[T.Any]:  #631 (line in Coconut source)
+def zipWithN(func: _coconut.typing.Callable[..., T.Any], *xss: _coconut.typing.Iterable[T.Any]) -> T.Iterator[T.Any]:  #631 (line in Coconut source)
     """
     zipWithN(func, xs1, xs2, ...) is zipWith, zipWith3, ... for any number of lists
     """  #634 (line in Coconut source)
@@ -1114,7 +1114,7 @@ def unzip3(triples: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typ
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unzip3)  #648 (line in Coconut source)
 
 
-def unzipN(tuples: T.Iterable[T.Tuple[T.Any, ...]], n: int) -> T.Tuple[T.List[T.Any], ...]:  #655 (line in Coconut source)
+def unzipN(tuples: _coconut.typing.Iterable[T.Tuple[T.Any, ...]], n: int) -> T.Tuple[T.List[T.Any], ...]:  #655 (line in Coconut source)
     """
     unzipN(tuples, n) is unzip, unzip3, ... for tuples of length n
     """  #658 (line in Coconut source)

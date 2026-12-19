@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd85e22d
+# __coconut_hash__ = 0xbe85ba2a
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Data/Either.coco by the Coconut compiler; edit that file rather than this one.
@@ -96,7 +96,7 @@ from prelude.base.types import either  # NOQA (re-exported)  #7 (line in Coconut
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #15 (line in Coconut source)
 
-def lefts(es: T.Iterable[Either[_coconut_typevar_A_0, T.Any]]) -> T.Iterator[_coconut_typevar_A_0]:  #15 (line in Coconut source)
+def lefts(es: _coconut.typing.Iterable[Either[_coconut_typevar_A_0, T.Any]]) -> T.Iterator[_coconut_typevar_A_0]:  #15 (line in Coconut source)
     """
     lefts :: [Either a b] -> [a]
     -- lazy
@@ -109,7 +109,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lefts)  #15 (line in Coconut so
 
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #23 (line in Coconut source)
 
-def rights(es: T.Iterable[Either[T.Any, _coconut_typevar_B_0]]) -> T.Iterator[_coconut_typevar_B_0]:  #23 (line in Coconut source)
+def rights(es: _coconut.typing.Iterable[Either[T.Any, _coconut_typevar_B_0]]) -> T.Iterator[_coconut_typevar_B_0]:  #23 (line in Coconut source)
     """
     rights :: [Either a b] -> [b]
     -- lazy
@@ -123,7 +123,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(rights)  #23 (line in Coconut s
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #31 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #31 (line in Coconut source)
 
-def partitionEithers(es: T.Iterable[Either[_coconut_typevar_A_1, _coconut_typevar_B_1]]) -> (_coconut.typing.Tuple[list[_coconut_typevar_A_1], list[_coconut_typevar_B_1]]):  #31 (line in Coconut source)
+def partitionEithers(es: _coconut.typing.Iterable[Either[_coconut_typevar_A_1, _coconut_typevar_B_1]]) -> (_coconut.typing.Tuple[list[_coconut_typevar_A_1], list[_coconut_typevar_B_1]]):  #31 (line in Coconut source)
     """
     partitionEithers :: [Either a b] -> ([a], [b])
     """  #34 (line in Coconut source)

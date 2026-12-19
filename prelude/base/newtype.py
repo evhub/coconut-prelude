@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6842b9a5
+# __coconut_hash__ = 0xfa7301aa
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/base/newtype.coco by the Coconut compiler; edit that file rather than this one.
@@ -132,7 +132,7 @@ class Newtype(Wrapper):  #23 (line in Coconut source)
         return _coconut_tail_call((asTypeOf), func(self.unwrap()), self)  #36 (line in Coconut source)
 
 
-    def __toList__(self) -> T.Iterable[T.Any]:  #38 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #38 (line in Coconut source)
         return (self.unwrap(),)  #38 (line in Coconut source)
 
 

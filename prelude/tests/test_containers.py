@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc64b6b8f
+# __coconut_hash__ = 0x2082136b
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/tests/test_containers.coco by the Coconut compiler; edit that file rather than this one.
@@ -298,7 +298,7 @@ class _coconut_case_data_Tree(_coconut.case_data, _coconut.typing.Generic[_cocon
 
 
     @_coconut_tco  #128 (line in Coconut source)
-    def __toList__(self: Tree[_coconut_typevar_A_0]) -> T.Iterable[_coconut_typevar_A_0]:  # pyright: ignore[reportGeneralTypeIssues]  #128 (line in Coconut source)
+    def __toList__(self: Tree[_coconut_typevar_A_0]) -> _coconut.typing.Iterable[_coconut_typevar_A_0]:  # pyright: ignore[reportGeneralTypeIssues]  #128 (line in Coconut source)
         _coconut_case_match_to_1 = self  #128 (line in Coconut source)
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #129 (line in Coconut source)
         if TYPE_CHECKING:  #129 (line in Coconut source)

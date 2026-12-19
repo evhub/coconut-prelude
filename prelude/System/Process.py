@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x60e6334
+# __coconut_hash__ = 0x1621d8bf
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/System/Process.coco by the Coconut compiler; edit that file rather than this one.
@@ -276,7 +276,7 @@ class CreateProcess(_coconut.typing.NamedTuple("CreateProcess", [("cmdspec", 'Cm
         _coconut_data_defaults = {1: __new__.__defaults__[0], 2: __new__.__defaults__[1], 3: __new__.__defaults__[2], 4: __new__.__defaults__[3], 5: __new__.__defaults__[4]}  #34 (line in Coconut source)
 
 @_coconut_tco  #49 (line in Coconut source)
-def proc(executable: str, args: T.Iterable[str]) -> CreateProcess:  #49 (line in Coconut source)
+def proc(executable: str, args: _coconut.typing.Iterable[str]) -> CreateProcess:  #49 (line in Coconut source)
     """
     proc :: FilePath -> [String] -> CreateProcess
     """  #52 (line in Coconut source)
@@ -559,7 +559,7 @@ def _maybe_pipe(pipe: T.Any) -> Maybe:  #99 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_maybe_pipe)  #99 (line in Coconut source)
 
 
-def _create_process(cp: CreateProcess) -> T.Tuple[Maybe, Maybe, Maybe, ProcessHandle]:  #103 (line in Coconut source)
+def _create_process(cp: CreateProcess) -> (_coconut.typing.Tuple[Maybe, Maybe, Maybe, ProcessHandle]):  #103 (line in Coconut source)
     _coconut_where_p_0 = _popen(cp)  #105 (line in Coconut source)
 
 
@@ -581,7 +581,7 @@ def createProcess(cp: CreateProcess) -> IO:  #108 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(createProcess)  #108 (line in Coconut source)
 
 
-def _cleanup(handles: T.Tuple[Maybe, Maybe, Maybe, ProcessHandle]) -> T.Tuple[()]:  #116 (line in Coconut source)
+def _cleanup(handles: (_coconut.typing.Tuple[Maybe, Maybe, Maybe, ProcessHandle])) -> T.Tuple[()]:  #116 (line in Coconut source)
     for h in handles[:3]:  #117 (line in Coconut source)
         if (isinstance)(h, Just):  #118 (line in Coconut source)
             h.x.close()  #119 (line in Coconut source)
@@ -596,7 +596,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cleanup)  #116 (line in Coconu
 
 
 @_coconut_tco  #127 (line in Coconut source)
-def cleanupProcess(handles: T.Tuple[Maybe, Maybe, Maybe, ProcessHandle]) -> IO:  #127 (line in Coconut source)
+def cleanupProcess(handles: (_coconut.typing.Tuple[Maybe, Maybe, Maybe, ProcessHandle])) -> IO:  #127 (line in Coconut source)
     """
     cleanupProcess :: (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle) -> IO ()
     -- closes the pipes and terminates the process if it's still running
@@ -608,7 +608,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(cleanupProcess)  #127 (line in 
 
 
 @_coconut_tco  #135 (line in Coconut source)
-def withCreateProcess(cp: CreateProcess, action: T.Callable[..., T.Any]) -> IO:  #135 (line in Coconut source)
+def withCreateProcess(cp: CreateProcess, action: _coconut.typing.Callable[..., T.Any]) -> IO:  #135 (line in Coconut source)
     """
     withCreateProcess :: CreateProcess -> (Maybe Handle -> Maybe Handle -> Maybe Handle -> ProcessHandle -> IO a) -> IO a
     -- runs action on a new process, cleaning it up afterwards (even if
@@ -621,7 +621,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withCreateProcess)  #135 (line 
 
 
 @_coconut_tco  #144 (line in Coconut source)
-def spawnProcess(executable: str, args: T.Iterable[str]) -> IO:  #144 (line in Coconut source)
+def spawnProcess(executable: str, args: _coconut.typing.Iterable[str]) -> IO:  #144 (line in Coconut source)
     """
     spawnProcess :: FilePath -> [String] -> IO ProcessHandle
     """  #147 (line in Coconut source)
@@ -767,7 +767,7 @@ def _describe(cp: CreateProcess) -> str:  #192 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_describe)  #192 (line in Coconut source)
 
 
-def _run(cp: CreateProcess, stdin: str) -> T.Tuple[ExitCode, str, str]:  #197 (line in Coconut source)
+def _run(cp: CreateProcess, stdin: str) -> (_coconut.typing.Tuple[ExitCode, str, str]):  #197 (line in Coconut source)
     _coconut_where_p_1 = _popen(cp, stdin=_subprocess.PIPE, stdout=_subprocess.PIPE, stderr=_subprocess.PIPE)  #199 (line in Coconut source)
     _coconut_where_out_0, _coconut_where_err_0 = _coconut_where_p_1.communicate(stdin)  #200 (line in Coconut source)
 
@@ -871,7 +871,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(readCreateProcessWithExitCode) 
 
 
 @_coconut_tco  #224 (line in Coconut source)
-def readProcessWithExitCode(executable: str, args: T.Iterable[str], stdin: str) -> IO:  #224 (line in Coconut source)
+def readProcessWithExitCode(executable: str, args: _coconut.typing.Iterable[str], stdin: str) -> IO:  #224 (line in Coconut source)
     """
     readProcessWithExitCode :: FilePath -> [String] -> String -> IO (ExitCode, String, String)
     """  #227 (line in Coconut source)
@@ -896,7 +896,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(readCreateProcess)  #231 (line 
 
 
 @_coconut_tco  #241 (line in Coconut source)
-def readProcess(executable: str, args: T.Iterable[str], stdin: str) -> IO:  #241 (line in Coconut source)
+def readProcess(executable: str, args: _coconut.typing.Iterable[str], stdin: str) -> IO:  #241 (line in Coconut source)
     """
     readProcess :: FilePath -> [String] -> String -> IO String
     -- e.g. unIO(readProcess("tr", ["a-z", "A-Z"], "hi")) == "HI"
@@ -916,7 +916,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_call)  #249 (line in Coconut s
 
 
 @_coconut_tco  #253 (line in Coconut source)
-def callProcess(executable: str, args: T.Iterable[str]) -> IO:  #253 (line in Coconut source)
+def callProcess(executable: str, args: _coconut.typing.Iterable[str]) -> IO:  #253 (line in Coconut source)
     """
     callProcess :: FilePath -> [String] -> IO ()
     -- runs a command and waits for it; raises an IOError if it fails
@@ -950,7 +950,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(system)  #268 (line in Coconut 
 
 
 @_coconut_tco  #275 (line in Coconut source)
-def rawSystem(executable: str, args: T.Iterable[str]) -> IO:  #275 (line in Coconut source)
+def rawSystem(executable: str, args: _coconut.typing.Iterable[str]) -> IO:  #275 (line in Coconut source)
     """
     rawSystem :: String -> [String] -> IO ExitCode
     """  #278 (line in Coconut source)

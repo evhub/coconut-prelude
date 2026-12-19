@@ -18,7 +18,7 @@ from prelude.System.FilePath import makeRelative
 from prelude.Control.Exception import bracket
 
 
-def _unit_io(func: T.Callable[..., T.Any], *args: T.Any, **kwargs: T.Any) -> IO =
+def _unit_io(func: (...) -> T.Any, *args: T.Any, **kwargs: T.Any) -> IO =
     """IO action that calls func(*args, **kwargs) and returns ()."""
     IO(() => ident((), side_effect=_ => func(*args, **kwargs)))
 
@@ -254,11 +254,11 @@ def findExecutable(name: str) -> IO =
     IO(() => _maybe(_shutil.which(name)))
 
 
-def _find_files(dirs: T.Iterable[str], name: str, cond: T.Callable[[str], bool]) -> T.List[str] =
+def _find_files(dirs: str$[], name: str, cond: str -> bool) -> T.List[str] =
     [p for p in (_os.path.join(d, name) for d in dirs) if _os.path.isfile(p) and cond(p)]
 
 
-def findFiles(dirs: T.Iterable[str], name: str) -> IO =
+def findFiles(dirs: str$[], name: str) -> IO =
     """
     findFiles :: [FilePath] -> String -> IO [FilePath]
     -- every dir </> name in dirs that's a file
@@ -266,14 +266,14 @@ def findFiles(dirs: T.Iterable[str], name: str) -> IO =
     IO(() => _find_files(dirs, name, const(True)))
 
 
-def findFilesWith(cond: T.Callable[[str], T.Any], dirs: T.Iterable[str], name: str) -> IO =
+def findFilesWith(cond: str -> T.Any, dirs: str$[], name: str) -> IO =
     """
     findFilesWith :: (FilePath -> IO Bool) -> [FilePath] -> String -> IO [FilePath]
     """
     IO(() => _find_files(dirs, name, cond ..> unIO))
 
 
-def findFile(dirs: T.Iterable[str], name: str) -> IO =
+def findFile(dirs: str$[], name: str) -> IO =
     """
     findFile :: [FilePath] -> String -> IO (Maybe FilePath)
     -- the first dir </> name in dirs that's a file

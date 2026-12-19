@@ -19,7 +19,7 @@ A = T.TypeVar("A")
 
 
 data Splitter(
-    matcher: (T.Sequence[T.Any], int) -> int?,
+    matcher: (T.Any[], int) -> int?,
     delim_policy: str,
     condensing: bool,
     init_blank: bool,
@@ -35,15 +35,15 @@ data Splitter(
     """
 
 
-def _splitter(matcher: (T.Sequence[T.Any], int) -> int?) -> Splitter =
+def _splitter(matcher: (T.Any[], int) -> int?) -> Splitter =
     Splitter(matcher, "keep", False, True, True, True)
 
 
-def _sublist_matcher(sub: T.Sequence[T.Any], xs: T.Sequence[T.Any], i: int) -> int? =
+def _sublist_matcher(sub: T.Any[], xs: T.Any[], i: int) -> int? =
     len(sub) if tuple(xs[i : i + len(sub)]) == tuple(sub) else None
 
 
-def onSublist(sub: T.Iterable[T.Any]) -> Splitter =
+def onSublist(sub: T.Any$[]) -> Splitter =
     """
     onSublist :: Eq a => [a] -> Splitter a
     -- a delimiter is the whole sublist sub
@@ -51,7 +51,7 @@ def onSublist(sub: T.Iterable[T.Any]) -> Splitter =
     _splitter(_sublist_matcher$(tuple(sub)))
 
 
-def oneOf(elts: T.Iterable[T.Any]) -> Splitter =
+def oneOf(elts: T.Any$[]) -> Splitter =
     """
     oneOf :: Eq a => [a] -> Splitter a
     -- a delimiter is any one of elts
@@ -135,7 +135,7 @@ def dropBlanks(s: Splitter) -> Splitter =
     )
 
 
-def startsWith(sub: T.Iterable[T.Any]) -> Splitter =
+def startsWith(sub: T.Any$[]) -> Splitter =
     """
     startsWith :: Eq a => [a] -> Splitter a
     -- splits before each occurrence of sub, keeping it
@@ -147,7 +147,7 @@ def startsWith(sub: T.Iterable[T.Any]) -> Splitter =
     )
 
 
-def endsWith(sub: T.Iterable[T.Any]) -> Splitter =
+def endsWith(sub: T.Any$[]) -> Splitter =
     """
     endsWith :: Eq a => [a] -> Splitter a
     -- splits after each occurrence of sub, keeping it
@@ -162,12 +162,12 @@ def endsWith(sub: T.Iterable[T.Any]) -> Splitter =
 # Splitting:
 
 
-def _find(s: Splitter, xs: T.Sequence[T.Any], start: int) -> (int; int)? =
+def _find(s: Splitter, xs: T.Any[], start: int) -> (int; int)? =
     """The (start, end) of the first delimiter at or after start, if any."""
     next(((i, i + n) for i in range(start, len(xs)) if (n := s.matcher(xs, i))), None)
 
 
-def _delimiters(s: Splitter, xs: T.Sequence[T.Any]) -> T.List[(int; int)] =
+def _delimiters(s: Splitter, xs: T.Any[]) -> T.List[(int; int)] =
     """The positions of the delimiters in xs, found left to right without overlapping."""
     (
         iterate(span => _find(s, xs, span[1]), _find(s, xs, 0))
@@ -185,7 +185,7 @@ def _condensed(spans: T.List[(int; int)]) -> T.List[(int; int)] =
     )
 
 
-def _chunks(s: Splitter, xs: T.Sequence[T.Any]) -> T.List[(str; T.Any)]:
+def _chunks(s: Splitter, xs: T.Any[]) -> T.List[(str; T.Any)]:
     """The text and delimiter chunks of xs, alternating, starting and ending with text."""
     spans = _delimiters(s, xs) |> (_condensed if s.condensing else ident)
     starts = [0] + [end for _, end in spans]
@@ -217,7 +217,7 @@ def _apply_blank_policy(s: Splitter, chunks: T.List[(str; T.Any)]) -> T.List[(st
     ]
 
 
-def split(s: Splitter, xs: T.Iterable[A]) -> T.List[T.Any] =
+def split(s: Splitter, xs: A$[]) -> T.List[T.Any] =
     """
     split :: Splitter a -> [a] -> [[a]]
     """
@@ -231,14 +231,14 @@ def split(s: Splitter, xs: T.Iterable[A]) -> T.List[T.Any] =
         items = xs if xs `isinstance` (str, tuple, list) else list(xs)
 
 
-def _split_empty(xs: T.Iterable[A]) -> T.List[T.Any] =
+def _split_empty(xs: A$[]) -> T.List[T.Any] =
     [xs[:0] if xs `isinstance` str else []] + [rebuild(xs, (x,)) if xs `isinstance` str else [x] for x in xs]
 
 
 # Convenience functions:
 
 
-def splitOn(delim: T.Sequence[A], xs: T.Iterable[A]) -> T.List[T.Any] =
+def splitOn(delim: A[], xs: A$[]) -> T.List[T.Any] =
     """
     splitOn :: Eq a => [a] -> [a] -> [[a]]
     -- splitOn(",", "a,b,,c") == ["a", "b", "", "c"]
@@ -246,21 +246,21 @@ def splitOn(delim: T.Sequence[A], xs: T.Iterable[A]) -> T.List[T.Any] =
     split(dropDelims(onSublist(delim)), xs) if len(delim) else _split_empty(xs)
 
 
-def splitOneOf(delims: T.Iterable[A], xs: T.Iterable[A]) -> T.List[T.Any] =
+def splitOneOf(delims: A$[], xs: A$[]) -> T.List[T.Any] =
     """
     splitOneOf :: Eq a => [a] -> [a] -> [[a]]
     """
     split(dropDelims(oneOf(delims)), xs)
 
 
-def splitWhen(pred: A -> bool, xs: T.Iterable[A]) -> T.List[T.Any] =
+def splitWhen(pred: A -> bool, xs: A$[]) -> T.List[T.Any] =
     """
     splitWhen :: (a -> Bool) -> [a] -> [[a]]
     """
     split(dropDelims(whenElt(pred)), xs)
 
 
-def endBy(delim: T.Sequence[A], xs: T.Iterable[A]) -> T.List[T.Any] =
+def endBy(delim: A[], xs: A$[]) -> T.List[T.Any] =
     """
     endBy :: Eq a => [a] -> [a] -> [[a]]
     -- endBy(";", "a;b;") == ["a", "b"]
@@ -268,14 +268,14 @@ def endBy(delim: T.Sequence[A], xs: T.Iterable[A]) -> T.List[T.Any] =
     split(onSublist(delim) |> dropDelims |> dropFinalBlank, xs)
 
 
-def endByOneOf(delims: T.Iterable[A], xs: T.Iterable[A]) -> T.List[T.Any] =
+def endByOneOf(delims: A$[], xs: A$[]) -> T.List[T.Any] =
     """
     endByOneOf :: Eq a => [a] -> [a] -> [[a]]
     """
     split(oneOf(delims) |> dropDelims |> dropFinalBlank, xs)
 
 
-def wordsBy(pred: A -> bool, xs: T.Iterable[A]) -> T.List[T.Any] =
+def wordsBy(pred: A -> bool, xs: A$[]) -> T.List[T.Any] =
     """
     wordsBy :: (a -> Bool) -> [a] -> [[a]]
     -- like words, splitting on elements satisfying pred
@@ -283,7 +283,7 @@ def wordsBy(pred: A -> bool, xs: T.Iterable[A]) -> T.List[T.Any] =
     split(whenElt(pred) |> dropDelims |> dropBlanks, xs)
 
 
-def linesBy(pred: A -> bool, xs: T.Iterable[A]) -> T.List[T.Any] =
+def linesBy(pred: A -> bool, xs: A$[]) -> T.List[T.Any] =
     """
     linesBy :: (a -> Bool) -> [a] -> [[a]]
     -- like lines, splitting on elements satisfying pred
@@ -291,7 +291,7 @@ def linesBy(pred: A -> bool, xs: T.Iterable[A]) -> T.List[T.Any] =
     split(whenElt(pred) |> dropDelims |> dropFinalBlank, xs)
 
 
-def chunksOf(n: int, xs: T.Iterable[A]) -> T.List[T.Any] =
+def chunksOf(n: int, xs: A$[]) -> T.List[T.Any] =
     """
     chunksOf :: Int -> [e] -> [[e]]
     """
@@ -299,7 +299,7 @@ def chunksOf(n: int, xs: T.Iterable[A]) -> T.List[T.Any] =
         items = xs if xs `isinstance` (str, tuple, list) else list(xs)
 
 
-def splitPlaces(ns: T.Iterable[int], xs: T.Iterable[A]) -> T.List[T.Any] =
+def splitPlaces(ns: int$[], xs: A$[]) -> T.List[T.Any] =
     """
     splitPlaces :: Integral a => [a] -> [e] -> [[e]]
     -- chunks of the given lengths, stopping when xs runs out
@@ -309,7 +309,7 @@ def splitPlaces(ns: T.Iterable[int], xs: T.Iterable[A]) -> T.List[T.Any] =
         starts = scan((+), ns, 0) |> list
 
 
-def splitPlacesBlanks(ns: T.Iterable[int], xs: T.Iterable[A]) -> T.List[T.Any] =
+def splitPlacesBlanks(ns: int$[], xs: A$[]) -> T.List[T.Any] =
     """
     splitPlacesBlanks :: Integral a => [a] -> [e] -> [[e]]
     -- like splitPlaces, but continues with blank chunks after xs runs out
@@ -319,7 +319,7 @@ def splitPlacesBlanks(ns: T.Iterable[int], xs: T.Iterable[A]) -> T.List[T.Any] =
         starts = scan((+), ns, 0) |> list
 
 
-def divvy(n: int, step: int, xs: T.Iterable[A]) -> T.List[T.Any] =
+def divvy(n: int, step: int, xs: A$[]) -> T.List[T.Any] =
     """
     divvy :: Int -> Int -> [a] -> [[a]]
     -- windows of length n, starting every step elements, dropping any

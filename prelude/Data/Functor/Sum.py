@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x57c0cf71
+# __coconut_hash__ = 0x9f804b21
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/Functor/Sum.coco by the Coconut compiler; edit that file rather than this one.
@@ -105,7 +105,7 @@ class _coconut_case_data_Sum(_coconut.case_data):  #10 (line in Coconut source)
 
 
     @_coconut_tco  #20 (line in Coconut source)
-    def __toList__(self: Sum) -> T.Iterable[T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #20 (line in Coconut source)
+    def __toList__(self: Sum) -> _coconut.typing.Iterable[T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #20 (line in Coconut source)
         from prelude.base.foldable import toList  #21 (line in Coconut source)
         return _coconut_tail_call(toList, _inner(self))  #22 (line in Coconut source)
 

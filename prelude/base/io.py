@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7743353c
+# __coconut_hash__ = 0x3da05b9b
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/base/io.coco by the Coconut compiler; edit that file rather than this one.
@@ -210,7 +210,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(unIO)  #68 (line in Coconut sou
 unsafePerformIO = unIO  #78 (line in Coconut source)
 
 
-def runIO(func: T.Callable[..., T.Any]) -> T.Callable[..., T.Any]:  #81 (line in Coconut source)
+def runIO(func: _coconut.typing.Callable[..., T.Any]) -> _coconut.typing.Callable[..., T.Any]:  #81 (line in Coconut source)
     """
     runIO is a decorator that makes a function that returns an IO action
     into one that runs it; e.g.

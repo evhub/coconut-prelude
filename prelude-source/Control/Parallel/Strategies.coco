@@ -18,7 +18,7 @@ import typing as T
 from prelude.base.classes import rebuild
 
 
-Strategy = T.Callable[[T.Callable[[T.Any], T.Any], T.Iterable[T.Any]], T.Iterable[T.Any]]
+type Strategy = (T.Any -> T.Any, T.Any$[]) -> T.Any$[]
 
 
 #: rseq :: Strategy a
@@ -54,7 +54,7 @@ def parList(strategy: Strategy) -> Strategy =
     strategy
 
 
-def parMap(strategy: Strategy, func: T.Any -> T.Any, xs: T.Iterable[T.Any]) -> T.Any =
+def parMap(strategy: Strategy, func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     """
     parMap :: Strategy b -> (a -> b) -> [a] -> [b]
     -- e.g. parMap(rpar, expensive, xs); the result has the type of xs
@@ -62,7 +62,7 @@ def parMap(strategy: Strategy, func: T.Any -> T.Any, xs: T.Iterable[T.Any]) -> T
     rebuild(xs, strategy(func, xs))
 
 
-def using(xs: T.Iterable[T.Any], strategy: Strategy) -> T.Any =
+def using(xs: T.Any$[], strategy: Strategy) -> T.Any =
     """
     using :: a -> Strategy a -> a
     -- evaluates (the items of) xs with strategy; e.g. using(map(f, xs), rpar)

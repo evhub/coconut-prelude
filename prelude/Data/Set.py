@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x88c1c054
+# __coconut_hash__ = 0xac65b56b
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Data/Set.coco by the Coconut compiler; edit that file rather than this one.
@@ -133,7 +133,7 @@ def singleton(x: A) -> T.FrozenSet[A]:  #29 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #29 (line in Coconut source)
 
 
-def fromList(xs: T.Iterable[A]) -> T.FrozenSet[A]:  #36 (line in Coconut source)
+def fromList(xs: _coconut.typing.Iterable[A]) -> T.FrozenSet[A]:  #36 (line in Coconut source)
     """
     fromList :: Ord a => [a] -> Set a
     """  #39 (line in Coconut source)
@@ -249,7 +249,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #110 (line in Coconut s
 
 
 @_coconut_tco  #117 (line in Coconut source)
-def unions(ss: T.Iterable[T.AbstractSet[A]]) -> T.FrozenSet[A]:  #117 (line in Coconut source)
+def unions(ss: _coconut.typing.Iterable[T.AbstractSet[A]]) -> T.FrozenSet[A]:  #117 (line in Coconut source)
     """
     unions :: (Foldable f, Ord a) => f (Set a) -> Set a
     """  #120 (line in Coconut source)

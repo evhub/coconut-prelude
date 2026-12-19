@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x64b3e485
+# __coconut_hash__ = 0x4c3e62e6
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Text/Parsec/Expr.coco by the Coconut compiler; edit that file rather than this one.
@@ -266,10 +266,14 @@ if TYPE_CHECKING:  #44 (line in Coconut source)
 else:  #44 (line in Coconut source)
     Operator = _coconut_case_data_Operator  #44 (line in Coconut source)
 
-OperatorTable = T.List[T.List[Operator]]  #55 (line in Coconut source)
+if TYPE_CHECKING:  #55 (line in Coconut source)
+    OperatorTable: _coconut.typing.TypeAlias = 'T.List[T.List[Operator]]'  #55 (line in Coconut source)
+else:  #55 (line in Coconut source)
+    OperatorTable = _coconut_type_alias('OperatorTable', 'T.List[T.List[Operator]]', _coconut.globals())  #55 (line in Coconut source)
 
 
-def buildExpressionParser(table: T.Iterable[T.Iterable[Operator]], term: T.Any) -> Parsec:  #58 (line in Coconut source)
+
+def buildExpressionParser(table: _coconut.typing.Iterable[_coconut.typing.Iterable[Operator]], term: T.Any) -> Parsec:  #58 (line in Coconut source)
     """
     buildExpressionParser :: OperatorTable s u m a -> ParsecT s u m a -> ParsecT s u m a
     """  #61 (line in Coconut source)
@@ -279,7 +283,7 @@ def buildExpressionParser(table: T.Iterable[T.Iterable[Operator]], term: T.Any) 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildExpressionParser)  #58 (line in Coconut source)
 
 
-def _make_level(term: Parsec, ops: T.Iterable[Operator]) -> Parsec:  #65 (line in Coconut source)
+def _make_level(term: Parsec, ops: _coconut.typing.Iterable[Operator]) -> Parsec:  #65 (line in Coconut source)
     _coconut_where_ops_list_0 = list(ops)  #67 (line in Coconut source)
     _coconut_where_rassoc_0 = [op.op for op in _coconut_where_ops_list_0 if (isinstance)(op, Infix) and (isinstance)(op.assoc, AssocRight)]  #68 (line in Coconut source)
     _coconut_where_lassoc_0 = [op.op for op in _coconut_where_ops_list_0 if (isinstance)(op, Infix) and (isinstance)(op.assoc, AssocLeft)]  #69 (line in Coconut source)
@@ -312,7 +316,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_make_level)  #65 (line in Coco
 
 
 @_coconut_tco  #66 (line in Coconut source)
-def _bind(p: T.Any, func: T.Callable[[T.Any,], T.Any]) -> Parsec:  #104 (line in Coconut source)
+def _bind(p: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Parsec:  #104 (line in Coconut source)
     return _coconut_tail_call(asParsec(p).__bind__, func)  #105 (line in Coconut source)
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2063f721
+# __coconut_hash__ = 0xa696af34
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/ByteString/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -145,7 +145,7 @@ def singleton(w: int) -> bytes:  #43 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #43 (line in Coconut source)
 
 
-def pack(ws: T.Iterable[int]) -> bytes:  #50 (line in Coconut source)
+def pack(ws: _coconut.typing.Iterable[int]) -> bytes:  #50 (line in Coconut source)
     """
     pack :: [Word8] -> ByteString
     """  #53 (line in Coconut source)
@@ -332,7 +332,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersperse)  #171 (line in Coc
 
 
 @_coconut_tco  #178 (line in Coconut source)
-def intercalate(sep: bytes, bss: T.Iterable[bytes]) -> bytes:  #178 (line in Coconut source)
+def intercalate(sep: bytes, bss: _coconut.typing.Iterable[bytes]) -> bytes:  #178 (line in Coconut source)
     """
     intercalate :: ByteString -> [ByteString] -> ByteString
     """  #181 (line in Coconut source)
@@ -342,7 +342,7 @@ def intercalate(sep: bytes, bss: T.Iterable[bytes]) -> bytes:  #178 (line in Coc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalate)  #178 (line in Coconut source)
 
 
-def transpose(bss: T.Iterable[bytes]) -> T.List[bytes]:  #185 (line in Coconut source)
+def transpose(bss: _coconut.typing.Iterable[bytes]) -> T.List[bytes]:  #185 (line in Coconut source)
     """
     transpose :: [ByteString] -> [ByteString]
     """  #188 (line in Coconut source)
@@ -412,7 +412,7 @@ foldr1_ = foldr1  #232 (line in Coconut source)
 
 
 @_coconut_tco  #235 (line in Coconut source)
-def concat(bss: T.Iterable[bytes]) -> bytes:  #235 (line in Coconut source)
+def concat(bss: _coconut.typing.Iterable[bytes]) -> bytes:  #235 (line in Coconut source)
     """
     concat :: [ByteString] -> ByteString
     """  #238 (line in Coconut source)
@@ -640,7 +640,7 @@ def splitAt(n: int, bs: bytes) -> (_coconut.typing.Tuple[bytes, bytes]):  #386 (
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #386 (line in Coconut source)
 
 
-def _prefix_length(pred: _coconut.typing.Callable[[int], bool], ws: T.Iterable[int]) -> int:  #393 (line in Coconut source)
+def _prefix_length(pred: _coconut.typing.Callable[[int], bool], ws: _coconut.typing.Iterable[int]) -> int:  #393 (line in Coconut source)
     return sum((1 for _ in takewhile(pred, ws)))  #394 (line in Coconut source)
 
 
@@ -1111,7 +1111,7 @@ def packZipWith(func: _coconut.typing.Callable[[int, int], int], a: bytes, b: by
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(packZipWith)  #700 (line in Coconut source)
 
 
-def unzip(pairs: T.Iterable[(_coconut.typing.Tuple[int, int])]) -> (_coconut.typing.Tuple[bytes, bytes]):  #707 (line in Coconut source)
+def unzip(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, int])]) -> (_coconut.typing.Tuple[bytes, bytes]):  #707 (line in Coconut source)
     """
     unzip :: [(Word8, Word8)] -> (ByteString, ByteString)
     """  #710 (line in Coconut source)

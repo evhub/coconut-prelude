@@ -79,7 +79,7 @@ def generate(n: int, func: int -> T.Any) -> IO =
     IO(() => MVector([func(i) for i in range(n)]))
 
 
-def thaw(v: T.Iterable[T.Any]) -> IO =
+def thaw(v: T.Any$[]) -> IO =
     """
     thaw :: PrimMonad m => Vector a -> m (MVector (PrimState m) a)
     -- a mutable copy of v
@@ -212,7 +212,7 @@ def \set(mv: MVector, x: T.Any) -> IO =
     IO(() => _fill(mv, (x,) * mv._length))
 
 
-def _fill(mv: MVector, xs: T.Sequence[T.Any]) -> T.Tuple[()]:
+def _fill(mv: MVector, xs: T.Any[]) -> T.Tuple[()]:
     mv._items[mv._offset : mv._offset + mv._length] = xs  # NOQA (MVector is mutable by design)
     return ()
 
@@ -280,7 +280,7 @@ def foldl(func: (T.Any, T.Any) -> T.Any, init: T.Any, mv: MVector) -> IO =
 foldl_ = foldl
 
 
-def ifoldl(func: T.Callable[[T.Any, int, T.Any], T.Any], init: T.Any, mv: MVector) -> IO =
+def ifoldl(func: (T.Any, int, T.Any) -> T.Any, init: T.Any, mv: MVector) -> IO =
     """
     ifoldl :: PrimMonad m => (b -> Int -> a -> b) -> b -> MVector (PrimState m) a -> m b
     """

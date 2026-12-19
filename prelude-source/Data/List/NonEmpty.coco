@@ -22,7 +22,7 @@ data NonEmpty[A](head: A, tail: T.List[A]):
     --  tail)); use toList(ne) or the Foldable functions to get the elements
     """
 
-    def __new__(cls, head: A, tail: T.Iterable[A] = ()) -> NonEmpty[A] =
+    def __new__(cls, head: A, tail: A$[] = ()) -> NonEmpty[A] =
         makedata(cls, head, list(tail))  # type: ignore
 
     def __toList__(self) -> T.List[A] = [self.head] + self.tail
@@ -41,7 +41,7 @@ data NonEmpty[A](head: A, tail: T.List[A]):
         from prelude.base.foldable import traverse
         fmap(fromList, traverse(func, toList(self)))
 
-    def __showsPrec__(self, d: int) -> T.Callable[[str], str] =
+    def __showsPrec__(self, d: int) -> str -> str =
         s => ("(" + inner + ")" if d > 5 else inner) + s where:
             inner = showsPrec(6, self.head)(" :| " + showsPrec(6, self.tail)(""))
 
@@ -51,7 +51,7 @@ data NonEmpty[A](head: A, tail: T.List[A]):
 readable_infix_constructors[":|"] = (5, NonEmpty)  # NOQA (registering the constructor with read)
 
 
-def nonEmpty[A](xs: T.Iterable[A]) -> Maybe[NonEmpty[A]] =
+def nonEmpty[A](xs: A$[]) -> Maybe[NonEmpty[A]] =
     """
     nonEmpty :: [a] -> Maybe (NonEmpty a)
     """
@@ -59,7 +59,7 @@ def nonEmpty[A](xs: T.Iterable[A]) -> Maybe[NonEmpty[A]] =
         items = list(xs)
 
 
-def fromList[A](xs: T.Iterable[A]) -> NonEmpty[A] =
+def fromList[A](xs: A$[]) -> NonEmpty[A] =
     """
     fromList :: [a] -> NonEmpty a
     -- raises ErrorCall on an empty list
@@ -160,7 +160,7 @@ def sortWith[A](key: A -> T.Any, ne: NonEmpty[A]) -> NonEmpty[A] =
     fromList(sorted(toList(ne), key=key))
 
 
-def groupBy[A](eq: (A, A) -> bool, xs: T.Iterable[A]) -> T.List[NonEmpty[A]] =
+def groupBy[A](eq: (A, A) -> bool, xs: A$[]) -> T.List[NonEmpty[A]] =
     """
     groupBy :: Foldable f => (a -> a -> Bool) -> f a -> [NonEmpty a]
     """
@@ -168,21 +168,21 @@ def groupBy[A](eq: (A, A) -> bool, xs: T.Iterable[A]) -> T.List[NonEmpty[A]] =
     [fromList(g) for g in list_groupBy(eq, list(xs))]
 
 
-def group[A](xs: T.Iterable[A]) -> T.List[NonEmpty[A]] =
+def group[A](xs: A$[]) -> T.List[NonEmpty[A]] =
     """
     group :: (Foldable f, Eq a) => f a -> [NonEmpty a]
     """
     groupBy((==), xs)
 
 
-def groupWith[A](key: A -> T.Any, xs: T.Iterable[A]) -> T.List[NonEmpty[A]] =
+def groupWith[A](key: A -> T.Any, xs: A$[]) -> T.List[NonEmpty[A]] =
     """
     groupWith :: (Foldable f, Eq b) => (a -> b) -> f a -> [NonEmpty a]
     """
     groupBy((x, y) => key(x) == key(y), xs)
 
 
-def groupAllWith[A](key: A -> T.Any, xs: T.Iterable[A]) -> T.List[NonEmpty[A]] =
+def groupAllWith[A](key: A -> T.Any, xs: A$[]) -> T.List[NonEmpty[A]] =
     """
     groupAllWith :: Ord b => (a -> b) -> [a] -> [NonEmpty a]
     -- Coconut's collectby, in key order

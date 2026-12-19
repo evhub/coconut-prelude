@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x54620ba5
+# __coconut_hash__ = 0xee386851
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Text/Parsec/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -410,7 +410,7 @@ def errorIsUnknown(err: ParseError) -> bool:  #138 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorIsUnknown)  #138 (line in Coconut source)
 
 
-def _clean(strs: T.Iterable[str]) -> T.List[str]:  #145 (line in Coconut source)
+def _clean(strs: _coconut.typing.Iterable[str]) -> T.List[str]:  #145 (line in Coconut source)
 # nub . filter (not . null)
     return list(dict.fromkeys((s for s in strs if s)))  #147 (line in Coconut source)
 
@@ -425,7 +425,7 @@ def _commas_or(ms: T.List[str]) -> str:  #150 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_commas_or)  #150 (line in Coconut source)
 
 
-def _show_many(pre: str, msgs: T.Sequence[Message]) -> str:  #157 (line in Coconut source)
+def _show_many(pre: str, msgs: _coconut.typing.Sequence[Message]) -> str:  #157 (line in Coconut source)
     _coconut_where_ms_0 = _clean((m.msg for m in msgs))  #159 (line in Coconut source)
 
 
@@ -435,7 +435,7 @@ def _show_many(pre: str, msgs: T.Sequence[Message]) -> str:  #157 (line in Cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_many)  #157 (line in Coconut source)
 
 
-def showErrorMessages(msgs: T.Iterable[Message]) -> str:  #162 (line in Coconut source)
+def showErrorMessages(msgs: _coconut.typing.Iterable[Message]) -> str:  #162 (line in Coconut source)
     """
     showErrorMessages :: ... -> [Message] -> String
     -- Parsec's English rendering of error messages
@@ -558,7 +558,7 @@ class _coconut_case_data_Parsec(_coconut.case_data):  #190 (line in Coconut sour
 
 
     @_coconut_tco  #215 (line in Coconut source)
-    def __fmap__(self: Parsec, func: T.Callable[[T.Any,], T.Any]) -> Parsec:  # pyright: ignore[reportGeneralTypeIssues]  #215 (line in Coconut source)
+    def __fmap__(self: Parsec, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Parsec:  # pyright: ignore[reportGeneralTypeIssues]  #215 (line in Coconut source)
         return _coconut_tail_call(_Bind, self, _coconut_base_compose(func, (_Pure, 0, False)))  #216 (line in Coconut source)
 
 
@@ -570,7 +570,7 @@ class _coconut_case_data_Parsec(_coconut.case_data):  #190 (line in Coconut sour
 
 
     @_coconut_tco  #221 (line in Coconut source)
-    def __bind__(self: Parsec, func: T.Callable[[T.Any,], T.Any]) -> Parsec:  # pyright: ignore[reportGeneralTypeIssues]  #221 (line in Coconut source)
+    def __bind__(self: Parsec, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Parsec:  # pyright: ignore[reportGeneralTypeIssues]  #221 (line in Coconut source)
         return _coconut_tail_call(_Bind, self, func)  #222 (line in Coconut source)
 
 
@@ -583,7 +583,7 @@ class _coconut_case_data_Parsec(_coconut.case_data):  #190 (line in Coconut sour
 #: Parser a = Parsec String () a
 
 _coconut_case_data_Parsec.__name__ = _coconut_case_data_Parsec.__qualname__ = _coconut_py_str('Parsec')  #190 (line in Coconut source)
-class _Prim(_coconut_case_data_Parsec, _coconut.typing.NamedTuple("_Prim", [("run", 'T.Callable[[_Ctx, int, T.Any], _Reply]')]), _coconut.case_data_variant):  #196 (line in Coconut source)
+class _Prim(_coconut_case_data_Parsec, _coconut.typing.NamedTuple("_Prim", [("run", '_coconut.typing.Callable[[_Ctx, int, T.Any], _Reply]')]), _coconut.case_data_variant):  #196 (line in Coconut source)
     __slots__ = ()  #196 (line in Coconut source)
     _coconut_is_data = True  #196 (line in Coconut source)
     __match_args__ = ('run',)  #196 (line in Coconut source)
@@ -623,7 +623,7 @@ class _Pure(_coconut_case_data_Parsec, _coconut.typing.NamedTuple("_Pure", [("x"
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #197 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #197 (line in Coconut source)
 
-class _Lazy(_coconut_case_data_Parsec, _coconut.typing.NamedTuple("_Lazy", [("thunk", 'T.Callable[[], T.Any]')]), _coconut.case_data_variant):  #198 (line in Coconut source)
+class _Lazy(_coconut_case_data_Parsec, _coconut.typing.NamedTuple("_Lazy", [("thunk", '_coconut.typing.Callable[[], T.Any]')]), _coconut.case_data_variant):  #198 (line in Coconut source)
     __slots__ = ()  #198 (line in Coconut source)
     _coconut_is_data = True  #198 (line in Coconut source)
     __match_args__ = ('thunk',)  #198 (line in Coconut source)
@@ -643,7 +643,7 @@ class _Lazy(_coconut_case_data_Parsec, _coconut.typing.NamedTuple("_Lazy", [("th
         if _coconut.namedtuple_fields_use_overrides: (thunk,) = _coconut.data_field_getters(1)  #198 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #198 (line in Coconut source)
 
-class _Bind(_coconut_case_data_Parsec, _coconut.typing.NamedTuple("_Bind", [("p", 'Parsec'), ("func", 'T.Callable[[T.Any,], T.Any]')]), _coconut.case_data_variant):  #199 (line in Coconut source)
+class _Bind(_coconut_case_data_Parsec, _coconut.typing.NamedTuple("_Bind", [("p", 'Parsec'), ("func", '_coconut.typing.Callable[[T.Any], T.Any]')]), _coconut.case_data_variant):  #199 (line in Coconut source)
     __slots__ = ()  #199 (line in Coconut source)
     _coconut_is_data = True  #199 (line in Coconut source)
     __match_args__ = ('p', 'func')  #199 (line in Coconut source)
@@ -794,7 +794,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(asParsec)  #240 (line in Coconu
 
 
 @_coconut_tco  #248 (line in Coconut source)
-def lazy(thunk: T.Callable[[], T.Any]) -> Parsec:  #248 (line in Coconut source)
+def lazy(thunk: _coconut.typing.Callable[[], T.Any]) -> Parsec:  #248 (line in Coconut source)
     """
     lazy :: (() -> Parsec s u a) -> Parsec s u a
     -- the parser thunk() returns, built only when it runs (for recursive
@@ -816,7 +816,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lazy)  #248 (line in Coconut so
 class _coconut_case_data__Frame(_coconut.case_data):  #264 (line in Coconut source)
     __slots__ = ()  #264 (line in Coconut source)
 _coconut_case_data__Frame.__name__ = _coconut_case_data__Frame.__qualname__ = _coconut_py_str('_Frame')  #264 (line in Coconut source)
-class _BindK(_coconut_case_data__Frame, _coconut.typing.NamedTuple("_BindK", [("func", 'T.Callable[[T.Any,], T.Any]'), ("start", 'int')]), _coconut.case_data_variant):  #265 (line in Coconut source)
+class _BindK(_coconut_case_data__Frame, _coconut.typing.NamedTuple("_BindK", [("func", '_coconut.typing.Callable[[T.Any], T.Any]'), ("start", 'int')]), _coconut.case_data_variant):  #265 (line in Coconut source)
     __slots__ = ()  #265 (line in Coconut source)
     _coconut_is_data = True  #265 (line in Coconut source)
     __match_args__ = ('func', 'start')  #265 (line in Coconut source)
@@ -982,7 +982,11 @@ if TYPE_CHECKING:  #264 (line in Coconut source)
 else:  #264 (line in Coconut source)
     _Frame = _coconut_case_data__Frame  #264 (line in Coconut source)
 
-_Stack = T.Tuple[T.Any, ...]  #275 (line in Coconut source)
+if TYPE_CHECKING:  #275 (line in Coconut source)
+    _Stack: _coconut.typing.TypeAlias = 'T.Tuple[T.Any, ...]'  #275 (line in Coconut source)
+else:  #275 (line in Coconut source)
+    _Stack = _coconut_type_alias('_Stack', 'T.Tuple[T.Any, ...]', _coconut.globals())  #275 (line in Coconut source)
+
 
 
 @_coconut_tco  #278 (line in Coconut source)
@@ -2899,7 +2903,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(label)  #507 (line in Coconut s
 
 
 @_coconut_tco  #516 (line in Coconut source)
-def labels(p: T.Any, msgs: T.Iterable[str]) -> Parsec:  #516 (line in Coconut source)
+def labels(p: T.Any, msgs: _coconut.typing.Iterable[str]) -> Parsec:  #516 (line in Coconut source)
     """
     labels :: Parsec s u a -> [String] -> Parsec s u a
     """  #519 (line in Coconut source)
@@ -2973,7 +2977,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(putState)  #561 (line in Coconu
 
 
 @_coconut_tco  #568 (line in Coconut source)
-def modifyState(func: T.Callable[[T.Any,], T.Any]) -> Parsec:  #568 (line in Coconut source)
+def modifyState(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Parsec:  #568 (line in Coconut source)
     """
     modifyState :: (u -> u) -> Parsec s u ()
     """  #571 (line in Coconut source)
@@ -3007,7 +3011,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_alt)  #586 (line in Coconut so
 
 
 @_coconut_tco  #590 (line in Coconut source)
-def _map(func: T.Callable[[T.Any,], T.Any], p: T.Any) -> Parsec:  #590 (line in Coconut source)
+def _map(func: _coconut.typing.Callable[[T.Any], T.Any], p: T.Any) -> Parsec:  #590 (line in Coconut source)
     return _coconut_tail_call(asParsec(p).__fmap__, func)  #591 (line in Coconut source)
 
 
@@ -3095,7 +3099,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #639 (
 # Text.Parsec.Combinator:
 
 
-def choice(ps: T.Iterable[T.Any]) -> Parsec:  #645 (line in Coconut source)
+def choice(ps: _coconut.typing.Iterable[T.Any]) -> Parsec:  #645 (line in Coconut source)
     """
     choice :: [Parsec s u a] -> Parsec s u a
     """  #648 (line in Coconut source)

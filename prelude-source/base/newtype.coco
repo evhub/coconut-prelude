@@ -35,7 +35,7 @@ class Newtype(Wrapper):
 
     def __bind__(self, func: T.Any) -> T.Any = func(self.unwrap()) `asTypeOf` self
 
-    def __toList__(self) -> T.Iterable[T.Any] = (self.unwrap(),)
+    def __toList__(self) -> T.Any$[] = (self.unwrap(),)
 
     def __traverse__(self, func: T.Any) -> T.Any =
         from prelude.base.classes import \fmap

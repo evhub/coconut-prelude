@@ -42,7 +42,7 @@ case data FreeMonad[A]:
 
     def __bind__(self, func: T.Any) -> FreeMonad[T.Any] = FreeBind(self, func)
 
-    def __showsPrec__(self, d: int) -> T.Callable[[str], str] =
+    def __showsPrec__(self, d: int) -> str -> str =
         from prelude.base.show import showsPrec
         s => ("(" + inner + ")" if d > 10 else inner) + s where:
             step = resume(self)

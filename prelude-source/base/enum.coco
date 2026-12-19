@@ -174,7 +174,7 @@ def pred[A](x: A) -> A:
     return _to_enum_like(x)(fromEnum(x) - 1)
 
 
-def _as_string_if_char(x: T.Any, xs: T.Iterable[T.Any]) -> T.Any =
+def _as_string_if_char(x: T.Any, xs: T.Any$[]) -> T.Any =
     """Enumerations of Chars are Strings."""
     "".join(xs) if x `isinstance` str else xs
 

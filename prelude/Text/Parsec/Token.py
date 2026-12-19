@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8eb9a732
+# __coconut_hash__ = 0x1f2b28ea
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Text/Parsec/Token.coco by the Coconut compiler; edit that file rather than this one.
@@ -138,7 +138,7 @@ from prelude.Text.Parsec import choice  #27 (line in Coconut source)
 from prelude.Text.Parsec.Language import LanguageDef  #53 (line in Coconut source)
 
 
-class GenTokenParser(_coconut.typing.NamedTuple("GenTokenParser", [("identifier", 'Parsec'), ("reserved", 'T.Callable[[str,], Parsec]'), ("operator", 'Parsec'), ("reservedOp", 'T.Callable[[str,], Parsec]'), ("charLiteral", 'Parsec'), ("stringLiteral", 'Parsec'), ("natural", 'Parsec'), ("integer", 'Parsec'), ("float", 'Parsec'), ("naturalOrFloat", 'Parsec'), ("decimal", 'Parsec'), ("hexadecimal", 'Parsec'), ("octal", 'Parsec'), ("symbol", 'T.Callable[[str,], Parsec]'), ("lexeme", 'T.Callable[[T.Any,], Parsec]'), ("whiteSpace", 'Parsec'), ("parens", 'T.Callable[[T.Any,], Parsec]'), ("braces", 'T.Callable[[T.Any,], Parsec]'), ("angles", 'T.Callable[[T.Any,], Parsec]'), ("brackets", 'T.Callable[[T.Any,], Parsec]'), ("squares", 'T.Callable[[T.Any,], Parsec]'), ("semi", 'Parsec'), ("comma", 'Parsec'), ("colon", 'Parsec'), ("dot", 'Parsec'), ("semiSep", 'T.Callable[[T.Any,], Parsec]'), ("semiSep1", 'T.Callable[[T.Any,], Parsec]'), ("commaSep", 'T.Callable[[T.Any,], Parsec]'), ("commaSep1", 'T.Callable[[T.Any,], Parsec]')])):  #56 (line in Coconut source)
+class GenTokenParser(_coconut.typing.NamedTuple("GenTokenParser", [("identifier", 'Parsec'), ("reserved", '_coconut.typing.Callable[[str], Parsec]'), ("operator", 'Parsec'), ("reservedOp", '_coconut.typing.Callable[[str], Parsec]'), ("charLiteral", 'Parsec'), ("stringLiteral", 'Parsec'), ("natural", 'Parsec'), ("integer", 'Parsec'), ("float", 'Parsec'), ("naturalOrFloat", 'Parsec'), ("decimal", 'Parsec'), ("hexadecimal", 'Parsec'), ("octal", 'Parsec'), ("symbol", '_coconut.typing.Callable[[str], Parsec]'), ("lexeme", '_coconut.typing.Callable[[T.Any], Parsec]'), ("whiteSpace", 'Parsec'), ("parens", '_coconut.typing.Callable[[T.Any], Parsec]'), ("braces", '_coconut.typing.Callable[[T.Any], Parsec]'), ("angles", '_coconut.typing.Callable[[T.Any], Parsec]'), ("brackets", '_coconut.typing.Callable[[T.Any], Parsec]'), ("squares", '_coconut.typing.Callable[[T.Any], Parsec]'), ("semi", 'Parsec'), ("comma", 'Parsec'), ("colon", 'Parsec'), ("dot", 'Parsec'), ("semiSep", '_coconut.typing.Callable[[T.Any], Parsec]'), ("semiSep1", '_coconut.typing.Callable[[T.Any], Parsec]'), ("commaSep", '_coconut.typing.Callable[[T.Any], Parsec]'), ("commaSep1", '_coconut.typing.Callable[[T.Any], Parsec]')])):  #56 (line in Coconut source)
     """
     data GenTokenParser s u m = TokenParser {identifier :: ParsecT s u m String, ...}
     -- the lexers makeTokenParser builds (the ones taking a parser or a
@@ -196,7 +196,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_alt)  #106 (line in Coconut so
 
 
 @_coconut_tco  #109 (line in Coconut source)
-def _map(func: T.Callable[[T.Any,], T.Any], p: T.Any) -> Parsec:  #109 (line in Coconut source)
+def _map(func: _coconut.typing.Callable[[T.Any], T.Any], p: T.Any) -> Parsec:  #109 (line in Coconut source)
     return _coconut_tail_call(asParsec(p).__fmap__, func)  #109 (line in Coconut source)
 
 
@@ -204,7 +204,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_map)  #109 (line in Coconut so
 
 
 @_coconut_tco  #112 (line in Coconut source)
-def _bind(p: T.Any, func: T.Callable[[T.Any,], T.Any]) -> Parsec:  #112 (line in Coconut source)
+def _bind(p: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Parsec:  #112 (line in Coconut source)
     return _coconut_tail_call(asParsec(p).__bind__, func)  #112 (line in Coconut source)
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7cdd0a03
+# __coconut_hash__ = 0xf1cf94e8
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Test/QuickCheck.coco by the Coconut compiler; edit that file rather than this one.
@@ -128,7 +128,7 @@ from prelude.base.io import IO  #35 (line in Coconut source)
 # Generators:
 
 
-class Gen(_coconut.typing.NamedTuple("Gen", [("run", 'T.Callable[[int, _random.Random], T.Any]')])):  #41 (line in Coconut source)
+class Gen(_coconut.typing.NamedTuple("Gen", [("run", '_coconut.typing.Callable[[int, _random.Random], T.Any]')])):  #41 (line in Coconut source)
     """
     newtype Gen a = MkGen {unGen :: QCGen -> Int -> a}
     -- Gen(run) generates a value with run(size, rng); Gen is a Monad
@@ -199,7 +199,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(choose)  #66 (line in Coconut s
 
 
 @_coconut_tco  #71 (line in Coconut source)
-def elements(xs: T.Sequence[T.Any]) -> Gen:  #75 (line in Coconut source)
+def elements(xs: _coconut.typing.Sequence[T.Any]) -> Gen:  #75 (line in Coconut source)
     """
     elements :: [a] -> Gen a
     """  #78 (line in Coconut source)
@@ -210,7 +210,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(elements)  #75 (line in Coconut
 
 
 @_coconut_tco  #82 (line in Coconut source)
-def oneof(gens: T.Sequence[Gen]) -> Gen:  #82 (line in Coconut source)
+def oneof(gens: _coconut.typing.Sequence[Gen]) -> Gen:  #82 (line in Coconut source)
     """
     oneof :: [Gen a] -> Gen a
     """  #85 (line in Coconut source)
@@ -221,7 +221,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(oneof)  #82 (line in Coconut so
 
 
 @_coconut_tco  #89 (line in Coconut source)
-def frequency(weighted: T.Sequence[(_coconut.typing.Tuple[int, Gen])]) -> Gen:  #89 (line in Coconut source)
+def frequency(weighted: _coconut.typing.Sequence[(_coconut.typing.Tuple[int, Gen])]) -> Gen:  #89 (line in Coconut source)
     """
     frequency :: [(Int, Gen a)] -> Gen a
     -- picks a generator with probability proportional to its weight
@@ -233,7 +233,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(frequency)  #89 (line in Coconu
 
 
 @_coconut_tco  #97 (line in Coconut source)
-def sized(func: T.Callable[[int,], Gen]) -> Gen:  #97 (line in Coconut source)
+def sized(func: _coconut.typing.Callable[[int], Gen]) -> Gen:  #97 (line in Coconut source)
     """
     sized :: (Int -> Gen a) -> Gen a
     """  #100 (line in Coconut source)
@@ -260,7 +260,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(resize)  #108 (line in Coconut 
 
 
 @_coconut_tco  #115 (line in Coconut source)
-def scale(func: T.Callable[[int,], int], g: Gen) -> Gen:  #115 (line in Coconut source)
+def scale(func: _coconut.typing.Callable[[int], int], g: Gen) -> Gen:  #115 (line in Coconut source)
     """
     scale :: (Int -> Int) -> Gen a -> Gen a
     """  #118 (line in Coconut source)
@@ -305,7 +305,7 @@ def listOf1(g: Gen) -> Gen:  #137 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(listOf1)  #137 (line in Coconut source)
 
 
-def _such_that(g: Gen, pred: T.Callable[[T.Any,], bool], n: int, r: _random.Random) -> T.Any:  #145 (line in Coconut source)
+def _such_that(g: Gen, pred: _coconut.typing.Callable[[T.Any], bool], n: int, r: _random.Random) -> T.Any:  #145 (line in Coconut source)
     return ((next)((filter)(pred, (fmap)(lambda k: g.run(k, r), iterate(lambda k: k + 1, n)))))  #146 (line in Coconut source)
 
 
@@ -313,7 +313,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_such_that)  #145 (line in Coco
 
 
 @_coconut_tco  #154 (line in Coconut source)
-def suchThat(g: Gen, pred: T.Callable[[T.Any,], bool]) -> Gen:  #154 (line in Coconut source)
+def suchThat(g: Gen, pred: _coconut.typing.Callable[[T.Any], bool]) -> Gen:  #154 (line in Coconut source)
     """
     suchThat :: Gen a -> (a -> Bool) -> Gen a
     -- retries (with growing sizes) until pred holds
@@ -325,7 +325,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(suchThat)  #154 (line in Coconu
 
 
 @_coconut_tco  #162 (line in Coconut source)
-def suchThatMaybe(g: Gen, pred: T.Callable[[T.Any,], bool]) -> Gen:  #162 (line in Coconut source)
+def suchThatMaybe(g: Gen, pred: _coconut.typing.Callable[[T.Any], bool]) -> Gen:  #162 (line in Coconut source)
     """
     suchThatMaybe :: Gen a -> (a -> Bool) -> Gen (Maybe a)
     -- like suchThat, but gives up (with Nothing) after a few tries
@@ -337,7 +337,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(suchThatMaybe)  #162 (line in C
 
 
 @_coconut_tco  #176 (line in Coconut source)
-def sublistOf(xs: T.Sequence[T.Any]) -> Gen:  #176 (line in Coconut source)
+def sublistOf(xs: _coconut.typing.Sequence[T.Any]) -> Gen:  #176 (line in Coconut source)
     """
     sublistOf :: [a] -> Gen [a]
     """  #179 (line in Coconut source)
@@ -348,7 +348,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(sublistOf)  #176 (line in Cocon
 
 
 @_coconut_tco  #183 (line in Coconut source)
-def shuffle(xs: T.Sequence[T.Any]) -> Gen:  #183 (line in Coconut source)
+def shuffle(xs: _coconut.typing.Sequence[T.Any]) -> Gen:  #183 (line in Coconut source)
     """
     shuffle :: [a] -> Gen [a]
     """  #186 (line in Coconut source)
@@ -600,7 +600,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quot2)  #299 (line in Coconut 
 
 
 @_coconut_tco  #303 (line in Coconut source)
-def shrinkIntegral(x: int) -> T.Iterable[int]:  #303 (line in Coconut source)
+def shrinkIntegral(x: int) -> _coconut.typing.Iterable[int]:  #303 (line in Coconut source)
     """
     shrinkIntegral :: Integral a => a -> [a]
     -- shrinkIntegral(100) == [0, 50, 75, 88, 94, 97, 99]
@@ -611,7 +611,7 @@ def shrinkIntegral(x: int) -> T.Iterable[int]:  #303 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(shrinkIntegral)  #303 (line in Coconut source)
 
 
-def _shrink_float(x: float) -> T.Iterable[float]:  #311 (line in Coconut source)
+def _shrink_float(x: float) -> _coconut.typing.Iterable[float]:  #311 (line in Coconut source)
     _coconut_where_candidates_0 = (_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: ((-x,) if x < 0 else ()), lambda: ((0.0, float(int(x))) if x != int(x) else (0.0,)), lambda: (x / 2**k for k in range(1, 8))))))  #313 (line in Coconut source)
 
 
@@ -631,7 +631,7 @@ def _single(xs: T.Any, y: T.Any) -> T.Any:  #320 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_single)  #320 (line in Coconut source)
 
 
-def shrinkList(shrink_elem: T.Callable[[T.Any,], T.Iterable[T.Any]], xs: T.Any) -> T.Iterable[T.Any]:  #324 (line in Coconut source)
+def shrinkList(shrink_elem: _coconut.typing.Callable[[T.Any], _coconut.typing.Iterable[T.Any]], xs: T.Any) -> _coconut.typing.Iterable[T.Any]:  #324 (line in Coconut source)
     """
     shrinkList :: (a -> [a]) -> [a] -> [[a]]
     -- first removes chunks of elements (all of them, then halves, ...),
@@ -648,7 +648,7 @@ def shrinkList(shrink_elem: T.Callable[[T.Any,], T.Iterable[T.Any]], xs: T.Any) 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(shrinkList)  #324 (line in Coconut source)
 
 
-def _shrink_tuple(shrinkers: T.Sequence[T.Callable[[T.Any,], T.Iterable[T.Any]]], xs: T.Tuple[T.Any, ...]) -> T.Iterator[T.Any]:  #344 (line in Coconut source)
+def _shrink_tuple(shrinkers: _coconut.typing.Sequence[(_coconut.typing.Callable[[T.Any], _coconut.typing.Iterable[T.Any]])], xs: T.Tuple[T.Any, ...]) -> T.Iterator[T.Any]:  #344 (line in Coconut source)
     return (xs[:i] + (y,) + xs[i + 1:] for i, (x, shr) in enumerate(zip(xs, shrinkers)) for y in shr(x))  #347 (line in Coconut source)
 
 
@@ -656,7 +656,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shrink_tuple)  #344 (line in C
 
 
 @_coconut_tco  #350 (line in Coconut source)
-def shrink(tp: T.Any, x: T.Any) -> T.Iterable[T.Any]:  #350 (line in Coconut source)
+def shrink(tp: T.Any, x: T.Any) -> _coconut.typing.Iterable[T.Any]:  #350 (line in Coconut source)
     """
     shrink :: Arbitrary a => a -> [a]
     -- smaller values than x of type tp, simplest first
@@ -712,7 +712,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(shrink)  #350 (line in Coconut 
 
 
 @_coconut_tco  #371 (line in Coconut source)
-def _shrink_structure(origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> T.Iterable[T.Any]:  #371 (line in Coconut source)
+def _shrink_structure(origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> _coconut.typing.Iterable[T.Any]:  #371 (line in Coconut source)
     _coconut_case_match_to_2 = origin  #372 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #373 (line in Coconut source)
     _coconut_case_match_check_2 = True  #373 (line in Coconut source)
@@ -849,7 +849,7 @@ class Positive(_coconut_data_fields_Positive[_coconut_typevar_A_0], _coconut.typ
         return (fmap)(Positive, suchThat((fmap)(abs, arbitrary(tp)), (_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ()))))  #415 (line in Coconut source)
 
 
-    def __shrink__(self, tp: T.Any=int) -> T.Iterable[Positive]:  #417 (line in Coconut source)
+    def __shrink__(self, tp: T.Any=int) -> _coconut.typing.Iterable[Positive]:  #417 (line in Coconut source)
         return (Positive(y) for y in shrink(tp, self.getPositive) if y > 0)  #418 (line in Coconut source)
 
 
@@ -895,7 +895,7 @@ class NonNegative(_coconut_data_fields_NonNegative[_coconut_typevar_A_1], _cocon
         return (fmap)(_coconut_base_compose(abs, (NonNegative, 0, False)), arbitrary(tp))  #428 (line in Coconut source)
 
 
-    def __shrink__(self, tp: T.Any=int) -> T.Iterable[NonNegative]:  #430 (line in Coconut source)
+    def __shrink__(self, tp: T.Any=int) -> _coconut.typing.Iterable[NonNegative]:  #430 (line in Coconut source)
         return (NonNegative(y) for y in shrink(tp, self.getNonNegative) if y >= 0)  #431 (line in Coconut source)
 
 
@@ -941,7 +941,7 @@ class NonZero(_coconut_data_fields_NonZero[_coconut_typevar_A_2], _coconut.typin
         return (fmap)(NonZero, suchThat(arbitrary(tp), (_coconut_complex_partial(_coconut.operator.ne, {1: 0}, 2, ()))))  #441 (line in Coconut source)
 
 
-    def __shrink__(self, tp: T.Any=int) -> T.Iterable[NonZero]:  #443 (line in Coconut source)
+    def __shrink__(self, tp: T.Any=int) -> _coconut.typing.Iterable[NonZero]:  #443 (line in Coconut source)
         return (NonZero(y) for y in shrink(tp, self.getNonZero) if y != 0)  #444 (line in Coconut source)
 
 
@@ -988,7 +988,7 @@ class NonEmptyList(_coconut_data_fields_NonEmptyList[_coconut_typevar_A_3], _coc
         return (fmap)(NonEmptyList, listOf1(arbitrary(tp)))  #455 (line in Coconut source)
 
 
-    def __shrink__(self, tp: T.Any=int) -> T.Iterable[NonEmptyList]:  #457 (line in Coconut source)
+    def __shrink__(self, tp: T.Any=int) -> _coconut.typing.Iterable[NonEmptyList]:  #457 (line in Coconut source)
         return (NonEmptyList(ys) for ys in shrinkList(_coconut_partial(shrink, tp), self.getNonEmpty) if ys)  #458 (line in Coconut source)
 
 
@@ -996,7 +996,7 @@ class NonEmptyList(_coconut_data_fields_NonEmptyList[_coconut_typevar_A_3], _coc
 
 
 
-class _Outcome(_coconut.typing.NamedTuple("_Outcome", [("ok", 'T.Optional[bool]'), ("args", 'T.Tuple[str, ...]'), ("labels", 'T.Tuple[str, ...]'), ("messages", 'T.Tuple[str, ...]'), ("error", 'T.Optional[BaseException]')])):  #464 (line in Coconut source)
+class _Outcome(_coconut.typing.NamedTuple("_Outcome", [("ok", '_coconut.typing.Optional[bool]'), ("args", 'T.Tuple[str, ...]'), ("labels", 'T.Tuple[str, ...]'), ("messages", 'T.Tuple[str, ...]'), ("error", '_coconut.typing.Optional[BaseException]')])):  #464 (line in Coconut source)
     __slots__ = ()  #464 (line in Coconut source)
     _coconut_is_data = True  #464 (line in Coconut source)
     __match_args__ = ('ok', 'args', 'labels', 'messages', 'error')  #464 (line in Coconut source)
@@ -1015,14 +1015,14 @@ class _Outcome(_coconut.typing.NamedTuple("_Outcome", [("ok", 'T.Optional[bool]'
         __repr__ = _coconut.data_fields_repr  #464 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (ok, args, labels, messages, error,) = _coconut.data_field_getters(5)  #464 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #464 (line in Coconut source)
-    def __new__(cls, ok: T.Optional[bool], args: T.Tuple[str, ...]=(), labels: T.Tuple[str, ...]=(), messages: T.Tuple[str, ...]=(), error: T.Optional[BaseException]=None):  #464 (line in Coconut source)
+    def __new__(cls, ok: _coconut.typing.Optional[bool], args: T.Tuple[str, ...]=(), labels: T.Tuple[str, ...]=(), messages: T.Tuple[str, ...]=(), error: _coconut.typing.Optional[BaseException]=None):  #464 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (ok, args, labels, messages, error))  #464 (line in Coconut source)
     if not TYPE_CHECKING:  #464 (line in Coconut source)
         _coconut_data_defaults = {1: __new__.__defaults__[0], 2: __new__.__defaults__[1], 3: __new__.__defaults__[2], 4: __new__.__defaults__[3]}  #464 (line in Coconut source)
 
 
 
-class _Rose(_coconut.typing.NamedTuple("_Rose", [("outcome", '_Outcome'), ("children", 'T.Callable[[], T.Iterable[T.Any]]')])):  #473 (line in Coconut source)
+class _Rose(_coconut.typing.NamedTuple("_Rose", [("outcome", '_Outcome'), ("children", '_coconut.typing.Callable[[], _coconut.typing.Iterable[T.Any]]')])):  #473 (line in Coconut source)
     __slots__ = ()  #473 (line in Coconut source)
     _coconut_is_data = True  #473 (line in Coconut source)
     __match_args__ = ('outcome', 'children')  #473 (line in Coconut source)
@@ -1041,14 +1041,14 @@ class _Rose(_coconut.typing.NamedTuple("_Rose", [("outcome", '_Outcome'), ("chil
         __repr__ = _coconut.data_fields_repr  #473 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (outcome, children,) = _coconut.data_field_getters(2)  #473 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #473 (line in Coconut source)
-    def __new__(cls, outcome: _Outcome, children: T.Callable[[], T.Iterable[T.Any]]=lambda: ()):  #473 (line in Coconut source)
+    def __new__(cls, outcome: _Outcome, children: _coconut.typing.Callable[[], _coconut.typing.Iterable[T.Any]]=lambda: ()):  #473 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (outcome, children))  #473 (line in Coconut source)
     if not TYPE_CHECKING:  #473 (line in Coconut source)
         _coconut_data_defaults = {1: __new__.__defaults__[0]}  #473 (line in Coconut source)
 
 
 
-class Property(_coconut.typing.NamedTuple("Property", [("rose", 'T.Callable[[int, _random.Random], _Rose]'), ("max_success", 'T.Optional[int]')])):  #476 (line in Coconut source)
+class Property(_coconut.typing.NamedTuple("Property", [("rose", '_coconut.typing.Callable[[int, _random.Random], _Rose]'), ("max_success", '_coconut.typing.Optional[int]')])):  #476 (line in Coconut source)
     """
     data Property
     -- a testable property; build one with property, forAll, (==>), ...
@@ -1070,7 +1070,7 @@ class Property(_coconut.typing.NamedTuple("Property", [("rose", 'T.Callable[[int
         _asdict = _coconut.data_fields_asdict  #476 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (rose, max_success,) = _coconut.data_field_getters(2)  #476 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #476 (line in Coconut source)
-    def __new__(cls, rose: T.Callable[[int, _random.Random], _Rose], max_success: T.Optional[int]=None):  #476 (line in Coconut source)
+    def __new__(cls, rose: _coconut.typing.Callable[[int, _random.Random], _Rose], max_success: _coconut.typing.Optional[int]=None):  #476 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (rose, max_success))  #476 (line in Coconut source)
     if not TYPE_CHECKING:  #476 (line in Coconut source)
         _coconut_data_defaults = {1: __new__.__defaults__[0]}  #476 (line in Coconut source)
@@ -1081,7 +1081,7 @@ class Property(_coconut.typing.NamedTuple("Property", [("rose", 'T.Callable[[int
 
 
 @_coconut_tco  #484 (line in Coconut source)
-def _bool_rose(ok: T.Optional[bool]) -> _Rose:  #484 (line in Coconut source)
+def _bool_rose(ok: _coconut.typing.Optional[bool]) -> _Rose:  #484 (line in Coconut source)
     return _coconut_tail_call(_Rose, _Outcome(ok))  #485 (line in Coconut source)
 
 
@@ -1089,7 +1089,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bool_rose)  #484 (line in Coco
 
 
 @_coconut_tco  #488 (line in Coconut source)
-def _call_rose(func: T.Callable[[], T.Any], n: int, r: _random.Random) -> _Rose:  #488 (line in Coconut source)
+def _call_rose(func: _coconut.typing.Callable[[], T.Any], n: int, r: _random.Random) -> _Rose:  #488 (line in Coconut source)
     try:  #489 (line in Coconut source)
         result = func()  #490 (line in Coconut source)
     except Exception as err:  #491 (line in Coconut source)
@@ -1100,7 +1100,7 @@ def _call_rose(func: T.Callable[[], T.Any], n: int, r: _random.Random) -> _Rose:
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_call_rose)  #488 (line in Coconut source)
 
 
-def _param_types(func: T.Callable[..., T.Any]) -> T.List[T.Any]:  #496 (line in Coconut source)
+def _param_types(func: _coconut.typing.Callable[..., T.Any]) -> T.List[T.Any]:  #496 (line in Coconut source)
     import inspect  #497 (line in Coconut source)
     hints = T.get_type_hints(func)  #498 (line in Coconut source)
     return [hints.get(p.name, T.Any) for p in inspect.signature(func).parameters.values() if p.default is inspect.Parameter.empty and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]  #499 (line in Coconut source)
@@ -1110,7 +1110,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_param_types)  #496 (line in Co
 
 
 @_coconut_tco  #506 (line in Coconut source)
-def _function_property(func: T.Callable[..., T.Any], types: T.Sequence[T.Any], args: T.Tuple[T.Any, ...]=()) -> Property:  #506 (line in Coconut source)
+def _function_property(func: _coconut.typing.Callable[..., T.Any], types: _coconut.typing.Sequence[T.Any], args: T.Tuple[T.Any, ...]=()) -> Property:  #506 (line in Coconut source)
     if not types:  #509 (line in Coconut source)
         return _coconut_tail_call(Property, lambda n, r: _call_rose(lambda: func(*args), n, r))  #509 (line in Coconut source)
     return _coconut_tail_call(forAllShrink, arbitrary(types[0]), _coconut_partial(shrink, types[0]), lambda x: _function_property(func, types[1:], args + (x,)))  #509 (line in Coconut source)
@@ -1234,7 +1234,7 @@ def _with_arg(shown: str, rose: _Rose) -> _Rose:  #533 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_arg)  #533 (line in Coconut source)
 
 
-def _rose_for(shrinker: T.Callable[[T.Any,], T.Iterable[T.Any]], func: T.Callable[[T.Any,], T.Any], show_arg: T.Callable[[T.Any,], str], n: int, seed: int, x: T.Any,) -> _Rose:  #537 (line in Coconut source)
+def _rose_for(shrinker: _coconut.typing.Callable[[T.Any], _coconut.typing.Iterable[T.Any]], func: _coconut.typing.Callable[[T.Any], T.Any], show_arg: _coconut.typing.Callable[[T.Any], str], n: int, seed: int, x: T.Any,) -> _Rose:  #537 (line in Coconut source)
     """The outcome of func(x), whose children try shrinking x first, then func's own arguments."""  #545 (line in Coconut source)
     _coconut_where_tagged_0 = _map_rose(_coconut_partial(_with_arg, show_arg(x)), _call_rose(lambda: func(x), n, _random.Random(seed)))  #547 (line in Coconut source)
 
@@ -1245,7 +1245,7 @@ def _rose_for(shrinker: T.Callable[[T.Any,], T.Iterable[T.Any]], func: T.Callabl
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rose_for)  #537 (line in Coconut source)
 
 
-def _for_all_rose(gen: Gen, shrinker: T.Callable[[T.Any,], T.Iterable[T.Any]], func: T.Callable[[T.Any,], T.Any], show_arg: T.Callable[[T.Any,], str], n: int, r: _random.Random) -> _Rose:  #550 (line in Coconut source)
+def _for_all_rose(gen: Gen, shrinker: _coconut.typing.Callable[[T.Any], _coconut.typing.Iterable[T.Any]], func: _coconut.typing.Callable[[T.Any], T.Any], show_arg: _coconut.typing.Callable[[T.Any], str], n: int, r: _random.Random) -> _Rose:  #550 (line in Coconut source)
     _coconut_where_x_0 = gen.run(n, r)  #559 (line in Coconut source)
 
 
@@ -1256,7 +1256,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_for_all_rose)  #550 (line in C
 
 
 @_coconut_tco  #558 (line in Coconut source)
-def forAllShrinkShow(gen: Gen, shrinker: T.Callable[[T.Any,], T.Iterable[T.Any]], show_arg: T.Callable[[T.Any,], str], func: T.Callable[[T.Any,], T.Any]) -> Property:  #562 (line in Coconut source)
+def forAllShrinkShow(gen: Gen, shrinker: _coconut.typing.Callable[[T.Any], _coconut.typing.Iterable[T.Any]], show_arg: _coconut.typing.Callable[[T.Any], str], func: _coconut.typing.Callable[[T.Any], T.Any]) -> Property:  #562 (line in Coconut source)
     """
     forAllShrinkShow :: Testable prop => Gen a -> (a -> [a]) -> (a -> String) -> (a -> prop) -> Property
     """  #570 (line in Coconut source)
@@ -1267,7 +1267,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(forAllShrinkShow)  #562 (line i
 
 
 @_coconut_tco  #574 (line in Coconut source)
-def forAllShrink(gen: Gen, shrinker: T.Callable[[T.Any,], T.Iterable[T.Any]], func: T.Callable[[T.Any,], T.Any]) -> Property:  #574 (line in Coconut source)
+def forAllShrink(gen: Gen, shrinker: _coconut.typing.Callable[[T.Any], _coconut.typing.Iterable[T.Any]], func: _coconut.typing.Callable[[T.Any], T.Any]) -> Property:  #574 (line in Coconut source)
     """
     forAllShrink :: (Show a, Testable prop) => Gen a -> (a -> [a]) -> (a -> prop) -> Property
     """  #579 (line in Coconut source)
@@ -1278,7 +1278,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(forAllShrink)  #574 (line in Co
 
 
 @_coconut_tco  #583 (line in Coconut source)
-def forAll(gen: Gen, func: T.Callable[[T.Any,], T.Any]) -> Property:  #583 (line in Coconut source)
+def forAll(gen: Gen, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Property:  #583 (line in Coconut source)
     """
     forAll :: (Show a, Testable prop) => Gen a -> (a -> prop) -> Property
     -- checks func on values from gen (which aren't shrunk)
@@ -1290,7 +1290,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(forAll)  #583 (line in Coconut 
 
 
 @_coconut_tco  #591 (line in Coconut source)
-def _map_rose(func: T.Callable[[_Rose,], _Rose], rose: _Rose) -> _Rose:  #591 (line in Coconut source)
+def _map_rose(func: _coconut.typing.Callable[[_Rose], _Rose], rose: _Rose) -> _Rose:  #591 (line in Coconut source)
     return _coconut_tail_call(func(rose)._replace, children=lambda: (_map_rose(func, c) for c in rose.children()))  #592 (line in Coconut source)
 
 
@@ -1298,7 +1298,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_map_rose)  #591 (line in Cocon
 
 
 @_coconut_tco  #595 (line in Coconut source)
-def _map_property(func: T.Callable[[_Rose,], _Rose], prop: T.Any) -> Property:  #595 (line in Coconut source)
+def _map_property(func: _coconut.typing.Callable[[_Rose], _Rose], prop: T.Any) -> Property:  #595 (line in Coconut source)
     return _coconut_tail_call(((lambda p: p._replace(rose=lambda n, r: _map_rose(func, p.rose(n, r))))), property(prop))  #596 (line in Coconut source)
 
 
@@ -1428,7 +1428,7 @@ def once(prop: T.Any) -> Property:  #673 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(once)  #673 (line in Coconut source)
 
 
-def _conjoin_rose(props: T.Sequence[Property], n: int, r: _random.Random) -> _Rose:  #680 (line in Coconut source)
+def _conjoin_rose(props: _coconut.typing.Sequence[Property], n: int, r: _random.Random) -> _Rose:  #680 (line in Coconut source)
     _coconut_where_roses_0 = [p.rose(n, r) for p in props]  #685 (line in Coconut source)
 
 
@@ -1439,7 +1439,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_conjoin_rose)  #680 (line in C
 
 
 @_coconut_tco  #681 (line in Coconut source)
-def conjoin(props: T.Iterable[T.Any]) -> Property:  #688 (line in Coconut source)
+def conjoin(props: _coconut.typing.Iterable[T.Any]) -> Property:  #688 (line in Coconut source)
     """
     conjoin :: Testable prop => [prop] -> Property
     -- holds if every property holds
@@ -1450,7 +1450,7 @@ def conjoin(props: T.Iterable[T.Any]) -> Property:  #688 (line in Coconut source
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(conjoin)  #688 (line in Coconut source)
 
 
-def _disjoin_rose(props: T.Sequence[Property], n: int, r: _random.Random) -> _Rose:  #696 (line in Coconut source)
+def _disjoin_rose(props: _coconut.typing.Sequence[Property], n: int, r: _random.Random) -> _Rose:  #696 (line in Coconut source)
     _coconut_where_roses_1 = [p.rose(n, r) for p in props]  #698 (line in Coconut source)
 
 
@@ -1461,7 +1461,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_disjoin_rose)  #696 (line in C
 
 
 @_coconut_tco  #697 (line in Coconut source)
-def disjoin(props: T.Iterable[T.Any]) -> Property:  #701 (line in Coconut source)
+def disjoin(props: _coconut.typing.Iterable[T.Any]) -> Property:  #701 (line in Coconut source)
     """
     disjoin :: Testable prop => [prop] -> Property
     -- holds if any property holds
@@ -1475,7 +1475,7 @@ def disjoin(props: T.Iterable[T.Any]) -> Property:  #701 (line in Coconut source
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(disjoin)  #701 (line in Coconut source)
 
 
-class Args(_coconut.typing.NamedTuple("Args", [("maxSuccess", 'int'), ("maxDiscardRatio", 'int'), ("maxSize", 'int'), ("maxShrinks", 'int'), ("chatty", 'bool'), ("seed", 'T.Optional[int]')])):  #712 (line in Coconut source)
+class Args(_coconut.typing.NamedTuple("Args", [("maxSuccess", 'int'), ("maxDiscardRatio", 'int'), ("maxSize", 'int'), ("maxShrinks", 'int'), ("chatty", 'bool'), ("seed", '_coconut.typing.Optional[int]')])):  #712 (line in Coconut source)
     """
     data Args = Args {maxSuccess, maxDiscardRatio, maxSize, maxShrinks :: Int, chatty :: Bool, ...}
     -- change stdArgs with _replace, as in stdArgs._replace(maxSuccess=1000)
@@ -1500,7 +1500,7 @@ class Args(_coconut.typing.NamedTuple("Args", [("maxSuccess", 'int'), ("maxDisca
         __repr__ = _coconut.data_fields_repr  #712 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (maxSuccess, maxDiscardRatio, maxSize, maxShrinks, chatty, seed,) = _coconut.data_field_getters(6)  #712 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #712 (line in Coconut source)
-    def __new__(cls, maxSuccess: int=100, maxDiscardRatio: int=10, maxSize: int=100, maxShrinks: int=1000, chatty: bool=True, seed: T.Optional[int]=None):  #712 (line in Coconut source)
+    def __new__(cls, maxSuccess: int=100, maxDiscardRatio: int=10, maxSize: int=100, maxShrinks: int=1000, chatty: bool=True, seed: _coconut.typing.Optional[int]=None):  #712 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (maxSuccess, maxDiscardRatio, maxSize, maxShrinks, chatty, seed))  #712 (line in Coconut source)
     if not TYPE_CHECKING:  #712 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4], 5: __new__.__defaults__[5]}  #712 (line in Coconut source)
@@ -1554,7 +1554,7 @@ class GaveUp(_coconut_case_data_Result, _coconut.typing.NamedTuple("GaveUp", [("
         if _coconut.namedtuple_fields_use_overrides: (numTests, numDiscarded, output,) = _coconut.data_field_getters(3)  #734 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #734 (line in Coconut source)
 
-class Failure(_coconut_case_data_Result, _coconut.typing.NamedTuple("Failure", [("numTests", 'int'), ("numShrinks", 'int'), ("failingTestCase", 'T.List[str]'), ("reason", 'str'), ("theException", 'T.Optional[BaseException]'), ("output", 'str')]), _coconut.case_data_variant):  #735 (line in Coconut source)
+class Failure(_coconut_case_data_Result, _coconut.typing.NamedTuple("Failure", [("numTests", 'int'), ("numShrinks", 'int'), ("failingTestCase", 'T.List[str]'), ("reason", 'str'), ("theException", '_coconut.typing.Optional[BaseException]'), ("output", 'str')]), _coconut.case_data_variant):  #735 (line in Coconut source)
     __slots__ = ()  #735 (line in Coconut source)
     _coconut_is_data = True  #735 (line in Coconut source)
     __match_args__ = ('numTests', 'numShrinks', 'failingTestCase', 'reason', 'theException', 'output')  #735 (line in Coconut source)
@@ -1636,7 +1636,7 @@ def _failure(tests: int, rose: _Rose, args: Args) -> Result:  #765 (line in Coco
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failure)  #765 (line in Coconut source)
 
 
-class _Run(_coconut.typing.NamedTuple("_Run", [("passed", 'int'), ("discarded", 'int'), ("labels", 'T.Dict[str, int]'), ("result", 'T.Optional[Result]')])):  #777 (line in Coconut source)
+class _Run(_coconut.typing.NamedTuple("_Run", [("passed", 'int'), ("discarded", 'int'), ("labels", 'T.Dict[str, int]'), ("result", '_coconut.typing.Optional[Result]')])):  #777 (line in Coconut source)
     __slots__ = ()  #777 (line in Coconut source)
     _coconut_is_data = True  #777 (line in Coconut source)
     __match_args__ = ('passed', 'discarded', 'labels', 'result')  #777 (line in Coconut source)
@@ -1655,7 +1655,7 @@ class _Run(_coconut.typing.NamedTuple("_Run", [("passed", 'int'), ("discarded", 
         __repr__ = _coconut.data_fields_repr  #777 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (passed, discarded, labels, result,) = _coconut.data_field_getters(4)  #777 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #777 (line in Coconut source)
-    def __new__(cls, passed: int=0, discarded: int=0, labels: T.Dict[str, int]={}, result: T.Optional[Result]=None):  #777 (line in Coconut source)
+    def __new__(cls, passed: int=0, discarded: int=0, labels: T.Dict[str, int]={}, result: _coconut.typing.Optional[Result]=None):  #777 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (passed, discarded, labels, result))  #777 (line in Coconut source)
     if not TYPE_CHECKING:  #777 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3]}  #777 (line in Coconut source)

@@ -52,7 +52,7 @@ data Seq[A](*items: A):
 
     def __traverse__(self, func: T.Any) -> T.Any = fmap(fromList, traverse(func, list(self)))
 
-    def __showsPrec__(self, d: int) -> T.Callable[[str], str] =
+    def __showsPrec__(self, d: int) -> str -> str =
         s => ("(" + inner + ")" if d > 10 else inner) + s where:
             inner = "fromList " + showsPrec(11, list(self))("")
 
@@ -85,7 +85,7 @@ def singleton(x: A) -> Seq[A] =
     Seq(x)
 
 
-def fromList(xs: T.Iterable[A]) -> Seq[A] =
+def fromList(xs: A$[]) -> Seq[A] =
     """
     fromList :: [a] -> Seq a
     """

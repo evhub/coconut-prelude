@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8e92e889
+# __coconut_hash__ = 0x7435b7b4
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/Vector/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -265,14 +265,14 @@ def enumFromThenTo(x: int, x2: int, y: int) -> Vector[int]:  #117 (line in Cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumFromThenTo)  #117 (line in Coconut source)
 
 
-def fromList(xs: T.Iterable[A]) -> Vector[A]:  #125 (line in Coconut source)
+def fromList(xs: _coconut.typing.Iterable[A]) -> Vector[A]:  #125 (line in Coconut source)
     return tuple(xs)  #125 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #125 (line in Coconut source)
 
 
-def fromListN(n: int, xs: T.Iterable[A]) -> Vector[A]:  #128 (line in Coconut source)
+def fromListN(n: int, xs: _coconut.typing.Iterable[A]) -> Vector[A]:  #128 (line in Coconut source)
     return (tuple)(_coconut_iter_getitem(xs, _coconut.slice(None, max(0, n))))  #128 (line in Coconut source)
 
 
@@ -310,7 +310,7 @@ def append(v1: Vector[A], v2: Vector[A]) -> Vector[A]:  #140 (line in Coconut so
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #140 (line in Coconut source)
 
 
-def concat(vs: T.Iterable[Vector[A]]) -> Vector[A]:  #147 (line in Coconut source)
+def concat(vs: _coconut.typing.Iterable[Vector[A]]) -> Vector[A]:  #147 (line in Coconut source)
     return ((tuple)((flatten)(vs)))  #147 (line in Coconut source)
 
 
@@ -469,7 +469,7 @@ def unsnoc(v: Vector[A]) -> Maybe[(_coconut.typing.Tuple[Vector[A], A])]:  #223 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsnoc)  #223 (line in Coconut source)
 
 
-def update(v: Vector[A], updates: T.Iterable[(_coconut.typing.Tuple[int, A])]) -> Vector[A]:  #229 (line in Coconut source)
+def update(v: Vector[A], updates: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, A])]) -> Vector[A]:  #229 (line in Coconut source)
     """
     (//) :: Vector a -> [(Int, a)] -> Vector a
     -- v with the elements at the given indices replaced (later ones win)
@@ -484,7 +484,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #229 (line in Coconut 
 
 
 @_coconut_tco  #234 (line in Coconut source)
-def _checked(n: int, updates: T.Iterable[(_coconut.typing.Tuple[int, T.Any])]) -> T.Iterator[(_coconut.typing.Tuple[int, T.Any])]:  #238 (line in Coconut source)
+def _checked(n: int, updates: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, T.Any])]) -> T.Iterator[(_coconut.typing.Tuple[int, T.Any])]:  #238 (line in Coconut source)
     return _coconut_tail_call((_builtins.map), _coconut_partial(_check_index, n), updates)  #239 (line in Coconut source)
 
 
@@ -500,7 +500,7 @@ def _check_index(n: int, update: (_coconut.typing.Tuple[int, T.Any])) -> (_cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_index)  #242 (line in Coconut source)
 
 
-def accum(func: _coconut.typing.Callable[[A, B], A], v: Vector[A], updates: T.Iterable[(_coconut.typing.Tuple[int, B])]) -> Vector[A]:  #248 (line in Coconut source)
+def accum(func: _coconut.typing.Callable[[A, B], A], v: Vector[A], updates: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, B])]) -> Vector[A]:  #248 (line in Coconut source)
     """
     accum :: (a -> b -> a) -> Vector a -> [(Int, b)] -> Vector a
     -- each element combined with the values given for its index, in order
@@ -524,7 +524,7 @@ def reverse(v: Vector[A]) -> Vector[A]:  #260 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverse)  #260 (line in Coconut source)
 
 
-def backpermute(v: Vector[A], indices: T.Iterable[int]) -> Vector[A]:  #263 (line in Coconut source)
+def backpermute(v: Vector[A], indices: _coconut.typing.Iterable[int]) -> Vector[A]:  #263 (line in Coconut source)
     """
     backpermute :: Vector a -> Vector Int -> Vector a
     -- the elements of v at the indices, in order
@@ -680,14 +680,14 @@ def zipWith(func: _coconut.typing.Callable[[A, B], T.Any], v1: Vector[A], v2: Ve
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith)  #349 (line in Coconut source)
 
 
-def zipWith3(func: T.Callable[[T.Any, T.Any, T.Any], T.Any], v1: Vector[T.Any], v2: Vector[T.Any], v3: Vector[T.Any]) -> Vector[T.Any]:  #354 (line in Coconut source)
+def zipWith3(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], v1: Vector[T.Any], v2: Vector[T.Any], v3: Vector[T.Any]) -> Vector[T.Any]:  #354 (line in Coconut source)
     return (tuple)(_builtins.map(func, v1, v2, v3))  #357 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith3)  #354 (line in Coconut source)
 
 
-def izipWith(func: T.Callable[[int, A, B], T.Any], v1: Vector[A], v2: Vector[B]) -> Vector[T.Any]:  #360 (line in Coconut source)
+def izipWith(func: _coconut.typing.Callable[[int, A, B], T.Any], v1: Vector[A], v2: Vector[B]) -> Vector[T.Any]:  #360 (line in Coconut source)
     return (tuple)(_builtins.map(func, count(), v1, v2))  #361 (line in Coconut source)
 
 
@@ -905,7 +905,7 @@ def foldr1(func: _coconut.typing.Callable[[A, A], A], v: Vector[A]) -> A:  #478 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr1)  #478 (line in Coconut source)
 
 
-def ifoldl(func: T.Callable[[B, int, A], B], init: B, v: Vector[A]) -> B:  #483 (line in Coconut source)
+def ifoldl(func: _coconut.typing.Callable[[B, int, A], B], init: B, v: Vector[A]) -> B:  #483 (line in Coconut source)
     """
     ifoldl :: (a -> Int -> b -> a) -> a -> Vector b -> a
     """  #486 (line in Coconut source)
@@ -918,7 +918,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldl)  #483 (line in Coconut 
 ifoldl_ = ifoldl  #490 (line in Coconut source)
 
 
-def ifoldr(func: T.Callable[[int, A, B], B], init: B, v: Vector[A]) -> B:  #493 (line in Coconut source)
+def ifoldr(func: _coconut.typing.Callable[[int, A, B], B], init: B, v: Vector[A]) -> B:  #493 (line in Coconut source)
     """
     ifoldr :: (Int -> a -> b -> b) -> b -> Vector a -> b
     """  #496 (line in Coconut source)
@@ -1090,7 +1090,7 @@ def scanl1(func: _coconut.typing.Callable[[A, A], A], v: Vector[A]) -> Vector[A]
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl1)  #572 (line in Coconut source)
 
 
-def iscanl(func: T.Callable[[int, B, A], B], init: B, v: Vector[A]) -> Vector[B]:  #575 (line in Coconut source)
+def iscanl(func: _coconut.typing.Callable[[int, B, A], B], init: B, v: Vector[A]) -> Vector[B]:  #575 (line in Coconut source)
     """
     iscanl :: (Int -> a -> b -> a) -> a -> Vector b -> Vector a
     """  #578 (line in Coconut source)
@@ -1117,7 +1117,7 @@ def scanr1(func: _coconut.typing.Callable[[A, A], A], v: Vector[A]) -> Vector[A]
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr1)  #590 (line in Coconut source)
 
 
-def convert(v: T.Iterable[A]) -> Vector[A]:  #601 (line in Coconut source)
+def convert(v: _coconut.typing.Iterable[A]) -> Vector[A]:  #601 (line in Coconut source)
     return tuple(v)  #601 (line in Coconut source)
 
 

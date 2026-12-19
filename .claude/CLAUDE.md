@@ -19,6 +19,8 @@ The project compiles with `--strict --pure` (configured in `pyproject.toml` unde
 - Multi-case `match` statements must be exhaustive.
 - Match comprehensions (`x for Just(x) in xs`) raise on non-matching items, so filter with `isinstance` instead.
 
+Write types in Coconut's type syntax, never with the `typing` forms it replaces (Coconut compiles both silently, so nothing will flag a slip): `A -> B` for `Callable[[A], B]`, `(A, B) -> C` for two arguments, `(...) -> C` for any arguments, and `() -> C` for none; `A$[]` for `Iterable[A]`, `A[]` for `Sequence[A]`, `A?` for `Optional[A]`, `A | B` for `Union[A, B]`, and `(A; B)` for `Tuple[A, B]`. That includes complicated ones: `(T.Any -> T.Any, T.Any$[]) -> T.Any$[]`, not `T.Callable[[T.Callable[[T.Any], T.Any], T.Iterable[T.Any]], T.Iterable[T.Any]]`. Write aliases as `type Name = ...` statements. Keep `typing` only where a type is a runtime value, as in `T.cast(...)`, `decode(T.Tuple[int, str], s)`, or a class's bases, where Coconut's syntax isn't available, and for `T.Tuple[A, ...]`, `T.List`, `T.Dict`, and `T.Iterator`, which have no shorthand.
+
 Write dispatch on an argument as the cases of a `case def` (guards, ``x `isinstance` T``, ``x `pred` `` checks), one case per branch, rather than a chain of `if`s; and never make a `case def`'s only case call a private helper that holds the real body. A case can have a full body: `case(x):` followed by statements, or `case(x) =` followed by a block whose last line is the value.
 
 ## Common Commands

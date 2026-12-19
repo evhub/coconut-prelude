@@ -38,7 +38,7 @@ from prelude.base.io import IO
 # Generators:
 
 
-data Gen(run: T.Callable[[int, _random.Random], T.Any]):
+data Gen(run: (int, _random.Random) -> T.Any):
     """
     newtype Gen a = MkGen {unGen :: QCGen -> Int -> a}
     -- Gen(run) generates a value with run(size, rng); Gen is a Monad
@@ -72,21 +72,21 @@ def choose(bounds: (T.Any; T.Any)) -> Gen =
         lo, hi = bounds
 
 
-def elements(xs: T.Sequence[T.Any]) -> Gen =
+def elements(xs: T.Any[]) -> Gen =
     """
     elements :: [a] -> Gen a
     """
     Gen((_, r) => r.choice(xs))
 
 
-def oneof(gens: T.Sequence[Gen]) -> Gen =
+def oneof(gens: Gen[]) -> Gen =
     """
     oneof :: [Gen a] -> Gen a
     """
     Gen((n, r) => asGen(r.choice(gens)).run(n, r))
 
 
-def frequency(weighted: T.Sequence[(int; Gen)]) -> Gen =
+def frequency(weighted: (int; Gen)[]) -> Gen =
     """
     frequency :: [(Int, Gen a)] -> Gen a
     -- picks a generator with probability proportional to its weight
@@ -94,7 +94,7 @@ def frequency(weighted: T.Sequence[(int; Gen)]) -> Gen =
     Gen((n, r) => asGen(r.choices([g for _, g in weighted], weights=[w for w, _ in weighted])[0]).run(n, r))
 
 
-def sized(func: T.Callable[[int], Gen]) -> Gen =
+def sized(func: int -> Gen) -> Gen =
     """
     sized :: (Int -> Gen a) -> Gen a
     """
@@ -112,7 +112,7 @@ def resize(n: int, g: Gen) -> Gen =
     Gen((_, r) => g.run(n, r))
 
 
-def scale(func: T.Callable[[int], int], g: Gen) -> Gen =
+def scale(func: int -> int, g: Gen) -> Gen =
     """
     scale :: (Int -> Int) -> Gen a -> Gen a
     """
@@ -142,7 +142,7 @@ def listOf1(g: Gen) -> Gen =
     Gen((n, r) => vectorOf(r.randint(1, max(1, n)), g).run(n, r))
 
 
-def _such_that(g: Gen, pred: T.Callable[[T.Any], bool], n: int, r: _random.Random) -> T.Any =
+def _such_that(g: Gen, pred: T.Any -> bool, n: int, r: _random.Random) -> T.Any =
     (
         iterate(k => k + 1, n)
         |> fmap$(k => g.run(k, r))
@@ -151,7 +151,7 @@ def _such_that(g: Gen, pred: T.Callable[[T.Any], bool], n: int, r: _random.Rando
     )
 
 
-def suchThat(g: Gen, pred: T.Callable[[T.Any], bool]) -> Gen =
+def suchThat(g: Gen, pred: T.Any -> bool) -> Gen =
     """
     suchThat :: Gen a -> (a -> Bool) -> Gen a
     -- retries (with growing sizes) until pred holds
@@ -159,7 +159,7 @@ def suchThat(g: Gen, pred: T.Callable[[T.Any], bool]) -> Gen =
     Gen(_such_that$(g, pred))
 
 
-def suchThatMaybe(g: Gen, pred: T.Callable[[T.Any], bool]) -> Gen =
+def suchThatMaybe(g: Gen, pred: T.Any -> bool) -> Gen =
     """
     suchThatMaybe :: Gen a -> (a -> Bool) -> Gen (Maybe a)
     -- like suchThat, but gives up (with Nothing) after a few tries
@@ -173,14 +173,14 @@ def suchThatMaybe(g: Gen, pred: T.Callable[[T.Any], bool]) -> Gen =
     ))
 
 
-def sublistOf(xs: T.Sequence[T.Any]) -> Gen =
+def sublistOf(xs: T.Any[]) -> Gen =
     """
     sublistOf :: [a] -> Gen [a]
     """
     Gen((_, r) => [x for x in xs if r.random() < 0.5])
 
 
-def shuffle(xs: T.Sequence[T.Any]) -> Gen =
+def shuffle(xs: T.Any[]) -> Gen =
     """
     shuffle :: [a] -> Gen [a]
     """
@@ -300,7 +300,7 @@ def _quot2(i: int) -> int =
     -(-i // 2) if i < 0 else i // 2
 
 
-def shrinkIntegral(x: int) -> T.Iterable[int] =
+def shrinkIntegral(x: int) -> int$[] =
     """
     shrinkIntegral :: Integral a => a -> [a]
     -- shrinkIntegral(100) == [0, 50, 75, 88, 94, 97, 99]
@@ -308,7 +308,7 @@ def shrinkIntegral(x: int) -> T.Iterable[int] =
     ((-x,) if x < 0 else ()) :: (x - i for i in iterate(_quot2, x) |> takewhile$(.!=0))
 
 
-def _shrink_float(x: float) -> T.Iterable[float] =
+def _shrink_float(x: float) -> float$[] =
     (y for y in candidates if abs(y) < abs(x) or (abs(y) == abs(x) and y > x)) where:
         candidates = (
             ((-x,) if x < 0 else ())
@@ -321,7 +321,7 @@ def _single(xs: T.Any, y: T.Any) -> T.Any =
     y if xs `isinstance` str else type(xs)((y,))
 
 
-def shrinkList(shrink_elem: T.Callable[[T.Any], T.Iterable[T.Any]], xs: T.Any) -> T.Iterable[T.Any] =
+def shrinkList(shrink_elem: T.Any -> T.Any$[], xs: T.Any) -> T.Any$[] =
     """
     shrinkList :: (a -> [a]) -> [a] -> [[a]]
     -- first removes chunks of elements (all of them, then halves, ...),
@@ -342,12 +342,12 @@ def shrinkList(shrink_elem: T.Callable[[T.Any], T.Iterable[T.Any]], xs: T.Any) -
 
 
 def _shrink_tuple(
-    shrinkers: T.Sequence[T.Callable[[T.Any], T.Iterable[T.Any]]], xs: T.Tuple[T.Any, ...]
+    shrinkers: (T.Any -> T.Any$[])[], xs: T.Tuple[T.Any, ...]
 ) -> T.Iterator[T.Any] =
     (xs[:i] + (y,) + xs[i + 1 :] for i, (x, shr) in enumerate(zip(xs, shrinkers)) for y in shr(x))
 
 
-def shrink(tp: T.Any, x: T.Any) -> T.Iterable[T.Any]:
+def shrink(tp: T.Any, x: T.Any) -> T.Any$[]:
     """
     shrink :: Arbitrary a => a -> [a]
     -- smaller values than x of type tp, simplest first
@@ -368,7 +368,7 @@ def shrink(tp: T.Any, x: T.Any) -> T.Iterable[T.Any]:
     return _shrink_structure(origin, args, x)
 
 
-def _shrink_structure(origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> T.Iterable[T.Any]:
+def _shrink_structure(origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> T.Any$[]:
     match origin:
         case _ if origin is T.Union:
             return next((shrink(a, x) for a in args if _matches(a, x)), [])
@@ -414,7 +414,7 @@ data Positive[A](getPositive: A):
     def __arbitrary__(cls, tp: T.Any = int) -> Gen =
         suchThat(arbitrary(tp) |> fmap$(abs), (.>0)) |> fmap$(Positive)
 
-    def __shrink__(self, tp: T.Any = int) -> T.Iterable[Positive] =
+    def __shrink__(self, tp: T.Any = int) -> Positive$[] =
         (Positive(y) for y in shrink(tp, self.getPositive) if y > 0)
 
 
@@ -427,7 +427,7 @@ data NonNegative[A](getNonNegative: A):
     def __arbitrary__(cls, tp: T.Any = int) -> Gen =
         arbitrary(tp) |> fmap$(abs ..> NonNegative)
 
-    def __shrink__(self, tp: T.Any = int) -> T.Iterable[NonNegative] =
+    def __shrink__(self, tp: T.Any = int) -> NonNegative$[] =
         (NonNegative(y) for y in shrink(tp, self.getNonNegative) if y >= 0)
 
 
@@ -440,7 +440,7 @@ data NonZero[A](getNonZero: A):
     def __arbitrary__(cls, tp: T.Any = int) -> Gen =
         suchThat(arbitrary(tp), (.!=0)) |> fmap$(NonZero)
 
-    def __shrink__(self, tp: T.Any = int) -> T.Iterable[NonZero] =
+    def __shrink__(self, tp: T.Any = int) -> NonZero$[] =
         (NonZero(y) for y in shrink(tp, self.getNonZero) if y != 0)
 
 
@@ -454,7 +454,7 @@ data NonEmptyList[A](getNonEmpty: T.List[A]):
     def __arbitrary__(cls, tp: T.Any = int) -> Gen =
         listOf1(arbitrary(tp)) |> fmap$(NonEmptyList)
 
-    def __shrink__(self, tp: T.Any = int) -> T.Iterable[NonEmptyList] =
+    def __shrink__(self, tp: T.Any = int) -> NonEmptyList$[] =
         (NonEmptyList(ys) for ys in shrinkList(shrink$(tp), self.getNonEmpty) if ys)
 
 
@@ -462,18 +462,18 @@ data NonEmptyList[A](getNonEmpty: T.List[A]):
 
 
 data _Outcome(
-    ok: T.Optional[bool],
+    ok: bool?,
     args: T.Tuple[str, ...] = (),
     labels: T.Tuple[str, ...] = (),
     messages: T.Tuple[str, ...] = (),
-    error: T.Optional[BaseException] = None,
+    error: BaseException? = None,
 )
 
 
-data _Rose(outcome: _Outcome, children: T.Callable[[], T.Iterable[T.Any]] = () => ())
+data _Rose(outcome: _Outcome, children: () -> T.Any$[] = () => ())
 
 
-data Property(rose: T.Callable[[int, _random.Random], _Rose], max_success: T.Optional[int] = None):
+data Property(rose: (int, _random.Random) -> _Rose, max_success: int? = None):
     """
     data Property
     -- a testable property; build one with property, forAll, (==>), ...
@@ -481,11 +481,11 @@ data Property(rose: T.Callable[[int, _random.Random], _Rose], max_success: T.Opt
     def __repr__(self) -> str = "<Property>"
 
 
-def _bool_rose(ok: T.Optional[bool]) -> _Rose =
+def _bool_rose(ok: bool?) -> _Rose =
     _Rose(_Outcome(ok))
 
 
-def _call_rose(func: T.Callable[[], T.Any], n: int, r: _random.Random) -> _Rose:
+def _call_rose(func: () -> T.Any, n: int, r: _random.Random) -> _Rose:
     try:
         result = func()
     except Exception as err:
@@ -493,7 +493,7 @@ def _call_rose(func: T.Callable[[], T.Any], n: int, r: _random.Random) -> _Rose:
     return property(result).rose(n, r)
 
 
-def _param_types(func: T.Callable[..., T.Any]) -> T.List[T.Any]:
+def _param_types(func: (...) -> T.Any) -> T.List[T.Any]:
     import inspect
     hints = T.get_type_hints(func)
     return [
@@ -504,7 +504,7 @@ def _param_types(func: T.Callable[..., T.Any]) -> T.List[T.Any]:
 
 
 def _function_property(
-    func: T.Callable[..., T.Any], types: T.Sequence[T.Any], args: T.Tuple[T.Any, ...] = ()
+    func: (...) -> T.Any, types: T.Any[], args: T.Tuple[T.Any, ...] = ()
 ) -> Property =
     Property((n, r) => _call_rose(() => func(*args), n, r)) if not types else forAllShrink(
         arbitrary(types[0]),
@@ -535,9 +535,9 @@ def _with_arg(shown: str, rose: _Rose) -> _Rose =
 
 
 def _rose_for(
-    shrinker: T.Callable[[T.Any], T.Iterable[T.Any]],
-    func: T.Callable[[T.Any], T.Any],
-    show_arg: T.Callable[[T.Any], str],
+    shrinker: T.Any -> T.Any$[],
+    func: T.Any -> T.Any,
+    show_arg: T.Any -> str,
     n: int,
     seed: int,
     x: T.Any,
@@ -549,9 +549,9 @@ def _rose_for(
 
 def _for_all_rose(
     gen: Gen,
-    shrinker: T.Callable[[T.Any], T.Iterable[T.Any]],
-    func: T.Callable[[T.Any], T.Any],
-    show_arg: T.Callable[[T.Any], str],
+    shrinker: T.Any -> T.Any$[],
+    func: T.Any -> T.Any,
+    show_arg: T.Any -> str,
     n: int,
     r: _random.Random
 ) -> _Rose =
@@ -561,9 +561,9 @@ def _for_all_rose(
 
 def forAllShrinkShow(
     gen: Gen,
-    shrinker: T.Callable[[T.Any], T.Iterable[T.Any]],
-    show_arg: T.Callable[[T.Any], str],
-    func: T.Callable[[T.Any], T.Any]
+    shrinker: T.Any -> T.Any$[],
+    show_arg: T.Any -> str,
+    func: T.Any -> T.Any
 ) -> Property =
     """
     forAllShrinkShow :: Testable prop => Gen a -> (a -> [a]) -> (a -> String) -> (a -> prop) -> Property
@@ -572,7 +572,7 @@ def forAllShrinkShow(
 
 
 def forAllShrink(
-    gen: Gen, shrinker: T.Callable[[T.Any], T.Iterable[T.Any]], func: T.Callable[[T.Any], T.Any]
+    gen: Gen, shrinker: T.Any -> T.Any$[], func: T.Any -> T.Any
 ) -> Property =
     """
     forAllShrink :: (Show a, Testable prop) => Gen a -> (a -> [a]) -> (a -> prop) -> Property
@@ -580,7 +580,7 @@ def forAllShrink(
     forAllShrinkShow(gen, shrinker, show, func)
 
 
-def forAll(gen: Gen, func: T.Callable[[T.Any], T.Any]) -> Property =
+def forAll(gen: Gen, func: T.Any -> T.Any) -> Property =
     """
     forAll :: (Show a, Testable prop) => Gen a -> (a -> prop) -> Property
     -- checks func on values from gen (which aren't shrunk)
@@ -588,11 +588,11 @@ def forAll(gen: Gen, func: T.Callable[[T.Any], T.Any]) -> Property =
     forAllShrink(gen, const(()), func)
 
 
-def _map_rose(func: T.Callable[[_Rose], _Rose], rose: _Rose) -> _Rose =
+def _map_rose(func: _Rose -> _Rose, rose: _Rose) -> _Rose =
     func(rose)._replace(children=() => (_map_rose(func, c) for c in rose.children()))
 
 
-def _map_property(func: T.Callable[[_Rose], _Rose], prop: T.Any) -> Property =
+def _map_property(func: _Rose -> _Rose, prop: T.Any) -> Property =
     property(prop) |> (p => p._replace(rose=(n, r) => _map_rose(func, p.rose(n, r))))
 
 
@@ -677,7 +677,7 @@ def once(prop: T.Any) -> Property =
     withMaxSuccess(1, prop)
 
 
-def _conjoin_rose(props: T.Sequence[Property], n: int, r: _random.Random) -> _Rose =
+def _conjoin_rose(props: Property[], n: int, r: _random.Random) -> _Rose =
     next((rose for rose in roses if rose.outcome.ok is False), None) ?? _Rose(_Outcome(
         None if any(rose.outcome.ok is None for rose in roses) else True,
         labels=tuple(lab for rose in roses for lab in rose.outcome.labels),
@@ -685,7 +685,7 @@ def _conjoin_rose(props: T.Sequence[Property], n: int, r: _random.Random) -> _Ro
         roses = [p.rose(n, r) for p in props]
 
 
-def conjoin(props: T.Iterable[T.Any]) -> Property =
+def conjoin(props: T.Any$[]) -> Property =
     """
     conjoin :: Testable prop => [prop] -> Property
     -- holds if every property holds
@@ -693,12 +693,12 @@ def conjoin(props: T.Iterable[T.Any]) -> Property =
     Property(_conjoin_rose$([property(p) for p in props]))
 
 
-def _disjoin_rose(props: T.Sequence[Property], n: int, r: _random.Random) -> _Rose =
+def _disjoin_rose(props: Property[], n: int, r: _random.Random) -> _Rose =
     next((rose for rose in roses if rose.outcome.ok), None) ?? _Rose(_Outcome(False, messages=tuple(m for rose in roses for m in rose.outcome.messages))) where:
         roses = [p.rose(n, r) for p in props]
 
 
-def disjoin(props: T.Iterable[T.Any]) -> Property =
+def disjoin(props: T.Any$[]) -> Property =
     """
     disjoin :: Testable prop => [prop] -> Property
     -- holds if any property holds
@@ -715,7 +715,7 @@ data Args(
     maxSize: int = 100,
     maxShrinks: int = 1000,
     chatty: bool = True,
-    seed: T.Optional[int] = None,
+    seed: int? = None,
 ):
     """
     data Args = Args {maxSuccess, maxDiscardRatio, maxSize, maxShrinks :: Int, chatty :: Bool, ...}
@@ -732,7 +732,7 @@ case data Result:
     """
     case Success(numTests: int, labels: T.Dict[str, int], output: str)
     case GaveUp(numTests: int, numDiscarded: int, output: str)
-    case Failure(numTests: int, numShrinks: int, failingTestCase: T.List[str], reason: str, theException: T.Optional[BaseException], output: str)
+    case Failure(numTests: int, numShrinks: int, failingTestCase: T.List[str], reason: str, theException: BaseException?, output: str)
 
 
 def isSuccess(result: Result) -> bool =
@@ -774,7 +774,7 @@ def _failure(tests: int, rose: _Rose, args: Args) -> Result =
         )
 
 
-data _Run(passed: int = 0, discarded: int = 0, labels: T.Dict[str, int] = {}, result: T.Optional[Result] = None)
+data _Run(passed: int = 0, discarded: int = 0, labels: T.Dict[str, int] = {}, result: Result? = None)
 
 
 def _test_once(args: Args, p: Property, max_success: int, rng: _random.Random, run: _Run) -> _Run:

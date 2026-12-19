@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x536b2eba
+# __coconut_hash__ = 0x1748f251
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Text/Parsec/Language.coco by the Coconut compiler; edit that file rather than this one.
@@ -108,7 +108,7 @@ from prelude.Text.Parsec import char  #16 (line in Coconut source)
 _op_chars = ":!#$%&*+./<=>?@\\^|-~"  #20 (line in Coconut source)
 
 
-class LanguageDef(_coconut.typing.NamedTuple("LanguageDef", [("commentStart", 'str'), ("commentEnd", 'str'), ("commentLine", 'str'), ("nestedComments", 'bool'), ("identStart", 'T.Any'), ("identLetter", 'T.Any'), ("opStart", 'T.Any'), ("opLetter", 'T.Any'), ("reservedNames", 'T.Sequence[str]'), ("reservedOpNames", 'T.Sequence[str]'), ("caseSensitive", 'bool')])):  #23 (line in Coconut source)
+class LanguageDef(_coconut.typing.NamedTuple("LanguageDef", [("commentStart", 'str'), ("commentEnd", 'str'), ("commentLine", 'str'), ("nestedComments", 'bool'), ("identStart", 'T.Any'), ("identLetter", 'T.Any'), ("opStart", 'T.Any'), ("opLetter", 'T.Any'), ("reservedNames", '_coconut.typing.Sequence[str]'), ("reservedOpNames", '_coconut.typing.Sequence[str]'), ("caseSensitive", 'bool')])):  #23 (line in Coconut source)
     """
     data GenLanguageDef s u m = LanguageDef {
         commentStart, commentEnd, commentLine :: String,
@@ -138,7 +138,7 @@ class LanguageDef(_coconut.typing.NamedTuple("LanguageDef", [("commentStart", 's
         __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (commentStart, commentEnd, commentLine, nestedComments, identStart, identLetter, opStart, opLetter, reservedNames, reservedOpNames, caseSensitive,) = _coconut.data_field_getters(11)  #23 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
-    def __new__(cls, commentStart: str="", commentEnd: str="", commentLine: str="", nestedComments: bool=True, identStart: T.Any=None, identLetter: T.Any=None, opStart: T.Any=None, opLetter: T.Any=None, reservedNames: T.Sequence[str]=(), reservedOpNames: T.Sequence[str]=(), caseSensitive: bool=True):  #23 (line in Coconut source)
+    def __new__(cls, commentStart: str="", commentEnd: str="", commentLine: str="", nestedComments: bool=True, identStart: T.Any=None, identLetter: T.Any=None, opStart: T.Any=None, opLetter: T.Any=None, reservedNames: _coconut.typing.Sequence[str]=(), reservedOpNames: _coconut.typing.Sequence[str]=(), caseSensitive: bool=True):  #23 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (commentStart, commentEnd, commentLine, nestedComments, identStart, identLetter, opStart, opLetter, reservedNames, reservedOpNames, caseSensitive))  #23 (line in Coconut source)
     if not TYPE_CHECKING:  #23 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4], 5: __new__.__defaults__[5], 6: __new__.__defaults__[6], 7: __new__.__defaults__[7], 8: __new__.__defaults__[8], 9: __new__.__defaults__[9], 10: __new__.__defaults__[10]}  #23 (line in Coconut source)

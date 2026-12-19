@@ -75,11 +75,11 @@ def replicateM_(n: int, m: T.Any) -> T.Any =
     sequence_([m] * max(n, 0))
 
 
-def _cons_if(x: T.Any) -> T.Callable[[bool, list], list] =
+def _cons_if(x: T.Any) -> (bool, list) -> list =
     (keep, ys) => [x] + ys if keep else ys
 
 
-def filterM(pred: T.Any -> T.Any, xs: T.Iterable[T.Any]) -> T.Any =
+def filterM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     """
     filterM :: Applicative m => (a -> m Bool) -> [a] -> m [a]
     -- e.g. filterM(const([True, False]), xs) is the powerset of xs
@@ -91,35 +91,35 @@ def filterM(pred: T.Any -> T.Any, xs: T.Iterable[T.Any]) -> T.Any =
     )
 
 
-def foldM(func: (T.Any, T.Any) -> T.Any, z: T.Any, xs: T.Iterable[T.Any]) -> T.Any =
+def foldM(func: (T.Any, T.Any) -> T.Any, z: T.Any, xs: T.Any$[]) -> T.Any =
     """
     foldM :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m b
     """
     foldlM(func, z, xs)
 
 
-def foldM_(func: (T.Any, T.Any) -> T.Any, z: T.Any, xs: T.Iterable[T.Any]) -> T.Any =
+def foldM_(func: (T.Any, T.Any) -> T.Any, z: T.Any, xs: T.Any$[]) -> T.Any =
     """
     foldM_ :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m ()
     """
     foldM(func, z, xs) |> fmapConst$(())
 
 
-def zipWithM(func: (T.Any, T.Any) -> T.Any, xs: T.Iterable[T.Any], ys: T.Iterable[T.Any]) -> T.Any =
+def zipWithM(func: (T.Any, T.Any) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.Any =
     """
     zipWithM :: Applicative m => (a -> b -> m c) -> [a] -> [b] -> m [c]
     """
     sequenceA([func(x, y) for x, y in zip(xs, ys)])
 
 
-def zipWithM_(func: (T.Any, T.Any) -> T.Any, xs: T.Iterable[T.Any], ys: T.Iterable[T.Any]) -> T.Any =
+def zipWithM_(func: (T.Any, T.Any) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.Any =
     """
     zipWithM_ :: Applicative m => (a -> b -> m c) -> [a] -> [b] -> m ()
     """
     sequence_([func(x, y) for x, y in zip(xs, ys)])
 
 
-def mapAndUnzipM(func: T.Any -> T.Any, xs: T.Iterable[T.Any]) -> T.Any =
+def mapAndUnzipM(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     """
     mapAndUnzipM :: Applicative m => (a -> m (b, c)) -> [a] -> m ([b], [c])
     """

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x741abfb4
+# __coconut_hash__ = 0x1bfe27ae
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Control/Concurrent/Chan.coco by the Coconut compiler; edit that file rather than this one.
@@ -159,7 +159,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(getChanContents)  #47 (line in 
 
 
 @_coconut_tco  #55 (line in Coconut source)
-def writeList2Chan(chan: Chan, xs: T.Iterable[T.Any]) -> IO:  #55 (line in Coconut source)
+def writeList2Chan(chan: Chan, xs: _coconut.typing.Iterable[T.Any]) -> IO:  #55 (line in Coconut source)
     """
     writeList2Chan :: Chan a -> [a] -> IO ()
     """  #58 (line in Coconut source)

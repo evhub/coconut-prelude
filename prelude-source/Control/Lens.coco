@@ -27,8 +27,8 @@ from prelude.Data.Functor.Identity import Identity
 from prelude.Data.Functor.Const import Const
 
 
-Lens = T.Callable[[T.Callable[[T.Any], T.Any]], T.Callable[[T.Any], T.Any]]
-Traversal = Lens
+type Lens = (T.Any -> T.Any) -> T.Any -> T.Any
+type Traversal = Lens
 Getter = Lens
 Setter = Lens
 
@@ -44,7 +44,7 @@ def _get_const(x: T.Any, example: T.Any) -> T.Any =
 # Building optics:
 
 
-def lens(getter: T.Callable[[T.Any], T.Any], setter: T.Callable[[T.Any, T.Any], T.Any]) -> Lens =
+def lens(getter: T.Any -> T.Any, setter: (T.Any, T.Any) -> T.Any) -> Lens =
     """
     lens :: (s -> a) -> (s -> b -> t) -> Lens s t a b
     -- lens(getter, setter), where setter(s, b) returns s with its focus set to b
@@ -52,7 +52,7 @@ def lens(getter: T.Callable[[T.Any], T.Any], setter: T.Callable[[T.Any, T.Any], 
     k => s => k(getter(s)) |> fmap$(b => setter(s, b))
 
 
-def sets(modify: T.Callable[[T.Callable[[T.Any], T.Any], T.Any], T.Any]) -> Setter =
+def sets(modify: (T.Any -> T.Any, T.Any) -> T.Any) -> Setter =
     """
     sets :: ((a -> b) -> s -> t) -> Setter s t a b
     -- sets(fmap) is mapped
@@ -60,7 +60,7 @@ def sets(modify: T.Callable[[T.Callable[[T.Any], T.Any], T.Any], T.Any]) -> Sett
     k => s => Identity(modify(x => _run_identity(k(x)), s))
 
 
-def to(func: T.Callable[[T.Any], T.Any]) -> Getter =
+def to(func: T.Any -> T.Any) -> Getter =
     """
     to :: (s -> a) -> Getter s a
     -- a read-only lens: view(to(len), "abc") == 3
@@ -130,7 +130,7 @@ def at(key: T.Any) -> Lens =
     lens(s => Just(s[key]) if key in s else nothing, _set_at$(?, key, ?))
 
 
-def traversed(k: T.Callable[[T.Any], T.Any]) -> T.Callable[[T.Any], T.Any] =
+def traversed(k: T.Any -> T.Any) -> T.Any -> T.Any =
     """
     traversed :: Traversable t => Traversal (t a) (t b) a b
     -- every element of any Traversable (lists, tuples, Maybe, mappings'
@@ -142,7 +142,7 @@ def traversed(k: T.Callable[[T.Any], T.Any]) -> T.Callable[[T.Any], T.Any] =
 each = traversed
 
 
-def both(k: T.Callable[[T.Any], T.Any]) -> T.Callable[[T.Any], T.Any] =
+def both(k: T.Any -> T.Any) -> T.Any -> T.Any =
     """
     both :: Traversal (a, a) (b, b) a b
     -- both elements of a pair
@@ -155,7 +155,7 @@ def both(k: T.Callable[[T.Any], T.Any]) -> T.Callable[[T.Any], T.Any] =
 mapped: Setter = sets(fmap)
 
 
-def filtered(pred: T.Callable[[T.Any], bool]) -> Traversal =
+def filtered(pred: T.Any -> bool) -> Traversal =
     """
     filtered :: (a -> Bool) -> Traversal' a a
     -- focuses on its input only if it satisfies pred (use after a traversal)
@@ -164,13 +164,13 @@ def filtered(pred: T.Callable[[T.Any], bool]) -> Traversal =
 
 
 def _prism_apply(
-    match_: T.Callable[[T.Any], Maybe], build: T.Callable[[T.Any], T.Any], k: T.Callable[[T.Any], T.Any], s: T.Any
+    match_: T.Any -> Maybe, build: T.Any -> T.Any, k: T.Any -> T.Any, s: T.Any
 ) -> T.Any =
     k(m.x) |> fmap$(build) if m `isinstance` Just else pure(s) where:
         m = match_(s)
 
 
-def prism_(build: T.Callable[[T.Any], T.Any], match_: T.Callable[[T.Any], Maybe]) -> Traversal =
+def prism_(build: T.Any -> T.Any, match_: T.Any -> Maybe) -> Traversal =
     """
     prism' :: (b -> s) -> (s -> Maybe a) -> Prism s s a b
     -- a traversal onto zero or one value (here, prisms are traversals,
@@ -196,14 +196,14 @@ def view(l: Getter, s: T.Any) -> T.Any =
     l(Const)(s).getConst
 
 
-def views(l: Getter, func: T.Callable[[T.Any], T.Any], s: T.Any) -> T.Any =
+def views(l: Getter, func: T.Any -> T.Any, s: T.Any) -> T.Any =
     """
     views :: Getter s a -> (a -> r) -> s -> r
     """
     l(func ..> Const)(s).getConst
 
 
-def over(l: Setter, func: T.Callable[[T.Any], T.Any], s: T.Any) -> T.Any =
+def over(l: Setter, func: T.Any -> T.Any, s: T.Any) -> T.Any =
     """
     over :: Setter s t a b -> (a -> b) -> s -> t
     (%~) = over
@@ -227,7 +227,7 @@ def toListOf(l: Traversal, s: T.Any) -> T.List[T.Any] =
     _get_const(l(x => Const([x]))(s), [])
 
 
-def foldMapOf(l: Traversal, func: T.Callable[[T.Any], T.Any], s: T.Any) -> T.Any =
+def foldMapOf(l: Traversal, func: T.Any -> T.Any, s: T.Any) -> T.Any =
     """
     foldMapOf :: Monoid m => Traversal s t a b -> (a -> m) -> s -> m
     """
@@ -281,14 +281,14 @@ def productOf(l: Traversal, s: T.Any) -> T.Any =
     reduce((*), toListOf(l, s), 1)
 
 
-def anyOf(l: Traversal, pred: T.Callable[[T.Any], bool], s: T.Any) -> bool =
+def anyOf(l: Traversal, pred: T.Any -> bool, s: T.Any) -> bool =
     """
     anyOf :: Traversal s t a b -> (a -> Bool) -> s -> Bool
     """
     any(pred(x) for x in toListOf(l, s))
 
 
-def allOf(l: Traversal, pred: T.Callable[[T.Any], bool], s: T.Any) -> bool =
+def allOf(l: Traversal, pred: T.Any -> bool, s: T.Any) -> bool =
     """
     allOf :: Traversal s t a b -> (a -> Bool) -> s -> Bool
     """
@@ -316,7 +316,7 @@ def minimumOf(l: Traversal, s: T.Any) -> Maybe =
     toListOf(l, s) |> (xs => Just(min(xs)) if xs else nothing)
 
 
-def traverseOf(l: Traversal, func: T.Callable[[T.Any], T.Any], s: T.Any) -> T.Any =
+def traverseOf(l: Traversal, func: T.Any -> T.Any, s: T.Any) -> T.Any =
     """
     traverseOf :: Applicative f => Traversal s t a b -> (a -> f b) -> s -> f t
     -- runs an effectful function on every focus: a traversal is just a
@@ -328,7 +328,7 @@ def traverseOf(l: Traversal, func: T.Callable[[T.Any], T.Any], s: T.Any) -> T.An
 mapMOf = traverseOf
 
 
-def forOf(l: Traversal, s: T.Any, func: T.Callable[[T.Any], T.Any]) -> T.Any =
+def forOf(l: Traversal, s: T.Any, func: T.Any -> T.Any) -> T.Any =
     """
     forOf :: Applicative f => Traversal s t a b -> s -> (a -> f b) -> f t
     """
@@ -370,49 +370,49 @@ def (s) ^? (l: Traversal) -> Maybe =
     preview(l, s)
 
 
-def (l: Setter) %~ (func: T.Callable[[T.Any], T.Any]) -> T.Callable[[T.Any], T.Any] =
+def (l: Setter) %~ (func: T.Any -> T.Any) -> T.Any -> T.Any =
     """
     (%~) :: Setter s t a b -> (a -> b) -> s -> t
     """
     over$(l, func)
 
 
-def (l: Setter) .~ (b) -> T.Callable[[T.Any], T.Any] =
+def (l: Setter) .~ (b) -> T.Any -> T.Any =
     """
     (.~) :: Setter s t a b -> b -> s -> t
     """
     set$(l, b)
 
 
-def (l: Setter) ?~ (b) -> T.Callable[[T.Any], T.Any] =
+def (l: Setter) ?~ (b) -> T.Any -> T.Any =
     """
     (?~) :: Setter s t a (Maybe b) -> b -> s -> t
     """
     set$(l, Just(b))
 
 
-def (l: Setter) +~ (n) -> T.Callable[[T.Any], T.Any] =
+def (l: Setter) +~ (n) -> T.Any -> T.Any =
     """
     (+~) :: Num a => Setter s t a a -> a -> s -> t
     """
     over$(l, (.+n))
 
 
-def (l: Setter) -~ (n) -> T.Callable[[T.Any], T.Any] =
+def (l: Setter) -~ (n) -> T.Any -> T.Any =
     """
     (-~) :: Num a => Setter s t a a -> a -> s -> t
     """
     over$(l, (.-n))
 
 
-def (l: Setter) *~ (n) -> T.Callable[[T.Any], T.Any] =
+def (l: Setter) *~ (n) -> T.Any -> T.Any =
     """
     (*~) :: Num a => Setter s t a a -> a -> s -> t
     """
     over$(l, (.*n))
 
 
-def (l: Setter) <>~ (x) -> T.Callable[[T.Any], T.Any] =
+def (l: Setter) <>~ (x) -> T.Any -> T.Any =
     """
     (<>~) :: Monoid a => Setter s t a a -> a -> s -> t
     """

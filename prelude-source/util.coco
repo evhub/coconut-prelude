@@ -10,7 +10,7 @@ import inspect as _inspect
 # Haskell-style function application:
 
 
-def _arity(func: T.Callable[..., T.Any], args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any]) -> int?:
+def _arity(func: (...) -> T.Any, args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any]) -> int?:
     """
     The number of the given positional args that func can take right now,
     if it's fewer than were given or func needs more than were given,
@@ -43,7 +43,7 @@ def _arity(func: T.Callable[..., T.Any], args: T.Tuple[T.Any, ...], kwargs: T.Di
     return -1  # needs more arguments
 
 
-def of(func: T.Callable[..., T.Any], *args: T.Any, **kwargs: T.Any) -> T.Any:
+def of(func: (...) -> T.Any, *args: T.Any, **kwargs: T.Any) -> T.Any:
     """
     of :: (a -> b) -> a -> b
     -- of(func, *args, **kwargs) applies func to the given arguments as in
@@ -75,7 +75,7 @@ data curried(func):
         "curried(" + repr(self.func) + ")"
 
 
-def uncurried(func: T.Callable[..., T.Any]) -> T.Callable[..., T.Any] =
+def uncurried(func: (...) -> T.Any) -> (...) -> T.Any =
     """
     uncurried(func) turns a Haskell-style curried function, which takes its
     arguments one at a time, into a Python function that takes them all at once
@@ -105,7 +105,7 @@ def _constructors_of(types: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...]:
 def _derive_ord(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
     index = constructors.index
 
-    def key(x: T.Any) -> T.Tuple[int, T.Tuple[T.Any, ...]] =
+    def key(x: T.Any) -> (int; T.Tuple[T.Any, ...]) =
         (index(type(x)), tuple.__iter__(x) |> tuple)
 
     def same_family(x: T.Any, y: T.Any) -> bool =
@@ -146,7 +146,7 @@ def _derive_bounded(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
 readable_constructors: T.Dict[str, T.Tuple[T.Any, ...]] = {}
 
 #: infix constructors that read understands, as {operator: (precedence, constructor)}
-readable_infix_constructors: T.Dict[str, T.Tuple[int, T.Any]] = {}
+readable_infix_constructors: T.Dict[str, (int; T.Any)] = {}
 
 
 def _derive_read(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
@@ -160,7 +160,7 @@ def _derive_nothing(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
     pass
 
 
-_derivers: T.Dict[str, T.Callable[[T.Any?, T.Tuple[T.Any, ...]], None]] = {
+_derivers: T.Dict[str, (T.Any?, T.Tuple[T.Any, ...]) -> None] = {
     "Eq": _derive_nothing,  # data types already have structural equality
     "Show": _derive_nothing,  # show already works on all data types
     "Ord": _derive_ord,
@@ -170,7 +170,7 @@ _derivers: T.Dict[str, T.Callable[[T.Any?, T.Tuple[T.Any, ...]], None]] = {
 }
 
 
-def deriving(*classes: T.Any) -> T.Callable[..., None]:
+def deriving(*classes: T.Any) -> (...) -> None:
     """
     The statement
         deriving(Ord, Enum, Bounded, Read)(MyType)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5a064706
+# __coconut_hash__ = 0xf3259feb
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Control/Exception.coco by the Coconut compiler; edit that file rather than this one.
@@ -115,7 +115,7 @@ ArrayException = IndexError  #22 (line in Coconut source)
 AssertionFailed = AssertionError  #23 (line in Coconut source)
 
 
-def _handled_type(handler: T.Callable[..., T.Any]) -> T.Any:  #26 (line in Coconut source)
+def _handled_type(handler: _coconut.typing.Callable[..., T.Any]) -> T.Any:  #26 (line in Coconut source)
     """The exception type(s) a handler catches, from its first parameter's annotation."""  #27 (line in Coconut source)
     try:  #28 (line in Coconut source)
         params = (tuple)(_inspect.signature(handler).parameters)  #29 (line in Coconut source)

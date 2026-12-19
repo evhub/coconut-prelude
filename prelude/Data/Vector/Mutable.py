@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2e25bd9b
+# __coconut_hash__ = 0xcb23ee96
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/Vector/Mutable.coco by the Coconut compiler; edit that file rather than this one.
@@ -199,7 +199,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(generate)  #75 (line in Coconut
 
 
 @_coconut_tco  #82 (line in Coconut source)
-def thaw(v: T.Iterable[T.Any]) -> IO:  #82 (line in Coconut source)
+def thaw(v: _coconut.typing.Iterable[T.Any]) -> IO:  #82 (line in Coconut source)
     """
     thaw :: PrimMonad m => Vector a -> m (MVector (PrimState m) a)
     -- a mutable copy of v
@@ -415,7 +415,7 @@ def set(mv: MVector, x: T.Any) -> IO:  #207 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(set)  #207 (line in Coconut source)
 
 
-def _fill(mv: MVector, xs: T.Sequence[T.Any]) -> T.Tuple[()]:  #215 (line in Coconut source)
+def _fill(mv: MVector, xs: _coconut.typing.Sequence[T.Any]) -> T.Tuple[()]:  #215 (line in Coconut source)
     mv._items[mv._offset:mv._offset + mv._length] = xs  # NOQA (MVector is mutable by design)  #216 (line in Coconut source)
     return ()  #217 (line in Coconut source)
 
@@ -514,7 +514,7 @@ foldl_ = foldl  #280 (line in Coconut source)
 
 
 @_coconut_tco  #283 (line in Coconut source)
-def ifoldl(func: T.Callable[[T.Any, int, T.Any], T.Any], init: T.Any, mv: MVector) -> IO:  #283 (line in Coconut source)
+def ifoldl(func: _coconut.typing.Callable[[T.Any, int, T.Any], T.Any], init: T.Any, mv: MVector) -> IO:  #283 (line in Coconut source)
     """
     ifoldl :: PrimMonad m => (b -> Int -> a -> b) -> b -> MVector (PrimState m) a -> m b
     """  #286 (line in Coconut source)

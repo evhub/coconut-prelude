@@ -55,9 +55,9 @@ from prelude.Text.Parsec.Language import LanguageDef
 
 data GenTokenParser(
     identifier: Parsec,
-    reserved: T.Callable[[str], Parsec],
+    reserved: str -> Parsec,
     operator: Parsec,
-    reservedOp: T.Callable[[str], Parsec],
+    reservedOp: str -> Parsec,
     charLiteral: Parsec,
     stringLiteral: Parsec,
     natural: Parsec,
@@ -67,22 +67,22 @@ data GenTokenParser(
     decimal: Parsec,
     hexadecimal: Parsec,
     octal: Parsec,
-    symbol: T.Callable[[str], Parsec],
-    lexeme: T.Callable[[T.Any], Parsec],
+    symbol: str -> Parsec,
+    lexeme: T.Any -> Parsec,
     whiteSpace: Parsec,
-    parens: T.Callable[[T.Any], Parsec],
-    braces: T.Callable[[T.Any], Parsec],
-    angles: T.Callable[[T.Any], Parsec],
-    brackets: T.Callable[[T.Any], Parsec],
-    squares: T.Callable[[T.Any], Parsec],
+    parens: T.Any -> Parsec,
+    braces: T.Any -> Parsec,
+    angles: T.Any -> Parsec,
+    brackets: T.Any -> Parsec,
+    squares: T.Any -> Parsec,
     semi: Parsec,
     comma: Parsec,
     colon: Parsec,
     dot: Parsec,
-    semiSep: T.Callable[[T.Any], Parsec],
-    semiSep1: T.Callable[[T.Any], Parsec],
-    commaSep: T.Callable[[T.Any], Parsec],
-    commaSep1: T.Callable[[T.Any], Parsec],
+    semiSep: T.Any -> Parsec,
+    semiSep1: T.Any -> Parsec,
+    commaSep: T.Any -> Parsec,
+    commaSep1: T.Any -> Parsec,
 ):
     """
     data GenTokenParser s u m = TokenParser {identifier :: ParsecT s u m String, ...}
@@ -106,10 +106,10 @@ def _keep(p: T.Any, q: T.Any) -> Parsec = asParsec(p).__bind__(x => _then(q, _pu
 def _alt(p: T.Any, q: T.Any) -> Parsec = asParsec(p).__alt__(q)
 
 
-def _map(func: T.Callable[[T.Any], T.Any], p: T.Any) -> Parsec = asParsec(p).__fmap__(func)
+def _map(func: T.Any -> T.Any, p: T.Any) -> Parsec = asParsec(p).__fmap__(func)
 
 
-def _bind(p: T.Any, func: T.Callable[[T.Any], T.Any]) -> Parsec = asParsec(p).__bind__(func)
+def _bind(p: T.Any, func: T.Any -> T.Any) -> Parsec = asParsec(p).__bind__(func)
 
 
 def _pure(x: T.Any) -> Parsec = asParsec(pure(x))

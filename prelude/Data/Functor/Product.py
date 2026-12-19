@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb64f0f5d
+# __coconut_hash__ = 0xb1d9b2ec
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/Functor/Product.coco by the Coconut compiler; edit that file rather than this one.
@@ -161,7 +161,7 @@ class Pair(_coconut.collections.namedtuple("Pair", ('left', 'right'))):  #11 (li
         return _coconut_tail_call(Pair, mappend(self.left, other.left), mappend(self.right, other.right))  #33 (line in Coconut source)
 
 
-    def __toList__(self) -> T.Iterable[T.Any]:  #35 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #35 (line in Coconut source)
         from prelude.base.foldable import toList  #36 (line in Coconut source)
         return list(toList(self.left)) + list(toList(self.right))  #37 (line in Coconut source)
 

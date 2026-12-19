@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3dfd06dd
+# __coconut_hash__ = 0x2995d542
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Data/Sequence.coco by the Coconut compiler; edit that file rather than this one.
@@ -216,7 +216,7 @@ class Seq(_coconut_data_fields_Seq[_coconut_typevar_A_0], _coconut.typing.Generi
         return fmap(fromList, traverse(func, list(self)))  #53 (line in Coconut source)
 
 
-    def __showsPrec__(self, d: int) -> T.Callable[[str,], str]:  #55 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #55 (line in Coconut source)
         _coconut_where_inner_0 = "fromList " + showsPrec(11, list(self))("")  #57 (line in Coconut source)
 
 
@@ -375,7 +375,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #81 (line in Coconu
 
 
 @_coconut_tco  #88 (line in Coconut source)
-def fromList(xs: T.Iterable[A]) -> Seq[A]:  #88 (line in Coconut source)
+def fromList(xs: _coconut.typing.Iterable[A]) -> Seq[A]:  #88 (line in Coconut source)
     """
     fromList :: [a] -> Seq a
     """  #91 (line in Coconut source)

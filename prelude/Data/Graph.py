@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf32f5e56
+# __coconut_hash__ = 0x960eef38
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Data/Graph.coco by the Coconut compiler; edit that file rather than this one.
@@ -109,8 +109,16 @@ from prelude.Data.Tree import postorder  #14 (line in Coconut source)
 
 
 Vertex = int  #17 (line in Coconut source)
-Edge = T.Tuple[int, int]  #18 (line in Coconut source)
-Bounds = T.Tuple[int, int]  #19 (line in Coconut source)
+if TYPE_CHECKING:  #18 (line in Coconut source)
+    Edge: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[int, int])'  #18 (line in Coconut source)
+else:  #18 (line in Coconut source)
+    Edge = _coconut_type_alias('Edge', '(_coconut.typing.Tuple[int, int])', _coconut.globals())  #18 (line in Coconut source)
+
+if TYPE_CHECKING:  #19 (line in Coconut source)
+    Bounds: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[int, int])'  #19 (line in Coconut source)
+else:  #19 (line in Coconut source)
+    Bounds = _coconut_type_alias('Bounds', '(_coconut.typing.Tuple[int, int])', _coconut.globals())  #19 (line in Coconut source)
+
 Graph = Array  #20 (line in Coconut source)
 Table = Array  #21 (line in Coconut source)
 
@@ -537,7 +545,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(flattenSCC)  #46 (line in Cocon
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #57 (line in Coconut source)
 
-def flattenSCCs(sccs: T.Iterable[SCC[_coconut_typevar_A_2]]) -> T.List[_coconut_typevar_A_2]:  #57 (line in Coconut source)
+def flattenSCCs(sccs: _coconut.typing.Iterable[SCC[_coconut_typevar_A_2]]) -> T.List[_coconut_typevar_A_2]:  #57 (line in Coconut source)
     """
     flattenSCCs :: [SCC a] -> [a]
     """  #60 (line in Coconut source)
@@ -572,7 +580,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(edges)  #74 (line in Coconut so
 
 
 @_coconut_tco  #81 (line in Coconut source)
-def buildG(bnds: Bounds, edges_: T.Iterable[Edge]) -> Array[T.List[int]]:  #81 (line in Coconut source)
+def buildG(bnds: Bounds, edges_: _coconut.typing.Iterable[Edge]) -> Array[T.List[int]]:  #81 (line in Coconut source)
     """
     buildG :: Bounds -> [Edge] -> Graph
     -- each vertex's successors are listed in the order of the edges
@@ -619,7 +627,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(indegree)  #104 (line in Coconu
 _coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #111 (line in Coconut source)
 _coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #111 (line in Coconut source)
 
-def graphFromEdges(entries: T.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_0, _coconut_typevar_K_0, T.List[_coconut_typevar_K_0]])],) -> (_coconut.typing.Tuple[Array[T.List[int]], _coconut.typing.Callable[[int], (_coconut.typing.Tuple[_coconut_typevar_N_0, _coconut_typevar_K_0, T.List[_coconut_typevar_K_0]])], _coconut.typing.Callable[[_coconut_typevar_K_0], Maybe[int]]]):  #111 (line in Coconut source)
+def graphFromEdges(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_0, _coconut_typevar_K_0, T.List[_coconut_typevar_K_0]])],) -> (_coconut.typing.Tuple[Array[T.List[int]], _coconut.typing.Callable[[int], (_coconut.typing.Tuple[_coconut_typevar_N_0, _coconut_typevar_K_0, T.List[_coconut_typevar_K_0]])], _coconut.typing.Callable[[_coconut_typevar_K_0], Maybe[int]]]):  #111 (line in Coconut source)
     """
     graphFromEdges :: Ord key => [(node, key, [key])] -> (Graph, Vertex -> (node, key, [key]), key -> Maybe Vertex)
     -- each entry is a node, its key, and the keys of its successors;
@@ -639,7 +647,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(graphFromEdges)  #111 (line in 
 _coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #127 (line in Coconut source)
 _coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #127 (line in Coconut source)
 
-def graphFromEdges_(entries: T.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_1, _coconut_typevar_K_1, T.List[_coconut_typevar_K_1]])]) -> (_coconut.typing.Tuple[Array[T.List[int]], _coconut.typing.Callable[[int], (_coconut.typing.Tuple[_coconut_typevar_N_1, _coconut_typevar_K_1, T.List[_coconut_typevar_K_1]])]]):  #127 (line in Coconut source)
+def graphFromEdges_(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_1, _coconut_typevar_K_1, T.List[_coconut_typevar_K_1]])]) -> (_coconut.typing.Tuple[Array[T.List[int]], _coconut.typing.Callable[[int], (_coconut.typing.Tuple[_coconut_typevar_N_1, _coconut_typevar_K_1, T.List[_coconut_typevar_K_1]])]]):  #127 (line in Coconut source)
     """
     graphFromEdges' :: Ord key => [(node, key, [key])] -> (Graph, Vertex -> (node, key, [key]))
     """  #130 (line in Coconut source)
@@ -655,7 +663,7 @@ def graphFromEdges_(entries: T.Iterable[(_coconut.typing.Tuple[_coconut_typevar_
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(graphFromEdges_)  #127 (line in Coconut source)
 
 
-def dfs(g: Array[T.List[int]], roots: T.Iterable[int]) -> T.List[Node[int]]:  #138 (line in Coconut source)
+def dfs(g: Array[T.List[int]], roots: _coconut.typing.Iterable[int]) -> T.List[Node[int]]:  #138 (line in Coconut source)
     """
     dfs :: Graph -> [Vertex] -> [Tree Vertex]
     -- the spanning forest of the vertices reachable from roots, visiting
@@ -780,7 +788,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(path)  #219 (line in Coconut so
 _coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #229 (line in Coconut source)
 _coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #229 (line in Coconut source)
 
-def stronglyConnCompR(entries: T.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]) -> T.List[SCC[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]]:  #229 (line in Coconut source)
+def stronglyConnCompR(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]) -> T.List[SCC[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]]:  #229 (line in Coconut source)
     """
     stronglyConnCompR :: Ord key => [(node, key, [key])] -> [SCC (node, key, [key])]
     -- the strongly connected components, in reverse topological order
@@ -810,7 +818,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(stronglyConnCompR)  #229 (line 
 _coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #249 (line in Coconut source)
 _coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #249 (line in Coconut source)
 
-def stronglyConnComp(entries: T.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_3, _coconut_typevar_K_3, T.List[_coconut_typevar_K_3]])]) -> T.List[SCC[_coconut_typevar_N_3]]:  #249 (line in Coconut source)
+def stronglyConnComp(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_3, _coconut_typevar_K_3, T.List[_coconut_typevar_K_3]])]) -> T.List[SCC[_coconut_typevar_N_3]]:  #249 (line in Coconut source)
     """
     stronglyConnComp :: Ord key => [(node, key, [key])] -> [SCC node]
     """  #252 (line in Coconut source)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4e6d5ba8
+# __coconut_hash__ = 0x42d410c9
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Control/Applicative.coco by the Coconut compiler; edit that file rather than this one.
@@ -110,7 +110,7 @@ from prelude.Data.Functor.Identity import Identity  # NOQA (re-exported)  #26 (l
 from prelude.Data.Functor.Identity import runIdentity  # NOQA (re-exported)  #26 (line in Coconut source)
 
 
-class ZipList(_coconut.typing.NamedTuple("ZipList", [("getZipList", 'T.Iterable[T.Any]')]), Wrapper):  #29 (line in Coconut source)
+class ZipList(_coconut.typing.NamedTuple("ZipList", [("getZipList", '_coconut.typing.Iterable[T.Any]')]), Wrapper):  #29 (line in Coconut source)
     """
     newtype ZipList a = ZipList {getZipList :: [a]}
     -- the Applicative that zips rather than taking all combinations; e.g.
@@ -170,7 +170,7 @@ class ZipList(_coconut.typing.NamedTuple("ZipList", [("getZipList", 'T.Iterable[
         return _coconut_tail_call(ZipList, [])  #59 (line in Coconut source)
 
 
-    def __toList__(self) -> T.Iterable[T.Any]:  #61 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #61 (line in Coconut source)
         return self.getZipList  #61 (line in Coconut source)
 
 
@@ -180,7 +180,7 @@ class ZipList(_coconut.typing.NamedTuple("ZipList", [("getZipList", 'T.Iterable[
 
 
 
-def _to_list_if_sized(example: T.Iterable[T.Any], items: T.Iterable[T.Any]) -> T.Iterable[T.Any]:  #68 (line in Coconut source)
+def _to_list_if_sized(example: _coconut.typing.Iterable[T.Any], items: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #68 (line in Coconut source)
     return list(items) if (isinstance)(example, _Sized) else items  #69 (line in Coconut source)
 
 

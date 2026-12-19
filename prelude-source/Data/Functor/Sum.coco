@@ -17,7 +17,7 @@ case data Sum:
 
     def __fmap__(self, func: T.Any) -> Sum = type(self)(fmap(func, _inner(self)))  # type: ignore
 
-    def __toList__(self) -> T.Iterable[T.Any] =
+    def __toList__(self) -> T.Any$[] =
         from prelude.base.foldable import toList
         toList(_inner(self))
 

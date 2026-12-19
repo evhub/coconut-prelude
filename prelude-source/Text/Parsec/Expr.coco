@@ -52,17 +52,17 @@ case data Operator:
     case Postfix(op: T.Any)
 
 
-OperatorTable = T.List[T.List[Operator]]
+type OperatorTable = T.List[T.List[Operator]]
 
 
-def buildExpressionParser(table: T.Iterable[T.Iterable[Operator]], term: T.Any) -> Parsec =
+def buildExpressionParser(table: Operator$[]$[], term: T.Any) -> Parsec =
     """
     buildExpressionParser :: OperatorTable s u m a -> ParsecT s u m a -> ParsecT s u m a
     """
     reduce(_make_level, table, asParsec(term))
 
 
-def _make_level(term: Parsec, ops: T.Iterable[Operator]) -> Parsec =
+def _make_level(term: Parsec, ops: Operator$[]) -> Parsec =
     (termP `_bind` (x => rassocP(x) `_alt` lassocP(x) `_alt` nassocP(x) `_alt` ret(x)) |> label$(?, "operator")) where:
         ops_list = list(ops)
         rassoc = [op.op for op in ops_list if op `isinstance` Infix and op.assoc `isinstance` AssocRight]
@@ -101,7 +101,7 @@ def _make_level(term: Parsec, ops: T.Iterable[Operator]) -> Parsec =
         )
 
 
-def _bind(p: T.Any, func: T.Callable[[T.Any], T.Any]) -> Parsec =
+def _bind(p: T.Any, func: T.Any -> T.Any) -> Parsec =
     asParsec(p).__bind__(func)
 
 

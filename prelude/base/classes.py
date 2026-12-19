@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb3485c4
+# __coconut_hash__ = 0xbee747a1
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/base/classes.coco by the Coconut compiler; edit that file rather than this one.
@@ -186,7 +186,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rebuild_string)  #75 (line in 
 
 
 @_coconut_tco  #84 (line in Coconut source)
-def rebuild(example: T.Any, items: T.Iterable[T.Any]) -> T.Any:  #84 (line in Coconut source)
+def rebuild(example: T.Any, items: _coconut.typing.Iterable[T.Any]) -> T.Any:  #84 (line in Coconut source)
     """Build a container like example (an instance or a type) holding items."""  #85 (line in Coconut source)
     cls = _type_of(example)  #86 (line in Coconut source)
     if issubclass(cls, (str, bytes, bytearray)):  #87 (line in Coconut source)
@@ -381,7 +381,7 @@ class Fail(_coconut.collections.namedtuple("Fail", ('msg',)), Polymorphic):  #19
         return self  #206 (line in Coconut source)
 
 
-    def __toList__(self) -> T.Iterable[T.Any]:  #208 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #208 (line in Coconut source)
         return ()  #208 (line in Coconut source)
 
 
@@ -1161,7 +1161,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flat_items)  #502 (line in Coc
 
 
 @_coconut_tco  #506 (line in Coconut source)
-def _foldable_items(xs: T.Any) -> T.Iterable[T.Any]:  #506 (line in Coconut source)
+def _foldable_items(xs: T.Any) -> _coconut.typing.Iterable[T.Any]:  #506 (line in Coconut source)
     if (hasattr)(xs, "__toList__"):  #507 (line in Coconut source)
         return _coconut_tail_call(xs.__toList__)  #507 (line in Coconut source)
     return xs  #507 (line in Coconut source)
@@ -1505,7 +1505,7 @@ def join(mm: T.Any) -> T.Any:  #553 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(join)  #553 (line in Coconut source)
 
 
-def kleisli(f: T.Any, g: T.Any) -> T.Callable[..., T.Any]:  #562 (line in Coconut source)
+def kleisli(f: T.Any, g: T.Any) -> _coconut.typing.Callable[..., T.Any]:  #562 (line in Coconut source)
     """
     kleisli :: Monad m => (a -> m b) -> (b -> m c) -> a -> m c
     kleisli = (>=>)
@@ -1517,7 +1517,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(kleisli)  #562 (line in Coconut
 
 
 @_coconut_tco  #570 (line in Coconut source)
-def kleisliFrom(g: T.Any, f: T.Any) -> T.Callable[..., T.Any]:  #570 (line in Coconut source)
+def kleisliFrom(g: T.Any, f: T.Any) -> _coconut.typing.Callable[..., T.Any]:  #570 (line in Coconut source)
     """
     kleisliFrom :: Monad m => (b -> m c) -> (a -> m b) -> a -> m c
     kleisliFrom = (<=<)

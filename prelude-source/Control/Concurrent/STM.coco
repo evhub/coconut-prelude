@@ -30,7 +30,7 @@ class _Retry(Exception):
 
 
 #: the log of a running transaction: the new value of every TVar it wrote
-_Log = T.Mapping[T.Any, T.Any]
+type _Log = T.Mapping[T.Any, T.Any]
 
 
 data STM(stm_func):

@@ -142,7 +142,7 @@ def errorIsUnknown(err: ParseError) -> bool =
     not err.messages
 
 
-def _clean(strs: T.Iterable[str]) -> T.List[str] =
+def _clean(strs: str$[]) -> T.List[str] =
     # nub . filter (not . null)
     list(dict.fromkeys(s for s in strs if s))
 
@@ -154,12 +154,12 @@ def _commas_or(ms: T.List[str]) -> str = (
 )
 
 
-def _show_many(pre: str, msgs: T.Sequence[Message]) -> str =
+def _show_many(pre: str, msgs: Message[]) -> str =
     "" if not ms else _commas_or(ms) if not pre else pre + " " + _commas_or(ms) where:
         ms = _clean(m.msg for m in msgs)
 
 
-def showErrorMessages(msgs: T.Iterable[Message]) -> str =
+def showErrorMessages(msgs: Message$[]) -> str =
     """
     showErrorMessages :: ... -> [Message] -> String
     -- Parsec's English rendering of error messages
@@ -193,10 +193,10 @@ case data Parsec:
     -- a parser of strs with user state; a Functor, Applicative, Monad,
     --  MonadFail, and Alternative (where <|> is Parsec's committed choice)
     """
-    case _Prim(run: T.Callable[[_Ctx, int, T.Any], _Reply])
+    case _Prim(run: (_Ctx, int, T.Any) -> _Reply)
     case _Pure(x: T.Any)
-    case _Lazy(thunk: T.Callable[[], T.Any])
-    case _Bind(p: Parsec, func: T.Callable[[T.Any], T.Any])
+    case _Lazy(thunk: () -> T.Any)
+    case _Bind(p: Parsec, func: T.Any -> T.Any)
     case _Alt(left: Parsec, right: Parsec)
     case _Try(inner: Parsec)
     case _Label(labelled: Parsec, labels: T.Tuple[str, ...])
@@ -212,13 +212,13 @@ case data Parsec:
     @staticmethod
     def __empty__() -> Parsec = parserZero
 
-    def __fmap__(self, func: T.Callable[[T.Any], T.Any]) -> Parsec =
+    def __fmap__(self, func: T.Any -> T.Any) -> Parsec =
         _Bind(self, func ..> _Pure)
 
     def __ap__(self, other: T.Any) -> Parsec =
         _Bind(self, f => asParsec(other).__fmap__(f))
 
-    def __bind__(self, func: T.Callable[[T.Any], T.Any]) -> Parsec =
+    def __bind__(self, func: T.Any -> T.Any) -> Parsec =
         _Bind(self, func)
 
     def __alt__(self, other: T.Any) -> Parsec =
@@ -245,7 +245,7 @@ def asParsec(p: T.Any) -> Parsec =
     p `asTypeOf` parserZero
 
 
-def lazy(thunk: T.Callable[[], T.Any]) -> Parsec =
+def lazy(thunk: () -> T.Any) -> Parsec =
     """
     lazy :: (() -> Parsec s u a) -> Parsec s u a
     -- the parser thunk() returns, built only when it runs (for recursive
@@ -262,7 +262,7 @@ def lazy(thunk: T.Callable[[], T.Any]) -> Parsec =
 
 
 case data _Frame:
-    case _BindK(func: T.Callable[[T.Any], T.Any], start: int)
+    case _BindK(func: T.Any -> T.Any, start: int)
     case _ThenK(start: int, mid: int, err: _Err)
     case _AltK(right: Parsec, start: int, user: T.Any)
     case _OrElseK(start: int, err: _Err)
@@ -272,7 +272,7 @@ case data _Frame:
     case _ManyK(repeated: Parsec, items: T.Tuple[T.Any, ...], start: int, user: T.Any)
 
 
-_Stack = T.Tuple[T.Any, ...]
+type _Stack = T.Tuple[T.Any, ...]
 
 
 def _parse(node: Parsec, ctx: _Ctx, idx: int, user: T.Any, stack: _Stack) -> _Reply:
@@ -513,7 +513,7 @@ def label(p: T.Any, msg: str) -> Parsec =
     labels(p, (msg,))
 
 
-def labels(p: T.Any, msgs: T.Iterable[str]) -> Parsec =
+def labels(p: T.Any, msgs: str$[]) -> Parsec =
     """
     labels :: Parsec s u a -> [String] -> Parsec s u a
     """
@@ -565,7 +565,7 @@ def putState(state: T.Any) -> Parsec =
     _Prim((ctx, idx, user) => _Ok((), idx, state, _unknown(idx)))
 
 
-def modifyState(func: T.Callable[[T.Any], T.Any]) -> Parsec =
+def modifyState(func: T.Any -> T.Any) -> Parsec =
     """
     modifyState :: (u -> u) -> Parsec s u ()
     """
@@ -587,7 +587,7 @@ def _alt(p: T.Any, q: T.Any) -> Parsec =
     asParsec(p).__alt__(q)
 
 
-def _map(func: T.Callable[[T.Any], T.Any], p: T.Any) -> Parsec =
+def _map(func: T.Any -> T.Any, p: T.Any) -> Parsec =
     asParsec(p).__fmap__(func)
 
 
@@ -642,7 +642,7 @@ octDigit: Parsec = satisfy(isOctDigit) <?> "octal digit"
 # Text.Parsec.Combinator:
 
 
-def choice(ps: T.Iterable[T.Any]) -> Parsec =
+def choice(ps: T.Any$[]) -> Parsec =
     """
     choice :: [Parsec s u a] -> Parsec s u a
     """

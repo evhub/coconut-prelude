@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe83de08
+# __coconut_hash__ = 0xa75dd910
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/Text/Read.coco by the Coconut compiler; edit that file rather than this one.
@@ -97,14 +97,18 @@ from prelude.base.types import Left  #11 (line in Coconut source)
 from prelude.base.types import Right  #11 (line in Coconut source)
 
 
-Reader = T.Callable[[str,], Either[str, T.Tuple[T.Any, str]]]  #14 (line in Coconut source)
+if TYPE_CHECKING:  #14 (line in Coconut source)
+    Reader: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[str], Either[str, (_coconut.typing.Tuple[T.Any, str])]]'  #14 (line in Coconut source)
+else:  #14 (line in Coconut source)
+    Reader = _coconut_type_alias('Reader', '_coconut.typing.Callable[[str], Either[str, (_coconut.typing.Tuple[T.Any, str])]]', _coconut.globals())  #14 (line in Coconut source)
+
 
 _digits = _re.compile(r"[0-9]+")  #16 (line in Coconut source)
 _hex_digits = _re.compile(r"[0-9a-fA-F]+")  #17 (line in Coconut source)
 _rational = _re.compile(r"[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?")  #18 (line in Coconut source)
 
 
-def _read_match(pattern: _re.Pattern, convert: T.Callable[[str,], T.Any], expected: str, t: str) -> Either[str, T.Tuple[T.Any, str]]:  #21 (line in Coconut source)
+def _read_match(pattern: _re.Pattern, convert: _coconut.typing.Callable[[str], T.Any], expected: str, t: str) -> Either[str, (_coconut.typing.Tuple[T.Any, str])]:  #21 (line in Coconut source)
     _coconut_where_m_0 = pattern.match(t)  #25 (line in Coconut source)
 
 
@@ -115,7 +119,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_match)  #21 (line in Coco
 
 
 @_coconut_tco  #24 (line in Coconut source)
-def _reader(pattern: _re.Pattern, convert: T.Callable[[str,], T.Any], expected: str) -> Reader:  #28 (line in Coconut source)
+def _reader(pattern: _re.Pattern, convert: _coconut.typing.Callable[[str], T.Any], expected: str) -> Reader:  #28 (line in Coconut source)
     return _coconut_tail_call(_coconut_partial, _read_match, pattern, convert, expected)  #29 (line in Coconut source)
 
 
@@ -144,7 +148,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #45 (l
 
 if TYPE_CHECKING:  #48 (line in Coconut source)
     @_coconut_tco  #48 (line in Coconut source)
-    def _signed(reader: Reader, t: str) -> Either[str, T.Tuple[T.Any, str]]:  #48 (line in Coconut source)
+    def _signed(reader: Reader, t: str) -> Either[str, (_coconut.typing.Tuple[T.Any, str])]:  #48 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #48 (line in Coconut source)
 else:  #48 (line in Coconut source)

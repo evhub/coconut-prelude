@@ -81,7 +81,7 @@ def _rebuild_string(cls: type, items: T.Tuple[T.Any, ...]) -> T.Any:
     return list(items)
 
 
-def rebuild(example: T.Any, items: T.Iterable[T.Any]) -> T.Any:
+def rebuild(example: T.Any, items: T.Any$[]) -> T.Any:
     """Build a container like example (an instance or a type) holding items."""
     cls = _type_of(example)
     if issubclass(cls, (str, bytes, bytearray)):
@@ -205,7 +205,7 @@ data Fail(msg) from Polymorphic:
 
     def __bind__(self, func: T.Any) -> T.Any = self
 
-    def __toList__(self) -> T.Iterable[T.Any] = ()
+    def __toList__(self) -> T.Any$[] = ()
 
     def __repr__(self) -> str =
         "fail(" + repr(self.msg) + ")"
@@ -503,7 +503,7 @@ def _flat_items(m: T.Any, func: T.Any) -> T.Iterator[T.Any] =
     (y for x in m for y in (func(x) `asTypeOf` m) |> _foldable_items)
 
 
-def _foldable_items(xs: T.Any) -> T.Iterable[T.Any] =
+def _foldable_items(xs: T.Any) -> T.Any$[] =
     xs.__toList__() if xs `hasattr` "__toList__" else xs
 
 
@@ -559,7 +559,7 @@ def join(mm: T.Any) -> T.Any =
     mm.__join__() if mm `hasattr` "__join__" and not mm `hasattr` "__bind__" else mm `bind` ident
 
 
-def kleisli(f: T.Any, g: T.Any) -> T.Callable[..., T.Any] =
+def kleisli(f: T.Any, g: T.Any) -> (...) -> T.Any =
     """
     kleisli :: Monad m => (a -> m b) -> (b -> m c) -> a -> m c
     kleisli = (>=>)
@@ -567,7 +567,7 @@ def kleisli(f: T.Any, g: T.Any) -> T.Callable[..., T.Any] =
     (*args, **kwargs) => f(*args, **kwargs) `bind` g
 
 
-def kleisliFrom(g: T.Any, f: T.Any) -> T.Callable[..., T.Any] =
+def kleisliFrom(g: T.Any, f: T.Any) -> (...) -> T.Any =
     """
     kleisliFrom :: Monad m => (b -> m c) -> (a -> m b) -> a -> m c
     kleisliFrom = (<=<)

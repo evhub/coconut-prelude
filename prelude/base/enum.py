@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x38c80dec
+# __coconut_hash__ = 0x309bf3ca
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/base/enum.coco by the Coconut compiler; edit that file rather than this one.
@@ -306,7 +306,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(pred)  #163 (line in Coconut so
 
 
 @_coconut_tco  #177 (line in Coconut source)
-def _as_string_if_char(x: T.Any, xs: T.Iterable[T.Any]) -> T.Any:  #177 (line in Coconut source)
+def _as_string_if_char(x: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #177 (line in Coconut source)
     """Enumerations of Chars are Strings."""  #178 (line in Coconut source)
     if (isinstance)(x, str):  #179 (line in Coconut source)
         return _coconut_tail_call("".join, xs)  #179 (line in Coconut source)

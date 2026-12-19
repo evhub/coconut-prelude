@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfaf3e5c8
+# __coconut_hash__ = 0xbf2fa9b7
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/List/Split.coco by the Coconut compiler; edit that file rather than this one.
@@ -102,7 +102,7 @@ from prelude.base.classes import rebuild  #15 (line in Coconut source)
 A = T.TypeVar("A")  #18 (line in Coconut source)
 
 
-class Splitter(_coconut.typing.NamedTuple("Splitter", [("matcher", '_coconut.typing.Callable[[T.Sequence[T.Any], int], _coconut.typing.Optional[int]]'), ("delim_policy", 'str'), ("condensing", 'bool'), ("init_blank", 'bool'), ("final_blank", 'bool'), ("inner_blanks", 'bool')])):  #21 (line in Coconut source)
+class Splitter(_coconut.typing.NamedTuple("Splitter", [("matcher", '_coconut.typing.Callable[[_coconut.typing.Sequence[T.Any], int], _coconut.typing.Optional[int]]'), ("delim_policy", 'str'), ("condensing", 'bool'), ("init_blank", 'bool'), ("final_blank", 'bool'), ("inner_blanks", 'bool')])):  #21 (line in Coconut source)
     """
     data Splitter a
     -- how to split: matcher(xs, i) is the length of the delimiter at
@@ -132,14 +132,14 @@ class Splitter(_coconut.typing.NamedTuple("Splitter", [("matcher", '_coconut.typ
         __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
 
 @_coconut_tco  #38 (line in Coconut source)
-def _splitter(matcher: _coconut.typing.Callable[[T.Sequence[T.Any], int], _coconut.typing.Optional[int]]) -> Splitter:  #38 (line in Coconut source)
+def _splitter(matcher: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any], int], _coconut.typing.Optional[int]]) -> Splitter:  #38 (line in Coconut source)
     return _coconut_tail_call(Splitter, matcher, "keep", False, True, True, True)  #39 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_splitter)  #38 (line in Coconut source)
 
 
-def _sublist_matcher(sub: T.Sequence[T.Any], xs: T.Sequence[T.Any], i: int) -> _coconut.typing.Optional[int]:  #42 (line in Coconut source)
+def _sublist_matcher(sub: _coconut.typing.Sequence[T.Any], xs: _coconut.typing.Sequence[T.Any], i: int) -> _coconut.typing.Optional[int]:  #42 (line in Coconut source)
     return len(sub) if tuple(xs[i:i + len(sub)]) == tuple(sub) else None  #43 (line in Coconut source)
 
 
@@ -147,7 +147,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sublist_matcher)  #42 (line in
 
 
 @_coconut_tco  #46 (line in Coconut source)
-def onSublist(sub: T.Iterable[T.Any]) -> Splitter:  #46 (line in Coconut source)
+def onSublist(sub: _coconut.typing.Iterable[T.Any]) -> Splitter:  #46 (line in Coconut source)
     """
     onSublist :: Eq a => [a] -> Splitter a
     -- a delimiter is the whole sublist sub
@@ -158,7 +158,7 @@ def onSublist(sub: T.Iterable[T.Any]) -> Splitter:  #46 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(onSublist)  #46 (line in Coconut source)
 
 
-def oneOf(elts: T.Iterable[T.Any]) -> Splitter:  #54 (line in Coconut source)
+def oneOf(elts: _coconut.typing.Iterable[T.Any]) -> Splitter:  #54 (line in Coconut source)
     """
     oneOf :: Eq a => [a] -> Splitter a
     -- a delimiter is any one of elts
@@ -280,7 +280,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropBlanks)  #126 (line in Coco
 
 
 @_coconut_tco  #138 (line in Coconut source)
-def startsWith(sub: T.Iterable[T.Any]) -> Splitter:  #138 (line in Coconut source)
+def startsWith(sub: _coconut.typing.Iterable[T.Any]) -> Splitter:  #138 (line in Coconut source)
     """
     startsWith :: Eq a => [a] -> Splitter a
     -- splits before each occurrence of sub, keeping it
@@ -292,7 +292,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(startsWith)  #138 (line in Coco
 
 
 @_coconut_tco  #150 (line in Coconut source)
-def endsWith(sub: T.Iterable[T.Any]) -> Splitter:  #150 (line in Coconut source)
+def endsWith(sub: _coconut.typing.Iterable[T.Any]) -> Splitter:  #150 (line in Coconut source)
     """
     endsWith :: Eq a => [a] -> Splitter a
     -- splits after each occurrence of sub, keeping it
@@ -306,7 +306,7 @@ def endsWith(sub: T.Iterable[T.Any]) -> Splitter:  #150 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(endsWith)  #150 (line in Coconut source)
 
 
-def _find(s: Splitter, xs: T.Sequence[T.Any], start: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])]:  #165 (line in Coconut source)
+def _find(s: Splitter, xs: _coconut.typing.Sequence[T.Any], start: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])]:  #165 (line in Coconut source)
     """The (start, end) of the first delimiter at or after start, if any."""  #166 (line in Coconut source)
     return next(((i, i + n) for i in range(start, len(xs)) if (n := s.matcher(xs, i))), None)  #167 (line in Coconut source)
 
@@ -314,7 +314,7 @@ def _find(s: Splitter, xs: T.Sequence[T.Any], start: int) -> _coconut.typing.Opt
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_find)  #165 (line in Coconut source)
 
 
-def _delimiters(s: Splitter, xs: T.Sequence[T.Any]) -> T.List[(_coconut.typing.Tuple[int, int])]:  #170 (line in Coconut source)
+def _delimiters(s: Splitter, xs: _coconut.typing.Sequence[T.Any]) -> T.List[(_coconut.typing.Tuple[int, int])]:  #170 (line in Coconut source)
     """The positions of the delimiters in xs, found left to right without overlapping."""  #171 (line in Coconut source)
     return ((list)((takewhile)(bool, iterate(lambda span: _find(s, xs, span[1]), _find(s, xs, 0)))))  # type: ignore  #172 (line in Coconut source)
 
@@ -330,7 +330,7 @@ def _condensed(spans: T.List[(_coconut.typing.Tuple[int, int])]) -> T.List[(_coc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_condensed)  #179 (line in Coconut source)
 
 
-def _chunks(s: Splitter, xs: T.Sequence[T.Any]) -> T.List[(_coconut.typing.Tuple[str, T.Any])]:  #188 (line in Coconut source)
+def _chunks(s: Splitter, xs: _coconut.typing.Sequence[T.Any]) -> T.List[(_coconut.typing.Tuple[str, T.Any])]:  #188 (line in Coconut source)
     """The text and delimiter chunks of xs, alternating, starting and ending with text."""  #189 (line in Coconut source)
     spans = ((_condensed if s.condensing else ident))(_delimiters(s, xs))  #190 (line in Coconut source)
     starts = [0,] + [end for _, end in spans]  #191 (line in Coconut source)
@@ -365,7 +365,7 @@ def _apply_blank_policy(s: Splitter, chunks: T.List[(_coconut.typing.Tuple[str, 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_apply_blank_policy)  #210 (line in Coconut source)
 
 
-def split(s: Splitter, xs: T.Iterable[A]) -> T.List[T.Any]:  #220 (line in Coconut source)
+def split(s: Splitter, xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #220 (line in Coconut source)
     """
     split :: Splitter a -> [a] -> [[a]]
     """  #223 (line in Coconut source)
@@ -378,7 +378,7 @@ def split(s: Splitter, xs: T.Iterable[A]) -> T.List[T.Any]:  #220 (line in Cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #220 (line in Coconut source)
 
 
-def _split_empty(xs: T.Iterable[A]) -> T.List[T.Any]:  #234 (line in Coconut source)
+def _split_empty(xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #234 (line in Coconut source)
     return [xs[:0] if (isinstance)(xs, str) else [],] + [rebuild(xs, (x,)) if (isinstance)(xs, str) else [x,] for x in xs]  #235 (line in Coconut source)
 
 
@@ -389,7 +389,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_empty)  #234 (line in Co
 
 
 @_coconut_tco  #241 (line in Coconut source)
-def splitOn(delim: T.Sequence[A], xs: T.Iterable[A]) -> T.List[T.Any]:  #241 (line in Coconut source)
+def splitOn(delim: _coconut.typing.Sequence[A], xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #241 (line in Coconut source)
     """
     splitOn :: Eq a => [a] -> [a] -> [[a]]
     -- splitOn(",", "a,b,,c") == ["a", "b", "", "c"]
@@ -403,7 +403,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitOn)  #241 (line in Coconut
 
 
 @_coconut_tco  #249 (line in Coconut source)
-def splitOneOf(delims: T.Iterable[A], xs: T.Iterable[A]) -> T.List[T.Any]:  #249 (line in Coconut source)
+def splitOneOf(delims: _coconut.typing.Iterable[A], xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #249 (line in Coconut source)
     """
     splitOneOf :: Eq a => [a] -> [a] -> [[a]]
     """  #252 (line in Coconut source)
@@ -414,7 +414,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitOneOf)  #249 (line in Coco
 
 
 @_coconut_tco  #256 (line in Coconut source)
-def splitWhen(pred: _coconut.typing.Callable[[A], bool], xs: T.Iterable[A]) -> T.List[T.Any]:  #256 (line in Coconut source)
+def splitWhen(pred: _coconut.typing.Callable[[A], bool], xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #256 (line in Coconut source)
     """
     splitWhen :: (a -> Bool) -> [a] -> [[a]]
     """  #259 (line in Coconut source)
@@ -425,7 +425,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitWhen)  #256 (line in Cocon
 
 
 @_coconut_tco  #263 (line in Coconut source)
-def endBy(delim: T.Sequence[A], xs: T.Iterable[A]) -> T.List[T.Any]:  #263 (line in Coconut source)
+def endBy(delim: _coconut.typing.Sequence[A], xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #263 (line in Coconut source)
     """
     endBy :: Eq a => [a] -> [a] -> [[a]]
     -- endBy(";", "a;b;") == ["a", "b"]
@@ -437,7 +437,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(endBy)  #263 (line in Coconut s
 
 
 @_coconut_tco  #271 (line in Coconut source)
-def endByOneOf(delims: T.Iterable[A], xs: T.Iterable[A]) -> T.List[T.Any]:  #271 (line in Coconut source)
+def endByOneOf(delims: _coconut.typing.Iterable[A], xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #271 (line in Coconut source)
     """
     endByOneOf :: Eq a => [a] -> [a] -> [[a]]
     """  #274 (line in Coconut source)
@@ -448,7 +448,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(endByOneOf)  #271 (line in Coco
 
 
 @_coconut_tco  #278 (line in Coconut source)
-def wordsBy(pred: _coconut.typing.Callable[[A], bool], xs: T.Iterable[A]) -> T.List[T.Any]:  #278 (line in Coconut source)
+def wordsBy(pred: _coconut.typing.Callable[[A], bool], xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #278 (line in Coconut source)
     """
     wordsBy :: (a -> Bool) -> [a] -> [[a]]
     -- like words, splitting on elements satisfying pred
@@ -460,7 +460,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(wordsBy)  #278 (line in Coconut
 
 
 @_coconut_tco  #286 (line in Coconut source)
-def linesBy(pred: _coconut.typing.Callable[[A], bool], xs: T.Iterable[A]) -> T.List[T.Any]:  #286 (line in Coconut source)
+def linesBy(pred: _coconut.typing.Callable[[A], bool], xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #286 (line in Coconut source)
     """
     linesBy :: (a -> Bool) -> [a] -> [[a]]
     -- like lines, splitting on elements satisfying pred
@@ -471,7 +471,7 @@ def linesBy(pred: _coconut.typing.Callable[[A], bool], xs: T.Iterable[A]) -> T.L
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(linesBy)  #286 (line in Coconut source)
 
 
-def chunksOf(n: int, xs: T.Iterable[A]) -> T.List[T.Any]:  #294 (line in Coconut source)
+def chunksOf(n: int, xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #294 (line in Coconut source)
     """
     chunksOf :: Int -> [e] -> [[e]]
     """  #297 (line in Coconut source)
@@ -484,7 +484,7 @@ def chunksOf(n: int, xs: T.Iterable[A]) -> T.List[T.Any]:  #294 (line in Coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(chunksOf)  #294 (line in Coconut source)
 
 
-def splitPlaces(ns: T.Iterable[int], xs: T.Iterable[A]) -> T.List[T.Any]:  #302 (line in Coconut source)
+def splitPlaces(ns: _coconut.typing.Iterable[int], xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #302 (line in Coconut source)
     """
     splitPlaces :: Integral a => [a] -> [e] -> [[e]]
     -- chunks of the given lengths, stopping when xs runs out
@@ -499,7 +499,7 @@ def splitPlaces(ns: T.Iterable[int], xs: T.Iterable[A]) -> T.List[T.Any]:  #302 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitPlaces)  #302 (line in Coconut source)
 
 
-def splitPlacesBlanks(ns: T.Iterable[int], xs: T.Iterable[A]) -> T.List[T.Any]:  #312 (line in Coconut source)
+def splitPlacesBlanks(ns: _coconut.typing.Iterable[int], xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #312 (line in Coconut source)
     """
     splitPlacesBlanks :: Integral a => [a] -> [e] -> [[e]]
     -- like splitPlaces, but continues with blank chunks after xs runs out
@@ -514,7 +514,7 @@ def splitPlacesBlanks(ns: T.Iterable[int], xs: T.Iterable[A]) -> T.List[T.Any]: 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitPlacesBlanks)  #312 (line in Coconut source)
 
 
-def divvy(n: int, step: int, xs: T.Iterable[A]) -> T.List[T.Any]:  #322 (line in Coconut source)
+def divvy(n: int, step: int, xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #322 (line in Coconut source)
     """
     divvy :: Int -> Int -> [a] -> [[a]]
     -- windows of length n, starting every step elements, dropping any

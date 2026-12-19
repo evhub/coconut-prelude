@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xff2dd0f
+# __coconut_hash__ = 0xbbe4f41
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/HashMap/Strict.coco by the Coconut compiler; edit that file rather than this one.
@@ -147,7 +147,7 @@ foldrWithKey_ = foldrWithKey  #64 (line in Coconut source)
 foldlWithKey_ = foldlWithKey  #65 (line in Coconut source)
 
 
-def alterF(func: T.Callable[[T.Any,], T.Any], k: T.Any, m: T.Mapping[T.Any, T.Any]) -> T.Any:  #68 (line in Coconut source)
+def alterF(func: _coconut.typing.Callable[[T.Any], T.Any], k: T.Any, m: T.Mapping[T.Any, T.Any]) -> T.Any:  #68 (line in Coconut source)
     """
     alterF :: (Functor f, Eq k, Hashable k) => (Maybe v -> f (Maybe v)) -> k -> HashMap k v -> f (HashMap k v)
     """  #71 (line in Coconut source)
@@ -157,7 +157,7 @@ def alterF(func: T.Callable[[T.Any,], T.Any], k: T.Any, m: T.Mapping[T.Any, T.An
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(alterF)  #68 (line in Coconut source)
 
 
-def isSubmapOfBy(func: T.Callable[[T.Any, T.Any], bool], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]) -> bool:  #75 (line in Coconut source)
+def isSubmapOfBy(func: _coconut.typing.Callable[[T.Any, T.Any], bool], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]) -> bool:  #75 (line in Coconut source)
     """
     isSubmapOfBy :: (Eq k, Hashable k) => (v1 -> v2 -> Bool) -> HashMap k v1 -> HashMap k v2 -> Bool
     """  #80 (line in Coconut source)
@@ -180,7 +180,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(compose)  #84 (line in Coconut 
 
 
 @_coconut_tco  #92 (line in Coconut source)
-def intersectionWithKey(func: T.Callable[[T.Any, T.Any, T.Any], T.Any], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]) -> T.Mapping[T.Any, T.Any]:  #92 (line in Coconut source)
+def intersectionWithKey(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]) -> T.Mapping[T.Any, T.Any]:  #92 (line in Coconut source)
     """
     intersectionWithKey :: (Eq k, Hashable k) => (k -> v1 -> v2 -> v3) -> HashMap k v1 -> HashMap k v2 -> HashMap k v3
     """  #97 (line in Coconut source)

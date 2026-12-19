@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5230dbd9
+# __coconut_hash__ = 0xafcf53cd
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Control/Monad/Free.coco by the Coconut compiler; edit that file rather than this one.
@@ -143,7 +143,7 @@ class _coconut_case_data_FreeMonad(_coconut.case_data, _coconut.typing.Generic[_
 
 
 
-    def __showsPrec__(self: FreeMonad[_coconut_typevar_A_0], d: int) -> T.Callable[[str,], str]:  # pyright: ignore[reportGeneralTypeIssues]  #45 (line in Coconut source)
+    def __showsPrec__(self: FreeMonad[_coconut_typevar_A_0], d: int) -> _coconut.typing.Callable[[str], str]:  # pyright: ignore[reportGeneralTypeIssues]  #45 (line in Coconut source)
         from prelude.base.show import showsPrec  #46 (line in Coconut source)
         _coconut_where_step_0 = resume(self)  #48 (line in Coconut source)
         _coconut_where_inner_0 = ("Free " + showsPrec(11, _coconut_where_step_0.x)("") if (isinstance)(_coconut_where_step_0, Left) else "Pure " + showsPrec(11, _coconut_where_step_0.x)(""))  #49 (line in Coconut source)

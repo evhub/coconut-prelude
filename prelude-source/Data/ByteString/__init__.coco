@@ -47,7 +47,7 @@ def singleton(w: int) -> bytes =
     bytes((w,))
 
 
-def pack(ws: T.Iterable[int]) -> bytes =
+def pack(ws: int$[]) -> bytes =
     """
     pack :: [Word8] -> ByteString
     """
@@ -175,14 +175,14 @@ def intersperse(w: int, bs: bytes) -> bytes =
     singleton(w).join(bs[i : i + 1] for i in range(len(bs)))
 
 
-def intercalate(sep: bytes, bss: T.Iterable[bytes]) -> bytes =
+def intercalate(sep: bytes, bss: bytes$[]) -> bytes =
     """
     intercalate :: ByteString -> [ByteString] -> ByteString
     """
     sep.join(bss)
 
 
-def transpose(bss: T.Iterable[bytes]) -> T.List[bytes] =
+def transpose(bss: bytes$[]) -> T.List[bytes] =
     """
     transpose :: [ByteString] -> [ByteString]
     """
@@ -232,7 +232,7 @@ def foldr1(func: (int, int) -> int, bs: bytes) -> int =
 foldr1_ = foldr1
 
 
-def concat(bss: T.Iterable[bytes]) -> bytes =
+def concat(bss: bytes$[]) -> bytes =
     """
     concat :: [ByteString] -> ByteString
     """
@@ -390,7 +390,7 @@ def splitAt(n: int, bs: bytes) -> (bytes; bytes) =
     (take(n, bs), drop(n, bs))
 
 
-def _prefix_length(pred: int -> bool, ws: T.Iterable[int]) -> int =
+def _prefix_length(pred: int -> bool, ws: int$[]) -> int =
     sum(1 for _ in takewhile(pred, ws))
 
 
@@ -704,7 +704,7 @@ def packZipWith(func: (int, int) -> int, a: bytes, b: bytes) -> bytes =
     bytes(_builtins.map(func, a, b))
 
 
-def unzip(pairs: T.Iterable[(int; int)]) -> (bytes; bytes) =
+def unzip(pairs: (int; int)$[]) -> (bytes; bytes) =
     """
     unzip :: [(Word8, Word8)] -> (ByteString, ByteString)
     """

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b85ebd5
+# __coconut_hash__ = 0xd5fd2176
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/Map/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -118,7 +118,7 @@ V = T.TypeVar("V")  #21 (line in Coconut source)
 W = T.TypeVar("W")  #22 (line in Coconut source)
 
 
-def _sorted_dict(items: T.Iterable[(_coconut.typing.Tuple[T.Any, V])]) -> T.Mapping[T.Any, V]:  #25 (line in Coconut source)
+def _sorted_dict(items: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, V])]) -> T.Mapping[T.Any, V]:  #25 (line in Coconut source)
     """A frozendict of items (later items win) in ascending key order."""  #26 (line in Coconut source)
     _coconut_where_d_0 = dict(items)  #28 (line in Coconut source)
 
@@ -155,7 +155,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #40 (line in Coconu
 
 
 @_coconut_tco  #47 (line in Coconut source)
-def fromList(items: T.Iterable[(_coconut.typing.Tuple[T.Any, V])]) -> T.Mapping[T.Any, V]:  #47 (line in Coconut source)
+def fromList(items: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, V])]) -> T.Mapping[T.Any, V]:  #47 (line in Coconut source)
     """
     fromList :: Ord k => [(k, a)] -> Map k a
     -- later values win for duplicate keys
@@ -171,7 +171,7 @@ fromDistinctAscList = fromList  #56 (line in Coconut source)
 
 
 @_coconut_tco  #59 (line in Coconut source)
-def fromListWith(func: _coconut.typing.Callable[[V, V], V], items: T.Iterable[(_coconut.typing.Tuple[T.Any, V])]) -> T.Mapping[T.Any, V]:  #59 (line in Coconut source)
+def fromListWith(func: _coconut.typing.Callable[[V, V], V], items: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, V])]) -> T.Mapping[T.Any, V]:  #59 (line in Coconut source)
     """
     fromListWith :: Ord k => (a -> a -> a) -> [(k, a)] -> Map k a
     -- func(new, old) combines duplicate keys
@@ -183,7 +183,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromListWith)  #59 (line in Coc
 
 
 @_coconut_tco  #72 (line in Coconut source)
-def fromListWithKey(func: _coconut.typing.Callable[[T.Any, V, V], V], items: T.Iterable[(_coconut.typing.Tuple[T.Any, V])]) -> T.Mapping[T.Any, V]:  #72 (line in Coconut source)
+def fromListWithKey(func: _coconut.typing.Callable[[T.Any, V, V], V], items: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, V])]) -> T.Mapping[T.Any, V]:  #72 (line in Coconut source)
     """
     fromListWithKey :: Ord k => (k -> a -> a -> a) -> [(k, a)] -> Map k a
     """  #75 (line in Coconut source)
@@ -194,7 +194,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromListWithKey)  #72 (line in 
 
 
 @_coconut_tco  #82 (line in Coconut source)
-def fromSet(func: _coconut.typing.Callable[[T.Any], V], keys: T.Iterable[T.Any]) -> T.Mapping[T.Any, V]:  #82 (line in Coconut source)
+def fromSet(func: _coconut.typing.Callable[[T.Any], V], keys: _coconut.typing.Iterable[T.Any]) -> T.Mapping[T.Any, V]:  #82 (line in Coconut source)
     """
     fromSet :: (k -> a) -> Set k -> Map k a
     """  #85 (line in Coconut source)
@@ -543,7 +543,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionWithKey)  #263 (line in Co
 
 
 @_coconut_tco  #273 (line in Coconut source)
-def unions(ms: T.Iterable[T.Mapping[T.Any, V]]) -> T.Mapping[T.Any, V]:  #273 (line in Coconut source)
+def unions(ms: _coconut.typing.Iterable[T.Mapping[T.Any, V]]) -> T.Mapping[T.Any, V]:  #273 (line in Coconut source)
     """
     unions :: (Foldable f, Ord k) => f (Map k a) -> Map k a
     """  #276 (line in Coconut source)
@@ -554,7 +554,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #273 (line in Coconut 
 
 
 @_coconut_tco  #284 (line in Coconut source)
-def unionsWith(func: _coconut.typing.Callable[[V, V], V], ms: T.Iterable[T.Mapping[T.Any, V]]) -> T.Mapping[T.Any, V]:  #284 (line in Coconut source)
+def unionsWith(func: _coconut.typing.Callable[[V, V], V], ms: _coconut.typing.Iterable[T.Mapping[T.Any, V]]) -> T.Mapping[T.Any, V]:  #284 (line in Coconut source)
     """
     unionsWith :: (Foldable f, Ord k) => (a -> a -> a) -> f (Map k a) -> Map k a
     """  #287 (line in Coconut source)

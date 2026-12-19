@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbb7529ce
+# __coconut_hash__ = 0xa4d0e00c
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/Data/Version.coco by the Coconut compiler; edit that file rather than this one.
@@ -123,7 +123,7 @@ class Version(_coconut.typing.NamedTuple("Version", [("versionBranch", 'T.List[i
         __reduce__ = _coconut_data_reduce  #12 (line in Coconut source)
     __record_syntax__ = True  #19 (line in Coconut source)
 
-    def __new__(cls, versionBranch: T.Iterable[int], versionTags: T.Iterable[str]=()) -> Version:  #21 (line in Coconut source)
+    def __new__(cls, versionBranch: _coconut.typing.Iterable[int], versionTags: _coconut.typing.Iterable[str]=()) -> Version:  #21 (line in Coconut source)
         return makedata(cls, list(versionBranch), list(versionTags))  # type: ignore  #22 (line in Coconut source)
 
 
@@ -153,7 +153,7 @@ deriving("Read")(Version)  #38 (line in Coconut source)
 
 
 @_coconut_tco  #41 (line in Coconut source)
-def makeVersion(branch: T.Iterable[int]) -> Version:  #41 (line in Coconut source)
+def makeVersion(branch: _coconut.typing.Iterable[int]) -> Version:  #41 (line in Coconut source)
     """
     makeVersion :: [Int] -> Version
     """  #44 (line in Coconut source)

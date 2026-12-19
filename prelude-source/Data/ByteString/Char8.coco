@@ -92,7 +92,7 @@ def singleton(c: str) -> bytes =
     _B.singleton(_w(c))
 
 
-def pack(s: T.Iterable[str]) -> bytes =
+def pack(s: str$[]) -> bytes =
     """
     pack :: String -> ByteString
     """
@@ -424,14 +424,14 @@ def words(bs: bytes) -> T.List[bytes] =
     bs.split()
 
 
-def unlines(bss: T.Iterable[bytes]) -> bytes =
+def unlines(bss: bytes$[]) -> bytes =
     """
     unlines :: [ByteString] -> ByteString
     """
     b"".join(line + b"\n" for line in bss)
 
 
-def unwords(bss: T.Iterable[bytes]) -> bytes =
+def unwords(bss: bytes$[]) -> bytes =
     """
     unwords :: [ByteString] -> ByteString
     """
@@ -563,7 +563,7 @@ def packZipWith(func: (str, str) -> str, a: bytes, b: bytes) -> bytes =
     _builtins.map(func, unpack(a), unpack(b)) |> pack
 
 
-def unzip(pairs: T.Iterable[(str; str)]) -> (bytes; bytes) =
+def unzip(pairs: (str; str)$[]) -> (bytes; bytes) =
     """
     unzip :: [(Char, Char)] -> (ByteString, ByteString)
     """

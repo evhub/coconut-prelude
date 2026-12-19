@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa1330b83
+# __coconut_hash__ = 0x54d7cb00
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Control/Monad/Logic.coco by the Coconut compiler; edit that file rather than this one.
@@ -164,13 +164,13 @@ class _coconut_case_data_Logic(_coconut.case_data):  #40 (line in Coconut source
 
 
     @_coconut_tco  #70 (line in Coconut source)
-    def __fmap__(self: Logic, func: T.Callable[[T.Any,], T.Any]) -> Logic:  # pyright: ignore[reportGeneralTypeIssues]  #70 (line in Coconut source)
+    def __fmap__(self: Logic, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Logic:  # pyright: ignore[reportGeneralTypeIssues]  #70 (line in Coconut source)
         return _coconut_tail_call(_Bind, self, _coconut_base_compose(func, (_Pure, 0, False)))  #71 (line in Coconut source)
 
 
 
     @_coconut_tco  #73 (line in Coconut source)
-    def __bind__(self: Logic, func: T.Callable[[T.Any,], T.Any]) -> Logic:  # pyright: ignore[reportGeneralTypeIssues]  #73 (line in Coconut source)
+    def __bind__(self: Logic, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Logic:  # pyright: ignore[reportGeneralTypeIssues]  #73 (line in Coconut source)
         return _coconut_tail_call(_Bind, self, func)  #74 (line in Coconut source)
 
 
@@ -194,7 +194,7 @@ class _coconut_case_data_Logic(_coconut.case_data):  #40 (line in Coconut source
 
 
 _coconut_case_data_Logic.__name__ = _coconut_case_data_Logic.__qualname__ = _coconut_py_str('Logic')  #40 (line in Coconut source)
-class _Source(_coconut_case_data_Logic, _coconut.typing.NamedTuple("_Source", [("make", 'T.Callable[[], T.Iterable[T.Any]]')]), _coconut.case_data_variant):  #48 (line in Coconut source)
+class _Source(_coconut_case_data_Logic, _coconut.typing.NamedTuple("_Source", [("make", '_coconut.typing.Callable[[], _coconut.typing.Iterable[T.Any]]')]), _coconut.case_data_variant):  #48 (line in Coconut source)
     __slots__ = ()  #48 (line in Coconut source)
     _coconut_is_data = True  #48 (line in Coconut source)
     __match_args__ = ('make',)  #48 (line in Coconut source)
@@ -273,7 +273,7 @@ class _Empty(_coconut_case_data_Logic, _coconut.collections.namedtuple("_Empty",
         __repr__ = _coconut.data_fields_repr  #51 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
 
-class _Delay(_coconut_case_data_Logic, _coconut.typing.NamedTuple("_Delay", [("thunk", 'T.Callable[[], T.Any]')]), _coconut.case_data_variant):  #52 (line in Coconut source)
+class _Delay(_coconut_case_data_Logic, _coconut.typing.NamedTuple("_Delay", [("thunk", '_coconut.typing.Callable[[], T.Any]')]), _coconut.case_data_variant):  #52 (line in Coconut source)
     __slots__ = ()  #52 (line in Coconut source)
     _coconut_is_data = True  #52 (line in Coconut source)
     __match_args__ = ('thunk',)  #52 (line in Coconut source)
@@ -333,7 +333,7 @@ class _Interleave(_coconut_case_data_Logic, _coconut.typing.NamedTuple("_Interle
         if _coconut.namedtuple_fields_use_overrides: (left, right,) = _coconut.data_field_getters(2)  #54 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #54 (line in Coconut source)
 
-class _Bind(_coconut_case_data_Logic, _coconut.typing.NamedTuple("_Bind", [("m", 'Logic'), ("func", 'T.Callable[[T.Any,], T.Any]')]), _coconut.case_data_variant):  #55 (line in Coconut source)
+class _Bind(_coconut_case_data_Logic, _coconut.typing.NamedTuple("_Bind", [("m", 'Logic'), ("func", '_coconut.typing.Callable[[T.Any], T.Any]')]), _coconut.case_data_variant):  #55 (line in Coconut source)
     __slots__ = ()  #55 (line in Coconut source)
     _coconut_is_data = True  #55 (line in Coconut source)
     __match_args__ = ('m', 'func')  #55 (line in Coconut source)
@@ -353,7 +353,7 @@ class _Bind(_coconut_case_data_Logic, _coconut.typing.NamedTuple("_Bind", [("m",
         if _coconut.namedtuple_fields_use_overrides: (m, func,) = _coconut.data_field_getters(2)  #55 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #55 (line in Coconut source)
 
-class _FairBind(_coconut_case_data_Logic, _coconut.typing.NamedTuple("_FairBind", [("m", 'Logic'), ("func", 'T.Callable[[T.Any,], T.Any]')]), _coconut.case_data_variant):  #56 (line in Coconut source)
+class _FairBind(_coconut_case_data_Logic, _coconut.typing.NamedTuple("_FairBind", [("m", 'Logic'), ("func", '_coconut.typing.Callable[[T.Any], T.Any]')]), _coconut.case_data_variant):  #56 (line in Coconut source)
     __slots__ = ()  #56 (line in Coconut source)
     _coconut_is_data = True  #56 (line in Coconut source)
     __match_args__ = ('m', 'func')  #56 (line in Coconut source)
@@ -384,7 +384,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #84 (l
 
 
 @_coconut_tco  #87 (line in Coconut source)
-def choose(xs: T.Iterable[T.Any]) -> Logic:  #87 (line in Coconut source)
+def choose(xs: _coconut.typing.Iterable[T.Any]) -> Logic:  #87 (line in Coconut source)
     """
     choose :: [a] -> Logic a
     -- the elements of xs as results (each run iterates over xs afresh; a
@@ -460,7 +460,7 @@ class _InterleaveK(_coconut_case_data__Frame, _coconut.typing.NamedTuple("_Inter
         if _coconut.namedtuple_fields_use_overrides: (right,) = _coconut.data_field_getters(1)  #115 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #115 (line in Coconut source)
 
-class _BindK(_coconut_case_data__Frame, _coconut.typing.NamedTuple("_BindK", [("func", 'T.Callable[[T.Any,], T.Any]')]), _coconut.case_data_variant):  #116 (line in Coconut source)
+class _BindK(_coconut_case_data__Frame, _coconut.typing.NamedTuple("_BindK", [("func", '_coconut.typing.Callable[[T.Any], T.Any]')]), _coconut.case_data_variant):  #116 (line in Coconut source)
     __slots__ = ()  #116 (line in Coconut source)
     _coconut_is_data = True  #116 (line in Coconut source)
     __match_args__ = ('func',)  #116 (line in Coconut source)
@@ -480,7 +480,7 @@ class _BindK(_coconut_case_data__Frame, _coconut.typing.NamedTuple("_BindK", [("
         if _coconut.namedtuple_fields_use_overrides: (func,) = _coconut.data_field_getters(1)  #116 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #116 (line in Coconut source)
 
-class _FairBindK(_coconut_case_data__Frame, _coconut.typing.NamedTuple("_FairBindK", [("func", 'T.Callable[[T.Any,], T.Any]')]), _coconut.case_data_variant):  #117 (line in Coconut source)
+class _FairBindK(_coconut_case_data__Frame, _coconut.typing.NamedTuple("_FairBindK", [("func", '_coconut.typing.Callable[[T.Any], T.Any]')]), _coconut.case_data_variant):  #117 (line in Coconut source)
     __slots__ = ()  #117 (line in Coconut source)
     _coconut_is_data = True  #117 (line in Coconut source)
     __match_args__ = ('func',)  #117 (line in Coconut source)
@@ -507,11 +507,15 @@ if TYPE_CHECKING:  #113 (line in Coconut source)
 else:  #113 (line in Coconut source)
     _Frame = _coconut_case_data__Frame  #113 (line in Coconut source)
 
-_Stack = T.Tuple[T.Any, ...]  #120 (line in Coconut source)
+if TYPE_CHECKING:  #120 (line in Coconut source)
+    _Stack: _coconut.typing.TypeAlias = 'T.Tuple[T.Any, ...]'  #120 (line in Coconut source)
+else:  #120 (line in Coconut source)
+    _Stack = _coconut_type_alias('_Stack', 'T.Tuple[T.Any, ...]', _coconut.globals())  #120 (line in Coconut source)
+
 
 
 @_coconut_tco  #123 (line in Coconut source)
-def _pull(node: Logic, stack: _Stack) -> T.Tuple[T.Any, Logic]:  #123 (line in Coconut source)
+def _pull(node: Logic, stack: _Stack) -> (_coconut.typing.Tuple[T.Any, Logic]):  #123 (line in Coconut source)
     while True:  #123 (line in Coconut source)
         _coconut_case_match_to_0 = node  #124 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #125 (line in Coconut source)
@@ -1143,7 +1147,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pull)  #123 (line in Coconut s
 
 
 @_coconut_tco  #147 (line in Coconut source)
-def _answer(x: T.Any, rest: Logic, stack: _Stack) -> T.Tuple[T.Any, Logic]:  #147 (line in Coconut source)
+def _answer(x: T.Any, rest: Logic, stack: _Stack) -> (_coconut.typing.Tuple[T.Any, Logic]):  #147 (line in Coconut source)
     while True:  #147 (line in Coconut source)
         if not stack:  #148 (line in Coconut source)
             return (x, rest)  #149 (line in Coconut source)
@@ -1599,7 +1603,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_interleave)  #182 (line in Coc
 
 
 @_coconut_tco  #189 (line in Coconut source)
-def _pull_from(state: T.Tuple[T.Any, Logic]) -> T.Tuple[T.Any, Logic]:  #189 (line in Coconut source)
+def _pull_from(state: (_coconut.typing.Tuple[T.Any, Logic])) -> (_coconut.typing.Tuple[T.Any, Logic]):  #189 (line in Coconut source)
     return _coconut_tail_call(_pull, state[1], ())  #190 (line in Coconut source)
 
 
@@ -1619,7 +1623,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(results)  #193 (line in Coconut
 
 
 @_coconut_tco  #206 (line in Coconut source)
-def _split(m: T.Any) -> T.Tuple[T.Any, Logic]:  #206 (line in Coconut source)
+def _split(m: T.Any) -> (_coconut.typing.Tuple[T.Any, Logic]):  #206 (line in Coconut source)
     return _coconut_tail_call(_pull, asLogic(m), ())  #207 (line in Coconut source)
 
 
@@ -1627,7 +1631,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split)  #206 (line in Coconut 
 
 
 @_coconut_tco  #210 (line in Coconut source)
-def delay(thunk: T.Callable[[], T.Any]) -> Logic:  #210 (line in Coconut source)
+def delay(thunk: _coconut.typing.Callable[[], T.Any]) -> Logic:  #210 (line in Coconut source)
     """
     delay :: (() -> Logic a) -> Logic a
     -- the computation thunk() returns, computed only once its results are
@@ -1654,7 +1658,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(interleave)  #221 (line in Coco
 
 
 @_coconut_tco  #229 (line in Coconut source)
-def fairBind(m: T.Any, func: T.Callable[[T.Any,], T.Any]) -> Logic:  #229 (line in Coconut source)
+def fairBind(m: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Logic:  #229 (line in Coconut source)
     """
     (>>-) :: MonadLogic m => m a -> (a -> m b) -> m b
     -- fair conjunction: like bind, but interleaves the results of func
@@ -1694,7 +1698,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(msplit)  #249 (line in Coconut 
 
 
 @_coconut_tco  #258 (line in Coconut source)
-def _msplit_result(split: T.Tuple[T.Any, Logic]) -> Logic:  #258 (line in Coconut source)
+def _msplit_result(split: (_coconut.typing.Tuple[T.Any, Logic])) -> Logic:  #258 (line in Coconut source)
     return _coconut_tail_call(_Pure, nothing if split[0] is _end else Just(split))  #259 (line in Coconut source)
 
 
@@ -1702,7 +1706,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_msplit_result)  #258 (line in 
 
 
 @_coconut_tco  #262 (line in Coconut source)
-def ifte(cond: T.Any, then: T.Callable[[T.Any,], T.Any], else_: T.Any) -> Logic:  #262 (line in Coconut source)
+def ifte(cond: T.Any, then: _coconut.typing.Callable[[T.Any], T.Any], else_: T.Any) -> Logic:  #262 (line in Coconut source)
     """
     ifte :: MonadLogic m => m a -> (a -> m b) -> m b -> m b
     -- logical conditional (soft cut): cond >>= then if cond has any
@@ -1714,7 +1718,7 @@ def ifte(cond: T.Any, then: T.Callable[[T.Any,], T.Any], else_: T.Any) -> Logic:
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifte)  #262 (line in Coconut source)
 
 
-def _ifte_result(then: T.Callable[[T.Any,], T.Any], else_: T.Any, split: T.Tuple[T.Any, Logic],) -> Logic:  #271 (line in Coconut source)
+def _ifte_result(then: _coconut.typing.Callable[[T.Any], T.Any], else_: T.Any, split: (_coconut.typing.Tuple[T.Any, Logic]),) -> Logic:  #271 (line in Coconut source)
     _coconut_where_x_0, _coconut_where_rest_0 = split  #277 (line in Coconut source)
 
 

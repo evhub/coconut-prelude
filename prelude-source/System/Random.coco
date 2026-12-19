@@ -172,7 +172,7 @@ def _random_float_r(lo: float, hi: float, g: T.Any) -> (float; T.Any):
     return (x * lo + (1 - x) * hi, g2)
 
 
-def _random_each(step: T.Callable[[T.Any, T.Any], (T.Any; T.Any)], args: T.Iterable[T.Any], g: T.Any) -> (tuple; T.Any) =
+def _random_each(step: (T.Any, T.Any) -> (T.Any; T.Any), args: T.Any$[], g: T.Any) -> (tuple; T.Any) =
     # a tuple of step(arg, g) for each arg, threading g through
     reduce(
         (acc, arg) => step(arg, acc[1]) |> (def ((x, g2)) => (acc[0] + (x,), g2)),
@@ -203,7 +203,7 @@ def random(tp: T.Any, g: T.Any) -> (T.Any; T.Any):
     raise TypeError(f"no Random instance for {origin!r}")
 
 
-def randomRs(bounds: (T.Any; T.Any), g: T.Any) -> T.Iterable[T.Any] =
+def randomRs(bounds: (T.Any; T.Any), g: T.Any) -> T.Any$[] =
     """
     randomRs :: (Random a, RandomGen g) => (a, a) -> g -> [a]
     -- an infinite iterator
@@ -211,7 +211,7 @@ def randomRs(bounds: (T.Any; T.Any), g: T.Any) -> T.Iterable[T.Any] =
     unfold(randomR$(bounds), g)
 
 
-def randoms(tp: T.Any, g: T.Any) -> T.Iterable[T.Any] =
+def randoms(tp: T.Any, g: T.Any) -> T.Any$[] =
     """
     randoms :: (Random a, RandomGen g) => g -> [a]
     -- an infinite iterator
@@ -253,7 +253,7 @@ def setStdGen(g: StdGen) -> IO =
 newStdGen: IO = atomicModifyIORef(_theStdGen, split)
 
 
-def getStdRandom(func: T.Callable[[StdGen], (T.Any; StdGen)]) -> IO =
+def getStdRandom(func: StdGen -> (T.Any; StdGen)) -> IO =
     """
     getStdRandom :: (StdGen -> (a, StdGen)) -> IO a
     -- applies func to the global generator, keeps the new generator, and

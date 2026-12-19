@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb2d5332
+# __coconut_hash__ = 0xc6a09f0f
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Control/Parallel/Strategies.coco by the Coconut compiler; edit that file rather than this one.
@@ -102,7 +102,11 @@ else:  #16 (line in Coconut source)
 from prelude.base.classes import rebuild  #18 (line in Coconut source)
 
 
-Strategy = T.Callable[[T.Callable[[T.Any,], T.Any], T.Iterable[T.Any]], T.Iterable[T.Any]]  #21 (line in Coconut source)
+if TYPE_CHECKING:  #21 (line in Coconut source)
+    Strategy: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Iterable[T.Any]], _coconut.typing.Iterable[T.Any]]'  #21 (line in Coconut source)
+else:  #21 (line in Coconut source)
+    Strategy = _coconut_type_alias('Strategy', '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Iterable[T.Any]], _coconut.typing.Iterable[T.Any]]', _coconut.globals())  #21 (line in Coconut source)
+
 
 
 #: rseq :: Strategy a
@@ -153,7 +157,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parList)  #50 (line in Coconut 
 
 
 @_coconut_tco  #57 (line in Coconut source)
-def parMap(strategy: Strategy, func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Iterable[T.Any]) -> T.Any:  #57 (line in Coconut source)
+def parMap(strategy: Strategy, func: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #57 (line in Coconut source)
     """
     parMap :: Strategy b -> (a -> b) -> [a] -> [b]
     -- e.g. parMap(rpar, expensive, xs); the result has the type of xs
@@ -165,7 +169,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parMap)  #57 (line in Coconut s
 
 
 @_coconut_tco  #65 (line in Coconut source)
-def using(xs: T.Iterable[T.Any], strategy: Strategy) -> T.Any:  #65 (line in Coconut source)
+def using(xs: _coconut.typing.Iterable[T.Any], strategy: Strategy) -> T.Any:  #65 (line in Coconut source)
     """
     using :: a -> Strategy a -> a
     -- evaluates (the items of) xs with strategy; e.g. using(map(f, xs), rpar)

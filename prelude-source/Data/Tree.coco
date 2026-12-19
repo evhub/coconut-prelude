@@ -20,7 +20,7 @@ data Node[A](rootLabel: A, subForest: T.List[Node[A]]):
     """
     __record_syntax__ = True
 
-    def __new__(cls, rootLabel: A, subForest: T.Iterable[Node[A]] = ()) -> Node[A] =
+    def __new__(cls, rootLabel: A, subForest: Node[A]$[] = ()) -> Node[A] =
         makedata(cls, rootLabel, list(subForest))  # type: ignore
 
     def __toList__(self) -> T.List[A] = flatten(self)
@@ -45,7 +45,7 @@ data Node[A](rootLabel: A, subForest: T.List[Node[A]]):
 deriving("Read")(Node)
 
 Tree = Node
-Forest = T.List[Node]
+type Forest = T.List[Node]
 
 
 def rootLabel[A](t: Node[A]) -> A =
@@ -67,7 +67,7 @@ def subForest[A](t: Node[A]) -> T.List[Node[A]] =
 #  search trees of long paths) don't overflow Python's stack.
 
 
-def _push[A](trees: T.Iterable[Node[A]], stack: T.Any) -> T.Any =
+def _push[A](trees: Node[A]$[], stack: T.Any) -> T.Any =
     reduce((rest, t) => (t, rest), trees, stack)
 
 
@@ -142,7 +142,7 @@ def levels[A](tree: Node[A]) -> T.List[T.List[A]] =
     )
 
 
-def unfoldTree[A, B](func: B -> (A; T.Iterable[B]), seed: B) -> Node[A] =
+def unfoldTree[A, B](func: B -> (A; B$[]), seed: B) -> Node[A] =
     """
     unfoldTree :: (b -> (a, [b])) -> b -> Tree a
     """
@@ -150,7 +150,7 @@ def unfoldTree[A, B](func: B -> (A; T.Iterable[B]), seed: B) -> Node[A] =
         label, seeds = func(seed)
 
 
-def unfoldForest[A, B](func: B -> (A; T.Iterable[B]), seeds: T.Iterable[B]) -> T.List[Node[A]] =
+def unfoldForest[A, B](func: B -> (A; B$[]), seeds: B$[]) -> T.List[Node[A]] =
     """
     unfoldForest :: (b -> (a, [b])) -> [b] -> [Tree a]
     """
@@ -164,7 +164,7 @@ def unfoldTreeM(func: T.Any -> T.Any, seed: T.Any) -> T.Any =
     func(seed) `bind` (def ((label, seeds)) => fmap(Node$(label), unfoldForestM(func, seeds)))
 
 
-def unfoldForestM(func: T.Any -> T.Any, seeds: T.Iterable[T.Any]) -> T.Any =
+def unfoldForestM(func: T.Any -> T.Any, seeds: T.Any$[]) -> T.Any =
     """
     unfoldForestM :: Monad m => (b -> m (a, [b])) -> [b] -> m [Tree a]
     """
@@ -193,7 +193,7 @@ def drawTree(tree: Node[str]) -> str =
     "".join(line + "\n" for line in foldTree(_draw_node, tree))
 
 
-def drawForest(forest: T.Iterable[Node[str]]) -> str =
+def drawForest(forest: Node[str]$[]) -> str =
     """
     drawForest :: [Tree String] -> String
     """

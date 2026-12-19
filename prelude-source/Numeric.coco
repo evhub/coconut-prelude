@@ -134,7 +134,7 @@ def _round_to(base: int, d: int, digits: list[int]) -> (int; list[int]):
     return (1, [1] + rounded) if carry == 1 else (0, rounded)
 
 
-def _digit_str(ds: T.Iterable[int]) -> str = "".join(map(intToDigit, ds))
+def _digit_str(ds: int$[]) -> str = "".join(map(intToDigit, ds))
 
 
 def _mk0(s: str) -> str = s or "0"

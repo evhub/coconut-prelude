@@ -56,7 +56,7 @@ def test_fixed() -> None:
 
 
 def test_st() -> None:
-    def sumST(xs: T.Iterable[int]) -> int =
+    def sumST(xs: int$[]) -> int =
         runST(newSTRef(0) `bind` (ref => mapM_(x => modifySTRef(ref, (+)$(x)), xs) `seqM` readSTRef(ref)))
 
     assert sumST(range(101)) == 5050

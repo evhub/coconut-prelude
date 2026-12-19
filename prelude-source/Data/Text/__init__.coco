@@ -26,7 +26,7 @@ def _nonempty(name: str, t: str) -> str =
 # Creation and elimination:
 
 
-def pack(s: T.Iterable[str]) -> str =
+def pack(s: str$[]) -> str =
     """
     pack :: String -> Text
     -- joins any iterable of characters into a str
@@ -150,7 +150,7 @@ def \map(func: str -> str, t: str) -> str =
     "".join(func(c) for c in t)
 
 
-def intercalate(sep: str, ts: T.Iterable[str]) -> str =
+def intercalate(sep: str, ts: str$[]) -> str =
     """
     intercalate :: Text -> [Text] -> Text
     """
@@ -164,7 +164,7 @@ def intersperse(c: str, t: str) -> str =
     c.join(t)
 
 
-def transpose(ts: T.Iterable[str]) -> T.List[str] =
+def transpose(ts: str$[]) -> T.List[str] =
     """
     transpose :: [Text] -> [Text]
     -- transpose(["abc", "de"]) == ["ad", "be", "c"]
@@ -274,7 +274,7 @@ def foldr1(func: (str, str) -> str, t: str) -> str =
     reduce((acc, c) => func(c, acc), reversed(_nonempty("foldr1", t)))
 
 
-def concat(ts: T.Iterable[str]) -> str =
+def concat(ts: str$[]) -> str =
     """
     concat :: [Text] -> Text
     """
@@ -435,7 +435,7 @@ def dropEnd(n: int, t: str) -> str =
     t[: max(0, len(t) - n)] if n > 0 else t
 
 
-def _prefix_length[A](pred: A -> bool, xs: T.Iterable[A]) -> int =
+def _prefix_length[A](pred: A -> bool, xs: A$[]) -> int =
     sum(1 for _ in takewhile(pred, xs))
 
 
@@ -534,7 +534,7 @@ def breakOnAll(needle: str, haystack: str) -> T.List[(str; str)] =
     [(haystack[:i], haystack[i:]) for i in _find_all(_nonempty("breakOnAll", needle), haystack)]
 
 
-def _find_all(needle: str, haystack: str) -> T.Iterable[int] =
+def _find_all(needle: str, haystack: str) -> int$[] =
     iterate(i => haystack.find(needle, i + len(needle)), haystack.find(needle)) |> takewhile$(.>=0)
 
 
@@ -633,14 +633,14 @@ def words(t: str) -> T.List[str] =
     t.split()
 
 
-def unlines(ts: T.Iterable[str]) -> str =
+def unlines(ts: str$[]) -> str =
     """
     unlines :: [Text] -> Text
     """
     "".join(line + "\n" for line in ts)
 
 
-def unwords(ts: T.Iterable[str]) -> str =
+def unwords(ts: str$[]) -> str =
     """
     unwords :: [Text] -> Text
     """

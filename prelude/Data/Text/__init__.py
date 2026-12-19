@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1592e320
+# __coconut_hash__ = 0x99e3dde4
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Data/Text/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -123,7 +123,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonempty)  #22 (line in Coconu
 
 
 @_coconut_tco  #29 (line in Coconut source)
-def pack(s: T.Iterable[str]) -> str:  #29 (line in Coconut source)
+def pack(s: _coconut.typing.Iterable[str]) -> str:  #29 (line in Coconut source)
     """
     pack :: String -> Text
     -- joins any iterable of characters into a str
@@ -307,7 +307,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #146 (line in Coconut sou
 
 
 @_coconut_tco  #153 (line in Coconut source)
-def intercalate(sep: str, ts: T.Iterable[str]) -> str:  #153 (line in Coconut source)
+def intercalate(sep: str, ts: _coconut.typing.Iterable[str]) -> str:  #153 (line in Coconut source)
     """
     intercalate :: Text -> [Text] -> Text
     """  #156 (line in Coconut source)
@@ -328,7 +328,7 @@ def intersperse(c: str, t: str) -> str:  #160 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersperse)  #160 (line in Coconut source)
 
 
-def transpose(ts: T.Iterable[str]) -> T.List[str]:  #167 (line in Coconut source)
+def transpose(ts: _coconut.typing.Iterable[str]) -> T.List[str]:  #167 (line in Coconut source)
     """
     transpose :: [Text] -> [Text]
     -- transpose(["abc", "de"]) == ["ad", "be", "c"]
@@ -494,7 +494,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr1)  #270 (line in Coconut 
 
 
 @_coconut_tco  #277 (line in Coconut source)
-def concat(ts: T.Iterable[str]) -> str:  #277 (line in Coconut source)
+def concat(ts: _coconut.typing.Iterable[str]) -> str:  #277 (line in Coconut source)
     """
     concat :: [Text] -> Text
     """  #280 (line in Coconut source)
@@ -731,7 +731,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropEnd)  #431 (line in Coconut
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #438 (line in Coconut source)
 
-def _prefix_length(pred: _coconut.typing.Callable[[_coconut_typevar_A_4], bool], xs: T.Iterable[_coconut_typevar_A_4]) -> int:  #438 (line in Coconut source)
+def _prefix_length(pred: _coconut.typing.Callable[[_coconut_typevar_A_4], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_4]) -> int:  #438 (line in Coconut source)
     return sum((1 for _ in takewhile(pred, xs)))  #439 (line in Coconut source)
 
 
@@ -873,7 +873,7 @@ def breakOnAll(needle: str, haystack: str) -> T.List[(_coconut.typing.Tuple[str,
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakOnAll)  #528 (line in Coconut source)
 
 
-def _find_all(needle: str, haystack: str) -> T.Iterable[int]:  #537 (line in Coconut source)
+def _find_all(needle: str, haystack: str) -> _coconut.typing.Iterable[int]:  #537 (line in Coconut source)
     return (takewhile)(_coconut_complex_partial(_coconut.operator.ge, {1: 0}, 2, ()), iterate(lambda i: haystack.find(needle, i + len(needle)), haystack.find(needle)))  #538 (line in Coconut source)
 
 
@@ -1019,7 +1019,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(words)  #629 (line in Coconut s
 
 
 @_coconut_tco  #636 (line in Coconut source)
-def unlines(ts: T.Iterable[str]) -> str:  #636 (line in Coconut source)
+def unlines(ts: _coconut.typing.Iterable[str]) -> str:  #636 (line in Coconut source)
     """
     unlines :: [Text] -> Text
     """  #639 (line in Coconut source)
@@ -1030,7 +1030,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlines)  #636 (line in Coconut
 
 
 @_coconut_tco  #643 (line in Coconut source)
-def unwords(ts: T.Iterable[str]) -> str:  #643 (line in Coconut source)
+def unwords(ts: _coconut.typing.Iterable[str]) -> str:  #643 (line in Coconut source)
     """
     unwords :: [Text] -> Text
     """  #646 (line in Coconut source)

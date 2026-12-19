@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc17781fe
+# __coconut_hash__ = 0x243fed86
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Control/Concurrent/STM.coco by the Coconut compiler; edit that file rather than this one.
@@ -119,7 +119,11 @@ class _Retry(Exception):  #28 (line in Coconut source)
 
 
 #: the log of a running transaction: the new value of every TVar it wrote
-_Log = T.Mapping[T.Any, T.Any]  #33 (line in Coconut source)
+if TYPE_CHECKING:  #33 (line in Coconut source)
+    _Log: _coconut.typing.TypeAlias = 'T.Mapping[T.Any, T.Any]'  #33 (line in Coconut source)
+else:  #33 (line in Coconut source)
+    _Log = _coconut_type_alias('_Log', 'T.Mapping[T.Any, T.Any]', _coconut.globals())  #33 (line in Coconut source)
+
 
 
 class STM(_coconut.collections.namedtuple("STM", ('stm_func',))):  #36 (line in Coconut source)

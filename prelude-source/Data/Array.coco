@@ -49,7 +49,7 @@ data Array[E](arrBounds: (T.Any; T.Any), arrElems: T.Tuple[E, ...]):
     def __traverse__(self, func: T.Any) -> T.Any =
         fmap(xs => Array(self.arrBounds, tuple(xs)), traverse(func, elems(self)))
 
-    def __showsPrec__(self, d: int) -> T.Callable[[str], str] =
+    def __showsPrec__(self, d: int) -> str -> str =
         s => ("(" + inner + ")" if d > 10 else inner) + s where:
             inner = "array " + showsPrec(11, self.arrBounds)("") + " " + showsPrec(11, assocs(self))("")
 
@@ -64,11 +64,11 @@ def _defined(x: T.Any) -> T.Any =
     error("(Array.!): undefined array element") if x is _unset else x
 
 
-def _positions(bnds: (T.Any; T.Any), assocs_: T.Iterable[(T.Any; T.Any)]) -> T.Iterable[(int; T.Any)] =
+def _positions(bnds: (T.Any; T.Any), assocs_: (T.Any; T.Any)$[]) -> (int; T.Any)$[] =
     ((ix_index(bnds, i), v) for i, v in assocs_)
 
 
-def array(bnds: (T.Any; T.Any), assocs_: T.Iterable[(T.Any; E)]) -> Array[E] =
+def array(bnds: (T.Any; T.Any), assocs_: (T.Any; E)$[]) -> Array[E] =
     """
     array :: Ix i => (i, i) -> [(i, e)] -> Array i e
     -- indices missing from the list are undefined (reading one is an
@@ -78,7 +78,7 @@ def array(bnds: (T.Any; T.Any), assocs_: T.Iterable[(T.Any; E)]) -> Array[E] =
         given = dict(_positions(bnds, assocs_))
 
 
-def listArray(bnds: (T.Any; T.Any), xs: T.Iterable[E]) -> Array[E] =
+def listArray(bnds: (T.Any; T.Any), xs: E$[]) -> Array[E] =
     """
     listArray :: Ix i => (i, i) -> [e] -> Array i e
     -- fills the array in index order; a short list leaves the rest undefined
@@ -88,7 +88,7 @@ def listArray(bnds: (T.Any; T.Any), xs: T.Iterable[E]) -> Array[E] =
         items = xs$[:size] |> tuple
 
 
-def accumArray[A](func: (E, A) -> E, init: E, bnds: (T.Any; T.Any), assocs_: T.Iterable[(T.Any; A)]) -> Array[E] =
+def accumArray[A](func: (E, A) -> E, init: E, bnds: (T.Any; T.Any), assocs_: (T.Any; A)$[]) -> Array[E] =
     """
     accumArray :: Ix i => (e -> a -> e) -> e -> (i, i) -> [(i, a)] -> Array i e
     -- each element is init combined, from the left, with the values given
@@ -143,7 +143,7 @@ def assocs(arr: Array[E]) -> T.List[(T.Any; E)] =
     zip(indices(arr), elems(arr)) |> list
 
 
-def update(arr: Array[E], assocs_: T.Iterable[(T.Any; E)]) -> Array[E] =
+def update(arr: Array[E], assocs_: (T.Any; E)$[]) -> Array[E] =
     """
     (//) :: Ix i => Array i e -> [(i, e)] -> Array i e
     -- a copy of arr with the given elements replaced
@@ -152,7 +152,7 @@ def update(arr: Array[E], assocs_: T.Iterable[(T.Any; E)]) -> Array[E] =
         new = dict(_positions(arr.arrBounds, assocs_))
 
 
-def accum[A](func: (E, A) -> E, arr: Array[E], assocs_: T.Iterable[(T.Any; A)]) -> Array[E] =
+def accum[A](func: (E, A) -> E, arr: Array[E], assocs_: (T.Any; A)$[]) -> Array[E] =
     """
     accum :: Ix i => (e -> a -> e) -> Array i e -> [(i, a)] -> Array i e
     -- combines each element with the values given for its index

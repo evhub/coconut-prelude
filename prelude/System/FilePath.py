@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa2a4a1e3
+# __coconut_hash__ = 0xf42a16cc
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/System/FilePath.coco by the Coconut compiler; edit that file rather than this one.
@@ -449,7 +449,7 @@ def splitDirectories(p: str) -> T.List[str]:  #251 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitDirectories)  #251 (line in Coconut source)
 
 
-def joinPath(parts: T.Iterable[str]) -> str:  #259 (line in Coconut source)
+def joinPath(parts: _coconut.typing.Iterable[str]) -> str:  #259 (line in Coconut source)
     """
     joinPath :: [FilePath] -> FilePath
     """  #262 (line in Coconut source)

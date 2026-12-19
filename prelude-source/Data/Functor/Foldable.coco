@@ -59,7 +59,7 @@ case data ListF[A]:
         case _: Nil()
 
 
-data NodeF(rootLabel, subForest: T.Sequence[T.Any]):
+data NodeF(rootLabel, subForest: T.Any[]):
     """
     data TreeF a b = NodeF {rootLabel :: a, subForest :: [b]}
     -- the base functor of Data.Tree's rose trees
@@ -132,8 +132,8 @@ data _Done(value)
 
 
 def _unroll(
-    coalg: T.Callable[[T.Any], T.Any], seed: T.Any, expand: T.Callable[[T.Any], bool] = const(True)
-) -> T.Tuple[T.List[T.Any], T.List[T.Any]]:
+    coalg: T.Any -> T.Any, seed: T.Any, expand: T.Any -> bool = const(True)
+) -> (T.List[T.Any]; T.List[T.Any]):
     """
     Unroll seed with coalg into (seeds, layers), where layers[i] is
     coalg(seeds[i]) with each child replaced by the _Hole of its index (or
@@ -154,7 +154,7 @@ def _unroll(
     return (seeds, layers)
 
 
-def _fill(value: T.Callable[[int], T.Any], layer: T.Any) -> T.Any =
+def _fill(value: int -> T.Any, layer: T.Any) -> T.Any =
     """Replace each _Hole child of layer with value(index), and unwrap finished (_Done) children."""
     fmap(
         child => value(
@@ -164,7 +164,7 @@ def _fill(value: T.Callable[[int], T.Any], layer: T.Any) -> T.Any =
     )
 
 
-def _fold_table(layers: T.List[T.Any], combine: T.Callable[[int, T.Any, T.Callable[[int], T.Any]], T.Any]) -> T.Any:
+def _fold_table(layers: T.List[T.Any], combine: (int, T.Any, int -> T.Any) -> T.Any) -> T.Any:
     results: T.List[T.Any] = [None] * len(layers)
     for i in reversed(range(len(layers))):
         results[i] = combine(i, layers[i], results.__getitem__)  # NOQA (filling in the table)
@@ -174,7 +174,7 @@ def _fold_table(layers: T.List[T.Any], combine: T.Callable[[int, T.Any, T.Callab
 # Folds:
 
 
-def hylo(alg: T.Callable[[T.Any], T.Any], coalg: T.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any =
+def hylo(alg: T.Any -> T.Any, coalg: T.Any -> T.Any, seed: T.Any) -> T.Any =
     """
     hylo :: Functor f => (f b -> b) -> (a -> f a) -> a -> b
     -- unfolds seed with coalg and folds the result with alg, without
@@ -183,7 +183,7 @@ def hylo(alg: T.Callable[[T.Any], T.Any], coalg: T.Callable[[T.Any], T.Any], see
     _fold_table(_unroll(coalg, seed)[1], (i, layer, result) => alg(_fill(result, layer)))
 
 
-def cata(alg: T.Callable[[T.Any], T.Any], t: T.Any) -> T.Any =
+def cata(alg: T.Any -> T.Any, t: T.Any) -> T.Any =
     """
     cata :: Recursive t => (Base t a -> a) -> t -> a
     -- folds t bottom-up: alg gets each layer with its children already folded
@@ -198,7 +198,7 @@ def cata(alg: T.Callable[[T.Any], T.Any], t: T.Any) -> T.Any =
 fold = cata
 
 
-def para(alg: T.Callable[[T.Any], T.Any], t: T.Any) -> T.Any =
+def para(alg: T.Any -> T.Any, t: T.Any) -> T.Any =
     """
     para :: Recursive t => (Base t (t, a) -> a) -> t -> a
     -- like cata, but alg also sees each original child: its children are
@@ -215,7 +215,7 @@ data Cofree(head, tail):
     """
 
 
-def histo(alg: T.Callable[[T.Any], T.Any], t: T.Any) -> T.Any =
+def histo(alg: T.Any -> T.Any, t: T.Any) -> T.Any =
     """
     histo :: Recursive t => (Base t (Cofree (Base t) a) -> a) -> t -> a
     -- like cata, but alg sees the whole history of results below each
@@ -224,14 +224,14 @@ def histo(alg: T.Callable[[T.Any], T.Any], t: T.Any) -> T.Any =
     _fold_table(_unroll(project, t)[1], (i, layer, result) => _histo_step(alg, _fill(result, layer))).head
 
 
-def _histo_step(alg: T.Callable[[T.Any], T.Any], filled: T.Any) -> Cofree =
+def _histo_step(alg: T.Any -> T.Any, filled: T.Any) -> Cofree =
     Cofree(alg(filled), filled)
 
 
 # Unfolds:
 
 
-def ana(coalg: T.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any =
+def ana(coalg: T.Any -> T.Any, seed: T.Any) -> T.Any =
     """
     ana :: Corecursive t => (a -> Base t a) -> a -> t
     -- unfolds seed top-down, building the structure with embed (ListF
@@ -252,7 +252,7 @@ def _ana_list(layers: T.List[T.Any]) -> T.List[T.Any] =
 unfold_ = ana
 
 
-def apo(coalg: T.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any =
+def apo(coalg: T.Any -> T.Any, seed: T.Any) -> T.Any =
     """
     apo :: Corecursive t => (a -> Base t (Either t a)) -> a -> t
     -- like ana, but coalg can end a branch early with Left(finished subtree)
@@ -275,7 +275,7 @@ def refix(t: T.Any) -> T.Any =
     cata(Fix, t)
 
 
-def hoist(nat: T.Callable[[T.Any], T.Any], t: T.Any) -> T.Any =
+def hoist(nat: T.Any -> T.Any, t: T.Any) -> T.Any =
     """
     hoist :: (Recursive s, Corecursive t) => (forall a. Base s a -> Base t a) -> s -> t
     -- applies nat to every layer
