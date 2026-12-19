@@ -59,10 +59,9 @@ def _do_block(gen_func: T.Callable[..., T.Any]) -> T.Callable[..., T.Any]:
 
 
 case def _do_binds:
-    type(monads: T.Sequence[T.Any], func: T.Callable[..., T.Any]) -> T.Any
+    type(monads: T.List[T.Any], func: T.Callable[..., T.Any]) -> T.Any
     case([], func) = func()
     case([m] + ms, func) = m `bind` (x => _do_binds(ms, func$(x)))
-    case(ms, func) = _do_binds(list(ms), func)
 
 
 def do(*args: T.Any) -> T.Any:

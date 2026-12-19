@@ -369,15 +369,6 @@ class SupportsFmap[F, R](T.Protocol):
     def __fmap__(self, func: F) -> R = bot
 
 
-def _fmap(func: T.Any, obj: T.Any) -> T.Any = (
-    func .. obj if not obj `hasattr` "__fmap__" and _is_function(obj)
-    else rebuild(obj, map(func, obj)) if obj `isinstance` (str, bytes, bytearray)
-    # (Coconut's fmap maps a Mapping's items and rebuilds it; Haskell's maps its values)
-    else _builtin_fmap((def ((k, v)) => (k, func(v))), obj) if obj `isinstance` _Mapping and not obj `hasattr` "__fmap__"
-    else _builtin_fmap(func, obj)
-)
-
-
 case def \fmap[A, B, R, F]:
     """
     fmap :: Functor f => (a -> b) -> f a -> f b
@@ -391,7 +382,13 @@ case def \fmap[A, B, R, F]:
     type(func: A -> B, obj: A$[]) -> B$[]
     type(func: A -> B, obj: (...) -> A) -> (...) -> B
     type(func: T.Any, obj: T.Any) -> T.Any
-    case(func, obj) = _fmap(func, obj)
+    case(func, obj `_is_function` if not obj `hasattr` "__fmap__") = func .. obj
+    # (a String is a list of Chars, so this gives back a str only for Char results,
+    #  where Coconut's fmap would join longer strs or raise on anything else)
+    case(func, obj `isinstance` (str, bytes, bytearray)) = rebuild(obj, map(func, obj))
+    # (Coconut's fmap maps a Mapping's items and rebuilds it; Haskell's maps its values)
+    case(func, obj `isinstance` _Mapping if not obj `hasattr` "__fmap__") = _builtin_fmap((def ((k, v)) => (k, func(v))), obj)
+    case(func, obj) = _builtin_fmap(func, obj)
 
 
 def fmapConst(x: T.Any, obj: T.Any) -> T.Any =
@@ -514,25 +511,6 @@ def _is_polymorphic_monad(m: T.Any) -> bool =
     m `isinstance` Polymorphic and m `hasattr` "__bind__"
 
 
-def _bind(m: T.Any, func: T.Any) -> T.Any:
-    if _is_polymorphic_monad(m):
-        return m.__bind__(func)
-    resolving_func = x => func(x) `asTypeOf` m
-    if m `hasattr` "__bind__":
-        return m.__bind__(resolving_func)
-    if m `hasattr` "__join__":
-        return _builtin_fmap(resolving_func, m).__join__()
-    if is_expected(m):
-        return m.and_then(resolving_func)
-    if _is_function(m):
-        return r => func(m(r))(r)
-    if m `isinstance` _Iterator:
-        return _flat_items(m, func)
-    if m `isinstance` _Iterable:
-        return rebuild(m, _flat_items(m, func))
-    _no_instance("Monad", m)
-
-
 case def bind[A, B, R, F]:
     """
     bind :: Monad m => m a -> (a -> m b) -> m b
@@ -545,7 +523,15 @@ case def bind[A, B, R, F]:
     type(m: A[], func: A -> B[]) -> B[]
     type(m: T.Tuple[A, ...], func: A -> T.Tuple[B, ...]) -> T.Tuple[B, ...]
     type(m: T.Any, func: T.Any) -> T.Any
-    case(m, func) = _bind(m, func)
+    case(m `_is_polymorphic_monad`, func) = m.__bind__(func)
+    # (the other cases resolve func's placeholders, like pure(x), against m)
+    case(m `hasattr` "__bind__", func) = m.__bind__(func ..> asTypeOf$(?, m))
+    case(m `hasattr` "__join__", func) = _builtin_fmap(func ..> asTypeOf$(?, m), m).__join__()
+    case(m `is_expected`, func) = m.and_then(func ..> asTypeOf$(?, m))
+    case(m `_is_function`, func) = r => func(m(r))(r)
+    case(m `isinstance` _Iterator, func) = _flat_items(m, func)
+    case(m `isinstance` _Iterable, func) = rebuild(m, _flat_items(m, func))
+    case(m, func) = _no_instance("Monad", m)
 
 
 def bindFrom(func: T.Any, m: T.Any) -> T.Any =
