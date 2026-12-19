@@ -37,9 +37,10 @@ def test_Maybe() -> None:
     assert Just(1) `isinstance` Just
     assert not (nothing `isinstance` Just)
 
-    def describe(m: Maybe[int]) -> str = match m:
-        case Just(x): "Just " + str(x)
-        case Nothing(): "Nothing"
+    case def describe:
+        type(m: Maybe[int]) -> str
+        case(Just(x)) = "Just " + str(x)
+        case(Nothing()) = "Nothing"
 
     assert describe(Just(1)) == "Just 1"
     assert describe(nothing) == "Nothing"

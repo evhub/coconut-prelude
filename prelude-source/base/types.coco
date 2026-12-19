@@ -144,24 +144,24 @@ union Maybe[A]:
         def __empty__() -> Maybe[T.Any] = Nothing()
 
         def __fmap__[B](self, func: A -> B) -> Maybe[B] = match self:
-            case Just(x): Just(func(x))
-            case _: Nothing()
+            case Just(x) = Just(func(x))
+            case _ = Nothing()
 
         def __bind__[B](self, func: A -> Maybe[B]) -> Maybe[B] = match self:
-            case Just(x): func(x)
-            case _: Nothing()
+            case Just(x) = func(x)
+            case _ = Nothing()
 
         def __mappend__(self, other: T.Any) -> Maybe[A] = match (self, other):
-            case (Just(x), Just(y)): Just(mappend(x, y))
-            case (Just(_), _): self  # type: ignore
-            case _: other
+            case (Just(x), Just(y)) = Just(mappend(x, y))
+            case (Just(_), _) = self  # type: ignore
+            case _ = other
 
         def __alt__(self, other: T.Any) -> Maybe[A] =
             self if self `isinstance` Just else other  # type: ignore
 
         def __traverse__(self, func: T.Any) -> T.Any = match self:
-            case Just(x): fmap(Just, func(x))
-            case _: pure(self)
+            case Just(x) = fmap(Just, func(x))
+            case _ = pure(self)
 
 
 deriving(Ord, "Read")(Maybe)
@@ -202,12 +202,12 @@ union Either[L, R]:
         def __fail__(msg: str) -> Either[T.Any, T.Any] = Left(msg)
 
         def __fmap__[B](self, func: R -> B) -> Either[L, B] = match self:
-            case Right(x): Right(func(x))
-            case _: self  # type: ignore
+            case Right(x) = Right(func(x))
+            case _ = self  # type: ignore
 
         def __bind__[B](self, func: R -> Either[L, B]) -> Either[L, B] = match self:
-            case Right(x): func(x)
-            case _: self  # type: ignore
+            case Right(x) = func(x)
+            case _ = self  # type: ignore
 
         def __mappend__(self, other: T.Any) -> Either[L, R] =
             other if self `isinstance` Left else self  # type: ignore
@@ -215,8 +215,8 @@ union Either[L, R]:
         __alt__ = __mappend__
 
         def __traverse__(self, func: T.Any) -> T.Any = match self:
-            case Right(x): fmap(Right, func(x))
-            case _: pure(self)
+            case Right(x) = fmap(Right, func(x))
+            case _ = pure(self)
 
 
 deriving(Ord, "Read")(Either)

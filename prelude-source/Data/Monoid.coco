@@ -117,8 +117,8 @@ data First[A](getFirst: Maybe[A]) from Newtype:
     def __pure__(cls, x: T.Any) -> T.Any = First(Just(x))
 
     def __bind__(self, func: T.Any) -> T.Any = match self.getFirst:
-        case Just(x): func(x) `asTypeOf` self
-        case _: self
+        case Just(x) = func(x) `asTypeOf` self
+        case _ = self
 
     def __toList__(self) -> T.Any$[] = tuple(self.getFirst)
 
@@ -141,8 +141,8 @@ data Last[A](getLast: Maybe[A]) from Newtype:
     def __pure__(cls, x: T.Any) -> T.Any = Last(Just(x))
 
     def __bind__(self, func: T.Any) -> T.Any = match self.getLast:
-        case Just(x): func(x) `asTypeOf` self
-        case _: self
+        case Just(x) = func(x) `asTypeOf` self
+        case _ = self
 
     def __toList__(self) -> T.Any$[] = tuple(self.getLast)
 

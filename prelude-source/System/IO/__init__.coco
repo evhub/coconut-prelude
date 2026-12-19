@@ -75,11 +75,12 @@ union BufferMode:
     data BlockBuffering(size: Maybe[int])
 
 
-def _python_mode(mode: IOMode) -> str = match mode:
-    case ReadMode(): "r"
-    case WriteMode(): "w"
-    case AppendMode(): "a"
-    case ReadWriteMode(): "r+"
+case def _python_mode:
+    type(mode: IOMode) -> str
+    case(ReadMode()) = "r"
+    case(WriteMode()) = "w"
+    case(AppendMode()) = "a"
+    case(ReadWriteMode()) = "r+"
 
 
 # Opening and closing files:

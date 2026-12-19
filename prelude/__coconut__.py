@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.3.1-post_dev9
+# Compiled with Coconut version 3.3.1-post_dev10
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev9', '39', True)
+_coconut_header_info = ('3.3.1-post_dev10', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -339,8 +339,12 @@ class _coconut:
                 raise _coconut.TypeError("union '" + cls.__name__ + "' can't be instantiated itself (instantiate one of its variants instead: " + ", ".join(variants) + ")")
             new = _coconut.super(_coconut.union_base, cls).__new__
             if new is _coconut.object.__new__:
-                if (args or kwargs) and cls.__init__ is _coconut.object.__init__:
-                    raise _coconut.TypeError(cls.__name__ + "() takes no arguments")
+                if args or kwargs:
+                    for base in cls.__mro__[:-1]:
+                        if "__init__" in base.__dict__:
+                            break
+                    else:
+                        raise _coconut.TypeError(cls.__name__ + "() takes no arguments")
                 return new(cls)
             return new(cls, *args, **kwargs)
         def __init_subclass__(cls, **kwargs):
@@ -3270,6 +3274,7 @@ class _coconut_base_pattern_func(_coconut_base_callable):
 def _coconut_mark_as_match(base_func):
     base_func._coconut_is_match = True
     return base_func
+_coconut_mark_new_as_match = _coconut_mark_as_match
 class _coconut_annotation_scope:
     """The names (other than globals) that a _coconut_lazy_annotations can evaluate its annotations with."""
     __slots__ = ("classdict", "closure")

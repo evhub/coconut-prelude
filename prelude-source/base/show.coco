@@ -193,12 +193,13 @@ def _show_data(d: int, x: T.Any) -> str:
     return _paren(d > 10, name + "".join(" " + showPrec(11, f) for f in fields))
 
 
-def _show_polymorphic(d: int, x: Polymorphic) -> str = match x:
-    case Pure(val): _paren(d > 10, "pure " + showPrec(11, val))
-    case Fail(msg): _paren(d > 10, "fail " + showPrec(11, msg))
-    case Mempty(): "mempty"
-    case Empty(): "empty"
-    case _: repr(x)
+case def _show_polymorphic:
+    type(d: int, x: Polymorphic) -> str
+    case(d, Pure(val)) = _paren(d > 10, "pure " + showPrec(11, val))
+    case(d, Fail(msg)) = _paren(d > 10, "fail " + showPrec(11, msg))
+    case(_, Mempty()) = "mempty"
+    case(_, Empty()) = "empty"
+    case(_, x) = repr(x)
 
 
 def showsPrec(d: int, x: T.Any) -> ShowS =

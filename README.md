@@ -205,12 +205,12 @@ union Tree[A]:
     data Node(left: Tree[A], value: A, right: Tree[A])
     with:
         def __fmap__(self, func) = match self:
-            case Node(l, x, r): Node(fmap(func, l), func(x), fmap(func, r))
-            case _: self
+            case Node(l, x, r) = Node(fmap(func, l), func(x), fmap(func, r))
+            case _ = self
 
         def __toList__(self) = match self:
-            case Node(l, x, r): toList(l) :: (x,) :: toList(r)
-            case _: ()
+            case Node(l, x, r) = toList(l) :: (x,) :: toList(r)
+            case _ = ()
 
 deriving(Ord, Read)(Tree)  # Eq and Show come for free
 

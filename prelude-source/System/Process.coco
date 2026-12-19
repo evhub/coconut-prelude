@@ -73,16 +73,18 @@ def _from_maybe(m: Maybe) -> T.Any =
     m.x if m `isinstance` Just else None
 
 
-def _stream(s: StdStream) -> T.Any = match s:
-    case UseHandle(handle): handle
-    case CreatePipe(): _subprocess.PIPE
-    case NoStream(): _subprocess.DEVNULL
-    case _: None
+case def _stream:
+    type(s: StdStream) -> T.Any
+    case(UseHandle(handle)) = handle
+    case(CreatePipe()) = _subprocess.PIPE
+    case(NoStream()) = _subprocess.DEVNULL
+    case(Inherit()) = None
 
 
-def _command(spec: CmdSpec) -> T.Any = match spec:
-    case ShellCommand(command): command
-    case _: [spec.executable] + list(spec.args)  # type: ignore
+case def _command:
+    type(spec: CmdSpec) -> str | T.List[str]
+    case(ShellCommand(command)) = command
+    case(RawCommand(executable, args)) = [executable, *args]
 
 
 def _popen(cp: CreateProcess, **kwargs: T.Any) -> _subprocess.Popen =
@@ -190,8 +192,8 @@ def getPid(ph: ProcessHandle) -> IO =
 
 
 def _describe(cp: CreateProcess) -> str = match cp.cmdspec:
-    case ShellCommand(command): command
-    case _: " ".join((cp.cmdspec.executable,) + cp.cmdspec.args)  # type: ignore
+    case ShellCommand(command) = command
+    case _ = " ".join((cp.cmdspec.executable,) + cp.cmdspec.args)  # type: ignore
 
 
 def _run(cp: CreateProcess, stdin: str) -> (ExitCode; str; str) =

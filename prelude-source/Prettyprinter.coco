@@ -581,21 +581,21 @@ def _fits(page: PageWidth, limit: float, states: T.Any) -> bool:
 
 def _child(page: PageWidth, cc: int, item: _Item) -> T.Any = match item.doc:
     # the one doc that a doc of one of these kinds stands for, or None
-    case _FlatAlt(default, flat_doc):
+    case _FlatAlt(default, flat_doc) =
         flat_doc if item.flat else default
-    case _Nest(_, nested):
+    case _Nest(_, nested) =
         nested
-    case _Column(at_column):
+    case _Column(at_column) =
         at_column(cc)
-    case _Nesting(at_nesting):
+    case _Nesting(at_nesting) =
         at_nesting(item.indent)
-    case _WithPageWidth(at_width):
+    case _WithPageWidth(at_width) =
         at_width(page)
-    case _Annotated(_, annotated):
+    case _Annotated(_, annotated) =
         annotated
-    case _Alter(_, altered):
+    case _Alter(_, altered) =
         altered
-    case _:
+    case _ =
         None
 
 

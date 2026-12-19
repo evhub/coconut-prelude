@@ -104,28 +104,25 @@ union ExprF:
 
     with:
         def __fmap__(self, f: T.Any -> T.Any) -> ExprF = match self:
-            case Add(a, b):
+            case Add(a, b) =
                 Add(f(a), f(b))
-            case Mul(c, d):
+            case Mul(c, d) =
                 Mul(f(c), f(d))
-            case _:
+            case _ =
                 T.cast(ExprF, self)
 
 
-def eval_alg(e: ExprF) -> int = match e:
-    case Add(a, b):
-        a + b
-    case Mul(c, d):
-        c * d
-    case Lit(n):
-        n
+case def eval_alg:
+    type(e: ExprF) -> int
+    case(Add(a, b)) = a + b
+    case(Mul(a, b)) = a * b
+    case(Lit(n)) = n
 
 
-def sum_alg(layer: T.Any) -> int = match layer:
-    case R.Cons(h, t):
-        h + t
-    case _:
-        0
+case def sum_alg:
+    type(layer: T.Any) -> int
+    case(R.Cons(h, t)) = h + t
+    case(_) = 0
 
 
 def test_recursion_schemes_folds() -> None:
@@ -139,13 +136,11 @@ def test_recursion_schemes_folds() -> None:
     )
     assert R.para((def (m) => (m.x[0] + 1) * m.x[1] if m `isinstance` Just else 1), 5) == 120
 
-    def fib_alg(m: T.Any) -> int = match m:
-        case Just(R.Cofree(a, Just(R.Cofree(b, _)))):
-            a + b
-        case Just(_):
-            1
-        case _:
-            0
+    case def fib_alg:
+        type(m: T.Any) -> int
+        case(Just(R.Cofree(a, Just(R.Cofree(b, _))))) = a + b
+        case(Just(_)) = 1
+        case(_) = 0
 
     assert [R.histo(fib_alg, n) for n in range(10)] == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
     tree = Node(1, [Node(2, [Node(4)]), Node(3)])
@@ -158,11 +153,11 @@ def test_recursion_schemes_unfolds() -> None:
     assert R.ana(n => nothing if n == 0 else Just(n - 1), 7) == 7
     assert R.hylo(sum_alg, range_coalg, 100) == 5050
 
-    def insert_coalg(x: int, xs: T.List[int]) -> R.ListF = match xs:
-        case []:
-            R.Cons(x, Left([]))
-        case [y] + ys:
-            R.Cons(x, Left(xs)) if x <= y else R.Cons(y, Right(ys))
+    case def insert_coalg:
+        type(x: int, xs: T.List[int]) -> R.ListF
+        case(x, []) = R.Cons(x, Left([]))
+        case(x, [y] + ys if x <= y) = R.Cons(x, Left([y] + ys))
+        case(x, [y] + ys) = R.Cons(y, Right(ys))
 
     assert R.apo(insert_coalg$(3), [1, 2, 4, 5]) == [1, 2, 3, 4, 5]
     assert R.ana(n => R.NodeF(n, [2 * n, 2 * n + 1] if n < 2 else []), 1) == Node(1, [Node(2), Node(3)])

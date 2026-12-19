@@ -8,7 +8,7 @@ import typing as T
 from decimal import Decimal as _Decimal
 from fractions import Fraction as _Fraction
 
-from prelude.base.types import Maybe, Just
+from prelude.base.types import Maybe, Just, Nothing
 from prelude.base.show import ShowS, showFloat as _showFloat_str
 from prelude.base.read import lexDigits, readsPrec  # NOQA (re-exported)
 from prelude.Data.Char import intToDigit, digitToInt, isDigit, isOctDigit, isHexDigit
@@ -196,9 +196,10 @@ def _format_real_float(fmt: str, decs: int?, alt: bool, x: float) -> str:
     return fixed + "." if alt and "." not in fixed else fixed
 
 
-def _decs_of(decs: Maybe[int]) -> int? = match decs:
-    case Just(n): n
-    case _: None
+case def _decs_of:
+    type(decs: Maybe[int]) -> int?
+    case(Just(n)) = n
+    case(Nothing()) = None
 
 
 def showEFloat(decs: Maybe[int], x: float) -> ShowS =

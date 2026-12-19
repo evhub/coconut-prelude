@@ -16,9 +16,10 @@ union ExitCode:
     data ExitFailure(code: int)
 
 
-def _exit_code(code: ExitCode) -> int = match code:
-    case ExitFailure(n): n
-    case _: 0
+case def _exit_code:
+    type(code: ExitCode) -> int
+    case(ExitFailure(n)) = n
+    case(ExitSuccess()) = 0
 
 
 def _raise_exit(code: int) -> T.NoReturn:
