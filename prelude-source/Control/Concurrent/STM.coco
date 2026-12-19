@@ -23,6 +23,7 @@ from prelude.base.classes import asTypeOf, seqM, bind, \fmap
 from prelude.base.types import Just, nothing
 from prelude.base.trampoline import Bind, drive
 from prelude.base.io import IO
+from prelude.Control.Exception import _wait_until
 
 
 class _Retry(Exception):
@@ -88,22 +89,26 @@ class TVar:
 
 
 _lock = _threading.Condition(_threading.RLock())
+#: how many transactions that wrote something have committed
+_commits = [0]
 
 
 def _commit(log: _Log) -> None:
     for tvar, value in log.items():
         tvar._value = value  # NOQA (committing a transaction is the point)
     if log:
+        _commits[0] += 1  # NOQA (counting commits, for retry to wait on)
         _lock.notify_all()
 
 
 def _atomically(stm: T.Any) -> T.Any:
     with _lock:
         while True:
+            seen = _commits[0]
             try:
                 result, log = _run(stm, {})
             except _Retry:
-                _lock.wait()
+                _wait_until(_lock, () => _commits[0] != seen)
             else:
                 _commit(log)
                 return result

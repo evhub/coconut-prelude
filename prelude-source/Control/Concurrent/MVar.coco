@@ -7,7 +7,9 @@ import typing as T
 import threading as _threading
 
 from prelude.base.types import Just, nothing
-from prelude.base.io import IO, unIO
+from prelude.base.io import IO
+from prelude.base.classes import bind, seqM, pure
+from prelude.Control.Exception import mask, mask_, onException, _wait_until
 
 
 class MVar:
@@ -26,7 +28,7 @@ class MVar:
         with self._cond:
             if not self._full and not block:
                 return nothing
-            self._cond.wait_for(=> self._full)
+            _wait_until(self._cond, () => self._full)
             value = self._value
             self._value = None  # NOQA (MVar is mutable by design)
             self._full = False  # NOQA (MVar is mutable by design)
@@ -37,15 +39,17 @@ class MVar:
         with self._cond:
             if self._full and not block:
                 return False
-            self._cond.wait_for(=> not self._full)
+            _wait_until(self._cond, () => not self._full)
             self._value = value  # NOQA (MVar is mutable by design)
             self._full = True  # NOQA (MVar is mutable by design)
             self._cond.notify_all()
             return True if not block else ()
 
-    def _read(self) -> T.Any:
+    def _read(self, block: bool = True) -> T.Any:
         with self._cond:
-            self._cond.wait_for(=> self._full)
+            if not block:
+                return Just(self._value) if self._full else nothing
+            _wait_until(self._cond, () => self._full)
             return self._value
 
     def __repr__(self) -> str = "<MVar>"
@@ -103,15 +107,56 @@ def tryPutMVar(mvar: MVar, x: T.Any) -> IO =
     IO(() => mvar._put(x, block=False))
 
 
-def _modify(mvar: MVar, func: T.Any -> T.Any) -> T.Any:
-    value = mvar._take()
-    try:
-        new_value, result = unIO(func(value))
-    except BaseException:
-        mvar._put(value)
-        raise
-    mvar._put(new_value)
-    return result
+def tryReadMVar(mvar: MVar) -> IO =
+    """
+    tryReadMVar :: MVar a -> IO (Maybe a)
+    """
+    IO(() => mvar._read(block=False))
+
+
+def isEmptyMVar(mvar: MVar) -> IO =
+    """
+    isEmptyMVar :: MVar a -> IO Bool
+    """
+    IO(() => not mvar._full)
+
+
+# The rest are defined as in base: masked, so that an exception (even one
+# thrown by another thread) can't leave the MVar empty.
+
+
+def swapMVar(mvar: MVar, new: T.Any) -> IO =
+    """
+    swapMVar :: MVar a -> a -> IO a
+    """
+    mask_(takeMVar(mvar) `bind` (old => putMVar(mvar, new) `seqM` pure(old)))
+
+
+def withMVar(mvar: MVar, func: T.Any -> T.Any) -> IO =
+    """
+    withMVar :: MVar a -> (a -> IO b) -> IO b
+    -- runs func on the MVar's value, putting the value back afterwards
+    --  (even if func raises)
+    """
+    mask(restore => (
+        takeMVar(mvar) `bind` (value =>
+            onException(restore(func(value)), putMVar(mvar, value))
+            `bind` (result => putMVar(mvar, value) `seqM` pure(result))
+        )
+    ))
+
+
+def withMVarMasked(mvar: MVar, func: T.Any -> T.Any) -> IO =
+    """
+    withMVarMasked :: MVar a -> (a -> IO b) -> IO b
+    -- like withMVar, but func runs masked too
+    """
+    mask_(
+        takeMVar(mvar) `bind` (value =>
+            onException(func(value), putMVar(mvar, value))
+            `bind` (result => putMVar(mvar, value) `seqM` pure(result))
+        )
+    )
 
 
 def modifyMVar(mvar: MVar, func: T.Any -> T.Any) -> IO =
@@ -119,15 +164,44 @@ def modifyMVar(mvar: MVar, func: T.Any -> T.Any) -> IO =
     modifyMVar :: MVar a -> (a -> IO (a, b)) -> IO b
     -- exception-safe: restores the old value if func raises
     """
-    IO(() => _modify(mvar, func))
+    mask(restore => (
+        takeMVar(mvar) `bind` (value =>
+            onException(restore(func(value)), putMVar(mvar, value))
+            `bind` (def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result))
+        )
+    ))
 
 
 def modifyMVar_(mvar: MVar, func: T.Any -> T.Any) -> IO =
     """
     modifyMVar_ :: MVar a -> (a -> IO a) -> IO ()
     """
-    from prelude.base.classes import \fmap
-    modifyMVar(mvar, x => fmap(y => (y, ()), func(x)))
+    mask(restore => (
+        takeMVar(mvar) `bind` (value =>
+            onException(restore(func(value)), putMVar(mvar, value))
+            `bind` putMVar$(mvar)
+        )
+    ))
+
+
+def modifyMVarMasked(mvar: MVar, func: T.Any -> T.Any) -> IO =
+    """
+    modifyMVarMasked :: MVar a -> (a -> IO (a, b)) -> IO b
+    -- like modifyMVar, but func runs masked too
+    """
+    mask_(
+        takeMVar(mvar) `bind` (value =>
+            onException(func(value), putMVar(mvar, value))
+            `bind` (def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result))
+        )
+    )
+
+
+def modifyMVarMasked_(mvar: MVar, func: T.Any -> T.Any) -> IO =
+    """
+    modifyMVarMasked_ :: MVar a -> (a -> IO a) -> IO ()
+    """
+    mask_(takeMVar(mvar) `bind` (value => onException(func(value), putMVar(mvar, value)) `bind` putMVar$(mvar)))
 
 
 __all__ = [
@@ -141,4 +215,11 @@ __all__ = [
     "tryPutMVar",
     "modifyMVar",
     "modifyMVar_",
+    "tryReadMVar",
+    "isEmptyMVar",
+    "swapMVar",
+    "withMVar",
+    "withMVarMasked",
+    "modifyMVarMasked",
+    "modifyMVarMasked_",
 ]

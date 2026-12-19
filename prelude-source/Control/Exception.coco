@@ -5,14 +5,26 @@ Haskell picks which exceptions a handler catches from the handler's type;
 here, the handler's first parameter's annotation (if any) does the same,
 e.g. catch(action, def (e: ZeroDivisionError) => ...) only catches
 ZeroDivisionErrors, and unannotated handlers catch any Exception.
+
+Asynchronous exceptions work as in GHC: throwTo (and killThread in
+Control.Concurrent) raises an exception in another thread, and mask defers
+the exceptions thrown to a thread until it unmasks (or calls the restore
+function mask gives it), so bracket, finally_, and bracketOnError always
+release what they acquire. Python delivers an asynchronous exception
+between bytecodes, so a thread blocked in a single long call (a
+time.sleep, a lock) receives it when that call returns. AsyncExceptions
+are BaseExceptions, like SystemExit, so a handler that catches any
+Exception doesn't catch them.
 """
 
 import typing as T
+import ctypes as _ctypes
 import inspect as _inspect
+import threading as _threading
 
 from prelude.base.types import ErrorCall, Left, Right, Just  # NOQA (re-exported)
 from prelude.base.io import IO, asIO, unIO, \IOError, ioError, userError  # NOQA (re-exported)
-from prelude.base.classes import \fmap
+from prelude.base.classes import \fmap, bind, seqM, pure
 from prelude.Data.Either import fromExpected
 
 
@@ -21,6 +33,29 @@ IOException = OSError
 ArithException = ArithmeticError
 ArrayException = IndexError
 AssertionFailed = AssertionError
+StackOverflow = RecursionError
+HeapOverflow = MemoryError
+UserInterrupt = KeyboardInterrupt
+
+
+class AsyncException(BaseException):
+    """
+    data AsyncException = StackOverflow | HeapOverflow | ThreadKilled | UserInterrupt
+    -- StackOverflow, HeapOverflow, and UserInterrupt are Python's
+    --  RecursionError, MemoryError, and KeyboardInterrupt
+    """
+
+
+class ThreadKilled(AsyncException):
+    """The exception killThread throws to a thread."""
+
+
+def displayException(exc: BaseException) -> str =
+    """
+    displayException :: Exception e => e -> String
+    -- a human-readable message (a __displayException__ method overrides it)
+    """
+    exc.__displayException__() if exc `hasattr` "__displayException__" else str(exc) or type(exc).__name__  # type: ignore
 
 
 def _handled_type(handler: (...) -> T.Any) -> T.Any:
@@ -60,13 +95,50 @@ def evaluate(x: T.Any) -> IO =
     IO(x if callable(x) else () => x)
 
 
+def _attempt(action: T.Any) -> Expected:
+    """
+    safe_call(unIO, action), except that it also catches BaseExceptions
+    (safe_call only catches Exceptions), so that handlers for
+    KeyboardInterrupt or ThreadKilled work; the callers re-raise anything
+    they don't handle
+    """
+    try:
+        return Expected(unIO(action))
+    except BaseException as err:
+        return Expected(error=err)  # type: ignore
+
+
 def catch(action: T.Any, handler: T.Any -> T.Any) -> IO =
     """
     catch :: Exception e => IO a -> (e -> IO a) -> IO a
     -- catches the exception type that handler's parameter is annotated with
     --  (any Exception if it isn't)
     """
-    IO(() => safe_call(unIO, action).handle(_handled_type(handler), handler ..> unIO).unwrap())
+    IO(() => _attempt(action).handle(_handled_type(handler), handler ..> unIO).unwrap())
+
+
+data Handler(handler: T.Any -> T.Any):
+    """
+    data Handler a = forall e. Exception e => Handler (e -> IO a)
+    -- the exception type comes from the annotation on handler's parameter,
+    --  as with catch
+    """
+
+
+def catches(action: T.Any, handlers: Handler$[]) -> IO =
+    """
+    catches :: IO a -> [Handler a] -> IO a
+    -- handles an exception with the first handler that catches its type
+    """
+    hs = tuple(handlers)
+    IO(() => _attempt(action).handle(BaseException, e => _first_handler(hs, e)).unwrap())
+
+
+def _first_handler(handlers: T.Tuple[Handler, ...], exc: BaseException) -> T.Any:
+    for Handler(h) in handlers:
+        if exc `isinstance` _handled_type(h):
+            return unIO(h(exc))
+    raise exc
 
 
 def handle(handler: T.Any -> T.Any, action: T.Any) -> IO =
@@ -77,7 +149,7 @@ def handle(handler: T.Any -> T.Any, action: T.Any) -> IO =
 
 
 def _catch_just(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) -> T.Any:
-    result = safe_call(unIO, action)
+    result = _attempt(action)
     if result:
         return result.result
     match Just(b) in pred(result.error):
@@ -88,6 +160,8 @@ def _catch_just(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) ->
 def catchJust(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) -> IO =
     """
     catchJust :: Exception e => (e -> Maybe b) -> IO a -> (b -> IO a) -> IO a
+    -- pred sees every exception, AsyncExceptions included, and lets one
+    --  through by returning Nothing
     """
     IO(() => _catch_just(pred, action, handler))
 
@@ -103,9 +177,10 @@ def try_(action: T.Any, exc_type: T.Any = Exception) -> IO =
     """
     try :: Exception e => IO a -> IO (Either e a)
     -- catches exceptions of type exc_type (by default, any Exception); this
-    --  is Coconut's safe_call, with the Expected it returns as an Either
+    --  is like Coconut's safe_call, with the Expected it returns as an
+    --  Either, except that exc_type can be a BaseException
     """
-    IO(() => safe_call(unIO, action).expect_error(exc_type) |> fromExpected)
+    IO(() => _attempt(action).expect_error(exc_type) |> fromExpected)
 
 
 def tryJust(pred: T.Any -> T.Any, action: T.Any) -> IO =
@@ -115,20 +190,19 @@ def tryJust(pred: T.Any -> T.Any, action: T.Any) -> IO =
     IO(() => _catch_just(e => fmap(Left, pred(e)), fmap(Right, action), x => IO(() => x)))
 
 
-def bracket(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> IO:
+def bracket(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> IO =
     """
     bracket :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
-    -- e.g. bracket(openFile(path, ReadMode), hClose, hGetContents)
+    -- e.g. bracket(openFile(path, ReadMode), hClose, hGetContents); as in
+    --  base, acquire and release run masked, so an exception thrown to the
+    --  thread can't come between acquiring the resource and releasing it
     """
-
-    def run() -> T.Any:
-        resource = unIO(acquire)
-        try:
-            return unIO(use(resource))
-        finally:
-            unIO(release(resource))
-
-    return IO(run)
+    mask(restore => (
+        acquire `bind` (resource =>
+            onException(restore(use(resource)), release(resource))
+            `bind` (result => release(resource) `seqM` pure(result))
+        )
+    ))
 
 
 def bracket_(before: T.Any, after: T.Any, action: T.Any) -> IO =
@@ -138,35 +212,19 @@ def bracket_(before: T.Any, after: T.Any, action: T.Any) -> IO =
     bracket(before, _ => after, _ => action)
 
 
-def bracketOnError(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> IO:
+def bracketOnError(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> IO =
     """
     bracketOnError :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
     -- like bracket, but only runs release if use raises an exception
     """
-
-    def run() -> T.Any:
-        resource = unIO(acquire)
-        try:
-            return unIO(use(resource))
-        except BaseException:
-            unIO(release(resource))
-            raise
-
-    return IO(run)
+    mask(restore => acquire `bind` (resource => onException(restore(use(resource)), release(resource))))
 
 
-def finally_(action: T.Any, finalizer: T.Any) -> IO:
+def finally_(action: T.Any, finalizer: T.Any) -> IO =
     """
     finally :: IO a -> IO b -> IO a
     """
-
-    def run() -> T.Any:
-        try:
-            return unIO(action)
-        finally:
-            unIO(finalizer)
-
-    return IO(run)
+    mask(restore => onException(restore(action), finalizer) `bind` (result => finalizer `seqM` pure(result)))
 
 
 def onException(action: T.Any, handler: T.Any) -> IO:
@@ -185,6 +243,162 @@ def onException(action: T.Any, handler: T.Any) -> IO:
     return IO(run)
 
 
+# Asynchronous exceptions and masking:
+
+
+union MaskingState:
+    """
+    data MaskingState = Unmasked | MaskedInterruptible | MaskedUninterruptible
+    """
+    data Unmasked()
+    data MaskedInterruptible()
+    data MaskedUninterruptible()
+
+
+_mask_lock = _threading.Lock()
+#: each thread's masking state, by thread ident (absent means Unmasked)
+_mask_states: T.Dict[int, MaskingState] = {}
+#: the exceptions thrown to each masked thread, waiting for it to unmask
+_pending: T.Dict[int, T.List[BaseException]] = {}
+
+
+def _swap_mask(state: MaskingState) -> MaskingState:
+    """Sets this thread's masking state and returns the old one; unmasking raises the first exception thrown to the thread while it was masked."""
+    me = _threading.get_ident()
+    with _mask_lock:
+        old = _mask_states.get(me, Unmasked())
+        _mask_states[me] = state  # NOQA (per-thread masking state)
+        thrown = _pending.pop(me, []) if state `isinstance` Unmasked else []  # NOQA (per-thread masking state)
+    if thrown:
+        raise thrown[0]
+    return old
+
+
+def _with_mask(state: MaskingState, action: T.Any) -> T.Any:
+    old = _swap_mask(state)
+    try:
+        return unIO(action)
+    finally:
+        _swap_mask(old)
+
+
+case def _stronger:
+    """The masking state that masking with state from old gives (masking never weakens a mask)."""
+    type(old: MaskingState, state: MaskingState) -> MaskingState
+    case(MaskedUninterruptible() as old, _) = old
+    case(_, state) = state
+
+
+def _masking(state: MaskingState, body: (IO -> IO) -> T.Any) -> IO:
+    def run() -> T.Any:
+        old = _swap_mask(_stronger(_mask_states.get(_threading.get_ident(), Unmasked()), state))
+        try:
+            return unIO(body(action => IO(() => _with_mask(old, action))))
+        finally:
+            _swap_mask(old)
+
+    return IO(run)
+
+
+def mask(body: (IO -> IO) -> T.Any) -> IO =
+    """
+    mask :: ((forall a. IO a -> IO a) -> IO b) -> IO b
+    -- runs body with asynchronous exceptions deferred; body gets a restore
+    --  function that runs an action with the masking state from outside
+    """
+    _masking(MaskedInterruptible(), body)
+
+
+def mask_(action: T.Any) -> IO =
+    """
+    mask_ :: IO a -> IO a
+    """
+    mask(_ => action)
+
+
+def uninterruptibleMask(body: (IO -> IO) -> T.Any) -> IO =
+    """
+    uninterruptibleMask :: ((forall a. IO a -> IO a) -> IO b) -> IO b
+    -- the same as mask here, since no operation is interruptible, except
+    --  that getMaskingState reports it
+    """
+    _masking(MaskedUninterruptible(), body)
+
+
+def uninterruptibleMask_(action: T.Any) -> IO =
+    """
+    uninterruptibleMask_ :: IO a -> IO a
+    """
+    uninterruptibleMask(_ => action)
+
+
+#: getMaskingState :: IO MaskingState
+getMaskingState: IO = IO(() => _mask_states.get(_threading.get_ident(), Unmasked()))
+
+
+def _interruptible_point() -> None:
+    """Raises the first exception thrown to this thread if it's masked interruptibly (an unmasked thread gets them at once anyway)."""
+    me = _threading.get_ident()
+    with _mask_lock:
+        thrown = _pending.pop(me, []) if _mask_states.get(me) `isinstance` MaskedInterruptible else []  # NOQA (per-thread masking state)
+    if thrown:
+        raise thrown[0]
+
+
+def _wait_until(cond: _threading.Condition, ready: () -> bool) -> None:
+    """
+    Waits on cond (which the caller holds) until ready(), as an
+    interruptible operation: as in GHC, exceptions thrown to the thread
+    arrive while it waits, even inside mask (but not uninterruptibleMask),
+    so a thread blocked on an MVar or in atomically can be killed. It waits
+    in short steps, since Python only delivers an asynchronous exception
+    between bytecodes.
+    """
+    while not ready():
+        _interruptible_point()
+        cond.wait(0.05)
+
+
+def interruptible(action: T.Any) -> IO =
+    """
+    interruptible :: IO a -> IO a
+    -- runs action unmasked if the thread is masked interruptibly
+    """
+    IO(
+        () => _with_mask(Unmasked(), action) if _mask_states.get(
+            _threading.get_ident()
+        ) `isinstance` MaskedInterruptible else unIO(action)
+    )
+
+
+def _async_raise(thread_ident: int, exc: BaseException) -> None:
+    """Raises exc in another thread (CPython raises an instance of the class it's given, so the class makes exc itself)."""
+    carrier = type(type(exc).__name__, (type(exc),), {"__new__": (def (cls, *args, **kwargs) => exc)})
+    _ctypes.pythonapi.PyThreadState_SetAsyncExc(_ctypes.c_ulong(thread_ident), _ctypes.py_object(carrier))
+
+
+def _throw_to(thread_ident: int, exc: BaseException) -> None:
+    if thread_ident == _threading.get_ident():
+        raise exc
+    with _mask_lock:
+        if _mask_states.get(thread_ident, Unmasked()) `isinstance` Unmasked:
+            _async_raise(thread_ident, exc)
+        else:
+            _pending.setdefault(thread_ident, []).append(exc)  # NOQA (exceptions waiting for a masked thread)
+
+
+def throwTo(thread: T.Any, exc: BaseException) -> IO =
+    """
+    throwTo :: Exception e => ThreadId -> e -> IO ()
+    -- raises exc in thread (a Control.Concurrent ThreadId or a
+    --  threading.Thread), at once if it's unmasked and when it unmasks if
+    --  it's masked (if several exceptions are thrown to a masked thread, it
+    --  gets the first); throwing to the current thread raises exc directly,
+    --  and throwing to a thread that has finished does nothing
+    """
+    IO(() => _throw_to((thread.thread if thread `hasattr` "thread" else thread).ident, exc) or ())
+
+
 def assert_(cond: bool, x: T.Any) -> T.Any:
     """
     assert :: Bool -> a -> a
@@ -200,6 +414,14 @@ __all__ = [
     "ArithException",
     "ArrayException",
     "AssertionFailed",
+    "StackOverflow",
+    "HeapOverflow",
+    "UserInterrupt",
+    "AsyncException",
+    "ThreadKilled",
+    "displayException",
+    "Handler",
+    "catches",
     "ErrorCall",
     "IOError",
     "ioError",
@@ -218,5 +440,16 @@ __all__ = [
     "bracketOnError",
     "finally_",
     "onException",
+    "MaskingState",
+    "Unmasked",
+    "MaskedInterruptible",
+    "MaskedUninterruptible",
+    "mask",
+    "mask_",
+    "uninterruptibleMask",
+    "uninterruptibleMask_",
+    "getMaskingState",
+    "interruptible",
+    "throwTo",
     "assert_",
 ]

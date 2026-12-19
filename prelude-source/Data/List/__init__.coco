@@ -660,6 +660,12 @@ def unzipN(tuples: T.Tuple[T.Any, ...]$[], n: int) -> T.Tuple[T.List[T.Any], ...
         items = list(tuples)
 
 
+unzip4 = unzipN$(?, 4)
+unzip5 = unzipN$(?, 5)
+unzip6 = unzipN$(?, 6)
+unzip7 = unzipN$(?, 7)
+
+
 # Functions on strings:
 
 
@@ -932,6 +938,10 @@ __all__ = [
     "zipWithN",
     "unzip",
     "unzip3",
+    "unzip4",
+    "unzip5",
+    "unzip6",
+    "unzip7",
     "unzipN",
     "lines",
     "words",

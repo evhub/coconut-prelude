@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2bd02faa
+# __coconut_hash__ = 0xf2c68a0d
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../../prelude-source/Control/Concurrent/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -93,102 +93,171 @@ import time as _time  #8 (line in Coconut source)
 
 from prelude.base.io import IO  #10 (line in Coconut source)
 from prelude.base.io import unIO  #10 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import MVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import newMVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import newEmptyMVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import takeMVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import putMVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import readMVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import modifyMVar_  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import modifyMVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import tryTakeMVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import tryPutMVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Concurrent.Chan import Chan  # NOQA (re-exported)  #23 (line in Coconut source)
-from prelude.Control.Concurrent.Chan import newChan  # NOQA (re-exported)  #23 (line in Coconut source)
-from prelude.Control.Concurrent.Chan import writeChan  # NOQA (re-exported)  #23 (line in Coconut source)
-from prelude.Control.Concurrent.Chan import readChan  # NOQA (re-exported)  #23 (line in Coconut source)
-from prelude.Control.Concurrent.Chan import getChanContents  # NOQA (re-exported)  #23 (line in Coconut source)
-from prelude.Control.Concurrent.Chan import writeList2Chan  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.base.classes import bind  #11 (line in Coconut source)
+from prelude.Control.Exception import ThreadKilled  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Control.Exception import Unmasked  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Control.Exception import MaskingState  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Control.Exception import getMaskingState  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Control.Exception import mask  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Control.Exception import try_  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Control.Exception import throwTo  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Control.Exception import _with_mask  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Control.Exception import _interruptible_point  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import MVar  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import newMVar  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import newEmptyMVar  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import takeMVar  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import putMVar  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import readMVar  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import modifyMVar_  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import modifyMVar  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import tryTakeMVar  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import tryPutMVar  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.Control.Concurrent.Chan import Chan  # NOQA (re-exported)  #35 (line in Coconut source)
+from prelude.Control.Concurrent.Chan import newChan  # NOQA (re-exported)  #35 (line in Coconut source)
+from prelude.Control.Concurrent.Chan import writeChan  # NOQA (re-exported)  #35 (line in Coconut source)
+from prelude.Control.Concurrent.Chan import readChan  # NOQA (re-exported)  #35 (line in Coconut source)
+from prelude.Control.Concurrent.Chan import getChanContents  # NOQA (re-exported)  #35 (line in Coconut source)
+from prelude.Control.Concurrent.Chan import writeList2Chan  # NOQA (re-exported)  #35 (line in Coconut source)
 
 
-class ThreadId():  #26 (line in Coconut source)
+class ThreadId():  #38 (line in Coconut source)
     """
     data ThreadId
-    """  #29 (line in Coconut source)
-    __slots__ = ("thread",)  #30 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    __slots__ = ("thread",)  #42 (line in Coconut source)
 
-    def __init__(self, thread: _threading.Thread) -> None:  #32 (line in Coconut source)
-        self.thread = thread  # NOQA (initialization)  #33 (line in Coconut source)
-
-
-    def __eq__(self, other: object) -> bool:  #35 (line in Coconut source)
-        return (isinstance)(other, ThreadId) and self.thread is other.thread  # type: ignore  #36 (line in Coconut source)
+    def __init__(self, thread: _threading.Thread) -> None:  #44 (line in Coconut source)
+        self.thread = thread  # NOQA (initialization)  #45 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #38 (line in Coconut source)
-        return hash(self.thread)  #38 (line in Coconut source)
+    def __eq__(self, other: object) -> bool:  #47 (line in Coconut source)
+        return (isinstance)(other, ThreadId) and self.thread is other.thread  # type: ignore  #48 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #40 (line in Coconut source)
-        return "ThreadId " + str(self.thread.ident)  #40 (line in Coconut source)
+    def __hash__(self) -> int:  #50 (line in Coconut source)
+        return hash(self.thread)  #50 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #52 (line in Coconut source)
+        return "ThreadId " + str(self.thread.ident)  #52 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #40 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #52 (line in Coconut source)
 
-@_coconut_tco  #43 (line in Coconut source)
-def _fork(action: T.Any) -> ThreadId:  #43 (line in Coconut source)
-    thread = _threading.Thread(target=lambda: unIO(action), daemon=True)  #44 (line in Coconut source)
-    thread.start()  #45 (line in Coconut source)
-    return _coconut_tail_call(ThreadId, thread)  #46 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fork)  #43 (line in Coconut source)
+def _run_forked(state: MaskingState, action: T.Any) -> None:  #55 (line in Coconut source)
+    try:  #56 (line in Coconut source)
+        _with_mask(state, action)  #57 (line in Coconut source)
+    except ThreadKilled:  #58 (line in Coconut source)
+        pass  #59 (line in Coconut source)
 
 
-@_coconut_tco  #49 (line in Coconut source)
-def forkIO(action: T.Any) -> IO:  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_forked)  #55 (line in Coconut source)
+
+
+@_coconut_tco  #62 (line in Coconut source)
+def _fork(action: T.Any) -> ThreadId:  #62 (line in Coconut source)
+    thread = _threading.Thread(target=_coconut_partial(_run_forked, unIO(getMaskingState), action), daemon=True)  #63 (line in Coconut source)
+    thread.start()  #64 (line in Coconut source)
+    return _coconut_tail_call(ThreadId, thread)  #65 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fork)  #62 (line in Coconut source)
+
+
+@_coconut_tco  #68 (line in Coconut source)
+def forkIO(action: T.Any) -> IO:  #68 (line in Coconut source)
     """
     forkIO :: IO () -> IO ThreadId
-    -- runs action in a new (daemon) thread
-    """  #53 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _fork(action))  #54 (line in Coconut source)
+    -- runs action in a new (daemon) thread, which starts with this thread's
+    --  masking state; a thread that's killed (with killThread) ends quietly
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: _fork(action))  #74 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forkIO)  #68 (line in Coconut source)
+
+
+@_coconut_tco  #77 (line in Coconut source)
+def forkFinally(action: T.Any, finalizer: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #77 (line in Coconut source)
+    """
+    forkFinally :: IO a -> (Either SomeException a -> IO ()) -> IO ThreadId
+    -- forks action, then runs finalizer on its result or the exception that
+    --  ended it (even ThreadKilled)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call(mask, lambda restore: forkIO((bind)(try_(restore(action), BaseException), finalizer)))  #83 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forkFinally)  #77 (line in Coconut source)
+
+
+@_coconut_tco  #86 (line in Coconut source)
+def forkIOWithUnmask(body: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], IO]], T.Any]) -> IO:  #86 (line in Coconut source)
+    """
+    forkIOWithUnmask :: ((forall a . IO a -> IO a) -> IO ()) -> IO ThreadId
+    -- forks body, passing it a function that runs an action unmasked
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call(forkIO, body(lambda action: IO(lambda: _with_mask(Unmasked(), action))))  #91 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forkIOWithUnmask)  #86 (line in Coconut source)
+
+
+@_coconut_tco  #94 (line in Coconut source)
+def killThread(tid: ThreadId) -> IO:  #94 (line in Coconut source)
+    """
+    killThread :: ThreadId -> IO ()
+    -- throws ThreadKilled to the thread
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call(throwTo, tid, ThreadKilled())  #99 (line in Coconut source)
 
 
 #: myThreadId :: IO ThreadId
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forkIO)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(killThread)  #94 (line in Coconut source)
 
 
-myThreadId: IO = IO(lambda: ThreadId(_threading.current_thread()))  #58 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #58 (line in Coconut source)
+myThreadId: IO = IO(lambda: ThreadId(_threading.current_thread()))  #103 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #103 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def threadDelay(microseconds: int) -> IO:  #61 (line in Coconut source)
+def _sleep_until(deadline: float) -> None:  #106 (line in Coconut source)
+    """Sleeps in short steps, so that an exception thrown to the thread arrives promptly."""  #107 (line in Coconut source)
+    for left in (takewhile)(_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ()), (deadline - _time.monotonic() for _ in count())):  #108 (line in Coconut source)
+        _interruptible_point()  #109 (line in Coconut source)
+        _time.sleep(min(left, 0.01))  #110 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sleep_until)  #106 (line in Coconut source)
+
+
+@_coconut_tco  #113 (line in Coconut source)
+def threadDelay(microseconds: int) -> IO:  #113 (line in Coconut source)
     """
     threadDelay :: Int -> IO ()
-    """  #64 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _time.sleep(microseconds / 10**6) or ())  #65 (line in Coconut source)
+    -- interruptible by throwTo and killThread (even inside mask), as in GHC
+    """  #117 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: _sleep_until(_time.monotonic() + microseconds / 10**6) or ())  #118 (line in Coconut source)
 
 
 #: yield :: IO ()
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadDelay)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadDelay)  #113 (line in Coconut source)
 
 
-yield_: IO = IO(lambda: _time.sleep(0) or ())  #69 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #69 (line in Coconut source)
+yield_: IO = IO(lambda: _time.sleep(0) or ())  #122 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #122 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def waitThread(tid: ThreadId) -> IO:  #72 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def waitThread(tid: ThreadId) -> IO:  #125 (line in Coconut source)
     """
     waitThread :: ThreadId -> IO ()
     -- waits for a thread to finish (not in Haskell, where you'd use an MVar)
-    """  #76 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: tid.thread.join() or ())  #77 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: tid.thread.join() or ())  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitThread)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitThread)  #125 (line in Coconut source)
 
 
-__all__ = ["ThreadId", "forkIO", "myThreadId", "threadDelay", "yield_", "waitThread", "MVar", "newMVar", "newEmptyMVar", "takeMVar", "putMVar", "readMVar", "modifyMVar_", "modifyMVar", "tryTakeMVar", "tryPutMVar", "Chan", "newChan", "writeChan", "readChan", "getChanContents", "writeList2Chan"]  #80 (line in Coconut source)
+__all__ = ["ThreadId", "forkIO", "forkFinally", "forkIOWithUnmask", "killThread", "throwTo", "myThreadId", "threadDelay", "yield_", "waitThread", "MVar", "newMVar", "newEmptyMVar", "takeMVar", "putMVar", "readMVar", "modifyMVar_", "modifyMVar", "tryTakeMVar", "tryPutMVar", "Chan", "newChan", "writeChan", "readChan", "getChanContents", "writeList2Chan"]  #133 (line in Coconut source)

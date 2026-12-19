@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc73fffb7
+# __coconut_hash__ = 0x114845e3
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/base/foldable.coco by the Coconut compiler; edit that file rather than this one.
@@ -226,451 +226,454 @@ def foldMap(func: _coconut.typing.Callable[[_coconut_typevar_A_6], T.Any], xs: _
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMap)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #100 (line in Coconut source)
-def fold(xs: T.Any) -> T.Any:  #100 (line in Coconut source)
+foldMap_ = foldMap  # foldMap' (evaluation is already strict)  #100 (line in Coconut source)
+
+
+@_coconut_tco  #103 (line in Coconut source)
+def fold(xs: T.Any) -> T.Any:  #103 (line in Coconut source)
     """
     import Data.Foldable
     fold :: (Foldable t, Monoid m) => t m -> m
-    """  #104 (line in Coconut source)
-    return _coconut_tail_call(foldMap, ident, xs)  #105 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call(foldMap, ident, xs)  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #103 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
-def null(xs: T.Any) -> bool:  #108 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
+def null(xs: T.Any) -> bool:  #111 (line in Coconut source)
     """
     null :: Foldable t => t a -> Bool
-    """  #111 (line in Coconut source)
-    items = toList(xs)  #112 (line in Coconut source)
-    if (isinstance)(items, _Sized):  #113 (line in Coconut source)
-        return len(items) == 0  #114 (line in Coconut source)
-    return _coconut_tail_call(((_coconut.operator.is_)), _sentinel, (_coconut_complex_partial(next, {1: _sentinel}, 2, ()))((iter)(items)))  #115 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    items = toList(xs)  #115 (line in Coconut source)
+    if (isinstance)(items, _Sized):  #116 (line in Coconut source)
+        return len(items) == 0  #117 (line in Coconut source)
+    return _coconut_tail_call(((_coconut.operator.is_)), _sentinel, (_coconut_complex_partial(next, {1: _sentinel}, 2, ()))((iter)(items)))  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #111 (line in Coconut source)
 
 
-_sentinel = object()  #123 (line in Coconut source)
+_sentinel = object()  #126 (line in Coconut source)
 
 
-@_coconut_tco  #126 (line in Coconut source)
-def length(xs: T.Any) -> int:  #126 (line in Coconut source)
+@_coconut_tco  #129 (line in Coconut source)
+def length(xs: T.Any) -> int:  #129 (line in Coconut source)
     """
     length :: Foldable t => t a -> Int
-    """  #129 (line in Coconut source)
-    items = toList(xs)  #130 (line in Coconut source)
-    if (isinstance)(items, _Sized):  #131 (line in Coconut source)
-        return len(items)  #132 (line in Coconut source)
-    return _coconut_tail_call((_builtin_sum), (map)(const(1), items))  #133 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    items = toList(xs)  #133 (line in Coconut source)
+    if (isinstance)(items, _Sized):  #134 (line in Coconut source)
+        return len(items)  #135 (line in Coconut source)
+    return _coconut_tail_call((_builtin_sum), (map)(const(1), items))  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #129 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #140 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #143 (line in Coconut source)
 
-def elem(x: _coconut_typevar_A_7, xs: _coconut.typing.Iterable[_coconut_typevar_A_7]) -> bool:  #140 (line in Coconut source)
+def elem(x: _coconut_typevar_A_7, xs: _coconut.typing.Iterable[_coconut_typevar_A_7]) -> bool:  #143 (line in Coconut source)
     """
     elem :: (Foldable t, Eq a) => a -> t a -> Bool
-    """  #143 (line in Coconut source)
-    return x in toList(xs)  #144 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return x in toList(xs)  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(elem)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(elem)  #143 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #147 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #150 (line in Coconut source)
 
-def notElem(x: _coconut_typevar_A_8, xs: _coconut.typing.Iterable[_coconut_typevar_A_8]) -> bool:  #147 (line in Coconut source)
+def notElem(x: _coconut_typevar_A_8, xs: _coconut.typing.Iterable[_coconut_typevar_A_8]) -> bool:  #150 (line in Coconut source)
     """
     notElem :: (Foldable t, Eq a) => a -> t a -> Bool
-    """  #150 (line in Coconut source)
-    return x not in toList(xs)  #151 (line in Coconut source)
+    """  #153 (line in Coconut source)
+    return x not in toList(xs)  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(notElem)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(notElem)  #150 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #154 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #157 (line in Coconut source)
 
-@_coconut_tco  #154 (line in Coconut source)
-def maximum(xs: _coconut.typing.Iterable[_coconut_typevar_A_9]) -> _coconut_typevar_A_9:  #154 (line in Coconut source)
+@_coconut_tco  #157 (line in Coconut source)
+def maximum(xs: _coconut.typing.Iterable[_coconut_typevar_A_9]) -> _coconut_typevar_A_9:  #157 (line in Coconut source)
     """
     maximum :: (Foldable t, Ord a) => t a -> a
-    """  #157 (line in Coconut source)
-    return _coconut_tail_call(_builtin_max, toList(xs))  #158 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    return _coconut_tail_call(_builtin_max, toList(xs))  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximum)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximum)  #157 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #161 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #164 (line in Coconut source)
 
-@_coconut_tco  #161 (line in Coconut source)
-def minimum(xs: _coconut.typing.Iterable[_coconut_typevar_A_10]) -> _coconut_typevar_A_10:  #161 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def minimum(xs: _coconut.typing.Iterable[_coconut_typevar_A_10]) -> _coconut_typevar_A_10:  #164 (line in Coconut source)
     """
     minimum :: (Foldable t, Ord a) => t a -> a
-    """  #164 (line in Coconut source)
-    return _coconut_tail_call(_builtin_min, toList(xs))  #165 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call(_builtin_min, toList(xs))  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimum)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimum)  #164 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #168 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #171 (line in Coconut source)
 
-@_coconut_tco  #168 (line in Coconut source)
-def maximumBy(cmp: _coconut.typing.Callable[[_coconut_typevar_A_11, _coconut_typevar_A_11], Ordering], xs: _coconut.typing.Iterable[_coconut_typevar_A_11]) -> _coconut_typevar_A_11:  #168 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
+def maximumBy(cmp: _coconut.typing.Callable[[_coconut_typevar_A_11, _coconut_typevar_A_11], Ordering], xs: _coconut.typing.Iterable[_coconut_typevar_A_11]) -> _coconut_typevar_A_11:  #171 (line in Coconut source)
     """
     maximumBy :: Foldable t => (a -> a -> Ordering) -> t a -> a
     -- returns the last of the largest elements, as in Haskell
-    """  #172 (line in Coconut source)
-    return _coconut_tail_call(foldl1, lambda x, y: x if cmp(x, y) == gt else y, xs)  #173 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return _coconut_tail_call(foldl1, lambda x, y: x if cmp(x, y) == gt else y, xs)  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumBy)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumBy)  #171 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #176 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #179 (line in Coconut source)
 
-@_coconut_tco  #176 (line in Coconut source)
-def minimumBy(cmp: _coconut.typing.Callable[[_coconut_typevar_A_12, _coconut_typevar_A_12], Ordering], xs: _coconut.typing.Iterable[_coconut_typevar_A_12]) -> _coconut_typevar_A_12:  #176 (line in Coconut source)
+@_coconut_tco  #179 (line in Coconut source)
+def minimumBy(cmp: _coconut.typing.Callable[[_coconut_typevar_A_12, _coconut_typevar_A_12], Ordering], xs: _coconut.typing.Iterable[_coconut_typevar_A_12]) -> _coconut_typevar_A_12:  #179 (line in Coconut source)
     """
     minimumBy :: Foldable t => (a -> a -> Ordering) -> t a -> a
     -- returns the first of the smallest elements, as in Haskell
-    """  #180 (line in Coconut source)
-    return _coconut_tail_call(foldl1, lambda x, y: y if cmp(x, y) == gt else x, xs)  #181 (line in Coconut source)
+    """  #183 (line in Coconut source)
+    return _coconut_tail_call(foldl1, lambda x, y: y if cmp(x, y) == gt else x, xs)  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumBy)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumBy)  #179 (line in Coconut source)
 
 
-_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #184 (line in Coconut source)
+_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #187 (line in Coconut source)
 
-@_coconut_tco  #184 (line in Coconut source)
-def sum(xs: _coconut.typing.Iterable[_coconut_typevar_N_0]) -> _coconut_typevar_N_0:  #184 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def sum(xs: _coconut.typing.Iterable[_coconut_typevar_N_0]) -> _coconut_typevar_N_0:  #187 (line in Coconut source)
     """
     sum :: (Foldable t, Num a) => t a -> a
-    """  #187 (line in Coconut source)
-    return _coconut_tail_call(_builtin_sum, toList(xs))  #188 (line in Coconut source)
+    """  #190 (line in Coconut source)
+    return _coconut_tail_call(_builtin_sum, toList(xs))  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #184 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #187 (line in Coconut source)
 
 
-_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #191 (line in Coconut source)
+_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #194 (line in Coconut source)
 
-def product(xs: _coconut.typing.Iterable[_coconut_typevar_N_1]) -> _coconut_typevar_N_1:  #191 (line in Coconut source)
+def product(xs: _coconut.typing.Iterable[_coconut_typevar_N_1]) -> _coconut_typevar_N_1:  #194 (line in Coconut source)
     """
     product :: (Foldable t, Num a) => t a -> a
-    """  #194 (line in Coconut source)
-    return reduce((_coconut.operator.mul), toList(xs), 1)  # type: ignore  #195 (line in Coconut source)
+    """  #197 (line in Coconut source)
+    return reduce((_coconut.operator.mul), toList(xs), 1)  # type: ignore  #198 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(product)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(product)  #194 (line in Coconut source)
 
 
-@_coconut_tco  #198 (line in Coconut source)
-def and_(xs: _coconut.typing.Iterable[bool]) -> bool:  #198 (line in Coconut source)
+@_coconut_tco  #201 (line in Coconut source)
+def and_(xs: _coconut.typing.Iterable[bool]) -> bool:  #201 (line in Coconut source)
     """
     and_ :: Foldable t => t Bool -> Bool
     and_ = and
-    """  #202 (line in Coconut source)
-    return _coconut_tail_call(_builtin_all, toList(xs))  #203 (line in Coconut source)
+    """  #205 (line in Coconut source)
+    return _coconut_tail_call(_builtin_all, toList(xs))  #206 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(and_)  #198 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(and_)  #201 (line in Coconut source)
 
 
-@_coconut_tco  #206 (line in Coconut source)
-def or_(xs: _coconut.typing.Iterable[bool]) -> bool:  #206 (line in Coconut source)
+@_coconut_tco  #209 (line in Coconut source)
+def or_(xs: _coconut.typing.Iterable[bool]) -> bool:  #209 (line in Coconut source)
     """
     or_ :: Foldable t => t Bool -> Bool
     or_ = or
-    """  #210 (line in Coconut source)
-    return _coconut_tail_call(_builtin_any, toList(xs))  #211 (line in Coconut source)
+    """  #213 (line in Coconut source)
+    return _coconut_tail_call(_builtin_any, toList(xs))  #214 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(or_)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(or_)  #209 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #214 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #217 (line in Coconut source)
 
-@_coconut_tco  #214 (line in Coconut source)
-def any(pred: _coconut.typing.Callable[[_coconut_typevar_A_13], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_13]) -> bool:  #214 (line in Coconut source)
+@_coconut_tco  #217 (line in Coconut source)
+def any(pred: _coconut.typing.Callable[[_coconut_typevar_A_13], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_13]) -> bool:  #217 (line in Coconut source)
     """
     any :: Foldable t => (a -> Bool) -> t a -> Bool
-    """  #217 (line in Coconut source)
-    return _coconut_tail_call((_builtin_any), (map)(pred, toList(xs)))  #218 (line in Coconut source)
+    """  #220 (line in Coconut source)
+    return _coconut_tail_call((_builtin_any), (map)(pred, toList(xs)))  #221 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #217 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #225 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #228 (line in Coconut source)
 
-@_coconut_tco  #225 (line in Coconut source)
-def all(pred: _coconut.typing.Callable[[_coconut_typevar_A_14], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_14]) -> bool:  #225 (line in Coconut source)
+@_coconut_tco  #228 (line in Coconut source)
+def all(pred: _coconut.typing.Callable[[_coconut_typevar_A_14], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_14]) -> bool:  #228 (line in Coconut source)
     """
     all :: Foldable t => (a -> Bool) -> t a -> Bool
-    """  #228 (line in Coconut source)
-    return _coconut_tail_call((_builtin_all), (map)(pred, toList(xs)))  #229 (line in Coconut source)
+    """  #231 (line in Coconut source)
+    return _coconut_tail_call((_builtin_all), (map)(pred, toList(xs)))  #232 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #225 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #228 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #236 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #239 (line in Coconut source)
 
-def concat(xss: _coconut.typing.Iterable[_coconut.typing.Iterable[_coconut_typevar_A_15]]) -> _coconut.typing.Iterable[_coconut_typevar_A_15]:  #236 (line in Coconut source)
+def concat(xss: _coconut.typing.Iterable[_coconut.typing.Iterable[_coconut_typevar_A_15]]) -> _coconut.typing.Iterable[_coconut_typevar_A_15]:  #239 (line in Coconut source)
     """
     concat :: Foldable t => t [a] -> [a]
     -- the result is a lazy iterator
-    """  #240 (line in Coconut source)
-    return ((flatten)((map)(toList, toList(xss))))  #241 (line in Coconut source)
+    """  #243 (line in Coconut source)
+    return ((flatten)((map)(toList, toList(xss))))  #244 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(concat)  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(concat)  #239 (line in Coconut source)
 
 
-_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #248 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #248 (line in Coconut source)
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #251 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #251 (line in Coconut source)
 
-def concatMap(func: _coconut.typing.Callable[[_coconut_typevar_A_16], _coconut.typing.Iterable[_coconut_typevar_B_2]], xs: _coconut.typing.Iterable[_coconut_typevar_A_16]) -> _coconut.typing.Iterable[_coconut_typevar_B_2]:  #248 (line in Coconut source)
+def concatMap(func: _coconut.typing.Callable[[_coconut_typevar_A_16], _coconut.typing.Iterable[_coconut_typevar_B_2]], xs: _coconut.typing.Iterable[_coconut_typevar_A_16]) -> _coconut.typing.Iterable[_coconut_typevar_B_2]:  #251 (line in Coconut source)
     """
     concatMap :: Foldable t => (a -> [b]) -> t a -> [b]
     -- the result is a lazy iterator
-    """  #252 (line in Coconut source)
-    return ((flatten)((map)(_coconut_base_compose(func, (toList, 0, False)), toList(xs))))  #253 (line in Coconut source)
+    """  #255 (line in Coconut source)
+    return ((flatten)((map)(_coconut_base_compose(func, (toList, 0, False)), toList(xs))))  #256 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMap)  #248 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMap)  #251 (line in Coconut source)
 
 
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #260 (line in Coconut source)
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #263 (line in Coconut source)
 
-@_coconut_tco  #260 (line in Coconut source)
-def find(pred: _coconut.typing.Callable[[_coconut_typevar_A_17], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_17]) -> Maybe[_coconut_typevar_A_17]:  #260 (line in Coconut source)
+@_coconut_tco  #263 (line in Coconut source)
+def find(pred: _coconut.typing.Callable[[_coconut_typevar_A_17], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_17]) -> Maybe[_coconut_typevar_A_17]:  #263 (line in Coconut source)
     """
     import Data.Foldable
     find :: Foldable t => (a -> Bool) -> t a -> Maybe a
-    """  #264 (line in Coconut source)
-    return _coconut_tail_call((_coconut_complex_partial(next, {1: nothing}, 2, ())), (map)(Just, (filter)(pred, toList(xs))))  # type: ignore  #265 (line in Coconut source)
+    """  #267 (line in Coconut source)
+    return _coconut_tail_call((_coconut_complex_partial(next, {1: nothing}, 2, ())), (map)(Just, (filter)(pred, toList(xs))))  # type: ignore  #268 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(find)  #260 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(find)  #263 (line in Coconut source)
 
 
-@_coconut_tco  #268 (line in Coconut source)
-def traverse_(func: T.Any, xs: T.Any) -> T.Any:  #268 (line in Coconut source)
+@_coconut_tco  #271 (line in Coconut source)
+def traverse_(func: T.Any, xs: T.Any) -> T.Any:  #271 (line in Coconut source)
     """
     traverse_ :: (Foldable t, Applicative f) => (a -> f b) -> t a -> f ()
-    """  #271 (line in Coconut source)
-    return _coconut_tail_call(foldr, lambda x, acc: seqAr(func(x), acc), pure(()), xs)  #272 (line in Coconut source)
+    """  #274 (line in Coconut source)
+    return _coconut_tail_call(foldr, lambda x, acc: seqAr(func(x), acc), pure(()), xs)  #275 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverse_)  #268 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverse_)  #271 (line in Coconut source)
 
 
-@_coconut_tco  #275 (line in Coconut source)
-def for_(xs: T.Any, func: T.Any) -> T.Any:  #275 (line in Coconut source)
+@_coconut_tco  #278 (line in Coconut source)
+def for_(xs: T.Any, func: T.Any) -> T.Any:  #278 (line in Coconut source)
     """
     import Data.Foldable
     for_ :: (Foldable t, Applicative f) => t a -> (a -> f b) -> f ()
-    """  #279 (line in Coconut source)
-    return _coconut_tail_call(traverse_, func, xs)  #280 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    return _coconut_tail_call(traverse_, func, xs)  #283 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(for_)  #275 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(for_)  #278 (line in Coconut source)
 
 
-@_coconut_tco  #283 (line in Coconut source)
-def mapM_(func: T.Any, xs: T.Any) -> T.Any:  #283 (line in Coconut source)
+@_coconut_tco  #286 (line in Coconut source)
+def mapM_(func: T.Any, xs: T.Any) -> T.Any:  #286 (line in Coconut source)
     """
     mapM_ :: (Foldable t, Monad m) => (a -> m b) -> t a -> m ()
-    """  #286 (line in Coconut source)
-    return _coconut_tail_call(foldr, lambda x, acc: (seqM)(func(x), acc), pure(()), xs)  #287 (line in Coconut source)
+    """  #289 (line in Coconut source)
+    return _coconut_tail_call(foldr, lambda x, acc: (seqM)(func(x), acc), pure(()), xs)  #290 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapM_)  #283 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapM_)  #286 (line in Coconut source)
 
 
-@_coconut_tco  #290 (line in Coconut source)
-def forM_(xs: T.Any, func: T.Any) -> T.Any:  #290 (line in Coconut source)
+@_coconut_tco  #293 (line in Coconut source)
+def forM_(xs: T.Any, func: T.Any) -> T.Any:  #293 (line in Coconut source)
     """
     import Control.Monad
     forM_ :: (Foldable t, Monad m) => t a -> (a -> m b) -> m ()
-    """  #294 (line in Coconut source)
-    return _coconut_tail_call(mapM_, func, xs)  #295 (line in Coconut source)
+    """  #297 (line in Coconut source)
+    return _coconut_tail_call(mapM_, func, xs)  #298 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forM_)  #290 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forM_)  #293 (line in Coconut source)
 
 
-@_coconut_tco  #298 (line in Coconut source)
-def sequenceA_(xs: T.Any) -> T.Any:  #298 (line in Coconut source)
+@_coconut_tco  #301 (line in Coconut source)
+def sequenceA_(xs: T.Any) -> T.Any:  #301 (line in Coconut source)
     """
     sequenceA_ :: (Foldable t, Applicative f) => t (f a) -> f ()
-    """  #301 (line in Coconut source)
-    return _coconut_tail_call(traverse_, ident, xs)  #302 (line in Coconut source)
+    """  #304 (line in Coconut source)
+    return _coconut_tail_call(traverse_, ident, xs)  #305 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequenceA_)  #298 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequenceA_)  #301 (line in Coconut source)
 
 
-@_coconut_tco  #305 (line in Coconut source)
-def sequence_(xs: T.Any) -> T.Any:  #305 (line in Coconut source)
+@_coconut_tco  #308 (line in Coconut source)
+def sequence_(xs: T.Any) -> T.Any:  #308 (line in Coconut source)
     """
     sequence_ :: (Foldable t, Monad m) => t (m a) -> m ()
-    """  #308 (line in Coconut source)
-    return _coconut_tail_call(mapM_, ident, xs)  #309 (line in Coconut source)
+    """  #311 (line in Coconut source)
+    return _coconut_tail_call(mapM_, ident, xs)  #312 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequence_)  #305 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequence_)  #308 (line in Coconut source)
 
 
-@_coconut_tco  #312 (line in Coconut source)
-def asum(xs: T.Any) -> T.Any:  #312 (line in Coconut source)
+@_coconut_tco  #315 (line in Coconut source)
+def asum(xs: T.Any) -> T.Any:  #315 (line in Coconut source)
     """
     import Data.Foldable
     asum :: (Foldable t, Alternative f) => t (f a) -> f a
-    """  #316 (line in Coconut source)
-    return _coconut_tail_call(foldr, alt, empty, xs)  #317 (line in Coconut source)
+    """  #319 (line in Coconut source)
+    return _coconut_tail_call(foldr, alt, empty, xs)  #320 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asum)  #312 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asum)  #315 (line in Coconut source)
 
 
-msum = asum  #320 (line in Coconut source)
+msum = asum  #323 (line in Coconut source)
 
 
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #323 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #323 (line in Coconut source)
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #326 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #326 (line in Coconut source)
 
-@_coconut_tco  #323 (line in Coconut source)
-def foldrM(func: _coconut.typing.Callable[[_coconut_typevar_A_18, _coconut_typevar_B_3], T.Any], init: _coconut_typevar_B_3, xs: _coconut.typing.Iterable[_coconut_typevar_A_18]) -> T.Any:  #323 (line in Coconut source)
+@_coconut_tco  #326 (line in Coconut source)
+def foldrM(func: _coconut.typing.Callable[[_coconut_typevar_A_18, _coconut_typevar_B_3], T.Any], init: _coconut_typevar_B_3, xs: _coconut.typing.Iterable[_coconut_typevar_A_18]) -> T.Any:  #326 (line in Coconut source)
     """
     import Data.Foldable
     foldrM :: (Foldable t, Monad m) => (a -> b -> m b) -> b -> t a -> m b
-    """  #327 (line in Coconut source)
-    return _coconut_tail_call(foldl(lambda k, x: (lambda acc: (bind)(func(x, acc), k)), (lambda acc: pure(acc)), xs), init)  #328 (line in Coconut source)
+    """  #330 (line in Coconut source)
+    return _coconut_tail_call(foldl(lambda k, x: (lambda acc: (bind)(func(x, acc), k)), (lambda acc: pure(acc)), xs), init)  #331 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrM)  #323 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrM)  #326 (line in Coconut source)
 
 
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #331 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #331 (line in Coconut source)
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #334 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #334 (line in Coconut source)
 
-@_coconut_tco  #331 (line in Coconut source)
-def foldlM(func: _coconut.typing.Callable[[_coconut_typevar_B_4, _coconut_typevar_A_19], T.Any], init: _coconut_typevar_B_4, xs: _coconut.typing.Iterable[_coconut_typevar_A_19]) -> T.Any:  #331 (line in Coconut source)
+@_coconut_tco  #334 (line in Coconut source)
+def foldlM(func: _coconut.typing.Callable[[_coconut_typevar_B_4, _coconut_typevar_A_19], T.Any], init: _coconut_typevar_B_4, xs: _coconut.typing.Iterable[_coconut_typevar_A_19]) -> T.Any:  #334 (line in Coconut source)
     """
     import Data.Foldable
     foldlM :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m b
-    """  #335 (line in Coconut source)
-    return _coconut_tail_call(foldr(lambda x, k: (lambda acc: (bind)(func(acc, x), k)), (lambda acc: pure(acc)), xs), init)  #336 (line in Coconut source)
+    """  #338 (line in Coconut source)
+    return _coconut_tail_call(foldr(lambda x, k: (lambda acc: (bind)(func(acc, x), k)), (lambda acc: pure(acc)), xs), init)  #339 (line in Coconut source)
 
 
 # Traversable:
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlM)  #331 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlM)  #334 (line in Coconut source)
 
 
-_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #341 (line in Coconut source)
-if TYPE_CHECKING:  #341 (line in Coconut source)
-    Traversable: _coconut.typing.TypeAlias = '_coconut.typing.Iterable[_coconut_typevar_A_20]'  #341 (line in Coconut source)
-else:  #341 (line in Coconut source)
-    Traversable = _coconut_type_alias('Traversable', '_coconut.typing.Iterable[_coconut_typevar_A_20]', _coconut.globals(), None, None, (_coconut_typevar_A_20,))  #341 (line in Coconut source)
+_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #344 (line in Coconut source)
+if TYPE_CHECKING:  #344 (line in Coconut source)
+    Traversable: _coconut.typing.TypeAlias = '_coconut.typing.Iterable[_coconut_typevar_A_20]'  #344 (line in Coconut source)
+else:  #344 (line in Coconut source)
+    Traversable = _coconut_type_alias('Traversable', '_coconut.typing.Iterable[_coconut_typevar_A_20]', _coconut.globals(), None, None, (_coconut_typevar_A_20,))  #344 (line in Coconut source)
 
 
 
-def _snoc(xs: T.Tuple[T.Any, ...], x: T.Any) -> T.Tuple[T.Any, ...]:  #344 (line in Coconut source)
-    return xs + (x,)  #345 (line in Coconut source)
+def _snoc(xs: T.Tuple[T.Any, ...], x: T.Any) -> T.Tuple[T.Any, ...]:  #347 (line in Coconut source)
+    return xs + (x,)  #348 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_snoc)  #344 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_snoc)  #347 (line in Coconut source)
 
 
-@_coconut_tco  #348 (line in Coconut source)
-def traverse(func: T.Any, xs: T.Any) -> T.Any:  #348 (line in Coconut source)
+@_coconut_tco  #351 (line in Coconut source)
+def traverse(func: T.Any, xs: T.Any) -> T.Any:  #351 (line in Coconut source)
     """
     traverse :: (Traversable t, Applicative f) => (a -> f b) -> t a -> f (t b)
     -- traverse is overridden by the __traverse__ method; by default, it
     --  traverses sequences (and the values of mappings), rebuilding the
     --  same type of container
-    """  #354 (line in Coconut source)
-    if (hasattr)(xs, "__traverse__"):  #355 (line in Coconut source)
-        return _coconut_tail_call(xs.__traverse__, func)  #356 (line in Coconut source)
-    if (isinstance)(xs, _Mapping):  #357 (line in Coconut source)
-        keys = (tuple)(xs.keys())  #358 (line in Coconut source)
-        return (fmap)(lambda vals: rebuild(xs, zip(keys, vals)), traverse(func, (tuple)(xs.values())))  #359 (line in Coconut source)
-    return ((fmap)(_coconut_partial(rebuild, xs), reduce(lambda acc, x: liftA2(_snoc, acc, func(x)), toList(xs), pure(()))))  #360 (line in Coconut source)
+    """  #357 (line in Coconut source)
+    if (hasattr)(xs, "__traverse__"):  #358 (line in Coconut source)
+        return _coconut_tail_call(xs.__traverse__, func)  #359 (line in Coconut source)
+    if (isinstance)(xs, _Mapping):  #360 (line in Coconut source)
+        keys = (tuple)(xs.keys())  #361 (line in Coconut source)
+        return (fmap)(lambda vals: rebuild(xs, zip(keys, vals)), traverse(func, (tuple)(xs.values())))  #362 (line in Coconut source)
+    return ((fmap)(_coconut_partial(rebuild, xs), reduce(lambda acc, x: liftA2(_snoc, acc, func(x)), toList(xs), pure(()))))  #363 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverse)  #348 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverse)  #351 (line in Coconut source)
 
 
-@_coconut_tco  #366 (line in Coconut source)
-def sequenceA(xs: T.Any) -> T.Any:  #366 (line in Coconut source)
+@_coconut_tco  #369 (line in Coconut source)
+def sequenceA(xs: T.Any) -> T.Any:  #369 (line in Coconut source)
     """
     sequenceA :: (Traversable t, Applicative f) => t (f a) -> f (t a)
-    """  #369 (line in Coconut source)
-    return _coconut_tail_call(traverse, ident, xs)  #370 (line in Coconut source)
+    """  #372 (line in Coconut source)
+    return _coconut_tail_call(traverse, ident, xs)  #373 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequenceA)  #366 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequenceA)  #369 (line in Coconut source)
 
 
-mapM = traverse  #373 (line in Coconut source)
-sequence = sequenceA  #374 (line in Coconut source)
+mapM = traverse  #376 (line in Coconut source)
+sequence = sequenceA  #377 (line in Coconut source)
 
 
-@_coconut_tco  #377 (line in Coconut source)
-def forM(xs: T.Any, func: T.Any) -> T.Any:  #377 (line in Coconut source)
+@_coconut_tco  #380 (line in Coconut source)
+def forM(xs: T.Any, func: T.Any) -> T.Any:  #380 (line in Coconut source)
     """
     import Control.Monad
     forM :: (Traversable t, Monad m) => t a -> (a -> m b) -> m (t b)
-    """  #381 (line in Coconut source)
-    return _coconut_tail_call(traverse, func, xs)  #382 (line in Coconut source)
+    """  #384 (line in Coconut source)
+    return _coconut_tail_call(traverse, func, xs)  #385 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forM)  #377 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forM)  #380 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #385 (line in Coconut source)
-_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #385 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #385 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #388 (line in Coconut source)
+_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #388 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #388 (line in Coconut source)
 
-def mapAccumL(func: _coconut.typing.Callable[[_coconut_typevar_S_0, _coconut_typevar_A_21], (_coconut.typing.Tuple[_coconut_typevar_S_0, _coconut_typevar_B_5])], init: _coconut_typevar_S_0, xs: _coconut.typing.Iterable[_coconut_typevar_A_21]) -> (_coconut.typing.Tuple[_coconut_typevar_S_0, _coconut.typing.Sequence[_coconut_typevar_B_5]]):  #385 (line in Coconut source)
+def mapAccumL(func: _coconut.typing.Callable[[_coconut_typevar_S_0, _coconut_typevar_A_21], (_coconut.typing.Tuple[_coconut_typevar_S_0, _coconut_typevar_B_5])], init: _coconut_typevar_S_0, xs: _coconut.typing.Iterable[_coconut_typevar_A_21]) -> (_coconut.typing.Tuple[_coconut_typevar_S_0, _coconut.typing.Sequence[_coconut_typevar_B_5]]):  #388 (line in Coconut source)
     """
     import Data.Traversable
     mapAccumL :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
-    """  #389 (line in Coconut source)
-    steps: T.List[T.Any] = (list)(scan(lambda acc_y, x: func(acc_y[0], x), toList(xs), (init, None)))  #390 (line in Coconut source)
-    return (steps[-1][0], (list)((map)(_coconut.operator.itemgetter((1)), steps[1:])))  #391 (line in Coconut source)
+    """  #392 (line in Coconut source)
+    steps: T.List[T.Any] = (list)(scan(lambda acc_y, x: func(acc_y[0], x), toList(xs), (init, None)))  #393 (line in Coconut source)
+    return (steps[-1][0], (list)((map)(_coconut.operator.itemgetter((1)), steps[1:])))  #394 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumL)  #385 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumL)  #388 (line in Coconut source)
 
 
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #394 (line in Coconut source)
-_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #394 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #394 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #397 (line in Coconut source)
+_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #397 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #397 (line in Coconut source)
 
-def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_S_1, _coconut_typevar_A_22], (_coconut.typing.Tuple[_coconut_typevar_S_1, _coconut_typevar_B_6])], init: _coconut_typevar_S_1, xs: _coconut.typing.Iterable[_coconut_typevar_A_22]) -> (_coconut.typing.Tuple[_coconut_typevar_S_1, _coconut.typing.Sequence[_coconut_typevar_B_6]]):  #394 (line in Coconut source)
+def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_S_1, _coconut_typevar_A_22], (_coconut.typing.Tuple[_coconut_typevar_S_1, _coconut_typevar_B_6])], init: _coconut_typevar_S_1, xs: _coconut.typing.Iterable[_coconut_typevar_A_22]) -> (_coconut.typing.Tuple[_coconut_typevar_S_1, _coconut.typing.Sequence[_coconut_typevar_B_6]]):  #397 (line in Coconut source)
     """
     import Data.Traversable
     mapAccumR :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
-    """  #398 (line in Coconut source)
-    _coconut_where_acc_0, _coconut_where_ys_0 = mapAccumL(func, init, reversed(_list(xs)))  #400 (line in Coconut source)
+    """  #401 (line in Coconut source)
+    _coconut_where_acc_0, _coconut_where_ys_0 = mapAccumL(func, init, reversed(_list(xs)))  #403 (line in Coconut source)
 
 
-    return (_coconut_where_acc_0, _coconut_where_ys_0[::-1])  #399 (line in Coconut source)
+    return (_coconut_where_acc_0, _coconut_where_ys_0[::-1])  #402 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumR)  #394 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumR)  #397 (line in Coconut source)
 
 
-__all__ = ["Foldable", "toList", "foldr", "foldl", "foldr_", "foldl_", "foldr1", "foldl1", "foldMap", "fold", "null", "length", "elem", "notElem", "maximum", "minimum", "maximumBy", "minimumBy", "sum", "product", "and_", "or_", "any", "all", "concat", "concatMap", "find", "traverse_", "for_", "mapM_", "forM_", "sequenceA_", "sequence_", "asum", "msum", "foldrM", "foldlM", "Traversable", "traverse", "sequenceA", "mapM", "sequence", "forM", "mapAccumL", "mapAccumR"]  #403 (line in Coconut source)
+__all__ = ["Foldable", "toList", "foldr", "foldl", "foldr_", "foldl_", "foldMap_", "foldr1", "foldl1", "foldMap", "fold", "null", "length", "elem", "notElem", "maximum", "minimum", "maximumBy", "minimumBy", "sum", "product", "and_", "or_", "any", "all", "concat", "concatMap", "find", "traverse_", "for_", "mapM_", "forM_", "sequenceA_", "sequence_", "asum", "msum", "foldrM", "foldlM", "Traversable", "traverse", "sequenceA", "mapM", "sequence", "forM", "mapAccumL", "mapAccumR"]  #406 (line in Coconut source)

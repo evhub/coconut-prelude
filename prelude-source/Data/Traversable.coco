@@ -9,6 +9,7 @@ etc.); the result is rebuilt with the same type as the input.
 
 import typing as T
 
+from prelude.base.classes import \fmap
 from prelude.base.foldable import (
     Traversable,
     traverse,
@@ -30,6 +31,44 @@ def forA(xs: T.Any, func: T.Any -> T.Any) -> T.Any =
     traverse(func, xs)
 
 
+def mapAccumM(func: (T.Any, T.Any) -> T.Any, init: T.Any, xs: T.Any) -> T.Any =
+    """
+    mapAccumM :: (Monad m, Traversable t) => (s -> a -> m (s, b)) -> s -> t a -> m (s, t b)
+    -- as in base: a traversal in StateT s m
+    """
+    from prelude.Control.Monad.Trans.State import StateT, runStateT
+    (
+        traverse(x => StateT(s => func(s, x) |> fmap$(def ((s2, y)) => (y, s2))), xs)
+        |> runStateT$(?, init)
+        |> fmap$(def ((ys, s)) => (s, ys))
+    )
+
+
+def forAccumM(init: T.Any, xs: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any =
+    """
+    forAccumM :: (Monad m, Traversable t) => s -> t a -> (s -> a -> m (s, b)) -> m (s, t b)
+    """
+    mapAccumM(func, init, xs)
+
+
+def fmapDefault(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    fmapDefault :: Traversable t => (a -> b) -> t a -> t b
+    -- fmap defined from traverse, in the Identity applicative
+    """
+    from prelude.Data.Functor.Identity import Identity
+    traverse(func ..> Identity, xs).runIdentity
+
+
+def foldMapDefault(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    foldMapDefault :: (Traversable t, Monoid m) => (a -> m) -> t a -> m
+    -- foldMap defined from traverse, in the Const applicative
+    """
+    from prelude.Data.Functor.Const import Const
+    traverse(func ..> Const, xs).getConst
+
+
 __all__ = [
     "Traversable",
     "traverse",
@@ -40,4 +79,8 @@ __all__ = [
     "mapAccumL",
     "mapAccumR",
     "forA",
+    "mapAccumM",
+    "forAccumM",
+    "fmapDefault",
+    "foldMapDefault",
 ]

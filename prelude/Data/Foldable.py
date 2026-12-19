@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd1ac9619
+# __coconut_hash__ = 0x20dee8b2
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/Data/Foldable.coco by the Coconut compiler; edit that file rather than this one.
@@ -94,6 +94,7 @@ from prelude.base.foldable import foldl_  # NOQA (re-exported)  #10 (line in Coc
 from prelude.base.foldable import foldr1  # NOQA (re-exported)  #10 (line in Coconut source)
 from prelude.base.foldable import foldl1  # NOQA (re-exported)  #10 (line in Coconut source)
 from prelude.base.foldable import foldMap  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.base.foldable import foldMap_  # NOQA (re-exported)  #10 (line in Coconut source)
 from prelude.base.foldable import fold  # NOQA (re-exported)  #10 (line in Coconut source)
 from prelude.base.foldable import null  # NOQA (re-exported)  #10 (line in Coconut source)
 from prelude.base.foldable import length  # NOQA (re-exported)  #10 (line in Coconut source)
@@ -124,4 +125,4 @@ from prelude.base.foldable import foldrM  # NOQA (re-exported)  #10 (line in Coc
 from prelude.base.foldable import foldlM  # NOQA (re-exported)  #10 (line in Coconut source)
 
 
-__all__ = ["Foldable", "toList", "foldr", "foldl", "foldr_", "foldl_", "foldr1", "foldl1", "foldMap", "fold", "null", "length", "elem", "notElem", "maximum", "minimum", "maximumBy", "minimumBy", "sum", "product", "and_", "or_", "any", "all", "concat", "concatMap", "find", "traverse_", "for_", "mapM_", "forM_", "sequenceA_", "sequence_", "asum", "msum", "foldrM", "foldlM"]  #51 (line in Coconut source)
+__all__ = ["Foldable", "toList", "foldr", "foldl", "foldr_", "foldl_", "foldr1", "foldl1", "foldMap", "foldMap_", "fold", "null", "length", "elem", "notElem", "maximum", "minimum", "maximumBy", "minimumBy", "sum", "product", "and_", "or_", "any", "all", "concat", "concatMap", "find", "traverse_", "for_", "mapM_", "forM_", "sequenceA_", "sequence_", "asum", "msum", "foldrM", "foldlM"]  #52 (line in Coconut source)

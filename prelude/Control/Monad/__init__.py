@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9ba253e8
+# __coconut_hash__ = 0x2f65ca93
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../../prelude-source/Control/Monad/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -285,15 +285,26 @@ def liftM4(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any, T.Any], T.Any], 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM4)  #143 (line in Coconut source)
 
 
-def strictFmap(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #150 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def liftM5(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any, T.Any, T.Any], T.Any], m1: T.Any, m2: T.Any, m3: T.Any, m4: T.Any, m5: T.Any,) -> T.Any:  #150 (line in Coconut source)
+    """
+    liftM5 :: Monad m => (a1 -> a2 -> a3 -> a4 -> a5 -> r) -> m a1 -> m a2 -> m a3 -> m a4 -> m a5 -> m r
+    """  #160 (line in Coconut source)
+    return _coconut_tail_call((bind), m1, (lambda x1: liftM4(lambda x2, x3, x4, x5: func(x1, x2, x3, x4, x5), m2, m3, m4, m5)))  #161 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM5)  #150 (line in Coconut source)
+
+
+def strictFmap(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #164 (line in Coconut source)
     """
     (<$!>) :: Monad m => (a -> b) -> m a -> m b
     -- since Python is strict, the same as fmap
-    """  #154 (line in Coconut source)
-    return fmap(func, m)  #155 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    return fmap(func, m)  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(strictFmap)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(strictFmap)  #164 (line in Coconut source)
 
 
-__all__ = ["fmap", "fmapConst", "void", "pure", "return_", "fail", "ap", "bind", "bindFrom", "seqM", "join", "kleisli", "kleisliFrom", "liftM", "liftM2", "liftM3", "liftM4", "mplus", "mzero", "guard", "mapM", "mapM_", "forM", "forM_", "sequence", "sequence_", "msum", "when", "unless", "forever", "replicateM", "replicateM_", "filterM", "foldM", "foldM_", "zipWithM", "zipWithM_", "mapAndUnzipM", "mfilter", "strictFmap"]  #158 (line in Coconut source)
+__all__ = ["fmap", "fmapConst", "void", "pure", "return_", "fail", "ap", "bind", "bindFrom", "seqM", "join", "kleisli", "kleisliFrom", "liftM", "liftM2", "liftM3", "liftM4", "liftM5", "mplus", "mzero", "guard", "mapM", "mapM_", "forM", "forM_", "sequence", "sequence_", "msum", "when", "unless", "forever", "replicateM", "replicateM_", "filterM", "foldM", "foldM_", "zipWithM", "zipWithM_", "mapAndUnzipM", "mfilter", "strictFmap"]  #172 (line in Coconut source)

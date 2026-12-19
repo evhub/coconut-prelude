@@ -1,0 +1,236 @@
+"""Tests for asynchronous exceptions: throwTo, killThread, mask, and the bracket family under them."""
+
+import time
+import typing as T
+
+from prelude import Left, Right, Just, nothing, seqM, bind, \fmap
+from prelude.base.io import IO, unIO
+from prelude.Control.Concurrent import (
+    forkIO,
+    forkFinally,
+    forkIOWithUnmask,
+    killThread,
+    threadDelay,
+    myThreadId,
+)
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Exception import (
+    ThreadKilled,
+    AsyncException,
+    Handler,
+    catches,
+    catch,
+    try_,
+    throwTo,
+    displayException,
+    mask,
+    mask_,
+    uninterruptibleMask_,
+    getMaskingState,
+    interruptible,
+    Unmasked,
+    MaskedInterruptible,
+    MaskedUninterruptible,
+    bracket,
+    bracketOnError,
+    finally_,
+    throwIO,
+)
+
+
+def _record(log: T.List[T.Any], x: T.Any) -> IO =
+    IO(() => log.append(x) or ())  # NOQA (test log)
+
+
+def test_killThread_interrupts_threadDelay() -> None:
+    done = unIO(newEmptyMVar)
+    tid = unIO(forkFinally(threadDelay(10**7), putMVar$(done)))
+    time.sleep(0.05)
+    start = time.monotonic()
+    unIO(killThread(tid))
+    result = unIO(takeMVar(done))
+    assert result `isinstance` Left and result.x `isinstance` ThreadKilled
+    assert time.monotonic() - start < 1
+
+
+def test_forkFinally_result() -> None:
+    done = unIO(newEmptyMVar)
+    unIO(forkFinally(IO(() => 42), putMVar$(done)))
+    assert unIO(takeMVar(done)) == Right(42)
+
+
+def test_mask_defers_until_restore() -> None:
+    log: T.List[T.Any] = []
+    started = unIO(newEmptyMVar)
+    done = unIO(newEmptyMVar)
+    body = restore => (
+        putMVar(started, ())
+        `seqM` _busy(0.2)
+        `seqM` _record(log, "masked part finished")
+        `seqM` restore(threadDelay(10**7))
+        `seqM` _record(log, "not reached")
+    )
+    tid = unIO(forkFinally(mask(body), putMVar$(done)))
+    unIO(takeMVar(started))
+    unIO(killThread(tid))
+    result = unIO(takeMVar(done))
+    assert result `isinstance` Left and result.x `isinstance` ThreadKilled
+    assert log == ["masked part finished"]
+
+
+def _busy(seconds: float) -> IO =
+    """Work that isn't an interruptible operation (an ordinary Python call)."""
+    IO(() => time.sleep(seconds) or ())
+
+
+def _killed_while(masking: IO -> IO, blocking: IO) -> T.List[T.Any]:
+    """Kills a thread blocked in blocking (inside masking), and returns what it logged."""
+    log: T.List[T.Any] = []
+    started = unIO(newEmptyMVar)
+    done = unIO(newEmptyMVar)
+    tid = unIO(
+        forkFinally(masking(putMVar(started, ()) `seqM` blocking `seqM` _record(log, "unblocked")), putMVar$(done))
+    )
+    unIO(takeMVar(started))
+    unIO(killThread(tid))
+    unIO(takeMVar(done))
+    return log
+
+
+def test_blocking_operations_are_interruptible() -> None:
+    # as in GHC, a blocked threadDelay, takeMVar, or atomically gets an
+    # exception thrown to its thread even inside mask, but not inside
+    # uninterruptibleMask
+    from prelude.Control.Concurrent.STM import atomically, retry
+    assert _killed_while(mask_, threadDelay(10**7)) == []
+    assert _killed_while(mask_, newEmptyMVar `bind` takeMVar) == []
+    assert _killed_while(mask_, atomically(retry)) == []
+    assert _killed_while(uninterruptibleMask_, threadDelay(300_000)) == ["unblocked"]
+
+
+def test_bracket_releases_when_killed() -> None:
+    released: T.List[T.Any] = []
+    started = unIO(newEmptyMVar)
+    done = unIO(newEmptyMVar)
+    action = bracket(
+        IO(() => "resource"),
+        _record$(released),
+        _ => putMVar(started, ()) `seqM` threadDelay(10**7),
+    )
+    tid = unIO(forkFinally(action, putMVar$(done)))
+    unIO(takeMVar(started))
+    unIO(killThread(tid))
+    assert unIO(takeMVar(done)) `isinstance` Left
+    assert released == ["resource"]
+
+
+def test_bracket_family_without_exceptions() -> None:
+    log: T.List[T.Any] = []
+    assert unIO(bracket(IO(() => 1), _record$(log), x => IO(() => x + 1))) == 2
+    assert unIO(bracketOnError(IO(() => 1), _record$(log), x => IO(() => x + 1))) == 2
+    assert unIO(finally_(IO(() => 3), _record(log, "finally"))) == 3
+    assert log == [1, "finally"]
+
+
+def test_masking_state() -> None:
+    assert unIO(getMaskingState) == Unmasked()
+    assert unIO(mask_(getMaskingState)) == MaskedInterruptible()
+    assert unIO(uninterruptibleMask_(getMaskingState)) == MaskedUninterruptible()
+    assert unIO(mask(restore => restore(getMaskingState))) == Unmasked()
+    assert unIO(mask_(interruptible(getMaskingState))) == Unmasked()
+    assert unIO(uninterruptibleMask_(mask_(getMaskingState))) == MaskedUninterruptible()
+    assert unIO(getMaskingState) == Unmasked()
+
+
+def test_forked_thread_inherits_mask() -> None:
+    done = unIO(newEmptyMVar)
+    unIO(mask_(forkIO(getMaskingState `bind` putMVar$(done))))
+    assert unIO(takeMVar(done)) == MaskedInterruptible()
+    unmasked = unIO(newEmptyMVar)
+    unIO(mask_(forkIOWithUnmask(unmask => unmask(getMaskingState) `bind` putMVar$(unmasked))))
+    assert unIO(takeMVar(unmasked)) == Unmasked()
+
+
+def test_throwTo_self_and_catching_BaseExceptions() -> None:
+    caught = unIO(catch(myThreadId `bind` throwTo$(?, ThreadKilled()), def (e: ThreadKilled) => IO(() => "caught")))
+    assert caught == "caught"
+    result = unIO(try_(throwIO(KeyboardInterrupt()), KeyboardInterrupt))
+    assert result `isinstance` Left and result.x `isinstance` KeyboardInterrupt
+    assert ThreadKilled() `isinstance` AsyncException and not (ThreadKilled() `isinstance` Exception)
+
+
+def test_catches_and_displayException() -> None:
+    handlers = [
+        Handler(def (e: KeyError) => IO(() => "key")),
+        Handler(def (e: ArithmeticError) => IO(() => "arith")),
+    ]
+    assert unIO(catches(IO(() => 1 // 0), handlers)) == "arith"
+    assert unIO(catches(IO(() => {}[0]), handlers)) == "key"
+    assert unIO(catches(IO(() => 5), handlers)) == 5
+    assert unIO(try_(catches(IO(() => int("x")), handlers))) `isinstance` Left
+    assert displayException(ValueError("bad value")) == "bad value"
+    assert displayException(ThreadKilled()) == "ThreadKilled"
+
+
+def test_timeout_stops_the_action() -> None:
+    from prelude.System.Timeout import timeout
+    log: T.List[T.Any] = []
+    start = time.monotonic()
+    assert unIO(timeout(50_000, threadDelay(10**7) `seqM` _record(log, "not reached"))) == nothing
+    assert time.monotonic() - start < 1 and log == []
+    assert unIO(timeout(10**6, IO(() => 5))) == Just(5)
+    assert unIO(timeout(-1, IO(() => 6))) == Just(6)
+    assert unIO(timeout(0, IO(() => 7))) == nothing
+    assert unIO(timeout(10**6, timeout(50_000, threadDelay(10**6)))) == Just(nothing)
+
+
+def test_async_wait_poll_cancel() -> None:
+    from prelude.Control.Concurrent.Async import async_, wait, waitCatch, poll, cancel, AsyncCancelled
+    a = unIO(async_(threadDelay(100_000) `seqM` IO(() => 42)))
+    assert unIO(poll(a)) == nothing
+    assert unIO(wait(a)) == 42
+    assert unIO(poll(a)) == Just(Right(42))
+    assert unIO(wait(fmap((.+1), a))) == 43
+    failed = unIO(waitCatch(unIO(async_(IO(() => 1 // 0)))))
+    assert failed `isinstance` Left and failed.x `isinstance` ZeroDivisionError
+    c = unIO(async_(threadDelay(10**7)))
+    unIO(cancel(c))
+    assert unIO(waitCatch(c)) == Left(AsyncCancelled())
+
+
+def test_race_and_concurrently_cancel() -> None:
+    from prelude.Control.Concurrent.Async import race, concurrently, withAsync, wait, waitAny, async_
+    log: T.List[T.Any] = []
+    slow = threadDelay(10**7) `seqM` _record(log, "loser finished")
+    assert unIO(race(slow, threadDelay(20_000) `seqM` IO(() => "fast"))) == Right("fast")
+    start = time.monotonic()
+    assert unIO(try_(concurrently(IO(() => 1 // 0), slow))) `isinstance` Left
+    assert time.monotonic() - start < 1
+    time.sleep(0.05)
+    assert log == []
+    assert unIO(concurrently(IO(() => 1), IO(() => 2))) == (1, 2)
+    assert unIO(withAsync(IO(() => 3), wait)) == 3
+    assert unIO(waitAny([unIO(async_(threadDelay(10**6))), unIO(async_(IO(() => "first")))]))[1] == "first"
+
+
+def test_mvar_additions() -> None:
+    from prelude.Control.Concurrent.MVar import (
+        newMVar,
+        swapMVar,
+        withMVar,
+        modifyMVar,
+        modifyMVar_,
+        tryReadMVar,
+        isEmptyMVar,
+        readMVar,
+    )
+    m = unIO(newMVar(1))
+    assert unIO(swapMVar(m, 2)) == 1
+    assert unIO(withMVar(m, x => IO(() => x * 10))) == 20
+    assert unIO(modifyMVar(m, x => IO(() => (x + 1, "result")))) == "result"
+    assert unIO(tryReadMVar(m)) == Just(3)
+    assert unIO(try_(modifyMVar_(m, _ => IO(() => 1 // 0)))) `isinstance` Left
+    assert unIO(readMVar(m)) == 3  # restored after the exception
+    assert not unIO(isEmptyMVar(m))
+    assert unIO(isEmptyMVar(unIO(newEmptyMVar)))
+    assert unIO(tryReadMVar(unIO(newEmptyMVar))) == nothing

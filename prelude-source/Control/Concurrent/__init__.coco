@@ -8,6 +8,18 @@ import threading as _threading
 import time as _time
 
 from prelude.base.io import IO, unIO
+from prelude.base.classes import bind
+from prelude.Control.Exception import (
+    ThreadKilled,
+    Unmasked,
+    MaskingState,
+    getMaskingState,
+    mask,
+    try_,
+    throwTo,
+    _with_mask,
+    _interruptible_point,
+)  # NOQA (re-exported)
 from prelude.Control.Concurrent.MVar import (
     MVar,
     newMVar,
@@ -40,8 +52,15 @@ class ThreadId:
     def __repr__(self) -> str = "ThreadId " + str(self.thread.ident)
 
 
+def _run_forked(state: MaskingState, action: T.Any) -> None:
+    try:
+        _with_mask(state, action)
+    except ThreadKilled:
+        pass
+
+
 def _fork(action: T.Any) -> ThreadId:
-    thread = _threading.Thread(target=() => unIO(action), daemon=True)
+    thread = _threading.Thread(target=_run_forked$(unIO(getMaskingState), action), daemon=True)
     thread.start()
     return ThreadId(thread)
 
@@ -49,20 +68,54 @@ def _fork(action: T.Any) -> ThreadId:
 def forkIO(action: T.Any) -> IO =
     """
     forkIO :: IO () -> IO ThreadId
-    -- runs action in a new (daemon) thread
+    -- runs action in a new (daemon) thread, which starts with this thread's
+    --  masking state; a thread that's killed (with killThread) ends quietly
     """
     IO(() => _fork(action))
+
+
+def forkFinally(action: T.Any, finalizer: T.Any -> T.Any) -> IO =
+    """
+    forkFinally :: IO a -> (Either SomeException a -> IO ()) -> IO ThreadId
+    -- forks action, then runs finalizer on its result or the exception that
+    --  ended it (even ThreadKilled)
+    """
+    mask(restore => forkIO(try_(restore(action), BaseException) `bind` finalizer))
+
+
+def forkIOWithUnmask(body: (T.Any -> IO) -> T.Any) -> IO =
+    """
+    forkIOWithUnmask :: ((forall a . IO a -> IO a) -> IO ()) -> IO ThreadId
+    -- forks body, passing it a function that runs an action unmasked
+    """
+    forkIO(body(action => IO(() => _with_mask(Unmasked(), action))))
+
+
+def killThread(tid: ThreadId) -> IO =
+    """
+    killThread :: ThreadId -> IO ()
+    -- throws ThreadKilled to the thread
+    """
+    throwTo(tid, ThreadKilled())
 
 
 #: myThreadId :: IO ThreadId
 myThreadId: IO = IO(() => ThreadId(_threading.current_thread()))
 
 
+def _sleep_until(deadline: float) -> None:
+    """Sleeps in short steps, so that an exception thrown to the thread arrives promptly."""
+    for left in (deadline - _time.monotonic() for _ in count()) |> takewhile$(.>0):
+        _interruptible_point()
+        _time.sleep(min(left, 0.01))
+
+
 def threadDelay(microseconds: int) -> IO =
     """
     threadDelay :: Int -> IO ()
+    -- interruptible by throwTo and killThread (even inside mask), as in GHC
     """
-    IO(() => _time.sleep(microseconds / 10**6) or ())
+    IO(() => _sleep_until(_time.monotonic() + microseconds / 10**6) or ())
 
 
 #: yield :: IO ()
@@ -80,6 +133,10 @@ def waitThread(tid: ThreadId) -> IO =
 __all__ = [
     "ThreadId",
     "forkIO",
+    "forkFinally",
+    "forkIOWithUnmask",
+    "killThread",
+    "throwTo",
     "myThreadId",
     "threadDelay",
     "yield_",

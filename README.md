@@ -114,7 +114,7 @@ unIO(main)
 | `prelude.Control.Monad.Logic` | Fair backtracking search (the logict package): `Logic` with `interleave`, `>>-` (fair bind), `ifte`, `once`, `lnot`, `msplit`, `observe`/`observeMany`/`observeAll`, and `delay` for recursive searches (stack-safe) |
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
 | `prelude.Control.Monad.ST`, `prelude.Data.STRef` | `runST` and local mutable references |
-| `prelude.Control.Concurrent` (`.MVar`, `.Chan`) | `forkIO`, `threadDelay`, `MVar`s, and `Chan`s on Python threads |
+| `prelude.Control.Concurrent` (`.MVar`, `.Chan`, `.Async`) | `forkIO`, `forkFinally`, `killThread`, `threadDelay`, `MVar`s, and `Chan`s on Python threads, and the async package's `async_`/`wait`/`cancel`/`withAsync`/`race`/`concurrently` (the losers and siblings are cancelled) |
 | `prelude.Control.Concurrent.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `TMVar`, `TQueue` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
 | `prelude.Control.Concurrent.Async` | `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative (on Coconut's `thread_map`) |
 | `prelude.Control.Parallel.Strategies` | `parMap`, `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
@@ -122,7 +122,7 @@ unIO(main)
 | `prelude.Control.Lens` | Van Laarhoven lenses and traversals that compose with Coconut's `..`: `view`/`^.`, `over`/`%~`, `set`/`.~`, `^..`, `^?`, `_1`…`_5`, `ix`, `at`, `traversed`, `both`, `filtered`, `_Just`/`_Left`/`_Right`, `field`, `makeLenses`, … |
 | `prelude.Test.QuickCheck` | Property-based testing: `quickCheck` on functions whose parameter annotations choose the generators, the `Gen` monad (`choose`, `elements`, `frequency`, `listOf`, `sized`, …), `forAll`, `==>`, `===`, `label`/`classify`, modifiers like `Positive`, shrinking to minimal counterexamples, and `assertProperty` for pytest |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
-| `prelude.Control.Exception` | `catch`, `handle`, `try_`, `bracket`, `finally_`, `throwIO`, `evaluate`, … |
+| `prelude.Control.Exception` | `catch`, `handle`, `catches`, `try_`, `bracket`, `finally_`, `throwIO`, `evaluate`, … and asynchronous exceptions as in GHC: `throwTo`, `mask`/`uninterruptibleMask`, interruptible blocking operations |
 | `prelude.Control.Arrow` | `first`, `second`, `***`, `&&&`, `+++`, `\|\|\|` on functions |
 | `prelude.Text.Read`, `.Show`, `.Printf` | `readMaybe`, `readEither`, Haskell-compatible `printf` |
 | `prelude.Text.ParserCombinators.ReadP` | Parallel parser combinators: `munch`, `sepBy`, `chainl1`, `between`, `+++`, `<++`, `manyTill`, … |
@@ -247,5 +247,7 @@ make watch    # recompile on changes
 - `enumFromThen` is infinite for integers, as in Haskell.
 - `reverse` returns a list (or a `str` for `str`s).
 - `show` and `read` now produce and accept Haskell syntax.
+
+Since 0.3.0: asynchronous exceptions (`throwTo`, `killThread`, `mask`, with `bracket` and friends masked as in base), the async package's `Async` handles, a `timeout` that stops the action, and more of `Data.Map`, `Data.Traversable`, `Control.Concurrent.MVar`, and `Control.Exception`.
 
 New in 0.3.0: most of Haskell's `base` (see the modules table above), including `Data.Map`/`Data.Set`, monad transformers, `ReadP`, `Numeric`, `Text.Printf`, `Control.Exception`, and `Control.Concurrent`.

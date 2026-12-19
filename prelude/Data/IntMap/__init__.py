@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9248110f
+# __coconut_hash__ = 0x7cfd5cd6
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../../prelude-source/Data/IntMap/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -99,6 +99,14 @@ from prelude.Data.Map import adjust  # NOQA (re-exported)  #7 (line in Coconut s
 from prelude.Data.Map import adjustWithKey  # NOQA (re-exported)  #7 (line in Coconut source)
 from prelude.Data.Map import update  # NOQA (re-exported)  #7 (line in Coconut source)
 from prelude.Data.Map import alter  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import alterF  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import insertLookupWithKey  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import updateLookupWithKey  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import mapEither  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import mapEitherWithKey  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import mergeWithKey  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import compose  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Map import splitAt  # NOQA (re-exported)  #7 (line in Coconut source)
 from prelude.Data.Map import lookup  # NOQA (re-exported)  #7 (line in Coconut source)
 from prelude.Data.Map import index  # NOQA (re-exported)  #7 (line in Coconut source)
 from prelude.Data.Map import findWithDefault  # NOQA (re-exported)  #7 (line in Coconut source)
@@ -167,8 +175,8 @@ from prelude.Data.Map import minView  # NOQA (re-exported)  #7 (line in Coconut 
 from prelude.Data.Map import maxView  # NOQA (re-exported)  #7 (line in Coconut source)
 
 
-IntMap = Map  #94 (line in Coconut source)
-Key = int  #95 (line in Coconut source)
+IntMap = Map  #102 (line in Coconut source)
+Key = int  #103 (line in Coconut source)
 
 
-__all__ = ["IntMap", "Key", "Map", "empty", "singleton", "fromList", "fromAscList", "fromDistinctAscList", "fromListWith", "fromListWithKey", "fromSet", "insert", "insertWith", "insertWithKey", "delete", "adjust", "adjustWithKey", "update", "alter", "lookup", "index", "findWithDefault", "member", "notMember", "size", "null", "lookupLT", "lookupGT", "lookupLE", "lookupGE", "union", "unionWith", "unionWithKey", "unions", "unionsWith", "difference", "differenceWith", "intersection", "intersectionWith", "withoutKeys", "restrictKeys", "disjoint", "isSubmapOf", "map", "mapWithKey", "mapKeys", "mapKeysWith", "traverseWithKey", "mapAccum", "mapAccumWithKey", "mapMaybe", "mapMaybeWithKey", "foldr", "foldl", "foldrWithKey", "foldlWithKey", "foldMapWithKey", "elems", "keys", "keysSet", "toList", "assocs", "toAscList", "toDescList", "filter", "filterWithKey", "partition", "partitionWithKey", "split", "splitLookup", "lookupIndex", "findIndex", "elemAt", "take", "drop", "lookupMin", "lookupMax", "findMin", "findMax", "deleteMin", "deleteMax", "minViewWithKey", "maxViewWithKey", "minView", "maxView"]  #98 (line in Coconut source)
+__all__ = ["IntMap", "Key", "Map", "empty", "singleton", "fromList", "fromAscList", "fromDistinctAscList", "fromListWith", "fromListWithKey", "fromSet", "insert", "insertWith", "insertWithKey", "delete", "adjust", "adjustWithKey", "update", "alter", "alterF", "insertLookupWithKey", "updateLookupWithKey", "mapEither", "mapEitherWithKey", "mergeWithKey", "compose", "splitAt", "lookup", "index", "findWithDefault", "member", "notMember", "size", "null", "lookupLT", "lookupGT", "lookupLE", "lookupGE", "union", "unionWith", "unionWithKey", "unions", "unionsWith", "difference", "differenceWith", "intersection", "intersectionWith", "withoutKeys", "restrictKeys", "disjoint", "isSubmapOf", "map", "mapWithKey", "mapKeys", "mapKeysWith", "traverseWithKey", "mapAccum", "mapAccumWithKey", "mapMaybe", "mapMaybeWithKey", "foldr", "foldl", "foldrWithKey", "foldlWithKey", "foldMapWithKey", "elems", "keys", "keysSet", "toList", "assocs", "toAscList", "toDescList", "filter", "filterWithKey", "partition", "partitionWithKey", "split", "splitLookup", "lookupIndex", "findIndex", "elemAt", "take", "drop", "lookupMin", "lookupMax", "findMin", "findMax", "deleteMin", "deleteMax", "minViewWithKey", "maxViewWithKey", "minView", "maxView"]  #106 (line in Coconut source)

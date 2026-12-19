@@ -1,0 +1,392 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x984f191c
+
+# Compiled with Coconut version 3.3.1-post_dev10
+# This file was compiled from ../../prelude-source/tests/test_async_exceptions.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""Tests for asynchronous exceptions: throwTo, killThread, mask, and the bracket family under them."""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+import time  #3 (line in Coconut source)
+if TYPE_CHECKING:  #4 (line in Coconut source)
+    import typing as T  #4 (line in Coconut source)
+else:  #4 (line in Coconut source)
+    try:  #4 (line in Coconut source)
+        T = _coconut.typing  #4 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #4 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #4 (line in Coconut source)
+
+from prelude import Left  #6 (line in Coconut source)
+from prelude import Right  #6 (line in Coconut source)
+from prelude import Just  #6 (line in Coconut source)
+from prelude import nothing  #6 (line in Coconut source)
+from prelude import seqM  #6 (line in Coconut source)
+from prelude import bind  #6 (line in Coconut source)
+from prelude import fmap  #6 (line in Coconut source)
+from prelude.base.io import IO  #7 (line in Coconut source)
+from prelude.base.io import unIO  #7 (line in Coconut source)
+from prelude.Control.Concurrent import forkIO  #8 (line in Coconut source)
+from prelude.Control.Concurrent import forkFinally  #8 (line in Coconut source)
+from prelude.Control.Concurrent import forkIOWithUnmask  #8 (line in Coconut source)
+from prelude.Control.Concurrent import killThread  #8 (line in Coconut source)
+from prelude.Control.Concurrent import threadDelay  #8 (line in Coconut source)
+from prelude.Control.Concurrent import myThreadId  #8 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import newEmptyMVar  #16 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import putMVar  #16 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import takeMVar  #16 (line in Coconut source)
+from prelude.Control.Exception import ThreadKilled  #17 (line in Coconut source)
+from prelude.Control.Exception import AsyncException  #17 (line in Coconut source)
+from prelude.Control.Exception import Handler  #17 (line in Coconut source)
+from prelude.Control.Exception import catches  #17 (line in Coconut source)
+from prelude.Control.Exception import catch  #17 (line in Coconut source)
+from prelude.Control.Exception import try_  #17 (line in Coconut source)
+from prelude.Control.Exception import throwTo  #17 (line in Coconut source)
+from prelude.Control.Exception import displayException  #17 (line in Coconut source)
+from prelude.Control.Exception import mask  #17 (line in Coconut source)
+from prelude.Control.Exception import mask_  #17 (line in Coconut source)
+from prelude.Control.Exception import uninterruptibleMask_  #17 (line in Coconut source)
+from prelude.Control.Exception import getMaskingState  #17 (line in Coconut source)
+from prelude.Control.Exception import interruptible  #17 (line in Coconut source)
+from prelude.Control.Exception import Unmasked  #17 (line in Coconut source)
+from prelude.Control.Exception import MaskedInterruptible  #17 (line in Coconut source)
+from prelude.Control.Exception import MaskedUninterruptible  #17 (line in Coconut source)
+from prelude.Control.Exception import bracket  #17 (line in Coconut source)
+from prelude.Control.Exception import bracketOnError  #17 (line in Coconut source)
+from prelude.Control.Exception import finally_  #17 (line in Coconut source)
+from prelude.Control.Exception import throwIO  #17 (line in Coconut source)
+
+
+@_coconut_tco  #41 (line in Coconut source)
+def _record(log: T.List[T.Any], x: T.Any) -> IO:  #41 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: log.append(x) or ())  # NOQA (test log)  #42 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_record)  #41 (line in Coconut source)
+
+
+def test_killThread_interrupts_threadDelay() -> None:  #45 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #46 (line in Coconut source)
+    tid = unIO(forkFinally(threadDelay(10**7), _coconut_partial(putMVar, done)))  #47 (line in Coconut source)
+    time.sleep(0.05)  #48 (line in Coconut source)
+    start = time.monotonic()  #49 (line in Coconut source)
+    unIO(killThread(tid))  #50 (line in Coconut source)
+    result = unIO(takeMVar(done))  #51 (line in Coconut source)
+    assert (isinstance)(result, Left) and (isinstance)(result.x, ThreadKilled)  #52 (line in Coconut source)
+    assert time.monotonic() - start < 1  #53 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_killThread_interrupts_threadDelay)  #45 (line in Coconut source)
+
+
+def test_forkFinally_result() -> None:  #56 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #57 (line in Coconut source)
+    unIO(forkFinally(IO(lambda: 42), _coconut_partial(putMVar, done)))  #58 (line in Coconut source)
+    assert unIO(takeMVar(done)) == Right(42)  #59 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_forkFinally_result)  #56 (line in Coconut source)
+
+
+def test_mask_defers_until_restore() -> None:  #62 (line in Coconut source)
+    log: T.List[T.Any] = []  #63 (line in Coconut source)
+    started = unIO(newEmptyMVar)  #64 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #65 (line in Coconut source)
+    body = lambda restore: ((seqM)((seqM)((seqM)((seqM)(putMVar(started, ()), _busy(0.2)), _record(log, "masked part finished")), restore(threadDelay(10**7))), _record(log, "not reached")))  #66 (line in Coconut source)
+    tid = unIO(forkFinally(mask(body), _coconut_partial(putMVar, done)))  #73 (line in Coconut source)
+    unIO(takeMVar(started))  #74 (line in Coconut source)
+    unIO(killThread(tid))  #75 (line in Coconut source)
+    result = unIO(takeMVar(done))  #76 (line in Coconut source)
+    assert (isinstance)(result, Left) and (isinstance)(result.x, ThreadKilled)  #77 (line in Coconut source)
+    assert log == ["masked part finished",]  #78 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mask_defers_until_restore)  #62 (line in Coconut source)
+
+
+@_coconut_tco  #81 (line in Coconut source)
+def _busy(seconds: float) -> IO:  #81 (line in Coconut source)
+    """Work that isn't an interruptible operation (an ordinary Python call)."""  #82 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: time.sleep(seconds) or ())  #83 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_busy)  #81 (line in Coconut source)
+
+
+def _killed_while(masking: _coconut.typing.Callable[[IO], IO], blocking: IO) -> T.List[T.Any]:  #86 (line in Coconut source)
+    """Kills a thread blocked in blocking (inside masking), and returns what it logged."""  #87 (line in Coconut source)
+    log: T.List[T.Any] = []  #88 (line in Coconut source)
+    started = unIO(newEmptyMVar)  #89 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #90 (line in Coconut source)
+    tid = unIO(forkFinally(masking((seqM)((seqM)(putMVar(started, ()), blocking), _record(log, "unblocked"))), _coconut_partial(putMVar, done)))  #91 (line in Coconut source)
+    unIO(takeMVar(started))  #94 (line in Coconut source)
+    unIO(killThread(tid))  #95 (line in Coconut source)
+    unIO(takeMVar(done))  #96 (line in Coconut source)
+    return log  #97 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_killed_while)  #86 (line in Coconut source)
+
+
+def test_blocking_operations_are_interruptible() -> None:  #100 (line in Coconut source)
+# as in GHC, a blocked threadDelay, takeMVar, or atomically gets an
+# exception thrown to its thread even inside mask, but not inside
+# uninterruptibleMask
+    from prelude.Control.Concurrent.STM import atomically  #104 (line in Coconut source)
+    from prelude.Control.Concurrent.STM import retry  #104 (line in Coconut source)
+    assert _killed_while(mask_, threadDelay(10**7)) == []  #105 (line in Coconut source)
+    assert _killed_while(mask_, (bind)(newEmptyMVar, takeMVar)) == []  #106 (line in Coconut source)
+    assert _killed_while(mask_, atomically(retry)) == []  #107 (line in Coconut source)
+    assert _killed_while(uninterruptibleMask_, threadDelay(300000)) == ["unblocked",]  #108 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_blocking_operations_are_interruptible)  #100 (line in Coconut source)
+
+
+def test_bracket_releases_when_killed() -> None:  #111 (line in Coconut source)
+    released: T.List[T.Any] = []  #112 (line in Coconut source)
+    started = unIO(newEmptyMVar)  #113 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #114 (line in Coconut source)
+    action = bracket(IO(lambda: "resource"), _coconut_partial(_record, released), lambda _: (seqM)(putMVar(started, ()), threadDelay(10**7)))  #115 (line in Coconut source)
+    tid = unIO(forkFinally(action, _coconut_partial(putMVar, done)))  #120 (line in Coconut source)
+    unIO(takeMVar(started))  #121 (line in Coconut source)
+    unIO(killThread(tid))  #122 (line in Coconut source)
+    assert (isinstance)(unIO(takeMVar(done)), Left)  #123 (line in Coconut source)
+    assert released == ["resource",]  #124 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bracket_releases_when_killed)  #111 (line in Coconut source)
+
+
+def test_bracket_family_without_exceptions() -> None:  #127 (line in Coconut source)
+    log: T.List[T.Any] = []  #128 (line in Coconut source)
+    assert unIO(bracket(IO(lambda: 1), _coconut_partial(_record, log), lambda x: IO(lambda: x + 1))) == 2  #129 (line in Coconut source)
+    assert unIO(bracketOnError(IO(lambda: 1), _coconut_partial(_record, log), lambda x: IO(lambda: x + 1))) == 2  #130 (line in Coconut source)
+    assert unIO(finally_(IO(lambda: 3), _record(log, "finally"))) == 3  #131 (line in Coconut source)
+    assert log == [1, "finally"]  #132 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bracket_family_without_exceptions)  #127 (line in Coconut source)
+
+
+def test_masking_state() -> None:  #135 (line in Coconut source)
+    assert unIO(getMaskingState) == Unmasked()  #136 (line in Coconut source)
+    assert unIO(mask_(getMaskingState)) == MaskedInterruptible()  #137 (line in Coconut source)
+    assert unIO(uninterruptibleMask_(getMaskingState)) == MaskedUninterruptible()  #138 (line in Coconut source)
+    assert unIO(mask(lambda restore: restore(getMaskingState))) == Unmasked()  #139 (line in Coconut source)
+    assert unIO(mask_(interruptible(getMaskingState))) == Unmasked()  #140 (line in Coconut source)
+    assert unIO(uninterruptibleMask_(mask_(getMaskingState))) == MaskedUninterruptible()  #141 (line in Coconut source)
+    assert unIO(getMaskingState) == Unmasked()  #142 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_masking_state)  #135 (line in Coconut source)
+
+
+def test_forked_thread_inherits_mask() -> None:  #145 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #146 (line in Coconut source)
+    unIO(mask_(forkIO((bind)(getMaskingState, _coconut_partial(putMVar, done)))))  #147 (line in Coconut source)
+    assert unIO(takeMVar(done)) == MaskedInterruptible()  #148 (line in Coconut source)
+    unmasked = unIO(newEmptyMVar)  #149 (line in Coconut source)
+    unIO(mask_(forkIOWithUnmask(lambda unmask: (bind)(unmask(getMaskingState), _coconut_partial(putMVar, unmasked)))))  #150 (line in Coconut source)
+    assert unIO(takeMVar(unmasked)) == Unmasked()  #151 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_forked_thread_inherits_mask)  #145 (line in Coconut source)
+
+
+def test_throwTo_self_and_catching_BaseExceptions() -> None:  #154 (line in Coconut source)
+    @_coconut_tco  #155 (line in Coconut source)
+    def _coconut_lambda_0(e: ThreadKilled):  #155 (line in Coconut source)
+        return _coconut_tail_call(IO, lambda: "caught")  #155 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"ThreadKilled": lambda: ThreadKilled})  #155 (line in Coconut source)
+
+
+
+    caught = unIO(catch((bind)(myThreadId, _coconut_complex_partial(throwTo, {1: ThreadKilled()}, 2, ())), _coconut_lambda_0))  #155 (line in Coconut source)
+    assert caught == "caught", _coconut_assert_msg('caught == "caught"', 'caught', caught)  #156 (line in Coconut source)
+    result = unIO(try_(throwIO(KeyboardInterrupt()), KeyboardInterrupt))  #157 (line in Coconut source)
+    assert (isinstance)(result, Left) and (isinstance)(result.x, KeyboardInterrupt)  #158 (line in Coconut source)
+    assert (isinstance)(ThreadKilled(), AsyncException) and not ((isinstance)(ThreadKilled(), Exception))  #159 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_throwTo_self_and_catching_BaseExceptions)  #154 (line in Coconut source)
+
+
+def test_catches_and_displayException() -> None:  #162 (line in Coconut source)
+    @_coconut_tco  #163 (line in Coconut source)
+    def _coconut_lambda_1(e: KeyError):  #163 (line in Coconut source)
+        return _coconut_tail_call(IO, lambda: "key")  #163 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"KeyError": lambda: KeyError})  #163 (line in Coconut source)
+
+
+
+    @_coconut_tco  #167 (line in Coconut source)
+    def _coconut_lambda_2(e: ArithmeticError):  #167 (line in Coconut source)
+        return _coconut_tail_call(IO, lambda: "arith")  #167 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"ArithmeticError": lambda: ArithmeticError})  #163 (line in Coconut source)
+
+
+
+    handlers = [Handler(_coconut_lambda_1), Handler(_coconut_lambda_2)]  #163 (line in Coconut source)
+    assert unIO(catches(IO(lambda: 1 // 0), handlers)) == "arith"  #167 (line in Coconut source)
+    assert unIO(catches(IO(lambda: {}[0]), handlers)) == "key"  #168 (line in Coconut source)
+    assert unIO(catches(IO(lambda: 5), handlers)) == 5  #169 (line in Coconut source)
+    assert (isinstance)(unIO(try_(catches(IO(lambda: int("x")), handlers))), Left)  #170 (line in Coconut source)
+    assert displayException(ValueError("bad value")) == "bad value"  #171 (line in Coconut source)
+    assert displayException(ThreadKilled()) == "ThreadKilled"  #172 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_catches_and_displayException)  #162 (line in Coconut source)
+
+
+def test_timeout_stops_the_action() -> None:  #175 (line in Coconut source)
+    from prelude.System.Timeout import timeout  #176 (line in Coconut source)
+    log: T.List[T.Any] = []  #177 (line in Coconut source)
+    start = time.monotonic()  #178 (line in Coconut source)
+    assert unIO(timeout(50000, (seqM)(threadDelay(10**7), _record(log, "not reached")))) == nothing  #179 (line in Coconut source)
+    assert time.monotonic() - start < 1 and log == []  #180 (line in Coconut source)
+    assert unIO(timeout(10**6, IO(lambda: 5))) == Just(5)  #181 (line in Coconut source)
+    assert unIO(timeout(-1, IO(lambda: 6))) == Just(6)  #182 (line in Coconut source)
+    assert unIO(timeout(0, IO(lambda: 7))) == nothing  #183 (line in Coconut source)
+    assert unIO(timeout(10**6, timeout(50000, threadDelay(10**6)))) == Just(nothing)  #184 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_timeout_stops_the_action)  #175 (line in Coconut source)
+
+
+def test_async_wait_poll_cancel() -> None:  #187 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import async_  #188 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import wait  #188 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import waitCatch  #188 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import poll  #188 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import cancel  #188 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import AsyncCancelled  #188 (line in Coconut source)
+    a = unIO(async_((seqM)(threadDelay(100000), IO(lambda: 42))))  #189 (line in Coconut source)
+    assert unIO(poll(a)) == nothing  #190 (line in Coconut source)
+    assert unIO(wait(a)) == 42  #191 (line in Coconut source)
+    assert unIO(poll(a)) == Just(Right(42))  #192 (line in Coconut source)
+    assert unIO(wait(fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), a))) == 43  #193 (line in Coconut source)
+    failed = unIO(waitCatch(unIO(async_(IO(lambda: 1 // 0)))))  #194 (line in Coconut source)
+    assert (isinstance)(failed, Left) and (isinstance)(failed.x, ZeroDivisionError)  #195 (line in Coconut source)
+    c = unIO(async_(threadDelay(10**7)))  #196 (line in Coconut source)
+    unIO(cancel(c))  #197 (line in Coconut source)
+    assert unIO(waitCatch(c)) == Left(AsyncCancelled())  #198 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_async_wait_poll_cancel)  #187 (line in Coconut source)
+
+
+def test_race_and_concurrently_cancel() -> None:  #201 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import race  #202 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import concurrently  #202 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import withAsync  #202 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import wait  #202 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import waitAny  #202 (line in Coconut source)
+    from prelude.Control.Concurrent.Async import async_  #202 (line in Coconut source)
+    log: T.List[T.Any] = []  #203 (line in Coconut source)
+    slow = (seqM)(threadDelay(10**7), _record(log, "loser finished"))  #204 (line in Coconut source)
+    assert unIO(race(slow, (seqM)(threadDelay(20000), IO(lambda: "fast")))) == Right("fast")  #205 (line in Coconut source)
+    start = time.monotonic()  #206 (line in Coconut source)
+    assert (isinstance)(unIO(try_(concurrently(IO(lambda: 1 // 0), slow))), Left)  #207 (line in Coconut source)
+    assert time.monotonic() - start < 1  #208 (line in Coconut source)
+    time.sleep(0.05)  #209 (line in Coconut source)
+    assert log == []  #210 (line in Coconut source)
+    assert unIO(concurrently(IO(lambda: 1), IO(lambda: 2))) == (1, 2)  #211 (line in Coconut source)
+    assert unIO(withAsync(IO(lambda: 3), wait)) == 3  #212 (line in Coconut source)
+    assert unIO(waitAny([unIO(async_(threadDelay(10**6))), unIO(async_(IO(lambda: "first")))]))[1] == "first"  #213 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_race_and_concurrently_cancel)  #201 (line in Coconut source)
+
+
+def test_mvar_additions() -> None:  #216 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import newMVar  #217 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import swapMVar  #217 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import withMVar  #217 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import modifyMVar  #217 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import modifyMVar_  #217 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import tryReadMVar  #217 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import isEmptyMVar  #217 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import readMVar  #217 (line in Coconut source)
+    m = unIO(newMVar(1))  #227 (line in Coconut source)
+    assert unIO(swapMVar(m, 2)) == 1  #228 (line in Coconut source)
+    assert unIO(withMVar(m, lambda x: IO(lambda: x * 10))) == 20  #229 (line in Coconut source)
+    assert unIO(modifyMVar(m, lambda x: IO(lambda: (x + 1, "result")))) == "result"  #230 (line in Coconut source)
+    assert unIO(tryReadMVar(m)) == Just(3)  #231 (line in Coconut source)
+    assert (isinstance)(unIO(try_(modifyMVar_(m, lambda _: IO(lambda: 1 // 0)))), Left)  #232 (line in Coconut source)
+    assert unIO(readMVar(m)) == 3  # restored after the exception  #233 (line in Coconut source)
+    assert not unIO(isEmptyMVar(m))  #234 (line in Coconut source)
+    assert unIO(isEmptyMVar(unIO(newEmptyMVar)))  #235 (line in Coconut source)
+    assert unIO(tryReadMVar(unIO(newEmptyMVar))) == nothing  #236 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mvar_additions)  #216 (line in Coconut source)

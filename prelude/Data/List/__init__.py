@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75bf8d0a
+# __coconut_hash__ = 0x622cc8aa
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../../prelude-source/Data/List/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -1121,300 +1121,306 @@ def unzipN(tuples: _coconut.typing.Iterable[T.Tuple[T.Any, ...]], n: int) -> T.T
     _coconut_where_items_9 = list(tuples)  #660 (line in Coconut source)
 
 
-# Functions on strings:
-
-
     return tuple((list(col) for col in zip(*_coconut_where_items_9))) if _coconut_where_items_9 else ([],) * n  #659 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unzipN)  #655 (line in Coconut source)
 
 
-@_coconut_tco  #659 (line in Coconut source)
-def lines(s: str) -> _coconut.typing.Sequence[str]:  #666 (line in Coconut source)
+unzip4 = _coconut_complex_partial(unzipN, {1: 4}, 2, ())  #663 (line in Coconut source)
+unzip5 = _coconut_complex_partial(unzipN, {1: 5}, 2, ())  #664 (line in Coconut source)
+unzip6 = _coconut_complex_partial(unzipN, {1: 6}, 2, ())  #665 (line in Coconut source)
+unzip7 = _coconut_complex_partial(unzipN, {1: 7}, 2, ())  #666 (line in Coconut source)
+
+
+# Functions on strings:
+
+
+@_coconut_tco  #672 (line in Coconut source)
+def lines(s: str) -> _coconut.typing.Sequence[str]:  #672 (line in Coconut source)
     """
     lines :: String -> [String]
-    """  #669 (line in Coconut source)
-    if s.endswith("\n"):  #670 (line in Coconut source)
-        return s.split("\n")[:-1]  #670 (line in Coconut source)
-    if s:  #670 (line in Coconut source)
-        return _coconut_tail_call(s.split, "\n")  #670 (line in Coconut source)
-    return []  #670 (line in Coconut source)
+    """  #675 (line in Coconut source)
+    if s.endswith("\n"):  #676 (line in Coconut source)
+        return s.split("\n")[:-1]  #676 (line in Coconut source)
+    if s:  #676 (line in Coconut source)
+        return _coconut_tail_call(s.split, "\n")  #676 (line in Coconut source)
+    return []  #676 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lines)  #666 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lines)  #672 (line in Coconut source)
 
 
-@_coconut_tco  #673 (line in Coconut source)
-def words(s: str) -> _coconut.typing.Sequence[str]:  #673 (line in Coconut source)
+@_coconut_tco  #679 (line in Coconut source)
+def words(s: str) -> _coconut.typing.Sequence[str]:  #679 (line in Coconut source)
     """
     words :: String -> [String]
-    """  #676 (line in Coconut source)
-    return _coconut_tail_call(s.split)  #677 (line in Coconut source)
+    """  #682 (line in Coconut source)
+    return _coconut_tail_call(s.split)  #683 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(words)  #673 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(words)  #679 (line in Coconut source)
 
 
-@_coconut_tco  #680 (line in Coconut source)
-def unlines(strs: _coconut.typing.Iterable[str]) -> str:  #680 (line in Coconut source)
+@_coconut_tco  #686 (line in Coconut source)
+def unlines(strs: _coconut.typing.Iterable[str]) -> str:  #686 (line in Coconut source)
     """
     unlines :: [String] -> String
-    """  #683 (line in Coconut source)
-    return _coconut_tail_call("".join, (s + "\n" for s in strs))  #684 (line in Coconut source)
+    """  #689 (line in Coconut source)
+    return _coconut_tail_call("".join, (s + "\n" for s in strs))  #690 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlines)  #680 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlines)  #686 (line in Coconut source)
 
 
-@_coconut_tco  #687 (line in Coconut source)
-def unwords(strs: _coconut.typing.Iterable[str]) -> str:  #687 (line in Coconut source)
+@_coconut_tco  #693 (line in Coconut source)
+def unwords(strs: _coconut.typing.Iterable[str]) -> str:  #693 (line in Coconut source)
     """
     unwords :: [String] -> String
-    """  #690 (line in Coconut source)
-    return _coconut_tail_call(" ".join, strs)  #691 (line in Coconut source)
+    """  #696 (line in Coconut source)
+    return _coconut_tail_call(" ".join, strs)  #697 (line in Coconut source)
 
 
 # "Set" operations:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unwords)  #687 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unwords)  #693 (line in Coconut source)
 
 
-_coconut_typevar_A_59 = _coconut.typing.TypeVar("_coconut_typevar_A_59", infer_variance=True)  #697 (line in Coconut source)
+_coconut_typevar_A_59 = _coconut.typing.TypeVar("_coconut_typevar_A_59", infer_variance=True)  #703 (line in Coconut source)
 
-@_coconut_tco  #697 (line in Coconut source)
-def nub(xs: _coconut.typing.Iterable[_coconut_typevar_A_59]) -> _coconut.typing.Iterable[_coconut_typevar_A_59]:  #697 (line in Coconut source)
+@_coconut_tco  #703 (line in Coconut source)
+def nub(xs: _coconut.typing.Iterable[_coconut_typevar_A_59]) -> _coconut.typing.Iterable[_coconut_typevar_A_59]:  #703 (line in Coconut source)
     """
     nub :: Eq a => [a] -> [a]
     -- O(n^2), as in Haskell, since it only requires Eq (see nubOrd for O(n log n))
-    """  #701 (line in Coconut source)
-    return _coconut_tail_call(nubBy, (_coconut.operator.eq), xs)  #702 (line in Coconut source)
+    """  #707 (line in Coconut source)
+    return _coconut_tail_call(nubBy, (_coconut.operator.eq), xs)  #708 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nub)  #697 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nub)  #703 (line in Coconut source)
 
 
-_coconut_typevar_A_60 = _coconut.typing.TypeVar("_coconut_typevar_A_60", infer_variance=True)  #705 (line in Coconut source)
+_coconut_typevar_A_60 = _coconut.typing.TypeVar("_coconut_typevar_A_60", infer_variance=True)  #711 (line in Coconut source)
 
-@_coconut_tco  #705 (line in Coconut source)
-def nubBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_60, _coconut_typevar_A_60], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_60]) -> _coconut.typing.Iterable[_coconut_typevar_A_60]:  #705 (line in Coconut source)
+@_coconut_tco  #711 (line in Coconut source)
+def nubBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_60, _coconut_typevar_A_60], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_60]) -> _coconut.typing.Iterable[_coconut_typevar_A_60]:  #711 (line in Coconut source)
     """
     nubBy :: (a -> a -> Bool) -> [a] -> [a]
-    """  #708 (line in Coconut source)
-    return _coconut_tail_call(_like, xs, reduce(lambda seen, x: seen if _builtins.any((eq_func(y, x) for y in seen)) else seen + (x,), xs, ()))  # type: ignore  #709 (line in Coconut source)
+    """  #714 (line in Coconut source)
+    return _coconut_tail_call(_like, xs, reduce(lambda seen, x: seen if _builtins.any((eq_func(y, x) for y in seen)) else seen + (x,), xs, ()))  # type: ignore  #715 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nubBy)  #705 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nubBy)  #711 (line in Coconut source)
 
 
-_coconut_typevar_A_61 = _coconut.typing.TypeVar("_coconut_typevar_A_61", infer_variance=True)  #712 (line in Coconut source)
+_coconut_typevar_A_61 = _coconut.typing.TypeVar("_coconut_typevar_A_61", infer_variance=True)  #718 (line in Coconut source)
 
-@_coconut_tco  #712 (line in Coconut source)
-def nubOrd(xs: _coconut.typing.Iterable[_coconut_typevar_A_61]) -> _coconut.typing.Iterable[_coconut_typevar_A_61]:  #712 (line in Coconut source)
+@_coconut_tco  #718 (line in Coconut source)
+def nubOrd(xs: _coconut.typing.Iterable[_coconut_typevar_A_61]) -> _coconut.typing.Iterable[_coconut_typevar_A_61]:  #718 (line in Coconut source)
     """
     import Data.Containers.ListUtils
     nubOrd :: Ord a => [a] -> [a]
     -- requires hashable elements
-    """  #717 (line in Coconut source)
-    return _coconut_tail_call(_like, xs, dict.fromkeys(xs))  #718 (line in Coconut source)
+    """  #723 (line in Coconut source)
+    return _coconut_tail_call(_like, xs, dict.fromkeys(xs))  #724 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nubOrd)  #712 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nubOrd)  #718 (line in Coconut source)
 
 
-_coconut_typevar_A_62 = _coconut.typing.TypeVar("_coconut_typevar_A_62", infer_variance=True)  #721 (line in Coconut source)
+_coconut_typevar_A_62 = _coconut.typing.TypeVar("_coconut_typevar_A_62", infer_variance=True)  #727 (line in Coconut source)
 
-@_coconut_tco  #721 (line in Coconut source)
-def delete(x: _coconut_typevar_A_62, xs: _coconut.typing.Iterable[_coconut_typevar_A_62]) -> _coconut.typing.Sequence[_coconut_typevar_A_62]:  #721 (line in Coconut source)
+@_coconut_tco  #727 (line in Coconut source)
+def delete(x: _coconut_typevar_A_62, xs: _coconut.typing.Iterable[_coconut_typevar_A_62]) -> _coconut.typing.Sequence[_coconut_typevar_A_62]:  #727 (line in Coconut source)
     """
     delete :: Eq a => a -> [a] -> [a]
-    """  #724 (line in Coconut source)
-    return _coconut_tail_call(deleteBy, (_coconut.operator.eq), x, xs)  #725 (line in Coconut source)
+    """  #730 (line in Coconut source)
+    return _coconut_tail_call(deleteBy, (_coconut.operator.eq), x, xs)  #731 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #721 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #727 (line in Coconut source)
 
 
-_coconut_typevar_A_63 = _coconut.typing.TypeVar("_coconut_typevar_A_63", infer_variance=True)  #728 (line in Coconut source)
+_coconut_typevar_A_63 = _coconut.typing.TypeVar("_coconut_typevar_A_63", infer_variance=True)  #734 (line in Coconut source)
 
-def deleteBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_63, _coconut_typevar_A_63], bool], x: _coconut_typevar_A_63, xs: _coconut.typing.Iterable[_coconut_typevar_A_63]) -> _coconut.typing.Sequence[_coconut_typevar_A_63]:  #728 (line in Coconut source)
+def deleteBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_63, _coconut_typevar_A_63], bool], x: _coconut_typevar_A_63, xs: _coconut.typing.Iterable[_coconut_typevar_A_63]) -> _coconut.typing.Sequence[_coconut_typevar_A_63]:  #734 (line in Coconut source)
     """
     deleteBy :: (a -> a -> Bool) -> a -> [a] -> [a]
-    """  #731 (line in Coconut source)
-    _coconut_where_items_10 = list(xs)  #733 (line in Coconut source)
-    _coconut_where_i_0: _coconut.typing.Optional[int] = ((_coconut_complex_partial(next, {1: None}, 2, ()))((filter)(lambda j: eq_func(x, _coconut_where_items_10[j]), range(len(_coconut_where_items_10)))))  #734 (line in Coconut source)
+    """  #737 (line in Coconut source)
+    _coconut_where_items_10 = list(xs)  #739 (line in Coconut source)
+    _coconut_where_i_0: _coconut.typing.Optional[int] = ((_coconut_complex_partial(next, {1: None}, 2, ()))((filter)(lambda j: eq_func(x, _coconut_where_items_10[j]), range(len(_coconut_where_items_10)))))  #740 (line in Coconut source)
 
 
-    return _like(xs, _coconut_where_items_10[:_coconut_where_i_0] + _coconut_where_items_10[_coconut_where_i_0 + 1:]) if _coconut_where_i_0 is not None else _like(xs, _coconut_where_items_10)  #732 (line in Coconut source)
+    return _like(xs, _coconut_where_items_10[:_coconut_where_i_0] + _coconut_where_items_10[_coconut_where_i_0 + 1:]) if _coconut_where_i_0 is not None else _like(xs, _coconut_where_items_10)  #738 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteBy)  #728 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteBy)  #734 (line in Coconut source)
 
 
-_coconut_typevar_A_64 = _coconut.typing.TypeVar("_coconut_typevar_A_64", infer_variance=True)  #732 (line in Coconut source)
+_coconut_typevar_A_64 = _coconut.typing.TypeVar("_coconut_typevar_A_64", infer_variance=True)  #738 (line in Coconut source)
 
-@_coconut_tco  #732 (line in Coconut source)
-def difference(xs: _coconut.typing.Iterable[_coconut_typevar_A_64], ys: _coconut.typing.Iterable[_coconut_typevar_A_64]) -> _coconut.typing.Sequence[_coconut_typevar_A_64]:  #741 (line in Coconut source)
+@_coconut_tco  #738 (line in Coconut source)
+def difference(xs: _coconut.typing.Iterable[_coconut_typevar_A_64], ys: _coconut.typing.Iterable[_coconut_typevar_A_64]) -> _coconut.typing.Sequence[_coconut_typevar_A_64]:  #747 (line in Coconut source)
     """
     difference :: Eq a => [a] -> [a] -> [a]
     difference = (\\\\)
-    """  #745 (line in Coconut source)
-    return _coconut_tail_call(deleteFirstsBy, (_coconut.operator.eq), xs, ys)  #746 (line in Coconut source)
+    """  #751 (line in Coconut source)
+    return _coconut_tail_call(deleteFirstsBy, (_coconut.operator.eq), xs, ys)  #752 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(difference)  #741 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(difference)  #747 (line in Coconut source)
 
 
-_coconut_typevar_A_65 = _coconut.typing.TypeVar("_coconut_typevar_A_65", infer_variance=True)  #749 (line in Coconut source)
+_coconut_typevar_A_65 = _coconut.typing.TypeVar("_coconut_typevar_A_65", infer_variance=True)  #755 (line in Coconut source)
 
-@_coconut_tco  #749 (line in Coconut source)
-def deleteFirstsBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_65, _coconut_typevar_A_65], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_65], ys: _coconut.typing.Iterable[_coconut_typevar_A_65]) -> _coconut.typing.Sequence[_coconut_typevar_A_65]:  #749 (line in Coconut source)
+@_coconut_tco  #755 (line in Coconut source)
+def deleteFirstsBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_65, _coconut_typevar_A_65], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_65], ys: _coconut.typing.Iterable[_coconut_typevar_A_65]) -> _coconut.typing.Sequence[_coconut_typevar_A_65]:  #755 (line in Coconut source)
     """
     deleteFirstsBy :: (a -> a -> Bool) -> [a] -> [a] -> [a]
-    """  #752 (line in Coconut source)
-    return _coconut_tail_call(foldl, lambda acc, y: deleteBy(eq_func, y, acc), _like(xs, xs), ys)  #753 (line in Coconut source)
+    """  #758 (line in Coconut source)
+    return _coconut_tail_call(foldl, lambda acc, y: deleteBy(eq_func, y, acc), _like(xs, xs), ys)  #759 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFirstsBy)  #749 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFirstsBy)  #755 (line in Coconut source)
 
 
-_coconut_typevar_A_66 = _coconut.typing.TypeVar("_coconut_typevar_A_66", infer_variance=True)  #756 (line in Coconut source)
+_coconut_typevar_A_66 = _coconut.typing.TypeVar("_coconut_typevar_A_66", infer_variance=True)  #762 (line in Coconut source)
 
-@_coconut_tco  #756 (line in Coconut source)
-def union(xs: _coconut.typing.Iterable[_coconut_typevar_A_66], ys: _coconut.typing.Iterable[_coconut_typevar_A_66]) -> _coconut.typing.Sequence[_coconut_typevar_A_66]:  #756 (line in Coconut source)
+@_coconut_tco  #762 (line in Coconut source)
+def union(xs: _coconut.typing.Iterable[_coconut_typevar_A_66], ys: _coconut.typing.Iterable[_coconut_typevar_A_66]) -> _coconut.typing.Sequence[_coconut_typevar_A_66]:  #762 (line in Coconut source)
     """
     union :: Eq a => [a] -> [a] -> [a]
-    """  #759 (line in Coconut source)
-    return _coconut_tail_call(unionBy, (_coconut.operator.eq), xs, ys)  #760 (line in Coconut source)
+    """  #765 (line in Coconut source)
+    return _coconut_tail_call(unionBy, (_coconut.operator.eq), xs, ys)  #766 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #756 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #762 (line in Coconut source)
 
 
-_coconut_typevar_A_67 = _coconut.typing.TypeVar("_coconut_typevar_A_67", infer_variance=True)  #763 (line in Coconut source)
+_coconut_typevar_A_67 = _coconut.typing.TypeVar("_coconut_typevar_A_67", infer_variance=True)  #769 (line in Coconut source)
 
-def unionBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_67, _coconut_typevar_A_67], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_67], ys: _coconut.typing.Iterable[_coconut_typevar_A_67]) -> _coconut.typing.Sequence[_coconut_typevar_A_67]:  #763 (line in Coconut source)
+def unionBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_67, _coconut_typevar_A_67], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_67], ys: _coconut.typing.Iterable[_coconut_typevar_A_67]) -> _coconut.typing.Sequence[_coconut_typevar_A_67]:  #769 (line in Coconut source)
     """
     unionBy :: (a -> a -> Bool) -> [a] -> [a] -> [a]
-    """  #766 (line in Coconut source)
-    _coconut_where_items_11 = list(xs)  #768 (line in Coconut source)
+    """  #772 (line in Coconut source)
+    _coconut_where_items_11 = list(xs)  #774 (line in Coconut source)
 
 
-    return _like(xs, _coconut_where_items_11 + list(foldl(lambda acc, x: deleteBy(eq_func, x, acc), list(nubBy(eq_func, ys)), _coconut_where_items_11)))  #767 (line in Coconut source)
+    return _like(xs, _coconut_where_items_11 + list(foldl(lambda acc, x: deleteBy(eq_func, x, acc), list(nubBy(eq_func, ys)), _coconut_where_items_11)))  #773 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionBy)  #763 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionBy)  #769 (line in Coconut source)
 
 
-_coconut_typevar_A_68 = _coconut.typing.TypeVar("_coconut_typevar_A_68", infer_variance=True)  #767 (line in Coconut source)
+_coconut_typevar_A_68 = _coconut.typing.TypeVar("_coconut_typevar_A_68", infer_variance=True)  #773 (line in Coconut source)
 
-@_coconut_tco  #767 (line in Coconut source)
-def intersect(xs: _coconut.typing.Iterable[_coconut_typevar_A_68], ys: _coconut.typing.Iterable[_coconut_typevar_A_68]) -> _coconut.typing.Sequence[_coconut_typevar_A_68]:  #771 (line in Coconut source)
+@_coconut_tco  #773 (line in Coconut source)
+def intersect(xs: _coconut.typing.Iterable[_coconut_typevar_A_68], ys: _coconut.typing.Iterable[_coconut_typevar_A_68]) -> _coconut.typing.Sequence[_coconut_typevar_A_68]:  #777 (line in Coconut source)
     """
     intersect :: Eq a => [a] -> [a] -> [a]
-    """  #774 (line in Coconut source)
-    return _coconut_tail_call(intersectBy, (_coconut.operator.eq), xs, ys)  #775 (line in Coconut source)
+    """  #780 (line in Coconut source)
+    return _coconut_tail_call(intersectBy, (_coconut.operator.eq), xs, ys)  #781 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersect)  #771 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersect)  #777 (line in Coconut source)
 
 
-_coconut_typevar_A_69 = _coconut.typing.TypeVar("_coconut_typevar_A_69", infer_variance=True)  #778 (line in Coconut source)
+_coconut_typevar_A_69 = _coconut.typing.TypeVar("_coconut_typevar_A_69", infer_variance=True)  #784 (line in Coconut source)
 
-def intersectBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_69, _coconut_typevar_A_69], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_69], ys: _coconut.typing.Iterable[_coconut_typevar_A_69]) -> _coconut.typing.Sequence[_coconut_typevar_A_69]:  #778 (line in Coconut source)
+def intersectBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_69, _coconut_typevar_A_69], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_69], ys: _coconut.typing.Iterable[_coconut_typevar_A_69]) -> _coconut.typing.Sequence[_coconut_typevar_A_69]:  #784 (line in Coconut source)
     """
     intersectBy :: (a -> a -> Bool) -> [a] -> [a] -> [a]
-    """  #781 (line in Coconut source)
-    _coconut_where_others_0 = list(ys)  #783 (line in Coconut source)
+    """  #787 (line in Coconut source)
+    _coconut_where_others_0 = list(ys)  #789 (line in Coconut source)
 
 
 # Ordered lists:
 
 
-    return _like(xs, (filter)(lambda x: _builtins.any((eq_func(x, y) for y in _coconut_where_others_0)), xs))  #782 (line in Coconut source)
+    return _like(xs, (filter)(lambda x: _builtins.any((eq_func(x, y) for y in _coconut_where_others_0)), xs))  #788 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersectBy)  #778 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersectBy)  #784 (line in Coconut source)
 
 
-_coconut_typevar_A_70 = _coconut.typing.TypeVar("_coconut_typevar_A_70", infer_variance=True)  #782 (line in Coconut source)
+_coconut_typevar_A_70 = _coconut.typing.TypeVar("_coconut_typevar_A_70", infer_variance=True)  #788 (line in Coconut source)
 
-@_coconut_tco  #782 (line in Coconut source)
-def sort(xs: _coconut.typing.Iterable[_coconut_typevar_A_70]) -> _coconut.typing.Sequence[_coconut_typevar_A_70]:  #789 (line in Coconut source)
+@_coconut_tco  #788 (line in Coconut source)
+def sort(xs: _coconut.typing.Iterable[_coconut_typevar_A_70]) -> _coconut.typing.Sequence[_coconut_typevar_A_70]:  #795 (line in Coconut source)
     """
     sort :: Ord a => [a] -> [a]
     -- a stable sort, as in Haskell
-    """  #793 (line in Coconut source)
-    return _coconut_tail_call(_like, xs, sorted(xs))  # type: ignore  #794 (line in Coconut source)
+    """  #799 (line in Coconut source)
+    return _coconut_tail_call(_like, xs, sorted(xs))  # type: ignore  #800 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort)  #789 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort)  #795 (line in Coconut source)
 
 
-_coconut_typevar_A_71 = _coconut.typing.TypeVar("_coconut_typevar_A_71", infer_variance=True)  #797 (line in Coconut source)
+_coconut_typevar_A_71 = _coconut.typing.TypeVar("_coconut_typevar_A_71", infer_variance=True)  #803 (line in Coconut source)
 
-@_coconut_tco  #797 (line in Coconut source)
-def sortOn(key: _coconut.typing.Callable[[_coconut_typevar_A_71], T.Any], xs: _coconut.typing.Iterable[_coconut_typevar_A_71]) -> _coconut.typing.Sequence[_coconut_typevar_A_71]:  #797 (line in Coconut source)
+@_coconut_tco  #803 (line in Coconut source)
+def sortOn(key: _coconut.typing.Callable[[_coconut_typevar_A_71], T.Any], xs: _coconut.typing.Iterable[_coconut_typevar_A_71]) -> _coconut.typing.Sequence[_coconut_typevar_A_71]:  #803 (line in Coconut source)
     """
     sortOn :: Ord b => (a -> b) -> [a] -> [a]
-    """  #800 (line in Coconut source)
-    return _coconut_tail_call(_like, xs, sorted(xs, key=key))  #801 (line in Coconut source)
+    """  #806 (line in Coconut source)
+    return _coconut_tail_call(_like, xs, sorted(xs, key=key))  #807 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortOn)  #797 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortOn)  #803 (line in Coconut source)
 
 
-_coconut_typevar_A_72 = _coconut.typing.TypeVar("_coconut_typevar_A_72", infer_variance=True)  #804 (line in Coconut source)
+_coconut_typevar_A_72 = _coconut.typing.TypeVar("_coconut_typevar_A_72", infer_variance=True)  #810 (line in Coconut source)
 
-@_coconut_tco  #804 (line in Coconut source)
-def sortBy(cmp: _coconut.typing.Callable[[_coconut_typevar_A_72, _coconut_typevar_A_72], Ordering], xs: _coconut.typing.Iterable[_coconut_typevar_A_72]) -> _coconut.typing.Sequence[_coconut_typevar_A_72]:  #804 (line in Coconut source)
+@_coconut_tco  #810 (line in Coconut source)
+def sortBy(cmp: _coconut.typing.Callable[[_coconut_typevar_A_72, _coconut_typevar_A_72], Ordering], xs: _coconut.typing.Iterable[_coconut_typevar_A_72]) -> _coconut.typing.Sequence[_coconut_typevar_A_72]:  #810 (line in Coconut source)
     """
     sortBy :: (a -> a -> Ordering) -> [a] -> [a]
-    """  #807 (line in Coconut source)
-    return _coconut_tail_call(_like, xs, sorted(xs, key=_key_of(cmp)))  #808 (line in Coconut source)
+    """  #813 (line in Coconut source)
+    return _coconut_tail_call(_like, xs, sorted(xs, key=_key_of(cmp)))  #814 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortBy)  #804 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortBy)  #810 (line in Coconut source)
 
 
-_coconut_typevar_A_73 = _coconut.typing.TypeVar("_coconut_typevar_A_73", infer_variance=True)  #811 (line in Coconut source)
+_coconut_typevar_A_73 = _coconut.typing.TypeVar("_coconut_typevar_A_73", infer_variance=True)  #817 (line in Coconut source)
 
-@_coconut_tco  #811 (line in Coconut source)
-def insert(x: _coconut_typevar_A_73, xs: _coconut.typing.Iterable[_coconut_typevar_A_73]) -> _coconut.typing.Sequence[_coconut_typevar_A_73]:  #811 (line in Coconut source)
+@_coconut_tco  #817 (line in Coconut source)
+def insert(x: _coconut_typevar_A_73, xs: _coconut.typing.Iterable[_coconut_typevar_A_73]) -> _coconut.typing.Sequence[_coconut_typevar_A_73]:  #817 (line in Coconut source)
     """
     insert :: Ord a => a -> [a] -> [a]
-    """  #814 (line in Coconut source)
-    return _coconut_tail_call(insertBy, compare, x, xs)  # type: ignore  #815 (line in Coconut source)
+    """  #820 (line in Coconut source)
+    return _coconut_tail_call(insertBy, compare, x, xs)  # type: ignore  #821 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #811 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #817 (line in Coconut source)
 
 
-_coconut_typevar_A_74 = _coconut.typing.TypeVar("_coconut_typevar_A_74", infer_variance=True)  #818 (line in Coconut source)
+_coconut_typevar_A_74 = _coconut.typing.TypeVar("_coconut_typevar_A_74", infer_variance=True)  #824 (line in Coconut source)
 
-def insertBy(cmp: _coconut.typing.Callable[[_coconut_typevar_A_74, _coconut_typevar_A_74], Ordering], x: _coconut_typevar_A_74, xs: _coconut.typing.Iterable[_coconut_typevar_A_74]) -> _coconut.typing.Sequence[_coconut_typevar_A_74]:  #818 (line in Coconut source)
+def insertBy(cmp: _coconut.typing.Callable[[_coconut_typevar_A_74, _coconut_typevar_A_74], Ordering], x: _coconut_typevar_A_74, xs: _coconut.typing.Iterable[_coconut_typevar_A_74]) -> _coconut.typing.Sequence[_coconut_typevar_A_74]:  #824 (line in Coconut source)
     """
     insertBy :: (a -> a -> Ordering) -> a -> [a] -> [a]
-    """  #821 (line in Coconut source)
-    _coconut_where_items_12 = list(xs)  #823 (line in Coconut source)
-    _coconut_where_n_1 = ((len)((tuple)((takewhile)(lambda y: cmp(x, y) == gt, _coconut_where_items_12))))  #824 (line in Coconut source)
+    """  #827 (line in Coconut source)
+    _coconut_where_items_12 = list(xs)  #829 (line in Coconut source)
+    _coconut_where_n_1 = ((len)((tuple)((takewhile)(lambda y: cmp(x, y) == gt, _coconut_where_items_12))))  #830 (line in Coconut source)
 
 
 # Generalized functions:
 
-    return _like(xs, _coconut_where_items_12[:_coconut_where_n_1] + [x,] + _coconut_where_items_12[_coconut_where_n_1:])  #822 (line in Coconut source)
+    return _like(xs, _coconut_where_items_12[:_coconut_where_n_1] + [x,] + _coconut_where_items_12[_coconut_where_n_1:])  #828 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertBy)  #818 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertBy)  #824 (line in Coconut source)
 
 
-genericLength = length  #834 (line in Coconut source)
-genericTake = take  #835 (line in Coconut source)
-genericDrop = drop  #836 (line in Coconut source)
-genericSplitAt = splitAt  #837 (line in Coconut source)
-genericIndex = at  #838 (line in Coconut source)
-genericReplicate = replicate  #839 (line in Coconut source)
+genericLength = length  #840 (line in Coconut source)
+genericTake = take  #841 (line in Coconut source)
+genericDrop = drop  #842 (line in Coconut source)
+genericSplitAt = splitAt  #843 (line in Coconut source)
+genericIndex = at  #844 (line in Coconut source)
+genericReplicate = replicate  #845 (line in Coconut source)
 
 
-__all__ = ["cons", "chain", "head", "last", "tail", "init", "uncons", "unsnoc", "singleton", "null", "length", "map", "reverse", "at", "atMaybe", "intersperse", "intercalate", "transpose", "subsequences", "permutations", "foldl", "foldl_", "foldl1", "foldl1_", "foldr", "foldr1", "concat", "concatMap", "and_", "or_", "any", "all", "sum", "product", "maximum", "minimum", "scanl", "scanl_", "scanl1", "scanr", "scanr1", "mapAccumL", "mapAccumR", "iterate", "iterate_", "repeat", "replicate", "cycle", "unfoldr", "take", "drop", "splitAt", "takeWhile", "dropWhile", "dropWhileEnd", "span", "break_", "stripPrefix", "stripSuffix", "group", "inits", "tails", "isPrefixOf", "isSuffixOf", "isInfixOf", "isSubsequenceOf", "elem", "notElem", "lookup", "find", "filter", "partition", "elemIndex", "elemIndices", "findIndex", "findIndices", "zip", "zip3", "zip4", "zip5", "zip6", "zip7", "zipN", "zipWith", "zipWith3", "zipWith4", "zipWith5", "zipWith6", "zipWith7", "zipWithN", "unzip", "unzip3", "unzipN", "lines", "words", "unlines", "unwords", "nub", "nubOrd", "delete", "difference", "union", "intersect", "sort", "sortOn", "sortBy", "insert", "insertBy", "nubBy", "deleteBy", "deleteFirstsBy", "unionBy", "intersectBy", "groupBy", "maximumBy", "minimumBy", "genericLength", "genericTake", "genericDrop", "genericSplitAt", "genericIndex", "genericReplicate"]  #842 (line in Coconut source)
+__all__ = ["cons", "chain", "head", "last", "tail", "init", "uncons", "unsnoc", "singleton", "null", "length", "map", "reverse", "at", "atMaybe", "intersperse", "intercalate", "transpose", "subsequences", "permutations", "foldl", "foldl_", "foldl1", "foldl1_", "foldr", "foldr1", "concat", "concatMap", "and_", "or_", "any", "all", "sum", "product", "maximum", "minimum", "scanl", "scanl_", "scanl1", "scanr", "scanr1", "mapAccumL", "mapAccumR", "iterate", "iterate_", "repeat", "replicate", "cycle", "unfoldr", "take", "drop", "splitAt", "takeWhile", "dropWhile", "dropWhileEnd", "span", "break_", "stripPrefix", "stripSuffix", "group", "inits", "tails", "isPrefixOf", "isSuffixOf", "isInfixOf", "isSubsequenceOf", "elem", "notElem", "lookup", "find", "filter", "partition", "elemIndex", "elemIndices", "findIndex", "findIndices", "zip", "zip3", "zip4", "zip5", "zip6", "zip7", "zipN", "zipWith", "zipWith3", "zipWith4", "zipWith5", "zipWith6", "zipWith7", "zipWithN", "unzip", "unzip3", "unzip4", "unzip5", "unzip6", "unzip7", "unzipN", "lines", "words", "unlines", "unwords", "nub", "nubOrd", "delete", "difference", "union", "intersect", "sort", "sortOn", "sortBy", "insert", "insertBy", "nubBy", "deleteBy", "deleteFirstsBy", "unionBy", "intersectBy", "groupBy", "maximumBy", "minimumBy", "genericLength", "genericTake", "genericDrop", "genericSplitAt", "genericIndex", "genericReplicate"]  #848 (line in Coconut source)

@@ -97,6 +97,9 @@ def foldMap[A](func: A -> T.Any, xs: A$[]) -> T.Any =
     foldr((x, acc) => mappend(func(x), acc), mempty, xs)
 
 
+foldMap_ = foldMap  # foldMap' (evaluation is already strict)
+
+
 def fold(xs: T.Any) -> T.Any =
     """
     import Data.Foldable
@@ -407,6 +410,7 @@ __all__ = [
     "foldl",
     "foldr_",
     "foldl_",
+    "foldMap_",
     "foldr1",
     "foldl1",
     "foldMap",

@@ -4,30 +4,47 @@ System.Timeout: running IO actions with a time limit.
 
 import typing as T
 
-from prelude.base.types import Just, nothing, Left
-from prelude.base.io import IO, unIO
+from prelude.base.types import Just, nothing
+from prelude.base.classes import \fmap, bind, seqM
+from prelude.base.io import IO
+from prelude.Control.Exception import AsyncException, handleJust, bracket, uninterruptibleMask_, throwTo
 
 
-def _timeout(microseconds: int, io: T.Any) -> T.Any:
-    from prelude.Control.Concurrent import threadDelay
-    from prelude.Control.Concurrent.Async import race
-    if microseconds < 0:
-        return Just(unIO(io))
-    return unIO(race(threadDelay(microseconds), io)) |> (e => nothing if e `isinstance` Left else Just(e.x))
+class Timeout(AsyncException):
+    """
+    newtype Timeout = Timeout Unique
+    -- what timeout throws to the thread it's limiting (each call throws its
+    --  own, compared by identity, so nested timeouts don't mix them up)
+    """
 
 
-def timeout(microseconds: int, io: T.Any) -> IO =
+case def timeout:
     """
     timeout :: Int -> IO a -> IO (Maybe a)
     -- Just(result) if io finishes within the time limit (or the limit is
-    --  negative), else Nothing. Like Haskell's, this races io against a
-    --  delay (see Control.Concurrent.Async.race); Python can't cancel a
-    --  thread, though, so an action that times out keeps running in the
-    --  background.
+    --  negative), else Nothing. As in base, io runs in this thread, and a
+    --  timer thread throws it a Timeout exception when time runs out, so an
+    --  action that times out is stopped rather than left running.
     """
-    IO(() => _timeout(microseconds, io))
+    type(microseconds: int, io: T.Any) -> IO
+    case(n, io if n < 0) = fmap(Just, io)
+    case(0, _) = IO(() => nothing)
+    case(n, io) =
+        from prelude.Control.Concurrent import myThreadId, forkIOWithUnmask, killThread, threadDelay
+        myThreadId `bind` (me => IO(Timeout) `bind` (ex =>
+            handleJust(
+                e => Just(()) if e is ex else nothing,
+                _ => IO(() => nothing),
+                bracket(
+                    forkIOWithUnmask(unmask => unmask(threadDelay(n) `seqM` throwTo(me, ex))),
+                    tid => uninterruptibleMask_(killThread(tid)),
+                    _ => fmap(Just, io),
+                ),
+            )
+        ))
 
 
 __all__ = [
+    "Timeout",
     "timeout",
 ]

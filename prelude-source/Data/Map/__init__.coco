@@ -12,8 +12,8 @@ in Haskell.
 import typing as T
 import bisect as _bisect
 
-from prelude.base.types import Maybe, Just, nothing, error
-from prelude.base.classes import mempty, mappend, pure, liftA2
+from prelude.base.types import Maybe, Just, Nothing, nothing, error, Either, Left, Right
+from prelude.base.classes import mempty, mappend, pure, liftA2, \fmap
 
 
 type Map[K, V] = T.Mapping[K, V]
@@ -140,15 +140,58 @@ def update(func: V -> Maybe[V], k: T.Any, m: T.Mapping[T.Any, V]) -> T.Mapping[T
     alter(mv => func(mv.x) if mv `isinstance` Just else nothing, k, m)
 
 
-def alter(func: Maybe[V] -> Maybe[V], k: T.Any, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:
+def alter(func: Maybe[V] -> Maybe[V], k: T.Any, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
     """
     alter :: Ord k => (Maybe a -> Maybe a) -> k -> Map k a -> Map k a
     -- func gets Just(the current value) or Nothing, and returns the new
     --  value or Nothing to delete k
     """
-    match Just(v) in func(lookup(k, m)):
-        return insert(k, v, m)
-    return delete(k, m)
+    _set(k, m, func(lookup(k, m)))
+
+
+case def _set:
+    """Sets k to the value in mv, or deletes k if mv is Nothing."""
+    type(k: T.Any, m: T.Mapping[T.Any, V], mv: Maybe[V]) -> T.Mapping[T.Any, V]
+    case(k, m, Just(v)) = insert(k, v, m)
+    case(k, m, Nothing()) = delete(k, m)
+
+
+def alterF(func: Maybe[V] -> T.Any, k: T.Any, m: T.Mapping[T.Any, V]) -> T.Any =
+    """
+    alterF :: (Ord k, Functor f) => (Maybe a -> f (Maybe a)) -> k -> Map k a -> f (Map k a)
+    -- alter with an effect (any Functor), e.g. alterF(mv => [nothing, Just(1)], k, m)
+    --  gives the map without k and the map with k set to 1
+    """
+    fmap(_set$(k, m), func(lookup(k, m)))
+
+
+def insertLookupWithKey(func: (T.Any, V, V) -> V, k: T.Any, v: V, m: T.Mapping[T.Any, V]) -> (Maybe[V]; T.Mapping[T.Any, V]) =
+    """
+    insertLookupWithKey :: Ord k => (k -> a -> a -> a) -> k -> a -> Map k a -> (Maybe a, Map k a)
+    -- insertWithKey, also returning the old value
+    """
+    (lookup(k, m), insertWithKey(func, k, v, m))
+
+
+def updateLookupWithKey(func: (T.Any, V) -> Maybe[V], k: T.Any, m: T.Mapping[T.Any, V]) -> (Maybe[V]; T.Mapping[T.Any, V]) =
+    """
+    updateLookupWithKey :: Ord k => (k -> a -> Maybe a) -> k -> Map k a -> (Maybe a, Map k a)
+    -- updateWithKey, also returning the new value if k was updated, or the
+    --  old value if it was deleted
+    """
+    _updated(func, k, m, lookup(k, m))
+
+
+case def _updated:
+    type(func: (T.Any, V) -> Maybe[V], k: T.Any, m: T.Mapping[T.Any, V], old: Maybe[V]) -> (Maybe[V]; T.Mapping[T.Any, V])
+    case(func, k, m, Just(v)) = _after_update(k, m, v, func(k, v))
+    case(_, _, m, Nothing()) = (nothing, m)
+
+
+case def _after_update:
+    type(k: T.Any, m: T.Mapping[T.Any, V], old: V, new: Maybe[V]) -> (Maybe[V]; T.Mapping[T.Any, V])
+    case(k, m, _, Just(v) as new) = (new, insert(k, v, m))
+    case(k, m, old, Nothing()) = (Just(old), delete(k, m))
 
 
 # Query:
@@ -431,6 +474,51 @@ def mapMaybeWithKey(func: (T.Any, V) -> Maybe[W], m: T.Mapping[T.Any, V]) -> T.M
     fd{k: mw.x for k, v in m.items() for mw in (func(k, v),) if mw `isinstance` Just}
 
 
+def mapEither(func: V -> Either, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, T.Any]; T.Mapping[T.Any, T.Any]) =
+    """
+    mapEither :: (a -> Either b c) -> Map k a -> (Map k b, Map k c)
+    """
+    mapEitherWithKey((_, v) => func(v), m)
+
+
+def mapEitherWithKey(func: (T.Any, V) -> Either, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, T.Any]; T.Mapping[T.Any, T.Any]) =
+    """
+    mapEitherWithKey :: (k -> a -> Either b c) -> Map k a -> (Map k b, Map k c)
+    """
+    (
+        fd{k: e.x for k, e in results if e `isinstance` Left},
+        fd{k: e.x for k, e in results if e `isinstance` Right},
+    ) where:
+        results = [(k, func(k, v)) for k, v in m.items()]
+
+
+def mergeWithKey(
+    combine: (T.Any, T.Any, T.Any) -> Maybe,
+    only1: T.Mapping[T.Any, T.Any] -> T.Mapping[T.Any, T.Any],
+    only2: T.Mapping[T.Any, T.Any] -> T.Mapping[T.Any, T.Any],
+    m1: T.Mapping[T.Any, T.Any],
+    m2: T.Mapping[T.Any, T.Any],
+) -> T.Mapping[T.Any, T.Any] =
+    """
+    mergeWithKey :: Ord k => (k -> a -> b -> Maybe c) -> (Map k a -> Map k c) -> (Map k b -> Map k c) -> Map k a -> Map k b -> Map k c
+    -- combines the keys in both maps with combine (dropping those it gives
+    --  Nothing for), and the keys in only one with only1 or only2
+    """
+    unions([
+        mapMaybeWithKey((k, v) => combine(k, v, m2[k]), intersection(m1, m2)),
+        only1(difference(m1, m2)),
+        only2(difference(m2, m1)),
+    ])
+
+
+def compose(bc: T.Mapping[T.Any, V], ab: T.Mapping[T.Any, T.Any]) -> T.Mapping[T.Any, V] =
+    """
+    compose :: Ord b => Map b c -> Map a b -> Map a c
+    -- the map that looks a key up in ab, then the result in bc
+    """
+    mapMaybe(lookup$(?, bc), ab)
+
+
 # Folds:
 
 
@@ -599,6 +687,13 @@ def drop(n: int, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
     frozendict(toList(m)[max(n, 0) :])
 
 
+def splitAt(n: int, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
+    """
+    splitAt :: Int -> Map k a -> (Map k a, Map k a)
+    """
+    (take(n, m), drop(n, m))
+
+
 # Min/Max:
 
 
@@ -694,6 +789,14 @@ __all__ = [
     "adjustWithKey",
     "update",
     "alter",
+    "alterF",
+    "insertLookupWithKey",
+    "updateLookupWithKey",
+    "mapEither",
+    "mapEitherWithKey",
+    "mergeWithKey",
+    "compose",
+    "splitAt",
     "lookup",
     "index",
     "findWithDefault",

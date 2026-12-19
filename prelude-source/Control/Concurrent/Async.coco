@@ -2,23 +2,273 @@
 Control.Concurrent.Async (from the async package): running IO actions
 concurrently and waiting for their results.
 
-Everything here is built on Coconut's thread_map, which runs a function
-over an iterable in a thread pool. Results come back in order, and an
-exception in any action is re-raised when its result is collected, as in
-Haskell. One difference: Python threads can't be cancelled, so the loser
-of race keeps running in the background (its result is discarded).
-Coconut has no way to start an action without waiting for it, so async
-and wait aren't provided; use forkIO with an MVar instead.
+An Async is a thread running an action, with an STM transaction that
+waits for its result, as in the async package; cancel throws
+AsyncCancelled to the thread (see Control.Exception's throwTo), so race
+cancels the loser, concurrently cancels the other action if one fails, and
+withAsync cancels its action when the inner action finishes.
+
+mapConcurrently and its relatives are built on Coconut's thread_map,
+which runs a function over an iterable in a thread pool: results come back
+in order, and an exception in any action is re-raised when the results are
+collected (but, unlike the async package's, the other actions run to
+completion rather than being cancelled).
 """
 
 import typing as T
 from collections.abc import Mapping as _Mapping
 
-from prelude.base.types import Left, Right
-from prelude.base.classes import rebuild, \fmap
+from prelude.base.types import Left, Right, Just, nothing, either
+from prelude.base.classes import rebuild, \fmap, bind, seqM, pure
 from prelude.base.foldable import toList
 from prelude.base.io import IO, unIO
 from prelude.base.newtype import Wrapper
+from prelude.Control.Exception import (
+    AsyncException,
+    mask,
+    uninterruptibleMask_,
+    try_,
+    throwTo,
+    bracket,
+    onException,
+)
+from prelude.Control.Concurrent import ThreadId, forkIO, myThreadId
+from prelude.Control.Concurrent.STM import (
+    STM,
+    atomically,
+    orElse,
+    retry,
+    throwSTM,
+    newEmptyTMVarIO,
+    putTMVar,
+    readTMVar,
+)
+
+
+class AsyncCancelled(AsyncException):
+    """The exception cancel throws to an Async's thread."""
+
+    def __eq__(self, other: object) -> bool = other `isinstance` AsyncCancelled
+
+    def __hash__(self) -> int = hash(AsyncCancelled)
+
+
+data Async(asyncThreadId: ThreadId, asyncWait: STM):
+    """
+    data Async a = Async { asyncThreadId :: ThreadId, asyncWait :: STM (Either SomeException a) }
+    -- a Functor, as in the async package (fmap applies to the result)
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Async = Async(self.asyncThreadId, fmap(fmap$(func), self.asyncWait))
+
+    def __eq__(self, other: object) -> bool = other `isinstance` Async and self.asyncThreadId == other.asyncThreadId  # type: ignore
+
+    def __hash__(self) -> int = hash(self.asyncThreadId)
+
+    def __repr__(self) -> str = "<Async " + repr(self.asyncThreadId) + ">"
+
+
+def _async_using(fork: IO -> IO, action: T.Any) -> IO =
+    newEmptyTMVarIO `bind` (var =>
+        mask(
+            restore => fork(try_(restore(action), BaseException) `bind` (result => atomically(putTMVar(var, result))))
+        )
+        `bind` (tid => pure(Async(tid, readTMVar(var))))
+    )
+
+
+def async_(action: T.Any) -> IO =
+    """
+    async :: IO a -> IO (Async a)
+    -- starts action in a new thread
+    """
+    _async_using(forkIO, action)
+
+
+def withAsync(action: T.Any, inner: Async -> T.Any) -> IO =
+    """
+    withAsync :: IO a -> (Async a -> IO b) -> IO b
+    -- runs inner with action running in another thread, and cancels
+    --  action when inner finishes (or raises)
+    """
+    bracket(async_(action), uninterruptibleCancel, inner)
+
+
+def waitCatchSTM(a: Async) -> STM =
+    """
+    waitCatchSTM :: Async a -> STM (Either SomeException a)
+    """
+    a.asyncWait
+
+
+def waitSTM(a: Async) -> STM =
+    """
+    waitSTM :: Async a -> STM a
+    """
+    a.asyncWait `bind` either$(throwSTM, STM.__pure__)
+
+
+def pollSTM(a: Async) -> STM =
+    """
+    pollSTM :: Async a -> STM (Maybe (Either SomeException a))
+    """
+    orElse(fmap(Just, a.asyncWait), STM.__pure__(nothing))
+
+
+def wait(a: Async) -> IO =
+    """
+    wait :: Async a -> IO a
+    -- waits for a's result, re-raising the exception that ended it, if any
+    """
+    atomically(waitSTM(a))
+
+
+def waitCatch(a: Async) -> IO =
+    """
+    waitCatch :: Async a -> IO (Either SomeException a)
+    """
+    atomically(waitCatchSTM(a))
+
+
+def poll(a: Async) -> IO =
+    """
+    poll :: Async a -> IO (Maybe (Either SomeException a))
+    -- Nothing if a hasn't finished
+    """
+    atomically(pollSTM(a))
+
+
+def cancelWith(a: Async, exc: BaseException) -> IO =
+    """
+    cancelWith :: Exception e => Async a -> e -> IO ()
+    -- throws exc to a's thread and waits for it to finish
+    """
+    throwTo(a.asyncThreadId, exc) `seqM` waitCatch(a) `seqM` pure(())
+
+
+def cancel(a: Async) -> IO =
+    """
+    cancel :: Async a -> IO ()
+    -- throws AsyncCancelled to a's thread and waits for it to finish
+    """
+    cancelWith(a, AsyncCancelled())
+
+
+def uninterruptibleCancel(a: Async) -> IO =
+    """
+    uninterruptibleCancel :: Async a -> IO ()
+    """
+    uninterruptibleMask_(cancel(a))
+
+
+def waitEitherSTM(a: Async, b: Async) -> STM =
+    """
+    waitEitherSTM :: Async a -> Async b -> STM (Either a b)
+    """
+    orElse(fmap(Left, waitSTM(a)), fmap(Right, waitSTM(b)))
+
+
+def waitEither(a: Async, b: Async) -> IO =
+    """
+    waitEither :: Async a -> Async b -> IO (Either a b)
+    -- the result of whichever finishes first
+    """
+    atomically(waitEitherSTM(a, b))
+
+
+def waitEitherCatch(a: Async, b: Async) -> IO =
+    """
+    waitEitherCatch :: Async a -> Async b -> IO (Either (Either SomeException a) (Either SomeException b))
+    """
+    atomically(orElse(fmap(Left, waitCatchSTM(a)), fmap(Right, waitCatchSTM(b))))
+
+
+def waitEither_(a: Async, b: Async) -> IO =
+    """
+    waitEither_ :: Async a -> Async b -> IO ()
+    """
+    waitEither(a, b) `seqM` pure(())
+
+
+def waitBothSTM(a: Async, b: Async) -> STM =
+    """
+    waitBothSTM :: Async a -> Async b -> STM (a, b)
+    -- re-raises the first exception from either, without waiting for the
+    --  other
+    """
+    orElse(waitSTM(a), waitSTM(b) `seqM` retry) `bind` (x => waitSTM(b) `bind` (y => STM.__pure__((x, y))))
+
+
+def waitBoth(a: Async, b: Async) -> IO =
+    """
+    waitBoth :: Async a -> Async b -> IO (a, b)
+    """
+    atomically(waitBothSTM(a, b))
+
+
+def waitAnySTM(asyncs: Async$[]) -> STM =
+    """
+    waitAnySTM :: [Async a] -> STM (Async a, a)
+    """
+    reduce(orElse, [fmap(x => (a, x), waitSTM(a)) for a in asyncs], retry)
+
+
+def waitAny(asyncs: Async$[]) -> IO =
+    """
+    waitAny :: [Async a] -> IO (Async a, a)
+    -- the first of asyncs to finish, and its result
+    """
+    atomically(waitAnySTM(asyncs))
+
+
+def waitAnyCatch(asyncs: Async$[]) -> IO =
+    """
+    waitAnyCatch :: [Async a] -> IO (Async a, Either SomeException a)
+    """
+    atomically(reduce(orElse, [fmap(x => (a, x), waitCatchSTM(a)) for a in asyncs], retry))
+
+
+def waitAnyCancel(asyncs: Async$[]) -> IO =
+    """
+    waitAnyCancel :: [Async a] -> IO (Async a, a)
+    -- waitAny, then cancels all of asyncs
+    """
+    xs = tuple(asyncs)
+    onException(waitAny(xs), _cancel_all(xs)) `bind` (result => _cancel_all(xs) `seqM` pure(result))
+
+
+def _cancel_all(asyncs: T.Tuple[Async, ...]) -> IO =
+    reduce(seqM, [cancel(a) for a in asyncs], pure(()))
+
+
+class ExceptionInLinkedThread(Exception):
+    """
+    data ExceptionInLinkedThread = forall a . ExceptionInLinkedThread (Async a) SomeException
+    -- what link throws to the linking thread (a class rather than a data
+    --  type, since a data type, being a tuple, can't also be an Exception)
+    """
+
+    def __init__(self, linked: Async, exc: BaseException) -> None:
+        super().__init__(linked, exc)
+
+    @property
+    def linked(self) -> Async = self.args[0]
+
+    @property
+    def exc(self) -> BaseException = self.args[1]
+
+
+def link(a: Async) -> IO =
+    """
+    link :: Async a -> IO ()
+    -- re-raises any exception that ends a (except AsyncCancelled) in this
+    --  thread, wrapped in ExceptionInLinkedThread
+    """
+    myThreadId `bind` (me => forkIO(waitCatch(a) `bind` (result => (
+        throwTo(me, ExceptionInLinkedThread(a, result.x))
+        if result `isinstance` Left and not (result.x `isinstance` AsyncCancelled)
+        else pure(())
+    )))) `seqM` pure(())
 
 
 def _run_all(actions: T.Any$[]) -> T.Tuple[T.Any, ...] =
@@ -83,42 +333,33 @@ def replicateConcurrently_(n: int, action: T.Any) -> IO =
 def concurrently(a: T.Any, b: T.Any) -> IO =
     """
     concurrently :: IO a -> IO b -> IO (a, b)
+    -- runs a and b at once; if either raises, the other is cancelled and
+    --  the exception re-raised
     """
-    IO(() => _run_all((a, b)))
+    withAsync(a, aa => withAsync(b, bb => waitBoth(aa, bb)))
 
 
 def concurrently_(a: T.Any, b: T.Any) -> IO =
     """
     concurrently_ :: IO a -> IO b -> IO ()
     """
-    IO(() => _run_all((a, b)) and ())
-
-
-def _race(a: T.Any, b: T.Any) -> T.Any:
-    tagged = (fmap(Left, a), fmap(Right, b))
-    with thread_map.multiple_sequential_calls(max_workers=2):
-        return (
-            thread_map(unIO, tagged, ordered=False, stream=True)
-            |> iter
-            |> next
-        )
+    concurrently(a, b) `seqM` pure(())
 
 
 def race(a: T.Any, b: T.Any) -> IO =
     """
     race :: IO a -> IO b -> IO (Either a b)
     -- runs a and b at once, and returns Left(result of a) or
-    --  Right(result of b), whichever finishes first (the other keeps
-    --  running in the background, since Python can't cancel threads)
+    --  Right(result of b), whichever finishes first, cancelling the other
     """
-    IO(() => _race(a, b))
+    withAsync(a, aa => withAsync(b, bb => waitEither(aa, bb)))
 
 
 def race_(a: T.Any, b: T.Any) -> IO =
     """
     race_ :: IO a -> IO b -> IO ()
     """
-    IO(() => _race(a, b) and ())
+    race(a, b) `seqM` pure(())
 
 
 data Concurrently(runConcurrently) from Wrapper:
@@ -145,9 +386,36 @@ data Concurrently(runConcurrently) from Wrapper:
 
 
 runConcurrently = .runConcurrently
+asyncThreadId = .asyncThreadId
 
 
 __all__ = [
+    "Async",
+    "AsyncCancelled",
+    "async_",
+    "withAsync",
+    "asyncThreadId",
+    "wait",
+    "waitCatch",
+    "poll",
+    "cancel",
+    "cancelWith",
+    "uninterruptibleCancel",
+    "waitSTM",
+    "waitCatchSTM",
+    "pollSTM",
+    "waitEither",
+    "waitEitherCatch",
+    "waitEither_",
+    "waitEitherSTM",
+    "waitBoth",
+    "waitBothSTM",
+    "waitAny",
+    "waitAnyCatch",
+    "waitAnyCancel",
+    "waitAnySTM",
+    "link",
+    "ExceptionInLinkedThread",
     "mapConcurrently",
     "mapConcurrently_",
     "forConcurrently",

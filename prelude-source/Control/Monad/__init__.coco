@@ -147,6 +147,20 @@ def liftM4(func: (T.Any, T.Any, T.Any, T.Any) -> T.Any, m1: T.Any, m2: T.Any, m3
     m1 `bind` (x1 => liftM3((x2, x3, x4) => func(x1, x2, x3, x4), m2, m3, m4))
 
 
+def liftM5(
+    func: (T.Any, T.Any, T.Any, T.Any, T.Any) -> T.Any,
+    m1: T.Any,
+    m2: T.Any,
+    m3: T.Any,
+    m4: T.Any,
+    m5: T.Any,
+) -> T.Any =
+    """
+    liftM5 :: Monad m => (a1 -> a2 -> a3 -> a4 -> a5 -> r) -> m a1 -> m a2 -> m a3 -> m a4 -> m a5 -> m r
+    """
+    m1 `bind` (x1 => liftM4((x2, x3, x4, x5) => func(x1, x2, x3, x4, x5), m2, m3, m4, m5))
+
+
 def strictFmap(func: T.Any -> T.Any, m: T.Any) -> T.Any =
     """
     (<$!>) :: Monad m => (a -> b) -> m a -> m b
@@ -173,6 +187,7 @@ __all__ = [
     "liftM2",
     "liftM3",
     "liftM4",
+    "liftM5",
     "mplus",
     "mzero",
     "guard",
