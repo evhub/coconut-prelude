@@ -21,26 +21,27 @@ Graph = Array
 Table = Array
 
 
-case data SCC[A]:
+union SCC[A]:
     """
     data SCC vertex = AcyclicSCC vertex | CyclicSCC [vertex]
     -- a strongly connected component: a vertex with no edge to itself, or
     --  a list of mutually reachable vertices
     """
-    case AcyclicSCC(vertex: A)
-    case CyclicSCC(vertices: T.List[A])
+    data AcyclicSCC(vertex: A)
+    data CyclicSCC(vertices: T.List[A])
 
-    def __toList__(self) -> T.List[A] = match self:
-        case AcyclicSCC(v): [v]
-        case _: list(self.vertices)  # type: ignore
+    with:
+        def __toList__(self) -> T.List[A] = match self:
+            case AcyclicSCC(v): [v]
+            case _: list(self.vertices)  # type: ignore
 
-    def __fmap__[B](self, func: A -> B) -> SCC[B] = match self:
-        case AcyclicSCC(v): AcyclicSCC(func(v))
-        case _: CyclicSCC([func(v) for v in self.vertices])  # type: ignore
+        def __fmap__[B](self, func: A -> B) -> SCC[B] = match self:
+            case AcyclicSCC(v): AcyclicSCC(func(v))
+            case _: CyclicSCC([func(v) for v in self.vertices])  # type: ignore
 
-    def __traverse__(self, func: T.Any) -> T.Any = match self:
-        case AcyclicSCC(v): fmap(AcyclicSCC, func(v))
-        case _: fmap(CyclicSCC, traverse(func, list(self.vertices)))  # type: ignore
+        def __traverse__(self, func: T.Any) -> T.Any = match self:
+            case AcyclicSCC(v): fmap(AcyclicSCC, func(v))
+            case _: fmap(CyclicSCC, traverse(func, list(self.vertices)))  # type: ignore
 
 
 def flattenSCC[A](scc: SCC[A]) -> T.List[A]:

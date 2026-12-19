@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6d1c6981
+# __coconut_hash__ = 0x1ea72aea
 
-# Compiled with Coconut version 3.3.1-post_dev8
+# Compiled with Coconut version 3.3.1-post_dev9
 # This file was compiled from ../../prelude-source/Data/Char.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Char: characters (one-character strs) and their properties.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev8', '39', True)
+_coconut_header_info = ('3.3.1-post_dev9', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -97,15 +97,17 @@ from prelude.base.read import lexLitChar  # NOQA (re-exported)  #10 (line in Coc
 from prelude.util import deriving  #11 (line in Coconut source)
 
 
-class _coconut_case_data_GeneralCategory(_coconut.case_data):  #14 (line in Coconut source)
+class _coconut_union_GeneralCategory(_coconut.union_base):  #14 (line in Coconut source)
     """
     data GeneralCategory = UppercaseLetter | LowercaseLetter | ...
         deriving (Show, Eq, Ord, Enum, Bounded, Read)
     -- the Unicode general categories, in Haskell's order
     """  #19 (line in Coconut source)
     __slots__ = ()  #14 (line in Coconut source)
-_coconut_case_data_GeneralCategory.__name__ = _coconut_case_data_GeneralCategory.__qualname__ = _coconut_py_str('GeneralCategory')  #14 (line in Coconut source)
-class UppercaseLetter(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("UppercaseLetter", ()), _coconut.case_data_variant):  #20 (line in Coconut source)
+    if not TYPE_CHECKING:  #14 (line in Coconut source)
+        _coconut_union_variants = ('UppercaseLetter', 'LowercaseLetter', 'TitlecaseLetter', 'ModifierLetter', 'OtherLetter', 'NonSpacingMark', 'SpacingCombiningMark', 'EnclosingMark', 'DecimalNumber', 'LetterNumber', 'OtherNumber', 'ConnectorPunctuation', 'DashPunctuation', 'OpenPunctuation', 'ClosePunctuation', 'InitialQuote', 'FinalQuote', 'OtherPunctuation', 'MathSymbol', 'CurrencySymbol', 'ModifierSymbol', 'OtherSymbol', 'Space', 'LineSeparator', 'ParagraphSeparator', 'Control', 'Format', 'Surrogate', 'PrivateUse', 'NotAssigned')  #14 (line in Coconut source)
+_coconut_union_GeneralCategory.__name__ = _coconut_union_GeneralCategory.__qualname__ = _coconut_py_str('GeneralCategory')  #14 (line in Coconut source)
+class UppercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("UppercaseLetter", ()), _coconut.union_variant):  #20 (line in Coconut source)
     __slots__ = ()  #20 (line in Coconut source)
     _coconut_is_data = True  #20 (line in Coconut source)
     __match_args__ = ()  #20 (line in Coconut source)
@@ -124,7 +126,7 @@ class UppercaseLetter(_coconut_case_data_GeneralCategory, _coconut.collections.n
         __repr__ = _coconut.data_fields_repr  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
 
-class LowercaseLetter(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("LowercaseLetter", ()), _coconut.case_data_variant):  #21 (line in Coconut source)
+class LowercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("LowercaseLetter", ()), _coconut.union_variant):  #21 (line in Coconut source)
     __slots__ = ()  #21 (line in Coconut source)
     _coconut_is_data = True  #21 (line in Coconut source)
     __match_args__ = ()  #21 (line in Coconut source)
@@ -143,7 +145,7 @@ class LowercaseLetter(_coconut_case_data_GeneralCategory, _coconut.collections.n
         __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
 
-class TitlecaseLetter(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("TitlecaseLetter", ()), _coconut.case_data_variant):  #22 (line in Coconut source)
+class TitlecaseLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("TitlecaseLetter", ()), _coconut.union_variant):  #22 (line in Coconut source)
     __slots__ = ()  #22 (line in Coconut source)
     _coconut_is_data = True  #22 (line in Coconut source)
     __match_args__ = ()  #22 (line in Coconut source)
@@ -162,7 +164,7 @@ class TitlecaseLetter(_coconut_case_data_GeneralCategory, _coconut.collections.n
         __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
 
-class ModifierLetter(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("ModifierLetter", ()), _coconut.case_data_variant):  #23 (line in Coconut source)
+class ModifierLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ModifierLetter", ()), _coconut.union_variant):  #23 (line in Coconut source)
     __slots__ = ()  #23 (line in Coconut source)
     _coconut_is_data = True  #23 (line in Coconut source)
     __match_args__ = ()  #23 (line in Coconut source)
@@ -181,7 +183,7 @@ class ModifierLetter(_coconut_case_data_GeneralCategory, _coconut.collections.na
         __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
 
-class OtherLetter(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("OtherLetter", ()), _coconut.case_data_variant):  #24 (line in Coconut source)
+class OtherLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherLetter", ()), _coconut.union_variant):  #24 (line in Coconut source)
     __slots__ = ()  #24 (line in Coconut source)
     _coconut_is_data = True  #24 (line in Coconut source)
     __match_args__ = ()  #24 (line in Coconut source)
@@ -200,7 +202,7 @@ class OtherLetter(_coconut_case_data_GeneralCategory, _coconut.collections.named
         __repr__ = _coconut.data_fields_repr  #24 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
 
-class NonSpacingMark(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("NonSpacingMark", ()), _coconut.case_data_variant):  #25 (line in Coconut source)
+class NonSpacingMark(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("NonSpacingMark", ()), _coconut.union_variant):  #25 (line in Coconut source)
     __slots__ = ()  #25 (line in Coconut source)
     _coconut_is_data = True  #25 (line in Coconut source)
     __match_args__ = ()  #25 (line in Coconut source)
@@ -219,7 +221,7 @@ class NonSpacingMark(_coconut_case_data_GeneralCategory, _coconut.collections.na
         __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
 
-class SpacingCombiningMark(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("SpacingCombiningMark", ()), _coconut.case_data_variant):  #26 (line in Coconut source)
+class SpacingCombiningMark(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("SpacingCombiningMark", ()), _coconut.union_variant):  #26 (line in Coconut source)
     __slots__ = ()  #26 (line in Coconut source)
     _coconut_is_data = True  #26 (line in Coconut source)
     __match_args__ = ()  #26 (line in Coconut source)
@@ -238,7 +240,7 @@ class SpacingCombiningMark(_coconut_case_data_GeneralCategory, _coconut.collecti
         __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
 
-class EnclosingMark(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("EnclosingMark", ()), _coconut.case_data_variant):  #27 (line in Coconut source)
+class EnclosingMark(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("EnclosingMark", ()), _coconut.union_variant):  #27 (line in Coconut source)
     __slots__ = ()  #27 (line in Coconut source)
     _coconut_is_data = True  #27 (line in Coconut source)
     __match_args__ = ()  #27 (line in Coconut source)
@@ -257,7 +259,7 @@ class EnclosingMark(_coconut_case_data_GeneralCategory, _coconut.collections.nam
         __repr__ = _coconut.data_fields_repr  #27 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
 
-class DecimalNumber(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("DecimalNumber", ()), _coconut.case_data_variant):  #28 (line in Coconut source)
+class DecimalNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("DecimalNumber", ()), _coconut.union_variant):  #28 (line in Coconut source)
     __slots__ = ()  #28 (line in Coconut source)
     _coconut_is_data = True  #28 (line in Coconut source)
     __match_args__ = ()  #28 (line in Coconut source)
@@ -276,7 +278,7 @@ class DecimalNumber(_coconut_case_data_GeneralCategory, _coconut.collections.nam
         __repr__ = _coconut.data_fields_repr  #28 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #28 (line in Coconut source)
 
-class LetterNumber(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("LetterNumber", ()), _coconut.case_data_variant):  #29 (line in Coconut source)
+class LetterNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("LetterNumber", ()), _coconut.union_variant):  #29 (line in Coconut source)
     __slots__ = ()  #29 (line in Coconut source)
     _coconut_is_data = True  #29 (line in Coconut source)
     __match_args__ = ()  #29 (line in Coconut source)
@@ -295,7 +297,7 @@ class LetterNumber(_coconut_case_data_GeneralCategory, _coconut.collections.name
         __repr__ = _coconut.data_fields_repr  #29 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
 
-class OtherNumber(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("OtherNumber", ()), _coconut.case_data_variant):  #30 (line in Coconut source)
+class OtherNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherNumber", ()), _coconut.union_variant):  #30 (line in Coconut source)
     __slots__ = ()  #30 (line in Coconut source)
     _coconut_is_data = True  #30 (line in Coconut source)
     __match_args__ = ()  #30 (line in Coconut source)
@@ -314,7 +316,7 @@ class OtherNumber(_coconut_case_data_GeneralCategory, _coconut.collections.named
         __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
-class ConnectorPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("ConnectorPunctuation", ()), _coconut.case_data_variant):  #31 (line in Coconut source)
+class ConnectorPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ConnectorPunctuation", ()), _coconut.union_variant):  #31 (line in Coconut source)
     __slots__ = ()  #31 (line in Coconut source)
     _coconut_is_data = True  #31 (line in Coconut source)
     __match_args__ = ()  #31 (line in Coconut source)
@@ -333,7 +335,7 @@ class ConnectorPunctuation(_coconut_case_data_GeneralCategory, _coconut.collecti
         __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
 
-class DashPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("DashPunctuation", ()), _coconut.case_data_variant):  #32 (line in Coconut source)
+class DashPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("DashPunctuation", ()), _coconut.union_variant):  #32 (line in Coconut source)
     __slots__ = ()  #32 (line in Coconut source)
     _coconut_is_data = True  #32 (line in Coconut source)
     __match_args__ = ()  #32 (line in Coconut source)
@@ -352,7 +354,7 @@ class DashPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.n
         __repr__ = _coconut.data_fields_repr  #32 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
 
-class OpenPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("OpenPunctuation", ()), _coconut.case_data_variant):  #33 (line in Coconut source)
+class OpenPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OpenPunctuation", ()), _coconut.union_variant):  #33 (line in Coconut source)
     __slots__ = ()  #33 (line in Coconut source)
     _coconut_is_data = True  #33 (line in Coconut source)
     __match_args__ = ()  #33 (line in Coconut source)
@@ -371,7 +373,7 @@ class OpenPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.n
         __repr__ = _coconut.data_fields_repr  #33 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
 
-class ClosePunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("ClosePunctuation", ()), _coconut.case_data_variant):  #34 (line in Coconut source)
+class ClosePunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ClosePunctuation", ()), _coconut.union_variant):  #34 (line in Coconut source)
     __slots__ = ()  #34 (line in Coconut source)
     _coconut_is_data = True  #34 (line in Coconut source)
     __match_args__ = ()  #34 (line in Coconut source)
@@ -390,7 +392,7 @@ class ClosePunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.
         __repr__ = _coconut.data_fields_repr  #34 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
 
-class InitialQuote(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("InitialQuote", ()), _coconut.case_data_variant):  #35 (line in Coconut source)
+class InitialQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("InitialQuote", ()), _coconut.union_variant):  #35 (line in Coconut source)
     __slots__ = ()  #35 (line in Coconut source)
     _coconut_is_data = True  #35 (line in Coconut source)
     __match_args__ = ()  #35 (line in Coconut source)
@@ -409,7 +411,7 @@ class InitialQuote(_coconut_case_data_GeneralCategory, _coconut.collections.name
         __repr__ = _coconut.data_fields_repr  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
 
-class FinalQuote(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("FinalQuote", ()), _coconut.case_data_variant):  #36 (line in Coconut source)
+class FinalQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("FinalQuote", ()), _coconut.union_variant):  #36 (line in Coconut source)
     __slots__ = ()  #36 (line in Coconut source)
     _coconut_is_data = True  #36 (line in Coconut source)
     __match_args__ = ()  #36 (line in Coconut source)
@@ -428,7 +430,7 @@ class FinalQuote(_coconut_case_data_GeneralCategory, _coconut.collections.namedt
         __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
 
-class OtherPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("OtherPunctuation", ()), _coconut.case_data_variant):  #37 (line in Coconut source)
+class OtherPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherPunctuation", ()), _coconut.union_variant):  #37 (line in Coconut source)
     __slots__ = ()  #37 (line in Coconut source)
     _coconut_is_data = True  #37 (line in Coconut source)
     __match_args__ = ()  #37 (line in Coconut source)
@@ -447,7 +449,7 @@ class OtherPunctuation(_coconut_case_data_GeneralCategory, _coconut.collections.
         __repr__ = _coconut.data_fields_repr  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
 
-class MathSymbol(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("MathSymbol", ()), _coconut.case_data_variant):  #38 (line in Coconut source)
+class MathSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("MathSymbol", ()), _coconut.union_variant):  #38 (line in Coconut source)
     __slots__ = ()  #38 (line in Coconut source)
     _coconut_is_data = True  #38 (line in Coconut source)
     __match_args__ = ()  #38 (line in Coconut source)
@@ -466,7 +468,7 @@ class MathSymbol(_coconut_case_data_GeneralCategory, _coconut.collections.namedt
         __repr__ = _coconut.data_fields_repr  #38 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
 
-class CurrencySymbol(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("CurrencySymbol", ()), _coconut.case_data_variant):  #39 (line in Coconut source)
+class CurrencySymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("CurrencySymbol", ()), _coconut.union_variant):  #39 (line in Coconut source)
     __slots__ = ()  #39 (line in Coconut source)
     _coconut_is_data = True  #39 (line in Coconut source)
     __match_args__ = ()  #39 (line in Coconut source)
@@ -485,7 +487,7 @@ class CurrencySymbol(_coconut_case_data_GeneralCategory, _coconut.collections.na
         __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
 
-class ModifierSymbol(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("ModifierSymbol", ()), _coconut.case_data_variant):  #40 (line in Coconut source)
+class ModifierSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ModifierSymbol", ()), _coconut.union_variant):  #40 (line in Coconut source)
     __slots__ = ()  #40 (line in Coconut source)
     _coconut_is_data = True  #40 (line in Coconut source)
     __match_args__ = ()  #40 (line in Coconut source)
@@ -504,7 +506,7 @@ class ModifierSymbol(_coconut_case_data_GeneralCategory, _coconut.collections.na
         __repr__ = _coconut.data_fields_repr  #40 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
 
-class OtherSymbol(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("OtherSymbol", ()), _coconut.case_data_variant):  #41 (line in Coconut source)
+class OtherSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherSymbol", ()), _coconut.union_variant):  #41 (line in Coconut source)
     __slots__ = ()  #41 (line in Coconut source)
     _coconut_is_data = True  #41 (line in Coconut source)
     __match_args__ = ()  #41 (line in Coconut source)
@@ -523,7 +525,7 @@ class OtherSymbol(_coconut_case_data_GeneralCategory, _coconut.collections.named
         __repr__ = _coconut.data_fields_repr  #41 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
 
-class Space(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("Space", ()), _coconut.case_data_variant):  #42 (line in Coconut source)
+class Space(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Space", ()), _coconut.union_variant):  #42 (line in Coconut source)
     __slots__ = ()  #42 (line in Coconut source)
     _coconut_is_data = True  #42 (line in Coconut source)
     __match_args__ = ()  #42 (line in Coconut source)
@@ -542,7 +544,7 @@ class Space(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple(
         __repr__ = _coconut.data_fields_repr  #42 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #42 (line in Coconut source)
 
-class LineSeparator(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("LineSeparator", ()), _coconut.case_data_variant):  #43 (line in Coconut source)
+class LineSeparator(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("LineSeparator", ()), _coconut.union_variant):  #43 (line in Coconut source)
     __slots__ = ()  #43 (line in Coconut source)
     _coconut_is_data = True  #43 (line in Coconut source)
     __match_args__ = ()  #43 (line in Coconut source)
@@ -561,7 +563,7 @@ class LineSeparator(_coconut_case_data_GeneralCategory, _coconut.collections.nam
         __repr__ = _coconut.data_fields_repr  #43 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
 
-class ParagraphSeparator(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("ParagraphSeparator", ()), _coconut.case_data_variant):  #44 (line in Coconut source)
+class ParagraphSeparator(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ParagraphSeparator", ()), _coconut.union_variant):  #44 (line in Coconut source)
     __slots__ = ()  #44 (line in Coconut source)
     _coconut_is_data = True  #44 (line in Coconut source)
     __match_args__ = ()  #44 (line in Coconut source)
@@ -580,7 +582,7 @@ class ParagraphSeparator(_coconut_case_data_GeneralCategory, _coconut.collection
         __repr__ = _coconut.data_fields_repr  #44 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
 
-class Control(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("Control", ()), _coconut.case_data_variant):  #45 (line in Coconut source)
+class Control(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Control", ()), _coconut.union_variant):  #45 (line in Coconut source)
     __slots__ = ()  #45 (line in Coconut source)
     _coconut_is_data = True  #45 (line in Coconut source)
     __match_args__ = ()  #45 (line in Coconut source)
@@ -599,7 +601,7 @@ class Control(_coconut_case_data_GeneralCategory, _coconut.collections.namedtupl
         __repr__ = _coconut.data_fields_repr  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
 
-class Format(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("Format", ()), _coconut.case_data_variant):  #46 (line in Coconut source)
+class Format(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Format", ()), _coconut.union_variant):  #46 (line in Coconut source)
     __slots__ = ()  #46 (line in Coconut source)
     _coconut_is_data = True  #46 (line in Coconut source)
     __match_args__ = ()  #46 (line in Coconut source)
@@ -618,7 +620,7 @@ class Format(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple
         __repr__ = _coconut.data_fields_repr  #46 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
 
-class Surrogate(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("Surrogate", ()), _coconut.case_data_variant):  #47 (line in Coconut source)
+class Surrogate(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Surrogate", ()), _coconut.union_variant):  #47 (line in Coconut source)
     __slots__ = ()  #47 (line in Coconut source)
     _coconut_is_data = True  #47 (line in Coconut source)
     __match_args__ = ()  #47 (line in Coconut source)
@@ -637,7 +639,7 @@ class Surrogate(_coconut_case_data_GeneralCategory, _coconut.collections.namedtu
         __repr__ = _coconut.data_fields_repr  #47 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
 
-class PrivateUse(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("PrivateUse", ()), _coconut.case_data_variant):  #48 (line in Coconut source)
+class PrivateUse(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("PrivateUse", ()), _coconut.union_variant):  #48 (line in Coconut source)
     __slots__ = ()  #48 (line in Coconut source)
     _coconut_is_data = True  #48 (line in Coconut source)
     __match_args__ = ()  #48 (line in Coconut source)
@@ -656,7 +658,7 @@ class PrivateUse(_coconut_case_data_GeneralCategory, _coconut.collections.namedt
         __repr__ = _coconut.data_fields_repr  #48 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
 
-class NotAssigned(_coconut_case_data_GeneralCategory, _coconut.collections.namedtuple("NotAssigned", ()), _coconut.case_data_variant):  #49 (line in Coconut source)
+class NotAssigned(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("NotAssigned", ()), _coconut.union_variant):  #49 (line in Coconut source)
     __slots__ = ()  #49 (line in Coconut source)
     _coconut_is_data = True  #49 (line in Coconut source)
     __match_args__ = ()  #49 (line in Coconut source)
@@ -680,7 +682,7 @@ class NotAssigned(_coconut_case_data_GeneralCategory, _coconut.collections.named
 if TYPE_CHECKING:  #14 (line in Coconut source)
     GeneralCategory = UppercaseLetter | LowercaseLetter | TitlecaseLetter | ModifierLetter | OtherLetter | NonSpacingMark | SpacingCombiningMark | EnclosingMark | DecimalNumber | LetterNumber | OtherNumber | ConnectorPunctuation | DashPunctuation | OpenPunctuation | ClosePunctuation | InitialQuote | FinalQuote | OtherPunctuation | MathSymbol | CurrencySymbol | ModifierSymbol | OtherSymbol | Space | LineSeparator | ParagraphSeparator | Control | Format | Surrogate | PrivateUse | NotAssigned  #14 (line in Coconut source)
 else:  #14 (line in Coconut source)
-    GeneralCategory = _coconut_case_data_GeneralCategory  #14 (line in Coconut source)
+    GeneralCategory = _coconut_union_GeneralCategory  #14 (line in Coconut source)
 
 deriving("Ord", "Enum", "Bounded", "Read")(GeneralCategory)  #52 (line in Coconut source)
 

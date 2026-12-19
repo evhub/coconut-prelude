@@ -721,10 +721,10 @@ def test_function_monad() -> None:
 
 
 def test_deriving() -> None:
-    case data Color:
-        case Red()
-        case Green()
-        case Blue()
+    union Color:
+        data Red()
+        data Green()
+        data Blue()
 
     deriving(Ord, Enum, Bounded, Read)(Color)
     assert Red() < Green() < Blue()

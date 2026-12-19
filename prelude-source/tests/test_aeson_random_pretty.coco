@@ -31,14 +31,14 @@ import prelude.Data.Vector.Mutable as MV
 data Person(name: str, age: int, email: Maybe[str])
 
 
-case data Shape:
-    case Circle(r: float)
-    case Rect(w: float, h: float)
+union Shape:
+    data Circle(r: float)
+    data Rect(w: float, h: float)
 
 
-case data Color:
-    case Red()
-    case Green()
+union Color:
+    data Red()
+    data Green()
 
 
 data Point(x: int, y: int):

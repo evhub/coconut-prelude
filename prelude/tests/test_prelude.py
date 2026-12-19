@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb0fbf639
+# __coconut_hash__ = 0x74e4157f
 
-# Compiled with Coconut version 3.3.1-post_dev8
+# Compiled with Coconut version 3.3.1-post_dev9
 # This file was compiled from ../../prelude-source/tests/test_prelude.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev8', '39', True)
+_coconut_header_info = ('3.3.1-post_dev9', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1155,10 +1155,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_function_monad)  #716 (lin
 
 
 def test_deriving() -> None:  #723 (line in Coconut source)
-    class _coconut_case_data_Color(_coconut.case_data):  #724 (line in Coconut source)
+    class _coconut_union_Color(_coconut.union_base):  #724 (line in Coconut source)
         __slots__ = ()  #724 (line in Coconut source)
-    _coconut_case_data_Color.__name__ = _coconut_case_data_Color.__qualname__ = _coconut_py_str('Color')  #724 (line in Coconut source)
-    class Red(_coconut_case_data_Color, _coconut.collections.namedtuple("Red", ()), _coconut.case_data_variant):  #725 (line in Coconut source)
+        if not TYPE_CHECKING:  #724 (line in Coconut source)
+            _coconut_union_variants = ('Red', 'Green', 'Blue')  #724 (line in Coconut source)
+    _coconut_union_Color.__name__ = _coconut_union_Color.__qualname__ = _coconut_py_str('Color')  #724 (line in Coconut source)
+    class Red(_coconut_union_Color, _coconut.collections.namedtuple("Red", ()), _coconut.union_variant):  #725 (line in Coconut source)
         __slots__ = ()  #725 (line in Coconut source)
         _coconut_is_data = True  #725 (line in Coconut source)
         __match_args__ = ()  #725 (line in Coconut source)
@@ -1177,7 +1179,7 @@ def test_deriving() -> None:  #723 (line in Coconut source)
             __repr__ = _coconut.data_fields_repr  #725 (line in Coconut source)
             __reduce__ = _coconut_data_reduce  #725 (line in Coconut source)
 
-    class Green(_coconut_case_data_Color, _coconut.collections.namedtuple("Green", ()), _coconut.case_data_variant):  #726 (line in Coconut source)
+    class Green(_coconut_union_Color, _coconut.collections.namedtuple("Green", ()), _coconut.union_variant):  #726 (line in Coconut source)
         __slots__ = ()  #726 (line in Coconut source)
         _coconut_is_data = True  #726 (line in Coconut source)
         __match_args__ = ()  #726 (line in Coconut source)
@@ -1196,7 +1198,7 @@ def test_deriving() -> None:  #723 (line in Coconut source)
             __repr__ = _coconut.data_fields_repr  #726 (line in Coconut source)
             __reduce__ = _coconut_data_reduce  #726 (line in Coconut source)
 
-    class Blue(_coconut_case_data_Color, _coconut.collections.namedtuple("Blue", ()), _coconut.case_data_variant):  #727 (line in Coconut source)
+    class Blue(_coconut_union_Color, _coconut.collections.namedtuple("Blue", ()), _coconut.union_variant):  #727 (line in Coconut source)
         __slots__ = ()  #727 (line in Coconut source)
         _coconut_is_data = True  #727 (line in Coconut source)
         __match_args__ = ()  #727 (line in Coconut source)
@@ -1219,7 +1221,7 @@ def test_deriving() -> None:  #723 (line in Coconut source)
     if TYPE_CHECKING:  #724 (line in Coconut source)
         Color = Red | Green | Blue  #724 (line in Coconut source)
     else:  #724 (line in Coconut source)
-        Color = _coconut_case_data_Color  #724 (line in Coconut source)
+        Color = _coconut_union_Color  #724 (line in Coconut source)
 
     deriving(Ord, Enum, Bounded, Read)(Color)  #729 (line in Coconut source)
     assert Red() < Green() < Blue()  #730 (line in Coconut source)

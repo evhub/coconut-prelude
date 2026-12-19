@@ -41,38 +41,39 @@ from prelude.base.classes import _is_plain_tuple
 # Docs:
 
 
-case data Doc:
+union Doc:
     """
     data Doc ann
     """
-    case _Fail()
-    case _Empty()
-    case _Text(text: str)
-    case _Line()
-    case _FlatAlt(default: T.Any, flat: T.Any)
-    case _Cat(left: T.Any, right: T.Any)
-    case _Nest(indent: int, doc: T.Any)
-    case _Union(flat: T.Any, broken: T.Any)
-    case _Column(func: int -> T.Any)
-    case _Nesting(func: int -> T.Any)
-    case _WithPageWidth(func: T.Any -> T.Any)
-    case _Annotated(ann: T.Any, doc: T.Any)
-    case _Alter(func: T.Any -> T.Any[], doc: T.Any)
+    data _Fail()
+    data _Empty()
+    data _Text(text: str)
+    data _Line()
+    data _FlatAlt(default: T.Any, flat: T.Any)
+    data _Cat(left: T.Any, right: T.Any)
+    data _Nest(indent: int, doc: T.Any)
+    data _Union(flat: T.Any, broken: T.Any)
+    data _Column(func: int -> T.Any)
+    data _Nesting(func: int -> T.Any)
+    data _WithPageWidth(func: T.Any -> T.Any)
+    data _Annotated(ann: T.Any, doc: T.Any)
+    data _Alter(func: T.Any -> T.Any[], doc: T.Any)
 
-    def __mappend__(self, other: T.Any) -> Doc = _Cat(self, _doc(other))
+    with:
+        def __mappend__(self, other: T.Any) -> Doc = _Cat(self, _doc(other))
 
-    @staticmethod
-    def __mempty__() -> Doc = _Empty()
+        @staticmethod
+        def __mempty__() -> Doc = _Empty()
 
-    def __add__(self, other: T.Any) -> Doc = _Cat(self, _doc(other))  # type: ignore[override]
+        def __add__(self, other: T.Any) -> Doc = _Cat(self, _doc(other))  # type: ignore[override]
 
-    def __radd__(self, other: T.Any) -> Doc = _Cat(_doc(other), self)
+        def __radd__(self, other: T.Any) -> Doc = _Cat(_doc(other), self)
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Doc = reAnnotate(func, self)
+        def __fmap__(self, func: T.Any -> T.Any) -> Doc = reAnnotate(func, self)
 
-    def __str__(self) -> str = renderString(layoutPretty(defaultLayoutOptions, self))
+        def __str__(self) -> str = renderString(layoutPretty(defaultLayoutOptions, self))
 
-    def __show__(self) -> str = str(self)
+        def __show__(self) -> str = str(self)
 
 
 def _doc(x: T.Any) -> Doc = x if x `isinstance` Doc else pretty(x)
@@ -453,12 +454,12 @@ def reAnnotate(func: T.Any -> T.Any, doc: T.Any) -> Doc =
 # Layout:
 
 
-case data PageWidth:
+union PageWidth:
     """
     data PageWidth = AvailablePerLine Int Double | Unbounded
     """
-    case AvailablePerLine(lineLength: int, ribbonFraction: float)
-    case Unbounded()
+    data AvailablePerLine(lineLength: int, ribbonFraction: float)
+    data Unbounded()
 
 
 data LayoutOptions(layoutPageWidth: PageWidth)
@@ -468,14 +469,14 @@ data LayoutOptions(layoutPageWidth: PageWidth)
 defaultLayoutOptions: LayoutOptions = LayoutOptions(AvailablePerLine(80, 1.0))
 
 
-case data SimpleDoc:
+union SimpleDoc:
     """
     the elements of a SimpleDocStream, which here is a tuple of them
     """
-    case SText(text: str)
-    case SLine(indent: int)
-    case SAnnPush(ann: T.Any)
-    case SAnnPop()
+    data SText(text: str)
+    data SLine(indent: int)
+    data SAnnPush(ann: T.Any)
+    data SAnnPop()
 
 
 type SimpleDocStream = T.Tuple[SimpleDoc, ...]

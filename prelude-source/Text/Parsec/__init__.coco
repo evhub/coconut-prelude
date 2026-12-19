@@ -69,15 +69,15 @@ sourceColumn = .sourceColumn
 # Errors:
 
 
-case data Message:
+union Message:
     """
     data Message = SysUnExpect String | UnExpect String | Expect String | Message String
     -- (Message is Msg here, since a case can't share its type's name)
     """
-    case SysUnExpect(msg: str)
-    case UnExpect(msg: str)
-    case Expect(msg: str)
-    case Msg(msg: str)
+    data SysUnExpect(msg: str)
+    data UnExpect(msg: str)
+    data Expect(msg: str)
+    data Msg(msg: str)
 
 
 def messageString(m: Message) -> str =
@@ -179,50 +179,51 @@ def showErrorMessages(msgs: Message$[]) -> str =
 # Parsers:
 
 
-case data _Reply:
-    case _Ok(value: T.Any, index: int, user: T.Any, err: _Err)
-    case _Error(err: _Err, consumed: bool)
+union _Reply:
+    data _Ok(value: T.Any, index: int, user: T.Any, err: _Err)
+    data _Error(err: _Err, consumed: bool)
 
 
 data _Ctx(inp: str, name: str)
 
 
-case data Parsec:
+union Parsec:
     """
     data Parsec s u a
     -- a parser of strs with user state; a Functor, Applicative, Monad,
     --  MonadFail, and Alternative (where <|> is Parsec's committed choice)
     """
-    case _Prim(run: (_Ctx, int, T.Any) -> _Reply)
-    case _Pure(x: T.Any)
-    case _Lazy(thunk: () -> T.Any)
-    case _Bind(p: Parsec, func: T.Any -> T.Any)
-    case _Alt(left: Parsec, right: Parsec)
-    case _Try(inner: Parsec)
-    case _Label(labelled: Parsec, labels: T.Tuple[str, ...])
-    case _LookAhead(ahead: Parsec)
-    case _Many(repeated: Parsec)
+    data _Prim(run: (_Ctx, int, T.Any) -> _Reply)
+    data _Pure(x: T.Any)
+    data _Lazy(thunk: () -> T.Any)
+    data _Bind(p: Parsec, func: T.Any -> T.Any)
+    data _Alt(left: Parsec, right: Parsec)
+    data _Try(inner: Parsec)
+    data _Label(labelled: Parsec, labels: T.Tuple[str, ...])
+    data _LookAhead(ahead: Parsec)
+    data _Many(repeated: Parsec)
 
-    @staticmethod
-    def __pure__(x: T.Any) -> Parsec = _Pure(x)
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Parsec = _Pure(x)
 
-    @staticmethod
-    def __fail__(msg: str) -> Parsec = parserFail(msg)
+        @staticmethod
+        def __fail__(msg: str) -> Parsec = parserFail(msg)
 
-    @staticmethod
-    def __empty__() -> Parsec = parserZero
+        @staticmethod
+        def __empty__() -> Parsec = parserZero
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Parsec =
-        _Bind(self, func ..> _Pure)
+        def __fmap__(self, func: T.Any -> T.Any) -> Parsec =
+            _Bind(self, func ..> _Pure)
 
-    def __ap__(self, other: T.Any) -> Parsec =
-        _Bind(self, f => asParsec(other).__fmap__(f))
+        def __ap__(self, other: T.Any) -> Parsec =
+            _Bind(self, f => asParsec(other).__fmap__(f))
 
-    def __bind__(self, func: T.Any -> T.Any) -> Parsec =
-        _Bind(self, func)
+        def __bind__(self, func: T.Any -> T.Any) -> Parsec =
+            _Bind(self, func)
 
-    def __alt__(self, other: T.Any) -> Parsec =
-        _Alt(self, asParsec(other))
+        def __alt__(self, other: T.Any) -> Parsec =
+            _Alt(self, asParsec(other))
 
 
 #: Parser a = Parsec String () a
@@ -261,15 +262,15 @@ def lazy(thunk: () -> T.Any) -> Parsec =
 # and the stack is a linked list of (frame, rest) pairs.
 
 
-case data _Frame:
-    case _BindK(func: T.Any -> T.Any, start: int)
-    case _ThenK(start: int, mid: int, err: _Err)
-    case _AltK(right: Parsec, start: int, user: T.Any)
-    case _OrElseK(start: int, err: _Err)
-    case _TryK()
-    case _LabelK(labels: T.Tuple[str, ...], start: int)
-    case _LookAheadK(start: int, user: T.Any)
-    case _ManyK(repeated: Parsec, items: T.Tuple[T.Any, ...], start: int, user: T.Any)
+union _Frame:
+    data _BindK(func: T.Any -> T.Any, start: int)
+    data _ThenK(start: int, mid: int, err: _Err)
+    data _AltK(right: Parsec, start: int, user: T.Any)
+    data _OrElseK(start: int, err: _Err)
+    data _TryK()
+    data _LabelK(labels: T.Tuple[str, ...], start: int)
+    data _LookAheadK(start: int, user: T.Any)
+    data _ManyK(repeated: Parsec, items: T.Tuple[T.Any, ...], start: int, user: T.Any)
 
 
 type _Stack = T.Tuple[T.Any, ...]

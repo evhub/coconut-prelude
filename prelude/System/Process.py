@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1621d8bf
+# __coconut_hash__ = 0xa202e7ae
 
-# Compiled with Coconut version 3.3.1-post_dev8
+# Compiled with Coconut version 3.3.1-post_dev9
 # This file was compiled from ../../prelude-source/System/Process.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Handles, so System.IO's hGetContents, hPutStr, and hClose work on them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev8', '39', True)
+_coconut_header_info = ('3.3.1-post_dev9', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -101,13 +101,15 @@ from prelude.System.Exit import ExitSuccess  #13 (line in Coconut source)
 from prelude.System.Exit import ExitFailure  #13 (line in Coconut source)
 
 
-class _coconut_case_data_CmdSpec(_coconut.case_data):  #16 (line in Coconut source)
+class _coconut_union_CmdSpec(_coconut.union_base):  #16 (line in Coconut source)
     """
     data CmdSpec = ShellCommand String | RawCommand FilePath [String]
     """  #19 (line in Coconut source)
     __slots__ = ()  #16 (line in Coconut source)
-_coconut_case_data_CmdSpec.__name__ = _coconut_case_data_CmdSpec.__qualname__ = _coconut_py_str('CmdSpec')  #16 (line in Coconut source)
-class ShellCommand(_coconut_case_data_CmdSpec, _coconut.typing.NamedTuple("ShellCommand", [("command", 'str')]), _coconut.case_data_variant):  #20 (line in Coconut source)
+    if not TYPE_CHECKING:  #16 (line in Coconut source)
+        _coconut_union_variants = ('ShellCommand', 'RawCommand')  #16 (line in Coconut source)
+_coconut_union_CmdSpec.__name__ = _coconut_union_CmdSpec.__qualname__ = _coconut_py_str('CmdSpec')  #16 (line in Coconut source)
+class ShellCommand(_coconut_union_CmdSpec, _coconut.typing.NamedTuple("ShellCommand", [("command", 'str')]), _coconut.union_variant):  #20 (line in Coconut source)
     __slots__ = ()  #20 (line in Coconut source)
     _coconut_is_data = True  #20 (line in Coconut source)
     __match_args__ = ('command',)  #20 (line in Coconut source)
@@ -127,7 +129,7 @@ class ShellCommand(_coconut_case_data_CmdSpec, _coconut.typing.NamedTuple("Shell
         if _coconut.namedtuple_fields_use_overrides: (command,) = _coconut.data_field_getters(1)  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
 
-class RawCommand(_coconut_case_data_CmdSpec, _coconut.typing.NamedTuple("RawCommand", [("executable", 'str'), ("args", 'T.Tuple[str, ...]')]), _coconut.case_data_variant):  #21 (line in Coconut source)
+class RawCommand(_coconut_union_CmdSpec, _coconut.typing.NamedTuple("RawCommand", [("executable", 'str'), ("args", 'T.Tuple[str, ...]')]), _coconut.union_variant):  #21 (line in Coconut source)
     __slots__ = ()  #21 (line in Coconut source)
     _coconut_is_data = True  #21 (line in Coconut source)
     __match_args__ = ('executable', 'args')  #21 (line in Coconut source)
@@ -152,15 +154,17 @@ class RawCommand(_coconut_case_data_CmdSpec, _coconut.typing.NamedTuple("RawComm
 if TYPE_CHECKING:  #16 (line in Coconut source)
     CmdSpec = ShellCommand | RawCommand  #16 (line in Coconut source)
 else:  #16 (line in Coconut source)
-    CmdSpec = _coconut_case_data_CmdSpec  #16 (line in Coconut source)
+    CmdSpec = _coconut_union_CmdSpec  #16 (line in Coconut source)
 
-class _coconut_case_data_StdStream(_coconut.case_data):  #24 (line in Coconut source)
+class _coconut_union_StdStream(_coconut.union_base):  #24 (line in Coconut source)
     """
     data StdStream = Inherit | UseHandle Handle | CreatePipe | NoStream
     """  #27 (line in Coconut source)
     __slots__ = ()  #24 (line in Coconut source)
-_coconut_case_data_StdStream.__name__ = _coconut_case_data_StdStream.__qualname__ = _coconut_py_str('StdStream')  #24 (line in Coconut source)
-class Inherit(_coconut_case_data_StdStream, _coconut.collections.namedtuple("Inherit", ()), _coconut.case_data_variant):  #28 (line in Coconut source)
+    if not TYPE_CHECKING:  #24 (line in Coconut source)
+        _coconut_union_variants = ('Inherit', 'UseHandle', 'CreatePipe', 'NoStream')  #24 (line in Coconut source)
+_coconut_union_StdStream.__name__ = _coconut_union_StdStream.__qualname__ = _coconut_py_str('StdStream')  #24 (line in Coconut source)
+class Inherit(_coconut_union_StdStream, _coconut.collections.namedtuple("Inherit", ()), _coconut.union_variant):  #28 (line in Coconut source)
     __slots__ = ()  #28 (line in Coconut source)
     _coconut_is_data = True  #28 (line in Coconut source)
     __match_args__ = ()  #28 (line in Coconut source)
@@ -179,7 +183,7 @@ class Inherit(_coconut_case_data_StdStream, _coconut.collections.namedtuple("Inh
         __repr__ = _coconut.data_fields_repr  #28 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #28 (line in Coconut source)
 
-class UseHandle(_coconut_case_data_StdStream, _coconut.typing.NamedTuple("UseHandle", [("handle", 'T.Any')]), _coconut.case_data_variant):  #29 (line in Coconut source)
+class UseHandle(_coconut_union_StdStream, _coconut.typing.NamedTuple("UseHandle", [("handle", 'T.Any')]), _coconut.union_variant):  #29 (line in Coconut source)
     __slots__ = ()  #29 (line in Coconut source)
     _coconut_is_data = True  #29 (line in Coconut source)
     __match_args__ = ('handle',)  #29 (line in Coconut source)
@@ -199,7 +203,7 @@ class UseHandle(_coconut_case_data_StdStream, _coconut.typing.NamedTuple("UseHan
         if _coconut.namedtuple_fields_use_overrides: (handle,) = _coconut.data_field_getters(1)  #29 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
 
-class CreatePipe(_coconut_case_data_StdStream, _coconut.collections.namedtuple("CreatePipe", ()), _coconut.case_data_variant):  #30 (line in Coconut source)
+class CreatePipe(_coconut_union_StdStream, _coconut.collections.namedtuple("CreatePipe", ()), _coconut.union_variant):  #30 (line in Coconut source)
     __slots__ = ()  #30 (line in Coconut source)
     _coconut_is_data = True  #30 (line in Coconut source)
     __match_args__ = ()  #30 (line in Coconut source)
@@ -218,7 +222,7 @@ class CreatePipe(_coconut_case_data_StdStream, _coconut.collections.namedtuple("
         __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
-class NoStream(_coconut_case_data_StdStream, _coconut.collections.namedtuple("NoStream", ()), _coconut.case_data_variant):  #31 (line in Coconut source)
+class NoStream(_coconut_union_StdStream, _coconut.collections.namedtuple("NoStream", ()), _coconut.union_variant):  #31 (line in Coconut source)
     __slots__ = ()  #31 (line in Coconut source)
     _coconut_is_data = True  #31 (line in Coconut source)
     __match_args__ = ()  #31 (line in Coconut source)
@@ -242,7 +246,7 @@ class NoStream(_coconut_case_data_StdStream, _coconut.collections.namedtuple("No
 if TYPE_CHECKING:  #24 (line in Coconut source)
     StdStream = Inherit | UseHandle | CreatePipe | NoStream  #24 (line in Coconut source)
 else:  #24 (line in Coconut source)
-    StdStream = _coconut_case_data_StdStream  #24 (line in Coconut source)
+    StdStream = _coconut_union_StdStream  #24 (line in Coconut source)
 
 class CreateProcess(_coconut.typing.NamedTuple("CreateProcess", [("cmdspec", 'CmdSpec'), ("cwd", 'Maybe[str]'), ("env", 'Maybe[T.Any]'), ("std_in", 'StdStream'), ("std_out", 'StdStream'), ("std_err", 'StdStream')])):  #34 (line in Coconut source)
     """

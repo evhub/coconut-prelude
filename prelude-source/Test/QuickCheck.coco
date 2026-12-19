@@ -726,13 +726,20 @@ data Args(
 stdArgs = Args()
 
 
-case data Result:
+union Result:
     """
     data Result = Success {...} | GaveUp {...} | Failure {...}
     """
-    case Success(numTests: int, labels: T.Dict[str, int], output: str)
-    case GaveUp(numTests: int, numDiscarded: int, output: str)
-    case Failure(numTests: int, numShrinks: int, failingTestCase: T.List[str], reason: str, theException: BaseException?, output: str)
+    data Success(numTests: int, labels: T.Dict[str, int], output: str)
+    data GaveUp(numTests: int, numDiscarded: int, output: str)
+    data Failure(
+        numTests: int,
+        numShrinks: int,
+        failingTestCase: T.List[str],
+        reason: str,
+        theException: BaseException?,
+        output: str,
+    )
 
 
 def isSuccess(result: Result) -> bool =

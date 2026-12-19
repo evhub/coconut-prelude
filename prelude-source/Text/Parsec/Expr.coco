@@ -32,24 +32,24 @@ from prelude.base.classes import pure
 from prelude.Text.Parsec import Parsec, asParsec, choice, label, try_, parserFail
 
 
-case data Assoc:
+union Assoc:
     """
     data Assoc = AssocNone | AssocLeft | AssocRight
     """
-    case AssocNone()
-    case AssocLeft()
-    case AssocRight()
+    data AssocNone()
+    data AssocLeft()
+    data AssocRight()
 
 
-case data Operator:
+union Operator:
     """
     data Operator s u m a = Infix (ParsecT s u m (a -> a -> a)) Assoc
                           | Prefix (ParsecT s u m (a -> a))
                           | Postfix (ParsecT s u m (a -> a))
     """
-    case Infix(op: T.Any, assoc: Assoc)
-    case Prefix(op: T.Any)
-    case Postfix(op: T.Any)
+    data Infix(op: T.Any, assoc: Assoc)
+    data Prefix(op: T.Any)
+    data Postfix(op: T.Any)
 
 
 type OperatorTable = T.List[T.List[Operator]]

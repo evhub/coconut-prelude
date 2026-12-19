@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4a848e97
+# __coconut_hash__ = 0x89da215c
 
-# Compiled with Coconut version 3.3.1-post_dev8
+# Compiled with Coconut version 3.3.1-post_dev9
 # This file was compiled from ../../prelude-source/System/Random.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ random takes the type to generate first, as with a type application
 
 random and randomR handle int, float, bool, and str (one Char) values,
 tuples (random(T.Tuple[int, bool], g)), and Enum/Bounded types such as
-derived case data types. A type can define the static methods
+derived unions. A type can define the static methods
 __random__(g) and __randomR__(bounds, g), returning (value, next
 generator), to support them; a generator type defines __genWord64__ and
 __split__.
@@ -35,7 +35,7 @@ __split__.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev8', '39', True)
+_coconut_header_info = ('3.3.1-post_dev9', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False

@@ -8,12 +8,12 @@ import sys as _sys
 from prelude.base.io import IO
 
 
-case data ExitCode:
+union ExitCode:
     """
     data ExitCode = ExitSuccess | ExitFailure Int
     """
-    case ExitSuccess()
-    case ExitFailure(code: int)
+    data ExitSuccess()
+    data ExitFailure(code: int)
 
 
 def _exit_code(code: ExitCode) -> int = match code:

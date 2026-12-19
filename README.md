@@ -4,7 +4,7 @@ An implementation of [Haskell's `base` library](https://hackage.haskell.org/pack
 
 It's built to fit with Coconut (and Python) rather than fight it:
 
-- **Sum types are `case data`**, so `Maybe`, `Either`, `Ordering`, and friends work with Coconut pattern-matching (`match Just(x) in m:`), and pyright checks that matches are exhaustive.
+- **Sum types are `union`s**, so `Maybe`, `Either`, `Ordering`, and friends work with Coconut pattern-matching (`match Just(x) in m:`), and pyright checks that matches are exhaustive.
 - **Type classes are dunder methods.** Write `__fmap__`, `__bind__`, `__mappend__`, … on your own types and every generic function (`fmap`, `bind`, `traverse`, `mconcat`, `show`, …) works on them.
 - **Python's built-in types already have Haskell instances.** Lists and other sequences are Functors, Monads, Foldables, Traversables, and Monoids; functions are Reader monads; tuples and dicts are Monoids; and `show`/`read` use Haskell syntax for all of them.
 - **Return-type polymorphism works.** `pure(x)`, `fail(msg)`, `mempty`, and `empty` are placeholders that take the right type from whatever they're combined with, so `Just(1) >>>= (x => pure(x + 1)) == Just(2)`.
@@ -36,7 +36,7 @@ from prelude import operator <$>
 from prelude.Control.Monad.State import State, get, put, evalState
 from prelude.Text.Printf import printf
 
-# Maybe and Either are case data
+# Maybe and Either are unions
 safe_div = (x, y) => nothing if y == 0 else Just(x / y)
 assert Just(10) >>>= safe_div$(?, 2) == Just(5.0)
 assert (.+1) <$> Right(1) == Right(2)
@@ -100,7 +100,7 @@ unIO(main)
 | `prelude.Data.List.NonEmpty` | Non-empty lists |
 | `prelude.Data.Text` (`.IO`, `.Read`, `.Encoding`) | The text package's API on `str` (import it qualified): `splitOn`, `breakOn`, `strip`, `justifyLeft`, `toCaseFold`, `commonPrefixes`, …; `decimal`/`signed`/`rational` readers; `encodeUtf8`/`decodeUtf8_` |
 | `prelude.Data.ByteString` (`.Char8`) | The bytestring API on `bytes` (import it qualified): Word8 elements as ints, or as one-character strs in `Char8` (`pack`/`unpack`, `split`, `breakSubstring`, `spanEnd`, `unfoldrN`, `readInt`, `words`/`lines`, binary file and handle I/O, …) |
-| `prelude.Data.Aeson` | JSON (the aeson package): the `Value` sum type, `encode`/`decode`/`eitherDecode` with conversions chosen by type (`decode(T.List[Person], s)`), Generic-style encodings of `data` and `case data` types, aeson's error messages with paths (`Error in $[0].age: …`), `withObject`, `field` (`.:`), `fieldMaybe` (`.:?`), and `.!=` |
+| `prelude.Data.Aeson` | JSON (the aeson package): the `Value` sum type, `encode`/`decode`/`eitherDecode` with conversions chosen by type (`decode(T.List[Person], s)`), Generic-style encodings of `data` types and unions, aeson's error messages with paths (`Error in $[0].age: …`), `withObject`, `field` (`.:`), `fieldMaybe` (`.:?`), and `.!=` |
 | `prelude.Prettyprinter` | Wadler/Leijen pretty printing (the prettyprinter package): `group`, `nest`, `align`, `hang`, `sep`/`vsep`/`fillSep`, `list`/`tupled`, `fill`, `<+>`, annotations, and `layoutPretty` with page and ribbon widths (stack-safe) |
 | `prelude.Data.Functor.Foldable` | Recursion schemes (the recursion-schemes package): `Fix`, `ListF`, `TreeF`, `project`/`embed`, `cata`, `para`, `histo` (with `Cofree`), `ana`, `apo`, `hylo`, `refix`, `hoist`, all in constant stack space |
 | `prelude.Data.List.Split` | The split package: `splitOn`, `splitWhen`, `chunksOf`, `wordsBy`, `linesBy`, `splitPlaces`, `divvy`, and its `Splitter` combinators (`oneOf`, `dropDelims`, `keepDelimsL`, `condense`, `dropBlanks`, …) |
@@ -200,17 +200,17 @@ Give your types the dunder methods for the type classes they belong to:
 For example:
 
 ```coconut
-case data Tree[A]:
-    case Leaf()
-    case Node(left: Tree[A], value: A, right: Tree[A])
+union Tree[A]:
+    data Leaf()
+    data Node(left: Tree[A], value: A, right: Tree[A])
+    with:
+        def __fmap__(self, func) = match self:
+            case Node(l, x, r): Node(fmap(func, l), func(x), fmap(func, r))
+            case _: self
 
-    def __fmap__(self, func) = match self:
-        case Node(l, x, r): Node(fmap(func, l), func(x), fmap(func, r))
-        case _: self
-
-    def __toList__(self) = match self:
-        case Node(l, x, r): toList(l) :: (x,) :: toList(r)
-        case _: ()
+        def __toList__(self) = match self:
+            case Node(l, x, r): toList(l) :: (x,) :: toList(r)
+            case _: ()
 
 deriving(Ord, Read)(Tree)  # Eq and Show come for free
 
@@ -220,7 +220,7 @@ assert show(t) == "Node Leaf 1 (Node Leaf 2 Leaf)"
 assert read(show(t)) == t
 ```
 
-`deriving(...)` can derive `Ord`, `Enum`, `Bounded`, and `Read` for `case data` types and groups of `data` types. Single-field wrappers can subclass `prelude.base.newtype.Newtype` to get the identity Functor/Monad/Traversable instances and Haskell record syntax in `show`/`read`.
+`deriving(...)` can derive `Ord`, `Enum`, `Bounded`, and `Read` for unions and groups of `data` types. Single-field wrappers can subclass `prelude.base.newtype.Newtype` to get the identity Functor/Monad/Traversable instances and Haskell record syntax in `show`/`read`.
 
 ## Development
 

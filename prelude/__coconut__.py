@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.3.1-post_dev8
+# Compiled with Coconut version 3.3.1-post_dev9
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev8', '39', True)
+_coconut_header_info = ('3.3.1-post_dev9', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -329,25 +329,46 @@ class _coconut:
     abc.Sequence.register(collections.deque)
     Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, print, bytearray, StopAsyncIteration = Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, print, bytearray, StopAsyncIteration
     str_like_types = str, bytes, bytearray
-    class case_data(tuple):
-        """Base class of the base classes of all case data types (a tuple at runtime, such that the base class of the variants of a case data, which comes before their fields' tuple class, puts tuple before its own base classes)."""
+    class union_base:
+        """Base class of the base classes of all unions (which type checkers see as the Union of their variants instead). Each variant inherits from its union's base class first, and lists the bases from the union's 'from' again after its own bases (and its fields), which puts those after them in its MRO."""
         __slots__ = ()
-    class case_data_variant:
-        """Base class of all case data variants."""
+        def __new__(cls, *args, **kwargs):
+            """Raises a TypeError for a union itself, whose variants are what can be instantiated, and otherwise makes the object with the __new__ after this one (for a union variant whose __init_subclass__ below didn't give it that __new__ directly)."""
+            variants = cls.__dict__.get("_coconut_union_variants")
+            if variants is not None:
+                raise _coconut.TypeError("union '" + cls.__name__ + "' can't be instantiated itself (instantiate one of its variants instead: " + ", ".join(variants) + ")")
+            new = _coconut.super(_coconut.union_base, cls).__new__
+            if new is _coconut.object.__new__:
+                if (args or kwargs) and cls.__init__ is _coconut.object.__init__:
+                    raise _coconut.TypeError(cls.__name__ + "() takes no arguments")
+                return new(cls)
+            return new(cls, *args, **kwargs)
+        def __init_subclass__(cls, **kwargs):
+            """Gives each union variant that would otherwise get the __new__ above the __new__ that comes after it directly, so that making one doesn't have to go through the __new__ above (on 3.6+, which calls __init_subclass__), unless that's object's, which needs the __new__ above to leave out the arguments."""
+            _coconut.super(_coconut.union_base, cls).__init_subclass__(**kwargs)
+            if "_coconut_union_variants" not in cls.__dict__ and cls.__new__ is _coconut.union_base.__new__:
+                mro = cls.__mro__
+                for base in mro[mro.index(_coconut.union_base) + 1:]:
+                    if "__new__" in base.__dict__:
+                        if base is not _coconut.object:
+                            cls.__new__ = base.__dict__["__new__"]
+                        break
+    class union_variant:
+        """Base class of all union variants."""
         __slots__ = ()
     @staticmethod
-    def case_data_named(name):
-        """Decorator that gives the base class of a decorated case data type its name before its decorators see it."""
+    def union_named(name):
+        """Decorator that gives the base class of a decorated union its name before its decorators see it."""
         def set_name(cls):
             cls.__name__ = cls.__qualname__ = name
             return cls
         return set_name
     @staticmethod
-    def case_data_hash(self):
-        """The __hash__ of a case data variant that has an __eq__ of its own (which on its own would make it unhashable) but gets its __hash__ from the shared statements of its case data."""
+    def union_hash(self):
+        """The __hash__ of a union variant that has an __eq__ of its own (which on its own would make it unhashable) but gets its __hash__ from the with: block of its union."""
         for base in self.__class__.__mro__:
-            base_hash = base.__dict__.get("__hash__", _coconut.case_data_hash)
-            if base_hash is not _coconut.case_data_hash:
+            base_hash = base.__dict__.get("__hash__", _coconut.union_hash)
+            if base_hash is not _coconut.union_hash:
                 if base_hash is None:
                     break
                 return base_hash.__get__(self, self.__class__)()
@@ -396,7 +417,7 @@ class _coconut:
     @staticmethod
     def match_must_be_total(unhandled):
         """Only ever used by type checkers, for exhaustiveness checking."""
-    match_must_handle_case_data = case_data_leftover = match_unhandled = match_must_be_total
+    match_must_handle_union = union_leftover = match_unhandled = match_must_be_total
     @staticmethod
     def match_already_handled():
         """Only ever used by type checkers, for exhaustiveness checking."""
@@ -3933,8 +3954,8 @@ def derive_data_methods(cls):
 
     From one or more of __lt__, __le__, __gt__, and __ge__, it derives the others, as functools.total_ordering does (which can't for data types, since tuple defines them all). From __getitem__ and __len__, it derives __iter__, and from __iter__, it derives __contains__, count, and index; reversed() and iterator slicing already go through __getitem__ and __len__. It raises a TypeError for a data type that defines other sequence methods without both __getitem__ and __len__, since those would still come from the tuple of its fields."""
     if not (_coconut.isinstance(cls, _coconut_type) and _coconut.issubclass(cls, _coconut.tuple) and _coconut.getattr(cls, "_coconut_is_data", False)):
-        if _coconut.isinstance(cls, _coconut_type) and _coconut.issubclass(cls, _coconut.case_data):
-            raise _coconut.TypeError("derive_data_methods can't be applied to case data '" + cls.__name__ + "' as a whole; put @derive_data_methods before each of its case lines instead")
+        if _coconut.isinstance(cls, _coconut_type) and _coconut.issubclass(cls, _coconut.union_base) and not _coconut.issubclass(cls, _coconut.union_variant):
+            raise _coconut.TypeError("derive_data_methods can't be applied to union '" + cls.__name__ + "' as a whole; put @derive_data_methods before each of its data variants instead")
         raise _coconut.TypeError("derive_data_methods only works on data types, not " + _coconut.repr(cls) + " (for other classes, use functools.total_ordering to derive comparison methods, or inherit from collections.abc.Sequence to derive sequence methods)")
     def derive(name, method):
         method.__name__ = _coconut_py_str(name)

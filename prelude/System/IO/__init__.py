@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd09b132c
+# __coconut_hash__ = 0x85b80aa7
 
-# Compiled with Coconut version 3.3.1-post_dev8
+# Compiled with Coconut version 3.3.1-post_dev9
 # This file was compiled from ../../../prelude-source/System/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ to the current sys.stdin, sys.stdout, and sys.stderr.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev8', '39', True)
+_coconut_header_info = ('3.3.1-post_dev9', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -149,13 +149,15 @@ stderr: T.Any = _StdHandle("stderr")  #56 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #56 (line in Coconut source)
 
 
-class _coconut_case_data_IOMode(_coconut.case_data):  #59 (line in Coconut source)
+class _coconut_union_IOMode(_coconut.union_base):  #59 (line in Coconut source)
     """
     data IOMode = ReadMode | WriteMode | AppendMode | ReadWriteMode
     """  #62 (line in Coconut source)
     __slots__ = ()  #59 (line in Coconut source)
-_coconut_case_data_IOMode.__name__ = _coconut_case_data_IOMode.__qualname__ = _coconut_py_str('IOMode')  #59 (line in Coconut source)
-class ReadMode(_coconut_case_data_IOMode, _coconut.collections.namedtuple("ReadMode", ()), _coconut.case_data_variant):  #63 (line in Coconut source)
+    if not TYPE_CHECKING:  #59 (line in Coconut source)
+        _coconut_union_variants = ('ReadMode', 'WriteMode', 'AppendMode', 'ReadWriteMode')  #59 (line in Coconut source)
+_coconut_union_IOMode.__name__ = _coconut_union_IOMode.__qualname__ = _coconut_py_str('IOMode')  #59 (line in Coconut source)
+class ReadMode(_coconut_union_IOMode, _coconut.collections.namedtuple("ReadMode", ()), _coconut.union_variant):  #63 (line in Coconut source)
     __slots__ = ()  #63 (line in Coconut source)
     _coconut_is_data = True  #63 (line in Coconut source)
     __match_args__ = ()  #63 (line in Coconut source)
@@ -174,7 +176,7 @@ class ReadMode(_coconut_case_data_IOMode, _coconut.collections.namedtuple("ReadM
         __repr__ = _coconut.data_fields_repr  #63 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #63 (line in Coconut source)
 
-class WriteMode(_coconut_case_data_IOMode, _coconut.collections.namedtuple("WriteMode", ()), _coconut.case_data_variant):  #64 (line in Coconut source)
+class WriteMode(_coconut_union_IOMode, _coconut.collections.namedtuple("WriteMode", ()), _coconut.union_variant):  #64 (line in Coconut source)
     __slots__ = ()  #64 (line in Coconut source)
     _coconut_is_data = True  #64 (line in Coconut source)
     __match_args__ = ()  #64 (line in Coconut source)
@@ -193,7 +195,7 @@ class WriteMode(_coconut_case_data_IOMode, _coconut.collections.namedtuple("Writ
         __repr__ = _coconut.data_fields_repr  #64 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #64 (line in Coconut source)
 
-class AppendMode(_coconut_case_data_IOMode, _coconut.collections.namedtuple("AppendMode", ()), _coconut.case_data_variant):  #65 (line in Coconut source)
+class AppendMode(_coconut_union_IOMode, _coconut.collections.namedtuple("AppendMode", ()), _coconut.union_variant):  #65 (line in Coconut source)
     __slots__ = ()  #65 (line in Coconut source)
     _coconut_is_data = True  #65 (line in Coconut source)
     __match_args__ = ()  #65 (line in Coconut source)
@@ -212,7 +214,7 @@ class AppendMode(_coconut_case_data_IOMode, _coconut.collections.namedtuple("App
         __repr__ = _coconut.data_fields_repr  #65 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #65 (line in Coconut source)
 
-class ReadWriteMode(_coconut_case_data_IOMode, _coconut.collections.namedtuple("ReadWriteMode", ()), _coconut.case_data_variant):  #66 (line in Coconut source)
+class ReadWriteMode(_coconut_union_IOMode, _coconut.collections.namedtuple("ReadWriteMode", ()), _coconut.union_variant):  #66 (line in Coconut source)
     __slots__ = ()  #66 (line in Coconut source)
     _coconut_is_data = True  #66 (line in Coconut source)
     __match_args__ = ()  #66 (line in Coconut source)
@@ -236,15 +238,17 @@ class ReadWriteMode(_coconut_case_data_IOMode, _coconut.collections.namedtuple("
 if TYPE_CHECKING:  #59 (line in Coconut source)
     IOMode = ReadMode | WriteMode | AppendMode | ReadWriteMode  #59 (line in Coconut source)
 else:  #59 (line in Coconut source)
-    IOMode = _coconut_case_data_IOMode  #59 (line in Coconut source)
+    IOMode = _coconut_union_IOMode  #59 (line in Coconut source)
 
-class _coconut_case_data_BufferMode(_coconut.case_data):  #69 (line in Coconut source)
+class _coconut_union_BufferMode(_coconut.union_base):  #69 (line in Coconut source)
     """
     data BufferMode = NoBuffering | LineBuffering | BlockBuffering (Maybe Int)
     """  #72 (line in Coconut source)
     __slots__ = ()  #69 (line in Coconut source)
-_coconut_case_data_BufferMode.__name__ = _coconut_case_data_BufferMode.__qualname__ = _coconut_py_str('BufferMode')  #69 (line in Coconut source)
-class NoBuffering(_coconut_case_data_BufferMode, _coconut.collections.namedtuple("NoBuffering", ()), _coconut.case_data_variant):  #73 (line in Coconut source)
+    if not TYPE_CHECKING:  #69 (line in Coconut source)
+        _coconut_union_variants = ('NoBuffering', 'LineBuffering', 'BlockBuffering')  #69 (line in Coconut source)
+_coconut_union_BufferMode.__name__ = _coconut_union_BufferMode.__qualname__ = _coconut_py_str('BufferMode')  #69 (line in Coconut source)
+class NoBuffering(_coconut_union_BufferMode, _coconut.collections.namedtuple("NoBuffering", ()), _coconut.union_variant):  #73 (line in Coconut source)
     __slots__ = ()  #73 (line in Coconut source)
     _coconut_is_data = True  #73 (line in Coconut source)
     __match_args__ = ()  #73 (line in Coconut source)
@@ -263,7 +267,7 @@ class NoBuffering(_coconut_case_data_BufferMode, _coconut.collections.namedtuple
         __repr__ = _coconut.data_fields_repr  #73 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #73 (line in Coconut source)
 
-class LineBuffering(_coconut_case_data_BufferMode, _coconut.collections.namedtuple("LineBuffering", ()), _coconut.case_data_variant):  #74 (line in Coconut source)
+class LineBuffering(_coconut_union_BufferMode, _coconut.collections.namedtuple("LineBuffering", ()), _coconut.union_variant):  #74 (line in Coconut source)
     __slots__ = ()  #74 (line in Coconut source)
     _coconut_is_data = True  #74 (line in Coconut source)
     __match_args__ = ()  #74 (line in Coconut source)
@@ -282,7 +286,7 @@ class LineBuffering(_coconut_case_data_BufferMode, _coconut.collections.namedtup
         __repr__ = _coconut.data_fields_repr  #74 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #74 (line in Coconut source)
 
-class BlockBuffering(_coconut_case_data_BufferMode, _coconut.typing.NamedTuple("BlockBuffering", [("size", 'Maybe[int]')]), _coconut.case_data_variant):  #75 (line in Coconut source)
+class BlockBuffering(_coconut_union_BufferMode, _coconut.typing.NamedTuple("BlockBuffering", [("size", 'Maybe[int]')]), _coconut.union_variant):  #75 (line in Coconut source)
     __slots__ = ()  #75 (line in Coconut source)
     _coconut_is_data = True  #75 (line in Coconut source)
     __match_args__ = ('size',)  #75 (line in Coconut source)
@@ -307,7 +311,7 @@ class BlockBuffering(_coconut_case_data_BufferMode, _coconut.typing.NamedTuple("
 if TYPE_CHECKING:  #69 (line in Coconut source)
     BufferMode = NoBuffering | LineBuffering | BlockBuffering  #69 (line in Coconut source)
 else:  #69 (line in Coconut source)
-    BufferMode = _coconut_case_data_BufferMode  #69 (line in Coconut source)
+    BufferMode = _coconut_union_BufferMode  #69 (line in Coconut source)
 
 def _python_mode(mode: IOMode) -> str:  #78 (line in Coconut source)
     _coconut_case_match_to_0 = mode  #78 (line in Coconut source)

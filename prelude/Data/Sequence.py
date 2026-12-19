@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2995d542
+# __coconut_hash__ = 0xbda465b
 
-# Compiled with Coconut version 3.3.1-post_dev8
+# Compiled with Coconut version 3.3.1-post_dev9
 # This file was compiled from ../../prelude-source/Data/Sequence.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ a finger tree; this one is a tuple, so operations at the ends copy it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev8', '39', True)
+_coconut_header_info = ('3.3.1-post_dev9', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -224,14 +224,16 @@ class Seq(_coconut_data_fields_Seq[_coconut_typevar_A_0], _coconut.typing.Generi
 
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #60 (line in Coconut source)
-class _coconut_case_data_ViewL(_coconut.case_data, _coconut.typing.Generic[_coconut_typevar_A_1]):  #60 (line in Coconut source)
+class _coconut_union_ViewL(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_1]):  #60 (line in Coconut source)
     """
     data ViewL a = EmptyL | a :< Seq a
     -- the view of a sequence from its left end
     """  #64 (line in Coconut source)
     __slots__ = ()  #60 (line in Coconut source)
-_coconut_case_data_ViewL.__name__ = _coconut_case_data_ViewL.__qualname__ = _coconut_py_str('ViewL')  #60 (line in Coconut source)
-class EmptyL(_coconut_case_data_ViewL[_coconut_typevar_A_1], _coconut.collections.namedtuple("EmptyL", ()), _coconut.case_data_variant):  #65 (line in Coconut source)
+    if not TYPE_CHECKING:  #60 (line in Coconut source)
+        _coconut_union_variants = ('EmptyL', 'ConsL')  #60 (line in Coconut source)
+_coconut_union_ViewL.__name__ = _coconut_union_ViewL.__qualname__ = _coconut_py_str('ViewL')  #60 (line in Coconut source)
+class EmptyL(_coconut_union_ViewL[_coconut_typevar_A_1], _coconut.collections.namedtuple("EmptyL", ()), _coconut.union_variant):  #65 (line in Coconut source)
     __slots__ = ()  #65 (line in Coconut source)
     _coconut_is_data = True  #65 (line in Coconut source)
     __match_args__ = ()  #65 (line in Coconut source)
@@ -264,7 +266,7 @@ if TYPE_CHECKING:  #66 (line in Coconut source)
 else:  #66 (line in Coconut source)
     class _coconut_data_fields_ConsL(_coconut.typing.NamedTuple("ConsL", [("head", '_coconut_typevar_A_1'), ("tail", 'Seq[_coconut_typevar_A_1]')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #66 (line in Coconut source)
         __slots__ = ()  #66 (line in Coconut source)
-class ConsL(_coconut_case_data_ViewL[_coconut_typevar_A_1], _coconut_data_fields_ConsL[_coconut_typevar_A_1], _coconut.case_data_variant):  #66 (line in Coconut source)
+class ConsL(_coconut_union_ViewL[_coconut_typevar_A_1], _coconut_data_fields_ConsL[_coconut_typevar_A_1], _coconut.union_variant):  #66 (line in Coconut source)
     __slots__ = ()  #66 (line in Coconut source)
     _coconut_is_data = True  #66 (line in Coconut source)
     __match_args__ = ('head', 'tail')  #66 (line in Coconut source)
@@ -289,17 +291,19 @@ class ConsL(_coconut_case_data_ViewL[_coconut_typevar_A_1], _coconut_data_fields
 if TYPE_CHECKING:  #60 (line in Coconut source)
     ViewL = _coconut.typing.Union[EmptyL[_coconut_typevar_A_1], ConsL[_coconut_typevar_A_1]]  #60 (line in Coconut source)
 else:  #60 (line in Coconut source)
-    ViewL = _coconut_case_data_ViewL  #60 (line in Coconut source)
+    ViewL = _coconut_union_ViewL  #60 (line in Coconut source)
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #69 (line in Coconut source)
-class _coconut_case_data_ViewR(_coconut.case_data, _coconut.typing.Generic[_coconut_typevar_A_2]):  #69 (line in Coconut source)
+class _coconut_union_ViewR(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_2]):  #69 (line in Coconut source)
     """
     data ViewR a = EmptyR | Seq a :> a
     -- the view of a sequence from its right end
     """  #73 (line in Coconut source)
     __slots__ = ()  #69 (line in Coconut source)
-_coconut_case_data_ViewR.__name__ = _coconut_case_data_ViewR.__qualname__ = _coconut_py_str('ViewR')  #69 (line in Coconut source)
-class EmptyR(_coconut_case_data_ViewR[_coconut_typevar_A_2], _coconut.collections.namedtuple("EmptyR", ()), _coconut.case_data_variant):  #74 (line in Coconut source)
+    if not TYPE_CHECKING:  #69 (line in Coconut source)
+        _coconut_union_variants = ('EmptyR', 'SnocR')  #69 (line in Coconut source)
+_coconut_union_ViewR.__name__ = _coconut_union_ViewR.__qualname__ = _coconut_py_str('ViewR')  #69 (line in Coconut source)
+class EmptyR(_coconut_union_ViewR[_coconut_typevar_A_2], _coconut.collections.namedtuple("EmptyR", ()), _coconut.union_variant):  #74 (line in Coconut source)
     __slots__ = ()  #74 (line in Coconut source)
     _coconut_is_data = True  #74 (line in Coconut source)
     __match_args__ = ()  #74 (line in Coconut source)
@@ -332,7 +336,7 @@ if TYPE_CHECKING:  #75 (line in Coconut source)
 else:  #75 (line in Coconut source)
     class _coconut_data_fields_SnocR(_coconut.typing.NamedTuple("SnocR", [("init", 'Seq[_coconut_typevar_A_2]'), ("last", '_coconut_typevar_A_2')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #75 (line in Coconut source)
         __slots__ = ()  #75 (line in Coconut source)
-class SnocR(_coconut_case_data_ViewR[_coconut_typevar_A_2], _coconut_data_fields_SnocR[_coconut_typevar_A_2], _coconut.case_data_variant):  #75 (line in Coconut source)
+class SnocR(_coconut_union_ViewR[_coconut_typevar_A_2], _coconut_data_fields_SnocR[_coconut_typevar_A_2], _coconut.union_variant):  #75 (line in Coconut source)
     __slots__ = ()  #75 (line in Coconut source)
     _coconut_is_data = True  #75 (line in Coconut source)
     __match_args__ = ('init', 'last')  #75 (line in Coconut source)
@@ -357,7 +361,7 @@ class SnocR(_coconut_case_data_ViewR[_coconut_typevar_A_2], _coconut_data_fields
 if TYPE_CHECKING:  #69 (line in Coconut source)
     ViewR = _coconut.typing.Union[EmptyR[_coconut_typevar_A_2], SnocR[_coconut_typevar_A_2]]  #69 (line in Coconut source)
 else:  #69 (line in Coconut source)
-    ViewR = _coconut_case_data_ViewR  #69 (line in Coconut source)
+    ViewR = _coconut_union_ViewR  #69 (line in Coconut source)
 
 empty: Seq[T.Any] = Seq()  #78 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #78 (line in Coconut source)

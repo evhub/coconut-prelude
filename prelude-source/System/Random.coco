@@ -16,7 +16,7 @@ random takes the type to generate first, as with a type application
 
 random and randomR handle int, float, bool, and str (one Char) values,
 tuples (random(T.Tuple[int, bool], g)), and Enum/Bounded types such as
-derived case data types. A type can define the static methods
+derived unions. A type can define the static methods
 __random__(g) and __randomR__(bounds, g), returning (value, next
 generator), to support them; a generator type defines __genWord64__ and
 __split__.

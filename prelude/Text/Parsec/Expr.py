@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4c3e62e6
+# __coconut_hash__ = 0x6c731325
 
-# Compiled with Coconut version 3.3.1-post_dev8
+# Compiled with Coconut version 3.3.1-post_dev9
 # This file was compiled from ../../../prelude-source/Text/Parsec/Expr.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ parser returns the function to apply:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev8', '39', True)
+_coconut_header_info = ('3.3.1-post_dev9', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -121,13 +121,15 @@ from prelude.Text.Parsec import try_  #32 (line in Coconut source)
 from prelude.Text.Parsec import parserFail  #32 (line in Coconut source)
 
 
-class _coconut_case_data_Assoc(_coconut.case_data):  #35 (line in Coconut source)
+class _coconut_union_Assoc(_coconut.union_base):  #35 (line in Coconut source)
     """
     data Assoc = AssocNone | AssocLeft | AssocRight
     """  #38 (line in Coconut source)
     __slots__ = ()  #35 (line in Coconut source)
-_coconut_case_data_Assoc.__name__ = _coconut_case_data_Assoc.__qualname__ = _coconut_py_str('Assoc')  #35 (line in Coconut source)
-class AssocNone(_coconut_case_data_Assoc, _coconut.collections.namedtuple("AssocNone", ()), _coconut.case_data_variant):  #39 (line in Coconut source)
+    if not TYPE_CHECKING:  #35 (line in Coconut source)
+        _coconut_union_variants = ('AssocNone', 'AssocLeft', 'AssocRight')  #35 (line in Coconut source)
+_coconut_union_Assoc.__name__ = _coconut_union_Assoc.__qualname__ = _coconut_py_str('Assoc')  #35 (line in Coconut source)
+class AssocNone(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocNone", ()), _coconut.union_variant):  #39 (line in Coconut source)
     __slots__ = ()  #39 (line in Coconut source)
     _coconut_is_data = True  #39 (line in Coconut source)
     __match_args__ = ()  #39 (line in Coconut source)
@@ -146,7 +148,7 @@ class AssocNone(_coconut_case_data_Assoc, _coconut.collections.namedtuple("Assoc
         __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
 
-class AssocLeft(_coconut_case_data_Assoc, _coconut.collections.namedtuple("AssocLeft", ()), _coconut.case_data_variant):  #40 (line in Coconut source)
+class AssocLeft(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocLeft", ()), _coconut.union_variant):  #40 (line in Coconut source)
     __slots__ = ()  #40 (line in Coconut source)
     _coconut_is_data = True  #40 (line in Coconut source)
     __match_args__ = ()  #40 (line in Coconut source)
@@ -165,7 +167,7 @@ class AssocLeft(_coconut_case_data_Assoc, _coconut.collections.namedtuple("Assoc
         __repr__ = _coconut.data_fields_repr  #40 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
 
-class AssocRight(_coconut_case_data_Assoc, _coconut.collections.namedtuple("AssocRight", ()), _coconut.case_data_variant):  #41 (line in Coconut source)
+class AssocRight(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocRight", ()), _coconut.union_variant):  #41 (line in Coconut source)
     __slots__ = ()  #41 (line in Coconut source)
     _coconut_is_data = True  #41 (line in Coconut source)
     __match_args__ = ()  #41 (line in Coconut source)
@@ -189,17 +191,19 @@ class AssocRight(_coconut_case_data_Assoc, _coconut.collections.namedtuple("Asso
 if TYPE_CHECKING:  #35 (line in Coconut source)
     Assoc = AssocNone | AssocLeft | AssocRight  #35 (line in Coconut source)
 else:  #35 (line in Coconut source)
-    Assoc = _coconut_case_data_Assoc  #35 (line in Coconut source)
+    Assoc = _coconut_union_Assoc  #35 (line in Coconut source)
 
-class _coconut_case_data_Operator(_coconut.case_data):  #44 (line in Coconut source)
+class _coconut_union_Operator(_coconut.union_base):  #44 (line in Coconut source)
     """
     data Operator s u m a = Infix (ParsecT s u m (a -> a -> a)) Assoc
                           | Prefix (ParsecT s u m (a -> a))
                           | Postfix (ParsecT s u m (a -> a))
     """  #49 (line in Coconut source)
     __slots__ = ()  #44 (line in Coconut source)
-_coconut_case_data_Operator.__name__ = _coconut_case_data_Operator.__qualname__ = _coconut_py_str('Operator')  #44 (line in Coconut source)
-class Infix(_coconut_case_data_Operator, _coconut.typing.NamedTuple("Infix", [("op", 'T.Any'), ("assoc", 'Assoc')]), _coconut.case_data_variant):  #50 (line in Coconut source)
+    if not TYPE_CHECKING:  #44 (line in Coconut source)
+        _coconut_union_variants = ('Infix', 'Prefix', 'Postfix')  #44 (line in Coconut source)
+_coconut_union_Operator.__name__ = _coconut_union_Operator.__qualname__ = _coconut_py_str('Operator')  #44 (line in Coconut source)
+class Infix(_coconut_union_Operator, _coconut.typing.NamedTuple("Infix", [("op", 'T.Any'), ("assoc", 'Assoc')]), _coconut.union_variant):  #50 (line in Coconut source)
     __slots__ = ()  #50 (line in Coconut source)
     _coconut_is_data = True  #50 (line in Coconut source)
     __match_args__ = ('op', 'assoc')  #50 (line in Coconut source)
@@ -219,7 +223,7 @@ class Infix(_coconut_case_data_Operator, _coconut.typing.NamedTuple("Infix", [("
         if _coconut.namedtuple_fields_use_overrides: (op, assoc,) = _coconut.data_field_getters(2)  #50 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
 
-class Prefix(_coconut_case_data_Operator, _coconut.typing.NamedTuple("Prefix", [("op", 'T.Any')]), _coconut.case_data_variant):  #51 (line in Coconut source)
+class Prefix(_coconut_union_Operator, _coconut.typing.NamedTuple("Prefix", [("op", 'T.Any')]), _coconut.union_variant):  #51 (line in Coconut source)
     __slots__ = ()  #51 (line in Coconut source)
     _coconut_is_data = True  #51 (line in Coconut source)
     __match_args__ = ('op',)  #51 (line in Coconut source)
@@ -239,7 +243,7 @@ class Prefix(_coconut_case_data_Operator, _coconut.typing.NamedTuple("Prefix", [
         if _coconut.namedtuple_fields_use_overrides: (op,) = _coconut.data_field_getters(1)  #51 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
 
-class Postfix(_coconut_case_data_Operator, _coconut.typing.NamedTuple("Postfix", [("op", 'T.Any')]), _coconut.case_data_variant):  #52 (line in Coconut source)
+class Postfix(_coconut_union_Operator, _coconut.typing.NamedTuple("Postfix", [("op", 'T.Any')]), _coconut.union_variant):  #52 (line in Coconut source)
     __slots__ = ()  #52 (line in Coconut source)
     _coconut_is_data = True  #52 (line in Coconut source)
     __match_args__ = ('op',)  #52 (line in Coconut source)
@@ -264,7 +268,7 @@ class Postfix(_coconut_case_data_Operator, _coconut.typing.NamedTuple("Postfix",
 if TYPE_CHECKING:  #44 (line in Coconut source)
     Operator = Infix | Prefix | Postfix  #44 (line in Coconut source)
 else:  #44 (line in Coconut source)
-    Operator = _coconut_case_data_Operator  #44 (line in Coconut source)
+    Operator = _coconut_union_Operator  #44 (line in Coconut source)
 
 if TYPE_CHECKING:  #55 (line in Coconut source)
     OperatorTable: _coconut.typing.TypeAlias = 'T.List[T.List[Operator]]'  #55 (line in Coconut source)

@@ -56,23 +56,23 @@ stdout: T.Any = _StdHandle("stdout")
 stderr: T.Any = _StdHandle("stderr")
 
 
-case data IOMode:
+union IOMode:
     """
     data IOMode = ReadMode | WriteMode | AppendMode | ReadWriteMode
     """
-    case ReadMode()
-    case WriteMode()
-    case AppendMode()
-    case ReadWriteMode()
+    data ReadMode()
+    data WriteMode()
+    data AppendMode()
+    data ReadWriteMode()
 
 
-case data BufferMode:
+union BufferMode:
     """
     data BufferMode = NoBuffering | LineBuffering | BlockBuffering (Maybe Int)
     """
-    case NoBuffering()
-    case LineBuffering()
-    case BlockBuffering(size: Maybe[int])
+    data NoBuffering()
+    data LineBuffering()
+    data BlockBuffering(size: Maybe[int])
 
 
 def _python_mode(mode: IOMode) -> str = match mode:

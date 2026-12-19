@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5b44709c
+# __coconut_hash__ = 0xc998e2d7
 
-# Compiled with Coconut version 3.3.1-post_dev8
+# Compiled with Coconut version 3.3.1-post_dev9
 # This file was compiled from ../../prelude-source/System/Exit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ System.Exit: exiting the program.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev8', '39', True)
+_coconut_header_info = ('3.3.1-post_dev9', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -92,13 +92,15 @@ import sys as _sys  #6 (line in Coconut source)
 from prelude.base.io import IO  #8 (line in Coconut source)
 
 
-class _coconut_case_data_ExitCode(_coconut.case_data):  #11 (line in Coconut source)
+class _coconut_union_ExitCode(_coconut.union_base):  #11 (line in Coconut source)
     """
     data ExitCode = ExitSuccess | ExitFailure Int
     """  #14 (line in Coconut source)
     __slots__ = ()  #11 (line in Coconut source)
-_coconut_case_data_ExitCode.__name__ = _coconut_case_data_ExitCode.__qualname__ = _coconut_py_str('ExitCode')  #11 (line in Coconut source)
-class ExitSuccess(_coconut_case_data_ExitCode, _coconut.collections.namedtuple("ExitSuccess", ()), _coconut.case_data_variant):  #15 (line in Coconut source)
+    if not TYPE_CHECKING:  #11 (line in Coconut source)
+        _coconut_union_variants = ('ExitSuccess', 'ExitFailure')  #11 (line in Coconut source)
+_coconut_union_ExitCode.__name__ = _coconut_union_ExitCode.__qualname__ = _coconut_py_str('ExitCode')  #11 (line in Coconut source)
+class ExitSuccess(_coconut_union_ExitCode, _coconut.collections.namedtuple("ExitSuccess", ()), _coconut.union_variant):  #15 (line in Coconut source)
     __slots__ = ()  #15 (line in Coconut source)
     _coconut_is_data = True  #15 (line in Coconut source)
     __match_args__ = ()  #15 (line in Coconut source)
@@ -117,7 +119,7 @@ class ExitSuccess(_coconut_case_data_ExitCode, _coconut.collections.namedtuple("
         __repr__ = _coconut.data_fields_repr  #15 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
 
-class ExitFailure(_coconut_case_data_ExitCode, _coconut.typing.NamedTuple("ExitFailure", [("code", 'int')]), _coconut.case_data_variant):  #16 (line in Coconut source)
+class ExitFailure(_coconut_union_ExitCode, _coconut.typing.NamedTuple("ExitFailure", [("code", 'int')]), _coconut.union_variant):  #16 (line in Coconut source)
     __slots__ = ()  #16 (line in Coconut source)
     _coconut_is_data = True  #16 (line in Coconut source)
     __match_args__ = ('code',)  #16 (line in Coconut source)
@@ -142,7 +144,7 @@ class ExitFailure(_coconut_case_data_ExitCode, _coconut.typing.NamedTuple("ExitF
 if TYPE_CHECKING:  #11 (line in Coconut source)
     ExitCode = ExitSuccess | ExitFailure  #11 (line in Coconut source)
 else:  #11 (line in Coconut source)
-    ExitCode = _coconut_case_data_ExitCode  #11 (line in Coconut source)
+    ExitCode = _coconut_union_ExitCode  #11 (line in Coconut source)
 
 def _exit_code(code: ExitCode) -> int:  #19 (line in Coconut source)
     _coconut_case_match_to_0 = code  #19 (line in Coconut source)

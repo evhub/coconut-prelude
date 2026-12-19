@@ -13,22 +13,22 @@ from prelude.Control.Exception import bracket
 from prelude.System.Exit import ExitCode, ExitSuccess, ExitFailure
 
 
-case data CmdSpec:
+union CmdSpec:
     """
     data CmdSpec = ShellCommand String | RawCommand FilePath [String]
     """
-    case ShellCommand(command: str)
-    case RawCommand(executable: str, args: T.Tuple[str, ...])
+    data ShellCommand(command: str)
+    data RawCommand(executable: str, args: T.Tuple[str, ...])
 
 
-case data StdStream:
+union StdStream:
     """
     data StdStream = Inherit | UseHandle Handle | CreatePipe | NoStream
     """
-    case Inherit()
-    case UseHandle(handle: T.Any)
-    case CreatePipe()
-    case NoStream()
+    data Inherit()
+    data UseHandle(handle: T.Any)
+    data CreatePipe()
+    data NoStream()
 
 
 data CreateProcess(

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf1cf94e8
+# __coconut_hash__ = 0xd5c52a4d
 
-# Compiled with Coconut version 3.3.1-post_dev8
+# Compiled with Coconut version 3.3.1-post_dev9
 # This file was compiled from ../../prelude-source/Test/QuickCheck.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ Since custom operators bind more tightly than comparisons, write
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev8', '39', True)
+_coconut_header_info = ('3.3.1-post_dev9', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1508,13 +1508,15 @@ class Args(_coconut.typing.NamedTuple("Args", [("maxSuccess", 'int'), ("maxDisca
 stdArgs = Args()  #726 (line in Coconut source)
 
 
-class _coconut_case_data_Result(_coconut.case_data):  #729 (line in Coconut source)
+class _coconut_union_Result(_coconut.union_base):  #729 (line in Coconut source)
     """
     data Result = Success {...} | GaveUp {...} | Failure {...}
     """  #732 (line in Coconut source)
     __slots__ = ()  #729 (line in Coconut source)
-_coconut_case_data_Result.__name__ = _coconut_case_data_Result.__qualname__ = _coconut_py_str('Result')  #729 (line in Coconut source)
-class Success(_coconut_case_data_Result, _coconut.typing.NamedTuple("Success", [("numTests", 'int'), ("labels", 'T.Dict[str, int]'), ("output", 'str')]), _coconut.case_data_variant):  #733 (line in Coconut source)
+    if not TYPE_CHECKING:  #729 (line in Coconut source)
+        _coconut_union_variants = ('Success', 'GaveUp', 'Failure')  #729 (line in Coconut source)
+_coconut_union_Result.__name__ = _coconut_union_Result.__qualname__ = _coconut_py_str('Result')  #729 (line in Coconut source)
+class Success(_coconut_union_Result, _coconut.typing.NamedTuple("Success", [("numTests", 'int'), ("labels", 'T.Dict[str, int]'), ("output", 'str')]), _coconut.union_variant):  #733 (line in Coconut source)
     __slots__ = ()  #733 (line in Coconut source)
     _coconut_is_data = True  #733 (line in Coconut source)
     __match_args__ = ('numTests', 'labels', 'output')  #733 (line in Coconut source)
@@ -1534,7 +1536,7 @@ class Success(_coconut_case_data_Result, _coconut.typing.NamedTuple("Success", [
         if _coconut.namedtuple_fields_use_overrides: (numTests, labels, output,) = _coconut.data_field_getters(3)  #733 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #733 (line in Coconut source)
 
-class GaveUp(_coconut_case_data_Result, _coconut.typing.NamedTuple("GaveUp", [("numTests", 'int'), ("numDiscarded", 'int'), ("output", 'str')]), _coconut.case_data_variant):  #734 (line in Coconut source)
+class GaveUp(_coconut_union_Result, _coconut.typing.NamedTuple("GaveUp", [("numTests", 'int'), ("numDiscarded", 'int'), ("output", 'str')]), _coconut.union_variant):  #734 (line in Coconut source)
     __slots__ = ()  #734 (line in Coconut source)
     _coconut_is_data = True  #734 (line in Coconut source)
     __match_args__ = ('numTests', 'numDiscarded', 'output')  #734 (line in Coconut source)
@@ -1554,7 +1556,7 @@ class GaveUp(_coconut_case_data_Result, _coconut.typing.NamedTuple("GaveUp", [("
         if _coconut.namedtuple_fields_use_overrides: (numTests, numDiscarded, output,) = _coconut.data_field_getters(3)  #734 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #734 (line in Coconut source)
 
-class Failure(_coconut_case_data_Result, _coconut.typing.NamedTuple("Failure", [("numTests", 'int'), ("numShrinks", 'int'), ("failingTestCase", 'T.List[str]'), ("reason", 'str'), ("theException", '_coconut.typing.Optional[BaseException]'), ("output", 'str')]), _coconut.case_data_variant):  #735 (line in Coconut source)
+class Failure(_coconut_union_Result, _coconut.typing.NamedTuple("Failure", [("numTests", 'int'), ("numShrinks", 'int'), ("failingTestCase", 'T.List[str]'), ("reason", 'str'), ("theException", '_coconut.typing.Optional[BaseException]'), ("output", 'str')]), _coconut.union_variant):  #735 (line in Coconut source)
     __slots__ = ()  #735 (line in Coconut source)
     _coconut_is_data = True  #735 (line in Coconut source)
     __match_args__ = ('numTests', 'numShrinks', 'failingTestCase', 'reason', 'theException', 'output')  #735 (line in Coconut source)
@@ -1579,190 +1581,190 @@ class Failure(_coconut_case_data_Result, _coconut.typing.NamedTuple("Failure", [
 if TYPE_CHECKING:  #729 (line in Coconut source)
     Result = Success | GaveUp | Failure  #729 (line in Coconut source)
 else:  #729 (line in Coconut source)
-    Result = _coconut_case_data_Result  #729 (line in Coconut source)
+    Result = _coconut_union_Result  #729 (line in Coconut source)
 
-def isSuccess(result: Result) -> bool:  #738 (line in Coconut source)
+def isSuccess(result: Result) -> bool:  #745 (line in Coconut source)
     """
     isSuccess :: Result -> Bool
-    """  #741 (line in Coconut source)
-    return (isinstance)(result, Success)  #742 (line in Coconut source)
+    """  #748 (line in Coconut source)
+    return (isinstance)(result, Success)  #749 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSuccess)  #738 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSuccess)  #745 (line in Coconut source)
 
 
-def _first_failing_child(rose: T.Any) -> T.Any:  #745 (line in Coconut source)
-    return next((c for c in rose.children() if c.outcome.ok is False), None)  #746 (line in Coconut source)
+def _first_failing_child(rose: T.Any) -> T.Any:  #752 (line in Coconut source)
+    return next((c for c in rose.children() if c.outcome.ok is False), None)  #753 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_failing_child)  #745 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_failing_child)  #752 (line in Coconut source)
 
 
-def _shrink_failure(rose: _Rose, max_shrinks: int) -> (_coconut.typing.Tuple[_Rose, int]):  #749 (line in Coconut source)
-    _coconut_where_steps_0 = (list)(_coconut_iter_getitem(((takewhile)(lambda x: x is not None, iterate(_first_failing_child, rose))), _coconut.slice(None, max_shrinks + 1)))  #751 (line in Coconut source)
+def _shrink_failure(rose: _Rose, max_shrinks: int) -> (_coconut.typing.Tuple[_Rose, int]):  #756 (line in Coconut source)
+    _coconut_where_steps_0 = (list)(_coconut_iter_getitem(((takewhile)(lambda x: x is not None, iterate(_first_failing_child, rose))), _coconut.slice(None, max_shrinks + 1)))  #758 (line in Coconut source)
 
 
-    return (_coconut_where_steps_0[-1], len(_coconut_where_steps_0) - 1)  #750 (line in Coconut source)
+    return (_coconut_where_steps_0[-1], len(_coconut_where_steps_0) - 1)  #757 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shrink_failure)  #749 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shrink_failure)  #756 (line in Coconut source)
 
 
-def _plural(n: int, word: str) -> str:  #754 (line in Coconut source)
-    return str(n) + " " + word + ("" if n == 1 else "s")  #755 (line in Coconut source)
+def _plural(n: int, word: str) -> str:  #761 (line in Coconut source)
+    return str(n) + " " + word + ("" if n == 1 else "s")  #762 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plural)  #754 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plural)  #761 (line in Coconut source)
 
 
-@_coconut_tco  #758 (line in Coconut source)
-def _label_lines(labels: T.Mapping[str, int], passed: int) -> str:  #758 (line in Coconut source)
-    return _coconut_tail_call("".join, ("\n" + str(round(100 * k / passed)) + "% " + name for name, k in sorted(labels.items(), key=lambda item: (-item[1], item[0]))))  #759 (line in Coconut source)
+@_coconut_tco  #765 (line in Coconut source)
+def _label_lines(labels: T.Mapping[str, int], passed: int) -> str:  #765 (line in Coconut source)
+    return _coconut_tail_call("".join, ("\n" + str(round(100 * k / passed)) + "% " + name for name, k in sorted(labels.items(), key=lambda item: (-item[1], item[0]))))  #766 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_label_lines)  #758 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_label_lines)  #765 (line in Coconut source)
 
 
-def _failure(tests: int, rose: _Rose, args: Args) -> Result:  #765 (line in Coconut source)
-    _coconut_where_final_0, _coconut_where_shrinks_0 = _shrink_failure(rose, args.maxShrinks)  #767 (line in Coconut source)
-    _coconut_where_failed_0 = _coconut_where_final_0.outcome  #768 (line in Coconut source)
-    _coconut_where_reason_0 = "Falsified" if _coconut_where_failed_0.error is None else "Exception thrown: " + repr(_coconut_where_failed_0.error)  #769 (line in Coconut source)
-    _coconut_where_output_0 = ("*** Failed! " + _coconut_where_reason_0 + " (after " + _plural(tests, "test") + (" and " + _plural(_coconut_where_shrinks_0, "shrink") if _coconut_where_shrinks_0 else "") + "):" + "".join(("\n" + line for line in _coconut_where_failed_0.args + _coconut_where_failed_0.messages)))  #770 (line in Coconut source)
+def _failure(tests: int, rose: _Rose, args: Args) -> Result:  #772 (line in Coconut source)
+    _coconut_where_final_0, _coconut_where_shrinks_0 = _shrink_failure(rose, args.maxShrinks)  #774 (line in Coconut source)
+    _coconut_where_failed_0 = _coconut_where_final_0.outcome  #775 (line in Coconut source)
+    _coconut_where_reason_0 = "Falsified" if _coconut_where_failed_0.error is None else "Exception thrown: " + repr(_coconut_where_failed_0.error)  #776 (line in Coconut source)
+    _coconut_where_output_0 = ("*** Failed! " + _coconut_where_reason_0 + " (after " + _plural(tests, "test") + (" and " + _plural(_coconut_where_shrinks_0, "shrink") if _coconut_where_shrinks_0 else "") + "):" + "".join(("\n" + line for line in _coconut_where_failed_0.args + _coconut_where_failed_0.messages)))  #777 (line in Coconut source)
 
 
-    return Failure(tests, _coconut_where_shrinks_0, list(_coconut_where_failed_0.args), _coconut_where_reason_0, _coconut_where_failed_0.error, _coconut_where_output_0)  #766 (line in Coconut source)
+    return Failure(tests, _coconut_where_shrinks_0, list(_coconut_where_failed_0.args), _coconut_where_reason_0, _coconut_where_failed_0.error, _coconut_where_output_0)  #773 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failure)  #765 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failure)  #772 (line in Coconut source)
 
 
-class _Run(_coconut.typing.NamedTuple("_Run", [("passed", 'int'), ("discarded", 'int'), ("labels", 'T.Dict[str, int]'), ("result", '_coconut.typing.Optional[Result]')])):  #777 (line in Coconut source)
-    __slots__ = ()  #777 (line in Coconut source)
-    _coconut_is_data = True  #777 (line in Coconut source)
-    __match_args__ = ('passed', 'discarded', 'labels', 'result')  #777 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #777 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #777 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #777 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #777 (line in Coconut source)
-    def __eq__(self, other):  #777 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #777 (line in Coconut source)
-    def __hash__(self):  #777 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #777 (line in Coconut source)
-    if not TYPE_CHECKING:  #777 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #777 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #777 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #777 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #777 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (passed, discarded, labels, result,) = _coconut.data_field_getters(4)  #777 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #777 (line in Coconut source)
-    def __new__(cls, passed: int=0, discarded: int=0, labels: T.Dict[str, int]={}, result: _coconut.typing.Optional[Result]=None):  #777 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (passed, discarded, labels, result))  #777 (line in Coconut source)
-    if not TYPE_CHECKING:  #777 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3]}  #777 (line in Coconut source)
+class _Run(_coconut.typing.NamedTuple("_Run", [("passed", 'int'), ("discarded", 'int'), ("labels", 'T.Dict[str, int]'), ("result", '_coconut.typing.Optional[Result]')])):  #784 (line in Coconut source)
+    __slots__ = ()  #784 (line in Coconut source)
+    _coconut_is_data = True  #784 (line in Coconut source)
+    __match_args__ = ('passed', 'discarded', 'labels', 'result')  #784 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #784 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #784 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #784 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #784 (line in Coconut source)
+    def __eq__(self, other):  #784 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #784 (line in Coconut source)
+    def __hash__(self):  #784 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #784 (line in Coconut source)
+    if not TYPE_CHECKING:  #784 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #784 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #784 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #784 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #784 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (passed, discarded, labels, result,) = _coconut.data_field_getters(4)  #784 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #784 (line in Coconut source)
+    def __new__(cls, passed: int=0, discarded: int=0, labels: T.Dict[str, int]={}, result: _coconut.typing.Optional[Result]=None):  #784 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (passed, discarded, labels, result))  #784 (line in Coconut source)
+    if not TYPE_CHECKING:  #784 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3]}  #784 (line in Coconut source)
 
 
 
-@_coconut_tco  #780 (line in Coconut source)
-def _test_once(args: Args, p: Property, max_success: int, rng: _random.Random, run: _Run) -> _Run:  #780 (line in Coconut source)
-    """Run one more test case, returning the new state of the run."""  #781 (line in Coconut source)
-    if run.passed >= max_success:  #782 (line in Coconut source)
-        return _coconut_tail_call(run._replace, result=Success(run.passed, dict(run.labels), "+++ OK, passed " + _plural(run.passed, "test") + ("." if not run.labels else ":" + _label_lines(run.labels, run.passed))))  #783 (line in Coconut source)
-    if run.discarded >= args.maxDiscardRatio * max_success:  #792 (line in Coconut source)
-        return _coconut_tail_call(run._replace, result=GaveUp(run.passed, run.discarded, "*** Gave up! Passed only " + _plural(run.passed, "test") + "; " + str(run.discarded) + " discarded tests."))  #793 (line in Coconut source)
-    rose = p.rose(min(args.maxSize, (run.passed * args.maxSize) // max_success + run.discarded // 10), rng)  #802 (line in Coconut source)
-    if rose.outcome.ok is None:  #803 (line in Coconut source)
-        return _coconut_tail_call(run._replace, discarded=run.discarded + 1)  #804 (line in Coconut source)
-    if rose.outcome.ok:  #805 (line in Coconut source)
-        return _coconut_tail_call(run._replace, passed=run.passed + 1, labels=reduce(lambda labels, name: labels | {name: labels.get(name, 0) + 1}, rose.outcome.labels, run.labels))  #806 (line in Coconut source)
-    return _coconut_tail_call(run._replace, result=_failure(run.passed + 1, rose, args))  #812 (line in Coconut source)
+@_coconut_tco  #787 (line in Coconut source)
+def _test_once(args: Args, p: Property, max_success: int, rng: _random.Random, run: _Run) -> _Run:  #787 (line in Coconut source)
+    """Run one more test case, returning the new state of the run."""  #788 (line in Coconut source)
+    if run.passed >= max_success:  #789 (line in Coconut source)
+        return _coconut_tail_call(run._replace, result=Success(run.passed, dict(run.labels), "+++ OK, passed " + _plural(run.passed, "test") + ("." if not run.labels else ":" + _label_lines(run.labels, run.passed))))  #790 (line in Coconut source)
+    if run.discarded >= args.maxDiscardRatio * max_success:  #799 (line in Coconut source)
+        return _coconut_tail_call(run._replace, result=GaveUp(run.passed, run.discarded, "*** Gave up! Passed only " + _plural(run.passed, "test") + "; " + str(run.discarded) + " discarded tests."))  #800 (line in Coconut source)
+    rose = p.rose(min(args.maxSize, (run.passed * args.maxSize) // max_success + run.discarded // 10), rng)  #809 (line in Coconut source)
+    if rose.outcome.ok is None:  #810 (line in Coconut source)
+        return _coconut_tail_call(run._replace, discarded=run.discarded + 1)  #811 (line in Coconut source)
+    if rose.outcome.ok:  #812 (line in Coconut source)
+        return _coconut_tail_call(run._replace, passed=run.passed + 1, labels=reduce(lambda labels, name: labels | {name: labels.get(name, 0) + 1}, rose.outcome.labels, run.labels))  #813 (line in Coconut source)
+    return _coconut_tail_call(run._replace, result=_failure(run.passed + 1, rose, args))  #819 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_test_once)  #780 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_test_once)  #787 (line in Coconut source)
 
 
-def _check(args: Args, prop: T.Any) -> Result:  #815 (line in Coconut source)
-    _coconut_where_p_0 = property(prop)  #817 (line in Coconut source)
+def _check(args: Args, prop: T.Any) -> Result:  #822 (line in Coconut source)
+    _coconut_where_p_0 = property(prop)  #824 (line in Coconut source)
 
 
-    return (T.cast)(Result, (_coconut_iter_getitem(((dropwhile)(lambda run: run.result is None, iterate(_coconut_partial(_test_once, args, _coconut_where_p_0, (args.maxSuccess if (__coconut_none_coalesce_2__ := _coconut_where_p_0.max_success) is None else __coconut_none_coalesce_2__), _random.Random(args.seed)), _Run()))), (0))).result)  #816 (line in Coconut source)
+    return (T.cast)(Result, (_coconut_iter_getitem(((dropwhile)(lambda run: run.result is None, iterate(_coconut_partial(_test_once, args, _coconut_where_p_0, (args.maxSuccess if (__coconut_none_coalesce_2__ := _coconut_where_p_0.max_success) is None else __coconut_none_coalesce_2__), _random.Random(args.seed)), _Run()))), (0))).result)  #823 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check)  #815 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check)  #822 (line in Coconut source)
 
 
-def _report(args: Args, result: Result) -> Result:  #820 (line in Coconut source)
-    return ident(result, side_effect=lambda _: _builtins.print(result.output) if args.chatty else None)  #821 (line in Coconut source)
+def _report(args: Args, result: Result) -> Result:  #827 (line in Coconut source)
+    return ident(result, side_effect=lambda _: _builtins.print(result.output) if args.chatty else None)  #828 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_report)  #820 (line in Coconut source)
-
-
-@_coconut_tco  #824 (line in Coconut source)
-def quickCheckWithResult(args: Args, prop: T.Any) -> IO:  #824 (line in Coconut source)
-    """
-    quickCheckWithResult :: Testable prop => Args -> prop -> IO Result
-    """  #827 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _report(args, _check(args, prop)))  #828 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(quickCheckWithResult)  #824 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_report)  #827 (line in Coconut source)
 
 
 @_coconut_tco  #831 (line in Coconut source)
-def quickCheckResult(prop: T.Any) -> IO:  #831 (line in Coconut source)
+def quickCheckWithResult(args: Args, prop: T.Any) -> IO:  #831 (line in Coconut source)
+    """
+    quickCheckWithResult :: Testable prop => Args -> prop -> IO Result
+    """  #834 (line in Coconut source)
+    return _coconut_tail_call(IO, lambda: _report(args, _check(args, prop)))  #835 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(quickCheckWithResult)  #831 (line in Coconut source)
+
+
+@_coconut_tco  #838 (line in Coconut source)
+def quickCheckResult(prop: T.Any) -> IO:  #838 (line in Coconut source)
     """
     quickCheckResult :: Testable prop => prop -> IO Result
-    """  #834 (line in Coconut source)
-    return _coconut_tail_call(quickCheckWithResult, stdArgs, prop)  #835 (line in Coconut source)
+    """  #841 (line in Coconut source)
+    return _coconut_tail_call(quickCheckWithResult, stdArgs, prop)  #842 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(quickCheckResult)  #831 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(quickCheckResult)  #838 (line in Coconut source)
 
 
-def quickCheckWith(args: Args, prop: T.Any) -> IO:  #838 (line in Coconut source)
+def quickCheckWith(args: Args, prop: T.Any) -> IO:  #845 (line in Coconut source)
     """
     quickCheckWith :: Testable prop => Args -> prop -> IO ()
-    """  #841 (line in Coconut source)
-    return (fmap)(const(()), quickCheckWithResult(args, prop))  #842 (line in Coconut source)
+    """  #848 (line in Coconut source)
+    return (fmap)(const(()), quickCheckWithResult(args, prop))  #849 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(quickCheckWith)  #838 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(quickCheckWith)  #845 (line in Coconut source)
 
 
-@_coconut_tco  #845 (line in Coconut source)
-def quickCheck(prop: T.Any) -> IO:  #845 (line in Coconut source)
+@_coconut_tco  #852 (line in Coconut source)
+def quickCheck(prop: T.Any) -> IO:  #852 (line in Coconut source)
     """
     quickCheck :: Testable prop => prop -> IO ()
     -- checks prop on 100 random test cases, printing the outcome (and a
     --  shrunk counterexample if it fails)
-    """  #850 (line in Coconut source)
-    return _coconut_tail_call(quickCheckWith, stdArgs, prop)  #851 (line in Coconut source)
+    """  #857 (line in Coconut source)
+    return _coconut_tail_call(quickCheckWith, stdArgs, prop)  #858 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(quickCheck)  #845 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(quickCheck)  #852 (line in Coconut source)
 
 
-def _assert_property(args: Args, prop: T.Any) -> T.Tuple[()]:  #854 (line in Coconut source)
-    result = _check(args, prop)  #855 (line in Coconut source)
-    if not isSuccess(result):  #856 (line in Coconut source)
-        raise AssertionError(result.output)  #857 (line in Coconut source)
-    return ()  #858 (line in Coconut source)
+def _assert_property(args: Args, prop: T.Any) -> T.Tuple[()]:  #861 (line in Coconut source)
+    result = _check(args, prop)  #862 (line in Coconut source)
+    if not isSuccess(result):  #863 (line in Coconut source)
+        raise AssertionError(result.output)  #864 (line in Coconut source)
+    return ()  #865 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_assert_property)  #854 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_assert_property)  #861 (line in Coconut source)
 
 
-@_coconut_tco  #861 (line in Coconut source)
-def assertProperty(prop: T.Any, args: Args=stdArgs._replace(chatty=False)) -> T.Tuple[()]:  #861 (line in Coconut source)
+@_coconut_tco  #868 (line in Coconut source)
+def assertProperty(prop: T.Any, args: Args=stdArgs._replace(chatty=False)) -> T.Tuple[()]:  #868 (line in Coconut source)
     """
     assertProperty :: Testable prop => prop -> ()
     -- runs quickCheck immediately, raising an AssertionError with the
     --  counterexample if it fails (for use in pytest; not in Haskell)
-    """  #866 (line in Coconut source)
-    return _coconut_tail_call(_assert_property, args, prop)  #867 (line in Coconut source)
+    """  #873 (line in Coconut source)
+    return _coconut_tail_call(_assert_property, args, prop)  #874 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertProperty)  #861 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertProperty)  #868 (line in Coconut source)
 
 
-__all__ = ["Gen", "asGen", "choose", "elements", "oneof", "frequency", "sized", "getSize", "resize", "scale", "vectorOf", "listOf", "listOf1", "suchThat", "suchThatMaybe", "sublistOf", "shuffle", "generate", "sample_", "sample", "arbitrary", "vector", "shrinkIntegral", "shrinkList", "shrink", "Positive", "NonNegative", "NonZero", "NonEmptyList", "Property", "property", "forAllShrinkShow", "forAllShrink", "forAll", "implies", "_coconut_op_U3d_U3d_U3e", "_coconut_op_U3d_U3d_U3d", "counterexample", "label", "collect", "classify", "noShrinking", "withMaxSuccess", "once", "conjoin", "disjoin", "Args", "stdArgs", "Result", "Success", "GaveUp", "Failure", "isSuccess", "quickCheckWithResult", "quickCheckResult", "quickCheckWith", "quickCheck", "assertProperty"]  #870 (line in Coconut source)
+__all__ = ["Gen", "asGen", "choose", "elements", "oneof", "frequency", "sized", "getSize", "resize", "scale", "vectorOf", "listOf", "listOf1", "suchThat", "suchThatMaybe", "sublistOf", "shuffle", "generate", "sample_", "sample", "arbitrary", "vector", "shrinkIntegral", "shrinkList", "shrink", "Positive", "NonNegative", "NonZero", "NonEmptyList", "Property", "property", "forAllShrinkShow", "forAllShrink", "forAll", "implies", "_coconut_op_U3d_U3d_U3e", "_coconut_op_U3d_U3d_U3d", "counterexample", "label", "collect", "classify", "noShrinking", "withMaxSuccess", "once", "conjoin", "disjoin", "Args", "stdArgs", "Result", "Success", "GaveUp", "Failure", "isSuccess", "quickCheckWithResult", "quickCheckResult", "quickCheckWith", "quickCheck", "assertProperty"]  #877 (line in Coconut source)

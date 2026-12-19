@@ -25,31 +25,32 @@ from prelude.base.types import Either, Left, Right, either
 from prelude.base.classes import \fmap, pure, bind, asTypeOf
 
 
-case data FreeMonad[A]:
+union FreeMonad[A]:
     """
     data Free f a = Pure a | Free (f (Free f a))
-    -- the type is FreeMonad (in Coconut, a case data type's name can't
-    --  also be one of its constructors' names)
+    -- the type is FreeMonad (in Coconut, a union's variants are bound beside
+    --  it, so none of them can share its name)
     """
-    case Pure(x: A)
-    case Free(fx: T.Any)
-    case FreeBind(m: T.Any, cont: T.Any)
+    data Pure(x: A)
+    data Free(fx: T.Any)
+    data FreeBind(m: T.Any, cont: T.Any)
 
-    @staticmethod
-    def __pure__(x: T.Any) -> FreeMonad[T.Any] = Pure(x)
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> FreeMonad[T.Any] = Pure(x)
 
-    def __fmap__(self, func: T.Any) -> FreeMonad[T.Any] = FreeBind(self, x => Pure(func(x)))
+        def __fmap__(self, func: T.Any) -> FreeMonad[T.Any] = FreeBind(self, x => Pure(func(x)))
 
-    def __bind__(self, func: T.Any) -> FreeMonad[T.Any] = FreeBind(self, func)
+        def __bind__(self, func: T.Any) -> FreeMonad[T.Any] = FreeBind(self, func)
 
-    def __showsPrec__(self, d: int) -> str -> str =
-        from prelude.base.show import showsPrec
-        s => ("(" + inner + ")" if d > 10 else inner) + s where:
-            step = resume(self)
-            inner = (
-                "Free " + showsPrec(11, step.x)("") if step `isinstance` Left
-                else "Pure " + showsPrec(11, step.x)("")
-            )
+        def __showsPrec__(self, d: int) -> str -> str =
+            from prelude.base.show import showsPrec
+            s => ("(" + inner + ")" if d > 10 else inner) + s where:
+                step = resume(self)
+                inner = (
+                    "Free " + showsPrec(11, step.x)("") if step `isinstance` Left
+                    else "Pure " + showsPrec(11, step.x)("")
+                )
 
 
 _nullFree: FreeMonad[T.Any] = Pure(None)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9f804b21
+# __coconut_hash__ = 0x20383454
 
-# Compiled with Coconut version 3.3.1-post_dev8
+# Compiled with Coconut version 3.3.1-post_dev9
 # This file was compiled from ../../../prelude-source/Data/Functor/Sum.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Functor.Sum: the sum of two functors.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev8', '39', True)
+_coconut_header_info = ('3.3.1-post_dev9', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -91,34 +91,34 @@ else:  #5 (line in Coconut source)
 from prelude.base.classes import fmap  #7 (line in Coconut source)
 
 
-class _coconut_case_data_Sum(_coconut.case_data):  #10 (line in Coconut source)
+class _coconut_union_Sum(_coconut.union_base):  #10 (line in Coconut source)
     """
     data Sum f g a = InL (f a) | InR (g a)
     -- the sum of two Functors (or Foldables, or Traversables) is one too
     """  #14 (line in Coconut source)
     __slots__ = ()  #10 (line in Coconut source)
+    if not TYPE_CHECKING:  #10 (line in Coconut source)
+        _coconut_union_variants = ('InL', 'InR')  #10 (line in Coconut source)
 
-    @_coconut_tco  # type: ignore  #18 (line in Coconut source)
-    def __fmap__(self: Sum, func: T.Any) -> Sum:  # pyright: ignore[reportGeneralTypeIssues]  # type: ignore  #18 (line in Coconut source)
-        return _coconut_tail_call(type(self), fmap(func, _inner(self)))  # type: ignore  #18 (line in Coconut source)
-
-
-
-    @_coconut_tco  #20 (line in Coconut source)
-    def __toList__(self: Sum) -> _coconut.typing.Iterable[T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #20 (line in Coconut source)
-        from prelude.base.foldable import toList  #21 (line in Coconut source)
-        return _coconut_tail_call(toList, _inner(self))  #22 (line in Coconut source)
+    @_coconut_tco  # type: ignore  #19 (line in Coconut source)
+    def __fmap__(self: Sum, func: T.Any) -> Sum:  # pyright: ignore[reportGeneralTypeIssues]  # type: ignore  #19 (line in Coconut source)
+        return _coconut_tail_call(type(self), fmap(func, _inner(self)))  # type: ignore  #19 (line in Coconut source)
 
 
+    @_coconut_tco  #21 (line in Coconut source)
+    def __toList__(self: Sum) -> _coconut.typing.Iterable[T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #21 (line in Coconut source)
+        from prelude.base.foldable import toList  #22 (line in Coconut source)
+        return _coconut_tail_call(toList, _inner(self))  #23 (line in Coconut source)
 
-    def __traverse__(self: Sum, func: T.Any) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #24 (line in Coconut source)
-        from prelude.base.foldable import traverse  #25 (line in Coconut source)
-        return fmap(type(self), traverse(func, _inner(self)))  #26 (line in Coconut source)
+
+    def __traverse__(self: Sum, func: T.Any) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #25 (line in Coconut source)
+        from prelude.base.foldable import traverse  #26 (line in Coconut source)
+        return fmap(type(self), traverse(func, _inner(self)))  #27 (line in Coconut source)
 
 
 
-_coconut_case_data_Sum.__name__ = _coconut_case_data_Sum.__qualname__ = _coconut_py_str('Sum')  #10 (line in Coconut source)
-class InL(_coconut_case_data_Sum, _coconut.collections.namedtuple("InL", ('x',)), _coconut.case_data_variant):  #15 (line in Coconut source)
+_coconut_union_Sum.__name__ = _coconut_union_Sum.__qualname__ = _coconut_py_str('Sum')  #10 (line in Coconut source)
+class InL(_coconut_union_Sum, _coconut.collections.namedtuple("InL", ('x',)), _coconut.union_variant):  #15 (line in Coconut source)
     __slots__ = ()  #15 (line in Coconut source)
     _coconut_is_data = True  #15 (line in Coconut source)
     __match_args__ = ('x',)  #15 (line in Coconut source)
@@ -138,7 +138,7 @@ class InL(_coconut_case_data_Sum, _coconut.collections.namedtuple("InL", ('x',))
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #15 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
 
-class InR(_coconut_case_data_Sum, _coconut.collections.namedtuple("InR", ('x',)), _coconut.case_data_variant):  #16 (line in Coconut source)
+class InR(_coconut_union_Sum, _coconut.collections.namedtuple("InR", ('x',)), _coconut.union_variant):  #16 (line in Coconut source)
     __slots__ = ()  #16 (line in Coconut source)
     _coconut_is_data = True  #16 (line in Coconut source)
     __match_args__ = ('x',)  #16 (line in Coconut source)
@@ -162,13 +162,13 @@ class InR(_coconut_case_data_Sum, _coconut.collections.namedtuple("InR", ('x',))
 if TYPE_CHECKING:  #10 (line in Coconut source)
     Sum = InL | InR  #10 (line in Coconut source)
 else:  #10 (line in Coconut source)
-    Sum = _coconut_case_data_Sum  #10 (line in Coconut source)
+    Sum = _coconut_union_Sum  #10 (line in Coconut source)
 
-def _inner(s: T.Any) -> T.Any:  #29 (line in Coconut source)
-    return s.x  #29 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inner)  #29 (line in Coconut source)
+def _inner(s: T.Any) -> T.Any:  #30 (line in Coconut source)
+    return s.x  #30 (line in Coconut source)
 
 
-__all__ = ["Sum", "InL", "InR"]  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inner)  #30 (line in Coconut source)
+
+
+__all__ = ["Sum", "InL", "InR"]  #33 (line in Coconut source)

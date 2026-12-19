@@ -96,7 +96,7 @@ def _set_attr(obj: T.Any, name: str, val: T.Any) -> None =
 
 
 def _constructors_of(types: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...]:
-    """Expand case data types into their variants."""
+    """Expand unions into their variants."""
     if len(types) == 1 and not types[0] `hasattr` "_fields":
         return types[0].__subclasses__() |> tuple
     return types
@@ -174,7 +174,7 @@ def deriving(*classes: T.Any) -> (...) -> None:
     """
     The statement
         deriving(Ord, Enum, Bounded, Read)(MyType)
-    where MyType is a case data type, or
+    where MyType is a union, or
         deriving(Ord, Enum, Bounded, Read)(Constructor1, Constructor2, ...)
     for some data types Constructor1, Constructor2, ..., is equivalent to
     the Haskell

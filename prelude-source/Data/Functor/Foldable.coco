@@ -7,15 +7,15 @@ Maybe, Data.Tree's Node to TreeF, and Fix(layer) to its layer), and embed
 rolls one back up. The schemes fold (cata, para, histo), unfold (ana, apo),
 or both (hylo) one layer at a time:
 
-    case data ExprF:
-        case Lit(n)
-        case Add(a, b)
-        case Mul(a, b)
-
-        def __fmap__(self, f) = match self:
-            case Add(a, b): Add(f(a), f(b))
-            case Mul(a, b): Mul(f(a), f(b))
-            case Lit(n): Lit(n)
+    union ExprF:
+        data Lit(n)
+        data Add(a, b)
+        data Mul(a, b)
+        with:
+            def __fmap__(self, f) = match self:
+                case Add(a, b): Add(f(a), f(b))
+                case Mul(a, b): Mul(f(a), f(b))
+                case Lit(n): Lit(n)
 
     def evalAlg(e) = match e:
         case Add(a, b): a + b
@@ -46,17 +46,18 @@ data Fix(unFix):
 unFix = .unFix
 
 
-case data ListF[A]:
+union ListF[A]:
     """
     data ListF a b = Nil | Cons a b
     -- the base functor of lists: fmap maps over the tail
     """
-    case Nil()
-    case Cons(head: A, tail: T.Any)
+    data Nil()
+    data Cons(head: A, tail: T.Any)
 
-    def __fmap__(self, func: T.Any) -> ListF = match self:
-        case Cons(h, t): Cons(h, func(t))
-        case _: Nil()
+    with:
+        def __fmap__(self, func: T.Any) -> ListF = match self:
+            case Cons(h, t): Cons(h, func(t))
+            case _: Nil()
 
 
 data NodeF(rootLabel, subForest: T.Any[]):

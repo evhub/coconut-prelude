@@ -57,22 +57,22 @@ data Seq[A](*items: A):
             inner = "fromList " + showsPrec(11, list(self))("")
 
 
-case data ViewL[A]:
+union ViewL[A]:
     """
     data ViewL a = EmptyL | a :< Seq a
     -- the view of a sequence from its left end
     """
-    case EmptyL()
-    case ConsL(head: A, tail: Seq[A])
+    data EmptyL()
+    data ConsL(head: A, tail: Seq[A])
 
 
-case data ViewR[A]:
+union ViewR[A]:
     """
     data ViewR a = EmptyR | Seq a :> a
     -- the view of a sequence from its right end
     """
-    case EmptyR()
-    case SnocR(init: Seq[A], last: A)
+    data EmptyR()
+    data SnocR(init: Seq[A], last: A)
 
 
 empty: Seq[T.Any] = Seq()

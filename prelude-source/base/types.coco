@@ -60,23 +60,27 @@ class Ord(Eq, T.Protocol):
 # Ordering:
 
 
-case data Ordering:
+union Ordering:
     """
     data Ordering = LT | EQ | GT
         deriving (Eq, Ord, Enum, Bounded, Show, Read)
     -- the canonical instances are lt, eq, and gt
     """
-    case LT():
-        def __bool__(self) -> bool = True
-    case EQ()
-    case GT():
+
+    data LT():
         def __bool__(self) -> bool = True
 
-    @staticmethod
-    def __mempty__() -> Ordering = EQ()
+    data EQ()
 
-    def __mappend__(self, other: Ordering) -> Ordering =
-        other if self `isinstance` EQ else self  # type: ignore
+    data GT():
+        def __bool__(self) -> bool = True
+
+    with:
+        @staticmethod
+        def __mempty__() -> Ordering = EQ()
+
+        def __mappend__(self, other: Ordering) -> Ordering =
+            other if self `isinstance` EQ else self  # type: ignore
 
 
 deriving(Ord, "Enum", "Bounded", "Read")(Ordering)
@@ -117,46 +121,47 @@ def \min[A <: Ord](x: A, y: A) -> A =
 # Maybe:
 
 
-case data Maybe[A]:
+union Maybe[A]:
     """
     data Maybe a = Nothing | Just a
         deriving (Eq, Ord, Show, Read)
     -- the canonical instance of Nothing is nothing
     """
-    case Nothing()
-    case Just(x: A)
+    data Nothing()
+    data Just(x: A)
 
-    @staticmethod
-    def __pure__(x: T.Any) -> Maybe[T.Any] = Just(x)
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Maybe[T.Any] = Just(x)
 
-    @staticmethod
-    def __fail__(msg: str) -> Maybe[T.Any] = Nothing()
+        @staticmethod
+        def __fail__(msg: str) -> Maybe[T.Any] = Nothing()
 
-    @staticmethod
-    def __mempty__() -> Maybe[T.Any] = Nothing()
+        @staticmethod
+        def __mempty__() -> Maybe[T.Any] = Nothing()
 
-    @staticmethod
-    def __empty__() -> Maybe[T.Any] = Nothing()
+        @staticmethod
+        def __empty__() -> Maybe[T.Any] = Nothing()
 
-    def __fmap__[B](self, func: A -> B) -> Maybe[B] = match self:
-        case Just(x): Just(func(x))
-        case _: Nothing()
+        def __fmap__[B](self, func: A -> B) -> Maybe[B] = match self:
+            case Just(x): Just(func(x))
+            case _: Nothing()
 
-    def __bind__[B](self, func: A -> Maybe[B]) -> Maybe[B] = match self:
-        case Just(x): func(x)
-        case _: Nothing()
+        def __bind__[B](self, func: A -> Maybe[B]) -> Maybe[B] = match self:
+            case Just(x): func(x)
+            case _: Nothing()
 
-    def __mappend__(self, other: T.Any) -> Maybe[A] = match (self, other):
-        case (Just(x), Just(y)): Just(mappend(x, y))
-        case (Just(_), _): self  # type: ignore
-        case _: other
+        def __mappend__(self, other: T.Any) -> Maybe[A] = match (self, other):
+            case (Just(x), Just(y)): Just(mappend(x, y))
+            case (Just(_), _): self  # type: ignore
+            case _: other
 
-    def __alt__(self, other: T.Any) -> Maybe[A] =
-        self if self `isinstance` Just else other  # type: ignore
+        def __alt__(self, other: T.Any) -> Maybe[A] =
+            self if self `isinstance` Just else other  # type: ignore
 
-    def __traverse__(self, func: T.Any) -> T.Any = match self:
-        case Just(x): fmap(Just, func(x))
-        case _: pure(self)
+        def __traverse__(self, func: T.Any) -> T.Any = match self:
+            case Just(x): fmap(Just, func(x))
+            case _: pure(self)
 
 
 deriving(Ord, "Read")(Maybe)
@@ -176,40 +181,42 @@ case def maybe[A, B]:
 # Either:
 
 
-case data Either[L, R]:
+union Either[L, R]:
     """
     data Either a b = Left a | Right b
         deriving (Eq, Ord, Show, Read)
     """
-    case Left(x: L):
+
+    data Left(x: L):
         def __bool__(self) -> bool = False
 
         def __toList__(self) -> T.Tuple[()] = ()
 
-    case Right(x: R)
+    data Right(x: R)
 
-    @staticmethod
-    def __pure__(x: T.Any) -> Either[T.Any, T.Any] = Right(x)
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Either[T.Any, T.Any] = Right(x)
 
-    @staticmethod
-    def __fail__(msg: str) -> Either[T.Any, T.Any] = Left(msg)
+        @staticmethod
+        def __fail__(msg: str) -> Either[T.Any, T.Any] = Left(msg)
 
-    def __fmap__[B](self, func: R -> B) -> Either[L, B] = match self:
-        case Right(x): Right(func(x))
-        case _: self  # type: ignore
+        def __fmap__[B](self, func: R -> B) -> Either[L, B] = match self:
+            case Right(x): Right(func(x))
+            case _: self  # type: ignore
 
-    def __bind__[B](self, func: R -> Either[L, B]) -> Either[L, B] = match self:
-        case Right(x): func(x)
-        case _: self  # type: ignore
+        def __bind__[B](self, func: R -> Either[L, B]) -> Either[L, B] = match self:
+            case Right(x): func(x)
+            case _: self  # type: ignore
 
-    def __mappend__(self, other: T.Any) -> Either[L, R] =
-        other if self `isinstance` Left else self  # type: ignore
+        def __mappend__(self, other: T.Any) -> Either[L, R] =
+            other if self `isinstance` Left else self  # type: ignore
 
-    __alt__ = __mappend__
+        __alt__ = __mappend__
 
-    def __traverse__(self, func: T.Any) -> T.Any = match self:
-        case Right(x): fmap(Right, func(x))
-        case _: pure(self)
+        def __traverse__(self, func: T.Any) -> T.Any = match self:
+            case Right(x): fmap(Right, func(x))
+            case _: pure(self)
 
 
 deriving(Ord, "Read")(Either)

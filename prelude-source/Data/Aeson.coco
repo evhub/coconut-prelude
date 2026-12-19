@@ -20,8 +20,8 @@ Types convert as follows: None, bool, int, float, and str to Null, Bool,
 Number, and String; lists, tuples, and sets to Arrays; mappings to Objects
 (int keys become strings); Maybe to its value or null, Either to
 {"Left": x} or {"Right": y}; a data type to an Object of its fields; and
-a case data type's cases to Objects with a "tag" field naming the case (or,
-if no case has fields, to the case's name as a String). Define __toJSON__
+a union's variants to Objects with a "tag" field naming the variant (or,
+if no variant has fields, to the variant's name as a String). Define __toJSON__
 (returning a Value) and a static __parseJSON__ (taking a Value and
 returning Either an error or the result) to override them. Decoding to
 T.Any gives plain Python values (dicts, lists, and so on).
@@ -41,18 +41,18 @@ from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
 # Values:
 
 
-case data Value:
+union Value:
     """
     data Value = Object Object | Array Array | String Text | Number Scientific | Bool Bool | Null
     -- an Object holds a frozendict, an Array a tuple, and a Number an int
     --  or a float
     """
-    case Object(items: T.Mapping[str, T.Any])
-    case Array(elems: T.Tuple[T.Any, ...])
-    case String(text: str)
-    case Number(n: int | float)
-    case Bool(b: bool)
-    case Null()
+    data Object(items: T.Mapping[str, T.Any])
+    data Array(elems: T.Tuple[T.Any, ...])
+    data String(text: str)
+    data Number(n: int | float)
+    data Bool(b: bool)
+    data Null()
 
 
 def _value_type_name(v: T.Any) -> str = type(v).__name__ if v `isinstance` Value else "a non-Value"
@@ -82,13 +82,9 @@ emptyArray: Value = Array(())
 # Encoding:
 
 
-def _variant_base(cls: type) -> type?:
-    """The case data type that cls is a case of, if any."""
-    mro = cls.__mro__
-    names = [c.__name__ for c in mro]
-    if "case_data_variant" not in names or "case_data" not in names:
-        return None
-    return mro[names.index("case_data") - 1]
+def _variant_base(cls: type) -> type? =
+    """The union that cls is a variant of, if any (the class that lists its variants)."""
+    next((c for c in cls.__mro__ if "_coconut_union_variants" in c.__dict__), None)
 
 
 def _cases(base: type) -> T.List[type] =
@@ -213,12 +209,12 @@ def encodePretty(x: T.Any, indent: int = 4) -> bytes =
 # Decoding:
 
 
-case data Result:
+union Result:
     """
     data Result a = Error String | Success a
     """
-    case Error(msg: str)
-    case Success(x: T.Any)
+    data Error(msg: str)
+    data Success(x: T.Any)
 
 
 def _type_name(tp: T.Any) -> str =
@@ -331,7 +327,7 @@ def _parse_structure(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], v: Val
     if hasattr(origin, "_fields"):
         return _parse_data(origin, v)
     if origin `isinstance` type and _cases(origin):
-        return _parse_case_data(origin, v)
+        return _parse_variant(origin, v)
     raise TypeError("no FromJSON instance for " + _type_name(tp))
 
 
@@ -377,7 +373,7 @@ def _both(a: Either, b: Either) -> Either =
 
 
 def _parse_data(cls: T.Any, v: Value) -> Either:
-    """A data type (or a case of a case data type) from an Object of its fields."""
+    """A data type (or a variant of a union) from an Object of its fields."""
     if not v `isinstance` Object:
         return _mismatch(cls.__name__, "Object", v)
     items = v.items
@@ -394,8 +390,8 @@ def _parse_data(cls: T.Any, v: Value) -> Either:
     return _sequence(results) |> fmap$(fields => cls(*fields))
 
 
-def _parse_case_data(base: T.Any, v: Value) -> Either:
-    """A case data type: from its case's name, or an Object with a "tag" naming the case."""
+def _parse_variant(base: T.Any, v: Value) -> Either:
+    """A union: from its variant's name, or an Object with a "tag" naming the variant."""
     cases = {c.__name__: c for c in _cases(base)}
     match v:
         case String(text) if _all_nullary(base) and text in cases:

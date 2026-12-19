@@ -97,18 +97,19 @@ def test_logic_stack_safety() -> None:
 # Data.Functor.Foldable:
 
 
-case data ExprF:
-    case Lit(n: int)
-    case Add(a: T.Any, b: T.Any)
-    case Mul(c: T.Any, d: T.Any)
+union ExprF:
+    data Lit(n: int)
+    data Add(a: T.Any, b: T.Any)
+    data Mul(c: T.Any, d: T.Any)
 
-    def __fmap__(self, f: T.Any -> T.Any) -> ExprF = match self:
-        case Add(a, b):
-            Add(f(a), f(b))
-        case Mul(c, d):
-            Mul(f(c), f(d))
-        case _:
-            T.cast(ExprF, self)
+    with:
+        def __fmap__(self, f: T.Any -> T.Any) -> ExprF = match self:
+            case Add(a, b):
+                Add(f(a), f(b))
+            case Mul(c, d):
+                Mul(f(c), f(d))
+            case _:
+                T.cast(ExprF, self)
 
 
 def eval_alg(e: ExprF) -> int = match e:

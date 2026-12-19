@@ -37,7 +37,7 @@ from prelude.base.types import Just, nothing, error
 _end: T.Any = object()
 
 
-case data Logic:
+union Logic:
     """
     newtype Logic a
     -- a Monad, MonadPlus, MonadFail (fail is mzero), and Monoid (mappend
@@ -45,40 +45,41 @@ case data Logic:
     --  functions below, and get its results with observe* or results
     --  (or toList)
     """
-    case _Source(make: () -> T.Any$[])
-    case _Iter(it: T.Iterator[T.Any])
-    case _Pure(x: T.Any)
-    case _Empty()
-    case _Delay(thunk: () -> T.Any)
-    case _Alt(left: Logic, right: Logic)
-    case _Interleave(left: Logic, right: Logic)
-    case _Bind(m: Logic, func: T.Any -> T.Any)
-    case _FairBind(m: Logic, func: T.Any -> T.Any)
+    data _Source(make: () -> T.Any$[])
+    data _Iter(it: T.Iterator[T.Any])
+    data _Pure(x: T.Any)
+    data _Empty()
+    data _Delay(thunk: () -> T.Any)
+    data _Alt(left: Logic, right: Logic)
+    data _Interleave(left: Logic, right: Logic)
+    data _Bind(m: Logic, func: T.Any -> T.Any)
+    data _FairBind(m: Logic, func: T.Any -> T.Any)
 
-    @staticmethod
-    def __pure__(x: T.Any) -> Logic = _Pure(x)
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Logic = _Pure(x)
 
-    @staticmethod
-    def __fail__(msg: str) -> Logic = _Empty()
+        @staticmethod
+        def __fail__(msg: str) -> Logic = _Empty()
 
-    @staticmethod
-    def __empty__() -> Logic = _Empty()
+        @staticmethod
+        def __empty__() -> Logic = _Empty()
 
-    @staticmethod
-    def __mempty__() -> Logic = _Empty()
+        @staticmethod
+        def __mempty__() -> Logic = _Empty()
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Logic =
-        _Bind(self, func ..> _Pure)
+        def __fmap__(self, func: T.Any -> T.Any) -> Logic =
+            _Bind(self, func ..> _Pure)
 
-    def __bind__(self, func: T.Any -> T.Any) -> Logic =
-        _Bind(self, func)
+        def __bind__(self, func: T.Any -> T.Any) -> Logic =
+            _Bind(self, func)
 
-    def __alt__(self, other: T.Any) -> Logic =
-        _Alt(self, asLogic(other))
+        def __alt__(self, other: T.Any) -> Logic =
+            _Alt(self, asLogic(other))
 
-    def __mappend__(self, other: T.Any) -> Logic = self.__alt__(other)
+        def __mappend__(self, other: T.Any) -> Logic = self.__alt__(other)
 
-    def __toList__(self) -> T.Iterator[T.Any] = results(self)
+        def __toList__(self) -> T.Iterator[T.Any] = results(self)
 
 
 _mzero: Logic = _Empty()
@@ -110,11 +111,11 @@ def asLogic(m: T.Any) -> Logic =
 # TCO runs them as a loop, and the stack is a linked list of tuples.
 
 
-case data _Frame:
-    case _AltK(right: Logic)
-    case _InterleaveK(right: Logic)
-    case _BindK(func: T.Any -> T.Any)
-    case _FairBindK(func: T.Any -> T.Any)
+union _Frame:
+    data _AltK(right: Logic)
+    data _InterleaveK(right: Logic)
+    data _BindK(func: T.Any -> T.Any)
+    data _FairBindK(func: T.Any -> T.Any)
 
 
 type _Stack = T.Tuple[T.Any, ...]
