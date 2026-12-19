@@ -19,7 +19,7 @@ The project compiles with `--strict --pure` (configured in `pyproject.toml` unde
 - Multi-case `match` statements must be exhaustive.
 - Match comprehensions (`x for Just(x) in xs`) raise on non-matching items, so filter with `isinstance` instead.
 
-Write dispatch on an argument as the cases of a `case def` (guards, ``x `isinstance` T``, ``x `pred` `` checks), one case per branch, rather than a chain of `if`s; and never make a `case def`'s only case call a private helper that holds the real body.
+Write dispatch on an argument as the cases of a `case def` (guards, ``x `isinstance` T``, ``x `pred` `` checks), one case per branch, rather than a chain of `if`s; and never make a `case def`'s only case call a private helper that holds the real body. A case can have a full body: `case(x):` followed by statements, or `case(x) =` followed by a block whose last line is the value.
 
 ## Common Commands
 
