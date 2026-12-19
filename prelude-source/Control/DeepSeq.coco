@@ -97,6 +97,6 @@ __all__ = [
     "rnf",
     "deepseq",
     "rwhnf",
-    "_coconut_op_U24_U21_U21",
-    "_coconut_op_U3c_U24_U21_U21_U3e",
+    ($!!).__name__,
+    (<$!!>).__name__,
 ]

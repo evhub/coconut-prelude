@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x77351b77
+# __coconut_hash__ = 0x3d2648ca
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadP.coco by the Coconut compiler; edit that file rather than this one.

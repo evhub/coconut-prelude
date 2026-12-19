@@ -196,8 +196,8 @@ def countTrailingZeros(x: int, size: int | None = None) -> int =
 
 
 __all__ = [
-    "_coconut_op_U2e_U26_U2e",
-    "_coconut_op_U2e_U7c_U2e",
+    (.&.).__name__,
+    (.|.).__name__,
     "xor",
     "complement",
     "shift",

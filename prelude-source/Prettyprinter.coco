@@ -714,7 +714,7 @@ __all__ = [
     "width",
     "fill",
     "fillBreak",
-    "_coconut_op_U3c_U2b_U3e",
+    (<+>).__name__,
     "concatWith",
     "hsep",
     "vsep",

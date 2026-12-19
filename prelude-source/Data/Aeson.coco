@@ -567,5 +567,5 @@ __all__ = [
     "withBool",
     "field",
     "fieldMaybe",
-    "_coconut_op_U2e_U21_U3d",
+    (.!=).__name__,
 ]

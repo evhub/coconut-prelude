@@ -105,8 +105,8 @@ __all__ = [
     "choose",
     "fanin",
     "app",
-    "_coconut_op_U2a_U2a_U2a",
-    "_coconut_op_U26_U26_U26",
-    "_coconut_op_U2b_U2b_U2b",
-    "_coconut_op_U7c_U7c_U7c",
+    (***).__name__,
+    (&&&).__name__,
+    (+++).__name__,
+    (|||).__name__,
 ]

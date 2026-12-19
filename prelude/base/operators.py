@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7f857443
+# __coconut_hash__ = 0xc06c96da
 
 # Compiled with Coconut version 3.3.1-post_dev8
 # This file was compiled from ../../prelude-source/base/operators.coco by the Coconut compiler; edit that file rather than this one.

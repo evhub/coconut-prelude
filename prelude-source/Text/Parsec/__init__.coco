@@ -835,7 +835,7 @@ __all__ = [
     "lookAhead",
     "label",
     "labels",
-    "_coconut_op_U3c_U3f_U3e",
+    (<?>).__name__,
     "many",
     "skipMany",
     "getPosition",

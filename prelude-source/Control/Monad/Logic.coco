@@ -335,7 +335,7 @@ __all__ = [
     "delay",
     "interleave",
     "fairBind",
-    "_coconut_op_U3e_U3e_U2d",
+    (>>-).__name__,
     "msplit",
     "ifte",
     "once",

@@ -61,7 +61,7 @@ __all__ = [
     "Ratio",
     "Rational",
     "over",
-    "_coconut_op_U25_U25",
+    (%%).__name__,
     "numerator",
     "denominator",
     "approxRational",
