@@ -22,7 +22,7 @@ from fractions import Fraction as _Fraction
 
 from prelude.base.types import Maybe, Just, nothing
 from prelude.base.classes import _is_plain_tuple
-from prelude.util import _union_of
+from prelude.util import _union_of, unalias
 
 
 data TyCon(tyConName: str, tyConModule: str):
@@ -105,7 +105,7 @@ def typeRep(tp: T.Any) -> TypeRep =
     -- the TypeRep of a type, given as a class or a typing annotation:
     --  typeRep(T.List[int]) is [Integer], and typeRep(Just) is Maybe
     """
-    _type_rep(T.get_origin(tp), T.get_args(tp), tp)
+    unalias(tp) |> u => _type_rep(T.get_origin(u), T.get_args(u), u)
 
 
 case def _type_rep:
@@ -123,7 +123,8 @@ def _canonical(cls: type) -> T.Any =
     """The type constructor for cls: a union variant's union, or a container type's Haskell type."""
     (
         union if (union := _union_of(cls)) is not None
-        else list if cls is not str and cls is not bytes and cls `issubclass` _Sequence and cls is not tuple
+        # (data types are tuples, so they're Sequences too)
+        else list if cls `issubclass` _Sequence and not cls `issubclass` (str, bytes, tuple)
         else dict if cls `issubclass` _Mapping
         else frozenset if cls `issubclass` _Set
         else cls

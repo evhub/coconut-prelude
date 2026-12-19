@@ -22,6 +22,7 @@ import ctypes as _ctypes
 import inspect as _inspect
 import threading as _threading
 
+from prelude.util import unalias
 from prelude.base.types import ErrorCall, NonTermination, FixIOException, Left, Right, Just  # NOQA (re-exported)
 from prelude.base.io import IO, asIO, unIO, \IOError, ioError, userError  # NOQA (re-exported)
 from prelude.base.classes import \fmap, bind, seqM, pure
@@ -92,7 +93,7 @@ def _handled_type(handler: (...) -> T.Any) -> T.Any:
         return Exception
     if not params or params[0] not in hints:
         return Exception
-    ann = hints[params[0]]
+    ann = unalias(hints[params[0]])
     args = T.get_args(ann)
     return args if args and all(a `isinstance` type and a `issubclass` BaseException for a in args) else ann
 

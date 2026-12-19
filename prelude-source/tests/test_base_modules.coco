@@ -1,8 +1,10 @@
 """Tests for System.IO.Error, System.Console.GetOpt, Data.Typeable, Data.Dynamic, Numeric.Natural, and the other smaller base modules."""
 
 import io
+import typing as T
 
-from prelude import Just, nothing, Left, Right, show, userError
+from prelude import Just, nothing, Left, Right, show, userError, Maybe
+from prelude.Data.Monoid import Sum
 from prelude.base.io import IO, unIO
 import prelude.System.IO.Error as E
 from prelude.System.IO import openFile, ReadMode, hGetLine
@@ -268,10 +270,9 @@ def test_functor_classes() -> None:
 
 
 def test_coerce() -> None:
-    import typing as T
-    from prelude import Maybe, Either
+    from prelude import Either
     from prelude.Data.Coerce import coerce
-    from prelude.Data.Monoid import Sum, Product, First, Endo, appEndo
+    from prelude.Data.Monoid import Product, First, Endo, appEndo
     from prelude.Data.Ord import Down
     from prelude.Data.Functor.Identity import Identity
 
@@ -296,7 +297,6 @@ def test_coerce() -> None:
 
 
 def test_qsem() -> None:
-    import typing as T
     import threading
     import time
     import pytest
@@ -347,7 +347,6 @@ def test_qsem() -> None:
 def test_foldable1() -> None:
     import pytest
     from prelude.Control.Exception import ErrorCall
-    from prelude.Data.Monoid import Sum
     from prelude.Data.Semigroup import Max
     from prelude.Data.List.NonEmpty import NonEmpty
     from prelude.Data.Foldable1 import (
@@ -386,3 +385,31 @@ def test_category_and_fail() -> None:
     def inc(x: int) -> int = x + 1
 
     assert andThen(inc, str)(1) == "2" and dot(str, inc)(1) == "2" and id(3) == 3
+
+
+type _Pair[A] = (A; A)
+type _Mixed = (int; Sum[int])
+type _ToSum = int -> Sum[int]
+type _MaybeInt = Maybe[int]
+
+
+def test_type_aliases_as_types() -> None:
+    from prelude.util import unalias, type_parts
+    from prelude.Data.Coerce import coerce
+    from prelude.Data.Typeable import typeRep, cast
+    from prelude.System.Random import random, mkStdGen
+    from prelude.Data.Aeson import decode
+
+    def inc(x: int) -> int = x + 1
+
+    assert unalias(_Pair[int]) == T.Tuple[int, int] and unalias(int) is int
+    assert type_parts(_MaybeInt) == (Maybe, (int,))
+    assert coerce(_Mixed, (1, 2)) == (1, Sum(2))
+    assert coerce(_Pair[Sum[int]], (1, 2)) == (Sum(1), Sum(2))
+    assert coerce(_ToSum, inc)(1) == Sum(2)
+    assert show(typeRep(_Mixed)) == "(Integer,Sum Integer)"
+    assert show(typeRep(_ToSum)) == "Integer -> Sum Integer"
+    assert cast(_Pair[int], (1, 2)) == Just((1, 2))
+    assert random(_Pair[bool], mkStdGen(1))[0] `isinstance` tuple
+    assert decode(_MaybeInt, "3") == Just(Just(3))
+    assert decode(_Pair[int], "[1,2]") == Just((1, 2))

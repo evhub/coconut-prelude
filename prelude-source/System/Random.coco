@@ -25,6 +25,7 @@ __split__.
 import os as _os
 import typing as T
 
+from prelude.util import unalias, type_parts
 from prelude.base.enum import minBound, maxBound, fromEnum, toEnum, _is_derived
 from prelude.base.io import IO
 from prelude.Data.IORef import IORef, readIORef, writeIORef, atomicModifyIORef
@@ -181,7 +182,7 @@ def _random_each(step: (T.Any, T.Any) -> (T.Any; T.Any), args: T.Any$[], g: T.An
     )
 
 
-def _origin(tp: T.Any) -> T.Any = T.get_origin(tp) or tp
+def _origin(tp: T.Any) -> T.Any = type_parts(tp)[0]
 
 
 case def random:
@@ -191,6 +192,7 @@ case def random:
     --  in [0, 1], and Bounded Enum types span their bounds)
     """
     type(tp: T.Any, g: T.Any) -> (T.Any; T.Any)
+    case(tp, g if unalias(tp) is not tp) = random(unalias(tp), g)
     case(tp, g if _origin(tp) `hasattr` "__random__") = _origin(tp).__random__(g)
     case(tp, g if _origin(tp) is tuple) = _random_each(random, T.get_args(tp), g)
     case(tp, g if _origin(tp) is bool) = randomR((False, True), g)

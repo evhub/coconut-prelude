@@ -257,7 +257,41 @@ def definesReturn[C <: type](cls: C) -> C:
     return cls
 
 
+def is_alias(tp: T.Any) -> bool =
+    """
+    Whether tp is a type alias made by a type statement (type X = ...),
+    which compiles to a TypeAliasType (backported where Python lacks it,
+    so each Coconut package has its own class).
+    """
+    type(tp).__name__.endswith("TypeAliasType") and tp `hasattr` "__value__"
+
+
+case def unalias:
+    """
+    The type that a type alias statement stands for, through any number of
+    aliases (type P = Pair[int] with type Pair[A] = (A; A) is
+    T.Tuple[int, int]); anything else is returned unchanged. This lets the
+    functions that take a type as a value (coerce, typeRep, cast, random,
+    decode, arbitrary, …) take types written in Coconut's type syntax.
+    """
+    type(tp: T.Any) -> T.Any
+    case(tp `is_alias`) = unalias(tp.__value__)
+    case(tp if is_alias(T.get_origin(tp))) = unalias(unalias(T.get_origin(tp))[T.get_args(tp)])
+    case(tp) = tp
+
+
+def type_parts(tp: T.Any) -> (T.Any; T.Tuple[T.Any, ...]) =
+    """
+    The origin and arguments of a type, resolving type aliases:
+    type_parts(T.List[int]) == (list, (int,)) and type_parts(int) == (int, ()).
+    """
+    unalias(tp) |> u => (T.get_origin(u) or u, T.get_args(u))
+
+
 __all__ = [
+    "is_alias",
+    "unalias",
+    "type_parts",
     "of",
     "curried",
     "uncurried",

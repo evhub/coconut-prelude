@@ -36,7 +36,7 @@ import typing as T
 import collections.abc as _abc
 
 from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
-from prelude.util import _union_of as _variant_base, _union_variants as _cases
+from prelude.util import _union_of as _variant_base, _union_variants as _cases, type_parts
 
 
 # Values:
@@ -242,13 +242,12 @@ def _type_hints(cls: T.Any) -> T.Dict[str, T.Any] =
 
 def _is_optional(tp: T.Any) -> bool =
     origin is Maybe or origin is Just or (origin is T.Union and type(None) in T.get_args(tp)) where:
-        origin = T.get_origin(tp) or tp
+        origin = type_parts(tp)[0]
 
 
 def _parse(tp: T.Any, v: Value) -> Either:
     """parseJSON at type tp: Right(the value) or Left(an error message, with its path relative to v)."""
-    origin: T.Any = T.get_origin(tp) or tp
-    args = T.get_args(tp)
+    origin, args = type_parts(tp)
     if origin is Value or origin `isinstance` type and issubclass(origin, Value):
         return Right(v) if v `isinstance` origin else _mismatch(_type_name(origin), origin.__name__, v)
     if hasattr(origin, "__parseJSON__"):
@@ -376,7 +375,7 @@ def _parse_data(cls: T.Any, v: Value) -> Either:
         if name in items:
             results.append(_at(f".{name}", _parse(tp, items[name])))  # NOQA (collecting the fields)
         elif _is_optional(tp):
-            results.append(Right(nothing if (T.get_origin(tp) or tp) in (Maybe, Just) else None))  # NOQA (collecting the fields)
+            results.append(Right(nothing if type_parts(tp)[0] in (Maybe, Just) else None))  # NOQA (collecting the fields)
         else:
             return Left(f'parsing {cls.__name__} failed, key "{name}" not found')
     return _sequence(results) |> fmap$(fields => cls(*fields))

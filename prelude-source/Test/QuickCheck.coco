@@ -29,6 +29,7 @@ import string as _string
 import builtins as _builtins
 import collections.abc as _abc
 
+from prelude.util import type_parts
 from prelude.base.classes import asTypeOf, \fmap
 from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
 from prelude.base.show import show
@@ -246,8 +247,7 @@ def arbitrary(tp: T.Any = int) -> Gen:
     --  Optional/Union types, None, any class with __arbitrary__, or a data
     --  type with annotated fields (T.Any generates ints)
     """
-    origin: T.Any = T.get_origin(tp) or tp
-    args = T.get_args(tp)
+    origin, args = type_parts(tp)
     if hasattr(origin, "__arbitrary__"):
         return origin.__arbitrary__(*args)
     match origin:
@@ -352,8 +352,7 @@ def shrink(tp: T.Any, x: T.Any) -> T.Any$[]:
     shrink :: Arbitrary a => a -> [a]
     -- smaller values than x of type tp, simplest first
     """
-    origin: T.Any = T.get_origin(tp) or tp
-    args = T.get_args(tp)
+    origin, args = type_parts(tp)
     if hasattr(x, "__shrink__"):
         return x.__shrink__(*args)
     match origin:
@@ -398,7 +397,7 @@ def _shrink_structure(origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> T.A
 
 
 def _matches(tp: T.Any, x: T.Any) -> bool =
-    x is None if tp is None or tp is type(None) else x `isinstance` (T.get_origin(tp) or tp)
+    x is None if tp is None or tp is type(None) else x `isinstance` type_parts(tp)[0]
 
 
 # Modifiers:

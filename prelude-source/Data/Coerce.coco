@@ -10,6 +10,7 @@ coerce(T.List[Sum[int]], [1, 2]) == [Sum(1), Sum(2)].
 import typing as T
 import collections.abc as _abc
 
+from prelude.util import unalias
 from prelude.base.classes import \fmap
 from prelude.base.newtype import Wrapper
 from prelude.Data.Bifunctor import bimap
@@ -92,6 +93,7 @@ case def coerce:
     --  coerce(T.Tuple[int, Sum[int]], (1, 2)) == (1, Sum(2))
     """
     type(tp: T.Any, x: T.Any) -> T.Any
+    case(tp, x if unalias(tp) is not tp) = coerce(unalias(tp), x)
     case(tp `_unknown`, x) = x
     case(tp `_newtype`, x if not _is(x, tp)) = _origin(tp)(coerce(_field_type(tp), x))
     case(tp, x `isinstance` Wrapper if not _is(x, tp)) = coerce(tp, x.unwrap())

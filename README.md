@@ -98,7 +98,7 @@ unIO(main)
 | `prelude.Data.Graph` | `buildG`, `graphFromEdges`, `dfs`, `topSort`, `scc`, `stronglyConnComp`, `reachable`, … |
 | `prelude.Data.Typeable`, `.Dynamic` | `typeOf`/`typeRep` built from values and annotations (`typeOf(Just([1]))` shows as `Maybe [Integer]`, functions as `Integer -> Integer`), `cast`, `eqT`, `funResultTy`; `toDyn`, `fromDynamic`, `fromDyn`, `dynApply`, `dynApp` |
 | `prelude.Data.Functor.Classes` | `liftEq`, `liftCompare`, `liftShowsPrec`, `eq1`, `compare1`, `showsPrec1`, their `2` versions for Bifunctors, `showsUnaryWith`: work for any Functor, the way derived instances do |
-| `prelude.Data.Coerce` | `coerce(tp, x)`: wrap and unwrap newtypes anywhere inside tuples, lists, Maybes, Eithers, Map values, and functions (`coerce(T.List[Sum[int]], [1, 2])`) |
+| `prelude.Data.Coerce` | `coerce(tp, x)`: wrap and unwrap newtypes anywhere inside tuples, lists, Maybes, Eithers, Map values, and functions (`coerce(T.List[Sum[int]], [1, 2])`, or with a type alias in Coconut's syntax: `type Sums = Sum[int][]`, then `coerce(Sums, [1, 2])`; every function that takes a type accepts aliases) |
 | `prelude.Data.Foldable1` | Folds over non-empty structures: `foldMap1`, `fold1`, `foldrMap1`, `foldlMap1`, `intercalate1`, `head`, `last`, `toNonEmpty`, … |
 | `prelude.Data.Version` | `Version`, `showVersion`, and `parseVersion` (a `ReadP` parser) |
 | `prelude.Data.List.NonEmpty` | Non-empty lists |

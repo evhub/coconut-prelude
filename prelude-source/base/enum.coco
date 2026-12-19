@@ -116,7 +116,7 @@ case def toEnum:
     --  (e.g. toEnum(1, Ordering) == eq); overridden by the __toEnum__
     --  static method
     """
-    type(n: int, typ: T.Any = int) -> T.Any
+    type(n: int, typ: T.Any = ...) -> T.Any
     case(n, typ=int if typ `hasattr` "__toEnum__") = typ.__toEnum__(n)
     case(n, typ=int if _is_subtype(typ, bool) and n in (0, 1)) = bool(n)
     case(n, typ=int if _is_subtype(typ, str)) = chr(n)

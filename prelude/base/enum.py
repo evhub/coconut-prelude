@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb8196277
+# __coconut_hash__ = 0xd42bb089
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/base/enum.coco by the Coconut compiler; edit that file rather than this one.
@@ -632,7 +632,7 @@ else:  #100 (line in Coconut source)
 
 if TYPE_CHECKING:  #112 (line in Coconut source)
     @_coconut_tco  #112 (line in Coconut source)
-    def toEnum(n: int, typ: T.Any=int) -> T.Any:  #112 (line in Coconut source)
+    def toEnum(n: int, typ: T.Any=...) -> T.Any:  #112 (line in Coconut source)
         """
     toEnum :: Enum a => Int -> a
     -- toEnum(n, T) converts n to the type T, which defaults to int
