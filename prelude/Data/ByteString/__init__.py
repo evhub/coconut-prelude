@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3dc3be8a
+# __coconut_hash__ = 0x2d0bff1
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../../prelude-source/Data/ByteString/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ types: toStrict and fromStrict are the identity.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -63,7 +63,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -122,7 +122,7 @@ LazyByteString = bytes  #30 (line in Coconut source)
 def _nonempty(name: str, bs: bytes) -> bytes:  #33 (line in Coconut source)
     if bs:  #34 (line in Coconut source)
         return bs  #34 (line in Coconut source)
-    return _coconut_tail_call(error, "Data.ByteString.{_coconut_format_0}: empty ByteString".format(_coconut_format_0=(name)))  #34 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Data.ByteString.{_coconut_format_0}: empty ByteString".format(_coconut_format_0=(name)))  #34 (line in Coconut source)
 
 
 # Introducing and eliminating ByteStrings:
@@ -227,7 +227,7 @@ def uncons(bs: bytes) -> Maybe[(_coconut.typing.Tuple[int, bytes])]:  #105 (line
     uncons :: ByteString -> Maybe (Word8, ByteString)
     """  #108 (line in Coconut source)
     if bs:  #109 (line in Coconut source)
-        return _coconut_tail_call(Just, (bs[0], bs[1:]))  #109 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((bs[0], bs[1:]))  #109 (line in Coconut source)
     return nothing  #109 (line in Coconut source)
 
 
@@ -240,7 +240,7 @@ def unsnoc(bs: bytes) -> Maybe[(_coconut.typing.Tuple[bytes, int])]:  #112 (line
     unsnoc :: ByteString -> Maybe (ByteString, Word8)
     """  #115 (line in Coconut source)
     if bs:  #116 (line in Coconut source)
-        return _coconut_tail_call(Just, (bs[:-1], bs[-1]))  #116 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((bs[:-1], bs[-1]))  #116 (line in Coconut source)
     return nothing  #116 (line in Coconut source)
 
 
@@ -325,7 +325,7 @@ def intersperse(w: int, bs: bytes) -> bytes:  #171 (line in Coconut source)
     """
     intersperse :: Word8 -> ByteString -> ByteString
     """  #174 (line in Coconut source)
-    return _coconut_tail_call(singleton(w).join, (bs[i:i + 1] for i in range(len(bs))))  #175 (line in Coconut source)
+    return _coconut_tail_call_of(singleton(w).join)((bs[i:i + 1] for i in range(len(bs))))  #175 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersperse)  #171 (line in Coconut source)
@@ -336,7 +336,7 @@ def intercalate(sep: bytes, bss: _coconut.typing.Iterable[bytes]) -> bytes:  #17
     """
     intercalate :: ByteString -> [ByteString] -> ByteString
     """  #181 (line in Coconut source)
-    return _coconut_tail_call(sep.join, bss)  #182 (line in Coconut source)
+    return _coconut_tail_call_of(sep.join)(bss)  #182 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalate)  #178 (line in Coconut source)
@@ -411,23 +411,21 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr1)  #225 (line in Coconut 
 foldr1_ = foldr1  #232 (line in Coconut source)
 
 
-@_coconut_tco  #235 (line in Coconut source)
 def concat(bss: _coconut.typing.Iterable[bytes]) -> bytes:  #235 (line in Coconut source)
     """
     concat :: [ByteString] -> ByteString
     """  #238 (line in Coconut source)
-    return _coconut_tail_call(b"".join, bss)  #239 (line in Coconut source)
+    return b"".join(bss)  #239 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(concat)  #235 (line in Coconut source)
 
 
-@_coconut_tco  #242 (line in Coconut source)
 def concatMap(func: _coconut.typing.Callable[[int], bytes], bs: bytes) -> bytes:  #242 (line in Coconut source)
     """
     concatMap :: (Word8 -> ByteString) -> ByteString -> ByteString
     """  #245 (line in Coconut source)
-    return _coconut_tail_call(b"".join, (func(w) for w in bs))  #246 (line in Coconut source)
+    return b"".join((func(w) for w in bs))  #246 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMap)  #242 (line in Coconut source)
@@ -438,7 +436,7 @@ def any(pred: _coconut.typing.Callable[[int], bool], bs: bytes) -> bool:  #249 (
     """
     any :: (Word8 -> Bool) -> ByteString -> Bool
     """  #252 (line in Coconut source)
-    return _coconut_tail_call(_builtins.any, (pred(w) for w in bs))  #253 (line in Coconut source)
+    return _coconut_tail_call_of(_builtins.any)((pred(w) for w in bs))  #253 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #249 (line in Coconut source)
@@ -449,7 +447,7 @@ def all(pred: _coconut.typing.Callable[[int], bool], bs: bytes) -> bool:  #256 (
     """
     all :: (Word8 -> Bool) -> ByteString -> Bool
     """  #259 (line in Coconut source)
-    return _coconut_tail_call(_builtins.all, (pred(w) for w in bs))  #260 (line in Coconut source)
+    return _coconut_tail_call_of(_builtins.all)((pred(w) for w in bs))  #260 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #256 (line in Coconut source)
@@ -693,7 +691,7 @@ def strip(bs: bytes) -> bytes:  #425 (line in Coconut source)
     strip :: ByteString -> ByteString
     -- drops ASCII whitespace from both ends
     """  #429 (line in Coconut source)
-    return _coconut_tail_call(bs.strip)  #430 (line in Coconut source)
+    return _coconut_tail_call_of(bs.strip)()  #430 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(strip)  #425 (line in Coconut source)
@@ -704,7 +702,7 @@ def span(pred: _coconut.typing.Callable[[int], bool], bs: bytes) -> (_coconut.ty
     """
     span :: (Word8 -> Bool) -> ByteString -> (ByteString, ByteString)
     """  #436 (line in Coconut source)
-    return _coconut_tail_call(splitAt, _prefix_length(pred, bs), bs)  #437 (line in Coconut source)
+    return _coconut_tail_call_of(splitAt)(_prefix_length(pred, bs), bs)  #437 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(span)  #433 (line in Coconut source)
@@ -716,7 +714,7 @@ def spanEnd(pred: _coconut.typing.Callable[[int], bool], bs: bytes) -> (_coconut
     spanEnd :: (Word8 -> Bool) -> ByteString -> (ByteString, ByteString)
     -- span from the end: (the rest, the longest suffix satisfying pred)
     """  #444 (line in Coconut source)
-    return _coconut_tail_call(splitAt, len(bs) - _prefix_length(pred, reversed(bs)), bs)  #445 (line in Coconut source)
+    return _coconut_tail_call_of(splitAt)(len(bs) - _prefix_length(pred, reversed(bs)), bs)  #445 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanEnd)  #440 (line in Coconut source)
@@ -727,7 +725,7 @@ def break_(pred: _coconut.typing.Callable[[int], bool], bs: bytes) -> (_coconut.
     """
     break :: (Word8 -> Bool) -> ByteString -> (ByteString, ByteString)
     """  #451 (line in Coconut source)
-    return _coconut_tail_call(span, _coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), bs)  #452 (line in Coconut source)
+    return _coconut_tail_call_of(span)(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), bs)  #452 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(break_)  #448 (line in Coconut source)
@@ -738,7 +736,7 @@ def breakEnd(pred: _coconut.typing.Callable[[int], bool], bs: bytes) -> (_coconu
     """
     breakEnd :: (Word8 -> Bool) -> ByteString -> (ByteString, ByteString)
     """  #458 (line in Coconut source)
-    return _coconut_tail_call(spanEnd, _coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), bs)  #459 (line in Coconut source)
+    return _coconut_tail_call_of(spanEnd)(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), bs)  #459 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakEnd)  #455 (line in Coconut source)
@@ -782,7 +780,7 @@ def group(bs: bytes) -> T.List[bytes]:  #489 (line in Coconut source)
     """
     group :: ByteString -> [ByteString]
     """  #492 (line in Coconut source)
-    return _coconut_tail_call(groupBy, (_coconut.operator.eq), bs)  #493 (line in Coconut source)
+    return _coconut_tail_call_of(groupBy)((_coconut.operator.eq), bs)  #493 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(group)  #489 (line in Coconut source)
@@ -814,7 +812,7 @@ def stripPrefix(prefix: bytes, bs: bytes) -> Maybe[bytes]:  #510 (line in Coconu
     stripPrefix :: ByteString -> ByteString -> Maybe ByteString
     """  #513 (line in Coconut source)
     if bs.startswith(prefix):  #514 (line in Coconut source)
-        return _coconut_tail_call(Just, bs[len(prefix):])  #514 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(bs[len(prefix):])  #514 (line in Coconut source)
     return nothing  #514 (line in Coconut source)
 
 
@@ -827,7 +825,7 @@ def stripSuffix(suffix: bytes, bs: bytes) -> Maybe[bytes]:  #517 (line in Coconu
     stripSuffix :: ByteString -> ByteString -> Maybe ByteString
     """  #520 (line in Coconut source)
     if bs.endswith(suffix):  #521 (line in Coconut source)
-        return _coconut_tail_call(Just, bs[:len(bs) - len(suffix)])  #521 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(bs[:len(bs) - len(suffix)])  #521 (line in Coconut source)
     return nothing  #521 (line in Coconut source)
 
 
@@ -844,7 +842,7 @@ def split(w: int, bs: bytes) -> T.List[bytes]:  #527 (line in Coconut source)
     -- splits at every occurrence of w (the empty string splits to [])
     """  #531 (line in Coconut source)
     if bs:  #532 (line in Coconut source)
-        return _coconut_tail_call(bs.split, singleton(w))  #532 (line in Coconut source)
+        return _coconut_tail_call_of(bs.split)(singleton(w))  #532 (line in Coconut source)
     return []  #532 (line in Coconut source)
 
 
@@ -872,7 +870,7 @@ def isPrefixOf(a: bytes, b: bytes) -> bool:  #546 (line in Coconut source)
     """
     isPrefixOf :: ByteString -> ByteString -> Bool
     """  #549 (line in Coconut source)
-    return _coconut_tail_call(b.startswith, a)  #550 (line in Coconut source)
+    return _coconut_tail_call_of(b.startswith)(a)  #550 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPrefixOf)  #546 (line in Coconut source)
@@ -883,7 +881,7 @@ def isSuffixOf(a: bytes, b: bytes) -> bool:  #553 (line in Coconut source)
     """
     isSuffixOf :: ByteString -> ByteString -> Bool
     """  #556 (line in Coconut source)
-    return _coconut_tail_call(b.endswith, a)  #557 (line in Coconut source)
+    return _coconut_tail_call_of(b.endswith)(a)  #557 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSuffixOf)  #553 (line in Coconut source)
@@ -972,7 +970,7 @@ def index(bs: bytes, n: int) -> int:  #615 (line in Coconut source)
     """  #618 (line in Coconut source)
     if 0 <= n < len(bs):  #619 (line in Coconut source)
         return bs[n]  #619 (line in Coconut source)
-    return _coconut_tail_call(error, "Data.ByteString.index: index {_coconut_format_0} out of range".format(_coconut_format_0=(n)))  #619 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Data.ByteString.index: index {_coconut_format_0} out of range".format(_coconut_format_0=(n)))  #619 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #615 (line in Coconut source)
@@ -985,7 +983,7 @@ def indexMaybe(bs: bytes, n: int) -> Maybe[int]:  #622 (line in Coconut source)
     (!?) :: ByteString -> Int -> Maybe Word8
     """  #626 (line in Coconut source)
     if 0 <= n < len(bs):  #627 (line in Coconut source)
-        return _coconut_tail_call(Just, bs[n])  #627 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(bs[n])  #627 (line in Coconut source)
     return nothing  #627 (line in Coconut source)
 
 
@@ -1023,7 +1021,7 @@ def elemIndices(w: int, bs: bytes) -> T.List[int]:  #646 (line in Coconut source
     """
     elemIndices :: Word8 -> ByteString -> [Int]
     """  #649 (line in Coconut source)
-    return _coconut_tail_call(findIndices, ((lambda _: _ == w) if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ == w)), bs)  #650 (line in Coconut source)
+    return _coconut_tail_call_of(findIndices)(((lambda _: _ == w) if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ == w)), bs)  #650 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(elemIndices)  #646 (line in Coconut source)
@@ -1070,7 +1068,7 @@ def count(w: int, bs: bytes) -> int:  #676 (line in Coconut source)
     """
     count :: Word8 -> ByteString -> Int
     """  #679 (line in Coconut source)
-    return _coconut_tail_call(bs.count, singleton(w))  #680 (line in Coconut source)
+    return _coconut_tail_call_of(bs.count)(singleton(w))  #680 (line in Coconut source)
 
 
 # Zipping and unzipping:
@@ -1176,7 +1174,7 @@ def readFile(path: str) -> IO:  #750 (line in Coconut source)
     """
     readFile :: FilePath -> IO ByteString
     """  #753 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _read_bytes(path))  #754 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _read_bytes(path))  #754 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFile)  #750 (line in Coconut source)
@@ -1187,7 +1185,7 @@ def writeFile(path: str, bs: bytes) -> IO:  #757 (line in Coconut source)
     """
     writeFile :: FilePath -> ByteString -> IO ()
     """  #760 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _write_bytes(path, bs, "wb"))  #761 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _write_bytes(path, bs, "wb"))  #761 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFile)  #757 (line in Coconut source)
@@ -1198,7 +1196,7 @@ def appendFile(path: str, bs: bytes) -> IO:  #764 (line in Coconut source)
     """
     appendFile :: FilePath -> ByteString -> IO ()
     """  #767 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _write_bytes(path, bs, "ab"))  #768 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _write_bytes(path, bs, "ab"))  #768 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(appendFile)  #764 (line in Coconut source)
@@ -1218,7 +1216,7 @@ def hGet(handle: T.Any, n: int) -> IO:  #776 (line in Coconut source)
     hGet :: Handle -> Int -> IO ByteString
     -- reads up to n bytes (fewer only at the end of the file)
     """  #780 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _binary(handle).read(n))  #781 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _binary(handle).read(n))  #781 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGet)  #776 (line in Coconut source)
@@ -1230,7 +1228,7 @@ def hGetSome(handle: T.Any, n: int) -> IO:  #784 (line in Coconut source)
     hGetSome :: Handle -> Int -> IO ByteString
     -- reads up to n bytes, returning as soon as any are available
     """  #788 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: ((lambda h: h.read1(n) if (hasattr)(h, "read1") else h.read(n)))(_binary(handle)))  #789 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: ((lambda h: h.read1(n) if (hasattr)(h, "read1") else h.read(n)))(_binary(handle)))  #789 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetSome)  #784 (line in Coconut source)
@@ -1241,7 +1239,7 @@ def hGetLine(handle: T.Any) -> IO:  #792 (line in Coconut source)
     """
     hGetLine :: Handle -> IO ByteString
     """  #795 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: (_get_line)(_binary(handle).readline()))  #796 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (_get_line)(_binary(handle).readline()))  #796 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetLine)  #792 (line in Coconut source)
@@ -1250,8 +1248,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetLine)  #792 (line in Coconu
 @_coconut_tco  #799 (line in Coconut source)
 def _get_line(line: bytes) -> bytes:  #799 (line in Coconut source)
     if line:  #800 (line in Coconut source)
-        return _coconut_tail_call(line.removesuffix, b"\n")  #800 (line in Coconut source)
-    return _coconut_tail_call(error, "Data.ByteString.hGetLine: end of file")  #800 (line in Coconut source)
+        return _coconut_tail_call_of(line.removesuffix)(b"\n")  #800 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Data.ByteString.hGetLine: end of file")  #800 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_line)  #799 (line in Coconut source)
@@ -1262,7 +1260,7 @@ def hGetContents(handle: T.Any) -> IO:  #803 (line in Coconut source)
     """
     hGetContents :: Handle -> IO ByteString
     """  #806 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _binary(handle).read())  #807 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _binary(handle).read())  #807 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetContents)  #803 (line in Coconut source)
@@ -1273,7 +1271,7 @@ def hPut(handle: T.Any, bs: bytes) -> IO:  #810 (line in Coconut source)
     """
     hPut :: Handle -> ByteString -> IO ()
     """  #813 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: ident((), side_effect=lambda _: _binary(handle).write(bs)))  #814 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: ident((), side_effect=lambda _: _binary(handle).write(bs)))  #814 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPut)  #810 (line in Coconut source)
@@ -1287,7 +1285,7 @@ def putStr(bs: bytes) -> IO:  #820 (line in Coconut source)
     """
     putStr :: ByteString -> IO ()
     """  #823 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: ident((), side_effect=lambda _: (_sys.stdout.buffer.write(bs) if (__coconut_none_coalesce_0__ := _sys.stdout.flush()) is None else __coconut_none_coalesce_0__)))  #824 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: ident((), side_effect=lambda _: (_sys.stdout.buffer.write(bs) if (__coconut_none_coalesce_0__ := _sys.stdout.flush()) is None else __coconut_none_coalesce_0__)))  #824 (line in Coconut source)
 
 
 #: getLine :: IO ByteString
@@ -1307,7 +1305,7 @@ def interact(func: _coconut.typing.Callable[[bytes], bytes]) -> IO:  #834 (line 
     """
     interact :: (ByteString -> ByteString) -> IO ()
     """  #837 (line in Coconut source)
-    return _coconut_tail_call(getContents.__bind__, _coconut_base_compose(func, (putStr, 0, False)))  #838 (line in Coconut source)
+    return _coconut_tail_call_of(getContents.__bind__)(_coconut_base_compose(func, (putStr, 0, False)))  #838 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(interact)  #834 (line in Coconut source)

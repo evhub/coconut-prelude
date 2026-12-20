@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd9f442ec
+# __coconut_hash__ = 0xa127349e
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../../../prelude-source/Control/Monad/Reader/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ Reader(f) is mostly useful for readability and for ask/local.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -54,7 +54,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -129,28 +129,28 @@ class Reader(_coconut.collections.namedtuple("Reader", ('action',))):  #17 (line
     @staticmethod  #23 (line in Coconut source)
     @_coconut_tco  #24 (line in Coconut source)
     def __pure__(x: T.Any) -> Reader:  #24 (line in Coconut source)
-        return _coconut_tail_call(Reader, lambda _: x)  #24 (line in Coconut source)
+        return _coconut_tail_call_of(Reader)(lambda _: x)  #24 (line in Coconut source)
 
 
     @_coconut_tco  #26 (line in Coconut source)
     def __fmap__(self, func: T.Any) -> Reader:  #26 (line in Coconut source)
-        return _coconut_tail_call(self.__bind__, lambda x: Reader(lambda _: func(x)))  #27 (line in Coconut source)
+        return _coconut_tail_call_of(self.__bind__)(lambda x: Reader(lambda _: func(x)))  #27 (line in Coconut source)
 
 
     @_coconut_tco  #29 (line in Coconut source)
     def __bind__(self, func: T.Any) -> Reader:  #29 (line in Coconut source)
-        return _coconut_tail_call(Reader, Bind(self, func))  #30 (line in Coconut source)
+        return _coconut_tail_call_of(Reader)(Bind(self, func))  #30 (line in Coconut source)
 
 
     @staticmethod  #32 (line in Coconut source)
     @_coconut_tco  #33 (line in Coconut source)
     def __reader__(func: T.Any) -> Reader:  #33 (line in Coconut source)
-        return _coconut_tail_call(Reader, func)  #33 (line in Coconut source)
+        return _coconut_tail_call_of(Reader)(func)  #33 (line in Coconut source)
 
 
     @_coconut_tco  #35 (line in Coconut source)
     def __local__(self, func: T.Any) -> Reader:  #35 (line in Coconut source)
-        return _coconut_tail_call(local, func, self)  #35 (line in Coconut source)
+        return _coconut_tail_call_of(local)(func, self)  #35 (line in Coconut source)
 
 
     @staticmethod  #37 (line in Coconut source)
@@ -159,12 +159,12 @@ class Reader(_coconut.collections.namedtuple("Reader", ('action',))):  #17 (line
         @_coconut_tco  #39 (line in Coconut source)
         def action(r: T.Any) -> T.Any:  #39 (line in Coconut source)
             knot = _Knot()  #40 (line in Coconut source)
-            return _coconut_tail_call(knot.tie, runReader(func(knot), r))  #41 (line in Coconut source)
+            return _coconut_tail_call_of(knot.tie)(runReader(func(knot), r))  #41 (line in Coconut source)
 
         if not TYPE_CHECKING: _coconut_lazy_annotate_def(action, None, {"T": lambda: T})  #39 (line in Coconut source)
 
 
-        return _coconut_tail_call(Reader, action)  #43 (line in Coconut source)
+        return _coconut_tail_call_of(Reader)(action)  #43 (line in Coconut source)
 
 
     def __repr__(self) -> str:  #45 (line in Coconut source)
@@ -182,7 +182,7 @@ def asReader(m: T.Any) -> Reader:  #51 (line in Coconut source)
     asReader :: Reader r a -> Reader r a
     -- resolves placeholders like pure(x) to Reader
     """  #55 (line in Coconut source)
-    return _coconut_tail_call((asTypeOf), m, _nullReader)  #56 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(m, _nullReader)  #56 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asReader)  #51 (line in Coconut source)
@@ -200,7 +200,7 @@ def reader(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Reader:  #62 (line
     """
     reader :: (r -> a) -> Reader r a
     """  #65 (line in Coconut source)
-    return _coconut_tail_call(Reader, func)  #66 (line in Coconut source)
+    return _coconut_tail_call_of(Reader)(func)  #66 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(reader)  #62 (line in Coconut source)
@@ -226,7 +226,7 @@ def asks(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Reader:  #80 (line i
     """
     asks :: (r -> a) -> Reader r a
     """  #83 (line in Coconut source)
-    return _coconut_tail_call(Reader, func)  #84 (line in Coconut source)
+    return _coconut_tail_call_of(Reader)(func)  #84 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #80 (line in Coconut source)
@@ -238,7 +238,7 @@ def local(func: _coconut.typing.Callable[[T.Any], T.Any], m: Reader) -> Reader: 
     local :: (r -> r) -> Reader r a -> Reader r a
     -- runs m in an environment modified by func
     """  #91 (line in Coconut source)
-    return _coconut_tail_call(Reader, lambda env: runReader(m, func(env)))  #92 (line in Coconut source)
+    return _coconut_tail_call_of(Reader)(lambda env: runReader(m, func(env)))  #92 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #87 (line in Coconut source)

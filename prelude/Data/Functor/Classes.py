@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe88dea55
+# __coconut_hash__ = 0x7c034264
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../../prelude-source/Data/Functor/Classes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ structures are then compared (or shown) as usual.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -56,7 +56,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -159,8 +159,8 @@ class _OrdSide(_coconut.typing.NamedTuple("_OrdSide", [("cmp", '_coconut.typing.
     @_coconut_tco  #33 (line in Coconut source)
     def _order(self, other: _OrdSide) -> Ordering:  #33 (line in Coconut source)
         if self.left:  #34 (line in Coconut source)
-            return _coconut_tail_call(self.cmp, self.x, other.x)  #34 (line in Coconut source)
-        return _coconut_tail_call(self.cmp, other.x, self.x)  #34 (line in Coconut source)
+            return _coconut_tail_call_of(self.cmp)(self.x, other.x)  #34 (line in Coconut source)
+        return _coconut_tail_call_of(self.cmp)(other.x, self.x)  #34 (line in Coconut source)
 
 
     def __eq__(self, other: object) -> bool:  # type: ignore  #36 (line in Coconut source)
@@ -215,7 +215,7 @@ class _ShowSide(_coconut.typing.NamedTuple("_ShowSide", [("sp", '_coconut.typing
 
     @_coconut_tco  #53 (line in Coconut source)
     def __showsPrec__(self, d: int) -> ShowS:  #53 (line in Coconut source)
-        return _coconut_tail_call(self.sp, d, self.x)  #53 (line in Coconut source)
+        return _coconut_tail_call_of(self.sp)(d, self.x)  #53 (line in Coconut source)
 
 
 
@@ -240,7 +240,7 @@ def liftCompare(cmp: _coconut.typing.Callable[[_coconut_typevar_A_1, _coconut_ty
     """
     liftCompare :: Ord1 f => (a -> b -> Ordering) -> f a -> f b -> Ordering
     """  #66 (line in Coconut source)
-    return _coconut_tail_call(compare, fmap(_coconut_complex_partial(_OrdSide, {0: cmp, 2: True}, 3, ()), xs), fmap(_coconut_complex_partial(_OrdSide, {0: cmp, 2: False}, 3, ()), ys))  #67 (line in Coconut source)
+    return _coconut_tail_call_of(compare)(fmap(_coconut_complex_partial(_OrdSide, {0: cmp, 2: True}, 3, ()), xs), fmap(_coconut_complex_partial(_OrdSide, {0: cmp, 2: False}, 3, ()), ys))  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCompare)  #63 (line in Coconut source)
@@ -271,6 +271,7 @@ else:  #70 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error()  #70 (line in Coconut source)
         if _coconut_match_first_arg is not _coconut_sentinel:  #70 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #70 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #70 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #70 (line in Coconut source)
         if not _coconut_match_check_0:  #77 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #77 (line in Coconut source)
@@ -279,9 +280,9 @@ else:  #70 (line in Coconut source)
             if TYPE_CHECKING:  #77 (line in Coconut source)
                 sl = _coconut_sentinel  #77 (line in Coconut source)
                 xs = _coconut_sentinel  #77 (line in Coconut source)
-            if (3 <= _coconut.len(_coconut_match_args) <= 4) and ("sl" not in _coconut_match_kwargs) and ((_coconut.len(_coconut_match_args) > 3) != ("xs" in _coconut_match_kwargs)):  #77 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("sl")  #77 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[3] if _coconut.len(_coconut_match_args) > 3 else _coconut_match_kwargs.pop("xs")  #77 (line in Coconut source)
+            if (3 <= _coconut_match_args_len <= 4) and ("sl" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 3) != ("xs" in _coconut_match_kwargs)):  #77 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sl")  #77 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("xs")  #77 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_1, (list, str)):  #77 (line in Coconut source)
                     _coconut_match_set_name_sl = _coconut_match_temp_0  #77 (line in Coconut source)
                     _coconut_match_set_name_xs = _coconut_match_temp_1  #77 (line in Coconut source)
@@ -295,10 +296,10 @@ else:  #70 (line in Coconut source)
 
             if _coconut_match_check_0:  #77 (line in Coconut source)
 
-                    return _coconut_tail_call(sl, xs)  #77 (line in Coconut source)
+                    return _coconut_tail_call_of(sl)(xs)  #77 (line in Coconut source)
 
         if not _coconut_match_check_0:  #78 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #78 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #78 (line in Coconut source)
             _coconut_match_set_name_sp = _coconut_sentinel  #78 (line in Coconut source)
             _coconut_match_set_name_d = _coconut_sentinel  #78 (line in Coconut source)
             _coconut_match_set_name_xs = _coconut_sentinel  #78 (line in Coconut source)
@@ -306,10 +307,10 @@ else:  #70 (line in Coconut source)
                 sp = _coconut_sentinel  #78 (line in Coconut source)
                 d = _coconut_sentinel  #78 (line in Coconut source)
                 xs = _coconut_sentinel  #78 (line in Coconut source)
-            if (2 <= _coconut.len(_coconut_match_args) <= 4) and ("sp" not in _coconut_match_kwargs) and ((_coconut.len(_coconut_match_args) > 2) != ("d" in _coconut_match_kwargs)) and ((_coconut.len(_coconut_match_args) > 3) != ("xs" in _coconut_match_kwargs)):  #78 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("sp")  #78 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[2] if _coconut.len(_coconut_match_args) > 2 else _coconut_match_kwargs.pop("d")  #78 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[3] if _coconut.len(_coconut_match_args) > 3 else _coconut_match_kwargs.pop("xs")  #78 (line in Coconut source)
+            if (2 <= _coconut_match_args_len <= 4) and ("sp" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("d" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("xs" in _coconut_match_kwargs)):  #78 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("sp")  #78 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("d")  #78 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("xs")  #78 (line in Coconut source)
                 _coconut_match_set_name_sp = _coconut_match_temp_2  #78 (line in Coconut source)
                 _coconut_match_set_name_d = _coconut_match_temp_3  #78 (line in Coconut source)
                 _coconut_match_set_name_xs = _coconut_match_temp_4  #78 (line in Coconut source)
@@ -325,7 +326,7 @@ else:  #70 (line in Coconut source)
 
             if _coconut_match_check_0:  #78 (line in Coconut source)
 
-                    return _coconut_tail_call(showsPrec, d, fmap(_coconut_partial(_ShowSide, sp), xs))  #78 (line in Coconut source)
+                    return _coconut_tail_call_of(showsPrec)(d, fmap(_coconut_partial(_ShowSide, sp), xs))  #78 (line in Coconut source)
 
 
 
@@ -360,7 +361,7 @@ def liftCompare2(cmp1: _coconut.typing.Callable[[_coconut_typevar_A_4, _coconut_
     """
     liftCompare2 :: Ord2 f => (a -> b -> Ordering) -> (c -> d -> Ordering) -> f a c -> f b d -> Ordering
     """  #93 (line in Coconut source)
-    return _coconut_tail_call(compare, bimap(_coconut_complex_partial(_OrdSide, {0: cmp1, 2: True}, 3, ()), _coconut_complex_partial(_OrdSide, {0: cmp2, 2: True}, 3, ()), x), bimap(_coconut_complex_partial(_OrdSide, {0: cmp1, 2: False}, 3, ()), _coconut_complex_partial(_OrdSide, {0: cmp2, 2: False}, 3, ()), y))  #94 (line in Coconut source)
+    return _coconut_tail_call_of(compare)(bimap(_coconut_complex_partial(_OrdSide, {0: cmp1, 2: True}, 3, ()), _coconut_complex_partial(_OrdSide, {0: cmp2, 2: True}, 3, ()), x), bimap(_coconut_complex_partial(_OrdSide, {0: cmp1, 2: False}, 3, ()), _coconut_complex_partial(_OrdSide, {0: cmp2, 2: False}, 3, ()), y))  #94 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCompare2)  #90 (line in Coconut source)
@@ -375,7 +376,7 @@ def liftShowsPrec2(sp1: _coconut.typing.Callable[[int, _coconut_typevar_A_5], Sh
     liftShowsPrec2 :: Show2 f => (Int -> a -> ShowS) -> … -> (Int -> b -> ShowS) -> … -> Int -> f a b -> ShowS
     -- (without the showList arguments, which only lists need)
     """  #104 (line in Coconut source)
-    return _coconut_tail_call(showsPrec, d, bimap(_coconut_partial(_ShowSide, sp1), _coconut_partial(_ShowSide, sp2), x))  #105 (line in Coconut source)
+    return _coconut_tail_call_of(showsPrec)(d, bimap(_coconut_partial(_ShowSide, sp1), _coconut_partial(_ShowSide, sp2), x))  #105 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftShowsPrec2)  #100 (line in Coconut source)
@@ -386,7 +387,7 @@ def eq1(xs: T.Any, ys: T.Any) -> bool:  #108 (line in Coconut source)
     """
     eq1 :: (Eq1 f, Eq a) => f a -> f a -> Bool
     """  #111 (line in Coconut source)
-    return _coconut_tail_call(liftEq, (_coconut.operator.eq), xs, ys)  #112 (line in Coconut source)
+    return _coconut_tail_call_of(liftEq)((_coconut.operator.eq), xs, ys)  #112 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(eq1)  #108 (line in Coconut source)
@@ -397,7 +398,7 @@ def compare1(xs: T.Any, ys: T.Any) -> Ordering:  #115 (line in Coconut source)
     """
     compare1 :: (Ord1 f, Ord a) => f a -> f a -> Ordering
     """  #118 (line in Coconut source)
-    return _coconut_tail_call(liftCompare, compare, xs, ys)  #119 (line in Coconut source)
+    return _coconut_tail_call_of(liftCompare)(compare, xs, ys)  #119 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(compare1)  #115 (line in Coconut source)
@@ -408,7 +409,7 @@ def showsPrec1(d: int, xs: T.Any) -> ShowS:  #122 (line in Coconut source)
     """
     showsPrec1 :: (Show1 f, Show a) => Int -> f a -> ShowS
     """  #125 (line in Coconut source)
-    return _coconut_tail_call(liftShowsPrec, showsPrec, showList, d, xs)  #126 (line in Coconut source)
+    return _coconut_tail_call_of(liftShowsPrec)(showsPrec, showList, d, xs)  #126 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsPrec1)  #122 (line in Coconut source)
@@ -419,7 +420,7 @@ def eq2(x: T.Any, y: T.Any) -> bool:  #129 (line in Coconut source)
     """
     eq2 :: (Eq2 f, Eq a, Eq b) => f a b -> f a b -> Bool
     """  #132 (line in Coconut source)
-    return _coconut_tail_call(liftEq2, (_coconut.operator.eq), (_coconut.operator.eq), x, y)  #133 (line in Coconut source)
+    return _coconut_tail_call_of(liftEq2)((_coconut.operator.eq), (_coconut.operator.eq), x, y)  #133 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(eq2)  #129 (line in Coconut source)
@@ -430,7 +431,7 @@ def compare2(x: T.Any, y: T.Any) -> Ordering:  #136 (line in Coconut source)
     """
     compare2 :: (Ord2 f, Ord a, Ord b) => f a b -> f a b -> Ordering
     """  #139 (line in Coconut source)
-    return _coconut_tail_call(liftCompare2, compare, compare, x, y)  #140 (line in Coconut source)
+    return _coconut_tail_call_of(liftCompare2)(compare, compare, x, y)  #140 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(compare2)  #136 (line in Coconut source)
@@ -441,7 +442,7 @@ def showsPrec2(d: int, x: T.Any) -> ShowS:  #143 (line in Coconut source)
     """
     showsPrec2 :: (Show2 f, Show a, Show b) => Int -> f a b -> ShowS
     """  #146 (line in Coconut source)
-    return _coconut_tail_call(liftShowsPrec2, showsPrec, showsPrec, d, x)  #147 (line in Coconut source)
+    return _coconut_tail_call_of(liftShowsPrec2)(showsPrec, showsPrec, d, x)  #147 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsPrec2)  #143 (line in Coconut source)
@@ -455,7 +456,7 @@ def showsUnaryWith(sp: _coconut.typing.Callable[[int, _coconut_typevar_A_6], Sho
     showsUnaryWith :: (Int -> a -> ShowS) -> String -> Int -> a -> ShowS
     -- e.g. showsUnaryWith(showsPrec, "Just", 11, 3)("") == "(Just 3)"
     """  #154 (line in Coconut source)
-    return _coconut_tail_call(showParen, d > 10, _coconut_forward_compose(sp(11, x), showChar(" "), showString(name)))  #155 (line in Coconut source)
+    return _coconut_tail_call_of(showParen)(d > 10, _coconut_forward_compose(sp(11, x), showChar(" "), showString(name)))  #155 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsUnaryWith)  #150 (line in Coconut source)
@@ -469,7 +470,7 @@ def showsBinaryWith(sp1: _coconut.typing.Callable[[int, _coconut_typevar_A_7], S
     """
     showsBinaryWith :: (Int -> a -> ShowS) -> (Int -> b -> ShowS) -> String -> Int -> a -> b -> ShowS
     """  #161 (line in Coconut source)
-    return _coconut_tail_call(showParen, d > 10, _coconut_forward_compose(sp2(11, y), showChar(" "), sp1(11, x), showChar(" "), showString(name)))  #162 (line in Coconut source)
+    return _coconut_tail_call_of(showParen)(d > 10, _coconut_forward_compose(sp2(11, y), showChar(" "), sp1(11, x), showChar(" "), showString(name)))  #162 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsBinaryWith)  #158 (line in Coconut source)

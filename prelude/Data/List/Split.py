@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcf910449
+# __coconut_hash__ = 0x5691ecea
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../../prelude-source/Data/List/Split.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ strings.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -58,7 +58,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -133,7 +133,7 @@ class Splitter(_coconut.typing.NamedTuple("Splitter", [("matcher", '_coconut.typ
 
 @_coconut_tco  #38 (line in Coconut source)
 def _splitter(matcher: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any], int], _coconut.typing.Optional[int]]) -> Splitter:  #38 (line in Coconut source)
-    return _coconut_tail_call(Splitter, matcher, "keep", False, True, True, True)  #39 (line in Coconut source)
+    return _coconut_tail_call_of(Splitter)(matcher, "keep", False, True, True, True)  #39 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_splitter)  #38 (line in Coconut source)
@@ -152,7 +152,7 @@ def onSublist(sub: _coconut.typing.Iterable[T.Any]) -> Splitter:  #46 (line in C
     onSublist :: Eq a => [a] -> Splitter a
     -- a delimiter is the whole sublist sub
     """  #50 (line in Coconut source)
-    return _coconut_tail_call(_splitter, _coconut_partial(_sublist_matcher, tuple(sub)))  #51 (line in Coconut source)
+    return _coconut_tail_call_of(_splitter)(_coconut_partial(_sublist_matcher, tuple(sub)))  #51 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(onSublist)  #46 (line in Coconut source)
@@ -178,7 +178,7 @@ def whenElt(pred: _coconut.typing.Callable[[T.Any], bool]) -> Splitter:  #63 (li
     whenElt :: (a -> Bool) -> Splitter a
     -- a delimiter is any element satisfying pred
     """  #67 (line in Coconut source)
-    return _coconut_tail_call(_splitter, lambda xs, i: 1 if pred(xs[i]) else None)  #68 (line in Coconut source)
+    return _coconut_tail_call_of(_splitter)(lambda xs, i: 1 if pred(xs[i]) else None)  #68 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(whenElt)  #63 (line in Coconut source)
@@ -193,7 +193,7 @@ def dropDelims(s: Splitter) -> Splitter:  #74 (line in Coconut source)
     """
     dropDelims :: Splitter a -> Splitter a
     """  #77 (line in Coconut source)
-    return _coconut_tail_call(s._replace, delim_policy="drop")  #78 (line in Coconut source)
+    return _coconut_tail_call_of(s._replace)(delim_policy="drop")  #78 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropDelims)  #74 (line in Coconut source)
@@ -205,7 +205,7 @@ def keepDelimsL(s: Splitter) -> Splitter:  #81 (line in Coconut source)
     keepDelimsL :: Splitter a -> Splitter a
     -- attaches each delimiter to the start of the chunk after it
     """  #85 (line in Coconut source)
-    return _coconut_tail_call(s._replace, delim_policy="left")  #86 (line in Coconut source)
+    return _coconut_tail_call_of(s._replace)(delim_policy="left")  #86 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(keepDelimsL)  #81 (line in Coconut source)
@@ -217,7 +217,7 @@ def keepDelimsR(s: Splitter) -> Splitter:  #89 (line in Coconut source)
     keepDelimsR :: Splitter a -> Splitter a
     -- attaches each delimiter to the end of the chunk before it
     """  #93 (line in Coconut source)
-    return _coconut_tail_call(s._replace, delim_policy="right")  #94 (line in Coconut source)
+    return _coconut_tail_call_of(s._replace)(delim_policy="right")  #94 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(keepDelimsR)  #89 (line in Coconut source)
@@ -229,7 +229,7 @@ def condense(s: Splitter) -> Splitter:  #97 (line in Coconut source)
     condense :: Splitter a -> Splitter a
     -- treats a run of consecutive delimiters as a single delimiter
     """  #101 (line in Coconut source)
-    return _coconut_tail_call(s._replace, condensing=True)  #102 (line in Coconut source)
+    return _coconut_tail_call_of(s._replace)(condensing=True)  #102 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(condense)  #97 (line in Coconut source)
@@ -240,7 +240,7 @@ def dropInitBlank(s: Splitter) -> Splitter:  #105 (line in Coconut source)
     """
     dropInitBlank :: Splitter a -> Splitter a
     """  #108 (line in Coconut source)
-    return _coconut_tail_call(s._replace, init_blank=False)  #109 (line in Coconut source)
+    return _coconut_tail_call_of(s._replace)(init_blank=False)  #109 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropInitBlank)  #105 (line in Coconut source)
@@ -251,7 +251,7 @@ def dropFinalBlank(s: Splitter) -> Splitter:  #112 (line in Coconut source)
     """
     dropFinalBlank :: Splitter a -> Splitter a
     """  #115 (line in Coconut source)
-    return _coconut_tail_call(s._replace, final_blank=False)  #116 (line in Coconut source)
+    return _coconut_tail_call_of(s._replace)(final_blank=False)  #116 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropFinalBlank)  #112 (line in Coconut source)
@@ -262,7 +262,7 @@ def dropInnerBlanks(s: Splitter) -> Splitter:  #119 (line in Coconut source)
     """
     dropInnerBlanks :: Splitter a -> Splitter a
     """  #122 (line in Coconut source)
-    return _coconut_tail_call(s._replace, inner_blanks=False)  #123 (line in Coconut source)
+    return _coconut_tail_call_of(s._replace)(inner_blanks=False)  #123 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropInnerBlanks)  #119 (line in Coconut source)
@@ -273,7 +273,7 @@ def dropBlanks(s: Splitter) -> Splitter:  #126 (line in Coconut source)
     """
     dropBlanks :: Splitter a -> Splitter a
     """  #129 (line in Coconut source)
-    return _coconut_tail_call((dropInnerBlanks), (dropFinalBlank)((dropInitBlank)(s)))  #130 (line in Coconut source)
+    return _coconut_tail_call_of((dropInnerBlanks))((dropFinalBlank)((dropInitBlank)(s)))  #130 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropBlanks)  #126 (line in Coconut source)
@@ -285,7 +285,7 @@ def startsWith(sub: _coconut.typing.Iterable[T.Any]) -> Splitter:  #138 (line in
     startsWith :: Eq a => [a] -> Splitter a
     -- splits before each occurrence of sub, keeping it
     """  #142 (line in Coconut source)
-    return _coconut_tail_call((dropInitBlank), (keepDelimsL)(onSublist(sub)))  #143 (line in Coconut source)
+    return _coconut_tail_call_of((dropInitBlank))((keepDelimsL)(onSublist(sub)))  #143 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(startsWith)  #138 (line in Coconut source)
@@ -297,7 +297,7 @@ def endsWith(sub: _coconut.typing.Iterable[T.Any]) -> Splitter:  #150 (line in C
     endsWith :: Eq a => [a] -> Splitter a
     -- splits after each occurrence of sub, keeping it
     """  #154 (line in Coconut source)
-    return _coconut_tail_call((dropFinalBlank), (keepDelimsR)(onSublist(sub)))  #155 (line in Coconut source)
+    return _coconut_tail_call_of((dropFinalBlank))((keepDelimsR)(onSublist(sub)))  #155 (line in Coconut source)
 
 
 # Splitting:
@@ -357,15 +357,16 @@ else:  #198 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error()  #198 (line in Coconut source)
         if _coconut_match_first_arg is not _coconut_sentinel:  #198 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #198 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #198 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #198 (line in Coconut source)
         if not _coconut_match_check_0:  #201 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #201 (line in Coconut source)
             _coconut_match_set_name_chunks = _coconut_sentinel  #201 (line in Coconut source)
             if TYPE_CHECKING:  #201 (line in Coconut source)
                 chunks = _coconut_sentinel  #201 (line in Coconut source)
-            if (1 <= _coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 1) != ("chunks" in _coconut_match_kwargs)):  #201 (line in Coconut source)
+            if (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("chunks" in _coconut_match_kwargs)):  #201 (line in Coconut source)
                 if _coconut_match_args[0] == "drop":  #201 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("chunks")  #201 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("chunks")  #201 (line in Coconut source)
                     _coconut_match_set_name_chunks = _coconut_match_temp_0  #201 (line in Coconut source)
                     if not _coconut_match_kwargs:  #201 (line in Coconut source)
                         _coconut_match_check_0 = True  #201 (line in Coconut source)
@@ -382,9 +383,9 @@ else:  #198 (line in Coconut source)
             _coconut_match_set_name_chunks = _coconut_sentinel  #202 (line in Coconut source)
             if TYPE_CHECKING:  #202 (line in Coconut source)
                 chunks = _coconut_sentinel  #202 (line in Coconut source)
-            if (1 <= _coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 1) != ("chunks" in _coconut_match_kwargs)):  #202 (line in Coconut source)
+            if (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("chunks" in _coconut_match_kwargs)):  #202 (line in Coconut source)
                 if _coconut_match_args[0] == "left":  #202 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("chunks")  #202 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("chunks")  #202 (line in Coconut source)
                     _coconut_match_set_name_chunks = _coconut_match_temp_1  #202 (line in Coconut source)
                     if not _coconut_match_kwargs:  #202 (line in Coconut source)
                         _coconut_match_check_0 = True  #202 (line in Coconut source)
@@ -401,9 +402,9 @@ else:  #198 (line in Coconut source)
             _coconut_match_set_name_chunks = _coconut_sentinel  #203 (line in Coconut source)
             if TYPE_CHECKING:  #203 (line in Coconut source)
                 chunks = _coconut_sentinel  #203 (line in Coconut source)
-            if (1 <= _coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 1) != ("chunks" in _coconut_match_kwargs)):  #203 (line in Coconut source)
+            if (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("chunks" in _coconut_match_kwargs)):  #203 (line in Coconut source)
                 if _coconut_match_args[0] == "right":  #203 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("chunks")  #203 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("chunks")  #203 (line in Coconut source)
                     _coconut_match_set_name_chunks = _coconut_match_temp_2  #203 (line in Coconut source)
                     if not _coconut_match_kwargs:  #203 (line in Coconut source)
                         _coconut_match_check_0 = True  #203 (line in Coconut source)
@@ -416,12 +417,12 @@ else:  #198 (line in Coconut source)
                     return [("text", t[1] + d[1]) for t, d in zip(chunks[::2], chunks[1::2])] + [chunks[-1],]  #203 (line in Coconut source)
 
         if not _coconut_match_check_0:  #204 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #204 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #204 (line in Coconut source)
             _coconut_match_set_name_chunks = _coconut_sentinel  #204 (line in Coconut source)
             if TYPE_CHECKING:  #204 (line in Coconut source)
                 chunks = _coconut_sentinel  #204 (line in Coconut source)
-            if (1 <= _coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 1) != ("chunks" in _coconut_match_kwargs)):  #204 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("chunks")  #204 (line in Coconut source)
+            if (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("chunks" in _coconut_match_kwargs)):  #204 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("chunks")  #204 (line in Coconut source)
                 _coconut_match_set_name_chunks = _coconut_match_temp_3  #204 (line in Coconut source)
                 if not _coconut_match_kwargs:  #204 (line in Coconut source)
                     _coconut_match_check_0 = True  #204 (line in Coconut source)
@@ -478,8 +479,8 @@ def splitOn(delim: _coconut.typing.Sequence[A], xs: _coconut.typing.Iterable[A])
     -- splitOn(",", "a,b,,c") == ["a", "b", "", "c"]
     """  #242 (line in Coconut source)
     if len(delim):  #243 (line in Coconut source)
-        return _coconut_tail_call(split, dropDelims(onSublist(delim)), xs)  #243 (line in Coconut source)
-    return _coconut_tail_call(_split_empty, xs)  #243 (line in Coconut source)
+        return _coconut_tail_call_of(split)(dropDelims(onSublist(delim)), xs)  #243 (line in Coconut source)
+    return _coconut_tail_call_of(_split_empty)(xs)  #243 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitOn)  #238 (line in Coconut source)
@@ -490,7 +491,7 @@ def splitOneOf(delims: _coconut.typing.Iterable[A], xs: _coconut.typing.Iterable
     """
     splitOneOf :: Eq a => [a] -> [a] -> [[a]]
     """  #249 (line in Coconut source)
-    return _coconut_tail_call(split, dropDelims(oneOf(delims)), xs)  #250 (line in Coconut source)
+    return _coconut_tail_call_of(split)(dropDelims(oneOf(delims)), xs)  #250 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitOneOf)  #246 (line in Coconut source)
@@ -501,7 +502,7 @@ def splitWhen(pred: _coconut.typing.Callable[[A], bool], xs: _coconut.typing.Ite
     """
     splitWhen :: (a -> Bool) -> [a] -> [[a]]
     """  #256 (line in Coconut source)
-    return _coconut_tail_call(split, dropDelims(whenElt(pred)), xs)  #257 (line in Coconut source)
+    return _coconut_tail_call_of(split)(dropDelims(whenElt(pred)), xs)  #257 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitWhen)  #253 (line in Coconut source)
@@ -513,7 +514,7 @@ def endBy(delim: _coconut.typing.Sequence[A], xs: _coconut.typing.Iterable[A]) -
     endBy :: Eq a => [a] -> [a] -> [[a]]
     -- endBy(";", "a;b;") == ["a", "b"]
     """  #264 (line in Coconut source)
-    return _coconut_tail_call(split, (dropFinalBlank)((dropDelims)(onSublist(delim))), xs)  #265 (line in Coconut source)
+    return _coconut_tail_call_of(split)((dropFinalBlank)((dropDelims)(onSublist(delim))), xs)  #265 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(endBy)  #260 (line in Coconut source)
@@ -524,7 +525,7 @@ def endByOneOf(delims: _coconut.typing.Iterable[A], xs: _coconut.typing.Iterable
     """
     endByOneOf :: Eq a => [a] -> [a] -> [[a]]
     """  #271 (line in Coconut source)
-    return _coconut_tail_call(split, (dropFinalBlank)((dropDelims)(oneOf(delims))), xs)  #272 (line in Coconut source)
+    return _coconut_tail_call_of(split)((dropFinalBlank)((dropDelims)(oneOf(delims))), xs)  #272 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(endByOneOf)  #268 (line in Coconut source)
@@ -536,7 +537,7 @@ def wordsBy(pred: _coconut.typing.Callable[[A], bool], xs: _coconut.typing.Itera
     wordsBy :: (a -> Bool) -> [a] -> [[a]]
     -- like words, splitting on elements satisfying pred
     """  #279 (line in Coconut source)
-    return _coconut_tail_call(split, (dropBlanks)((dropDelims)(whenElt(pred))), xs)  #280 (line in Coconut source)
+    return _coconut_tail_call_of(split)((dropBlanks)((dropDelims)(whenElt(pred))), xs)  #280 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(wordsBy)  #275 (line in Coconut source)
@@ -548,7 +549,7 @@ def linesBy(pred: _coconut.typing.Callable[[A], bool], xs: _coconut.typing.Itera
     linesBy :: (a -> Bool) -> [a] -> [[a]]
     -- like lines, splitting on elements satisfying pred
     """  #287 (line in Coconut source)
-    return _coconut_tail_call(split, (dropFinalBlank)((dropDelims)(whenElt(pred))), xs)  #288 (line in Coconut source)
+    return _coconut_tail_call_of(split)((dropFinalBlank)((dropDelims)(whenElt(pred))), xs)  #288 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(linesBy)  #283 (line in Coconut source)

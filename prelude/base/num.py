@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x235408e8
+# __coconut_hash__ = 0xc2237b7a
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../prelude-source/base/num.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Floating, RealFrac, and RealFloat.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -51,7 +51,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -174,7 +174,7 @@ def over(x: int, y: int) -> Rational:  #59 (line in Coconut source)
     over :: Integral a => a -> a -> Ratio a
     over = (%)
     """  #64 (line in Coconut source)
-    return _coconut_tail_call(_Fraction, x, y)  #65 (line in Coconut source)
+    return _coconut_tail_call_of(_Fraction)(x, y)  #65 (line in Coconut source)
 
 
 # Num:
@@ -215,7 +215,7 @@ def signum(x: _coconut_typevar_N_2) -> _coconut_typevar_N_2:  #85 (line in Cocon
     signum :: Num a => a -> a
     """  #88 (line in Coconut source)
     if not isNaN(x):  # type: ignore  #89 (line in Coconut source)
-        return _coconut_tail_call(type(x), (x > 0) - (x < 0))  # type: ignore  #89 (line in Coconut source)
+        return _coconut_tail_call_of(type(x))((x > 0) - (x < 0))  # type: ignore  #89 (line in Coconut source)
     return x  # type: ignore  #89 (line in Coconut source)
 
 
@@ -253,7 +253,7 @@ def toRational(x: Real) -> Rational:  #110 (line in Coconut source)
     """
     toRational :: Real a => a -> Rational
     """  #113 (line in Coconut source)
-    return _coconut_tail_call(_Fraction, x)  #114 (line in Coconut source)
+    return _coconut_tail_call_of(_Fraction)(x)  #114 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toRational)  #110 (line in Coconut source)
@@ -391,7 +391,7 @@ def gcd(x: int, y: int) -> int:  #208 (line in Coconut source)
     """
     gcd :: Integral a => a -> a -> a
     """  #211 (line in Coconut source)
-    return _coconut_tail_call(_math.gcd, x, y)  #212 (line in Coconut source)
+    return _coconut_tail_call_of(_math.gcd)(x, y)  #212 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(gcd)  #208 (line in Coconut source)
@@ -469,7 +469,7 @@ def log(x: float) -> float:  #260 (line in Coconut source)
     log :: Floating a => a -> a
     -- the natural logarithm
     """  #264 (line in Coconut source)
-    return _coconut_tail_call(_math.log, x)  #265 (line in Coconut source)
+    return _coconut_tail_call_of(_math.log)(x)  #265 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(log)  #260 (line in Coconut source)
@@ -480,7 +480,7 @@ def logBase(base: float, x: float) -> float:  #268 (line in Coconut source)
     """
     logBase :: Floating a => a -> a -> a
     """  #271 (line in Coconut source)
-    return _coconut_tail_call(_math.log, x, base)  #272 (line in Coconut source)
+    return _coconut_tail_call_of(_math.log)(x, base)  #272 (line in Coconut source)
 
 
 # RealFrac:
@@ -521,7 +521,7 @@ def round(x: RealFrac) -> int:  #296 (line in Coconut source)
     round :: (RealFrac a, Integral b) => a -> b
     -- round to the nearest integer, rounding halves to even, as in Haskell
     """  #300 (line in Coconut source)
-    return _coconut_tail_call(_round, x)  #301 (line in Coconut source)
+    return _coconut_tail_call_of(_round)(x)  #301 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(round)  #296 (line in Coconut source)
@@ -532,7 +532,7 @@ def ceiling(x: RealFrac) -> int:  #304 (line in Coconut source)
     """
     ceiling :: (RealFrac a, Integral b) => a -> b
     """  #307 (line in Coconut source)
-    return _coconut_tail_call(_math.ceil, x)  #308 (line in Coconut source)
+    return _coconut_tail_call_of(_math.ceil)(x)  #308 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ceiling)  #304 (line in Coconut source)
@@ -543,7 +543,7 @@ def floor(x: RealFrac) -> int:  #311 (line in Coconut source)
     """
     floor :: (RealFrac a, Integral b) => a -> b
     """  #314 (line in Coconut source)
-    return _coconut_tail_call(_math.floor, x)  #315 (line in Coconut source)
+    return _coconut_tail_call_of(_math.floor)(x)  #315 (line in Coconut source)
 
 
 # RealFloat:
@@ -603,7 +603,7 @@ def encodeFloat(m: int, e: int) -> float:  #355 (line in Coconut source)
     """
     encodeFloat :: RealFloat a => Integer -> Int -> a
     """  #358 (line in Coconut source)
-    return _coconut_tail_call(_math.ldexp, float(m), e)  #359 (line in Coconut source)
+    return _coconut_tail_call_of(_math.ldexp)(float(m), e)  #359 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeFloat)  #355 (line in Coconut source)
@@ -634,7 +634,7 @@ def scaleFloat(n: int, x: float) -> float:  #376 (line in Coconut source)
     """
     scaleFloat :: RealFloat a => Int -> a -> a
     """  #379 (line in Coconut source)
-    return _coconut_tail_call(_math.ldexp, x, n)  #380 (line in Coconut source)
+    return _coconut_tail_call_of(_math.ldexp)(x, n)  #380 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleFloat)  #376 (line in Coconut source)

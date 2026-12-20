@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7de9431
+# __coconut_hash__ = 0x8b70e734
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../prelude-source/Data/Tree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ a Forest is a list of trees.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -53,7 +53,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -153,7 +153,7 @@ class Node(_coconut_data_fields_Node[_coconut_typevar_A_0], _coconut.typing.Gene
 
     @_coconut_tco  #30 (line in Coconut source)
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Node[_coconut_typevar_B_0]:  #30 (line in Coconut source)
-        return _coconut_tail_call(foldTree, lambda x, ts: Node(func(x), ts), self)  #30 (line in Coconut source)
+        return _coconut_tail_call_of(foldTree)(lambda x, ts: Node(func(x), ts), self)  #30 (line in Coconut source)
 
 
     def __extract__(self) -> _coconut_typevar_A_0:  #32 (line in Coconut source)
@@ -163,13 +163,13 @@ class Node(_coconut_data_fields_Node[_coconut_typevar_A_0], _coconut.typing.Gene
     @_coconut_tco  #34 (line in Coconut source)
     def __duplicate__(self) -> Node[Node[_coconut_typevar_A_0]]:  #34 (line in Coconut source)
         """Labels each node with its subtree (the Comonad instance)."""  #35 (line in Coconut source)
-        return _coconut_tail_call(foldTree, lambda x, ts: Node(Node(x, [t.rootLabel for t in ts]), ts), self)  #36 (line in Coconut source)
+        return _coconut_tail_call_of(foldTree)(lambda x, ts: Node(Node(x, [t.rootLabel for t in ts]), ts), self)  #36 (line in Coconut source)
 
 
     @staticmethod  #38 (line in Coconut source)
     @_coconut_tco  #39 (line in Coconut source)
     def __pure__(x: T.Any) -> Node[T.Any]:  #39 (line in Coconut source)
-        return _coconut_tail_call(Node, x)  #39 (line in Coconut source)
+        return _coconut_tail_call_of(Node)(x)  #39 (line in Coconut source)
 
 
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Node[_coconut_typevar_B_1]]) -> Node[_coconut_typevar_B_1]:  #41 (line in Coconut source)
@@ -180,13 +180,13 @@ class Node(_coconut_data_fields_Node[_coconut_typevar_A_0], _coconut.typing.Gene
 
     @_coconut_tco  #45 (line in Coconut source)
     def __ap__(self, xs: Node[T.Any]) -> Node[T.Any]:  #45 (line in Coconut source)
-        return _coconut_tail_call((bind), self, (lambda f: fmap(f, xs)))  #46 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(self, (lambda f: fmap(f, xs)))  #46 (line in Coconut source)
 
 
     @_coconut_tco  #48 (line in Coconut source)
     def __traverse__(self, func: T.Any) -> T.Any:  #48 (line in Coconut source)
         from prelude.base.classes import liftA2  #49 (line in Coconut source)
-        return _coconut_tail_call(liftA2, Node, func(self.rootLabel), traverse(lambda t: t.__traverse__(func), self.subForest))  #50 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(Node, func(self.rootLabel), traverse(lambda t: t.__traverse__(func), self.subForest))  #50 (line in Coconut source)
 
 
 
@@ -257,7 +257,8 @@ def _walk(tree: Node[_coconut_typevar_A_4], children_order: T.Any) -> T.Iterator
             _coconut_FunctionMatchError = _coconut_get_function_match_error()  #83 (line in Coconut source)
             if _coconut_match_first_arg is not _coconut_sentinel:  #83 (line in Coconut source)
                 _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #83 (line in Coconut source)
-            if _coconut.len(_coconut_match_args) == 1:  #83 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #83 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #83 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_args[0]  #83 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_match_temp_1, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #83 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)  #83 (line in Coconut source)
@@ -274,7 +275,7 @@ def _walk(tree: Node[_coconut_typevar_A_4], children_order: T.Any) -> T.Iterator
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'iterate((def ((t, rest)) => _push(children_order(t.subForest), rest)), (tree, ()))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #83 (line in Coconut source)
             if _coconut_match_check_0 is False:  #83 (line in Coconut source)
                 raise _coconut_FunctionMatchError('iterate((def ((t, rest)) => _push(children_order(t.subForest), rest)), (tree, ()))', _coconut_match_args)  #83 (line in Coconut source)
-            return _coconut_tail_call(_push, children_order(t.subForest), rest)  #83 (line in Coconut source)
+            return _coconut_tail_call_of(_push)(children_order(t.subForest), rest)  #83 (line in Coconut source)
 
     return ((map)(_coconut.operator.itemgetter((0)), (takewhile)(bool, iterate((((lambda _coconut_lambda_arg_0: ([(_push(children_order(t.subForest), rest)) for [t, rest] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), (tree, ())))))  #83 (line in Coconut source)
 
@@ -290,7 +291,7 @@ def preorder(tree: Node[_coconut_typevar_A_5]) -> T.Iterator[Node[_coconut_typev
     The subtrees of tree in preorder (each node before its children, which
     are visited left to right).
     """  #94 (line in Coconut source)
-    return _coconut_tail_call(_walk, tree, reversed)  #95 (line in Coconut source)
+    return _coconut_tail_call_of(_walk)(tree, reversed)  #95 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(preorder)  #90 (line in Coconut source)
@@ -417,7 +418,8 @@ def unfoldTreeM(func: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> 
         _coconut_FunctionMatchError = _coconut_get_function_match_error()  #172 (line in Coconut source)
         if _coconut_match_first_arg is not _coconut_sentinel:  #172 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #172 (line in Coconut source)
-        if _coconut.len(_coconut_match_args) == 1:  #172 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #172 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #172 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_args[0]  #172 (line in Coconut source)
             if ((_coconut.isinstance(_coconut_match_temp_3, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2):  #172 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)  #172 (line in Coconut source)
@@ -436,7 +438,7 @@ def unfoldTreeM(func: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> 
             raise _coconut_FunctionMatchError('func(seed) `bind` (def ((label, seeds)) => fmap(Node$(label), unfoldForestM(func, seeds)))', _coconut_match_args)  #172 (line in Coconut source)
         return fmap(_coconut_partial(Node, label), unfoldForestM(func, seeds))  #172 (line in Coconut source)
 
-    return _coconut_tail_call((bind), func(seed), (_coconut_lambda_1))  #172 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(func(seed), (_coconut_lambda_1))  #172 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldTreeM)  #168 (line in Coconut source)
@@ -447,7 +449,7 @@ def unfoldForestM(func: _coconut.typing.Callable[[T.Any], T.Any], seeds: _coconu
     """
     unfoldForestM :: Monad m => (b -> m (a, [b])) -> [b] -> m [Tree a]
     """  #178 (line in Coconut source)
-    return _coconut_tail_call(traverse, _coconut_partial(unfoldTreeM, func), list(seeds))  #179 (line in Coconut source)
+    return _coconut_tail_call_of(traverse)(_coconut_partial(unfoldTreeM, func), list(seeds))  #179 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldForestM)  #175 (line in Coconut source)
@@ -502,7 +504,8 @@ def pathsToRoot(tree: Node[_coconut_typevar_A_15]) -> Node[NonEmpty[_coconut_typ
             _coconut_FunctionMatchError = _coconut_get_function_match_error()  #203 (line in Coconut source)
             if _coconut_match_first_arg is not _coconut_sentinel:  #203 (line in Coconut source)
                 _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #203 (line in Coconut source)
-            if _coconut.len(_coconut_match_args) == 1:  #203 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #203 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #203 (line in Coconut source)
                 _coconut_match_temp_5 = _coconut_match_args[0]  #203 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_match_temp_5, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2):  #203 (line in Coconut source)
                     _coconut_match_temp_4 = _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)  #203 (line in Coconut source)
@@ -521,7 +524,7 @@ def pathsToRoot(tree: Node[_coconut_typevar_A_15]) -> Node[NonEmpty[_coconut_typ
                 raise _coconut_FunctionMatchError('(def ((t, up)) => (NonEmpty(t.rootLabel, up), [(child, [t.rootLabel] + up) for child in t.subForest])),', _coconut_match_args)  #203 (line in Coconut source)
             return (NonEmpty(t.rootLabel, up), [(child, [t.rootLabel,] + up) for child in t.subForest])  #203 (line in Coconut source)
 
-    return _coconut_tail_call(unfoldTree, (((lambda _coconut_lambda_arg_0: ([((NonEmpty(t.rootLabel, up), [(child, [t.rootLabel,] + up) for child in t.subForest])) for [t, up] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)), (tree, []))  #203 (line in Coconut source)
+    return _coconut_tail_call_of(unfoldTree)((((lambda _coconut_lambda_arg_0: ([((NonEmpty(t.rootLabel, up), [(child, [t.rootLabel,] + up) for child in t.subForest])) for [t, up] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)), (tree, []))  #203 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathsToRoot)  #198 (line in Coconut source)
@@ -558,24 +561,22 @@ def _shift(last: bool, lines: T.List[str]) -> T.List[str]:  #225 (line in Coconu
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shift)  #225 (line in Coconut source)
 
 
-@_coconut_tco  #226 (line in Coconut source)
 def drawTree(tree: Node[str]) -> str:  #231 (line in Coconut source)
     """
     drawTree :: Tree String -> String
     -- a 2D ASCII drawing of the tree (use fmap(show, t) for non-strings)
     """  #235 (line in Coconut source)
-    return _coconut_tail_call("".join, (line + "\n" for line in foldTree(_draw_node, tree)))  #236 (line in Coconut source)
+    return "".join((line + "\n" for line in foldTree(_draw_node, tree)))  #236 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawTree)  #231 (line in Coconut source)
 
 
-@_coconut_tco  #239 (line in Coconut source)
 def drawForest(forest: _coconut.typing.Iterable[Node[str]]) -> str:  #239 (line in Coconut source)
     """
     drawForest :: [Tree String] -> String
     """  #242 (line in Coconut source)
-    return _coconut_tail_call("".join, (drawTree(t) + "\n" for t in forest))  #243 (line in Coconut source)
+    return "".join((drawTree(t) + "\n" for t in forest))  #243 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawForest)  #239 (line in Coconut source)
@@ -586,7 +587,7 @@ def showTree(tree: Node[T.Any]) -> str:  #246 (line in Coconut source)
     """
     showTree(t) == drawTree(fmap(show, t))
     """  #249 (line in Coconut source)
-    return _coconut_tail_call(drawTree, fmap(show, tree))  #250 (line in Coconut source)
+    return _coconut_tail_call_of(drawTree)(fmap(show, tree))  #250 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showTree)  #246 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1d043f4
+# __coconut_hash__ = 0x5c7a7fd5
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../../prelude-source/Text/Read/Lex.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Haskell tokens.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -51,7 +51,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -281,25 +281,26 @@ else:  #42 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error()  #42 (line in Coconut source)
         if _coconut_match_first_arg is not _coconut_sentinel:  #42 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #42 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #42 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #42 (line in Coconut source)
         if not _coconut_match_check_0:  #44 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #44 (line in Coconut source)
-            if _coconut.len(_coconut_match_args) == 1:  #44 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #44 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #44 (line in Coconut source)
                 if _coconut_match_args[0] == "":  #44 (line in Coconut source)
                     if not _coconut_match_kwargs:  #44 (line in Coconut source)
                         _coconut_match_check_0 = True  #44 (line in Coconut source)
 
             if _coconut_match_check_0:  #44 (line in Coconut source)
 
-                    return _coconut_tail_call(EOF)  #44 (line in Coconut source)
+                    return _coconut_tail_call_of(EOF)()  #44 (line in Coconut source)
 
         if not _coconut_match_check_0:  #45 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #45 (line in Coconut source)
             _coconut_match_set_name_token = _coconut_sentinel  #45 (line in Coconut source)
             if TYPE_CHECKING:  #45 (line in Coconut source)
                 token = _coconut_sentinel  #45 (line in Coconut source)
-            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("token" in _coconut_match_kwargs)):  #45 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("token")  #45 (line in Coconut source)
+            if (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("token" in _coconut_match_kwargs)):  #45 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("token")  #45 (line in Coconut source)
                 if (_coconut.isinstance(_coconut_match_temp_0, _coconut.str)) and (_coconut.len(_coconut_match_temp_0) >= 1) and (_coconut_match_temp_0.startswith("'")):  #45 (line in Coconut source)
                     _coconut_match_set_name_token = _coconut_match_temp_0  #45 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_temp_0[1:]  #45 (line in Coconut source)
@@ -311,15 +312,15 @@ else:  #42 (line in Coconut source)
 
             if _coconut_match_check_0:  #45 (line in Coconut source)
 
-                    return _coconut_tail_call(Char, _R.read(token))  #45 (line in Coconut source)
+                    return _coconut_tail_call_of(Char)(_R.read(token))  #45 (line in Coconut source)
 
         if not _coconut_match_check_0:  #46 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #46 (line in Coconut source)
             _coconut_match_set_name_token = _coconut_sentinel  #46 (line in Coconut source)
             if TYPE_CHECKING:  #46 (line in Coconut source)
                 token = _coconut_sentinel  #46 (line in Coconut source)
-            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("token" in _coconut_match_kwargs)):  #46 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("token")  #46 (line in Coconut source)
+            if (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("token" in _coconut_match_kwargs)):  #46 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("token")  #46 (line in Coconut source)
                 if (_coconut.isinstance(_coconut_match_temp_2, _coconut.str)) and (_coconut.len(_coconut_match_temp_2) >= 1) and (_coconut_match_temp_2.startswith('"')):  #46 (line in Coconut source)
                     _coconut_match_set_name_token = _coconut_match_temp_2  #46 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_temp_2[1:]  #46 (line in Coconut source)
@@ -331,15 +332,15 @@ else:  #42 (line in Coconut source)
 
             if _coconut_match_check_0:  #46 (line in Coconut source)
 
-                    return _coconut_tail_call(String, _R.read(token))  #46 (line in Coconut source)
+                    return _coconut_tail_call_of(String)(_R.read(token))  #46 (line in Coconut source)
 
         if not _coconut_match_check_0:  #47 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #47 (line in Coconut source)
             _coconut_match_set_name_token = _coconut_sentinel  #47 (line in Coconut source)
             if TYPE_CHECKING:  #47 (line in Coconut source)
                 token = _coconut_sentinel  #47 (line in Coconut source)
-            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("token" in _coconut_match_kwargs)):  #47 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("token")  #47 (line in Coconut source)
+            if (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("token" in _coconut_match_kwargs)):  #47 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("token")  #47 (line in Coconut source)
                 _coconut_match_set_name_token = _coconut_match_temp_4  #47 (line in Coconut source)
                 if not _coconut_match_kwargs:  #47 (line in Coconut source)
                     _coconut_match_check_0 = True  #47 (line in Coconut source)
@@ -353,15 +354,15 @@ else:  #42 (line in Coconut source)
 
                     if TYPE_CHECKING:  #47 (line in Coconut source)
                         assert token[0].isdigit()  #47 (line in Coconut source)
-                    return _coconut_tail_call(Number, _R.read(token))  #47 (line in Coconut source)
+                    return _coconut_tail_call_of(Number)(_R.read(token))  #47 (line in Coconut source)
 
         if not _coconut_match_check_0:  #48 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #48 (line in Coconut source)
             _coconut_match_set_name_token = _coconut_sentinel  #48 (line in Coconut source)
             if TYPE_CHECKING:  #48 (line in Coconut source)
                 token = _coconut_sentinel  #48 (line in Coconut source)
-            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("token" in _coconut_match_kwargs)):  #48 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("token")  #48 (line in Coconut source)
+            if (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("token" in _coconut_match_kwargs)):  #48 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("token")  #48 (line in Coconut source)
                 _coconut_match_set_name_token = _coconut_match_temp_5  #48 (line in Coconut source)
                 if not _coconut_match_kwargs:  #48 (line in Coconut source)
                     _coconut_match_check_0 = True  #48 (line in Coconut source)
@@ -375,15 +376,15 @@ else:  #42 (line in Coconut source)
 
                     if TYPE_CHECKING:  #48 (line in Coconut source)
                         assert token in _punctuation or token in _reserved_ops  #48 (line in Coconut source)
-                    return _coconut_tail_call(Punc, token)  #48 (line in Coconut source)
+                    return _coconut_tail_call_of(Punc)(token)  #48 (line in Coconut source)
 
         if not _coconut_match_check_0:  #49 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #49 (line in Coconut source)
             _coconut_match_set_name_token = _coconut_sentinel  #49 (line in Coconut source)
             if TYPE_CHECKING:  #49 (line in Coconut source)
                 token = _coconut_sentinel  #49 (line in Coconut source)
-            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("token" in _coconut_match_kwargs)):  #49 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("token")  #49 (line in Coconut source)
+            if (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("token" in _coconut_match_kwargs)):  #49 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("token")  #49 (line in Coconut source)
                 _coconut_match_set_name_token = _coconut_match_temp_6  #49 (line in Coconut source)
                 if not _coconut_match_kwargs:  #49 (line in Coconut source)
                     _coconut_match_check_0 = True  #49 (line in Coconut source)
@@ -397,15 +398,15 @@ else:  #42 (line in Coconut source)
 
                     if TYPE_CHECKING:  #49 (line in Coconut source)
                         assert isSymbolChar(token[0])  #49 (line in Coconut source)
-                    return _coconut_tail_call(Symbol, token)  #49 (line in Coconut source)
+                    return _coconut_tail_call_of(Symbol)(token)  #49 (line in Coconut source)
 
         if not _coconut_match_check_0:  #50 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #50 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #50 (line in Coconut source)
             _coconut_match_set_name_token = _coconut_sentinel  #50 (line in Coconut source)
             if TYPE_CHECKING:  #50 (line in Coconut source)
                 token = _coconut_sentinel  #50 (line in Coconut source)
-            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("token" in _coconut_match_kwargs)):  #50 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("token")  #50 (line in Coconut source)
+            if (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("token" in _coconut_match_kwargs)):  #50 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("token")  #50 (line in Coconut source)
                 _coconut_match_set_name_token = _coconut_match_temp_7  #50 (line in Coconut source)
                 if not _coconut_match_kwargs:  #50 (line in Coconut source)
                     _coconut_match_check_0 = True  #50 (line in Coconut source)
@@ -415,7 +416,7 @@ else:  #42 (line in Coconut source)
 
             if _coconut_match_check_0:  #50 (line in Coconut source)
 
-                    return _coconut_tail_call(Ident, token)  #50 (line in Coconut source)
+                    return _coconut_tail_call_of(Ident)(token)  #50 (line in Coconut source)
 
 
 #: lex :: ReadP Lexeme
@@ -442,7 +443,7 @@ def expect(lexeme: Lexeme) -> ReadP:  #62 (line in Coconut source)
     expect :: Lexeme -> ReadP ()
     -- succeeds (consuming it) if the next token is lexeme
     """  #66 (line in Coconut source)
-    return _coconut_tail_call(ReadP, lambda s, i: [((), j) for token, j in lex.run(s, i) if token == lexeme])  #67 (line in Coconut source)
+    return _coconut_tail_call_of(ReadP)(lambda s, i: [((), j) for token, j in lex.run(s, i) if token == lexeme])  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(expect)  #62 (line in Coconut source)
@@ -455,7 +456,7 @@ def numberToInteger(n: Number) -> Maybe[int]:  #70 (line in Coconut source)
     -- Just the value of a Number written without a fraction or exponent
     """  #74 (line in Coconut source)
     if (isinstance)(n.n, int):  #75 (line in Coconut source)
-        return _coconut_tail_call(Just, n.n)  #75 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(n.n)  #75 (line in Coconut source)
     return nothing  #75 (line in Coconut source)
 
 
@@ -469,7 +470,7 @@ def numberToRational(n: Number) -> _Fraction:  #78 (line in Coconut source)
     -- the exact value of the decimal (1.1 is 11 % 10, not the float's
     --  binary value)
     """  #83 (line in Coconut source)
-    return _coconut_tail_call(_Fraction, repr(n.n))  #84 (line in Coconut source)
+    return _coconut_tail_call_of(_Fraction)(repr(n.n))  #84 (line in Coconut source)
 
 
 #: readIntP, readOctP, readDecP, readHexP :: ReadP Integer
@@ -491,7 +492,7 @@ def readIntP(base: int, is_digit: _coconut.typing.Callable[[str], bool], digit_v
     """
     readIntP :: Num a => a -> (Char -> Bool) -> (Char -> Int) -> ReadP a
     """  #97 (line in Coconut source)
-    return _coconut_tail_call(readS_to_P, _coconut_partial(_N.readInt, base, is_digit, digit_value))  #98 (line in Coconut source)
+    return _coconut_tail_call_of(readS_to_P)(_coconut_partial(_N.readInt, base, is_digit, digit_value))  #98 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readIntP)  #94 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfcce8c01
+# __coconut_hash__ = 0x7d214493
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../../prelude-source/Data/Time/LocalTime.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ zones, and times in a zone (the time package).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -56,7 +56,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -147,7 +147,7 @@ class TimeOfDay(_coconut.typing.NamedTuple("TimeOfDay", [("todHour", 'int'), ("t
 
     @_coconut_tco  #44 (line in Coconut source)
     def __show__(self) -> str:  #44 (line in Coconut source)
-        return _coconut_tail_call(_show_hms, self.todHour, self.todMin, self.todSec)  #44 (line in Coconut source)
+        return _coconut_tail_call_of(_show_hms)(self.todHour, self.todMin, self.todSec)  #44 (line in Coconut source)
 
 
 #: midnight :: TimeOfDay
@@ -166,7 +166,7 @@ def makeTimeOfDayValid(hour: int, minute: int, sec: T.Any) -> Maybe:  #54 (line 
     makeTimeOfDayValid :: Int -> Int -> Pico -> Maybe TimeOfDay
     """  #57 (line in Coconut source)
     if 0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= sec < 61:  #58 (line in Coconut source)
-        return _coconut_tail_call(Just, TimeOfDay(hour, minute, sec))  #58 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(TimeOfDay(hour, minute, sec))  #58 (line in Coconut source)
     return nothing  #58 (line in Coconut source)
 
 
@@ -193,7 +193,7 @@ def timeOfDayToTime(tod: TimeOfDay) -> DiffTime:  #70 (line in Coconut source)
     timeOfDayToTime :: TimeOfDay -> DiffTime
     -- the time since midnight
     """  #74 (line in Coconut source)
-    return _coconut_tail_call(DiffTime, (tod.todHour * 60 + tod.todMin) * 60 * _PICO + _to_pico(tod.todSec))  #75 (line in Coconut source)
+    return _coconut_tail_call_of(DiffTime)((tod.todHour * 60 + tod.todMin) * 60 * _PICO + _to_pico(tod.todSec))  #75 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeOfDayToTime)  #70 (line in Coconut source)
@@ -204,7 +204,7 @@ def dayFractionToTimeOfDay(fraction: T.Any) -> TimeOfDay:  #78 (line in Coconut 
     """
     dayFractionToTimeOfDay :: Rational -> TimeOfDay
     """  #81 (line in Coconut source)
-    return _coconut_tail_call(timeToTimeOfDay, DiffTime(_math.floor(_Fraction(fraction) * 86400 * _PICO)))  #82 (line in Coconut source)
+    return _coconut_tail_call_of(timeToTimeOfDay)(DiffTime(_math.floor(_Fraction(fraction) * 86400 * _PICO)))  #82 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dayFractionToTimeOfDay)  #78 (line in Coconut source)
@@ -215,7 +215,7 @@ def timeOfDayToDayFraction(tod: TimeOfDay) -> _Fraction:  #85 (line in Coconut s
     """
     timeOfDayToDayFraction :: TimeOfDay -> Rational
     """  #88 (line in Coconut source)
-    return _coconut_tail_call(_Fraction, timeOfDayToTime(tod).picoseconds, 86400 * _PICO)  #89 (line in Coconut source)
+    return _coconut_tail_call_of(_Fraction)(timeOfDayToTime(tod).picoseconds, 86400 * _PICO)  #89 (line in Coconut source)
 
 
 # Time zones:
@@ -269,7 +269,7 @@ def minutesToTimeZone(minutes: int) -> TimeZone:  #110 (line in Coconut source)
     """
     minutesToTimeZone :: Int -> TimeZone
     """  #113 (line in Coconut source)
-    return _coconut_tail_call(TimeZone, minutes, False, "")  #114 (line in Coconut source)
+    return _coconut_tail_call_of(TimeZone)(minutes, False, "")  #114 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(minutesToTimeZone)  #110 (line in Coconut source)
@@ -280,7 +280,7 @@ def hoursToTimeZone(hours: int) -> TimeZone:  #117 (line in Coconut source)
     """
     hoursToTimeZone :: Int -> TimeZone
     """  #120 (line in Coconut source)
-    return _coconut_tail_call(minutesToTimeZone, hours * 60)  #121 (line in Coconut source)
+    return _coconut_tail_call_of(minutesToTimeZone)(hours * 60)  #121 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoursToTimeZone)  #117 (line in Coconut source)
@@ -307,7 +307,7 @@ def timeZoneOffsetString(tz: TimeZone) -> str:  #134 (line in Coconut source)
     timeZoneOffsetString :: TimeZone -> String
     -- +HHMM
     """  #138 (line in Coconut source)
-    return _coconut_tail_call(timeZoneOffsetString_, None, tz)  #139 (line in Coconut source)
+    return _coconut_tail_call_of(timeZoneOffsetString_)(None, tz)  #139 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeZoneOffsetString)  #134 (line in Coconut source)
@@ -329,7 +329,7 @@ def getTimeZone(t: UTCTime) -> IO:  #147 (line in Coconut source)
     getTimeZone :: UTCTime -> IO TimeZone
     -- the system's time zone at time t (with daylight saving time)
     """  #151 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _system_zone(_math.floor(utcTimeToPOSIXSeconds(t).seconds())))  #152 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _system_zone(_math.floor(utcTimeToPOSIXSeconds(t).seconds())))  #152 (line in Coconut source)
 
 
 #: getCurrentTimeZone :: IO TimeZone
@@ -402,7 +402,7 @@ def localTimeToUTC(tz: TimeZone, t: LocalTime) -> UTCTime:  #190 (line in Coconu
     """
     localTimeToUTC :: TimeZone -> LocalTime -> UTCTime
     """  #193 (line in Coconut source)
-    return _coconut_tail_call(UTCTime, *_shift(-tz.timeZoneMinutes, t.localDay, timeOfDayToTime(t.localTimeOfDay)))  #194 (line in Coconut source)
+    return _coconut_tail_call_of(UTCTime)(*_shift(-tz.timeZoneMinutes, t.localDay, timeOfDayToTime(t.localTimeOfDay)))  #194 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(localTimeToUTC)  #190 (line in Coconut source)
@@ -413,7 +413,7 @@ def addLocalTime(x: T.Any, t: LocalTime) -> LocalTime:  #197 (line in Coconut so
     """
     addLocalTime :: NominalDiffTime -> LocalTime -> LocalTime
     """  #200 (line in Coconut source)
-    return _coconut_tail_call(utcToLocalTime, utc, posixSecondsToUTCTime(utcTimeToPOSIXSeconds(localTimeToUTC(utc, t)) + x))  #201 (line in Coconut source)
+    return _coconut_tail_call_of(utcToLocalTime)(utc, posixSecondsToUTCTime(utcTimeToPOSIXSeconds(localTimeToUTC(utc, t)) + x))  #201 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(addLocalTime)  #197 (line in Coconut source)
@@ -468,7 +468,7 @@ def utcToZonedTime(tz: TimeZone, t: UTCTime) -> ZonedTime:  #225 (line in Coconu
     """
     utcToZonedTime :: TimeZone -> UTCTime -> ZonedTime
     """  #228 (line in Coconut source)
-    return _coconut_tail_call(ZonedTime, utcToLocalTime(tz, t), tz)  #229 (line in Coconut source)
+    return _coconut_tail_call_of(ZonedTime)(utcToLocalTime(tz, t), tz)  #229 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcToZonedTime)  #225 (line in Coconut source)
@@ -479,7 +479,7 @@ def zonedTimeToUTC(t: ZonedTime) -> UTCTime:  #232 (line in Coconut source)
     """
     zonedTimeToUTC :: ZonedTime -> UTCTime
     """  #235 (line in Coconut source)
-    return _coconut_tail_call(localTimeToUTC, t.zonedTimeZone, t.zonedTimeToLocalTime)  #236 (line in Coconut source)
+    return _coconut_tail_call_of(localTimeToUTC)(t.zonedTimeZone, t.zonedTimeToLocalTime)  #236 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zonedTimeToUTC)  #232 (line in Coconut source)
@@ -487,7 +487,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(zonedTimeToUTC)  #232 (line in 
 
 @_coconut_tco  #239 (line in Coconut source)
 def _local_zoned(t: UTCTime) -> ZonedTime:  #239 (line in Coconut source)
-    return _coconut_tail_call(utcToZonedTime, _system_zone(_math.floor(utcTimeToPOSIXSeconds(t).seconds())), t)  #240 (line in Coconut source)
+    return _coconut_tail_call_of(utcToZonedTime)(_system_zone(_math.floor(utcTimeToPOSIXSeconds(t).seconds())), t)  #240 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_local_zoned)  #239 (line in Coconut source)
@@ -499,7 +499,7 @@ def utcToLocalZonedTime(t: UTCTime) -> IO:  #243 (line in Coconut source)
     utcToLocalZonedTime :: UTCTime -> IO ZonedTime
     -- t in the system's time zone
     """  #247 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: _local_zoned(t))  #248 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _local_zoned(t))  #248 (line in Coconut source)
 
 
 #: getZonedTime :: IO ZonedTime

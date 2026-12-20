@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa7ede8c
+# __coconut_hash__ = 0x9acbd4f8
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ is 1858-11-17), so it has no year limits, unlike Python's date.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -56,7 +56,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -126,7 +126,7 @@ class Day(_coconut.typing.NamedTuple("Day", [("toModifiedJulianDay", 'int')])): 
 
     @_coconut_tco  #22 (line in Coconut source)
     def __show__(self) -> str:  #22 (line in Coconut source)
-        return _coconut_tail_call(showGregorian, self)  #22 (line in Coconut source)
+        return _coconut_tail_call_of(showGregorian)(self)  #22 (line in Coconut source)
 
 
     def __fromEnum__(self) -> int:  #24 (line in Coconut source)
@@ -136,7 +136,7 @@ class Day(_coconut.typing.NamedTuple("Day", [("toModifiedJulianDay", 'int')])): 
     @staticmethod  #26 (line in Coconut source)
     @_coconut_tco  #27 (line in Coconut source)
     def __toEnum__(n: int) -> Day:  #27 (line in Coconut source)
-        return _coconut_tail_call(Day, n)  #27 (line in Coconut source)
+        return _coconut_tail_call_of(Day)(n)  #27 (line in Coconut source)
 
 
 #: ModifiedJulianDay :: Integer -> Day
@@ -219,7 +219,7 @@ def fromOrdinalDateValid(year: int, day_of_year: int) -> Maybe:  #77 (line in Co
     fromOrdinalDateValid :: Year -> DayOfYear -> Maybe Day
     """  #81 (line in Coconut source)
     if 1 <= day_of_year <= _year_length(year):  #82 (line in Coconut source)
-        return _coconut_tail_call(Just, fromOrdinalDate(year, day_of_year))  #82 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(fromOrdinalDate(year, day_of_year))  #82 (line in Coconut source)
     return nothing  #82 (line in Coconut source)
 
 
@@ -260,7 +260,7 @@ def fromGregorianValid(year: int, month: int, day: int) -> Maybe:  #105 (line in
     fromGregorianValid :: Year -> MonthOfYear -> DayOfMonth -> Maybe Day
     """  #108 (line in Coconut source)
     if 1 <= month <= 12 and 1 <= day <= gregorianMonthLength(year, month):  #109 (line in Coconut source)
-        return _coconut_tail_call(Just, fromGregorian(year, month, day))  #109 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(fromGregorian(year, month, day))  #109 (line in Coconut source)
     return nothing  #109 (line in Coconut source)
 
 
@@ -308,7 +308,7 @@ def addDays(n: int, day: Day) -> Day:  #140 (line in Coconut source)
     """
     addDays :: Integer -> Day -> Day
     """  #143 (line in Coconut source)
-    return _coconut_tail_call(Day, day.toModifiedJulianDay + n)  #144 (line in Coconut source)
+    return _coconut_tail_call_of(Day)(day.toModifiedJulianDay + n)  #144 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(addDays)  #140 (line in Coconut source)
@@ -343,7 +343,7 @@ def addGregorianMonthsClip(n: int, day: Day) -> Day:  #162 (line in Coconut sour
     addGregorianMonthsClip :: Integer -> Day -> Day
     -- n months later, clipping the day to the end of the month
     """  #166 (line in Coconut source)
-    return _coconut_tail_call(fromGregorian, *_add_months(n, day))  #167 (line in Coconut source)
+    return _coconut_tail_call_of(fromGregorian)(*_add_months(n, day))  #167 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianMonthsClip)  #162 (line in Coconut source)
@@ -368,7 +368,7 @@ def addGregorianYearsClip(n: int, day: Day) -> Day:  #179 (line in Coconut sourc
     """
     addGregorianYearsClip :: Integer -> Day -> Day
     """  #182 (line in Coconut source)
-    return _coconut_tail_call(addGregorianMonthsClip, n * 12, day)  #183 (line in Coconut source)
+    return _coconut_tail_call_of(addGregorianMonthsClip)(n * 12, day)  #183 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianYearsClip)  #179 (line in Coconut source)
@@ -379,7 +379,7 @@ def addGregorianYearsRollOver(n: int, day: Day) -> Day:  #186 (line in Coconut s
     """
     addGregorianYearsRollOver :: Integer -> Day -> Day
     """  #189 (line in Coconut source)
-    return _coconut_tail_call(addGregorianMonthsRollOver, n * 12, day)  #190 (line in Coconut source)
+    return _coconut_tail_call_of(addGregorianMonthsRollOver)(n * 12, day)  #190 (line in Coconut source)
 
 
 # Week dates:
@@ -664,7 +664,7 @@ def firstDayOfWeekOnAfter(dw: DayOfWeek, day: Day) -> Day:  #297 (line in Coconu
     firstDayOfWeekOnAfter :: DayOfWeek -> Day -> Day
     -- the first day on or after day that's a dw
     """  #301 (line in Coconut source)
-    return _coconut_tail_call(addDays, dayOfWeekDiff(dw, dayOfWeek(day)), day)  #302 (line in Coconut source)
+    return _coconut_tail_call_of(addDays)(dayOfWeekDiff(dw, dayOfWeek(day)), day)  #302 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(firstDayOfWeekOnAfter)  #297 (line in Coconut source)

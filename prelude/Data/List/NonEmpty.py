@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf1a16c31
+# __coconut_hash__ = 0x399879e4
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../../prelude-source/Data/List/NonEmpty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ available (Data.List's lazy versions are).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -55,7 +55,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -160,7 +160,7 @@ class NonEmpty(_coconut_data_fields_NonEmpty[_coconut_typevar_A_0], _coconut.typ
 
     @_coconut_tco  #34 (line in Coconut source)
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> NonEmpty[_coconut_typevar_B_0]:  #34 (line in Coconut source)
-        return _coconut_tail_call(NonEmpty, func(self.head), [func(x) for x in self.tail])  #34 (line in Coconut source)
+        return _coconut_tail_call_of(NonEmpty)(func(self.head), [func(x) for x in self.tail])  #34 (line in Coconut source)
 
 
     def __extract__(self) -> _coconut_typevar_A_0:  #36 (line in Coconut source)
@@ -170,23 +170,23 @@ class NonEmpty(_coconut_data_fields_NonEmpty[_coconut_typevar_A_0], _coconut.typ
     @_coconut_tco  #38 (line in Coconut source)
     def __duplicate__(self) -> NonEmpty[NonEmpty[_coconut_typevar_A_0]]:  #38 (line in Coconut source)
         """The nonempty suffixes (the Comonad instance)."""  #39 (line in Coconut source)
-        return _coconut_tail_call(NonEmpty, self, [NonEmpty(x, self.tail[i + 1:]) for i, x in enumerate(self.tail)])  #40 (line in Coconut source)
+        return _coconut_tail_call_of(NonEmpty)(self, [NonEmpty(x, self.tail[i + 1:]) for i, x in enumerate(self.tail)])  #40 (line in Coconut source)
 
 
     @staticmethod  #42 (line in Coconut source)
     @_coconut_tco  #43 (line in Coconut source)
     def __pure__(x: T.Any) -> NonEmpty[T.Any]:  #43 (line in Coconut source)
-        return _coconut_tail_call(NonEmpty, x)  #43 (line in Coconut source)
+        return _coconut_tail_call_of(NonEmpty)(x)  #43 (line in Coconut source)
 
 
     @_coconut_tco  #45 (line in Coconut source)
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], NonEmpty[_coconut_typevar_B_1]]) -> NonEmpty[_coconut_typevar_B_1]:  #45 (line in Coconut source)
-        return _coconut_tail_call(fromList, [y for x in toList(self) for y in toList(func(x))])  #46 (line in Coconut source)
+        return _coconut_tail_call_of(fromList)([y for x in toList(self) for y in toList(func(x))])  #46 (line in Coconut source)
 
 
     @_coconut_tco  #48 (line in Coconut source)
     def __mappend__(self, other: NonEmpty[_coconut_typevar_A_0]) -> NonEmpty[_coconut_typevar_A_0]:  #48 (line in Coconut source)
-        return _coconut_tail_call(NonEmpty, self.head, self.tail + toList(other))  #48 (line in Coconut source)
+        return _coconut_tail_call_of(NonEmpty)(self.head, self.tail + toList(other))  #48 (line in Coconut source)
 
 
     def __traverse__(self, func: T.Any) -> T.Any:  #50 (line in Coconut source)
@@ -306,7 +306,7 @@ def cons(x: _coconut_typevar_A_8, ne: NonEmpty[_coconut_typevar_A_8]) -> NonEmpt
     """
     (<|) :: a -> NonEmpty a -> NonEmpty a
     """  #119 (line in Coconut source)
-    return _coconut_tail_call(NonEmpty, x, toList(ne))  #120 (line in Coconut source)
+    return _coconut_tail_call_of(NonEmpty)(x, toList(ne))  #120 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(cons)  #116 (line in Coconut source)
@@ -354,7 +354,7 @@ def reverse(ne: NonEmpty[_coconut_typevar_A_11]) -> NonEmpty[_coconut_typevar_A_
     """
     reverse :: NonEmpty a -> NonEmpty a
     """  #147 (line in Coconut source)
-    return _coconut_tail_call(fromList, toList(ne)[::-1])  #148 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(toList(ne)[::-1])  #148 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverse)  #144 (line in Coconut source)
@@ -367,7 +367,7 @@ def sort(ne: NonEmpty[_coconut_typevar_A_12]) -> NonEmpty[_coconut_typevar_A_12]
     """
     sort :: Ord a => NonEmpty a -> NonEmpty a
     """  #154 (line in Coconut source)
-    return _coconut_tail_call(fromList, sorted(toList(ne)))  # type: ignore  #155 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(sorted(toList(ne)))  # type: ignore  #155 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort)  #151 (line in Coconut source)
@@ -381,7 +381,7 @@ def sortBy(cmp: _coconut.typing.Callable[[_coconut_typevar_A_13, _coconut_typeva
     sortBy :: (a -> a -> Ordering) -> NonEmpty a -> NonEmpty a
     """  #161 (line in Coconut source)
     from prelude.Data.List import sortBy as list_sortBy  #162 (line in Coconut source)
-    return _coconut_tail_call(fromList, list_sortBy(cmp, toList(ne)))  #163 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(list_sortBy(cmp, toList(ne)))  #163 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortBy)  #158 (line in Coconut source)
@@ -394,7 +394,7 @@ def sortWith(key: _coconut.typing.Callable[[_coconut_typevar_A_14], T.Any], ne: 
     """
     sortWith :: Ord o => (a -> o) -> NonEmpty a -> NonEmpty a
     """  #169 (line in Coconut source)
-    return _coconut_tail_call(fromList, sorted(toList(ne), key=key))  #170 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(sorted(toList(ne), key=key))  #170 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortWith)  #166 (line in Coconut source)
@@ -420,7 +420,7 @@ def group(xs: _coconut.typing.Iterable[_coconut_typevar_A_16]) -> T.List[NonEmpt
     """
     group :: (Foldable f, Eq a) => f a -> [NonEmpty a]
     """  #184 (line in Coconut source)
-    return _coconut_tail_call(groupBy, (_coconut.operator.eq), xs)  #185 (line in Coconut source)
+    return _coconut_tail_call_of(groupBy)((_coconut.operator.eq), xs)  #185 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(group)  #181 (line in Coconut source)
@@ -433,7 +433,7 @@ def groupWith(key: _coconut.typing.Callable[[_coconut_typevar_A_17], T.Any], xs:
     """
     groupWith :: (Foldable f, Eq b) => (a -> b) -> f a -> [NonEmpty a]
     """  #191 (line in Coconut source)
-    return _coconut_tail_call(groupBy, lambda x, y: key(x) == key(y), xs)  #192 (line in Coconut source)
+    return _coconut_tail_call_of(groupBy)(lambda x, y: key(x) == key(y), xs)  #192 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(groupWith)  #188 (line in Coconut source)
@@ -460,7 +460,7 @@ def zip(ne1: NonEmpty[_coconut_typevar_A_19], ne2: NonEmpty[_coconut_typevar_B_3
     """
     zip :: NonEmpty a -> NonEmpty b -> NonEmpty (a, b)
     """  #206 (line in Coconut source)
-    return _coconut_tail_call(fromList, list(_builtins.zip(toList(ne1), toList(ne2))))  #207 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(list(_builtins.zip(toList(ne1), toList(ne2))))  #207 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip)  #203 (line in Coconut source)
@@ -475,7 +475,7 @@ def zipWith(func: _coconut.typing.Callable[[_coconut_typevar_A_20, _coconut_type
     """
     zipWith :: (a -> b -> c) -> NonEmpty a -> NonEmpty b -> NonEmpty c
     """  #213 (line in Coconut source)
-    return _coconut_tail_call(fromList, [func(x, y) for x, y in _builtins.zip(toList(ne1), toList(ne2))])  #214 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)([func(x, y) for x, y in _builtins.zip(toList(ne1), toList(ne2))])  #214 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith)  #210 (line in Coconut source)
@@ -501,7 +501,7 @@ def singleton(x: _coconut_typevar_A_22) -> NonEmpty[_coconut_typevar_A_22]:  #22
     """
     singleton :: a -> NonEmpty a
     """  #227 (line in Coconut source)
-    return _coconut_tail_call(NonEmpty, x)  #228 (line in Coconut source)
+    return _coconut_tail_call_of(NonEmpty)(x)  #228 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #224 (line in Coconut source)
@@ -514,7 +514,7 @@ def at(ne: NonEmpty[_coconut_typevar_A_23], n: int) -> _coconut_typevar_A_23:  #
     """
     (!!) :: HasCallStack => NonEmpty a -> Int -> a
     """  #234 (line in Coconut source)
-    return _coconut_tail_call(_L.at, toList(ne), n)  #235 (line in Coconut source)
+    return _coconut_tail_call_of(_L.at)(toList(ne), n)  #235 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(at)  #231 (line in Coconut source)
@@ -527,7 +527,7 @@ def append(ne1: NonEmpty[_coconut_typevar_A_24], ne2: NonEmpty[_coconut_typevar_
     """
     append :: NonEmpty a -> NonEmpty a -> NonEmpty a
     """  #241 (line in Coconut source)
-    return _coconut_tail_call(NonEmpty, ne1.head, ne1.tail + toList(ne2))  #242 (line in Coconut source)
+    return _coconut_tail_call_of(NonEmpty)(ne1.head, ne1.tail + toList(ne2))  #242 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #238 (line in Coconut source)
@@ -540,7 +540,7 @@ def appendList(ne: NonEmpty[_coconut_typevar_A_25], xs: _coconut.typing.Iterable
     """
     appendList :: NonEmpty a -> [a] -> NonEmpty a
     """  #248 (line in Coconut source)
-    return _coconut_tail_call(NonEmpty, ne.head, ne.tail + list(xs))  #249 (line in Coconut source)
+    return _coconut_tail_call_of(NonEmpty)(ne.head, ne.tail + list(xs))  #249 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(appendList)  #245 (line in Coconut source)
@@ -553,7 +553,7 @@ def prependList(xs: _coconut.typing.Iterable[_coconut_typevar_A_26], ne: NonEmpt
     """
     prependList :: [a] -> NonEmpty a -> NonEmpty a
     """  #255 (line in Coconut source)
-    return _coconut_tail_call(fromList, list(xs) + toList(ne))  #256 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(list(xs) + toList(ne))  #256 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(prependList)  #252 (line in Coconut source)
@@ -568,7 +568,7 @@ def unfoldr(func: _coconut.typing.Callable[[_coconut_typevar_B_6], (_coconut.typ
     unfoldr :: (a -> (b, Maybe a)) -> a -> NonEmpty b
     -- func gives an element and maybe the next seed
     """  #263 (line in Coconut source)
-    return _coconut_tail_call((fromList), _L.unfoldr(_coconut_partial(fmap, func), Just(seed)))  #264 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(_L.unfoldr(_coconut_partial(fmap, func), Just(seed)))  #264 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldr)  #259 (line in Coconut source)
@@ -581,7 +581,7 @@ def intersperse(sep: _coconut_typevar_A_28, ne: NonEmpty[_coconut_typevar_A_28])
     """
     intersperse :: a -> NonEmpty a -> NonEmpty a
     """  #270 (line in Coconut source)
-    return _coconut_tail_call((fromList), _L.intersperse(sep, toList(ne)))  #271 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(_L.intersperse(sep, toList(ne)))  #271 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersperse)  #267 (line in Coconut source)
@@ -595,7 +595,7 @@ def scanl(func: _coconut.typing.Callable[[_coconut_typevar_B_7, _coconut_typevar
     """
     scanl :: Foldable f => (b -> a -> b) -> b -> f a -> NonEmpty b
     """  #277 (line in Coconut source)
-    return _coconut_tail_call((fromList), _L.scanl(func, init, list(xs)))  #278 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(_L.scanl(func, init, list(xs)))  #278 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl)  #274 (line in Coconut source)
@@ -609,7 +609,7 @@ def scanr(func: _coconut.typing.Callable[[_coconut_typevar_A_30, _coconut_typeva
     """
     scanr :: Foldable f => (a -> b -> b) -> b -> f a -> NonEmpty b
     """  #284 (line in Coconut source)
-    return _coconut_tail_call((fromList), _L.scanr(func, init, list(xs)))  #285 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(_L.scanr(func, init, list(xs)))  #285 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr)  #281 (line in Coconut source)
@@ -622,7 +622,7 @@ def scanl1(func: _coconut.typing.Callable[[_coconut_typevar_A_31, _coconut_typev
     """
     scanl1 :: (a -> a -> a) -> NonEmpty a -> NonEmpty a
     """  #291 (line in Coconut source)
-    return _coconut_tail_call((fromList), _L.scanl1(func, toList(ne)))  #292 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(_L.scanl1(func, toList(ne)))  #292 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl1)  #288 (line in Coconut source)
@@ -635,7 +635,7 @@ def scanr1(func: _coconut.typing.Callable[[_coconut_typevar_A_32, _coconut_typev
     """
     scanr1 :: (a -> a -> a) -> NonEmpty a -> NonEmpty a
     """  #298 (line in Coconut source)
-    return _coconut_tail_call((fromList), _L.scanr1(func, toList(ne)))  #299 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(_L.scanr1(func, toList(ne)))  #299 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr1)  #295 (line in Coconut source)
@@ -648,7 +648,7 @@ def transpose(nes: NonEmpty[NonEmpty[_coconut_typevar_A_33]]) -> NonEmpty[NonEmp
     """
     transpose :: NonEmpty (NonEmpty a) -> NonEmpty (NonEmpty a)
     """  #305 (line in Coconut source)
-    return _coconut_tail_call((fromList), [fromList(row) for row in _L.transpose([toList(ne) for ne in toList(nes)])])  #306 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))([fromList(row) for row in _L.transpose([toList(ne) for ne in toList(nes)])])  #306 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(transpose)  #302 (line in Coconut source)
@@ -662,7 +662,7 @@ def inits(xs: _coconut.typing.Iterable[_coconut_typevar_A_34]) -> NonEmpty[_coco
     inits :: Foldable f => f a -> NonEmpty [a]
     -- starts with []
     """  #313 (line in Coconut source)
-    return _coconut_tail_call((fromList), _L.inits(list(xs)))  #314 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(_L.inits(list(xs)))  #314 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(inits)  #309 (line in Coconut source)
@@ -676,7 +676,7 @@ def tails(xs: _coconut.typing.Iterable[_coconut_typevar_A_35]) -> NonEmpty[_coco
     tails :: Foldable f => f a -> NonEmpty [a]
     -- ends with []
     """  #321 (line in Coconut source)
-    return _coconut_tail_call((fromList), _L.tails(list(xs)))  #322 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(_L.tails(list(xs)))  #322 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tails)  #317 (line in Coconut source)
@@ -689,7 +689,7 @@ def inits1(ne: NonEmpty[_coconut_typevar_A_36]) -> NonEmpty[NonEmpty[_coconut_ty
     """
     inits1 :: NonEmpty a -> NonEmpty (NonEmpty a)
     """  #328 (line in Coconut source)
-    return _coconut_tail_call((fromList), [fromList(xs) for xs in _L.inits(toList(ne))[1:]])  #329 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))([fromList(xs) for xs in _L.inits(toList(ne))[1:]])  #329 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(inits1)  #325 (line in Coconut source)
@@ -702,7 +702,7 @@ def tails1(ne: NonEmpty[_coconut_typevar_A_37]) -> NonEmpty[NonEmpty[_coconut_ty
     """
     tails1 :: NonEmpty a -> NonEmpty (NonEmpty a)
     """  #335 (line in Coconut source)
-    return _coconut_tail_call((fromList), [fromList(xs) for xs in _L.tails(toList(ne))[:-1]])  #336 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))([fromList(xs) for xs in _L.tails(toList(ne))[:-1]])  #336 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tails1)  #332 (line in Coconut source)
@@ -716,7 +716,7 @@ def insert(x: _coconut_typevar_A_38, xs: _coconut.typing.Iterable[_coconut_typev
     insert :: (Foldable f, Ord a) => a -> f a -> NonEmpty a
     -- inserts x before the first element that's greater than it
     """  #343 (line in Coconut source)
-    return _coconut_tail_call((fromList), _L.insert(x, list(xs)))  #344 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(_L.insert(x, list(xs)))  #344 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #339 (line in Coconut source)
@@ -789,7 +789,7 @@ def span(pred: _coconut.typing.Callable[[_coconut_typevar_A_44], bool], ne: NonE
     """
     span :: (a -> Bool) -> NonEmpty a -> ([a], [a])
     """  #385 (line in Coconut source)
-    return _coconut_tail_call(_L.span, pred, toList(ne))  #386 (line in Coconut source)
+    return _coconut_tail_call_of(_L.span)(pred, toList(ne))  #386 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(span)  #382 (line in Coconut source)
@@ -802,7 +802,7 @@ def break_(pred: _coconut.typing.Callable[[_coconut_typevar_A_45], bool], ne: No
     """
     break :: (a -> Bool) -> NonEmpty a -> ([a], [a])
     """  #392 (line in Coconut source)
-    return _coconut_tail_call(span, _coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), ne)  #393 (line in Coconut source)
+    return _coconut_tail_call_of(span)(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), ne)  #393 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(break_)  #389 (line in Coconut source)
@@ -827,7 +827,7 @@ def partition(pred: _coconut.typing.Callable[[_coconut_typevar_A_47], bool], ne:
     """
     partition :: (a -> Bool) -> NonEmpty a -> ([a], [a])
     """  #406 (line in Coconut source)
-    return _coconut_tail_call(_L.partition, pred, toList(ne))  #407 (line in Coconut source)
+    return _coconut_tail_call_of(_L.partition)(pred, toList(ne))  #407 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #403 (line in Coconut source)
@@ -840,7 +840,7 @@ def isPrefixOf(xs: _coconut.typing.Iterable[_coconut_typevar_A_48], ne: NonEmpty
     """
     isPrefixOf :: Eq a => [a] -> NonEmpty a -> Bool
     """  #413 (line in Coconut source)
-    return _coconut_tail_call(_L.isPrefixOf, list(xs), toList(ne))  #414 (line in Coconut source)
+    return _coconut_tail_call_of(_L.isPrefixOf)(list(xs), toList(ne))  #414 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPrefixOf)  #410 (line in Coconut source)
@@ -853,7 +853,7 @@ def nubBy(eq: _coconut.typing.Callable[[_coconut_typevar_A_49, _coconut_typevar_
     """
     nubBy :: (a -> a -> Bool) -> NonEmpty a -> NonEmpty a
     """  #420 (line in Coconut source)
-    return _coconut_tail_call((fromList), _L.nubBy(eq, toList(ne)))  #421 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(_L.nubBy(eq, toList(ne)))  #421 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(nubBy)  #417 (line in Coconut source)
@@ -866,7 +866,7 @@ def nub(ne: NonEmpty[_coconut_typevar_A_50]) -> NonEmpty[_coconut_typevar_A_50]:
     """
     nub :: Eq a => NonEmpty a -> NonEmpty a
     """  #427 (line in Coconut source)
-    return _coconut_tail_call(nubBy, (_coconut.operator.eq), ne)  #428 (line in Coconut source)
+    return _coconut_tail_call_of(nubBy)((_coconut.operator.eq), ne)  #428 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(nub)  #424 (line in Coconut source)
@@ -880,7 +880,7 @@ def sortOn(key: _coconut.typing.Callable[[_coconut_typevar_A_51], T.Any], ne: No
     sortOn :: Ord b => (a -> b) -> NonEmpty a -> NonEmpty a
     -- (key is called once per element)
     """  #435 (line in Coconut source)
-    return _coconut_tail_call((fromList), _L.sortOn(key, toList(ne)))  #436 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(_L.sortOn(key, toList(ne)))  #436 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortOn)  #431 (line in Coconut source)
@@ -893,7 +893,7 @@ def groupBy1(eq: _coconut.typing.Callable[[_coconut_typevar_A_52, _coconut_typev
     """
     groupBy1 :: (a -> a -> Bool) -> NonEmpty a -> NonEmpty (NonEmpty a)
     """  #442 (line in Coconut source)
-    return _coconut_tail_call((fromList), groupBy(eq, toList(ne)))  #443 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(groupBy(eq, toList(ne)))  #443 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(groupBy1)  #439 (line in Coconut source)
@@ -906,7 +906,7 @@ def group1(ne: NonEmpty[_coconut_typevar_A_53]) -> NonEmpty[NonEmpty[_coconut_ty
     """
     group1 :: Eq a => NonEmpty a -> NonEmpty (NonEmpty a)
     """  #449 (line in Coconut source)
-    return _coconut_tail_call(groupBy1, (_coconut.operator.eq), ne)  #450 (line in Coconut source)
+    return _coconut_tail_call_of(groupBy1)((_coconut.operator.eq), ne)  #450 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(group1)  #446 (line in Coconut source)
@@ -919,7 +919,7 @@ def groupWith1(key: _coconut.typing.Callable[[_coconut_typevar_A_54], T.Any], ne
     """
     groupWith1 :: Eq b => (a -> b) -> NonEmpty a -> NonEmpty (NonEmpty a)
     """  #456 (line in Coconut source)
-    return _coconut_tail_call((fromList), groupWith(key, toList(ne)))  #457 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(groupWith(key, toList(ne)))  #457 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(groupWith1)  #453 (line in Coconut source)
@@ -932,7 +932,7 @@ def groupAllWith1(key: _coconut.typing.Callable[[_coconut_typevar_A_55], T.Any],
     """
     groupAllWith1 :: Ord b => (a -> b) -> NonEmpty a -> NonEmpty (NonEmpty a)
     """  #463 (line in Coconut source)
-    return _coconut_tail_call((fromList), groupAllWith(key, toList(ne)))  #464 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(groupAllWith(key, toList(ne)))  #464 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(groupAllWith1)  #460 (line in Coconut source)
@@ -946,7 +946,7 @@ def permutations(xs: _coconut.typing.Iterable[_coconut_typevar_A_56]) -> NonEmpt
     permutations :: [a] -> NonEmpty [a]
     -- in Data.List's order, starting with xs itself
     """  #471 (line in Coconut source)
-    return _coconut_tail_call((fromList), _L.permutations(list(xs)))  #472 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(_L.permutations(list(xs)))  #472 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(permutations)  #467 (line in Coconut source)
@@ -959,7 +959,7 @@ def permutations1(ne: NonEmpty[_coconut_typevar_A_57]) -> NonEmpty[NonEmpty[_coc
     """
     permutations1 :: NonEmpty a -> NonEmpty (NonEmpty a)
     """  #478 (line in Coconut source)
-    return _coconut_tail_call((fromList), [fromList(xs) for xs in _L.permutations(toList(ne))])  #479 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))([fromList(xs) for xs in _L.permutations(toList(ne))])  #479 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(permutations1)  #475 (line in Coconut source)
@@ -992,7 +992,7 @@ def sconcat(ne: NonEmpty[T.Any]) -> T.Any:  #498 (line in Coconut source)
     """
     sconcat :: Semigroup a => NonEmpty a -> a
     """  #501 (line in Coconut source)
-    return _coconut_tail_call((_coconut_complex_partial(reduce, {0: mappend, 2: ne.head}, 3, ())), ne.tail)  #502 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: mappend, 2: ne.head}, 3, ())))(ne.tail)  #502 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sconcat)  #498 (line in Coconut source)

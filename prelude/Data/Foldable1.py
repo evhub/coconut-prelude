@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb064f655
+# __coconut_hash__ = 0xa1e4058a
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../prelude-source/Data/Foldable1.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ ErrorCall.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -54,7 +54,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -105,10 +105,9 @@ from prelude.Data.List.NonEmpty import NonEmpty  #14 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #17 (line in Coconut source)
 
-@_coconut_tco  #17 (line in Coconut source)
 def _elements(name: str, xs: _coconut.typing.Iterable[_coconut_typevar_A_0]) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #17 (line in Coconut source)
     """The elements of xs, which mustn't be empty."""  #18 (line in Coconut source)
-    return _coconut_tail_call((lambda ys: ys if ys else error("Data.Foldable1.{_coconut_format_0}: empty structure".format(_coconut_format_0=(name)))), (tuple)(toList(xs)))  #19 (line in Coconut source)
+    return (lambda ys: ys if ys else error("Data.Foldable1.{_coconut_format_0}: empty structure".format(_coconut_format_0=(name))))((tuple)(toList(xs)))  #19 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_elements)  #17 (line in Coconut source)
@@ -137,7 +136,7 @@ def fold1(xs: _coconut.typing.Iterable[_coconut_typevar_S_1]) -> _coconut_typeva
     """
     fold1 :: (Foldable1 t, Semigroup m) => t m -> m
     """  #40 (line in Coconut source)
-    return _coconut_tail_call(foldMap1, ident, xs)  #41 (line in Coconut source)
+    return _coconut_tail_call_of(foldMap1)(ident, xs)  #41 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold1)  #37 (line in Coconut source)
@@ -145,12 +144,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold1)  #37 (line in Coconut so
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #44 (line in Coconut source)
 
-@_coconut_tco  #44 (line in Coconut source)
 def toNonEmpty(xs: _coconut.typing.Iterable[_coconut_typevar_A_2]) -> NonEmpty[_coconut_typevar_A_2]:  #44 (line in Coconut source)
     """
     toNonEmpty :: Foldable1 t => t a -> NonEmpty a
     """  #47 (line in Coconut source)
-    return _coconut_tail_call((lambda ys: NonEmpty(ys[0], list(ys[1:]))), _elements("toNonEmpty", xs))  #48 (line in Coconut source)
+    return (lambda ys: NonEmpty(ys[0], list(ys[1:])))(_elements("toNonEmpty", xs))  #48 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toNonEmpty)  #44 (line in Coconut source)
@@ -207,14 +205,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimum)  #72 (line in Coconut 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #79 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #79 (line in Coconut source)
 
-@_coconut_tco  #79 (line in Coconut source)
 def foldrMap1(func: _coconut.typing.Callable[[_coconut_typevar_A_7], _coconut_typevar_B_0], step: _coconut.typing.Callable[[_coconut_typevar_A_7, _coconut_typevar_B_0], _coconut_typevar_B_0], xs: _coconut.typing.Iterable[_coconut_typevar_A_7]) -> _coconut_typevar_B_0:  #79 (line in Coconut source)
     """
     foldrMap1 :: Foldable1 t => (a -> b) -> (a -> b -> b) -> t a -> b
     -- maps the last element with func, then folds the rest into it from
     --  the right with step
     """  #84 (line in Coconut source)
-    return _coconut_tail_call((lambda ys: (_coconut_complex_partial(reduce, {0: lambda acc, x: step(x, acc), 2: func(ys[-1])}, 3, ()))((reversed)(ys[:-1]))), _elements("foldrMap1", xs))  #85 (line in Coconut source)
+    return (lambda ys: (_coconut_complex_partial(reduce, {0: lambda acc, x: step(x, acc), 2: func(ys[-1])}, 3, ()))((reversed)(ys[:-1])))(_elements("foldrMap1", xs))  #85 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrMap1)  #79 (line in Coconut source)
@@ -226,14 +223,13 @@ foldrMap1_ = foldrMap1  #88 (line in Coconut source)
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #91 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #91 (line in Coconut source)
 
-@_coconut_tco  #91 (line in Coconut source)
 def foldlMap1(func: _coconut.typing.Callable[[_coconut_typevar_A_8], _coconut_typevar_B_1], step: _coconut.typing.Callable[[_coconut_typevar_B_1, _coconut_typevar_A_8], _coconut_typevar_B_1], xs: _coconut.typing.Iterable[_coconut_typevar_A_8]) -> _coconut_typevar_B_1:  #91 (line in Coconut source)
     """
     foldlMap1 :: Foldable1 t => (a -> b) -> (b -> a -> b) -> t a -> b
     -- maps the first element with func, then folds the rest into it from
     --  the left with step
     """  #96 (line in Coconut source)
-    return _coconut_tail_call((lambda ys: reduce(step, ys[1:], func(ys[0]))), _elements("foldlMap1", xs))  #97 (line in Coconut source)
+    return (lambda ys: reduce(step, ys[1:], func(ys[0])))(_elements("foldlMap1", xs))  #97 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlMap1)  #91 (line in Coconut source)
@@ -249,7 +245,7 @@ def foldr1(func: _coconut.typing.Callable[[_coconut_typevar_A_9, _coconut_typeva
     """
     foldr1 :: Foldable1 t => (a -> a -> a) -> t a -> a
     """  #106 (line in Coconut source)
-    return _coconut_tail_call(foldrMap1, ident, func, xs)  #107 (line in Coconut source)
+    return _coconut_tail_call_of(foldrMap1)(ident, func, xs)  #107 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr1)  #103 (line in Coconut source)
@@ -262,7 +258,7 @@ def foldl1(func: _coconut.typing.Callable[[_coconut_typevar_A_10, _coconut_typev
     """
     foldl1 :: Foldable1 t => (a -> a -> a) -> t a -> a
     """  #113 (line in Coconut source)
-    return _coconut_tail_call(foldlMap1, ident, func, xs)  #114 (line in Coconut source)
+    return _coconut_tail_call_of(foldlMap1)(ident, func, xs)  #114 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl1)  #110 (line in Coconut source)
@@ -276,7 +272,7 @@ def intercalate1(sep: _coconut_typevar_S_2, xs: _coconut.typing.Iterable[_coconu
     intercalate1 :: (Foldable1 t, Semigroup m) => m -> t m -> m
     -- e.g. intercalate1(", ", ["a", "b", "c"]) == "a, b, c"
     """  #121 (line in Coconut source)
-    return _coconut_tail_call(foldr1, lambda x, acc: mappend(x, mappend(sep, acc)), xs)  #122 (line in Coconut source)
+    return _coconut_tail_call_of(foldr1)(lambda x, acc: mappend(x, mappend(sep, acc)), xs)  #122 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalate1)  #117 (line in Coconut source)
@@ -284,12 +280,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalate1)  #117 (line in Co
 
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #125 (line in Coconut source)
 
-@_coconut_tco  #125 (line in Coconut source)
 def foldrM1(func: _coconut.typing.Callable[[_coconut_typevar_A_11, _coconut_typevar_A_11], T.Any], xs: _coconut.typing.Iterable[_coconut_typevar_A_11]) -> T.Any:  #125 (line in Coconut source)
     """
     foldrM1 :: (Foldable1 t, Monad m) => (a -> a -> m a) -> t a -> m a
     """  #128 (line in Coconut source)
-    return _coconut_tail_call((lambda ys: foldrM(func, ys[-1], ys[:-1])), _elements("foldrM1", xs))  #129 (line in Coconut source)
+    return (lambda ys: foldrM(func, ys[-1], ys[:-1]))(_elements("foldrM1", xs))  #129 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrM1)  #125 (line in Coconut source)
@@ -297,12 +292,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrM1)  #125 (line in Coconut
 
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #132 (line in Coconut source)
 
-@_coconut_tco  #132 (line in Coconut source)
 def foldlM1(func: _coconut.typing.Callable[[_coconut_typevar_A_12, _coconut_typevar_A_12], T.Any], xs: _coconut.typing.Iterable[_coconut_typevar_A_12]) -> T.Any:  #132 (line in Coconut source)
     """
     foldlM1 :: (Foldable1 t, Monad m) => (a -> a -> m a) -> t a -> m a
     """  #135 (line in Coconut source)
-    return _coconut_tail_call((lambda ys: foldlM(func, ys[0], ys[1:])), _elements("foldlM1", xs))  #136 (line in Coconut source)
+    return (lambda ys: foldlM(func, ys[0], ys[1:]))(_elements("foldlM1", xs))  #136 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlM1)  #132 (line in Coconut source)

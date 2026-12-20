@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa7863ed2
+# __coconut_hash__ = 0x86908804
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Identity.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ action's type without changing its meaning).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -52,7 +52,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -128,69 +128,69 @@ class IdentityT(_coconut.collections.namedtuple("IdentityT", ('runIdentityT',)),
 
     @_coconut_tco  #18 (line in Coconut source)
     def __fmap__(self, func: T.Any) -> IdentityT:  #18 (line in Coconut source)
-        return _coconut_tail_call(IdentityT, fmap(func, self.runIdentityT))  #18 (line in Coconut source)
+        return _coconut_tail_call_of(IdentityT)(fmap(func, self.runIdentityT))  #18 (line in Coconut source)
 
 
     @classmethod  #20 (line in Coconut source)
     @_coconut_tco  #21 (line in Coconut source)
     def __pure__(cls, x: T.Any) -> IdentityT:  #21 (line in Coconut source)
-        return _coconut_tail_call(IdentityT, pure(x))  #21 (line in Coconut source)
+        return _coconut_tail_call_of(IdentityT)(pure(x))  #21 (line in Coconut source)
 
 
     @_coconut_tco  #23 (line in Coconut source)
     def __ap__(self, other: IdentityT) -> IdentityT:  #23 (line in Coconut source)
-        return _coconut_tail_call(IdentityT, ap(self.runIdentityT, other.runIdentityT))  #23 (line in Coconut source)
+        return _coconut_tail_call_of(IdentityT)(ap(self.runIdentityT, other.runIdentityT))  #23 (line in Coconut source)
 
 
     @_coconut_tco  #25 (line in Coconut source)
     def __bind__(self, func: T.Any) -> IdentityT:  #25 (line in Coconut source)
-        return _coconut_tail_call(IdentityT, (bind)(self.runIdentityT, (lambda x: ((asTypeOf)(func(x), self)).runIdentityT)))  #26 (line in Coconut source)
+        return _coconut_tail_call_of(IdentityT)((bind)(self.runIdentityT, (lambda x: ((asTypeOf)(func(x), self)).runIdentityT)))  #26 (line in Coconut source)
 
 
     @staticmethod  #28 (line in Coconut source)
     @_coconut_tco  #29 (line in Coconut source)
     def __empty__() -> IdentityT:  #29 (line in Coconut source)
-        return _coconut_tail_call(IdentityT, empty)  #29 (line in Coconut source)
+        return _coconut_tail_call_of(IdentityT)(empty)  #29 (line in Coconut source)
 
 
     @_coconut_tco  #31 (line in Coconut source)
     def __alt__(self, other: IdentityT) -> IdentityT:  #31 (line in Coconut source)
-        return _coconut_tail_call(IdentityT, alt(self.runIdentityT, other.runIdentityT))  #31 (line in Coconut source)
+        return _coconut_tail_call_of(IdentityT)(alt(self.runIdentityT, other.runIdentityT))  #31 (line in Coconut source)
 
 
     @staticmethod  #33 (line in Coconut source)
     @_coconut_tco  #34 (line in Coconut source)
     def __lift__(m: T.Any) -> IdentityT:  #34 (line in Coconut source)
-        return _coconut_tail_call(IdentityT, m)  #34 (line in Coconut source)
+        return _coconut_tail_call_of(IdentityT)(m)  #34 (line in Coconut source)
 
 
     @staticmethod  #36 (line in Coconut source)
     @_coconut_tco  #37 (line in Coconut source)
     def __liftIO__(io: T.Any) -> IdentityT:  #37 (line in Coconut source)
-        return _coconut_tail_call(IdentityT, liftIO(io))  #37 (line in Coconut source)
+        return _coconut_tail_call_of(IdentityT)(liftIO(io))  #37 (line in Coconut source)
 
 
     @_coconut_tco  #39 (line in Coconut source)
     def __local__(self, func: T.Any) -> IdentityT:  #39 (line in Coconut source)
         from prelude.Control.Monad.Reader.Class import local  #40 (line in Coconut source)
-        return _coconut_tail_call(IdentityT, local(func, self.runIdentityT))  #41 (line in Coconut source)
+        return _coconut_tail_call_of(IdentityT)(local(func, self.runIdentityT))  #41 (line in Coconut source)
 
 
     @_coconut_tco  #43 (line in Coconut source)
     def __listen__(self) -> IdentityT:  #43 (line in Coconut source)
         from prelude.Control.Monad.Writer.Class import listen  #44 (line in Coconut source)
-        return _coconut_tail_call(IdentityT, listen(self.runIdentityT))  #45 (line in Coconut source)
+        return _coconut_tail_call_of(IdentityT)(listen(self.runIdentityT))  #45 (line in Coconut source)
 
 
     @_coconut_tco  #47 (line in Coconut source)
     def __pass__(self) -> IdentityT:  #47 (line in Coconut source)
         from prelude.Control.Monad.Writer.Class import pass_  #48 (line in Coconut source)
-        return _coconut_tail_call(IdentityT, pass_(self.runIdentityT))  #49 (line in Coconut source)
+        return _coconut_tail_call_of(IdentityT)(pass_(self.runIdentityT))  #49 (line in Coconut source)
 
 
     @_coconut_tco  #51 (line in Coconut source)
     def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #51 (line in Coconut source)
-        return _coconut_tail_call(toList, self.runIdentityT)  #51 (line in Coconut source)
+        return _coconut_tail_call_of(toList)(self.runIdentityT)  #51 (line in Coconut source)
 
 
     def __traverse__(self, func: T.Any) -> T.Any:  #53 (line in Coconut source)
@@ -206,7 +206,7 @@ def mapIdentityT(func: _coconut.typing.Callable[[T.Any], T.Any], m: IdentityT) -
     """
     mapIdentityT :: (m a -> n b) -> IdentityT m a -> IdentityT n b
     """  #62 (line in Coconut source)
-    return _coconut_tail_call(IdentityT, func(m.runIdentityT))  #63 (line in Coconut source)
+    return _coconut_tail_call_of(IdentityT)(func(m.runIdentityT))  #63 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapIdentityT)  #59 (line in Coconut source)

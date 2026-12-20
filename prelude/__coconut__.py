@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -727,34 +727,33 @@ class _coconut_base_FunctionMatchError(MatchError):
             MatchError.__init__(self, *self.args[:2])
         # (not object.__getattribute__, which on Python 2 is that of Coconut's own object class, which PyPy only lets take instances of it)
         return _coconut.Exception.__getattribute__(self, name)
-class _coconut_tail_call(_coconut_baseclass):
-    __slots__ = ("func", "args", "kwargs")
-    def __init__(self, _coconut_func, *args, **kwargs):
-        self.func = _coconut_func
-        self.args = args
-        self.kwargs = kwargs
-    def __reduce__(self):
-        return (self.__class__, (self.func, self.args, self.kwargs))
+def _coconut_tail_call(_coconut_func, *args, **kwargs):
+    """Make a tail call of _coconut_func, for the loop of the tail call optimized function that it's returned to to make.
+
+    Tail calls are tuples that start with this function, which nothing else can return, since they're the fastest objects to make and recognize."""
+    return (_coconut_tail_call, _coconut_func, args, kwargs)
 def _coconut_tco(func):
+    def tail_caller(*args, **kwargs):
+        return (_coconut_tail_call, func, args, kwargs)
     @_coconut_wraps(func)
     def tail_call_optimized_func(*args, **kwargs):
         result = func(*args, **kwargs)  # use 'coconut --no-tco' to clean up your traceback
-        while _coconut.isinstance(result, _coconut_tail_call):
-            call_func, args, kwargs = result.func, result.args, result.kwargs
+        while _coconut_type(result) is _coconut.tuple and result and result[0] is _coconut_tail_call:
+            _, call_func, args, kwargs = result
             # (tail calls to other tail call optimized functions call the functions they wrap here, rather than
             #  starting another loop; those are exactly the functions with this function's code, and the function
             #  each one wraps is read from its closure, since decorators that use functools.wraps copy attributes
             #  like _coconut_tco_func onto their wrappers, which may themselves be tail call optimized)
             call_type = _coconut_type(call_func)
             if call_type is _coconut.types.FunctionType:
-                if call_func.__code__ is tco_code:
-                    call_func = call_func.__closure__[func_cell_index].cell_contents
+                if call_func.__code__ is _coconut_tco_code:
+                    call_func = call_func.__closure__[_coconut_tco_func_cell].cell_contents
             elif call_type is _coconut.types.MethodType:
                 method_func = call_func.__func__
-                if _coconut_type(method_func) is _coconut.types.FunctionType and method_func.__code__ is tco_code:
+                if _coconut_type(method_func) is _coconut.types.FunctionType and method_func.__code__ is _coconut_tco_code:
                     if call_func.__self__ is not None:
                         args = (call_func.__self__,) + args
-                    call_func = method_func.__closure__[func_cell_index].cell_contents
+                    call_func = method_func.__closure__[_coconut_tco_func_cell].cell_contents
                 elif _coconut.isinstance(method_func, _coconut_base_pattern_func):
                     if call_func.__self__ is not None:
                         args = (call_func.__self__,) + args
@@ -764,13 +763,39 @@ def _coconut_tco(func):
             # (some built-ins, like string.templatelib.Template, reject even empty **kwargs)
             result = call_func(*args, **kwargs) if kwargs else call_func(*args)  # use 'coconut --no-tco' to clean up your traceback
         return result
-    tco_code = tail_call_optimized_func.__code__
-    func_cell_index = tco_code.co_freevars.index("func")
+        tail_caller
     tail_call_optimized_func._coconut_tco_func = func
     tail_call_optimized_func.__module__ = _coconut.getattr(func, "__module__", None)
     tail_call_optimized_func.__name__ = _coconut.getattr(func, "__name__", None)
     tail_call_optimized_func.__qualname__ = _coconut.getattr(func, "__qualname__", None)
     return tail_call_optimized_func
+_coconut_tco_code = _coconut_tco(lambda: None).__code__
+_coconut_tco_func_cell = _coconut_tco_code.co_freevars.index("func")
+_coconut_tco_tail_caller_cell = _coconut_tco_code.co_freevars.index("tail_caller")
+def _coconut_tail_call_of(func, _type=_coconut_type, _FunctionType=_coconut.types.FunctionType, _MethodType=_coconut.types.MethodType, _tco_code=_coconut_tco_code, _tail_caller_cell=_coconut_tco_tail_caller_cell):
+    """Get what a tail call of func calls, as in 'return _coconut_tail_call_of(func)(*args)' in a tail call optimized function.
+
+    That's a function that returns a tail call of func, for the loop of the tail call optimized function to make in its place,
+    if func can return tail calls itself (it's a tail call optimized function, a pattern-matching function defined with
+    addpattern, or a method of one), and func itself otherwise, since then making the tail call would only call func from
+    that loop (the frame of the tail call optimized function stays on the stack while it runs, as it would if the function
+    weren't tail call optimized)."""
+    func_type = _type(func)
+    if func_type is _FunctionType:
+        if func.__code__ is not _tco_code:
+            return func
+        # (read from the closure, rather than from an attribute that decorators using functools.wraps would copy onto their wrappers)
+        return func.__closure__[_tail_caller_cell].cell_contents
+    if func_type is _MethodType:
+        method_func = func.__func__
+        if not (
+            _type(method_func) is _FunctionType and method_func.__code__ is _tco_code
+            or _coconut.issubclass(_type(method_func), _coconut_base_pattern_func)
+        ):
+            return func
+    elif not _coconut.issubclass(func_type, _coconut_base_pattern_func):
+        return func
+    return _coconut.functools.partial(_coconut_tail_call, func)
 def _coconut_is_reiterable(iterable):
     """Whether iterable is known to give the same items every time it's iterated over."""
     while _coconut.isinstance(iterable, _coconut_lazy_slice):
@@ -817,12 +842,14 @@ class reiterable(_coconut_has_iter):
     and the underlying iterator is only ever advanced by one thread at a time."""
     __slots__ = ("lock", "cache", "source")
     def __new__(cls, iterable):
-        if _coconut_is_reiterable(iterable):
+        # (generators, like the ones that lazy lists and :: make, are neither reiterable nor copyable, which is slow to check for anything else)
+        is_generator = _coconut_type(iterable) is _coconut.types.GeneratorType
+        if not is_generator and _coconut_is_reiterable(iterable):
             return iterable
         self = _coconut.super(reiterable, cls).__new__(cls, iterable)
         self.lock = _coconut.threading.RLock()
         # (objects that look like they can be copied are copied instead of cached; tee objects can be copied, but their copies aren't thread-safe)
-        if not _coconut.isinstance(iterable, _coconut.tee_type) and (_coconut.getattr(iterable, "__getitem__", None) is not None or _coconut.isinstance(iterable, (_coconut.abc.Sized, _coconut.abc.Container))):
+        if not is_generator and not _coconut.isinstance(iterable, _coconut.tee_type) and (_coconut.getattr(iterable, "__getitem__", None) is not None or _coconut.isinstance(iterable, (_coconut.abc.Sized, _coconut.abc.Container))):
             self.source = None
             self.cache = None
         else:
@@ -2072,8 +2099,9 @@ class _coconut_parallel_map_func_wrapper(_coconut_baseclass):
             else:
                 return self.func(*args, **kwargs)
         except:
-            _coconut.print(self.map_cls.__name__ + " error:")
-            _coconut.traceback.print_exc()
+            if self.map_cls._print_worker_errors:
+                _coconut.print(self.map_cls.__name__ + " error:")
+                _coconut.traceback.print_exc()
             raise
         finally:
             assert self.map_cls._get_pool_stack().pop() is None, "internal process_map/thread_map error (you should report this at https://github.com/evhub/coconut/issues/new)"
@@ -2127,6 +2155,7 @@ def _coconut_parallel_map_results_in_time(results, pool, map_name, timeout, chun
     return results_in_time()
 class _coconut_base_parallel_map(map):
     __slots__ = ("result", "chunksize", "strict", "stream", "ordered", "timeout", "lock", "next_iter")
+    _print_worker_errors = False
     @classmethod
     def _get_pool_stack(cls):
         return cls._threadlocal_ns.__dict__.setdefault("pool_stack", [None])
@@ -2278,6 +2307,7 @@ class process_map(_coconut_base_parallel_map):
     """
     __slots__ = ()
     _threadlocal_ns = _coconut.threading.local()
+    _print_worker_errors = _coconut_sys.version_info < (3,)
     @staticmethod
     def _main_is_interactive():
         """Whether __main__ is interactive (e.g. the Coconut interpreter, a notebook, or a Coconut file run without writing it), in which case only forked workers can find things defined in it."""

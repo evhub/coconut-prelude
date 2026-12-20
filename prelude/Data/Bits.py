@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x772bf006
+# __coconut_hash__ = 0xfba10df8
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../prelude-source/Data/Bits.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ plain ints.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -56,7 +56,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -108,7 +108,7 @@ def _size(x: int, size: _coconut.typing.Optional[int]) -> int:  #19 (line in Coc
     if size is not None:  #20 (line in Coconut source)
         return size  #20 (line in Coconut source)
     if (hasattr)(x, "__bitSize__"):  #20 (line in Coconut source)
-        return _coconut_tail_call(T.cast(T.Any, x).__bitSize__)  #20 (line in Coconut source)
+        return _coconut_tail_call_of(T.cast(T.Any, x).__bitSize__)()  #20 (line in Coconut source)
     return INT_BITS  #20 (line in Coconut source)
 
 
@@ -217,7 +217,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotate)  #88 (line in Coconut s
 @_coconut_tco  #95 (line in Coconut source)
 def _rebuild_int(x: int, result: int) -> int:  #102 (line in Coconut source)
     if (hasattr)(x, "__bitSize__"):  #103 (line in Coconut source)
-        return _coconut_tail_call(type(x), result)  #103 (line in Coconut source)
+        return _coconut_tail_call_of(type(x))(result)  #103 (line in Coconut source)
     return result  #103 (line in Coconut source)
 
 
@@ -236,7 +236,7 @@ def rotateL(x: int, n: int, size: _coconut.typing.Union[int, None]=None) -> int:
     """
     rotateL :: Bits a => a -> Int -> a
     """  #113 (line in Coconut source)
-    return _coconut_tail_call(rotate, x, n, size)  #114 (line in Coconut source)
+    return _coconut_tail_call_of(rotate)(x, n, size)  #114 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateL)  #110 (line in Coconut source)
@@ -247,7 +247,7 @@ def rotateR(x: int, n: int, size: _coconut.typing.Union[int, None]=None) -> int:
     """
     rotateR :: Bits a => a -> Int -> a
     """  #120 (line in Coconut source)
-    return _coconut_tail_call(rotate, x, -n, size)  #121 (line in Coconut source)
+    return _coconut_tail_call_of(rotate)(x, -n, size)  #121 (line in Coconut source)
 
 
 #: zeroBits :: Bits a => a
@@ -317,9 +317,9 @@ def popCount(x: int) -> int:  #163 (line in Coconut source)
     --  -(popCount(-x)), as for Integer
     """  #169 (line in Coconut source)
     if x >= 0:  #170 (line in Coconut source)
-        return _coconut_tail_call(bin(int(x)).count, "1")  #170 (line in Coconut source)
+        return _coconut_tail_call_of(bin(int(x)).count)("1")  #170 (line in Coconut source)
     if (hasattr)(x, "__bitSize__"):  #170 (line in Coconut source)
-        return _coconut_tail_call(bin(int(x) & ((1 << _size(x, None)) - 1)).count, "1")  #170 (line in Coconut source)
+        return _coconut_tail_call_of(bin(int(x) & ((1 << _size(x, None)) - 1)).count)("1")  #170 (line in Coconut source)
     return -bin(-int(x)).count("1")  #170 (line in Coconut source)
 
 
@@ -331,7 +331,7 @@ def finiteBitSize(x: int, size: _coconut.typing.Union[int, None]=None) -> int:  
     """
     finiteBitSize :: FiniteBits b => b -> Int
     """  #180 (line in Coconut source)
-    return _coconut_tail_call(_size, x, size)  #181 (line in Coconut source)
+    return _coconut_tail_call_of(_size)(x, size)  #181 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(finiteBitSize)  #177 (line in Coconut source)
@@ -376,7 +376,7 @@ def oneBits(x: int=0) -> int:  #210 (line in Coconut source)
     oneBits :: FiniteBits a => a
     -- every bit set, at the type of x: -1 for ints, maxBound for Word types
     """  #214 (line in Coconut source)
-    return _coconut_tail_call(_rebuild_int, x, -1)  #215 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuild_int)(x, -1)  #215 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(oneBits)  #210 (line in Coconut source)
@@ -395,7 +395,7 @@ def bitSizeMaybe(x: int) -> Maybe[int]:  #223 (line in Coconut source)
     --  which is an Integer here
     """  #228 (line in Coconut source)
     if (hasattr)(x, "__bitSize__"):  #229 (line in Coconut source)
-        return _coconut_tail_call(Just, _size(x, None))  #229 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_size(x, None))  #229 (line in Coconut source)
     return nothing  #229 (line in Coconut source)
 
 
@@ -407,7 +407,7 @@ def bitSize(x: int, size: _coconut.typing.Optional[int]=None) -> int:  #232 (lin
     """
     bitSize :: Bits a => a -> Int
     """  #235 (line in Coconut source)
-    return _coconut_tail_call(_size, x, size)  #236 (line in Coconut source)
+    return _coconut_tail_call_of(_size)(x, size)  #236 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitSize)  #232 (line in Coconut source)
@@ -418,7 +418,7 @@ def isSigned(x: int) -> bool:  #239 (line in Coconut source)
     """
     isSigned :: Bits a => a -> Bool
     """  #242 (line in Coconut source)
-    return _coconut_tail_call(getattr, type(x), "_signed", True)  #243 (line in Coconut source)
+    return _coconut_tail_call_of(getattr)(type(x), "_signed", True)  #243 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSigned)  #239 (line in Coconut source)
@@ -434,7 +434,7 @@ def toIntegralSized(tp: type, x: int) -> Maybe[int]:  #246 (line in Coconut sour
     from prelude.base.enum import minBound  #252 (line in Coconut source)
     from prelude.base.enum import maxBound  #252 (line in Coconut source)
     if not (hasattr)(tp, "__minBound__") or int(minBound(tp)) <= x <= int(maxBound(tp)):  #253 (line in Coconut source)
-        return _coconut_tail_call(Just, tp(x))  #253 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(tp(x))  #253 (line in Coconut source)
     return nothing  #253 (line in Coconut source)
 
 
@@ -479,13 +479,13 @@ class And(_coconut_data_fields_And[_coconut_typevar_A_0], Newtype, _coconut.typi
 
     @_coconut_tco  # type: ignore  #264 (line in Coconut source)
     def __mappend__(self, other: And[_coconut_typevar_A_0]) -> And[_coconut_typevar_A_0]:  # type: ignore  #264 (line in Coconut source)
-        return _coconut_tail_call(And, (_coconut_op_U2e_U26_U2e)(self.getAnd, other.getAnd))  # type: ignore  #264 (line in Coconut source)
+        return _coconut_tail_call_of(And)((_coconut_op_U2e_U26_U2e)(self.getAnd, other.getAnd))  # type: ignore  #264 (line in Coconut source)
 
 
     @staticmethod  #266 (line in Coconut source)
     @_coconut_tco  #267 (line in Coconut source)
     def __mempty__() -> And[int]:  #267 (line in Coconut source)
-        return _coconut_tail_call(And, -1)  #267 (line in Coconut source)
+        return _coconut_tail_call_of(And)(-1)  #267 (line in Coconut source)
 
 
 
@@ -527,13 +527,13 @@ class Ior(_coconut_data_fields_Ior[_coconut_typevar_A_1], Newtype, _coconut.typi
 
     @_coconut_tco  # type: ignore  #275 (line in Coconut source)
     def __mappend__(self, other: Ior[_coconut_typevar_A_1]) -> Ior[_coconut_typevar_A_1]:  # type: ignore  #275 (line in Coconut source)
-        return _coconut_tail_call(Ior, (_coconut_op_U2e_U7c_U2e)(self.getIor, other.getIor))  # type: ignore  #275 (line in Coconut source)
+        return _coconut_tail_call_of(Ior)((_coconut_op_U2e_U7c_U2e)(self.getIor, other.getIor))  # type: ignore  #275 (line in Coconut source)
 
 
     @staticmethod  #277 (line in Coconut source)
     @_coconut_tco  #278 (line in Coconut source)
     def __mempty__() -> Ior[int]:  #278 (line in Coconut source)
-        return _coconut_tail_call(Ior, 0)  #278 (line in Coconut source)
+        return _coconut_tail_call_of(Ior)(0)  #278 (line in Coconut source)
 
 
 
@@ -575,13 +575,13 @@ class Xor(_coconut_data_fields_Xor[_coconut_typevar_A_2], Newtype, _coconut.typi
 
     @_coconut_tco  # type: ignore  #286 (line in Coconut source)
     def __mappend__(self, other: Xor[_coconut_typevar_A_2]) -> Xor[_coconut_typevar_A_2]:  # type: ignore  #286 (line in Coconut source)
-        return _coconut_tail_call(Xor, xor(self.getXor, other.getXor))  # type: ignore  #286 (line in Coconut source)
+        return _coconut_tail_call_of(Xor)(xor(self.getXor, other.getXor))  # type: ignore  #286 (line in Coconut source)
 
 
     @staticmethod  #288 (line in Coconut source)
     @_coconut_tco  #289 (line in Coconut source)
     def __mempty__() -> Xor[int]:  #289 (line in Coconut source)
-        return _coconut_tail_call(Xor, 0)  #289 (line in Coconut source)
+        return _coconut_tail_call_of(Xor)(0)  #289 (line in Coconut source)
 
 
 
@@ -624,13 +624,13 @@ class Iff(_coconut_data_fields_Iff[_coconut_typevar_A_3], Newtype, _coconut.typi
 
     @_coconut_tco  # type: ignore  #298 (line in Coconut source)
     def __mappend__(self, other: Iff[_coconut_typevar_A_3]) -> Iff[_coconut_typevar_A_3]:  # type: ignore  #298 (line in Coconut source)
-        return _coconut_tail_call(Iff, complement(xor(self.getIff, other.getIff)))  # type: ignore  #298 (line in Coconut source)
+        return _coconut_tail_call_of(Iff)(complement(xor(self.getIff, other.getIff)))  # type: ignore  #298 (line in Coconut source)
 
 
     @staticmethod  #300 (line in Coconut source)
     @_coconut_tco  #301 (line in Coconut source)
     def __mempty__() -> Iff[int]:  #301 (line in Coconut source)
-        return _coconut_tail_call(Iff, -1)  #301 (line in Coconut source)
+        return _coconut_tail_call_of(Iff)(-1)  #301 (line in Coconut source)
 
 
 

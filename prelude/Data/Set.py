@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x39a27218
+# __coconut_hash__ = 0x49cfc92f
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../prelude-source/Data/Set.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ ascending order as in Haskell.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -54,7 +54,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -236,7 +236,7 @@ def disjoint(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> bool:  #104 (line in
     """
     disjoint :: Ord a => Set a -> Set a -> Bool
     """  #107 (line in Coconut source)
-    return _coconut_tail_call(s1.isdisjoint, s2)  #108 (line in Coconut source)
+    return _coconut_tail_call_of(s1.isdisjoint)(s2)  #108 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(disjoint)  #104 (line in Coconut source)
@@ -257,7 +257,7 @@ def unions(ss: _coconut.typing.Iterable[T.AbstractSet[A]]) -> T.FrozenSet[A]:  #
     """
     unions :: (Foldable f, Ord a) => f (Set a) -> Set a
     """  #121 (line in Coconut source)
-    return _coconut_tail_call(frozenset().union, *ss)  #122 (line in Coconut source)
+    return _coconut_tail_call_of(frozenset().union)(*ss)  #122 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #118 (line in Coconut source)
@@ -363,7 +363,7 @@ def foldr(func: _coconut.typing.Callable[[A, T.Any], T.Any], z: T.Any, s: T.Abst
     """
     foldr :: (a -> b -> b) -> b -> Set a -> b
     """  #198 (line in Coconut source)
-    return _coconut_tail_call((_coconut_complex_partial(reduce, {0: lambda acc, x: func(x, acc), 2: z}, 3, ())), reversed(_sorted(s)))  #199 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: lambda acc, x: func(x, acc), 2: z}, 3, ())))(reversed(_sorted(s)))  #199 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr)  #195 (line in Coconut source)
@@ -374,7 +374,7 @@ def foldl(func: _coconut.typing.Callable[[T.Any, A], T.Any], z: T.Any, s: T.Abst
     """
     foldl :: (a -> b -> a) -> a -> Set b -> a
     """  #205 (line in Coconut source)
-    return _coconut_tail_call((_coconut_complex_partial(reduce, {0: func, 2: z}, 3, ())), _sorted(s))  #206 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: func, 2: z}, 3, ())))(_sorted(s))  #206 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl)  #202 (line in Coconut source)
@@ -386,7 +386,7 @@ def toList(s: T.AbstractSet[A]) -> T.List[A]:  #209 (line in Coconut source)
     toList :: Set a -> [a]
     -- in ascending order
     """  #213 (line in Coconut source)
-    return _coconut_tail_call(_sorted, s)  #214 (line in Coconut source)
+    return _coconut_tail_call_of(_sorted)(s)  #214 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #209 (line in Coconut source)
@@ -412,7 +412,7 @@ def lookupMin(s: T.AbstractSet[A]) -> Maybe[A]:  #228 (line in Coconut source)
     lookupMin :: Set a -> Maybe a
     """  #231 (line in Coconut source)
     if s:  # type: ignore  #232 (line in Coconut source)
-        return _coconut_tail_call(Just, min(s))  # type: ignore  #232 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(min(s))  # type: ignore  #232 (line in Coconut source)
     return nothing  # type: ignore  #232 (line in Coconut source)
 
 
@@ -425,7 +425,7 @@ def lookupMax(s: T.AbstractSet[A]) -> Maybe[A]:  #235 (line in Coconut source)
     lookupMax :: Set a -> Maybe a
     """  #238 (line in Coconut source)
     if s:  # type: ignore  #239 (line in Coconut source)
-        return _coconut_tail_call(Just, max(s))  # type: ignore  #239 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(max(s))  # type: ignore  #239 (line in Coconut source)
     return nothing  # type: ignore  #239 (line in Coconut source)
 
 
@@ -439,7 +439,7 @@ def findMin(s: T.AbstractSet[A]) -> A:  #242 (line in Coconut source)
     """  #245 (line in Coconut source)
     if s:  # type: ignore  #246 (line in Coconut source)
         return min(s)  # type: ignore  #246 (line in Coconut source)
-    return _coconut_tail_call(error, "Set.findMin: empty set has no minimal element")  # type: ignore  #246 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Set.findMin: empty set has no minimal element")  # type: ignore  #246 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMin)  #242 (line in Coconut source)
@@ -452,7 +452,7 @@ def findMax(s: T.AbstractSet[A]) -> A:  #249 (line in Coconut source)
     """  #252 (line in Coconut source)
     if s:  # type: ignore  #253 (line in Coconut source)
         return max(s)  # type: ignore  #253 (line in Coconut source)
-    return _coconut_tail_call(error, "Set.findMax: empty set has no maximal element")  # type: ignore  #253 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Set.findMax: empty set has no maximal element")  # type: ignore  #253 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMax)  #249 (line in Coconut source)
@@ -464,7 +464,7 @@ def deleteMin(s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #256 (line in Coconut sou
     deleteMin :: Set a -> Set a
     """  #259 (line in Coconut source)
     if s:  # type: ignore  #260 (line in Coconut source)
-        return _coconut_tail_call(delete, min(s), s)  # type: ignore  #260 (line in Coconut source)
+        return _coconut_tail_call_of(delete)(min(s), s)  # type: ignore  #260 (line in Coconut source)
     return frozenset()  # type: ignore  #260 (line in Coconut source)
 
 
@@ -477,7 +477,7 @@ def deleteMax(s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #263 (line in Coconut sou
     deleteMax :: Set a -> Set a
     """  #266 (line in Coconut source)
     if s:  # type: ignore  #267 (line in Coconut source)
-        return _coconut_tail_call(delete, max(s), s)  # type: ignore  #267 (line in Coconut source)
+        return _coconut_tail_call_of(delete)(max(s), s)  # type: ignore  #267 (line in Coconut source)
     return frozenset()  # type: ignore  #267 (line in Coconut source)
 
 
@@ -490,7 +490,7 @@ def minView(s: T.AbstractSet[A]) -> Maybe[(_coconut.typing.Tuple[A, T.FrozenSet[
     minView :: Set a -> Maybe (a, Set a)
     """  #273 (line in Coconut source)
     if s:  #274 (line in Coconut source)
-        return _coconut_tail_call(Just, (findMin(s), deleteMin(s)))  #274 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((findMin(s), deleteMin(s)))  #274 (line in Coconut source)
     return nothing  #274 (line in Coconut source)
 
 
@@ -503,7 +503,7 @@ def maxView(s: T.AbstractSet[A]) -> Maybe[(_coconut.typing.Tuple[A, T.FrozenSet[
     maxView :: Set a -> Maybe (a, Set a)
     """  #280 (line in Coconut source)
     if s:  #281 (line in Coconut source)
-        return _coconut_tail_call(Just, (findMax(s), deleteMax(s)))  #281 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((findMax(s), deleteMax(s)))  #281 (line in Coconut source)
     return nothing  #281 (line in Coconut source)
 
 
@@ -513,7 +513,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxView)  #277 (line in Coconut
 @_coconut_tco  #284 (line in Coconut source)
 def _lookup_one(xs: T.List[A]) -> Maybe[A]:  #284 (line in Coconut source)
     if xs:  #284 (line in Coconut source)
-        return _coconut_tail_call(Just, xs[0])  #284 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(xs[0])  #284 (line in Coconut source)
     return nothing  #284 (line in Coconut source)
 
 
@@ -579,7 +579,7 @@ def elemAt(i: int, s: T.AbstractSet[A]) -> A:  #319 (line in Coconut source)
     """  #322 (line in Coconut source)
     if 0 <= i < len(s):  #323 (line in Coconut source)
         return _sorted(s)[i]  #323 (line in Coconut source)
-    return _coconut_tail_call(error, "Set.elemAt: index out of range")  #323 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Set.elemAt: index out of range")  #323 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(elemAt)  #319 (line in Coconut source)
@@ -591,8 +591,8 @@ def findIndex(x: A, s: T.AbstractSet[A]) -> int:  #326 (line in Coconut source)
     findIndex :: Ord a => a -> Set a -> Int
     """  #329 (line in Coconut source)
     if x in s:  #330 (line in Coconut source)
-        return _coconut_tail_call(_sorted(s).index, x)  #330 (line in Coconut source)
-    return _coconut_tail_call(error, "Set.findIndex: element is not in the set")  #330 (line in Coconut source)
+        return _coconut_tail_call_of(_sorted(s).index)(x)  #330 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Set.findIndex: element is not in the set")  #330 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndex)  #326 (line in Coconut source)
@@ -604,7 +604,7 @@ def lookupIndex(x: A, s: T.AbstractSet[A]) -> Maybe[int]:  #333 (line in Coconut
     lookupIndex :: Ord a => a -> Set a -> Maybe Int
     """  #336 (line in Coconut source)
     if x in s:  #337 (line in Coconut source)
-        return _coconut_tail_call(Just, _sorted(s).index(x))  #337 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_sorted(s).index(x))  #337 (line in Coconut source)
     return nothing  #337 (line in Coconut source)
 
 
@@ -720,7 +720,7 @@ def deleteAt(i: int, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #418 (line in Coco
     """
     deleteAt :: Int -> Set a -> Set a
     """  #421 (line in Coconut source)
-    return _coconut_tail_call(delete, elemAt(i, s), s)  #422 (line in Coconut source)
+    return _coconut_tail_call_of(delete)(elemAt(i, s), s)  #422 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteAt)  #418 (line in Coconut source)
@@ -733,7 +733,7 @@ def deleteFindMin(s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[A, T.FrozenSet[
     """  #428 (line in Coconut source)
     if s:  #429 (line in Coconut source)
         return (findMin(s), deleteMin(s))  #429 (line in Coconut source)
-    return _coconut_tail_call(error, "Set.deleteFindMin: can not return the minimal element of an empty set")  #429 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Set.deleteFindMin: can not return the minimal element of an empty set")  #429 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMin)  #425 (line in Coconut source)
@@ -746,7 +746,7 @@ def deleteFindMax(s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[A, T.FrozenSet[
     """  #435 (line in Coconut source)
     if s:  #436 (line in Coconut source)
         return (findMax(s), deleteMax(s))  #436 (line in Coconut source)
-    return _coconut_tail_call(error, "Set.deleteFindMax: can not return the maximal element of an empty set")  #436 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Set.deleteFindMax: can not return the maximal element of an empty set")  #436 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMax)  #432 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x617b9149
+# __coconut_hash__ = 0xb3597d27
 
-# Compiled with Coconut version 3.3.1-post_dev11
+# Compiled with Coconut version 3.3.1-post_dev12
 # This file was compiled from ../../../prelude-source/Control/Monad/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Control.Monad: the Functor and Monad classes and general monadic functions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev11', '39', True)
+_coconut_header_info = ('3.3.1-post_dev12', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -50,7 +50,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -125,7 +125,7 @@ def when(cond: bool, m: T.Any) -> T.Any:  #41 (line in Coconut source)
     """  #44 (line in Coconut source)
     if cond:  #45 (line in Coconut source)
         return m  #45 (line in Coconut source)
-    return _coconut_tail_call(pure, ())  #45 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(())  #45 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(when)  #41 (line in Coconut source)
@@ -137,7 +137,7 @@ def unless(cond: bool, m: T.Any) -> T.Any:  #48 (line in Coconut source)
     unless :: Applicative f => Bool -> f () -> f ()
     """  #51 (line in Coconut source)
     if cond:  #52 (line in Coconut source)
-        return _coconut_tail_call(pure, ())  #52 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(())  #52 (line in Coconut source)
     return m  #52 (line in Coconut source)
 
 
@@ -151,7 +151,7 @@ def forever(m: T.Any) -> T.Any:  #55 (line in Coconut source)
     -- lazy: in IO (or State/Reader), loops in constant stack space until
     --  an exception is raised
     """  #60 (line in Coconut source)
-    return _coconut_tail_call((bind), m, (lambda _: forever(m)))  #61 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(m, (lambda _: forever(m)))  #61 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(forever)  #55 (line in Coconut source)
@@ -162,7 +162,7 @@ def replicateM(n: int, m: T.Any) -> T.Any:  #64 (line in Coconut source)
     """
     replicateM :: Applicative m => Int -> m a -> m [a]
     """  #67 (line in Coconut source)
-    return _coconut_tail_call(sequenceA, [m,] * max(n, 0))  #68 (line in Coconut source)
+    return _coconut_tail_call_of(sequenceA)([m,] * max(n, 0))  #68 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicateM)  #64 (line in Coconut source)
@@ -173,7 +173,7 @@ def replicateM_(n: int, m: T.Any) -> T.Any:  #71 (line in Coconut source)
     """
     replicateM_ :: Applicative m => Int -> m a -> m ()
     """  #74 (line in Coconut source)
-    return _coconut_tail_call(sequence_, [m,] * max(n, 0))  #75 (line in Coconut source)
+    return _coconut_tail_call_of(sequence_)([m,] * max(n, 0))  #75 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicateM_)  #71 (line in Coconut source)
@@ -192,7 +192,7 @@ def filterM(pred: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.
     filterM :: Applicative m => (a -> m Bool) -> [a] -> m [a]
     -- e.g. filterM(const([True, False]), xs) is the powerset of xs
     """  #86 (line in Coconut source)
-    return _coconut_tail_call((_coconut_complex_partial(reduce, {0: lambda acc, x: liftA2(_cons_if(x), pred(x), acc), 2: pure([])}, 3, ())), reversed(tuple(xs)))  #87 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: lambda acc, x: liftA2(_cons_if(x), pred(x), acc), 2: pure([])}, 3, ())))(reversed(tuple(xs)))  #87 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterM)  #82 (line in Coconut source)
@@ -203,7 +203,7 @@ def foldM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], z: T.Any, xs: _
     """
     foldM :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m b
     """  #97 (line in Coconut source)
-    return _coconut_tail_call(foldlM, func, z, xs)  #98 (line in Coconut source)
+    return _coconut_tail_call_of(foldlM)(func, z, xs)  #98 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM)  #94 (line in Coconut source)
@@ -214,7 +214,7 @@ def foldM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], z: T.Any, xs: 
     """
     foldM_ :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m ()
     """  #104 (line in Coconut source)
-    return _coconut_tail_call((fmapConst), (), foldM(func, z, xs))  #105 (line in Coconut source)
+    return _coconut_tail_call_of((fmapConst))((), foldM(func, z, xs))  #105 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM_)  #101 (line in Coconut source)
@@ -225,7 +225,7 @@ def zipWithM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut
     """
     zipWithM :: Applicative m => (a -> b -> m c) -> [a] -> [b] -> m [c]
     """  #111 (line in Coconut source)
-    return _coconut_tail_call(sequenceA, [func(x, y) for x, y in zip(xs, ys)])  #112 (line in Coconut source)
+    return _coconut_tail_call_of(sequenceA)([func(x, y) for x, y in zip(xs, ys)])  #112 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithM)  #108 (line in Coconut source)
@@ -236,7 +236,7 @@ def zipWithM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconu
     """
     zipWithM_ :: Applicative m => (a -> b -> m c) -> [a] -> [b] -> m ()
     """  #118 (line in Coconut source)
-    return _coconut_tail_call(sequence_, [func(x, y) for x, y in zip(xs, ys)])  #119 (line in Coconut source)
+    return _coconut_tail_call_of(sequence_)([func(x, y) for x, y in zip(xs, ys)])  #119 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithM_)  #115 (line in Coconut source)
@@ -257,7 +257,7 @@ def mfilter(pred: _coconut.typing.Callable[[T.Any], bool], m: T.Any) -> T.Any:  
     """
     mfilter :: MonadPlus m => (a -> Bool) -> m a -> m a
     """  #132 (line in Coconut source)
-    return _coconut_tail_call((bind), m, (lambda x: pure(x) if pred(x) else mzero))  #133 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(m, (lambda x: pure(x) if pred(x) else mzero))  #133 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mfilter)  #129 (line in Coconut source)
@@ -268,7 +268,7 @@ def liftM3(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], m1: T.A
     """
     liftM3 :: Monad m => (a1 -> a2 -> a3 -> r) -> m a1 -> m a2 -> m a3 -> m r
     """  #139 (line in Coconut source)
-    return _coconut_tail_call((bind), m1, (lambda x1: (bind)(m2, (lambda x2: (bind)(m3, (lambda x3: pure(func(x1, x2, x3))))))))  #140 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(m1, (lambda x1: (bind)(m2, (lambda x2: (bind)(m3, (lambda x3: pure(func(x1, x2, x3))))))))  #140 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM3)  #136 (line in Coconut source)
@@ -279,7 +279,7 @@ def liftM4(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any, T.Any], T.Any], 
     """
     liftM4 :: Monad m => (a1 -> a2 -> a3 -> a4 -> r) -> m a1 -> m a2 -> m a3 -> m a4 -> m r
     """  #146 (line in Coconut source)
-    return _coconut_tail_call((bind), m1, (lambda x1: liftM3(lambda x2, x3, x4: func(x1, x2, x3, x4), m2, m3, m4)))  #147 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(m1, (lambda x1: liftM3(lambda x2, x3, x4: func(x1, x2, x3, x4), m2, m3, m4)))  #147 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM4)  #143 (line in Coconut source)
@@ -290,7 +290,7 @@ def liftM5(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any, T.Any, T.Any], T
     """
     liftM5 :: Monad m => (a1 -> a2 -> a3 -> a4 -> a5 -> r) -> m a1 -> m a2 -> m a3 -> m a4 -> m a5 -> m r
     """  #160 (line in Coconut source)
-    return _coconut_tail_call((bind), m1, (lambda x1: liftM4(lambda x2, x3, x4, x5: func(x1, x2, x3, x4, x5), m2, m3, m4, m5)))  #161 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(m1, (lambda x1: liftM4(lambda x2, x3, x4, x5: func(x1, x2, x3, x4, x5), m2, m3, m4, m5)))  #161 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM5)  #150 (line in Coconut source)
