@@ -1,0 +1,221 @@
+"""Tests for Data.These (+ Combinators), Data.Semialign, Data.Align, and Data.Crosswalk."""
+
+import itertools
+
+from prelude.base.classes import pure, ap, bind, mappend, \fmap, asTypeOf
+from prelude.base.types import Just, Nothing, nothing, Left, Right
+from prelude.base.foldable import toList, traverse, \sum
+from prelude.base.show import show
+from prelude.base.read import read
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Bifoldable import biList
+from prelude.Data.Bitraversable import bitraverse
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Sequence import Seq
+from prelude.Data.Tree import Node
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.These import (
+    These_,
+    This,
+    That,
+    These,
+    these,
+    fromThese,
+    mergeThese,
+    mergeTheseWith,
+    partitionThese,
+    partitionHereThere,
+    partitionEithersNE,
+    distrThesePair,
+    undistrThesePair,
+    distrPairThese,
+    undistrPairThese,
+)
+from prelude.Data.These.Combinators import (
+    swapThese,
+    assocThese,
+    unassocThese,
+    justThis,
+    justThat,
+    justThese,
+    justHere,
+    justThere,
+    catThis,
+    catThat,
+    catThese,
+    catHere,
+    catThere,
+    isThis,
+    isThese,
+    hasHere,
+    hasThere,
+    mapThis,
+    mapThat,
+    mapThese,
+    mapHere,
+    bitraverseThese,
+)
+from prelude.Data.Align import (
+    nil,
+    align,
+    alignWith,
+    salign,
+    padZip,
+    padZipWith,
+    lpadZip,
+    rpadZip,
+    unalign,
+)
+from prelude.Data.Crosswalk import crosswalk, sequenceL
+
+ts: These_[int, str][] = [This(1), That("a"), These(2, "b")]
+
+
+def test_these_eliminators() -> None:
+    assert [these(str, str.upper, (x, y) => f"{x}{y}", t) for t in ts] == ["1", "A", "2b"]
+    assert [fromThese(0, "", t) for t in ts] == [(1, ""), (0, "a"), (2, "b")]
+    assert mergeThese((+), These(1, 2)) == 3
+    assert mergeThese((+), That(5)) == 5
+    assert mergeTheseWith(len, str.__len__, (+), These("ab", "c")) == 3
+
+
+def test_these_instances() -> None:
+    assert [fmap((.upper()), t) for t in ts] == [This(1), That("A"), These(2, "B")]
+    assert [bimap((.+1), (.upper()), t) for t in ts] == [This(2), That("A"), These(3, "B")]
+    assert [toList(t) for t in ts] == [(), ("a",), ("b",)]
+    assert sum(These(1, 2)) == 2
+    assert [biList(t) for t in ts] == [[1], ["a"], [2, "b"]]
+    assert traverse(x => [x, x * 2], These("w", 1)) == [These("w", 1), These("w", 2)]
+    assert traverse(x => [x], This(1)) `asTypeOf` [] == [This(1)]
+    assert bitraverse(Just, Just, These(1, 2)) == Just(These(1, 2))
+    assert bitraverseThese(x => nothing, Just, These(1, 2)) == Nothing()
+    assert show(These(1, Just(2))) == "These 1 (Just 2)"
+    assert read("These 1 (That 'a')") == These(1, That("a"))
+    assert sorted([These(0, 0), That(0), This(9)]) == [This(9), That(0), These(0, 0)]
+
+
+def test_these_semigroup_and_monad() -> None:
+    # the heres and the theres mappend separately
+    table = [
+        (This([1]), This([2]), This([1, 2])),
+        (This([1]), That("b"), These([1], "b")),
+        (That("a"), This([2]), These([2], "a")),
+        (That("a"), That("b"), That("ab")),
+        (These([1], "a"), These([2], "b"), These([1, 2], "ab")),
+        (These([1], "a"), This([2]), These([1, 2], "a")),
+    ]
+    for x, y, expected in table:
+        assert mappend(x, y) == expected
+    step = x => These([f"saw {x}"], x + 1)
+    assert These(["start"], 1) `bind` step == These(["start", "saw 1"], 2)
+    assert This(["stop"]) `bind` step == This(["stop"])
+    assert That(1) `bind` step == These(["saw 1"], 2)
+    assert These(["a"], (.*10)) `ap` These(["b"], 4) == These(["a", "b"], 40)
+    assert pure(1) `asTypeOf` That(0) == That(1)
+
+
+def test_these_partitions_and_distribution() -> None:
+    assert partitionThese(ts) == ([1], ["a"], [(2, "b")])
+    assert partitionHereThere(iter(ts)) == ([1, 2], ["a", "b"])
+    assert partitionEithersNE([Left(1), Right("a"), Left(2)]) == These(NonEmpty(1, [2]), NonEmpty("a", []))
+    assert partitionEithersNE([Right("a")]) == That(NonEmpty("a", []))
+    for t in [This((1, 2)), That(3), These((1, 2), 3)]:
+        assert undistrThesePair(distrThesePair(t)) == t
+    for pt in [This((1, "c")), That((2, "c")), These((1, "c"), (2, "c"))]:
+        assert distrPairThese(undistrPairThese(pt)) == pt
+    assert undistrThesePair((This(1), These(2, "c"))) == These((1, 2), "c")
+    assert undistrThesePair((These(1, "a"), That("b"))) == That("a")
+
+
+def test_these_combinators() -> None:
+    assert [justThis(t) for t in ts] == [Just(1), nothing, nothing]
+    assert [justThat(t) for t in ts] == [nothing, Just("a"), nothing]
+    assert [justThese(t) for t in ts] == [nothing, nothing, Just((2, "b"))]
+    assert [justHere(t) for t in ts] == [Just(1), nothing, Just(2)]
+    assert [justThere(t) for t in ts] == [nothing, Just("a"), Just("b")]
+    assert (list(catThis(ts)), list(catThat(ts)), list(catThese(ts))) == ([1], ["a"], [(2, "b")])
+    assert (list(catHere(ts)), list(catThere(ts))) == ([1, 2], ["a", "b"])
+    assert [(isThis(t), isThese(t), hasHere(t), hasThere(t)) for t in ts] == [
+        (True, False, True, False),
+        (False, False, False, True),
+        (False, True, True, True),
+    ]
+    assert [swapThese(t) for t in ts] == [That(1), This("a"), These("b", 2)]
+    assert [mapThis((.+1), t) for t in ts] == [This(2), That("a"), These(2, "b")]
+    assert [mapThat((.upper()), t) for t in ts] == [This(1), That("A"), These(2, "b")]
+    assert mapThese((def ((x, y)) => (x * 2, y * 2)), These(2, "b")) == These(4, "bb")
+    assert mapHere(str, These(1, 2)) == These("1", 2)
+    nested = [
+        This(This(1)),
+        This(That(2)),
+        This(These(1, 2)),
+        That(3),
+        These(This(1), 3),
+        These(That(2), 3),
+        These(These(1, 2), 3),
+    ]
+    for t in nested:
+        assert unassocThese(assocThese(t)) == t
+
+
+def test_align_lists() -> None:
+    assert align([1, 2, 3], "ab") == [These(1, "a"), These(2, "b"), This(3)]
+    assert align((1,), (2, 3)) == (These(1, 2), That(3))
+    assert align("ab", "c") == [These("a", "c"), This("b")]
+    assert salign([[1], [2]], [[3]]) == [[1, 3], [2]]
+    assert padZip([1, 2], [3]) == [(Just(1), Just(3)), (Just(2), nothing)]
+    assert padZipWith((x, y) => (x, y), [], [1]) == [(nothing, Just(1))]
+    assert list(lpadZip([1], [3, 4])) == [(Just(1), 3), (nothing, 4)]
+    assert list(rpadZip([1, 2], [3])) == [(1, Just(3)), (2, nothing)]
+    # iterators are aligned lazily, even infinite ones
+    assert align(itertools.count(), [10, 11])$[:3] |> list == [These(0, 10), These(1, 11), This(2)]
+    # laws on small lists: aligning with itself is pairing, and the here and
+    #  there values come back out
+    for n, m in itertools.product(range(4), repeat=2):
+        xs, ys = list(range(n)), list(range(10, 10 + m))
+        assert align(xs, xs) == [These(x, x) for x in xs]
+        assert partitionHereThere(align(xs, ys)) == (xs, ys)
+        assert align(ys, xs) == [swapThese(t) for t in align(xs, ys)]
+
+
+def test_align_other_instances() -> None:
+    assert align(Just(1), nothing) == Just(This(1))
+    assert align(nothing, nothing) == nothing
+    assert align(Just(1), Just(2)) == Just(These(1, 2))
+    assert align({1: "a", 2: "b"}, {2: "c", 3: "d"}) == {1: This("a"), 2: These("b", "c"), 3: That("d")}
+    assert salign({1: [1]}, {1: [2], 2: [3]}) == {1: [1, 2], 2: [3]}
+    assert align(NonEmpty(1, [2]), NonEmpty(3, [])) == NonEmpty(These(1, 3), [This(2)])
+    assert align(Seq(1), Seq(2, 3)) == Seq(These(1, 2), That(3))
+    assert align(Identity(1), Identity(2)) == Identity(These(1, 2))
+    aligned: Node[These_[int, int]] = Node(
+        These(1, 5),
+        [Node(These(2, 6), [Node(That(7), [])]), Node(This(3), [Node(This(4), [])])],
+    )
+    assert align(Node(1, [Node(2, []), Node(3, [Node(4, [])])]), Node(5, [Node(6, [Node(7, [])])])) == aligned
+    assert align((.+1), (.*2))(5) == These(6, 10)
+    assert alignWith(mergeThese$((+)), [1, 2], [10]) == [11, 2]
+
+
+def test_unalign_and_nil() -> None:
+    assert unalign(align({1: "a"}, {1: "b", 2: "c"})) == ({1: "a"}, {1: "b", 2: "c"})
+    assert unalign(Just(These(1, 2))) == (Just(1), Just(2))
+    assert unalign(Just(That(2))) == (nothing, Just(2))
+    assert unalign(nothing) == (nothing, nothing)
+    assert align(nil, [1, 2]) == [That(1), That(2)]
+    assert align(Just(1), nil) == Just(This(1))
+    assert align({1: 2}, nil) == {1: This(2)}
+    assert align(nil, "ab") == [That("a"), That("b")]
+
+
+def test_crosswalk() -> None:
+    assert crosswalk(n => list(range(n)), [1, 3, 2]) == [[0, 0, 0], [1, 1], [2]]
+    assert sequenceL([[1, 2], [3]]) == [[1, 3], [2]]
+    assert crosswalk(c => [c, c.upper()], "ab") == ["ab", "AB"]
+    assert sequenceL(x for x in [[1], [2, 3]]) == [[1, 2], [3]]
+    assert crosswalk(x => Just(x) if x > 0 else nothing, [1, 2]) == Just([1, 2])
+    # with a Maybe, crosswalk keeps every Just (traverse would need all of them)
+    assert crosswalk(x => Just(x) if x > 0 else nothing, [1, -1, 2]) == Just([1, 2])
+    assert sequenceL(These(1, [2, 3])) == [These(1, 2), These(1, 3)]
+    assert sequenceL(Just({1: "a"})) == {1: Just("a")}
+    assert crosswalk(x => [x], []) `asTypeOf` [] == []
+    assert sequenceL(This(1)) `asTypeOf` nothing == nothing

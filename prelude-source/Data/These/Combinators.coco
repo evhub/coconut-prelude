@@ -1,0 +1,252 @@
+"""
+Data.These.Combinators: predicates, projections, and rearrangements of
+Data.These's These_ (the these package).
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, Nothing
+from prelude.Data.Maybe import mapMaybe
+from prelude.Data.These import These_, This, That, These, justHere, justThere  # NOQA (re-exported)
+from prelude.Data.Bifunctor import bimap, first, second
+from prelude.Data.Bitraversable import bitraverse
+
+
+def bimapThese[A, B, C, D](f: A -> C, g: B -> D, t: These_[A, B]) -> These_[C, D] =
+    """
+    bimapThese :: (a -> c) -> (b -> d) -> These a b -> These c d
+    """
+    bimap(f, g, t)
+
+
+def mapHere[A, C](f: A -> C, t: These_[A, T.Any]) -> These_[C, T.Any] =
+    """
+    mapHere :: (a -> c) -> These a b -> These c b
+    """
+    first(f, t)
+
+
+def mapThere[B, D](g: B -> D, t: These_[T.Any, B]) -> These_[T.Any, D] =
+    """
+    mapThere :: (b -> d) -> These a b -> These a d
+    """
+    second(g, t)
+
+
+def bitraverseThese(f: T.Any -> T.Any, g: T.Any -> T.Any, t: These_[T.Any, T.Any]) -> T.Any =
+    """
+    bitraverseThese :: Applicative f => (a -> f c) -> (b -> f d) -> These a b -> f (These c d)
+    """
+    bitraverse(f, g, t)
+
+
+case def swapThese[A, B]:
+    """
+    swapThese :: These a b -> These b a
+    """
+    type(t: These_[A, B]) -> These_[B, A]
+    case(This(x)) = That(x)
+    case(That(y)) = This(y)
+    case(These(x, y)) = These(y, x)
+
+
+case def assocThese:
+    """
+    assocThese :: These (These a b) c -> These a (These b c)
+    """
+    type(t: These_[These_[T.Any, T.Any], T.Any]) -> These_[T.Any, These_[T.Any, T.Any]]
+    case(This(This(a))) = This(a)
+    case(This(That(b))) = That(This(b))
+    case(This(These(a, b))) = These(a, This(b))
+    case(That(c)) = That(That(c))
+    case(These(This(a), c)) = These(a, That(c))
+    case(These(That(b), c)) = That(These(b, c))
+    case(These(These(a, b), c)) = These(a, These(b, c))
+
+
+case def unassocThese:
+    """
+    unassocThese :: These a (These b c) -> These (These a b) c
+    """
+    type(t: These_[T.Any, These_[T.Any, T.Any]]) -> These_[These_[T.Any, T.Any], T.Any]
+    case(This(a)) = This(This(a))
+    case(That(This(b))) = This(That(b))
+    case(That(That(c))) = That(c)
+    case(That(These(b, c))) = These(That(b), c)
+    case(These(a, This(b))) = This(These(a, b))
+    case(These(a, That(c))) = These(This(a), c)
+    case(These(a, These(b, c))) = These(These(a, b), c)
+
+
+# Projections:
+
+
+case def justThis[A]:
+    """
+    justThis :: These a b -> Maybe a
+    -- the value of a This (and Nothing for a These)
+    """
+    type(t: These_[A, T.Any]) -> Maybe[A]
+    case(This(x)) = Just(x)
+    case(_) = Nothing()
+
+
+case def justThat[B]:
+    """
+    justThat :: These a b -> Maybe b
+    -- the value of a That (and Nothing for a These)
+    """
+    type(t: These_[T.Any, B]) -> Maybe[B]
+    case(That(y)) = Just(y)
+    case(_) = Nothing()
+
+
+case def justThese[A, B]:
+    """
+    justThese :: These a b -> Maybe (a, b)
+    """
+    type(t: These_[A, B]) -> Maybe[(A; B)]
+    case(These(x, y)) = Just((x, y))
+    case(_) = Nothing()
+
+
+# The cat functions are lazy.
+
+
+def catThis[A](ts: These_[A, T.Any]$[]) -> T.Iterator[A] =
+    """
+    catThis :: [These a b] -> [a]
+    """
+    mapMaybe(justThis, ts)
+
+
+def catThat[B](ts: These_[T.Any, B]$[]) -> T.Iterator[B] =
+    """
+    catThat :: [These a b] -> [b]
+    """
+    mapMaybe(justThat, ts)
+
+
+def catThese[A, B](ts: These_[A, B]$[]) -> T.Iterator[(A; B)] =
+    """
+    catThese :: [These a b] -> [(a, b)]
+    """
+    mapMaybe(justThese, ts)
+
+
+def catHere[A](ts: These_[A, T.Any]$[]) -> T.Iterator[A] =
+    """
+    catHere :: [These a b] -> [a]
+    -- the values of the Thises and the first values of the Theses
+    """
+    mapMaybe(justHere, ts)
+
+
+def catThere[B](ts: These_[T.Any, B]$[]) -> T.Iterator[B] =
+    """
+    catThere :: [These a b] -> [b]
+    -- the values of the Thats and the second values of the Theses
+    """
+    mapMaybe(justThere, ts)
+
+
+# Predicates:
+
+
+def isThis(t: These_[T.Any, T.Any]) -> bool =
+    """
+    isThis :: These a b -> Bool
+    """
+    t `isinstance` This
+
+
+def isThat(t: These_[T.Any, T.Any]) -> bool =
+    """
+    isThat :: These a b -> Bool
+    """
+    t `isinstance` That
+
+
+def isThese(t: These_[T.Any, T.Any]) -> bool =
+    """
+    isThese :: These a b -> Bool
+    """
+    t `isinstance` These
+
+
+def hasHere(t: These_[T.Any, T.Any]) -> bool =
+    """
+    hasHere :: These a b -> Bool
+    -- whether t is a This or a These
+    """
+    not t `isinstance` That
+
+
+def hasThere(t: These_[T.Any, T.Any]) -> bool =
+    """
+    hasThere :: These a b -> Bool
+    -- whether t is a That or a These
+    """
+    not t `isinstance` This
+
+
+# Maps that keep the constructor:
+
+
+case def mapThis[A]:
+    """
+    mapThis :: (a -> a) -> These a b -> These a b
+    -- applies func to the value of a This, and leaves the others alone
+    """
+    type(func: A -> A, t: These_[A, T.Any]) -> These_[A, T.Any]
+    case(func, This(x)) = This(func(x))
+    case(_, t) = t
+
+
+case def mapThat[B]:
+    """
+    mapThat :: (b -> b) -> These a b -> These a b
+    -- applies func to the value of a That, and leaves the others alone
+    """
+    type(func: B -> B, t: These_[T.Any, B]) -> These_[T.Any, B]
+    case(func, That(y)) = That(func(y))
+    case(_, t) = t
+
+
+case def mapThese[A, B]:
+    """
+    mapThese :: ((a, b) -> (a, b)) -> These a b -> These a b
+    -- applies func to the pair in a These, and leaves the others alone
+    """
+    type(func: (A; B) -> (A; B), t: These_[A, B]) -> These_[A, B]
+    case(func, These(x, y)) = These(*func((x, y)))
+    case(_, t) = t
+
+
+__all__ = [
+    "bimapThese",
+    "mapHere",
+    "mapThere",
+    "bitraverseThese",
+    "swapThese",
+    "assocThese",
+    "unassocThese",
+    "justThis",
+    "justThat",
+    "justThese",
+    "justHere",
+    "justThere",
+    "catThis",
+    "catThat",
+    "catThese",
+    "catHere",
+    "catThere",
+    "isThis",
+    "isThat",
+    "isThese",
+    "hasHere",
+    "hasThere",
+    "mapThis",
+    "mapThat",
+    "mapThese",
+]

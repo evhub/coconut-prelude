@@ -41,6 +41,8 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | stm's `TChan` (a linked list of `TVar`s) | a `union` of `_TNil`/`_TCons` nodes held in `TVar`s, read with `case def`s on the node | `Control.Concurrent.STM.TChan` |
 | `duplicate` for `Tree` (each node labelled with its subtree) | `foldTree`, rebuilding each subtree from its children's labels, so it's stack-safe | `Data.Tree`, `Control.Comonad` |
 | `Data.Time`'s `Day` (with no year limits) | a `data` type holding the Modified Julian Day, with the time package's calendar arithmetic in `where:` clauses; month lookup is `(0,) :: scan((+), month_lengths)` then `takewhile` | `Data.Time.Calendar` |
+| `align` on lists (zipping, keeping the leftovers) | Coconut's `zip_longest` with a private sentinel as the `fillvalue`, then `starmap`, so it's lazy (and iterable again) on iterables and infinite lists | `Data.Semialign` |
+| `These`'s Semigroup (nine cases) | the here and the there values mappended separately as `Maybe`s, then put back together by a `case def` | `Data.These` |
 | `formatTime`'s specifiers | a table from each letter to a lambda giving a `data` value (`_Num`, `_Text`, or `_Sub` for formats like `%T`), which a `case def` renders with the padding modifier | `Data.Time.Format` |
 | QuickCheck's test loop and shrinking | `iterate` over the run's state, then `dropwhile`; shrinking walks a rose tree with lazy children (`::` chains the shrinks of each argument) by `iterate`, `takewhile`, and iterator slicing (`$[:maxShrinks]`) | `Test.QuickCheck` |
 | `\_ _ -> x` | `const(x)`, which ignores any number of arguments | `Test.QuickCheck` |

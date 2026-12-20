@@ -1,0 +1,57 @@
+"""
+Data.Crosswalk: traverse for Align instead of Applicative (the semialign
+package). Where traverse zips its results together, crosswalk aligns them,
+so nothing is cut off when one result is shorter than another:
+
+    crosswalk(n => range(n), [1, 3, 2]) == [[0, 0, 0], [1, 1], [2]]
+    sequenceL([[1, 2], [3]]) == [[1, 3], [2]]
+
+Instances: lists (and other iterables), Maybe, These, Identity, and any type
+with a __crosswalk__(self, func) method.
+"""
+
+import typing as T
+from collections.abc import Sequence as _Sequence
+
+from prelude.base.classes import \fmap, rebuild
+from prelude.base.types import Just, Nothing
+from prelude.base.foldable import foldr
+from prelude.Data.These import This, That, These, these
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Align import nil, alignWith
+
+
+#: these(x => [x], ident, (x, rest) => [x] + rest): prepends a here to a there
+_cons: T.Any -> T.List[T.Any] = these$(x => [x], ident, (x, rest) => [x, *rest])
+
+
+case def crosswalk:
+    """
+    crosswalk :: (Crosswalk t, Align f) => (a -> f b) -> t a -> f (t b)
+    """
+    type(func: T.Any -> T.Any, xs: T.Any) -> T.Any
+    case(func, xs if xs `hasattr` "__crosswalk__") = xs.__crosswalk__(func)
+    case(_, Nothing()) = nil
+    case(func, Just(x)) = fmap(Just, func(x))
+    case(_, This(_)) = nil
+    case(func, That(y)) = fmap(That, func(y))
+    case(func, These(x, y)) = fmap(These$(x), func(y))
+    case(func, Identity(x)) = fmap(Identity, func(x))
+    # foldr (alignWith cons . func) nil, with each list rebuilt like xs (so
+    #  strs stay strs, and other iterables become lists)
+    case(func, xs) =
+        example = xs if xs `isinstance` _Sequence else []
+        fmap(rebuild$(example), foldr((x, acc) => alignWith(_cons, func(x), acc), nil, xs))
+
+
+def sequenceL(xs: T.Any) -> T.Any =
+    """
+    sequenceL :: (Crosswalk t, Align f) => t (f a) -> f (t a)
+    """
+    crosswalk(ident, xs)
+
+
+__all__ = [
+    "crosswalk",
+    "sequenceL",
+]

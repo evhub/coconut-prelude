@@ -1,0 +1,190 @@
+"""
+Data.Semialign: zipping that keeps the leftovers (the semialign package).
+align pairs up two structures into one of Data.These's Theses, with a This or
+a That wherever only one of them has a value:
+
+    align([1, 2, 3], "ab") == [These(1, "a"), These(2, "b"), This(3)]
+    align(fd{1: "a", 2: "b"}, fd{2: "c"}) == fd{1: This("a"), 2: These("b", "c")}
+    salign([[1], [2]], [[3]]) == [[1, 3], [2]]
+
+Instances: lists, tuples, strs, and other iterables (lazily, by
+zip_longest), Maybe, Mappings (Data.Map), NonEmpty, Seq, Tree, Identity,
+functions, and any type with an __align__(self, func, other) method (which
+does alignWith). unalign works on Maybes, Mappings, and types with an
+__unalign__ method; for lists, use Data.These's partitionHereThere.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping, Sequence as _Sequence
+
+from prelude.base.classes import (
+    \fmap,
+    mappend,
+    asTypeOf,
+    Polymorphic,
+    _is_function,
+    _is_plain_tuple,
+    _iterable_like,
+    rebuild,
+)
+from prelude.base.types import Maybe, Just, Nothing
+from prelude.Data.These import These_, This, That, These, these, mergeThese, justHere, justThere, _from_parts
+from prelude.Data.Map import _sorted_dict, lookup as _lookup
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Sequence import Seq
+from prelude.Data.Tree import Node
+from prelude.Data.Functor.Identity import Identity
+
+
+#: what zip_longest fills a shorter iterable with
+_missing: T.Any = object()
+
+
+def _present(x: T.Any) -> Maybe[T.Any] =
+    Nothing() if x is _missing else Just(x)
+
+
+def _align_items(func: These_[T.Any, T.Any] -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.Any$[] =
+    """alignWith on iterables, lazily (and iterable again when xs and ys are)."""
+    zip_longest(xs, ys, fillvalue=_missing) |> starmap$((x, y) => func(_from_parts(_present(x), _present(y))))
+
+
+def _is_list_like(x: T.Any) -> bool =
+    """Whether x is a Haskell list: an iterable that isn't a data type or a Mapping."""
+    x `_iterable_like` and not x `isinstance` _Mapping and (_is_plain_tuple(x) or not x `isinstance` tuple)
+
+
+case def alignWith:
+    """
+    alignWith :: Semialign f => (These a b -> c) -> f a -> f b -> f c
+    -- align, then fmap func
+    """
+    type(func: These_[T.Any, T.Any] -> T.Any, xs: T.Any, ys: T.Any) -> T.Any
+    case(_, xs `isinstance` Polymorphic, ys `isinstance` Polymorphic) = xs
+    case(func, xs `isinstance` Polymorphic, ys) = alignWith(func, xs `asTypeOf` ys, ys)
+    case(func, xs, ys `isinstance` Polymorphic) = alignWith(func, xs, ys `asTypeOf` xs)
+    case(func, xs, ys if xs `hasattr` "__align__") = xs.__align__(func, ys)
+    case(_, Nothing(), Nothing()) = Nothing()
+    case(func, (Just(_) | Nothing()) as m, (Just(_) | Nothing()) as n) = Just(func(_from_parts(m, n)))
+    case(func, NonEmpty(x, xs), NonEmpty(y, ys)) = NonEmpty(func(These(x, y)), list(_align_items(func, xs, ys)))
+    case(func, xs `isinstance` Seq, ys `isinstance` Seq) = Seq(*_align_items(func, xs, ys))
+    case(func, Identity(x), Identity(y)) = Identity(func(These(x, y)))
+    # the subtrees on only one side are mapped whole
+    case(func, Node(x, xs), Node(y, ys)) = Node(
+        func(These(x, y)),
+        alignWith(these$(fmap$(func .. This), fmap$(func .. That), alignWith$(func)), xs, ys),
+    )
+    case(func, xs `isinstance` _Mapping, ys `isinstance` _Mapping) =
+        _sorted_dict((k, func(_from_parts(_lookup(k, xs), _lookup(k, ys)))) for k in set(xs) | set(ys))
+    case(func, xs `_is_list_like`, ys `_is_list_like` if xs `isinstance` _Sequence) = rebuild(
+        xs, _align_items(func, xs, ys)
+    )
+    case(func, xs `_is_list_like`, ys `_is_list_like`) = _align_items(func, xs, ys)
+    case(func, xs `_is_function`, ys `_is_function`) = arg => func(These(xs(arg), ys(arg)))
+    case(_, xs, ys):
+        raise TypeError(f"can't align a {type(xs).__name__} with a {type(ys).__name__} (no Semialign instance)")
+
+
+def align(xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    align :: Semialign f => f a -> f b -> f (These a b)
+    -- a These for every position in either: These(x, y) where both have a
+    --  value, This(x) where only xs does, and That(y) where only ys does
+    """
+    alignWith(ident, xs, ys)
+
+
+def salign(xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    salign :: (Semialign f, Semigroup a) => f a -> f a -> f a
+    -- align, mappending the values where both have one
+    """
+    alignWith(mergeThese$(mappend), xs, ys)
+
+
+def padZipWith(func: (Maybe[T.Any], Maybe[T.Any]) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    padZipWith :: Semialign f => (Maybe a -> Maybe b -> c) -> f a -> f b -> f c
+    -- zipWith, with Nothing for a missing value (func takes two arguments)
+    """
+    alignWith(t => func(justHere(t), justThere(t)), xs, ys)
+
+
+def padZip(xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    padZip :: Semialign f => f a -> f b -> f (Maybe a, Maybe b)
+    """
+    padZipWith((x, y) => (x, y), xs, ys)
+
+
+def lpadZipWith(func: (Maybe[T.Any], T.Any) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.Any$[] =
+    """
+    lpadZipWith :: (Maybe a -> b -> c) -> [a] -> [b] -> [c]
+    -- one result per element of ys, with Nothing once xs runs out (lazy)
+    """
+    (
+        _align_items(ident, xs, ys)
+        |> filter$(t => not t `isinstance` This)
+        |> map$(t => func(justHere(t), t.y))
+    )
+
+
+def lpadZip(xs: T.Any$[], ys: T.Any$[]) -> (Maybe[T.Any]; T.Any)$[] =
+    """
+    lpadZip :: [a] -> [b] -> [(Maybe a, b)]
+    """
+    lpadZipWith((x, y) => (x, y), xs, ys)
+
+
+def rpadZipWith(func: (T.Any, Maybe[T.Any]) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.Any$[] =
+    """
+    rpadZipWith :: (a -> Maybe b -> c) -> [a] -> [b] -> [c]
+    -- one result per element of xs, with Nothing once ys runs out (lazy)
+    """
+    lpadZipWith((y, x) => func(x, y), ys, xs)
+
+
+def rpadZip(xs: T.Any$[], ys: T.Any$[]) -> (T.Any; Maybe[T.Any])$[] =
+    """
+    rpadZip :: [a] -> [b] -> [(a, Maybe b)]
+    """
+    rpadZipWith((x, y) => (x, y), xs, ys)
+
+
+case def unalign:
+    """
+    unalign :: Unalign f => f (These a b) -> (f a, f b)
+    -- the here values and the there values, each where it was
+    """
+    type(ts: T.Any) -> (T.Any; T.Any)
+    case(ts if ts `hasattr` "__unalign__") = ts.__unalign__()
+    case(Nothing()) = (Nothing(), Nothing())
+    case(Just(t)) = (justHere(t), justThere(t))
+    case(ts `isinstance` _Mapping) = (
+        fd{k: t.x for k, t in ts.items() if not t `isinstance` That},
+        fd{k: t.y for k, t in ts.items() if not t `isinstance` This},
+    )
+    case(ts):
+        raise TypeError(f"can't unalign a {type(ts).__name__} (no Unalign instance)")
+
+
+def unalignWith(func: T.Any -> These_[T.Any, T.Any], xs: T.Any) -> (T.Any; T.Any) =
+    """
+    unalignWith :: Unalign f => (c -> These a b) -> f c -> (f a, f b)
+    """
+    unalign(fmap(func, xs))
+
+
+__all__ = [
+    "align",
+    "alignWith",
+    "salign",
+    "padZip",
+    "padZipWith",
+    "lpadZip",
+    "lpadZipWith",
+    "rpadZip",
+    "rpadZipWith",
+    "unalign",
+    "unalignWith",
+]

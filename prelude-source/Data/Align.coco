@@ -1,0 +1,74 @@
+"""
+Data.Align: Data.Semialign plus nil, the identity of align (the semialign
+package). nil is a placeholder, like mempty, that becomes [], Nothing, or an
+empty Map once it meets a value of that type:
+
+    align(nil, [1, 2]) == [That(1), That(2)]
+
+Types can define a static __nil__ method to say what their nil is.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping
+
+from prelude.base.classes import Polymorphic, rebuild
+from prelude.base.types import Just, Nothing
+from prelude.Data.Semialign import (
+    align,
+    alignWith,
+    salign,
+    padZip,
+    padZipWith,
+    lpadZip,
+    lpadZipWith,
+    rpadZip,
+    rpadZipWith,
+    unalign,
+    unalignWith,
+)  # NOQA (re-exported)
+from prelude.Data.Semialign import _is_list_like
+
+
+case def _nil_as:
+    """Implementation of nil at the type of example."""
+    type(example: T.Any) -> T.Any
+    case(example if example `hasattr` "__nil__") = example.__nil__()
+    case(Just(_) | Nothing()) = Nothing()
+    case(example `isinstance` _Mapping) = fd{}
+    case(example `_is_list_like`) = rebuild(example, ())
+    case(example):
+        raise TypeError(f"{type(example).__name__} has no nil (no Align instance)")
+
+
+data Nil() from Polymorphic:
+    """
+    nil before it knows what Align it's in; resolved using the __nil__
+    method (see asTypeOf)
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any =
+        _nil_as(example)
+
+    def __fmap__(self, func: T.Any) -> T.Any = self
+
+    def __repr__(self) -> str = "nil"
+
+
+#: nil :: Align f => f a
+nil: T.Any = Nil()
+
+
+__all__ = [
+    "nil",
+    "align",
+    "alignWith",
+    "salign",
+    "padZip",
+    "padZipWith",
+    "lpadZip",
+    "lpadZipWith",
+    "rpadZip",
+    "rpadZipWith",
+    "unalign",
+    "unalignWith",
+]

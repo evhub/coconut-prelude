@@ -1,0 +1,244 @@
+"""
+Data.These: an inclusive or, which holds a value of one type, of the
+other, or of both (the these package):
+
+    This(1), That("a"), These(1, "a")
+
+The union is These_, since a union's variants are bound beside it and one
+of them is These. It's a Functor, Foldable, and Traversable over the "there"
+(second) value; a Bifunctor, Bifoldable, and Bitraversable over both; a
+Semigroup when both of its types are; and a Monad (with pure = That) when
+its first type is a Semigroup, which collects the "here" values as it goes:
+
+    These(["warning"], 1) >>= (x => These(["another"], x + 1))
+        == These(["warning", "another"], 2)
+
+Data.These.Combinators has the predicates and projections, and
+Data.Semialign aligns two structures into one of Theses.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, mappend, liftA2, alt
+from prelude.base.types import Maybe, Just, Nothing, Left, Right
+from prelude.util import deriving
+from prelude.Data.Either import partitionEithers
+from prelude.Data.List.NonEmpty import nonEmpty
+
+
+union These_[A, B]:
+    """
+    data These a b = This a | That b | These a b
+        deriving (Eq, Ord, Show, Read)
+    -- the type is These_ (a union's variants are bound beside it, and
+    --  one of them is These); the "here" value is .x, the "there" one .y
+    """
+    data This(x: A)
+    data That(y: B)
+    data These(x: A, y: B)
+
+    with:
+        @staticmethod
+        def __pure__(y: T.Any) -> These_[T.Any, T.Any] = That(y)
+
+        def __fmap__(self, func: T.Any -> T.Any) -> These_[T.Any, T.Any] = match self:
+            case This(_) = self
+            case That(y) = That(func(y))
+            case These(x, y) = These(x, func(y))
+
+        def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> These_[T.Any, T.Any] = match self:
+            case This(x) = This(f(x))
+            case That(y) = That(g(y))
+            case These(x, y) = These(f(x), g(y))
+
+        def __bind__(self, func: T.Any -> T.Any) -> T.Any = match self:
+            case This(_) = self
+            case That(y) = func(y)
+            # This(x) <> r mappends the heres and keeps r's there
+            case These(x, y) = mappend(This(x), func(y))
+
+        def __mappend__(self, other: T.Any) -> T.Any =
+            # the heres and the theres combine separately, as Maybes
+            _from_parts(mappend(justHere(self), justHere(other)), mappend(justThere(self), justThere(other)))
+
+        def __toList__(self) -> T.Tuple[T.Any, ...] = match self:
+            case This(_) = ()
+            case That(y) = (y,)
+            case These(_, y) = (y,)
+
+        def __traverse__(self, func: T.Any -> T.Any) -> T.Any = match self:
+            case This(_) = pure(self)
+            case That(y) = fmap(That, func(y))
+            case These(x, y) = fmap(These$(x), func(y))
+
+        def __bitoList__(self) -> T.Tuple[T.Any, ...] = match self:
+            case This(x) = (Left(x),)
+            case That(y) = (Right(y),)
+            case These(x, y) = (Left(x), Right(y))
+
+        def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any = match self:
+            case This(x) = fmap(This, f(x))
+            case That(y) = fmap(That, g(y))
+            case These(x, y) = liftA2(These, f(x), g(y))
+
+
+deriving("Ord", "Read")(These_)
+
+
+case def justHere[A]:
+    """
+    justHere :: These a b -> Maybe a
+    -- the here value of a This or a These (from Data.These.Combinators)
+    """
+    type(t: These_[A, T.Any]) -> Maybe[A]
+    case(This(x)) = Just(x)
+    case(That(_)) = Nothing()
+    case(These(x, _)) = Just(x)
+
+
+case def justThere[B]:
+    """
+    justThere :: These a b -> Maybe b
+    -- the there value of a That or a These (from Data.These.Combinators)
+    """
+    type(t: These_[T.Any, B]) -> Maybe[B]
+    case(This(_)) = Nothing()
+    case(That(y)) = Just(y)
+    case(These(_, y)) = Just(y)
+
+
+case def _from_parts:
+    """The These with here and there values from two Maybes, not both Nothing."""
+    type(here: Maybe[T.Any], there: Maybe[T.Any]) -> T.Any
+    case(Just(x), Nothing()) = This(x)
+    case(Nothing(), Just(y)) = That(y)
+    case(Just(x), Just(y)) = These(x, y)
+    case(Nothing(), Nothing()):
+        raise ValueError("a These needs a here value, a there value, or both")
+
+
+case def these[A, B, C]:
+    """
+    these :: (a -> c) -> (b -> c) -> (a -> b -> c) -> These a b -> c
+    -- on_these takes two arguments
+    """
+    type(on_this: A -> C, on_that: B -> C, on_these: (A, B) -> C, t: These_[A, B]) -> C
+    case(on_this, _, _, This(x)) = on_this(x)
+    case(_, on_that, _, That(y)) = on_that(y)
+    case(_, _, on_these, These(x, y)) = on_these(x, y)
+
+
+def fromThese[A, B](default_x: A, default_y: B, t: These_[A, B]) -> (A; B) =
+    """
+    fromThese :: a -> b -> These a b -> (a, b)
+    -- the pair of t's values, with the defaults for any that are missing
+    """
+    these((x => (x, default_y)), (y => (default_x, y)), (x, y) => (x, y), t)
+
+
+def mergeTheseWith[A, B, C](f: A -> C, g: B -> C, combine: (C, C) -> C, t: These_[A, B]) -> C =
+    """
+    mergeTheseWith :: (a -> c) -> (b -> c) -> (c -> c -> c) -> These a b -> c
+    """
+    these(f, g, (x, y) => combine(f(x), g(y)), t)
+
+
+def mergeThese[A](combine: (A, A) -> A, t: These_[A, A]) -> A =
+    """
+    mergeThese :: (a -> a -> a) -> These a a -> a
+    -- the value, or both values combined
+    """
+    mergeTheseWith(ident, ident, combine, t)
+
+
+def partitionThese[A, B](ts: These_[A, B]$[]) -> (list[A]; list[B]; list[(A; B)]) =
+    """
+    partitionThese :: [These a b] -> ([a], [b], [(a, b)])
+    -- the This values, the That values, and the These pairs
+    """
+    (
+        [t.x for t in items if t `isinstance` This],
+        [t.y for t in items if t `isinstance` That],
+        [(t.x, t.y) for t in items if t `isinstance` These],
+    ) where:
+        items = tuple(ts)
+
+
+def partitionHereThere[A, B](ts: These_[A, B]$[]) -> (list[A]; list[B]) =
+    """
+    partitionHereThere :: [These a b] -> ([a], [b])
+    -- every here value, and every there value
+    """
+    (
+        [t.x for t in items if not t `isinstance` That],
+        [t.y for t in items if not t `isinstance` This],
+    ) where:
+        items = tuple(ts)
+
+
+def partitionEithersNE(es: T.Any$[]) -> These_[T.Any, T.Any] =
+    """
+    partitionEithersNE :: NonEmpty (Either a b) -> These (NonEmpty a) (NonEmpty b)
+    -- the Lefts, the Rights, or both, as NonEmpty lists
+    """
+    _from_parts(nonEmpty(lefts), nonEmpty(rights)) where:
+        lefts, rights = partitionEithers(es)
+
+
+case def distrThesePair:
+    """
+    distrThesePair :: These (a, b) c -> (These a c, These b c)
+    """
+    type(t: These_[T.Any, T.Any]) -> (These_[T.Any, T.Any]; These_[T.Any, T.Any])
+    case(This((a, b))) = (This(a), This(b))
+    case(That(c)) = (That(c), That(c))
+    case(These((a, b), c)) = (These(a, c), These(b, c))
+
+
+def undistrThesePair(pair: (These_[T.Any, T.Any]; These_[T.Any, T.Any])) -> These_[T.Any, T.Any] =
+    """
+    undistrThesePair :: (These a c, These b c) -> These (a, b) c
+    -- a pair of heres when both have one, and the first there there is
+    """
+    _from_parts(
+        liftA2((a, b) => (a, b), justHere(first), justHere(second)),
+        justThere(first) `alt` justThere(second),
+    ) where:
+        first, second = pair
+
+
+def distrPairThese(pair: (These_[T.Any, T.Any]; T.Any)) -> These_[T.Any, T.Any] =
+    """
+    distrPairThese :: (These a b, c) -> These (a, c) (b, c)
+    """
+    t.__bimap__(a => (a, c), b => (b, c)) where:
+        t, c = pair
+
+
+case def undistrPairThese:
+    """
+    undistrPairThese :: These (a, c) (b, c) -> (These a b, c)
+    """
+    type(t: These_[T.Any, T.Any]) -> (These_[T.Any, T.Any]; T.Any)
+    case(This((a, c))) = (This(a), c)
+    case(That((b, c))) = (That(b), c)
+    case(These((a, c), (b, _))) = (These(a, b), c)
+
+
+__all__ = [
+    "These_",
+    "This",
+    "That",
+    "These",
+    "these",
+    "fromThese",
+    "mergeThese",
+    "mergeTheseWith",
+    "partitionThese",
+    "partitionHereThere",
+    "partitionEithersNE",
+    "distrThesePair",
+    "undistrThesePair",
+    "distrPairThese",
+    "undistrPairThese",
+]
