@@ -35,7 +35,7 @@ import json as _json
 import typing as T
 import collections.abc as _abc
 
-from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
+from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right
 from prelude.util import _union_of as _variant_base, _union_variants as _cases, type_parts
 
 
@@ -87,41 +87,27 @@ def _all_nullary(base: type) -> bool =
     all(not c._fields for c in _cases(base))  # type: ignore
 
 
-def toJSON(x: T.Any) -> Value:
+case def toJSON:
     """
     toJSON :: ToJSON a => a -> Value
     """
-    if x `isinstance` Value:
-        return x
-    if hasattr(x, "__toJSON__"):
-        return x.__toJSON__()
-    match x:
-        case None:
-            return Null()
-        case bool():
-            return Bool(x)
-        case int() or float():
-            return Number(x)
-        case str():
-            return String(x)
-        case Just(y):
-            return toJSON(y)
-        case _ if x == nothing:
-            return Null()
-        case Left(l):
-            return Object(fd{"Left": toJSON(l)})
-        case Right(r):
-            return Object(fd{"Right": toJSON(r)})
-        case _ if hasattr(x, "_fields"):
-            return _data_to_json(x)
-        case _ if x `isinstance` _abc.Mapping:
-            return _mapping_to_json(x)
-        case _ if x `isinstance` (frozenset, set):
-            return Array(tuple(map(toJSON, _sorted_if_possible(x))))
-        case _ if x `isinstance` _abc.Iterable and not x `isinstance` (bytes, bytearray):
-            return Array(tuple(map(toJSON, x)))
-        case _:
-            raise TypeError(f"no ToJSON instance for {type(x).__name__}")
+    type(x: T.Any) -> Value
+    case(x `isinstance` Value) = x
+    case(x if x `hasattr` "__toJSON__") = x.__toJSON__()
+    case(None) = Null()
+    case(x `isinstance` bool) = Bool(x)
+    case(x `isinstance` (int, float)) = Number(x)
+    case(x `isinstance` str) = String(x)
+    case(Just(y)) = toJSON(y)
+    case(Nothing()) = Null()
+    case(Left(l)) = Object(fd{"Left": toJSON(l)})
+    case(Right(r)) = Object(fd{"Right": toJSON(r)})
+    case(x if x `hasattr` "_fields") = _data_to_json(x)
+    case(x `isinstance` _abc.Mapping) = _mapping_to_json(x)
+    case(x `isinstance` (frozenset, set)) = Array(tuple(map(toJSON, _sorted_if_possible(x))))
+    case(x `isinstance` _abc.Iterable if not x `isinstance` (bytes, bytearray)) = Array(tuple(map(toJSON, x)))
+    case(x):
+        raise TypeError(f"no ToJSON instance for {type(x).__name__}")
 
 
 def _sorted_if_possible(xs: T.Any$[]) -> T.List[T.Any] =
@@ -245,49 +231,58 @@ def _is_optional(tp: T.Any) -> bool =
         origin = type_parts(tp)[0]
 
 
-def _parse(tp: T.Any, v: Value) -> Either:
+def _is_value_type(origin: T.Any) -> bool =
+    origin is Value or origin `isinstance` type and origin `issubclass` Value
+
+
+def _is_array_type(origin: T.Any) -> bool =
+    origin is tuple or origin in _SEQUENCES or origin in _SETS
+
+
+def _parse(tp: T.Any, v: Value) -> Either =
     """parseJSON at type tp: Right(the value) or Left(an error message, with its path relative to v)."""
-    origin, args = type_parts(tp)
-    if origin is Value or origin `isinstance` type and issubclass(origin, Value):
-        return Right(v) if v `isinstance` origin else _mismatch(_type_name(origin), origin.__name__, v)
-    if hasattr(origin, "__parseJSON__"):
-        return origin.__parseJSON__(v, *args)
-    match v:
-        case _ if origin is T.Any or origin is object:
-            return Right(_plain(v))
-        case Null() if origin is type(None) or tp is None:
-            return Right(None)
-        case _ if origin is type(None) or tp is None:
-            return _mismatch("()", "Null", v)
-        case Bool(b) if origin is bool:
-            return Right(b)
-        case _ if origin is bool:
-            return _mismatch("Bool", "Bool", v)
-        case Number(n) if origin is int and (n `isinstance` int or n == int(n)):
-            return Right(int(n))
-        case Number(m) if origin is int:
-            return Left(f"parsing Int failed, unexpected floating number {m}")
-        case _ if origin is int:
-            return _mismatch("Int", "Number", v)
-        case Number(f) if origin is float:
-            return Right(float(f))
-        case _ if origin is float:
-            return _mismatch("Double", "Number", v)
-        case String(text) if origin is str:
-            return Right(text)
-        case _ if origin is str:
-            return _mismatch("Text", "String", v)
-        case _ if origin is T.Union:
-            return _parse_union(tp, args, v)
-        case _ if origin is Maybe or origin is Just:
-            return Right(nothing) if v `isinstance` Null else _parse(args[0] if args else T.Any, v) |> fmap$(Just)
-        case Object(items) if origin is Either and len(items) == 1 and ("Left" in items or "Right" in items):
-            return _parse_either(args, items)
-        case _ if origin is Either:
-            return Left('parsing Either failed, expected an object with a single property "Left" or "Right"')
-        case _:
-            pass
-    return _parse_structure(tp, origin, args, v)
+    _parse_as(origin, args, tp, v) where:
+        origin, args = type_parts(tp)
+
+
+case def _parse_as:
+    """_parse, given tp's origin and args."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any, v: Value) -> Either
+    case(origin `_is_value_type`, _, _, v) = (
+        Right(v) if v `isinstance` origin else _mismatch(_type_name(origin), origin.__name__, v)
+    )
+    case(origin, args, _, v if origin `hasattr` "__parseJSON__") = origin.__parseJSON__(v, *args)
+    case(origin, _, _, v if origin is T.Any or origin is object) = Right(_plain(v))
+    case(origin, _, tp, Null() if origin is type(None) or tp is None) = Right(None)
+    case(origin, _, tp, v if origin is type(None) or tp is None) = _mismatch("()", "Null", v)
+    case(==bool, _, _, Bool(b)) = Right(b)
+    case(==bool, _, _, v) = _mismatch("Bool", "Bool", v)
+    case(==int, _, _, Number(n) if n `isinstance` int or n == int(n)) = Right(int(n))
+    case(==int, _, _, Number(m)) = Left(f"parsing Int failed, unexpected floating number {m}")
+    case(==int, _, _, v) = _mismatch("Int", "Number", v)
+    case(==float, _, _, Number(f)) = Right(float(f))
+    case(==float, _, _, v) = _mismatch("Double", "Number", v)
+    case(==str, _, _, String(text)) = Right(text)
+    case(==str, _, _, v) = _mismatch("Text", "String", v)
+    case(==T.Union, args, tp, v) = _parse_union(tp, args, v)
+    case(origin, _, _, Null() if origin is Maybe or origin is Just) = Right(nothing)
+    case(origin, args, _, v if origin is Maybe or origin is Just) = _parse(args[0] if args else T.Any, v) |> fmap$(
+        Just
+    )
+    case(==Either, args, _, Object(items) if len(items) == 1 and ("Left" in items or "Right" in items)) = (
+        _parse_either(args, items)
+    )
+    case(==Either, _, _, _) = Left(
+        'parsing Either failed, expected an object with a single property "Left" or "Right"'
+    )
+    case(origin `_is_array_type`, args, tp, Array(elems)) = _parse_array(tp, origin, args, elems)
+    case(origin `_is_array_type`, _, tp, v) = _mismatch(_type_name(tp), "Array", v)
+    case(origin, args, _, Object(items) if origin in _MAPPINGS) = _parse_mapping(args, items)
+    case(origin, _, tp, v if origin in _MAPPINGS) = _mismatch(_type_name(tp), "Object", v)
+    case(origin, _, _, v if origin `hasattr` "_fields") = _parse_data(origin, v)
+    case(origin, _, _, v if origin `isinstance` type and _cases(origin)) = _parse_variant(origin, v)
+    case(_, _, tp, _):
+        raise TypeError("no FromJSON instance for " + _type_name(tp))
 
 
 def _parse_union(tp: T.Any, args: T.Tuple[T.Any, ...], v: Value) -> Either =
@@ -308,46 +303,32 @@ _SETS = (frozenset, set, _abc.Set)
 _MAPPINGS = (dict, _abc.Mapping)
 
 
-def _parse_structure(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], v: Value) -> Either:
-    if origin is tuple or origin in _SEQUENCES or origin in _SETS:
-        return (
-            _parse_array(tp, origin, args, v.elems) if v `isinstance` Array else _mismatch(_type_name(tp), "Array", v)
-        )
-    if origin in _MAPPINGS:
-        return _parse_mapping(args, v.items) if v `isinstance` Object else _mismatch(_type_name(tp), "Object", v)
-    if hasattr(origin, "_fields"):
-        return _parse_data(origin, v)
-    if origin `isinstance` type and _cases(origin):
-        return _parse_variant(origin, v)
-    raise TypeError("no FromJSON instance for " + _type_name(tp))
-
-
-def _parse_array(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], elems: T.Tuple[Value, ...]) -> Either:
-    elem_tp = args[0] if args else T.Any
-    if origin is not tuple:
-        return _parse_elems([elem_tp] * len(elems), elems) |> fmap$(
-            origin if origin in (list, frozenset, set) else list if origin in _SEQUENCES else frozenset
-        )
-    if len(args) == 2 and args[1] is Ellipsis:
-        return _parse_elems([elem_tp] * len(elems), elems) |> fmap$(tuple)
-    if args and len(args) != len(elems):
-        return Left(
-            f"parsing {len(args)}-tuple failed, expected an array of length {len(args)}, but encountered an array of length {len(elems)}"
-        )
-    return _parse_elems(list(args) or [T.Any] * len(elems), elems) |> fmap$(tuple)
+case def _parse_array:
+    """Parse the elements of an Array at tp, whose origin and args are given."""
+    type(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], elems: T.Tuple[Value, ...]) -> Either
+    # a homogeneous tuple, T.Tuple[A, ...]
+    case(_, ==tuple, (elem_tp, ==Ellipsis), elems) = _parse_elems([elem_tp] * len(elems), elems) |> fmap$(tuple)
+    case(_, ==tuple, args, elems if args and len(args) != len(elems)) = Left(
+        f"parsing {len(args)}-tuple failed, expected an array of length {len(args)}, but encountered an array of length {len(elems)}"
+    )
+    case(_, ==tuple, args, elems) = _parse_elems(list(args) or [T.Any] * len(elems), elems) |> fmap$(tuple)
+    case(_, origin, args, elems) = _parse_elems([args[0] if args else T.Any] * len(elems), elems) |> fmap$(
+        origin if origin in (list, frozenset, set) else list if origin in _SEQUENCES else frozenset
+    )
 
 
 def _parse_elems(tps: T.List[T.Any], elems: Value[]) -> Either =
     _sequence(_at(f"[{i}]", _parse(tp, e)) for i, (tp, e) in enumerate(zip(tps, elems)))
 
 
-def _parse_key(tp: T.Any, key: str) -> Either:
-    if tp is int:
-        try:
-            return Right(int(key))
-        except ValueError:
-            return Left(f"parsing Int failed, could not parse key {key!r}")
-    return Right(key)
+case def _parse_key:
+    type(tp: T.Any, key: str) -> Either
+    case(==int, key) = (
+        safe_call(int, key)
+        |> fmap$(Right)
+        |> .result_or(Left(f"parsing Int failed, could not parse key {key!r}"))
+    )
+    case(_, key) = Right(key)
 
 
 def _parse_mapping(args: T.Tuple[T.Any, ...], items: T.Mapping[str, Value]) -> Either =

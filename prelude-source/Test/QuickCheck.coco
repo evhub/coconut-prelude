@@ -239,7 +239,7 @@ def _arbitrary_data(cls: T.Any) -> Gen =
     Gen((n, r) => cls(*(arbitrary(tp).run(n, r) for tp in _data_fields(cls))))
 
 
-def arbitrary(tp: T.Any = int) -> Gen:
+def arbitrary(tp: T.Any = int) -> Gen =
     """
     arbitrary :: Arbitrary a => Gen a
     -- the generator for a type: int, float, bool, str, list[a], tuple[a, b],
@@ -247,46 +247,44 @@ def arbitrary(tp: T.Any = int) -> Gen:
     --  Optional/Union types, None, any class with __arbitrary__, or a data
     --  type with annotated fields (T.Any generates ints)
     """
-    origin, args = type_parts(tp)
-    if hasattr(origin, "__arbitrary__"):
-        return origin.__arbitrary__(*args)
-    match origin:
-        case _ if origin is T.Any or origin is int:
-            return Gen((n, r) => r.randint(-n, n))
-        case _ if origin is float:
-            return Gen((n, r) => r.uniform(-n, n) if r.random() < 0.8 else float(r.randint(-n, n)))
-        case _ if origin is bool:
-            return Gen((_, r) => r.random() < 0.5)
-        case _ if origin is str:
-            return Gen((n, r) => "".join(_arbitrary_char(n, r) for _ in range(r.randint(0, n))))
-        case _ if origin is type(None) or tp is None:
-            return Gen.__pure__(None)
-        case _ if origin is T.Union:
-            return oneof([arbitrary(a) for a in args])
-        case _ if origin is tuple and len(args) == 2 and args[1] is Ellipsis:
-            return listOf(arbitrary(args[0])) |> fmap$(tuple)
-        case _ if origin is tuple:
-            return Gen((n, r) => tuple(arbitrary(a).run(n, r) for a in args))
-        case _ if origin in (list, _abc.Sequence, _abc.Iterable):
-            return listOf(arbitrary(args[0] if args else int))
-        case _ if origin in (frozenset, set, _abc.Set):
-            return listOf(arbitrary(args[0] if args else int)) |> fmap$(
-                origin if origin in (frozenset, set) else frozenset
-            )
-        case _ if origin in (dict, _abc.Mapping):
-            return listOf(arbitrary(tuple[args] if args else tuple[int, int])) |> fmap$(dict)
-        case _ if origin is Maybe or origin is Just:
-            return frequency([(1, Gen.__pure__(nothing)), (3, arbitrary(args[0] if args else int) |> fmap$(Just))])
-        case _ if origin is Either:
-            return oneof(
-                [
-                    arbitrary(args[0] if args else int) |> fmap$(Left),
-                    arbitrary(args[1] if len(args) > 1 else int) |> fmap$(Right),
-                ]
-            )
-        case _ if hasattr(origin, "_fields"):
-            return _arbitrary_data(origin)
-    raise TypeError("no Arbitrary instance for " + repr(tp))
+    _arbitrary_as(origin, args, tp) where:
+        origin, args = type_parts(tp)
+
+
+case def _arbitrary_as:
+    """arbitrary, given tp's origin and args."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> Gen
+    case(origin, args, _ if origin `hasattr` "__arbitrary__") = origin.__arbitrary__(*args)
+    case(origin, _, _ if origin is T.Any or origin is int) = Gen((n, r) => r.randint(-n, n))
+    case(==float, _, _) = Gen((n, r) => r.uniform(-n, n) if r.random() < 0.8 else float(r.randint(-n, n)))
+    case(==bool, _, _) = Gen((_, r) => r.random() < 0.5)
+    case(==str, _, _) = Gen((n, r) => "".join(_arbitrary_char(n, r) for _ in range(r.randint(0, n))))
+    case(origin, _, tp if origin is type(None) or tp is None) = Gen.__pure__(None)
+    case(==T.Union, args, _) = oneof([arbitrary(a) for a in args])
+    # a homogeneous tuple, T.Tuple[A, ...]
+    case(==tuple, (elem_tp, ==Ellipsis), _) = listOf(arbitrary(elem_tp)) |> fmap$(tuple)
+    case(==tuple, args, _) = Gen((n, r) => tuple(arbitrary(a).run(n, r) for a in args))
+    case(origin, args, _ if origin in (list, _abc.Sequence, _abc.Iterable)) = listOf(
+        arbitrary(args[0] if args else int)
+    )
+    case(origin, args, _ if origin in (frozenset, set, _abc.Set)) = listOf(arbitrary(args[0] if args else int)) |> fmap$(
+        origin if origin in (frozenset, set) else frozenset
+    )
+    case(origin, args, _ if origin in (dict, _abc.Mapping)) = (
+        listOf(arbitrary(tuple[args] if args else tuple[int, int])) |> fmap$(dict)
+    )
+    case(origin, args, _ if origin is Maybe or origin is Just) = frequency(
+        [(1, Gen.__pure__(nothing)), (3, arbitrary(args[0] if args else int) |> fmap$(Just))]
+    )
+    case(==Either, args, _) = oneof(
+        [
+            arbitrary(args[0] if args else int) |> fmap$(Left),
+            arbitrary(args[1] if len(args) > 1 else int) |> fmap$(Right),
+        ]
+    )
+    case(origin, _, _ if origin `hasattr` "_fields") = _arbitrary_data(origin)
+    case(_, _, tp):
+        raise TypeError("no Arbitrary instance for " + repr(tp))
 
 
 def vector(tp: T.Any, k: int) -> Gen =
@@ -347,53 +345,47 @@ def _shrink_tuple(
     (xs[:i] + (y,) + xs[i + 1 :] for i, (x, shr) in enumerate(zip(xs, shrinkers)) for y in shr(x))
 
 
-def shrink(tp: T.Any, x: T.Any) -> T.Any$[]:
+def shrink(tp: T.Any, x: T.Any) -> T.Any$[] =
     """
     shrink :: Arbitrary a => a -> [a]
     -- smaller values than x of type tp, simplest first
     """
-    origin, args = type_parts(tp)
-    if hasattr(x, "__shrink__"):
-        return x.__shrink__(*args)
-    match origin:
-        case _ if origin is bool:
-            return [False] if x else []
-        case _ if origin is int or origin is T.Any and x `isinstance` int:
-            return [] if x `isinstance` bool else shrinkIntegral(x)
-        case _ if origin is float:
-            return _shrink_float(x)
-        case _ if origin is str:
-            return shrinkList(c => ["a"] if c != "a" else [], x)
-    return _shrink_structure(origin, args, x)
+    _shrink_as(origin, args, x) where:
+        origin, args = type_parts(tp)
 
 
-def _shrink_structure(origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> T.Any$[]:
-    match origin:
-        case _ if origin is T.Union:
-            return next((shrink(a, x) for a in args if _matches(a, x)), [])
-        case _ if origin is tuple and len(args) == 2 and args[1] is Ellipsis:
-            return shrinkList(shrink$(args[0]), x)
-        case _ if origin is tuple:
-            return _shrink_tuple([shrink$(a) for a in args], x)
-        case _ if origin in (list, _abc.Sequence, _abc.Iterable):
-            return shrinkList(shrink$(args[0] if args else int), x)
-        case _ if origin in (frozenset, set, _abc.Set):
-            return shrinkList(shrink$(args[0] if args else int), sorted(x, key=repr)) |> fmap$(type(x))
-        case _ if origin in (dict, _abc.Mapping):
-            return shrinkList(shrink$(tuple[args] if args else tuple[int, int]), list(x.items())) |> fmap$(dict)
-        case _ if origin is Maybe or origin is Just:
-            return [nothing] + [Just(y) for y in shrink(args[0] if args else int, x.x)] if x `isinstance` Just else []
-        case _ if origin is Either:
-            return (
-                [Left(y) for y in shrink(args[0] if args else int, x.x)]
-                if x `isinstance` Left
-                else [Right(y) for y in shrink(args[1] if len(args) > 1 else int, x.x)]
-            )
-        case _ if hasattr(origin, "_fields") and x `isinstance` origin:
-            return _shrink_tuple([shrink$(a) for a in _data_fields(origin)], tuple(x)) |> fmap$(
-                xs => T.cast(T.Any, origin)(*xs)
-            )
-    return []
+case def _shrink_as:
+    """shrink, given tp's origin and args."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> T.Any$[]
+    case(_, args, x if x `hasattr` "__shrink__") = x.__shrink__(*args)
+    case(==bool, _, x) = [False] if x else []
+    case(origin, _, x if origin is int or origin is T.Any and x `isinstance` int) = (
+        [] if x `isinstance` bool else shrinkIntegral(x)
+    )
+    case(==float, _, x) = _shrink_float(x)
+    case(==str, _, x) = shrinkList(c => ["a"] if c != "a" else [], x)
+    case(==T.Union, args, x) = next((shrink(a, x) for a in args if _matches(a, x)), [])
+    # a homogeneous tuple, T.Tuple[A, ...]
+    case(==tuple, (elem_tp, ==Ellipsis), x) = shrinkList(shrink$(elem_tp), x)
+    case(==tuple, args, x) = _shrink_tuple([shrink$(a) for a in args], x)
+    case(origin, args, x if origin in (list, _abc.Sequence, _abc.Iterable)) = shrinkList(
+        shrink$(args[0] if args else int), x
+    )
+    case(origin, args, x if origin in (frozenset, set, _abc.Set)) = (
+        shrinkList(shrink$(args[0] if args else int), sorted(x, key=repr)) |> fmap$(type(x))
+    )
+    case(origin, args, x if origin in (dict, _abc.Mapping)) = (
+        shrinkList(shrink$(tuple[args] if args else tuple[int, int]), list(x.items())) |> fmap$(dict)
+    )
+    case(origin, args, Just(y) if origin is Maybe or origin is Just) = [nothing] + [
+        Just(z) for z in shrink(args[0] if args else int, y)
+    ]
+    case(==Either, args, Left(l)) = [Left(z) for z in shrink(args[0] if args else int, l)]
+    case(==Either, args, Right(r)) = [Right(z) for z in shrink(args[1] if len(args) > 1 else int, r)]
+    case(origin, _, x if origin `hasattr` "_fields" and x `isinstance` origin) = (
+        _shrink_tuple([shrink$(a) for a in _data_fields(origin)], tuple(x)) |> fmap$(xs => T.cast(T.Any, origin)(*xs))
+    )
+    case(_, _, _) = []
 
 
 def _matches(tp: T.Any, x: T.Any) -> bool =
@@ -783,39 +775,36 @@ def _failure(tests: int, rose: _Rose, args: Args) -> Result =
 data _Run(passed: int = 0, discarded: int = 0, labels: T.Dict[str, int] = {}, result: Result? = None)
 
 
-def _test_once(args: Args, p: Property, max_success: int, rng: _random.Random, run: _Run) -> _Run:
+case def _test_once:
     """Run one more test case, returning the new state of the run."""
-    if run.passed >= max_success:
-        return run._replace(
-            result=Success(
-                run.passed,
-                dict(run.labels),
-                "+++ OK, passed " + _plural(run.passed, "test") + (
-                    "." if not run.labels else ":" + _label_lines(run.labels, run.passed)
-                ),
-            )
-        )
-    if run.discarded >= args.maxDiscardRatio * max_success:
-        return run._replace(
-            result=GaveUp(
-                run.passed,
-                run.discarded,
-                "*** Gave up! Passed only " + _plural(run.passed, "test") + "; " + str(
-                    run.discarded
-                ) + " discarded tests.",
-            )
-        )
-    rose = p.rose(min(args.maxSize, (run.passed * args.maxSize) // max_success + run.discarded // 10), rng)
-    if rose.outcome.ok is None:
-        return run._replace(discarded=run.discarded + 1)
-    if rose.outcome.ok:
-        return run._replace(
-            passed=run.passed + 1,
-            labels=reduce(
-                (labels, name) => labels | {name: labels.get(name, 0) + 1}, rose.outcome.labels, run.labels
+    type(args: Args, p: Property, max_success: int, rng: _random.Random, run: _Run) -> _Run
+    case(_, _, max_success, _, run if run.passed >= max_success) = run._replace(
+        result=Success(
+            run.passed,
+            dict(run.labels),
+            "+++ OK, passed " + _plural(run.passed, "test") + (
+                "." if not run.labels else ":" + _label_lines(run.labels, run.passed)
             ),
         )
-    return run._replace(result=_failure(run.passed + 1, rose, args))
+    )
+    case(args, _, max_success, _, run if run.discarded >= args.maxDiscardRatio * max_success) = run._replace(
+        result=GaveUp(
+            run.passed,
+            run.discarded,
+            "*** Gave up! Passed only " + _plural(run.passed, "test") + "; " + str(
+                run.discarded
+            ) + " discarded tests.",
+        )
+    )
+    case(args, p, max_success, rng, run) =
+        rose = p.rose(min(args.maxSize, (run.passed * args.maxSize) // max_success + run.discarded // 10), rng)
+        match rose.outcome.ok:
+            case None = run._replace(discarded=run.discarded + 1)
+            case True = run._replace(
+                passed=run.passed + 1,
+                labels=reduce((labels, name) => labels | {name: labels.get(name, 0) + 1}, rose.outcome.labels, run.labels),
+            )
+            case _ = run._replace(result=_failure(run.passed + 1, rose, args))
 
 
 def _check(args: Args, prop: T.Any) -> Result =
