@@ -1,0 +1,6 @@
+"""
+Data.IntMap.Merge.Strict: the same as Data.Map.Merge.Strict (IntMaps are Maps).
+"""
+
+from prelude.Data.Map.Merge.Strict import *  # NOQA (re-exported)
+from prelude.Data.Map.Merge.Strict import __all__  # NOQA (re-exported)

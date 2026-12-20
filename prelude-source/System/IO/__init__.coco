@@ -7,6 +7,7 @@ to the current sys.stdin, sys.stdout, and sys.stderr.
 
 import typing as T
 import sys as _sys
+import importlib as _importlib
 
 from prelude.base.io import (
     IO,
@@ -228,6 +229,47 @@ def hSetBuffering(handle: T.Any, mode: BufferMode) -> IO =
     IO(() => _set_buffering(handle, mode))
 
 
+#: the termios module, where there is one (not on Windows)
+_termios: T.Any = safe_call(_importlib.import_module, "termios").result_or(None)
+
+
+def _termios_attrs(handle: T.Any) -> T.Any =
+    """The handle's terminal attributes, or None if it isn't a terminal (or termios is missing)."""
+    _termios.tcgetattr(
+        handle.fileno()
+    ) if _termios is not None and handle `hasattr` "isatty" and handle.isatty() else None
+
+
+def _get_echo(handle: T.Any) -> bool =
+    attrs is None or bool(attrs[3] & _termios.ECHO) where:
+        attrs = _termios_attrs(handle)
+
+
+def hGetEcho(handle: T.Any) -> IO =
+    """
+    hGetEcho :: Handle -> IO Bool
+    -- whether the terminal echoes input (True for handles that aren't terminals)
+    """
+    IO(() => _get_echo(handle))
+
+
+def _set_echo(handle: T.Any, echo: bool) -> T.Tuple[()]:
+    attrs = _termios_attrs(handle)
+    if attrs is not None:
+        lflag = attrs[3] | _termios.ECHO if echo else attrs[3] & ~_termios.ECHO
+        _termios.tcsetattr(handle.fileno(), _termios.TCSANOW, attrs[:3] + [lflag] + attrs[4:])
+    return ()
+
+
+def hSetEcho(handle: T.Any, echo: bool) -> IO =
+    """
+    hSetEcho :: Handle -> Bool -> IO ()
+    -- turns terminal echo on or off (does nothing for handles that aren't
+    --  terminals), as for reading a password
+    """
+    IO(() => _set_echo(handle, echo))
+
+
 def _set_buffering(handle: T.Any, mode: BufferMode) -> T.Tuple[()]:
     if handle `hasattr` "reconfigure":
         handle.reconfigure(line_buffering=mode `isinstance` LineBuffering)
@@ -288,4 +330,6 @@ __all__ = [
     "hPrint",
     "hFlush",
     "hSetBuffering",
+    "hGetEcho",
+    "hSetEcho",
 ]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x531afdcd
+# __coconut_hash__ = 0xc2f64c74
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/Data/Char.coco by the Coconut compiler; edit that file rather than this one.
@@ -750,248 +750,257 @@ def isUpper(c: str) -> bool:  #123 (line in Coconut source)
     return _cat(c) in ("Lu", "Lt")  #128 (line in Coconut source)
 
 
+#: isLowerCase :: Char -> Bool
+#: -- True for lowercase letters (general category Ll)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isUpper)  #123 (line in Coconut source)
 
 
-@_coconut_tco  #131 (line in Coconut source)
-def isAlpha(c: str) -> bool:  #131 (line in Coconut source)
+isLowerCase = isLower  #133 (line in Coconut source)
+
+#: isUpperCase :: Char -> Bool
+#: -- True for uppercase and titlecase letters (Lu and Lt)
+isUpperCase = isUpper  #137 (line in Coconut source)
+
+
+@_coconut_tco  #140 (line in Coconut source)
+def isAlpha(c: str) -> bool:  #140 (line in Coconut source)
     """
     isAlpha :: Char -> Bool
     -- True for any Unicode letter
-    """  #135 (line in Coconut source)
-    return _coconut_tail_call(_cat(c).startswith, "L")  #136 (line in Coconut source)
+    """  #144 (line in Coconut source)
+    return _coconut_tail_call(_cat(c).startswith, "L")  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAlpha)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAlpha)  #140 (line in Coconut source)
 
 
-isLetter = isAlpha  #139 (line in Coconut source)
+isLetter = isAlpha  #148 (line in Coconut source)
 
 
-def isDigit(c: str) -> bool:  #142 (line in Coconut source)
+def isDigit(c: str) -> bool:  #151 (line in Coconut source)
     """
     isDigit :: Char -> Bool
     -- True only for the ASCII digits 0-9
-    """  #146 (line in Coconut source)
-    return "0" <= c <= "9"  #147 (line in Coconut source)
+    """  #155 (line in Coconut source)
+    return "0" <= c <= "9"  #156 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isDigit)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isDigit)  #151 (line in Coconut source)
 
 
-def isOctDigit(c: str) -> bool:  #150 (line in Coconut source)
+def isOctDigit(c: str) -> bool:  #159 (line in Coconut source)
     """
     isOctDigit :: Char -> Bool
-    """  #153 (line in Coconut source)
-    return "0" <= c <= "7"  #154 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return "0" <= c <= "7"  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isOctDigit)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isOctDigit)  #159 (line in Coconut source)
 
 
-def isHexDigit(c: str) -> bool:  #157 (line in Coconut source)
+def isHexDigit(c: str) -> bool:  #166 (line in Coconut source)
     """
     isHexDigit :: Char -> Bool
-    """  #160 (line in Coconut source)
-    return isDigit(c) or "a" <= c <= "f" or "A" <= c <= "F"  #161 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return isDigit(c) or "a" <= c <= "f" or "A" <= c <= "F"  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isHexDigit)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isHexDigit)  #166 (line in Coconut source)
 
 
-def isAlphaNum(c: str) -> bool:  #164 (line in Coconut source)
+def isAlphaNum(c: str) -> bool:  #173 (line in Coconut source)
     """
     isAlphaNum :: Char -> Bool
     -- True for any Unicode letter or number
-    """  #168 (line in Coconut source)
-    return _cat(c)[0] in "LN"  #169 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    return _cat(c)[0] in "LN"  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAlphaNum)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAlphaNum)  #173 (line in Coconut source)
 
 
-def isPrint(c: str) -> bool:  #172 (line in Coconut source)
+def isPrint(c: str) -> bool:  #181 (line in Coconut source)
     """
     isPrint :: Char -> Bool
-    """  #175 (line in Coconut source)
-    return _cat(c) not in ("Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp")  #176 (line in Coconut source)
+    """  #184 (line in Coconut source)
+    return _cat(c) not in ("Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp")  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPrint)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPrint)  #181 (line in Coconut source)
 
 
-@_coconut_tco  #179 (line in Coconut source)
-def isPunctuation(c: str) -> bool:  #179 (line in Coconut source)
+@_coconut_tco  #188 (line in Coconut source)
+def isPunctuation(c: str) -> bool:  #188 (line in Coconut source)
     """
     isPunctuation :: Char -> Bool
-    """  #182 (line in Coconut source)
-    return _coconut_tail_call(_cat(c).startswith, "P")  #183 (line in Coconut source)
+    """  #191 (line in Coconut source)
+    return _coconut_tail_call(_cat(c).startswith, "P")  #192 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPunctuation)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPunctuation)  #188 (line in Coconut source)
 
 
-@_coconut_tco  #186 (line in Coconut source)
-def isSymbol(c: str) -> bool:  #186 (line in Coconut source)
+@_coconut_tco  #195 (line in Coconut source)
+def isSymbol(c: str) -> bool:  #195 (line in Coconut source)
     """
     isSymbol :: Char -> Bool
-    """  #189 (line in Coconut source)
-    return _coconut_tail_call(_cat(c).startswith, "S")  #190 (line in Coconut source)
+    """  #198 (line in Coconut source)
+    return _coconut_tail_call(_cat(c).startswith, "S")  #199 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSymbol)  #186 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSymbol)  #195 (line in Coconut source)
 
 
-@_coconut_tco  #193 (line in Coconut source)
-def isSeparator(c: str) -> bool:  #193 (line in Coconut source)
+@_coconut_tco  #202 (line in Coconut source)
+def isSeparator(c: str) -> bool:  #202 (line in Coconut source)
     """
     isSeparator :: Char -> Bool
-    """  #196 (line in Coconut source)
-    return _coconut_tail_call(_cat(c).startswith, "Z")  #197 (line in Coconut source)
+    """  #205 (line in Coconut source)
+    return _coconut_tail_call(_cat(c).startswith, "Z")  #206 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSeparator)  #193 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSeparator)  #202 (line in Coconut source)
 
 
-@_coconut_tco  #200 (line in Coconut source)
-def isMark(c: str) -> bool:  #200 (line in Coconut source)
+@_coconut_tco  #209 (line in Coconut source)
+def isMark(c: str) -> bool:  #209 (line in Coconut source)
     """
     isMark :: Char -> Bool
-    """  #203 (line in Coconut source)
-    return _coconut_tail_call(_cat(c).startswith, "M")  #204 (line in Coconut source)
+    """  #212 (line in Coconut source)
+    return _coconut_tail_call(_cat(c).startswith, "M")  #213 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isMark)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isMark)  #209 (line in Coconut source)
 
 
-@_coconut_tco  #207 (line in Coconut source)
-def isNumber(c: str) -> bool:  #207 (line in Coconut source)
+@_coconut_tco  #216 (line in Coconut source)
+def isNumber(c: str) -> bool:  #216 (line in Coconut source)
     """
     isNumber :: Char -> Bool
-    """  #210 (line in Coconut source)
-    return _coconut_tail_call(_cat(c).startswith, "N")  #211 (line in Coconut source)
+    """  #219 (line in Coconut source)
+    return _coconut_tail_call(_cat(c).startswith, "N")  #220 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isNumber)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isNumber)  #216 (line in Coconut source)
 
 
-def isAscii(c: str) -> bool:  #214 (line in Coconut source)
+def isAscii(c: str) -> bool:  #223 (line in Coconut source)
     """
     isAscii :: Char -> Bool
-    """  #217 (line in Coconut source)
-    return ord(c) < 128  #218 (line in Coconut source)
+    """  #226 (line in Coconut source)
+    return ord(c) < 128  #227 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAscii)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAscii)  #223 (line in Coconut source)
 
 
-def isLatin1(c: str) -> bool:  #221 (line in Coconut source)
+def isLatin1(c: str) -> bool:  #230 (line in Coconut source)
     """
     isLatin1 :: Char -> Bool
-    """  #224 (line in Coconut source)
-    return ord(c) < 256  #225 (line in Coconut source)
+    """  #233 (line in Coconut source)
+    return ord(c) < 256  #234 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLatin1)  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLatin1)  #230 (line in Coconut source)
 
 
-def isAsciiUpper(c: str) -> bool:  #228 (line in Coconut source)
+def isAsciiUpper(c: str) -> bool:  #237 (line in Coconut source)
     """
     isAsciiUpper :: Char -> Bool
-    """  #231 (line in Coconut source)
-    return "A" <= c <= "Z"  #232 (line in Coconut source)
+    """  #240 (line in Coconut source)
+    return "A" <= c <= "Z"  #241 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAsciiUpper)  #228 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAsciiUpper)  #237 (line in Coconut source)
 
 
-def isAsciiLower(c: str) -> bool:  #235 (line in Coconut source)
+def isAsciiLower(c: str) -> bool:  #244 (line in Coconut source)
     """
     isAsciiLower :: Char -> Bool
-    """  #238 (line in Coconut source)
-    return "a" <= c <= "z"  #239 (line in Coconut source)
+    """  #247 (line in Coconut source)
+    return "a" <= c <= "z"  #248 (line in Coconut source)
 
 
 # Case conversion:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAsciiLower)  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAsciiLower)  #244 (line in Coconut source)
 
 
-def _single(converted: str, c: str) -> str:  #245 (line in Coconut source)
-    return converted if len(converted) == 1 else c  #246 (line in Coconut source)
+def _single(converted: str, c: str) -> str:  #254 (line in Coconut source)
+    return converted if len(converted) == 1 else c  #255 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_single)  #245 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_single)  #254 (line in Coconut source)
 
 
-@_coconut_tco  #249 (line in Coconut source)
-def toUpper(c: str) -> str:  #249 (line in Coconut source)
+@_coconut_tco  #258 (line in Coconut source)
+def toUpper(c: str) -> str:  #258 (line in Coconut source)
     """
     toUpper :: Char -> Char
     -- characters without a single-character uppercase form are unchanged
-    """  #253 (line in Coconut source)
-    return _coconut_tail_call(_single, c.upper(), c)  #254 (line in Coconut source)
+    """  #262 (line in Coconut source)
+    return _coconut_tail_call(_single, c.upper(), c)  #263 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toUpper)  #249 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toUpper)  #258 (line in Coconut source)
 
 
-@_coconut_tco  #257 (line in Coconut source)
-def toLower(c: str) -> str:  #257 (line in Coconut source)
+@_coconut_tco  #266 (line in Coconut source)
+def toLower(c: str) -> str:  #266 (line in Coconut source)
     """
     toLower :: Char -> Char
-    """  #260 (line in Coconut source)
-    return _coconut_tail_call(_single, c.lower(), c)  #261 (line in Coconut source)
+    """  #269 (line in Coconut source)
+    return _coconut_tail_call(_single, c.lower(), c)  #270 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toLower)  #257 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toLower)  #266 (line in Coconut source)
 
 
-@_coconut_tco  #264 (line in Coconut source)
-def toTitle(c: str) -> str:  #264 (line in Coconut source)
+@_coconut_tco  #273 (line in Coconut source)
+def toTitle(c: str) -> str:  #273 (line in Coconut source)
     """
     toTitle :: Char -> Char
-    """  #267 (line in Coconut source)
-    return _coconut_tail_call(_single, c.title(), c)  #268 (line in Coconut source)
+    """  #276 (line in Coconut source)
+    return _coconut_tail_call(_single, c.title(), c)  #277 (line in Coconut source)
 
 
 # Single digit characters:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toTitle)  #264 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toTitle)  #273 (line in Coconut source)
 
 
-def digitToInt(c: str) -> int:  #274 (line in Coconut source)
+def digitToInt(c: str) -> int:  #283 (line in Coconut source)
     """
     digitToInt :: Char -> Int
     -- converts a hexadecimal digit (either case) to its value
-    """  #278 (line in Coconut source)
-    if not isHexDigit(c):  #279 (line in Coconut source)
-        raise ValueError("Char.digitToInt: not a digit " + showLitChar(c))  #280 (line in Coconut source)
-    return int(c, 16)  #281 (line in Coconut source)
+    """  #287 (line in Coconut source)
+    if not isHexDigit(c):  #288 (line in Coconut source)
+        raise ValueError("Char.digitToInt: not a digit " + showLitChar(c))  #289 (line in Coconut source)
+    return int(c, 16)  #290 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(digitToInt)  #274 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(digitToInt)  #283 (line in Coconut source)
 
 
-def intToDigit(n: int) -> str:  #284 (line in Coconut source)
+def intToDigit(n: int) -> str:  #293 (line in Coconut source)
     """
     intToDigit :: Int -> Char
     -- converts 0-15 to a hexadecimal digit (lowercase)
-    """  #288 (line in Coconut source)
-    if not 0 <= n < 16:  #289 (line in Coconut source)
-        raise ValueError("Char.intToDigit: not a digit " + str(n))  #290 (line in Coconut source)
-    return "0123456789abcdef"[n]  #291 (line in Coconut source)
+    """  #297 (line in Coconut source)
+    if not 0 <= n < 16:  #298 (line in Coconut source)
+        raise ValueError("Char.intToDigit: not a digit " + str(n))  #299 (line in Coconut source)
+    return "0123456789abcdef"[n]  #300 (line in Coconut source)
 
 
 # Numeric representations (ord and chr are Python's):
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intToDigit)  #284 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intToDigit)  #293 (line in Coconut source)
 
 
-ord = ord  #296 (line in Coconut source)
-chr = chr  #297 (line in Coconut source)
+ord = ord  #305 (line in Coconut source)
+chr = chr  #306 (line in Coconut source)
 
 
-__all__ = ["Char", "String", "GeneralCategory", "UppercaseLetter", "LowercaseLetter", "TitlecaseLetter", "ModifierLetter", "OtherLetter", "NonSpacingMark", "SpacingCombiningMark", "EnclosingMark", "DecimalNumber", "LetterNumber", "OtherNumber", "ConnectorPunctuation", "DashPunctuation", "OpenPunctuation", "ClosePunctuation", "InitialQuote", "FinalQuote", "OtherPunctuation", "MathSymbol", "CurrencySymbol", "ModifierSymbol", "OtherSymbol", "Space", "LineSeparator", "ParagraphSeparator", "Control", "Format", "Surrogate", "PrivateUse", "NotAssigned", "generalCategory", "isControl", "isSpace", "isLower", "isUpper", "isAlpha", "isLetter", "isDigit", "isOctDigit", "isHexDigit", "isAlphaNum", "isPrint", "isPunctuation", "isSymbol", "isSeparator", "isMark", "isNumber", "isAscii", "isLatin1", "isAsciiUpper", "isAsciiLower", "toUpper", "toLower", "toTitle", "digitToInt", "intToDigit", "ord", "chr", "showLitChar", "readLitChar", "lexLitChar"]  #300 (line in Coconut source)
+__all__ = ["Char", "String", "GeneralCategory", "UppercaseLetter", "LowercaseLetter", "TitlecaseLetter", "ModifierLetter", "OtherLetter", "NonSpacingMark", "SpacingCombiningMark", "EnclosingMark", "DecimalNumber", "LetterNumber", "OtherNumber", "ConnectorPunctuation", "DashPunctuation", "OpenPunctuation", "ClosePunctuation", "InitialQuote", "FinalQuote", "OtherPunctuation", "MathSymbol", "CurrencySymbol", "ModifierSymbol", "OtherSymbol", "Space", "LineSeparator", "ParagraphSeparator", "Control", "Format", "Surrogate", "PrivateUse", "NotAssigned", "generalCategory", "isControl", "isSpace", "isLower", "isUpper", "isLowerCase", "isUpperCase", "isAlpha", "isLetter", "isDigit", "isOctDigit", "isHexDigit", "isAlphaNum", "isPrint", "isPunctuation", "isSymbol", "isSeparator", "isMark", "isNumber", "isAscii", "isLatin1", "isAsciiUpper", "isAsciiLower", "toUpper", "toLower", "toTitle", "digitToInt", "intToDigit", "ord", "chr", "showLitChar", "readLitChar", "lexLitChar"]  #309 (line in Coconut source)

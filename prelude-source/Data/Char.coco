@@ -128,6 +128,15 @@ def isUpper(c: str) -> bool =
     _cat(c) in ("Lu", "Lt")
 
 
+#: isLowerCase :: Char -> Bool
+#: -- True for lowercase letters (general category Ll)
+isLowerCase = isLower
+
+#: isUpperCase :: Char -> Bool
+#: -- True for uppercase and titlecase letters (Lu and Lt)
+isUpperCase = isUpper
+
+
 def isAlpha(c: str) -> bool =
     """
     isAlpha :: Char -> Bool
@@ -336,6 +345,8 @@ __all__ = [
     "isSpace",
     "isLower",
     "isUpper",
+    "isLowerCase",
+    "isUpperCase",
     "isAlpha",
     "isLetter",
     "isDigit",

@@ -1,0 +1,216 @@
+"""
+Data.Map.Merge.Strict: merging two maps key by key with "tactics" for
+the keys only in the first map, only in the second, and in both (the
+containers package's merge API).
+
+    merge(preserveMissing, dropMissing, zipWithMatched((k, x, y) => x + y), m1, m2)
+
+is unionWith((+), ...) restricted to m1's keys. mergeA runs Applicative
+tactics (traverseMissing, zipWithAMatched, ...), with their effects in
+ascending key order.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.base.classes import pure, \fmap
+from prelude.base.foldable import traverse
+
+#: a Map, as in Data.Map
+type _Map = T.Mapping[T.Any, T.Any]
+
+
+data WhenMissing(run: (...) -> T.Any, applicative: bool):
+    """
+    data WhenMissing f k x y
+    -- what to do with a key that's only in one map: run(k, x) gives Maybe y
+    --  (an f (Maybe y) when applicative), Nothing dropping the key
+    """
+    def __repr__(self) -> str = "<WhenMissing>"
+
+
+data WhenMatched(run: (...) -> T.Any, applicative: bool):
+    """
+    data WhenMatched f k x y z
+    -- what to do with a key that's in both maps: run(k, x, y) gives Maybe z
+    --  (an f (Maybe z) when applicative), Nothing dropping the key
+    """
+    def __repr__(self) -> str = "<WhenMatched>"
+
+
+type SimpleWhenMissing = WhenMissing
+type SimpleWhenMatched = WhenMatched
+
+
+# Tactics for keys in only one map:
+
+#: dropMissing :: Applicative f => WhenMissing f k x y
+dropMissing: WhenMissing = WhenMissing((k, x) => nothing, False)
+
+#: preserveMissing :: Applicative f => WhenMissing f k x x
+preserveMissing: WhenMissing = WhenMissing((k, x) => Just(x), False)
+
+preserveMissing_ = preserveMissing
+
+
+def mapMissing(func: (T.Any, T.Any) -> T.Any) -> WhenMissing =
+    """
+    mapMissing :: Applicative f => (k -> x -> y) -> WhenMissing f k x y
+    """
+    WhenMissing((k, x) => Just(func(k, x)), False)
+
+
+def mapMaybeMissing(func: (T.Any, T.Any) -> Maybe) -> WhenMissing =
+    """
+    mapMaybeMissing :: Applicative f => (k -> x -> Maybe y) -> WhenMissing f k x y
+    """
+    WhenMissing(func, False)
+
+
+def filterMissing(pred: (T.Any, T.Any) -> bool) -> WhenMissing =
+    """
+    filterMissing :: Applicative f => (k -> x -> Bool) -> WhenMissing f k x x
+    """
+    WhenMissing((k, x) => Just(x) if pred(k, x) else nothing, False)
+
+
+def traverseMissing(func: (T.Any, T.Any) -> T.Any) -> WhenMissing =
+    """
+    traverseMissing :: Applicative f => (k -> x -> f y) -> WhenMissing f k x y
+    """
+    WhenMissing((k, x) => fmap(Just, func(k, x)), True)
+
+
+def traverseMaybeMissing(func: (T.Any, T.Any) -> T.Any) -> WhenMissing =
+    """
+    traverseMaybeMissing :: Applicative f => (k -> x -> f (Maybe y)) -> WhenMissing f k x y
+    """
+    WhenMissing(func, True)
+
+
+def filterAMissing(pred: (T.Any, T.Any) -> T.Any) -> WhenMissing =
+    """
+    filterAMissing :: Applicative f => (k -> x -> f Bool) -> WhenMissing f k x x
+    """
+    WhenMissing((k, x) => fmap(keep => Just(x) if keep else nothing, pred(k, x)), True)
+
+
+# Tactics for keys in both maps:
+
+
+def zipWithMatched(func: (T.Any, T.Any, T.Any) -> T.Any) -> WhenMatched =
+    """
+    zipWithMatched :: Applicative f => (k -> x -> y -> z) -> WhenMatched f k x y z
+    """
+    WhenMatched((k, x, y) => Just(func(k, x, y)), False)
+
+
+def zipWithMaybeMatched(func: (T.Any, T.Any, T.Any) -> Maybe) -> WhenMatched =
+    """
+    zipWithMaybeMatched :: Applicative f => (k -> x -> y -> Maybe z) -> WhenMatched f k x y z
+    """
+    WhenMatched(func, False)
+
+
+def zipWithAMatched(func: (T.Any, T.Any, T.Any) -> T.Any) -> WhenMatched =
+    """
+    zipWithAMatched :: Applicative f => (k -> x -> y -> f z) -> WhenMatched f k x y z
+    """
+    WhenMatched((k, x, y) => fmap(Just, func(k, x, y)), True)
+
+
+def zipWithMaybeAMatched(func: (T.Any, T.Any, T.Any) -> T.Any) -> WhenMatched =
+    """
+    zipWithMaybeAMatched :: (k -> x -> y -> f (Maybe z)) -> WhenMatched f k x y z
+    """
+    WhenMatched(func, True)
+
+
+# Running merges:
+
+
+def _steps(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map) -> T.List[T.Any] =
+    """Each key, in ascending order, with its tactic and the arguments to run it on."""
+    [(k, _step(only1, only2, both, m1, m2, k)) for k in sorted({*m1, *m2})]
+
+
+case def _step:
+    type(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map, k: T.Any) -> T.Any
+    case(_, _, both, m1, m2, k if k in m1 and k in m2) = (both, (k, m1[k], m2[k]))
+    case(only1, _, _, m1, _, k if k in m1) = (only1, (k, m1[k]))
+    case(_, only2, _, _, m2, k) = (only2, (k, m2[k]))
+
+
+def _collect(results: (T.Any; Maybe)$[]) -> _Map =
+    fd{k: r.x for k, r in results if r `isinstance` Just}
+
+
+case def _run_pure:
+    type(tactic: WhenMissing | WhenMatched, args: T.Tuple[T.Any, ...]) -> Maybe
+    case(tactic, args if not tactic.applicative) = tactic.run(*args)
+    case(_, _):
+        raise TypeError(
+            "merge needs pure tactics; use mergeA for Applicative ones (traverseMissing, zipWithAMatched, ...)"
+        )
+
+
+def merge(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map) -> _Map =
+    """
+    merge :: Ord k => SimpleWhenMissing k a c -> SimpleWhenMissing k b c -> SimpleWhenMatched k a b c -> Map k a -> Map k b -> Map k c
+    -- runs only1 on the keys only in m1, only2 on those only in m2, and both
+    --  on those in both
+    """
+    _collect((k, _run_pure(tactic, args)) for k, (tactic, args) in _steps(only1, only2, both, m1, m2))
+
+
+def _run_applicative(tactic: WhenMissing | WhenMatched, args: T.Tuple[T.Any, ...]) -> T.Any =
+    tactic.run(*args) if tactic.applicative else pure(tactic.run(*args))
+
+
+def mergeA(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map) -> T.Any =
+    """
+    mergeA :: (Applicative f, Ord k) => WhenMissing f k a c -> WhenMissing f k b c -> WhenMatched f k a b c -> Map k a -> Map k b -> f (Map k c)
+    -- merge with Applicative tactics, run in ascending key order
+    """
+    _steps(only1, only2, both, m1, m2) |> traverse$(
+        (def ((k, (tactic, args))) => fmap(r => (k, r), _run_applicative(tactic, args)))
+    ) |> fmap$(_collect)
+
+
+def runWhenMissing(tactic: WhenMissing, k: T.Any, x: T.Any) -> T.Any =
+    """
+    runWhenMissing :: WhenMissing f k x y -> k -> x -> f (Maybe y)
+    """
+    _run_applicative(tactic, (k, x))
+
+
+def runWhenMatched(tactic: WhenMatched, k: T.Any, x: T.Any, y: T.Any) -> T.Any =
+    """
+    runWhenMatched :: WhenMatched f k x y z -> k -> x -> y -> f (Maybe z)
+    """
+    _run_applicative(tactic, (k, x, y))
+
+
+__all__ = [
+    "WhenMissing",
+    "WhenMatched",
+    "SimpleWhenMissing",
+    "SimpleWhenMatched",
+    "dropMissing",
+    "preserveMissing",
+    "preserveMissing_",
+    "mapMissing",
+    "mapMaybeMissing",
+    "filterMissing",
+    "traverseMissing",
+    "traverseMaybeMissing",
+    "filterAMissing",
+    "zipWithMatched",
+    "zipWithMaybeMatched",
+    "zipWithAMatched",
+    "zipWithMaybeAMatched",
+    "merge",
+    "mergeA",
+    "runWhenMissing",
+    "runWhenMatched",
+]

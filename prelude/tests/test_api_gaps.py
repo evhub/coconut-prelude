@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd3b4a5a3
+# __coconut_hash__ = 0xeaca8229
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/tests/test_api_gaps.coco by the Coconut compiler; edit that file rather than this one.
@@ -363,4 +363,50 @@ def test_read_long_lists() -> None:  #196 (line in Coconut source)
     assert read(show(pairs)) == pairs  #201 (line in Coconut source)
     assert read("[[1, 2], [], [3]]") == [[1, 2], [], [3,]]  #202 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_read_long_lists)  #196 (line in Coconut source)
+
+
+def test_char_case_and_echo() -> None:  #205 (line in Coconut source)
+    import io  #206 (line in Coconut source)
+    from prelude.Data.Char import isLowerCase  #207 (line in Coconut source)
+    from prelude.Data.Char import isUpperCase  #207 (line in Coconut source)
+    from prelude.System.IO import hGetEcho  #208 (line in Coconut source)
+    from prelude.System.IO import hSetEcho  #208 (line in Coconut source)
+    from prelude.base.io import unIO  #209 (line in Coconut source)
+    assert isLowerCase("a") and not isLowerCase("A") and isUpperCase("\u01c5") and not isUpperCase("1")  #210 (line in Coconut source)
+# a handle that isn't a terminal always "echoes", and setting echo does nothing
+    handle = io.StringIO()  #212 (line in Coconut source)
+    assert unIO(hSetEcho(handle, False)) == () and unIO(hGetEcho(handle)) is True  #213 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_char_case_and_echo)  #205 (line in Coconut source)
+
+
+def test_map_merge() -> None:  #216 (line in Coconut source)
+    from prelude.Data.Map.Merge.Strict import merge  #217 (line in Coconut source)
+    from prelude.Data.Map.Merge.Strict import mergeA  #217 (line in Coconut source)
+    from prelude.Data.Map.Merge.Strict import preserveMissing  #217 (line in Coconut source)
+    from prelude.Data.Map.Merge.Strict import dropMissing  #217 (line in Coconut source)
+    from prelude.Data.Map.Merge.Strict import mapMissing  #217 (line in Coconut source)
+    from prelude.Data.Map.Merge.Strict import filterMissing  #217 (line in Coconut source)
+    from prelude.Data.Map.Merge.Strict import traverseMissing  #217 (line in Coconut source)
+    from prelude.Data.Map.Merge.Strict import zipWithMatched  #217 (line in Coconut source)
+    from prelude.Data.Map.Merge.Strict import zipWithMaybeMatched  #217 (line in Coconut source)
+    from prelude.Data.Map.Merge.Strict import zipWithAMatched  #217 (line in Coconut source)
+    from prelude.Data.Map.Merge.Strict import runWhenMatched  #217 (line in Coconut source)
+    from prelude.Data.IntMap.Merge.Lazy import mapMaybeMissing  #230 (line in Coconut source)
+    m1 = M.fromList([(1, "a"), (2, "b"), (3, "c")])  #231 (line in Coconut source)
+    m2 = M.fromList([(2, "B"), (3, "C"), (4, "D")])  #232 (line in Coconut source)
+    assert merge(preserveMissing, dropMissing, zipWithMatched(lambda k, x, y: x + y), m1, m2) == {1: "a", 2: "bB", 3: "cC"}  #233 (line in Coconut source)
+    assert merge(mapMissing(lambda k, x: x * k), filterMissing(lambda k, x: k > 3), zipWithMaybeMatched(lambda k, x, y: Just(y) if k == 2 else nothing), m1, m2) == {1: "a", 2: "B", 4: "D"}  #236 (line in Coconut source)
+    assert merge(mapMaybeMissing(lambda k, x: nothing), preserveMissing, zipWithMatched(lambda k, x, y: x), m1, m2) == {2: "b", 3: "c", 4: "D"}  #243 (line in Coconut source)
+    check = zipWithAMatched(lambda k, x, y: Left(k) if k >= 2 else Right(y))  #246 (line in Coconut source)
+    assert mergeA(traverseMissing(lambda k, x: Right(x)), dropMissing, check, m1, m2) == Left(2)  #247 (line in Coconut source)
+    ok = zipWithAMatched(lambda k, x, y: Right(y))  #248 (line in Coconut source)
+    assert mergeA(traverseMissing(lambda k, x: Right(x)), dropMissing, ok, m1, m2) == Right({1: "a", 2: "B", 3: "C"})  #249 (line in Coconut source)
+    assert runWhenMatched(ok, 1, "x", "y") == Right(Just("y"))  #250 (line in Coconut source)
+    with pytest.raises(TypeError):  #251 (line in Coconut source)
+        merge(traverseMissing(lambda k, x: Right(x)), dropMissing, ok, m1, m2)  #252 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_map_merge)  #216 (line in Coconut source)
