@@ -1,6 +1,7 @@
 """Tests for asynchronous exceptions: throwTo, killThread, mask, and the bracket family under them."""
 
 import time
+import threading
 import typing as T
 
 from prelude import Left, Right, Just, nothing, seqM, bind, \fmap
@@ -12,6 +13,7 @@ from prelude.Control.Concurrent import (
     killThread,
     threadDelay,
     myThreadId,
+    waitThread,
 )
 from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
 from prelude.Control.Exception import (
@@ -149,6 +151,25 @@ def test_forked_thread_inherits_mask() -> None:
     unmasked = unIO(newEmptyMVar)
     unIO(mask_(forkIOWithUnmask(unmask => unmask(getMaskingState) `bind` putMVar$(unmasked))))
     assert unIO(takeMVar(unmasked)) == Unmasked()
+
+
+def test_throwTo_a_finishing_thread_is_dropped() -> None:
+    # an exception thrown to a masked thread that finishes without unmasking
+    #  never arrives (as in GHC), rather than escaping the thread at its end
+    escaped: T.List[T.Any] = []
+    started, release = threading.Event(), threading.Event()
+    old_hook = threading.excepthook
+    threading.excepthook = escaped.append  # NOQA (capturing uncaught thread exceptions)
+    try:
+        tid = unIO(mask_(forkIO(IO(() => started.set() or release.wait() and ()))))
+        started.wait()
+        unIO(throwTo(tid, ValueError("too late")))
+        release.set()
+        unIO(waitThread(tid))
+        unIO(throwTo(tid, ValueError("after it finished")))
+    finally:
+        threading.excepthook = old_hook  # NOQA (restoring the hook)
+    assert escaped == []
 
 
 def test_throwTo_self_and_catching_BaseExceptions() -> None:

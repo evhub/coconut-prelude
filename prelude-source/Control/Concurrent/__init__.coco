@@ -18,6 +18,7 @@ from prelude.Control.Exception import (
     try_,
     throwTo,
     _with_mask,
+    _run_thread,
     _interruptible_point,
 )  # NOQA (re-exported)
 from prelude.Control.Concurrent.MVar import (
@@ -52,15 +53,8 @@ class ThreadId:
     def __repr__(self) -> str = "ThreadId " + str(self.thread.ident)
 
 
-def _run_forked(state: MaskingState, action: T.Any) -> None:
-    try:
-        _with_mask(state, action)
-    except ThreadKilled:
-        pass
-
-
 def _fork(action: T.Any) -> ThreadId:
-    thread = _threading.Thread(target=_run_forked$(unIO(getMaskingState), action), daemon=True)
+    thread = _threading.Thread(target=_run_thread$(unIO(getMaskingState), action), daemon=True)
     thread.start()
     return ThreadId(thread)
 

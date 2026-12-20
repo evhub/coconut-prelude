@@ -21,6 +21,7 @@ import typing as T
 import ctypes as _ctypes
 import inspect as _inspect
 import threading as _threading
+import weakref as _weakref
 
 from prelude.util import unalias
 from prelude.base.types import ErrorCall, NonTermination, FixIOException, Left, Right, Just  # NOQA (re-exported)
@@ -286,6 +287,8 @@ _mask_lock = _threading.Lock()
 _mask_states: T.Dict[int, MaskingState] = {}
 #: the exceptions thrown to each masked thread, waiting for it to unmask
 _pending: T.Dict[int, T.List[BaseException]] = {}
+#: the forked threads that have finished their action, which throwTo leaves alone
+_finished: _weakref.WeakSet[_threading.Thread] = _weakref.WeakSet()
 
 
 def _swap_mask(state: MaskingState) -> MaskingState:
@@ -403,14 +406,39 @@ def _async_raise(thread_ident: int, exc: BaseException) -> None:
     _ctypes.pythonapi.PyThreadState_SetAsyncExc(_ctypes.c_ulong(thread_ident), _ctypes.py_object(carrier))
 
 
-def _throw_to(thread_ident: int, exc: BaseException) -> None:
-    if thread_ident == _threading.get_ident():
+def _throw_to(thread: _threading.Thread, exc: BaseException) -> None:
+    if thread is _threading.current_thread():
         raise exc
     with _mask_lock:
-        if _mask_states.get(thread_ident, Unmasked()) `isinstance` Unmasked:
-            _async_raise(thread_ident, exc)
+        if thread in _finished or not thread.is_alive() or thread.ident is None:
+            pass
+        elif _mask_states.get(thread.ident, Unmasked()) `isinstance` Unmasked:
+            _async_raise(thread.ident, exc)
         else:
-            _pending.setdefault(thread_ident, []).append(exc)  # NOQA (exceptions waiting for a masked thread)
+            _pending.setdefault(thread.ident, []).append(exc)  # NOQA (exceptions waiting for a masked thread)
+
+
+def _run_thread(state: MaskingState, action: T.Any) -> None:
+    """
+    Runs a forked thread's action with the given masking state (ThreadKilled
+    ends it quietly). When the action is done, the thread is marked finished
+    without unmasking, so that an exception thrown to it while it was masked
+    is dropped (as GHC drops one thrown to a finished thread) instead of
+    escaping the thread; this also forgets the thread's masking state, since
+    a later thread can get the same ident.
+    """
+    me = _threading.get_ident()
+    with _mask_lock:
+        _mask_states[me] = state  # NOQA (per-thread masking state)
+    try:
+        unIO(action)
+    except ThreadKilled:
+        pass
+    finally:
+        with _mask_lock:
+            _finished.add(_threading.current_thread())  # NOQA (finished threads)
+            _mask_states.pop(me, None)  # NOQA (per-thread masking state)
+            _pending.pop(me, None)  # NOQA (exceptions waiting for a masked thread)
 
 
 def throwTo(thread: T.Any, exc: BaseException) -> IO =
@@ -422,7 +450,7 @@ def throwTo(thread: T.Any, exc: BaseException) -> IO =
     --  gets the first); throwing to the current thread raises exc directly,
     --  and throwing to a thread that has finished does nothing
     """
-    IO(() => _throw_to((thread.thread if thread `hasattr` "thread" else thread).ident, exc) or ())
+    IO(() => _throw_to(thread.thread if thread `hasattr` "thread" else thread, exc) or ())
 
 
 def assert_(cond: bool, x: T.Any) -> T.Any:
