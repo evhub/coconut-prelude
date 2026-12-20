@@ -95,6 +95,11 @@ def _set_attr(obj: T.Any, name: str, val: T.Any) -> None =
     setattr(obj, name, val)
 
 
+def _set_attrs(classes: T.Any$[], **attrs: T.Any) -> None:
+    """Set each of attrs on each of classes."""
+    consume(_set_attr(cls, name, val) for cls in classes for name, val in attrs.items())
+
+
 def _union_of(cls: type) -> type? =
     """The union that cls is a variant of (or is), if any."""
     getattr(cls, "__union__", None)
@@ -121,11 +126,10 @@ def _derive_ord(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
     def same_family(x: T.Any, y: T.Any) -> bool =
         type(x) in constructors and type(y) in constructors
 
-    for con in constructors:
-        _set_attr(con, "__lt__", (x, y) => key(x) < key(y) if same_family(x, y) else NotImplemented)
-        _set_attr(con, "__le__", (x, y) => key(x) <= key(y) if same_family(x, y) else NotImplemented)
-        _set_attr(con, "__gt__", (x, y) => key(x) > key(y) if same_family(x, y) else NotImplemented)
-        _set_attr(con, "__ge__", (x, y) => key(x) >= key(y) if same_family(x, y) else NotImplemented)
+    def compare(op: (T.Any, T.Any) -> bool) -> (T.Any, T.Any) -> T.Any =
+        (x, y) => op(key(x), key(y)) if same_family(x, y) else NotImplemented
+
+    _set_attrs(constructors, __lt__=compare((<)), __le__=compare((<=)), __gt__=compare((>)), __ge__=compare((>=)))
 
 
 def _derive_enum(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
@@ -137,17 +141,21 @@ def _derive_enum(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
             raise ValueError("toEnum: bad argument " + repr(n) + " for " + repr(constructors))
         return constructors[n]()
 
-    for cls in (base,) + constructors if base is not None else constructors:
-        _set_attr(cls, "__fromEnum__", x => constructors.index(type(x)))
-        _set_attr(cls, "__toEnum__", staticmethod(to_enum))
+    _set_attrs(
+        (base,) + constructors if base is not None else constructors,
+        __fromEnum__=x => constructors.index(type(x)),
+        __toEnum__=staticmethod(to_enum),
+    )
 
 
 def _derive_bounded(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
     if any(con._fields for con in constructors):
         raise TypeError("can only derive Bounded for types whose constructors are all nullary")
-    for cls in (base,) + constructors if base is not None else constructors:
-        _set_attr(cls, "__minBound__", staticmethod(() => constructors[0]()))
-        _set_attr(cls, "__maxBound__", staticmethod(() => constructors[-1]()))
+    _set_attrs(
+        (base,) + constructors if base is not None else constructors,
+        __minBound__=staticmethod(() => constructors[0]()),
+        __maxBound__=staticmethod(() => constructors[-1]()),
+    )
 
 
 #: the constructors that read knows about (see deriving(Read)), as {name:
@@ -160,10 +168,12 @@ readable_infix_constructors: T.Dict[str, (int; T.Any)] = {}
 
 
 def _derive_read(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
-    for con in constructors:
-        readable_constructors[con.__name__] = (con,) + tuple(  # NOQA (registering constructors is how deriving Read works)
-            c for c in readable_constructors.get(con.__name__, ()) if c is not con
-        )
+    readable_constructors.update(  # NOQA (registering constructors is how deriving Read works)
+        {
+            con.__name__: (con,) + tuple(c for c in readable_constructors.get(con.__name__, ()) if c is not con)
+            for con in constructors
+        }
+    )
 
 
 def _derive_nothing(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
@@ -210,8 +220,7 @@ def deriving(*classes: T.Any) -> (...) -> None:
     def derive(*types: T.Any) -> None:
         constructors = _constructors_of(types)
         base = types[0] if len(types) == 1 and not types[0] `hasattr` "_fields" else None
-        for name in names:
-            _derivers[name](base, constructors)
+        consume(_derivers[name](base, constructors) for name in names)
 
     return derive
 

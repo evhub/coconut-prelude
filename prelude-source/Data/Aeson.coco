@@ -203,14 +203,10 @@ def _mismatch(tp_name: str, expected: str, v: T.Any) -> Either =
     Left(f"parsing {tp_name} failed, expected {expected}, but encountered {_value_type_name(v)}")
 
 
-def _sequence(results: Either$[]) -> Either:
+def _sequence(results: Either$[]) -> Either =
     """Right of the list of the values, or the first Left."""
-    values: T.List[T.Any] = []
-    for r in results:
-        if r `isinstance` Left:
-            return r
-        values.append(r.x)  # NOQA (collecting the results)
-    return Right(values)
+    next((r for r in items if r `isinstance` Left), None) ?? Right([r.x for r in items]) where:
+        items = tuple(results)
 
 
 def _at(path: str, result: Either) -> Either =
@@ -348,18 +344,17 @@ def _parse_data(cls: T.Any, v: Value) -> Either:
     """A data type (or a variant of a union) from an Object of its fields."""
     if not v `isinstance` Object:
         return _mismatch(cls.__name__, "Object", v)
-    items = v.items
     hints = _type_hints(cls)
-    results: T.List[Either] = []
-    for name in cls._fields:
-        tp = hints.get(name, T.Any)
-        if name in items:
-            results.append(_at(f".{name}", _parse(tp, items[name])))  # NOQA (collecting the fields)
-        elif _is_optional(tp):
-            results.append(Right(nothing if type_parts(tp)[0] in (Maybe, Just) else None))  # NOQA (collecting the fields)
-        else:
-            return Left(f'parsing {cls.__name__} failed, key "{name}" not found')
-    return _sequence(results) |> fmap$(fields => cls(*fields))
+    fields = (_parse_field(cls, hints.get(name, T.Any), v.items, name) for name in cls._fields)
+    return _sequence(fields) |> fmap$(values => cls(*values))
+
+
+case def _parse_field:
+    """The field name (of type tp) of a cls, from the items of an Object."""
+    type(cls: T.Any, tp: T.Any, items: T.Mapping[str, Value], name: str) -> Either
+    case(_, tp, items, name if name in items) = _at(f".{name}", _parse(tp, items[name]))
+    case(_, tp, _, name if _is_optional(tp)) = Right(nothing if type_parts(tp)[0] in (Maybe, Just) else None)
+    case(cls, _, _, name) = Left(f'parsing {cls.__name__} failed, key "{name}" not found')
 
 
 def _parse_variant(base: T.Any, v: Value) -> Either:

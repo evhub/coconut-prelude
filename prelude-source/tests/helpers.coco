@@ -1,0 +1,15 @@
+"""Helpers shared by the tests."""
+
+import typing as T
+
+
+def raised(thunk: () -> T.Any) -> BaseException?:
+    """
+    The exception that calling thunk raises (even one, like SystemExit,
+    that isn't an Exception), or None if it returns.
+    """
+    try:
+        thunk()
+    except BaseException as err:
+        return err
+    return None

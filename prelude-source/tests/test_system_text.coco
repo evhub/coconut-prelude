@@ -6,6 +6,7 @@ import typing as T
 
 import pytest
 
+from prelude.tests.helpers import raised
 from prelude.base.classes import \fmap
 from prelude.base.types import Just, nothing, Left, Right, lt, eq, gt
 from prelude.base.io import unIO
@@ -260,9 +261,8 @@ def test_text_basics() -> None:
     assert Tx.unfoldrN(3, n => Just((str(n), n + 1)), 0) == "012"
     assert Tx.zipWith(max, "ab", "ba") == "bb"
     assert Tx.count("aa", "aaaa") == 2
-    for partial in (() => Tx.head(""), () => Tx.index("a", 3), () => Tx.splitOn("", "a")):
-        with pytest.raises(Exception, match="Data.Text"):
-            partial()
+    errs = [raised(partial) for partial in (() => Tx.head(""), () => Tx.index("a", 3), () => Tx.splitOn("", "a"))]
+    assert all("Data.Text" in str(err) for err in errs), errs
 
 
 def test_text_substrings() -> None:

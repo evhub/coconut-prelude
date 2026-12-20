@@ -94,24 +94,31 @@ _commits = [0]
 
 
 def _commit(log: _Log) -> None:
-    for tvar, value in log.items():
-        tvar._value = value  # NOQA (committing a transaction is the point)
+    consume(setattr(tvar, "_value", value) for tvar, value in log.items())  # NOQA (committing a transaction is the point)
     if log:
         _commits[0] += 1  # NOQA (counting commits, for retry to wait on)
         _lock.notify_all()
 
 
+def _attempt(stm: T.Any) -> T.Any:
+    """
+    Runs stm and commits it, or, if it retries, waits for another
+    transaction to commit and starts over (a tail call, so it doesn't grow
+    the stack); _lock must be held.
+    """
+    seen = _commits[0]
+    outcome = safe_call(_run, stm, {})
+    if outcome.error `isinstance` _Retry:
+        _wait_until(_lock, () => _commits[0] != seen)
+        return _attempt(stm)
+    result, log = outcome.unwrap()  # raises any other error
+    _commit(log)
+    return result
+
+
 def _atomically(stm: T.Any) -> T.Any:
     with _lock:
-        while True:
-            seen = _commits[0]
-            try:
-                result, log = _run(stm, {})
-            except _Retry:
-                _wait_until(_lock, () => _commits[0] != seen)
-            else:
-                _commit(log)
-                return result
+        return _attempt(stm)
 
 
 def atomically(stm: T.Any) -> IO =

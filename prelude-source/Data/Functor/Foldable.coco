@@ -143,7 +143,6 @@ def _unroll(
     their parents.
     """
     seeds: T.List[T.Any] = [seed]
-    layers: T.List[T.Any] = []
 
     def hole(child: T.Any) -> T.Any:
         if not expand(child):
@@ -151,8 +150,8 @@ def _unroll(
         seeds.append(child)  # NOQA (building the table)
         return _Hole(len(seeds) - 1)
 
-    for s in seeds:  # seeds grows as the loop runs, so this visits every seed
-        layers.append(fmap(hole, coalg(s)))  # NOQA (building the table)
+    # seeds grows as this runs, so it visits every seed
+    layers = [fmap(hole, coalg(s)) for s in seeds]
     return (seeds, layers)
 
 
@@ -168,8 +167,15 @@ def _fill(value: int -> T.Any, layer: T.Any) -> T.Any =
 
 def _fold_table(layers: T.List[T.Any], combine: (int, T.Any, int -> T.Any) -> T.Any) -> T.Any:
     results: T.List[T.Any] = [None] * len(layers)
-    for i in reversed(range(len(layers))):
+
+    def fill(i: int) -> None:
         results[i] = combine(i, layers[i], results.__getitem__)  # NOQA (filling in the table)
+
+    (
+        reversed(range(len(layers)))
+        |> map$(fill)
+        |> consume
+    )
     return results[0]
 
 

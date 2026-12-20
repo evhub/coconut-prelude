@@ -162,10 +162,10 @@ def catches(action: T.Any, handlers: Handler$[]) -> IO =
 
 
 def _first_handler(handlers: T.Tuple[Handler, ...], exc: BaseException) -> T.Any:
-    for Handler(h) in handlers:
-        if exc `isinstance` _handled_type(h):
-            return unIO(h(exc))
-    raise exc
+    handler = next((h.handler for h in handlers if exc `isinstance` _handled_type(h.handler)), None)
+    if handler is None:
+        raise exc
+    return unIO(handler(exc))
 
 
 def handle(handler: T.Any -> T.Any, action: T.Any) -> IO =

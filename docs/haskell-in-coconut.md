@@ -43,6 +43,8 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | `Data.Time`'s `Day` (with no year limits) | a `data` type holding the Modified Julian Day, with the time package's calendar arithmetic in `where:` clauses; month lookup is `(0,) :: scan((+), month_lengths)` then `takewhile` | `Data.Time.Calendar` |
 | `align` on lists (zipping, keeping the leftovers) | Coconut's `zip_longest` with a private sentinel as the `fillvalue`, then `starmap`, so it's lazy (and iterable again) on iterables and infinite lists | `Data.Semialign` |
 | `These`'s Semigroup (nine cases) | the here and the there values mappended separately as `Maybe`s, then put back together by a `case def` | `Data.These` |
+| `Data.Graph`'s depth-first search (an `ST`-monad loop in Haskell) | two mutually tail-recursive `case def`s, which Coconut's TCO turns into a loop, over an immutable stack of nested pairs (read back with `unfold`); only the visited set is mutable, since Python has no persistent set | `Data.Graph` |
+| A loop that runs an action per item | `xs \|> map$(f) \|> consume`, so that no loop variable is rebound (Coconut's `--pure` will reject that) | `Control.Concurrent`, `util` |
 | `formatTime`'s specifiers | a table from each letter to a lambda giving a `data` value (`_Num`, `_Text`, or `_Sub` for formats like `%T`), which a `case def` renders with the padding modifier | `Data.Time.Format` |
 | QuickCheck's test loop and shrinking | `iterate` over the run's state, then `dropwhile`; shrinking walks a rose tree with lazy children (`::` chains the shrinks of each argument) by `iterate`, `takewhile`, and iterator slicing (`$[:maxShrinks]`) | `Test.QuickCheck` |
 | `\_ _ -> x` | `const(x)`, which ignores any number of arguments | `Test.QuickCheck` |

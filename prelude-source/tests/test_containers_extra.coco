@@ -111,6 +111,9 @@ def test_Graph() -> None:
     assert edges(transposeG(g)) == [(0, 2), (1, 0), (2, 1), (4, 3)]
     assert A.elems(outdegree(g)) == [1, 1, 1, 1, 0] and A.elems(indegree(g)) == [1, 1, 1, 0, 1]
     assert [flatten(t) for t in dfs(g, [3, 0])] == [[3, 4], [0, 1, 2]]
+    # dfs doesn't grow Python's stack, however deep the graph
+    chain = buildG((0, 50000), [(i, i + 1) for i in range(50000)])
+    assert len(topSort(chain)) == 50001 and topSort(chain)[-1] == 50000
     dag = buildG((0, 3), [(0, 1), (1, 2), (0, 3), (3, 2)])
     assert topSort(dag) == [0, 3, 1, 2] and reverseTopSort(dag) == [2, 1, 3, 0]
     assert sorted(sorted(flatten(t)) for t in scc(g)) == [[0, 1, 2], [3], [4]]

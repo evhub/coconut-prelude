@@ -116,9 +116,7 @@ def createProcess(cp: CreateProcess) -> IO =
 
 
 def _cleanup(handles: (Maybe; Maybe; Maybe; ProcessHandle)) -> T.Tuple[()]:
-    for h in handles[:3]:
-        if h `isinstance` Just:
-            h.x.close()
+    consume(h.x.close() for h in handles[:3] if h `isinstance` Just)
     popen = handles[3].popen
     if popen.poll() is None:
         popen.terminate()

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd2564d1b
+# __coconut_hash__ = 0xfc6514e0
 
 # Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../prelude-source/Data/Graph.coco by the Coconut compiler; edit that file rather than this one.
@@ -1052,175 +1052,503 @@ def graphFromEdges_(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_co
 # Depth-first search:
 
 
+# dfs is two mutually tail-recursive functions over an explicit stack (so
+#  deep graphs don't overflow Python's stack): the path being explored is
+#  nested pairs (innermost first) of (vertex, successors still to visit,
+#  children so far as nested pairs, newest first) frames, and the finished
+#  trees are nested pairs too. Like the ST monad in Haskell's implementation,
+#  the visited set is mutable: Python has no persistent set (frozenset
+#  updates copy).
+
+
     return (_coconut_where_g_0, _coconut_where_node_from_vertex_0)  #135 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(graphFromEdges_)  #131 (line in Coconut source)
 
 
-def dfs(g: Array[T.List[int]], roots: _coconut.typing.Iterable[int]) -> T.List[Node[int]]:  #142 (line in Coconut source)
+def _visit(visited: T.Set[int], v: int) -> T.Set[int]:  #151 (line in Coconut source)
+    visited.add(v)  # NOQA (the local visited set)  #152 (line in Coconut source)
+    return visited  #153 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_visit)  #151 (line in Coconut source)
+
+
+def _unpairs(pairs: T.Any) -> T.List[T.Any]:  #156 (line in Coconut source)
+    """The items of nested pairs that hold them newest first, oldest first."""  #157 (line in Coconut source)
+    return ((list)((reversed)((list)(unfold(lambda p: p or None, pairs)))))  #158 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unpairs)  #156 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #166 (line in Coconut source)
+    @_coconut_tco  #166 (line in Coconut source)
+    def _dfs(g: Array[T.List[int]], visited: T.Set[int], roots: T.Iterator[int], path: T.Any, forest: T.Any) -> T.List[Node[int]]:  #166 (line in Coconut source)
+        """Explores the next successor of the innermost vertex on the path, or finishes that vertex."""  #166 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #166 (line in Coconut source)
+else:  #166 (line in Coconut source)
+    @_coconut_tco  #166 (line in Coconut source)
+    @_coconut_mark_as_match  #167 (line in Coconut source)
+    def _dfs(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #166 (line in Coconut source)
+        """Explores the next successor of the innermost vertex on the path, or finishes that vertex."""  #166 (line in Coconut source)
+        def _coconut_mock_0(_coconut_match_first_arg=_coconut_sentinel, *_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #166 (line in Coconut source)
+            if _coconut_match_first_arg is _coconut_sentinel: _coconut_match_first_arg = _coconut_recursive_func_0._coconut_tco_func.__defaults__[0]  # type: ignore  #166 (line in Coconut source)
+            return (_coconut_match_first_arg, _coconut_match_args, _coconut_match_kwargs,)  #166 (line in Coconut source)
+        while True:  #166 (line in Coconut source)
+
+            _coconut_match_check_3 = False  # type: _coconut.bool  #166 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error()  #166 (line in Coconut source)
+            if _coconut_match_first_arg is not _coconut_sentinel:  #166 (line in Coconut source)
+                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #166 (line in Coconut source)
+            if TYPE_CHECKING:  #166 (line in Coconut source)
+                _coconut_match_args_orig = _coconut_match_args  #166 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #166 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #166 (line in Coconut source)
+            if not _coconut_match_check_3:  #172 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #172 (line in Coconut source)
+                _coconut_match_temp_66 = False  #172 (line in Coconut source)
+                _coconut_match_set_name_g = _coconut_sentinel  #172 (line in Coconut source)
+                _coconut_match_set_name_visited = _coconut_sentinel  #172 (line in Coconut source)
+                _coconut_match_set_name_roots = _coconut_sentinel  #172 (line in Coconut source)
+                _coconut_match_set_name_forest = _coconut_sentinel  #172 (line in Coconut source)
+                if TYPE_CHECKING:  #172 (line in Coconut source)
+                    g = _coconut_sentinel  #172 (line in Coconut source)
+                    visited = _coconut_sentinel  #172 (line in Coconut source)
+                    roots = _coconut_sentinel  #172 (line in Coconut source)
+                    forest = _coconut_sentinel  #172 (line in Coconut source)
+                if (4 <= _coconut_match_args_len <= 5) and ("g" not in _coconut_match_kwargs) and ("visited" not in _coconut_match_kwargs) and ("roots" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 4) != ("forest" in _coconut_match_kwargs)):  #172 (line in Coconut source)
+                    _coconut_match_temp_67 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("g")  #172 (line in Coconut source)
+                    _coconut_match_temp_68 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("visited")  #172 (line in Coconut source)
+                    _coconut_match_temp_69 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("roots")  #172 (line in Coconut source)
+                    _coconut_match_temp_70 = _coconut_match_args[3]  #172 (line in Coconut source)
+                    _coconut_match_temp_71 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("forest")  #172 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_70, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_70, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_70) == 0):  #172 (line in Coconut source)
+                        _coconut_match_set_name_g = _coconut_match_temp_67  #172 (line in Coconut source)
+                        _coconut_match_set_name_visited = _coconut_match_temp_68  #172 (line in Coconut source)
+                        _coconut_match_set_name_roots = _coconut_match_temp_69  #172 (line in Coconut source)
+                        _coconut_match_temp_66 = _coconut.isinstance(_coconut_match_temp_70, _coconut.str_like_types)  #172 (line in Coconut source)
+                        _coconut_match_set_name_forest = _coconut_match_temp_71  #172 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #172 (line in Coconut source)
+                            _coconut_match_check_3 = True  #172 (line in Coconut source)
+                if _coconut_match_check_3:  #172 (line in Coconut source)
+                    if _coconut_match_set_name_g is not _coconut_sentinel:  #172 (line in Coconut source)
+                        g = _coconut_match_set_name_g  #172 (line in Coconut source)
+                    if _coconut_match_set_name_visited is not _coconut_sentinel:  #172 (line in Coconut source)
+                        visited = _coconut_match_set_name_visited  #172 (line in Coconut source)
+                    if _coconut_match_set_name_roots is not _coconut_sentinel:  #172 (line in Coconut source)
+                        roots = _coconut_match_set_name_roots  #172 (line in Coconut source)
+                    if _coconut_match_set_name_forest is not _coconut_sentinel:  #172 (line in Coconut source)
+                        forest = _coconut_match_set_name_forest  #172 (line in Coconut source)
+                if _coconut_match_check_3 and (_coconut_match_temp_66):  #172 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _dfs:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #172 (line in Coconut source)
+
+                if _coconut_match_check_3:  #172 (line in Coconut source)
+
+                        root = next((r for r in roots if r not in visited), None)  #173 (line in Coconut source)
+                        if root is None:  #174 (line in Coconut source)
+                            return _coconut_tail_call_of(_unpairs)(forest)  #174 (line in Coconut source)
+                        try:  #174 (line in Coconut source)
+                            _coconut_tre_check_0 = _dfs is _coconut_recursive_func_0  #174 (line in Coconut source)
+                        except _coconut.NameError:  #174 (line in Coconut source)
+                            _coconut_tre_check_0 = False  #174 (line in Coconut source)
+                        if _coconut_tre_check_0:  #174 (line in Coconut source)
+                            (_coconut_match_first_arg, _coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(g, _visit(visited, root), roots, ((root, iter(index(g, root)), ()), ()), forest)  #174 (line in Coconut source)
+                            continue  #174 (line in Coconut source)
+                        else:  #174 (line in Coconut source)
+                            return _coconut_tail_call_of(_dfs)(g, _visit(visited, root), roots, ((root, iter(index(g, root)), ()), ()), forest)  #174 (line in Coconut source)
+
+
+            if not _coconut_match_check_3:  #178 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #178 (line in Coconut source)
+                _coconut_match_temp_72 = False  #178 (line in Coconut source)
+                _coconut_match_temp_73 = False  #178 (line in Coconut source)
+                _coconut_match_set_name_g = _coconut_sentinel  #178 (line in Coconut source)
+                _coconut_match_set_name_visited = _coconut_sentinel  #178 (line in Coconut source)
+                _coconut_match_set_name_roots = _coconut_sentinel  #178 (line in Coconut source)
+                _coconut_match_set_name_path = _coconut_sentinel  #178 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut_sentinel  #178 (line in Coconut source)
+                _coconut_match_set_name_todo = _coconut_sentinel  #178 (line in Coconut source)
+                _coconut_match_set_name_children = _coconut_sentinel  #178 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut_sentinel  #178 (line in Coconut source)
+                _coconut_match_set_name_forest = _coconut_sentinel  #178 (line in Coconut source)
+                if TYPE_CHECKING:  #178 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #178 (line in Coconut source)
+                    g = _coconut_sentinel  #178 (line in Coconut source)
+                    visited = _coconut_sentinel  #178 (line in Coconut source)
+                    roots = _coconut_sentinel  #178 (line in Coconut source)
+                    path = _coconut_sentinel  #178 (line in Coconut source)
+                    v = _coconut_sentinel  #178 (line in Coconut source)
+                    todo = _coconut_sentinel  #178 (line in Coconut source)
+                    children = _coconut_sentinel  #178 (line in Coconut source)
+                    rest = _coconut_sentinel  #178 (line in Coconut source)
+                    forest = _coconut_sentinel  #178 (line in Coconut source)
+                if (_coconut_match_args_len <= 5) and ((_coconut_match_args_len > 0) != ("g" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("visited" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("roots" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("path" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 4) != ("forest" in _coconut_match_kwargs)):  #178 (line in Coconut source)
+                    _coconut_match_temp_74 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("g")  #178 (line in Coconut source)
+                    _coconut_match_temp_75 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("visited")  #178 (line in Coconut source)
+                    _coconut_match_temp_76 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("roots")  #178 (line in Coconut source)
+                    _coconut_match_temp_77 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("path")  #178 (line in Coconut source)
+                    _coconut_match_temp_78 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("forest")  #178 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_77, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_77, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_77) == 2):  #178 (line in Coconut source)
+                        _coconut_match_set_name_g = _coconut_match_temp_74  #178 (line in Coconut source)
+                        _coconut_match_set_name_visited = _coconut_match_temp_75  #178 (line in Coconut source)
+                        _coconut_match_set_name_roots = _coconut_match_temp_76  #178 (line in Coconut source)
+                        _coconut_match_set_name_path = _coconut_match_temp_77  #178 (line in Coconut source)
+                        _coconut_match_temp_72 = _coconut.isinstance(_coconut_match_temp_77, _coconut.str_like_types)  #178 (line in Coconut source)
+                        _coconut_match_temp_79 = _coconut_match_temp_77[0]  #178 (line in Coconut source)
+                        _coconut_match_set_name_rest = _coconut_match_temp_77[1]  #178 (line in Coconut source)
+                        _coconut_match_set_name_forest = _coconut_match_temp_78  #178 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_79, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_79, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_79) == 3):  #178 (line in Coconut source)
+                            _coconut_match_temp_73 = _coconut.isinstance(_coconut_match_temp_79, _coconut.str_like_types)  #178 (line in Coconut source)
+                            _coconut_match_set_name_v = _coconut_match_temp_79[0]  #178 (line in Coconut source)
+                            _coconut_match_set_name_todo = _coconut_match_temp_79[1]  #178 (line in Coconut source)
+                            _coconut_match_set_name_children = _coconut_match_temp_79[2]  #178 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #178 (line in Coconut source)
+                                _coconut_match_check_3 = True  #178 (line in Coconut source)
+                if _coconut_match_check_3:  #178 (line in Coconut source)
+                    if _coconut_match_set_name_g is not _coconut_sentinel:  #178 (line in Coconut source)
+                        g = _coconut_match_set_name_g  #178 (line in Coconut source)
+                    if _coconut_match_set_name_visited is not _coconut_sentinel:  #178 (line in Coconut source)
+                        visited = _coconut_match_set_name_visited  #178 (line in Coconut source)
+                    if _coconut_match_set_name_roots is not _coconut_sentinel:  #178 (line in Coconut source)
+                        roots = _coconut_match_set_name_roots  #178 (line in Coconut source)
+                    if _coconut_match_set_name_path is not _coconut_sentinel:  #178 (line in Coconut source)
+                        path = _coconut_match_set_name_path  #178 (line in Coconut source)
+                    if _coconut_match_set_name_v is not _coconut_sentinel:  #178 (line in Coconut source)
+                        v = _coconut_match_set_name_v  #178 (line in Coconut source)
+                    if _coconut_match_set_name_todo is not _coconut_sentinel:  #178 (line in Coconut source)
+                        todo = _coconut_match_set_name_todo  #178 (line in Coconut source)
+                    if _coconut_match_set_name_children is not _coconut_sentinel:  #178 (line in Coconut source)
+                        children = _coconut_match_set_name_children  #178 (line in Coconut source)
+                    if _coconut_match_set_name_rest is not _coconut_sentinel:  #178 (line in Coconut source)
+                        rest = _coconut_match_set_name_rest  #178 (line in Coconut source)
+                    if _coconut_match_set_name_forest is not _coconut_sentinel:  #178 (line in Coconut source)
+                        forest = _coconut_match_set_name_forest  #178 (line in Coconut source)
+                if _coconut_match_check_3 and (_coconut_match_temp_72 or _coconut_match_temp_73):  #178 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _dfs:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #178 (line in Coconut source)
+
+                if _coconut_match_check_3:  #178 (line in Coconut source)
+
+                        w = next((u for u in todo if u not in visited), None)  #179 (line in Coconut source)
+                        if w is not None:  #180 (line in Coconut source)
+                            try:  #180 (line in Coconut source)
+                                _coconut_tre_check_0 = _dfs is _coconut_recursive_func_0  #180 (line in Coconut source)
+                            except _coconut.NameError:  #180 (line in Coconut source)
+                                _coconut_tre_check_0 = False  #180 (line in Coconut source)
+                            if _coconut_tre_check_0:  #180 (line in Coconut source)
+                                (_coconut_match_first_arg, _coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(g, _visit(visited, w), roots, ((w, iter(index(g, w)), ()), path), forest)  #180 (line in Coconut source)
+                                continue  #180 (line in Coconut source)
+                            else:  #180 (line in Coconut source)
+                                return _coconut_tail_call_of(_dfs)(g, _visit(visited, w), roots, ((w, iter(index(g, w)), ()), path), forest)  #180 (line in Coconut source)
+
+                        return _coconut_tail_call_of(_finished)(g, visited, roots, Node(v, _unpairs(children)), rest, forest)  #180 (line in Coconut source)
+
+
+
+            if _coconut_match_check_3 is False:  #166 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def _dfs:', _coconut_match_args)  #166 (line in Coconut source)
+            return None  #166 (line in Coconut source)
+
+    _coconut_recursive_func_0 = _dfs  #166 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #186 (line in Coconut source)
+    @_coconut_tco  #186 (line in Coconut source)
+    def _finished(g: Array[T.List[int]], visited: T.Set[int], roots: T.Iterator[int], tree: Node[int], path: T.Any, forest: T.Any) -> T.List[Node[int]]:  #186 (line in Coconut source)
+        """Adds a finished tree to its parent's children, or to the forest if it's a root's."""  #186 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #186 (line in Coconut source)
+else:  #186 (line in Coconut source)
+    @_coconut_tco  #186 (line in Coconut source)
+    @_coconut_mark_as_match  #187 (line in Coconut source)
+    def _finished(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #186 (line in Coconut source)
+        """Adds a finished tree to its parent's children, or to the forest if it's a root's."""  #186 (line in Coconut source)
+
+        _coconut_match_check_4 = False  # type: _coconut.bool  #186 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #186 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #186 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #186 (line in Coconut source)
+        if TYPE_CHECKING:  #186 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #186 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #186 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #186 (line in Coconut source)
+        if not _coconut_match_check_4:  #191 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #191 (line in Coconut source)
+            _coconut_match_temp_80 = False  #191 (line in Coconut source)
+            _coconut_match_temp_81 = False  #191 (line in Coconut source)
+            _coconut_match_set_name_g = _coconut_sentinel  #191 (line in Coconut source)
+            _coconut_match_set_name_visited = _coconut_sentinel  #191 (line in Coconut source)
+            _coconut_match_set_name_roots = _coconut_sentinel  #191 (line in Coconut source)
+            _coconut_match_set_name_tree = _coconut_sentinel  #191 (line in Coconut source)
+            _coconut_match_set_name_u = _coconut_sentinel  #191 (line in Coconut source)
+            _coconut_match_set_name_todo = _coconut_sentinel  #191 (line in Coconut source)
+            _coconut_match_set_name_siblings = _coconut_sentinel  #191 (line in Coconut source)
+            _coconut_match_set_name_outer = _coconut_sentinel  #191 (line in Coconut source)
+            _coconut_match_set_name_forest = _coconut_sentinel  #191 (line in Coconut source)
+            if TYPE_CHECKING:  #191 (line in Coconut source)
+                g = _coconut_sentinel  #191 (line in Coconut source)
+                visited = _coconut_sentinel  #191 (line in Coconut source)
+                roots = _coconut_sentinel  #191 (line in Coconut source)
+                tree = _coconut_sentinel  #191 (line in Coconut source)
+                u = _coconut_sentinel  #191 (line in Coconut source)
+                todo = _coconut_sentinel  #191 (line in Coconut source)
+                siblings = _coconut_sentinel  #191 (line in Coconut source)
+                outer = _coconut_sentinel  #191 (line in Coconut source)
+                forest = _coconut_sentinel  #191 (line in Coconut source)
+            if (5 <= _coconut_match_args_len <= 6) and ("g" not in _coconut_match_kwargs) and ("visited" not in _coconut_match_kwargs) and ("roots" not in _coconut_match_kwargs) and ("tree" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 5) != ("forest" in _coconut_match_kwargs)):  #191 (line in Coconut source)
+                _coconut_match_temp_82 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("g")  #191 (line in Coconut source)
+                _coconut_match_temp_83 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("visited")  #191 (line in Coconut source)
+                _coconut_match_temp_84 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("roots")  #191 (line in Coconut source)
+                _coconut_match_temp_85 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("tree")  #191 (line in Coconut source)
+                _coconut_match_temp_86 = _coconut_match_args[4]  #191 (line in Coconut source)
+                _coconut_match_temp_87 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("forest")  #191 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_86, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_86, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_86) == 2):  #191 (line in Coconut source)
+                    _coconut_match_set_name_g = _coconut_match_temp_82  #191 (line in Coconut source)
+                    _coconut_match_set_name_visited = _coconut_match_temp_83  #191 (line in Coconut source)
+                    _coconut_match_set_name_roots = _coconut_match_temp_84  #191 (line in Coconut source)
+                    _coconut_match_set_name_tree = _coconut_match_temp_85  #191 (line in Coconut source)
+                    _coconut_match_temp_80 = _coconut.isinstance(_coconut_match_temp_86, _coconut.str_like_types)  #191 (line in Coconut source)
+                    _coconut_match_temp_88 = _coconut_match_temp_86[0]  #191 (line in Coconut source)
+                    _coconut_match_set_name_outer = _coconut_match_temp_86[1]  #191 (line in Coconut source)
+                    _coconut_match_set_name_forest = _coconut_match_temp_87  #191 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_88, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_88, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_88) == 3):  #191 (line in Coconut source)
+                        _coconut_match_temp_81 = _coconut.isinstance(_coconut_match_temp_88, _coconut.str_like_types)  #191 (line in Coconut source)
+                        _coconut_match_set_name_u = _coconut_match_temp_88[0]  #191 (line in Coconut source)
+                        _coconut_match_set_name_todo = _coconut_match_temp_88[1]  #191 (line in Coconut source)
+                        _coconut_match_set_name_siblings = _coconut_match_temp_88[2]  #191 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #191 (line in Coconut source)
+                            _coconut_match_check_4 = True  #191 (line in Coconut source)
+            if _coconut_match_check_4:  #191 (line in Coconut source)
+                if _coconut_match_set_name_g is not _coconut_sentinel:  #191 (line in Coconut source)
+                    g = _coconut_match_set_name_g  #191 (line in Coconut source)
+                if _coconut_match_set_name_visited is not _coconut_sentinel:  #191 (line in Coconut source)
+                    visited = _coconut_match_set_name_visited  #191 (line in Coconut source)
+                if _coconut_match_set_name_roots is not _coconut_sentinel:  #191 (line in Coconut source)
+                    roots = _coconut_match_set_name_roots  #191 (line in Coconut source)
+                if _coconut_match_set_name_tree is not _coconut_sentinel:  #191 (line in Coconut source)
+                    tree = _coconut_match_set_name_tree  #191 (line in Coconut source)
+                if _coconut_match_set_name_u is not _coconut_sentinel:  #191 (line in Coconut source)
+                    u = _coconut_match_set_name_u  #191 (line in Coconut source)
+                if _coconut_match_set_name_todo is not _coconut_sentinel:  #191 (line in Coconut source)
+                    todo = _coconut_match_set_name_todo  #191 (line in Coconut source)
+                if _coconut_match_set_name_siblings is not _coconut_sentinel:  #191 (line in Coconut source)
+                    siblings = _coconut_match_set_name_siblings  #191 (line in Coconut source)
+                if _coconut_match_set_name_outer is not _coconut_sentinel:  #191 (line in Coconut source)
+                    outer = _coconut_match_set_name_outer  #191 (line in Coconut source)
+                if _coconut_match_set_name_forest is not _coconut_sentinel:  #191 (line in Coconut source)
+                    forest = _coconut_match_set_name_forest  #191 (line in Coconut source)
+            if _coconut_match_check_4 and (_coconut_match_temp_80 or _coconut_match_temp_81):  #191 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _finished:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #191 (line in Coconut source)
+
+            if _coconut_match_check_4:  #191 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_dfs)(g, visited, roots, ((u, todo, (tree, siblings)), outer), forest)  #192 (line in Coconut source)
+
+        if not _coconut_match_check_4:  #193 (line in Coconut source)
+            if TYPE_CHECKING or ((5 <= _coconut_match_args_len <= 6) and ("g" not in _coconut_match_kwargs_store) and ("visited" not in _coconut_match_kwargs_store) and ("roots" not in _coconut_match_kwargs_store) and ("tree" not in _coconut_match_kwargs_store) and ((_coconut_match_args_len > 5) != ("forest" in _coconut_match_kwargs_store))) and ((_coconut.isinstance(_coconut_match_args[4], (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_args[4], _coconut.abc.Sequence)) and _coconut.len(_coconut_match_args[4]) == 0):  #193 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #193 (line in Coconut source)
+                _coconut_match_temp_89 = False  #193 (line in Coconut source)
+                _coconut_match_set_name_g = _coconut_sentinel  #193 (line in Coconut source)
+                _coconut_match_set_name_visited = _coconut_sentinel  #193 (line in Coconut source)
+                _coconut_match_set_name_roots = _coconut_sentinel  #193 (line in Coconut source)
+                _coconut_match_set_name_tree = _coconut_sentinel  #193 (line in Coconut source)
+                _coconut_match_set_name_forest = _coconut_sentinel  #193 (line in Coconut source)
+                if TYPE_CHECKING:  #193 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #193 (line in Coconut source)
+                    g = _coconut_sentinel  #193 (line in Coconut source)
+                    visited = _coconut_sentinel  #193 (line in Coconut source)
+                    roots = _coconut_sentinel  #193 (line in Coconut source)
+                    tree = _coconut_sentinel  #193 (line in Coconut source)
+                    forest = _coconut_sentinel  #193 (line in Coconut source)
+                if (5 <= _coconut_match_args_len <= 6) and ("g" not in _coconut_match_kwargs) and ("visited" not in _coconut_match_kwargs) and ("roots" not in _coconut_match_kwargs) and ("tree" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 5) != ("forest" in _coconut_match_kwargs)):  #193 (line in Coconut source)
+                    _coconut_match_temp_90 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("g")  #193 (line in Coconut source)
+                    _coconut_match_temp_91 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("visited")  #193 (line in Coconut source)
+                    _coconut_match_temp_92 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("roots")  #193 (line in Coconut source)
+                    _coconut_match_temp_93 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("tree")  #193 (line in Coconut source)
+                    _coconut_match_temp_94 = _coconut_match_args[4]  #193 (line in Coconut source)
+                    _coconut_match_temp_95 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("forest")  #193 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_94, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_94, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_94) == 0):  #193 (line in Coconut source)
+                        _coconut_match_set_name_g = _coconut_match_temp_90  #193 (line in Coconut source)
+                        _coconut_match_set_name_visited = _coconut_match_temp_91  #193 (line in Coconut source)
+                        _coconut_match_set_name_roots = _coconut_match_temp_92  #193 (line in Coconut source)
+                        _coconut_match_set_name_tree = _coconut_match_temp_93  #193 (line in Coconut source)
+                        _coconut_match_temp_89 = _coconut.isinstance(_coconut_match_temp_94, _coconut.str_like_types)  #193 (line in Coconut source)
+                        _coconut_match_set_name_forest = _coconut_match_temp_95  #193 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #193 (line in Coconut source)
+                            _coconut_match_check_4 = True  #193 (line in Coconut source)
+                if _coconut_match_check_4:  #193 (line in Coconut source)
+                    if _coconut_match_set_name_g is not _coconut_sentinel:  #193 (line in Coconut source)
+                        g = _coconut_match_set_name_g  #193 (line in Coconut source)
+                    if _coconut_match_set_name_visited is not _coconut_sentinel:  #193 (line in Coconut source)
+                        visited = _coconut_match_set_name_visited  #193 (line in Coconut source)
+                    if _coconut_match_set_name_roots is not _coconut_sentinel:  #193 (line in Coconut source)
+                        roots = _coconut_match_set_name_roots  #193 (line in Coconut source)
+                    if _coconut_match_set_name_tree is not _coconut_sentinel:  #193 (line in Coconut source)
+                        tree = _coconut_match_set_name_tree  #193 (line in Coconut source)
+                    if _coconut_match_set_name_forest is not _coconut_sentinel:  #193 (line in Coconut source)
+                        forest = _coconut_match_set_name_forest  #193 (line in Coconut source)
+                if _coconut_match_check_4 and (_coconut_match_temp_89):  #193 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _finished:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #193 (line in Coconut source)
+
+            if _coconut_match_check_4:  #193 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_dfs)(g, visited, roots, (), (tree, forest))  #193 (line in Coconut source)
+
+
+
+        if _coconut_match_check_4 is False:  #186 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _finished:', _coconut_match_args)  #186 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #196 (line in Coconut source)
+def dfs(g: Array[T.List[int]], roots: _coconut.typing.Iterable[int]) -> T.List[Node[int]]:  #196 (line in Coconut source)
     """
     dfs :: Graph -> [Vertex] -> [Tree Vertex]
     -- the spanning forest of the vertices reachable from roots, visiting
     --  roots and successors in order
-    """  #147 (line in Coconut source)
-# an explicit stack (so deep graphs don't overflow Python's stack) and
-#  a visited set, like the ST monad in Haskell's implementation: Python
-#  has no persistent set (frozenset updates copy), so this is mutable
-    visited: T.Set[int] = set()  #151 (line in Coconut source)
-    forest: T.List[Node[int]] = []  #152 (line in Coconut source)
-    for root in roots:  #153 (line in Coconut source)
-        if root in visited:  #154 (line in Coconut source)
-            continue  #155 (line in Coconut source)
-        visited.add(root)  # NOQA (local visited set)  #156 (line in Coconut source)
-# each frame is (vertex, its successors still to visit, its children so far)
-        stack = [(root, iter(index(g, root)), []),]  #158 (line in Coconut source)
-        while stack:  #159 (line in Coconut source)
-            v, todo, children = stack[-1]  #160 (line in Coconut source)
-            w = next((w for w in todo if w not in visited), None)  #161 (line in Coconut source)
-            if w is not None:  #162 (line in Coconut source)
-                visited.add(w)  # NOQA (local visited set)  #163 (line in Coconut source)
-                stack.append((w, iter(index(g, w)), []))  # NOQA (local stack)  #164 (line in Coconut source)
-            else:  #165 (line in Coconut source)
-                stack.pop()  # NOQA (local stack)  #166 (line in Coconut source)
-                (stack[-1][2] if stack else forest).append(Node(v, children))  # NOQA (local stack)  #167 (line in Coconut source)
-    return forest  #168 (line in Coconut source)
+    """  #201 (line in Coconut source)
+    return _coconut_tail_call_of(_dfs)(g, set(), iter(roots), (), ())  #202 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfs)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfs)  #196 (line in Coconut source)
 
 
-@_coconut_tco  #171 (line in Coconut source)
-def dff(g: Array[T.List[int]]) -> T.List[Node[int]]:  #171 (line in Coconut source)
+@_coconut_tco  #205 (line in Coconut source)
+def dff(g: Array[T.List[int]]) -> T.List[Node[int]]:  #205 (line in Coconut source)
     """
     dff :: Graph -> [Tree Vertex]
-    """  #174 (line in Coconut source)
-    return _coconut_tail_call_of(dfs)(g, vertices(g))  #175 (line in Coconut source)
+    """  #208 (line in Coconut source)
+    return _coconut_tail_call_of(dfs)(g, vertices(g))  #209 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dff)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dff)  #205 (line in Coconut source)
 
 
-def postOrd(g: Array[T.List[int]]) -> T.List[int]:  #178 (line in Coconut source)
+def postOrd(g: Array[T.List[int]]) -> T.List[int]:  #212 (line in Coconut source)
     """
     postOrd :: Graph -> [Vertex]
-    """  #181 (line in Coconut source)
-    return [t.rootLabel for tree in dff(g) for t in postorder(tree)]  #182 (line in Coconut source)
+    """  #215 (line in Coconut source)
+    return [t.rootLabel for tree in dff(g) for t in postorder(tree)]  #216 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(postOrd)  #178 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(postOrd)  #212 (line in Coconut source)
 
 
-def topSort(g: Array[T.List[int]]) -> T.List[int]:  #185 (line in Coconut source)
+def topSort(g: Array[T.List[int]]) -> T.List[int]:  #219 (line in Coconut source)
     """
     topSort :: Graph -> [Vertex]
     -- every vertex comes before its successors (if the graph is acyclic)
-    """  #189 (line in Coconut source)
-    return postOrd(g)[::-1]  #190 (line in Coconut source)
+    """  #223 (line in Coconut source)
+    return postOrd(g)[::-1]  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(topSort)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(topSort)  #219 (line in Coconut source)
 
 
-@_coconut_tco  #193 (line in Coconut source)
-def reverseTopSort(g: Array[T.List[int]]) -> T.List[int]:  #193 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
+def reverseTopSort(g: Array[T.List[int]]) -> T.List[int]:  #227 (line in Coconut source)
     """
     reverseTopSort :: Graph -> [Vertex]
-    """  #196 (line in Coconut source)
-    return _coconut_tail_call_of(postOrd)(g)  #197 (line in Coconut source)
+    """  #230 (line in Coconut source)
+    return _coconut_tail_call_of(postOrd)(g)  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverseTopSort)  #193 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverseTopSort)  #227 (line in Coconut source)
 
 
-@_coconut_tco  #200 (line in Coconut source)
-def components(g: Array[T.List[int]]) -> T.List[Node[int]]:  #200 (line in Coconut source)
+@_coconut_tco  #234 (line in Coconut source)
+def components(g: Array[T.List[int]]) -> T.List[Node[int]]:  #234 (line in Coconut source)
     """
     components :: Graph -> [Tree Vertex]
     -- the connected components, ignoring edge directions
-    """  #204 (line in Coconut source)
-    return _coconut_tail_call_of(dff)(buildG(bounds(g), edges(g) + [(w, v) for v, w in edges(g)]))  #205 (line in Coconut source)
+    """  #238 (line in Coconut source)
+    return _coconut_tail_call_of(dff)(buildG(bounds(g), edges(g) + [(w, v) for v, w in edges(g)]))  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(components)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(components)  #234 (line in Coconut source)
 
 
-@_coconut_tco  #208 (line in Coconut source)
-def scc(g: Array[T.List[int]]) -> T.List[Node[int]]:  #208 (line in Coconut source)
+@_coconut_tco  #242 (line in Coconut source)
+def scc(g: Array[T.List[int]]) -> T.List[Node[int]]:  #242 (line in Coconut source)
     """
     scc :: Graph -> [Tree Vertex]
     -- the strongly connected components, in reverse topological order
-    """  #212 (line in Coconut source)
-    return _coconut_tail_call_of(dfs)(g, (reversed)(reverseTopSort(transposeG(g))))  #213 (line in Coconut source)
+    """  #246 (line in Coconut source)
+    return _coconut_tail_call_of(dfs)(g, (reversed)(reverseTopSort(transposeG(g))))  #247 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scc)  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scc)  #242 (line in Coconut source)
 
 
-def reachable(g: Array[T.List[int]], v: int) -> T.List[int]:  #216 (line in Coconut source)
+def reachable(g: Array[T.List[int]], v: int) -> T.List[int]:  #250 (line in Coconut source)
     """
     reachable :: Graph -> Vertex -> [Vertex]
-    """  #219 (line in Coconut source)
-    return [x for t in dfs(g, [v,]) for x in flatten(t)]  #220 (line in Coconut source)
+    """  #253 (line in Coconut source)
+    return [x for t in dfs(g, [v,]) for x in flatten(t)]  #254 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reachable)  #216 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reachable)  #250 (line in Coconut source)
 
 
-def path(g: Array[T.List[int]], v: int, w: int) -> bool:  #223 (line in Coconut source)
+def path(g: Array[T.List[int]], v: int, w: int) -> bool:  #257 (line in Coconut source)
     """
     path :: Graph -> Vertex -> Vertex -> Bool
-    """  #226 (line in Coconut source)
-    return w in reachable(g, v)  #227 (line in Coconut source)
+    """  #260 (line in Coconut source)
+    return w in reachable(g, v)  #261 (line in Coconut source)
 
 
 # Strongly connected components of keyed nodes:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(path)  #223 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(path)  #257 (line in Coconut source)
 
 
-_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #233 (line in Coconut source)
-_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #233 (line in Coconut source)
+_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #267 (line in Coconut source)
+_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #267 (line in Coconut source)
 
-def stronglyConnCompR(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]) -> T.List[SCC[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]]:  #233 (line in Coconut source)
+def stronglyConnCompR(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]) -> T.List[SCC[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]]:  #267 (line in Coconut source)
     """
     stronglyConnCompR :: Ord key => [(node, key, [key])] -> [SCC (node, key, [key])]
     -- the strongly connected components, in reverse topological order
     --  (each component comes after every component it depends on)
-    """  #238 (line in Coconut source)
-    items = list(entries)  #239 (line in Coconut source)
-    if not items:  #240 (line in Coconut source)
-        return []  #241 (line in Coconut source)
-    g, node_from_vertex, _ = graphFromEdges(items)  #242 (line in Coconut source)
+    """  #272 (line in Coconut source)
+    items = list(entries)  #273 (line in Coconut source)
+    if not items:  #274 (line in Coconut source)
+        return []  #275 (line in Coconut source)
+    g, node_from_vertex, _ = graphFromEdges(items)  #276 (line in Coconut source)
 
-    @_coconut_tco  #244 (line in Coconut source)
-    def decode(t: Node[int]) -> SCC[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]:  #244 (line in Coconut source)
-        v = t.rootLabel  #245 (line in Coconut source)
-        if t.subForest or v in index(g, v):  #246 (line in Coconut source)
-            return _coconut_tail_call_of(CyclicSCC)([node_from_vertex(x) for x in flatten(t)])  #247 (line in Coconut source)
-        return _coconut_tail_call_of(AcyclicSCC)(node_from_vertex(v))  #248 (line in Coconut source)
+    @_coconut_tco  #278 (line in Coconut source)
+    def decode(t: Node[int]) -> SCC[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]:  #278 (line in Coconut source)
+        v = t.rootLabel  #279 (line in Coconut source)
+        if t.subForest or v in index(g, v):  #280 (line in Coconut source)
+            return _coconut_tail_call_of(CyclicSCC)([node_from_vertex(x) for x in flatten(t)])  #281 (line in Coconut source)
+        return _coconut_tail_call_of(AcyclicSCC)(node_from_vertex(v))  #282 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode, None, {"Node": lambda: Node, "int": lambda: int, "SCC": lambda: SCC, "_coconut": lambda: _coconut, "_coconut_typevar_N_2": lambda: _coconut_typevar_N_2, "_coconut_typevar_K_2": lambda: _coconut_typevar_K_2, "T": lambda: T})  #244 (line in Coconut source)
-
-
-    return [decode(t) for t in scc(g)]  #250 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode, None, {"Node": lambda: Node, "int": lambda: int, "SCC": lambda: SCC, "_coconut": lambda: _coconut, "_coconut_typevar_N_2": lambda: _coconut_typevar_N_2, "_coconut_typevar_K_2": lambda: _coconut_typevar_K_2, "T": lambda: T})  #278 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stronglyConnCompR)  #233 (line in Coconut source)
+    return [decode(t) for t in scc(g)]  #284 (line in Coconut source)
 
 
-_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #253 (line in Coconut source)
-_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #253 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stronglyConnCompR)  #267 (line in Coconut source)
 
-def stronglyConnComp(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_3, _coconut_typevar_K_3, T.List[_coconut_typevar_K_3]])]) -> T.List[SCC[_coconut_typevar_N_3]]:  #253 (line in Coconut source)
+
+_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #287 (line in Coconut source)
+_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #287 (line in Coconut source)
+
+def stronglyConnComp(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_3, _coconut_typevar_K_3, T.List[_coconut_typevar_K_3]])]) -> T.List[SCC[_coconut_typevar_N_3]]:  #287 (line in Coconut source)
     """
     stronglyConnComp :: Ord key => [(node, key, [key])] -> [SCC node]
-    """  #256 (line in Coconut source)
-    return [T.cast(SCC[_coconut_typevar_N_3], fmap(_coconut.operator.itemgetter((0)), c)) for c in stronglyConnCompR(entries)]  #257 (line in Coconut source)
+    """  #290 (line in Coconut source)
+    return [T.cast(SCC[_coconut_typevar_N_3], fmap(_coconut.operator.itemgetter((0)), c)) for c in stronglyConnCompR(entries)]  #291 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stronglyConnComp)  #253 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stronglyConnComp)  #287 (line in Coconut source)
 
 
-__all__ = ["Vertex", "Edge", "Bounds", "Graph", "Table", "SCC", "AcyclicSCC", "CyclicSCC", "flattenSCC", "flattenSCCs", "vertices", "edges", "buildG", "transposeG", "outdegree", "indegree", "graphFromEdges", "graphFromEdges_", "dfs", "dff", "postOrd", "topSort", "reverseTopSort", "components", "scc", "reachable", "path", "stronglyConnCompR", "stronglyConnComp"]  #260 (line in Coconut source)
+__all__ = ["Vertex", "Edge", "Bounds", "Graph", "Table", "SCC", "AcyclicSCC", "CyclicSCC", "flattenSCC", "flattenSCCs", "vertices", "edges", "buildG", "transposeG", "outdegree", "indegree", "graphFromEdges", "graphFromEdges_", "dfs", "dff", "postOrd", "topSort", "reverseTopSort", "components", "scc", "reachable", "path", "stronglyConnCompR", "stronglyConnComp"]  #294 (line in Coconut source)

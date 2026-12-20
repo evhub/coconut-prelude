@@ -3,9 +3,12 @@
 import typing as T
 from fractions import Fraction
 
+import pytest
+
 from prelude import *  # NOQA
 from prelude.base.classes import guard
 from prelude import operator <>
+from prelude.tests.helpers import raised
 from prelude import operator <$>
 from prelude import operator <*>
 from prelude import operator >>>=
@@ -72,13 +75,7 @@ def test_Ordering() -> None:
     assert lt <> gt == lt
     assert eq <> gt == gt
     assert mconcat([eq, eq, gt, lt]) == gt
-    for bad in (=> succ(gt), => pred(lt), => toEnum(3, Ordering)):
-        try:
-            bad()
-        except ValueError:
-            pass
-        else:
-            assert False
+    assert and_(raised(bad) `isinstance` ValueError for bad in (=> succ(gt), => pred(lt), => toEnum(3, Ordering)))
 
 
 def test_Tuples() -> None:
@@ -428,24 +425,27 @@ def test_Foldable() -> None:
     assert toList(Left(1)) |> list == []
 
 
-def test_Traversable() -> None:
-    for _sequence in [sequenceA, sequence]:
-        assert _sequence([Just(1), nothing, Just(3)]) == nothing
-        assert _sequence([Right(1), Right(2), Left(3), Right(4)]) == Left(3)
-        assert _sequence([[1, 2, 3], [], [4], [5, 6]]) == []
-        assert _sequence([Just(1), Just(2), Just(3)]) == Just([1, 2, 3])
-        assert _sequence((Just(1), Just(2))) == Just((1, 2))
-        assert _sequence([Right(1), Right(2), Right(3)]) == Right([1, 2, 3])
-        assert _sequence([[1, 2], [3]]) == [[1, 3], [2, 3]]
-        assert _sequence(Just([1, 2])) == [Just(1), Just(2)]
-        assert _sequence(nothing) `asTypeOf` [] == [nothing]
-        assert _sequence({"a": Just(1), "b": Just(2)}) == Just({"a": 1, "b": 2})
-        assert _sequence([]) `asTypeOf` Just(None) == Just([])
-    for _traverse in [traverse, mapM]:
-        assert _traverse(x => [x], [1, 2, 3]) == [[1, 2, 3]]
-        assert _traverse(Just, [Just(1), nothing, Just(2)]) == Just([Just(1), nothing, Just(2)])
-        assert _traverse(x => Just(x) if x > 0 else nothing, [1, 2]) == Just([1, 2])
-        assert _traverse(x => Just(x) if x > 0 else nothing, [1, 0]) == nothing
+@pytest.mark.parametrize("_sequence", [sequenceA, sequence])
+def test_sequence(_sequence: T.Any) -> None:
+    assert _sequence([Just(1), nothing, Just(3)]) == nothing
+    assert _sequence([Right(1), Right(2), Left(3), Right(4)]) == Left(3)
+    assert _sequence([[1, 2, 3], [], [4], [5, 6]]) == []
+    assert _sequence([Just(1), Just(2), Just(3)]) == Just([1, 2, 3])
+    assert _sequence((Just(1), Just(2))) == Just((1, 2))
+    assert _sequence([Right(1), Right(2), Right(3)]) == Right([1, 2, 3])
+    assert _sequence([[1, 2], [3]]) == [[1, 3], [2, 3]]
+    assert _sequence(Just([1, 2])) == [Just(1), Just(2)]
+    assert _sequence(nothing) `asTypeOf` [] == [nothing]
+    assert _sequence({"a": Just(1), "b": Just(2)}) == Just({"a": 1, "b": 2})
+    assert _sequence([]) `asTypeOf` Just(None) == Just([])
+
+
+@pytest.mark.parametrize("_traverse", [traverse, mapM])
+def test_traverse(_traverse: T.Any) -> None:
+    assert _traverse(x => [x], [1, 2, 3]) == [[1, 2, 3]]
+    assert _traverse(Just, [Just(1), nothing, Just(2)]) == Just([Just(1), nothing, Just(2)])
+    assert _traverse(x => Just(x) if x > 0 else nothing, [1, 2]) == Just([1, 2])
+    assert _traverse(x => Just(x) if x > 0 else nothing, [1, 0]) == nothing
 
 
 def test_Miscellaneous_functions() -> None:
@@ -471,13 +471,8 @@ def test_Miscellaneous_functions() -> None:
         def __pure__(x: T.Any) -> Test = Test(x)
 
     assert mempty `asTypeOf` Test(1) == Test(0)
-    for _error in [error, errorWithoutStackTrace]:
-        try:
-            _error("derp")
-        except ErrorCall as err:
-            assert str(err) == "derp"
-        else:
-            assert False, "expected error"
+    errs = [raised(() => raise_error("derp")) for raise_error in [error, errorWithoutStackTrace]]
+    assert and_(err `isinstance` ErrorCall and str(err) == "derp" for err in errs), errs
     try:
         undefined + 1  # pyright: ignore
     except ErrorCall:
@@ -636,15 +631,10 @@ def test_Read() -> None:
     assert read("1 % 3") == 1 `over` 3
     assert read("1", float) == 1.0
     assert read("1.5e3") == 1500.0
-    for x in [Just([1, 2]), (nothing, "a\nb"), [lt, gt], Left(-1 `over` 2), 1.0e-2, {1: (2, 3)}]:
-        assert read(show(x)) == x
-    for bad in ["Just", "[1,", "Foo 1", "1 2"]:
-        try:
-            read(bad)
-        except ValueError:
-            pass
-        else:
-            assert False, bad
+    xs = [Just([1, 2]), (nothing, "a\nb"), [lt, gt], Left(-1 `over` 2), 1.0e-2, {1: (2, 3)}]
+    assert [read(show(x)) for x in xs] == xs
+    bads = ["Just", "[1,", "Foo 1", "1 2"]
+    assert [raised(() => read(bad)) `isinstance` ValueError for bad in bads] == [True] * len(bads)
     try:
         read("1", str)
     except ValueError:

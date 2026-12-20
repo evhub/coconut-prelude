@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xacd48d63
+# __coconut_hash__ = 0xd9db5d2c
 
 # Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../../prelude-source/Control/Concurrent/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -212,43 +212,50 @@ myThreadId: IO = IO(lambda: ThreadId(_threading.current_thread()))  #97 (line in
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #97 (line in Coconut source)
 
 
-def _sleep_until(deadline: float) -> None:  #100 (line in Coconut source)
-    """Sleeps in short steps, so that an exception thrown to the thread arrives promptly."""  #101 (line in Coconut source)
-    for left in (takewhile)(_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ()), (deadline - _time.monotonic() for _ in count())):  #102 (line in Coconut source)
-        _interruptible_point()  #103 (line in Coconut source)
-        _time.sleep(min(left, 0.01))  #104 (line in Coconut source)
+def _nap(left: float) -> None:  #100 (line in Coconut source)
+    """One step of _sleep_until, with left seconds to go."""  #101 (line in Coconut source)
+    _interruptible_point()  #102 (line in Coconut source)
+    _time.sleep(min(left, 0.01))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sleep_until)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nap)  #100 (line in Coconut source)
 
 
-@_coconut_tco  #107 (line in Coconut source)
-def threadDelay(microseconds: int) -> IO:  #107 (line in Coconut source)
+def _sleep_until(deadline: float) -> None:  #106 (line in Coconut source)
+    """Sleeps in short steps, so that an exception thrown to the thread arrives promptly."""  #107 (line in Coconut source)
+    ((consume)((map)(_nap, (takewhile)(_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ()), (deadline - _time.monotonic() for _ in count())))))  #108 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sleep_until)  #106 (line in Coconut source)
+
+
+@_coconut_tco  #116 (line in Coconut source)
+def threadDelay(microseconds: int) -> IO:  #116 (line in Coconut source)
     """
     threadDelay :: Int -> IO ()
     -- interruptible by throwTo and killThread (even inside mask), as in GHC
-    """  #111 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _sleep_until(_time.monotonic() + microseconds / 10**6) or ())  #112 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _sleep_until(_time.monotonic() + microseconds / 10**6) or ())  #121 (line in Coconut source)
 
 
 #: yield :: IO ()
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadDelay)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadDelay)  #116 (line in Coconut source)
 
 
-yield_: IO = IO(lambda: _time.sleep(0) or ())  #116 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #116 (line in Coconut source)
+yield_: IO = IO(lambda: _time.sleep(0) or ())  #125 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
 
 
-@_coconut_tco  #119 (line in Coconut source)
-def waitThread(tid: ThreadId) -> IO:  #119 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def waitThread(tid: ThreadId) -> IO:  #128 (line in Coconut source)
     """
     waitThread :: ThreadId -> IO ()
     -- waits for a thread to finish (not in Haskell, where you'd use an MVar)
-    """  #123 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: tid.thread.join() or ())  #124 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: tid.thread.join() or ())  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitThread)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitThread)  #128 (line in Coconut source)
 
 
-__all__ = ["ThreadId", "forkIO", "forkFinally", "forkIOWithUnmask", "killThread", "throwTo", "myThreadId", "threadDelay", "yield_", "waitThread", "MVar", "newMVar", "newEmptyMVar", "takeMVar", "putMVar", "readMVar", "modifyMVar_", "modifyMVar", "tryTakeMVar", "tryPutMVar", "Chan", "newChan", "writeChan", "readChan", "getChanContents", "writeList2Chan"]  #127 (line in Coconut source)
+__all__ = ["ThreadId", "forkIO", "forkFinally", "forkIOWithUnmask", "killThread", "throwTo", "myThreadId", "threadDelay", "yield_", "waitThread", "MVar", "newMVar", "newEmptyMVar", "takeMVar", "putMVar", "readMVar", "modifyMVar_", "modifyMVar", "tryTakeMVar", "tryPutMVar", "Chan", "newChan", "writeChan", "readChan", "getChanContents", "writeList2Chan"]  #136 (line in Coconut source)

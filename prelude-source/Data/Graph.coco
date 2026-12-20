@@ -139,33 +139,67 @@ def graphFromEdges_[N, K](entries: (N; K; T.List[K])$[]) -> (Array[T.List[int]];
 # Depth-first search:
 
 
-def dfs(g: Array[T.List[int]], roots: int$[]) -> T.List[Node[int]]:
+# dfs is two mutually tail-recursive functions over an explicit stack (so
+#  deep graphs don't overflow Python's stack): the path being explored is
+#  nested pairs (innermost first) of (vertex, successors still to visit,
+#  children so far as nested pairs, newest first) frames, and the finished
+#  trees are nested pairs too. Like the ST monad in Haskell's implementation,
+#  the visited set is mutable: Python has no persistent set (frozenset
+#  updates copy).
+
+
+def _visit(visited: T.Set[int], v: int) -> T.Set[int]:
+    visited.add(v)  # NOQA (the local visited set)
+    return visited
+
+
+def _unpairs(pairs: T.Any) -> T.List[T.Any] =
+    """The items of nested pairs that hold them newest first, oldest first."""
+    (
+        unfold(p => p or None, pairs)
+        |> list
+        |> reversed
+        |> list
+    )
+
+
+case def _dfs:
+    """Explores the next successor of the innermost vertex on the path, or finishes that vertex."""
+    type(g: Array[T.List[int]], visited: T.Set[int], roots: T.Iterator[int], path: T.Any, forest: T.Any) -> T.List[
+        Node[int]
+    ]
+    # nothing being explored: start a tree at the next unvisited root, if any
+    case(g, visited, roots, (), forest) =
+        root = next((r for r in roots if r not in visited), None)
+        (
+            _unpairs(forest) if root is None
+            else _dfs(g, _visit(visited, root), roots, ((root, iter(index(g, root)), ()), ()), forest)
+        )
+    case(g, visited, roots, ((v, todo, children), rest) as path, forest) =
+        w = next((u for u in todo if u not in visited), None)
+        (
+            _dfs(g, _visit(visited, w), roots, ((w, iter(index(g, w)), ()), path), forest) if w is not None
+            else _finished(g, visited, roots, Node(v, _unpairs(children)), rest, forest)
+        )
+
+
+case def _finished:
+    """Adds a finished tree to its parent's children, or to the forest if it's a root's."""
+    type(g: Array[T.List[int]], visited: T.Set[int], roots: T.Iterator[int], tree: Node[int], path: T.Any, forest: T.Any) -> T.List[
+        Node[int]
+    ]
+    case(g, visited, roots, tree, ((u, todo, siblings), outer), forest) =
+        _dfs(g, visited, roots, ((u, todo, (tree, siblings)), outer), forest)
+    case(g, visited, roots, tree, (), forest) = _dfs(g, visited, roots, (), (tree, forest))
+
+
+def dfs(g: Array[T.List[int]], roots: int$[]) -> T.List[Node[int]] =
     """
     dfs :: Graph -> [Vertex] -> [Tree Vertex]
     -- the spanning forest of the vertices reachable from roots, visiting
     --  roots and successors in order
     """
-    # an explicit stack (so deep graphs don't overflow Python's stack) and
-    #  a visited set, like the ST monad in Haskell's implementation: Python
-    #  has no persistent set (frozenset updates copy), so this is mutable
-    visited: T.Set[int] = set()
-    forest: T.List[Node[int]] = []
-    for root in roots:
-        if root in visited:
-            continue
-        visited.add(root)  # NOQA (local visited set)
-        # each frame is (vertex, its successors still to visit, its children so far)
-        stack = [(root, iter(index(g, root)), [])]
-        while stack:
-            v, todo, children = stack[-1]
-            w = next((w for w in todo if w not in visited), None)
-            if w is not None:
-                visited.add(w)  # NOQA (local visited set)
-                stack.append((w, iter(index(g, w)), []))  # NOQA (local stack)
-            else:
-                stack.pop()  # NOQA (local stack)
-                (stack[-1][2] if stack else forest).append(Node(v, children))  # NOQA (local stack)
-    return forest
+    _dfs(g, set(), iter(roots), (), ())
 
 
 def dff(g: Array[T.List[int]]) -> T.List[Node[int]] =

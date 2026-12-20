@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x34dbc4f3
+# __coconut_hash__ = 0x91199300
 
 # Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../../prelude-source/Data/Functor/Foldable.coco by the Coconut compiler; edit that file rather than this one.
@@ -986,214 +986,219 @@ def _unroll(coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any, expand
     their parents.
     """  #144 (line in Coconut source)
     seeds: T.List[T.Any] = [seed,]  #145 (line in Coconut source)
-    layers: T.List[T.Any] = []  #146 (line in Coconut source)
 
-    @_coconut_tco  #148 (line in Coconut source)
-    def hole(child: T.Any) -> T.Any:  #148 (line in Coconut source)
-        if not expand(child):  #149 (line in Coconut source)
-            return child  #150 (line in Coconut source)
-        seeds.append(child)  # NOQA (building the table)  #151 (line in Coconut source)
-        return _coconut_tail_call_of(_Hole)(len(seeds) - 1)  #152 (line in Coconut source)
+    @_coconut_tco  #147 (line in Coconut source)
+    def hole(child: T.Any) -> T.Any:  #147 (line in Coconut source)
+        if not expand(child):  #148 (line in Coconut source)
+            return child  #149 (line in Coconut source)
+        seeds.append(child)  # NOQA (building the table)  #150 (line in Coconut source)
+        return _coconut_tail_call_of(_Hole)(len(seeds) - 1)  #151 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(hole, None, {"T": lambda: T})  #148 (line in Coconut source)
+# seeds grows as this runs, so it visits every seed
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(hole, None, {"T": lambda: T})  #147 (line in Coconut source)
 
 
-    for s in seeds:  # seeds grows as the loop runs, so this visits every seed  #154 (line in Coconut source)
-        layers.append(fmap(hole, coalg(s)))  # NOQA (building the table)  #155 (line in Coconut source)
-    return (seeds, layers)  #156 (line in Coconut source)
+    layers = [fmap(hole, coalg(s)) for s in seeds]  #154 (line in Coconut source)
+    return (seeds, layers)  #155 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unroll)  #136 (line in Coconut source)
 
 
-def _fill(value: _coconut.typing.Callable[[int], T.Any], layer: T.Any) -> T.Any:  #159 (line in Coconut source)
-    """Replace each _Hole child of layer with value(index), and unwrap finished (_Done) children."""  #160 (line in Coconut source)
-    return fmap(lambda child: value(child.index) if (isinstance)(child, _Hole) else child.value if (isinstance)(child, _Done) else child, layer)  #161 (line in Coconut source)
+def _fill(value: _coconut.typing.Callable[[int], T.Any], layer: T.Any) -> T.Any:  #158 (line in Coconut source)
+    """Replace each _Hole child of layer with value(index), and unwrap finished (_Done) children."""  #159 (line in Coconut source)
+    return fmap(lambda child: value(child.index) if (isinstance)(child, _Hole) else child.value if (isinstance)(child, _Done) else child, layer)  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fill)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fill)  #158 (line in Coconut source)
 
 
-def _fold_table(layers: T.List[T.Any], combine: _coconut.typing.Callable[[int, T.Any, _coconut.typing.Callable[[int], T.Any]], T.Any]) -> T.Any:  #169 (line in Coconut source)
-    results: T.List[T.Any] = [None,] * len(layers)  #170 (line in Coconut source)
-    for i in reversed(range(len(layers))):  #171 (line in Coconut source)
+def _fold_table(layers: T.List[T.Any], combine: _coconut.typing.Callable[[int, T.Any, _coconut.typing.Callable[[int], T.Any]], T.Any]) -> T.Any:  #168 (line in Coconut source)
+    results: T.List[T.Any] = [None,] * len(layers)  #169 (line in Coconut source)
+
+    def fill(i: int) -> None:  #171 (line in Coconut source)
         results[i] = combine(i, layers[i], results.__getitem__)  # NOQA (filling in the table)  #172 (line in Coconut source)
-    return results[0]  #173 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(fill, None, {"int": lambda: int})  #171 (line in Coconut source)
+
+
+    ((consume)((map)(fill, reversed(range(len(layers))))))  #174 (line in Coconut source)
+    return results[0]  #179 (line in Coconut source)
 
 
 # Folds:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fold_table)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fold_table)  #168 (line in Coconut source)
 
 
-@_coconut_tco  #179 (line in Coconut source)
-def hylo(alg: _coconut.typing.Callable[[T.Any], T.Any], coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #179 (line in Coconut source)
+@_coconut_tco  #185 (line in Coconut source)
+def hylo(alg: _coconut.typing.Callable[[T.Any], T.Any], coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #185 (line in Coconut source)
     """
     hylo :: Functor f => (f b -> b) -> (a -> f a) -> a -> b
     -- unfolds seed with coalg and folds the result with alg, without
     --  building the intermediate structure
-    """  #184 (line in Coconut source)
-    return _coconut_tail_call_of(_fold_table)(_unroll(coalg, seed)[1], lambda i, layer, result: alg(_fill(result, layer)))  #185 (line in Coconut source)
+    """  #190 (line in Coconut source)
+    return _coconut_tail_call_of(_fold_table)(_unroll(coalg, seed)[1], lambda i, layer, result: alg(_fill(result, layer)))  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hylo)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hylo)  #185 (line in Coconut source)
 
 
-@_coconut_tco  #188 (line in Coconut source)
-def cata(alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #188 (line in Coconut source)
+@_coconut_tco  #194 (line in Coconut source)
+def cata(alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #194 (line in Coconut source)
     """
     cata :: Recursive t => (Base t a -> a) -> t -> a
     -- folds t bottom-up: alg gets each layer with its children already folded
-    """  #192 (line in Coconut source)
-    if _is_sequence(t):  #193 (line in Coconut source)
-        return reduce(lambda acc, x: alg(Cons(x, acc)), reversed(t), alg(Nil()))  #193 (line in Coconut source)
-    return _coconut_tail_call_of(hylo)(alg, project, t)  #193 (line in Coconut source)
+    """  #198 (line in Coconut source)
+    if _is_sequence(t):  #199 (line in Coconut source)
+        return reduce(lambda acc, x: alg(Cons(x, acc)), reversed(t), alg(Nil()))  #199 (line in Coconut source)
+    return _coconut_tail_call_of(hylo)(alg, project, t)  #199 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cata)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cata)  #194 (line in Coconut source)
 
 
-fold = cata  #200 (line in Coconut source)
+fold = cata  #206 (line in Coconut source)
 
 
-def para(alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #203 (line in Coconut source)
+def para(alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #209 (line in Coconut source)
     """
     para :: Recursive t => (Base t (t, a) -> a) -> t -> a
     -- like cata, but alg also sees each original child: its children are
     --  (subtree, folded result) pairs
-    """  #208 (line in Coconut source)
-    _coconut_where_seeds_0, _coconut_where_layers_0 = _unroll(project, t)  #210 (line in Coconut source)
+    """  #214 (line in Coconut source)
+    _coconut_where_seeds_0, _coconut_where_layers_0 = _unroll(project, t)  #216 (line in Coconut source)
 
 
-    return _fold_table(_coconut_where_layers_0, lambda i, layer, result: alg(_fill(lambda j: (_coconut_where_seeds_0[j], result(j)), layer)))  #209 (line in Coconut source)
+    return _fold_table(_coconut_where_layers_0, lambda i, layer, result: alg(_fill(lambda j: (_coconut_where_seeds_0[j], result(j)), layer)))  #215 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(para)  #203 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(para)  #209 (line in Coconut source)
 
 
-class Cofree(_coconut.collections.namedtuple("Cofree", ('head', 'tail'))):  #213 (line in Coconut source)
+class Cofree(_coconut.collections.namedtuple("Cofree", ('head', 'tail'))):  #219 (line in Coconut source)
     """
     data Cofree f a = a :< f (Cofree f a)
     -- a folded result, with the results for every layer below it
-    """  #217 (line in Coconut source)
+    """  #223 (line in Coconut source)
 
 
-    __slots__ = ()  #213 (line in Coconut source)
-    _coconut_is_data = True  #213 (line in Coconut source)
-    __match_args__ = ('head', 'tail')  #213 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #213 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #213 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #213 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #213 (line in Coconut source)
-    def __eq__(self, other):  #213 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #213 (line in Coconut source)
-    def __hash__(self):  #213 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #213 (line in Coconut source)
-    if not TYPE_CHECKING:  #213 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #213 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #213 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #213 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #213 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (head, tail,) = _coconut.data_field_getters(2)  #213 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #213 (line in Coconut source)
+    __slots__ = ()  #219 (line in Coconut source)
+    _coconut_is_data = True  #219 (line in Coconut source)
+    __match_args__ = ('head', 'tail')  #219 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #219 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #219 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #219 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #219 (line in Coconut source)
+    def __eq__(self, other):  #219 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #219 (line in Coconut source)
+    def __hash__(self):  #219 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #219 (line in Coconut source)
+    if not TYPE_CHECKING:  #219 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #219 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #219 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #219 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #219 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (head, tail,) = _coconut.data_field_getters(2)  #219 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #219 (line in Coconut source)
 
-def histo(alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #220 (line in Coconut source)
+def histo(alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #226 (line in Coconut source)
     """
     histo :: Recursive t => (Base t (Cofree (Base t) a) -> a) -> t -> a
     -- like cata, but alg sees the whole history of results below each
     --  layer, as Cofree values (head is a child's result, tail its layer)
-    """  #225 (line in Coconut source)
-    return _fold_table(_unroll(project, t)[1], lambda i, layer, result: _histo_step(alg, _fill(result, layer))).head  #226 (line in Coconut source)
+    """  #231 (line in Coconut source)
+    return _fold_table(_unroll(project, t)[1], lambda i, layer, result: _histo_step(alg, _fill(result, layer))).head  #232 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(histo)  #220 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(histo)  #226 (line in Coconut source)
 
 
-@_coconut_tco  #229 (line in Coconut source)
-def _histo_step(alg: _coconut.typing.Callable[[T.Any], T.Any], filled: T.Any) -> Cofree:  #229 (line in Coconut source)
-    return _coconut_tail_call_of(Cofree)(alg(filled), filled)  #230 (line in Coconut source)
+@_coconut_tco  #235 (line in Coconut source)
+def _histo_step(alg: _coconut.typing.Callable[[T.Any], T.Any], filled: T.Any) -> Cofree:  #235 (line in Coconut source)
+    return _coconut_tail_call_of(Cofree)(alg(filled), filled)  #236 (line in Coconut source)
 
 
 # Unfolds:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_histo_step)  #229 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_histo_step)  #235 (line in Coconut source)
 
 
-def ana(coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #236 (line in Coconut source)
+def ana(coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #242 (line in Coconut source)
     """
     ana :: Corecursive t => (a -> Base t a) -> a -> t
     -- unfolds seed top-down, building the structure with embed (ListF
     --  layers build a list, Maybe layers an int, other layers Fix values)
-    """  #241 (line in Coconut source)
-    _coconut_where_layers_1 = _unroll(coalg, seed)[1]  #247 (line in Coconut source)
+    """  #247 (line in Coconut source)
+    _coconut_where_layers_1 = _unroll(coalg, seed)[1]  #253 (line in Coconut source)
 
 
-    return (_ana_list(_coconut_where_layers_1) if all(((isinstance)(layer, (Nil, Cons)) for layer in _coconut_where_layers_1)) else _fold_table(_coconut_where_layers_1, lambda i, layer, result: embed(_fill(result, layer))))  #242 (line in Coconut source)
+    return (_ana_list(_coconut_where_layers_1) if all(((isinstance)(layer, (Nil, Cons)) for layer in _coconut_where_layers_1)) else _fold_table(_coconut_where_layers_1, lambda i, layer, result: embed(_fill(result, layer))))  #248 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ana)  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ana)  #242 (line in Coconut source)
 
 
-def _ana_list(layers: T.List[T.Any]) -> T.List[T.Any]:  #250 (line in Coconut source)
-    return [layer.head for layer in layers if (isinstance)(layer, Cons)]  #251 (line in Coconut source)
+def _ana_list(layers: T.List[T.Any]) -> T.List[T.Any]:  #256 (line in Coconut source)
+    return [layer.head for layer in layers if (isinstance)(layer, Cons)]  #257 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ana_list)  #250 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ana_list)  #256 (line in Coconut source)
 
 
-unfold_ = ana  #254 (line in Coconut source)
+unfold_ = ana  #260 (line in Coconut source)
 
 
-def apo(coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #257 (line in Coconut source)
+def apo(coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #263 (line in Coconut source)
     """
     apo :: Corecursive t => (a -> Base t (Either t a)) -> a -> t
     -- like ana, but coalg can end a branch early with Left(finished subtree)
     --  (and continue it with Right(seed))
-    """  #262 (line in Coconut source)
-    _coconut_where_layers_2 = _unroll(_coconut_base_compose(coalg, (_coconut_partial(fmap, _unwrap_apo), 0, False)), seed, lambda child: not ((isinstance)(child, _Done)))[1]  #264 (line in Coconut source)
+    """  #268 (line in Coconut source)
+    _coconut_where_layers_2 = _unroll(_coconut_base_compose(coalg, (_coconut_partial(fmap, _unwrap_apo), 0, False)), seed, lambda child: not ((isinstance)(child, _Done)))[1]  #270 (line in Coconut source)
 
 
-    return _fold_table(_coconut_where_layers_2, lambda i, layer, result: embed(_fill(result, layer)))  #263 (line in Coconut source)
+    return _fold_table(_coconut_where_layers_2, lambda i, layer, result: embed(_fill(result, layer)))  #269 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(apo)  #257 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(apo)  #263 (line in Coconut source)
 
 
-@_coconut_tco  #263 (line in Coconut source)
-def _unwrap_apo(e: T.Any) -> T.Any:  #267 (line in Coconut source)
-    if (isinstance)(e, Right):  #268 (line in Coconut source)
-        return e.x  #268 (line in Coconut source)
-    return _coconut_tail_call_of(_Done)(e.x)  #268 (line in Coconut source)
+@_coconut_tco  #269 (line in Coconut source)
+def _unwrap_apo(e: T.Any) -> T.Any:  #273 (line in Coconut source)
+    if (isinstance)(e, Right):  #274 (line in Coconut source)
+        return e.x  #274 (line in Coconut source)
+    return _coconut_tail_call_of(_Done)(e.x)  #274 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unwrap_apo)  #267 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unwrap_apo)  #273 (line in Coconut source)
 
 
-@_coconut_tco  #271 (line in Coconut source)
-def refix(t: T.Any) -> T.Any:  #271 (line in Coconut source)
+@_coconut_tco  #277 (line in Coconut source)
+def refix(t: T.Any) -> T.Any:  #277 (line in Coconut source)
     """
     refix :: (Recursive s, Corecursive t, Base s ~ Base t) => s -> t
     -- converts between fixed points of the same base functor, e.g. a list
     --  to a Fix of ListF layers
-    """  #276 (line in Coconut source)
-    return _coconut_tail_call_of(cata)(Fix, t)  #277 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    return _coconut_tail_call_of(cata)(Fix, t)  #283 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(refix)  #271 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(refix)  #277 (line in Coconut source)
 
 
-@_coconut_tco  #280 (line in Coconut source)
-def hoist(nat: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #280 (line in Coconut source)
+@_coconut_tco  #286 (line in Coconut source)
+def hoist(nat: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #286 (line in Coconut source)
     """
     hoist :: (Recursive s, Corecursive t) => (forall a. Base s a -> Base t a) -> s -> t
     -- applies nat to every layer
-    """  #284 (line in Coconut source)
-    return _coconut_tail_call_of(cata)(_coconut_base_compose(nat, (embed, 0, False)), t)  #285 (line in Coconut source)
+    """  #290 (line in Coconut source)
+    return _coconut_tail_call_of(cata)(_coconut_base_compose(nat, (embed, 0, False)), t)  #291 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoist)  #280 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoist)  #286 (line in Coconut source)
 
 
-__all__ = ["Fix", "unFix", "ListF", "Nil", "Cons", "NodeF", "TreeF", "project", "embed", "hylo", "cata", "fold", "para", "Cofree", "histo", "ana", "unfold_", "apo", "refix", "hoist"]  #288 (line in Coconut source)
+__all__ = ["Fix", "unFix", "ListF", "Nil", "Cons", "NodeF", "TreeF", "project", "embed", "hylo", "cata", "fold", "para", "Cofree", "histo", "ana", "unfold_", "apo", "refix", "hoist"]  #294 (line in Coconut source)

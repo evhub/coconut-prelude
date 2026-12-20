@@ -3,6 +3,7 @@
 import typing as T
 import os
 
+from prelude.tests.helpers import raised
 from prelude.base.types import Just, nothing, Left, Right
 from prelude.base.classes import pure
 from prelude.base.io import unIO
@@ -76,8 +77,7 @@ def test_Numeric() -> None:
         (showSigned(showInt, 7, -5), "(-5)"),
         (showSigned(showInt, 0, -5), "-5"),
     ]
-    for shower, expected in cases:
-        assert shower("") == expected, (shower(""), expected)
+    assert [shower("") for shower, _ in cases] == [expected for _, expected in cases]
     assert showHex(255)("!") == "ff!"
     assert readHex("ff rest") == [(255, " rest")]
     assert readOct("17") == [(15, "")]
@@ -112,15 +112,9 @@ def test_Printf(capsys: T.Any) -> None:
         (("%.3d", 7), "007"),
         (("%8.3f", -3.14159), "  -3.142"),
     ]
-    for args, expected in cases:
-        assert printfString(*args) == expected, (args, printfString(*args), expected)
-    for bad in [("%d",), ("%d", 1, 2), ("%y", 1), ("%",)]:
-        try:
-            printfString(*bad)
-        except Exception as err:
-            assert str(err).startswith("printf:")
-        else:
-            assert False, bad
+    assert [printfString(*args) for args, _ in cases] == [expected for _, expected in cases]
+    bads = [("%d",), ("%d", 1, 2), ("%y", 1), ("%",)]
+    assert [str(raised(() => printfString(*bad)))[:7] for bad in bads] == ["printf:"] * len(bads)
     unIO(printf("%s=%d\n", "x", 3) >>> hPrintf(stdout, "%03d\n", 7))
     assert capsys.readouterr().out == "x=3\n007\n"
 
@@ -151,13 +145,10 @@ def test_System_IO(tmp_path: T.Any, capsys: T.Any) -> None:
 
 
 def test_System_Exit(capsys: T.Any) -> None:
-    for action, code in [(exitWith(ExitFailure(3)), 3), (exitSuccess, 0), (die("oops"), 1)]:
-        try:
-            unIO(action)
-        except SystemExit as err:
-            assert err.code == code
-        else:
-            assert False
+    exits = [raised(() => unIO(action)) for action in [exitWith(ExitFailure(3)), exitSuccess, die("oops")]]
+    assert all(err `isinstance` SystemExit for err in exits) and [getattr(err, "code", None) for err in exits] == [
+        3, 0, 1
+    ]
     assert capsys.readouterr().err == "oops\n"
 
 

@@ -14,6 +14,7 @@ Always try your best to use the most idiomatic Coconut rather than just writing 
 
 The project compiles with `--strict --pure` (configured in `pyproject.toml` under `[tool.coconut]`), which means:
 - No variable reassignment (even across `if` branches: use distinct names) and no mutation. Where mutation is truly needed (e.g. `IORef`), add `# NOQA (reason)`.
+- No `for` or `while` loop that binds a name on each iteration (a `for` target, or an assignment, `with ... as`, `except ... as`, or pattern in the body): from Coconut dev17 that's a reassignment. Use a comprehension, `map`/`filter`/`reduce`/`scan`/`iterate`/`unfold`, tail recursion (Coconut's TCO makes it a loop, as in `Data.Graph`'s `dfs` and STM's `_attempt`), or `consume(map(f, xs))` for side effects; in tests, compare lists of results (`assert [f(x) for x, _ in cases] == [e for _, e in cases]`), use `tests/helpers.coco`'s `raised(thunk)` for expected exceptions, or `@pytest.mark.parametrize`. A loop that binds nothing (`while not ready(): ...`) is fine.
 - Shadowing a builtin or imported name needs a backslash: `def \map(...)`, `\IOError = OSError`, `from x import \fmap`.
 - Unused imports are errors, even if they're re-exported in `__all__`; mark re-export blocks with `)  # NOQA (re-exported)`, and `from x import operator <op>  # NOQA (re-exported)` lines likewise.
 - Multi-case `match` statements must be exhaustive.

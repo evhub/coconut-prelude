@@ -97,11 +97,20 @@ def killThread(tid: ThreadId) -> IO =
 myThreadId: IO = IO(() => ThreadId(_threading.current_thread()))
 
 
+def _nap(left: float) -> None:
+    """One step of _sleep_until, with left seconds to go."""
+    _interruptible_point()
+    _time.sleep(min(left, 0.01))
+
+
 def _sleep_until(deadline: float) -> None:
     """Sleeps in short steps, so that an exception thrown to the thread arrives promptly."""
-    for left in (deadline - _time.monotonic() for _ in count()) |> takewhile$(.>0):
-        _interruptible_point()
-        _time.sleep(min(left, 0.01))
+    (
+        (deadline - _time.monotonic() for _ in count())
+        |> takewhile$(.>0)
+        |> map$(_nap)
+        |> consume
+    )
 
 
 def threadDelay(microseconds: int) -> IO =

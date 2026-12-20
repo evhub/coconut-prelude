@@ -104,8 +104,7 @@ def test_these_semigroup_and_monad() -> None:
         (These([1], "a"), These([2], "b"), These([1, 2], "ab")),
         (These([1], "a"), This([2]), These([1, 2], "a")),
     ]
-    for x, y, expected in table:
-        assert mappend(x, y) == expected
+    assert [mappend(x, y) for x, y, _ in table] == [expected for _, _, expected in table]
     step = x => These([f"saw {x}"], x + 1)
     assert These(["start"], 1) `bind` step == These(["start", "saw 1"], 2)
     assert This(["stop"]) `bind` step == This(["stop"])
@@ -119,10 +118,10 @@ def test_these_partitions_and_distribution() -> None:
     assert partitionHereThere(iter(ts)) == ([1, 2], ["a", "b"])
     assert partitionEithersNE([Left(1), Right("a"), Left(2)]) == These(NonEmpty(1, [2]), NonEmpty("a", []))
     assert partitionEithersNE([Right("a")]) == That(NonEmpty("a", []))
-    for t in [This((1, 2)), That(3), These((1, 2), 3)]:
-        assert undistrThesePair(distrThesePair(t)) == t
-    for pt in [This((1, "c")), That((2, "c")), These((1, "c"), (2, "c"))]:
-        assert distrPairThese(undistrPairThese(pt)) == pt
+    pair_heres = [This((1, 2)), That(3), These((1, 2), 3)]
+    assert [undistrThesePair(distrThesePair(t)) for t in pair_heres] == pair_heres
+    pairs = [This((1, "c")), That((2, "c")), These((1, "c"), (2, "c"))]
+    assert [distrPairThese(undistrPairThese(t)) for t in pairs] == pairs
     assert undistrThesePair((This(1), These(2, "c"))) == These((1, 2), "c")
     assert undistrThesePair((These(1, "a"), That("b"))) == That("a")
 
@@ -154,8 +153,7 @@ def test_these_combinators() -> None:
         These(That(2), 3),
         These(These(1, 2), 3),
     ]
-    for t in nested:
-        assert unassocThese(assocThese(t)) == t
+    assert [unassocThese(assocThese(t)) for t in nested] == nested
 
 
 def test_align_lists() -> None:
@@ -171,11 +169,10 @@ def test_align_lists() -> None:
     assert align(itertools.count(), [10, 11])$[:3] |> list == [These(0, 10), These(1, 11), This(2)]
     # laws on small lists: aligning with itself is pairing, and the here and
     #  there values come back out
-    for n, m in itertools.product(range(4), repeat=2):
-        xs, ys = list(range(n)), list(range(10, 10 + m))
-        assert align(xs, xs) == [These(x, x) for x in xs]
-        assert partitionHereThere(align(xs, ys)) == (xs, ys)
-        assert align(ys, xs) == [swapThese(t) for t in align(xs, ys)]
+    lists = [(list(range(n)), list(range(10, 10 + m))) for n, m in itertools.product(range(4), repeat=2)]
+    assert all(align(xs, xs) == [These(x, x) for x in xs] for xs, _ in lists)
+    assert all(partitionHereThere(align(xs, ys)) == (xs, ys) for xs, ys in lists)
+    assert all(align(ys, xs) == [swapThese(t) for t in align(xs, ys)] for xs, ys in lists)
 
 
 def test_align_other_instances() -> None:
