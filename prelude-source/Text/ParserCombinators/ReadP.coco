@@ -65,16 +65,16 @@ data ReadP(run: (str, int) -> Results):
 pfail: ReadP = ReadP((s, i) => [])
 
 
-def asReadP(p: T.Any) -> ReadP:
+case def asReadP:
     """
     asReadP :: ReadP a -> ReadP a
     -- resolves placeholders like pure(x) and empty to ReadP
     """
-    if p `isinstance` ReadP:
-        return p
-    if p `isinstance` Polymorphic:
-        return T.cast(ReadP, p `asTypeOf` pfail)
-    raise TypeError(f"expected a ReadP parser, got {p!r}")
+    type(p: T.Any) -> ReadP
+    case(p `isinstance` ReadP) = p
+    case(p `isinstance` Polymorphic) = T.cast(ReadP, p `asTypeOf` pfail)
+    case(p):
+        raise TypeError(f"expected a ReadP parser, got {p!r}")
 
 
 def readP_to_S(p: T.Any, s: str) -> T.List[(T.Any; str)] =

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa17875fe
+# __coconut_hash__ = 0xb5d4142a
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadP.coco by the Coconut compiler; edit that file rather than this one.
@@ -201,20 +201,91 @@ pfail: ReadP = ReadP(lambda s, i: [])  #65 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #65 (line in Coconut source)
 
 
-@_coconut_tco  #68 (line in Coconut source)
-def asReadP(p: T.Any) -> ReadP:  #68 (line in Coconut source)
-    """
+if TYPE_CHECKING:  #68 (line in Coconut source)
+    @_coconut_tco  #68 (line in Coconut source)
+    def asReadP(p: T.Any) -> ReadP:  #68 (line in Coconut source)
+        """
     asReadP :: ReadP a -> ReadP a
     -- resolves placeholders like pure(x) and empty to ReadP
-    """  #72 (line in Coconut source)
-    if (isinstance)(p, ReadP):  #73 (line in Coconut source)
-        return p  #74 (line in Coconut source)
-    if (isinstance)(p, Polymorphic):  #75 (line in Coconut source)
-        return _coconut_tail_call(T.cast, ReadP, (asTypeOf)(p, pfail))  #76 (line in Coconut source)
-    raise TypeError("expected a ReadP parser, got {_coconut_format_0!r}".format(_coconut_format_0=(p)))  #77 (line in Coconut source)
+    """  #68 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #68 (line in Coconut source)
+else:  #68 (line in Coconut source)
+    @_coconut_tco  #68 (line in Coconut source)
+    @_coconut_mark_as_match  #72 (line in Coconut source)
+    def asReadP(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #68 (line in Coconut source)
+        """
+    asReadP :: ReadP a -> ReadP a
+    -- resolves placeholders like pure(x) and empty to ReadP
+    """  #68 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #68 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #68 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #68 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #68 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #68 (line in Coconut source)
+        if not _coconut_match_check_0:  #74 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #74 (line in Coconut source)
+            _coconut_match_set_name_p = _coconut_sentinel  #74 (line in Coconut source)
+            if TYPE_CHECKING:  #74 (line in Coconut source)
+                p = _coconut_sentinel  #74 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("p" in _coconut_match_kwargs)):  #74 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("p")  #74 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_0, ReadP):  #74 (line in Coconut source)
+                    _coconut_match_set_name_p = _coconut_match_temp_0  #74 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #74 (line in Coconut source)
+                        _coconut_match_check_0 = True  #74 (line in Coconut source)
+            if _coconut_match_check_0:  #74 (line in Coconut source)
+                if _coconut_match_set_name_p is not _coconut_sentinel:  #74 (line in Coconut source)
+                    p = _coconut_match_set_name_p  #74 (line in Coconut source)
+
+            if _coconut_match_check_0:  #74 (line in Coconut source)
+
+                    return p  #74 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #75 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #75 (line in Coconut source)
+            _coconut_match_set_name_p = _coconut_sentinel  #75 (line in Coconut source)
+            if TYPE_CHECKING:  #75 (line in Coconut source)
+                p = _coconut_sentinel  #75 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("p" in _coconut_match_kwargs)):  #75 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("p")  #75 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_1, Polymorphic):  #75 (line in Coconut source)
+                    _coconut_match_set_name_p = _coconut_match_temp_1  #75 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #75 (line in Coconut source)
+                        _coconut_match_check_0 = True  #75 (line in Coconut source)
+            if _coconut_match_check_0:  #75 (line in Coconut source)
+                if _coconut_match_set_name_p is not _coconut_sentinel:  #75 (line in Coconut source)
+                    p = _coconut_match_set_name_p  #75 (line in Coconut source)
+
+            if _coconut_match_check_0:  #75 (line in Coconut source)
+
+                    return _coconut_tail_call(T.cast, ReadP, (asTypeOf)(p, pfail))  #75 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #76 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #76 (line in Coconut source)
+            _coconut_match_set_name_p = _coconut_sentinel  #76 (line in Coconut source)
+            if TYPE_CHECKING:  #76 (line in Coconut source)
+                p = _coconut_sentinel  #76 (line in Coconut source)
+            if (_coconut.len(_coconut_match_args) <= 1) and ((_coconut.len(_coconut_match_args) > 0) != ("p" in _coconut_match_kwargs)):  #76 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut.len(_coconut_match_args) > 0 else _coconut_match_kwargs.pop("p")  #76 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_2  #76 (line in Coconut source)
+                if not _coconut_match_kwargs:  #76 (line in Coconut source)
+                    _coconut_match_check_0 = True  #76 (line in Coconut source)
+            if _coconut_match_check_0:  #76 (line in Coconut source)
+                if _coconut_match_set_name_p is not _coconut_sentinel:  #76 (line in Coconut source)
+                    p = _coconut_match_set_name_p  #76 (line in Coconut source)
+
+            if _coconut_match_check_0:  #76 (line in Coconut source)
+
+                    raise TypeError("expected a ReadP parser, got {_coconut_format_0!r}".format(_coconut_format_0=(p)))  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asReadP)  #68 (line in Coconut source)
+
+        if _coconut_match_check_0 is False:  #68 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def asReadP:', _coconut_match_args)  #68 (line in Coconut source)
+
+
 
 
 def readP_to_S(p: T.Any, s: str) -> T.List[(_coconut.typing.Tuple[T.Any, str])]:  #80 (line in Coconut source)

@@ -25,14 +25,13 @@ data ReaderOp(func) from Polymorphic:
     the __reader__ method, or lifted with __lift__ (see asTypeOf)
     """
 
-    def resolve_as(self, example: T.Any) -> T.Any:
-        if example `hasattr` "__reader__":
-            return example.__reader__(self.func)
-        if example `hasattr` "__lift__":
-            return example.__lift__(self)
-        if _is_function(example):
-            return self.func
-        raise TypeError(f"no MonadReader instance for {type(example).__name__}")
+    case def resolve_as:
+        type(self, example: T.Any) -> T.Any
+        case(self, example if example `hasattr` "__reader__") = example.__reader__(self.func)
+        case(self, example if example `hasattr` "__lift__") = example.__lift__(self)
+        case(self, example `_is_function`) = self.func
+        case(_, example):
+            raise TypeError(f"no MonadReader instance for {type(example).__name__}")
 
     def __fmap__(self, func: T.Any) -> T.Any = Deferred(self, fmap$(func))
 

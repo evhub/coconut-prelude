@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xad03d8b9
+# __coconut_hash__ = 0xd3b4a5a3
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/tests/test_api_gaps.coco by the Coconut compiler; edit that file rather than this one.
@@ -350,4 +350,17 @@ def test_tree_additions() -> None:  #186 (line in Coconut source)
     assert (NE.toList)(pathsFromRoot(t).subForest[0].subForest[0].rootLabel) == [1, 2, 4]  #192 (line in Coconut source)
     assert pathsFromRoot(t).rootLabel == NE.singleton(1)  #193 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tree_additions)  #186 (line in Coconut source)
+
+
+def test_read_long_lists() -> None:  #196 (line in Coconut source)
+    from prelude import read  #197 (line in Coconut source)
+    from prelude import show  #197 (line in Coconut source)
+# reading a list used to recurse once per element
+    assert read(show(list(range(20000))))[-1] == 19999  #199 (line in Coconut source)
+    pairs = [(i, str(i)) for i in range(3000)]  #200 (line in Coconut source)
+    assert read(show(pairs)) == pairs  #201 (line in Coconut source)
+    assert read("[[1, 2], [], [3]]") == [[1, 2], [], [3,]]  #202 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_read_long_lists)  #196 (line in Coconut source)

@@ -20,12 +20,12 @@ data StateOp(func) from Polymorphic:
     __state__ method, or lifted with __lift__ (see asTypeOf)
     """
 
-    def resolve_as(self, example: T.Any) -> T.Any:
-        if example `hasattr` "__state__":
-            return example.__state__(self.func)
-        if example `hasattr` "__lift__":
-            return example.__lift__(self)
-        raise TypeError(f"no MonadState instance for {type(example).__name__}")
+    case def resolve_as:
+        type(self, example: T.Any) -> T.Any
+        case(self, example if example `hasattr` "__state__") = example.__state__(self.func)
+        case(self, example if example `hasattr` "__lift__") = example.__lift__(self)
+        case(_, example):
+            raise TypeError(f"no MonadState instance for {type(example).__name__}")
 
     def __fmap__(self, func: T.Any) -> T.Any = Deferred(self, fmap$(func))
 

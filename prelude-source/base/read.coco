@@ -203,13 +203,23 @@ case def _read_number_token:
 
 
 case def _read_items:
-    """Read the rest of a comma-separated sequence (after the items in acc) up to close."""
-    type(close: str, acc: T.Tuple[T.Any, ...], s: str) -> (T.List[T.Any]; str)[]
-    case(close, acc, s if _after([close], s)) = [(list(acc), end) for end in _after([close], s)]
-    case(close, (), s) = [r for x, t in readsPrec(0, s) for r in _read_items(close, (x,), t)]
-    case(close, acc, s) = [
-        r for t in _after([","], s) for x, u in readsPrec(0, t) for r in _read_items(close, acc + (x,), u)
-    ]
+    """
+    Read the rest of comma-separated sequences up to close: states holds the
+    partial parses (items so far, rest of the input), and done the complete
+    ones. Tail-recursive, so long lists don't overflow the stack.
+    """
+    type(close: str, states: (T.Tuple[T.Any, ...]; str)[], done: (T.List[T.Any]; str)[]) -> (T.List[T.Any]; str)[]
+    case(_, [], done) = done
+    case(close, states, done) = _read_items(
+        close,
+        [(acc + (x,), u) for acc, t in states for v in _after([","], t) for x, u in readsPrec(0, v)],
+        list(done) + [(list(acc), end) for acc, t in states for end in _after([close], t)],
+    )
+
+
+def _read_sequence(close: str, s: str) -> (T.List[T.Any]; str)[] =
+    """Read a comma-separated sequence up to close (after the opening bracket)."""
+    [([], end) for end in _after([close], s)] or _read_items(close, [((x,), t) for x, t in readsPrec(0, s)], [])
 
 
 case def _read_constructor_args:
@@ -244,9 +254,9 @@ case def _read_token:
     type(d: int, token: str, rest: str) -> (T.Any; str)[]
     case(_, "", _) = []
     case(_, "(", rest) = [
-        (items[0] if len(items) == 1 else tuple(items), t) for items, t in _read_items(")", (), rest)
+        (items[0] if len(items) == 1 else tuple(items), t) for items, t in _read_sequence(")", rest)
     ]
-    case(_, "[", rest) = _read_items("]", (), rest)
+    case(_, "[", rest) = _read_sequence("]", rest)
     case(_, token, rest if token[0].isdigit()) = [(_read_number_token(token), rest)]
     case(d, "-", rest if d <= 6) = [(-x, t) for x, t in _read_atom(7, rest) if x `isinstance` (int, float, _Fraction)]
     case(_, '"' + body, rest) = [(val, rest) for val, _ in _read_string_body((), body)]

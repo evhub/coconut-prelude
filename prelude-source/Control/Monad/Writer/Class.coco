@@ -21,12 +21,12 @@ data WriterOp(aw) from Polymorphic:
     __writer__ method, or lifted with __lift__ (see asTypeOf)
     """
 
-    def resolve_as(self, example: T.Any) -> T.Any:
-        if example `hasattr` "__writer__":
-            return example.__writer__(self.aw)
-        if example `hasattr` "__lift__":
-            return example.__lift__(self)
-        raise TypeError(f"no MonadWriter instance for {type(example).__name__}")
+    case def resolve_as:
+        type(self, example: T.Any) -> T.Any
+        case(self, example if example `hasattr` "__writer__") = example.__writer__(self.aw)
+        case(self, example if example `hasattr` "__lift__") = example.__lift__(self)
+        case(_, example):
+            raise TypeError(f"no MonadWriter instance for {type(example).__name__}")
 
     def __fmap__(self, func: T.Any) -> T.Any = Deferred(self, fmap$(func))
 
@@ -49,38 +49,34 @@ def tell(w: T.Any) -> WriterOp =
     writer(((), w))
 
 
-def listen(m: T.Any) -> T.Any:
+case def listen:
     """
     listen :: MonadWriter w m => m a -> m (a, w)
     -- pairs m's result with the output it produced (listen is overridden
     --  by the __listen__ method)
     """
-    match Pure(a) in m:
-        return Pure((a, mempty))
-    match WriterOp((x, out)) in m:
-        return WriterOp(((x, out), out))
-    if m `isinstance` Polymorphic:
-        return Deferred(m, listen)
-    if m `hasattr` "__listen__":
-        return m.__listen__()
-    raise TypeError(f"no MonadWriter instance for {type(m).__name__}")
+    type(m: T.Any) -> T.Any
+    case(Pure(a)) = Pure((a, mempty))
+    case(WriterOp((x, out))) = WriterOp(((x, out), out))
+    case(m `isinstance` Polymorphic) = Deferred(m, listen)
+    case(m if m `hasattr` "__listen__") = m.__listen__()
+    case(m):
+        raise TypeError(f"no MonadWriter instance for {type(m).__name__}")
 
 
-def pass_(m: T.Any) -> T.Any:
+case def pass_:
     """
     pass :: MonadWriter w m => m (a, w -> w) -> m a
     -- m returns a result and a function, which is applied to m's output
     --  (pass_ is overridden by the __pass__ method)
     """
-    match Pure((a, _)) in m:
-        return Pure(a)
-    match WriterOp(((x, func), out)) in m:
-        return WriterOp((x, func(out)))
-    if m `isinstance` Polymorphic:
-        return Deferred(m, pass_)
-    if m `hasattr` "__pass__":
-        return m.__pass__()
-    raise TypeError(f"no MonadWriter instance for {type(m).__name__}")
+    type(m: T.Any) -> T.Any
+    case(Pure((a, _))) = Pure(a)
+    case(WriterOp(((x, func), out))) = WriterOp((x, func(out)))
+    case(m `isinstance` Polymorphic) = Deferred(m, pass_)
+    case(m if m `hasattr` "__pass__") = m.__pass__()
+    case(m):
+        raise TypeError(f"no MonadWriter instance for {type(m).__name__}")
 
 
 def listens(func: T.Any -> T.Any, m: T.Any) -> T.Any =

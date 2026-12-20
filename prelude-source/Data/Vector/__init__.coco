@@ -114,12 +114,12 @@ def enumFromStepN(x: T.Any, step: T.Any, n: int) -> Vector[T.Any] =
 def enumFromTo(x: int, y: int) -> Vector[int] = range(x, y + 1) |> tuple
 
 
-def enumFromThenTo(x: int, x2: int, y: int) -> Vector[int]:
-    if x2 != x:
-        return range(x, y + (1 if x2 > x else -1), x2 - x) |> tuple
-    if y < x:
-        return ()
-    raise ValueError("enumFromThenTo: infinite vector")
+case def enumFromThenTo:
+    type(x: int, x2: int, y: int) -> Vector[int]
+    case(x, x2, y if x2 != x) = range(x, y + (1 if x2 > x else -1), x2 - x) |> tuple
+    case(x, _, y if y < x) = ()
+    case(_, _, _):
+        raise ValueError("enumFromThenTo: infinite vector")
 
 
 def fromList(xs: A$[]) -> Vector[A] = tuple(xs)

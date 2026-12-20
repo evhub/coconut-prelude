@@ -93,6 +93,8 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 
 - **Infinite values of strict types.** Coconut's iterators can be infinite (`count()`, `cycle`, `iterate`), but a `data` field or a `list` can't, so whatever Haskell builds lazily out of an infinite list has no counterpart. `NonEmpty`'s tail is a list, so `Data.List.NonEmpty` has no `iterate`, `repeat`, or `cycle`; `some` and `many` only finish for parsers (which define `__some__`/`__many__`), `Nothing`, and empty lists; and `cycle1` only works for lists, where it returns Coconut's lazy `cycle`. Everything else raises `NonTermination`, the exception GHC's runtime raises for `<<loop>>`.
 
+- **The cost of `case def` dispatch.** Each case of a `case def` re-parses the function's arguments (copying the keyword arguments, checking the number of positional ones) and re-checks that each data pattern's class is a data type, so a function with many arguments and many cases pays that once per case per call. Rewriting Prettyprinter's layout interpreter as `case def`s on the stack and the document made it two to three times slower than one `match` on the document, so the interpreters keep their `match` statements.
+
 ## Features with no Coconut construct (plain Python)
 
 | Haskell | Why there's no Coconut construct | What the prelude uses |

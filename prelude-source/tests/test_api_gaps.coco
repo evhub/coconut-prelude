@@ -191,3 +191,12 @@ def test_tree_additions() -> None:
     assert pathsToRoot(t).subForest[0].subForest[0].rootLabel |> NE.toList == [4, 2, 1]
     assert pathsFromRoot(t).subForest[0].subForest[0].rootLabel |> NE.toList == [1, 2, 4]
     assert pathsFromRoot(t).rootLabel == NE.singleton(1)
+
+
+def test_read_long_lists() -> None:
+    from prelude import read, show
+    # reading a list used to recurse once per element
+    assert read(show(list(range(20000))))[-1] == 19999
+    pairs = [(i, str(i)) for i in range(3000)]
+    assert read(show(pairs)) == pairs
+    assert read("[[1, 2], [], [3]]") == [[1, 2], [], [3]]
