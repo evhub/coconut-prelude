@@ -33,50 +33,43 @@ case def _to_pico:
 class _PicoSeconds:
     """
     The Num, Fractional, Real, and Ord instances shared by DiffTime and
-    NominalDiffTime, which hold a whole number of picoseconds. (They're
-    classes rather than data types, since data types are tuples, whose
-    + and * would win over these.)
+    NominalDiffTime, which hold a whole number of picoseconds. (A data
+    type's own methods, tuple's included, come before its from-bases', so
+    each type subclasses this mixin first and a data type second.)
     """
-    __slots__ = ("picoseconds",)
+    __slots__ = ()
 
-    def __init__(self, picoseconds: int) -> None:
-        self.picoseconds = picoseconds  # NOQA (initialization)
+    def _pico(self) -> int = tuple.__getitem__(self, 0)  # type: ignore
 
-    def _pico(self) -> int = self.picoseconds
-
-    def _make(self, pico: int) -> T.Any = type(self)(pico)
-
-    def __repr__(self) -> str = f"{type(self).__name__}({self.picoseconds!r})"
-
-    def __reduce__(self) -> T.Any = (type(self), (self.picoseconds,))
+    def _with_pico(self, pico: int) -> T.Any = type(self)(pico)  # type: ignore
 
     def seconds(self) -> _Fraction =
         """This length of time in seconds, exactly."""
         _Fraction(self._pico(), _PICO)
 
-    def __add__(self, other: T.Any) -> T.Any = self._make(self._pico() + _to_pico(other))
+    def __add__(self, other: T.Any) -> T.Any = self._with_pico(self._pico() + _to_pico(other))
 
-    def __radd__(self, other: T.Any) -> T.Any = self._make(_to_pico(other) + self._pico())
+    def __radd__(self, other: T.Any) -> T.Any = self._with_pico(_to_pico(other) + self._pico())
 
-    def __sub__(self, other: T.Any) -> T.Any = self._make(self._pico() - _to_pico(other))
+    def __sub__(self, other: T.Any) -> T.Any = self._with_pico(self._pico() - _to_pico(other))
 
-    def __rsub__(self, other: T.Any) -> T.Any = self._make(_to_pico(other) - self._pico())
+    def __rsub__(self, other: T.Any) -> T.Any = self._with_pico(_to_pico(other) - self._pico())
 
-    def __mul__(self, other: T.Any) -> T.Any = self._make(
+    def __mul__(self, other: T.Any) -> T.Any = self._with_pico(
         _math.floor(self._pico() * _Fraction(_to_pico(other), _PICO))
     )
 
     def __rmul__(self, other: T.Any) -> T.Any = self.__mul__(other)
 
-    def __truediv__(self, other: T.Any) -> T.Any = self._make(
+    def __truediv__(self, other: T.Any) -> T.Any = self._with_pico(
         _math.floor(self._pico() / _Fraction(_to_pico(other), _PICO))
     )
 
-    def __neg__(self) -> T.Any = self._make(-self._pico())
+    def __neg__(self) -> T.Any = self._with_pico(-self._pico())
 
     def __pos__(self) -> T.Any = self
 
-    def __abs__(self) -> T.Any = self._make(abs(self._pico()))
+    def __abs__(self) -> T.Any = self._with_pico(abs(self._pico()))
 
     def __float__(self) -> float = self._pico() / _PICO
 
@@ -101,7 +94,10 @@ def _comparable(x: object) -> bool =
     x `isinstance` (_PicoSeconds, int, float, _Fraction) and not x `isinstance` bool
 
 
-class DiffTime(_PicoSeconds):
+data _DiffTime(picoseconds: int)
+
+
+class DiffTime(_PicoSeconds, _DiffTime):
     """
     data DiffTime
     -- a length of time in seconds (picosecond resolution), such as the
@@ -110,7 +106,10 @@ class DiffTime(_PicoSeconds):
     __slots__ = ()
 
 
-class NominalDiffTime(_PicoSeconds):
+data _NominalDiffTime(picoseconds: int)
+
+
+class NominalDiffTime(_PicoSeconds, _NominalDiffTime):
     """
     data NominalDiffTime
     -- a length of UTC time in seconds (picosecond resolution), ignoring
