@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa68345d7
+# __coconut_hash__ = 0xde2c1fd7
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../../prelude-source/Data/Functor/Sum.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Functor.Sum: the sum of two functors.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -99,6 +99,7 @@ class _coconut_union_Sum(_coconut.union_base):  #10 (line in Coconut source)
     __slots__ = ()  #10 (line in Coconut source)
     if TYPE_CHECKING:  #10 (line in Coconut source)
         __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[InL], _coconut.typing.Type[InR]], ...]]'  #10 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Sum]]'  #10 (line in Coconut source)
     else:  #10 (line in Coconut source)
         _coconut_union_variants = ('InL', 'InR')  #10 (line in Coconut source)
 
@@ -165,6 +166,7 @@ if TYPE_CHECKING:  #10 (line in Coconut source)
     Sum = InL | InR  #10 (line in Coconut source)
 else:  #10 (line in Coconut source)
     _coconut_union_Sum.__union_variants__ = (InL, InR)  #10 (line in Coconut source)
+    _coconut_union_Sum.__union__ = _coconut_union_Sum  #10 (line in Coconut source)
     Sum = _coconut_union_Sum  #10 (line in Coconut source)
 
 def _inner(s: T.Any) -> T.Any:  #30 (line in Coconut source)

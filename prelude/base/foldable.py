@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbaa5ea89
+# __coconut_hash__ = 0xf9ad32aa
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../prelude-source/base/foldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ The Foldable and Traversable type classes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -622,6 +622,8 @@ else:  #351 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error()  #351 (line in Coconut source)
         if _coconut_match_first_arg is not _coconut_sentinel:  #351 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #351 (line in Coconut source)
+        if TYPE_CHECKING:  #351 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #351 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #351 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #351 (line in Coconut source)
         if not _coconut_match_check_0:  #359 (line in Coconut source)
@@ -657,6 +659,7 @@ else:  #351 (line in Coconut source)
             _coconut_match_set_name_func = _coconut_sentinel  #360 (line in Coconut source)
             _coconut_match_set_name_xs = _coconut_sentinel  #360 (line in Coconut source)
             if TYPE_CHECKING:  #360 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #360 (line in Coconut source)
                 func = _coconut_sentinel  #360 (line in Coconut source)
                 xs = _coconut_sentinel  #360 (line in Coconut source)
             if (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #360 (line in Coconut source)
@@ -683,6 +686,7 @@ else:  #351 (line in Coconut source)
             _coconut_match_set_name_func = _coconut_sentinel  #363 (line in Coconut source)
             _coconut_match_set_name_xs = _coconut_sentinel  #363 (line in Coconut source)
             if TYPE_CHECKING:  #363 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #363 (line in Coconut source)
                 func = _coconut_sentinel  #363 (line in Coconut source)
                 xs = _coconut_sentinel  #363 (line in Coconut source)
             if (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #363 (line in Coconut source)

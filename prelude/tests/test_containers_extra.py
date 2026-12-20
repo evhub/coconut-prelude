@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4c741182
+# __coconut_hash__ = 0x2e011374
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../prelude-source/tests/test_containers_extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -259,25 +259,26 @@ def test_Sequence() -> None:  #131 (line in Coconut source)
     _coconut_match_to_0 = s  #135 (line in Coconut source)
     _coconut_match_check_1 = False  #135 (line in Coconut source)
     if TYPE_CHECKING:  #135 (line in Coconut source)
+        _coconut_match_temp_2 = False  # type: _coconut.bool  #135 (line in Coconut source)
         x = _coconut_sentinel  #135 (line in Coconut source)
         rest = _coconut_sentinel  #135 (line in Coconut source)
-    _coconut_match_temp_2 = Q.Seq  #135 (line in Coconut source)
-    if (TYPE_CHECKING or _coconut.isinstance(_coconut_match_to_0, _coconut_match_temp_2)):  #135 (line in Coconut source)
-        _coconut_match_temp_3 = _coconut.getattr(_coconut_match_temp_2, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_2)  #135 (line in Coconut source)
+    _coconut_match_temp_3 = Q.Seq  #135 (line in Coconut source)
+    if (TYPE_CHECKING or _coconut.isinstance(_coconut_match_to_0, _coconut_match_temp_3)):  #135 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut.getattr(_coconut_match_temp_3, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_3)  #135 (line in Coconut source)
         _coconut_match_check_1 = True  #135 (line in Coconut source)
     if _coconut_match_check_1:  #135 (line in Coconut source)
         _coconut_match_check_1 = False  #135 (line in Coconut source)
         if not _coconut_match_check_1 and not TYPE_CHECKING:  #135 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_sentinel  #135 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_sentinel  #135 (line in Coconut source)
-            if _coconut_match_temp_3:  #135 (line in Coconut source)
+            if _coconut_match_temp_4:  #135 (line in Coconut source)
                 if TYPE_CHECKING:  #135 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_to_0  #135 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_to_0  #135 (line in Coconut source)
                 else:  #135 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_tuple_getitem(_coconut_match_to_0, _coconut_all_fields)  #135 (line in Coconut source)
-                if _coconut.len(_coconut_match_temp_4) >= 1:  #135 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_4[0]  #135 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_match_temp_4[1:]  #135 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_tuple_getitem(_coconut_match_to_0, _coconut_all_fields)  #135 (line in Coconut source)
+                if _coconut.len(_coconut_match_temp_5) >= 1:  #135 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_5[0]  #135 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_5[1:]  #135 (line in Coconut source)
                     _coconut_match_check_1 = True  #135 (line in Coconut source)
             if _coconut_match_check_1:  #135 (line in Coconut source)
                 if _coconut_match_set_name_x is not _coconut_sentinel:  #135 (line in Coconut source)
@@ -287,12 +288,12 @@ def test_Sequence() -> None:  #131 (line in Coconut source)
 
         if not _coconut_match_check_1:  #135 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_sentinel  #135 (line in Coconut source)
-            if not _coconut_match_temp_3:  #135 (line in Coconut source)
+            if not _coconut_match_temp_4:  #135 (line in Coconut source)
                 if TYPE_CHECKING:  #135 (line in Coconut source)
                     assert _coconut.isinstance(_coconut_match_to_0, Q.Seq)  #135 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_self_match(Q.Seq, _coconut_match_to_0)  # type: _coconut.bool  #135 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_self_match(Q.Seq, _coconut_match_to_0)  #135 (line in Coconut source)
                 else:  #135 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_self_match(Q.Seq, _coconut_match_to_0)  # type: _coconut.bool  #135 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_self_match(Q.Seq, _coconut_match_to_0)  #135 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut.getattr(Q.Seq, '__match_args__', ())  #135 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut.tuple(_coconut.getattr(_coconut_match_to_0, _coconut_match_temp_6[i]) for i in _coconut.range(1, _coconut.len(_coconut_match_temp_6)))  #135 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_match_temp_7  #135 (line in Coconut source)
@@ -301,7 +302,7 @@ def test_Sequence() -> None:  #131 (line in Coconut source)
                 _coconut_match_check_1 = False  #135 (line in Coconut source)
                 if not _coconut_match_check_1 and not TYPE_CHECKING:  #135 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_sentinel  #135 (line in Coconut source)
-                    if _coconut_match_temp_5:  #135 (line in Coconut source)
+                    if _coconut_match_temp_2:  #135 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_to_0  #135 (line in Coconut source)
                         _coconut_match_check_1 = True  #135 (line in Coconut source)
                     if _coconut_match_check_1:  #135 (line in Coconut source)
@@ -310,9 +311,9 @@ def test_Sequence() -> None:  #131 (line in Coconut source)
 
                 if not _coconut_match_check_1:  #135 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_sentinel  #135 (line in Coconut source)
-                    if not _coconut_match_temp_5:  #135 (line in Coconut source)
+                    if not _coconut_match_temp_2:  #135 (line in Coconut source)
                         _coconut_match_temp_8 = _coconut.getattr(Q.Seq, '__match_args__', ())  # type: _coconut.typing.Any  #135 (line in Coconut source)
-                        if not _coconut.isinstance(_coconut_match_temp_8, _coconut.tuple):  #135 (line in Coconut source)
+                        if _coconut_type(_coconut_match_temp_8) is not _coconut.tuple:  #135 (line in Coconut source)
                             raise _coconut.TypeError("Q.Seq.__match_args__ must be a tuple")  #135 (line in Coconut source)
                         if _coconut.len(_coconut_match_temp_8) < 1:  #135 (line in Coconut source)
                             raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Q.Seq' only supports %s)" % (_coconut.len(_coconut_match_temp_8),))  #135 (line in Coconut source)

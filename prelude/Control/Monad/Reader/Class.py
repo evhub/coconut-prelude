@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x132df803
+# __coconut_hash__ = 0x1ed5a042
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Reader/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ Transformers without __reader__ lift it with __lift__.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -148,6 +148,8 @@ class ReaderOp(_coconut.collections.namedtuple("ReaderOp", ('func',)), Polymorph
             _coconut_FunctionMatchError = _coconut_get_function_match_error()  #28 (line in Coconut source)
             if _coconut_match_first_arg is not _coconut_sentinel:  #28 (line in Coconut source)
                 _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #28 (line in Coconut source)
+            if TYPE_CHECKING:  #28 (line in Coconut source)
+                _coconut_match_args_orig = _coconut_match_args  #28 (line in Coconut source)
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #28 (line in Coconut source)
             _coconut_match_kwargs_store = _coconut_match_kwargs  #28 (line in Coconut source)
             if not _coconut_match_check_0:  #30 (line in Coconut source)
@@ -183,6 +185,7 @@ class ReaderOp(_coconut.collections.namedtuple("ReaderOp", ('func',)), Polymorph
                 _coconut_match_set_name_self = _coconut_sentinel  #31 (line in Coconut source)
                 _coconut_match_set_name_example = _coconut_sentinel  #31 (line in Coconut source)
                 if TYPE_CHECKING:  #31 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #31 (line in Coconut source)
                     self = _coconut_sentinel  #31 (line in Coconut source)
                     example = _coconut_sentinel  #31 (line in Coconut source)
                 if (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("self" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #31 (line in Coconut source)
@@ -211,6 +214,7 @@ class ReaderOp(_coconut.collections.namedtuple("ReaderOp", ('func',)), Polymorph
                 _coconut_match_set_name_self = _coconut_sentinel  #32 (line in Coconut source)
                 _coconut_match_set_name_example = _coconut_sentinel  #32 (line in Coconut source)
                 if TYPE_CHECKING:  #32 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #32 (line in Coconut source)
                     self = _coconut_sentinel  #32 (line in Coconut source)
                     example = _coconut_sentinel  #32 (line in Coconut source)
                 if (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("self" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #32 (line in Coconut source)
@@ -235,6 +239,7 @@ class ReaderOp(_coconut.collections.namedtuple("ReaderOp", ('func',)), Polymorph
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #33 (line in Coconut source)
                 _coconut_match_set_name_example = _coconut_sentinel  #33 (line in Coconut source)
                 if TYPE_CHECKING:  #33 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #33 (line in Coconut source)
                     example = _coconut_sentinel  #33 (line in Coconut source)
                 if (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #33 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #33 (line in Coconut source)
@@ -313,6 +318,8 @@ else:  #56 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error()  #56 (line in Coconut source)
         if _coconut_match_first_arg is not _coconut_sentinel:  #56 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #56 (line in Coconut source)
+        if TYPE_CHECKING:  #56 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #56 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #56 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #56 (line in Coconut source)
         if not _coconut_match_check_1:  #63 (line in Coconut source)
@@ -339,6 +346,7 @@ else:  #56 (line in Coconut source)
             _coconut_match_set_name_func = _coconut_sentinel  #64 (line in Coconut source)
             _coconut_match_set_name_m = _coconut_sentinel  #64 (line in Coconut source)
             if TYPE_CHECKING:  #64 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #64 (line in Coconut source)
                 func = _coconut_sentinel  #64 (line in Coconut source)
                 m = _coconut_sentinel  #64 (line in Coconut source)
             if (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #64 (line in Coconut source)
@@ -364,6 +372,7 @@ else:  #56 (line in Coconut source)
             _coconut_match_set_name_func = _coconut_sentinel  #65 (line in Coconut source)
             _coconut_match_set_name_m = _coconut_sentinel  #65 (line in Coconut source)
             if TYPE_CHECKING:  #65 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #65 (line in Coconut source)
                 func = _coconut_sentinel  #65 (line in Coconut source)
                 m = _coconut_sentinel  #65 (line in Coconut source)
             if (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #65 (line in Coconut source)
@@ -392,6 +401,7 @@ else:  #56 (line in Coconut source)
             _coconut_match_set_name_func = _coconut_sentinel  #66 (line in Coconut source)
             _coconut_match_set_name_m = _coconut_sentinel  #66 (line in Coconut source)
             if TYPE_CHECKING:  #66 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #66 (line in Coconut source)
                 func = _coconut_sentinel  #66 (line in Coconut source)
                 m = _coconut_sentinel  #66 (line in Coconut source)
             if (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #66 (line in Coconut source)
@@ -416,6 +426,7 @@ else:  #56 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #67 (line in Coconut source)
             _coconut_match_set_name_m = _coconut_sentinel  #67 (line in Coconut source)
             if TYPE_CHECKING:  #67 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #67 (line in Coconut source)
                 m = _coconut_sentinel  #67 (line in Coconut source)
             if (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #67 (line in Coconut source)
                 _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("m")  #67 (line in Coconut source)

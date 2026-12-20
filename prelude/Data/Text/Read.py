@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8595e2b3
+# __coconut_hash__ = 0xec4b97dc
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../../prelude-source/Data/Text/Read.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ returns Right((value, rest)) or Left(error message).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -159,6 +159,8 @@ else:  #48 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error()  #48 (line in Coconut source)
         if _coconut_match_first_arg is not _coconut_sentinel:  #48 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #48 (line in Coconut source)
+        if TYPE_CHECKING:  #48 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #48 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #48 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #48 (line in Coconut source)
         if not _coconut_match_check_0:  #50 (line in Coconut source)
@@ -226,6 +228,7 @@ else:  #48 (line in Coconut source)
             _coconut_match_set_name_reader = _coconut_sentinel  #51 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_sentinel  #51 (line in Coconut source)
             if TYPE_CHECKING:  #51 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #51 (line in Coconut source)
                 reader = _coconut_sentinel  #51 (line in Coconut source)
                 rest = _coconut_sentinel  #51 (line in Coconut source)
             if (_coconut_match_args_len == 2) and ("reader" not in _coconut_match_kwargs):  #51 (line in Coconut source)
@@ -251,6 +254,7 @@ else:  #48 (line in Coconut source)
             _coconut_match_set_name_reader = _coconut_sentinel  #52 (line in Coconut source)
             _coconut_match_set_name_t = _coconut_sentinel  #52 (line in Coconut source)
             if TYPE_CHECKING:  #52 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #52 (line in Coconut source)
                 reader = _coconut_sentinel  #52 (line in Coconut source)
                 t = _coconut_sentinel  #52 (line in Coconut source)
             if (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("reader" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t" in _coconut_match_kwargs)):  #52 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x283942dd
+# __coconut_hash__ = 0xa5daa089
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../../prelude-source/Control/Monad/Free.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ program only, e.g.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -125,6 +125,7 @@ class _coconut_union_FreeMonad(_coconut.union_base, _coconut.typing.Generic[_coc
     __slots__ = ()  #28 (line in Coconut source)
     if TYPE_CHECKING:  #28 (line in Coconut source)
         __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_FreeMonad[_coconut.typing.Any]], ...]]'  #28 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_FreeMonad[_coconut.typing.Any]]]'  #28 (line in Coconut source)
     else:  #28 (line in Coconut source)
         _coconut_union_variants = ('Pure', 'Free', 'FreeBind')  #28 (line in Coconut source)
 
@@ -255,6 +256,7 @@ if TYPE_CHECKING:  #28 (line in Coconut source)
     FreeMonad = _coconut.typing.Union[Pure[_coconut_typevar_A_0], Free[_coconut_typevar_A_0], FreeBind[_coconut_typevar_A_0]]  #28 (line in Coconut source)
 else:  #28 (line in Coconut source)
     _coconut_union_FreeMonad.__union_variants__ = (Pure, Free, FreeBind)  #28 (line in Coconut source)
+    _coconut_union_FreeMonad.__union__ = _coconut_union_FreeMonad  #28 (line in Coconut source)
     FreeMonad = _coconut_union_FreeMonad  #28 (line in Coconut source)
 
 _nullFree: FreeMonad[T.Any] = Pure(None)  #48 (line in Coconut source)
@@ -311,6 +313,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
         _coconut_case_match_to_0 = m  #78 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #79 (line in Coconut source)
         if TYPE_CHECKING:  #79 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #79 (line in Coconut source)
             inner = _coconut_sentinel  #79 (line in Coconut source)
             cont = _coconut_sentinel  #79 (line in Coconut source)
         _coconut_match_temp_0 = FreeBind  #79 (line in Coconut source)
@@ -342,7 +345,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
 
             if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #79 (line in Coconut source)
                 if not _coconut_match_temp_1:  #79 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_self_match(FreeBind, _coconut_case_match_to_0)  # type: _coconut.bool  #79 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_self_match(FreeBind, _coconut_case_match_to_0)  #79 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #79 (line in Coconut source)
                 if _coconut_case_match_check_0:  #79 (line in Coconut source)
                     _coconut_case_match_check_0 = False  #79 (line in Coconut source)
@@ -356,7 +359,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
                         _coconut_match_set_name_cont = _coconut_sentinel  #79 (line in Coconut source)
                         if not _coconut_match_temp_4:  #79 (line in Coconut source)
                             _coconut_match_temp_5 = _coconut.getattr(FreeBind, '__match_args__', ())  # type: _coconut.typing.Any  #79 (line in Coconut source)
-                            if not _coconut.isinstance(_coconut_match_temp_5, _coconut.tuple):  #79 (line in Coconut source)
+                            if _coconut_type(_coconut_match_temp_5) is not _coconut.tuple:  #79 (line in Coconut source)
                                 raise _coconut.TypeError("FreeBind.__match_args__ must be a tuple")  #79 (line in Coconut source)
                             if _coconut.len(_coconut_match_temp_5) < 2:  #79 (line in Coconut source)
                                 raise _coconut.TypeError("too many positional args in class match (pattern requires 2; 'FreeBind' only supports %s)" % (_coconut.len(_coconut_match_temp_5),))  #79 (line in Coconut source)
@@ -388,6 +391,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
 
         if _coconut_case_match_check_0 is False:  #81 (line in Coconut source)
             if TYPE_CHECKING:  #81 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #81 (line in Coconut source)
                 x = _coconut_sentinel  #81 (line in Coconut source)
             _coconut_match_temp_8 = Pure  #81 (line in Coconut source)
             if (TYPE_CHECKING or _coconut.isinstance(_coconut_case_match_to_0, _coconut_match_temp_8)):  #81 (line in Coconut source)
@@ -414,7 +418,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
 
                 if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #81 (line in Coconut source)
                     if not _coconut_match_temp_9:  #81 (line in Coconut source)
-                        _coconut_match_temp_12 = _coconut_self_match(Pure, _coconut_case_match_to_0)  # type: _coconut.bool  #81 (line in Coconut source)
+                        _coconut_match_temp_12 = _coconut_self_match(Pure, _coconut_case_match_to_0)  #81 (line in Coconut source)
                         _coconut_case_match_check_0 = True  #81 (line in Coconut source)
                     if _coconut_case_match_check_0:  #81 (line in Coconut source)
                         _coconut_case_match_check_0 = False  #81 (line in Coconut source)
@@ -431,7 +435,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
                             _coconut_match_set_name_x = _coconut_sentinel  #81 (line in Coconut source)
                             if not _coconut_match_temp_12:  #81 (line in Coconut source)
                                 _coconut_match_temp_13 = _coconut.getattr(Pure, '__match_args__', ())  # type: _coconut.typing.Any  #81 (line in Coconut source)
-                                if not _coconut.isinstance(_coconut_match_temp_13, _coconut.tuple):  #81 (line in Coconut source)
+                                if _coconut_type(_coconut_match_temp_13) is not _coconut.tuple:  #81 (line in Coconut source)
                                     raise _coconut.TypeError("Pure.__match_args__ must be a tuple")  #81 (line in Coconut source)
                                 if _coconut.len(_coconut_match_temp_13) < 1:  #81 (line in Coconut source)
                                     raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Pure' only supports %s)" % (_coconut.len(_coconut_match_temp_13),))  #81 (line in Coconut source)
@@ -479,7 +483,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
 
                     if not _coconut_match_check_0 and not TYPE_CHECKING:  #85 (line in Coconut source)
                         if not _coconut_match_temp_16:  #85 (line in Coconut source)
-                            _coconut_match_temp_19 = _coconut_self_match(_Conts, _coconut_match_to_0)  # type: _coconut.bool  #85 (line in Coconut source)
+                            _coconut_match_temp_19 = _coconut_self_match(_Conts, _coconut_match_to_0)  #85 (line in Coconut source)
                             _coconut_match_check_0 = True  #85 (line in Coconut source)
                         if _coconut_match_check_0:  #85 (line in Coconut source)
                             _coconut_match_check_0 = False  #85 (line in Coconut source)
@@ -496,7 +500,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
                                 _coconut_match_set_name_inner_conts = _coconut_sentinel  #85 (line in Coconut source)
                                 if not _coconut_match_temp_19:  #85 (line in Coconut source)
                                     _coconut_match_temp_20 = _coconut.getattr(_Conts, '__match_args__', ())  # type: _coconut.typing.Any  #85 (line in Coconut source)
-                                    if not _coconut.isinstance(_coconut_match_temp_20, _coconut.tuple):  #85 (line in Coconut source)
+                                    if _coconut_type(_coconut_match_temp_20) is not _coconut.tuple:  #85 (line in Coconut source)
                                         raise _coconut.TypeError("_Conts.__match_args__ must be a tuple")  #85 (line in Coconut source)
                                     if _coconut.len(_coconut_match_temp_20) < 1:  #85 (line in Coconut source)
                                         raise _coconut.TypeError("too many positional args in class match (pattern requires 1; '_Conts' only supports %s)" % (_coconut.len(_coconut_match_temp_20),))  #85 (line in Coconut source)
@@ -534,6 +538,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
 
         if _coconut_case_match_check_0 is False:  #88 (line in Coconut source)
             if TYPE_CHECKING:  #88 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #88 (line in Coconut source)
                 fx = _coconut_sentinel  #88 (line in Coconut source)
             _coconut_match_temp_22 = Free  #88 (line in Coconut source)
             if (TYPE_CHECKING or _coconut.isinstance(_coconut_case_match_to_0, _coconut_match_temp_22)):  #88 (line in Coconut source)
@@ -560,7 +565,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
 
                 if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #88 (line in Coconut source)
                     if not _coconut_match_temp_23:  #88 (line in Coconut source)
-                        _coconut_match_temp_26 = _coconut_self_match(Free, _coconut_case_match_to_0)  # type: _coconut.bool  #88 (line in Coconut source)
+                        _coconut_match_temp_26 = _coconut_self_match(Free, _coconut_case_match_to_0)  #88 (line in Coconut source)
                         _coconut_case_match_check_0 = True  #88 (line in Coconut source)
                     if _coconut_case_match_check_0:  #88 (line in Coconut source)
                         _coconut_case_match_check_0 = False  #88 (line in Coconut source)
@@ -577,7 +582,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
                             _coconut_match_set_name_fx = _coconut_sentinel  #88 (line in Coconut source)
                             if not _coconut_match_temp_26:  #88 (line in Coconut source)
                                 _coconut_match_temp_27 = _coconut.getattr(Free, '__match_args__', ())  # type: _coconut.typing.Any  #88 (line in Coconut source)
-                                if not _coconut.isinstance(_coconut_match_temp_27, _coconut.tuple):  #88 (line in Coconut source)
+                                if _coconut_type(_coconut_match_temp_27) is not _coconut.tuple:  #88 (line in Coconut source)
                                     raise _coconut.TypeError("Free.__match_args__ must be a tuple")  #88 (line in Coconut source)
                                 if _coconut.len(_coconut_match_temp_27) < 1:  #88 (line in Coconut source)
                                     raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Free' only supports %s)" % (_coconut.len(_coconut_match_temp_27),))  #88 (line in Coconut source)
@@ -596,6 +601,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
                 return _coconut_tail_call_of(Left)(fmap(lambda sub: FreeBind(sub, _Conts(conts)), fx) if conts else fx)  #89 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #78 (line in Coconut source)
             if TYPE_CHECKING:  #78 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #78 (line in Coconut source)
                 if _coconut.isinstance(_coconut_case_match_to_0, FreeBind):  #78 (line in Coconut source)
                     _coconut.match_already_handled()  #78 (line in Coconut source)
                 elif _coconut.isinstance(_coconut_case_match_to_0, Pure):  #78 (line in Coconut source)

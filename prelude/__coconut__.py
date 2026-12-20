@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -2127,6 +2127,7 @@ def _coconut_parallel_map_results_in_time(results, pool, map_name, timeout, chun
     deadline = clock() + timeout
     serial = _coconut.isinstance(pool, _coconut_serial_pool)
     def results_in_time():
+        result = None
         while True:
             late = False
             if serial:
@@ -4375,7 +4376,8 @@ async def _coconut_coroutine_pattern_call(func, i, coro, args, kwargs):
 async def _coconut_async_gen_pattern_call(func, i, agen, args, kwargs, returning):
     """Call an addpattern function whose ith pattern returned the async generator agen without having matched its arguments yet,
     where returning is whether to yield a _coconut_async_gen_return of what the async generator returns (PEP 828)."""
-    delegator = result = None
+    # (and item, which type checkers would otherwise see as possibly unbound below, though done is True when nothing sets it)
+    delegator = result = item = None
     while True:
         try:
             matched, item = await _coconut_pattern_awaitable(func.FunctionMatchError, agen.asend(None))

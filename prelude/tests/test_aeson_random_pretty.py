@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf2fb6abd
+# __coconut_hash__ = 0x2df77e85
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../prelude-source/tests/test_aeson_random_pretty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -151,6 +151,7 @@ class _coconut_union_Shape(_coconut.union_base):  #34 (line in Coconut source)
     __slots__ = ()  #34 (line in Coconut source)
     if TYPE_CHECKING:  #34 (line in Coconut source)
         __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Circle], _coconut.typing.Type[Rect]], ...]]'  #34 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Shape]]'  #34 (line in Coconut source)
     else:  #34 (line in Coconut source)
         _coconut_union_variants = ('Circle', 'Rect')  #34 (line in Coconut source)
 _coconut_union_Shape.__name__ = _coconut_union_Shape.__qualname__ = _coconut_py_str('Shape')  #34 (line in Coconut source)
@@ -200,12 +201,14 @@ if TYPE_CHECKING:  #34 (line in Coconut source)
     Shape = Circle | Rect  #34 (line in Coconut source)
 else:  #34 (line in Coconut source)
     _coconut_union_Shape.__union_variants__ = (Circle, Rect)  #34 (line in Coconut source)
+    _coconut_union_Shape.__union__ = _coconut_union_Shape  #34 (line in Coconut source)
     Shape = _coconut_union_Shape  #34 (line in Coconut source)
 
 class _coconut_union_Color(_coconut.union_base):  #39 (line in Coconut source)
     __slots__ = ()  #39 (line in Coconut source)
     if TYPE_CHECKING:  #39 (line in Coconut source)
         __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Red], _coconut.typing.Type[Green]], ...]]'  #39 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Color]]'  #39 (line in Coconut source)
     else:  #39 (line in Coconut source)
         _coconut_union_variants = ('Red', 'Green')  #39 (line in Coconut source)
 _coconut_union_Color.__name__ = _coconut_union_Color.__qualname__ = _coconut_py_str('Color')  #39 (line in Coconut source)
@@ -253,6 +256,7 @@ if TYPE_CHECKING:  #39 (line in Coconut source)
     Color = Red | Green  #39 (line in Coconut source)
 else:  #39 (line in Coconut source)
     _coconut_union_Color.__union_variants__ = (Red, Green)  #39 (line in Coconut source)
+    _coconut_union_Color.__union__ = _coconut_union_Color  #39 (line in Coconut source)
     Color = _coconut_union_Color  #39 (line in Coconut source)
 
 class Point(_coconut.typing.NamedTuple("Point", [("x", 'int'), ("y", 'int')])):  #44 (line in Coconut source)

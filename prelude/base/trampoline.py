@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x82b9d6ca
+# __coconut_hash__ = 0xbe9dbfa2
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../prelude-source/base/trampoline.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ mapM_ over a long list, or forever) don't overflow the stack.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -128,6 +128,7 @@ def drive(m: T.Any, step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typ
         _coconut_case_match_to_0 = m[0]  #28 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #30 (line in Coconut source)
         if TYPE_CHECKING:  #30 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #30 (line in Coconut source)
             inner = _coconut_sentinel  #30 (line in Coconut source)
             cont = _coconut_sentinel  #30 (line in Coconut source)
         _coconut_match_temp_0 = Bind  #30 (line in Coconut source)
@@ -159,7 +160,7 @@ def drive(m: T.Any, step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typ
 
             if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #30 (line in Coconut source)
                 if not _coconut_match_temp_1:  #30 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_self_match(Bind, _coconut_case_match_to_0)  # type: _coconut.bool  #30 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_self_match(Bind, _coconut_case_match_to_0)  #30 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #30 (line in Coconut source)
                 if _coconut_case_match_check_0:  #30 (line in Coconut source)
                     _coconut_case_match_check_0 = False  #30 (line in Coconut source)
@@ -173,7 +174,7 @@ def drive(m: T.Any, step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typ
                         _coconut_match_set_name_cont = _coconut_sentinel  #30 (line in Coconut source)
                         if not _coconut_match_temp_4:  #30 (line in Coconut source)
                             _coconut_match_temp_5 = _coconut.getattr(Bind, '__match_args__', ())  # type: _coconut.typing.Any  #30 (line in Coconut source)
-                            if not _coconut.isinstance(_coconut_match_temp_5, _coconut.tuple):  #30 (line in Coconut source)
+                            if _coconut_type(_coconut_match_temp_5) is not _coconut.tuple:  #30 (line in Coconut source)
                                 raise _coconut.TypeError("Bind.__match_args__ must be a tuple")  #30 (line in Coconut source)
                             if _coconut.len(_coconut_match_temp_5) < 2:  #30 (line in Coconut source)
                                 raise _coconut.TypeError("too many positional args in class match (pattern requires 2; 'Bind' only supports %s)" % (_coconut.len(_coconut_match_temp_5),))  #30 (line in Coconut source)
@@ -205,6 +206,7 @@ def drive(m: T.Any, step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typ
 
         if _coconut_case_match_check_0 is False:  #29 (line in Coconut source)
             if TYPE_CHECKING:  #29 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #29 (line in Coconut source)
                 if _coconut.isinstance(_coconut_case_match_to_0, Bind):  #29 (line in Coconut source)
                     _coconut.match_already_handled()  #29 (line in Coconut source)
                 else:  #29 (line in Coconut source)

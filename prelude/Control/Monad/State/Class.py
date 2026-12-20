@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96d5f1a2
+# __coconut_hash__ = 0x8881ae20
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/State/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ __lift__.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -139,6 +139,8 @@ class StateOp(_coconut.collections.namedtuple("StateOp", ('func',)), Polymorphic
             _coconut_FunctionMatchError = _coconut_get_function_match_error()  #23 (line in Coconut source)
             if _coconut_match_first_arg is not _coconut_sentinel:  #23 (line in Coconut source)
                 _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #23 (line in Coconut source)
+            if TYPE_CHECKING:  #23 (line in Coconut source)
+                _coconut_match_args_orig = _coconut_match_args  #23 (line in Coconut source)
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #23 (line in Coconut source)
             _coconut_match_kwargs_store = _coconut_match_kwargs  #23 (line in Coconut source)
             if not _coconut_match_check_0:  #25 (line in Coconut source)
@@ -174,6 +176,7 @@ class StateOp(_coconut.collections.namedtuple("StateOp", ('func',)), Polymorphic
                 _coconut_match_set_name_self = _coconut_sentinel  #26 (line in Coconut source)
                 _coconut_match_set_name_example = _coconut_sentinel  #26 (line in Coconut source)
                 if TYPE_CHECKING:  #26 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #26 (line in Coconut source)
                     self = _coconut_sentinel  #26 (line in Coconut source)
                     example = _coconut_sentinel  #26 (line in Coconut source)
                 if (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("self" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #26 (line in Coconut source)
@@ -201,6 +204,7 @@ class StateOp(_coconut.collections.namedtuple("StateOp", ('func',)), Polymorphic
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #27 (line in Coconut source)
                 _coconut_match_set_name_example = _coconut_sentinel  #27 (line in Coconut source)
                 if TYPE_CHECKING:  #27 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #27 (line in Coconut source)
                     example = _coconut_sentinel  #27 (line in Coconut source)
                 if (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #27 (line in Coconut source)
                     _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #27 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc291091d
+# __coconut_hash__ = 0x3c731bb8
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadPrec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ combinators:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -223,6 +223,8 @@ else:  #69 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error()  #69 (line in Coconut source)
         if _coconut_match_first_arg is not _coconut_sentinel:  #69 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #69 (line in Coconut source)
+        if TYPE_CHECKING:  #69 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #69 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #69 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #69 (line in Coconut source)
         if not _coconut_match_check_0:  #76 (line in Coconut source)
@@ -248,6 +250,7 @@ else:  #69 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #77 (line in Coconut source)
             _coconut_match_set_name_p = _coconut_sentinel  #77 (line in Coconut source)
             if TYPE_CHECKING:  #77 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #77 (line in Coconut source)
                 p = _coconut_sentinel  #77 (line in Coconut source)
             if (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #77 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #77 (line in Coconut source)
@@ -267,6 +270,7 @@ else:  #69 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #78 (line in Coconut source)
             _coconut_match_set_name_p = _coconut_sentinel  #78 (line in Coconut source)
             if TYPE_CHECKING:  #78 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #78 (line in Coconut source)
                 p = _coconut_sentinel  #78 (line in Coconut source)
             if (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #78 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #78 (line in Coconut source)
@@ -286,6 +290,7 @@ else:  #69 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #79 (line in Coconut source)
             _coconut_match_set_name_p = _coconut_sentinel  #79 (line in Coconut source)
             if TYPE_CHECKING:  #79 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #79 (line in Coconut source)
                 p = _coconut_sentinel  #79 (line in Coconut source)
             if (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #79 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #79 (line in Coconut source)

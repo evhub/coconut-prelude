@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75002452
+# __coconut_hash__ = 0x32ddd584
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../prelude-source/base/do_notation.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Haskell's do notation, using Python generators.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -171,6 +171,8 @@ else:  #61 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error()  #61 (line in Coconut source)
         if _coconut_match_first_arg is not _coconut_sentinel:  #61 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #61 (line in Coconut source)
+        if TYPE_CHECKING:  #61 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #61 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #61 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #61 (line in Coconut source)
         if not _coconut_match_check_0:  #63 (line in Coconut source)
@@ -205,6 +207,7 @@ else:  #61 (line in Coconut source)
                 _coconut_match_set_name_ms = _coconut_sentinel  #64 (line in Coconut source)
                 _coconut_match_set_name_func = _coconut_sentinel  #64 (line in Coconut source)
                 if TYPE_CHECKING:  #64 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #64 (line in Coconut source)
                     m = _coconut_sentinel  #64 (line in Coconut source)
                     ms = _coconut_sentinel  #64 (line in Coconut source)
                     func = _coconut_sentinel  #64 (line in Coconut source)
@@ -270,6 +273,7 @@ def do(*args: T.Any) -> T.Any:  #67 (line in Coconut source)
     _coconut_match_temp_7 = False  #91 (line in Coconut source)
     _coconut_match_set_name_gen_func = _coconut_sentinel  #91 (line in Coconut source)
     if TYPE_CHECKING:  #91 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #91 (line in Coconut source)
         gen_func = _coconut_sentinel  #91 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_0, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #91 (line in Coconut source)
         _coconut_match_temp_7 = _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)  #91 (line in Coconut source)
@@ -291,6 +295,7 @@ def do(*args: T.Any) -> T.Any:  #67 (line in Coconut source)
         _coconut_match_set_name_monads = _coconut_sentinel  #93 (line in Coconut source)
         _coconut_match_set_name_func = _coconut_sentinel  #93 (line in Coconut source)
         if TYPE_CHECKING:  #93 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #93 (line in Coconut source)
             monads = _coconut_sentinel  #93 (line in Coconut source)
             func = _coconut_sentinel  #93 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_case_match_to_0, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #93 (line in Coconut source)

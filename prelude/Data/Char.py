@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfad3ec44
+# __coconut_hash__ = 0x9d7bcc34
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../prelude-source/Data/Char.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Char: characters (one-character strs) and their properties.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -106,6 +106,7 @@ class _coconut_union_GeneralCategory(_coconut.union_base):  #14 (line in Coconut
     __slots__ = ()  #14 (line in Coconut source)
     if TYPE_CHECKING:  #14 (line in Coconut source)
         __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[UppercaseLetter], _coconut.typing.Type[LowercaseLetter], _coconut.typing.Type[TitlecaseLetter], _coconut.typing.Type[ModifierLetter], _coconut.typing.Type[OtherLetter], _coconut.typing.Type[NonSpacingMark], _coconut.typing.Type[SpacingCombiningMark], _coconut.typing.Type[EnclosingMark], _coconut.typing.Type[DecimalNumber], _coconut.typing.Type[LetterNumber], _coconut.typing.Type[OtherNumber], _coconut.typing.Type[ConnectorPunctuation], _coconut.typing.Type[DashPunctuation], _coconut.typing.Type[OpenPunctuation], _coconut.typing.Type[ClosePunctuation], _coconut.typing.Type[InitialQuote], _coconut.typing.Type[FinalQuote], _coconut.typing.Type[OtherPunctuation], _coconut.typing.Type[MathSymbol], _coconut.typing.Type[CurrencySymbol], _coconut.typing.Type[ModifierSymbol], _coconut.typing.Type[OtherSymbol], _coconut.typing.Type[Space], _coconut.typing.Type[LineSeparator], _coconut.typing.Type[ParagraphSeparator], _coconut.typing.Type[Control], _coconut.typing.Type[Format], _coconut.typing.Type[Surrogate], _coconut.typing.Type[PrivateUse], _coconut.typing.Type[NotAssigned]], ...]]'  #14 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_GeneralCategory]]'  #14 (line in Coconut source)
     else:  #14 (line in Coconut source)
         _coconut_union_variants = ('UppercaseLetter', 'LowercaseLetter', 'TitlecaseLetter', 'ModifierLetter', 'OtherLetter', 'NonSpacingMark', 'SpacingCombiningMark', 'EnclosingMark', 'DecimalNumber', 'LetterNumber', 'OtherNumber', 'ConnectorPunctuation', 'DashPunctuation', 'OpenPunctuation', 'ClosePunctuation', 'InitialQuote', 'FinalQuote', 'OtherPunctuation', 'MathSymbol', 'CurrencySymbol', 'ModifierSymbol', 'OtherSymbol', 'Space', 'LineSeparator', 'ParagraphSeparator', 'Control', 'Format', 'Surrogate', 'PrivateUse', 'NotAssigned')  #14 (line in Coconut source)
 _coconut_union_GeneralCategory.__name__ = _coconut_union_GeneralCategory.__qualname__ = _coconut_py_str('GeneralCategory')  #14 (line in Coconut source)
@@ -685,6 +686,7 @@ if TYPE_CHECKING:  #14 (line in Coconut source)
     GeneralCategory = UppercaseLetter | LowercaseLetter | TitlecaseLetter | ModifierLetter | OtherLetter | NonSpacingMark | SpacingCombiningMark | EnclosingMark | DecimalNumber | LetterNumber | OtherNumber | ConnectorPunctuation | DashPunctuation | OpenPunctuation | ClosePunctuation | InitialQuote | FinalQuote | OtherPunctuation | MathSymbol | CurrencySymbol | ModifierSymbol | OtherSymbol | Space | LineSeparator | ParagraphSeparator | Control | Format | Surrogate | PrivateUse | NotAssigned  #14 (line in Coconut source)
 else:  #14 (line in Coconut source)
     _coconut_union_GeneralCategory.__union_variants__ = (UppercaseLetter, LowercaseLetter, TitlecaseLetter, ModifierLetter, OtherLetter, NonSpacingMark, SpacingCombiningMark, EnclosingMark, DecimalNumber, LetterNumber, OtherNumber, ConnectorPunctuation, DashPunctuation, OpenPunctuation, ClosePunctuation, InitialQuote, FinalQuote, OtherPunctuation, MathSymbol, CurrencySymbol, ModifierSymbol, OtherSymbol, Space, LineSeparator, ParagraphSeparator, Control, Format, Surrogate, PrivateUse, NotAssigned)  #14 (line in Coconut source)
+    _coconut_union_GeneralCategory.__union__ = _coconut_union_GeneralCategory  #14 (line in Coconut source)
     GeneralCategory = _coconut_union_GeneralCategory  #14 (line in Coconut source)
 
 deriving("Ord", "Enum", "Bounded", "Read")(GeneralCategory)  #52 (line in Coconut source)

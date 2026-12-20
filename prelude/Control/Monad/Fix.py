@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x922138bb
+# __coconut_hash__ = 0x51957894
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../../prelude-source/Control/Monad/Fix.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ too early raises NonTermination (FixIOException in IO).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -119,6 +119,7 @@ def mfix(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #31 (line in Coconut source)
     _coconut_match_set_name_m = _coconut_sentinel  #31 (line in Coconut source)
     if TYPE_CHECKING:  #31 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #31 (line in Coconut source)
         m = _coconut_sentinel  #31 (line in Coconut source)
     _coconut_match_set_name_m = _coconut_case_match_to_0  #31 (line in Coconut source)
     _coconut_case_match_check_0 = True  #31 (line in Coconut source)
@@ -134,6 +135,7 @@ def mfix(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T
     if _coconut_case_match_check_0 is False:  #33 (line in Coconut source)
         _coconut_match_set_name_xs = _coconut_sentinel  #33 (line in Coconut source)
         if TYPE_CHECKING:  #33 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #33 (line in Coconut source)
             xs = _coconut_sentinel  #33 (line in Coconut source)
         if (isinstance)(_coconut_case_match_to_0, (list, tuple, str)):  #33 (line in Coconut source)
             _coconut_match_set_name_xs = _coconut_case_match_to_0  #33 (line in Coconut source)
@@ -157,6 +159,7 @@ def mfix(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T
     if _coconut_case_match_check_0 is False:  #46 (line in Coconut source)
         _coconut_match_set_name_reader = _coconut_sentinel  #46 (line in Coconut source)
         if TYPE_CHECKING:  #46 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #46 (line in Coconut source)
             reader = _coconut_sentinel  #46 (line in Coconut source)
         if (callable)(_coconut_case_match_to_0):  #46 (line in Coconut source)
             _coconut_match_set_name_reader = _coconut_case_match_to_0  #46 (line in Coconut source)
@@ -174,6 +177,8 @@ def mfix(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T
 
 
             return run  #51 (line in Coconut source)
+    if TYPE_CHECKING:  #52 (line in Coconut source)
+        _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #52 (line in Coconut source)
     m = _coconut_case_match_to_0  #52 (line in Coconut source)
     return fmap(knot.tie, m)  #53 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcc80f7d3
+# __coconut_hash__ = 0xa1236c25
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../prelude-source/Data/Sequence.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ a finger tree; this one is a tuple, so operations at the ends copy it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -234,6 +234,7 @@ class _coconut_union_ViewL(_coconut.union_base, _coconut.typing.Generic[_coconut
     __slots__ = ()  #61 (line in Coconut source)
     if TYPE_CHECKING:  #61 (line in Coconut source)
         __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_ViewL[_coconut.typing.Any]], ...]]'  #61 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_ViewL[_coconut.typing.Any]]]'  #61 (line in Coconut source)
     else:  #61 (line in Coconut source)
         _coconut_union_variants = ('EmptyL', 'ConsL')  #61 (line in Coconut source)
 _coconut_union_ViewL.__name__ = _coconut_union_ViewL.__qualname__ = _coconut_py_str('ViewL')  #61 (line in Coconut source)
@@ -296,6 +297,7 @@ if TYPE_CHECKING:  #61 (line in Coconut source)
     ViewL = _coconut.typing.Union[EmptyL[_coconut_typevar_A_1], ConsL[_coconut_typevar_A_1]]  #61 (line in Coconut source)
 else:  #61 (line in Coconut source)
     _coconut_union_ViewL.__union_variants__ = (EmptyL, ConsL)  #61 (line in Coconut source)
+    _coconut_union_ViewL.__union__ = _coconut_union_ViewL  #61 (line in Coconut source)
     ViewL = _coconut_union_ViewL  #61 (line in Coconut source)
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #70 (line in Coconut source)
@@ -307,6 +309,7 @@ class _coconut_union_ViewR(_coconut.union_base, _coconut.typing.Generic[_coconut
     __slots__ = ()  #70 (line in Coconut source)
     if TYPE_CHECKING:  #70 (line in Coconut source)
         __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_ViewR[_coconut.typing.Any]], ...]]'  #70 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_ViewR[_coconut.typing.Any]]]'  #70 (line in Coconut source)
     else:  #70 (line in Coconut source)
         _coconut_union_variants = ('EmptyR', 'SnocR')  #70 (line in Coconut source)
 _coconut_union_ViewR.__name__ = _coconut_union_ViewR.__qualname__ = _coconut_py_str('ViewR')  #70 (line in Coconut source)
@@ -369,6 +372,7 @@ if TYPE_CHECKING:  #70 (line in Coconut source)
     ViewR = _coconut.typing.Union[EmptyR[_coconut_typevar_A_2], SnocR[_coconut_typevar_A_2]]  #70 (line in Coconut source)
 else:  #70 (line in Coconut source)
     _coconut_union_ViewR.__union_variants__ = (EmptyR, SnocR)  #70 (line in Coconut source)
+    _coconut_union_ViewR.__union__ = _coconut_union_ViewR  #70 (line in Coconut source)
     ViewR = _coconut_union_ViewR  #70 (line in Coconut source)
 
 empty: Seq[T.Any] = Seq()  #79 (line in Coconut source)

@@ -96,11 +96,8 @@ def _set_attr(obj: T.Any, name: str, val: T.Any) -> None =
 
 
 def _union_of(cls: type) -> type? =
-    """
-    The union that cls is a variant of, if any: the class in its MRO that
-    holds __union_variants__ itself (its variants inherit the attribute)
-    """
-    next((c for c in cls.__mro__ if "__union_variants__" in c.__dict__), None)
+    """The union that cls is a variant of (or is), if any."""
+    getattr(cls, "__union__", None)
 
 
 def _union_variants(union: type) -> T.Tuple[type, ...] =

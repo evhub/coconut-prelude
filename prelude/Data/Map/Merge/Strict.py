@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ba1a69c
+# __coconut_hash__ = 0x1b068990
 
-# Compiled with Coconut version 3.3.1-post_dev13
+# Compiled with Coconut version 3.3.1-post_dev14
 # This file was compiled from ../../../../prelude-source/Data/Map/Merge/Strict.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ ascending key order.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev13', '39', True)
+_coconut_header_info = ('3.3.1-post_dev14', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -330,6 +330,8 @@ else:  #137 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error()  #137 (line in Coconut source)
         if _coconut_match_first_arg is not _coconut_sentinel:  #137 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #137 (line in Coconut source)
+        if TYPE_CHECKING:  #137 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #137 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #137 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #137 (line in Coconut source)
         if not _coconut_match_check_0:  #139 (line in Coconut source)
@@ -378,6 +380,7 @@ else:  #137 (line in Coconut source)
             _coconut_match_set_name_m1 = _coconut_sentinel  #140 (line in Coconut source)
             _coconut_match_set_name_k = _coconut_sentinel  #140 (line in Coconut source)
             if TYPE_CHECKING:  #140 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #140 (line in Coconut source)
                 only1 = _coconut_sentinel  #140 (line in Coconut source)
                 m1 = _coconut_sentinel  #140 (line in Coconut source)
                 k = _coconut_sentinel  #140 (line in Coconut source)
@@ -412,6 +415,7 @@ else:  #137 (line in Coconut source)
             _coconut_match_set_name_m2 = _coconut_sentinel  #141 (line in Coconut source)
             _coconut_match_set_name_k = _coconut_sentinel  #141 (line in Coconut source)
             if TYPE_CHECKING:  #141 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #141 (line in Coconut source)
                 only2 = _coconut_sentinel  #141 (line in Coconut source)
                 m2 = _coconut_sentinel  #141 (line in Coconut source)
                 k = _coconut_sentinel  #141 (line in Coconut source)
@@ -465,6 +469,8 @@ else:  #148 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error()  #148 (line in Coconut source)
         if _coconut_match_first_arg is not _coconut_sentinel:  #148 (line in Coconut source)
             _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #148 (line in Coconut source)
+        if TYPE_CHECKING:  #148 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #148 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #148 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #148 (line in Coconut source)
         if not _coconut_match_check_1:  #150 (line in Coconut source)
@@ -497,6 +503,8 @@ else:  #148 (line in Coconut source)
 
         if not _coconut_match_check_1:  #151 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #151 (line in Coconut source)
+            if TYPE_CHECKING:  #151 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #151 (line in Coconut source)
             if _coconut_match_args_len == 2:  #151 (line in Coconut source)
                 if not _coconut_match_kwargs:  #151 (line in Coconut source)
                     _coconut_match_check_1 = True  #151 (line in Coconut source)
