@@ -1,0 +1,47 @@
+"""
+Control.Applicative.Backwards: an Applicative with its effects run in
+reverse order (the transformers package).
+
+    forwards(traverse(x => Backwards(print_(x)), [1, 2, 3]))  # prints 3, 2, 1
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, apFlipped, empty, alt
+from prelude.base.newtype import Wrapper
+
+
+data Backwards(forwards) from Wrapper:
+    """
+    newtype Backwards f a = Backwards {forwards :: f a}
+    -- the same Functor as f, but its <*> runs the right side's effects
+    --  first; it's Foldable and Traversable like f
+    """
+    def __fmap__(self, func: T.Any) -> Backwards = Backwards(fmap(func, self.forwards))
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> Backwards = Backwards(pure(x))
+
+    def __ap__(self, other: Backwards) -> Backwards = Backwards(apFlipped(other.forwards, self.forwards))
+
+    @staticmethod
+    def __empty__() -> Backwards = Backwards(empty)
+
+    def __alt__(self, other: Backwards) -> Backwards = Backwards(alt(self.forwards, other.forwards))
+
+    def __toList__(self) -> T.Any$[] =
+        from prelude.base.foldable import toList
+        toList(self.forwards)
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        from prelude.base.foldable import traverse
+        fmap(Backwards, traverse(func, self.forwards))
+
+
+forwards = .forwards
+
+
+__all__ = [
+    "Backwards",
+    "forwards",
+]

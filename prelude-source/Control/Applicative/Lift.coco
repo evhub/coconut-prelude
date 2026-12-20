@@ -1,0 +1,123 @@
+"""
+Control.Applicative.Lift: adds a pure case to an Applicative (the
+transformers package), and Errors, the Applicative that collects every
+error instead of stopping at the first (unlike Either):
+
+    def check_age(n) = pure(n) if n >= 0 else failure(["negative age"])
+    def check_name(s) = pure(s) if s else failure(["empty name"])
+    runErrors(liftA2(Person, check_name(""), check_age(-1)))
+        == Left(["empty name", "negative age"])
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, ap, asTypeOf, Polymorphic
+from prelude.base.types import Left, Right, either
+from prelude.base.foldable import toList, traverse
+from prelude.Data.Functor.Const import Const
+
+
+union Lift:
+    """
+    data Lift f a = Pure a | Other (f a)
+    -- Pure values combine with anything without using f's effects
+    """
+    data Pure(x: T.Any)
+    data Other(fx: T.Any)
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Lift = Pure(x)
+
+        def __fmap__(self, func: T.Any) -> Lift = match self:
+            case Pure(x) = Pure(func(x))
+            case Other(fx) = Other(fmap(func, fx))
+
+        def __ap__(self, other: Lift) -> Lift = match (self, other):
+            case (Pure(f), Pure(x)) = Pure(f(x))
+            case (Pure(f), Other(fx)) = Other(fmap(f, fx))
+            case (Other(ff), Pure(x)) = Other(fmap(f => f(x), ff))
+            case (Other(ff), Other(fx)) = Other(ap(ff, fx))
+
+        def __toList__(self) -> T.Any$[] = match self:
+            case Pure(x) = (x,)
+            case Other(fx) = toList(fx)
+
+        def __traverse__(self, func: T.Any) -> T.Any = match self:
+            case Pure(x) = fmap(Pure, func(x))
+            case Other(fx) = fmap(Other, traverse(func, fx))
+
+
+case def unLift:
+    """
+    unLift :: Applicative f => Lift f a -> f a
+    -- the value in f (pure(x) for Pure(x))
+    """
+    type(m: Lift) -> T.Any
+    case(Pure(x)) = pure(x)
+    case(Other(fx)) = fx
+    case(m `isinstance` Polymorphic) = m
+
+
+case def mapLift:
+    """
+    mapLift :: (f a -> g a) -> Lift f a -> Lift g a
+    -- applies func to an Other's value
+    """
+    type(func: T.Any -> T.Any, m: Lift) -> Lift
+    case(_, Pure(x)) = Pure(x)
+    case(func, Other(fx)) = Other(func(fx))
+
+
+case def elimLift:
+    """
+    elimLift :: (a -> r) -> (f a -> r) -> Lift f a -> r
+    """
+    type(on_pure: T.Any -> T.Any, on_other: T.Any -> T.Any, m: Lift) -> T.Any
+    case(on_pure, _, Pure(x)) = on_pure(x)
+    case(_, on_other, Other(fx)) = on_other(fx)
+
+
+#: type Errors e = Lift (Constant e): the Applicative that mappends the
+#:  errors of every failure
+type Errors = Lift
+
+
+def failure(e: T.Any) -> Lift =
+    """
+    failure :: e -> Errors e a
+    -- an error (errors are combined with <>, so e is usually a list)
+    """
+    Other(Const(e))
+
+
+case def runErrors:
+    """
+    runErrors :: Errors e a -> Either e a
+    -- Right(value), or Left of all the errors combined
+    """
+    type(m: Lift) -> T.Any
+    case(Pure(x)) = Right(x)
+    case(Other(Const(e))) = Left(e)
+    case(m `isinstance` Polymorphic) = runErrors(m `asTypeOf` Pure(None))
+
+
+def eitherToErrors(e: T.Any) -> Lift =
+    """
+    eitherToErrors :: Either e a -> Errors e a
+    """
+    either(failure, Pure, e)
+
+
+__all__ = [
+    "Lift",
+    "Pure",
+    "Other",
+    "unLift",
+    "mapLift",
+    "elimLift",
+    "Errors",
+    "failure",
+    "runErrors",
+    "eitherToErrors",
+]

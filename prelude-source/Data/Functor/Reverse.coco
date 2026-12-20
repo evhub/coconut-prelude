@@ -1,0 +1,47 @@
+"""
+Data.Functor.Reverse: a Foldable and Traversable in reverse order (the
+transformers package).
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, ap, bind, empty, alt, asTypeOf
+from prelude.base.foldable import toList, traverse
+from prelude.base.newtype import Wrapper
+from prelude.Control.Applicative.Backwards import Backwards, forwards
+
+
+data Reverse(getReverse) from Wrapper:
+    """
+    newtype Reverse f a = Reverse {getReverse :: f a}
+    -- the same Functor, Applicative, Monad, and Alternative as f, but
+    --  folded and traversed from the right
+    """
+    def __fmap__(self, func: T.Any) -> Reverse = Reverse(fmap(func, self.getReverse))
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> Reverse = Reverse(pure(x))
+
+    def __ap__(self, other: Reverse) -> Reverse = Reverse(ap(self.getReverse, other.getReverse))
+
+    def __bind__(self, func: T.Any) -> Reverse =
+        Reverse(self.getReverse `bind` (x => (func(x) `asTypeOf` self).getReverse))
+
+    @staticmethod
+    def __empty__() -> Reverse = Reverse(empty)
+
+    def __alt__(self, other: Reverse) -> Reverse = Reverse(alt(self.getReverse, other.getReverse))
+
+    def __toList__(self) -> T.Any$[] = list(toList(self.getReverse))[::-1]
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        fmap(Reverse, forwards(traverse(Backwards .. func, self.getReverse)))
+
+
+getReverse = .getReverse
+
+
+__all__ = [
+    "Reverse",
+    "getReverse",
+]

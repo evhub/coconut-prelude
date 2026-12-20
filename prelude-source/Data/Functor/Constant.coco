@@ -1,0 +1,15 @@
+"""
+Data.Functor.Constant: the transformers package's name for the constant
+functor (the same type as Data.Functor.Const's Const).
+"""
+
+from prelude.Data.Functor.Const import Const
+
+Constant = Const
+getConstant = .getConst
+
+
+__all__ = [
+    "Constant",
+    "getConstant",
+]

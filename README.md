@@ -114,7 +114,7 @@ unIO(main)
 | `prelude.Control.Monad.Zip` | `mzip`, `mzipWith`, `munzip` |
 | `prelude.Control.Monad` | `when`, `unless`, `forever`, `replicateM`, `filterM`, `foldM`, `zipWithM`, `mfilter`, `liftM3`, … |
 | `prelude.Control.Monad.State`, `.Reader`, `.Writer`, `.RWS` | The standard effect monads (State, Reader, and RWS are stack-safe) |
-| `prelude.Control.Monad.Trans.State`, `.Reader`, `.Writer`, `.RWS`, `.Maybe`, `.Except`, `.Cont` | Stack-safe monad transformers (`StateT`, `ReaderT`, `WriterT`, `RWST`, `MaybeT`, `ExceptT`, `ContT`) with `lift` and `liftIO` (`Control.Monad.Trans`, `Control.Monad.IO.Class`) |
+| `prelude.Control.Monad.Trans.State`, `.Reader`, `.Writer`, `.RWS`, `.Maybe`, `.Except`, `.Cont`, `.Identity` | Stack-safe monad transformers (`StateT`, `ReaderT`, `WriterT`, `RWST`, `MaybeT`, `ExceptT`, `ContT`, `IdentityT`) with `lift` and `liftIO` (`Control.Monad.Trans`, `Control.Monad.IO.Class`) |
 | `prelude.Control.Monad.Cont` | The continuation monad: `callCC` for early exits, `reset`/`shift` for delimited continuations |
 | `prelude.Control.Monad.State.Class`, `.Reader.Class`, `.Writer.Class` | mtl's `MonadState`, `MonadReader`, `MonadWriter`: `get`, `put`, `modify`, `ask`, `local`, `tell`, `listen`, `censor`, … that work in any monad stack with that effect (lifted through the other transformers automatically) |
 | `prelude.Control.Monad.Free` | Free monads (the free package): `liftF`, `foldFree`, `iterM`, `iter`, `retract`, `hoistFree`, `resume` (stack-safe) |
@@ -129,6 +129,7 @@ unIO(main)
 | `prelude.Control.Lens` | Van Laarhoven lenses and traversals that compose with Coconut's `..`: `view`/`^.`, `over`/`%~`, `set`/`.~`, `^..`, `^?`, `_1`…`_5`, `ix`, `at`, `traversed`, `both`, `filtered`, `_Just`/`_Left`/`_Right`, `field`, `makeLenses`, … |
 | `prelude.Test.QuickCheck` | Property-based testing: `quickCheck` on functions whose parameter annotations choose the generators, the `Gen` monad (`choose`, `elements`, `frequency`, `listOf`, `sized`, …), `forAll`, `==>`, `===`, `label`/`classify`, modifiers like `Positive`, shrinking to minimal counterexamples, and `assertProperty` for pytest |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
+| `prelude.Control.Applicative.Backwards`, `.Lift`, `prelude.Data.Functor.Reverse`, `.Constant` | The transformers package's Applicative wrappers: `Backwards` (effects in reverse order), `Lift` and `Errors` (`failure`/`runErrors`: validation that collects every error), and `Reverse` (fold and traverse from the right) |
 | `prelude.Control.Exception` | `catch`, `handle`, `catches`, `try_`, `bracket`, `finally_`, `throwIO`, `evaluate`, … and asynchronous exceptions as in GHC: `throwTo`, `mask`/`uninterruptibleMask`, interruptible blocking operations |
 | `prelude.Control.Arrow` | `first`, `second`, `***`, `&&&`, `+++`, `\|\|\|` on functions |
 | `prelude.Text.Read` (+ `.Lex`), `.Show`, `.Printf` | `readMaybe`, `readEither`, the `ReadPrec` interface for writing readers (`readPrec`, `lexP`, `parens`, `prec`, `step`) and the `Lexeme` lexer, Haskell-compatible `printf` |

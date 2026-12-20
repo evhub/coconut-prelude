@@ -1,0 +1,70 @@
+"""
+Control.Monad.Trans.Identity: the identity monad transformer, which adds
+nothing to the inner monad (useful as a base case, and for changing an
+action's type without changing its meaning).
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, ap, bind, empty, alt, liftIO, asTypeOf
+from prelude.base.foldable import toList, traverse
+from prelude.base.newtype import Wrapper
+
+
+data IdentityT(runIdentityT) from Wrapper:
+    """
+    newtype IdentityT m a = IdentityT {runIdentityT :: m a}
+    """
+    def __fmap__(self, func: T.Any) -> IdentityT = IdentityT(fmap(func, self.runIdentityT))
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> IdentityT = IdentityT(pure(x))
+
+    def __ap__(self, other: IdentityT) -> IdentityT = IdentityT(ap(self.runIdentityT, other.runIdentityT))
+
+    def __bind__(self, func: T.Any) -> IdentityT =
+        IdentityT(self.runIdentityT `bind` (x => (func(x) `asTypeOf` self).runIdentityT))
+
+    @staticmethod
+    def __empty__() -> IdentityT = IdentityT(empty)
+
+    def __alt__(self, other: IdentityT) -> IdentityT = IdentityT(alt(self.runIdentityT, other.runIdentityT))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> IdentityT = IdentityT(m)
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> IdentityT = IdentityT(liftIO(io))
+
+    def __local__(self, func: T.Any) -> IdentityT =
+        from prelude.Control.Monad.Reader.Class import local
+        IdentityT(local(func, self.runIdentityT))
+
+    def __listen__(self) -> IdentityT =
+        from prelude.Control.Monad.Writer.Class import listen
+        IdentityT(listen(self.runIdentityT))
+
+    def __pass__(self) -> IdentityT =
+        from prelude.Control.Monad.Writer.Class import pass_
+        IdentityT(pass_(self.runIdentityT))
+
+    def __toList__(self) -> T.Any$[] = toList(self.runIdentityT)
+
+    def __traverse__(self, func: T.Any) -> T.Any = fmap(IdentityT, traverse(func, self.runIdentityT))
+
+
+runIdentityT = .runIdentityT
+
+
+def mapIdentityT(func: T.Any -> T.Any, m: IdentityT) -> IdentityT =
+    """
+    mapIdentityT :: (m a -> n b) -> IdentityT m a -> IdentityT n b
+    """
+    IdentityT(func(m.runIdentityT))
+
+
+__all__ = [
+    "IdentityT",
+    "runIdentityT",
+    "mapIdentityT",
+]

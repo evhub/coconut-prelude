@@ -1,0 +1,82 @@
+"""Tests for Control.Applicative.Backwards and .Lift (Errors), Data.Functor.Reverse and .Constant, and Control.Monad.Trans.Identity."""
+
+import typing as T
+
+from prelude.base.classes import pure, liftA2, bind, seqM, alt, \fmap
+from prelude.base.types import Just, nothing, Left, Right
+from prelude.base.foldable import toList, traverse, foldr
+from prelude.base.io import IO, unIO
+from prelude.Control.Monad.State import get, put, runState, evalState
+from prelude.Control.Monad.Writer import tell, runWriter
+from prelude.Control.Applicative.Backwards import Backwards, forwards
+from prelude.Control.Applicative.Lift import (
+    Lift,
+    Pure,
+    Other,
+    unLift,
+    mapLift,
+    elimLift,
+    failure,
+    runErrors,
+    eitherToErrors,
+)
+from prelude.Data.Functor.Reverse import Reverse, getReverse
+from prelude.Data.Functor.Constant import Constant, getConstant
+from prelude.Data.Functor.Identity import Identity
+from prelude.Control.Monad.Trans.Identity import IdentityT, runIdentityT, mapIdentityT
+from prelude.Control.Monad.Trans.Class import \lift
+
+
+def _log(x: T.Any) -> T.Any = tell([x]) `seqM` pure(x)
+
+
+def test_backwards_runs_effects_in_reverse() -> None:
+    fwd = traverse(_log, [1, 2, 3])
+    assert runWriter(fwd) == ([1, 2, 3], [1, 2, 3])
+    bwd = forwards(traverse(Backwards .. _log, [1, 2, 3]))
+    assert runWriter(bwd) == ([1, 2, 3], [3, 2, 1])
+    pair = forwards(liftA2((a, b) => (a, b), Backwards(_log("a")), Backwards(_log("b"))))
+    assert runWriter(pair) == (("a", "b"), ["b", "a"])
+    assert fmap((.+1), Backwards(Just(1))) == Backwards(Just(2))
+    assert list(toList(Backwards([1, 2]))) == [1, 2]
+
+
+def test_reverse_folds_and_traverses_from_the_right() -> None:
+    r = Reverse([1, 2, 3])
+    assert list(toList(r)) == [3, 2, 1]
+    assert foldr((x, acc) => [x] + acc, [], r) == [3, 2, 1]
+    assert runWriter(traverse(_log, r)) == (Reverse([1, 2, 3]), [3, 2, 1])
+    assert fmap((.*2), r) == Reverse([2, 4, 6])
+    assert (Reverse(Just(1)) `bind` (x => Reverse(Just(x + 1)))) == Reverse(Just(2))
+    assert getReverse(alt(Reverse(nothing), Reverse(Just(3)))) == Just(3)
+
+
+def test_lift_and_errors() -> None:
+    def check_age(n: int) -> Lift = pure(n) if n >= 0 else failure(["negative age"])
+    def check_name(s: str) -> Lift = pure(s) if s else failure(["empty name"])
+    assert runErrors(liftA2((a, b) => (a, b), check_name(""), check_age(-1))) == Left(["empty name", "negative age"])
+    assert runErrors(liftA2((a, b) => (a, b), check_name("x"), check_age(-1))) == Left(["negative age"])
+    assert runErrors(liftA2((a, b) => (a, b), check_name("x"), check_age(3))) == Right(("x", 3))
+    assert runErrors(traverse(check_age, [1, -2, 3, -4])) == Left(["negative age", "negative age"])
+    assert runErrors(eitherToErrors(Left("bad"))) == Left("bad")
+    assert runErrors(eitherToErrors(Right(1))) == Right(1)
+    assert fmap((.+1), Pure(1)) == Pure(2)
+    assert fmap((.+1), Other(Just(1))) == Other(Just(2))
+    assert unLift(Other(Just(1))) == Just(1)
+    assert (unLift(Pure(1)) `bind` (x => Just(x + 1))) == Just(2)
+    assert mapLift(m => m.x if m `isinstance` Just else m, Other(Just([5]))) == Other([5])
+    assert elimLift(x => "pure", fx => "other", Pure(1)) == "pure"
+    assert list(toList(Other([1, 2]))) == [1, 2]
+    assert getConstant(Constant(3)) == 3
+
+
+def test_identityT() -> None:
+    m = IdentityT(get) `bind` (s => lift(put(s + 1)) `seqM` pure(s * 10))
+    assert runState(runIdentityT(m), 4) == (40, 5)
+    assert evalState(runIdentityT(fmap((.+1), IdentityT(get))), 1) == 2
+    assert runIdentityT(IdentityT(Just(1)) `bind` (x => IdentityT(Just(x + 1)))) == Just(2)
+    assert runIdentityT(alt(IdentityT(nothing), IdentityT(Just(2)))) == Just(2)
+    assert mapIdentityT(m => Identity(m.x), IdentityT(Just(3))) == IdentityT(Identity(3))
+    io = runIdentityT(IdentityT(IO(() => 1)) `bind` (x => pure(x + 1)))
+    assert unIO(io) == 2
+    assert list(toList(IdentityT([1, 2]))) == [1, 2]
