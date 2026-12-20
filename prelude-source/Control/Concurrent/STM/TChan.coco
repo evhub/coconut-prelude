@@ -1,0 +1,166 @@
+"""
+Control.Concurrent.STM.TChan: transactional unbounded FIFO channels, which
+can be duplicated so that several readers each see every item (and
+broadcast channels, which only their duplicates can read).
+"""
+
+import typing as T
+
+from prelude.base.classes import seqM, bind, \fmap
+from prelude.base.types import Just, nothing, error
+from prelude.base.io import IO
+from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, retry
+
+
+union _TList:
+    """
+    data TList a = TNil | TCons a (TVar (TList a))
+    -- a linked list of TVars, whose last TVar (the hole) holds TNil until
+    --  the next write fills it
+    """
+    data _TNil()
+    data _TCons(head: T.Any, tail: TVar)
+
+
+data TChan(read: TVar, write: TVar):
+    """
+    data TChan a
+    -- a TVar holding the read end of a linked list of TVars, and a TVar
+    --  holding its hole, where writes go (as in the stm package); dupTChan
+    --  shares the hole, so every duplicate sees every later write
+    """
+    def __repr__(self) -> str = "<TChan>"
+
+
+#: newTChan :: STM (TChan a)
+newTChan: STM = newTVar(_TNil()) `bind` (hole => newTVar(hole) `bind` (read => newTVar(hole) |> fmap$(TChan$(read))))
+
+def _new_tchan(hole: TVar) -> TChan = TChan(TVar(hole), TVar(hole))
+
+
+#: newTChanIO :: IO (TChan a)
+newTChanIO: IO = IO(() => _new_tchan(TVar(_TNil())))
+
+#: the read end of a broadcast channel, which can't be read
+_broadcast_read = TVar(_TNil())
+
+#: newBroadcastTChan :: STM (TChan a)
+#: -- a write-only channel, whose items only its duplicates (dupTChan) see
+newBroadcastTChan: STM = newTVar(_TNil()) `bind` (
+    hole => newTVar(_broadcast_read) `bind` (read => newTVar(hole) |> fmap$(TChan$(read)))
+)
+
+#: newBroadcastTChanIO :: IO (TChan a)
+newBroadcastTChanIO: IO = IO(() => TChan(TVar(_broadcast_read), TVar(TVar(_TNil()))))
+
+
+def writeTChan(chan: TChan, value: T.Any) -> STM =
+    """
+    writeTChan :: TChan a -> a -> STM ()
+    """
+    readTVar(chan.write) `bind` (hole => newTVar(_TNil()) `bind` (
+        new_hole => writeTVar(hole, _TCons(value, new_hole)) `seqM` writeTVar(chan.write, new_hole)
+    ))
+
+
+def _head(chan: TChan) -> STM =
+    """The node at chan's read end."""
+    readTVar(chan.read) `bind` (
+        node => error(
+            "reading from a TChan created by newBroadcastTChan; use dupTChan first"
+        ) if node is _broadcast_read else readTVar(node)
+    )
+
+
+case def _take:
+    """Advances chan past its next item, giving wrap(item), or gives otherwise if chan is empty."""
+    type(chan: TChan, node: _TList, wrap: T.Any -> T.Any, otherwise: STM) -> STM
+    case(chan, _TCons(x, rest), wrap, _) = writeTVar(chan.read, rest) `seqM` STM.__pure__(wrap(x))
+    case(_, _TNil(), _, otherwise) = otherwise
+
+
+def readTChan(chan: TChan) -> STM =
+    """
+    readTChan :: TChan a -> STM a
+    -- retries while chan is empty
+    """
+    _head(chan) `bind` _take$(chan, ?, ident, retry)
+
+
+def tryReadTChan(chan: TChan) -> STM =
+    """
+    tryReadTChan :: TChan a -> STM (Maybe a)
+    """
+    _head(chan) `bind` _take$(chan, ?, Just, STM.__pure__(nothing))
+
+
+case def _peek:
+    """The next item in a channel whose read end is node, as wrap(item), or otherwise if it's empty."""
+    type(node: _TList, wrap: T.Any -> T.Any, otherwise: STM) -> STM
+    case(_TCons(x, _), wrap, _) = STM.__pure__(wrap(x))
+    case(_TNil(), _, otherwise) = otherwise
+
+
+def peekTChan(chan: TChan) -> STM =
+    """
+    peekTChan :: TChan a -> STM a
+    -- the next item, without removing it; retries while chan is empty
+    """
+    _head(chan) `bind` _peek$(?, ident, retry)
+
+
+def tryPeekTChan(chan: TChan) -> STM =
+    """
+    tryPeekTChan :: TChan a -> STM (Maybe a)
+    """
+    _head(chan) `bind` _peek$(?, Just, STM.__pure__(nothing))
+
+
+def dupTChan(chan: TChan) -> STM =
+    """
+    dupTChan :: TChan a -> STM (TChan a)
+    -- a new, empty channel that gets every item written to chan from now on
+    --  (as chan does)
+    """
+    readTVar(chan.write) `bind` newTVar |> fmap$(TChan$(?, chan.write))
+
+
+def cloneTChan(chan: TChan) -> STM =
+    """
+    cloneTChan :: TChan a -> STM (TChan a)
+    -- like dupTChan, but the new channel starts with chan's unread items
+    """
+    readTVar(chan.read) `bind` newTVar |> fmap$(TChan$(?, chan.write))
+
+
+def unGetTChan(chan: TChan, value: T.Any) -> STM =
+    """
+    unGetTChan :: TChan a -> a -> STM ()
+    -- puts value back at the read end of chan
+    """
+    readTVar(chan.read) `bind` (node => newTVar(_TCons(value, node))) `bind` writeTVar$(chan.read)
+
+
+def isEmptyTChan(chan: TChan) -> STM =
+    """
+    isEmptyTChan :: TChan a -> STM Bool
+    """
+    _head(chan) |> fmap$(. `isinstance` _TNil)
+
+
+__all__ = [
+    "TChan",
+    "newTChan",
+    "newTChanIO",
+    "newBroadcastTChan",
+    "newBroadcastTChanIO",
+    "writeTChan",
+    "readTChan",
+    "tryReadTChan",
+    "peekTChan",
+    "tryPeekTChan",
+    "dupTChan",
+    "cloneTChan",
+    "unGetTChan",
+    "isEmptyTChan",
+]

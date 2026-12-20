@@ -1,0 +1,63 @@
+"""
+Control.Concurrent.STM.TSem: transactional semaphores.
+"""
+
+from prelude.base.classes import seqM, bind, \fmap
+from prelude.base.io import IO
+from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, modifyTVar, check
+
+
+data TSem(count: TVar):
+    """
+    data TSem
+    -- a TVar counting the units available
+    """
+    def __repr__(self) -> str = "<TSem>"
+
+
+def newTSem(n: int) -> STM =
+    """
+    newTSem :: Integer -> STM TSem
+    """
+    newTVar(n) |> fmap$(TSem)
+
+
+def newTSemIO(n: int) -> IO =
+    """
+    newTSemIO :: Integer -> IO TSem (not in the stm package)
+    """
+    IO(() => TSem(TVar(n)))
+
+
+def waitTSem(sem: TSem) -> STM =
+    """
+    waitTSem :: TSem -> STM ()
+    -- takes a unit, retrying while there are none
+    """
+    readTVar(sem.count) `bind` (n => check(n > 0) `seqM` writeTVar(sem.count, n - 1))
+
+
+def signalTSemN(n: int, sem: TSem) -> STM =
+    """
+    signalTSemN :: Natural -> TSem -> STM ()
+    -- returns n units
+    """
+    modifyTVar(sem.count, (.+n))
+
+
+def signalTSem(sem: TSem) -> STM =
+    """
+    signalTSem :: TSem -> STM ()
+    -- returns a unit
+    """
+    signalTSemN(1, sem)
+
+
+__all__ = [
+    "TSem",
+    "newTSem",
+    "newTSemIO",
+    "waitTSem",
+    "signalTSem",
+    "signalTSemN",
+]

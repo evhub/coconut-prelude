@@ -15,6 +15,10 @@ data Identity[A](runIdentity: A) from Newtype:
         from prelude.base.classes import mappend
         Identity(mappend(self.runIdentity, other.runIdentity))
 
+    def __extract__(self) -> A = self.runIdentity
+
+    def __duplicate__(self) -> Identity[Identity[A]] = Identity(Identity(self.runIdentity))
+
 
 deriving("Read")(Identity)
 

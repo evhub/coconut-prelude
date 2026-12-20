@@ -1,0 +1,130 @@
+"""
+Control.Concurrent.STM.TMVar: transactional MVars.
+"""
+
+import typing as T
+
+from prelude.base.classes import seqM, bind, \fmap
+from prelude.base.types import Just, nothing
+from prelude.base.io import IO
+from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, retry, check
+
+
+data TMVar(tvar: TVar):
+    """
+    data TMVar a
+    -- a TVar that's either empty or full: the STM version of an MVar
+    """
+    def __repr__(self) -> str = "<TMVar>"
+
+
+def newTMVar(value: T.Any) -> STM =
+    """
+    newTMVar :: a -> STM (TMVar a)
+    """
+    newTVar(Just(value)) |> fmap$(TMVar)
+
+
+#: newEmptyTMVar :: STM (TMVar a)
+newEmptyTMVar: STM = newTVar(nothing) |> fmap$(TMVar)
+
+
+def newTMVarIO(value: T.Any) -> IO =
+    """
+    newTMVarIO :: a -> IO (TMVar a)
+    """
+    IO(() => TMVar(TVar(Just(value))))
+
+
+#: newEmptyTMVarIO :: IO (TMVar a)
+newEmptyTMVarIO: IO = IO(() => TMVar(TVar(nothing)))
+
+
+def tryTakeTMVar(m: TMVar) -> STM =
+    """
+    tryTakeTMVar :: TMVar a -> STM (Maybe a)
+    """
+    readTVar(m.tvar) `bind` (x => writeTVar(m.tvar, nothing) `seqM` STM.__pure__(x))
+
+
+def takeTMVar(m: TMVar) -> STM =
+    """
+    takeTMVar :: TMVar a -> STM a
+    -- empties m, retrying while it's empty
+    """
+    readTVar(m.tvar) `bind` (
+        x => writeTVar(m.tvar, nothing) `seqM` STM.__pure__(x.x) if x `isinstance` Just else retry
+    )
+
+
+def readTMVar(m: TMVar) -> STM =
+    """
+    readTMVar :: TMVar a -> STM a
+    -- retries while m is empty
+    """
+    readTVar(m.tvar) `bind` (x => STM.__pure__(x.x) if x `isinstance` Just else retry)
+
+
+def tryReadTMVar(m: TMVar) -> STM =
+    """
+    tryReadTMVar :: TMVar a -> STM (Maybe a)
+    """
+    readTVar(m.tvar)
+
+
+def tryPutTMVar(m: TMVar, value: T.Any) -> STM =
+    """
+    tryPutTMVar :: TMVar a -> a -> STM Bool
+    """
+    readTVar(m.tvar) `bind` (
+        x => STM.__pure__(False) if x `isinstance` Just else writeTVar(m.tvar, Just(value)) `seqM` STM.__pure__(True)
+    )
+
+
+def putTMVar(m: TMVar, value: T.Any) -> STM =
+    """
+    putTMVar :: TMVar a -> a -> STM ()
+    -- fills m, retrying while it's full
+    """
+    tryPutTMVar(m, value) `bind` check
+
+
+def isEmptyTMVar(m: TMVar) -> STM =
+    """
+    isEmptyTMVar :: TMVar a -> STM Bool
+    """
+    readTVar(m.tvar) |> fmap$(x => not (x `isinstance` Just))
+
+
+def swapTMVar(m: TMVar, value: T.Any) -> STM =
+    """
+    swapTMVar :: TMVar a -> a -> STM a
+    -- replaces m's value, returning the old one; retries while m is empty
+    """
+    takeTMVar(m) `bind` (old => putTMVar(m, value) `seqM` STM.__pure__(old))
+
+
+def writeTMVar(m: TMVar, value: T.Any) -> STM =
+    """
+    writeTMVar :: TMVar a -> a -> STM ()
+    -- fills m, replacing its value if it's full
+    """
+    writeTVar(m.tvar, Just(value))
+
+
+__all__ = [
+    "TMVar",
+    "newTMVar",
+    "newEmptyTMVar",
+    "newTMVarIO",
+    "newEmptyTMVarIO",
+    "takeTMVar",
+    "tryTakeTMVar",
+    "readTMVar",
+    "tryReadTMVar",
+    "putTMVar",
+    "tryPutTMVar",
+    "swapTMVar",
+    "writeTMVar",
+    "isEmptyTMVar",
+]

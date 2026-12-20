@@ -1,0 +1,144 @@
+"""
+Control.Concurrent.STM.TBQueue: bounded transactional FIFO queues, whose
+writers retry while they're full.
+"""
+
+import typing as T
+
+from prelude.base.classes import seqM, bind, \fmap
+from prelude.base.types import Just
+from prelude.base.io import IO
+from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, modifyTVar, check
+from prelude.Control.Concurrent.STM.TQueue import (
+    TQueue,
+    newTQueue,
+    writeTQueue,
+    readTQueue,
+    tryReadTQueue,
+    flushTQueue,
+    peekTQueue,
+    tryPeekTQueue,
+    unGetTQueue,
+    isEmptyTQueue,
+)
+
+
+data TBQueue(queue: TQueue, size: TVar, capacity: int):
+    """
+    data TBQueue a
+    -- a TQueue that holds at most capacity items, with a TVar counting them
+    """
+    def __repr__(self) -> str = "<TBQueue>"
+
+
+def newTBQueue(capacity: int) -> STM =
+    """
+    newTBQueue :: Natural -> STM (TBQueue a)
+    """
+    newTQueue `bind` (q => newTVar(0) |> fmap$(TBQueue$(q, ?, capacity)))
+
+
+def newTBQueueIO(capacity: int) -> IO =
+    """
+    newTBQueueIO :: Natural -> IO (TBQueue a)
+    """
+    IO(() => TBQueue(TQueue(TVar(()), TVar(())), TVar(0), capacity))
+
+
+def _make_room(q: TBQueue) -> STM =
+    """Counts one more item in q, retrying while it's full."""
+    readTVar(q.size) `bind` (n => check(n < q.capacity) `seqM` writeTVar(q.size, n + 1))
+
+
+def writeTBQueue(q: TBQueue, value: T.Any) -> STM =
+    """
+    writeTBQueue :: TBQueue a -> a -> STM ()
+    -- retries while q is full
+    """
+    _make_room(q) `seqM` writeTQueue(q.queue, value)
+
+
+def readTBQueue(q: TBQueue) -> STM =
+    """
+    readTBQueue :: TBQueue a -> STM a
+    -- retries while q is empty
+    """
+    readTQueue(q.queue) `bind` (x => modifyTVar(q.size, (.-1)) `seqM` STM.__pure__(x))
+
+
+def tryReadTBQueue(q: TBQueue) -> STM =
+    """
+    tryReadTBQueue :: TBQueue a -> STM (Maybe a)
+    """
+    tryReadTQueue(q.queue) `bind` (
+        x => modifyTVar(q.size, (.-1)) `seqM` STM.__pure__(x) if x `isinstance` Just else STM.__pure__(x)
+    )
+
+
+def flushTBQueue(q: TBQueue) -> STM =
+    """
+    flushTBQueue :: TBQueue a -> STM [a]
+    -- removes and returns everything in q
+    """
+    flushTQueue(q.queue) `bind` (xs => writeTVar(q.size, 0) `seqM` STM.__pure__(xs))
+
+
+def peekTBQueue(q: TBQueue) -> STM =
+    """
+    peekTBQueue :: TBQueue a -> STM a
+    -- retries while q is empty
+    """
+    peekTQueue(q.queue)
+
+
+def tryPeekTBQueue(q: TBQueue) -> STM =
+    """
+    tryPeekTBQueue :: TBQueue a -> STM (Maybe a)
+    """
+    tryPeekTQueue(q.queue)
+
+
+def unGetTBQueue(q: TBQueue, value: T.Any) -> STM =
+    """
+    unGetTBQueue :: TBQueue a -> a -> STM ()
+    -- puts value back at the front of q, retrying while q is full
+    """
+    _make_room(q) `seqM` unGetTQueue(q.queue, value)
+
+
+def lengthTBQueue(q: TBQueue) -> STM =
+    """
+    lengthTBQueue :: TBQueue a -> STM Natural
+    """
+    readTVar(q.size)
+
+
+def isEmptyTBQueue(q: TBQueue) -> STM =
+    """
+    isEmptyTBQueue :: TBQueue a -> STM Bool
+    """
+    isEmptyTQueue(q.queue)
+
+
+def isFullTBQueue(q: TBQueue) -> STM =
+    """
+    isFullTBQueue :: TBQueue a -> STM Bool
+    """
+    readTVar(q.size) |> fmap$(.>=q.capacity)
+
+
+__all__ = [
+    "TBQueue",
+    "newTBQueue",
+    "newTBQueueIO",
+    "writeTBQueue",
+    "readTBQueue",
+    "tryReadTBQueue",
+    "flushTBQueue",
+    "peekTBQueue",
+    "tryPeekTBQueue",
+    "unGetTBQueue",
+    "lengthTBQueue",
+    "isEmptyTBQueue",
+    "isFullTBQueue",
+]

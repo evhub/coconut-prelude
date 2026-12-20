@@ -1,0 +1,98 @@
+"""
+Control.Comonad.Traced: the traced comonad, a function from a monoid of
+"moves" to values, focused at mempty (the dual of Writer). duplicate
+focuses it after each move: trace(m, duplicate(w)) is w moved by m.
+
+The function first gets mempty, Python's placeholder for whichever monoid
+it's combined with, so combine moves with mappend (or <>), or resolve the
+placeholder with asTypeOf, rather than taking them apart directly.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+
+M = T.TypeVar("M")
+A = T.TypeVar("A")
+B = T.TypeVar("B")
+
+
+data Traced[M, A](runTraced: M -> A):
+    """
+    newtype Traced m a = Traced {runTraced :: m -> a}
+    """
+    def __fmap__[B](self, func: A -> B) -> Traced[M, B] = Traced(func .. self.runTraced)
+
+    def __extract__(self) -> A = self.runTraced(mempty)
+
+    def __duplicate__(self) -> Traced[M, Traced[M, A]] = Traced(self._after)
+
+    def _after(self, m: M) -> Traced[M, A] =
+        """self, moved by m."""
+        Traced((def (m2: M) => self.runTraced(mappend(m, m2))))
+
+    def __repr__(self) -> str = "Traced(<function>)"
+
+
+def traced[M, A](func: M -> A) -> Traced[M, A] =
+    """
+    traced :: (m -> a) -> Traced m a
+    """
+    Traced(func)
+
+
+def runTraced[M, A](w: Traced[M, A]) -> (M -> A) =
+    """
+    runTraced :: Traced m a -> m -> a
+    """
+    w.runTraced
+
+
+def trace[M, A](m: M, w: Traced[M, A]) -> A =
+    """
+    trace :: Monoid m => m -> Traced m a -> a
+    -- the value after the move m
+    """
+    w.runTraced(m)
+
+
+def traces[M, A](func: A -> M, w: Traced[M, A]) -> A =
+    """
+    traces :: Monoid m => (a -> m) -> Traced m a -> a
+    -- the value after the move that func computes from the value in focus
+    """
+    w.runTraced(func(w.runTraced(mempty)))
+
+
+def listen[M, A](w: Traced[M, A]) -> Traced[M, (A; M)] =
+    """
+    listen :: Traced m a -> Traced m (a, m)
+    """
+    Traced((def (m: M) => (w.runTraced(m), m)))
+
+
+def listens[M, A, B](func: M -> B, w: Traced[M, A]) -> Traced[M, (A; B)] =
+    """
+    listens :: (m -> b) -> Traced m a -> Traced m (a, b)
+    """
+    Traced((def (m: M) => (w.runTraced(m), func(m))))
+
+
+def censor[M, A](func: M -> M, w: Traced[M, A]) -> Traced[M, A] =
+    """
+    censor :: (m -> m) -> Traced m a -> Traced m a
+    -- transforms each move before it's made
+    """
+    Traced(w.runTraced .. func)
+
+
+__all__ = [
+    "Traced",
+    "traced",
+    "runTraced",
+    "trace",
+    "traces",
+    "listen",
+    "listens",
+    "censor",
+]

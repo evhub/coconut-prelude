@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x15c76619
+# __coconut_hash__ = 0x3a840226
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../../prelude-source/Data/Functor/Identity.coco by the Coconut compiler; edit that file rather than this one.
@@ -126,10 +126,19 @@ class Identity(_coconut_data_fields_Identity[_coconut_typevar_A_0], Newtype, _co
         return _coconut_tail_call(Identity, mappend(self.runIdentity, other.runIdentity))  #16 (line in Coconut source)
 
 
-
-deriving("Read")(Identity)  #19 (line in Coconut source)
-
-runIdentity = ((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity"))  #21 (line in Coconut source)
+    def __extract__(self) -> _coconut_typevar_A_0:  #18 (line in Coconut source)
+        return self.runIdentity  #18 (line in Coconut source)
 
 
-__all__ = ["Identity", "runIdentity"]  #24 (line in Coconut source)
+    @_coconut_tco  #20 (line in Coconut source)
+    def __duplicate__(self) -> Identity[Identity[_coconut_typevar_A_0]]:  #20 (line in Coconut source)
+        return _coconut_tail_call(Identity, Identity(self.runIdentity))  #20 (line in Coconut source)
+
+
+
+deriving("Read")(Identity)  #23 (line in Coconut source)
+
+runIdentity = ((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity"))  #25 (line in Coconut source)
+
+
+__all__ = ["Identity", "runIdentity"]  #28 (line in Coconut source)

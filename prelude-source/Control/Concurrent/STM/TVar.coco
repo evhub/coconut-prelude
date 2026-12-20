@@ -1,0 +1,51 @@
+"""
+Control.Concurrent.STM.TVar: transactional variables.
+"""
+
+import threading as _threading
+
+from prelude.base.io import IO, unIO
+from prelude.Control.Monad.STM import (
+    TVar,
+    newTVar,
+    newTVarIO,
+    readTVar,
+    readTVarIO,
+    writeTVar,
+    modifyTVar,
+    modifyTVar_,
+    stateTVar,
+    swapTVar,
+    atomically,
+)  # NOQA (re-exported)
+
+
+def _register_delay(microseconds: int) -> TVar:
+    tvar = TVar(False)
+    timer = _threading.Timer(microseconds / 10**6, () => unIO(atomically(writeTVar(tvar, True))))
+    timer.daemon = True  # NOQA (configuring the timer thread)
+    timer.start()
+    return tvar
+
+
+def registerDelay(microseconds: int) -> IO =
+    """
+    registerDelay :: Int -> IO (TVar Bool)
+    -- a TVar that becomes True after the given number of microseconds
+    """
+    IO(() => _register_delay(microseconds))
+
+
+__all__ = [
+    "TVar",
+    "newTVar",
+    "newTVarIO",
+    "readTVar",
+    "readTVarIO",
+    "writeTVar",
+    "modifyTVar",
+    "modifyTVar_",
+    "stateTVar",
+    "swapTVar",
+    "registerDelay",
+]

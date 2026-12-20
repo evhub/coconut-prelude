@@ -1,0 +1,196 @@
+"""
+Control.Concurrent.STM: software transactional memory (the stm package).
+
+An STM action reads and writes TVars; atomically(stm) runs it as a single
+atomic IO action. retry blocks the transaction until another one commits,
+and orElse(a, b) runs b if a retries. Transactions are run one at a time
+under a global lock, which makes them trivially atomic and isolated (Python
+threads don't run Python code in parallel anyway), and like IO, State, and
+the transformers, STM runs long chains of binds in constant stack space.
+
+    @do
+    def transfer(src, dst, n):
+        balance = yield readTVar(src)
+        yield check(balance >= n)
+        yield modifyTVar(src, (.-n))
+        yield modifyTVar(dst, (.+n))
+
+This module re-exports Control.Monad.STM and the TVar, TMVar, TChan,
+TQueue, TBQueue, and TSem modules under Control.Concurrent.STM. Since the
+package's TVar, TChan, ... are the types, which hide the submodules of the
+same names, import from the submodules with from-imports:
+    from prelude.Control.Concurrent.STM.TChan import newTChanIO, readTChan
+"""
+
+from prelude.Control.Monad.STM import (
+    STM,
+    asSTM,
+    atomically,
+    retry,
+    orElse,
+    check,
+    throwSTM,
+    catchSTM,
+)  # NOQA (re-exported)
+from prelude.Control.Concurrent.STM.TVar import (
+    TVar,
+    newTVar,
+    newTVarIO,
+    readTVar,
+    readTVarIO,
+    writeTVar,
+    modifyTVar,
+    modifyTVar_,
+    stateTVar,
+    swapTVar,
+    registerDelay,
+)  # NOQA (re-exported)
+from prelude.Control.Concurrent.STM.TMVar import (
+    TMVar,
+    newTMVar,
+    newEmptyTMVar,
+    newTMVarIO,
+    newEmptyTMVarIO,
+    takeTMVar,
+    tryTakeTMVar,
+    readTMVar,
+    tryReadTMVar,
+    putTMVar,
+    tryPutTMVar,
+    swapTMVar,
+    writeTMVar,
+    isEmptyTMVar,
+)  # NOQA (re-exported)
+from prelude.Control.Concurrent.STM.TChan import (
+    TChan,
+    newTChan,
+    newTChanIO,
+    newBroadcastTChan,
+    newBroadcastTChanIO,
+    writeTChan,
+    readTChan,
+    tryReadTChan,
+    peekTChan,
+    tryPeekTChan,
+    dupTChan,
+    cloneTChan,
+    unGetTChan,
+    isEmptyTChan,
+)  # NOQA (re-exported)
+from prelude.Control.Concurrent.STM.TQueue import (
+    TQueue,
+    newTQueue,
+    newTQueueIO,
+    writeTQueue,
+    readTQueue,
+    tryReadTQueue,
+    flushTQueue,
+    peekTQueue,
+    tryPeekTQueue,
+    unGetTQueue,
+    isEmptyTQueue,
+)  # NOQA (re-exported)
+from prelude.Control.Concurrent.STM.TBQueue import (
+    TBQueue,
+    newTBQueue,
+    newTBQueueIO,
+    writeTBQueue,
+    readTBQueue,
+    tryReadTBQueue,
+    flushTBQueue,
+    peekTBQueue,
+    tryPeekTBQueue,
+    unGetTBQueue,
+    lengthTBQueue,
+    isEmptyTBQueue,
+    isFullTBQueue,
+)  # NOQA (re-exported)
+from prelude.Control.Concurrent.STM.TSem import (
+    TSem,
+    newTSem,
+    newTSemIO,
+    waitTSem,
+    signalTSem,
+    signalTSemN,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "STM",
+    "asSTM",
+    "atomically",
+    "retry",
+    "orElse",
+    "check",
+    "throwSTM",
+    "catchSTM",
+    "TVar",
+    "newTVar",
+    "newTVarIO",
+    "readTVar",
+    "readTVarIO",
+    "writeTVar",
+    "modifyTVar",
+    "modifyTVar_",
+    "stateTVar",
+    "swapTVar",
+    "registerDelay",
+    "TMVar",
+    "newTMVar",
+    "newEmptyTMVar",
+    "newTMVarIO",
+    "newEmptyTMVarIO",
+    "takeTMVar",
+    "tryTakeTMVar",
+    "readTMVar",
+    "tryReadTMVar",
+    "putTMVar",
+    "tryPutTMVar",
+    "swapTMVar",
+    "writeTMVar",
+    "isEmptyTMVar",
+    "TChan",
+    "newTChan",
+    "newTChanIO",
+    "newBroadcastTChan",
+    "newBroadcastTChanIO",
+    "writeTChan",
+    "readTChan",
+    "tryReadTChan",
+    "peekTChan",
+    "tryPeekTChan",
+    "dupTChan",
+    "cloneTChan",
+    "unGetTChan",
+    "isEmptyTChan",
+    "TQueue",
+    "newTQueue",
+    "newTQueueIO",
+    "writeTQueue",
+    "readTQueue",
+    "tryReadTQueue",
+    "flushTQueue",
+    "peekTQueue",
+    "tryPeekTQueue",
+    "unGetTQueue",
+    "isEmptyTQueue",
+    "TBQueue",
+    "newTBQueue",
+    "newTBQueueIO",
+    "writeTBQueue",
+    "readTBQueue",
+    "tryReadTBQueue",
+    "flushTBQueue",
+    "peekTBQueue",
+    "tryPeekTBQueue",
+    "unGetTBQueue",
+    "lengthTBQueue",
+    "isEmptyTBQueue",
+    "isFullTBQueue",
+    "TSem",
+    "newTSem",
+    "newTSemIO",
+    "waitTSem",
+    "signalTSem",
+    "signalTSemN",
+]

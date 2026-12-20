@@ -33,6 +33,12 @@ data NonEmpty[A](head: A, tail: T.List[A]):
 
     def __fmap__[B](self, func: A -> B) -> NonEmpty[B] = NonEmpty(func(self.head), [func(x) for x in self.tail])
 
+    def __extract__(self) -> A = self.head
+
+    def __duplicate__(self) -> NonEmpty[NonEmpty[A]] =
+        """The nonempty suffixes (the Comonad instance)."""
+        NonEmpty(self, [NonEmpty(x, self.tail[i + 1 :]) for i, x in enumerate(self.tail)])
+
     @staticmethod
     def __pure__(x: T.Any) -> NonEmpty[T.Any] = NonEmpty(x)
 

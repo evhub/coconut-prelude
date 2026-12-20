@@ -1,5 +1,6 @@
 """
-Control.Concurrent.STM: software transactional memory (the stm package).
+Control.Monad.STM: software transactional memory (the stm package; see
+Control.Concurrent.STM for TVars, TMVars, TChans, and the queues).
 
 An STM action reads and writes TVars; atomically(stm) runs it as a single
 atomic IO action. retry blocks the transaction until another one commits,
@@ -19,8 +20,7 @@ the transformers, STM runs long chains of binds in constant stack space.
 import typing as T
 import threading as _threading
 
-from prelude.base.classes import asTypeOf, seqM, bind, \fmap
-from prelude.base.types import Just, nothing
+from prelude.base.classes import asTypeOf, seqM, bind
 from prelude.base.trampoline import Bind, drive
 from prelude.base.io import IO
 from prelude.Control.Exception import _wait_until
@@ -252,157 +252,6 @@ def swapTVar(tvar: TVar, value: T.Any) -> STM =
     stateTVar(tvar, old => (old, value))
 
 
-# TMVars (built from TVars of Maybes, as in the stm package):
-
-
-data TMVar(tvar: TVar):
-    """
-    data TMVar a
-    -- a TVar that's either empty or full: the STM version of an MVar
-    """
-    def __repr__(self) -> str = "<TMVar>"
-
-
-def newTMVar(value: T.Any) -> STM =
-    """
-    newTMVar :: a -> STM (TMVar a)
-    """
-    newTVar(Just(value)) |> fmap$(TMVar)
-
-
-#: newEmptyTMVar :: STM (TMVar a)
-newEmptyTMVar: STM = newTVar(nothing) |> fmap$(TMVar)
-
-
-def newTMVarIO(value: T.Any) -> IO =
-    """
-    newTMVarIO :: a -> IO (TMVar a)
-    """
-    IO(() => TMVar(TVar(Just(value))))
-
-
-#: newEmptyTMVarIO :: IO (TMVar a)
-newEmptyTMVarIO: IO = IO(() => TMVar(TVar(nothing)))
-
-
-def tryTakeTMVar(m: TMVar) -> STM =
-    """
-    tryTakeTMVar :: TMVar a -> STM (Maybe a)
-    """
-    readTVar(m.tvar) `bind` (x => writeTVar(m.tvar, nothing) `seqM` STM.__pure__(x))
-
-
-def takeTMVar(m: TMVar) -> STM =
-    """
-    takeTMVar :: TMVar a -> STM a
-    -- empties m, retrying while it's empty
-    """
-    readTVar(m.tvar) `bind` (
-        x => writeTVar(m.tvar, nothing) `seqM` STM.__pure__(x.x) if x `isinstance` Just else retry
-    )
-
-
-def readTMVar(m: TMVar) -> STM =
-    """
-    readTMVar :: TMVar a -> STM a
-    -- retries while m is empty
-    """
-    readTVar(m.tvar) `bind` (x => STM.__pure__(x.x) if x `isinstance` Just else retry)
-
-
-def tryReadTMVar(m: TMVar) -> STM =
-    """
-    tryReadTMVar :: TMVar a -> STM (Maybe a)
-    """
-    readTVar(m.tvar)
-
-
-def tryPutTMVar(m: TMVar, value: T.Any) -> STM =
-    """
-    tryPutTMVar :: TMVar a -> a -> STM Bool
-    """
-    readTVar(m.tvar) `bind` (
-        x => STM.__pure__(False) if x `isinstance` Just else writeTVar(m.tvar, Just(value)) `seqM` STM.__pure__(True)
-    )
-
-
-def putTMVar(m: TMVar, value: T.Any) -> STM =
-    """
-    putTMVar :: TMVar a -> a -> STM ()
-    -- fills m, retrying while it's full
-    """
-    tryPutTMVar(m, value) `bind` check
-
-
-def isEmptyTMVar(m: TMVar) -> STM =
-    """
-    isEmptyTMVar :: TMVar a -> STM Bool
-    """
-    readTVar(m.tvar) |> fmap$(x => not (x `isinstance` Just))
-
-
-# TQueues (a TVar holding an immutable tuple):
-
-
-data TQueue(tvar: TVar):
-    """
-    data TQueue a
-    -- an unbounded FIFO queue
-    """
-    def __repr__(self) -> str = "<TQueue>"
-
-
-#: newTQueue :: STM (TQueue a)
-newTQueue: STM = newTVar(()) |> fmap$(TQueue)
-
-#: newTQueueIO :: IO (TQueue a)
-newTQueueIO: IO = IO(() => TQueue(TVar(())))
-
-
-def writeTQueue(q: TQueue, value: T.Any) -> STM =
-    """
-    writeTQueue :: TQueue a -> a -> STM ()
-    """
-    modifyTVar(q.tvar, (. + (value,)))
-
-
-def tryReadTQueue(q: TQueue) -> STM =
-    """
-    tryReadTQueue :: TQueue a -> STM (Maybe a)
-    """
-    stateTVar(q.tvar, xs => (Just(xs[0]), xs[1:]) if xs else (nothing, xs))
-
-
-def readTQueue(q: TQueue) -> STM =
-    """
-    readTQueue :: TQueue a -> STM a
-    -- retries while q is empty
-    """
-    tryReadTQueue(q) `bind` (x => STM.__pure__(x.x) if x `isinstance` Just else retry)
-
-
-def flushTQueue(q: TQueue) -> STM =
-    """
-    flushTQueue :: TQueue a -> STM [a]
-    -- removes and returns everything in q
-    """
-    stateTVar(q.tvar, xs => (list(xs), ()))
-
-
-def peekTQueue(q: TQueue) -> STM =
-    """
-    peekTQueue :: TQueue a -> STM a
-    """
-    readTVar(q.tvar) `bind` (xs => STM.__pure__(xs[0]) if xs else retry)
-
-
-def isEmptyTQueue(q: TQueue) -> STM =
-    """
-    isEmptyTQueue :: TQueue a -> STM Bool
-    """
-    readTVar(q.tvar) |> fmap$(xs => not xs)
-
-
 __all__ = [
     "STM",
     "asSTM",
@@ -412,35 +261,4 @@ __all__ = [
     "check",
     "throwSTM",
     "catchSTM",
-    "TVar",
-    "newTVar",
-    "newTVarIO",
-    "readTVar",
-    "readTVarIO",
-    "writeTVar",
-    "modifyTVar",
-    "modifyTVar_",
-    "stateTVar",
-    "swapTVar",
-    "TMVar",
-    "newTMVar",
-    "newEmptyTMVar",
-    "newTMVarIO",
-    "newEmptyTMVarIO",
-    "takeTMVar",
-    "tryTakeTMVar",
-    "readTMVar",
-    "tryReadTMVar",
-    "putTMVar",
-    "tryPutTMVar",
-    "isEmptyTMVar",
-    "TQueue",
-    "newTQueue",
-    "newTQueueIO",
-    "writeTQueue",
-    "readTQueue",
-    "tryReadTQueue",
-    "flushTQueue",
-    "peekTQueue",
-    "isEmptyTQueue",
 ]

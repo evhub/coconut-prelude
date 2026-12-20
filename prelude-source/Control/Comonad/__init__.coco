@@ -1,0 +1,113 @@
+"""
+Control.Comonad: comonads (the comonad package), the duals of monads. A
+comonad w has extract :: w a -> a, which reads the value in focus, and
+extend :: (w a -> b) -> w a -> w b, which runs a function that looks at
+the whole structure at every focus (as duplicate :: w a -> w (w a) puts
+the structure, refocused, at every position).
+
+Instances: NonEmpty (focus on each suffix), Data.Tree (each subtree),
+Identity, and Store, Env, and Traced (Control.Comonad.Store, .Env, and
+.Traced). (Haskell's pairs are the Env comonad, but the prelude's tuples
+are lists, so use Env.) Other types are comonads when they define
+__extract__ and either __duplicate__ or __extend__ (and __fmap__).
+
+    # each element with the sum of everything after it
+    extend(ne => sum(toList(ne)), NonEmpty(1, [2, 3])) == NonEmpty(6, [5, 3])
+
+Haskell's (=>>), (=>=), and (=<=) are Coconut operators (import them with
+e.g. from prelude.Control.Comonad import operator =>>); (<<=) is <<<=,
+since <<= is Python's augmented shift.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+
+
+case def extract:
+    """
+    extract :: Comonad w => w a -> a
+    -- the value in focus
+    """
+    type(w: T.Any) -> T.Any
+    case(w if w `hasattr` "__extract__") = w.__extract__()
+    case(w):
+        raise TypeError(f"no Comonad instance for {type(w).__name__}")
+
+
+case def duplicate:
+    """
+    duplicate :: Comonad w => w a -> w (w a)
+    -- w with, at each position, w refocused there
+    """
+    type(w: T.Any) -> T.Any
+    case(w if w `hasattr` "__duplicate__") = w.__duplicate__()
+    case(w if w `hasattr` "__extend__") = w.__extend__(ident)
+    case(w):
+        raise TypeError(f"no Comonad instance for {type(w).__name__}")
+
+
+case def extend:
+    """
+    extend :: Comonad w => (w a -> b) -> w a -> w b
+    -- func applied at every position, to w refocused there
+    """
+    type(func: T.Any -> T.Any, w: T.Any) -> T.Any
+    case(func, w if w `hasattr` "__extend__") = w.__extend__(func)
+    case(func, w) = fmap(func, duplicate(w))
+
+
+def extendFlipped(w: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    (=>>) :: Comonad w => w a -> (w a -> b) -> w b
+    """
+    extend(func, w)
+
+
+def cokleisli(f: T.Any -> T.Any, g: T.Any -> T.Any) -> (T.Any -> T.Any) =
+    """
+    (=>=) :: Comonad w => (w a -> b) -> (w b -> c) -> w a -> c
+    -- composition of co-Kleisli arrows, left to right
+    """
+    w => g(extend(f, w))
+
+
+def cokleisliFrom(g: T.Any -> T.Any, f: T.Any -> T.Any) -> (T.Any -> T.Any) =
+    """
+    (=<=) :: Comonad w => (w b -> c) -> (w a -> b) -> w a -> c
+    -- composition of co-Kleisli arrows, right to left
+    """
+    cokleisli(f, g)
+
+
+def liftW(func: T.Any -> T.Any, w: T.Any) -> T.Any =
+    """
+    liftW :: Comonad w => (a -> b) -> w a -> w b
+    -- fmap, defined from extend
+    """
+    extend(func .. extract, w)
+
+
+operator =>>
+operator =>=
+operator =<=
+operator <<<=
+(=>>) = extendFlipped
+(=>=) = cokleisli
+(=<=) = cokleisliFrom
+(<<<=) = extend
+
+
+__all__ = [
+    "extract",
+    "duplicate",
+    "extend",
+    "extendFlipped",
+    "cokleisli",
+    "cokleisliFrom",
+    "liftW",
+    (=>>).__name__,
+    (=>=).__name__,
+    (=<=).__name__,
+    (<<<=).__name__,
+]

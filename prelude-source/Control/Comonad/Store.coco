@@ -1,0 +1,109 @@
+"""
+Control.Comonad.Store: the store comonad, a function from positions to
+values together with a position in focus (a "pointed array", or a cursor
+into a space). extend runs a function at every position, which is how
+cellular automata are written:
+
+    rule = w => peeks(.-1, w) != peeks(.+1, w)
+    step = extend$(rule)
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+
+S = T.TypeVar("S")
+A = T.TypeVar("A")
+B = T.TypeVar("B")
+
+
+data Store[S, A](accessor: S -> A, position: S):
+    """
+    data Store s a = Store (s -> a) s
+    -- the value at each position (accessor), and the position in focus
+    """
+    def __fmap__[B](self, func: A -> B) -> Store[S, B] = Store(func .. self.accessor, self.position)
+
+    def __extract__(self) -> A = self.accessor(self.position)
+
+    def __duplicate__(self) -> Store[S, Store[S, A]] = Store(s => Store(self.accessor, s), self.position)
+
+    def __extend__[B](self, func: Store[S, A] -> B) -> Store[S, B] =
+        Store(s => func(Store(self.accessor, s)), self.position)
+
+    def __repr__(self) -> str = f"Store(<function>, {self.position!r})"
+
+
+def store[S, A](accessor: S -> A, position: S) -> Store[S, A] =
+    """
+    store :: (s -> a) -> s -> Store s a
+    """
+    Store(accessor, position)
+
+
+def runStore[S, A](w: Store[S, A]) -> (S -> A; S) =
+    """
+    runStore :: Store s a -> (s -> a, s)
+    """
+    (w.accessor, w.position)
+
+
+def pos[S](w: Store[S, T.Any]) -> S =
+    """
+    pos :: Store s a -> s
+    -- the position in focus
+    """
+    w.position
+
+
+def peek[S, A](s: S, w: Store[S, A]) -> A =
+    """
+    peek :: s -> Store s a -> a
+    -- the value at position s
+    """
+    w.accessor(s)
+
+
+def peeks[S, A](func: S -> S, w: Store[S, A]) -> A =
+    """
+    peeks :: (s -> s) -> Store s a -> a
+    -- the value at func(position), relative to the focus
+    """
+    w.accessor(func(w.position))
+
+
+def seek[S, A](s: S, w: Store[S, A]) -> Store[S, A] =
+    """
+    seek :: s -> Store s a -> Store s a
+    -- moves the focus to s
+    """
+    Store(w.accessor, s)
+
+
+def seeks[S, A](func: S -> S, w: Store[S, A]) -> Store[S, A] =
+    """
+    seeks :: (s -> s) -> Store s a -> Store s a
+    -- moves the focus to func(position)
+    """
+    Store(w.accessor, func(w.position))
+
+
+def experiment[S, A](func: S -> T.Any, w: Store[S, A]) -> T.Any =
+    """
+    experiment :: Functor f => (s -> f s) -> Store s a -> f a
+    -- the values at the positions func gives (relative to the focus)
+    """
+    fmap(w.accessor, func(w.position))
+
+
+__all__ = [
+    "Store",
+    "store",
+    "runStore",
+    "pos",
+    "peek",
+    "peeks",
+    "seek",
+    "seeks",
+    "experiment",
+]

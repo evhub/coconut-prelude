@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbb8146ee
+# __coconut_hash__ = 0xc06b380a
 
 # Compiled with Coconut version 3.3.1-post_dev10
-# This file was compiled from ../../../prelude-source/Control/Concurrent/STM.coco by the Coconut compiler; edit that file rather than this one.
+# This file was compiled from ../../../prelude-source/Control/Monad/STM.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-Control.Concurrent.STM: software transactional memory (the stm package).
+Control.Monad.STM: software transactional memory (the stm package; see
+Control.Concurrent.STM for TVars, TMVars, TChans, and the queues).
 
 An STM action reads and writes TVars; atomically(stm) runs it as a single
 atomic IO action. retry blocks the transaction until another one commits,
@@ -94,21 +95,18 @@ else:
 
 
 
-if TYPE_CHECKING:  #19 (line in Coconut source)
-    import typing as T  #19 (line in Coconut source)
-else:  #19 (line in Coconut source)
-    try:  #19 (line in Coconut source)
-        T = _coconut.typing  #19 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #19 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #19 (line in Coconut source)
-import threading as _threading  #20 (line in Coconut source)
+if TYPE_CHECKING:  #20 (line in Coconut source)
+    import typing as T  #20 (line in Coconut source)
+else:  #20 (line in Coconut source)
+    try:  #20 (line in Coconut source)
+        T = _coconut.typing  #20 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #20 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #20 (line in Coconut source)
+import threading as _threading  #21 (line in Coconut source)
 
-from prelude.base.classes import asTypeOf  #22 (line in Coconut source)
-from prelude.base.classes import seqM  #22 (line in Coconut source)
-from prelude.base.classes import bind  #22 (line in Coconut source)
-from prelude.base.classes import fmap  #22 (line in Coconut source)
-from prelude.base.types import Just  #23 (line in Coconut source)
-from prelude.base.types import nothing  #23 (line in Coconut source)
+from prelude.base.classes import asTypeOf  #23 (line in Coconut source)
+from prelude.base.classes import seqM  #23 (line in Coconut source)
+from prelude.base.classes import bind  #23 (line in Coconut source)
 from prelude.base.trampoline import Bind  #24 (line in Coconut source)
 from prelude.base.trampoline import drive  #24 (line in Coconut source)
 from prelude.base.io import IO  #25 (line in Coconut source)
@@ -508,255 +506,7 @@ def swapTVar(tvar: TVar, value: T.Any) -> STM:  #247 (line in Coconut source)
     return _coconut_tail_call(stateTVar, tvar, lambda old: (old, value))  #252 (line in Coconut source)
 
 
-# TMVars (built from TVars of Maybes, as in the stm package):
-
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(swapTVar)  #247 (line in Coconut source)
 
 
-class TMVar(_coconut.typing.NamedTuple("TMVar", [("tvar", 'TVar')])):  #258 (line in Coconut source)
-    """
-    data TMVar a
-    -- a TVar that's either empty or full: the STM version of an MVar
-    """  #262 (line in Coconut source)
-    __slots__ = ()  #258 (line in Coconut source)
-    _coconut_is_data = True  #258 (line in Coconut source)
-    __match_args__ = ('tvar',)  #258 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #258 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #258 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #258 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #258 (line in Coconut source)
-    def __eq__(self, other):  #258 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #258 (line in Coconut source)
-    def __hash__(self):  #258 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #258 (line in Coconut source)
-    if not TYPE_CHECKING:  #258 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #258 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #258 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #258 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (tvar,) = _coconut.data_field_getters(1)  #258 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #258 (line in Coconut source)
-
-    def __repr__(self) -> str:  #263 (line in Coconut source)
-        return "<TMVar>"  #263 (line in Coconut source)
-
-
-
-def newTMVar(value: T.Any) -> STM:  #266 (line in Coconut source)
-    """
-    newTMVar :: a -> STM (TMVar a)
-    """  #269 (line in Coconut source)
-    return (fmap)(TMVar, newTVar(Just(value)))  #270 (line in Coconut source)
-
-
-#: newEmptyTMVar :: STM (TMVar a)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTMVar)  #266 (line in Coconut source)
-
-
-newEmptyTMVar: STM = (fmap)(TMVar, newTVar(nothing))  #274 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #274 (line in Coconut source)
-
-
-@_coconut_tco  #277 (line in Coconut source)
-def newTMVarIO(value: T.Any) -> IO:  #277 (line in Coconut source)
-    """
-    newTMVarIO :: a -> IO (TMVar a)
-    """  #280 (line in Coconut source)
-    return _coconut_tail_call(IO, lambda: TMVar(TVar(Just(value))))  #281 (line in Coconut source)
-
-
-#: newEmptyTMVarIO :: IO (TMVar a)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTMVarIO)  #277 (line in Coconut source)
-
-
-newEmptyTMVarIO: IO = IO(lambda: TMVar(TVar(nothing)))  #285 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #285 (line in Coconut source)
-
-
-@_coconut_tco  #288 (line in Coconut source)
-def tryTakeTMVar(m: TMVar) -> STM:  #288 (line in Coconut source)
-    """
-    tryTakeTMVar :: TMVar a -> STM (Maybe a)
-    """  #291 (line in Coconut source)
-    return _coconut_tail_call((bind), readTVar(m.tvar), (lambda x: (seqM)(writeTVar(m.tvar, nothing), STM.__pure__(x))))  #292 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryTakeTMVar)  #288 (line in Coconut source)
-
-
-@_coconut_tco  #295 (line in Coconut source)
-def takeTMVar(m: TMVar) -> STM:  #295 (line in Coconut source)
-    """
-    takeTMVar :: TMVar a -> STM a
-    -- empties m, retrying while it's empty
-    """  #299 (line in Coconut source)
-    return _coconut_tail_call((bind), readTVar(m.tvar), (lambda x: (seqM)(writeTVar(m.tvar, nothing), STM.__pure__(x.x)) if (isinstance)(x, Just) else retry))  #300 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeTMVar)  #295 (line in Coconut source)
-
-
-@_coconut_tco  #305 (line in Coconut source)
-def readTMVar(m: TMVar) -> STM:  #305 (line in Coconut source)
-    """
-    readTMVar :: TMVar a -> STM a
-    -- retries while m is empty
-    """  #309 (line in Coconut source)
-    return _coconut_tail_call((bind), readTVar(m.tvar), (lambda x: STM.__pure__(x.x) if (isinstance)(x, Just) else retry))  #310 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTMVar)  #305 (line in Coconut source)
-
-
-@_coconut_tco  #313 (line in Coconut source)
-def tryReadTMVar(m: TMVar) -> STM:  #313 (line in Coconut source)
-    """
-    tryReadTMVar :: TMVar a -> STM (Maybe a)
-    """  #316 (line in Coconut source)
-    return _coconut_tail_call(readTVar, m.tvar)  #317 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTMVar)  #313 (line in Coconut source)
-
-
-@_coconut_tco  #320 (line in Coconut source)
-def tryPutTMVar(m: TMVar, value: T.Any) -> STM:  #320 (line in Coconut source)
-    """
-    tryPutTMVar :: TMVar a -> a -> STM Bool
-    """  #323 (line in Coconut source)
-    return _coconut_tail_call((bind), readTVar(m.tvar), (lambda x: STM.__pure__(False) if (isinstance)(x, Just) else (seqM)(writeTVar(m.tvar, Just(value)), STM.__pure__(True))))  #324 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPutTMVar)  #320 (line in Coconut source)
-
-
-@_coconut_tco  #329 (line in Coconut source)
-def putTMVar(m: TMVar, value: T.Any) -> STM:  #329 (line in Coconut source)
-    """
-    putTMVar :: TMVar a -> a -> STM ()
-    -- fills m, retrying while it's full
-    """  #333 (line in Coconut source)
-    return _coconut_tail_call((bind), tryPutTMVar(m, value), check)  #334 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putTMVar)  #329 (line in Coconut source)
-
-
-def isEmptyTMVar(m: TMVar) -> STM:  #337 (line in Coconut source)
-    """
-    isEmptyTMVar :: TMVar a -> STM Bool
-    """  #340 (line in Coconut source)
-    return (fmap)(lambda x: not ((isinstance)(x, Just)), readTVar(m.tvar))  #341 (line in Coconut source)
-
-
-# TQueues (a TVar holding an immutable tuple):
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTMVar)  #337 (line in Coconut source)
-
-
-class TQueue(_coconut.typing.NamedTuple("TQueue", [("tvar", 'TVar')])):  #347 (line in Coconut source)
-    """
-    data TQueue a
-    -- an unbounded FIFO queue
-    """  #351 (line in Coconut source)
-    __slots__ = ()  #347 (line in Coconut source)
-    _coconut_is_data = True  #347 (line in Coconut source)
-    __match_args__ = ('tvar',)  #347 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #347 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #347 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #347 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #347 (line in Coconut source)
-    def __eq__(self, other):  #347 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #347 (line in Coconut source)
-    def __hash__(self):  #347 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #347 (line in Coconut source)
-    if not TYPE_CHECKING:  #347 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #347 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #347 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #347 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (tvar,) = _coconut.data_field_getters(1)  #347 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #347 (line in Coconut source)
-
-    def __repr__(self) -> str:  #352 (line in Coconut source)
-        return "<TQueue>"  #352 (line in Coconut source)
-
-
-#: newTQueue :: STM (TQueue a)
-
-newTQueue: STM = (fmap)(TQueue, newTVar(()))  #356 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #356 (line in Coconut source)
-
-#: newTQueueIO :: IO (TQueue a)
-newTQueueIO: IO = IO(lambda: TQueue(TVar(())))  #359 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #359 (line in Coconut source)
-
-
-@_coconut_tco  #362 (line in Coconut source)
-def writeTQueue(q: TQueue, value: T.Any) -> STM:  #362 (line in Coconut source)
-    """
-    writeTQueue :: TQueue a -> a -> STM ()
-    """  #365 (line in Coconut source)
-    return _coconut_tail_call(modifyTVar, q.tvar, (_coconut_complex_partial(_coconut.operator.add, {1: (value,)}, 2, ())))  #366 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTQueue)  #362 (line in Coconut source)
-
-
-@_coconut_tco  #369 (line in Coconut source)
-def tryReadTQueue(q: TQueue) -> STM:  #369 (line in Coconut source)
-    """
-    tryReadTQueue :: TQueue a -> STM (Maybe a)
-    """  #372 (line in Coconut source)
-    return _coconut_tail_call(stateTVar, q.tvar, lambda xs: (Just(xs[0]), xs[1:]) if xs else (nothing, xs))  #373 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTQueue)  #369 (line in Coconut source)
-
-
-@_coconut_tco  #376 (line in Coconut source)
-def readTQueue(q: TQueue) -> STM:  #376 (line in Coconut source)
-    """
-    readTQueue :: TQueue a -> STM a
-    -- retries while q is empty
-    """  #380 (line in Coconut source)
-    return _coconut_tail_call((bind), tryReadTQueue(q), (lambda x: STM.__pure__(x.x) if (isinstance)(x, Just) else retry))  #381 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTQueue)  #376 (line in Coconut source)
-
-
-@_coconut_tco  #384 (line in Coconut source)
-def flushTQueue(q: TQueue) -> STM:  #384 (line in Coconut source)
-    """
-    flushTQueue :: TQueue a -> STM [a]
-    -- removes and returns everything in q
-    """  #388 (line in Coconut source)
-    return _coconut_tail_call(stateTVar, q.tvar, lambda xs: (list(xs), ()))  #389 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(flushTQueue)  #384 (line in Coconut source)
-
-
-@_coconut_tco  #392 (line in Coconut source)
-def peekTQueue(q: TQueue) -> STM:  #392 (line in Coconut source)
-    """
-    peekTQueue :: TQueue a -> STM a
-    """  #395 (line in Coconut source)
-    return _coconut_tail_call((bind), readTVar(q.tvar), (lambda xs: STM.__pure__(xs[0]) if xs else retry))  #396 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(peekTQueue)  #392 (line in Coconut source)
-
-
-def isEmptyTQueue(q: TQueue) -> STM:  #399 (line in Coconut source)
-    """
-    isEmptyTQueue :: TQueue a -> STM Bool
-    """  #402 (line in Coconut source)
-    return (fmap)(lambda xs: not xs, readTVar(q.tvar))  #403 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTQueue)  #399 (line in Coconut source)
-
-
-__all__ = ["STM", "asSTM", "atomically", "retry", "orElse", "check", "throwSTM", "catchSTM", "TVar", "newTVar", "newTVarIO", "readTVar", "readTVarIO", "writeTVar", "modifyTVar", "modifyTVar_", "stateTVar", "swapTVar", "TMVar", "newTMVar", "newEmptyTMVar", "newTMVarIO", "newEmptyTMVarIO", "takeTMVar", "tryTakeTMVar", "readTMVar", "tryReadTMVar", "putTMVar", "tryPutTMVar", "isEmptyTMVar", "TQueue", "newTQueue", "newTQueueIO", "writeTQueue", "readTQueue", "tryReadTQueue", "flushTQueue", "peekTQueue", "isEmptyTQueue"]  #406 (line in Coconut source)
+__all__ = ["STM", "asSTM", "atomically", "retry", "orElse", "check", "throwSTM", "catchSTM"]  #255 (line in Coconut source)

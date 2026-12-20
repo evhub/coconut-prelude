@@ -1,0 +1,139 @@
+"""
+Control.Concurrent.STM.TQueue: unbounded transactional FIFO queues.
+"""
+
+import typing as T
+
+from prelude.base.classes import seqM, bind, \fmap
+from prelude.base.types import Just, nothing
+from prelude.base.io import IO
+from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, modifyTVar, retry
+
+#: a cons list: () or (head, tail)
+type _Cons = tuple
+
+
+def _items(xs: _Cons) -> T.Any$[] =
+    """The items of a cons list, from its head."""
+    (
+        xs
+        |> iterate$(.[1])
+        |> takewhile$(bool)
+        |> map$(.[0])
+    )
+
+
+def _reversed(xs: _Cons) -> _Cons =
+    reduce((acc, x) => (x, acc), _items(xs), ())
+
+
+data TQueue(front: TVar, back: TVar):
+    """
+    data TQueue a
+    -- an unbounded FIFO queue: as in the stm package, a list to read from
+    --  and a reversed list that writes go onto, so both are O(1) (amortized)
+    """
+    def __repr__(self) -> str = "<TQueue>"
+
+
+#: newTQueue :: STM (TQueue a)
+newTQueue: STM = newTVar(()) `bind` (front => newTVar(()) |> fmap$(TQueue$(front)))
+
+#: newTQueueIO :: IO (TQueue a)
+newTQueueIO: IO = IO(() => TQueue(TVar(()), TVar(())))
+
+
+def writeTQueue(q: TQueue, value: T.Any) -> STM =
+    """
+    writeTQueue :: TQueue a -> a -> STM ()
+    """
+    modifyTVar(q.back, xs => (value, xs))
+
+
+def _front(q: TQueue) -> STM =
+    """The list to read q from, moving the written items onto it once it's empty."""
+    readTVar(q.front) `bind` (front => STM.__pure__(front) if front else readTVar(q.back) `bind` _refill$(q))
+
+
+def _refill(q: TQueue, back: _Cons) -> STM =
+    writeTVar(q.back, ()) `seqM` writeTVar(q.front, front) `seqM` STM.__pure__(front) where:
+        front = _reversed(back)
+
+
+case def _pop:
+    """Removes the head of q's front list, giving wrap(head), or gives otherwise if q is empty."""
+    type(q: TQueue, front: _Cons, wrap: T.Any -> T.Any, otherwise: STM) -> STM
+    case(q, (x, rest), wrap, _) = writeTVar(q.front, rest) `seqM` STM.__pure__(wrap(x))
+    case(_, (), _, otherwise) = otherwise
+
+
+def tryReadTQueue(q: TQueue) -> STM =
+    """
+    tryReadTQueue :: TQueue a -> STM (Maybe a)
+    """
+    _front(q) `bind` _pop$(q, ?, Just, STM.__pure__(nothing))
+
+
+def readTQueue(q: TQueue) -> STM =
+    """
+    readTQueue :: TQueue a -> STM a
+    -- retries while q is empty
+    """
+    _front(q) `bind` _pop$(q, ?, ident, retry)
+
+
+def flushTQueue(q: TQueue) -> STM =
+    """
+    flushTQueue :: TQueue a -> STM [a]
+    -- removes and returns everything in q
+    """
+    readTVar(q.front) `bind` (front => readTVar(q.back) `bind` (back =>
+        writeTVar(q.front, ()) `seqM` writeTVar(q.back, ()) `seqM` STM.__pure__(
+            [*_items(front), *_items(_reversed(back))]
+        )
+    ))
+
+
+def peekTQueue(q: TQueue) -> STM =
+    """
+    peekTQueue :: TQueue a -> STM a
+    -- retries while q is empty
+    """
+    _front(q) `bind` (front => STM.__pure__(front[0]) if front else retry)
+
+
+def tryPeekTQueue(q: TQueue) -> STM =
+    """
+    tryPeekTQueue :: TQueue a -> STM (Maybe a)
+    """
+    _front(q) |> fmap$(front => Just(front[0]) if front else nothing)
+
+
+def unGetTQueue(q: TQueue, value: T.Any) -> STM =
+    """
+    unGetTQueue :: TQueue a -> a -> STM ()
+    -- puts value back at the front of q
+    """
+    modifyTVar(q.front, xs => (value, xs))
+
+
+def isEmptyTQueue(q: TQueue) -> STM =
+    """
+    isEmptyTQueue :: TQueue a -> STM Bool
+    """
+    readTVar(q.front) `bind` (front => readTVar(q.back) |> fmap$(back => not front and not back))
+
+
+__all__ = [
+    "TQueue",
+    "newTQueue",
+    "newTQueueIO",
+    "writeTQueue",
+    "readTQueue",
+    "tryReadTQueue",
+    "flushTQueue",
+    "peekTQueue",
+    "tryPeekTQueue",
+    "unGetTQueue",
+    "isEmptyTQueue",
+]

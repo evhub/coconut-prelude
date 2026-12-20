@@ -1,0 +1,184 @@
+"""Tests for Control.Comonad (+ Store, Env, Traced) and the stm package's channels, bounded queues, and semaphores."""
+
+import threading
+import time
+import typing as T
+
+import pytest
+
+from prelude.base.classes import pure, seqM, bind, \fmap
+from prelude.base.types import Just, nothing, ErrorCall
+from prelude.base.io import unIO
+from prelude.base.foldable import toList, mapM_
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Tree import Node
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Monoid import Sum
+from prelude.Control.Comonad import extract, duplicate, extend, liftW, cokleisli
+from prelude.Control.Comonad import operator =>>
+from prelude.Control.Comonad import operator =>=
+from prelude.Control.Comonad import operator <<<=
+import prelude.Control.Comonad.Store as St
+import prelude.Control.Comonad.Env as E
+import prelude.Control.Comonad.Traced as Tr
+import prelude.Control.Concurrent.STM as S
+from prelude.Control.Concurrent.STM.TChan import newTChanIO, writeTChan, readTChan
+from prelude.Control.Monad.STM import atomically
+
+
+# Control.Comonad:
+
+
+def test_comonad_instances() -> None:
+    ne = NonEmpty(1, [2, 3])
+    assert extract(ne) == 1
+    assert duplicate(ne) == NonEmpty(ne, [NonEmpty(2, [3]), NonEmpty(3)])
+    assert extend(w => sum(toList(w)), ne) == NonEmpty(6, [5, 3])
+    assert (ne =>> (w => len(list(toList(w))))) == NonEmpty(3, [2, 1])
+    assert liftW((.*10), ne) == fmap((.*10), ne)
+    with pytest.raises(TypeError):
+        extract(("env", 5))
+    assert extract(Identity(7)) == 7 and duplicate(Identity(7)) == Identity(Identity(7))
+    tree = Node(1, [Node(2, [Node(3)]), Node(4)])
+    sizes = extend(t => len(list(toList(t))), tree)
+    assert sizes == Node(4, [Node(2, [Node(1)]), Node(1)])
+    assert extract(duplicate(tree)) == tree
+    with pytest.raises(TypeError):
+        extract(5)
+
+
+def test_comonad_laws() -> None:
+    ne = NonEmpty(1, [2, 3, 4])
+    f = w => sum(toList(w))
+    g = w => extract(w) * 2
+    assert extend(extract, ne) == ne
+    assert extract(extend(f, ne)) == f(ne)
+    assert extend(f, extend(g, ne)) == extend(w => f(extend(g, w)), ne)
+    assert (f =>= g)(ne) == g(extend(f, ne)) == cokleisli(f, g)(ne)
+    assert (f <<<= ne) == extend(f, ne)
+
+
+def test_store_life() -> None:
+    # rule 90 on a ring of 7 cells, as a Store from positions to cells
+    cells = (False, False, False, True, False, False, False)
+    rule = w => St.peeks(i => (i - 1) % 7, w) != St.peeks(i => (i + 1) % 7, w)
+    after = extend(rule, St.store(i => cells[i], 3))
+    assert [St.peek(i, after) for i in range(7)] == [False, False, True, False, True, False, False]
+    assert extract(St.seek(2, after)) and St.pos(after) == 3
+    assert St.experiment(i => [i - 1, i, i + 1], St.store((.*10), 5)) == [40, 50, 60]
+    w = St.store(str, 1)
+    assert extract(St.seeks((.+1), w)) == "2"
+    assert extract(extract(duplicate(w))) == "1"
+    assert St.peek(4, extract(fmap(St.seek$(4), duplicate(w)))) == "4"
+
+
+def test_env_and_traced() -> None:
+    w = E.env(10, 5)
+    assert extract(w) == 5 and E.ask(w) == 10 and E.asks((.+1), w) == 11
+    assert extend(v => E.ask(v) + extract(v), w) == E.Env(10, 15)
+    assert E.runEnv(E.local((.*2), w)) == (20, 5)
+    t = Tr.traced((def (m: T.List[int]) => sum(m)))
+    assert extract(t) == 0
+    assert Tr.trace([1, 2], t) == 3
+    assert Tr.trace([4], Tr.trace([1], duplicate(t))) == 5
+    assert Tr.trace([2], Tr.listen(t)) == (2, [2])
+    assert Tr.trace([1], Tr.censor(m => m * 3, t)) == 3
+    counter = Tr.traced((def (m: Sum[int]) => m.getSum))
+    assert Tr.trace(Sum(3), extend(v => Tr.trace(Sum(2), v), counter)) == 5
+
+
+# stm:
+
+
+def test_tqueue_and_tbqueue() -> None:
+    q = unIO(S.newTQueueIO)
+    unIO(S.atomically(mapM_(S.writeTQueue$(q), range(5))))
+    assert unIO(S.atomically(S.readTQueue(q))) == 0
+    unIO(S.atomically(S.unGetTQueue(q, -1)))
+    assert unIO(S.atomically(S.tryPeekTQueue(q))) == Just(-1)
+    unIO(S.atomically(S.writeTQueue(q, 5)))
+    assert unIO(S.atomically(S.flushTQueue(q))) == [-1, 1, 2, 3, 4, 5]
+    assert unIO(S.atomically(S.tryReadTQueue(q))) == nothing
+    assert unIO(S.atomically(S.isEmptyTQueue(q)))
+    big = unIO(S.newTQueueIO)
+    unIO(S.atomically(mapM_(S.writeTQueue$(big), range(50000))))
+    assert unIO(S.atomically(S.flushTQueue(big))) == list(range(50000))
+
+    b = unIO(S.newTBQueueIO(2))
+    unIO(S.atomically(S.writeTBQueue(b, "x") `seqM` S.writeTBQueue(b, "y")))
+    assert unIO(S.atomically(S.isFullTBQueue(b))) and unIO(S.atomically(S.lengthTBQueue(b))) == 2
+    assert unIO(S.atomically(S.orElse(S.writeTBQueue(b, "z") `seqM` pure(True), pure(False)))) is False
+    assert unIO(S.atomically(S.readTBQueue(b))) == "x"
+    assert unIO(S.atomically(S.tryReadTBQueue(b))) == Just("y")
+    assert unIO(S.atomically(S.tryReadTBQueue(b))) == nothing
+    assert unIO(S.atomically(S.lengthTBQueue(b))) == 0
+
+
+def test_tbqueue_blocks_writers() -> None:
+    b = unIO(S.newTBQueueIO(1))
+    unIO(S.atomically(S.writeTBQueue(b, 1)))
+    writer = threading.Thread(target=() => unIO(S.atomically(S.writeTBQueue(b, 2))))
+    writer.start()
+    time.sleep(0.1)
+    assert writer.is_alive()
+    assert unIO(S.atomically(S.readTBQueue(b))) == 1
+    writer.join(5)
+    assert unIO(S.atomically(S.readTBQueue(b))) == 2
+
+
+def test_tchan() -> None:
+    chan = unIO(newTChanIO)
+    unIO(atomically(writeTChan(chan, 1)))
+    dup = unIO(S.atomically(S.dupTChan(chan)))
+    clone = unIO(S.atomically(S.cloneTChan(chan)))
+    unIO(S.atomically(writeTChan(chan, 2) `seqM` writeTChan(chan, 3)))
+    assert [unIO(atomically(readTChan(chan))) for _ in range(3)] == [1, 2, 3]
+    assert [unIO(S.atomically(S.readTChan(dup))) for _ in range(2)] == [2, 3]
+    assert [unIO(S.atomically(S.readTChan(clone))) for _ in range(3)] == [1, 2, 3]
+    assert unIO(S.atomically(S.tryReadTChan(chan))) == nothing
+    assert unIO(S.atomically(S.isEmptyTChan(dup)))
+    unIO(S.atomically(S.unGetTChan(chan, 0)))
+    assert unIO(S.atomically(S.peekTChan(chan))) == 0
+    assert unIO(S.atomically(S.tryPeekTChan(chan))) == Just(0)
+    assert unIO(S.atomically(S.readTChan(chan))) == 0
+
+
+def test_broadcast_tchan() -> None:
+    bc = unIO(S.newBroadcastTChanIO)
+    listener = unIO(S.atomically(S.dupTChan(bc)))
+    unIO(S.atomically(S.writeTChan(bc, "hi")))
+    assert unIO(S.atomically(S.readTChan(listener))) == "hi"
+    with pytest.raises(ErrorCall):
+        unIO(S.atomically(S.readTChan(bc)))
+    fresh = unIO(S.atomically(S.newBroadcastTChan `bind` S.dupTChan))
+    assert unIO(S.atomically(S.isEmptyTChan(fresh)))
+
+
+def test_tchan_between_threads() -> None:
+    chan = unIO(S.newTChanIO)
+    received: T.List[T.Any] = []
+    reader = threading.Thread(
+        target=() => [received.append(unIO(S.atomically(S.readTChan(chan)))) for _ in range(100)]
+    )
+    reader.start()
+    unIO(mapM_(x => S.atomically(S.writeTChan(chan, x)), range(100)))
+    reader.join(5)
+    assert received == list(range(100))
+
+
+def test_tsem_tmvar_and_registerDelay() -> None:
+    sem = unIO(S.newTSemIO(1))
+    unIO(S.atomically(S.waitTSem(sem)))
+    assert unIO(S.atomically(S.orElse(S.waitTSem(sem) `seqM` pure(True), pure(False)))) is False
+    unIO(S.atomically(S.signalTSemN(2, sem)))
+    unIO(S.atomically(S.waitTSem(sem) `seqM` S.waitTSem(sem)))
+    m = unIO(S.newTMVarIO("a"))
+    assert unIO(S.atomically(S.swapTMVar(m, "b"))) == "a"
+    unIO(S.atomically(S.writeTMVar(m, "c")))
+    assert unIO(S.atomically(S.takeTMVar(m))) == "c"
+    unIO(S.atomically(S.writeTMVar(m, "d")))
+    assert unIO(S.atomically(S.readTMVar(m))) == "d"
+    flag = unIO(S.registerDelay(20000))
+    assert unIO(S.readTVarIO(flag)) is False
+    unIO(S.atomically(S.readTVar(flag) `bind` S.check))
+    assert unIO(S.readTVarIO(flag)) is True

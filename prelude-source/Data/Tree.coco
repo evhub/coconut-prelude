@@ -29,6 +29,12 @@ data Node[A](rootLabel: A, subForest: T.List[Node[A]]):
 
     def __fmap__[B](self, func: A -> B) -> Node[B] = foldTree((x, ts) => Node(func(x), ts), self)
 
+    def __extract__(self) -> A = self.rootLabel
+
+    def __duplicate__(self) -> Node[Node[A]] =
+        """Labels each node with its subtree (the Comonad instance)."""
+        foldTree((x, ts) => Node(Node(x, [t.rootLabel for t in ts]), ts), self)
+
     @staticmethod
     def __pure__(x: T.Any) -> Node[T.Any] = Node(x)
 
