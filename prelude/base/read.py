@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x65e4e52e
+# __coconut_hash__ = 0x414636d5
 
-# Compiled with Coconut version 3.3.1-post_dev14
+# Compiled with Coconut version 3.3.1-post_dev18
 # This file was compiled from ../../prelude-source/base/read.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ The Read type class: parsing values from Haskell syntax.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev14', '39', True)
+_coconut_header_info = ('3.3.1-post_dev18', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -539,7 +539,6 @@ else:  #134 (line in Coconut source)
     def _read_string_body(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #134 (line in Coconut source)
         """Read the rest of a string literal after its opening quote, after the characters in acc."""  #134 (line in Coconut source)
         def _coconut_mock_0(_coconut_match_first_arg=_coconut_sentinel, *_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #134 (line in Coconut source)
-            if _coconut_match_first_arg is _coconut_sentinel: _coconut_match_first_arg = _coconut_recursive_func_0._coconut_tco_func.__defaults__[0]  # type: ignore  #134 (line in Coconut source)
             return (_coconut_match_first_arg, _coconut_match_args, _coconut_match_kwargs,)  #134 (line in Coconut source)
         while True:  #134 (line in Coconut source)
 
@@ -752,7 +751,6 @@ else:  #154 (line in Coconut source)
     --  skipping leading whitespace, as in the Haskell Report
     """  #154 (line in Coconut source)
         def _coconut_mock_1(_coconut_match_first_arg=_coconut_sentinel, *_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #154 (line in Coconut source)
-            if _coconut_match_first_arg is _coconut_sentinel: _coconut_match_first_arg = _coconut_recursive_func_1._coconut_tco_func.__defaults__[0]  # type: ignore  #154 (line in Coconut source)
             return (_coconut_match_first_arg, _coconut_match_args, _coconut_match_kwargs,)  #154 (line in Coconut source)
         while True:  #154 (line in Coconut source)
 
@@ -1138,7 +1136,6 @@ else:  #205 (line in Coconut source)
     ones. Tail-recursive, so long lists don't overflow the stack.
     """  #205 (line in Coconut source)
         def _coconut_mock_2(_coconut_match_first_arg=_coconut_sentinel, *_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #205 (line in Coconut source)
-            if _coconut_match_first_arg is _coconut_sentinel: _coconut_match_first_arg = _coconut_recursive_func_2._coconut_tco_func.__defaults__[0]  # type: ignore  #205 (line in Coconut source)
             return (_coconut_match_first_arg, _coconut_match_args, _coconut_match_kwargs,)  #205 (line in Coconut source)
         while True:  #205 (line in Coconut source)
 
@@ -2098,7 +2095,6 @@ else:  #340 (line in Coconut source)
     def _convert(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #340 (line in Coconut source)
 
         def _coconut_mock_3(_coconut_match_first_arg=_coconut_sentinel, *_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #340 (line in Coconut source)
-            if _coconut_match_first_arg is _coconut_sentinel: _coconut_match_first_arg = _coconut_recursive_func_3._coconut_tco_func.__defaults__[0]  # type: ignore  #340 (line in Coconut source)
             return (_coconut_match_first_arg, _coconut_match_args, _coconut_match_kwargs,)  #340 (line in Coconut source)
         while True:  #340 (line in Coconut source)
             _coconut_match_check_13 = False  # type: _coconut.bool  #340 (line in Coconut source)
