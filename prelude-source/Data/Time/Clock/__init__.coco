@@ -1,0 +1,259 @@
+"""
+Data.Time.Clock: UTC times and lengths of time (the time package).
+Lengths of time, DiffTime and NominalDiffTime, count picoseconds exactly;
+they act as numbers of seconds (DiffTime(…) + 1.5, x * 2, x / 3, abs,
+comparisons with numbers, float(x)), and show as e.g. "1.5s". A UTCTime
+is a Day and the DiffTime since its midnight.
+
+    t = getCurrentTime |> unIO
+    later = addUTCTime(nominalDay, t)
+    diffUTCTime(later, t) == 86400
+"""
+
+import typing as T
+import time as _time
+import math as _math
+from fractions import Fraction as _Fraction
+
+from prelude.base.io import IO
+from prelude.Data.Fixed import showFixed
+from prelude.Data.Time.Calendar import Day, showGregorian
+
+_PICO = 10**12
+
+
+case def _to_pico:
+    """A length of time, or a number of seconds, in picoseconds (rounding down, as Haskell's Pico does)."""
+    type(x: T.Any) -> int
+    case(x `isinstance` _PicoSeconds) = x._pico()
+    case(x `isinstance` int) = x * _PICO
+    case(x) = _math.floor(_Fraction(x) * _PICO)
+
+
+class _PicoSeconds:
+    """
+    The Num, Fractional, Real, and Ord instances shared by DiffTime and
+    NominalDiffTime, which hold a whole number of picoseconds. (They're
+    classes rather than data types, since data types are tuples, whose
+    + and * would win over these.)
+    """
+    __slots__ = ("picoseconds",)
+
+    def __init__(self, picoseconds: int) -> None:
+        self.picoseconds = picoseconds  # NOQA (initialization)
+
+    def _pico(self) -> int = self.picoseconds
+
+    def _make(self, pico: int) -> T.Any = type(self)(pico)
+
+    def __repr__(self) -> str = f"{type(self).__name__}({self.picoseconds!r})"
+
+    def __reduce__(self) -> T.Any = (type(self), (self.picoseconds,))
+
+    def seconds(self) -> _Fraction =
+        """This length of time in seconds, exactly."""
+        _Fraction(self._pico(), _PICO)
+
+    def __add__(self, other: T.Any) -> T.Any = self._make(self._pico() + _to_pico(other))
+
+    def __radd__(self, other: T.Any) -> T.Any = self._make(_to_pico(other) + self._pico())
+
+    def __sub__(self, other: T.Any) -> T.Any = self._make(self._pico() - _to_pico(other))
+
+    def __rsub__(self, other: T.Any) -> T.Any = self._make(_to_pico(other) - self._pico())
+
+    def __mul__(self, other: T.Any) -> T.Any = self._make(
+        _math.floor(self._pico() * _Fraction(_to_pico(other), _PICO))
+    )
+
+    def __rmul__(self, other: T.Any) -> T.Any = self.__mul__(other)
+
+    def __truediv__(self, other: T.Any) -> T.Any = self._make(
+        _math.floor(self._pico() / _Fraction(_to_pico(other), _PICO))
+    )
+
+    def __neg__(self) -> T.Any = self._make(-self._pico())
+
+    def __pos__(self) -> T.Any = self
+
+    def __abs__(self) -> T.Any = self._make(abs(self._pico()))
+
+    def __float__(self) -> float = self._pico() / _PICO
+
+    def __eq__(self, other: object) -> bool = _comparable(other) and self._pico() == _to_pico(other)
+
+    def __ne__(self, other: object) -> bool = not self.__eq__(other)
+
+    def __hash__(self) -> int = hash(self.seconds())
+
+    def __lt__(self, other: T.Any) -> bool = self._pico() < _to_pico(other)
+
+    def __le__(self, other: T.Any) -> bool = self._pico() <= _to_pico(other)
+
+    def __gt__(self, other: T.Any) -> bool = self._pico() > _to_pico(other)
+
+    def __ge__(self, other: T.Any) -> bool = self._pico() >= _to_pico(other)
+
+    def __show__(self) -> str = showFixed(True, self.seconds()) + "s"
+
+
+def _comparable(x: object) -> bool =
+    x `isinstance` (_PicoSeconds, int, float, _Fraction) and not x `isinstance` bool
+
+
+class DiffTime(_PicoSeconds):
+    """
+    data DiffTime
+    -- a length of time in seconds (picosecond resolution), such as the
+    --  time since midnight; it can include leap seconds
+    """
+    __slots__ = ()
+
+
+class NominalDiffTime(_PicoSeconds):
+    """
+    data NominalDiffTime
+    -- a length of UTC time in seconds (picosecond resolution), ignoring
+    --  leap seconds (so a nominal day is always 86400 seconds)
+    """
+    __slots__ = ()
+
+
+def secondsToDiffTime(seconds: T.Any) -> DiffTime =
+    """
+    secondsToDiffTime :: Integer -> DiffTime
+    """
+    DiffTime(_to_pico(seconds))
+
+
+def picosecondsToDiffTime(pico: int) -> DiffTime =
+    """
+    picosecondsToDiffTime :: Integer -> DiffTime
+    """
+    DiffTime(pico)
+
+
+def diffTimeToPicoseconds(t: DiffTime) -> int =
+    """
+    diffTimeToPicoseconds :: DiffTime -> Integer
+    """
+    t.picoseconds
+
+
+def secondsToNominalDiffTime(seconds: T.Any) -> NominalDiffTime =
+    """
+    secondsToNominalDiffTime :: Pico -> NominalDiffTime
+    """
+    NominalDiffTime(_to_pico(seconds))
+
+
+def nominalDiffTimeToSeconds(t: NominalDiffTime) -> _Fraction =
+    """
+    nominalDiffTimeToSeconds :: NominalDiffTime -> Pico
+    -- the number of seconds, as an exact Fraction
+    """
+    t.seconds()
+
+
+#: nominalDay :: NominalDiffTime
+nominalDay: NominalDiffTime = NominalDiffTime(86400 * _PICO)
+
+
+data UTCTime(utctDay: Day, utctDayTime: DiffTime):
+    """
+    data UTCTime = UTCTime {utctDay :: Day, utctDayTime :: DiffTime}
+    -- shown as YYYY-MM-DD HH:MM:SS[.sss] UTC
+    """
+    __record_syntax__ = True
+
+    def __show__(self) -> str = showGregorian(self.utctDay) + " " + _show_hms(h, m, DiffTime(s)) + " UTC" where:
+        h, m, s = _hms(self.utctDayTime._pico())
+
+
+case def _hms:
+    """Hours, minutes, and picoseconds into the minute, from picoseconds since midnight (a leap second is 23:59:60.x)."""
+    type(pico: int) -> (int; int; int)
+    case(pico if pico >= 86400 * _PICO) = (23, 59, pico - 86340 * _PICO)
+    case(pico) =
+        minutes, seconds = divmod(pico, 60 * _PICO)
+        h, m = divmod(minutes, 60)
+        (h, m, seconds)
+
+
+def _show_hms(h: int, m: int, seconds: T.Any) -> str =
+    """HH:MM:SS[.sss], with seconds a number or a length of time."""
+    f"{h:02d}:{m:02d}:{zero}{showFixed(True, _Fraction(_to_pico(seconds), _PICO))}" where:
+        zero = "0" if _to_pico(seconds) < 10 * _PICO else ""
+
+
+# POSIX time:
+
+#: the Day of the POSIX epoch, 1970-01-01
+_EPOCH_MJD = 40587
+
+#: type POSIXTime = NominalDiffTime: seconds since 1970-01-01 00:00 UTC
+type POSIXTime = NominalDiffTime
+
+#: posixDayLength :: NominalDiffTime
+posixDayLength: NominalDiffTime = nominalDay
+
+
+def posixSecondsToUTCTime(t: NominalDiffTime) -> UTCTime =
+    """
+    posixSecondsToUTCTime :: POSIXTime -> UTCTime
+    """
+    UTCTime(Day(days + _EPOCH_MJD), DiffTime(pico)) where:
+        days, pico = divmod(_to_pico(t), 86400 * _PICO)
+
+
+def utcTimeToPOSIXSeconds(t: UTCTime) -> NominalDiffTime =
+    """
+    utcTimeToPOSIXSeconds :: UTCTime -> POSIXTime
+    -- a leap second counts as the second before it
+    """
+    NominalDiffTime(
+        (t.utctDay.toModifiedJulianDay - _EPOCH_MJD) * 86400 * _PICO + min(t.utctDayTime._pico(), 86400 * _PICO - 1)
+    )
+
+
+#: getPOSIXTime :: IO POSIXTime
+getPOSIXTime: IO = IO(() => NominalDiffTime(_time.time_ns() * 1000))
+
+#: getCurrentTime :: IO UTCTime
+getCurrentTime: IO = IO(() => posixSecondsToUTCTime(NominalDiffTime(_time.time_ns() * 1000)))
+
+
+def addUTCTime(t: T.Any, utc: UTCTime) -> UTCTime =
+    """
+    addUTCTime :: NominalDiffTime -> UTCTime -> UTCTime
+    """
+    posixSecondsToUTCTime(utcTimeToPOSIXSeconds(utc) + t)
+
+
+def diffUTCTime(a: UTCTime, b: UTCTime) -> NominalDiffTime =
+    """
+    diffUTCTime :: UTCTime -> UTCTime -> NominalDiffTime
+    -- a - b
+    """
+    utcTimeToPOSIXSeconds(a) - utcTimeToPOSIXSeconds(b)
+
+
+__all__ = [
+    "DiffTime",
+    "NominalDiffTime",
+    "secondsToDiffTime",
+    "picosecondsToDiffTime",
+    "diffTimeToPicoseconds",
+    "secondsToNominalDiffTime",
+    "nominalDiffTimeToSeconds",
+    "nominalDay",
+    "UTCTime",
+    "POSIXTime",
+    "posixDayLength",
+    "posixSecondsToUTCTime",
+    "utcTimeToPOSIXSeconds",
+    "getPOSIXTime",
+    "getCurrentTime",
+    "addUTCTime",
+    "diffUTCTime",
+]

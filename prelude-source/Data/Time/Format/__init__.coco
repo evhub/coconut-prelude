@@ -1,0 +1,517 @@
+"""
+Data.Time.Format: formatting and parsing times with strftime-style
+format strings (the time package), and Data.Time.Format.ISO8601's
+iso8601Show and iso8601ParseM.
+
+    formatTime(defaultTimeLocale, "%A, %B %-d %Y at %H:%M", t)
+    parseTimeM(Day, True, defaultTimeLocale, "%Y-%m-%d", "2024-01-05") `asTypeOf` nothing
+        == Just(fromGregorian(2024, 1, 5))
+
+Since the result type of a parse can't be inferred in Python, parseTimeM
+and parseTimeOrError take it first (Day, TimeOfDay, LocalTime, TimeZone,
+ZonedTime, or UTCTime), as Data.Aeson's decode does. parseTimeM gives
+pure(value) or fail(message), which bind or asTypeOf resolve to any
+MonadFail (Maybe, Either, IO, ...).
+
+Specifiers: %% %t %n; %z %Ez %Z; %c %R %T %X %r %P %p %H %k %I %l %M %S
+%q %Q %s; %D %F %x %Y %y %C %B %b %h %m %d %e %j %G %g %f %V %u %a %A %U
+%w %W. After the %, - drops padding, _ pads with spaces, 0 with zeros, ^
+uppercases, # lowercases, and a number sets the width.
+"""
+
+import typing as T
+import re as _re
+from fractions import Fraction as _Fraction
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.base.classes import pure, bind, \fail
+from prelude.util import unalias
+from prelude.Data.Time.Calendar import (
+    Day,
+    toGregorian,
+    toOrdinalDate,
+    fromGregorianValid,
+    fromOrdinalDateValid,
+    fromWeekDate,
+    toWeekDate,
+    sundayStartWeek,
+    mondayStartWeek,
+)
+from prelude.Data.Time.Clock import (
+    UTCTime,
+    _PICO,
+    _to_pico,
+    posixSecondsToUTCTime,
+    utcTimeToPOSIXSeconds,
+    NominalDiffTime,
+)
+from prelude.Data.Time.LocalTime import (
+    TimeOfDay,
+    LocalTime,
+    TimeZone,
+    ZonedTime,
+    utc,
+    localTimeToUTC,
+    utcToZonedTime,
+    timeZoneOffsetString_,
+    minutesToTimeZone,
+)
+
+
+data TimeLocale(
+    wDays: T.List[(str; str)],
+    months: T.List[(str; str)],
+    amPm: (str; str),
+    dateTimeFmt: str,
+    dateFmt: str,
+    timeFmt: str,
+    time12Fmt: str,
+    knownTimeZones: T.List[TimeZone],
+):
+    """
+    data TimeLocale = TimeLocale {wDays :: [(String, String)], months :: [(String, String)], amPm :: (String, String),
+                                  dateTimeFmt, dateFmt, timeFmt, time12Fmt :: String, knownTimeZones :: [TimeZone]}
+    -- the names (full and abbreviated) of the days from Sunday and of the
+    --  months, and the formats that %c, %x, %X, and %r stand for
+    """
+    __record_syntax__ = True
+
+
+#: defaultTimeLocale :: TimeLocale
+defaultTimeLocale: TimeLocale = TimeLocale(
+    [(d, d[:3]) for d in ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")],
+    [
+        (m, m[:3])
+        for m in (
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+        )
+    ],
+    ("AM", "PM"),
+    "%a %b %e %H:%M:%S %Z %Y",
+    "%m/%d/%y",
+    "%H:%M:%S",
+    "%I:%M:%S %p",
+    [TimeZone(-5 * 60, False, "EST"), TimeZone(-4 * 60, True, "EDT"), TimeZone(-6 * 60, False, "CST"), TimeZone(-5 * 60, True, "CDT"),
+     TimeZone(-7 * 60, False, "MST"),
+     TimeZone(-6 * 60, True, "MDT"),
+     TimeZone(-8 * 60, False, "PST"),
+     TimeZone(-7 * 60, True, "PDT"),
+     TimeZone(0, False, "UT"), TimeZone(0, False, "GMT")],
+)
+
+
+# Formatting:
+
+
+data _Parts(day_: Day?, tod_: TimeOfDay?, zone_: TimeZone?, posix_: NominalDiffTime?):
+    """The parts of a time that the specifiers can show (a specifier for a part that's missing raises TypeError)."""
+    @property
+    def day(self) -> Day = self.day_ if self.day_ is not None else _missing("day")
+
+    @property
+    def tod(self) -> TimeOfDay = self.tod_ if self.tod_ is not None else _missing("time of day")
+
+    @property
+    def zone(self) -> TimeZone = self.zone_ if self.zone_ is not None else _missing("time zone")
+
+    @property
+    def posix(self) -> NominalDiffTime = self.posix_ if self.posix_ is not None else _missing("POSIX time")
+
+
+def _missing(part: str) -> T.NoReturn:
+    raise TypeError(f"formatTime: the format needs a {part}, which the value doesn't have")
+
+
+case def _parts:
+    type(t: T.Any) -> _Parts
+    case(t `isinstance` Day) = _Parts(t, None, None, None)
+    case(t `isinstance` TimeOfDay) = _Parts(None, t, None, None)
+    case(t `isinstance` LocalTime) = _Parts(t.localDay, t.localTimeOfDay, None, None)
+    case(t `isinstance` TimeZone) = _Parts(None, None, t, None)
+    case(t `isinstance` ZonedTime) = _Parts(
+        t.zonedTimeToLocalTime.localDay,
+        t.zonedTimeToLocalTime.localTimeOfDay,
+        t.zonedTimeZone,
+        utcTimeToPOSIXSeconds(localTimeToUTC(t.zonedTimeZone, t.zonedTimeToLocalTime)),
+    )
+    case(t `isinstance` UTCTime) = _parts(utcToZonedTime(utc, t))
+    case(t):
+        raise TypeError(f"formatTime: can't format a {type(t).__name__}")
+
+
+data _Num(value: int, pad: str, width: int):
+    """A number, padded by default with pad to width."""
+
+
+data _Text(text: str):
+    """Text, which the padding modifiers don't change."""
+
+
+data _Sub(fmt: str):
+    """A format that the specifier stands for."""
+
+
+def _hour12(tod: TimeOfDay) -> int = (tod.todHour - 1) % 12 + 1
+
+
+def _sec_fraction(tod: TimeOfDay) -> str =
+    """The 12 digits of picoseconds of the second."""
+    str(_to_pico(tod.todSec) % _PICO).zfill(12)
+
+
+#: the specifiers, by letter, and what each gives for a time's parts and the locale
+_specs: T.Dict[str, (_Parts, TimeLocale) -> T.Any] = {
+    # time zones
+    "z": (p, _l) => _Text(timeZoneOffsetString_(None, p.zone)),
+    "Z": (p, _l) => _Text(p.zone.timeZoneName or timeZoneOffsetString_(None, p.zone)),
+    # times of day
+    "c": (_p, loc) => _Sub(loc.dateTimeFmt),
+    "R": (_p, _l) => _Sub("%H:%M"),
+    "T": (_p, _l) => _Sub("%H:%M:%S"),
+    "X": (_p, loc) => _Sub(loc.timeFmt),
+    "r": (_p, loc) => _Sub(loc.time12Fmt),
+    "P": (p, loc) => _Text(loc.amPm[p.tod.todHour >= 12].lower()),
+    "p": (p, loc) => _Text(loc.amPm[p.tod.todHour >= 12]),
+    "H": (p, _l) => _Num(p.tod.todHour, "0", 2),
+    "k": (p, _l) => _Num(p.tod.todHour, " ", 2),
+    "I": (p, _l) => _Num(_hour12(p.tod), "0", 2),
+    "l": (p, _l) => _Num(_hour12(p.tod), " ", 2),
+    "M": (p, _l) => _Num(p.tod.todMin, "0", 2),
+    "S": (p, _l) => _Num(_to_pico(p.tod.todSec) // _PICO, "0", 2),
+    "q": (p, _l) => _Text(_sec_fraction(p.tod)),
+    "Q": (p, _l) => _Text(("." + _sec_fraction(p.tod)).rstrip("0").rstrip(".")),
+    "s": (p, _l) => _Num(_to_pico(p.posix) // _PICO, "0", 1),
+    # days
+    "D": (_p, _l) => _Sub("%m/%d/%y"),
+    "F": (_p, _l) => _Sub("%Y-%m-%d"),
+    "x": (_p, loc) => _Sub(loc.dateFmt),
+    "Y": (p, _l) => _Num(toGregorian(p.day)[0], "0", 4),
+    "y": (p, _l) => _Num(toGregorian(p.day)[0] % 100, "0", 2),
+    "C": (p, _l) => _Num(toGregorian(p.day)[0] // 100, "0", 2),
+    "B": (p, loc) => _Text(loc.months[toGregorian(p.day)[1] - 1][0]),
+    "b": (p, loc) => _Text(loc.months[toGregorian(p.day)[1] - 1][1]),
+    "h": (p, loc) => _Text(loc.months[toGregorian(p.day)[1] - 1][1]),
+    "m": (p, _l) => _Num(toGregorian(p.day)[1], "0", 2),
+    "d": (p, _l) => _Num(toGregorian(p.day)[2], "0", 2),
+    "e": (p, _l) => _Num(toGregorian(p.day)[2], " ", 2),
+    "j": (p, _l) => _Num(toOrdinalDate(p.day)[1], "0", 3),
+    "G": (p, _l) => _Num(toWeekDate(p.day)[0], "0", 4),
+    "g": (p, _l) => _Num(toWeekDate(p.day)[0] % 100, "0", 2),
+    "f": (p, _l) => _Num(toWeekDate(p.day)[0] // 100, "0", 2),
+    "V": (p, _l) => _Num(toWeekDate(p.day)[1], "0", 2),
+    "u": (p, _l) => _Num(toWeekDate(p.day)[2], "0", 1),
+    "a": (p, loc) => _Text(loc.wDays[sundayStartWeek(p.day)[1]][1]),
+    "A": (p, loc) => _Text(loc.wDays[sundayStartWeek(p.day)[1]][0]),
+    "U": (p, _l) => _Num(sundayStartWeek(p.day)[0], "0", 2),
+    "w": (p, _l) => _Num(sundayStartWeek(p.day)[1], "0", 1),
+    "W": (p, _l) => _Num(mondayStartWeek(p.day)[0], "0", 2),
+}
+
+_spec_re = _re.compile(r"%([-_0^#]?)(\d*)(E?)(.)", _re.DOTALL)
+
+
+case def _render:
+    """The text of a specifier's value, with the modifier and width applied."""
+    type(value: _Num | _Text | _Sub, modifier: str, width: str, locale: TimeLocale, parts: _Parts) -> str
+    case(_Sub(fmt), _, _, locale, parts) = _format(locale, fmt, parts)
+    case(_Text(text), "^", width, _, _) = text.upper().rjust(int(width or 0))
+    case(_Text(text), "#", width, _, _) = text.lower().rjust(int(width or 0))
+    case(_Text(text), _, width, _, _) = text.rjust(int(width or 0))
+    case(_Num(n, pad, default_width), modifier, width, _, _) =
+        digits = str(abs(n))
+        padded = (
+            digits
+            if modifier == "-"
+            else digits.rjust(int(width or default_width), " " if modifier == "_" else "0" if modifier == "0" else pad)
+        )
+        ("-" if n < 0 else "") + padded
+
+
+case def _expand:
+    """The text that a match of _spec_re stands for."""
+    type(m: _re.Match[str], locale: TimeLocale, parts: _Parts) -> str
+    case(m, _, _ if m.group(4) == "%") = "%"
+    case(m, _, _ if m.group(4) == "t") = "\t"
+    case(m, _, _ if m.group(4) == "n") = "\n"
+    case(m, _, parts if m.group(3) == "E" and m.group(4) == "z") = timeZoneOffsetString_(":", parts.zone)
+    case(m, locale, parts if m.group(4) in _specs) = _render(
+        _specs[m.group(4)](parts, locale), m.group(1), m.group(2), locale, parts
+    )
+    case(m, _, _):
+        raise ValueError(f"formatTime: unknown specifier {m.group(0)!r}")
+
+
+def _format(locale: TimeLocale, fmt: str, parts: _Parts) -> str =
+    _spec_re.sub(m => _expand(m, locale, parts), fmt)
+
+
+def formatTime(locale: TimeLocale, fmt: str, t: T.Any) -> str =
+    """
+    formatTime :: FormatTime t => TimeLocale -> String -> t -> String
+    -- formats a Day, TimeOfDay, LocalTime, TimeZone, ZonedTime, or UTCTime
+    --  (a UTCTime is in the UTC zone)
+    """
+    _format(locale, fmt, _parts(t))
+
+
+# Parsing:
+
+
+def _names_re(names: str$[]) -> str = "(" + "|".join(_re.escape(n) for n in sorted(names, key=len, reverse=True)) + ")"
+
+
+def _parse_res(locale: TimeLocale) -> T.Dict[str, str] =
+    """The regular expression each specifier matches."""
+    {
+        "z": r"([+-]\d\d:?\d\d)",
+        "Z": r"([+-]\d\d:?\d\d|[A-Za-z]+)",
+        "P": _names_re(n.lower() for n in locale.amPm),
+        "p": _names_re(locale.amPm),
+        "H": r"(\d\d?)", "k": r"( ?\d\d?)", "I": r"(\d\d?)", "l": r"( ?\d\d?)", "M": r"(\d\d?)", "S": r"(\d\d?)",
+        "q": r"(\d{1,12})", "Q": r"((?:\.\d*)?)", "s": r"(-?\d+)",
+        "Y": r"(-?\d{1,})",
+        "y": r"(\d\d)",
+        "C": r"(-?\d{1,2})",
+        "G": r"(-?\d{1,})",
+        "g": r"(\d\d)",
+        "f": r"(-?\d{1,2})",
+        "B": _names_re(n for n, _ in locale.months),
+        "b": _names_re(a for _, a in locale.months),
+        "h": _names_re(a for _, a in locale.months),
+        "m": r"(\d\d?)", "d": r"(\d\d?)", "e": r"( ?\d\d?)", "j": r"(\d{1,3})", "V": r"(\d\d?)", "u": r"([1-7])",
+        "a": _names_re(a for _, a in locale.wDays),
+        "A": _names_re(n for n, _ in locale.wDays),
+        "U": r"(\d\d?)",
+        "w": r"([0-6])",
+        "W": r"(\d\d?)",
+    }
+
+
+def _expand_subs(locale: TimeLocale, fmt: str) -> str =
+    """fmt with %c, %R, %T, %X, %r, %D, %F, and %x replaced by what they stand for."""
+    expanded = _re.sub(
+        r"%([-_0^#]?)(\d*)([cRTXrDFx])", m => _specs[m.group(3)](_Parts(None, None, None, None), locale).fmt, fmt
+    )
+    expanded if expanded == fmt else _expand_subs(locale, expanded)
+
+
+def _format_re(locale: TimeLocale, fmt: str) -> (str; T.List[str]) =
+    """A regular expression for fmt, and the specifier letter of each of its groups."""
+    res = _parse_res(locale)
+    pieces: T.List[(str; str?)] = [_piece(m, res) for m in _re.finditer(r"%[-_0^#]?\d*E?.|\s+|[^%\s]+", _expand_subs(locale, fmt), _re.DOTALL)]
+    ("".join(r for r, _ in pieces), [c for _, c in pieces if c is not None])
+
+
+case def _piece:
+    type(m: _re.Match[str], res: T.Dict[str, str]) -> (str; str?)
+    case(m, _ if m.group(0).isspace() or m.group(0) in ("%t", "%n")) = (r"\s*", None)
+    case(m, _ if m.group(0) == "%%") = ("%", None)
+    case(m, res if m.group(0).startswith("%") and m.group(0)[-1] in res) = (res[m.group(0)[-1]], m.group(0)[-1])
+    case(m, _ if m.group(0).startswith("%")):
+        raise ValueError(f"parseTimeM: unknown specifier {m.group(0)!r}")
+    case(m, _) = (_re.escape(m.group(0)), None)
+
+
+def _lookup(fields: T.Dict[str, str], *letters: str) -> str? =
+    """The text parsed for the first of letters that was parsed."""
+    next((fields[c] for c in letters if c in fields), None)
+
+
+def _index_of(name: str, names: str$[]) -> int = [n.lower() for n in names].index(name.lower())
+
+
+case def _zone:
+    type(fields: T.Dict[str, str], locale: TimeLocale) -> TimeZone?
+    case(fields, _ if "z" in fields or ("Z" in fields and fields["Z"][0] in "+-")) =
+        text = (fields.get("z") or fields["Z"]).replace(":", "")
+        minutesToTimeZone((-1 if text[0] == "-" else 1) * (int(text[1:3]) * 60 + int(text[3:5])))
+    case(fields, locale if "Z" in fields) =
+        name = fields["Z"]
+        utc if name.upper() in ("UTC", "Z") else next(
+            (tz for tz in locale.knownTimeZones if tz.timeZoneName == name), None
+        )
+    case(_, _) = None
+
+
+case def _year:
+    type(fields: T.Dict[str, str]) -> int
+    case(fields if "Y" in fields) = int(fields["Y"])
+    case(fields if "y" in fields) = int(fields.get("C", "19" if int(fields["y"]) >= 69 else "20")) * 100 + int(
+        fields["y"]
+    )
+    case(fields if "C" in fields) = int(fields["C"]) * 100
+    case(_) = 1970
+
+
+case def _day:
+    type(fields: T.Dict[str, str], locale: TimeLocale) -> Maybe
+    case(fields, _ if "G" in fields or "V" in fields) =
+        year = (
+            int(fields["G"])
+            if "G" in fields
+            else int(fields.get("f", "19" if int(fields.get("g", "70")) >= 69 else "20")) * 100
+            + int(fields.get("g", "70"))
+        )
+        Just(fromWeekDate(year, int(fields.get("V", "1")), int(fields.get("u", "1"))))
+    case(fields, _ if "j" in fields) = fromOrdinalDateValid(_year(fields), int(fields["j"]))
+    case(fields, locale) =
+        month = (
+            _index_of(fields["B"], [n for n, _ in locale.months]) + 1 if "B" in fields
+            else _index_of(
+                _lookup(fields, "b", "h") or "", [a for _, a in locale.months]
+            ) + 1 if "b" in fields or "h" in fields
+            else int(fields.get("m", "1"))
+        )
+        fromGregorianValid(_year(fields), month, int(_lookup(fields, "d", "e") or "1"))
+
+
+def _seconds(fields: T.Dict[str, str]) -> _Fraction =
+    _Fraction(int(fields.get("S", "0"))) + fraction where:
+        digits = fields["q"] if "q" in fields else fields.get("Q", "").lstrip(".")
+        fraction = _Fraction(int(digits[:12].ljust(12, "0")), _PICO) if digits else _Fraction(0)
+
+
+case def _time_of_day:
+    type(fields: T.Dict[str, str], locale: TimeLocale) -> Maybe
+    case(fields, locale if "p" in fields or "P" in fields) =
+        pm = _index_of(_lookup(fields, "p", "P") or "", locale.amPm) == 1
+        hour12 = int(_lookup(fields, "I", "l", "H", "k") or "12")
+        _valid_time_of_day(
+            hour12 % 12 + (12 if pm else 0), int(fields.get("M", "0")), _seconds(fields)
+        ) if 1 <= hour12 <= 12 else nothing
+    case(fields, _) = _valid_time_of_day(
+        int(_lookup(fields, "H", "k", "I", "l") or "0"), int(fields.get("M", "0")), _seconds(fields)
+    )
+
+
+def _valid_time_of_day(h: int, m: int, s: _Fraction) -> Maybe =
+    Just(
+        TimeOfDay(h, m, s if s.denominator != 1 else int(s))
+    ) if 0 <= h <= 23 and 0 <= m <= 59 and 0 <= s < 61 else nothing
+
+
+def _local_time(fields: T.Dict[str, str], locale: TimeLocale) -> Maybe =
+    _day(fields, locale) `bind` (day => _time_of_day(fields, locale) |> fmap$(LocalTime$(day)))
+
+
+case def _build:
+    """The value of type tp that the parsed fields describe, or Nothing."""
+    type(tp: T.Any, fields: T.Dict[str, str], locale: TimeLocale) -> Maybe
+    case(==Day, fields, locale) = _day(fields, locale)
+    case(==TimeOfDay, fields, locale) = _time_of_day(fields, locale)
+    case(==LocalTime, fields, locale) = _local_time(fields, locale)
+    case(==TimeZone, fields, locale) =
+        zone = _zone(fields, locale)
+        Just(zone) if zone is not None else nothing
+    case(==UTCTime, fields, locale) = (
+        Just(
+            posixSecondsToUTCTime(int(fields["s"]) + _seconds({"Q": fields["Q"]} if "Q" in fields else {}))
+        ) if "s" in fields
+        else _build(ZonedTime, fields, locale) |> fmap$(
+            zt => localTimeToUTC(zt.zonedTimeZone, zt.zonedTimeToLocalTime)
+        )
+    )
+    case(==ZonedTime, fields, locale) =
+        zone = _zone(fields, locale)
+        nothing if zone is None and ("Z" in fields or "z" in fields) else _local_time(fields, locale) |> fmap$(
+            lt => ZonedTime(lt, zone or utc)
+        )
+    case(tp, _, _):
+        raise TypeError(f"parseTimeM: can't parse a {tp!r}")
+
+
+def _parse(tp: T.Any, accept_ws: bool, locale: TimeLocale, fmt: str, s: str) -> Maybe =
+    regex, letters = _format_re(locale, fmt)
+    found = _re.fullmatch((r"\s*" if accept_ws else "") + regex + (r"\s*" if accept_ws else ""), s, _re.IGNORECASE)
+    nothing if found is None else _build(
+        unalias(tp), {c: text.strip() for c, text in zip(letters, found.groups())}, locale
+    )
+
+
+def parseTimeM(tp: T.Any, accept_ws: bool, locale: TimeLocale, fmt: str, s: str) -> T.Any =
+    """
+    parseTimeM :: (MonadFail m, ParseTime t) => Bool -> TimeLocale -> String -> String -> m t
+    -- parses s with fmt as a tp (Day, TimeOfDay, LocalTime, TimeZone,
+    --  ZonedTime, or UTCTime), giving pure(value) or fail(message); with
+    --  accept_ws, s can have leading and trailing whitespace
+    """
+    result = _parse(tp, accept_ws, locale, fmt, s)
+    pure(result.x) if result `isinstance` Just else fail(f"parseTimeM: no parse of {s!r}")
+
+
+def parseTimeOrError(tp: T.Any, accept_ws: bool, locale: TimeLocale, fmt: str, s: str) -> T.Any =
+    """
+    parseTimeOrError :: ParseTime t => Bool -> TimeLocale -> String -> String -> t
+    -- parseTimeM, raising ValueError when s doesn't parse
+    """
+    result = _parse(tp, accept_ws, locale, fmt, s)
+    result.x if result `isinstance` Just else _no_parse(s)
+
+
+def _no_parse(s: str) -> T.NoReturn:
+    raise ValueError(f"parseTimeOrError: no parse of {s!r}")
+
+
+# ISO 8601:
+
+
+case def _iso_format:
+    type(t: T.Any) -> str
+    case(t `isinstance` Day) = "%Y-%m-%d"
+    case(t `isinstance` TimeOfDay) = "%H:%M:%S%Q"
+    case(t `isinstance` LocalTime) = "%Y-%m-%dT%H:%M:%S%Q"
+    case(t `isinstance` ZonedTime) = "%Y-%m-%dT%H:%M:%S%Q%Ez"
+    case(t `isinstance` UTCTime) = "%Y-%m-%dT%H:%M:%S%QZ"
+    case(t `isinstance` TimeZone) = "%Ez"
+    case(t):
+        raise TypeError(f"iso8601Show: can't show a {type(t).__name__}")
+
+
+def iso8601Show(t: T.Any) -> str =
+    """
+    import Data.Time.Format.ISO8601
+    iso8601Show :: ISO8601 t => t -> String
+    -- e.g. 2024-01-05, 12:30:00.5, 2024-01-05T12:30:00Z, 2024-01-05T12:30:00+01:00
+    """
+    formatTime(defaultTimeLocale, _iso_format(t), t)
+
+
+#: the ISO 8601 format each type is parsed with
+_iso_parse_formats: T.Dict[T.Any, str] = {
+    Day: "%Y-%m-%d",
+    TimeOfDay: "%H:%M:%S%Q",
+    LocalTime: "%Y-%m-%dT%H:%M:%S%Q",
+    ZonedTime: "%Y-%m-%dT%H:%M:%S%Q%z",
+    UTCTime: "%Y-%m-%dT%H:%M:%S%QZ",
+    TimeZone: "%z",
+}
+
+
+def iso8601ParseM(tp: T.Any, s: str) -> T.Any =
+    """
+    import Data.Time.Format.ISO8601
+    iso8601ParseM :: (MonadFail m, ISO8601 t) => String -> m t
+    """
+    parseTimeM(tp, False, defaultTimeLocale, _iso_parse_formats[unalias(tp)], s)
+
+
+__all__ = [
+    "TimeLocale",
+    "defaultTimeLocale",
+    "formatTime",
+    "parseTimeM",
+    "parseTimeOrError",
+    "iso8601Show",
+    "iso8601ParseM",
+]

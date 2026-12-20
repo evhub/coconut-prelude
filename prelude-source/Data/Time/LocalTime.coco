@@ -1,0 +1,282 @@
+"""
+Data.Time.LocalTime: times of day, local (calendar and clock) times, time
+zones, and times in a zone (the time package).
+
+    tz = hoursToTimeZone(-5)
+    local = utcToLocalTime(tz, t)
+    localTimeToUTC(tz, local) == t
+    getZonedTime |> unIO  # the current time in the system's time zone
+"""
+
+import typing as T
+import time as _time
+import math as _math
+from fractions import Fraction as _Fraction
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.base.io import IO
+from prelude.Data.Time.Calendar import Day, addDays, showGregorian
+from prelude.Data.Time.Clock import (
+    DiffTime,
+    NominalDiffTime,
+    UTCTime,
+    _PICO,
+    _to_pico,
+    _hms,
+    _show_hms,
+    posixSecondsToUTCTime,
+    utcTimeToPOSIXSeconds,
+    getCurrentTime,
+)
+
+
+# Times of day:
+
+
+data TimeOfDay(todHour: int, todMin: int, todSec: T.Any):
+    """
+    data TimeOfDay = TimeOfDay {todHour :: Int, todMin :: Int, todSec :: Pico}
+    -- todSec is a number of seconds (an int, Fraction, or float), which can
+    --  be 60 or more in a leap second; shown as HH:MM:SS[.sss]
+    """
+    __record_syntax__ = True
+
+    def __show__(self) -> str = _show_hms(self.todHour, self.todMin, self.todSec)
+
+
+#: midnight :: TimeOfDay
+midnight: TimeOfDay = TimeOfDay(0, 0, 0)
+
+#: midday :: TimeOfDay
+midday: TimeOfDay = TimeOfDay(12, 0, 0)
+
+
+def makeTimeOfDayValid(hour: int, minute: int, sec: T.Any) -> Maybe =
+    """
+    makeTimeOfDayValid :: Int -> Int -> Pico -> Maybe TimeOfDay
+    """
+    Just(TimeOfDay(hour, minute, sec)) if 0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= sec < 61 else nothing
+
+
+def timeToTimeOfDay(t: DiffTime) -> TimeOfDay =
+    """
+    timeToTimeOfDay :: DiffTime -> TimeOfDay
+    -- the time of day, from the time since midnight
+    """
+    TimeOfDay(h, m, _Fraction(s, _PICO)) where:
+        h, m, s = _hms(t.picoseconds)
+
+
+def timeOfDayToTime(tod: TimeOfDay) -> DiffTime =
+    """
+    timeOfDayToTime :: TimeOfDay -> DiffTime
+    -- the time since midnight
+    """
+    DiffTime((tod.todHour * 60 + tod.todMin) * 60 * _PICO + _to_pico(tod.todSec))
+
+
+def dayFractionToTimeOfDay(fraction: T.Any) -> TimeOfDay =
+    """
+    dayFractionToTimeOfDay :: Rational -> TimeOfDay
+    """
+    timeToTimeOfDay(DiffTime(_math.floor(_Fraction(fraction) * 86400 * _PICO)))
+
+
+def timeOfDayToDayFraction(tod: TimeOfDay) -> _Fraction =
+    """
+    timeOfDayToDayFraction :: TimeOfDay -> Rational
+    """
+    _Fraction(timeOfDayToTime(tod).picoseconds, 86400 * _PICO)
+
+
+# Time zones:
+
+
+data TimeZone(timeZoneMinutes: int, timeZoneSummerOnly: bool = False, timeZoneName: str = ""):
+    """
+    data TimeZone = TimeZone {timeZoneMinutes :: Int, timeZoneSummerOnly :: Bool, timeZoneName :: String}
+    -- an offset from UTC in minutes; shown as its name, or as +HHMM if it
+    --  has none
+    """
+    __record_syntax__ = True
+
+    def __show__(self) -> str = self.timeZoneName or timeZoneOffsetString(self)
+
+
+#: utc :: TimeZone
+utc: TimeZone = TimeZone(0, False, "UTC")
+
+
+def minutesToTimeZone(minutes: int) -> TimeZone =
+    """
+    minutesToTimeZone :: Int -> TimeZone
+    """
+    TimeZone(minutes, False, "")
+
+
+def hoursToTimeZone(hours: int) -> TimeZone =
+    """
+    hoursToTimeZone :: Int -> TimeZone
+    """
+    minutesToTimeZone(hours * 60)
+
+
+def timeZoneOffsetString_(separator: str?, tz: TimeZone) -> str =
+    """
+    timeZoneOffsetString' :: Maybe Char -> TimeZone -> String
+    -- +HHMM, or with a separator such as ":", +HH:MM
+    """
+    f"{sign}{h:02d}{separator or ''}{m:02d}" where:
+        sign = "-" if tz.timeZoneMinutes < 0 else "+"
+        h, m = divmod(abs(tz.timeZoneMinutes), 60)
+
+
+def timeZoneOffsetString(tz: TimeZone) -> str =
+    """
+    timeZoneOffsetString :: TimeZone -> String
+    -- +HHMM
+    """
+    timeZoneOffsetString_(None, tz)
+
+
+def _system_zone(posix_seconds: int) -> TimeZone =
+    TimeZone(local.tm_gmtoff // 60, bool(local.tm_isdst > 0), local.tm_zone) where:
+        local = _time.localtime(posix_seconds)
+
+
+def getTimeZone(t: UTCTime) -> IO =
+    """
+    getTimeZone :: UTCTime -> IO TimeZone
+    -- the system's time zone at time t (with daylight saving time)
+    """
+    IO(() => _system_zone(_math.floor(utcTimeToPOSIXSeconds(t).seconds())))
+
+
+#: getCurrentTimeZone :: IO TimeZone
+getCurrentTimeZone: IO = IO(() => _system_zone(int(_time.time())))
+
+
+# Local times:
+
+
+data LocalTime(localDay: Day, localTimeOfDay: TimeOfDay):
+    """
+    data LocalTime = LocalTime {localDay :: Day, localTimeOfDay :: TimeOfDay}
+    -- a calendar day and a time of day, in no particular zone
+    """
+    __record_syntax__ = True
+
+    def __show__(self) -> str = showGregorian(self.localDay) + " " + self.localTimeOfDay.__show__()
+
+
+def _shift(minutes: int, day: Day, t: DiffTime) -> (Day; DiffTime) =
+    """Moves a day and time since midnight by minutes (a leap second stays in its day)."""
+    (addDays(days, day), DiffTime(pico)) where:
+        days, pico = (
+            divmod(t.picoseconds + minutes * 60 * _PICO, 86400 * _PICO)
+            if t.picoseconds < 86400 * _PICO
+            else (0, t.picoseconds + minutes * 60 * _PICO)
+        )
+
+
+def utcToLocalTime(tz: TimeZone, t: UTCTime) -> LocalTime =
+    """
+    utcToLocalTime :: TimeZone -> UTCTime -> LocalTime
+    """
+    LocalTime(day, timeToTimeOfDay(tod)) where:
+        day, tod = _shift(tz.timeZoneMinutes, t.utctDay, t.utctDayTime)
+
+
+def localTimeToUTC(tz: TimeZone, t: LocalTime) -> UTCTime =
+    """
+    localTimeToUTC :: TimeZone -> LocalTime -> UTCTime
+    """
+    UTCTime(*_shift(-tz.timeZoneMinutes, t.localDay, timeOfDayToTime(t.localTimeOfDay)))
+
+
+def addLocalTime(x: T.Any, t: LocalTime) -> LocalTime =
+    """
+    addLocalTime :: NominalDiffTime -> LocalTime -> LocalTime
+    """
+    utcToLocalTime(utc, posixSecondsToUTCTime(utcTimeToPOSIXSeconds(localTimeToUTC(utc, t)) + x))
+
+
+def diffLocalTime(a: LocalTime, b: LocalTime) -> NominalDiffTime =
+    """
+    diffLocalTime :: LocalTime -> LocalTime -> NominalDiffTime
+    -- a - b
+    """
+    utcTimeToPOSIXSeconds(localTimeToUTC(utc, a)) - utcTimeToPOSIXSeconds(localTimeToUTC(utc, b))
+
+
+# Zoned times:
+
+
+data ZonedTime(zonedTimeToLocalTime: LocalTime, zonedTimeZone: TimeZone):
+    """
+    data ZonedTime = ZonedTime {zonedTimeToLocalTime :: LocalTime, zonedTimeZone :: TimeZone}
+    -- a local time and the zone it's in
+    """
+    __record_syntax__ = True
+
+    def __show__(self) -> str = self.zonedTimeToLocalTime.__show__() + " " + self.zonedTimeZone.__show__()
+
+
+def utcToZonedTime(tz: TimeZone, t: UTCTime) -> ZonedTime =
+    """
+    utcToZonedTime :: TimeZone -> UTCTime -> ZonedTime
+    """
+    ZonedTime(utcToLocalTime(tz, t), tz)
+
+
+def zonedTimeToUTC(t: ZonedTime) -> UTCTime =
+    """
+    zonedTimeToUTC :: ZonedTime -> UTCTime
+    """
+    localTimeToUTC(t.zonedTimeZone, t.zonedTimeToLocalTime)
+
+
+def _local_zoned(t: UTCTime) -> ZonedTime =
+    utcToZonedTime(_system_zone(_math.floor(utcTimeToPOSIXSeconds(t).seconds())), t)
+
+
+def utcToLocalZonedTime(t: UTCTime) -> IO =
+    """
+    utcToLocalZonedTime :: UTCTime -> IO ZonedTime
+    -- t in the system's time zone
+    """
+    IO(() => _local_zoned(t))
+
+
+#: getZonedTime :: IO ZonedTime
+getZonedTime: IO = getCurrentTime |> fmap$(_local_zoned)
+
+
+__all__ = [
+    "TimeOfDay",
+    "midnight",
+    "midday",
+    "makeTimeOfDayValid",
+    "timeToTimeOfDay",
+    "timeOfDayToTime",
+    "dayFractionToTimeOfDay",
+    "timeOfDayToDayFraction",
+    "TimeZone",
+    "utc",
+    "minutesToTimeZone",
+    "hoursToTimeZone",
+    "timeZoneOffsetString",
+    "timeZoneOffsetString_",
+    "getTimeZone",
+    "getCurrentTimeZone",
+    "LocalTime",
+    "utcToLocalTime",
+    "localTimeToUTC",
+    "addLocalTime",
+    "diffLocalTime",
+    "ZonedTime",
+    "utcToZonedTime",
+    "zonedTimeToUTC",
+    "utcToLocalZonedTime",
+    "getZonedTime",
+]

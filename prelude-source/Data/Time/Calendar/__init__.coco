@@ -1,0 +1,339 @@
+"""
+Data.Time.Calendar: days in the proleptic Gregorian calendar (the time
+package). A Day is a count of days, its Modified Julian Day number (day 0
+is 1858-11-17), so it has no year limits, unlike Python's date.
+
+    fromGregorian(2024, 2, 30) == fromGregorian(2024, 2, 29)  # days clip
+    addGregorianMonthsClip(1, fromGregorian(2024, 1, 31))  # 2024-02-29
+    dayOfWeek(fromGregorian(2024, 1, 1)) == Monday()
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.util import deriving
+
+
+data Day(toModifiedJulianDay: int):
+    """
+    newtype Day = ModifiedJulianDay {toModifiedJulianDay :: Integer}
+    -- shown as YYYY-MM-DD; Days are ordered, and Enum steps by days
+    """
+    def __show__(self) -> str = showGregorian(self)
+
+    def __fromEnum__(self) -> int = self.toModifiedJulianDay
+
+    @staticmethod
+    def __toEnum__(n: int) -> Day = Day(n)
+
+
+#: ModifiedJulianDay :: Integer -> Day
+ModifiedJulianDay = Day
+
+toModifiedJulianDay = .toModifiedJulianDay
+
+
+def isLeapYear(year: int) -> bool =
+    """
+    isLeapYear :: Integer -> Bool
+    """
+    year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+
+
+def _month_lengths(leap: bool) -> T.List[int] = [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+
+def _clip(lo: int, hi: int, x: int) -> int = max(lo, min(hi, x))
+
+
+def _year_length(year: int) -> int = 366 if isLeapYear(year) else 365
+
+
+# Ordinal dates (year and day of the year):
+
+
+def toOrdinalDate(day: Day) -> (int; int) =
+    """
+    import Data.Time.Calendar.OrdinalDate
+    toOrdinalDate :: Day -> (Year, DayOfYear)
+    """
+    (quadcent * 400 + cent * 100 + quad * 4 + y + 1, d - y * 365 + 1) where:
+        quadcent, b = divmod(day.toModifiedJulianDay + 678575, 146097)
+        cent = min(b // 36524, 3)
+        quad, d = divmod(b - cent * 36524, 1461)
+        y = min(d // 365, 3)
+
+
+def fromOrdinalDate(year: int, day_of_year: int) -> Day =
+    """
+    import Data.Time.Calendar.OrdinalDate
+    fromOrdinalDate :: Year -> DayOfYear -> Day
+    -- clips the day to the year
+    """
+    Day(_clip(1, _year_length(year), day_of_year) + 365 * y + y // 4 - y // 100 + y // 400 - 678576) where:
+        y = year - 1
+
+
+def fromOrdinalDateValid(year: int, day_of_year: int) -> Maybe =
+    """
+    import Data.Time.Calendar.OrdinalDate
+    fromOrdinalDateValid :: Year -> DayOfYear -> Maybe Day
+    """
+    Just(fromOrdinalDate(year, day_of_year)) if 1 <= day_of_year <= _year_length(year) else nothing
+
+
+# Gregorian dates:
+
+
+def gregorianMonthLength(year: int, month: int) -> int =
+    """
+    gregorianMonthLength :: Year -> MonthOfYear -> DayOfMonth
+    """
+    _month_lengths(isLeapYear(year))[_clip(1, 12, month) - 1]
+
+
+def fromGregorian(year: int, month: int, day: int) -> Day =
+    """
+    fromGregorian :: Year -> MonthOfYear -> DayOfMonth -> Day
+    -- clips the month and day to valid values
+    """
+    fromOrdinalDate(year, (367 * m - 362) // 12 + k + _clip(1, gregorianMonthLength(year, m), day)) where:
+        m = _clip(1, 12, month)
+        k = 0 if m <= 2 else -1 if isLeapYear(year) else -2
+
+
+def fromGregorianValid(year: int, month: int, day: int) -> Maybe =
+    """
+    fromGregorianValid :: Year -> MonthOfYear -> DayOfMonth -> Maybe Day
+    """
+    Just(fromGregorian(year, month, day)) if 1 <= month <= 12 and 1 <= day <= gregorianMonthLength(
+        year, month
+    ) else nothing
+
+
+def toGregorian(day: Day) -> (int; int; int) =
+    """
+    toGregorian :: Day -> (Year, MonthOfYear, DayOfMonth)
+    """
+    (year, month, day_of_year - starts[month - 1]) where:
+        year, day_of_year = toOrdinalDate(day)
+        starts = (0,) :: scan((+), _month_lengths(isLeapYear(year))) |> list
+        month = (
+            starts
+            |> takewhile$(.<day_of_year)
+            |> len .. list
+        )
+
+
+def showGregorian(day: Day) -> str =
+    """
+    showGregorian :: Day -> String
+    -- YYYY-MM-DD
+    """
+    f"{_show_year(y)}-{m:02d}-{d:02d}" where:
+        y, m, d = toGregorian(day)
+
+
+def _show_year(year: int) -> str = ("-" if year < 0 else "") + str(abs(year)).zfill(4)
+
+
+def addDays(n: int, day: Day) -> Day =
+    """
+    addDays :: Integer -> Day -> Day
+    """
+    Day(day.toModifiedJulianDay + n)
+
+
+def diffDays(a: Day, b: Day) -> int =
+    """
+    diffDays :: Day -> Day -> Integer
+    -- a - b, in days
+    """
+    a.toModifiedJulianDay - b.toModifiedJulianDay
+
+
+def _add_months(n: int, day: Day) -> (int; int; int) =
+    """The year and month n months after day's, and day's day of the month."""
+    (y + months // 12, months % 12 + 1, d) where:
+        y, m, d = toGregorian(day)
+        months = m - 1 + n
+
+
+def addGregorianMonthsClip(n: int, day: Day) -> Day =
+    """
+    addGregorianMonthsClip :: Integer -> Day -> Day
+    -- n months later, clipping the day to the end of the month
+    """
+    fromGregorian(*_add_months(n, day))
+
+
+def addGregorianMonthsRollOver(n: int, day: Day) -> Day =
+    """
+    addGregorianMonthsRollOver :: Integer -> Day -> Day
+    -- n months later, rolling a day past the end of the month into the next
+    """
+    addDays(d - 1, fromGregorian(y, m, 1)) where:
+        y, m, d = _add_months(n, day)
+
+
+def addGregorianYearsClip(n: int, day: Day) -> Day =
+    """
+    addGregorianYearsClip :: Integer -> Day -> Day
+    """
+    addGregorianMonthsClip(n * 12, day)
+
+
+def addGregorianYearsRollOver(n: int, day: Day) -> Day =
+    """
+    addGregorianYearsRollOver :: Integer -> Day -> Day
+    """
+    addGregorianMonthsRollOver(n * 12, day)
+
+
+# Week dates:
+
+
+def _iso_week_of(d: int, k: int) -> int = d // 7 - k // 7
+
+
+def toWeekDate(day: Day) -> (int; int; int) =
+    """
+    import Data.Time.Calendar.WeekDate
+    toWeekDate :: Day -> (Year, WeekOfYear, DayOfWeek)
+    -- the ISO 8601 week date: the week-numbering year, the week (1 to 53),
+    --  and the day of the week (1 for Monday to 7 for Sunday)
+    """
+    (y1, w1 + 1, d % 7 + 1) where:
+        y0, yd = toOrdinalDate(day)
+        d = day.toModifiedJulianDay + 2
+        first_week = y => _iso_week_of(d, fromOrdinalDate(y, 6).toModifiedJulianDay)
+        w0 = _iso_week_of(d, d - yd + 4)
+        y1, w1 = (
+            (y0 - 1, first_week(y0 - 1)) if w0 == -1
+            else (y0 + 1, 0) if w0 == 52 and first_week(y0 + 1) == 0
+            else (y0, w0)
+        )
+
+
+def fromWeekDate(year: int, week: int, day_of_week: int) -> Day =
+    """
+    import Data.Time.Calendar.WeekDate
+    fromWeekDate :: Year -> WeekOfYear -> Int -> Day
+    -- clips the week and day to valid values
+    """
+    Day(k - k % 7 + _clip(1, 53 if long_year else 52, week) * 7 + _clip(1, 7, day_of_week) - 10) where:
+        k = fromOrdinalDate(year, 6).toModifiedJulianDay
+        long_year = toWeekDate(fromOrdinalDate(year, 365))[1] == 53
+
+
+def sundayStartWeek(day: Day) -> (int; int) =
+    """
+    import Data.Time.Calendar.OrdinalDate
+    sundayStartWeek :: Day -> (WeekOfYear, Int)
+    -- the week of the year (weeks start on Sunday; days before the first
+    --  Sunday are in week 0) and the day of the week (0 for Sunday)
+    """
+    (d // 7 - (d - yd) // 7, d % 7) where:
+        yd = toOrdinalDate(day)[1]
+        d = day.toModifiedJulianDay + 3
+
+
+def mondayStartWeek(day: Day) -> (int; int) =
+    """
+    import Data.Time.Calendar.OrdinalDate
+    mondayStartWeek :: Day -> (WeekOfYear, Int)
+    -- the week of the year (weeks start on Monday; days before the first
+    --  Monday are in week 0) and the day of the week (1 for Monday)
+    """
+    (d // 7 - (d - yd) // 7, d % 7 + 1) where:
+        yd = toOrdinalDate(day)[1]
+        d = day.toModifiedJulianDay + 2
+
+
+# Days of the week:
+
+
+union DayOfWeek:
+    """
+    data DayOfWeek = Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+    -- fromEnum gives 1 for Monday through 7 for Sunday, and toEnum takes
+    --  any Int (mod 7, with 0 for Sunday), so succ(Sunday()) is Monday()
+    """
+    data Monday()
+    data Tuesday()
+    data Wednesday()
+    data Thursday()
+    data Friday()
+    data Saturday()
+    data Sunday()
+
+    with:
+        def __fromEnum__(self) -> int = _days_of_week.index(self) + 1
+
+        @staticmethod
+        def __toEnum__(n: int) -> DayOfWeek = _days_of_week[(n - 1) % 7]
+
+
+_days_of_week: T.Tuple[DayOfWeek, ...] = (Monday(), Tuesday(), Wednesday(), Thursday(), Friday(), Saturday(), Sunday())
+
+deriving("Ord", "Read")(DayOfWeek)
+
+
+def dayOfWeek(day: Day) -> DayOfWeek =
+    """
+    dayOfWeek :: Day -> DayOfWeek
+    """
+    _days_of_week[(day.toModifiedJulianDay + 2) % 7]
+
+
+def dayOfWeekDiff(a: DayOfWeek, b: DayOfWeek) -> int =
+    """
+    dayOfWeekDiff :: DayOfWeek -> DayOfWeek -> Int
+    -- the number of days from b forward to a (0 to 6)
+    """
+    (a.__fromEnum__() - b.__fromEnum__()) % 7
+
+
+def firstDayOfWeekOnAfter(dw: DayOfWeek, day: Day) -> Day =
+    """
+    firstDayOfWeekOnAfter :: DayOfWeek -> Day -> Day
+    -- the first day on or after day that's a dw
+    """
+    addDays(dayOfWeekDiff(dw, dayOfWeek(day)), day)
+
+
+__all__ = [
+    "Day",
+    "ModifiedJulianDay",
+    "toModifiedJulianDay",
+    "isLeapYear",
+    "toOrdinalDate",
+    "fromOrdinalDate",
+    "fromOrdinalDateValid",
+    "gregorianMonthLength",
+    "fromGregorian",
+    "fromGregorianValid",
+    "toGregorian",
+    "showGregorian",
+    "addDays",
+    "diffDays",
+    "addGregorianMonthsClip",
+    "addGregorianMonthsRollOver",
+    "addGregorianYearsClip",
+    "addGregorianYearsRollOver",
+    "toWeekDate",
+    "fromWeekDate",
+    "sundayStartWeek",
+    "mondayStartWeek",
+    "DayOfWeek",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+    "dayOfWeek",
+    "dayOfWeekDiff",
+    "firstDayOfWeekOnAfter",
+]

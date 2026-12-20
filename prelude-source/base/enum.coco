@@ -126,13 +126,18 @@ case def toEnum:
     case(n, typ=int) = _type_of(typ)(n)
 
 
-def _is_derived(x: T.Any) -> bool =
+def _is_enum(x: T.Any) -> bool =
+    """Whether x (a value or a type) is an Enum through __toEnum__, as derived ones are."""
     x `hasattr` "__toEnum__"
 
 
+def _is_bounded_enum(x: T.Any) -> bool =
+    _is_enum(x) and x `hasattr` "__minBound__"
+
+
 def _bounds(x: T.Any) -> (int; int)? =
-    """The fromEnum of the bounds of a bounded, non-numeric Enum."""
-    (fromEnum(minBound(x)), fromEnum(maxBound(x))) if _is_derived(x) or x `isinstance` (bool, str) else None
+    """The fromEnum of the bounds of a bounded, non-numeric Enum (one that isn't Bounded, like Data.Time's Day, has none)."""
+    (fromEnum(minBound(x)), fromEnum(maxBound(x))) if _is_bounded_enum(x) or x `isinstance` (bool, str) else None
 
 
 def _to_enum_like(x: T.Any) -> int -> T.Any =

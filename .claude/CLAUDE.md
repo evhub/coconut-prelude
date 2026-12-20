@@ -64,7 +64,7 @@ prelude-source/
 │   ├── do_notation.coco     # generator-based do notation
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
 │   └── operators.coco       # custom operator definitions
-├── Data/                    # Data.List (package, with NonEmpty and Split), Text and ByteString (packages), Maybe, Either,
+├── Data/                    # Data.List (package, with NonEmpty and Split), Text and ByteString (packages), Time (package), Maybe, Either,
 │                            #   Monoid, Map, Set, HashMap, HashSet, Sequence, Vector (+ Mutable), Tree, Array (+ MArray, ST, IO, Unboxed), Graph,
 │                            #   Functor.Foldable (recursion schemes), Functor.Classes, Aeson (JSON), Typeable, Dynamic, Coerce, Char, …
 ├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Fix, Free, Logic, STM, Trans.*, IO.Class, ST), Lens, Comonad,

@@ -1,0 +1,18 @@
+"""
+Data.Time.Calendar.WeekDate: ISO 8601 week dates.
+"""
+
+from prelude.Data.Time.Calendar import (
+    toWeekDate,
+    fromWeekDate,
+    DayOfWeek,
+    dayOfWeek,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "toWeekDate",
+    "fromWeekDate",
+    "DayOfWeek",
+    "dayOfWeek",
+]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x315febc5
+# __coconut_hash__ = 0x232daf7b
 
 # Compiled with Coconut version 3.3.1-post_dev10
 # This file was compiled from ../../prelude-source/System/Random.coco by the Coconut compiler; edit that file rather than this one.
@@ -115,7 +115,8 @@ from prelude.base.enum import minBound  #29 (line in Coconut source)
 from prelude.base.enum import maxBound  #29 (line in Coconut source)
 from prelude.base.enum import fromEnum  #29 (line in Coconut source)
 from prelude.base.enum import toEnum  #29 (line in Coconut source)
-from prelude.base.enum import _is_derived  #29 (line in Coconut source)
+from prelude.base.enum import _is_enum  #29 (line in Coconut source)
+from prelude.base.enum import _is_bounded_enum  #29 (line in Coconut source)
 from prelude.base.io import IO  #30 (line in Coconut source)
 from prelude.Data.IORef import IORef  #31 (line in Coconut source)
 from prelude.Data.IORef import readIORef  #31 (line in Coconut source)
@@ -505,11 +506,11 @@ def randomR(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), g: T.Any) -> (_coconu
             return _coconut_tail_call((_coconut_lambda_2), _random_int_r(ord(lo), ord(hi), g))  #155 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #156 (line in Coconut source)
         _coconut_case_match_check_0 = True  #156 (line in Coconut source)
-        if _coconut_case_match_check_0 and not (_is_derived(lo)):  #156 (line in Coconut source)
+        if _coconut_case_match_check_0 and not (_is_enum(lo)):  #156 (line in Coconut source)
             _coconut_case_match_check_0 = False  #156 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #156 (line in Coconut source)
             if TYPE_CHECKING:  #156 (line in Coconut source)
-                assert _is_derived(lo)  #156 (line in Coconut source)
+                assert _is_enum(lo)  #156 (line in Coconut source)
             @_coconut_mark_as_match  #157 (line in Coconut source)
             def _coconut_lambda_3(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #157 (line in Coconut source)
                 _coconut_match_check_3 = False  #157 (line in Coconut source)
@@ -918,13 +919,13 @@ else:  #188 (line in Coconut source)
                         tp = _coconut_match_set_name_tp  #201 (line in Coconut source)
                     if _coconut_match_set_name_g is not _coconut_sentinel:  #201 (line in Coconut source)
                         g = _coconut_match_set_name_g  #201 (line in Coconut source)
-                if _coconut_match_check_6 and not (_origin(tp) is str or _is_derived(_origin(tp))):  #201 (line in Coconut source)
+                if _coconut_match_check_6 and not (_origin(tp) is str or _is_bounded_enum(_origin(tp))):  #201 (line in Coconut source)
                     _coconut_match_check_6 = False  #201 (line in Coconut source)
 
                 if _coconut_match_check_6:  #201 (line in Coconut source)
 
                         if TYPE_CHECKING:  #201 (line in Coconut source)
-                            assert _origin(tp) is str or _is_derived(_origin(tp))  #201 (line in Coconut source)
+                            assert _origin(tp) is str or _is_bounded_enum(_origin(tp))  #201 (line in Coconut source)
                         return _coconut_tail_call(randomR, (minBound(_origin(tp)), maxBound(_origin(tp))), g)  #201 (line in Coconut source)
 
             if not _coconut_match_check_6:  #204 (line in Coconut source)
