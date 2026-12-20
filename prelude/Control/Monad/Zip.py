@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x46443968
+# __coconut_hash__ = 0x87fd9108
 
-# Compiled with Coconut version 3.3.1-post_dev18
+# Compiled with Coconut version 3.3.1-post_dev19
 # This file was compiled from ../../../prelude-source/Control/Monad/Zip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ types with a __mzipWith__(self, func, other) method).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev18', '39', True)
+_coconut_header_info = ('3.3.1-post_dev19', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
