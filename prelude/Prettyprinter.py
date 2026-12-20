@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32a4d61f
+# __coconut_hash__ = 0x4579b1ec
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../prelude-source/Prettyprinter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ copy, which gives the same layouts.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -132,7 +132,9 @@ class _coconut_union_Doc(_coconut.union_base):  #44 (line in Coconut source)
     data Doc ann
     """  #47 (line in Coconut source)
     __slots__ = ()  #44 (line in Coconut source)
-    if not TYPE_CHECKING:  #44 (line in Coconut source)
+    if TYPE_CHECKING:  #44 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[_Fail], _coconut.typing.Type[_Empty], _coconut.typing.Type[_Text], _coconut.typing.Type[_Line], _coconut.typing.Type[_FlatAlt], _coconut.typing.Type[_Cat], _coconut.typing.Type[_Nest], _coconut.typing.Type[_Union], _coconut.typing.Type[_Column], _coconut.typing.Type[_Nesting], _coconut.typing.Type[_WithPageWidth], _coconut.typing.Type[_Annotated], _coconut.typing.Type[_Alter]], ...]]'  #44 (line in Coconut source)
+    else:  #44 (line in Coconut source)
         _coconut_union_variants = ('_Fail', '_Empty', '_Text', '_Line', '_FlatAlt', '_Cat', '_Nest', '_Union', '_Column', '_Nesting', '_WithPageWidth', '_Annotated', '_Alter')  #44 (line in Coconut source)
 
     @_coconut_tco  #63 (line in Coconut source)
@@ -420,6 +422,7 @@ class _Alter(_coconut_union_Doc, _coconut.typing.NamedTuple("_Alter", [("func", 
 if TYPE_CHECKING:  #44 (line in Coconut source)
     Doc = _Fail | _Empty | _Text | _Line | _FlatAlt | _Cat | _Nest | _Union | _Column | _Nesting | _WithPageWidth | _Annotated | _Alter  #44 (line in Coconut source)
 else:  #44 (line in Coconut source)
+    _coconut_union_Doc.__union_variants__ = (_Fail, _Empty, _Text, _Line, _FlatAlt, _Cat, _Nest, _Union, _Column, _Nesting, _WithPageWidth, _Annotated, _Alter)  #44 (line in Coconut source)
     Doc = _coconut_union_Doc  #44 (line in Coconut source)
 
 @_coconut_tco  #79 (line in Coconut source)
@@ -1198,7 +1201,9 @@ class _coconut_union_PageWidth(_coconut.union_base):  #457 (line in Coconut sour
     data PageWidth = AvailablePerLine Int Double | Unbounded
     """  #460 (line in Coconut source)
     __slots__ = ()  #457 (line in Coconut source)
-    if not TYPE_CHECKING:  #457 (line in Coconut source)
+    if TYPE_CHECKING:  #457 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[AvailablePerLine], _coconut.typing.Type[Unbounded]], ...]]'  #457 (line in Coconut source)
+    else:  #457 (line in Coconut source)
         _coconut_union_variants = ('AvailablePerLine', 'Unbounded')  #457 (line in Coconut source)
 _coconut_union_PageWidth.__name__ = _coconut_union_PageWidth.__qualname__ = _coconut_py_str('PageWidth')  #457 (line in Coconut source)
 class AvailablePerLine(_coconut_union_PageWidth, _coconut.typing.NamedTuple("AvailablePerLine", [("lineLength", 'int'), ("ribbonFraction", 'float')]), _coconut.union_variant):  #461 (line in Coconut source)
@@ -1245,6 +1250,7 @@ class Unbounded(_coconut_union_PageWidth, _coconut.collections.namedtuple("Unbou
 if TYPE_CHECKING:  #457 (line in Coconut source)
     PageWidth = AvailablePerLine | Unbounded  #457 (line in Coconut source)
 else:  #457 (line in Coconut source)
+    _coconut_union_PageWidth.__union_variants__ = (AvailablePerLine, Unbounded)  #457 (line in Coconut source)
     PageWidth = _coconut_union_PageWidth  #457 (line in Coconut source)
 
 class LayoutOptions(_coconut.typing.NamedTuple("LayoutOptions", [("layoutPageWidth", 'PageWidth')])):  #465 (line in Coconut source)
@@ -1279,7 +1285,9 @@ class _coconut_union_SimpleDoc(_coconut.union_base):  #472 (line in Coconut sour
     the elements of a SimpleDocStream, which here is a tuple of them
     """  #475 (line in Coconut source)
     __slots__ = ()  #472 (line in Coconut source)
-    if not TYPE_CHECKING:  #472 (line in Coconut source)
+    if TYPE_CHECKING:  #472 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[SText], _coconut.typing.Type[SLine], _coconut.typing.Type[SAnnPush], _coconut.typing.Type[SAnnPop]], ...]]'  #472 (line in Coconut source)
+    else:  #472 (line in Coconut source)
         _coconut_union_variants = ('SText', 'SLine', 'SAnnPush', 'SAnnPop')  #472 (line in Coconut source)
 _coconut_union_SimpleDoc.__name__ = _coconut_union_SimpleDoc.__qualname__ = _coconut_py_str('SimpleDoc')  #472 (line in Coconut source)
 class SText(_coconut_union_SimpleDoc, _coconut.typing.NamedTuple("SText", [("text", 'str')]), _coconut.union_variant):  #476 (line in Coconut source)
@@ -1366,6 +1374,7 @@ class SAnnPop(_coconut_union_SimpleDoc, _coconut.collections.namedtuple("SAnnPop
 if TYPE_CHECKING:  #472 (line in Coconut source)
     SimpleDoc = SText | SLine | SAnnPush | SAnnPop  #472 (line in Coconut source)
 else:  #472 (line in Coconut source)
+    _coconut_union_SimpleDoc.__union_variants__ = (SText, SLine, SAnnPush, SAnnPop)  #472 (line in Coconut source)
     SimpleDoc = _coconut_union_SimpleDoc  #472 (line in Coconut source)
 
 if TYPE_CHECKING:  #482 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4d9f9835
+# __coconut_hash__ = 0x23357697
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../prelude-source/Control/Exception.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ Exception doesn't catch them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -610,7 +610,9 @@ class _coconut_union_MaskingState(_coconut.union_base):  #276 (line in Coconut s
     data MaskingState = Unmasked | MaskedInterruptible | MaskedUninterruptible
     """  #279 (line in Coconut source)
     __slots__ = ()  #276 (line in Coconut source)
-    if not TYPE_CHECKING:  #276 (line in Coconut source)
+    if TYPE_CHECKING:  #276 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Unmasked], _coconut.typing.Type[MaskedInterruptible], _coconut.typing.Type[MaskedUninterruptible]], ...]]'  #276 (line in Coconut source)
+    else:  #276 (line in Coconut source)
         _coconut_union_variants = ('Unmasked', 'MaskedInterruptible', 'MaskedUninterruptible')  #276 (line in Coconut source)
 _coconut_union_MaskingState.__name__ = _coconut_union_MaskingState.__qualname__ = _coconut_py_str('MaskingState')  #276 (line in Coconut source)
 class Unmasked(_coconut_union_MaskingState, _coconut.collections.namedtuple("Unmasked", ()), _coconut.union_variant):  #280 (line in Coconut source)
@@ -675,6 +677,7 @@ class MaskedUninterruptible(_coconut_union_MaskingState, _coconut.collections.na
 if TYPE_CHECKING:  #276 (line in Coconut source)
     MaskingState = Unmasked | MaskedInterruptible | MaskedUninterruptible  #276 (line in Coconut source)
 else:  #276 (line in Coconut source)
+    _coconut_union_MaskingState.__union_variants__ = (Unmasked, MaskedInterruptible, MaskedUninterruptible)  #276 (line in Coconut source)
     MaskingState = _coconut_union_MaskingState  #276 (line in Coconut source)
 
 _mask_lock = _threading.Lock()  #285 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1471661a
+# __coconut_hash__ = 0x85759e6c
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../prelude-source/System/Exit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ System.Exit: exiting the program.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -97,7 +97,9 @@ class _coconut_union_ExitCode(_coconut.union_base):  #11 (line in Coconut source
     data ExitCode = ExitSuccess | ExitFailure Int
     """  #14 (line in Coconut source)
     __slots__ = ()  #11 (line in Coconut source)
-    if not TYPE_CHECKING:  #11 (line in Coconut source)
+    if TYPE_CHECKING:  #11 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[ExitSuccess], _coconut.typing.Type[ExitFailure]], ...]]'  #11 (line in Coconut source)
+    else:  #11 (line in Coconut source)
         _coconut_union_variants = ('ExitSuccess', 'ExitFailure')  #11 (line in Coconut source)
 _coconut_union_ExitCode.__name__ = _coconut_union_ExitCode.__qualname__ = _coconut_py_str('ExitCode')  #11 (line in Coconut source)
 class ExitSuccess(_coconut_union_ExitCode, _coconut.collections.namedtuple("ExitSuccess", ()), _coconut.union_variant):  #15 (line in Coconut source)
@@ -144,6 +146,7 @@ class ExitFailure(_coconut_union_ExitCode, _coconut.typing.NamedTuple("ExitFailu
 if TYPE_CHECKING:  #11 (line in Coconut source)
     ExitCode = ExitSuccess | ExitFailure  #11 (line in Coconut source)
 else:  #11 (line in Coconut source)
+    _coconut_union_ExitCode.__union_variants__ = (ExitSuccess, ExitFailure)  #11 (line in Coconut source)
     ExitCode = _coconut_union_ExitCode  #11 (line in Coconut source)
 
 if TYPE_CHECKING:  #19 (line in Coconut source)

@@ -31,17 +31,20 @@ union SCC[A]:
     data CyclicSCC(vertices: T.List[A])
 
     with:
-        def __toList__(self) -> T.List[A] = match self:
-            case AcyclicSCC(v) = [v]
-            case _ = list(self.vertices)  # type: ignore
+        case def __toList__:
+            type(self) -> T.List[A]
+            case(AcyclicSCC(v)) = [v]
+            case(CyclicSCC(vs)) = list(vs)
 
-        def __fmap__[B](self, func: A -> B) -> SCC[B] = match self:
-            case AcyclicSCC(v) = AcyclicSCC(func(v))
-            case _ = CyclicSCC([func(v) for v in self.vertices])  # type: ignore
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> SCC[B]
+            case(AcyclicSCC(v), func) = AcyclicSCC(func(v))
+            case(CyclicSCC(vs), func) = CyclicSCC([func(v) for v in vs])
 
-        def __traverse__(self, func: T.Any) -> T.Any = match self:
-            case AcyclicSCC(v) = fmap(AcyclicSCC, func(v))
-            case _ = fmap(CyclicSCC, traverse(func, list(self.vertices)))  # type: ignore
+        case def __traverse__:
+            type(self, func: A -> T.Any) -> T.Any
+            case(AcyclicSCC(v), func) = fmap(AcyclicSCC, func(v))
+            case(CyclicSCC(vs), func) = fmap(CyclicSCC, traverse(func, list(vs)))
 
 
 def flattenSCC[A](scc: SCC[A]) -> T.List[A]:

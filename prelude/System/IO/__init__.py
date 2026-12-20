@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1d38fdd0
+# __coconut_hash__ = 0x8e85fc0a
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../../prelude-source/System/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ to the current sys.stdin, sys.stdout, and sys.stderr.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -157,7 +157,9 @@ class _coconut_union_IOMode(_coconut.union_base):  #62 (line in Coconut source)
     data IOMode = ReadMode | WriteMode | AppendMode | ReadWriteMode
     """  #65 (line in Coconut source)
     __slots__ = ()  #62 (line in Coconut source)
-    if not TYPE_CHECKING:  #62 (line in Coconut source)
+    if TYPE_CHECKING:  #62 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[ReadMode], _coconut.typing.Type[WriteMode], _coconut.typing.Type[AppendMode], _coconut.typing.Type[ReadWriteMode]], ...]]'  #62 (line in Coconut source)
+    else:  #62 (line in Coconut source)
         _coconut_union_variants = ('ReadMode', 'WriteMode', 'AppendMode', 'ReadWriteMode')  #62 (line in Coconut source)
 _coconut_union_IOMode.__name__ = _coconut_union_IOMode.__qualname__ = _coconut_py_str('IOMode')  #62 (line in Coconut source)
 class ReadMode(_coconut_union_IOMode, _coconut.collections.namedtuple("ReadMode", ()), _coconut.union_variant):  #66 (line in Coconut source)
@@ -241,6 +243,7 @@ class ReadWriteMode(_coconut_union_IOMode, _coconut.collections.namedtuple("Read
 if TYPE_CHECKING:  #62 (line in Coconut source)
     IOMode = ReadMode | WriteMode | AppendMode | ReadWriteMode  #62 (line in Coconut source)
 else:  #62 (line in Coconut source)
+    _coconut_union_IOMode.__union_variants__ = (ReadMode, WriteMode, AppendMode, ReadWriteMode)  #62 (line in Coconut source)
     IOMode = _coconut_union_IOMode  #62 (line in Coconut source)
 
 class _coconut_union_BufferMode(_coconut.union_base):  #72 (line in Coconut source)
@@ -248,7 +251,9 @@ class _coconut_union_BufferMode(_coconut.union_base):  #72 (line in Coconut sour
     data BufferMode = NoBuffering | LineBuffering | BlockBuffering (Maybe Int)
     """  #75 (line in Coconut source)
     __slots__ = ()  #72 (line in Coconut source)
-    if not TYPE_CHECKING:  #72 (line in Coconut source)
+    if TYPE_CHECKING:  #72 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[NoBuffering], _coconut.typing.Type[LineBuffering], _coconut.typing.Type[BlockBuffering]], ...]]'  #72 (line in Coconut source)
+    else:  #72 (line in Coconut source)
         _coconut_union_variants = ('NoBuffering', 'LineBuffering', 'BlockBuffering')  #72 (line in Coconut source)
 _coconut_union_BufferMode.__name__ = _coconut_union_BufferMode.__qualname__ = _coconut_py_str('BufferMode')  #72 (line in Coconut source)
 class NoBuffering(_coconut_union_BufferMode, _coconut.collections.namedtuple("NoBuffering", ()), _coconut.union_variant):  #76 (line in Coconut source)
@@ -314,6 +319,7 @@ class BlockBuffering(_coconut_union_BufferMode, _coconut.typing.NamedTuple("Bloc
 if TYPE_CHECKING:  #72 (line in Coconut source)
     BufferMode = NoBuffering | LineBuffering | BlockBuffering  #72 (line in Coconut source)
 else:  #72 (line in Coconut source)
+    _coconut_union_BufferMode.__union_variants__ = (NoBuffering, LineBuffering, BlockBuffering)  #72 (line in Coconut source)
     BufferMode = _coconut_union_BufferMode  #72 (line in Coconut source)
 
 if TYPE_CHECKING:  #81 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa4a4e19b
+# __coconut_hash__ = 0xb4717d15
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../../prelude-source/Control/Monad/Logic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -40,7 +40,7 @@ however deep it goes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -134,7 +134,9 @@ class _coconut_union_Logic(_coconut.union_base):  #40 (line in Coconut source)
     --  (or toList)
     """  #47 (line in Coconut source)
     __slots__ = ()  #40 (line in Coconut source)
-    if not TYPE_CHECKING:  #40 (line in Coconut source)
+    if TYPE_CHECKING:  #40 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[_Source], _coconut.typing.Type[_Iter], _coconut.typing.Type[_Pure], _coconut.typing.Type[_Empty], _coconut.typing.Type[_Delay], _coconut.typing.Type[_Alt], _coconut.typing.Type[_Interleave], _coconut.typing.Type[_Bind], _coconut.typing.Type[_FairBind]], ...]]'  #40 (line in Coconut source)
+    else:  #40 (line in Coconut source)
         _coconut_union_variants = ('_Source', '_Iter', '_Pure', '_Empty', '_Delay', '_Alt', '_Interleave', '_Bind', '_FairBind')  #40 (line in Coconut source)
 
     @staticmethod  #59 (line in Coconut source)
@@ -371,6 +373,7 @@ class _FairBind(_coconut_union_Logic, _coconut.typing.NamedTuple("_FairBind", [(
 if TYPE_CHECKING:  #40 (line in Coconut source)
     Logic = _Source | _Iter | _Pure | _Empty | _Delay | _Alt | _Interleave | _Bind | _FairBind  #40 (line in Coconut source)
 else:  #40 (line in Coconut source)
+    _coconut_union_Logic.__union_variants__ = (_Source, _Iter, _Pure, _Empty, _Delay, _Alt, _Interleave, _Bind, _FairBind)  #40 (line in Coconut source)
     Logic = _coconut_union_Logic  #40 (line in Coconut source)
 
 _mzero: Logic = _Empty()  #85 (line in Coconut source)
@@ -413,7 +416,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(asLogic)  #98 (line in Coconut 
 
 class _coconut_union__Frame(_coconut.union_base):  #114 (line in Coconut source)
     __slots__ = ()  #114 (line in Coconut source)
-    if not TYPE_CHECKING:  #114 (line in Coconut source)
+    if TYPE_CHECKING:  #114 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[_AltK], _coconut.typing.Type[_InterleaveK], _coconut.typing.Type[_BindK], _coconut.typing.Type[_FairBindK]], ...]]'  #114 (line in Coconut source)
+    else:  #114 (line in Coconut source)
         _coconut_union_variants = ('_AltK', '_InterleaveK', '_BindK', '_FairBindK')  #114 (line in Coconut source)
 _coconut_union__Frame.__name__ = _coconut_union__Frame.__qualname__ = _coconut_py_str('_Frame')  #114 (line in Coconut source)
 class _AltK(_coconut_union__Frame, _coconut.typing.NamedTuple("_AltK", [("right", 'Logic')]), _coconut.union_variant):  #115 (line in Coconut source)
@@ -501,6 +506,7 @@ class _FairBindK(_coconut_union__Frame, _coconut.typing.NamedTuple("_FairBindK",
 if TYPE_CHECKING:  #114 (line in Coconut source)
     _Frame = _AltK | _InterleaveK | _BindK | _FairBindK  #114 (line in Coconut source)
 else:  #114 (line in Coconut source)
+    _coconut_union__Frame.__union_variants__ = (_AltK, _InterleaveK, _BindK, _FairBindK)  #114 (line in Coconut source)
     _Frame = _coconut_union__Frame  #114 (line in Coconut source)
 
 if TYPE_CHECKING:  #121 (line in Coconut source)

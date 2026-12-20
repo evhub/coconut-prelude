@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa2b2ba5c
+# __coconut_hash__ = 0xf8117b27
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../../prelude-source/System/Console/GetOpt.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ usageInfo lays out a help message from the options' descriptions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -115,7 +115,9 @@ class _coconut_union_ArgOrder(_coconut.union_base, _coconut.typing.Generic[_coco
     --  first one, collect them all, or turn each into an option with func
     """  #29 (line in Coconut source)
     __slots__ = ()  #24 (line in Coconut source)
-    if not TYPE_CHECKING:  #24 (line in Coconut source)
+    if TYPE_CHECKING:  #24 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_ArgOrder[_coconut.typing.Any]], ...]]'  #24 (line in Coconut source)
+    else:  #24 (line in Coconut source)
         _coconut_union_variants = ('RequireOrder', 'Permute', 'ReturnInOrder')  #24 (line in Coconut source)
 _coconut_union_ArgOrder.__name__ = _coconut_union_ArgOrder.__qualname__ = _coconut_py_str('ArgOrder')  #24 (line in Coconut source)
 class RequireOrder(_coconut_union_ArgOrder[_coconut_typevar_A_0], _coconut.collections.namedtuple("RequireOrder", ()), _coconut.union_variant):  #30 (line in Coconut source)
@@ -192,6 +194,7 @@ class ReturnInOrder(_coconut_union_ArgOrder[_coconut_typevar_A_0], _coconut_data
 if TYPE_CHECKING:  #24 (line in Coconut source)
     ArgOrder = _coconut.typing.Union[RequireOrder[_coconut_typevar_A_0], Permute[_coconut_typevar_A_0], ReturnInOrder[_coconut_typevar_A_0]]  #24 (line in Coconut source)
 else:  #24 (line in Coconut source)
+    _coconut_union_ArgOrder.__union_variants__ = (RequireOrder, Permute, ReturnInOrder)  #24 (line in Coconut source)
     ArgOrder = _coconut_union_ArgOrder  #24 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #35 (line in Coconut source)
@@ -201,7 +204,9 @@ class _coconut_union_ArgDescr(_coconut.union_base, _coconut.typing.Generic[_coco
     -- whether an option takes an argument (named name in usageInfo)
     """  #39 (line in Coconut source)
     __slots__ = ()  #35 (line in Coconut source)
-    if not TYPE_CHECKING:  #35 (line in Coconut source)
+    if TYPE_CHECKING:  #35 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_ArgDescr[_coconut.typing.Any]], ...]]'  #35 (line in Coconut source)
+    else:  #35 (line in Coconut source)
         _coconut_union_variants = ('NoArg', 'ReqArg', 'OptArg')  #35 (line in Coconut source)
 _coconut_union_ArgDescr.__name__ = _coconut_union_ArgDescr.__qualname__ = _coconut_py_str('ArgDescr')  #35 (line in Coconut source)
 if TYPE_CHECKING:  #40 (line in Coconut source)
@@ -308,6 +313,7 @@ class OptArg(_coconut_union_ArgDescr[_coconut_typevar_A_1], _coconut_data_fields
 if TYPE_CHECKING:  #35 (line in Coconut source)
     ArgDescr = _coconut.typing.Union[NoArg[_coconut_typevar_A_1], ReqArg[_coconut_typevar_A_1], OptArg[_coconut_typevar_A_1]]  #35 (line in Coconut source)
 else:  #35 (line in Coconut source)
+    _coconut_union_ArgDescr.__union_variants__ = (NoArg, ReqArg, OptArg)  #35 (line in Coconut source)
     ArgDescr = _coconut_union_ArgDescr  #35 (line in Coconut source)
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #45 (line in Coconut source)
@@ -368,7 +374,9 @@ else:  #53 (line in Coconut source)
 class _coconut_union__OptKind(_coconut.union_base):  #56 (line in Coconut source)
     """What one command-line argument turned out to be."""  #57 (line in Coconut source)
     __slots__ = ()  #56 (line in Coconut source)
-    if not TYPE_CHECKING:  #56 (line in Coconut source)
+    if TYPE_CHECKING:  #56 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[_Opt], _coconut.typing.Type[_UnreqOpt], _coconut.typing.Type[_NonOpt], _coconut.typing.Type[_EndOfOpts], _coconut.typing.Type[_OptErr]], ...]]'  #56 (line in Coconut source)
+    else:  #56 (line in Coconut source)
         _coconut_union_variants = ('_Opt', '_UnreqOpt', '_NonOpt', '_EndOfOpts', '_OptErr')  #56 (line in Coconut source)
 _coconut_union__OptKind.__name__ = _coconut_union__OptKind.__qualname__ = _coconut_py_str('_OptKind')  #56 (line in Coconut source)
 class _Opt(_coconut_union__OptKind, _coconut.typing.NamedTuple("_Opt", [("value", 'T.Any')]), _coconut.union_variant):  #58 (line in Coconut source)
@@ -478,6 +486,7 @@ class _OptErr(_coconut_union__OptKind, _coconut.typing.NamedTuple("_OptErr", [("
 if TYPE_CHECKING:  #56 (line in Coconut source)
     _OptKind = _Opt | _UnreqOpt | _NonOpt | _EndOfOpts | _OptErr  #56 (line in Coconut source)
 else:  #56 (line in Coconut source)
+    _coconut_union__OptKind.__union_variants__ = (_Opt, _UnreqOpt, _NonOpt, _EndOfOpts, _OptErr)  #56 (line in Coconut source)
     _OptKind = _coconut_union__OptKind  #56 (line in Coconut source)
 
 @_coconut_tco  #68 (line in Coconut source)

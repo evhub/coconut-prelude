@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x839955d4
+# __coconut_hash__ = 0x1d043f4
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../../prelude-source/Text/Read/Lex.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Haskell tokens.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -101,7 +101,9 @@ class _coconut_union_Lexeme(_coconut.union_base):  #14 (line in Coconut source)
     --  symbol, a number (holding an int or a float), or the end of input
     """  #21 (line in Coconut source)
     __slots__ = ()  #14 (line in Coconut source)
-    if not TYPE_CHECKING:  #14 (line in Coconut source)
+    if TYPE_CHECKING:  #14 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Char], _coconut.typing.Type[String], _coconut.typing.Type[Punc], _coconut.typing.Type[Ident], _coconut.typing.Type[Symbol], _coconut.typing.Type[Number], _coconut.typing.Type[EOF]], ...]]'  #14 (line in Coconut source)
+    else:  #14 (line in Coconut source)
         _coconut_union_variants = ('Char', 'String', 'Punc', 'Ident', 'Symbol', 'Number', 'EOF')  #14 (line in Coconut source)
 _coconut_union_Lexeme.__name__ = _coconut_union_Lexeme.__qualname__ = _coconut_py_str('Lexeme')  #14 (line in Coconut source)
 class Char(_coconut_union_Lexeme, _coconut.typing.NamedTuple("Char", [("c", 'str')]), _coconut.union_variant):  #22 (line in Coconut source)
@@ -248,6 +250,7 @@ class EOF(_coconut_union_Lexeme, _coconut.collections.namedtuple("EOF", ()), _co
 if TYPE_CHECKING:  #14 (line in Coconut source)
     Lexeme = Char | String | Punc | Ident | Symbol | Number | EOF  #14 (line in Coconut source)
 else:  #14 (line in Coconut source)
+    _coconut_union_Lexeme.__union_variants__ = (Char, String, Punc, Ident, Symbol, Number, EOF)  #14 (line in Coconut source)
     Lexeme = _coconut_union_Lexeme  #14 (line in Coconut source)
 
 _punctuation = frozenset(",;()[]{}`")  #31 (line in Coconut source)

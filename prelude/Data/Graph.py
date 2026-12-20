@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2fa6e48
+# __coconut_hash__ = 0x655976ce
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../prelude-source/Data/Graph.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ A Graph is an Array from vertices (ints) to lists of their successors.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -124,7 +124,7 @@ Table = Array  #21 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #24 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #38 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #39 (line in Coconut source)
 class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #24 (line in Coconut source)
     """
     data SCC vertex = AcyclicSCC vertex | CyclicSCC [vertex]
@@ -132,203 +132,525 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
     --  a list of mutually reachable vertices
     """  #29 (line in Coconut source)
     __slots__ = ()  #24 (line in Coconut source)
-    if not TYPE_CHECKING:  #24 (line in Coconut source)
+    if TYPE_CHECKING:  #24 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_SCC[_coconut.typing.Any]], ...]]'  #24 (line in Coconut source)
+    else:  #24 (line in Coconut source)
         _coconut_union_variants = ('AcyclicSCC', 'CyclicSCC')  #24 (line in Coconut source)
 
-    def __toList__(self: SCC[_coconut_typevar_A_0]) -> T.List[_coconut_typevar_A_0]:  # pyright: ignore[reportGeneralTypeIssues]  #34 (line in Coconut source)
-        _coconut_case_match_to_0 = self  #34 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #35 (line in Coconut source)
-        if TYPE_CHECKING:  #35 (line in Coconut source)
-            v = _coconut_sentinel  #35 (line in Coconut source)
-        _coconut_match_temp_0 = AcyclicSCC  #35 (line in Coconut source)
-        _coconut_match_temp_1 = _coconut.getattr(_coconut_match_temp_0, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_0)  #35 (line in Coconut source)
-        _coconut_case_match_check_0 = True  #35 (line in Coconut source)
-        if _coconut_case_match_check_0:  #35 (line in Coconut source)
-            _coconut_case_match_check_0 = False  #35 (line in Coconut source)
-            if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #35 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_sentinel  #35 (line in Coconut source)
-                if (_coconut_match_temp_1) and (_coconut.isinstance(_coconut_case_match_to_0, AcyclicSCC)):  #35 (line in Coconut source)
-                    if TYPE_CHECKING:  #35 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_case_match_to_0  #35 (line in Coconut source)
-                    else:  #35 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_tuple_getitem(_coconut_case_match_to_0, _coconut_all_fields)  #35 (line in Coconut source)
-                    if _coconut.len(_coconut_match_temp_2) >= 1:  #35 (line in Coconut source)
-                        _coconut_match_set_name_v = _coconut_match_temp_2[0]  #35 (line in Coconut source)
-                        _coconut_match_temp_3 = (_coconut.len(_coconut_match_temp_2) <= 1 if _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_2) <= _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {}) and _coconut_match_temp_2[i] == _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__"))))) if _coconut.hasattr(_coconut_case_match_to_0, "__match_args__") else _coconut.len(_coconut_match_temp_2) == 1  #35 (line in Coconut source)
-                        if _coconut_match_temp_3:  #35 (line in Coconut source)
-                            _coconut_case_match_check_0 = True  #35 (line in Coconut source)
-                if _coconut_case_match_check_0:  #35 (line in Coconut source)
-                    if _coconut_match_set_name_v is not _coconut_sentinel:  #35 (line in Coconut source)
-                        v = _coconut_match_set_name_v  #35 (line in Coconut source)
+    if TYPE_CHECKING:  #34 (line in Coconut source)
+        def __toList__(self: SCC[_coconut_typevar_A_0]) -> T.List[_coconut_typevar_A_0]:  # pyright: ignore[reportGeneralTypeIssues]  #34 (line in Coconut source)
 
-            if not _coconut_case_match_check_0:  #35 (line in Coconut source)
-                if (not _coconut_match_temp_1) and (_coconut.isinstance(_coconut_case_match_to_0, AcyclicSCC)):  #35 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_self_match(AcyclicSCC, _coconut_case_match_to_0)  # type: _coconut.bool  #35 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #35 (line in Coconut source)
-                if _coconut_case_match_check_0:  #35 (line in Coconut source)
-                    _coconut_case_match_check_0 = False  #35 (line in Coconut source)
-                    if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #35 (line in Coconut source)
-                        _coconut_match_set_name_v = _coconut_sentinel  #35 (line in Coconut source)
-                        if _coconut_match_temp_4:  #35 (line in Coconut source)
-                            _coconut_match_set_name_v = _coconut_case_match_to_0  #35 (line in Coconut source)
-                            _coconut_case_match_check_0 = True  #35 (line in Coconut source)
-                        if _coconut_case_match_check_0:  #35 (line in Coconut source)
-                            if _coconut_match_set_name_v is not _coconut_sentinel:  #35 (line in Coconut source)
-                                v = _coconut_match_set_name_v  #35 (line in Coconut source)
+            return _coconut.typing.cast(_coconut.typing.Any, ...)  #34 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0(self: SCC[_coconut_typevar_A_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #34 (line in Coconut source)
+            if _coconut.isinstance(self, AcyclicSCC):  #34 (line in Coconut source)
+                pass  #34 (line in Coconut source)
+            elif _coconut.isinstance(self, CyclicSCC):  #34 (line in Coconut source)
+                pass  #34 (line in Coconut source)
+            else:  #34 (line in Coconut source)
+                _coconut.match_must_be_total(self)  #34 (line in Coconut source)
 
-                    if not _coconut_case_match_check_0:  #35 (line in Coconut source)
-                        _coconut_match_set_name_v = _coconut_sentinel  #35 (line in Coconut source)
-                        if not _coconut_match_temp_4:  #35 (line in Coconut source)
-                            _coconut_match_temp_5 = _coconut.getattr(AcyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #35 (line in Coconut source)
-                            if not _coconut.isinstance(_coconut_match_temp_5, _coconut.tuple):  #35 (line in Coconut source)
-                                raise _coconut.TypeError("AcyclicSCC.__match_args__ must be a tuple")  #35 (line in Coconut source)
-                            if _coconut.len(_coconut_match_temp_5) < 1:  #35 (line in Coconut source)
-                                raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'AcyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_5),))  #35 (line in Coconut source)
-                            _coconut_match_temp_6 = _coconut.getattr(_coconut_case_match_to_0, _coconut_match_temp_5[0], _coconut_sentinel)  #35 (line in Coconut source)
-                            if _coconut_match_temp_6 is not _coconut_sentinel:  #35 (line in Coconut source)
-                                _coconut_match_set_name_v = _coconut_match_temp_6  #35 (line in Coconut source)
-                                _coconut_case_match_check_0 = True  #35 (line in Coconut source)
-                        if _coconut_case_match_check_0:  #35 (line in Coconut source)
-                            if _coconut_match_set_name_v is not _coconut_sentinel:  #35 (line in Coconut source)
-                                v = _coconut_match_set_name_v  #35 (line in Coconut source)
+    else:  #34 (line in Coconut source)
+        @_coconut_mark_as_match  #34 (line in Coconut source)
+        def __toList__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #34 (line in Coconut source)
 
+            _coconut_match_check_0 = False  # type: _coconut.bool  #34 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error()  #34 (line in Coconut source)
+            if _coconut_match_first_arg is not _coconut_sentinel:  #34 (line in Coconut source)
+                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #34 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #34 (line in Coconut source)
+            if not _coconut_match_check_0:  #36 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #36 (line in Coconut source)
+                if TYPE_CHECKING:  #36 (line in Coconut source)
+                    v = _coconut_sentinel  #36 (line in Coconut source)
+                if _coconut.len(_coconut_match_args) == 1:  #36 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0]  #36 (line in Coconut source)
+                    _coconut_match_temp_1 = AcyclicSCC  #36 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut.getattr(_coconut_match_temp_1, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_1)  #36 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #36 (line in Coconut source)
+                        _coconut_match_check_0 = True  #36 (line in Coconut source)
+                if _coconut_match_check_0:  #36 (line in Coconut source)
+                    _coconut_match_check_0 = False  #36 (line in Coconut source)
+                    if not _coconut_match_check_0 and not TYPE_CHECKING:  #36 (line in Coconut source)
+                        _coconut_match_set_name_v = _coconut_sentinel  #36 (line in Coconut source)
+                        if (_coconut_match_temp_2) and (_coconut.isinstance(_coconut_match_temp_0, AcyclicSCC)):  #36 (line in Coconut source)
+                            if TYPE_CHECKING:  #36 (line in Coconut source)
+                                _coconut_match_temp_3 = _coconut_match_temp_0  #36 (line in Coconut source)
+                            else:  #36 (line in Coconut source)
+                                _coconut_match_temp_3 = _coconut_tuple_getitem(_coconut_match_temp_0, _coconut_all_fields)  #36 (line in Coconut source)
+                            if _coconut.len(_coconut_match_temp_3) >= 1:  #36 (line in Coconut source)
+                                _coconut_match_set_name_v = _coconut_match_temp_3[0]  #36 (line in Coconut source)
+                                _coconut_match_temp_4 = (_coconut.len(_coconut_match_temp_3) <= 1 if _coconut.len(_coconut.getattr(_coconut_match_temp_0, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_3) <= _coconut.len(_coconut.getattr(_coconut_match_temp_0, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_match_temp_0, "_coconut_data_defaults", {}) and _coconut_match_temp_3[i] == _coconut.getattr(_coconut_match_temp_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_match_temp_0, "__match_args__"))))) if _coconut.hasattr(_coconut_match_temp_0, "__match_args__") else _coconut.len(_coconut_match_temp_3) == 1  #36 (line in Coconut source)
+                                if _coconut_match_temp_4:  #36 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #36 (line in Coconut source)
+                        if _coconut_match_check_0:  #36 (line in Coconut source)
+                            if _coconut_match_set_name_v is not _coconut_sentinel:  #36 (line in Coconut source)
+                                v = _coconut_match_set_name_v  #36 (line in Coconut source)
 
+                    if not _coconut_match_check_0:  #36 (line in Coconut source)
+                        if (not _coconut_match_temp_2) and (_coconut.isinstance(_coconut_match_temp_0, AcyclicSCC)):  #36 (line in Coconut source)
+                            _coconut_match_temp_5 = _coconut_self_match(AcyclicSCC, _coconut_match_temp_0)  # type: _coconut.bool  #36 (line in Coconut source)
+                            _coconut_match_check_0 = True  #36 (line in Coconut source)
+                        if _coconut_match_check_0:  #36 (line in Coconut source)
+                            _coconut_match_check_0 = False  #36 (line in Coconut source)
+                            if not _coconut_match_check_0 and not TYPE_CHECKING:  #36 (line in Coconut source)
+                                _coconut_match_set_name_v = _coconut_sentinel  #36 (line in Coconut source)
+                                if _coconut_match_temp_5:  #36 (line in Coconut source)
+                                    _coconut_match_set_name_v = _coconut_match_temp_0  #36 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #36 (line in Coconut source)
+                                if _coconut_match_check_0:  #36 (line in Coconut source)
+                                    if _coconut_match_set_name_v is not _coconut_sentinel:  #36 (line in Coconut source)
+                                        v = _coconut_match_set_name_v  #36 (line in Coconut source)
 
-
-        if _coconut_case_match_check_0 is True:  #35 (line in Coconut source)
-            return [v,]  #35 (line in Coconut source)
-        return list(self.vertices)  # type: ignore  #36 (line in Coconut source)
-
-
-    @_coconut_tco  #38 (line in Coconut source)
-    def __fmap__(self: SCC[_coconut_typevar_A_0], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> SCC[_coconut_typevar_B_0]:  # pyright: ignore[reportGeneralTypeIssues]  #38 (line in Coconut source)
-        _coconut_case_match_to_1 = self  #38 (line in Coconut source)
-        _coconut_case_match_check_1 = False  # type: _coconut.bool  #39 (line in Coconut source)
-        if TYPE_CHECKING:  #39 (line in Coconut source)
-            v = _coconut_sentinel  #39 (line in Coconut source)
-        _coconut_match_temp_7 = AcyclicSCC  #39 (line in Coconut source)
-        _coconut_match_temp_8 = _coconut.getattr(_coconut_match_temp_7, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_7)  #39 (line in Coconut source)
-        _coconut_case_match_check_1 = True  #39 (line in Coconut source)
-        if _coconut_case_match_check_1:  #39 (line in Coconut source)
-            _coconut_case_match_check_1 = False  #39 (line in Coconut source)
-            if not _coconut_case_match_check_1 and not TYPE_CHECKING:  #39 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_sentinel  #39 (line in Coconut source)
-                if (_coconut_match_temp_8) and (_coconut.isinstance(_coconut_case_match_to_1, AcyclicSCC)):  #39 (line in Coconut source)
-                    if TYPE_CHECKING:  #39 (line in Coconut source)
-                        _coconut_match_temp_9 = _coconut_case_match_to_1  #39 (line in Coconut source)
-                    else:  #39 (line in Coconut source)
-                        _coconut_match_temp_9 = _coconut_tuple_getitem(_coconut_case_match_to_1, _coconut_all_fields)  #39 (line in Coconut source)
-                    if _coconut.len(_coconut_match_temp_9) >= 1:  #39 (line in Coconut source)
-                        _coconut_match_set_name_v = _coconut_match_temp_9[0]  #39 (line in Coconut source)
-                        _coconut_match_temp_10 = (_coconut.len(_coconut_match_temp_9) <= 1 if _coconut.len(_coconut.getattr(_coconut_case_match_to_1, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_9) <= _coconut.len(_coconut.getattr(_coconut_case_match_to_1, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_1, "_coconut_data_defaults", {}) and _coconut_match_temp_9[i] == _coconut.getattr(_coconut_case_match_to_1, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_case_match_to_1, "__match_args__"))))) if _coconut.hasattr(_coconut_case_match_to_1, "__match_args__") else _coconut.len(_coconut_match_temp_9) == 1  #39 (line in Coconut source)
-                        if _coconut_match_temp_10:  #39 (line in Coconut source)
-                            _coconut_case_match_check_1 = True  #39 (line in Coconut source)
-                if _coconut_case_match_check_1:  #39 (line in Coconut source)
-                    if _coconut_match_set_name_v is not _coconut_sentinel:  #39 (line in Coconut source)
-                        v = _coconut_match_set_name_v  #39 (line in Coconut source)
-
-            if not _coconut_case_match_check_1:  #39 (line in Coconut source)
-                if (not _coconut_match_temp_8) and (_coconut.isinstance(_coconut_case_match_to_1, AcyclicSCC)):  #39 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_self_match(AcyclicSCC, _coconut_case_match_to_1)  # type: _coconut.bool  #39 (line in Coconut source)
-                    _coconut_case_match_check_1 = True  #39 (line in Coconut source)
-                if _coconut_case_match_check_1:  #39 (line in Coconut source)
-                    _coconut_case_match_check_1 = False  #39 (line in Coconut source)
-                    if not _coconut_case_match_check_1 and not TYPE_CHECKING:  #39 (line in Coconut source)
-                        _coconut_match_set_name_v = _coconut_sentinel  #39 (line in Coconut source)
-                        if _coconut_match_temp_11:  #39 (line in Coconut source)
-                            _coconut_match_set_name_v = _coconut_case_match_to_1  #39 (line in Coconut source)
-                            _coconut_case_match_check_1 = True  #39 (line in Coconut source)
-                        if _coconut_case_match_check_1:  #39 (line in Coconut source)
-                            if _coconut_match_set_name_v is not _coconut_sentinel:  #39 (line in Coconut source)
-                                v = _coconut_match_set_name_v  #39 (line in Coconut source)
-
-                    if not _coconut_case_match_check_1:  #39 (line in Coconut source)
-                        _coconut_match_set_name_v = _coconut_sentinel  #39 (line in Coconut source)
-                        if not _coconut_match_temp_11:  #39 (line in Coconut source)
-                            _coconut_match_temp_12 = _coconut.getattr(AcyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #39 (line in Coconut source)
-                            if not _coconut.isinstance(_coconut_match_temp_12, _coconut.tuple):  #39 (line in Coconut source)
-                                raise _coconut.TypeError("AcyclicSCC.__match_args__ must be a tuple")  #39 (line in Coconut source)
-                            if _coconut.len(_coconut_match_temp_12) < 1:  #39 (line in Coconut source)
-                                raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'AcyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_12),))  #39 (line in Coconut source)
-                            _coconut_match_temp_13 = _coconut.getattr(_coconut_case_match_to_1, _coconut_match_temp_12[0], _coconut_sentinel)  #39 (line in Coconut source)
-                            if _coconut_match_temp_13 is not _coconut_sentinel:  #39 (line in Coconut source)
-                                _coconut_match_set_name_v = _coconut_match_temp_13  #39 (line in Coconut source)
-                                _coconut_case_match_check_1 = True  #39 (line in Coconut source)
-                        if _coconut_case_match_check_1:  #39 (line in Coconut source)
-                            if _coconut_match_set_name_v is not _coconut_sentinel:  #39 (line in Coconut source)
-                                v = _coconut_match_set_name_v  #39 (line in Coconut source)
+                            if not _coconut_match_check_0:  #36 (line in Coconut source)
+                                _coconut_match_set_name_v = _coconut_sentinel  #36 (line in Coconut source)
+                                if not _coconut_match_temp_5:  #36 (line in Coconut source)
+                                    _coconut_match_temp_6 = _coconut.getattr(AcyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #36 (line in Coconut source)
+                                    if not _coconut.isinstance(_coconut_match_temp_6, _coconut.tuple):  #36 (line in Coconut source)
+                                        raise _coconut.TypeError("AcyclicSCC.__match_args__ must be a tuple")  #36 (line in Coconut source)
+                                    if _coconut.len(_coconut_match_temp_6) < 1:  #36 (line in Coconut source)
+                                        raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'AcyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_6),))  #36 (line in Coconut source)
+                                    _coconut_match_temp_7 = _coconut.getattr(_coconut_match_temp_0, _coconut_match_temp_6[0], _coconut_sentinel)  #36 (line in Coconut source)
+                                    if _coconut_match_temp_7 is not _coconut_sentinel:  #36 (line in Coconut source)
+                                        _coconut_match_set_name_v = _coconut_match_temp_7  #36 (line in Coconut source)
+                                        _coconut_match_check_0 = True  #36 (line in Coconut source)
+                                if _coconut_match_check_0:  #36 (line in Coconut source)
+                                    if _coconut_match_set_name_v is not _coconut_sentinel:  #36 (line in Coconut source)
+                                        v = _coconut_match_set_name_v  #36 (line in Coconut source)
 
 
 
 
-        if _coconut_case_match_check_1 is True:  #39 (line in Coconut source)
-            return _coconut_tail_call(AcyclicSCC, func(v))  #39 (line in Coconut source)
-        return _coconut_tail_call(CyclicSCC, [func(v) for v in self.vertices])  # type: ignore  #40 (line in Coconut source)
+
+                if _coconut_match_check_0:  #36 (line in Coconut source)
+
+                        return [v,]  #36 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #37 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #37 (line in Coconut source)
+                if TYPE_CHECKING:  #37 (line in Coconut source)
+                    vs = _coconut_sentinel  #37 (line in Coconut source)
+                if _coconut.len(_coconut_match_args) == 1:  #37 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_args[0]  #37 (line in Coconut source)
+                    _coconut_match_temp_9 = CyclicSCC  #37 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut.getattr(_coconut_match_temp_9, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_9)  #37 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #37 (line in Coconut source)
+                        _coconut_match_check_0 = True  #37 (line in Coconut source)
+                if _coconut_match_check_0:  #37 (line in Coconut source)
+                    _coconut_match_check_0 = False  #37 (line in Coconut source)
+                    if not _coconut_match_check_0 and not TYPE_CHECKING:  #37 (line in Coconut source)
+                        _coconut_match_set_name_vs = _coconut_sentinel  #37 (line in Coconut source)
+                        if (_coconut_match_temp_10) and (_coconut.isinstance(_coconut_match_temp_8, CyclicSCC)):  #37 (line in Coconut source)
+                            if TYPE_CHECKING:  #37 (line in Coconut source)
+                                _coconut_match_temp_11 = _coconut_match_temp_8  #37 (line in Coconut source)
+                            else:  #37 (line in Coconut source)
+                                _coconut_match_temp_11 = _coconut_tuple_getitem(_coconut_match_temp_8, _coconut_all_fields)  #37 (line in Coconut source)
+                            if _coconut.len(_coconut_match_temp_11) >= 1:  #37 (line in Coconut source)
+                                _coconut_match_set_name_vs = _coconut_match_temp_11[0]  #37 (line in Coconut source)
+                                _coconut_match_temp_12 = (_coconut.len(_coconut_match_temp_11) <= 1 if _coconut.len(_coconut.getattr(_coconut_match_temp_8, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_11) <= _coconut.len(_coconut.getattr(_coconut_match_temp_8, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_match_temp_8, "_coconut_data_defaults", {}) and _coconut_match_temp_11[i] == _coconut.getattr(_coconut_match_temp_8, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_match_temp_8, "__match_args__"))))) if _coconut.hasattr(_coconut_match_temp_8, "__match_args__") else _coconut.len(_coconut_match_temp_11) == 1  #37 (line in Coconut source)
+                                if _coconut_match_temp_12:  #37 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #37 (line in Coconut source)
+                        if _coconut_match_check_0:  #37 (line in Coconut source)
+                            if _coconut_match_set_name_vs is not _coconut_sentinel:  #37 (line in Coconut source)
+                                vs = _coconut_match_set_name_vs  #37 (line in Coconut source)
+
+                    if not _coconut_match_check_0:  #37 (line in Coconut source)
+                        if (not _coconut_match_temp_10) and (_coconut.isinstance(_coconut_match_temp_8, CyclicSCC)):  #37 (line in Coconut source)
+                            _coconut_match_temp_13 = _coconut_self_match(CyclicSCC, _coconut_match_temp_8)  # type: _coconut.bool  #37 (line in Coconut source)
+                            _coconut_match_check_0 = True  #37 (line in Coconut source)
+                        if _coconut_match_check_0:  #37 (line in Coconut source)
+                            _coconut_match_check_0 = False  #37 (line in Coconut source)
+                            if not _coconut_match_check_0 and not TYPE_CHECKING:  #37 (line in Coconut source)
+                                _coconut_match_set_name_vs = _coconut_sentinel  #37 (line in Coconut source)
+                                if _coconut_match_temp_13:  #37 (line in Coconut source)
+                                    _coconut_match_set_name_vs = _coconut_match_temp_8  #37 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #37 (line in Coconut source)
+                                if _coconut_match_check_0:  #37 (line in Coconut source)
+                                    if _coconut_match_set_name_vs is not _coconut_sentinel:  #37 (line in Coconut source)
+                                        vs = _coconut_match_set_name_vs  #37 (line in Coconut source)
+
+                            if not _coconut_match_check_0:  #37 (line in Coconut source)
+                                _coconut_match_set_name_vs = _coconut_sentinel  #37 (line in Coconut source)
+                                if not _coconut_match_temp_13:  #37 (line in Coconut source)
+                                    _coconut_match_temp_14 = _coconut.getattr(CyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #37 (line in Coconut source)
+                                    if not _coconut.isinstance(_coconut_match_temp_14, _coconut.tuple):  #37 (line in Coconut source)
+                                        raise _coconut.TypeError("CyclicSCC.__match_args__ must be a tuple")  #37 (line in Coconut source)
+                                    if _coconut.len(_coconut_match_temp_14) < 1:  #37 (line in Coconut source)
+                                        raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'CyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_14),))  #37 (line in Coconut source)
+                                    _coconut_match_temp_15 = _coconut.getattr(_coconut_match_temp_8, _coconut_match_temp_14[0], _coconut_sentinel)  #37 (line in Coconut source)
+                                    if _coconut_match_temp_15 is not _coconut_sentinel:  #37 (line in Coconut source)
+                                        _coconut_match_set_name_vs = _coconut_match_temp_15  #37 (line in Coconut source)
+                                        _coconut_match_check_0 = True  #37 (line in Coconut source)
+                                if _coconut_match_check_0:  #37 (line in Coconut source)
+                                    if _coconut_match_set_name_vs is not _coconut_sentinel:  #37 (line in Coconut source)
+                                        vs = _coconut_match_set_name_vs  #37 (line in Coconut source)
 
 
-    def __traverse__(self: SCC[_coconut_typevar_A_0], func: T.Any) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #42 (line in Coconut source)
-        _coconut_case_match_to_2 = self  #42 (line in Coconut source)
-        _coconut_case_match_check_2 = False  # type: _coconut.bool  #43 (line in Coconut source)
-        if TYPE_CHECKING:  #43 (line in Coconut source)
-            v = _coconut_sentinel  #43 (line in Coconut source)
-        _coconut_match_temp_14 = AcyclicSCC  #43 (line in Coconut source)
-        _coconut_match_temp_15 = _coconut.getattr(_coconut_match_temp_14, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_14)  #43 (line in Coconut source)
-        _coconut_case_match_check_2 = True  #43 (line in Coconut source)
-        if _coconut_case_match_check_2:  #43 (line in Coconut source)
-            _coconut_case_match_check_2 = False  #43 (line in Coconut source)
-            if not _coconut_case_match_check_2 and not TYPE_CHECKING:  #43 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_sentinel  #43 (line in Coconut source)
-                if (_coconut_match_temp_15) and (_coconut.isinstance(_coconut_case_match_to_2, AcyclicSCC)):  #43 (line in Coconut source)
-                    if TYPE_CHECKING:  #43 (line in Coconut source)
-                        _coconut_match_temp_16 = _coconut_case_match_to_2  #43 (line in Coconut source)
-                    else:  #43 (line in Coconut source)
-                        _coconut_match_temp_16 = _coconut_tuple_getitem(_coconut_case_match_to_2, _coconut_all_fields)  #43 (line in Coconut source)
-                    if _coconut.len(_coconut_match_temp_16) >= 1:  #43 (line in Coconut source)
-                        _coconut_match_set_name_v = _coconut_match_temp_16[0]  #43 (line in Coconut source)
-                        _coconut_match_temp_17 = (_coconut.len(_coconut_match_temp_16) <= 1 if _coconut.len(_coconut.getattr(_coconut_case_match_to_2, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_16) <= _coconut.len(_coconut.getattr(_coconut_case_match_to_2, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_2, "_coconut_data_defaults", {}) and _coconut_match_temp_16[i] == _coconut.getattr(_coconut_case_match_to_2, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_case_match_to_2, "__match_args__"))))) if _coconut.hasattr(_coconut_case_match_to_2, "__match_args__") else _coconut.len(_coconut_match_temp_16) == 1  #43 (line in Coconut source)
-                        if _coconut_match_temp_17:  #43 (line in Coconut source)
-                            _coconut_case_match_check_2 = True  #43 (line in Coconut source)
-                if _coconut_case_match_check_2:  #43 (line in Coconut source)
-                    if _coconut_match_set_name_v is not _coconut_sentinel:  #43 (line in Coconut source)
-                        v = _coconut_match_set_name_v  #43 (line in Coconut source)
 
-            if not _coconut_case_match_check_2:  #43 (line in Coconut source)
-                if (not _coconut_match_temp_15) and (_coconut.isinstance(_coconut_case_match_to_2, AcyclicSCC)):  #43 (line in Coconut source)
-                    _coconut_match_temp_18 = _coconut_self_match(AcyclicSCC, _coconut_case_match_to_2)  # type: _coconut.bool  #43 (line in Coconut source)
-                    _coconut_case_match_check_2 = True  #43 (line in Coconut source)
-                if _coconut_case_match_check_2:  #43 (line in Coconut source)
-                    _coconut_case_match_check_2 = False  #43 (line in Coconut source)
-                    if not _coconut_case_match_check_2 and not TYPE_CHECKING:  #43 (line in Coconut source)
-                        _coconut_match_set_name_v = _coconut_sentinel  #43 (line in Coconut source)
-                        if _coconut_match_temp_18:  #43 (line in Coconut source)
-                            _coconut_match_set_name_v = _coconut_case_match_to_2  #43 (line in Coconut source)
-                            _coconut_case_match_check_2 = True  #43 (line in Coconut source)
-                        if _coconut_case_match_check_2:  #43 (line in Coconut source)
-                            if _coconut_match_set_name_v is not _coconut_sentinel:  #43 (line in Coconut source)
-                                v = _coconut_match_set_name_v  #43 (line in Coconut source)
 
-                    if not _coconut_case_match_check_2:  #43 (line in Coconut source)
-                        _coconut_match_set_name_v = _coconut_sentinel  #43 (line in Coconut source)
-                        if not _coconut_match_temp_18:  #43 (line in Coconut source)
-                            _coconut_match_temp_19 = _coconut.getattr(AcyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #43 (line in Coconut source)
-                            if not _coconut.isinstance(_coconut_match_temp_19, _coconut.tuple):  #43 (line in Coconut source)
-                                raise _coconut.TypeError("AcyclicSCC.__match_args__ must be a tuple")  #43 (line in Coconut source)
-                            if _coconut.len(_coconut_match_temp_19) < 1:  #43 (line in Coconut source)
-                                raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'AcyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_19),))  #43 (line in Coconut source)
-                            _coconut_match_temp_20 = _coconut.getattr(_coconut_case_match_to_2, _coconut_match_temp_19[0], _coconut_sentinel)  #43 (line in Coconut source)
-                            if _coconut_match_temp_20 is not _coconut_sentinel:  #43 (line in Coconut source)
-                                _coconut_match_set_name_v = _coconut_match_temp_20  #43 (line in Coconut source)
-                                _coconut_case_match_check_2 = True  #43 (line in Coconut source)
-                        if _coconut_case_match_check_2:  #43 (line in Coconut source)
-                            if _coconut_match_set_name_v is not _coconut_sentinel:  #43 (line in Coconut source)
-                                v = _coconut_match_set_name_v  #43 (line in Coconut source)
+
+                if _coconut_match_check_0:  #37 (line in Coconut source)
+
+                        return list(vs)  #37 (line in Coconut source)
+
+
+            if _coconut_match_check_0 is False:  #34 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __toList__:', _coconut_match_args)  #34 (line in Coconut source)
 
 
 
 
-        if _coconut_case_match_check_2 is True:  #43 (line in Coconut source)
-            return fmap(AcyclicSCC, func(v))  #43 (line in Coconut source)
-        return fmap(CyclicSCC, traverse(func, list(self.vertices)))  # type: ignore  #44 (line in Coconut source)
+    if TYPE_CHECKING:  #39 (line in Coconut source)
+        @_coconut_tco  #39 (line in Coconut source)
+        def __fmap__(self: SCC[_coconut_typevar_A_0], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> SCC[_coconut_typevar_B_0]:  # pyright: ignore[reportGeneralTypeIssues]  #39 (line in Coconut source)
+
+            return _coconut.typing.cast(_coconut.typing.Any, ...)  #39 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1(self: SCC[_coconut_typevar_A_0], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #39 (line in Coconut source)
+            if _coconut.isinstance(self, AcyclicSCC):  #39 (line in Coconut source)
+                pass  #39 (line in Coconut source)
+            elif _coconut.isinstance(self, CyclicSCC):  #39 (line in Coconut source)
+                pass  #39 (line in Coconut source)
+            else:  #39 (line in Coconut source)
+                _coconut.match_must_be_total(self)  #39 (line in Coconut source)
+
+    else:  #39 (line in Coconut source)
+        @_coconut_tco  #39 (line in Coconut source)
+        @_coconut_mark_as_match  #40 (line in Coconut source)
+        def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #39 (line in Coconut source)
+
+            _coconut_match_check_1 = False  # type: _coconut.bool  #39 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error()  #39 (line in Coconut source)
+            if _coconut_match_first_arg is not _coconut_sentinel:  #39 (line in Coconut source)
+                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #39 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #39 (line in Coconut source)
+            if not _coconut_match_check_1:  #41 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #41 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_sentinel  #41 (line in Coconut source)
+                if TYPE_CHECKING:  #41 (line in Coconut source)
+                    func = _coconut_sentinel  #41 (line in Coconut source)
+                    v = _coconut_sentinel  #41 (line in Coconut source)
+                if (1 <= _coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 1) != ("func" in _coconut_match_kwargs)):  #41 (line in Coconut source)
+                    _coconut_match_temp_16 = _coconut_match_args[0]  #41 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("func")  #41 (line in Coconut source)
+                    _coconut_match_temp_18 = AcyclicSCC  #41 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut.getattr(_coconut_match_temp_18, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_18)  #41 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_17  #41 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #41 (line in Coconut source)
+                        _coconut_match_check_1 = True  #41 (line in Coconut source)
+                if _coconut_match_check_1:  #41 (line in Coconut source)
+                    _coconut_match_check_1 = False  #41 (line in Coconut source)
+                    if not _coconut_match_check_1 and not TYPE_CHECKING:  #41 (line in Coconut source)
+                        _coconut_match_set_name_v = _coconut_sentinel  #41 (line in Coconut source)
+                        if (_coconut_match_temp_19) and (_coconut.isinstance(_coconut_match_temp_16, AcyclicSCC)):  #41 (line in Coconut source)
+                            if TYPE_CHECKING:  #41 (line in Coconut source)
+                                _coconut_match_temp_20 = _coconut_match_temp_16  #41 (line in Coconut source)
+                            else:  #41 (line in Coconut source)
+                                _coconut_match_temp_20 = _coconut_tuple_getitem(_coconut_match_temp_16, _coconut_all_fields)  #41 (line in Coconut source)
+                            if _coconut.len(_coconut_match_temp_20) >= 1:  #41 (line in Coconut source)
+                                _coconut_match_set_name_v = _coconut_match_temp_20[0]  #41 (line in Coconut source)
+                                _coconut_match_temp_21 = (_coconut.len(_coconut_match_temp_20) <= 1 if _coconut.len(_coconut.getattr(_coconut_match_temp_16, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_20) <= _coconut.len(_coconut.getattr(_coconut_match_temp_16, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_match_temp_16, "_coconut_data_defaults", {}) and _coconut_match_temp_20[i] == _coconut.getattr(_coconut_match_temp_16, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_match_temp_16, "__match_args__"))))) if _coconut.hasattr(_coconut_match_temp_16, "__match_args__") else _coconut.len(_coconut_match_temp_20) == 1  #41 (line in Coconut source)
+                                if _coconut_match_temp_21:  #41 (line in Coconut source)
+                                    _coconut_match_check_1 = True  #41 (line in Coconut source)
+                        if _coconut_match_check_1:  #41 (line in Coconut source)
+                            if _coconut_match_set_name_v is not _coconut_sentinel:  #41 (line in Coconut source)
+                                v = _coconut_match_set_name_v  #41 (line in Coconut source)
+
+                    if not _coconut_match_check_1:  #41 (line in Coconut source)
+                        if (not _coconut_match_temp_19) and (_coconut.isinstance(_coconut_match_temp_16, AcyclicSCC)):  #41 (line in Coconut source)
+                            _coconut_match_temp_22 = _coconut_self_match(AcyclicSCC, _coconut_match_temp_16)  # type: _coconut.bool  #41 (line in Coconut source)
+                            _coconut_match_check_1 = True  #41 (line in Coconut source)
+                        if _coconut_match_check_1:  #41 (line in Coconut source)
+                            _coconut_match_check_1 = False  #41 (line in Coconut source)
+                            if not _coconut_match_check_1 and not TYPE_CHECKING:  #41 (line in Coconut source)
+                                _coconut_match_set_name_v = _coconut_sentinel  #41 (line in Coconut source)
+                                if _coconut_match_temp_22:  #41 (line in Coconut source)
+                                    _coconut_match_set_name_v = _coconut_match_temp_16  #41 (line in Coconut source)
+                                    _coconut_match_check_1 = True  #41 (line in Coconut source)
+                                if _coconut_match_check_1:  #41 (line in Coconut source)
+                                    if _coconut_match_set_name_v is not _coconut_sentinel:  #41 (line in Coconut source)
+                                        v = _coconut_match_set_name_v  #41 (line in Coconut source)
+
+                            if not _coconut_match_check_1:  #41 (line in Coconut source)
+                                _coconut_match_set_name_v = _coconut_sentinel  #41 (line in Coconut source)
+                                if not _coconut_match_temp_22:  #41 (line in Coconut source)
+                                    _coconut_match_temp_23 = _coconut.getattr(AcyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #41 (line in Coconut source)
+                                    if not _coconut.isinstance(_coconut_match_temp_23, _coconut.tuple):  #41 (line in Coconut source)
+                                        raise _coconut.TypeError("AcyclicSCC.__match_args__ must be a tuple")  #41 (line in Coconut source)
+                                    if _coconut.len(_coconut_match_temp_23) < 1:  #41 (line in Coconut source)
+                                        raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'AcyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_23),))  #41 (line in Coconut source)
+                                    _coconut_match_temp_24 = _coconut.getattr(_coconut_match_temp_16, _coconut_match_temp_23[0], _coconut_sentinel)  #41 (line in Coconut source)
+                                    if _coconut_match_temp_24 is not _coconut_sentinel:  #41 (line in Coconut source)
+                                        _coconut_match_set_name_v = _coconut_match_temp_24  #41 (line in Coconut source)
+                                        _coconut_match_check_1 = True  #41 (line in Coconut source)
+                                if _coconut_match_check_1:  #41 (line in Coconut source)
+                                    if _coconut_match_set_name_v is not _coconut_sentinel:  #41 (line in Coconut source)
+                                        v = _coconut_match_set_name_v  #41 (line in Coconut source)
+
+
+
+
+                if _coconut_match_check_1:  #41 (line in Coconut source)
+                    if _coconut_match_set_name_func is not _coconut_sentinel:  #41 (line in Coconut source)
+                        func = _coconut_match_set_name_func  #41 (line in Coconut source)
+
+                if _coconut_match_check_1:  #41 (line in Coconut source)
+
+                        return _coconut_tail_call(AcyclicSCC, func(v))  #41 (line in Coconut source)
+
+            if not _coconut_match_check_1:  #42 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #42 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_sentinel  #42 (line in Coconut source)
+                if TYPE_CHECKING:  #42 (line in Coconut source)
+                    func = _coconut_sentinel  #42 (line in Coconut source)
+                    vs = _coconut_sentinel  #42 (line in Coconut source)
+                if (1 <= _coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 1) != ("func" in _coconut_match_kwargs)):  #42 (line in Coconut source)
+                    _coconut_match_temp_25 = _coconut_match_args[0]  #42 (line in Coconut source)
+                    _coconut_match_temp_26 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("func")  #42 (line in Coconut source)
+                    _coconut_match_temp_27 = CyclicSCC  #42 (line in Coconut source)
+                    _coconut_match_temp_28 = _coconut.getattr(_coconut_match_temp_27, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_27, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_27)  #42 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_26  #42 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #42 (line in Coconut source)
+                        _coconut_match_check_1 = True  #42 (line in Coconut source)
+                if _coconut_match_check_1:  #42 (line in Coconut source)
+                    _coconut_match_check_1 = False  #42 (line in Coconut source)
+                    if not _coconut_match_check_1 and not TYPE_CHECKING:  #42 (line in Coconut source)
+                        _coconut_match_set_name_vs = _coconut_sentinel  #42 (line in Coconut source)
+                        if (_coconut_match_temp_28) and (_coconut.isinstance(_coconut_match_temp_25, CyclicSCC)):  #42 (line in Coconut source)
+                            if TYPE_CHECKING:  #42 (line in Coconut source)
+                                _coconut_match_temp_29 = _coconut_match_temp_25  #42 (line in Coconut source)
+                            else:  #42 (line in Coconut source)
+                                _coconut_match_temp_29 = _coconut_tuple_getitem(_coconut_match_temp_25, _coconut_all_fields)  #42 (line in Coconut source)
+                            if _coconut.len(_coconut_match_temp_29) >= 1:  #42 (line in Coconut source)
+                                _coconut_match_set_name_vs = _coconut_match_temp_29[0]  #42 (line in Coconut source)
+                                _coconut_match_temp_30 = (_coconut.len(_coconut_match_temp_29) <= 1 if _coconut.len(_coconut.getattr(_coconut_match_temp_25, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_29) <= _coconut.len(_coconut.getattr(_coconut_match_temp_25, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_match_temp_25, "_coconut_data_defaults", {}) and _coconut_match_temp_29[i] == _coconut.getattr(_coconut_match_temp_25, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_match_temp_25, "__match_args__"))))) if _coconut.hasattr(_coconut_match_temp_25, "__match_args__") else _coconut.len(_coconut_match_temp_29) == 1  #42 (line in Coconut source)
+                                if _coconut_match_temp_30:  #42 (line in Coconut source)
+                                    _coconut_match_check_1 = True  #42 (line in Coconut source)
+                        if _coconut_match_check_1:  #42 (line in Coconut source)
+                            if _coconut_match_set_name_vs is not _coconut_sentinel:  #42 (line in Coconut source)
+                                vs = _coconut_match_set_name_vs  #42 (line in Coconut source)
+
+                    if not _coconut_match_check_1:  #42 (line in Coconut source)
+                        if (not _coconut_match_temp_28) and (_coconut.isinstance(_coconut_match_temp_25, CyclicSCC)):  #42 (line in Coconut source)
+                            _coconut_match_temp_31 = _coconut_self_match(CyclicSCC, _coconut_match_temp_25)  # type: _coconut.bool  #42 (line in Coconut source)
+                            _coconut_match_check_1 = True  #42 (line in Coconut source)
+                        if _coconut_match_check_1:  #42 (line in Coconut source)
+                            _coconut_match_check_1 = False  #42 (line in Coconut source)
+                            if not _coconut_match_check_1 and not TYPE_CHECKING:  #42 (line in Coconut source)
+                                _coconut_match_set_name_vs = _coconut_sentinel  #42 (line in Coconut source)
+                                if _coconut_match_temp_31:  #42 (line in Coconut source)
+                                    _coconut_match_set_name_vs = _coconut_match_temp_25  #42 (line in Coconut source)
+                                    _coconut_match_check_1 = True  #42 (line in Coconut source)
+                                if _coconut_match_check_1:  #42 (line in Coconut source)
+                                    if _coconut_match_set_name_vs is not _coconut_sentinel:  #42 (line in Coconut source)
+                                        vs = _coconut_match_set_name_vs  #42 (line in Coconut source)
+
+                            if not _coconut_match_check_1:  #42 (line in Coconut source)
+                                _coconut_match_set_name_vs = _coconut_sentinel  #42 (line in Coconut source)
+                                if not _coconut_match_temp_31:  #42 (line in Coconut source)
+                                    _coconut_match_temp_32 = _coconut.getattr(CyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #42 (line in Coconut source)
+                                    if not _coconut.isinstance(_coconut_match_temp_32, _coconut.tuple):  #42 (line in Coconut source)
+                                        raise _coconut.TypeError("CyclicSCC.__match_args__ must be a tuple")  #42 (line in Coconut source)
+                                    if _coconut.len(_coconut_match_temp_32) < 1:  #42 (line in Coconut source)
+                                        raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'CyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_32),))  #42 (line in Coconut source)
+                                    _coconut_match_temp_33 = _coconut.getattr(_coconut_match_temp_25, _coconut_match_temp_32[0], _coconut_sentinel)  #42 (line in Coconut source)
+                                    if _coconut_match_temp_33 is not _coconut_sentinel:  #42 (line in Coconut source)
+                                        _coconut_match_set_name_vs = _coconut_match_temp_33  #42 (line in Coconut source)
+                                        _coconut_match_check_1 = True  #42 (line in Coconut source)
+                                if _coconut_match_check_1:  #42 (line in Coconut source)
+                                    if _coconut_match_set_name_vs is not _coconut_sentinel:  #42 (line in Coconut source)
+                                        vs = _coconut_match_set_name_vs  #42 (line in Coconut source)
+
+
+
+
+                if _coconut_match_check_1:  #42 (line in Coconut source)
+                    if _coconut_match_set_name_func is not _coconut_sentinel:  #42 (line in Coconut source)
+                        func = _coconut_match_set_name_func  #42 (line in Coconut source)
+
+                if _coconut_match_check_1:  #42 (line in Coconut source)
+
+                        return _coconut_tail_call(CyclicSCC, [func(v) for v in vs])  #42 (line in Coconut source)
+
+
+            if _coconut_match_check_1 is False:  #39 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __fmap__[B]:', _coconut_match_args)  #39 (line in Coconut source)
+
+
+
+
+    if TYPE_CHECKING:  #44 (line in Coconut source)
+        def __traverse__(self: SCC[_coconut_typevar_A_0], func: _coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #44 (line in Coconut source)
+
+            return _coconut.typing.cast(_coconut.typing.Any, ...)  #44 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_2(self: SCC[_coconut_typevar_A_0], func: _coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #44 (line in Coconut source)
+            if _coconut.isinstance(self, AcyclicSCC):  #44 (line in Coconut source)
+                pass  #44 (line in Coconut source)
+            elif _coconut.isinstance(self, CyclicSCC):  #44 (line in Coconut source)
+                pass  #44 (line in Coconut source)
+            else:  #44 (line in Coconut source)
+                _coconut.match_must_be_total(self)  #44 (line in Coconut source)
+
+    else:  #44 (line in Coconut source)
+        @_coconut_mark_as_match  #44 (line in Coconut source)
+        def __traverse__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #44 (line in Coconut source)
+
+            _coconut_match_check_2 = False  # type: _coconut.bool  #44 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error()  #44 (line in Coconut source)
+            if _coconut_match_first_arg is not _coconut_sentinel:  #44 (line in Coconut source)
+                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #44 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #44 (line in Coconut source)
+            if not _coconut_match_check_2:  #46 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #46 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_sentinel  #46 (line in Coconut source)
+                if TYPE_CHECKING:  #46 (line in Coconut source)
+                    func = _coconut_sentinel  #46 (line in Coconut source)
+                    v = _coconut_sentinel  #46 (line in Coconut source)
+                if (1 <= _coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 1) != ("func" in _coconut_match_kwargs)):  #46 (line in Coconut source)
+                    _coconut_match_temp_34 = _coconut_match_args[0]  #46 (line in Coconut source)
+                    _coconut_match_temp_35 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("func")  #46 (line in Coconut source)
+                    _coconut_match_temp_36 = AcyclicSCC  #46 (line in Coconut source)
+                    _coconut_match_temp_37 = _coconut.getattr(_coconut_match_temp_36, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_36, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_36)  #46 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_35  #46 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #46 (line in Coconut source)
+                        _coconut_match_check_2 = True  #46 (line in Coconut source)
+                if _coconut_match_check_2:  #46 (line in Coconut source)
+                    _coconut_match_check_2 = False  #46 (line in Coconut source)
+                    if not _coconut_match_check_2 and not TYPE_CHECKING:  #46 (line in Coconut source)
+                        _coconut_match_set_name_v = _coconut_sentinel  #46 (line in Coconut source)
+                        if (_coconut_match_temp_37) and (_coconut.isinstance(_coconut_match_temp_34, AcyclicSCC)):  #46 (line in Coconut source)
+                            if TYPE_CHECKING:  #46 (line in Coconut source)
+                                _coconut_match_temp_38 = _coconut_match_temp_34  #46 (line in Coconut source)
+                            else:  #46 (line in Coconut source)
+                                _coconut_match_temp_38 = _coconut_tuple_getitem(_coconut_match_temp_34, _coconut_all_fields)  #46 (line in Coconut source)
+                            if _coconut.len(_coconut_match_temp_38) >= 1:  #46 (line in Coconut source)
+                                _coconut_match_set_name_v = _coconut_match_temp_38[0]  #46 (line in Coconut source)
+                                _coconut_match_temp_39 = (_coconut.len(_coconut_match_temp_38) <= 1 if _coconut.len(_coconut.getattr(_coconut_match_temp_34, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_38) <= _coconut.len(_coconut.getattr(_coconut_match_temp_34, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_match_temp_34, "_coconut_data_defaults", {}) and _coconut_match_temp_38[i] == _coconut.getattr(_coconut_match_temp_34, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_match_temp_34, "__match_args__"))))) if _coconut.hasattr(_coconut_match_temp_34, "__match_args__") else _coconut.len(_coconut_match_temp_38) == 1  #46 (line in Coconut source)
+                                if _coconut_match_temp_39:  #46 (line in Coconut source)
+                                    _coconut_match_check_2 = True  #46 (line in Coconut source)
+                        if _coconut_match_check_2:  #46 (line in Coconut source)
+                            if _coconut_match_set_name_v is not _coconut_sentinel:  #46 (line in Coconut source)
+                                v = _coconut_match_set_name_v  #46 (line in Coconut source)
+
+                    if not _coconut_match_check_2:  #46 (line in Coconut source)
+                        if (not _coconut_match_temp_37) and (_coconut.isinstance(_coconut_match_temp_34, AcyclicSCC)):  #46 (line in Coconut source)
+                            _coconut_match_temp_40 = _coconut_self_match(AcyclicSCC, _coconut_match_temp_34)  # type: _coconut.bool  #46 (line in Coconut source)
+                            _coconut_match_check_2 = True  #46 (line in Coconut source)
+                        if _coconut_match_check_2:  #46 (line in Coconut source)
+                            _coconut_match_check_2 = False  #46 (line in Coconut source)
+                            if not _coconut_match_check_2 and not TYPE_CHECKING:  #46 (line in Coconut source)
+                                _coconut_match_set_name_v = _coconut_sentinel  #46 (line in Coconut source)
+                                if _coconut_match_temp_40:  #46 (line in Coconut source)
+                                    _coconut_match_set_name_v = _coconut_match_temp_34  #46 (line in Coconut source)
+                                    _coconut_match_check_2 = True  #46 (line in Coconut source)
+                                if _coconut_match_check_2:  #46 (line in Coconut source)
+                                    if _coconut_match_set_name_v is not _coconut_sentinel:  #46 (line in Coconut source)
+                                        v = _coconut_match_set_name_v  #46 (line in Coconut source)
+
+                            if not _coconut_match_check_2:  #46 (line in Coconut source)
+                                _coconut_match_set_name_v = _coconut_sentinel  #46 (line in Coconut source)
+                                if not _coconut_match_temp_40:  #46 (line in Coconut source)
+                                    _coconut_match_temp_41 = _coconut.getattr(AcyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #46 (line in Coconut source)
+                                    if not _coconut.isinstance(_coconut_match_temp_41, _coconut.tuple):  #46 (line in Coconut source)
+                                        raise _coconut.TypeError("AcyclicSCC.__match_args__ must be a tuple")  #46 (line in Coconut source)
+                                    if _coconut.len(_coconut_match_temp_41) < 1:  #46 (line in Coconut source)
+                                        raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'AcyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_41),))  #46 (line in Coconut source)
+                                    _coconut_match_temp_42 = _coconut.getattr(_coconut_match_temp_34, _coconut_match_temp_41[0], _coconut_sentinel)  #46 (line in Coconut source)
+                                    if _coconut_match_temp_42 is not _coconut_sentinel:  #46 (line in Coconut source)
+                                        _coconut_match_set_name_v = _coconut_match_temp_42  #46 (line in Coconut source)
+                                        _coconut_match_check_2 = True  #46 (line in Coconut source)
+                                if _coconut_match_check_2:  #46 (line in Coconut source)
+                                    if _coconut_match_set_name_v is not _coconut_sentinel:  #46 (line in Coconut source)
+                                        v = _coconut_match_set_name_v  #46 (line in Coconut source)
+
+
+
+
+                if _coconut_match_check_2:  #46 (line in Coconut source)
+                    if _coconut_match_set_name_func is not _coconut_sentinel:  #46 (line in Coconut source)
+                        func = _coconut_match_set_name_func  #46 (line in Coconut source)
+
+                if _coconut_match_check_2:  #46 (line in Coconut source)
+
+                        return fmap(AcyclicSCC, func(v))  #46 (line in Coconut source)
+
+            if not _coconut_match_check_2:  #47 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #47 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_sentinel  #47 (line in Coconut source)
+                if TYPE_CHECKING:  #47 (line in Coconut source)
+                    func = _coconut_sentinel  #47 (line in Coconut source)
+                    vs = _coconut_sentinel  #47 (line in Coconut source)
+                if (1 <= _coconut.len(_coconut_match_args) <= 2) and ((_coconut.len(_coconut_match_args) > 1) != ("func" in _coconut_match_kwargs)):  #47 (line in Coconut source)
+                    _coconut_match_temp_43 = _coconut_match_args[0]  #47 (line in Coconut source)
+                    _coconut_match_temp_44 = _coconut_match_args[1] if _coconut.len(_coconut_match_args) > 1 else _coconut_match_kwargs.pop("func")  #47 (line in Coconut source)
+                    _coconut_match_temp_45 = CyclicSCC  #47 (line in Coconut source)
+                    _coconut_match_temp_46 = _coconut.getattr(_coconut_match_temp_45, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_45, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_45)  #47 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_44  #47 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #47 (line in Coconut source)
+                        _coconut_match_check_2 = True  #47 (line in Coconut source)
+                if _coconut_match_check_2:  #47 (line in Coconut source)
+                    _coconut_match_check_2 = False  #47 (line in Coconut source)
+                    if not _coconut_match_check_2 and not TYPE_CHECKING:  #47 (line in Coconut source)
+                        _coconut_match_set_name_vs = _coconut_sentinel  #47 (line in Coconut source)
+                        if (_coconut_match_temp_46) and (_coconut.isinstance(_coconut_match_temp_43, CyclicSCC)):  #47 (line in Coconut source)
+                            if TYPE_CHECKING:  #47 (line in Coconut source)
+                                _coconut_match_temp_47 = _coconut_match_temp_43  #47 (line in Coconut source)
+                            else:  #47 (line in Coconut source)
+                                _coconut_match_temp_47 = _coconut_tuple_getitem(_coconut_match_temp_43, _coconut_all_fields)  #47 (line in Coconut source)
+                            if _coconut.len(_coconut_match_temp_47) >= 1:  #47 (line in Coconut source)
+                                _coconut_match_set_name_vs = _coconut_match_temp_47[0]  #47 (line in Coconut source)
+                                _coconut_match_temp_48 = (_coconut.len(_coconut_match_temp_47) <= 1 if _coconut.len(_coconut.getattr(_coconut_match_temp_43, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_47) <= _coconut.len(_coconut.getattr(_coconut_match_temp_43, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_match_temp_43, "_coconut_data_defaults", {}) and _coconut_match_temp_47[i] == _coconut.getattr(_coconut_match_temp_43, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_match_temp_43, "__match_args__"))))) if _coconut.hasattr(_coconut_match_temp_43, "__match_args__") else _coconut.len(_coconut_match_temp_47) == 1  #47 (line in Coconut source)
+                                if _coconut_match_temp_48:  #47 (line in Coconut source)
+                                    _coconut_match_check_2 = True  #47 (line in Coconut source)
+                        if _coconut_match_check_2:  #47 (line in Coconut source)
+                            if _coconut_match_set_name_vs is not _coconut_sentinel:  #47 (line in Coconut source)
+                                vs = _coconut_match_set_name_vs  #47 (line in Coconut source)
+
+                    if not _coconut_match_check_2:  #47 (line in Coconut source)
+                        if (not _coconut_match_temp_46) and (_coconut.isinstance(_coconut_match_temp_43, CyclicSCC)):  #47 (line in Coconut source)
+                            _coconut_match_temp_49 = _coconut_self_match(CyclicSCC, _coconut_match_temp_43)  # type: _coconut.bool  #47 (line in Coconut source)
+                            _coconut_match_check_2 = True  #47 (line in Coconut source)
+                        if _coconut_match_check_2:  #47 (line in Coconut source)
+                            _coconut_match_check_2 = False  #47 (line in Coconut source)
+                            if not _coconut_match_check_2 and not TYPE_CHECKING:  #47 (line in Coconut source)
+                                _coconut_match_set_name_vs = _coconut_sentinel  #47 (line in Coconut source)
+                                if _coconut_match_temp_49:  #47 (line in Coconut source)
+                                    _coconut_match_set_name_vs = _coconut_match_temp_43  #47 (line in Coconut source)
+                                    _coconut_match_check_2 = True  #47 (line in Coconut source)
+                                if _coconut_match_check_2:  #47 (line in Coconut source)
+                                    if _coconut_match_set_name_vs is not _coconut_sentinel:  #47 (line in Coconut source)
+                                        vs = _coconut_match_set_name_vs  #47 (line in Coconut source)
+
+                            if not _coconut_match_check_2:  #47 (line in Coconut source)
+                                _coconut_match_set_name_vs = _coconut_sentinel  #47 (line in Coconut source)
+                                if not _coconut_match_temp_49:  #47 (line in Coconut source)
+                                    _coconut_match_temp_50 = _coconut.getattr(CyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #47 (line in Coconut source)
+                                    if not _coconut.isinstance(_coconut_match_temp_50, _coconut.tuple):  #47 (line in Coconut source)
+                                        raise _coconut.TypeError("CyclicSCC.__match_args__ must be a tuple")  #47 (line in Coconut source)
+                                    if _coconut.len(_coconut_match_temp_50) < 1:  #47 (line in Coconut source)
+                                        raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'CyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_50),))  #47 (line in Coconut source)
+                                    _coconut_match_temp_51 = _coconut.getattr(_coconut_match_temp_43, _coconut_match_temp_50[0], _coconut_sentinel)  #47 (line in Coconut source)
+                                    if _coconut_match_temp_51 is not _coconut_sentinel:  #47 (line in Coconut source)
+                                        _coconut_match_set_name_vs = _coconut_match_temp_51  #47 (line in Coconut source)
+                                        _coconut_match_check_2 = True  #47 (line in Coconut source)
+                                if _coconut_match_check_2:  #47 (line in Coconut source)
+                                    if _coconut_match_set_name_vs is not _coconut_sentinel:  #47 (line in Coconut source)
+                                        vs = _coconut_match_set_name_vs  #47 (line in Coconut source)
+
+
+
+
+                if _coconut_match_check_2:  #47 (line in Coconut source)
+                    if _coconut_match_set_name_func is not _coconut_sentinel:  #47 (line in Coconut source)
+                        func = _coconut_match_set_name_func  #47 (line in Coconut source)
+
+                if _coconut_match_check_2:  #47 (line in Coconut source)
+
+                        return fmap(CyclicSCC, traverse(func, list(vs)))  #47 (line in Coconut source)
+
+
+
+            if _coconut_match_check_2 is False:  #44 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __traverse__:', _coconut_match_args)  #44 (line in Coconut source)
+
 
 
 
@@ -399,433 +721,434 @@ class CyclicSCC(_coconut_union_SCC[_coconut_typevar_A_0], _coconut_data_fields_C
 if TYPE_CHECKING:  #24 (line in Coconut source)
     SCC = _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]]  #24 (line in Coconut source)
 else:  #24 (line in Coconut source)
+    _coconut_union_SCC.__union_variants__ = (AcyclicSCC, CyclicSCC)  #24 (line in Coconut source)
     SCC = _coconut_union_SCC  #24 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #47 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #50 (line in Coconut source)
 
-def flattenSCC(scc: SCC[_coconut_typevar_A_1]) -> T.List[_coconut_typevar_A_1]:  #47 (line in Coconut source)
+def flattenSCC(scc: SCC[_coconut_typevar_A_1]) -> T.List[_coconut_typevar_A_1]:  #50 (line in Coconut source)
     """
     flattenSCC :: SCC vertex -> [vertex]
-    """  #50 (line in Coconut source)
-    _coconut_case_match_to_3 = scc  #51 (line in Coconut source)
-    _coconut_case_match_check_3 = False  # type: _coconut.bool  #52 (line in Coconut source)
-    if TYPE_CHECKING:  #52 (line in Coconut source)
-        v = _coconut_sentinel  #52 (line in Coconut source)
-    _coconut_match_temp_21 = AcyclicSCC  #52 (line in Coconut source)
-    _coconut_match_temp_22 = _coconut.getattr(_coconut_match_temp_21, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_21, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_21)  #52 (line in Coconut source)
-    _coconut_case_match_check_3 = True  #52 (line in Coconut source)
-    if _coconut_case_match_check_3:  #52 (line in Coconut source)
-        _coconut_case_match_check_3 = False  #52 (line in Coconut source)
-        if not _coconut_case_match_check_3:  #52 (line in Coconut source)
-            _coconut_match_set_name_v = _coconut_sentinel  #52 (line in Coconut source)
-            if (_coconut_match_temp_22) and (_coconut.isinstance(_coconut_case_match_to_3, AcyclicSCC)):  #52 (line in Coconut source)
-                if TYPE_CHECKING:  #52 (line in Coconut source)
-                    _coconut_match_temp_23 = _coconut_case_match_to_3  #52 (line in Coconut source)
-                else:  #52 (line in Coconut source)
-                    _coconut_match_temp_23 = _coconut_tuple_getitem(_coconut_case_match_to_3, _coconut_all_fields)  #52 (line in Coconut source)
-                if _coconut.len(_coconut_match_temp_23) >= 1:  #52 (line in Coconut source)
-                    _coconut_match_set_name_v = _coconut_match_temp_23[0]  #52 (line in Coconut source)
-                    _coconut_match_temp_24 = (_coconut.len(_coconut_match_temp_23) <= 1 if _coconut.len(_coconut.getattr(_coconut_case_match_to_3, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_23) <= _coconut.len(_coconut.getattr(_coconut_case_match_to_3, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_3, "_coconut_data_defaults", {}) and _coconut_match_temp_23[i] == _coconut.getattr(_coconut_case_match_to_3, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_case_match_to_3, "__match_args__"))))) if _coconut.hasattr(_coconut_case_match_to_3, "__match_args__") else _coconut.len(_coconut_match_temp_23) == 1  #52 (line in Coconut source)
-                    if _coconut_match_temp_24:  #52 (line in Coconut source)
-                        _coconut_case_match_check_3 = True  #52 (line in Coconut source)
-            if _coconut_case_match_check_3:  #52 (line in Coconut source)
-                if _coconut_match_set_name_v is not _coconut_sentinel:  #52 (line in Coconut source)
-                    v = _coconut_match_set_name_v  #52 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    _coconut_case_match_to_0 = scc  #54 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #55 (line in Coconut source)
+    if TYPE_CHECKING:  #55 (line in Coconut source)
+        v = _coconut_sentinel  #55 (line in Coconut source)
+    _coconut_match_temp_52 = AcyclicSCC  #55 (line in Coconut source)
+    _coconut_match_temp_53 = _coconut.getattr(_coconut_match_temp_52, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_52, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_52)  #55 (line in Coconut source)
+    _coconut_case_match_check_0 = True  #55 (line in Coconut source)
+    if _coconut_case_match_check_0:  #55 (line in Coconut source)
+        _coconut_case_match_check_0 = False  #55 (line in Coconut source)
+        if not _coconut_case_match_check_0:  #55 (line in Coconut source)
+            _coconut_match_set_name_v = _coconut_sentinel  #55 (line in Coconut source)
+            if (_coconut_match_temp_53) and (_coconut.isinstance(_coconut_case_match_to_0, AcyclicSCC)):  #55 (line in Coconut source)
+                if TYPE_CHECKING:  #55 (line in Coconut source)
+                    _coconut_match_temp_54 = _coconut_case_match_to_0  #55 (line in Coconut source)
+                else:  #55 (line in Coconut source)
+                    _coconut_match_temp_54 = _coconut_tuple_getitem(_coconut_case_match_to_0, _coconut_all_fields)  #55 (line in Coconut source)
+                if _coconut.len(_coconut_match_temp_54) >= 1:  #55 (line in Coconut source)
+                    _coconut_match_set_name_v = _coconut_match_temp_54[0]  #55 (line in Coconut source)
+                    _coconut_match_temp_55 = (_coconut.len(_coconut_match_temp_54) <= 1 if _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_54) <= _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {}) and _coconut_match_temp_54[i] == _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__"))))) if _coconut.hasattr(_coconut_case_match_to_0, "__match_args__") else _coconut.len(_coconut_match_temp_54) == 1  #55 (line in Coconut source)
+                    if _coconut_match_temp_55:  #55 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #55 (line in Coconut source)
+            if _coconut_case_match_check_0:  #55 (line in Coconut source)
+                if _coconut_match_set_name_v is not _coconut_sentinel:  #55 (line in Coconut source)
+                    v = _coconut_match_set_name_v  #55 (line in Coconut source)
 
-        if not _coconut_case_match_check_3 and not TYPE_CHECKING:  #52 (line in Coconut source)
-            if (not _coconut_match_temp_22) and (_coconut.isinstance(_coconut_case_match_to_3, AcyclicSCC)):  #52 (line in Coconut source)
-                _coconut_match_temp_25 = _coconut_self_match(AcyclicSCC, _coconut_case_match_to_3)  # type: _coconut.bool  #52 (line in Coconut source)
-                _coconut_case_match_check_3 = True  #52 (line in Coconut source)
-            if _coconut_case_match_check_3:  #52 (line in Coconut source)
-                _coconut_case_match_check_3 = False  #52 (line in Coconut source)
-                if not _coconut_case_match_check_3 and not TYPE_CHECKING:  #52 (line in Coconut source)
-                    _coconut_match_set_name_v = _coconut_sentinel  #52 (line in Coconut source)
-                    if _coconut_match_temp_25:  #52 (line in Coconut source)
-                        _coconut_match_set_name_v = _coconut_case_match_to_3  #52 (line in Coconut source)
-                        _coconut_case_match_check_3 = True  #52 (line in Coconut source)
-                    if _coconut_case_match_check_3:  #52 (line in Coconut source)
-                        if _coconut_match_set_name_v is not _coconut_sentinel:  #52 (line in Coconut source)
-                            v = _coconut_match_set_name_v  #52 (line in Coconut source)
+        if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #55 (line in Coconut source)
+            if (not _coconut_match_temp_53) and (_coconut.isinstance(_coconut_case_match_to_0, AcyclicSCC)):  #55 (line in Coconut source)
+                _coconut_match_temp_56 = _coconut_self_match(AcyclicSCC, _coconut_case_match_to_0)  # type: _coconut.bool  #55 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #55 (line in Coconut source)
+            if _coconut_case_match_check_0:  #55 (line in Coconut source)
+                _coconut_case_match_check_0 = False  #55 (line in Coconut source)
+                if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #55 (line in Coconut source)
+                    _coconut_match_set_name_v = _coconut_sentinel  #55 (line in Coconut source)
+                    if _coconut_match_temp_56:  #55 (line in Coconut source)
+                        _coconut_match_set_name_v = _coconut_case_match_to_0  #55 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #55 (line in Coconut source)
+                    if _coconut_case_match_check_0:  #55 (line in Coconut source)
+                        if _coconut_match_set_name_v is not _coconut_sentinel:  #55 (line in Coconut source)
+                            v = _coconut_match_set_name_v  #55 (line in Coconut source)
 
-                if not _coconut_case_match_check_3:  #52 (line in Coconut source)
-                    _coconut_match_set_name_v = _coconut_sentinel  #52 (line in Coconut source)
-                    if not _coconut_match_temp_25:  #52 (line in Coconut source)
-                        _coconut_match_temp_26 = _coconut.getattr(AcyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #52 (line in Coconut source)
-                        if not _coconut.isinstance(_coconut_match_temp_26, _coconut.tuple):  #52 (line in Coconut source)
-                            raise _coconut.TypeError("AcyclicSCC.__match_args__ must be a tuple")  #52 (line in Coconut source)
-                        if _coconut.len(_coconut_match_temp_26) < 1:  #52 (line in Coconut source)
-                            raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'AcyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_26),))  #52 (line in Coconut source)
-                        _coconut_match_temp_27 = _coconut.getattr(_coconut_case_match_to_3, _coconut_match_temp_26[0], _coconut_sentinel)  #52 (line in Coconut source)
-                        if _coconut_match_temp_27 is not _coconut_sentinel:  #52 (line in Coconut source)
-                            _coconut_match_set_name_v = _coconut_match_temp_27  #52 (line in Coconut source)
-                            _coconut_case_match_check_3 = True  #52 (line in Coconut source)
-                    if _coconut_case_match_check_3:  #52 (line in Coconut source)
-                        if _coconut_match_set_name_v is not _coconut_sentinel:  #52 (line in Coconut source)
-                            v = _coconut_match_set_name_v  #52 (line in Coconut source)
-
-
+                if not _coconut_case_match_check_0:  #55 (line in Coconut source)
+                    _coconut_match_set_name_v = _coconut_sentinel  #55 (line in Coconut source)
+                    if not _coconut_match_temp_56:  #55 (line in Coconut source)
+                        _coconut_match_temp_57 = _coconut.getattr(AcyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #55 (line in Coconut source)
+                        if not _coconut.isinstance(_coconut_match_temp_57, _coconut.tuple):  #55 (line in Coconut source)
+                            raise _coconut.TypeError("AcyclicSCC.__match_args__ must be a tuple")  #55 (line in Coconut source)
+                        if _coconut.len(_coconut_match_temp_57) < 1:  #55 (line in Coconut source)
+                            raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'AcyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_57),))  #55 (line in Coconut source)
+                        _coconut_match_temp_58 = _coconut.getattr(_coconut_case_match_to_0, _coconut_match_temp_57[0], _coconut_sentinel)  #55 (line in Coconut source)
+                        if _coconut_match_temp_58 is not _coconut_sentinel:  #55 (line in Coconut source)
+                            _coconut_match_set_name_v = _coconut_match_temp_58  #55 (line in Coconut source)
+                            _coconut_case_match_check_0 = True  #55 (line in Coconut source)
+                    if _coconut_case_match_check_0:  #55 (line in Coconut source)
+                        if _coconut_match_set_name_v is not _coconut_sentinel:  #55 (line in Coconut source)
+                            v = _coconut_match_set_name_v  #55 (line in Coconut source)
 
 
-    if _coconut_case_match_check_3 is True:  #52 (line in Coconut source)
-        return [v,]  #53 (line in Coconut source)
-    if _coconut_case_match_check_3 is False:  #54 (line in Coconut source)
+
+
+    if _coconut_case_match_check_0 is True:  #55 (line in Coconut source)
+        return [v,]  #56 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #57 (line in Coconut source)
+        if TYPE_CHECKING:  #57 (line in Coconut source)
+            vs = _coconut_sentinel  #57 (line in Coconut source)
+        _coconut_match_temp_59 = CyclicSCC  #57 (line in Coconut source)
+        _coconut_match_temp_60 = _coconut.getattr(_coconut_match_temp_59, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_59, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_59)  #57 (line in Coconut source)
+        _coconut_case_match_check_0 = True  #57 (line in Coconut source)
+        if _coconut_case_match_check_0:  #57 (line in Coconut source)
+            _coconut_case_match_check_0 = False  #57 (line in Coconut source)
+            if not _coconut_case_match_check_0:  #57 (line in Coconut source)
+                _coconut_match_set_name_vs = _coconut_sentinel  #57 (line in Coconut source)
+                if (_coconut_match_temp_60) and (_coconut.isinstance(_coconut_case_match_to_0, CyclicSCC)):  #57 (line in Coconut source)
+                    if TYPE_CHECKING:  #57 (line in Coconut source)
+                        _coconut_match_temp_61 = _coconut_case_match_to_0  #57 (line in Coconut source)
+                    else:  #57 (line in Coconut source)
+                        _coconut_match_temp_61 = _coconut_tuple_getitem(_coconut_case_match_to_0, _coconut_all_fields)  #57 (line in Coconut source)
+                    if _coconut.len(_coconut_match_temp_61) >= 1:  #57 (line in Coconut source)
+                        _coconut_match_set_name_vs = _coconut_match_temp_61[0]  #57 (line in Coconut source)
+                        _coconut_match_temp_62 = (_coconut.len(_coconut_match_temp_61) <= 1 if _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_61) <= _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {}) and _coconut_match_temp_61[i] == _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__"))))) if _coconut.hasattr(_coconut_case_match_to_0, "__match_args__") else _coconut.len(_coconut_match_temp_61) == 1  #57 (line in Coconut source)
+                        if _coconut_match_temp_62:  #57 (line in Coconut source)
+                            _coconut_case_match_check_0 = True  #57 (line in Coconut source)
+                if _coconut_case_match_check_0:  #57 (line in Coconut source)
+                    if _coconut_match_set_name_vs is not _coconut_sentinel:  #57 (line in Coconut source)
+                        vs = _coconut_match_set_name_vs  #57 (line in Coconut source)
+
+            if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #57 (line in Coconut source)
+                if (not _coconut_match_temp_60) and (_coconut.isinstance(_coconut_case_match_to_0, CyclicSCC)):  #57 (line in Coconut source)
+                    _coconut_match_temp_63 = _coconut_self_match(CyclicSCC, _coconut_case_match_to_0)  # type: _coconut.bool  #57 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #57 (line in Coconut source)
+                if _coconut_case_match_check_0:  #57 (line in Coconut source)
+                    _coconut_case_match_check_0 = False  #57 (line in Coconut source)
+                    if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #57 (line in Coconut source)
+                        _coconut_match_set_name_vs = _coconut_sentinel  #57 (line in Coconut source)
+                        if _coconut_match_temp_63:  #57 (line in Coconut source)
+                            _coconut_match_set_name_vs = _coconut_case_match_to_0  #57 (line in Coconut source)
+                            _coconut_case_match_check_0 = True  #57 (line in Coconut source)
+                        if _coconut_case_match_check_0:  #57 (line in Coconut source)
+                            if _coconut_match_set_name_vs is not _coconut_sentinel:  #57 (line in Coconut source)
+                                vs = _coconut_match_set_name_vs  #57 (line in Coconut source)
+
+                    if not _coconut_case_match_check_0:  #57 (line in Coconut source)
+                        _coconut_match_set_name_vs = _coconut_sentinel  #57 (line in Coconut source)
+                        if not _coconut_match_temp_63:  #57 (line in Coconut source)
+                            _coconut_match_temp_64 = _coconut.getattr(CyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #57 (line in Coconut source)
+                            if not _coconut.isinstance(_coconut_match_temp_64, _coconut.tuple):  #57 (line in Coconut source)
+                                raise _coconut.TypeError("CyclicSCC.__match_args__ must be a tuple")  #57 (line in Coconut source)
+                            if _coconut.len(_coconut_match_temp_64) < 1:  #57 (line in Coconut source)
+                                raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'CyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_64),))  #57 (line in Coconut source)
+                            _coconut_match_temp_65 = _coconut.getattr(_coconut_case_match_to_0, _coconut_match_temp_64[0], _coconut_sentinel)  #57 (line in Coconut source)
+                            if _coconut_match_temp_65 is not _coconut_sentinel:  #57 (line in Coconut source)
+                                _coconut_match_set_name_vs = _coconut_match_temp_65  #57 (line in Coconut source)
+                                _coconut_case_match_check_0 = True  #57 (line in Coconut source)
+                        if _coconut_case_match_check_0:  #57 (line in Coconut source)
+                            if _coconut_match_set_name_vs is not _coconut_sentinel:  #57 (line in Coconut source)
+                                vs = _coconut_match_set_name_vs  #57 (line in Coconut source)
+
+
+
+
+        if _coconut_case_match_check_0 is True:  #57 (line in Coconut source)
+            return list(vs)  #58 (line in Coconut source)
+
+
+    if _coconut_case_match_check_0 is False:  #54 (line in Coconut source)
         if TYPE_CHECKING:  #54 (line in Coconut source)
-            vs = _coconut_sentinel  #54 (line in Coconut source)
-        _coconut_match_temp_28 = CyclicSCC  #54 (line in Coconut source)
-        _coconut_match_temp_29 = _coconut.getattr(_coconut_match_temp_28, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_28, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_28)  #54 (line in Coconut source)
-        _coconut_case_match_check_3 = True  #54 (line in Coconut source)
-        if _coconut_case_match_check_3:  #54 (line in Coconut source)
-            _coconut_case_match_check_3 = False  #54 (line in Coconut source)
-            if not _coconut_case_match_check_3:  #54 (line in Coconut source)
-                _coconut_match_set_name_vs = _coconut_sentinel  #54 (line in Coconut source)
-                if (_coconut_match_temp_29) and (_coconut.isinstance(_coconut_case_match_to_3, CyclicSCC)):  #54 (line in Coconut source)
-                    if TYPE_CHECKING:  #54 (line in Coconut source)
-                        _coconut_match_temp_30 = _coconut_case_match_to_3  #54 (line in Coconut source)
-                    else:  #54 (line in Coconut source)
-                        _coconut_match_temp_30 = _coconut_tuple_getitem(_coconut_case_match_to_3, _coconut_all_fields)  #54 (line in Coconut source)
-                    if _coconut.len(_coconut_match_temp_30) >= 1:  #54 (line in Coconut source)
-                        _coconut_match_set_name_vs = _coconut_match_temp_30[0]  #54 (line in Coconut source)
-                        _coconut_match_temp_31 = (_coconut.len(_coconut_match_temp_30) <= 1 if _coconut.len(_coconut.getattr(_coconut_case_match_to_3, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_30) <= _coconut.len(_coconut.getattr(_coconut_case_match_to_3, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_3, "_coconut_data_defaults", {}) and _coconut_match_temp_30[i] == _coconut.getattr(_coconut_case_match_to_3, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_case_match_to_3, "__match_args__"))))) if _coconut.hasattr(_coconut_case_match_to_3, "__match_args__") else _coconut.len(_coconut_match_temp_30) == 1  #54 (line in Coconut source)
-                        if _coconut_match_temp_31:  #54 (line in Coconut source)
-                            _coconut_case_match_check_3 = True  #54 (line in Coconut source)
-                if _coconut_case_match_check_3:  #54 (line in Coconut source)
-                    if _coconut_match_set_name_vs is not _coconut_sentinel:  #54 (line in Coconut source)
-                        vs = _coconut_match_set_name_vs  #54 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, AcyclicSCC):  #54 (line in Coconut source)
+                _coconut.match_already_handled()  #54 (line in Coconut source)
+            elif _coconut.isinstance(_coconut_case_match_to_0, CyclicSCC):  #54 (line in Coconut source)
+                _coconut.match_already_handled()  #54 (line in Coconut source)
+            else:  #54 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #54 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #54 (line in Coconut source)
 
-            if not _coconut_case_match_check_3 and not TYPE_CHECKING:  #54 (line in Coconut source)
-                if (not _coconut_match_temp_29) and (_coconut.isinstance(_coconut_case_match_to_3, CyclicSCC)):  #54 (line in Coconut source)
-                    _coconut_match_temp_32 = _coconut_self_match(CyclicSCC, _coconut_case_match_to_3)  # type: _coconut.bool  #54 (line in Coconut source)
-                    _coconut_case_match_check_3 = True  #54 (line in Coconut source)
-                if _coconut_case_match_check_3:  #54 (line in Coconut source)
-                    _coconut_case_match_check_3 = False  #54 (line in Coconut source)
-                    if not _coconut_case_match_check_3 and not TYPE_CHECKING:  #54 (line in Coconut source)
-                        _coconut_match_set_name_vs = _coconut_sentinel  #54 (line in Coconut source)
-                        if _coconut_match_temp_32:  #54 (line in Coconut source)
-                            _coconut_match_set_name_vs = _coconut_case_match_to_3  #54 (line in Coconut source)
-                            _coconut_case_match_check_3 = True  #54 (line in Coconut source)
-                        if _coconut_case_match_check_3:  #54 (line in Coconut source)
-                            if _coconut_match_set_name_vs is not _coconut_sentinel:  #54 (line in Coconut source)
-                                vs = _coconut_match_set_name_vs  #54 (line in Coconut source)
-
-                    if not _coconut_case_match_check_3:  #54 (line in Coconut source)
-                        _coconut_match_set_name_vs = _coconut_sentinel  #54 (line in Coconut source)
-                        if not _coconut_match_temp_32:  #54 (line in Coconut source)
-                            _coconut_match_temp_33 = _coconut.getattr(CyclicSCC, '__match_args__', ())  # type: _coconut.typing.Any  #54 (line in Coconut source)
-                            if not _coconut.isinstance(_coconut_match_temp_33, _coconut.tuple):  #54 (line in Coconut source)
-                                raise _coconut.TypeError("CyclicSCC.__match_args__ must be a tuple")  #54 (line in Coconut source)
-                            if _coconut.len(_coconut_match_temp_33) < 1:  #54 (line in Coconut source)
-                                raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'CyclicSCC' only supports %s)" % (_coconut.len(_coconut_match_temp_33),))  #54 (line in Coconut source)
-                            _coconut_match_temp_34 = _coconut.getattr(_coconut_case_match_to_3, _coconut_match_temp_33[0], _coconut_sentinel)  #54 (line in Coconut source)
-                            if _coconut_match_temp_34 is not _coconut_sentinel:  #54 (line in Coconut source)
-                                _coconut_match_set_name_vs = _coconut_match_temp_34  #54 (line in Coconut source)
-                                _coconut_case_match_check_3 = True  #54 (line in Coconut source)
-                        if _coconut_case_match_check_3:  #54 (line in Coconut source)
-                            if _coconut_match_set_name_vs is not _coconut_sentinel:  #54 (line in Coconut source)
-                                vs = _coconut_match_set_name_vs  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(flattenSCC)  #50 (line in Coconut source)
 
 
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #61 (line in Coconut source)
 
-
-        if _coconut_case_match_check_3 is True:  #54 (line in Coconut source)
-            return list(vs)  #55 (line in Coconut source)
-
-
-    if _coconut_case_match_check_3 is False:  #51 (line in Coconut source)
-        if TYPE_CHECKING:  #51 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_3, AcyclicSCC):  #51 (line in Coconut source)
-                _coconut.match_already_handled()  #51 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_3, CyclicSCC):  #51 (line in Coconut source)
-                _coconut.match_already_handled()  #51 (line in Coconut source)
-            else:  #51 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_3)  #51 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_3)  #51 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(flattenSCC)  #47 (line in Coconut source)
-
-
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #58 (line in Coconut source)
-
-def flattenSCCs(sccs: _coconut.typing.Iterable[SCC[_coconut_typevar_A_2]]) -> T.List[_coconut_typevar_A_2]:  #58 (line in Coconut source)
+def flattenSCCs(sccs: _coconut.typing.Iterable[SCC[_coconut_typevar_A_2]]) -> T.List[_coconut_typevar_A_2]:  #61 (line in Coconut source)
     """
     flattenSCCs :: [SCC a] -> [a]
-    """  #61 (line in Coconut source)
-    return [v for scc in sccs for v in flattenSCC(scc)]  #62 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return [v for scc in sccs for v in flattenSCC(scc)]  #65 (line in Coconut source)
 
 
 # Building graphs:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(flattenSCCs)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(flattenSCCs)  #61 (line in Coconut source)
 
 
-@_coconut_tco  #68 (line in Coconut source)
-def vertices(g: Array[T.List[int]]) -> T.List[int]:  #68 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def vertices(g: Array[T.List[int]]) -> T.List[int]:  #71 (line in Coconut source)
     """
     vertices :: Graph -> [Vertex]
-    """  #71 (line in Coconut source)
-    return _coconut_tail_call(indices, g)  #72 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return _coconut_tail_call(indices, g)  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertices)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertices)  #71 (line in Coconut source)
 
 
-def edges(g: Array[T.List[int]]) -> T.List[Edge]:  #75 (line in Coconut source)
+def edges(g: Array[T.List[int]]) -> T.List[Edge]:  #78 (line in Coconut source)
     """
     edges :: Graph -> [Edge]
-    """  #78 (line in Coconut source)
-    return [(v, w) for v, ws in assocs(g) for w in ws]  #79 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return [(v, w) for v, ws in assocs(g) for w in ws]  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(edges)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(edges)  #78 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def buildG(bnds: Bounds, edges_: _coconut.typing.Iterable[Edge]) -> Array[T.List[int]]:  #82 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def buildG(bnds: Bounds, edges_: _coconut.typing.Iterable[Edge]) -> Array[T.List[int]]:  #85 (line in Coconut source)
     """
     buildG :: Bounds -> [Edge] -> Graph
     -- each vertex's successors are listed in the order of the edges
-    """  #86 (line in Coconut source)
-    return _coconut_tail_call(accumArray, lambda ws, w: ws + [w,], [], bnds, edges_)  #87 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call(accumArray, lambda ws, w: ws + [w,], [], bnds, edges_)  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildG)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildG)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #90 (line in Coconut source)
-def transposeG(g: Array[T.List[int]]) -> Array[T.List[int]]:  #90 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def transposeG(g: Array[T.List[int]]) -> Array[T.List[int]]:  #93 (line in Coconut source)
     """
     transposeG :: Graph -> Graph
     -- the graph with every edge reversed
-    """  #94 (line in Coconut source)
-    return _coconut_tail_call(buildG, bounds(g), [(w, v) for v, w in edges(g)])  #95 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return _coconut_tail_call(buildG, bounds(g), [(w, v) for v, w in edges(g)])  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transposeG)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transposeG)  #93 (line in Coconut source)
 
 
-def outdegree(g: Array[T.List[int]]) -> Array[int]:  #98 (line in Coconut source)
+def outdegree(g: Array[T.List[int]]) -> Array[int]:  #101 (line in Coconut source)
     """
     outdegree :: Graph -> Array Vertex Int
-    """  #101 (line in Coconut source)
-    return fmap(len, g)  #102 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return fmap(len, g)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(outdegree)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(outdegree)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #105 (line in Coconut source)
-def indegree(g: Array[T.List[int]]) -> Array[int]:  #105 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def indegree(g: Array[T.List[int]]) -> Array[int]:  #108 (line in Coconut source)
     """
     indegree :: Graph -> Array Vertex Int
-    """  #108 (line in Coconut source)
-    return _coconut_tail_call(outdegree, transposeG(g))  #109 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return _coconut_tail_call(outdegree, transposeG(g))  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(indegree)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(indegree)  #108 (line in Coconut source)
 
 
-_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #112 (line in Coconut source)
-_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #112 (line in Coconut source)
+_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #115 (line in Coconut source)
+_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #115 (line in Coconut source)
 
-def graphFromEdges(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_0, _coconut_typevar_K_0, T.List[_coconut_typevar_K_0]])],) -> (_coconut.typing.Tuple[Array[T.List[int]], _coconut.typing.Callable[[int], (_coconut.typing.Tuple[_coconut_typevar_N_0, _coconut_typevar_K_0, T.List[_coconut_typevar_K_0]])], _coconut.typing.Callable[[_coconut_typevar_K_0], Maybe[int]]]):  #112 (line in Coconut source)
+def graphFromEdges(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_0, _coconut_typevar_K_0, T.List[_coconut_typevar_K_0]])],) -> (_coconut.typing.Tuple[Array[T.List[int]], _coconut.typing.Callable[[int], (_coconut.typing.Tuple[_coconut_typevar_N_0, _coconut_typevar_K_0, T.List[_coconut_typevar_K_0]])], _coconut.typing.Callable[[_coconut_typevar_K_0], Maybe[int]]]):  #115 (line in Coconut source)
     """
     graphFromEdges :: Ord key => [(node, key, [key])] -> (Graph, Vertex -> (node, key, [key]), key -> Maybe Vertex)
     -- each entry is a node, its key, and the keys of its successors;
     --  vertices are numbered in key order, and successor keys that aren't
     --  in the list are dropped
-    """  #120 (line in Coconut source)
-    table = (tuple)(sorted(entries, key=(lambda entry: entry[1])))  # type: ignore  #121 (line in Coconut source)
-    vertex_of = {key: v for v, (_, key, _) in enumerate(table)}  #122 (line in Coconut source)
-    bnds = (0, len(table) - 1)  #123 (line in Coconut source)
-    graph = listArray(bnds, [[vertex_of[k] for k in ks if k in vertex_of] for _, _, ks in table])  #124 (line in Coconut source)
-    return graph, table.__getitem__, (lambda k: Just(vertex_of[k]) if k in vertex_of else nothing)  #125 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    table = (tuple)(sorted(entries, key=(lambda entry: entry[1])))  # type: ignore  #124 (line in Coconut source)
+    vertex_of = {key: v for v, (_, key, _) in enumerate(table)}  #125 (line in Coconut source)
+    bnds = (0, len(table) - 1)  #126 (line in Coconut source)
+    graph = listArray(bnds, [[vertex_of[k] for k in ks if k in vertex_of] for _, _, ks in table])  #127 (line in Coconut source)
+    return graph, table.__getitem__, (lambda k: Just(vertex_of[k]) if k in vertex_of else nothing)  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(graphFromEdges)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(graphFromEdges)  #115 (line in Coconut source)
 
 
-_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #128 (line in Coconut source)
-_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #128 (line in Coconut source)
+_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #131 (line in Coconut source)
+_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #131 (line in Coconut source)
 
-def graphFromEdges_(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_1, _coconut_typevar_K_1, T.List[_coconut_typevar_K_1]])]) -> (_coconut.typing.Tuple[Array[T.List[int]], _coconut.typing.Callable[[int], (_coconut.typing.Tuple[_coconut_typevar_N_1, _coconut_typevar_K_1, T.List[_coconut_typevar_K_1]])]]):  #128 (line in Coconut source)
+def graphFromEdges_(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_1, _coconut_typevar_K_1, T.List[_coconut_typevar_K_1]])]) -> (_coconut.typing.Tuple[Array[T.List[int]], _coconut.typing.Callable[[int], (_coconut.typing.Tuple[_coconut_typevar_N_1, _coconut_typevar_K_1, T.List[_coconut_typevar_K_1]])]]):  #131 (line in Coconut source)
     """
     graphFromEdges' :: Ord key => [(node, key, [key])] -> (Graph, Vertex -> (node, key, [key]))
-    """  #131 (line in Coconut source)
-    _coconut_where_g_0, _coconut_where_node_from_vertex_0, _coconut_where___0 = graphFromEdges(entries)  #133 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    _coconut_where_g_0, _coconut_where_node_from_vertex_0, _coconut_where___0 = graphFromEdges(entries)  #136 (line in Coconut source)
 
 
 # Depth-first search:
 
 
-    return (_coconut_where_g_0, _coconut_where_node_from_vertex_0)  #132 (line in Coconut source)
+    return (_coconut_where_g_0, _coconut_where_node_from_vertex_0)  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(graphFromEdges_)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(graphFromEdges_)  #131 (line in Coconut source)
 
 
-def dfs(g: Array[T.List[int]], roots: _coconut.typing.Iterable[int]) -> T.List[Node[int]]:  #139 (line in Coconut source)
+def dfs(g: Array[T.List[int]], roots: _coconut.typing.Iterable[int]) -> T.List[Node[int]]:  #142 (line in Coconut source)
     """
     dfs :: Graph -> [Vertex] -> [Tree Vertex]
     -- the spanning forest of the vertices reachable from roots, visiting
     --  roots and successors in order
-    """  #144 (line in Coconut source)
+    """  #147 (line in Coconut source)
 # an explicit stack (so deep graphs don't overflow Python's stack) and
 #  a visited set, like the ST monad in Haskell's implementation: Python
 #  has no persistent set (frozenset updates copy), so this is mutable
-    visited: T.Set[int] = set()  #148 (line in Coconut source)
-    forest: T.List[Node[int]] = []  #149 (line in Coconut source)
-    for root in roots:  #150 (line in Coconut source)
-        if root in visited:  #151 (line in Coconut source)
-            continue  #152 (line in Coconut source)
-        visited.add(root)  # NOQA (local visited set)  #153 (line in Coconut source)
+    visited: T.Set[int] = set()  #151 (line in Coconut source)
+    forest: T.List[Node[int]] = []  #152 (line in Coconut source)
+    for root in roots:  #153 (line in Coconut source)
+        if root in visited:  #154 (line in Coconut source)
+            continue  #155 (line in Coconut source)
+        visited.add(root)  # NOQA (local visited set)  #156 (line in Coconut source)
 # each frame is (vertex, its successors still to visit, its children so far)
-        stack = [(root, iter(index(g, root)), []),]  #155 (line in Coconut source)
-        while stack:  #156 (line in Coconut source)
-            v, todo, children = stack[-1]  #157 (line in Coconut source)
-            w = next((w for w in todo if w not in visited), None)  #158 (line in Coconut source)
-            if w is not None:  #159 (line in Coconut source)
-                visited.add(w)  # NOQA (local visited set)  #160 (line in Coconut source)
-                stack.append((w, iter(index(g, w)), []))  # NOQA (local stack)  #161 (line in Coconut source)
-            else:  #162 (line in Coconut source)
-                stack.pop()  # NOQA (local stack)  #163 (line in Coconut source)
-                (stack[-1][2] if stack else forest).append(Node(v, children))  # NOQA (local stack)  #164 (line in Coconut source)
-    return forest  #165 (line in Coconut source)
+        stack = [(root, iter(index(g, root)), []),]  #158 (line in Coconut source)
+        while stack:  #159 (line in Coconut source)
+            v, todo, children = stack[-1]  #160 (line in Coconut source)
+            w = next((w for w in todo if w not in visited), None)  #161 (line in Coconut source)
+            if w is not None:  #162 (line in Coconut source)
+                visited.add(w)  # NOQA (local visited set)  #163 (line in Coconut source)
+                stack.append((w, iter(index(g, w)), []))  # NOQA (local stack)  #164 (line in Coconut source)
+            else:  #165 (line in Coconut source)
+                stack.pop()  # NOQA (local stack)  #166 (line in Coconut source)
+                (stack[-1][2] if stack else forest).append(Node(v, children))  # NOQA (local stack)  #167 (line in Coconut source)
+    return forest  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfs)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfs)  #142 (line in Coconut source)
 
 
-@_coconut_tco  #168 (line in Coconut source)
-def dff(g: Array[T.List[int]]) -> T.List[Node[int]]:  #168 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
+def dff(g: Array[T.List[int]]) -> T.List[Node[int]]:  #171 (line in Coconut source)
     """
     dff :: Graph -> [Tree Vertex]
-    """  #171 (line in Coconut source)
-    return _coconut_tail_call(dfs, g, vertices(g))  #172 (line in Coconut source)
+    """  #174 (line in Coconut source)
+    return _coconut_tail_call(dfs, g, vertices(g))  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dff)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dff)  #171 (line in Coconut source)
 
 
-def postOrd(g: Array[T.List[int]]) -> T.List[int]:  #175 (line in Coconut source)
+def postOrd(g: Array[T.List[int]]) -> T.List[int]:  #178 (line in Coconut source)
     """
     postOrd :: Graph -> [Vertex]
-    """  #178 (line in Coconut source)
-    return [t.rootLabel for tree in dff(g) for t in postorder(tree)]  #179 (line in Coconut source)
+    """  #181 (line in Coconut source)
+    return [t.rootLabel for tree in dff(g) for t in postorder(tree)]  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(postOrd)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(postOrd)  #178 (line in Coconut source)
 
 
-def topSort(g: Array[T.List[int]]) -> T.List[int]:  #182 (line in Coconut source)
+def topSort(g: Array[T.List[int]]) -> T.List[int]:  #185 (line in Coconut source)
     """
     topSort :: Graph -> [Vertex]
     -- every vertex comes before its successors (if the graph is acyclic)
-    """  #186 (line in Coconut source)
-    return postOrd(g)[::-1]  #187 (line in Coconut source)
+    """  #189 (line in Coconut source)
+    return postOrd(g)[::-1]  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(topSort)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(topSort)  #185 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def reverseTopSort(g: Array[T.List[int]]) -> T.List[int]:  #190 (line in Coconut source)
+@_coconut_tco  #193 (line in Coconut source)
+def reverseTopSort(g: Array[T.List[int]]) -> T.List[int]:  #193 (line in Coconut source)
     """
     reverseTopSort :: Graph -> [Vertex]
-    """  #193 (line in Coconut source)
-    return _coconut_tail_call(postOrd, g)  #194 (line in Coconut source)
+    """  #196 (line in Coconut source)
+    return _coconut_tail_call(postOrd, g)  #197 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverseTopSort)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverseTopSort)  #193 (line in Coconut source)
 
 
-@_coconut_tco  #197 (line in Coconut source)
-def components(g: Array[T.List[int]]) -> T.List[Node[int]]:  #197 (line in Coconut source)
+@_coconut_tco  #200 (line in Coconut source)
+def components(g: Array[T.List[int]]) -> T.List[Node[int]]:  #200 (line in Coconut source)
     """
     components :: Graph -> [Tree Vertex]
     -- the connected components, ignoring edge directions
-    """  #201 (line in Coconut source)
-    return _coconut_tail_call(dff, buildG(bounds(g), edges(g) + [(w, v) for v, w in edges(g)]))  #202 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    return _coconut_tail_call(dff, buildG(bounds(g), edges(g) + [(w, v) for v, w in edges(g)]))  #205 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(components)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(components)  #200 (line in Coconut source)
 
 
-@_coconut_tco  #205 (line in Coconut source)
-def scc(g: Array[T.List[int]]) -> T.List[Node[int]]:  #205 (line in Coconut source)
+@_coconut_tco  #208 (line in Coconut source)
+def scc(g: Array[T.List[int]]) -> T.List[Node[int]]:  #208 (line in Coconut source)
     """
     scc :: Graph -> [Tree Vertex]
     -- the strongly connected components, in reverse topological order
-    """  #209 (line in Coconut source)
-    return _coconut_tail_call(dfs, g, (reversed)(reverseTopSort(transposeG(g))))  #210 (line in Coconut source)
+    """  #212 (line in Coconut source)
+    return _coconut_tail_call(dfs, g, (reversed)(reverseTopSort(transposeG(g))))  #213 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scc)  #205 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scc)  #208 (line in Coconut source)
 
 
-def reachable(g: Array[T.List[int]], v: int) -> T.List[int]:  #213 (line in Coconut source)
+def reachable(g: Array[T.List[int]], v: int) -> T.List[int]:  #216 (line in Coconut source)
     """
     reachable :: Graph -> Vertex -> [Vertex]
-    """  #216 (line in Coconut source)
-    return [x for t in dfs(g, [v,]) for x in flatten(t)]  #217 (line in Coconut source)
+    """  #219 (line in Coconut source)
+    return [x for t in dfs(g, [v,]) for x in flatten(t)]  #220 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reachable)  #213 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reachable)  #216 (line in Coconut source)
 
 
-def path(g: Array[T.List[int]], v: int, w: int) -> bool:  #220 (line in Coconut source)
+def path(g: Array[T.List[int]], v: int, w: int) -> bool:  #223 (line in Coconut source)
     """
     path :: Graph -> Vertex -> Vertex -> Bool
-    """  #223 (line in Coconut source)
-    return w in reachable(g, v)  #224 (line in Coconut source)
+    """  #226 (line in Coconut source)
+    return w in reachable(g, v)  #227 (line in Coconut source)
 
 
 # Strongly connected components of keyed nodes:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(path)  #220 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(path)  #223 (line in Coconut source)
 
 
-_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #230 (line in Coconut source)
-_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #230 (line in Coconut source)
+_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #233 (line in Coconut source)
+_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #233 (line in Coconut source)
 
-def stronglyConnCompR(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]) -> T.List[SCC[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]]:  #230 (line in Coconut source)
+def stronglyConnCompR(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]) -> T.List[SCC[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]]:  #233 (line in Coconut source)
     """
     stronglyConnCompR :: Ord key => [(node, key, [key])] -> [SCC (node, key, [key])]
     -- the strongly connected components, in reverse topological order
     --  (each component comes after every component it depends on)
-    """  #235 (line in Coconut source)
-    items = list(entries)  #236 (line in Coconut source)
-    if not items:  #237 (line in Coconut source)
-        return []  #238 (line in Coconut source)
-    g, node_from_vertex, _ = graphFromEdges(items)  #239 (line in Coconut source)
+    """  #238 (line in Coconut source)
+    items = list(entries)  #239 (line in Coconut source)
+    if not items:  #240 (line in Coconut source)
+        return []  #241 (line in Coconut source)
+    g, node_from_vertex, _ = graphFromEdges(items)  #242 (line in Coconut source)
 
-    @_coconut_tco  #241 (line in Coconut source)
-    def decode(t: Node[int]) -> SCC[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]:  #241 (line in Coconut source)
-        v = t.rootLabel  #242 (line in Coconut source)
-        if t.subForest or v in index(g, v):  #243 (line in Coconut source)
-            return _coconut_tail_call(CyclicSCC, [node_from_vertex(x) for x in flatten(t)])  #244 (line in Coconut source)
-        return _coconut_tail_call(AcyclicSCC, node_from_vertex(v))  #245 (line in Coconut source)
+    @_coconut_tco  #244 (line in Coconut source)
+    def decode(t: Node[int]) -> SCC[(_coconut.typing.Tuple[_coconut_typevar_N_2, _coconut_typevar_K_2, T.List[_coconut_typevar_K_2]])]:  #244 (line in Coconut source)
+        v = t.rootLabel  #245 (line in Coconut source)
+        if t.subForest or v in index(g, v):  #246 (line in Coconut source)
+            return _coconut_tail_call(CyclicSCC, [node_from_vertex(x) for x in flatten(t)])  #247 (line in Coconut source)
+        return _coconut_tail_call(AcyclicSCC, node_from_vertex(v))  #248 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode, None, {"Node": lambda: Node, "int": lambda: int, "SCC": lambda: SCC, "_coconut": lambda: _coconut, "_coconut_typevar_N_2": lambda: _coconut_typevar_N_2, "_coconut_typevar_K_2": lambda: _coconut_typevar_K_2, "T": lambda: T})  #241 (line in Coconut source)
-
-
-    return [decode(t) for t in scc(g)]  #247 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode, None, {"Node": lambda: Node, "int": lambda: int, "SCC": lambda: SCC, "_coconut": lambda: _coconut, "_coconut_typevar_N_2": lambda: _coconut_typevar_N_2, "_coconut_typevar_K_2": lambda: _coconut_typevar_K_2, "T": lambda: T})  #244 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stronglyConnCompR)  #230 (line in Coconut source)
+    return [decode(t) for t in scc(g)]  #250 (line in Coconut source)
 
 
-_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #250 (line in Coconut source)
-_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #250 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stronglyConnCompR)  #233 (line in Coconut source)
 
-def stronglyConnComp(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_3, _coconut_typevar_K_3, T.List[_coconut_typevar_K_3]])]) -> T.List[SCC[_coconut_typevar_N_3]]:  #250 (line in Coconut source)
+
+_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #253 (line in Coconut source)
+_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #253 (line in Coconut source)
+
+def stronglyConnComp(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_N_3, _coconut_typevar_K_3, T.List[_coconut_typevar_K_3]])]) -> T.List[SCC[_coconut_typevar_N_3]]:  #253 (line in Coconut source)
     """
     stronglyConnComp :: Ord key => [(node, key, [key])] -> [SCC node]
-    """  #253 (line in Coconut source)
-    return [T.cast(SCC[_coconut_typevar_N_3], fmap(_coconut.operator.itemgetter((0)), c)) for c in stronglyConnCompR(entries)]  #254 (line in Coconut source)
+    """  #256 (line in Coconut source)
+    return [T.cast(SCC[_coconut_typevar_N_3], fmap(_coconut.operator.itemgetter((0)), c)) for c in stronglyConnCompR(entries)]  #257 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stronglyConnComp)  #250 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stronglyConnComp)  #253 (line in Coconut source)
 
 
-__all__ = ["Vertex", "Edge", "Bounds", "Graph", "Table", "SCC", "AcyclicSCC", "CyclicSCC", "flattenSCC", "flattenSCCs", "vertices", "edges", "buildG", "transposeG", "outdegree", "indegree", "graphFromEdges", "graphFromEdges_", "dfs", "dff", "postOrd", "topSort", "reverseTopSort", "components", "scc", "reachable", "path", "stronglyConnCompR", "stronglyConnComp"]  #257 (line in Coconut source)
+__all__ = ["Vertex", "Edge", "Bounds", "Graph", "Table", "SCC", "AcyclicSCC", "CyclicSCC", "flattenSCC", "flattenSCCs", "vertices", "edges", "buildG", "transposeG", "outdegree", "indegree", "graphFromEdges", "graphFromEdges_", "dfs", "dff", "postOrd", "topSort", "reverseTopSort", "components", "scc", "reachable", "path", "stronglyConnCompR", "stronglyConnComp"]  #260 (line in Coconut source)

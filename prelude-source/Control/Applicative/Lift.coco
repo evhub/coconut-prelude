@@ -29,23 +29,27 @@ union Lift:
         @staticmethod
         def __pure__(x: T.Any) -> Lift = Pure(x)
 
-        def __fmap__(self, func: T.Any) -> Lift = match self:
-            case Pure(x) = Pure(func(x))
-            case Other(fx) = Other(fmap(func, fx))
+        case def __fmap__:
+            type(self, func: T.Any -> T.Any) -> Lift
+            case(Pure(x), func) = Pure(func(x))
+            case(Other(fx), func) = Other(fmap(func, fx))
 
-        def __ap__(self, other: Lift) -> Lift = match (self, other):
-            case (Pure(f), Pure(x)) = Pure(f(x))
-            case (Pure(f), Other(fx)) = Other(fmap(f, fx))
-            case (Other(ff), Pure(x)) = Other(fmap(f => f(x), ff))
-            case (Other(ff), Other(fx)) = Other(ap(ff, fx))
+        case def __ap__:
+            type(self, other: Lift) -> Lift
+            case(Pure(f), Pure(x)) = Pure(f(x))
+            case(Pure(f), Other(fx)) = Other(fmap(f, fx))
+            case(Other(ff), Pure(x)) = Other(fmap(f => f(x), ff))
+            case(Other(ff), Other(fx)) = Other(ap(ff, fx))
 
-        def __toList__(self) -> T.Any$[] = match self:
-            case Pure(x) = (x,)
-            case Other(fx) = toList(fx)
+        case def __toList__:
+            type(self) -> T.Any$[]
+            case(Pure(x)) = (x,)
+            case(Other(fx)) = toList(fx)
 
-        def __traverse__(self, func: T.Any) -> T.Any = match self:
-            case Pure(x) = fmap(Pure, func(x))
-            case Other(fx) = fmap(Other, traverse(func, fx))
+        case def __traverse__:
+            type(self, func: T.Any -> T.Any) -> T.Any
+            case(Pure(x), func) = fmap(Pure, func(x))
+            case(Other(fx), func) = fmap(Other, traverse(func, fx))
 
 
 case def unLift:

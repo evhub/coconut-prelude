@@ -41,45 +41,52 @@ union These_[A, B]:
         @staticmethod
         def __pure__(y: T.Any) -> These_[T.Any, T.Any] = That(y)
 
-        def __fmap__(self, func: T.Any -> T.Any) -> These_[T.Any, T.Any] = match self:
-            case This(_) = self
-            case That(y) = That(func(y))
-            case These(x, y) = These(x, func(y))
+        case def __fmap__[C]:
+            type(self, func: B -> C) -> These_[A, C]
+            case(This(x), _) = This(x)
+            case(That(y), func) = That(func(y))
+            case(These(x, y), func) = These(x, func(y))
 
-        def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> These_[T.Any, T.Any] = match self:
-            case This(x) = This(f(x))
-            case That(y) = That(g(y))
-            case These(x, y) = These(f(x), g(y))
+        case def __bimap__[C, D]:
+            type(self, f: A -> C, g: B -> D) -> These_[C, D]
+            case(This(x), f, _) = This(f(x))
+            case(That(y), _, g) = That(g(y))
+            case(These(x, y), f, g) = These(f(x), g(y))
 
-        def __bind__(self, func: T.Any -> T.Any) -> T.Any = match self:
-            case This(_) = self
-            case That(y) = func(y)
+        case def __bind__:
+            type(self, func: B -> T.Any) -> T.Any
+            case(This(x), _) = This(x)
+            case(That(y), func) = func(y)
             # This(x) <> r mappends the heres and keeps r's there
-            case These(x, y) = mappend(This(x), func(y))
+            case(These(x, y), func) = mappend(This(x), func(y))
 
         def __mappend__(self, other: T.Any) -> T.Any =
             # the heres and the theres combine separately, as Maybes
             _from_parts(mappend(justHere(self), justHere(other)), mappend(justThere(self), justThere(other)))
 
-        def __toList__(self) -> T.Tuple[T.Any, ...] = match self:
-            case This(_) = ()
-            case That(y) = (y,)
-            case These(_, y) = (y,)
+        case def __toList__:
+            type(self) -> T.Tuple[B, ...]
+            case(This(_)) = ()
+            case(That(y)) = (y,)
+            case(These(_, y)) = (y,)
 
-        def __traverse__(self, func: T.Any -> T.Any) -> T.Any = match self:
-            case This(_) = pure(self)
-            case That(y) = fmap(That, func(y))
-            case These(x, y) = fmap(These$(x), func(y))
+        case def __traverse__:
+            type(self, func: B -> T.Any) -> T.Any
+            case(This(_) as t, _) = pure(t)
+            case(That(y), func) = fmap(That, func(y))
+            case(These(x, y), func) = fmap(These$(x), func(y))
 
-        def __bitoList__(self) -> T.Tuple[T.Any, ...] = match self:
-            case This(x) = (Left(x),)
-            case That(y) = (Right(y),)
-            case These(x, y) = (Left(x), Right(y))
+        case def __bitoList__:
+            type(self) -> T.Tuple[T.Any, ...]
+            case(This(x)) = (Left(x),)
+            case(That(y)) = (Right(y),)
+            case(These(x, y)) = (Left(x), Right(y))
 
-        def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any = match self:
-            case This(x) = fmap(This, f(x))
-            case That(y) = fmap(That, g(y))
-            case These(x, y) = liftA2(These, f(x), g(y))
+        case def __bitraverse__:
+            type(self, f: A -> T.Any, g: B -> T.Any) -> T.Any
+            case(This(x), f, _) = fmap(This, f(x))
+            case(That(y), _, g) = fmap(That, g(y))
+            case(These(x, y), f, g) = liftA2(These, f(x), g(y))
 
 
 deriving("Ord", "Read")(These_)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1e94f933
+# __coconut_hash__ = 0xb538cdff
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../prelude-source/System/Process.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Handles, so System.IO's hGetContents, hPutStr, and hClose work on them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -106,7 +106,9 @@ class _coconut_union_CmdSpec(_coconut.union_base):  #16 (line in Coconut source)
     data CmdSpec = ShellCommand String | RawCommand FilePath [String]
     """  #19 (line in Coconut source)
     __slots__ = ()  #16 (line in Coconut source)
-    if not TYPE_CHECKING:  #16 (line in Coconut source)
+    if TYPE_CHECKING:  #16 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[ShellCommand], _coconut.typing.Type[RawCommand]], ...]]'  #16 (line in Coconut source)
+    else:  #16 (line in Coconut source)
         _coconut_union_variants = ('ShellCommand', 'RawCommand')  #16 (line in Coconut source)
 _coconut_union_CmdSpec.__name__ = _coconut_union_CmdSpec.__qualname__ = _coconut_py_str('CmdSpec')  #16 (line in Coconut source)
 class ShellCommand(_coconut_union_CmdSpec, _coconut.typing.NamedTuple("ShellCommand", [("command", 'str')]), _coconut.union_variant):  #20 (line in Coconut source)
@@ -154,6 +156,7 @@ class RawCommand(_coconut_union_CmdSpec, _coconut.typing.NamedTuple("RawCommand"
 if TYPE_CHECKING:  #16 (line in Coconut source)
     CmdSpec = ShellCommand | RawCommand  #16 (line in Coconut source)
 else:  #16 (line in Coconut source)
+    _coconut_union_CmdSpec.__union_variants__ = (ShellCommand, RawCommand)  #16 (line in Coconut source)
     CmdSpec = _coconut_union_CmdSpec  #16 (line in Coconut source)
 
 class _coconut_union_StdStream(_coconut.union_base):  #24 (line in Coconut source)
@@ -161,7 +164,9 @@ class _coconut_union_StdStream(_coconut.union_base):  #24 (line in Coconut sourc
     data StdStream = Inherit | UseHandle Handle | CreatePipe | NoStream
     """  #27 (line in Coconut source)
     __slots__ = ()  #24 (line in Coconut source)
-    if not TYPE_CHECKING:  #24 (line in Coconut source)
+    if TYPE_CHECKING:  #24 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Inherit], _coconut.typing.Type[UseHandle], _coconut.typing.Type[CreatePipe], _coconut.typing.Type[NoStream]], ...]]'  #24 (line in Coconut source)
+    else:  #24 (line in Coconut source)
         _coconut_union_variants = ('Inherit', 'UseHandle', 'CreatePipe', 'NoStream')  #24 (line in Coconut source)
 _coconut_union_StdStream.__name__ = _coconut_union_StdStream.__qualname__ = _coconut_py_str('StdStream')  #24 (line in Coconut source)
 class Inherit(_coconut_union_StdStream, _coconut.collections.namedtuple("Inherit", ()), _coconut.union_variant):  #28 (line in Coconut source)
@@ -246,6 +251,7 @@ class NoStream(_coconut_union_StdStream, _coconut.collections.namedtuple("NoStre
 if TYPE_CHECKING:  #24 (line in Coconut source)
     StdStream = Inherit | UseHandle | CreatePipe | NoStream  #24 (line in Coconut source)
 else:  #24 (line in Coconut source)
+    _coconut_union_StdStream.__union_variants__ = (Inherit, UseHandle, CreatePipe, NoStream)  #24 (line in Coconut source)
     StdStream = _coconut_union_StdStream  #24 (line in Coconut source)
 
 class CreateProcess(_coconut.typing.NamedTuple("CreateProcess", [("cmdspec", 'CmdSpec'), ("cwd", 'Maybe[str]'), ("env", 'Maybe[T.Any]'), ("std_in", 'StdStream'), ("std_out", 'StdStream'), ("std_err", 'StdStream')])):  #34 (line in Coconut source)

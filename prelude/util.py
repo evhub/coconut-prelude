@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc0911db6
+# __coconut_hash__ = 0x817e8e5c
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../prelude-source/util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Utilities for bridging Haskell's semantics and Python's: Haskell-style
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -231,27 +231,29 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_attr)  #93 (line in Coconu
 
 def _union_of(cls: type) -> _coconut.typing.Optional[type]:  #98 (line in Coconut source)
     """
-    The union that cls is a variant of, if any (the class in its MRO that
-    lists the union's variants; Coconut has no public way to ask)
+    The union that cls is a variant of, if any: the class in its MRO that
+    holds __union_variants__ itself (its variants inherit the attribute)
     """  #102 (line in Coconut source)
-    return next((c for c in cls.__mro__ if "_coconut_union_variants" in c.__dict__), None)  #103 (line in Coconut source)
+    return next((c for c in cls.__mro__ if "__union_variants__" in c.__dict__), None)  #103 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_union_of)  #98 (line in Coconut source)
 
 
-def _union_variants(union: type) -> T.List[type]:  #106 (line in Coconut source)
-    """The data variants of a union."""  #107 (line in Coconut source)
-    return [c for c in union.__subclasses__() if hasattr(c, "_fields")]  #108 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
+def _union_variants(union: type) -> T.Tuple[type, ...]:  #106 (line in Coconut source)
+    """The variants of a union, in the order they're defined (none for anything else)."""  #107 (line in Coconut source)
+    return _coconut_tail_call(union.__dict__.get, "__union_variants__", ())  #108 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_union_variants)  #106 (line in Coconut source)
 
 
+@_coconut_tco  #111 (line in Coconut source)
 def _constructors_of(types: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...]:  #111 (line in Coconut source)
     """Expand unions into their variants."""  #112 (line in Coconut source)
     if len(types) == 1 and not (hasattr)(types[0], "_fields"):  #113 (line in Coconut source)
-        return (tuple)(types[0].__subclasses__())  #114 (line in Coconut source)
+        return _coconut_tail_call(_union_variants, types[0])  #114 (line in Coconut source)
     return types  #115 (line in Coconut source)
 
 

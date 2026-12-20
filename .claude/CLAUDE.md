@@ -23,7 +23,7 @@ Write types in Coconut's type syntax, never with the `typing` forms it replaces 
 
 Write dispatch on an argument as the cases of a `case def` (guards, ``x `isinstance` T``, ``x `pred` `` checks), one case per branch, rather than a chain of `if`s; and never make a `case def`'s only case call a private helper that holds the real body. A case can have a full body: `case(x):` followed by statements, or `case(x) =` followed by a block whose last line is the value. The one exception is a hot interpreter loop (Prettyprinter's `_best`/`_fits`, Parsec's `_parse`/`_reply`, Logic's `_pull`/`_answer`): there, keep one `match` on the node being interpreted, since a `case def` re-checks all of its arguments for every case (a case-def `_best` made layout twice as slow).
 
-Match expressions write each case as `case P = value` (`case _ = ...` for the fallback); the old `case P: value` form is an error. Use them only to match something other than the function's own arguments, such as `self` in a union's `with:` methods (a `case def` method there doesn't yet get the union as `self`'s type); a function that matches on its arguments is a typed `case def`.
+Match expressions write each case as `case P = value` (`case _ = ...` for the fallback); the old `case P: value` form is an error. Use them only to match something other than the function's own arguments (such as a field, `match self.getFirst:`); a function that matches on its arguments is a typed `case def`, and so is a union's `with:` method that matches on `self`: leave `self` untyped in the `type(...)` line (`type(self, func: A -> B) -> Maybe[B]`) and it gets the union's type.
 
 ## Common Commands
 

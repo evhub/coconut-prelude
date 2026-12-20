@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xccc2da9f
+# __coconut_hash__ = 0xa7ede8c
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ is 1858-11-17), so it has no year limits, unlike Python's date.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -475,7 +475,9 @@ class _coconut_union_DayOfWeek(_coconut.union_base):  #256 (line in Coconut sour
     --  any Int (mod 7, with 0 for Sunday), so succ(Sunday()) is Monday()
     """  #261 (line in Coconut source)
     __slots__ = ()  #256 (line in Coconut source)
-    if not TYPE_CHECKING:  #256 (line in Coconut source)
+    if TYPE_CHECKING:  #256 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Monday], _coconut.typing.Type[Tuesday], _coconut.typing.Type[Wednesday], _coconut.typing.Type[Thursday], _coconut.typing.Type[Friday], _coconut.typing.Type[Saturday], _coconut.typing.Type[Sunday]], ...]]'  #256 (line in Coconut source)
+    else:  #256 (line in Coconut source)
         _coconut_union_variants = ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')  #256 (line in Coconut source)
 
     def __fromEnum__(self: DayOfWeek) -> int:  # pyright: ignore[reportGeneralTypeIssues]  #271 (line in Coconut source)
@@ -626,6 +628,7 @@ class Sunday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Sunday",
 if TYPE_CHECKING:  #256 (line in Coconut source)
     DayOfWeek = Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday  #256 (line in Coconut source)
 else:  #256 (line in Coconut source)
+    _coconut_union_DayOfWeek.__union_variants__ = (Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday)  #256 (line in Coconut source)
     DayOfWeek = _coconut_union_DayOfWeek  #256 (line in Coconut source)
 
 _days_of_week: T.Tuple[DayOfWeek, ...] = (Monday(), Tuesday(), Wednesday(), Thursday(), Friday(), Saturday(), Sunday())  #277 (line in Coconut source)

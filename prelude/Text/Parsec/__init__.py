@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa193fd71
+# __coconut_hash__ = 0xfd929812
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../../prelude-source/Text/Parsec/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ a parser until it runs:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -199,7 +199,9 @@ class _coconut_union_Message(_coconut.union_base):  #72 (line in Coconut source)
     -- (Message is Msg here, since a case can't share its type's name)
     """  #76 (line in Coconut source)
     __slots__ = ()  #72 (line in Coconut source)
-    if not TYPE_CHECKING:  #72 (line in Coconut source)
+    if TYPE_CHECKING:  #72 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[SysUnExpect], _coconut.typing.Type[UnExpect], _coconut.typing.Type[Expect], _coconut.typing.Type[Msg]], ...]]'  #72 (line in Coconut source)
+    else:  #72 (line in Coconut source)
         _coconut_union_variants = ('SysUnExpect', 'UnExpect', 'Expect', 'Msg')  #72 (line in Coconut source)
 _coconut_union_Message.__name__ = _coconut_union_Message.__qualname__ = _coconut_py_str('Message')  #72 (line in Coconut source)
 class SysUnExpect(_coconut_union_Message, _coconut.typing.NamedTuple("SysUnExpect", [("msg", 'str')]), _coconut.union_variant):  #77 (line in Coconut source)
@@ -287,6 +289,7 @@ class Msg(_coconut_union_Message, _coconut.typing.NamedTuple("Msg", [("msg", 'st
 if TYPE_CHECKING:  #72 (line in Coconut source)
     Message = SysUnExpect | UnExpect | Expect | Msg  #72 (line in Coconut source)
 else:  #72 (line in Coconut source)
+    _coconut_union_Message.__union_variants__ = (SysUnExpect, UnExpect, Expect, Msg)  #72 (line in Coconut source)
     Message = _coconut_union_Message  #72 (line in Coconut source)
 
 def messageString(m: Message) -> str:  #83 (line in Coconut source)
@@ -461,7 +464,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(showErrorMessages)  #162 (line 
 
 class _coconut_union__Reply(_coconut.union_base):  #182 (line in Coconut source)
     __slots__ = ()  #182 (line in Coconut source)
-    if not TYPE_CHECKING:  #182 (line in Coconut source)
+    if TYPE_CHECKING:  #182 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[_Ok], _coconut.typing.Type[_Error]], ...]]'  #182 (line in Coconut source)
+    else:  #182 (line in Coconut source)
         _coconut_union_variants = ('_Ok', '_Error')  #182 (line in Coconut source)
 _coconut_union__Reply.__name__ = _coconut_union__Reply.__qualname__ = _coconut_py_str('_Reply')  #182 (line in Coconut source)
 class _Ok(_coconut_union__Reply, _coconut.typing.NamedTuple("_Ok", [("value", 'T.Any'), ("index", 'int'), ("user", 'T.Any'), ("err", '_Err')]), _coconut.union_variant):  #183 (line in Coconut source)
@@ -509,6 +514,7 @@ class _Error(_coconut_union__Reply, _coconut.typing.NamedTuple("_Error", [("err"
 if TYPE_CHECKING:  #182 (line in Coconut source)
     _Reply = _Ok | _Error  #182 (line in Coconut source)
 else:  #182 (line in Coconut source)
+    _coconut_union__Reply.__union_variants__ = (_Ok, _Error)  #182 (line in Coconut source)
     _Reply = _coconut_union__Reply  #182 (line in Coconut source)
 
 class _Ctx(_coconut.typing.NamedTuple("_Ctx", [("inp", 'str'), ("name", 'str')])):  #187 (line in Coconut source)
@@ -540,7 +546,9 @@ class _coconut_union_Parsec(_coconut.union_base):  #190 (line in Coconut source)
     --  MonadFail, and Alternative (where <|> is Parsec's committed choice)
     """  #195 (line in Coconut source)
     __slots__ = ()  #190 (line in Coconut source)
-    if not TYPE_CHECKING:  #190 (line in Coconut source)
+    if TYPE_CHECKING:  #190 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[_Prim], _coconut.typing.Type[_Pure], _coconut.typing.Type[_Lazy], _coconut.typing.Type[_Bind], _coconut.typing.Type[_Alt], _coconut.typing.Type[_Try], _coconut.typing.Type[_Label], _coconut.typing.Type[_LookAhead], _coconut.typing.Type[_Many]], ...]]'  #190 (line in Coconut source)
+    else:  #190 (line in Coconut source)
         _coconut_union_variants = ('_Prim', '_Pure', '_Lazy', '_Bind', '_Alt', '_Try', '_Label', '_LookAhead', '_Many')  #190 (line in Coconut source)
 
     @staticmethod  #207 (line in Coconut source)
@@ -777,6 +785,7 @@ class _Many(_coconut_union_Parsec, _coconut.typing.NamedTuple("_Many", [("repeat
 if TYPE_CHECKING:  #190 (line in Coconut source)
     Parsec = _Prim | _Pure | _Lazy | _Bind | _Alt | _Try | _Label | _LookAhead | _Many  #190 (line in Coconut source)
 else:  #190 (line in Coconut source)
+    _coconut_union_Parsec.__union_variants__ = (_Prim, _Pure, _Lazy, _Bind, _Alt, _Try, _Label, _LookAhead, _Many)  #190 (line in Coconut source)
     Parsec = _coconut_union_Parsec  #190 (line in Coconut source)
 
 Parser = Parsec  #234 (line in Coconut source)
@@ -825,7 +834,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lazy)  #253 (line in Coconut so
 
 class _coconut_union__Frame(_coconut.union_base):  #269 (line in Coconut source)
     __slots__ = ()  #269 (line in Coconut source)
-    if not TYPE_CHECKING:  #269 (line in Coconut source)
+    if TYPE_CHECKING:  #269 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[_BindK], _coconut.typing.Type[_ThenK], _coconut.typing.Type[_AltK], _coconut.typing.Type[_OrElseK], _coconut.typing.Type[_TryK], _coconut.typing.Type[_LabelK], _coconut.typing.Type[_LookAheadK], _coconut.typing.Type[_ManyK]], ...]]'  #269 (line in Coconut source)
+    else:  #269 (line in Coconut source)
         _coconut_union_variants = ('_BindK', '_ThenK', '_AltK', '_OrElseK', '_TryK', '_LabelK', '_LookAheadK', '_ManyK')  #269 (line in Coconut source)
 _coconut_union__Frame.__name__ = _coconut_union__Frame.__qualname__ = _coconut_py_str('_Frame')  #269 (line in Coconut source)
 class _BindK(_coconut_union__Frame, _coconut.typing.NamedTuple("_BindK", [("func", '_coconut.typing.Callable[[T.Any], T.Any]'), ("start", 'int')]), _coconut.union_variant):  #270 (line in Coconut source)
@@ -992,6 +1003,7 @@ class _ManyK(_coconut_union__Frame, _coconut.typing.NamedTuple("_ManyK", [("repe
 if TYPE_CHECKING:  #269 (line in Coconut source)
     _Frame = _BindK | _ThenK | _AltK | _OrElseK | _TryK | _LabelK | _LookAheadK | _ManyK  #269 (line in Coconut source)
 else:  #269 (line in Coconut source)
+    _coconut_union__Frame.__union_variants__ = (_BindK, _ThenK, _AltK, _OrElseK, _TryK, _LabelK, _LookAheadK, _ManyK)  #269 (line in Coconut source)
     _Frame = _coconut_union__Frame  #269 (line in Coconut source)
 
 if TYPE_CHECKING:  #280 (line in Coconut source)

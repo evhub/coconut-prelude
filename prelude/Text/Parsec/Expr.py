@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5820631f
+# __coconut_hash__ = 0x85c091b
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../../prelude-source/Text/Parsec/Expr.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ parser returns the function to apply:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -126,7 +126,9 @@ class _coconut_union_Assoc(_coconut.union_base):  #35 (line in Coconut source)
     data Assoc = AssocNone | AssocLeft | AssocRight
     """  #38 (line in Coconut source)
     __slots__ = ()  #35 (line in Coconut source)
-    if not TYPE_CHECKING:  #35 (line in Coconut source)
+    if TYPE_CHECKING:  #35 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[AssocNone], _coconut.typing.Type[AssocLeft], _coconut.typing.Type[AssocRight]], ...]]'  #35 (line in Coconut source)
+    else:  #35 (line in Coconut source)
         _coconut_union_variants = ('AssocNone', 'AssocLeft', 'AssocRight')  #35 (line in Coconut source)
 _coconut_union_Assoc.__name__ = _coconut_union_Assoc.__qualname__ = _coconut_py_str('Assoc')  #35 (line in Coconut source)
 class AssocNone(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocNone", ()), _coconut.union_variant):  #39 (line in Coconut source)
@@ -191,6 +193,7 @@ class AssocRight(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocRig
 if TYPE_CHECKING:  #35 (line in Coconut source)
     Assoc = AssocNone | AssocLeft | AssocRight  #35 (line in Coconut source)
 else:  #35 (line in Coconut source)
+    _coconut_union_Assoc.__union_variants__ = (AssocNone, AssocLeft, AssocRight)  #35 (line in Coconut source)
     Assoc = _coconut_union_Assoc  #35 (line in Coconut source)
 
 class _coconut_union_Operator(_coconut.union_base):  #44 (line in Coconut source)
@@ -200,7 +203,9 @@ class _coconut_union_Operator(_coconut.union_base):  #44 (line in Coconut source
                           | Postfix (ParsecT s u m (a -> a))
     """  #49 (line in Coconut source)
     __slots__ = ()  #44 (line in Coconut source)
-    if not TYPE_CHECKING:  #44 (line in Coconut source)
+    if TYPE_CHECKING:  #44 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Infix], _coconut.typing.Type[Prefix], _coconut.typing.Type[Postfix]], ...]]'  #44 (line in Coconut source)
+    else:  #44 (line in Coconut source)
         _coconut_union_variants = ('Infix', 'Prefix', 'Postfix')  #44 (line in Coconut source)
 _coconut_union_Operator.__name__ = _coconut_union_Operator.__qualname__ = _coconut_py_str('Operator')  #44 (line in Coconut source)
 class Infix(_coconut_union_Operator, _coconut.typing.NamedTuple("Infix", [("op", 'T.Any'), ("assoc", 'Assoc')]), _coconut.union_variant):  #50 (line in Coconut source)
@@ -268,6 +273,7 @@ class Postfix(_coconut_union_Operator, _coconut.typing.NamedTuple("Postfix", [("
 if TYPE_CHECKING:  #44 (line in Coconut source)
     Operator = Infix | Prefix | Postfix  #44 (line in Coconut source)
 else:  #44 (line in Coconut source)
+    _coconut_union_Operator.__union_variants__ = (Infix, Prefix, Postfix)  #44 (line in Coconut source)
     Operator = _coconut_union_Operator  #44 (line in Coconut source)
 
 if TYPE_CHECKING:  #55 (line in Coconut source)

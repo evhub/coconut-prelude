@@ -97,21 +97,21 @@ def _set_attr(obj: T.Any, name: str, val: T.Any) -> None =
 
 def _union_of(cls: type) -> type? =
     """
-    The union that cls is a variant of, if any (the class in its MRO that
-    lists the union's variants; Coconut has no public way to ask)
+    The union that cls is a variant of, if any: the class in its MRO that
+    holds __union_variants__ itself (its variants inherit the attribute)
     """
-    next((c for c in cls.__mro__ if "_coconut_union_variants" in c.__dict__), None)
+    next((c for c in cls.__mro__ if "__union_variants__" in c.__dict__), None)
 
 
-def _union_variants(union: type) -> T.List[type] =
-    """The data variants of a union."""
-    [c for c in union.__subclasses__() if hasattr(c, "_fields")]
+def _union_variants(union: type) -> T.Tuple[type, ...] =
+    """The variants of a union, in the order they're defined (none for anything else)."""
+    union.__dict__.get("__union_variants__", ())
 
 
 def _constructors_of(types: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...]:
     """Expand unions into their variants."""
     if len(types) == 1 and not types[0] `hasattr` "_fields":
-        return types[0].__subclasses__() |> tuple
+        return _union_variants(types[0])
     return types
 
 

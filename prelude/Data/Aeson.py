@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4ad024f8
+# __coconut_hash__ = 0x8ae1e422
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../prelude-source/Data/Aeson.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -44,7 +44,7 @@ functions field, fieldMaybe, and pair; (.!=) is an operator.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -141,7 +141,9 @@ class _coconut_union_Value(_coconut.union_base):  #45 (line in Coconut source)
     --  or a float
     """  #50 (line in Coconut source)
     __slots__ = ()  #45 (line in Coconut source)
-    if not TYPE_CHECKING:  #45 (line in Coconut source)
+    if TYPE_CHECKING:  #45 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Object], _coconut.typing.Type[Array], _coconut.typing.Type[String], _coconut.typing.Type[Number], _coconut.typing.Type[Bool], _coconut.typing.Type[Null]], ...]]'  #45 (line in Coconut source)
+    else:  #45 (line in Coconut source)
         _coconut_union_variants = ('Object', 'Array', 'String', 'Number', 'Bool', 'Null')  #45 (line in Coconut source)
 _coconut_union_Value.__name__ = _coconut_union_Value.__qualname__ = _coconut_py_str('Value')  #45 (line in Coconut source)
 class Object(_coconut_union_Value, _coconut.typing.NamedTuple("Object", [("items", 'T.Mapping[str, T.Any]')]), _coconut.union_variant):  #51 (line in Coconut source)
@@ -268,6 +270,7 @@ class Null(_coconut_union_Value, _coconut.collections.namedtuple("Null", ()), _c
 if TYPE_CHECKING:  #45 (line in Coconut source)
     Value = Object | Array | String | Number | Bool | Null  #45 (line in Coconut source)
 else:  #45 (line in Coconut source)
+    _coconut_union_Value.__union_variants__ = (Object, Array, String, Number, Bool, Null)  #45 (line in Coconut source)
     Value = _coconut_union_Value  #45 (line in Coconut source)
 
 def _value_type_name(v: T.Any) -> str:  #59 (line in Coconut source)
@@ -1318,7 +1321,9 @@ class _coconut_union_Result(_coconut.union_base):  #190 (line in Coconut source)
     data Result a = Error String | Success a
     """  #193 (line in Coconut source)
     __slots__ = ()  #190 (line in Coconut source)
-    if not TYPE_CHECKING:  #190 (line in Coconut source)
+    if TYPE_CHECKING:  #190 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Error], _coconut.typing.Type[Success]], ...]]'  #190 (line in Coconut source)
+    else:  #190 (line in Coconut source)
         _coconut_union_variants = ('Error', 'Success')  #190 (line in Coconut source)
 _coconut_union_Result.__name__ = _coconut_union_Result.__qualname__ = _coconut_py_str('Result')  #190 (line in Coconut source)
 class Error(_coconut_union_Result, _coconut.typing.NamedTuple("Error", [("msg", 'str')]), _coconut.union_variant):  #194 (line in Coconut source)
@@ -1366,6 +1371,7 @@ class Success(_coconut_union_Result, _coconut.typing.NamedTuple("Success", [("x"
 if TYPE_CHECKING:  #190 (line in Coconut source)
     Result = Error | Success  #190 (line in Coconut source)
 else:  #190 (line in Coconut source)
+    _coconut_union_Result.__union_variants__ = (Error, Success)  #190 (line in Coconut source)
     Result = _coconut_union_Result  #190 (line in Coconut source)
 
 def _type_name(tp: T.Any) -> str:  #198 (line in Coconut source)

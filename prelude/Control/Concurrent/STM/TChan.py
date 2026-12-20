@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xee2145d8
+# __coconut_hash__ = 0xf23b5668
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TChan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ broadcast channels, which only their duplicates can read).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -112,7 +112,9 @@ class _coconut_union__TList(_coconut.union_base):  #15 (line in Coconut source)
     --  the next write fills it
     """  #20 (line in Coconut source)
     __slots__ = ()  #15 (line in Coconut source)
-    if not TYPE_CHECKING:  #15 (line in Coconut source)
+    if TYPE_CHECKING:  #15 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[_TNil], _coconut.typing.Type[_TCons]], ...]]'  #15 (line in Coconut source)
+    else:  #15 (line in Coconut source)
         _coconut_union_variants = ('_TNil', '_TCons')  #15 (line in Coconut source)
 _coconut_union__TList.__name__ = _coconut_union__TList.__qualname__ = _coconut_py_str('_TList')  #15 (line in Coconut source)
 class _TNil(_coconut_union__TList, _coconut.collections.namedtuple("_TNil", ()), _coconut.union_variant):  #21 (line in Coconut source)
@@ -159,6 +161,7 @@ class _TCons(_coconut_union__TList, _coconut.typing.NamedTuple("_TCons", [("head
 if TYPE_CHECKING:  #15 (line in Coconut source)
     _TList = _TNil | _TCons  #15 (line in Coconut source)
 else:  #15 (line in Coconut source)
+    _coconut_union__TList.__union_variants__ = (_TNil, _TCons)  #15 (line in Coconut source)
     _TList = _coconut_union__TList  #15 (line in Coconut source)
 
 class TChan(_coconut.typing.NamedTuple("TChan", [("read", 'TVar'), ("write", 'TVar')])):  #25 (line in Coconut source)

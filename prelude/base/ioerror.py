@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfce7dbf9
+# __coconut_hash__ = 0x584471e2
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../prelude-source/base/ioerror.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ OSErrors of the matching class, so Python code can catch them as usual.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -119,7 +119,9 @@ class _coconut_union_IOErrorType(_coconut.union_base):  #30 (line in Coconut sou
     -- shown as in GHC ("does not exist", "permission denied", ...)
     """  #34 (line in Coconut source)
     __slots__ = ()  #30 (line in Coconut source)
-    if not TYPE_CHECKING:  #30 (line in Coconut source)
+    if TYPE_CHECKING:  #30 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[AlreadyExists], _coconut.typing.Type[NoSuchThing], _coconut.typing.Type[ResourceBusy], _coconut.typing.Type[ResourceExhausted], _coconut.typing.Type[EOF], _coconut.typing.Type[IllegalOperation], _coconut.typing.Type[PermissionDenied], _coconut.typing.Type[UserError], _coconut.typing.Type[UnsatisfiedConstraints], _coconut.typing.Type[SystemFailure], _coconut.typing.Type[ProtocolError], _coconut.typing.Type[OtherError], _coconut.typing.Type[InvalidArgument], _coconut.typing.Type[InappropriateType], _coconut.typing.Type[HardwareFault], _coconut.typing.Type[UnsupportedOperation], _coconut.typing.Type[TimeExpired], _coconut.typing.Type[ResourceVanished], _coconut.typing.Type[Interrupted]], ...]]'  #30 (line in Coconut source)
+    else:  #30 (line in Coconut source)
         _coconut_union_variants = ('AlreadyExists', 'NoSuchThing', 'ResourceBusy', 'ResourceExhausted', 'EOF', 'IllegalOperation', 'PermissionDenied', 'UserError', 'UnsatisfiedConstraints', 'SystemFailure', 'ProtocolError', 'OtherError', 'InvalidArgument', 'InappropriateType', 'HardwareFault', 'UnsupportedOperation', 'TimeExpired', 'ResourceVanished', 'Interrupted')  #30 (line in Coconut source)
 
     def __show__(self: IOErrorType) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #56 (line in Coconut source)
@@ -498,6 +500,7 @@ class Interrupted(_coconut_union_IOErrorType, _coconut.collections.namedtuple("I
 if TYPE_CHECKING:  #30 (line in Coconut source)
     IOErrorType = AlreadyExists | NoSuchThing | ResourceBusy | ResourceExhausted | EOF | IllegalOperation | PermissionDenied | UserError | UnsatisfiedConstraints | SystemFailure | ProtocolError | OtherError | InvalidArgument | InappropriateType | HardwareFault | UnsupportedOperation | TimeExpired | ResourceVanished | Interrupted  #30 (line in Coconut source)
 else:  #30 (line in Coconut source)
+    _coconut_union_IOErrorType.__union_variants__ = (AlreadyExists, NoSuchThing, ResourceBusy, ResourceExhausted, EOF, IllegalOperation, PermissionDenied, UserError, UnsatisfiedConstraints, SystemFailure, ProtocolError, OtherError, InvalidArgument, InappropriateType, HardwareFault, UnsupportedOperation, TimeExpired, ResourceVanished, Interrupted)  #30 (line in Coconut source)
     IOErrorType = _coconut_union_IOErrorType  #30 (line in Coconut source)
 
 _type_names: T.Dict[str, str] = {"AlreadyExists": "already exists", "NoSuchThing": "does not exist", "ResourceBusy": "resource busy", "ResourceExhausted": "resource exhausted", "EOF": "end of file", "IllegalOperation": "illegal operation", "PermissionDenied": "permission denied", "UserError": "user error", "UnsatisfiedConstraints": "unsatisfied constraints", "SystemFailure": "system error", "ProtocolError": "protocol error", "OtherError": "failed", "InvalidArgument": "invalid argument", "InappropriateType": "inappropriate type", "HardwareFault": "hardware fault", "UnsupportedOperation": "unsupported operation", "TimeExpired": "timeout", "ResourceVanished": "resource vanished", "Interrupted": "interrupted"}  #61 (line in Coconut source)

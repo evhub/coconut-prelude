@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbbde96d4
+# __coconut_hash__ = 0xca83dad3
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../../prelude-source/Control/Monad/Free.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ program only, e.g.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -123,7 +123,9 @@ class _coconut_union_FreeMonad(_coconut.union_base, _coconut.typing.Generic[_coc
     --  it, so none of them can share its name)
     """  #33 (line in Coconut source)
     __slots__ = ()  #28 (line in Coconut source)
-    if not TYPE_CHECKING:  #28 (line in Coconut source)
+    if TYPE_CHECKING:  #28 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_FreeMonad[_coconut.typing.Any]], ...]]'  #28 (line in Coconut source)
+    else:  #28 (line in Coconut source)
         _coconut_union_variants = ('Pure', 'Free', 'FreeBind')  #28 (line in Coconut source)
 
     @staticmethod  #39 (line in Coconut source)
@@ -252,6 +254,7 @@ class FreeBind(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fie
 if TYPE_CHECKING:  #28 (line in Coconut source)
     FreeMonad = _coconut.typing.Union[Pure[_coconut_typevar_A_0], Free[_coconut_typevar_A_0], FreeBind[_coconut_typevar_A_0]]  #28 (line in Coconut source)
 else:  #28 (line in Coconut source)
+    _coconut_union_FreeMonad.__union_variants__ = (Pure, Free, FreeBind)  #28 (line in Coconut source)
     FreeMonad = _coconut_union_FreeMonad  #28 (line in Coconut source)
 
 _nullFree: FreeMonad[T.Any] = Pure(None)  #48 (line in Coconut source)

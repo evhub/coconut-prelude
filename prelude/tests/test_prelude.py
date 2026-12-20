@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa9593fe2
+# __coconut_hash__ = 0x3b1032d
 
-# Compiled with Coconut version 3.3.1-post_dev10
+# Compiled with Coconut version 3.3.1-post_dev11
 # This file was compiled from ../../prelude-source/tests/test_prelude.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev10', '39', True)
+_coconut_header_info = ('3.3.1-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1181,7 +1181,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_function_monad)  #717 (lin
 def test_deriving() -> None:  #724 (line in Coconut source)
     class _coconut_union_Color(_coconut.union_base):  #725 (line in Coconut source)
         __slots__ = ()  #725 (line in Coconut source)
-        if not TYPE_CHECKING:  #725 (line in Coconut source)
+        if TYPE_CHECKING:  #725 (line in Coconut source)
+            __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Red], _coconut.typing.Type[Green], _coconut.typing.Type[Blue]], ...]]'  #725 (line in Coconut source)
+        else:  #725 (line in Coconut source)
             _coconut_union_variants = ('Red', 'Green', 'Blue')  #725 (line in Coconut source)
     _coconut_union_Color.__name__ = _coconut_union_Color.__qualname__ = _coconut_py_str('Color')  #725 (line in Coconut source)
     class Red(_coconut_union_Color, _coconut.collections.namedtuple("Red", ()), _coconut.union_variant):  #726 (line in Coconut source)
@@ -1245,6 +1247,7 @@ def test_deriving() -> None:  #724 (line in Coconut source)
     if TYPE_CHECKING:  #725 (line in Coconut source)
         Color = Red | Green | Blue  #725 (line in Coconut source)
     else:  #725 (line in Coconut source)
+        _coconut_union_Color.__union_variants__ = (Red, Green, Blue)  #725 (line in Coconut source)
         Color = _coconut_union_Color  #725 (line in Coconut source)
 
     deriving(Ord, Enum, Bounded, Read)(Color)  #730 (line in Coconut source)
