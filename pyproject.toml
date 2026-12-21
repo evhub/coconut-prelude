@@ -13,7 +13,7 @@ requires-python = ">=3.9"
 dependencies = [
     # needed only for the type stubs of Coconut's built-ins, so that
     # Pyright can check code that uses coconut-prelude
-    "coconut",
+    "coconut>=3.4.0",
 ]
 keywords = ["haskell", "prelude", "functional", "coconut", "monad"]
 classifiers = [
@@ -26,7 +26,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-dev = ["coconut-develop[watch,pyright]>=3.3.1.post0.dev19", "pytest"]
+dev = ["coconut-develop[watch,pyright]>=3.3.1.post0.dev20", "pytest"]
 
 [project.urls]
 Homepage = "https://github.com/evhub/coconut-prelude"
