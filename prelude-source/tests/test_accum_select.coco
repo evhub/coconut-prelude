@@ -23,7 +23,7 @@ from prelude.tests.helpers import raised
 async def fresh(name: str) -> AccumT:
     """Add a name, with primes if it's already taken."""
     taken = await look
-    unused = next(dropwhile((.in taken), (name + "'" * i for i in count())))
+    unused = next(dropwhile((. in taken), (name + "'" * i for i in count())))
     await add([unused])
     return pure(unused)
 

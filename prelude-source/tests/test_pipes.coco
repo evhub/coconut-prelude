@@ -76,7 +76,7 @@ def test_each() -> None:
 
 def test_effects_are_interleaved() -> None:
     log = unIO(newIORef([]))
-    note = (s, x) => modifyIORef(log, (.+[(s, x)]))
+    note = (s, x) => modifyIORef(log, (. + [(s, x)]))
     source = each([1, 2, 3]) >-> P.chain(note$("made"))
     unIO(runEffect(source >-> P.take(2) >-> P.mapM_(note$("used"))))
     assert unIO(readIORef(log)) == [("made", 1), ("used", 1), ("made", 2), ("used", 2)]
@@ -97,7 +97,9 @@ def test_for_and_feed() -> None:
     assert items(for_(each([1, 2]), twice)) == [1, 1, 2, 2]
     assert items((each ~> twice)([1, 2])) == [1, 1, 2, 2]
     # nested bodies keep their place
-    assert items(for_(each([1, 2]), x => for_(each("ab"), y => yield_((x, y))))) == [(1, "a"), (1, "b"), (2, "a"), (2, "b")]
+    assert items(for_(each([1, 2]), x => for_(each("ab"), y => yield_((x, y))))) == [
+        (1, "a"), (1, "b"), (2, "a"), (2, "b")
+    ]
     # each await_ runs the action on the left
     log = unIO(newIORef(0))
     tick = modifyIORef(log, (.+1)) `seqM` readIORef(log)
