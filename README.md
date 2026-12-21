@@ -46,7 +46,7 @@ assert (.+1) <$> Right(1) == Right(2)
 assert traverse(x => safe_div(1, x), [1, 2, 0]) == nothing
 
 match Just(x) in safe_div(1, 4):
-    print(x)  # prints 0.25
+    assert x == 0.25
 
 # show and read speak Haskell
 assert show(Just([Left(-1), Right("a")])) == 'Just [Left (-1),Right "a"]'
@@ -297,6 +297,16 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
+## Changes in 0.4.0
+
+Nothing was removed or renamed since 0.3.0. The highlights:
+- `@do async def` blocks (`x = await m`), which type every bind; the monads are now generic in their result (`IO[A]`, `State[S, A]`, …).
+- `@instance` declares type class instances for types you don't own, and `@overloaded` defines your own type class methods.
+- Asynchronous exceptions as in GHC (`throwTo`, `killThread`, `mask`), with `bracket` and friends masked as in base and a `timeout` that stops the action.
+- New libraries: `Pipes`, `Options.Applicative`, `Data.Time`, `Control.Comonad`, `Data.Profunctor`, `Data.These` and `Data.Semialign`, `Data.Map.Merge`, `Control.Monad.Trans.Accum`/`Select`/`Identity`, and the rest of the stm and transformers packages.
+
+Also new: the async package's `Async` handles, `System.IO.Error`, `System.Console.GetOpt`, `Data.Typeable`, `Data.Dynamic`, `Data.Coerce`, `Data.Functor.Classes`, `Data.Foldable1`, `Control.Monad.Fix`, `Numeric.Natural`, `QSem`/`QSemN`, mutable arrays (`Data.Array.MArray`/`ST`/`IO`), `Text.ParserCombinators.ReadPrec` and `Text.Read.Lex` (with `readPrec`, `lexP`, and `parens` in `Text.Read`), `Data.Tree`'s `leaves`/`edges`/`pathsToRoot`/`pathsFromRoot`, `Data.Semigroup`'s `Arg`/`ArgMin`/`ArgMax` and `WrappedMonoid`, `Data.Bits`' `And`/`Ior`/`Xor`/`Iff` monoids and `.^.`/`.<<.`/`.>>.` operators, `some`/`many`, the transformer types re-exported from `Control.Monad.State`/`Reader`/`Writer` as in mtl, and more of `Data.List.NonEmpty`, `Data.Map`/`Data.IntMap`, `Data.Set`, `Data.Sequence`, `Data.Traversable`, `Control.Concurrent.MVar`, and `Control.Exception`.
+
 ## Changes in 0.3.0
 
 0.3.0 is a ground-up rewrite for modern Coconut and pyright. Breaking changes from 0.2:
@@ -310,7 +320,5 @@ make watch    # recompile on changes
 - `enumFromThen` is infinite for integers, as in Haskell.
 - `reverse` returns a list (or a `str` for `str`s).
 - `show` and `read` now produce and accept Haskell syntax.
-
-Since 0.3.0: `@do async def` blocks with typed binds, `@instance` and `@overloaded`, monads that are generic in their result, `Pipes`, `Control.Monad.Trans.Accum`/`Select`, asynchronous exceptions (`throwTo`, `killThread`, `mask`, with `bracket` and friends masked as in base), the async package's `Async` handles, a `timeout` that stops the action, `System.IO.Error`, `System.Console.GetOpt`, `Data.Typeable`, `Data.Dynamic`, `Data.Coerce`, `Data.Functor.Classes`, `Data.Foldable1`, `Control.Monad.Fix`, `Numeric.Natural`, `QSem`/`QSemN`, mutable arrays (`Data.Array.MArray`/`ST`/`IO`), `Text.ParserCombinators.ReadPrec` and `Text.Read.Lex` (with `readPrec`, `lexP`, and `parens` in `Text.Read`), `Data.Tree`'s `leaves`/`edges`/`pathsToRoot`/`pathsFromRoot`, `Data.Semigroup`'s `Arg`/`ArgMin`/`ArgMax` and `WrappedMonoid`, `Data.Bits`' `And`/`Ior`/`Xor`/`Iff` monoids and `.^.`/`.<<.`/`.>>.` operators, `some`/`many`, the transformer types re-exported from `Control.Monad.State`/`Reader`/`Writer` as in mtl, and more of `Data.List.NonEmpty`, `Data.Map`/`Data.IntMap`, `Data.Set`, `Data.Sequence`, `Data.Traversable`, `Control.Concurrent.MVar`, and `Control.Exception`.
 
 New in 0.3.0: most of Haskell's `base` (see the modules table above), including `Data.Map`/`Data.Set`, monad transformers, `ReadP`, `Numeric`, `Text.Printf`, `Control.Exception`, and `Control.Concurrent`.
