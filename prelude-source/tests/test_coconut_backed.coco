@@ -1,8 +1,8 @@
 """Tests for the parts of the prelude backed directly by Coconut built-ins
 (thread_map concurrency, frozendict maps, Expected, lift/lift_apart)."""
 
-import time
 from collections import OrderedDict as _OrderedDict
+from threading import Barrier as _Barrier
 
 from prelude.base.types import Just, nothing, Left, Right
 from prelude.base.classes import bind, pure, \fmap, seqM
@@ -33,10 +33,14 @@ from prelude import operator <|>
 def _slow(n: int) -> IO = threadDelay(n * 5 * 10**4) `seqM` IO(() => n)
 
 
+def _together(size: int) -> int -> IO[int] =
+    """Actions that each wait until size of them are running at once (or fail)."""
+    n => IO(() => ident(n, side_effect=_ => barrier.wait())) where:
+        barrier = _Barrier(size, timeout=30)
+
+
 def test_map_concurrently_runs_at_once() -> None:
-    start = time.time()
-    assert unIO(mapConcurrently(_slow, [3, 1, 2])) == [3, 1, 2]
-    assert time.time() - start < 0.25
+    assert unIO(mapConcurrently(_together(3), [3, 1, 2])) == [3, 1, 2]
     assert unIO(mapConcurrently(_slow, (1, 2))) == (1, 2)
     assert unIO(mapConcurrently(_slow, {"a": 1, "b": 2})) == {"a": 1, "b": 2}
     assert unIO(mapConcurrently(_slow, Just(1))) == Just(1)
@@ -49,9 +53,7 @@ def test_concurrently_and_race() -> None:
     assert unIO(concurrently(_slow(2), _slow(1))) == (2, 1)
     assert unIO(race(_slow(4), _slow(1))) == Right(1)
     assert unIO(race(_slow(1), _slow(4))) == Left(1)
-    start = time.time()
-    assert unIO(runConcurrently(traverse(_slow ..> Concurrently, [3, 3, 3]))) == [3, 3, 3]
-    assert time.time() - start < 0.4
+    assert unIO(runConcurrently(traverse(_together(3) ..> Concurrently, [3, 3, 3]))) == [3, 3, 3]
     assert unIO(runConcurrently(Concurrently(_slow(4)) <|> Concurrently(_slow(1)))) == 1
 
 
