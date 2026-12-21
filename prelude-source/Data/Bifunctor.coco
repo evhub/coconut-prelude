@@ -16,7 +16,7 @@ class Bifunctor(T.Protocol):
     class Bifunctor p where
         bimap :: (a -> b) -> (c -> d) -> p a c -> p b d
     """
-    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any: ...
+    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any, /) -> T.Any: ...
 
 
 case def bimap:

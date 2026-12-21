@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5eb79c69
+# __coconut_hash__ = 0x1b4d30bc
 
-# Compiled with Coconut version 3.3.1-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev3
 # This file was compiled from ../../prelude-source/tests/test_profunctor.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev3', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -180,7 +180,7 @@ def test_star():  #52 (line in Coconut source)
     star = Star(safe_recip)  #53 (line in Coconut source)
     assert dimap(lambda x: x - 1, lambda x: x * 2, star)(3) == Just(1.0)  #54 (line in Coconut source)
     assert rmap(str, star)(4) == Just("0.25")  #55 (line in Coconut source)
-    assert (isinstance)(fmap(str, star), Star)  #56 (line in Coconut source)
+    assert fmap(str, star)(4) == Just("0.25")  #56 (line in Coconut source)
     assert [first_(star)((x, "k")) for x in (2, 0)] == [Just((0.5, "k")), nothing]  #57 (line in Coconut source)
     assert second_(star)(("k", 2)) == Just(("k", 0.5))  #58 (line in Coconut source)
     assert [left_(star)(e) for e in [Left(2), Left(0)]] == [Just(Left(0.5)), nothing]  #59 (line in Coconut source)

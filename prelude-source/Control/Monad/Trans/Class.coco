@@ -15,7 +15,7 @@ class MonadTrans(T.Protocol):
     -- implemented by the static __lift__ method
     """
     @staticmethod
-    def __lift__(m: T.Any) -> T.Any = bot
+    def __lift__(m: T.Any, /) -> T.Any = bot
 
 
 __all__ = [

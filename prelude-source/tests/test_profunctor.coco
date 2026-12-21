@@ -53,7 +53,7 @@ def test_star():
     star = Star(safe_recip)
     assert dimap(x => x - 1, x => x * 2, star)(3) == Just(1.0)
     assert rmap(str, star)(4) == Just("0.25")
-    assert fmap(str, star) `isinstance` Star
+    assert fmap(str, star)(4) == Just("0.25")
     assert [first_(star)((x, "k")) for x in (2, 0)] == [Just((0.5, "k")), nothing]
     assert second_(star)(("k", 2)) == Just(("k", 0.5))
     assert [left_(star)(e) for e in [Left(2), Left(0)]] == [Just(Left(0.5)), nothing]

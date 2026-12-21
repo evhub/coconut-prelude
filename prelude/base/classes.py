@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfbed31f8
+# __coconut_hash__ = 0x764d7347
 
-# Compiled with Coconut version 3.3.1-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev3
 # This file was compiled from ../../prelude-source/base/classes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ Just(1) `bind` (x => pure(x + 1)) == Just(2).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.3.1-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev3', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1440,7 +1440,7 @@ _coconut_typevar_F_0 = _coconut.typing.TypeVar("_coconut_typevar_F_0", infer_var
 _coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #367 (line in Coconut source)
 class SupportsFmap(T.Protocol, _coconut.typing.Generic[_coconut_typevar_F_0, _coconut_typevar_R_0]):  #367 (line in Coconut source)
     """Anything with an __fmap__ method."""  #368 (line in Coconut source)
-    def __fmap__(self, func: _coconut_typevar_F_0) -> _coconut_typevar_R_0:  #369 (line in Coconut source)
+    def __fmap__(self, func: _coconut_typevar_F_0, /) -> _coconut_typevar_R_0:  #369 (line in Coconut source)
         return bot  #369 (line in Coconut source)
 
 
@@ -1870,7 +1870,7 @@ _coconut_typevar_F_2 = _coconut.typing.TypeVar("_coconut_typevar_F_2", infer_var
 _coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #497 (line in Coconut source)
 class SupportsBind(T.Protocol, _coconut.typing.Generic[_coconut_typevar_F_2, _coconut_typevar_R_2]):  #497 (line in Coconut source)
     """Anything with a __bind__ method."""  #498 (line in Coconut source)
-    def __bind__(self, func: _coconut_typevar_F_2) -> _coconut_typevar_R_2:  #499 (line in Coconut source)
+    def __bind__(self, func: _coconut_typevar_F_2, /) -> _coconut_typevar_R_2:  #499 (line in Coconut source)
         return bot  #499 (line in Coconut source)
 
 

@@ -15,7 +15,7 @@ class MonadIO(T.Protocol):
     --  transformers in Control.Monad.Trans have it)
     """
     @staticmethod
-    def __liftIO__(io: T.Any) -> T.Any = bot
+    def __liftIO__(io: T.Any, /) -> T.Any = bot
 
 
 __all__ = [

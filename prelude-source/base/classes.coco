@@ -366,7 +366,7 @@ def asTypeOf[A](x: A, y: A) -> A =
 
 class SupportsFmap[F, R](T.Protocol):
     """Anything with an __fmap__ method."""
-    def __fmap__(self, func: F) -> R = bot
+    def __fmap__(self, func: F, /) -> R = bot
 
 
 case def \fmap[A, B, R, F]:
@@ -496,7 +496,7 @@ def apFlipped(xs: T.Any, fs: T.Any) -> T.Any =
 
 class SupportsBind[F, R](T.Protocol):
     """Anything with a __bind__ method."""
-    def __bind__(self, func: F) -> R = bot
+    def __bind__(self, func: F, /) -> R = bot
 
 
 def _flat_items(m: T.Any, func: T.Any) -> T.Iterator[T.Any] =

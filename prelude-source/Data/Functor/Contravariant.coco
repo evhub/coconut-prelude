@@ -18,7 +18,7 @@ class Contravariant(T.Protocol):
     class Contravariant f where
         contramap :: (a' -> a) -> f a -> f a'
     """
-    def __contramap__(self, func: T.Any -> T.Any) -> T.Any: ...
+    def __contramap__(self, func: T.Any -> T.Any, /) -> T.Any: ...
 
 
 def contramap(func: T.Any -> T.Any, x: T.Any) -> T.Any =

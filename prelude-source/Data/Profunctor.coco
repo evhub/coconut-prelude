@@ -32,7 +32,7 @@ class Profunctor(T.Protocol):
     class Profunctor p where
         dimap :: (a -> b) -> (c -> d) -> p b c -> p a d
     """
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any: ...
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any, /) -> T.Any: ...
 
 
 case def dimap:
