@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x35feebdf
+
+# Compiled with Coconut version 3.3.1-post_dev19
+# This file was compiled from ../../prelude-source/tests/test_profunctor.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""Tests for Data.Profunctor."""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.3.1-post_dev19', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+from prelude.base.classes import fmap  #3 (line in Coconut source)
+from prelude.base.classes import mappend  #3 (line in Coconut source)
+from prelude.base.classes import asTypeOf  #3 (line in Coconut source)
+from prelude.base.types import Maybe  #4 (line in Coconut source)
+from prelude.base.types import Just  #4 (line in Coconut source)
+from prelude.base.types import nothing  #4 (line in Coconut source)
+from prelude.base.types import Left  #4 (line in Coconut source)
+from prelude.base.types import Right  #4 (line in Coconut source)
+from prelude.Data.Monoid import Sum  #5 (line in Coconut source)
+from prelude.Control.Lens import traversed  #6 (line in Coconut source)
+from prelude.Control.Lens import both  #6 (line in Coconut source)
+from prelude.Control.Lens import _2  #6 (line in Coconut source)
+from prelude.Data.Profunctor import dimap  #7 (line in Coconut source)
+from prelude.Data.Profunctor import lmap  #7 (line in Coconut source)
+from prelude.Data.Profunctor import rmap  #7 (line in Coconut source)
+from prelude.Data.Profunctor import first_  #7 (line in Coconut source)
+from prelude.Data.Profunctor import second_  #7 (line in Coconut source)
+from prelude.Data.Profunctor import uncurry_  #7 (line in Coconut source)
+from prelude.Data.Profunctor import strong  #7 (line in Coconut source)
+from prelude.Data.Profunctor import left_  #7 (line in Coconut source)
+from prelude.Data.Profunctor import right_  #7 (line in Coconut source)
+from prelude.Data.Profunctor import closed  #7 (line in Coconut source)
+from prelude.Data.Profunctor import curry_  #7 (line in Coconut source)
+from prelude.Data.Profunctor import map_  #7 (line in Coconut source)
+from prelude.Data.Profunctor import wander  #7 (line in Coconut source)
+from prelude.Data.Profunctor import traverseP  #7 (line in Coconut source)
+from prelude.Data.Profunctor import Star  #7 (line in Coconut source)
+from prelude.Data.Profunctor import Costar  #7 (line in Coconut source)
+from prelude.Data.Profunctor import Forget  #7 (line in Coconut source)
+from .helpers import raised  #26 (line in Coconut source)
+
+
+@_coconut_tco  #29 (line in Coconut source)
+def safe_recip(x: float) -> Maybe[float]:  #29 (line in Coconut source)
+    if x:  #29 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(1 / x)  #29 (line in Coconut source)
+    return nothing  #29 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(safe_recip)  #29 (line in Coconut source)
+
+
+def test_functions():  #32 (line in Coconut source)
+    assert dimap(len, str, lambda x: x * 2)("abc") == "6"  #33 (line in Coconut source)
+    assert lmap(len, lambda x: x + 1)("ab") == 3  #34 (line in Coconut source)
+    assert rmap(str, lambda x: x + 1)(2) == "3"  #35 (line in Coconut source)
+    assert first_(lambda x: x + 1)((1, "a")) == (2, "a")  #36 (line in Coconut source)
+    assert second_(lambda x: x + 1)(("a", 1)) == ("a", 2)  #37 (line in Coconut source)
+    assert uncurry_(lambda x: lambda y: x + y)((1, 2)) == 3  #38 (line in Coconut source)
+    assert strong(lambda x, y: (x, y), lambda x: x * 10)(3) == (3, 30)  #39 (line in Coconut source)
+    assert [left_(lambda x: x + 1)(e) for e in [Left(1), Right("a")]] == [Left(2), Right("a")]  #40 (line in Coconut source)
+    assert [right_(lambda x: x + 1)(e) for e in [Left("a"), Right(1)]] == [Left("a"), Right(2)]  #41 (line in Coconut source)
+    assert closed(lambda x: x + 1)(lambda x: x * 2)(5) == 11  #42 (line in Coconut source)
+    if TYPE_CHECKING:  #43 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(x - y) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #43 (line in Coconut source)
+    else:  #43 (line in Coconut source)
+        @_coconut_mark_as_match  #43 (line in Coconut source)
+        def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #43 (line in Coconut source)
+            _coconut_match_check_0 = False  #43 (line in Coconut source)
+            _coconut_match_temp_0 = False  #43 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #43 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_sentinel  #43 (line in Coconut source)
+            if TYPE_CHECKING:  #43 (line in Coconut source)
+                x = _coconut_sentinel  #43 (line in Coconut source)
+                y = _coconut_sentinel  #43 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error()  #43 (line in Coconut source)
+            if _coconut_match_first_arg is not _coconut_sentinel:  #43 (line in Coconut source)
+                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #43 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #43 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #43 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #43 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_1, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #43 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)  #43 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_1[0]  #43 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_1[1]  #43 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #43 (line in Coconut source)
+                        _coconut_match_check_0 = True  #43 (line in Coconut source)
+            if _coconut_match_check_0:  #43 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  #43 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #43 (line in Coconut source)
+                if _coconut_match_set_name_y is not _coconut_sentinel:  #43 (line in Coconut source)
+                    y = _coconut_match_set_name_y  #43 (line in Coconut source)
+            if _coconut_match_check_0 and (_coconut_match_temp_0):  #43 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'assert curry_(def ((x, y)) => x - y)(10)(3) == 7\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #43 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #43 (line in Coconut source)
+                raise _coconut_FunctionMatchError('assert curry_(def ((x, y)) => x - y)(10)(3) == 7', _coconut_match_args)  #43 (line in Coconut source)
+            return x - y  #43 (line in Coconut source)
+
+    assert curry_(((lambda _coconut_lambda_arg_0: ([(x - y) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))(10)(3) == 7  #43 (line in Coconut source)
+    assert map_(lambda x: x + 1)([1, 2]) == [2, 3]  #44 (line in Coconut source)
+    assert map_(lambda x: x + 1)(Just(1)) == Just(2)  #45 (line in Coconut source)
+    assert traverseP(lambda x: x * 2)((1, 2)) == (2, 4)  #46 (line in Coconut source)
+    assert wander(both, lambda x: -x)((1, 2)) == (-1, -2)  #47 (line in Coconut source)
+    assert wander(_coconut_forward_compose(_2, traversed), str)([(1, 2), (3, 4)]) == [(1, "2"), (3, "4")]  #48 (line in Coconut source)
+    assert (isinstance)(raised(lambda: dimap(ident, ident, 3)), TypeError)  #49 (line in Coconut source)
+
+
+
+def test_star():  #52 (line in Coconut source)
+    star = Star(safe_recip)  #53 (line in Coconut source)
+    assert dimap(lambda x: x - 1, lambda x: x * 2, star)(3) == Just(1.0)  #54 (line in Coconut source)
+    assert rmap(str, star)(4) == Just("0.25")  #55 (line in Coconut source)
+    assert (isinstance)(fmap(str, star), Star)  #56 (line in Coconut source)
+    assert [first_(star)((x, "k")) for x in (2, 0)] == [Just((0.5, "k")), nothing]  #57 (line in Coconut source)
+    assert second_(star)(("k", 2)) == Just(("k", 0.5))  #58 (line in Coconut source)
+    assert [left_(star)(e) for e in [Left(2), Left(0)]] == [Just(Left(0.5)), nothing]  #59 (line in Coconut source)
+    assert right_(star)(Right(4)) == Just(Right(0.25))  #60 (line in Coconut source)
+# the side that isn't run is pure(...), which takes its type from where it's used
+    assert [(asTypeOf)(left_(star)(Right("r")), nothing), (asTypeOf)(right_(star)(Left("l")), nothing)] == [Just(Right("r")), Just(Left("l"))]  #62 (line in Coconut source)
+# traversing with a Star is traverse: one failure fails the whole thing
+    assert [traverseP(star)(xs) for xs in [[1, 2, 4], [1, 0]]] == [Just([1.0, 0.5, 0.25]), nothing]  #67 (line in Coconut source)
+    assert (asTypeOf)(traverseP(star)([]), nothing) == Just([])  #68 (line in Coconut source)
+    assert wander(both, star)((2, 4)) == Just((0.5, 0.25))  #69 (line in Coconut source)
+
+
+
+def test_costar():  #72 (line in Coconut source)
+    total = Costar(sum)  #73 (line in Coconut source)
+    assert total([1, 2, 3]) == 6  #74 (line in Coconut source)
+    assert dimap(len, str, total)(["a", "bc"]) == "3"  #75 (line in Coconut source)
+    assert lmap(lambda x: x * 2, total)((1, 2)) == 6  #76 (line in Coconut source)
+    assert closed(total)([lambda x: x, lambda x: x * 10])(2) == 22  #77 (line in Coconut source)
+
+
+
+def test_forget():  #80 (line in Coconut source)
+    get_len = Forget(len)  #81 (line in Coconut source)
+    assert get_len.runForget("abc") == 3  #82 (line in Coconut source)
+    assert rmap(str, get_len).runForget("ab") == 2  #83 (line in Coconut source)
+    assert lmap(str, get_len).runForget(12345) == 5  #84 (line in Coconut source)
+    assert first_(get_len).runForget(("ab", 1)) == 2  #85 (line in Coconut source)
+    assert second_(get_len).runForget((1, "abc")) == 3  #86 (line in Coconut source)
+    as_sum = Forget(Sum)  #87 (line in Coconut source)
+    assert left_(as_sum).runForget(Left(4)) == Sum(4)  #88 (line in Coconut source)
+# (mempty when there's nothing to forget)
+    assert mappend(Sum(1), right_(as_sum).runForget(Left(4))) == Sum(1)  #90 (line in Coconut source)
+# wandering with Forget folds over the targets with their Monoid
+    assert traverseP(as_sum).runForget([1, 2, 3]) == Sum(6)  #92 (line in Coconut source)
+    assert traverseP(Forget(lambda x: [x, x])).runForget((1, 2)) == [1, 1, 2, 2]  #93 (line in Coconut source)

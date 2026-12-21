@@ -1,0 +1,93 @@
+"""Tests for Data.Profunctor."""
+
+from prelude.base.classes import \fmap, mappend, asTypeOf
+from prelude.base.types import Maybe, Just, nothing, Left, Right
+from prelude.Data.Monoid import Sum
+from prelude.Control.Lens import traversed, both, _2
+from prelude.Data.Profunctor import (
+    dimap,
+    lmap,
+    rmap,
+    first_,
+    second_,
+    uncurry_,
+    strong,
+    left_,
+    right_,
+    closed,
+    curry_,
+    map_,
+    wander,
+    traverseP,
+    Star,
+    Costar,
+    Forget,
+)
+from .helpers import raised
+
+
+def safe_recip(x: float) -> Maybe[float] = Just(1 / x) if x else nothing
+
+
+def test_functions():
+    assert dimap(len, str, x => x * 2)("abc") == "6"
+    assert lmap(len, x => x + 1)("ab") == 3
+    assert rmap(str, x => x + 1)(2) == "3"
+    assert first_(x => x + 1)((1, "a")) == (2, "a")
+    assert second_(x => x + 1)(("a", 1)) == ("a", 2)
+    assert uncurry_(x => y => x + y)((1, 2)) == 3
+    assert strong((x, y) => (x, y), x => x * 10)(3) == (3, 30)
+    assert [left_(x => x + 1)(e) for e in [Left(1), Right("a")]] == [Left(2), Right("a")]
+    assert [right_(x => x + 1)(e) for e in [Left("a"), Right(1)]] == [Left("a"), Right(2)]
+    assert closed(x => x + 1)(x => x * 2)(5) == 11
+    assert curry_(def ((x, y)) => x - y)(10)(3) == 7
+    assert map_(x => x + 1)([1, 2]) == [2, 3]
+    assert map_(x => x + 1)(Just(1)) == Just(2)
+    assert traverseP(x => x * 2)((1, 2)) == (2, 4)
+    assert wander(both, x => -x)((1, 2)) == (-1, -2)
+    assert wander(traversed .. _2, str)([(1, 2), (3, 4)]) == [(1, "2"), (3, "4")]
+    assert raised(() => dimap(ident, ident, 3)) `isinstance` TypeError
+
+
+def test_star():
+    star = Star(safe_recip)
+    assert dimap(x => x - 1, x => x * 2, star)(3) == Just(1.0)
+    assert rmap(str, star)(4) == Just("0.25")
+    assert fmap(str, star) `isinstance` Star
+    assert [first_(star)((x, "k")) for x in (2, 0)] == [Just((0.5, "k")), nothing]
+    assert second_(star)(("k", 2)) == Just(("k", 0.5))
+    assert [left_(star)(e) for e in [Left(2), Left(0)]] == [Just(Left(0.5)), nothing]
+    assert right_(star)(Right(4)) == Just(Right(0.25))
+    # the side that isn't run is pure(...), which takes its type from where it's used
+    assert [left_(star)(Right("r")) `asTypeOf` nothing, right_(star)(Left("l")) `asTypeOf` nothing] == [
+        Just(Right("r")),
+        Just(Left("l")),
+    ]
+    # traversing with a Star is traverse: one failure fails the whole thing
+    assert [traverseP(star)(xs) for xs in [[1, 2, 4], [1, 0]]] == [Just([1.0, 0.5, 0.25]), nothing]
+    assert traverseP(star)([]) `asTypeOf` nothing == Just([])
+    assert wander(both, star)((2, 4)) == Just((0.5, 0.25))
+
+
+def test_costar():
+    total = Costar(sum)
+    assert total([1, 2, 3]) == 6
+    assert dimap(len, str, total)(["a", "bc"]) == "3"
+    assert lmap(x => x * 2, total)((1, 2)) == 6
+    assert closed(total)([x => x, x => x * 10])(2) == 22
+
+
+def test_forget():
+    get_len = Forget(len)
+    assert get_len.runForget("abc") == 3
+    assert rmap(str, get_len).runForget("ab") == 2
+    assert lmap(str, get_len).runForget(12345) == 5
+    assert first_(get_len).runForget(("ab", 1)) == 2
+    assert second_(get_len).runForget((1, "abc")) == 3
+    as_sum = Forget(Sum)
+    assert left_(as_sum).runForget(Left(4)) == Sum(4)
+    # (mempty when there's nothing to forget)
+    assert mappend(Sum(1), right_(as_sum).runForget(Left(4))) == Sum(1)
+    # wandering with Forget folds over the targets with their Monoid
+    assert traverseP(as_sum).runForget([1, 2, 3]) == Sum(6)
+    assert traverseP(Forget(x => [x, x])).runForget((1, 2)) == [1, 1, 2, 2]
