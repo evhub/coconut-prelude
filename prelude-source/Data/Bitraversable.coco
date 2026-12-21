@@ -4,6 +4,7 @@ Data.Bitraversable: traversals over both arguments of a Bifunctor.
 
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.base.types import Left, Right
 from prelude.base.classes import _is_plain_tuple
 from prelude.base.classes import \fmap, liftA2
@@ -14,7 +15,7 @@ case def bitraverse:
     bitraverse :: Applicative f => (a -> f c) -> (b -> f d) -> t a b -> f (t c d)
     """
     type(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any
-    case(f, g, x if x `hasattr` "__bitraverse__") = x.__bitraverse__(f, g)
+    case(f, g, x if x `defines` "__bitraverse__") = method(x, "__bitraverse__")(f, g)
     case(f, _, Left(a)) = fmap(Left, f(a))
     case(_, g, Right(b)) = fmap(Right, g(b))
     case(f, g, (*init, p, q) as x if _is_plain_tuple(x)) = liftA2((c, d) => (*init, c, d), f(p), g(q))

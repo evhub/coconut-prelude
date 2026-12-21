@@ -20,7 +20,8 @@ the transformers, STM runs long chains of binds in constant stack space.
 import typing as T
 import threading as _threading
 
-from prelude.base.classes import asTypeOf, seqM, bind
+from prelude.base.types import Unit
+from prelude.base.classes import Monadic, asTypeOf, seqM, bind
 from prelude.base.trampoline import Bind, drive
 from prelude.base.io import IO
 from prelude.Control.Exception import _wait_until
@@ -34,7 +35,7 @@ class _Retry(Exception):
 type _Log = T.Mapping[T.Any, T.Any]
 
 
-data STM(stm_func):
+data STM[A](stm_func: (_Log -> (A; _Log)) | Bind) from Monadic[A]:
     """
     newtype STM a
     -- STM(func) is the primitive transaction that calls func(log) and
@@ -43,23 +44,23 @@ data STM(stm_func):
     --  (empty is retry, and <|> is orElse)
     """
     @staticmethod
-    def __pure__(x: T.Any) -> STM = STM(log => (x, log))
+    def __pure__[B](x: B) -> STM[B] = STM(log => (x, log))
 
-    def __fmap__(self, func: T.Any) -> STM =
+    def __fmap__[B](self, func: A -> B) -> STM[B] =
         self.__bind__(x => STM(log => (func(x), log)))
 
-    def __bind__(self, func: T.Any) -> STM =
+    def __bind__[B](self, func: A -> STM[B]) -> STM[B] =
         STM(Bind(self, func))
 
     @staticmethod
-    def __empty__() -> STM = retry
+    def __empty__() -> STM[T.Any] = retry
 
-    def __alt__(self, other: STM) -> STM = orElse(self, other)
+    def __alt__[B](self, other: STM[B]) -> STM[A | B] = orElse(self, other)
 
     def __repr__(self) -> str = "<STM>"
 
 
-def asSTM(stm: T.Any) -> STM =
+def asSTM[A](stm: STM[A]) -> STM[A] =
     """
     asSTM :: STM a -> STM a
     -- resolves placeholders like pure(x) to STM
@@ -75,14 +76,14 @@ def _run(stm: T.Any, log: _Log) -> (T.Any; _Log) =
     drive(asSTM(stm), _step, log, asSTM)
 
 
-class TVar:
+class TVar[A]:
     """
     data TVar a
     -- a transactional variable; TVars compare and hash by identity
     """
     __slots__ = ("_value",)
 
-    def __init__(self, value: T.Any) -> None:
+    def __init__(self, value: A) -> None:
         self._value = value  # NOQA (initialization)
 
     def __repr__(self) -> str = "<TVar>"
@@ -121,7 +122,7 @@ def _atomically(stm: T.Any) -> T.Any:
         return _attempt(stm)
 
 
-def atomically(stm: T.Any) -> IO =
+def atomically[A](stm: STM[A]) -> IO[A] =
     """
     atomically :: STM a -> IO a
     -- runs stm atomically, blocking (and starting over) whenever it retries
@@ -136,7 +137,7 @@ def _raise_retry(log: _Log) -> T.NoReturn:
 #: retry :: STM a
 #: -- abandons the transaction, and runs it again once another transaction
 #: --  has committed
-retry: STM = STM(_raise_retry)
+retry: STM[T.Any] = STM(_raise_retry)
 
 
 def _or_else(first: T.Any, second: T.Any, log: _Log) -> (T.Any; _Log):
@@ -146,7 +147,7 @@ def _or_else(first: T.Any, second: T.Any, log: _Log) -> (T.Any; _Log):
         return _run(second, log)
 
 
-def orElse(first: T.Any, second: T.Any) -> STM =
+def orElse[A](first: STM[A], second: STM[A]) -> STM[A] =
     """
     orElse :: STM a -> STM a -> STM a
     -- runs first; if it retries, discards its writes and runs second
@@ -154,7 +155,7 @@ def orElse(first: T.Any, second: T.Any) -> STM =
     STM(log => _or_else(first, second, log))
 
 
-def check(b: bool) -> STM =
+def check(b: bool) -> STM[Unit] =
     """
     check :: Bool -> STM ()
     -- retries unless b
@@ -166,7 +167,7 @@ def _throw(err: BaseException) -> T.NoReturn:
     raise err
 
 
-def throwSTM(err: BaseException) -> STM =
+def throwSTM(err: BaseException) -> STM[T.Any] =
     """
     throwSTM :: Exception e => e -> STM a
     -- raises err, discarding the transaction's writes
@@ -183,7 +184,7 @@ def _catch(stm: T.Any, handler: T.Any, log: _Log) -> (T.Any; _Log):
         return _run(handler(err), log)
 
 
-def catchSTM(stm: T.Any, handler: T.Any) -> STM =
+def catchSTM[A](stm: STM[A], handler: T.Any -> STM[A]) -> STM[A] =
     """
     catchSTM :: Exception e => STM a -> (e -> STM a) -> STM a
     -- if stm raises, discards its writes and runs handler(err)
@@ -194,14 +195,14 @@ def catchSTM(stm: T.Any, handler: T.Any) -> STM =
 # TVars:
 
 
-def newTVar(value: T.Any) -> STM =
+def newTVar[A](value: A) -> STM[TVar[A]] =
     """
     newTVar :: a -> STM (TVar a)
     """
     STM(log => (TVar(value), log))
 
 
-def newTVarIO(value: T.Any) -> IO =
+def newTVarIO[A](value: A) -> IO[TVar[A]] =
     """
     newTVarIO :: a -> IO (TVar a)
     """
@@ -212,14 +213,14 @@ def _read(tvar: TVar, log: _Log) -> T.Any =
     log[tvar] if tvar in log else tvar._value
 
 
-def readTVar(tvar: TVar) -> STM =
+def readTVar[A](tvar: TVar[A]) -> STM[A] =
     """
     readTVar :: TVar a -> STM a
     """
     STM(log => (_read(tvar, log), log))
 
 
-def readTVarIO(tvar: TVar) -> IO =
+def readTVarIO[A](tvar: TVar[A]) -> IO[A] =
     """
     readTVarIO :: TVar a -> IO a
     -- reads tvar without a transaction
@@ -227,14 +228,14 @@ def readTVarIO(tvar: TVar) -> IO =
     IO(() => tvar._value)
 
 
-def writeTVar(tvar: TVar, value: T.Any) -> STM =
+def writeTVar[A](tvar: TVar[A], value: A) -> STM[Unit] =
     """
     writeTVar :: TVar a -> a -> STM ()
     """
     STM(log => ((), {**log, tvar: value}))
 
 
-def modifyTVar(tvar: TVar, func: T.Any -> T.Any) -> STM =
+def modifyTVar[A](tvar: TVar[A], func: A -> A) -> STM[Unit] =
     """
     modifyTVar :: TVar a -> (a -> a) -> STM ()
     """
@@ -244,14 +245,14 @@ def modifyTVar(tvar: TVar, func: T.Any -> T.Any) -> STM =
 modifyTVar_ = modifyTVar
 
 
-def stateTVar(tvar: TVar, func: T.Any -> (T.Any; T.Any)) -> STM =
+def stateTVar[S, A](tvar: TVar[S], func: S -> (A; S)) -> STM[A] =
     """
     stateTVar :: TVar s -> (s -> (a, s)) -> STM a
     """
     readTVar(tvar) `bind` (s => func(s) |> (def ((a, new_s)) => writeTVar(tvar, new_s) `seqM` STM.__pure__(a)))
 
 
-def swapTVar(tvar: TVar, value: T.Any) -> STM =
+def swapTVar[A](tvar: TVar[A], value: A) -> STM[A] =
     """
     swapTVar :: TVar a -> a -> STM a
     -- writes value, returning the old value

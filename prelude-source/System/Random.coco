@@ -25,6 +25,7 @@ __split__.
 import os as _os
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.util import unalias, type_parts
 from prelude.base.enum import minBound, maxBound, fromEnum, toEnum, _is_enum, _is_bounded_enum
 from prelude.base.io import IO
@@ -142,8 +143,8 @@ def randomR(bounds: (T.Any; T.Any), g: T.Any) -> (T.Any; T.Any):
     --  can come in either order
     """
     lo, hi = bounds
-    if type(lo) `hasattr` "__randomR__":
-        return type(lo).__randomR__(bounds, g)
+    if type(lo) `defines` "__randomR__":
+        return method(type(lo), "__randomR__")(bounds, g)
     match lo:
         case bool():
             return _random_int_r(int(lo), int(hi), g) |> def ((n, g2)) => (bool(n), g2)
@@ -193,7 +194,7 @@ case def random:
     """
     type(tp: T.Any, g: T.Any) -> (T.Any; T.Any)
     case(tp, g if unalias(tp) is not tp) = random(unalias(tp), g)
-    case(tp, g if _origin(tp) `hasattr` "__random__") = _origin(tp).__random__(g)
+    case(tp, g if _origin(tp) `defines` "__random__") = method(_origin(tp), "__random__")(g)
     case(tp, g if _origin(tp) is tuple) = _random_each(random, T.get_args(tp), g)
     case(tp, g if _origin(tp) is bool) = randomR((False, True), g)
     case(tp, g if _origin(tp) is int) = genWord64(g) |> def ((w, g2)) => (w - 2**64 if w >= 2**63 else w, g2)
@@ -234,7 +235,7 @@ def _entropy() -> int = int.from_bytes(_os.urandom(8), "little")
 _theStdGen: IORef = IORef(mkStdGen(_entropy()))
 
 
-def initStdGen() -> IO =
+def initStdGen() -> IO[StdGen] =
     """
     initStdGen :: IO StdGen
     -- a generator seeded from system entropy
@@ -242,7 +243,7 @@ def initStdGen() -> IO =
     IO(() => mkStdGen(_entropy()))
 
 
-getStdGen: IO = readIORef(_theStdGen)
+getStdGen: IO[StdGen] = readIORef(_theStdGen)
 
 
 def setStdGen(g: StdGen) -> IO =
@@ -252,10 +253,10 @@ def setStdGen(g: StdGen) -> IO =
     writeIORef(_theStdGen, g)
 
 
-newStdGen: IO = atomicModifyIORef(_theStdGen, split)
+newStdGen: IO[StdGen] = atomicModifyIORef(_theStdGen, split)
 
 
-def getStdRandom(func: StdGen -> (T.Any; StdGen)) -> IO =
+def getStdRandom[A](func: StdGen -> (A; StdGen)) -> IO[A] =
     """
     getStdRandom :: (StdGen -> (a, StdGen)) -> IO a
     -- applies func to the global generator, keeps the new generator, and
@@ -264,14 +265,14 @@ def getStdRandom(func: StdGen -> (T.Any; StdGen)) -> IO =
     atomicModifyIORef(_theStdGen, func ..> swap)
 
 
-def randomIO(tp: T.Any) -> IO =
+def randomIO(tp: T.Any) -> IO[T.Any] =
     """
     randomIO :: Random a => IO a
     """
     getStdRandom(random$(tp))
 
 
-def randomRIO(bounds: (T.Any; T.Any)) -> IO =
+def randomRIO[A](bounds: (A; A)) -> IO[A] =
     """
     randomRIO :: Random a => (a, a) -> IO a
     """

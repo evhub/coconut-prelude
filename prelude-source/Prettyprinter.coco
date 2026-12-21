@@ -32,7 +32,8 @@ import builtins as _builtins
 import math as _math
 import typing as T
 
-from prelude.base.types import Just, nothing
+from prelude.base.instances import defines, method
+from prelude.base.types import Unit, Just, nothing
 from prelude.base.show import show
 from prelude.base.io import IO, putStr
 from prelude.base.classes import _is_plain_tuple
@@ -96,8 +97,8 @@ def pretty(x: T.Any) -> Doc:
     --  list), tuples (with tupled), Maybe (Nothing is emptyDoc), and Docs;
     --  overridden by the __pretty__ method
     """
-    if x `hasattr` "__pretty__":
-        return x.__pretty__()
+    if x `defines` "__pretty__":
+        return method(x, "__pretty__")()
     if x `isinstance` Doc:
         return x
     match x:
@@ -683,7 +684,7 @@ def renderString(stream: SimpleDocStream) -> str =
 renderStrict = renderString
 
 
-def putDoc(doc: T.Any) -> IO =
+def putDoc(doc: T.Any) -> IO[Unit] =
     """
     putDoc :: Doc AnsiStyle -> IO ()
     -- (Prettyprinter.Util) print doc with the default options

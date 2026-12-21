@@ -12,6 +12,7 @@ without __writer__ lift it with __lift__.
 
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap, bind, Polymorphic, Pure, Deferred, mempty
 
 
@@ -23,8 +24,8 @@ data WriterOp(aw) from Polymorphic:
 
     case def resolve_as:
         type(self, example: T.Any) -> T.Any
-        case(self, example if example `hasattr` "__writer__") = example.__writer__(self.aw)
-        case(self, example if example `hasattr` "__lift__") = example.__lift__(self)
+        case(self, example if example `defines` "__writer__") = method(example, "__writer__")(self.aw)
+        case(self, example if example `defines` "__lift__") = method(example, "__lift__")(self)
         case(_, example):
             raise TypeError(f"no MonadWriter instance for {type(example).__name__}")
 
@@ -59,7 +60,7 @@ case def listen:
     case(Pure(a)) = Pure((a, mempty))
     case(WriterOp((x, out))) = WriterOp(((x, out), out))
     case(m `isinstance` Polymorphic) = Deferred(m, listen)
-    case(m if m `hasattr` "__listen__") = m.__listen__()
+    case(m if m `defines` "__listen__") = method(m, "__listen__")()
     case(m):
         raise TypeError(f"no MonadWriter instance for {type(m).__name__}")
 
@@ -74,7 +75,7 @@ case def pass_:
     case(Pure((a, _))) = Pure(a)
     case(WriterOp(((x, func), out))) = WriterOp((x, func(out)))
     case(m `isinstance` Polymorphic) = Deferred(m, pass_)
-    case(m if m `hasattr` "__pass__") = m.__pass__()
+    case(m if m `defines` "__pass__") = method(m, "__pass__")()
     case(m):
         raise TypeError(f"no MonadWriter instance for {type(m).__name__}")
 

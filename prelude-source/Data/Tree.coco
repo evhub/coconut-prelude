@@ -7,7 +7,7 @@ a Forest is a list of trees.
 
 import typing as T
 
-from prelude.base.classes import \fmap, bind, asTypeOf
+from prelude.base.classes import \fmap, Monadic, bind, asTypeOf
 from prelude.base.foldable import traverse
 from prelude.base.show import show
 from prelude.util import deriving
@@ -15,7 +15,7 @@ from prelude.Data.List.NonEmpty import NonEmpty
 import prelude.Data.List.NonEmpty as NE
 
 
-data Node[A](rootLabel: A, subForest: T.List[Node[A]]):
+data Node[A](rootLabel: A, subForest: T.List[Node[A]]) from Monadic[A]:
     """
     data Tree a = Node {rootLabel :: a, subForest :: [Tree a]}
     -- Node(x) is a leaf; the subforest is always stored as a list

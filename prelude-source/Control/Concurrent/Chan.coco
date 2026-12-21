@@ -5,33 +5,34 @@ Control.Concurrent.Chan: unbounded FIFO channels between threads.
 import typing as T
 import queue as _queue
 
+from prelude.base.types import Unit
 from prelude.base.io import IO
 
 
-class Chan:
+class Chan[A]:
     """
     data Chan a
     """
     __slots__ = ("_queue",)
 
     def __init__(self) -> None:
-        self._queue: _queue.Queue[T.Any] = _queue.Queue()  # NOQA (initialization)
+        self._queue: _queue.Queue[A] = _queue.Queue()  # NOQA (initialization)
 
     def __repr__(self) -> str = "<Chan>"
 
 
 #: newChan :: IO (Chan a)
-newChan: IO = IO(Chan)
+newChan: IO[Chan[T.Any]] = IO(Chan)
 
 
-def writeChan(chan: Chan, x: T.Any) -> IO =
+def writeChan[A](chan: Chan[A], x: A) -> IO[Unit] =
     """
     writeChan :: Chan a -> a -> IO ()
     """
     IO(() => chan._queue.put(x) or ())
 
 
-def readChan(chan: Chan) -> IO =
+def readChan[A](chan: Chan[A]) -> IO[A] =
     """
     readChan :: Chan a -> IO a
     -- blocks until a value is available
@@ -44,7 +45,7 @@ def _contents(chan: Chan) -> T.Iterator[T.Any]:
         yield chan._queue.get()
 
 
-def getChanContents(chan: Chan) -> IO =
+def getChanContents[A](chan: Chan[A]) -> IO[T.Iterator[A]] =
     """
     getChanContents :: Chan a -> IO [a]
     -- a lazy (infinite) iterator over the values written to the channel
@@ -52,11 +53,11 @@ def getChanContents(chan: Chan) -> IO =
     IO(() => _contents(chan))
 
 
-def writeList2Chan(chan: Chan, xs: T.Any$[]) -> IO =
+def writeList2Chan[A](chan: Chan[A], xs: A$[]) -> IO[Unit] =
     """
     writeList2Chan :: Chan a -> [a] -> IO ()
     """
-    IO(() => [chan._queue.put(x) for x in xs] and ())
+    IO(() => ident((), side_effect=_ => xs |> map$(chan._queue.put) |> consume))
 
 
 __all__ = [

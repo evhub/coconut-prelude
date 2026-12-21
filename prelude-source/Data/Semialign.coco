@@ -17,6 +17,7 @@ __unalign__ method; for lists, use Data.These's partitionHereThere.
 import typing as T
 from collections.abc import Mapping as _Mapping, Sequence as _Sequence
 
+from prelude.base.instances import defines, method
 from prelude.base.classes import (
     \fmap,
     mappend,
@@ -63,7 +64,7 @@ case def alignWith:
     case(_, xs `isinstance` Polymorphic, ys `isinstance` Polymorphic) = xs
     case(func, xs `isinstance` Polymorphic, ys) = alignWith(func, xs `asTypeOf` ys, ys)
     case(func, xs, ys `isinstance` Polymorphic) = alignWith(func, xs, ys `asTypeOf` xs)
-    case(func, xs, ys if xs `hasattr` "__align__") = xs.__align__(func, ys)
+    case(func, xs, ys if xs `defines` "__align__") = method(xs, "__align__")(func, ys)
     case(_, Nothing(), Nothing()) = Nothing()
     case(func, (Just(_) | Nothing()) as m, (Just(_) | Nothing()) as n) = Just(func(_from_parts(m, n)))
     case(func, NonEmpty(x, xs), NonEmpty(y, ys)) = NonEmpty(func(These(x, y)), list(_align_items(func, xs, ys)))
@@ -157,7 +158,7 @@ case def unalign:
     -- the here values and the there values, each where it was
     """
     type(ts: T.Any) -> (T.Any; T.Any)
-    case(ts if ts `hasattr` "__unalign__") = ts.__unalign__()
+    case(ts if ts `defines` "__unalign__") = method(ts, "__unalign__")()
     case(Nothing()) = (Nothing(), Nothing())
     case(Just(t)) = (justHere(t), justThere(t))
     case(ts `isinstance` _Mapping) = (

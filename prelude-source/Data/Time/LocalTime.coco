@@ -144,7 +144,7 @@ def _system_zone(posix_seconds: int) -> TimeZone =
         local = _time.localtime(posix_seconds)
 
 
-def getTimeZone(t: UTCTime) -> IO =
+def getTimeZone(t: UTCTime) -> IO[TimeZone] =
     """
     getTimeZone :: UTCTime -> IO TimeZone
     -- the system's time zone at time t (with daylight saving time)
@@ -153,7 +153,7 @@ def getTimeZone(t: UTCTime) -> IO =
 
 
 #: getCurrentTimeZone :: IO TimeZone
-getCurrentTimeZone: IO = IO(() => _system_zone(int(_time.time())))
+getCurrentTimeZone: IO[TimeZone] = IO(() => _system_zone(int(_time.time())))
 
 
 # Local times:
@@ -240,7 +240,7 @@ def _local_zoned(t: UTCTime) -> ZonedTime =
     utcToZonedTime(_system_zone(_math.floor(utcTimeToPOSIXSeconds(t).seconds())), t)
 
 
-def utcToLocalZonedTime(t: UTCTime) -> IO =
+def utcToLocalZonedTime(t: UTCTime) -> IO[ZonedTime] =
     """
     utcToLocalZonedTime :: UTCTime -> IO ZonedTime
     -- t in the system's time zone
@@ -249,7 +249,7 @@ def utcToLocalZonedTime(t: UTCTime) -> IO =
 
 
 #: getZonedTime :: IO ZonedTime
-getZonedTime: IO = getCurrentTime |> fmap$(_local_zoned)
+getZonedTime: IO[ZonedTime] = getCurrentTime |> fmap$(_local_zoned)
 
 
 __all__ = [

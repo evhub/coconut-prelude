@@ -6,11 +6,11 @@ failure (Nothing) to an inner monad.
 import typing as T
 
 from prelude.base.types import Maybe, Just, nothing, Left, Right
-from prelude.base.classes import \fmap, pure, bind, liftIO, asTypeOf, Pure
+from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, Pure
 from prelude.base.trampoline import Bind
 
 
-data MaybeT(action):
+data MaybeT(action) from Monadic[T.Any]:
     """
     newtype MaybeT m a = MaybeT {runMaybeT :: m (Maybe a)}
     -- MaybeT(m) wraps an inner monadic Maybe; binds are run by a loop, so

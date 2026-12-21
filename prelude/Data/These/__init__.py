@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc0422a25
+# __coconut_hash__ = 0x35136243
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Data/These/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -104,6 +104,7 @@ else:  #20 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #20 (line in Coconut source)
 
 from prelude.base.classes import fmap  #22 (line in Coconut source)
+from prelude.base.classes import Monadic  #22 (line in Coconut source)
 from prelude.base.classes import pure  #22 (line in Coconut source)
 from prelude.base.classes import mappend  #22 (line in Coconut source)
 from prelude.base.classes import liftA2  #22 (line in Coconut source)
@@ -123,7 +124,7 @@ _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_var
 _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #44 (line in Coconut source)
 _coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #50 (line in Coconut source)
 _coconut_typevar_D_0 = _coconut.typing.TypeVar("_coconut_typevar_D_0", infer_variance=True)  #50 (line in Coconut source)
-class _coconut_union_These_(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0, _coconut_typevar_B_0]):  #29 (line in Coconut source)
+class _coconut_union_These_(_coconut.union_base, Monadic[_coconut_typevar_B_0], _coconut.typing.Generic[_coconut_typevar_A_0, _coconut_typevar_B_0]):  #29 (line in Coconut source)
     """
     data These a b = This a | That b | These a b
         deriving (Eq, Ord, Show, Read)
@@ -2114,7 +2115,7 @@ if TYPE_CHECKING:  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     class _coconut_data_fields_This(_coconut.typing.NamedTuple("This", [("x", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0, _coconut_typevar_B_0]):  #36 (line in Coconut source)
         __slots__ = ()  #36 (line in Coconut source)
-class This(_coconut_union_These_[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut_data_fields_This[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut.union_variant):  #36 (line in Coconut source)
+class This(_coconut_union_These_[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut_data_fields_This[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut.union_variant, Monadic[_coconut_typevar_B_0]):  #36 (line in Coconut source)
     __slots__ = ()  #36 (line in Coconut source)
     _coconut_is_data = True  #36 (line in Coconut source)
     __match_args__ = ('x',)  #36 (line in Coconut source)
@@ -2145,7 +2146,7 @@ if TYPE_CHECKING:  #37 (line in Coconut source)
 else:  #37 (line in Coconut source)
     class _coconut_data_fields_That(_coconut.typing.NamedTuple("That", [("y", '_coconut_typevar_B_0')]), _coconut.typing.Generic[_coconut_typevar_A_0, _coconut_typevar_B_0]):  #37 (line in Coconut source)
         __slots__ = ()  #37 (line in Coconut source)
-class That(_coconut_union_These_[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut_data_fields_That[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut.union_variant):  #37 (line in Coconut source)
+class That(_coconut_union_These_[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut_data_fields_That[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut.union_variant, Monadic[_coconut_typevar_B_0]):  #37 (line in Coconut source)
     __slots__ = ()  #37 (line in Coconut source)
     _coconut_is_data = True  #37 (line in Coconut source)
     __match_args__ = ('y',)  #37 (line in Coconut source)
@@ -2179,7 +2180,7 @@ if TYPE_CHECKING:  #38 (line in Coconut source)
 else:  #38 (line in Coconut source)
     class _coconut_data_fields_These(_coconut.typing.NamedTuple("These", [("x", '_coconut_typevar_A_0'), ("y", '_coconut_typevar_B_0')]), _coconut.typing.Generic[_coconut_typevar_A_0, _coconut_typevar_B_0]):  #38 (line in Coconut source)
         __slots__ = ()  #38 (line in Coconut source)
-class These(_coconut_union_These_[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut_data_fields_These[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut.union_variant):  #38 (line in Coconut source)
+class These(_coconut_union_These_[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut_data_fields_These[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut.union_variant, Monadic[_coconut_typevar_B_0]):  #38 (line in Coconut source)
     __slots__ = ()  #38 (line in Coconut source)
     _coconut_is_data = True  #38 (line in Coconut source)
     __match_args__ = ('x', 'y')  #38 (line in Coconut source)

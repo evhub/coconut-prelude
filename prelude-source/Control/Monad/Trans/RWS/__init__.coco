@@ -5,11 +5,11 @@ ReaderT, WriterT, and StateT over an inner monad.
 
 import typing as T
 
-from prelude.base.classes import \fmap, pure, bind, liftIO, asTypeOf, mappend, mempty, Pure
+from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, mappend, mempty, Pure
 from prelude.base.trampoline import Bind
 
 
-data RWST(action):
+data RWST(action) from Monadic[T.Any]:
     """
     newtype RWST r w s m a = RWST {runRWST :: r -> s -> m (a, s, w)}
     -- RWST(func) wraps a function from an environment and a state to an

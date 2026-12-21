@@ -15,7 +15,7 @@ import typing as T
 import builtins as _builtins
 
 from prelude.base.types import Maybe, Just, nothing, Ordering
-from prelude.base.classes import \fmap, mconcat
+from prelude.base.classes import \fmap, Monadic, mconcat
 from prelude.base.foldable import traverse
 from prelude.base.show import showsPrec
 from prelude.Data.List import sortBy as _list_sortBy, unfoldr as _list_unfoldr
@@ -26,7 +26,7 @@ A = T.TypeVar("A")
 B = T.TypeVar("B")
 
 
-data Seq[A](*items: A):
+data Seq[A](*items: A) from Monadic[A]:
     """
     data Seq a
     -- Seq(x, y, z) is the sequence [x, y, z]; use fromList for iterables

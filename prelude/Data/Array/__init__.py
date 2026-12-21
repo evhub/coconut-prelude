@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x622172a2
+# __coconut_hash__ = 0xe845715e
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Data/Array/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -366,11 +366,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(ixmap)  #164 (line in Coconut s
 
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #172 (line in Coconut source)
 
+@_coconut_tco  #172 (line in Coconut source)
 def amap(func: _coconut.typing.Callable[[E], _coconut_typevar_B_1], arr: Array[E]) -> Array[_coconut_typevar_B_1]:  #172 (line in Coconut source)
     """
     amap :: (a -> b) -> Array i a -> Array i b
     """  #175 (line in Coconut source)
-    return fmap(func, arr)  # type: ignore  # (see "Typing fmap" in docs/haskell-in-coconut.md)  #176 (line in Coconut source)
+    return _coconut_tail_call_of(arr.__fmap__)(func)  #176 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(amap)  #172 (line in Coconut source)

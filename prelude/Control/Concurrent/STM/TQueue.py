@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x255e34d1
+# __coconut_hash__ = 0x54e3a853
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TQueue.coco by the Coconut compiler; edit that file rather than this one.
@@ -91,6 +91,8 @@ else:  #5 (line in Coconut source)
 from prelude.base.classes import seqM  #7 (line in Coconut source)
 from prelude.base.classes import bind  #7 (line in Coconut source)
 from prelude.base.classes import fmap  #7 (line in Coconut source)
+from prelude.base.types import Maybe  #8 (line in Coconut source)
+from prelude.base.types import Unit  #8 (line in Coconut source)
 from prelude.base.types import Just  #8 (line in Coconut source)
 from prelude.base.types import nothing  #8 (line in Coconut source)
 from prelude.base.io import IO  #9 (line in Coconut source)
@@ -125,7 +127,22 @@ def _reversed(xs: _Cons) -> _Cons:  #26 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reversed)  #26 (line in Coconut source)
 
 
-class TQueue(_coconut.typing.NamedTuple("TQueue", [("front", 'TVar'), ("back", 'TVar')])):  #30 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #30 (line in Coconut source)
+if TYPE_CHECKING:  #30 (line in Coconut source)
+    class _coconut_data_fields_TQueue(_coconut.typing.Tuple['TVar', 'TVar'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #30 (line in Coconut source)
+        __match_args__ = ('front', 'back')  #30 (line in Coconut source)
+        def __new__(cls, front: 'TVar', back: 'TVar') -> 'TQueue[_coconut.typing.Any]':  #30 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #30 (line in Coconut source)
+        @_coconut.property  #30 (line in Coconut source)
+        def front(self) -> 'TVar':  #30 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #30 (line in Coconut source)
+        @_coconut.property  #30 (line in Coconut source)
+        def back(self) -> 'TVar':  #30 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #30 (line in Coconut source)
+else:  #30 (line in Coconut source)
+    class _coconut_data_fields_TQueue(_coconut.typing.NamedTuple("TQueue", [("front", 'TVar'), ("back", 'TVar')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #30 (line in Coconut source)
+        __slots__ = ()  #30 (line in Coconut source)
+class TQueue(_coconut_data_fields_TQueue[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #30 (line in Coconut source)
     """
     data TQueue a
     -- an unbounded FIFO queue: as in the stm package, a list to read from
@@ -155,16 +172,18 @@ class TQueue(_coconut.typing.NamedTuple("TQueue", [("front", 'TVar'), ("back", '
 
 #: newTQueue :: STM (TQueue a)
 
-newTQueue: STM = (bind)(newTVar(()), (lambda front: (fmap)(_coconut_partial(TQueue, front), newTVar(()))))  #40 (line in Coconut source)
+newTQueue: STM[TQueue[T.Any]] = (bind)(newTVar(()), (lambda front: (fmap)(_coconut_partial(TQueue, front), newTVar(()))))  #40 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #40 (line in Coconut source)
 
 #: newTQueueIO :: IO (TQueue a)
-newTQueueIO: IO = IO(lambda: TQueue(TVar(()), TVar(())))  #43 (line in Coconut source)
+newTQueueIO: IO[TQueue[T.Any]] = IO(lambda: TQueue(TVar(()), TVar(())))  #43 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #43 (line in Coconut source)
 
 
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #46 (line in Coconut source)
+
 @_coconut_tco  #46 (line in Coconut source)
-def writeTQueue(q: TQueue, value: T.Any) -> STM:  #46 (line in Coconut source)
+def writeTQueue(q: TQueue[_coconut_typevar_A_1], value: _coconut_typevar_A_1) -> STM[Unit]:  #46 (line in Coconut source)
     """
     writeTQueue :: TQueue a -> a -> STM ()
     """  #49 (line in Coconut source)
@@ -287,8 +306,10 @@ else:  #63 (line in Coconut source)
 
 
 
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #70 (line in Coconut source)
+
 @_coconut_tco  #70 (line in Coconut source)
-def tryReadTQueue(q: TQueue) -> STM:  #70 (line in Coconut source)
+def tryReadTQueue(q: TQueue[_coconut_typevar_A_2]) -> STM[Maybe[_coconut_typevar_A_2]]:  #70 (line in Coconut source)
     """
     tryReadTQueue :: TQueue a -> STM (Maybe a)
     """  #73 (line in Coconut source)
@@ -298,8 +319,10 @@ def tryReadTQueue(q: TQueue) -> STM:  #70 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTQueue)  #70 (line in Coconut source)
 
 
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #77 (line in Coconut source)
+
 @_coconut_tco  #77 (line in Coconut source)
-def readTQueue(q: TQueue) -> STM:  #77 (line in Coconut source)
+def readTQueue(q: TQueue[_coconut_typevar_A_3]) -> STM[_coconut_typevar_A_3]:  #77 (line in Coconut source)
     """
     readTQueue :: TQueue a -> STM a
     -- retries while q is empty
@@ -310,8 +333,10 @@ def readTQueue(q: TQueue) -> STM:  #77 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTQueue)  #77 (line in Coconut source)
 
 
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #85 (line in Coconut source)
+
 @_coconut_tco  #85 (line in Coconut source)
-def flushTQueue(q: TQueue) -> STM:  #85 (line in Coconut source)
+def flushTQueue(q: TQueue[_coconut_typevar_A_4]) -> STM[T.List[_coconut_typevar_A_4]]:  #85 (line in Coconut source)
     """
     flushTQueue :: TQueue a -> STM [a]
     -- removes and returns everything in q
@@ -322,8 +347,10 @@ def flushTQueue(q: TQueue) -> STM:  #85 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(flushTQueue)  #85 (line in Coconut source)
 
 
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #97 (line in Coconut source)
+
 @_coconut_tco  #97 (line in Coconut source)
-def peekTQueue(q: TQueue) -> STM:  #97 (line in Coconut source)
+def peekTQueue(q: TQueue[_coconut_typevar_A_5]) -> STM[_coconut_typevar_A_5]:  #97 (line in Coconut source)
     """
     peekTQueue :: TQueue a -> STM a
     -- retries while q is empty
@@ -334,7 +361,9 @@ def peekTQueue(q: TQueue) -> STM:  #97 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(peekTQueue)  #97 (line in Coconut source)
 
 
-def tryPeekTQueue(q: TQueue) -> STM:  #105 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #105 (line in Coconut source)
+
+def tryPeekTQueue(q: TQueue[_coconut_typevar_A_6]) -> STM[Maybe[_coconut_typevar_A_6]]:  #105 (line in Coconut source)
     """
     tryPeekTQueue :: TQueue a -> STM (Maybe a)
     """  #108 (line in Coconut source)
@@ -344,8 +373,10 @@ def tryPeekTQueue(q: TQueue) -> STM:  #105 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPeekTQueue)  #105 (line in Coconut source)
 
 
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #112 (line in Coconut source)
+
 @_coconut_tco  #112 (line in Coconut source)
-def unGetTQueue(q: TQueue, value: T.Any) -> STM:  #112 (line in Coconut source)
+def unGetTQueue(q: TQueue[_coconut_typevar_A_7], value: _coconut_typevar_A_7) -> STM[Unit]:  #112 (line in Coconut source)
     """
     unGetTQueue :: TQueue a -> a -> STM ()
     -- puts value back at the front of q
@@ -357,7 +388,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(unGetTQueue)  #112 (line in Coc
 
 
 @_coconut_tco  #120 (line in Coconut source)
-def isEmptyTQueue(q: TQueue) -> STM:  #120 (line in Coconut source)
+def isEmptyTQueue(q: TQueue[T.Any]) -> STM[bool]:  #120 (line in Coconut source)
     """
     isEmptyTQueue :: TQueue a -> STM Bool
     """  #123 (line in Coconut source)

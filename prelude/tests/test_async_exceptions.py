@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa4a70c68
+# __coconut_hash__ = 0x35edb43f
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/tests/test_async_exceptions.coco by the Coconut compiler; edit that file rather than this one.
@@ -92,6 +92,7 @@ from prelude import Left  #7 (line in Coconut source)
 from prelude import Right  #7 (line in Coconut source)
 from prelude import Just  #7 (line in Coconut source)
 from prelude import nothing  #7 (line in Coconut source)
+from prelude import pure  #7 (line in Coconut source)
 from prelude import seqM  #7 (line in Coconut source)
 from prelude import bind  #7 (line in Coconut source)
 from prelude import fmap  #7 (line in Coconut source)
@@ -387,30 +388,30 @@ def test_race_and_concurrently_cancel() -> None:  #222 (line in Coconut source)
     assert log == []  #231 (line in Coconut source)
     assert unIO(concurrently(IO(lambda: 1), IO(lambda: 2))) == (1, 2)  #232 (line in Coconut source)
     assert unIO(withAsync(IO(lambda: 3), wait)) == 3  #233 (line in Coconut source)
-    assert unIO(waitAny([unIO(async_(threadDelay(10**6))), unIO(async_(IO(lambda: "first")))]))[1] == "first"  #234 (line in Coconut source)
+    assert (unIO(waitAny([unIO(async_((seqM)(threadDelay(10**6), pure("last")))), unIO(async_(IO(lambda: "first")))]))[1] == "first")  #234 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_race_and_concurrently_cancel)  #222 (line in Coconut source)
 
 
-def test_mvar_additions() -> None:  #237 (line in Coconut source)
-    from prelude.Control.Concurrent.MVar import newMVar  #238 (line in Coconut source)
-    from prelude.Control.Concurrent.MVar import swapMVar  #238 (line in Coconut source)
-    from prelude.Control.Concurrent.MVar import withMVar  #238 (line in Coconut source)
-    from prelude.Control.Concurrent.MVar import modifyMVar  #238 (line in Coconut source)
-    from prelude.Control.Concurrent.MVar import modifyMVar_  #238 (line in Coconut source)
-    from prelude.Control.Concurrent.MVar import tryReadMVar  #238 (line in Coconut source)
-    from prelude.Control.Concurrent.MVar import isEmptyMVar  #238 (line in Coconut source)
-    from prelude.Control.Concurrent.MVar import readMVar  #238 (line in Coconut source)
-    m = unIO(newMVar(1))  #248 (line in Coconut source)
-    assert unIO(swapMVar(m, 2)) == 1  #249 (line in Coconut source)
-    assert unIO(withMVar(m, lambda x: IO(lambda: x * 10))) == 20  #250 (line in Coconut source)
-    assert unIO(modifyMVar(m, lambda x: IO(lambda: (x + 1, "result")))) == "result"  #251 (line in Coconut source)
-    assert unIO(tryReadMVar(m)) == Just(3)  #252 (line in Coconut source)
-    assert (isinstance)(unIO(try_(modifyMVar_(m, lambda _: IO(lambda: 1 // 0)))), Left)  #253 (line in Coconut source)
-    assert unIO(readMVar(m)) == 3  # restored after the exception  #254 (line in Coconut source)
-    assert not unIO(isEmptyMVar(m))  #255 (line in Coconut source)
-    assert unIO(isEmptyMVar(unIO(newEmptyMVar)))  #256 (line in Coconut source)
-    assert unIO(tryReadMVar(unIO(newEmptyMVar))) == nothing  #257 (line in Coconut source)
+def test_mvar_additions() -> None:  #240 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import newMVar  #241 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import swapMVar  #241 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import withMVar  #241 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import modifyMVar  #241 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import modifyMVar_  #241 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import tryReadMVar  #241 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import isEmptyMVar  #241 (line in Coconut source)
+    from prelude.Control.Concurrent.MVar import readMVar  #241 (line in Coconut source)
+    m = unIO(newMVar(1))  #251 (line in Coconut source)
+    assert unIO(swapMVar(m, 2)) == 1  #252 (line in Coconut source)
+    assert unIO(withMVar(m, lambda x: IO(lambda: x * 10))) == 20  #253 (line in Coconut source)
+    assert unIO(modifyMVar(m, lambda x: IO(lambda: (x + 1, "result")))) == "result"  #254 (line in Coconut source)
+    assert unIO(tryReadMVar(m)) == Just(3)  #255 (line in Coconut source)
+    assert (isinstance)(unIO(try_(modifyMVar_(m, lambda _: IO(lambda: 1 // 0)))), Left)  #256 (line in Coconut source)
+    assert unIO(readMVar(m)) == 3  # restored after the exception  #257 (line in Coconut source)
+    assert not unIO(isEmptyMVar(m))  #258 (line in Coconut source)
+    assert unIO(isEmptyMVar(unIO(newEmptyMVar)))  #259 (line in Coconut source)
+    assert unIO(tryReadMVar(unIO(newEmptyMVar))) == nothing  #260 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mvar_additions)  #237 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mvar_additions)  #240 (line in Coconut source)

@@ -11,6 +11,7 @@ __lift__.
 
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap, bind, Polymorphic, Deferred
 
 
@@ -22,8 +23,8 @@ data StateOp(func) from Polymorphic:
 
     case def resolve_as:
         type(self, example: T.Any) -> T.Any
-        case(self, example if example `hasattr` "__state__") = example.__state__(self.func)
-        case(self, example if example `hasattr` "__lift__") = example.__lift__(self)
+        case(self, example if example `defines` "__state__") = method(example, "__state__")(self.func)
+        case(self, example if example `defines` "__lift__") = method(example, "__lift__")(self)
         case(_, example):
             raise TypeError(f"no MonadState instance for {type(example).__name__}")
 

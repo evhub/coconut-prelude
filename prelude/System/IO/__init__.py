@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2caefa4a
+# __coconut_hash__ = 0x7fcc6203
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/System/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -117,6 +117,7 @@ from prelude.base.io import ioError  # NOQA (re-exported)  #12 (line in Coconut 
 from prelude.base.io import userError  # NOQA (re-exported)  #12 (line in Coconut source)
 from prelude.base.show import show  #36 (line in Coconut source)
 from prelude.base.ioerror import _eof_error  #37 (line in Coconut source)
+from prelude.base.types import Unit  #38 (line in Coconut source)
 from prelude.base.types import Maybe  #38 (line in Coconut source)
 from prelude.Control.Exception import bracket  #39 (line in Coconut source)
 
@@ -550,7 +551,7 @@ else:  #81 (line in Coconut source)
 
 
 @_coconut_tco  #92 (line in Coconut source)
-def openFile(path: str, mode: IOMode) -> IO:  #92 (line in Coconut source)
+def openFile(path: str, mode: IOMode) -> IO[T.Any]:  #92 (line in Coconut source)
     """
     openFile :: FilePath -> IOMode -> IO Handle
     """  #95 (line in Coconut source)
@@ -561,7 +562,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(openFile)  #92 (line in Coconut
 
 
 @_coconut_tco  #99 (line in Coconut source)
-def openBinaryFile(path: str, mode: IOMode) -> IO:  #99 (line in Coconut source)
+def openBinaryFile(path: str, mode: IOMode) -> IO[T.Any]:  #99 (line in Coconut source)
     """
     openBinaryFile :: FilePath -> IOMode -> IO Handle
     """  #102 (line in Coconut source)
@@ -572,7 +573,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(openBinaryFile)  #99 (line in C
 
 
 @_coconut_tco  #106 (line in Coconut source)
-def hClose(handle: T.Any) -> IO:  #106 (line in Coconut source)
+def hClose(handle: T.Any) -> IO[Unit]:  #106 (line in Coconut source)
     """
     hClose :: Handle -> IO ()
     """  #109 (line in Coconut source)
@@ -582,8 +583,10 @@ def hClose(handle: T.Any) -> IO:  #106 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hClose)  #106 (line in Coconut source)
 
 
+_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #113 (line in Coconut source)
+
 @_coconut_tco  #113 (line in Coconut source)
-def withFile(path: str, mode: IOMode, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #113 (line in Coconut source)
+def withFile(path: str, mode: IOMode, func: _coconut.typing.Callable[[T.Any], IO[_coconut_typevar_R_0]]) -> IO[_coconut_typevar_R_0]:  #113 (line in Coconut source)
     """
     withFile :: FilePath -> IOMode -> (Handle -> IO r) -> IO r
     -- the handle is closed when func's action finishes (or raises)
@@ -598,7 +601,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withFile)  #113 (line in Coconu
 
 
 @_coconut_tco  #124 (line in Coconut source)
-def hGetLine(handle: T.Any) -> IO:  #124 (line in Coconut source)
+def hGetLine(handle: T.Any) -> IO[str]:  #124 (line in Coconut source)
     """
     hGetLine :: Handle -> IO String
     """  #127 (line in Coconut source)
@@ -620,7 +623,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_line)  #131 (line in Cocon
 
 
 @_coconut_tco  #138 (line in Coconut source)
-def hGetContents(handle: T.Any) -> IO:  #138 (line in Coconut source)
+def hGetContents(handle: T.Any) -> IO[str]:  #138 (line in Coconut source)
     """
     hGetContents :: Handle -> IO String
     """  #141 (line in Coconut source)
@@ -634,7 +637,7 @@ hGetContents_ = hGetContents  #145 (line in Coconut source)
 
 
 @_coconut_tco  #148 (line in Coconut source)
-def hGetChar(handle: T.Any) -> IO:  #148 (line in Coconut source)
+def hGetChar(handle: T.Any) -> IO[str]:  #148 (line in Coconut source)
     """
     hGetChar :: Handle -> IO Char
     """  #151 (line in Coconut source)
@@ -655,7 +658,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_char)  #155 (line in Cocon
 
 
 @_coconut_tco  #162 (line in Coconut source)
-def hIsEOF(handle: T.Any) -> IO:  #162 (line in Coconut source)
+def hIsEOF(handle: T.Any) -> IO[bool]:  #162 (line in Coconut source)
     """
     hIsEOF :: Handle -> IO Bool
     """  #165 (line in Coconut source)
@@ -678,7 +681,7 @@ def _is_eof(handle: T.Any) -> bool:  #169 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_eof)  #169 (line in Coconut source)
 
 
-isEOF: IO = IO(lambda: _is_eof(_sys.stdin))  #179 (line in Coconut source)
+isEOF: IO[bool] = IO(lambda: _is_eof(_sys.stdin))  #179 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #179 (line in Coconut source)
 
 
@@ -689,7 +692,7 @@ readFile_ = readFile  #182 (line in Coconut source)
 
 
 @_coconut_tco  #188 (line in Coconut source)
-def hPutStr(handle: T.Any, s: str) -> IO:  #188 (line in Coconut source)
+def hPutStr(handle: T.Any, s: str) -> IO[Unit]:  #188 (line in Coconut source)
     """
     hPutStr :: Handle -> String -> IO ()
     """  #191 (line in Coconut source)
@@ -700,7 +703,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutStr)  #188 (line in Coconut
 
 
 @_coconut_tco  #195 (line in Coconut source)
-def hPutStrLn(handle: T.Any, s: str) -> IO:  #195 (line in Coconut source)
+def hPutStrLn(handle: T.Any, s: str) -> IO[Unit]:  #195 (line in Coconut source)
     """
     hPutStrLn :: Handle -> String -> IO ()
     """  #198 (line in Coconut source)
@@ -711,7 +714,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutStrLn)  #195 (line in Cocon
 
 
 @_coconut_tco  #202 (line in Coconut source)
-def hPutChar(handle: T.Any, c: str) -> IO:  #202 (line in Coconut source)
+def hPutChar(handle: T.Any, c: str) -> IO[Unit]:  #202 (line in Coconut source)
     """
     hPutChar :: Handle -> Char -> IO ()
     """  #205 (line in Coconut source)
@@ -722,7 +725,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutChar)  #202 (line in Coconu
 
 
 @_coconut_tco  #209 (line in Coconut source)
-def hPrint(handle: T.Any, x: T.Any) -> IO:  #209 (line in Coconut source)
+def hPrint(handle: T.Any, x: T.Any) -> IO[Unit]:  #209 (line in Coconut source)
     """
     hPrint :: Show a => Handle -> a -> IO ()
     """  #212 (line in Coconut source)
@@ -733,7 +736,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPrint)  #209 (line in Coconut 
 
 
 @_coconut_tco  #216 (line in Coconut source)
-def hFlush(handle: T.Any) -> IO:  #216 (line in Coconut source)
+def hFlush(handle: T.Any) -> IO[Unit]:  #216 (line in Coconut source)
     """
     hFlush :: Handle -> IO ()
     """  #219 (line in Coconut source)
@@ -744,7 +747,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hFlush)  #216 (line in Coconut 
 
 
 @_coconut_tco  #223 (line in Coconut source)
-def hSetBuffering(handle: T.Any, mode: BufferMode) -> IO:  #223 (line in Coconut source)
+def hSetBuffering(handle: T.Any, mode: BufferMode) -> IO[Unit]:  #223 (line in Coconut source)
     """
     hSetBuffering :: Handle -> BufferMode -> IO ()
     -- only line buffering can be changed on text handles in Python; other
@@ -783,7 +786,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_echo)  #243 (line in Cocon
 
 
 @_coconut_tco  #244 (line in Coconut source)
-def hGetEcho(handle: T.Any) -> IO:  #248 (line in Coconut source)
+def hGetEcho(handle: T.Any) -> IO[bool]:  #248 (line in Coconut source)
     """
     hGetEcho :: Handle -> IO Bool
     -- whether the terminal echoes input (True for handles that aren't terminals)
@@ -806,7 +809,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_echo)  #256 (line in Cocon
 
 
 @_coconut_tco  #264 (line in Coconut source)
-def hSetEcho(handle: T.Any, echo: bool) -> IO:  #264 (line in Coconut source)
+def hSetEcho(handle: T.Any, echo: bool) -> IO[Unit]:  #264 (line in Coconut source)
     """
     hSetEcho :: Handle -> Bool -> IO ()
     -- turns terminal echo on or off (does nothing for handles that aren't

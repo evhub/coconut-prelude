@@ -35,6 +35,7 @@ import json as _json
 import typing as T
 import collections.abc as _abc
 
+from prelude.base.instances import defines, method
 from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right
 from prelude.util import _union_of as _variant_base, _union_variants as _cases, type_parts
 
@@ -93,7 +94,7 @@ case def toJSON:
     """
     type(x: T.Any) -> Value
     case(x `isinstance` Value) = x
-    case(x if x `hasattr` "__toJSON__") = x.__toJSON__()
+    case(x if x `defines` "__toJSON__") = method(x, "__toJSON__")()
     case(None) = Null()
     case(x `isinstance` bool) = Bool(x)
     case(x `isinstance` (int, float)) = Number(x)
@@ -247,7 +248,7 @@ case def _parse_as:
     case(origin `_is_value_type`, _, _, v) = (
         Right(v) if v `isinstance` origin else _mismatch(_type_name(origin), origin.__name__, v)
     )
-    case(origin, args, _, v if origin `hasattr` "__parseJSON__") = origin.__parseJSON__(v, *args)
+    case(origin, args, _, v if origin `defines` "__parseJSON__") = method(origin, "__parseJSON__")(v, *args)
     case(origin, _, _, v if origin is T.Any or origin is object) = Right(_plain(v))
     case(origin, _, tp, Null() if origin is type(None) or tp is None) = Right(None)
     case(origin, _, tp, v if origin is type(None) or tp is None) = _mismatch("()", "Null", v)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf488c0f7
+# __coconut_hash__ = 0xb8f0ee48
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/System/IO/Error.coco by the Coconut compiler; edit that file rather than this one.
@@ -89,14 +89,8 @@ else:
 
 
 
-if TYPE_CHECKING:  #14 (line in Coconut source)
-    import typing as T  #14 (line in Coconut source)
-else:  #14 (line in Coconut source)
-    try:  #14 (line in Coconut source)
-        T = _coconut.typing  #14 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #14 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #14 (line in Coconut source)
 
+from prelude.base.types import Either  #15 (line in Coconut source)
 from prelude.base.io import IO  # NOQA (re-exported)  #16 (line in Coconut source)
 from prelude.base.io import IOError  # NOQA (re-exported)  #16 (line in Coconut source)
 from prelude.base.io import ioError  # NOQA (re-exported)  #16 (line in Coconut source)
@@ -145,8 +139,10 @@ from prelude.Control.Exception import catch  #59 (line in Coconut source)
 from prelude.Control.Exception import try_  #59 (line in Coconut source)
 
 
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #62 (line in Coconut source)
+
 @_coconut_tco  #62 (line in Coconut source)
-def catchIOError(action: T.Any, handler: _coconut.typing.Callable[[BaseException], T.Any]) -> IO:  #62 (line in Coconut source)
+def catchIOError(action: IO[_coconut_typevar_A_0], handler: _coconut.typing.Callable[[BaseException], IO[_coconut_typevar_A_0]]) -> IO[_coconut_typevar_A_0]:  #62 (line in Coconut source)
     """
     catchIOError :: IO a -> (IOError -> IO a) -> IO a
     -- catches only IOErrors (OSErrors and EOFErrors)
@@ -164,8 +160,10 @@ def catchIOError(action: T.Any, handler: _coconut.typing.Callable[[BaseException
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchIOError)  #62 (line in Coconut source)
 
 
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #70 (line in Coconut source)
+
 @_coconut_tco  #70 (line in Coconut source)
-def tryIOError(action: T.Any) -> IO:  #70 (line in Coconut source)
+def tryIOError(action: IO[_coconut_typevar_A_1]) -> IO[Either[BaseException, _coconut_typevar_A_1]]:  #70 (line in Coconut source)
     """
     tryIOError :: IO a -> IO (Either IOError a)
     """  #73 (line in Coconut source)
@@ -175,8 +173,10 @@ def tryIOError(action: T.Any) -> IO:  #70 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryIOError)  #70 (line in Coconut source)
 
 
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #77 (line in Coconut source)
+
 @_coconut_tco  #77 (line in Coconut source)
-def modifyIOError(func: _coconut.typing.Callable[[BaseException], BaseException], action: T.Any) -> IO:  #77 (line in Coconut source)
+def modifyIOError(func: _coconut.typing.Callable[[BaseException], BaseException], action: IO[_coconut_typevar_A_2]) -> IO[_coconut_typevar_A_2]:  #77 (line in Coconut source)
     """
     modifyIOError :: (IOError -> IOError) -> IO a -> IO a
     -- re-raises any IOError from action, changed by func

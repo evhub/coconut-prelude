@@ -6,13 +6,13 @@ empty or full.
 import typing as T
 import threading as _threading
 
-from prelude.base.types import Just, nothing
+from prelude.base.types import Maybe, Unit, Just, nothing
 from prelude.base.io import IO
 from prelude.base.classes import bind, seqM, pure
 from prelude.Control.Exception import mask, mask_, onException, _wait_until
 
 
-class MVar:
+class MVar[A]:
     """
     data MVar a
     -- takeMVar blocks while the MVar is empty, and putMVar while it's full
@@ -35,7 +35,7 @@ class MVar:
             self._cond.notify_all()
             return Just(value) if not block else value
 
-    def _put(self, value: T.Any, block: bool = True) -> T.Any:
+    def _put(self, value: A, block: bool = True) -> T.Any:
         with self._cond:
             if self._full and not block:
                 return False
@@ -61,7 +61,7 @@ def _new_full(x: T.Any) -> MVar:
     return mvar
 
 
-def newMVar(x: T.Any) -> IO =
+def newMVar[A](x: A) -> IO[MVar[A]] =
     """
     newMVar :: a -> IO (MVar a)
     """
@@ -69,52 +69,52 @@ def newMVar(x: T.Any) -> IO =
 
 
 #: newEmptyMVar :: IO (MVar a)
-newEmptyMVar: IO = IO(MVar)
+newEmptyMVar: IO[MVar[T.Any]] = IO(MVar)
 
 
-def takeMVar(mvar: MVar) -> IO =
+def takeMVar[A](mvar: MVar[A]) -> IO[A] =
     """
     takeMVar :: MVar a -> IO a
     """
     IO(() => mvar._take())
 
 
-def putMVar(mvar: MVar, x: T.Any) -> IO =
+def putMVar[A](mvar: MVar[A], x: A) -> IO[Unit] =
     """
     putMVar :: MVar a -> a -> IO ()
     """
     IO(() => mvar._put(x))
 
 
-def readMVar(mvar: MVar) -> IO =
+def readMVar[A](mvar: MVar[A]) -> IO[A] =
     """
     readMVar :: MVar a -> IO a
     """
     IO(() => mvar._read())
 
 
-def tryTakeMVar(mvar: MVar) -> IO =
+def tryTakeMVar[A](mvar: MVar[A]) -> IO[Maybe[A]] =
     """
     tryTakeMVar :: MVar a -> IO (Maybe a)
     """
     IO(() => mvar._take(block=False))
 
 
-def tryPutMVar(mvar: MVar, x: T.Any) -> IO =
+def tryPutMVar[A](mvar: MVar[A], x: A) -> IO[bool] =
     """
     tryPutMVar :: MVar a -> a -> IO Bool
     """
     IO(() => mvar._put(x, block=False))
 
 
-def tryReadMVar(mvar: MVar) -> IO =
+def tryReadMVar[A](mvar: MVar[A]) -> IO[Maybe[A]] =
     """
     tryReadMVar :: MVar a -> IO (Maybe a)
     """
     IO(() => mvar._read(block=False))
 
 
-def isEmptyMVar(mvar: MVar) -> IO =
+def isEmptyMVar(mvar: MVar[T.Any]) -> IO[bool] =
     """
     isEmptyMVar :: MVar a -> IO Bool
     """
@@ -125,14 +125,14 @@ def isEmptyMVar(mvar: MVar) -> IO =
 # thrown by another thread) can't leave the MVar empty.
 
 
-def swapMVar(mvar: MVar, new: T.Any) -> IO =
+def swapMVar[A](mvar: MVar[A], new: A) -> IO[A] =
     """
     swapMVar :: MVar a -> a -> IO a
     """
     mask_(takeMVar(mvar) `bind` (old => putMVar(mvar, new) `seqM` pure(old)))
 
 
-def withMVar(mvar: MVar, func: T.Any -> T.Any) -> IO =
+def withMVar[A, B](mvar: MVar[A], func: A -> IO[B]) -> IO[B] =
     """
     withMVar :: MVar a -> (a -> IO b) -> IO b
     -- runs func on the MVar's value, putting the value back afterwards
@@ -146,7 +146,7 @@ def withMVar(mvar: MVar, func: T.Any -> T.Any) -> IO =
     ))
 
 
-def withMVarMasked(mvar: MVar, func: T.Any -> T.Any) -> IO =
+def withMVarMasked[A, B](mvar: MVar[A], func: A -> IO[B]) -> IO[B] =
     """
     withMVarMasked :: MVar a -> (a -> IO b) -> IO b
     -- like withMVar, but func runs masked too
@@ -159,7 +159,7 @@ def withMVarMasked(mvar: MVar, func: T.Any -> T.Any) -> IO =
     )
 
 
-def modifyMVar(mvar: MVar, func: T.Any -> T.Any) -> IO =
+def modifyMVar[A, B](mvar: MVar[A], func: A -> IO[(A; B)]) -> IO[B] =
     """
     modifyMVar :: MVar a -> (a -> IO (a, b)) -> IO b
     -- exception-safe: restores the old value if func raises
@@ -172,7 +172,7 @@ def modifyMVar(mvar: MVar, func: T.Any -> T.Any) -> IO =
     ))
 
 
-def modifyMVar_(mvar: MVar, func: T.Any -> T.Any) -> IO =
+def modifyMVar_[A](mvar: MVar[A], func: A -> IO[A]) -> IO[Unit] =
     """
     modifyMVar_ :: MVar a -> (a -> IO a) -> IO ()
     """
@@ -184,7 +184,7 @@ def modifyMVar_(mvar: MVar, func: T.Any -> T.Any) -> IO =
     ))
 
 
-def modifyMVarMasked(mvar: MVar, func: T.Any -> T.Any) -> IO =
+def modifyMVarMasked[A, B](mvar: MVar[A], func: A -> IO[(A; B)]) -> IO[B] =
     """
     modifyMVarMasked :: MVar a -> (a -> IO (a, b)) -> IO b
     -- like modifyMVar, but func runs masked too
@@ -197,7 +197,7 @@ def modifyMVarMasked(mvar: MVar, func: T.Any -> T.Any) -> IO =
     )
 
 
-def modifyMVarMasked_(mvar: MVar, func: T.Any -> T.Any) -> IO =
+def modifyMVarMasked_[A](mvar: MVar[A], func: A -> IO[A]) -> IO[Unit] =
     """
     modifyMVarMasked_ :: MVar a -> (a -> IO a) -> IO ()
     """

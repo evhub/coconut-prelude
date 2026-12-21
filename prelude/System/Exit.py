@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7bb8fd21
+# __coconut_hash__ = 0x99c9baf3
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/System/Exit.coco by the Coconut compiler; edit that file rather than this one.
@@ -308,7 +308,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raise_exit)  #25 (line in Coco
 
 
 @_coconut_tco  #29 (line in Coconut source)
-def exitWith(code: ExitCode) -> IO:  #29 (line in Coconut source)
+def exitWith(code: ExitCode) -> IO[T.Any]:  #29 (line in Coconut source)
     """
     exitWith :: ExitCode -> IO a
     -- raises SystemExit (which can be caught, as in Haskell)
@@ -320,11 +320,11 @@ def exitWith(code: ExitCode) -> IO:  #29 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(exitWith)  #29 (line in Coconut source)
 
 
-exitFailure: IO = exitWith(ExitFailure(1))  #38 (line in Coconut source)
+exitFailure: IO[T.Any] = exitWith(ExitFailure(1))  #38 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #38 (line in Coconut source)
 
 #: exitSuccess :: IO a
-exitSuccess: IO = exitWith(ExitSuccess())  #41 (line in Coconut source)
+exitSuccess: IO[T.Any] = exitWith(ExitSuccess())  #41 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #41 (line in Coconut source)
 
 
@@ -337,7 +337,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_die)  #44 (line in Coconut sou
 
 
 @_coconut_tco  #49 (line in Coconut source)
-def die(msg: str) -> IO:  #49 (line in Coconut source)
+def die(msg: str) -> IO[T.Any]:  #49 (line in Coconut source)
     """
     die :: String -> IO a
     -- prints msg to stderr and exits with ExitFailure 1

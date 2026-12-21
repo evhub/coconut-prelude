@@ -7,20 +7,20 @@ import os as _os
 import sys as _sys
 
 from prelude.base.io import IO, unIO
-from prelude.base.types import Just, nothing
+from prelude.base.types import Maybe, Unit, Just, nothing
 
 
 #: getArgs :: IO [String]
-getArgs: IO = IO(() => _sys.argv[1:])
+getArgs: IO[str[]] = IO(() => _sys.argv[1:])
 
 #: getProgName :: IO String
-getProgName: IO = IO(() => _os.path.basename(_sys.argv[0]) if _sys.argv else "")
+getProgName: IO[str] = IO(() => _os.path.basename(_sys.argv[0]) if _sys.argv else "")
 
 #: getEnvironment :: IO [(String, String)]
-getEnvironment: IO = IO(() => list(_os.environ.items()))
+getEnvironment: IO[T.List[(str; str)]] = IO(() => list(_os.environ.items()))
 
 
-def lookupEnv(name: str) -> IO =
+def lookupEnv(name: str) -> IO[Maybe[str]] =
     """
     lookupEnv :: String -> IO (Maybe String)
     """
@@ -33,7 +33,7 @@ def _get_env(name: str) -> str:
     return _os.environ[name]
 
 
-def getEnv(name: str) -> IO =
+def getEnv(name: str) -> IO[str] =
     """
     getEnv :: String -> IO String
     -- raises an IOError if the variable isn't set
@@ -49,7 +49,7 @@ def _set_env(name: str, value: str) -> T.Tuple[()]:
     return ()
 
 
-def setEnv(name: str, value: str) -> IO =
+def setEnv(name: str, value: str) -> IO[Unit] =
     """
     setEnv :: String -> String -> IO ()
     -- as in Haskell, setting a variable to "" unsets it
@@ -57,7 +57,7 @@ def setEnv(name: str, value: str) -> IO =
     IO(() => _set_env(name, value))
 
 
-def unsetEnv(name: str) -> IO =
+def unsetEnv(name: str) -> IO[Unit] =
     """
     unsetEnv :: String -> IO ()
     """
@@ -73,7 +73,7 @@ def _with_args(args: T.List[str], action: T.Any) -> T.Any:
         _sys.argv = old_argv  # NOQA (restoring argv)
 
 
-def withArgs(args: T.List[str], action: T.Any) -> IO =
+def withArgs[A](args: T.List[str], action: IO[A]) -> IO[A] =
     """
     withArgs :: [String] -> IO a -> IO a
     """

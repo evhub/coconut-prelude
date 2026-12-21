@@ -7,7 +7,7 @@ broadcast channels, which only their duplicates can read).
 import typing as T
 
 from prelude.base.classes import seqM, bind, \fmap
-from prelude.base.types import Just, nothing, error
+from prelude.base.types import Maybe, Unit, Just, nothing, error
 from prelude.base.io import IO
 from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, retry
 
@@ -22,7 +22,7 @@ union _TList:
     data _TCons(head: T.Any, tail: TVar)
 
 
-data TChan(read: TVar, write: TVar):
+data TChan[A](read: TVar, write: TVar):
     """
     data TChan a
     -- a TVar holding the read end of a linked list of TVars, and a TVar
@@ -33,28 +33,30 @@ data TChan(read: TVar, write: TVar):
 
 
 #: newTChan :: STM (TChan a)
-newTChan: STM = newTVar(_TNil()) `bind` (hole => newTVar(hole) `bind` (read => newTVar(hole) |> fmap$(TChan$(read))))
+newTChan: STM[TChan[T.Any]] = newTVar(_TNil()) `bind` (
+    hole => newTVar(hole) `bind` (read => newTVar(hole) |> fmap$(TChan$(read)))
+)
 
 def _new_tchan(hole: TVar) -> TChan = TChan(TVar(hole), TVar(hole))
 
 
 #: newTChanIO :: IO (TChan a)
-newTChanIO: IO = IO(() => _new_tchan(TVar(_TNil())))
+newTChanIO: IO[TChan[T.Any]] = IO(() => _new_tchan(TVar(_TNil())))
 
 #: the read end of a broadcast channel, which can't be read
 _broadcast_read = TVar(_TNil())
 
 #: newBroadcastTChan :: STM (TChan a)
 #: -- a write-only channel, whose items only its duplicates (dupTChan) see
-newBroadcastTChan: STM = newTVar(_TNil()) `bind` (
+newBroadcastTChan: STM[TChan[T.Any]] = newTVar(_TNil()) `bind` (
     hole => newTVar(_broadcast_read) `bind` (read => newTVar(hole) |> fmap$(TChan$(read)))
 )
 
 #: newBroadcastTChanIO :: IO (TChan a)
-newBroadcastTChanIO: IO = IO(() => TChan(TVar(_broadcast_read), TVar(TVar(_TNil()))))
+newBroadcastTChanIO: IO[TChan[T.Any]] = IO(() => TChan(TVar(_broadcast_read), TVar(TVar(_TNil()))))
 
 
-def writeTChan(chan: TChan, value: T.Any) -> STM =
+def writeTChan[A](chan: TChan[A], value: A) -> STM[Unit] =
     """
     writeTChan :: TChan a -> a -> STM ()
     """
@@ -79,7 +81,7 @@ case def _take:
     case(_, _TNil(), _, otherwise) = otherwise
 
 
-def readTChan(chan: TChan) -> STM =
+def readTChan[A](chan: TChan[A]) -> STM[A] =
     """
     readTChan :: TChan a -> STM a
     -- retries while chan is empty
@@ -87,7 +89,7 @@ def readTChan(chan: TChan) -> STM =
     _head(chan) `bind` _take$(chan, ?, ident, retry)
 
 
-def tryReadTChan(chan: TChan) -> STM =
+def tryReadTChan[A](chan: TChan[A]) -> STM[Maybe[A]] =
     """
     tryReadTChan :: TChan a -> STM (Maybe a)
     """
@@ -101,7 +103,7 @@ case def _peek:
     case(_TNil(), _, otherwise) = otherwise
 
 
-def peekTChan(chan: TChan) -> STM =
+def peekTChan[A](chan: TChan[A]) -> STM[A] =
     """
     peekTChan :: TChan a -> STM a
     -- the next item, without removing it; retries while chan is empty
@@ -109,14 +111,14 @@ def peekTChan(chan: TChan) -> STM =
     _head(chan) `bind` _peek$(?, ident, retry)
 
 
-def tryPeekTChan(chan: TChan) -> STM =
+def tryPeekTChan[A](chan: TChan[A]) -> STM[Maybe[A]] =
     """
     tryPeekTChan :: TChan a -> STM (Maybe a)
     """
     _head(chan) `bind` _peek$(?, Just, STM.__pure__(nothing))
 
 
-def dupTChan(chan: TChan) -> STM =
+def dupTChan[A](chan: TChan[A]) -> STM[TChan[A]] =
     """
     dupTChan :: TChan a -> STM (TChan a)
     -- a new, empty channel that gets every item written to chan from now on
@@ -125,7 +127,7 @@ def dupTChan(chan: TChan) -> STM =
     readTVar(chan.write) `bind` newTVar |> fmap$(TChan$(?, chan.write))
 
 
-def cloneTChan(chan: TChan) -> STM =
+def cloneTChan[A](chan: TChan[A]) -> STM[TChan[A]] =
     """
     cloneTChan :: TChan a -> STM (TChan a)
     -- like dupTChan, but the new channel starts with chan's unread items
@@ -133,7 +135,7 @@ def cloneTChan(chan: TChan) -> STM =
     readTVar(chan.read) `bind` newTVar |> fmap$(TChan$(?, chan.write))
 
 
-def unGetTChan(chan: TChan, value: T.Any) -> STM =
+def unGetTChan[A](chan: TChan[A], value: A) -> STM[Unit] =
     """
     unGetTChan :: TChan a -> a -> STM ()
     -- puts value back at the read end of chan
@@ -141,7 +143,7 @@ def unGetTChan(chan: TChan, value: T.Any) -> STM =
     readTVar(chan.read) `bind` (node => newTVar(_TCons(value, node))) `bind` writeTVar$(chan.read)
 
 
-def isEmptyTChan(chan: TChan) -> STM =
+def isEmptyTChan(chan: TChan[T.Any]) -> STM[bool] =
     """
     isEmptyTChan :: TChan a -> STM Bool
     """

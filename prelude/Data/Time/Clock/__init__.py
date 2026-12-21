@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1e0a1426
+# __coconut_hash__ = 0x8f13220f
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../../prelude-source/Data/Time/Clock/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -590,11 +590,11 @@ def utcTimeToPOSIXSeconds(t: UTCTime) -> NominalDiffTime:  #208 (line in Coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcTimeToPOSIXSeconds)  #208 (line in Coconut source)
 
 
-getPOSIXTime: IO = IO(lambda: NominalDiffTime(_time.time_ns() * 1000))  #219 (line in Coconut source)
+getPOSIXTime: IO[NominalDiffTime] = IO(lambda: NominalDiffTime(_time.time_ns() * 1000))  #219 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #219 (line in Coconut source)
 
 #: getCurrentTime :: IO UTCTime
-getCurrentTime: IO = IO(lambda: posixSecondsToUTCTime(NominalDiffTime(_time.time_ns() * 1000)))  #222 (line in Coconut source)
+getCurrentTime: IO[UTCTime] = IO(lambda: posixSecondsToUTCTime(NominalDiffTime(_time.time_ns() * 1000)))  #222 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #222 (line in Coconut source)
 
 

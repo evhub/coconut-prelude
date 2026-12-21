@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x901aac1
+# __coconut_hash__ = 0xf5f00505
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../../prelude-source/Control/Monad/Writer/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -88,191 +88,236 @@ else:  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
 
+from prelude.base.classes import Monadic  #7 (line in Coconut source)
 from prelude.base.classes import mappend  #7 (line in Coconut source)
 from prelude.base.classes import mempty  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Writer import WriterT  # NOQA (re-exported, as mtl does)  #8 (line in Coconut source)
-from prelude.Control.Monad.Trans.Writer import runWriterT  # NOQA (re-exported, as mtl does)  #8 (line in Coconut source)
-from prelude.Control.Monad.Trans.Writer import execWriterT  # NOQA (re-exported, as mtl does)  #8 (line in Coconut source)
-from prelude.Control.Monad.Trans.Writer import mapWriterT  # NOQA (re-exported, as mtl does)  #8 (line in Coconut source)
+from prelude.base.types import Unit  #8 (line in Coconut source)
+from prelude.Control.Monad.Trans.Writer import WriterT  # NOQA (re-exported, as mtl does)  #9 (line in Coconut source)
+from prelude.Control.Monad.Trans.Writer import runWriterT  # NOQA (re-exported, as mtl does)  #9 (line in Coconut source)
+from prelude.Control.Monad.Trans.Writer import execWriterT  # NOQA (re-exported, as mtl does)  #9 (line in Coconut source)
+from prelude.Control.Monad.Trans.Writer import mapWriterT  # NOQA (re-exported, as mtl does)  #9 (line in Coconut source)
 
 
-class Writer(_coconut.typing.NamedTuple("Writer", [("runWriter", '(_coconut.typing.Tuple[T.Any, T.Any])')])):  #11 (line in Coconut source)
+_coconut_typevar_W_0 = _coconut.typing.TypeVar("_coconut_typevar_W_0", infer_variance=True)  #12 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #12 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #22 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #25 (line in Coconut source)
+if TYPE_CHECKING:  #12 (line in Coconut source)
+    class _coconut_data_fields_Writer(_coconut.typing.Tuple['(_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_W_0])'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_W_0, _coconut_typevar_A_0]):  #12 (line in Coconut source)
+        __match_args__ = ('runWriter',)  #12 (line in Coconut source)
+        def __new__(cls, runWriter: '(_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_W_0])'):  #12 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #12 (line in Coconut source)
+        @_coconut.property  #12 (line in Coconut source)
+        def runWriter(self) -> '(_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_W_0])':  #12 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #12 (line in Coconut source)
+else:  #12 (line in Coconut source)
+    class _coconut_data_fields_Writer(_coconut.typing.NamedTuple("Writer", [("runWriter", '(_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_W_0])')]), _coconut.typing.Generic[_coconut_typevar_W_0, _coconut_typevar_A_0]):  #12 (line in Coconut source)
+        __slots__ = ()  #12 (line in Coconut source)
+class Writer(_coconut_data_fields_Writer[_coconut_typevar_W_0, _coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_W_0, _coconut_typevar_A_0]):  #12 (line in Coconut source)
     """
     newtype Writer w a = Writer {runWriter :: (a, w)}
     -- a result paired with an accumulated Monoid output
-    """  #15 (line in Coconut source)
-    __slots__ = ()  #11 (line in Coconut source)
-    _coconut_is_data = True  #11 (line in Coconut source)
-    __match_args__ = ('runWriter',)  #11 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #11 (line in Coconut source)
-    def __eq__(self, other):  #11 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
-    def __hash__(self):  #11 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #11 (line in Coconut source)
-    if not TYPE_CHECKING:  #11 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #11 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #11 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #11 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #11 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (runWriter,) = _coconut.data_field_getters(1)  #11 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #11 (line in Coconut source)
-    __record_syntax__ = True  #16 (line in Coconut source)
+    """  #16 (line in Coconut source)
+    __slots__ = ()  #12 (line in Coconut source)
+    _coconut_is_data = True  #12 (line in Coconut source)
+    __match_args__ = ('runWriter',)  #12 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #12 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #12 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #12 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #12 (line in Coconut source)
+    def __eq__(self, other):  #12 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #12 (line in Coconut source)
+    def __hash__(self):  #12 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #12 (line in Coconut source)
+    if not TYPE_CHECKING:  #12 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #12 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #12 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #12 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #12 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (runWriter,) = _coconut.data_field_getters(1)  #12 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #12 (line in Coconut source)
+    __record_syntax__ = True  #17 (line in Coconut source)
 
-    @staticmethod  #18 (line in Coconut source)
-    @_coconut_tco  #19 (line in Coconut source)
-    def __pure__(x: T.Any) -> Writer:  #19 (line in Coconut source)
-        return _coconut_tail_call_of(Writer)((x, mempty))  #19 (line in Coconut source)
-
-
-    def __fmap__(self, func: T.Any) -> Writer:  #21 (line in Coconut source)
-        _coconut_where_a_0, _coconut_where_w_0 = self.runWriter  #22 (line in Coconut source)
-
-        return Writer((func(_coconut_where_a_0), _coconut_where_w_0))  #21 (line in Coconut source)
+    @staticmethod  #19 (line in Coconut source)
+    @_coconut_tco  #20 (line in Coconut source)
+    def __pure__(x: T.Any) -> Writer[T.Any, T.Any]:  #20 (line in Coconut source)
+        return _coconut_tail_call_of(Writer)((x, mempty))  #20 (line in Coconut source)
 
 
-    def __bind__(self, func: T.Any) -> Writer:  #24 (line in Coconut source)
-        _coconut_where_a_1, _coconut_where_w1_0 = self.runWriter  #25 (line in Coconut source)
-        _coconut_where_b_0, _coconut_where_w2_0 = asWriter(func(_coconut_where_a_1)).runWriter  #26 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Writer[_coconut_typevar_W_0, _coconut_typevar_B_0]:  #22 (line in Coconut source)
+        _coconut_where_a_0, _coconut_where_w_0 = self.runWriter  #23 (line in Coconut source)
 
-        return Writer((_coconut_where_b_0, mappend(_coconut_where_w1_0, _coconut_where_w2_0)))  #24 (line in Coconut source)
-
-
-    @staticmethod  #28 (line in Coconut source)
-    @_coconut_tco  #29 (line in Coconut source)
-    def __writer__(aw: (_coconut.typing.Tuple[T.Any, T.Any])) -> Writer:  #29 (line in Coconut source)
-        return _coconut_tail_call_of(Writer)(aw)  #29 (line in Coconut source)
+        return Writer((func(_coconut_where_a_0), _coconut_where_w_0))  #22 (line in Coconut source)
 
 
-    @_coconut_tco  #31 (line in Coconut source)
-    def __listen__(self) -> Writer:  #31 (line in Coconut source)
-        return _coconut_tail_call_of(listen)(self)  #31 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Writer[_coconut_typevar_W_0, _coconut_typevar_B_1]]) -> Writer[_coconut_typevar_W_0, _coconut_typevar_B_1]:  #25 (line in Coconut source)
+        _coconut_where_a_1, _coconut_where_w1_0 = self.runWriter  #26 (line in Coconut source)
+        _coconut_where_b_0, _coconut_where_w2_0 = asWriter(func(_coconut_where_a_1)).runWriter  #27 (line in Coconut source)
+
+        return Writer((_coconut_where_b_0, mappend(_coconut_where_w1_0, _coconut_where_w2_0)))  #25 (line in Coconut source)
 
 
-    @_coconut_tco  #33 (line in Coconut source)
-    def __pass__(self) -> Writer:  #33 (line in Coconut source)
-        return _coconut_tail_call_of(pass_)(self)  #33 (line in Coconut source)
+    @staticmethod  #29 (line in Coconut source)
+    @_coconut_tco  #30 (line in Coconut source)
+    def __writer__(aw: (_coconut.typing.Tuple[T.Any, T.Any])) -> Writer:  #30 (line in Coconut source)
+        return _coconut_tail_call_of(Writer)(aw)  #30 (line in Coconut source)
+
+
+    @_coconut_tco  #32 (line in Coconut source)
+    def __listen__(self) -> Writer:  #32 (line in Coconut source)
+        return _coconut_tail_call_of(listen)(self)  #32 (line in Coconut source)
+
+
+    @_coconut_tco  #34 (line in Coconut source)
+    def __pass__(self) -> Writer:  #34 (line in Coconut source)
+        return _coconut_tail_call_of(pass_)(T.cast(T.Any, self))  #34 (line in Coconut source)
 
 
 
-@_coconut_tco  #36 (line in Coconut source)
-def asWriter(m: T.Any) -> Writer:  #36 (line in Coconut source)
+@_coconut_tco  #37 (line in Coconut source)
+def asWriter(m: T.Any) -> Writer:  #37 (line in Coconut source)
     """
     asWriter :: Writer w a -> Writer w a
     -- resolves placeholders like pure(x) to Writer
-    """  #40 (line in Coconut source)
-    from prelude.base.classes import asTypeOf  #41 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, Writer((None, mempty)))  #42 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    from prelude.base.classes import asTypeOf  #42 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(m, Writer((None, mempty)))  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asWriter)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asWriter)  #37 (line in Coconut source)
 
 
-def runWriter(m: Writer) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #45 (line in Coconut source)
+_coconut_typevar_W_1 = _coconut.typing.TypeVar("_coconut_typevar_W_1", infer_variance=True)  #46 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #46 (line in Coconut source)
+
+def runWriter(m: Writer[_coconut_typevar_W_1, _coconut_typevar_A_1]) -> (_coconut.typing.Tuple[_coconut_typevar_A_1, _coconut_typevar_W_1]):  #46 (line in Coconut source)
     """
     runWriter :: Writer w a -> (a, w)
-    """  #48 (line in Coconut source)
-    return asWriter(m).runWriter  #49 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return asWriter(m).runWriter  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWriter)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWriter)  #46 (line in Coconut source)
 
 
-def execWriter(m: Writer) -> T.Any:  #52 (line in Coconut source)
+_coconut_typevar_W_2 = _coconut.typing.TypeVar("_coconut_typevar_W_2", infer_variance=True)  #53 (line in Coconut source)
+
+def execWriter(m: Writer[_coconut_typevar_W_2, T.Any]) -> _coconut_typevar_W_2:  #53 (line in Coconut source)
     """
     execWriter :: Writer w a -> w
-    """  #55 (line in Coconut source)
-    return runWriter(m)[1]  #56 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return runWriter(m)[1]  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(execWriter)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(execWriter)  #53 (line in Coconut source)
 
 
-@_coconut_tco  #59 (line in Coconut source)
-def writer(aw: (_coconut.typing.Tuple[T.Any, T.Any])) -> Writer:  #59 (line in Coconut source)
+_coconut_typevar_W_3 = _coconut.typing.TypeVar("_coconut_typevar_W_3", infer_variance=True)  #60 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #60 (line in Coconut source)
+
+@_coconut_tco  #60 (line in Coconut source)
+def writer(aw: (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_W_3])) -> Writer[_coconut_typevar_W_3, _coconut_typevar_A_2]:  #60 (line in Coconut source)
     """
     writer :: (a, w) -> Writer w a
-    """  #62 (line in Coconut source)
-    return _coconut_tail_call_of(Writer)(aw)  #63 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of(Writer)(aw)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writer)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writer)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def tell(w: T.Any) -> Writer:  #66 (line in Coconut source)
+_coconut_typevar_W_4 = _coconut.typing.TypeVar("_coconut_typevar_W_4", infer_variance=True)  #67 (line in Coconut source)
+
+@_coconut_tco  #67 (line in Coconut source)
+def tell(w: _coconut_typevar_W_4) -> Writer[_coconut_typevar_W_4, Unit]:  #67 (line in Coconut source)
     """
     tell :: w -> Writer w ()
-    """  #69 (line in Coconut source)
-    return _coconut_tail_call_of(Writer)(((), w))  #70 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return _coconut_tail_call_of(Writer)(((), w))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tell)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tell)  #67 (line in Coconut source)
 
 
-def listen(m: Writer) -> Writer:  #73 (line in Coconut source)
+_coconut_typevar_W_5 = _coconut.typing.TypeVar("_coconut_typevar_W_5", infer_variance=True)  #74 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #74 (line in Coconut source)
+
+def listen(m: Writer[_coconut_typevar_W_5, _coconut_typevar_A_3]) -> Writer[_coconut_typevar_W_5, (_coconut.typing.Tuple[_coconut_typevar_A_3, _coconut_typevar_W_5])]:  #74 (line in Coconut source)
     """
     listen :: Writer w a -> Writer w (a, w)
-    """  #76 (line in Coconut source)
-    _coconut_where_a_2, _coconut_where_w_1 = runWriter(m)  #78 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    _coconut_where_a_2, _coconut_where_w_1 = runWriter(m)  #79 (line in Coconut source)
 
 
-    return Writer(((_coconut_where_a_2, _coconut_where_w_1), _coconut_where_w_1))  #77 (line in Coconut source)
+    return Writer(((_coconut_where_a_2, _coconut_where_w_1), _coconut_where_w_1))  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #74 (line in Coconut source)
 
 
-def listens(func: _coconut.typing.Callable[[T.Any], T.Any], m: Writer) -> Writer:  #81 (line in Coconut source)
+_coconut_typevar_W_6 = _coconut.typing.TypeVar("_coconut_typevar_W_6", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #78 (line in Coconut source)
+
+def listens(func: _coconut.typing.Callable[[_coconut_typevar_W_6], _coconut_typevar_B_2], m: Writer[_coconut_typevar_W_6, _coconut_typevar_A_4]) -> Writer[_coconut_typevar_W_6, (_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut_typevar_B_2])]:  #82 (line in Coconut source)
     """
     listens :: (w -> b) -> Writer w a -> Writer w (a, b)
-    """  #84 (line in Coconut source)
-    _coconut_where_a_3, _coconut_where_w_2 = runWriter(m)  #86 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    _coconut_where_a_3, _coconut_where_w_2 = runWriter(m)  #87 (line in Coconut source)
 
 
-    return Writer(((_coconut_where_a_3, func(_coconut_where_w_2)), _coconut_where_w_2))  #85 (line in Coconut source)
+    return Writer(((_coconut_where_a_3, func(_coconut_where_w_2)), _coconut_where_w_2))  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listens)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listens)  #82 (line in Coconut source)
 
 
-def pass_(m: Writer) -> Writer:  #89 (line in Coconut source)
+_coconut_typevar_W_7 = _coconut.typing.TypeVar("_coconut_typevar_W_7", infer_variance=True)  #86 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #86 (line in Coconut source)
+
+def pass_(m: Writer[_coconut_typevar_W_7, (_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut.typing.Callable[[_coconut_typevar_W_7], _coconut_typevar_W_7]])]) -> Writer[_coconut_typevar_W_7, _coconut_typevar_A_5]:  #90 (line in Coconut source)
     """
     pass :: Writer w (a, w -> w) -> Writer w a
-    """  #92 (line in Coconut source)
-    (_coconut_where_a_4, _coconut_where_f_0), _coconut_where_w_3 = runWriter(m)  #94 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    (_coconut_where_a_4, _coconut_where_f_0), _coconut_where_w_3 = runWriter(m)  #95 (line in Coconut source)
 
 
-    return Writer((_coconut_where_a_4, _coconut_where_f_0(_coconut_where_w_3)))  #93 (line in Coconut source)
+    return Writer((_coconut_where_a_4, _coconut_where_f_0(_coconut_where_w_3)))  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pass_)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pass_)  #90 (line in Coconut source)
 
 
-@_coconut_tco  #93 (line in Coconut source)
-def mapWriter(func: _coconut.typing.Callable[[(_coconut.typing.Tuple[T.Any, T.Any])], (_coconut.typing.Tuple[T.Any, T.Any])], m: Writer) -> Writer:  #97 (line in Coconut source)
+_coconut_typevar_W_8 = _coconut.typing.TypeVar("_coconut_typevar_W_8", infer_variance=True)  #94 (line in Coconut source)
+_coconut_typevar_V_0 = _coconut.typing.TypeVar("_coconut_typevar_V_0", infer_variance=True)  #94 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #94 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #94 (line in Coconut source)
+
+@_coconut_tco  #94 (line in Coconut source)
+def mapWriter(func: _coconut.typing.Callable[[(_coconut.typing.Tuple[_coconut_typevar_A_6, _coconut_typevar_W_8])], (_coconut.typing.Tuple[_coconut_typevar_B_3, _coconut_typevar_V_0])], m: Writer[_coconut_typevar_W_8, _coconut_typevar_A_6]) -> Writer[_coconut_typevar_V_0, _coconut_typevar_B_3]:  #98 (line in Coconut source)
     """
     mapWriter :: ((a, w) -> (b, w')) -> Writer w a -> Writer w' b
-    """  #100 (line in Coconut source)
-    return _coconut_tail_call_of(Writer)(func(runWriter(m)))  #101 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    return _coconut_tail_call_of(Writer)(func(runWriter(m)))  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapWriter)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapWriter)  #98 (line in Coconut source)
 
 
-def censor(func: _coconut.typing.Callable[[T.Any], T.Any], m: Writer) -> Writer:  #104 (line in Coconut source)
+_coconut_typevar_W_9 = _coconut.typing.TypeVar("_coconut_typevar_W_9", infer_variance=True)  #105 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #105 (line in Coconut source)
+
+def censor(func: _coconut.typing.Callable[[_coconut_typevar_W_9], _coconut_typevar_W_9], m: Writer[_coconut_typevar_W_9, _coconut_typevar_A_7]) -> Writer[_coconut_typevar_W_9, _coconut_typevar_A_7]:  #105 (line in Coconut source)
     """
     censor :: (w -> w) -> Writer w a -> Writer w a
-    """  #107 (line in Coconut source)
-    _coconut_where_a_5, _coconut_where_w_4 = runWriter(m)  #109 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    _coconut_where_a_5, _coconut_where_w_4 = runWriter(m)  #110 (line in Coconut source)
 
 
-    return Writer((_coconut_where_a_5, func(_coconut_where_w_4)))  #108 (line in Coconut source)
+    return Writer((_coconut_where_a_5, func(_coconut_where_w_4)))  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(censor)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(censor)  #105 (line in Coconut source)
 
 
-__all__ = ["Writer", "asWriter", "runWriter", "execWriter", "writer", "tell", "listen", "listens", "pass_", "censor", "mapWriter", "WriterT", "runWriterT", "execWriterT", "mapWriterT"]  #112 (line in Coconut source)
+__all__ = ["Writer", "asWriter", "runWriter", "execWriter", "writer", "tell", "listen", "listens", "pass_", "censor", "mapWriter", "WriterT", "runWriterT", "execWriterT", "mapWriterT"]  #113 (line in Coconut source)

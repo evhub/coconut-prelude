@@ -6,12 +6,17 @@ the Eq and Ord type classes, and basic combinators.
 import typing as T
 
 from prelude.base.classes import (
+    Monadic,
     bot,
     \fmap,
     pure,
     mappend,
 )
 from prelude.util import deriving
+
+
+#: Haskell's (), whose only value is ()
+type Unit = T.Tuple[()]
 
 
 # Bool:
@@ -123,7 +128,7 @@ def \min[A <: Ord](x: A, y: A) -> A =
 # Maybe:
 
 
-union Maybe[A]:
+union Maybe[A] from Monadic[A]:
     """
     data Maybe a = Nothing | Just a
         deriving (Eq, Ord, Show, Read)
@@ -189,7 +194,7 @@ case def maybe[A, B]:
 # Either:
 
 
-union Either[L, R]:
+union Either[L, R] from Monadic[R]:
     """
     data Either a b = Left a | Right b
         deriving (Eq, Ord, Show, Read)
@@ -422,6 +427,7 @@ def cbv[A, B](func: A -> B, arg: A) -> B =
 
 
 __all__ = [
+    "Unit",
     "Bool",
     "not_",
     "otherwise",

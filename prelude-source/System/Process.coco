@@ -7,7 +7,7 @@ Handles, so System.IO's hGetContents, hPutStr, and hClose work on them.
 import typing as T
 import subprocess as _subprocess
 
-from prelude.base.types import Maybe, Just, nothing
+from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.base.io import IO
 from prelude.Control.Exception import bracket
 from prelude.System.Exit import ExitCode, ExitSuccess, ExitFailure
@@ -107,7 +107,7 @@ def _create_process(cp: CreateProcess) -> (Maybe; Maybe; Maybe; ProcessHandle) =
         p = _popen(cp)
 
 
-def createProcess(cp: CreateProcess) -> IO =
+def createProcess(cp: CreateProcess) -> IO[(Maybe[T.Any]; Maybe[T.Any]; Maybe[T.Any]; ProcessHandle)] =
     """
     createProcess :: CreateProcess -> IO (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle)
     -- starts the process; each Handle is Just for a stream that's a CreatePipe
@@ -124,7 +124,7 @@ def _cleanup(handles: (Maybe; Maybe; Maybe; ProcessHandle)) -> T.Tuple[()]:
     return ()
 
 
-def cleanupProcess(handles: (Maybe; Maybe; Maybe; ProcessHandle)) -> IO =
+def cleanupProcess(handles: (Maybe; Maybe; Maybe; ProcessHandle)) -> IO[Unit] =
     """
     cleanupProcess :: (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle) -> IO ()
     -- closes the pipes and terminates the process if it's still running
@@ -132,7 +132,9 @@ def cleanupProcess(handles: (Maybe; Maybe; Maybe; ProcessHandle)) -> IO =
     IO(() => _cleanup(handles))
 
 
-def withCreateProcess(cp: CreateProcess, action: (...) -> T.Any) -> IO =
+def withCreateProcess[R](
+    cp: CreateProcess, action: (Maybe[T.Any], Maybe[T.Any], Maybe[T.Any], ProcessHandle) -> IO[R]
+) -> IO[R] =
     """
     withCreateProcess :: CreateProcess -> (Maybe Handle -> Maybe Handle -> Maybe Handle -> ProcessHandle -> IO a) -> IO a
     -- runs action on a new process, cleaning it up afterwards (even if
@@ -141,14 +143,14 @@ def withCreateProcess(cp: CreateProcess, action: (...) -> T.Any) -> IO =
     bracket(createProcess(cp), cleanupProcess, handles => action(*handles))
 
 
-def spawnProcess(executable: str, args: str$[]) -> IO =
+def spawnProcess(executable: str, args: str$[]) -> IO[ProcessHandle] =
     """
     spawnProcess :: FilePath -> [String] -> IO ProcessHandle
     """
     IO(() => ProcessHandle(_popen(proc(executable, args))))
 
 
-def spawnCommand(command: str) -> IO =
+def spawnCommand(command: str) -> IO[ProcessHandle] =
     """
     spawnCommand :: String -> IO ProcessHandle
     """
@@ -159,14 +161,14 @@ def _exit_code(code: int) -> ExitCode =
     ExitSuccess() if code == 0 else ExitFailure(code)
 
 
-def waitForProcess(ph: ProcessHandle) -> IO =
+def waitForProcess(ph: ProcessHandle) -> IO[ExitCode] =
     """
     waitForProcess :: ProcessHandle -> IO ExitCode
     """
     IO(() => _exit_code(ph.popen.wait()))
 
 
-def getProcessExitCode(ph: ProcessHandle) -> IO =
+def getProcessExitCode(ph: ProcessHandle) -> IO[Maybe[ExitCode]] =
     """
     getProcessExitCode :: ProcessHandle -> IO (Maybe ExitCode)
     -- Nothing while the process is still running
@@ -174,14 +176,14 @@ def getProcessExitCode(ph: ProcessHandle) -> IO =
     IO(() => ph.popen.poll() |> (code => nothing if code is None else Just(_exit_code(code))))
 
 
-def terminateProcess(ph: ProcessHandle) -> IO =
+def terminateProcess(ph: ProcessHandle) -> IO[Unit] =
     """
     terminateProcess :: ProcessHandle -> IO ()
     """
     IO(() => ident((), side_effect=_ => ph.popen.terminate()))
 
 
-def getPid(ph: ProcessHandle) -> IO =
+def getPid(ph: ProcessHandle) -> IO[Maybe[int]] =
     """
     getPid :: ProcessHandle -> IO (Maybe Pid)
     -- Nothing once the process has finished
@@ -212,7 +214,7 @@ def _read(cp: CreateProcess, stdin: str) -> str =
         out = p.communicate(stdin)[0]
 
 
-def readCreateProcessWithExitCode(cp: CreateProcess, stdin: str) -> IO =
+def readCreateProcessWithExitCode(cp: CreateProcess, stdin: str) -> IO[(ExitCode; str; str)] =
     """
     readCreateProcessWithExitCode :: CreateProcess -> String -> IO (ExitCode, String, String)
     -- runs the process with stdin as its input, returning its exit code,
@@ -221,14 +223,14 @@ def readCreateProcessWithExitCode(cp: CreateProcess, stdin: str) -> IO =
     IO(() => _run(cp, stdin))
 
 
-def readProcessWithExitCode(executable: str, args: str$[], stdin: str) -> IO =
+def readProcessWithExitCode(executable: str, args: str$[], stdin: str) -> IO[(ExitCode; str; str)] =
     """
     readProcessWithExitCode :: FilePath -> [String] -> String -> IO (ExitCode, String, String)
     """
     readCreateProcessWithExitCode(proc(executable, args), stdin)
 
 
-def readCreateProcess(cp: CreateProcess, stdin: str) -> IO =
+def readCreateProcess(cp: CreateProcess, stdin: str) -> IO[str] =
     """
     readCreateProcess :: CreateProcess -> String -> IO String
     -- runs the process with stdin as its input, returning its output (its
@@ -238,7 +240,7 @@ def readCreateProcess(cp: CreateProcess, stdin: str) -> IO =
     IO(() => _read(cp, stdin))
 
 
-def readProcess(executable: str, args: str$[], stdin: str) -> IO =
+def readProcess(executable: str, args: str$[], stdin: str) -> IO[str] =
     """
     readProcess :: FilePath -> [String] -> String -> IO String
     -- e.g. unIO(readProcess("tr", ["a-z", "A-Z"], "hi")) == "HI"
@@ -250,7 +252,7 @@ def _call(name: str, cp: CreateProcess) -> T.Tuple[()] =
     _check(name, cp, _exit_code(_popen(cp).wait()))
 
 
-def callProcess(executable: str, args: str$[]) -> IO =
+def callProcess(executable: str, args: str$[]) -> IO[Unit] =
     """
     callProcess :: FilePath -> [String] -> IO ()
     -- runs a command and waits for it; raises an IOError if it fails
@@ -258,21 +260,21 @@ def callProcess(executable: str, args: str$[]) -> IO =
     IO(() => _call("callProcess", proc(executable, args)))
 
 
-def callCommand(command: str) -> IO =
+def callCommand(command: str) -> IO[Unit] =
     """
     callCommand :: String -> IO ()
     """
     IO(() => _call("callCommand", shell(command)))
 
 
-def system(command: str) -> IO =
+def system(command: str) -> IO[ExitCode] =
     """
     system :: String -> IO ExitCode
     """
     IO(() => _exit_code(_popen(shell(command)).wait()))
 
 
-def rawSystem(executable: str, args: str$[]) -> IO =
+def rawSystem(executable: str, args: str$[]) -> IO[ExitCode] =
     """
     rawSystem :: String -> [String] -> IO ExitCode
     """

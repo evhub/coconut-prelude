@@ -9,6 +9,7 @@ too early raises NonTermination (FixIOException in IO).
 
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap, rebuild
 from prelude.base.types import _Knot, nothing, Just
 from prelude.base.io import fixIO  # NOQA (re-exported)
@@ -28,8 +29,8 @@ def mfix(func: (() -> T.Any) -> T.Any) -> T.Any =
     """
     knot = _Knot()
     match func(knot):
-        case m if m `hasattr` "__mfix__" =
-            type(m).__mfix__(func)
+        case m if m `defines` "__mfix__" =
+            method(type(m), "__mfix__")(func)
         case xs `isinstance` (list, tuple, str) =
             def element(i: int) -> T.Any:
                 knot_i = _Knot()

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x384cc57b
+# __coconut_hash__ = 0x54d3ab5a
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/System/Mem.coco by the Coconut compiler; edit that file rather than this one.
@@ -82,22 +82,23 @@ else:
 
 import gc as _gc  #5 (line in Coconut source)
 
-from prelude.base.io import IO  #7 (line in Coconut source)
+from prelude.base.types import Unit  #7 (line in Coconut source)
+from prelude.base.io import IO  #8 (line in Coconut source)
 
 
 #: performGC :: IO ()
 #: -- runs a full garbage collection
-performGC: IO = IO(lambda: ident((), side_effect=lambda _: _gc.collect()))  #12 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #12 (line in Coconut source)
+performGC: IO[Unit] = IO(lambda: ident((), side_effect=lambda _: _gc.collect()))  #13 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #13 (line in Coconut source)
 
 #: performMajorGC :: IO ()
-performMajorGC: IO = performGC  #15 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #15 (line in Coconut source)
+performMajorGC: IO[Unit] = performGC  #16 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #16 (line in Coconut source)
 
 #: performMinorGC :: IO ()
 #: -- collects only the youngest generation
-performMinorGC: IO = IO(lambda: ident((), side_effect=lambda _: _gc.collect(0)))  #19 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #19 (line in Coconut source)
+performMinorGC: IO[Unit] = IO(lambda: ident((), side_effect=lambda _: _gc.collect(0)))  #20 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #20 (line in Coconut source)
 
 
-__all__ = ["performGC", "performMajorGC", "performMinorGC"]  #22 (line in Coconut source)
+__all__ = ["performGC", "performMajorGC", "performMinorGC"]  #23 (line in Coconut source)

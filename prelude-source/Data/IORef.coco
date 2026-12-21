@@ -5,17 +5,18 @@ Data.IORef: mutable references in the IO monad.
 import typing as T
 import threading as _threading
 
+from prelude.base.types import Unit
 from prelude.base.io import IO
 
 
-class IORef:
+class IORef[A]:
     """
     data IORef a
     -- a mutable reference, only accessible through IO actions
     """
     __slots__ = ("_value", "_lock")
 
-    def __init__(self, value: T.Any) -> None:
+    def __init__(self, value: A) -> None:
         self._value = value  # NOQA (IORef is mutable by design)
         self._lock = _threading.Lock()  # NOQA (IORef is mutable by design)
 
@@ -26,21 +27,21 @@ def _set(ref: IORef, value: T.Any) -> None:
     ref._value = value  # NOQA (IORef is mutable by design)
 
 
-def newIORef(x: T.Any) -> IO =
+def newIORef[A](x: A) -> IO[IORef[A]] =
     """
     newIORef :: a -> IO (IORef a)
     """
     IO(() => IORef(x))
 
 
-def readIORef(ref: IORef) -> IO =
+def readIORef[A](ref: IORef[A]) -> IO[A] =
     """
     readIORef :: IORef a -> IO a
     """
     IO(() => ref._value)
 
 
-def writeIORef(ref: IORef, x: T.Any) -> IO =
+def writeIORef[A](ref: IORef[A], x: A) -> IO[Unit] =
     """
     writeIORef :: IORef a -> a -> IO ()
     """
@@ -50,7 +51,7 @@ def writeIORef(ref: IORef, x: T.Any) -> IO =
 atomicWriteIORef = writeIORef
 
 
-def modifyIORef(ref: IORef, func: T.Any -> T.Any) -> IO =
+def modifyIORef[A](ref: IORef[A], func: A -> A) -> IO[Unit] =
     """
     modifyIORef :: IORef a -> (a -> a) -> IO ()
     """
@@ -67,7 +68,7 @@ def _atomic_modify(ref: IORef, func: T.Any -> (T.Any; T.Any)) -> T.Any:
     return result
 
 
-def atomicModifyIORef(ref: IORef, func: T.Any -> (T.Any; T.Any)) -> IO =
+def atomicModifyIORef[A, B](ref: IORef[A], func: A -> (A; B)) -> IO[B] =
     """
     atomicModifyIORef :: IORef a -> (a -> (a, b)) -> IO b
     """

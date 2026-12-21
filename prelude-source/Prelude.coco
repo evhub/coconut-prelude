@@ -18,7 +18,9 @@ from prelude.util import (
     definesBind,
     definesReturn,
 )  # NOQA (re-exported)
+from prelude.base.instances import instance, overloaded, noInstance  # NOQA (re-exported)
 from prelude.base.classes import (
+    Monadic,
     Polymorphic,
     mempty,
     empty,
@@ -43,6 +45,7 @@ from prelude.base.classes import (
     alt,
 )  # NOQA (re-exported)
 from prelude.base.types import (
+    Unit,
     Bool,
     not_,
     otherwise,
@@ -285,7 +288,7 @@ from prelude.base.io import (
     ioError,
     userError,
 )  # NOQA (re-exported)
-from prelude.base.do_notation import do  # NOQA (re-exported)
+from prelude.base.do_notation import do, among  # NOQA (re-exported)
 from prelude.base.operators import operator $$  # NOQA (re-exported)
 from prelude.base.operators import operator $!  # NOQA (re-exported)
 from prelude.base.operators import operator %%  # NOQA (re-exported)
@@ -316,6 +319,8 @@ uncurry_tuple = uncurry
 
 
 __all__ = [
+    # ()
+    "Unit",
     # Bool
     "Bool",
     "not_",
@@ -467,6 +472,8 @@ __all__ = [
     "alt",
     "empty",
     "do",
+    "among",
+    "Monadic",
     "Polymorphic",
     # Foldable and Traversable
     "Foldable",
@@ -591,6 +598,9 @@ __all__ = [
     "userError",
     # Deriving and instances
     "deriving",
+    "instance",
+    "overloaded",
+    "noInstance",
     "derivingOrd",
     "derivingBoundedEnum",
     "definesBind",

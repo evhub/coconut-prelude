@@ -1,0 +1,123 @@
+"""
+Instances: looking up the dunder methods that implement type classes, on the
+types that define them or in instances declared for them with @instance.
+"""
+
+import typing as T
+import functools as _functools
+
+
+#: the methods of the instances declared with @instance, as {type: {name: method}}
+_instances: T.Dict[type, T.Dict[str, T.Any]] = {}
+
+_STATIC = (staticmethod, classmethod)
+
+
+def _declared(x: T.Any, name: str) -> T.Any:
+    """
+    The method called name in the instances declared for x's type (or, for a
+    static method, for x itself if it's a type), or None if there isn't one.
+    """
+    cls = x if x `isinstance` type else type(x)
+    found = next((_instances[base][name] for base in cls.__mro__ if name in _instances.get(base, ())), None)
+    if found is None or cls is x and not found `isinstance` _STATIC:
+        return None
+    return found.__get__(None if cls is x else x, cls)
+
+
+def declares(x: T.Any, name: str) -> bool =
+    """Whether an instance declared for x's type with @instance has a method called name."""
+    bool(_instances) and _declared(x, name) is not None
+
+
+def defines(x: T.Any, name: str) -> bool =
+    """Whether x has the type class method called name, its own or from @instance."""
+    hasattr(x, name) or declares(x, name)
+
+
+def method(x: T.Any, name: str) -> T.Any =
+    """x's type class method called name, its own or (if it has none) from @instance."""
+    getattr(x, name, None) ?? _declared(x, name)
+
+
+def noInstance(cls_name: str, x: T.Any) -> T.NoReturn:
+    """
+    noInstance(cls_name, x) raises the TypeError for a value (or a type) x
+    with no instance of the type class cls_name.
+    """
+    raise TypeError("no " + cls_name + " instance for " + repr(x if x `isinstance` type else type(x)))
+
+
+def _declare(cls: type, methods: T.Dict[str, T.Any]) -> None:
+    _instances.update({cls: {**_instances.get(cls, {}), **methods}})  # NOQA (declaring an instance is the point)
+
+
+def instance[C <: type](*types: T.Any) -> C -> C:
+    """
+    instance declares type class instances for types that are defined
+    elsewhere, where the methods can't go in the type itself:
+        @instance(deque)
+        class DequeMonoid(deque):
+            @staticmethod
+            def __mempty__() = deque()
+
+            def __mappend__(self, other) = self + other
+    is equivalent to the Haskell
+        instance Monoid (Deque a) where
+            mempty = Deque.empty
+            mappend = (+)
+    The class only holds the methods and is never instantiated; making it a
+    subclass of the type it's for, where Python allows that, just tells type
+    checkers what self is. An instance also applies to subclasses of its
+    types, and a type's own methods take precedence over it.
+    """
+    unwanted = [tp for tp in types if not tp `isinstance` type]
+    if not types or unwanted:
+        raise TypeError(
+            "instance takes the types to declare instances for" + "".join(f", not {tp!r}" for tp in unwanted)
+        )
+
+    def declare(cls: C) -> C:
+        methods = {
+            name: val
+            for name, val in vars(cls).items()
+            if name.startswith("__") and (callable(val) or val `isinstance` _STATIC)
+        }
+        (
+            types
+            |> map$(_declare$(?, methods))
+            |> consume
+        )
+        return cls
+
+    return declare
+
+
+def overloaded[**P, R](default: (**P) -> R) -> (**P) -> R:
+    """
+    overloaded turns a function into a type class method, dispatched on its
+    first argument, whose own body is the default implementation:
+        @overloaded
+        def describe(x: T.Any) -> str = "a " + type(x).__name__
+    is equivalent to the Haskell
+        class Describe a where
+            describe :: a -> String
+            describe x = "a " ++ ...
+    A type implements describe with a method called __describe__, either its
+    own or in an @instance. For a method with no default, make the body
+    noInstance("Describe", x). If the first argument is a type, a static
+    method implements it, which gives return-type polymorphism, as in
+    minBound(Bool).
+    """
+    name = f"__{default.__name__}__"
+
+    @_functools.wraps(default)
+    def dispatch(*args: P.args, **kwargs: P.kwargs) -> R:
+        if args and args[0] `defines` name:
+            return method(args[0], name)(*args[1:], **kwargs)
+        return default(*args, **kwargs)
+
+    return dispatch
+
+
+__all__ = ["declares", "defines", "method", "noInstance", "instance", "overloaded"]

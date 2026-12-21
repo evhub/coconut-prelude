@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb858f491
+# __coconut_hash__ = 0x88c908cd
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../../prelude-source/Control/Monad/Reader/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -92,6 +92,7 @@ else:  #9 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #9 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #9 (line in Coconut source)
 
+from prelude.base.classes import Monadic  #11 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #11 (line in Coconut source)
 from prelude.base.trampoline import Bind  #12 (line in Coconut source)
 from prelude.base.trampoline import drive  #12 (line in Coconut source)
@@ -102,7 +103,22 @@ from prelude.Control.Monad.Trans.Reader import mapReaderT  # NOQA (re-exported, 
 from prelude.Control.Monad.Trans.Reader import withReaderT  # NOQA (re-exported, as mtl does)  #14 (line in Coconut source)
 
 
-class Reader(_coconut.collections.namedtuple("Reader", ('action',))):  #17 (line in Coconut source)
+_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #17 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #17 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #26 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #29 (line in Coconut source)
+if TYPE_CHECKING:  #17 (line in Coconut source)
+    class _coconut_data_fields_Reader(_coconut.typing.Tuple['_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_A_0]):  #17 (line in Coconut source)
+        __match_args__ = ('action',)  #17 (line in Coconut source)
+        def __new__(cls, action: '_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind]'):  #17 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #17 (line in Coconut source)
+        @_coconut.property  #17 (line in Coconut source)
+        def action(self) -> '_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind]':  #17 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #17 (line in Coconut source)
+else:  #17 (line in Coconut source)
+    class _coconut_data_fields_Reader(_coconut.typing.NamedTuple("Reader", [("action", '_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind]')]), _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_A_0]):  #17 (line in Coconut source)
+        __slots__ = ()  #17 (line in Coconut source)
+class Reader(_coconut_data_fields_Reader[_coconut_typevar_R_0, _coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_A_0]):  #17 (line in Coconut source)
     """
     newtype Reader r a = Reader {runReader :: r -> a}
     -- Reader(func) wraps a function from an environment to a result; run
@@ -128,17 +144,17 @@ class Reader(_coconut.collections.namedtuple("Reader", ('action',))):  #17 (line
 
     @staticmethod  #23 (line in Coconut source)
     @_coconut_tco  #24 (line in Coconut source)
-    def __pure__(x: T.Any) -> Reader:  #24 (line in Coconut source)
+    def __pure__(x: T.Any) -> Reader[T.Any, T.Any]:  #24 (line in Coconut source)
         return _coconut_tail_call_of(Reader)(lambda _: x)  #24 (line in Coconut source)
 
 
     @_coconut_tco  #26 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> Reader:  #26 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Reader[_coconut_typevar_R_0, _coconut_typevar_B_0]:  #26 (line in Coconut source)
         return _coconut_tail_call_of(self.__bind__)(lambda x: Reader(lambda _: func(x)))  #27 (line in Coconut source)
 
 
     @_coconut_tco  #29 (line in Coconut source)
-    def __bind__(self, func: T.Any) -> Reader:  #29 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Reader[_coconut_typevar_R_0, _coconut_typevar_B_1]]) -> Reader[_coconut_typevar_R_0, _coconut_typevar_B_1]:  #29 (line in Coconut source)
         return _coconut_tail_call_of(Reader)(Bind(self, func))  #30 (line in Coconut source)
 
 
@@ -195,8 +211,11 @@ def _run_step(func: T.Any, env: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_step)  #59 (line in Coconut source)
 
 
+_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #62 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #62 (line in Coconut source)
+
 @_coconut_tco  #62 (line in Coconut source)
-def reader(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Reader:  #62 (line in Coconut source)
+def reader(func: _coconut.typing.Callable[[_coconut_typevar_R_1], _coconut_typevar_A_1]) -> Reader[_coconut_typevar_R_1, _coconut_typevar_A_1]:  #62 (line in Coconut source)
     """
     reader :: (r -> a) -> Reader r a
     """  #65 (line in Coconut source)
@@ -206,7 +225,10 @@ def reader(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Reader:  #62 (line
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(reader)  #62 (line in Coconut source)
 
 
-def runReader(m: Reader, env: T.Any) -> T.Any:  #69 (line in Coconut source)
+_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #69 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #69 (line in Coconut source)
+
+def runReader(m: Reader[_coconut_typevar_R_2, _coconut_typevar_A_2], env: _coconut_typevar_R_2) -> _coconut_typevar_A_2:  #69 (line in Coconut source)
     """
     runReader :: Reader r a -> r -> a
     """  #72 (line in Coconut source)
@@ -217,12 +239,15 @@ def runReader(m: Reader, env: T.Any) -> T.Any:  #69 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runReader)  #69 (line in Coconut source)
 
 
-ask: Reader = Reader(lambda env: env)  #77 (line in Coconut source)
+ask: Reader[T.Any, T.Any] = Reader(lambda env: env)  #77 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (line in Coconut source)
 
 
+_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #80 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #80 (line in Coconut source)
+
 @_coconut_tco  #80 (line in Coconut source)
-def asks(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Reader:  #80 (line in Coconut source)
+def asks(func: _coconut.typing.Callable[[_coconut_typevar_R_3], _coconut_typevar_A_3]) -> Reader[_coconut_typevar_R_3, _coconut_typevar_A_3]:  #80 (line in Coconut source)
     """
     asks :: (r -> a) -> Reader r a
     """  #83 (line in Coconut source)
@@ -232,8 +257,11 @@ def asks(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Reader:  #80 (line i
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #80 (line in Coconut source)
 
 
+_coconut_typevar_R_4 = _coconut.typing.TypeVar("_coconut_typevar_R_4", infer_variance=True)  #87 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #87 (line in Coconut source)
+
 @_coconut_tco  #87 (line in Coconut source)
-def local(func: _coconut.typing.Callable[[T.Any], T.Any], m: Reader) -> Reader:  #87 (line in Coconut source)
+def local(func: _coconut.typing.Callable[[_coconut_typevar_R_4], _coconut_typevar_R_4], m: Reader[_coconut_typevar_R_4, _coconut_typevar_A_4]) -> Reader[_coconut_typevar_R_4, _coconut_typevar_A_4]:  #87 (line in Coconut source)
     """
     local :: (r -> r) -> Reader r a -> Reader r a
     -- runs m in an environment modified by func

@@ -5,6 +5,7 @@ Control.Applicative: the Applicative and Alternative classes, and ZipList.
 import typing as T
 from collections.abc import Sized as _Sized
 
+from prelude.base.instances import defines, method
 from prelude.base.classes import (
     \fmap,
     fmapConst,
@@ -82,7 +83,7 @@ case def some:
     --  where only a lazy type gets an answer) and raises NonTermination
     """
     type(v: T.Any) -> T.Any
-    case(v if v `hasattr` "__some__") = v.__some__()
+    case(v if v `defines` "__some__") = method(v, "__some__")()
     case(Nothing()) = nothing
     case(v if v `isinstance` (list, tuple) and not v) = v
     case(_):
@@ -98,7 +99,7 @@ case def many:
     --  NonTermination
     """
     type(v: T.Any) -> T.Any
-    case(v if v `hasattr` "__many__") = v.__many__()
+    case(v if v `defines` "__many__") = method(v, "__many__")()
     case(Nothing()) = Just([])
     case(v if v `isinstance` (list, tuple) and not v) = type(v)(([],))
     case(_):

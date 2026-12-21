@@ -6,7 +6,7 @@ Haskell tokens.
 from fractions import Fraction as _Fraction
 
 import prelude.base.read as _R
-from prelude.base.types import Maybe, Just, nothing
+from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.Text.ParserCombinators.ReadP import ReadP, readS_to_P
 import prelude.Numeric as _N
 
@@ -56,10 +56,10 @@ case def _lexeme:
 
 #: hsLex :: ReadP String
 #: -- skips whitespace, then reads one token as a String
-hsLex: ReadP = readS_to_P(_R.lex)
+hsLex: ReadP[str] = readS_to_P(_R.lex)
 
 
-def expect(lexeme: Lexeme) -> ReadP =
+def expect(lexeme: Lexeme) -> ReadP[Unit] =
     """
     expect :: Lexeme -> ReadP ()
     -- succeeds (consuming it) if the next token is lexeme

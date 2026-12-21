@@ -4,7 +4,7 @@ The core type class machinery of coconut-prelude.
 Haskell's type classes are implemented as functions that dispatch on magic
 methods, falling back on sensible default instances for Python's built-in
 types. To make a type an instance of a class, define the corresponding magic
-methods on it:
+methods on it (or, for a type defined elsewhere, declare an @instance):
 
     Functor       __fmap__(self, func)            (Coconut's own fmap protocol)
     Applicative   __pure__(x) [static], __ap__(self, other) [optional]
@@ -21,6 +21,9 @@ methods on it:
     Foldable      __toList__(self) [optional; defaults to __iter__]
     Traversable   __traverse__(self, func)
 
+A Monad should also have Monadic[A] as a base class (where its results are
+As), so that it can be awaited in a do block.
+
 Haskell's return-type polymorphism (pure, return_, fail, mempty, empty) is
 implemented with placeholder values (instances of Polymorphic) that become
 values of the right type as soon as they meet a value of that type (see
@@ -35,6 +38,8 @@ from collections.abc import (
     Mapping as _Mapping,
 )
 
+from prelude.base.instances import declares, defines, method, noInstance
+
 
 # Coconut's built-in fmap, before we shadow it
 _builtin_fmap: T.Any = fmap
@@ -44,10 +49,25 @@ _builtin_fmap: T.Any = fmap
 bot: T.Any = T.cast(T.Any, ...)
 
 
+# Do notation:
+
+
+class Monadic[A]:
+    """
+    Base class of the monads (whose results are As), which lets them be
+    awaited in an @do async def block: x = await m is Haskell's x <- m
+    (see do).
+    """
+    __slots__ = ()
+
+    def __await__(self) -> T.Generator[T.Any, T.Any, A]:
+        return (yield self)
+
+
 # Placeholders for return-type polymorphism:
 
 
-class Polymorphic:
+class Polymorphic(Monadic[T.Any]):
     """
     Base class of the placeholder values pure(x), fail(msg), mempty, and
     empty, whose concrete type is decided by the values they are combined with.
@@ -96,10 +116,6 @@ case def rebuild:
     case(example, items) = makedata(_type_of(example), *items, fallback_to_init=True)
 
 
-def _no_instance(cls_name: str, example: T.Any) -> T.NoReturn:
-    raise TypeError("no " + cls_name + " instance for " + repr(_type_of(example)))
-
-
 def is_expected(x: T.Any) -> bool =
     """
     Whether x is a Coconut Expected. Each separately compiled Coconut package
@@ -125,18 +141,18 @@ def _iterable_like(example: T.Any) -> bool =
 case def pure_as:
     """Implementation of pure(x) at the type of example."""
     type(x: T.Any, example: T.Any) -> T.Any
-    case(x, example if example `hasattr` "__pure__") = example.__pure__(x)
+    case(x, example if example `defines` "__pure__") = method(example, "__pure__")(x)
     case(x, example `is_expected`) = type(example)(x)
     case(x, example if example is Expected) = Expected(x)
     case(x, example `_function_value`) = const(x)
     case(x, example `_iterable_like`) = rebuild(example, (x,))
-    case(_, example) = _no_instance("Applicative", example)
+    case(_, example) = noInstance("Applicative", example)
 
 
 case def fail_as:
     """Implementation of fail(msg) at the type of example."""
     type(msg: str, example: T.Any) -> T.Any
-    case(msg, example if example `hasattr` "__fail__") = example.__fail__(msg)
+    case(msg, example if example `defines` "__fail__") = method(example, "__fail__")(msg)
     case(msg, example `is_expected`) = type(example)(error=ValueError(msg))
     case(msg, example if example is Expected) = Expected(error=ValueError(msg))
     case(_, example `_iterable_like`) = rebuild(example, ())
@@ -147,7 +163,7 @@ case def fail_as:
 case def mempty_as:
     """Implementation of mempty at the type of example."""
     type(example: T.Any) -> T.Any
-    case(example if example `hasattr` "__mempty__") = example.__mempty__()
+    case(example if example `defines` "__mempty__") = method(example, "__mempty__")()
     case(example if example is None or example is type(None)) = None
     case(example if _is_plain_tuple(example) and not example `isinstance` type) = tuple(mempty_as(x) for x in example)
     case(example `_function_value`) = const(mempty)
@@ -156,15 +172,15 @@ case def mempty_as:
             "numbers have multiple Monoid instances; use Sum, Product, Min, Max, Any, or All from prelude.Data.Monoid"
         )
     case(example `_iterable_like`) = rebuild(example, ())
-    case(example) = _no_instance("Monoid", example)
+    case(example) = noInstance("Monoid", example)
 
 
 case def empty_as:
     """Implementation of empty (the Alternative identity) at the type of example."""
     type(example: T.Any) -> T.Any
-    case(example if example `hasattr` "__empty__") = example.__empty__()
+    case(example if example `defines` "__empty__") = method(example, "__empty__")()
     case(example `_iterable_like`) = rebuild(example, ())
-    case(example) = _no_instance("Alternative", example)
+    case(example) = noInstance("Alternative", example)
 
 
 data Pure(val) from Polymorphic:
@@ -237,7 +253,7 @@ data Lift(m) from Polymorphic:
     """
 
     def resolve_as(self, example: T.Any) -> T.Any =
-        example.__lift__(self.m) if example `hasattr` "__lift__" else _no_instance("MonadTrans", example)
+        method(example, "__lift__")(self.m) if example `defines` "__lift__" else noInstance("MonadTrans", example)
 
     def __fmap__(self, func: T.Any) -> T.Any =
         Deferred(self, fmap$(func))
@@ -255,7 +271,7 @@ data LiftIO(io) from Polymorphic:
     """
 
     def resolve_as(self, example: T.Any) -> T.Any =
-        example.__liftIO__(self.io) if example `hasattr` "__liftIO__" else _no_instance("MonadIO", example)
+        method(example, "__liftIO__")(self.io) if example `defines` "__liftIO__" else noInstance("MonadIO", example)
 
     def __fmap__(self, func: T.Any) -> T.Any =
         Deferred(self, fmap$(func))
@@ -382,12 +398,13 @@ case def \fmap[A, B, R, F]:
     type(func: A -> B, obj: A$[]) -> B$[]
     type(func: A -> B, obj: (...) -> A) -> (...) -> B
     type(func: T.Any, obj: T.Any) -> T.Any
-    case(func, obj `_is_function` if not obj `hasattr` "__fmap__") = func .. obj
+    case(func, obj `declares` "__fmap__") = method(obj, "__fmap__")(func)
+    case(func, obj `_is_function` if not obj `defines` "__fmap__") = func .. obj
     # (a String is a list of Chars, so this gives back a str only for Char results,
     #  where Coconut's fmap would join longer strs or raise on anything else)
     case(func, obj `isinstance` (str, bytes, bytearray)) = rebuild(obj, map(func, obj))
     # (Coconut's fmap maps a Mapping's items and rebuilds it; Haskell's maps its values)
-    case(func, obj `isinstance` _Mapping if not obj `hasattr` "__fmap__") = _builtin_fmap((def ((k, v)) => (k, func(v))), obj)
+    case(func, obj `isinstance` _Mapping if not obj `defines` "__fmap__") = _builtin_fmap((def ((k, v)) => (k, func(v))), obj)
     case(func, obj) = _builtin_fmap(func, obj)
 
 
@@ -437,8 +454,8 @@ def ap(fs: T.Any, xs: T.Any) -> T.Any:
     """
     resolved_fs = fs `asTypeOf` xs
     resolved_xs = xs `asTypeOf` resolved_fs
-    if resolved_fs `hasattr` "__ap__":
-        return resolved_fs.__ap__(resolved_xs)
+    if resolved_fs `defines` "__ap__":
+        return method(resolved_fs, "__ap__")(resolved_xs)
     return resolved_fs `bind` (f => fmap(f, resolved_xs))
 
 
@@ -504,11 +521,11 @@ def _flat_items(m: T.Any, func: T.Any) -> T.Iterator[T.Any] =
 
 
 def _foldable_items(xs: T.Any) -> T.Any$[] =
-    xs.__toList__() if xs `hasattr` "__toList__" else xs
+    method(xs, "__toList__")() if xs `defines` "__toList__" else xs
 
 
 def _is_polymorphic_monad(m: T.Any) -> bool =
-    m `isinstance` Polymorphic and m `hasattr` "__bind__"
+    m `isinstance` Polymorphic and m `defines` "__bind__"
 
 
 case def bind[A, B, R, F]:
@@ -523,15 +540,15 @@ case def bind[A, B, R, F]:
     type(m: A[], func: A -> B[]) -> B[]
     type(m: T.Tuple[A, ...], func: A -> T.Tuple[B, ...]) -> T.Tuple[B, ...]
     type(m: T.Any, func: T.Any) -> T.Any
-    case(m `_is_polymorphic_monad`, func) = m.__bind__(func)
+    case(m `_is_polymorphic_monad`, func) = method(m, "__bind__")(func)
     # (the other cases resolve func's placeholders, like pure(x), against m)
-    case(m `hasattr` "__bind__", func) = m.__bind__(func ..> asTypeOf$(?, m))
-    case(m `hasattr` "__join__", func) = _builtin_fmap(func ..> asTypeOf$(?, m), m).__join__()
+    case(m `defines` "__bind__", func) = method(m, "__bind__")(func ..> asTypeOf$(?, m))
+    case(m `defines` "__join__", func) = method(fmap(func ..> asTypeOf$(?, m), m), "__join__")()
     case(m `is_expected`, func) = m.and_then(func ..> asTypeOf$(?, m))
     case(m `_is_function`, func) = r => func(m(r))(r)
     case(m `isinstance` _Iterator, func) = _flat_items(m, func)
     case(m `isinstance` _Iterable, func) = rebuild(m, _flat_items(m, func))
-    case(m, func) = _no_instance("Monad", m)
+    case(m, func) = noInstance("Monad", m)
 
 
 def bindFrom(func: T.Any, m: T.Any) -> T.Any =
@@ -542,7 +559,7 @@ def bindFrom(func: T.Any, m: T.Any) -> T.Any =
     m `bind` func
 
 
-def seqM(m1: T.Any, m2: T.Any) -> T.Any =
+def seqM[M](m1: T.Any, m2: M) -> M =
     """
     seqM :: Monad m => m a -> m b -> m b
     seqM = (>>)
@@ -556,7 +573,7 @@ def join(mm: T.Any) -> T.Any =
     -- join is overridden by the __join__ method, if there is one,
     --  and is otherwise bind(mm, id)
     """
-    mm.__join__() if mm `hasattr` "__join__" and not mm `hasattr` "__bind__" else mm `bind` ident
+    method(mm, "__join__")() if mm `defines` "__join__" and not mm `defines` "__bind__" else mm `bind` ident
 
 
 def kleisli(f: T.Any, g: T.Any) -> (...) -> T.Any =
@@ -595,7 +612,7 @@ def liftM2[A, B, C](func: (A, B) -> C, m1: T.Any, m2: T.Any) -> T.Any =
 case def _mappend:
     """mappend on two values of the same type (once placeholders are resolved)."""
     type(x: T.Any, y: T.Any) -> T.Any
-    case(x, y if x `hasattr` "__mappend__") = x.__mappend__(y)
+    case(x, y if x `defines` "__mappend__") = method(x, "__mappend__")(y)
     case(None, _) = None
     case(x `_is_plain_tuple`, y if len(x) == len(y)) = tuple(mappend(a, b) for a, b in zip(x, y))
     case(_ `_is_plain_tuple`, _):
@@ -610,7 +627,7 @@ case def _mappend:
     case(f `_is_function`, g) = (*args, **kwargs) => mappend(f(*args, **kwargs), g(*args, **kwargs))
     case(x `isinstance` _Iterator, y) = x :: y
     case(x `isinstance` _Iterable, y) = rebuild(x, x :: y)
-    case(x, _) = _no_instance("Semigroup", x)
+    case(x, _) = noInstance("Semigroup", x)
 
 
 case def mappend[A]:
@@ -657,12 +674,12 @@ def stimes[A](n: int, x: A) -> A:
 case def _alt:
     """alt on two values of the same type (once placeholders are resolved)."""
     type(x: T.Any, y: T.Any) -> T.Any
-    case(x, y if x `hasattr` "__alt__") = x.__alt__(y)
+    case(x, y if x `defines` "__alt__") = method(x, "__alt__")(y)
     case(_ `isinstance` (Fail, Empty), y) = y
     case(x `isinstance` (str, bytes, list, tuple), y) = x + y
     case(x `isinstance` _Iterator, y) = x :: y
     case(x `isinstance` _Iterable, y) = rebuild(x, x :: y)
-    case(x, _) = _no_instance("Alternative", x)
+    case(x, _) = noInstance("Alternative", x)
 
 
 case def alt:
@@ -702,6 +719,7 @@ def optional(xs: T.Any) -> T.Any:
 
 __all__ = [
     "bot",
+    "Monadic",
     "Polymorphic",
     "Pure",
     "Fail",

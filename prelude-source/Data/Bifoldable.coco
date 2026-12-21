@@ -6,6 +6,7 @@ iterable of Left and Right items).
 
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.base.types import Left, Right
 from prelude.base.classes import _is_plain_tuple
 from prelude.base.classes import mappend, mempty
@@ -14,7 +15,7 @@ from prelude.base.classes import mappend, mempty
 case def _bitoList:
     """The contents of x, as Left(a)s and Right(b)s."""
     type(x: T.Any) -> T.List[T.Any]
-    case(x if x `hasattr` "__bitoList__") = list(x.__bitoList__())
+    case(x if x `defines` "__bitoList__") = list(method(x, "__bitoList__")())
     case(Left(a)) = [Left(a)]
     case(Right(b)) = [Right(b)]
     case((*_, p, q) as x if _is_plain_tuple(x)) = [Left(p), Right(q)]

@@ -5,11 +5,11 @@ read-only environment to an inner monad.
 
 import typing as T
 
-from prelude.base.classes import pure, bind, liftIO, asTypeOf, empty, alt, Pure
+from prelude.base.classes import Monadic, pure, bind, liftIO, asTypeOf, empty, alt, Pure
 from prelude.base.trampoline import Bind
 
 
-data ReaderT(action):
+data ReaderT(action) from Monadic[T.Any]:
     """
     newtype ReaderT r m a = ReaderT {runReaderT :: r -> m a}
     -- binds are run by a loop, so long chains of binds run in constant

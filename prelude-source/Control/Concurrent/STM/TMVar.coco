@@ -5,12 +5,12 @@ Control.Concurrent.STM.TMVar: transactional MVars.
 import typing as T
 
 from prelude.base.classes import seqM, bind, \fmap
-from prelude.base.types import Just, nothing
+from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.base.io import IO
 from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, retry, check
 
 
-data TMVar(tvar: TVar):
+data TMVar[A](tvar: TVar[Maybe[A]]):
     """
     data TMVar a
     -- a TVar that's either empty or full: the STM version of an MVar
@@ -18,7 +18,7 @@ data TMVar(tvar: TVar):
     def __repr__(self) -> str = "<TMVar>"
 
 
-def newTMVar(value: T.Any) -> STM =
+def newTMVar[A](value: A) -> STM[TMVar[A]] =
     """
     newTMVar :: a -> STM (TMVar a)
     """
@@ -26,10 +26,10 @@ def newTMVar(value: T.Any) -> STM =
 
 
 #: newEmptyTMVar :: STM (TMVar a)
-newEmptyTMVar: STM = newTVar(nothing) |> fmap$(TMVar)
+newEmptyTMVar: STM[TMVar[T.Any]] = newTVar(nothing) |> fmap$(TMVar)
 
 
-def newTMVarIO(value: T.Any) -> IO =
+def newTMVarIO[A](value: A) -> IO[TMVar[A]] =
     """
     newTMVarIO :: a -> IO (TMVar a)
     """
@@ -37,17 +37,17 @@ def newTMVarIO(value: T.Any) -> IO =
 
 
 #: newEmptyTMVarIO :: IO (TMVar a)
-newEmptyTMVarIO: IO = IO(() => TMVar(TVar(nothing)))
+newEmptyTMVarIO: IO[TMVar[T.Any]] = IO(() => TMVar(TVar(nothing)))
 
 
-def tryTakeTMVar(m: TMVar) -> STM =
+def tryTakeTMVar[A](m: TMVar[A]) -> STM[Maybe[A]] =
     """
     tryTakeTMVar :: TMVar a -> STM (Maybe a)
     """
     readTVar(m.tvar) `bind` (x => writeTVar(m.tvar, nothing) `seqM` STM.__pure__(x))
 
 
-def takeTMVar(m: TMVar) -> STM =
+def takeTMVar[A](m: TMVar[A]) -> STM[A] =
     """
     takeTMVar :: TMVar a -> STM a
     -- empties m, retrying while it's empty
@@ -57,7 +57,7 @@ def takeTMVar(m: TMVar) -> STM =
     )
 
 
-def readTMVar(m: TMVar) -> STM =
+def readTMVar[A](m: TMVar[A]) -> STM[A] =
     """
     readTMVar :: TMVar a -> STM a
     -- retries while m is empty
@@ -65,14 +65,14 @@ def readTMVar(m: TMVar) -> STM =
     readTVar(m.tvar) `bind` (x => STM.__pure__(x.x) if x `isinstance` Just else retry)
 
 
-def tryReadTMVar(m: TMVar) -> STM =
+def tryReadTMVar[A](m: TMVar[A]) -> STM[Maybe[A]] =
     """
     tryReadTMVar :: TMVar a -> STM (Maybe a)
     """
     readTVar(m.tvar)
 
 
-def tryPutTMVar(m: TMVar, value: T.Any) -> STM =
+def tryPutTMVar[A](m: TMVar[A], value: A) -> STM[bool] =
     """
     tryPutTMVar :: TMVar a -> a -> STM Bool
     """
@@ -81,7 +81,7 @@ def tryPutTMVar(m: TMVar, value: T.Any) -> STM =
     )
 
 
-def putTMVar(m: TMVar, value: T.Any) -> STM =
+def putTMVar[A](m: TMVar[A], value: A) -> STM[Unit] =
     """
     putTMVar :: TMVar a -> a -> STM ()
     -- fills m, retrying while it's full
@@ -89,14 +89,14 @@ def putTMVar(m: TMVar, value: T.Any) -> STM =
     tryPutTMVar(m, value) `bind` check
 
 
-def isEmptyTMVar(m: TMVar) -> STM =
+def isEmptyTMVar(m: TMVar[T.Any]) -> STM[bool] =
     """
     isEmptyTMVar :: TMVar a -> STM Bool
     """
     readTVar(m.tvar) |> fmap$(x => not (x `isinstance` Just))
 
 
-def swapTMVar(m: TMVar, value: T.Any) -> STM =
+def swapTMVar[A](m: TMVar[A], value: A) -> STM[A] =
     """
     swapTMVar :: TMVar a -> a -> STM a
     -- replaces m's value, returning the old one; retries while m is empty
@@ -104,7 +104,7 @@ def swapTMVar(m: TMVar, value: T.Any) -> STM =
     takeTMVar(m) `bind` (old => putTMVar(m, value) `seqM` STM.__pure__(old))
 
 
-def writeTMVar(m: TMVar, value: T.Any) -> STM =
+def writeTMVar[A](m: TMVar[A], value: A) -> STM[Unit] =
     """
     writeTMVar :: TMVar a -> a -> STM ()
     -- fills m, replacing its value if it's full

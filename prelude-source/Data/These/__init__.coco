@@ -19,14 +19,14 @@ Data.Semialign aligns two structures into one of Theses.
 
 import typing as T
 
-from prelude.base.classes import \fmap, pure, mappend, liftA2, alt
+from prelude.base.classes import \fmap, Monadic, pure, mappend, liftA2, alt
 from prelude.base.types import Maybe, Just, Nothing, Left, Right
 from prelude.util import deriving
 from prelude.Data.Either import partitionEithers
 from prelude.Data.List.NonEmpty import nonEmpty
 
 
-union These_[A, B]:
+union These_[A, B] from Monadic[B]:
     """
     data These a b = This a | That b | These a b
         deriving (Eq, Ord, Show, Read)

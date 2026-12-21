@@ -3,6 +3,7 @@ Control.Concurrent.QSemN: quantity semaphores, which are acquired and
 released in any amount.
 """
 
+from prelude.base.types import Unit
 from prelude.base.io import IO, ioError, userError
 from prelude.base.classes import \fmap, bind, seqM
 from prelude.Control.Concurrent.STM import TVar, atomically, check, readTVar, writeTVar, modifyTVar, newTVarIO
@@ -18,14 +19,14 @@ data QSemN(quantity: TVar):
     def __repr__(self) -> str = "<QSemN>"
 
 
-def newQSemN(n: int) -> IO =
+def newQSemN(n: int) -> IO[QSemN] =
     """
     newQSemN :: Int -> IO QSemN
     """
     fmap(QSemN, newTVarIO(n)) if n >= 0 else ioError(userError("newQSemN: Initial quantity must be non-negative"))
 
 
-def waitQSemN(sem: QSemN, n: int) -> IO =
+def waitQSemN(sem: QSemN, n: int) -> IO[Unit] =
     """
     waitQSemN :: QSemN -> Int -> IO ()
     -- waits until n is available, then takes it
@@ -33,7 +34,7 @@ def waitQSemN(sem: QSemN, n: int) -> IO =
     atomically(readTVar(sem.quantity) `bind` (have => check(have >= n) `seqM` writeTVar(sem.quantity, have - n)))
 
 
-def signalQSemN(sem: QSemN, n: int) -> IO =
+def signalQSemN(sem: QSemN, n: int) -> IO[Unit] =
     """
     signalQSemN :: QSemN -> Int -> IO ()
     -- gives back n

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x24100ab0
+# __coconut_hash__ = 0x9c4ce128
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/Text/Printf.coco by the Coconut compiler; edit that file rather than this one.
@@ -96,6 +96,7 @@ else:  #11 (line in Coconut source)
 import re as _re  #12 (line in Coconut source)
 import sys as _sys  #13 (line in Coconut source)
 
+from prelude.base.types import Unit  #15 (line in Coconut source)
 from prelude.base.types import ErrorCall  #15 (line in Coconut source)
 from prelude.base.types import Just  #15 (line in Coconut source)
 from prelude.base.types import nothing  #15 (line in Coconut source)
@@ -652,23 +653,23 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(printfString)  #108 (line in Co
 
 
 @_coconut_tco  #134 (line in Coconut source)
-def printf(fmt: str, *args: T.Any) -> IO:  #134 (line in Coconut source)
+def printf(fmt: str, *args: T.Any) -> IO[Unit]:  #134 (line in Coconut source)
     """
     printf :: PrintfType r => String -> r  -- at r = IO ()
     -- an IO action that prints the formatted string (with no newline)
     """  #138 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _sys.stdout.write(printfString(fmt, *args)) and ())  #139 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: ident((), side_effect=lambda _: _sys.stdout.write(printfString(fmt, *args))))  #139 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(printf)  #134 (line in Coconut source)
 
 
 @_coconut_tco  #142 (line in Coconut source)
-def hPrintf(handle: T.Any, fmt: str, *args: T.Any) -> IO:  #142 (line in Coconut source)
+def hPrintf(handle: T.Any, fmt: str, *args: T.Any) -> IO[Unit]:  #142 (line in Coconut source)
     """
     hPrintf :: HPrintfType r => Handle -> String -> r
     """  #145 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: handle.write(printfString(fmt, *args)) and ())  #146 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: ident((), side_effect=lambda _: handle.write(printfString(fmt, *args))))  #146 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPrintf)  #142 (line in Coconut source)

@@ -13,6 +13,7 @@ with a __crosswalk__(self, func) method.
 import typing as T
 from collections.abc import Sequence as _Sequence
 
+from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap, rebuild
 from prelude.base.types import Just, Nothing
 from prelude.base.foldable import foldr
@@ -30,7 +31,7 @@ case def crosswalk:
     crosswalk :: (Crosswalk t, Align f) => (a -> f b) -> t a -> f (t b)
     """
     type(func: T.Any -> T.Any, xs: T.Any) -> T.Any
-    case(func, xs if xs `hasattr` "__crosswalk__") = xs.__crosswalk__(func)
+    case(func, xs if xs `defines` "__crosswalk__") = method(xs, "__crosswalk__")(func)
     case(_, Nothing()) = nil
     case(func, Just(x)) = fmap(Just, func(x))
     case(_, This(_)) = nil

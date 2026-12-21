@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x427e532e
+# __coconut_hash__ = 0x2fad3e0c
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Maybe.coco by the Coconut compiler; edit that file rather than this one.
@@ -95,6 +95,7 @@ from prelude.base.types import nothing  #8 (line in Coconut source)
 from prelude.base.types import Left  #8 (line in Coconut source)
 from prelude.base.types import Right  #8 (line in Coconut source)
 from prelude.base.classes import fmap  #9 (line in Coconut source)
+from prelude.base.classes import Monadic  #9 (line in Coconut source)
 from prelude.base.classes import pure  #9 (line in Coconut source)
 from prelude.base.classes import bind  #9 (line in Coconut source)
 from prelude.base.classes import liftIO  #9 (line in Coconut source)
@@ -103,7 +104,7 @@ from prelude.base.classes import Pure  #9 (line in Coconut source)
 from prelude.base.trampoline import Bind  #10 (line in Coconut source)
 
 
-class MaybeT(_coconut.collections.namedtuple("MaybeT", ('action',))):  #13 (line in Coconut source)
+class MaybeT(_coconut.collections.namedtuple("MaybeT", ('action',)), Monadic[T.Any]):  #13 (line in Coconut source)
     """
     newtype MaybeT m a = MaybeT {runMaybeT :: m (Maybe a)}
     -- MaybeT(m) wraps an inner monadic Maybe; binds are run by a loop, so

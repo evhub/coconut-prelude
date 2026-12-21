@@ -6,11 +6,11 @@ exceptions (Left) to an inner monad.
 import typing as T
 
 from prelude.base.types import Either, Left, Right
-from prelude.base.classes import \fmap, pure, bind, liftIO, asTypeOf, Pure
+from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, Pure
 from prelude.base.trampoline import Bind
 
 
-data ExceptT(action):
+data ExceptT(action) from Monadic[T.Any]:
     """
     newtype ExceptT e m a = ExceptT (m (Either e a))
     -- ExceptT(m) wraps an inner monadic Either; binds are run by a loop,

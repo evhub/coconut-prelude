@@ -29,9 +29,10 @@ import string as _string
 import builtins as _builtins
 import collections.abc as _abc
 
+from prelude.base.instances import defines, method
 from prelude.util import type_parts
-from prelude.base.classes import asTypeOf, \fmap
-from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
+from prelude.base.classes import Monadic, asTypeOf, \fmap
+from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right
 from prelude.base.show import show
 from prelude.base.io import IO
 
@@ -39,7 +40,7 @@ from prelude.base.io import IO
 # Generators:
 
 
-data Gen(run: (int, _random.Random) -> T.Any):
+data Gen[A](run: (int, _random.Random) -> A) from Monadic[A]:
     """
     newtype Gen a = MkGen {unGen :: QCGen -> Int -> a}
     -- Gen(run) generates a value with run(size, rng); Gen is a Monad
@@ -50,13 +51,13 @@ data Gen(run: (int, _random.Random) -> T.Any):
     def __fmap__(self, func: T.Any) -> Gen =
         Gen((n, r) => func(self.run(n, r)))
 
-    def __bind__(self, func: T.Any) -> Gen =
+    def __bind__[B](self, func: A -> Gen[B]) -> Gen[B] =
         Gen((n, r) => asGen(func(self.run(n, r))).run(n, r))
 
     def __repr__(self) -> str = "<Gen>"
 
 
-def asGen(g: T.Any) -> Gen =
+def asGen[A](g: Gen[A]) -> Gen[A] =
     """
     asGen :: Gen a -> Gen a
     -- resolves placeholders like pure(x) to Gen
@@ -64,7 +65,7 @@ def asGen(g: T.Any) -> Gen =
     g `asTypeOf` Gen.__pure__(None)
 
 
-def choose(bounds: (T.Any; T.Any)) -> Gen =
+def choose(bounds: (T.Any; T.Any)) -> Gen[T.Any] =
     """
     choose :: Random a => (a, a) -> Gen a
     -- a uniformly random value in the inclusive range (ints or floats)
@@ -73,21 +74,21 @@ def choose(bounds: (T.Any; T.Any)) -> Gen =
         lo, hi = bounds
 
 
-def elements(xs: T.Any[]) -> Gen =
+def elements[A](xs: A[]) -> Gen[A] =
     """
     elements :: [a] -> Gen a
     """
     Gen((_, r) => r.choice(xs))
 
 
-def oneof(gens: Gen[]) -> Gen =
+def oneof[A](gens: Gen[A][]) -> Gen[A] =
     """
     oneof :: [Gen a] -> Gen a
     """
     Gen((n, r) => asGen(r.choice(gens)).run(n, r))
 
 
-def frequency(weighted: (int; Gen)[]) -> Gen =
+def frequency[A](weighted: (int; Gen[A])$[]) -> Gen[A] =
     """
     frequency :: [(Int, Gen a)] -> Gen a
     -- picks a generator with probability proportional to its weight
@@ -95,7 +96,7 @@ def frequency(weighted: (int; Gen)[]) -> Gen =
     Gen((n, r) => asGen(r.choices([g for _, g in weighted], weights=[w for w, _ in weighted])[0]).run(n, r))
 
 
-def sized(func: int -> Gen) -> Gen =
+def sized[A](func: int -> Gen[A]) -> Gen[A] =
     """
     sized :: (Int -> Gen a) -> Gen a
     """
@@ -103,31 +104,31 @@ def sized(func: int -> Gen) -> Gen =
 
 
 #: getSize :: Gen Int
-getSize: Gen = Gen((n, _) => n)
+getSize: Gen[int] = Gen((n, _) => n)
 
 
-def resize(n: int, g: Gen) -> Gen =
+def resize[A](n: int, g: Gen[A]) -> Gen[A] =
     """
     resize :: Int -> Gen a -> Gen a
     """
     Gen((_, r) => g.run(n, r))
 
 
-def scale(func: int -> int, g: Gen) -> Gen =
+def scale[A](func: int -> int, g: Gen[A]) -> Gen[A] =
     """
     scale :: (Int -> Int) -> Gen a -> Gen a
     """
     Gen((n, r) => g.run(func(n), r))
 
 
-def vectorOf(k: int, g: Gen) -> Gen =
+def vectorOf[A](k: int, g: Gen[A]) -> Gen[T.List[A]] =
     """
     vectorOf :: Int -> Gen a -> Gen [a]
     """
     Gen((n, r) => [g.run(n, r) for _ in range(k)])
 
 
-def listOf(g: Gen) -> Gen =
+def listOf[A](g: Gen[A]) -> Gen[T.List[A]] =
     """
     listOf :: Gen a -> Gen [a]
     -- a list of length 0 to the size
@@ -135,7 +136,7 @@ def listOf(g: Gen) -> Gen =
     Gen((n, r) => vectorOf(r.randint(0, n), g).run(n, r))
 
 
-def listOf1(g: Gen) -> Gen =
+def listOf1[A](g: Gen[A]) -> Gen[T.List[A]] =
     """
     listOf1 :: Gen a -> Gen [a]
     -- a non-empty list
@@ -152,7 +153,7 @@ def _such_that(g: Gen, pred: T.Any -> bool, n: int, r: _random.Random) -> T.Any 
     )
 
 
-def suchThat(g: Gen, pred: T.Any -> bool) -> Gen =
+def suchThat[A](g: Gen[A], pred: A -> bool) -> Gen[A] =
     """
     suchThat :: Gen a -> (a -> Bool) -> Gen a
     -- retries (with growing sizes) until pred holds
@@ -160,7 +161,7 @@ def suchThat(g: Gen, pred: T.Any -> bool) -> Gen =
     Gen(_such_that$(g, pred))
 
 
-def suchThatMaybe(g: Gen, pred: T.Any -> bool) -> Gen =
+def suchThatMaybe[A](g: Gen[A], pred: A -> bool) -> Gen[Maybe[A]] =
     """
     suchThatMaybe :: Gen a -> (a -> Bool) -> Gen (Maybe a)
     -- like suchThat, but gives up (with Nothing) after a few tries
@@ -174,21 +175,21 @@ def suchThatMaybe(g: Gen, pred: T.Any -> bool) -> Gen =
     ))
 
 
-def sublistOf(xs: T.Any[]) -> Gen =
+def sublistOf[A](xs: A$[]) -> Gen[T.List[A]] =
     """
     sublistOf :: [a] -> Gen [a]
     """
     Gen((_, r) => [x for x in xs if r.random() < 0.5])
 
 
-def shuffle(xs: T.Any[]) -> Gen =
+def shuffle[A](xs: A[]) -> Gen[T.List[A]] =
     """
     shuffle :: [a] -> Gen [a]
     """
     Gen((_, r) => r.sample(list(xs), len(xs)))
 
 
-def generate(g: Gen) -> IO =
+def generate[A](g: Gen[A]) -> IO[A] =
     """
     generate :: Gen a -> IO a
     -- one value, at size 30
@@ -196,7 +197,7 @@ def generate(g: Gen) -> IO =
     IO(() => g.run(30, _random.Random()))
 
 
-def sample_(g: Gen) -> IO =
+def sample_[A](g: Gen[A]) -> IO[T.List[A]] =
     """
     sample' :: Gen a -> IO [a]
     -- eleven values, at sizes 0, 2, ..., 20
@@ -208,7 +209,7 @@ def _sample(g: Gen, r: _random.Random) -> T.List[T.Any] =
     [g.run(n, r) for n in range(0, 21, 2)]
 
 
-def sample(g: Gen) -> IO =
+def sample(g: Gen[T.Any]) -> IO[Unit] =
     """
     sample :: Show a => Gen a -> IO ()
     -- prints eleven values, at sizes 0, 2, ..., 20
@@ -239,7 +240,7 @@ def _arbitrary_data(cls: T.Any) -> Gen =
     Gen((n, r) => cls(*(arbitrary(tp).run(n, r) for tp in _data_fields(cls))))
 
 
-def arbitrary(tp: T.Any = int) -> Gen =
+def arbitrary(tp: T.Any = int) -> Gen[T.Any] =
     """
     arbitrary :: Arbitrary a => Gen a
     -- the generator for a type: int, float, bool, str, list[a], tuple[a, b],
@@ -254,7 +255,7 @@ def arbitrary(tp: T.Any = int) -> Gen =
 case def _arbitrary_as:
     """arbitrary, given tp's origin and args."""
     type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> Gen
-    case(origin, args, _ if origin `hasattr` "__arbitrary__") = origin.__arbitrary__(*args)
+    case(origin, args, _ if origin `defines` "__arbitrary__") = method(origin, "__arbitrary__")(*args)
     case(origin, _, _ if origin is T.Any or origin is int) = Gen((n, r) => r.randint(-n, n))
     case(==float, _, _) = Gen((n, r) => r.uniform(-n, n) if r.random() < 0.8 else float(r.randint(-n, n)))
     case(==bool, _, _) = Gen((_, r) => r.random() < 0.5)
@@ -287,7 +288,7 @@ case def _arbitrary_as:
         raise TypeError("no Arbitrary instance for " + repr(tp))
 
 
-def vector(tp: T.Any, k: int) -> Gen =
+def vector(tp: T.Any, k: int) -> Gen[T.List[T.Any]] =
     """
     vector :: Arbitrary a => Int -> Gen [a]
     """
@@ -357,7 +358,7 @@ def shrink(tp: T.Any, x: T.Any) -> T.Any$[] =
 case def _shrink_as:
     """shrink, given tp's origin and args."""
     type(origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> T.Any$[]
-    case(_, args, x if x `hasattr` "__shrink__") = x.__shrink__(*args)
+    case(_, args, x if x `defines` "__shrink__") = method(x, "__shrink__")(*args)
     case(==bool, _, x) = [False] if x else []
     case(origin, _, x if origin is int or origin is T.Any and x `isinstance` int) = (
         [] if x `isinstance` bool else shrinkIntegral(x)
@@ -816,28 +817,28 @@ def _report(args: Args, result: Result) -> Result =
     ident(result, side_effect=_ => _builtins.print(result.output) if args.chatty else None)
 
 
-def quickCheckWithResult(args: Args, prop: T.Any) -> IO =
+def quickCheckWithResult(args: Args, prop: T.Any) -> IO[Result] =
     """
     quickCheckWithResult :: Testable prop => Args -> prop -> IO Result
     """
     IO(() => _report(args, _check(args, prop)))
 
 
-def quickCheckResult(prop: T.Any) -> IO =
+def quickCheckResult(prop: T.Any) -> IO[Result] =
     """
     quickCheckResult :: Testable prop => prop -> IO Result
     """
     quickCheckWithResult(stdArgs, prop)
 
 
-def quickCheckWith(args: Args, prop: T.Any) -> IO =
+def quickCheckWith(args: Args, prop: T.Any) -> IO[Unit] =
     """
     quickCheckWith :: Testable prop => Args -> prop -> IO ()
     """
     quickCheckWithResult(args, prop) |> fmap$(const(()))
 
 
-def quickCheck(prop: T.Any) -> IO =
+def quickCheck(prop: T.Any) -> IO[Unit] =
     """
     quickCheck :: Testable prop => prop -> IO ()
     -- checks prop on 100 random test cases, printing the outcome (and a

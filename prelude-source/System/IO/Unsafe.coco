@@ -2,12 +2,10 @@
 System.IO.Unsafe: escape hatches out of IO.
 """
 
-import typing as T
-
 from prelude.base.io import IO, unIO
 
 
-def unsafePerformIO(io: T.Any) -> T.Any =
+def unsafePerformIO[A](io: IO[A]) -> A =
     """
     unsafePerformIO :: IO a -> a
     -- runs io immediately and returns its result
@@ -18,7 +16,7 @@ def unsafePerformIO(io: T.Any) -> T.Any =
 unsafeDupablePerformIO = unsafePerformIO
 
 
-def unsafeInterleaveIO(io: T.Any) -> IO =
+def unsafeInterleaveIO[A](io: IO[A]) -> IO[A] =
     """
     unsafeInterleaveIO :: IO a -> IO a
     -- (Python is strict, so this just returns io)

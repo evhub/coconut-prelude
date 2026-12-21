@@ -1,0 +1,222 @@
+"""Tests for declaring instances (instance) and type classes (overloaded)."""
+
+import typing as T
+from collections import deque, Counter
+from decimal import Decimal
+
+from prelude import (
+    Maybe,
+    Just,
+    nothing,
+    instance,
+    overloaded,
+    noInstance,
+    bind,
+    pure,
+    join,
+    ap,
+    mappend,
+    mempty,
+    mconcat,
+    foldMap,
+    traverse,
+    show,
+    minBound,
+    alt,
+    empty,
+    toList,
+)
+from prelude import operator <>
+from prelude import operator <$>
+from prelude.base.do_notation import do, among
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Monoid import Sum
+from prelude.Data.Aeson import encode, String
+from prelude.tests.helpers import raised
+
+
+class Money:
+    """A type from some other library: neither a tuple nor an iterable, and with no Haskell methods."""
+
+    def __init__(self, cents: int) -> None:
+        self.cents = cents  # NOQA (initialization)
+
+
+@instance(Money)
+class MoneyInstances(Money):
+    @staticmethod
+    def __mempty__() -> Money = Money(0)
+
+    def __mappend__(self, other: Money) -> Money = Money(self.cents + other.cents)
+
+    def __show__(self) -> str = f"${self.cents / 100:.2f}"
+
+    @staticmethod
+    def __minBound__() -> Money = Money(0)
+
+    def __toJSON__(self) -> T.Any = String(show(self))
+
+
+def test_instance_for_a_class() -> None:
+    assert show(Money(150) <> Money(275)) == "$4.25"
+    assert show(mconcat([Money(1), Money(2), Money(3)])) == "$0.06"
+    assert show(mappend(Money(5), mempty)) == "$0.05"
+    assert show(foldMap(Money, [100, 200])) == "$3.00"
+    assert show(Just([Money(1)])) == "Just [$0.01]"
+    assert minBound(Money).cents == 0
+    assert encode([Money(1)]) == b'["$0.01"]'
+    assert not Money(1) `hasattr` "__show__"
+
+
+class Premium(Money):
+    """Instances apply to subclasses, unless they have methods of their own."""
+
+    def __show__(self) -> str = "a premium of " + str(self.cents)
+
+
+class Fee(Money):
+    pass
+
+
+def test_instance_inheritance() -> None:
+    assert show(Premium(3)) == "a premium of 3"
+    assert show(Fee(3)) == "$0.03"
+
+
+data Box(value)
+
+
+@instance(Box)
+class BoxMonad(Box):
+    @staticmethod
+    def __pure__(x: T.Any) -> Box = Box(x)
+
+    def __fmap__(self, func: T.Any) -> Box = Box(func(self.value))
+
+    def __bind__(self, func: T.Any) -> Box = func(self.value)
+
+    def __bimap__(self, f: T.Any, g: T.Any) -> Box = Box((f(self.value), g(self.value)))
+
+
+def test_functor_and_monad_instances() -> None:
+    assert (.+1) <$> Box(1) == Box(2)
+    assert Box(1) `bind` (x => pure(x + 1)) == Box(2)
+    assert join(Box(Box(3))) == Box(3)
+    assert Box((.+1)) `ap` Box(1) == Box(2)
+    assert bimap((.+1), (.*2), Box(5)) == Box((6, 10))
+
+    @do
+    async def added() -> T.Any:
+        x = await among(Box(1))  # type: ignore
+        y = await among(Box(2))  # type: ignore
+        return pure(x + y)
+
+    assert added() == Box(3)
+
+
+# an instance for a type written in C, which can't have attributes set on it
+@instance(Decimal)
+class DecimalInstances(Decimal):
+    @staticmethod
+    def __mempty__() -> Decimal = Decimal(0)
+
+    def __mappend__(self, other: Decimal) -> Decimal = self + other
+
+    def __show__(self) -> str = str(self)
+
+
+@instance(Counter)
+class CounterMonoid(Counter):
+    def __mappend__(self, other: T.Any) -> T.Any = self + other
+
+
+def test_instances_for_builtin_types() -> None:
+    assert mconcat([Decimal("1.5"), Decimal("2.25")]) == Decimal("3.75")
+    assert show(Just(Decimal("1.5"))) == "Just 1.5"
+    assert Counter("aab") <> Counter("ab") == Counter("aaabb")
+    # the default instances still apply to everything else
+    assert deque([1]) <> deque([2]) == deque([1, 2])
+    assert {"a": 1} <> {"a": 2} == {"a": 1}
+
+
+# Type classes:
+
+
+@overloaded
+def describe(x: T.Any, loudly: bool = False) -> str =
+    """describe has a default implementation."""
+    f"a {type(x).__name__}" + ("!" if loudly else "")
+
+
+@overloaded
+def area(shape: T.Any) -> float = noInstance("Shape", shape)
+
+
+@overloaded
+def example(tp: type) -> T.Any = noInstance("Example", tp)
+
+
+data Square(side: float):
+    def __area__(self) -> float = self.side**2
+
+    def __describe__(self, loudly: bool = False) -> str =
+        f"a square of side {self.side}"
+
+    @staticmethod
+    def __example__() -> Square = Square(1)
+
+
+@instance(int, float)
+class NumberInstances:
+    def __describe__(self: T.Any, loudly: bool = False) -> str = f"the number {self}" + ("!!" if loudly else "")
+
+    @staticmethod
+    def __example__() -> int = 42
+
+
+@instance(list)
+class ListInstances(list):
+    def __describe__(self, loudly: bool = False) -> str = "a list of " + ", ".join(
+        describe(x, loudly=loudly) for x in self
+    )
+
+
+@instance(Maybe)
+class MaybeInstances:
+    def __describe__(self: T.Any, loudly: bool = False) -> str =
+        match self:
+            case Just(x) = "just " + describe(x)
+            case _ = "nothing"
+
+
+def test_overloaded() -> None:
+    assert describe("s") == "a str"
+    assert describe("s", loudly=True) == "a str!"
+    assert describe(3, True) == "the number 3!!"
+    assert describe([1, "s", 2.5]) == "a list of the number 1, a str, the number 2.5"
+    assert describe(Just(1)) == "just the number 1"
+    assert describe(nothing) == "nothing"
+    assert describe(Square(2)) == "a square of side 2"
+    assert describe.__doc__ == "describe has a default implementation."
+    assert area(Square(3)) == 9
+    assert str(raised(() => area("s"))) == "no Shape instance for <class 'str'>"
+
+
+def test_overloaded_on_types() -> None:
+    assert example(int) == 42
+    assert example(Square) == Square(1)
+    # an instance's ordinary methods apply to its values, not to the type itself
+    assert describe(int) == "a type"
+    assert str(raised(() => example(str))) == "no Example instance for <class 'str'>"
+
+
+def test_instance_errors() -> None:
+    assert raised(() => instance()) `isinstance` TypeError
+    assert str(raised(() => instance("Money"))) == "instance takes the types to declare instances for, not 'Money'"
+
+
+def test_default_instances_unaffected() -> None:
+    assert toList([1]) == [1]
+    assert traverse(x => Just(x), [1, 2]) == Just([1, 2])
+    assert alt(nothing, empty) == nothing
+    assert Sum(1) <> Sum(2) == Sum(3)

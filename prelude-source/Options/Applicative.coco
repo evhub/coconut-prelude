@@ -33,7 +33,7 @@ Haskell's flag' is flag_, and str is str_.
 import sys as _sys
 import typing as T
 
-from prelude.base.classes import \fmap, asTypeOf, ap, alt, mappend, apFlipped
+from prelude.base.classes import \fmap, Monadic, asTypeOf, ap, alt, mappend, apFlipped
 from prelude.base.types import Maybe, Just, Nothing, nothing, maybe, Either, Left, Right, either
 from prelude.base.show import show
 from prelude.base.io import IO, unIO
@@ -46,15 +46,17 @@ from prelude.System.Environment import getArgs, getProgName
 # Readers:
 
 
-data ReadM(run: str -> Either):
+data ReadM[A](run: str -> Either[str, A]) from Monadic[A]:
     """
     newtype ReadM a
     -- turns an argument into a value: run(s) is Right(value) or Left(error)
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> ReadM = ReadM(s => fmap(func, self.run(s)))
+    def __fmap__[B](self, func: A -> B) -> ReadM[B] = ReadM(s => fmap(func, self.run(s)))
 
-    def __bind__(self, func: T.Any -> ReadM) -> ReadM = ReadM(s => self.run(s) |> either$(Left, x => func(x).run(s)))
+    def __bind__[B](self, func: A -> ReadM[B]) -> ReadM[B] = ReadM(
+        s => self.run(s) |> either$(Left, x => func(x).run(s))
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> ReadM = ReadM(_ => Right(x))
@@ -68,28 +70,28 @@ def _cannot_parse(s: str) -> Either = Left(f"cannot parse value `{s}'")
 
 #: str :: IsString s => ReadM s
 #: -- the argument itself
-str_: ReadM = ReadM(Right)
+str_: ReadM[str] = ReadM(Right)
 
 #: auto :: Read a => ReadM a
 #: -- the argument read as a Haskell literal (3, 2.5, "text", Just 1, ...)
-auto: ReadM = ReadM(s => readEither(s) |> either$(_ => _cannot_parse(s), Right))
+auto: ReadM[T.Any] = ReadM(s => readEither(s) |> either$(_ => _cannot_parse(s), Right))
 
 
-def eitherReader(func: str -> Either) -> ReadM =
+def eitherReader[A](func: str -> Either[str, A]) -> ReadM[A] =
     """
     eitherReader :: (String -> Either String a) -> ReadM a
     """
     ReadM(func)
 
 
-def maybeReader(func: str -> Maybe) -> ReadM =
+def maybeReader[A](func: str -> Maybe[A]) -> ReadM[A] =
     """
     maybeReader :: (String -> Maybe a) -> ReadM a
     """
     ReadM(s => func(s) |> maybe$(_cannot_parse(s), Right))
 
 
-def readerError(msg: str) -> ReadM =
+def readerError(msg: str) -> ReadM[T.Any] =
     """
     readerError :: String -> ReadM a
     """
@@ -252,7 +254,7 @@ data Option(reader: _Reader, names: T.Tuple[str, ...], props: T.Mapping[str, T.A
     """
 
 
-union Parser:
+union Parser[A]:
     """
     data Parser a
     -- a tree of options: _Nil is a parsed (or pure) value, _Map and _Ap
@@ -275,21 +277,21 @@ union Parser:
         @staticmethod
         def __empty__() -> Parser = _Empty()
 
-        def __fmap__(self, func: T.Any -> T.Any) -> Parser = _Map(func, self)
+        def __fmap__[B](self, func: A -> B) -> Parser[B] = _Map(func, self)
 
         def __ap__(self, other: T.Any) -> Parser = _Ap(self, other `asTypeOf` self)
 
-        def __alt__(self, other: T.Any) -> Parser = _Alt(self, other `asTypeOf` self)
+        def __alt__[B](self, other: Parser[B]) -> Parser[A | B] = _Alt(self, other `asTypeOf` self)
 
-        def __many__(self) -> Parser = _Many(self, (), False, None)
+        def __many__(self) -> Parser[T.List[A]] = _Many(self, (), False, None)
 
-        def __some__(self) -> Parser = _Many(self, (), True, None)
+        def __some__(self) -> Parser[T.List[A]] = _Many(self, (), True, None)
 
 
 def _leaf(reader: _Reader, mod: Mod) -> Parser = _Opt(Option(reader, mod.names, mod.props))
 
 
-def option(reader: ReadM, mod: Mod = _no_mod) -> Parser =
+def option[A](reader: ReadM[A], mod: Mod = _no_mod) -> Parser[A] =
     """
     option :: ReadM a -> Mod OptionFields a -> Parser a
     -- an option with an argument (--name ARG, --name=ARG, -n ARG, or -nARG)
@@ -297,14 +299,14 @@ def option(reader: ReadM, mod: Mod = _no_mod) -> Parser =
     _leaf(_OptionR(reader), mod)
 
 
-def strOption(mod: Mod = _no_mod) -> Parser =
+def strOption(mod: Mod = _no_mod) -> Parser[str] =
     """
     strOption :: IsString s => Mod OptionFields s -> Parser s
     """
     option(str_, mod)
 
 
-def flag(default: T.Any, active: T.Any, mod: Mod = _no_mod) -> Parser =
+def flag[A](default: A, active: A, mod: Mod = _no_mod) -> Parser[A] =
     """
     flag :: a -> a -> Mod FlagFields a -> Parser a
     -- active if the flag is given, and default if not
@@ -312,7 +314,7 @@ def flag(default: T.Any, active: T.Any, mod: Mod = _no_mod) -> Parser =
     _leaf(_FlagR(active), mod `mappend` value(default))
 
 
-def flag_(active: T.Any, mod: Mod = _no_mod) -> Parser =
+def flag_[A](active: A, mod: Mod = _no_mod) -> Parser[A] =
     """
     flag' :: a -> Mod FlagFields a -> Parser a
     -- a flag that has to be given (useful with <|>)
@@ -320,14 +322,14 @@ def flag_(active: T.Any, mod: Mod = _no_mod) -> Parser =
     _leaf(_FlagR(active), mod)
 
 
-def switch(mod: Mod = _no_mod) -> Parser =
+def switch(mod: Mod = _no_mod) -> Parser[bool] =
     """
     switch :: Mod FlagFields Bool -> Parser Bool
     """
     flag(False, True, mod)
 
 
-def argument(reader: ReadM, mod: Mod = _no_mod) -> Parser =
+def argument[A](reader: ReadM[A], mod: Mod = _no_mod) -> Parser[A] =
     """
     argument :: ReadM a -> Mod ArgumentFields a -> Parser a
     -- a positional argument
@@ -335,14 +337,14 @@ def argument(reader: ReadM, mod: Mod = _no_mod) -> Parser =
     _leaf(_ArgR(reader), mod)
 
 
-def strArgument(mod: Mod = _no_mod) -> Parser =
+def strArgument(mod: Mod = _no_mod) -> Parser[str] =
     """
     strArgument :: IsString s => Mod ArgumentFields s -> Parser s
     """
     argument(str_, mod)
 
 
-def subparser(mod: Mod) -> Parser =
+def subparser(mod: Mod) -> Parser[T.Any] =
     """
     subparser :: Mod CommandFields a -> Parser a
     -- a command, which parses the rest of the arguments with its own
@@ -351,7 +353,7 @@ def subparser(mod: Mod) -> Parser =
     _leaf(_CmdR(mod.props.get("commands", ())), metavar("COMMAND") `mappend` mod)
 
 
-def hsubparser(mod: Mod) -> Parser =
+def hsubparser(mod: Mod) -> Parser[T.Any] =
     """
     hsubparser :: Mod CommandFields a -> Parser a
     -- subparser, with --help added to each command
@@ -362,7 +364,7 @@ def hsubparser(mod: Mod) -> Parser =
         )
 
 
-def infoOption(text: str, mod: Mod = _no_mod) -> Parser =
+def infoOption(text: str, mod: Mod = _no_mod) -> Parser[T.Any -> T.Any] =
     """
     infoOption :: String -> Mod OptionFields (a -> a) -> Parser (a -> a)
     -- an option that prints text and exits (as --version does)
@@ -370,7 +372,7 @@ def infoOption(text: str, mod: Mod = _no_mod) -> Parser =
     _leaf(_AbortR("info", text), mod `mappend` value(ident))
 
 
-def simpleVersioner(version: str) -> Parser =
+def simpleVersioner(version: str) -> Parser[T.Any -> T.Any] =
     """
     simpleVersioner :: String -> Parser (a -> a)
     """
@@ -379,20 +381,20 @@ def simpleVersioner(version: str) -> Parser =
 
 #: helper :: Parser (a -> a)
 #: -- --help and -h, which print the help text and exit (use p <**> helper)
-helper: Parser = _leaf(
+helper: Parser[T.Any -> T.Any] = _leaf(
     _AbortR("help", ""),
     long("help") `mappend` short("h") `mappend` \help("Show this help text") `mappend` hidden `mappend` value(ident),
 )
 
 
-data ParserInfo(parser: Parser, props: T.Mapping[str, T.Any]):
+data ParserInfo[A](parser: Parser[A], props: T.Mapping[str, T.Any]):
     """
     data ParserInfo a
     -- a parser and the text around it in the help
     """
 
 
-def info(parser: Parser, mod: Mod = _no_mod) -> ParserInfo =
+def info[A](parser: Parser[A], mod: Mod = _no_mod) -> ParserInfo[A] =
     """
     info :: Parser a -> InfoMod a -> ParserInfo a
     """
@@ -427,19 +429,19 @@ data ParserFailure(kind: str, message: str, info: ParserInfo, commands: T.Tuple[
     """
 
 
-union ParserResult:
+union ParserResult[A]:
     """
     data ParserResult a = Success a | Failure (ParserFailure ParserHelp)
     """
-    data Success(value: T.Any)
+    data Success(value: A)
     data Failure(failure: ParserFailure)
 
 
-case def getParseResult:
+case def getParseResult[A]:
     """
     getParseResult :: ParserResult a -> Maybe a
     """
-    type(result: ParserResult) -> Maybe
+    type(result: ParserResult[A]) -> Maybe[A]
     case(Success(x)) = Just(x)
     case(Failure(_)) = nothing
 
@@ -597,7 +599,7 @@ case def _take_positional:
     case(ctx, _, _, arg, _, _) = _fail(ctx, "error", f"Invalid argument `{arg}'")
 
 
-def execParserPure(parser_prefs: ParserPrefs, parser_info: ParserInfo, args: str$[]) -> ParserResult =
+def execParserPure[A](parser_prefs: ParserPrefs, parser_info: ParserInfo[A], args: str$[]) -> ParserResult[A] =
     """
     execParserPure :: ParserPrefs -> ParserInfo a -> [String] -> ParserResult a
     """
@@ -747,7 +749,7 @@ def renderFailure(failure: ParserFailure, progn: str) -> (str; ExitCode) =
         )
 
 
-def handleParseResult(result: ParserResult) -> IO =
+def handleParseResult[A](result: ParserResult[A]) -> IO[A] =
     """
     handleParseResult :: ParserResult a -> IO a
     -- the value, or prints the help or error (to stdout for --help, stderr
@@ -765,14 +767,14 @@ case def _handle:
         return unIO(exitWith(code))
 
 
-def customExecParser(parser_prefs: ParserPrefs, parser_info: ParserInfo) -> IO =
+def customExecParser[A](parser_prefs: ParserPrefs, parser_info: ParserInfo[A]) -> IO[A] =
     """
     customExecParser :: ParserPrefs -> ParserInfo a -> IO a
     """
     IO(() => unIO(getArgs) |> execParserPure$(parser_prefs, parser_info) |> _handle)
 
 
-def execParser(parser_info: ParserInfo) -> IO =
+def execParser[A](parser_info: ParserInfo[A]) -> IO[A] =
     """
     execParser :: ParserInfo a -> IO a
     -- parses the program's arguments, or prints the help or an error and exits

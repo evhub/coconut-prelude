@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2bfdccd1
+# __coconut_hash__ = 0x17e80d76
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/Data/Unique.coco by the Coconut compiler; edit that file rather than this one.
@@ -124,7 +124,7 @@ def _new() -> Unique:  #21 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new)  #21 (line in Coconut source)
 
 
-newUnique: IO = IO(_new)  #27 (line in Coconut source)
+newUnique: IO[Unique] = IO(_new)  #27 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #27 (line in Coconut source)
 
 

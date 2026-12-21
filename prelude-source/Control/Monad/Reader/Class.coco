@@ -12,11 +12,12 @@ Transformers without __reader__ lift it with __lift__.
 
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap, bind, Polymorphic, Pure, Deferred
 
 
 def _is_function(x: T.Any) -> bool =
-    callable(x) and not x `isinstance` Polymorphic and not x `hasattr` "__fmap__"
+    callable(x) and not x `isinstance` Polymorphic and not x `defines` "__fmap__"
 
 
 data ReaderOp(func) from Polymorphic:
@@ -27,8 +28,8 @@ data ReaderOp(func) from Polymorphic:
 
     case def resolve_as:
         type(self, example: T.Any) -> T.Any
-        case(self, example if example `hasattr` "__reader__") = example.__reader__(self.func)
-        case(self, example if example `hasattr` "__lift__") = example.__lift__(self)
+        case(self, example if example `defines` "__reader__") = method(example, "__reader__")(self.func)
+        case(self, example if example `defines` "__lift__") = method(example, "__lift__")(self)
         case(self, example `_is_function`) = self.func
         case(_, example):
             raise TypeError(f"no MonadReader instance for {type(example).__name__}")
@@ -62,7 +63,7 @@ case def local:
     type(func: T.Any -> T.Any, m: T.Any) -> T.Any
     case(_, m `isinstance` Pure) = m
     case(func, m `isinstance` Polymorphic) = Deferred(m, local$(func))
-    case(func, m if m `hasattr` "__local__") = m.__local__(func)
+    case(func, m if m `defines` "__local__") = method(m, "__local__")(func)
     case(func, m `_is_function`) = func ..> m
     case(_, m):
         raise TypeError(f"no MonadReader instance for {type(m).__name__}")

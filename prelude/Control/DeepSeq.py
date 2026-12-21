@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x42a36396
+# __coconut_hash__ = 0x85fe709c
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/Control/DeepSeq.coco by the Coconut compiler; edit that file rather than this one.
@@ -97,245 +97,248 @@ else:  #13 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
 import collections.abc as _abc  #14 (line in Coconut source)
 
+from prelude.base.instances import defines  #16 (line in Coconut source)
+from prelude.base.instances import method  #16 (line in Coconut source)
 
-def _is_lazy(x: T.Any) -> bool:  #17 (line in Coconut source)
+
+def _is_lazy(x: T.Any) -> bool:  #19 (line in Coconut source)
 # an iterator, or a lazy Coconut built-in like map or reiterable, rather than a container
-    return (isinstance)(x, _abc.Iterator) or ((isinstance)(x, _abc.Iterable) and not (isinstance)(x, (_abc.Sequence, _abc.Set, _abc.Mapping, bytes, bytearray)) and type(x).__module__ != "builtins")  #19 (line in Coconut source)
+    return (isinstance)(x, _abc.Iterator) or ((isinstance)(x, _abc.Iterable) and not (isinstance)(x, (_abc.Sequence, _abc.Set, _abc.Mapping, bytes, bytearray)) and type(x).__module__ != "builtins")  #21 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_lazy)  #17 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_lazy)  #19 (line in Coconut source)
 
 
-@_coconut_tco  #26 (line in Coconut source)
-def force(x: T.Any) -> T.Any:  #26 (line in Coconut source)
+@_coconut_tco  #28 (line in Coconut source)
+def force(x: T.Any) -> T.Any:  #28 (line in Coconut source)
     """
     force :: NFData a => a -> a
     -- x with every lazy iterator inside it evaluated into a list
-    """  #30 (line in Coconut source)
-    if (hasattr)(x, "__force__"):  #31 (line in Coconut source)
-        return _coconut_tail_call_of(x.__force__)()  #32 (line in Coconut source)
-    if (hasattr)(x, "__rnf__"):  #33 (line in Coconut source)
-        x.__rnf__()  #34 (line in Coconut source)
-        return x  #35 (line in Coconut source)
-    _coconut_case_match_to_0 = x  #36 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #37 (line in Coconut source)
-    if TYPE_CHECKING:  #37 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #37 (line in Coconut source)
-        _coconut_match_temp_0 = False  # type: _coconut.bool  #37 (line in Coconut source)
-        _coconut_match_temp_1 = False  # type: _coconut.bool  #37 (line in Coconut source)
-        _coconut_match_temp_2 = False  # type: _coconut.bool  #37 (line in Coconut source)
-        _coconut_match_temp_3 = False  # type: _coconut.bool  #37 (line in Coconut source)
-        _coconut_match_temp_4 = False  # type: _coconut.bool  #37 (line in Coconut source)
-    _coconut_case_match_check_0 = True  #37 (line in Coconut source)
-    if _coconut_case_match_check_0:  #37 (line in Coconut source)
-        _coconut_case_match_check_0 = False  #37 (line in Coconut source)
-        if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, str):  #37 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_self_match(str, _coconut_case_match_to_0)  #37 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #37 (line in Coconut source)
-            if _coconut_case_match_check_0:  #37 (line in Coconut source)
-                _coconut_case_match_check_0 = False  #37 (line in Coconut source)
-                if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-                    if _coconut_match_temp_0:  #37 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #37 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    if (defines)(x, "__force__"):  #33 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__force__"))()  #34 (line in Coconut source)
+    if (defines)(x, "__rnf__"):  #35 (line in Coconut source)
+        method(x, "__rnf__")()  #36 (line in Coconut source)
+        return x  #37 (line in Coconut source)
+    _coconut_case_match_to_0 = x  #38 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #39 (line in Coconut source)
+    if TYPE_CHECKING:  #39 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #39 (line in Coconut source)
+        _coconut_match_temp_0 = False  # type: _coconut.bool  #39 (line in Coconut source)
+        _coconut_match_temp_1 = False  # type: _coconut.bool  #39 (line in Coconut source)
+        _coconut_match_temp_2 = False  # type: _coconut.bool  #39 (line in Coconut source)
+        _coconut_match_temp_3 = False  # type: _coconut.bool  #39 (line in Coconut source)
+        _coconut_match_temp_4 = False  # type: _coconut.bool  #39 (line in Coconut source)
+    _coconut_case_match_check_0 = True  #39 (line in Coconut source)
+    if _coconut_case_match_check_0:  #39 (line in Coconut source)
+        _coconut_case_match_check_0 = False  #39 (line in Coconut source)
+        if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, str):  #39 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_self_match(str, _coconut_case_match_to_0)  #39 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #39 (line in Coconut source)
+            if _coconut_case_match_check_0:  #39 (line in Coconut source)
+                _coconut_case_match_check_0 = False  #39 (line in Coconut source)
+                if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+                    if _coconut_match_temp_0:  #39 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #39 (line in Coconut source)
 
-                if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-                    if not _coconut_match_temp_0:  #37 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #37 (line in Coconut source)
-
-
-
-        if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, bytes):  #37 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_self_match(bytes, _coconut_case_match_to_0)  #37 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #37 (line in Coconut source)
-            if _coconut_case_match_check_0:  #37 (line in Coconut source)
-                _coconut_case_match_check_0 = False  #37 (line in Coconut source)
-                if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-                    if _coconut_match_temp_1:  #37 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #37 (line in Coconut source)
-
-                if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-                    if not _coconut_match_temp_1:  #37 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #37 (line in Coconut source)
+                if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+                    if not _coconut_match_temp_0:  #39 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #39 (line in Coconut source)
 
 
 
-        if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, int):  #37 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_self_match(int, _coconut_case_match_to_0)  #37 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #37 (line in Coconut source)
-            if _coconut_case_match_check_0:  #37 (line in Coconut source)
-                _coconut_case_match_check_0 = False  #37 (line in Coconut source)
-                if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-                    if _coconut_match_temp_2:  #37 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #37 (line in Coconut source)
+        if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, bytes):  #39 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_self_match(bytes, _coconut_case_match_to_0)  #39 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #39 (line in Coconut source)
+            if _coconut_case_match_check_0:  #39 (line in Coconut source)
+                _coconut_case_match_check_0 = False  #39 (line in Coconut source)
+                if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+                    if _coconut_match_temp_1:  #39 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #39 (line in Coconut source)
 
-                if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-                    if not _coconut_match_temp_2:  #37 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #37 (line in Coconut source)
-
-
-
-        if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, float):  #37 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_self_match(float, _coconut_case_match_to_0)  #37 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #37 (line in Coconut source)
-            if _coconut_case_match_check_0:  #37 (line in Coconut source)
-                _coconut_case_match_check_0 = False  #37 (line in Coconut source)
-                if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-                    if _coconut_match_temp_3:  #37 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #37 (line in Coconut source)
-
-                if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-                    if not _coconut_match_temp_3:  #37 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #37 (line in Coconut source)
+                if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+                    if not _coconut_match_temp_1:  #39 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #39 (line in Coconut source)
 
 
 
-        if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-            _coconut_match_temp_5 = complex  #37 (line in Coconut source)
-            if (TYPE_CHECKING or _coconut.isinstance(_coconut_case_match_to_0, _coconut_match_temp_5)):  #37 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut.getattr(_coconut_match_temp_5, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_5)  #37 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #37 (line in Coconut source)
-            if _coconut_case_match_check_0:  #37 (line in Coconut source)
-                _coconut_case_match_check_0 = False  #37 (line in Coconut source)
-                if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #37 (line in Coconut source)
-                    if _coconut_match_temp_6:  #37 (line in Coconut source)
-                        _coconut_match_temp_7 = (_coconut_tuple_len(_coconut_case_match_to_0) <= 0 if _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")) <= 0 else _coconut_tuple_len(_coconut_case_match_to_0) <= _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {}) and _coconut_tuple_getitem(_coconut_case_match_to_0, i) == _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(0, _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__"))))) if _coconut.hasattr(_coconut_case_match_to_0, "__match_args__") else _coconut_tuple_len(_coconut_case_match_to_0) == 0  #37 (line in Coconut source)
-                        if _coconut_match_temp_7:  #37 (line in Coconut source)
-                            _coconut_case_match_check_0 = True  #37 (line in Coconut source)
+        if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, int):  #39 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_self_match(int, _coconut_case_match_to_0)  #39 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #39 (line in Coconut source)
+            if _coconut_case_match_check_0:  #39 (line in Coconut source)
+                _coconut_case_match_check_0 = False  #39 (line in Coconut source)
+                if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+                    if _coconut_match_temp_2:  #39 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #39 (line in Coconut source)
 
-                if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-                    if not _coconut_match_temp_6:  #37 (line in Coconut source)
-                        if TYPE_CHECKING:  #37 (line in Coconut source)
-                            assert _coconut.isinstance(_coconut_case_match_to_0, complex)  #37 (line in Coconut source)
-                            _coconut_match_temp_4 = _coconut_self_match(complex, _coconut_case_match_to_0)  #37 (line in Coconut source)
-                        else:  #37 (line in Coconut source)
-                            _coconut_match_temp_4 = _coconut_self_match(complex, _coconut_case_match_to_0)  #37 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #37 (line in Coconut source)
-                    if _coconut_case_match_check_0:  #37 (line in Coconut source)
-                        _coconut_case_match_check_0 = False  #37 (line in Coconut source)
-                        if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #37 (line in Coconut source)
-                            if _coconut_match_temp_4:  #37 (line in Coconut source)
-                                _coconut_case_match_check_0 = True  #37 (line in Coconut source)
-
-                        if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-                            if not _coconut_match_temp_4:  #37 (line in Coconut source)
-                                _coconut_case_match_check_0 = True  #37 (line in Coconut source)
+                if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+                    if not _coconut_match_temp_2:  #39 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #39 (line in Coconut source)
 
 
 
+        if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, float):  #39 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_self_match(float, _coconut_case_match_to_0)  #39 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #39 (line in Coconut source)
+            if _coconut_case_match_check_0:  #39 (line in Coconut source)
+                _coconut_case_match_check_0 = False  #39 (line in Coconut source)
+                if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+                    if _coconut_match_temp_3:  #39 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #39 (line in Coconut source)
+
+                if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+                    if not _coconut_match_temp_3:  #39 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #39 (line in Coconut source)
 
 
-        if not _coconut_case_match_check_0:  #37 (line in Coconut source)
-            if _coconut_case_match_to_0 is None:  #37 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #37 (line in Coconut source)
+
+        if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+            _coconut_match_temp_5 = complex  #39 (line in Coconut source)
+            if (TYPE_CHECKING or _coconut.isinstance(_coconut_case_match_to_0, _coconut_match_temp_5)):  #39 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut.getattr(_coconut_match_temp_5, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_5)  #39 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #39 (line in Coconut source)
+            if _coconut_case_match_check_0:  #39 (line in Coconut source)
+                _coconut_case_match_check_0 = False  #39 (line in Coconut source)
+                if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #39 (line in Coconut source)
+                    if _coconut_match_temp_6:  #39 (line in Coconut source)
+                        _coconut_match_temp_7 = (_coconut_tuple_len(_coconut_case_match_to_0) <= 0 if _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")) <= 0 else _coconut_tuple_len(_coconut_case_match_to_0) <= _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {}) and _coconut_tuple_getitem(_coconut_case_match_to_0, i) == _coconut.getattr(_coconut_case_match_to_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(0, _coconut.len(_coconut.getattr(_coconut_case_match_to_0, "__match_args__"))))) if _coconut.hasattr(_coconut_case_match_to_0, "__match_args__") else _coconut_tuple_len(_coconut_case_match_to_0) == 0  #39 (line in Coconut source)
+                        if _coconut_match_temp_7:  #39 (line in Coconut source)
+                            _coconut_case_match_check_0 = True  #39 (line in Coconut source)
+
+                if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+                    if not _coconut_match_temp_6:  #39 (line in Coconut source)
+                        if TYPE_CHECKING:  #39 (line in Coconut source)
+                            assert _coconut.isinstance(_coconut_case_match_to_0, complex)  #39 (line in Coconut source)
+                            _coconut_match_temp_4 = _coconut_self_match(complex, _coconut_case_match_to_0)  #39 (line in Coconut source)
+                        else:  #39 (line in Coconut source)
+                            _coconut_match_temp_4 = _coconut_self_match(complex, _coconut_case_match_to_0)  #39 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #39 (line in Coconut source)
+                    if _coconut_case_match_check_0:  #39 (line in Coconut source)
+                        _coconut_case_match_check_0 = False  #39 (line in Coconut source)
+                        if not _coconut_case_match_check_0 and not TYPE_CHECKING:  #39 (line in Coconut source)
+                            if _coconut_match_temp_4:  #39 (line in Coconut source)
+                                _coconut_case_match_check_0 = True  #39 (line in Coconut source)
+
+                        if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+                            if not _coconut_match_temp_4:  #39 (line in Coconut source)
+                                _coconut_case_match_check_0 = True  #39 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is True:  #37 (line in Coconut source)
-        return x  #38 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #39 (line in Coconut source)
-        if TYPE_CHECKING:  #39 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #39 (line in Coconut source)
-        _coconut_case_match_check_0 = True  #39 (line in Coconut source)
-        if _coconut_case_match_check_0 and not ((hasattr)(x, "_fields")):  #39 (line in Coconut source)
-            _coconut_case_match_check_0 = False  #39 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #39 (line in Coconut source)
-            if TYPE_CHECKING:  #39 (line in Coconut source)
-                assert (hasattr)(x, "_fields")  #39 (line in Coconut source)
-            return _coconut_tail_call_of(type(x)._make)(map(force, x))  #40 (line in Coconut source)
+
+
+
+        if not _coconut_case_match_check_0:  #39 (line in Coconut source)
+            if _coconut_case_match_to_0 is None:  #39 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #39 (line in Coconut source)
+
+
+    if _coconut_case_match_check_0 is True:  #39 (line in Coconut source)
+        return x  #40 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #41 (line in Coconut source)
         if TYPE_CHECKING:  #41 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #41 (line in Coconut source)
         _coconut_case_match_check_0 = True  #41 (line in Coconut source)
-        if _coconut_case_match_check_0 and not ((isinstance)(x, _abc.Mapping)):  #41 (line in Coconut source)
+        if _coconut_case_match_check_0 and not ((hasattr)(x, "_fields")):  #41 (line in Coconut source)
             _coconut_case_match_check_0 = False  #41 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #41 (line in Coconut source)
             if TYPE_CHECKING:  #41 (line in Coconut source)
-                assert (isinstance)(x, _abc.Mapping)  #41 (line in Coconut source)
-            return _coconut_tail_call_of(T.cast(T.Any, type(x)))({k: force(v) for k, v in x.items()})  #42 (line in Coconut source)
+                assert (hasattr)(x, "_fields")  #41 (line in Coconut source)
+            return _coconut_tail_call_of(type(x)._make)(map(force, x))  #42 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #43 (line in Coconut source)
         if TYPE_CHECKING:  #43 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #43 (line in Coconut source)
         _coconut_case_match_check_0 = True  #43 (line in Coconut source)
-        if _coconut_case_match_check_0 and not ((isinstance)(x, (tuple, list, frozenset, set))):  #43 (line in Coconut source)
+        if _coconut_case_match_check_0 and not ((isinstance)(x, _abc.Mapping)):  #43 (line in Coconut source)
             _coconut_case_match_check_0 = False  #43 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #43 (line in Coconut source)
             if TYPE_CHECKING:  #43 (line in Coconut source)
-                assert (isinstance)(x, (tuple, list, frozenset, set))  #43 (line in Coconut source)
-            return _coconut_tail_call_of(T.cast(T.Any, type(x)))(map(force, x))  #44 (line in Coconut source)
+                assert (isinstance)(x, _abc.Mapping)  #43 (line in Coconut source)
+            return _coconut_tail_call_of(T.cast(T.Any, type(x)))({k: force(v) for k, v in x.items()})  #44 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #45 (line in Coconut source)
         if TYPE_CHECKING:  #45 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #45 (line in Coconut source)
         _coconut_case_match_check_0 = True  #45 (line in Coconut source)
-        if _coconut_case_match_check_0 and not (_is_lazy(x)):  #45 (line in Coconut source)
+        if _coconut_case_match_check_0 and not ((isinstance)(x, (tuple, list, frozenset, set))):  #45 (line in Coconut source)
             _coconut_case_match_check_0 = False  #45 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #45 (line in Coconut source)
             if TYPE_CHECKING:  #45 (line in Coconut source)
-                assert _is_lazy(x)  #45 (line in Coconut source)
-            return [force(y) for y in x]  #46 (line in Coconut source)
+                assert (isinstance)(x, (tuple, list, frozenset, set))  #45 (line in Coconut source)
+            return _coconut_tail_call_of(T.cast(T.Any, type(x)))(map(force, x))  #46 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #47 (line in Coconut source)
-        return x  #48 (line in Coconut source)
+        if TYPE_CHECKING:  #47 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #47 (line in Coconut source)
+        _coconut_case_match_check_0 = True  #47 (line in Coconut source)
+        if _coconut_case_match_check_0 and not (_is_lazy(x)):  #47 (line in Coconut source)
+            _coconut_case_match_check_0 = False  #47 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #47 (line in Coconut source)
+            if TYPE_CHECKING:  #47 (line in Coconut source)
+                assert _is_lazy(x)  #47 (line in Coconut source)
+            return [force(y) for y in x]  #48 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #49 (line in Coconut source)
+        return x  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(force)  #26 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(force)  #28 (line in Coconut source)
 
 
-@_coconut_tco  #51 (line in Coconut source)
-def rnf(x: T.Any) -> None:  #51 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def rnf(x: T.Any) -> None:  #53 (line in Coconut source)
     """
     rnf :: NFData a => a -> ()
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of((const(None)))(force(x))  #55 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return _coconut_tail_call_of((const(None)))(force(x))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rnf)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rnf)  #53 (line in Coconut source)
 
 
-@_coconut_tco  #58 (line in Coconut source)
-def deepseq(x: T.Any, y: T.Any) -> T.Any:  #58 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def deepseq(x: T.Any, y: T.Any) -> T.Any:  #60 (line in Coconut source)
     """
     deepseq :: NFData a => a -> b -> b
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of((const(y)))(force(x))  #62 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of((const(y)))(force(x))  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deepseq)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deepseq)  #60 (line in Coconut source)
 
 
-def rwhnf(x: T.Any) -> None:  #65 (line in Coconut source)
+def rwhnf(x: T.Any) -> None:  #67 (line in Coconut source)
     """
     rwhnf :: a -> ()
     -- (Python values are always in weak head normal form)
-    """  #69 (line in Coconut source)
-    return None  #70 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return None  #72 (line in Coconut source)
 
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rwhnf)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rwhnf)  #67 (line in Coconut source)
 
 
-@_coconut_tco  #76 (line in Coconut source)
-def _coconut_op_U24_U21_U21(func, x):  #76 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def _coconut_op_U24_U21_U21(func, x):  #78 (line in Coconut source)
     """
     ($!!) :: NFData a => (a -> b) -> a -> b
     -- func applied to force(x)
-    """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(func)(force(x))  #81 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(func)(force(x))  #83 (line in Coconut source)
 
 
 
 
 
-def _coconut_op_U3c_U24_U21_U21_U3e(func, m):  #87 (line in Coconut source)
+def _coconut_op_U3c_U24_U21_U21_U3e(func, m):  #89 (line in Coconut source)
     """
     (<$!!>) :: (Monad m, NFData b) => (a -> b) -> m a -> m b
     -- fmap, forcing the result
-    """  #91 (line in Coconut source)
-    return fmap(_coconut_base_compose(func, (force, 0, False)), m)  #92 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return fmap(_coconut_base_compose(func, (force, 0, False)), m)  #94 (line in Coconut source)
 
 
 
-__all__ = ["force", "rnf", "deepseq", "rwhnf", "_coconut_op_U24_U21_U21", "_coconut_op_U3c_U24_U21_U21_U3e"]  #95 (line in Coconut source)
+__all__ = ["force", "rnf", "deepseq", "rwhnf", "_coconut_op_U24_U21_U21", "_coconut_op_U3c_U24_U21_U21_U3e"]  #97 (line in Coconut source)

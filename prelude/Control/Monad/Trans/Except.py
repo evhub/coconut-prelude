@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa50c6b1
+# __coconut_hash__ = 0xf71649d8
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Except.coco by the Coconut compiler; edit that file rather than this one.
@@ -93,6 +93,7 @@ from prelude.base.types import Either  #8 (line in Coconut source)
 from prelude.base.types import Left  #8 (line in Coconut source)
 from prelude.base.types import Right  #8 (line in Coconut source)
 from prelude.base.classes import fmap  #9 (line in Coconut source)
+from prelude.base.classes import Monadic  #9 (line in Coconut source)
 from prelude.base.classes import pure  #9 (line in Coconut source)
 from prelude.base.classes import bind  #9 (line in Coconut source)
 from prelude.base.classes import liftIO  #9 (line in Coconut source)
@@ -101,7 +102,7 @@ from prelude.base.classes import Pure  #9 (line in Coconut source)
 from prelude.base.trampoline import Bind  #10 (line in Coconut source)
 
 
-class ExceptT(_coconut.collections.namedtuple("ExceptT", ('action',))):  #13 (line in Coconut source)
+class ExceptT(_coconut.collections.namedtuple("ExceptT", ('action',)), Monadic[T.Any]):  #13 (line in Coconut source)
     """
     newtype ExceptT e m a = ExceptT (m (Either e a))
     -- ExceptT(m) wraps an inner monadic Either; binds are run by a loop,

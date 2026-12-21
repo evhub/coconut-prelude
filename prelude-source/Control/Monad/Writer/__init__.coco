@@ -4,11 +4,12 @@ Control.Monad.Writer: the Writer monad, which accumulates a Monoid output.
 
 import typing as T
 
-from prelude.base.classes import mappend, mempty
+from prelude.base.classes import Monadic, mappend, mempty
+from prelude.base.types import Unit
 from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, execWriterT, mapWriterT  # NOQA (re-exported, as mtl does)
 
 
-data Writer(runWriter: (T.Any; T.Any)):
+data Writer[W, A](runWriter: (A; W)) from Monadic[A]:
     """
     newtype Writer w a = Writer {runWriter :: (a, w)}
     -- a result paired with an accumulated Monoid output
@@ -16,12 +17,12 @@ data Writer(runWriter: (T.Any; T.Any)):
     __record_syntax__ = True
 
     @staticmethod
-    def __pure__(x: T.Any) -> Writer = Writer((x, mempty))
+    def __pure__(x: T.Any) -> Writer[T.Any, T.Any] = Writer((x, mempty))
 
-    def __fmap__(self, func: T.Any) -> Writer = Writer((func(a), w)) where:
+    def __fmap__[B](self, func: A -> B) -> Writer[W, B] = Writer((func(a), w)) where:
         a, w = self.runWriter
 
-    def __bind__(self, func: T.Any) -> Writer = Writer((b, mappend(w1, w2))) where:
+    def __bind__[B](self, func: A -> Writer[W, B]) -> Writer[W, B] = Writer((b, mappend(w1, w2))) where:
         a, w1 = self.runWriter
         b, w2 = asWriter(func(a)).runWriter
 
@@ -30,7 +31,7 @@ data Writer(runWriter: (T.Any; T.Any)):
 
     def __listen__(self) -> Writer = listen(self)
 
-    def __pass__(self) -> Writer = pass_(self)
+    def __pass__(self) -> Writer = pass_(T.cast(T.Any, self))
 
 
 def asWriter(m: T.Any) -> Writer =
@@ -42,35 +43,35 @@ def asWriter(m: T.Any) -> Writer =
     m `asTypeOf` Writer((None, mempty))
 
 
-def runWriter(m: Writer) -> (T.Any; T.Any) =
+def runWriter[W, A](m: Writer[W, A]) -> (A; W) =
     """
     runWriter :: Writer w a -> (a, w)
     """
     asWriter(m).runWriter
 
 
-def execWriter(m: Writer) -> T.Any =
+def execWriter[W](m: Writer[W, T.Any]) -> W =
     """
     execWriter :: Writer w a -> w
     """
     runWriter(m)[1]
 
 
-def writer(aw: (T.Any; T.Any)) -> Writer =
+def writer[W, A](aw: (A; W)) -> Writer[W, A] =
     """
     writer :: (a, w) -> Writer w a
     """
     Writer(aw)
 
 
-def tell(w: T.Any) -> Writer =
+def tell[W](w: W) -> Writer[W, Unit] =
     """
     tell :: w -> Writer w ()
     """
     Writer(((), w))
 
 
-def listen(m: Writer) -> Writer =
+def listen[W, A](m: Writer[W, A]) -> Writer[W, (A; W)] =
     """
     listen :: Writer w a -> Writer w (a, w)
     """
@@ -78,7 +79,7 @@ def listen(m: Writer) -> Writer =
         a, w = runWriter(m)
 
 
-def listens(func: T.Any -> T.Any, m: Writer) -> Writer =
+def listens[W, A, B](func: W -> B, m: Writer[W, A]) -> Writer[W, (A; B)] =
     """
     listens :: (w -> b) -> Writer w a -> Writer w (a, b)
     """
@@ -86,7 +87,7 @@ def listens(func: T.Any -> T.Any, m: Writer) -> Writer =
         a, w = runWriter(m)
 
 
-def pass_(m: Writer) -> Writer =
+def pass_[W, A](m: Writer[W, (A; W -> W)]) -> Writer[W, A] =
     """
     pass :: Writer w (a, w -> w) -> Writer w a
     """
@@ -94,14 +95,14 @@ def pass_(m: Writer) -> Writer =
         (a, f), w = runWriter(m)
 
 
-def mapWriter(func: (T.Any; T.Any) -> (T.Any; T.Any), m: Writer) -> Writer =
+def mapWriter[W, V, A, B](func: (A; W) -> (B; V), m: Writer[W, A]) -> Writer[V, B] =
     """
     mapWriter :: ((a, w) -> (b, w')) -> Writer w a -> Writer w' b
     """
     Writer(func(runWriter(m)))
 
 
-def censor(func: T.Any -> T.Any, m: Writer) -> Writer =
+def censor[W, A](func: W -> W, m: Writer[W, A]) -> Writer[W, A] =
     """
     censor :: (w -> w) -> Writer w a -> Writer w a
     """

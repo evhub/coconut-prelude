@@ -8,11 +8,11 @@ values, so Cont and ContT share one implementation here.
 
 import typing as T
 
-from prelude.base.classes import pure, bind, liftIO, asTypeOf, Pure
+from prelude.base.classes import Monadic, pure, bind, liftIO, asTypeOf, Pure
 from prelude.base.trampoline import Bind
 
 
-data ContT(action):
+data ContT(action) from Monadic[T.Any]:
     """
     newtype ContT r m a = ContT {runContT :: (a -> m r) -> m r}
     -- ContT(func) wraps a function that takes the rest of the computation

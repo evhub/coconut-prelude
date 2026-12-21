@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8fc183f7
+# __coconut_hash__ = 0x5342f622
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/Data/Sequence.coco by the Coconut compiler; edit that file rather than this one.
@@ -103,6 +103,7 @@ from prelude.base.types import Just  #17 (line in Coconut source)
 from prelude.base.types import nothing  #17 (line in Coconut source)
 from prelude.base.types import Ordering  #17 (line in Coconut source)
 from prelude.base.classes import fmap  #18 (line in Coconut source)
+from prelude.base.classes import Monadic  #18 (line in Coconut source)
 from prelude.base.classes import mconcat  #18 (line in Coconut source)
 from prelude.base.foldable import traverse  #19 (line in Coconut source)
 from prelude.base.show import showsPrec  #20 (line in Coconut source)
@@ -129,7 +130,7 @@ if TYPE_CHECKING:  #29 (line in Coconut source)
 else:  #29 (line in Coconut source)
     class _coconut_data_fields_Seq(_coconut.typing.NamedTuple("Seq", [("items", '_coconut.typing.Tuple[_coconut_typevar_A_0, ...]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #29 (line in Coconut source)
         __slots__ = ()  #29 (line in Coconut source)
-class Seq(_coconut_data_fields_Seq[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #29 (line in Coconut source)
+class Seq(_coconut_data_fields_Seq[_coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #29 (line in Coconut source)
     """
     data Seq a
     -- Seq(x, y, z) is the sequence [x, y, z]; use fromList for iterables

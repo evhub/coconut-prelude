@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x719d224e
+# __coconut_hash__ = 0x4be6e683
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Control/Concurrent/QSem.coco by the Coconut compiler; edit that file rather than this one.
@@ -81,75 +81,76 @@ else:
 
 
 
-from prelude.base.io import IO  #6 (line in Coconut source)
-from prelude.base.classes import fmap  #7 (line in Coconut source)
-from prelude.Control.Concurrent.QSemN import QSemN  #8 (line in Coconut source)
-from prelude.Control.Concurrent.QSemN import newQSemN  #8 (line in Coconut source)
-from prelude.Control.Concurrent.QSemN import waitQSemN  #8 (line in Coconut source)
-from prelude.Control.Concurrent.QSemN import signalQSemN  #8 (line in Coconut source)
+from prelude.base.types import Unit  #6 (line in Coconut source)
+from prelude.base.io import IO  #7 (line in Coconut source)
+from prelude.base.classes import fmap  #8 (line in Coconut source)
+from prelude.Control.Concurrent.QSemN import QSemN  #9 (line in Coconut source)
+from prelude.Control.Concurrent.QSemN import newQSemN  #9 (line in Coconut source)
+from prelude.Control.Concurrent.QSemN import waitQSemN  #9 (line in Coconut source)
+from prelude.Control.Concurrent.QSemN import signalQSemN  #9 (line in Coconut source)
 
 
-class QSem(_coconut.typing.NamedTuple("QSem", [("units", 'QSemN')])):  #11 (line in Coconut source)
+class QSem(_coconut.typing.NamedTuple("QSem", [("units", 'QSemN')])):  #12 (line in Coconut source)
     """
     data QSem
     -- a semaphore with a number of available units (a QSemN that's
     --  always waited on and signalled by one)
-    """  #16 (line in Coconut source)
-    __slots__ = ()  #11 (line in Coconut source)
-    _coconut_is_data = True  #11 (line in Coconut source)
-    __match_args__ = ('units',)  #11 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #11 (line in Coconut source)
-    def __eq__(self, other):  #11 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
-    def __hash__(self):  #11 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #11 (line in Coconut source)
-    if not TYPE_CHECKING:  #11 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #11 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #11 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #11 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (units,) = _coconut.data_field_getters(1)  #11 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #11 (line in Coconut source)
+    """  #17 (line in Coconut source)
+    __slots__ = ()  #12 (line in Coconut source)
+    _coconut_is_data = True  #12 (line in Coconut source)
+    __match_args__ = ('units',)  #12 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #12 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #12 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #12 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #12 (line in Coconut source)
+    def __eq__(self, other):  #12 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #12 (line in Coconut source)
+    def __hash__(self):  #12 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #12 (line in Coconut source)
+    if not TYPE_CHECKING:  #12 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #12 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #12 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #12 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (units,) = _coconut.data_field_getters(1)  #12 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #12 (line in Coconut source)
 
-    def __repr__(self) -> str:  #17 (line in Coconut source)
-        return "<QSem>"  #17 (line in Coconut source)
+    def __repr__(self) -> str:  #18 (line in Coconut source)
+        return "<QSem>"  #18 (line in Coconut source)
 
 
 
-def newQSem(n: int) -> IO:  #20 (line in Coconut source)
+def newQSem(n: int) -> IO[QSem]:  #21 (line in Coconut source)
     """
     newQSem :: Int -> IO QSem
-    """  #23 (line in Coconut source)
-    return fmap(QSem, newQSemN(n))  #24 (line in Coconut source)
+    """  #24 (line in Coconut source)
+    return fmap(QSem, newQSemN(n))  #25 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newQSem)  #20 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newQSem)  #21 (line in Coconut source)
 
 
-@_coconut_tco  #27 (line in Coconut source)
-def waitQSem(sem: QSem) -> IO:  #27 (line in Coconut source)
+@_coconut_tco  #28 (line in Coconut source)
+def waitQSem(sem: QSem) -> IO[Unit]:  #28 (line in Coconut source)
     """
     waitQSem :: QSem -> IO ()
     -- waits for a unit to be available, then takes it
-    """  #31 (line in Coconut source)
-    return _coconut_tail_call_of(waitQSemN)(sem.units, 1)  #32 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    return _coconut_tail_call_of(waitQSemN)(sem.units, 1)  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitQSem)  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitQSem)  #28 (line in Coconut source)
 
 
-@_coconut_tco  #35 (line in Coconut source)
-def signalQSem(sem: QSem) -> IO:  #35 (line in Coconut source)
+@_coconut_tco  #36 (line in Coconut source)
+def signalQSem(sem: QSem) -> IO[Unit]:  #36 (line in Coconut source)
     """
     signalQSem :: QSem -> IO ()
     -- gives back a unit
-    """  #39 (line in Coconut source)
-    return _coconut_tail_call_of(signalQSemN)(sem.units, 1)  #40 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    return _coconut_tail_call_of(signalQSemN)(sem.units, 1)  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(signalQSem)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(signalQSem)  #36 (line in Coconut source)
 
 
-__all__ = ["QSem", "newQSem", "waitQSem", "signalQSem"]  #43 (line in Coconut source)
+__all__ = ["QSem", "newQSem", "waitQSem", "signalQSem"]  #44 (line in Coconut source)

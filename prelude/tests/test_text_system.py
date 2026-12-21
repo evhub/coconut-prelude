@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd99edfcf
+# __coconut_hash__ = 0x3af49419
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/tests/test_text_system.coco by the Coconut compiler; edit that file rather than this one.
@@ -170,59 +170,60 @@ def test_Printf(capsys: T.Any) -> None:  #94 (line in Coconut source)
     assert [str(raised(lambda: printfString(*bad)))[:7] for bad in bads] == ["printf:",] * len(bads)  #117 (line in Coconut source)
     unIO((_coconut_op_U3e_U3e_U3e)(printf("%s=%d\n", "x", 3), hPrintf(stdout, "%03d\n", 7)))  #118 (line in Coconut source)
     assert capsys.readouterr().out == "x=3\n007\n"  #119 (line in Coconut source)
+    assert unIO(printf("")) == () == unIO(hPrintf(stdout, "%s", ""))  #120 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Printf)  #94 (line in Coconut source)
 
 
-def test_Read() -> None:  #122 (line in Coconut source)
-    assert readMaybe("12") == Just(12)  #123 (line in Coconut source)
-    assert readMaybe("x") == nothing  #124 (line in Coconut source)
-    assert readMaybe("1", float) == Just(1.0)  #125 (line in Coconut source)
-    assert readEither("[1,") == Left("Prelude.read: no parse")  #126 (line in Coconut source)
-    assert readEither("Just 1") == Right(Just(1))  #127 (line in Coconut source)
+def test_Read() -> None:  #123 (line in Coconut source)
+    assert readMaybe("12") == Just(12)  #124 (line in Coconut source)
+    assert readMaybe("x") == nothing  #125 (line in Coconut source)
+    assert readMaybe("1", float) == Just(1.0)  #126 (line in Coconut source)
+    assert readEither("[1,") == Left("Prelude.read: no parse")  #127 (line in Coconut source)
+    assert readEither("Just 1") == Right(Just(1))  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Read)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Read)  #123 (line in Coconut source)
 
 
-def test_System_IO(tmp_path: T.Any, capsys: T.Any) -> None:  #130 (line in Coconut source)
-    path = str(tmp_path / "f.txt")  #131 (line in Coconut source)
-    unIO(withFile(path, WriteMode(), lambda h: (_coconut_op_U3e_U3e_U3e)(hPutStrLn(h, "line1"), hPrint(h, Just(1)))))  #132 (line in Coconut source)
-    unIO(withFile(path, AppendMode(), lambda h: hPutStrLn(h, "line3")))  #133 (line in Coconut source)
-    result = unIO(withFile(path, ReadMode(), lambda h: (_coconut_op_U3e_U3e_U3e_U3d)(hGetLine(h), (lambda l1: (_coconut_op_U3e_U3e_U3e_U3d)(hIsEOF(h), (lambda eof: (_coconut_op_U3e_U3e_U3e_U3d)(hGetContents(h), (lambda rest: (_coconut_op_U3e_U3e_U3e_U3d)(hIsEOF(h), (lambda eof2: pure((l1, eof, rest, eof2))))))))))))  #134 (line in Coconut source)
-    assert result == ("line1", False, "Just 1\nline3\n", True)  #140 (line in Coconut source)
-    assert unIO(readFile(path)) == "line1\nJust 1\nline3\n"  #141 (line in Coconut source)
-    unIO((_coconut_op_U3e_U3e_U3e)(hPutStrLn(stdout, "to stdout"), hFlush(stdout)))  #142 (line in Coconut source)
-    assert capsys.readouterr().out == "to stdout\n"  #143 (line in Coconut source)
-    assert show(BlockBuffering(Just(10))) == "BlockBuffering (Just 10)"  #144 (line in Coconut source)
+def test_System_IO(tmp_path: T.Any, capsys: T.Any) -> None:  #131 (line in Coconut source)
+    path = str(tmp_path / "f.txt")  #132 (line in Coconut source)
+    unIO(withFile(path, WriteMode(), lambda h: (_coconut_op_U3e_U3e_U3e)(hPutStrLn(h, "line1"), hPrint(h, Just(1)))))  #133 (line in Coconut source)
+    unIO(withFile(path, AppendMode(), lambda h: hPutStrLn(h, "line3")))  #134 (line in Coconut source)
+    result = unIO(withFile(path, ReadMode(), lambda h: (_coconut_op_U3e_U3e_U3e_U3d)(hGetLine(h), (lambda l1: (_coconut_op_U3e_U3e_U3e_U3d)(hIsEOF(h), (lambda eof: (_coconut_op_U3e_U3e_U3e_U3d)(hGetContents(h), (lambda rest: (_coconut_op_U3e_U3e_U3e_U3d)(hIsEOF(h), (lambda eof2: pure((l1, eof, rest, eof2))))))))))))  #135 (line in Coconut source)
+    assert result == ("line1", False, "Just 1\nline3\n", True)  #141 (line in Coconut source)
+    assert unIO(readFile(path)) == "line1\nJust 1\nline3\n"  #142 (line in Coconut source)
+    unIO((_coconut_op_U3e_U3e_U3e)(hPutStrLn(stdout, "to stdout"), hFlush(stdout)))  #143 (line in Coconut source)
+    assert capsys.readouterr().out == "to stdout\n"  #144 (line in Coconut source)
+    assert show(BlockBuffering(Just(10))) == "BlockBuffering (Just 10)"  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_System_IO)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_System_IO)  #131 (line in Coconut source)
 
 
-def test_System_Exit(capsys: T.Any) -> None:  #147 (line in Coconut source)
-    exits = [raised(lambda: unIO(action)) for action in [exitWith(ExitFailure(3)), exitSuccess, die("oops")]]  #148 (line in Coconut source)
-    assert all(((isinstance)(err, SystemExit) for err in exits)) and [getattr(err, "code", None) for err in exits] == [3, 0, 1]  #149 (line in Coconut source)
-    assert capsys.readouterr().err == "oops\n"  #152 (line in Coconut source)
+def test_System_Exit(capsys: T.Any) -> None:  #148 (line in Coconut source)
+    exits = [raised(lambda: unIO(action)) for action in [exitWith(ExitFailure(3)), exitSuccess, die("oops")]]  #149 (line in Coconut source)
+    assert all(((isinstance)(err, SystemExit) for err in exits)) and [getattr(err, "code", None) for err in exits] == [3, 0, 1]  #150 (line in Coconut source)
+    assert capsys.readouterr().err == "oops\n"  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_System_Exit)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_System_Exit)  #148 (line in Coconut source)
 
 
-def test_System_Environment() -> None:  #155 (line in Coconut source)
-    assert unIO(withArgs(["a", "b"], getArgs)) == ["a", "b"]  #156 (line in Coconut source)
-    name = "COCONUT_PRELUDE_TEST_VAR"  #157 (line in Coconut source)
-    assert unIO(lookupEnv(name)) == nothing  #158 (line in Coconut source)
-    assert unIO((_coconut_op_U3e_U3e_U3e)(setEnv(name, "1"), lookupEnv(name))) == Just("1")  #159 (line in Coconut source)
-    assert unIO(getEnv(name)) == "1"  #160 (line in Coconut source)
-    unIO(unsetEnv(name))  #161 (line in Coconut source)
-    assert name not in os.environ, _coconut_assert_msg('name not in os.environ', 'name', name, 'os.environ', os.environ)  #162 (line in Coconut source)
-    try:  #163 (line in Coconut source)
-        unIO(getEnv(name))  #164 (line in Coconut source)
-    except OSError:  #165 (line in Coconut source)
-        pass  #166 (line in Coconut source)
-    else:  #167 (line in Coconut source)
-        assert False  #168 (line in Coconut source)
+def test_System_Environment() -> None:  #156 (line in Coconut source)
+    assert unIO(withArgs(["a", "b"], getArgs)) == ["a", "b"]  #157 (line in Coconut source)
+    name = "COCONUT_PRELUDE_TEST_VAR"  #158 (line in Coconut source)
+    assert unIO(lookupEnv(name)) == nothing  #159 (line in Coconut source)
+    assert unIO((_coconut_op_U3e_U3e_U3e)(setEnv(name, "1"), lookupEnv(name))) == Just("1")  #160 (line in Coconut source)
+    assert unIO(getEnv(name)) == "1"  #161 (line in Coconut source)
+    unIO(unsetEnv(name))  #162 (line in Coconut source)
+    assert name not in os.environ, _coconut_assert_msg('name not in os.environ', 'name', name, 'os.environ', os.environ)  #163 (line in Coconut source)
+    try:  #164 (line in Coconut source)
+        unIO(getEnv(name))  #165 (line in Coconut source)
+    except OSError:  #166 (line in Coconut source)
+        pass  #167 (line in Coconut source)
+    else:  #168 (line in Coconut source)
+        assert False  #169 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_System_Environment)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_System_Environment)  #156 (line in Coconut source)

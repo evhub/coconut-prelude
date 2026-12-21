@@ -12,7 +12,7 @@ import tempfile as _tempfile
 import datetime as _datetime
 
 from prelude.base.classes import \fmap, seqM
-from prelude.base.types import Maybe, Just, nothing
+from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.base.io import IO, unIO
 from prelude.System.FilePath import makeRelative
 from prelude.Control.Exception import bracket
@@ -30,14 +30,14 @@ def _maybe(x: T.Any) -> Maybe =
 # Creating and removing:
 
 
-def createDirectory(path: str) -> IO =
+def createDirectory(path: str) -> IO[Unit] =
     """
     createDirectory :: FilePath -> IO ()
     """
     _unit_io(_os.mkdir, path)
 
 
-def createDirectoryIfMissing(parents: bool, path: str) -> IO =
+def createDirectoryIfMissing(parents: bool, path: str) -> IO[Unit] =
     """
     createDirectoryIfMissing :: Bool -> FilePath -> IO ()
     -- with parents, also creates any missing parent directories
@@ -47,7 +47,7 @@ def createDirectoryIfMissing(parents: bool, path: str) -> IO =
     )
 
 
-def removeDirectory(path: str) -> IO =
+def removeDirectory(path: str) -> IO[Unit] =
     """
     removeDirectory :: FilePath -> IO ()
     -- the directory must be empty
@@ -55,7 +55,7 @@ def removeDirectory(path: str) -> IO =
     _unit_io(_os.rmdir, path)
 
 
-def removeDirectoryRecursive(path: str) -> IO =
+def removeDirectoryRecursive(path: str) -> IO[Unit] =
     """
     removeDirectoryRecursive :: FilePath -> IO ()
     """
@@ -68,7 +68,7 @@ def _remove_path(path: str) -> None =
     ) if _os.path.lexists(path) else None
 
 
-def removePathForcibly(path: str) -> IO =
+def removePathForcibly(path: str) -> IO[Unit] =
     """
     removePathForcibly :: FilePath -> IO ()
     -- removes a file or a whole directory tree, doing nothing if path
@@ -77,14 +77,14 @@ def removePathForcibly(path: str) -> IO =
     _unit_io(_remove_path, path)
 
 
-def removeFile(path: str) -> IO =
+def removeFile(path: str) -> IO[Unit] =
     """
     removeFile :: FilePath -> IO ()
     """
     _unit_io(_os.remove, path)
 
 
-def renameFile(old: str, new: str) -> IO =
+def renameFile(old: str, new: str) -> IO[Unit] =
     """
     renameFile :: FilePath -> FilePath -> IO ()
     """
@@ -95,21 +95,21 @@ renameDirectory = renameFile
 renamePath = renameFile
 
 
-def copyFile(old: str, new: str) -> IO =
+def copyFile(old: str, new: str) -> IO[Unit] =
     """
     copyFile :: FilePath -> FilePath -> IO ()
     """
     _unit_io(_shutil.copyfile, old, new)
 
 
-def copyFileWithMetadata(old: str, new: str) -> IO =
+def copyFileWithMetadata(old: str, new: str) -> IO[Unit] =
     """
     copyFileWithMetadata :: FilePath -> FilePath -> IO ()
     """
     _unit_io(_shutil.copy2, old, new)
 
 
-def createFileLink(target: str, link: str) -> IO =
+def createFileLink(target: str, link: str) -> IO[Unit] =
     """
     createFileLink :: FilePath -> FilePath -> IO ()
     -- makes link a symbolic link to target
@@ -117,7 +117,7 @@ def createFileLink(target: str, link: str) -> IO =
     _unit_io(_os.symlink, target, link)
 
 
-def createDirectoryLink(target: str, link: str) -> IO =
+def createDirectoryLink(target: str, link: str) -> IO[Unit] =
     """
     createDirectoryLink :: FilePath -> FilePath -> IO ()
     """
@@ -127,7 +127,7 @@ def createDirectoryLink(target: str, link: str) -> IO =
 # Listing and the current directory:
 
 
-def listDirectory(path: str) -> IO =
+def listDirectory(path: str) -> IO[T.List[str]] =
     """
     listDirectory :: FilePath -> IO [FilePath]
     -- the entries of a directory, in no particular order (without . and ..)
@@ -135,7 +135,7 @@ def listDirectory(path: str) -> IO =
     IO(() => _os.listdir(path))
 
 
-def getDirectoryContents(path: str) -> IO =
+def getDirectoryContents(path: str) -> IO[T.List[str]] =
     """
     getDirectoryContents :: FilePath -> IO [FilePath]
     -- like listDirectory, but including . and ..
@@ -144,17 +144,17 @@ def getDirectoryContents(path: str) -> IO =
 
 
 #: getCurrentDirectory :: IO FilePath
-getCurrentDirectory: IO = IO(_os.getcwd)
+getCurrentDirectory: IO[str] = IO(_os.getcwd)
 
 
-def setCurrentDirectory(path: str) -> IO =
+def setCurrentDirectory(path: str) -> IO[Unit] =
     """
     setCurrentDirectory :: FilePath -> IO ()
     """
     _unit_io(_os.chdir, path)
 
 
-def withCurrentDirectory(path: str, action: T.Any) -> IO =
+def withCurrentDirectory[A](path: str, action: IO[A]) -> IO[A] =
     """
     withCurrentDirectory :: FilePath -> IO a -> IO a
     -- runs action in path, then changes back (even if action raises)
@@ -163,13 +163,13 @@ def withCurrentDirectory(path: str, action: T.Any) -> IO =
 
 
 #: getHomeDirectory :: IO FilePath
-getHomeDirectory: IO = IO(() => _os.path.expanduser("~"))
+getHomeDirectory: IO[str] = IO(() => _os.path.expanduser("~"))
 
 #: getTemporaryDirectory :: IO FilePath
-getTemporaryDirectory: IO = IO(_tempfile.gettempdir)
+getTemporaryDirectory: IO[str] = IO(_tempfile.gettempdir)
 
 
-def getAppUserDataDirectory(app: str) -> IO =
+def getAppUserDataDirectory(app: str) -> IO[str] =
     """
     getAppUserDataDirectory :: String -> IO FilePath
     -- e.g. ~/.app on POSIX and %APPDATA%/app on Windows
@@ -184,7 +184,7 @@ def getAppUserDataDirectory(app: str) -> IO =
 # Paths:
 
 
-def makeAbsolute(path: str) -> IO =
+def makeAbsolute(path: str) -> IO[str] =
     """
     makeAbsolute :: FilePath -> IO FilePath
     -- an absolute version of path (without resolving symbolic links)
@@ -192,7 +192,7 @@ def makeAbsolute(path: str) -> IO =
     IO(() => _os.path.abspath(path))
 
 
-def canonicalizePath(path: str) -> IO =
+def canonicalizePath(path: str) -> IO[str] =
     """
     canonicalizePath :: FilePath -> IO FilePath
     -- an absolute version of path, with symbolic links resolved
@@ -200,42 +200,42 @@ def canonicalizePath(path: str) -> IO =
     IO(() => _os.path.realpath(path))
 
 
-def makeRelativeToCurrentDirectory(path: str) -> IO =
+def makeRelativeToCurrentDirectory(path: str) -> IO[str] =
     """
     makeRelativeToCurrentDirectory :: FilePath -> IO FilePath
     """
     IO(() => makeRelative(_os.getcwd(), path))
 
 
-def doesPathExist(path: str) -> IO =
+def doesPathExist(path: str) -> IO[bool] =
     """
     doesPathExist :: FilePath -> IO Bool
     """
     IO(() => _os.path.exists(path))
 
 
-def doesFileExist(path: str) -> IO =
+def doesFileExist(path: str) -> IO[bool] =
     """
     doesFileExist :: FilePath -> IO Bool
     """
     IO(() => _os.path.isfile(path))
 
 
-def doesDirectoryExist(path: str) -> IO =
+def doesDirectoryExist(path: str) -> IO[bool] =
     """
     doesDirectoryExist :: FilePath -> IO Bool
     """
     IO(() => _os.path.isdir(path))
 
 
-def pathIsSymbolicLink(path: str) -> IO =
+def pathIsSymbolicLink(path: str) -> IO[bool] =
     """
     pathIsSymbolicLink :: FilePath -> IO Bool
     """
     IO(() => _os.path.islink(path))
 
 
-def getSymbolicLinkTarget(path: str) -> IO =
+def getSymbolicLinkTarget(path: str) -> IO[str] =
     """
     getSymbolicLinkTarget :: FilePath -> IO FilePath
     """
@@ -246,7 +246,7 @@ def getSymbolicLinkTarget(path: str) -> IO =
 exeExtension: str = ".exe" if _os.name == "nt" else ""
 
 
-def findExecutable(name: str) -> IO =
+def findExecutable(name: str) -> IO[Maybe[str]] =
     """
     findExecutable :: String -> IO (Maybe FilePath)
     -- searches the PATH for an executable
@@ -258,7 +258,7 @@ def _find_files(dirs: str$[], name: str, cond: str -> bool) -> T.List[str] =
     [p for p in (_os.path.join(d, name) for d in dirs) if _os.path.isfile(p) and cond(p)]
 
 
-def findFiles(dirs: str$[], name: str) -> IO =
+def findFiles(dirs: str$[], name: str) -> IO[T.List[str]] =
     """
     findFiles :: [FilePath] -> String -> IO [FilePath]
     -- every dir </> name in dirs that's a file
@@ -266,14 +266,14 @@ def findFiles(dirs: str$[], name: str) -> IO =
     IO(() => _find_files(dirs, name, const(True)))
 
 
-def findFilesWith(cond: str -> T.Any, dirs: str$[], name: str) -> IO =
+def findFilesWith(cond: str -> IO[bool], dirs: str$[], name: str) -> IO[T.List[str]] =
     """
     findFilesWith :: (FilePath -> IO Bool) -> [FilePath] -> String -> IO [FilePath]
     """
     IO(() => _find_files(dirs, name, cond ..> unIO))
 
 
-def findFile(dirs: str$[], name: str) -> IO =
+def findFile(dirs: str$[], name: str) -> IO[Maybe[str]] =
     """
     findFile :: [FilePath] -> String -> IO (Maybe FilePath)
     -- the first dir </> name in dirs that's a file
@@ -284,7 +284,7 @@ def findFile(dirs: str$[], name: str) -> IO =
 # Metadata:
 
 
-def getFileSize(path: str) -> IO =
+def getFileSize(path: str) -> IO[int] =
     """
     getFileSize :: FilePath -> IO Integer
     """
@@ -295,7 +295,7 @@ def _utc(timestamp: float) -> _datetime.datetime =
     _datetime.datetime.fromtimestamp(timestamp, _datetime.timezone.utc)
 
 
-def getModificationTime(path: str) -> IO =
+def getModificationTime(path: str) -> IO[_datetime.datetime] =
     """
     getModificationTime :: FilePath -> IO UTCTime
     -- a timezone-aware datetime in UTC
@@ -303,7 +303,7 @@ def getModificationTime(path: str) -> IO =
     IO(() => _utc(_os.path.getmtime(path)))
 
 
-def getAccessTime(path: str) -> IO =
+def getAccessTime(path: str) -> IO[_datetime.datetime] =
     """
     getAccessTime :: FilePath -> IO UTCTime
     """
@@ -361,7 +361,7 @@ def _get_permissions(path: str) -> Permissions:
     )
 
 
-def getPermissions(path: str) -> IO =
+def getPermissions(path: str) -> IO[Permissions] =
     """
     getPermissions :: FilePath -> IO Permissions
     -- the current user's permissions on path
@@ -380,7 +380,7 @@ def _set_permissions(path: str, p: Permissions) -> None =
         mode = reduce((|), (bit for on, bit in bits if on), others)
 
 
-def setPermissions(path: str, p: Permissions) -> IO =
+def setPermissions(path: str, p: Permissions) -> IO[Unit] =
     """
     setPermissions :: FilePath -> Permissions -> IO ()
     -- sets the owner's permission bits (the rest are left alone)

@@ -6,12 +6,12 @@ action's type without changing its meaning).
 
 import typing as T
 
-from prelude.base.classes import \fmap, pure, ap, bind, empty, alt, liftIO, asTypeOf
+from prelude.base.classes import \fmap, Monadic, pure, ap, bind, empty, alt, liftIO, asTypeOf
 from prelude.base.foldable import toList, traverse
 from prelude.base.newtype import Wrapper
 
 
-data IdentityT(runIdentityT) from Wrapper:
+data IdentityT(runIdentityT) from Wrapper, Monadic[T.Any]:
     """
     newtype IdentityT m a = IdentityT {runIdentityT :: m a}
     """

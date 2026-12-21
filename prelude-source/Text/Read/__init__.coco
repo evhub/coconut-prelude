@@ -20,7 +20,7 @@ from prelude.base.read import (
     readList,
     read,
 )  # NOQA (re-exported)
-from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
+from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right
 from prelude.base.operators import operator *>
 from prelude.base.operators import operator <*
 from prelude.Text.ParserCombinators.ReadPrec import (
@@ -85,7 +85,7 @@ readListPrecDefault: ReadPrec = readListPrec
 lexP: ReadPrec = \lift(_L.lex)
 
 
-def expectP(lexeme: Lexeme) -> ReadPrec =
+def expectP(lexeme: Lexeme) -> ReadPrec[Unit] =
     """
     expectP :: Lexeme -> ReadPrec ()
     -- succeeds (consuming it) if the next token is lexeme
@@ -93,7 +93,7 @@ def expectP(lexeme: Lexeme) -> ReadPrec =
     \lift(_L.expect(lexeme))
 
 
-def paren(p: ReadPrec) -> ReadPrec =
+def paren[A](p: ReadPrec[A]) -> ReadPrec[A] =
     """
     paren :: ReadPrec a -> ReadPrec a
     -- p, at precedence 0, inside one pair of parentheses
@@ -101,7 +101,7 @@ def paren(p: ReadPrec) -> ReadPrec =
     expectP(Punc("(")) *> reset(p) <* expectP(Punc(")"))
 
 
-def parens(p: ReadPrec) -> ReadPrec =
+def parens[A](p: ReadPrec[A]) -> ReadPrec[A] =
     """
     parens :: ReadPrec a -> ReadPrec a
     -- p, in any number of parentheses (at precedence 0 inside them)

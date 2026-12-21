@@ -22,10 +22,10 @@ program only, e.g.
 import typing as T
 
 from prelude.base.types import Either, Left, Right, either
-from prelude.base.classes import \fmap, pure, bind, asTypeOf
+from prelude.base.classes import \fmap, Monadic, pure, bind, asTypeOf
 
 
-union FreeMonad[A]:
+union FreeMonad[A] from Monadic[A]:
     """
     data Free f a = Pure a | Free (f (Free f a))
     -- the type is FreeMonad (in Coconut, a union's variants are bound beside

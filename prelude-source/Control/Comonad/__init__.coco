@@ -21,6 +21,7 @@ since <<= is Python's augmented shift.
 
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap
 
 
@@ -30,7 +31,7 @@ case def extract:
     -- the value in focus
     """
     type(w: T.Any) -> T.Any
-    case(w if w `hasattr` "__extract__") = w.__extract__()
+    case(w if w `defines` "__extract__") = method(w, "__extract__")()
     case(w):
         raise TypeError(f"no Comonad instance for {type(w).__name__}")
 
@@ -41,8 +42,8 @@ case def duplicate:
     -- w with, at each position, w refocused there
     """
     type(w: T.Any) -> T.Any
-    case(w if w `hasattr` "__duplicate__") = w.__duplicate__()
-    case(w if w `hasattr` "__extend__") = w.__extend__(ident)
+    case(w if w `defines` "__duplicate__") = method(w, "__duplicate__")()
+    case(w if w `defines` "__extend__") = method(w, "__extend__")(ident)
     case(w):
         raise TypeError(f"no Comonad instance for {type(w).__name__}")
 
@@ -53,7 +54,7 @@ case def extend:
     -- func applied at every position, to w refocused there
     """
     type(func: T.Any -> T.Any, w: T.Any) -> T.Any
-    case(func, w if w `hasattr` "__extend__") = w.__extend__(func)
+    case(func, w if w `defines` "__extend__") = method(w, "__extend__")(func)
     case(func, w) = fmap(func, duplicate(w))
 
 

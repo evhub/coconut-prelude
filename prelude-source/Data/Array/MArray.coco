@@ -11,12 +11,13 @@ raise ErrorCall when read.
 import typing as T
 
 from prelude.base.io import IO, asIO
+from prelude.base.types import Unit
 from prelude.base.foldable import traverse
 from prelude.Data.Array import Array, _unset, _defined
 from prelude.Data.Ix import range_, rangeSize, index as ix_index
 
 
-class MArray:
+class MArray[I, E]:
     """
     class Monad m => MArray a e m
     data IOArray i e
@@ -26,7 +27,7 @@ class MArray:
     """
     __slots__ = ("arrBounds", "_elems")
 
-    def __init__(self, bounds: (T.Any; T.Any), elems: T.List[T.Any]) -> None:
+    def __init__(self, bounds: (I; I), elems: T.List[E]) -> None:
         self.arrBounds = bounds  # NOQA (mutable arrays are mutable by design)
         self._elems = elems  # NOQA (mutable arrays are mutable by design)
 
@@ -38,7 +39,7 @@ def _store(arr: MArray, i: T.Any, x: T.Any) -> tuple:
     return ()
 
 
-def newArray(bnds: (T.Any; T.Any), x: T.Any) -> IO =
+def newArray[I, E](bnds: (I; I), x: E) -> IO[MArray[I, E]] =
     """
     newArray :: (MArray a e m, Ix i) => (i, i) -> e -> m (a i e)
     -- an array with every element x
@@ -46,7 +47,7 @@ def newArray(bnds: (T.Any; T.Any), x: T.Any) -> IO =
     IO(() => MArray(bnds, [x] * rangeSize(bnds)))
 
 
-def newArray_(bnds: (T.Any; T.Any)) -> IO =
+def newArray_[I](bnds: (I; I)) -> IO[MArray[I, T.Any]] =
     """
     newArray_ :: (MArray a e m, Ix i) => (i, i) -> m (a i e)
     -- an array whose elements are undefined until written
@@ -54,7 +55,7 @@ def newArray_(bnds: (T.Any; T.Any)) -> IO =
     newArray(bnds, _unset)
 
 
-def newListArray(bnds: (T.Any; T.Any), xs: T.Any$[]) -> IO =
+def newListArray[I, E](bnds: (I; I), xs: E$[]) -> IO[MArray[I, E]] =
     """
     newListArray :: (MArray a e m, Ix i) => (i, i) -> [e] -> m (a i e)
     -- fills the array in index order; a short list leaves the rest undefined
@@ -64,7 +65,7 @@ def newListArray(bnds: (T.Any; T.Any), xs: T.Any$[]) -> IO =
         items = xs$[:size] |> list
 
 
-def newGenArray(bnds: (T.Any; T.Any), func: T.Any -> T.Any) -> IO =
+def newGenArray[I, E](bnds: (I; I), func: I -> IO[E]) -> IO[MArray[I, E]] =
     """
     newGenArray :: (MArray a e m, Ix i) => (i, i) -> (i -> m e) -> m (a i e)
     -- each element is the result of running func on its index, in order
@@ -72,21 +73,21 @@ def newGenArray(bnds: (T.Any; T.Any), func: T.Any -> T.Any) -> IO =
     asIO(traverse(func, range_(bnds))).__fmap__(xs => MArray(bnds, list(xs)))
 
 
-def readArray(arr: MArray, i: T.Any) -> IO =
+def readArray[I, E](arr: MArray[I, E], i: I) -> IO[E] =
     """
     readArray :: (MArray a e m, Ix i) => a i e -> i -> m e
     """
     IO(() => _defined(arr._elems[ix_index(arr.arrBounds, i)]))
 
 
-def writeArray(arr: MArray, i: T.Any, x: T.Any) -> IO =
+def writeArray[I, E](arr: MArray[I, E], i: I, x: E) -> IO[Unit] =
     """
     writeArray :: (MArray a e m, Ix i) => a i e -> i -> e -> m ()
     """
     IO(() => _store(arr, i, x))
 
 
-def modifyArray(arr: MArray, i: T.Any, func: T.Any -> T.Any) -> IO =
+def modifyArray[I, E](arr: MArray[I, E], i: I, func: E -> E) -> IO[Unit] =
     """
     modifyArray :: (MArray a e m, Ix i) => a i e -> i -> (e -> e) -> m ()
     """
@@ -97,35 +98,35 @@ def modifyArray(arr: MArray, i: T.Any, func: T.Any -> T.Any) -> IO =
 modifyArray_ = modifyArray
 
 
-def getBounds(arr: MArray) -> IO =
+def getBounds[I](arr: MArray[I, T.Any]) -> IO[(I; I)] =
     """
     getBounds :: (MArray a e m, Ix i) => a i e -> m (i, i)
     """
     IO(() => arr.arrBounds)
 
 
-def getNumElements(arr: MArray) -> IO =
+def getNumElements(arr: MArray[T.Any, T.Any]) -> IO[int] =
     """
     getNumElements :: (MArray a e m, Ix i) => a i e -> m Int
     """
     IO(() => len(arr._elems))
 
 
-def getElems(arr: MArray) -> IO =
+def getElems[E](arr: MArray[T.Any, E]) -> IO[T.List[E]] =
     """
     getElems :: (MArray a e m, Ix i) => a i e -> m [e]
     """
     IO(() => arr._elems |> map$(_defined) |> list)
 
 
-def getAssocs(arr: MArray) -> IO =
+def getAssocs[I, E](arr: MArray[I, E]) -> IO[T.List[(I; E)]] =
     """
     getAssocs :: (MArray a e m, Ix i) => a i e -> m [(i, e)]
     """
     IO(() => zip(range_(arr.arrBounds), arr._elems |> map$(_defined)) |> list)
 
 
-def freeze(arr: MArray) -> IO =
+def freeze[E](arr: MArray[T.Any, E]) -> IO[Array[E]] =
     """
     freeze :: (Ix i, MArray a e m, IArray b e) => a i e -> m (b i e)
     -- an immutable copy
@@ -133,7 +134,7 @@ def freeze(arr: MArray) -> IO =
     IO(() => Array(arr.arrBounds, tuple(arr._elems)))
 
 
-def thaw(arr: Array) -> IO =
+def thaw[E](arr: Array[E]) -> IO[MArray[T.Any, E]] =
     """
     thaw :: (Ix i, IArray a e, MArray b e m) => a i e -> m (b i e)
     -- a mutable copy
@@ -146,15 +147,15 @@ unsafeFreeze = freeze
 unsafeThaw = thaw
 
 
-def mapArray(func: T.Any -> T.Any, arr: MArray) -> IO =
+def mapArray[I, E, F](func: E -> F, arr: MArray[I, E]) -> IO[MArray[I, F]] =
     """
     mapArray :: (MArray a e' m, MArray a e m, Ix i) => (e' -> e) -> a i e' -> m (a i e)
     -- a new array of func applied to each element
     """
-    IO(() => MArray(arr.arrBounds, [x if x is _unset else func(x) for x in arr._elems]))
+    IO(() => MArray(arr.arrBounds, [T.cast(T.Any, x) if x is _unset else func(x) for x in arr._elems]))
 
 
-def mapIndices(bnds: (T.Any; T.Any), func: T.Any -> T.Any, arr: MArray) -> IO =
+def mapIndices[I, J, E](bnds: (I; I), func: I -> J, arr: MArray[J, E]) -> IO[MArray[I, E]] =
     """
     mapIndices :: (MArray a e m, Ix i, Ix j) => (i, i) -> (i -> j) -> a j e -> m (a i e)
     -- a new array with bounds bnds, whose element at i is arr's at func(i)

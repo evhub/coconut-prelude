@@ -32,6 +32,7 @@ A base functor's __fmap__ must call its function once on each child.
 
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap, _is_plain_tuple
 from prelude.base.types import Just, nothing, Right
 from prelude.Data.Tree import Node
@@ -89,8 +90,8 @@ def project(t: T.Any) -> T.Any:
     match t:
         case Fix(layer):
             return layer
-        case _ if hasattr(t, "__project__"):
-            return t.__project__()
+        case _ if t `defines` "__project__":
+            return method(t, "__project__")()
         case _ if _is_sequence(t):
             return Cons(t[0], t[1:]) if t else Nil()
         case int() if t >= 0:
@@ -119,8 +120,8 @@ def embed(layer: T.Any) -> T.Any:
             return 0
         case NodeF(label, children):
             return Node(label, list(children))
-        case _ if hasattr(layer, "__embed__"):
-            return layer.__embed__()
+        case _ if layer `defines` "__embed__":
+            return method(layer, "__embed__")()
     return Fix(layer)
 
 

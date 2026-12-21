@@ -1,5 +1,5 @@
 """
-Haskell's do notation, using Python generators.
+Haskell's do notation, using Python coroutines (or generators).
 """
 
 import typing as T
@@ -9,31 +9,35 @@ import functools as _functools
 from prelude.base.classes import pure, bind
 
 
-def _advance(gen: T.Generator[T.Any, T.Any, T.Any], value: T.Any) -> (bool; T.Any):
-    """Send value into gen, returning (True, yielded) or (False, returned)."""
+def _advance(gen: T.Any, value: T.Any) -> (bool; T.Any):
+    """Send value into gen, returning (True, awaited or yielded) or (False, returned)."""
     try:
         return (True, gen.send(value))
     except StopIteration as err:
         return (False, err.value)
 
 
-def _replay(gen_func: (...) -> T.Any, args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any], history: T.Tuple[T.Any, ...]) -> (T.Any; (bool; T.Any)):
-    """Start a fresh generator and send it the values in history."""
-    gen = gen_func(*args, **kwargs)
-    return (gen, reduce((_, x) => _advance(gen, x), history, _advance(gen, None)))
+data _Block(start: () -> T.Any, finish: T.Any -> T.Any):
+    """
+    A do block: start() begins it afresh, as a coroutine or a generator, and
+    finish turns what it returns into an action.
+    """
+
+    def replay(self, history: T.Tuple[T.Any, ...]) -> (T.Any; (bool; T.Any)):
+        """Start the block afresh and send it the results in history."""
+        gen = self.start()
+        return (gen, reduce((_, x) => _advance(gen, x), history, _advance(gen, None)))
+
+    def run(self) -> T.Any =
+        """The block as a single action."""
+        gen, step = self.replay(())
+        _continue(self, (), gen, step)
 
 
-def _continue(
-    gen_func: (...) -> T.Any,
-    args: T.Tuple[T.Any, ...],
-    kwargs: T.Dict[str, T.Any],
-    history: T.Tuple[T.Any, ...],
-    gen: T.Any,
-    step: (bool; T.Any),
-) -> T.Any:
-    is_yield, val = step
-    if not is_yield:
-        return pure(val)
+def _continue(block: _Block, history: T.Tuple[T.Any, ...], gen: T.Any, step: (bool; T.Any)) -> T.Any:
+    running, val = step
+    if not running:
+        return block.finish(val)
     # the first time the continuation is called, we can just resume gen;
     #  if it's called again (as in the list monad), we replay a fresh copy
     resumed = [False]
@@ -42,20 +46,11 @@ def _continue(
         new_history = history + (x,)
         if not resumed[0]:
             resumed[0] = True  # NOQA (tracking whether gen has been resumed yet)
-            return _continue(gen_func, args, kwargs, new_history, gen, _advance(gen, x))
-        fresh_gen, fresh_step = _replay(gen_func, args, kwargs, new_history)
-        return _continue(gen_func, args, kwargs, new_history, fresh_gen, fresh_step)
+            return _continue(block, new_history, gen, _advance(gen, x))
+        fresh_gen, fresh_step = block.replay(new_history)
+        return _continue(block, new_history, fresh_gen, fresh_step)
 
     return val `bind` cont
-
-
-def _do_block(gen_func: (...) -> T.Any) -> (...) -> T.Any:
-    @_functools.wraps(gen_func)
-    def run_do(*args: T.Any, **kwargs: T.Any) -> T.Any:
-        gen, step = _replay(gen_func, args, kwargs, ())
-        return _continue(gen_func, args, kwargs, (), gen, step)
-
-    return run_do
 
 
 case def _do_binds:
@@ -64,35 +59,72 @@ case def _do_binds:
     case([m] + ms, func) = m `bind` (x => _do_binds(ms, func$(x)))
 
 
-def do(*args: T.Any) -> T.Any:
+case def do[M, **P]:
     """
-    do turns a generator function into a function that runs a Haskell-style
-    do block, where each yield binds the result of a monadic action and the
-    return value is wrapped in pure, such that
+    do turns an async function into a Haskell-style do block, where
+    x = await m binds the result of the action m to x, such that
         @do
-        def result(x):
-            a = yield m1(x)
-            b = yield m2(a)
-            return f(a, b)
+        async def result(x: int) -> Maybe[int]:
+            a = await m1(x)
+            b = await m2(a)
+            return Just(a + b)
     is equivalent to the Haskell
+        result :: Int -> Maybe Int
         result x = do
             a <- m1 x
             b <- m2 a
-            return (f a b)
-    which works for any monad (lists included, by replaying the generator,
-    so do-block bodies shouldn't have side effects outside of their actions).
-    To end with an action rather than a value, write return (yield action).
+            return (a + b)
+    As in Haskell, a block ends in an action, so to give back a plain value,
+    return it in the monad (return pure(a + b), or Just(a + b) here). A
+    type checker knows the type of each awaited result and checks the block
+    against its return type.
 
-    Alternatively, do([m1, m2, ...], func) is equivalent to the sequence of
-    binds
+    Any type with Monadic as a base class can be awaited; for a list (or
+    any of Python's own types), use await among(xs).
+    A monad that uses its continuation more than once, like the list monad,
+    runs the rest of the block again for each result, by replaying it from
+    the start, so blocks shouldn't have side effects outside their actions.
+
+    do also accepts a generator function, where each yield binds the result
+    of an action (of any monad, lists included) and the returned value is
+    wrapped in pure. A type checker can't see through a generator block.
+
+    Lastly, do([m1, m2, ...], func) is equivalent to the sequence of binds
         m1 `bind` (x1 => m2 `bind` (x2 => ... func(x1, x2, ...)))
     """
-    match args:
-        case (gen_func,) if _inspect.isgeneratorfunction(gen_func):
-            return _do_block(gen_func)
-        case (monads, func):
-            return _do_binds(list(monads), func)
-    raise TypeError("do takes either a generator function or a list of monads and a function")
+    type(block: (**P) -> T.Coroutine[T.Any, T.Any, M]) -> (**P) -> M
+    type(block: (**P) -> T.Generator[T.Any, T.Any, T.Any]) -> (**P) -> T.Any
+    type(block: T.Any$[], func: (...) -> T.Any) -> T.Any
+    case(block if _inspect.iscoroutinefunction(block)) =
+        _functools.wraps(block)((*args, **kwargs) => _Block(block$(*args, **kwargs), ident).run())
+    case(block if _inspect.isgeneratorfunction(block)) =
+        _functools.wraps(block)((*args, **kwargs) => _Block(block$(*args, **kwargs), pure).run())
+    case(monads, func) = _do_binds(list(monads), func)
+    case(*_):
+        raise TypeError("do takes an async function, a generator function, or a list of monads and a function")
 
 
-__all__ = ["do"]
+data _Among(monad: T.Any):
+    """What among returns: something to await that isn't Monadic itself."""
+
+    def __await__(self) -> T.Generator[T.Any, T.Any, T.Any]:
+        return (yield self.monad)
+
+
+def among[A](xs: A$[]) -> T.Awaitable[A] =
+    """
+    among lets a list (or any other iterable, or a function, for the reader
+    monad) be awaited in an @do async def block (see do), since Python's own
+    types can't be awaited themselves:
+        @do
+        async def pythagorean(n: int) -> T.List[(int; int; int)]:
+            a = await among([*range(1, n)])
+            b = await among([*range(a, n)])
+            c = await among([*range(b, n)])
+            await guard(a**2 + b**2 == c**2)
+            return [(a, b, c)]
+    """
+    _Among(xs)
+
+
+__all__ = ["do", "among"]

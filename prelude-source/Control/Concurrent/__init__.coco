@@ -7,6 +7,7 @@ import typing as T
 import threading as _threading
 import time as _time
 
+from prelude.base.types import Either, Unit
 from prelude.base.io import IO, unIO
 from prelude.base.classes import bind
 from prelude.Control.Exception import (
@@ -59,7 +60,7 @@ def _fork(action: T.Any) -> ThreadId:
     return ThreadId(thread)
 
 
-def forkIO(action: T.Any) -> IO =
+def forkIO(action: IO[T.Any]) -> IO[ThreadId] =
     """
     forkIO :: IO () -> IO ThreadId
     -- runs action in a new (daemon) thread, which starts with this thread's
@@ -68,7 +69,7 @@ def forkIO(action: T.Any) -> IO =
     IO(() => _fork(action))
 
 
-def forkFinally(action: T.Any, finalizer: T.Any -> T.Any) -> IO =
+def forkFinally[A](action: IO[A], finalizer: Either[BaseException, A] -> IO[T.Any]) -> IO[ThreadId] =
     """
     forkFinally :: IO a -> (Either SomeException a -> IO ()) -> IO ThreadId
     -- forks action, then runs finalizer on its result or the exception that
@@ -77,7 +78,7 @@ def forkFinally(action: T.Any, finalizer: T.Any -> T.Any) -> IO =
     mask(restore => forkIO(try_(restore(action), BaseException) `bind` finalizer))
 
 
-def forkIOWithUnmask(body: (T.Any -> IO) -> T.Any) -> IO =
+def forkIOWithUnmask(body: (IO -> IO) -> IO[T.Any]) -> IO[ThreadId] =
     """
     forkIOWithUnmask :: ((forall a . IO a -> IO a) -> IO ()) -> IO ThreadId
     -- forks body, passing it a function that runs an action unmasked
@@ -85,7 +86,7 @@ def forkIOWithUnmask(body: (T.Any -> IO) -> T.Any) -> IO =
     forkIO(body(action => IO(() => _with_mask(Unmasked(), action))))
 
 
-def killThread(tid: ThreadId) -> IO =
+def killThread(tid: ThreadId) -> IO[Unit] =
     """
     killThread :: ThreadId -> IO ()
     -- throws ThreadKilled to the thread
@@ -94,7 +95,7 @@ def killThread(tid: ThreadId) -> IO =
 
 
 #: myThreadId :: IO ThreadId
-myThreadId: IO = IO(() => ThreadId(_threading.current_thread()))
+myThreadId: IO[ThreadId] = IO(() => ThreadId(_threading.current_thread()))
 
 
 def _nap(left: float) -> None:
@@ -113,7 +114,7 @@ def _sleep_until(deadline: float) -> None:
     )
 
 
-def threadDelay(microseconds: int) -> IO =
+def threadDelay(microseconds: int) -> IO[Unit] =
     """
     threadDelay :: Int -> IO ()
     -- interruptible by throwTo and killThread (even inside mask), as in GHC
@@ -122,10 +123,10 @@ def threadDelay(microseconds: int) -> IO =
 
 
 #: yield :: IO ()
-yield_: IO = IO(() => _time.sleep(0) or ())
+yield_: IO[Unit] = IO(() => _time.sleep(0) or ())
 
 
-def waitThread(tid: ThreadId) -> IO =
+def waitThread(tid: ThreadId) -> IO[Unit] =
     """
     waitThread :: ThreadId -> IO ()
     -- waits for a thread to finish (not in Haskell, where you'd use an MVar)

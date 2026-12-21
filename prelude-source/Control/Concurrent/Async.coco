@@ -18,7 +18,8 @@ completion rather than being cancelled).
 import typing as T
 from collections.abc import Mapping as _Mapping
 
-from prelude.base.types import Left, Right, Just, nothing, either
+from prelude.base.instances import defines, method
+from prelude.base.types import Maybe, Either, Unit, Left, Right, Just, nothing, either
 from prelude.base.classes import rebuild, \fmap, bind, seqM, pure
 from prelude.base.foldable import toList
 from prelude.base.io import IO, unIO
@@ -53,13 +54,13 @@ class AsyncCancelled(AsyncException):
     def __hash__(self) -> int = hash(AsyncCancelled)
 
 
-data Async(asyncThreadId: ThreadId, asyncWait: STM):
+data Async[A](asyncThreadId: ThreadId, asyncWait: STM[Either[BaseException, A]]):
     """
     data Async a = Async { asyncThreadId :: ThreadId, asyncWait :: STM (Either SomeException a) }
     -- a Functor, as in the async package (fmap applies to the result)
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Async = Async(self.asyncThreadId, fmap(fmap$(func), self.asyncWait))
+    def __fmap__[B](self, func: A -> B) -> Async[B] = Async(self.asyncThreadId, fmap(fmap$(func), self.asyncWait))
 
     def __eq__(self, other: object) -> bool = other `isinstance` Async and self.asyncThreadId == other.asyncThreadId  # type: ignore
 
@@ -77,7 +78,7 @@ def _async_using(fork: IO -> IO, action: T.Any) -> IO =
     )
 
 
-def async_(action: T.Any) -> IO =
+def async_[A](action: IO[A]) -> IO[Async[A]] =
     """
     async :: IO a -> IO (Async a)
     -- starts action in a new thread
@@ -85,7 +86,7 @@ def async_(action: T.Any) -> IO =
     _async_using(forkIO, action)
 
 
-def withAsync(action: T.Any, inner: Async -> T.Any) -> IO =
+def withAsync[A, B](action: IO[A], inner: Async[A] -> IO[B]) -> IO[B] =
     """
     withAsync :: IO a -> (Async a -> IO b) -> IO b
     -- runs inner with action running in another thread, and cancels
@@ -94,28 +95,28 @@ def withAsync(action: T.Any, inner: Async -> T.Any) -> IO =
     bracket(async_(action), uninterruptibleCancel, inner)
 
 
-def waitCatchSTM(a: Async) -> STM =
+def waitCatchSTM[A](a: Async[A]) -> STM[Either[BaseException, A]] =
     """
     waitCatchSTM :: Async a -> STM (Either SomeException a)
     """
     a.asyncWait
 
 
-def waitSTM(a: Async) -> STM =
+def waitSTM[A](a: Async[A]) -> STM[A] =
     """
     waitSTM :: Async a -> STM a
     """
     a.asyncWait `bind` either$(throwSTM, STM.__pure__)
 
 
-def pollSTM(a: Async) -> STM =
+def pollSTM[A](a: Async[A]) -> STM[Maybe[Either[BaseException, A]]] =
     """
     pollSTM :: Async a -> STM (Maybe (Either SomeException a))
     """
-    orElse(fmap(Just, a.asyncWait), STM.__pure__(nothing))
+    orElse(a.asyncWait.__fmap__(Just), STM.__pure__(nothing))
 
 
-def wait(a: Async) -> IO =
+def wait[A](a: Async[A]) -> IO[A] =
     """
     wait :: Async a -> IO a
     -- waits for a's result, re-raising the exception that ended it, if any
@@ -123,14 +124,14 @@ def wait(a: Async) -> IO =
     atomically(waitSTM(a))
 
 
-def waitCatch(a: Async) -> IO =
+def waitCatch[A](a: Async[A]) -> IO[Either[BaseException, A]] =
     """
     waitCatch :: Async a -> IO (Either SomeException a)
     """
     atomically(waitCatchSTM(a))
 
 
-def poll(a: Async) -> IO =
+def poll[A](a: Async[A]) -> IO[Maybe[Either[BaseException, A]]] =
     """
     poll :: Async a -> IO (Maybe (Either SomeException a))
     -- Nothing if a hasn't finished
@@ -138,7 +139,7 @@ def poll(a: Async) -> IO =
     atomically(pollSTM(a))
 
 
-def cancelWith(a: Async, exc: BaseException) -> IO =
+def cancelWith(a: Async[T.Any], exc: BaseException) -> IO[Unit] =
     """
     cancelWith :: Exception e => Async a -> e -> IO ()
     -- throws exc to a's thread and waits for it to finish
@@ -146,7 +147,7 @@ def cancelWith(a: Async, exc: BaseException) -> IO =
     throwTo(a.asyncThreadId, exc) `seqM` waitCatch(a) `seqM` pure(())
 
 
-def cancel(a: Async) -> IO =
+def cancel(a: Async[T.Any]) -> IO[Unit] =
     """
     cancel :: Async a -> IO ()
     -- throws AsyncCancelled to a's thread and waits for it to finish
@@ -154,21 +155,21 @@ def cancel(a: Async) -> IO =
     cancelWith(a, AsyncCancelled())
 
 
-def uninterruptibleCancel(a: Async) -> IO =
+def uninterruptibleCancel(a: Async[T.Any]) -> IO[Unit] =
     """
     uninterruptibleCancel :: Async a -> IO ()
     """
     uninterruptibleMask_(cancel(a))
 
 
-def waitEitherSTM(a: Async, b: Async) -> STM =
+def waitEitherSTM[A, B](a: Async[A], b: Async[B]) -> STM[Either[A, B]] =
     """
     waitEitherSTM :: Async a -> Async b -> STM (Either a b)
     """
-    orElse(fmap(Left, waitSTM(a)), fmap(Right, waitSTM(b)))
+    orElse(waitSTM(a).__fmap__(Left), waitSTM(b).__fmap__(Right))
 
 
-def waitEither(a: Async, b: Async) -> IO =
+def waitEither[A, B](a: Async[A], b: Async[B]) -> IO[Either[A, B]] =
     """
     waitEither :: Async a -> Async b -> IO (Either a b)
     -- the result of whichever finishes first
@@ -176,21 +177,21 @@ def waitEither(a: Async, b: Async) -> IO =
     atomically(waitEitherSTM(a, b))
 
 
-def waitEitherCatch(a: Async, b: Async) -> IO =
+def waitEitherCatch[A, B](a: Async[A], b: Async[B]) -> IO[Either[Either[BaseException, A], Either[BaseException, B]]] =
     """
     waitEitherCatch :: Async a -> Async b -> IO (Either (Either SomeException a) (Either SomeException b))
     """
-    atomically(orElse(fmap(Left, waitCatchSTM(a)), fmap(Right, waitCatchSTM(b))))
+    atomically(orElse(waitCatchSTM(a).__fmap__(Left), waitCatchSTM(b).__fmap__(Right)))
 
 
-def waitEither_(a: Async, b: Async) -> IO =
+def waitEither_(a: Async[T.Any], b: Async[T.Any]) -> IO[Unit] =
     """
     waitEither_ :: Async a -> Async b -> IO ()
     """
     waitEither(a, b) `seqM` pure(())
 
 
-def waitBothSTM(a: Async, b: Async) -> STM =
+def waitBothSTM[A, B](a: Async[A], b: Async[B]) -> STM[(A; B)] =
     """
     waitBothSTM :: Async a -> Async b -> STM (a, b)
     -- re-raises the first exception from either, without waiting for the
@@ -199,21 +200,21 @@ def waitBothSTM(a: Async, b: Async) -> STM =
     orElse(waitSTM(a), waitSTM(b) `seqM` retry) `bind` (x => waitSTM(b) `bind` (y => STM.__pure__((x, y))))
 
 
-def waitBoth(a: Async, b: Async) -> IO =
+def waitBoth[A, B](a: Async[A], b: Async[B]) -> IO[(A; B)] =
     """
     waitBoth :: Async a -> Async b -> IO (a, b)
     """
     atomically(waitBothSTM(a, b))
 
 
-def waitAnySTM(asyncs: Async$[]) -> STM =
+def waitAnySTM[A](asyncs: Async[A]$[]) -> STM[(Async[A]; A)] =
     """
     waitAnySTM :: [Async a] -> STM (Async a, a)
     """
-    reduce(orElse, [fmap(x => (a, x), waitSTM(a)) for a in asyncs], retry)
+    reduce(orElse, [waitSTM(a).__fmap__(x => (a, x)) for a in asyncs], retry)
 
 
-def waitAny(asyncs: Async$[]) -> IO =
+def waitAny[A](asyncs: Async[A]$[]) -> IO[(Async[A]; A)] =
     """
     waitAny :: [Async a] -> IO (Async a, a)
     -- the first of asyncs to finish, and its result
@@ -221,14 +222,14 @@ def waitAny(asyncs: Async$[]) -> IO =
     atomically(waitAnySTM(asyncs))
 
 
-def waitAnyCatch(asyncs: Async$[]) -> IO =
+def waitAnyCatch[A](asyncs: Async[A]$[]) -> IO[(Async[A]; Either[BaseException, A])] =
     """
     waitAnyCatch :: [Async a] -> IO (Async a, Either SomeException a)
     """
-    atomically(reduce(orElse, [fmap(x => (a, x), waitCatchSTM(a)) for a in asyncs], retry))
+    atomically(reduce(orElse, [waitCatchSTM(a).__fmap__(x => (a, x)) for a in asyncs], retry))
 
 
-def waitAnyCancel(asyncs: Async$[]) -> IO =
+def waitAnyCancel[A](asyncs: Async[A]$[]) -> IO[(Async[A]; A)] =
     """
     waitAnyCancel :: [Async a] -> IO (Async a, a)
     -- waitAny, then cancels all of asyncs
@@ -258,7 +259,7 @@ class ExceptionInLinkedThread(Exception):
     def exc(self) -> BaseException = self.args[1]
 
 
-def link(a: Async) -> IO =
+def link(a: Async[T.Any]) -> IO[Unit] =
     """
     link :: Async a -> IO ()
     -- re-raises any exception that ends a (except AsyncCancelled) in this
@@ -279,10 +280,10 @@ def _map_concurrently(func: T.Any -> T.Any, xs: T.Any) -> T.Any:
     if xs `isinstance` _Mapping:
         return fd{k: v for k, v in zip(xs.keys(), _run_all(xs.values() |> map$(func)))}
     results = _run_all(toList(xs) |> map$(func))
-    if xs `hasattr` "__traverse__":
+    if xs `defines` "__traverse__":
         # rebuild a general Traversable by traversing it with a supply of results
         from prelude.Control.Monad.State import evalState, state
-        return evalState(xs.__traverse__(_ => state(def ((r, *rs)) => (r, rs))), results)
+        return evalState(method(xs, "__traverse__")(_ => state(def ((r, *rs)) => (r, rs))), results)
     return rebuild(xs, results)
 
 
@@ -295,7 +296,7 @@ def mapConcurrently(func: T.Any -> T.Any, xs: T.Any) -> IO =
     IO(() => _map_concurrently(func, xs))
 
 
-def mapConcurrently_(func: T.Any -> T.Any, xs: T.Any$[]) -> IO =
+def mapConcurrently_(func: T.Any -> T.Any, xs: T.Any$[]) -> IO[Unit] =
     """
     mapConcurrently_ :: Foldable f => (a -> IO b) -> f a -> IO ()
     """
@@ -309,28 +310,28 @@ def forConcurrently(xs: T.Any, func: T.Any -> T.Any) -> IO =
     mapConcurrently(func, xs)
 
 
-def forConcurrently_(xs: T.Any$[], func: T.Any -> T.Any) -> IO =
+def forConcurrently_(xs: T.Any$[], func: T.Any -> T.Any) -> IO[Unit] =
     """
     forConcurrently_ :: Foldable f => f a -> (a -> IO b) -> IO ()
     """
     mapConcurrently_(func, xs)
 
 
-def replicateConcurrently(n: int, action: T.Any) -> IO =
+def replicateConcurrently[A](n: int, action: IO[A]) -> IO[T.List[A]] =
     """
     replicateConcurrently :: Int -> IO a -> IO [a]
     """
     IO(() => _run_all((action,) * max(n, 0)) |> list)
 
 
-def replicateConcurrently_(n: int, action: T.Any) -> IO =
+def replicateConcurrently_(n: int, action: IO[T.Any]) -> IO[Unit] =
     """
     replicateConcurrently_ :: Int -> IO a -> IO ()
     """
     IO(() => _run_all((action,) * max(n, 0)) and ())
 
 
-def concurrently(a: T.Any, b: T.Any) -> IO =
+def concurrently[A, B](a: IO[A], b: IO[B]) -> IO[(A; B)] =
     """
     concurrently :: IO a -> IO b -> IO (a, b)
     -- runs a and b at once; if either raises, the other is cancelled and
@@ -339,14 +340,14 @@ def concurrently(a: T.Any, b: T.Any) -> IO =
     withAsync(a, aa => withAsync(b, bb => waitBoth(aa, bb)))
 
 
-def concurrently_(a: T.Any, b: T.Any) -> IO =
+def concurrently_(a: IO[T.Any], b: IO[T.Any]) -> IO[Unit] =
     """
     concurrently_ :: IO a -> IO b -> IO ()
     """
     concurrently(a, b) `seqM` pure(())
 
 
-def race(a: T.Any, b: T.Any) -> IO =
+def race[A, B](a: IO[A], b: IO[B]) -> IO[Either[A, B]] =
     """
     race :: IO a -> IO b -> IO (Either a b)
     -- runs a and b at once, and returns Left(result of a) or
@@ -355,7 +356,7 @@ def race(a: T.Any, b: T.Any) -> IO =
     withAsync(a, aa => withAsync(b, bb => waitEither(aa, bb)))
 
 
-def race_(a: T.Any, b: T.Any) -> IO =
+def race_(a: IO[T.Any], b: IO[T.Any]) -> IO[Unit] =
     """
     race_ :: IO a -> IO b -> IO ()
     """

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc2b7f5e0
+# __coconut_hash__ = 0x2dfa9140
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Data/Functor/Product.coco by the Coconut compiler; edit that file rather than this one.
@@ -90,6 +90,7 @@ else:  #6 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
 
 from prelude.base.classes import fmap  #8 (line in Coconut source)
+from prelude.base.classes import Monadic  #8 (line in Coconut source)
 from prelude.base.classes import pure  #8 (line in Coconut source)
 from prelude.base.classes import ap  #8 (line in Coconut source)
 from prelude.base.classes import bind  #8 (line in Coconut source)
@@ -99,7 +100,7 @@ from prelude.base.classes import empty  #8 (line in Coconut source)
 from prelude.base.classes import alt  #8 (line in Coconut source)
 
 
-class Pair(_coconut.collections.namedtuple("Pair", ('left', 'right'))):  #11 (line in Coconut source)
+class Pair(_coconut.collections.namedtuple("Pair", ('left', 'right')), Monadic[T.Any]):  #11 (line in Coconut source)
     """
     data Product f g a = Pair (f a) (g a)
     -- the product of two Functors (or Applicatives, Monads, Alternatives,

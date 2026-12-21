@@ -26,7 +26,7 @@ def _raise_exit(code: int) -> T.NoReturn:
     raise SystemExit(code)
 
 
-def exitWith(code: ExitCode) -> IO =
+def exitWith(code: ExitCode) -> IO[T.Any] =
     """
     exitWith :: ExitCode -> IO a
     -- raises SystemExit (which can be caught, as in Haskell)
@@ -35,10 +35,10 @@ def exitWith(code: ExitCode) -> IO =
 
 
 #: exitFailure :: IO a
-exitFailure: IO = exitWith(ExitFailure(1))
+exitFailure: IO[T.Any] = exitWith(ExitFailure(1))
 
 #: exitSuccess :: IO a
-exitSuccess: IO = exitWith(ExitSuccess())
+exitSuccess: IO[T.Any] = exitWith(ExitSuccess())
 
 
 def _die(msg: str) -> T.NoReturn:
@@ -46,7 +46,7 @@ def _die(msg: str) -> T.NoReturn:
     raise SystemExit(1)
 
 
-def die(msg: str) -> IO =
+def die(msg: str) -> IO[T.Any] =
     """
     die :: String -> IO a
     -- prints msg to stderr and exits with ExitFailure 1

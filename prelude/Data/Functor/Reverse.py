@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbe3099d7
+# __coconut_hash__ = 0xb91424e5
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Data/Functor/Reverse.coco by the Coconut compiler; edit that file rather than this one.
@@ -90,6 +90,7 @@ else:  #6 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
 
 from prelude.base.classes import fmap  #8 (line in Coconut source)
+from prelude.base.classes import Monadic  #8 (line in Coconut source)
 from prelude.base.classes import pure  #8 (line in Coconut source)
 from prelude.base.classes import ap  #8 (line in Coconut source)
 from prelude.base.classes import bind  #8 (line in Coconut source)
@@ -103,7 +104,7 @@ from prelude.Control.Applicative.Backwards import Backwards  #11 (line in Coconu
 from prelude.Control.Applicative.Backwards import forwards  #11 (line in Coconut source)
 
 
-class Reverse(_coconut.collections.namedtuple("Reverse", ('getReverse',)), Wrapper):  #14 (line in Coconut source)
+class Reverse(_coconut.collections.namedtuple("Reverse", ('getReverse',)), Wrapper, Monadic[T.Any]):  #14 (line in Coconut source)
     """
     newtype Reverse f a = Reverse {getReverse :: f a}
     -- the same Functor, Applicative, Monad, and Alternative as f, but

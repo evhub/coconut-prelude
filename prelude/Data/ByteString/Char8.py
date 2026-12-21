@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdcbe41cd
+# __coconut_hash__ = 0x9dcc254b
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Data/ByteString/Char8.coco by the Coconut compiler; edit that file rather than this one.
@@ -143,6 +143,7 @@ from prelude.Data.ByteString import putStr  # NOQA (re-exported)  #19 (line in C
 from prelude.Data.ByteString import getLine  # NOQA (re-exported)  #19 (line in Coconut source)
 from prelude.Data.ByteString import getContents  # NOQA (re-exported)  #19 (line in Coconut source)
 from prelude.Data.ByteString import interact  # NOQA (re-exported)  #19 (line in Coconut source)
+from prelude.base.types import Unit  #64 (line in Coconut source)
 from prelude.base.types import Maybe  #64 (line in Coconut source)
 from prelude.base.types import Just  #64 (line in Coconut source)
 from prelude.base.types import nothing  #64 (line in Coconut source)
@@ -980,7 +981,7 @@ readInteger = readInt  #590 (line in Coconut source)
 
 
 @_coconut_tco  #596 (line in Coconut source)
-def putStrLn(bs: bytes) -> IO:  #596 (line in Coconut source)
+def putStrLn(bs: bytes) -> IO[Unit]:  #596 (line in Coconut source)
     """
     putStrLn :: ByteString -> IO ()
     """  #599 (line in Coconut source)
@@ -991,7 +992,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(putStrLn)  #596 (line in Coconu
 
 
 @_coconut_tco  #603 (line in Coconut source)
-def hPutStrLn(handle: T.Any, bs: bytes) -> IO:  #603 (line in Coconut source)
+def hPutStrLn(handle: T.Any, bs: bytes) -> IO[Unit]:  #603 (line in Coconut source)
     """
     hPutStrLn :: Handle -> ByteString -> IO ()
     """  #606 (line in Coconut source)

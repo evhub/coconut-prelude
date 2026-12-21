@@ -9,7 +9,9 @@ It's built to fit with Coconut (and Python) rather than fight it:
 - **Python's built-in types already have Haskell instances.** Lists and other sequences are Functors, Monads, Foldables, Traversables, and Monoids; functions are Reader monads; tuples and dicts are Monoids; and `show`/`read` use Haskell syntax for all of them.
 - **Return-type polymorphism works.** `pure(x)`, `fail(msg)`, `mempty`, and `empty` are placeholders that take the right type from whatever they're combined with, so `Just(1) >>>= (x => pure(x + 1)) == Just(2)`.
 - **Effects are stack-safe.** `IO`, `State`, and `Reader` run on a trampoline, so `mapM_` over a million actions or `forever` won't overflow the stack.
-- **`do` notation is a generator.** `yield` binds, and it works even with the list monad.
+- **`do` notation is an `async def`.** `x = await m` is Haskell's `x <- m`, for every monad (lists included), and pyright knows the type of each `x` and checks the whole block. Generators work too, with `yield`.
+- **Monads are typed.** `getLine` is an `IO[str]`, `newIORef(0)` is an `IO[IORef[int]]`, and `many1(digit)` is a `Parsec[List[str]]`.
+- **You can declare instances for other people's types,** with `@instance(TheirType)`, and define type classes of your own, with `@overloaded`.
 
 ## Installation
 
@@ -35,6 +37,7 @@ from prelude import operator >>>=
 from prelude import operator <$>
 from prelude.Control.Monad.State import State, get, put, evalState
 from prelude.Text.Printf import printf
+from prelude.Control.Monad import guard
 
 # Maybe and Either are unions
 safe_div = (x, y) => nothing if y == 0 else Just(x / y)
@@ -49,22 +52,49 @@ match Just(x) in safe_div(1, 4):
 assert show(Just([Left(-1), Right("a")])) == 'Just [Left (-1),Right "a"]'
 assert read("Just (-1)") == Just(-1)
 
-# generator-based do notation, which works for any monad
+# do notation, for any monad: await is <-, and the block ends in an action
 @do
-def pythagorean(n):
-    a = yield range(1, n) |> list
-    b = yield range(a, n) |> list
-    c = yield range(b, n) |> list
-    yield guard(a**2 + b**2 == c**2)
-    return (a, b, c)
-assert pythagorean(14) == [(3, 4, 5), (5, 12, 13), (6, 8, 10)]
+async def fresh_name(prefix: str) -> State[int, str]:
+    n = await get
+    await put(n + 1)
+    return pure(prefix + show(n))
+assert evalState(mapM(fresh_name, "xyz"), 0) == ["x0", "y1", "z2"]
+
+def half(n: int) -> Maybe[int] = Just(n // 2) if n % 2 == 0 else nothing
 
 @do
-def fresh_names(prefix):
-    n = yield get
-    yield put(n + 1)
-    return prefix + show(n)
-assert evalState(mapM(fresh_names, "xyz"), 0) == ["x0", "y1", "z2"]
+async def sum_of_halves(x: int, y: int) -> Maybe[int] = Just(await half(x) + await half(y))
+assert sum_of_halves(2, 4) == Just(3)
+assert sum_of_halves(2, 3) == nothing
+
+# (Python's own types can't be awaited, so the list monad uses among)
+@do
+async def pythagorean(n):
+    a = await among(range(1, n))
+    b = await among(range(a, n))
+    c = await among(range(b, n))
+    await guard(a**2 + b**2 == c**2)
+    return [(a, b, c)]
+assert pythagorean(14) == [(3, 4, 5), (5, 12, 13), (6, 8, 10)]
+
+# instances for types you don't own, and type classes of your own
+from decimal import Decimal
+
+@instance(Decimal)
+class DecimalMonoid(Decimal):
+    @staticmethod
+    def __mempty__() = Decimal(0)
+
+    def __mappend__(self, other) = self + other
+assert mconcat([Decimal("1.5"), Decimal("2.5")]) == Decimal(4)
+
+@overloaded
+def describe(x) = "a " + type(x).__name__  # the default implementation
+
+@instance(int, float)
+class DescribeNumber:
+    def __describe__(self) = "the number " + show(self)
+assert [describe(x) for x in (1, 2.5, "s")] == ["the number 1", "the number 2.5", "a str"]
 
 # IO actions are values; unIO runs them
 main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
@@ -75,7 +105,7 @@ unIO(main)
 
 | Module | Contents |
 | --- | --- |
-| `prelude` / `prelude.Prelude` | Everything in Haskell's Prelude (plus a few extras like `do`, `of`, `curried`, `deriving`) |
+| `prelude` / `prelude.Prelude` | Everything in Haskell's Prelude (plus a few extras like `do`, `among`, `of`, `curried`, `deriving`, `instance`, `overloaded`) |
 | `prelude.Data.List` | All of Data.List: `sortOn`, `groupBy`, `permutations`, `subsequences`, `transpose`, `isInfixOf`, `nub`, `zipWith3`, … |
 | `prelude.Data.Maybe`, `.Either`, `.Tuple`, `.Bool`, `.Function`, `.Ord` | `fromMaybe`, `catMaybes`, `partitionEithers`, `on`, `fix`, `comparing`, `Down`, `clamp`, `bool_`, … |
 | `prelude.Data.Monoid`, `.Semigroup` | `Sum`, `Product`, `Min`, `Max`, `Any`, `All`, `First`, `Last`, `Endo`, `Dual`, `Ap`, `Alt` |
@@ -235,6 +265,21 @@ assert sum(fmap((.*10), t)) == 30
 assert show(t) == "Node Leaf 1 (Node Leaf 2 Leaf)"
 assert read(show(t)) == t
 ```
+
+If your type is a monad, make `Monadic[A]` one of its base classes (`union Parser[A] from Monadic[A]:`), so that it can be awaited in a `do` block.
+
+For a type that's defined somewhere else, declare an instance, which holds the same methods. It covers the type's subclasses too, and works for types written in C and for unions. Making it a subclass of the type (where Python allows that) isn't required, but tells pyright what `self` is:
+
+```coconut
+@instance(Decimal)
+class DecimalMonoid(Decimal):
+    @staticmethod
+    def __mempty__() -> Decimal = Decimal(0)
+
+    def __mappend__(self, other: Decimal) -> Decimal = self + other
+```
+
+For a type class of your own, write each of its methods as an `@overloaded` function, whose body is the default implementation (or `noInstance("Shape", x)`, if there isn't one). `describe` then calls the `__describe__` method of its first argument, from its type or from an `@instance`.
 
 `deriving(...)` can derive `Ord`, `Enum`, `Bounded`, and `Read` for unions and groups of `data` types. Single-field wrappers can subclass `prelude.base.newtype.Newtype` to get the identity Functor/Monad/Traversable instances and Haskell record syntax in `show`/`read`.
 

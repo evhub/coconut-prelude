@@ -15,6 +15,7 @@ handler) method; transformers without __throwError__ lift it with __lift__.
 
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.base.types import Either, Left, Right, Just, Nothing, nothing, either
 from prelude.base.classes import (
     \fmap,
@@ -39,13 +40,13 @@ from prelude.Control.Monad.Trans.Except import (  # NOQA (re-exported)
 case def _throw_as:
     """throwError(err) at the type of example."""
     type(err: T.Any, example: T.Any) -> T.Any
-    case(err, example if example `hasattr` "__throwError__") = example.__throwError__(err)
+    case(err, example if example `defines` "__throwError__") = method(example, "__throwError__")(err)
     case(err, _ `isinstance` (Left, Right)) = Left(err)
     case(_, _ `isinstance` (Just, Nothing)) = nothing
     case(err `isinstance` BaseException, _ `isinstance` IO) = ioError(err)
     case(err, _ `isinstance` IO) = ioError(userError(str(err)))
     case(err, example `is_expected`) = type(example)(error=err)
-    case(err, example if example `hasattr` "__lift__") = example.__lift__(ThrowError(err))
+    case(err, example if example `defines` "__lift__") = method(example, "__lift__")(ThrowError(err))
     case(_, example):
         raise TypeError(f"no MonadError instance for {type(example).__name__}")
 
@@ -86,7 +87,7 @@ case def catchError:
     case(ThrowError(err), handler) = handler(err)
     case(m `isinstance` Pure, _) = m
     case(m `isinstance` Polymorphic, handler) = Deferred(m, catchError$(?, handler))
-    case(m, handler if m `hasattr` "__catchError__") = m.__catchError__(handler)
+    case(m, handler if m `defines` "__catchError__") = method(m, "__catchError__")(handler)
     case(Left(err), handler) = handler(err)
     case(Nothing(), handler) = handler(())
     case(m `isinstance` (Right, Just), _) = m

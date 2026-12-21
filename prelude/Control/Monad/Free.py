@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe99ca26f
+# __coconut_hash__ = 0xe2e31d93
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Control/Monad/Free.coco by the Coconut compiler; edit that file rather than this one.
@@ -110,13 +110,14 @@ from prelude.base.types import Left  #24 (line in Coconut source)
 from prelude.base.types import Right  #24 (line in Coconut source)
 from prelude.base.types import either  #24 (line in Coconut source)
 from prelude.base.classes import fmap  #25 (line in Coconut source)
+from prelude.base.classes import Monadic  #25 (line in Coconut source)
 from prelude.base.classes import pure  #25 (line in Coconut source)
 from prelude.base.classes import bind  #25 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #25 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #28 (line in Coconut source)
-class _coconut_union_FreeMonad(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #28 (line in Coconut source)
+class _coconut_union_FreeMonad(_coconut.union_base, Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #28 (line in Coconut source)
     """
     data Free f a = Pure a | Free (f (Free f a))
     -- the type is FreeMonad (in Coconut, a union's variants are bound beside
@@ -166,7 +167,7 @@ if TYPE_CHECKING:  #34 (line in Coconut source)
 else:  #34 (line in Coconut source)
     class _coconut_data_fields_Pure(_coconut.typing.NamedTuple("Pure", [("x", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #34 (line in Coconut source)
         __slots__ = ()  #34 (line in Coconut source)
-class Pure(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fields_Pure[_coconut_typevar_A_0], _coconut.union_variant):  #34 (line in Coconut source)
+class Pure(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fields_Pure[_coconut_typevar_A_0], _coconut.union_variant, Monadic[_coconut_typevar_A_0]):  #34 (line in Coconut source)
     __slots__ = ()  #34 (line in Coconut source)
     _coconut_is_data = True  #34 (line in Coconut source)
     __match_args__ = ('x',)  #34 (line in Coconut source)
@@ -197,7 +198,7 @@ if TYPE_CHECKING:  #35 (line in Coconut source)
 else:  #35 (line in Coconut source)
     class _coconut_data_fields_Free(_coconut.typing.NamedTuple("Free", [("fx", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #35 (line in Coconut source)
         __slots__ = ()  #35 (line in Coconut source)
-class Free(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fields_Free[_coconut_typevar_A_0], _coconut.union_variant):  #35 (line in Coconut source)
+class Free(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fields_Free[_coconut_typevar_A_0], _coconut.union_variant, Monadic[_coconut_typevar_A_0]):  #35 (line in Coconut source)
     __slots__ = ()  #35 (line in Coconut source)
     _coconut_is_data = True  #35 (line in Coconut source)
     __match_args__ = ('fx',)  #35 (line in Coconut source)
@@ -231,7 +232,7 @@ if TYPE_CHECKING:  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     class _coconut_data_fields_FreeBind(_coconut.typing.NamedTuple("FreeBind", [("m", 'T.Any'), ("cont", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
         __slots__ = ()  #36 (line in Coconut source)
-class FreeBind(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fields_FreeBind[_coconut_typevar_A_0], _coconut.union_variant):  #36 (line in Coconut source)
+class FreeBind(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fields_FreeBind[_coconut_typevar_A_0], _coconut.union_variant, Monadic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
     __slots__ = ()  #36 (line in Coconut source)
     _coconut_is_data = True  #36 (line in Coconut source)
     __match_args__ = ('m', 'cont')  #36 (line in Coconut source)

@@ -11,6 +11,7 @@ from collections.abc import (
     Iterable as _Iterable,
 )
 
+from prelude.base.instances import defines, method
 from prelude.base.classes import Polymorphic, Pure, Fail, Mempty, Empty
 
 
@@ -142,8 +143,8 @@ case def showPrec:
     showPrec(d, x) == showsPrec(d, x)("")
     """
     type(d: int, x: T.Any) -> str
-    case(d, x if x `hasattr` "__showsPrec__") = x.__showsPrec__(d)("")
-    case(_, x if x `hasattr` "__show__") = x.__show__()
+    case(d, x if x `defines` "__showsPrec__") = method(x, "__showsPrec__")(d)("")
+    case(_, x if x `defines` "__show__") = method(x, "__show__")()
     case(d, x `isinstance` Polymorphic) = _show_polymorphic(d, x)
     case(_, None) = "()"
     case(_, x `isinstance` bool) = "True" if x else "False"

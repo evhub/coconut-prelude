@@ -4,7 +4,7 @@ import time
 import threading
 import typing as T
 
-from prelude import Left, Right, Just, nothing, seqM, bind, \fmap
+from prelude import Left, Right, Just, nothing, pure, seqM, bind, \fmap
 from prelude.base.io import IO, unIO
 from prelude.Control.Concurrent import (
     forkIO,
@@ -231,7 +231,10 @@ def test_race_and_concurrently_cancel() -> None:
     assert log == []
     assert unIO(concurrently(IO(() => 1), IO(() => 2))) == (1, 2)
     assert unIO(withAsync(IO(() => 3), wait)) == 3
-    assert unIO(waitAny([unIO(async_(threadDelay(10**6))), unIO(async_(IO(() => "first")))]))[1] == "first"
+    assert (
+        unIO(waitAny([unIO(async_(threadDelay(10**6) `seqM` pure("last"))), unIO(async_(IO(() => "first")))]))[1]
+        == "first"
+    )
 
 
 def test_mvar_additions() -> None:

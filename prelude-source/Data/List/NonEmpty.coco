@@ -13,13 +13,13 @@ import builtins as _builtins
 import prelude.Data.List as _L
 
 from prelude.base.types import Maybe, Just, nothing, error
-from prelude.base.classes import \fmap, mappend
+from prelude.base.classes import \fmap, Monadic, mappend
 from prelude.base.show import showsPrec
 from prelude.util import readable_infix_constructors
 
 
 @derive_data_methods
-data NonEmpty[A](head: A, tail: T.List[A]):
+data NonEmpty[A](head: A, tail: T.List[A]) from Monadic[A]:
     """
     data NonEmpty a = a :| [a]
     -- NonEmpty(x, xs) is a two-field data type (so list(ne) is (head,
@@ -138,7 +138,7 @@ def \map[A, B](func: A -> B, ne: NonEmpty[A]) -> NonEmpty[B] =
     """
     map :: (a -> b) -> NonEmpty a -> NonEmpty b
     """
-    fmap(func, ne)  # type: ignore  # (see "Typing fmap" in docs/haskell-in-coconut.md)
+    ne.__fmap__(func)
 
 
 def reverse[A](ne: NonEmpty[A]) -> NonEmpty[A] =

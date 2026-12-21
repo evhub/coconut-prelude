@@ -20,7 +20,7 @@ import sys as _sys
 import typing as T
 from itertools import accumulate as _accumulate
 
-from prelude.base.types import Maybe, Just, nothing, maybe, error
+from prelude.base.types import Unit, Maybe, Just, nothing, maybe, error
 from prelude.base.io import IO
 
 
@@ -747,21 +747,21 @@ def _write_bytes(path: str, bs: bytes, mode: str) -> T.Tuple[()]:
     return ()
 
 
-def readFile(path: str) -> IO =
+def readFile(path: str) -> IO[bytes] =
     """
     readFile :: FilePath -> IO ByteString
     """
     IO(() => _read_bytes(path))
 
 
-def writeFile(path: str, bs: bytes) -> IO =
+def writeFile(path: str, bs: bytes) -> IO[Unit] =
     """
     writeFile :: FilePath -> ByteString -> IO ()
     """
     IO(() => _write_bytes(path, bs, "wb"))
 
 
-def appendFile(path: str, bs: bytes) -> IO =
+def appendFile(path: str, bs: bytes) -> IO[Unit] =
     """
     appendFile :: FilePath -> ByteString -> IO ()
     """
@@ -773,7 +773,7 @@ def _binary(handle: T.Any) -> T.Any =
     handle.buffer if handle `hasattr` "buffer" else handle
 
 
-def hGet(handle: T.Any, n: int) -> IO =
+def hGet(handle: T.Any, n: int) -> IO[bytes] =
     """
     hGet :: Handle -> Int -> IO ByteString
     -- reads up to n bytes (fewer only at the end of the file)
@@ -781,7 +781,7 @@ def hGet(handle: T.Any, n: int) -> IO =
     IO(() => _binary(handle).read(n))
 
 
-def hGetSome(handle: T.Any, n: int) -> IO =
+def hGetSome(handle: T.Any, n: int) -> IO[bytes] =
     """
     hGetSome :: Handle -> Int -> IO ByteString
     -- reads up to n bytes, returning as soon as any are available
@@ -789,7 +789,7 @@ def hGetSome(handle: T.Any, n: int) -> IO =
     IO(() => _binary(handle) |> (h => h.read1(n) if h `hasattr` "read1" else h.read(n)))
 
 
-def hGetLine(handle: T.Any) -> IO =
+def hGetLine(handle: T.Any) -> IO[bytes] =
     """
     hGetLine :: Handle -> IO ByteString
     """
@@ -800,14 +800,14 @@ def _get_line(line: bytes) -> bytes =
     line.removesuffix(b"\n") if line else error("Data.ByteString.hGetLine: end of file")
 
 
-def hGetContents(handle: T.Any) -> IO =
+def hGetContents(handle: T.Any) -> IO[bytes] =
     """
     hGetContents :: Handle -> IO ByteString
     """
     IO(() => _binary(handle).read())
 
 
-def hPut(handle: T.Any, bs: bytes) -> IO =
+def hPut(handle: T.Any, bs: bytes) -> IO[Unit] =
     """
     hPut :: Handle -> ByteString -> IO ()
     """
@@ -817,7 +817,7 @@ def hPut(handle: T.Any, bs: bytes) -> IO =
 hPutStr = hPut
 
 
-def putStr(bs: bytes) -> IO =
+def putStr(bs: bytes) -> IO[Unit] =
     """
     putStr :: ByteString -> IO ()
     """
@@ -825,13 +825,13 @@ def putStr(bs: bytes) -> IO =
 
 
 #: getLine :: IO ByteString
-getLine: IO = IO(() => _sys.stdin.buffer.readline().removesuffix(b"\n"))
+getLine: IO[bytes] = IO(() => _sys.stdin.buffer.readline().removesuffix(b"\n"))
 
 #: getContents :: IO ByteString
-getContents: IO = IO(() => _sys.stdin.buffer.read())
+getContents: IO[bytes] = IO(() => _sys.stdin.buffer.read())
 
 
-def interact(func: bytes -> bytes) -> IO =
+def interact(func: bytes -> bytes) -> IO[Unit] =
     """
     interact :: (ByteString -> ByteString) -> IO ()
     """

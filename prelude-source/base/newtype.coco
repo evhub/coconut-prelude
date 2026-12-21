@@ -4,7 +4,7 @@ Base class for Haskell-style newtypes (single-field wrapper data types).
 
 import typing as T
 
-from prelude.base.classes import asTypeOf
+from prelude.base.classes import Monadic, asTypeOf
 
 
 class Wrapper:
@@ -20,7 +20,7 @@ class Wrapper:
         tuple.__getitem__(self, 0)  # type: ignore
 
 
-class Newtype(Wrapper):
+class Newtype(Wrapper, Monadic[T.Any]):
     """
     Base class for single-field wrapper data types that are Functors,
     Applicatives, Monads, Foldables, and Traversables in the same way as

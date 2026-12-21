@@ -6,7 +6,7 @@ writers retry while they're full.
 import typing as T
 
 from prelude.base.classes import seqM, bind, \fmap
-from prelude.base.types import Just
+from prelude.base.types import Maybe, Unit, Just
 from prelude.base.io import IO
 from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, modifyTVar, check
 from prelude.Control.Concurrent.STM.TQueue import (
@@ -23,7 +23,7 @@ from prelude.Control.Concurrent.STM.TQueue import (
 )
 
 
-data TBQueue(queue: TQueue, size: TVar, capacity: int):
+data TBQueue[A](queue: TQueue, size: TVar, capacity: int):
     """
     data TBQueue a
     -- a TQueue that holds at most capacity items, with a TVar counting them
@@ -31,14 +31,14 @@ data TBQueue(queue: TQueue, size: TVar, capacity: int):
     def __repr__(self) -> str = "<TBQueue>"
 
 
-def newTBQueue(capacity: int) -> STM =
+def newTBQueue(capacity: int) -> STM[TBQueue[T.Any]] =
     """
     newTBQueue :: Natural -> STM (TBQueue a)
     """
     newTQueue `bind` (q => newTVar(0) |> fmap$(TBQueue$(q, ?, capacity)))
 
 
-def newTBQueueIO(capacity: int) -> IO =
+def newTBQueueIO(capacity: int) -> IO[TBQueue[T.Any]] =
     """
     newTBQueueIO :: Natural -> IO (TBQueue a)
     """
@@ -50,7 +50,7 @@ def _make_room(q: TBQueue) -> STM =
     readTVar(q.size) `bind` (n => check(n < q.capacity) `seqM` writeTVar(q.size, n + 1))
 
 
-def writeTBQueue(q: TBQueue, value: T.Any) -> STM =
+def writeTBQueue[A](q: TBQueue[A], value: A) -> STM[Unit] =
     """
     writeTBQueue :: TBQueue a -> a -> STM ()
     -- retries while q is full
@@ -58,7 +58,7 @@ def writeTBQueue(q: TBQueue, value: T.Any) -> STM =
     _make_room(q) `seqM` writeTQueue(q.queue, value)
 
 
-def readTBQueue(q: TBQueue) -> STM =
+def readTBQueue[A](q: TBQueue[A]) -> STM[A] =
     """
     readTBQueue :: TBQueue a -> STM a
     -- retries while q is empty
@@ -66,7 +66,7 @@ def readTBQueue(q: TBQueue) -> STM =
     readTQueue(q.queue) `bind` (x => modifyTVar(q.size, (.-1)) `seqM` STM.__pure__(x))
 
 
-def tryReadTBQueue(q: TBQueue) -> STM =
+def tryReadTBQueue[A](q: TBQueue[A]) -> STM[Maybe[A]] =
     """
     tryReadTBQueue :: TBQueue a -> STM (Maybe a)
     """
@@ -75,7 +75,7 @@ def tryReadTBQueue(q: TBQueue) -> STM =
     )
 
 
-def flushTBQueue(q: TBQueue) -> STM =
+def flushTBQueue[A](q: TBQueue[A]) -> STM[T.List[A]] =
     """
     flushTBQueue :: TBQueue a -> STM [a]
     -- removes and returns everything in q
@@ -83,7 +83,7 @@ def flushTBQueue(q: TBQueue) -> STM =
     flushTQueue(q.queue) `bind` (xs => writeTVar(q.size, 0) `seqM` STM.__pure__(xs))
 
 
-def peekTBQueue(q: TBQueue) -> STM =
+def peekTBQueue[A](q: TBQueue[A]) -> STM[A] =
     """
     peekTBQueue :: TBQueue a -> STM a
     -- retries while q is empty
@@ -91,14 +91,14 @@ def peekTBQueue(q: TBQueue) -> STM =
     peekTQueue(q.queue)
 
 
-def tryPeekTBQueue(q: TBQueue) -> STM =
+def tryPeekTBQueue[A](q: TBQueue[A]) -> STM[Maybe[A]] =
     """
     tryPeekTBQueue :: TBQueue a -> STM (Maybe a)
     """
     tryPeekTQueue(q.queue)
 
 
-def unGetTBQueue(q: TBQueue, value: T.Any) -> STM =
+def unGetTBQueue[A](q: TBQueue[A], value: A) -> STM[Unit] =
     """
     unGetTBQueue :: TBQueue a -> a -> STM ()
     -- puts value back at the front of q, retrying while q is full
@@ -106,21 +106,21 @@ def unGetTBQueue(q: TBQueue, value: T.Any) -> STM =
     _make_room(q) `seqM` unGetTQueue(q.queue, value)
 
 
-def lengthTBQueue(q: TBQueue) -> STM =
+def lengthTBQueue(q: TBQueue[T.Any]) -> STM[int] =
     """
     lengthTBQueue :: TBQueue a -> STM Natural
     """
     readTVar(q.size)
 
 
-def isEmptyTBQueue(q: TBQueue) -> STM =
+def isEmptyTBQueue(q: TBQueue[T.Any]) -> STM[bool] =
     """
     isEmptyTBQueue :: TBQueue a -> STM Bool
     """
     isEmptyTQueue(q.queue)
 
 
-def isFullTBQueue(q: TBQueue) -> STM =
+def isFullTBQueue(q: TBQueue[T.Any]) -> STM[bool] =
     """
     isFullTBQueue :: TBQueue a -> STM Bool
     """

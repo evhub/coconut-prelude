@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x620492aa
+# __coconut_hash__ = 0xf80e03ce
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Identity.coco by the Coconut compiler; edit that file rather than this one.
@@ -91,6 +91,7 @@ else:  #7 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
 
 from prelude.base.classes import fmap  #9 (line in Coconut source)
+from prelude.base.classes import Monadic  #9 (line in Coconut source)
 from prelude.base.classes import pure  #9 (line in Coconut source)
 from prelude.base.classes import ap  #9 (line in Coconut source)
 from prelude.base.classes import bind  #9 (line in Coconut source)
@@ -103,7 +104,7 @@ from prelude.base.foldable import traverse  #10 (line in Coconut source)
 from prelude.base.newtype import Wrapper  #11 (line in Coconut source)
 
 
-class IdentityT(_coconut.collections.namedtuple("IdentityT", ('runIdentityT',)), Wrapper):  #14 (line in Coconut source)
+class IdentityT(_coconut.collections.namedtuple("IdentityT", ('runIdentityT',)), Wrapper, Monadic[T.Any]):  #14 (line in Coconut source)
     """
     newtype IdentityT m a = IdentityT {runIdentityT :: m a}
     """  #17 (line in Coconut source)

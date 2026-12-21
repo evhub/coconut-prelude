@@ -4,19 +4,20 @@ System.Mem: controlling the garbage collector.
 
 import gc as _gc
 
+from prelude.base.types import Unit
 from prelude.base.io import IO
 
 
 #: performGC :: IO ()
 #: -- runs a full garbage collection
-performGC: IO = IO(() => ident((), side_effect=_ => _gc.collect()))
+performGC: IO[Unit] = IO(() => ident((), side_effect=_ => _gc.collect()))
 
 #: performMajorGC :: IO ()
-performMajorGC: IO = performGC
+performMajorGC: IO[Unit] = performGC
 
 #: performMinorGC :: IO ()
 #: -- collects only the youngest generation
-performMinorGC: IO = IO(() => ident((), side_effect=_ => _gc.collect(0)))
+performMinorGC: IO[Unit] = IO(() => ident((), side_effect=_ => _gc.collect(0)))
 
 
 __all__ = [

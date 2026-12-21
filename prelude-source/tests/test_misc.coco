@@ -27,6 +27,7 @@ from prelude.Control.Concurrent import (
     newChan,
     writeChan,
     readChan,
+    writeList2Chan,
 )
 import prelude.Text.ParserCombinators.ReadP as P
 from prelude.Text.ParserCombinators.ReadP import operator +++
@@ -78,6 +79,9 @@ def test_mvar() -> None:
 def test_chan() -> None:
     prog = newChan `bind` (ch => forkIO(mapM_(writeChan$(ch), range(5))) `seqM` replicateM(5, readChan(ch)))
     assert unIO(prog) == [0, 1, 2, 3, 4]
+    chan = unIO(newChan)
+    assert unIO(writeList2Chan(chan, [])) == () == unIO(writeList2Chan(chan, [1, 2]))
+    assert unIO(replicateM(2, readChan(chan))) == [1, 2]
 
 
 number = (int <$> P.munch1(str.isdigit))

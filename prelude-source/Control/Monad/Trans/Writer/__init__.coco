@@ -5,11 +5,11 @@ accumulated Monoid output to an inner monad.
 
 import typing as T
 
-from prelude.base.classes import \fmap, pure, bind, liftIO, asTypeOf, mappend, mempty, Pure
+from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, mappend, mempty, Pure
 from prelude.base.trampoline import Bind
 
 
-data WriterT(action):
+data WriterT(action) from Monadic[T.Any]:
     """
     newtype WriterT w m a = WriterT {runWriterT :: m (a, w)}
     -- WriterT(m) wraps an inner monadic (result, output) pair; binds are

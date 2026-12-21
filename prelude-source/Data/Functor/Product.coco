@@ -5,10 +5,10 @@ values.
 
 import typing as T
 
-from prelude.base.classes import \fmap, pure, ap, bind, liftA2, mappend, empty, alt
+from prelude.base.classes import \fmap, Monadic, pure, ap, bind, liftA2, mappend, empty, alt
 
 
-data Pair(left, right):
+data Pair(left, right) from Monadic[T.Any]:
     """
     data Product f g a = Pair (f a) (g a)
     -- the product of two Functors (or Applicatives, Monads, Alternatives,

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3fd11877
+# __coconut_hash__ = 0xf0c7c4ec
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Data/Time/LocalTime.coco by the Coconut compiler; edit that file rather than this one.
@@ -324,7 +324,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_system_zone)  #142 (line in Co
 
 
 @_coconut_tco  #143 (line in Coconut source)
-def getTimeZone(t: UTCTime) -> IO:  #147 (line in Coconut source)
+def getTimeZone(t: UTCTime) -> IO[TimeZone]:  #147 (line in Coconut source)
     """
     getTimeZone :: UTCTime -> IO TimeZone
     -- the system's time zone at time t (with daylight saving time)
@@ -336,7 +336,7 @@ def getTimeZone(t: UTCTime) -> IO:  #147 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTimeZone)  #147 (line in Coconut source)
 
 
-getCurrentTimeZone: IO = IO(lambda: _system_zone(int(_time.time())))  #156 (line in Coconut source)
+getCurrentTimeZone: IO[TimeZone] = IO(lambda: _system_zone(int(_time.time())))  #156 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #156 (line in Coconut source)
 
 
@@ -494,7 +494,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_local_zoned)  #239 (line in Co
 
 
 @_coconut_tco  #243 (line in Coconut source)
-def utcToLocalZonedTime(t: UTCTime) -> IO:  #243 (line in Coconut source)
+def utcToLocalZonedTime(t: UTCTime) -> IO[ZonedTime]:  #243 (line in Coconut source)
     """
     utcToLocalZonedTime :: UTCTime -> IO ZonedTime
     -- t in the system's time zone
@@ -506,7 +506,7 @@ def utcToLocalZonedTime(t: UTCTime) -> IO:  #243 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcToLocalZonedTime)  #243 (line in Coconut source)
 
 
-getZonedTime: IO = (fmap)(_local_zoned, getCurrentTime)  #252 (line in Coconut source)
+getZonedTime: IO[ZonedTime] = (fmap)(_local_zoned, getCurrentTime)  #252 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #252 (line in Coconut source)
 
 

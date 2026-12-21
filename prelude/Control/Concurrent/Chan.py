@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x53abf2d4
+# __coconut_hash__ = 0x655cf3ac
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Control/Concurrent/Chan.coco by the Coconut compiler; edit that file rather than this one.
@@ -89,84 +89,94 @@ else:  #5 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
 import queue as _queue  #6 (line in Coconut source)
 
-from prelude.base.io import IO  #8 (line in Coconut source)
+from prelude.base.types import Unit  #8 (line in Coconut source)
+from prelude.base.io import IO  #9 (line in Coconut source)
 
 
-class Chan():  #11 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #12 (line in Coconut source)
+class Chan(_coconut.typing.Generic[_coconut_typevar_A_0]):  #12 (line in Coconut source)
     """
     data Chan a
-    """  #14 (line in Coconut source)
-    __slots__ = ("_queue",)  #15 (line in Coconut source)
+    """  #15 (line in Coconut source)
+    __slots__ = ("_queue",)  #16 (line in Coconut source)
 
-    def __init__(self) -> None:  #17 (line in Coconut source)
-        self._queue: _queue.Queue[T.Any] = _queue.Queue()  # NOQA (initialization)  #18 (line in Coconut source)
+    def __init__(self) -> None:  #18 (line in Coconut source)
+        self._queue: _queue.Queue[_coconut_typevar_A_0] = _queue.Queue()  # NOQA (initialization)  #19 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #20 (line in Coconut source)
-        return "<Chan>"  #20 (line in Coconut source)
+    def __repr__(self) -> str:  #21 (line in Coconut source)
+        return "<Chan>"  #21 (line in Coconut source)
 
 
 #: newChan :: IO (Chan a)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #20 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #21 (line in Coconut source)
 
-newChan: IO = IO(Chan)  #24 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #24 (line in Coconut source)
+newChan: IO[Chan[T.Any]] = IO(Chan)  #25 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #25 (line in Coconut source)
 
 
-@_coconut_tco  #27 (line in Coconut source)
-def writeChan(chan: Chan, x: T.Any) -> IO:  #27 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #28 (line in Coconut source)
+
+@_coconut_tco  #28 (line in Coconut source)
+def writeChan(chan: Chan[_coconut_typevar_A_1], x: _coconut_typevar_A_1) -> IO[Unit]:  #28 (line in Coconut source)
     """
     writeChan :: Chan a -> a -> IO ()
-    """  #30 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: chan._queue.put(x) or ())  #31 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: chan._queue.put(x) or ())  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeChan)  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeChan)  #28 (line in Coconut source)
 
 
-@_coconut_tco  #34 (line in Coconut source)
-def readChan(chan: Chan) -> IO:  #34 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #35 (line in Coconut source)
+
+@_coconut_tco  #35 (line in Coconut source)
+def readChan(chan: Chan[_coconut_typevar_A_2]) -> IO[_coconut_typevar_A_2]:  #35 (line in Coconut source)
     """
     readChan :: Chan a -> IO a
     -- blocks until a value is available
-    """  #38 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: chan._queue.get())  #39 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: chan._queue.get())  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readChan)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readChan)  #35 (line in Coconut source)
 
 
-def _contents(chan: Chan) -> T.Iterator[T.Any]:  #42 (line in Coconut source)
-    while True:  #43 (line in Coconut source)
-        yield chan._queue.get()  #44 (line in Coconut source)
+def _contents(chan: Chan) -> T.Iterator[T.Any]:  #43 (line in Coconut source)
+    while True:  #44 (line in Coconut source)
+        yield chan._queue.get()  #45 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contents)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contents)  #43 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def getChanContents(chan: Chan) -> IO:  #47 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #48 (line in Coconut source)
+
+@_coconut_tco  #48 (line in Coconut source)
+def getChanContents(chan: Chan[_coconut_typevar_A_3]) -> IO[T.Iterator[_coconut_typevar_A_3]]:  #48 (line in Coconut source)
     """
     getChanContents :: Chan a -> IO [a]
     -- a lazy (infinite) iterator over the values written to the channel
-    """  #51 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _contents(chan))  #52 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _contents(chan))  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getChanContents)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getChanContents)  #48 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def writeList2Chan(chan: Chan, xs: _coconut.typing.Iterable[T.Any]) -> IO:  #55 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #56 (line in Coconut source)
+
+@_coconut_tco  #56 (line in Coconut source)
+def writeList2Chan(chan: Chan[_coconut_typevar_A_4], xs: _coconut.typing.Iterable[_coconut_typevar_A_4]) -> IO[Unit]:  #56 (line in Coconut source)
     """
     writeList2Chan :: Chan a -> [a] -> IO ()
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: [chan._queue.put(x) for x in xs] and ())  #59 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: ident((), side_effect=lambda _: (consume)((map)(chan._queue.put, xs))))  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeList2Chan)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeList2Chan)  #56 (line in Coconut source)
 
 
-__all__ = ["Chan", "newChan", "writeChan", "readChan", "getChanContents", "writeList2Chan"]  #62 (line in Coconut source)
+__all__ = ["Chan", "newChan", "writeChan", "readChan", "getChanContents", "writeList2Chan"]  #63 (line in Coconut source)

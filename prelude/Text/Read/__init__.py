@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9ae62929
+# __coconut_hash__ = 0x9016c071
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Text/Read/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -102,6 +102,7 @@ from prelude.base.read import reads  # NOQA (re-exported)  #13 (line in Coconut 
 from prelude.base.read import readParen  # NOQA (re-exported)  #13 (line in Coconut source)
 from prelude.base.read import readList  # NOQA (re-exported)  #13 (line in Coconut source)
 from prelude.base.read import read  # NOQA (re-exported)  #13 (line in Coconut source)
+from prelude.base.types import Unit  #23 (line in Coconut source)
 from prelude.base.types import Maybe  #23 (line in Coconut source)
 from prelude.base.types import Just  #23 (line in Coconut source)
 from prelude.base.types import nothing  #23 (line in Coconut source)
@@ -254,7 +255,7 @@ lexP: ReadPrec = lift(_L.lex)  #85 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #85 (line in Coconut source)
 
 
-def expectP(lexeme: Lexeme) -> ReadPrec:  #88 (line in Coconut source)
+def expectP(lexeme: Lexeme) -> ReadPrec[Unit]:  #88 (line in Coconut source)
     """
     expectP :: Lexeme -> ReadPrec ()
     -- succeeds (consuming it) if the next token is lexeme
@@ -265,8 +266,10 @@ def expectP(lexeme: Lexeme) -> ReadPrec:  #88 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(expectP)  #88 (line in Coconut source)
 
 
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #96 (line in Coconut source)
+
 @_coconut_tco  #96 (line in Coconut source)
-def paren(p: ReadPrec) -> ReadPrec:  #96 (line in Coconut source)
+def paren(p: ReadPrec[_coconut_typevar_A_0]) -> ReadPrec[_coconut_typevar_A_0]:  #96 (line in Coconut source)
     """
     paren :: ReadPrec a -> ReadPrec a
     -- p, at precedence 0, inside one pair of parentheses
@@ -277,7 +280,9 @@ def paren(p: ReadPrec) -> ReadPrec:  #96 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(paren)  #96 (line in Coconut source)
 
 
-def parens(p: ReadPrec) -> ReadPrec:  #104 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #104 (line in Coconut source)
+
+def parens(p: ReadPrec[_coconut_typevar_A_1]) -> ReadPrec[_coconut_typevar_A_1]:  #104 (line in Coconut source)
     """
     parens :: ReadPrec a -> ReadPrec a
     -- p, in any number of parentheses (at precedence 0 inside them)

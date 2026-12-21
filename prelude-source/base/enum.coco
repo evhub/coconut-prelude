@@ -5,6 +5,8 @@ The Enum and Bounded type classes.
 import typing as T
 from fractions import Fraction as _Fraction
 
+from prelude.base.instances import defines, method
+
 
 class Enum(T.Protocol):
     """
@@ -67,7 +69,7 @@ case def minBound:
     --  the type of x; overridden by the __minBound__ static method
     """
     type(x: T.Any) -> T.Any
-    case(x if x `hasattr` "__minBound__") = x.__minBound__()
+    case(x if x `defines` "__minBound__") = method(x, "__minBound__")()
     case(x if _is_subtype(x, bool)) = False
     case(x if _is_subtype(x, int)) = INT_MIN_BOUND
     case(x if _is_subtype(x, str)) = "\x00"
@@ -84,7 +86,7 @@ case def maxBound:
     --  the type of x; overridden by the __maxBound__ static method
     """
     type(x: T.Any) -> T.Any
-    case(x if x `hasattr` "__maxBound__") = x.__maxBound__()
+    case(x if x `defines` "__maxBound__") = method(x, "__maxBound__")()
     case(x if _is_subtype(x, bool)) = True
     case(x if _is_subtype(x, int)) = INT_MAX_BOUND
     case(x if _is_subtype(x, str)) = "\U0010ffff"
@@ -103,7 +105,7 @@ case def fromEnum:
     -- overridden by the __fromEnum__ method
     """
     type(x: T.Any) -> int
-    case(x if x `hasattr` "__fromEnum__") = x.__fromEnum__()
+    case(x if x `defines` "__fromEnum__") = method(x, "__fromEnum__")()
     case(x `isinstance` str) = ord(x)
     case(x if x is None or x == ()) = 0
     case(x) = int(x)
@@ -117,7 +119,7 @@ case def toEnum:
     --  static method
     """
     type(n: int, typ: T.Any = ...) -> T.Any
-    case(n, typ=int if typ `hasattr` "__toEnum__") = typ.__toEnum__(n)
+    case(n, typ=int if typ `defines` "__toEnum__") = method(typ, "__toEnum__")(n)
     case(n, typ=int if _is_subtype(typ, bool) and n in (0, 1)) = bool(n)
     case(n, typ=int if _is_subtype(typ, str)) = chr(n)
     case(0, typ=int if _is_unit(typ)) = None
@@ -128,11 +130,11 @@ case def toEnum:
 
 def _is_enum(x: T.Any) -> bool =
     """Whether x (a value or a type) is an Enum through __toEnum__, as derived ones are."""
-    x `hasattr` "__toEnum__"
+    x `defines` "__toEnum__"
 
 
 def _is_bounded_enum(x: T.Any) -> bool =
-    _is_enum(x) and x `hasattr` "__minBound__"
+    _is_enum(x) and x `defines` "__minBound__"
 
 
 def _bounds(x: T.Any) -> (int; int)? =
@@ -154,7 +156,7 @@ case def succ[A]:
     succ :: Enum a => a -> a
     """
     type(x: A) -> A
-    case(x if x `hasattr` "__succ__") = x.__succ__()  # type: ignore
+    case(x if x `defines` "__succ__") = method(x, "__succ__")()  # type: ignore
     case(x `_is_number`) = x + 1  # type: ignore
     case(x if _bounds(x) is not None and fromEnum(x) >= _bounds(x)[1]):  # type: ignore
         raise ValueError("succ: bad argument " + repr(x))
@@ -166,7 +168,7 @@ case def pred[A]:
     pred :: Enum a => a -> a
     """
     type(x: A) -> A
-    case(x if x `hasattr` "__pred__") = x.__pred__()  # type: ignore
+    case(x if x `defines` "__pred__") = method(x, "__pred__")()  # type: ignore
     case(x `_is_number`) = x - 1  # type: ignore
     case(x if _bounds(x) is not None and fromEnum(x) <= _bounds(x)[0]):  # type: ignore
         raise ValueError("pred: bad argument " + repr(x))

@@ -8,25 +8,25 @@ Reader(f) is mostly useful for readability and for ask/local.
 
 import typing as T
 
-from prelude.base.classes import asTypeOf
+from prelude.base.classes import Monadic, asTypeOf
 from prelude.base.trampoline import Bind, drive
 from prelude.base.types import _Knot
 from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT, mapReaderT, withReaderT  # NOQA (re-exported, as mtl does)
 
 
-data Reader(action):
+data Reader[R, A](action: (R -> A) | Bind) from Monadic[A]:
     """
     newtype Reader r a = Reader {runReader :: r -> a}
     -- Reader(func) wraps a function from an environment to a result; run
     --  it with runReader(m, env)
     """
     @staticmethod
-    def __pure__(x: T.Any) -> Reader = Reader(_ => x)
+    def __pure__(x: T.Any) -> Reader[T.Any, T.Any] = Reader(_ => x)
 
-    def __fmap__(self, func: T.Any) -> Reader =
+    def __fmap__[B](self, func: A -> B) -> Reader[R, B] =
         self.__bind__(x => Reader(_ => func(x)))
 
-    def __bind__(self, func: T.Any) -> Reader =
+    def __bind__[B](self, func: A -> Reader[R, B]) -> Reader[R, B] =
         Reader(Bind(self, func))
 
     @staticmethod
@@ -59,14 +59,14 @@ def asReader(m: T.Any) -> Reader =
 def _run_step(func: T.Any, env: T.Any) -> (T.Any; T.Any) = (func(env), env)
 
 
-def reader(func: T.Any -> T.Any) -> Reader =
+def reader[R, A](func: R -> A) -> Reader[R, A] =
     """
     reader :: (r -> a) -> Reader r a
     """
     Reader(func)
 
 
-def runReader(m: Reader, env: T.Any) -> T.Any =
+def runReader[R, A](m: Reader[R, A], env: R) -> A =
     """
     runReader :: Reader r a -> r -> a
     """
@@ -74,17 +74,17 @@ def runReader(m: Reader, env: T.Any) -> T.Any =
 
 
 #: ask :: Reader r r
-ask: Reader = Reader(env => env)
+ask: Reader[T.Any, T.Any] = Reader(env => env)
 
 
-def asks(func: T.Any -> T.Any) -> Reader =
+def asks[R, A](func: R -> A) -> Reader[R, A] =
     """
     asks :: (r -> a) -> Reader r a
     """
     Reader(func)
 
 
-def local(func: T.Any -> T.Any, m: Reader) -> Reader =
+def local[R, A](func: R -> R, m: Reader[R, A]) -> Reader[R, A] =
     """
     local :: (r -> r) -> Reader r a -> Reader r a
     -- runs m in an environment modified by func

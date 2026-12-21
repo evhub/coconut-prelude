@@ -7,6 +7,7 @@ import sys as _sys
 import builtins as _builtins
 
 from prelude.base.classes import (
+    Monadic,
     asTypeOf,
     mappend,
     mempty,
@@ -16,10 +17,10 @@ from prelude.base.trampoline import Bind, drive
 from prelude.base.show import show
 from prelude.base.read import read
 from prelude.base.ioerror import _UserIOError
-from prelude.base.types import _Knot, FixIOException
+from prelude.base.types import Unit, _Knot, FixIOException
 
 
-data IO(io_func):
+data IO[A](io_func: (() -> A) | Bind) from Monadic[A]:
     """
     newtype IO a
     -- IO(func) is the IO action that, when run, calls func() and returns its
@@ -28,25 +29,25 @@ data IO(io_func):
     --  MonadFail, Semigroup, and Monoid, and runs in constant stack space
     """
     @staticmethod
-    def __pure__(x: T.Any) -> IO = IO(const(x))
+    def __pure__[B](x: B) -> IO[B] = IO(const(x))
 
     @staticmethod
-    def __fail__(msg: str) -> IO = ioError(userError(msg))
+    def __fail__(msg: str) -> IO[T.Any] = ioError(userError(msg))
 
-    def __fmap__(self, func: T.Any) -> IO =
+    def __fmap__[B](self, func: A -> B) -> IO[B] =
         self.__bind__(x => IO(() => func(x)))
 
-    def __bind__(self, func: T.Any) -> IO =
+    def __bind__[B](self, func: A -> IO[B]) -> IO[B] =
         IO(Bind(self, func))
 
     @staticmethod
-    def __mempty__() -> IO = IO(() => mempty)
+    def __mempty__() -> IO[T.Any] = IO(() => mempty)
 
-    def __mappend__(self, other: IO) -> IO =
+    def __mappend__[B](self, other: IO[B]) -> IO[A | B] =
         liftA2(mappend, self, other)
 
     @staticmethod
-    def __liftIO__(io: T.Any) -> IO = asIO(io)
+    def __liftIO__(io: T.Any) -> IO[T.Any] = asIO(io)
 
     @staticmethod
     def __mfix__(func: (() -> T.Any) -> T.Any) -> IO = fixIO(func)
@@ -54,10 +55,10 @@ data IO(io_func):
     def __repr__(self) -> str = "<IO>"
 
 
-_nullIO: IO = IO(() => None)
+_nullIO: IO[T.Any] = IO(() => None)
 
 
-def asIO(io: T.Any) -> IO =
+def asIO[A](io: IO[A]) -> IO[A] =
     """
     asIO :: IO a -> IO a
     -- asIO(x) is x `asTypeOf` IO(...), which resolves placeholders like
@@ -70,7 +71,7 @@ def _run_primitive(func: T.Any, state: T.Any) -> (T.Any; T.Any) =
     (func(), state)
 
 
-def unIO(io: IO) -> T.Any =
+def unIO[A](io: IO[A]) -> A =
     """
     unIO :: IO a -> a
     -- unIO is an impure function which performs the I/O contained in the
@@ -83,7 +84,7 @@ def unIO(io: IO) -> T.Any =
 unsafePerformIO = unIO
 
 
-def fixIO(func: (() -> T.Any) -> T.Any) -> IO =
+def fixIO[A](func: (() -> A) -> IO[A]) -> IO[A] =
     """
     fixIO :: (a -> IO a) -> IO a
     -- func receives a thunk for the action's own result, which raises
@@ -93,7 +94,7 @@ def fixIO(func: (() -> T.Any) -> T.Any) -> IO =
     IO(() => _Knot(FixIOException)).__bind__(knot => asIO(func(knot)).__fmap__(knot.tie))
 
 
-def runIO(func: (...) -> T.Any) -> (...) -> T.Any =
+def runIO[A, **P](func: (**P) -> IO[A]) -> (**P) -> A =
     """
     runIO is a decorator that makes a function that returns an IO action
     into one that runs it; e.g.
@@ -110,28 +111,28 @@ def runIO(func: (...) -> T.Any) -> (...) -> T.Any =
 # Output functions:
 
 
-def putStr(s: str) -> IO =
+def putStr(s: str) -> IO[Unit] =
     """
     putStr :: String -> IO ()
     """
     IO(() => _builtins.print(s, end="") ?? ())
 
 
-def putChar(c: str) -> IO =
+def putChar(c: str) -> IO[Unit] =
     """
     putChar :: Char -> IO ()
     """
     putStr(c)
 
 
-def putStrLn(s: str) -> IO =
+def putStrLn(s: str) -> IO[Unit] =
     """
     putStrLn :: String -> IO ()
     """
     IO(() => _builtins.print(s) ?? ())
 
 
-def \print(x: T.Any) -> IO =
+def \print(x: T.Any) -> IO[Unit] =
     """
     print :: Show a => a -> IO ()
     -- print(x) is an IO action that prints show(x) (see repr for Python syntax)
@@ -142,23 +143,23 @@ def \print(x: T.Any) -> IO =
 # Input functions:
 
 #: getChar :: IO Char
-getChar: IO = IO(() => _sys.stdin.read(1))
+getChar: IO[str] = IO(() => _sys.stdin.read(1))
 
 #: getLine :: IO String
-getLine: IO = IO(() => _builtins.input())
+getLine: IO[str] = IO(() => _builtins.input())
 
 #: getContents :: IO String
-getContents: IO = IO(() => _sys.stdin.read())
+getContents: IO[str] = IO(() => _sys.stdin.read())
 
 
-def interact(func: str -> str) -> IO =
+def interact(func: str -> str) -> IO[Unit] =
     """
     interact :: (String -> String) -> IO ()
     """
     IO(() => putStr(func(_sys.stdin.read())) |> unIO)
 
 
-def readIO(s: str) -> IO =
+def readIO(s: str) -> IO[T.Any] =
     """
     readIO :: Read a => String -> IO a
     """
@@ -166,7 +167,7 @@ def readIO(s: str) -> IO =
 
 
 #: readLn :: Read a => IO a
-readLn: IO = getLine.__bind__(readIO)
+readLn: IO[T.Any] = getLine.__bind__(readIO)
 
 
 # Files:
@@ -185,21 +186,21 @@ def _write_file(path: str, text: str, mode: str) -> T.Tuple[()]:
     return ()
 
 
-def readFile(path: FilePath) -> IO =
+def readFile(path: FilePath) -> IO[str] =
     """
     readFile :: FilePath -> IO String
     """
     IO(() => _read_file(path))
 
 
-def writeFile(path: FilePath, text: str) -> IO =
+def writeFile(path: FilePath, text: str) -> IO[Unit] =
     """
     writeFile :: FilePath -> String -> IO ()
     """
     IO(() => _write_file(path, text, "w"))
 
 
-def appendFile(path: FilePath, text: str) -> IO =
+def appendFile(path: FilePath, text: str) -> IO[Unit] =
     """
     appendFile :: FilePath -> String -> IO ()
     """
@@ -215,14 +216,14 @@ def _raise(err: BaseException) -> T.NoReturn:
     raise err
 
 
-def ioError(err: BaseException) -> IO =
+def ioError(err: BaseException) -> IO[T.Any] =
     """
     ioError :: IOError -> IO a
     """
     IO(() => _raise(err))
 
 
-def userError(msg: str) -> OSError =
+def userError(msg: str) -> BaseException =
     """
     userError :: String -> IOError
     -- an OSError (shown as in GHC, "user error (msg)")

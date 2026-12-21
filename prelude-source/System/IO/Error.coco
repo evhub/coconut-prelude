@@ -11,8 +11,8 @@ catch them as usual. show gives GHC's format, e.g.
 "config.ini: openFile: does not exist (No such file or directory)".
 """
 
-import typing as T
 
+from prelude.base.types import Either
 from prelude.base.io import IO, \IOError, ioError, userError  # NOQA (re-exported)
 from prelude.base.ioerror import (
     IOErrorType,
@@ -59,7 +59,7 @@ from prelude.base.ioerror import (
 from prelude.Control.Exception import catch, try_
 
 
-def catchIOError(action: T.Any, handler: BaseException -> T.Any) -> IO =
+def catchIOError[A](action: IO[A], handler: BaseException -> IO[A]) -> IO[A] =
     """
     catchIOError :: IO a -> (IOError -> IO a) -> IO a
     -- catches only IOErrors (OSErrors and EOFErrors)
@@ -67,14 +67,14 @@ def catchIOError(action: T.Any, handler: BaseException -> T.Any) -> IO =
     catch(action, def (e: OSError | EOFError) => handler(e))
 
 
-def tryIOError(action: T.Any) -> IO =
+def tryIOError[A](action: IO[A]) -> IO[Either[BaseException, A]] =
     """
     tryIOError :: IO a -> IO (Either IOError a)
     """
     try_(action, (OSError, EOFError))
 
 
-def modifyIOError(func: BaseException -> BaseException, action: T.Any) -> IO =
+def modifyIOError[A](func: BaseException -> BaseException, action: IO[A]) -> IO[A] =
     """
     modifyIOError :: (IOError -> IOError) -> IO a -> IO a
     -- re-raises any IOError from action, changed by func

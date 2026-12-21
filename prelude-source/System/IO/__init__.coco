@@ -35,7 +35,7 @@ from prelude.base.io import (
 )  # NOQA (re-exported)
 from prelude.base.show import show
 from prelude.base.ioerror import _eof_error
-from prelude.base.types import Maybe
+from prelude.base.types import Unit, Maybe
 from prelude.Control.Exception import bracket
 
 
@@ -89,28 +89,28 @@ case def _python_mode:
 # Opening and closing files:
 
 
-def openFile(path: str, mode: IOMode) -> IO =
+def openFile(path: str, mode: IOMode) -> IO[T.Any] =
     """
     openFile :: FilePath -> IOMode -> IO Handle
     """
     IO(() => open(path, _python_mode(mode)))
 
 
-def openBinaryFile(path: str, mode: IOMode) -> IO =
+def openBinaryFile(path: str, mode: IOMode) -> IO[T.Any] =
     """
     openBinaryFile :: FilePath -> IOMode -> IO Handle
     """
     IO(() => open(path, _python_mode(mode) + "b"))
 
 
-def hClose(handle: T.Any) -> IO =
+def hClose(handle: T.Any) -> IO[Unit] =
     """
     hClose :: Handle -> IO ()
     """
     IO(() => handle.close() or ())
 
 
-def withFile(path: str, mode: IOMode, func: T.Any -> T.Any) -> IO =
+def withFile[R](path: str, mode: IOMode, func: T.Any -> IO[R]) -> IO[R] =
     """
     withFile :: FilePath -> IOMode -> (Handle -> IO r) -> IO r
     -- the handle is closed when func's action finishes (or raises)
@@ -121,7 +121,7 @@ def withFile(path: str, mode: IOMode, func: T.Any -> T.Any) -> IO =
 # Reading:
 
 
-def hGetLine(handle: T.Any) -> IO =
+def hGetLine(handle: T.Any) -> IO[str] =
     """
     hGetLine :: Handle -> IO String
     """
@@ -135,7 +135,7 @@ def _get_line(handle: T.Any) -> str:
     return line.removesuffix("\n")
 
 
-def hGetContents(handle: T.Any) -> IO =
+def hGetContents(handle: T.Any) -> IO[str] =
     """
     hGetContents :: Handle -> IO String
     """
@@ -145,7 +145,7 @@ def hGetContents(handle: T.Any) -> IO =
 hGetContents_ = hGetContents
 
 
-def hGetChar(handle: T.Any) -> IO =
+def hGetChar(handle: T.Any) -> IO[str] =
     """
     hGetChar :: Handle -> IO Char
     """
@@ -159,7 +159,7 @@ def _get_char(handle: T.Any) -> str:
     return c
 
 
-def hIsEOF(handle: T.Any) -> IO =
+def hIsEOF(handle: T.Any) -> IO[bool] =
     """
     hIsEOF :: Handle -> IO Bool
     """
@@ -176,7 +176,7 @@ def _is_eof(handle: T.Any) -> bool:
 
 
 #: isEOF :: IO Bool
-isEOF: IO = IO(() => _is_eof(_sys.stdin))
+isEOF: IO[bool] = IO(() => _is_eof(_sys.stdin))
 
 
 readFile_ = readFile
@@ -185,42 +185,42 @@ readFile_ = readFile
 # Writing:
 
 
-def hPutStr(handle: T.Any, s: str) -> IO =
+def hPutStr(handle: T.Any, s: str) -> IO[Unit] =
     """
     hPutStr :: Handle -> String -> IO ()
     """
     IO(() => handle.write(s) and ())
 
 
-def hPutStrLn(handle: T.Any, s: str) -> IO =
+def hPutStrLn(handle: T.Any, s: str) -> IO[Unit] =
     """
     hPutStrLn :: Handle -> String -> IO ()
     """
     hPutStr(handle, s + "\n")
 
 
-def hPutChar(handle: T.Any, c: str) -> IO =
+def hPutChar(handle: T.Any, c: str) -> IO[Unit] =
     """
     hPutChar :: Handle -> Char -> IO ()
     """
     hPutStr(handle, c)
 
 
-def hPrint(handle: T.Any, x: T.Any) -> IO =
+def hPrint(handle: T.Any, x: T.Any) -> IO[Unit] =
     """
     hPrint :: Show a => Handle -> a -> IO ()
     """
     hPutStrLn(handle, show(x))
 
 
-def hFlush(handle: T.Any) -> IO =
+def hFlush(handle: T.Any) -> IO[Unit] =
     """
     hFlush :: Handle -> IO ()
     """
     IO(() => handle.flush() or ())
 
 
-def hSetBuffering(handle: T.Any, mode: BufferMode) -> IO =
+def hSetBuffering(handle: T.Any, mode: BufferMode) -> IO[Unit] =
     """
     hSetBuffering :: Handle -> BufferMode -> IO ()
     -- only line buffering can be changed on text handles in Python; other
@@ -245,7 +245,7 @@ def _get_echo(handle: T.Any) -> bool =
         attrs = _termios_attrs(handle)
 
 
-def hGetEcho(handle: T.Any) -> IO =
+def hGetEcho(handle: T.Any) -> IO[bool] =
     """
     hGetEcho :: Handle -> IO Bool
     -- whether the terminal echoes input (True for handles that aren't terminals)
@@ -261,7 +261,7 @@ def _set_echo(handle: T.Any, echo: bool) -> T.Tuple[()]:
     return ()
 
 
-def hSetEcho(handle: T.Any, echo: bool) -> IO =
+def hSetEcho(handle: T.Any, echo: bool) -> IO[Unit] =
     """
     hSetEcho :: Handle -> Bool -> IO ()
     -- turns terminal echo on or off (does nothing for handles that aren't

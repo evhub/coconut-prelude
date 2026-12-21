@@ -5,13 +5,13 @@ transformers package).
 
 import typing as T
 
-from prelude.base.classes import \fmap, pure, ap, bind, empty, alt, asTypeOf
+from prelude.base.classes import \fmap, Monadic, pure, ap, bind, empty, alt, asTypeOf
 from prelude.base.foldable import toList, traverse
 from prelude.base.newtype import Wrapper
 from prelude.Control.Applicative.Backwards import Backwards, forwards
 
 
-data Reverse(getReverse) from Wrapper:
+data Reverse(getReverse) from Wrapper, Monadic[T.Any]:
     """
     newtype Reverse f a = Reverse {getReverse :: f a}
     -- the same Functor, Applicative, Monad, and Alternative as f, but

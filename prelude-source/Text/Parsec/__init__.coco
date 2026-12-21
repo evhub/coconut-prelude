@@ -30,8 +30,8 @@ a parser until it runs:
 
 import typing as T
 
-from prelude.base.classes import asTypeOf
-from prelude.base.types import Just, nothing, Left, Right, Either
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.types import Maybe, Unit, Just, nothing, Left, Right, Either
 from prelude.base.show import show
 from prelude.base.io import IO, putStrLn
 from prelude.Data.Char import isSpace, isUpper, isLower, isAlphaNum, isAlpha, isDigit, isHexDigit, isOctDigit
@@ -187,7 +187,7 @@ union _Reply:
 data _Ctx(inp: str, name: str)
 
 
-union Parsec:
+union Parsec[A] from Monadic[A]:
     """
     data Parsec s u a
     -- a parser of strs with user state; a Functor, Applicative, Monad,
@@ -213,16 +213,16 @@ union Parsec:
         @staticmethod
         def __empty__() -> Parsec = parserZero
 
-        def __fmap__(self, func: T.Any -> T.Any) -> Parsec =
+        def __fmap__[B](self, func: A -> B) -> Parsec[B] =
             _Bind(self, func ..> _Pure)
 
         def __ap__(self, other: T.Any) -> Parsec =
             _Bind(self, f => asParsec(other).__fmap__(f))
 
-        def __bind__(self, func: T.Any -> T.Any) -> Parsec =
+        def __bind__[B](self, func: A -> Parsec[B]) -> Parsec[B] =
             _Bind(self, func)
 
-        def __alt__(self, other: T.Any) -> Parsec =
+        def __alt__[B](self, other: Parsec[B]) -> Parsec[A | B] =
             _Alt(self, asParsec(other))
 
         def __many__(self) -> Parsec = many(self)
@@ -239,10 +239,10 @@ GenParser = Parsec
 
 #: parserZero :: Parsec s u a
 #: -- always fails, without consuming input or saying why (empty, mzero)
-parserZero: Parsec = _Prim((ctx, idx, user) => _Error(_unknown(idx), False))
+parserZero: Parsec[T.Any] = _Prim((ctx, idx, user) => _Error(_unknown(idx), False))
 
 
-def asParsec(p: T.Any) -> Parsec =
+def asParsec[A](p: Parsec[A]) -> Parsec[A] =
     """
     asParsec :: Parsec s u a -> Parsec s u a
     -- resolves placeholders like pure(x) and empty to Parsec
@@ -250,7 +250,7 @@ def asParsec(p: T.Any) -> Parsec =
     p `asTypeOf` parserZero
 
 
-def lazy(thunk: () -> T.Any) -> Parsec =
+def lazy[A](thunk: () -> Parsec[A]) -> Parsec[A] =
     """
     lazy :: (() -> Parsec s u a) -> Parsec s u a
     -- the parser thunk() returns, built only when it runs (for recursive
@@ -376,7 +376,7 @@ def _unroll(items: T.Tuple[T.Any, ...]) -> T.List[T.Any] =
 # Running parsers:
 
 
-def runParser(p: T.Any, state: T.Any, name: str, inp: str) -> Either:
+def runParser[A](p: Parsec[A], state: T.Any, name: str, inp: str) -> Either[ParseError, A]:
     """
     runParser :: Parsec s u a -> u -> SourceName -> s -> Either ParseError a
     """
@@ -391,14 +391,14 @@ def runParser(p: T.Any, state: T.Any, name: str, inp: str) -> Either:
 runP = runParser
 
 
-def parse(p: T.Any, name: str, inp: str) -> Either =
+def parse[A](p: Parsec[A], name: str, inp: str) -> Either[ParseError, A] =
     """
     parse :: Parsec s () a -> SourceName -> s -> Either ParseError a
     """
     runParser(p, (), name, inp)
 
 
-def parseTest(p: T.Any, inp: str) -> IO:
+def parseTest(p: Parsec[T.Any], inp: str) -> IO[Unit]:
     """
     parseTest :: Show a => Parsec s () a -> s -> IO ()
     -- prints the result, or the error
@@ -424,7 +424,7 @@ def _show_char(c: str) -> str =
     "'" + show(c)[1:-1] + "'"
 
 
-def satisfy(pred: str -> bool) -> Parsec =
+def satisfy(pred: str -> bool) -> Parsec[str] =
     """
     satisfy :: (Char -> Bool) -> Parsec s u Char
     """
@@ -438,7 +438,7 @@ def _satisfy(pred: str -> bool, ctx: _Ctx, idx: int, user: T.Any) -> _Reply = (
 )
 
 
-def string(s: str) -> Parsec =
+def string(s: str) -> Parsec[str] =
     """
     string :: String -> Parsec s u String
     -- consumes input if it matches a nonempty prefix of s, even if it then
@@ -469,14 +469,14 @@ def string_(s: str) -> Parsec =
 
 #: eof :: Parsec s u ()
 #: -- succeeds only at the end of the input
-eof: Parsec = _Prim((ctx, idx, user) => (
+eof: Parsec[Unit] = _Prim((ctx, idx, user) => (
     _Ok((), idx, user, _unknown(idx))
     if idx >= len(ctx.inp)
     else _Error(_Err(idx, (UnExpect(_show_char(ctx.inp[idx])), Expect("end of input"))), False)
 ))
 
 
-def unexpected(msg: str) -> Parsec =
+def unexpected(msg: str) -> Parsec[T.Any] =
     """
     unexpected :: String -> Parsec s u a
     -- fails (without consuming input) with "unexpected msg"
@@ -484,7 +484,7 @@ def unexpected(msg: str) -> Parsec =
     _Prim((ctx, idx, user) => _Error(_Err(idx, (UnExpect(msg),)), False))
 
 
-def parserFail(msg: str) -> Parsec =
+def parserFail(msg: str) -> Parsec[T.Any] =
     """
     parserFail :: String -> Parsec s u a
     -- fails (without consuming input) with the message msg (also fail)
@@ -492,7 +492,7 @@ def parserFail(msg: str) -> Parsec =
     _Prim((ctx, idx, user) => _Error(_Err(idx, (Msg(msg),)), False))
 
 
-def try_(p: T.Any) -> Parsec =
+def try_[A](p: Parsec[A]) -> Parsec[A] =
     """
     try :: Parsec s u a -> Parsec s u a
     -- p, but if p fails after consuming input, as if it hadn't consumed any
@@ -500,7 +500,7 @@ def try_(p: T.Any) -> Parsec =
     _Try(asParsec(p))
 
 
-def lookAhead(p: T.Any) -> Parsec =
+def lookAhead[A](p: Parsec[A]) -> Parsec[A] =
     """
     lookAhead :: Parsec s u a -> Parsec s u a
     -- p's result, without consuming input (if p fails after consuming
@@ -509,7 +509,7 @@ def lookAhead(p: T.Any) -> Parsec =
     _LookAhead(asParsec(p))
 
 
-def label(p: T.Any, msg: str) -> Parsec =
+def label[A](p: Parsec[A], msg: str) -> Parsec[A] =
     """
     label :: Parsec s u a -> String -> Parsec s u a
     (<?>) :: Parsec s u a -> String -> Parsec s u a
@@ -518,7 +518,7 @@ def label(p: T.Any, msg: str) -> Parsec =
     labels(p, (msg,))
 
 
-def labels(p: T.Any, msgs: str$[]) -> Parsec =
+def labels[A](p: Parsec[A], msgs: str$[]) -> Parsec[A] =
     """
     labels :: Parsec s u a -> [String] -> Parsec s u a
     """
@@ -528,14 +528,14 @@ def labels(p: T.Any, msgs: str$[]) -> Parsec =
 operator <?>
 
 
-def (p) <?> (msg) -> Parsec =
+def (p: Parsec[T.Any]) <?> (msg: str) -> Parsec[T.Any] =
     """
     (<?>) :: Parsec s u a -> String -> Parsec s u a
     """
     label(p, msg)
 
 
-def many(p: T.Any) -> Parsec =
+def many[A](p: Parsec[A]) -> Parsec[T.List[A]] =
     """
     many :: Parsec s u a -> Parsec s u [a]
     -- p zero or more times (p must consume input when it succeeds)
@@ -543,7 +543,7 @@ def many(p: T.Any) -> Parsec =
     _Many(asParsec(p))
 
 
-def skipMany(p: T.Any) -> Parsec =
+def skipMany(p: Parsec[T.Any]) -> Parsec[Unit] =
     """
     skipMany :: Parsec s u a -> Parsec s u ()
     """
@@ -553,24 +553,26 @@ def skipMany(p: T.Any) -> Parsec =
 # State and position:
 
 #: getPosition :: Parsec s u SourcePos
-getPosition: Parsec = _Prim((ctx, idx, user) => _Ok(_position(ctx.name, ctx.inp, idx), idx, user, _unknown(idx)))
+getPosition: Parsec[SourcePos] = _Prim(
+    (ctx, idx, user) => _Ok(_position(ctx.name, ctx.inp, idx), idx, user, _unknown(idx))
+)
 
 #: getInput :: Parsec s u s
 #: -- the rest of the input
-getInput: Parsec = _Prim((ctx, idx, user) => _Ok(ctx.inp[idx:], idx, user, _unknown(idx)))
+getInput: Parsec[str] = _Prim((ctx, idx, user) => _Ok(ctx.inp[idx:], idx, user, _unknown(idx)))
 
 #: getState :: Parsec s u u
-getState: Parsec = _Prim((ctx, idx, user) => _Ok(user, idx, user, _unknown(idx)))
+getState: Parsec[T.Any] = _Prim((ctx, idx, user) => _Ok(user, idx, user, _unknown(idx)))
 
 
-def putState(state: T.Any) -> Parsec =
+def putState(state: T.Any) -> Parsec[Unit] =
     """
     putState :: u -> Parsec s u ()
     """
     _Prim((ctx, idx, user) => _Ok((), idx, state, _unknown(idx)))
 
 
-def modifyState(func: T.Any -> T.Any) -> Parsec =
+def modifyState[U](func: U -> U) -> Parsec[Unit] =
     """
     modifyState :: (u -> u) -> Parsec s u ()
     """
@@ -596,7 +598,7 @@ def _map(func: T.Any -> T.Any, p: T.Any) -> Parsec =
     asParsec(p).__fmap__(func)
 
 
-def _cons_onto(p: T.Any, rest: T.Any) -> Parsec =
+def _cons_onto(p: T.Any, rest: T.Any) -> Parsec[T.List[T.Any]] =
     # x <- p; xs <- rest; return (x : xs)
     asParsec(p).__bind__(x => _map(xs => [x] + xs, rest))
 
@@ -604,21 +606,21 @@ def _cons_onto(p: T.Any, rest: T.Any) -> Parsec =
 # Text.Parsec.Char:
 
 
-def char(c: str) -> Parsec =
+def char(c: str) -> Parsec[str] =
     """
     char :: Char -> Parsec s u Char
     """
     satisfy(=> _ == c) <?> show(c)
 
 
-def oneOf(cs: str) -> Parsec =
+def oneOf(cs: str) -> Parsec[str] =
     """
     oneOf :: [Char] -> Parsec s u Char
     """
     satisfy(=> _ in cs)
 
 
-def noneOf(cs: str) -> Parsec =
+def noneOf(cs: str) -> Parsec[str] =
     """
     noneOf :: [Char] -> Parsec s u Char
     """
@@ -626,105 +628,105 @@ def noneOf(cs: str) -> Parsec =
 
 
 #: anyChar :: Parsec s u Char
-anyChar: Parsec = satisfy(const(True))
+anyChar: Parsec[str] = satisfy(const(True))
 anyToken = anyChar
 
-space: Parsec = satisfy(isSpace) <?> "space"
-spaces: Parsec = skipMany(space) <?> "white space"
-newline: Parsec = char("\n") <?> "lf new-line"
-crlf: Parsec = (char("\r") `_then` char("\n")) <?> "crlf new-line"
-endOfLine: Parsec = (newline `_alt` crlf) <?> "new-line"
-tab: Parsec = char("\t") <?> "tab"
-upper: Parsec = satisfy(isUpper) <?> "uppercase letter"
-lower: Parsec = satisfy(isLower) <?> "lowercase letter"
-alphaNum: Parsec = satisfy(isAlphaNum) <?> "letter or digit"
-letter: Parsec = satisfy(isAlpha) <?> "letter"
-digit: Parsec = satisfy(isDigit) <?> "digit"
-hexDigit: Parsec = satisfy(isHexDigit) <?> "hexadecimal digit"
-octDigit: Parsec = satisfy(isOctDigit) <?> "octal digit"
+space: Parsec[str] = satisfy(isSpace) <?> "space"
+spaces: Parsec[Unit] = skipMany(space) <?> "white space"
+newline: Parsec[str] = char("\n") <?> "lf new-line"
+crlf: Parsec[str] = (char("\r") `_then` char("\n")) <?> "crlf new-line"
+endOfLine: Parsec[str] = (newline `_alt` crlf) <?> "new-line"
+tab: Parsec[str] = char("\t") <?> "tab"
+upper: Parsec[str] = satisfy(isUpper) <?> "uppercase letter"
+lower: Parsec[str] = satisfy(isLower) <?> "lowercase letter"
+alphaNum: Parsec[str] = satisfy(isAlphaNum) <?> "letter or digit"
+letter: Parsec[str] = satisfy(isAlpha) <?> "letter"
+digit: Parsec[str] = satisfy(isDigit) <?> "digit"
+hexDigit: Parsec[str] = satisfy(isHexDigit) <?> "hexadecimal digit"
+octDigit: Parsec[str] = satisfy(isOctDigit) <?> "octal digit"
 
 
 # Text.Parsec.Combinator:
 
 
-def choice(ps: T.Any$[]) -> Parsec =
+def choice[A](ps: Parsec[A]$[]) -> Parsec[A] =
     """
     choice :: [Parsec s u a] -> Parsec s u a
     """
     reduce((acc, p) => _alt(p, acc), reversed(list(ps)), parserZero)
 
 
-def option(x: T.Any, p: T.Any) -> Parsec =
+def option[A](x: A, p: Parsec[A]) -> Parsec[A] =
     """
     option :: a -> Parsec s u a -> Parsec s u a
     """
     _alt(p, _Pure(x))
 
 
-def optionMaybe(p: T.Any) -> Parsec =
+def optionMaybe[A](p: Parsec[A]) -> Parsec[Maybe[A]] =
     """
     optionMaybe :: Parsec s u a -> Parsec s u (Maybe a)
     """
     option(nothing, _map(Just, p))
 
 
-def optional(p: T.Any) -> Parsec =
+def optional(p: Parsec[T.Any]) -> Parsec[Unit] =
     """
     optional :: Parsec s u a -> Parsec s u ()
     """
     _alt(_then(p, _Pure(())), _Pure(()))
 
 
-def between(\open: T.Any, close: T.Any, p: T.Any) -> Parsec =
+def between[A](\open: Parsec[T.Any], close: Parsec[T.Any], p: Parsec[A]) -> Parsec[A] =
     """
     between :: Parsec s u open -> Parsec s u close -> Parsec s u a -> Parsec s u a
     """
     _then(\open, asParsec(p).__bind__(x => _then(close, _Pure(x))))
 
 
-def skipMany1(p: T.Any) -> Parsec =
+def skipMany1(p: Parsec[T.Any]) -> Parsec[Unit] =
     """
     skipMany1 :: Parsec s u a -> Parsec s u ()
     """
     _then(p, skipMany(p))
 
 
-def many1(p: T.Any) -> Parsec =
+def many1[A](p: Parsec[A]) -> Parsec[T.List[A]] =
     """
     many1 :: Parsec s u a -> Parsec s u [a]
     """
     _cons_onto(p, many(p))
 
 
-def sepBy1(p: T.Any, sep: T.Any) -> Parsec =
+def sepBy1[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
     """
     sepBy1 :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
     """
     _cons_onto(p, many(_then(sep, p)))
 
 
-def sepBy(p: T.Any, sep: T.Any) -> Parsec =
+def sepBy[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
     """
     sepBy :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
     """
     _alt(sepBy1(p, sep), _Pure([]))
 
 
-def endBy1(p: T.Any, sep: T.Any) -> Parsec =
+def endBy1[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
     """
     endBy1 :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
     """
     many1(asParsec(p).__bind__(x => _then(sep, _Pure(x))))
 
 
-def endBy(p: T.Any, sep: T.Any) -> Parsec =
+def endBy[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
     """
     endBy :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
     """
     many(asParsec(p).__bind__(x => _then(sep, _Pure(x))))
 
 
-def sepEndBy1(p: T.Any, sep: T.Any) -> Parsec =
+def sepEndBy1[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
     """
     sepEndBy1 :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
     -- separated by sep, optionally ending with it
@@ -732,14 +734,14 @@ def sepEndBy1(p: T.Any, sep: T.Any) -> Parsec =
     asParsec(p).__bind__(x => _alt(_then(sep, _map(xs => [x] + xs, lazy(() => sepEndBy(p, sep)))), _Pure([x])))
 
 
-def sepEndBy(p: T.Any, sep: T.Any) -> Parsec =
+def sepEndBy[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
     """
     sepEndBy :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
     """
     _alt(sepEndBy1(p, sep), _Pure([]))
 
 
-def \count(n: int, p: T.Any) -> Parsec =
+def \count[A](n: int, p: Parsec[A]) -> Parsec[T.List[A]] =
     """
     count :: Int -> Parsec s u a -> Parsec s u [a]
     -- p exactly n times
@@ -747,7 +749,7 @@ def \count(n: int, p: T.Any) -> Parsec =
     reduce((acc, _) => _cons_onto(p, acc), range(n), _Pure([])) if n > 0 else _Pure([])
 
 
-def chainl1(p: T.Any, op: T.Any) -> Parsec =
+def chainl1[A](p: Parsec[A], op: Parsec[(A, A) -> A]) -> Parsec[A] =
     """
     chainl1 :: Parsec s u a -> Parsec s u (a -> a -> a) -> Parsec s u a
     -- one or more p separated by op, combined left-associatively
@@ -759,14 +761,14 @@ def _chainl_rest(p: T.Any, op: T.Any, x: T.Any) -> Parsec =
     _alt(asParsec(op).__bind__(f => asParsec(p).__bind__(y => _chainl_rest(p, op, f(x, y)))), _Pure(x))
 
 
-def chainl(p: T.Any, op: T.Any, x: T.Any) -> Parsec =
+def chainl[A](p: Parsec[A], op: Parsec[(A, A) -> A], x: A) -> Parsec[A] =
     """
     chainl :: Parsec s u a -> Parsec s u (a -> a -> a) -> a -> Parsec s u a
     """
     option(x, chainl1(p, op))
 
 
-def chainr1(p: T.Any, op: T.Any) -> Parsec =
+def chainr1[A](p: Parsec[A], op: Parsec[(A, A) -> A]) -> Parsec[A] =
     """
     chainr1 :: Parsec s u a -> Parsec s u (a -> a -> a) -> Parsec s u a
     -- one or more p separated by op, combined right-associatively
@@ -776,14 +778,14 @@ def chainr1(p: T.Any, op: T.Any) -> Parsec =
     )
 
 
-def chainr(p: T.Any, op: T.Any, x: T.Any) -> Parsec =
+def chainr[A](p: Parsec[A], op: Parsec[(A, A) -> A], x: A) -> Parsec[A] =
     """
     chainr :: Parsec s u a -> Parsec s u (a -> a -> a) -> a -> Parsec s u a
     """
     option(x, chainr1(p, op))
 
 
-def manyTill(p: T.Any, end: T.Any) -> Parsec =
+def manyTill[A](p: Parsec[A], end: Parsec[T.Any]) -> Parsec[T.List[A]] =
     """
     manyTill :: Parsec s u a -> Parsec s u end -> Parsec s u [a]
     -- p until end succeeds (end's result is dropped)
@@ -791,7 +793,7 @@ def manyTill(p: T.Any, end: T.Any) -> Parsec =
     _alt(_then(end, _Pure([])), _cons_onto(p, lazy(() => manyTill(p, end))))
 
 
-def notFollowedBy(p: T.Any) -> Parsec =
+def notFollowedBy(p: Parsec[T.Any]) -> Parsec[Unit] =
     """
     notFollowedBy :: Show a => Parsec s u a -> Parsec s u ()
     -- succeeds (without consuming input) only if p fails

@@ -2,6 +2,7 @@
 Control.Concurrent.STM.TSem: transactional semaphores.
 """
 
+from prelude.base.types import Unit
 from prelude.base.classes import seqM, bind, \fmap
 from prelude.base.io import IO
 from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, modifyTVar, check
@@ -15,21 +16,21 @@ data TSem(count: TVar):
     def __repr__(self) -> str = "<TSem>"
 
 
-def newTSem(n: int) -> STM =
+def newTSem(n: int) -> STM[TSem] =
     """
     newTSem :: Integer -> STM TSem
     """
     newTVar(n) |> fmap$(TSem)
 
 
-def newTSemIO(n: int) -> IO =
+def newTSemIO(n: int) -> IO[TSem] =
     """
     newTSemIO :: Integer -> IO TSem (not in the stm package)
     """
     IO(() => TSem(TVar(n)))
 
 
-def waitTSem(sem: TSem) -> STM =
+def waitTSem(sem: TSem) -> STM[Unit] =
     """
     waitTSem :: TSem -> STM ()
     -- takes a unit, retrying while there are none
@@ -37,7 +38,7 @@ def waitTSem(sem: TSem) -> STM =
     readTVar(sem.count) `bind` (n => check(n > 0) `seqM` writeTVar(sem.count, n - 1))
 
 
-def signalTSemN(n: int, sem: TSem) -> STM =
+def signalTSemN(n: int, sem: TSem) -> STM[Unit] =
     """
     signalTSemN :: Natural -> TSem -> STM ()
     -- returns n units
@@ -45,7 +46,7 @@ def signalTSemN(n: int, sem: TSem) -> STM =
     modifyTVar(sem.count, (.+n))
 
 
-def signalTSem(sem: TSem) -> STM =
+def signalTSem(sem: TSem) -> STM[Unit] =
     """
     signalTSem :: TSem -> STM ()
     -- returns a unit

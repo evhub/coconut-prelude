@@ -24,7 +24,7 @@ def _new() -> Unique:
 
 
 #: newUnique :: IO Unique
-newUnique: IO = IO(_new)
+newUnique: IO[Unique] = IO(_new)
 
 
 def hashUnique(u: Unique) -> int =

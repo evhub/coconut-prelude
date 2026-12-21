@@ -20,7 +20,7 @@ combinators:
 
 import typing as T
 
-from prelude.base.classes import asTypeOf, Polymorphic
+from prelude.base.classes import Monadic, asTypeOf, Polymorphic
 import prelude.Text.ParserCombinators.ReadP as _P
 from prelude.base.read import ReadS
 from prelude.Text.ParserCombinators.ReadP import ReadP, readP_to_S, readS_to_P
@@ -33,22 +33,22 @@ type Prec = int
 minPrec: Prec = 0
 
 
-data ReadPrec(run: Prec -> ReadP):
+data ReadPrec[A](run: Prec -> ReadP[A]) from Monadic[A]:
     """
     newtype ReadPrec a = P (Prec -> ReadP a)
     -- ReadPrec(run) wraps a function from the precedence of the context to
     --  the ReadP to parse with there
     """
     @staticmethod
-    def __pure__(x: T.Any) -> ReadPrec = \lift(ReadP.__pure__(x))
+    def __pure__[B](x: B) -> ReadPrec[B] = \lift(ReadP.__pure__(x))
 
-    def __fmap__(self, func: T.Any -> T.Any) -> ReadPrec =
+    def __fmap__[B](self, func: A -> B) -> ReadPrec[B] =
         ReadPrec(n => self.run(n).__fmap__(func))
 
     def __ap__(self, other: T.Any) -> ReadPrec =
-        self.__bind__(f => asReadPrec(other).__fmap__(f))
+        T.cast(ReadPrec[T.Any], self).__bind__(f => asReadPrec(other).__fmap__(f))
 
-    def __bind__(self, func: T.Any -> T.Any) -> ReadPrec =
+    def __bind__[B](self, func: A -> ReadPrec[B]) -> ReadPrec[B] =
         ReadPrec(n => self.run(n).__bind__(a => asReadPrec(func(a)).run(n)))
 
     @staticmethod
@@ -57,7 +57,7 @@ data ReadPrec(run: Prec -> ReadP):
     @staticmethod
     def __empty__() -> ReadPrec = pfail
 
-    def __alt__(self, other: T.Any) -> ReadPrec = self `choice2` asReadPrec(other)
+    def __alt__[B](self, other: ReadPrec[B]) -> ReadPrec[A | B] = self `choice2` asReadPrec(other)
 
     def __many__(self) -> ReadPrec = ReadPrec(n => _P.many(self.run(n)))
 
@@ -80,7 +80,7 @@ case def asReadPrec:
         raise TypeError(f"expected a ReadPrec parser, got {p!r}")
 
 
-def \lift(p: ReadP) -> ReadPrec =
+def \lift[A](p: ReadP[A]) -> ReadPrec[A] =
     """
     lift :: ReadP a -> ReadPrec a
     -- p, at any precedence
@@ -88,7 +88,7 @@ def \lift(p: ReadP) -> ReadPrec =
     ReadPrec(_ => p)
 
 
-def prec(n: Prec, p: ReadPrec) -> ReadPrec =
+def prec[A](n: Prec, p: ReadPrec[A]) -> ReadPrec[A] =
     """
     prec :: Prec -> ReadPrec a -> ReadPrec a
     -- p at precedence n, if the context's precedence is at most n (and
@@ -97,7 +97,7 @@ def prec(n: Prec, p: ReadPrec) -> ReadPrec =
     ReadPrec(c => p.run(n) if c <= n else _P.pfail)
 
 
-def step(p: ReadPrec) -> ReadPrec =
+def step[A](p: ReadPrec[A]) -> ReadPrec[A] =
     """
     step :: ReadPrec a -> ReadPrec a
     -- p at one more than the context's precedence
@@ -105,7 +105,7 @@ def step(p: ReadPrec) -> ReadPrec =
     ReadPrec(c => p.run(c + 1))
 
 
-def reset(p: ReadPrec) -> ReadPrec =
+def reset[A](p: ReadPrec[A]) -> ReadPrec[A] =
     """
     reset :: ReadPrec a -> ReadPrec a
     -- p at minPrec, as inside parentheses
@@ -114,10 +114,10 @@ def reset(p: ReadPrec) -> ReadPrec =
 
 
 #: get :: ReadPrec Char
-get: ReadPrec = \lift(_P.get)
+get: ReadPrec[str] = \lift(_P.get)
 
 #: look :: ReadPrec String
-look: ReadPrec = \lift(_P.look)
+look: ReadPrec[str] = \lift(_P.look)
 
 #: pfail :: ReadPrec a
 pfail: ReadPrec = \lift(_P.pfail)
@@ -145,21 +145,21 @@ operator <++
 (<++) = leftChoice
 
 
-def choice(ps: ReadPrec$[]) -> ReadPrec =
+def choice[A](ps: ReadPrec[A]$[]) -> ReadPrec[A] =
     """
     choice :: [ReadPrec a] -> ReadPrec a
     """
     reduce(choice2, ps, pfail)
 
 
-def readPrec_to_P(p: ReadPrec, n: Prec) -> ReadP =
+def readPrec_to_P[A](p: ReadPrec[A], n: Prec) -> ReadP[A] =
     """
     readPrec_to_P :: ReadPrec a -> (Int -> ReadP a)
     """
     asReadPrec(p).run(n)
 
 
-def readP_to_Prec(func: Prec -> ReadP) -> ReadPrec =
+def readP_to_Prec[A](func: int -> ReadP[A]) -> ReadPrec[A] =
     """
     readP_to_Prec :: (Int -> ReadP a) -> ReadPrec a
     """

@@ -61,7 +61,7 @@ from prelude.Data.ByteString import (
     getContents,
     interact,
 )  # NOQA (re-exported)
-from prelude.base.types import Maybe, Just, nothing, maybe
+from prelude.base.types import Unit, Maybe, Just, nothing, maybe
 from prelude.base.io import IO
 
 
@@ -593,14 +593,14 @@ readInteger = readInt
 # Output:
 
 
-def putStrLn(bs: bytes) -> IO =
+def putStrLn(bs: bytes) -> IO[Unit] =
     """
     putStrLn :: ByteString -> IO ()
     """
     putStr(bs + b"\n")
 
 
-def hPutStrLn(handle: T.Any, bs: bytes) -> IO =
+def hPutStrLn(handle: T.Any, bs: bytes) -> IO[Unit] =
     """
     hPutStrLn :: Handle -> ByteString -> IO ()
     """

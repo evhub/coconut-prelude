@@ -1,0 +1,226 @@
+"""Tests for do notation with async functions (and among and Monadic)."""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing, Either, Left, Right, Unit
+from prelude.base.classes import Monadic, pure, guard, bind
+from prelude.base.do_notation import do, among
+from prelude.base.io import IO, unIO, runIO, readFile, writeFile
+from prelude.base.foldable import mapM_
+from prelude.Data.IORef import newIORef, readIORef, modifyIORef
+from prelude.Control.Monad.State import State, get, put, evalState, runState
+from prelude.Control.Monad.Reader import Reader, asks, runReader
+from prelude.Control.Monad.Writer import Writer, tell, runWriter
+from prelude.Control.Monad.STM import STM, TVar, newTVarIO, readTVar, writeTVar, readTVarIO, atomically, check
+from prelude.Control.Monad.Logic import Logic, choose, observeAll
+from prelude.Control.Monad.Trans.State import StateT, evalStateT
+from prelude.Control.Monad.State.Class import get as getM, put as putM
+from prelude.base.classes import \lift
+from prelude.Text.Parsec import Parsec, char, digit, many1, sepBy, parse
+from prelude.Test.QuickCheck import Gen, choose as chooseGen, vectorOf, generate
+from prelude.Data.List.NonEmpty import NonEmpty
+
+
+def half(n: int) -> Maybe[int] = Just(n // 2) if n % 2 == 0 else nothing
+
+
+@do
+async def halves(x: int, y: int = 4) -> Maybe[int]:
+    """Half of each, added."""
+    a = await half(x)
+    b = await half(y)
+    return Just(a + b)
+
+
+def test_do_maybe() -> None:
+    assert halves(2) == Just(3)
+    assert halves(2, y=8) == Just(5)
+    assert halves(1) == nothing
+    assert halves(2, 3) == nothing
+    assert halves.__name__ == "halves"
+    assert halves.__doc__ == "Half of each, added."
+
+
+@do
+async def quarter(n: int) -> Maybe[int] = half(await half(n))
+
+
+@do
+async def all_halves(ns: int[]) -> Maybe[T.List[int]] = Just([await half(n) for n in ns])
+
+
+@do
+async def piped(n: int) -> Maybe[int] = Just((half(n) |> await) + 1)
+
+
+def test_do_expressions() -> None:
+    assert [quarter(n) for n in (8, 6, 5)] == [Just(2), nothing, nothing]
+    assert all_halves([2, 4]) == Just([1, 2])
+    assert all_halves([2, 3]) == nothing
+    assert piped(4) == Just(3)
+
+
+@do
+async def checked_div(x: int, y: int) -> Either[str, int]:
+    if y == 0:
+        await Left("division by zero")
+    return Right(x // y)
+
+
+def test_do_either() -> None:
+    assert checked_div(6, 2) == Right(3)
+    assert checked_div(6, 0) == Left("division by zero")
+
+
+@do
+async def pythagorean(n: int) -> T.List[(int; int; int)]:
+    a = await among([*range(1, n)])
+    b = await among([*range(a, n)])
+    c = await among([*range(b, n)])
+    await guard(a**2 + b**2 == c**2)
+    return [(a, b, c)]
+
+
+@do
+async def logic_pair() -> Logic[(int; str)]:
+    n = await choose([1, 2])
+    s = await choose("ab")
+    return pure((n, s))
+
+
+@do
+async def grid() -> NonEmpty[int]:
+    x = await NonEmpty(1, [2])
+    y = await NonEmpty(10, [20])
+    return NonEmpty(x + y, [])
+
+
+def test_do_replays() -> None:
+    assert pythagorean(14) == [(3, 4, 5), (5, 12, 13), (6, 8, 10)]
+    assert observeAll(logic_pair()) == [(1, "a"), (1, "b"), (2, "a"), (2, "b")]
+    assert grid() == NonEmpty(11, [21, 12, 22])
+
+
+@do
+async def fresh_name(prefix: str) -> State[int, str]:
+    n = await get
+    await put(n + 1)
+    return State.__pure__(f"{prefix}{n}")
+
+
+@do
+async def names() -> State[int, (str; str)]:
+    return pure((await fresh_name("x"), await fresh_name("y")))
+
+
+@do
+async def greeting() -> Reader[T.Dict[str, str], str]:
+    name = await asks(.["name"])
+    return pure("hello " + name)
+
+
+@do
+async def logged(x: int) -> Writer[T.List[str], int]:
+    await tell([f"got {x}"])
+    await tell(["done"])
+    return pure(x + 1)
+
+
+def test_do_state_reader_writer() -> None:
+    assert runState(names(), 3) == (("x3", "y4"), 5)
+    assert evalState(names(), 0) == ("x0", "y1")
+    assert runReader(greeting(), {"name": "Ada"}) == "hello Ada"
+    assert runWriter(logged(1)) == (2, ["got 1", "done"])
+
+
+@do
+async def counter() -> StateT:
+    n = await getM
+    await putM(n + 1)
+    extra = await \lift(Just(10))
+    return pure(n + extra)
+
+
+def test_do_transformer() -> None:
+    assert evalStateT(counter(), 5) == Just(15)
+
+
+@runIO
+@do
+async def shout(path: str) -> IO[int]:
+    await writeFile(path, "some text")
+    text = await readFile(path)
+    ref = await newIORef(0)
+    await mapM_(_ => modifyIORef(ref, (.+1)), text)
+    return readIORef(ref)
+
+
+@do
+async def count_down(ref: T.Any, n: int) -> IO[Unit]:
+    while await readIORef(ref) < n:
+        await modifyIORef(ref, (.+1))
+    return pure(())
+
+
+def test_do_io(tmp_path: T.Any) -> None:
+    assert shout(str(tmp_path / "f")) == 9
+    ref = unIO(newIORef(0))
+    unIO(count_down(ref, 5000))
+    assert unIO(readIORef(ref)) == 5000
+
+
+@do
+async def transfer(src: TVar[int], dst: TVar[int], n: int) -> STM[Unit]:
+    balance = await readTVar(src)
+    await check(balance >= n)
+    await writeTVar(src, balance - n)
+    return writeTVar(dst, await readTVar(dst) + n)
+
+
+def test_do_stm() -> None:
+    a, b = unIO(newTVarIO(5)), unIO(newTVarIO(1))
+    unIO(atomically(transfer(a, b, 3)))
+    assert (unIO(readTVarIO(a)), unIO(readTVarIO(b))) == (2, 4)
+
+
+@do
+async def pair() -> Parsec[(int; T.List[str])]:
+    n = int("".join(await many1(digit)))
+    await char(":")
+    items = await sepBy(digit, char(","))
+    return pure((n, items))
+
+
+@do
+async def sized_list() -> Gen[T.List[int]]:
+    n = await chooseGen((1, 3))
+    return vectorOf(n, chooseGen((0, 9)))
+
+
+def test_do_parsers_and_generators() -> None:
+    assert parse(pair(), "", "12:3,4") == Right((12, ["3", "4"]))
+    assert parse(pair(), "", "12") `isinstance` Left
+    assert 1 <= len(unIO(generate(sized_list()))) <= 3
+
+
+data Box[A](value: A) from Monadic[A]:
+    def __fmap__[B](self, func: A -> B) -> Box[B] = Box(func(self.value))
+
+    def __bind__[B](self, func: A -> Box[B]) -> Box[B] = func(self.value)
+
+
+@do
+async def add_boxes(x: Box[int], y: Box[int]) -> Box[int] = Box(await x + await y)
+
+
+def test_do_own_monad() -> None:
+    assert add_boxes(Box(1), Box(2)) == Box(3)
+    assert Box(1) `bind` (x => Box(str(x))) == Box("1")
+
+
+add_all = do(async def (xs: Maybe[int][]) => Just(sum([await x for x in xs])))
+
+
+def test_do_lambda() -> None:
+    assert add_all([Just(1), Just(2)]) == Just(3)
+    assert add_all([Just(1), nothing]) == nothing

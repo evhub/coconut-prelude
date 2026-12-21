@@ -5,6 +5,7 @@ types with a __mzipWith__(self, func, other) method).
 
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.base.types import Maybe, Just, nothing
 from prelude.Data.Functor.Identity import Identity
 from prelude.base.classes import rebuild
@@ -15,7 +16,7 @@ case def mzipWith:
     mzipWith :: MonadZip m => (a -> b -> c) -> m a -> m b -> m c
     """
     type(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any
-    case(func, xs, ys if xs `hasattr` "__mzipWith__") = xs.__mzipWith__(func, ys)
+    case(func, xs, ys if xs `defines` "__mzipWith__") = method(xs, "__mzipWith__")(func, ys)
     case(func, Just(x), Just(y)) = Just(func(x, y))
     case(_, xs `isinstance` Maybe, _) = nothing
     case(func, Identity(x), Identity(y)) = Identity(func(x, y))

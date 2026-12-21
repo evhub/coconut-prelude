@@ -5,7 +5,7 @@ Control.Concurrent.STM.TQueue: unbounded transactional FIFO queues.
 import typing as T
 
 from prelude.base.classes import seqM, bind, \fmap
-from prelude.base.types import Just, nothing
+from prelude.base.types import Maybe, Unit, Just, nothing
 from prelude.base.io import IO
 from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, modifyTVar, retry
 
@@ -27,7 +27,7 @@ def _reversed(xs: _Cons) -> _Cons =
     reduce((acc, x) => (x, acc), _items(xs), ())
 
 
-data TQueue(front: TVar, back: TVar):
+data TQueue[A](front: TVar, back: TVar):
     """
     data TQueue a
     -- an unbounded FIFO queue: as in the stm package, a list to read from
@@ -37,13 +37,13 @@ data TQueue(front: TVar, back: TVar):
 
 
 #: newTQueue :: STM (TQueue a)
-newTQueue: STM = newTVar(()) `bind` (front => newTVar(()) |> fmap$(TQueue$(front)))
+newTQueue: STM[TQueue[T.Any]] = newTVar(()) `bind` (front => newTVar(()) |> fmap$(TQueue$(front)))
 
 #: newTQueueIO :: IO (TQueue a)
-newTQueueIO: IO = IO(() => TQueue(TVar(()), TVar(())))
+newTQueueIO: IO[TQueue[T.Any]] = IO(() => TQueue(TVar(()), TVar(())))
 
 
-def writeTQueue(q: TQueue, value: T.Any) -> STM =
+def writeTQueue[A](q: TQueue[A], value: A) -> STM[Unit] =
     """
     writeTQueue :: TQueue a -> a -> STM ()
     """
@@ -67,14 +67,14 @@ case def _pop:
     case(_, (), _, otherwise) = otherwise
 
 
-def tryReadTQueue(q: TQueue) -> STM =
+def tryReadTQueue[A](q: TQueue[A]) -> STM[Maybe[A]] =
     """
     tryReadTQueue :: TQueue a -> STM (Maybe a)
     """
     _front(q) `bind` _pop$(q, ?, Just, STM.__pure__(nothing))
 
 
-def readTQueue(q: TQueue) -> STM =
+def readTQueue[A](q: TQueue[A]) -> STM[A] =
     """
     readTQueue :: TQueue a -> STM a
     -- retries while q is empty
@@ -82,7 +82,7 @@ def readTQueue(q: TQueue) -> STM =
     _front(q) `bind` _pop$(q, ?, ident, retry)
 
 
-def flushTQueue(q: TQueue) -> STM =
+def flushTQueue[A](q: TQueue[A]) -> STM[T.List[A]] =
     """
     flushTQueue :: TQueue a -> STM [a]
     -- removes and returns everything in q
@@ -94,7 +94,7 @@ def flushTQueue(q: TQueue) -> STM =
     ))
 
 
-def peekTQueue(q: TQueue) -> STM =
+def peekTQueue[A](q: TQueue[A]) -> STM[A] =
     """
     peekTQueue :: TQueue a -> STM a
     -- retries while q is empty
@@ -102,14 +102,14 @@ def peekTQueue(q: TQueue) -> STM =
     _front(q) `bind` (front => STM.__pure__(front[0]) if front else retry)
 
 
-def tryPeekTQueue(q: TQueue) -> STM =
+def tryPeekTQueue[A](q: TQueue[A]) -> STM[Maybe[A]] =
     """
     tryPeekTQueue :: TQueue a -> STM (Maybe a)
     """
     _front(q) |> fmap$(front => Just(front[0]) if front else nothing)
 
 
-def unGetTQueue(q: TQueue, value: T.Any) -> STM =
+def unGetTQueue[A](q: TQueue[A], value: A) -> STM[Unit] =
     """
     unGetTQueue :: TQueue a -> a -> STM ()
     -- puts value back at the front of q
@@ -117,7 +117,7 @@ def unGetTQueue(q: TQueue, value: T.Any) -> STM =
     modifyTVar(q.front, xs => (value, xs))
 
 
-def isEmptyTQueue(q: TQueue) -> STM =
+def isEmptyTQueue(q: TQueue[T.Any]) -> STM[bool] =
     """
     isEmptyTQueue :: TQueue a -> STM Bool
     """

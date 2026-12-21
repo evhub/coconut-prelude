@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x20e459c6
+# __coconut_hash__ = 0x1cd848ec
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Cont.coco by the Coconut compiler; edit that file rather than this one.
@@ -92,6 +92,7 @@ else:  #9 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #9 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #9 (line in Coconut source)
 
+from prelude.base.classes import Monadic  #11 (line in Coconut source)
 from prelude.base.classes import pure  #11 (line in Coconut source)
 from prelude.base.classes import bind  #11 (line in Coconut source)
 from prelude.base.classes import liftIO  #11 (line in Coconut source)
@@ -100,7 +101,7 @@ from prelude.base.classes import Pure  #11 (line in Coconut source)
 from prelude.base.trampoline import Bind  #12 (line in Coconut source)
 
 
-class ContT(_coconut.collections.namedtuple("ContT", ('action',))):  #15 (line in Coconut source)
+class ContT(_coconut.collections.namedtuple("ContT", ('action',)), Monadic[T.Any]):  #15 (line in Coconut source)
     """
     newtype ContT r m a = ContT {runContT :: (a -> m r) -> m r}
     -- ContT(func) wraps a function that takes the rest of the computation

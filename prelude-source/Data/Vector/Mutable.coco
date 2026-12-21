@@ -16,15 +16,15 @@ an ST action (ST is IO here):
 import typing as T
 
 from prelude.base.io import IO, unIO
-from prelude.base.types import Just, nothing
+from prelude.base.types import Unit, Maybe, Just, nothing
 
 
-class MVector:
+class MVector[A]:
     """
     data MVector s a  -- a view of length elements of a list, from offset
     """
 
-    def __init__(self, items: T.List[T.Any], offset: int = 0, length: int = -1) -> None:
+    def __init__(self, items: T.List[A], offset: int = 0, length: int = -1) -> None:
         self._items = items  # NOQA (MVector is mutable by design)
         self._offset = offset  # NOQA (MVector is mutable by design)
         self._length = len(items) - offset if length < 0 else length  # NOQA (MVector is mutable by design)
@@ -54,7 +54,7 @@ def _elems(mv: MVector) -> T.List[T.Any] = mv._items[mv._offset : mv._offset + m
 # Construction:
 
 
-def new(n: int) -> IO =
+def new(n: int) -> IO[MVector[T.Any]] =
     """
     new :: PrimMonad m => Int -> m (MVector (PrimState m) a)
     -- (its elements are None until written)
@@ -65,21 +65,21 @@ def new(n: int) -> IO =
 unsafeNew = new
 
 
-def replicate(n: int, x: T.Any) -> IO =
+def replicate[A](n: int, x: A) -> IO[MVector[A]] =
     """
     replicate :: PrimMonad m => Int -> a -> m (MVector (PrimState m) a)
     """
     IO(() => MVector([x] * n))
 
 
-def generate(n: int, func: int -> T.Any) -> IO =
+def generate[A](n: int, func: int -> A) -> IO[MVector[A]] =
     """
     generate :: PrimMonad m => Int -> (Int -> a) -> m (MVector (PrimState m) a)
     """
     IO(() => MVector([func(i) for i in range(n)]))
 
 
-def thaw(v: T.Any$[]) -> IO =
+def thaw[A](v: A$[]) -> IO[MVector[A]] =
     """
     thaw :: PrimMonad m => Vector a -> m (MVector (PrimState m) a)
     -- a mutable copy of v
@@ -90,7 +90,7 @@ def thaw(v: T.Any$[]) -> IO =
 unsafeThaw = thaw
 
 
-def freeze(mv: MVector) -> IO =
+def freeze[A](mv: MVector[A]) -> IO[T.Tuple[A, ...]] =
     """
     freeze :: PrimMonad m => MVector (PrimState m) a -> m (Vector a)
     -- an immutable copy of mv
@@ -101,14 +101,14 @@ def freeze(mv: MVector) -> IO =
 unsafeFreeze = freeze
 
 
-def clone(mv: MVector) -> IO =
+def clone[A](mv: MVector[A]) -> IO[MVector[A]] =
     """
     clone :: PrimMonad m => MVector (PrimState m) a -> m (MVector (PrimState m) a)
     """
     IO(() => MVector(_elems(mv)))
 
 
-def grow(mv: MVector, by: int) -> IO =
+def grow[A](mv: MVector[A], by: int) -> IO[MVector[A]] =
     """
     grow :: PrimMonad m => MVector (PrimState m) a -> Int -> m (MVector (PrimState m) a)
     -- a copy of mv with by more (unwritten) elements at the end
@@ -154,35 +154,35 @@ def tail(mv: MVector) -> MVector = \slice(1, mv._length - 1, mv)
 # Elements:
 
 
-def read(mv: MVector, i: int) -> IO =
+def read[A](mv: MVector[A], i: int) -> IO[A] =
     """
     read :: PrimMonad m => MVector (PrimState m) a -> Int -> m a
     """
     IO(() => _get(mv, i))
 
 
-def readMaybe(mv: MVector, i: int) -> IO =
+def readMaybe[A](mv: MVector[A], i: int) -> IO[Maybe[A]] =
     """
     readMaybe :: PrimMonad m => MVector (PrimState m) a -> Int -> m (Maybe a)
     """
     IO(() => Just(_get(mv, i)) if 0 <= i < mv._length else nothing)
 
 
-def write(mv: MVector, i: int, x: T.Any) -> IO =
+def write[A](mv: MVector[A], i: int, x: A) -> IO[Unit] =
     """
     write :: PrimMonad m => MVector (PrimState m) a -> Int -> a -> m ()
     """
     IO(() => _put(mv, i, x) ?? ())
 
 
-def modify(mv: MVector, func: T.Any -> T.Any, i: int) -> IO =
+def modify[A](mv: MVector[A], func: A -> A, i: int) -> IO[Unit] =
     """
     modify :: PrimMonad m => MVector (PrimState m) a -> (a -> a) -> Int -> m ()
     """
     IO(() => _put(mv, i, func(_get(mv, i))) ?? ())
 
 
-def exchange(mv: MVector, i: int, x: T.Any) -> IO =
+def exchange[A](mv: MVector[A], i: int, x: A) -> IO[A] =
     """
     exchange :: PrimMonad m => MVector (PrimState m) a -> Int -> a -> m a
     -- writes x and returns the old element
@@ -190,7 +190,7 @@ def exchange(mv: MVector, i: int, x: T.Any) -> IO =
     IO(() => ident(_get(mv, i), side_effect=_ => _put(mv, i, x)))
 
 
-def swap(mv: MVector, i: int, j: int) -> IO =
+def swap(mv: MVector[T.Any], i: int, j: int) -> IO[Unit] =
     """
     swap :: PrimMonad m => MVector (PrimState m) a -> Int -> Int -> m ()
     """
@@ -204,7 +204,7 @@ def _swap(mv: MVector, i: int, j: int) -> T.Tuple[()]:
     return ()
 
 
-def \set(mv: MVector, x: T.Any) -> IO =
+def \set[A](mv: MVector[A], x: A) -> IO[Unit] =
     """
     set :: PrimMonad m => MVector (PrimState m) a -> a -> m ()
     -- every element set to x
@@ -217,7 +217,7 @@ def _fill(mv: MVector, xs: T.Any[]) -> T.Tuple[()]:
     return ()
 
 
-def copy(target: MVector, source: MVector) -> IO =
+def copy[A](target: MVector[A], source: MVector[A]) -> IO[Unit] =
     """
     copy :: PrimMonad m => MVector (PrimState m) a -> MVector (PrimState m) a -> m ()
     -- source's elements written into target (of the same length)
@@ -234,7 +234,7 @@ def _copy(target: MVector, source: MVector) -> T.Tuple[()]:
 move = copy
 
 
-def nextPermutation(mv: MVector) -> IO =
+def nextPermutation(mv: MVector[T.Any]) -> IO[bool] =
     """
     nextPermutation :: (PrimMonad m, Ord e) => MVector (PrimState m) e -> m Bool
     -- rearranges mv into the next permutation in lexicographic order, or
@@ -255,7 +255,7 @@ def _next_permutation(mv: MVector) -> bool:
     return True
 
 
-def mapM_(func: T.Any -> T.Any, mv: MVector) -> IO =
+def mapM_[A](func: A -> IO[T.Any], mv: MVector[A]) -> IO[Unit] =
     """
     mapM_ :: PrimMonad m => (a -> m b) -> MVector (PrimState m) a -> m ()
     -- (func's results are IO actions, run in order)
@@ -263,14 +263,14 @@ def mapM_(func: T.Any -> T.Any, mv: MVector) -> IO =
     IO(() => ident((), side_effect=_ => _elems(mv) |> map$(func ..> unIO) |> consume))
 
 
-def imapM_(func: (int, T.Any) -> T.Any, mv: MVector) -> IO =
+def imapM_[A](func: (int, A) -> IO[T.Any], mv: MVector[A]) -> IO[Unit] =
     """
     imapM_ :: PrimMonad m => (Int -> a -> m b) -> MVector (PrimState m) a -> m ()
     """
     IO(() => ident((), side_effect=_ => _elems(mv) |> enumerate |> starmap$(func ..> unIO) |> consume))
 
 
-def foldl(func: (T.Any, T.Any) -> T.Any, init: T.Any, mv: MVector) -> IO =
+def foldl[A, B](func: (B, A) -> B, init: B, mv: MVector[A]) -> IO[B] =
     """
     foldl :: PrimMonad m => (b -> a -> b) -> b -> MVector (PrimState m) a -> m b
     """
@@ -280,7 +280,7 @@ def foldl(func: (T.Any, T.Any) -> T.Any, init: T.Any, mv: MVector) -> IO =
 foldl_ = foldl
 
 
-def ifoldl(func: (T.Any, int, T.Any) -> T.Any, init: T.Any, mv: MVector) -> IO =
+def ifoldl[A, B](func: (B, int, A) -> B, init: B, mv: MVector[A]) -> IO[B] =
     """
     ifoldl :: PrimMonad m => (b -> Int -> a -> b) -> b -> MVector (PrimState m) a -> m b
     """

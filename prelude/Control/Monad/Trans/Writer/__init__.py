@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x56da04ee
+# __coconut_hash__ = 0x1eacb6d0
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/Writer/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -90,6 +90,7 @@ else:  #6 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
 
 from prelude.base.classes import fmap  #8 (line in Coconut source)
+from prelude.base.classes import Monadic  #8 (line in Coconut source)
 from prelude.base.classes import pure  #8 (line in Coconut source)
 from prelude.base.classes import bind  #8 (line in Coconut source)
 from prelude.base.classes import liftIO  #8 (line in Coconut source)
@@ -100,7 +101,7 @@ from prelude.base.classes import Pure  #8 (line in Coconut source)
 from prelude.base.trampoline import Bind  #9 (line in Coconut source)
 
 
-class WriterT(_coconut.collections.namedtuple("WriterT", ('action',))):  #12 (line in Coconut source)
+class WriterT(_coconut.collections.namedtuple("WriterT", ('action',)), Monadic[T.Any]):  #12 (line in Coconut source)
     """
     newtype WriterT w m a = WriterT {runWriterT :: m (a, w)}
     -- WriterT(m) wraps an inner monadic (result, output) pair; binds are

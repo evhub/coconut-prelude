@@ -23,8 +23,9 @@ import inspect as _inspect
 import threading as _threading
 import weakref as _weakref
 
+from prelude.base.instances import defines, method
 from prelude.util import unalias
-from prelude.base.types import ErrorCall, NonTermination, FixIOException, Left, Right, Just  # NOQA (re-exported)
+from prelude.base.types import Either, Maybe, Unit, ErrorCall, NonTermination, FixIOException, Left, Right, Just  # NOQA (re-exported)
 from prelude.base.io import IO, asIO, unIO, \IOError, ioError, userError  # NOQA (re-exported)
 from prelude.base.classes import \fmap, bind, seqM, pure
 from prelude.Data.Either import fromExpected
@@ -82,7 +83,7 @@ def displayException(exc: BaseException) -> str =
     displayException :: Exception e => e -> String
     -- a human-readable message (a __displayException__ method overrides it)
     """
-    exc.__displayException__() if exc `hasattr` "__displayException__" else str(exc) or type(exc).__name__  # type: ignore
+    method(exc, "__displayException__")() if exc `defines` "__displayException__" else str(exc) or type(exc).__name__  # type: ignore
 
 
 def _handled_type(handler: (...) -> T.Any) -> T.Any:
@@ -99,27 +100,30 @@ def _handled_type(handler: (...) -> T.Any) -> T.Any:
     return args if args and all(a `isinstance` type and a `issubclass` BaseException for a in args) else ann
 
 
-def throw(exc: BaseException) -> T.NoReturn:
+def throw(exc: BaseException) -> T.Any:
     """
     throw :: Exception e => e -> a
     """
     raise exc
 
 
-def throwIO(exc: BaseException) -> IO =
+def throwIO(exc: BaseException) -> IO[T.Any] =
     """
     throwIO :: Exception e => e -> IO a
     """
     IO(() => throw(exc))
 
 
-def evaluate(x: T.Any) -> IO =
+case def evaluate[A]:
     """
     evaluate :: a -> IO a
     -- since Python is strict, x is already evaluated; if x is a
     --  zero-argument function, evaluate calls it when the action is run
     """
-    IO(x if callable(x) else () => x)
+    type(x: () -> A) -> IO[A]
+    type(x: A) -> IO[A]
+    case(x `callable`) = IO(x)
+    case(x) = IO(() => x)
 
 
 def _attempt(action: T.Any) -> Expected:
@@ -135,7 +139,7 @@ def _attempt(action: T.Any) -> Expected:
         return Expected(error=err)  # type: ignore
 
 
-def catch(action: T.Any, handler: T.Any -> T.Any) -> IO =
+def catch[A, B](action: IO[A], handler: T.Any -> IO[B]) -> IO[A | B] =
     """
     catch :: Exception e => IO a -> (e -> IO a) -> IO a
     -- catches the exception type that handler's parameter is annotated with
@@ -144,7 +148,7 @@ def catch(action: T.Any, handler: T.Any -> T.Any) -> IO =
     IO(() => _attempt(action).handle(_handled_type(handler), handler ..> unIO).unwrap())
 
 
-data Handler(handler: T.Any -> T.Any):
+data Handler[A](handler: T.Any -> IO[A]):
     """
     data Handler a = forall e. Exception e => Handler (e -> IO a)
     -- the exception type comes from the annotation on handler's parameter,
@@ -152,7 +156,7 @@ data Handler(handler: T.Any -> T.Any):
     """
 
 
-def catches(action: T.Any, handlers: Handler$[]) -> IO =
+def catches[A, B](action: IO[A], handlers: Handler[B]$[]) -> IO[A | B] =
     """
     catches :: IO a -> [Handler a] -> IO a
     -- handles an exception with the first handler that catches its type
@@ -168,7 +172,7 @@ def _first_handler(handlers: T.Tuple[Handler, ...], exc: BaseException) -> T.Any
     return unIO(handler(exc))
 
 
-def handle(handler: T.Any -> T.Any, action: T.Any) -> IO =
+def handle[A, B](handler: T.Any -> IO[B], action: IO[A]) -> IO[A | B] =
     """
     handle :: Exception e => (e -> IO a) -> IO a -> IO a
     """
@@ -184,7 +188,7 @@ def _catch_just(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) ->
     return result.unwrap()
 
 
-def catchJust(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) -> IO =
+def catchJust[B, A](pred: T.Any -> Maybe[B], action: IO[A], handler: B -> IO[A]) -> IO[A] =
     """
     catchJust :: Exception e => (e -> Maybe b) -> IO a -> (b -> IO a) -> IO a
     -- pred sees every exception, AsyncExceptions included, and lets one
@@ -193,14 +197,14 @@ def catchJust(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) -> I
     IO(() => _catch_just(pred, action, handler))
 
 
-def handleJust(pred: T.Any -> T.Any, handler: T.Any -> T.Any, action: T.Any) -> IO =
+def handleJust[B, A](pred: T.Any -> Maybe[B], handler: B -> IO[A], action: IO[A]) -> IO[A] =
     """
     handleJust :: Exception e => (e -> Maybe b) -> (b -> IO a) -> IO a -> IO a
     """
     catchJust(pred, action, handler)
 
 
-def try_(action: T.Any, exc_type: T.Any = Exception) -> IO =
+def try_[A](action: IO[A], exc_type: T.Any = Exception) -> IO[Either[T.Any, A]] =
     """
     try :: Exception e => IO a -> IO (Either e a)
     -- catches exceptions of type exc_type (by default, any Exception); this
@@ -210,14 +214,14 @@ def try_(action: T.Any, exc_type: T.Any = Exception) -> IO =
     IO(() => _attempt(action).expect_error(exc_type) |> fromExpected)
 
 
-def tryJust(pred: T.Any -> T.Any, action: T.Any) -> IO =
+def tryJust[B, A](pred: T.Any -> Maybe[B], action: IO[A]) -> IO[Either[B, A]] =
     """
     tryJust :: Exception e => (e -> Maybe b) -> IO a -> IO (Either b a)
     """
     IO(() => _catch_just(e => fmap(Left, pred(e)), fmap(Right, action), x => IO(() => x)))
 
 
-def bracket(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> IO =
+def bracket[A, C](acquire: IO[A], release: A -> IO[T.Any], use: A -> IO[C]) -> IO[C] =
     """
     bracket :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
     -- e.g. bracket(openFile(path, ReadMode()), hClose, hGetContents); as in
@@ -232,14 +236,14 @@ def bracket(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> IO 
     ))
 
 
-def bracket_(before: T.Any, after: T.Any, action: T.Any) -> IO =
+def bracket_[C](before: IO[T.Any], after: IO[T.Any], action: IO[C]) -> IO[C] =
     """
     bracket_ :: IO a -> IO b -> IO c -> IO c
     """
     bracket(before, _ => after, _ => action)
 
 
-def bracketOnError(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> IO =
+def bracketOnError[A, C](acquire: IO[A], release: A -> IO[T.Any], use: A -> IO[C]) -> IO[C] =
     """
     bracketOnError :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
     -- like bracket, but only runs release if use raises an exception
@@ -247,14 +251,14 @@ def bracketOnError(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any)
     mask(restore => acquire `bind` (resource => onException(restore(use(resource)), release(resource))))
 
 
-def finally_(action: T.Any, finalizer: T.Any) -> IO =
+def finally_[A](action: IO[A], finalizer: IO[T.Any]) -> IO[A] =
     """
     finally :: IO a -> IO b -> IO a
     """
     mask(restore => onException(restore(action), finalizer) `bind` (result => finalizer `seqM` pure(result)))
 
 
-def onException(action: T.Any, handler: T.Any) -> IO:
+def onException[A](action: IO[A], handler: IO[T.Any]) -> IO[A]:
     """
     onException :: IO a -> IO b -> IO a
     -- runs handler and re-raises if action raises an exception
@@ -329,7 +333,7 @@ def _masking(state: MaskingState, body: (IO -> IO) -> T.Any) -> IO:
     return IO(run)
 
 
-def mask(body: (IO -> IO) -> T.Any) -> IO =
+def mask[A](body: (IO -> IO) -> IO[A]) -> IO[A] =
     """
     mask :: ((forall a. IO a -> IO a) -> IO b) -> IO b
     -- runs body with asynchronous exceptions deferred; body gets a restore
@@ -338,14 +342,14 @@ def mask(body: (IO -> IO) -> T.Any) -> IO =
     _masking(MaskedInterruptible(), body)
 
 
-def mask_(action: T.Any) -> IO =
+def mask_[A](action: IO[A]) -> IO[A] =
     """
     mask_ :: IO a -> IO a
     """
     mask(_ => action)
 
 
-def uninterruptibleMask(body: (IO -> IO) -> T.Any) -> IO =
+def uninterruptibleMask[A](body: (IO -> IO) -> IO[A]) -> IO[A] =
     """
     uninterruptibleMask :: ((forall a. IO a -> IO a) -> IO b) -> IO b
     -- the same as mask here, since no operation is interruptible, except
@@ -354,7 +358,7 @@ def uninterruptibleMask(body: (IO -> IO) -> T.Any) -> IO =
     _masking(MaskedUninterruptible(), body)
 
 
-def uninterruptibleMask_(action: T.Any) -> IO =
+def uninterruptibleMask_[A](action: IO[A]) -> IO[A] =
     """
     uninterruptibleMask_ :: IO a -> IO a
     """
@@ -362,7 +366,7 @@ def uninterruptibleMask_(action: T.Any) -> IO =
 
 
 #: getMaskingState :: IO MaskingState
-getMaskingState: IO = IO(() => _mask_states.get(_threading.get_ident(), Unmasked()))
+getMaskingState: IO[MaskingState] = IO(() => _mask_states.get(_threading.get_ident(), Unmasked()))
 
 
 def _interruptible_point() -> None:
@@ -388,7 +392,7 @@ def _wait_until(cond: _threading.Condition, ready: () -> bool) -> None:
         cond.wait(0.05)
 
 
-def interruptible(action: T.Any) -> IO =
+def interruptible[A](action: IO[A]) -> IO[A] =
     """
     interruptible :: IO a -> IO a
     -- runs action unmasked if the thread is masked interruptibly
@@ -441,7 +445,7 @@ def _run_thread(state: MaskingState, action: T.Any) -> None:
             _pending.pop(me, None)  # NOQA (exceptions waiting for a masked thread)
 
 
-def throwTo(thread: T.Any, exc: BaseException) -> IO =
+def throwTo(thread: T.Any, exc: BaseException) -> IO[Unit] =
     """
     throwTo :: Exception e => ThreadId -> e -> IO ()
     -- raises exc in thread (a Control.Concurrent ThreadId or a
@@ -453,7 +457,7 @@ def throwTo(thread: T.Any, exc: BaseException) -> IO =
     IO(() => _throw_to(thread.thread if thread `hasattr` "thread" else thread, exc) or ())
 
 
-def assert_(cond: bool, x: T.Any) -> T.Any:
+def assert_[A](cond: bool, x: A) -> A:
     """
     assert :: Bool -> a -> a
     """

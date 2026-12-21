@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3eee179c
+# __coconut_hash__ = 0xff387a4a
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/System/Environment.coco by the Coconut compiler; edit that file rather than this one.
@@ -92,25 +92,27 @@ import sys as _sys  #7 (line in Coconut source)
 
 from prelude.base.io import IO  #9 (line in Coconut source)
 from prelude.base.io import unIO  #9 (line in Coconut source)
+from prelude.base.types import Maybe  #10 (line in Coconut source)
+from prelude.base.types import Unit  #10 (line in Coconut source)
 from prelude.base.types import Just  #10 (line in Coconut source)
 from prelude.base.types import nothing  #10 (line in Coconut source)
 
 
 #: getArgs :: IO [String]
-getArgs: IO = IO(lambda: _sys.argv[1:])  #14 (line in Coconut source)
+getArgs: IO[_coconut.typing.Sequence[str]] = IO(lambda: _sys.argv[1:])  #14 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #14 (line in Coconut source)
 
 #: getProgName :: IO String
-getProgName: IO = IO(lambda: _os.path.basename(_sys.argv[0]) if _sys.argv else "")  #17 (line in Coconut source)
+getProgName: IO[str] = IO(lambda: _os.path.basename(_sys.argv[0]) if _sys.argv else "")  #17 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #17 (line in Coconut source)
 
 #: getEnvironment :: IO [(String, String)]
-getEnvironment: IO = IO(lambda: list(_os.environ.items()))  #20 (line in Coconut source)
+getEnvironment: IO[T.List[(_coconut.typing.Tuple[str, str])]] = IO(lambda: list(_os.environ.items()))  #20 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #20 (line in Coconut source)
 
 
 @_coconut_tco  #23 (line in Coconut source)
-def lookupEnv(name: str) -> IO:  #23 (line in Coconut source)
+def lookupEnv(name: str) -> IO[Maybe[str]]:  #23 (line in Coconut source)
     """
     lookupEnv :: String -> IO (Maybe String)
     """  #26 (line in Coconut source)
@@ -130,7 +132,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_env)  #30 (line in Coconut
 
 
 @_coconut_tco  #36 (line in Coconut source)
-def getEnv(name: str) -> IO:  #36 (line in Coconut source)
+def getEnv(name: str) -> IO[str]:  #36 (line in Coconut source)
     """
     getEnv :: String -> IO String
     -- raises an IOError if the variable isn't set
@@ -153,7 +155,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_env)  #44 (line in Coconut
 
 
 @_coconut_tco  #52 (line in Coconut source)
-def setEnv(name: str, value: str) -> IO:  #52 (line in Coconut source)
+def setEnv(name: str, value: str) -> IO[Unit]:  #52 (line in Coconut source)
     """
     setEnv :: String -> String -> IO ()
     -- as in Haskell, setting a variable to "" unsets it
@@ -165,7 +167,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(setEnv)  #52 (line in Coconut s
 
 
 @_coconut_tco  #60 (line in Coconut source)
-def unsetEnv(name: str) -> IO:  #60 (line in Coconut source)
+def unsetEnv(name: str) -> IO[Unit]:  #60 (line in Coconut source)
     """
     unsetEnv :: String -> IO ()
     """  #63 (line in Coconut source)
@@ -187,8 +189,10 @@ def _with_args(args: T.List[str], action: T.Any) -> T.Any:  #67 (line in Coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_args)  #67 (line in Coconut source)
 
 
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #76 (line in Coconut source)
+
 @_coconut_tco  #76 (line in Coconut source)
-def withArgs(args: T.List[str], action: T.Any) -> IO:  #76 (line in Coconut source)
+def withArgs(args: T.List[str], action: IO[_coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #76 (line in Coconut source)
     """
     withArgs :: [String] -> IO a -> IO a
     """  #79 (line in Coconut source)

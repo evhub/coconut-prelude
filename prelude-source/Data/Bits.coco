@@ -10,6 +10,7 @@ plain ints.
 
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.base.types import Maybe, Just, nothing
 from prelude.base.newtype import Newtype
 
@@ -19,7 +20,7 @@ INT_BITS: int = 64
 def _size(x: int, size: int?) -> int =
     (
         size if size is not None
-        else T.cast(T.Any, x).__bitSize__() if x `hasattr` "__bitSize__"
+        else method(T.cast(T.Any, x), "__bitSize__")() if x `defines` "__bitSize__"
         else INT_BITS
     )
 
@@ -100,7 +101,7 @@ def rotate(x: int, n: int, size: int | None = None) -> int =
 
 
 def _rebuild_int(x: int, result: int) -> int =
-    type(x)(result) if x `hasattr` "__bitSize__" else result
+    type(x)(result) if x `defines` "__bitSize__" else result
 
 
 def _signed(u: int, size: int) -> int =
@@ -169,7 +170,7 @@ def popCount(x: int) -> int =
     """
     (
         bin(int(x)).count("1") if x >= 0
-        else bin(int(x) & ((1 << _size(x, None)) - 1)).count("1") if x `hasattr` "__bitSize__"
+        else bin(int(x) & ((1 << _size(x, None)) - 1)).count("1") if x `defines` "__bitSize__"
         else -bin(-int(x)).count("1")
     )
 
@@ -226,7 +227,7 @@ def bitSizeMaybe(x: int) -> Maybe[int] =
     -- Just the size of a fixed-width integer; Nothing for a plain int,
     --  which is an Integer here
     """
-    Just(_size(x, None)) if x `hasattr` "__bitSize__" else nothing
+    Just(_size(x, None)) if x `defines` "__bitSize__" else nothing
 
 
 def bitSize(x: int, size: int? = None) -> int =
@@ -251,7 +252,7 @@ def toIntegralSized(tp: type, x: int) -> Maybe[int] =
     """
     from prelude.base.enum import minBound, maxBound
     (
-        Just(tp(x)) if not tp `hasattr` "__minBound__" or int(minBound(tp)) <= x <= int(maxBound(tp))
+        Just(tp(x)) if not tp `defines` "__minBound__" or int(minBound(tp)) <= x <= int(maxBound(tp))
         else nothing
     )
 

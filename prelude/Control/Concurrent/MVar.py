@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaa1c79f4
+# __coconut_hash__ = 0x613d5b9
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Control/Concurrent/MVar.coco by the Coconut compiler; edit that file rather than this one.
@@ -90,6 +90,8 @@ else:  #6 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
 import threading as _threading  #7 (line in Coconut source)
 
+from prelude.base.types import Maybe  #9 (line in Coconut source)
+from prelude.base.types import Unit  #9 (line in Coconut source)
 from prelude.base.types import Just  #9 (line in Coconut source)
 from prelude.base.types import nothing  #9 (line in Coconut source)
 from prelude.base.io import IO  #10 (line in Coconut source)
@@ -102,7 +104,8 @@ from prelude.Control.Exception import onException  #12 (line in Coconut source)
 from prelude.Control.Exception import _wait_until  #12 (line in Coconut source)
 
 
-class MVar():  #15 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #15 (line in Coconut source)
+class MVar(_coconut.typing.Generic[_coconut_typevar_A_0]):  #15 (line in Coconut source)
     """
     data MVar a
     -- takeMVar blocks while the MVar is empty, and putMVar while it's full
@@ -127,7 +130,7 @@ class MVar():  #15 (line in Coconut source)
             return Just(value) if not block else value  #36 (line in Coconut source)
 
 
-    def _put(self, value: T.Any, block: bool=True) -> T.Any:  #38 (line in Coconut source)
+    def _put(self, value: _coconut_typevar_A_0, block: bool=True) -> T.Any:  #38 (line in Coconut source)
         with self._cond:  #39 (line in Coconut source)
             if self._full and not block:  #40 (line in Coconut source)
                 return False  #41 (line in Coconut source)
@@ -162,8 +165,10 @@ def _new_full(x: T.Any) -> MVar:  #58 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new_full)  #58 (line in Coconut source)
 
 
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #64 (line in Coconut source)
+
 @_coconut_tco  #64 (line in Coconut source)
-def newMVar(x: T.Any) -> IO:  #64 (line in Coconut source)
+def newMVar(x: _coconut_typevar_A_1) -> IO[MVar[_coconut_typevar_A_1]]:  #64 (line in Coconut source)
     """
     newMVar :: a -> IO (MVar a)
     """  #67 (line in Coconut source)
@@ -174,12 +179,14 @@ def newMVar(x: T.Any) -> IO:  #64 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(newMVar)  #64 (line in Coconut source)
 
 
-newEmptyMVar: IO = IO(MVar)  #72 (line in Coconut source)
+newEmptyMVar: IO[MVar[T.Any]] = IO(MVar)  #72 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #72 (line in Coconut source)
 
 
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #75 (line in Coconut source)
+
 @_coconut_tco  #75 (line in Coconut source)
-def takeMVar(mvar: MVar) -> IO:  #75 (line in Coconut source)
+def takeMVar(mvar: MVar[_coconut_typevar_A_2]) -> IO[_coconut_typevar_A_2]:  #75 (line in Coconut source)
     """
     takeMVar :: MVar a -> IO a
     """  #78 (line in Coconut source)
@@ -189,8 +196,10 @@ def takeMVar(mvar: MVar) -> IO:  #75 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeMVar)  #75 (line in Coconut source)
 
 
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #82 (line in Coconut source)
+
 @_coconut_tco  #82 (line in Coconut source)
-def putMVar(mvar: MVar, x: T.Any) -> IO:  #82 (line in Coconut source)
+def putMVar(mvar: MVar[_coconut_typevar_A_3], x: _coconut_typevar_A_3) -> IO[Unit]:  #82 (line in Coconut source)
     """
     putMVar :: MVar a -> a -> IO ()
     """  #85 (line in Coconut source)
@@ -200,8 +209,10 @@ def putMVar(mvar: MVar, x: T.Any) -> IO:  #82 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(putMVar)  #82 (line in Coconut source)
 
 
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #89 (line in Coconut source)
+
 @_coconut_tco  #89 (line in Coconut source)
-def readMVar(mvar: MVar) -> IO:  #89 (line in Coconut source)
+def readMVar(mvar: MVar[_coconut_typevar_A_4]) -> IO[_coconut_typevar_A_4]:  #89 (line in Coconut source)
     """
     readMVar :: MVar a -> IO a
     """  #92 (line in Coconut source)
@@ -211,8 +222,10 @@ def readMVar(mvar: MVar) -> IO:  #89 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readMVar)  #89 (line in Coconut source)
 
 
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #96 (line in Coconut source)
+
 @_coconut_tco  #96 (line in Coconut source)
-def tryTakeMVar(mvar: MVar) -> IO:  #96 (line in Coconut source)
+def tryTakeMVar(mvar: MVar[_coconut_typevar_A_5]) -> IO[Maybe[_coconut_typevar_A_5]]:  #96 (line in Coconut source)
     """
     tryTakeMVar :: MVar a -> IO (Maybe a)
     """  #99 (line in Coconut source)
@@ -222,8 +235,10 @@ def tryTakeMVar(mvar: MVar) -> IO:  #96 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryTakeMVar)  #96 (line in Coconut source)
 
 
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #103 (line in Coconut source)
+
 @_coconut_tco  #103 (line in Coconut source)
-def tryPutMVar(mvar: MVar, x: T.Any) -> IO:  #103 (line in Coconut source)
+def tryPutMVar(mvar: MVar[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> IO[bool]:  #103 (line in Coconut source)
     """
     tryPutMVar :: MVar a -> a -> IO Bool
     """  #106 (line in Coconut source)
@@ -233,8 +248,10 @@ def tryPutMVar(mvar: MVar, x: T.Any) -> IO:  #103 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPutMVar)  #103 (line in Coconut source)
 
 
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #110 (line in Coconut source)
+
 @_coconut_tco  #110 (line in Coconut source)
-def tryReadMVar(mvar: MVar) -> IO:  #110 (line in Coconut source)
+def tryReadMVar(mvar: MVar[_coconut_typevar_A_7]) -> IO[Maybe[_coconut_typevar_A_7]]:  #110 (line in Coconut source)
     """
     tryReadMVar :: MVar a -> IO (Maybe a)
     """  #113 (line in Coconut source)
@@ -245,7 +262,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadMVar)  #110 (line in Coc
 
 
 @_coconut_tco  #117 (line in Coconut source)
-def isEmptyMVar(mvar: MVar) -> IO:  #117 (line in Coconut source)
+def isEmptyMVar(mvar: MVar[T.Any]) -> IO[bool]:  #117 (line in Coconut source)
     """
     isEmptyMVar :: MVar a -> IO Bool
     """  #120 (line in Coconut source)
@@ -259,8 +276,10 @@ def isEmptyMVar(mvar: MVar) -> IO:  #117 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyMVar)  #117 (line in Coconut source)
 
 
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #128 (line in Coconut source)
+
 @_coconut_tco  #128 (line in Coconut source)
-def swapMVar(mvar: MVar, new: T.Any) -> IO:  #128 (line in Coconut source)
+def swapMVar(mvar: MVar[_coconut_typevar_A_8], new: _coconut_typevar_A_8) -> IO[_coconut_typevar_A_8]:  #128 (line in Coconut source)
     """
     swapMVar :: MVar a -> a -> IO a
     """  #131 (line in Coconut source)
@@ -270,8 +289,11 @@ def swapMVar(mvar: MVar, new: T.Any) -> IO:  #128 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(swapMVar)  #128 (line in Coconut source)
 
 
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #135 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #135 (line in Coconut source)
+
 @_coconut_tco  #135 (line in Coconut source)
-def withMVar(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #135 (line in Coconut source)
+def withMVar(mvar: MVar[_coconut_typevar_A_9], func: _coconut.typing.Callable[[_coconut_typevar_A_9], IO[_coconut_typevar_B_0]]) -> IO[_coconut_typevar_B_0]:  #135 (line in Coconut source)
     """
     withMVar :: MVar a -> (a -> IO b) -> IO b
     -- runs func on the MVar's value, putting the value back afterwards
@@ -283,8 +305,11 @@ def withMVar(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO: 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withMVar)  #135 (line in Coconut source)
 
 
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #149 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #149 (line in Coconut source)
+
 @_coconut_tco  #149 (line in Coconut source)
-def withMVarMasked(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #149 (line in Coconut source)
+def withMVarMasked(mvar: MVar[_coconut_typevar_A_10], func: _coconut.typing.Callable[[_coconut_typevar_A_10], IO[_coconut_typevar_B_1]]) -> IO[_coconut_typevar_B_1]:  #149 (line in Coconut source)
     """
     withMVarMasked :: MVar a -> (a -> IO b) -> IO b
     -- like withMVar, but func runs masked too
@@ -295,8 +320,11 @@ def withMVarMasked(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withMVarMasked)  #149 (line in Coconut source)
 
 
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #162 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #162 (line in Coconut source)
+
 @_coconut_tco  #162 (line in Coconut source)
-def modifyMVar(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #162 (line in Coconut source)
+def modifyMVar(mvar: MVar[_coconut_typevar_A_11], func: _coconut.typing.Callable[[_coconut_typevar_A_11], IO[(_coconut.typing.Tuple[_coconut_typevar_A_11, _coconut_typevar_B_2])]]) -> IO[_coconut_typevar_B_2]:  #162 (line in Coconut source)
     """
     modifyMVar :: MVar a -> (a -> IO (a, b)) -> IO b
     -- exception-safe: restores the old value if func raises
@@ -349,8 +377,10 @@ def modifyMVar(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVar)  #162 (line in Coconut source)
 
 
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #175 (line in Coconut source)
+
 @_coconut_tco  #175 (line in Coconut source)
-def modifyMVar_(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #175 (line in Coconut source)
+def modifyMVar_(mvar: MVar[_coconut_typevar_A_12], func: _coconut.typing.Callable[[_coconut_typevar_A_12], IO[_coconut_typevar_A_12]]) -> IO[Unit]:  #175 (line in Coconut source)
     """
     modifyMVar_ :: MVar a -> (a -> IO a) -> IO ()
     """  #178 (line in Coconut source)
@@ -360,8 +390,11 @@ def modifyMVar_(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> I
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVar_)  #175 (line in Coconut source)
 
 
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #187 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #187 (line in Coconut source)
+
 @_coconut_tco  #187 (line in Coconut source)
-def modifyMVarMasked(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #187 (line in Coconut source)
+def modifyMVarMasked(mvar: MVar[_coconut_typevar_A_13], func: _coconut.typing.Callable[[_coconut_typevar_A_13], IO[(_coconut.typing.Tuple[_coconut_typevar_A_13, _coconut_typevar_B_3])]]) -> IO[_coconut_typevar_B_3]:  #187 (line in Coconut source)
     """
     modifyMVarMasked :: MVar a -> (a -> IO (a, b)) -> IO b
     -- like modifyMVar, but func runs masked too
@@ -412,8 +445,10 @@ def modifyMVarMasked(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any])
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVarMasked)  #187 (line in Coconut source)
 
 
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #200 (line in Coconut source)
+
 @_coconut_tco  #200 (line in Coconut source)
-def modifyMVarMasked_(mvar: MVar, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO:  #200 (line in Coconut source)
+def modifyMVarMasked_(mvar: MVar[_coconut_typevar_A_14], func: _coconut.typing.Callable[[_coconut_typevar_A_14], IO[_coconut_typevar_A_14]]) -> IO[Unit]:  #200 (line in Coconut source)
     """
     modifyMVarMasked_ :: MVar a -> (a -> IO a) -> IO ()
     """  #203 (line in Coconut source)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xadc5d0c
+# __coconut_hash__ = 0xcf109e76
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadPrec.coco by the Coconut compiler; edit that file rather than this one.
@@ -104,6 +104,7 @@ else:  #21 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #21 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #21 (line in Coconut source)
 
+from prelude.base.classes import Monadic  #23 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #23 (line in Coconut source)
 from prelude.base.classes import Polymorphic  #23 (line in Coconut source)
 import prelude.Text.ParserCombinators.ReadP as _P  #24 (line in Coconut source)
@@ -125,7 +126,23 @@ minPrec: Prec = 0  #33 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #33 (line in Coconut source)
 
 
-class ReadPrec(_coconut.typing.NamedTuple("ReadPrec", [("run", '_coconut.typing.Callable[[Prec], ReadP]')])):  #36 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #36 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #43 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #45 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #51 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #60 (line in Coconut source)
+if TYPE_CHECKING:  #36 (line in Coconut source)
+    class _coconut_data_fields_ReadPrec(_coconut.typing.Tuple['_coconut.typing.Callable[[Prec], ReadP[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
+        __match_args__ = ('run',)  #36 (line in Coconut source)
+        def __new__(cls, run: '_coconut.typing.Callable[[Prec], ReadP[_coconut_typevar_A_0]]'):  #36 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #36 (line in Coconut source)
+        @_coconut.property  #36 (line in Coconut source)
+        def run(self) -> '_coconut.typing.Callable[[Prec], ReadP[_coconut_typevar_A_0]]':  #36 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #36 (line in Coconut source)
+else:  #36 (line in Coconut source)
+    class _coconut_data_fields_ReadPrec(_coconut.typing.NamedTuple("ReadPrec", [("run", '_coconut.typing.Callable[[Prec], ReadP[_coconut_typevar_A_0]]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
+        __slots__ = ()  #36 (line in Coconut source)
+class ReadPrec(_coconut_data_fields_ReadPrec[_coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
     """
     newtype ReadPrec a = P (Prec -> ReadP a)
     -- ReadPrec(run) wraps a function from the precedence of the context to
@@ -150,22 +167,22 @@ class ReadPrec(_coconut.typing.NamedTuple("ReadPrec", [("run", '_coconut.typing.
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
 
     @staticmethod  #42 (line in Coconut source)
-    def __pure__(x: T.Any) -> ReadPrec:  #43 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_0) -> ReadPrec[_coconut_typevar_B_0]:  #43 (line in Coconut source)
         return lift(ReadP.__pure__(x))  #43 (line in Coconut source)
 
 
     @_coconut_tco  #45 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> ReadPrec:  #45 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> ReadPrec[_coconut_typevar_B_1]:  #45 (line in Coconut source)
         return _coconut_tail_call_of(ReadPrec)(lambda n: self.run(n).__fmap__(func))  #46 (line in Coconut source)
 
 
     @_coconut_tco  #48 (line in Coconut source)
     def __ap__(self, other: T.Any) -> ReadPrec:  #48 (line in Coconut source)
-        return _coconut_tail_call_of(self.__bind__)(lambda f: asReadPrec(other).__fmap__(f))  #49 (line in Coconut source)
+        return _coconut_tail_call_of(T.cast(ReadPrec[T.Any], self).__bind__)(lambda f: asReadPrec(other).__fmap__(f))  #49 (line in Coconut source)
 
 
     @_coconut_tco  #51 (line in Coconut source)
-    def __bind__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> ReadPrec:  #51 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], ReadPrec[_coconut_typevar_B_2]]) -> ReadPrec[_coconut_typevar_B_2]:  #51 (line in Coconut source)
         return _coconut_tail_call_of(ReadPrec)(lambda n: self.run(n).__bind__(lambda a: asReadPrec(func(a)).run(n)))  #52 (line in Coconut source)
 
 
@@ -180,7 +197,7 @@ class ReadPrec(_coconut.typing.NamedTuple("ReadPrec", [("run", '_coconut.typing.
 
 
     @_coconut_tco  #60 (line in Coconut source)
-    def __alt__(self, other: T.Any) -> ReadPrec:  #60 (line in Coconut source)
+    def __alt__(self, other: ReadPrec[_coconut_typevar_B_3]) -> ReadPrec[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #60 (line in Coconut source)
         return _coconut_tail_call_of((choice2))(self, asReadPrec(other))  #60 (line in Coconut source)
 
 
@@ -313,8 +330,10 @@ else:  #69 (line in Coconut source)
 
 
 
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #83 (line in Coconut source)
+
 @_coconut_tco  #83 (line in Coconut source)
-def lift(p: ReadP) -> ReadPrec:  #83 (line in Coconut source)
+def lift(p: ReadP[_coconut_typevar_A_1]) -> ReadPrec[_coconut_typevar_A_1]:  #83 (line in Coconut source)
     """
     lift :: ReadP a -> ReadPrec a
     -- p, at any precedence
@@ -325,8 +344,10 @@ def lift(p: ReadP) -> ReadPrec:  #83 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lift)  #83 (line in Coconut source)
 
 
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #91 (line in Coconut source)
+
 @_coconut_tco  #91 (line in Coconut source)
-def prec(n: Prec, p: ReadPrec) -> ReadPrec:  #91 (line in Coconut source)
+def prec(n: Prec, p: ReadPrec[_coconut_typevar_A_2]) -> ReadPrec[_coconut_typevar_A_2]:  #91 (line in Coconut source)
     """
     prec :: Prec -> ReadPrec a -> ReadPrec a
     -- p at precedence n, if the context's precedence is at most n (and
@@ -338,8 +359,10 @@ def prec(n: Prec, p: ReadPrec) -> ReadPrec:  #91 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(prec)  #91 (line in Coconut source)
 
 
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #100 (line in Coconut source)
+
 @_coconut_tco  #100 (line in Coconut source)
-def step(p: ReadPrec) -> ReadPrec:  #100 (line in Coconut source)
+def step(p: ReadPrec[_coconut_typevar_A_3]) -> ReadPrec[_coconut_typevar_A_3]:  #100 (line in Coconut source)
     """
     step :: ReadPrec a -> ReadPrec a
     -- p at one more than the context's precedence
@@ -350,8 +373,10 @@ def step(p: ReadPrec) -> ReadPrec:  #100 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(step)  #100 (line in Coconut source)
 
 
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #108 (line in Coconut source)
+
 @_coconut_tco  #108 (line in Coconut source)
-def reset(p: ReadPrec) -> ReadPrec:  #108 (line in Coconut source)
+def reset(p: ReadPrec[_coconut_typevar_A_4]) -> ReadPrec[_coconut_typevar_A_4]:  #108 (line in Coconut source)
     """
     reset :: ReadPrec a -> ReadPrec a
     -- p at minPrec, as inside parentheses
@@ -363,11 +388,11 @@ def reset(p: ReadPrec) -> ReadPrec:  #108 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(reset)  #108 (line in Coconut source)
 
 
-get: ReadPrec = lift(_P.get)  #117 (line in Coconut source)
+get: ReadPrec[str] = lift(_P.get)  #117 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #117 (line in Coconut source)
 
 #: look :: ReadPrec String
-look: ReadPrec = lift(_P.look)  #120 (line in Coconut source)
+look: ReadPrec[str] = lift(_P.look)  #120 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #120 (line in Coconut source)
 
 #: pfail :: ReadPrec a
@@ -403,7 +428,9 @@ _coconut_op_U2b_U2b_U2b = choice2  #144 (line in Coconut source)
 _coconut_op_U3c_U2b_U2b = leftChoice  #145 (line in Coconut source)
 
 
-def choice(ps: _coconut.typing.Iterable[ReadPrec]) -> ReadPrec:  #148 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #148 (line in Coconut source)
+
+def choice(ps: _coconut.typing.Iterable[ReadPrec[_coconut_typevar_A_5]]) -> ReadPrec[_coconut_typevar_A_5]:  #148 (line in Coconut source)
     """
     choice :: [ReadPrec a] -> ReadPrec a
     """  #151 (line in Coconut source)
@@ -413,8 +440,10 @@ def choice(ps: _coconut.typing.Iterable[ReadPrec]) -> ReadPrec:  #148 (line in C
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(choice)  #148 (line in Coconut source)
 
 
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #155 (line in Coconut source)
+
 @_coconut_tco  #155 (line in Coconut source)
-def readPrec_to_P(p: ReadPrec, n: Prec) -> ReadP:  #155 (line in Coconut source)
+def readPrec_to_P(p: ReadPrec[_coconut_typevar_A_6], n: Prec) -> ReadP[_coconut_typevar_A_6]:  #155 (line in Coconut source)
     """
     readPrec_to_P :: ReadPrec a -> (Int -> ReadP a)
     """  #158 (line in Coconut source)
@@ -424,8 +453,10 @@ def readPrec_to_P(p: ReadPrec, n: Prec) -> ReadP:  #155 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readPrec_to_P)  #155 (line in Coconut source)
 
 
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #162 (line in Coconut source)
+
 @_coconut_tco  #162 (line in Coconut source)
-def readP_to_Prec(func: _coconut.typing.Callable[[Prec], ReadP]) -> ReadPrec:  #162 (line in Coconut source)
+def readP_to_Prec(func: _coconut.typing.Callable[[int], ReadP[_coconut_typevar_A_7]]) -> ReadPrec[_coconut_typevar_A_7]:  #162 (line in Coconut source)
     """
     readP_to_Prec :: (Int -> ReadP a) -> ReadPrec a
     """  #165 (line in Coconut source)

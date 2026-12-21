@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xebc19607
+
+# Compiled with Coconut version 3.4.0-post_dev4
+# This file was compiled from ../../prelude-source/base/instances.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Instances: looking up the dunder methods that implement type classes, on the
+types that define them or in instances declared for them with @instance.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev4', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #6 (line in Coconut source)
+    import typing as T  #6 (line in Coconut source)
+else:  #6 (line in Coconut source)
+    try:  #6 (line in Coconut source)
+        T = _coconut.typing  #6 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
+import functools as _functools  #7 (line in Coconut source)
+
+
+#: the methods of the instances declared with @instance, as {type: {name: method}}
+_instances: T.Dict[type, T.Dict[str, T.Any]] = {}  #11 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #11 (line in Coconut source)
+
+_STATIC = (staticmethod, classmethod)  #13 (line in Coconut source)
+
+
+@_coconut_tco  #16 (line in Coconut source)
+def _declared(x: T.Any, name: str) -> T.Any:  #16 (line in Coconut source)
+    """
+    The method called name in the instances declared for x's type (or, for a
+    static method, for x itself if it's a type), or None if there isn't one.
+    """  #20 (line in Coconut source)
+    cls = x if (isinstance)(x, type) else type(x)  #21 (line in Coconut source)
+    found = next((_instances[base][name] for base in cls.__mro__ if name in _instances.get(base, ())), None)  #22 (line in Coconut source)
+    if found is None or cls is x and not (isinstance)(found, _STATIC):  #23 (line in Coconut source)
+        return None  #24 (line in Coconut source)
+    return _coconut_tail_call_of(found.__get__)(None if cls is x else x, cls)  #25 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_declared)  #16 (line in Coconut source)
+
+
+def declares(x: T.Any, name: str) -> bool:  #28 (line in Coconut source)
+    """Whether an instance declared for x's type with @instance has a method called name."""  #29 (line in Coconut source)
+    return bool(_instances) and _declared(x, name) is not None  #30 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(declares)  #28 (line in Coconut source)
+
+
+def defines(x: T.Any, name: str) -> bool:  #33 (line in Coconut source)
+    """Whether x has the type class method called name, its own or from @instance."""  #34 (line in Coconut source)
+    return hasattr(x, name) or declares(x, name)  #35 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(defines)  #33 (line in Coconut source)
+
+
+@_coconut_tco  #38 (line in Coconut source)
+def method(x: T.Any, name: str) -> T.Any:  #38 (line in Coconut source)
+    """x's type class method called name, its own or (if it has none) from @instance."""  #39 (line in Coconut source)
+    if (__coconut_none_coalesce_0__ := getattr(x, name, None)) is None:  #40 (line in Coconut source)
+        return _coconut_tail_call_of(_declared)(x, name)  #40 (line in Coconut source)
+    return __coconut_none_coalesce_0__  #40 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(method)  #38 (line in Coconut source)
+
+
+def noInstance(cls_name: str, x: T.Any) -> T.NoReturn:  #43 (line in Coconut source)
+    """
+    noInstance(cls_name, x) raises the TypeError for a value (or a type) x
+    with no instance of the type class cls_name.
+    """  #47 (line in Coconut source)
+    raise TypeError("no " + cls_name + " instance for " + repr(x if (isinstance)(x, type) else type(x)))  #48 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(noInstance)  #43 (line in Coconut source)
+
+
+def _declare(cls: type, methods: T.Dict[str, T.Any]) -> None:  #51 (line in Coconut source)
+    _instances.update({cls: {**_instances.get(cls, {}), **methods}})  # NOQA (declaring an instance is the point)  #52 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_declare)  #51 (line in Coconut source)
+
+
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", bound='type', infer_variance=True)  #55 (line in Coconut source)
+
+def instance(*types: T.Any) -> _coconut.typing.Callable[[_coconut_typevar_C_0], _coconut_typevar_C_0]:  #55 (line in Coconut source)
+    """
+    instance declares type class instances for types that are defined
+    elsewhere, where the methods can't go in the type itself:
+        @instance(deque)
+        class DequeMonoid(deque):
+            @staticmethod
+            def __mempty__() = deque()
+
+            def __mappend__(self, other) = self + other
+    is equivalent to the Haskell
+        instance Monoid (Deque a) where
+            mempty = Deque.empty
+            mappend = (+)
+    The class only holds the methods and is never instantiated; making it a
+    subclass of the type it's for, where Python allows that, just tells type
+    checkers what self is. An instance also applies to subclasses of its
+    types, and a type's own methods take precedence over it.
+    """  #73 (line in Coconut source)
+    unwanted = [tp for tp in types if not (isinstance)(tp, type)]  #74 (line in Coconut source)
+    if not types or unwanted:  #75 (line in Coconut source)
+        raise TypeError("instance takes the types to declare instances for" + "".join((", not {_coconut_format_0!r}".format(_coconut_format_0=(tp)) for tp in unwanted)))  #76 (line in Coconut source)
+
+    def declare(cls: _coconut_typevar_C_0) -> _coconut_typevar_C_0:  #80 (line in Coconut source)
+        methods = {name: val for name, val in vars(cls).items() if name.startswith("__") and (callable(val) or (isinstance)(val, _STATIC))}  #81 (line in Coconut source)
+        ((consume)((map)(_coconut_complex_partial(_declare, {1: methods}, 2, ()), types)))  #86 (line in Coconut source)
+        return cls  #91 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(declare, None, {"_coconut_typevar_C_0": lambda: _coconut_typevar_C_0})  #80 (line in Coconut source)
+
+
+    return declare  #93 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(instance)  #55 (line in Coconut source)
+
+
+_coconut_typevar_P_0 = _coconut.typing.ParamSpec("_coconut_typevar_P_0")  #96 (line in Coconut source)
+_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #96 (line in Coconut source)
+
+def overloaded(default: _coconut.typing.Callable[_coconut_typevar_P_0, _coconut_typevar_R_0]) -> _coconut.typing.Callable[_coconut_typevar_P_0, _coconut_typevar_R_0]:  #96 (line in Coconut source)
+    """
+    overloaded turns a function into a type class method, dispatched on its
+    first argument, whose own body is the default implementation:
+        @overloaded
+        def describe(x: T.Any) -> str = "a " + type(x).__name__
+    is equivalent to the Haskell
+        class Describe a where
+            describe :: a -> String
+            describe x = "a " ++ ...
+    A type implements describe with a method called __describe__, either its
+    own or in an @instance. For a method with no default, make the body
+    noInstance("Describe", x). If the first argument is a type, a static
+    method implements it, which gives return-type polymorphism, as in
+    minBound(Bool).
+    """  #111 (line in Coconut source)
+    name = "__{_coconut_format_0}__".format(_coconut_format_0=(default.__name__))  #112 (line in Coconut source)
+
+    @_functools.wraps(default)  #114 (line in Coconut source)
+    @_coconut_tco  #115 (line in Coconut source)
+    def dispatch(*args: _coconut_typevar_P_0.args, **kwargs: _coconut_typevar_P_0.kwargs) -> _coconut_typevar_R_0:  #115 (line in Coconut source)
+        if args and (defines)(args[0], name):  #116 (line in Coconut source)
+            return _coconut_tail_call_of(method(args[0], name))(*args[1:], **kwargs)  #117 (line in Coconut source)
+        return _coconut_tail_call_of(default)(*args, **kwargs)  #118 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(dispatch, None, {"_coconut_typevar_P_0": lambda: _coconut_typevar_P_0, "_coconut_typevar_R_0": lambda: _coconut_typevar_R_0})  #114 (line in Coconut source)
+
+
+    return dispatch  #120 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(overloaded)  #96 (line in Coconut source)
+
+
+__all__ = ["declares", "defines", "method", "noInstance", "instance", "overloaded"]  #123 (line in Coconut source)

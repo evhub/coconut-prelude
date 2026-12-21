@@ -3,6 +3,7 @@ Control.Concurrent.QSem: quantity semaphores whose units are acquired
 and released one at a time.
 """
 
+from prelude.base.types import Unit
 from prelude.base.io import IO
 from prelude.base.classes import \fmap
 from prelude.Control.Concurrent.QSemN import QSemN, newQSemN, waitQSemN, signalQSemN
@@ -17,14 +18,14 @@ data QSem(units: QSemN):
     def __repr__(self) -> str = "<QSem>"
 
 
-def newQSem(n: int) -> IO =
+def newQSem(n: int) -> IO[QSem] =
     """
     newQSem :: Int -> IO QSem
     """
     fmap(QSem, newQSemN(n))
 
 
-def waitQSem(sem: QSem) -> IO =
+def waitQSem(sem: QSem) -> IO[Unit] =
     """
     waitQSem :: QSem -> IO ()
     -- waits for a unit to be available, then takes it
@@ -32,7 +33,7 @@ def waitQSem(sem: QSem) -> IO =
     waitQSemN(sem.units, 1)
 
 
-def signalQSem(sem: QSem) -> IO =
+def signalQSem(sem: QSem) -> IO[Unit] =
     """
     signalQSem :: QSem -> IO ()
     -- gives back a unit

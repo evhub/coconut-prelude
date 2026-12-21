@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xddbc23f4
+# __coconut_hash__ = 0x55a149d5
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/System/CPUTime.coco by the Coconut compiler; edit that file rather than this one.
@@ -87,7 +87,7 @@ from prelude.base.io import IO  #7 (line in Coconut source)
 
 #: getCPUTime :: IO Integer
 #: -- the CPU time used by this process so far, in picoseconds
-getCPUTime: IO = IO(lambda: _time.process_time_ns() * 1000)  #12 (line in Coconut source)
+getCPUTime: IO[int] = IO(lambda: _time.process_time_ns() * 1000)  #12 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #12 (line in Coconut source)
 
 #: cpuTimePrecision :: Integer

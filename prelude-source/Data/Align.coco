@@ -11,6 +11,7 @@ Types can define a static __nil__ method to say what their nil is.
 import typing as T
 from collections.abc import Mapping as _Mapping
 
+from prelude.base.instances import defines, method
 from prelude.base.classes import Polymorphic, rebuild
 from prelude.base.types import Just, Nothing
 from prelude.Data.Semialign import (
@@ -32,7 +33,7 @@ from prelude.Data.Semialign import _is_list_like
 case def _nil_as:
     """Implementation of nil at the type of example."""
     type(example: T.Any) -> T.Any
-    case(example if example `hasattr` "__nil__") = example.__nil__()
+    case(example if example `defines` "__nil__") = method(example, "__nil__")()
     case(Just(_) | Nothing()) = Nothing()
     case(example `isinstance` _Mapping) = fd{}
     case(example `_is_list_like`) = rebuild(example, ())

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa16c8377
+# __coconut_hash__ = 0xad393f7b
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/System/IO/Unsafe.coco by the Coconut compiler; edit that file rather than this one.
@@ -80,43 +80,39 @@ else:
 
 
 
-if TYPE_CHECKING:  #5 (line in Coconut source)
-    import typing as T  #5 (line in Coconut source)
-else:  #5 (line in Coconut source)
-    try:  #5 (line in Coconut source)
-        T = _coconut.typing  #5 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
-
-from prelude.base.io import IO  #7 (line in Coconut source)
-from prelude.base.io import unIO  #7 (line in Coconut source)
+from prelude.base.io import IO  #5 (line in Coconut source)
+from prelude.base.io import unIO  #5 (line in Coconut source)
 
 
-@_coconut_tco  #10 (line in Coconut source)
-def unsafePerformIO(io: T.Any) -> T.Any:  #10 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #8 (line in Coconut source)
+
+@_coconut_tco  #8 (line in Coconut source)
+def unsafePerformIO(io: IO[_coconut_typevar_A_0]) -> _coconut_typevar_A_0:  #8 (line in Coconut source)
     """
     unsafePerformIO :: IO a -> a
     -- runs io immediately and returns its result
-    """  #14 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(io)  #15 (line in Coconut source)
+    """  #12 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(io)  #13 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafePerformIO)  #10 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafePerformIO)  #8 (line in Coconut source)
 
 
-unsafeDupablePerformIO = unsafePerformIO  #18 (line in Coconut source)
+unsafeDupablePerformIO = unsafePerformIO  #16 (line in Coconut source)
 
 
-@_coconut_tco  #21 (line in Coconut source)
-def unsafeInterleaveIO(io: T.Any) -> IO:  #21 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #19 (line in Coconut source)
+
+@_coconut_tco  #19 (line in Coconut source)
+def unsafeInterleaveIO(io: IO[_coconut_typevar_A_1]) -> IO[_coconut_typevar_A_1]:  #19 (line in Coconut source)
     """
     unsafeInterleaveIO :: IO a -> IO a
     -- (Python is strict, so this just returns io)
-    """  #25 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: unIO(io))  #26 (line in Coconut source)
+    """  #23 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: unIO(io))  #24 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeInterleaveIO)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeInterleaveIO)  #19 (line in Coconut source)
 
 
-__all__ = ["unsafePerformIO", "unsafeDupablePerformIO", "unsafeInterleaveIO"]  #29 (line in Coconut source)
+__all__ = ["unsafePerformIO", "unsafeDupablePerformIO", "unsafeInterleaveIO"]  #27 (line in Coconut source)

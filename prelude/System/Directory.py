@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3672d8d5
+# __coconut_hash__ = 0xa1aa34ed
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/System/Directory.coco by the Coconut compiler; edit that file rather than this one.
@@ -97,6 +97,7 @@ import datetime as _datetime  #12 (line in Coconut source)
 
 from prelude.base.classes import fmap  #14 (line in Coconut source)
 from prelude.base.classes import seqM  #14 (line in Coconut source)
+from prelude.base.types import Unit  #15 (line in Coconut source)
 from prelude.base.types import Maybe  #15 (line in Coconut source)
 from prelude.base.types import Just  #15 (line in Coconut source)
 from prelude.base.types import nothing  #15 (line in Coconut source)
@@ -129,7 +130,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_maybe)  #26 (line in Coconut s
 
 
 @_coconut_tco  #33 (line in Coconut source)
-def createDirectory(path: str) -> IO:  #33 (line in Coconut source)
+def createDirectory(path: str) -> IO[Unit]:  #33 (line in Coconut source)
     """
     createDirectory :: FilePath -> IO ()
     """  #36 (line in Coconut source)
@@ -140,7 +141,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(createDirectory)  #33 (line in 
 
 
 @_coconut_tco  #40 (line in Coconut source)
-def createDirectoryIfMissing(parents: bool, path: str) -> IO:  #40 (line in Coconut source)
+def createDirectoryIfMissing(parents: bool, path: str) -> IO[Unit]:  #40 (line in Coconut source)
     """
     createDirectoryIfMissing :: Bool -> FilePath -> IO ()
     -- with parents, also creates any missing parent directories
@@ -154,7 +155,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(createDirectoryIfMissing)  #40 
 
 
 @_coconut_tco  #50 (line in Coconut source)
-def removeDirectory(path: str) -> IO:  #50 (line in Coconut source)
+def removeDirectory(path: str) -> IO[Unit]:  #50 (line in Coconut source)
     """
     removeDirectory :: FilePath -> IO ()
     -- the directory must be empty
@@ -166,7 +167,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeDirectory)  #50 (line in 
 
 
 @_coconut_tco  #58 (line in Coconut source)
-def removeDirectoryRecursive(path: str) -> IO:  #58 (line in Coconut source)
+def removeDirectoryRecursive(path: str) -> IO[Unit]:  #58 (line in Coconut source)
     """
     removeDirectoryRecursive :: FilePath -> IO ()
     """  #61 (line in Coconut source)
@@ -189,7 +190,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_path)  #65 (line in Coc
 
 
 @_coconut_tco  #71 (line in Coconut source)
-def removePathForcibly(path: str) -> IO:  #71 (line in Coconut source)
+def removePathForcibly(path: str) -> IO[Unit]:  #71 (line in Coconut source)
     """
     removePathForcibly :: FilePath -> IO ()
     -- removes a file or a whole directory tree, doing nothing if path
@@ -202,7 +203,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(removePathForcibly)  #71 (line 
 
 
 @_coconut_tco  #80 (line in Coconut source)
-def removeFile(path: str) -> IO:  #80 (line in Coconut source)
+def removeFile(path: str) -> IO[Unit]:  #80 (line in Coconut source)
     """
     removeFile :: FilePath -> IO ()
     """  #83 (line in Coconut source)
@@ -213,7 +214,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeFile)  #80 (line in Cocon
 
 
 @_coconut_tco  #87 (line in Coconut source)
-def renameFile(old: str, new: str) -> IO:  #87 (line in Coconut source)
+def renameFile(old: str, new: str) -> IO[Unit]:  #87 (line in Coconut source)
     """
     renameFile :: FilePath -> FilePath -> IO ()
     """  #90 (line in Coconut source)
@@ -228,7 +229,7 @@ renamePath = renameFile  #95 (line in Coconut source)
 
 
 @_coconut_tco  #98 (line in Coconut source)
-def copyFile(old: str, new: str) -> IO:  #98 (line in Coconut source)
+def copyFile(old: str, new: str) -> IO[Unit]:  #98 (line in Coconut source)
     """
     copyFile :: FilePath -> FilePath -> IO ()
     """  #101 (line in Coconut source)
@@ -239,7 +240,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyFile)  #98 (line in Coconut
 
 
 @_coconut_tco  #105 (line in Coconut source)
-def copyFileWithMetadata(old: str, new: str) -> IO:  #105 (line in Coconut source)
+def copyFileWithMetadata(old: str, new: str) -> IO[Unit]:  #105 (line in Coconut source)
     """
     copyFileWithMetadata :: FilePath -> FilePath -> IO ()
     """  #108 (line in Coconut source)
@@ -250,7 +251,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyFileWithMetadata)  #105 (li
 
 
 @_coconut_tco  #112 (line in Coconut source)
-def createFileLink(target: str, link: str) -> IO:  #112 (line in Coconut source)
+def createFileLink(target: str, link: str) -> IO[Unit]:  #112 (line in Coconut source)
     """
     createFileLink :: FilePath -> FilePath -> IO ()
     -- makes link a symbolic link to target
@@ -262,7 +263,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(createFileLink)  #112 (line in 
 
 
 @_coconut_tco  #120 (line in Coconut source)
-def createDirectoryLink(target: str, link: str) -> IO:  #120 (line in Coconut source)
+def createDirectoryLink(target: str, link: str) -> IO[Unit]:  #120 (line in Coconut source)
     """
     createDirectoryLink :: FilePath -> FilePath -> IO ()
     """  #123 (line in Coconut source)
@@ -276,7 +277,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(createDirectoryLink)  #120 (lin
 
 
 @_coconut_tco  #130 (line in Coconut source)
-def listDirectory(path: str) -> IO:  #130 (line in Coconut source)
+def listDirectory(path: str) -> IO[T.List[str]]:  #130 (line in Coconut source)
     """
     listDirectory :: FilePath -> IO [FilePath]
     -- the entries of a directory, in no particular order (without . and ..)
@@ -288,7 +289,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(listDirectory)  #130 (line in C
 
 
 @_coconut_tco  #138 (line in Coconut source)
-def getDirectoryContents(path: str) -> IO:  #138 (line in Coconut source)
+def getDirectoryContents(path: str) -> IO[T.List[str]]:  #138 (line in Coconut source)
     """
     getDirectoryContents :: FilePath -> IO [FilePath]
     -- like listDirectory, but including . and ..
@@ -300,12 +301,12 @@ def getDirectoryContents(path: str) -> IO:  #138 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(getDirectoryContents)  #138 (line in Coconut source)
 
 
-getCurrentDirectory: IO = IO(_os.getcwd)  #147 (line in Coconut source)
+getCurrentDirectory: IO[str] = IO(_os.getcwd)  #147 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #147 (line in Coconut source)
 
 
 @_coconut_tco  #150 (line in Coconut source)
-def setCurrentDirectory(path: str) -> IO:  #150 (line in Coconut source)
+def setCurrentDirectory(path: str) -> IO[Unit]:  #150 (line in Coconut source)
     """
     setCurrentDirectory :: FilePath -> IO ()
     """  #153 (line in Coconut source)
@@ -315,8 +316,10 @@ def setCurrentDirectory(path: str) -> IO:  #150 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(setCurrentDirectory)  #150 (line in Coconut source)
 
 
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #157 (line in Coconut source)
+
 @_coconut_tco  #157 (line in Coconut source)
-def withCurrentDirectory(path: str, action: T.Any) -> IO:  #157 (line in Coconut source)
+def withCurrentDirectory(path: str, action: IO[_coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #157 (line in Coconut source)
     """
     withCurrentDirectory :: FilePath -> IO a -> IO a
     -- runs action in path, then changes back (even if action raises)
@@ -328,16 +331,16 @@ def withCurrentDirectory(path: str, action: T.Any) -> IO:  #157 (line in Coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withCurrentDirectory)  #157 (line in Coconut source)
 
 
-getHomeDirectory: IO = IO(lambda: _os.path.expanduser("~"))  #166 (line in Coconut source)
+getHomeDirectory: IO[str] = IO(lambda: _os.path.expanduser("~"))  #166 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #166 (line in Coconut source)
 
 #: getTemporaryDirectory :: IO FilePath
-getTemporaryDirectory: IO = IO(_tempfile.gettempdir)  #169 (line in Coconut source)
+getTemporaryDirectory: IO[str] = IO(_tempfile.gettempdir)  #169 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #169 (line in Coconut source)
 
 
 @_coconut_tco  #172 (line in Coconut source)
-def getAppUserDataDirectory(app: str) -> IO:  #172 (line in Coconut source)
+def getAppUserDataDirectory(app: str) -> IO[str]:  #172 (line in Coconut source)
     """
     getAppUserDataDirectory :: String -> IO FilePath
     -- e.g. ~/.app on POSIX and %APPDATA%/app on Windows
@@ -352,7 +355,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAppUserDataDirectory)  #172 
 
 
 @_coconut_tco  #187 (line in Coconut source)
-def makeAbsolute(path: str) -> IO:  #187 (line in Coconut source)
+def makeAbsolute(path: str) -> IO[str]:  #187 (line in Coconut source)
     """
     makeAbsolute :: FilePath -> IO FilePath
     -- an absolute version of path (without resolving symbolic links)
@@ -364,7 +367,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeAbsolute)  #187 (line in Co
 
 
 @_coconut_tco  #195 (line in Coconut source)
-def canonicalizePath(path: str) -> IO:  #195 (line in Coconut source)
+def canonicalizePath(path: str) -> IO[str]:  #195 (line in Coconut source)
     """
     canonicalizePath :: FilePath -> IO FilePath
     -- an absolute version of path, with symbolic links resolved
@@ -376,7 +379,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(canonicalizePath)  #195 (line i
 
 
 @_coconut_tco  #203 (line in Coconut source)
-def makeRelativeToCurrentDirectory(path: str) -> IO:  #203 (line in Coconut source)
+def makeRelativeToCurrentDirectory(path: str) -> IO[str]:  #203 (line in Coconut source)
     """
     makeRelativeToCurrentDirectory :: FilePath -> IO FilePath
     """  #206 (line in Coconut source)
@@ -387,7 +390,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRelativeToCurrentDirectory)
 
 
 @_coconut_tco  #210 (line in Coconut source)
-def doesPathExist(path: str) -> IO:  #210 (line in Coconut source)
+def doesPathExist(path: str) -> IO[bool]:  #210 (line in Coconut source)
     """
     doesPathExist :: FilePath -> IO Bool
     """  #213 (line in Coconut source)
@@ -398,7 +401,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesPathExist)  #210 (line in C
 
 
 @_coconut_tco  #217 (line in Coconut source)
-def doesFileExist(path: str) -> IO:  #217 (line in Coconut source)
+def doesFileExist(path: str) -> IO[bool]:  #217 (line in Coconut source)
     """
     doesFileExist :: FilePath -> IO Bool
     """  #220 (line in Coconut source)
@@ -409,7 +412,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesFileExist)  #217 (line in C
 
 
 @_coconut_tco  #224 (line in Coconut source)
-def doesDirectoryExist(path: str) -> IO:  #224 (line in Coconut source)
+def doesDirectoryExist(path: str) -> IO[bool]:  #224 (line in Coconut source)
     """
     doesDirectoryExist :: FilePath -> IO Bool
     """  #227 (line in Coconut source)
@@ -420,7 +423,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesDirectoryExist)  #224 (line
 
 
 @_coconut_tco  #231 (line in Coconut source)
-def pathIsSymbolicLink(path: str) -> IO:  #231 (line in Coconut source)
+def pathIsSymbolicLink(path: str) -> IO[bool]:  #231 (line in Coconut source)
     """
     pathIsSymbolicLink :: FilePath -> IO Bool
     """  #234 (line in Coconut source)
@@ -431,7 +434,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathIsSymbolicLink)  #231 (line
 
 
 @_coconut_tco  #238 (line in Coconut source)
-def getSymbolicLinkTarget(path: str) -> IO:  #238 (line in Coconut source)
+def getSymbolicLinkTarget(path: str) -> IO[str]:  #238 (line in Coconut source)
     """
     getSymbolicLinkTarget :: FilePath -> IO FilePath
     """  #241 (line in Coconut source)
@@ -447,7 +450,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #246 (
 
 
 @_coconut_tco  #249 (line in Coconut source)
-def findExecutable(name: str) -> IO:  #249 (line in Coconut source)
+def findExecutable(name: str) -> IO[Maybe[str]]:  #249 (line in Coconut source)
     """
     findExecutable :: String -> IO (Maybe FilePath)
     -- searches the PATH for an executable
@@ -466,7 +469,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_find_files)  #257 (line in Coc
 
 
 @_coconut_tco  #261 (line in Coconut source)
-def findFiles(dirs: _coconut.typing.Iterable[str], name: str) -> IO:  #261 (line in Coconut source)
+def findFiles(dirs: _coconut.typing.Iterable[str], name: str) -> IO[T.List[str]]:  #261 (line in Coconut source)
     """
     findFiles :: [FilePath] -> String -> IO [FilePath]
     -- every dir </> name in dirs that's a file
@@ -478,7 +481,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFiles)  #261 (line in Cocon
 
 
 @_coconut_tco  #269 (line in Coconut source)
-def findFilesWith(cond: _coconut.typing.Callable[[str], T.Any], dirs: _coconut.typing.Iterable[str], name: str) -> IO:  #269 (line in Coconut source)
+def findFilesWith(cond: _coconut.typing.Callable[[str], IO[bool]], dirs: _coconut.typing.Iterable[str], name: str) -> IO[T.List[str]]:  #269 (line in Coconut source)
     """
     findFilesWith :: (FilePath -> IO Bool) -> [FilePath] -> String -> IO [FilePath]
     """  #272 (line in Coconut source)
@@ -488,7 +491,7 @@ def findFilesWith(cond: _coconut.typing.Callable[[str], T.Any], dirs: _coconut.t
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFilesWith)  #269 (line in Coconut source)
 
 
-def findFile(dirs: _coconut.typing.Iterable[str], name: str) -> IO:  #276 (line in Coconut source)
+def findFile(dirs: _coconut.typing.Iterable[str], name: str) -> IO[Maybe[str]]:  #276 (line in Coconut source)
     """
     findFile :: [FilePath] -> String -> IO (Maybe FilePath)
     -- the first dir </> name in dirs that's a file
@@ -503,7 +506,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFile)  #276 (line in Coconu
 
 
 @_coconut_tco  #287 (line in Coconut source)
-def getFileSize(path: str) -> IO:  #287 (line in Coconut source)
+def getFileSize(path: str) -> IO[int]:  #287 (line in Coconut source)
     """
     getFileSize :: FilePath -> IO Integer
     """  #290 (line in Coconut source)
@@ -522,7 +525,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_utc)  #294 (line in Coconut so
 
 
 @_coconut_tco  #298 (line in Coconut source)
-def getModificationTime(path: str) -> IO:  #298 (line in Coconut source)
+def getModificationTime(path: str) -> IO[_datetime.datetime]:  #298 (line in Coconut source)
     """
     getModificationTime :: FilePath -> IO UTCTime
     -- a timezone-aware datetime in UTC
@@ -534,7 +537,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(getModificationTime)  #298 (lin
 
 
 @_coconut_tco  #306 (line in Coconut source)
-def getAccessTime(path: str) -> IO:  #306 (line in Coconut source)
+def getAccessTime(path: str) -> IO[_datetime.datetime]:  #306 (line in Coconut source)
     """
     getAccessTime :: FilePath -> IO UTCTime
     """  #309 (line in Coconut source)
@@ -630,7 +633,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_permissions)  #352 (line i
 
 
 @_coconut_tco  #364 (line in Coconut source)
-def getPermissions(path: str) -> IO:  #364 (line in Coconut source)
+def getPermissions(path: str) -> IO[Permissions]:  #364 (line in Coconut source)
     """
     getPermissions :: FilePath -> IO Permissions
     -- the current user's permissions on path
@@ -654,7 +657,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_permissions)  #372 (line i
 
 
 @_coconut_tco  #373 (line in Coconut source)
-def setPermissions(path: str, p: Permissions) -> IO:  #383 (line in Coconut source)
+def setPermissions(path: str, p: Permissions) -> IO[Unit]:  #383 (line in Coconut source)
     """
     setPermissions :: FilePath -> Permissions -> IO ()
     -- sets the owner's permission bits (the rest are left alone)

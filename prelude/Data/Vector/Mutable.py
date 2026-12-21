@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb10d10cd
+# __coconut_hash__ = 0xfbc649f
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Data/Vector/Mutable.coco by the Coconut compiler; edit that file rather than this one.
@@ -101,16 +101,19 @@ else:  #16 (line in Coconut source)
 
 from prelude.base.io import IO  #18 (line in Coconut source)
 from prelude.base.io import unIO  #18 (line in Coconut source)
+from prelude.base.types import Unit  #19 (line in Coconut source)
+from prelude.base.types import Maybe  #19 (line in Coconut source)
 from prelude.base.types import Just  #19 (line in Coconut source)
 from prelude.base.types import nothing  #19 (line in Coconut source)
 
 
-class MVector():  #22 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #22 (line in Coconut source)
+class MVector(_coconut.typing.Generic[_coconut_typevar_A_0]):  #22 (line in Coconut source)
     """
     data MVector s a  -- a view of length elements of a list, from offset
     """  #25 (line in Coconut source)
 
-    def __init__(self, items: T.List[T.Any], offset: int=0, length: int=-1) -> None:  #27 (line in Coconut source)
+    def __init__(self, items: T.List[_coconut_typevar_A_0], offset: int=0, length: int=-1) -> None:  #27 (line in Coconut source)
         self._items = items  # NOQA (MVector is mutable by design)  #28 (line in Coconut source)
         self._offset = offset  # NOQA (MVector is mutable by design)  #29 (line in Coconut source)
         self._length = len(items) - offset if length < 0 else length  # NOQA (MVector is mutable by design)  #30 (line in Coconut source)
@@ -162,7 +165,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_elems)  #51 (line in Coconut s
 
 
 @_coconut_tco  #57 (line in Coconut source)
-def new(n: int) -> IO:  #57 (line in Coconut source)
+def new(n: int) -> IO[MVector[T.Any]]:  #57 (line in Coconut source)
     """
     new :: PrimMonad m => Int -> m (MVector (PrimState m) a)
     -- (its elements are None until written)
@@ -176,8 +179,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(new)  #57 (line in Coconut sour
 unsafeNew = new  #65 (line in Coconut source)
 
 
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #68 (line in Coconut source)
+
 @_coconut_tco  #68 (line in Coconut source)
-def replicate(n: int, x: T.Any) -> IO:  #68 (line in Coconut source)
+def replicate(n: int, x: _coconut_typevar_A_1) -> IO[MVector[_coconut_typevar_A_1]]:  #68 (line in Coconut source)
     """
     replicate :: PrimMonad m => Int -> a -> m (MVector (PrimState m) a)
     """  #71 (line in Coconut source)
@@ -187,8 +192,10 @@ def replicate(n: int, x: T.Any) -> IO:  #68 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #68 (line in Coconut source)
 
 
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #75 (line in Coconut source)
+
 @_coconut_tco  #75 (line in Coconut source)
-def generate(n: int, func: _coconut.typing.Callable[[int], T.Any]) -> IO:  #75 (line in Coconut source)
+def generate(n: int, func: _coconut.typing.Callable[[int], _coconut_typevar_A_2]) -> IO[MVector[_coconut_typevar_A_2]]:  #75 (line in Coconut source)
     """
     generate :: PrimMonad m => Int -> (Int -> a) -> m (MVector (PrimState m) a)
     """  #78 (line in Coconut source)
@@ -198,8 +205,10 @@ def generate(n: int, func: _coconut.typing.Callable[[int], T.Any]) -> IO:  #75 (
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(generate)  #75 (line in Coconut source)
 
 
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #82 (line in Coconut source)
+
 @_coconut_tco  #82 (line in Coconut source)
-def thaw(v: _coconut.typing.Iterable[T.Any]) -> IO:  #82 (line in Coconut source)
+def thaw(v: _coconut.typing.Iterable[_coconut_typevar_A_3]) -> IO[MVector[_coconut_typevar_A_3]]:  #82 (line in Coconut source)
     """
     thaw :: PrimMonad m => Vector a -> m (MVector (PrimState m) a)
     -- a mutable copy of v
@@ -213,8 +222,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(thaw)  #82 (line in Coconut sou
 unsafeThaw = thaw  #90 (line in Coconut source)
 
 
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #93 (line in Coconut source)
+
 @_coconut_tco  #93 (line in Coconut source)
-def freeze(mv: MVector) -> IO:  #93 (line in Coconut source)
+def freeze(mv: MVector[_coconut_typevar_A_4]) -> IO[T.Tuple[_coconut_typevar_A_4, ...]]:  #93 (line in Coconut source)
     """
     freeze :: PrimMonad m => MVector (PrimState m) a -> m (Vector a)
     -- an immutable copy of mv
@@ -228,8 +239,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(freeze)  #93 (line in Coconut s
 unsafeFreeze = freeze  #101 (line in Coconut source)
 
 
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #104 (line in Coconut source)
+
 @_coconut_tco  #104 (line in Coconut source)
-def clone(mv: MVector) -> IO:  #104 (line in Coconut source)
+def clone(mv: MVector[_coconut_typevar_A_5]) -> IO[MVector[_coconut_typevar_A_5]]:  #104 (line in Coconut source)
     """
     clone :: PrimMonad m => MVector (PrimState m) a -> m (MVector (PrimState m) a)
     """  #107 (line in Coconut source)
@@ -239,8 +252,10 @@ def clone(mv: MVector) -> IO:  #104 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(clone)  #104 (line in Coconut source)
 
 
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #111 (line in Coconut source)
+
 @_coconut_tco  #111 (line in Coconut source)
-def grow(mv: MVector, by: int) -> IO:  #111 (line in Coconut source)
+def grow(mv: MVector[_coconut_typevar_A_6], by: int) -> IO[MVector[_coconut_typevar_A_6]]:  #111 (line in Coconut source)
     """
     grow :: PrimMonad m => MVector (PrimState m) a -> Int -> m (MVector (PrimState m) a)
     -- a copy of mv with by more (unwritten) elements at the end
@@ -326,8 +341,10 @@ def tail(mv: MVector) -> MVector:  #151 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail)  #151 (line in Coconut source)
 
 
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #157 (line in Coconut source)
+
 @_coconut_tco  #157 (line in Coconut source)
-def read(mv: MVector, i: int) -> IO:  #157 (line in Coconut source)
+def read(mv: MVector[_coconut_typevar_A_7], i: int) -> IO[_coconut_typevar_A_7]:  #157 (line in Coconut source)
     """
     read :: PrimMonad m => MVector (PrimState m) a -> Int -> m a
     """  #160 (line in Coconut source)
@@ -337,8 +354,10 @@ def read(mv: MVector, i: int) -> IO:  #157 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(read)  #157 (line in Coconut source)
 
 
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #164 (line in Coconut source)
+
 @_coconut_tco  #164 (line in Coconut source)
-def readMaybe(mv: MVector, i: int) -> IO:  #164 (line in Coconut source)
+def readMaybe(mv: MVector[_coconut_typevar_A_8], i: int) -> IO[Maybe[_coconut_typevar_A_8]]:  #164 (line in Coconut source)
     """
     readMaybe :: PrimMonad m => MVector (PrimState m) a -> Int -> m (Maybe a)
     """  #167 (line in Coconut source)
@@ -348,8 +367,10 @@ def readMaybe(mv: MVector, i: int) -> IO:  #164 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readMaybe)  #164 (line in Coconut source)
 
 
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #171 (line in Coconut source)
+
 @_coconut_tco  #171 (line in Coconut source)
-def write(mv: MVector, i: int, x: T.Any) -> IO:  #171 (line in Coconut source)
+def write(mv: MVector[_coconut_typevar_A_9], i: int, x: _coconut_typevar_A_9) -> IO[Unit]:  #171 (line in Coconut source)
     """
     write :: PrimMonad m => MVector (PrimState m) a -> Int -> a -> m ()
     """  #174 (line in Coconut source)
@@ -359,8 +380,10 @@ def write(mv: MVector, i: int, x: T.Any) -> IO:  #171 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(write)  #171 (line in Coconut source)
 
 
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #178 (line in Coconut source)
+
 @_coconut_tco  #178 (line in Coconut source)
-def modify(mv: MVector, func: _coconut.typing.Callable[[T.Any], T.Any], i: int) -> IO:  #178 (line in Coconut source)
+def modify(mv: MVector[_coconut_typevar_A_10], func: _coconut.typing.Callable[[_coconut_typevar_A_10], _coconut_typevar_A_10], i: int) -> IO[Unit]:  #178 (line in Coconut source)
     """
     modify :: PrimMonad m => MVector (PrimState m) a -> (a -> a) -> Int -> m ()
     """  #181 (line in Coconut source)
@@ -370,8 +393,10 @@ def modify(mv: MVector, func: _coconut.typing.Callable[[T.Any], T.Any], i: int) 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modify)  #178 (line in Coconut source)
 
 
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #185 (line in Coconut source)
+
 @_coconut_tco  #185 (line in Coconut source)
-def exchange(mv: MVector, i: int, x: T.Any) -> IO:  #185 (line in Coconut source)
+def exchange(mv: MVector[_coconut_typevar_A_11], i: int, x: _coconut_typevar_A_11) -> IO[_coconut_typevar_A_11]:  #185 (line in Coconut source)
     """
     exchange :: PrimMonad m => MVector (PrimState m) a -> Int -> a -> m a
     -- writes x and returns the old element
@@ -383,7 +408,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(exchange)  #185 (line in Coconu
 
 
 @_coconut_tco  #193 (line in Coconut source)
-def swap(mv: MVector, i: int, j: int) -> IO:  #193 (line in Coconut source)
+def swap(mv: MVector[T.Any], i: int, j: int) -> IO[Unit]:  #193 (line in Coconut source)
     """
     swap :: PrimMonad m => MVector (PrimState m) a -> Int -> Int -> m ()
     """  #196 (line in Coconut source)
@@ -403,8 +428,10 @@ def _swap(mv: MVector, i: int, j: int) -> T.Tuple[()]:  #200 (line in Coconut so
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_swap)  #200 (line in Coconut source)
 
 
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #207 (line in Coconut source)
+
 @_coconut_tco  #207 (line in Coconut source)
-def set(mv: MVector, x: T.Any) -> IO:  #207 (line in Coconut source)
+def set(mv: MVector[_coconut_typevar_A_12], x: _coconut_typevar_A_12) -> IO[Unit]:  #207 (line in Coconut source)
     """
     set :: PrimMonad m => MVector (PrimState m) a -> a -> m ()
     -- every element set to x
@@ -423,8 +450,10 @@ def _fill(mv: MVector, xs: _coconut.typing.Sequence[T.Any]) -> T.Tuple[()]:  #21
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fill)  #215 (line in Coconut source)
 
 
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #220 (line in Coconut source)
+
 @_coconut_tco  #220 (line in Coconut source)
-def copy(target: MVector, source: MVector) -> IO:  #220 (line in Coconut source)
+def copy(target: MVector[_coconut_typevar_A_13], source: MVector[_coconut_typevar_A_13]) -> IO[Unit]:  #220 (line in Coconut source)
     """
     copy :: PrimMonad m => MVector (PrimState m) a -> MVector (PrimState m) a -> m ()
     -- source's elements written into target (of the same length)
@@ -449,7 +478,7 @@ move = copy  #234 (line in Coconut source)
 
 
 @_coconut_tco  #237 (line in Coconut source)
-def nextPermutation(mv: MVector) -> IO:  #237 (line in Coconut source)
+def nextPermutation(mv: MVector[T.Any]) -> IO[bool]:  #237 (line in Coconut source)
     """
     nextPermutation :: (PrimMonad m, Ord e) => MVector (PrimState m) e -> m Bool
     -- rearranges mv into the next permutation in lexicographic order, or
@@ -476,8 +505,10 @@ def _next_permutation(mv: MVector) -> bool:  #246 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_permutation)  #246 (line in Coconut source)
 
 
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #258 (line in Coconut source)
+
 @_coconut_tco  #258 (line in Coconut source)
-def mapM_(func: _coconut.typing.Callable[[T.Any], T.Any], mv: MVector) -> IO:  #258 (line in Coconut source)
+def mapM_(func: _coconut.typing.Callable[[_coconut_typevar_A_14], IO[T.Any]], mv: MVector[_coconut_typevar_A_14]) -> IO[Unit]:  #258 (line in Coconut source)
     """
     mapM_ :: PrimMonad m => (a -> m b) -> MVector (PrimState m) a -> m ()
     -- (func's results are IO actions, run in order)
@@ -488,8 +519,10 @@ def mapM_(func: _coconut.typing.Callable[[T.Any], T.Any], mv: MVector) -> IO:  #
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapM_)  #258 (line in Coconut source)
 
 
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #266 (line in Coconut source)
+
 @_coconut_tco  #266 (line in Coconut source)
-def imapM_(func: _coconut.typing.Callable[[int, T.Any], T.Any], mv: MVector) -> IO:  #266 (line in Coconut source)
+def imapM_(func: _coconut.typing.Callable[[int, _coconut_typevar_A_15], IO[T.Any]], mv: MVector[_coconut_typevar_A_15]) -> IO[Unit]:  #266 (line in Coconut source)
     """
     imapM_ :: PrimMonad m => (Int -> a -> m b) -> MVector (PrimState m) a -> m ()
     """  #269 (line in Coconut source)
@@ -499,8 +532,11 @@ def imapM_(func: _coconut.typing.Callable[[int, T.Any], T.Any], mv: MVector) -> 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(imapM_)  #266 (line in Coconut source)
 
 
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #273 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #273 (line in Coconut source)
+
 @_coconut_tco  #273 (line in Coconut source)
-def foldl(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any, mv: MVector) -> IO:  #273 (line in Coconut source)
+def foldl(func: _coconut.typing.Callable[[_coconut_typevar_B_0, _coconut_typevar_A_16], _coconut_typevar_B_0], init: _coconut_typevar_B_0, mv: MVector[_coconut_typevar_A_16]) -> IO[_coconut_typevar_B_0]:  #273 (line in Coconut source)
     """
     foldl :: PrimMonad m => (b -> a -> b) -> b -> MVector (PrimState m) a -> m b
     """  #276 (line in Coconut source)
@@ -513,8 +549,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl)  #273 (line in Coconut s
 foldl_ = foldl  #280 (line in Coconut source)
 
 
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #283 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #283 (line in Coconut source)
+
 @_coconut_tco  #283 (line in Coconut source)
-def ifoldl(func: _coconut.typing.Callable[[T.Any, int, T.Any], T.Any], init: T.Any, mv: MVector) -> IO:  #283 (line in Coconut source)
+def ifoldl(func: _coconut.typing.Callable[[_coconut_typevar_B_1, int, _coconut_typevar_A_17], _coconut_typevar_B_1], init: _coconut_typevar_B_1, mv: MVector[_coconut_typevar_A_17]) -> IO[_coconut_typevar_B_1]:  #283 (line in Coconut source)
     """
     ifoldl :: PrimMonad m => (b -> Int -> a -> b) -> b -> MVector (PrimState m) a -> m b
     """  #286 (line in Coconut source)

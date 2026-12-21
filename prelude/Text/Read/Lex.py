@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef720c39
+# __coconut_hash__ = 0xe69dc555
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Text/Read/Lex.coco by the Coconut compiler; edit that file rather than this one.
@@ -84,6 +84,7 @@ else:
 from fractions import Fraction as _Fraction  #6 (line in Coconut source)
 
 import prelude.base.read as _R  #8 (line in Coconut source)
+from prelude.base.types import Unit  #9 (line in Coconut source)
 from prelude.base.types import Maybe  #9 (line in Coconut source)
 from prelude.base.types import Just  #9 (line in Coconut source)
 from prelude.base.types import nothing  #9 (line in Coconut source)
@@ -443,12 +444,12 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #55 (l
 
 #: hsLex :: ReadP String
 #: -- skips whitespace, then reads one token as a String
-hsLex: ReadP = readS_to_P(_R.lex)  #59 (line in Coconut source)
+hsLex: ReadP[str] = readS_to_P(_R.lex)  #59 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #59 (line in Coconut source)
 
 
 @_coconut_tco  #62 (line in Coconut source)
-def expect(lexeme: Lexeme) -> ReadP:  #62 (line in Coconut source)
+def expect(lexeme: Lexeme) -> ReadP[Unit]:  #62 (line in Coconut source)
     """
     expect :: Lexeme -> ReadP ()
     -- succeeds (consuming it) if the next token is lexeme

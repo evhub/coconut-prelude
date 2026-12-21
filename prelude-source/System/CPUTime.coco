@@ -9,7 +9,7 @@ from prelude.base.io import IO
 
 #: getCPUTime :: IO Integer
 #: -- the CPU time used by this process so far, in picoseconds
-getCPUTime: IO = IO(() => _time.process_time_ns() * 1000)
+getCPUTime: IO[int] = IO(() => _time.process_time_ns() * 1000)
 
 #: cpuTimePrecision :: Integer
 #: -- the smallest measurable difference in CPU time, in picoseconds

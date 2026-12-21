@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xab777703
+# __coconut_hash__ = 0x8f4c13b8
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/base/newtype.coco by the Coconut compiler; edit that file rather than this one.
@@ -88,6 +88,7 @@ else:  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
 
+from prelude.base.classes import Monadic  #7 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #7 (line in Coconut source)
 
 
@@ -108,7 +109,7 @@ class Wrapper():  #10 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # type: ignore  #20 (line in Coconut source)
 
-class Newtype(Wrapper):  #23 (line in Coconut source)
+class Newtype(Wrapper, Monadic[T.Any]):  #23 (line in Coconut source)
     """
     Base class for single-field wrapper data types that are Functors,
     Applicatives, Monads, Foldables, and Traversables in the same way as

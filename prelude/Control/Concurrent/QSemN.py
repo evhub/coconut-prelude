@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x553b591b
+# __coconut_hash__ = 0xa39eeed0
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Control/Concurrent/QSemN.coco by the Coconut compiler; edit that file rather than this one.
@@ -81,86 +81,87 @@ else:
 
 
 
-from prelude.base.io import IO  #6 (line in Coconut source)
-from prelude.base.io import ioError  #6 (line in Coconut source)
-from prelude.base.io import userError  #6 (line in Coconut source)
-from prelude.base.classes import fmap  #7 (line in Coconut source)
-from prelude.base.classes import bind  #7 (line in Coconut source)
-from prelude.base.classes import seqM  #7 (line in Coconut source)
-from prelude.Control.Concurrent.STM import TVar  #8 (line in Coconut source)
-from prelude.Control.Concurrent.STM import atomically  #8 (line in Coconut source)
-from prelude.Control.Concurrent.STM import check  #8 (line in Coconut source)
-from prelude.Control.Concurrent.STM import readTVar  #8 (line in Coconut source)
-from prelude.Control.Concurrent.STM import writeTVar  #8 (line in Coconut source)
-from prelude.Control.Concurrent.STM import modifyTVar  #8 (line in Coconut source)
-from prelude.Control.Concurrent.STM import newTVarIO  #8 (line in Coconut source)
+from prelude.base.types import Unit  #6 (line in Coconut source)
+from prelude.base.io import IO  #7 (line in Coconut source)
+from prelude.base.io import ioError  #7 (line in Coconut source)
+from prelude.base.io import userError  #7 (line in Coconut source)
+from prelude.base.classes import fmap  #8 (line in Coconut source)
+from prelude.base.classes import bind  #8 (line in Coconut source)
+from prelude.base.classes import seqM  #8 (line in Coconut source)
+from prelude.Control.Concurrent.STM import TVar  #9 (line in Coconut source)
+from prelude.Control.Concurrent.STM import atomically  #9 (line in Coconut source)
+from prelude.Control.Concurrent.STM import check  #9 (line in Coconut source)
+from prelude.Control.Concurrent.STM import readTVar  #9 (line in Coconut source)
+from prelude.Control.Concurrent.STM import writeTVar  #9 (line in Coconut source)
+from prelude.Control.Concurrent.STM import modifyTVar  #9 (line in Coconut source)
+from prelude.Control.Concurrent.STM import newTVarIO  #9 (line in Coconut source)
 
 
-class QSemN(_coconut.typing.NamedTuple("QSemN", [("quantity", 'TVar')])):  #11 (line in Coconut source)
+class QSemN(_coconut.typing.NamedTuple("QSemN", [("quantity", 'TVar')])):  #12 (line in Coconut source)
     """
     data QSemN
     -- a semaphore holding a quantity of a resource (a TVar of how much is
     --  available); waiting for more than is available blocks, and the
     --  wait can be interrupted by an asynchronous exception
-    """  #17 (line in Coconut source)
-    __slots__ = ()  #11 (line in Coconut source)
-    _coconut_is_data = True  #11 (line in Coconut source)
-    __match_args__ = ('quantity',)  #11 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #11 (line in Coconut source)
-    def __eq__(self, other):  #11 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
-    def __hash__(self):  #11 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #11 (line in Coconut source)
-    if not TYPE_CHECKING:  #11 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #11 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #11 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #11 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (quantity,) = _coconut.data_field_getters(1)  #11 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #11 (line in Coconut source)
+    """  #18 (line in Coconut source)
+    __slots__ = ()  #12 (line in Coconut source)
+    _coconut_is_data = True  #12 (line in Coconut source)
+    __match_args__ = ('quantity',)  #12 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #12 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #12 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #12 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #12 (line in Coconut source)
+    def __eq__(self, other):  #12 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #12 (line in Coconut source)
+    def __hash__(self):  #12 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #12 (line in Coconut source)
+    if not TYPE_CHECKING:  #12 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #12 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #12 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #12 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (quantity,) = _coconut.data_field_getters(1)  #12 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #12 (line in Coconut source)
 
-    def __repr__(self) -> str:  #18 (line in Coconut source)
-        return "<QSemN>"  #18 (line in Coconut source)
+    def __repr__(self) -> str:  #19 (line in Coconut source)
+        return "<QSemN>"  #19 (line in Coconut source)
 
 
 
-@_coconut_tco  #21 (line in Coconut source)
-def newQSemN(n: int) -> IO:  #21 (line in Coconut source)
+@_coconut_tco  #22 (line in Coconut source)
+def newQSemN(n: int) -> IO[QSemN]:  #22 (line in Coconut source)
     """
     newQSemN :: Int -> IO QSemN
-    """  #24 (line in Coconut source)
-    if n >= 0:  #25 (line in Coconut source)
-        return fmap(QSemN, newTVarIO(n))  #25 (line in Coconut source)
-    return _coconut_tail_call_of(ioError)(userError("newQSemN: Initial quantity must be non-negative"))  #25 (line in Coconut source)
+    """  #25 (line in Coconut source)
+    if n >= 0:  #26 (line in Coconut source)
+        return fmap(QSemN, newTVarIO(n))  #26 (line in Coconut source)
+    return _coconut_tail_call_of(ioError)(userError("newQSemN: Initial quantity must be non-negative"))  #26 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newQSemN)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newQSemN)  #22 (line in Coconut source)
 
 
-@_coconut_tco  #28 (line in Coconut source)
-def waitQSemN(sem: QSemN, n: int) -> IO:  #28 (line in Coconut source)
+@_coconut_tco  #29 (line in Coconut source)
+def waitQSemN(sem: QSemN, n: int) -> IO[Unit]:  #29 (line in Coconut source)
     """
     waitQSemN :: QSemN -> Int -> IO ()
     -- waits until n is available, then takes it
-    """  #32 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)((bind)(readTVar(sem.quantity), (lambda have: (seqM)(check(have >= n), writeTVar(sem.quantity, have - n)))))  #33 (line in Coconut source)
+    """  #33 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)((bind)(readTVar(sem.quantity), (lambda have: (seqM)(check(have >= n), writeTVar(sem.quantity, have - n)))))  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitQSemN)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitQSemN)  #29 (line in Coconut source)
 
 
-@_coconut_tco  #36 (line in Coconut source)
-def signalQSemN(sem: QSemN, n: int) -> IO:  #36 (line in Coconut source)
+@_coconut_tco  #37 (line in Coconut source)
+def signalQSemN(sem: QSemN, n: int) -> IO[Unit]:  #37 (line in Coconut source)
     """
     signalQSemN :: QSemN -> Int -> IO ()
     -- gives back n
-    """  #40 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(modifyTVar(sem.quantity, _coconut_partial((_coconut.operator.add), n)))  #41 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(modifyTVar(sem.quantity, _coconut_partial((_coconut.operator.add), n)))  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(signalQSemN)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(signalQSemN)  #37 (line in Coconut source)
 
 
-__all__ = ["QSemN", "newQSemN", "waitQSemN", "signalQSemN"]  #44 (line in Coconut source)
+__all__ = ["QSemN", "newQSemN", "waitQSemN", "signalQSemN"]  #45 (line in Coconut source)

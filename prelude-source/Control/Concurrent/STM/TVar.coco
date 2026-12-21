@@ -28,7 +28,7 @@ def _register_delay(microseconds: int) -> TVar:
     return tvar
 
 
-def registerDelay(microseconds: int) -> IO =
+def registerDelay(microseconds: int) -> IO[TVar[bool]] =
     """
     registerDelay :: Int -> IO (TVar Bool)
     -- a TVar that becomes True after the given number of microseconds

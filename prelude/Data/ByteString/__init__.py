@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6e72f379
+# __coconut_hash__ = 0x517960b9
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Data/ByteString/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -104,6 +104,7 @@ else:  #20 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #20 (line in Coconut source)
 from itertools import accumulate as _accumulate  #21 (line in Coconut source)
 
+from prelude.base.types import Unit  #23 (line in Coconut source)
 from prelude.base.types import Maybe  #23 (line in Coconut source)
 from prelude.base.types import Just  #23 (line in Coconut source)
 from prelude.base.types import nothing  #23 (line in Coconut source)
@@ -1170,7 +1171,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_bytes)  #744 (line in Co
 
 
 @_coconut_tco  #750 (line in Coconut source)
-def readFile(path: str) -> IO:  #750 (line in Coconut source)
+def readFile(path: str) -> IO[bytes]:  #750 (line in Coconut source)
     """
     readFile :: FilePath -> IO ByteString
     """  #753 (line in Coconut source)
@@ -1181,7 +1182,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFile)  #750 (line in Coconu
 
 
 @_coconut_tco  #757 (line in Coconut source)
-def writeFile(path: str, bs: bytes) -> IO:  #757 (line in Coconut source)
+def writeFile(path: str, bs: bytes) -> IO[Unit]:  #757 (line in Coconut source)
     """
     writeFile :: FilePath -> ByteString -> IO ()
     """  #760 (line in Coconut source)
@@ -1192,7 +1193,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFile)  #757 (line in Cocon
 
 
 @_coconut_tco  #764 (line in Coconut source)
-def appendFile(path: str, bs: bytes) -> IO:  #764 (line in Coconut source)
+def appendFile(path: str, bs: bytes) -> IO[Unit]:  #764 (line in Coconut source)
     """
     appendFile :: FilePath -> ByteString -> IO ()
     """  #767 (line in Coconut source)
@@ -1211,7 +1212,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_binary)  #771 (line in Coconut
 
 
 @_coconut_tco  #776 (line in Coconut source)
-def hGet(handle: T.Any, n: int) -> IO:  #776 (line in Coconut source)
+def hGet(handle: T.Any, n: int) -> IO[bytes]:  #776 (line in Coconut source)
     """
     hGet :: Handle -> Int -> IO ByteString
     -- reads up to n bytes (fewer only at the end of the file)
@@ -1223,7 +1224,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGet)  #776 (line in Coconut so
 
 
 @_coconut_tco  #784 (line in Coconut source)
-def hGetSome(handle: T.Any, n: int) -> IO:  #784 (line in Coconut source)
+def hGetSome(handle: T.Any, n: int) -> IO[bytes]:  #784 (line in Coconut source)
     """
     hGetSome :: Handle -> Int -> IO ByteString
     -- reads up to n bytes, returning as soon as any are available
@@ -1235,7 +1236,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetSome)  #784 (line in Coconu
 
 
 @_coconut_tco  #792 (line in Coconut source)
-def hGetLine(handle: T.Any) -> IO:  #792 (line in Coconut source)
+def hGetLine(handle: T.Any) -> IO[bytes]:  #792 (line in Coconut source)
     """
     hGetLine :: Handle -> IO ByteString
     """  #795 (line in Coconut source)
@@ -1256,7 +1257,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_line)  #799 (line in Cocon
 
 
 @_coconut_tco  #803 (line in Coconut source)
-def hGetContents(handle: T.Any) -> IO:  #803 (line in Coconut source)
+def hGetContents(handle: T.Any) -> IO[bytes]:  #803 (line in Coconut source)
     """
     hGetContents :: Handle -> IO ByteString
     """  #806 (line in Coconut source)
@@ -1267,7 +1268,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetContents)  #803 (line in Co
 
 
 @_coconut_tco  #810 (line in Coconut source)
-def hPut(handle: T.Any, bs: bytes) -> IO:  #810 (line in Coconut source)
+def hPut(handle: T.Any, bs: bytes) -> IO[Unit]:  #810 (line in Coconut source)
     """
     hPut :: Handle -> ByteString -> IO ()
     """  #813 (line in Coconut source)
@@ -1281,7 +1282,7 @@ hPutStr = hPut  #817 (line in Coconut source)
 
 
 @_coconut_tco  #820 (line in Coconut source)
-def putStr(bs: bytes) -> IO:  #820 (line in Coconut source)
+def putStr(bs: bytes) -> IO[Unit]:  #820 (line in Coconut source)
     """
     putStr :: ByteString -> IO ()
     """  #823 (line in Coconut source)
@@ -1292,16 +1293,16 @@ def putStr(bs: bytes) -> IO:  #820 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(putStr)  #820 (line in Coconut source)
 
 
-getLine: IO = IO(lambda: _sys.stdin.buffer.readline().removesuffix(b"\n"))  #828 (line in Coconut source)
+getLine: IO[bytes] = IO(lambda: _sys.stdin.buffer.readline().removesuffix(b"\n"))  #828 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #828 (line in Coconut source)
 
 #: getContents :: IO ByteString
-getContents: IO = IO(lambda: _sys.stdin.buffer.read())  #831 (line in Coconut source)
+getContents: IO[bytes] = IO(lambda: _sys.stdin.buffer.read())  #831 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #831 (line in Coconut source)
 
 
 @_coconut_tco  #834 (line in Coconut source)
-def interact(func: _coconut.typing.Callable[[bytes], bytes]) -> IO:  #834 (line in Coconut source)
+def interact(func: _coconut.typing.Callable[[bytes], bytes]) -> IO[Unit]:  #834 (line in Coconut source)
     """
     interact :: (ByteString -> ByteString) -> IO ()
     """  #837 (line in Coconut source)

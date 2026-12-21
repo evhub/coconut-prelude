@@ -52,6 +52,7 @@ prelude-source/
 ├── typevars.coco            # shared TypeVars
 ├── util.coco                # of, curried, uncurried, deriving, readable constructor registries
 ├── base/                    # the implementation that the public modules re-export
+│   ├── instances.coco       # defines/method (how every type class method is looked up), @instance, @overloaded
 │   ├── classes.coco         # Functor/Applicative/Monad/Semigroup/Monoid/Alternative dispatch,
 │   │                        #   placeholders (Pure, Fail, Mempty, Empty), asTypeOf, rebuild
 │   ├── types.coco           # Bool, Ordering, Maybe, Either, tuples, combinators, error/undefined
@@ -62,7 +63,7 @@ prelude-source/
 │   ├── trampoline.coco      # stack-safe interpreter for IO, State, Reader, and STM
 │   ├── io.coco              # the IO monad and basic I/O
 │   ├── ioerror.coco         # IOErrorType and GHC's IOError fields on OSErrors
-│   ├── do_notation.coco     # generator-based do notation
+│   ├── do_notation.coco     # do notation from async functions (or generators), and among
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
 │   └── operators.coco       # custom operator definitions
 ├── Data/                    # Data.List (package, with NonEmpty and Split), Text and ByteString (packages), Time (package), Maybe, Either,
@@ -82,7 +83,8 @@ prelude-source/
 
 ### Design
 
-- **Type classes are dunder methods** (`__fmap__`, `__pure__`, `__ap__`, `__bind__`/`__join__`, `__fail__`, `__mappend__`, `__mempty__`, `__empty__`, `__alt__`, `__toList__`, `__traverse__`, `__show__`/`__showsPrec__`, `__fromEnum__`/`__toEnum__`, `__minBound__`/`__maxBound__`). The generic functions in `base/` check for these first, then fall back to default instances for Python's built-in types. Static methods like `__pure__` are called on an example value. A `T.Protocol` for one of these methods (`SupportsFmap`, `Bifunctor`, …) makes its parameters positional-only (`def __fmap__(self, func: F, /)`): pyright matches a protocol's parameters by name otherwise, so an instance that names its parameter differently wouldn't match.
+- **Type classes are dunder methods** (`__fmap__`, `__pure__`, `__ap__`, `__bind__`/`__join__`, `__fail__`, `__mappend__`, `__mempty__`, `__empty__`, `__alt__`, `__toList__`, `__traverse__`, `__show__`/`__showsPrec__`, `__fromEnum__`/`__toEnum__`, `__minBound__`/`__maxBound__`). The generic functions in `base/` check for these first, then fall back to default instances for Python's built-in types. Static methods like `__pure__` are called on an example value. Look a method up with ``x `defines` "__m__"`` and call it as `method(x, "__m__")(...)`, never with `hasattr` and `x.__m__(...)`: those miss the instances declared for other people's types with `@instance`. A `T.Protocol` for one of these methods (`SupportsFmap`, `Bifunctor`, …) makes its parameters positional-only (`def __fmap__(self, func: F, /)`): pyright matches a protocol's parameters by name otherwise, so an instance that names its parameter differently wouldn't match.
+- **Monads are typed and awaitable.** Every monad has `Monadic[A]` as a base class (`data IO[A](...) from Monadic[A]`), where `A` is its result, so that `x = await m` in an `@do async def` block gives `x` its type. Type its methods generically (`def __bind__[B](self, func: A -> IO[B]) -> IO[B]`), and give a method that takes another action its own variable (`def __alt__[B](self, other: STM[B]) -> STM[A | B]`): `other: STM[A]` would make the type invariant, so `STM[Just[int]]` wouldn't be an `STM[Maybe[int]]`. Never return a bare `IO` (`IO[Unit]` for Haskell's `IO ()`): pyright tries every overload of `bind` on an unknown type, and nested lambdas make that exponential. Write new code and tests with more than two binds as `@do async def` blocks.
 - **Return-type polymorphism** uses placeholder values (`Pure`, `Fail`, `Mempty`, `Empty`, all subclasses of `Polymorphic`), resolved against a concrete value with `asTypeOf`.
 - **Sum types** are `union`s (generic where appropriate; variants are `data` statements, and shared methods go in a final `with:` block) so pyright checks exhaustiveness. `deriving(...)` in `util.coco` adds Ord/Enum/Bounded/Read.
 - **Effects** (`IO`, `State`, `Reader`, `STM`) wrap either a primitive or a `Bind` node, and run through `trampoline.drive`, which relies on Coconut's TCO for stack safety. The monad transformers (`Control/Monad/Trans/`) also build `Bind` nodes, which their tail-recursive `_run` loops unwind; `lift(m)`/`liftIO(io)` return `Lift`/`LiftIO` placeholders resolved by the transformer they're bound into.

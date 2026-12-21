@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7c9e1546
+# __coconut_hash__ = 0xbaec29e5
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../prelude-source/Data/Tree.coco by the Coconut compiler; edit that file rather than this one.
@@ -92,6 +92,7 @@ else:  #8 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #8 (line in Coconut source)
 
 from prelude.base.classes import fmap  #10 (line in Coconut source)
+from prelude.base.classes import Monadic  #10 (line in Coconut source)
 from prelude.base.classes import bind  #10 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #10 (line in Coconut source)
 from prelude.base.foldable import traverse  #11 (line in Coconut source)
@@ -118,7 +119,7 @@ if TYPE_CHECKING:  #18 (line in Coconut source)
 else:  #18 (line in Coconut source)
     class _coconut_data_fields_Node(_coconut.typing.NamedTuple("Node", [("rootLabel", '_coconut_typevar_A_0'), ("subForest", 'T.List[Node[_coconut_typevar_A_0]]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #18 (line in Coconut source)
         __slots__ = ()  #18 (line in Coconut source)
-class Node(_coconut_data_fields_Node[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #18 (line in Coconut source)
+class Node(_coconut_data_fields_Node[_coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #18 (line in Coconut source)
     """
     data Tree a = Node {rootLabel :: a, subForest :: [Tree a]}
     -- Node(x) is a leaf; the subforest is always stored as a list

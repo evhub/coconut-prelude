@@ -7,6 +7,7 @@ components), Const, and any type with a __bimap__(self, f, g) method.
 
 import typing as T
 
+from prelude.base.instances import defines, method
 from prelude.base.types import Left, Right
 from prelude.base.classes import _is_plain_tuple
 
@@ -24,7 +25,7 @@ case def bimap:
     bimap :: Bifunctor p => (a -> b) -> (c -> d) -> p a c -> p b d
     """
     type(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any
-    case(f, g, x if x `hasattr` "__bimap__") = x.__bimap__(f, g)
+    case(f, g, x if x `defines` "__bimap__") = method(x, "__bimap__")(f, g)
     case(f, _, Left(a)) = Left(f(a))
     case(_, g, Right(b)) = Right(g(b))
     case(f, g, (*init, p, q) as x if _is_plain_tuple(x)) = (*init, f(p), g(q))

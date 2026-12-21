@@ -117,6 +117,7 @@ def test_Printf(capsys: T.Any) -> None:
     assert [str(raised(() => printfString(*bad)))[:7] for bad in bads] == ["printf:"] * len(bads)
     unIO(printf("%s=%d\n", "x", 3) >>> hPrintf(stdout, "%03d\n", 7))
     assert capsys.readouterr().out == "x=3\n007\n"
+    assert unIO(printf("")) == () == unIO(hPrintf(stdout, "%s", ""))
 
 
 def test_Read() -> None:

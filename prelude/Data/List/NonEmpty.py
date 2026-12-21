@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x657ee621
+# __coconut_hash__ = 0x550ddb1f
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../prelude-source/Data/List/NonEmpty.coco by the Coconut compiler; edit that file rather than this one.
@@ -101,6 +101,7 @@ from prelude.base.types import Just  #15 (line in Coconut source)
 from prelude.base.types import nothing  #15 (line in Coconut source)
 from prelude.base.types import error  #15 (line in Coconut source)
 from prelude.base.classes import fmap  #16 (line in Coconut source)
+from prelude.base.classes import Monadic  #16 (line in Coconut source)
 from prelude.base.classes import mappend  #16 (line in Coconut source)
 from prelude.base.show import showsPrec  #17 (line in Coconut source)
 from prelude.util import readable_infix_constructors  #18 (line in Coconut source)
@@ -124,7 +125,7 @@ else:  #22 (line in Coconut source)
     class _coconut_data_fields_NonEmpty(_coconut.typing.NamedTuple("NonEmpty", [("head", '_coconut_typevar_A_0'), ("tail", 'T.List[_coconut_typevar_A_0]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #22 (line in Coconut source)
         __slots__ = ()  #22 (line in Coconut source)
 @derive_data_methods  #21 (line in Coconut source)
-class NonEmpty(_coconut_data_fields_NonEmpty[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #22 (line in Coconut source)
+class NonEmpty(_coconut_data_fields_NonEmpty[_coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #22 (line in Coconut source)
     """
     data NonEmpty a = a :| [a]
     -- NonEmpty(x, xs) is a two-field data type (so list(ne) is (head,
@@ -337,11 +338,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #130 (line in Coconut 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #137 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #137 (line in Coconut source)
 
+@_coconut_tco  #137 (line in Coconut source)
 def map(func: _coconut.typing.Callable[[_coconut_typevar_A_10], _coconut_typevar_B_2], ne: NonEmpty[_coconut_typevar_A_10]) -> NonEmpty[_coconut_typevar_B_2]:  #137 (line in Coconut source)
     """
     map :: (a -> b) -> NonEmpty a -> NonEmpty b
     """  #140 (line in Coconut source)
-    return fmap(func, ne)  # type: ignore  # (see "Typing fmap" in docs/haskell-in-coconut.md)  #141 (line in Coconut source)
+    return _coconut_tail_call_of(ne.__fmap__)(func)  #141 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #137 (line in Coconut source)

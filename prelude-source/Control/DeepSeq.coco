@@ -13,6 +13,8 @@ result is ignored) and __force__(self) to return its evaluated form.
 import typing as T
 import collections.abc as _abc
 
+from prelude.base.instances import defines, method
+
 
 def _is_lazy(x: T.Any) -> bool =
     # an iterator, or a lazy Coconut built-in like map or reiterable, rather than a container
@@ -28,10 +30,10 @@ def force(x: T.Any) -> T.Any:
     force :: NFData a => a -> a
     -- x with every lazy iterator inside it evaluated into a list
     """
-    if x `hasattr` "__force__":
-        return x.__force__()
-    if x `hasattr` "__rnf__":
-        x.__rnf__()
+    if x `defines` "__force__":
+        return method(x, "__force__")()
+    if x `defines` "__rnf__":
+        method(x, "__rnf__")()
         return x
     match x:
         case str() or bytes() or int() or float() or complex() or None:

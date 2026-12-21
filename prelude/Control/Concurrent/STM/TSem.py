@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7241060d
+# __coconut_hash__ = 0xb981abf8
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TSem.coco by the Coconut compiler; edit that file rather than this one.
@@ -80,102 +80,103 @@ else:
 
 
 
-from prelude.base.classes import seqM  #5 (line in Coconut source)
-from prelude.base.classes import bind  #5 (line in Coconut source)
-from prelude.base.classes import fmap  #5 (line in Coconut source)
-from prelude.base.io import IO  #6 (line in Coconut source)
-from prelude.Control.Monad.STM import STM  #7 (line in Coconut source)
-from prelude.Control.Monad.STM import TVar  #7 (line in Coconut source)
-from prelude.Control.Monad.STM import newTVar  #7 (line in Coconut source)
-from prelude.Control.Monad.STM import readTVar  #7 (line in Coconut source)
-from prelude.Control.Monad.STM import writeTVar  #7 (line in Coconut source)
-from prelude.Control.Monad.STM import modifyTVar  #7 (line in Coconut source)
-from prelude.Control.Monad.STM import check  #7 (line in Coconut source)
+from prelude.base.types import Unit  #5 (line in Coconut source)
+from prelude.base.classes import seqM  #6 (line in Coconut source)
+from prelude.base.classes import bind  #6 (line in Coconut source)
+from prelude.base.classes import fmap  #6 (line in Coconut source)
+from prelude.base.io import IO  #7 (line in Coconut source)
+from prelude.Control.Monad.STM import STM  #8 (line in Coconut source)
+from prelude.Control.Monad.STM import TVar  #8 (line in Coconut source)
+from prelude.Control.Monad.STM import newTVar  #8 (line in Coconut source)
+from prelude.Control.Monad.STM import readTVar  #8 (line in Coconut source)
+from prelude.Control.Monad.STM import writeTVar  #8 (line in Coconut source)
+from prelude.Control.Monad.STM import modifyTVar  #8 (line in Coconut source)
+from prelude.Control.Monad.STM import check  #8 (line in Coconut source)
 
 
-class TSem(_coconut.typing.NamedTuple("TSem", [("count", 'TVar')])):  #10 (line in Coconut source)
+class TSem(_coconut.typing.NamedTuple("TSem", [("count", 'TVar')])):  #11 (line in Coconut source)
     """
     data TSem
     -- a TVar counting the units available
-    """  #14 (line in Coconut source)
-    __slots__ = ()  #10 (line in Coconut source)
-    _coconut_is_data = True  #10 (line in Coconut source)
-    __match_args__ = ('count',)  #10 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #10 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #10 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #10 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #10 (line in Coconut source)
-    def __eq__(self, other):  #10 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #10 (line in Coconut source)
-    def __hash__(self):  #10 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #10 (line in Coconut source)
-    if not TYPE_CHECKING:  #10 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #10 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #10 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #10 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (count,) = _coconut.data_field_getters(1)  #10 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #10 (line in Coconut source)
+    """  #15 (line in Coconut source)
+    __slots__ = ()  #11 (line in Coconut source)
+    _coconut_is_data = True  #11 (line in Coconut source)
+    __match_args__ = ('count',)  #11 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #11 (line in Coconut source)
+    def __eq__(self, other):  #11 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
+    def __hash__(self):  #11 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #11 (line in Coconut source)
+    if not TYPE_CHECKING:  #11 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #11 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #11 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #11 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (count,) = _coconut.data_field_getters(1)  #11 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #11 (line in Coconut source)
 
-    def __repr__(self) -> str:  #15 (line in Coconut source)
-        return "<TSem>"  #15 (line in Coconut source)
+    def __repr__(self) -> str:  #16 (line in Coconut source)
+        return "<TSem>"  #16 (line in Coconut source)
 
 
 
-def newTSem(n: int) -> STM:  #18 (line in Coconut source)
+def newTSem(n: int) -> STM[TSem]:  #19 (line in Coconut source)
     """
     newTSem :: Integer -> STM TSem
-    """  #21 (line in Coconut source)
-    return (fmap)(TSem, newTVar(n))  #22 (line in Coconut source)
+    """  #22 (line in Coconut source)
+    return (fmap)(TSem, newTVar(n))  #23 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTSem)  #18 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTSem)  #19 (line in Coconut source)
 
 
-@_coconut_tco  #25 (line in Coconut source)
-def newTSemIO(n: int) -> IO:  #25 (line in Coconut source)
+@_coconut_tco  #26 (line in Coconut source)
+def newTSemIO(n: int) -> IO[TSem]:  #26 (line in Coconut source)
     """
     newTSemIO :: Integer -> IO TSem (not in the stm package)
-    """  #28 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: TSem(TVar(n)))  #29 (line in Coconut source)
+    """  #29 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: TSem(TVar(n)))  #30 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTSemIO)  #25 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTSemIO)  #26 (line in Coconut source)
 
 
-@_coconut_tco  #32 (line in Coconut source)
-def waitTSem(sem: TSem) -> STM:  #32 (line in Coconut source)
+@_coconut_tco  #33 (line in Coconut source)
+def waitTSem(sem: TSem) -> STM[Unit]:  #33 (line in Coconut source)
     """
     waitTSem :: TSem -> STM ()
     -- takes a unit, retrying while there are none
-    """  #36 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(sem.count), (lambda n: (seqM)(check(n > 0), writeTVar(sem.count, n - 1))))  #37 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(sem.count), (lambda n: (seqM)(check(n > 0), writeTVar(sem.count, n - 1))))  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitTSem)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitTSem)  #33 (line in Coconut source)
 
 
-@_coconut_tco  #40 (line in Coconut source)
-def signalTSemN(n: int, sem: TSem) -> STM:  #40 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def signalTSemN(n: int, sem: TSem) -> STM[Unit]:  #41 (line in Coconut source)
     """
     signalTSemN :: Natural -> TSem -> STM ()
     -- returns n units
-    """  #44 (line in Coconut source)
-    return _coconut_tail_call_of(modifyTVar)(sem.count, (_coconut_complex_partial(_coconut.operator.add, {1: n}, 2, ())))  #45 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return _coconut_tail_call_of(modifyTVar)(sem.count, (_coconut_complex_partial(_coconut.operator.add, {1: n}, 2, ())))  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(signalTSemN)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(signalTSemN)  #41 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def signalTSem(sem: TSem) -> STM:  #48 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def signalTSem(sem: TSem) -> STM[Unit]:  #49 (line in Coconut source)
     """
     signalTSem :: TSem -> STM ()
     -- returns a unit
-    """  #52 (line in Coconut source)
-    return _coconut_tail_call_of(signalTSemN)(1, sem)  #53 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    return _coconut_tail_call_of(signalTSemN)(1, sem)  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(signalTSem)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(signalTSem)  #49 (line in Coconut source)
 
 
-__all__ = ["TSem", "newTSem", "newTSemIO", "waitTSem", "signalTSem", "signalTSemN"]  #56 (line in Coconut source)
+__all__ = ["TSem", "newTSem", "newTSemIO", "waitTSem", "signalTSem", "signalTSemN"]  #57 (line in Coconut source)

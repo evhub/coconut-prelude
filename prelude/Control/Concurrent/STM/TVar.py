@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x67feac8c
+# __coconut_hash__ = 0x622deec8
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TVar.coco by the Coconut compiler; edit that file rather than this one.
@@ -109,7 +109,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_register_delay)  #23 (line in 
 
 
 @_coconut_tco  #31 (line in Coconut source)
-def registerDelay(microseconds: int) -> IO:  #31 (line in Coconut source)
+def registerDelay(microseconds: int) -> IO[TVar[bool]]:  #31 (line in Coconut source)
     """
     registerDelay :: Int -> IO (TVar Bool)
     -- a TVar that becomes True after the given number of microseconds

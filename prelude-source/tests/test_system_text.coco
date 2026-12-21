@@ -9,6 +9,7 @@ import pytest
 from prelude.tests.helpers import raised
 from prelude.base.classes import \fmap
 from prelude.base.types import Just, nothing, Left, Right, lt, eq, gt
+from prelude.Data.Maybe import fromJust
 from prelude.base.io import unIO
 from prelude.base.do_notation import do
 from prelude.System.Exit import ExitSuccess, ExitFailure
@@ -180,15 +181,15 @@ def test_create_process(tmp_path: T.Any) -> None:
     )
     i, o, e, ph = unIO(P.createProcess(cat))
     assert e == nothing
-    unIO(hPutStr(i.x, "piped"))
-    unIO(hClose(i.x))
-    assert unIO(hGetContents(o.x)) == "piped"
+    unIO(hPutStr(fromJust(i), "piped"))
+    unIO(hClose(fromJust(i)))
+    assert unIO(hGetContents(fromJust(o))) == "piped"
     assert unIO(P.waitForProcess(ph)) == ExitSuccess()
     assert unIO(P.getProcessExitCode(ph)) == Just(ExitSuccess())
     assert unIO(P.getPid(ph)) == nothing
 
     echo = P.proc(python, ["-c", "print('with')"])._replace(std_out=P.CreatePipe())
-    assert unIO(P.withCreateProcess(echo, (i, o, e, ph) => hGetContents(o.x))).strip() == "with"
+    assert unIO(P.withCreateProcess(echo, (i, o, e, ph) => hGetContents(fromJust(o)))).strip() == "with"
 
 
 def test_spawn_and_terminate() -> None:

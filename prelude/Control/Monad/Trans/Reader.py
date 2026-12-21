@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4a61a075
+# __coconut_hash__ = 0xfbc38e01
 
 # Compiled with Coconut version 3.4.0-post_dev4
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Reader.coco by the Coconut compiler; edit that file rather than this one.
@@ -89,6 +89,7 @@ else:  #6 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
 
+from prelude.base.classes import Monadic  #8 (line in Coconut source)
 from prelude.base.classes import pure  #8 (line in Coconut source)
 from prelude.base.classes import bind  #8 (line in Coconut source)
 from prelude.base.classes import liftIO  #8 (line in Coconut source)
@@ -99,7 +100,7 @@ from prelude.base.classes import Pure  #8 (line in Coconut source)
 from prelude.base.trampoline import Bind  #9 (line in Coconut source)
 
 
-class ReaderT(_coconut.collections.namedtuple("ReaderT", ('action',))):  #12 (line in Coconut source)
+class ReaderT(_coconut.collections.namedtuple("ReaderT", ('action',)), Monadic[T.Any]):  #12 (line in Coconut source)
     """
     newtype ReaderT r m a = ReaderT {runReaderT :: r -> m a}
     -- binds are run by a loop, so long chains of binds run in constant

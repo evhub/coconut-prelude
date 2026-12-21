@@ -216,10 +216,10 @@ def utcTimeToPOSIXSeconds(t: UTCTime) -> NominalDiffTime =
 
 
 #: getPOSIXTime :: IO POSIXTime
-getPOSIXTime: IO = IO(() => NominalDiffTime(_time.time_ns() * 1000))
+getPOSIXTime: IO[NominalDiffTime] = IO(() => NominalDiffTime(_time.time_ns() * 1000))
 
 #: getCurrentTime :: IO UTCTime
-getCurrentTime: IO = IO(() => posixSecondsToUTCTime(NominalDiffTime(_time.time_ns() * 1000)))
+getCurrentTime: IO[UTCTime] = IO(() => posixSecondsToUTCTime(NominalDiffTime(_time.time_ns() * 1000)))
 
 
 def addUTCTime(t: T.Any, utc: UTCTime) -> UTCTime =
