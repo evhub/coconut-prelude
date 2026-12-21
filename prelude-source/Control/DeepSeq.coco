@@ -25,29 +25,20 @@ def _is_lazy(x: T.Any) -> bool =
     )
 
 
-def force(x: T.Any) -> T.Any:
+case def force:
     """
     force :: NFData a => a -> a
     -- x with every lazy iterator inside it evaluated into a list
     """
-    if x `defines` "__force__":
-        return method(x, "__force__")()
-    if x `defines` "__rnf__":
-        method(x, "__rnf__")()
-        return x
-    match x:
-        case str() or bytes() or int() or float() or complex() or None:
-            return x
-        case _ if x `hasattr` "_fields":
-            return type(x)._make(map(force, x))
-        case _ if x `isinstance` _abc.Mapping:
-            return T.cast(T.Any, type(x))({k: force(v) for k, v in x.items()})
-        case _ if x `isinstance` (tuple, list, frozenset, set):
-            return T.cast(T.Any, type(x))(map(force, x))
-        case _ if _is_lazy(x):
-            return [force(y) for y in x]
-        case _:
-            return x
+    type(x: T.Any) -> T.Any
+    case(x if x `defines` "__force__") = method(x, "__force__")()
+    case(x if x `defines` "__rnf__") = ident(x, side_effect=_ => method(x, "__rnf__")())
+    case(x `isinstance` (str, bytes, int, float, complex)) = x
+    case(x if x `hasattr` "_fields") = type(x)._make(map(force, x))
+    case(x `isinstance` _abc.Mapping) = T.cast(T.Any, type(x))({k: force(v) for k, v in x.items()})
+    case(x `isinstance` (tuple, list, frozenset, set)) = T.cast(T.Any, type(x))(map(force, x))
+    case(x `_is_lazy`) = [force(y) for y in x]
+    case(x) = x
 
 
 def rnf(x: T.Any) -> None =

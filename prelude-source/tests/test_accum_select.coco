@@ -1,0 +1,100 @@
+"""Tests for the Accum and Select monad transformers."""
+
+import typing as T
+
+from prelude.base.types import Just, nothing
+from prelude.base.classes import pure, bind, seqM, mempty, empty, alt, liftIO, \lift
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO, putStrLn
+from prelude.Control.Monad.Accum import add, look, looks, accum, runAccum, runAccumT, evalAccumT, execAccum, execAccumT
+from prelude.Control.Monad.Trans.Accum import AccumT, accumToStateT, readerToAccumT, writerToAccumT, mapAccumT
+from prelude.Control.Monad.Trans.Cont import evalContT
+from prelude.Control.Monad.Trans.Maybe import runMaybeT, MaybeT
+from prelude.Control.Monad.Trans.Reader import asks
+from prelude.Control.Monad.Trans.Select import SelectT, select, runSelect, runSelectT, selectToContT, mapSelectT
+from prelude.Control.Monad.Trans.State import runStateT
+from prelude.Control.Monad.Trans.Writer import tell
+from prelude.Data.Monoid import Sum
+from prelude.tests.helpers import raised
+
+
+@do
+async def fresh(name: str) -> AccumT:
+    """Add a name, with primes if it's already taken."""
+    taken = await look
+    unused = next(dropwhile((.in taken), (name + "'" * i for i in count())))
+    await add([unused])
+    return pure(unused)
+
+
+@do
+async def three() -> AccumT:
+    return pure((await fresh("x"), await fresh("y"), await fresh("x")))
+
+
+def test_accum() -> None:
+    assert runAccum(three(), ["y"]) == (("x", "y'", "x'"), ["x", "y'", "x'"])
+    assert runAccum(looks(len), "abc") == (3, mempty)
+    assert execAccum(accum(w => (w, w + "!")) `seqM` add("?"), "a") == "a!?"
+    assert unIO(execAccumT(liftIO(IO(() => 1)) `bind` (x => add([x])), [])) == [1]
+    assert runAccumT(add("a") `seqM` lift(nothing), "") == nothing
+    assert runAccumT(empty `alt` add("a"), "").val[1] == "a"
+
+
+def test_accum_conversions() -> None:
+    assert runStateT(accumToStateT(add([2]) `seqM` look), [1]).val == ([1, 2], [1, 2])
+    assert runAccum(readerToAccumT(asks(len)) `bind` (n => writerToAccumT(tell([n]))), [0, 0]) == ((), [2])
+    assert evalAccumT(mapAccumT(ident, add([1]) `seqM` look), [0]) == pure([0, 1])
+    # lifted through another transformer
+    assert runAccum(runMaybeT(add([1]) `seqM` MaybeT(pure(nothing)) `seqM` add([2])), []) == (nothing, [1])
+
+
+def test_accum_stack_safety() -> None:
+    n = 5000
+    assert execAccum(mapM_(_ => add(Sum(1)), range(n)), Sum(0)) == Sum(n)
+
+
+def minimize[A](options: A[]) -> SelectT[A] = select(score => min(options, key=score))
+
+
+@do
+async def closest() -> SelectT[(int; int)]:
+    x = await minimize(range(10))
+    y = await minimize(range(10))
+    return pure((x, y))
+
+
+def test_select() -> None:
+    assert runSelect(closest(), def ((x, y)) => abs(x * y - 42)) == (6, 7)
+    assert runSelect(minimize([1, 2, 3]) `bind` (x => pure(-x)), ident) == -3
+
+
+@do
+async def satisfy(n: int) -> SelectT[T.Tuple[bool, ...]]:
+    """An assignment of n variables that satisfies the score, if there is one."""
+    if n == 0:
+        return pure(())
+    x = await select(score => score(True))
+    return satisfy(n - 1) `bind` (xs => pure((x, *xs)))
+
+
+def test_select_sat() -> None:
+    formula = def ((a, b, c)) => (a or b) and not (a and c) and (c or not b) and (b or c)
+    solution = runSelect(satisfy(3), formula)
+    assert solution == (False, True, True)
+    assert formula(solution)
+
+
+def test_selectT_effects(capsys: T.Any) -> None:
+    def verbose(score: T.Any) -> IO[bool] =
+        putStrLn("trying") `seqM` score(True)
+
+    prog = SelectT(verbose) `bind` (x => pure(not x))
+    assert unIO(runSelectT(prog, pure)) is True
+    assert capsys.readouterr().out == "trying\n"
+    assert unIO(runSelectT(liftIO(IO(() => 3)), pure)) == 3
+    assert runSelectT(lift(Just(1)), pure) == Just(1)
+    assert unIO(evalContT(selectToContT(minimize([3, 1, 2])))) == 1
+    assert unIO(runSelectT(mapSelectT(ident, minimize([3, 1])), pure)) == 1
+    assert "expected no effects" in str(raised(() => runSelect(liftIO(IO(() => 3)), ident)))

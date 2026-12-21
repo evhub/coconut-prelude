@@ -1,0 +1,198 @@
+"""
+Control.Monad.Trans.Accum: the AccumT monad transformer, a writer that can
+read what has been written so far (or a state that only grows): look gives
+the history, and add appends to it.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, mappend, mempty, empty, alt, Pure
+from prelude.base.trampoline import Bind
+
+
+data AccumT(action) from Monadic[T.Any]:
+    """
+    newtype AccumT w m a = AccumT (w -> m (a, w))
+    -- AccumT(func) wraps a function from the history to an inner monadic
+    --  (result, what to add to the history) pair; binds are run by a loop,
+    --  so long chains of binds run in constant stack space when the inner
+    --  monad is pure or stack-safe itself (like IO)
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> AccumT = AccumT(_ => pure((x, mempty)))
+
+    def __fmap__(self, func: T.Any) -> AccumT = self.__bind__(a => AccumT.__pure__(func(a)))
+
+    def __bind__(self, func: T.Any) -> AccumT = AccumT(Bind(self, func))
+
+    @staticmethod
+    def __fail__(msg: str) -> AccumT =
+        from prelude.base.classes import fail
+        AccumT(_ => fail(msg))
+
+    @staticmethod
+    def __empty__() -> AccumT = AccumT(_ => empty)
+
+    def __alt__(self, other: AccumT) -> AccumT = AccumT(w => alt(runAccumT(self, w), runAccumT(other, w)))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> AccumT = AccumT(_ => fmap(a => (a, mempty), m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> AccumT = AccumT.__lift__(liftIO(io))
+
+    @staticmethod
+    def __accum__(func: T.Any) -> AccumT = AccumT(func ..> pure)
+
+    def __catchError__(self, handler: T.Any) -> AccumT =
+        from prelude.Control.Monad.Except import catchError
+        AccumT(w => catchError(runAccumT(self, w), e => runAccumT(handler(e), w)))
+
+    def __local__(self, func: T.Any) -> AccumT =
+        from prelude.Control.Monad.Reader.Class import local
+        AccumT(w => local(func, runAccumT(self, w)))
+
+    def __repr__(self) -> str = "<AccumT>"
+
+
+_nullAccumT: AccumT = AccumT.__pure__(None)
+
+
+def asAccumT(m: T.Any) -> AccumT =
+    """
+    asAccumT :: AccumT w m a -> AccumT w m a
+    -- resolves placeholders like pure(x) and lift(m) to AccumT
+    """
+    m `asTypeOf` _nullAccumT
+
+
+def _run(m: AccumT, history: T.Any, added: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:
+    match Bind(inner, cont) in m.action:
+        return _run(asAccumT(inner), history, added, (cont, conts))
+    result = m.action(history)
+    if not conts:
+        return fmap((def ((a, w)) => (a, mappend(added, w))), result)
+    next_cont, rest = conts
+    match Pure((a, w)) in result:
+        return _run(asAccumT(next_cont(a)), mappend(history, w), mappend(added, w), rest)
+    return result `bind` (def ((a2, w2)) =>
+        _run(asAccumT(next_cont(a2)), mappend(history, w2), mappend(added, w2), rest))
+
+
+def runAccumT(m: T.Any, w: T.Any) -> T.Any =
+    """
+    runAccumT :: AccumT w m a -> w -> m (a, w)
+    -- given the initial history, the result and what was added to it
+    """
+    _run(asAccumT(m), w, mempty, ())
+
+
+def execAccumT(m: T.Any, w: T.Any) -> T.Any =
+    """
+    execAccumT :: Monad m => AccumT w m a -> w -> m w
+    """
+    fmap(.[1], runAccumT(m, w))
+
+
+def evalAccumT(m: T.Any, w: T.Any) -> T.Any =
+    """
+    evalAccumT :: (Monad m, Monoid w) => AccumT w m a -> w -> m a
+    """
+    fmap(.[0], runAccumT(m, w))
+
+
+def runAccum(m: T.Any, w: T.Any) -> (T.Any; T.Any) =
+    """
+    runAccum :: Accum w a -> w -> (a, w)
+    """
+    runAccumT(m, w).val
+
+
+def execAccum(m: T.Any, w: T.Any) -> T.Any =
+    """
+    execAccum :: Accum w a -> w -> w
+    """
+    runAccum(m, w)[1]
+
+
+def evalAccum(m: T.Any, w: T.Any) -> T.Any =
+    """
+    evalAccum :: Monoid w => Accum w a -> w -> a
+    """
+    runAccum(m, w)[0]
+
+
+def mapAccumT(func: T.Any -> T.Any, m: T.Any) -> AccumT =
+    """
+    mapAccumT :: (m (a, w) -> n (b, w)) -> AccumT w m a -> AccumT w n b
+    """
+    AccumT(w => func(runAccumT(m, w)))
+
+
+def accum(func: T.Any -> (T.Any; T.Any)) -> AccumT =
+    """
+    accum :: Monad m => (w -> (a, w)) -> AccumT w m a
+    """
+    AccumT(func ..> pure)
+
+
+#: look :: (Monoid w, Monad m) => AccumT w m w
+look: AccumT = AccumT(w => pure((w, mempty)))
+
+
+def looks(func: T.Any -> T.Any) -> AccumT =
+    """
+    looks :: (Monoid w, Monad m) => (w -> a) -> AccumT w m a
+    """
+    AccumT(w => pure((func(w), mempty)))
+
+
+def add(w: T.Any) -> AccumT =
+    """
+    add :: Monad m => w -> AccumT w m ()
+    """
+    AccumT(_ => pure(((), w)))
+
+
+def readerToAccumT(m: T.Any) -> AccumT =
+    """
+    readerToAccumT :: (Functor m, Monoid w) => ReaderT w m a -> AccumT w m a
+    """
+    from prelude.Control.Monad.Trans.Reader import runReaderT
+    AccumT(w => fmap(a => (a, mempty), runReaderT(m, w)))
+
+
+def writerToAccumT(m: T.Any) -> AccumT =
+    """
+    writerToAccumT :: WriterT w m a -> AccumT w m a
+    """
+    from prelude.Control.Monad.Trans.Writer import runWriterT
+    AccumT(_ => runWriterT(m))
+
+
+def accumToStateT(m: T.Any) -> T.Any =
+    """
+    accumToStateT :: (Functor m, Monoid s) => AccumT s m a -> StateT s m a
+    """
+    from prelude.Control.Monad.Trans.State import StateT
+    StateT(s => fmap((def ((a, w)) => (a, mappend(s, w))), runAccumT(m, s)))
+
+
+__all__ = [
+    "AccumT",
+    "asAccumT",
+    "runAccumT",
+    "execAccumT",
+    "evalAccumT",
+    "runAccum",
+    "execAccum",
+    "evalAccum",
+    "mapAccumT",
+    "accum",
+    "look",
+    "looks",
+    "add",
+    "readerToAccumT",
+    "writerToAccumT",
+    "accumToStateT",
+]

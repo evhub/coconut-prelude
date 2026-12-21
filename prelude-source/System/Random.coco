@@ -136,30 +136,26 @@ def _gen_words(n: int, acc: int, g: T.Any) -> (int; T.Any):
 # Random:
 
 
-def randomR(bounds: (T.Any; T.Any), g: T.Any) -> (T.Any; T.Any):
+case def randomR:
     """
     randomR :: (Random a, RandomGen g) => (a, a) -> g -> (a, g)
     -- a value in the inclusive range, and the next generator; the bounds
     --  can come in either order
     """
-    lo, hi = bounds
-    if type(lo) `defines` "__randomR__":
-        return method(type(lo), "__randomR__")(bounds, g)
-    match lo:
-        case bool():
-            return _random_int_r(int(lo), int(hi), g) |> def ((n, g2)) => (bool(n), g2)
-        case int():
-            return _random_int_r(lo, hi, g)
-        case float():
-            return _random_float_r(lo, float(hi), g)
-        case str():
-            return _random_int_r(ord(lo), ord(hi), g) |> def ((c, g3)) => (chr(c), g3)
-        case _ if _is_enum(lo):
-            return _random_int_r(fromEnum(lo), fromEnum(hi), g) |> def ((e, g4)) => (toEnum(e, type(lo)), g4)
-        case _ if lo `isinstance` tuple and hi `isinstance` tuple and len(lo) == len(hi):
-            return _random_each(randomR, zip(lo, hi), g)
-        case _:
-            raise TypeError(f"no Random instance for {type(lo).__name__}")
+    type(bounds: (T.Any; T.Any), g: T.Any) -> (T.Any; T.Any)
+    case((lo, hi), g if type(lo) `defines` "__randomR__") = method(type(lo), "__randomR__")((lo, hi), g)
+    case((lo `isinstance` bool, hi), g) =
+        _random_int_r(int(lo), int(hi), g) |> def ((n, g2)) => (bool(n), g2)
+    case((lo `isinstance` int, hi), g) = _random_int_r(lo, hi, g)
+    case((lo `isinstance` float, hi), g) = _random_float_r(lo, float(hi), g)
+    case((lo `isinstance` str, hi), g) =
+        _random_int_r(ord(lo), ord(hi), g) |> def ((c, g2)) => (chr(c), g2)
+    case((lo `_is_enum`, hi), g) =
+        _random_int_r(fromEnum(lo), fromEnum(hi), g) |> def ((e, g2)) => (toEnum(e, type(lo)), g2)
+    case((los `isinstance` tuple, his `isinstance` tuple), g if len(los) == len(his)) =
+        _random_each(randomR, zip(los, his), g)
+    case((lo, _), _):
+        raise TypeError(f"no Random instance for {type(lo).__name__}")
 
 
 def _random_int_r(lo: int, hi: int, g: T.Any) -> (int; T.Any) =

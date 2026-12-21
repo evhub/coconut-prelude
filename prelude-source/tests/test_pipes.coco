@@ -1,0 +1,272 @@
+"""Tests for Pipes and Pipes.Prelude."""
+
+import typing as T
+
+import prelude.Pipes.Prelude as P
+from prelude.base.types import Just, nothing, Left, Right
+from prelude.base.classes import pure, bind, seqM, mempty, empty, alt, guard, liftIO, \lift
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO, putStrLn
+from prelude.Data.IORef import newIORef, readIORef, modifyIORef
+from prelude.Control.Monad.State.Class import get, put
+from prelude.Control.Monad.Trans.State import runStateT, evalStateT
+from prelude.Control.Monad.State import modify, execState
+from prelude.System.IO import withFile, ReadMode
+from prelude.Pipes import (
+    Producer,
+    Pipe,
+    Finished,
+    Awaited,
+    Yielded,
+    runEffect,
+    step,
+    \next,
+    request,
+    respond,
+    yield_,
+    await_,
+    each,
+    cat,
+    for_,
+    ListT,
+    every,
+    runListT,
+)
+from prelude.Pipes import operator >->
+from prelude.Pipes import operator <-<
+from prelude.Pipes import operator ~>
+from prelude.Pipes import operator >~
+from prelude.Pipes import operator +>>
+from prelude.Pipes import operator >>~
+from prelude.tests.helpers import raised
+
+
+def items(p: Producer[T.Any, T.Any]) -> list = P.toList(p) |> list
+
+
+@do
+async def pairs() -> Pipe[int, (int; int), T.Never]:
+    x = await await_
+    y = await await_
+    await yield_((x, y))
+    return pairs()
+
+
+def test_connect() -> None:
+    assert items(each(count()) >-> pairs() >-> P.take(2)) == [(0, 1), (2, 3)]
+    assert items(each([1, 2, 3])) == [1, 2, 3]
+    assert items(each([1, 2, 3]) >-> cat) == [1, 2, 3] == items(cat <-< each([1, 2, 3]))
+    # associativity
+    f, g, h = P.map((.+1)), pairs(), P.drop(1)
+    assert items(((each(range(6)) >-> f) >-> g) >-> h) == [(3, 4), (5, 6)]
+    assert items(each(range(6)) >-> (f >-> (g >-> h))) == [(3, 4), (5, 6)]
+    # whichever stage finishes first gives the result
+    assert unIO(runEffect(each([1, 2]) `bind` (_ => pure("up")) >-> P.drain)) == "up"
+    assert unIO(runEffect(each(count()) >-> (await_ `bind` (x => pure(x + 1))))) == 1
+
+
+def test_each() -> None:
+    assert items(each({"a": 1, "b": 2})) == [1, 2]  # a Data.Map
+    assert items(each(Just(3))) == [3]
+    assert items(each(nothing)) == []
+    # an iterator is only consumed once, but its producer can run again
+    p = each(iter([1, 2, 3]))
+    assert items(p) == items(p) == [1, 2, 3]
+
+
+def test_effects_are_interleaved() -> None:
+    log = unIO(newIORef([]))
+    note = (s, x) => modifyIORef(log, (.+[(s, x)]))
+    source = each([1, 2, 3]) >-> P.chain(note$("made"))
+    unIO(runEffect(source >-> P.take(2) >-> P.mapM_(note$("used"))))
+    assert unIO(readIORef(log)) == [("made", 1), ("used", 1), ("made", 2), ("used", 2)]
+
+
+def test_io(tmp_path: T.Any, capsys: T.Any) -> None:
+    path = tmp_path / "in.txt"
+    path.write_text("1\nx\n3")
+    prog = withFile(str(path), ReadMode(), h => runEffect(P.fromHandle(h) >-> P.read >-> P.map((.*2)) >-> P.print))
+    unIO(prog)
+    assert capsys.readouterr().out == "2\n6\n"
+    unIO(runEffect(each(["a", "b"]) >-> P.stdoutLn))
+    assert capsys.readouterr().out == "a\nb\n"
+
+
+def test_for_and_feed() -> None:
+    twice = x => yield_(x) `seqM` yield_(x)
+    assert items(for_(each([1, 2]), twice)) == [1, 1, 2, 2]
+    assert items((each ~> twice)([1, 2])) == [1, 1, 2, 2]
+    # nested bodies keep their place
+    assert items(for_(each([1, 2]), x => for_(each("ab"), y => yield_((x, y))))) == [(1, "a"), (1, "b"), (2, "a"), (2, "b")]
+    # each await_ runs the action on the left
+    log = unIO(newIORef(0))
+    tick = modifyIORef(log, (.+1)) `seqM` readIORef(log)
+    assert unIO(runEffect(lift(tick) >~ (await_ `bind` (x => await_ `bind` (y => pure((x, y))))))) == (1, 2)
+
+
+def test_bidirectional() -> None:
+    def server(n: int) -> T.Any = respond(n * 2) `bind` server
+
+    client = request(1) `bind` (a => request(a + 1) `bind` (b => pure((a, b))))
+    assert unIO(runEffect(server +>> client)) == (2, 6)
+
+    def receiver(n: int) -> T.Any = request(n + 1) `bind` receiver
+
+    pusher = respond(1) `bind` (a => respond(a * 10) `bind` (b => pure((a, b))))
+    assert unIO(runEffect(pusher >>~ receiver)) == (2, 21)
+
+
+def test_step_and_next() -> None:
+    match Right((x, rest)) in unIO(next(each([1, 2]))):
+        assert x == 1
+        assert items(rest) == [2]
+    else:
+        assert False
+    assert unIO(next(pure("done"))) == Left("done")
+    assert unIO(runEffect(step(pure(1)))) == Finished(1)
+    awaited = unIO(runEffect(step(await_ `bind` yield_)))
+    assert awaited `isinstance` Awaited
+    yielded = unIO(runEffect(step(awaited.resume(5))))
+    assert yielded `isinstance` Yielded and yielded.x == 5
+
+
+def test_errors() -> None:
+    assert "still awaits" in str(raised(() => runEffect(cat)))
+    unconnected: T.Any = each([1])  # (without the T.Any, a type error)
+    assert "still yields" in str(raised(() => runEffect(unconnected)))
+    assert "not a proxy" in str(raised(() => runEffect(yield_(1) `bind` (_ => 3) >-> P.drain)))
+    assert "toListM" in str(raised(() => items(P.replicateM(1, IO(() => 1)))))
+
+
+def test_pipes_prelude() -> None:
+    run = (p, xs) => items(each(xs) >-> p)
+    cases = [
+        (P.map((.+1)), [2, 3, 4, 5]),
+        (P.filter((.%2)), [1, 3]),
+        (P.mapMaybe(def (x: int) => Just(-x) if x > 2 else nothing), [-3, -4]),
+        (P.mapFoldable(range), [0, 0, 1, 0, 1, 2, 0, 1, 2, 3]),
+        (P.take(0), []),
+        (P.take(9), [1, 2, 3, 4]),
+        (P.drop(3), [4]),
+        (P.takeWhile((.<3)), [1, 2]),
+        (P.dropWhile((.<3)), [3, 4]),
+        (P.scan((+), 0, ident), [0, 1, 3, 6, 10]),
+        (P.scanM((x, y) => pure(x * y), pure(1), pure), [1, 1, 2, 6, 24]),
+        (P.findIndices((.>2)), [2, 3]),
+        (P.elemIndices(2), [1]),
+        (P.show, ["1", "2", "3", "4"]),
+        (P.mapM(x => pure(x * 2)), [2, 4, 6, 8]),
+        (P.filterM(x => pure(x > 3)), [4]),
+        (P.wither(x => pure(Just(x) if x == 1 else nothing)), [1]),
+        (P.tee(P.take(2) >-> P.drain), [1, 2]),
+        (P.tee(P.drain), [1, 2, 3, 4]),
+    ]
+    assert [run(p, [1, 2, 3, 4]) for p, _ in cases] == [expected for _, expected in cases]
+    assert run(P.concat, [[1], [], [2, 3]]) == [1, 2, 3]
+    assert run(P.read, ["1", "x", "[2]"]) == [1, [2]]
+    assert run(P.sequence, [pure(1), pure(2)]) == [1, 2]
+    countdown = n => pure(Left("liftoff") if n == 0 else Right((n, n - 1)))
+    assert unIO(P.toListM_(P.unfoldr(countdown, 3))) == ([3, 2, 1], "liftoff")
+    assert items(P.zip(each(count()), each("ab"))) == [(0, "a"), (1, "b")]
+    assert items(P.zipWith((+), each([1, 2]), each(count(10)))) == [11, 13]
+    assert unIO(runEffect(each(count()) >-> (P.takeWhile_((.<3)) >-> P.drain))) == 3
+    assert (P.toList(each(count()) >-> P.map((.*2)))$[:3] |> list) == [0, 2, 4]
+
+
+def test_folds() -> None:
+    xs = each([3, 1, 2])
+    none = each([])
+    nats = each(count())
+    cases = [
+        (P.sum(xs), 6),
+        (P.product(xs), 6),
+        (P.length(xs), 3),
+        (P.toListM(xs), [3, 1, 2]),
+        (P.toListM(none), []),
+        (P.maximum(xs), Just(3)),
+        (P.minimum(xs), Just(1)),
+        (P.minimum(none), nothing),
+        (P.head(nats), Just(0)),
+        (P.head(none), nothing),
+        (P.last(xs), Just(2)),
+        (P.index(5, nats), Just(5)),
+        (P.find((.>6), nats), Just(7)),
+        (P.findIndex((.==1), xs), Just(1)),
+        (P.null(none), True),
+        (P.null(nats), False),
+        (P.any((.>6), nats), True),
+        (P.all((.<6), nats), False),
+        (P.all((.<6), xs), True),
+        (P.and_(each([True, False])), False),
+        (P.or_(each([True, False])), True),
+        (P.elem(9, nats), True),
+        (P.notElem(9, xs), True),
+        (P.fold((acc, x) => acc + str(x), "", len, xs), 3),
+        (P.fold_((+), 0, ident, xs `bind` (_ => pure("r"))), (6, "r")),
+        (P.foldM((acc, x) => pure(acc * 10 + x), pure(0), pure, xs), 312),
+    ]
+    assert [unIO(m) for m, _ in cases] == [expected for _, expected in cases]
+
+
+def test_foldM_effects(capsys: T.Any) -> None:
+    summed = P.foldM((acc, x) => putStrLn(f"{acc}+{x}") `seqM` pure(acc + x), pure(0), pure, each([1, 2, 3]))
+    assert unIO(summed) == 6
+    assert capsys.readouterr().out == "0+1\n1+2\n3+3\n"
+
+
+@do
+async def numbered() -> Pipe[str, str, T.Never]:
+    line = await await_
+    n: int = await get
+    await put(n + 1)
+    await yield_(f"{n}: {line}")
+    return numbered()
+
+
+def test_over_state() -> None:
+    assert runStateT(P.toListM(each("ab") >-> numbered()), 1).val == (["1: a", "2: b"], 3)
+    # over IO as well
+    prog = runEffect(each("ab") >-> numbered() >-> P.stdoutLn)
+    assert unIO(evalStateT(prog, 1)) == ()
+    assert execState(runEffect(each(range(5)) >-> P.mapM_(x => modify((.+x)))), 0) == 10
+
+
+def test_over_list() -> None:
+    """The inner monad can run the rest of the stream more than once."""
+    coin = lift([0, 1])
+    flips = coin `bind` yield_ `seqM` each([7]) `seqM` coin `bind` yield_
+    assert P.toListM(for_(flips, yield_)) == [[0, 7, 0], [0, 7, 1], [1, 7, 0], [1, 7, 1]]
+
+
+@do
+async def triples(n: int) -> ListT[(int; int; int)]:
+    a = await ListT(each(range(1, n)))
+    b = await ListT(each(range(a, n)))
+    c = await ListT(each(range(b, n)))
+    await guard(a**2 + b**2 == c**2)
+    await liftIO(putStrLn(f"found {c}"))
+    return ListT(yield_((a, b, c)))
+
+
+def test_listT(capsys: T.Any) -> None:
+    assert unIO(P.toListM(every(triples(11)))) == [(3, 4, 5), (6, 8, 10)]
+    assert capsys.readouterr().out == "found 5\nfound 10\n"
+    assert unIO(P.head(every(triples(100)))) == Just((3, 4, 5))
+    assert capsys.readouterr().out == "found 5\n"
+    both = ListT(each([1])) `alt` empty `alt` pure(2) `alt` mempty
+    assert items(every(both)) == [1, 2]
+    unIO(runListT(ListT(each([1, 2])) `bind` (x => lift(putStrLn(str(x))))))
+    assert capsys.readouterr().out == "1\n2\n"
+
+
+def test_stack_safety() -> None:
+    n = 20000
+    assert unIO(P.length(each(range(n)) >-> P.map((.+1)) >-> P.filter((.>0)))) == n
+    unIO(runEffect(each(range(n)) >-> P.mapM_(_ => IO(() => ()))))
+    # deeply nested on either side
+    stages = 200
+    ident_pipe = P.map((.+1))
+    left = reduce((acc, _) => acc >-> ident_pipe, range(stages), each([0, 0]))
+    assert items(left) == [stages] * 2
+    right = reduce((acc, _) => ident_pipe >-> acc, range(stages), ident_pipe)
+    assert items(each([0, 0]) >-> right) == [stages + 1] * 2

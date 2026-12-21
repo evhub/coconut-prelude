@@ -1,0 +1,116 @@
+"""
+Control.Monad.Trans.Select: the selection monad transformer SelectT, for
+search and games: an action picks its result knowing how good each choice
+will turn out to be once the rest of the block has run.
+
+    @do
+    async def closest() -> Select[(int; int)]:
+        x = await select(argmin$(?, range(10)))
+        y = await select(argmin$(?, range(10)))
+        return pure((x, y))
+    runSelect(closest(), def ((x, y)) => abs(x * y - 42)) == (6, 7)
+
+where argmin(score, xs) = min(xs, key=score). Each choice reruns the rest of
+the block for every option that it scores, so this explores the whole tree.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, pure, bind, liftIO, asTypeOf, Pure
+
+
+data SelectT[A](run: (A -> T.Any) -> T.Any) from Monadic[A]:
+    """
+    newtype SelectT r m a = SelectT ((a -> m r) -> m a)
+    -- SelectT(func) wraps a function that picks an a, given how to score
+    --  one (both in the inner monad)
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> SelectT[T.Any] = SelectT(_ => pure(x))
+
+    def __fmap__[B](self, func: A -> B) -> SelectT[B] = self.__bind__(a => SelectT(_ => pure(func(a))))
+
+    def __bind__[B](self, func: A -> SelectT[B]) -> SelectT[B] =
+        SelectT(score => self.run(a => best(a, score) `bind` score) `bind` (a => best(a, score))) where:
+            best = (a, score) => runSelectT(func(a), score)
+
+    @staticmethod
+    def __fail__(msg: str) -> SelectT[T.Any] =
+        from prelude.base.classes import fail
+        SelectT(_ => fail(msg))
+
+    @staticmethod
+    def __empty__() -> SelectT[T.Any] =
+        from prelude.base.classes import empty
+        SelectT(_ => empty)
+
+    def __alt__[B](self, other: SelectT[B]) -> SelectT[A | B] =
+        from prelude.base.classes import alt
+        SelectT(score => alt(runSelectT(self, score), runSelectT(other, score)))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> SelectT[T.Any] = SelectT(_ => m)
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> SelectT[T.Any] = SelectT(_ => liftIO(io))
+
+    def __repr__(self) -> str = "<SelectT>"
+
+
+#: Select r is SelectT r Identity
+Select = SelectT
+
+
+def runSelectT(m: T.Any, score: T.Any -> T.Any) -> T.Any =
+    """
+    runSelectT :: SelectT r m a -> (a -> m r) -> m a
+    """
+    (m `asTypeOf` SelectT.__pure__(None)).run(score)
+
+
+def select[A](func: (A -> T.Any) -> A) -> SelectT[A] =
+    """
+    select :: ((a -> r) -> a) -> Select r a
+    -- the scores that func sees are plain values, as are its results
+    """
+    SelectT(score => pure(func(x => _unPure(score(x)))))
+
+
+def runSelect[A](m: SelectT[A], score: A -> T.Any) -> A =
+    """
+    runSelect :: Select r a -> (a -> r) -> a
+    """
+    _unPure(runSelectT(m, score ..> pure))
+
+
+case def _unPure:
+    type(m: T.Any) -> T.Any
+    case(Pure(x)) = x
+    case(m):
+        raise TypeError(f"Select: expected no effects (use SelectT), but got {m!r}")
+
+
+def mapSelectT(func: T.Any -> T.Any, m: T.Any) -> SelectT[T.Any] =
+    """
+    mapSelectT :: (m a -> m a) -> SelectT r m a -> SelectT r m a
+    """
+    SelectT(score => func(runSelectT(m, score)))
+
+
+def selectToContT(m: T.Any) -> T.Any =
+    """
+    selectToContT :: Monad m => SelectT r m a -> ContT r m a
+    """
+    from prelude.Control.Monad.Trans.Cont import ContT
+    ContT(k => runSelectT(m, k) `bind` k)
+
+
+__all__ = [
+    "SelectT",
+    "Select",
+    "runSelectT",
+    "select",
+    "runSelect",
+    "mapSelectT",
+    "selectToContT",
+]

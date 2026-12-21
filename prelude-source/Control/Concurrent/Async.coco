@@ -276,15 +276,16 @@ def _run_all(actions: T.Any$[]) -> T.Tuple[T.Any, ...] =
     thread_map(unIO, actions) |> tuple
 
 
-def _map_concurrently(func: T.Any -> T.Any, xs: T.Any) -> T.Any:
-    if xs `isinstance` _Mapping:
-        return fd{k: v for k, v in zip(xs.keys(), _run_all(xs.values() |> map$(func)))}
-    results = _run_all(toList(xs) |> map$(func))
-    if xs `defines` "__traverse__":
+case def _map_concurrently:
+    type(func: T.Any -> T.Any, xs: T.Any) -> T.Any
+    case(func, xs `isinstance` _Mapping) =
+        fd{k: v for k, v in zip(xs.keys(), _run_all(xs.values() |> map$(func)))}
+    case(func, xs if xs `defines` "__traverse__") =
         # rebuild a general Traversable by traversing it with a supply of results
         from prelude.Control.Monad.State import evalState, state
-        return evalState(method(xs, "__traverse__")(_ => state(def ((r, *rs)) => (r, rs))), results)
-    return rebuild(xs, results)
+        results = _run_all(toList(xs) |> map$(func))
+        evalState(method(xs, "__traverse__")(_ => state(def ((r, *rs)) => (r, rs))), results)
+    case(func, xs) = rebuild(xs, _run_all(toList(xs) |> map$(func)))
 
 
 def mapConcurrently(func: T.Any -> T.Any, xs: T.Any) -> IO =

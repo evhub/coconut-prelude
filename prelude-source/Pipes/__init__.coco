@@ -1,0 +1,496 @@
+"""
+Pipes: composable, effectful streams (Haskell's pipes package).
+
+A Producer yields values, a Consumer awaits them, and a Pipe does both, all
+while running the effects of an inner monad with lift. >-> connects them,
+and runEffect runs the result once nothing is left to await or yield:
+
+    from prelude.Pipes import operator >->
+    import prelude.Pipes.Prelude as P
+
+    @do
+    async def pairs() -> Pipe[int, (int; int), T.Never]:
+        x = await await_
+        y = await await_
+        await yield_((x, y))
+        return pairs()
+
+    runEffect(each(count()) >-> pairs() >-> P.take(2) >-> P.print)
+    -- an IO action that prints (0,1) and then (2,3)
+
+Streams are pull-based: nothing upstream runs until something downstream
+awaits, and everything stops as soon as any stage finishes, so infinite
+producers are fine. Memory use is constant, as is stack use when the inner
+monad is stack-safe itself (like IO, State, or pure).
+
+Haskell's Proxy type is bidirectional, and so is this one: request, respond,
++>> and >>~ also send a value upstream with each request. The type
+parameters only cover the ordinary, downstream direction: a Proxy[A, B, R]
+awaits As, yields Bs, and returns an R. Since a pipe that never awaits fits
+wherever some As are on offer, a Producer is a Pipe, as in Haskell:
+Producer[B, R] is Proxy[object, B, R], and Consumer[A, R] is
+Proxy[A, T.Never, R]. The inner monad isn't part of the type.
+"""
+
+import typing as T
+from copy import copy as _copy
+from itertools import tee as _tee
+
+from prelude.base.types import Unit, Either, Left, Right
+from prelude.base.classes import Monadic, pure, bind, asTypeOf, Pure, \lift, liftIO  # NOQA (re-exported)
+from prelude.base.foldable import toList
+from prelude.Control.Monad import forever
+
+
+union Proxy[A, B, R] from Monadic[R]:
+    """
+    data Proxy a' a b' b m r
+    -- a Monad, MonadTrans, MonadIO, and MonadFail (in the inner monad);
+    --  build one from yield_, await_, each, lift, and the functions below
+    """
+    data _Return(x: T.Any)
+    data _Action(m: T.Any)
+    data _Request(x: T.Any)
+    data _Respond(x: T.Any)
+    data _Under(p: T.Any, frame: _Frame)
+    data _Resume(captured: T.Any, x: T.Any)
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Proxy[T.Any, T.Any, T.Any] = _Return(x)
+
+        @staticmethod
+        def __lift__(m: T.Any) -> Proxy[T.Any, T.Any, T.Any] = _Action(m)
+
+        @staticmethod
+        def __liftIO__(io: T.Any) -> Proxy[T.Any, T.Any, T.Any] = _Action(liftIO(io))
+
+        @staticmethod
+        def __fail__(msg: str) -> Proxy[T.Any, T.Any, T.Any] =
+            from prelude.base.classes import fail
+            _Action(fail(msg))
+
+        def __fmap__[C](self, func: R -> C) -> Proxy[A, B, C] = _Under(self, _Then(func ..> _Return))
+
+        def __bind__[C](self, func: R -> Proxy[T.Any, T.Any, C]) -> Proxy[A, B, C] = _Under(self, _Then(func))
+
+        def after[X, S](self, source: Proxy[X, A, S]) -> Proxy[X, B, R | S] =
+            """p.after(source) = source >-> p"""
+            _Under(self, _Upstream(const(source)))
+
+        def __repr__(self) -> str = "<Proxy>"
+
+
+# The context that a proxy runs in is a cons list of frames, innermost first.
+#  A request or a respond looks outwards for the first frame that handles it,
+#  capturing the frames it passes, and _Resume reinstates those when the
+#  handler gives back a value. So connecting pipes, and replacing their yields
+#  or awaits (for_ and feed), are all just frames.
+union _Frame:
+    """What to do with the result, the requests, or the responds of a proxy."""
+    data _Then(func: T.Any -> T.Any)
+    data _Upstream(serve: T.Any -> T.Any)
+    data _Downstream(receive: T.Any -> T.Any)
+    data _For(body: T.Any -> T.Any)
+    data _Feed(source: T.Any -> T.Any)
+    data _Step()
+    data _Fold(step: (T.Any, T.Any) -> T.Any, acc: T.Any)
+    data _FoldM(step: (T.Any, T.Any) -> T.Any, acc: T.Any)
+
+
+union Stepped[A, B, R]:
+    """
+    How far a proxy got before it did something (what step returns):
+    finished with a result, awaited (or requested) with x, or yielded x; the
+    last two come with how to go on from there.
+    """
+    data Finished(result: R)
+    data Awaited(x: T.Any, resume: A -> Proxy[A, B, R])
+    data Yielded(x: B, resume: T.Any -> Proxy[A, B, R])
+
+
+#: Effect m r: neither awaits nor yields, so runEffect can run it
+type Effect[R] = Proxy[object, T.Never, R]
+#: Producer b m r: yields Bs
+type Producer[B, R] = Proxy[object, B, R]
+#: Consumer a m r: awaits As
+type Consumer[A, R] = Proxy[A, T.Never, R]
+#: Pipe a b m r: awaits As and yields Bs
+type Pipe[A, B, R] = Proxy[A, B, R]
+
+
+def asProxy(p: T.Any) -> Proxy[T.Any, T.Any, T.Any] =
+    """
+    asProxy :: Proxy a' a b' b m r -> Proxy a' a b' b m r
+    -- resolves placeholders like pure(x) and lift(m) to Proxy
+    """
+    p `asTypeOf` _Return(None)
+
+
+def _run(p: Proxy[T.Any, T.Any, T.Any], frames: T.Any) -> T.Any:
+    """Run p in the given frames, as an action of the inner monad."""
+    match p:
+        case _Return(x):
+            return _return(x, frames)
+        case _Under(inner, frame):
+            return _run(asProxy(inner), (frame, frames))
+        case _Resume(captured, value):
+            return _reinstate(value, captured, frames)
+        case _Action(Pure(result)):
+            return _return(result, frames)
+        case _Action(m):
+            return m `bind` (y => _return(y, frames))
+
+        case _Request(sent):
+            return _request(sent, frames, ())
+        case _Respond(sent):
+            return _respond(sent, frames, ())
+
+        case _:
+            raise TypeError(f"not a proxy (use lift(m) for an action of the inner monad): {p!r}")
+
+
+def _return(x: T.Any, frames: T.Any) -> T.Any:
+    """Run the frames after the proxy inside them has returned x."""
+    if not frames:
+        return pure(x)
+    frame, rest = frames
+    match frame:
+        case _Then(func):
+            return _run(asProxy(func(x)), rest)
+        case _Step():
+            return _return(Finished(x), rest)
+        case _Fold(_, acc) or _FoldM(_, acc):
+            return _return((acc, x), rest)
+        case _:
+            return _return(x, rest)
+
+
+def _reinstate(x: T.Any, captured: T.Any, frames: T.Any) -> T.Any:
+    """Return x to the captured frames (outermost first), put back around frames."""
+    if not captured:
+        return _return(x, frames)
+    frame, rest = captured
+    return _reinstate(x, rest, (frame, frames))
+
+
+# These two find the frame that handles a request or a respond. The frames in
+#  between are nearly always _Then, so that comes first.
+
+
+def _request(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:
+    if not frames:
+        raise TypeError("runEffect: the proxy still awaits")
+    frame, rest = frames
+    match frame:
+        case class _Then():
+            return _request(x, rest, (frame, captured))
+
+        case _Upstream(serve):
+            return _run(asProxy(serve(x)), (_Downstream(_Resume$(captured)), rest))
+        case _Feed(source):
+            return _run(asProxy(source(x)), (_Then(y => _Under(_Resume(captured, y), frame)), rest))
+
+        case class _Step():
+            return _return(Awaited(x, _Resume$(captured)), rest)
+
+        case _:
+            return _request(x, rest, (frame, captured))
+
+
+def _respond(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:
+    if not frames:
+        raise TypeError("runEffect: the proxy still yields")
+    frame, rest = frames
+    match frame:
+        case class _Then():
+            return _respond(x, rest, (frame, captured))
+
+        case _Downstream(receive):
+            return _run(asProxy(receive(x)), (_Upstream(_Resume$(captured)), rest))
+        case _For(body):
+            return _run(asProxy(body(x)), (_Then(y => _Under(_Resume(captured, y), frame)), rest))
+        case _Fold(func, acc):
+            return _reinstate((), captured, (_Fold(func, func(acc, x)), rest))
+        case _FoldM(funcM, accM):
+            return _run(
+                _Action(funcM(accM, x)),
+                (_Then(new_acc => _Under(_Resume(captured, ()), _FoldM(funcM, new_acc))), rest),
+            )
+
+        case class _Step():
+            return _return(Yielded(x, _Resume$(captured)), rest)
+
+        case _:
+            return _respond(x, rest, (frame, captured))
+
+
+def runEffect(effect: Effect[T.Any]) -> T.Any =
+    """
+    runEffect :: Monad m => Effect m r -> m r
+    -- a TypeError if anything is still awaited or yielded
+    """
+    _run(asProxy(effect), ())
+
+
+def step[A, B, R](p: Proxy[A, B, R]) -> Proxy[T.Any, T.Any, Stepped[A, B, R]] =
+    """
+    step(p) runs p until it finishes, awaits, or yields. It's what to write a
+    stage with when that stage has to look inside of another one, as
+    Pipes.Prelude's tee and zip do.
+    """
+    _Under(p, _Step())
+
+
+def \next[B, R](p: Producer[B, R]) -> T.Any =
+    """
+    next :: Monad m => Producer a m r -> m (Either r (a, Producer a m r))
+    -- the first value and the rest of the producer, or its result
+    """
+    runEffect(_next(p))
+
+
+def _next[B, R](p: Producer[B, R]) -> Proxy[T.Any, T.Any, Either[R, (B; Producer[B, R])]] =
+    _Under(step(p), _Then(_as_either ..> _Return))
+
+
+case def _as_either[B, R]:
+    type(stepped: Stepped[T.Any, B, R]) -> Either[R, (B; Producer[B, R])]
+    case(Finished(result)) = Left(result)
+    case(Yielded(x, resume)) = Right((x, resume(())))
+    case(Awaited(*_)):
+        raise TypeError("next: the producer awaits")
+
+
+# Making proxies:
+
+
+def request(x: T.Any) -> Proxy[T.Any, T.Never, T.Any] =
+    """
+    request :: Monad m => a' -> Proxy a' a y' y m a
+    -- sends x upstream and awaits the reply
+    """
+    _Request(x)
+
+
+def respond[B](x: B) -> Producer[B, T.Any] =
+    """
+    respond :: Monad m => b -> Proxy x' x b' b m b'
+    -- sends x downstream and awaits the next request
+    """
+    _Respond(x)
+
+
+def yield_[B](x: B) -> Producer[B, Unit] =
+    """
+    yield :: Monad m => b -> Producer b m ()
+    """
+    _Respond(x)
+
+
+#: await :: Monad m => Consumer a m a
+await_: Consumer[T.Any, T.Any] = _Request(())
+
+
+def _each(it: T.Any) -> Producer[T.Any, Unit]:
+    # it is a tee object, which is never advanced itself, so that
+    #  every run of the producer starts from its beginning
+    match [x] :: rest in _copy(it):
+        return _Respond(x) `bind` (_ => _each(_tee(rest, 1)[0]))
+    return _Return(())
+
+
+def each[B](xs: B$[]) -> Producer[B, Unit] =
+    """
+    each :: (Monad m, Foldable f) => f a -> Producer' a m ()
+    -- yields each element of any iterable, which can be infinite
+    """
+    start = _tee(toList(xs), 1)[0]
+    _Return(()) `bind` (_ => _each(start))
+
+
+#: cat :: Monad m => Pipe a a m r
+cat: Pipe[T.Any, T.Any, T.Never] = forever(await_ `bind` yield_)
+
+
+# Connecting proxies:
+
+
+def connect[A, B, C, R, S](source: Proxy[A, B, R], sink: Proxy[B, C, S]) -> Proxy[A, C, R | S] =
+    """
+    (>->) :: Monad m => Proxy a' a () b m r -> Proxy () b c' c m r -> Proxy a' a c' c m r
+    connect = (>->)
+    -- everything that source yields is what sink awaits. Whichever finishes
+    --  first decides the result, so here they can return different types
+    """
+    asProxy(sink).after(source)
+
+
+def connectFrom[A, B, C, R, S](sink: Proxy[B, C, R], source: Proxy[A, B, S]) -> Proxy[A, C, R | S] =
+    """
+    (<-<) :: Monad m => Proxy () b c' c m r -> Proxy a' a () b m r -> Proxy a' a c' c m r
+    connectFrom = (<-<)
+    """
+    connect(source, sink)
+
+
+def for_[A, B, C, R](p: Proxy[A, B, R], body: B -> Proxy[A, C, T.Any]) -> Proxy[A, C, R] =
+    """
+    for :: Monad m => Proxy x' x b' b m a' -> (b -> Proxy x' x c' c m b') -> Proxy x' x c' c m a'
+    for_ = (//>)
+    -- replaces each yield_(x) in p with body(x)
+    """
+    _Under(p, _For(body))
+
+
+def yielding[A, B, C, D](func: A -> Proxy[D, B, T.Any], body: B -> Proxy[D, C, T.Any]) -> A -> Proxy[D, C, T.Any] =
+    """
+    (~>) :: Monad m => (a -> Producer b m r) -> (b -> Producer c m ()) -> a -> Producer c m r
+    yielding = (~>)
+    -- for_ as the composition of functions that yield (yield_ is its identity)
+    """
+    x => for_(func(x), body)
+
+
+def feed[A, B, C, R](source: Proxy[A, C, B], p: Proxy[B, C, R]) -> Proxy[A, C, R] =
+    """
+    (>~) :: Monad m => Proxy a' a y' y m b -> Proxy () b y' y m c -> Proxy a' a y' y m c
+    feed = (>~)
+    -- replaces each await_ in p with source, whose result is the value
+    """
+    _Under(p, _Feed(const(source)))
+
+
+def pull(serve: T.Any -> Proxy[T.Any, T.Any, T.Any], client: T.Any) -> Proxy[T.Any, T.Any, T.Any] =
+    """
+    (+>>) :: Monad m => (b' -> Proxy a' a b' b m r) -> Proxy b' b c' c m r -> Proxy a' a c' c m r
+    pull = (+>>)
+    -- runs client, sending its first request to serve, which responds and is
+    --  given each later request as the result of its last respond
+    """
+    _Under(client, _Upstream(serve))
+
+
+def push(server: T.Any, receive: T.Any -> Proxy[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any] =
+    """
+    (>>~) :: Monad m => Proxy a' a b' b m r -> (b -> Proxy b' b c' c m r) -> Proxy a' a c' c m r
+    push = (>>~)
+    -- like pull, but starting with server, whose first respond goes to receive
+    """
+    _Under(server, _Downstream(receive))
+
+
+operator >->
+operator <-<
+operator ~>
+operator >~
+operator +>>
+operator >>~
+
+(>->) = connect
+(<-<) = connectFrom
+(~>) = yielding
+(>~) = feed
+(+>>) = pull
+(>>~) = push
+
+
+# ListT:
+
+
+data ListT[A](enumerate: Producer[A, T.Any]) from Monadic[A]:
+    """
+    newtype ListT m a = Select {enumerate :: Producer a m ()}
+    -- the list monad with effects: a stream of the results of a search,
+    --  where bind runs the rest of the block for every element. Build one
+    --  from a producer (ListT(each(xs))), and get back to a producer with
+    --  its enumerate field
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> ListT[T.Any] = ListT(yield_(x))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> ListT[T.Any] = ListT(_Action(m) `bind` yield_)
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> ListT[T.Any] = ListT.__lift__(liftIO(io))
+
+    @staticmethod
+    def __empty__() -> ListT[T.Any] = ListT(_Return(()))
+
+    @staticmethod
+    def __mempty__() -> ListT[T.Any] = ListT.__empty__()
+
+    @staticmethod
+    def __fail__(msg: str) -> ListT[T.Any] = ListT.__empty__()
+
+    def __fmap__[B](self, func: A -> B) -> ListT[B] = ListT(for_(self.enumerate, func ..> yield_))
+
+    def __bind__[B](self, func: A -> ListT[B]) -> ListT[B] =
+        ListT(for_(self.enumerate, x => (func(x) `asTypeOf` _emptyListT).enumerate))
+
+    def __alt__[B](self, other: ListT[B]) -> ListT[A | B] =
+        ListT(self.enumerate `bind` (_ => (other `asTypeOf` _emptyListT).enumerate))
+
+    def __mappend__[B](self, other: ListT[B]) -> ListT[A | B] = self.__alt__(other)
+
+    def __repr__(self) -> str = "<ListT>"
+
+
+_emptyListT: ListT[T.Any] = ListT.__empty__()
+
+
+def every[A](xs: ListT[A]) -> Producer[A, Unit] =
+    """
+    every :: (Monad m, Enumerable t) => t m a -> Producer' a m ()
+    """
+    for_((xs `asTypeOf` _emptyListT).enumerate, yield_) `bind` (_ => _Return(()))
+
+
+def runListT(xs: ListT[T.Any]) -> T.Any =
+    """
+    runListT :: Monad m => ListT m a -> m ()
+    -- runs all of the effects, ignoring the results
+    """
+    runEffect(for_(every(xs), _ => _Return(())))
+
+
+__all__ = [
+    "Proxy",
+    "Effect",
+    "Producer",
+    "Consumer",
+    "Pipe",
+    "asProxy",
+    "runEffect",
+    "Stepped",
+    "Finished",
+    "Awaited",
+    "Yielded",
+    "step",
+    "next",
+    "request",
+    "respond",
+    "yield_",
+    "await_",
+    "each",
+    "cat",
+    "connect",
+    "connectFrom",
+    "for_",
+    "yielding",
+    "feed",
+    "pull",
+    "push",
+    (>->).__name__,
+    (<-<).__name__,
+    (~>).__name__,
+    (>~).__name__,
+    (+>>).__name__,
+    (>>~).__name__,
+    "ListT",
+    "every",
+    "runListT",
+    "lift",
+    "liftIO",
+]

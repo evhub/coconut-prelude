@@ -1,0 +1,624 @@
+"""
+Pipes.Prelude: ready-made producers, pipes, consumers, and folds for Pipes.
+Most of its names are also list functions, so import it qualified:
+
+    import prelude.Pipes.Prelude as P
+
+    P.sum(each(range(10)) >-> P.filter(even) >-> P.map((.*2)))
+
+The folds run a producer in its inner monad, so they return an action
+(pure(x) if the producer has no effects; P.toList is for that case).
+"""
+
+import typing as T
+
+from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right
+from prelude.base.classes import pure, bind, \fmap, liftIO, Pure
+from prelude.base.show import \show as _show
+from prelude.base.do_notation import do
+from prelude.base.io import putStrLn
+from prelude.Control.Monad import forever
+from prelude.System.IO import Handle, hGetLine, hIsEOF, hPutStrLn, stdin
+from prelude.Text.Read import readMaybe
+from prelude.Pipes import (
+    Producer,
+    Consumer,
+    Pipe,
+    runEffect,
+    Finished,
+    Awaited,
+    Yielded,
+    step,
+    yield_,
+    await_,
+    each,
+    cat,
+    connect,
+    _Return,
+    _Action,
+    _next,
+    _Under,
+    _Fold,
+    _FoldM,
+)
+
+
+def _forEach(body: T.Any -> T.Any) -> Pipe[T.Any, T.Any, T.Never] =
+    # for_(cat, body), but without a yield and an await in between
+    forever(await_ `bind` body)
+
+
+# Producers:
+
+
+def repeatM(m: T.Any) -> Producer[T.Any, T.Never] =
+    """
+    repeatM :: Monad m => m a -> Producer' a m r
+    -- runs m again and again, yielding each result
+    """
+    forever(_Action(m) `bind` yield_)
+
+
+def replicateM(n: int, m: T.Any) -> Producer[T.Any, Unit] =
+    """
+    replicateM :: Monad m => Int -> m a -> Producer' a m ()
+    """
+    connect(repeatM(m), take(n))
+
+
+@do
+async def unfoldr(func: T.Any -> T.Any, s: T.Any) -> Producer[T.Any, T.Any]:
+    """
+    unfoldr :: Monad m => (s -> m (Either r (a, s))) -> s -> Producer a m r
+    """
+    res: Either[T.Any, (T.Any; T.Any)] = await _Action(func(s))
+    match res:
+        case Left(r):
+            return _Return(r)
+        case Right(more):
+            x, new_s = more
+            await yield_(x)
+            return unfoldr(func, new_s)
+
+
+@do
+async def fromHandle(handle: Handle) -> Producer[str, Unit]:
+    """
+    fromHandle :: MonadIO m => Handle -> Producer' String m ()
+    -- the handle's lines, without their newlines, until its end
+    """
+    if await _Action(liftIO(hIsEOF(handle))):
+        return _Return(())
+    await yield_(await _Action(liftIO(hGetLine(handle))))
+    return fromHandle(handle)
+
+
+#: stdinLn :: MonadIO m => Producer' String m ()
+stdinLn: Producer[str, Unit] = _Return(()) `bind` (_ => fromHandle(stdin))
+
+
+#: readLn :: (MonadIO m, Read a) => Producer' a m ()
+readLn: Producer[T.Any, Unit] = _Return(()) `bind` (_ => connect(stdinLn, \read))
+
+
+# Consumers:
+
+
+def \mapM_(func: T.Any -> T.Any) -> Consumer[T.Any, T.Never] =
+    """
+    mapM_ :: Monad m => (a -> m ()) -> Consumer' a m r
+    """
+    _forEach(x => _Action(func(x)))
+
+
+def toHandle(handle: Handle) -> Consumer[str, T.Never] =
+    """
+    toHandle :: MonadIO m => Handle -> Consumer' String m r
+    """
+    _forEach(line => _Action(liftIO(hPutStrLn(handle, line))))
+
+
+#: stdoutLn :: MonadIO m => Consumer' String m r
+stdoutLn: Consumer[str, T.Never] = _forEach(line => _Action(liftIO(putStrLn(line))))
+
+
+#: print :: (MonadIO m, Show a) => Consumer' a m r
+\print: Consumer[T.Any, T.Never] = _forEach(x => _Action(liftIO(putStrLn(_show(x)))))
+
+
+#: drain :: Functor m => Consumer' a m r
+drain: Consumer[T.Any, T.Never] = _forEach(_ => _Return(()))
+
+
+# Pipes:
+
+
+def \map[A, B](func: A -> B) -> Pipe[A, B, T.Never] =
+    """
+    map :: Functor m => (a -> b) -> Pipe a b m r
+    """
+    _forEach(func ..> yield_)
+
+
+def mapM(func: T.Any -> T.Any) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    mapM :: Monad m => (a -> m b) -> Pipe a b m r
+    """
+    _forEach(x => _Action(func(x)) `bind` yield_)
+
+
+#: sequence :: Monad m => Pipe (m a) a m r
+sequence: Pipe[T.Any, T.Any, T.Never] = mapM(ident)
+
+
+def wither(func: T.Any -> T.Any) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    wither :: Monad m => (a -> m (Maybe b)) -> Pipe a b m r
+    """
+    _forEach(x => _Action(func(x)) `bind` each)
+
+
+def mapMaybe[A, B](func: A -> Maybe[B]) -> Pipe[A, B, T.Never] =
+    """
+    mapMaybe :: Functor m => (a -> Maybe b) -> Pipe a b m r
+    """
+    _forEach(func ..> each)
+
+
+def mapFoldable[A, B](func: A -> B$[]) -> Pipe[A, B, T.Never] =
+    """
+    mapFoldable :: (Functor m, Foldable t) => (a -> t b) -> Pipe a b m r
+    """
+    _forEach(func ..> each)
+
+
+#: concat :: (Functor m, Foldable f) => Pipe (f a) a m r
+concat: Pipe[T.Any$[], T.Any, T.Never] = _forEach(each)
+
+
+def \filter[A](pred: A -> T.Any) -> Pipe[A, A, T.Never] =
+    """
+    filter :: Functor m => (a -> Bool) -> Pipe a a m r
+    """
+    _forEach(x => yield_(x) if pred(x) else _Return(()))
+
+
+def filterM(pred: T.Any -> T.Any) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    filterM :: Monad m => (a -> m Bool) -> Pipe a a m r
+    """
+    _forEach(x => _Action(pred(x)) `bind` (keep => yield_(x) if keep else pure(())))
+
+
+def take(n: int) -> Pipe[T.Any, T.Any, Unit] =
+    """
+    take :: Functor m => Int -> Pipe a a m ()
+    """
+    _Return(()) if n <= 0 else await_ `bind` yield_ `bind` (_ => take(n - 1))
+
+
+@do
+async def \takewhile[A](pred: A -> T.Any) -> Pipe[A, A, Unit]:
+    """
+    takeWhile :: Functor m => (a -> Bool) -> Pipe a a m ()
+    """
+    x = await await_
+    if not pred(x):
+        return _Return(())
+    await yield_(x)
+    return takewhile(pred)
+
+
+takeWhile = takewhile
+
+
+@do
+async def takeWhile_[A](pred: A -> T.Any) -> Pipe[A, A, A]:
+    """
+    takeWhile' :: Functor m => (a -> Bool) -> Pipe a a m a
+    -- also returns the first element that fails pred
+    """
+    x = await await_
+    if not pred(x):
+        return _Return(x)
+    await yield_(x)
+    return takeWhile_(pred)
+
+
+def drop(n: int) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    drop :: Functor m => Int -> Pipe a a m r
+    """
+    cat if n <= 0 else await_ `bind` (_ => drop(n - 1))
+
+
+@do
+async def \dropwhile[A](pred: A -> T.Any) -> Pipe[A, A, T.Never]:
+    """
+    dropWhile :: Functor m => (a -> Bool) -> Pipe a a m r
+    """
+    x = await await_
+    if pred(x):
+        return dropwhile(pred)
+    await yield_(x)
+    return cat
+
+
+dropWhile = dropwhile
+
+
+@do
+async def \scan[A, X, B](func: (X, A) -> X, begin: X, done: X -> B) -> Pipe[A, B, T.Never]:
+    """
+    scan :: Functor m => (x -> a -> x) -> x -> (x -> b) -> Pipe a b m r
+    -- yields done(begin), and then the new state after each element
+    """
+    await yield_(done(begin))
+    x = await await_
+    return scan(func, func(begin, x), done)
+
+
+@do
+async def scanM(func: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any) -> Pipe[T.Any, T.Any, T.Never]:
+    """
+    scanM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Pipe a b m r
+    """
+    acc = await _Action(begin)
+    await yield_(await _Action(done(acc)))
+    x = await await_
+    return scanM(func, func(acc, x), done)
+
+
+def findIndices(pred: T.Any -> T.Any) -> Pipe[T.Any, int, T.Never] =
+    """
+    findIndices :: Functor m => (a -> Bool) -> Pipe a Int m r
+    """
+    _findIndices(pred, 0)
+
+
+@do
+async def _findIndices(pred: T.Any -> T.Any, i: int) -> Pipe[T.Any, int, T.Never]:
+    if pred(await await_):
+        await yield_(i)
+    return _findIndices(pred, i + 1)
+
+
+def elemIndices(x: T.Any) -> Pipe[T.Any, int, T.Never] =
+    """
+    elemIndices :: (Functor m, Eq a) => a -> Pipe a Int m r
+    """
+    findIndices((.==x))
+
+
+def chain(func: T.Any -> T.Any) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    chain :: Monad m => (a -> m ()) -> Pipe a a m r
+    -- runs func on each element as it passes through
+    """
+    _forEach(x => _Action(func(x)) `bind` (_ => yield_(x)))
+
+
+#: read :: (Functor m, Read a) => Pipe String a m r
+#: (skips what doesn't parse)
+\read: Pipe[str, T.Any, T.Never] = mapMaybe(s => readMaybe(s))
+
+
+#: show :: (Functor m, Show a) => Pipe a String m r
+\show: Pipe[T.Any, str, T.Never] = map(_show)
+
+
+def \tee[A, R](p: Consumer[A, R]) -> Pipe[A, A, R] =
+    """
+    tee :: Monad m => Consumer a m r -> Pipe a a m r
+    -- passes on each element once p has dealt with it
+    """
+    _tee(nothing, p)
+
+
+@do
+async def _tee[A, R](pending: Maybe[A], p: Consumer[A, R]) -> Pipe[A, A, R]:
+    stepped = await step(p)
+    await each(pending)
+    match stepped:
+        case Finished(r):
+            return _Return(r)
+        case Awaited(_, resume):
+            x = await await_
+            return _tee(Just(x), resume(x))
+        case Yielded(*_):
+            raise TypeError("Pipes.Prelude.tee: the consumer yields")
+
+
+# Zips:
+
+
+@do
+async def zipWith[A, B, C, R](func: (A, B) -> C, xs: Producer[A, R], ys: Producer[B, R]) -> Producer[C, R]:
+    """
+    zipWith :: Monad m => (a -> b -> c) -> Producer a m r -> Producer b m r -> Producer c m r
+    """
+    match await _next(xs):
+        case Left(r):
+            return _Return(r)
+        case Right(more):
+            x, more_xs = more
+            match await _next(ys):
+                case Left(r2):
+                    return _Return(r2)
+                case Right(more2):
+                    y, more_ys = more2
+                    await yield_(func(x, y))
+                    return zipWith(func, more_xs, more_ys)
+
+
+def \zip[A, B, R](xs: Producer[A, R], ys: Producer[B, R]) -> Producer[(A; B), R] =
+    """
+    zip :: Monad m => Producer a m r -> Producer b m r -> Producer (a, b) m r
+    """
+    zipWith((,), xs, ys)
+
+
+# Folds:
+
+
+def fold_[A, X, B](func: (X, A) -> X, begin: X, done: X -> B, p: Producer[A, T.Any]) -> T.Any =
+    """
+    fold' :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Producer a m r -> m (b, r)
+    """
+    runEffect(_Under(p, _Fold(func, begin)) `bind` (def ((acc, r)) => pure((done(acc), r))))
+
+
+def fold[A, X, B](func: (X, A) -> X, begin: X, done: X -> B, p: Producer[A, T.Any]) -> T.Any =
+    """
+    fold :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Producer a m () -> m b
+    """
+    fmap(.[0], fold_(func, begin, done, p))
+
+
+def foldM_(func: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    foldM' :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Producer a m r -> m (b, r)
+    """
+    runEffect(
+        _Action(begin)
+        `bind` (acc => _Under(p, _FoldM(func, acc)))
+        `bind` (def ((acc, r)) => _Action(done(acc)) `bind` (b => pure((b, r)))),
+    )
+
+
+def foldM(func: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    foldM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Producer a m () -> m b
+    """
+    fmap(.[0], foldM_(func, begin, done, p))
+
+
+def toListM(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    toListM :: Monad m => Producer a m () -> m [a]
+    """
+    fold(_cons, None, _reversed, p)
+
+
+def toListM_(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    toListM' :: Monad m => Producer a m r -> m ([a], r)
+    """
+    fold_(_cons, None, _reversed, p)
+
+
+# toListM accumulates (last, (second to last, ... None)), so that it takes
+#  linear time without mutating anything
+
+
+def _cons(acc: T.Any, x: T.Any) -> T.Any = (x, acc)
+
+
+def _reversed(acc: T.Any) -> T.List[T.Any] =
+    (acc |> unfold$(cell => cell) |> list)[::-1]
+
+
+def toList[A](p: Producer[A, T.Any]) -> A$[] =
+    """
+    toList :: Producer a Identity () -> [a]
+    -- the values of a producer without effects, lazily, so
+    --  toList(p)$[:n] works for an infinite p
+    """
+    unfold(_uncons, p)
+
+
+def _uncons(p: T.Any) -> (T.Any; T.Any)?:
+    match Pure(stepped) in runEffect(step(p)):
+        return (stepped.x, stepped.resume(())) if stepped `isinstance` Yielded else None
+    raise TypeError("Pipes.Prelude.toList: the producer has effects (use toListM)")
+
+
+def head(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    head :: Monad m => Producer a m () -> m (Maybe a)
+    """
+    runEffect(step(p) `bind` (stepped => pure(Just(stepped.x) if stepped `isinstance` Yielded else nothing)))
+
+
+def last(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    last :: Monad m => Producer a m () -> m (Maybe a)
+    """
+    fold(_pick$((_, x) => x), nothing, ident, p)
+
+
+def find(pred: T.Any -> T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    find :: Monad m => (a -> Bool) -> Producer a m () -> m (Maybe a)
+    -- stops at the first match, as do findIndex, any, all, elem, and null
+    """
+    head(connect(p, filter(pred)))
+
+
+def findIndex(pred: T.Any -> T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    findIndex :: Monad m => (a -> Bool) -> Producer a m () -> m (Maybe Int)
+    """
+    head(connect(p, findIndices(pred)))
+
+
+def index(n: int, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    index :: Monad m => Int -> Producer a m () -> m (Maybe a)
+    """
+    head(connect(p, drop(n)))
+
+
+def null(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    null :: Monad m => Producer a m () -> m Bool
+    """
+    fmap(m => m == nothing, head(p))
+
+
+def \any(pred: T.Any -> T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    any :: Monad m => (a -> Bool) -> Producer a m () -> m Bool
+    """
+    fmap(m => m `isinstance` Just, find(pred, p))
+
+
+def \all(pred: T.Any -> T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    all :: Monad m => (a -> Bool) -> Producer a m () -> m Bool
+    """
+    null(connect(p, filter(x => not pred(x))))
+
+
+def and_(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    and :: Monad m => Producer Bool m () -> m Bool
+    """
+    all(ident, p)
+
+
+def or_(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    or :: Monad m => Producer Bool m () -> m Bool
+    """
+    any(ident, p)
+
+
+def elem(x: T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    elem :: (Monad m, Eq a) => a -> Producer a m () -> m Bool
+    """
+    any((.==x), p)
+
+
+def notElem(x: T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    notElem :: (Monad m, Eq a) => a -> Producer a m () -> m Bool
+    """
+    all((.!=x), p)
+
+
+def length(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    length :: Monad m => Producer a m () -> m Int
+    """
+    fold((n, _) => n + 1, 0, ident, p)
+
+
+def \sum(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    sum :: (Monad m, Num a) => Producer a m () -> m a
+    """
+    fold((+), 0, ident, p)
+
+
+def product(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    product :: (Monad m, Num a) => Producer a m () -> m a
+    """
+    fold((*), 1, ident, p)
+
+
+def maximum(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    maximum :: (Monad m, Ord a) => Producer a m () -> m (Maybe a)
+    """
+    fold(_pick$(max), nothing, ident, p)
+
+
+def minimum(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    minimum :: (Monad m, Ord a) => Producer a m () -> m (Maybe a)
+    """
+    fold(_pick$(min), nothing, ident, p)
+
+
+case def _pick:
+    type(choose: (T.Any, T.Any) -> T.Any, acc: Maybe[T.Any], x: T.Any) -> Maybe[T.Any]
+    case(choose, Just(best), x) = Just(choose(best, x))
+    case(_, _, x) = Just(x)
+
+
+__all__ = [
+    "repeatM",
+    "replicateM",
+    "unfoldr",
+    "fromHandle",
+    "stdinLn",
+    "readLn",
+    "mapM_",
+    "toHandle",
+    "stdoutLn",
+    "print",
+    "drain",
+    "map",
+    "mapM",
+    "sequence",
+    "wither",
+    "mapMaybe",
+    "mapFoldable",
+    "concat",
+    "filter",
+    "filterM",
+    "take",
+    "takewhile",
+    "takeWhile",
+    "takeWhile_",
+    "drop",
+    "dropwhile",
+    "dropWhile",
+    "scan",
+    "scanM",
+    "findIndices",
+    "elemIndices",
+    "chain",
+    "read",
+    "show",
+    "tee",
+    "zipWith",
+    "zip",
+    "fold_",
+    "fold",
+    "foldM_",
+    "foldM",
+    "toListM",
+    "toListM_",
+    "toList",
+    "head",
+    "last",
+    "find",
+    "findIndex",
+    "index",
+    "null",
+    "any",
+    "all",
+    "and_",
+    "or_",
+    "elem",
+    "notElem",
+    "length",
+    "sum",
+    "product",
+    "maximum",
+    "minimum",
+]
