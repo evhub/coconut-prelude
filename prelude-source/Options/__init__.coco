@@ -1,0 +1,4 @@
+"""
+Options: command-line option parsing (Options.Applicative, the
+optparse-applicative package).
+"""

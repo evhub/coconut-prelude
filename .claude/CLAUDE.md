@@ -76,6 +76,7 @@ prelude-source/
 ├── System/                  # IO (+ Error), Exit, Environment, Timeout, Console.GetOpt, FilePath, Directory, Process, Random, CPUTime, Info, Mem
 ├── Numeric/                 # Numeric and Numeric.Natural
 ├── Prettyprinter.coco       # Wadler/Leijen pretty printing (the prettyprinter package)
+├── Options/                 # Options.Applicative (the optparse-applicative package)
 └── tests/                   # pytest tests (test_*.coco)
 ```
 

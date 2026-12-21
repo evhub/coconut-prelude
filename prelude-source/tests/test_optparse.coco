@@ -1,0 +1,250 @@
+"""Tests for Options.Applicative (optparse-applicative)."""
+
+import pytest
+
+from prelude.base.classes import \fmap, pure, bind, liftA2, liftA3, alt
+from prelude.base.operators import operator <>
+from prelude.base.operators import operator <**>
+from prelude.base.types import Just, Left, Right, nothing
+from prelude.base.io import unIO
+from prelude.System.Exit import ExitSuccess, ExitFailure
+from prelude.Options.Applicative import (
+    ReadM,
+    str_,
+    auto,
+    eitherReader,
+    maybeReader,
+    readerError,
+    long,
+    short,
+    metavar,
+    \help,
+    value,
+    showDefault,
+    showDefaultWith,
+    hidden,
+    internal,
+    command,
+    progDesc,
+    header,
+    footer,
+    failureCode,
+    briefDesc,
+    showHelpOnError,
+    showHelpOnEmpty,
+    option,
+    strOption,
+    flag,
+    flag_,
+    switch,
+    argument,
+    strArgument,
+    subparser,
+    hsubparser,
+    simpleVersioner,
+    helper,
+    info,
+    prefs,
+    defaultPrefs,
+    Success,
+    Failure,
+    getParseResult,
+    execParserPure,
+    renderFailure,
+    handleParseResult,
+    many,
+    some,
+    optional,
+)
+from .helpers import raised
+
+
+greet = liftA3(
+    (name, times, loud) => (name, times, loud),
+    strOption(long("name") <> short("n") <> metavar("NAME") <> \help("Who to greet")),
+    option(auto, long("count") <> short("c") <> metavar("INT") <> value(1) <> showDefault <> \help("How many times")),
+    switch(long("loud") <> short("l") <> \help("Shout")),
+)
+greet_info = info(greet <**> helper, progDesc("Greet someone") <> header("greet - a greeter") <> footer("Have fun"))
+
+
+def run(parser_info, args, parser_prefs=defaultPrefs) = execParserPure(parser_prefs, parser_info, args)
+
+
+def rendered(parser_info, args, parser_prefs=defaultPrefs):
+    result = run(parser_info, args, parser_prefs)
+    assert result `isinstance` Failure, result
+    return renderFailure(result.failure, "greet")
+
+
+@pytest.mark.parametrize(
+    "args, expected",
+    [
+        (["--name", "bob"], ("bob", 1, False)),
+        (["--name=bob", "--count", "3", "--loud"], ("bob", 3, True)),
+        (["-n", "bob", "-c3", "-l"], ("bob", 3, True)),
+        (["-lnbob"], ("bob", 1, True)),
+        (["-c", "2", "-n", "x"], ("x", 2, False)),
+        (["--count=-5", "-n", "x"], ("x", -5, False)),
+    ],
+)
+def test_options(args, expected):
+    assert run(greet_info, args) == Success(expected)
+
+
+def test_errors():
+    usage = "Usage: greet (-n|--name NAME) [-c|--count INT] [-l|--loud]"
+    assert rendered(greet_info, []) == ("Missing: (-n|--name NAME)\n\n" + usage, ExitFailure(1))
+    assert rendered(greet_info, ["-n"]) == ("The option `-n` expects an argument.\n\n" + usage, ExitFailure(1))
+    assert rendered(greet_info, ["-n", "a", "-c", "x"]) == (
+        "option -c: cannot parse value `x'\n\n" + usage, ExitFailure(1)
+    )
+    assert rendered(greet_info, ["--nope"]) == ("Invalid option `--nope'\n\n" + usage, ExitFailure(1))
+    assert rendered(greet_info, ["-n", "a", "extra"]) == ("Invalid argument `extra'\n\n" + usage, ExitFailure(1))
+    assert rendered(greet_info, ["--loud=yes"])[0].startswith("Invalid option `--loud'")
+    assert rendered(info(greet, failureCode(3)), [])[1] == ExitFailure(3)
+
+
+def test_help():
+    text, code = rendered(greet_info, ["--help"])
+    assert code == ExitSuccess()
+    assert text == "\n".join([
+        "greet - a greeter",
+        "",
+        "Usage: greet (-n|--name NAME) [-c|--count INT] [-l|--loud]",
+        "",
+        "  Greet someone",
+        "",
+        "Available options:",
+        "  -n,--name NAME           Who to greet",
+        "  -c,--count INT           How many times (default: 1)",
+        "  -l,--loud                Shout",
+        "  -h,--help                Show this help text",
+        "",
+        "Have fun",
+    ])
+    assert rendered(greet_info, ["-n", "x", "-h"])[1] == ExitSuccess()
+    assert rendered(info(greet <**> helper, briefDesc <> progDesc("hidden")), ["-h"])[0] == (
+        "Usage: greet (-n|--name NAME) [-c|--count INT] [-l|--loud]"
+    )
+    # showHelpOnError puts the help after the error, and showHelpOnEmpty shows it for no arguments
+    assert rendered(greet_info, [], prefs(showHelpOnError))[0].startswith(
+        "Missing: (-n|--name NAME)\n\ngreet - a greeter\n\nUsage:"
+    )
+    assert rendered(greet_info, [], prefs(showHelpOnEmpty)) == rendered(greet_info, ["--help"])
+
+
+def test_arguments_and_many():
+    files = liftA2((n, fs) => (n, fs), argument(auto, metavar("N")), many(strArgument(metavar("FILE"))))
+    assert run(info(files), ["3", "a", "-", "b"]) == Success((3, ["a", "-", "b"]))
+    assert run(info(files), ["3", "--", "-x", "--y"]) == Success((3, ["-x", "--y"]))
+    assert rendered(info(files), [])[0] == "Missing: N\n\nUsage: greet N [FILE...]"
+    some_files = some(strArgument(metavar("FILE")))
+    assert run(info(some_files), ["a", "b"]) == Success(["a", "b"])
+    assert rendered(info(some_files), [])[0] == "Missing: FILE...\n\nUsage: greet FILE..."
+    includes = many(strOption(short("I") <> metavar("DIR")))
+    assert run(info(includes), ["-Ia", "-I", "b", "-I=c"]) == Success(["a", "b", "=c"])
+    assert run(info(includes), []) == Success([])
+    # many over a parser with more than one part fills in each copy before starting the next
+    pairs = many(liftA2((k, v) => (k, v), strOption(long("key")), strOption(long("val"))))
+    assert run(info(pairs), ["--key", "a", "--val", "1", "--val", "2", "--key", "b"]) == Success(
+        [("a", "1"), ("b", "2")]
+    )
+    assert getParseResult(run(info(pairs), ["--key", "a"])) == nothing
+
+
+def test_long_argument_lists():
+    args = [str(i) for i in range(5000)]
+    assert run(info(many(argument(auto))), args) == Success(list(range(5000)))
+
+
+def test_alternatives_and_optional():
+    mode = flag_("fast", long("fast")) `alt` flag_("slow", long("slow")) `alt` pure("normal")
+    assert [getParseResult(run(info(mode), args)) for args in [["--fast"], ["--slow"], []]] == [
+        Just("fast"),
+        Just("slow"),
+        Just("normal"),
+    ]
+    # <|> commits to the side that was used
+    assert rendered(info(mode), ["--fast", "--slow"])[0].startswith("Invalid option `--slow'")
+    either_one = flag_(1, long("one")) `alt` flag_(2, long("two"))
+    assert rendered(info(either_one), [])[0] == "Missing: (--one | --two)\n\nUsage: greet (--one | --two)"
+    level = flag(0, 1, long("verbose"))
+    assert [getParseResult(run(info(level), args)) for args in [[], ["--verbose"]]] == [Just(0), Just(1)]
+    maybe_name = optional(strOption(long("name") <> metavar("NAME")))
+    assert [getParseResult(run(info(maybe_name), args)) for args in [[], ["--name", "x"]]] == [
+        Just(nothing), Just(Just("x"))
+    ]
+    assert rendered(info(maybe_name), ["-x"])[0] == "Invalid option `-x'\n\nUsage: greet [--name NAME]"
+
+
+def test_readers():
+    positive = eitherReader(s => Right(int(s)) if s.isdigit() else Left(f"not a number: {s}"))
+    assert run(info(argument(positive)), ["12"]) == Success(12)
+    assert rendered(info(argument(positive)), ["x"])[0].startswith("not a number: x")
+    color = maybeReader(s => Just(s.upper()) if s in ("red", "blue") else nothing)
+    assert run(info(option(color, long("color"))), ["--color", "red"]) == Success("RED")
+    assert rendered(info(option(color, long("color"))), ["--color", "pink"])[0].startswith(
+        "option --color: cannot parse value `pink'"
+    )
+    doubled = fmap(x => x * 2, auto)
+    assert run(info(argument(doubled)), ["21"]) == Success(42)
+    checked = auto `bind` (x => pure(x) if x > 0 else readerError("must be positive"))
+    assert run(info(argument(checked)), ["3"]) == Success(3)
+    assert rendered(info(argument(checked)), ["-3"])[0].startswith("Invalid option")
+    assert rendered(info(argument(checked)), ["--", "-3"])[0].startswith("must be positive")
+    assert run(info(argument(auto)), ['"quoted"']) == Success("quoted")
+    assert run(info(argument(str_)), ['"quoted"']) == Success('"quoted"')
+    assert ReadM.__pure__(1).run("anything") == Right(1)
+
+
+def test_defaults_and_visibility():
+    shown = option(auto, long("size") <> value(3) <> showDefaultWith(n => f"{n}px") <> \help("Size"))
+    secret = switch(long("secret") <> hidden <> \help("Shh"))
+    gone = switch(long("gone") <> internal <> \help("Gone"))
+    p = liftA3((a, b, c) => (a, b, c), shown, secret, gone)
+    text = rendered(info(p <**> helper), ["--help"])[0]
+    assert text.splitlines()[0] == "Usage: greet [--size ARG]"
+    assert "  --size ARG               Size (default: 3px)" in text
+    assert "  --secret                 Shh" in text
+    assert "gone" not in text
+    assert run(info(p), ["--gone", "--secret"]) == Success((3, True, True))
+
+
+def test_subcommands():
+    add = info(fmap(name => ("add", name), strArgument(metavar("NAME"))), progDesc("Add a thing"))
+    remove = info(fmap(force => ("remove", force), switch(long("force"))), progDesc("Remove a thing"))
+    cli = liftA2(
+        (verbose, cmd) => (verbose, cmd),
+        switch(long("verbose")),
+        subparser(command("add", add) <> command("remove", remove)),
+    )
+    cli_info = info(cli <**> helper)
+    assert run(cli_info, ["add", "x"]) == Success((False, ("add", "x")))
+    assert run(cli_info, ["--verbose", "remove", "--force"]) == Success((True, ("remove", True)))
+    assert rendered(cli_info, ["add"])[0] == "Missing: NAME\n\nUsage: greet add NAME"
+    assert rendered(cli_info, ["rename"])[0] == "Invalid argument `rename'\n\nUsage: greet [--verbose] COMMAND"
+    assert rendered(cli_info, [])[0] == "Missing: COMMAND\n\nUsage: greet [--verbose] COMMAND"
+    help_text = rendered(cli_info, ["--help"])[0]
+    assert (
+        "Available commands:\n  add                      Add a thing\n  remove                   Remove a thing"
+        in help_text
+    )
+    # subparser's commands don't get --help, but hsubparser's do
+    assert rendered(cli_info, ["add", "--help"])[0].startswith("Invalid option `--help'")
+    helped = info(hsubparser(command("add", add) <> command("remove", remove)))
+    assert rendered(helped, ["add", "--help"]) == (
+        "Usage: greet add NAME\n\n  Add a thing\n\nAvailable options:\n  -h,--help                Show this help text",
+        ExitSuccess(),
+    )
+    assert run(helped, ["remove"]) == Success(("remove", False))
+
+
+def test_version_and_exit():
+    versioned = info(switch(long("x")) <**> simpleVersioner("1.2.3"))
+    assert rendered(versioned, ["--version"]) == ("1.2.3", ExitSuccess())
+    assert "version" not in rendered(versioned, ["-y"])[0]
+    assert unIO(handleParseResult(Success(5))) == 5
+    err = raised(() => unIO(handleParseResult(run(greet_info, []))))
+    assert err `isinstance` SystemExit and err.code == 1
+    assert run(greet_info, []) `isinstance` Failure
