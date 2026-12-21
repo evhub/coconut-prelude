@@ -23,17 +23,13 @@ from prelude.Data.Bool import bool_
 from prelude.Data.Char import *  # NOQA
 from prelude.Data.Ratio import numerator, denominator, approxRational
 from prelude.Data import Bits as B
-from prelude.Data.Bits import operator .&.
-from prelude.Data.Bits import operator .|.
+from prelude.Data.Bits import operator .&., operator .|.
 from prelude.Data.Complex import mkComplex, magnitude, realPart, imagPart, conjugate, mkPolar, polar
 from prelude.Data.IORef import newIORef, readIORef, modifyIORef, writeIORef, atomicModifyIORef
 from prelude.Data.Void import absurd
 from prelude.Data.Traversable import forA, mapAccumL
 from prelude.base.io import unIO
-from prelude import operator >>>=
-from prelude import operator >>>
-from prelude import operator <*>
-from prelude import operator <>
+from prelude import operator >>>=, operator >>>, operator <*>, operator <>
 
 
 def test_Maybe() -> None:

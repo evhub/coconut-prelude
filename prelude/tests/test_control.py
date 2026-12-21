@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1b458b2a
+# __coconut_hash__ = 0xfe7ff876
 
-# Compiled with Coconut version 3.4.0-post_dev4
+# Compiled with Coconut version 3.4.0-post_dev5
 # This file was compiled from ../../prelude-source/tests/test_control.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev4', '39', True)
+_coconut_header_info = ('3.4.0-post_dev5', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -157,173 +157,173 @@ from prelude.Control.Arrow import second  #44 (line in Coconut source)
 from prelude.Control.Arrow import left  #44 (line in Coconut source)
 from prelude.Control.Arrow import right  #44 (line in Coconut source)
 from prelude.Control.Arrow import _coconut_op_U2a_U2a_U2a  #45 (line in Coconut source)
-from prelude.Control.Arrow import _coconut_op_U26_U26_U26  #46 (line in Coconut source)
-from prelude.Control.Arrow import _coconut_op_U2b_U2b_U2b  #47 (line in Coconut source)
-from prelude.Control.Arrow import _coconut_op_U7c_U7c_U7c  #48 (line in Coconut source)
-from prelude import _coconut_op_U3e_U3e_U3e_U3d  #49 (line in Coconut source)
-from prelude import _coconut_op_U3e_U3e_U3e  #50 (line in Coconut source)
-from prelude import _coconut_op_U3c_U2a_U3e  #51 (line in Coconut source)
-from prelude import _coconut_op_U3c_U7c_U3e  #52 (line in Coconut source)
+from prelude.Control.Arrow import _coconut_op_U26_U26_U26  #45 (line in Coconut source)
+from prelude.Control.Arrow import _coconut_op_U2b_U2b_U2b  #45 (line in Coconut source)
+from prelude.Control.Arrow import _coconut_op_U7c_U7c_U7c  #45 (line in Coconut source)
+from prelude import _coconut_op_U3e_U3e_U3e_U3d  #46 (line in Coconut source)
+from prelude import _coconut_op_U3e_U3e_U3e  #46 (line in Coconut source)
+from prelude import _coconut_op_U3c_U2a_U3e  #46 (line in Coconut source)
+from prelude import _coconut_op_U3c_U7c_U3e  #46 (line in Coconut source)
 
 
-def test_Monad() -> None:  #55 (line in Coconut source)
-    assert when(True, Just(1)) == Just(1)  #56 (line in Coconut source)
-    assert (asTypeOf)(when(False, Just(1)), Just(0)) == Just(())  #57 (line in Coconut source)
-    assert unless(False, nothing) == nothing  #58 (line in Coconut source)
-    assert replicateM(2, [0, 1]) == [[0, 0], [0, 1], [1, 0], [1, 1]]  #59 (line in Coconut source)
-    assert replicateM(3, Just(1)) == Just([1, 1, 1])  #60 (line in Coconut source)
-    assert replicateM_(2, Just(1)) == Just(())  #61 (line in Coconut source)
-    assert filterM(lambda _: [True, False], [1, 2]) == [[1, 2], [1,], [2,], []]  #62 (line in Coconut source)
-    assert filterM(lambda x: Just(x > 1), [1, 2, 3]) == Just([2, 3])  #63 (line in Coconut source)
-    assert foldM(lambda acc, x: Just(acc + x) if x > 0 else nothing, 0, [1, 2, 3]) == Just(6)  #64 (line in Coconut source)
-    assert foldM(lambda acc, x: Just(acc + x) if x > 0 else nothing, 0, [1, 0, 3]) == nothing  #65 (line in Coconut source)
-    assert foldM_(lambda acc, x: Just(acc + x), 0, [1,]) == Just(())  #66 (line in Coconut source)
-    assert zipWithM(lambda x, y: Just(x + y), [1, 2], [3, 4]) == Just([4, 6])  #67 (line in Coconut source)
-    assert zipWithM_(lambda x, y: Just(x + y), [1, 2], [3, 4]) == Just(())  #68 (line in Coconut source)
-    assert mapAndUnzipM(lambda x: Just((x, x * 2)), [1, 2]) == Just(([1, 2], [2, 4]))  #69 (line in Coconut source)
-    assert mfilter(lambda x: x > 1, Just(1)) == nothing  #70 (line in Coconut source)
-    assert mfilter(lambda x: x > 1, Just(2)) == Just(2)  #71 (line in Coconut source)
-    assert liftM3(lambda a, b, c: a + b + c, Just(1), Just(2), Just(3)) == Just(6)  #72 (line in Coconut source)
-    assert (_coconut_op_U3e_U3e_U3e_U3d)([1, 2, 3], (lambda x: (_coconut_op_U3e_U3e_U3e)(guard(x != 2), [x,]))) == [1, 3]  #73 (line in Coconut source)
-    try:  #74 (line in Coconut source)
-        unIO(forever((_coconut_op_U3e_U3e_U3e_U3d)(pure(1), (lambda _: ioError(userError("stop"))))))  #75 (line in Coconut source)
-    except OSError as err:  #76 (line in Coconut source)
-        assert str(err) == "stop"  #77 (line in Coconut source)
-    else:  #78 (line in Coconut source)
-        assert False  #79 (line in Coconut source)
+def test_Monad() -> None:  #49 (line in Coconut source)
+    assert when(True, Just(1)) == Just(1)  #50 (line in Coconut source)
+    assert (asTypeOf)(when(False, Just(1)), Just(0)) == Just(())  #51 (line in Coconut source)
+    assert unless(False, nothing) == nothing  #52 (line in Coconut source)
+    assert replicateM(2, [0, 1]) == [[0, 0], [0, 1], [1, 0], [1, 1]]  #53 (line in Coconut source)
+    assert replicateM(3, Just(1)) == Just([1, 1, 1])  #54 (line in Coconut source)
+    assert replicateM_(2, Just(1)) == Just(())  #55 (line in Coconut source)
+    assert filterM(lambda _: [True, False], [1, 2]) == [[1, 2], [1,], [2,], []]  #56 (line in Coconut source)
+    assert filterM(lambda x: Just(x > 1), [1, 2, 3]) == Just([2, 3])  #57 (line in Coconut source)
+    assert foldM(lambda acc, x: Just(acc + x) if x > 0 else nothing, 0, [1, 2, 3]) == Just(6)  #58 (line in Coconut source)
+    assert foldM(lambda acc, x: Just(acc + x) if x > 0 else nothing, 0, [1, 0, 3]) == nothing  #59 (line in Coconut source)
+    assert foldM_(lambda acc, x: Just(acc + x), 0, [1,]) == Just(())  #60 (line in Coconut source)
+    assert zipWithM(lambda x, y: Just(x + y), [1, 2], [3, 4]) == Just([4, 6])  #61 (line in Coconut source)
+    assert zipWithM_(lambda x, y: Just(x + y), [1, 2], [3, 4]) == Just(())  #62 (line in Coconut source)
+    assert mapAndUnzipM(lambda x: Just((x, x * 2)), [1, 2]) == Just(([1, 2], [2, 4]))  #63 (line in Coconut source)
+    assert mfilter(lambda x: x > 1, Just(1)) == nothing  #64 (line in Coconut source)
+    assert mfilter(lambda x: x > 1, Just(2)) == Just(2)  #65 (line in Coconut source)
+    assert liftM3(lambda a, b, c: a + b + c, Just(1), Just(2), Just(3)) == Just(6)  #66 (line in Coconut source)
+    assert (_coconut_op_U3e_U3e_U3e_U3d)([1, 2, 3], (lambda x: (_coconut_op_U3e_U3e_U3e)(guard(x != 2), [x,]))) == [1, 3]  #67 (line in Coconut source)
+    try:  #68 (line in Coconut source)
+        unIO(forever((_coconut_op_U3e_U3e_U3e_U3d)(pure(1), (lambda _: ioError(userError("stop"))))))  #69 (line in Coconut source)
+    except OSError as err:  #70 (line in Coconut source)
+        assert str(err) == "stop"  #71 (line in Coconut source)
+    else:  #72 (line in Coconut source)
+        assert False  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Monad)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Monad)  #49 (line in Coconut source)
 
 
-def test_State() -> None:  #82 (line in Coconut source)
-    counter = (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), modify((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())))), get), (lambda s: pure(s * 10)))  #83 (line in Coconut source)
-    assert runState(counter, 1) == (40, 4)  #84 (line in Coconut source)
-    assert execState(mapM_(lambda x: modify((_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ()))), range(10**5)), 0) == sum(range(10**5))  #85 (line in Coconut source)
-    assert runState(mapM(lambda x: state(lambda s: (x * s, s + 1)), [1, 2, 3]), 1) == ([1, 4, 9], 4)  #86 (line in Coconut source)
-    assert evalState(sequence([get, gets((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))]), 5) == [5, 6]  #87 (line in Coconut source)
-    assert evalState((_coconut_op_U3e_U3e_U3e)(put(3), get), 0) == 3  #88 (line in Coconut source)
-    assert runState(withState((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), get), 5) == (10, 10)  #89 (line in Coconut source)
-    assert runState((asTypeOf)(pure(1), State(lambda s: (None, s))), "s") == (1, "s")  #90 (line in Coconut source)
+def test_State() -> None:  #76 (line in Coconut source)
+    counter = (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), modify((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())))), get), (lambda s: pure(s * 10)))  #77 (line in Coconut source)
+    assert runState(counter, 1) == (40, 4)  #78 (line in Coconut source)
+    assert execState(mapM_(lambda x: modify((_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ()))), range(10**5)), 0) == sum(range(10**5))  #79 (line in Coconut source)
+    assert runState(mapM(lambda x: state(lambda s: (x * s, s + 1)), [1, 2, 3]), 1) == ([1, 4, 9], 4)  #80 (line in Coconut source)
+    assert evalState(sequence([get, gets((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))]), 5) == [5, 6]  #81 (line in Coconut source)
+    assert evalState((_coconut_op_U3e_U3e_U3e)(put(3), get), 0) == 3  #82 (line in Coconut source)
+    assert runState(withState((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), get), 5) == (10, 10)  #83 (line in Coconut source)
+    assert runState((asTypeOf)(pure(1), State(lambda s: (None, s))), "s") == (1, "s")  #84 (line in Coconut source)
 
-    @do  #92 (line in Coconut source)
-    def labelled(xs: str) -> T.Generator[T.Any, T.Any, T.Any]:  #93 (line in Coconut source)
-        n = yield get  #94 (line in Coconut source)
-        yield put(n + len(xs))  #95 (line in Coconut source)
-        return [(n + i, x) for i, x in enumerate(xs)]  #96 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(labelled, None, {"str": lambda: str, "T": lambda: T})  #92 (line in Coconut source)
+    @do  #86 (line in Coconut source)
+    def labelled(xs: str) -> T.Generator[T.Any, T.Any, T.Any]:  #87 (line in Coconut source)
+        n = yield get  #88 (line in Coconut source)
+        yield put(n + len(xs))  #89 (line in Coconut source)
+        return [(n + i, x) for i, x in enumerate(xs)]  #90 (line in Coconut source)
 
 
-    assert runState(labelled("ab"), 10) == ([(10, "a"), (11, "b")], 12)  #98 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(labelled, None, {"str": lambda: str, "T": lambda: T})  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_State)  #82 (line in Coconut source)
+    assert runState(labelled("ab"), 10) == ([(10, "a"), (11, "b")], 12)  #92 (line in Coconut source)
 
 
-def test_Reader() -> None:  #101 (line in Coconut source)
-    r = (_coconut_op_U3e_U3e_U3e_U3d)(ask, (lambda env: (_coconut_op_U3e_U3e_U3e_U3d)(local((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), asks((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())))), (lambda y: pure((env, y))))))  #102 (line in Coconut source)
-    assert runReader(r, 10) == (10, 22)  #103 (line in Coconut source)
-    assert runReader(reader((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), 1) == 2  #104 (line in Coconut source)
-    assert runReader(mapM_(lambda _: ask, range(10**4)), 0) == ()  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_State)  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Reader)  #101 (line in Coconut source)
+def test_Reader() -> None:  #95 (line in Coconut source)
+    r = (_coconut_op_U3e_U3e_U3e_U3d)(ask, (lambda env: (_coconut_op_U3e_U3e_U3e_U3d)(local((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), asks((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())))), (lambda y: pure((env, y))))))  #96 (line in Coconut source)
+    assert runReader(r, 10) == (10, 22)  #97 (line in Coconut source)
+    assert runReader(reader((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), 1) == 2  #98 (line in Coconut source)
+    assert runReader(mapM_(lambda _: ask, range(10**4)), 0) == ()  #99 (line in Coconut source)
 
 
-def test_Writer() -> None:  #108 (line in Coconut source)
-    assert runWriter((_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(tell([1,]), tell([2,])), pure(3))) == (3, [1, 2])  #109 (line in Coconut source)
-    assert execWriter(mapM_(lambda x: tell([x,]), range(5))) == [0, 1, 2, 3, 4]  #110 (line in Coconut source)
-    assert runWriter(listen(tell("ab"))) == (((), "ab"), "ab")  #111 (line in Coconut source)
-    assert runWriter(censor(str.upper, tell("ab"))) == ((), "AB")  #112 (line in Coconut source)
-
-    @do  #114 (line in Coconut source)
-    def logged(x: int) -> T.Generator[T.Any, T.Any, int]:  #115 (line in Coconut source)
-        yield tell(["got " + show(x),])  #116 (line in Coconut source)
-        y = yield writer((x * 2, ["doubled",]))  #117 (line in Coconut source)
-        return y  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Reader)  #95 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, {"int": lambda: int, "T": lambda: T})  #114 (line in Coconut source)
+def test_Writer() -> None:  #102 (line in Coconut source)
+    assert runWriter((_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(tell([1,]), tell([2,])), pure(3))) == (3, [1, 2])  #103 (line in Coconut source)
+    assert execWriter(mapM_(lambda x: tell([x,]), range(5))) == [0, 1, 2, 3, 4]  #104 (line in Coconut source)
+    assert runWriter(listen(tell("ab"))) == (((), "ab"), "ab")  #105 (line in Coconut source)
+    assert runWriter(censor(str.upper, tell("ab"))) == ((), "AB")  #106 (line in Coconut source)
+
+    @do  #108 (line in Coconut source)
+    def logged(x: int) -> T.Generator[T.Any, T.Any, int]:  #109 (line in Coconut source)
+        yield tell(["got " + show(x),])  #110 (line in Coconut source)
+        y = yield writer((x * 2, ["doubled",]))  #111 (line in Coconut source)
+        return y  #112 (line in Coconut source)
 
 
-    assert runWriter(logged(5)) == (10, ["got 5", "doubled"])  #120 (line in Coconut source)
-    assert show(Writer((1, "a"))) == 'Writer {runWriter = (1,"a")}'  #121 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, {"int": lambda: int, "T": lambda: T})  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Writer)  #108 (line in Coconut source)
+    assert runWriter(logged(5)) == (10, ["got 5", "doubled"])  #114 (line in Coconut source)
+    assert show(Writer((1, "a"))) == 'Writer {runWriter = (1,"a")}'  #115 (line in Coconut source)
 
 
-def test_Applicative() -> None:  #124 (line in Coconut source)
-    assert (_coconut_op_U3c_U2a_U3e)(ZipList([(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))]), ZipList([10, 20])) == ZipList([11, 40])  #125 (line in Coconut source)
-    assert (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U2a_U3e)(pure(curried((_coconut.operator.add))), ZipList([1, 2])), ZipList([10, 20, 30])) == ZipList([11, 22])  #126 (line in Coconut source)
-    assert liftA2((_coconut.operator.add), ZipList([1, 2, 3]), pure(10)) == ZipList([11, 12, 13])  #127 (line in Coconut source)
-    assert (_coconut_op_U3c_U7c_U3e)(ZipList([1,]), ZipList([5, 6, 7])) == ZipList([1, 6, 7])  #128 (line in Coconut source)
-    assert show(ZipList([1,])) == "ZipList {getZipList = [1]}"  #129 (line in Coconut source)
-    assert (_coconut_op_U3e_U3e_U3e_U3d)(Identity(1), (lambda x: pure(x + 1))) == Identity(2)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Writer)  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Applicative)  #124 (line in Coconut source)
+def test_Applicative() -> None:  #118 (line in Coconut source)
+    assert (_coconut_op_U3c_U2a_U3e)(ZipList([(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))]), ZipList([10, 20])) == ZipList([11, 40])  #119 (line in Coconut source)
+    assert (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U2a_U3e)(pure(curried((_coconut.operator.add))), ZipList([1, 2])), ZipList([10, 20, 30])) == ZipList([11, 22])  #120 (line in Coconut source)
+    assert liftA2((_coconut.operator.add), ZipList([1, 2, 3]), pure(10)) == ZipList([11, 12, 13])  #121 (line in Coconut source)
+    assert (_coconut_op_U3c_U7c_U3e)(ZipList([1,]), ZipList([5, 6, 7])) == ZipList([1, 6, 7])  #122 (line in Coconut source)
+    assert show(ZipList([1,])) == "ZipList {getZipList = [1]}"  #123 (line in Coconut source)
+    assert (_coconut_op_U3e_U3e_U3e_U3d)(Identity(1), (lambda x: pure(x + 1))) == Identity(2)  #124 (line in Coconut source)
 
 
-def test_Exception() -> None:  #133 (line in Coconut source)
-    @_coconut_tco  #134 (line in Coconut source)
-    def _coconut_lambda_0(e: ZeroDivisionError):  #134 (line in Coconut source)
-        return _coconut_tail_call_of(pure)("div0")  #134 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"ZeroDivisionError": lambda: ZeroDivisionError})  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Applicative)  #118 (line in Coconut source)
 
 
-
-    assert unIO(catch(evaluate(_coconut_implicit_lambda(lambda _=None: 1 / 0)), _coconut_lambda_0)) == "div0"  #134 (line in Coconut source)
-    try:  #135 (line in Coconut source)
-        @_coconut_tco  #136 (line in Coconut source)
-        def _coconut_lambda_1(e: KeyError):  #136 (line in Coconut source)
-            return _coconut_tail_call_of(pure)("key")  #136 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"KeyError": lambda: KeyError})  #136 (line in Coconut source)
+def test_Exception() -> None:  #127 (line in Coconut source)
+    @_coconut_tco  #128 (line in Coconut source)
+    def _coconut_lambda_0(e: ZeroDivisionError):  #128 (line in Coconut source)
+        return _coconut_tail_call_of(pure)("div0")  #128 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"ZeroDivisionError": lambda: ZeroDivisionError})  #128 (line in Coconut source)
 
 
 
-        unIO(catch(evaluate(_coconut_implicit_lambda(lambda _=None: 1 / 0)), _coconut_lambda_1))  #136 (line in Coconut source)
-    except ZeroDivisionError:  #137 (line in Coconut source)
-        pass  #138 (line in Coconut source)
-    else:  #139 (line in Coconut source)
-        assert False  #140 (line in Coconut source)
-    @_coconut_tco  #141 (line in Coconut source)
-    def _coconut_lambda_2(e: _coconut.typing.Union[ErrorCall, KeyError]):  #141 (line in Coconut source)
-        return _coconut_tail_call_of(pure)("errcall")  #141 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"_coconut": lambda: _coconut, "ErrorCall": lambda: ErrorCall, "KeyError": lambda: KeyError})  #141 (line in Coconut source)
+    assert unIO(catch(evaluate(_coconut_implicit_lambda(lambda _=None: 1 / 0)), _coconut_lambda_0)) == "div0"  #128 (line in Coconut source)
+    try:  #129 (line in Coconut source)
+        @_coconut_tco  #130 (line in Coconut source)
+        def _coconut_lambda_1(e: KeyError):  #130 (line in Coconut source)
+            return _coconut_tail_call_of(pure)("key")  #130 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"KeyError": lambda: KeyError})  #130 (line in Coconut source)
 
 
 
-    assert unIO(catch(throwIO(ErrorCall("x")), _coconut_lambda_2)) == "errcall"  #141 (line in Coconut source)
-    assert unIO(handle(lambda e: pure(str(e)), throwIO(ValueError("boom")))) == "boom"  #142 (line in Coconut source)
-    assert unIO(try_(pure(1))) == Right(1)  #143 (line in Coconut source)
-    assert (isinstance)(unIO(try_(evaluate(_coconut_implicit_lambda(lambda _=None: 1 / 0)))), Left)  #144 (line in Coconut source)
-    assert unIO(tryJust(lambda e: Just("k") if (isinstance)(e, KeyError) else nothing, throwIO(KeyError()))) == Left("k")  #145 (line in Coconut source)
-    log: T.List[T.Any] = []  #146 (line in Coconut source)
-    record = (lambda x: IO(_coconut_implicit_lambda(lambda _=None: log.append(x))))  # NOQA (recording the order of effects)  #147 (line in Coconut source)
-    assert unIO(bracket(IO(_coconut_implicit_lambda(lambda _=None: 5)), lambda r: record(("release", r)), lambda r: pure(r * 2))) == 10  #148 (line in Coconut source)
-    assert unIO(bracket_(record("before"), record("after"), pure(1))) == 1  #149 (line in Coconut source)
-    try:  #150 (line in Coconut source)
-        unIO((_coconut_complex_partial(onException, {1: record("onException")}, 2, ()))(finally_(throwIO(KeyError()), record("finally"))))  #151 (line in Coconut source)
-    except KeyError:  #152 (line in Coconut source)
-        pass  #153 (line in Coconut source)
-    assert log == [("release", 5), "before", "after", "finally", "onException"]  #154 (line in Coconut source)
+        unIO(catch(evaluate(_coconut_implicit_lambda(lambda _=None: 1 / 0)), _coconut_lambda_1))  #130 (line in Coconut source)
+    except ZeroDivisionError:  #131 (line in Coconut source)
+        pass  #132 (line in Coconut source)
+    else:  #133 (line in Coconut source)
+        assert False  #134 (line in Coconut source)
+    @_coconut_tco  #135 (line in Coconut source)
+    def _coconut_lambda_2(e: _coconut.typing.Union[ErrorCall, KeyError]):  #135 (line in Coconut source)
+        return _coconut_tail_call_of(pure)("errcall")  #135 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"_coconut": lambda: _coconut, "ErrorCall": lambda: ErrorCall, "KeyError": lambda: KeyError})  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Exception)  #133 (line in Coconut source)
+
+    assert unIO(catch(throwIO(ErrorCall("x")), _coconut_lambda_2)) == "errcall"  #135 (line in Coconut source)
+    assert unIO(handle(lambda e: pure(str(e)), throwIO(ValueError("boom")))) == "boom"  #136 (line in Coconut source)
+    assert unIO(try_(pure(1))) == Right(1)  #137 (line in Coconut source)
+    assert (isinstance)(unIO(try_(evaluate(_coconut_implicit_lambda(lambda _=None: 1 / 0)))), Left)  #138 (line in Coconut source)
+    assert unIO(tryJust(lambda e: Just("k") if (isinstance)(e, KeyError) else nothing, throwIO(KeyError()))) == Left("k")  #139 (line in Coconut source)
+    log: T.List[T.Any] = []  #140 (line in Coconut source)
+    record = (lambda x: IO(_coconut_implicit_lambda(lambda _=None: log.append(x))))  # NOQA (recording the order of effects)  #141 (line in Coconut source)
+    assert unIO(bracket(IO(_coconut_implicit_lambda(lambda _=None: 5)), lambda r: record(("release", r)), lambda r: pure(r * 2))) == 10  #142 (line in Coconut source)
+    assert unIO(bracket_(record("before"), record("after"), pure(1))) == 1  #143 (line in Coconut source)
+    try:  #144 (line in Coconut source)
+        unIO((_coconut_complex_partial(onException, {1: record("onException")}, 2, ()))(finally_(throwIO(KeyError()), record("finally"))))  #145 (line in Coconut source)
+    except KeyError:  #146 (line in Coconut source)
+        pass  #147 (line in Coconut source)
+    assert log == [("release", 5), "before", "after", "finally", "onException"]  #148 (line in Coconut source)
 
 
-def test_Arrow() -> None:  #157 (line in Coconut source)
-    assert ((_coconut_op_U2a_U2a_U2a)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))))((1, 2)) == (2, 4)  #158 (line in Coconut source)
-    assert ((_coconut_op_U26_U26_U26)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))))(5) == (6, 10)  #159 (line in Coconut source)
-    assert ((_coconut_op_U2b_U2b_U2b)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))))(Left(1)) == Left(2)  #160 (line in Coconut source)
-    assert ((_coconut_op_U7c_U7c_U7c)(show, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))(Left(3)) == "3"  #161 (line in Coconut source)
-    assert ((_coconut_op_U7c_U7c_U7c)(show, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))(Right(3)) == 4  #162 (line in Coconut source)
-    assert first((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))((1, "a")) == (2, "a")  #163 (line in Coconut source)
-    assert second(len)((1, "ab")) == (1, 2)  #164 (line in Coconut source)
-    assert left((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))(Left(1)) == Left(2)  #165 (line in Coconut source)
-    assert right((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))(Left(1)) == Left(1)  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Exception)  #127 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Arrow)  #157 (line in Coconut source)
+
+def test_Arrow() -> None:  #151 (line in Coconut source)
+    assert ((_coconut_op_U2a_U2a_U2a)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))))((1, 2)) == (2, 4)  #152 (line in Coconut source)
+    assert ((_coconut_op_U26_U26_U26)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))))(5) == (6, 10)  #153 (line in Coconut source)
+    assert ((_coconut_op_U2b_U2b_U2b)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))))(Left(1)) == Left(2)  #154 (line in Coconut source)
+    assert ((_coconut_op_U7c_U7c_U7c)(show, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))(Left(3)) == "3"  #155 (line in Coconut source)
+    assert ((_coconut_op_U7c_U7c_U7c)(show, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))(Right(3)) == 4  #156 (line in Coconut source)
+    assert first((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))((1, "a")) == (2, "a")  #157 (line in Coconut source)
+    assert second(len)((1, "ab")) == (1, 2)  #158 (line in Coconut source)
+    assert left((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))(Left(1)) == Left(2)  #159 (line in Coconut source)
+    assert right((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))(Left(1)) == Left(1)  #160 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Arrow)  #151 (line in Coconut source)

@@ -32,12 +32,14 @@ from prelude.Pipes import (
     every,
     runListT,
 )
-from prelude.Pipes import operator >->
-from prelude.Pipes import operator <-<
-from prelude.Pipes import operator ~>
-from prelude.Pipes import operator >~
-from prelude.Pipes import operator +>>
-from prelude.Pipes import operator >>~
+from prelude.Pipes import (
+    operator >->,
+    operator <-<,
+    operator ~>,
+    operator >~,
+    operator +>>,
+    operator >>~,
+)
 from prelude.tests.helpers import raised
 
 

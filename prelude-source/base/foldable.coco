@@ -124,7 +124,7 @@ def null(xs: T.Any) -> bool:
     )
 
 
-_sentinel = object()
+_sentinel = sentinel("_sentinel")
 
 
 def length(xs: T.Any) -> int:

@@ -9,17 +9,19 @@ from prelude import *  # NOQA
 from prelude.base.classes import guard
 from prelude import operator <>
 from prelude.tests.helpers import raised
-from prelude import operator <$>
-from prelude import operator <*>
-from prelude import operator >>>=
-from prelude import operator >>>
-from prelude import operator <|>
-from prelude import operator ++
-from prelude import operator !!
-from prelude import operator $$
-from prelude import operator %%
-from prelude import operator >=>
-from prelude import operator <&>
+from prelude import (
+    operator <$>,
+    operator <*>,
+    operator >>>=,
+    operator >>>,
+    operator <|>,
+    operator ++,
+    operator !!,
+    operator $$,
+    operator %%,
+    operator >=>,
+    operator <&>,
+)
 
 
 def test_Bool() -> None:

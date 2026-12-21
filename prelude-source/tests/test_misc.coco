@@ -30,12 +30,8 @@ from prelude.Control.Concurrent import (
     writeList2Chan,
 )
 import prelude.Text.ParserCombinators.ReadP as P
-from prelude.Text.ParserCombinators.ReadP import operator +++
-from prelude.Text.ParserCombinators.ReadP import operator <++
-from prelude import operator <$>
-from prelude import operator <*
-from prelude import operator *>
-from prelude import operator <|>
+from prelude.Text.ParserCombinators.ReadP import operator +++, operator <++
+from prelude import operator <$>, operator <*, operator *>, operator <|>
 
 
 def test_trace(capsys: T.Any) -> None:

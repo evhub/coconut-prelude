@@ -38,7 +38,7 @@ from prelude.Data.Functor.Identity import Identity
 
 
 #: what zip_longest fills a shorter iterable with
-_missing: T.Any = object()
+_missing = sentinel("_missing")
 
 
 def _present(x: T.Any) -> Maybe[T.Any] =

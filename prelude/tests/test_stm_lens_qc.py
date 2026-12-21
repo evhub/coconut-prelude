@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa3c9c9ad
+# __coconut_hash__ = 0xed02c7cf
 
-# Compiled with Coconut version 3.4.0-post_dev4
+# Compiled with Coconut version 3.4.0-post_dev5
 # This file was compiled from ../../prelude-source/tests/test_stm_lens_qc.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev4', '39', True)
+_coconut_header_info = ('3.4.0-post_dev5', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -107,383 +107,383 @@ from prelude.base.do_notation import do  #14 (line in Coconut source)
 import prelude.Control.Concurrent.STM as S  #15 (line in Coconut source)
 import prelude.Control.Lens as L  #16 (line in Coconut source)
 from prelude.Control.Lens import _coconut_op_U5e_U2e  #17 (line in Coconut source)
-from prelude.Control.Lens import _coconut_op_U5e_U2e_U2e  #18 (line in Coconut source)
-from prelude.Control.Lens import _coconut_op_U5e_U3f  #19 (line in Coconut source)
-from prelude.Control.Lens import _coconut_op_U25_U7e  #20 (line in Coconut source)
-from prelude.Control.Lens import _coconut_op_U2e_U7e  #21 (line in Coconut source)
-from prelude.Control.Lens import _coconut_op_U2b_U7e  #22 (line in Coconut source)
-from prelude.Control.Lens import _coconut_op_U3f_U7e  #23 (line in Coconut source)
-from prelude.Control.Lens import _coconut_op_U3c_U3e_U7e  #24 (line in Coconut source)
-import prelude.Test.QuickCheck as Q  #25 (line in Coconut source)
-from prelude.Test.QuickCheck import _coconut_op_U3d_U3d_U3e  #26 (line in Coconut source)
-from prelude.Test.QuickCheck import _coconut_op_U3d_U3d_U3d  #27 (line in Coconut source)
+from prelude.Control.Lens import _coconut_op_U5e_U2e_U2e  #17 (line in Coconut source)
+from prelude.Control.Lens import _coconut_op_U5e_U3f  #17 (line in Coconut source)
+from prelude.Control.Lens import _coconut_op_U25_U7e  #17 (line in Coconut source)
+from prelude.Control.Lens import _coconut_op_U2e_U7e  #17 (line in Coconut source)
+from prelude.Control.Lens import _coconut_op_U2b_U7e  #17 (line in Coconut source)
+from prelude.Control.Lens import _coconut_op_U3f_U7e  #17 (line in Coconut source)
+from prelude.Control.Lens import _coconut_op_U3c_U3e_U7e  #17 (line in Coconut source)
+import prelude.Test.QuickCheck as Q  #27 (line in Coconut source)
+from prelude.Test.QuickCheck import _coconut_op_U3d_U3d_U3e  #28 (line in Coconut source)
+from prelude.Test.QuickCheck import _coconut_op_U3d_U3d_U3d  #28 (line in Coconut source)
 
 
 # Control.Concurrent.STM:
 
 
-@do  #33 (line in Coconut source)
-def transfer(src: S.TVar, dst: S.TVar, n: int) -> T.Generator[T.Any, T.Any, T.Any]:  #34 (line in Coconut source)
-    balance = yield S.readTVar(src)  #35 (line in Coconut source)
-    yield S.check(balance >= n)  #36 (line in Coconut source)
-    yield S.modifyTVar(src, (_coconut_complex_partial(_coconut_minus, {1: n}, 2, ())))  #37 (line in Coconut source)
-    yield S.modifyTVar(dst, (_coconut_complex_partial(_coconut.operator.add, {1: n}, 2, ())))  #38 (line in Coconut source)
-    return balance - n  #39 (line in Coconut source)
+@do  #34 (line in Coconut source)
+def transfer(src: S.TVar, dst: S.TVar, n: int) -> T.Generator[T.Any, T.Any, T.Any]:  #35 (line in Coconut source)
+    balance = yield S.readTVar(src)  #36 (line in Coconut source)
+    yield S.check(balance >= n)  #37 (line in Coconut source)
+    yield S.modifyTVar(src, (_coconut_complex_partial(_coconut_minus, {1: n}, 2, ())))  #38 (line in Coconut source)
+    yield S.modifyTVar(dst, (_coconut_complex_partial(_coconut.operator.add, {1: n}, 2, ())))  #39 (line in Coconut source)
+    return balance - n  #40 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transfer)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transfer)  #34 (line in Coconut source)
 
 
-def test_stm_transactions() -> None:  #42 (line in Coconut source)
-    a = unIO(S.newTVarIO(100))  #43 (line in Coconut source)
-    b = unIO(S.newTVarIO(0))  #44 (line in Coconut source)
-    assert unIO(S.atomically(transfer(a, b, 30))) == 70  #45 (line in Coconut source)
-    assert (unIO(S.readTVarIO(a)), unIO(S.readTVarIO(b))) == (70, 30)  #46 (line in Coconut source)
-    assert unIO(S.atomically(S.swapTVar(a, 1))) == 70  #47 (line in Coconut source)
-    assert unIO(S.atomically(S.stateTVar(a, lambda s: ("old", s + 1)))) == "old"  #48 (line in Coconut source)
-    assert unIO(S.readTVarIO(a)) == 2  #49 (line in Coconut source)
-    assert unIO(S.atomically((bind)(S.newTVar(5), S.readTVar))) == 5  #50 (line in Coconut source)
+def test_stm_transactions() -> None:  #43 (line in Coconut source)
+    a = unIO(S.newTVarIO(100))  #44 (line in Coconut source)
+    b = unIO(S.newTVarIO(0))  #45 (line in Coconut source)
+    assert unIO(S.atomically(transfer(a, b, 30))) == 70  #46 (line in Coconut source)
+    assert (unIO(S.readTVarIO(a)), unIO(S.readTVarIO(b))) == (70, 30)  #47 (line in Coconut source)
+    assert unIO(S.atomically(S.swapTVar(a, 1))) == 70  #48 (line in Coconut source)
+    assert unIO(S.atomically(S.stateTVar(a, lambda s: ("old", s + 1)))) == "old"  #49 (line in Coconut source)
+    assert unIO(S.readTVarIO(a)) == 2  #50 (line in Coconut source)
+    assert unIO(S.atomically((bind)(S.newTVar(5), S.readTVar))) == 5  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stm_transactions)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stm_transactions)  #43 (line in Coconut source)
 
 
-def test_stm_retry_blocks() -> None:  #53 (line in Coconut source)
-    a = unIO(S.newTVarIO(0))  #54 (line in Coconut source)
-    b = unIO(S.newTVarIO(0))  #55 (line in Coconut source)
-    results: T.List[T.Any] = []  #56 (line in Coconut source)
-    worker = threading.Thread(target=lambda: results.append(unIO(S.atomically(transfer(a, b, 50)))))  #57 (line in Coconut source)
-    worker.start()  #58 (line in Coconut source)
-    time.sleep(0.1)  #59 (line in Coconut source)
-    assert worker.is_alive() and results == []  #60 (line in Coconut source)
-    unIO(S.atomically(S.writeTVar(a, 80)))  #61 (line in Coconut source)
-    worker.join(5)  #62 (line in Coconut source)
-    assert results == [30,]  #63 (line in Coconut source)
-    assert unIO(S.readTVarIO(b)) == 50  #64 (line in Coconut source)
+def test_stm_retry_blocks() -> None:  #54 (line in Coconut source)
+    a = unIO(S.newTVarIO(0))  #55 (line in Coconut source)
+    b = unIO(S.newTVarIO(0))  #56 (line in Coconut source)
+    results: T.List[T.Any] = []  #57 (line in Coconut source)
+    worker = threading.Thread(target=lambda: results.append(unIO(S.atomically(transfer(a, b, 50)))))  #58 (line in Coconut source)
+    worker.start()  #59 (line in Coconut source)
+    time.sleep(0.1)  #60 (line in Coconut source)
+    assert worker.is_alive() and results == []  #61 (line in Coconut source)
+    unIO(S.atomically(S.writeTVar(a, 80)))  #62 (line in Coconut source)
+    worker.join(5)  #63 (line in Coconut source)
+    assert results == [30,]  #64 (line in Coconut source)
+    assert unIO(S.readTVarIO(b)) == 50  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stm_retry_blocks)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stm_retry_blocks)  #54 (line in Coconut source)
 
 
-def test_stm_orElse_and_exceptions() -> None:  #67 (line in Coconut source)
-    c = unIO(S.newTVarIO(0))  #68 (line in Coconut source)
-    assert unIO(S.atomically(S.orElse(S.retry, pure(1)))) == 1  #69 (line in Coconut source)
-    assert unIO(S.atomically(alt(S.retry, pure(2)))) == 2  #70 (line in Coconut source)
-    assert unIO(S.atomically(S.orElse((seqM)(S.writeTVar(c, 9), S.retry), S.readTVar(c)))) == 0  #71 (line in Coconut source)
-    with pytest.raises(ValueError):  #72 (line in Coconut source)
-        unIO(S.atomically((seqM)(S.writeTVar(c, 5), S.throwSTM(ValueError()))))  #73 (line in Coconut source)
-    assert unIO(S.readTVarIO(c)) == 0  #74 (line in Coconut source)
-    assert unIO(S.atomically(S.catchSTM((seqM)(S.writeTVar(c, 5), S.throwSTM(ValueError())), lambda _: S.readTVar(c)))) == 0  #75 (line in Coconut source)
+def test_stm_orElse_and_exceptions() -> None:  #68 (line in Coconut source)
+    c = unIO(S.newTVarIO(0))  #69 (line in Coconut source)
+    assert unIO(S.atomically(S.orElse(S.retry, pure(1)))) == 1  #70 (line in Coconut source)
+    assert unIO(S.atomically(alt(S.retry, pure(2)))) == 2  #71 (line in Coconut source)
+    assert unIO(S.atomically(S.orElse((seqM)(S.writeTVar(c, 9), S.retry), S.readTVar(c)))) == 0  #72 (line in Coconut source)
+    with pytest.raises(ValueError):  #73 (line in Coconut source)
+        unIO(S.atomically((seqM)(S.writeTVar(c, 5), S.throwSTM(ValueError()))))  #74 (line in Coconut source)
+    assert unIO(S.readTVarIO(c)) == 0  #75 (line in Coconut source)
+    assert unIO(S.atomically(S.catchSTM((seqM)(S.writeTVar(c, 5), S.throwSTM(ValueError())), lambda _: S.readTVar(c)))) == 0  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stm_orElse_and_exceptions)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stm_orElse_and_exceptions)  #68 (line in Coconut source)
 
 
-def test_stm_concurrency_and_stack() -> None:  #78 (line in Coconut source)
-    d = unIO(S.newTVarIO(0))  #79 (line in Coconut source)
-    unIO(S.atomically(mapM_(lambda _: S.modifyTVar(d, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), range(20000))))  #80 (line in Coconut source)
-    assert unIO(S.readTVarIO(d)) == 20000  #81 (line in Coconut source)
-    threads = [threading.Thread(target=lambda: [unIO(S.atomically(S.modifyTVar(d, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))) for _ in range(200)]) for _ in range(8)]  #82 (line in Coconut source)
-    ((consume)((map)(((lambda _coconut_obj: _coconut_obj.start()) if TYPE_CHECKING else _coconut.operator.methodcaller("start")), threads)))  #86 (line in Coconut source)
-    ((consume)((map)(((lambda _coconut_obj: _coconut_obj.join()) if TYPE_CHECKING else _coconut.operator.methodcaller("join")), threads)))  #91 (line in Coconut source)
-    assert unIO(S.readTVarIO(d)) == 20000 + 8 * 200  #96 (line in Coconut source)
+def test_stm_concurrency_and_stack() -> None:  #79 (line in Coconut source)
+    d = unIO(S.newTVarIO(0))  #80 (line in Coconut source)
+    unIO(S.atomically(mapM_(lambda _: S.modifyTVar(d, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), range(20000))))  #81 (line in Coconut source)
+    assert unIO(S.readTVarIO(d)) == 20000  #82 (line in Coconut source)
+    threads = [threading.Thread(target=lambda: [unIO(S.atomically(S.modifyTVar(d, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))) for _ in range(200)]) for _ in range(8)]  #83 (line in Coconut source)
+    ((consume)((map)(((lambda _coconut_obj: _coconut_obj.start()) if TYPE_CHECKING else _coconut.operator.methodcaller("start")), threads)))  #87 (line in Coconut source)
+    ((consume)((map)(((lambda _coconut_obj: _coconut_obj.join()) if TYPE_CHECKING else _coconut.operator.methodcaller("join")), threads)))  #92 (line in Coconut source)
+    assert unIO(S.readTVarIO(d)) == 20000 + 8 * 200  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stm_concurrency_and_stack)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stm_concurrency_and_stack)  #79 (line in Coconut source)
 
 
-def test_tmvar_tqueue() -> None:  #99 (line in Coconut source)
-    m = unIO(S.newEmptyTMVarIO)  #100 (line in Coconut source)
-    assert unIO(S.atomically(S.tryTakeTMVar(m))) == nothing  #101 (line in Coconut source)
-    assert unIO(S.atomically(S.tryPutTMVar(m, 1)))  #102 (line in Coconut source)
-    assert not unIO(S.atomically(S.tryPutTMVar(m, 2)))  #103 (line in Coconut source)
-    assert unIO(S.atomically(S.readTMVar(m))) == 1  #104 (line in Coconut source)
-    assert unIO(S.atomically(S.takeTMVar(m))) == 1  #105 (line in Coconut source)
-    assert unIO(S.atomically(S.isEmptyTMVar(m)))  #106 (line in Coconut source)
-    q = unIO(S.newTQueueIO)  #107 (line in Coconut source)
-    unIO(S.atomically((seqM)((seqM)(S.writeTQueue(q, 1), S.writeTQueue(q, 2)), S.writeTQueue(q, 3))))  #108 (line in Coconut source)
-    assert unIO(S.atomically(S.readTQueue(q))) == 1  #109 (line in Coconut source)
-    assert unIO(S.atomically(S.peekTQueue(q))) == 2  #110 (line in Coconut source)
-    assert unIO(S.atomically(S.flushTQueue(q))) == [2, 3]  #111 (line in Coconut source)
-    assert unIO(S.atomically(S.tryReadTQueue(q))) == nothing  #112 (line in Coconut source)
-    out: T.List[T.Any] = []  #113 (line in Coconut source)
-    consumer = threading.Thread(target=lambda: out.append(unIO(S.atomically(S.readTQueue(q)))))  #114 (line in Coconut source)
-    consumer.start()  #115 (line in Coconut source)
-    time.sleep(0.05)  #116 (line in Coconut source)
-    unIO(S.atomically(S.writeTQueue(q, "late")))  #117 (line in Coconut source)
-    consumer.join(5)  #118 (line in Coconut source)
-    assert out == ["late",]  #119 (line in Coconut source)
+def test_tmvar_tqueue() -> None:  #100 (line in Coconut source)
+    m = unIO(S.newEmptyTMVarIO)  #101 (line in Coconut source)
+    assert unIO(S.atomically(S.tryTakeTMVar(m))) == nothing  #102 (line in Coconut source)
+    assert unIO(S.atomically(S.tryPutTMVar(m, 1)))  #103 (line in Coconut source)
+    assert not unIO(S.atomically(S.tryPutTMVar(m, 2)))  #104 (line in Coconut source)
+    assert unIO(S.atomically(S.readTMVar(m))) == 1  #105 (line in Coconut source)
+    assert unIO(S.atomically(S.takeTMVar(m))) == 1  #106 (line in Coconut source)
+    assert unIO(S.atomically(S.isEmptyTMVar(m)))  #107 (line in Coconut source)
+    q = unIO(S.newTQueueIO)  #108 (line in Coconut source)
+    unIO(S.atomically((seqM)((seqM)(S.writeTQueue(q, 1), S.writeTQueue(q, 2)), S.writeTQueue(q, 3))))  #109 (line in Coconut source)
+    assert unIO(S.atomically(S.readTQueue(q))) == 1  #110 (line in Coconut source)
+    assert unIO(S.atomically(S.peekTQueue(q))) == 2  #111 (line in Coconut source)
+    assert unIO(S.atomically(S.flushTQueue(q))) == [2, 3]  #112 (line in Coconut source)
+    assert unIO(S.atomically(S.tryReadTQueue(q))) == nothing  #113 (line in Coconut source)
+    out: T.List[T.Any] = []  #114 (line in Coconut source)
+    consumer = threading.Thread(target=lambda: out.append(unIO(S.atomically(S.readTQueue(q)))))  #115 (line in Coconut source)
+    consumer.start()  #116 (line in Coconut source)
+    time.sleep(0.05)  #117 (line in Coconut source)
+    unIO(S.atomically(S.writeTQueue(q, "late")))  #118 (line in Coconut source)
+    consumer.join(5)  #119 (line in Coconut source)
+    assert out == ["late",]  #120 (line in Coconut source)
 
 
 # Control.Lens:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tmvar_tqueue)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tmvar_tqueue)  #100 (line in Coconut source)
 
 
-class Point(_coconut.typing.NamedTuple("Point", [("x", 'int'), ("y", 'int')])):  #125 (line in Coconut source)
-    __slots__ = ()  #125 (line in Coconut source)
-    _coconut_is_data = True  #125 (line in Coconut source)
-    __match_args__ = ('x', 'y')  #125 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #125 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #125 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #125 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #125 (line in Coconut source)
-    def __eq__(self, other):  #125 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #125 (line in Coconut source)
-    def __hash__(self):  #125 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #125 (line in Coconut source)
-    if not TYPE_CHECKING:  #125 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #125 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #125 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #125 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #125 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (x, y,) = _coconut.data_field_getters(2)  #125 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #125 (line in Coconut source)
+class Point(_coconut.typing.NamedTuple("Point", [("x", 'int'), ("y", 'int')])):  #126 (line in Coconut source)
+    __slots__ = ()  #126 (line in Coconut source)
+    _coconut_is_data = True  #126 (line in Coconut source)
+    __match_args__ = ('x', 'y')  #126 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #126 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #126 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #126 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #126 (line in Coconut source)
+    def __eq__(self, other):  #126 (line in Coconut source)
+        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #126 (line in Coconut source)
+    def __hash__(self):  #126 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #126 (line in Coconut source)
+    if not TYPE_CHECKING:  #126 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #126 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #126 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #126 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #126 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (x, y,) = _coconut.data_field_getters(2)  #126 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #126 (line in Coconut source)
 
 
-P = L.makeLenses(Point)  #127 (line in Coconut source)
+P = L.makeLenses(Point)  #128 (line in Coconut source)
 
 
-def test_lens_basics() -> None:  #130 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e)((1, (2, 3)), _coconut_forward_compose(L._1, L._2)) == 2  #131 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)((_coconut_forward_compose(L._1, L._2)), 5))((1, (2, 3))) == (1, (5, 3))  #132 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)(L._3, "c"))((1, 2, 3)) == (1, 2, "c")  #133 (line in Coconut source)
-    assert L.view(L._1, ("a", "b")) == "a"  #134 (line in Coconut source)
-    assert L.over(L._2, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (1, 2)) == (1, 3)  #135 (line in Coconut source)
-    assert L.set(L._1, 0, [5, 6]) == [0, 6]  #136 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e)(Point(1, 2), P.x) == 1  #137 (line in Coconut source)
-    assert ((_coconut_op_U2b_U7e)(P.y, 10))(Point(1, 2)) == Point(1, 12)  #138 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)(L.field("x"), 7))(Point(1, 2)) == Point(7, 2)  #139 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e)((1, 2), L.to(sum)) == 3  #140 (line in Coconut source)
-    assert ((_coconut_op_U3c_U3e_U7e)(L._2, [2,]))(("x", [1,])) == ("x", [1, 2])  #141 (line in Coconut source)
-    assert L.views(L._1, str, (1, 2)) == "1"  #142 (line in Coconut source)
+def test_lens_basics() -> None:  #131 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e)((1, (2, 3)), _coconut_forward_compose(L._1, L._2)) == 2  #132 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)((_coconut_forward_compose(L._1, L._2)), 5))((1, (2, 3))) == (1, (5, 3))  #133 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)(L._3, "c"))((1, 2, 3)) == (1, 2, "c")  #134 (line in Coconut source)
+    assert L.view(L._1, ("a", "b")) == "a"  #135 (line in Coconut source)
+    assert L.over(L._2, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (1, 2)) == (1, 3)  #136 (line in Coconut source)
+    assert L.set(L._1, 0, [5, 6]) == [0, 6]  #137 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e)(Point(1, 2), P.x) == 1  #138 (line in Coconut source)
+    assert ((_coconut_op_U2b_U7e)(P.y, 10))(Point(1, 2)) == Point(1, 12)  #139 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)(L.field("x"), 7))(Point(1, 2)) == Point(7, 2)  #140 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e)((1, 2), L.to(sum)) == 3  #141 (line in Coconut source)
+    assert ((_coconut_op_U3c_U3e_U7e)(L._2, [2,]))(("x", [1,])) == ("x", [1, 2])  #142 (line in Coconut source)
+    assert L.views(L._1, str, (1, 2)) == "1"  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lens_basics)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lens_basics)  #131 (line in Coconut source)
 
 
-def test_lens_traversals() -> None:  #145 (line in Coconut source)
-    assert ((_coconut_op_U25_U7e)(L.traversed, (_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))))([1, 2, 3]) == [10, 20, 30]  #146 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)([(1, "a"), (2, "b")], _coconut_forward_compose(L._2, L.traversed)) == ["a", "b"]  #147 (line in Coconut source)
-    assert ((_coconut_op_U25_U7e)(_coconut_forward_compose(P.x, L.traversed), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))))([Point(1, 2), Point(3, 4)]) == [Point(2, 2), Point(6, 4)]  #148 (line in Coconut source)
-    assert ((_coconut_op_U25_U7e)(L.both, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))((1, 2)) == (2, 3)  #149 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e)(("ab", "cd"), L.both) == "abcd"  #150 (line in Coconut source)
-    assert ((_coconut_op_U25_U7e)(_coconut_forward_compose(L.mapped, L.mapped), str))([[1, 2], [3,]]) == [["1", "2"], ["3",]]  #151 (line in Coconut source)
-    assert ((_coconut_op_U25_U7e)(_coconut_forward_compose(L.filtered(lambda x: x % 2 == 0), L.traversed), (_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))))([1, 2, 3, 4]) == [1, 20, 3, 40]  #152 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)([], L.traversed) == []  #153 (line in Coconut source)
-    assert (_coconut_op_U5e_U3f)([], L.traversed) == nothing  #154 (line in Coconut source)
-    assert L.traverseOf(L.traversed, lambda x: Just(x + 1), [1, 2]) == Just([2, 3])  #155 (line in Coconut source)
-    assert L.traverseOf(L.traversed, lambda x: nothing if x > 1 else Just(x), [1, 2]) == nothing  #156 (line in Coconut source)
-    assert L.sumOf(_coconut_forward_compose(L._1, L.traversed), [(1, "a"), (2, "b")]) == 3  #157 (line in Coconut source)
-    assert L.lengthOf(L.traversed, [1, 2, 3]) == 3  #158 (line in Coconut source)
-    assert L.maximumOf(L.traversed, [3, 1, 2]) == Just(3)  #159 (line in Coconut source)
-    assert L.anyOf(L.traversed, (_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ())), [1, 3]) and not L.allOf(L.traversed, (_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ())), [1, 3])  #160 (line in Coconut source)
-    assert L.elemOf(L.both, 2, (1, 2))  #161 (line in Coconut source)
-    assert L.lastOf(L.traversed, [1, 2]) == Just(2)  #162 (line in Coconut source)
+def test_lens_traversals() -> None:  #146 (line in Coconut source)
+    assert ((_coconut_op_U25_U7e)(L.traversed, (_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))))([1, 2, 3]) == [10, 20, 30]  #147 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)([(1, "a"), (2, "b")], _coconut_forward_compose(L._2, L.traversed)) == ["a", "b"]  #148 (line in Coconut source)
+    assert ((_coconut_op_U25_U7e)(_coconut_forward_compose(P.x, L.traversed), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))))([Point(1, 2), Point(3, 4)]) == [Point(2, 2), Point(6, 4)]  #149 (line in Coconut source)
+    assert ((_coconut_op_U25_U7e)(L.both, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))((1, 2)) == (2, 3)  #150 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e)(("ab", "cd"), L.both) == "abcd"  #151 (line in Coconut source)
+    assert ((_coconut_op_U25_U7e)(_coconut_forward_compose(L.mapped, L.mapped), str))([[1, 2], [3,]]) == [["1", "2"], ["3",]]  #152 (line in Coconut source)
+    assert ((_coconut_op_U25_U7e)(_coconut_forward_compose(L.filtered(lambda x: x % 2 == 0), L.traversed), (_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))))([1, 2, 3, 4]) == [1, 20, 3, 40]  #153 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)([], L.traversed) == []  #154 (line in Coconut source)
+    assert (_coconut_op_U5e_U3f)([], L.traversed) == nothing  #155 (line in Coconut source)
+    assert L.traverseOf(L.traversed, lambda x: Just(x + 1), [1, 2]) == Just([2, 3])  #156 (line in Coconut source)
+    assert L.traverseOf(L.traversed, lambda x: nothing if x > 1 else Just(x), [1, 2]) == nothing  #157 (line in Coconut source)
+    assert L.sumOf(_coconut_forward_compose(L._1, L.traversed), [(1, "a"), (2, "b")]) == 3  #158 (line in Coconut source)
+    assert L.lengthOf(L.traversed, [1, 2, 3]) == 3  #159 (line in Coconut source)
+    assert L.maximumOf(L.traversed, [3, 1, 2]) == Just(3)  #160 (line in Coconut source)
+    assert L.anyOf(L.traversed, (_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ())), [1, 3]) and not L.allOf(L.traversed, (_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ())), [1, 3])  #161 (line in Coconut source)
+    assert L.elemOf(L.both, 2, (1, 2))  #162 (line in Coconut source)
+    assert L.lastOf(L.traversed, [1, 2]) == Just(2)  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lens_traversals)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lens_traversals)  #146 (line in Coconut source)
 
 
-def test_lens_indexing_and_prisms() -> None:  #165 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e)({"a": 1}, L.at("a")) == Just(1)  #166 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e)({"a": 1}, L.at("b")) == nothing  #167 (line in Coconut source)
-    assert ((_coconut_op_U3f_U7e)(L.at("b"), 2))({"a": 1}) == {"a": 1, "b": 2}  #168 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)(L.at("a"), nothing))({"a": 1}) == {}  #169 (line in Coconut source)
-    assert (_coconut_op_U5e_U3f)([1, 2, 3], L.ix(1)) == Just(2)  #170 (line in Coconut source)
-    assert (_coconut_op_U5e_U3f)([1, 2, 3], L.ix(5)) == nothing  #171 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)(L.ix(1), 20))([1, 2, 3]) == [1, 20, 3]  #172 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)(L.ix(7), 20))([1, 2, 3]) == [1, 2, 3]  #173 (line in Coconut source)
-    assert ((_coconut_op_U2b_U7e)(_coconut_forward_compose(L.ix(0), L.ix("k")), 100))({"k": [1, 2]}) == {"k": [101, 2]}  #174 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)([Just(1), nothing, Just(3)], _coconut_forward_compose(L._Just, L.traversed)) == [1, 3]  #175 (line in Coconut source)
-    assert ((_coconut_op_U25_U7e)(_coconut_forward_compose(L._Right, L.traversed), (_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))))([Left(1), Right(2)]) == [Left(1), Right(20)]  #176 (line in Coconut source)
-    assert L.has(L._Left, Left(0)) and not L.has(L._Just, nothing)  #177 (line in Coconut source)
+def test_lens_indexing_and_prisms() -> None:  #166 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e)({"a": 1}, L.at("a")) == Just(1)  #167 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e)({"a": 1}, L.at("b")) == nothing  #168 (line in Coconut source)
+    assert ((_coconut_op_U3f_U7e)(L.at("b"), 2))({"a": 1}) == {"a": 1, "b": 2}  #169 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)(L.at("a"), nothing))({"a": 1}) == {}  #170 (line in Coconut source)
+    assert (_coconut_op_U5e_U3f)([1, 2, 3], L.ix(1)) == Just(2)  #171 (line in Coconut source)
+    assert (_coconut_op_U5e_U3f)([1, 2, 3], L.ix(5)) == nothing  #172 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)(L.ix(1), 20))([1, 2, 3]) == [1, 20, 3]  #173 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)(L.ix(7), 20))([1, 2, 3]) == [1, 2, 3]  #174 (line in Coconut source)
+    assert ((_coconut_op_U2b_U7e)(_coconut_forward_compose(L.ix(0), L.ix("k")), 100))({"k": [1, 2]}) == {"k": [101, 2]}  #175 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)([Just(1), nothing, Just(3)], _coconut_forward_compose(L._Just, L.traversed)) == [1, 3]  #176 (line in Coconut source)
+    assert ((_coconut_op_U25_U7e)(_coconut_forward_compose(L._Right, L.traversed), (_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))))([Left(1), Right(2)]) == [Left(1), Right(20)]  #177 (line in Coconut source)
+    assert L.has(L._Left, Left(0)) and not L.has(L._Just, nothing)  #178 (line in Coconut source)
 
 
 # Test.QuickCheck:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lens_indexing_and_prisms)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lens_indexing_and_prisms)  #166 (line in Coconut source)
 
 
-quiet = Q.stdArgs._replace(chatty=False, seed=1234)  #183 (line in Coconut source)
+quiet = Q.stdArgs._replace(chatty=False, seed=1234)  #184 (line in Coconut source)
 
 
-@_coconut_tco  #186 (line in Coconut source)
-def check(prop: T.Any, args: Q.Args=quiet) -> Q.Result:  #186 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(Q.quickCheckWithResult(args, prop))  #187 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def check(prop: T.Any, args: Q.Args=quiet) -> Q.Result:  #187 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(Q.quickCheckWithResult(args, prop))  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(check)  #186 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(check)  #187 (line in Coconut source)
 
 
-def failure(prop: T.Any, args: Q.Args=quiet) -> Q.Failure:  #190 (line in Coconut source)
-    result = check(prop, args)  #191 (line in Coconut source)
-    assert (isinstance)(result, Q.Failure), result  #192 (line in Coconut source)
-    return result  #193 (line in Coconut source)
+def failure(prop: T.Any, args: Q.Args=quiet) -> Q.Failure:  #191 (line in Coconut source)
+    result = check(prop, args)  #192 (line in Coconut source)
+    assert (isinstance)(result, Q.Failure), result  #193 (line in Coconut source)
+    return result  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(failure)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(failure)  #191 (line in Coconut source)
 
 
-def success(prop: T.Any, args: Q.Args=quiet) -> Q.Success:  #196 (line in Coconut source)
-    result = check(prop, args)  #197 (line in Coconut source)
-    assert (isinstance)(result, Q.Success), result  #198 (line in Coconut source)
-    return result  #199 (line in Coconut source)
+def success(prop: T.Any, args: Q.Args=quiet) -> Q.Success:  #197 (line in Coconut source)
+    result = check(prop, args)  #198 (line in Coconut source)
+    assert (isinstance)(result, Q.Success), result  #199 (line in Coconut source)
+    return result  #200 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(success)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(success)  #197 (line in Coconut source)
 
 
-def prop_reverse(xs: list[int]) -> bool:  #202 (line in Coconut source)
-    return xs[::-1][::-1] == xs  #203 (line in Coconut source)
+def prop_reverse(xs: list[int]) -> bool:  #203 (line in Coconut source)
+    return xs[::-1][::-1] == xs  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_reverse)  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_reverse)  #203 (line in Coconut source)
 
 
-def test_quickcheck_passes() -> None:  #206 (line in Coconut source)
-    result = check(prop_reverse)  #207 (line in Coconut source)
-    assert Q.isSuccess(result) and result.numTests == 100  #208 (line in Coconut source)
-    def _coconut_lambda_0(d: dict[str, int], t: tuple[int, str], m: Maybe[int], e: Either[str, bool]):  #209 (line in Coconut source)
-        return True  #209 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"dict": lambda: dict, "str": lambda: str, "int": lambda: int, "tuple": lambda: tuple, "Maybe": lambda: Maybe, "Either": lambda: Either, "bool": lambda: bool})  #209 (line in Coconut source)
+def test_quickcheck_passes() -> None:  #207 (line in Coconut source)
+    result = check(prop_reverse)  #208 (line in Coconut source)
+    assert Q.isSuccess(result) and result.numTests == 100  #209 (line in Coconut source)
+    def _coconut_lambda_0(d: dict[str, int], t: tuple[int, str], m: Maybe[int], e: Either[str, bool]):  #210 (line in Coconut source)
+        return True  #210 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"dict": lambda: dict, "str": lambda: str, "int": lambda: int, "tuple": lambda: tuple, "Maybe": lambda: Maybe, "Either": lambda: Either, "bool": lambda: bool})  #210 (line in Coconut source)
 
 
 
-    assert Q.isSuccess(check((_coconut_lambda_0)))  #209 (line in Coconut source)
-    @_coconut_tco  #212 (line in Coconut source)
-    def _coconut_lambda_1(x: int):  #212 (line in Coconut source)
-        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U3e))((x > 0), (x * 2 > x))  #212 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"int": lambda: int})  #212 (line in Coconut source)
+    assert Q.isSuccess(check((_coconut_lambda_0)))  #210 (line in Coconut source)
+    @_coconut_tco  #213 (line in Coconut source)
+    def _coconut_lambda_1(x: int):  #213 (line in Coconut source)
+        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U3e))((x > 0), (x * 2 > x))  #213 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"int": lambda: int})  #213 (line in Coconut source)
 
 
 
-    assert Q.isSuccess(check((_coconut_lambda_1)))  #212 (line in Coconut source)
-    assert Q.isSuccess(check(Q.forAll(Q.choose((1, 6)), lambda x: 1 <= x <= 6)))  #213 (line in Coconut source)
-    def _coconut_lambda_2(p: Q.Positive[int], n: Q.NonNegative[int], ne: Q.NonEmptyList[int]):  #214 (line in Coconut source)
-        return p.getPositive > 0 and n.getNonNegative >= 0 and len(ne.getNonEmpty) > 0  #214 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"Q": lambda: Q, "int": lambda: int})  #214 (line in Coconut source)
+    assert Q.isSuccess(check((_coconut_lambda_1)))  #213 (line in Coconut source)
+    assert Q.isSuccess(check(Q.forAll(Q.choose((1, 6)), lambda x: 1 <= x <= 6)))  #214 (line in Coconut source)
+    def _coconut_lambda_2(p: Q.Positive[int], n: Q.NonNegative[int], ne: Q.NonEmptyList[int]):  #215 (line in Coconut source)
+        return p.getPositive > 0 and n.getNonNegative >= 0 and len(ne.getNonEmpty) > 0  #215 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"Q": lambda: Q, "int": lambda: int})  #215 (line in Coconut source)
 
 
 
-    assert Q.isSuccess(check((_coconut_lambda_2)))  #214 (line in Coconut source)
-    assert Q.isSuccess(check(Q.disjoin([False, True])))  #223 (line in Coconut source)
-    assert Q.assertProperty(prop_reverse) == ()  #224 (line in Coconut source)
-    assert check(Q.withMaxSuccess(7, True)).numTests == 7  #225 (line in Coconut source)
+    assert Q.isSuccess(check((_coconut_lambda_2)))  #215 (line in Coconut source)
+    assert Q.isSuccess(check(Q.disjoin([False, True])))  #224 (line in Coconut source)
+    assert Q.assertProperty(prop_reverse) == ()  #225 (line in Coconut source)
+    assert check(Q.withMaxSuccess(7, True)).numTests == 7  #226 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quickcheck_passes)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quickcheck_passes)  #207 (line in Coconut source)
 
 
-def test_quickcheck_shrinks() -> None:  #228 (line in Coconut source)
-    def prop_lt(x: int, y: int) -> bool:  #229 (line in Coconut source)
-        return x < 50 or y < 7  #229 (line in Coconut source)
+def test_quickcheck_shrinks() -> None:  #229 (line in Coconut source)
+    def prop_lt(x: int, y: int) -> bool:  #230 (line in Coconut source)
+        return x < 50 or y < 7  #230 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_lt, None, {"int": lambda: int, "bool": lambda: bool})  #229 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_lt, None, {"int": lambda: int, "bool": lambda: bool})  #230 (line in Coconut source)
 
 
-    assert failure(prop_lt, quiet._replace(maxSuccess=1000)).failingTestCase == ["50", "7"]  #230 (line in Coconut source)
+    assert failure(prop_lt, quiet._replace(maxSuccess=1000)).failingTestCase == ["50", "7"]  #231 (line in Coconut source)
 
-    def _coconut_lambda_3(xs: list[int]):  #232 (line in Coconut source)
-        return xs[::-1] == xs  #232 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, {"list": lambda: list, "int": lambda: int})  #232 (line in Coconut source)
+    def _coconut_lambda_3(xs: list[int]):  #233 (line in Coconut source)
+        return xs[::-1] == xs  #233 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, {"list": lambda: list, "int": lambda: int})  #233 (line in Coconut source)
 
 
 
-    assert failure((_coconut_lambda_3)).failingTestCase == ["[0,1]",]  #232 (line in Coconut source)
-    def _coconut_lambda_4(s: str):  #233 (line in Coconut source)
-        return len(s) < 3  #233 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, {"str": lambda: str})  #233 (line in Coconut source)
+    assert failure((_coconut_lambda_3)).failingTestCase == ["[0,1]",]  #233 (line in Coconut source)
+    def _coconut_lambda_4(s: str):  #234 (line in Coconut source)
+        return len(s) < 3  #234 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, {"str": lambda: str})  #234 (line in Coconut source)
 
 
 
-    assert failure((_coconut_lambda_4)).failingTestCase == ['"aaa"',]  #233 (line in Coconut source)
-    def _coconut_lambda_5(x: int):  #234 (line in Coconut source)
-        return x < 30  #234 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, {"int": lambda: int})  #234 (line in Coconut source)
+    assert failure((_coconut_lambda_4)).failingTestCase == ['"aaa"',]  #234 (line in Coconut source)
+    def _coconut_lambda_5(x: int):  #235 (line in Coconut source)
+        return x < 30  #235 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, {"int": lambda: int})  #235 (line in Coconut source)
 
 
 
-    assert failure(Q.conjoin([True, (_coconut_lambda_5)])).failingTestCase == ["30",]  #234 (line in Coconut source)
-    def _coconut_lambda_6(p: Point):  #235 (line in Coconut source)
-        return p.x < 5 or p.y < 3  #235 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, {"Point": lambda: Point})  #235 (line in Coconut source)
+    assert failure(Q.conjoin([True, (_coconut_lambda_5)])).failingTestCase == ["30",]  #235 (line in Coconut source)
+    def _coconut_lambda_6(p: Point):  #236 (line in Coconut source)
+        return p.x < 5 or p.y < 3  #236 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, {"Point": lambda: Point})  #236 (line in Coconut source)
 
 
 
-    assert failure((_coconut_lambda_6)).failingTestCase == [show(Point(5, 3)),]  #235 (line in Coconut source)
-    @_coconut_tco  #236 (line in Coconut source)
-    def _coconut_lambda_7(xs: list[int]):  #236 (line in Coconut source)
-        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U3d))(sorted(xs), xs)  #236 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None, {"list": lambda: list, "int": lambda: int})  #236 (line in Coconut source)
+    assert failure((_coconut_lambda_6)).failingTestCase == [show(Point(5, 3)),]  #236 (line in Coconut source)
+    @_coconut_tco  #237 (line in Coconut source)
+    def _coconut_lambda_7(xs: list[int]):  #237 (line in Coconut source)
+        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U3d))(sorted(xs), xs)  #237 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None, {"list": lambda: list, "int": lambda: int})  #237 (line in Coconut source)
 
 
 
-    failed = failure((_coconut_lambda_7))  #236 (line in Coconut source)
-    assert failed.failingTestCase in (["[1,0]",], ["[0,-1]",]) and " /= " in failed.output  #237 (line in Coconut source)
+    failed = failure((_coconut_lambda_7))  #237 (line in Coconut source)
+    assert failed.failingTestCase in (["[1,0]",], ["[0,-1]",]) and " /= " in failed.output  #238 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quickcheck_shrinks)  #228 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quickcheck_shrinks)  #229 (line in Coconut source)
 
 
-def test_quickcheck_exceptions_and_discards() -> None:  #240 (line in Coconut source)
-    def prop_raises(x: int) -> None:  #241 (line in Coconut source)
-        assert abs(x) < 5, "too big"  #242 (line in Coconut source)
+def test_quickcheck_exceptions_and_discards() -> None:  #241 (line in Coconut source)
+    def prop_raises(x: int) -> None:  #242 (line in Coconut source)
+        assert abs(x) < 5, "too big"  #243 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_raises, None, {"int": lambda: int})  #241 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_raises, None, {"int": lambda: int})  #242 (line in Coconut source)
 
 
-    failed = failure(prop_raises)  #244 (line in Coconut source)
-    assert failed.failingTestCase == ["5",]  #245 (line in Coconut source)
-    assert (isinstance)(failed.theException, AssertionError)  #246 (line in Coconut source)
-    assert "Exception thrown" in failed.output, _coconut_assert_msg('"Exception thrown" in failed.output', 'failed.output', failed.output)  #247 (line in Coconut source)
-    @_coconut_tco  #248 (line in Coconut source)
-    def _coconut_lambda_8(x: int):  #248 (line in Coconut source)
-        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U3e))((x > 1000), True)  #248 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None, {"int": lambda: int})  #248 (line in Coconut source)
+    failed = failure(prop_raises)  #245 (line in Coconut source)
+    assert failed.failingTestCase == ["5",]  #246 (line in Coconut source)
+    assert (isinstance)(failed.theException, AssertionError)  #247 (line in Coconut source)
+    assert "Exception thrown" in failed.output, _coconut_assert_msg('"Exception thrown" in failed.output', 'failed.output', failed.output)  #248 (line in Coconut source)
+    @_coconut_tco  #249 (line in Coconut source)
+    def _coconut_lambda_8(x: int):  #249 (line in Coconut source)
+        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U3e))((x > 1000), True)  #249 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None, {"int": lambda: int})  #249 (line in Coconut source)
 
 
 
-    gave_up = check((_coconut_lambda_8))  #248 (line in Coconut source)
-    assert (isinstance)(gave_up, Q.GaveUp)  #249 (line in Coconut source)
-    with pytest.raises(AssertionError, match="Falsified"):  #250 (line in Coconut source)
-        def _coconut_lambda_9(x: int):  #251 (line in Coconut source)
-            return x < 10  #251 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9, None, {"int": lambda: int})  #251 (line in Coconut source)
+    gave_up = check((_coconut_lambda_8))  #249 (line in Coconut source)
+    assert (isinstance)(gave_up, Q.GaveUp)  #250 (line in Coconut source)
+    with pytest.raises(AssertionError, match="Falsified"):  #251 (line in Coconut source)
+        def _coconut_lambda_9(x: int):  #252 (line in Coconut source)
+            return x < 10  #252 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9, None, {"int": lambda: int})  #252 (line in Coconut source)
 
 
 
-        Q.assertProperty((_coconut_lambda_9))  #251 (line in Coconut source)
+        Q.assertProperty((_coconut_lambda_9))  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quickcheck_exceptions_and_discards)  #240 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quickcheck_exceptions_and_discards)  #241 (line in Coconut source)
 
 
-def test_quickcheck_labels_and_generators() -> None:  #254 (line in Coconut source)
-    @_coconut_tco  #255 (line in Coconut source)
-    def _coconut_lambda_10(xs: list[int]):  #255 (line in Coconut source)
-        return _coconut_tail_call_of(Q.classify)(not xs, "empty", Q.label("lists", True))  #255 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10, None, {"list": lambda: list, "int": lambda: int})  #255 (line in Coconut source)
+def test_quickcheck_labels_and_generators() -> None:  #255 (line in Coconut source)
+    @_coconut_tco  #256 (line in Coconut source)
+    def _coconut_lambda_10(xs: list[int]):  #256 (line in Coconut source)
+        return _coconut_tail_call_of(Q.classify)(not xs, "empty", Q.label("lists", True))  #256 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10, None, {"list": lambda: list, "int": lambda: int})  #256 (line in Coconut source)
 
 
 
-    result = success((_coconut_lambda_10))  #255 (line in Coconut source)
-    assert result.labels["lists"] == 100 and 0 < result.labels["empty"] < 100  #256 (line in Coconut source)
-    assert "% lists" in result.output, _coconut_assert_msg('"% lists" in result.output', 'result.output', result.output)  #257 (line in Coconut source)
-    assert list(Q.shrinkIntegral(100)) == [0, 50, 75, 88, 94, 97, 99]  #258 (line in Coconut source)
-    assert list(Q.shrinkIntegral(-5)) == [5, 0, -3, -4]  #259 (line in Coconut source)
-    assert list(Q.shrink(list[int], [3, 1])) == [[], [1,], [3,], [0, 1], [2, 1], [3, 0]]  #260 (line in Coconut source)
-    samples = unIO(Q.sample_(Q.arbitrary(list[bool])))  #261 (line in Coconut source)
-    assert len(samples) == 11 and all((isinstance(b, bool) for xs in samples for b in xs))  #262 (line in Coconut source)
-    assert len(unIO(Q.generate(Q.vectorOf(4, Q.elements("ab"))))) == 4  #263 (line in Coconut source)
-    assert unIO(Q.generate(Q.listOf1(Q.arbitrary(int))))  #264 (line in Coconut source)
-    assert unIO(Q.generate(Q.suchThat(Q.arbitrary(int), (_coconut_complex_partial(_coconut.operator.gt, {1: 5}, 2, ()))))) > 5  #265 (line in Coconut source)
-    assert unIO(Q.generate(Q.frequency([(1, pure("x")), (0, pure("y"))]))) == "x"  #266 (line in Coconut source)
-    assert unIO(Q.generate(Q.resize(0, Q.arbitrary(list[int])))) == []  #267 (line in Coconut source)
-    assert unIO(Q.generate((Q.resize)(7, Q.sized(lambda n: pure(n))))) == 7  #268 (line in Coconut source)
-    assert sorted(unIO(Q.generate(Q.shuffle([1, 2, 3])))) == [1, 2, 3]  #269 (line in Coconut source)
+    result = success((_coconut_lambda_10))  #256 (line in Coconut source)
+    assert result.labels["lists"] == 100 and 0 < result.labels["empty"] < 100  #257 (line in Coconut source)
+    assert "% lists" in result.output, _coconut_assert_msg('"% lists" in result.output', 'result.output', result.output)  #258 (line in Coconut source)
+    assert list(Q.shrinkIntegral(100)) == [0, 50, 75, 88, 94, 97, 99]  #259 (line in Coconut source)
+    assert list(Q.shrinkIntegral(-5)) == [5, 0, -3, -4]  #260 (line in Coconut source)
+    assert list(Q.shrink(list[int], [3, 1])) == [[], [1,], [3,], [0, 1], [2, 1], [3, 0]]  #261 (line in Coconut source)
+    samples = unIO(Q.sample_(Q.arbitrary(list[bool])))  #262 (line in Coconut source)
+    assert len(samples) == 11 and all((isinstance(b, bool) for xs in samples for b in xs))  #263 (line in Coconut source)
+    assert len(unIO(Q.generate(Q.vectorOf(4, Q.elements("ab"))))) == 4  #264 (line in Coconut source)
+    assert unIO(Q.generate(Q.listOf1(Q.arbitrary(int))))  #265 (line in Coconut source)
+    assert unIO(Q.generate(Q.suchThat(Q.arbitrary(int), (_coconut_complex_partial(_coconut.operator.gt, {1: 5}, 2, ()))))) > 5  #266 (line in Coconut source)
+    assert unIO(Q.generate(Q.frequency([(1, pure("x")), (0, pure("y"))]))) == "x"  #267 (line in Coconut source)
+    assert unIO(Q.generate(Q.resize(0, Q.arbitrary(list[int])))) == []  #268 (line in Coconut source)
+    assert unIO(Q.generate((Q.resize)(7, Q.sized(lambda n: pure(n))))) == 7  #269 (line in Coconut source)
+    assert sorted(unIO(Q.generate(Q.shuffle([1, 2, 3])))) == [1, 2, 3]  #270 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quickcheck_labels_and_generators)  #254 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quickcheck_labels_and_generators)  #255 (line in Coconut source)

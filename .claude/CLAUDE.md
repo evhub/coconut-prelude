@@ -102,7 +102,7 @@ prelude-source/
 - `not_`, `and_`, `or_`, `return_`, `break_`, `pass_`, `try_`, `finally_`, `bool_`: underscore suffix for names that are reserved or shadow important builtins
 - `foldl_` = `foldl'` (a prime becomes an underscore)
 - `at` = `(!!)`, `cons` = `(:)`, `chain` = `(++)`, `over` = `(%)`
-- Custom Coconut operators (`>>>=`, `<$>`, `<>`, …) are defined in `base/operators.coco` and must be imported individually (`from prelude import operator <>`). List them in `__all__` as `(<op>).__name__`: Coconut compiles that to the operator's mangled name (`_coconut_op_U3c_U3e`, …) as a literal string, which pyright can read.
+- Custom Coconut operators (`>>>=`, `<$>`, `<>`, …) are defined in `base/operators.coco` and must be imported by name, several to a line (`from prelude import operator <>, operator <$>`). List them in `__all__` as `(<op>).__name__`: Coconut compiles that to the operator's mangled name (`_coconut_op_U3c_U3e`, …) as a literal string, which pyright can read.
 
 ## Development Workflow
 

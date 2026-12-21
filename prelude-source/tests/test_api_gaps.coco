@@ -15,9 +15,7 @@ import prelude.Data.Sequence as Seq
 from prelude.Data.Semigroup import Arg, Min, Max, WrapMonoid, unwrapMonoid, cycle1, stimesMonoid, stimesIdempotent
 from prelude.Data.Monoid import Sum
 import prelude.Data.Bits as B
-from prelude.Data.Bits import operator .^.
-from prelude.Data.Bits import operator .>>.
-from prelude.Data.Bits import operator .<<.
+from prelude.Data.Bits import operator .^., operator .>>., operator .<<.
 from prelude.Data.Word import Word8
 from prelude.Data.Int import Int8
 from prelude.Control.Monad.State import StateT, runStateT, evalStateT, execStateT

@@ -3,8 +3,7 @@
 import pytest
 
 from prelude.base.classes import \fmap, pure, bind, liftA2, liftA3, alt
-from prelude.base.operators import operator <>
-from prelude.base.operators import operator <**>
+from prelude.base.operators import operator <>, operator <**>
 from prelude.base.types import Just, Left, Right, nothing
 from prelude.base.io import unIO
 from prelude.System.Exit import ExitSuccess, ExitFailure

@@ -209,7 +209,7 @@ Haskell operators and names that collide with Python keywords are renamed:
 | `bool` (Data.Bool) | `bool_` | |
 | `(:+)` (Data.Complex) | `mkComplex` | |
 
-Operators are imported individually in Coconut, e.g. `from prelude import operator <$>`.
+Operators are imported by name in Coconut, e.g. `from prelude import operator <$>` (one to an import line, until `coconut-develop` 3.4.0.post0.dev5).
 
 ## Haskell semantics in Python
 

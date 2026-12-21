@@ -26,8 +26,7 @@ from prelude import (
     empty,
     toList,
 )
-from prelude import operator <>
-from prelude import operator <$>
+from prelude import operator <>, operator <$>
 from prelude.base.do_notation import do, among
 from prelude.Data.Bifunctor import bimap
 from prelude.Data.Monoid import Sum

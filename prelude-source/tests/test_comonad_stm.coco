@@ -15,9 +15,7 @@ from prelude.Data.Tree import Node
 from prelude.Data.Functor.Identity import Identity
 from prelude.Data.Monoid import Sum
 from prelude.Control.Comonad import extract, duplicate, extend, liftW, cokleisli
-from prelude.Control.Comonad import operator =>>
-from prelude.Control.Comonad import operator =>=
-from prelude.Control.Comonad import operator <<<=
+from prelude.Control.Comonad import operator =>>, operator =>=, operator <<<=
 import prelude.Control.Comonad.Store as St
 import prelude.Control.Comonad.Env as E
 import prelude.Control.Comonad.Traced as Tr

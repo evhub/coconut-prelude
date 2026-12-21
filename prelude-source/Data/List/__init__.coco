@@ -222,7 +222,7 @@ def transpose[A](xss: A$[]$[]) -> A[][] =
     zip_longest(*xss, fillvalue=_missing) |> map$(row => [x for x in row if x is not _missing]) |> list  # type: ignore
 
 
-_missing = object()
+_missing = sentinel("_missing")
 
 
 def subsequences[A](xs: A$[]) -> A[][] =

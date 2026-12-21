@@ -102,7 +102,7 @@ case def _format_spec:
         )
 
 
-_missing = object()
+_missing = sentinel("_missing")
 
 
 def printfString(fmt: str, *args: T.Any) -> str:

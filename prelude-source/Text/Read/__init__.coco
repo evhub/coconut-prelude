@@ -21,8 +21,7 @@ from prelude.base.read import (
     read,
 )  # NOQA (re-exported)
 from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right
-from prelude.base.operators import operator *>
-from prelude.base.operators import operator <*
+from prelude.base.operators import operator *>, operator <*
 from prelude.Text.ParserCombinators.ReadPrec import (
     ReadPrec,
     Prec,
@@ -40,8 +39,7 @@ from prelude.Text.ParserCombinators.ReadPrec import (
     readPrec_to_S,
     readS_to_Prec,
 )  # NOQA (re-exported)
-from prelude.Text.ParserCombinators.ReadPrec import operator +++  # NOQA (re-exported)
-from prelude.Text.ParserCombinators.ReadPrec import operator <++  # NOQA (re-exported)
+from prelude.Text.ParserCombinators.ReadPrec import operator +++, operator <++  # NOQA (re-exported)
 from prelude.Text.Read.Lex import Lexeme, Char, String, Punc, Ident, Symbol, Number, EOF  # NOQA (re-exported)
 import prelude.Text.Read.Lex as _L
 

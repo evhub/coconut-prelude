@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9016c071
+# __coconut_hash__ = 0x8be8f88b
 
-# Compiled with Coconut version 3.4.0-post_dev4
+# Compiled with Coconut version 3.4.0-post_dev5
 # This file was compiled from ../../../prelude-source/Text/Read/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ parentheses.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev4', '39', True)
+_coconut_header_info = ('3.4.0-post_dev5', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -110,191 +110,191 @@ from prelude.base.types import Either  #23 (line in Coconut source)
 from prelude.base.types import Left  #23 (line in Coconut source)
 from prelude.base.types import Right  #23 (line in Coconut source)
 from prelude.base.operators import _coconut_op_U2a_U3e  #24 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3c_U2a  #25 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import ReadPrec  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import Prec  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import minPrec  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import lift  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import prec  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import step  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import reset  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import get  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import look  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import pfail  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import choice  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import readPrec_to_P  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import readP_to_Prec  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import readPrec_to_S  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import readS_to_Prec  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import _coconut_op_U2b_U2b_U2b  # NOQA (re-exported)  #43 (line in Coconut source)
-from prelude.Text.ParserCombinators.ReadPrec import _coconut_op_U3c_U2b_U2b  # NOQA (re-exported)  #44 (line in Coconut source)
-from prelude.Text.Read.Lex import Lexeme  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Text.Read.Lex import Char  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Text.Read.Lex import String  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Text.Read.Lex import Punc  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Text.Read.Lex import Ident  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Text.Read.Lex import Symbol  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Text.Read.Lex import Number  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Text.Read.Lex import EOF  # NOQA (re-exported)  #45 (line in Coconut source)
-import prelude.Text.Read.Lex as _L  #46 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U2a  #24 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import Prec  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import minPrec  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import lift  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import prec  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import step  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import reset  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import get  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import look  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import pfail  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import choice  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import readPrec_to_P  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import readP_to_Prec  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import readPrec_to_S  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import readS_to_Prec  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import _coconut_op_U2b_U2b_U2b  # NOQA (re-exported)  #42 (line in Coconut source)
+from prelude.Text.ParserCombinators.ReadPrec import _coconut_op_U3c_U2b_U2b  # NOQA (re-exported)  #42 (line in Coconut source)
+from prelude.Text.Read.Lex import Lexeme  # NOQA (re-exported)  #43 (line in Coconut source)
+from prelude.Text.Read.Lex import Char  # NOQA (re-exported)  #43 (line in Coconut source)
+from prelude.Text.Read.Lex import String  # NOQA (re-exported)  #43 (line in Coconut source)
+from prelude.Text.Read.Lex import Punc  # NOQA (re-exported)  #43 (line in Coconut source)
+from prelude.Text.Read.Lex import Ident  # NOQA (re-exported)  #43 (line in Coconut source)
+from prelude.Text.Read.Lex import Symbol  # NOQA (re-exported)  #43 (line in Coconut source)
+from prelude.Text.Read.Lex import Number  # NOQA (re-exported)  #43 (line in Coconut source)
+from prelude.Text.Read.Lex import EOF  # NOQA (re-exported)  #43 (line in Coconut source)
+import prelude.Text.Read.Lex as _L  #44 (line in Coconut source)
 
 
-@_coconut_tco  #49 (line in Coconut source)
-def readEither(s: str, typ: T.Any=None) -> Either[str, T.Any]:  #49 (line in Coconut source)
+@_coconut_tco  #47 (line in Coconut source)
+def readEither(s: str, typ: T.Any=None) -> Either[str, T.Any]:  #47 (line in Coconut source)
     """
     readEither :: Read a => String -> Either String a
     -- Left contains "Prelude.read: no parse" or
     --  "Prelude.read: ambiguous parse"
-    """  #54 (line in Coconut source)
-    try:  #55 (line in Coconut source)
-        return Right(read(s, typ))  #56 (line in Coconut source)
-    except ValueError as err:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(str(err))  #58 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    try:  #53 (line in Coconut source)
+        return Right(read(s, typ))  #54 (line in Coconut source)
+    except ValueError as err:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(str(err))  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readEither)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readEither)  #47 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def readMaybe(s: str, typ: T.Any=None) -> Maybe[T.Any]:  #61 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def readMaybe(s: str, typ: T.Any=None) -> Maybe[T.Any]:  #59 (line in Coconut source)
     """
     readMaybe :: Read a => String -> Maybe a
-    """  #64 (line in Coconut source)
-    _coconut_match_to_0 = readEither(s, typ)  #65 (line in Coconut source)
-    _coconut_match_check_0 = False  #65 (line in Coconut source)
-    if TYPE_CHECKING:  #65 (line in Coconut source)
-        _coconut_match_temp_0 = False  # type: _coconut.bool  #65 (line in Coconut source)
-        x = _coconut_sentinel  #65 (line in Coconut source)
-    _coconut_match_temp_1 = Right  #65 (line in Coconut source)
-    if (TYPE_CHECKING or _coconut.isinstance(_coconut_match_to_0, _coconut_match_temp_1)):  #65 (line in Coconut source)
-        _coconut_match_temp_2 = _coconut.getattr(_coconut_match_temp_1, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_1)  #65 (line in Coconut source)
-        _coconut_match_check_0 = True  #65 (line in Coconut source)
-    if _coconut_match_check_0:  #65 (line in Coconut source)
-        _coconut_match_check_0 = False  #65 (line in Coconut source)
-        if not _coconut_match_check_0 and not TYPE_CHECKING:  #65 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #65 (line in Coconut source)
-            if _coconut_match_temp_2:  #65 (line in Coconut source)
-                if TYPE_CHECKING:  #65 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_to_0  #65 (line in Coconut source)
-                else:  #65 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_tuple_getitem(_coconut_match_to_0, _coconut_all_fields)  #65 (line in Coconut source)
-                if _coconut.len(_coconut_match_temp_3) >= 1:  #65 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_3[0]  #65 (line in Coconut source)
-                    _coconut_match_temp_4 = (_coconut.len(_coconut_match_temp_3) <= 1 if _coconut.len(_coconut.getattr(_coconut_match_to_0, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_3) <= _coconut.len(_coconut.getattr(_coconut_match_to_0, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_match_to_0, "_coconut_data_defaults", {}) and _coconut_match_temp_3[i] == _coconut.getattr(_coconut_match_to_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_match_to_0, "__match_args__"))))) if _coconut.hasattr(_coconut_match_to_0, "__match_args__") else _coconut.len(_coconut_match_temp_3) == 1  #65 (line in Coconut source)
-                    if _coconut_match_temp_4:  #65 (line in Coconut source)
-                        _coconut_match_check_0 = True  #65 (line in Coconut source)
-            if _coconut_match_check_0:  #65 (line in Coconut source)
-                if _coconut_match_set_name_x is not _coconut_sentinel:  #65 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #65 (line in Coconut source)
+    """  #62 (line in Coconut source)
+    _coconut_match_to_0 = readEither(s, typ)  #63 (line in Coconut source)
+    _coconut_match_check_0 = False  #63 (line in Coconut source)
+    if TYPE_CHECKING:  #63 (line in Coconut source)
+        _coconut_match_temp_0 = False  # type: _coconut.bool  #63 (line in Coconut source)
+        x = _coconut_sentinel  #63 (line in Coconut source)
+    _coconut_match_temp_1 = Right  #63 (line in Coconut source)
+    if (TYPE_CHECKING or _coconut.isinstance(_coconut_match_to_0, _coconut_match_temp_1)):  #63 (line in Coconut source)
+        _coconut_match_temp_2 = _coconut.getattr(_coconut_match_temp_1, "_coconut_is_data", False) or not TYPE_CHECKING and _coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) and _coconut.all(_coconut.getattr(_coconut_x, "_coconut_is_data", False) for _coconut_x in _coconut_match_temp_1)  #63 (line in Coconut source)
+        _coconut_match_check_0 = True  #63 (line in Coconut source)
+    if _coconut_match_check_0:  #63 (line in Coconut source)
+        _coconut_match_check_0 = False  #63 (line in Coconut source)
+        if not _coconut_match_check_0 and not TYPE_CHECKING:  #63 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #63 (line in Coconut source)
+            if _coconut_match_temp_2:  #63 (line in Coconut source)
+                if TYPE_CHECKING:  #63 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_to_0  #63 (line in Coconut source)
+                else:  #63 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_tuple_getitem(_coconut_match_to_0, _coconut_all_fields)  #63 (line in Coconut source)
+                if _coconut.len(_coconut_match_temp_3) >= 1:  #63 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_3[0]  #63 (line in Coconut source)
+                    _coconut_match_temp_4 = (_coconut.len(_coconut_match_temp_3) <= 1 if _coconut.len(_coconut.getattr(_coconut_match_to_0, "__match_args__")) <= 1 else _coconut.len(_coconut_match_temp_3) <= _coconut.len(_coconut.getattr(_coconut_match_to_0, "__match_args__")) and _coconut.all(i in _coconut.getattr(_coconut_match_to_0, "_coconut_data_defaults", {}) and _coconut_match_temp_3[i] == _coconut.getattr(_coconut_match_to_0, "_coconut_data_defaults", {})[i] for i in _coconut.range(1, _coconut.len(_coconut.getattr(_coconut_match_to_0, "__match_args__"))))) if _coconut.hasattr(_coconut_match_to_0, "__match_args__") else _coconut.len(_coconut_match_temp_3) == 1  #63 (line in Coconut source)
+                    if _coconut_match_temp_4:  #63 (line in Coconut source)
+                        _coconut_match_check_0 = True  #63 (line in Coconut source)
+            if _coconut_match_check_0:  #63 (line in Coconut source)
+                if _coconut_match_set_name_x is not _coconut_sentinel:  #63 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #63 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #65 (line in Coconut source)
-            if not _coconut_match_temp_2:  #65 (line in Coconut source)
-                if TYPE_CHECKING:  #65 (line in Coconut source)
-                    assert _coconut.isinstance(_coconut_match_to_0, Right)  #65 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_self_match(Right, _coconut_match_to_0)  #65 (line in Coconut source)
-                else:  #65 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_self_match(Right, _coconut_match_to_0)  #65 (line in Coconut source)
-                _coconut_match_check_0 = True  #65 (line in Coconut source)
-            if _coconut_match_check_0:  #65 (line in Coconut source)
-                _coconut_match_check_0 = False  #65 (line in Coconut source)
-                if not _coconut_match_check_0 and not TYPE_CHECKING:  #65 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_sentinel  #65 (line in Coconut source)
-                    if _coconut_match_temp_0:  #65 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_to_0  #65 (line in Coconut source)
-                        _coconut_match_check_0 = True  #65 (line in Coconut source)
-                    if _coconut_match_check_0:  #65 (line in Coconut source)
-                        if _coconut_match_set_name_x is not _coconut_sentinel:  #65 (line in Coconut source)
-                            x = _coconut_match_set_name_x  #65 (line in Coconut source)
+        if not _coconut_match_check_0:  #63 (line in Coconut source)
+            if not _coconut_match_temp_2:  #63 (line in Coconut source)
+                if TYPE_CHECKING:  #63 (line in Coconut source)
+                    assert _coconut.isinstance(_coconut_match_to_0, Right)  #63 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_self_match(Right, _coconut_match_to_0)  #63 (line in Coconut source)
+                else:  #63 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_self_match(Right, _coconut_match_to_0)  #63 (line in Coconut source)
+                _coconut_match_check_0 = True  #63 (line in Coconut source)
+            if _coconut_match_check_0:  #63 (line in Coconut source)
+                _coconut_match_check_0 = False  #63 (line in Coconut source)
+                if not _coconut_match_check_0 and not TYPE_CHECKING:  #63 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_sentinel  #63 (line in Coconut source)
+                    if _coconut_match_temp_0:  #63 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_to_0  #63 (line in Coconut source)
+                        _coconut_match_check_0 = True  #63 (line in Coconut source)
+                    if _coconut_match_check_0:  #63 (line in Coconut source)
+                        if _coconut_match_set_name_x is not _coconut_sentinel:  #63 (line in Coconut source)
+                            x = _coconut_match_set_name_x  #63 (line in Coconut source)
 
-                if not _coconut_match_check_0:  #65 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_sentinel  #65 (line in Coconut source)
-                    if not _coconut_match_temp_0:  #65 (line in Coconut source)
-                        _coconut_match_temp_5 = _coconut.getattr(Right, '__match_args__', ())  # type: _coconut.typing.Any  #65 (line in Coconut source)
-                        if _coconut_type(_coconut_match_temp_5) is not _coconut.tuple:  #65 (line in Coconut source)
-                            raise _coconut.TypeError("Right.__match_args__ must be a tuple")  #65 (line in Coconut source)
-                        if _coconut.len(_coconut_match_temp_5) < 1:  #65 (line in Coconut source)
-                            raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Right' only supports %s)" % (_coconut.len(_coconut_match_temp_5),))  #65 (line in Coconut source)
-                        _coconut_match_temp_6 = _coconut.getattr(_coconut_match_to_0, _coconut_match_temp_5[0], _coconut_sentinel)  #65 (line in Coconut source)
-                        if _coconut_match_temp_6 is not _coconut_sentinel:  #65 (line in Coconut source)
-                            _coconut_match_set_name_x = _coconut_match_temp_6  #65 (line in Coconut source)
-                            _coconut_match_check_0 = True  #65 (line in Coconut source)
-                    if _coconut_match_check_0:  #65 (line in Coconut source)
-                        if _coconut_match_set_name_x is not _coconut_sentinel:  #65 (line in Coconut source)
-                            x = _coconut_match_set_name_x  #65 (line in Coconut source)
-
-
+                if not _coconut_match_check_0:  #63 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_sentinel  #63 (line in Coconut source)
+                    if not _coconut_match_temp_0:  #63 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut.getattr(Right, '__match_args__', ())  # type: _coconut.typing.Any  #63 (line in Coconut source)
+                        if _coconut_type(_coconut_match_temp_5) is not _coconut.tuple:  #63 (line in Coconut source)
+                            raise _coconut.TypeError("Right.__match_args__ must be a tuple")  #63 (line in Coconut source)
+                        if _coconut.len(_coconut_match_temp_5) < 1:  #63 (line in Coconut source)
+                            raise _coconut.TypeError("too many positional args in class match (pattern requires 1; 'Right' only supports %s)" % (_coconut.len(_coconut_match_temp_5),))  #63 (line in Coconut source)
+                        _coconut_match_temp_6 = _coconut.getattr(_coconut_match_to_0, _coconut_match_temp_5[0], _coconut_sentinel)  #63 (line in Coconut source)
+                        if _coconut_match_temp_6 is not _coconut_sentinel:  #63 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_6  #63 (line in Coconut source)
+                            _coconut_match_check_0 = True  #63 (line in Coconut source)
+                    if _coconut_match_check_0:  #63 (line in Coconut source)
+                        if _coconut_match_set_name_x is not _coconut_sentinel:  #63 (line in Coconut source)
+                            x = _coconut_match_set_name_x  #63 (line in Coconut source)
 
 
-    if _coconut_match_check_0:  #65 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(x)  #66 (line in Coconut source)
-    return nothing  #67 (line in Coconut source)
+
+
+    if _coconut_match_check_0:  #63 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(x)  #64 (line in Coconut source)
+    return nothing  #65 (line in Coconut source)
 
 
 #: readPrec :: Read a => ReadPrec a
 #: -- reads anything read knows, at the context's precedence
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readMaybe)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readMaybe)  #59 (line in Coconut source)
 
 
-readPrec: ReadPrec = readS_to_Prec(lambda n: _coconut_partial(readsPrec, n))  #72 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #72 (line in Coconut source)
+readPrec: ReadPrec = readS_to_Prec(lambda n: _coconut_partial(readsPrec, n))  #70 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #70 (line in Coconut source)
 
 #: readListPrec :: Read a => ReadPrec [a]
-readListPrec: ReadPrec = readS_to_Prec(lambda _: readList)  #75 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #75 (line in Coconut source)
+readListPrec: ReadPrec = readS_to_Prec(lambda _: readList)  #73 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #73 (line in Coconut source)
 
 #: readListDefault :: Read a => ReadS [a]
-readListDefault = readList  #78 (line in Coconut source)
+readListDefault = readList  #76 (line in Coconut source)
 
 #: readListPrecDefault :: Read a => ReadPrec [a]
-readListPrecDefault: ReadPrec = readListPrec  #81 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #81 (line in Coconut source)
+readListPrecDefault: ReadPrec = readListPrec  #79 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #79 (line in Coconut source)
 
 #: lexP :: ReadPrec Lexeme
 #: -- skips whitespace, then reads one token
-lexP: ReadPrec = lift(_L.lex)  #85 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #85 (line in Coconut source)
+lexP: ReadPrec = lift(_L.lex)  #83 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #83 (line in Coconut source)
 
 
-def expectP(lexeme: Lexeme) -> ReadPrec[Unit]:  #88 (line in Coconut source)
+def expectP(lexeme: Lexeme) -> ReadPrec[Unit]:  #86 (line in Coconut source)
     """
     expectP :: Lexeme -> ReadPrec ()
     -- succeeds (consuming it) if the next token is lexeme
-    """  #92 (line in Coconut source)
-    return lift(_L.expect(lexeme))  #93 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return lift(_L.expect(lexeme))  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expectP)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expectP)  #86 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #96 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #94 (line in Coconut source)
 
-@_coconut_tco  #96 (line in Coconut source)
-def paren(p: ReadPrec[_coconut_typevar_A_0]) -> ReadPrec[_coconut_typevar_A_0]:  #96 (line in Coconut source)
+@_coconut_tco  #94 (line in Coconut source)
+def paren(p: ReadPrec[_coconut_typevar_A_0]) -> ReadPrec[_coconut_typevar_A_0]:  #94 (line in Coconut source)
     """
     paren :: ReadPrec a -> ReadPrec a
     -- p, at precedence 0, inside one pair of parentheses
-    """  #100 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U2a))((_coconut_op_U2a_U3e)(expectP(Punc("(")), reset(p)), expectP(Punc(")")))  #101 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U2a))((_coconut_op_U2a_U3e)(expectP(Punc("(")), reset(p)), expectP(Punc(")")))  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(paren)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(paren)  #94 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #104 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #102 (line in Coconut source)
 
-def parens(p: ReadPrec[_coconut_typevar_A_1]) -> ReadPrec[_coconut_typevar_A_1]:  #104 (line in Coconut source)
+def parens(p: ReadPrec[_coconut_typevar_A_1]) -> ReadPrec[_coconut_typevar_A_1]:  #102 (line in Coconut source)
     """
     parens :: ReadPrec a -> ReadPrec a
     -- p, in any number of parentheses (at precedence 0 inside them)
-    """  #108 (line in Coconut source)
-    _coconut_where_optional_0: ReadPrec = ReadPrec(lambda n: ((_coconut_op_U2b_U2b_U2b)(p, _coconut_where_mandatory_0)).run(n))  #110 (line in Coconut source)
-    _coconut_where_mandatory_0: ReadPrec = paren(_coconut_where_optional_0)  #111 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    _coconut_where_optional_0: ReadPrec = ReadPrec(lambda n: ((_coconut_op_U2b_U2b_U2b)(p, _coconut_where_mandatory_0)).run(n))  #108 (line in Coconut source)
+    _coconut_where_mandatory_0: ReadPrec = paren(_coconut_where_optional_0)  #109 (line in Coconut source)
 
 
-    return _coconut_where_optional_0  #109 (line in Coconut source)
+    return _coconut_where_optional_0  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parens)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parens)  #102 (line in Coconut source)
 
 
-__all__ = ["Read", "ReadS", "lex", "readsPrec", "reads", "readParen", "readList", "read", "readEither", "readMaybe", "readPrec", "readListPrec", "readListDefault", "readListPrecDefault", "Lexeme", "Char", "String", "Punc", "Ident", "Symbol", "Number", "EOF", "lexP", "expectP", "paren", "parens", "ReadPrec", "Prec", "minPrec", "lift", "prec", "step", "reset", "get", "look", "pfail", "choice", "readPrec_to_P", "readP_to_Prec", "readPrec_to_S", "readS_to_Prec", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U3c_U2b_U2b"]  #114 (line in Coconut source)
+__all__ = ["Read", "ReadS", "lex", "readsPrec", "reads", "readParen", "readList", "read", "readEither", "readMaybe", "readPrec", "readListPrec", "readListDefault", "readListPrecDefault", "Lexeme", "Char", "String", "Punc", "Ident", "Symbol", "Number", "EOF", "lexP", "expectP", "paren", "parens", "ReadPrec", "Prec", "minPrec", "lift", "prec", "step", "reset", "get", "look", "pfail", "choice", "readPrec_to_P", "readP_to_Prec", "readPrec_to_S", "readS_to_Prec", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U3c_U2b_U2b"]  #112 (line in Coconut source)

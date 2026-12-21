@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x42b2763b
+# __coconut_hash__ = 0xa2aea11e
 
-# Compiled with Coconut version 3.4.0-post_dev4
+# Compiled with Coconut version 3.4.0-post_dev5
 # This file was compiled from ../prelude-source/Prelude.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ the full list.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev4', '39', True)
+_coconut_header_info = ('3.4.0-post_dev5', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -351,32 +351,32 @@ from prelude.base.io import userError  # NOQA (re-exported)  #268 (line in Cocon
 from prelude.base.do_notation import do  # NOQA (re-exported)  #291 (line in Coconut source)
 from prelude.base.do_notation import among  # NOQA (re-exported)  #291 (line in Coconut source)
 from prelude.base.operators import _coconut_op_U24_U24  # NOQA (re-exported)  #292 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U24_U21  # NOQA (re-exported)  #293 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U25_U25  # NOQA (re-exported)  #294 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3c_U24_U3e  # NOQA (re-exported)  #295 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3c_U24  # NOQA (re-exported)  #296 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U24_U3e  # NOQA (re-exported)  #297 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3c_U26_U3e  # NOQA (re-exported)  #298 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3c_U2a_U3e  # NOQA (re-exported)  #299 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U2a_U3e  # NOQA (re-exported)  #300 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3c_U2a  # NOQA (re-exported)  #301 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3c_U2a_U2a_U3e  # NOQA (re-exported)  #302 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3e_U3e_U3e_U3d  # NOQA (re-exported)  #303 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3e_U3e_U3e  # NOQA (re-exported)  #304 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3d_U3c_U3c_U3c  # NOQA (re-exported)  #305 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3e_U3d_U3e  # NOQA (re-exported)  #306 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3c_U3d_U3c  # NOQA (re-exported)  #307 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3c_U3e  # NOQA (re-exported)  #308 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3c_U7c_U3e  # NOQA (re-exported)  #309 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U2b_U2b  # NOQA (re-exported)  #310 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U21_U21  # NOQA (re-exported)  #311 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U21_U3f  # NOQA (re-exported)  #312 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U5e_U5e  # NOQA (re-exported)  #313 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U24_U21  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U25_U25  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U24_U3e  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U24  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U24_U3e  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U26_U3e  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U2a_U3e  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U2a_U3e  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U2a  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U2a_U2a_U3e  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3e_U3e_U3e_U3d  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3e_U3e_U3e  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3d_U3c_U3c_U3c  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3e_U3d_U3e  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U3d_U3c  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U3e  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U7c_U3e  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U2b_U2b  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U21_U21  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U21_U3f  # NOQA (re-exported)  #292 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U5e_U5e  # NOQA (re-exported)  #292 (line in Coconut source)
 
 
 # backwards-compatible names
-curry_tuple = curry  #317 (line in Coconut source)
-uncurry_tuple = uncurry  #318 (line in Coconut source)
+curry_tuple = curry  #319 (line in Coconut source)
+uncurry_tuple = uncurry  #320 (line in Coconut source)
 
 
-__all__ = ["Unit", "Bool", "not_", "otherwise", "Maybe", "Nothing", "Just", "nothing", "maybe", "Either", "Left", "Right", "either", "Ordering", "LT", "EQ", "GT", "lt", "eq", "gt", "Char", "String", "fst", "snd", "curry", "uncurry", "curry_tuple", "uncurry_tuple", "Eq", "Ord", "compare", "max", "min", "Enum", "Bounded", "succ", "pred", "toEnum", "fromEnum", "enumFrom", "enumFromThen", "enumFromTo", "enumFromThenTo", "minBound", "maxBound", "Int", "Integer", "Word", "Float", "Double", "Rational", "over", "Num", "Real", "Integral", "Fractional", "Floating", "RealFrac", "RealFloat", "negate", "abs", "signum", "fromInteger", "toRational", "quot", "rem", "div", "mod", "quotRem", "divMod", "toInteger", "recip", "fromRational", "pi", "exp", "log", "sqrt", "logBase", "sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "properFraction", "truncate", "round", "ceiling", "floor", "floatRadix", "floatDigits", "floatRange", "decodeFloat", "encodeFloat", "exponent", "significand", "scaleFloat", "isNaN", "isInfinite", "isDenormalized", "isNegativeZero", "isIEEE", "atan2", "subtract", "even", "odd", "gcd", "lcm", "power", "fracPower", "fromIntegral", "realToFrac", "mappend", "mempty", "mconcat", "fmap", "fmapConst", "pure", "ap", "seqAr", "seqAl", "liftA2", "bind", "seqM", "return_", "fail", "mapM_", "sequence_", "bindFrom", "join", "kleisli", "kleisliFrom", "alt", "empty", "do", "among", "Monadic", "Polymorphic", "Foldable", "toList", "foldMap", "foldr", "foldl", "foldr1", "foldl1", "elem", "maximum", "minimum", "sum", "product", "Traversable", "traverse", "sequenceA", "mapM", "sequence", "id", "const", "flip", "dot", "apply", "until", "asTypeOf", "ErrorCall", "error", "errorWithoutStackTrace", "undefined", "seq", "cbv", "of", "curried", "uncurried", "cons", "map", "chain", "filter", "head", "last", "tail", "init", "at", "null", "length", "reverse", "and_", "or_", "any", "all", "concat", "concatMap", "scanl", "scanl1", "scanr", "scanr1", "iterate", "repeat", "replicate", "cycle", "take", "drop", "splitAt", "takeWhile", "dropWhile", "span", "break_", "notElem", "lookup", "zip", "zip3", "zipWith", "zipWith3", "unzip", "unzip3", "lines", "words", "unlines", "unwords", "Show", "ShowS", "showsPrec", "show", "shows", "showList", "showChar", "showString", "showParen", "Read", "ReadS", "readsPrec", "readList", "reads", "readParen", "read", "lex", "IO", "asIO", "unIO", "runIO", "putChar", "putStr", "putStrLn", "print", "getChar", "getLine", "getContents", "interact", "FilePath", "readFile", "writeFile", "appendFile", "readIO", "readLn", "IOError", "ioError", "userError", "deriving", "instance", "overloaded", "noInstance", "derivingOrd", "derivingBoundedEnum", "definesBind", "definesReturn", "_coconut_op_U24_U24", "_coconut_op_U24_U21", "_coconut_op_U25_U25", "_coconut_op_U3c_U24_U3e", "_coconut_op_U3c_U24", "_coconut_op_U24_U3e", "_coconut_op_U3c_U26_U3e", "_coconut_op_U3c_U2a_U3e", "_coconut_op_U2a_U3e", "_coconut_op_U3c_U2a", "_coconut_op_U3c_U2a_U2a_U3e", "_coconut_op_U3e_U3e_U3e_U3d", "_coconut_op_U3e_U3e_U3e", "_coconut_op_U3d_U3c_U3c_U3c", "_coconut_op_U3e_U3d_U3e", "_coconut_op_U3c_U3d_U3c", "_coconut_op_U3c_U3e", "_coconut_op_U3c_U7c_U3e", "_coconut_op_U2b_U2b", "_coconut_op_U21_U21", "_coconut_op_U21_U3f", "_coconut_op_U5e_U5e"]  #321 (line in Coconut source)
+__all__ = ["Unit", "Bool", "not_", "otherwise", "Maybe", "Nothing", "Just", "nothing", "maybe", "Either", "Left", "Right", "either", "Ordering", "LT", "EQ", "GT", "lt", "eq", "gt", "Char", "String", "fst", "snd", "curry", "uncurry", "curry_tuple", "uncurry_tuple", "Eq", "Ord", "compare", "max", "min", "Enum", "Bounded", "succ", "pred", "toEnum", "fromEnum", "enumFrom", "enumFromThen", "enumFromTo", "enumFromThenTo", "minBound", "maxBound", "Int", "Integer", "Word", "Float", "Double", "Rational", "over", "Num", "Real", "Integral", "Fractional", "Floating", "RealFrac", "RealFloat", "negate", "abs", "signum", "fromInteger", "toRational", "quot", "rem", "div", "mod", "quotRem", "divMod", "toInteger", "recip", "fromRational", "pi", "exp", "log", "sqrt", "logBase", "sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "properFraction", "truncate", "round", "ceiling", "floor", "floatRadix", "floatDigits", "floatRange", "decodeFloat", "encodeFloat", "exponent", "significand", "scaleFloat", "isNaN", "isInfinite", "isDenormalized", "isNegativeZero", "isIEEE", "atan2", "subtract", "even", "odd", "gcd", "lcm", "power", "fracPower", "fromIntegral", "realToFrac", "mappend", "mempty", "mconcat", "fmap", "fmapConst", "pure", "ap", "seqAr", "seqAl", "liftA2", "bind", "seqM", "return_", "fail", "mapM_", "sequence_", "bindFrom", "join", "kleisli", "kleisliFrom", "alt", "empty", "do", "among", "Monadic", "Polymorphic", "Foldable", "toList", "foldMap", "foldr", "foldl", "foldr1", "foldl1", "elem", "maximum", "minimum", "sum", "product", "Traversable", "traverse", "sequenceA", "mapM", "sequence", "id", "const", "flip", "dot", "apply", "until", "asTypeOf", "ErrorCall", "error", "errorWithoutStackTrace", "undefined", "seq", "cbv", "of", "curried", "uncurried", "cons", "map", "chain", "filter", "head", "last", "tail", "init", "at", "null", "length", "reverse", "and_", "or_", "any", "all", "concat", "concatMap", "scanl", "scanl1", "scanr", "scanr1", "iterate", "repeat", "replicate", "cycle", "take", "drop", "splitAt", "takeWhile", "dropWhile", "span", "break_", "notElem", "lookup", "zip", "zip3", "zipWith", "zipWith3", "unzip", "unzip3", "lines", "words", "unlines", "unwords", "Show", "ShowS", "showsPrec", "show", "shows", "showList", "showChar", "showString", "showParen", "Read", "ReadS", "readsPrec", "readList", "reads", "readParen", "read", "lex", "IO", "asIO", "unIO", "runIO", "putChar", "putStr", "putStrLn", "print", "getChar", "getLine", "getContents", "interact", "FilePath", "readFile", "writeFile", "appendFile", "readIO", "readLn", "IOError", "ioError", "userError", "deriving", "instance", "overloaded", "noInstance", "derivingOrd", "derivingBoundedEnum", "definesBind", "definesReturn", "_coconut_op_U24_U24", "_coconut_op_U24_U21", "_coconut_op_U25_U25", "_coconut_op_U3c_U24_U3e", "_coconut_op_U3c_U24", "_coconut_op_U24_U3e", "_coconut_op_U3c_U26_U3e", "_coconut_op_U3c_U2a_U3e", "_coconut_op_U2a_U3e", "_coconut_op_U3c_U2a", "_coconut_op_U3c_U2a_U2a_U3e", "_coconut_op_U3e_U3e_U3e_U3d", "_coconut_op_U3e_U3e_U3e", "_coconut_op_U3d_U3c_U3c_U3c", "_coconut_op_U3e_U3d_U3e", "_coconut_op_U3c_U3d_U3c", "_coconut_op_U3c_U3e", "_coconut_op_U3c_U7c_U3e", "_coconut_op_U2b_U2b", "_coconut_op_U21_U21", "_coconut_op_U21_U3f", "_coconut_op_U5e_U5e"]  #323 (line in Coconut source)

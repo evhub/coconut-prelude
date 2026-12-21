@@ -289,28 +289,30 @@ from prelude.base.io import (
     userError,
 )  # NOQA (re-exported)
 from prelude.base.do_notation import do, among  # NOQA (re-exported)
-from prelude.base.operators import operator $$  # NOQA (re-exported)
-from prelude.base.operators import operator $!  # NOQA (re-exported)
-from prelude.base.operators import operator %%  # NOQA (re-exported)
-from prelude.base.operators import operator <$>  # NOQA (re-exported)
-from prelude.base.operators import operator <$  # NOQA (re-exported)
-from prelude.base.operators import operator $>  # NOQA (re-exported)
-from prelude.base.operators import operator <&>  # NOQA (re-exported)
-from prelude.base.operators import operator <*>  # NOQA (re-exported)
-from prelude.base.operators import operator *>  # NOQA (re-exported)
-from prelude.base.operators import operator <*  # NOQA (re-exported)
-from prelude.base.operators import operator <**>  # NOQA (re-exported)
-from prelude.base.operators import operator >>>=  # NOQA (re-exported)
-from prelude.base.operators import operator >>>  # NOQA (re-exported)
-from prelude.base.operators import operator =<<<  # NOQA (re-exported)
-from prelude.base.operators import operator >=>  # NOQA (re-exported)
-from prelude.base.operators import operator <=<  # NOQA (re-exported)
-from prelude.base.operators import operator <>  # NOQA (re-exported)
-from prelude.base.operators import operator <|>  # NOQA (re-exported)
-from prelude.base.operators import operator ++  # NOQA (re-exported)
-from prelude.base.operators import operator !!  # NOQA (re-exported)
-from prelude.base.operators import operator !?  # NOQA (re-exported)
-from prelude.base.operators import operator ^^  # NOQA (re-exported)
+from prelude.base.operators import (
+    operator $$,
+    operator $!,
+    operator %%,
+    operator <$>,
+    operator <$,
+    operator $>,
+    operator <&>,
+    operator <*>,
+    operator *>,
+    operator <*,
+    operator <**>,
+    operator >>>=,
+    operator >>>,
+    operator =<<<,
+    operator >=>,
+    operator <=<,
+    operator <>,
+    operator <|>,
+    operator ++,
+    operator !!,
+    operator !?,
+    operator ^^,
+)  # NOQA (re-exported)
 
 
 # backwards-compatible names

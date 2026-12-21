@@ -49,10 +49,7 @@ from prelude.Text.Parsec import operator <?>
 from prelude.Text.Parsec.Language import haskellDef, javaStyle
 from prelude.Text.Parsec.Token import makeTokenParser
 from prelude.Text.Parsec.Expr import buildExpressionParser, Infix, Prefix, Postfix, AssocLeft, AssocRight, AssocNone
-from prelude import operator <|>
-from prelude import operator <$>
-from prelude import operator *>
-from prelude import operator <*
+from prelude import operator <|>, operator <$>, operator *>, operator <*
 
 
 def ok(p: T.Any, s: str) -> T.Any:

@@ -34,7 +34,7 @@ from prelude.base.types import Unit, Maybe, Just, nothing, error
 
 
 #: what _pull returns when a computation has no more results
-_end: T.Any = object()
+_end: T.Any = sentinel("_end")
 
 
 union Logic[A] from Monadic[A]:

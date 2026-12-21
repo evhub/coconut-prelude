@@ -4,8 +4,7 @@ import typing as T
 from fractions import Fraction
 
 from prelude import Just, nothing, do
-from prelude.base.operators import operator *>
-from prelude.base.operators import operator <$>
+from prelude.base.operators import operator *>, operator <$>
 from prelude.Control.Applicative import many
 from prelude.Text.ParserCombinators.ReadP import readP_to_S
 from prelude.Text.ParserCombinators.ReadPrec import ReadPrec
@@ -32,8 +31,7 @@ from prelude.Text.Read import (
     Number,
     EOF,
 )
-from prelude.Text.Read import operator +++
-from prelude.Text.Read import operator <++
+from prelude.Text.Read import operator +++, operator <++
 from prelude.Text.Read.Lex import hsLex, expect, numberToInteger, numberToRational, readHexP, isSymbolChar
 
 

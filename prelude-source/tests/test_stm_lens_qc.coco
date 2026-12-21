@@ -14,17 +14,18 @@ from prelude.base.foldable import mapM_
 from prelude.base.do_notation import do
 import prelude.Control.Concurrent.STM as S
 import prelude.Control.Lens as L
-from prelude.Control.Lens import operator ^.
-from prelude.Control.Lens import operator ^..
-from prelude.Control.Lens import operator ^?
-from prelude.Control.Lens import operator %~
-from prelude.Control.Lens import operator .~
-from prelude.Control.Lens import operator +~
-from prelude.Control.Lens import operator ?~
-from prelude.Control.Lens import operator <>~
+from prelude.Control.Lens import (
+    operator ^.,
+    operator ^..,
+    operator ^?,
+    operator %~,
+    operator .~,
+    operator +~,
+    operator ?~,
+    operator <>~,
+)
 import prelude.Test.QuickCheck as Q
-from prelude.Test.QuickCheck import operator ==>
-from prelude.Test.QuickCheck import operator ===
+from prelude.Test.QuickCheck import operator ==>, operator ===
 
 
 # Control.Concurrent.STM:

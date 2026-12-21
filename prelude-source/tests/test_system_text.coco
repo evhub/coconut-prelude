@@ -15,8 +15,7 @@ from prelude.base.do_notation import do
 from prelude.System.Exit import ExitSuccess, ExitFailure
 from prelude.System.IO import hGetContents, hPutStr, hClose
 import prelude.System.FilePath as F
-from prelude.System.FilePath import operator </>
-from prelude.System.FilePath import operator <.>
+from prelude.System.FilePath import operator </>, operator <.>
 import prelude.System.Directory as D
 import prelude.System.Process as P
 import prelude.System.CPUTime as CPU

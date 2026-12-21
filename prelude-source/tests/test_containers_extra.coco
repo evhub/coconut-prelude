@@ -1,10 +1,7 @@
 """Tests for Data.Tree, Data.Array, Data.Graph, Data.Sequence, Data.IntMap, Data.IntSet, and Data.Version."""
 
 from prelude import *  # NOQA
-from prelude import operator <>
-from prelude import operator >>>=
-from prelude import operator <*
-from prelude import operator <|>
+from prelude import operator <>, operator >>>=, operator <*, operator <|>
 import prelude.Data.Array as A
 import prelude.Data.Sequence as Q
 import prelude.Data.IntMap as IM
