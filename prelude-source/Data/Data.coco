@@ -1,0 +1,313 @@
+"""
+Data.Data: "Scrap your boilerplate" generic programming, with access to
+the constructors and children of any value.
+
+A value's immediate children are the fields of a data type, the elements of
+a tuple, a list, or a Set, and the values of a Map; numbers, strings, and
+everything else have none. (Haskell's lists are made of (:)s, so a list has
+two children there, its head and its tail; here a list's children are its
+elements, which is what traversals are after.) A type that isn't a data
+type can say what its children are by defining __gmapT__(self, func),
+__gmapQ__(self, func), and (for a constructor that isn't its type's name)
+__toConstr__(self).
+
+See Data.Generics for traversals of whole structures made from these.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping, Set as _Set
+from fractions import Fraction as _Fraction
+
+from prelude.base.instances import defines, method
+from prelude.base.classes import \fmap, _is_plain_tuple
+from prelude.base.types import Maybe, Just, nothing, error
+from prelude.base.foldable import traverse
+from prelude.base.show import show, _is_data
+from prelude.Data.Typeable import TypeRep, typeOf, typeRep, cast, eqT, _canonical
+from prelude.util import _union_variants
+
+
+union Fixity:
+    """
+    data Fixity = Prefix | Infix
+    """
+    data Prefix()
+    data Infix()
+
+
+data Constr(conString: str, conType: T.Any, conFields: T.Tuple[str, ...] = (), value: T.Any = None):
+    """
+    data Constr
+    -- a constructor: its name, the type it belongs to, the names of its
+    --  fields, and, for a number or a string (which are their own
+    --  constructors), the value
+    """
+
+    def __show__(self) -> str = self.conString
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` Constr and (self.conType, self.conString) == (other.conType, other.conString)
+
+    def __hash__(self) -> int = hash((self.conType, self.conString))
+
+
+data DataType(dataTypeName: str, tycon: T.Any):
+    """
+    data DataType
+    -- a type, with its constructors (see dataTypeConstrs)
+    """
+
+
+def _is_list(x: T.Any) -> bool = x `isinstance` list
+
+
+case def toConstr:
+    """
+    toConstr :: Data a => a -> Constr
+    -- the constructor that x was made with
+    """
+    type(x: T.Any) -> Constr
+    case(x if x `defines` "__toConstr__") = method(x, "__toConstr__")()
+    case(x `_is_data`) = _data_constr(type(x))
+    case(x `_is_plain_tuple`) = Constr("(" + "," * max(len(x) - 1, 0) + ")", tuple)
+    case(x `isinstance` bool) = Constr(str(x), bool)
+    case(None) = Constr("()", type(None))
+    case(x `isinstance` (int, float, complex, _Fraction, str, bytes)) = Constr(show(x), type(x), (), x)
+    case(x `_is_list`) = Constr("[]" if not x else "(:)", list)
+    case(x `isinstance` (_Mapping, _Set)) = Constr("fromList", _canonical(type(x)))
+    case(x) = Constr(type(x).__name__, _canonical(type(x)))
+
+
+def _data_constr(cls: T.Any) -> Constr =
+    """The constructor of a data type, or one variant of a union."""
+    Constr(cls.__name__, _canonical(cls), tuple(cls._fields))
+
+
+def dataTypeOf(x: T.Any) -> DataType =
+    """
+    dataTypeOf :: Data a => a -> DataType
+    """
+    toConstr(x) |> constrType
+
+
+def constrType(con: Constr) -> DataType =
+    """
+    constrType :: Constr -> DataType
+    """
+    DataType(getattr(con.conType, "__name__", repr(con.conType)), con.conType)
+
+
+case def dataTypeConstrs:
+    """
+    dataTypeConstrs :: DataType -> [Constr]
+    -- the constructors of a data type or a union, in order
+    """
+    type(tp: DataType) -> T.List[Constr]
+    case(DataType(_, tycon) if tycon is bool) = [Constr("False", bool), Constr("True", bool)]
+    case(DataType(_, tycon) if tycon is list) = [Constr("[]", list), Constr("(:)", list)]
+    case(DataType(_, tycon) if tycon `isinstance` type and _union_variants(tycon)) =
+        [_data_constr(cls) for cls in _union_variants(tycon)]
+    case(DataType(_, tycon) if hasattr(tycon, "_fields")) = [_data_constr(tycon)]
+    case(DataType(name, _)) = error(
+        f"Data.Data.dataTypeConstrs is not supported for {name}, as it is not an algebraic data type."
+    )
+
+
+def showConstr(con: Constr) -> str =
+    """
+    showConstr :: Constr -> String
+    """
+    con.conString
+
+
+def readConstr(tp: DataType, name: str) -> Maybe[Constr] =
+    """
+    readConstr :: DataType -> String -> Maybe Constr
+    -- the constructor of tp called name
+    """
+    Just(found) if (
+        found := next((con for con in dataTypeConstrs(tp) if con.conString == name), None)
+    ) is not None else nothing
+
+
+def constrFields(con: Constr) -> T.List[str] =
+    """
+    constrFields :: Constr -> [String]
+    """
+    list(con.conFields)
+
+
+def constrFixity(con: Constr) -> Fixity =
+    """
+    constrFixity :: Constr -> Fixity
+    """
+    Infix() if con.conString == "(:)" else Prefix()
+
+
+def constrIndex(con: Constr) -> int =
+    """
+    constrIndex :: Constr -> ConIndex
+    -- the position of a constructor in its type, from 1
+    """
+    dataTypeConstrs(constrType(con)).index(con) + 1
+
+
+def indexConstr(tp: DataType, n: int) -> Constr =
+    """
+    indexConstr :: DataType -> ConIndex -> Constr
+    """
+    dataTypeConstrs(tp)[n - 1] if 1 <= n <= maxConstrIndex(tp) else error(
+        f"Data.Data.indexConstr: datatype {tp.dataTypeName} has no constructor {n}."
+    )
+
+
+def maxConstrIndex(tp: DataType) -> int =
+    """
+    maxConstrIndex :: DataType -> ConIndex
+    """
+    len(dataTypeConstrs(tp))
+
+
+def isAlgType(tp: DataType) -> bool =
+    """
+    isAlgType :: DataType -> Bool
+    -- whether tp has constructors to list
+    """
+    safe_call(dataTypeConstrs, tp).error is None
+
+
+case def fromConstrB:
+    """
+    fromConstrB :: Data a => (forall d. Data d => d) -> Constr -> a
+    -- a value made with con, calling make (with no arguments) for each field
+    """
+    type(make: () -> T.Any, con: Constr) -> T.Any
+    case(_, Constr(_, _, (), value) if value is not None) = value
+    case(_, Constr(name, tp, _, _) if tp is bool) = name == "True"
+    case(_, Constr("()" or "[]", tp, _, _)) = tp() if tp is not type(None) else None
+    case(make, Constr(name, tp, fields, _)) =
+        _class_of(name, tp)(*[make() for _ in fields])
+
+
+def _class_of(name: str, tycon: T.Any) -> T.Any =
+    next((cls for cls in _union_variants(tycon) if cls.__name__ == name), tycon)
+
+
+def fromConstr(con: Constr) -> T.Any =
+    """
+    fromConstr :: Data a => Constr -> a
+    -- the value made with a constructor that has no fields
+    """
+    fromConstrB(() => error("Data.Data.fromConstr"), con)
+
+
+# Children:
+
+
+def gmapQ[R](func: T.Any -> R, x: T.Any) -> T.List[R] =
+    """
+    gmapQ :: Data a => (forall d. Data d => d -> u) -> a -> [u]
+    -- func of each immediate child of x
+    """
+    method(x, "__gmapQ__")(func) if x `defines` "__gmapQ__" else [func(child) for child in _children(x)]
+
+
+case def _children:
+    type(x: T.Any) -> T.Any$[]
+    case(x if _is_data(x) or _is_plain_tuple(x)) = tuple.__iter__(x)
+    case(x `isinstance` (list, _Set)) = x
+    case(x `isinstance` _Mapping) = x.values()
+    case(_) = ()
+
+
+case def gmapT:
+    """
+    gmapT :: Data a => (forall b. Data b => b -> b) -> a -> a
+    -- x with func applied to each of its immediate children
+    """
+    type(func: T.Any -> T.Any, x: T.Any) -> T.Any
+    case(func, x if x `defines` "__gmapT__") = method(x, "__gmapT__")(func)
+    case(func, x) = _with_children(x, [func(child) for child in _children(x)])
+
+
+case def _with_children:
+    """x with its children replaced (x itself if they're the same, so that traversals share what they don't change)."""
+    type(x: T.Any, children: T.List[T.Any]) -> T.Any
+    case(x, children if all(new is old for new, old in zip(children, _children(x)))) = x
+    case(x, children if _is_data(x)) = makedata(type(x), *children)
+    case(x `_is_plain_tuple`, children) = tuple(children)
+    case(x `isinstance` _Mapping, children) = type(x)(zip(x, children))
+    case(x, children) = type(x)(children)
+
+
+def gmapM(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    gmapM :: (Data a, Monad m) => (forall d. Data d => d -> m d) -> a -> m a
+    -- gmapT with effects, from left to right
+    """
+    traverse(func, list(_children(x))) |> fmap$(_with_children$(x))
+
+
+def gmapQl[A, R](op: (A, R) -> A, init: A, func: T.Any -> R, x: T.Any) -> A =
+    """
+    gmapQl :: Data a => (r -> r' -> r) -> r -> (forall d. Data d => d -> r') -> a -> r
+    """
+    reduce(op, gmapQ(func, x), init)
+
+
+def gmapQr[A, R](op: (R, A) -> A, init: A, func: T.Any -> R, x: T.Any) -> A =
+    """
+    gmapQr :: Data a => (r' -> r -> r) -> r -> (forall d. Data d => d -> r') -> a -> r
+    """
+    reduce((acc, r) => op(r, acc), reversed(gmapQ(func, x)), init)
+
+
+def gmapQi[R](i: int, func: T.Any -> R, x: T.Any) -> R =
+    """
+    gmapQi :: Data a => Int -> (forall d. Data d => d -> u) -> a -> u
+    -- func of x's child number i, from 0
+    """
+    func(gmapQ(ident, x)[i])
+
+
+def glength(x: T.Any) -> int =
+    """
+    glength :: Data a => a -> Int
+    -- the number of immediate children of x
+    """
+    len(gmapQ(ident, x))
+
+
+__all__ = [
+    "Fixity",
+    "Prefix",
+    "Infix",
+    "Constr",
+    "DataType",
+    "toConstr",
+    "dataTypeOf",
+    "dataTypeConstrs",
+    "constrType",
+    "showConstr",
+    "readConstr",
+    "constrFields",
+    "constrFixity",
+    "constrIndex",
+    "indexConstr",
+    "maxConstrIndex",
+    "isAlgType",
+    "fromConstr",
+    "fromConstrB",
+    "gmapT",
+    "gmapQ",
+    "gmapM",
+    "gmapQl",
+    "gmapQr",
+    "gmapQi",
+    "glength",
+    "TypeRep",
+    "typeOf",
+    "typeRep",
+    "cast",
+    "eqT",
+]

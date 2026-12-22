@@ -1,0 +1,164 @@
+"""Tests for Data.Data and Data.Generics."""
+
+import typing as T
+
+from prelude import Just, Nothing, nothing, Left, Right, Maybe, IO, unIO, show
+from prelude.Data.Data import (
+    Infix,
+    Prefix,
+    constrFields,
+    constrFixity,
+    constrIndex,
+    dataTypeConstrs,
+    dataTypeOf,
+    fromConstr,
+    fromConstrB,
+    glength,
+    gmapM,
+    gmapQ,
+    gmapQi,
+    gmapQr,
+    gmapT,
+    indexConstr,
+    isAlgType,
+    readConstr,
+    toConstr,
+)
+from prelude.Data.Generics import (
+    everything,
+    everythingBut,
+    everywhere,
+    everywhere_,
+    everywhereBut,
+    everywhereM,
+    extQ,
+    extT,
+    gcount,
+    gdepth,
+    geq,
+    gshow,
+    gsize,
+    listify,
+    mkM,
+    mkQ,
+    mkT,
+    something,
+    somewhere,
+    synthesize,
+)
+from prelude.Data.Tree import Node
+
+
+# The company from the "Scrap your boilerplate" paper:
+data Person(name: str, address: str)
+data Salary(amount: float)
+data Employee(person: Person, salary: Salary)
+
+
+union SubUnit:
+    data PersonUnit(employee: Employee)
+    data DeptUnit(dept: Dept)
+
+
+data Dept(name: str, manager: Employee, units: T.List[SubUnit])
+data Company(depts: T.List[Dept])
+
+
+ralf = Employee(Person("Ralf", "Amsterdam"), Salary(8000.0))
+joost = Employee(Person("Joost", "Amsterdam"), Salary(1000.0))
+marlow = Employee(Person("Marlow", "Cambridge"), Salary(2000.0))
+blair = Employee(Person("Blair", "London"), Salary(100000.0))
+company = Company([Dept("Research", ralf, [PersonUnit(joost), PersonUnit(marlow)]), Dept("Strategy", blair, [])])
+
+
+def double_salary(s: Salary) -> Salary = Salary(s.amount * 2)
+
+
+def salary_amount(s: Salary) -> float = s.amount
+
+
+def bill(s: Salary) -> float = s.amount
+
+
+def test_company() -> None:
+    doubled = everywhere(mkT(double_salary), company)
+    assert everything((+), mkQ(0.0, bill), company) == 111000
+    assert everything((+), mkQ(0.0, bill), doubled) == 222000
+    assert doubled.depts[0].units[1].employee == Employee(Person("Marlow", "Cambridge"), Salary(4000.0))
+    # what didn't change is shared, and types are kept
+    assert doubled.depts[0].manager.person is ralf.person
+    assert everywhere(mkT(ident), company) is company
+    # raising everyone's salary except the strategists'
+    in_strategy = mkQ(False, def (d: Dept) => d.name == "Strategy")
+    some = everywhereBut(in_strategy, mkT(double_salary), company)
+    assert everything((+), mkQ(0.0, bill), some) == 122000
+    names = listify((def (p: Person) -> bool => p.address == "Amsterdam"), company)
+    assert [p.name for p in names] == ["Ralf", "Joost"]
+
+
+def test_constructors() -> None:
+    assert show(toConstr(Just(1))) == "Just"
+    assert toConstr(Just(1)) == toConstr(Just("a")) != toConstr(nothing)
+    assert constrFields(toConstr(ralf)) == ["person", "salary"]
+    maybe = dataTypeOf(Just(1))
+    assert maybe.dataTypeName == "Maybe" and maybe == dataTypeOf(nothing)
+    assert sorted(map(show, dataTypeConstrs(maybe))) == ["Just", "Nothing"]
+    assert [constrIndex(indexConstr(maybe, n)) for n in (1, 2)] == [1, 2]
+    assert readConstr(maybe, "Nothing").x |> fromConstr == nothing  # type: ignore
+    assert readConstr(maybe, "Other") == nothing
+    assert fromConstrB(() => 3, toConstr(Just(1))) == Just(3)
+    assert [fromConstr(toConstr(x)) for x in (True, 5, "hi", None, [])] == [True, 5, "hi", None, []]
+    assert constrFixity(toConstr([1])) == Infix() and constrFixity(toConstr([])) == Prefix()
+    assert show(toConstr((1, 2, 3))) == "(,,)"
+    assert isAlgType(maybe) and not isAlgType(dataTypeOf(5))
+
+
+def test_children() -> None:
+    assert gmapQ(show, Just([1, 2])) == ["[1,2]"]
+    assert gmapQ(ident, (1, "a")) == [1, "a"]
+    assert gmapT(x => x + 1, [1, 2]) == [2, 3]
+    assert gmapT(x => x + 1, frozendict({"a": 1})) == frozendict({"a": 2})
+    assert gmapT(x => x + 1, 5) == 5 and gmapQ(ident, "abc") == []
+    assert gmapQi(1, show, (1, 2)) == "2"
+    assert gmapQr((x, acc) => [x] + acc, [], show, (1, 2)) == ["1", "2"]
+    assert glength(ralf) == 2
+    assert gmapM(x => Just(x + 1), (1, 2)) == Just((2, 3))
+    assert gmapM(_ => nothing, (1, 2)) == nothing
+
+
+def test_transformations() -> None:
+    inc = mkT(def (n: int) -> int => n + 1)
+    assert everywhere(inc, [Just(1), nothing, (2, "a", 3.0)]) == [Just(2), nothing, (3, "a", 3.0)]
+    # Bools aren't Ints
+    assert everywhere(inc, (True, 1)) == (True, 2)
+    # bottom up, a function sees what's already been transformed; top down, it's applied inside its result
+    unwrap = mkT(def (m: Maybe) => m.x if m `isinstance` Just and m.x `isinstance` (Just, Nothing) else m)
+    assert everywhere(unwrap, Just(Just(Just(1)))) == Just(1)
+    assert everywhere_(mkT(def (xs: list) => xs[:1]), [[1, 2], [3]]) == [[1]]
+    both = extT(inc, def (s: str) => s.upper())
+    assert everywhere(both, {"k": (1, "a")}) == {"k": (2, "A")}
+    seen: T.List[int] = []
+    visit = def (n: int) => IO(() => seen.append(n) ?? n * 10)  # NOQA (recording the order of effects)
+    assert unIO(everywhereM(mkM(visit), (1, [2, 3]))) == (10, [20, 30])
+    assert seen == [1, 2, 3]
+    halve = def (n: int) => Just(n // 2) if n % 2 == 0 else nothing
+    assert somewhere(mkQ(nothing, halve), [1, 2, (4, 5)]) == Just([1, 1, (2, 5)])
+    assert somewhere(mkQ(nothing, halve), [1, 3]) == nothing
+
+
+def test_queries() -> None:
+    tree = Node(1, [Node(2, []), Node(3, [Node(4, [])])])
+    assert listify((def (n: int) -> bool => n > 1), tree) == [2, 3, 4]
+    assert gsize(tree) == 12 and gsize("abc") == 1
+    assert gdepth([[1], 2]) == 3
+    assert gcount(mkQ(False, def (n: int) -> bool => n % 2 == 0), tree) == 2
+    first_even = mkQ(nothing, def (n: int) => Just(n) if n % 2 == 0 else nothing)
+    assert something(first_even, tree) == Just(2)
+    assert something(first_even, [1, 3]) == nothing
+    # stopping at tuples
+    outside = extQ(x => (0, False), def (n: int) => (n, False)) `extQ` (def (_: tuple) => (0, True))
+    assert everythingBut((+), outside, [1, (2, 3), [4]]) == 5
+    size = synthesize$(0, (+), (_, below) => below + 1)
+    assert size([1, [2]]) == 4
+    assert gshow(Just((1, nothing))) == "(Just ((,) (1) (Nothing)))"
+    assert geq(Left([1]), Left([1])) and not geq(Left(1), Right(1)) and not geq([1], [1, 2])

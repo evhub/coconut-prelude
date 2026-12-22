@@ -5,6 +5,7 @@ Data.Unique: unique, ordered identifiers.
 import threading as _threading
 
 from prelude.base.io import IO
+from prelude.base.masking import _masked
 
 
 _lock = _threading.Lock()
@@ -24,7 +25,7 @@ def _new() -> Unique:
 
 
 #: newUnique :: IO Unique
-newUnique: IO[Unique] = IO(_new)
+newUnique: IO[Unique] = IO(() => _masked(_new))
 
 
 def hashUnique(u: Unique) -> int =

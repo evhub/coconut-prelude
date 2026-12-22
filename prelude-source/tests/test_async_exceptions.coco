@@ -16,6 +16,7 @@ from prelude.Control.Concurrent import (
     waitThread,
 )
 from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.System.Timeout import timeout
 from prelude.Control.Exception import (
     ThreadKilled,
     AsyncException,
@@ -194,7 +195,6 @@ def test_catches_and_displayException() -> None:
 
 
 def test_timeout_stops_the_action() -> None:
-    from prelude.System.Timeout import timeout
     log: T.List[T.Any] = []
     start = time.monotonic()
     assert unIO(timeout(50_000, threadDelay(10**7) `seqM` _record(log, "not reached"))) == nothing
@@ -258,3 +258,38 @@ def test_mvar_additions() -> None:
     assert not unIO(isEmptyMVar(m))
     assert unIO(isEmptyMVar(unIO(newEmptyMVar)))
     assert unIO(tryReadMVar(unIO(newEmptyMVar))) == nothing
+
+
+class SlowFinalizer:
+    """Something that takes a while to finalize, in Python code."""
+
+    def __init__(self, seconds: float) -> None:
+        self.seconds = seconds  # NOQA (initialization)
+
+    def __del__(self) -> None:
+        deadline = time.monotonic() + self.seconds
+        while time.monotonic() < deadline:
+            time.sleep(0.001)
+
+
+def test_exceptions_that_arrive_in_a_finalizer_are_not_lost() -> None:
+    # Python ignores an exception that's raised in __del__, so the timeout has to be thrown again
+    start = time.monotonic()
+    slow = IO(() => SlowFinalizer(0.3) |> const(())) `seqM` threadDelay(10**7)
+    assert unIO(timeout(50_000, slow)) == nothing
+    assert time.monotonic() - start < 5
+
+
+def test_a_timeout_never_arrives_late() -> None:
+    # if the action finishes masked, after its time is up, then the exception is dropped with the timer
+    busy = IO(() => time.sleep(0.05))
+    assert unIO(mask_(timeout(10_000, busy) `seqM` IO.__pure__("done"))) == "done"
+    assert unIO(getMaskingState) == Unmasked()
+
+
+def test_an_exception_never_leaves_a_thread_masked() -> None:
+    # many timeouts at different points of masking and unmasking
+    churn = (n => IO(() => consume(unIO(mask_(IO.__pure__(0))) for _ in range(n))))
+    results = [unIO(timeout(100 + 37 * i, churn(10**5))) for i in range(100)]
+    assert results == [nothing] * 100
+    assert unIO(getMaskingState) == Unmasked()

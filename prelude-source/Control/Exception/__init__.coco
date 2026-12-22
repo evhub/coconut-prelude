@@ -23,18 +23,24 @@ waits raise BlockedIndefinitelyOnMVar or BlockedIndefinitelyOnSTM.
 """
 
 import typing as T
-import ctypes as _ctypes
 import inspect as _inspect
-import signal as _signal
-import sys as _sys
-import threading as _threading
-import weakref as _weakref
 
 from prelude.base.instances import defines, method
 from prelude.util import unalias
 from prelude.base.types import Either, Maybe, Unit, ErrorCall, NonTermination, FixIOException, Left, Right, Just, nothing  # NOQA (re-exported)
 from prelude.base.io import IO, asIO, unIO, \IOError, ioError, userError  # NOQA (re-exported)
 from prelude.base.classes import \fmap, bind, seqM, pure
+from prelude.base.masking import (
+    MaskingState,
+    Unmasked,
+    MaskedInterruptible,
+    MaskedUninterruptible,
+    _masking_state,
+    _stronger,
+    _with_mask,
+    _run_forked,
+    _throw_to,
+)  # NOQA (re-exported)
 from prelude.Data.Either import fromExpected
 
 
@@ -357,60 +363,11 @@ def onException[A](action: IO[A], handler: IO[T.Any]) -> IO[A]:
 # Asynchronous exceptions and masking:
 
 
-union MaskingState:
-    """
-    data MaskingState = Unmasked | MaskedInterruptible | MaskedUninterruptible
-    """
-    data Unmasked()
-    data MaskedInterruptible()
-    data MaskedUninterruptible()
-
-
-_mask_lock = _threading.Lock()
-#: each thread's masking state, by thread ident (absent means Unmasked)
-_mask_states: T.Dict[int, MaskingState] = {}
-#: the exceptions thrown to each masked thread, waiting for it to unmask
-_pending: T.Dict[int, T.List[BaseException]] = {}
-#: the forked threads that have finished their action, which throwTo leaves alone
-_finished: _weakref.WeakSet[_threading.Thread] = _weakref.WeakSet()
-
-
-def _swap_mask(state: MaskingState) -> MaskingState:
-    """Sets this thread's masking state and returns the old one; unmasking raises the first exception thrown to the thread while it was masked."""
-    me = _threading.get_ident()
-    with _mask_lock:
-        old = _mask_states.get(me, Unmasked())
-        _mask_states[me] = state  # NOQA (per-thread masking state)
-        thrown = _pending.pop(me, []) if state `isinstance` Unmasked else []  # NOQA (per-thread masking state)
-    if thrown:
-        raise thrown[0]
-    return old
-
-
-def _with_mask(state: MaskingState, action: T.Any) -> T.Any:
-    old = _swap_mask(state)
-    try:
-        return unIO(action)
-    finally:
-        _swap_mask(old)
-
-
-case def _stronger:
-    """The masking state that masking with state from old gives (masking never weakens a mask)."""
-    type(old: MaskingState, state: MaskingState) -> MaskingState
-    case(MaskedUninterruptible() as old, _) = old
-    case(_, state) = state
-
-
-def _masking(state: MaskingState, body: (IO -> IO) -> T.Any) -> IO:
-    def run() -> T.Any:
-        old = _swap_mask(_stronger(_mask_states.get(_threading.get_ident(), Unmasked()), state))
-        try:
-            return unIO(body(action => IO(() => _with_mask(old, action))))
-        finally:
-            _swap_mask(old)
-
-    return IO(run)
+def _masking(state: MaskingState, body: (IO -> IO) -> IO) -> T.Any =
+    old = _masking_state()
+    _with_mask(
+        _stronger(old, state), () => unIO(body(action => IO(() => _with_mask(old, () => unIO(action)))))
+    )
 
 
 def mask[A](body: (IO -> IO) -> IO[A]) -> IO[A] =
@@ -419,7 +376,7 @@ def mask[A](body: (IO -> IO) -> IO[A]) -> IO[A] =
     -- runs body with asynchronous exceptions deferred; body gets a restore
     --  function that runs an action with the masking state from outside
     """
-    _masking(MaskedInterruptible(), body)
+    IO(() => _masking(MaskedInterruptible(), body))
 
 
 def mask_[A](action: IO[A]) -> IO[A] =
@@ -434,7 +391,7 @@ def uninterruptibleMask[A](body: (IO -> IO) -> IO[A]) -> IO[A] =
     uninterruptibleMask :: ((forall a. IO a -> IO a) -> IO b) -> IO b
     -- like mask, but even waiting for an MVar can't be interrupted
     """
-    _masking(MaskedUninterruptible(), body)
+    IO(() => _masking(MaskedUninterruptible(), body))
 
 
 def uninterruptibleMask_[A](action: IO[A]) -> IO[A] =
@@ -445,97 +402,7 @@ def uninterruptibleMask_[A](action: IO[A]) -> IO[A] =
 
 
 #: getMaskingState :: IO MaskingState
-getMaskingState: IO[MaskingState] = IO(() => _mask_states.get(_threading.get_ident(), Unmasked()))
-
-
-def _interruptible_point() -> None:
-    """Raises the first exception thrown to this thread if it's masked interruptibly (an unmasked thread gets them at once anyway)."""
-    me = _threading.get_ident()
-    with _mask_lock:
-        thrown = _pending.pop(me, []) if _mask_states.get(me) `isinstance` MaskedInterruptible else []  # NOQA (per-thread masking state)
-    if thrown:
-        raise thrown[0]
-
-
-class _Wait:
-    """
-    A thread's current wait: whether what it's waiting for has happened, how
-    many times it has checked, and the state that every thread's wait was in
-    when it first looked as if none of them could end.
-    """
-    __slots__ = ("ready", "steps", "stuck")
-
-    def __init__(self, ready: () -> bool) -> None:
-        self.ready = ready  # NOQA (initialization)
-        self.steps = 0  # NOQA (counted by the waiting thread)
-        self.stuck: T.Dict[int, T.Tuple[_Wait, int]] = {}  # NOQA (kept by the waiting thread)
-
-
-#: what each blocked thread is waiting for, by thread ident
-_waits: T.Dict[int, _Wait] = {}
-
-
-def _handles_signals() -> bool =
-    """Whether the program has signal handlers, which could wake a thread at any time."""
-    any(
-        callable(handler) and handler is not _signal.default_int_handler
-        for handler in map(_signal.getsignal, _signal.valid_signals())
-    )
-
-
-def _deadlocked(wait: _Wait) -> bool:
-    """
-    Whether no thread can ever be woken: every Python thread (running code
-    outside the prelude counts as being able to wake the others) is in the
-    same wait as when this first looked, none of them has what it's waiting
-    for, and each has checked since then, so that no exception thrown to one
-    of them can still be on its way.
-    """
-    if len(_waits) < _threading.active_count():
-        return False
-    waits = {tid: _waits.get(tid) for tid in _sys._current_frames()}
-    if waits != {tid: w for tid, (w, _) in wait.stuck.items()}:
-        wait.stuck = {tid: (w, w.steps) for tid, w in waits.items() if w is not None}  # NOQA (starting over)
-        return False
-    return (
-        all(w.steps >= steps + 2 and not w.ready() for w, steps in wait.stuck.values())
-        and all(_waits.get(tid) is w for tid, w in waits.items())
-        and not _handles_signals()
-    )
-
-
-def _wait_until(step: () -> T.Any, ready: () -> bool, blocked: () -> BaseException) -> None:
-    """
-    Repeats step, which should wait for a moment, until ready(), as an
-    interruptible operation: as in GHC, exceptions thrown to the thread
-    arrive while it waits, even inside mask (but not uninterruptibleMask),
-    so a thread blocked on an MVar or in atomically can be killed. The steps
-    have to be short, since Python only delivers an asynchronous exception
-    between bytecodes. Raises blocked() if no thread can make it ready.
-    """
-    if ready():
-        return
-    me = _threading.get_ident()
-    outer = _waits.get(me)  # (a signal handler or finalizer can wait while its thread does)
-    wait = _Wait(ready)
-    _waits[me] = wait  # NOQA (each thread's current wait)
-    try:
-        while not ready():
-            _interruptible_point()
-            step()
-            wait.steps += 1  # NOQA (counting steps)
-            if _deadlocked(wait):
-                raise blocked()
-    finally:
-        if outer is None:
-            _waits.pop(me, None)  # NOQA (each thread's current wait)
-        else:
-            _waits[me] = outer  # NOQA (each thread's current wait)
-
-
-def _wait_on(cond: _threading.Condition, ready: () -> bool, blocked: () -> BaseException) -> None =
-    """_wait_until for something that's announced on cond, which the caller holds."""
-    _wait_until(() => cond.wait(0.05), ready, blocked)
+getMaskingState: IO[MaskingState] = IO(_masking_state)
 
 
 def interruptible[A](action: IO[A]) -> IO[A] =
@@ -543,11 +410,10 @@ def interruptible[A](action: IO[A]) -> IO[A] =
     interruptible :: IO a -> IO a
     -- runs action unmasked if the thread is masked interruptibly
     """
-    IO(
-        () => _with_mask(Unmasked(), action) if _mask_states.get(
-            _threading.get_ident()
-        ) `isinstance` MaskedInterruptible else unIO(action)
-    )
+    IO(() => (
+        _with_mask(Unmasked(), () => unIO(action)) if _masking_state() `isinstance` MaskedInterruptible
+        else unIO(action)
+    ))
 
 
 #: allowInterrupt :: IO ()
@@ -556,45 +422,15 @@ def interruptible[A](action: IO[A]) -> IO[A] =
 allowInterrupt: IO[Unit] = interruptible(IO.__pure__(()))
 
 
-def _async_raise(thread_ident: int, exc: BaseException) -> None:
-    """Raises exc in another thread (CPython raises an instance of the class it's given, so the class makes exc itself)."""
-    carrier = type(type(exc).__name__, (type(exc),), {"__new__": (def (cls, *args, **kwargs) => exc)})
-    _ctypes.pythonapi.PyThreadState_SetAsyncExc(_ctypes.c_ulong(thread_ident), _ctypes.py_object(carrier))
-
-
-def _throw_to(thread: _threading.Thread, exc: BaseException) -> None:
-    if thread is _threading.current_thread():
-        raise exc
-    with _mask_lock:
-        if thread in _finished or not thread.is_alive() or thread.ident is None:
-            pass
-        elif _mask_states.get(thread.ident, Unmasked()) `isinstance` Unmasked:
-            _async_raise(thread.ident, exc)
-        else:
-            _pending.setdefault(thread.ident, []).append(exc)  # NOQA (exceptions waiting for a masked thread)
-
-
 def _run_thread(state: MaskingState, action: T.Any) -> None:
     """
     Runs a forked thread's action with the given masking state (as in GHC,
-    being killed or blocked indefinitely ends it quietly). When the action is done, the thread is marked finished
-    without unmasking, so that an exception thrown to it while it was masked
-    is dropped (as GHC drops one thrown to a finished thread) instead of
-    escaping the thread; this also forgets the thread's masking state, since
-    a later thread can get the same ident.
+    being killed or blocked indefinitely ends it quietly).
     """
-    me = _threading.get_ident()
-    with _mask_lock:
-        _mask_states[me] = state  # NOQA (per-thread masking state)
     try:
-        unIO(action)
+        _run_forked(state, () => unIO(action))
     except (ThreadKilled, BlockedIndefinitelyOnMVar, BlockedIndefinitelyOnSTM):
         pass
-    finally:
-        with _mask_lock:
-            _finished.add(_threading.current_thread())  # NOQA (finished threads)
-            _mask_states.pop(me, None)  # NOQA (per-thread masking state)
-            _pending.pop(me, None)  # NOQA (exceptions waiting for a masked thread)
 
 
 def throwTo(thread: T.Any, exc: BaseException) -> IO[Unit] =

@@ -8,6 +8,7 @@ from prelude.base.types import Just, nothing
 from prelude.base.classes import \fmap, bind, seqM
 from prelude.base.io import IO
 from prelude.Control.Exception import SomeAsyncException, handleJust, bracket, uninterruptibleMask_, throwTo
+from prelude.base.masking import _withdraw
 
 
 class Timeout(SomeAsyncException):
@@ -37,7 +38,7 @@ case def timeout:
                 _ => IO(() => nothing),
                 bracket(
                     forkIOWithUnmask(unmask => unmask(threadDelay(n) `seqM` throwTo(me, ex))),
-                    tid => uninterruptibleMask_(killThread(tid)),
+                    tid => uninterruptibleMask_(IO(() => _withdraw(ex)) `seqM` killThread(tid)),
                     _ => fmap(Just, io),
                 ),
             )

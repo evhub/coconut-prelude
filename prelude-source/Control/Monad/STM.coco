@@ -24,7 +24,8 @@ from prelude.base.types import Unit
 from prelude.base.classes import Monadic, asTypeOf, seqM, bind
 from prelude.base.trampoline import Bind, drive
 from prelude.base.io import IO
-from prelude.Control.Exception import NestedAtomically, BlockedIndefinitelyOnSTM, _wait_on
+from prelude.Control.Exception import NestedAtomically, BlockedIndefinitelyOnSTM
+from prelude.base.masking import MaskingState, _masked, _masking_state, _wait_on, _with_mask
 
 
 class _Retry(Exception):
@@ -96,11 +97,11 @@ _commits = [0]
 _running = [False]
 
 
-def _run_transaction(stm: T.Any) -> (T.Any; _Log):
-    """Runs stm with an empty log; _lock must be held."""
+def _run_transaction(stm: T.Any, state: MaskingState) -> (T.Any; _Log):
+    """Runs stm with an empty log and the given masking state; _lock must be held."""
     _running[0] = True  # NOQA (to detect nested transactions)
     try:
-        return _run(stm, {})
+        return _with_mask(state, () => _run(stm, {}))
     finally:
         _running[0] = False  # NOQA (to detect nested transactions)
 
@@ -112,27 +113,28 @@ def _commit(log: _Log) -> None:
         _lock.notify_all()
 
 
-def _attempt(stm: T.Any) -> T.Any:
+def _attempt(stm: T.Any, state: MaskingState) -> T.Any:
     """
     Runs stm and commits it, or, if it retries, waits for another
     transaction to commit and starts over (a tail call, so it doesn't grow
-    the stack); _lock must be held.
+    the stack); _lock must be held, masked, though stm runs with the given
+    masking state, so that a transaction that takes forever can be killed.
     """
     seen = _commits[0]
-    outcome = safe_call(_run_transaction, stm)
+    outcome = safe_call(_run_transaction, stm, state)
     if outcome.error `isinstance` _Retry:
         _wait_on(_lock, () => _commits[0] != seen, BlockedIndefinitelyOnSTM)
-        return _attempt(stm)
+        return _attempt(stm, state)
     result, log = outcome.unwrap()  # raises any other error
     _commit(log)
     return result
 
 
-def _atomically(stm: T.Any) -> T.Any:
+def _atomically(stm: T.Any, state: MaskingState) -> T.Any:
     with _lock:
         if _running[0]:
             raise NestedAtomically()
-        return _attempt(stm)
+        return _attempt(stm, state)
 
 
 def atomically[A](stm: STM[A]) -> IO[A] =
@@ -142,7 +144,7 @@ def atomically[A](stm: STM[A]) -> IO[A] =
     --  retries, or raising BlockedIndefinitelyOnSTM if no thread is left
     --  that could change what it read
     """
-    IO(() => _atomically(stm))
+    IO(() => _masking_state() |> (state => _masked(() => _atomically(stm, state))))
 
 
 def _raise_retry(log: _Log) -> T.NoReturn:

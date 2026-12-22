@@ -7,6 +7,7 @@ import threading as _threading
 
 from prelude.base.types import Unit
 from prelude.base.io import IO
+from prelude.base.masking import _masked
 
 
 class IORef[A]:
@@ -14,7 +15,7 @@ class IORef[A]:
     data IORef a
     -- a mutable reference, only accessible through IO actions
     """
-    __slots__ = ("_value", "_lock")
+    __slots__ = ("_value", "_lock", "__weakref__")
 
     def __init__(self, value: A) -> None:
         self._value = value  # NOQA (IORef is mutable by design)
@@ -72,7 +73,7 @@ def atomicModifyIORef[A, B](ref: IORef[A], func: A -> (A; B)) -> IO[B] =
     """
     atomicModifyIORef :: IORef a -> (a -> (a, b)) -> IO b
     """
-    IO(() => _atomic_modify(ref, func))
+    IO(() => _masked(() => _atomic_modify(ref, func)))
 
 
 atomicModifyIORef_ = atomicModifyIORef

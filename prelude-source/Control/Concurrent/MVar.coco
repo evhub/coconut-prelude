@@ -9,7 +9,8 @@ import threading as _threading
 from prelude.base.types import Maybe, Unit, Just, nothing
 from prelude.base.io import IO
 from prelude.base.classes import bind, seqM, pure
-from prelude.Control.Exception import mask, mask_, onException, BlockedIndefinitelyOnMVar, _wait_on
+from prelude.Control.Exception import mask, mask_, onException, BlockedIndefinitelyOnMVar
+from prelude.base.masking import _masked, _wait_on
 
 
 class MVar[A]:
@@ -78,42 +79,42 @@ def takeMVar[A](mvar: MVar[A]) -> IO[A] =
     """
     takeMVar :: MVar a -> IO a
     """
-    IO(() => mvar._take())
+    IO(() => _masked(() => mvar._take()))
 
 
 def putMVar[A](mvar: MVar[A], x: A) -> IO[Unit] =
     """
     putMVar :: MVar a -> a -> IO ()
     """
-    IO(() => mvar._put(x))
+    IO(() => _masked(() => mvar._put(x)))
 
 
 def readMVar[A](mvar: MVar[A]) -> IO[A] =
     """
     readMVar :: MVar a -> IO a
     """
-    IO(() => mvar._read())
+    IO(() => _masked(() => mvar._read()))
 
 
 def tryTakeMVar[A](mvar: MVar[A]) -> IO[Maybe[A]] =
     """
     tryTakeMVar :: MVar a -> IO (Maybe a)
     """
-    IO(() => mvar._take(block=False))
+    IO(() => _masked(() => mvar._take(block=False)))
 
 
 def tryPutMVar[A](mvar: MVar[A], x: A) -> IO[bool] =
     """
     tryPutMVar :: MVar a -> a -> IO Bool
     """
-    IO(() => mvar._put(x, block=False))
+    IO(() => _masked(() => mvar._put(x, block=False)))
 
 
 def tryReadMVar[A](mvar: MVar[A]) -> IO[Maybe[A]] =
     """
     tryReadMVar :: MVar a -> IO (Maybe a)
     """
-    IO(() => mvar._read(block=False))
+    IO(() => _masked(() => mvar._read(block=False)))
 
 
 def isEmptyMVar(mvar: MVar[T.Any]) -> IO[bool] =

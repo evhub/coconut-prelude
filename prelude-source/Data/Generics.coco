@@ -1,0 +1,276 @@
+"""
+Data.Generics: generic traversals of whole structures (the syb package's
+"Scrap your boilerplate" combinators, built on Data.Data).
+
+A traversal applies a function at every level of a structure, and mkT, mkQ,
+and mkM turn a function on one type, which its parameter's annotation gives,
+into one that works at any type, by leaving the others alone:
+
+    raise_ = mkT(def (Salary(s)) -> Salary => Salary(s * 1.1))
+    everywhere(mkT(def (n: int) => n + 1), [Just(1), nothing]) == [Just(2), nothing]
+    everything((+), mkQ(0, def (n: int) => n), (1, [2, Just(3)])) == 6
+"""
+
+import typing as T
+import inspect as _inspect
+
+from prelude.base.classes import bind, pure
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Data import (
+    gmapT,
+    gmapQ,
+    gmapM,
+    gmapQl,
+    gmapQr,
+    gmapQi,
+    glength,
+    toConstr,
+    showConstr,
+    cast,
+    _children,
+)  # NOQA (re-exported)
+
+
+def _annotated_type(func: (...) -> T.Any) -> T.Any:
+    """The type that func's (first) parameter is annotated with, or T.Any."""
+    try:
+        params = tuple(_inspect.signature(func).parameters)
+        hints = T.get_type_hints(func)
+    except (TypeError, ValueError, NameError):
+        return T.Any
+    return hints.get(params[0], T.Any) if params else T.Any
+
+
+def _applies(func: (...) -> T.Any) -> T.Any -> bool =
+    """Whether a value has the type that func takes (a Bool isn't an Int, unlike in Python)."""
+    x => cast(tp, x) `isinstance` Just where:
+        tp = _annotated_type(func)
+
+
+# Extending functions to every type:
+
+
+def extT(default: T.Any -> T.Any, func: (...) -> T.Any) -> T.Any -> T.Any =
+    """
+    extT :: (Typeable a, Typeable b) => (a -> a) -> (b -> b) -> a -> a
+    -- func for the values of the type that it takes, and default for the rest
+    """
+    x => func(x) if applies(x) else default(x) where:
+        applies = _applies(func)
+
+
+def mkT(func: (...) -> T.Any) -> T.Any -> T.Any =
+    """
+    mkT :: (Typeable a, Typeable b) => (b -> b) -> a -> a
+    -- a transformation: func for values of the type that it takes, and the
+    --  identity for the rest
+    """
+    extT(ident, func)
+
+
+extQ = extT
+extM = extT
+
+
+def mkQ[R](default: R, func: (...) -> R) -> T.Any -> R =
+    """
+    mkQ :: (Typeable a, Typeable b) => r -> (b -> r) -> a -> r
+    -- a query: func for values of the type that it takes, and default for
+    --  the rest
+    """
+    extT(const(default), func)
+
+
+def mkM(func: (...) -> T.Any) -> T.Any -> T.Any =
+    """
+    mkM :: (Monad m, Typeable a, Typeable b) => (b -> m b) -> a -> m a
+    -- a monadic transformation: func for values of the type that it takes,
+    --  and pure for the rest
+    """
+    extT(pure, func)
+
+
+# Transformations:
+
+
+def everywhere(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    everywhere :: (forall a. Data a => a -> a) -> (forall a. Data a => a -> a)
+    -- applies func everywhere in x, from the bottom up
+    """
+    func(gmapT(everywhere$(func), x))
+
+
+def everywhere_(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    everywhere' :: (forall a. Data a => a -> a) -> (forall a. Data a => a -> a)
+    -- applies func everywhere in x, from the top down (including inside
+    --  what it returns)
+    """
+    gmapT(everywhere_$(func), func(x))
+
+
+def everywhereBut(stop: T.Any -> bool, func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    everywhereBut :: GenericQ Bool -> GenericT -> GenericT
+    -- everywhere, except at and inside anything for which stop is True
+    """
+    x if stop(x) else func(gmapT(everywhereBut$(stop, func), x))
+
+
+def everywhereM(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    everywhereM :: Monad m => GenericM m -> GenericM m
+    -- everywhere with effects, from the bottom up
+    """
+    gmapM(everywhereM$(func), x) `bind` func
+
+
+def somewhere(func: T.Any -> Maybe, x: T.Any) -> Maybe =
+    """
+    somewhere :: MonadPlus m => GenericM m -> GenericM m  -- at m = Maybe
+    -- applies func at the topmost places where it succeeds, and is Nothing
+    --  if there are none
+    """
+    _somewhere(func, x) |> (def ((changed, y)) => Just(y) if changed else nothing)
+
+
+def _somewhere(func: T.Any -> Maybe, x: T.Any) -> (bool; T.Any) =
+    """Whether func succeeded anywhere in x, and the result."""
+    (True, result.x) if (result := func(x)) `isinstance` Just else (any(changes), _refill(x, results)) where:
+        changes_and_results = [_somewhere(func, child) for child in _children(x)]
+        changes = [changed for changed, _ in changes_and_results]
+        results = [y for _, y in changes_and_results]
+
+
+def _refill(x: T.Any, children: T.List[T.Any]) -> T.Any =
+    """x with the given children."""
+    gmapT(_ => next(left), x) where:
+        left = iter(children)
+
+
+# Queries:
+
+
+def everything[R](op: (R, R) -> R, query: T.Any -> R, x: T.Any) -> R =
+    """
+    everything :: (r -> r -> r) -> GenericQ r -> GenericQ r
+    -- combines the results of query on x and on everything inside it, from
+    --  the top down and left to right
+    """
+    gmapQl(op, query(x), everything$(op, query), x)
+
+
+def everythingBut[R](op: (R, R) -> R, query: T.Any -> (R; bool), x: T.Any) -> R =
+    """
+    everythingBut :: (r -> r -> r) -> GenericQ (r, Bool) -> GenericQ r
+    -- everything, where query also says whether to stop there rather than
+    --  going further inside
+    """
+    result if stop else gmapQl(op, result, everythingBut$(op, query), x) where:
+        result, stop = query(x)
+
+
+def listify(pred: (...) -> bool, x: T.Any) -> T.List[T.Any] =
+    """
+    listify :: Typeable r => (r -> Bool) -> GenericQ [r]
+    -- everything in x of the type that pred takes for which it's True
+    """
+    everything((+), extT(_ => [], y => [y] if applies(y) and pred(y) else []), x) where:
+        applies = _applies(pred)
+
+
+def something(query: T.Any -> Maybe, x: T.Any) -> Maybe =
+    """
+    something :: GenericQ (Maybe u) -> GenericQ (Maybe u)
+    -- the first Just that query gives, from the top down and left to right
+    """
+    query(x) |> (r => r if r `isinstance` Just else _first(query, _children(x)))
+
+
+def _first(query: T.Any -> Maybe, xs: T.Any$[]) -> Maybe =
+    next((r for r in (something(query, child) for child in xs) if r `isinstance` Just), nothing)
+
+
+def synthesize[S, R](init: S, op: (R, S) -> S, func: (T.Any, S) -> R, x: T.Any) -> R =
+    """
+    synthesize :: s -> (t -> s -> s) -> GenericQ (s -> t) -> GenericQ t
+    -- computes a value for each node from those of its children, combined
+    --  with op
+    """
+    func(x, gmapQr(op, init, synthesize$(init, op, func), x))
+
+
+def gsize(x: T.Any) -> int =
+    """
+    gsize :: Data a => a -> Int
+    -- the number of nodes in x
+    """
+    1 + sum(gmapQ(gsize, x))
+
+
+def gdepth(x: T.Any) -> int =
+    """
+    gdepth :: GenericQ Int
+    """
+    1 + max(gmapQ(gdepth, x), default=0)
+
+
+def gcount(pred: T.Any -> bool, x: T.Any) -> int =
+    """
+    gcount :: GenericQ Bool -> GenericQ Int
+    -- how many nodes in x satisfy pred
+    """
+    everything((+), pred ..> int, x)
+
+
+def gshow(x: T.Any) -> str =
+    """
+    gshow :: Data a => a -> String
+    -- x's constructors in prefix form, all parenthesized
+    """
+    "(" + " ".join([showConstr(toConstr(x))] + gmapQ(gshow, x)) + ")"
+
+
+def geq(x: T.Any, y: T.Any) -> bool =
+    """
+    geq :: Data a => a -> a -> Bool
+    -- generic equality: the same constructors all the way down
+    """
+    toConstr(x) == toConstr(y) and glength(x) == glength(y) and all(
+        geq(a, b) for a, b in zip(gmapQ(ident, x), gmapQ(ident, y))
+    )
+
+
+__all__ = [
+    "extT",
+    "extQ",
+    "extM",
+    "mkT",
+    "mkQ",
+    "mkM",
+    "everywhere",
+    "everywhere_",
+    "everywhereBut",
+    "everywhereM",
+    "somewhere",
+    "everything",
+    "everythingBut",
+    "listify",
+    "something",
+    "synthesize",
+    "gsize",
+    "gdepth",
+    "gcount",
+    "gshow",
+    "geq",
+    "gmapT",
+    "gmapQ",
+    "gmapM",
+    "gmapQl",
+    "gmapQr",
+    "gmapQi",
+    "glength",
+    "toConstr",
+    "showConstr",
+]
