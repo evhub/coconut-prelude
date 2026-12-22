@@ -1,0 +1,28 @@
+"""
+Control.Lens.Empty: a prism for being empty.
+"""
+
+import typing as T
+from collections.abc import Sized as _Sized
+
+from prelude.base.classes import mempty, asTypeOf
+from prelude.base.types import Just, nothing, Nothing
+from prelude.Control.Lens.Prism import prism_
+from prelude.Control.Lens.Type import Prism
+
+
+case def _is_empty:
+    type(s: T.Any) -> bool
+    case(Just(_)) = False
+    case(Nothing()) = True
+    case(s `isinstance` _Sized) = len(s) == 0
+    case(s) = s == mempty `asTypeOf` s
+
+
+#: _Empty :: AsEmpty a => Prism' a ()
+#: -- matches Nothing, [], {}, "", and other empty things
+#: --  (has(_Empty, xs)); review(_Empty, ()) is mempty
+_Empty: Prism = prism_(const(mempty), s => Just(()) if _is_empty(s) else nothing)
+
+
+__all__ = ["_Empty"]

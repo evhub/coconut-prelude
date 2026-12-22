@@ -1,0 +1,29 @@
+"""
+Control.Lens.Each: every element of a container of one type of thing.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2
+from prelude.base.instances import defines, method
+from prelude.Control.Lens.Internal import plain
+from prelude.Control.Lens.Traversal import traversed
+
+
+case def _each_of:
+    type(k: T.Any -> T.Any, s: T.Any) -> T.Any
+    case(k, s if s `defines` "__each__") = method(s, "__each__")(k)
+    case(k, s `isinstance` complex) = liftA2(complex, k(s.real), k(s.imag))
+    case(k, s) = traversed(k)(s)
+
+
+def each(k: T.Any) -> T.Any =
+    """
+    each :: Each s t a b => Traversal s t a b
+    -- every element of a tuple, list, str, bytes, mapping, Maybe, Complex, ...
+    --  (a type can define its own with __each__(self, k))
+    """
+    plain(_each_of, k)
+
+
+__all__ = ["each"]

@@ -1,0 +1,1030 @@
+"""
+Control.Lens.Operators: the operators for optics.
+
+Custom operators bind more loosely than .. but more tightly than |>, so
+s |> l .~ x reads like Haskell's s & l .~ x. For each operator that updates
+a focus, such as +~, there's also:
+
+    s |> l <+~ x       (new value of the focus, new s)
+    s |> l <<+~ x      (old value of the focus, new s)
+    l +~= x            does the same to the state of a State monad
+
+(The last is += in Haskell, which Python already uses. (&) is |>, (<&>) is
+in Data.Functor, (#) is review, and (.>) is just ..)
+
+Custom operators all have the same precedence, so <. and <.> need
+parentheses: s ^@.. (itraversed <.> itraversed).
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, bind
+from prelude.base.types import Maybe, Just
+from prelude.Data.Maybe import fromJust
+from prelude.Control.Lens.Cons import cons, snoc
+from prelude.Control.Lens.Fold import toListOf, itoListOf, preview, ipreview
+from prelude.Control.Lens.Getter import view, iview
+from prelude.Control.Lens.Indexed import icompose, indexBy
+from prelude.Control.Lens.Lens import overNew, overOld, modifyingWith
+from prelude.Control.Lens.Setter import over, iover, assign, modifying, imodifying, \set, iset
+from prelude.Control.Lens.Traversal import traverseOf, itraverseOf
+from prelude.Control.Lens.Type import (
+    Optic,
+    Getter,
+    Fold,
+    Setter,
+    Lens,
+    Traversal,
+    IndexedGetter,
+    IndexedFold,
+    IndexedSetter,
+    IndexedTraversal,
+)
+from prelude.Control.Monad.State import execState
+
+
+operator ^.
+operator ^..
+operator ^?
+operator ^?!
+operator ^@.
+operator ^@..
+operator ^@?
+operator ^@?!
+operator <.
+operator <.>
+operator %%~
+operator %%@~
+operator %@~
+operator .@~
+operator %@~=
+operator &~
+operator <~
+operator %~
+operator <%~
+operator <<%~
+operator %~=
+operator <%~=
+operator <<%~=
+operator .~
+operator <.~
+operator <<.~
+operator .~=
+operator <.~=
+operator <<.~=
+operator ?~
+operator <?~
+operator <<?~
+operator ?~=
+operator <?~=
+operator <<?~=
+operator +~
+operator <+~
+operator <<+~
+operator +~=
+operator <+~=
+operator <<+~=
+operator -~
+operator <-~
+operator <<-~
+operator -~=
+operator <-~=
+operator <<-~=
+operator *~
+operator <*~
+operator <<*~
+operator *~=
+operator <*~=
+operator <<*~=
+operator //~
+operator <//~
+operator <<//~
+operator //~=
+operator <//~=
+operator <<//~=
+operator ^~
+operator <^~
+operator <<^~
+operator ^~=
+operator <^~=
+operator <<^~=
+operator ^^~
+operator <^^~
+operator <<^^~
+operator ^^~=
+operator <^^~=
+operator <<^^~=
+operator **~
+operator <**~
+operator <<**~
+operator **~=
+operator <**~=
+operator <<**~=
+operator ||~
+operator <||~
+operator <<||~
+operator ||~=
+operator <||~=
+operator <<||~=
+operator &&~
+operator <&&~
+operator <<&&~
+operator &&~=
+operator <&&~=
+operator <<&&~=
+operator <>~
+operator <<>~
+operator <<<>~
+operator <>~=
+operator <<>~=
+operator <<<>~=
+operator <|~
+operator <<|~
+operator <<<|~
+operator <|~=
+operator <<|~=
+operator <<<|~=
+operator |>~
+operator <|>~
+operator <<|>~
+operator |>~=
+operator <|>~=
+operator <<|>~=
+
+
+def (s: T.Any) ^. (l: Getter) -> T.Any =
+    """
+    (^.) :: s -> Getter s a -> a
+    """
+    view(l, s)
+
+
+def (s: T.Any) ^.. (l: Fold) -> T.List[T.Any] =
+    """
+    (^..) :: s -> Fold s a -> [a]
+    """
+    toListOf(l, s)
+
+
+def (s: T.Any) ^? (l: Fold) -> Maybe[T.Any] =
+    """
+    (^?) :: s -> Fold s a -> Maybe a
+    """
+    preview(l, s)
+
+
+def (s: T.Any) ^?! (l: Fold) -> T.Any =
+    """
+    (^?!) :: s -> Fold s a -> a
+    -- the first focus, which has to exist
+    """
+    fromJust(preview(l, s))
+
+
+def (s: T.Any) ^@. (l: IndexedGetter) -> (T.Any; T.Any) =
+    """
+    (^@.) :: s -> IndexedGetter i s a -> (i, a)
+    """
+    iview(l, s)
+
+
+def (s: T.Any) ^@.. (l: IndexedFold) -> T.List[(T.Any; T.Any)] =
+    """
+    (^@..) :: s -> IndexedFold i s a -> [(i, a)]
+    """
+    itoListOf(l, s)
+
+
+def (s: T.Any) ^@? (l: IndexedFold) -> Maybe[(T.Any; T.Any)] =
+    """
+    (^@?) :: s -> IndexedFold i s a -> Maybe (i, a)
+    """
+    ipreview(l, s)
+
+
+def (s: T.Any) ^@?! (l: IndexedFold) -> (T.Any; T.Any) =
+    """
+    (^@?!) :: s -> IndexedFold i s a -> (i, a)
+    """
+    fromJust(ipreview(l, s))
+
+
+def (l: Optic) <. (r: Optic) -> Optic =
+    """
+    (<.) :: IndexedTraversal i s t a b -> Traversal a b c d -> IndexedTraversal i s t c d
+    -- l .. r with l's indices
+    """
+    indexBy(l, r)
+
+
+def (l: Optic) <.> (r: Optic) -> Optic =
+    """
+    (<.>) :: IndexedTraversal i s t a b -> IndexedTraversal j a b c d -> IndexedTraversal (i, j) s t c d
+    -- l .. r with pairs of both indices
+    """
+    icompose((i, j) => (i, j), l, r)
+
+
+def (l: Traversal) %%~ (func: T.Any -> T.Any) -> T.Any -> T.Any =
+    """
+    (%%~) :: Traversal s t a b -> (a -> f b) -> s -> f t
+    """
+    traverseOf$(l, func)
+
+
+def (l: IndexedTraversal) %%@~ (func: (T.Any, T.Any) -> T.Any) -> T.Any -> T.Any =
+    """
+    (%%@~) :: IndexedTraversal i s t a b -> (i -> a -> f b) -> s -> f t
+    """
+    itraverseOf$(l, func)
+
+
+def (l: IndexedSetter) %@~ (func: (T.Any, T.Any) -> T.Any) -> T.Any -> T.Any =
+    """
+    (%@~) :: IndexedSetter i s t a b -> (i -> a -> b) -> s -> t
+    """
+    iover$(l, func)
+
+
+def (l: IndexedSetter) .@~ (func: T.Any -> T.Any) -> T.Any -> T.Any =
+    """
+    (.@~) :: IndexedSetter i s t a b -> (i -> b) -> s -> t
+    """
+    iset$(l, func)
+
+
+def (l: IndexedSetter) %@~= (func: (T.Any, T.Any) -> T.Any) -> T.Any =
+    """
+    (%@~=) :: MonadState s m => IndexedSetter i s s a b -> (i -> a -> b) -> m ()
+    """
+    imodifying(l, func)
+
+
+def (s: T.Any) &~ (m: T.Any) -> T.Any =
+    """
+    (&~) :: s -> State s a -> s
+    -- updates s with State operators: s &~ (_1 .~= 5)
+    """
+    execState(m, s)
+
+
+def (l: Setter) <~ (m: T.Any) -> T.Any =
+    """
+    (<~) :: MonadState s m => Setter s s a b -> m b -> m ()
+    -- sets part of the state to the result of an action
+    """
+    m `bind` assign$(l)
+
+
+def (l: Setter) %~ (func: T.Any -> T.Any) -> T.Any -> T.Any =
+    """
+    (%~) :: Setter s t a b -> (a -> b) -> s -> t
+    -- applies a function to each focus
+    """
+    over$(l, func)
+
+
+def (l: Lens) <%~ (func: T.Any -> T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<%~) :: Lens s t a b -> (a -> b) -> s -> (b, t)
+    """
+    overNew$(l, func)
+
+
+def (l: Lens) <<%~ (func: T.Any -> T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<%~) :: Lens s t a b -> (a -> b) -> s -> (a, t)
+    """
+    overOld$(l, func)
+
+
+def (l: Setter) %~= (func: T.Any -> T.Any) -> T.Any =
+    """
+    (%~=) :: MonadState s m => Setter s s a b -> (a -> b) -> m ()
+    """
+    modifying(l, func)
+
+
+def (l: Lens) <%~= (func: T.Any -> T.Any) -> T.Any =
+    """
+    (<%~=) :: MonadState s m => Lens s s a b -> (a -> b) -> m b
+    """
+    modifyingWith(l, func ..> (y => (y, y)))
+
+
+def (l: Lens) <<%~= (func: T.Any -> T.Any) -> T.Any =
+    """
+    (<<%~=) :: MonadState s m => Lens s s a b -> (a -> b) -> m a
+    """
+    modifyingWith(l, y => (y, func(y)))
+
+
+def (l: Setter) .~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (.~) :: Setter s t a b -> b -> s -> t
+    -- sets each focus
+    """
+    set$(l, x)
+
+
+def (l: Lens) <.~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<.~) :: Lens s t a b -> b -> s -> (b, t)
+    """
+    overNew$(l, const(x))
+
+
+def (l: Lens) <<.~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<.~) :: Lens s t a b -> b -> s -> (a, t)
+    """
+    overOld$(l, const(x))
+
+
+def (l: Setter) .~= (x: T.Any) -> T.Any =
+    """
+    (.~=) :: MonadState s m => Setter s s a b -> b -> m ()
+    """
+    assign(l, x)
+
+
+def (l: Lens) <.~= (x: T.Any) -> T.Any =
+    """
+    (<.~=) :: MonadState s m => Lens s s a b -> b -> m b
+    """
+    modifyingWith(l, const(x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<.~= (x: T.Any) -> T.Any =
+    """
+    (<<.~=) :: MonadState s m => Lens s s a b -> b -> m a
+    """
+    modifyingWith(l, y => (y, const(x)(y)))
+
+
+def (l: Setter) ?~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (?~) :: Setter s t a b -> b -> s -> t
+    -- sets each focus to Just(x)
+    """
+    over$(l, const(Just(x)))
+
+
+def (l: Lens) <?~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<?~) :: Lens s t a b -> b -> s -> (b, t)
+    """
+    overNew$(l, const(Just(x)))
+
+
+def (l: Lens) <<?~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<?~) :: Lens s t a b -> b -> s -> (a, t)
+    """
+    overOld$(l, const(Just(x)))
+
+
+def (l: Setter) ?~= (x: T.Any) -> T.Any =
+    """
+    (?~=) :: MonadState s m => Setter s s a b -> b -> m ()
+    """
+    modifying(l, const(Just(x)))
+
+
+def (l: Lens) <?~= (x: T.Any) -> T.Any =
+    """
+    (<?~=) :: MonadState s m => Lens s s a b -> b -> m b
+    """
+    modifyingWith(l, const(Just(x)) ..> (y => (y, y)))
+
+
+def (l: Lens) <<?~= (x: T.Any) -> T.Any =
+    """
+    (<<?~=) :: MonadState s m => Lens s s a b -> b -> m a
+    """
+    modifyingWith(l, y => (y, const(Just(x))(y)))
+
+
+def (l: Setter) +~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (+~) :: Setter s t a b -> a -> s -> t
+    -- adds x to each focus
+    """
+    over$(l, (.+x))
+
+
+def (l: Lens) <+~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<+~) :: Lens s t a b -> a -> s -> (b, t)
+    """
+    overNew$(l, (.+x))
+
+
+def (l: Lens) <<+~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<+~) :: Lens s t a b -> a -> s -> (a, t)
+    """
+    overOld$(l, (.+x))
+
+
+def (l: Setter) +~= (x: T.Any) -> T.Any =
+    """
+    (+~=) :: MonadState s m => Setter s s a b -> a -> m ()
+    """
+    modifying(l, (.+x))
+
+
+def (l: Lens) <+~= (x: T.Any) -> T.Any =
+    """
+    (<+~=) :: MonadState s m => Lens s s a b -> a -> m b
+    """
+    modifyingWith(l, (.+x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<+~= (x: T.Any) -> T.Any =
+    """
+    (<<+~=) :: MonadState s m => Lens s s a b -> a -> m a
+    """
+    modifyingWith(l, y => (y, (.+x)(y)))
+
+
+def (l: Setter) -~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (-~) :: Setter s t a b -> a -> s -> t
+    -- subtracts x from each focus
+    """
+    over$(l, (.-x))
+
+
+def (l: Lens) <-~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<-~) :: Lens s t a b -> a -> s -> (b, t)
+    """
+    overNew$(l, (.-x))
+
+
+def (l: Lens) <<-~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<-~) :: Lens s t a b -> a -> s -> (a, t)
+    """
+    overOld$(l, (.-x))
+
+
+def (l: Setter) -~= (x: T.Any) -> T.Any =
+    """
+    (-~=) :: MonadState s m => Setter s s a b -> a -> m ()
+    """
+    modifying(l, (.-x))
+
+
+def (l: Lens) <-~= (x: T.Any) -> T.Any =
+    """
+    (<-~=) :: MonadState s m => Lens s s a b -> a -> m b
+    """
+    modifyingWith(l, (.-x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<-~= (x: T.Any) -> T.Any =
+    """
+    (<<-~=) :: MonadState s m => Lens s s a b -> a -> m a
+    """
+    modifyingWith(l, y => (y, (.-x)(y)))
+
+
+def (l: Setter) *~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (*~) :: Setter s t a b -> a -> s -> t
+    -- multiplies each focus by x
+    """
+    over$(l, (.*x))
+
+
+def (l: Lens) <*~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<*~) :: Lens s t a b -> a -> s -> (b, t)
+    """
+    overNew$(l, (.*x))
+
+
+def (l: Lens) <<*~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<*~) :: Lens s t a b -> a -> s -> (a, t)
+    """
+    overOld$(l, (.*x))
+
+
+def (l: Setter) *~= (x: T.Any) -> T.Any =
+    """
+    (*~=) :: MonadState s m => Setter s s a b -> a -> m ()
+    """
+    modifying(l, (.*x))
+
+
+def (l: Lens) <*~= (x: T.Any) -> T.Any =
+    """
+    (<*~=) :: MonadState s m => Lens s s a b -> a -> m b
+    """
+    modifyingWith(l, (.*x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<*~= (x: T.Any) -> T.Any =
+    """
+    (<<*~=) :: MonadState s m => Lens s s a b -> a -> m a
+    """
+    modifyingWith(l, y => (y, (.*x)(y)))
+
+
+def (l: Setter) //~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (//~) :: Setter s t a b -> a -> s -> t
+    -- divides each focus by x (with /, not //)
+    """
+    over$(l, (./x))
+
+
+def (l: Lens) <//~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<//~) :: Lens s t a b -> a -> s -> (b, t)
+    """
+    overNew$(l, (./x))
+
+
+def (l: Lens) <<//~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<//~) :: Lens s t a b -> a -> s -> (a, t)
+    """
+    overOld$(l, (./x))
+
+
+def (l: Setter) //~= (x: T.Any) -> T.Any =
+    """
+    (//~=) :: MonadState s m => Setter s s a b -> a -> m ()
+    """
+    modifying(l, (./x))
+
+
+def (l: Lens) <//~= (x: T.Any) -> T.Any =
+    """
+    (<//~=) :: MonadState s m => Lens s s a b -> a -> m b
+    """
+    modifyingWith(l, (./x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<//~= (x: T.Any) -> T.Any =
+    """
+    (<<//~=) :: MonadState s m => Lens s s a b -> a -> m a
+    """
+    modifyingWith(l, y => (y, (./x)(y)))
+
+
+def (l: Setter) ^~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (^~) :: Setter s t a b -> e -> s -> t
+    -- raises each focus to the power x
+    """
+    over$(l, (.**x))
+
+
+def (l: Lens) <^~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<^~) :: Lens s t a b -> e -> s -> (b, t)
+    """
+    overNew$(l, (.**x))
+
+
+def (l: Lens) <<^~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<^~) :: Lens s t a b -> e -> s -> (a, t)
+    """
+    overOld$(l, (.**x))
+
+
+def (l: Setter) ^~= (x: T.Any) -> T.Any =
+    """
+    (^~=) :: MonadState s m => Setter s s a b -> e -> m ()
+    """
+    modifying(l, (.**x))
+
+
+def (l: Lens) <^~= (x: T.Any) -> T.Any =
+    """
+    (<^~=) :: MonadState s m => Lens s s a b -> e -> m b
+    """
+    modifyingWith(l, (.**x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<^~= (x: T.Any) -> T.Any =
+    """
+    (<<^~=) :: MonadState s m => Lens s s a b -> e -> m a
+    """
+    modifyingWith(l, y => (y, (.**x)(y)))
+
+
+def (l: Setter) ^^~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (^^~) :: Setter s t a b -> e -> s -> t
+    """
+    over$(l, (.**x))
+
+
+def (l: Lens) <^^~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<^^~) :: Lens s t a b -> e -> s -> (b, t)
+    """
+    overNew$(l, (.**x))
+
+
+def (l: Lens) <<^^~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<^^~) :: Lens s t a b -> e -> s -> (a, t)
+    """
+    overOld$(l, (.**x))
+
+
+def (l: Setter) ^^~= (x: T.Any) -> T.Any =
+    """
+    (^^~=) :: MonadState s m => Setter s s a b -> e -> m ()
+    """
+    modifying(l, (.**x))
+
+
+def (l: Lens) <^^~= (x: T.Any) -> T.Any =
+    """
+    (<^^~=) :: MonadState s m => Lens s s a b -> e -> m b
+    """
+    modifyingWith(l, (.**x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<^^~= (x: T.Any) -> T.Any =
+    """
+    (<<^^~=) :: MonadState s m => Lens s s a b -> e -> m a
+    """
+    modifyingWith(l, y => (y, (.**x)(y)))
+
+
+def (l: Setter) **~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (**~) :: Setter s t a b -> a -> s -> t
+    """
+    over$(l, (.**x))
+
+
+def (l: Lens) <**~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<**~) :: Lens s t a b -> a -> s -> (b, t)
+    """
+    overNew$(l, (.**x))
+
+
+def (l: Lens) <<**~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<**~) :: Lens s t a b -> a -> s -> (a, t)
+    """
+    overOld$(l, (.**x))
+
+
+def (l: Setter) **~= (x: T.Any) -> T.Any =
+    """
+    (**~=) :: MonadState s m => Setter s s a b -> a -> m ()
+    """
+    modifying(l, (.**x))
+
+
+def (l: Lens) <**~= (x: T.Any) -> T.Any =
+    """
+    (<**~=) :: MonadState s m => Lens s s a b -> a -> m b
+    """
+    modifyingWith(l, (.**x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<**~= (x: T.Any) -> T.Any =
+    """
+    (<<**~=) :: MonadState s m => Lens s s a b -> a -> m a
+    """
+    modifyingWith(l, y => (y, (.**x)(y)))
+
+
+def (l: Setter) ||~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (||~) :: Setter s t a b -> Bool -> s -> t
+    -- each focus or x
+    """
+    over$(l, (y => y or x))
+
+
+def (l: Lens) <||~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<||~) :: Lens s t a b -> Bool -> s -> (b, t)
+    """
+    overNew$(l, (y => y or x))
+
+
+def (l: Lens) <<||~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<||~) :: Lens s t a b -> Bool -> s -> (a, t)
+    """
+    overOld$(l, (y => y or x))
+
+
+def (l: Setter) ||~= (x: T.Any) -> T.Any =
+    """
+    (||~=) :: MonadState s m => Setter s s a b -> Bool -> m ()
+    """
+    modifying(l, (y => y or x))
+
+
+def (l: Lens) <||~= (x: T.Any) -> T.Any =
+    """
+    (<||~=) :: MonadState s m => Lens s s a b -> Bool -> m b
+    """
+    modifyingWith(l, (y => y or x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<||~= (x: T.Any) -> T.Any =
+    """
+    (<<||~=) :: MonadState s m => Lens s s a b -> Bool -> m a
+    """
+    modifyingWith(l, y => (y, (y => y or x)(y)))
+
+
+def (l: Setter) &&~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (&&~) :: Setter s t a b -> Bool -> s -> t
+    -- each focus and x
+    """
+    over$(l, (y => y and x))
+
+
+def (l: Lens) <&&~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<&&~) :: Lens s t a b -> Bool -> s -> (b, t)
+    """
+    overNew$(l, (y => y and x))
+
+
+def (l: Lens) <<&&~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<&&~) :: Lens s t a b -> Bool -> s -> (a, t)
+    """
+    overOld$(l, (y => y and x))
+
+
+def (l: Setter) &&~= (x: T.Any) -> T.Any =
+    """
+    (&&~=) :: MonadState s m => Setter s s a b -> Bool -> m ()
+    """
+    modifying(l, (y => y and x))
+
+
+def (l: Lens) <&&~= (x: T.Any) -> T.Any =
+    """
+    (<&&~=) :: MonadState s m => Lens s s a b -> Bool -> m b
+    """
+    modifyingWith(l, (y => y and x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<&&~= (x: T.Any) -> T.Any =
+    """
+    (<<&&~=) :: MonadState s m => Lens s s a b -> Bool -> m a
+    """
+    modifyingWith(l, y => (y, (y => y and x)(y)))
+
+
+def (l: Setter) <>~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (<>~) :: Setter s t a b -> a -> s -> t
+    -- appends x to each focus
+    """
+    over$(l, mappend$(?, x))
+
+
+def (l: Lens) <<>~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<>~) :: Lens s t a b -> a -> s -> (b, t)
+    """
+    overNew$(l, mappend$(?, x))
+
+
+def (l: Lens) <<<>~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<<>~) :: Lens s t a b -> a -> s -> (a, t)
+    """
+    overOld$(l, mappend$(?, x))
+
+
+def (l: Setter) <>~= (x: T.Any) -> T.Any =
+    """
+    (<>~=) :: MonadState s m => Setter s s a b -> a -> m ()
+    """
+    modifying(l, mappend$(?, x))
+
+
+def (l: Lens) <<>~= (x: T.Any) -> T.Any =
+    """
+    (<<>~=) :: MonadState s m => Lens s s a b -> a -> m b
+    """
+    modifyingWith(l, mappend$(?, x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<<>~= (x: T.Any) -> T.Any =
+    """
+    (<<<>~=) :: MonadState s m => Lens s s a b -> a -> m a
+    """
+    modifyingWith(l, y => (y, mappend$(?, x)(y)))
+
+
+def (l: Setter) <|~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (<|~) :: Setter s t a b -> a -> s -> t
+    -- adds x to the start of each focus
+    """
+    over$(l, cons$(x))
+
+
+def (l: Lens) <<|~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<|~) :: Lens s t a b -> a -> s -> (b, t)
+    """
+    overNew$(l, cons$(x))
+
+
+def (l: Lens) <<<|~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<<|~) :: Lens s t a b -> a -> s -> (a, t)
+    """
+    overOld$(l, cons$(x))
+
+
+def (l: Setter) <|~= (x: T.Any) -> T.Any =
+    """
+    (<|~=) :: MonadState s m => Setter s s a b -> a -> m ()
+    """
+    modifying(l, cons$(x))
+
+
+def (l: Lens) <<|~= (x: T.Any) -> T.Any =
+    """
+    (<<|~=) :: MonadState s m => Lens s s a b -> a -> m b
+    """
+    modifyingWith(l, cons$(x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<<|~= (x: T.Any) -> T.Any =
+    """
+    (<<<|~=) :: MonadState s m => Lens s s a b -> a -> m a
+    """
+    modifyingWith(l, y => (y, cons$(x)(y)))
+
+
+def (l: Setter) |>~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (|>~) :: Setter s t a b -> a -> s -> t
+    -- adds x to the end of each focus
+    """
+    over$(l, snoc$(?, x))
+
+
+def (l: Lens) <|>~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<|>~) :: Lens s t a b -> a -> s -> (b, t)
+    """
+    overNew$(l, snoc$(?, x))
+
+
+def (l: Lens) <<|>~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
+    """
+    (<<|>~) :: Lens s t a b -> a -> s -> (a, t)
+    """
+    overOld$(l, snoc$(?, x))
+
+
+def (l: Setter) |>~= (x: T.Any) -> T.Any =
+    """
+    (|>~=) :: MonadState s m => Setter s s a b -> a -> m ()
+    """
+    modifying(l, snoc$(?, x))
+
+
+def (l: Lens) <|>~= (x: T.Any) -> T.Any =
+    """
+    (<|>~=) :: MonadState s m => Lens s s a b -> a -> m b
+    """
+    modifyingWith(l, snoc$(?, x) ..> (y => (y, y)))
+
+
+def (l: Lens) <<|>~= (x: T.Any) -> T.Any =
+    """
+    (<<|>~=) :: MonadState s m => Lens s s a b -> a -> m a
+    """
+    modifyingWith(l, y => (y, snoc$(?, x)(y)))
+
+
+__all__ = [
+    (^.).__name__,
+    (^..).__name__,
+    (^?).__name__,
+    (^?!).__name__,
+    (^@.).__name__,
+    (^@..).__name__,
+    (^@?).__name__,
+    (^@?!).__name__,
+    (<.).__name__,
+    (<.>).__name__,
+    (%%~).__name__,
+    (%%@~).__name__,
+    (%@~).__name__,
+    (.@~).__name__,
+    (%@~=).__name__,
+    (&~).__name__,
+    (<~).__name__,
+    (%~).__name__,
+    (<%~).__name__,
+    (<<%~).__name__,
+    (%~=).__name__,
+    (<%~=).__name__,
+    (<<%~=).__name__,
+    (.~).__name__,
+    (<.~).__name__,
+    (<<.~).__name__,
+    (.~=).__name__,
+    (<.~=).__name__,
+    (<<.~=).__name__,
+    (?~).__name__,
+    (<?~).__name__,
+    (<<?~).__name__,
+    (?~=).__name__,
+    (<?~=).__name__,
+    (<<?~=).__name__,
+    (+~).__name__,
+    (<+~).__name__,
+    (<<+~).__name__,
+    (+~=).__name__,
+    (<+~=).__name__,
+    (<<+~=).__name__,
+    (-~).__name__,
+    (<-~).__name__,
+    (<<-~).__name__,
+    (-~=).__name__,
+    (<-~=).__name__,
+    (<<-~=).__name__,
+    (*~).__name__,
+    (<*~).__name__,
+    (<<*~).__name__,
+    (*~=).__name__,
+    (<*~=).__name__,
+    (<<*~=).__name__,
+    (//~).__name__,
+    (<//~).__name__,
+    (<<//~).__name__,
+    (//~=).__name__,
+    (<//~=).__name__,
+    (<<//~=).__name__,
+    (^~).__name__,
+    (<^~).__name__,
+    (<<^~).__name__,
+    (^~=).__name__,
+    (<^~=).__name__,
+    (<<^~=).__name__,
+    (^^~).__name__,
+    (<^^~).__name__,
+    (<<^^~).__name__,
+    (^^~=).__name__,
+    (<^^~=).__name__,
+    (<<^^~=).__name__,
+    (**~).__name__,
+    (<**~).__name__,
+    (<<**~).__name__,
+    (**~=).__name__,
+    (<**~=).__name__,
+    (<<**~=).__name__,
+    (||~).__name__,
+    (<||~).__name__,
+    (<<||~).__name__,
+    (||~=).__name__,
+    (<||~=).__name__,
+    (<<||~=).__name__,
+    (&&~).__name__,
+    (<&&~).__name__,
+    (<<&&~).__name__,
+    (&&~=).__name__,
+    (<&&~=).__name__,
+    (<<&&~=).__name__,
+    (<>~).__name__,
+    (<<>~).__name__,
+    (<<<>~).__name__,
+    (<>~=).__name__,
+    (<<>~=).__name__,
+    (<<<>~=).__name__,
+    (<|~).__name__,
+    (<<|~).__name__,
+    (<<<|~).__name__,
+    (<|~=).__name__,
+    (<<|~=).__name__,
+    (<<<|~=).__name__,
+    (|>~).__name__,
+    (<|>~).__name__,
+    (<<|>~).__name__,
+    (|>~=).__name__,
+    (<|>~=).__name__,
+    (<<|>~=).__name__,
+]

@@ -1,0 +1,19 @@
+"""
+Data.Tree.Lens: lenses onto the parts of a Tree.
+"""
+
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+
+
+#: root :: Lens' (Tree a) a
+root: Lens = field("rootLabel")
+
+#: branches :: Lens' (Tree a) [Tree a]
+branches: Lens = field("subForest")
+
+
+__all__ = [
+    "root",
+    "branches",
+]

@@ -1,0 +1,159 @@
+"""
+Data.Foldable.WithIndex: folds that also give each element's index (the
+indexed-traversable package). See Data.Traversable.WithIndex for what the
+indices are.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping
+
+from prelude.base.instances import defines
+from prelude.base.classes import mappend, mempty
+from prelude.base.types import Maybe, Just, nothing
+from prelude.base.foldable import toList, traverse_, foldrM, foldlM
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Traversable.WithIndex import itraverse
+
+
+case def itoList:
+    """
+    itoList :: FoldableWithIndex i f => f a -> [(i, a)]
+    """
+    type(t: T.Any) -> T.List[(T.Any; T.Any)]
+    case(t `isinstance` _Mapping if not t `defines` "__itraverse__") = list(t.items())
+    case(t if t `defines` "__itraverse__") = list(getattr(itraverse((i, x) => Const([(i, x)]), t), "getConst", ()))
+    case(t) = list(enumerate(toList(t)))
+
+
+def ifoldMap(func: (T.Any, T.Any) -> T.Any, t: T.Any) -> T.Any =
+    """
+    ifoldMap :: (FoldableWithIndex i f, Monoid m) => (i -> a -> m) -> f a -> m
+    """
+    (
+        itoList(t)
+        |> starmap$(func)
+        |> reduce$(mappend, ?, mempty)
+    )
+
+
+ifoldMap_ = ifoldMap
+
+
+def ifoldr(func: (T.Any, T.Any, T.Any) -> T.Any, init: T.Any, t: T.Any) -> T.Any =
+    """
+    ifoldr :: FoldableWithIndex i f => (i -> a -> b -> b) -> b -> f a -> b
+    """
+    reduce((def (acc, (i, x)) => func(i, x, acc)), itoList(t)[::-1], init)
+
+
+def ifoldl(func: (T.Any, T.Any, T.Any) -> T.Any, init: T.Any, t: T.Any) -> T.Any =
+    """
+    ifoldl :: FoldableWithIndex i f => (i -> b -> a -> b) -> b -> f a -> b
+    """
+    reduce((def (acc, (i, x)) => func(i, acc, x)), itoList(t), init)
+
+
+ifoldr_ = ifoldr
+ifoldl_ = ifoldl
+
+
+def itraverse_(func: (T.Any, T.Any) -> T.Any, t: T.Any) -> T.Any =
+    """
+    itraverse_ :: (FoldableWithIndex i t, Applicative f) => (i -> a -> f b) -> t a -> f ()
+    """
+    traverse_((def ((i, x)) => func(i, x)), itoList(t))
+
+
+def ifor_(t: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any =
+    """
+    ifor_ :: (FoldableWithIndex i t, Applicative f) => t a -> (i -> a -> f b) -> f ()
+    """
+    itraverse_(func, t)
+
+
+imapM_ = itraverse_
+iforM_ = ifor_
+
+
+def iconcatMap(func: (T.Any, T.Any) -> T.Any$[], t: T.Any) -> T.List[T.Any] =
+    """
+    iconcatMap :: FoldableWithIndex i f => (i -> a -> [b]) -> f a -> [b]
+    """
+    (
+        itoList(t)
+        |> starmap$(func)
+        |> flatten
+        |> list
+    )
+
+
+def iany(pred: (T.Any, T.Any) -> bool, t: T.Any) -> bool =
+    """
+    iany :: FoldableWithIndex i f => (i -> a -> Bool) -> f a -> Bool
+    """
+    (
+        itoList(t)
+        |> starmap$(pred)
+        |> any
+    )
+
+
+def iall(pred: (T.Any, T.Any) -> bool, t: T.Any) -> bool =
+    """
+    iall :: FoldableWithIndex i f => (i -> a -> Bool) -> f a -> Bool
+    """
+    (
+        itoList(t)
+        |> starmap$(pred)
+        |> all
+    )
+
+
+def inone(pred: (T.Any, T.Any) -> bool, t: T.Any) -> bool =
+    """
+    inone :: FoldableWithIndex i f => (i -> a -> Bool) -> f a -> Bool
+    """
+    not iany(pred, t)
+
+
+def ifind(pred: (T.Any, T.Any) -> bool, t: T.Any) -> Maybe[(T.Any; T.Any)] =
+    """
+    ifind :: FoldableWithIndex i f => (i -> a -> Bool) -> f a -> Maybe (i, a)
+    """
+    next((Just(pair) for pair in itoList(t) if pred(*pair)), nothing)
+
+
+def ifoldrM(func: (T.Any, T.Any, T.Any) -> T.Any, init: T.Any, t: T.Any) -> T.Any =
+    """
+    ifoldrM :: (FoldableWithIndex i f, Monad m) => (i -> a -> b -> m b) -> b -> f a -> m b
+    """
+    foldrM((def ((i, x), acc) => func(i, x, acc)), init, itoList(t))
+
+
+def ifoldlM(func: (T.Any, T.Any, T.Any) -> T.Any, init: T.Any, t: T.Any) -> T.Any =
+    """
+    ifoldlM :: (FoldableWithIndex i f, Monad m) => (i -> b -> a -> m b) -> b -> f a -> m b
+    """
+    foldlM((def (acc, (i, x)) => func(i, acc, x)), init, itoList(t))
+
+
+__all__ = [
+    "itoList",
+    "ifoldMap",
+    "ifoldMap_",
+    "ifoldr",
+    "ifoldl",
+    "ifoldr_",
+    "ifoldl_",
+    "itraverse_",
+    "ifor_",
+    "imapM_",
+    "iforM_",
+    "iconcatMap",
+    "iany",
+    "iall",
+    "inone",
+    "ifind",
+    "ifoldrM",
+    "ifoldlM",
+]

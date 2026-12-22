@@ -1,0 +1,55 @@
+"""
+Control.Lens.Type: the types of optics.
+
+Every optic is a function from what to do with a focus to what to do with
+the whole structure, so these are all the same type to Python; the names
+say what an optic can be used for.
+"""
+
+import typing as T
+
+
+type Optic = T.Any -> T.Any
+
+type Equality = Optic
+type Iso = Optic
+type Lens = Optic
+type Prism = Optic
+type Traversal = Optic
+type Traversal1 = Optic
+type Setter = Optic
+type Getter = Optic
+type Fold = Optic
+type Fold1 = Optic
+type Review = Optic
+
+type IndexedLens = Optic
+type IndexedTraversal = Optic
+type IndexedTraversal1 = Optic
+type IndexedSetter = Optic
+type IndexedGetter = Optic
+type IndexedFold = Optic
+type IndexedFold1 = Optic
+
+
+__all__ = [
+    "Optic",
+    "Equality",
+    "Iso",
+    "Lens",
+    "Prism",
+    "Traversal",
+    "Traversal1",
+    "Setter",
+    "Getter",
+    "Fold",
+    "Fold1",
+    "Review",
+    "IndexedLens",
+    "IndexedTraversal",
+    "IndexedTraversal1",
+    "IndexedSetter",
+    "IndexedGetter",
+    "IndexedFold",
+    "IndexedFold1",
+]

@@ -1,0 +1,78 @@
+"""
+Control.Lens.TH: making the optics for a type.
+
+    data Point(x: float, y: float)
+    P = makeLenses(Point)
+    Point(1, 2) |> P.x +~ 1 == Point(2, 2)
+
+    union Shape:
+        data Circle(radius: float)
+        data Rect(width: float, height: float)
+    S = makePrisms(Shape)
+    [Circle(1), Rect(2, 3)] ^.. traversed .. S._Rect == [(2, 3)]
+"""
+
+import typing as T
+import types as _types
+import dataclasses as _dataclasses
+
+from prelude.base.types import Just, nothing
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Prism import prism_
+from prelude.Control.Lens.Type import Prism
+from prelude.util import _constructors_of
+
+
+def _field_names(cls: type) -> T.List[str] =
+    [f.name for f in _dataclasses.fields(cls)] if _dataclasses.is_dataclass(cls) else list(cls._fields)  # type: ignore
+
+
+def makeLensesFor(names: (str; str)$[], cls: type) -> T.Any =
+    """
+    makeLensesFor :: [(String, String)] -> Name -> DecsQ
+    -- lenses for some of the fields of a type, as (field, name of the lens) pairs
+    """
+    _types.SimpleNamespace(**{lens_name: field(name) for name, lens_name in names if name in _field_names(cls)})
+
+
+def makeLenses(cls: type) -> T.Any =
+    """
+    makeLenses :: Name -> DecsQ
+    -- a namespace with a lens for each field of a data type (or dataclass):
+    --  P = makeLenses(Point); Point(1, 2) ^. P.x == 1
+    """
+    makeLensesFor([(name, name) for name in _field_names(cls)], cls)
+
+
+def _contents(x: T.Any) -> T.Any =
+    fields[0] if len(fields) == 1 else fields where:
+        fields = tuple(tuple.__iter__(x))
+
+
+def constructorPrism(con: T.Any) -> Prism =
+    """
+    constructorPrism :: Constr -> Prism' s a
+    -- the prism for one constructor, whose focus is its field, or a tuple
+    --  of its fields if it doesn't have exactly one
+    """
+    prism_(
+        con if len(con._fields) == 1 else (fields => con(*fields)),
+        s => Just(_contents(s)) if s `isinstance` con else nothing,
+    )
+
+
+def makePrisms(tp: T.Any) -> T.Any =
+    """
+    makePrisms :: Name -> DecsQ
+    -- a namespace with a prism for each constructor of a union, with an
+    --  underscore before its name
+    """
+    _types.SimpleNamespace(**{"_" + con.__name__: constructorPrism(con) for con in _constructors_of((tp,))})
+
+
+__all__ = [
+    "makeLenses",
+    "makeLensesFor",
+    "makePrisms",
+    "constructorPrism",
+]

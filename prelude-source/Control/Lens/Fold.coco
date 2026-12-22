@@ -1,0 +1,897 @@
+"""
+Control.Lens.Fold: reading any number of foci.
+
+Folds are lazy, so preview, anyOf, and so on stop as soon as they know the
+answer, and a Fold can be infinite:
+
+    1 ^.. taking(5, iterated((.*2))) == [1, 2, 4, 8, 16]
+"""
+
+import typing as T
+import functools as _functools
+
+from prelude.base.classes import \fmap, pure, bind, mappend, mempty, alt, empty
+from prelude.base.types import Maybe, Just, nothing, Ordering
+from prelude.base.enum import fromEnum
+from prelude.base.foldable import toList, traverse_, mapM_, foldrM, foldlM
+from prelude.Control.Applicative.Backwards import Backwards, forwards
+from prelude.Control.Lens.Internal import (
+    Indexed,
+    run_at,
+    applied,
+    plain,
+    withIndices,
+    phantom,
+    in_sequence,
+    onFoci,
+    foci,
+    foci_from,
+)
+from prelude.Control.Lens.Type import Fold, Traversal, IndexedFold, IndexedTraversal
+from prelude.Control.Monad.State.Class import gets
+from prelude.Data.Foldable.WithIndex import itoList
+from prelude.Data.List.NonEmpty import NonEmpty
+
+
+# Making folds:
+
+
+def _elements(xs: T.Any) -> T.Any$[] = xs if xs `isinstance` T.Iterator else toList(xs)
+
+
+def folding(func: T.Any -> T.Any) -> Fold =
+    """
+    folding :: Foldable f => (s -> f a) -> Fold s a
+    -- "a b" ^.. folding(str.split) == ["a", "b"]
+    """
+    plain$((k, s) => phantom(in_sequence(map(k, _elements(func(s))))))
+
+
+def ifolding(func: T.Any -> T.Any) -> IndexedFold =
+    """
+    ifolding :: Foldable f => (s -> f (i, a)) -> IndexedFold i s a
+    """
+    withIndices$((k, s) => phantom(in_sequence(starmap(k, _elements(func(s))))))
+
+
+def foldring(fold_right: ((T.Any, T.Any) -> T.Any, T.Any, T.Any) -> T.Any) -> Fold =
+    """
+    foldring :: ((a -> b -> b) -> b -> s -> b) -> Fold s a
+    -- a Fold from a function like foldr
+    """
+    folding(s => fold_right((x, xs) => [x] :: xs, (), s))
+
+
+#: folded :: Foldable f => IndexedFold Int (f a) a
+#: -- the elements of anything Foldable, by position (lazily, for an iterator)
+folded: IndexedFold = ifolding(enumerate .. _elements)
+
+#: ifolded :: FoldableWithIndex i f => IndexedFold i (f a) a
+#: -- the elements of anything Foldable, by index (so by key, for a mapping)
+ifolded: IndexedFold = ifolding(itoList)
+
+
+def unfolded(func: T.Any -> Maybe[(T.Any; T.Any)]) -> Fold =
+    """
+    unfolded :: (b -> Maybe (a, b)) -> Fold b a
+    """
+    folding(s => unfold(state => func(state) |> (m => m.x if m `isinstance` Just else None), s) |> iter)
+
+
+def iterated(func: T.Any -> T.Any) -> Fold =
+    """
+    iterated :: (a -> a) -> Fold1 a a
+    -- x, func(x), func(func(x)), and so on forever
+    """
+    folding(s => iterate(func, s) |> iter)
+
+
+def repeated(k: T.Any) -> T.Any =
+    """
+    repeated :: Fold1 a a
+    -- its input, forever
+    """
+    iterated(ident)(k)
+
+
+def replicated(n: int) -> Fold =
+    """
+    replicated :: Int -> Fold a a
+    """
+    folding(s => (s,) * n)
+
+
+def cycled(l: Fold) -> Fold =
+    """
+    cycled :: Fold1 s a -> Fold1 s a
+    -- the foci of l, over and over
+    """
+    folding(s => list(foci(l, s)) |> cycle |> iter)
+
+
+def filtered(pred: T.Any -> bool) -> Traversal =
+    """
+    filtered :: (a -> Bool) -> Traversal' a a
+    -- focuses on its input only if it satisfies pred (use after a traversal)
+    """
+    plain$((k, x) => k(x) if pred(x) else pure(x))
+
+
+def filteredBy(l: Fold) -> IndexedTraversal =
+    """
+    filteredBy :: Fold a i -> IndexedTraversal' i a a
+    -- focuses on its input only if l has a focus in it, which is the index
+    """
+    withIndices$((k, x) => preview(l, x) |> (m => k(m.x, x) if m `isinstance` Just else pure(x)))
+
+
+def backwards(l: Traversal) -> Traversal =
+    """
+    backwards :: Traversal s t a b -> Traversal s t a b
+    -- the foci from last to first (for a Traversal, only the effects are reversed)
+    """
+    plain$((k, s) => forwards(applied(l, k ..> Backwards, s)))
+
+
+def takingWhile(pred: T.Any -> bool, l: Traversal) -> Traversal =
+    """
+    takingWhile :: (a -> Bool) -> Traversal s t a a -> Traversal s t a a
+    -- the foci of l up to the first that doesn't satisfy pred
+    """
+    itakingWhile((_, x) => pred(x), l)
+
+
+def droppingWhile(pred: T.Any -> bool, l: Traversal) -> Traversal =
+    """
+    droppingWhile :: (a -> Bool) -> Traversal s t a a -> Traversal s t a a
+    -- the foci of l from the first that doesn't satisfy pred
+    """
+    idroppingWhile((_, x) => pred(x), l)
+
+
+def itakingWhile(pred: (T.Any, T.Any) -> bool, l: IndexedTraversal) -> IndexedTraversal =
+    """
+    itakingWhile :: (i -> a -> Bool) -> IndexedTraversal i s t a a -> IndexedTraversal i s t a a
+    """
+    onFoci$(l, (k, xs) => xs |> takewhile$(def (ix: T.Any) => pred(*ix)) |> starmap$(k))
+
+
+def _drop_while(
+    pred: (T.Any, T.Any) -> bool, k: (T.Any, T.Any) -> T.Any, xs: (T.Any; T.Any)$[]
+) -> T.Any$[] =
+    # (whether we're still dropping, after each focus)
+    zip(dropping, shared) |> starmap$((drop, ix) => pure(ix[1]) if drop else k(*ix)) where:
+        shared = reiterable(xs)
+        dropping = scan((drop, ix) => drop and pred(*ix), shared, True)$[1:]
+
+
+def idroppingWhile(pred: (T.Any, T.Any) -> bool, l: IndexedTraversal) -> IndexedTraversal =
+    """
+    idroppingWhile :: (i -> a -> Bool) -> IndexedTraversal i s t a a -> IndexedTraversal i s t a a
+    """
+    onFoci$(l, _drop_while$(pred))
+
+
+def ifiltered(pred: (T.Any, T.Any) -> bool) -> IndexedTraversal =
+    """
+    ifiltered :: (i -> a -> Bool) -> IndexedTraversal' i a a
+    -- filtered with the index of the optic before it: itraversed .. ifiltered(...)
+    """
+    k => Indexed((i, x) => run_at(k, i, x) if pred(i, x) else pure(x))
+
+
+def _split_by(split: str -> T.List[str], sep: str, k: (T.Any, T.Any) -> T.Any, s: str) -> T.Any =
+    in_sequence(starmap(k, enumerate(split(s)))) |> fmap$(sep.join)
+
+
+#: lined :: IndexedTraversal' Int String String
+#: -- the lines of a str
+lined: IndexedTraversal = withIndices$(_split_by$(str.splitlines, "\n"))
+
+#: worded :: IndexedTraversal' Int String String
+#: -- the words of a str (setting them puts one space between each)
+worded: IndexedTraversal = withIndices$(_split_by$(str.split, " "))
+
+
+# Using folds:
+
+
+def toListOf(l: Fold, s: T.Any) -> T.List[T.Any] =
+    """
+    toListOf :: Fold s a -> s -> [a]
+    (^..) = flip toListOf
+    """
+    list(foci(l, s))
+
+
+def toNonEmptyOf(l: Fold, s: T.Any) -> NonEmpty =
+    """
+    toNonEmptyOf :: Fold1 s a -> s -> NonEmpty a
+    """
+    NonEmpty(x, xs) where:
+        [x] + xs = toListOf(l, s)
+
+
+def foldMapOf(l: Fold, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    foldMapOf :: Monoid m => Fold s a -> (a -> m) -> s -> m
+    """
+    (
+        foci(l, s)
+        |> map$(func)
+        |> reduce$(mappend, ?, mempty)
+    )
+
+
+def foldOf(l: Fold, s: T.Any) -> T.Any =
+    """
+    foldOf :: Monoid a => Fold s a -> s -> a
+    """
+    foldMapOf(l, ident, s)
+
+
+def foldrOf(l: Fold, func: (T.Any, T.Any) -> T.Any, init: T.Any, s: T.Any) -> T.Any =
+    """
+    foldrOf :: Fold s a -> (a -> r -> r) -> r -> s -> r
+    """
+    reduce((acc, x) => func(x, acc), toListOf(l, s)[::-1], init)
+
+
+def foldlOf(l: Fold, func: (T.Any, T.Any) -> T.Any, init: T.Any, s: T.Any) -> T.Any =
+    """
+    foldlOf :: Fold s a -> (r -> a -> r) -> r -> s -> r
+    """
+    reduce(func, foci(l, s), init)
+
+
+foldrOf_ = foldrOf
+foldlOf_ = foldlOf
+
+
+def foldr1Of(l: Fold, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =
+    """
+    foldr1Of :: Fold s a -> (a -> a -> a) -> s -> a
+    """
+    reduce((acc, x) => func(x, acc), toListOf(l, s)[::-1])
+
+
+def foldl1Of(l: Fold, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =
+    """
+    foldl1Of :: Fold s a -> (a -> a -> a) -> s -> a
+    """
+    reduce(func, foci(l, s))
+
+
+foldr1Of_ = foldr1Of
+foldl1Of_ = foldl1Of
+
+
+def foldrMOf(l: Fold, func: (T.Any, T.Any) -> T.Any, init: T.Any, s: T.Any) -> T.Any =
+    """
+    foldrMOf :: Monad m => Fold s a -> (a -> r -> m r) -> r -> s -> m r
+    """
+    foldrM(func, init, toListOf(l, s))
+
+
+def foldlMOf(l: Fold, func: (T.Any, T.Any) -> T.Any, init: T.Any, s: T.Any) -> T.Any =
+    """
+    foldlMOf :: Monad m => Fold s a -> (r -> a -> m r) -> r -> s -> m r
+    """
+    foldlM(func, init, toListOf(l, s))
+
+
+def preview(l: Fold, s: T.Any) -> Maybe[T.Any] =
+    """
+    preview :: Fold s a -> s -> Maybe a
+    (^?) = flip preview
+    -- the first focus, if there is one
+    """
+    next((Just(x) for x in foci(l, s)), nothing)
+
+
+def previews(l: Fold, func: T.Any -> T.Any, s: T.Any) -> Maybe[T.Any] =
+    """
+    previews :: Fold s a -> (a -> r) -> s -> Maybe r
+    """
+    fmap(func, preview(l, s))
+
+
+def ipreview(l: IndexedFold, s: T.Any) -> Maybe[(T.Any; T.Any)] =
+    """
+    ipreview :: IndexedFold i s a -> s -> Maybe (i, a)
+    (^@?) = flip ipreview
+    """
+    next((Just(ix) for ix in foci_from(l, (), s)), nothing)
+
+
+def ipreviews(l: IndexedFold, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> Maybe[T.Any] =
+    """
+    ipreviews :: IndexedFold i s a -> (i -> a -> r) -> s -> Maybe r
+    """
+    ipreview(l, s) |> fmap$(def ((i, x)) => func(i, x))
+
+
+def pre(l: Fold) -> Fold =
+    """
+    pre :: Fold s a -> IndexPreservingGetter s (Maybe a)
+    -- a Getter of the first focus of a Fold, as a Maybe
+    """
+    plain$((k, s) => phantom(k(preview(l, s))))
+
+
+def ipre(l: IndexedFold) -> Fold =
+    """
+    ipre :: IndexedFold i s a -> IndexPreservingGetter s (Maybe (i, a))
+    """
+    plain$((k, s) => phantom(k(ipreview(l, s))))
+
+
+def preuse(l: Fold) -> T.Any =
+    """
+    preuse :: MonadState s m => Fold s a -> m (Maybe a)
+    """
+    gets(preview$(l))
+
+
+def preuses(l: Fold, func: T.Any -> T.Any) -> T.Any =
+    """
+    preuses :: MonadState s m => Fold s a -> (a -> r) -> m (Maybe r)
+    """
+    gets(previews$(l, func))
+
+
+def ipreuse(l: IndexedFold) -> T.Any =
+    """
+    ipreuse :: MonadState s m => IndexedFold i s a -> m (Maybe (i, a))
+    """
+    gets(ipreview$(l))
+
+
+firstOf = preview
+first1Of = foldl1Of$(?, (x, _) => x, ?)
+last1Of = foldl1Of$(?, (_, x) => x, ?)
+
+
+def lastOf(l: Fold, s: T.Any) -> Maybe[T.Any] =
+    """
+    lastOf :: Fold s a -> s -> Maybe a
+    """
+    reduce((_, x) => Just(x), foci(l, s), T.cast(T.Any, nothing))
+
+
+def has(l: Fold, s: T.Any) -> bool =
+    """
+    has :: Fold s a -> s -> Bool
+    -- whether there are any foci
+    """
+    any(True for _ in foci(l, s))
+
+
+def hasn_t(l: Fold, s: T.Any) -> bool =
+    """
+    hasn't :: Fold s a -> s -> Bool
+    """
+    not has(l, s)
+
+
+notNullOf = has
+nullOf = hasn_t
+
+
+def lengthOf(l: Fold, s: T.Any) -> int =
+    """
+    lengthOf :: Fold s a -> s -> Int
+    """
+    sum(1 for _ in foci(l, s))
+
+
+def sumOf(l: Fold, s: T.Any) -> T.Any =
+    """
+    sumOf :: Num a => Fold s a -> s -> a
+    """
+    sum(foci(l, s))
+
+
+def productOf(l: Fold, s: T.Any) -> T.Any =
+    """
+    productOf :: Num a => Fold s a -> s -> a
+    """
+    reduce((*), foci(l, s), 1)
+
+
+def anyOf(l: Fold, pred: T.Any -> bool, s: T.Any) -> bool =
+    """
+    anyOf :: Fold s a -> (a -> Bool) -> s -> Bool
+    """
+    (
+        foci(l, s)
+        |> map$(pred)
+        |> any
+    )
+
+
+def allOf(l: Fold, pred: T.Any -> bool, s: T.Any) -> bool =
+    """
+    allOf :: Fold s a -> (a -> Bool) -> s -> Bool
+    """
+    (
+        foci(l, s)
+        |> map$(pred)
+        |> all
+    )
+
+
+def noneOf(l: Fold, pred: T.Any -> bool, s: T.Any) -> bool =
+    """
+    noneOf :: Fold s a -> (a -> Bool) -> s -> Bool
+    """
+    not anyOf(l, pred, s)
+
+
+def andOf(l: Fold, s: T.Any) -> bool =
+    """
+    andOf :: Fold s Bool -> s -> Bool
+    """
+    all(foci(l, s))
+
+
+def orOf(l: Fold, s: T.Any) -> bool =
+    """
+    orOf :: Fold s Bool -> s -> Bool
+    """
+    any(foci(l, s))
+
+
+def elemOf(l: Fold, x: T.Any, s: T.Any) -> bool =
+    """
+    elemOf :: Eq a => Fold s a -> a -> s -> Bool
+    """
+    anyOf(l, (.==x), s)
+
+
+def notElemOf(l: Fold, x: T.Any, s: T.Any) -> bool =
+    """
+    notElemOf :: Eq a => Fold s a -> a -> s -> Bool
+    """
+    not elemOf(l, x, s)
+
+
+def concatMapOf(l: Fold, func: T.Any -> T.Any$[], s: T.Any) -> T.List[T.Any] =
+    """
+    concatMapOf :: Fold s a -> (a -> [r]) -> s -> [r]
+    """
+    (
+        foci(l, s)
+        |> map$(func)
+        |> flatten
+        |> list
+    )
+
+
+def concatOf(l: Fold, s: T.Any) -> T.List[T.Any] =
+    """
+    concatOf :: Fold s [r] -> s -> [r]
+    """
+    concatMapOf(l, ident, s)
+
+
+def altOf(l: Fold, s: T.Any) -> T.Any =
+    """
+    altOf :: Applicative f => Fold s a -> s -> f a
+    """
+    (
+        foci(l, s)
+        |> map$(pure)
+        |> reduce$(alt, ?, empty)
+    )
+
+
+def asumOf(l: Fold, s: T.Any) -> T.Any =
+    """
+    asumOf :: Alternative f => Fold s (f a) -> s -> f a
+    """
+    reduce((acc, m) => m `alt` acc, toListOf(l, s)[::-1], empty)
+
+
+msumOf = asumOf
+
+
+def _best_of(choose: (...) -> T.Any, l: Fold, s: T.Any) -> Maybe[T.Any] =
+    Just(choose(xs)) if xs else nothing where:
+        xs = toListOf(l, s)
+
+
+def maximumOf(l: Fold, s: T.Any) -> Maybe[T.Any] =
+    """
+    maximumOf :: Ord a => Fold s a -> s -> Maybe a
+    """
+    _best_of(max, l, s)
+
+
+def minimumOf(l: Fold, s: T.Any) -> Maybe[T.Any] =
+    """
+    minimumOf :: Ord a => Fold s a -> s -> Maybe a
+    """
+    _best_of(min, l, s)
+
+
+def _key_for(cmp: (T.Any, T.Any) -> Ordering) -> T.Any =
+    _functools.cmp_to_key((x, y) => fromEnum(cmp(x, y)) - 1)
+
+
+def maximumByOf(l: Fold, cmp: (T.Any, T.Any) -> Ordering, s: T.Any) -> Maybe[T.Any] =
+    """
+    maximumByOf :: Fold s a -> (a -> a -> Ordering) -> s -> Maybe a
+    """
+    _best_of(xs => max(xs[::-1], key=_key_for(cmp)), l, s)
+
+
+def minimumByOf(l: Fold, cmp: (T.Any, T.Any) -> Ordering, s: T.Any) -> Maybe[T.Any] =
+    """
+    minimumByOf :: Fold s a -> (a -> a -> Ordering) -> s -> Maybe a
+    """
+    _best_of(min$(key=_key_for(cmp)), l, s)
+
+
+maximum1Of = foldl1Of$(?, max, ?)
+minimum1Of = foldl1Of$(?, min, ?)
+
+
+def findOf(l: Fold, pred: T.Any -> bool, s: T.Any) -> Maybe[T.Any] =
+    """
+    findOf :: Fold s a -> (a -> Bool) -> s -> Maybe a
+    """
+    next((Just(x) for x in foci(l, s) if pred(x)), nothing)
+
+
+def findMOf(l: Fold, pred: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    findMOf :: Monad m => Fold s a -> (a -> m Bool) -> s -> m (Maybe a)
+    """
+    ifindMOf(l, (_, x) => pred(x), s) |> fmap$(fmap$(.[1]))
+
+
+def lookupOf(l: Fold, key: T.Any, s: T.Any) -> Maybe[T.Any] =
+    """
+    lookupOf :: Eq k => Fold s (k, v) -> k -> s -> Maybe v
+    """
+    next((Just(v) for k, v in foci(l, s) if k == key), nothing)
+
+
+def traverseOf_(l: Fold, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    traverseOf_ :: Applicative f => Fold s a -> (a -> f r) -> s -> f ()
+    -- runs an action for every focus
+    """
+    traverse_(func, toListOf(l, s))
+
+
+def forOf_(l: Fold, s: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    forOf_ :: Applicative f => Fold s a -> s -> (a -> f r) -> f ()
+    """
+    traverseOf_(l, func, s)
+
+
+def sequenceAOf_(l: Fold, s: T.Any) -> T.Any =
+    """
+    sequenceAOf_ :: Applicative f => Fold s (f a) -> s -> f ()
+    """
+    traverseOf_(l, ident, s)
+
+
+def mapMOf_(l: Fold, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    mapMOf_ :: Monad m => Fold s a -> (a -> m r) -> s -> m ()
+    """
+    mapM_(func, toListOf(l, s))
+
+
+def forMOf_(l: Fold, s: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    forMOf_ :: Monad m => Fold s a -> s -> (a -> m r) -> m ()
+    """
+    mapMOf_(l, func, s)
+
+
+def sequenceOf_(l: Fold, s: T.Any) -> T.Any =
+    """
+    sequenceOf_ :: Monad m => Fold s (m a) -> s -> m ()
+    """
+    mapMOf_(l, ident, s)
+
+
+def foldByOf(l: Fold, op: (T.Any, T.Any) -> T.Any, unit: T.Any, s: T.Any) -> T.Any =
+    """
+    foldByOf :: Fold s a -> (a -> a -> a) -> a -> s -> a
+    -- foldOf with a monoid given as its operator and unit
+    """
+    reduce(op, foci(l, s), unit)
+
+
+def foldMapByOf(l: Fold, op: (T.Any, T.Any) -> T.Any, unit: T.Any, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    foldMapByOf :: Fold s a -> (r -> r -> r) -> r -> (a -> r) -> s -> r
+    """
+    (
+        foci(l, s)
+        |> map$(func)
+        |> reduce$(op, ?, unit)
+    )
+
+
+foldBy = foldByOf$(folded)
+foldMapBy = foldMapByOf$(folded)
+
+
+# Using indexed folds:
+
+
+def itoListOf(l: IndexedFold, s: T.Any) -> T.List[(T.Any; T.Any)] =
+    """
+    itoListOf :: IndexedFold i s a -> s -> [(i, a)]
+    (^@..) = flip itoListOf
+    """
+    list(foci_from(l, (), s))
+
+
+def ifoldMapOf(l: IndexedFold, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =
+    """
+    ifoldMapOf :: Monoid m => IndexedFold i s a -> (i -> a -> m) -> s -> m
+    """
+    (
+        foci_from(l, (), s)
+        |> starmap$(func)
+        |> reduce$(mappend, ?, mempty)
+    )
+
+
+def ifoldrOf(l: IndexedFold, func: (T.Any, T.Any, T.Any) -> T.Any, init: T.Any, s: T.Any) -> T.Any =
+    """
+    ifoldrOf :: IndexedFold i s a -> (i -> a -> r -> r) -> r -> s -> r
+    """
+    reduce((def (acc, (i, x)) => func(i, x, acc)), itoListOf(l, s)[::-1], init)
+
+
+def ifoldlOf(l: IndexedFold, func: (T.Any, T.Any, T.Any) -> T.Any, init: T.Any, s: T.Any) -> T.Any =
+    """
+    ifoldlOf :: IndexedFold i s a -> (i -> r -> a -> r) -> r -> s -> r
+    """
+    reduce((def (acc, (i, x)) => func(i, acc, x)), foci_from(l, (), s), init)
+
+
+ifoldrOf_ = ifoldrOf
+ifoldlOf_ = ifoldlOf
+
+
+def ifoldrMOf(l: IndexedFold, func: (T.Any, T.Any, T.Any) -> T.Any, init: T.Any, s: T.Any) -> T.Any =
+    """
+    ifoldrMOf :: Monad m => IndexedFold i s a -> (i -> a -> r -> m r) -> r -> s -> m r
+    """
+    foldrM((def ((i, x), acc) => func(i, x, acc)), init, itoListOf(l, s))
+
+
+def ifoldlMOf(l: IndexedFold, func: (T.Any, T.Any, T.Any) -> T.Any, init: T.Any, s: T.Any) -> T.Any =
+    """
+    ifoldlMOf :: Monad m => IndexedFold i s a -> (i -> r -> a -> m r) -> r -> s -> m r
+    """
+    foldlM((def (acc, (i, x)) => func(i, acc, x)), init, itoListOf(l, s))
+
+
+def ianyOf(l: IndexedFold, pred: (T.Any, T.Any) -> bool, s: T.Any) -> bool =
+    """
+    ianyOf :: IndexedFold i s a -> (i -> a -> Bool) -> s -> Bool
+    """
+    (
+        foci_from(l, (), s)
+        |> starmap$(pred)
+        |> any
+    )
+
+
+def iallOf(l: IndexedFold, pred: (T.Any, T.Any) -> bool, s: T.Any) -> bool =
+    """
+    iallOf :: IndexedFold i s a -> (i -> a -> Bool) -> s -> Bool
+    """
+    (
+        foci_from(l, (), s)
+        |> starmap$(pred)
+        |> all
+    )
+
+
+def inoneOf(l: IndexedFold, pred: (T.Any, T.Any) -> bool, s: T.Any) -> bool =
+    """
+    inoneOf :: IndexedFold i s a -> (i -> a -> Bool) -> s -> Bool
+    """
+    not ianyOf(l, pred, s)
+
+
+def itraverseOf_(l: IndexedFold, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =
+    """
+    itraverseOf_ :: Applicative f => IndexedFold i s a -> (i -> a -> f r) -> s -> f ()
+    """
+    traverse_((def ((i, x)) => func(i, x)), itoListOf(l, s))
+
+
+def iforOf_(l: IndexedFold, s: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any =
+    """
+    iforOf_ :: Applicative f => IndexedFold i s a -> s -> (i -> a -> f r) -> f ()
+    """
+    itraverseOf_(l, func, s)
+
+
+imapMOf_ = itraverseOf_
+iforMOf_ = iforOf_
+
+
+def iconcatMapOf(l: IndexedFold, func: (T.Any, T.Any) -> T.Any$[], s: T.Any) -> T.List[T.Any] =
+    """
+    iconcatMapOf :: IndexedFold i s a -> (i -> a -> [r]) -> s -> [r]
+    """
+    (
+        foci_from(l, (), s)
+        |> starmap$(func)
+        |> flatten
+        |> list
+    )
+
+
+def ifindOf(l: IndexedFold, pred: (T.Any, T.Any) -> bool, s: T.Any) -> Maybe[T.Any] =
+    """
+    ifindOf :: IndexedFold i s a -> (i -> a -> Bool) -> s -> Maybe a
+    """
+    next((Just(x) for i, x in foci_from(l, (), s) if pred(i, x)), nothing)
+
+
+case def _find_in:
+    type(pred: (T.Any, T.Any) -> T.Any, xs: T.Tuple[T.Any, ...]) -> T.Any
+    case(_, ()) = pure(nothing)
+    case(pred, ((i, x),) + rest) = pred(i, x) `bind` (found => pure(Just((i, x))) if found else _find_in(pred, rest))
+
+
+def ifindMOf(l: IndexedFold, pred: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =
+    """
+    ifindMOf :: Monad m => IndexedFold i s a -> (i -> a -> m Bool) -> s -> m (Maybe (i, a))
+    -- (lens gives only the a)
+    """
+    _find_in(pred, tuple(foci_from(l, (), s)))
+
+
+def findIndexOf(l: IndexedFold, pred: T.Any -> bool, s: T.Any) -> Maybe[T.Any] =
+    """
+    findIndexOf :: IndexedFold i s a -> (a -> Bool) -> s -> Maybe i
+    """
+    next((Just(i) for i, x in foci_from(l, (), s) if pred(x)), nothing)
+
+
+def findIndicesOf(l: IndexedFold, pred: T.Any -> bool, s: T.Any) -> T.List[T.Any] =
+    """
+    findIndicesOf :: IndexedFold i s a -> (a -> Bool) -> s -> [i]
+    """
+    [i for i, x in foci_from(l, (), s) if pred(x)]
+
+
+def elemIndexOf(l: IndexedFold, x: T.Any, s: T.Any) -> Maybe[T.Any] =
+    """
+    elemIndexOf :: Eq a => IndexedFold i s a -> a -> s -> Maybe i
+    """
+    findIndexOf(l, (.==x), s)
+
+
+def elemIndicesOf(l: IndexedFold, x: T.Any, s: T.Any) -> T.List[T.Any] =
+    """
+    elemIndicesOf :: Eq a => IndexedFold i s a -> a -> s -> [i]
+    """
+    findIndicesOf(l, (.==x), s)
+
+
+__all__ = [
+    "folding",
+    "ifolding",
+    "foldring",
+    "folded",
+    "ifolded",
+    "unfolded",
+    "iterated",
+    "repeated",
+    "replicated",
+    "cycled",
+    "filtered",
+    "filteredBy",
+    "backwards",
+    "takingWhile",
+    "droppingWhile",
+    "itakingWhile",
+    "idroppingWhile",
+    "ifiltered",
+    "lined",
+    "worded",
+    "toListOf",
+    "toNonEmptyOf",
+    "foldMapOf",
+    "foldOf",
+    "foldrOf",
+    "foldlOf",
+    "foldrOf_",
+    "foldlOf_",
+    "foldr1Of",
+    "foldl1Of",
+    "foldr1Of_",
+    "foldl1Of_",
+    "foldrMOf",
+    "foldlMOf",
+    "preview",
+    "previews",
+    "ipreview",
+    "ipreviews",
+    "pre",
+    "ipre",
+    "preuse",
+    "preuses",
+    "ipreuse",
+    "firstOf",
+    "first1Of",
+    "last1Of",
+    "lastOf",
+    "has",
+    "hasn_t",
+    "notNullOf",
+    "nullOf",
+    "lengthOf",
+    "sumOf",
+    "productOf",
+    "anyOf",
+    "allOf",
+    "noneOf",
+    "andOf",
+    "orOf",
+    "elemOf",
+    "notElemOf",
+    "concatMapOf",
+    "concatOf",
+    "altOf",
+    "asumOf",
+    "msumOf",
+    "maximumOf",
+    "minimumOf",
+    "maximumByOf",
+    "minimumByOf",
+    "maximum1Of",
+    "minimum1Of",
+    "findOf",
+    "findMOf",
+    "lookupOf",
+    "traverseOf_",
+    "forOf_",
+    "sequenceAOf_",
+    "mapMOf_",
+    "forMOf_",
+    "sequenceOf_",
+    "foldByOf",
+    "foldMapByOf",
+    "foldBy",
+    "foldMapBy",
+    "itoListOf",
+    "ifoldMapOf",
+    "ifoldrOf",
+    "ifoldlOf",
+    "ifoldrOf_",
+    "ifoldlOf_",
+    "ifoldrMOf",
+    "ifoldlMOf",
+    "ianyOf",
+    "iallOf",
+    "inoneOf",
+    "itraverseOf_",
+    "iforOf_",
+    "imapMOf_",
+    "iforMOf_",
+    "iconcatMapOf",
+    "ifindOf",
+    "ifindMOf",
+    "findIndexOf",
+    "findIndicesOf",
+    "elemIndexOf",
+    "elemIndicesOf",
+]

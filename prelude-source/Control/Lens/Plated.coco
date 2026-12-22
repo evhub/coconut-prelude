@@ -1,0 +1,415 @@
+"""
+Control.Lens.Plated: the parts of a recursive type that have the same type
+as the whole (Neil Mitchell's uniplate).
+
+    union Expr:
+        data Var(name: str)
+        data Neg(expr: Expr)
+        data Add(left: Expr, right: Expr)
+
+    def simplify(e: Expr) -> Maybe[Expr]: ...  # Just a simpler e, or Nothing
+
+    universe(Add(Var("x"), Neg(Var("y"))))     # every subexpression
+    transform(func, expr)                      # func everywhere, bottom up
+    rewrite(simplify, expr)                    # until nothing can be simplified
+
+plate finds the parts of any union or data type by itself, including those
+inside lists and other fields. A type can say what they are by defining
+__plate__(self, k). The functions ending in Of take any traversal instead.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, pure
+from prelude.base.foldable import traverse
+from prelude.base.instances import defines, method
+from prelude.base.types import Maybe, Just
+from prelude.Control.Comonad.Store import Store
+from prelude.Control.Lens.Fold import toListOf
+from prelude.Control.Lens.Internal import Both, Focus, Lazily, applied, in_order, in_sequence, phantom, plain, foci
+from prelude.Control.Lens.Setter import over
+from prelude.Control.Lens.Traversal import traverseOf, holesOf, deepOf, partsOf
+from prelude.Control.Lens.Type import Fold, Setter, Traversal
+from prelude.Control.Monad.State import State, evalState
+from prelude.Data.Data import _children, _with_children
+from prelude.util import _union_of
+
+
+class Plated(T.Protocol):
+    """
+    class Plated a where
+        plate :: Traversal' a a
+    -- __plate__(k) is plate(k)(self)
+    """
+    def __plate__(self, k: T.Any -> T.Any, /) -> T.Any: ...
+
+
+def _inside(cls: type, k: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """Applies k to the outermost values of a type inside x."""
+    (
+        traverse(child => (k if child `isinstance` cls else _inside$(cls, k))(child), children) |> fmap$(_with_children$(x))
+        if children else pure(x)
+    ) where:
+        children = list(_children(x))
+
+
+def uniplate(cls: T.Any) -> Traversal =
+    """
+    uniplate :: Data a => Traversal' a a
+    -- the outermost values of a type inside another value
+    """
+    plain$(_inside$(cls))
+
+
+case def _plate_of:
+    type(k: T.Any -> T.Any, x: T.Any) -> T.Any
+    case(k, x if x `defines` "__plate__") = method(x, "__plate__")(k)
+    case(k, x `isinstance` (list, str)) = k(x[1:]) |> fmap$(xs => x[:1] + xs) if x else pure(x)
+    case(k, x) = _inside(_union_of(type(x)) ?? type(x), k, x)
+
+
+#: plate :: Plated a => Traversal' a a
+#: -- the immediate children of a value that have the same type as it
+#: --  (for a list, that's its tail)
+plate: Traversal = plain$(_plate_of)
+
+
+def children(x: T.Any) -> T.List[T.Any] =
+    """
+    children :: Plated a => a -> [a]
+    """
+    toListOf(plate, x)
+
+
+# Everything inside, lazily:
+
+
+def _all_from(l: Fold, x: T.Any) -> T.Any =
+    Both(Focus(x), Lazily(_all_from(l, child) for child in foci(l, x)))
+
+
+def cosmosOf(l: Fold) -> Fold =
+    """
+    cosmosOf :: Fold a a -> Fold a a
+    -- a value, l's foci in it, their foci, and so on, from the top down
+    """
+    plain$((k, x) => phantom(in_sequence(map(k, in_order(_all_from(l, x))))))
+
+
+#: cosmos :: Plated a => Fold a a
+cosmos: Fold = cosmosOf(plate)
+
+
+def cosmosOn(d: Fold) -> Fold =
+    """
+    cosmosOn :: Plated a => Fold s a -> Fold s a
+    """
+    d .. cosmos
+
+
+def cosmosOnOf(d: Fold, l: Fold) -> Fold =
+    """
+    cosmosOnOf :: Fold s a -> Fold a a -> Fold s a
+    """
+    d .. cosmosOf(l)
+
+
+def universeOf(l: Fold, x: T.Any) -> T.List[T.Any] =
+    """
+    universeOf :: Fold a a -> a -> [a]
+    """
+    toListOf(cosmosOf(l), x)
+
+
+def universe(x: T.Any) -> T.List[T.Any] =
+    """
+    universe :: Plated a => a -> [a]
+    -- a value and everything of the same type inside it, from the top down
+    """
+    universeOf(plate, x)
+
+
+def universeOn(b: Fold, s: T.Any) -> T.List[T.Any] =
+    """
+    universeOn :: Plated a => Fold s a -> s -> [a]
+    """
+    universeOnOf(b, plate, s)
+
+
+def universeOnOf(b: Fold, l: Fold, s: T.Any) -> T.List[T.Any] =
+    """
+    universeOnOf :: Fold s a -> Fold a a -> s -> [a]
+    """
+    toListOf(b .. cosmosOf(l), s)
+
+
+# Changing everything inside, from the bottom up. These recurse in the State
+#  monad (without using its state), which doesn't use Python's stack, so they
+#  work on a structure of any depth.
+
+
+def _later(action: () -> T.Any) -> State[T.Any, T.Any] =
+    State(s => ((), s)) `bind` (_ => action())
+
+
+def _deeply(go: T.Any -> T.Any, x: T.Any) -> T.Any =
+    evalState(go(x), ())
+
+
+def transformOf(l: Setter, func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    transformOf :: Traversal a b a b -> (b -> b) -> a -> b
+    """
+    _deeply(go, x) where:
+        def go(y: T.Any) -> T.Any = _later(() => applied(l, go, y) |> fmap$(func))
+
+
+def transform(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    transform :: Plated a => (a -> a) -> a -> a
+    -- applies func to everything of the same type inside a value, from the
+    --  bottom up
+    """
+    transformOf(plate, func, x)
+
+
+def transformOn(b: Setter, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    transformOn :: Plated a => Setter s t a a -> (a -> a) -> s -> t
+    """
+    over(b, transform$(func), s)
+
+
+def transformOnOf(b: Setter, l: Setter, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    transformOnOf :: Setter s t a b -> Traversal a b a b -> (b -> b) -> s -> t
+    """
+    over(b, transformOf$(l, func), s)
+
+
+def rewriteOf(l: Setter, func: T.Any -> Maybe[T.Any], x: T.Any) -> T.Any =
+    """
+    rewriteOf :: Traversal a b a b -> (b -> Maybe a) -> a -> b
+    """
+    _deeply(go, x) where:
+        def go(y: T.Any) -> T.Any = _later(() => applied(l, go, y)) `bind` again
+
+        def again(y: T.Any) -> T.Any = go(m.x) if m `isinstance` Just else pure(y) where:
+            m = func(y)
+
+
+def rewrite(func: T.Any -> Maybe[T.Any], x: T.Any) -> T.Any =
+    """
+    rewrite :: Plated a => (a -> Maybe a) -> a -> a
+    -- applies func everywhere until it gives Nothing everywhere
+    """
+    rewriteOf(plate, func, x)
+
+
+def rewriteOn(b: Setter, func: T.Any -> Maybe[T.Any], s: T.Any) -> T.Any =
+    """
+    rewriteOn :: Plated a => Setter s t a a -> (a -> Maybe a) -> s -> t
+    """
+    over(b, rewrite$(func), s)
+
+
+def rewriteOnOf(b: Setter, l: Setter, func: T.Any -> Maybe[T.Any], s: T.Any) -> T.Any =
+    """
+    rewriteOnOf :: Setter s t a b -> Traversal a b a b -> (b -> Maybe a) -> s -> t
+    """
+    over(b, rewriteOf$(l, func), s)
+
+
+def paraOf(l: Fold, func: (T.Any, T.List[T.Any]) -> T.Any, x: T.Any) -> T.Any =
+    """
+    paraOf :: Fold a a -> (a -> [r] -> r) -> a -> r
+    """
+    _deeply(go, x) where:
+        def go(y: T.Any) -> T.Any = _later(() => traverse(go, toListOf(l, y)) |> fmap$(func$(y)))
+
+
+def para(func: (T.Any, T.List[T.Any]) -> T.Any, x: T.Any) -> T.Any =
+    """
+    para :: Plated a => (a -> [r] -> r) -> a -> r
+    -- folds a value, where func gets each part and its children's results
+    """
+    paraOf(plate, func, x)
+
+
+# With effects (in any monad):
+
+
+def transformMOf(l: Traversal, func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    transformMOf :: Monad m => Traversal a b a b -> (b -> m b) -> a -> m b
+    """
+    traverseOf(l, transformMOf$(l, func), x) `bind` func
+
+
+def transformM(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    transformM :: (Monad m, Plated a) => (a -> m a) -> a -> m a
+    """
+    transformMOf(plate, func, x)
+
+
+def transformMOn(b: Traversal, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    transformMOn :: (Monad m, Plated a) => Traversal s t a a -> (a -> m a) -> s -> m t
+    """
+    traverseOf(b, transformM$(func), s)
+
+
+def transformMOnOf(b: Traversal, l: Traversal, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    transformMOnOf :: Monad m => Traversal s t a b -> Traversal a b a b -> (b -> m b) -> s -> m t
+    """
+    traverseOf(b, transformMOf$(l, func), s)
+
+
+def rewriteMOf(l: Traversal, func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    rewriteMOf :: Monad m => Traversal a b a b -> (b -> m (Maybe a)) -> a -> m b
+    """
+    transformMOf(l, y => func(y) `bind` (m => rewriteMOf(l, func, m.x) if m `isinstance` Just else pure(y)), x)
+
+
+def rewriteM(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    rewriteM :: (Monad m, Plated a) => (a -> m (Maybe a)) -> a -> m a
+    """
+    rewriteMOf(plate, func, x)
+
+
+def rewriteMOn(b: Traversal, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    rewriteMOn :: (Monad m, Plated a) => Traversal s t a a -> (a -> m (Maybe a)) -> s -> m t
+    """
+    traverseOf(b, rewriteM$(func), s)
+
+
+def rewriteMOnOf(b: Traversal, l: Traversal, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    rewriteMOnOf :: Monad m => Traversal s t a b -> Traversal a b a b -> (b -> m (Maybe a)) -> s -> m t
+    """
+    traverseOf(b, rewriteMOf$(l, func), s)
+
+
+# One part at a time:
+
+
+def contextsOf(l: Traversal, x: T.Any) -> T.List[Store[T.Any, T.Any]] =
+    """
+    contextsOf :: Traversal' a a -> a -> [Store a a]
+    """
+    [Store(ident, x)] + [
+        inner |> fmap$(hole.accessor) for hole in holesOf(l, x) for inner in contextsOf(l, hole.position)
+    ]
+
+
+def contexts(x: T.Any) -> T.List[Store[T.Any, T.Any]] =
+    """
+    contexts :: Plated a => a -> [Store a a]
+    -- for each part that universe gives, a Store of it that rebuilds the
+    --  whole value with just that part changed: peek(new, store)
+    """
+    contextsOf(plate, x)
+
+
+def contextsOnOf(b: Traversal, l: Traversal, s: T.Any) -> T.List[Store[T.Any, T.Any]] =
+    """
+    contextsOnOf :: Traversal s t a a -> Traversal' a a -> s -> [Store a t]
+    """
+    [inner |> fmap$(hole.accessor) for hole in holesOf(b, s) for inner in contextsOf(l, hole.position)]
+
+
+def contextsOn(b: Traversal, s: T.Any) -> T.List[Store[T.Any, T.Any]] =
+    """
+    contextsOn :: Plated a => Traversal s t a a -> s -> [Store a t]
+    """
+    contextsOnOf(b, plate, s)
+
+
+def holes(x: T.Any) -> T.List[Store[T.Any, T.Any]] =
+    """
+    holes :: Plated a => a -> [Store a a]
+    -- contexts, but only for the immediate children
+    """
+    holesOf(plate, x)
+
+
+holesOn = holesOf
+
+
+def holesOnOf(b: Traversal, l: Traversal, s: T.Any) -> T.List[Store[T.Any, T.Any]] =
+    """
+    holesOnOf :: Traversal s t a a -> Traversal' a a -> s -> [Store a t]
+    """
+    holesOf(b .. l, s)
+
+
+def parts(k: T.Any) -> T.Any =
+    """
+    parts :: Plated a => Lens' a [a]
+    -- the immediate children, as one list
+    """
+    partsOf(plate)(k)
+
+
+def deep(l: Traversal) -> Traversal =
+    """
+    deep :: Plated s => Traversal s s a b -> Traversal s s a b
+    -- l in the outermost parts that it has any foci in
+    """
+    deepOf(plate, l)
+
+
+def composOpFold(unit: T.Any, op: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    composOpFold :: Plated a => b -> (b -> b -> b) -> (a -> b) -> a -> b
+    """
+    reduce((acc, child) => op(func(child), acc), children(x)[::-1], unit)
+
+
+__all__ = [
+    "Plated",
+    "plate",
+    "uniplate",
+    "children",
+    "cosmosOf",
+    "cosmos",
+    "cosmosOn",
+    "cosmosOnOf",
+    "universeOf",
+    "universe",
+    "universeOn",
+    "universeOnOf",
+    "transformOf",
+    "transform",
+    "transformOn",
+    "transformOnOf",
+    "rewriteOf",
+    "rewrite",
+    "rewriteOn",
+    "rewriteOnOf",
+    "paraOf",
+    "para",
+    "transformMOf",
+    "transformM",
+    "transformMOn",
+    "transformMOnOf",
+    "rewriteMOf",
+    "rewriteM",
+    "rewriteMOn",
+    "rewriteMOnOf",
+    "contextsOf",
+    "contexts",
+    "contextsOnOf",
+    "contextsOn",
+    "holes",
+    "holesOn",
+    "holesOnOf",
+    "parts",
+    "deep",
+    "composOpFold",
+]

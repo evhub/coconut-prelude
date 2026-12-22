@@ -1,0 +1,29 @@
+"""
+System.Exit.Lens: prisms for the exceptions that exit the program.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Control.Lens.Prism import prism_
+from prelude.Control.Lens.Type import Prism
+
+
+case def _exit_status:
+    type(exc: T.Any) -> Maybe[int]
+    case(exc `isinstance` SystemExit) = Just(exc.code if exc.code `isinstance` int else 0 if exc.code is None else 1)
+    case(_) = nothing
+
+
+#: _ExitFailure :: AsExitCode t => Prism' t Int
+#: -- an exception that exits with a failure code
+_ExitFailure: Prism = prism_(SystemExit, exc => _exit_status(exc) |> (m => m if m != Just(0) else nothing))
+
+#: _ExitSuccess :: AsExitCode t => Prism' t ()
+_ExitSuccess: Prism = prism_(_ => SystemExit(0), exc => Just(()) if _exit_status(exc) == Just(0) else nothing)
+
+
+__all__ = [
+    "_ExitFailure",
+    "_ExitSuccess",
+]

@@ -1,0 +1,158 @@
+"""
+Control.Lens.At: optics onto what's at a key or an index.
+
+    {"a": 1} ^. at("b") == nothing
+    {"a": 1} |> at("b") ?~ 2 == {"a": 1, "b": 2}
+    [1, 2, 3] |> ix(1) .~ 20 == [1, 20, 3]
+    {"a", "b"} |> contains("a") .~ False == {"b"}
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping, Set as _Set
+
+from prelude.base.classes import \fmap, pure, rebuild, _is_function
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method, instance
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Control.Lens.Internal import plain, withIndices
+from prelude.Control.Lens.Lens import lens, ilens
+from prelude.Control.Lens.Setter import \set
+from prelude.Control.Lens.Type import Lens, Traversal, IndexedLens, IndexedTraversal
+from prelude.Data.Array import Array, update
+from prelude.Data.List.NonEmpty import NonEmpty
+import prelude.Data.List.NonEmpty as NE
+from prelude.Data.Tree import Node
+
+
+class Ixed(T.Protocol):
+    """
+    class Ixed m where
+        ix :: Index m -> Traversal' m (IxValue m)
+    -- __ix__(key, k) is ix(key)(k)(self)
+    """
+    def __ix__(self, key: T.Any, k: T.Any -> T.Any, /) -> T.Any: ...
+
+
+case def _set_index:
+    """s with b at index i."""
+    type(s: T.Any, i: int, b: T.Any) -> T.Any
+    case(s, i, b if s `hasattr` "_replace" and not s `defines` "__traverse__") = s._replace(**{s._fields[i]: b})
+    case(s, i, b) = rebuild(s, [*xs[:n], b, *xs[n + 1 :]]) where:
+        xs = list(toList(s))
+        n = i % len(xs)
+
+
+case def _ix_at:
+    type(key: T.Any, k: T.Any -> T.Any, s: T.Any) -> T.Any
+    case(key, k, s if s `defines` "__ix__") = method(s, "__ix__")(key, k)
+    case(key, k, s `isinstance` _Mapping) = k(s[key]) |> fmap$(_with_key$(s, key)) if key in s else pure(s)
+    case(key, k, s `isinstance` _Set) = k(()) |> fmap$(const(s)) if key in s else pure(s)
+    case(key, k, s `_is_function`) = k(s(key)) |> fmap$(new => x => new if x == key else s(x))
+    case(key, k, s) = k(s[key]) |> fmap$(_set_index$(s, key)) if -len(s) <= key < len(s) else pure(s)
+
+
+def _with_key(s: T.Any, key: T.Any, x: T.Any) -> T.Any = type(s)({**s, key: x})
+
+
+def ix(key: T.Any) -> Traversal =
+    """
+    ix :: Ixed m => Index m -> Traversal' m (IxValue m)
+    -- a traversal onto the element at key (an index of a sequence, a key of
+    --  a mapping, a path in a Tree, or an argument of a function), if
+    --  there is one
+    """
+    plain$(_ix_at$(key))
+
+
+def iix(key: T.Any) -> IndexedTraversal =
+    """
+    iix :: Ixed m => Index m -> IndexedTraversal' (Index m) m (IxValue m)
+    """
+    withIndices$((k, s) => _ix_at(key, k$(key), s))
+
+
+case def _set_at:
+    type(key: T.Any, s: T.Any, m: Maybe[T.Any]) -> T.Any
+    case(key, s `isinstance` _Mapping, Just(x)) = _with_key(s, key, x)
+    case(key, s `isinstance` _Mapping, _) = type(s)({k: v for k, v in s.items() if k != key})  # type: ignore
+    case(key, s, Just(_)) = s | {key}
+    case(key, s, _) = s - {key}
+
+
+def _get_at(key: T.Any, s: T.Any) -> Maybe[T.Any] =
+    nothing if key not in s else Just(s[key] if s `isinstance` _Mapping else ())
+
+
+def at(key: T.Any) -> Lens =
+    """
+    at :: At m => Index m -> Lens' m (Maybe (IxValue m))
+    -- a lens onto the value at key in a mapping, as a Maybe (or onto
+    --  whether key is in a set, as a Maybe of ()); setting it to Nothing
+    --  removes the key
+    """
+    lens(_get_at$(key), _set_at$(key))
+
+
+def iat(key: T.Any) -> IndexedLens =
+    """
+    iat :: At m => Index m -> IndexedLens' (Index m) m (Maybe (IxValue m))
+    """
+    ilens(s => (key, _get_at(key, s)), _set_at$(key))
+
+
+def sans(key: T.Any, s: T.Any) -> T.Any =
+    """
+    sans :: At m => Index m -> m -> m
+    -- a mapping or a set without a key
+    """
+    \set(at(key), nothing, s)
+
+
+def contains(key: T.Any) -> Lens =
+    """
+    contains :: Contains m => Index m -> Lens' m Bool
+    -- whether key is in a set
+    """
+    lens(s => key in s, (s, there) => _set_at(key, s, Just(()) if there else nothing))
+
+
+def icontains(key: T.Any) -> IndexedLens =
+    """
+    icontains :: Contains m => Index m -> IndexedLens' (Index m) m Bool
+    """
+    ilens(s => (key, key in s), (s, there) => _set_at(key, s, Just(()) if there else nothing))
+
+
+@instance(Array)
+class _ArrayIxed:
+    def __ix__(self: T.Any, key: T.Any, k: T.Any -> T.Any) -> T.Any =
+        k(m.x) |> fmap$(x => update(self, [(key, x)])) if m `isinstance` Just else pure(self) where:
+            m = self.__atMaybe__(key)
+
+
+@instance(NonEmpty)
+class _NonEmptyIxed:
+    def __ix__(self: T.Any, key: T.Any, k: T.Any -> T.Any) -> T.Any =
+        _ix_at(key, k, NE.toList(self)) |> fmap$(NE.fromList)
+
+
+@instance(Node)
+class _TreeIxed:
+    case def __ix__:
+        type(self: T.Any, key: T.Any, k: T.Any -> T.Any) -> T.Any
+        case(self, key, k if not key) = k(self.rootLabel) |> fmap$(x => Node(x, self.subForest))
+        case(self, key, k) = _ix_at(key[0], st => _ix_at(key[1:], k, st), self.subForest) |> fmap$(
+            ts => Node(self.rootLabel, ts)
+        )
+
+
+__all__ = [
+    "Ixed",
+    "ix",
+    "iix",
+    "at",
+    "iat",
+    "sans",
+    "contains",
+    "icontains",
+]

@@ -1,0 +1,178 @@
+"""
+Data.Aeson.Lens: optics for JSON (the lens-aeson package).
+
+    v = toJSON({"users": [{"name": "Ann", "age": 30}, {"name": "Bo"}]})
+    v ^.. key("users") .. values .. key("name") .. _String == ["Ann", "Bo"]
+    v |> key("users") .. nth(0) .. key("age") .. _Number +~ 1
+
+They also work directly on JSON text (a str or bytes), which they parse and
+write back:
+
+    '{"a": [1, 2]}' |> key("a") .. nth(0) .~ 5 == '{"a":[5,2]}'
+
+Unlike in Haskell, whatever is put where there was a Value is converted with
+toJSON, so there's no need to write Number(5) there.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.instances import defines
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Control.Lens.At import at, ix
+from prelude.Control.Lens.Indexed import itraversed
+from prelude.Control.Lens.Internal import Indexed, plain
+from prelude.Control.Lens.Iso import iso, mapping
+from prelude.Control.Lens.Prism import prism_
+from prelude.Control.Lens.Type import Iso, Prism, Traversal, IndexedTraversal
+from prelude.Data.Aeson import (
+    Value,
+    Object,
+    Array,
+    String,
+    Number,
+    Bool,
+    Null,
+    encode,
+    decode,
+    toJSON,
+    fromJSON,
+    Success,
+)
+
+
+case def _text_value:
+    """(AsValue) The Value of a Value or of some JSON text."""
+    type(s: T.Any) -> Maybe[Value]
+    case(s `isinstance` Value) = Just(s)
+    case(s `isinstance` (str, bytes)) = decode(Value, s)
+    case(_) = nothing
+
+
+case def _write_back:
+    """A new Value in the form that the old one had."""
+    type(old: T.Any, new: T.Any) -> T.Any
+    case(_ `isinstance` str, new) = encode(new).decode("utf-8")
+    case(_ `isinstance` bytes, new) = encode(new)
+    case(_, new) = toJSON(new)
+
+
+def _traverse_value(k: T.Any -> T.Any, s: T.Any) -> T.Any =
+    k(v.x) |> fmap$(_write_back$(s)) if v `isinstance` Just else pure(s) where:
+        v = _text_value(s)
+
+
+case def _Value:
+    """
+    _Value :: AsValue t => Prism' t Value
+    -- the Value of some JSON text, if it's valid (or a Value itself); review
+    --  gives a Value
+    """
+    type(k: T.Any) -> T.Any
+    case(k if k `isinstance` Indexed or callable(k) or k `defines` "__wander__") = plain(_traverse_value, k)
+    case(k) = prism_(toJSON, _text_value)(k)
+
+
+#: (what a Value is replaced by can be anything with a toJSON)
+_as_json: Iso = iso(ident, toJSON)
+
+
+def _primitive(cls: T.Any, get: T.Any -> T.Any) -> Prism =
+    _Value .. prism_(cls, v => Just(get(v)) if v `isinstance` cls else nothing)
+
+
+#: _String :: AsValue t => Prism' t Text
+_String: Prism = _primitive(String, .text)
+
+#: _Bool :: AsValue t => Prism' t Bool
+_Bool: Prism = _primitive(Bool, .b)
+
+#: _Object :: AsValue t => Prism' t (KeyMap Value)
+_Object: Prism = _primitive(Object, .items)
+
+#: _Array :: AsValue t => Prism' t (Vector Value)
+_Array: Prism = _primitive(Array, .elems)
+
+#: _Null :: AsValue t => Prism' t ()
+_Null: Prism = _Value .. prism_(_ => Null(), v => Just(()) if v `isinstance` Null else nothing)
+
+#: nonNull :: Prism' Value Value
+nonNull: Prism = prism_(ident, v => nothing if v `isinstance` Null else Just(v))
+
+#: _Number :: AsNumber t => Prism' t Scientific
+_Number: Prism = _primitive(Number, .n)
+
+#: _Double :: AsNumber t => Prism' t Double
+_Double: Prism = _Number .. iso(float, ident)
+
+#: _Integer :: AsNumber t => Prism' t Integer
+#: -- rounded down
+_Integer: Prism = _Number .. iso(n => int(n // 1), ident)
+
+_Integral = _Integer
+
+#: _Key :: IsKey t => Iso' t Key
+#: -- keys are strs; this decodes bytes
+_Key: Iso = iso(k => k.decode("utf-8", "replace") if k `isinstance` bytes else k, ident)
+
+#: values :: AsValue t => IndexedTraversal' Int t Value
+#: -- the elements of an array
+values: IndexedTraversal = _Array .. itraversed .. _as_json
+
+#: members :: AsValue t => IndexedTraversal' Key t Value
+#: -- the values of an object
+members: IndexedTraversal = _Object .. itraversed .. _as_json
+
+
+def key(k: str) -> Traversal =
+    """
+    key :: AsValue t => Key -> Traversal' t Value
+    -- the value at a key, if this is an object that has it
+    """
+    _Object .. ix(k) .. _as_json
+
+
+def atKey(k: str) -> Traversal =
+    """
+    atKey :: AsValue t => Key -> Traversal' t (Maybe Value)
+    -- the value at a key, or Nothing; this can add and remove keys
+    """
+    _Object .. at(k) .. mapping(_as_json)
+
+
+def nth(i: int) -> Traversal =
+    """
+    nth :: AsValue t => Int -> Traversal' t Value
+    -- an element of an array
+    """
+    _Array .. ix(i) .. _as_json
+
+
+def _JSON(tp: T.Any) -> Prism =
+    """
+    _JSON :: (FromJSON a, ToJSON a) => Prism' t a
+    -- JSON as a value of a type, which Haskell infers
+    """
+    _Value .. prism_(toJSON, v => fromJSON(tp, v) |> (r => Just(r.x) if r `isinstance` Success else nothing))
+
+
+__all__ = [
+    "_Value",
+    "_String",
+    "_Bool",
+    "_Object",
+    "_Array",
+    "_Null",
+    "nonNull",
+    "_Number",
+    "_Double",
+    "_Integer",
+    "_Integral",
+    "_Key",
+    "values",
+    "members",
+    "key",
+    "atKey",
+    "nth",
+    "_JSON",
+]

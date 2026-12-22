@@ -348,8 +348,12 @@ def foldlM[A, B](func: (B, A) -> T.Any, init: B, xs: A$[]) -> T.Any =
 type Traversable[A] = A$[]
 
 
-def _snoc(xs: T.Tuple[T.Any, ...], x: T.Any) -> T.Tuple[T.Any, ...] =
-    xs + (x,)
+def _push(stack: T.Any, x: T.Any) -> T.Any = (x, stack)
+
+
+def _pushed(stack: T.Any) -> T.List[T.Any] =
+    """What _push put on a stack, in the order it was pushed."""
+    list(iterate(.[1], stack) |> takewhile$(bool) |> map$(.[0]))[::-1]
 
 
 case def traverse:
@@ -365,7 +369,7 @@ case def traverse:
         keys = xs.keys() |> tuple
         traverse(func, xs.values() |> tuple) |> fmap$(vals => rebuild(xs, zip(keys, vals)))
     case(func, xs) =
-        reduce((acc, x) => liftA2(_snoc, acc, func(x)), toList(xs), pure(())) |> fmap$(rebuild$(xs))
+        reduce((acc, x) => liftA2(_push, acc, func(x)), toList(xs), pure(())) |> fmap$(_pushed ..> rebuild$(xs))
 
 
 def sequenceA(xs: T.Any) -> T.Any =

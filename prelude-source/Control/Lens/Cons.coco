@@ -1,0 +1,95 @@
+"""
+Control.Lens.Cons: the ends of lists and other sequences.
+
+    [1, 2, 3] ^? _head == Just(1)
+    "abc" |> _tail %~ str.upper == "aBC"
+"""
+
+import typing as T
+
+from prelude.base.classes import rebuild
+from prelude.base.foldable import toList
+from prelude.base.types import Maybe, Left, Right
+from prelude.Control.Lens.Fold import preview
+from prelude.Control.Lens.Prism import prism
+from prelude.Control.Lens.Review import review
+from prelude.Control.Lens.Tuple import _1, _2
+from prelude.Control.Lens.Type import Prism, Traversal
+
+
+def _parts(s: T.Any) -> T.List[T.Any] = list(toList(s))
+
+
+def _split_first(s: T.Any) -> T.Any =
+    Right((xs[0], rebuild(s, xs[1:]))) if xs else Left(s) where:
+        xs = _parts(s)
+
+
+def _split_last(s: T.Any) -> T.Any =
+    Right((rebuild(s, xs[:-1]), xs[-1])) if xs else Left(s) where:
+        xs = _parts(s)
+
+
+#: _Cons :: Cons s t a b => Prism s t (a, s) (b, t)
+#: -- the first element of a sequence and the rest of it, if it has any
+_Cons: Prism = prism((def ((x, xs)) => rebuild(xs, [x, *_parts(xs)])), _split_first)
+
+#: _Snoc :: Snoc s t a b => Prism s t (s, a) (t, b)
+#: -- all but the last element of a sequence, and the last one, if it has any
+_Snoc: Prism = prism((def ((xs, x)) => rebuild(xs, [*_parts(xs), x])), _split_last)
+
+#: _head :: Cons s s a a => Traversal' s a
+_head: Traversal = _Cons .. _1
+
+#: _tail :: Cons s s a a => Traversal' s s
+_tail: Traversal = _Cons .. _2
+
+#: _init :: Snoc s s a a => Traversal' s s
+_init: Traversal = _Snoc .. _1
+
+#: _last :: Snoc s s a a => Traversal' s a
+_last: Traversal = _Snoc .. _2
+
+
+def cons(x: T.Any, xs: T.Any) -> T.Any =
+    """
+    cons :: Cons s s a a => a -> s -> s
+    (<|) = cons
+    """
+    review(_Cons, (x, xs))
+
+
+def uncons(s: T.Any) -> Maybe[(T.Any; T.Any)] =
+    """
+    uncons :: Cons s s a a => s -> Maybe (a, s)
+    """
+    preview(_Cons, s)
+
+
+def snoc(xs: T.Any, x: T.Any) -> T.Any =
+    """
+    snoc :: Snoc s s a a => s -> a -> s
+    (|>) = snoc
+    """
+    review(_Snoc, (xs, x))
+
+
+def unsnoc(s: T.Any) -> Maybe[(T.Any; T.Any)] =
+    """
+    unsnoc :: Snoc s s a a => s -> Maybe (s, a)
+    """
+    preview(_Snoc, s)
+
+
+__all__ = [
+    "_Cons",
+    "_Snoc",
+    "_head",
+    "_tail",
+    "_init",
+    "_last",
+    "cons",
+    "uncons",
+    "snoc",
+    "unsnoc",
+]

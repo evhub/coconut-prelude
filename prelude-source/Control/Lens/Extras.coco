@@ -1,0 +1,20 @@
+"""
+Control.Lens.Extras: checking whether a value matches a prism.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Prism import matching
+from prelude.Control.Lens.Type import Prism
+from prelude.base.types import Right
+
+
+def is_(p: Prism, s: T.Any) -> bool =
+    """
+    is :: APrism s t a b -> s -> Bool
+    -- is_(_Just, m)
+    """
+    matching(p, s) `isinstance` Right
+
+
+__all__ = ["is_"]

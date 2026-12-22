@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe25cc64e
+# __coconut_hash__ = 0xb7209405
 
 # Compiled with Coconut version 3.4.0-post_dev13
 # This file was compiled from ../../prelude-source/tests/test_do.coco by the Coconut compiler; edit that file rather than this one.
@@ -135,386 +135,403 @@ from prelude.Control.Monad.Trans.State import evalStateT  #16 (line in Coconut s
 from prelude.Control.Monad.State.Class import get as getM  #17 (line in Coconut source)
 from prelude.Control.Monad.State.Class import put as putM  #17 (line in Coconut source)
 from prelude.base.classes import lift  #18 (line in Coconut source)
-from prelude.Text.Parsec import Parsec  #19 (line in Coconut source)
-from prelude.Text.Parsec import char  #19 (line in Coconut source)
-from prelude.Text.Parsec import digit  #19 (line in Coconut source)
-from prelude.Text.Parsec import many1  #19 (line in Coconut source)
-from prelude.Text.Parsec import sepBy  #19 (line in Coconut source)
-from prelude.Text.Parsec import parse  #19 (line in Coconut source)
-from prelude.Test.QuickCheck import Gen  #20 (line in Coconut source)
-from prelude.Test.QuickCheck import choose as chooseGen  #20 (line in Coconut source)
-from prelude.Test.QuickCheck import vectorOf  #20 (line in Coconut source)
-from prelude.Test.QuickCheck import generate  #20 (line in Coconut source)
-from prelude.Data.List.NonEmpty import NonEmpty  #21 (line in Coconut source)
+from prelude.tests.helpers import raised  #19 (line in Coconut source)
+from prelude.Text.Parsec import Parsec  #20 (line in Coconut source)
+from prelude.Text.Parsec import char  #20 (line in Coconut source)
+from prelude.Text.Parsec import digit  #20 (line in Coconut source)
+from prelude.Text.Parsec import many1  #20 (line in Coconut source)
+from prelude.Text.Parsec import sepBy  #20 (line in Coconut source)
+from prelude.Text.Parsec import parse  #20 (line in Coconut source)
+from prelude.Test.QuickCheck import Gen  #21 (line in Coconut source)
+from prelude.Test.QuickCheck import choose as chooseGen  #21 (line in Coconut source)
+from prelude.Test.QuickCheck import vectorOf  #21 (line in Coconut source)
+from prelude.Test.QuickCheck import generate  #21 (line in Coconut source)
+from prelude.Data.List.NonEmpty import NonEmpty  #22 (line in Coconut source)
 
 
-@_coconut_tco  #24 (line in Coconut source)
-def half(n: int) -> Maybe[int]:  #24 (line in Coconut source)
-    if n % 2 == 0:  #24 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(n // 2)  #24 (line in Coconut source)
-    return nothing  #24 (line in Coconut source)
+@_coconut_tco  #25 (line in Coconut source)
+def half(n: int) -> Maybe[int]:  #25 (line in Coconut source)
+    if n % 2 == 0:  #25 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(n // 2)  #25 (line in Coconut source)
+    return nothing  #25 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(half)  #24 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(half)  #25 (line in Coconut source)
 
 
-@do  #27 (line in Coconut source)
-async def halves(x: int, y: int=4) -> Maybe[int]:  #28 (line in Coconut source)
-    """Half of each, added."""  #29 (line in Coconut source)
-    a = await half(x)  #30 (line in Coconut source)
-    b = await half(y)  #31 (line in Coconut source)
-    return Just(a + b)  #32 (line in Coconut source)
+@do  #28 (line in Coconut source)
+async def halves(x: int, y: int=4) -> Maybe[int]:  #29 (line in Coconut source)
+    """Half of each, added."""  #30 (line in Coconut source)
+    a = await half(x)  #31 (line in Coconut source)
+    b = await half(y)  #32 (line in Coconut source)
+    return Just(a + b)  #33 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(halves)  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(halves)  #28 (line in Coconut source)
 
 
-def test_do_maybe() -> None:  #35 (line in Coconut source)
-    assert halves(2) == Just(3)  #36 (line in Coconut source)
-    assert halves(2, y=8) == Just(5)  #37 (line in Coconut source)
-    assert halves(1) == nothing  #38 (line in Coconut source)
-    assert halves(2, 3) == nothing  #39 (line in Coconut source)
-    assert halves.__name__ == "halves", _coconut_assert_msg('halves.__name__ == "halves"', 'halves.__name__', halves.__name__)  #40 (line in Coconut source)
-    assert halves.__doc__ == "Half of each, added.", _coconut_assert_msg('halves.__doc__ == "Half of each, added."', 'halves.__doc__', halves.__doc__)  #41 (line in Coconut source)
+def test_do_maybe() -> None:  #36 (line in Coconut source)
+    assert halves(2) == Just(3)  #37 (line in Coconut source)
+    assert halves(2, y=8) == Just(5)  #38 (line in Coconut source)
+    assert halves(1) == nothing  #39 (line in Coconut source)
+    assert halves(2, 3) == nothing  #40 (line in Coconut source)
+    assert halves.__name__ == "halves", _coconut_assert_msg('halves.__name__ == "halves"', 'halves.__name__', halves.__name__)  #41 (line in Coconut source)
+    assert halves.__doc__ == "Half of each, added.", _coconut_assert_msg('halves.__doc__ == "Half of each, added."', 'halves.__doc__', halves.__doc__)  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_maybe)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_maybe)  #36 (line in Coconut source)
 
 
-@do  #44 (line in Coconut source)
-async def quarter(n: int) -> Maybe[int]:  #45 (line in Coconut source)
-    return half(await half(n))  #45 (line in Coconut source)
+@do  #45 (line in Coconut source)
+async def quarter(n: int) -> Maybe[int]:  #46 (line in Coconut source)
+    return half(await half(n))  #46 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(quarter)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(quarter)  #45 (line in Coconut source)
 
 
-@do  #48 (line in Coconut source)
-async def all_halves(ns: _coconut.typing.Sequence[int]) -> Maybe[T.List[int]]:  #49 (line in Coconut source)
-    return Just([await half(n) for n in ns])  #49 (line in Coconut source)
+@do  #49 (line in Coconut source)
+async def all_halves(ns: _coconut.typing.Sequence[int]) -> Maybe[T.List[int]]:  #50 (line in Coconut source)
+    return Just([await half(n) for n in ns])  #50 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(all_halves)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(all_halves)  #49 (line in Coconut source)
 
 
-@do  #52 (line in Coconut source)
-async def piped(n: int) -> Maybe[int]:  #53 (line in Coconut source)
-    return Just((await half(n)) + 1)  #53 (line in Coconut source)
+@do  #53 (line in Coconut source)
+async def piped(n: int) -> Maybe[int]:  #54 (line in Coconut source)
+    return Just((await half(n)) + 1)  #54 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(piped)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(piped)  #53 (line in Coconut source)
 
 
-def test_do_expressions() -> None:  #56 (line in Coconut source)
-    assert [quarter(n) for n in (8, 6, 5)] == [Just(2), nothing, nothing]  #57 (line in Coconut source)
-    assert all_halves([2, 4]) == Just([1, 2])  #58 (line in Coconut source)
-    assert all_halves([2, 3]) == nothing  #59 (line in Coconut source)
-    assert piped(4) == Just(3)  #60 (line in Coconut source)
+def test_do_expressions() -> None:  #57 (line in Coconut source)
+    assert [quarter(n) for n in (8, 6, 5)] == [Just(2), nothing, nothing]  #58 (line in Coconut source)
+    assert all_halves([2, 4]) == Just([1, 2])  #59 (line in Coconut source)
+    assert all_halves([2, 3]) == nothing  #60 (line in Coconut source)
+    assert piped(4) == Just(3)  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_expressions)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_expressions)  #57 (line in Coconut source)
 
 
-@do  #63 (line in Coconut source)
-async def checked_div(x: int, y: int) -> Either[str, int]:  #64 (line in Coconut source)
-    if y == 0:  #65 (line in Coconut source)
-        await Left("division by zero")  #66 (line in Coconut source)
-    return Right(x // y)  #67 (line in Coconut source)
+@do  #64 (line in Coconut source)
+async def checked_div(x: int, y: int) -> Either[str, int]:  #65 (line in Coconut source)
+    if y == 0:  #66 (line in Coconut source)
+        await Left("division by zero")  #67 (line in Coconut source)
+    return Right(x // y)  #68 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(checked_div)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(checked_div)  #64 (line in Coconut source)
 
 
-def test_do_either() -> None:  #70 (line in Coconut source)
-    assert checked_div(6, 2) == Right(3)  #71 (line in Coconut source)
-    assert checked_div(6, 0) == Left("division by zero")  #72 (line in Coconut source)
+def test_do_either() -> None:  #71 (line in Coconut source)
+    assert checked_div(6, 2) == Right(3)  #72 (line in Coconut source)
+    assert checked_div(6, 0) == Left("division by zero")  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_either)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_either)  #71 (line in Coconut source)
 
 
-@do  #75 (line in Coconut source)
-async def pythagorean(n: int) -> T.List[(_coconut.typing.Tuple[int, int, int])]:  #76 (line in Coconut source)
-    a = await among([*range(1, n),])  #77 (line in Coconut source)
-    b = await among([*range(a, n),])  #78 (line in Coconut source)
-    c = await among([*range(b, n),])  #79 (line in Coconut source)
-    await guard(a**2 + b**2 == c**2)  #80 (line in Coconut source)
-    return [(a, b, c),]  #81 (line in Coconut source)
+@do  #76 (line in Coconut source)
+async def pythagorean(n: int) -> T.List[(_coconut.typing.Tuple[int, int, int])]:  #77 (line in Coconut source)
+    a = await among([*range(1, n),])  #78 (line in Coconut source)
+    b = await among([*range(a, n),])  #79 (line in Coconut source)
+    c = await among([*range(b, n),])  #80 (line in Coconut source)
+    await guard(a**2 + b**2 == c**2)  #81 (line in Coconut source)
+    return [(a, b, c),]  #82 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pythagorean)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pythagorean)  #76 (line in Coconut source)
 
 
-@do  #84 (line in Coconut source)
-async def logic_pair() -> Logic[(_coconut.typing.Tuple[int, str])]:  #85 (line in Coconut source)
-    n = await choose([1, 2])  #86 (line in Coconut source)
-    s = await choose("ab")  #87 (line in Coconut source)
-    return pure((n, s))  #88 (line in Coconut source)
+@do  #85 (line in Coconut source)
+async def logic_pair() -> Logic[(_coconut.typing.Tuple[int, str])]:  #86 (line in Coconut source)
+    n = await choose([1, 2])  #87 (line in Coconut source)
+    s = await choose("ab")  #88 (line in Coconut source)
+    return pure((n, s))  #89 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logic_pair)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logic_pair)  #85 (line in Coconut source)
 
 
-@do  #91 (line in Coconut source)
-async def grid() -> NonEmpty[int]:  #92 (line in Coconut source)
-    x = await NonEmpty(1, [2,])  #93 (line in Coconut source)
-    y = await NonEmpty(10, [20,])  #94 (line in Coconut source)
-    return NonEmpty(x + y, [])  #95 (line in Coconut source)
+@do  #92 (line in Coconut source)
+async def grid() -> NonEmpty[int]:  #93 (line in Coconut source)
+    x = await NonEmpty(1, [2,])  #94 (line in Coconut source)
+    y = await NonEmpty(10, [20,])  #95 (line in Coconut source)
+    return NonEmpty(x + y, [])  #96 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(grid)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(grid)  #92 (line in Coconut source)
 
 
-def test_do_replays() -> None:  #98 (line in Coconut source)
-    assert pythagorean(14) == [(3, 4, 5), (5, 12, 13), (6, 8, 10)]  #99 (line in Coconut source)
-    assert observeAll(logic_pair()) == [(1, "a"), (1, "b"), (2, "a"), (2, "b")]  #100 (line in Coconut source)
-    assert grid() == NonEmpty(11, [21, 12, 22])  #101 (line in Coconut source)
+def test_do_replays() -> None:  #99 (line in Coconut source)
+    assert pythagorean(14) == [(3, 4, 5), (5, 12, 13), (6, 8, 10)]  #100 (line in Coconut source)
+    assert observeAll(logic_pair()) == [(1, "a"), (1, "b"), (2, "a"), (2, "b")]  #101 (line in Coconut source)
+    assert grid() == NonEmpty(11, [21, 12, 22])  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_replays)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_replays)  #99 (line in Coconut source)
 
 
-@do  #104 (line in Coconut source)
-async def fresh_name(prefix: str) -> State[int, str]:  #105 (line in Coconut source)
-    n = await get  #106 (line in Coconut source)
-    await put(n + 1)  #107 (line in Coconut source)
-    return State.__pure__("{_coconut_format_0}{_coconut_format_1}".format(_coconut_format_0=(prefix), _coconut_format_1=(n)))  #108 (line in Coconut source)
+@do  #105 (line in Coconut source)
+async def fresh_name(prefix: str) -> State[int, str]:  #106 (line in Coconut source)
+    n = await get  #107 (line in Coconut source)
+    await put(n + 1)  #108 (line in Coconut source)
+    return State.__pure__("{_coconut_format_0}{_coconut_format_1}".format(_coconut_format_0=(prefix), _coconut_format_1=(n)))  #109 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fresh_name)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fresh_name)  #105 (line in Coconut source)
 
 
-@do  #111 (line in Coconut source)
-async def names() -> State[int, (_coconut.typing.Tuple[str, str])]:  #112 (line in Coconut source)
-    return pure((await fresh_name("x"), await fresh_name("y")))  #113 (line in Coconut source)
+@do  #112 (line in Coconut source)
+async def names() -> State[int, (_coconut.typing.Tuple[str, str])]:  #113 (line in Coconut source)
+    return pure((await fresh_name("x"), await fresh_name("y")))  #114 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(names)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(names)  #112 (line in Coconut source)
 
 
-@do  #116 (line in Coconut source)
-async def greeting() -> Reader[T.Dict[str, str], str]:  #117 (line in Coconut source)
-    name = await asks(_coconut.operator.itemgetter(("name")))  #118 (line in Coconut source)
-    return pure("hello " + name)  #119 (line in Coconut source)
+@do  #117 (line in Coconut source)
+async def greeting() -> Reader[T.Dict[str, str], str]:  #118 (line in Coconut source)
+    name = await asks(_coconut.operator.itemgetter(("name")))  #119 (line in Coconut source)
+    return pure("hello " + name)  #120 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(greeting)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(greeting)  #117 (line in Coconut source)
 
 
-@do  #122 (line in Coconut source)
-async def logged(x: int) -> Writer[T.List[str], int]:  #123 (line in Coconut source)
-    await tell(["got {_coconut_format_0}".format(_coconut_format_0=(x)),])  #124 (line in Coconut source)
-    await tell(["done",])  #125 (line in Coconut source)
-    return pure(x + 1)  #126 (line in Coconut source)
+@do  #123 (line in Coconut source)
+async def logged(x: int) -> Writer[T.List[str], int]:  #124 (line in Coconut source)
+    await tell(["got {_coconut_format_0}".format(_coconut_format_0=(x)),])  #125 (line in Coconut source)
+    await tell(["done",])  #126 (line in Coconut source)
+    return pure(x + 1)  #127 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged)  #123 (line in Coconut source)
 
 
-def test_do_state_reader_writer() -> None:  #129 (line in Coconut source)
-    assert runState(names(), 3) == (("x3", "y4"), 5)  #130 (line in Coconut source)
-    assert evalState(names(), 0) == ("x0", "y1")  #131 (line in Coconut source)
-    assert runReader(greeting(), {"name": "Ada"}) == "hello Ada"  #132 (line in Coconut source)
-    assert runWriter(logged(1)) == (2, ["got 1", "done"])  #133 (line in Coconut source)
+def test_do_state_reader_writer() -> None:  #130 (line in Coconut source)
+    assert runState(names(), 3) == (("x3", "y4"), 5)  #131 (line in Coconut source)
+    assert evalState(names(), 0) == ("x0", "y1")  #132 (line in Coconut source)
+    assert runReader(greeting(), {"name": "Ada"}) == "hello Ada"  #133 (line in Coconut source)
+    assert runWriter(logged(1)) == (2, ["got 1", "done"])  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_state_reader_writer)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_state_reader_writer)  #130 (line in Coconut source)
 
 
-@do  #136 (line in Coconut source)
-async def counter() -> StateT:  #137 (line in Coconut source)
-    n = await getM  #138 (line in Coconut source)
-    await putM(n + 1)  #139 (line in Coconut source)
-    extra = await lift(Just(10))  #140 (line in Coconut source)
-    return pure(n + extra)  #141 (line in Coconut source)
+@do  #137 (line in Coconut source)
+async def counter() -> StateT:  #138 (line in Coconut source)
+    n = await getM  #139 (line in Coconut source)
+    await putM(n + 1)  #140 (line in Coconut source)
+    extra = await lift(Just(10))  #141 (line in Coconut source)
+    return pure(n + extra)  #142 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(counter)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(counter)  #137 (line in Coconut source)
 
 
-def test_do_transformer() -> None:  #144 (line in Coconut source)
-    assert evalStateT(counter(), 5) == Just(15)  #145 (line in Coconut source)
+def test_do_transformer() -> None:  #145 (line in Coconut source)
+    assert evalStateT(counter(), 5) == Just(15)  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_transformer)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_transformer)  #145 (line in Coconut source)
 
 
-@runIO  #148 (line in Coconut source)
-@do  #149 (line in Coconut source)
-async def shout(path: str) -> IO[int]:  #150 (line in Coconut source)
-    await writeFile(path, "some text")  #151 (line in Coconut source)
-    text = await readFile(path)  #152 (line in Coconut source)
-    ref = await newIORef(0)  #153 (line in Coconut source)
-    await mapM_(lambda _: modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), text)  #154 (line in Coconut source)
-    return readIORef(ref)  #155 (line in Coconut source)
+@runIO  #149 (line in Coconut source)
+@do  #150 (line in Coconut source)
+async def shout(path: str) -> IO[int]:  #151 (line in Coconut source)
+    await writeFile(path, "some text")  #152 (line in Coconut source)
+    text = await readFile(path)  #153 (line in Coconut source)
+    ref = await newIORef(0)  #154 (line in Coconut source)
+    await mapM_(lambda _: modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), text)  #155 (line in Coconut source)
+    return readIORef(ref)  #156 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shout)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shout)  #149 (line in Coconut source)
 
 
-@do  #158 (line in Coconut source)
-async def count_down(ref: T.Any, n: int) -> IO[Unit]:  #159 (line in Coconut source)
-    while await readIORef(ref) < n:  #160 (line in Coconut source)
-        await modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))  #161 (line in Coconut source)
-    return pure(())  #162 (line in Coconut source)
+@do  #159 (line in Coconut source)
+async def count_down(ref: T.Any, n: int) -> IO[Unit]:  #160 (line in Coconut source)
+    while await readIORef(ref) < n:  #161 (line in Coconut source)
+        await modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))  #162 (line in Coconut source)
+    return pure(())  #163 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(count_down)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(count_down)  #159 (line in Coconut source)
 
 
-def test_do_io(tmp_path: T.Any) -> None:  #165 (line in Coconut source)
-    assert shout(str(tmp_path / "f")) == 9  #166 (line in Coconut source)
-    ref = unIO(newIORef(0))  #167 (line in Coconut source)
-    unIO(count_down(ref, 5000))  #168 (line in Coconut source)
-    assert unIO(readIORef(ref)) == 5000  #169 (line in Coconut source)
+def test_do_io(tmp_path: T.Any) -> None:  #166 (line in Coconut source)
+    assert shout(str(tmp_path / "f")) == 9  #167 (line in Coconut source)
+    ref = unIO(newIORef(0))  #168 (line in Coconut source)
+    unIO(count_down(ref, 5000))  #169 (line in Coconut source)
+    assert unIO(readIORef(ref)) == 5000  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_io)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_io)  #166 (line in Coconut source)
 
 
-@do  #172 (line in Coconut source)
-async def transfer(src: TVar[int], dst: TVar[int], n: int) -> STM[Unit]:  #173 (line in Coconut source)
-    balance = await readTVar(src)  #174 (line in Coconut source)
-    await check(balance >= n)  #175 (line in Coconut source)
-    await writeTVar(src, balance - n)  #176 (line in Coconut source)
-    return writeTVar(dst, await readTVar(dst) + n)  #177 (line in Coconut source)
+@do  #173 (line in Coconut source)
+async def transfer(src: TVar[int], dst: TVar[int], n: int) -> STM[Unit]:  #174 (line in Coconut source)
+    balance = await readTVar(src)  #175 (line in Coconut source)
+    await check(balance >= n)  #176 (line in Coconut source)
+    await writeTVar(src, balance - n)  #177 (line in Coconut source)
+    return writeTVar(dst, await readTVar(dst) + n)  #178 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transfer)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transfer)  #173 (line in Coconut source)
 
 
-def test_do_stm() -> None:  #180 (line in Coconut source)
-    a, b = unIO(newTVarIO(5)), unIO(newTVarIO(1))  #181 (line in Coconut source)
-    unIO(atomically(transfer(a, b, 3)))  #182 (line in Coconut source)
-    assert (unIO(readTVarIO(a)), unIO(readTVarIO(b))) == (2, 4)  #183 (line in Coconut source)
+def test_do_stm() -> None:  #181 (line in Coconut source)
+    a, b = unIO(newTVarIO(5)), unIO(newTVarIO(1))  #182 (line in Coconut source)
+    unIO(atomically(transfer(a, b, 3)))  #183 (line in Coconut source)
+    assert (unIO(readTVarIO(a)), unIO(readTVarIO(b))) == (2, 4)  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_stm)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_stm)  #181 (line in Coconut source)
 
 
-@do  #186 (line in Coconut source)
-async def pair() -> Parsec[(_coconut.typing.Tuple[int, T.List[str]])]:  #187 (line in Coconut source)
-    n = int("".join(await many1(digit)))  #188 (line in Coconut source)
-    await char(":")  #189 (line in Coconut source)
-    items = await sepBy(digit, char(","))  #190 (line in Coconut source)
-    return pure((n, items))  #191 (line in Coconut source)
+@do  #187 (line in Coconut source)
+async def pair() -> Parsec[(_coconut.typing.Tuple[int, T.List[str]])]:  #188 (line in Coconut source)
+    n = int("".join(await many1(digit)))  #189 (line in Coconut source)
+    await char(":")  #190 (line in Coconut source)
+    items = await sepBy(digit, char(","))  #191 (line in Coconut source)
+    return pure((n, items))  #192 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair)  #186 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair)  #187 (line in Coconut source)
 
 
-@do  #194 (line in Coconut source)
-async def sized_list() -> Gen[T.List[int]]:  #195 (line in Coconut source)
-    n = await chooseGen((1, 3))  #196 (line in Coconut source)
-    return vectorOf(n, chooseGen((0, 9)))  #197 (line in Coconut source)
+@do  #195 (line in Coconut source)
+async def sized_list() -> Gen[T.List[int]]:  #196 (line in Coconut source)
+    n = await chooseGen((1, 3))  #197 (line in Coconut source)
+    return vectorOf(n, chooseGen((0, 9)))  #198 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sized_list)  #194 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sized_list)  #195 (line in Coconut source)
 
 
-def test_do_parsers_and_generators() -> None:  #200 (line in Coconut source)
-    assert parse(pair(), "", "12:3,4") == Right((12, ["3", "4"]))  #201 (line in Coconut source)
-    assert (isinstance)(parse(pair(), "", "12"), Left)  #202 (line in Coconut source)
-    assert 1 <= len(unIO(generate(sized_list()))) <= 3  #203 (line in Coconut source)
+def test_do_parsers_and_generators() -> None:  #201 (line in Coconut source)
+    assert parse(pair(), "", "12:3,4") == Right((12, ["3", "4"]))  #202 (line in Coconut source)
+    assert (isinstance)(parse(pair(), "", "12"), Left)  #203 (line in Coconut source)
+    assert 1 <= len(unIO(generate(sized_list()))) <= 3  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_parsers_and_generators)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_parsers_and_generators)  #201 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #206 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #207 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #209 (line in Coconut source)
-if TYPE_CHECKING:  #206 (line in Coconut source)
-    class _coconut_data_fields_Box(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #206 (line in Coconut source)
-        __match_args__ = ('value',)  #206 (line in Coconut source)
-        def __new__(cls, value: '_coconut_typevar_A_0'):  #206 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #206 (line in Coconut source)
-        @_coconut.property  #206 (line in Coconut source)
-        def value(self) -> '_coconut_typevar_A_0':  #206 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #206 (line in Coconut source)
-else:  #206 (line in Coconut source)
-    class _coconut_data_fields_Box(_coconut.typing.NamedTuple("Box", [("value", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #206 (line in Coconut source)
-        __slots__ = ()  #206 (line in Coconut source)
-class Box(_coconut_data_fields_Box[_coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #206 (line in Coconut source)
-    __slots__ = ()  #206 (line in Coconut source)
-    _coconut_is_data = True  #206 (line in Coconut source)
-    __match_args__ = ('value',)  #206 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #206 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #206 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #206 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #206 (line in Coconut source)
-    def __eq__(self, other):  #206 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #206 (line in Coconut source)
-    def __hash__(self):  #206 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #206 (line in Coconut source)
-    if not TYPE_CHECKING:  #206 (line in Coconut source)
-        value: _coconut_typevar_A_0  #206 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #206 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #206 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #206 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #206 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #206 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #206 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #206 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #207 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #208 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #210 (line in Coconut source)
+if TYPE_CHECKING:  #207 (line in Coconut source)
+    class _coconut_data_fields_Box(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #207 (line in Coconut source)
+        __match_args__ = ('value',)  #207 (line in Coconut source)
+        def __new__(cls, value: '_coconut_typevar_A_0'):  #207 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #207 (line in Coconut source)
+        @_coconut.property  #207 (line in Coconut source)
+        def value(self) -> '_coconut_typevar_A_0':  #207 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #207 (line in Coconut source)
+else:  #207 (line in Coconut source)
+    class _coconut_data_fields_Box(_coconut.typing.NamedTuple("Box", [("value", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #207 (line in Coconut source)
+        __slots__ = ()  #207 (line in Coconut source)
+class Box(_coconut_data_fields_Box[_coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #207 (line in Coconut source)
+    __slots__ = ()  #207 (line in Coconut source)
+    _coconut_is_data = True  #207 (line in Coconut source)
+    __match_args__ = ('value',)  #207 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #207 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #207 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #207 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #207 (line in Coconut source)
+    def __eq__(self, other):  #207 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #207 (line in Coconut source)
+    def __hash__(self):  #207 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #207 (line in Coconut source)
+    if not TYPE_CHECKING:  #207 (line in Coconut source)
+        value: _coconut_typevar_A_0  #207 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #207 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #207 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #207 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #207 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #207 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #207 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #207 (line in Coconut source)
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Box[_coconut_typevar_B_0]:  #207 (line in Coconut source)
-        return Box(func(self.value))  #207 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Box[_coconut_typevar_B_0]:  #208 (line in Coconut source)
+        return Box(func(self.value))  #208 (line in Coconut source)
 
 
-    @_coconut_tco  #209 (line in Coconut source)
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Box[_coconut_typevar_B_1]]) -> Box[_coconut_typevar_B_1]:  #209 (line in Coconut source)
-        return _coconut_tail_call_of(func)(self.value)  #209 (line in Coconut source)
+    @_coconut_tco  #210 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Box[_coconut_typevar_B_1]]) -> Box[_coconut_typevar_B_1]:  #210 (line in Coconut source)
+        return _coconut_tail_call_of(func)(self.value)  #210 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value',))  #209 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value',))  #210 (line in Coconut source)
 
-@do  #212 (line in Coconut source)
-async def add_boxes(x: Box[int], y: Box[int]) -> Box[int]:  #213 (line in Coconut source)
-    return Box(await x + await y)  #213 (line in Coconut source)
+@do  #213 (line in Coconut source)
+async def add_boxes(x: Box[int], y: Box[int]) -> Box[int]:  #214 (line in Coconut source)
+    return Box(await x + await y)  #214 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(add_boxes)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(add_boxes)  #213 (line in Coconut source)
 
 
-def test_do_own_monad() -> None:  #216 (line in Coconut source)
-    assert add_boxes(Box(1), Box(2)) == Box(3)  #217 (line in Coconut source)
-    assert (bind)(Box(1), (lambda x: Box(str(x)))) == Box("1")  #218 (line in Coconut source)
+def test_do_own_monad() -> None:  #217 (line in Coconut source)
+    assert add_boxes(Box(1), Box(2)) == Box(3)  #218 (line in Coconut source)
+    assert (bind)(Box(1), (lambda x: Box(str(x)))) == Box("1")  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_own_monad)  #216 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_own_monad)  #217 (line in Coconut source)
 
 
-async def _coconut_lambda_0(xs: _coconut.typing.Sequence[Maybe[int]]):  #221 (line in Coconut source)
-    return Just(sum([await x for x in xs]))  #221 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0)  #221 (line in Coconut source)
+async def _coconut_lambda_0(xs: _coconut.typing.Sequence[Maybe[int]]):  #222 (line in Coconut source)
+    return Just(sum([await x for x in xs]))  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0)  #222 (line in Coconut source)
 
 
 
-add_all = do(_coconut_lambda_0)  #221 (line in Coconut source)
+add_all = do(_coconut_lambda_0)  #222 (line in Coconut source)
 
 
-def test_do_lambda() -> None:  #224 (line in Coconut source)
-    assert add_all([Just(1), Just(2)]) == Just(3)  #225 (line in Coconut source)
-    assert add_all([Just(1), nothing]) == nothing  #226 (line in Coconut source)
+def test_do_lambda() -> None:  #225 (line in Coconut source)
+    assert add_all([Just(1), Just(2)]) == Just(3)  #226 (line in Coconut source)
+    assert add_all([Just(1), nothing]) == nothing  #227 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_lambda)  #224 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_lambda)  #225 (line in Coconut source)
+
+
+def test_do_without_an_action_at_the_end() -> None:  #230 (line in Coconut source)
+    @do  #231 (line in Coconut source)
+    async def plain() -> T.Any:  #232 (line in Coconut source)
+        return await StateT(lambda s: Just((s, s))) + 1  #233 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(plain, None, {"T": lambda: T})  #231 (line in Coconut source)
+
+
+    err = raised(lambda: evalStateT(plain(), 1))  #235 (line in Coconut source)
+    assert (isinstance)(err, TypeError) and "return pure(value)" in str(err)  #236 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_without_an_action_at_the_end)  #230 (line in Coconut source)

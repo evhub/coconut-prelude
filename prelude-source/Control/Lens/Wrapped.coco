@@ -1,0 +1,71 @@
+"""
+Control.Lens.Wrapped: newtypes as isos.
+
+    [1, 2, 3] |> ala$(Sum, foldMap) == 6
+    Sum(5) ^. _Wrapped == 5
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Control.Lens.Internal import plain
+from prelude.Control.Lens.Iso import iso, from_, au, auf
+from prelude.Control.Lens.Type import Iso, Lens
+
+
+def _unwrap(s: T.Any) -> T.Any = tuple.__getitem__(s, 0)
+
+
+#: _Wrapped :: Wrapped s => Lens' s (Unwrapped s)
+#: -- what's in any newtype (a data type with one field), as a lens; for the
+#: --  iso, which has to know what to wrap things in, use _Wrapping
+_Wrapped: Lens = plain$((k, s) => k(_unwrap(s)) |> fmap$(type(s)))
+
+
+def _Wrapping(con: T.Any) -> Iso =
+    """
+    _Wrapping :: Wrapped s => (Unwrapped s -> s) -> Iso' s (Unwrapped s)
+    -- the iso for the newtype whose constructor is con
+    """
+    iso(_unwrap, con)
+
+
+def _Unwrapping(con: T.Any) -> Iso =
+    """
+    _Unwrapping :: Wrapped s => (Unwrapped s -> s) -> Iso' (Unwrapped s) s
+    """
+    from_(_Wrapping(con))
+
+
+def op(_con: T.Any, s: T.Any) -> T.Any =
+    """
+    op :: Wrapped s => (Unwrapped s -> s) -> s -> Unwrapped s
+    -- op(Sum, Sum(1)) == 1
+    """
+    _unwrap(s)
+
+
+def ala(con: T.Any, func: (...) -> T.Any, *args: T.Any) -> T.Any =
+    """
+    ala :: Wrapped s => (Unwrapped s -> s) -> ((Unwrapped s -> s) -> e -> s) -> e -> Unwrapped s
+    -- ala(Sum, foldMap, [1, 2, 3]) == 6
+    """
+    au(_Wrapping(con), func, *args)
+
+
+def alaf(con: T.Any, func: (...) -> T.Any, g: T.Any -> T.Any, *args: T.Any) -> T.Any =
+    """
+    alaf :: Wrapped s => (Unwrapped s -> s) -> ((r -> s) -> e -> s) -> (r -> Unwrapped s) -> e -> Unwrapped s
+    -- alaf(Sum, foldMap, len, ["a", "bc"]) == 3
+    """
+    auf(_Wrapping(con), func, g, *args)
+
+
+__all__ = [
+    "_Wrapped",
+    "_Wrapping",
+    "_Unwrapping",
+    "op",
+    "ala",
+    "alaf",
+]

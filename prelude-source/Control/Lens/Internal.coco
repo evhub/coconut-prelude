@@ -1,0 +1,317 @@
+"""
+Control.Lens.Internal: what optics are made of.
+
+An optic is a function k => (s => f t): given k, a function from a focus
+to a value in some Functor (an Applicative, for a traversal), it rebuilds
+the whole structure in that functor. What an optic does is up to the
+functor: Identity updates the foci, Const gets one, Foci collects them all
+(lazily), and State replaces them one by one.
+
+k can also be a Profunctor other than a function: Indexed is a function
+that takes the focus's index too, and the ones that isos and prisms use
+(Tagged, Exchange, and Market) let them be turned around.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, instance
+from prelude.base.classes import \fmap, asTypeOf, mempty, pure, pure_as, Polymorphic, Pure
+from prelude.base.types import Either, Left, Right, either
+from prelude.base.foldable import traverse
+from prelude.base.newtype import Wrapper
+from prelude.Control.Lens.Type import Optic
+from prelude.Control.Monad.State import state, evalState
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Identity import Identity
+
+
+# Functors:
+
+
+def run_identity(x: T.Any) -> T.Any =
+    (x `asTypeOf` Identity(None)).runIdentity
+
+
+union Foci:
+    """
+    The foci of a fold, as a lazy tree: an Applicative that only collects
+    what it's given, so that a fold can stop early, or never end.
+    """
+    data NoFoci()
+    data Focus(x: T.Any)
+    data Both(left: T.Any, right: T.Any)
+    data Lazily(trees: T.Any$[])
+    data Remaining(trees: T.Iterator[T.Any])
+    with:
+        def __fmap__(self, func: T.Any) -> T.Any = self
+
+        def __contramap__(self, func: T.Any) -> T.Any = self
+
+        @staticmethod
+        def __pure__(x: T.Any) -> T.Any = NoFoci()
+
+        def __ap__(self, other: T.Any) -> T.Any = Both(self, other)
+
+        def __mappend__(self, other: T.Any) -> T.Any = Both(self, other)
+
+        @staticmethod
+        def __mempty__() -> T.Any = NoFoci()
+
+
+def _next_focus(stack: T.Any) -> T.Any:
+    if not stack:
+        return None
+    top, rest = stack
+    match top:
+        case Focus(x):
+            return (x, rest)
+        case Both(left, right):
+            return _next_focus((left, (right, rest)))
+        case NoFoci() or Pure(_) or Blank():
+            return _next_focus(rest)
+        case Lazily(trees):
+            return _next_focus((Remaining(iter(trees)), rest))
+        case Remaining(trees):
+            tree = next(trees, None)
+            return _next_focus(rest if tree is None else (tree, stack))
+        case _:
+            raise TypeError(f"expected a Fold, but it gave a {type(top).__name__}")
+
+
+def in_order(tree: T.Any) -> T.Iterator[T.Any] =
+    """The foci in a tree, lazily, from left to right (only once, since the tree can contain iterators)."""
+    unfold(_next_focus, (tree, ())) |> iter
+
+
+@instance(Const)
+class _ConstContravariant:
+    def __contramap__(self, func: T.Any) -> T.Any = self
+
+
+_READ_ONLY = "a Getter or a Fold can only be read from, not used to set or traverse"
+
+
+def _contravariant(x: T.Any) -> bool =
+    x `isinstance` (Const, Foci) or x `defines` "__contramap__"
+
+
+data Blank() from Polymorphic:
+    """
+    What a Fold with no foci gives before it's known what functor it's in:
+    like pure(x), but there's no x, since it could only be read from.
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any:
+        if not _contravariant(example):
+            raise TypeError(_READ_ONLY)
+        return pure_as((), example)
+
+    def __fmap__(self, func: T.Any) -> T.Any = self
+
+    def __ap__(self, other: T.Any) -> T.Any = self
+
+    def __bind__(self, func: T.Any) -> T.Any = self
+
+
+case def phantom:
+    """
+    phantom :: (Functor f, Contravariant f) => f a -> f b
+    -- x, as long as it's in a functor that ignores what it holds, as a
+    --  Getter or Fold needs, since there's no way to put a new value back
+    """
+    type(x: T.Any) -> T.Any
+    case(x `_contravariant`) = x
+    case(x `isinstance` Polymorphic) = Blank()
+    case(_):
+        raise TypeError(_READ_ONLY)
+
+
+_end = object()
+
+
+def _gather(results: T.Iterator[T.Any], pures: T.Any) -> T.Any:
+    first = next(results, _end)
+    before = () => list(iterate(.[1], pures) |> takewhile$(bool) |> map$(.[0]))[::-1]
+    match first:
+        case Pure(_) or Blank():
+            return _gather(results, (first, pures))
+        case Foci():
+            return Both(first, Remaining(results))
+        case _ if first is _end:
+            return traverse(ident, before())
+        case _:
+            return traverse(ident, [*before(), first, *results])
+
+
+def in_sequence(results: T.Any$[]) -> T.Any =
+    """sequenceA(list(results)), except that it's lazy for a fold."""
+    _gather(iter(results), ())
+
+
+# Profunctors:
+
+
+data Indexed(runIndexed: (T.Any, T.Any) -> T.Any) from Wrapper:
+    """
+    newtype Indexed i a b = Indexed {runIndexed :: i -> a -> b}
+    -- an optic given an Indexed function calls it with each focus's index;
+    --  an optic with no indices of its own passes on the ones from the
+    --  optic outside it, so itraversed .. _1 has the indices of itraversed
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Indexed = Indexed(
+        (i, x) => g(self.runIndexed(i, f(x)))
+    )
+
+    def __first__(self) -> Indexed = Indexed(def (i, (x, y)) => (self.runIndexed(i, x), y))
+
+    def __second__(self) -> Indexed = Indexed(def (i, (x, y)) => (x, self.runIndexed(i, y)))
+
+    def __left__(self) -> Indexed = Indexed((i, e) => either(x => Left(self.runIndexed(i, x)), Right, e))
+
+    def __right__(self) -> Indexed = Indexed((i, e) => either(Left, x => Right(self.runIndexed(i, x)), e))
+
+
+data Exchange(there: T.Any -> T.Any, back: T.Any -> T.Any):
+    """
+    data Exchange a b s t = Exchange (s -> a) (b -> t)
+    -- the two directions of an Iso
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Exchange = Exchange(f ..> self.there, self.back ..> g)
+
+
+data Market(build: T.Any -> T.Any, match_: T.Any -> Either):
+    """
+    data Market a b s t = Market (b -> t) (s -> Either t a)
+    -- the two directions of a Prism
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Market =
+        Market(self.build ..> g, f ..> self.match_ ..> either$(g ..> Left, Right))
+
+    def __left__(self) -> Market = Market(
+        self.build ..> Left,
+        e => either(x => either(Left ..> Left, Right, self.match_(x)), Right ..> Left, e),
+    )
+
+    def __right__(self) -> Market = Market(
+        self.build ..> Right,
+        e => either(Left ..> Left, x => either(Right ..> Left, Right, self.match_(x)), e),
+    )
+
+
+# Making optics:
+
+
+def run_at(k: T.Any, i: T.Any, x: T.Any) -> T.Any =
+    """k(x), giving k the index i if it takes one."""
+    k.runIndexed(i, x) if k `isinstance` Indexed else k(x)
+
+
+def applied(optic: Optic, k: T.Any, s: T.Any) -> T.Any =
+    """optic(k)(s) (the index is () if nothing in the optic has one)."""
+    run_at(optic(k), (), s)
+
+
+case def plain:
+    """
+    The optic for run(k, s), a van Laarhoven traversal that has no indices
+    of its own, applied to a profunctor.
+    """
+    type(run: (T.Any -> T.Any, T.Any) -> T.Any, k: T.Any) -> T.Any
+    case(run, k `isinstance` Indexed) = Indexed((i, s) => run(k.runIndexed$(i), s))
+    case(run, k if k `defines` "__wander__") = method(k, "__wander__")(func => run$(func))
+    case(run, k if callable(k)) = run$(k)
+    case(_, k):
+        raise TypeError(f"expected an Iso or a Prism, since a {type(k).__name__} can't go through any other optic")
+
+
+case def withIndices:
+    """The optic for run(k, s), where k takes an index and then a focus, applied to a profunctor."""
+    type(run: ((T.Any, T.Any) -> T.Any, T.Any) -> T.Any, k: T.Any) -> T.Any
+    case(run, k `isinstance` Indexed) = run$(k.runIndexed)
+    case(run, k) = plain((func, s) => run((_, x) => func(x), s), k)
+
+
+def together(run: (T.Any[], T.Any) -> T.Any, *funcs: T.Any) -> T.Any =
+    """What to do with a structure given what several optics made of the same k."""
+    (
+        run$(funcs) if not any(func `isinstance` Indexed for func in funcs)
+        else Indexed((i, s) => run([run_at$(func, i) for func in funcs], s))
+    )
+
+
+# Looking at and replacing all of an optic's foci at once:
+
+
+def foci(optic: Optic, s: T.Any) -> T.Any$[] =
+    """The foci of an optic, lazily."""
+    in_order(applied(optic, Focus, s))
+
+
+def foci_from(optic: Optic, i: T.Any, s: T.Any) -> (T.Any; T.Any)$[] =
+    """Each focus of an optic with its index, where i is the index of s."""
+    in_order(run_at(optic(Indexed((j, x) => Focus((j, x)))), i, s))
+
+
+def _next_or(x: T.Any, stack: T.Any) -> (T.Any; T.Any) = stack or (x, ())
+
+
+def refill(optic: Optic, s: T.Any, xs: T.Any$[]) -> T.Any =
+    """s with its foci replaced by xs, in order, for as many as there are."""
+    evalState(applied(optic, x => state(_next_or$(x)), s), stack) where:
+        stack = reduce((rest, x) => (x, rest), list(xs)[::-1], ())
+
+
+def onFoci(optic: Optic, choose: ((T.Any, T.Any) -> T.Any, (T.Any; T.Any)$[]) -> T.Any$[], k: T.Any) -> T.Any =
+    """
+    An optic that handles all the foci of another one together:
+    choose(run, pairs) gets the (index, focus) pairs, and gives an action
+    for each of them, in order (or for only the first few), such as
+    run(index, focus), or pure(focus) to leave it alone.
+    """
+
+    def go(run: (T.Any, T.Any) -> T.Any, i: T.Any, s: T.Any) -> T.Any:
+        results = in_sequence(choose(run, foci_from(optic, i, s)))
+        # (if nothing changed, there's no need to rebuild s, which a Fold couldn't do)
+        if results `isinstance` Pure and all(new is old for new, (_, old) in zip(results.val, foci_from(optic, i, s))):
+            return pure(s)
+        return results |> fmap$(refill$(optic, s))
+
+    (
+        Indexed(go$(k.runIndexed)) if k `isinstance` Indexed
+        else plain((func, s) => go((_, x) => func(x), (), s), k)
+    )
+
+
+#: the value of a fold with no foci
+nothing_seen = Const(mempty)
+
+
+__all__ = [
+    "run_identity",
+    "Foci",
+    "NoFoci",
+    "Focus",
+    "Both",
+    "Lazily",
+    "Remaining",
+    "in_order",
+    "phantom",
+    "Blank",
+    "in_sequence",
+    "Indexed",
+    "Exchange",
+    "Market",
+    "run_at",
+    "applied",
+    "plain",
+    "withIndices",
+    "together",
+    "foci",
+    "foci_from",
+    "refill",
+    "onFoci",
+    "nothing_seen",
+]

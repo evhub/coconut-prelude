@@ -1,0 +1,195 @@
+"""
+Control.Lens.Prism: optics with at most one focus, which can also build a
+whole structure from one.
+
+    review(_Just, 1) == Just(1)
+    [Left(1), Right(2)] ^.. traversed .. _Right == [2]
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, asTypeOf
+from prelude.base.types import Maybe, Either, Left, Right, Just, nothing, either, maybe
+from prelude.base.foldable import traverse
+from prelude.base.show import show
+from prelude.Control.Lens.Internal import Market, run_identity
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Type import Prism, Lens
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Profunctor import dimap, right_
+from prelude.Data.Void import absurd
+from prelude.Text.Read import readMaybe
+
+
+def prism(build: T.Any -> T.Any, match_: T.Any -> Either) -> Prism =
+    """
+    prism :: (b -> t) -> (s -> Either t a) -> Prism s t a b
+    -- match_ gives Right of the focus, or Left of what to leave s as if there's none
+    """
+    right_ ..> dimap$(match_, either$(pure, fmap$(build)))
+
+
+def prism_(build: T.Any -> T.Any, match_: T.Any -> Maybe) -> Prism =
+    """
+    prism' :: (b -> s) -> (s -> Maybe a) -> Prism s s a b
+    """
+    prism(build, s => maybe(Left(s), Right, match_(s)))
+
+
+def withPrism(p: Prism, func: (T.Any -> T.Any, T.Any -> Either) -> T.Any) -> T.Any =
+    """
+    withPrism :: Prism s t a b -> ((b -> t) -> (s -> Either t a) -> r) -> r
+    """
+    func(both.build ..> run_identity, both.match_ ..> either$(run_identity ..> Left, Right)) where:
+        both = p(Market(Identity, Right))
+
+
+def matching(p: Prism, s: T.Any) -> Either =
+    """
+    matching :: Prism s t a b -> s -> Either t a
+    -- Right of the focus, or Left of s if there isn't one
+    """
+    withPrism(p, (_, match_) => match_(s))
+
+
+matching_ = matching
+
+
+#: _Left :: Prism (Either a c) (Either b c) a b
+_Left: Prism = prism(Left, e => Right(e.x) if e `isinstance` Left else Left(e))
+
+#: _Right :: Prism (Either c a) (Either c b) a b
+_Right: Prism = prism(Right, e => e if e `isinstance` Right else Left(e))
+
+#: _Just :: Prism (Maybe a) (Maybe b) a b
+_Just: Prism = prism(Just, m => Right(m.x) if m `isinstance` Just else Left(m))
+
+#: _Nothing :: Prism' (Maybe a) ()
+_Nothing: Prism = prism_(const(nothing), m => nothing if m `isinstance` Just else Just(()))
+
+#: _Void :: Prism s s a Void
+_Void: Prism = prism(absurd, Left)
+
+
+def _Show(tp: T.Any) -> Prism =
+    """
+    _Show :: (Read a, Show a) => Prism' String a
+    -- takes the type to read, which Haskell infers: "5" ^? _Show(int) == Just(5)
+    """
+    prism_(show, s => readMaybe(s, tp))
+
+
+def only(x: T.Any) -> Prism =
+    """
+    only :: Eq a => a -> Prism' a ()
+    -- focuses on a () if a value is x
+    """
+    nearly(x, (.==x))
+
+
+def nearly(x: T.Any, pred: T.Any -> bool) -> Prism =
+    """
+    nearly :: a -> (a -> Bool) -> Prism' a ()
+    """
+    prism_(const(x), s => Just(()) if pred(s) else nothing)
+
+
+def prefixed(prefix: T.Any) -> Prism =
+    """
+    prefixed :: Eq a => [a] -> Prism' [a] [a]
+    -- what comes after a prefix
+    """
+    prism_((prefix+.), s => Just(s[len(prefix) :]) if s[: len(prefix)] == prefix else nothing)
+
+
+def suffixed(suffix: T.Any) -> Prism =
+    """
+    suffixed :: Eq a => [a] -> Prism' [a] [a]
+    -- what comes before a suffix
+    """
+    prism_(
+        (.+suffix), s => Just(s[: len(s) - len(suffix)]) if s[max(0, len(s) - len(suffix)) :] == suffix else nothing
+    )
+
+
+def isn_t(p: Prism, s: T.Any) -> bool =
+    """
+    isn't :: Prism s t a b -> s -> Bool
+    """
+    matching(p, s) `isinstance` Left
+
+
+def aside(p: Prism) -> Prism =
+    """
+    aside :: Prism s t a b -> Prism (e, s) (e, t) (e, a) (e, b)
+    -- a prism on the second half of a pair, keeping the first
+    """
+    withPrism(p, (build, match_) => prism(
+        (def ((e, x)) => (e, build(x))),
+        (def ((e, s)) => either(t => Left((e, t)), x => Right((e, x)), match_(s))),
+    ))
+
+
+def without(p: Prism, q: Prism) -> Prism =
+    """
+    without :: Prism s t a b -> Prism u v c d -> Prism (Either s u) (Either t v) (Either a c) (Either b d)
+    -- a prism on each side of an Either
+    """
+    withPrism(p, (p_build, p_match) => withPrism(q, (q_build, q_match) => prism(
+        either$(p_build ..> Left, q_build ..> Right),
+        either$(
+            p_match ..> either$(Left ..> Left, Left ..> Right),
+            q_match ..> either$(Right ..> Left, Right ..> Right),
+        ),
+    )))
+
+
+def below(p: Prism) -> Prism =
+    """
+    below :: Traversable f => Prism' s a -> Prism' (f s) (f a)
+    -- matches only if every element does
+    """
+    withPrism(p, (build, match_) => prism(
+        fmap$(build),
+        s => either(_ => Left(s), Right, traverse(match_, s) `asTypeOf` Right(None)),
+    ))
+
+
+def outside(p: Prism) -> Lens =
+    """
+    outside :: Representable p => Prism s t a b -> Lens (p t r) (p s r) (p b r) (p a r)
+    -- a lens onto what a function does with one constructor:
+    --  (const(0) |> outside(_Just) .~ len)(Just([1, 2])) == 2
+    """
+    withPrism(p, (build, match_) => lens(
+        f => build ..> f,
+        (f, g) => match_ ..> either$(f, g),
+    ))
+
+
+clonePrism = ident
+
+
+__all__ = [
+    "prism",
+    "prism_",
+    "withPrism",
+    "matching",
+    "matching_",
+    "_Left",
+    "_Right",
+    "_Just",
+    "_Nothing",
+    "_Void",
+    "_Show",
+    "only",
+    "nearly",
+    "prefixed",
+    "suffixed",
+    "isn_t",
+    "aside",
+    "without",
+    "below",
+    "outside",
+    "clonePrism",
+]

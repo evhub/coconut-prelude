@@ -1,0 +1,158 @@
+"""
+System.IO.Error.Lens: lenses onto the parts of an IOError, and prisms for its type.
+
+    trying(exception(OSError) .. errorType .. _NoSuchThing, readFile("missing"))
+"""
+
+import typing as T
+
+from prelude.base.ioerror import (
+    AlreadyExists,
+    NoSuchThing,
+    ResourceBusy,
+    ResourceExhausted,
+    EOF,
+    IllegalOperation,
+    PermissionDenied,
+    UserError,
+    UnsatisfiedConstraints,
+    SystemFailure,
+    ProtocolError,
+    OtherError,
+    InvalidArgument,
+    InappropriateType,
+    HardwareFault,
+    UnsupportedOperation,
+    TimeExpired,
+    ResourceVanished,
+    Interrupted,
+    ioeGetErrorType,
+    ioeGetLocation,
+    ioeGetHandle,
+    ioeGetFileName,
+    _description,
+    _from_maybe,
+    _rebuilt,
+)
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Prism import only
+from prelude.Control.Lens.Type import Lens, Prism
+
+
+#: errorType :: Lens' IOException IOErrorType
+errorType: Lens = lens(ioeGetErrorType, (e, t) => _rebuilt(e, t=t))
+
+#: location :: Lens' IOException String
+#: -- where the error happened
+location: Lens = lens(ioeGetLocation, (e, s) => _rebuilt(e, location=s))
+
+#: description :: Lens' IOException String
+#: -- the error's own message
+description: Lens = lens(_description, (e, s) => _rebuilt(e, description=s))
+
+#: handle :: Lens' IOException (Maybe Handle)
+handle: Lens = lens(ioeGetHandle, (e, h) => _rebuilt(e, handle=_from_maybe(h)))
+
+#: fileName :: Lens' IOException (Maybe FilePath)
+fileName: Lens = lens(ioeGetFileName, (e, name) => _rebuilt(e, filename=_from_maybe(name)))
+
+
+def _get_errno(e: T.Any) -> Maybe[int] = nothing if e.errno is None else Just(e.errno)
+
+
+def _with_errno(e: T.Any, code: Maybe[int]) -> OSError:
+    # (Python picks the class of an OSError, and so its IOErrorType, from its errno)
+    err = OSError(_from_maybe(code), _description(e), _from_maybe(ioeGetFileName(e)))
+    vars(err).update(ioe_location=ioeGetLocation(e), ioe_handle=_from_maybe(ioeGetHandle(e)))  # NOQA (initializing a new exception)
+    return err
+
+
+#: errno :: Lens' IOException (Maybe CInt)
+errno: Lens = lens(_get_errno, _with_errno)
+
+#: _AlreadyExists :: Prism' IOErrorType ()
+_AlreadyExists: Prism = only(AlreadyExists())
+
+#: _NoSuchThing :: Prism' IOErrorType ()
+_NoSuchThing: Prism = only(NoSuchThing())
+
+#: _ResourceBusy :: Prism' IOErrorType ()
+_ResourceBusy: Prism = only(ResourceBusy())
+
+#: _ResourceExhausted :: Prism' IOErrorType ()
+_ResourceExhausted: Prism = only(ResourceExhausted())
+
+#: _EOF :: Prism' IOErrorType ()
+_EOF: Prism = only(EOF())
+
+#: _IllegalOperation :: Prism' IOErrorType ()
+_IllegalOperation: Prism = only(IllegalOperation())
+
+#: _PermissionDenied :: Prism' IOErrorType ()
+_PermissionDenied: Prism = only(PermissionDenied())
+
+#: _UserError :: Prism' IOErrorType ()
+_UserError: Prism = only(UserError())
+
+#: _UnsatisfiedConstraints :: Prism' IOErrorType ()
+_UnsatisfiedConstraints: Prism = only(UnsatisfiedConstraints())
+
+#: _SystemError :: Prism' IOErrorType ()
+_SystemError: Prism = only(SystemFailure())
+
+#: _ProtocolError :: Prism' IOErrorType ()
+_ProtocolError: Prism = only(ProtocolError())
+
+#: _OtherError :: Prism' IOErrorType ()
+_OtherError: Prism = only(OtherError())
+
+#: _InvalidArgument :: Prism' IOErrorType ()
+_InvalidArgument: Prism = only(InvalidArgument())
+
+#: _InappropriateType :: Prism' IOErrorType ()
+_InappropriateType: Prism = only(InappropriateType())
+
+#: _HardwareFault :: Prism' IOErrorType ()
+_HardwareFault: Prism = only(HardwareFault())
+
+#: _UnsupportedOperation :: Prism' IOErrorType ()
+_UnsupportedOperation: Prism = only(UnsupportedOperation())
+
+#: _TimeExpired :: Prism' IOErrorType ()
+_TimeExpired: Prism = only(TimeExpired())
+
+#: _ResourceVanished :: Prism' IOErrorType ()
+_ResourceVanished: Prism = only(ResourceVanished())
+
+#: _Interrupted :: Prism' IOErrorType ()
+_Interrupted: Prism = only(Interrupted())
+
+
+__all__ = [
+    "errorType",
+    "location",
+    "description",
+    "handle",
+    "fileName",
+    "errno",
+    "_AlreadyExists",
+    "_NoSuchThing",
+    "_ResourceBusy",
+    "_ResourceExhausted",
+    "_EOF",
+    "_IllegalOperation",
+    "_PermissionDenied",
+    "_UserError",
+    "_UnsatisfiedConstraints",
+    "_SystemError",
+    "_ProtocolError",
+    "_OtherError",
+    "_InvalidArgument",
+    "_InappropriateType",
+    "_HardwareFault",
+    "_UnsupportedOperation",
+    "_TimeExpired",
+    "_ResourceVanished",
+    "_Interrupted",
+]

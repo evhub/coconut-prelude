@@ -16,6 +16,7 @@ from prelude.Control.Monad.Logic import Logic, choose, observeAll
 from prelude.Control.Monad.Trans.State import StateT, evalStateT
 from prelude.Control.Monad.State.Class import get as getM, put as putM
 from prelude.base.classes import \lift
+from prelude.tests.helpers import raised
 from prelude.Text.Parsec import Parsec, char, digit, many1, sepBy, parse
 from prelude.Test.QuickCheck import Gen, choose as chooseGen, vectorOf, generate
 from prelude.Data.List.NonEmpty import NonEmpty
@@ -224,3 +225,12 @@ add_all = do(async def (xs: Maybe[int][]) => Just(sum([await x for x in xs])))
 def test_do_lambda() -> None:
     assert add_all([Just(1), Just(2)]) == Just(3)
     assert add_all([Just(1), nothing]) == nothing
+
+
+def test_do_without_an_action_at_the_end() -> None:
+    @do
+    async def plain() -> T.Any:
+        return await StateT(s => Just((s, s))) + 1
+
+    err = raised(() => evalStateT(plain(), 1))
+    assert err `isinstance` TypeError and "return pure(value)" in str(err)

@@ -1,0 +1,69 @@
+"""
+Data.Tagged (from the tagged package): a value with a phantom type.
+
+Python values don't have phantom types to choose between, so Tagged is
+mostly useful as a Profunctor that ignores its input, which is how
+Control.Lens turns a prism around into a function that builds a value.
+"""
+
+import typing as T
+
+from prelude.base.types import Left, Right
+from prelude.base.newtype import Newtype
+from prelude.util import deriving
+
+
+data Tagged[A](unTagged: A) from Newtype:
+    """
+    newtype Tagged s b = Tagged {unTagged :: b}
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Tagged = Tagged(g(self.unTagged))
+
+    def __left__(self) -> Tagged = Tagged(Left(self.unTagged))
+
+    def __right__(self) -> Tagged = Tagged(Right(self.unTagged))
+
+    def __closed__(self) -> Tagged = Tagged(const(self.unTagged))
+
+    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Tagged = Tagged(g(self.unTagged))
+
+
+deriving("Ord", "Read")(Tagged)
+
+
+def unTagged[A](t: Tagged[A]) -> A =
+    """
+    unTagged :: Tagged s b -> b
+    """
+    t.unTagged
+
+
+def retag(t: Tagged) -> Tagged =
+    """
+    retag :: Tagged s b -> Tagged t b
+    """
+    t
+
+
+def untag[A](t: Tagged[A]) -> A =
+    """
+    untag :: Tagged s b -> b
+    """
+    t.unTagged
+
+
+def tagWith[A](_proxy: T.Any, x: A) -> Tagged[A] =
+    """
+    tagWith :: proxy s -> a -> Tagged s a
+    """
+    Tagged(x)
+
+
+__all__ = [
+    "Tagged",
+    "unTagged",
+    "retag",
+    "untag",
+    "tagWith",
+]

@@ -1,0 +1,71 @@
+"""
+System.FilePath.Lens: lenses onto the parts of a path.
+
+    "src/main.py" |> extension .~ ".coco" == "src/main.coco"
+    "src/main.py" |> basename %~ str.upper == "src/MAIN.py"
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Setter import over
+from prelude.Control.Lens.Type import Lens, Setter
+from prelude.System.FilePath import (
+    combine,
+    addExtension,
+    takeBaseName,
+    takeDirectory,
+    takeExtension,
+    takeFileName,
+    dropExtension,
+)
+
+
+operator </>~
+operator <.>~
+
+
+def (l: Setter) </>~ (p: str) -> T.Any -> T.Any =
+    """
+    (</>~) :: Setter s t FilePath FilePath -> FilePath -> s -> t
+    -- adds a file or a directory to the end of a path
+    """
+    over$(l, combine$(?, p))
+
+
+def (l: Setter) <.>~ (ext: str) -> T.Any -> T.Any =
+    """
+    (<.>~) :: Setter s t FilePath FilePath -> String -> s -> t
+    -- adds an extension to a path
+    """
+    over$(l, addExtension$(?, ext))
+
+
+def _beside(p: str, name: str) -> str =
+    """The path of the file called name in the same directory as p."""
+    name if takeFileName(p) == p else combine(takeDirectory(p), name)
+
+
+#: basename :: Lens' FilePath FilePath
+#: -- the name of the file, without its extension
+basename: Lens = lens(takeBaseName, (p, name) => _beside(p, name + takeExtension(p)))
+
+#: directory :: Lens' FilePath FilePath
+directory: Lens = lens(takeDirectory, (p, d) => combine(d, takeFileName(p)))
+
+#: extension :: Lens' FilePath FilePath
+#: -- the extension, with its dot
+extension: Lens = lens(takeExtension, (p, ext) => addExtension(dropExtension(p), ext))
+
+#: filename :: Lens' FilePath FilePath
+filename: Lens = lens(takeFileName, _beside)
+
+
+__all__ = [
+    "basename",
+    "directory",
+    "extension",
+    "filename",
+    (</>~).__name__,
+    (<.>~).__name__,
+]

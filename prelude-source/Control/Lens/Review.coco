@@ -1,0 +1,86 @@
+"""
+Control.Lens.Review: building a structure from its focus, through a prism
+or an iso turned around.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Getter import to, view
+from prelude.Control.Lens.Internal import run_identity
+from prelude.Control.Lens.Type import Review, Getter
+from prelude.Control.Monad.Reader.Class import asks
+from prelude.Control.Monad.State.Class import gets
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Tagged import Tagged
+
+
+def review(p: Review, x: T.Any) -> T.Any =
+    """
+    review :: Review t b -> b -> t
+    (#) = review
+    -- review(_Just, 1) == Just(1)
+    """
+    run_identity(p(Tagged(Identity(x))).unTagged)
+
+
+def reviews(p: Review, func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    reviews :: Review t b -> (t -> r) -> b -> r
+    """
+    func(review(p, x))
+
+
+def reuse(p: Review) -> T.Any =
+    """
+    reuse :: MonadState b m => Review t b -> m t
+    """
+    gets(review$(p))
+
+
+def reuses(p: Review, func: T.Any -> T.Any) -> T.Any =
+    """
+    reuses :: MonadState b m => Review t b -> (t -> r) -> m r
+    """
+    gets(reviews$(p, func))
+
+
+def reviewing(p: Review) -> T.Any =
+    """
+    reviewing :: MonadReader b m => Review t b -> m t
+    """
+    asks(review$(p))
+
+
+def re(p: Review) -> Getter =
+    """
+    re :: Review t b -> Getter b t
+    -- a prism turned around: 1 ^. re(_Just) == Just(1)
+    """
+    to(review$(p))
+
+
+def unto(func: T.Any -> T.Any) -> Review =
+    """
+    unto :: (b -> t) -> Review t b
+    -- a function as a write-only prism
+    """
+    t => Tagged(Identity(func(run_identity(t.unTagged))))
+
+
+def un(l: Getter) -> Review =
+    """
+    un :: Getter s a -> Review a s
+    """
+    unto(view$(l))
+
+
+__all__ = [
+    "review",
+    "reviews",
+    "reuse",
+    "reuses",
+    "reviewing",
+    "re",
+    "unto",
+    "un",
+]

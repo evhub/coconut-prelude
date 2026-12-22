@@ -1,0 +1,22 @@
+"""
+Data.Dynamic.Lens: a prism for Dynamic values.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Prism import prism_
+from prelude.Control.Lens.Type import Prism
+from prelude.Data.Dynamic import toDyn, fromDynamic
+
+
+def _Dynamic(tp: T.Any) -> Prism =
+    """
+    _Dynamic :: Typeable a => Prism' Dynamic a
+    -- takes the type, which Haskell infers
+    """
+    prism_(toDyn, fromDynamic$(tp))
+
+
+__all__ = [
+    "_Dynamic",
+]

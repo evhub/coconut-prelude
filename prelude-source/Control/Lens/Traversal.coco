@@ -1,0 +1,433 @@
+"""
+Control.Lens.Traversal: optics with any number of foci.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.foldable import traverse as _traverse, mapAccumL, mapAccumR
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Control.Applicative import ZipList
+from prelude.Control.Comonad.Store import Store
+from prelude.Control.Lens.Internal import (
+    Indexed,
+    applied,
+    plain,
+    withIndices,
+    together,
+    foci_from,
+    refill,
+    onFoci,
+)
+from prelude.Control.Lens.Fold import has, toListOf
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Setter import over, iover
+from prelude.Control.Lens.Type import Traversal, IndexedTraversal, Lens
+from prelude.Data.Bitraversable import bitraverse
+
+
+def traversal(func: (T.Any -> T.Any, T.Any) -> T.Any) -> Traversal =
+    """
+    traversal :: ((a -> f b) -> s -> f t) -> Traversal s t a b
+    -- a traversal from a function like traverse
+    """
+    plain$(func)
+
+
+_elements: Traversal = plain$(_traverse)
+
+
+def traversed(k: T.Any) -> T.Any =
+    """
+    traversed :: Traversable t => IndexedTraversal Int (t a) (t b) a b
+    -- every element of any Traversable (lists, tuples, Maybe, mappings'
+    --  values, ...), by position
+    """
+    (indexing(_elements) if k `isinstance` Indexed else _elements)(k)
+
+
+traversed64 = traversed
+
+
+def indexing(l: Traversal) -> IndexedTraversal =
+    """
+    indexing :: Traversal s t a b -> IndexedTraversal Int s t a b
+    -- numbers the foci of l from 0
+    """
+    onFoci$(l, (k, xs) => (k(n, x) for n, (_, x) in enumerate(xs)))
+
+
+indexing64 = indexing
+
+
+def _both(k: T.Any -> T.Any, p: T.Any) -> T.Any = bitraverse(k, k, p)
+
+
+def both(k: T.Any) -> T.Any =
+    """
+    both :: Bitraversable r => Traversal (r a a) (r b b) a b
+    -- both elements of a pair (or what's in an Either)
+    """
+    plain(_both, k)
+
+
+both1 = both
+
+
+def beside(l: Traversal, r: Traversal) -> Traversal =
+    """
+    beside :: Bitraversable r => Traversal s t a b -> Traversal s' t' a b -> Traversal (r s s') (r t t') a b
+    -- l's foci in the first element of a pair, and r's in the second
+    """
+    k => together((funcs, p) => bitraverse(funcs[0], funcs[1], p), l(k), r(k))
+
+
+def ignored(k: T.Any) -> T.Any =
+    """
+    ignored :: Applicative f => pafb -> s -> f s
+    -- no foci at all
+    """
+    plain((_, s) => pure(s), k)
+
+
+def failing(l: Traversal, r: Traversal) -> Traversal =
+    """
+    failing :: Traversal s t a b -> Traversal s t a b -> Traversal s t a b
+    -- l, or r if l has no foci
+    """
+    k => together((funcs, s) => funcs[0](s) if has(l, s) else funcs[1](s), l(k), r(k))
+
+
+def deepOf(structure: Traversal, l: Traversal) -> Traversal =
+    """
+    deepOf :: Traversal s t s t -> Traversal s t a b -> Traversal s t a b
+    -- the foci of l in the outermost parts of a structure that have any
+    """
+    failing(l, k => s => applied(structure, deepOf(structure, l)(k), s))
+
+
+def taking(n: int, l: Traversal) -> Traversal =
+    """
+    taking :: Int -> Traversal s t a a -> Traversal s t a a
+    -- only the first n foci of l
+    """
+    onFoci$(l, (k, xs) => starmap(k, xs$[: max(0, n)]))
+
+
+def dropping(n: int, l: Traversal) -> Traversal =
+    """
+    dropping :: Int -> Traversal s t a a -> Traversal s t a a
+    -- all but the first n foci of l
+    """
+    onFoci$(l, (k, xs) => (pure(x) if j < n else k(i, x) for j, (i, x) in enumerate(xs)))
+
+
+def elementsOf(l: Traversal, pred: int -> bool) -> IndexedTraversal =
+    """
+    elementsOf :: Traversal s t a a -> (Int -> Bool) -> IndexedTraversal Int s t a a
+    -- the foci of l at the positions that satisfy pred
+    """
+    onFoci$(l, (k, xs) => (k(j, x) if pred(j) else pure(x) for j, (_, x) in enumerate(xs)))
+
+
+def elements(pred: int -> bool) -> IndexedTraversal =
+    """
+    elements :: Traversable t => (Int -> Bool) -> IndexedTraversal' Int (t a) a
+    """
+    elementsOf(traversed, pred)
+
+
+def elementOf(l: Traversal, n: int) -> IndexedTraversal =
+    """
+    elementOf :: Traversal s t a a -> Int -> IndexedTraversal Int s t a a
+    -- the nth focus of l, from 0
+    """
+    elementsOf(l, (.==n))
+
+
+def element(n: int) -> IndexedTraversal =
+    """
+    element :: Traversable t => Int -> IndexedTraversal' Int (t a) a
+    """
+    elementOf(traversed, n)
+
+
+def _first_only(k: (T.Any, T.Any) -> T.Any, xs: (T.Any; T.Any)$[]) -> T.Any$[]:
+    first = xs$[:1] |> list
+    if not first:
+        raise ValueError("singular: the traversal has no foci")
+    return [k(*first[0])]
+
+
+def singular(l: Traversal) -> Lens =
+    """
+    singular :: Traversal s t a a -> Lens s t a a
+    -- a traversal as a lens onto its first focus, which has to exist
+    """
+    onFoci$(l, _first_only)
+
+
+unsafeSingular = singular
+
+
+def partsOf(l: Traversal) -> Lens =
+    """
+    partsOf :: Traversal s t a a -> Lens s t [a] [a]
+    -- all the foci of l as one list, so that they can be sorted, reversed, ...:
+    --  ((3, 1), 2) |> partsOf(beside(both, ident)) %~ sorted == ((1, 2), 3); if it's set to a shorter
+    --  list, the rest of the foci are left alone, and any extras are ignored
+    """
+    lens(toListOf$(l), refill$(l))
+
+
+def _refill_all(l: Traversal, s: T.Any, xs: T.Any$[]) -> T.Any:
+    new = list(xs)
+    if len(new) < len(toListOf(l, s)):
+        raise ValueError("unsafePartsOf: not enough elements were supplied")
+    return refill(l, s, new)
+
+
+def unsafePartsOf(l: Traversal) -> Lens =
+    """
+    unsafePartsOf :: Traversal s t a b -> Lens s t [a] [b]
+    -- partsOf, but it has to be set to a list of at least the same length
+    """
+    lens(toListOf$(l), _refill_all$(l))
+
+
+partsOf_ = partsOf
+unsafePartsOf_ = unsafePartsOf
+
+
+def _iparts(l: IndexedTraversal, k: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =
+    k([i for i, _ in pairs], [x for _, x in pairs]) |> fmap$(refill$(l, s)) where:
+        pairs = list(foci_from(l, (), s))
+
+
+def ipartsOf(l: IndexedTraversal) -> IndexedTraversal =
+    """
+    ipartsOf :: IndexedTraversal i s t a a -> IndexedLens [i] s t [a] [a]
+    """
+    withIndices$(_iparts$(l))
+
+
+def _with_hole(l: Traversal, s: T.Any, xs: T.List[T.Any], i: int, new: T.Any) -> T.Any =
+    refill(l, s, [*xs[:i], new, *xs[i + 1 :]])
+
+
+def holesOf(l: Traversal, s: T.Any) -> T.List[Store[T.Any, T.Any]]:
+    """
+    holesOf :: Traversal s t a a -> s -> [Store a t]
+    -- for each focus of l, a Store of it that rebuilds s with just that one
+    --  changed: [peek(0, hole) for hole in holesOf(traversed, [1, 2])]
+    --  == [[0, 2], [1, 0]]
+    """
+    xs = toListOf(l, s)
+    return [Store(_with_hole$(l, s, xs, i), x) for i, x in enumerate(xs)]
+
+
+holes1Of = holesOf
+
+
+def _at_end(choose: (...) -> T.Any, k: (T.Any, T.Any) -> T.Any, s: _Mapping[T.Any, T.Any]) -> T.Any:
+    if not s:
+        return pure(s)
+    key: T.Any = choose(s)
+    return k(key, s[key]) |> fmap$(x => type(s)({**s, key: x}))  # type: ignore
+
+
+#: traverseMin :: TraverseMin k m => IndexedTraversal' k (m v) v
+#: -- the value of a mapping's smallest key
+traverseMin: IndexedTraversal = withIndices$(_at_end$(min))
+
+#: traverseMax :: TraverseMax k m => IndexedTraversal' k (m v) v
+#: -- the value of a mapping's largest key
+traverseMax: IndexedTraversal = withIndices$(_at_end$(max))
+
+
+# Using traversals:
+
+
+def traverseOf(l: Traversal, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    traverseOf :: Applicative f => Traversal s t a b -> (a -> f b) -> s -> f t
+    (%%~) = traverseOf
+    -- runs an effectful function on every focus
+    """
+    applied(l, func, s)
+
+
+mapMOf = traverseOf
+
+
+def forOf(l: Traversal, s: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    forOf :: Applicative f => Traversal s t a b -> s -> (a -> f b) -> f t
+    """
+    applied(l, func, s)
+
+
+forMOf = forOf
+
+
+def sequenceAOf(l: Traversal, s: T.Any) -> T.Any =
+    """
+    sequenceAOf :: Applicative f => Traversal s t (f b) b -> s -> f t
+    """
+    applied(l, ident, s)
+
+
+sequenceOf = sequenceAOf
+
+
+def itraverseOf(l: IndexedTraversal, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =
+    """
+    itraverseOf :: Applicative f => IndexedTraversal i s t a b -> (i -> a -> f b) -> s -> f t
+    (%%@~) = itraverseOf
+    """
+    applied(l, Indexed(func), s)
+
+
+imapMOf = itraverseOf
+
+
+def iforOf(l: IndexedTraversal, s: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any =
+    """
+    iforOf :: Applicative f => IndexedTraversal i s t a b -> s -> (i -> a -> f b) -> f t
+    """
+    itraverseOf(l, func, s)
+
+
+iforMOf = iforOf
+
+
+def transposeOf(l: Traversal, s: T.Any) -> T.List[T.Any] =
+    """
+    transposeOf :: Traversal s t [a] a -> s -> [t]
+    -- transposeOf(traversed, [[1, 2], [3, 4]]) == [[1, 3], [2, 4]]
+    """
+    list(applied(l, ZipList, s).getZipList)
+
+
+def mapAccumLOf(l: Traversal, func: (T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, s: T.Any) -> (T.Any; T.Any) =
+    """
+    mapAccumLOf :: Traversal s t a b -> (acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
+    -- updates the foci from left to right, passing along an accumulator
+    """
+    (acc, refill(l, s, new)) where:
+        acc, new = mapAccumL(func, init, toListOf(l, s))
+
+
+def mapAccumROf(l: Traversal, func: (T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, s: T.Any) -> (T.Any; T.Any) =
+    """
+    mapAccumROf :: Traversal s t a b -> (acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
+    """
+    (acc, refill(l, s, new)) where:
+        acc, new = mapAccumR(func, init, toListOf(l, s))
+
+
+def imapAccumLOf(l: IndexedTraversal, func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, s: T.Any) -> (T.Any; T.Any) =
+    """
+    imapAccumLOf :: IndexedTraversal i s t a b -> (i -> acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
+    """
+    (acc, refill(l, s, new)) where:
+        acc, new = mapAccumL((def (acc, (i, x)) => func(i, acc, x)), init, list(foci_from(l, (), s)))
+
+
+def imapAccumROf(l: IndexedTraversal, func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, s: T.Any) -> (T.Any; T.Any) =
+    """
+    imapAccumROf :: IndexedTraversal i s t a b -> (i -> acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
+    """
+    (acc, refill(l, s, new)) where:
+        acc, new = mapAccumR((def (acc, (i, x)) => func(i, acc, x)), init, list(foci_from(l, (), s)))
+
+
+def scanl1Of(l: Traversal, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =
+    """
+    scanl1Of :: Traversal s t a a -> (a -> a -> a) -> s -> t
+    """
+    refill(l, s, scan(func, toListOf(l, s)))
+
+
+def scanr1Of(l: Traversal, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =
+    """
+    scanr1Of :: Traversal s t a a -> (a -> a -> a) -> s -> t
+    """
+    refill(l, s, list(scan((acc, x) => func(x, acc), toListOf(l, s)[::-1]))[::-1])
+
+
+def failover(l: Traversal, func: T.Any -> T.Any, s: T.Any) -> Maybe[T.Any] =
+    """
+    failover :: Alternative m => Traversal s t a b -> (a -> b) -> s -> m t
+    -- over, but Nothing if there are no foci
+    """
+    Just(over(l, func, s)) if has(l, s) else nothing
+
+
+def ifailover(l: IndexedTraversal, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> Maybe[T.Any] =
+    """
+    ifailover :: Alternative m => IndexedTraversal i s t a b -> (i -> a -> b) -> s -> m t
+    """
+    Just(iover(l, func, s)) if has(l, s) else nothing
+
+
+cloneTraversal = ident
+cloneIndexedTraversal = ident
+cloneIndexPreservingTraversal = ident
+confusing = ident
+
+
+__all__ = [
+    "traversal",
+    "traversed",
+    "traversed64",
+    "indexing",
+    "indexing64",
+    "both",
+    "both1",
+    "beside",
+    "ignored",
+    "failing",
+    "deepOf",
+    "taking",
+    "dropping",
+    "elementsOf",
+    "elements",
+    "elementOf",
+    "element",
+    "singular",
+    "unsafeSingular",
+    "partsOf",
+    "unsafePartsOf",
+    "partsOf_",
+    "unsafePartsOf_",
+    "ipartsOf",
+    "holesOf",
+    "holes1Of",
+    "traverseMin",
+    "traverseMax",
+    "traverseOf",
+    "mapMOf",
+    "forOf",
+    "forMOf",
+    "sequenceAOf",
+    "sequenceOf",
+    "itraverseOf",
+    "imapMOf",
+    "iforOf",
+    "iforMOf",
+    "transposeOf",
+    "mapAccumLOf",
+    "mapAccumROf",
+    "imapAccumLOf",
+    "imapAccumROf",
+    "scanl1Of",
+    "scanr1Of",
+    "failover",
+    "ifailover",
+    "cloneTraversal",
+    "cloneIndexedTraversal",
+    "cloneIndexPreservingTraversal",
+    "confusing",
+]

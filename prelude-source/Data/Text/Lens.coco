@@ -1,0 +1,40 @@
+"""
+Data.Text.Lens: optics for text.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Iso import iso, from_
+from prelude.Control.Lens.Traversal import traversed
+from prelude.Control.Lens.Type import Iso, IndexedTraversal
+from prelude.Data.Text.Lazy.Builder import fromText, toLazyText
+
+
+def _pack(cs: T.Any$[]) -> str = "".join(cs)
+
+
+#: unpacked :: Iso' Text String
+#: -- a str as a list of its characters
+unpacked: Iso = iso(list, _pack)
+
+#: packed :: Iso' String Text
+packed: Iso = from_(unpacked)
+
+#: _Text :: Iso' Text String
+_Text: Iso = unpacked
+
+#: builder :: Iso' Text Builder
+builder: Iso = iso(fromText, toLazyText)
+
+#: text :: IndexedTraversal' Int Text Char
+#: -- every character
+text: IndexedTraversal = traversed
+
+
+__all__ = [
+    "unpacked",
+    "packed",
+    "_Text",
+    "builder",
+    "text",
+]

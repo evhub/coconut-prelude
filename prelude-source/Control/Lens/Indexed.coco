@@ -1,0 +1,145 @@
+"""
+Control.Lens.Indexed: optics that know where their foci are.
+
+    {"a": 1, "b": 2} ^@.. itraversed == [("a", 1), ("b", 2)]
+    [5, 6, 7] |> itraversed %@~ ((i, x) => i * x) == [0, 6, 14]
+
+An optic without indices keeps the ones of the optic outside it, so
+itraversed .. _1 focuses on the first half of each pair by key. When both
+have them, .. keeps only the inner one's; compose with <. to keep the
+outer one's, or with <.> for a pair of both.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.Control.Lens.Internal import Indexed, run_at, withIndices, phantom
+from prelude.Control.Lens.Traversal import indexing, indexing64  # NOQA (re-exported)
+from prelude.Control.Lens.Type import Optic, IndexedTraversal, IndexedGetter
+from prelude.Data.Foldable.WithIndex import (
+    itoList,
+    ifoldMap,
+    ifoldMap_,
+    ifoldr,
+    ifoldl,
+    ifoldr_,
+    ifoldl_,
+    itraverse_,
+    ifor_,
+    imapM_,
+    iforM_,
+    iconcatMap,
+    iany,
+    iall,
+    inone,
+    ifind,
+    ifoldrM,
+    ifoldlM,
+)  # NOQA (re-exported)
+from prelude.Data.Functor.WithIndex import imap  # NOQA (re-exported)
+from prelude.Data.Traversable.WithIndex import itraverse, ifor, imapM, iforM, imapAccumL, imapAccumR  # NOQA (re-exported)
+
+
+#: itraversed :: TraversableWithIndex i t => IndexedTraversal i (t a) (t b) a b
+#: -- every element of any Traversable by its index: a mapping's key, an
+#: --  Array's index, a path in a Tree, or otherwise a position
+itraversed: IndexedTraversal = withIndices$(itraverse)
+
+#: selfIndex :: IndexedGetter a a b
+#: -- a value as its own index
+selfIndex: IndexedGetter = withIndices$((k, s) => phantom(k(s, s)))
+
+
+def icompose(combine: (T.Any, T.Any) -> T.Any, l: Optic, r: Optic) -> Optic =
+    """
+    icompose :: (i -> j -> p) -> IndexedTraversal i s t a b -> IndexedTraversal j a b c d -> IndexedTraversal p s t c d
+    -- l .. r with the indices of both, combined
+    """
+    k => l(Indexed((i, s) => run_at(r(Indexed((j, x) => run_at(k, combine(i, j), x))), i, s)))
+
+
+def indexBy(l: Optic, r: Optic) -> Optic =
+    """
+    (<.) :: IndexedTraversal i s t a b -> Traversal a b c d -> IndexedTraversal i s t c d
+    -- l .. r with the indices of l, even if r has its own
+    """
+    icompose((i, _) => i, l, r)
+
+
+def reindexed(func: T.Any -> T.Any, l: Optic) -> Optic =
+    """
+    reindexed :: (i -> j) -> IndexedTraversal i s t a b -> IndexedTraversal j s t a b
+    """
+    k => l(Indexed((i, x) => run_at(k, func(i), x)))
+
+
+def indices(pred: T.Any -> bool) -> IndexedTraversal =
+    """
+    indices :: (i -> Bool) -> IndexedTraversal' i a a
+    -- only the foci whose indices satisfy pred: itraversed .. indices(str.isupper)
+    """
+    k => Indexed((i, x) => run_at(k, i, x) if pred(i) else pure(x))
+
+
+def index(i: T.Any) -> IndexedTraversal =
+    """
+    index :: Eq i => i -> IndexedTraversal' i a a
+    -- only the foci with this index
+    """
+    indices((.==i))
+
+
+def withIndex(k: T.Any) -> Indexed =
+    """
+    withIndex :: IndexedLens i s t (i, s) (j, t)
+    -- each focus paired with its index: xs ^.. itraversed .. withIndex
+    """
+    Indexed((i, x) => run_at(k, i, (i, x)) |> fmap$(.[1]))
+
+
+def asIndex(k: T.Any) -> Indexed =
+    """
+    asIndex :: IndexedGetter i s i
+    -- the index of each focus, instead of the focus: xs ^.. itraversed .. asIndex
+    """
+    Indexed((i, _) => phantom(run_at(k, i, i)))
+
+
+__all__ = [
+    "indexing",
+    "indexing64",
+    "imap",
+    "itraverse",
+    "ifor",
+    "imapM",
+    "iforM",
+    "imapAccumL",
+    "imapAccumR",
+    "itoList",
+    "ifoldMap",
+    "ifoldMap_",
+    "ifoldr",
+    "ifoldl",
+    "ifoldr_",
+    "ifoldl_",
+    "itraverse_",
+    "ifor_",
+    "imapM_",
+    "iforM_",
+    "iconcatMap",
+    "iany",
+    "iall",
+    "inone",
+    "ifind",
+    "ifoldrM",
+    "ifoldlM",
+    "itraversed",
+    "selfIndex",
+    "icompose",
+    "indexBy",
+    "reindexed",
+    "indices",
+    "index",
+    "withIndex",
+    "asIndex",
+]

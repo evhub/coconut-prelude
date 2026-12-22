@@ -1,0 +1,86 @@
+"""
+Data.Bits.Lens: optics onto the bits of a number.
+
+    0 |> bitAt(3) .~ True == 8
+    5 ^.. taking(4, bits) == [True, False, True, False]
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Control.Lens.Internal import withIndices, in_sequence
+from prelude.Control.Lens.Lens import ilens
+from prelude.Control.Lens.Setter import over
+from prelude.Control.Lens.Type import Setter, IndexedLens, IndexedTraversal
+
+
+operator .|.~
+operator .&.~
+
+
+def (l: Setter) .|.~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (.|.~) :: Bits a => Setter s t a a -> a -> s -> t
+    """
+    over$(l, y => y | x)
+
+
+def (l: Setter) .&.~ (x: T.Any) -> T.Any -> T.Any =
+    """
+    (.&.~) :: Bits a => Setter s t a a -> a -> s -> t
+    """
+    over$(l, y => y & x)
+
+
+def _with_bits(i: int, n: int, x: int, new: int) -> int =
+    """x with the n bits from i replaced."""
+    x & ~(((1 << n) - 1) << i) | new << i
+
+
+def bitAt(i: int) -> IndexedLens =
+    """
+    bitAt :: Bits b => Int -> IndexedLens' Int b Bool
+    -- the bit at a position, from the least significant
+    """
+    ilens(x => (i, bool(x >> i & 1)), (x, b) => _with_bits(i, 1, x, int(b)))
+
+
+def byteAt(i: int) -> IndexedLens =
+    """
+    byteAt :: (Integral b, Bits b) => Int -> IndexedLens' Int b Word8
+    -- the byte at a position, from the least significant
+    """
+    ilens(x => (i, x >> 8 * i & 255), (x, b) => _with_bits(8 * i, 8, x, b))
+
+
+def _signed(n: int, x: int) -> int =
+    """The number whose lowest n bits are x, the last of them being its sign."""
+    x - (1 << n) if x >> n - 1 & 1 else x
+
+
+def _chunks(size: int, wrap: int -> T.Any, k: (T.Any, T.Any) -> T.Any, x: int) -> T.Any:
+    # an int has no fixed size, so this uses the bits up to its sign bit, which stands for all the ones above it
+    n = max(x, ~x).bit_length() // size + 1
+    results = in_sequence(k(i, wrap(x >> size * i & (1 << size) - 1)) for i in range(n))
+    return results |> fmap$(
+        new => _signed(size * n, reduce((acc, chunk) => acc << size | int(chunk), list(new)[::-1], 0))
+    )
+
+
+#: bits :: (Num b, Bits b) => IndexedTraversal' Int b Bool
+#: -- every bit, from the least significant to the sign bit
+bits: IndexedTraversal = withIndices$(_chunks$(1, bool))
+
+#: bytewise :: (Integral b, Bits b) => IndexedTraversal' Int b Word8
+#: -- every byte, from the least significant
+bytewise: IndexedTraversal = withIndices$(_chunks$(8, ident))
+
+
+__all__ = [
+    "bitAt",
+    "byteAt",
+    "bits",
+    "bytewise",
+    (.|.~).__name__,
+    (.&.~).__name__,
+]

@@ -1,0 +1,32 @@
+"""
+Data.Data.Lens: traversals for whatever is inside a value (as in Uniplate).
+
+    [("a", 1), ("b", [2, 3])] ^.. template(int) == [1, 2, 3]
+    expr |> biplate(Expr) %~ simplify
+"""
+
+
+import typing as T
+
+from prelude.Control.Lens.Plated import uniplate  # NOQA (re-exported)
+from prelude.Control.Lens.Traversal import failing
+from prelude.Control.Lens.Type import Traversal
+from prelude.Data.Typeable.Lens import _cast
+
+
+def template(tp: T.Any) -> Traversal =
+    """
+    template :: (Data s, Typeable a) => Traversal' s a
+    -- the outermost values of a type in a value, which can be the value itself
+    """
+    failing(_cast(tp), uniplate(tp))
+
+
+biplate = template
+
+
+__all__ = [
+    "uniplate",
+    "template",
+    "biplate",
+]

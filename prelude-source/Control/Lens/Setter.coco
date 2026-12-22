@@ -1,0 +1,202 @@
+"""
+Control.Lens.Setter: updating through an optic.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, mempty
+from prelude.base.types import Just
+from prelude.Control.Lens.Internal import Indexed, applied, plain, withIndices, run_identity
+from prelude.Control.Lens.Type import Setter, IndexedSetter
+from prelude.Control.Monad.Reader.Class import \local
+from prelude.Control.Monad.State.Class import modify
+from prelude.Control.Monad.Writer.Class import tell, pass_, censor
+from prelude.Data.Functor.Contravariant import contramap
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Functor.WithIndex import imap
+
+
+# Making setters:
+
+
+def sets(update: (T.Any -> T.Any, T.Any) -> T.Any) -> Setter =
+    """
+    sets :: ((a -> b) -> s -> t) -> Setter s t a b
+    -- sets(fmap) is mapped
+    """
+    plain$((k, s) => Identity(update(k ..> run_identity, s)))
+
+
+setting = sets
+
+
+def isets(update: ((T.Any, T.Any) -> T.Any, T.Any) -> T.Any) -> IndexedSetter =
+    """
+    isets :: ((i -> a -> b) -> s -> t) -> IndexedSetter i s t a b
+    """
+    withIndices$((k, s) => Identity(update(k ..> run_identity, s)))
+
+
+#: mapped :: Functor f => Setter (f a) (f b) a b
+#: -- every element of any Functor (only for setting)
+mapped: Setter = sets(fmap)
+
+#: lifted :: Monad m => Setter (m a) (m b) a b
+lifted: Setter = mapped
+
+#: imapped :: FunctorWithIndex i f => IndexedSetter i (f a) (f b) a b
+imapped: IndexedSetter = isets(imap)
+
+#: contramapped :: Contravariant f => Setter (f b) (f a) a b
+#: -- what goes into a Predicate, Comparison, ...
+contramapped: Setter = sets(contramap)
+
+#: argument :: Profunctor p => Setter (p b r) (p a r) a b
+#: -- what a function is given: (str |> argument %~ (.+1))(1) == "2"
+argument: Setter = sets((func, f) => func ..> f)
+
+
+# Using setters:
+
+
+def over(l: Setter, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    over :: Setter s t a b -> (a -> b) -> s -> t
+    (%~) = over
+    """
+    run_identity(applied(l, func ..> Identity, s))
+
+
+mapOf = over
+
+
+def iover(l: IndexedSetter, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =
+    """
+    iover :: IndexedSetter i s t a b -> (i -> a -> b) -> s -> t
+    (%@~) = iover
+    """
+    run_identity(applied(l, Indexed((i, x) => Identity(func(i, x))), s))
+
+
+imapOf = iover
+
+
+def \set(l: Setter, b: T.Any, s: T.Any) -> T.Any =
+    """
+    set :: Setter s t a b -> b -> s -> t
+    (.~) = set
+    """
+    over(l, const(b), s)
+
+
+set_ = \set
+
+
+def iset(l: IndexedSetter, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    iset :: IndexedSetter i s t a b -> (i -> b) -> s -> t
+    (.@~) = iset
+    """
+    iover(l, (i, _) => func(i), s)
+
+
+def assign(l: Setter, b: T.Any) -> T.Any =
+    """
+    assign :: MonadState s m => Setter s s a b -> b -> m ()
+    (.~=) = assign
+    """
+    modify(set$(l, b))
+
+
+def modifying(l: Setter, func: T.Any -> T.Any) -> T.Any =
+    """
+    modifying :: MonadState s m => Setter s s a b -> (a -> b) -> m ()
+    (%~=) = modifying
+    """
+    modify(over$(l, func))
+
+
+def imodifying(l: IndexedSetter, func: (T.Any, T.Any) -> T.Any) -> T.Any =
+    """
+    imodifying :: MonadState s m => IndexedSetter i s s a b -> (i -> a -> b) -> m ()
+    (%@~=) = imodifying
+    """
+    modify(iover$(l, func))
+
+
+def assignA(l: Setter, func: T.Any -> T.Any) -> T.Any -> T.Any =
+    """
+    assignA :: Setter s t a b -> (s -> b) -> s -> t
+    -- set to something worked out from the whole structure
+    """
+    s => \set(l, func(s), s)
+
+
+# Setters in other monads:
+
+
+def scribe(l: Setter, b: T.Any, blank: T.Any = mempty) -> T.Any =
+    """
+    scribe :: (MonadWriter t m, Monoid s) => Setter s t a b -> b -> m ()
+    -- tell with only one part of the output filled in; blank is an empty
+    --  output to fill it in on, such as ([], 0)
+    """
+    tell(\set(l, b, blank))
+
+
+def passing(l: Setter, m: T.Any) -> T.Any =
+    """
+    passing :: MonadWriter w m => Setter w w u v -> m (a, u -> v) -> m a
+    """
+    pass_(m |> fmap$(def ((x, func)) => (x, over$(l, func))))
+
+
+def censoring(l: Setter, func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    censoring :: MonadWriter w m => Setter w w u v -> (u -> v) -> m a -> m a
+    """
+    censor(over$(l, func), m)
+
+
+def locally(l: Setter, func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    locally :: MonadReader s m => Setter s s a b -> (a -> b) -> m r -> m r
+    -- runs m with part of its environment changed
+    """
+    local(over$(l, func), m)
+
+
+def set_just(l: Setter, b: T.Any, s: T.Any) -> T.Any =
+    """
+    set_just :: Setter s t a (Maybe b) -> b -> s -> t
+    set_just = (?~)
+    """
+    \set(l, Just(b), s)
+
+
+__all__ = [
+    "sets",
+    "setting",
+    "isets",
+    "mapped",
+    "lifted",
+    "imapped",
+    "contramapped",
+    "argument",
+    "over",
+    "mapOf",
+    "iover",
+    "imapOf",
+    "set",
+    "set_",
+    "iset",
+    "assign",
+    "modifying",
+    "imodifying",
+    "assignA",
+    "scribe",
+    "passing",
+    "censoring",
+    "locally",
+    "set_just",
+]

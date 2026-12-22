@@ -6,7 +6,8 @@ import typing as T
 import inspect as _inspect
 import functools as _functools
 
-from prelude.base.classes import pure, bind
+from prelude.base.classes import Monadic, Polymorphic, pure, bind
+from prelude.base.instances import defines
 
 
 def _advance(gen: T.Any, value: T.Any) -> (bool; T.Any):
@@ -34,10 +35,25 @@ data _Block(start: () -> T.Any, finish: T.Any -> T.Any):
         _continue(self, (), gen, step)
 
 
-def _continue(block: _Block, history: T.Tuple[T.Any, ...], gen: T.Any, step: (bool; T.Any)) -> T.Any:
+def _check_ending(last: T.Any, val: T.Any) -> None:
+    """Explain the mistake of ending a block with a plain value (which can't be recognized in every monad)."""
+    if last `isinstance` Monadic and not (
+        last `isinstance` Polymorphic or val `isinstance` Monadic or val `defines` "__bind__"
+    ):
+        raise TypeError(
+            f"a do block has to end in an action, like the {type(last).__name__} before it, but this one returned "
+            + f"{val!r}; to give back a plain value, return pure(value)"
+        )
+
+
+def _continue(
+    block: _Block, history: T.Tuple[T.Any, ...], gen: T.Any, step: (bool; T.Any), last: T.Any = None
+) -> T.Any:
     running, val = step
     if not running:
-        return block.finish(val)
+        result = block.finish(val)
+        _check_ending(last, result)
+        return result
     # the first time the continuation is called, we can just resume gen;
     #  if it's called again (as in the list monad), we replay a fresh copy
     resumed = [False]
@@ -46,9 +62,9 @@ def _continue(block: _Block, history: T.Tuple[T.Any, ...], gen: T.Any, step: (bo
         new_history = history + (x,)
         if not resumed[0]:
             resumed[0] = True  # NOQA (tracking whether gen has been resumed yet)
-            return _continue(block, new_history, gen, _advance(gen, x))
+            return _continue(block, new_history, gen, _advance(gen, x), val)
         fresh_gen, fresh_step = block.replay(new_history)
-        return _continue(block, new_history, fresh_gen, fresh_step)
+        return _continue(block, new_history, fresh_gen, fresh_step, val)
 
     return val `bind` cont
 

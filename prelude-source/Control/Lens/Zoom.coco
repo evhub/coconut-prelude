@@ -1,0 +1,70 @@
+"""
+Control.Lens.Zoom: running an action on part of a state or an environment.
+
+    # adds 1 to the first half of a state that's a pair
+    zoom(_1, modify((.+1)))
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, liftA2, asTypeOf, mappend, mempty, Polymorphic, ByType
+from prelude.base.instances import defines, method, noInstance
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Internal import applied
+from prelude.Control.Lens.Type import Getter, Traversal
+from prelude.Control.Monad.Morph import hoist
+from prelude.Control.Monad.Reader.Class import \local
+from prelude.Control.Monad.State import State, runState
+from prelude.Control.Monad.State.Class import StateOp
+from prelude.Control.Monad.Trans.RWS import RWST, runRWST
+from prelude.Control.Monad.Trans.State import StateT, runStateT
+from prelude.Data.Functor.Identity import Identity, runIdentity
+
+
+data _Focusing(unfocus: T.Any):
+    """An action in the inner monad that gives a (result, part of the new state) pair."""
+
+    def __fmap__(self, func: T.Any) -> _Focusing = _Focusing(self.unfocus |> fmap$(def ((res, x)) => (res, func(x))))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> _Focusing = _Focusing(pure((mempty, x)))
+
+    def __ap__(self, other: _Focusing) -> _Focusing =
+        _Focusing(liftA2((def ((r1, func), (r2, x)) => (mappend(r1, r2), func(x))), self.unfocus, other.unfocus))
+
+
+def _focus(l: Traversal, run: T.Any -> T.Any, s: T.Any) -> T.Any =
+    (applied(l, run ..> _Focusing, s) `asTypeOf` _Focusing(None)).unfocus
+
+
+case def zoom:
+    """
+    zoom :: Zoom m n s t => Lens' t s -> m c -> n c
+    -- runs an action whose state is one part of a larger state, in the
+    --  larger state; through a traversal, it's run on every focus, in
+    --  order, and the results are mappended
+    """
+    type(l: Traversal, m: T.Any) -> T.Any
+    case(l, StateOp(func)) = StateOp(s => runIdentity(_focus(l, func ..> Identity, s)))
+    case(l, m `isinstance` Polymorphic) = ByType("zoom", example => zoom(l, m `asTypeOf` example))
+    case(l, m if m `defines` "__zoom__") = method(m, "__zoom__")(l)
+    case(l, m `isinstance` State) = State(s => runIdentity(_focus(l, runState$(m) ..> Identity, s)))
+    case(l, m `isinstance` StateT) = StateT(s => _focus(l, runStateT$(m), s))
+    case(l, m `isinstance` RWST) = RWST((r, s) => (
+        _focus(l, part => runRWST(m, r, part) |> fmap$(def ((x, new, w)) => ((x, w), new)), s)
+        |> fmap$(def (((x, w), new)) => (x, new, w))
+    ))
+    case(l, m if m `defines` "__hoist__") = hoist(zoom$(l), m)
+    case(_, m) = noInstance("Zoom", m)
+
+
+def magnify(l: Getter, m: T.Any) -> T.Any =
+    """
+    magnify :: Magnify m n b a => Getter a b -> m c -> n c
+    -- runs an action whose environment is one part of a larger one, in the
+    --  larger one
+    """
+    local(view$(l), m)
+
+
+__all__ = ["zoom", "magnify"]

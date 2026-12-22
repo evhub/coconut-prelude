@@ -1,0 +1,203 @@
+"""
+Control.Lens.Lens: optics with exactly one focus.
+"""
+
+import typing as T
+import dataclasses as _dataclasses
+
+from prelude.base.classes import \fmap, mappend, mempty, asTypeOf
+from prelude.base.types import Either, Left, Right, either
+from prelude.Data.Void import absurd
+from prelude.Control.Comonad.Store import Store
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Internal import applied, plain, withIndices, together
+from prelude.Control.Lens.Setter import \set
+from prelude.Control.Lens.Type import Lens, IndexedLens
+from prelude.Control.Monad.State.Class import state
+
+
+def lens(getter: T.Any -> T.Any, setter: (T.Any, T.Any) -> T.Any) -> Lens =
+    """
+    lens :: (s -> a) -> (s -> b -> t) -> Lens s t a b
+    -- lens(getter, setter), where setter(s, b) returns s with its focus set to b
+    """
+    plain$((k, s) => k(getter(s)) |> fmap$(setter$(s)))
+
+
+def ilens(getter: T.Any -> (T.Any; T.Any), setter: (T.Any, T.Any) -> T.Any) -> IndexedLens =
+    """
+    ilens :: (s -> (i, a)) -> (s -> b -> t) -> IndexedLens i s t a b
+    """
+    withIndices$((k, s) => k(*getter(s)) |> fmap$(setter$(s)))
+
+
+def withLens(l: Lens, func: (T.Any -> T.Any, (T.Any, T.Any) -> T.Any) -> T.Any) -> T.Any =
+    """
+    withLens :: Lens s t a b -> ((s -> a) -> (s -> b -> t) -> r) -> r
+    """
+    func(view$(l), (s, b) => \set(l, b, s))
+
+
+def _replaced(s: T.Any, **changes: T.Any) -> T.Any =
+    T.cast(T.Any, _dataclasses.replace)(s, **changes) if _dataclasses.is_dataclass(s) else s._replace(**changes)
+
+
+def field(name: str) -> Lens =
+    """
+    field :: String -> Lens' s a
+    -- a lens onto an attribute of a data type, namedtuple, or dataclass
+    """
+    lens(s => getattr(s, name), (s, b) => _replaced(s, **{name: b}))
+
+
+def _choose(funcs: T.Any[], e: Either) -> T.Any =
+    either(funcs[0] ..> fmap$(Left), funcs[1] ..> fmap$(Right), e)
+
+
+def choosing(l: Lens, r: Lens) -> Lens =
+    """
+    choosing :: Lens s t a b -> Lens s' t' a b -> Lens (Either s s') (Either t t') a b
+    -- works on either side of an Either, or for any traversals
+    """
+    k => together(_choose, l(k), r(k))
+
+
+#: chosen :: IndexPreservingLens (Either a a) (Either b b) a b
+#: -- what's in an Either, whichever side it's on
+chosen: Lens = choosing(ident, ident)
+
+
+def alongside(l: Lens, r: Lens) -> Lens =
+    """
+    alongside :: Lens s t a b -> Lens s' t' a' b' -> Lens (s, s') (t, t') (a, a') (b, b')
+    """
+    lens(
+        (def ((x, y)) => (view(l, x), view(r, y))),
+        (def ((x, y), (new_x, new_y)) => (\set(l, new_x, x), \set(r, new_y, y))),
+    )
+
+
+def inside(l: Lens) -> Lens =
+    """
+    inside :: Lens s t a b -> Lens (e -> s) (e -> t) (e -> a) (e -> b)
+    -- a lens onto what a function returns, as a lens onto a function
+    """
+    lens(f => f ..> view$(l), (f, g) => e => \set(l, g(e), f(e)))
+
+
+#: united :: Lens' a ()
+#: -- there's a () in everything
+united: Lens = lens(const(()), (s, _) => s)
+
+
+def devoid(_k: T.Any) -> T.Any -> T.Any =
+    """
+    devoid :: Over p f Void Void a b
+    -- a lens onto anything inside a Void, since there isn't one
+    """
+    absurd
+
+
+def locus(k: T.Any) -> T.Any -> T.Any =
+    """
+    locus :: ComonadStore a => Lens' (w a s) a
+    -- the position of a Store
+    """
+    lens(.position, (w, p) => Store(w.accessor, p))(k)
+
+
+def storing(l: Lens, s: T.Any) -> Store[T.Any, T.Any] =
+    """
+    storing :: Lens s t a b -> s -> Store b t
+    -- s taken apart into its focus and what's around it: extract gives s back,
+    --  and peek(b, ...) sets the focus (lens's (^#) gives a Context)
+    """
+    applied(l, x => Store(ident, x), s)
+
+
+def overA(l: Lens, func: T.Any -> T.Any) -> T.Any -> T.Any =
+    """
+    overA :: Arrow ar => LensLike (Context a b) s t a b -> ar a b -> ar s t
+    """
+    s => \set(l, func(view(l, s)), s)
+
+
+# Updating and also returning something (for the operators <%~, <<%~, ...):
+
+
+data _Also(first: T.Any, second: T.Any):
+    """The writer functor: a value and something else to return, which <*> mappends."""
+
+    def __fmap__(self, func: T.Any) -> _Also = _Also(self.first, func(self.second))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> _Also = _Also(mempty, x)
+
+    def __ap__(self, other: _Also) -> _Also = _Also(mappend(self.first, other.first), self.second(other.second))
+
+
+def overWith(l: Lens, func: T.Any -> (T.Any; T.Any), s: T.Any) -> (T.Any; T.Any) =
+    """
+    overWith :: Lens s t a b -> (a -> (r, b)) -> s -> (r, t)
+    -- updates the focus and returns something about it too, as Haskell's
+    --  l %%~ func does with a pair (over a traversal, the results are mappended)
+    """
+    (res.first, res.second) where:
+        res = applied(l, x => _Also(*func(x)), s) `asTypeOf` _Also(mempty, None)
+
+
+def overNew(l: Lens, func: T.Any -> T.Any, s: T.Any) -> (T.Any; T.Any) =
+    """
+    overNew :: Lens s t a b -> (a -> b) -> s -> (b, t)
+    -- (<%~): updates the focus and returns its new value too
+    """
+    overWith(l, func ..> (y => (y, y)), s)
+
+
+def overOld(l: Lens, func: T.Any -> T.Any, s: T.Any) -> (T.Any; T.Any) =
+    """
+    overOld :: Lens s t a b -> (a -> b) -> s -> (a, t)
+    -- (<<%~): updates the focus and returns its old value too
+    """
+    overWith(l, x => (x, func(x)), s)
+
+
+def modifyingWith(l: Lens, func: T.Any -> (T.Any; T.Any)) -> T.Any =
+    """
+    modifyingWith :: MonadState s m => Lens s s a b -> (a -> (r, b)) -> m r
+    -- overWith on the state: x = await modifyingWith(l, func)
+    """
+    state(overWith$(l, func))
+
+
+# In Haskell, a lens has to be cloned to be used twice after passing it to a
+#  function, and fusing makes composition faster; here, they do nothing.
+cloneLens = ident
+cloneIndexedLens = ident
+cloneIndexPreservingLens = ident
+fusing = ident
+
+
+__all__ = [
+    "lens",
+    "ilens",
+    "withLens",
+    "field",
+    "choosing",
+    "chosen",
+    "alongside",
+    "inside",
+    "united",
+    "devoid",
+    "locus",
+    "storing",
+    "overA",
+    "overWith",
+    "overNew",
+    "overOld",
+    "modifyingWith",
+    "cloneLens",
+    "cloneIndexedLens",
+    "cloneIndexPreservingLens",
+    "fusing",
+]

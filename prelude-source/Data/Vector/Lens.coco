@@ -1,0 +1,51 @@
+"""
+Data.Vector.Lens: optics for Vectors.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Internal import foci
+from prelude.Control.Lens.Iso import iso
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Traversal import elementsOf, traversed
+from prelude.Control.Lens.Type import Fold, Iso, Lens, IndexedTraversal
+from prelude.Data.Vector import Vector
+
+
+#: vector :: Iso [a] [b] (Vector a) (Vector b)
+vector: Iso = iso(tuple, list)
+
+#: forced :: Iso (Vector a) (Vector b) (Vector a) (Vector b)
+forced: Iso = iso(tuple, tuple)
+
+
+def toVectorOf(l: Fold, s: T.Any) -> Vector[T.Any] =
+    """
+    toVectorOf :: Getting (Endo [a]) s a -> s -> Vector a
+    """
+    tuple(foci(l, s))
+
+
+def sliced(i: int, n: int) -> Lens =
+    """
+    sliced :: Int -> Int -> Lens' (Vector a) (Vector a)
+    -- the n elements from i
+    """
+    lens(.[i : i + n], (v, new) => v[:i] + tuple(new) + v[i + n :])
+
+
+def ordinals(indices: int$[]) -> IndexedTraversal =
+    """
+    ordinals :: [Int] -> IndexedTraversal' Int (Vector a) a
+    -- the elements at some indices
+    """
+    elementsOf(traversed, frozenset(indices).__contains__)
+
+
+__all__ = [
+    "vector",
+    "forced",
+    "toVectorOf",
+    "sliced",
+    "ordinals",
+]

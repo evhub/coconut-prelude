@@ -1,0 +1,39 @@
+"""
+Data.ByteString.Lens: optics for bytes. Characters are the first 256 (as in
+Data.ByteString.Char8).
+"""
+
+from prelude.Control.Lens.Iso import iso, from_
+from prelude.Control.Lens.Traversal import traversed
+from prelude.Control.Lens.Type import Iso, IndexedTraversal
+
+
+#: unpackedBytes :: Iso' ByteString [Word8]
+unpackedBytes: Iso = iso(list, bytes)
+
+#: packedBytes :: Iso' [Word8] ByteString
+packedBytes: Iso = from_(unpackedBytes)
+
+#: unpackedChars :: Iso' ByteString String
+unpackedChars: Iso = iso(b => b.decode("latin-1"), s => "".join(s).encode("latin-1"))
+
+#: packedChars :: Iso' String ByteString
+packedChars: Iso = from_(unpackedChars)
+
+#: bytes_ :: IndexedTraversal' Int ByteString Word8
+#: -- every byte
+bytes_: IndexedTraversal = traversed
+
+#: chars :: IndexedTraversal' Int ByteString Char
+#: -- every byte, as a character
+chars: IndexedTraversal = unpackedChars .. traversed
+
+
+__all__ = [
+    "unpackedBytes",
+    "packedBytes",
+    "unpackedChars",
+    "packedChars",
+    "bytes_",
+    "chars",
+]

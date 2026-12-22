@@ -69,8 +69,8 @@ prelude-source/
 │   └── operators.coco       # custom operator definitions
 ├── Data/                    # Data.List (package, with NonEmpty and Split), Text and ByteString (packages, with builders on base/builder.coco), Binary (+ Get, Put), Time (package), Maybe, Either,
 │                            #   Monoid, Map, Set, HashMap, HashSet, Sequence, Vector (+ Mutable; Unboxed, Strict, Storable, and Generic re-export it), Tree, Array (+ MArray, ST, IO, Unboxed), Graph,
-│                            #   Functor.Foldable (recursion schemes), Functor.Classes, These, Semialign/Align/Crosswalk, Aeson (JSON; a package, with Types, Key, KeyMap, Text, TH), Typeable, Dynamic, Coerce, Char, …
-├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Accum, Fix, Free, Logic, Morph, STM, Trans.*, IO.Class, ST), Lens, Comonad (+ Env, Store, Traced, Cofree, Trans.*),
+│                            #   Functor.Foldable (recursion schemes), Functor.Classes, Functor/Foldable/Traversable.WithIndex, Tagged, These, Semialign/Align/Crosswalk, Aeson (JSON; a package, with Types, Key, KeyMap, Text, TH), Typeable, Dynamic, Coerce, Char, …
+├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Accum, Fix, Free, Logic, Morph, STM, Trans.*, IO.Class, ST), Lens (a package; optics are functions from profunctor to profunctor, built on Lens/Internal's `plain`/`withIndices`, plus a Lens module beside each type: Data.Aeson.Lens, …), Comonad (+ Env, Store, Traced, Cofree, Trans.*),
 │                            #   Applicative, Exception, Arrow, Category, Concurrent (+ STM, Async, QSem), Parallel.Strategies, DeepSeq
 ├── Text/                    # Read (+ Lex), Show, Printf, ParserCombinators.ReadP/ReadPrec, Parsec (+ Char, Combinator, Expr, Token, Language, Perm, …), PrettyPrint (the pretty package)
 ├── Debug/                   # Debug.Trace

@@ -1,0 +1,252 @@
+"""
+Control.Lens.Iso: optics that go both ways.
+
+    digits = iso(int, str)
+    "5" |> digits +~ 1 == "6"
+    5 ^. from_(digits) == "5"
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, rebuild
+from prelude.base.enum import toEnum, fromEnum
+from prelude.base.foldable import toList
+from prelude.base.types import Just, nothing, Left, Right, either, curry, uncurry
+from prelude.Control.Lens.Fold import has
+from prelude.Control.Lens.Review import review
+from prelude.Control.Lens.Internal import Exchange, run_identity
+from prelude.Control.Lens.Type import Iso
+from prelude.Data.Coerce import \coerce
+from prelude.Data.Functor.Contravariant import contramap
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Profunctor import dimap
+from prelude.Data.Tuple import swap
+
+
+def iso(there: T.Any -> T.Any, back: T.Any -> T.Any) -> Iso =
+    """
+    iso :: (s -> a) -> (b -> t) -> Iso s t a b
+    -- a pair of functions that undo each other
+    """
+    dimap$(there, fmap$(back))
+
+
+def withIso(i: Iso, func: (T.Any -> T.Any, T.Any -> T.Any) -> T.Any) -> T.Any =
+    """
+    withIso :: Iso s t a b -> ((s -> a) -> (b -> t) -> r) -> r
+    """
+    func(both.there, both.back ..> run_identity) where:
+        both = i(Exchange(ident, Identity))
+
+
+def from_(i: Iso) -> Iso =
+    """
+    from :: Iso s t a b -> Iso b a t s
+    -- an iso turned around
+    """
+    withIso(i, (there, back) => iso(back, there))
+
+
+def under(i: Iso, func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    under :: Iso s t a b -> (t -> s) -> b -> a
+    -- over(from_(i), func, x)
+    """
+    withIso(i, (there, back) => there(func(back(x))))
+
+
+def au(i: Iso, func: (...) -> T.Any, *args: T.Any) -> T.Any =
+    """
+    au :: Functor f => Iso s t a b -> ((b -> t) -> e -> s) -> e -> a
+    -- au(_Wrapping(Sum), foldMap, [1, 2, 3]) == 6
+    """
+    withIso(i, (there, back) => there(func(back, *args)))
+
+
+def auf(i: Iso, func: (...) -> T.Any, g: T.Any -> T.Any, *args: T.Any) -> T.Any =
+    """
+    auf :: Iso s t a b -> ((r -> t) -> e -> s) -> (r -> b) -> e -> a
+    -- auf(_Wrapping(Sum), foldMap, len, ["a", "bc"]) == 3
+    """
+    withIso(i, (there, back) => there(func(g ..> back, *args)))
+
+
+def mapping(i: Iso) -> Iso =
+    """
+    mapping :: (Functor f, Functor g) => Iso s t a b -> Iso (f s) (g t) (f a) (g b)
+    """
+    withIso(i, (there, back) => iso(fmap$(there), fmap$(back)))
+
+
+def contramapping(i: Iso) -> Iso =
+    """
+    contramapping :: Contravariant f => Iso s t a b -> Iso (f a) (f b) (f s) (f t)
+    """
+    withIso(i, (there, back) => iso(contramap$(there), contramap$(back)))
+
+
+def dimapping(i: Iso, j: Iso) -> Iso =
+    """
+    dimapping :: (Profunctor p, Profunctor q) => Iso s t a b -> Iso s' t' a' b' -> Iso (p a s') (q b t') (p s a') (q t b')
+    """
+    withIso(i, (i_there, i_back) => withIso(j, (j_there, j_back) =>
+        iso(dimap$(i_there, j_there), dimap$(i_back, j_back))
+    ))
+
+
+def lmapping(i: Iso) -> Iso =
+    """
+    lmapping :: (Profunctor p, Profunctor q) => Iso s t a b -> Iso (p a x) (q b y) (p s x) (q t y)
+    """
+    dimapping(i, ident)
+
+
+def rmapping(i: Iso) -> Iso =
+    """
+    rmapping :: (Profunctor p, Profunctor q) => Iso s t a b -> Iso (p x s) (q y t) (p x a) (q y b)
+    """
+    dimapping(ident, i)
+
+
+def bimapping(i: Iso, j: Iso) -> Iso =
+    """
+    bimapping :: (Bifunctor f, Bifunctor g) => Iso s t a b -> Iso s' t' a' b' -> Iso (f s s') (g t t') (f a a') (g b b')
+    """
+    withIso(i, (i_there, i_back) => withIso(j, (j_there, j_back) =>
+        iso(bimap$(i_there, j_there), bimap$(i_back, j_back))
+    ))
+
+
+def firsting(i: Iso) -> Iso =
+    """
+    firsting :: (Bifunctor f, Bifunctor g) => Iso s t a b -> Iso (f s x) (g t y) (f a x) (g b y)
+    """
+    bimapping(i, ident)
+
+
+def seconding(i: Iso) -> Iso =
+    """
+    seconding :: (Bifunctor f, Bifunctor g) => Iso s t a b -> Iso (f x s) (g y t) (f x a) (g y b)
+    """
+    bimapping(ident, i)
+
+
+def anon(default: T.Any, is_default: T.Any -> bool) -> Iso =
+    """
+    anon :: a -> (a -> Bool) -> Iso' (Maybe a) a
+    -- a Maybe as a value, where Nothing is a default value
+    """
+    iso(m => m.x if m `isinstance` Just else default, x => nothing if is_default(x) else Just(x))
+
+
+def non(default: T.Any) -> Iso =
+    """
+    non :: Eq a => a -> Iso' (Maybe a) a
+    -- {"a": 1} |> at("b") .. non(0) +~ 1 == {"a": 1, "b": 1}, and a value set
+    --  to the default is removed
+    """
+    anon(default, (.==default))
+
+
+def non_(p: T.Any) -> Iso =
+    """
+    non' :: APrism' a () -> Iso' (Maybe a) a
+    """
+    anon(review(p, ()), has$(p))
+
+
+def enum(tp: T.Any) -> Iso =
+    """
+    enum :: Enum a => Iso' Int a
+    -- takes the type, which Haskell infers
+    """
+    iso(toEnum$(?, tp), fromEnum)
+
+
+def involuted(func: T.Any -> T.Any) -> Iso =
+    """
+    involuted :: (a -> a) -> Iso' a a
+    -- a function that undoes itself
+    """
+    iso(func, func)
+
+
+def coerced(there: T.Any, back: T.Any) -> Iso =
+    """
+    coerced :: (Coercible s a, Coercible t b) => Iso s t a b
+    -- coerces to the type there and back to the type back
+    """
+    iso(coerce$(there), coerce$(back))
+
+
+def _swapped(p: T.Any) -> T.Any =
+    either(Right, Left, p) if p `isinstance` (Left, Right) else swap(p)
+
+
+def reversing(xs: T.Any) -> T.Any =
+    """
+    reversing :: Reversing t => t -> t
+    """
+    rebuild(xs, list(toList(xs))[::-1])
+
+
+#: curried :: Iso ((a, b) -> c) ((d, e) -> f) (a -> b -> c) (d -> e -> f)
+#: -- a function of a pair, as a function of two arguments
+curried: Iso = iso(curry, uncurry)
+
+#: uncurried :: Iso (a -> b -> c) (d -> e -> f) ((a, b) -> c) ((d, e) -> f)
+uncurried: Iso = iso(uncurry, curry)
+
+#: flipped :: Iso (a -> b -> c) (a' -> b' -> c') (b -> a -> c) (b' -> a' -> c')
+flipped: Iso = involuted(func => (x, y) => func(y, x))
+
+#: swapped :: Swap p => Iso (p a b) (p c d) (p b a) (p d c)
+#: -- the two halves of a pair or an Either
+swapped: Iso = involuted(_swapped)
+
+#: reversed_ :: Reversing a => Iso' a a
+reversed_: Iso = involuted(reversing)
+
+#: simple :: Equality' a a
+simple: Iso = ident
+
+# (evaluation is strict, so there's no difference between a lazy and a strict Text)
+strict: Iso = ident
+lazy: Iso = ident
+
+cloneIso = ident
+
+
+__all__ = [
+    "iso",
+    "withIso",
+    "from_",
+    "under",
+    "au",
+    "auf",
+    "mapping",
+    "contramapping",
+    "dimapping",
+    "lmapping",
+    "rmapping",
+    "bimapping",
+    "firsting",
+    "seconding",
+    "anon",
+    "non",
+    "non_",
+    "enum",
+    "involuted",
+    "coerced",
+    "reversing",
+    "curried",
+    "uncurried",
+    "flipped",
+    "swapped",
+    "reversed_",
+    "simple",
+    "strict",
+    "lazy",
+    "cloneIso",
+]

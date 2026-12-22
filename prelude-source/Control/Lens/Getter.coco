@@ -1,0 +1,135 @@
+"""
+Control.Lens.Getter: reading through an optic.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, asTypeOf
+from prelude.Control.Lens.Internal import Indexed, applied, plain, withIndices, phantom, nothing_seen
+from prelude.Control.Lens.Type import Getter, IndexedGetter
+from prelude.Control.Monad.State.Class import gets
+from prelude.Control.Monad.Writer.Class import listen
+from prelude.Data.Functor.Const import Const
+
+
+def to(func: T.Any -> T.Any) -> Getter =
+    """
+    to :: (s -> a) -> Getter s a
+    -- a function as a read-only lens: "abc" ^. to(len) == 3
+    """
+    plain$((k, s) => phantom(k(func(s))))
+
+
+def ito(func: T.Any -> (T.Any; T.Any)) -> IndexedGetter =
+    """
+    ito :: (s -> (i, a)) -> IndexedGetter i s a
+    """
+    withIndices$((k, s) => phantom(k(*func(s))))
+
+
+def like(x: T.Any) -> Getter =
+    """
+    like :: a -> Getter s a
+    -- always gives the same value
+    """
+    to(const(x))
+
+
+def ilike(i: T.Any, x: T.Any) -> IndexedGetter =
+    """
+    ilike :: i -> a -> IndexedGetter i s a
+    """
+    ito(const((i, x)))
+
+
+def view(l: Getter, s: T.Any) -> T.Any =
+    """
+    view :: Getter s a -> s -> a
+    (^.) = flip view
+    -- on a traversal, view mappends all the foci together; partially
+    --  apply it to read from an environment: asks(view$(l))
+    """
+    (applied(l, Const, s) `asTypeOf` nothing_seen).getConst
+
+
+def views(l: Getter, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """
+    views :: Getter s a -> (a -> r) -> s -> r
+    """
+    (applied(l, func ..> Const, s) `asTypeOf` nothing_seen).getConst
+
+
+def iview(l: IndexedGetter, s: T.Any) -> (T.Any; T.Any) =
+    """
+    iview :: IndexedGetter i s a -> s -> (i, a)
+    (^@.) = flip iview
+    """
+    (applied(l, Indexed((i, x) => Const((i, x))), s) `asTypeOf` nothing_seen).getConst
+
+
+def iviews(l: IndexedGetter, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =
+    """
+    iviews :: IndexedGetter i s a -> (i -> a -> r) -> s -> r
+    """
+    (applied(l, Indexed((i, x) => Const(func(i, x))), s) `asTypeOf` nothing_seen).getConst
+
+
+def use(l: Getter) -> T.Any =
+    """
+    use :: MonadState s m => Getter s a -> m a
+    -- what l sees in the state: x = await use(_1)
+    """
+    gets(view$(l))
+
+
+def uses(l: Getter, func: T.Any -> T.Any) -> T.Any =
+    """
+    uses :: MonadState s m => Getter s a -> (a -> r) -> m r
+    """
+    gets(views$(l, func))
+
+
+def iuse(l: IndexedGetter) -> T.Any =
+    """
+    iuse :: MonadState s m => IndexedGetter i s a -> m (i, a)
+    """
+    gets(iview$(l))
+
+
+def iuses(l: IndexedGetter, func: (T.Any, T.Any) -> T.Any) -> T.Any =
+    """
+    iuses :: MonadState s m => IndexedGetter i s a -> (i -> a -> r) -> m r
+    """
+    gets(iviews$(l, func))
+
+
+def listening(l: Getter, m: T.Any) -> T.Any =
+    """
+    listening :: MonadWriter w m => Getter w u -> m a -> m (a, u)
+    """
+    listenings(l, ident, m)
+
+
+def listenings(l: Getter, func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    listenings :: MonadWriter w m => Getter w u -> (u -> v) -> m a -> m (a, v)
+    """
+    listen(m) |> fmap$(def ((x, w)) => (x, views(l, func, w)))
+
+
+__all__ = [
+    "to",
+    "ito",
+    "like",
+    "ilike",
+    "view",
+    "views",
+    "iview",
+    "iviews",
+    "use",
+    "uses",
+    "iuse",
+    "iuses",
+    "listening",
+    "listenings",
+]

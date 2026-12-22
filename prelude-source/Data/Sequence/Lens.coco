@@ -1,0 +1,72 @@
+"""
+Data.Sequence.Lens: optics for Seqs. (cons and snoc patterns are
+Control.Lens's _Cons and _Snoc.)
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Internal import foci
+from prelude.Control.Lens.Iso import iso
+from prelude.Control.Lens.Traversal import elementsOf, traversed
+from prelude.Control.Lens.Type import Iso, Fold, IndexedTraversal
+from prelude.Data.Sequence import Seq, ViewL, ViewR, EmptyL, EmptyR, viewl, viewr
+
+
+case def _from_viewl:
+    type(v: ViewL[T.Any]) -> Seq[T.Any]
+    case(v `isinstance` EmptyL) = Seq()
+    case(v) = Seq(v[0], *v[1])
+
+
+case def _from_viewr:
+    type(v: ViewR[T.Any]) -> Seq[T.Any]
+    case(v `isinstance` EmptyR) = Seq()
+    case(v) = Seq(*v[0], v[1])
+
+
+#: viewL :: Iso (Seq a) (Seq b) (ViewL a) (ViewL b)
+viewL: Iso = iso(viewl, _from_viewl)
+
+#: viewR :: Iso (Seq a) (Seq b) (ViewR a) (ViewR b)
+viewR: Iso = iso(viewr, _from_viewr)
+
+
+def slicedTo(n: int) -> IndexedTraversal =
+    """
+    slicedTo :: Int -> IndexedTraversal' Int (Seq a) a
+    -- the first n elements
+    """
+    sliced(0, n)
+
+
+def slicedFrom(n: int) -> IndexedTraversal =
+    """
+    slicedFrom :: Int -> IndexedTraversal' Int (Seq a) a
+    -- all but the first n elements
+    """
+    elementsOf(traversed, (.>=n))
+
+
+def sliced(i: int, j: int) -> IndexedTraversal =
+    """
+    sliced :: Int -> Int -> IndexedTraversal' Int (Seq a) a
+    -- the elements from i up to (but not including) j
+    """
+    elementsOf(traversed, n => i <= n < j)
+
+
+def seqOf(l: Fold, s: T.Any) -> Seq[T.Any] =
+    """
+    seqOf :: Getting (Seq a) s a -> s -> Seq a
+    """
+    Seq(*foci(l, s))
+
+
+__all__ = [
+    "viewL",
+    "viewR",
+    "slicedTo",
+    "slicedFrom",
+    "sliced",
+    "seqOf",
+]

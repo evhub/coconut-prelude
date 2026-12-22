@@ -1,0 +1,243 @@
+"""
+Control.Exception.Lens: catching the exceptions that match a prism.
+
+    catching(_DivideByZero, evaluate(() => 1 // 0), _ => pure(0))
+    trying(_ErrorCall, action)      # Left(the message) if action calls error
+
+A prism from exception(cls) matches the exceptions of any class.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import Either, Unit, Just, nothing, either
+from prelude.Control.Exception import (
+    catchJust,
+    handleJust,
+    tryJust,
+    throw,
+    throwIO,
+    throwTo,
+    IOException,
+    ArithException,
+    ArrayException,
+    AsyncException,
+    ErrorCall,
+    AssertionFailed,
+    PatternMatchFail,
+    NoMethodError,
+    RecConError,
+    RecSelError,
+    \TypeError,
+    Overflow,
+    Underflow,
+    LossOfPrecision,
+    DivideByZero,
+    Denormal,
+    RatioZeroDenominator,
+    StackOverflow,
+    HeapOverflow,
+    ThreadKilled,
+    UserInterrupt,
+    NonTermination,
+    NestedAtomically,
+    BlockedIndefinitelyOnMVar,
+    BlockedIndefinitelyOnSTM,
+    Deadlock,
+)
+from prelude.Control.Lens.Fold import preview
+from prelude.Control.Lens.Prism import prism_
+from prelude.Control.Lens.Review import review
+from prelude.Control.Lens.Type import Fold, Prism
+
+
+def exception(cls: type) -> Prism =
+    """
+    exception :: Exception a => Prism' SomeException a
+    -- takes the type, which Haskell infers
+    """
+    prism_(ident, exc => Just(exc) if exc `isinstance` cls else nothing)
+
+
+def catching(l: Fold, action: IO[T.Any], handler: T.Any -> IO[T.Any]) -> IO[T.Any] =
+    """
+    catching :: MonadCatch m => Getting (First a) SomeException a -> m r -> (a -> m r) -> m r
+    """
+    catchJust(preview$(l), action, handler)
+
+
+def catching_(l: Fold, action: IO[T.Any], recover: IO[T.Any]) -> IO[T.Any] =
+    """
+    catching_ :: MonadCatch m => Getting (First a) SomeException a -> m r -> m r -> m r
+    """
+    catching(l, action, const(recover))
+
+
+def handling(l: Fold, handler: T.Any -> IO[T.Any], action: IO[T.Any]) -> IO[T.Any] =
+    """
+    handling :: MonadCatch m => Getting (First a) SomeException a -> (a -> m r) -> m r -> m r
+    """
+    handleJust(preview$(l), handler, action)
+
+
+def handling_(l: Fold, recover: IO[T.Any], action: IO[T.Any]) -> IO[T.Any] =
+    """
+    handling_ :: MonadCatch m => Getting (First a) SomeException a -> m r -> m r -> m r
+    """
+    catching_(l, action, recover)
+
+
+def trying(l: Fold, action: IO[T.Any]) -> IO[Either[T.Any, T.Any]] =
+    """
+    trying :: MonadCatch m => Getting (First a) SomeException a -> m r -> m (Either a r)
+    """
+    tryJust(preview$(l), action)
+
+
+def trying_(l: Fold, action: IO[T.Any]) -> IO[T.Any] =
+    """
+    trying_ :: MonadCatch m => Getting (First a) SomeException a -> m r -> m (Maybe r)
+    """
+    trying(l, action) |> fmap$(either$(const(nothing), Just))
+
+
+def throwing(p: Prism, x: T.Any) -> T.Any =
+    """
+    throwing :: AReview SomeException b -> b -> r
+    """
+    throw(review(p, x))
+
+
+def throwing_(p: Prism) -> T.Any =
+    """
+    throwing_ :: AReview SomeException () -> m x
+    """
+    throwing(p, ())
+
+
+def throwingM(p: Prism, x: T.Any) -> IO[T.Any] =
+    """
+    throwingM :: MonadThrow m => AReview SomeException b -> b -> m r
+    """
+    throwIO(review(p, x))
+
+
+def throwingTo(thread: T.Any, p: Prism, x: T.Any) -> IO[Unit] =
+    """
+    throwingTo :: MonadIO m => ThreadId -> AReview SomeException b -> b -> m ()
+    """
+    throwTo(thread, review(p, x))
+
+
+def _message(cls: type) -> Prism =
+    """The prism for an exception that only holds a message."""
+    prism_(cls, exc => Just(str(exc.args[0]) if exc.args else "") if exc `isinstance` cls else nothing)
+
+
+def _blank(cls: type) -> Prism =
+    """The prism for an exception that holds nothing."""
+    prism_(_ => cls(), exc => Just(()) if exc `isinstance` cls else nothing)
+
+
+# These focus on the exception itself:
+
+#: _IOException :: Prism' SomeException IOException
+_IOException: Prism = exception(IOException)
+#: _ArithException :: Prism' SomeException ArithException
+_ArithException: Prism = exception(ArithException)
+#: _ArrayException :: Prism' SomeException ArrayException
+_ArrayException: Prism = exception(ArrayException)
+#: _AsyncException :: Prism' SomeException AsyncException
+_AsyncException: Prism = exception(AsyncException)
+
+# These focus on the exception's message:
+
+#: _ErrorCall :: Prism' SomeException String
+_ErrorCall: Prism = _message(ErrorCall)
+#: _AssertionFailed :: Prism' SomeException String
+_AssertionFailed: Prism = _message(AssertionFailed)
+#: _PatternMatchFail :: Prism' SomeException String
+_PatternMatchFail: Prism = _message(PatternMatchFail)
+#: _NoMethodError :: Prism' SomeException String
+_NoMethodError: Prism = _message(NoMethodError)
+#: _RecConError :: Prism' SomeException String
+_RecConError: Prism = _message(RecConError)
+#: _RecSelError :: Prism' SomeException String
+_RecSelError: Prism = _message(RecSelError)
+#: _TypeError :: Prism' SomeException String
+_TypeError: Prism = _message(TypeError)
+
+# These have nothing to focus on but ():
+
+#: _Overflow :: Prism' SomeException ()
+_Overflow: Prism = _blank(Overflow)
+#: _Underflow :: Prism' SomeException ()
+_Underflow: Prism = _blank(Underflow)
+#: _LossOfPrecision :: Prism' SomeException ()
+_LossOfPrecision: Prism = _blank(LossOfPrecision)
+#: _DivideByZero :: Prism' SomeException ()
+_DivideByZero: Prism = _blank(DivideByZero)
+#: _Denormal :: Prism' SomeException ()
+_Denormal: Prism = _blank(Denormal)
+#: _RatioZeroDenominator :: Prism' SomeException ()
+_RatioZeroDenominator: Prism = _blank(RatioZeroDenominator)
+#: _StackOverflow :: Prism' SomeException ()
+_StackOverflow: Prism = _blank(StackOverflow)
+#: _HeapOverflow :: Prism' SomeException ()
+_HeapOverflow: Prism = _blank(HeapOverflow)
+#: _ThreadKilled :: Prism' SomeException ()
+_ThreadKilled: Prism = _blank(ThreadKilled)
+#: _UserInterrupt :: Prism' SomeException ()
+_UserInterrupt: Prism = _blank(UserInterrupt)
+#: _NonTermination :: Prism' SomeException ()
+_NonTermination: Prism = _blank(NonTermination)
+#: _NestedAtomically :: Prism' SomeException ()
+_NestedAtomically: Prism = _blank(NestedAtomically)
+#: _BlockedIndefinitelyOnMVar :: Prism' SomeException ()
+_BlockedIndefinitelyOnMVar: Prism = _blank(BlockedIndefinitelyOnMVar)
+#: _BlockedIndefinitelyOnSTM :: Prism' SomeException ()
+_BlockedIndefinitelyOnSTM: Prism = _blank(BlockedIndefinitelyOnSTM)
+#: _Deadlock :: Prism' SomeException ()
+_Deadlock: Prism = _blank(Deadlock)
+
+
+__all__ = [
+    "exception",
+    "catching",
+    "catching_",
+    "handling",
+    "handling_",
+    "trying",
+    "trying_",
+    "throwing",
+    "throwing_",
+    "throwingM",
+    "throwingTo",
+    "_IOException",
+    "_ArithException",
+    "_ArrayException",
+    "_AsyncException",
+    "_ErrorCall",
+    "_AssertionFailed",
+    "_PatternMatchFail",
+    "_NoMethodError",
+    "_RecConError",
+    "_RecSelError",
+    "_TypeError",
+    "_Overflow",
+    "_Underflow",
+    "_LossOfPrecision",
+    "_DivideByZero",
+    "_Denormal",
+    "_RatioZeroDenominator",
+    "_StackOverflow",
+    "_HeapOverflow",
+    "_ThreadKilled",
+    "_UserInterrupt",
+    "_NonTermination",
+    "_NestedAtomically",
+    "_BlockedIndefinitelyOnMVar",
+    "_BlockedIndefinitelyOnSTM",
+    "_Deadlock",
+]

@@ -1,0 +1,57 @@
+"""
+Control.Lens.Tuple: lenses onto the elements of tuples, which also work on
+data types (_1 is the first field), lists, and other sequences.
+"""
+
+from prelude.Control.Lens.At import _set_index
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Type import Lens
+
+
+def _index_lens(i: int) -> Lens =
+    lens(.[i], _set_index$(?, i, ?))
+
+
+#: _1 :: Field1 s t a b => Lens s t a b
+_1: Lens = _index_lens(0)
+_2: Lens = _index_lens(1)
+_3: Lens = _index_lens(2)
+_4: Lens = _index_lens(3)
+_5: Lens = _index_lens(4)
+_6: Lens = _index_lens(5)
+_7: Lens = _index_lens(6)
+_8: Lens = _index_lens(7)
+_9: Lens = _index_lens(8)
+_10: Lens = _index_lens(9)
+_11: Lens = _index_lens(10)
+_12: Lens = _index_lens(11)
+_13: Lens = _index_lens(12)
+_14: Lens = _index_lens(13)
+_15: Lens = _index_lens(14)
+_16: Lens = _index_lens(15)
+_17: Lens = _index_lens(16)
+_18: Lens = _index_lens(17)
+_19: Lens = _index_lens(18)
+
+
+__all__ = [
+    "_1",
+    "_2",
+    "_3",
+    "_4",
+    "_5",
+    "_6",
+    "_7",
+    "_8",
+    "_9",
+    "_10",
+    "_11",
+    "_12",
+    "_13",
+    "_14",
+    "_15",
+    "_16",
+    "_17",
+    "_18",
+    "_19",
+]

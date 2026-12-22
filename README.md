@@ -170,7 +170,13 @@ unIO(main)
 | `prelude.Control.Concurrent.Async` | `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative (on Coconut's `thread_map`) |
 | `prelude.Control.Parallel.Strategies` | `parMap`, `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
 | `prelude.Control.DeepSeq` | `force`, `deepseq`, `rnf`, `$!!`: evaluate the lazy iterators anywhere inside a value |
-| `prelude.Control.Lens` | Van Laarhoven lenses and traversals that compose with Coconut's `..`: `view`/`^.`, `over`/`%~`, `set`/`.~`, `^..`, `^?`, `_1`…`_5`, `ix`, `at`, `traversed`, `both`, `filtered`, `_Just`/`_Left`/`_Right`, `field`, `makeLenses`, … |
+| `prelude.Control.Lens` | The lens package: lenses, traversals, folds, isos, prisms, and their indexed versions, all plain functions that compose with Coconut's `..`. `view`/`^.`, `over`/`%~`, `set`/`.~`, `^..`, `^?`, `_1`…`_19`, `ix`, `at`, `traversed`, `itraversed`, `partsOf`, `holesOf`, `_Just`/`_Left`/`_Right`, `non`, `from_`, `review`, `field`, `makeLenses`, `makePrisms`, `zoom`, … |
+| `prelude.Control.Lens.Plated` | Rewriting recursive types (uniplate): `transform`, `rewrite`, `universe`, `children`, `cosmos`, `para`, for any `union` without writing an instance |
+| `prelude.Data.Aeson.Lens` | Reading and editing JSON (the lens-aeson package): `key`, `nth`, `values`, `members`, `_String`, `_Number`, …, on a `Value` or directly on JSON text |
+| `prelude.Control.Exception.Lens`, `prelude.System.IO.Error.Lens`, `.Exit.Lens`, `.FilePath.Lens` | `catching(_DivideByZero, …)`, `trying`, `throwing`; `errorType`, `location`; `_ExitFailure`; `basename`, `extension`, `directory` |
+| `prelude.Numeric.Lens`, and `prelude.Data.*.Lens` for `Bits`, `Text`, `ByteString`, `List`, `Map`, `Set`, `HashSet`, `Sequence`, `Tree`, `Array`, `Vector`, `Complex`, `Dynamic`, `Typeable`, `Data` | `hex_`, `adding`; `bitAt`, `bits`; `unpacked`; `sliced`; `_polar`; `template` (everything of a type inside any value); … |
+| `prelude.Data.Functor.WithIndex`, `.Foldable.WithIndex`, `.Traversable.WithIndex` | The indexed-traversable package: `imap`, `ifoldMap`, `ifoldr`, `itoList`, `itraverse`, `ifor` |
+| `prelude.Data.Tagged` | `Tagged`, `retag`, `untag` |
 | `prelude.Test.QuickCheck` | Property-based testing: `quickCheck` on functions whose parameter annotations choose the generators, the `Gen` monad (`choose`, `elements`, `frequency`, `listOf`, `sized`, …), `forAll`, `==>`, `===`, `label`/`classify`, modifiers like `Positive`, shrinking to minimal counterexamples, and `assertProperty` for pytest; random functions (`Fun`, or any `A -> B` annotation), coverage (`cover`, `tabulate`, `checkCoverage`), `within`, `expectFailure`, `quickCheckAll`, and monadic properties (`.Monadic`) |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
 | `prelude.Control.Applicative.Backwards`, `.Lift`, `prelude.Data.Functor.Reverse`, `.Constant` | The transformers package's Applicative wrappers: `Backwards` (effects in reverse order), `Lift` and `Errors` (`failure`/`runErrors`: validation that collects every error), and `Reverse` (fold and traverse from the right) |
@@ -307,6 +313,14 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.8.0
+
+- **The whole lens package**, rewritten on profunctors: isos (`iso`, `from_`, `non`, `mapping`), prisms that build as well as match (`review`, `re`, `outside`, `makePrisms`), indexed optics (`itraversed`, `<.>`, `^@..`, `%@~`), traversals of chosen elements (`partsOf`, `taking`, `singular`, `failing`), folds that stop early on infinite structures, `Plated`, `zoom`/`magnify`, and every operator. The versions of the operators that work in `State` end in `~=` (`+~=` for Haskell's `+=`), since Python already uses `+=`.
+- **Optics for particular types**: JSON (`Data.Aeson.Lens`), exceptions, file paths, bits, numbers in other bases, text, and more.
+- The indexed-traversable package (`Data.Functor.WithIndex`, …) and `Data.Tagged`.
+- `traverse` takes linear time on long lists.
+- A `@do` block that ends in a plain value rather than an action now says so, instead of failing somewhere inside the monad.
 
 ## Changes in 0.7.0
 

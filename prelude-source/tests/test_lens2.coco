@@ -1,0 +1,419 @@
+"""Tests for the rest of Control.Lens: isos, prisms, folds, indices, Plated, zoom, and the operators."""
+
+import dataclasses
+import typing as T
+
+
+from prelude import Just, nothing, ErrorCall, Maybe, Left, Right, IO, unIO, foldMap, compare
+from prelude.base.classes import bind, pure
+from prelude.base.do_notation import do
+import prelude.Control.Lens as L
+from prelude.Control.Lens import (
+    operator ^.,
+    operator ^..,
+    operator ^?,
+    operator ^?!,
+    operator ^@.,
+    operator ^@..,
+    operator ^@?,
+    operator ^@?!,
+)
+from prelude.Control.Lens import (
+    operator <.,
+    operator <.>,
+    operator %%~,
+    operator %@~,
+    operator .@~,
+    operator %@~=,
+    operator &~,
+)
+from prelude.Control.Lens import (
+    operator <~,
+    operator %~,
+    operator <%~,
+    operator %~=,
+    operator .~,
+    operator <<.~,
+    operator .~=,
+    operator ?~,
+)
+from prelude.Control.Lens import (
+    operator +~,
+    operator <+~,
+    operator <<+~,
+    operator +~=,
+    operator -~,
+    operator <-~=,
+    operator *~,
+    operator <<*~=,
+)
+from prelude.Control.Lens import (
+    operator //~,
+    operator ^~,
+    operator **~,
+    operator ||~,
+    operator &&~,
+    operator <<>~,
+    operator <|~,
+    operator |>~,
+)
+from prelude.Control.Monad.Except import ExceptT, runExceptT
+from prelude.Control.Monad.Reader import runReader, asks
+from prelude.Control.Monad.State import State, runState, StateT, runStateT, state
+import prelude.Control.Monad.State.Class as SC
+from prelude.Control.Monad.Writer import runWriter, tell
+from prelude.Control.Comonad.Store import peek, pos
+from prelude.Data.Array import listArray
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Monoid import Sum, Product
+from prelude.Data.Sequence import Seq
+from prelude.Data.Tree import Node
+from prelude.tests.helpers import raised
+
+
+data Point(x: T.Any, y: T.Any)
+
+
+@dataclasses.dataclass(frozen=True)
+class Config:
+    name: str
+    port: int
+
+
+union Expr:
+    data Var(name: str)
+    data Neg(expr: Expr)
+    data Add(left: Expr, right: Expr)
+    data Call(func: str, args: T.List[Expr])
+    data Unknown()
+
+
+P = L.makeLenses(Point)
+E = L.makePrisms(Expr)
+digits = L.iso(int, str)
+
+
+def test_isos() -> None:
+    assert "5" ^. digits == 5
+    assert "5" |> digits +~ 1 == "6"
+    assert 5 ^. L.from_(digits) == "5"
+    assert L.review(digits, 5) == "5"
+    assert (1, "2") |> L._2 .. digits %~ (.*10) == (1, "20")
+    assert L.under(digits, (.+"0"), 5) == 50
+    assert L.withIso(digits, (there, back) => (there("1"), back(2))) == (1, "2")
+    assert ["1", "2"] ^. L.mapping(digits) == [1, 2]
+    assert L.review(L.mapping(digits), [1, 2]) == ["1", "2"]
+    assert ("1", 2) ^. L.bimapping(digits, L.from_(digits)) == (1, "2")
+    assert ((1, 2) ^. L.swapped, Left(1) ^. L.swapped) == ((2, 1), Right(1))
+    assert L.over(L.swapped, x => x, (1, "a")) == (1, "a")
+    assert "abc" |> L.reversed_ .. L._head .~ "z" == "abz"
+    assert (((x, y) => x - y) ^. L.flipped)(1, 5) == 4
+    assert ((def ((x, y)) => x - y) ^. L.curried)(5, 1) == 4
+    assert (((x, y) => x - y) ^. L.uncurried)((5, 1)) == 4
+    assert 98 ^. L.enum(str) == "b"
+    assert (str ^. L.dimapping(digits, digits))("7") == 7
+
+
+def test_non() -> None:
+    assert {"a": 1} |> L.at("b") .. L.non(0) +~ 1 == {"a": 1, "b": 1}
+    assert {"a": 1} |> L.at("a") .. L.non(0) -~ 1 == {}
+    nested = {} |> L.at("x") .. L.non({}) .. L.at("y") ?~ 1
+    assert nested == {"x": {"y": 1}}
+    assert nested |> L.at("x") .. L.non_(L._Empty) .. L.at("y") .~ nothing == {}
+    assert nothing ^. L.anon("", (.=="")) == ""
+
+
+def test_prisms() -> None:
+    assert L.review(L._Just .. L._Left, 1) == Just(Left(1))
+    assert Just(Left(1)) |> L._Just .. L._Left .~ 2 == Just(Left(2))
+    assert Just(Right(1)) |> L._Just .. L._Left .~ 2 == Just(Right(1))
+    assert L.matching(L._Just .. L._Left, Just(Left(1))) == Right(1)
+    assert L.matching(L._Just .. L._Left, Just(Right(1))) == Left(Just(Right(1)))
+    assert L.isn_t(L._Just, nothing) and not L.isn_t(L._Just, Just(1))
+    assert 1 ^. L.re(L._Just) == Just(1)
+    assert ("5" ^? L._Show(int), "x" ^? L._Show(int), L.review(L._Show(int), 5)) == (Just(5), nothing, "5")
+    assert L.has(L.only(3), 3) and not L.has(L.only(3), 4)
+    assert (nothing ^? L._Nothing, Just(1) ^? L._Nothing) == (Just(()), nothing)
+    assert ("prefix" ^? L.prefixed("pre"), "x" ^? L.prefixed("pre")) == (Just("fix"), nothing)
+    assert "a.py" |> L.suffixed(".py") %~ str.upper == "A.py"
+    assert "aba" ^? L.suffixed("") == Just("aba")
+    assert ("a", Just(1)) ^? L.aside(L._Just) == Just(("a", 1))
+    assert Left(Just(1)) ^? L.without(L._Just, L._Just) == Just(Left(1))
+    assert Right(nothing) ^? L.without(L._Just, L._Just) == nothing
+    assert ([Just(1), Just(2)] ^? L.below(L._Just), [Just(1), nothing] ^? L.below(L._Just)) == (Just([1, 2]), nothing)
+    handler = const(0) |> L.outside(L._Just) .~ len
+    assert (handler(Just("ab")), handler(nothing)) == (2, 0)
+    assert L.review(L.un(L._1), (1, 2)) == 1
+
+
+def test_making_optics() -> None:
+    assert Point(1, Point(2, 3)) |> P.y .. P.x %~ str == Point(1, Point("2", 3))
+    config = Config("web", 80)
+    C = L.makeLenses(Config)
+    assert (config ^. C.name, config |> C.port .~ 8080) == ("web", Config("web", 8080))
+    Q = L.makeLensesFor([("x", "horizontal"), ("z", "missing")], Point)
+    assert vars(Q).keys() |> list == ["horizontal"]
+    exprs = [Var("a"), Add(Var("b"), Var("c")), Unknown()]
+    assert exprs ^.. L.traversed .. E._Var == ["a"]
+    assert exprs ^.. L.traversed .. E._Add .. L._2 == [Var("c")]
+    assert exprs ^.. L.traversed .. E._Unknown == [()]
+    assert L.review(E._Add, (Var("x"), Var("y"))) == Add(Var("x"), Var("y"))
+    assert L.review(E._Unknown, ()) == Unknown()
+
+
+def test_misuse() -> None:
+    assert raised(() => (1, 2) |> L.to(sum) .~ 5) `isinstance` TypeError
+    assert raised(() => [1] |> L.folded .~ 5) `isinstance` TypeError
+    assert raised(() => L.review(L._1, 5)) `isinstance` TypeError
+    assert raised(() => L.from_(L.traversed)) `isinstance` TypeError
+    assert raised(() => [] ^?! L.traversed) `isinstance` ErrorCall
+
+
+def test_lenses() -> None:
+    either = L.choosing(L._1, L._2)
+    assert (Left((1, 2)) ^. either, Right((1, 2)) |> either .~ 5) == (1, Right((1, 5)))
+    assert Left(1) |> L.chosen +~ 1 == Left(2)
+    assert ((1, 2), (3, 4)) ^. L.alongside(L._1, L._2) == (1, 4)
+    assert ((1, 2), (3, 4)) |> L.alongside(L._1, L._2) .~ ("a", "b") == (("a", 2), (3, "b"))
+    assert ((n => (n, 0)) |> L.inside(L._2) .~ str)(5) == (5, "5")
+    assert "x" ^. L.united == ()
+    context = L.storing(L._1, (1, 2))
+    assert (pos(context), peek("a", context)) == (1, ("a", 2))
+    assert L.withLens(L._1, (get_it, set_it) => set_it((1, 2), get_it((5, 6)))) == (5, 2)
+
+
+def test_returning_operators() -> None:
+    assert (1, 2) |> L._1 <+~ 1 == (2, (2, 2))
+    assert (1, 2) |> L._1 <<+~ 1 == (1, (2, 2))
+    assert (1, 2) |> L._1 <<.~ "a" == (1, ("a", 2))
+    assert ([1], 2) |> L._1 <<>~ [2] == ([1, 2], ([1, 2], 2))
+    assert (["a", "b"], 2) |> L._1 .. L.traversed <%~ str.upper == ("AB", (["A", "B"], 2))
+
+
+def test_arithmetic_operators() -> None:
+    assert [
+        6 |> op for op in [
+            L.simple +~ 2, L.simple -~ 2, L.simple *~ 2, L.simple //~ 4, L.simple ^~ 2, L.simple **~ 2, L.simple ?~ 1
+        ]
+    ] == [8, 4, 12, 1.5, 36, 36, Just(1)]
+    assert (True, False) |> L.both ||~ True == (True, True)
+    assert (True, False) |> L.both &&~ True == (True, False)
+    assert ([1], "b") |> L._1 <|~ 0 |> L._1 |>~ 2 |> L._2 <|~ "a" == ([0, 1, 2], "ab")
+
+
+def test_folds() -> None:
+    assert 1 ^.. L.taking(5, L.iterated((.*2))) == [1, 2, 4, 8, 16]
+    assert 1 ^? L.iterated((.+1)) .. L.filtered((.>1000)) == Just(1001)
+    assert L.anyOf(L.repeated, (.==1), 1) and L.has(L.iterated((.+1)), 0)
+    assert "ab" ^.. L.taking(5, L.cycled(L.folded)) == ["a", "b", "a", "b", "a"]
+    assert 3 ^.. L.replicated(3) == [3, 3, 3]
+    assert 3 ^.. L.unfolded(n => Just((n, n - 1)) if n else nothing) == [3, 2, 1]
+    assert count() ^.. L.taking(3, L.folded) == [0, 1, 2]
+    assert [1, 2, 3, 2, 1] ^.. L.takingWhile((.<3), L.folded) == [1, 2]
+    assert [1, 2, 3, 2, 1] ^.. L.droppingWhile((.<3), L.folded) == [3, 2, 1]
+    assert [1, 2, 3, 2, 1] |> L.droppingWhile((.<3), L.traversed) *~ 10 == [1, 2, 30, 20, 10]
+    assert [1, 2, 3, 2, 1] |> L.takingWhile((.<3), L.traversed) *~ 10 == [10, 20, 3, 2, 1]
+    assert "a b\nc" ^.. L.lined .. L.worded == ["a", "b", "c"]
+    assert "a bc" |> L.worded %~ .[::-1] == "a cb"
+    assert [1, 2, 3] ^.. L.backwards(L.traversed) == [3, 2, 1]
+    assert L.foldrOf(L.folded, (x, acc) => [x, acc], 0, [1, 2]) == [1, [2, 0]]
+    assert L.foldlOf(L.folded, (acc, x) => [acc, x], 0, [1, 2]) == [[0, 1], 2]
+    assert (L.foldr1Of(L.folded, (-), [1, 2, 3]), L.foldl1Of(L.folded, (-), [1, 2, 3])) == (2, -4)
+    assert L.toNonEmptyOf(L.both, (1, 2)) == NonEmpty(1, [2])
+    assert (L.first1Of(L.both, (1, 2)), L.last1Of(L.both, (1, 2)), L.lastOf(L.folded, [])) == (1, 2, nothing)
+    assert (L.productOf(L.both, (2, 5)), L.lengthOf(L.folded, "abc"), L.nullOf(L.folded, [])) == (10, 3, True)
+    assert (L.minimumByOf(L.folded, compare, [2, 1]), L.maximumByOf(L.folded, compare, [2, 1])) == (Just(1), Just(2))
+    assert L.maximumByOf(L.folded, (x, y) => compare(len(x), len(y)), ["a", "bc", "de"]) == Just("de")
+    assert L.findOf(L.folded, (.>1), [1, 2, 3]) == Just(2)
+    assert L.findMOf(L.folded, x => Just(x > 1), [1, 2, 3]) == Just(Just(2))
+    assert L.lookupOf(L.folded, "b", [("a", 1), ("b", 2)]) == Just(2)
+    assert L.concatMapOf(L.both, x => [x, x], (1, 2)) == [1, 1, 2, 2]
+    assert L.asumOf(L.folded, [nothing, Just(1), Just(2)]) == Just(1)
+    assert L.foldMapOf(L.folded, Sum, [1, 2]) == Sum(3)
+    assert L.foldBy((+), 0, [1, 2, 3]) == 6
+    assert L.foldlMOf(L.folded, (acc, x) => Just(acc - x), 0, [1, 2]) == Just(-3)
+    assert ([1, 2] ^. L.pre(L.folded), [] ^. L.pre(L.folded)) == (Just(1), nothing)
+    assert L.toListOf(L.filteredBy(L._1 .. L.only(1)), (1, 2)) == [(1, 2)]
+
+
+def test_traversals() -> None:
+    assert ([1], ("a", 2)) ^.. L.beside(L.traversed, L._1) == [1, "a"]
+    assert ([1], ("a", 2)) |> L.beside(L.traversed, L._1) %~ str == (["1"], ("a", 2))
+    assert [1, 2, 3, 4] |> L.taking(2, L.traversed) *~ 10 == [10, 20, 3, 4]
+    assert [1, 2, 3, 4] |> L.dropping(2, L.traversed) *~ 10 == [1, 2, 30, 40]
+    assert [1, 2, 3, 4] |> L.elements(n => n % 2 == 1) .~ 0 == [1, 0, 3, 0]
+    assert ([1, 2, 3] ^? L.element(1), [1, 2, 3] |> L.element(5) .~ 0) == (Just(2), [1, 2, 3])
+    assert count() ^? L.elementOf(L.folded, 100) == Just(100)
+    assert [3, 1, 2] |> L.partsOf(L.traversed) %~ sorted == [1, 2, 3]
+    assert ((3, 1), 2) |> L.partsOf(L.beside(L.both, L.simple)) %~ sorted == ((1, 2), 3)
+    assert [1, 2, 3] |> L.partsOf(L.traversed) .~ [9] == [9, 2, 3]
+    assert [1, 2] |> L.unsafePartsOf(L.traversed) .~ ["a", "b", "c"] == ["a", "b"]
+    assert raised(() => [1, 2] |> L.unsafePartsOf(L.traversed) .~ ["a"]) `isinstance` ValueError
+    assert [1, 2, 3] |> L.singular(L.traversed .. L.filtered((.>1))) .~ 0 == [1, 0, 3]
+    assert raised(() => [] ^. L.singular(L.traversed)) `isinstance` ValueError
+    assert (Left(1) |> L.failing(L._Right, L._Left) +~ 1, Right(1) |> L.failing(L._Right, L._Left) +~ 1) == (
+        Left(2), Right(2)
+    )
+    assert [peek(0, hole) for hole in L.holesOf(L.traversed, [1, 2])] == [[0, 2], [1, 0]]
+    assert L.transposeOf(L.traversed, [[1, 2, 3], [4, 5, 6]]) == [[1, 4], [2, 5], [3, 6]]
+    assert L.mapAccumLOf(L.both, (acc, x) => (acc + x, acc), 0, (1, 2)) == (3, (0, 1))
+    assert L.mapAccumROf(L.both, (acc, x) => (acc + x, acc), 0, (1, 2)) == (3, (2, 0))
+    assert (L.scanl1Of(L.traversed, (+), [1, 2, 3]), L.scanr1Of(L.traversed, (+), [1, 2, 3])) == ([1, 3, 6], [6, 5, 3])
+    assert (L.failover(L._Left, (.+1), Right(1)), L.failover(L._Left, (.+1), Left(1))) == (nothing, Just(Left(2)))
+    assert ({"b": 1, "a": 2} |> L.traverseMin .~ 0, {} |> L.traverseMax .~ 0) == ({"b": 1, "a": 0}, {})
+    assert (3 + 4j) |> L.each *~ 2 == 6 + 8j
+    assert ("ab" |> L.each %~ str.upper, b"ab" ^.. L.each) == ("AB", [97, 98])
+
+
+def test_effects() -> None:
+    assert [1, 2] |> L.traversed %%~ (x => [x, -x]) == [[1, 2], [1, -2], [-1, 2], [-1, -2]]
+    assert ["1", "x"] |> L.traversed %%~ (s => Just(int(s)) if s.isdigit() else nothing) == nothing
+    seen = []
+    see = x => IO(() => seen.append(x))  # NOQA (recording the order of effects)
+    unIO(L.traverseOf_(L.folded, see, [1, 2]))
+    unIO([3, 4] |> L.backwards(L.traversed) %%~ see)
+    unIO(L.mapMOf_(L.both, see, (5, 6)))
+    assert seen == [1, 2, 4, 3, 5, 6]
+
+
+def test_indexed() -> None:
+    assert {"a": 1, "b": 2} ^@.. L.itraversed == [("a", 1), ("b", 2)]
+    assert {"a": (1, 2)} ^@.. L.itraversed .. L._2 == [("a", 2)]
+    assert ["x", "y"] |> L.itraversed %@~ ((i, x) => x * (i + 1)) == ["x", "yy"]
+    assert ["x", "y"] |> L.itraversed .@~ str == ["0", "1"]
+    nested = {"a": [5, 6], "b": [7]}
+    assert nested ^@.. L.itraversed .. L.itraversed == [(0, 5), (1, 6), (0, 7)]
+    assert nested ^@.. (L.itraversed <. L.itraversed) == [("a", 5), ("a", 6), ("b", 7)]
+    assert nested ^@.. (L.itraversed <.> L.itraversed) == [(("a", 0), 5), (("a", 1), 6), (("b", 0), 7)]
+    assert nested |> (L.itraversed <.> L.itraversed) %@~ ((i, x) => (i, x)) == {
+        "a": [(("a", 0), 5), (("a", 1), 6)], "b": [(("b", 0), 7)]
+    }
+    assert nested ^@.. L.traversed .. L._head == [(0, 5), (1, 7)]
+    assert "abcd" ^.. L.itraversed .. L.indices(n => n % 2 == 1) == ["b", "d"]
+    assert nested |> L.itraversed .. L.index("a") .~ [] == {"a": [], "b": [7]}
+    assert "ab" ^.. L.itraversed .. L.withIndex == [(0, "a"), (1, "b")]
+    assert "ab" ^.. L.itraversed .. L.asIndex == [0, 1]
+    assert "abc" ^@.. L.itraversed .. L.ifiltered((i, x) => i > 0 and x != "b") == [(2, "c")]
+    assert "abc" ^@.. L.dropping(1, L.itraversed) == [(1, "b"), (2, "c")]
+    assert {"a": 1, "b": 2} ^@.. L.taking(1, L.itraversed) == [("a", 1)]
+    assert "ab" ^@.. L.reindexed(str, L.itraversed) == [("0", "a"), ("1", "b")]
+    assert Node(1, [Node(2, [Node(3)])]) ^@.. L.itraversed == [((), 1), ((0,), 2), ((0, 0), 3)]
+    assert listArray((5, 6), [1, 2]) ^@.. L.itraversed == [(5, 1), (6, 2)]
+    assert (Just(1) ^@? L.itraversed, (1, 2) ^@. L._1, [7] ^@?! L.itraversed) == (Just(((), 1)), ((), 1), (0, 7))
+    assert (L.findIndexOf(L.ifolded, (.>1), {"a": 1, "b": 2}), L.elemIndicesOf(L.folded, 1, [1, 2, 1])) == (
+        Just("b"), [0, 2]
+    )
+    assert L.ifoldrOf(L.ifolded, (i, x, acc) => [(i, x), *acc], [], "ab") == [(0, "a"), (1, "b")]
+    assert L.ifindMOf(L.ifolded, (i, x) => Just(i == 1), "abc") == Just(Just((1, "b")))
+    assert L.imapAccumLOf(L.itraversed, (i, acc, x) => (acc + x, i * x), 0, [5, 6]) == (11, [0, 6])
+    assert 5 ^@. L.ilike("i", "x") == ("i", "x")
+    assert (1, 2) ^@. L.selfIndex .. L._1 == ((1, 2), 1)
+    assert [Just(1), nothing] ^@.. L.itraversed .. L._Just == [(0, 1)]
+    assert ["5"] |> L.itraversed .. digits %@~ (+) == ["5"]
+
+
+def test_containers() -> None:
+    assert {1, 2} |> L.contains(1) .~ False |> L.contains(3) .~ True == {2, 3}
+    assert (frozenset([1]) ^. L.contains(1), {1} ^. L.at(2), {1} |> L.at(2) ?~ ()) == (True, nothing, {1, 2})
+    assert L.sans("a", {"a": 1, "b": 2}) == {"b": 2}
+    assert {"a": 1} |> L.iat("a") %@~ ((key, val) => Just((key, val))) == {"a": ("a", Just(1))}
+    assert "abc" |> L.ix(1) .~ "z" == "azc"
+    assert b"abc" |> L.ix(1) .~ 65 == b"aAc"
+    assert (Seq(1, 2) |> L.ix(0) .~ 5, Seq(1) |> L.ix(0) .~ 5) == (Seq(5, 2), Seq(5))
+    assert NonEmpty(1, [2]) |> L.ix(1) .~ 5 == NonEmpty(1, [5])
+    assert Node(1, [Node(2)]) |> L.ix((0,)) .~ 5 == Node(1, [Node(5)])
+    assert Node(1, [Node(2)]) ^? L.ix((3,)) == nothing
+    assert listArray((1, 2), "ab") |> L.ix(2) .~ "z" == listArray((1, 2), "az")
+    assert ((.+1) |> L.ix(5) .~ 0)(5) == 0
+    assert [1, 2] ^@.. L.iix(1) == [(1, 2)]
+
+
+def test_cons() -> None:
+    assert ([1, 2, 3] ^? L._head, [] ^? L._head, [1, 2, 3] ^? L._last) == (Just(1), nothing, Just(3))
+    assert ("abc" |> L._tail %~ str.upper, "abc" |> L._init %~ str.upper) == ("aBC", "ABc")
+    assert (L.uncons("ab"), L.unsnoc(Seq(1, 2))) == (Just(("a", "b")), Just((Seq(1), 2)))
+    assert (L.cons(1, (2,)), L.snoc("a", "b"), L.uncons([])) == ((1, 2), "ab", nothing)
+    assert (L.has(L._Empty, {}), L.has(L._Empty, nothing), L.has(L._Empty, [0])) == (True, True, False)
+
+
+def test_wrapped() -> None:
+    assert (Sum(5) ^. L._Wrapped, Sum(5) |> L._Wrapped +~ 1) == (5, Sum(6))
+    assert (L.ala(Sum, foldMap, [1, 2, 3]), L.alaf(Product, foldMap, len, ["ab", "cde"])) == (6, 6)
+    assert (5 ^. L._Unwrapping(Sum), L.op(Sum, Sum(1))) == (Sum(5), 1)
+
+
+def test_plated() -> None:
+    e = Add(Neg(Var("x")), Call("f", [Var("y"), Neg(Neg(Var("z")))]))
+    assert L.children(e) == [e.left, e.right]
+    assert L.children(e.right) == [Var("y"), Neg(Neg(Var("z")))]
+    assert e ^.. L.cosmos .. E._Var == ["x", "y", "z"]
+    assert len(L.universe(e)) == 8
+    assert L.transform(x => x |> E._Var %~ str.upper, e) == Add(
+        Neg(Var("X")), Call("f", [Var("Y"), Neg(Neg(Var("Z")))])
+    )
+
+    case def simplify:
+        type(x: Expr) -> Maybe[Expr]
+        case(Neg(Neg(x))) = Just(x)
+        case(_) = nothing
+
+    assert L.rewrite(simplify, Neg(Neg(Neg(Neg(e))))) == Add(Neg(Var("x")), Call("f", [Var("y"), Var("z")]))
+    assert L.para((_, sizes) => 1 + sum(sizes), e) == 8
+    assert L.transformM(x => nothing if x == Var("z") else Just(x), e) == nothing
+    assert L.rewriteM(x => Just(simplify(x)), Neg(Neg(Var("a")))) == Just(Var("a"))
+    assert [pos(c) for c in L.contexts(Neg(Var("a")))] == [Neg(Var("a")), Var("a")]
+    assert [peek(Var("b"), c) for c in L.contexts(Neg(Var("a")))] == [Var("b"), Neg(Var("b"))]
+    assert Add(Var("a"), Var("b")) |> L.parts %~ .[::-1] == Add(Var("b"), Var("a"))
+    assert [1, 2, 3] ^.. L.cosmos == [[1, 2, 3], [2, 3], [3], []]
+    assert e ^.. L.deep(E._Neg) == [Var("x"), Neg(Var("z"))]
+    assert Point([Var("a")], Neg(Var("b"))) ^.. L.uniplate(Expr) == [Var("a"), Neg(Var("b"))]
+
+
+def test_plated_deep() -> None:
+    deep = reduce((e, _) => Neg(e), range(5000), Var("x"))
+    assert L.lengthOf(L.cosmos, deep) == 5001
+    renamed = L.transform(x => x |> E._Var .~ "y", deep)
+    assert renamed ^? L.cosmos .. E._Var == Just("y")
+    assert L.para((_, depths) => 1 + sum(depths), deep) == 5001
+
+
+def test_large() -> None:
+    xs = list(range(20000))
+    assert len(xs ^.. L.traversed) == 20000
+    assert (xs |> L.partsOf(L.traversed) %~ .[::-1]) == xs[::-1]
+    assert (xs |> L.taking(10000, L.traversed) .~ 0)[9999:10001] == [0, 10000]
+
+
+def test_zoom() -> None:
+    assert runState(L.zoom(L._1, state(s => (s, s + 1))), (1, "a")) == (1, (2, "a"))
+    assert runState(L.zoom(L._2 .. L._1, SC.modify((.+1))), (0, (1, 2))) == ((), (0, (2, 2)))
+    assert runState(L.zoom(L.traversed, state(s => ([s], s * 2))), [1, 2, 3]) == ([1, 2, 3], [2, 4, 6])
+    assert runStateT(L.zoom(L._1, StateT(s => [(s, s), (s, -s)])), (1, "a")) == [(1, (1, "a")), (1, (-1, "a"))]
+    zoomed: T.Any = L.zoom(L._1, ExceptT(StateT(s => Identity((Left("no"), s + 1)))))
+    assert runIdentity(runStateT(runExceptT(zoomed), (1, "a"))) == (Left("no"), (2, "a"))
+    assert L.magnify(L._1, (.+1))((1, 2)) == 2
+    assert runReader(L.magnify(L._2, asks(len)), (1, "abc")) == 3
+    assert runReader(L.locally(L._1, (.+1), asks(ident)), (1, 2)) == (2, 2)
+
+
+def test_state_operators() -> None:
+    @do
+    async def program() -> State:
+        await (P.x .~= 1)
+        await (P.x +~= 10)
+        await (P.y %~= str.upper)
+        old = await (P.x <<*~= 2)
+        new = await (P.x <-~= 1)
+        await (P.y <~ L.use(P.x))
+        return pure((old, new, await L.use(P.x), await L.preuse(P.y .. L._Just)))
+
+    assert runState(program(), Point(0, "a")) == ((11, 21, 21, nothing), Point(21, 21))
+    assert (1, 2) &~ (L._1 .~= 5) == (5, 2)
+    assert (1, [2]) &~ (L._2 .. L.itraversed %@~= (+)) == (1, [2])
+
+
+def test_writer() -> None:
+    logged = tell(["a"]) `bind` (_ => pure(1))
+    assert runWriter(L.listening(L._head, logged)) == ((1, "a"), ["a"])
+    assert runWriter(L.censoring(L.traversed, str.upper, logged)) == (1, ["A"])

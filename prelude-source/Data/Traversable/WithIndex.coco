@@ -1,0 +1,119 @@
+"""
+Data.Traversable.WithIndex: traversals that also give each element's index
+(the indexed-traversable package).
+
+    itraverse((i, x) => print_(f"{i}: {x}"), ["a", "b"])
+    itraverse((key, val) => check(key, val), {"a": 1})
+
+The index of an element is its position in a list (or any other
+Traversable), its key in a mapping, its index in an Array, its path of
+positions from the root in a Tree, and () in a Maybe. A type of your own
+can choose another by defining __itraverse__(self, func).
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping
+
+from prelude.base.instances import defines, method, instance
+from prelude.base.classes import \fmap, pure, liftA2, rebuild
+from prelude.base.types import Just, Nothing
+from prelude.base.foldable import traverse, toList
+from prelude.Control.Applicative.Backwards import Backwards, forwards
+from prelude.Control.Monad.State import state, evalState, runState
+from prelude.Data.Array import Array, array, assocs
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Tree import Node
+
+
+class TraversableWithIndex(T.Protocol):
+    """
+    class (FunctorWithIndex i t, FoldableWithIndex i t, Traversable t) => TraversableWithIndex i t where
+        itraverse :: Applicative f => (i -> a -> f b) -> t a -> f (t b)
+    """
+    def __itraverse__(self, func: (T.Any, T.Any) -> T.Any, /) -> T.Any: ...
+
+
+def _numbered(t: T.Any) -> T.Any =
+    """t with each element x replaced by (i, x)."""
+    evalState(traverse(x => state(i => ((i, x), i + 1)), t), 0)
+
+
+case def itraverse:
+    """
+    itraverse :: (TraversableWithIndex i t, Applicative f) => (i -> a -> f b) -> t a -> f (t b)
+    """
+    type(func: (T.Any, T.Any) -> T.Any, t: T.Any) -> T.Any
+    case(func, t if t `defines` "__itraverse__") = method(t, "__itraverse__")(func)
+    case(func, t `isinstance` _Mapping) =
+        keys = tuple(t)
+        traverse(key => func(key, t[key]), keys) |> fmap$(vals => rebuild(t, zip(keys, vals)))
+    case(func, t if t `defines` "__traverse__") = traverse((def ((i, x)) => func(i, x)), _numbered(t))
+    case(func, t) = traverse((def ((i, x)) => func(i, x)), list(enumerate(toList(t)))) |> fmap$(rebuild$(t))
+
+
+def ifor(t: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any =
+    """
+    ifor :: (TraversableWithIndex i t, Applicative f) => t a -> (i -> a -> f b) -> f (t b)
+    """
+    itraverse(func, t)
+
+
+imapM = itraverse
+iforM = ifor
+
+
+def imapAccumL(func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, t: T.Any) -> (T.Any; T.Any) =
+    """
+    imapAccumL :: TraversableWithIndex i t => (i -> s -> a -> (s, b)) -> s -> t a -> (s, t b)
+    """
+    (acc, new) where:
+        new, acc = runState(itraverse((i, x) => state(s => func(i, s, x)[::-1]), t), init)
+
+
+def imapAccumR(func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, t: T.Any) -> (T.Any; T.Any) =
+    """
+    imapAccumR :: TraversableWithIndex i t => (i -> s -> a -> (s, b)) -> s -> t a -> (s, t b)
+    """
+    (acc, new) where:
+        new, acc = runState(forwards(itraverse((i, x) => Backwards(state(s => func(i, s, x)[::-1])), t)), init)
+
+
+@instance(Just)
+class _JustWithIndex:
+    def __itraverse__(self: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any = fmap(Just, func((), self.x))
+
+
+@instance(Nothing)
+class _NothingWithIndex:
+    def __itraverse__(self, func: (T.Any, T.Any) -> T.Any) -> T.Any = pure(self)
+
+
+@instance(Identity)
+class _IdentityWithIndex:
+    def __itraverse__(self: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any = fmap(Identity, func((), self.runIdentity))
+
+
+@instance(Array)
+class _ArrayWithIndex:
+    def __itraverse__(self: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any =
+        traverse((def ((i, x)) => func(i, x) |> fmap$(y => (i, y))), assocs(self)) |> fmap$(array$(self.arrBounds))
+
+
+def _tree_from(path: T.Tuple[int, ...], func: (T.Any, T.Any) -> T.Any, t: T.Any) -> T.Any =
+    liftA2(Node, func(path, t.rootLabel), itraverse((i, st) => _tree_from((*path, i), func, st), t.subForest))
+
+
+@instance(Node)
+class _TreeWithIndex:
+    def __itraverse__(self, func: (T.Any, T.Any) -> T.Any) -> T.Any = _tree_from((), func, self)
+
+
+__all__ = [
+    "TraversableWithIndex",
+    "itraverse",
+    "ifor",
+    "imapM",
+    "iforM",
+    "imapAccumL",
+    "imapAccumR",
+]

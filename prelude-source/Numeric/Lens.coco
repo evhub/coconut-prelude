@@ -1,0 +1,111 @@
+"""
+Numeric.Lens: isos and prisms for numbers.
+
+    "ff" ^? hex_ == Just(255)
+    5 |> adding(2) *~ 10 == 68
+"""
+
+import typing as T
+import string as _string
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Control.Lens.Iso import iso, involuted
+from prelude.Control.Lens.Prism import prism_
+from prelude.Control.Lens.Type import Iso, Prism
+
+
+_DIGITS = _string.digits + _string.ascii_lowercase
+
+
+def _show_base(n: int, x: int) -> str =
+    ("-" if x < 0 else "") + ("".join(digits)[::-1] or "0") where:
+        digits = unfold(rest => (_DIGITS[rest % n], rest // n) if rest else None, abs(x))
+
+
+def _read_base(n: int, s: str) -> Maybe[int] =
+    # (int would also allow spaces, underscores, a plus sign, and prefixes such as 0x)
+    Just(int(s, n)) if digits and all(c in _DIGITS[:n] for c in digits) else nothing where:
+        digits = s.removeprefix("-").lower()
+
+
+def base(n: int) -> Prism:
+    """
+    base :: Integral a => Int -> Prism' String a
+    -- integers written in base n, from 2 to 36
+    """
+    if not 2 <= n <= 36:
+        raise ValueError(f"base: Invalid base {n}")
+    return prism_(_show_base$(n), _read_base$(n))
+
+
+#: binary, octal, decimal, hex :: Integral a => Prism' String a
+binary: Prism = base(2)
+octal: Prism = base(8)
+decimal: Prism = base(10)
+hex_: Prism = base(16)
+
+#: integral :: (Integral a, Integral b) => Prism Integer Integer a b
+#: -- a number that's a whole number, as an int
+integral: Prism = prism_(ident, x => Just(int(x)) if x == int(x) else nothing)
+
+#: negated :: Num a => Iso' a a
+negated: Iso = involuted(x => -x)
+
+
+def _nonzero(name: str, n: T.Any) -> T.Any:
+    if n == 0:
+        raise ValueError(f"Numeric.Lens.{name}: argument 0")
+    return n
+
+
+def adding(n: T.Any) -> Iso =
+    """
+    adding :: Num a => a -> Iso' a a
+    -- n more than a number: 5 ^. adding(2) == 7
+    """
+    iso((.+n), (.-n))
+
+
+def subtracting(n: T.Any) -> Iso =
+    """
+    subtracting :: Num a => a -> Iso' a a
+    """
+    iso((.-n), (.+n))
+
+
+def multiplying(n: T.Any) -> Iso =
+    """
+    multiplying :: Fractional a => a -> Iso' a a
+    """
+    iso((. * _nonzero("multiplying", n)), (./n))
+
+
+def dividing(n: T.Any) -> Iso =
+    """
+    dividing :: Fractional a => a -> Iso' a a
+    """
+    iso((. / _nonzero("dividing", n)), (.*n))
+
+
+def exponentiating(n: T.Any) -> Iso =
+    """
+    exponentiating :: Floating a => a -> Iso' a a
+    """
+    iso((. ** _nonzero("exponentiating", n)), (. ** (1 / n)))
+
+
+__all__ = [
+    "_DIGITS",
+    "base",
+    "binary",
+    "octal",
+    "decimal",
+    "hex_",
+    "integral",
+    "negated",
+    "adding",
+    "subtracting",
+    "multiplying",
+    "dividing",
+    "exponentiating",
+]

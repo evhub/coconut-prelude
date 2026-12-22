@@ -1,0 +1,23 @@
+"""
+Data.Array.Lens: a setter for the indices of an array. For its elements, see
+Control.Lens's ix and itraversed.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Setter import sets
+from prelude.Control.Lens.Type import Setter
+from prelude.Data.Array import ixmap
+
+
+def ixmapped(bnds: (T.Any; T.Any)) -> Setter =
+    """
+    ixmapped :: (IArray a e, Ix i, Ix j) => (i, i) -> IndexPreservingSetter (a j e) (a i e) i j
+    -- the indices of an array, given the bounds of the new one
+    """
+    sets((func, arr) => ixmap(bnds, func, arr))
+
+
+__all__ = [
+    "ixmapped",
+]

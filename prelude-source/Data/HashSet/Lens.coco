@@ -1,0 +1,27 @@
+"""
+Data.HashSet.Lens: optics for sets (which aren't Traversable, since setting their
+elements could make some of them the same).
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Internal import foci
+from prelude.Control.Lens.Setter import sets
+from prelude.Control.Lens.Type import Fold, Setter
+
+
+#: setmapped :: (Ord i, Ord j) => Setter (Set i) (Set j) i j
+setmapped: Setter = sets((func, s) => type(s)(map(func, s)))
+
+
+def setOf(l: Fold, s: T.Any) -> T.FrozenSet[T.Any] =
+    """
+    setOf :: Ord a => Getting (Set a) s a -> s -> Set a
+    """
+    frozenset(foci(l, s))
+
+
+__all__ = [
+    "setmapped",
+    "setOf",
+]

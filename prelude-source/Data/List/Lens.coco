@@ -1,0 +1,23 @@
+"""
+Data.List.Lens: prisms for the ends of lists.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.Control.Lens.Fold import preview
+from prelude.Control.Lens.Prism import prefixed, suffixed  # NOQA (re-exported)
+
+
+def stripSuffix(suffix: T.Any, xs: T.Any) -> Maybe[T.Any] =
+    """
+    stripSuffix :: Eq a => [a] -> [a] -> Maybe [a]
+    """
+    preview(suffixed(suffix), xs)
+
+
+__all__ = [
+    "prefixed",
+    "suffixed",
+    "stripSuffix",
+]

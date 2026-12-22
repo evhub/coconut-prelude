@@ -1,0 +1,22 @@
+"""
+Data.Typeable.Lens: a traversal for values of a type.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Prism import prism_
+from prelude.Control.Lens.Type import Traversal
+from prelude.Data.Typeable import cast
+
+
+def _cast(tp: T.Any) -> Traversal =
+    """
+    _cast :: (Typeable s, Typeable a) => Traversal' s a
+    -- focuses on a value if it has a type
+    """
+    prism_(ident, cast$(tp))
+
+
+__all__ = [
+    "_cast",
+]

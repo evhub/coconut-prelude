@@ -1,0 +1,22 @@
+"""
+Data.Map.Lens: making a map from an optic. For the values of a map, see
+Control.Lens's at, ix, traversed, itraversed, and traverseMin.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Fold import itoListOf
+from prelude.Control.Lens.Type import IndexedFold
+
+
+def toMapOf(l: IndexedFold, s: T.Any) -> T.Any =
+    """
+    toMapOf :: IndexedGetting i (Map i a) s a -> s -> Map i a
+    -- a map from the index of each focus to the focus
+    """
+    itoListOf(l, s) |> frozendict
+
+
+__all__ = [
+    "toMapOf",
+]
