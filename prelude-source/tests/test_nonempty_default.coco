@@ -94,6 +94,8 @@ def test_neset() -> None:
     assert (NES.insertSet("x", frozenset()), NES.nonEmptySet(frozenset())) == (NES.singleton("x"), nothing)
     assert NES.partition((.>"k"), letters) == These(NESet("lo"), NESet("eh"))
     assert NES.splitMember("h", letters) == (True, Just(These(NESet("e"), NESet("lo"))))
+    assert (NES.deleteMaybe("a", NESet("ab")), NES.deleteMaybe("a", NESet("a"))) == (Just(NESet("b")), nothing)
+    assert NES.unionSetLeft(frozenset(), NESet("a")) == NES.unionSetRight(NESet("a"), frozenset()) == NESet("a")
     assert NES.powerSet(NESet([1, 2])) == frozenset([frozenset([1]), frozenset([2]), frozenset([1, 2])])
     results: T.Any[] = [
         NES.insert("z", letters),

@@ -1,0 +1,330 @@
+"""Tests for StmContainers, and Focus, ListT, and DeferredFolds.UnfoldlM, which they're built on."""
+
+import random
+import typing as T
+
+import pytest
+
+import prelude.Control.Foldl as L
+import prelude.DeferredFolds.UnfoldlM as U
+import prelude.Focus as F
+import prelude.ListT as ListT
+import prelude.StmContainers.Bimap as Bimap
+import prelude.StmContainers.Map as Map
+import prelude.StmContainers.Multimap as Multimap
+import prelude.StmContainers.Set as Set
+from prelude import IO, Just, alt, empty, nothing, pure, unIO
+from prelude import operator <*, operator >>>, operator >>>=
+from prelude.base.do_notation import do
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Concurrent.MVar import newEmptyMVar, newMVar, putMVar, takeMVar
+from prelude.Control.Monad.Morph import embed, hoist
+from prelude.Control.Monad.STM import STM, atomically, newTVar, readTVar, retry
+from prelude.Control.Monad.Trans import \lift
+from prelude.Control.Monad.State import state
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+
+
+def run(stm: T.Any) -> T.Any = unIO(atomically(stm))
+
+
+def listed(xs: T.Any) -> T.List[T.Any] = unIO(ListT.toList(xs) >>>= (ys => IO(() => ys)))
+
+
+class Clash:
+    """Something whose hash is the same as many others'."""
+
+    def __init__(self, n: int) -> None:
+        self.n = n  # NOQA (initialization)
+
+    def __eq__(self, other: object) -> bool = other `isinstance` Clash and self.n == other.n
+
+    def __hash__(self) -> int = self.n % 3
+
+
+# Focus:
+
+def on(focus: T.Any, element: T.Any) -> T.Any = runIdentity(F.focusMaybe(focus, element) >>>= Identity)
+
+
+def test_focus() -> None:
+    here, gone = Just(3), nothing
+    assert [on(F.member, x) for x in (here, gone)] == [(True, here), (False, gone)]
+    assert [on(F.lookup, x) for x in (here, gone)] == [(here, here), (gone, gone)]
+    assert [on(F.lookupWithDefault(0), x)[0] for x in (here, gone)] == [3, 0]
+    assert [on(F.lookupWithDefaultM(pure(0)), x)[0] for x in (here, gone)] == [3, 0]
+    assert [on(F.delete, x) for x in (here, gone)] == [((), gone), ((), gone)]
+    assert [on(F.lookupAndDelete, x) for x in (here, gone)] == [(here, gone), (gone, gone)]
+    inserts = [F.insert(5), F.insertM(pure(5))]
+    assert [on(f, x)[1] for f in inserts for x in (here, gone)] == [Just(5)] * 4
+    merges = [F.insertOrMerge((-), 10), F.insertOrMergeM((x, y) => pure(x - y), pure(10))]
+    assert [on(f, x)[1] for f in merges for x in (here, gone)] == [Just(7), Just(10)] * 2
+    adjusts = [F.adjust((.+1)), F.adjustM(x => pure(x + 1))]
+    assert [on(f, x)[1] for f in adjusts for x in (here, gone)] == [Just(4), gone] * 2
+    small = x => Just(x * 2) if x < 3 else nothing
+    updates = [F.update(small), F.updateM(small ..> pure)]
+    assert [on(f, x)[1] for f in updates for x in (Just(1), here, gone)] == [Just(2), gone, gone] * 2
+    swapped = m => nothing if m `isinstance` Just else Just(0)
+    alters = [F.alter(swapped), F.alterM(swapped ..> pure)]
+    assert [on(f, x)[1] for f in alters for x in (here, gone)] == [gone, Just(0)] * 2
+    assert [on(F.accessAndAdjust(str, (.+1)), x) for x in (here, gone)] == [(Just("3"), Just(4)), (gone, gone)]
+    assert on(F.liftState(state(s => (s * 2, s + 1))), here) == (Just(6), Just(4))
+
+
+def test_focus_do() -> None:
+    @do
+    async def pop_or(default: int) -> F.Focus[int, int]:
+        found = await F.lookupAndDelete
+        return pure(found.x if found `isinstance` Just else default)
+
+    assert [on(pop_or(0), x) for x in (Just(3), nothing)] == [(3, nothing), (0, nothing)]
+    # each sees what the ones before it did
+    assert on(F.insert(1) >>> F.adjust((.+1)) >>> F.lookup, nothing) == (Just(2), Just(2))
+    assert on(F.delete >>> F.member, Just(1)) == (False, nothing)
+    assert on(fmap(str, F.lookup), Just(1)) == ("Just(x=1)", Just(1))
+    log = unIO(newIORef([]))
+    noisy = F.adjust((.+1)) >>> \lift(modifyIORef(log, (. + ["here"])))
+    assert unIO(F.focusMaybe(noisy, Just(1))) == ((), Just(2))
+    assert unIO(readIORef(log)) == ["here"]
+
+
+def test_focus_changes() -> None:
+    focuses = [F.insert(5), F.delete, F.lookup]
+    results = test => [on(test(f), x)[0][1] for f in focuses for x in (Just(3), nothing)]
+    assert results(F.testingIfModifies) == [True, True, True, False, False, False]
+    assert results(F.testingIfRemoves) == [False, False, True, False, False, False]
+    assert results(F.testingIfInserts) == [False, True, False, False, False, False]
+    assert results(F.testingSizeChange$(-1, 0, 1)) == [0, 1, -1, 0, 0, 0]
+    assert results(F.extractingInput) == [Just(3), nothing] * 3
+    assert on(F.extractingChange(F.insert(5)), nothing)[0] == ((), F.Set(5))
+    assert on(F.mappingInput(str, int, F.adjust((.+1))), Just("3")) == ((), Just("4"))
+
+
+def test_focus_tvar() -> None:
+    tvar = run(newTVar(1))
+    result, after = run(F.focusMaybe(F.onTVarValue(F.accessAndAdjust(ident, (.+1))), Just(tvar)))
+    assert (result, after) == (Just(1), Just(tvar))
+    assert run(readTVar(tvar)) == 2
+    _, made = run(F.focusMaybe(F.onTVarValue(F.insert(7)), nothing))
+    assert run(readTVar(made.x)) == 7
+    assert run(F.focusMaybe(F.onTVarValue(F.delete), Just(tvar))) == ((), nothing)
+
+
+# ListT:
+
+
+def test_list_t() -> None:
+    xs = ListT.fromFoldable([1, 2, 3])
+    assert listed(xs) == listed(xs) == [1, 2, 3]
+    assert unIO(ListT.toReverseList(xs)) == [3, 2, 1]
+    assert listed(fmap((.+1), xs)) == [2, 3, 4]
+    assert listed(xs >>>= (x => ListT.fromFoldable([x] * x))) == [1, 2, 2, 3, 3, 3]
+    assert listed(xs `alt` ListT.cons(4, empty)) == [1, 2, 3, 4]
+    assert unIO(ListT.head(xs)) == Just(1)
+    assert listed(unIO(ListT.tail(xs)).x) == [2, 3]
+    assert (unIO(ListT.null(xs)), unIO(ListT.null(ListT.fromFoldable([])))) == (False, True)
+    assert unIO(ListT.fold((acc, x) => IO(() => acc * 10 + x), 0, xs)) == 123
+    assert unIO(ListT.foldMaybe((acc, x) => pure(Just(acc + x) if x < 3 else nothing), 0, xs)) == 3
+    assert unIO(ListT.applyFoldM(L.generalize(L.\sum), xs)) == 6
+    front, rest = unIO(ListT.splitAt(2, xs))
+    assert (front, listed(rest)) == ([1, 2], [3])
+    assert listed(ListT.traverse(x => IO(() => x * 2), xs)) == [2, 4, 6]
+    assert (listed(ListT.take(2, xs)), listed(ListT.drop(2, xs)), listed(ListT.drop(5, xs))) == ([1, 2], [3], [])
+    assert listed(ListT.slice(2, xs)) == [[1, 2], [3]]
+    assert listed(ListT.take(3, ListT.repeat(1))) == [1, 1, 1]
+    assert listed(ListT.take(3, ListT.fromFoldable(count()))) == [0, 1, 2]
+    assert listed(ListT.unfold(n => Just((n, n - 1)) if n else nothing, 3)) == [3, 2, 1]
+    assert listed(hoist(ident, xs)) == listed(embed(\lift, xs)) == [1, 2, 3]
+    assert list(ListT.alternateHoisting(m => [runIdentity(m >>>= Identity)], xs)) == [1, 2, 3]
+    var = unIO(newMVar(Just(1)))
+    assert unIO(ListT.head(ListT.fromMVar(var))) == Just(1)
+
+
+def test_list_t_do() -> None:
+    log = unIO(newIORef([]))
+
+    @do
+    async def pairs(n: int) -> ListT.ListT[IO, (int; int)]:
+        x = await ListT.fromFoldable(range(n))
+        y = await ListT.fromFoldable(range(x))
+        await \lift(modifyIORef(log, (. + [(x, y)])))
+        return pure((x, y))
+
+    assert listed(ListT.take(3, pairs(1000))) == [(1, 0), (2, 0), (2, 1)]
+    assert unIO(readIORef(log)) == [(1, 0), (2, 0), (2, 1)]
+    front, rest = unIO(ListT.splitAt(2, pairs(1000)))
+    assert front == unIO(readIORef(log))[3:] == [(1, 0), (2, 0)]
+    assert unIO(ListT.head(rest)) == Just((2, 1))
+
+
+def test_list_t_stack_safe() -> None:
+    n = 20000
+    xs = ListT.fromFoldable(range(n))
+    assert len(listed(xs)) == n
+    assert len(listed(fmap((.+1), xs))) == n
+    assert listed(xs >>>= (x => pure(x) if x == n - 1 else empty)) == [n - 1]
+    assert listed(ListT.drop(n - 1, xs)) == [n - 1]
+    assert len(listed(ListT.traverse(x => IO(() => x), xs))) == n
+
+
+# UnfoldlM:
+
+
+def test_unfoldl_m() -> None:
+    xs = U.foldable([1, 2, 3])
+    add = (acc, x) => IO(() => acc + [x])
+    elems = us => unIO(U.foldlM_(add, [], us))
+    assert elems(xs) == list(xs) == [1, 2, 3] or elems(xs) == [1, 2, 3]
+    assert elems(fmap((.*2), xs)) == [2, 4, 6]
+    assert elems(xs >>>= (x => U.foldable([x] * x))) == [1, 2, 2, 3, 3, 3]
+    assert elems(xs `alt` U.intsInRange(4, 5)) == [1, 2, 3, 4, 5]
+    assert elems(U.filter(x => pure(x != 2), xs)) == [1, 3]
+    assert elems(U.foldlRunner((step, acc) => reduce(step, [1, 2], acc))) == [1, 2]
+    assert elems(U.foldrRunner((step, end) => step(1, step(2, end)))) == [1, 2]
+    assert elems(U.hoist(ident, ident, U.byteStringBytes(b"ab"))) == [97, 98]
+    assert U.fold(L.\sum, xs) == 6
+    assert unIO(U.foldM(L.generalize(L.\sum), xs)) == 6
+    assert elems(U.mapFoldMInput(L.premapM$(x => pure(x + 1)), xs)) == [2, 3, 4]
+    assert (unIO(U.null(xs)), unIO(U.null(U.foldable([])))) == (False, True)
+    assert run(newTVar(5) >>>= (tvar => U.foldlM_((acc, x) => pure(acc + x), 1, U.tVarValue(tvar)))) == 6
+
+
+# The containers:
+
+
+def test_map() -> None:
+    m = unIO(Map.newIO())
+    assert run(Map.null(m)) is True
+    run(Map.insert("one", 1, m) >>> Map.insert("two", 2, m) >>> Map.insert("ONE", 1, m))
+    assert (run(Map.size(m)), run(Map.null(m))) == (2, False)
+    assert [run(Map.lookup(k, m)) for k in (1, 2, 3)] == [Just("ONE"), Just("two"), nothing]
+    assert run(Map.focus(F.lookupAndDelete, 2, m)) == Just("two")
+    run(Map.focus(F.insertOrMerge((+), "!"), 1, m) >>> Map.focus(F.insertOrMerge((+), "?"), 5, m))
+    assert dict(run(ListT.toList(Map.listT(m)))) == dict(listed(Map.listTNonAtomic(m))) == {1: "!ONE", 5: "?"}
+    assert run(U.foldlM_((acc, kv) => pure(acc + kv[0]), 0, Map.unfoldlM(m))) == 6
+    run(Map.delete(9, m) >>> Map.reset(m))
+    assert run(Map.size(m)) == 0
+
+
+def test_map_changes_undone() -> None:
+    m = unIO(Map.newIO())
+    run(Map.insert(1, 1, m))
+    changes = reduce((>>>), [Map.insert(i, i, m) for i in range(40)])
+    assert run((changes >>> Map.delete(1, m) >>> retry) `alt` Map.size(m)) == 1
+    assert run(Map.lookup(1, m)) == Just(1)
+
+
+@pytest.mark.parametrize("key", [ident, Clash, (x => x * 2**20), str])
+def test_map_random(key: T.Any) -> None:
+    rand = random.Random(1)
+    m = unIO(Map.newIO())
+
+    def step(expected: T.Any, _: int) -> T.Any:
+        k = rand.randrange(80)
+        kind = rand.randrange(4)
+        if kind == 0:
+            run(Map.delete(key(k), m))
+            return {i: v for i, v in expected.items() if i != k}
+        if kind == 1:
+            assert run(Map.focus(F.lookupAndDelete, key(k), m)) == (Just(expected[k]) if k in expected else nothing)
+            return {i: v for i, v in expected.items() if i != k}
+        v = rand.random()
+        run(Map.insert(v, key(k), m))
+        assert run(Map.lookup(key(k), m)) == Just(v)
+        return {**expected, k: v}
+
+    def check(expected: T.Any) -> bool:
+        assert dict(run(ListT.toList(Map.listT(m)))) == {key(k): v for k, v in expected.items()}
+        return True
+
+    assert all(check(expected) for expected in scan(step, range(600), {}))
+
+
+def test_waiting_for_a_key() -> None:
+    m = unIO(Map.newIO())
+    tries = unIO(newIORef(0))
+    run(reduce((>>>), [Map.insert(i, i, m) for i in range(100)]))
+
+    def waiting() -> T.Any =
+        STM(log => (unIO(modifyIORef(tries, (.+1))), log)) >>> (
+            Map.lookup("key", m) >>>= (found => pure(found.x) if found `isinstance` Just else retry)
+        )
+
+    done = unIO(newEmptyMVar)
+    unIO(forkIO(atomically(waiting()) >>>= putMVar$(done)))
+    consume(map(i => run(Map.insert(-1, i, m)), range(100)))
+    run(Map.insert("value", "key", m))
+    assert unIO(takeMVar(done)) == "value"
+    # (it isn't tried again for each of them)
+    assert unIO(readIORef(tries)) < 60
+
+
+def test_set() -> None:
+    s = unIO(Set.newIO())
+    run(Set.insert("a", s) >>> Set.insert("b", s) >>> Set.insert("a", s))
+    assert (run(Set.size(s)), run(Set.null(s))) == (2, False)
+    assert [run(Set.lookup(x, s)) for x in "abc"] == [True, True, False]
+    assert run(Set.focus(F.member <* F.delete, "a", s)) is True
+    assert sorted(run(ListT.toList(Set.listT(s)))) == listed(Set.listTNonAtomic(s)) == ["b"]
+    run(Set.focus(F.insert(()), "c", s) >>> Set.delete("b", s))
+    assert run(U.foldlM_((acc, x) => pure(acc + x), "", Set.unfoldlM(s))) == "c"
+    run(Set.reset(s))
+    assert run(Set.null(s)) is True
+
+
+def test_multimap() -> None:
+    m = unIO(Multimap.newIO())
+    run(Multimap.insert("x", 1, m) >>> Multimap.insert("y", 1, m) >>> Multimap.insert("x", 2, m))
+    assert [run(Multimap.lookup(v, k, m)) for v, k in (("x", 1), ("y", 2), ("x", 3))] == [True, False, False]
+    pairs = [(1, "x"), (1, "y"), (2, "x")]
+    assert sorted(run(ListT.toList(Multimap.listT(m)))) == pairs
+    assert sorted(run(U.foldlM_((acc, x) => pure(acc + [x]), [], Multimap.unfoldlM(m)))) == pairs
+    assert sorted(run(ListT.toList(Multimap.listTKeys(m)))) == [1, 2]
+    assert sorted(run(U.foldlM_((acc, x) => pure(acc + [x]), [], Multimap.unfoldlMKeys(m)))) == [1, 2]
+    assert sorted(run(ListT.toList(Multimap.listTByKey(1, m)))) == ["x", "y"]
+    assert run(ListT.toList(Multimap.listTByKey(3, m))) == []
+    assert run(U.foldlM_((acc, x) => pure(acc + 1), 0, Multimap.unfoldlMByKey(1, m))) == 2
+    # a key with no values left isn't there anymore
+    run(Multimap.delete("x", 2, m) >>> Multimap.delete("z", 1, m) >>> Multimap.delete("z", 4, m))
+    assert run(Multimap.lookupByKey(2, m)) == nothing
+    assert run(ListT.toList(Multimap.listTKeys(m))) == [1]
+    run(Multimap.deleteByKey(1, m))
+    assert run(Multimap.null(m)) is True
+    run(Multimap.insert("x", 1, m) >>> Multimap.reset(m))
+    assert run(Multimap.null(m)) is True
+
+
+def test_bimap() -> None:
+    m = unIO(Bimap.newIO())
+    run(Bimap.insertLeft("a", 1, m) >>> Bimap.insertRight(2, "b", m))
+    pairs = () => sorted(run(ListT.toList(Bimap.listT(m))))
+    lefts = () => [run(Bimap.lookupRight(r, m)) for r in "abc"]
+    assert pairs() == [(1, "a"), (2, "b")]
+    assert lefts() == [Just(1), Just(2), nothing]
+    assert run(Bimap.lookupLeft(1, m)) == Just("a")
+    # this takes the place of both
+    run(Bimap.insertLeft("b", 1, m))
+    assert (pairs(), lefts()) == ([(1, "b")], [nothing, Just(1), nothing])
+    run(Bimap.insertLeft("b", 1, m) >>> Bimap.insertRight(3, "c", m))
+    assert (pairs(), lefts()) == ([(1, "b"), (3, "c")], [nothing, Just(1), Just(3)])
+    assert run(Bimap.focusLeft(F.lookupAndDelete, 1, m)) == Just("b")
+    assert run(Bimap.focusRight(F.member, "c", m)) is True
+    assert run(U.foldlM_((acc, x) => pure(acc + [x]), [], Bimap.unfoldlM(m))) == [(3, "c")]
+    assert run(Bimap.size(m)) == 1
+    run(Bimap.deleteRight("c", m) >>> Bimap.deleteLeft(1, m))
+    assert (run(Bimap.null(m)), lefts()) == (True, [nothing] * 3)
+    run(Bimap.insertLeft("a", 1, m) >>> Bimap.reset(m))
+    assert (run(Bimap.null(m)), lefts()) == (True, [nothing] * 3)
+
+
+def test_types() -> None:
+    @do
+    async def transfer(accounts: Map.Map[str, int], n: int) -> STM[int]:
+        await Map.focus(F.adjust((.-n)), "from", accounts)
+        await Map.focus(F.insertOrMerge((+), n), "to", accounts)
+        return Map.size(accounts)
+
+    m = unIO(Map.newIO())
+    assert run(Map.insert(10, "from", m) >>> transfer(m, 3)) == 2
+    assert dict(run(ListT.toList(Map.listT(m)))) == {"from": 7, "to": 3}

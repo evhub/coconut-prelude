@@ -1,0 +1,370 @@
+"""Tests for Streaming, mostly from the streaming package's documentation and tests."""
+
+import typing as T
+
+
+from prelude import IO, Just, Left, Right, compare, even, nothing, pure, show, unIO
+from prelude import operator >>>, operator >>>=
+from prelude.base.do_notation import do
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Control.Monad.Trans.State import get, modify, runState
+from prelude.Control.Monad.Trans.Resource import runResourceT
+from prelude.Data.Functor.Identity import runIdentity
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Ord import comparing
+from prelude.Pipes import yield_ as pipes_yield
+from prelude.Streaming import (
+    Compose,
+    InL,
+    InR,
+    Of,
+    Stream,
+    chunksOf,
+    concats,
+    cutoff,
+    decompose,
+    destroy,
+    effect,
+    expand,
+    groups,
+    hoist,
+    interleaves,
+    intercalates,
+    iterT,
+    \lift,
+    mapped,
+    maps,
+    mapsM_,
+    repeatsM,
+    replicates,
+    run,
+    separate,
+    takes,
+    \unfold,
+    unseparate,
+    untilJust,
+    unzips,
+    wrap,
+    yields,
+    zips,
+    zipsWith,
+)
+import prelude.Pipes.Prelude as P
+import prelude.Streaming.Prelude as S
+
+
+type Elems = Stream[Of[T.Any, T.Any], T.Any]
+
+
+def elems(stream: T.Any) -> T.Any = unIO(S.toList_(stream) >>>= (xs => IO(() => xs)))
+
+
+def result(stream: T.Any) -> T.Any = unIO(S.toList(stream) >>>= (xs => IO(() => xs)))
+
+
+def nested(stream: T.Any) -> T.Any = (
+    stream
+    |> mapped$(S.toList)
+    |> elems
+)
+
+
+class Log:
+    """What has been done so far."""
+
+    def __init__(self) -> None:
+        self.ref = unIO(newIORef([]))  # NOQA (initialization)
+
+    def add(self, x: T.Any) -> IO[T.Any] = modifyIORef(self.ref, (. + [x]))
+
+    def done(self) -> T.Any[] = unIO(readIORef(self.ref))
+
+
+def logged(xs: T.Any$[], log: Log) -> Elems = S.each(xs) |> S.chain$(log.add)
+
+
+def test_of() -> None:
+    assert show(Of(1, "a")) == '1 :> "a"'
+    assert show(Of(Just(1), Of(2, 3))) == "Just 1 :> (2 :> 3)"
+    assert fmap((.+1), Of(1, 2)) == Of(1, 3)
+    assert S.lazily(Of(1, 2)) == (1, 2)
+    assert S.mapOf((.+1), S.strictly((1, 2))) == Of(2, 2)
+    assert (S.fst_(Of(1, 2)), S.snd_(Of(1, 2))) == (1, 2)
+
+
+def test_do() -> None:
+    log = Log()
+
+    @do
+    async def program(n: int) -> Stream[Of[int, T.Any], str]:
+        await S.yield_(n)
+        await \lift(log.add("between"))
+        await S.each([n + 1, n + 2])
+        await liftIO(log.add("after"))
+        return pure("done")
+
+    assert result(program(1)) == Of([1, 2, 3], "done")
+    assert log.done() == ["between", "after"]
+    assert elems(program(1) >>> program(5)) == [1, 2, 3, 5, 6, 7]
+
+
+def test_making() -> None:
+    assert elems(S.each(count()) |> S.take$(3)) == [0, 1, 2]
+    assert elems(S.iterate((.*2), 1) |> S.take$(4)) == [1, 2, 4, 8]
+    assert elems(S.iterateM((x => IO(() => x * 2)), IO(() => 1)) |> S.take$(3)) == [1, 2, 4]
+    assert elems(S.repeat(1) |> S.take$(2)) == elems(S.replicate(2, 1)) == [1, 1]
+    assert elems(S.cycle(S.each([1, 2])) |> S.take$(5)) == [1, 2, 1, 2, 1]
+    assert elems(S.enumFrom(3) |> S.take$(2)) == [3, 4]
+    assert elems(S.enumFromThen(3, 5) |> S.take$(3)) == [3, 5, 7]
+    assert elems(S.cons(0, S.each([1]))) == [0, 1]
+    log = Log()
+    assert elems(S.replicateM(2, log.add(1) >>> IO(() => "x"))) == ["x", "x"]
+    assert log.done() == [1, 1]
+    assert result(S.unfoldr(n => pure(Left("end") if n == 0 else Right((n, n - 1))), 3)) == Of([3, 2, 1], "end")
+    left = unIO(newIORef([Right(1), Right(2), Left("r")]))
+    pop = readIORef(left) >>>= (xs => modifyIORef(left, (.[1:])) >>> IO(() => xs[0]))
+    assert result(S.untilLeft(pop)) == Of([1, 2], "r")
+    lines = unIO(newIORef([Just(1), Just(2), nothing]))
+    assert (
+        elems(S.reread(ref => readIORef(ref) >>>= (xs => modifyIORef(ref, (.[1:])) >>> IO(() => xs[0])), lines))
+        == [1, 2]
+    )
+
+
+def test_each_again() -> None:
+    once_only = S.each(iter([1, 2, 3]))
+    assert elems(once_only) == elems(once_only) == [1, 2, 3]
+    first, rest = unIO(S.next(once_only)).x
+    assert (first, elems(rest)) == (1, [2, 3])
+
+
+def test_changing() -> None:
+    xs = S.each([1, 2, 3, 4])
+    assert elems(xs |> S.map$(.*2)) == [2, 4, 6, 8]
+    assert elems(xs |> S.mapM$(x => IO(() => x * 2))) == [2, 4, 6, 8]
+    assert elems(xs |> S.filter$(even)) == elems(xs |> S.filterM$(x => pure(even(x)))) == [2, 4]
+    halves = x => Just(x // 2) if even(x) else nothing
+    assert elems(xs |> S.mapMaybe$(halves)) == elems(xs |> S.mapMaybeM$(halves ..> pure)) == [1, 2]
+    assert elems(S.catMaybes(S.each([Just(1), nothing, Just(2)]))) == [1, 2]
+    assert elems(S.concat(S.each([[1, 2], [], (3,)]))) == [1, 2, 3]
+    assert elems(S.sequence(S.each([IO(() => 1), IO(() => 2)]))) == [1, 2]
+    assert elems(S.for_(xs, x => S.each([x] * (x % 3)))) == [1, 2, 2, 4]
+    assert (
+        elems(S.with_(S.each([1, 2]), x => Of(str(x), None)))
+        == elems(S.subst((x => Of(str(x), None)), S.each([1, 2])))
+        == ["1", "2"]
+    )
+    assert elems(S.intersperse(0, xs)) == [1, 0, 2, 0, 3, 0, 4]
+    assert elems(S.show(xs)) == ["1", "2", "3", "4"]
+    assert elems(S.each(["1", "x", "3"]) |> S.read) == [1, 3]
+    assert elems(S.delay(0.001, xs)) == [1, 2, 3, 4]
+    assert elems(S.nubOrd(S.each("mississippi"))) == ["m", "i", "s", "p"]
+    assert elems(S.nubOrdOn((.%3), xs)) == [1, 2, 3]
+    # (these have the same hash)
+    assert elems(S.nubInt(S.each([-1, -2, -1, -2]))) == [-1, -2]
+
+
+def test_scans() -> None:
+    xs = S.each([1, 2, 3])
+    assert elems(S.scan((+), 0, ident, xs)) == [0, 1, 3, 6]
+    assert elems(S.scan((acc, x) => (x, *acc), (), len, xs)) == [0, 1, 2, 3]
+    assert elems(S.scanM((acc, x) => IO(() => acc + x), IO(() => 0), (x => IO(() => x * 2)), xs)) == [0, 2, 6, 12]
+    assert elems(S.scanned((+), 0, ident, xs)) == [(1, 1), (2, 3), (3, 6)]
+
+
+def test_taking() -> None:
+    xs = S.each(range(1, 7))
+    assert elems(S.drop(4, xs)) == [5, 6]
+    assert elems(S.takeWhile((.<3), xs)) == elems(S.takeWhileM((x => IO(() => x < 3)), xs)) == [1, 2]
+    assert elems(S.dropWhile((.<5), xs)) == [5, 6]
+    front, rest = S.lazily(result(S.splitAt(2, xs)))
+    assert (front, elems(rest)) == ([1, 2], [3, 4, 5, 6])
+    low, high = S.lazily(result(S.span((.<3), xs)))
+    assert (low, elems(high)) == ([1, 2], [3, 4, 5, 6])
+    small, others = S.lazily(result(S.break_((.>4), xs)))
+    assert (small, elems(others)) == ([1, 2, 3, 4], [5, 6])
+    before, after = S.lazily(result(S.breakWhen((+), 0, ident, (.>10), xs)))
+    assert (before, elems(after)) == ([1, 2, 3, 4], [5, 6])
+    assert unIO(S.uncons(S.each([]))) == nothing
+    assert unIO(S.next(pure("r") `S.cons` S.each([]) |> S.drop$(1))) == Left(())
+
+
+def test_only_what_is_needed() -> None:
+    log = Log()
+    assert elems(logged(count(), log) |> S.take$(2)) == [0, 1]
+    assert log.done() == [0, 1]
+    found = Log()
+    assert unIO(S.any_((.>2), logged(count(), found))) is True
+    assert found.done() == [0, 1, 2, 3]
+    drained = Log()
+    assert unIO(logged(range(5), drained) |> S.take$(2) |> S.toList) == Of([0, 1], ())
+    rest = result(S.break_((.>=2), logged(range(5), drained))).rest
+    assert unIO(S.effects(rest)) == ()
+    assert drained.done() == [0, 1, 0, 1, 2, 3, 4]
+
+
+def test_folds() -> None:
+    xs = S.each([3, 1, 2])
+    assert unIO(S.sum(xs)) == Of(6, ())
+    assert (unIO(S.sum_(xs)), unIO(S.product_(xs)), unIO(S.length_(xs))) == (6, 6, 3)
+    assert (unIO(S.head_(xs)), unIO(S.last_(xs))) == (Just(3), Just(2))
+    assert (unIO(S.maximum_(xs)), unIO(S.minimum_(xs)), unIO(S.minimum_(S.each([])))) == (Just(3), Just(1), nothing)
+    assert (unIO(S.all_((.>0), xs)), unIO(S.any_((.>3), xs))) == (True, False)
+    assert (unIO(S.elem(1, xs)), unIO(S.notElem(1, xs))) == (Of(True, ()), Of(False, ()))
+    assert unIO(S.foldMap_(show, xs)) == "312"
+    assert unIO(S.mconcat(S.each(["a", "b"]))) == Of("ab", ())
+    assert unIO(S.foldM_((acc, x) => IO(() => acc - x), IO(() => 0), pure, xs)) == -6
+    assert unIO(S.foldM((acc, x) => IO(() => acc - x), IO(() => 0), pure, xs)) == Of(-6, ())
+    log = Log()
+    assert unIO(S.foldrM((x, rest) => log.add(x) >>> rest, xs)) == ()
+    assert unIO(S.mapM_(log.add, xs)) == ()
+    assert log.done() == [3, 1, 2, 3, 1, 2]
+    assert list(P.toList(S.foldrT((x, rest) => pipes_yield(x) >>> rest, xs))) == [3, 1, 2]
+
+
+def test_copies() -> None:
+    xs = S.each(range(1, 11))
+    assert unIO(xs |> S.copy |> S.sum |> S.product) == Of(3628800, Of(55, ()))
+    assert unIO(xs |> S.store$(S.sum) |> S.store$(S.length) |> S.toList) == Of(list(range(1, 11)), Of(10, Of(55, ())))
+    # the actions are only run once
+    log = Log()
+    assert unIO(logged([1, 2], log) |> S.copy |> S.toList |> S.toList) == Of([1, 2], Of([1, 2], ()))
+    assert log.done() == [1, 2]
+
+
+def test_two_kinds() -> None:
+    mixed = S.each([Left(1), Right("a"), Left(2), Right("b")])
+    assert unIO(mixed |> S.partitionEithers |> S.toList |> S.toList) == Of(["a", "b"], Of([1, 2], ()))
+    assert unIO(S.each(range(6)) |> S.partition$(even) |> S.toList |> S.toList) == Of([1, 3, 5], Of([0, 2, 4], ()))
+    assert unIO(S.each([(1, "a"), (2, "b")]) |> S.unzip |> S.toList |> S.toList) == Of(["a", "b"], Of([1, 2], ()))
+    sums = maps(S.distinguish$(even), S.each([1, 3, 2, 4, 5]))
+    assert elems(maps(S.sumToEither, sums)) == [Left(1), Left(3), Right(2), Right(4), Left(5)]
+    assert elems(maps(S.sumToEither, unseparate(separate(sums)))) == elems(maps(S.sumToEither, sums))
+    assert S.composeToSum(S.sumToCompose(InR(Of(1, 2)))) == InR(Of(1, 2))
+    assert S.eitherToSum(Of(Left(1), 2)) == InL(Of(1, 2))
+    assert S.switch(InL(1)) == InR(1)
+
+
+def test_groups() -> None:
+    sums = maps(S.distinguish$(even), S.each([1, 3, 2, 4, 5]))
+    assert elems(groups(sums) |> maps$(.x) |> mapped$(S.toList)) == [[1, 3], [2, 4], [5]]
+
+
+def test_several() -> None:
+    xs = S.each([1, 2, 3])
+    ys = S.each("ab")
+    assert elems(S.zip(xs, ys)) == [(1, "a"), (2, "b")]
+    assert elems(S.zipWith((x, y) => y * x, xs, ys)) == ["a", "bb"]
+    assert elems(S.zip3(xs, ys, S.repeat(0))) == [(1, "a", 0), (2, "b", 0)]
+    assert elems(S.zipWith3((x, y, z) => y * x + z, xs, ys, S.repeat("!"))) == ["a!", "bb!"]
+    assert result(S.merge(S.each([1, 3, 5]) >>> pure("x"), S.each([2, 3, 4, 6]) >>> pure("y"))) == Of(
+        [1, 2, 3, 3, 4, 5, 6], ("x", "y")
+    )
+    assert elems(S.mergeOn(((-)$(0)), S.each([3, 1]), S.each([2]))) == [3, 2, 1]
+    assert elems(S.mergeBy(comparing(len), S.each(["a", "ccc"]), S.each(["b", "dd"]))) == ["a", "b", "dd", "ccc"]
+
+
+def test_windows() -> None:
+    assert elems(S.slidingWindow(2, S.each([1, 2, 3]))) == [(1, 2), (2, 3)]
+    assert elems(S.slidingWindow(4, S.each([1, 2]))) == [(1, 2)]
+    assert elems(S.slidingWindow(4, S.each([]))) == [()]
+    xs = S.each([3, 1, 4, 1, 5, 9, 2])
+    assert elems(S.slidingWindowMin(3, xs)) == [1, 1, 1, 1, 2]
+    assert elems(S.slidingWindowMax(3, xs)) == [4, 4, 5, 9, 9]
+    assert elems(S.slidingWindowMin(9, xs)) == [1]
+    assert elems(S.slidingWindowMin(3, S.each([]))) == []
+    words = S.each(["ab", "cd", "e", "f"])
+    assert elems(S.slidingWindowMinOn(len, 2, words)) == ["ab", "e", "e"]
+    assert elems(S.slidingWindowMaxOn(len, 2, words)) == ["cd", "cd", "f"]
+    assert elems(S.slidingWindowMinBy(compare, 2, S.each([2, 1, 3]))) == [1, 1]
+
+
+def test_streams_of_streams() -> None:
+    xs = S.each(range(1, 8))
+    assert nested(chunksOf(3, xs)) == [[1, 2, 3], [4, 5, 6], [7]]
+    assert elems(concats(chunksOf(3, xs))) == list(range(1, 8))
+    assert elems(mapped(S.sum, chunksOf(3, xs))) == [6, 15, 7]
+    assert elems(intercalates(S.each([0, 0]), chunksOf(3, xs))) == [1, 2, 3, 0, 0, 4, 5, 6, 0, 0, 7]
+    assert nested(S.group(S.each("aabccc"))) == [["a", "a"], ["b"], ["c", "c", "c"]]
+    assert nested(S.groupBy((x, y) => y > x, S.each([1, 2, 5, 1, 3]))) == [[1, 2, 5], [1, 3]]
+    assert nested(S.split(0, S.each([1, 2, 0, 0, 3, 0]))) == [[1, 2], [3]]
+    assert nested(S.breaks(even, S.each([1, 3, 2, 5, 4, 4]))) == [[1, 3], [5]]
+    assert elems(takes(1, chunksOf(2, xs)) |> concats) == [1, 2]
+
+
+def test_general() -> None:
+    assert elems(yields(Of(1, "r"))) == [1]
+    assert elems(wrap(Of(1, S.each([2])))) == [1, 2]
+    assert elems(effect(IO(() => S.each([1])))) == [1]
+    assert elems(replicates(2, Of("a", ()))) == ["a", "a"]
+    assert elems(takes(2, repeatsM(IO(() => Of(1, ()))))) == [1, 1]
+    assert result(\unfold((n => pure(Left("r") if n == 0 else Right(Of(n, n - 1)))), 2)) == Of([2, 1], "r")
+    assert result(cutoff(2, S.each([1]))) == Of([1], Just(()))
+    assert result(cutoff(1, S.each([1, 2]))) == Of([1], nothing)
+    tries = unIO(newIORef([nothing, Just("found")]))
+    attempt = readIORef(tries) >>>= (xs => modifyIORef(tries, (.[1:])) >>> IO(() => xs[0]))
+    assert unIO(run(untilJust(attempt))) == "found"
+    assert elems(zipsWith((f, g) => Of(f.elem + g.elem, (f.rest, g.rest)), S.each([1, 2]), S.each([10, 20]))) == [
+        11, 22
+    ]
+    assert elems(interleaves(S.each("ab"), S.each("cd"))) == ["ac", "bd"]
+    paired = zips(S.each([1, 2]), S.each("ab"))
+    assert unIO(paired |> unzips |> S.toList |> S.toList) == Of(["a", "b"], Of([1, 2], ()))
+    assert elems(decompose(maps(layer => Compose(IO(() => layer)), S.each([1, 2])))) == [1, 2]
+    assert destroy(S.each([1, 2, 3]), (layer => layer.elem + layer.rest), runIdentity, const(0)) == 6
+    log = Log()
+    unIO(iterT(layer => log.add(layer.elem) >>> layer.rest, S.each([1, 2])))
+    unIO(mapsM_(layer => log.add(layer.elem) >>> pure(layer.rest), S.each([3])))
+    assert log.done() == [1, 2, 3]
+    copied = expand((p, layer) => Of(layer.elem, p(Of(layer.elem, layer.rest))), S.each([1, 2]))
+    assert unIO(copied |> S.toList |> S.toList) == Of([1, 2], Of([1, 2], ()))
+
+
+def test_other_monads() -> None:
+    counting = S.each([1, 2, 3]) |> S.mapM$(x => modify(.+x) >>> get)
+    assert runState(S.toList_(counting), 10) == ([11, 13, 16], 16)
+    doubled = hoist(m => m >>>= (x => IO(() => x)), S.each([1]) |> S.mapM$(x => IO(() => x * 2)))
+    assert elems(doubled) == [2]
+    log = Log()
+    wrapped = S.wrapEffect(log.add("before"), (_ => log.add("after")), logged([1], log))
+    assert elems(wrapped) == [1]
+    assert log.done() == ["before", 1, "after", "before", "after"]
+
+
+def test_stack_safe() -> None:
+    n = 20000
+    xs = (
+        S.each(range(n))
+        |> S.mapM$(x => IO(() => x + 1))
+        |> S.filter$(even)
+        |> S.map$(.+1)
+    )
+    assert unIO(S.length_(xs)) == n // 2
+    assert unIO(S.sum_(S.for_(S.each(range(n)), S.yield_))) == n * (n - 1) // 2
+    assert unIO(S.length_(S.nubOrd(S.each(range(n))))) == n
+    assert unIO(S.length_(S.filter(const(False), S.each(range(n))))) == 0
+
+    @do
+    async def count_down(k: int) -> Elems:
+        if k == 0:
+            return pure(())
+        await S.yield_(k)
+        return count_down(k - 1)
+
+    assert unIO(S.length_(count_down(5000))) == 5000
+    left_nested = reduce((s, _) => s >>> S.yield_(1), range(3000), S.each([]))
+    assert unIO(S.length_(left_nested)) == 3000
+
+
+def test_files(tmp_path: T.Any, capsys: T.Any) -> None:
+    path = str(tmp_path / "lines.txt")
+    unIO(S.writeFile(path, S.each(["a", "b", "c"])))
+    assert unIO(S.readFile(path, S.toList_)) == ["a", "b", "c"]
+    assert unIO(S.readFile(path, S.take$(2) ..> S.toList_)) == ["a", "b"]
+    copy = str(tmp_path / "copy.txt")
+    xs = S.each(["a", "b", "a"])
+    assert unIO(xs |> S.store$(S.writeFile$(copy)) |> S.nubOrd |> S.writeFile$(path) |> runResourceT) == ()
+    assert (unIO(S.readFile(path, S.toList_)), unIO(S.readFile(copy, S.toList_))) == (["a", "b"], ["a", "b", "a"])
+    unIO(S.stdoutLn(S.each(["x", "y"])))
+    unIO(S.print(S.each(["x", 1])))
+    assert capsys.readouterr().out == 'x\ny\n"x"\n1\n'

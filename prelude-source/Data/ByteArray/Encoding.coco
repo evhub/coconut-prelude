@@ -1,0 +1,109 @@
+"""
+Data.ByteArray.Encoding (the memory package): bytes as text, in base 16, 32,
+or 64.
+
+    convertToBase(Base16(), hashWith(SHA256(), b"hello"))
+    convertFromBase(Base64(), b"!!!") == Left("base64: input: invalid length")
+"""
+
+import base64
+
+from prelude.base.types import Either, Left, Right
+from prelude.Data.ByteArray import ByteArrayAccess, convert
+
+
+union Base:
+    """
+    data Base = Base16 | Base32 | Base64 | Base64URLUnpadded | Base64OpenBSD
+    """
+    data Base16()
+    data Base32()
+    data Base64()
+    data Base64URLUnpadded()
+    data Base64OpenBSD()
+
+
+_upper = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+_standard = _upper + _upper.lower() + b"0123456789+/"
+_openbsd = b"./" + _standard[:-2]
+
+
+case def convertToBase:
+    """
+    convertToBase :: (ByteArrayAccess bin, ByteArray bout) => Base -> bin -> bout
+    """
+    type(base: Base, b: ByteArrayAccess) -> bytes
+    case(Base16(), b) = base64.b16encode(convert(b)).lower()
+    case(Base32(), b) = base64.b32encode(convert(b))
+    case(Base64(), b) = base64.b64encode(convert(b))
+    case(Base64URLUnpadded(), b) = base64.urlsafe_b64encode(convert(b)).rstrip(b"=")
+    case(Base64OpenBSD(), b) = (
+        base64.b64encode(convert(b)).rstrip(b"=").translate(bytes.maketrans(_standard, _openbsd))
+    )
+
+
+def _decoded(
+    name: str, digits: bytes, is_length: int -> bool, decode: bytes -> bytes, b: bytes, padding: int = 0
+) -> Either[str, bytes]:
+    """Decodes b, the last of which is padding, if everything else in it is one of the digits."""
+    if not is_length(len(b)):
+        return Left(f"{name}: input: invalid length")
+    wrong = [i for i, x in enumerate(b[: len(b) - padding]) if x not in digits]
+    return Left(f"{name}: input: invalid encoding at offset: {wrong[0]}") if wrong else Right(decode(b))
+
+
+def _padding(most: int, b: bytes) -> int = min(most, len(b) - len(b.rstrip(b"=")))
+
+
+def _padded(b: bytes) -> bytes = b + b"=" * (-len(b) % 4)
+
+
+def _multiple(n: int) -> int -> bool = size => size % n == 0
+
+
+def _unpadded(size: int) -> bool = size % 4 != 1
+
+
+# (base32 can only have some amounts of padding, and this rounds them down to those)
+_base32_padding = (0, 1, 1, 3, 4, 4, 6)
+
+
+case def convertFromBase:
+    """
+    convertFromBase :: (ByteArrayAccess bin, ByteArray bout) => Base -> bin -> Either String bout
+    """
+    type(base: Base, b: ByteArrayAccess) -> Either[str, bytes]
+    case(Base16(), b) =
+        _decoded("base16", b"0123456789abcdefABCDEF", _multiple(2), base64.b16decode$(?, casefold=True), convert(b))
+    case(Base32(), b) = _decoded(
+        "base32",
+        _upper + b"234567",
+        _multiple(8),
+        base64.b32decode,
+        convert(b),
+        _base32_padding[_padding(6, convert(b))]
+    )
+    case(Base64(), b) =
+        _decoded("base64", _standard, _multiple(4), base64.b64decode, convert(b), _padding(2, convert(b)))
+    case(Base64URLUnpadded(), b) = _decoded(
+        "base64URL unpadded", _standard[:-2] + b"-_", _unpadded, _padded ..> base64.urlsafe_b64decode, convert(b)
+    )
+    case(Base64OpenBSD(), b) = _decoded(
+        "base64 unpadded",
+        _openbsd,
+        _unpadded,
+        x => base64.b64decode(_padded(x.translate(bytes.maketrans(_openbsd, _standard)))),
+        convert(b),
+    )
+
+
+__all__ = [
+    "Base",
+    "Base16",
+    "Base32",
+    "Base64",
+    "Base64URLUnpadded",
+    "Base64OpenBSD",
+    "convertToBase",
+    "convertFromBase",
+]

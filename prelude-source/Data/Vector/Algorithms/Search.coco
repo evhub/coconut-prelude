@@ -1,0 +1,156 @@
+"""
+Data.Vector.Algorithms.Search (the vector-algorithms package): binary
+searches in sorted mutable vectors.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import GT, LT, \compare
+from prelude.Data.Vector.Algorithms.Common import Comparison, _checked
+from prelude.Data.Vector.Mutable import MVector, _get
+
+
+def _first(pred: T.Any -> bool, mv: MVector[T.Any], low: int, high: int) -> int:
+    """The first index from low up to high that pred is true at, or high."""
+    if low >= high:
+        return low
+    middle = (low + high) // 2
+    return _first(pred, mv, low, middle) if pred(_get(mv, middle)) else _first(pred, mv, middle + 1, high)
+
+
+def _gallop_right(pred: T.Any -> bool, mv: MVector[T.Any], low: int, high: int, step: int) -> int:
+    """_first, for when it's likely to be near low."""
+    at = low + step - 1
+    if at >= high:
+        return _first(pred, mv, low, high)
+    return _first(pred, mv, low, at) if pred(_get(mv, at)) else _gallop_right(pred, mv, at + 1, high, step * 2)
+
+
+def _gallop_left(pred: T.Any -> bool, mv: MVector[T.Any], low: int, high: int, step: int) -> int:
+    """_first, for when it's likely to be near high."""
+    at = high - step
+    if at < low:
+        return _first(pred, mv, low, high)
+    return _gallop_left(pred, mv, low, at, step * 2) if pred(_get(mv, at)) else _first(pred, mv, at + 1, high)
+
+
+def binarySearchPBounds[A](pred: A -> bool, mv: MVector[A], low: int, high: int) -> IO[int] =
+    """
+    binarySearchPBounds :: (PrimMonad m, MVector v e) => (e -> Bool) -> v (PrimState m) e -> Int -> Int -> m Int
+    -- the first index from low up to high that pred is true at, or high. It
+    --  has to be true at every one after that.
+    """
+    IO(() => _first(pred, mv, *_checked("binarySearchPBounds", mv, (low, high))))
+
+
+def binarySearchP[A](pred: A -> bool, mv: MVector[A]) -> IO[int] =
+    """
+    binarySearchP :: (PrimMonad m, MVector v e) => (e -> Bool) -> v (PrimState m) e -> m Int
+    -- the first index that pred is true at, or the length
+    """
+    binarySearchPBounds(pred, mv, 0, len(mv))
+
+
+def gallopingSearchLeftPBounds[A](pred: A -> bool, mv: MVector[A], low: int, high: int) -> IO[int] =
+    """
+    gallopingSearchLeftPBounds :: (PrimMonad m, MVector v e) => (e -> Bool) -> v (PrimState m) e -> Int -> Int -> m Int
+    -- binarySearchPBounds, in steps that double in size, starting from low
+    """
+    IO(() => _gallop_right(pred, mv, *_checked("gallopingSearchLeftPBounds", mv, (low, high)), 1))
+
+
+def gallopingSearchLeftP[A](pred: A -> bool, mv: MVector[A]) -> IO[int] =
+    """
+    gallopingSearchLeftP :: (PrimMonad m, MVector v e) => (e -> Bool) -> v (PrimState m) e -> m Int
+    """
+    gallopingSearchLeftPBounds(pred, mv, 0, len(mv))
+
+
+def gallopingSearchRightPBounds[A](pred: A -> bool, mv: MVector[A], low: int, high: int) -> IO[int] =
+    """
+    gallopingSearchRightPBounds :: (PrimMonad m, MVector v e) => (e -> Bool) -> v (PrimState m) e -> Int -> Int -> m Int
+    -- binarySearchPBounds, in steps that double in size, starting from high
+    """
+    IO(() => _gallop_left(pred, mv, *_checked("gallopingSearchRightPBounds", mv, (low, high)), 1))
+
+
+def gallopingSearchRightP[A](pred: A -> bool, mv: MVector[A]) -> IO[int] =
+    """
+    gallopingSearchRightP :: (PrimMonad m, MVector v e) => (e -> Bool) -> v (PrimState m) e -> m Int
+    """
+    gallopingSearchRightPBounds(pred, mv, 0, len(mv))
+
+
+def binarySearchLByBounds[A](cmp: Comparison[A], mv: MVector[A], x: A, low: int, high: int) -> IO[int] =
+    """
+    binarySearchLByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> e -> Int -> Int -> m Int
+    """
+    binarySearchPBounds(y => cmp(y, x) != LT(), mv, low, high)
+
+
+def binarySearchLBy[A](cmp: Comparison[A], mv: MVector[A], x: A) -> IO[int] =
+    """
+    binarySearchLBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> e -> m Int
+    """
+    binarySearchLByBounds(cmp, mv, x, 0, len(mv))
+
+
+def binarySearchL(mv: MVector[T.Any], x: T.Any) -> IO[int] =
+    """
+    binarySearchL :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> e -> m Int
+    -- the first index that x could go at, before anything the same
+    """
+    binarySearchLBy(\compare, mv, x)
+
+
+def binarySearchRByBounds[A](cmp: Comparison[A], mv: MVector[A], x: A, low: int, high: int) -> IO[int] =
+    """
+    binarySearchRByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> e -> Int -> Int -> m Int
+    """
+    binarySearchPBounds(y => cmp(y, x) == GT(), mv, low, high)
+
+
+def binarySearchRBy[A](cmp: Comparison[A], mv: MVector[A], x: A) -> IO[int] =
+    """
+    binarySearchRBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> e -> m Int
+    """
+    binarySearchRByBounds(cmp, mv, x, 0, len(mv))
+
+
+def binarySearchR(mv: MVector[T.Any], x: T.Any) -> IO[int] =
+    """
+    binarySearchR :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> e -> m Int
+    -- the last index that x could go at, after anything the same
+    """
+    binarySearchRBy(\compare, mv, x)
+
+
+#: binarySearch :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> e -> m Int
+#: (an index that x could go at; here, the first)
+binarySearch = binarySearchL
+
+#: binarySearchBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> e -> m Int
+binarySearchBy = binarySearchLBy
+
+#: binarySearchByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> e -> Int -> Int -> m Int
+binarySearchByBounds = binarySearchLByBounds
+
+
+__all__ = [
+    "binarySearchPBounds",
+    "binarySearchP",
+    "gallopingSearchLeftPBounds",
+    "gallopingSearchLeftP",
+    "gallopingSearchRightPBounds",
+    "gallopingSearchRightP",
+    "binarySearchLByBounds",
+    "binarySearchLBy",
+    "binarySearchL",
+    "binarySearchRByBounds",
+    "binarySearchRBy",
+    "binarySearchR",
+    "binarySearch",
+    "binarySearchBy",
+    "binarySearchByBounds",
+]

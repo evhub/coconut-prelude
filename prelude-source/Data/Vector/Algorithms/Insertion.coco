@@ -1,0 +1,38 @@
+"""
+Data.Vector.Algorithms.Insertion (the vector-algorithms package): sorting
+mutable vectors in place, which only takes a pass if they're nearly in order;
+see Data.Vector.Algorithms.Common.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Data.Vector.Algorithms.Common import (
+    Comparison,
+    sort,
+    sortBy,
+    sortByBounds,
+    sortUniq,
+    sortUniqBy,
+)  # NOQA (re-exported)
+from prelude.Data.Vector.Mutable import MVector
+
+
+def sortByBounds_(cmp: Comparison[T.Any], mv: MVector[T.Any], low: int, middle: int, high: int) -> IO[Unit] =
+    """
+    sortByBounds' :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
+    -- sorts the elements from low up to high, those up to middle being sorted
+    """
+    sortByBounds(cmp, mv, low, high)
+
+
+__all__ = [
+    "Comparison",
+    "sort",
+    "sortBy",
+    "sortByBounds",
+    "sortByBounds_",
+    "sortUniq",
+    "sortUniqBy",
+]

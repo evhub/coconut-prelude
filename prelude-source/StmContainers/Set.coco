@@ -1,0 +1,145 @@
+"""
+StmContainers.Set (the stm-containers package): mutable sets for STM, which
+are spread over many TVars like StmContainers.Map. This module is meant to be
+imported qualified.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.Control.Monad.STM import STM, TVar
+from prelude.DeferredFolds.UnfoldlM import UnfoldlM
+from prelude.Focus import Focus, mappingInput
+from prelude.ListT import ListT
+from prelude.StmContainers.Internal import (
+    deleteTable,
+    focusTable,
+    insertTable,
+    listTable,
+    listTableIO,
+    lookupTable,
+    newTable,
+    newTableIO,
+    nullTable,
+    resetTable,
+    sizeTable,
+    unfoldTable,
+)
+
+
+class Set[A]:
+    """
+    data Set item
+    """
+    __slots__ = ("_table",)
+
+    def __init__(self, table: TVar[T.Any]) -> None:
+        self._table = table  # NOQA (initialization)
+
+    def __repr__(self) -> str = "<Set>"
+
+
+def new() -> STM[Set[T.Any]] =
+    """
+    new :: STM (Set item)
+    """
+    newTable().__fmap__(Set)
+
+
+def newIO() -> IO[Set[T.Any]] =
+    """
+    newIO :: IO (Set item)
+    """
+    newTableIO().__fmap__(Set)
+
+
+def null(s: Set[T.Any]) -> STM[bool] =
+    """
+    null :: Set item -> STM Bool
+    """
+    nullTable(s._table)
+
+
+def size(s: Set[T.Any]) -> STM[int] =
+    """
+    size :: Set item -> STM Int
+    -- goes through all of it
+    """
+    sizeTable(s._table)
+
+
+def focus[A, B](f: Focus[Unit, B], x: A, s: Set[A]) -> STM[B] =
+    """
+    focus :: Hashable item => Focus () STM result -> item -> Set item -> STM result
+    -- the focus is on (), since all there is to change is whether x is there
+    """
+    focusTable(ident, mappingInput(const(x), const(()), f), x, s._table)
+
+
+def lookup[A](x: A, s: Set[A]) -> STM[bool] =
+    """
+    lookup :: Hashable item => item -> Set item -> STM Bool
+    """
+    lookupTable(ident, x, s._table).__fmap__(found => found `isinstance` Just)
+
+
+def insert[A](x: A, s: Set[A]) -> STM[Unit] =
+    """
+    insert :: Hashable item => item -> Set item -> STM ()
+    """
+    insertTable(ident, x, s._table)
+
+
+def delete[A](x: A, s: Set[A]) -> STM[Unit] =
+    """
+    delete :: Hashable item => item -> Set item -> STM ()
+    """
+    deleteTable(ident, x, s._table)
+
+
+def reset(s: Set[T.Any]) -> STM[Unit] =
+    """
+    reset :: Set item -> STM ()
+    -- removes everything
+    """
+    resetTable(s._table)
+
+
+def unfoldlM[A](s: Set[A]) -> UnfoldlM[STM, A] =
+    """
+    unfoldlM :: Set item -> UnfoldlM STM item
+    """
+    unfoldTable(s._table)
+
+
+def listT[A](s: Set[A]) -> ListT[STM, A] =
+    """
+    listT :: Set item -> ListT STM item
+    """
+    listTable(s._table)
+
+
+def listTNonAtomic[A](s: Set[A]) -> ListT[IO, A] =
+    """
+    listTNonAtomic :: Set item -> ListT IO item
+    -- what's in it, without a transaction
+    """
+    listTableIO(s._table)
+
+
+__all__ = [
+    "Set",
+    "new",
+    "newIO",
+    "null",
+    "size",
+    "focus",
+    "lookup",
+    "insert",
+    "delete",
+    "reset",
+    "unfoldlM",
+    "listT",
+    "listTNonAtomic",
+]

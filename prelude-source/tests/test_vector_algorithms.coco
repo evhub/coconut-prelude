@@ -1,0 +1,123 @@
+"""Tests for Data.Vector.Algorithms."""
+
+import random
+import typing as T
+
+import pytest
+
+import prelude.Data.Vector.Algorithms.Common as Common
+import prelude.Data.Vector.Algorithms.Heap as Heap
+import prelude.Data.Vector.Algorithms.Insertion as Insertion
+import prelude.Data.Vector.Algorithms.Intro as Intro
+import prelude.Data.Vector.Algorithms.Merge as Merge
+import prelude.Data.Vector.Algorithms.Optimal as Optimal
+import prelude.Data.Vector.Algorithms.Radix as Radix
+import prelude.Data.Vector.Algorithms.Search as Search
+import prelude.Data.Vector.Algorithms.Tim as Tim
+from prelude import compare, unIO
+from prelude.Data.Ord import comparing
+from prelude.Data.Vector import modify
+from prelude.Data.Vector.Algorithms import nub, nubBy
+from prelude.Data.Vector.Mutable import \slice, freeze, thaw
+from prelude.tests.helpers import raised
+
+
+xs = (3, 1, 4, 1, 5, 9, 2, 6, 5, 3)
+down = (x, y) => compare(y, x)
+
+
+def frozen(mv: T.Any) -> T.Any = unIO(freeze(mv))
+
+
+@pytest.mark.parametrize("module", [Intro, Merge, Heap, Tim, Insertion])
+def test_sorting(module: T.Any) -> None:
+    assert modify(module.sort, xs) == tuple(sorted(xs))
+    assert modify(module.sortBy$(down), xs) == tuple(sorted(xs)[::-1])
+    mv = unIO(thaw(xs))
+    assert frozen(unIO(module.sortUniq(mv))) == tuple(sorted(set(xs)))
+    assert frozen(unIO(module.sortUniqBy(comparing((.%3)), unIO(thaw(xs))))) == (3, 1, 5)
+
+
+def test_ranges() -> None:
+    assert modify(Intro.sortByBounds$(compare, ?, 1, 5), xs) == (3, 1, 1, 4, 5, 9, 2, 6, 5, 3)
+    assert modify(Insertion.sortByBounds_$(compare, ?, 1, 3, 5), xs) == (3, 1, 1, 4, 5, 9, 2, 6, 5, 3)
+    assert sorted(modify(Intro.select$(?, 3), xs)[:3]) == [1, 1, 2]
+    assert modify(Intro.partialSort$(?, 3), xs)[:3] == (1, 1, 2)
+    assert modify(Intro.partialSortByBounds$(down, ?, 2, 4, 8), xs)[4:6] == (9, 6)
+    assert "bounds" in str(raised(() => modify(Intro.sortByBounds$(compare, ?, 1, 99), xs)))
+    # a slice shares its elements with the whole
+    mv = unIO(thaw(xs))
+    unIO(Intro.sort(\slice(2, 4, mv)))
+    assert frozen(mv) == (3, 1, 1, 4, 5, 9, 2, 6, 5, 3)
+
+
+def test_optimal() -> None:
+    assert modify(Optimal.sort2ByOffset$(compare, ?, 0), xs)[:2] == (1, 3)
+    assert modify(Optimal.sort2ByIndex$(compare, ?, 5, 0), xs)[:6] == (9, 1, 4, 1, 5, 3)
+    assert modify(Optimal.sort3ByOffset$(compare, ?, 5), xs)[5:8] == (2, 6, 9)
+    assert modify(Optimal.sort4ByIndex$(compare, ?, 0, 1, 2, 3), xs)[:4] == (1, 1, 3, 4)
+
+
+def test_radix() -> None:
+    rand = random.Random(1)
+    words = tuple(rand.randrange(2**32) for _ in range(200))
+    assert modify(Radix.sortBy$(4, 256, (i, x) => x >> 8 * i & 255), words) == tuple(sorted(words))
+    # it's stable
+    pairs = ((2, "a"), (1, "b"), (2, "c"), (1, "d"))
+    assert modify(Radix.sortBy$(1, 3, (_, x) => x[0]), pairs) == ((1, "b"), (1, "d"), (2, "a"), (2, "c"))
+
+
+def is_heap(ys: T.Any[]) -> bool = all(ys[(i - 1) // 4] >= ys[i] for i in range(1, len(ys)))
+
+
+@pytest.mark.parametrize("n", range(0, 40))
+def test_heap(n: int) -> None:
+    rand = random.Random(n)
+    ys = tuple(rand.randrange(30) for _ in range(n))
+    # (with something on each side of it, that has to stay there)
+    mv = unIO(thaw((99, *ys, -99, 99)))
+    unIO(Heap.heapify(compare, mv, 1, n + 1))
+    heap = frozen(mv)
+    assert (heap[0], heap[n + 1 :]) == (99, (-99, 99))
+    assert is_heap(heap[1 : n + 1]) and sorted(heap[1 : n + 1]) == sorted(ys)
+    unIO(Heap.heapInsert(compare, mv, 1, n + 1, 15))
+    more = frozen(mv)[1 : n + 2]
+    assert is_heap(more) and sorted(more) == sorted((*ys, 15))
+    unIO(Heap.pop(compare, mv, 1, n + 1))
+    assert frozen(mv)[n + 1] == max((*ys, 15)) and is_heap(frozen(mv)[1 : n + 1])
+    unIO(Heap.sortHeap(compare, mv, 1, 1, n + 1))
+    assert frozen(mv)[1 : n + 2] == tuple(sorted((*ys, 15)))
+    assert (frozen(mv)[0], frozen(mv)[-1]) == (99, 99)
+
+
+def test_heap_partly_sorted() -> None:
+    mv = unIO(thaw(xs))
+    unIO(Heap.heapify(compare, mv, 0, 10))
+    unIO(Heap.sortHeap(compare, mv, 0, 7, 10))
+    assert frozen(mv)[7:] == (5, 6, 9) and sorted(frozen(mv)) == sorted(xs)
+
+
+def test_searching() -> None:
+    ys = (1, 3, 3, 3, 7)
+    mv = unIO(thaw(ys))
+    each = search => [unIO(search(mv, x)) for x in (0, 1, 3, 5, 7, 8)]
+    assert each(Search.binarySearchL) == [0, 0, 1, 4, 4, 5]
+    assert each(Search.binarySearchR) == [0, 1, 4, 4, 5, 5]
+    assert unIO(Search.binarySearchLByBounds(compare, mv, 3, 2, 4)) == 2
+    assert unIO(Search.binarySearchRByBounds(compare, mv, 3, 0, 2)) == 2
+    assert "bounds" in str(raised(() => unIO(Search.binarySearchPBounds(const(True), mv, 0, 6))))
+
+
+@pytest.mark.parametrize("n", [0, 1, 2, 7, 33])
+def test_galloping(n: int) -> None:
+    mv = unIO(thaw(range(n)))
+    searches = [Search.binarySearchP, Search.gallopingSearchLeftP, Search.gallopingSearchRightP]
+    assert all([unIO(search((.>=k), mv)) for k in range(n + 1)] == list(range(n + 1)) for search in searches)
+
+
+def test_nub() -> None:
+    assert nub(xs) == (3, 1, 4, 5, 9, 2, 6)
+    assert nubBy(comparing((.%3)), xs) == (3, 1, 5)
+    assert nub(()) == ()
+    mv = unIO(thaw((1, 1, 2, 2, 2, 3)))
+    assert frozen(unIO(Common.uniqueMutableBy(compare, mv))) == (1, 2, 3)

@@ -1,0 +1,128 @@
+"""
+Data.Vector.Algorithms.Heap (the vector-algorithms package): sorting mutable
+vectors in place, and keeping a part of one as a heap, with its greatest
+element first. Haskell's heaps have four children to a node, and so do these.
+
+    @do
+    async def greatest(mv: MVector[int], n: int) -> IO[Unit]:
+        await heapify(compare, mv, 0, n)
+        await pop(compare, mv, 0, n - 1)  # mv[n - 1] is the greatest
+        return pure(())
+"""
+
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import GT, LT, Unit
+from prelude.Data.Vector.Algorithms.Common import (
+    Comparison,
+    partialSort,
+    partialSortBy,
+    partialSortByBounds,
+    select,
+    selectBy,
+    selectByBounds,
+    sort,
+    sortBy,
+    sortByBounds,
+    sortUniq,
+    sortUniqBy,
+)  # NOQA (re-exported)
+from prelude.Data.Vector.Mutable import MVector, _get, _put
+
+
+# (positions in the heap, whose first element is at low)
+def _sift_down(cmp: Comparison[T.Any], mv: MVector[T.Any], low: int, size: int, x: T.Any, at: int) -> None:
+    """Put x at a position of a heap, or below it."""
+    children = range(4 * at + 1, min(4 * at + 5, size))
+    if not children:
+        return _put(mv, low + at, x)
+    child = reduce((i, j) => j if cmp(_get(mv, low + i), _get(mv, low + j)) == LT() else i, children)
+    if cmp(_get(mv, low + child), x) != GT():
+        return _put(mv, low + at, x)
+    _put(mv, low + at, _get(mv, low + child))
+    return _sift_down(cmp, mv, low, size, x, child)
+
+
+def _sift_up(cmp: Comparison[T.Any], mv: MVector[T.Any], low: int, x: T.Any, at: int) -> None:
+    """Put x at the end of a heap, or above it."""
+    parent = (at - 1) // 4
+    if at == 0 or cmp(x, _get(mv, low + parent)) != GT():
+        return _put(mv, low + at, x)
+    _put(mv, low + at, _get(mv, low + parent))
+    return _sift_up(cmp, mv, low, x, parent)
+
+
+def heapify[A](cmp: Comparison[A], mv: MVector[A], low: int, high: int) -> IO[Unit] =
+    """
+    heapify :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> m ()
+    -- makes the elements from low up to high a heap
+    """
+    IO(() => consume(
+        map(
+            at => _sift_down(cmp, mv, low, high - low, _get(mv, low + at), at),
+            range((high - low + 2) // 4 - 1, -1, -1),
+        )
+    ) |> const(()))
+
+
+def pop[A](cmp: Comparison[A], mv: MVector[A], low: int, high: int) -> IO[Unit] =
+    """
+    pop :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> m ()
+    -- swaps the greatest element of the heap from low up to high with the one
+    --  at high, which joins the heap
+    """
+    popTo(cmp, mv, low, high, high)
+
+
+def popTo[A](cmp: Comparison[A], mv: MVector[A], low: int, high: int, to: int) -> IO[Unit]:
+    """
+    popTo :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
+    -- swaps the greatest element of a heap with the one at to
+    """
+
+    def run() -> Unit:
+        x = _get(mv, to)
+        _put(mv, to, _get(mv, low))
+        _sift_down(cmp, mv, low, high - low, x, 0)
+        return ()
+
+    return IO(run)
+
+
+def sortHeap[A](cmp: Comparison[A], mv: MVector[A], low: int, middle: int, high: int) -> IO[Unit] =
+    """
+    sortHeap :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
+    -- pops the heap from low up to high until its greatest elements are sorted
+    --  from middle up to high
+    """
+    IO(() => consume(map(i => unIO(pop(cmp, mv, low, i)), range(high - 1, max(middle, low) - 1, -1))) |> const(()))
+
+
+def heapInsert[A](cmp: Comparison[A], mv: MVector[A], low: int, high: int, x: A) -> IO[Unit] =
+    """
+    heapInsert :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> e -> m ()
+    -- adds x to the heap from low up to high, which will then include high
+    """
+    IO(() => _sift_up(cmp, mv, low, x, high - low) ?? ())
+
+
+__all__ = [
+    "Comparison",
+    "partialSort",
+    "partialSortBy",
+    "partialSortByBounds",
+    "select",
+    "selectBy",
+    "selectByBounds",
+    "sort",
+    "sortBy",
+    "sortByBounds",
+    "sortUniq",
+    "sortUniqBy",
+    "heapify",
+    "pop",
+    "popTo",
+    "sortHeap",
+    "heapInsert",
+]

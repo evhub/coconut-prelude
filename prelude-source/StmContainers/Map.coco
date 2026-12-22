@@ -1,0 +1,163 @@
+"""
+StmContainers.Map (the stm-containers package): mutable maps for STM.
+
+A TVar that holds a Data.Map would do, but then any two transactions that
+change it get in each other's way. This is a hash table that's spread over
+many TVars instead, so transactions that wait for a key (with retry) aren't
+run again until something near it in the table changes.
+
+    @do
+    async def transfer(accounts: Map[str, int], n: int) -> STM[Unit]:
+        await focus(F.adjust((.-n)), "from", accounts)
+        await focus(F.insertOrMerge((+), n), "to", accounts)
+        return pure(())
+
+This module is meant to be imported qualified, as are the ones that it's used
+with: F is Focus, which says what to do with one element, and listT(accounts)
+is a ListT.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit
+from prelude.Control.Monad.STM import STM, TVar
+from prelude.DeferredFolds.UnfoldlM import UnfoldlM
+from prelude.Focus import Focus, mappingInput
+from prelude.ListT import ListT
+from prelude.StmContainers.Internal import (
+    deleteTable,
+    focusTable,
+    insertTable,
+    listTable,
+    listTableIO,
+    lookupTable,
+    newTable,
+    newTableIO,
+    nullTable,
+    resetTable,
+    sizeTable,
+    unfoldTable,
+)
+
+
+class \Map[K, V]:
+    """
+    data Map key value
+    """
+    __slots__ = ("_table",)
+
+    def __init__(self, table: TVar[T.Any]) -> None:
+        self._table = table  # NOQA (initialization)
+
+    def __repr__(self) -> str = "<Map>"
+
+
+_key = .[0]
+_value = .[1]
+
+
+def new() -> STM[Map[T.Any, T.Any]] =
+    """
+    new :: STM (Map key value)
+    """
+    newTable().__fmap__(Map)
+
+
+def newIO() -> IO[Map[T.Any, T.Any]] =
+    """
+    newIO :: IO (Map key value)
+    """
+    newTableIO().__fmap__(Map)
+
+
+def null(m: Map[T.Any, T.Any]) -> STM[bool] =
+    """
+    null :: Map key value -> STM Bool
+    """
+    nullTable(m._table)
+
+
+def size(m: Map[T.Any, T.Any]) -> STM[int] =
+    """
+    size :: Map key value -> STM Int
+    -- goes through all of it
+    """
+    sizeTable(m._table)
+
+
+def focus[K, V, A](f: Focus[V, A], key: K, m: Map[K, V]) -> STM[A] =
+    """
+    focus :: Hashable key => Focus value STM result -> key -> Map key value -> STM result
+    -- does something with the value of a key, looking it up once
+    """
+    focusTable(_key, mappingInput(value => (key, value), _value, f), key, m._table)
+
+
+def lookup[K, V](key: K, m: Map[K, V]) -> STM[Maybe[V]] =
+    """
+    lookup :: Hashable key => key -> Map key value -> STM (Maybe value)
+    """
+    lookupTable(_key, key, m._table).__fmap__(fmap$(_value))
+
+
+def insert[K, V](value: V, key: K, m: Map[K, V]) -> STM[Unit] =
+    """
+    insert :: Hashable key => value -> key -> Map key value -> STM ()
+    -- (the value is first)
+    """
+    insertTable(_key, (key, value), m._table)
+
+
+def delete[K](key: K, m: Map[K, T.Any]) -> STM[Unit] =
+    """
+    delete :: Hashable key => key -> Map key value -> STM ()
+    """
+    deleteTable(_key, key, m._table)
+
+
+def reset(m: Map[T.Any, T.Any]) -> STM[Unit] =
+    """
+    reset :: Map key value -> STM ()
+    -- removes everything
+    """
+    resetTable(m._table)
+
+
+def unfoldlM[K, V](m: Map[K, V]) -> UnfoldlM[STM, (K; V)] =
+    """
+    unfoldlM :: Map key value -> UnfoldlM STM (key, value)
+    """
+    unfoldTable(m._table)
+
+
+def listT[K, V](m: Map[K, V]) -> ListT[STM, (K; V)] =
+    """
+    listT :: Map key value -> ListT STM (key, value)
+    """
+    listTable(m._table)
+
+
+def listTNonAtomic[K, V](m: Map[K, V]) -> ListT[IO, (K; V)] =
+    """
+    listTNonAtomic :: Map key value -> ListT IO (key, value)
+    -- what's in it, without a transaction
+    """
+    listTableIO(m._table)
+
+
+__all__ = [
+    "Map",
+    "new",
+    "newIO",
+    "null",
+    "size",
+    "focus",
+    "lookup",
+    "insert",
+    "delete",
+    "reset",
+    "unfoldlM",
+    "listT",
+    "listTNonAtomic",
+]

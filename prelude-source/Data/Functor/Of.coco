@@ -1,0 +1,39 @@
+"""
+Data.Functor.Of (from the streaming package): a pair whose first part is an
+element of a stream, and whose second is what comes after it.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.base.show import showParen, showsPrec
+
+
+data Of[A, B](elem: A, rest: B):
+    """
+    data Of a b = !a :> b
+    -- infixr 5 :>
+    """
+    @staticmethod
+    def __pure__[C](x: C) -> Of[T.Any, C] = Of(mempty, x)
+
+    def __fmap__[C](self, func: B -> C) -> Of[A, C] = Of(self.elem, func(self.rest))
+
+    def __ap__(self, other: Of[T.Any, T.Any]) -> Of[T.Any, T.Any] =
+        Of(mappend(self.elem, other.elem), T.cast(T.Any, self.rest)(other.rest))
+
+    def __bind__(self, func: B -> Of[T.Any, T.Any]) -> Of[T.Any, T.Any] =
+        after = func(self.rest)
+        Of(mappend(self.elem, after.elem), after.rest)
+
+    def __mappend__(self, other: Of[T.Any, T.Any]) -> Of[T.Any, T.Any] =
+        Of(mappend(self.elem, other.elem), mappend(self.rest, other.rest))
+
+    def __bimap__[C, D](self, f: A -> C, g: B -> D) -> Of[C, D] = Of(f(self.elem), g(self.rest))
+
+    def __showsPrec__(self, d: int) -> str -> str = showParen(
+        d > 5, after => showsPrec(6, self.elem)(" :> " + showsPrec(6, self.rest)(after))
+    )
+
+
+__all__ = ["Of"]

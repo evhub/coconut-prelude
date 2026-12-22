@@ -1,0 +1,96 @@
+"""
+Crypto.KDF.PBKDF2 (the crypton package): keys out of passwords, by hashing
+them so many times that it takes long to try many. Crypto.KDF.Scrypt takes
+memory too, which is better.
+
+    generate(prfHMAC(SHA256()), Parameters(600_000, 32), password, salt)
+
+This module is meant to be imported qualified.
+"""
+
+import hashlib
+
+from prelude.Crypto.Hash.Algorithms import HashAlgorithm, SHA1, SHA256, SHA512, _names
+from prelude.Crypto.MAC.HMAC import finalize, initialize, update
+from prelude.Data.ByteArray import ByteArrayAccess, convert
+
+
+data Parameters(iterCounts: int, outputLength: int):
+    """
+    data Parameters = Parameters {iterCounts :: Int, outputLength :: Int}
+    -- how many times to hash, and how many bytes to make
+    """
+
+
+#: type PRF password = password -> ByteString -> ByteString
+type PRF = ByteArrayAccess -> bytes -> bytes
+
+
+data _HMAC(alg: HashAlgorithm):
+    """The PRF of an HMAC, which generate can recognize."""
+
+    def __call__(self, password: ByteArrayAccess) -> bytes -> bytes:
+        ctx = initialize(self.alg, password)
+        return b => convert(finalize(update(ctx, b)))
+
+
+def prfHMAC(alg: HashAlgorithm) -> PRF =
+    """
+    prfHMAC :: (HashAlgorithm a, ByteArrayAccess password) => a -> PRF password
+    """
+    _HMAC(alg)
+
+
+case def generate:
+    """
+    generate :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray ba) => PRF password -> Parameters -> password -> salt -> ba
+    """
+    type(prf: PRF, params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes
+    # (hashlib's is much faster)
+    case(_HMAC(alg), Parameters(iterations, size), password, salt if type(alg) in _names and size > 0) =
+        hashlib.pbkdf2_hmac(_names[type(alg)], convert(password), convert(salt), iterations, size)
+    case(prf, Parameters(iterations, size), password, salt) =
+        b"".join(_blocks(prf(password), iterations, size, convert(salt)))[:size]
+
+
+def _blocks(prf: bytes -> bytes, iterations: int, size: int, salt: bytes) -> bytes$[] =
+    (_block(prf, iterations, salt + i.to_bytes(4, "big")) for i in range(1, -(-size // len(prf(b""))) + 1))
+
+
+def _block(prf: bytes -> bytes, iterations: int, start: bytes) -> bytes =
+    """What the hash of the start, the hash of that, and so on add up to."""
+    total.to_bytes(len(prf(b"")), "big") where:
+        hashes = iterate(prf, prf(start))$[:iterations]
+        total = reduce((^), map(int.from_bytes$(?, "big"), hashes), 0)
+
+
+def fastPBKDF2_SHA1(params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes =
+    """
+    fastPBKDF2_SHA1 :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray out) => Parameters -> password -> salt -> out
+    """
+    generate(prfHMAC(SHA1()), params, password, salt)
+
+
+def fastPBKDF2_SHA256(params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes =
+    """
+    fastPBKDF2_SHA256 :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray out) => Parameters -> password -> salt -> out
+    """
+    generate(prfHMAC(SHA256()), params, password, salt)
+
+
+def fastPBKDF2_SHA512(params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes =
+    """
+    fastPBKDF2_SHA512 :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray out) => Parameters -> password -> salt -> out
+    """
+    generate(prfHMAC(SHA512()), params, password, salt)
+
+
+__all__ = [
+    "Parameters",
+    "prfHMAC",
+    "generate",
+    "fastPBKDF2_SHA1",
+    "fastPBKDF2_SHA256",
+    "fastPBKDF2_SHA512",
+    "PRF",
+]

@@ -1,0 +1,196 @@
+"""
+StmContainers.Bimap (the stm-containers package): mutable one-to-one maps for
+STM, which can be looked up in from both sides. A Bimap is two
+StmContainers.Maps. This module is meant to be imported qualified.
+"""
+
+import typing as T
+
+import prelude.Focus as _F
+import prelude.StmContainers.Map as _Map
+from prelude.base.classes import pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Control.Monad.STM import STM
+from prelude.DeferredFolds.UnfoldlM import UnfoldlM
+from prelude.Focus import Focus
+from prelude.ListT import ListT
+
+
+class Bimap[L, R]:
+    """
+    data Bimap leftKey rightKey
+    """
+    __slots__ = ("_rights", "_lefts")
+
+    def __init__(self, rights: _Map.Map[L, R], lefts: _Map.Map[R, L]) -> None:
+        self._rights = rights  # NOQA (initialization)
+        self._lefts = lefts  # NOQA (initialization)
+
+    def __repr__(self) -> str = "<Bimap>"
+
+
+def _flipped[L, R](m: Bimap[L, R]) -> Bimap[R, L] = Bimap(m._lefts, m._rights)
+
+
+@do
+async def new() -> STM[Bimap[T.Any, T.Any]]:
+    """
+    new :: STM (Bimap leftKey rightKey)
+    """
+    rights = await _Map.new()
+    lefts = await _Map.new()
+    return pure(Bimap(rights, lefts))
+
+
+@do
+async def newIO() -> IO[Bimap[T.Any, T.Any]]:
+    """
+    newIO :: IO (Bimap leftKey rightKey)
+    """
+    rights = await _Map.newIO()
+    lefts = await _Map.newIO()
+    return pure(Bimap(rights, lefts))
+
+
+def null(m: Bimap[T.Any, T.Any]) -> STM[bool] =
+    """
+    null :: Bimap leftKey rightKey -> STM Bool
+    """
+    _Map.null(m._rights)
+
+
+def size(m: Bimap[T.Any, T.Any]) -> STM[int] =
+    """
+    size :: Bimap leftKey rightKey -> STM Int
+    """
+    _Map.size(m._rights)
+
+
+case def _update_other:
+    """Makes the change to a left key's right key in the map from right keys."""
+    type(m: Bimap[T.Any, T.Any], left: T.Any, old: Maybe[T.Any], change: _F.Change[T.Any]) -> STM[T.Any]
+    case(_, _, _, _F.Leave()) = pure(())
+    case(m, _, Just(right), _F.Remove()) = _Map.delete(right, m._lefts)
+    case(m, left, Just(right), _F.Set(new_right) if right != new_right) =
+        _Map.delete(right, m._lefts) `seqM` _take_over(m, left, new_right)
+    case(m, left, _, _F.Set(right)) = _take_over(m, left, right)
+    case(_, _, _, _) = pure(())
+
+
+@do
+async def _take_over(m: Bimap[T.Any, T.Any], left: T.Any, right: T.Any) -> STM[T.Any]:
+    """Makes left the only left key of a right one."""
+    before = await _Map.focus(_F.accessAndAdjust(ident, const(left)), right, m._lefts)
+    match before:
+        case Just(other) if other != left:
+            return _Map.delete(other, m._rights)
+        case Just(_):
+            return pure(())
+        case _:
+            return _Map.insert(left, right, m._lefts)
+
+
+@do
+async def focusLeft[L, R, A](f: Focus[R, A], left: L, m: Bimap[L, R]) -> STM[A]:
+    """
+    focusLeft :: (Hashable leftKey, Hashable rightKey) => Focus rightKey STM result -> leftKey -> Bimap leftKey rightKey -> STM result
+    -- does something with the right key of a left one
+    """
+    found = await _Map.focus(_F.extractingInput(_F.extractingChange(f)), left, m._rights)
+    (result, change), old = found
+    await _update_other(m, left, old, change)
+    return pure(result)
+
+
+def focusRight[L, R, A](f: Focus[L, A], right: R, m: Bimap[L, R]) -> STM[A] =
+    """
+    focusRight :: (Hashable leftKey, Hashable rightKey) => Focus leftKey STM result -> rightKey -> Bimap leftKey rightKey -> STM result
+    -- does something with the left key of a right one
+    """
+    focusLeft(f, right, _flipped(m))
+
+
+def lookupLeft[L, R](left: L, m: Bimap[L, R]) -> STM[Maybe[R]] =
+    """
+    lookupLeft :: Hashable leftKey => leftKey -> Bimap leftKey rightKey -> STM (Maybe rightKey)
+    -- the right key of a left one
+    """
+    _Map.lookup(left, m._rights)
+
+
+def lookupRight[L, R](right: R, m: Bimap[L, R]) -> STM[Maybe[L]] =
+    """
+    lookupRight :: Hashable rightKey => rightKey -> Bimap leftKey rightKey -> STM (Maybe leftKey)
+    -- the left key of a right one
+    """
+    _Map.lookup(right, m._lefts)
+
+
+def insertLeft[L, R](right: R, left: L, m: Bimap[L, R]) -> STM[Unit] =
+    """
+    insertLeft :: (Hashable leftKey, Hashable rightKey) => rightKey -> leftKey -> Bimap leftKey rightKey -> STM ()
+    -- in place of any pairs that either of them is in
+    """
+    focusLeft(_F.insert(right), left, m)
+
+
+def insertRight[L, R](left: L, right: R, m: Bimap[L, R]) -> STM[Unit] =
+    """
+    insertRight :: (Hashable leftKey, Hashable rightKey) => leftKey -> rightKey -> Bimap leftKey rightKey -> STM ()
+    """
+    focusRight(_F.insert(left), right, m)
+
+
+def deleteLeft[L](left: L, m: Bimap[L, T.Any]) -> STM[Unit] =
+    """
+    deleteLeft :: (Hashable leftKey, Hashable rightKey) => leftKey -> Bimap leftKey rightKey -> STM ()
+    """
+    focusLeft(_F.delete, left, m)
+
+
+def deleteRight[R](right: R, m: Bimap[T.Any, R]) -> STM[Unit] =
+    """
+    deleteRight :: (Hashable leftKey, Hashable rightKey) => rightKey -> Bimap leftKey rightKey -> STM ()
+    """
+    focusRight(_F.delete, right, m)
+
+
+def reset(m: Bimap[T.Any, T.Any]) -> STM[Unit] =
+    """
+    reset :: Bimap leftKey rightKey -> STM ()
+    -- removes everything
+    """
+    _Map.reset(m._rights) `seqM` _Map.reset(m._lefts)
+
+
+def unfoldlM[L, R](m: Bimap[L, R]) -> UnfoldlM[STM, (L; R)] =
+    """
+    unfoldlM :: Bimap leftKey rightKey -> UnfoldlM STM (leftKey, rightKey)
+    """
+    _Map.unfoldlM(m._rights)
+
+
+def listT[L, R](m: Bimap[L, R]) -> ListT[STM, (L; R)] =
+    """
+    listT :: Bimap key value -> ListT STM (key, value)
+    """
+    _Map.listT(m._rights)
+
+
+__all__ = [
+    "Bimap",
+    "null",
+    "size",
+    "focusRight",
+    "lookupLeft",
+    "lookupRight",
+    "insertLeft",
+    "insertRight",
+    "deleteLeft",
+    "deleteRight",
+    "reset",
+    "unfoldlM",
+    "listT",
+]

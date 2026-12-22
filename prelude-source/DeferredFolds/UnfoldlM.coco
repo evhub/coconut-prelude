@@ -1,0 +1,188 @@
+"""
+DeferredFolds.UnfoldlM (the deferred-folds package): something that can be
+folded over from the left with actions, given as the function that does it.
+
+    fromTVar = tVarValue(tvar) <|> foldable([1, 2, 3])
+    foldlM_((acc, x) => pure(acc + x), 0, fromTVar)  # an STM
+
+foldlM_ is Haskell's foldlM'. This module is meant to be imported qualified.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf, bind, pure
+from prelude.base.foldable import foldlM as _foldlM
+from prelude.Control.Foldl import Fold, FoldM
+from prelude.Control.Monad.STM import TVar, readTVar
+from prelude.Data.Functor.Identity import Identity, runIdentity
+
+
+data UnfoldlM[M, A](run: ((T.Any, A) -> T.Any, T.Any) -> T.Any) from Monadic[A]:
+    """
+    newtype UnfoldlM m a = UnfoldlM (forall x. (x -> a -> m x) -> x -> m x)
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> UnfoldlM[T.Any, B] = UnfoldlM((step, acc) => step(acc, x))
+
+    def __fmap__[B](self, func: A -> B) -> UnfoldlM[M, B] =
+        UnfoldlM((step, acc) => self.run((acc_, x) => step(acc_, func(x)), acc))
+
+    def __bind__[B](self, func: A -> UnfoldlM[M, B]) -> UnfoldlM[M, B] =
+        UnfoldlM((step, acc) => self.run((acc_, x) => _run(func(x), step, acc_), acc))
+
+    @staticmethod
+    def __empty__() -> UnfoldlM[T.Any, T.Any] = UnfoldlM((_, acc) => pure(acc))
+
+    def __alt__[B](self, other: UnfoldlM[M, B]) -> UnfoldlM[M, A | B] =
+        UnfoldlM((step, acc) => self.run(step, acc) `bind` _run$(other, step))
+
+    @staticmethod
+    def __mempty__() -> UnfoldlM[T.Any, T.Any] = UnfoldlM.__empty__()
+
+    def __mappend__(self, other: UnfoldlM[M, T.Any]) -> UnfoldlM[M, T.Any] = self.__alt__(other)
+
+    @staticmethod
+    def __lift__(m: T.Any) -> UnfoldlM[T.Any, T.Any] = UnfoldlM((step, acc) => m `bind` step$(acc))
+
+    # (an UnfoldlM Identity is Foldable, but which monad it's in can't be told from the type)
+    def __toList__(self) -> T.List[A] = runIdentity(
+        _run(self, (acc, x) => Identity((x, acc)), ()) `asTypeOf` Identity(())
+    ) |> unfold$(rest => (rest[0], rest[1]) if rest else None) |> list |> .[::-1]
+
+    def __repr__(self) -> str = "<UnfoldlM>"
+
+
+def _run(xs: T.Any, step: (T.Any, T.Any) -> T.Any, acc: T.Any) -> T.Any =
+    (xs `asTypeOf` _nothing).run(step, acc)
+
+
+_nothing: UnfoldlM[T.Any, T.Any] = UnfoldlM.__empty__()
+
+
+def null(xs: UnfoldlM[T.Any, T.Any]) -> T.Any =
+    """
+    null :: Monad m => UnfoldlM m input -> m Bool
+    """
+    _run(xs, (_, _x) => pure(False), True)
+
+
+def foldlM_(step: (T.Any, T.Any) -> T.Any, acc: T.Any, xs: UnfoldlM[T.Any, T.Any]) -> T.Any =
+    """
+    foldlM' :: Monad m => (output -> input -> m output) -> output -> UnfoldlM m input -> m output
+    """
+    _run(xs, step, acc)
+
+
+def mapM_(func: T.Any -> T.Any, xs: UnfoldlM[T.Any, T.Any]) -> T.Any =
+    """
+    mapM_ :: Monad m => (input -> m ()) -> UnfoldlM m input -> m ()
+    """
+    _run(xs, (_, x) => func(x), ())
+
+
+def forM_(xs: UnfoldlM[T.Any, T.Any], func: T.Any -> T.Any) -> T.Any =
+    """
+    forM_ :: Monad m => UnfoldlM m input -> (input -> m ()) -> m ()
+    """
+    mapM_(func, xs)
+
+
+def fold(f: Fold[T.Any, T.Any], xs: UnfoldlM[T.Any, T.Any]) -> T.Any =
+    """
+    fold :: Fold input output -> UnfoldlM Identity input -> output
+    """
+    f.done(runIdentity(_run(xs, (acc, x) => Identity(f.step(acc, x)), f.begin) `asTypeOf` Identity(())))
+
+
+def foldM(f: FoldM[T.Any, T.Any], xs: UnfoldlM[T.Any, T.Any]) -> T.Any =
+    """
+    foldM :: Monad m => FoldM m input output -> UnfoldlM m input -> m output
+    """
+    f.begin `bind` _run$(xs, f.step) `bind` f.done
+
+
+def mapFoldMInput(func: T.Any -> T.Any, xs: UnfoldlM[T.Any, T.Any]) -> UnfoldlM[T.Any, T.Any] =
+    """
+    mapFoldMInput :: Monad m => (forall x. FoldM m b x -> FoldM m a x) -> UnfoldlM m a -> UnfoldlM m b
+    """
+    UnfoldlM((step, acc) => foldM(func(FoldM(step, pure(acc), pure)), xs))
+
+
+def foldable(xs: T.Any) -> UnfoldlM[T.Any, T.Any] =
+    """
+    foldable :: (Monad m, Foldable foldable) => foldable a -> UnfoldlM m a
+    """
+    UnfoldlM((step, acc) => _foldlM(step, acc, xs))
+
+
+def foldlRunner(run: T.Any) -> UnfoldlM[T.Any, T.Any] =
+    """
+    foldlRunner :: Monad m => (forall x. (x -> a -> x) -> x -> x) -> UnfoldlM m a
+    """
+    UnfoldlM((step, acc) => run((m, x) => m `bind` step$(?, x), pure(acc)))
+
+
+def foldrRunner(run: T.Any) -> UnfoldlM[T.Any, T.Any] =
+    """
+    foldrRunner :: Monad m => (forall x. (a -> x -> x) -> x -> x) -> UnfoldlM m a
+    """
+    UnfoldlM((step, acc) => run((x, cont) => (acc_ => step(acc_, x) `bind` cont), pure)(acc))
+
+
+def \filter(pred: T.Any -> T.Any, xs: UnfoldlM[T.Any, T.Any]) -> UnfoldlM[T.Any, T.Any] =
+    """
+    filter :: Monad m => (a -> m Bool) -> UnfoldlM m a -> UnfoldlM m a
+    """
+    UnfoldlM((step, acc) => (
+        _run(xs, (acc_, x) => pred(x) `bind` (b => step(acc_, x) if b else pure(acc_)), acc)
+    ))
+
+
+def intsInRange(start: int, end: int) -> UnfoldlM[T.Any, int] =
+    """
+    intsInRange :: Monad m => Int -> Int -> UnfoldlM m Int
+    -- from start to end, which is included
+    """
+    foldable(range(start, end + 1))
+
+
+def tVarValue[A](tvar: TVar[A]) -> UnfoldlM[T.Any, A] =
+    """
+    tVarValue :: TVar a -> UnfoldlM STM a
+    """
+    UnfoldlM((step, acc) => readTVar(tvar) `bind` step$(acc))
+
+
+def hoist(there: T.Any -> T.Any, back: T.Any -> T.Any, xs: UnfoldlM[T.Any, T.Any]) -> UnfoldlM[T.Any, T.Any] =
+    """
+    hoist :: (forall a. m a -> n a) -> (forall a. n a -> m a) -> UnfoldlM m a -> UnfoldlM n a
+    """
+    UnfoldlM((step, acc) => there(_run(xs, (acc_, x) => back(step(acc_, x)), acc)))
+
+
+def byteStringBytes(b: bytes) -> UnfoldlM[T.Any, int] =
+    """
+    byteStringBytes :: ByteString -> UnfoldlM IO Word8
+    """
+    foldable(list(b))
+
+
+__all__ = [
+    "foldlM_",
+    "UnfoldlM",
+    "null",
+    "mapM_",
+    "forM_",
+    "fold",
+    "foldM",
+    "mapFoldMInput",
+    "foldable",
+    "foldlRunner",
+    "foldrRunner",
+    "filter",
+    "intsInRange",
+    "tVarValue",
+    "hoist",
+    "byteStringBytes",
+]

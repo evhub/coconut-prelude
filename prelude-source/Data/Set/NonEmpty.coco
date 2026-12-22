@@ -167,6 +167,28 @@ def union(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> NESet[A] =
     NESet(_Set.union(s1, s2))
 
 
+def unionSetLeft(s1: T.AbstractSet[A], s2: NESet[A]) -> NESet[A] =
+    """
+    unionSetLeft :: Ord a => Set a -> NESet a -> NESet a
+    """
+    union(s1, s2)
+
+
+def unionSetRight(s1: NESet[A], s2: T.AbstractSet[A]) -> NESet[A] =
+    """
+    unionSetRight :: Ord a => NESet a -> Set a -> NESet a
+    """
+    union(s1, s2)
+
+
+def deleteMaybe(x: A, s: NESet[A]) -> Maybe[NESet[A]] =
+    """
+    deleteMaybe :: Ord a => a -> NESet a -> Maybe (NESet a)
+    -- Nothing if that leaves nothing in it
+    """
+    nonEmptySet(_Set.delete(x, s))
+
+
 def unions(ss: NonEmpty[NESet[A]] | NESet[A]$[]) -> NESet[A] =
     """
     unions :: (Foldable1 f, Ord a) => f (NESet a) -> NESet a
@@ -296,6 +318,9 @@ __all__ = [
     "insert",
     "union",
     "unions",
+    "unionSetLeft",
+    "unionSetRight",
+    "deleteMaybe",
     "cartesianProduct",
     "disjointUnion",
     "map",

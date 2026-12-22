@@ -1,0 +1,458 @@
+"""Tests for Crypto.* and Data.ByteArray."""
+
+import typing as T
+import random
+
+import pytest
+
+import prelude.Crypto.KDF.HKDF as HKDF
+import prelude.Crypto.KDF.PBKDF2 as PBKDF2
+import prelude.Crypto.KDF.Scrypt as Scrypt
+import prelude.Crypto.MAC.HMAC as HMAC
+import prelude.Data.ByteArray as BA
+from prelude import Just, Left, Right, nothing, show, unIO
+from prelude.Crypto.Hash import (
+    Blake2b,
+    Blake2b_160,
+    Blake2b_224,
+    Blake2b_256,
+    Blake2b_384,
+    Blake2b_512,
+    Blake2s,
+    Blake2s_160,
+    Blake2s_224,
+    Blake2s_256,
+    MD5,
+    RIPEMD160,
+    SHA1,
+    SHA224,
+    SHA256,
+    SHA384,
+    SHA3_224,
+    SHA3_256,
+    SHA3_384,
+    SHA3_512,
+    SHA512,
+    SHA512t_224,
+    SHA512t_256,
+    SHAKE128,
+    SHAKE256,
+    digestFromByteString,
+    hashBlockSize,
+    hashDigestSize,
+    hashFinalize,
+    hashInitWith,
+    hashUpdate,
+    hashUpdates,
+    hashWith,
+    hashlazy,
+)
+from prelude.Crypto.MAC.HMAC import hmac
+from prelude.Crypto.OTP import (
+    OTP6,
+    OTP8,
+    TOTPParams,
+    TwoSteps,
+    defaultTOTPParams,
+    hotp,
+    mkTOTPParams,
+    resynchronize,
+    totp,
+    totpVerify,
+)
+from prelude.Crypto.Random import getRandomBytes
+from prelude.Data.Either import fromRight
+from prelude.Data.ByteArray import ScrubbedBytes, constEq, convert
+from prelude.Data.ByteArray.Encoding import (
+    Base16,
+    Base32,
+    Base64,
+    Base64OpenBSD,
+    Base64URLUnpadded,
+    convertFromBase,
+    convertToBase,
+)
+from prelude import operator <>
+from prelude.tests.helpers import raised
+
+
+dog = b"The quick brown fox jumps over the lazy dog"
+cog = b"The quick brown fox jumps over the lazy cog"
+
+# (from crypton's own tests, as are the vectors below)
+hashes: T.List[T.Any] = [
+    (MD5(), "9e107d9d372bb6826bd81d3542a419d6", "1055d3e698d289f2af8663725127bd4b"),
+    (SHA1(), "2fd4e1c67a2d28fced849ee1bb76e7391b93eb12", "de9f2c7fd25e1b3afad3e85a0bd17d9b100db4b3"),
+    (
+        SHA224(),
+        "730e109bd7a8a32b1cb9d9a09aa2325d2430587ddbc0c38bad911525",
+        "fee755f44a55f20fb3362cdc3c493615b3cb574ed95ce610ee5b1e9b",
+    ),
+    (
+        SHA256(),
+        "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592",
+        "e4c4d8f3bf76b692de791a173e05321150f7a345b46484fe427f6acc7ecc81be",
+    ),
+    (
+        SHA384(),
+        "ca737f1014a48f4c0b6dd43cb177b0afd9e5169367544c494011e3317dbf9a509cb1e5dc1e85a941bbee3d7f2afbc9b1",
+        "098cea620b0978caa5f0befba6ddcf22764bea977e1c70b3483edfdf1de25f4b40d6cea3cadf00f809d422feb1f0161b",
+    ),
+    (
+        SHA512(),
+        "07e547d9586f6a73f73fbac0435ed76951218fb7d0c8d788a309d785436bbb642e93a252a954f23912547d1e8a3b5ed6e1bfd7097821233fa0538f3db854fee6",
+        "3eeee1d0e11733ef152a6c29503b3ae20c4f1f3cda4cb26f1bc1a41f91c7fe4ab3bd86494049e201c4bd5155f31ecb7a3c8606843c4cc8dfcab7da11c8ae5045",
+    ),
+    (
+        SHA512t_224(),
+        "944cd2847fb54558d4775db0485a50003111c8e5daa63fe722c6aa37",
+        "2b9d6565a7e40f780ba8ab7c8dcf41e3ed3b77997f4c55aa987eede5",
+    ),
+    (
+        SHA512t_256(),
+        "dd9d67b371519c339ed8dbd25af90e976a1eeefd4ad3d889005e532fc5bef04d",
+        "cc8d255a7f2f38fd50388fd1f65ea7910835c5c1e73da46fba01ea50d5dd76fb",
+    ),
+    (RIPEMD160(), "37f332f68db77bd9d7edd4969571ad671cf9dd3b", "132072df690933835eb8b6ad0b77e7b6f14acad7"),
+    (
+        SHA3_224(),
+        "d15dadceaa4d5d7bb3b48f446421d542e08ad8887305e28d58335795",
+        "b770eb6ac3ac52bd2f9e8dc186d6b604e7c3b7ffc8bd9220b0078ced",
+    ),
+    (
+        SHA3_256(),
+        "69070dda01975c8c120c3aada1b282394e7f032fa9cf32f4cb2259a0897dfc04",
+        "cc80b0b13ba89613d93f02ee7ccbe72ee26c6edfe577f22e63a1380221caedbc",
+    ),
+    (
+        SHA3_384(),
+        "7063465e08a93bce31cd89d2e3ca8f602498696e253592ed26f07bf7e703cf328581e1471a7ba7ab119b1a9ebdf8be41",
+        "e414797403c7d01ab64b41e90df4165d59b7f147e4292ba2da336acba242fd651949eb1cfff7e9012e134b40981842e1",
+    ),
+    (
+        SHA3_512(),
+        "01dedd5de4ef14642445ba5f5b97c15e47b9ad931326e4b0727cd94cefc44fff23f07bf543139939b49128caf436dc1bdee54fcb24023a08d9403f9b4bf0d450",
+        "28e361fe8c56e617caa56c28c7c36e5c13be552b77081be82b642f08bb7ef085b9a81910fe98269386b9aacfd2349076c9506126e198f6f6ad44c12017ca77b1",
+    ),
+    (Blake2b_160(), "3c523ed102ab45a37d54f5610d5a983162fde84f", "a3d365b5fba5d36fbb19c03b7fde496058969c5a"),
+    (
+        Blake2b_224(),
+        "477c3985751dd4d1b8c93827ea5310b33bb02a26463a050dffd3e857",
+        "a4a1b6851be66891a3deff406c4d7556879ebf952407450755f90eb6",
+    ),
+    (
+        Blake2b_256(),
+        "01718cec35cd3d796dd00020e0bfecb473ad23457d063b75eff29c0ffa2e58a9",
+        "036c13096926b3dfccfe3f233bd1b2f583b818b8b15c01be65af69238e900b2c",
+    ),
+    (
+        Blake2b_384(),
+        "b7c81b228b6bd912930e8f0b5387989691c1cee1e65aade4da3b86a3c9f678fc8018f6ed9e2906720c8d2a3aeda9c03d",
+        "927a1f297873cbe887a93b2183c4e2eba53966ba92c6db8b87029a1d8c673471d09740676cced79c5016838973f630c3",
+    ),
+    (
+        Blake2b_512(),
+        "a8add4bdddfd93e4877d2746e62817b116364a1fa7bc148d95090bc7333b3673f82401cf7aa2e4cb1ecd90296e3f14cb5413f8ed77be73045b13914cdcd6a918",
+        "af438eea5d8cdb209336a7e85bf58090dc21b49d823f89a7d064c119f127bd361af9c7d109edda0f0e91bdce078d1d86b8e6f25727c98f6d3bb6f50acb2dd376",
+    ),
+    (Blake2s_160(), "5a604fec9713c369e84b0ed68daed7d7504ef240", "759bef6d041bcbd861b8b51baaece6c8fffd0acf"),
+    (
+        Blake2s_224(),
+        "e4e5cb6c7cae41982b397bf7b7d2d9d1949823ae78435326e8db4912",
+        "e220025fd46a9a635c3f7f60bb96a84c01019ac0817f5901e7eeaa2c",
+    ),
+    (
+        Blake2s_256(),
+        "606beeec743ccbeff6cbcdf5d5302aa855c256c29b88c8ed331ea1a6bf3c8812",
+        "94662583a600a12dff357c0a6f1b514a710ef0f587a38e8d2e4d7f67e9c81667",
+    ),
+    (
+        SHAKE128(256),
+        "f4202e3c5852f9182a0430fd8144f0a74b95e7417ecae17db0f8cfeed0e3e66e",
+        "22fd225fb8f2c8d0d2097e1f8d38b6a9e619d39664dad3795f0336fda544d305",
+    ),
+    (
+        SHAKE256(256),
+        "2f671343d9b2e1604dc9dcf0753e5fe15c7c64a0d283cbbf722d411a0e36f6ca",
+        "fffcaac0606c0edb7bc0d15f033accb68538159016e5ae8470bf9ebea89fa6c9",
+    ),
+    (Blake2b(160), "3c523ed102ab45a37d54f5610d5a983162fde84f", "a3d365b5fba5d36fbb19c03b7fde496058969c5a"),
+    (
+        Blake2b(224),
+        "477c3985751dd4d1b8c93827ea5310b33bb02a26463a050dffd3e857",
+        "a4a1b6851be66891a3deff406c4d7556879ebf952407450755f90eb6",
+    ),
+    (
+        Blake2b(256),
+        "01718cec35cd3d796dd00020e0bfecb473ad23457d063b75eff29c0ffa2e58a9",
+        "036c13096926b3dfccfe3f233bd1b2f583b818b8b15c01be65af69238e900b2c",
+    ),
+    (
+        Blake2b(384),
+        "b7c81b228b6bd912930e8f0b5387989691c1cee1e65aade4da3b86a3c9f678fc8018f6ed9e2906720c8d2a3aeda9c03d",
+        "927a1f297873cbe887a93b2183c4e2eba53966ba92c6db8b87029a1d8c673471d09740676cced79c5016838973f630c3",
+    ),
+    (
+        Blake2b(512),
+        "a8add4bdddfd93e4877d2746e62817b116364a1fa7bc148d95090bc7333b3673f82401cf7aa2e4cb1ecd90296e3f14cb5413f8ed77be73045b13914cdcd6a918",
+        "af438eea5d8cdb209336a7e85bf58090dc21b49d823f89a7d064c119f127bd361af9c7d109edda0f0e91bdce078d1d86b8e6f25727c98f6d3bb6f50acb2dd376",
+    ),
+    (Blake2s(160), "5a604fec9713c369e84b0ed68daed7d7504ef240", "759bef6d041bcbd861b8b51baaece6c8fffd0acf"),
+    (
+        Blake2s(224),
+        "e4e5cb6c7cae41982b397bf7b7d2d9d1949823ae78435326e8db4912",
+        "e220025fd46a9a635c3f7f60bb96a84c01019ac0817f5901e7eeaa2c",
+    ),
+    (
+        Blake2s(256),
+        "606beeec743ccbeff6cbcdf5d5302aa855c256c29b88c8ed331ea1a6bf3c8812",
+        "94662583a600a12dff357c0a6f1b514a710ef0f587a38e8d2e4d7f67e9c81667",
+    ),
+]
+
+
+@pytest.mark.parametrize("alg, of_dog, of_cog", hashes)
+def test_hashes(alg: T.Any, of_dog: str, of_cog: str) -> None:
+    assert show(hashWith(alg, dog)) == of_dog
+    assert str(hashlazy(alg, [cog[:7], cog[7:]])) == of_cog
+    assert hashDigestSize(alg) == len(of_dog) // 2
+    assert digestFromByteString(alg, bytes.fromhex(of_dog)) == Just(hashWith(alg, dog))
+    assert digestFromByteString(alg, b"") == nothing
+
+
+def test_contexts() -> None:
+    # (adding to a context leaves it as it was)
+    the = hashUpdate(hashInitWith(SHA256()), b"The ")
+    one = hashFinalize(hashUpdates(the, [b"quick brown fox ", b"jumps over the lazy dog"]))
+    two = hashFinalize(hashUpdate(the, cog[4:]))
+    assert (one, two) == (hashWith(SHA256(), dog), hashWith(SHA256(), cog))
+    assert hashFinalize(the) == hashWith(SHA256(), b"The ")
+    assert hashWith(SHA256(), one) == hashWith(SHA256(), convert(one))
+    assert hashWith(Blake2b(256), dog) != hashWith(Blake2s(256), dog)
+    assert (hashBlockSize(SHA256()), hashBlockSize(SHA512()), hashBlockSize(SHA3_256())) == (64, 128, 136)
+    assert "multiple of 8" in str(raised(() => hashWith(SHAKE128(7), dog)))
+
+
+macs: T.List[T.Any] = [
+    (MD5(), "74e6f7298a9c2d168935f58c001bad88", "80070713463e7749b90c2dc24911e275"),
+    (SHA1(), "fbdb1d1b18aa6c08324b7d64b71fb76370690e1d", "de7c9b85b8b78aa6bc8a7a36f70a90701c9db4d9"),
+    (
+        SHA256(),
+        "b613679a0814d9ec772f95d778c35fc5ff1697c493715653c6c712144292c5ad",
+        "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8",
+    ),
+]
+
+
+@pytest.mark.parametrize("alg, of_empty, of_dog", macs)
+def test_hmac(alg: T.Any, of_empty: str, of_dog: str) -> None:
+    assert show(hmac(alg, b"", b"").hmacGetDigest) == of_empty
+    code = hmac(alg, b"key", dog)
+    assert convert(code).hex() == of_dog
+    assert code == HMAC.hmacLazy(alg, b"key", [dog[:3], dog[3:]]) != hmac(alg, b"key", cog)
+    assert hash(code) == hash(hmac(alg, b"key", dog))
+
+
+def test_hmac_against_python() -> None:
+    import hmac as python_hmac
+
+    keys = [bytes(range(n)) for n in (1, 63, 64, 65, 128, 129, 200)]
+    assert all(convert(hmac(SHA256(), k, dog)) == python_hmac.new(k, dog, "sha256").digest() for k in keys)
+    assert all(convert(hmac(SHA3_512(), k, dog)) == python_hmac.new(k, dog, "sha3_512").digest() for k in keys)
+
+
+pbkdf2: T.List[T.Any] = [
+    (SHA1(), b"password", b"salt", 2, "ea6c014dc72d6f8ccd1ed92ace1d41f0d8de8957"),
+    (SHA1(), b"password", b"salt", 4096, "4b007901b765489abead49d926f721d065a429c1"),
+    (
+        SHA1(),
+        b"passwordPASSWORDpassword",
+        b"saltSALTsaltSALTsaltSALTsaltSALTsalt",
+        4096,
+        "3d2eec4fe41c849b80c8d83662c0e44a8b291a964cf2f07038",
+    ),
+    (SHA1(), b"pass\x00word", b"sa\x00lt", 4096, "56fa6aa75548099dcc37d7f03425e0c3"),
+    (SHA256(), b"password", b"salt", 2, "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43"),
+    (
+        SHA256(),
+        b"passwordPASSWORDpassword",
+        b"saltSALTsaltSALTsaltSALTsaltSALTsalt",
+        4096,
+        "348c89dbcbd32b2f32d814b8116e84cf2b17347ebc1800181c4e2a1fb8dd53e1c635518c7dac47e9",
+    ),
+    (SHA512(), b"password", b"salt", 1, "867f70cf1ade02cff3752599a3a53dc4af34c7a669815ae5d513554e1c8cf252"),
+    (SHA512(), b"password", b"salt", 2, "e1d9c16aa681708a45f5c7c4e215ceb66e011a2e9f0040713f18aefdb866d53c"),
+    (SHA512(), b"password", b"salt", 4096, "d197b1b33db0143e018b12f3d1d1479e6cdebdcc97c5c0f87f6902e072f457b5"),
+    (
+        SHA512(),
+        b"passwordPASSWORDpassword",
+        b"saltSALTsaltSALTsaltSALTsaltSALTsalt",
+        1,
+        "6e23f27638084b0f7ea1734e0d9841f55dd29ea60a834466f3396bac801fac1eeb63802f03a0b4acd7603e3699c8b74437be83ff01ad7f55dac1ef60f4d56480c35ee68fd52c6936",
+    ),
+]
+
+
+@pytest.mark.parametrize("alg, password, salt, iterations, expected", pbkdf2)
+def test_pbkdf2(alg: T.Any, password: bytes, salt: bytes, iterations: int, expected: str) -> None:
+    params = PBKDF2.Parameters(iterations, len(expected) // 2)
+    assert PBKDF2.generate(PBKDF2.prfHMAC(alg), params, password, salt).hex() == expected
+    if iterations < 10:
+        # (a PRF that generate doesn't know, so that it can't use hashlib's)
+        prf = key => PBKDF2.prfHMAC(alg)(key)
+        assert PBKDF2.generate(prf, params, password, salt).hex() == expected
+
+
+def test_pbkdf2_fast() -> None:
+    params = PBKDF2.Parameters(2, 5)
+    assert PBKDF2.fastPBKDF2_SHA1(params, b"password", b"salt").hex() == "ea6c014dc7"
+    assert PBKDF2.fastPBKDF2_SHA256(params, b"password", b"salt").hex() == "ae4d0c95af"
+    assert PBKDF2.fastPBKDF2_SHA512(params, b"password", b"salt").hex() == "e1d9c16aa6"
+    assert PBKDF2.generate(PBKDF2.prfHMAC(Blake2b_256()), PBKDF2.Parameters(3, 0), b"p", b"s") == b""
+
+
+scrypts: T.List[T.Any] = [
+    (
+        Scrypt.Parameters(16, 1, 1, 64),
+        b"",
+        b"",
+        "77d6576238657b203b19ca42c18a0497f16b4844e3074ae8dfdffa3fede21442fcd0069ded0948f8326a753a0fc81f17e8d3e0fb2e0d3628cf35e20c38d18906",
+    ),
+    (
+        Scrypt.Parameters(1024, 8, 16, 64),
+        b"password",
+        b"NaCl",
+        "fdbabe1c9d3472007856e7190d01e9fe7c6ad7cbc8237830e77376634b3731622eaf30d92e22a3886ff109279d9830dac727afb94a83ee6d8360cbdfa2cc0640",
+    ),
+    (
+        Scrypt.Parameters(16384, 8, 1, 64),
+        b"pleaseletmein",
+        b"SodiumChloride",
+        "7023bdcb3afd7348461c06cd81fd38ebfda8fbba904f8e3ea9b543f6545da1f2d5432955613f0fcf62d49705242a9af9e61e85dc0d651e40dfcf017b45575887",
+    ),
+]
+
+
+@pytest.mark.parametrize("params, password, salt, expected", scrypts)
+def test_scrypt(params: Scrypt.Parameters, password: bytes, salt: bytes, expected: str) -> None:
+    assert Scrypt.generate(params, password, salt).hex() == expected
+
+
+def test_scrypt_memory() -> None:
+    # (64 MiB, which is more than hashlib lets it have by default)
+    assert len(Scrypt.generate(Scrypt.Parameters(2**16, 8, 1, 32), b"password", b"salt")) == 32
+
+
+# (from RFC 5869)
+def test_hkdf() -> None:
+    prk = HKDF.extract(SHA256(), bytes(range(13)), b"\x0b" * 22)
+    okm = "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"
+    info = bytes(range(0xf0, 0xfa))
+    assert HKDF.expand(prk, info, 42).hex() == okm
+    assert HKDF.expand(prk, info, 5).hex() == okm[:10]
+    assert HKDF.expand(prk, info, 0) == b""
+    long = HKDF.extract(SHA256(), bytes(range(0x60, 0xb0)), bytes(range(80)))
+    assert HKDF.expand(long, bytes(range(0xb0, 0x100)), 82).hex().startswith("b11e398dc80327a1c8e7f78c596a4934")
+    assert len(HKDF.expand(long, b"", 255 * 32)) == 255 * 32
+    assert "can't make" in str(raised(() => HKDF.expand(long, b"", 255 * 32 + 1)))
+    assert HKDF.toPRK(SHA256(), convert(prk)) == Just(prk)
+    assert HKDF.toPRK(SHA256(), b"short") == nothing
+    assert "scrubbed" in repr(prk)
+
+
+def test_hotp() -> None:
+    key = b"12345678901234567890"
+    codes = [755224, 287082, 359152, 969429, 338314, 254676, 287922, 162583, 399871, 520489]
+    assert [hotp(SHA1(), OTP6(), key, i) for i in range(10)] == codes
+    again = (window, start, passwords) => resynchronize(SHA1(), OTP6(), window, key, start, passwords)
+    assert again(0, 3, (codes[3], [])) == Just(4)
+    assert again(5, 0, (codes[4], codes[5:7])) == Just(7)
+    assert again(3, 0, (codes[4], [])) == nothing
+    assert again(5, 0, (codes[4], [codes[6]])) == nothing
+
+
+def eight(alg: T.Any) -> TOTPParams = fromRight(defaultTOTPParams, mkTOTPParams(alg, 0, 30, OTP8(), TwoSteps()))
+
+
+# (from RFC 6238, whose keys are the digits over and over, as long as the hash is)
+def test_totp() -> None:
+    key = b"1234567890" * 7
+    times = [59, 1111111109, 1111111111, 1234567890, 2000000000, 20000000000]
+    assert [totp(eight(SHA1()), key[:20], t) for t in times] == [
+        94287082, 7081804, 14050471, 89005924, 69279037, 65353130
+    ]
+    assert [totp(eight(SHA256()), key[:32], t) for t in times] == [
+        46119246, 68084774, 67062674, 91819424, 90698825, 77737706
+    ]
+    assert [totp(eight(SHA512()), key[:64], t) for t in times] == [
+        90693936, 25091201, 99943326, 93441116, 38618901, 47863826
+    ]
+    code = totp(defaultTOTPParams, key, 1000)
+    # (1000 is 10 seconds into its step)
+    shifts = [-71, -70, 0, 79, 80]
+    assert [totpVerify(defaultTOTPParams, key, 1000 + t, code) for t in shifts] == [False, True, True, True, False]
+    steps = [mkTOTPParams(SHA1(), 0, x, OTP6(), TwoSteps()) for x in (0, 301)]
+    assert steps == [
+        Left("Time step must be greater than zero"),
+        Left("Time step cannot be greater than 300 seconds"),
+    ]
+
+
+def test_random_bytes() -> None:
+    one, two = unIO(getRandomBytes(16)), unIO(getRandomBytes(16))
+    assert len(one) == len(two) == 16 and one != two
+
+
+# Data.ByteArray:
+
+
+def test_byte_arrays() -> None:
+    assert BA.unpack(BA.pack([1, 2])) == [1, 2]
+    assert BA.cons(1, b"\2") == BA.snoc(b"\1", 2) == BA.concat([b"\1", bytearray(b"\2")]) == b"\1\2"
+    assert (BA.uncons(b"ab"), BA.uncons(b"")) == (Just((97, b"b")), nothing)
+    assert (BA.take(1, b"abc"), BA.drop(1, b"abc"), BA.splitAt(-1, b"ab")) == (b"a", b"bc", (b"", b"ab"))
+    assert BA.span((.<98), b"abab") == (b"a", b"bab")
+    assert BA.xor(b"\x0f\xff", b"\x01\x01\x01") == b"\x0e\xfe"
+    assert BA.reverse(b"abc") == b"cba"
+    assert (BA.replicate(2, 1), BA.zero(2), BA.null(BA.empty)) == (b"\1\1", b"\0\0", True)
+    assert BA.any((.==97), b"ab") and not BA.all((.==97), b"ab")
+    assert constEq(hashWith(MD5(), dog), convert(hashWith(MD5(), dog))) and not constEq(b"a", b"ab")
+    assert BA.eq(memoryview(b"a"), b"a") and BA.length(hashWith(MD5(), dog)) == 16
+    assert raised(() => BA.index(b"a", -1)) `isinstance` IndexError
+
+
+def test_scrubbed_bytes() -> None:
+    secret = ScrubbedBytes(b"secret")
+    assert (show(secret), str(secret), repr(secret)) == ("<scrubbed-bytes>",) * 3
+    assert secret == ScrubbedBytes(b"secret") and secret == b"secret" and secret != b"other"
+    assert type(convert(secret)) is bytes and convert(secret) == b"secret"
+    assert hash(secret) == hash(b"secret")
+    assert convert(secret <> b"!") == b"secret!" and show(secret <> b"!") == "<scrubbed-bytes>"
+
+
+def test_encoding() -> None:
+    text = b"Is 3 > 2?"
+    bases = [Base16(), Base32(), Base64(), Base64URLUnpadded(), Base64OpenBSD()]
+    assert [convertToBase(base, text) for base in bases] == [
+        b"49732033203e20323f",
+        b"JFZSAMZAHYQDEPY=",
+        b"SXMgMyA+IDI/",
+        b"SXMgMyA-IDI_",
+        b"QVKeKw.8GBG9",
+    ]
+    rand = random.Random(1)
+    inputs = [bytes(rand.randrange(256) for _ in range(n)) for n in range(20)]
+    assert all(convertFromBase(base, convertToBase(base, b)) == Right(b) for base in bases for b in inputs)
+
+
+def test_encoding_errors() -> None:
+    assert convertFromBase(Base64(), b"!!!") == Left("base64: input: invalid length")
+    assert convertFromBase(Base64(), b"ab!=") == Left("base64: input: invalid encoding at offset: 2")
+    assert convertFromBase(Base64(), b"a=bc") == Left("base64: input: invalid encoding at offset: 1")
+    assert convertFromBase(Base16(), b"abc") == Left("base16: input: invalid length")
+    assert convertFromBase(Base16(), b"0g") == Left("base16: input: invalid encoding at offset: 1")
+    assert convertFromBase(Base32(), b"mzxw6===") == Left("base32: input: invalid encoding at offset: 0")
+    assert convertFromBase(Base32(), b"MZXW6===") == Right(b"foo")
+    assert all(convertFromBase(Base32(), b"A" * (8 - n) + b"=" * n) `isinstance` Left for n in (2, 5, 7, 8))
+    assert convertFromBase(Base64URLUnpadded(), b"a") == Left("base64URL unpadded: input: invalid length")
+    assert convertFromBase(Base64OpenBSD(), b"a+") == Left("base64 unpadded: input: invalid encoding at offset: 1")

@@ -1,0 +1,175 @@
+"""
+Crypto.Hash (the crypton package): cryptographic hashes.
+
+    show(hashWith(SHA256(), b"hello"))  # "2cf24dba5fb0a30e26e83b2ac5b9e29e..."
+    convert(hashWith(SHA256(), b"hello"))  # its bytes, with Data.ByteArray
+
+Haskell tells which algorithm is meant from the type of the result, so where
+there's no other way to tell, the functions here take it first. (These are
+too fast to hash passwords with: Crypto.KDF.Scrypt is for those.)
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Crypto.Hash.Algorithms import (
+    Blake2b,
+    Blake2b_160,
+    Blake2b_224,
+    Blake2b_256,
+    Blake2b_384,
+    Blake2b_512,
+    Blake2s,
+    Blake2s_160,
+    Blake2s_224,
+    Blake2s_256,
+    HashAlgorithm,
+    MD5,
+    RIPEMD160,
+    SHA1,
+    SHA224,
+    SHA256,
+    SHA384,
+    SHA3_224,
+    SHA3_256,
+    SHA3_384,
+    SHA3_512,
+    SHA512,
+    SHA512t_224,
+    SHA512t_256,
+    SHAKE128,
+    SHAKE256,
+    _digest_of,
+    _new,
+    hashBlockSize,
+    hashDigestSize,
+)  # NOQA (re-exported)
+from prelude.Data.ByteArray import ByteArrayAccess, convert
+
+
+data Digest(algorithm: HashAlgorithm, digest: bytes):
+    """
+    data Digest a
+    -- shown in hexadecimal; Data.ByteArray's functions work on its bytes
+    """
+
+    def __bytes__(self) -> bytes = self.digest
+
+    def __show__(self) -> str = self.digest.hex()
+
+    def __str__(self) -> str = self.digest.hex()
+
+
+data Context(algorithm: HashAlgorithm, state: T.Any):
+    """
+    data Context a
+    -- a hash of the bytes so far, which doesn't change: adding more makes a new one
+    """
+
+    def __repr__(self) -> str = f"<Context {self.algorithm}>"
+
+
+def hashWith(alg: HashAlgorithm, b: ByteArrayAccess) -> Digest =
+    """
+    hashWith :: (ByteArrayAccess ba, HashAlgorithm alg) => alg -> ba -> Digest alg
+    """
+    hashFinalize(hashUpdate(hashInitWith(alg), b))
+
+
+#: hash :: (ByteArrayAccess ba, HashAlgorithm a) => ba -> Digest a
+#: (the same as hashWith here)
+\hash = hashWith
+
+
+def hashlazy(alg: HashAlgorithm, chunks: ByteArrayAccess$[]) -> Digest =
+    """
+    hashlazy :: HashAlgorithm a => Lazy.ByteString -> Digest a
+    -- the hash of some chunks of bytes, such as those of a file, one at a time
+    """
+    hashFinalize(hashUpdates(hashInitWith(alg), chunks))
+
+
+def hashInitWith(alg: HashAlgorithm) -> Context =
+    """
+    hashInitWith :: HashAlgorithm alg => alg -> Context alg
+    """
+    Context(alg, _new(alg))
+
+
+#: hashInit :: HashAlgorithm a => Context a
+#: (the same as hashInitWith here)
+hashInit = hashInitWith
+
+
+def hashUpdate(ctx: Context, b: ByteArrayAccess) -> Context =
+    """
+    hashUpdate :: (ByteArrayAccess ba, HashAlgorithm a) => Context a -> ba -> Context a
+    """
+    hashUpdates(ctx, [b])
+
+
+def hashUpdates(ctx: Context, bs: ByteArrayAccess$[]) -> Context:
+    """
+    hashUpdates :: (HashAlgorithm a, ByteArrayAccess ba) => Context a -> [ba] -> Context a
+    """
+    state = ctx.state.copy()
+    consume(map(convert ..> state.update, bs))
+    return Context(ctx.algorithm, state)
+
+
+def hashFinalize(ctx: Context) -> Digest =
+    """
+    hashFinalize :: HashAlgorithm a => Context a -> Digest a
+    """
+    Digest(ctx.algorithm, _digest_of(ctx.algorithm, ctx.state))
+
+
+def digestFromByteString(alg: HashAlgorithm, b: ByteArrayAccess) -> Maybe[Digest] =
+    """
+    digestFromByteString :: (HashAlgorithm a, ByteArrayAccess ba) => ba -> Maybe (Digest a)
+    -- if it's as long as a digest of alg is
+    """
+    Just(Digest(alg, convert(b))) if len(convert(b)) == hashDigestSize(alg) else nothing
+
+
+__all__ = [
+    "Blake2b",
+    "Blake2b_160",
+    "Blake2b_224",
+    "Blake2b_256",
+    "Blake2b_384",
+    "Blake2b_512",
+    "Blake2s",
+    "Blake2s_160",
+    "Blake2s_224",
+    "Blake2s_256",
+    "HashAlgorithm",
+    "MD5",
+    "RIPEMD160",
+    "SHA1",
+    "SHA224",
+    "SHA256",
+    "SHA384",
+    "SHA3_224",
+    "SHA3_256",
+    "SHA3_384",
+    "SHA3_512",
+    "SHA512",
+    "SHA512t_224",
+    "SHA512t_256",
+    "SHAKE128",
+    "SHAKE256",
+    "hashBlockSize",
+    "hashDigestSize",
+    "Digest",
+    "Context",
+    "hashWith",
+    "hash",
+    "hashlazy",
+    "hashInitWith",
+    "hashInit",
+    "hashUpdate",
+    "hashUpdates",
+    "hashFinalize",
+    "digestFromByteString",
+]

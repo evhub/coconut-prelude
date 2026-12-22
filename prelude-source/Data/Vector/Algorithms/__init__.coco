@@ -1,0 +1,55 @@
+"""
+Data.Vector.Algorithms (the vector-algorithms package): removing duplicates
+from vectors. The modules under it sort and search mutable vectors in place:
+
+    import prelude.Data.Vector as V
+    import prelude.Data.Vector.Algorithms.Intro as Intro
+
+    V.modify(Intro.sort, V.fromList([3, 1, 2]))  # (1, 2, 3)
+"""
+
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.Control.Monad.ST import runST
+from prelude.Data.Vector.Algorithms.Common import Comparison, _natural, sortUniqBy
+from prelude.Data.Vector.Algorithms.Search import binarySearchLBy
+from prelude.Data.Vector.Mutable import MVector, _elems, clone, freeze, thaw
+
+
+def nub[A](v: A$[]) -> T.Tuple[A, ...] =
+    """
+    nub :: (Vector v e, Ord e) => v e -> v e
+    -- the first of each element, in the order that they're in
+    """
+    nubBy(_natural, v)
+
+
+def nubBy[A](cmp: Comparison[A], v: A$[]) -> T.Tuple[A, ...] =
+    """
+    nubBy :: Vector v e => Comparison e -> v e -> v e
+    """
+    runST(thaw(v).__bind__(mv => nubByMut(sortUniqBy, cmp, mv)).__bind__(freeze))
+
+
+def nubByMut[A](
+    alg: (Comparison[A], MVector[A]) -> IO[MVector[A]], cmp: Comparison[A], mv: MVector[A]
+) -> IO[MVector[A]] =
+    """
+    nubByMut :: (PrimMonad m, MVector v e) => (Comparison e -> v (PrimState m) e -> m (v (PrimState m) e)) -> Comparison e -> v (PrimState m) e -> m (v (PrimState m) e)
+    -- with alg to sort and remove duplicates from a copy
+    """
+    clone(mv).__bind__(alg$(cmp)).__bind__(uniques => IO(() => _firsts(cmp, uniques, _elems(mv))))
+
+
+def _firsts(cmp: Comparison[T.Any], uniques: MVector[T.Any], xs: T.List[T.Any]) -> MVector[T.Any]:
+    """A vector of the first of xs at each index of uniques."""
+    firsts = {unIO(binarySearchLBy(cmp, uniques, x)): i for i, x in reversed(list(enumerate(xs)))}
+    return MVector([xs[i] for i in sorted(firsts.values())])
+
+
+__all__ = [
+    "nub",
+    "nubBy",
+    "nubByMut",
+]

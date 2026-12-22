@@ -1,0 +1,145 @@
+"""
+Crypto.Hash.Algorithms (the crypton package): the algorithms that Crypto.Hash's
+functions can use, which are those of Python's hashlib.
+
+MD5 and SHA1 are broken, and only here for what still needs them.
+"""
+
+import typing as T
+import hashlib
+
+
+union HashAlgorithm:
+    """
+    class HashAlgorithm a
+    -- Blake2b, Blake2s, SHAKE128, and SHAKE256 are given how many bits their
+    --  digests have, which is a part of the type in Haskell
+    """
+    data MD5()
+    data RIPEMD160()
+    data SHA1()
+    data SHA224()
+    data SHA256()
+    data SHA384()
+    data SHA512()
+    data SHA512t_224()
+    data SHA512t_256()
+    data SHA3_224()
+    data SHA3_256()
+    data SHA3_384()
+    data SHA3_512()
+    data SHAKE128(bitlen: int)
+    data SHAKE256(bitlen: int)
+    data Blake2b(bitlen: int)
+    data Blake2s(bitlen: int)
+    data Blake2b_160()
+    data Blake2b_224()
+    data Blake2b_256()
+    data Blake2b_384()
+    data Blake2b_512()
+    data Blake2s_160()
+    data Blake2s_224()
+    data Blake2s_256()
+
+
+#: hashlib's names for the algorithms that aren't given a number of bits
+_names: T.Dict[T.Any, str] = {
+    MD5: "md5",
+    RIPEMD160: "ripemd160",
+    SHA1: "sha1",
+    SHA224: "sha224",
+    SHA256: "sha256",
+    SHA384: "sha384",
+    SHA512: "sha512",
+    SHA512t_224: "sha512_224",
+    SHA512t_256: "sha512_256",
+    SHA3_224: "sha3_224",
+    SHA3_256: "sha3_256",
+    SHA3_384: "sha3_384",
+    SHA3_512: "sha3_512",
+}
+
+_blake2: T.Dict[T.Any, HashAlgorithm] = {
+    Blake2b_160: Blake2b(160),
+    Blake2b_224: Blake2b(224),
+    Blake2b_256: Blake2b(256),
+    Blake2b_384: Blake2b(384),
+    Blake2b_512: Blake2b(512),
+    Blake2s_160: Blake2s(160),
+    Blake2s_224: Blake2s(224),
+    Blake2s_256: Blake2s(256),
+}
+
+
+case def _byte_length:
+    type(bits: int) -> int
+    case(bits if bits > 0 and bits % 8 == 0) = bits // 8
+    case(bits):
+        raise ValueError(f"a digest has to have a multiple of 8 bits, not {bits}")
+
+
+case def _new:
+    """The hashlib object that an algorithm starts with."""
+    type(alg: HashAlgorithm) -> T.Any
+    case(SHAKE128(_)) = hashlib.shake_128()
+    case(SHAKE256(_)) = hashlib.shake_256()
+    case(Blake2b(bits)) = hashlib.blake2b(digest_size=_byte_length(bits))
+    case(Blake2s(bits)) = hashlib.blake2s(digest_size=_byte_length(bits))
+    case(alg if type(alg) in _blake2) = _new(_blake2[type(alg)])
+    case(alg) = hashlib.new(_names[type(alg)], usedforsecurity=False)
+
+
+case def _digest_of:
+    """The digest from a hashlib object of an algorithm."""
+    type(alg: HashAlgorithm, state: T.Any) -> bytes
+    case(SHAKE128(bits), state) = state.digest(_byte_length(bits))
+    case(SHAKE256(bits), state) = state.digest(_byte_length(bits))
+    case(_, state) = state.digest()
+
+
+def hashBlockSize(alg: HashAlgorithm) -> int =
+    """
+    hashBlockSize :: HashAlgorithm a => a -> Int
+    -- in bytes
+    """
+    _new(alg).block_size
+
+
+def hashDigestSize(alg: HashAlgorithm) -> int =
+    """
+    hashDigestSize :: HashAlgorithm a => a -> Int
+    -- in bytes
+    """
+    len(_digest_of(alg, _new(alg)))
+
+
+__all__ = [
+    "HashAlgorithm",
+    "hashBlockSize",
+    "hashDigestSize",
+    "MD5",
+    "RIPEMD160",
+    "SHA1",
+    "SHA224",
+    "SHA256",
+    "SHA384",
+    "SHA512",
+    "SHA512t_224",
+    "SHA512t_256",
+    "SHA3_224",
+    "SHA3_256",
+    "SHA3_384",
+    "SHA3_512",
+    "SHAKE128",
+    "SHAKE256",
+    "Blake2b",
+    "Blake2s",
+    "Blake2b_160",
+    "Blake2b_224",
+    "Blake2b_256",
+    "Blake2b_384",
+    "Blake2b_512",
+    "Blake2s_160",
+    "Blake2s_224",
+    "Blake2s_256",
+]

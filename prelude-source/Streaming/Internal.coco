@@ -1,0 +1,658 @@
+"""
+Streaming.Internal (from the streaming package): Stream, and the functions
+that work whatever its steps are.
+
+A stream is a tree of nodes that hold the rest of it as further streams, put
+off with Delay, so that nothing is done until it's needed, and expose finds
+its first step, by a loop that keeps what comes after on a stack of its own.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    Monadic, \fmap, \lift, asTypeOf, bind, onwards, join, liftA2, liftIO, mappend, mempty, pure,
+)
+from prelude.base.types import Either, Just, Left, Right, nothing
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Monad.Morph import hoist
+from prelude.Control.Monad.Reader.Class import local as _local
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Sum import InL, InR, Sum
+
+
+union Stream[F, R] from Monadic[R]:
+    """
+    data Stream f m r = Step !(f (Stream f m r)) | Effect (m (Stream f m r)) | Return r
+    -- steps, each an f of the rest of the stream, with actions in between, and
+    --  a result at the end. A stream of ints is a Stream[Of[int, T.Any], R].
+    --  (The type here doesn't say which monad the actions are in.)
+    """
+    data Step(layer: F)
+    data Effect(action: T.Any)
+    data Return(result: R)
+    data Delay(thunk: () -> T.Any)
+    data _After(stream: T.Any, conts: T.Any)
+    with:
+        """What every kind of stream can do."""
+
+        @staticmethod
+        def __pure__(x: T.Any) -> Stream[T.Any, T.Any] = Return(x)
+
+        def __fmap__[S](self, func: R -> S) -> Stream[F, S] = _After(self, x => Return(func(x)))
+
+        def __bind__[S](self, func: R -> Stream[F, S]) -> Stream[F, S] = _After(self, func)
+
+        @staticmethod
+        def __lift__(m: T.Any) -> Stream[T.Any, T.Any] = Effect(\fmap(Return, m))
+
+        @staticmethod
+        def __liftIO__(io: T.Any) -> Stream[T.Any, T.Any] = Effect(\fmap(Return, liftIO(io)))
+
+        @staticmethod
+        def __fail__(msg: str) -> Stream[T.Any, T.Any] =
+            from prelude.base.classes import fail
+            Effect(fail(msg))
+
+        @staticmethod
+        def __empty__() -> Stream[T.Any, T.Any] = never
+
+        def __alt__(self, other: T.Any) -> Stream[T.Any, T.Any] = zipsWith_(liftA2, self, other)
+
+        @staticmethod
+        def __mempty__() -> Stream[T.Any, T.Any] = Return(mempty)
+
+        def __mappend__(self, other: T.Any) -> Stream[T.Any, T.Any] = liftA2(mappend, self, other)
+
+        def __hoist__(self, nat: T.Any -> T.Any) -> Stream[F, R] = through(
+            hoist$(nat), Step, self, m => Effect(nat(\fmap(hoist$(nat), m)))
+        )
+
+        def __embed__(self, func: T.Any -> T.Any) -> Stream[F, R] = _embed(func, self)
+
+        def __local__(self, func: T.Any -> T.Any) -> Stream[F, R] = hoist(_local$(func), self)
+
+        def __repr__(self) -> str = "<Stream>"
+
+
+type _Any = Stream[T.Any, T.Any]
+
+
+def asStream(m: T.Any) -> _Any:
+    """A stream, resolving placeholders like pure(x) and lift(m)."""
+    stream = m `asTypeOf` _done
+    if not stream `isinstance` (Step, Effect, Return, Delay, _After):
+        raise TypeError(f"expected a Stream, but got {stream!r} (use lift to run an action in a stream)")
+    return stream
+
+
+_done: _Any = Return(())
+
+
+def expose(stream: T.Any, conts: T.Any = ()) -> Step[T.Any, T.Any] | Effect[T.Any, T.Any] | Return[T.Any, T.Any]:
+    """
+    The first step, action, or result of a stream. conts are what comes after
+    it, as a stack: () or (cont, conts), where a cont can be a stack itself.
+    """
+    match asStream(stream):
+        case Delay(thunk):
+            return expose(thunk(), conts)
+        case _After(before, after):
+            return expose(before, (after, conts))
+        case Return(result) as done:
+            return _continue(done, result, conts)
+        case Step(layer) as step:
+            return step if conts == () else Step(\fmap(_After$(?, conts), layer))
+        case Effect(action) as effect_:
+            return effect_ if conts == () else Effect(\fmap(_After$(?, conts), action))
+
+
+case def _continue:
+    """A stream that begins when another is done."""
+    type(done: Return[T.Any, T.Any], result: T.Any, conts: T.Any) -> Step[T.Any, T.Any] | Effect[
+        T.Any, T.Any
+    ] | Return[T.Any, T.Any]
+    case(done, _, ()) = done
+    case(done, result, ((cont, ()) `isinstance` tuple, rest)) = _continue(done, result, (cont, rest))
+    case(done, result, ((cont, more) `isinstance` tuple, rest)) = _continue(done, result, (cont, (more, rest)))
+    case(_, result, (cont, rest)) = expose(cont(result), rest)
+
+
+case def _changed:
+    type(
+        rec: T.Any -> _Any, on_step: T.Any -> _Any, on_effect: T.Any -> _Any, stream: _Any
+    ) -> _Any
+    case(rec, on_step, _, Step(layer)) = on_step(\fmap(rec, layer))
+    case(_, _, on_effect, Effect(action)) = on_effect(action)
+    case(_, _, _, stream) = stream
+
+
+def through(
+    rec: T.Any -> T.Any, on_step: T.Any -> T.Any, stream: T.Any, on_effect: (T.Any -> T.Any)? = None
+) -> _Any =
+    """
+    A stream made from the first part of another, and rec (usually the
+    function that's calling this) of the rest: on_step gets a step whose rest
+    has already been through rec, and on_effect an action whose rest hasn't.
+    """
+    Delay(() => _changed(rec, on_step, on_effect ?? (m => Effect(\fmap(rec, m))), expose(stream)))
+
+
+# Constructing streams:
+
+
+def effect(m: T.Any) -> _Any =
+    """
+    effect :: (Monad m, Functor f) => m (Stream f m r) -> Stream f m r
+    -- a stream that an action results in
+    """
+    Effect(m)
+
+
+def wrap(layer: T.Any) -> _Any =
+    """
+    wrap :: (Monad m, Functor f) => f (Stream f m r) -> Stream f m r
+    -- a step, given with the stream that comes after it
+    """
+    Step(layer)
+
+
+def yields(layer: T.Any) -> _Any =
+    """
+    yields :: (Monad m, Functor f) => f r -> Stream f m r
+    -- one step
+    """
+    Step(\fmap(Return, layer))
+
+
+def \unfold(func: T.Any -> T.Any, seed: T.Any) -> _Any =
+    """
+    unfold :: (Monad m, Functor f) => (s -> m (Either r (f s))) -> s -> Stream f m r
+    """
+    Delay(() => Effect(\fmap(_unfolded$(func), func(seed))))
+
+
+case def _unfolded:
+    type(func: T.Any -> T.Any, result: Either[T.Any, T.Any]) -> _Any
+    case(_, Left(r)) = Return(r)
+    case(func, Right(layer)) = Step(\fmap(\unfold$(func), layer))
+
+
+def repeats(layer: T.Any) -> _Any =
+    """
+    repeats :: (Monad m, Functor f) => f () -> Stream f m r
+    -- the same step forever
+    """
+    Delay(() => Step(\fmap(_ => repeats(layer), layer)))
+
+
+def repeatsM(m: T.Any) -> _Any =
+    """
+    repeatsM :: (Monad m, Functor f) => m (f ()) -> Stream f m r
+    -- the steps that an action results in, running it again and again
+    """
+    Delay(() => Effect(\fmap(layer => Step(\fmap(_ => repeatsM(m), layer)), m)))
+
+
+def replicates(n: int, layer: T.Any) -> _Any =
+    """
+    replicates :: (Monad m, Functor f) => Int -> f () -> Stream f m ()
+    """
+    takes(n, repeats(layer))
+
+
+def cycles(stream: T.Any) -> _Any =
+    """
+    cycles :: (Monad m, Functor f) => Stream f m () -> Stream f m r
+    -- a stream, again and again
+    """
+    asStream(stream) `bind` (_ => cycles(stream))
+
+
+#: never :: (Monad m, Applicative f) => Stream f m r
+#: -- empty steps, forever
+never: _Any = Delay(() => Step(pure(never)))
+
+
+def delays(seconds: float) -> _Any =
+    """
+    delays :: (MonadIO m, Applicative f) => Double -> Stream f m r
+    -- empty steps, a while apart
+    """
+    Delay(() => Effect(\fmap(_ => Step(pure(delays(seconds))), liftIO(threadDelay(int(seconds * 10**6))))))
+
+
+def untilJust(m: T.Any) -> _Any =
+    """
+    untilJust :: (Monad m, Applicative f) => m (Maybe r) -> Stream f m r
+    -- runs an action until it results in a Just, with an empty step after
+    --  each time that it doesn't
+    """
+    Delay(() => Effect(\fmap(found => Return(found.x) if found `isinstance` Just else Step(pure(untilJust(m))), m)))
+
+
+def streamBuild(phi: (T.Any, T.Any, T.Any) -> _Any) -> _Any =
+    """
+    streamBuild :: (forall b. (r -> b) -> (m b -> b) -> (f b -> b) -> b) -> Stream f m r
+    -- phi is given Return, Effect, and Step
+    """
+    phi(Return, Effect, Step)
+
+
+# Eliminating them:
+
+
+def inspect(stream: T.Any) -> T.Any:
+    """
+    inspect :: Monad m => Stream f m r -> m (Either r (f (Stream f m r)))
+    -- runs a stream until its first step, or its result
+    """
+    match expose(stream):
+        case Return(r):
+            return pure(Left(r))
+        case Step(layer):
+            return pure(Right(layer))
+        case Effect(m):
+            return onwards(m, inspect)
+
+
+def destroy(
+    stream: T.Any, construct: T.Any -> T.Any, the_effect: T.Any -> T.Any, done: T.Any -> T.Any
+) -> T.Any:
+    """
+    destroy :: (Functor f, Monad m) => Stream f m r -> (f b -> b) -> (m b -> b) -> (r -> b) -> b
+    -- replaces a stream's constructors
+    """
+    rec = destroy$(?, construct, the_effect, done)
+    match expose(stream):
+        case Return(r):
+            return done(r)
+        case Step(layer):
+            return construct(\fmap(rec, layer))
+        case Effect(m):
+            return the_effect(\fmap(rec, m))
+
+
+def streamFold(done: T.Any -> T.Any, the_effect: T.Any -> T.Any, construct: T.Any -> T.Any, stream: T.Any) -> T.Any =
+    """
+    streamFold :: (Functor f, Monad m) => (r -> b) -> (m b -> b) -> (f b -> b) -> Stream f m r -> b
+    """
+    destroy(stream, construct, the_effect, done)
+
+
+def iterT(func: T.Any -> T.Any, stream: T.Any) -> T.Any:
+    """
+    iterT :: (Functor f, Monad m) => (f (m a) -> m a) -> Stream f m a -> m a
+    """
+    match expose(stream):
+        case Return(r):
+            return pure(r)
+        case Step(layer):
+            return func(\fmap(iterT$(func), layer))
+        case Effect(m):
+            return onwards(m, iterT$(func))
+
+
+def iterTM(func: T.Any -> T.Any, stream: T.Any) -> T.Any:
+    """
+    iterTM :: (Functor f, Monad m, MonadTrans t, Monad (t m)) => (f (t m a) -> t m a) -> Stream f m a -> t m a
+    """
+    match expose(stream):
+        case Return(r):
+            return pure(r)
+        case Step(layer):
+            return func(\fmap(iterTM$(func), layer))
+        case Effect(m):
+            return onwards(\lift(m), iterTM$(func))
+
+
+def run(stream: T.Any) -> T.Any:
+    """
+    run :: Monad m => Stream m m r -> m r
+    -- runs a stream whose steps are actions too
+    """
+    match expose(stream):
+        case Return(r):
+            return pure(r)
+        case Step(m):
+            return onwards(m, run)
+        case Effect(m):
+            return onwards(m, run)
+
+
+def mapsM_(func: T.Any -> T.Any, stream: T.Any) -> T.Any =
+    """
+    mapsM_ :: (Functor f, Monad m) => (forall x. f x -> m x) -> Stream f m r -> m r
+    -- runs an action for each step
+    """
+    run(maps(func, stream))
+
+
+def concats(stream: T.Any) -> _Any =
+    """
+    concats :: (Monad m, Functor f) => Stream (Stream f m) m r -> Stream f m r
+    -- joins a stream of streams
+    """
+    Delay(() => _concats(expose(stream)))
+
+
+case def _concats:
+    type(stream: _Any) -> _Any
+    case(Step(inner)) = asStream(inner) `bind` concats
+    case(Effect(m)) = Effect(\fmap(concats, m))
+    case(done) = done
+
+
+def intercalates(sep: T.Any, stream: T.Any) -> T.Any:
+    """
+    intercalates :: (Monad m, Monad (t m), MonadTrans t) => t m x -> Stream (t m) m r -> t m r
+    -- concats, with a stream (or an action of another transformer) between
+    --  each and the next
+    """
+    match expose(stream):
+        case Return(r):
+            return pure(r)
+        case Step(inner):
+            return inner `bind` _intercalate_rest$(sep)
+        case Effect(m):
+            return \lift(m) `bind` intercalates$(sep)
+
+
+def _intercalate_rest(sep: T.Any, stream: T.Any) -> T.Any:
+    match expose(stream):
+        case Return(r):
+            return pure(r)
+        case Step(inner):
+            return (sep `bind` (_ => inner)) `bind` _intercalate_rest$(sep)
+        case Effect(m):
+            return \lift(m) `bind` _intercalate_rest$(sep)
+
+
+# Transforming them:
+
+
+def maps(phi: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    maps :: (Monad m, Functor f) => (forall x. f x -> g x) -> Stream f m r -> Stream g m r
+    -- changes each step
+    """
+    through(maps$(phi), phi ..> Step, stream)
+
+
+def mapsM(phi: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    mapsM :: (Monad m, Functor f) => (forall x. f x -> m (g x)) -> Stream f m r -> Stream g m r
+    -- changes each step with an action
+    """
+    through(mapsM$(phi), layer => Effect(\fmap(Step, phi(layer))), stream)
+
+
+#: mapped :: (Monad m, Functor f) => (forall x. f x -> m (g x)) -> Stream f m r -> Stream g m r
+mapped = mapsM
+
+# (these only differ from the ones above in which functor they need to be able to map over)
+mapsPost = maps
+mapsMPost = mapsM
+mappedPost = mapsM
+hoistUnexposed = hoist
+
+
+def _embed(func: T.Any -> T.Any, stream: T.Any) -> _Any =
+    through(_embed$(func), Step, stream, m => func(m) `bind` _embed$(func))
+
+
+def decompose(stream: T.Any) -> _Any =
+    """
+    decompose :: (Monad m, Functor f) => Stream (Compose m f) m r -> Stream f m r
+    """
+    mapsM(.getCompose, stream)
+
+
+def distribute(stream: T.Any) -> T.Any:
+    """
+    distribute :: (Monad m, Functor f, MonadTrans t, MFunctor t, Monad (t (Stream f m))) => Stream f (t m) r -> t (Stream f m) r
+    -- moves the stream inside of the transformer that its actions are in
+    """
+    match expose(stream):
+        case Return(r):
+            return \lift(Return(r))
+        case Step(layer):
+            return join(\lift(Step(\fmap(distribute ..> Return, layer))))
+        case Effect(m):
+            return hoist(\lift, m) `bind` distribute
+
+
+# Splitting them:
+
+
+def splitsAt(n: int, stream: T.Any) -> _Any =
+    """
+    splitsAt :: (Monad m, Functor f) => Int -> Stream f m r -> Stream f m (Stream f m r)
+    -- the first n steps, resulting in the rest
+    """
+    Return(asStream(stream)) if n <= 0 else Delay(() => _splits_at(n, expose(stream)))
+
+
+case def _splits_at:
+    type(n: int, stream: _Any) -> _Any
+    case(n, Step(layer)) = Step(\fmap(splitsAt$(n - 1), layer))
+    case(n, Effect(m)) = Effect(\fmap(splitsAt$(n), m))
+    case(_, done) = Return(done)
+
+
+def takes(n: int, stream: T.Any) -> _Any =
+    """
+    takes :: (Monad m, Functor f) => Int -> Stream f m r -> Stream f m ()
+    """
+    \fmap(const(()), splitsAt(n, stream))
+
+
+def chunksOf(n: int, stream: T.Any) -> _Any =
+    """
+    chunksOf :: (Monad m, Functor f) => Int -> Stream f m r -> Stream (Stream f m) m r
+    -- a stream of streams, each of n steps
+    """
+    Delay(() => _chunks_of(n, expose(stream)))
+
+
+case def _chunks_of:
+    type(n: int, stream: _Any) -> _Any
+    case(n, Step(layer)) = Step(\fmap(chunksOf$(n), Step(\fmap(splitsAt$(n - 1), layer))))
+    case(n, Effect(m)) = Effect(\fmap(chunksOf$(n), m))
+    case(_, done) = done
+
+
+def cutoff(n: int, stream: T.Any) -> _Any =
+    """
+    cutoff :: (Monad m, Functor f) => Int -> Stream f m r -> Stream f m (Maybe r)
+    -- at most n steps, resulting in Nothing if there were more
+    """
+    Return(nothing) if n == 0 else Delay(() => _cutoff(n, expose(stream)))
+
+
+case def _cutoff:
+    type(n: int, stream: _Any) -> _Any
+    case(n, Step(layer)) = Step(\fmap(cutoff$(n - 1), layer))
+    case(n, Effect(m)) = Effect(\fmap(cutoff$(n), m))
+    case(_, done) = \fmap(Just, done)
+
+
+def groups(stream: T.Any) -> _Any =
+    """
+    groups :: (Monad m, Functor f, Functor g) => Stream (Sum f g) m r -> Stream (Sum (Stream f m) (Stream g m)) m r
+    -- puts consecutive steps of the same kind together
+    """
+    Delay(() => _groups(expose(stream)))
+
+
+case def _groups:
+    type(stream: _Any) -> _Any
+    case(Step(side `isinstance` (InL, InR)) as whole) = Step(type(side)(\fmap(groups, _only(type(side), whole))))
+    case(Effect(m)) = Effect(\fmap(groups, m))
+    case(done) = done
+
+
+def _only(side: type, stream: T.Any) -> _Any =
+    """The steps of a stream up to the first that's of the other kind, resulting in the rest."""
+    Delay(() => _of_side(side, expose(stream)))
+
+
+case def _of_side:
+    type(side: type, stream: _Any) -> _Any
+    case(side, Step(layer) if layer `isinstance` side) = Step(\fmap(_only$(side), layer.x))
+    case(side, Effect(m)) = Effect(\fmap(_only$(side), m))
+    case(_, rest) = Return(rest)
+
+
+# Zipping and unzipping them:
+
+
+def zipsWith_(phi: T.Any, first: T.Any, second: T.Any) -> _Any =
+    """
+    zipsWith' :: Monad m => (forall x y p. (x -> y -> p) -> f x -> g y -> h p) -> Stream f m r -> Stream g m r -> Stream h m r
+    -- phi combines two steps, given a function that combines what comes after them
+    """
+    Delay(() => _zips_first(phi, expose(first), second))
+
+
+case def _zips_first:
+    type(phi: T.Any, first: _Any, second: _Any) -> _Any
+    case(phi, Step(_) as first, second) = _zips_second(phi, first, expose(second))
+    case(phi, Effect(m), second) = Effect(\fmap(zipsWith_$(phi, ?, second), m))
+    case(_, done, _) = done
+
+
+case def _zips_second:
+    type(phi: T.Any, first: _Any, second: _Any) -> _Any
+    case(phi, Step(f), Step(g)) = Step(phi(zipsWith_$(phi), f, g))
+    case(phi, first, Effect(m)) = Effect(\fmap(zipsWith_$(phi, first), m))
+    case(_, _, done) = done
+
+
+def zipsWith(phi: (T.Any, T.Any) -> T.Any, first: T.Any, second: T.Any) -> _Any =
+    """
+    zipsWith :: (Monad m, Functor h) => (forall x y. f x -> g y -> h (x, y)) -> Stream f m r -> Stream g m r -> Stream h m r
+    """
+    zipsWith_((after, f, g) => \fmap(both => after(*both), phi(f, g)), first, second)
+
+
+def zips(first: T.Any, second: T.Any) -> _Any =
+    """
+    zips :: (Monad m, Functor f, Functor g) => Stream f m r -> Stream g m r -> Stream (Compose f g) m r
+    """
+    zipsWith_((after, f, g) => Compose(\fmap(x => \fmap(after$(x), g), f)), first, second)
+
+
+def interleaves(first: T.Any, second: T.Any) -> _Any =
+    """
+    interleaves :: (Monad m, Applicative h) => Stream h m r -> Stream h m r -> Stream h m r
+    -- combines the steps with liftA2, which is what alt does
+    """
+    zipsWith_(liftA2, first, second)
+
+
+case def switch:
+    """
+    switch :: Sum f g r -> Sum g f r
+    """
+    type(side: Sum) -> Sum
+    case(InL(x)) = InR(x)
+    case(InR(x)) = InL(x)
+
+
+# (a stream over another stream gives the outer one's steps as steps, and
+# the inner one's as actions, which is what lift makes them)
+def _split_layers(on_step: T.Any -> _Any, stream: T.Any) -> _Any = through(
+    _split_layers$(on_step), on_step, stream, m => Effect(\fmap(_split_layers$(on_step), Effect(\fmap(Return, m))))
+)
+
+
+def separate(stream: T.Any) -> _Any =
+    """
+    separate :: (Monad m, Functor f, Functor g) => Stream (Sum f g) m r -> Stream f (Stream g m) r
+    -- one kind of step over a stream of the other, like partitionEithers
+    """
+    _split_layers(side => Step(side.x) if side `isinstance` InL else Effect(yields(side.x)), stream)
+
+
+def unseparate(stream: T.Any) -> _Any =
+    """
+    unseparate :: (Monad m, Functor f, Functor g) => Stream f (Stream g) m r -> Stream (Sum f g) m r
+    """
+    through(unseparate, InL ..> Step, stream, inner => maps(InR, inner) `bind` unseparate)
+
+
+def unzips(stream: T.Any) -> _Any =
+    """
+    unzips :: (Monad m, Functor f, Functor g) => Stream (Compose f g) m r -> Stream f (Stream g m) r
+    """
+    _split_layers(both => Step(\fmap(yields ..> Effect, both.getCompose)), stream)
+
+
+def expand(ext: (T.Any -> T.Any, T.Any) -> T.Any, stream: T.Any) -> _Any =
+    """
+    expand :: (Monad m, Functor f) => (forall a b. (g a -> b) -> f a -> h b) -> Stream f m r -> Stream g (Stream h m) r
+    -- divides each step between an outer and an inner stream: Streaming.Prelude's
+    --  copy is expand((p, f) => Of(f.elem, p(Of(f.elem, f.rest))))
+    """
+    _split_layers(layer => Effect(Step(ext(Step ..> Return, layer))), stream)
+
+
+expandPost = expand
+
+
+__all__ = [
+    "Stream",
+    "asStream",
+    "expose",
+    "through",
+    "onwards",
+    "effect",
+    "wrap",
+    "yields",
+    "unfold",
+    "repeats",
+    "repeatsM",
+    "replicates",
+    "cycles",
+    "never",
+    "delays",
+    "untilJust",
+    "streamBuild",
+    "inspect",
+    "destroy",
+    "streamFold",
+    "iterT",
+    "iterTM",
+    "run",
+    "mapsM_",
+    "concats",
+    "intercalates",
+    "maps",
+    "mapsM",
+    "mapped",
+    "mapsPost",
+    "mapsMPost",
+    "mappedPost",
+    "hoistUnexposed",
+    "decompose",
+    "distribute",
+    "splitsAt",
+    "takes",
+    "chunksOf",
+    "cutoff",
+    "groups",
+    "zipsWith_",
+    "zipsWith",
+    "zips",
+    "interleaves",
+    "switch",
+    "separate",
+    "unseparate",
+    "unzips",
+    "expand",
+    "expandPost",
+    "Step",
+    "Effect",
+    "Return",
+    "Delay",
+]

@@ -1,0 +1,183 @@
+"""
+StmContainers.Multimap (the stm-containers package): mutable maps for STM from
+keys to sets of values. A Multimap is a StmContainers.Map of nonempty
+StmContainers.Sets. This module is meant to be imported qualified.
+"""
+
+import typing as T
+
+import prelude.Focus as _F
+import prelude.StmContainers.Map as _Map
+import prelude.StmContainers.Set as _Set
+from prelude.base.classes import empty, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit, maybe
+from prelude.Control.Monad.STM import STM
+from prelude.DeferredFolds.UnfoldlM import UnfoldlM
+from prelude.Focus import Focus
+from prelude.ListT import ListT
+
+
+class Multimap[K, V]:
+    """
+    data Multimap key value
+    """
+    __slots__ = ("_map",)
+
+    def __init__(self, sets: _Map.Map[K, _Set.Set[V]]) -> None:
+        self._map = sets  # NOQA (initialization)
+
+    def __repr__(self) -> str = "<Multimap>"
+
+
+def new() -> STM[Multimap[T.Any, T.Any]] =
+    """
+    new :: STM (Multimap key value)
+    """
+    _Map.new().__fmap__(Multimap)
+
+
+def newIO() -> IO[Multimap[T.Any, T.Any]] =
+    """
+    newIO :: IO (Multimap key value)
+    """
+    _Map.newIO().__fmap__(Multimap)
+
+
+def null(m: Multimap[T.Any, T.Any]) -> STM[bool] =
+    """
+    null :: Multimap key value -> STM Bool
+    """
+    _Map.null(m._map)
+
+
+@do
+async def _absent(f: Focus[Unit, T.Any], value: T.Any) -> STM[(T.Any; _F.Change[T.Any])]:
+    result, change = await f.absent
+    if not change `isinstance` _F.Set:
+        return pure((result, _F.Leave()))
+    values = await _Set.new()
+    await _Set.insert(value, values)
+    return pure((result, _F.Set(values)))
+
+
+@do
+async def _present(f: Focus[Unit, T.Any], value: T.Any, values: _Set.Set[T.Any]) -> STM[(T.Any; _F.Change[T.Any])]:
+    result = await _Set.focus(f, value, values)
+    is_empty = await _Set.null(values)
+    return pure((result, _F.Remove() if is_empty else _F.Leave()))
+
+
+def focus[K, V, A](f: Focus[Unit, A], value: V, key: K, m: Multimap[K, V]) -> STM[A] =
+    """
+    focus :: (Hashable key, Hashable value) => Focus () STM result -> value -> key -> Multimap key value -> STM result
+    -- the focus is on (), since all there is to change is whether value is there
+    """
+    _Map.focus(Focus(_absent(f, value), _present$(f, value)), key, m._map)
+
+
+def lookup[K, V](value: V, key: K, m: Multimap[K, V]) -> STM[bool] =
+    """
+    lookup :: (Hashable key, Hashable value) => value -> key -> Multimap key value -> STM Bool
+    """
+    _Map.lookup(key, m._map).__bind__(maybe$(pure(False), _Set.lookup$(value)))
+
+
+def lookupByKey[K, V](key: K, m: Multimap[K, V]) -> STM[Maybe[_Set.Set[V]]] =
+    """
+    lookupByKey :: Hashable key => key -> Multimap key value -> STM (Maybe (Set value))
+    """
+    _Map.lookup(key, m._map)
+
+
+def insert[K, V](value: V, key: K, m: Multimap[K, V]) -> STM[Unit] =
+    """
+    insert :: (Hashable key, Hashable value) => value -> key -> Multimap key value -> STM ()
+    """
+    focus(_F.insert(()), value, key, m)
+
+
+def delete[K, V](value: V, key: K, m: Multimap[K, V]) -> STM[Unit] =
+    """
+    delete :: (Hashable key, Hashable value) => value -> key -> Multimap key value -> STM ()
+    """
+    focus(_F.delete, value, key, m)
+
+
+def deleteByKey[K](key: K, m: Multimap[K, T.Any]) -> STM[Unit] =
+    """
+    deleteByKey :: Hashable key => key -> Multimap key value -> STM ()
+    """
+    _Map.delete(key, m._map)
+
+
+def reset(m: Multimap[T.Any, T.Any]) -> STM[Unit] =
+    """
+    reset :: Multimap key value -> STM ()
+    -- removes everything
+    """
+    _Map.reset(m._map)
+
+
+def unfoldlM[K, V](m: Multimap[K, V]) -> UnfoldlM[STM, (K; V)] =
+    """
+    unfoldlM :: Multimap key value -> UnfoldlM STM (key, value)
+    """
+    _Map.unfoldlM(m._map).__bind__(found => _Set.unfoldlM(found[1]).__fmap__(value => (found[0], value)))
+
+
+def unfoldlMKeys[K](m: Multimap[K, T.Any]) -> UnfoldlM[STM, K] =
+    """
+    unfoldlMKeys :: Multimap key value -> UnfoldlM STM key
+    """
+    _Map.unfoldlM(m._map).__fmap__(.[0])
+
+
+def unfoldlMByKey[K, V](key: K, m: Multimap[K, V]) -> UnfoldlM[STM, V] =
+    """
+    unfoldlMByKey :: Hashable key => key -> Multimap key value -> UnfoldlM STM value
+    """
+    UnfoldlM((step, acc) => lookupByKey(key, m).__bind__(maybe$(pure(acc), s => _Set.unfoldlM(s).run(step, acc))))
+
+
+def listT[K, V](m: Multimap[K, V]) -> ListT[STM, (K; V)] =
+    """
+    listT :: Multimap key value -> ListT STM (key, value)
+    """
+    _Map.listT(m._map).__bind__(found => _Set.listT(found[1]).__fmap__(value => (found[0], value)))
+
+
+def listTKeys[K](m: Multimap[K, T.Any]) -> ListT[STM, K] =
+    """
+    listTKeys :: Multimap key value -> ListT STM key
+    """
+    _Map.listT(m._map).__fmap__(.[0])
+
+
+def listTByKey[K, V](key: K, m: Multimap[K, V]) -> ListT[STM, V] =
+    """
+    listTByKey :: Hashable key => key -> Multimap key value -> ListT STM value
+    """
+    ListT.__lift__(lookupByKey(key, m)).__bind__(maybe$(empty, _Set.listT))
+
+
+__all__ = [
+    "Multimap",
+    "new",
+    "newIO",
+    "null",
+    "focus",
+    "lookup",
+    "lookupByKey",
+    "insert",
+    "delete",
+    "deleteByKey",
+    "reset",
+    "unfoldlM",
+    "unfoldlMKeys",
+    "unfoldlMByKey",
+    "listT",
+    "listTKeys",
+    "listTByKey",
+]

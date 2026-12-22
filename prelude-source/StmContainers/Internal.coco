@@ -1,0 +1,179 @@
+"""
+StmContainers.Internal: the hash table that StmContainers' containers are.
+
+It's a tree with a TVar at each node, so that transactions that change
+different parts of it don't get in each other's way: one that's waiting
+because of what isn't in the table (with retry) is only woken up by changes
+near there. A node is None if there's nothing in it, a _Leaf of the elements
+whose keys have the same hash, or a _Branch on the next bits of the hash.
+
+The functions here take the log of the transaction that they're part of (see
+Control.Monad.STM), since going through STM at each level would take much
+longer. A table is given with the function that gets an element's key.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Control.Monad.STM import STM, TVar, _read
+from prelude.DeferredFolds.UnfoldlM import UnfoldlM, foldable
+from prelude.Focus import Change, Focus, Leave, Remove, Set
+from prelude.ListT import ListT, fromFoldable
+
+
+data _Leaf(hashed: int, elements: T.Tuple[T.Any, ...])
+data _Branch(children: T.Mapping[int, TVar[T.Any]])
+
+
+#: how many bits of the hash each level of the tree is for
+_bits = 4
+
+
+def hashOf(key: T.Any) -> int = hash(key) % 2**64
+
+
+def _child(hashed: int, depth: int) -> int = hashed >> depth * _bits & 2**_bits - 1
+
+
+def _find(root: TVar[T.Any], hashed: int, log: T.Any, depth: int = 0) -> (TVar[T.Any]; T.Any; int):
+    """The node that something with a hash would be at, or the branch that has none for it, and how deep that is."""
+    node = _read(root, log)
+    match node:
+        case _Branch(children) if _child(hashed, depth) in children:
+            return _find(children[_child(hashed, depth)], hashed, log, depth + 1)
+        case _:
+            return (root, node, depth)
+
+
+case def _elements_at:
+    type(node: T.Any, hashed: int) -> T.Tuple[T.Any, ...]
+    case(_Leaf(at, elements), hashed if at == hashed) = elements
+    case(_, _) = ()
+
+
+def find(key_of: T.Any -> T.Any, key: T.Any, root: TVar[T.Any], log: T.Any) -> Maybe[T.Any] =
+    """The element with a key."""
+    _with_key(key_of, key, _elements_at(_find(root, hashOf(key), log)[1], hashOf(key)))
+
+
+def _with_key(key_of: T.Any -> T.Any, key: T.Any, elements: T.Any$[]) -> Maybe[T.Any] =
+    next((Just(x) for x in elements if key_of(x) == key), nothing)
+
+
+case def _with_leaf:
+    """A node with a leaf added to it."""
+    type(node: T.Any, leaf: _Leaf, depth: int) -> T.Any
+    case(None, leaf, _) = leaf
+    case(_Leaf(hashed, _), leaf, _ if hashed == leaf.hashed) = leaf
+    case(_Leaf(hashed, elements), leaf, depth if _child(hashed, depth) == _child(leaf.hashed, depth)) =
+        _Branch({_child(hashed, depth): TVar(_with_leaf(_Leaf(hashed, elements), leaf, depth + 1))})
+    case(_Leaf(hashed, elements), leaf, depth) = _Branch({
+        _child(hashed, depth): TVar(_Leaf(hashed, elements)),
+        _child(leaf.hashed, depth): TVar(leaf),
+    })
+    case(_Branch(children), leaf, depth) = _Branch({**children, _child(leaf.hashed, depth): TVar(leaf)})
+
+
+def put(key_of: T.Any -> T.Any, x: T.Any, root: TVar[T.Any], log: T.Any) -> T.Any:
+    """The log after adding an element, in place of any that has its key."""
+    key = key_of(x)
+    hashed = hashOf(key)
+    tvar, node, depth = _find(root, hashed, log)
+    others = tuple(y for y in _elements_at(node, hashed) if key_of(y) != key)
+    return {**log, tvar: _with_leaf(node, _Leaf(hashed, (*others, x)), depth)}
+
+
+def remove(key_of: T.Any -> T.Any, key: T.Any, root: TVar[T.Any], log: T.Any) -> T.Any:
+    """The log after removing the element with a key."""
+    tvar, node, _ = _find(root, hashOf(key), log)
+    elements = _elements_at(node, hashOf(key))
+    others = tuple(y for y in elements if key_of(y) != key)
+    return log if len(others) == len(elements) else {**log, tvar: _Leaf(hashOf(key), others) if others else None}
+
+
+case def _elements:
+    type(read: TVar[T.Any] -> T.Any, node: T.Any) -> T.Any$[]
+    case(_, None) = ()
+    case(_, _Leaf(_, elements)) = elements
+    case(read, _Branch(children)) =
+        (x for i in sorted(children) for x in _elements(read, read(children[i])))
+
+
+def newTable() -> STM[TVar[T.Any]] = STM(log => (TVar(None), log))
+
+
+def newTableIO() -> IO[TVar[T.Any]] = IO(() => TVar(None))
+
+
+def nullTable(root: TVar[T.Any]) -> STM[bool] =
+    STM(log => (not any(True for _ in _elements(_read$(?, log), _read(root, log))), log))
+
+
+def allElements(root: TVar[T.Any]) -> STM[T.List[T.Any]] =
+    STM(log => (list(_elements(_read$(?, log), _read(root, log))), log))
+
+
+def sizeTable(root: TVar[T.Any]) -> STM[int] = allElements(root).__fmap__(len)
+
+
+def lookupTable(key_of: T.Any -> T.Any, key: T.Any, root: TVar[T.Any]) -> STM[Maybe[T.Any]] =
+    STM(log => (find(key_of, key, root, log), log))
+
+
+def insertTable(key_of: T.Any -> T.Any, x: T.Any, root: TVar[T.Any]) -> STM[T.Any] =
+    STM(log => ((), put(key_of, x, root, log)))
+
+
+def deleteTable(key_of: T.Any -> T.Any, key: T.Any, root: TVar[T.Any]) -> STM[T.Any] =
+    STM(log => ((), remove(key_of, key, root, log)))
+
+
+def resetTable(root: TVar[T.Any]) -> STM[T.Any] = STM(log => ((), {**log, root: None}))
+
+
+case def _changeTable:
+    type(key_of: T.Any -> T.Any, key: T.Any, root: TVar[T.Any], change: Change[T.Any]) -> STM[T.Any]
+    case(_, _, _, Leave()) = STM(log => ((), log))
+    case(key_of, key, root, Remove()) = deleteTable(key_of, key, root)
+    case(key_of, _, root, Set(x)) = insertTable(key_of, x, root)
+
+
+def focusTable(key_of: T.Any -> T.Any, focus: Focus[T.Any, T.Any], key: T.Any, root: TVar[T.Any]) -> STM[T.Any] =
+    """Runs a focus on the element with a key, and makes the change that it results in."""
+    lookupTable(key_of, key, root).__bind__(
+        found => focus.present(found.x) if found `isinstance` Just else focus.absent
+    ).__bind__(done => _changeTable(key_of, key, root, done[1]).__fmap__(const(done[0])))
+
+
+def unfoldTable(root: TVar[T.Any]) -> UnfoldlM[T.Any, T.Any] =
+    UnfoldlM((step, acc) => allElements(root).__bind__(xs => foldable(xs).run(step, acc)))
+
+
+def listTable(root: TVar[T.Any]) -> ListT[T.Any, T.Any] =
+    ListT.__lift__(allElements(root)).__bind__(fromFoldable)
+
+
+def listTableIO(root: TVar[T.Any]) -> ListT[T.Any, T.Any] =
+    ListT.__lift__(IO(() => list(_elements(._value, root._value)))).__bind__(fromFoldable)
+
+
+__all__ = [
+    "hashOf",
+    "find",
+    "put",
+    "remove",
+    "newTable",
+    "newTableIO",
+    "nullTable",
+    "allElements",
+    "sizeTable",
+    "lookupTable",
+    "insertTable",
+    "deleteTable",
+    "resetTable",
+    "focusTable",
+    "unfoldTable",
+    "listTable",
+    "listTableIO",
+]

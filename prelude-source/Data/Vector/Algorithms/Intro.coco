@@ -1,0 +1,36 @@
+"""
+Data.Vector.Algorithms.Intro (the vector-algorithms package): sorting mutable
+vectors in place, with what is introsort in Haskell; see Data.Vector.Algorithms.Common.
+
+    xs |> V.modify$(Intro.sort)
+"""
+
+from prelude.Data.Vector.Algorithms.Common import (
+    Comparison,
+    partialSort,
+    partialSortBy,
+    partialSortByBounds,
+    select,
+    selectBy,
+    selectByBounds,
+    sort,
+    sortBy,
+    sortByBounds,
+    sortUniq,
+    sortUniqBy,
+)  # NOQA (re-exported)
+
+__all__ = [
+    "Comparison",
+    "partialSort",
+    "partialSortBy",
+    "partialSortByBounds",
+    "select",
+    "selectBy",
+    "selectByBounds",
+    "sort",
+    "sortBy",
+    "sortByBounds",
+    "sortUniq",
+    "sortUniqBy",
+]

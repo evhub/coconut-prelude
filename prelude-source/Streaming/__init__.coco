@@ -1,0 +1,146 @@
+"""
+Streaming (the streaming package): sequences of steps with actions in
+between, which can be split, joined, and grouped without collecting them.
+
+A Stream[Of[A, T.Any], R] yields As, and then results in an R; it's what
+Streaming.Prelude is about, which is meant to be imported qualified:
+
+    import prelude.Streaming.Prelude as S
+
+    S.each(range(10)) |> S.filter$(even) |> S.map$(.*2) |> S.sum_  # 40
+
+    # the sum of each three
+    S.each(range(10)) |> chunksOf$(3) |> mapped$(S.sum) |> S.print
+
+In general, a stream's steps can be any functor, and in particular another
+stream: chunksOf(100, stream) is a stream of streams, which nothing has to
+hold in memory. The functions here are those that work for any of them.
+"""
+
+from prelude.base.classes import \lift, join, liftA2, liftIO  # NOQA (re-exported)
+from prelude.Control.Monad.Morph import embed, hoist  # NOQA (re-exported)
+from prelude.Control.Applicative import liftA3  # NOQA (re-exported)
+from prelude.Control.Monad import liftM, void  # NOQA (re-exported)
+from prelude.Data.Bifunctor import bimap, first, second  # NOQA (re-exported)
+from prelude.Data.Functor.Compose import Compose  # NOQA (re-exported)
+from prelude.Data.Functor.Identity import Identity, runIdentity  # NOQA (re-exported)
+from prelude.Data.Functor.Of import Of  # NOQA (re-exported)
+from prelude.Data.Functor.Sum import InL, InR, Sum  # NOQA (re-exported)
+from prelude.Streaming.Internal import (
+    Stream,
+    chunksOf,
+    concats,
+    cutoff,
+    cycles,
+    decompose,
+    delays,
+    destroy,
+    distribute,
+    effect,
+    expand,
+    expandPost,
+    groups,
+    hoistUnexposed,
+    inspect,
+    interleaves,
+    intercalates,
+    iterT,
+    iterTM,
+    mapped,
+    mappedPost,
+    maps,
+    mapsM,
+    mapsMPost,
+    mapsM_,
+    mapsPost,
+    never,
+    repeats,
+    repeatsM,
+    replicates,
+    run,
+    separate,
+    splitsAt,
+    streamBuild,
+    streamFold,
+    takes,
+    \unfold,
+    unseparate,
+    untilJust,
+    unzips,
+    wrap,
+    yields,
+    zips,
+    zipsWith,
+    zipsWith_,
+)  # NOQA (re-exported)
+from prelude.Streaming.Prelude import lazily, strictly  # NOQA (re-exported)
+
+
+__all__ = [
+    "join",
+    "liftA2",
+    "embed",
+    "runIdentity",
+    "liftA3",
+    "liftM",
+    "void",
+    "bimap",
+    "first",
+    "second",
+    "Stream",
+    "chunksOf",
+    "concats",
+    "cutoff",
+    "cycles",
+    "decompose",
+    "delays",
+    "destroy",
+    "distribute",
+    "effect",
+    "expand",
+    "expandPost",
+    "groups",
+    "hoistUnexposed",
+    "inspect",
+    "interleaves",
+    "intercalates",
+    "iterT",
+    "iterTM",
+    "mapped",
+    "mappedPost",
+    "maps",
+    "mapsM",
+    "mapsMPost",
+    "mapsM_",
+    "mapsPost",
+    "never",
+    "repeats",
+    "repeatsM",
+    "replicates",
+    "run",
+    "separate",
+    "splitsAt",
+    "streamBuild",
+    "streamFold",
+    "takes",
+    "unfold",
+    "unseparate",
+    "untilJust",
+    "unzips",
+    "wrap",
+    "yields",
+    "zips",
+    "zipsWith",
+    "zipsWith_",
+    "Of",
+    "lazily",
+    "strictly",
+    "hoist",
+    "lift",
+    "liftIO",
+    "Compose",
+    "Sum",
+    "InL",
+    "InR",
+    "Identity",
+]

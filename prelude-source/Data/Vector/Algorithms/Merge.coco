@@ -1,0 +1,22 @@
+"""
+Data.Vector.Algorithms.Merge (the vector-algorithms package): sorting mutable
+vectors in place, with a merge sort; see Data.Vector.Algorithms.Common.
+
+    xs |> V.modify$(Merge.sort)
+"""
+
+from prelude.Data.Vector.Algorithms.Common import (
+    Comparison,
+    sort,
+    sortBy,
+    sortUniq,
+    sortUniqBy,
+)  # NOQA (re-exported)
+
+__all__ = [
+    "Comparison",
+    "sort",
+    "sortBy",
+    "sortUniq",
+    "sortUniqBy",
+]

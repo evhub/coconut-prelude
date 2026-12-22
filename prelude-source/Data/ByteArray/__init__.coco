@@ -1,0 +1,255 @@
+"""
+Data.ByteArray (the memory package): functions of anything that's made of
+bytes, such as Crypto.Hash's digests: bytes, bytearrays, ScrubbedBytes, and
+whatever has a __bytes__ method. This module is meant to be imported qualified.
+
+    convert(hashWith(SHA256(), b"hello"))  # the 32 bytes of the digest
+    constEq(password, attempt)
+"""
+
+import typing as T
+import builtins as _builtins
+import hmac as _hmac
+
+from prelude.base.types import Just, Maybe, nothing
+
+type ByteArrayAccess = bytes | bytearray | memoryview | T.SupportsBytes
+
+
+class ScrubbedBytes(bytes):
+    """
+    data ScrubbedBytes
+    -- bytes that aren't shown, and that take as long to compare whatever they
+    --  are, for secrets. (Haskell's are also erased once they're not used
+    --  anymore, which Python has no way to make sure of.)
+    """
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` bytes and _hmac.compare_digest(bytes(self), bytes(T.cast(bytes, other)))
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(bytes(self))
+
+    def __repr__(self) -> str = "<scrubbed-bytes>"
+
+    def __str__(self) -> str = "<scrubbed-bytes>"
+
+    def __show__(self) -> str = "<scrubbed-bytes>"
+
+    def __bytes__(self) -> bytes = b"".join([memoryview(self)])
+
+    def __mappend__(self, other: ByteArrayAccess) -> ScrubbedBytes = ScrubbedBytes(append(self, other))
+
+
+Bytes = bytes
+
+
+def convert(b: ByteArrayAccess) -> bytes =
+    """
+    convert :: (ByteArrayAccess bin, ByteArray bout) => bin -> bout
+    -- as bytes; ScrubbedBytes(b) is for the other way around
+    """
+    b if type(b) is bytes else _builtins.bytes(b)
+
+
+def pack(xs: int$[]) -> bytes =
+    """
+    pack :: ByteArray a => [Word8] -> a
+    """
+    bytes(xs)
+
+
+def unpack(b: ByteArrayAccess) -> T.List[int] =
+    """
+    unpack :: ByteArrayAccess a => a -> [Word8]
+    """
+    list(convert(b))
+
+
+def length(b: ByteArrayAccess) -> int =
+    """
+    length :: ByteArrayAccess ba => ba -> Int
+    """
+    len(convert(b))
+
+
+def null(b: ByteArrayAccess) -> bool =
+    """
+    null :: ByteArrayAccess a => a -> Bool
+    """
+    length(b) == 0
+
+
+#: empty :: ByteArray a => a
+empty: bytes = b""
+
+
+def singleton(x: int) -> bytes =
+    """
+    singleton :: ByteArray a => Word8 -> a
+    """
+    pack([x])
+
+
+def cons(x: int, b: ByteArrayAccess) -> bytes =
+    """
+    cons :: ByteArray a => Word8 -> a -> a
+    """
+    singleton(x) + convert(b)
+
+
+def snoc(b: ByteArrayAccess, x: int) -> bytes =
+    """
+    snoc :: ByteArray a => a -> Word8 -> a
+    """
+    convert(b) + singleton(x)
+
+
+def uncons(b: ByteArrayAccess) -> Maybe[(int; bytes)] =
+    """
+    uncons :: ByteArray a => a -> Maybe (Word8, a)
+    """
+    nothing if null(b) else Just((index(b, 0), drop(1, b)))
+
+
+def append(b: ByteArrayAccess, c: ByteArrayAccess) -> bytes =
+    """
+    append :: ByteArray bs => bs -> bs -> bs
+    """
+    convert(b) + convert(c)
+
+
+def concat(bs: ByteArrayAccess$[]) -> bytes =
+    """
+    concat :: (ByteArrayAccess bin, ByteArray bout) => [bin] -> bout
+    """
+    b"".join(map(convert, bs))
+
+
+def replicate(n: int, x: int) -> bytes =
+    """
+    replicate :: ByteArray ba => Int -> Word8 -> ba
+    """
+    singleton(x) * n
+
+
+def zero(n: int) -> bytes =
+    """
+    zero :: ByteArray ba => Int -> ba
+    -- n zeros
+    """
+    bytes(n)
+
+
+def index(b: ByteArrayAccess, i: int) -> int:
+    """
+    index :: ByteArrayAccess a => a -> Int -> Word8
+    """
+    if i < 0:
+        raise IndexError("index: negative index")
+    return convert(b)[i]
+
+
+def take(n: int, b: ByteArrayAccess) -> bytes =
+    """
+    take :: ByteArray bs => Int -> bs -> bs
+    """
+    convert(b)[: max(n, 0)]
+
+
+def drop(n: int, b: ByteArrayAccess) -> bytes =
+    """
+    drop :: ByteArray bs => Int -> bs -> bs
+    """
+    convert(b)[max(n, 0) :]
+
+
+def splitAt(n: int, b: ByteArrayAccess) -> (bytes; bytes) =
+    """
+    splitAt :: ByteArray bs => Int -> bs -> (bs, bs)
+    """
+    (take(n, b), drop(n, b))
+
+
+def span(pred: int -> bool, b: ByteArrayAccess) -> (bytes; bytes) =
+    """
+    span :: ByteArray bs => (Word8 -> Bool) -> bs -> (bs, bs)
+    """
+    splitAt(len(list(takewhile(pred, convert(b)))), b)
+
+
+def reverse(b: ByteArrayAccess) -> bytes =
+    """
+    reverse :: ByteArray bs => bs -> bs
+    """
+    convert(b)[::-1]
+
+
+def xor(b: ByteArrayAccess, c: ByteArrayAccess) -> bytes =
+    """
+    xor :: (ByteArrayAccess a, ByteArrayAccess b, ByteArray c) => a -> b -> c
+    -- as long as the shorter one
+    """
+    pack(x ^ y for x, y in zip(convert(b), convert(c)))
+
+
+def eq(b: ByteArrayAccess, c: ByteArrayAccess) -> bool =
+    """
+    eq :: (ByteArrayAccess bs1, ByteArrayAccess bs2) => bs1 -> bs2 -> Bool
+    """
+    convert(b) == convert(c)
+
+
+def constEq(b: ByteArrayAccess, c: ByteArrayAccess) -> bool =
+    """
+    constEq :: (ByteArrayAccess bs1, ByteArrayAccess bs2) => bs1 -> bs2 -> Bool
+    -- in a time that doesn't tell how much of them is the same, for secrets
+    """
+    _hmac.compare_digest(convert(b), convert(c))
+
+
+def \any(pred: int -> bool, b: ByteArrayAccess) -> bool =
+    """
+    any :: ByteArrayAccess ba => (Word8 -> Bool) -> ba -> Bool
+    """
+    _builtins.any(map(pred, convert(b)))
+
+
+def \all(pred: int -> bool, b: ByteArrayAccess) -> bool =
+    """
+    all :: ByteArrayAccess ba => (Word8 -> Bool) -> ba -> Bool
+    """
+    _builtins.all(map(pred, convert(b)))
+
+
+__all__ = [
+    "ScrubbedBytes",
+    "Bytes",
+    "convert",
+    "pack",
+    "unpack",
+    "length",
+    "null",
+    "empty",
+    "singleton",
+    "cons",
+    "snoc",
+    "uncons",
+    "append",
+    "concat",
+    "replicate",
+    "zero",
+    "index",
+    "take",
+    "drop",
+    "splitAt",
+    "span",
+    "reverse",
+    "xor",
+    "eq",
+    "constEq",
+    "any",
+    "all",
+    "ByteArrayAccess",
+]

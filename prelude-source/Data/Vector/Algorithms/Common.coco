@@ -1,0 +1,147 @@
+"""
+Data.Vector.Algorithms.Common: what the modules of Data.Vector.Algorithms
+share: sorting, partial sorting, and selection of a range of a mutable vector.
+
+Haskell's vector-algorithms has a choice of sorting algorithms, which are
+written out in Haskell; Python's own sort (a stable merge sort) is faster than
+any that could be written here, so they're all that one.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import EQ, Ordering, Unit, \compare as _compare, error
+from prelude.Data.List import \sortBy as _sorted_by
+from prelude.Data.Vector.Mutable import MVector, _elems, \slice as _slice
+
+
+type Comparison[A] = (A, A) -> Ordering
+
+
+#: compare, for any type
+_natural: Comparison[T.Any] = _compare
+
+
+def _checked(name: str, mv: MVector[T.Any], bounds: (int; int)) -> (int; int) =
+    bounds if 0 <= bounds[0] <= bounds[1] <= len(mv) else error(
+        f"{name}: bounds {bounds} outside of a vector of length {len(mv)}"
+    )
+
+
+def _rearrange(name: str, func: T.List[T.Any] -> T.List[T.Any], mv: MVector[T.Any], bounds: (int; int)) -> None:
+    """Put func of a range of a vector in its place."""
+    low, high = _checked(name, mv, bounds)
+    start = mv._offset + low
+    end = mv._offset + high
+    mv._items[start:end] = func(mv._items[start:end])  # NOQA (an MVector is mutable by design)
+
+
+def _sort[A](cmp: Comparison[A], xs: T.List[A]) -> T.List[A] =
+    sorted(T.cast(T.List[T.Any], xs)) if cmp is _natural else list(_sorted_by(cmp, xs))
+
+
+def sort(mv: MVector[T.Any]) -> IO[Unit] =
+    """
+    sort :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> m ()
+    """
+    sortBy(_natural, mv)
+
+
+def sortBy[A](cmp: Comparison[A], mv: MVector[A]) -> IO[Unit] =
+    """
+    sortBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> m ()
+    """
+    sortByBounds(cmp, mv, 0, len(mv))
+
+
+def sortByBounds[A](cmp: Comparison[A], mv: MVector[A], low: int, high: int) -> IO[Unit] =
+    """
+    sortByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> m ()
+    -- sorts the elements from low up to high
+    """
+    IO(() => _rearrange("sortByBounds", _sort$(cmp), mv, (low, high)) ?? ())
+
+
+def sortUniq[A](mv: MVector[A]) -> IO[MVector[A]] =
+    """
+    sortUniq :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> m (v (PrimState m) e)
+    """
+    sortUniqBy(_natural, mv)
+
+
+def sortUniqBy[A](cmp: Comparison[A], mv: MVector[A]) -> IO[MVector[A]] =
+    """
+    sortUniqBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> m (v (PrimState m) e)
+    -- sorts, and results in the part of the vector with one of each element
+    """
+    sortBy(cmp, mv).__bind__(_ => uniqueMutableBy(cmp, mv))
+
+
+def _uniques[A](cmp: Comparison[A], xs: T.List[A]) -> T.List[A] =
+    xs[:1] + [y for x, y in zip(xs, xs[1:]) if cmp(x, y) != EQ()]
+
+
+def uniqueMutableBy[A](cmp: Comparison[A], mv: MVector[A]) -> IO[MVector[A]]:
+    """
+    uniqueMutableBy :: (PrimMonad m, MVector v a) => Comparison a -> v (PrimState m) a -> m (v (PrimState m) a)
+    -- moves the elements that aren't the same as the ones before them to the
+    --  front, and results in those
+    """
+
+    def run() -> MVector[A]:
+        uniques = _uniques(cmp, _elems(mv))
+        _rearrange("uniqueMutableBy", const(uniques), mv, (0, len(uniques)))
+        return _slice(0, len(uniques), mv)
+
+    return IO(run)
+
+
+def select(mv: MVector[T.Any], k: int) -> IO[Unit] =
+    """
+    select :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> Int -> m ()
+    -- moves the k least elements to the front, in no particular order
+    """
+    selectBy(_natural, mv, k)
+
+
+def selectBy[A](cmp: Comparison[A], mv: MVector[A], k: int) -> IO[Unit] =
+    """
+    selectBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> m ()
+    """
+    selectByBounds(cmp, mv, k, 0, len(mv))
+
+
+def selectByBounds[A](cmp: Comparison[A], mv: MVector[A], k: int, low: int, high: int) -> IO[Unit] =
+    """
+    selectByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
+    -- moves the k least elements from low up to high to low and on
+    """
+    sortByBounds(cmp, mv, low, high) if k > 0 else IO(() => ())
+
+
+#: partialSort :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> Int -> m ()
+#: (moves the k least elements to the front, sorted)
+partialSort = select
+
+#: partialSortBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> m ()
+partialSortBy = selectBy
+
+#: partialSortByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
+partialSortByBounds = selectByBounds
+
+
+__all__ = [
+    "sort",
+    "sortBy",
+    "sortByBounds",
+    "sortUniq",
+    "sortUniqBy",
+    "uniqueMutableBy",
+    "select",
+    "selectBy",
+    "selectByBounds",
+    "partialSort",
+    "partialSortBy",
+    "partialSortByBounds",
+    "Comparison",
+]

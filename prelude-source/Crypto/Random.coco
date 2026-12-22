@@ -1,0 +1,21 @@
+"""
+Crypto.Random (the crypton package): random bytes that nobody can guess, for
+keys and salts, from the operating system. (System.Random is for everything
+else.)
+"""
+
+import secrets
+
+from prelude.base.io import IO
+
+
+def getRandomBytes(n: int) -> IO[bytes] =
+    """
+    getRandomBytes :: (MonadRandom m, ByteArray byteArray) => Int -> m byteArray
+    """
+    IO(() => secrets.token_bytes(n))
+
+
+__all__ = [
+    "getRandomBytes",
+]

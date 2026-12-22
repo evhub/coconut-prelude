@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7c6ea61
+# __coconut_hash__ = 0xa0270b69
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../prelude-source/Data/Set/NonEmpty.coco by the Coconut compiler; edit that file rather than this one.
@@ -302,317 +302,354 @@ def union(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> NESet[A]:  #162 (line i
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #162 (line in Coconut source)
 
 
-def unions(ss: _coconut.typing.Union[NonEmpty[NESet[A]], _coconut.typing.Iterable[NESet[A]]]) -> NESet[A]:  #170 (line in Coconut source)
+@_coconut_tco  #170 (line in Coconut source)
+def unionSetLeft(s1: T.AbstractSet[A], s2: NESet[A]) -> NESet[A]:  #170 (line in Coconut source)
+    """
+    unionSetLeft :: Ord a => Set a -> NESet a -> NESet a
+    """  #173 (line in Coconut source)
+    return _coconut_tail_call_of(union)(s1, s2)  #174 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionSetLeft)  #170 (line in Coconut source)
+
+
+@_coconut_tco  #177 (line in Coconut source)
+def unionSetRight(s1: NESet[A], s2: T.AbstractSet[A]) -> NESet[A]:  #177 (line in Coconut source)
+    """
+    unionSetRight :: Ord a => NESet a -> Set a -> NESet a
+    """  #180 (line in Coconut source)
+    return _coconut_tail_call_of(union)(s1, s2)  #181 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionSetRight)  #177 (line in Coconut source)
+
+
+@_coconut_tco  #184 (line in Coconut source)
+def deleteMaybe(x: A, s: NESet[A]) -> Maybe[NESet[A]]:  #184 (line in Coconut source)
+    """
+    deleteMaybe :: Ord a => a -> NESet a -> Maybe (NESet a)
+    -- Nothing if that leaves nothing in it
+    """  #188 (line in Coconut source)
+    return _coconut_tail_call_of(nonEmptySet)(_Set.delete(x, s))  #189 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMaybe)  #184 (line in Coconut source)
+
+
+def unions(ss: _coconut.typing.Union[NonEmpty[NESet[A]], _coconut.typing.Iterable[NESet[A]]]) -> NESet[A]:  #192 (line in Coconut source)
     """
     unions :: (Foldable1 f, Ord a) => f (NESet a) -> NESet a
-    """  #173 (line in Coconut source)
-    return NESet(_Set.unions(_elements(ss)))  #174 (line in Coconut source)
+    """  #195 (line in Coconut source)
+    return NESet(_Set.unions(_elements(ss)))  #196 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #192 (line in Coconut source)
 
 
-def cartesianProduct(s1: NESet[A], s2: NESet[B]) -> NESet[(_coconut.typing.Tuple[A, B])]:  #177 (line in Coconut source)
+def cartesianProduct(s1: NESet[A], s2: NESet[B]) -> NESet[(_coconut.typing.Tuple[A, B])]:  #199 (line in Coconut source)
     """
     cartesianProduct :: NESet a -> NESet b -> NESet (a, b)
-    """  #180 (line in Coconut source)
-    return NESet(_Set.cartesianProduct(s1, s2))  #181 (line in Coconut source)
+    """  #202 (line in Coconut source)
+    return NESet(_Set.cartesianProduct(s1, s2))  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cartesianProduct)  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cartesianProduct)  #199 (line in Coconut source)
 
 
-def disjointUnion(s1: NESet[A], s2: NESet[B]) -> NESet[Either[A, B]]:  #184 (line in Coconut source)
+def disjointUnion(s1: NESet[A], s2: NESet[B]) -> NESet[Either[A, B]]:  #206 (line in Coconut source)
     """
     disjointUnion :: NESet a -> NESet b -> NESet (Either a b)
-    """  #187 (line in Coconut source)
-    return NESet(_Set.disjointUnion(s1, s2))  #188 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    return NESet(_Set.disjointUnion(s1, s2))  #210 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(disjointUnion)  #184 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(disjointUnion)  #206 (line in Coconut source)
 
 
-def map(func: _coconut.typing.Callable[[A], B], s: NESet[A]) -> NESet[B]:  #191 (line in Coconut source)
+def map(func: _coconut.typing.Callable[[A], B], s: NESet[A]) -> NESet[B]:  #213 (line in Coconut source)
     """
     map :: Ord b => (a -> b) -> NESet a -> NESet b
-    """  #194 (line in Coconut source)
-    return NESet(_Set.map(func, s))  #195 (line in Coconut source)
+    """  #216 (line in Coconut source)
+    return NESet(_Set.map(func, s))  #217 (line in Coconut source)
 
 
 #: mapMonotonic :: (a -> b) -> NESet a -> NESet b
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #213 (line in Coconut source)
 
 
-mapMonotonic = map  #199 (line in Coconut source)
+mapMonotonic = map  #221 (line in Coconut source)
 
 
 # As lists:
 
 
-@_coconut_tco  #205 (line in Coconut source)
-def toList(s: NESet[A]) -> NonEmpty[A]:  #205 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
+def toList(s: NESet[A]) -> NonEmpty[A]:  #227 (line in Coconut source)
     """
     toList :: NESet a -> NonEmpty a
     -- in ascending order
-    """  #209 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)(_Set.toList(s))  #210 (line in Coconut source)
+    """  #231 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)(_Set.toList(s))  #232 (line in Coconut source)
 
 
 #: elems, toAscList :: NESet a -> NonEmpty a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #205 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #227 (line in Coconut source)
 
 
-elems = toList  #214 (line in Coconut source)
-toAscList = toList  #215 (line in Coconut source)
+elems = toList  #236 (line in Coconut source)
+toAscList = toList  #237 (line in Coconut source)
 
 
-@_coconut_tco  #218 (line in Coconut source)
-def toDescList(s: NESet[A]) -> NonEmpty[A]:  #218 (line in Coconut source)
+@_coconut_tco  #240 (line in Coconut source)
+def toDescList(s: NESet[A]) -> NonEmpty[A]:  #240 (line in Coconut source)
     """
     toDescList :: NESet a -> NonEmpty a
-    """  #221 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)(_Set.toDescList(s))  #222 (line in Coconut source)
+    """  #243 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)(_Set.toDescList(s))  #244 (line in Coconut source)
 
 
 # Splitting:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDescList)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDescList)  #240 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #228 (line in Coconut source)
-    @_coconut_tco  #228 (line in Coconut source)
-    def _these(parts: (_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])) -> These_[NESet[A], NESet[A]]:  #228 (line in Coconut source)
-        """The parts that aren't empty, of which there has to be one."""  #228 (line in Coconut source)
+if TYPE_CHECKING:  #250 (line in Coconut source)
+    @_coconut_tco  #250 (line in Coconut source)
+    def _these(parts: (_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])) -> These_[NESet[A], NESet[A]]:  #250 (line in Coconut source)
+        """The parts that aren't empty, of which there has to be one."""  #250 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #228 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(parts: (_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])) -> None:  #228 (line in Coconut source)
-        if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 2:  #228 (line in Coconut source)
-            pass  #228 (line in Coconut source)
-        else:  #228 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(parts, parts if not _coconut.isinstance(parts, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #228 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #250 (line in Coconut source)
+    def _coconut_case_def_exhaustiveness_check_0_0(parts: (_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])) -> None:  #250 (line in Coconut source)
+        if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 2:  #250 (line in Coconut source)
+            pass  #250 (line in Coconut source)
+        else:  #250 (line in Coconut source)
+            _coconut.match_must_be_total(_coconut.tuple_leftover(parts, parts if not _coconut.isinstance(parts, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #250 (line in Coconut source)
 
-else:  #228 (line in Coconut source)
-    @_coconut_tco  #228 (line in Coconut source)
-    @_coconut_match_params('1 parts', {"parts": '(_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])', "return": 'These_[NESet[A], NESet[A]]'})  #229 (line in Coconut source)
-    def _these(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #228 (line in Coconut source)
-        """The parts that aren't empty, of which there has to be one."""  #228 (line in Coconut source)
+else:  #250 (line in Coconut source)
+    @_coconut_tco  #250 (line in Coconut source)
+    @_coconut_match_params('1 parts', {"parts": '(_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])', "return": 'These_[NESet[A], NESet[A]]'})  #251 (line in Coconut source)
+    def _these(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #250 (line in Coconut source)
+        """The parts that aren't empty, of which there has to be one."""  #250 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #228 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #228 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #250 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #250 (line in Coconut source)
 
-        if TYPE_CHECKING:  #228 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #228 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #228 (line in Coconut source)
-        if not _coconut_match_check_0:  #231 (line in Coconut source)
-            if TYPE_CHECKING:  #231 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_sentinel  #231 (line in Coconut source)
-                _coconut_match_set_name_right = _coconut_sentinel  #231 (line in Coconut source)
-                left = _coconut_sentinel  #231 (line in Coconut source)
-                right = _coconut_sentinel  #231 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #231 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #231 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #231 (line in Coconut source)
-                    _coconut_match_set_name_left = _coconut_match_temp_0[0]  #231 (line in Coconut source)
-                    _coconut_match_set_name_right = _coconut_match_temp_0[1]  #231 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #231 (line in Coconut source)
-                        _coconut_match_check_0 = True  #231 (line in Coconut source)
-            if _coconut_match_check_0:  #231 (line in Coconut source)
-                left = _coconut_match_set_name_left  #231 (line in Coconut source)
-                right = _coconut_match_set_name_right  #231 (line in Coconut source)
-                if not right:  #231 (line in Coconut source)
-                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #231 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _these:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #231 (line in Coconut source)
+        if TYPE_CHECKING:  #250 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #250 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #250 (line in Coconut source)
+        if not _coconut_match_check_0:  #253 (line in Coconut source)
+            if TYPE_CHECKING:  #253 (line in Coconut source)
+                _coconut_match_set_name_left = _coconut_sentinel  #253 (line in Coconut source)
+                _coconut_match_set_name_right = _coconut_sentinel  #253 (line in Coconut source)
+                left = _coconut_sentinel  #253 (line in Coconut source)
+                right = _coconut_sentinel  #253 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #253 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #253 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #253 (line in Coconut source)
+                    _coconut_match_set_name_left = _coconut_match_temp_0[0]  #253 (line in Coconut source)
+                    _coconut_match_set_name_right = _coconut_match_temp_0[1]  #253 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #253 (line in Coconut source)
+                        _coconut_match_check_0 = True  #253 (line in Coconut source)
+            if _coconut_match_check_0:  #253 (line in Coconut source)
+                left = _coconut_match_set_name_left  #253 (line in Coconut source)
+                right = _coconut_match_set_name_right  #253 (line in Coconut source)
+                if not right:  #253 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #253 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _these:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #253 (line in Coconut source)
 
-                    return _coconut_tail_call_of(This)(NESet(left))  #231 (line in Coconut source)
-                else:  #231 (line in Coconut source)
-                    _coconut_match_check_0 = False  #231 (line in Coconut source)
+                    return _coconut_tail_call_of(This)(NESet(left))  #253 (line in Coconut source)
+                else:  #253 (line in Coconut source)
+                    _coconut_match_check_0 = False  #253 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #232 (line in Coconut source)
-            if TYPE_CHECKING:  #232 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #232 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_sentinel  #232 (line in Coconut source)
-                _coconut_match_set_name_right = _coconut_sentinel  #232 (line in Coconut source)
-                left = _coconut_sentinel  #232 (line in Coconut source)
-                right = _coconut_sentinel  #232 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #232 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0]  #232 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #232 (line in Coconut source)
-                    _coconut_match_set_name_left = _coconut_match_temp_1[0]  #232 (line in Coconut source)
-                    _coconut_match_set_name_right = _coconut_match_temp_1[1]  #232 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #232 (line in Coconut source)
-                        _coconut_match_check_0 = True  #232 (line in Coconut source)
-            if _coconut_match_check_0:  #232 (line in Coconut source)
-                left = _coconut_match_set_name_left  #232 (line in Coconut source)
-                right = _coconut_match_set_name_right  #232 (line in Coconut source)
-                if not left:  #232 (line in Coconut source)
-                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #232 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _these:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #232 (line in Coconut source)
+        if not _coconut_match_check_0:  #254 (line in Coconut source)
+            if TYPE_CHECKING:  #254 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #254 (line in Coconut source)
+                _coconut_match_set_name_left = _coconut_sentinel  #254 (line in Coconut source)
+                _coconut_match_set_name_right = _coconut_sentinel  #254 (line in Coconut source)
+                left = _coconut_sentinel  #254 (line in Coconut source)
+                right = _coconut_sentinel  #254 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #254 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #254 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #254 (line in Coconut source)
+                    _coconut_match_set_name_left = _coconut_match_temp_1[0]  #254 (line in Coconut source)
+                    _coconut_match_set_name_right = _coconut_match_temp_1[1]  #254 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #254 (line in Coconut source)
+                        _coconut_match_check_0 = True  #254 (line in Coconut source)
+            if _coconut_match_check_0:  #254 (line in Coconut source)
+                left = _coconut_match_set_name_left  #254 (line in Coconut source)
+                right = _coconut_match_set_name_right  #254 (line in Coconut source)
+                if not left:  #254 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #254 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _these:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #254 (line in Coconut source)
 
-                    return _coconut_tail_call_of(That)(NESet(right))  #232 (line in Coconut source)
-                else:  #232 (line in Coconut source)
-                    _coconut_match_check_0 = False  #232 (line in Coconut source)
+                    return _coconut_tail_call_of(That)(NESet(right))  #254 (line in Coconut source)
+                else:  #254 (line in Coconut source)
+                    _coconut_match_check_0 = False  #254 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #233 (line in Coconut source)
-            if TYPE_CHECKING:  #233 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #233 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_sentinel  #233 (line in Coconut source)
-                _coconut_match_set_name_right = _coconut_sentinel  #233 (line in Coconut source)
-                left = _coconut_sentinel  #233 (line in Coconut source)
-                right = _coconut_sentinel  #233 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #233 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #233 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #233 (line in Coconut source)
-                    _coconut_match_set_name_left = _coconut_match_temp_2[0]  #233 (line in Coconut source)
-                    _coconut_match_set_name_right = _coconut_match_temp_2[1]  #233 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #233 (line in Coconut source)
-                        _coconut_match_check_0 = True  #233 (line in Coconut source)
-            if _coconut_match_check_0:  #233 (line in Coconut source)
-                left = _coconut_match_set_name_left  #233 (line in Coconut source)
-                right = _coconut_match_set_name_right  #233 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #233 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _these:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #233 (line in Coconut source)
+        if not _coconut_match_check_0:  #255 (line in Coconut source)
+            if TYPE_CHECKING:  #255 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #255 (line in Coconut source)
+                _coconut_match_set_name_left = _coconut_sentinel  #255 (line in Coconut source)
+                _coconut_match_set_name_right = _coconut_sentinel  #255 (line in Coconut source)
+                left = _coconut_sentinel  #255 (line in Coconut source)
+                right = _coconut_sentinel  #255 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #255 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #255 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #255 (line in Coconut source)
+                    _coconut_match_set_name_left = _coconut_match_temp_2[0]  #255 (line in Coconut source)
+                    _coconut_match_set_name_right = _coconut_match_temp_2[1]  #255 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #255 (line in Coconut source)
+                        _coconut_match_check_0 = True  #255 (line in Coconut source)
+            if _coconut_match_check_0:  #255 (line in Coconut source)
+                left = _coconut_match_set_name_left  #255 (line in Coconut source)
+                right = _coconut_match_set_name_right  #255 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #255 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _these:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #255 (line in Coconut source)
 
-                return _coconut_tail_call_of(These)(NESet(left), NESet(right))  #233 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #228 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _these:', _coconut_match_args)  #228 (line in Coconut source)
+                return _coconut_tail_call_of(These)(NESet(left), NESet(right))  #255 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #250 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _these:', _coconut_match_args)  #250 (line in Coconut source)
 
-@_coconut_tco  #236 (line in Coconut source)
-def partition(pred: _coconut.typing.Callable[[A], bool], s: NESet[A]) -> These_[NESet[A], NESet[A]]:  #236 (line in Coconut source)
+
+
+
+@_coconut_tco  #258 (line in Coconut source)
+def partition(pred: _coconut.typing.Callable[[A], bool], s: NESet[A]) -> These_[NESet[A], NESet[A]]:  #258 (line in Coconut source)
     """
     partition :: (a -> Bool) -> NESet a -> These (NESet a) (NESet a)
-    """  #239 (line in Coconut source)
-    return _coconut_tail_call_of(_these)(_Set.partition(pred, s))  #240 (line in Coconut source)
+    """  #261 (line in Coconut source)
+    return _coconut_tail_call_of(_these)(_Set.partition(pred, s))  #262 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #258 (line in Coconut source)
 
 
-@_coconut_tco  #243 (line in Coconut source)
-def spanAntitone(pred: _coconut.typing.Callable[[A], bool], s: NESet[A]) -> These_[NESet[A], NESet[A]]:  #243 (line in Coconut source)
+@_coconut_tco  #265 (line in Coconut source)
+def spanAntitone(pred: _coconut.typing.Callable[[A], bool], s: NESet[A]) -> These_[NESet[A], NESet[A]]:  #265 (line in Coconut source)
     """
     spanAntitone :: (a -> Bool) -> NESet a -> These (NESet a) (NESet a)
-    """  #246 (line in Coconut source)
-    return _coconut_tail_call_of(_these)(_Set.spanAntitone(pred, s))  #247 (line in Coconut source)
+    """  #268 (line in Coconut source)
+    return _coconut_tail_call_of(_these)(_Set.spanAntitone(pred, s))  #269 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanAntitone)  #243 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanAntitone)  #265 (line in Coconut source)
 
 
-@_coconut_tco  #250 (line in Coconut source)
-def splitAt(n: int, s: NESet[A]) -> These_[NESet[A], NESet[A]]:  #250 (line in Coconut source)
+@_coconut_tco  #272 (line in Coconut source)
+def splitAt(n: int, s: NESet[A]) -> These_[NESet[A], NESet[A]]:  #272 (line in Coconut source)
     """
     splitAt :: Int -> NESet a -> These (NESet a) (NESet a)
-    """  #253 (line in Coconut source)
-    return _coconut_tail_call_of(_these)(_Set.splitAt(n, s))  #254 (line in Coconut source)
+    """  #275 (line in Coconut source)
+    return _coconut_tail_call_of(_these)(_Set.splitAt(n, s))  #276 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #250 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #272 (line in Coconut source)
 
 
-@_coconut_tco  #257 (line in Coconut source)
-def split(x: A, s: NESet[A]) -> Maybe[These_[NESet[A], NESet[A]]]:  #257 (line in Coconut source)
+@_coconut_tco  #279 (line in Coconut source)
+def split(x: A, s: NESet[A]) -> Maybe[These_[NESet[A], NESet[A]]]:  #279 (line in Coconut source)
     """
     split :: Ord a => a -> NESet a -> Maybe (These (NESet a) (NESet a))
     -- what's less than x, and what's greater
-    """  #261 (line in Coconut source)
-    _coconut_where_parts_0 = _Set.split(x, s)  #263 (line in Coconut source)
+    """  #283 (line in Coconut source)
+    _coconut_where_parts_0 = _Set.split(x, s)  #285 (line in Coconut source)
 
 
-    if any(_coconut_where_parts_0):  #262 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(_these(_coconut_where_parts_0))  #262 (line in Coconut source)
-    return nothing  #262 (line in Coconut source)
+    if any(_coconut_where_parts_0):  #284 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_these(_coconut_where_parts_0))  #284 (line in Coconut source)
+    return nothing  #284 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #257 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #279 (line in Coconut source)
 
 
-def splitMember(x: A, s: NESet[A]) -> (_coconut.typing.Tuple[bool, Maybe[These_[NESet[A], NESet[A]]]]):  #266 (line in Coconut source)
+def splitMember(x: A, s: NESet[A]) -> (_coconut.typing.Tuple[bool, Maybe[These_[NESet[A], NESet[A]]]]):  #288 (line in Coconut source)
     """
     splitMember :: Ord a => a -> NESet a -> (Bool, Maybe (These (NESet a) (NESet a)))
-    """  #269 (line in Coconut source)
-    return (x in s, split(x, s))  #270 (line in Coconut source)
+    """  #291 (line in Coconut source)
+    return (x in s, split(x, s))  #292 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitMember)  #266 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitMember)  #288 (line in Coconut source)
 
 
-def splitRoot(s: NESet[A]) -> T.List[NESet[A]]:  #273 (line in Coconut source)
+def splitRoot(s: NESet[A]) -> T.List[NESet[A]]:  #295 (line in Coconut source)
     """
     splitRoot :: NESet a -> NonEmpty (NESet a)
-    """  #276 (line in Coconut source)
-    return [NESet(part) for part in _Set.splitRoot(s) if part]  #277 (line in Coconut source)
+    """  #298 (line in Coconut source)
+    return [NESet(part) for part in _Set.splitRoot(s) if part]  #299 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitRoot)  #273 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitRoot)  #295 (line in Coconut source)
 
 
-__all__ = [  #280 (line in Coconut source)
-    "NESet",  #281 (line in Coconut source)
-    "nonEmptySet",  #282 (line in Coconut source)
-    "toSet",  #283 (line in Coconut source)
-    "withNonEmpty",  #284 (line in Coconut source)
-    "unsafeFromSet",  #285 (line in Coconut source)
-    "insertSet",  #286 (line in Coconut source)
-    "insertSetMin",  #287 (line in Coconut source)
-    "insertSetMax",  #288 (line in Coconut source)
-    "singleton",  #289 (line in Coconut source)
-    "fromList",  #290 (line in Coconut source)
-    "fromAscList",  #291 (line in Coconut source)
-    "fromDescList",  #292 (line in Coconut source)
-    "fromDistinctAscList",  #293 (line in Coconut source)
-    "fromDistinctDescList",  #294 (line in Coconut source)
-    "powerSet",  #295 (line in Coconut source)
-    "insert",  #296 (line in Coconut source)
-    "union",  #297 (line in Coconut source)
-    "unions",  #298 (line in Coconut source)
-    "cartesianProduct",  #299 (line in Coconut source)
-    "disjointUnion",  #300 (line in Coconut source)
-    "map",  #301 (line in Coconut source)
-    "mapMonotonic",  #302 (line in Coconut source)
-    "toList",  #303 (line in Coconut source)
-    "elems",  #304 (line in Coconut source)
-    "toAscList",  #305 (line in Coconut source)
-    "toDescList",  #306 (line in Coconut source)
-    "partition",  #307 (line in Coconut source)
-    "spanAntitone",  #308 (line in Coconut source)
-    "splitAt",  #309 (line in Coconut source)
-    "split",  #310 (line in Coconut source)
-    "splitMember",  #311 (line in Coconut source)
-    "splitRoot",  #312 (line in Coconut source)
-    "delete",  #313 (line in Coconut source)
-    "member",  #314 (line in Coconut source)
-    "notMember",  #315 (line in Coconut source)
-    "lookupLT",  #316 (line in Coconut source)
-    "lookupGT",  #317 (line in Coconut source)
-    "lookupLE",  #318 (line in Coconut source)
-    "lookupGE",  #319 (line in Coconut source)
-    "size",  #320 (line in Coconut source)
-    "isSubsetOf",  #321 (line in Coconut source)
-    "isProperSubsetOf",  #322 (line in Coconut source)
-    "disjoint",  #323 (line in Coconut source)
-    "difference",  #324 (line in Coconut source)
-    "intersection",  #325 (line in Coconut source)
-    "filter",  #326 (line in Coconut source)
-    "takeWhileAntitone",  #327 (line in Coconut source)
-    "dropWhileAntitone",  #328 (line in Coconut source)
-    "lookupIndex",  #329 (line in Coconut source)
-    "findIndex",  #330 (line in Coconut source)
-    "elemAt",  #331 (line in Coconut source)
-    "deleteAt",  #332 (line in Coconut source)
-    "take",  #333 (line in Coconut source)
-    "drop",  #334 (line in Coconut source)
-    "foldr",  #335 (line in Coconut source)
-    "foldl",  #336 (line in Coconut source)
-    "findMin",  #337 (line in Coconut source)
-    "findMax",  #338 (line in Coconut source)
-    "deleteMin",  #339 (line in Coconut source)
-    "deleteMax",  #340 (line in Coconut source)
-    "deleteFindMin",  #341 (line in Coconut source)
-    "deleteFindMax",  #342 (line in Coconut source)
-    "valid"]  #343 (line in Coconut source)
+__all__ = [  #302 (line in Coconut source)
+    "NESet",  #303 (line in Coconut source)
+    "nonEmptySet",  #304 (line in Coconut source)
+    "toSet",  #305 (line in Coconut source)
+    "withNonEmpty",  #306 (line in Coconut source)
+    "unsafeFromSet",  #307 (line in Coconut source)
+    "insertSet",  #308 (line in Coconut source)
+    "insertSetMin",  #309 (line in Coconut source)
+    "insertSetMax",  #310 (line in Coconut source)
+    "singleton",  #311 (line in Coconut source)
+    "fromList",  #312 (line in Coconut source)
+    "fromAscList",  #313 (line in Coconut source)
+    "fromDescList",  #314 (line in Coconut source)
+    "fromDistinctAscList",  #315 (line in Coconut source)
+    "fromDistinctDescList",  #316 (line in Coconut source)
+    "powerSet",  #317 (line in Coconut source)
+    "insert",  #318 (line in Coconut source)
+    "union",  #319 (line in Coconut source)
+    "unions",  #320 (line in Coconut source)
+    "unionSetLeft",  #321 (line in Coconut source)
+    "unionSetRight",  #322 (line in Coconut source)
+    "deleteMaybe",  #323 (line in Coconut source)
+    "cartesianProduct",  #324 (line in Coconut source)
+    "disjointUnion",  #325 (line in Coconut source)
+    "map",  #326 (line in Coconut source)
+    "mapMonotonic",  #327 (line in Coconut source)
+    "toList",  #328 (line in Coconut source)
+    "elems",  #329 (line in Coconut source)
+    "toAscList",  #330 (line in Coconut source)
+    "toDescList",  #331 (line in Coconut source)
+    "partition",  #332 (line in Coconut source)
+    "spanAntitone",  #333 (line in Coconut source)
+    "splitAt",  #334 (line in Coconut source)
+    "split",  #335 (line in Coconut source)
+    "splitMember",  #336 (line in Coconut source)
+    "splitRoot",  #337 (line in Coconut source)
+    "delete",  #338 (line in Coconut source)
+    "member",  #339 (line in Coconut source)
+    "notMember",  #340 (line in Coconut source)
+    "lookupLT",  #341 (line in Coconut source)
+    "lookupGT",  #342 (line in Coconut source)
+    "lookupLE",  #343 (line in Coconut source)
+    "lookupGE",  #344 (line in Coconut source)
+    "size",  #345 (line in Coconut source)
+    "isSubsetOf",  #346 (line in Coconut source)
+    "isProperSubsetOf",  #347 (line in Coconut source)
+    "disjoint",  #348 (line in Coconut source)
+    "difference",  #349 (line in Coconut source)
+    "intersection",  #350 (line in Coconut source)
+    "filter",  #351 (line in Coconut source)
+    "takeWhileAntitone",  #352 (line in Coconut source)
+    "dropWhileAntitone",  #353 (line in Coconut source)
+    "lookupIndex",  #354 (line in Coconut source)
+    "findIndex",  #355 (line in Coconut source)
+    "elemAt",  #356 (line in Coconut source)
+    "deleteAt",  #357 (line in Coconut source)
+    "take",  #358 (line in Coconut source)
+    "drop",  #359 (line in Coconut source)
+    "foldr",  #360 (line in Coconut source)
+    "foldl",  #361 (line in Coconut source)
+    "findMin",  #362 (line in Coconut source)
+    "findMax",  #363 (line in Coconut source)
+    "deleteMin",  #364 (line in Coconut source)
+    "deleteMax",  #365 (line in Coconut source)
+    "deleteFindMin",  #366 (line in Coconut source)
+    "deleteFindMax",  #367 (line in Coconut source)
+    "valid"]  #368 (line in Coconut source)

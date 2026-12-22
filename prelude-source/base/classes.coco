@@ -822,7 +822,15 @@ def optional(xs: T.Any) -> T.Any:
     return fmap(Just, xs) `alt` pure(nothing)
 
 
+case def onwards:
+    """bind, without going a level deeper if there's no action to run."""
+    type(m: T.Any, func: T.Any -> T.Any) -> T.Any
+    case(Pure(x), func) = func(x)
+    case(m, func) = m `bind` func
+
+
 __all__ = [
+    "onwards",
     "bot",
     "Monadic",
     "Polymorphic",

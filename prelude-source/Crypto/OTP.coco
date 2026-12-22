@@ -1,0 +1,147 @@
+"""
+Crypto.OTP (the crypton package): one-time passwords, as authenticator apps
+show them.
+
+    now = await getPOSIXTime
+    ok = totpVerify(defaultTOTPParams, key, int(now), 123456)
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Crypto.Hash.Algorithms import HashAlgorithm, SHA1
+from prelude.Crypto.MAC.HMAC import hmac
+from prelude.Data.ByteArray import ByteArrayAccess, convert
+from prelude.util import deriving
+
+#: type OTP = Word32
+type OTP = int
+
+#: type OTPTime = Word64
+type OTPTime = int
+
+
+union OTPDigits:
+    """
+    data OTPDigits = OTP4 | OTP5 | OTP6 | OTP7 | OTP8 | OTP9
+    -- how many digits a password has (it's a number, so ones at the start
+    --  that are 0 are up to you to show)
+    """
+    data OTP4()
+    data OTP5()
+    data OTP6()
+    data OTP7()
+    data OTP8()
+    data OTP9()
+
+
+union ClockSkew:
+    """
+    data ClockSkew = NoSkew | OneStep | TwoSteps | ThreeSteps | FourSteps
+    -- how many time steps to accept a password before and after its time
+    """
+    data NoSkew()
+    data OneStep()
+    data TwoSteps()
+    data ThreeSteps()
+    data FourSteps()
+
+
+deriving("Enum", "Bounded")(ClockSkew)
+
+_digits: T.Dict[T.Any, int] = {OTP4: 4, OTP5: 5, OTP6: 6, OTP7: 7, OTP8: 8, OTP9: 9}
+_steps: T.Dict[T.Any, int] = {NoSkew: 0, OneStep: 1, TwoSteps: 2, ThreeSteps: 3, FourSteps: 4}
+
+
+data TOTPParams(algorithm: HashAlgorithm, start: OTPTime, step: int, digits: OTPDigits, skew: ClockSkew):
+    """
+    data TOTPParams h
+    -- see mkTOTPParams
+    """
+
+
+def hotp(alg: HashAlgorithm, digits: OTPDigits, key: ByteArrayAccess, counter: int) -> OTP =
+    """
+    hotp :: (HashAlgorithm hash, ByteArrayAccess key) => hash -> OTPDigits -> key -> Word64 -> OTP
+    -- the password for a counter, that both sides have to keep
+    """
+    number % 10 ** _digits[type(digits)] where:
+        code = convert(hmac(alg, key, (counter % 2**64).to_bytes(8, "big")))
+        at = code[-1] & 0xf
+        number = int.from_bytes(code[at : at + 4], "big") & 0x7fffffff
+
+
+def resynchronize(
+    alg: HashAlgorithm, digits: OTPDigits, window: int, key: ByteArrayAccess, counter: int, passwords: (OTP; OTP[])
+) -> Maybe[int] =
+    """
+    resynchronize :: (HashAlgorithm hash, ByteArrayAccess key) => hash -> OTPDigits -> Word16 -> key -> Word64 -> (OTP, [OTP]) -> Maybe Word64
+    -- the counter after some passwords in a row, the first of which has one
+    --  that's at most window after counter
+    """
+    found where:
+        at = hotp$(alg, digits, key)
+        first, others = passwords
+        starts = [i for i in range(counter, counter + window + 1) if at(i) == first][:1]
+        ends = [i + 1 + len(others) for i in starts if [at(i + 1 + j) for j in range(len(others))] == list(others)]
+        found = Just(ends[0]) if ends else nothing
+
+
+case def mkTOTPParams:
+    """
+    mkTOTPParams :: HashAlgorithm hash => hash -> OTPTime -> Word16 -> OTPDigits -> ClockSkew -> Either String (TOTPParams hash)
+    -- a new password every step seconds (30 is usual), counting from start (0)
+    """
+    type(
+        alg: HashAlgorithm, start: OTPTime, step: int, digits: OTPDigits, skew: ClockSkew
+    ) -> Either[str, TOTPParams]
+    case(_, _, step, _, _ if step <= 0) = Left("Time step must be greater than zero")
+    case(_, _, step, _, _ if step > 300) = Left("Time step cannot be greater than 300 seconds")
+    case(alg, start, step, digits, skew) = Right(TOTPParams(alg, start, step, digits, skew))
+
+
+#: defaultTOTPParams :: TOTPParams SHA1
+#: (six digits, that change every 30 seconds, and are good for a minute more or less)
+defaultTOTPParams: TOTPParams = TOTPParams(SHA1(), 0, 30, OTP6(), TwoSteps())
+
+
+def totp(params: TOTPParams, key: ByteArrayAccess, now: OTPTime) -> OTP =
+    """
+    totp :: (HashAlgorithm hash, ByteArrayAccess key) => TOTPParams hash -> key -> OTPTime -> OTP
+    -- the password for a time, in seconds since 1970
+    """
+    hotp(params.algorithm, params.digits, key, (now - params.start) // params.step)
+
+
+def totpVerify(params: TOTPParams, key: ByteArrayAccess, now: OTPTime, otp: OTP) -> bool =
+    """
+    totpVerify :: (HashAlgorithm hash, ByteArrayAccess key) => TOTPParams hash -> key -> OTPTime -> OTP -> Bool
+    """
+    otp in [totp(params, key, now + i * params.step) for i in range(-skew, skew + 1)] where:
+        skew = _steps[type(params.skew)]
+
+
+__all__ = [
+    "OTPDigits",
+    "ClockSkew",
+    "TOTPParams",
+    "hotp",
+    "resynchronize",
+    "mkTOTPParams",
+    "defaultTOTPParams",
+    "totp",
+    "totpVerify",
+    "OTP",
+    "OTPTime",
+    "OTP4",
+    "OTP5",
+    "OTP6",
+    "OTP7",
+    "OTP8",
+    "OTP9",
+    "NoSkew",
+    "OneStep",
+    "TwoSteps",
+    "ThreeSteps",
+    "FourSteps",
+]

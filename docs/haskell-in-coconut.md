@@ -182,6 +182,8 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | Recursion schemes in constant stack (Haskell relies on laziness and a deep stack) | no mutable array or `ST`-style local mutation construct | `Data.Functor.Foldable` unrolls the structure into a Python list that a `for` loop appends to as it iterates (a breadth-first queue), and folds it back up by filling in a list from the end (both marked `# NOQA`) |
 | Sockets, TLS, and HTTP (http-client, warp) | no networking, and no `select` or timeouts to wait for a socket with | `socket`, `ssl`, and `selectors`, with HTTP/1.1 written out in `base/http1.coco`; a server's connections each have a thread |
 | A row or parameter of the type that's inferred (`pathParam "id" :: ActionM Int`) | no return-type dispatch | the type is passed (`pathParam("id", int)`), and overloads give the result its type |
+| Hash tables whose transactions don't conflict (stm-containers) | no persistent hash trie, and STM here has one log for each transaction | `StmContainers` is a tree with a `TVar` at each node, which branches on the next four bits of a key's hash |
+| Which hash algorithm is meant (`hash bs :: Digest SHA256`) | no return-type dispatch, and no hashing | the algorithm is a value of a `union`, passed first, and `hashlib` does the hashing |
 | `Read` | no parser combinators | a hand-written lexer and parser (and `Text.ParserCombinators.ReadP`) |
 
 ## Left out

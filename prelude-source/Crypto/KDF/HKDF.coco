@@ -1,0 +1,67 @@
+"""
+Crypto.KDF.HKDF (the crypton package): any number of keys out of one secret
+(which has to be hard to guess already, unlike a password).
+
+    prk = extract(SHA256(), salt, secret)
+    (expand(prk, b"encryption", 32), expand(prk, b"signing", 32))
+
+This module is meant to be imported qualified.
+"""
+
+from prelude.base.types import Maybe, error
+from prelude.Crypto.Hash import digestFromByteString
+from prelude.Crypto.Hash.Algorithms import HashAlgorithm, hashDigestSize
+from prelude.Crypto.MAC.HMAC import hmac
+from prelude.Data.ByteArray import ByteArrayAccess, ScrubbedBytes, convert
+
+
+data PRK(algorithm: HashAlgorithm, key: ScrubbedBytes):
+    """
+    data PRK a
+    """
+
+    def __bytes__(self) -> bytes = convert(self.key)
+
+
+def extract(alg: HashAlgorithm, salt: ByteArrayAccess, secret: ByteArrayAccess) -> PRK =
+    """
+    extract :: (HashAlgorithm a, ByteArrayAccess salt, ByteArrayAccess ikm) => salt -> ikm -> PRK a
+    -- with the algorithm first, which Haskell tells from the type
+    """
+    extractSkip(alg, hmac(alg, salt, secret))
+
+
+def extractSkip(alg: HashAlgorithm, secret: ByteArrayAccess) -> PRK =
+    """
+    extractSkip :: ByteArrayAccess ikm => ikm -> PRK a
+    -- for a secret that's as good as random already
+    """
+    PRK(alg, ScrubbedBytes(convert(secret)))
+
+
+def expand(prk: PRK, info: ByteArrayAccess, size: int) -> bytes =
+    """
+    expand :: (HashAlgorithm a, ByteArrayAccess info, ByteArray out) => PRK a -> info -> Int -> out
+    -- size bytes that are for info, at most 255 times as many as a digest has
+    """
+    error(f"HKDF: can't make {size} bytes") if count_ > 255 else b"".join(blocks)[: max(size, 0)] where:
+        count_ = -(-size // hashDigestSize(prk.algorithm))
+        after = def (block: bytes, i: int) => convert(hmac(prk.algorithm, prk, block + convert(info) + bytes([i])))
+        blocks = scan(after, range(1, count_ + 1), b"")
+
+
+def toPRK(alg: HashAlgorithm, b: ByteArrayAccess) -> Maybe[PRK] =
+    """
+    toPRK :: (HashAlgorithm a, ByteArrayAccess ba) => ba -> Maybe (PRK a)
+    -- if it's as long as a digest of alg is
+    """
+    digestFromByteString(alg, b) |> fmap$(extractSkip$(alg))
+
+
+__all__ = [
+    "PRK",
+    "extract",
+    "extractSkip",
+    "expand",
+    "toPRK",
+]

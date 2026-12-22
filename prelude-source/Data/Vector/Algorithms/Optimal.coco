@@ -1,0 +1,75 @@
+"""
+Data.Vector.Algorithms.Optimal (the vector-algorithms package): sorting two,
+three, or four elements of a mutable vector.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Data.Vector.Algorithms.Common import Comparison, _sort
+from prelude.Data.Vector.Mutable import MVector, _get, _put
+
+
+def _sort_at(cmp: Comparison[T.Any], mv: MVector[T.Any], at: T.Tuple[int, ...]) -> IO[Unit]:
+    def run() -> Unit:
+        xs = _sort(cmp, [_get(mv, i) for i in at])
+        consume(starmap(_put$(mv), zip(at, xs)))
+        return ()
+
+    return IO(run)
+
+
+def sort2ByIndex(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int, j: int) -> IO[Unit] =
+    """
+    sort2ByIndex :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> m ()
+    -- sorts the elements at two indices, with the lower one to go at i
+    """
+    _sort_at(cmp, mv, (i, j))
+
+
+def sort2ByOffset(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int) -> IO[Unit] =
+    """
+    sort2ByOffset :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> m ()
+    -- sorts the elements at i and i + 1
+    """
+    _sort_at(cmp, mv, (i, i + 1))
+
+
+def sort3ByIndex(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int, j: int, k: int) -> IO[Unit] =
+    """
+    sort3ByIndex :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
+    """
+    _sort_at(cmp, mv, (i, j, k))
+
+
+def sort3ByOffset(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int) -> IO[Unit] =
+    """
+    sort3ByOffset :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> m ()
+    """
+    _sort_at(cmp, mv, (i, i + 1, i + 2))
+
+
+def sort4ByIndex(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int, j: int, k: int, l: int) -> IO[Unit] =
+    """
+    sort4ByIndex :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> Int -> m ()
+    """
+    _sort_at(cmp, mv, (i, j, k, l))
+
+
+def sort4ByOffset(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int) -> IO[Unit] =
+    """
+    sort4ByOffset :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> m ()
+    """
+    _sort_at(cmp, mv, (i, i + 1, i + 2, i + 3))
+
+
+__all__ = [
+    "Comparison",
+    "sort2ByIndex",
+    "sort2ByOffset",
+    "sort3ByIndex",
+    "sort3ByOffset",
+    "sort4ByIndex",
+    "sort4ByOffset",
+]

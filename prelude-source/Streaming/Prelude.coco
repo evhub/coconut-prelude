@@ -1,0 +1,1537 @@
+"""
+Streaming.Prelude (from the streaming package): streams of elements,
+Stream[Of[A, T.Any], R], which yield As and then result in an R. Most of the
+names are also list functions, so import it qualified:
+
+    import prelude.Streaming.Prelude as S
+
+    S.each([1, 2, 3]) |> S.map$(.+1) |> S.toList_         # pure([2, 3, 4])
+    S.stdinLn |> S.takeWhile$(.!="") |> S.length_         # an IO[int]
+
+The folds run a stream, and result in both what they made of it and its own
+result, as an Of, so that they can be used on the streams in a stream of
+streams: S.each(xs) |> chunksOf$(2) |> mapped$(S.sum). The ones whose names
+end in an underscore leave out the stream's result.
+"""
+
+import typing as T
+
+import prelude.base.inttree as _inttree
+from prelude.base.classes import ByType, \fmap, \lift, bind, liftIO, mappend, mempty, pure
+from prelude.base.do_notation import do
+from prelude.base.enum import enumFrom as _enumFrom, enumFromThen as _enumFromThen
+from prelude.base.foldable import \toList as _items
+from prelude.base.io import IO, \print as _print, putStrLn
+from prelude.base.show import \show as _show
+from prelude.base.types import GT, Either, Just, Left, Maybe, Nothing, Ordering, Right, Unit, \compare, nothing
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Exception import try_
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Functor.Of import Of
+from prelude.Data.Functor.Sum import InL, InR, Sum
+from prelude.Control.Monad.Trans.Resource import allocate, release
+from prelude.Streaming.Internal import (
+    Delay,
+    Effect,
+    Return,
+    Step,
+    Stream,
+    _split_layers,
+    asStream,
+    cycles,
+    expose,
+    inspect,
+    mapped,
+    maps,
+    onwards,
+    repeats,
+    separate,
+    splitsAt,
+    takes,
+    through,
+    zipsWith_,
+)
+from prelude.Streaming.Internal import (
+
+
+    mappedPost,
+
+    mapsPost,
+
+    switch,
+    unseparate,
+)  # NOQA (re-exported)
+from prelude.System.IO import (
+    Handle,
+    ReadMode,
+    WriteMode,
+    hClose,
+    openFile,
+    hGetLine,
+    hIsEOF,
+    hPutStrLn,
+    stdin,
+    stdout,
+    withFile,
+)
+from prelude.Text.Read import readMaybe
+
+type _Of[A] = Stream[Of[A, T.Any], T.Any]
+type _Any = Stream[T.Any, T.Any]
+
+
+def _step(x: T.Any, rest: T.Any) -> _Any = Step(Of(x, rest))
+
+
+# Pairs:
+
+
+def fst_[A](pair: Of[A, T.Any]) -> A =
+    """fst' :: Of a b -> a"""
+    pair.elem
+
+
+def snd_[B](pair: Of[T.Any, B]) -> B =
+    """snd' :: Of a b -> b"""
+    pair.rest
+
+
+def mapOf[A, B, R](func: A -> B, pair: Of[A, R]) -> Of[B, R] =
+    """mapOf :: (a -> b) -> Of a r -> Of b r"""
+    Of(func(pair.elem), pair.rest)
+
+
+def _first(func: T.Any -> T.Any, pair: Of[T.Any, T.Any]) -> T.Any =
+    """
+    _first :: Functor f => (a -> f a') -> Of a b -> f (Of a' b)
+    """
+    func(pair.elem) |> fmap$(Of$(?, pair.rest))
+
+
+def _second(func: T.Any -> T.Any, pair: Of[T.Any, T.Any]) -> T.Any =
+    """
+    _second :: Functor f => (b -> f b') -> Of a b -> f (Of a b')
+    """
+    func(pair.rest) |> fmap$(Of$(pair.elem))
+
+
+def lazily[A, B](pair: Of[A, B]) -> (A; B) =
+    """lazily :: Of a b -> (a, b)"""
+    (pair.elem, pair.rest)
+
+
+def strictly[A, B](pair: (A; B)) -> Of[A, B] =
+    """strictly :: (a, b) -> Of a b"""
+    Of(*pair)
+
+
+# Making streams:
+
+
+def yield_[A](x: A) -> Stream[Of[A, T.Any], Unit] =
+    """
+    yield :: Monad m => a -> Stream (Of a) m ()
+    """
+    _step(x, Return(()))
+
+
+def each[A](xs: A$[]) -> Stream[Of[A, T.Any], Unit] =
+    """
+    each :: (Monad m, Foldable f) => f a -> Stream (Of a) m ()
+    -- xs can be infinite, and is only iterated over as far as it's needed
+    """
+    items: T.Any = _items(xs)
+    _each(items) if iter(items) is items else Delay(() => _each(iter(items)))
+
+
+def _each(it: T.Iterator[T.Any]) -> _Any =
+    # (what's been taken from an iterator is remembered, as long as there's a
+    # stream that begins there)
+    Delay(memoize()(() => _pull(it)))
+
+
+def _pull(it: T.Iterator[T.Any]) -> _Any:
+    match tuple(it$[:1]):
+        case (x,):
+            return _step(x, _each(it))
+        case _:
+            return Return(())
+
+
+def cons[A](x: A, stream: T.Any) -> _Of[A] =
+    """
+    cons :: Monad m => a -> Stream (Of a) m r -> Stream (Of a) m r
+    """
+    _step(x, stream)
+
+
+def fromHandle(handle: Handle) -> Stream[Of[str, T.Any], Unit] =
+    """
+    fromHandle :: MonadIO m => Handle -> Stream (Of String) m ()
+    -- the lines of a handle, without their newlines
+    """
+    untilLeft(liftIO(_next_line(handle)))
+
+
+@do
+async def _next_line(handle: Handle) -> IO[Either[Unit, str]]:
+    if await hIsEOF(handle):
+        return pure(Left(()))
+    return hGetLine(handle) |> fmap$(Right)
+
+
+def \iterate[A](func: A -> A, x: A) -> _Of[A] =
+    """
+    iterate :: Monad m => (a -> a) -> a -> Stream (Of a) m r
+    """
+    _step(x, Delay(() => \iterate(func, func(x))))
+
+
+def iterateM(func: T.Any -> T.Any, m: T.Any) -> _Any =
+    """
+    iterateM :: Monad m => (a -> m a) -> m a -> Stream (Of a) m r
+    """
+    Effect(\fmap(x => _step(x, Delay(() => iterateM(func, func(x)))), m))
+
+
+def \repeat[A](x: A) -> _Of[A] =
+    """
+    repeat :: Monad m => a -> Stream (Of a) m r
+    """
+    repeats(Of(x, ()))
+
+
+def repeatM(m: T.Any) -> _Any =
+    """
+    repeatM :: Monad m => m a -> Stream (Of a) m r
+    -- runs an action again and again, yielding its results
+    """
+    Effect(\fmap(x => _step(x, Delay(() => repeatM(m))), m))
+
+
+def replicate[A](n: int, x: A) -> Stream[Of[A, T.Any], Unit] =
+    """
+    replicate :: Monad m => Int -> a -> Stream (Of a) m ()
+    """
+    takes(n, \repeat(x))
+
+
+def replicateM(n: int, m: T.Any) -> _Any =
+    """
+    replicateM :: Monad m => Int -> m a -> Stream (Of a) m ()
+    """
+    takes(n, repeatM(m)) if n > 0 else Return(())
+
+
+def untilLeft(m: T.Any) -> _Any =
+    """
+    untilLeft :: Monad m => m (Either r a) -> Stream (Of a) m r
+    -- yields what an action gives in a Right, until it gives a Left
+    """
+    unfoldr(_ => \fmap(fmap$(x => (x, ())), m), ())
+
+
+def untilRight(m: T.Any) -> _Any =
+    """
+    untilRight :: Monad m => m (Either a r) -> Stream (Of a) m r
+    """
+    untilLeft(\fmap(_flipped, m))
+
+
+case def _flipped:
+    type(result: Either[T.Any, T.Any]) -> Either[T.Any, T.Any]
+    case(Left(x)) = Right(x)
+    case(Right(x)) = Left(x)
+
+
+def unfoldr(func: T.Any -> T.Any, seed: T.Any) -> _Any =
+    """
+    unfoldr :: Monad m => (s -> m (Either r (a, s))) -> s -> Stream (Of a) m r
+    """
+    Delay(() => Effect(\fmap(_unfolded$(func), func(seed))))
+
+
+case def _unfolded:
+    type(func: T.Any -> T.Any, result: Either[T.Any, (T.Any; T.Any)]) -> _Any
+    case(_, Left(r)) = Return(r)
+    case(func, Right((x, seed))) = _step(x, unfoldr(func, seed))
+
+
+def \reread(func: T.Any -> T.Any, x: T.Any) -> _Any =
+    """
+    reread :: Monad m => (s -> m (Maybe a)) -> s -> Stream (Of a) m ()
+    -- yields what func(x) gives, such as by reading from x, until it's Nothing
+    """
+    unfoldr(_ => \fmap(_reread, func(x)), ())
+
+
+case def _reread:
+    type(found: Maybe[T.Any]) -> Either[T.Any, T.Any]
+    case(Just(x)) = Right((x, ()))
+    case(Nothing()) = Left(())
+
+
+#: cycle :: (Monad m, Functor f) => Stream f m r -> Stream f m s
+\cycle = cycles
+
+
+def enumFrom[A](x: A) -> _Of[A] =
+    """
+    enumFrom :: (Monad m, Enum n) => n -> Stream (Of n) m r
+    """
+    each(_enumFrom(x))
+
+
+def enumFromThen[A](x: A, y: A) -> _Of[A] =
+    """
+    enumFromThen :: (Monad m, Enum a) => a -> a -> Stream (Of a) m r
+    """
+    each(_enumFromThen(x, y))
+
+
+#: stdinLn :: MonadIO m => Stream (Of String) m ()
+stdinLn: Stream[Of[str, T.Any], Unit] = fromHandle(stdin)
+
+
+#: readLn :: (MonadIO m, Read a) => Stream (Of a) m ()
+#: -- the values on each line of stdin, skipping any that can't be read
+readLn: _Any = Delay(() => \read(stdinLn))
+
+
+# Running streams:
+
+
+def mapM_(func: T.Any -> T.Any, stream: T.Any) -> T.Any:
+    """
+    mapM_ :: Monad m => (a -> m x) -> Stream (Of a) m r -> m r
+    -- runs an action on each element
+    """
+    match expose(stream):
+        case Return(r):
+            return pure(r)
+        case Step(Of(x, rest)):
+            return func(x) `bind` (_ => mapM_(func, rest))
+        case Effect(m):
+            return onwards(m, mapM_$(func))
+
+
+def effects(stream: T.Any) -> T.Any:
+    """
+    effects :: Monad m => Stream (Of a) m r -> m r
+    -- runs the actions in a stream, ignoring its elements
+    """
+    match expose(stream):
+        case Return(r):
+            return pure(r)
+        case Step(Of(_, rest)):
+            return effects(rest)
+        case Effect(m):
+            return onwards(m, effects)
+
+
+def erase(stream: T.Any) -> _Any =
+    """
+    erase :: Monad m => Stream (Of a) m r -> Stream Identity m r
+    """
+    maps(.rest ..> Identity, stream)
+
+
+def drained(m: T.Any) -> T.Any =
+    """
+    drained :: (Monad m, Monad (t m), MonadTrans t) => t m (Stream (Of a) m r) -> t m r
+    -- runs the rest of a stream, after something like take:
+    --  S.break_(even, xs) |> S.toList |> S.drained
+    """
+    m `bind` (effects ..> \lift)
+
+
+def toHandle(handle: Handle, stream: T.Any) -> T.Any =
+    """
+    toHandle :: MonadIO m => Handle -> Stream (Of String) m r -> m r
+    """
+    mapM_(line => liftIO(hPutStrLn(handle, line)), stream)
+
+
+def stdoutLn(stream: T.Any) -> T.Any:
+    """
+    stdoutLn :: MonadIO m => Stream (Of String) m () -> m ()
+    -- writes each element on a line, until there's nobody to read them
+    """
+    match expose(stream):
+        case Return(_):
+            return pure(())
+        case Step(Of(line, rest)):
+            return liftIO(try_(putStrLn(line), BrokenPipeError)) `bind` (
+                wrote => stdoutLn(rest) if wrote `isinstance` Right else pure(())
+            )
+        case Effect(m):
+            return onwards(m, stdoutLn)
+
+
+#: stdoutLn' :: MonadIO m => Stream (Of String) m r -> m r
+stdoutLn_ = toHandle$(stdout)
+
+
+def \print(stream: T.Any) -> T.Any =
+    """
+    print :: (MonadIO m, Show a) => Stream (Of a) m r -> m r
+    """
+    mapM_(_print ..> liftIO, stream)
+
+
+def readFile(path: str, use: T.Any -> IO[T.Any]) -> IO[T.Any] =
+    """
+    readFile :: FilePath -> (Stream (Of String) IO () -> IO a) -> IO a
+    -- the file is only open while use is being run
+    """
+    withFile(path, ReadMode(), fromHandle ..> use)
+
+
+case def _write_at:
+    type(path: str, stream: T.Any, example: T.Any) -> T.Any
+    case(path, stream, IO(_)) = withFile(path, WriteMode(), toHandle$(?, stream))
+    case(path, stream, _) =
+        allocate(openFile(path, WriteMode()), hClose) `bind` (opened => (
+            toHandle(opened[1], stream) `bind` (r => release(opened[0]) `bind` const(pure(r)))
+        ))
+
+
+def writeFile(path: str, stream: T.Any) -> T.Any =
+    """
+    writeFile :: MonadResource m => FilePath -> Stream (Of String) m r -> m r
+    -- in IO, or in any monad over a ResourceT, such as another stream:
+    --  xs |> S.store$(S.writeFile$("a.txt")) |> S.writeFile$("b.txt") |> runResourceT
+    """
+    ByType("writeFile", _write_at$(path, stream))
+
+
+# Changing streams:
+
+
+def _elementwise(on_step: (T.Any, T.Any) -> _Any, rec: T.Any -> _Any, stream: T.Any) -> _Any =
+    """through, for elements: on_step gets one, and the rest of the stream after rec."""
+    through(rec, layer => on_step(layer.elem, layer.rest), stream)
+
+
+def \map[A, B, R](func: A -> B, stream: Stream[Of[A, T.Any], R]) -> Stream[Of[B, T.Any], R] =
+    """
+    map :: Monad m => (a -> b) -> Stream (Of a) m r -> Stream (Of b) m r
+    """
+    maps(mapOf$(func), stream)
+
+
+def mapM(func: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    mapM :: Monad m => (a -> m b) -> Stream (Of a) m r -> Stream (Of b) m r
+    """
+    _elementwise((x, rest) => Effect(\fmap(_step$(?, rest), func(x))), mapM$(func), stream)
+
+
+def sequence(stream: T.Any) -> _Any =
+    """
+    sequence :: Monad m => Stream (Of (m a)) m r -> Stream (Of a) m r
+    """
+    mapM(ident, stream)
+
+
+def chain(func: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    chain :: Monad m => (a -> m y) -> Stream (Of a) m r -> Stream (Of a) m r
+    -- runs an action on each element as it goes past
+    """
+    mapM(x => \fmap(const(x), func(x)), stream)
+
+
+def for_(stream: T.Any, func: T.Any -> T.Any) -> _Any =
+    """
+    for :: (Monad m, Functor f) => Stream (Of a) m r -> (a -> Stream f m x) -> Stream f m r
+    -- replaces each element with a stream
+    """
+    _elementwise((x, rest) => asStream(func(x)) `bind` const(rest), for_$(?, func), stream)
+
+
+def with_(stream: T.Any, func: T.Any -> T.Any) -> _Any =
+    """
+    with :: (Monad m, Functor f) => Stream (Of a) m r -> (a -> f x) -> Stream f m r
+    -- replaces each element with a step of another kind
+    """
+    maps(layer => \fmap(const(layer.rest), func(layer.elem)), stream)
+
+
+def subst(func: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    subst :: (Monad m, Functor f) => (a -> f x) -> Stream (Of a) m r -> Stream f m r
+    """
+    with_(stream, func)
+
+
+def copy(stream: T.Any) -> _Any =
+    """
+    copy :: Monad m => Stream (Of a) m r -> Stream (Of a) (Stream (Of a) m) r
+    -- a stream whose actions are in a copy of it, so that two folds can go
+    --  through it at once: S.each(xs) |> S.copy |> S.sum |> S.length
+    """
+    _split_layers(layer => Effect(_step(layer.elem, Return(Step(layer)))), stream)
+
+
+duplicate = copy
+
+
+def store(func: T.Any -> T.Any, stream: T.Any) -> T.Any =
+    """
+    store :: Monad m => (Stream (Of a) (Stream (Of a) m) r -> t) -> Stream (Of a) m r -> t
+    -- folds a stream, leaving it to be used again:
+    --  S.each(xs) |> S.store$(S.sum) |> S.store$(S.length) |> S.toList
+    """
+    func(copy(stream))
+
+
+def \filter[A, R](pred: A -> bool, stream: Stream[Of[A, T.Any], R]) -> Stream[Of[A, T.Any], R] =
+    """
+    filter :: Monad m => (a -> Bool) -> Stream (Of a) m r -> Stream (Of a) m r
+    """
+    _elementwise((x, rest) => _step(x, rest) if pred(x) else rest, \filter$(pred), stream)
+
+
+def filterM(pred: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    filterM :: Monad m => (a -> m Bool) -> Stream (Of a) m r -> Stream (Of a) m r
+    """
+    _elementwise(
+        (x, rest) => Effect(\fmap(keep => _step(x, rest) if keep else rest, pred(x))), filterM$(pred), stream
+    )
+
+
+def mapMaybe(func: T.Any -> Maybe[T.Any], stream: T.Any) -> _Any =
+    """
+    mapMaybe :: Monad m => (a -> Maybe b) -> Stream (Of a) m r -> Stream (Of b) m r
+    """
+    _elementwise((x, rest) => _maybe_step(func(x), rest), mapMaybe$(func), stream)
+
+
+case def _maybe_step:
+    type(found: Maybe[T.Any], rest: T.Any) -> T.Any
+    case(Just(x), rest) = _step(x, rest)
+    case(Nothing(), rest) = rest
+
+
+def mapMaybeM(func: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    mapMaybeM :: Monad m => (a -> m (Maybe b)) -> Stream (Of a) m r -> Stream (Of b) m r
+    """
+    _elementwise((x, rest) => Effect(\fmap(_maybe_step$(?, rest), func(x))), mapMaybeM$(func), stream)
+
+
+def catMaybes(stream: T.Any) -> _Any =
+    """
+    catMaybes :: Monad m => Stream (Of (Maybe a)) m r -> Stream (Of a) m r
+    """
+    mapMaybe(ident, stream)
+
+
+def concat(stream: T.Any) -> _Any =
+    """
+    concat :: (Monad m, Foldable f) => Stream (Of (f a)) m r -> Stream (Of a) m r
+    """
+    for_(stream, each)
+
+
+def delay(seconds: float, stream: T.Any) -> _Any =
+    """
+    delay :: MonadIO m => Double -> Stream (Of a) m r -> Stream (Of a) m r
+    -- waits after each element
+    """
+    _elementwise(
+        (x, rest) => _step(x, Effect(\fmap(const(rest), liftIO(threadDelay(int(seconds * 10**6)))))),
+        delay$(seconds),
+        stream,
+    )
+
+
+def intersperse(x: T.Any, stream: T.Any) -> _Any =
+    """
+    intersperse :: Monad m => a -> Stream (Of a) m r -> Stream (Of a) m r
+    """
+    Delay(() => _intersperse(x, expose(stream)))
+
+
+case def _intersperse:
+    type(sep: T.Any, stream: _Any) -> _Any
+    case(sep, Step(Of(x, rest))) = _step(x, _prefixed(sep, rest))
+    case(sep, Effect(m)) = Effect(\fmap(intersperse$(sep), m))
+    case(_, done) = done
+
+
+def _prefixed(sep: T.Any, stream: T.Any) -> _Any =
+    """A stream with sep before every element."""
+    _elementwise((x, rest) => _step(sep, _step(x, rest)), _prefixed$(sep), stream)
+
+
+def \show(stream: T.Any) -> Stream[Of[str, T.Any], T.Any] =
+    """
+    show :: (Monad m, Show a) => Stream (Of a) m r -> Stream (Of String) m r
+    """
+    \map(_show, stream)
+
+
+def \read(stream: T.Any) -> _Any =
+    """
+    read :: (Monad m, Read a) => Stream (Of String) m r -> Stream (Of a) m r
+    -- skips what can't be read
+    """
+    mapMaybe(readMaybe, stream)
+
+
+def wrapEffect(m: T.Any, func: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    wrapEffect :: (Monad m, Functor f) => m a -> (a -> m y) -> Stream f m r -> Stream f m r
+    -- runs m before the actions that lead to each step, and func on its
+    --  result after them
+    """
+    Delay(() => Effect(m `bind` (x => inspect(stream) `bind` (result => (
+        func(x) `bind` (_ => pure(_wrapped(m, func, result)))
+    )))))
+
+
+case def _wrapped:
+    type(m: T.Any, func: T.Any -> T.Any, result: Either[T.Any, T.Any]) -> _Any
+    case(_, _, Left(r)) = Return(r)
+    case(m, func, Right(layer)) = Step(\fmap(wrapEffect$(m, func), layer))
+
+
+# Scans:
+
+
+def \scan(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    scan :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Stream (Of a) m r -> Stream (Of b) m r
+    -- the results of a fold so far, beginning with that of nothing;
+    --  Control.Foldl's purely turns a Fold into the arguments of this and fold
+    """
+    _step(done(begin), _scanning(step, done, begin, stream))
+
+
+def _scanning(step: (T.Any, T.Any) -> T.Any, done: T.Any -> T.Any, acc: T.Any, stream: T.Any) -> _Any =
+    # (what's after an element depends on it, so that's left for _scanned)
+    Delay(() => _scanned(step, done, acc, expose(stream)))
+
+
+case def _scanned:
+    type(step: (T.Any, T.Any) -> T.Any, done: T.Any -> T.Any, acc: T.Any, stream: _Any) -> _Any
+    case(step, done, acc, Step(Of(x, rest))) =
+        after = step(acc, x)
+        _step(done(after), _scanning(step, done, after, rest))
+    case(step, done, acc, Effect(m)) = Effect(\fmap(_scanning$(step, done, acc), m))
+    case(_, _, _, finished) = finished
+
+
+def scanM(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    scanM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Stream (Of a) m r -> Stream (Of b) m r
+    """
+    Effect(begin `bind` _yield_scan$(step, done, stream))
+
+
+def _yield_scan(step: (T.Any, T.Any) -> T.Any, done: T.Any -> T.Any, rest: T.Any, acc: T.Any) -> T.Any =
+    \fmap(_step$(?, Delay(() => _scan_after(step, done, acc, expose(rest)))), done(acc))
+
+
+case def _scan_after:
+    type(step: (T.Any, T.Any) -> T.Any, done: T.Any -> T.Any, acc: T.Any, stream: _Any) -> _Any
+    case(step, done, acc, Step(Of(x, rest))) = Effect(step(acc, x) `bind` _yield_scan$(step, done, rest))
+    case(step, done, acc, Effect(m)) = Effect(\fmap(s => _scan_after(step, done, acc, expose(s)), m))
+    case(_, _, _, finished) = finished
+
+
+def scanned(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    scanned :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Stream (Of a) m r -> Stream (Of (a, b)) m r
+    -- each element, with the result of a fold up to it
+    """
+    _scanning(
+        (before, x) => (x, step(before[1], x)),
+        now => (now[0], done(now[1])),
+        (None, begin),
+        stream,
+    )
+
+
+# Taking parts:
+
+#: take :: (Monad m, Functor f) => Int -> Stream f m r -> Stream f m ()
+take = takes
+
+#: splitAt :: (Monad m, Functor f) => Int -> Stream f m r -> Stream f m (Stream f m r)
+splitAt = splitsAt
+
+
+def \span(pred: T.Any -> bool, stream: T.Any) -> _Any =
+    """
+    span :: Monad m => (a -> Bool) -> Stream (Of a) m r -> Stream (Of a) m (Stream (Of a) m r)
+    -- the first elements that pred is true of, resulting in the rest
+    """
+    Delay(() => _span(pred, expose(stream)))
+
+
+case def _span:
+    type(pred: T.Any -> bool, stream: _Any) -> _Any
+    case(pred, Step(Of(x, rest)) if pred(x)) = _step(x, \span(pred, rest))
+    case(pred, Effect(m)) = Effect(\fmap(\span$(pred), m))
+    case(_, rest) = Return(rest)
+
+
+def break_(pred: T.Any -> bool, stream: T.Any) -> _Any =
+    """
+    break :: Monad m => (a -> Bool) -> Stream (Of a) m r -> Stream (Of a) m (Stream (Of a) m r)
+    """
+    \span(pred ..> (not), stream)
+
+
+def takeWhile(pred: T.Any -> bool, stream: T.Any) -> _Any =
+    """
+    takeWhile :: Monad m => (a -> Bool) -> Stream (Of a) m r -> Stream (Of a) m ()
+    """
+    \fmap(const(()), \span(pred, stream))
+
+
+def takeWhileM(pred: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    takeWhileM :: Monad m => (a -> m Bool) -> Stream (Of a) m r -> Stream (Of a) m ()
+    """
+    \fmap(const(()), _elementwise(
+        (x, rest) => Effect(\fmap(keep => _step(x, rest) if keep else Return(()), pred(x))), takeWhileM$(pred), stream
+    ))
+
+
+def \drop(n: int, stream: T.Any) -> _Any =
+    """
+    drop :: Monad m => Int -> Stream (Of a) m r -> Stream (Of a) m r
+    """
+    stream if n <= 0 else _elementwise_rest(\drop$(n), (_, rest) => \drop(n - 1, rest), stream)
+
+
+def dropWhile(pred: T.Any -> bool, stream: T.Any) -> _Any =
+    """
+    dropWhile :: Monad m => (a -> Bool) -> Stream (Of a) m r -> Stream (Of a) m r
+    """
+    _elementwise_rest(dropWhile$(pred), (x, rest) => dropWhile(pred, rest) if pred(x) else _step(x, rest), stream)
+
+
+def _elementwise_rest(rec: T.Any -> _Any, on_step: (T.Any, T.Any) -> _Any, stream: T.Any) -> _Any =
+    """_elementwise, but on_step gets the rest of the stream as it is."""
+    Delay(() => _with_rest(rec, on_step, expose(stream)))
+
+
+case def _with_rest:
+    type(rec: T.Any -> _Any, on_step: (T.Any, T.Any) -> _Any, stream: _Any) -> _Any
+    case(_, on_step, Step(Of(x, rest))) = on_step(x, rest)
+    case(rec, _, Effect(m)) = Effect(\fmap(rec, m))
+    case(_, _, done) = done
+
+
+def \next(stream: T.Any) -> T.Any =
+    """
+    next :: Monad m => Stream (Of a) m r -> m (Either r (a, Stream (Of a) m r))
+    -- the first element, and the rest, or the result if there aren't any
+    """
+    \fmap(fmap$(lazily), inspect(stream))
+
+
+def uncons(stream: T.Any) -> T.Any =
+    """
+    uncons :: Monad m => Stream (Of a) m r -> m (Maybe (a, Stream (Of a) m r))
+    """
+    \fmap(result => Just(result.x) if result `isinstance` Right else nothing, \next(stream))
+
+
+# Streams of streams:
+
+
+def groupBy(equals: (T.Any, T.Any) -> bool, stream: T.Any) -> _Any =
+    """
+    groupBy :: Monad m => (a -> a -> Bool) -> Stream (Of a) m r -> Stream (Stream (Of a) m) m r
+    -- a stream for each group of consecutive elements that are equal
+    """
+    _elementwise_rest(
+        groupBy$(equals), (x, rest) => Step(\fmap(groupBy$(equals), _step(x, \span(equals$(x), rest)))), stream
+    )
+
+
+def group(stream: T.Any) -> _Any =
+    """
+    group :: (Monad m, Eq a) => Stream (Of a) m r -> Stream (Stream (Of a) m) m r
+    """
+    groupBy((==), stream)
+
+
+def breaks(pred: T.Any -> bool, stream: T.Any) -> _Any =
+    """
+    breaks :: Monad m => (a -> Bool) -> Stream (Of a) m r -> Stream (Stream (Of a) m) m r
+    -- the parts between the elements that pred is true of, without the empty ones
+    """
+    _elementwise_rest(breaks$(pred), (x, rest) => (
+        breaks(pred, rest) if pred(x) else Step(\fmap(breaks$(pred), _step(x, break_(pred, rest))))
+    ), stream)
+
+
+def split(x: T.Any, stream: T.Any) -> _Any =
+    """
+    split :: (Eq a, Monad m) => a -> Stream (Of a) m r -> Stream (Stream (Of a) m) m r
+    """
+    breaks((==)$(x), stream)
+
+
+def breakWhen(
+    step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, pred: T.Any -> bool, stream: T.Any
+) -> _Any =
+    """
+    breakWhen :: Monad m => (x -> a -> x) -> x -> (x -> b) -> (b -> Bool) -> Stream (Of a) m r -> Stream (Of a) m (Stream (Of a) m r)
+    -- the elements before pred is true of what a fold makes of them
+    """
+    Delay(() => _break_when(step, begin, done, pred, expose(stream)))
+
+
+case def _break_when:
+    type(
+        step: (T.Any, T.Any) -> T.Any, acc: T.Any, done: T.Any -> T.Any, pred: T.Any -> bool, stream: _Any
+    ) -> _Any
+    case(step, acc, done, pred, Step(Of(x, rest)) as stream) =
+        after = step(acc, x)
+        Return(stream) if pred(done(after)) else _step(x, breakWhen(step, after, done, pred, rest))
+    case(step, acc, done, pred, Effect(m)) = Effect(\fmap(breakWhen$(step, acc, done, pred), m))
+    case(_, _, _, _, finished) = Return(finished)
+
+
+# Without duplicates:
+
+
+def nubOrdOn(key: T.Any -> T.Any, stream: T.Any) -> _Any =
+    """
+    nubOrdOn :: (Monad m, Ord b) => (a -> b) -> Stream (Of a) m r -> Stream (Of a) m r
+    -- only the first element with each key, which are all remembered (they
+    --  only have to be hashable here)
+    """
+    _nub(key, None, stream)
+
+
+def _slot(k: T.Any) -> int = hash(k) % 2**40
+
+
+# (seen is a persistent map from hashes to the keys with them, since adding to
+# a frozenset would copy all of it)
+def _nub(key: T.Any -> T.Any, seen: _inttree.Tree, stream: T.Any) -> _Any =
+    _elementwise_rest(_nub$(key, seen), (x, rest) => _nub_seen(key, seen, x, key(x), rest), stream)
+
+
+def _nub_seen(key: T.Any -> T.Any, seen: _inttree.Tree, x: T.Any, k: T.Any, rest: T.Any) -> _Any =
+    _nub_step(key, seen, x, k, _inttree.lookup(_slot(k), seen, ()), rest)
+
+
+case def _nub_step:
+    type(
+        key: T.Any -> T.Any, seen: _inttree.Tree, x: T.Any, k: T.Any, same_hash: T.Tuple[T.Any, ...], rest: T.Any
+    ) -> _Any
+    case(key, seen, _, k, same_hash, rest if k in same_hash) = _nub(key, seen, rest)
+    case(key, seen, x, k, same_hash, rest) =
+        _step(x, _nub(key, _inttree.insert(_slot(k), (*same_hash, k), seen), rest))
+
+
+nubOrd = nubOrdOn$(ident)
+nubIntOn = nubOrdOn
+nubInt = nubOrd
+
+
+# Windows:
+
+
+def slidingWindow(n: int, stream: T.Any) -> _Any =
+    """
+    slidingWindow :: Monad m => Int -> Stream (Of a) m b -> Stream (Of (Seq a)) m b
+    -- each n consecutive elements, as a tuple (or, if there aren't n, all of them)
+    """
+    Delay(() => _fill_window(max(1, n), (), stream))
+
+
+def _fill_window(n: int, window: T.Tuple[T.Any, ...], stream: T.Any) -> _Any =
+    _window_step(n, window, expose(stream))
+
+
+case def _window_step:
+    type(n: int, window: T.Tuple[T.Any, ...], stream: _Any) -> _Any
+    case(n, window, Step(Of(x, rest)) if len(window) + 1 == n) = _step((*window, x), _slide((*window, x), rest))
+    case(n, window, Step(Of(x, rest))) = _fill_window(n, (*window, x), rest)
+    case(n, window, Effect(m)) = Effect(\fmap(s => Delay(() => _fill_window(n, window, s)), m))
+    case(_, window, done) = _step(window, done)
+
+
+def _slide(window: T.Tuple[T.Any, ...], stream: T.Any) -> _Any = _elementwise_rest(
+    _slide$(window), (x, rest) => _step((*window[1:], x), _slide((*window[1:], x), rest)), stream
+)
+
+
+def _best_of_window(better: (T.Any, T.Any) -> bool, n: int, stream: T.Any) -> _Any =
+    """Of each window, the element that nothing after it is better than."""
+    mapMaybe(
+        window => Just(reduce((x, y) => y if better(y, x) else x, window)) if window else nothing,
+        slidingWindow(n, stream),
+    )
+
+
+def slidingWindowMinBy(cmp: (T.Any, T.Any) -> Ordering, n: int, stream: T.Any) -> _Any =
+    """
+    slidingWindowMinBy :: Monad m => (a -> a -> Ordering) -> Int -> Stream (Of a) m b -> Stream (Of a) m b
+    """
+    _best_of_window((new, old) => cmp(old, new) == GT(), n, stream)
+
+
+def slidingWindowMaxBy(cmp: (T.Any, T.Any) -> Ordering, n: int, stream: T.Any) -> _Any =
+    """
+    slidingWindowMaxBy :: Monad m => (a -> a -> Ordering) -> Int -> Stream (Of a) m b -> Stream (Of a) m b
+    -- the last of them, if several are the greatest
+    """
+    _best_of_window((new, old) => cmp(old, new) != GT(), n, stream)
+
+
+def slidingWindowMinOn(key: T.Any -> T.Any, n: int, stream: T.Any) -> _Any =
+    """
+    slidingWindowMinOn :: (Monad m, Ord p) => (a -> p) -> Int -> Stream (Of a) m b -> Stream (Of a) m b
+    """
+    slidingWindowMinBy((x, y) => \compare(key(x), key(y)), n, stream)
+
+
+def slidingWindowMaxOn(key: T.Any -> T.Any, n: int, stream: T.Any) -> _Any =
+    """
+    slidingWindowMaxOn :: (Monad m, Ord p) => (a -> p) -> Int -> Stream (Of a) m b -> Stream (Of a) m b
+    """
+    slidingWindowMaxBy((x, y) => \compare(key(x), key(y)), n, stream)
+
+
+def slidingWindowMin(n: int, stream: T.Any) -> _Any =
+    """
+    slidingWindowMin :: (Monad m, Ord a) => Int -> Stream (Of a) m b -> Stream (Of a) m b
+    -- the least of each n consecutive elements
+    """
+    slidingWindowMinBy(\compare, n, stream)
+
+
+def slidingWindowMax(n: int, stream: T.Any) -> _Any =
+    """
+    slidingWindowMax :: (Monad m, Ord a) => Int -> Stream (Of a) m b -> Stream (Of a) m b
+    """
+    slidingWindowMaxBy(\compare, n, stream)
+
+
+# Two kinds of elements:
+
+
+case def _side:
+    type(is_right: bool, x: T.Any) -> Sum
+    case(True, x) = InR(x)
+    case(False, x) = InL(x)
+
+
+def distinguish(pred: T.Any -> bool, pair: Of[T.Any, T.Any]) -> Sum =
+    """
+    distinguish :: (a -> Bool) -> Of a r -> Sum (Of a) (Of a) r
+    -- for use with maps, and then separate or groups
+    """
+    _side(bool(pred(pair.elem)), pair)
+
+
+case def eitherToSum:
+    """
+    eitherToSum :: Of (Either a b) r -> Sum (Of a) (Of b) r
+    """
+    type(pair: Of[Either[T.Any, T.Any], T.Any]) -> Sum
+    case(Of(Left(x), rest)) = InL(Of(x, rest))
+    case(Of(Right(x), rest)) = InR(Of(x, rest))
+
+
+case def sumToEither:
+    """
+    sumToEither :: Sum (Of a) (Of b) r -> Of (Either a b) r
+    """
+    type(pair: Sum) -> Of[Either[T.Any, T.Any], T.Any]
+    case(InL(Of(x, rest))) = Of(Left(x), rest)
+    case(InR(Of(x, rest))) = Of(Right(x), rest)
+
+
+def composeToSum(pair: Compose) -> Sum =
+    """
+    composeToSum :: Compose (Of Bool) f r -> Sum f f r
+    """
+    _side(pair.getCompose.elem, pair.getCompose.rest)
+
+
+case def sumToCompose:
+    """
+    sumToCompose :: Sum f f r -> Compose (Of Bool) f r
+    """
+    type(side: Sum) -> Compose
+    case(InL(layer)) = Compose(Of(False, layer))
+    case(InR(layer)) = Compose(Of(True, layer))
+
+
+def partitionEithers(stream: T.Any) -> _Any =
+    """
+    partitionEithers :: Monad m => Stream (Of (Either a b)) m r -> Stream (Of a) (Stream (Of b) m) r
+    -- a stream of what's in the Lefts, over one of what's in the Rights:
+    --  S.partitionEithers(xs) |> S.toList |> S.toList
+    """
+    separate(maps(eitherToSum, stream))
+
+
+def partition(pred: T.Any -> bool, stream: T.Any) -> _Any =
+    """
+    partition :: Monad m => (a -> Bool) -> Stream (Of a) m r -> Stream (Of a) (Stream (Of a) m) r
+    -- a stream of the elements that pred is true of, over one of the rest
+    """
+    separate(maps(distinguish$(pred ..> (not)), stream))
+
+
+def unzip(stream: T.Any) -> _Any =
+    """
+    unzip :: Monad m => Stream (Of (a, b)) m r -> Stream (Of a) (Stream (Of b) m) r
+    """
+    _split_layers(layer => _step(layer.elem[0], Effect(_step(layer.elem[1], Return(layer.rest)))), stream)
+
+
+# Several streams:
+
+
+def zipWith3(func: (T.Any, T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any, zs: T.Any) -> _Any =
+    """
+    zipWith3 :: Monad m => (a -> b -> c -> d) -> Stream (Of a) m r -> Stream (Of b) m r -> Stream (Of c) m r -> Stream (Of d) m r
+    """
+    zipWith((both, z) => func(both[0], both[1], z), \zip(xs, ys), zs)
+
+
+def zipWith(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> _Any =
+    """
+    zipWith :: Monad m => (a -> b -> c) -> Stream (Of a) m r -> Stream (Of b) m r -> Stream (Of c) m r
+    -- as long as the shorter one, whose result it has
+    """
+    zipsWith_((after, x, y) => Of(func(x.elem, y.elem), after(x.rest, y.rest)), xs, ys)
+
+
+def \zip(xs: T.Any, ys: T.Any) -> _Any =
+    """
+    zip :: Monad m => Stream (Of a) m r -> Stream (Of b) m r -> Stream (Of (a, b)) m r
+    """
+    zipWith((x, y) => (x, y), xs, ys)
+
+
+def zip3(xs: T.Any, ys: T.Any, zs: T.Any) -> _Any =
+    """
+    zip3 :: Monad m => Stream (Of a) m r -> Stream (Of b) m r -> Stream (Of c) m r -> Stream (Of (a, b, c)) m r
+    """
+    zipWith3((x, y, z) => (x, y, z), xs, ys, zs)
+
+
+def mergeBy(cmp: (T.Any, T.Any) -> Ordering, xs: T.Any, ys: T.Any) -> _Any =
+    """
+    mergeBy :: Monad m => (a -> a -> Ordering) -> Stream (Of a) m r -> Stream (Of a) m s -> Stream (Of a) m (r, s)
+    -- the elements of two streams that are in order, in order, with the
+    --  results of both
+    """
+    Delay(() => _merge_first(cmp, expose(xs), ys))
+
+
+case def _merge_first:
+    type(cmp: (T.Any, T.Any) -> Ordering, xs: _Any, ys: _Any) -> _Any
+    case(cmp, Step(_) as xs, ys) = _merge_second(cmp, xs, expose(ys))
+    case(cmp, Effect(m), ys) = Effect(\fmap(mergeBy$(cmp, ?, ys), m))
+    case(_, done, ys) = asStream(ys) |> fmap$(s => (T.cast(T.Any, done).result, s))
+
+
+case def _merge_second:
+    type(cmp: (T.Any, T.Any) -> Ordering, xs: _Any, ys: _Any) -> _Any
+    case(cmp, Step(Of(x, _)) as xs, Step(Of(y, later)) if cmp(x, y) == GT()) = _step(y, mergeBy(cmp, xs, later))
+    case(cmp, Step(Of(x, rest)), Step(_) as ys) = _step(x, mergeBy(cmp, rest, ys))
+    case(cmp, xs, Effect(m)) = Effect(\fmap(mergeBy$(cmp, xs), m))
+    case(_, xs, done) = xs |> fmap$(r => (r, T.cast(T.Any, done).result))
+
+
+def mergeOn(key: T.Any -> T.Any, xs: T.Any, ys: T.Any) -> _Any =
+    """
+    mergeOn :: (Monad m, Ord b) => (a -> b) -> Stream (Of a) m r -> Stream (Of a) m s -> Stream (Of a) m (r, s)
+    """
+    mergeBy((x, y) => \compare(key(x), key(y)), xs, ys)
+
+
+def merge(xs: T.Any, ys: T.Any) -> _Any =
+    """
+    merge :: (Monad m, Ord a) => Stream (Of a) m r -> Stream (Of a) m s -> Stream (Of a) m (r, s)
+    """
+    mergeBy(\compare, xs, ys)
+
+
+# Folds:
+
+
+def _folding(step: (T.Any, T.Any) -> T.Any, done: (T.Any, T.Any) -> T.Any, acc: T.Any, stream: T.Any) -> T.Any:
+    match expose(stream):
+        case Return(r):
+            return pure(done(acc, r))
+        case Step(Of(x, rest)):
+            return _folding(step, done, step(acc, x), rest)
+        case Effect(m):
+            return onwards(m, _folding$(step, done, acc))
+
+
+def fold(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> T.Any =
+    """
+    fold :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Stream (Of a) m r -> m (Of b r)
+    """
+    _folding(step, (acc, r) => Of(done(acc), r), begin, stream)
+
+
+def fold_(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> T.Any =
+    """
+    fold_ :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Stream (Of a) m r -> m b
+    """
+    _folding(step, (acc, _) => done(acc), begin, stream)
+
+
+def _foldingM(step: (T.Any, T.Any) -> T.Any, done: (T.Any, T.Any) -> T.Any, stream: T.Any, acc: T.Any) -> T.Any:
+    match expose(stream):
+        case Return(r):
+            return done(acc, r)
+        case Step(Of(x, rest)):
+            return step(acc, x) `bind` _foldingM$(step, done, rest)
+        case Effect(m):
+            return onwards(m, _foldingM$(step, done, ?, acc))
+
+
+def foldM(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> T.Any =
+    """
+    foldM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Stream (Of a) m r -> m (Of b r)
+    """
+    begin `bind` _foldingM$(step, (acc, r) => \fmap(Of$(?, r), done(acc)), stream)
+
+
+def foldM_(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> T.Any =
+    """
+    foldM_ :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Stream (Of a) m r -> m b
+    """
+    begin `bind` _foldingM$(step, (acc, _) => done(acc), stream)
+
+
+def foldrM(step: (T.Any, T.Any) -> T.Any, stream: T.Any) -> T.Any:
+    """
+    foldrM :: Monad m => (a -> m r -> m r) -> Stream (Of a) m r -> m r
+    """
+    match expose(stream):
+        case Return(r):
+            return pure(r)
+        case Step(Of(x, rest)):
+            return step(x, foldrM(step, rest))
+        case Effect(m):
+            return onwards(m, foldrM$(step))
+
+
+def foldrT(step: (T.Any, T.Any) -> T.Any, stream: T.Any) -> T.Any:
+    """
+    foldrT :: (Monad m, MonadTrans t, Monad (t m)) => (a -> t m r -> t m r) -> Stream (Of a) m r -> t m r
+    -- a stream as something else that yields, such as a Producer, for
+    --  (x, rest) => yield_(x) >>> rest
+    """
+    match expose(stream):
+        case Return(r):
+            return pure(r)
+        case Step(Of(x, rest)):
+            return step(x, foldrT(step, rest))
+        case Effect(m):
+            return \lift(m) `bind` foldrT$(step)
+
+
+def foldMap(func: T.Any -> T.Any, stream: T.Any) -> T.Any =
+    """
+    foldMap :: (Monad m, Monoid w) => (a -> w) -> Stream (Of a) m r -> m (Of w r)
+    """
+    fold((acc, x) => mappend(acc, func(x)), mempty, ident, stream)
+
+
+def foldMap_(func: T.Any -> T.Any, stream: T.Any) -> T.Any =
+    """
+    foldMap_ :: (Monad m, Monoid w) => (a -> w) -> Stream (Of a) m r -> m w
+    """
+    fold_((acc, x) => mappend(acc, func(x)), mempty, ident, stream)
+
+
+def mconcat(stream: T.Any) -> T.Any =
+    """
+    mconcat :: (Monad m, Monoid w) => Stream (Of w) m r -> m (Of w r)
+    """
+    fold(mappend, mempty, ident, stream)
+
+
+def mconcat_(stream: T.Any) -> T.Any =
+    """
+    mconcat_ :: (Monad m, Monoid w) => Stream (Of w) m r -> m w
+    """
+    fold_(mappend, mempty, ident, stream)
+
+
+def \sum(stream: T.Any) -> T.Any =
+    """
+    sum :: (Monad m, Num a) => Stream (Of a) m r -> m (Of a r)
+    """
+    fold((+), 0, ident, stream)
+
+
+def sum_(stream: T.Any) -> T.Any =
+    """
+    sum_ :: (Monad m, Num a) => Stream (Of a) m r -> m a
+    """
+    fold_((+), 0, ident, stream)
+
+
+def product(stream: T.Any) -> T.Any =
+    """
+    product :: (Monad m, Num a) => Stream (Of a) m r -> m (Of a r)
+    """
+    fold((*), 1, ident, stream)
+
+
+def product_(stream: T.Any) -> T.Any =
+    """
+    product_ :: (Monad m, Num a) => Stream (Of a) m r -> m a
+    """
+    fold_((*), 1, ident, stream)
+
+
+def length(stream: T.Any) -> T.Any =
+    """
+    length :: Monad m => Stream (Of a) m r -> m (Of Int r)
+    """
+    fold((n, _) => n + 1, 0, ident, stream)
+
+
+def length_(stream: T.Any) -> T.Any =
+    """
+    length_ :: Monad m => Stream (Of a) m r -> m Int
+    """
+    fold_((n, _) => n + 1, 0, ident, stream)
+
+
+def last(stream: T.Any) -> T.Any =
+    """
+    last :: Monad m => Stream (Of a) m r -> m (Of (Maybe a) r)
+    """
+    fold((_, x) => Just(x), nothing, ident, stream)
+
+
+def last_(stream: T.Any) -> T.Any =
+    """
+    last_ :: Monad m => Stream (Of a) m r -> m (Maybe a)
+    """
+    fold_((_, x) => Just(x), nothing, ident, stream)
+
+
+def maximum(stream: T.Any) -> T.Any =
+    """
+    maximum :: (Monad m, Ord a) => Stream (Of a) m r -> m (Of (Maybe a) r)
+    """
+    fold(_choose$((x, y) => y if y >= x else x), nothing, ident, stream)
+
+
+def maximum_(stream: T.Any) -> T.Any =
+    """
+    maximum_ :: (Monad m, Ord a) => Stream (Of a) m r -> m (Maybe a)
+    """
+    fold_(_choose$((x, y) => y if y >= x else x), nothing, ident, stream)
+
+
+def minimum(stream: T.Any) -> T.Any =
+    """
+    minimum :: (Monad m, Ord a) => Stream (Of a) m r -> m (Of (Maybe a) r)
+    """
+    fold(_choose$((x, y) => x if x <= y else y), nothing, ident, stream)
+
+
+def minimum_(stream: T.Any) -> T.Any =
+    """
+    minimum_ :: (Monad m, Ord a) => Stream (Of a) m r -> m (Maybe a)
+    """
+    fold_(_choose$((x, y) => x if x <= y else y), nothing, ident, stream)
+
+
+def toList(stream: T.Any) -> T.Any =
+    """
+    toList :: Monad m => Stream (Of a) m r -> m (Of [a] r)
+    -- everything that a stream yields, at once
+    """
+    fold((acc, x) => (x, acc), (), _in_order, stream)
+
+
+def toList_(stream: T.Any) -> T.Any =
+    """
+    toList_ :: Monad m => Stream (Of a) m r -> m [a]
+    """
+    fold_((acc, x) => (x, acc), (), _in_order, stream)
+
+
+case def _choose:
+    type(func: (T.Any, T.Any) -> T.Any, best: Maybe[T.Any], x: T.Any) -> Maybe[T.Any]
+    case(func, Just(best), x) = Just(func(best, x))
+    case(_, Nothing(), x) = Just(x)
+
+
+def _in_order(linked: T.Any) -> T.List[T.Any] =
+    """The elements of (last, (..., (first, ()))) from first to last."""
+    _reversed_list(list(_linked(linked)))
+
+
+def _linked(linked: T.Any) -> T.Any$[] =
+    unfold(rest => (rest[0], rest[1]) if rest else None, linked)
+
+
+def _reversed_list(xs: T.List[T.Any]) -> T.List[T.Any] = xs[::-1]
+
+
+def _first_of(pick: T.Any -> Maybe[T.Any], default: T.Any, stream: T.Any) -> T.Any:
+    """What pick finds in the first element that it finds something in, going on to the stream's result."""
+    match expose(stream):
+        case Return(r):
+            return pure(Of(default, r))
+        case Step(Of(x, rest)):
+            match pick(x):
+                case Just(found):
+                    return \fmap(Of$(found), effects(rest))
+                case Nothing():
+                    return _first_of(pick, default, rest)
+        case Effect(m):
+            return onwards(m, _first_of$(pick, default))
+
+
+def _first_of_(pick: T.Any -> Maybe[T.Any], default: T.Any, stream: T.Any) -> T.Any:
+    """_first_of, stopping as soon as it's found."""
+    match expose(stream):
+        case Return(_):
+            return pure(default)
+        case Step(Of(x, rest)):
+            match pick(x):
+                case Just(found):
+                    return pure(found)
+                case Nothing():
+                    return _first_of_(pick, default, rest)
+        case Effect(m):
+            return onwards(m, _first_of_$(pick, default))
+
+
+def head(stream: T.Any) -> T.Any =
+    """
+    head :: Monad m => Stream (Of a) m r -> m (Of (Maybe a) r)
+    """
+    _first_of(x => Just(Just(x)), nothing, stream)
+
+
+def head_(stream: T.Any) -> T.Any =
+    """
+    head_ :: Monad m => Stream (Of a) m r -> m (Maybe a)
+    """
+    _first_of_(x => Just(Just(x)), nothing, stream)
+
+
+def \all(pred: T.Any -> bool, stream: T.Any) -> T.Any =
+    """
+    all :: Monad m => (a -> Bool) -> Stream (Of a) m r -> m (Of Bool r)
+    """
+    _first_of(x => nothing if pred(x) else Just(False), True, stream)
+
+
+def all_(pred: T.Any -> bool, stream: T.Any) -> T.Any =
+    """
+    all_ :: Monad m => (a -> Bool) -> Stream (Of a) m r -> m Bool
+    """
+    _first_of_(x => nothing if pred(x) else Just(False), True, stream)
+
+
+def \any(pred: T.Any -> bool, stream: T.Any) -> T.Any =
+    """
+    any :: Monad m => (a -> Bool) -> Stream (Of a) m r -> m (Of Bool r)
+    """
+    _first_of(x => Just(True) if pred(x) else nothing, False, stream)
+
+
+def any_(pred: T.Any -> bool, stream: T.Any) -> T.Any =
+    """
+    any_ :: Monad m => (a -> Bool) -> Stream (Of a) m r -> m Bool
+    """
+    _first_of_(x => Just(True) if pred(x) else nothing, False, stream)
+
+
+def elem(x: T.Any, stream: T.Any) -> T.Any =
+    """
+    elem :: (Monad m, Eq a) => a -> Stream (Of a) m r -> m (Of Bool r)
+    """
+    _first_of(y => Just(True) if x == y else nothing, False, stream)
+
+
+def elem_(x: T.Any, stream: T.Any) -> T.Any =
+    """
+    elem_ :: (Monad m, Eq a) => a -> Stream (Of a) m r -> m Bool
+    """
+    _first_of_(y => Just(True) if x == y else nothing, False, stream)
+
+
+def notElem(x: T.Any, stream: T.Any) -> T.Any =
+    """
+    notElem :: (Monad m, Eq a) => a -> Stream (Of a) m r -> m (Of Bool r)
+    """
+    _first_of(y => Just(False) if x == y else nothing, True, stream)
+
+
+def notElem_(x: T.Any, stream: T.Any) -> T.Any =
+    """
+    notElem_ :: (Monad m, Eq a) => a -> Stream (Of a) m r -> m Bool
+    """
+    _first_of_(y => Just(False) if x == y else nothing, True, stream)
+
+
+__all__ = [
+    "Of",
+    "Stream",
+    "mapped",
+    "mappedPost",
+    "maps",
+    "mapsPost",
+    "separate",
+    "switch",
+    "unseparate",
+    "fst_",
+    "snd_",
+    "mapOf",
+    "lazily",
+    "strictly",
+    "yield_",
+    "each",
+    "cons",
+    "fromHandle",
+    "stdinLn",
+    "iterate",
+    "iterateM",
+    "repeat",
+    "repeatM",
+    "replicate",
+    "replicateM",
+    "untilLeft",
+    "untilRight",
+    "unfoldr",
+    "reread",
+    "cycle",
+    "enumFrom",
+    "enumFromThen",
+    "readLn",
+    "mapM_",
+    "effects",
+    "erase",
+    "drained",
+    "toHandle",
+    "stdoutLn",
+    "stdoutLn_",
+    "print",
+    "readFile",
+    "writeFile",
+    "map",
+    "mapM",
+    "sequence",
+    "chain",
+    "for_",
+    "with_",
+    "subst",
+    "copy",
+    "duplicate",
+    "store",
+    "filter",
+    "filterM",
+    "mapMaybe",
+    "mapMaybeM",
+    "catMaybes",
+    "concat",
+    "delay",
+    "intersperse",
+    "show",
+    "read",
+    "wrapEffect",
+    "scan",
+    "scanM",
+    "scanned",
+    "take",
+    "splitAt",
+    "span",
+    "break_",
+    "takeWhile",
+    "takeWhileM",
+    "drop",
+    "dropWhile",
+    "next",
+    "uncons",
+    "groupBy",
+    "group",
+    "breaks",
+    "split",
+    "breakWhen",
+    "nubOrdOn",
+    "nubOrd",
+    "nubIntOn",
+    "nubInt",
+    "slidingWindow",
+    "slidingWindowMinBy",
+    "slidingWindowMaxBy",
+    "slidingWindowMinOn",
+    "slidingWindowMaxOn",
+    "slidingWindowMin",
+    "slidingWindowMax",
+    "distinguish",
+    "eitherToSum",
+    "sumToEither",
+    "composeToSum",
+    "sumToCompose",
+    "partitionEithers",
+    "partition",
+    "unzip",
+    "zipWith3",
+    "zipWith",
+    "zip",
+    "zip3",
+    "mergeBy",
+    "mergeOn",
+    "merge",
+    "fold",
+    "fold_",
+    "foldM",
+    "foldM_",
+    "foldrM",
+    "foldrT",
+    "foldMap",
+    "foldMap_",
+    "mconcat",
+    "mconcat_",
+    "sum",
+    "sum_",
+    "product",
+    "product_",
+    "length",
+    "length_",
+    "last",
+    "last_",
+    "maximum",
+    "maximum_",
+    "minimum",
+    "minimum_",
+    "toList",
+    "toList_",
+    "head",
+    "head_",
+    "all",
+    "all_",
+    "any",
+    "any_",
+    "elem",
+    "elem_",
+    "notElem",
+    "notElem_",
+]

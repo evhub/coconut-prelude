@@ -1,0 +1,90 @@
+"""Tests for Data.Sequence.NonEmpty."""
+
+import typing as T
+
+import prelude.Data.Sequence as Seq
+import prelude.Data.Sequence.NonEmpty as NE
+from prelude import IO, Just, compare, nothing, pure, show, traverse, unIO
+from prelude import operator <>, operator >>>=
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Sequence.NonEmpty import NESeq
+from prelude.Data.These import That, These, This
+from prelude.tests.helpers import raised
+
+
+s = NE.fromList([3, 1, 2])
+
+
+def same(x: T.Any, y: T.Any) -> bool = x == y and type(x) is type(y)
+
+
+def test_from_and_to() -> None:
+    assert same(NE.nonEmptySeq(Seq.Seq(1)), Just(NESeq(1)))
+    assert NE.nonEmptySeq(Seq.empty) == nothing
+    assert same(NE.toSeq(s), Seq.Seq(3, 1, 2))
+    assert [NE.withNonEmpty(0, NE.head, x) for x in (Seq.Seq(5), Seq.empty)] == [5, 0]
+    assert same(NE.unsafeFromSeq(Seq.Seq(1)), NESeq(1))
+    assert same(NE.insertSeqAt(4, "x", Seq.empty), NESeq("x"))
+    assert same(NE.fromList(NonEmpty(3, [1, 2])), s)
+    assert "empty" in str(raised(() => NE.fromList([])))
+    assert show(s) == "fromList [3,1,2]"
+
+
+def test_instances() -> None:
+    assert same(fmap((.+1), s), NESeq(4, 2, 3))
+    assert same(s >>>= (x => Seq.replicate(x, x)), NESeq(3, 3, 3, 1, 2, 2))
+    assert same(s <> Seq.Seq(9), NESeq(3, 1, 2, 9))
+    assert same(unIO(traverse(x => IO(() => x * 2), s)), NESeq(6, 2, 4))
+
+
+def test_making() -> None:
+    assert (
+        NE.singleton(1) == NE.cons(1, Seq.empty) == NE.snoc(Seq.empty, 1) == NE.append(Seq.empty, NESeq(1)) == NESeq(1)
+    )
+    assert NE.fromFunction(3, (.*2)) == NESeq(0, 2, 4)
+    assert NE.replicate(2, "a") == unIO(NE.replicateA(2, IO(() => "a"))) == NESeq("a", "a")
+    assert NE.cycleTaking(5, s) == NESeq(3, 1, 2, 3, 1)
+    assert NE.iterateN(3, (.*2), 1) == NESeq(1, 2, 4)
+    down = n => (n, Just(n - 1) if n > 1 else nothing)
+    assert NE.unfoldr(down, 3) == NESeq(3, 2, 1)
+    assert NE.unfoldl(n => (down(n)[1], n), 3) == NESeq(1, 2, 3)
+
+
+def test_parts() -> None:
+    assert (NE.head(s), NE.tail(s), NE.last(s), NE.init(s)) == (3, Seq.Seq(1, 2), 2, Seq.Seq(3, 1))
+    assert NE.tails(s) == NESeq(s, NESeq(1, 2), NESeq(2))
+    assert NE.inits(s) == NESeq(NESeq(3), NESeq(3, 1), s)
+    assert NE.chunksOf(2, s) == NESeq(NESeq(3, 1), NESeq(2))
+    assert NE.spanl((.>2), s) == NE.splitAt(1, s) == These(NESeq(3), NESeq(1, 2))
+    assert [NE.spanl((.>n), s) for n in (0, 5)] == [This(s), That(s)]
+    assert NE.breakl((.==2), s) == These(NESeq(3, 1), NESeq(2))
+    assert NE.spanr((.<3), s) == Seq.spanr((.<3), s) |> (def ((x, y)) => These(NESeq(*x), NESeq(*y)))
+    assert NE.partition((.>1), s) == These(NESeq(3, 2), NESeq(1))
+
+
+def test_changing() -> None:
+    assert NE.adjust((.+1), 0, s) == NE.update(0, 4, s) == NESeq(4, 1, 2)
+    assert NE.insertAt(1, 9, s) == NESeq(3, 9, 1, 2)
+    assert NE.mapWithIndex((,), s) == NESeq((0, 3), (1, 1), (2, 2))
+    assert same(unIO(NE.traverseWithIndex((i, x) => IO(() => i * x), s)), NESeq(0, 1, 4))
+    assert NE.reverse(s) == NESeq(2, 1, 3)
+    assert NE.intersperse(0, s) == NESeq(3, 0, 1, 0, 2)
+    assert NE.scanl((+), 0, s) == NESeq(0, 3, 4, 6)
+    assert NE.scanl1((+), s) == NESeq(3, 4, 6)
+    assert NE.scanr((+), 0, s) == NESeq(6, 3, 2, 0)
+    assert NE.scanr1((+), s) == NESeq(6, 3, 2)
+    assert NE.sort(s) == NE.sortBy(compare, s) == NE.sortOn(ident, s) == NESeq(1, 2, 3)
+
+
+def test_zips() -> None:
+    t = NESeq("a", "b")
+    assert NE.zip(s, t) == NESeq((3, "a"), (1, "b"))
+    assert NE.unzip(NE.zip(s, t)) == (NESeq(3, 1), t)
+    assert NE.zipWith3((x, y, z) => y * x + z, s, t, t) == NESeq("aaaa", "bb")
+    assert NE.zip3(s, t, t) == NESeq((3, "a", "a"), (1, "b", "b"))
+    assert NE.zip4(s, t, t, s) == NESeq((3, "a", "a", 3), (1, "b", "b", 1))
+
+
+# (pure's type is only known from the elements' actions, of which there's always one)
+def test_traverse_pure() -> None:
+    assert unIO(traverse(pure, s) >>>= (x => IO(() => x))) == s

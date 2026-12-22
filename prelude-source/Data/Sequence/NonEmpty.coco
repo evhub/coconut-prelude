@@ -1,0 +1,590 @@
+"""
+Data.Sequence.NonEmpty (from the nonempty-containers package): sequences that
+have something in them.
+
+An NESeq is a Seq that can't be empty, so NESeq(1, 2) also works with the
+functions of Data.Sequence. The functions here differ from those in that they
+result in NESeqs where the result can't be empty either, and in Theses of them
+where only one of two parts can be. Haskell's x :<|| s and s :||> x are
+cons(x, s) and snoc(s, x).
+
+    s = fromList([3, 1, 2])
+    head(sort(s)) == 1
+    partition((.>1), s) == These(NESeq(3, 2), NESeq(1))
+    insertSeqAt(0, "x", Seq()) == NESeq("x")
+"""
+
+import typing as T
+
+import prelude.Data.Sequence as _Seq
+from prelude.base.classes import \fmap
+from prelude.base.foldable import toList as _toList
+from prelude.base.types import Just, Maybe, Ordering, error, nothing
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Sequence import (
+    Seq,
+    length,  # NOQA (re-exported)
+    lookup,  # NOQA (re-exported)
+    index,  # NOQA (re-exported)
+    filter_,  # NOQA (re-exported)
+    takeWhileL,  # NOQA (re-exported)
+    takeWhileR,  # NOQA (re-exported)
+    dropWhileL,  # NOQA (re-exported)
+    dropWhileR,  # NOQA (re-exported)
+    take,  # NOQA (re-exported)
+    drop,  # NOQA (re-exported)
+    deleteAt,  # NOQA (re-exported)
+    elemIndexL,  # NOQA (re-exported)
+    elemIndexR,  # NOQA (re-exported)
+    elemIndicesL,  # NOQA (re-exported)
+    elemIndicesR,  # NOQA (re-exported)
+    findIndexL,  # NOQA (re-exported)
+    findIndexR,  # NOQA (re-exported)
+    findIndicesL,  # NOQA (re-exported)
+    findIndicesR,  # NOQA (re-exported)
+    foldMapWithIndex,  # NOQA (re-exported)
+    foldlWithIndex,  # NOQA (re-exported)
+    foldrWithIndex,  # NOQA (re-exported)
+)
+from prelude.Data.These import That, These, These_, This
+
+A = T.TypeVar("A")
+B = T.TypeVar("B")
+C = T.TypeVar("C")
+
+# (of a NonEmpty or a list, which are too alike for pyright to tell apart)
+_elements: T.Any -> T.Any = _toList
+
+
+class NESeq[A](Seq[A]):
+    """
+    data NESeq a = a :<|| Seq a
+    -- NESeq(*xs) throws an error if there are none; see nonEmptySeq
+    """
+
+    def __new__(cls, *items: A) -> T.Self:
+        s = super().__new__(cls, *items)
+        return s if items else error("NESeq: empty sequence")
+
+    def __fmap__[B](self, func: A -> B) -> NESeq[B] = NESeq(*_builtin_map(func, self))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> NESeq[T.Any] = NESeq(x)
+
+    def __bind__[B](self, func: A -> Seq[B]) -> NESeq[B] = NESeq(*Seq(*self).__bind__(func))
+
+    def __mappend__(self, other: Seq[A]) -> NESeq[A] = NESeq(*self, *other)
+
+    def __traverse__(self, func: T.Any) -> T.Any = traverseWithIndex((_, x) => func(x), self)
+
+
+_builtin_map = map
+
+
+# From and to sequences:
+
+
+def nonEmptySeq(s: Seq[A]) -> Maybe[NESeq[A]] =
+    """
+    nonEmptySeq :: Seq a -> Maybe (NESeq a)
+    """
+    Just(NESeq(*s)) if s else nothing
+
+
+def toSeq(s: NESeq[A]) -> Seq[A] =
+    """
+    toSeq :: NESeq a -> Seq a
+    """
+    Seq(*s)
+
+
+def withNonEmpty(default: B, func: NESeq[A] -> B, s: Seq[A]) -> B =
+    """
+    withNonEmpty :: r -> (NESeq a -> r) -> Seq a -> r
+    """
+    func(NESeq(*s)) if s else default
+
+
+def unsafeFromSeq(s: Seq[A]) -> NESeq[A] =
+    """
+    unsafeFromSeq :: Seq a -> NESeq a
+    -- an error if it's empty
+    """
+    NESeq(*s)
+
+
+def insertSeqAt(i: int, x: A, s: Seq[A]) -> NESeq[A] =
+    """
+    insertSeqAt :: Int -> a -> Seq a -> NESeq a
+    """
+    NESeq(*_Seq.insertAt(i, x, s))
+
+
+case def _these[A]:
+    """Two parts of a nonempty sequence."""
+    type(parts: (Seq[A]; Seq[A])) -> These_[NESeq[A], NESeq[A]]
+    case((s, Seq())) = This(NESeq(*s))
+    case((Seq(), t)) = That(NESeq(*t))
+    case((s, t)) = These(NESeq(*s), NESeq(*t))
+
+
+# Construction:
+
+
+def singleton(x: A) -> NESeq[A] =
+    """
+    singleton :: a -> NESeq a
+    """
+    NESeq(x)
+
+
+def cons(x: A, s: Seq[A]) -> NESeq[A] =
+    """
+    cons :: a -> NESeq a -> NESeq a
+    -- (<|), and (:<||) for a Seq
+    """
+    NESeq(x, *s)
+
+
+def snoc(s: Seq[A], x: A) -> NESeq[A] =
+    """
+    snoc :: NESeq a -> a -> NESeq a
+    -- (|>), and (:||>) for a Seq
+    """
+    NESeq(*s, x)
+
+
+def append(s: Seq[A], t: Seq[A]) -> NESeq[A] =
+    """
+    append :: NESeq a -> NESeq a -> NESeq a
+    -- (><), and (|><) and (><|) for when one of them can be empty
+    """
+    NESeq(*s, *t)
+
+
+def fromList(xs: NonEmpty[A] | A$[]) -> NESeq[A] =
+    """
+    fromList :: NonEmpty a -> NESeq a
+    -- xs can also be a list, if it isn't empty
+    """
+    NESeq(*_elements(xs))
+
+
+def fromFunction(n: int, func: int -> A) -> NESeq[A] =
+    """
+    fromFunction :: Int -> (Int -> a) -> NESeq a
+    """
+    NESeq(*_Seq.fromFunction(n, func))
+
+
+def replicate(n: int, x: A) -> NESeq[A] =
+    """
+    replicate :: Int -> a -> NESeq a
+    """
+    NESeq(*_Seq.replicate(n, x))
+
+
+def replicateA(n: int, action: T.Any) -> T.Any =
+    """
+    replicateA :: Applicative f => Int -> f a -> f (NESeq a)
+    """
+    \fmap(unsafeFromSeq, _Seq.replicateA(n, action))
+
+
+#: replicateA1 :: Apply f => Int -> f a -> f (NESeq a)
+replicateA1 = replicateA
+
+#: replicateM :: Applicative m => Int -> m a -> m (NESeq a)
+replicateM = replicateA
+
+
+def cycleTaking(n: int, s: NESeq[A]) -> NESeq[A] =
+    """
+    cycleTaking :: Int -> NESeq a -> NESeq a
+    """
+    NESeq(*_Seq.cycleTaking(n, s))
+
+
+def iterateN(n: int, func: A -> A, x: A) -> NESeq[A] =
+    """
+    iterateN :: Int -> (a -> a) -> a -> NESeq a
+    """
+    NESeq(*_Seq.iterateN(n, func, x))
+
+
+def unfoldr(func: B -> (A; Maybe[B]), seed: B) -> NESeq[A] =
+    """
+    unfoldr :: (b -> (a, Maybe b)) -> b -> NESeq a
+    """
+    NESeq(*_Seq.unfoldr(_unfold_step$(func), Just(seed)))
+
+
+def unfoldl(func: B -> (Maybe[B]; A), seed: B) -> NESeq[A] =
+    """
+    unfoldl :: (b -> (Maybe b, a)) -> b -> NESeq a
+    """
+    reverse(unfoldr(b => func(b) |> (def ((rest, x)) => (x, rest)), seed))
+
+
+case def _unfold_step:
+    type(func: T.Any -> T.Any, seed: Maybe[T.Any]) -> Maybe[T.Any]
+    case(func, Just(b)) = Just(func(b))
+    case(_, _) = nothing
+
+
+# Parts:
+
+
+def head(s: NESeq[A]) -> A =
+    """
+    head :: NESeq a -> a
+    """
+    s[0]
+
+
+def tail(s: NESeq[A]) -> Seq[A] =
+    """
+    tail :: NESeq a -> Seq a
+    """
+    Seq(*s[1:])
+
+
+def last(s: NESeq[A]) -> A =
+    """
+    last :: NESeq a -> a
+    """
+    s[-1]
+
+
+def init(s: NESeq[A]) -> Seq[A] =
+    """
+    init :: NESeq a -> Seq a
+    """
+    Seq(*s[:-1])
+
+
+def tails(s: NESeq[A]) -> NESeq[NESeq[A]] =
+    """
+    tails :: NESeq a -> NESeq (NESeq a)
+    -- all but the empty one, as with inits
+    """
+    NESeq(*(NESeq(*s[i:]) for i in range(len(s))))
+
+
+def inits(s: NESeq[A]) -> NESeq[NESeq[A]] =
+    """
+    inits :: NESeq a -> NESeq (NESeq a)
+    """
+    NESeq(*(NESeq(*s[: i + 1]) for i in range(len(s))))
+
+
+def chunksOf(n: int, s: NESeq[A]) -> NESeq[NESeq[A]] =
+    """
+    chunksOf :: Int -> NESeq a -> NESeq (NESeq a)
+    """
+    NESeq(*_builtin_map(unsafeFromSeq, _Seq.chunksOf(n, s)))
+
+
+def spanl(pred: A -> bool, s: NESeq[A]) -> These_[NESeq[A], NESeq[A]] =
+    """
+    spanl :: (a -> Bool) -> NESeq a -> These (NESeq a) (NESeq a)
+    """
+    _these(_Seq.spanl(pred, s))
+
+
+def spanr(pred: A -> bool, s: NESeq[A]) -> These_[NESeq[A], NESeq[A]] =
+    """
+    spanr :: (a -> Bool) -> NESeq a -> These (NESeq a) (NESeq a)
+    """
+    _these(_Seq.spanr(pred, s))
+
+
+def breakl(pred: A -> bool, s: NESeq[A]) -> These_[NESeq[A], NESeq[A]] =
+    """
+    breakl :: (a -> Bool) -> NESeq a -> These (NESeq a) (NESeq a)
+    """
+    _these(_Seq.breakl(pred, s))
+
+
+def breakr(pred: A -> bool, s: NESeq[A]) -> These_[NESeq[A], NESeq[A]] =
+    """
+    breakr :: (a -> Bool) -> NESeq a -> These (NESeq a) (NESeq a)
+    """
+    _these(_Seq.breakr(pred, s))
+
+
+def partition(pred: A -> bool, s: NESeq[A]) -> These_[NESeq[A], NESeq[A]] =
+    """
+    partition :: (a -> Bool) -> NESeq a -> These (NESeq a) (NESeq a)
+    """
+    _these(_Seq.partition(pred, s))
+
+
+def splitAt(n: int, s: NESeq[A]) -> These_[NESeq[A], NESeq[A]] =
+    """
+    splitAt :: Int -> NESeq a -> These (NESeq a) (NESeq a)
+    """
+    _these(_Seq.splitAt(n, s))
+
+
+# Changing sequences:
+
+
+def adjust(func: A -> A, i: int, s: NESeq[A]) -> NESeq[A] =
+    """
+    adjust :: (a -> a) -> Int -> NESeq a -> NESeq a
+    """
+    NESeq(*_Seq.adjust(func, i, s))
+
+
+#: adjust' :: (a -> a) -> Int -> NESeq a -> NESeq a
+adjust_ = adjust
+
+
+def update(i: int, x: A, s: NESeq[A]) -> NESeq[A] =
+    """
+    update :: Int -> a -> NESeq a -> NESeq a
+    """
+    NESeq(*_Seq.update(i, x, s))
+
+
+def insertAt(i: int, x: A, s: NESeq[A]) -> NESeq[A] =
+    """
+    insertAt :: Int -> a -> NESeq a -> NESeq a
+    """
+    insertSeqAt(i, x, s)
+
+
+def mapWithIndex(func: (int, A) -> B, s: NESeq[A]) -> NESeq[B] =
+    """
+    mapWithIndex :: (Int -> a -> b) -> NESeq a -> NESeq b
+    """
+    NESeq(*_Seq.mapWithIndex(func, s))
+
+
+def traverseWithIndex(func: (int, A) -> T.Any, s: NESeq[A]) -> T.Any =
+    """
+    traverseWithIndex :: Applicative f => (Int -> a -> f b) -> NESeq a -> f (NESeq b)
+    """
+    \fmap(unsafeFromSeq, _Seq.traverseWithIndex(func, Seq(*s)))
+
+
+#: traverseWithIndex1 :: Apply f => (Int -> a -> f b) -> NESeq a -> f (NESeq b)
+traverseWithIndex1 = traverseWithIndex
+
+
+def reverse(s: NESeq[A]) -> NESeq[A] =
+    """
+    reverse :: NESeq a -> NESeq a
+    """
+    NESeq(*s[::-1])
+
+
+def intersperse(sep: A, s: NESeq[A]) -> NESeq[A] =
+    """
+    intersperse :: a -> NESeq a -> NESeq a
+    """
+    NESeq(*_Seq.intersperse(sep, s))
+
+
+def scanl(func: (B, A) -> B, init: B, s: NESeq[A]) -> NESeq[B] =
+    """
+    scanl :: (a -> b -> a) -> a -> NESeq b -> NESeq a
+    """
+    NESeq(*_Seq.scanl(func, init, s))
+
+
+def scanl1(func: (A, A) -> A, s: NESeq[A]) -> NESeq[A] =
+    """
+    scanl1 :: (a -> a -> a) -> NESeq a -> NESeq a
+    """
+    NESeq(*_Seq.scanl1(func, s))
+
+
+def scanr(func: (A, B) -> B, init: B, s: NESeq[A]) -> NESeq[B] =
+    """
+    scanr :: (a -> b -> b) -> b -> NESeq a -> NESeq b
+    """
+    NESeq(*_Seq.scanr(func, init, s))
+
+
+def scanr1(func: (A, A) -> A, s: NESeq[A]) -> NESeq[A] =
+    """
+    scanr1 :: (a -> a -> a) -> NESeq a -> NESeq a
+    """
+    NESeq(*_Seq.scanr1(func, s))
+
+
+def sort(s: NESeq[A]) -> NESeq[A] =
+    """
+    sort :: Ord a => NESeq a -> NESeq a
+    """
+    NESeq(*_Seq.sort(s))
+
+
+def sortBy(cmp: (A, A) -> Ordering, s: NESeq[A]) -> NESeq[A] =
+    """
+    sortBy :: (a -> a -> Ordering) -> NESeq a -> NESeq a
+    """
+    NESeq(*_Seq.sortBy(cmp, s))
+
+
+def sortOn(key: A -> T.Any, s: NESeq[A]) -> NESeq[A] =
+    """
+    sortOn :: Ord b => (a -> b) -> NESeq a -> NESeq a
+    """
+    NESeq(*_Seq.sortOn(key, s))
+
+
+#: unstableSort, unstableSortBy, unstableSortOn (which are stable here)
+unstableSort = sort
+unstableSortBy = sortBy
+unstableSortOn = sortOn
+
+
+# Zips:
+
+
+def \zip(s: NESeq[A], t: NESeq[B]) -> NESeq[(A; B)] =
+    """
+    zip :: NESeq a -> NESeq b -> NESeq (a, b)
+    """
+    zipWith((x, y) => (x, y), s, t)
+
+
+def zipWith(func: (A, B) -> C, s: NESeq[A], t: NESeq[B]) -> NESeq[C] =
+    """
+    zipWith :: (a -> b -> c) -> NESeq a -> NESeq b -> NESeq c
+    """
+    NESeq(*_Seq.zipWith(func, s, t))
+
+
+def zip3(s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any]) -> NESeq[T.Any] =
+    """
+    zip3 :: NESeq a -> NESeq b -> NESeq c -> NESeq (a, b, c)
+    """
+    NESeq(*_Seq.zip3(s, t, u))
+
+
+def zipWith3(func: (T.Any, T.Any, T.Any) -> C, s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any]) -> NESeq[C] =
+    """
+    zipWith3 :: (a -> b -> c -> d) -> NESeq a -> NESeq b -> NESeq c -> NESeq d
+    """
+    NESeq(*_Seq.zipWith3(func, s, t, u))
+
+
+def zip4(s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any], v: NESeq[T.Any]) -> NESeq[T.Any] =
+    """
+    zip4 :: NESeq a -> NESeq b -> NESeq c -> NESeq d -> NESeq (a, b, c, d)
+    """
+    NESeq(*_Seq.zip4(s, t, u, v))
+
+
+def zipWith4(
+    func: (T.Any, T.Any, T.Any, T.Any) -> C, s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any], v: NESeq[T.Any]
+) -> NESeq[C] =
+    """
+    zipWith4 :: (a -> b -> c -> d -> e) -> NESeq a -> NESeq b -> NESeq c -> NESeq d -> NESeq e
+    """
+    NESeq(*_Seq.zipWith4(func, s, t, u, v))
+
+
+def unzip(s: NESeq[(A; B)]) -> (NESeq[A]; NESeq[B]) =
+    """
+    unzip :: NESeq (a, b) -> (NESeq a, NESeq b)
+    """
+    unzipWith(ident, s)
+
+
+def unzipWith(func: C -> (A; B), s: NESeq[C]) -> (NESeq[A]; NESeq[B]) =
+    """
+    unzipWith :: (a -> (b, c)) -> NESeq a -> (NESeq b, NESeq c)
+    """
+    (NESeq(*(x for x, _ in pairs)), NESeq(*(y for _, y in pairs))) where:
+        pairs = [func(x) for x in s]
+
+
+__all__ = [
+    "NESeq",
+    "nonEmptySeq",
+    "toSeq",
+    "withNonEmpty",
+    "unsafeFromSeq",
+    "insertSeqAt",
+    "singleton",
+    "cons",
+    "snoc",
+    "append",
+    "fromList",
+    "fromFunction",
+    "replicate",
+    "replicateA",
+    "replicateA1",
+    "replicateM",
+    "cycleTaking",
+    "iterateN",
+    "unfoldr",
+    "unfoldl",
+    "head",
+    "tail",
+    "last",
+    "init",
+    "tails",
+    "inits",
+    "chunksOf",
+    "spanl",
+    "spanr",
+    "breakl",
+    "breakr",
+    "partition",
+    "splitAt",
+    "adjust",
+    "adjust_",
+    "update",
+    "insertAt",
+    "mapWithIndex",
+    "traverseWithIndex",
+    "traverseWithIndex1",
+    "reverse",
+    "intersperse",
+    "scanl",
+    "scanl1",
+    "scanr",
+    "scanr1",
+    "sort",
+    "sortBy",
+    "sortOn",
+    "unstableSort",
+    "unstableSortBy",
+    "unstableSortOn",
+    "zip",
+    "zipWith",
+    "zip3",
+    "zipWith3",
+    "zip4",
+    "zipWith4",
+    "unzip",
+    "unzipWith",
+    "length",
+    "lookup",
+    "index",
+    "filter_",
+    "takeWhileL",
+    "takeWhileR",
+    "dropWhileL",
+    "dropWhileR",
+    "take",
+    "drop",
+    "deleteAt",
+    "elemIndexL",
+    "elemIndexR",
+    "elemIndicesL",
+    "elemIndicesR",
+    "findIndexL",
+    "findIndexR",
+    "findIndicesL",
+    "findIndicesR",
+    "foldMapWithIndex",
+    "foldlWithIndex",
+    "foldrWithIndex",
+]

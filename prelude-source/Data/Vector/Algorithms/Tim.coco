@@ -1,0 +1,22 @@
+"""
+Data.Vector.Algorithms.Tim (the vector-algorithms package): sorting mutable
+vectors in place, with Timsort; see Data.Vector.Algorithms.Common.
+
+    xs |> V.modify$(Tim.sort)
+"""
+
+from prelude.Data.Vector.Algorithms.Common import (
+    Comparison,
+    sort,
+    sortBy,
+    sortUniq,
+    sortUniqBy,
+)  # NOQA (re-exported)
+
+__all__ = [
+    "Comparison",
+    "sort",
+    "sortBy",
+    "sortUniq",
+    "sortUniqBy",
+]

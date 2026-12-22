@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xc461917b
+
+# Compiled with Coconut version 3.4.0-post_dev20
+# This file was compiled from ../../prelude-source/StmContainers/Multimap.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+StmContainers.Multimap (the stm-containers package): mutable maps for STM from
+keys to sets of values. A Multimap is a StmContainers.Map of nonempty
+StmContainers.Sets. This module is meant to be imported qualified.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #7 (line in Coconut source)
+    import typing as T  #7 (line in Coconut source)
+else:  #7 (line in Coconut source)
+    try:  #7 (line in Coconut source)
+        T = _coconut.typing  #7 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
+
+import prelude.Focus as _F  #9 (line in Coconut source)
+import prelude.StmContainers.Map as _Map  #10 (line in Coconut source)
+import prelude.StmContainers.Set as _Set  #11 (line in Coconut source)
+from prelude.base.classes import empty  #12 (line in Coconut source)
+from prelude.base.classes import pure  #12 (line in Coconut source)
+from prelude.base.do_notation import do  #13 (line in Coconut source)
+from prelude.base.io import IO  #14 (line in Coconut source)
+from prelude.base.types import Maybe  #15 (line in Coconut source)
+from prelude.base.types import Unit  #15 (line in Coconut source)
+from prelude.base.types import maybe  #15 (line in Coconut source)
+from prelude.Control.Monad.STM import STM  #16 (line in Coconut source)
+from prelude.DeferredFolds.UnfoldlM import UnfoldlM  #17 (line in Coconut source)
+from prelude.Focus import Focus  #18 (line in Coconut source)
+from prelude.ListT import ListT  #19 (line in Coconut source)
+
+
+_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #22 (line in Coconut source)
+_coconut_typevar_V_0 = _coconut.typing.TypeVar("_coconut_typevar_V_0", infer_variance=True)  #22 (line in Coconut source)
+class Multimap(_coconut.typing.Generic[_coconut_typevar_K_0, _coconut_typevar_V_0]):  #22 (line in Coconut source)
+    """
+    data Multimap key value
+    """  #25 (line in Coconut source)
+    __slots__ = ("_map",)  #26 (line in Coconut source)
+
+    def __init__(self, sets: _Map.Map[_coconut_typevar_K_0, _Set.Set[_coconut_typevar_V_0]]) -> None:  #28 (line in Coconut source)
+        self._map = sets  # NOQA (initialization)  #29 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #31 (line in Coconut source)
+        return "<Multimap>"  #31 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #31 (line in Coconut source)
+
+@_coconut_tco  #34 (line in Coconut source)
+def new() -> STM[Multimap[T.Any, T.Any]]:  #34 (line in Coconut source)
+    """
+    new :: STM (Multimap key value)
+    """  #37 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.new().__fmap__)(Multimap)  #38 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(new)  #34 (line in Coconut source)
+
+
+@_coconut_tco  #41 (line in Coconut source)
+def newIO() -> IO[Multimap[T.Any, T.Any]]:  #41 (line in Coconut source)
+    """
+    newIO :: IO (Multimap key value)
+    """  #44 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.newIO().__fmap__)(Multimap)  #45 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newIO)  #41 (line in Coconut source)
+
+
+@_coconut_tco  #48 (line in Coconut source)
+def null(m: Multimap[T.Any, T.Any]) -> STM[bool]:  #48 (line in Coconut source)
+    """
+    null :: Multimap key value -> STM Bool
+    """  #51 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.null)(m._map)  #52 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #48 (line in Coconut source)
+
+
+@do  #55 (line in Coconut source)
+async def _absent(f: Focus[Unit, T.Any], value: T.Any) -> STM[(_coconut.typing.Tuple[T.Any, _F.Change[T.Any]])]:  #56 (line in Coconut source)
+    result, change = await f.absent  #57 (line in Coconut source)
+    if not (isinstance)(change, _F.Set):  #58 (line in Coconut source)
+        return pure((result, _F.Leave()))  #59 (line in Coconut source)
+    values = await _Set.new()  #60 (line in Coconut source)
+    await _Set.insert(value, values)  #61 (line in Coconut source)
+    return pure((result, _F.Set(values)))  #62 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_absent)  #55 (line in Coconut source)
+
+
+@do  #65 (line in Coconut source)
+async def _present(f: Focus[Unit, T.Any], value: T.Any, values: _Set.Set[T.Any]) -> STM[(_coconut.typing.Tuple[T.Any, _F.Change[T.Any]])]:  #66 (line in Coconut source)
+    result = await _Set.focus(f, value, values)  #67 (line in Coconut source)
+    is_empty = await _Set.null(values)  #68 (line in Coconut source)
+    return pure((result, _F.Remove() if is_empty else _F.Leave()))  #69 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_present)  #65 (line in Coconut source)
+
+
+_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_V_1 = _coconut.typing.TypeVar("_coconut_typevar_V_1", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #72 (line in Coconut source)
+
+@_coconut_tco  #72 (line in Coconut source)
+def focus(f: Focus[Unit, _coconut_typevar_A_0], value: _coconut_typevar_V_1, key: _coconut_typevar_K_1, m: Multimap[_coconut_typevar_K_1, _coconut_typevar_V_1]) -> STM[_coconut_typevar_A_0]:  #72 (line in Coconut source)
+    """
+    focus :: (Hashable key, Hashable value) => Focus () STM result -> value -> key -> Multimap key value -> STM result
+    -- the focus is on (), since all there is to change is whether value is there
+    """  #76 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.focus)(Focus(_absent(f, value), _coconut_partial(_present, f, value)), key, m._map)  #77 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focus)  #72 (line in Coconut source)
+
+
+_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #80 (line in Coconut source)
+_coconut_typevar_V_2 = _coconut.typing.TypeVar("_coconut_typevar_V_2", infer_variance=True)  #80 (line in Coconut source)
+
+@_coconut_tco  #80 (line in Coconut source)
+def lookup(value: _coconut_typevar_V_2, key: _coconut_typevar_K_2, m: Multimap[_coconut_typevar_K_2, _coconut_typevar_V_2]) -> STM[bool]:  #80 (line in Coconut source)
+    """
+    lookup :: (Hashable key, Hashable value) => value -> key -> Multimap key value -> STM Bool
+    """  #83 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.lookup(key, m._map).__bind__)(_coconut_partial(maybe, pure(False), _coconut_partial(_Set.lookup, value)))  #84 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #80 (line in Coconut source)
+
+
+_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #87 (line in Coconut source)
+_coconut_typevar_V_3 = _coconut.typing.TypeVar("_coconut_typevar_V_3", infer_variance=True)  #87 (line in Coconut source)
+
+@_coconut_tco  #87 (line in Coconut source)
+def lookupByKey(key: _coconut_typevar_K_3, m: Multimap[_coconut_typevar_K_3, _coconut_typevar_V_3]) -> STM[Maybe[_Set.Set[_coconut_typevar_V_3]]]:  #87 (line in Coconut source)
+    """
+    lookupByKey :: Hashable key => key -> Multimap key value -> STM (Maybe (Set value))
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.lookup)(key, m._map)  #91 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupByKey)  #87 (line in Coconut source)
+
+
+_coconut_typevar_K_4 = _coconut.typing.TypeVar("_coconut_typevar_K_4", infer_variance=True)  #94 (line in Coconut source)
+_coconut_typevar_V_4 = _coconut.typing.TypeVar("_coconut_typevar_V_4", infer_variance=True)  #94 (line in Coconut source)
+
+@_coconut_tco  #94 (line in Coconut source)
+def insert(value: _coconut_typevar_V_4, key: _coconut_typevar_K_4, m: Multimap[_coconut_typevar_K_4, _coconut_typevar_V_4]) -> STM[Unit]:  #94 (line in Coconut source)
+    """
+    insert :: (Hashable key, Hashable value) => value -> key -> Multimap key value -> STM ()
+    """  #97 (line in Coconut source)
+    return _coconut_tail_call_of(focus)(_F.insert(()), value, key, m)  #98 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #94 (line in Coconut source)
+
+
+_coconut_typevar_K_5 = _coconut.typing.TypeVar("_coconut_typevar_K_5", infer_variance=True)  #101 (line in Coconut source)
+_coconut_typevar_V_5 = _coconut.typing.TypeVar("_coconut_typevar_V_5", infer_variance=True)  #101 (line in Coconut source)
+
+@_coconut_tco  #101 (line in Coconut source)
+def delete(value: _coconut_typevar_V_5, key: _coconut_typevar_K_5, m: Multimap[_coconut_typevar_K_5, _coconut_typevar_V_5]) -> STM[Unit]:  #101 (line in Coconut source)
+    """
+    delete :: (Hashable key, Hashable value) => value -> key -> Multimap key value -> STM ()
+    """  #104 (line in Coconut source)
+    return _coconut_tail_call_of(focus)(_F.delete, value, key, m)  #105 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #101 (line in Coconut source)
+
+
+_coconut_typevar_K_6 = _coconut.typing.TypeVar("_coconut_typevar_K_6", infer_variance=True)  #108 (line in Coconut source)
+
+@_coconut_tco  #108 (line in Coconut source)
+def deleteByKey(key: _coconut_typevar_K_6, m: Multimap[_coconut_typevar_K_6, T.Any]) -> STM[Unit]:  #108 (line in Coconut source)
+    """
+    deleteByKey :: Hashable key => key -> Multimap key value -> STM ()
+    """  #111 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.delete)(key, m._map)  #112 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteByKey)  #108 (line in Coconut source)
+
+
+@_coconut_tco  #115 (line in Coconut source)
+def reset(m: Multimap[T.Any, T.Any]) -> STM[Unit]:  #115 (line in Coconut source)
+    """
+    reset :: Multimap key value -> STM ()
+    -- removes everything
+    """  #119 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.reset)(m._map)  #120 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reset)  #115 (line in Coconut source)
+
+
+_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #123 (line in Coconut source)
+_coconut_typevar_V_6 = _coconut.typing.TypeVar("_coconut_typevar_V_6", infer_variance=True)  #123 (line in Coconut source)
+
+@_coconut_tco  #123 (line in Coconut source)
+def unfoldlM(m: Multimap[_coconut_typevar_K_7, _coconut_typevar_V_6]) -> UnfoldlM[STM, (_coconut.typing.Tuple[_coconut_typevar_K_7, _coconut_typevar_V_6])]:  #123 (line in Coconut source)
+    """
+    unfoldlM :: Multimap key value -> UnfoldlM STM (key, value)
+    """  #126 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.unfoldlM(m._map).__bind__)(lambda found: _Set.unfoldlM(found[1]).__fmap__(lambda value: (found[0], value)))  #127 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldlM)  #123 (line in Coconut source)
+
+
+_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #130 (line in Coconut source)
+
+@_coconut_tco  #130 (line in Coconut source)
+def unfoldlMKeys(m: Multimap[_coconut_typevar_K_8, T.Any]) -> UnfoldlM[STM, _coconut_typevar_K_8]:  #130 (line in Coconut source)
+    """
+    unfoldlMKeys :: Multimap key value -> UnfoldlM STM key
+    """  #133 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.unfoldlM(m._map).__fmap__)(_coconut.operator.itemgetter((0)))  #134 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldlMKeys)  #130 (line in Coconut source)
+
+
+_coconut_typevar_K_9 = _coconut.typing.TypeVar("_coconut_typevar_K_9", infer_variance=True)  #137 (line in Coconut source)
+_coconut_typevar_V_7 = _coconut.typing.TypeVar("_coconut_typevar_V_7", infer_variance=True)  #137 (line in Coconut source)
+
+@_coconut_tco  #137 (line in Coconut source)
+def unfoldlMByKey(key: _coconut_typevar_K_9, m: Multimap[_coconut_typevar_K_9, _coconut_typevar_V_7]) -> UnfoldlM[STM, _coconut_typevar_V_7]:  #137 (line in Coconut source)
+    """
+    unfoldlMByKey :: Hashable key => key -> Multimap key value -> UnfoldlM STM value
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(UnfoldlM)(lambda step, acc: lookupByKey(key, m).__bind__(_coconut_lambda_partial(maybe, pure(acc), lambda s: _Set.unfoldlM(s).run(step, acc))))  #141 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldlMByKey)  #137 (line in Coconut source)
+
+
+_coconut_typevar_K_10 = _coconut.typing.TypeVar("_coconut_typevar_K_10", infer_variance=True)  #144 (line in Coconut source)
+_coconut_typevar_V_8 = _coconut.typing.TypeVar("_coconut_typevar_V_8", infer_variance=True)  #144 (line in Coconut source)
+
+@_coconut_tco  #144 (line in Coconut source)
+def listT(m: Multimap[_coconut_typevar_K_10, _coconut_typevar_V_8]) -> ListT[STM, (_coconut.typing.Tuple[_coconut_typevar_K_10, _coconut_typevar_V_8])]:  #144 (line in Coconut source)
+    """
+    listT :: Multimap key value -> ListT STM (key, value)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.listT(m._map).__bind__)(lambda found: _Set.listT(found[1]).__fmap__(lambda value: (found[0], value)))  #148 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listT)  #144 (line in Coconut source)
+
+
+_coconut_typevar_K_11 = _coconut.typing.TypeVar("_coconut_typevar_K_11", infer_variance=True)  #151 (line in Coconut source)
+
+@_coconut_tco  #151 (line in Coconut source)
+def listTKeys(m: Multimap[_coconut_typevar_K_11, T.Any]) -> ListT[STM, _coconut_typevar_K_11]:  #151 (line in Coconut source)
+    """
+    listTKeys :: Multimap key value -> ListT STM key
+    """  #154 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.listT(m._map).__fmap__)(_coconut.operator.itemgetter((0)))  #155 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listTKeys)  #151 (line in Coconut source)
+
+
+_coconut_typevar_K_12 = _coconut.typing.TypeVar("_coconut_typevar_K_12", infer_variance=True)  #158 (line in Coconut source)
+_coconut_typevar_V_9 = _coconut.typing.TypeVar("_coconut_typevar_V_9", infer_variance=True)  #158 (line in Coconut source)
+
+@_coconut_tco  #158 (line in Coconut source)
+def listTByKey(key: _coconut_typevar_K_12, m: Multimap[_coconut_typevar_K_12, _coconut_typevar_V_9]) -> ListT[STM, _coconut_typevar_V_9]:  #158 (line in Coconut source)
+    """
+    listTByKey :: Hashable key => key -> Multimap key value -> ListT STM value
+    """  #161 (line in Coconut source)
+    return _coconut_tail_call_of(ListT.__lift__(lookupByKey(key, m)).__bind__)(_coconut_partial(maybe, empty, _Set.listT))  #162 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listTByKey)  #158 (line in Coconut source)
+
+
+__all__ = [  #165 (line in Coconut source)
+    "Multimap",  #166 (line in Coconut source)
+    "new",  #167 (line in Coconut source)
+    "newIO",  #168 (line in Coconut source)
+    "null",  #169 (line in Coconut source)
+    "focus",  #170 (line in Coconut source)
+    "lookup",  #171 (line in Coconut source)
+    "lookupByKey",  #172 (line in Coconut source)
+    "insert",  #173 (line in Coconut source)
+    "delete",  #174 (line in Coconut source)
+    "deleteByKey",  #175 (line in Coconut source)
+    "reset",  #176 (line in Coconut source)
+    "unfoldlM",  #177 (line in Coconut source)
+    "unfoldlMKeys",  #178 (line in Coconut source)
+    "unfoldlMByKey",  #179 (line in Coconut source)
+    "listT",  #180 (line in Coconut source)
+    "listTKeys",  #181 (line in Coconut source)
+    "listTByKey"]  #182 (line in Coconut source)

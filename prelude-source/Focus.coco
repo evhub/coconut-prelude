@@ -1,0 +1,404 @@
+"""
+Focus (the focus package): what to do with one element of a data structure,
+which may or may not be there.
+
+A Focus is a pair of actions, for when the element is missing and for when
+it's present, that both result in what to do with it (a Change). Being a
+monad, focuses are put together out of others, and the whole of one only
+looks the element up once:
+
+    @do
+    async def pop_or(default: int) -> Focus[int, int]:
+        found = await lookupAndDelete
+        return pure(fromMaybe(default, found))
+
+StmContainers' containers have a focus function to run one with, and
+focusMaybe runs one on a Maybe. This module is meant to be imported qualified.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, \fmap, asTypeOf, bind, mappend, pure, seqM
+from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
+from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar
+from prelude.Control.Monad.State import State, runState
+from prelude.util import deriving
+
+
+union Change[A]:
+    """
+    data Change a = Leave | Remove | Set a
+    -- what to do with an element
+    """
+    data Leave()
+    data Remove()
+    data Set(element: A)
+
+    with:
+        def __fmap__(self, func: T.Any -> T.Any) -> Change[T.Any] =
+            Set(func(self.element)) if self `isinstance` Set else self
+
+        def __mappend__(self, other: Change[T.Any]) -> Change[T.Any] =
+            self if other `isinstance` Leave else other
+
+        @staticmethod
+        def __mempty__() -> Change[T.Any] = Leave()
+
+
+deriving("Ord")(Change)
+
+
+data Focus[E, A](absent: T.Any, present: E -> T.Any) from Monadic[A]:
+    """
+    data Focus element m result = Focus (m (result, Change element)) (element -> m (result, Change element))
+    -- what to do if there's no element, and if there is
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> Focus[T.Any, B] = cases((x, Leave()), _ => (x, Leave()))
+
+    def __fmap__[B](self, func: A -> B) -> Focus[E, B] =
+        _changing((_, x, change) => (func(x), change), self)
+
+    def __bind__[B](self, func: A -> Focus[E, B]) -> Focus[E, B] = Focus(
+        self.absent `bind` (found => _then(found, func, nothing)),
+        x => self.present(x) `bind` (found => _then(found, func, Just(x))),
+    )
+
+    @staticmethod
+    def __lift__(m: T.Any) -> Focus[T.Any, T.Any] =
+        fmap((,)$(?, Leave()), m) |> (found => Focus(found, _ => found))
+
+    def __repr__(self) -> str = "<Focus>"
+
+
+def _run_on(element: Maybe[T.Any], focus: Focus[T.Any, T.Any]) -> T.Any =
+    focus.present(element.x) if element `isinstance` Just else focus.absent
+
+
+def _then(found: (T.Any; Change[T.Any]), func: T.Any -> T.Any, element: Maybe[T.Any]) -> T.Any =
+    """The rest of a focus, on what the first part of it has left of the element."""
+    _run_on(
+        _changed(element, found[1]), func(found[0]) `asTypeOf` _nothing_to_do
+    ) |> fmap$(after => (after[0], mappend(found[1], after[1])))
+
+
+case def _changed:
+    type(element: Maybe[T.Any], change: Change[T.Any]) -> Maybe[T.Any]
+    case(element, Leave()) = element
+    case(_, Remove()) = nothing
+    case(_, Set(x)) = Just(x)
+
+
+def _changing(func: (Maybe[T.Any], T.Any, Change[T.Any]) -> (T.Any; Change[T.Any]), focus: Focus[T.Any, T.Any]) -> Focus[T.Any, T.Any] =
+    """A focus with func called on the element, result, and change."""
+    Focus(
+        focus.absent |> fmap$(found => func(nothing, *found)),
+        x => focus.present(x) |> fmap$(found => func(Just(x), *found)),
+    )
+
+
+# (put, for a Maybe that says what's there, and not whether it changes)
+def _put(x: Maybe[T.Any]) -> Change[T.Any] = maybe(Remove(), y => Set(y), x)
+
+
+def focusMaybe(focus: Focus[T.Any, T.Any], element: Maybe[T.Any]) -> T.Any =
+    """
+    focusMaybe :: Monad m => Focus a m b -> Maybe a -> m (b, Maybe a)
+    -- (not in the focus package) runs a focus on an element that may be there
+    """
+    _run_on(element, focus) |> fmap$(found => (found[0], _changed(element, found[1])))
+
+
+# Making focuses out of functions:
+
+
+def cases(absent: (T.Any; Change[T.Any]), present: T.Any -> (T.Any; Change[T.Any])) -> Focus[T.Any, T.Any] =
+    """
+    cases :: Monad m => (b, Change a) -> (a -> (b, Change a)) -> Focus a m b
+    """
+    Focus(pure(absent), present ..> pure)
+
+
+def unitCases(absent: Change[T.Any], present: T.Any -> Change[T.Any]) -> Focus[T.Any, Unit] =
+    """
+    unitCases :: Monad m => Change a -> (a -> Change a) -> Focus a m ()
+    """
+    cases(((), absent), x => ((), present(x)))
+
+
+def casesM(absent: T.Any, present: T.Any -> T.Any) -> Focus[T.Any, T.Any] =
+    """
+    casesM :: m (b, Change a) -> (a -> m (b, Change a)) -> Focus a m b
+    """
+    Focus(absent, present)
+
+
+def unitCasesM(absent: T.Any, present: T.Any -> T.Any) -> Focus[T.Any, Unit] =
+    """
+    unitCasesM :: Monad m => m (Change a) -> (a -> m (Change a)) -> Focus a m ()
+    """
+    Focus(absent |> fmap$(change => ((), change)), x => present(x) |> fmap$(change => ((), change)))
+
+
+_nothing_to_do: Focus[T.Any, Unit] = unitCases(Leave(), const(Leave()))
+
+
+# Reading:
+
+#: member :: Monad m => Focus a m Bool
+member: Focus[T.Any, bool] = cases((False, Leave()), _ => (True, Leave()))
+
+#: lookup :: Monad m => Focus a m (Maybe a)
+lookup: Focus[T.Any, Maybe[T.Any]] = cases((nothing, Leave()), x => (Just(x), Leave()))
+
+
+def lookupWithDefault[A](default: A) -> Focus[A, A] =
+    """
+    lookupWithDefault :: Monad m => a -> Focus a m a
+    """
+    cases((default, Leave()), x => (x, Leave()))
+
+
+def lookupWithDefaultM(default: T.Any) -> Focus[T.Any, T.Any] =
+    """
+    lookupWithDefaultM :: Monad m => m a -> Focus a m a
+    """
+    casesM(default |> fmap$(x => (x, Leave())), x => pure((x, Leave())))
+
+
+# Changing:
+
+#: delete :: Monad m => Focus a m ()
+delete: Focus[T.Any, Unit] = unitCases(Leave(), const(Remove()))
+
+#: lookupAndDelete :: Monad m => Focus a m (Maybe a)
+lookupAndDelete: Focus[T.Any, Maybe[T.Any]] = cases((nothing, Leave()), x => (Just(x), Remove()))
+
+
+def insert[A](x: A) -> Focus[A, Unit] =
+    """
+    insert :: Monad m => a -> Focus a m ()
+    """
+    unitCases(Set(x), const(Set(x)))
+
+
+def insertM(m: T.Any) -> Focus[T.Any, Unit] =
+    """
+    insertM :: Monad m => m a -> Focus a m ()
+    """
+    unitCasesM(fmap(Set, m), const(fmap(Set, m)))
+
+
+def insertOrMerge[A](merge: (A, A) -> A, x: A) -> Focus[A, Unit] =
+    """
+    insertOrMerge :: Monad m => (a -> a -> a) -> a -> Focus a m ()
+    -- merge(new, old), if there's an old one
+    """
+    unitCases(Set(x), old => Set(merge(x, old)))
+
+
+def insertOrMergeM(merge: (T.Any, T.Any) -> T.Any, m: T.Any) -> Focus[T.Any, Unit] =
+    """
+    insertOrMergeM :: Monad m => (a -> a -> m a) -> m a -> Focus a m ()
+    """
+    unitCasesM(fmap(Set, m), old => m `bind` (x => merge(x, old) |> fmap$(Set)))
+
+
+def alter[A](func: Maybe[A] -> Maybe[A]) -> Focus[A, Unit] =
+    """
+    alter :: Monad m => (Maybe a -> Maybe a) -> Focus a m ()
+    """
+    unitCases(maybe(Leave(), x => Set(x), func(nothing)), x => _put(func(Just(x))))
+
+
+def alterM(func: Maybe[T.Any] -> T.Any) -> Focus[T.Any, Unit] =
+    """
+    alterM :: Monad m => (Maybe a -> m (Maybe a)) -> Focus a m ()
+    """
+    unitCasesM(func(nothing) |> fmap$(maybe$(Leave(), x => Set(x))), x => func(Just(x)) |> fmap$(_put))
+
+
+def adjust[A](func: A -> A) -> Focus[A, Unit] =
+    """
+    adjust :: Monad m => (a -> a) -> Focus a m ()
+    """
+    unitCases(Leave(), func ..> Set)
+
+
+def adjustM(func: T.Any -> T.Any) -> Focus[T.Any, Unit] =
+    """
+    adjustM :: Monad m => (a -> m a) -> Focus a m ()
+    """
+    unitCasesM(pure(Leave()), x => fmap(Set, func(x)))
+
+
+def update[A](func: A -> Maybe[A]) -> Focus[A, Unit] =
+    """
+    update :: Monad m => (a -> Maybe a) -> Focus a m ()
+    """
+    unitCases(Leave(), func ..> _put)
+
+
+def updateM(func: T.Any -> T.Any) -> Focus[T.Any, Unit] =
+    """
+    updateM :: Monad m => (a -> m (Maybe a)) -> Focus a m ()
+    """
+    unitCasesM(pure(Leave()), x => fmap(_put, func(x)))
+
+
+def accessAndAdjust[S, A](access: S -> A, func: S -> S) -> Focus[S, Maybe[A]] =
+    """
+    accessAndAdjust :: Monad m => (s -> a) -> (s -> s) -> Focus s m (Maybe a)
+    """
+    liftStateFn(s => (access(s), func(s)))
+
+
+def liftState[S, A](state: State[S, A]) -> Focus[S, Maybe[A]] =
+    """
+    liftState :: Monad m => State s a -> Focus s m (Maybe a)
+    """
+    liftStateFn(runState$(state))
+
+
+def liftStateFn[S, A](func: S -> (A; S)) -> Focus[S, Maybe[A]] =
+    """
+    liftStateFn :: Monad m => (s -> (a, s)) -> Focus s m (Maybe a)
+    """
+    cases((nothing, Leave()), s => func(s) |> (found => (Just(found[0]), Set(found[1]))))
+
+
+# Composition:
+
+
+def mappingInput(there: T.Any -> T.Any, back: T.Any -> T.Any, focus: Focus[T.Any, T.Any]) -> Focus[T.Any, T.Any] =
+    """
+    mappingInput :: Monad m => (a -> b) -> (b -> a) -> Focus a m x -> Focus b m x
+    """
+    _changing((_, x, change) => (x, fmap(there, change)), Focus(focus.absent, back ..> focus.present))
+
+
+def extractingInput(focus: Focus[T.Any, T.Any]) -> Focus[T.Any, T.Any] =
+    """
+    extractingInput :: Monad m => Focus a m b -> Focus a m (b, Maybe a)
+    """
+    _changing((element, x, change) => ((x, element), change), focus)
+
+
+def projectingChange(func: Change[T.Any] -> T.Any, focus: Focus[T.Any, T.Any]) -> Focus[T.Any, T.Any] =
+    """
+    projectingChange :: Monad m => (Change a -> c) -> Focus a m b -> Focus a m (b, c)
+    """
+    _changing((_, x, change) => ((x, func(change)), change), focus)
+
+
+def extractingChange(focus: Focus[T.Any, T.Any]) -> Focus[T.Any, T.Any] =
+    """
+    extractingChange :: Monad m => Focus a m b -> Focus a m (b, Change a)
+    """
+    projectingChange(ident, focus)
+
+
+def testingIfModifies(focus: Focus[T.Any, T.Any]) -> Focus[T.Any, (T.Any; bool)] =
+    """
+    testingIfModifies :: Monad m => Focus a m b -> Focus a m (b, Bool)
+    -- whether it changes the element at all
+    """
+    projectingChange(change => not change `isinstance` Leave, focus)
+
+
+def testingIfRemoves(focus: Focus[T.Any, T.Any]) -> Focus[T.Any, (T.Any; bool)] =
+    """
+    testingIfRemoves :: Monad m => Focus a m b -> Focus a m (b, Bool)
+    """
+    projectingChange(change => change `isinstance` Remove, focus)
+
+
+def testingIfInserts(focus: Focus[T.Any, T.Any]) -> Focus[T.Any, (T.Any; bool)] =
+    """
+    testingIfInserts :: Monad m => Focus a m b -> Focus a m (b, Bool)
+    -- whether there was no element, and now there is
+    """
+    testingSizeChange(False, False, True, focus)
+
+
+case def _size_change:
+    type(sizes: (T.Any; T.Any; T.Any), element: Maybe[T.Any], change: Change[T.Any]) -> T.Any
+    case((_, _, more), Nothing(), Set(_)) = more
+    case((fewer, _, _), Just(_), Remove()) = fewer
+    case((_, same, _), _, _) = same
+
+
+def testingSizeChange(fewer: T.Any, same: T.Any, more: T.Any, focus: Focus[T.Any, T.Any]) -> Focus[T.Any, T.Any] =
+    """
+    testingSizeChange :: Monad m => sizeChange -> sizeChange -> sizeChange -> Focus a m b -> Focus a m (b, sizeChange)
+    -- which of these happens to the number of elements
+    """
+    _changing((element, x, change) => ((x, _size_change((fewer, same, more), element, change)), change), focus)
+
+
+# STM:
+
+
+case def _new_variable:
+    type(found: (T.Any; Change[T.Any])) -> STM[(T.Any; Change[T.Any])]
+    case((x, Set(new))) = newTVar(new) |> fmap$(tvar => (x, Set(tvar)))
+    case((x, _)) = STM.__pure__((x, Leave()))
+
+
+case def _write_variable:
+    type(tvar: TVar[T.Any], found: (T.Any; Change[T.Any])) -> STM[(T.Any; Change[T.Any])]
+    case(tvar, (x, Set(new))) = writeTVar(tvar, new) `seqM` STM.__pure__((x, Leave()))
+    case(_, found) = STM.__pure__(found)
+
+
+def onTVarValue(focus: Focus[T.Any, T.Any]) -> Focus[TVar[T.Any], T.Any] =
+    """
+    onTVarValue :: Focus a STM b -> Focus (TVar a) STM b
+    """
+    Focus(
+        focus.absent `bind` _new_variable,
+        tvar => readTVar(tvar) `bind` focus.present `bind` _write_variable$(tvar),
+    )
+
+
+__all__ = [
+    "Focus",
+    "focusMaybe",
+    "Change",
+    "cases",
+    "unitCases",
+    "casesM",
+    "unitCasesM",
+    "member",
+    "lookup",
+    "lookupWithDefault",
+    "lookupWithDefaultM",
+    "delete",
+    "lookupAndDelete",
+    "insert",
+    "insertM",
+    "insertOrMerge",
+    "insertOrMergeM",
+    "alter",
+    "alterM",
+    "adjust",
+    "adjustM",
+    "update",
+    "updateM",
+    "accessAndAdjust",
+    "liftState",
+    "liftStateFn",
+    "mappingInput",
+    "extractingInput",
+    "projectingChange",
+    "extractingChange",
+    "testingIfModifies",
+    "testingIfRemoves",
+    "testingIfInserts",
+    "testingSizeChange",
+    "onTVarValue",
+    "Leave",
+    "Remove",
+    "Set",
+]

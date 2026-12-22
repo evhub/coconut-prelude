@@ -1,0 +1,43 @@
+"""
+Crypto.KDF.Scrypt (the crypton package): keys out of passwords, in a way
+that takes time and memory, so that it's costly to try many passwords.
+
+    salt = await getRandomBytes(16)
+    generate(Parameters(n=2**17, r=8, p=1, outputLength=32), password, salt)
+
+This module is meant to be imported qualified.
+"""
+
+import hashlib
+
+from prelude.Data.ByteArray import ByteArrayAccess, convert
+
+
+data Parameters(n: int, r: int, p: int, outputLength: int):
+    """
+    data Parameters = Parameters {n :: Word64, r :: Int, p :: Int, outputLength :: Int}
+    -- n is how costly it is, and has to be a power of 2; it takes 128 * n * r
+    --  bytes of memory, p times
+    """
+
+
+def generate(params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes =
+    """
+    generate :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray output) => Parameters -> password -> salt -> output
+    """
+    hashlib.scrypt(
+        convert(password),
+        salt=convert(salt),
+        n=params.n,
+        r=params.r,
+        p=params.p,
+        # (as much as it takes, rather than at most 32 MiB)
+        maxmem=128 * params.r * (params.n + params.p + 2),
+        dklen=params.outputLength,
+    )
+
+
+__all__ = [
+    "Parameters",
+    "generate",
+]

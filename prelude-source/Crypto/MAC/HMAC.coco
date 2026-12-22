@@ -1,0 +1,105 @@
+"""
+Crypto.MAC.HMAC (the crypton package): codes that only someone who has a key
+can have made from a message.
+
+    code = hmac(SHA256(), key, message)
+    code == HMAC(received)  # in a time that doesn't tell how much is right
+
+This module is meant to be imported qualified, apart from hmac and HMAC.
+"""
+
+import typing as T
+
+from prelude.Crypto.Hash import Digest, hashFinalize, hashInitWith, hashUpdate, hashUpdates, hashWith
+from prelude.Crypto.Hash.Algorithms import HashAlgorithm, hashBlockSize
+from prelude.Data.ByteArray import ByteArrayAccess, constEq, convert, xor
+import prelude.Crypto.Hash as _Hash
+
+
+data HMAC(hmacGetDigest: Digest):
+    """
+    newtype HMAC a = HMAC {hmacGetDigest :: Digest a}
+    """
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` HMAC and constEq(self.hmacGetDigest, T.cast(HMAC, other).hmacGetDigest)
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.hmacGetDigest)
+
+    def __bytes__(self) -> bytes = self.hmacGetDigest.digest
+
+
+data Context(outer: _Hash.Context, inner: _Hash.Context):
+    """
+    data Context hashalg
+    -- an HMAC of the bytes so far, which doesn't change: adding more makes a new one
+    """
+
+    def __repr__(self) -> str = "<Context>"
+
+
+def _fit_key(alg: HashAlgorithm, key: bytes) -> bytes =
+    """A key that's as long as a block of the hash."""
+    fitting.ljust(size, b"\0") where:
+        size = hashBlockSize(alg)
+        fitting = key if len(key) <= size else convert(hashWith(alg, key))
+
+
+def hmac(alg: HashAlgorithm, key: ByteArrayAccess, message: ByteArrayAccess) -> HMAC =
+    """
+    hmac :: (ByteArrayAccess key, ByteArrayAccess message, HashAlgorithm a) => key -> message -> HMAC a
+    -- with the algorithm first, which Haskell tells from the type
+    """
+    finalize(update(initialize(alg, key), message))
+
+
+def hmacLazy(alg: HashAlgorithm, key: ByteArrayAccess, chunks: ByteArrayAccess$[]) -> HMAC =
+    """
+    hmacLazy :: (ByteArrayAccess key, HashAlgorithm a) => key -> Lazy.ByteString -> HMAC a
+    -- of a message in chunks, one at a time
+    """
+    finalize(updates(initialize(alg, key), chunks))
+
+
+def initialize(alg: HashAlgorithm, key: ByteArrayAccess) -> Context =
+    """
+    initialize :: (ByteArrayAccess key, HashAlgorithm a) => key -> Context a
+    """
+    Context(start(0x5c), start(0x36)) where:
+        fitted = _fit_key(alg, convert(key))
+        start = def (pad: int) => hashUpdate(hashInitWith(alg), xor(fitted, bytes([pad]) * len(fitted)))
+
+
+def update(ctx: Context, b: ByteArrayAccess) -> Context =
+    """
+    update :: (ByteArrayAccess message, HashAlgorithm a) => Context a -> message -> Context a
+    """
+    updates(ctx, [b])
+
+
+def updates(ctx: Context, bs: ByteArrayAccess$[]) -> Context =
+    """
+    updates :: (ByteArrayAccess message, HashAlgorithm a) => Context a -> [message] -> Context a
+    """
+    Context(ctx.outer, hashUpdates(ctx.inner, bs))
+
+
+def finalize(ctx: Context) -> HMAC =
+    """
+    finalize :: HashAlgorithm a => Context a -> HMAC a
+    """
+    HMAC(hashFinalize(hashUpdate(ctx.outer, hashFinalize(ctx.inner))))
+
+
+__all__ = [
+    "HMAC",
+    "Context",
+    "hmac",
+    "hmacLazy",
+    "initialize",
+    "update",
+    "updates",
+    "finalize",
+]
