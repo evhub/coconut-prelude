@@ -1,0 +1,158 @@
+"""
+Control.Comonad.Cofree (the free package): the cofree comonad of a
+functor f, a tree in which every node has a value (head) and an f of
+subtrees (tail). With f = Maybe it's a non-empty list, with f = [] a rose
+tree, and with f = Identity an infinite stream.
+
+A Cofree is lazy: the tails that unfold, coiter, fmap, and extend make are
+only computed when they're looked at, so it can be infinite.
+
+    nats = coiter(n => Identity(n + 1), 0)
+    unwrap(unwrap(nats).runIdentity).runIdentity.head == 2
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, liftA2, bind
+from prelude.base.foldable import traverse, toList
+from prelude.base.show import showsPrec
+from prelude.Control.Comonad import extract, extend
+
+
+class Cofree[A]:
+    """
+    data Cofree f a = a :< f (Cofree f a)
+    -- Cofree(head, tail), or Cofree.lazy(head, () => tail). A Functor,
+    --  Comonad, Foldable, and Traversable (if f is one)
+    """
+
+    __match_args__ = ("head", "tail")
+
+    def __init__(self, head: A, tail: T.Any) -> None:
+        self.head: A = head
+        self._tail = () => tail
+
+    @classmethod
+    def lazy[B](cls, head: B, tail: () -> T.Any) -> Cofree[B]:
+        """A Cofree whose tail is computed (once) when it's needed."""
+        w = Cofree(head, None)
+        w._tail = memoize(1)(tail)  # NOQA (setting up the lazy tail)
+        return w
+
+    @property
+    def tail(self) -> T.Any = self._tail()
+
+    def __fmap__[B](self, func: A -> B) -> Cofree[B] =
+        Cofree.lazy(func(self.head), () => fmap(fmap$(func), self.tail))
+
+    def __extract__(self) -> A = self.head
+
+    def __extend__[B](self, func: Cofree[A] -> B) -> Cofree[B] =
+        Cofree.lazy(func(self), () => fmap(extend$(func), self.tail))
+
+    def __toList__(self) -> T.Iterator[A] = iter((self.head,) :: flatten(toList(w) for w in toList(self.tail)))
+
+    def __traverse__(self, func: A -> T.Any) -> T.Any =
+        liftA2(Cofree, func(self.head), traverse(traverse$(func), self.tail))
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` Cofree and self.head == other.head and self.tail == other.tail
+
+    def __hash__(self) -> int = hash((Cofree, self.head, self.tail))
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        s => (f"({inner})" if d > 5 else inner) + s where:
+            inner = showsPrec(6, self.head)(" :< " + showsPrec(6, self.tail)(""))
+
+    def __repr__(self) -> str = f"Cofree({self.head!r}, ...)"
+
+
+def unwrap(w: Cofree[T.Any]) -> T.Any =
+    """
+    unwrap :: ComonadCofree f w => w a -> f (w a)
+    -- the tail
+    """
+    w.tail
+
+
+def section(xs: T.Any) -> Cofree[T.Any] =
+    """
+    section :: Comonad f => f a -> Cofree f a
+    """
+    Cofree.lazy(extract(xs), () => extend(section, xs))
+
+
+def coiter[A](func: A -> T.Any, x: A) -> Cofree[A] =
+    """
+    coiter :: Functor f => (a -> f a) -> a -> Cofree f a
+    -- x, then everything that func leads to from it
+    """
+    Cofree.lazy(x, () => fmap(coiter$(func), func(x)))
+
+
+def coiterW(func: T.Any -> T.Any, w: T.Any) -> Cofree[T.Any] =
+    """
+    coiterW :: (Comonad w, Functor f) => (w a -> f (w a)) -> w a -> Cofree f a
+    """
+    Cofree.lazy(extract(w), () => fmap(coiterW$(func), func(w)))
+
+
+def \unfold[A, B](func: B -> (A; T.Any), seed: B) -> Cofree[A] =
+    """
+    unfold :: Functor f => (b -> (a, f b)) -> b -> Cofree f a
+    """
+    Cofree.lazy(x, () => fmap(\unfold$(func), seeds)) where:
+        x, seeds = func(seed)
+
+
+def unfoldM(func: T.Any -> T.Any, seed: T.Any) -> T.Any =
+    """
+    unfoldM :: (Traversable f, Monad m) => (b -> m (a, f b)) -> b -> m (Cofree f a)
+    """
+    func(seed) `bind` (def ((x, seeds)) => fmap(Cofree$(x), traverse(unfoldM$(func), seeds)))
+
+
+def hoistCofree[A](nat: T.Any -> T.Any, w: Cofree[A]) -> Cofree[A] =
+    """
+    hoistCofree :: Functor f => (forall x. f x -> g x) -> Cofree f a -> Cofree g a
+    -- applies nat to every tail
+    """
+    Cofree.lazy(w.head, () => nat(fmap(hoistCofree$(nat), w.tail)))
+
+
+def leaves(func: T.Any -> T.Any, w: Cofree[T.Any]) -> T.Any =
+    """
+    leaves :: (Applicative f, Traversable g) => (a -> f a) -> Cofree g a -> f (Cofree g a)
+    -- a traversal of the values that have nothing below them
+    """
+    _traverse_where(func, (children => not children), w)
+
+
+def shoots(func: T.Any -> T.Any, w: Cofree[T.Any]) -> T.Any =
+    """
+    shoots :: (Applicative f, Traversable g) => (a -> f a) -> Cofree g a -> f (Cofree g a)
+    -- a traversal of the values that have something below them
+    """
+    _traverse_where(func, (children => bool(children)), w)
+
+
+def _traverse_where(func: T.Any -> T.Any, pred: T.List[T.Any] -> bool, w: Cofree[T.Any]) -> T.Any =
+    (
+        liftA2(Cofree, func(w.head), below) if pred(list(toList(w.tail)))
+        else fmap(tail => Cofree(w.head, tail), below)
+    ) where:
+        below = traverse(_traverse_where$(func, pred), w.tail)
+
+
+__all__ = [
+    "Cofree",
+    "unwrap",
+    "section",
+    "coiter",
+    "coiterW",
+    "unfold",
+    "unfoldM",
+    "hoistCofree",
+    "leaves",
+    "shoots",
+]

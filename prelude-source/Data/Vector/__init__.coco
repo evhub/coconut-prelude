@@ -18,11 +18,13 @@ create here run ST code on them.
 import builtins as _builtins
 import typing as T
 
-from prelude.base.types import Maybe, Just, nothing, gt
-from prelude.base.foldable import traverse, mapM_ as _mapM_
+from prelude.base.types import Maybe, Either, Ordering, Unit, Just, nothing, gt, eq, compare
+from prelude.base.foldable import traverse, mapM_ as _mapM_, foldMap as _foldMap, sequenceA, sequence_ as _sequence_
 from prelude.Control.Monad import foldM as _foldM
-from prelude.base.classes import bind
+from prelude.base.classes import \fmap, pure, bind
 from prelude.Control.Monad.ST import runST
+from prelude.Data.Either import partitionEithers
+from prelude.Data.List import groupBy as _groupBy
 from prelude.Data.Vector.Mutable import thaw, freeze, MVector
 
 
@@ -601,6 +603,408 @@ def scanr1(func: (A, A) -> A, v: Vector[A]) -> Vector[A] =
 def convert(v: A$[]) -> Vector[A] = tuple(v)
 
 
+# Functions that skip the bounds checks in Haskell (they're still made here):
+
+unsafeHead = head
+unsafeLast = last
+unsafeInit = init
+unsafeTail = tail
+unsafeTake = take
+unsafeDrop = drop
+unsafeSlice = \slice
+unsafeUpd = unsafeUpdate = update
+unsafeAccum = unsafeAccumulate = accum
+unsafeBackpermute = backpermute
+unsafeFreeze = freeze
+unsafeThaw = thaw
+
+
+# Monadic construction and indexing:
+
+
+def indexM(v: Vector[A], i: int) -> T.Any =
+    """
+    indexM :: Monad m => Vector a -> Int -> m a
+    """
+    pure(index(v, i))
+
+
+def headM(v: Vector[A]) -> T.Any = pure(head(v))
+
+
+def lastM(v: Vector[A]) -> T.Any = pure(last(v))
+
+
+unsafeIndexM = indexM
+unsafeHeadM = headM
+unsafeLastM = lastM
+
+
+def replicateM(n: int, action: T.Any) -> T.Any =
+    """
+    replicateM :: Monad m => Int -> m a -> m (Vector a)
+    """
+    sequenceA(replicate(n, action))
+
+
+def generateM(n: int, func: int -> T.Any) -> T.Any =
+    """
+    generateM :: Monad m => Int -> (Int -> m a) -> m (Vector a)
+    """
+    mapM(func, tuple(range(n)))
+
+
+#: a vector built from the left, as (all but the last element, the last element), or None if it's empty
+type _Cells = (T.Any; T.Any)?
+
+
+def _from_cells(cells: _Cells) -> Vector[T.Any] =
+    tuple(unfold(_uncell, cells))[::-1]
+
+
+def _uncell(cells: _Cells) -> (T.Any; _Cells)? = (cells[1], cells[0]) if cells is not None else None
+
+
+def _unfold_m(n: int?, func: T.Any -> T.Any, cells: _Cells, seed: T.Any) -> T.Any =
+    """The elements that func gives, at most n (if there's a limit), after cells."""
+    pure(_from_cells(cells)) if n is not None and n <= 0 else func(seed) `bind` (
+        step => (
+            _unfold_m(n - 1 if n is not None else None, func, (cells, step.x[0]), step.x[1]) if step `isinstance` Just
+            else pure(_from_cells(cells))
+        )
+    )
+
+
+def unfoldrM(func: B -> T.Any, seed: B) -> T.Any =
+    """
+    unfoldrM :: Monad m => (b -> m (Maybe (a, b))) -> b -> m (Vector a)
+    """
+    _unfold_m(None, func, None, seed)
+
+
+def unfoldrNM(n: int, func: B -> T.Any, seed: B) -> T.Any =
+    """
+    unfoldrNM :: Monad m => Int -> (b -> m (Maybe (a, b))) -> b -> m (Vector a)
+    """
+    _unfold_m(n, func, None, seed)
+
+
+def unfoldrExactNM(n: int, func: B -> T.Any, seed: B) -> T.Any =
+    """
+    unfoldrExactNM :: Monad m => Int -> (b -> m (a, b)) -> b -> m (Vector a)
+    """
+    unfoldrNM(n, func ..> fmap$(Just), seed)
+
+
+def iterateNM(n: int, func: A -> T.Any, x: A) -> T.Any =
+    """
+    iterateNM :: Monad m => Int -> (a -> m a) -> a -> m (Vector a)
+    """
+    pure(()) if n <= 0 else _foldM(
+        (cells, _) => func(cells[1]) |> fmap$(y => (cells, y)), (None, x), range(n - 1)
+    ) |> fmap$(_from_cells)
+
+
+def createT(st: T.Any) -> T.Any =
+    """
+    createT :: Traversable f => (forall s. ST s (f (MVector s a))) -> f (Vector a)
+    """
+    runST(st `bind` traverse$(freeze))
+
+
+def constructrN(n: int, func: Vector[A] -> A) -> Vector[A] =
+    """
+    constructrN :: Int -> (Vector a -> a) -> Vector a
+    -- constructN from the right
+    """
+    iterate((def (v: Vector[A]) => (func(v),) + v), ())$[max(0, n)]
+
+
+def update_(v: Vector[A], indices: int$[], xs: A$[]) -> Vector[A] =
+    """
+    update_ :: Vector a -> Vector Int -> Vector a -> Vector a
+    """
+    update(v, _builtins.zip(indices, xs))
+
+
+def accumulate_(func: (A, B) -> A, v: Vector[A], indices: int$[], xs: B$[]) -> Vector[A] =
+    """
+    accumulate_ :: (a -> b -> a) -> Vector a -> Vector Int -> Vector b -> Vector a
+    """
+    accum(func, v, _builtins.zip(indices, xs))
+
+
+unsafeUpdate_ = update_
+unsafeAccumulate_ = accumulate_
+
+
+# More maps and zips:
+
+
+def imapM_(func: (int, A) -> T.Any, v: Vector[A]) -> T.Any = _mapM_((def ((i, x)) => func(i, x)), indexed(v))
+
+
+def iforM(v: Vector[A], func: (int, A) -> T.Any) -> T.Any = imapM(func, v)
+
+
+def iforM_(v: Vector[A], func: (int, A) -> T.Any) -> T.Any = imapM_(func, v)
+
+
+def zipWith4(func: (...) -> T.Any, *vs: Vector[T.Any]) -> Vector[T.Any] =
+    """
+    zipWith4 :: (a -> b -> c -> d -> e) -> Vector a -> Vector b -> Vector c -> Vector d -> Vector e
+    -- (any number of vectors)
+    """
+    starmap(func, _builtins.zip(*vs)) |> tuple
+
+
+zipWith5 = zipWith6 = zipWith4
+
+
+def izipWith3(func: (...) -> T.Any, *vs: Vector[T.Any]) -> Vector[T.Any] =
+    """
+    izipWith3 :: (Int -> a -> b -> c -> d) -> Vector a -> Vector b -> Vector c -> Vector d
+    -- (any number of vectors)
+    """
+    starmap(func, _builtins.zip(count(), *vs)) |> tuple
+
+
+izipWith4 = izipWith5 = izipWith6 = izipWith3
+
+
+def zip4(*vs: Vector[T.Any]) -> Vector[T.Any] =
+    """
+    zip4 :: Vector a -> Vector b -> Vector c -> Vector d -> Vector (a, b, c, d)
+    -- (any number of vectors)
+    """
+    _builtins.zip(*vs) |> tuple
+
+
+zip5 = zip6 = zip4
+
+
+def _unzip_n(n: int, v: Vector[T.Any]) -> T.Any = tuple(tuple(xs[i] for xs in v) for i in range(n))
+
+
+unzip4 = _unzip_n$(4)
+unzip5 = _unzip_n$(5)
+unzip6 = _unzip_n$(6)
+
+
+def zipWithM(func: (A, B) -> T.Any, v1: Vector[A], v2: Vector[B]) -> T.Any =
+    """
+    zipWithM :: Monad m => (a -> b -> m c) -> Vector a -> Vector b -> m (Vector c)
+    """
+    sequenceA(zipWith(func, v1, v2))
+
+
+def izipWithM(func: (int, A, B) -> T.Any, v1: Vector[A], v2: Vector[B]) -> T.Any = sequenceA(izipWith(func, v1, v2))
+
+
+def zipWithM_(func: (A, B) -> T.Any, v1: Vector[A], v2: Vector[B]) -> T.Any = _sequence_(zipWith(func, v1, v2))
+
+
+def izipWithM_(func: (int, A, B) -> T.Any, v1: Vector[A], v2: Vector[B]) -> T.Any = _sequence_(izipWith(func, v1, v2))
+
+
+sequence = sequenceA
+sequence_ = _sequence_
+
+
+# More filters:
+
+
+def filterM(pred: A -> T.Any, v: Vector[A]) -> T.Any =
+    """
+    filterM :: Monad m => (a -> m Bool) -> Vector a -> m (Vector a)
+    """
+    mapM(pred, v) |> fmap$(keep => tuple(x for x, ok in _builtins.zip(v, keep) if ok))
+
+
+def mapMaybeM(func: A -> T.Any, v: Vector[A]) -> T.Any = mapM(func, v) |> fmap$(catMaybes)
+
+
+def imapMaybeM(func: (int, A) -> T.Any, v: Vector[A]) -> T.Any = imapM(func, v) |> fmap$(catMaybes)
+
+
+unstablePartition = partition
+
+
+def partitionWith(func: A -> Either[T.Any, T.Any], v: Vector[A]) -> (Vector[T.Any]; Vector[T.Any]) =
+    """
+    partitionWith :: (a -> Either b c) -> Vector a -> (Vector b, Vector c)
+    """
+    (tuple(lefts), tuple(rights)) where:
+        lefts, rights = partitionEithers(\map(func, v))
+
+
+def spanR(pred: A -> bool, v: Vector[A]) -> (Vector[A]; Vector[A]) =
+    """
+    spanR :: (a -> Bool) -> Vector a -> (Vector a, Vector a)
+    -- the longest suffix that satisfies pred, and what's before it
+    """
+    (drop(split, v), take(split, v)) where:
+        split = len(v) - len(takeWhile(pred, v[::-1]))
+
+
+def breakR(pred: A -> bool, v: Vector[A]) -> (Vector[A]; Vector[A]) = spanR(pred ..> (not), v)
+
+
+def groupBy(rel: (A, A) -> bool, v: Vector[A]) -> T.List[Vector[A]] =
+    """
+    groupBy :: (a -> a -> Bool) -> Vector a -> [Vector a]
+    -- runs of elements that rel relates to the first one in the run
+    """
+    (
+        _groupBy(rel, v)
+        |> _builtins.map$(tuple)
+        |> list
+    )
+
+
+def group(v: Vector[A]) -> T.List[Vector[A]] =
+    """
+    group :: Eq a => Vector a -> [Vector a]
+    """
+    groupBy((==), v)
+
+
+def findIndexR(pred: A -> bool, v: Vector[A]) -> Maybe[int] =
+    """
+    findIndexR :: (a -> Bool) -> Vector a -> Maybe Int
+    -- the index of the last element that satisfies pred
+    """
+    findIndex(pred, v[::-1]) |> fmap$(i => len(v) - 1 - i)
+
+
+# More folds:
+
+foldr1_ = foldr1
+ifoldr_ = ifoldr
+
+
+def foldMap(func: A -> T.Any, v: Vector[A]) -> T.Any =
+    """
+    foldMap :: Monoid m => (a -> m) -> Vector a -> m
+    """
+    _foldMap(func, v)
+
+
+foldMap_ = foldMap
+
+
+def maximumOn(key: A -> T.Any, v: Vector[A]) -> A =
+    """
+    maximumOn :: Ord b => (a -> b) -> Vector a -> a
+    -- the element with the greatest key (the first, if several do)
+    """
+    max(v, key=key) if v else _empty_error("maximumOn")
+
+
+def minimumOn(key: A -> T.Any, v: Vector[A]) -> A =
+    """
+    minimumOn :: Ord b => (a -> b) -> Vector a -> a
+    """
+    min(v, key=key) if v else _empty_error("minimumOn")
+
+
+def maxIndexBy(cmp: (A, A) -> Ordering, v: Vector[A]) -> int =
+    """
+    maxIndexBy :: (a -> a -> Ordering) -> Vector a -> Int
+    -- the first index of a greatest element
+    """
+    reduce((best, i) => i if cmp(v[i], v[best]) == gt else best, range(len(v))) if v else _empty_error("maxIndexBy")
+
+
+def minIndexBy(cmp: (A, A) -> Ordering, v: Vector[A]) -> int =
+    """
+    minIndexBy :: (a -> a -> Ordering) -> Vector a -> Int
+    """
+    maxIndexBy((x, y) => cmp(y, x), v)
+
+
+def ifoldM(func: (B, int, A) -> T.Any, init: B, v: Vector[A]) -> T.Any =
+    """
+    ifoldM :: Monad m => (a -> Int -> b -> m a) -> a -> Vector b -> m a
+    """
+    _foldM((acc, ix) => func(acc, *ix), init, indexed(v))
+
+
+def fold1M(func: (A, A) -> T.Any, v: Vector[A]) -> T.Any =
+    """
+    fold1M :: Monad m => (a -> a -> m a) -> Vector a -> m a
+    """
+    _foldM(func, v[0], v[1:]) if v else _empty_error("fold1M")
+
+
+def _void(m: T.Any) -> T.Any = m |> fmap$(def (_) -> Unit => ())
+
+
+def foldM_(func: (B, A) -> T.Any, init: B, v: Vector[A]) -> T.Any = foldM(func, init, v) |> _void
+
+
+def ifoldM_(func: (B, int, A) -> T.Any, init: B, v: Vector[A]) -> T.Any = ifoldM(func, init, v) |> _void
+
+
+def fold1M_(func: (A, A) -> T.Any, v: Vector[A]) -> T.Any = fold1M(func, v) |> _void
+
+
+# More scans:
+
+prescanl_ = prescanl
+postscanl_ = postscanl
+scanl_ = scanl
+scanl1_ = scanl1
+iscanl_ = iscanl
+scanr_ = scanr
+scanr1_ = scanr1
+
+
+def prescanr(func: (A, B) -> B, init: B, v: Vector[A]) -> Vector[B] =
+    """
+    prescanr :: (a -> b -> b) -> b -> Vector a -> Vector b
+    -- prescanl from the right: scanr without its first element
+    """
+    scanr(func, init, v)[1:]
+
+
+def postscanr(func: (A, B) -> B, init: B, v: Vector[A]) -> Vector[B] =
+    """
+    postscanr :: (a -> b -> b) -> b -> Vector a -> Vector b
+    -- scanr without its last element, init
+    """
+    scanr(func, init, v)[:-1]
+
+
+def iscanr(func: (int, A, B) -> B, init: B, v: Vector[A]) -> Vector[B] =
+    """
+    iscanr :: (Int -> a -> b -> b) -> b -> Vector a -> Vector b
+    """
+    scanr((ix, acc) => func(*ix, acc), init, indexed(v))
+
+
+prescanr_ = prescanr
+postscanr_ = postscanr
+iscanr_ = iscanr
+
+
+# Comparisons:
+
+
+def eqBy(rel: (A, B) -> bool, v1: Vector[A], v2: Vector[B]) -> bool =
+    """
+    eqBy :: (a -> b -> Bool) -> Vector a -> Vector b -> Bool
+    """
+    len(v1) == len(v2) and _builtins.all(starmap(rel, _builtins.zip(v1, v2)))
+
+
+def cmpBy(cmp: (A, B) -> Ordering, v1: Vector[A], v2: Vector[B]) -> Ordering =
+    """
+    cmpBy :: (a -> b -> Ordering) -> Vector a -> Vector b -> Ordering
+    """
+    next((o for o in starmap(cmp, _builtins.zip(v1, v2)) if o != eq), compare(len(v1), len(v2)))
+
+
 __all__ = [
     "Vector",
     "empty",
@@ -713,4 +1117,96 @@ __all__ = [
     "scanr",
     "scanr1",
     "convert",
+    "unsafeHead",
+    "unsafeLast",
+    "unsafeInit",
+    "unsafeTail",
+    "unsafeTake",
+    "unsafeDrop",
+    "unsafeSlice",
+    "unsafeUpd",
+    "unsafeUpdate",
+    "unsafeAccum",
+    "unsafeBackpermute",
+    "unsafeFreeze",
+    "unsafeThaw",
+    "indexM",
+    "headM",
+    "lastM",
+    "unsafeIndexM",
+    "unsafeHeadM",
+    "unsafeLastM",
+    "replicateM",
+    "generateM",
+    "iterateNM",
+    "createT",
+    "unfoldrM",
+    "unfoldrNM",
+    "unfoldrExactNM",
+    "constructrN",
+    "update_",
+    "accumulate_",
+    "unsafeUpdate_",
+    "unsafeAccumulate",
+    "unsafeAccumulate_",
+    "imapM_",
+    "iforM",
+    "iforM_",
+    "zipWith4",
+    "zipWith5",
+    "zipWith6",
+    "izipWith3",
+    "izipWith4",
+    "izipWith5",
+    "izipWith6",
+    "zip4",
+    "zip5",
+    "zip6",
+    "unzip4",
+    "unzip5",
+    "unzip6",
+    "zipWithM",
+    "izipWithM",
+    "zipWithM_",
+    "izipWithM_",
+    "filterM",
+    "mapMaybeM",
+    "imapMaybeM",
+    "unstablePartition",
+    "partitionWith",
+    "spanR",
+    "breakR",
+    "groupBy",
+    "group",
+    "findIndexR",
+    "foldr1_",
+    "ifoldr_",
+    "foldMap",
+    "foldMap_",
+    "maximumOn",
+    "minimumOn",
+    "minIndexBy",
+    "maxIndexBy",
+    "ifoldM",
+    "fold1M",
+    "foldM_",
+    "ifoldM_",
+    "fold1M_",
+    "sequence",
+    "sequence_",
+    "prescanl_",
+    "postscanl_",
+    "scanl_",
+    "scanl1_",
+    "iscanl_",
+    "prescanr",
+    "prescanr_",
+    "postscanr",
+    "postscanr_",
+    "scanr_",
+    "scanr1_",
+    "iscanr",
+    "iscanr_",
+    "eqBy",
+    "cmpBy",
 ]

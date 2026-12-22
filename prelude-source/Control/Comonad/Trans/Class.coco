@@ -1,0 +1,34 @@
+"""
+Control.Comonad.Trans.Class: getting at the comonad inside a comonad
+transformer (EnvT, StoreT, or TracedT).
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+
+
+case def lower:
+    """
+    lower :: (ComonadTrans t, Comonad w) => t w a -> w a
+    -- the comonad inside (the dual of lift), from its __lower__() method
+    """
+    type(w: T.Any) -> T.Any
+    case(w if w `defines` "__lower__") = method(w, "__lower__")()
+    case(w) = noInstance("ComonadTrans", w)
+
+
+case def cohoist:
+    """
+    cohoist :: (ComonadHoist t, Comonad w, Comonad v) => (forall x. w x -> v x) -> t w a -> t v a
+    -- applies nat to the comonad inside, with its __cohoist__(nat) method
+    """
+    type(nat: T.Any -> T.Any, w: T.Any) -> T.Any
+    case(nat, w if w `defines` "__cohoist__") = method(w, "__cohoist__")(nat)
+    case(_, w) = noInstance("ComonadHoist", w)
+
+
+__all__ = [
+    "lower",
+    "cohoist",
+]

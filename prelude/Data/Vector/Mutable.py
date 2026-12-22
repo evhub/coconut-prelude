@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c8eeaaa
+# __coconut_hash__ = 0x7eca1cdf
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Data/Vector/Mutable.coco by the Coconut compiler; edit that file rather than this one.
@@ -102,9 +102,12 @@ else:  #16 (line in Coconut source)
 from prelude.base.io import IO  #18 (line in Coconut source)
 from prelude.base.io import unIO  #18 (line in Coconut source)
 from prelude.base.types import Unit  #19 (line in Coconut source)
+from prelude.base.types import Ordering  #19 (line in Coconut source)
 from prelude.base.types import Maybe  #19 (line in Coconut source)
 from prelude.base.types import Just  #19 (line in Coconut source)
 from prelude.base.types import nothing  #19 (line in Coconut source)
+from prelude.base.types import lt  #19 (line in Coconut source)
+from prelude.base.types import gt  #19 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #22 (line in Coconut source)
@@ -483,19 +486,19 @@ def nextPermutation(mv: MVector[T.Any]) -> IO[bool]:  #237 (line in Coconut sour
     -- rearranges mv into the next permutation in lexicographic order, or
     --  returns False if it is the last one
     """  #242 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _next_permutation(mv))  #243 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _next_permutation((_coconut.operator.lt), mv))  #243 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(nextPermutation)  #237 (line in Coconut source)
 
 
-def _next_permutation(mv: MVector) -> bool:  #246 (line in Coconut source)
+def _next_permutation(before: _coconut.typing.Callable[[T.Any, T.Any], bool], mv: MVector) -> bool:  #246 (line in Coconut source)
     xs = _elems(mv)  #247 (line in Coconut source)
-    pivots = [i for i in range(len(xs) - 1) if xs[i] < xs[i + 1]]  #248 (line in Coconut source)
+    pivots = [i for i in range(len(xs) - 1) if before(xs[i], xs[i + 1])]  #248 (line in Coconut source)
     if not pivots:  #249 (line in Coconut source)
         return False  #250 (line in Coconut source)
     k = pivots[-1]  #251 (line in Coconut source)
-    swap_with = max((j for j in range(k + 1, len(xs)) if xs[k] < xs[j]))  #252 (line in Coconut source)
+    swap_with = max((j for j in range(k + 1, len(xs)) if before(xs[k], xs[j])))  #252 (line in Coconut source)
     swapped = xs[:k] + [xs[swap_with],] + (xs[k + 1:swap_with] + [xs[k],] + xs[swap_with + 1:])[::-1]  #253 (line in Coconut source)
     _fill(mv, swapped)  #254 (line in Coconut source)
     return True  #255 (line in Coconut source)
@@ -565,4 +568,231 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldl)  #283 (line in Coconut 
 ifoldl_ = ifoldl  #290 (line in Coconut source)
 
 
-__all__ = ["MVector", "new", "unsafeNew", "replicate", "generate", "thaw", "unsafeThaw", "freeze", "unsafeFreeze", "clone", "grow", "length", "null", "slice", "take", "drop", "splitAt", "init", "tail", "read", "readMaybe", "write", "modify", "exchange", "swap", "set", "copy", "move", "nextPermutation", "mapM_", "imapM_", "foldl", "foldl_", "ifoldl", "ifoldl_"]  #293 (line in Coconut source)
+IOVector = STVector = MVector  #293 (line in Coconut source)
+unsafeSlice = slice  #294 (line in Coconut source)
+unsafeInit = init  #295 (line in Coconut source)
+unsafeTail = tail  #296 (line in Coconut source)
+unsafeTake = take  #297 (line in Coconut source)
+unsafeDrop = drop  #298 (line in Coconut source)
+unsafeGrow = grow  #299 (line in Coconut source)
+unsafeRead = read  #300 (line in Coconut source)
+unsafeWrite = write  #301 (line in Coconut source)
+unsafeModify = modify  #302 (line in Coconut source)
+unsafeSwap = swap  #303 (line in Coconut source)
+unsafeExchange = exchange  #304 (line in Coconut source)
+unsafeCopy = copy  #305 (line in Coconut source)
+unsafeMove = move  #306 (line in Coconut source)
+
+
+def overlaps(mv1: MVector, mv2: MVector) -> bool:  #309 (line in Coconut source)
+    """
+    overlaps :: MVector s a -> MVector s a -> Bool
+    -- whether they share any elements
+    """  #313 (line in Coconut source)
+    return mv1._items is mv2._items and max(mv1._offset, mv2._offset) < min(mv1._offset + mv1._length, mv2._offset + mv2._length)  #314 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(overlaps)  #309 (line in Coconut source)
+
+
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #319 (line in Coconut source)
+
+@_coconut_tco  #319 (line in Coconut source)
+def replicateM(n: int, action: IO[_coconut_typevar_A_18]) -> IO[MVector[_coconut_typevar_A_18]]:  #319 (line in Coconut source)
+    """
+    replicateM :: PrimMonad m => Int -> m a -> m (MVector (PrimState m) a)
+    """  #322 (line in Coconut source)
+    return _coconut_tail_call_of(generateM)(n, lambda _: action)  #323 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicateM)  #319 (line in Coconut source)
+
+
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #326 (line in Coconut source)
+
+@_coconut_tco  #326 (line in Coconut source)
+def generateM(n: int, func: _coconut.typing.Callable[[int], IO[_coconut_typevar_A_19]]) -> IO[MVector[_coconut_typevar_A_19]]:  #326 (line in Coconut source)
+    """
+    generateM :: PrimMonad m => Int -> (Int -> m a) -> m (MVector (PrimState m) a)
+    """  #329 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: MVector([unIO(func(i)) for i in range(n)]))  #330 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(generateM)  #326 (line in Coconut source)
+
+
+@_coconut_tco  #333 (line in Coconut source)
+def clear(mv: MVector[T.Any]) -> IO[Unit]:  #333 (line in Coconut source)
+    """
+    clear :: PrimMonad m => MVector (PrimState m) a -> m ()
+    -- drops the references to its elements
+    """  #337 (line in Coconut source)
+    return _coconut_tail_call_of(set)(mv, None)  #338 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(clear)  #333 (line in Coconut source)
+
+
+_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #341 (line in Coconut source)
+
+@_coconut_tco  #341 (line in Coconut source)
+def modifyM(mv: MVector[_coconut_typevar_A_20], func: _coconut.typing.Callable[[_coconut_typevar_A_20], IO[_coconut_typevar_A_20]], i: int) -> IO[Unit]:  #341 (line in Coconut source)
+    """
+    modifyM :: PrimMonad m => MVector (PrimState m) a -> (a -> m a) -> Int -> m ()
+    """  #344 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (() if (__coconut_none_coalesce_2__ := _put(mv, i, unIO(func(_get(mv, i))))) is None else __coconut_none_coalesce_2__))  #345 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyM)  #341 (line in Coconut source)
+
+
+unsafeModifyM = modifyM  #348 (line in Coconut source)
+
+
+_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #351 (line in Coconut source)
+
+@_coconut_tco  #351 (line in Coconut source)
+def forM_(mv: MVector[_coconut_typevar_A_21], func: _coconut.typing.Callable[[_coconut_typevar_A_21], IO[T.Any]]) -> IO[Unit]:  #351 (line in Coconut source)
+    return _coconut_tail_call_of(mapM_)(func, mv)  #351 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forM_)  #351 (line in Coconut source)
+
+
+_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #354 (line in Coconut source)
+
+@_coconut_tco  #354 (line in Coconut source)
+def iforM_(mv: MVector[_coconut_typevar_A_22], func: _coconut.typing.Callable[[int, _coconut_typevar_A_22], IO[T.Any]]) -> IO[Unit]:  #354 (line in Coconut source)
+    return _coconut_tail_call_of(imapM_)(func, mv)  #354 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(iforM_)  #354 (line in Coconut source)
+
+
+_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #357 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #357 (line in Coconut source)
+
+@_coconut_tco  #357 (line in Coconut source)
+def ifoldr(func: _coconut.typing.Callable[[int, _coconut_typevar_A_23, _coconut_typevar_B_2], _coconut_typevar_B_2], init: _coconut_typevar_B_2, mv: MVector[_coconut_typevar_A_23]) -> IO[_coconut_typevar_B_2]:  #357 (line in Coconut source)
+    """
+    ifoldr :: PrimMonad m => (Int -> a -> b -> b) -> b -> MVector (PrimState m) a -> m b
+    """  #360 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: reduce(lambda acc, ix: func(ix[0], ix[1], acc), _coconut_iter_getitem(enumerate(_elems(mv)), _coconut.slice(None, None, -1)), init))  #361 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldr)  #357 (line in Coconut source)
+
+
+_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #364 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #364 (line in Coconut source)
+
+@_coconut_tco  #364 (line in Coconut source)
+def foldr(func: _coconut.typing.Callable[[_coconut_typevar_A_24, _coconut_typevar_B_3], _coconut_typevar_B_3], init: _coconut_typevar_B_3, mv: MVector[_coconut_typevar_A_24]) -> IO[_coconut_typevar_B_3]:  #364 (line in Coconut source)
+    """
+    foldr :: PrimMonad m => (a -> b -> b) -> b -> MVector (PrimState m) a -> m b
+    """  #367 (line in Coconut source)
+    return _coconut_tail_call_of(ifoldr)(lambda _, x, acc: func(x, acc), init, mv)  #368 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr)  #364 (line in Coconut source)
+
+
+_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #371 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #371 (line in Coconut source)
+
+@_coconut_tco  #371 (line in Coconut source)
+def foldM(func: _coconut.typing.Callable[[_coconut_typevar_B_4, _coconut_typevar_A_25], IO[_coconut_typevar_B_4]], init: _coconut_typevar_B_4, mv: MVector[_coconut_typevar_A_25]) -> IO[_coconut_typevar_B_4]:  #371 (line in Coconut source)
+    """
+    foldM :: PrimMonad m => (b -> a -> m b) -> b -> MVector (PrimState m) a -> m b
+    """  #374 (line in Coconut source)
+    return _coconut_tail_call_of(foldl)(_coconut_base_compose(func, (unIO, 0, False)), init, mv)  #375 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM)  #371 (line in Coconut source)
+
+
+_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #378 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #378 (line in Coconut source)
+
+@_coconut_tco  #378 (line in Coconut source)
+def ifoldM(func: _coconut.typing.Callable[[_coconut_typevar_B_5, int, _coconut_typevar_A_26], IO[_coconut_typevar_B_5]], init: _coconut_typevar_B_5, mv: MVector[_coconut_typevar_A_26]) -> IO[_coconut_typevar_B_5]:  #378 (line in Coconut source)
+    """
+    ifoldM :: PrimMonad m => (b -> Int -> a -> m b) -> b -> MVector (PrimState m) a -> m b
+    """  #381 (line in Coconut source)
+    return _coconut_tail_call_of(ifoldl)(_coconut_base_compose(func, (unIO, 0, False)), init, mv)  #382 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldM)  #378 (line in Coconut source)
+
+
+_coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #385 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #385 (line in Coconut source)
+
+@_coconut_tco  #385 (line in Coconut source)
+def foldrM(func: _coconut.typing.Callable[[_coconut_typevar_A_27, _coconut_typevar_B_6], IO[_coconut_typevar_B_6]], init: _coconut_typevar_B_6, mv: MVector[_coconut_typevar_A_27]) -> IO[_coconut_typevar_B_6]:  #385 (line in Coconut source)
+    """
+    foldrM :: PrimMonad m => (a -> b -> m b) -> b -> MVector (PrimState m) a -> m b
+    """  #388 (line in Coconut source)
+    return _coconut_tail_call_of(foldr)(_coconut_base_compose(func, (unIO, 0, False)), init, mv)  #389 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrM)  #385 (line in Coconut source)
+
+
+_coconut_typevar_A_28 = _coconut.typing.TypeVar("_coconut_typevar_A_28", infer_variance=True)  #392 (line in Coconut source)
+_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #392 (line in Coconut source)
+
+@_coconut_tco  #392 (line in Coconut source)
+def ifoldrM(func: _coconut.typing.Callable[[int, _coconut_typevar_A_28, _coconut_typevar_B_7], IO[_coconut_typevar_B_7]], init: _coconut_typevar_B_7, mv: MVector[_coconut_typevar_A_28]) -> IO[_coconut_typevar_B_7]:  #392 (line in Coconut source)
+    """
+    ifoldrM :: PrimMonad m => (Int -> a -> b -> m b) -> b -> MVector (PrimState m) a -> m b
+    """  #395 (line in Coconut source)
+    return _coconut_tail_call_of(ifoldr)(_coconut_base_compose(func, (unIO, 0, False)), init, mv)  #396 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldrM)  #392 (line in Coconut source)
+
+
+foldM_ = foldM  # foldM' (and so on: evaluation is already strict)  #399 (line in Coconut source)
+ifoldM_ = ifoldM  #400 (line in Coconut source)
+foldr_ = foldr  #401 (line in Coconut source)
+ifoldr_ = ifoldr  #402 (line in Coconut source)
+foldrM_ = foldrM  #403 (line in Coconut source)
+ifoldrM_ = ifoldrM  #404 (line in Coconut source)
+
+
+@_coconut_tco  #407 (line in Coconut source)
+def nextPermutationBy(cmp: _coconut.typing.Callable[[T.Any, T.Any], Ordering], mv: MVector[T.Any]) -> IO[bool]:  #407 (line in Coconut source)
+    """
+    nextPermutationBy :: PrimMonad m => (e -> e -> Ordering) -> MVector (PrimState m) e -> m Bool
+    """  #410 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _next_permutation(lambda x, y: cmp(x, y) == lt, mv))  #411 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nextPermutationBy)  #407 (line in Coconut source)
+
+
+@_coconut_tco  #414 (line in Coconut source)
+def prevPermutation(mv: MVector[T.Any]) -> IO[bool]:  #414 (line in Coconut source)
+    """
+    prevPermutation :: (PrimMonad m, Ord e) => MVector (PrimState m) e -> m Bool
+    -- nextPermutation the other way, returning False at the first one
+    """  #418 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _next_permutation((_coconut.operator.gt), mv))  #419 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prevPermutation)  #414 (line in Coconut source)
+
+
+@_coconut_tco  #422 (line in Coconut source)
+def prevPermutationBy(cmp: _coconut.typing.Callable[[T.Any, T.Any], Ordering], mv: MVector[T.Any]) -> IO[bool]:  #422 (line in Coconut source)
+    """
+    prevPermutationBy :: PrimMonad m => (e -> e -> Ordering) -> MVector (PrimState m) e -> m Bool
+    """  #425 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _next_permutation(lambda x, y: cmp(x, y) == gt, mv))  #426 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prevPermutationBy)  #422 (line in Coconut source)
+
+
+__all__ = ["MVector", "new", "unsafeNew", "replicate", "generate", "thaw", "unsafeThaw", "freeze", "unsafeFreeze", "clone", "grow", "length", "null", "slice", "take", "drop", "splitAt", "init", "tail", "read", "readMaybe", "write", "modify", "exchange", "swap", "set", "copy", "move", "nextPermutation", "mapM_", "imapM_", "foldl", "foldl_", "ifoldl", "ifoldl_", "IOVector", "STVector", "unsafeSlice", "unsafeInit", "unsafeTail", "unsafeTake", "unsafeDrop", "overlaps", "replicateM", "generateM", "unsafeGrow", "clear", "modifyM", "unsafeRead", "unsafeWrite", "unsafeModify", "unsafeModifyM", "unsafeSwap", "unsafeExchange", "unsafeCopy", "unsafeMove", "forM_", "iforM_", "foldM", "foldM_", "foldr", "foldr_", "foldrM", "foldrM_", "ifoldM", "ifoldM_", "ifoldr", "ifoldr_", "ifoldrM", "ifoldrM_", "nextPermutationBy", "prevPermutation", "prevPermutationBy"]  #429 (line in Coconut source)

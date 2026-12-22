@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8d33606
+# __coconut_hash__ = 0x2ef4c00a
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Data/Foldable.coco by the Coconut compiler; edit that file rather than this one.
@@ -87,6 +87,7 @@ else:
 
 from prelude.base.foldable import Foldable  # NOQA (re-exported)  #10 (line in Coconut source)
 from prelude.base.foldable import toList  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.base.foldable import toList_  # NOQA (re-exported)  #10 (line in Coconut source)
 from prelude.base.foldable import foldr  # NOQA (re-exported)  #10 (line in Coconut source)
 from prelude.base.foldable import foldl  # NOQA (re-exported)  #10 (line in Coconut source)
 from prelude.base.foldable import foldr_  # NOQA (re-exported)  #10 (line in Coconut source)
@@ -125,4 +126,4 @@ from prelude.base.foldable import foldrM  # NOQA (re-exported)  #10 (line in Coc
 from prelude.base.foldable import foldlM  # NOQA (re-exported)  #10 (line in Coconut source)
 
 
-__all__ = ["Foldable", "toList", "foldr", "foldl", "foldr_", "foldl_", "foldr1", "foldl1", "foldMap", "foldMap_", "fold", "null", "length", "elem", "notElem", "maximum", "minimum", "maximumBy", "minimumBy", "sum", "product", "and_", "or_", "any", "all", "concat", "concatMap", "find", "traverse_", "for_", "mapM_", "forM_", "sequenceA_", "sequence_", "asum", "msum", "foldrM", "foldlM"]  #52 (line in Coconut source)
+__all__ = ["Foldable", "toList", "toList_", "foldr", "foldl", "foldr_", "foldl_", "foldr1", "foldl1", "foldMap", "foldMap_", "fold", "null", "length", "elem", "notElem", "maximum", "minimum", "maximumBy", "minimumBy", "sum", "product", "and_", "or_", "any", "all", "concat", "concatMap", "find", "traverse_", "for_", "mapM_", "forM_", "sequenceA_", "sequence_", "asum", "msum", "foldrM", "foldlM"]  #53 (line in Coconut source)

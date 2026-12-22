@@ -34,7 +34,12 @@ import typing as T
 
 from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap, _is_plain_tuple
-from prelude.base.types import Just, nothing, Right
+from prelude.base.types import Just, nothing, Right, either
+from prelude.Control.Comonad import extract, duplicate
+from prelude.Control.Comonad.Cofree import Cofree, \unfold as _unfold_cofree
+from prelude.Control.Comonad.Env import Env
+from prelude.Control.Monad.Free import Pure, resume
+from prelude.Data.Functor.Identity import Identity
 from prelude.Data.Tree import Node
 
 
@@ -131,7 +136,8 @@ def embed(layer: T.Any) -> T.Any:
 data _Hole(index: int)
 
 
-data _Done(value)
+data _Done(value):
+    def __fmap__(self, func: T.Any) -> _Done = self
 
 
 def _unroll(
@@ -217,13 +223,6 @@ def para(alg: T.Any -> T.Any, t: T.Any) -> T.Any =
         seeds, layers = _unroll(project, t)
 
 
-data Cofree(head, tail):
-    """
-    data Cofree f a = a :< f (Cofree f a)
-    -- a folded result, with the results for every layer below it
-    """
-
-
 def histo(alg: T.Any -> T.Any, t: T.Any) -> T.Any =
     """
     histo :: Recursive t => (Base t (Cofree (Base t) a) -> a) -> t -> a
@@ -292,6 +291,162 @@ def hoist(nat: T.Any -> T.Any, t: T.Any) -> T.Any =
     cata(nat ..> embed, t)
 
 
+# More schemes:
+
+refold = hylo
+
+
+def zygo(helper: T.Any -> T.Any, alg: T.Any -> T.Any, t: T.Any) -> T.Any =
+    """
+    zygo :: Recursive t => (Base t b -> b) -> (Base t (b, a) -> a) -> t -> a
+    -- folds with alg, which also sees the results of a second fold: its
+    --  children are (helper's result, alg's result) pairs
+    """
+    hylo(layer => (helper(fmap(.[0], layer)), alg(layer)), project, t)[1]
+
+
+def _futu_layer(coalg: T.Any -> T.Any, program: T.Any) -> T.Any =
+    """A coalgebra for programs of layers, which unfolds their results with coalg."""
+    resume(program) |> either$(ident, coalg)
+
+
+def futu(coalg: T.Any -> T.Any, seed: T.Any) -> T.Any =
+    """
+    futu :: Corecursive t => (a -> Base t (Free (Base t) a)) -> a -> t
+    -- like ana, but coalg can give any number of layers at once: its
+    --  children are programs from Control.Monad.Free (Pure(seed), or
+    --  Free(layer) or liftF(layer) for a layer)
+    """
+    ana(_futu_layer$(coalg), Pure(seed))
+
+
+def chrono(alg: T.Any -> T.Any, coalg: T.Any -> T.Any, seed: T.Any) -> T.Any =
+    """
+    chrono :: Functor f => (f (Cofree f b) -> b) -> (a -> f (Free f a)) -> a -> b
+    -- unfolds seed like futu, and folds the result like histo
+    """
+    hylo(_histo_step$(alg), _futu_layer$(coalg), Pure(seed)).head
+
+
+def elgot(alg: T.Any -> T.Any, coalg: T.Any -> T.Any, seed: T.Any) -> T.Any =
+    """
+    elgot :: Functor f => (f a -> a) -> (b -> Either a (f b)) -> b -> a
+    -- like hylo, but coalg can end a branch early with Left(its result)
+    """
+    _fold_table(
+        _unroll(coalg ..> either$(_Done, ident), seed)[1],
+        (i, layer, result) => layer.value if layer `isinstance` _Done else alg(_fill(result, layer)),
+    )
+
+
+def coelgot(alg: T.Any -> T.Any, coalg: T.Any -> T.Any, seed: T.Any) -> T.Any =
+    """
+    coelgot :: Functor f => ((a, f b) -> b) -> (a -> f a) -> a -> b
+    -- like hylo, but alg also sees the seed that each layer came from
+    """
+    _fold_table(layers, (i, layer, result) => alg((seeds[i], _fill(result, layer)))) where:
+        seeds, layers = _unroll(coalg, seed)
+
+
+def prepro(nat: T.Any -> T.Any, alg: T.Any -> T.Any, t: T.Any) -> T.Any =
+    """
+    prepro :: (Recursive t, Corecursive t) => (forall b. Base t b -> Base t b) -> (Base t a -> a) -> t -> a
+    -- like cata, but applies nat to the layers below each layer first (so
+    --  n times to a layer at depth n)
+    """
+    hylo(alg, project ..> fmap$(hoist$(nat)), t)
+
+
+def postpro(nat: T.Any -> T.Any, coalg: T.Any -> T.Any, seed: T.Any) -> T.Any =
+    """
+    postpro :: (Corecursive t, Recursive t) => (forall b. Base t b -> Base t b) -> (a -> Base t a) -> a -> t
+    -- like ana, but applies nat to everything below each layer that's made
+    """
+    hylo(fmap$(hoist$(nat)) ..> embed, coalg, seed)
+
+
+def transverse(func: T.Any -> T.Any, t: T.Any) -> T.Any =
+    """
+    transverse :: (Recursive s, Corecursive t, Functor f) => (forall a. Base s (f a) -> f (Base t a)) -> s -> f t
+    -- an effectful hoist
+    """
+    cata(func ..> fmap$(embed), t)
+
+
+# Mendler-style folds, whose algebras get the recursive calls to make (so
+#  they recurse as deep as the structure, unlike the other schemes):
+
+
+def mcata(alg: (T.Any -> T.Any, T.Any) -> T.Any, t: T.Any) -> T.Any =
+    """
+    mcata :: (forall y. (y -> c) -> f y -> c) -> Fix f -> c
+    -- alg gets a function that folds a child, and the layer
+    """
+    alg(mcata$(alg), project(t))
+
+
+def mpara(alg: (T.Any -> T.Any, T.Any -> T.Any, T.Any) -> T.Any, t: T.Any) -> T.Any =
+    """
+    mpara :: (forall y. (y -> c) -> (y -> Fix f) -> f y -> c) -> Fix f -> c
+    """
+    alg(mpara$(alg), ident, project(t))
+
+
+def mhisto(alg: (T.Any -> T.Any, T.Any -> T.Any, T.Any) -> T.Any, t: T.Any) -> T.Any =
+    """
+    mhisto :: (forall y. (y -> c) -> (y -> f y) -> f y -> c) -> Fix f -> c
+    """
+    alg(mhisto$(alg), project, project(t))
+
+
+def mzygo(helper: T.Any -> T.Any, alg: (T.Any -> T.Any, T.Any -> T.Any, T.Any) -> T.Any, t: T.Any) -> T.Any =
+    """
+    mzygo :: (forall y. f b -> b) -> (forall y. (y -> c) -> (y -> b) -> f y -> c) -> Fix f -> c
+    """
+    alg(mzygo$(helper, alg), cata$(helper), project(t))
+
+
+# Generalized folds, which any comonad gives one of:
+
+
+def gcata(dist: T.Any -> T.Any, alg: T.Any -> T.Any, t: T.Any) -> T.Any =
+    """
+    gcata :: (Recursive t, Comonad w) => (forall b. Base t (w b) -> w (Base t b)) -> (Base t (w a) -> a) -> t -> a
+    -- cata with a comonad (from its distributive law, dist) around each
+    --  child: distCata, distPara, distZygo(helper), and distHisto give
+    --  cata, para, zygo, and histo
+    """
+    extract(cata(fmap$(w => duplicate(fmap(alg, w))) ..> dist, t)) |> alg
+
+
+def distCata(layer: T.Any) -> Identity[T.Any] =
+    """
+    distCata :: Functor f => f (Identity a) -> Identity (f a)
+    """
+    Identity(fmap(extract, layer))
+
+
+def distZygo(helper: T.Any -> T.Any, layer: T.Any) -> Env[T.Any, T.Any] =
+    """
+    distZygo :: Functor f => (f b -> b) -> f (Env b a) -> Env b (f a)
+    """
+    Env(helper(fmap(.environment, layer)), fmap(extract, layer))
+
+
+def distPara(layer: T.Any) -> Env[T.Any, T.Any] =
+    """
+    distPara :: Corecursive t => Base t (Env t a) -> Env t (Base t a)
+    """
+    distZygo(embed, layer)
+
+
+def distHisto(layer: T.Any) -> Cofree[T.Any] =
+    """
+    distHisto :: Functor f => f (Cofree f a) -> Cofree f (f a)
+    """
+    _unfold_cofree(ws => (fmap(extract, ws), fmap(.tail, ws)), layer)
+
+
 __all__ = [
     "Fix",
     "unFix",
@@ -313,4 +468,22 @@ __all__ = [
     "apo",
     "refix",
     "hoist",
+    "refold",
+    "zygo",
+    "futu",
+    "chrono",
+    "mcata",
+    "mpara",
+    "mhisto",
+    "mzygo",
+    "elgot",
+    "coelgot",
+    "prepro",
+    "postpro",
+    "transverse",
+    "gcata",
+    "distCata",
+    "distPara",
+    "distZygo",
+    "distHisto",
 ]

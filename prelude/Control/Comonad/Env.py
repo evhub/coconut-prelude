@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x97c5c963
+# __coconut_hash__ = 0xeec6c76c
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Control/Comonad/Env.coco by the Coconut compiler; edit that file rather than this one.
@@ -89,133 +89,207 @@ else:  #6 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
 
-E = T.TypeVar("E")  #8 (line in Coconut source)
-A = T.TypeVar("A")  #9 (line in Coconut source)
-B = T.TypeVar("B")  #10 (line in Coconut source)
+from prelude.base.classes import fmap  #8 (line in Coconut source)
+from prelude.base.classes import mappend  #8 (line in Coconut source)
+from prelude.Control.Comonad import extract  #9 (line in Coconut source)
+from prelude.Control.Comonad import extend  #9 (line in Coconut source)
+from prelude.Control.Comonad import capply  #9 (line in Coconut source)
+
+E = T.TypeVar("E")  #11 (line in Coconut source)
+A = T.TypeVar("A")  #12 (line in Coconut source)
+B = T.TypeVar("B")  #13 (line in Coconut source)
 
 
-_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #13 (line in Coconut source)
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #13 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #17 (line in Coconut source)
-if TYPE_CHECKING:  #13 (line in Coconut source)
-    class _coconut_data_fields_Env(_coconut.typing.Tuple['_coconut_typevar_E_0', '_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_0]):  #13 (line in Coconut source)
-        __match_args__ = ('environment', 'value')  #13 (line in Coconut source)
-        def __new__(cls, environment: '_coconut_typevar_E_0', value: '_coconut_typevar_A_0'):  #13 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #13 (line in Coconut source)
-        @_coconut.property  #13 (line in Coconut source)
-        def environment(self) -> '_coconut_typevar_E_0':  #13 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #13 (line in Coconut source)
-        @_coconut.property  #13 (line in Coconut source)
-        def value(self) -> '_coconut_typevar_A_0':  #13 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #13 (line in Coconut source)
-else:  #13 (line in Coconut source)
-    class _coconut_data_fields_Env(_coconut.typing.NamedTuple("Env", [("environment", '_coconut_typevar_E_0'), ("value", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_0]):  #13 (line in Coconut source)
-        __slots__ = ()  #13 (line in Coconut source)
-class Env(_coconut_data_fields_Env[_coconut_typevar_E_0, _coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_0]):  #13 (line in Coconut source)
+_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #16 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #16 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #20 (line in Coconut source)
+if TYPE_CHECKING:  #16 (line in Coconut source)
+    class _coconut_data_fields_Env(_coconut.typing.Tuple['_coconut_typevar_E_0', '_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_0]):  #16 (line in Coconut source)
+        __match_args__ = ('environment', 'value')  #16 (line in Coconut source)
+        def __new__(cls, environment: '_coconut_typevar_E_0', value: '_coconut_typevar_A_0'):  #16 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #16 (line in Coconut source)
+        @_coconut.property  #16 (line in Coconut source)
+        def environment(self) -> '_coconut_typevar_E_0':  #16 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #16 (line in Coconut source)
+        @_coconut.property  #16 (line in Coconut source)
+        def value(self) -> '_coconut_typevar_A_0':  #16 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #16 (line in Coconut source)
+else:  #16 (line in Coconut source)
+    class _coconut_data_fields_Env(_coconut.typing.NamedTuple("Env", [("environment", '_coconut_typevar_E_0'), ("value", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_0]):  #16 (line in Coconut source)
+        __slots__ = ()  #16 (line in Coconut source)
+class Env(_coconut_data_fields_Env[_coconut_typevar_E_0, _coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_0]):  #16 (line in Coconut source)
     """
     data Env e a = Env e a
-    """  #16 (line in Coconut source)
-    __slots__ = ()  #13 (line in Coconut source)
-    _coconut_is_data = True  #13 (line in Coconut source)
-    __match_args__ = ('environment', 'value')  #13 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #13 (line in Coconut source)
-    def __eq__(self, other):  #13 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #13 (line in Coconut source)
-    def __hash__(self):  #13 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #13 (line in Coconut source)
-    if not TYPE_CHECKING:  #13 (line in Coconut source)
-        environment: _coconut_typevar_E_0  #13 (line in Coconut source)
-        value: _coconut_typevar_A_0  #13 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #13 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #13 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #13 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #13 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #13 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (environment, value,) = _coconut.data_field_getters(2)  #13 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #13 (line in Coconut source)
+    """  #19 (line in Coconut source)
+    __slots__ = ()  #16 (line in Coconut source)
+    _coconut_is_data = True  #16 (line in Coconut source)
+    __match_args__ = ('environment', 'value')  #16 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #16 (line in Coconut source)
+    def __eq__(self, other):  #16 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #16 (line in Coconut source)
+    def __hash__(self):  #16 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #16 (line in Coconut source)
+    if not TYPE_CHECKING:  #16 (line in Coconut source)
+        environment: _coconut_typevar_E_0  #16 (line in Coconut source)
+        value: _coconut_typevar_A_0  #16 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #16 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #16 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #16 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #16 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #16 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (environment, value,) = _coconut.data_field_getters(2)  #16 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Env[_coconut_typevar_E_0, _coconut_typevar_B_0]:  #17 (line in Coconut source)
-        return Env(self.environment, func(self.value))  #17 (line in Coconut source)
-
-
-    def __extract__(self) -> _coconut_typevar_A_0:  #19 (line in Coconut source)
-        return self.value  #19 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Env[_coconut_typevar_E_0, _coconut_typevar_B_0]:  #20 (line in Coconut source)
+        return Env(self.environment, func(self.value))  #20 (line in Coconut source)
 
 
-    def __duplicate__(self) -> Env[_coconut_typevar_E_0, Env[_coconut_typevar_E_0, _coconut_typevar_A_0]]:  #21 (line in Coconut source)
-        return Env(self.environment, self)  #21 (line in Coconut source)
+    def __extract__(self) -> _coconut_typevar_A_0:  #22 (line in Coconut source)
+        return self.value  #22 (line in Coconut source)
+
+
+    def __duplicate__(self) -> Env[_coconut_typevar_E_0, Env[_coconut_typevar_E_0, _coconut_typevar_A_0]]:  #24 (line in Coconut source)
+        return Env(self.environment, self)  #24 (line in Coconut source)
+
+
+    def __capply__(self, other: Env[_coconut_typevar_E_0, T.Any]) -> Env[_coconut_typevar_E_0, T.Any]:  #26 (line in Coconut source)
+        return Env(mappend(self.environment, other.environment), T.cast(T.Any, self.value)(other.value))  #27 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('environment', 'value'))  #21 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('environment', 'value'))  #27 (line in Coconut source)
 
-_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #24 (line in Coconut source)
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #24 (line in Coconut source)
+class EnvT(_coconut.collections.namedtuple("EnvT", ('environment', 'lower'))):  #30 (line in Coconut source)
+    """
+    data EnvT e w a = EnvT e (w a)
+    -- the environment comonad transformer: another comonad (lower)
+    --  together with an environment (ask, asks, and local work on it too)
+    """  #35 (line in Coconut source)
+    __slots__ = ()  #30 (line in Coconut source)
+    _coconut_is_data = True  #30 (line in Coconut source)
+    __match_args__ = ('environment', 'lower')  #30 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #30 (line in Coconut source)
+    def __eq__(self, other):  #30 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
+    def __hash__(self):  #30 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #30 (line in Coconut source)
+    if not TYPE_CHECKING:  #30 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #30 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #30 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (environment, lower,) = _coconut.data_field_getters(2)  #30 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
-def env(e: _coconut_typevar_E_1, value: _coconut_typevar_A_1) -> Env[_coconut_typevar_E_1, _coconut_typevar_A_1]:  #24 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> EnvT:  #36 (line in Coconut source)
+        return EnvT(self.environment, fmap(func, self.lower))  #36 (line in Coconut source)
+
+
+    @_coconut_tco  #38 (line in Coconut source)
+    def __extract__(self) -> T.Any:  #38 (line in Coconut source)
+        return _coconut_tail_call_of(extract)(self.lower)  #38 (line in Coconut source)
+
+
+    def __extend__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> EnvT:  #40 (line in Coconut source)
+        return EnvT(self.environment, extend(lambda w: func(EnvT(self.environment, w)), self.lower))  #41 (line in Coconut source)
+
+
+    def __capply__(self, other: EnvT) -> EnvT:  #43 (line in Coconut source)
+        return EnvT(mappend(self.environment, other.environment), capply(self.lower, other.lower))  #44 (line in Coconut source)
+
+
+    def __lower__(self) -> T.Any:  #46 (line in Coconut source)
+        return self.lower  #46 (line in Coconut source)
+
+
+    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> EnvT:  #48 (line in Coconut source)
+        return EnvT(self.environment, nat(self.lower))  #48 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #48 (line in Coconut source)
+
+_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #51 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #51 (line in Coconut source)
+
+def env(e: _coconut_typevar_E_1, value: _coconut_typevar_A_1) -> Env[_coconut_typevar_E_1, _coconut_typevar_A_1]:  #51 (line in Coconut source)
     """
     env :: e -> a -> Env e a
-    """  #27 (line in Coconut source)
-    return Env(e, value)  #28 (line in Coconut source)
+    """  #54 (line in Coconut source)
+    return Env(e, value)  #55 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(env)  #24 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(env)  #51 (line in Coconut source)
 
 
-_coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #31 (line in Coconut source)
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #31 (line in Coconut source)
+_coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #58 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #58 (line in Coconut source)
 
-def runEnv(w: Env[_coconut_typevar_E_2, _coconut_typevar_A_2]) -> (_coconut.typing.Tuple[_coconut_typevar_E_2, _coconut_typevar_A_2]):  #31 (line in Coconut source)
+def runEnv(w: Env[_coconut_typevar_E_2, _coconut_typevar_A_2]) -> (_coconut.typing.Tuple[_coconut_typevar_E_2, _coconut_typevar_A_2]):  #58 (line in Coconut source)
     """
     runEnv :: Env e a -> (e, a)
-    """  #34 (line in Coconut source)
-    return (w.environment, w.value)  #35 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    return (w.environment, w.value)  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runEnv)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runEnv)  #58 (line in Coconut source)
 
 
-_coconut_typevar_E_3 = _coconut.typing.TypeVar("_coconut_typevar_E_3", infer_variance=True)  #38 (line in Coconut source)
+def runEnvT(w: EnvT) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #65 (line in Coconut source)
+    """
+    runEnvT :: EnvT e w a -> (e, w a)
+    """  #68 (line in Coconut source)
+    return (w.environment, w.lower)  #69 (line in Coconut source)
 
-def ask(w: Env[_coconut_typevar_E_3, T.Any]) -> _coconut_typevar_E_3:  #38 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runEnvT)  #65 (line in Coconut source)
+
+
+_coconut_typevar_E_3 = _coconut.typing.TypeVar("_coconut_typevar_E_3", infer_variance=True)  #72 (line in Coconut source)
+
+def ask(w: _coconut.typing.Union[Env[_coconut_typevar_E_3, T.Any], EnvT]) -> _coconut_typevar_E_3:  #72 (line in Coconut source)
     """
     ask :: Env e a -> e
-    """  #41 (line in Coconut source)
-    return w.environment  #42 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return w.environment  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask)  #72 (line in Coconut source)
 
 
-_coconut_typevar_E_4 = _coconut.typing.TypeVar("_coconut_typevar_E_4", infer_variance=True)  #45 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #45 (line in Coconut source)
+_coconut_typevar_E_4 = _coconut.typing.TypeVar("_coconut_typevar_E_4", infer_variance=True)  #79 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #79 (line in Coconut source)
 
-@_coconut_tco  #45 (line in Coconut source)
-def asks(func: _coconut.typing.Callable[[_coconut_typevar_E_4], _coconut_typevar_B_1], w: Env[_coconut_typevar_E_4, T.Any]) -> _coconut_typevar_B_1:  #45 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def asks(func: _coconut.typing.Callable[[_coconut_typevar_E_4], _coconut_typevar_B_1], w: _coconut.typing.Union[Env[_coconut_typevar_E_4, T.Any], EnvT]) -> _coconut_typevar_B_1:  #79 (line in Coconut source)
     """
     asks :: (e -> f) -> Env e a -> f
-    """  #48 (line in Coconut source)
-    return _coconut_tail_call_of(func)(w.environment)  #49 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(func)(w.environment)  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #79 (line in Coconut source)
 
 
-_coconut_typevar_E_5 = _coconut.typing.TypeVar("_coconut_typevar_E_5", infer_variance=True)  #52 (line in Coconut source)
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #52 (line in Coconut source)
+_coconut_typevar_W_0 = _coconut.typing.TypeVar("_coconut_typevar_W_0", bound='_coconut.typing.Union[Env[T.Any, T.Any], EnvT]', infer_variance=True)  #86 (line in Coconut source)
 
-def local(func: _coconut.typing.Callable[[_coconut_typevar_E_5], _coconut_typevar_E_5], w: Env[_coconut_typevar_E_5, _coconut_typevar_A_3]) -> Env[_coconut_typevar_E_5, _coconut_typevar_A_3]:  #52 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def local(func: _coconut.typing.Callable[[T.Any], T.Any], w: _coconut_typevar_W_0) -> _coconut_typevar_W_0:  #86 (line in Coconut source)
     """
     local :: (e -> e') -> Env e a -> Env e' a
     -- changes the environment
-    """  #56 (line in Coconut source)
-    return Env(func(w.environment), w.value)  #57 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call_of(w._replace)(environment=func(w.environment))  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #86 (line in Coconut source)
 
 
-__all__ = ["Env", "env", "runEnv", "ask", "asks", "local"]  #60 (line in Coconut source)
+__all__ = ["Env", "env", "runEnv", "ask", "asks", "local", "EnvT", "runEnvT"]  #94 (line in Coconut source)

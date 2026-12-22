@@ -1,0 +1,9 @@
+"""
+Control.Comonad.Trans.Store: see Control.Comonad.Store.
+"""
+
+import prelude.Control.Comonad.Store as _Store
+from prelude.Control.Comonad.Store import *  # NOQA (re-exported)
+
+
+__all__ = [*_Store.__all__]

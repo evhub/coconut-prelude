@@ -10,7 +10,8 @@ cellular automata are written:
 
 import typing as T
 
-from prelude.base.classes import \fmap
+from prelude.base.classes import \fmap, mappend
+from prelude.Control.Comonad import extract, extend, liftW2
 
 S = T.TypeVar("S")
 A = T.TypeVar("A")
@@ -31,7 +32,48 @@ data Store[S, A](accessor: S -> A, position: S):
     def __extend__[B](self, func: Store[S, A] -> B) -> Store[S, B] =
         Store(s => func(Store(self.accessor, s)), self.position)
 
+    def __capply__(self, other: Store[S, T.Any]) -> Store[S, T.Any] =
+        Store(s => T.cast(T.Any, self.accessor(s))(other.accessor(s)), mappend(self.position, other.position))
+
     def __repr__(self) -> str = f"Store(<function>, {self.position!r})"
+
+
+data StoreT(accessors, position):
+    """
+    data StoreT s w a = StoreT (w (s -> a)) s
+    -- the store comonad transformer (the functions below work on it too)
+    """
+    @property
+    def accessor(self) -> T.Any -> T.Any = extract(self.accessors)
+
+    def __fmap__(self, func: T.Any) -> StoreT = StoreT(fmap(get => get ..> func, self.accessors), self.position)
+
+    def __extract__(self) -> T.Any = self.accessor(self.position)
+
+    def __extend__(self, func: T.Any -> T.Any) -> StoreT =
+        StoreT(extend(accessors => (s => func(StoreT(accessors, s))), self.accessors), self.position)
+
+    def __capply__(self, other: StoreT) -> StoreT =
+        StoreT(
+            liftW2((f, x) => (s => f(s)(x(s))), self.accessors, other.accessors),
+            mappend(self.position, other.position),
+        )
+
+    def __lower__(self) -> T.Any = fmap(get => get(self.position), self.accessors)
+
+    def __cohoist__(self, nat: T.Any -> T.Any) -> StoreT = StoreT(nat(self.accessors), self.position)
+
+    def __repr__(self) -> str = f"StoreT(<...>, {self.position!r})"
+
+
+def runStoreT(w: StoreT) -> (T.Any; T.Any) =
+    """
+    runStoreT :: StoreT s w a -> (w (s -> a), s)
+    """
+    (w.accessors, w.position)
+
+
+type AnyStore[S, A] = Store[S, A] | StoreT
 
 
 def store[S, A](accessor: S -> A, position: S) -> Store[S, A] =
@@ -48,7 +90,7 @@ def runStore[S, A](w: Store[S, A]) -> (S -> A; S) =
     (w.accessor, w.position)
 
 
-def pos[S](w: Store[S, T.Any]) -> S =
+def pos[S](w: AnyStore[S, T.Any]) -> S =
     """
     pos :: Store s a -> s
     -- the position in focus
@@ -56,7 +98,7 @@ def pos[S](w: Store[S, T.Any]) -> S =
     w.position
 
 
-def peek[S, A](s: S, w: Store[S, A]) -> A =
+def peek[S, A](s: S, w: AnyStore[S, A]) -> A =
     """
     peek :: s -> Store s a -> a
     -- the value at position s
@@ -64,7 +106,7 @@ def peek[S, A](s: S, w: Store[S, A]) -> A =
     w.accessor(s)
 
 
-def peeks[S, A](func: S -> S, w: Store[S, A]) -> A =
+def peeks[S, A](func: S -> S, w: AnyStore[S, A]) -> A =
     """
     peeks :: (s -> s) -> Store s a -> a
     -- the value at func(position), relative to the focus
@@ -72,23 +114,23 @@ def peeks[S, A](func: S -> S, w: Store[S, A]) -> A =
     w.accessor(func(w.position))
 
 
-def seek[S, A](s: S, w: Store[S, A]) -> Store[S, A] =
+def seek[W <: Store[T.Any, T.Any] | StoreT](s: T.Any, w: W) -> W =
     """
     seek :: s -> Store s a -> Store s a
     -- moves the focus to s
     """
-    Store(w.accessor, s)
+    w._replace(position=s)
 
 
-def seeks[S, A](func: S -> S, w: Store[S, A]) -> Store[S, A] =
+def seeks[W <: Store[T.Any, T.Any] | StoreT](func: T.Any -> T.Any, w: W) -> W =
     """
     seeks :: (s -> s) -> Store s a -> Store s a
     -- moves the focus to func(position)
     """
-    Store(w.accessor, func(w.position))
+    w._replace(position=func(w.position))
 
 
-def experiment[S, A](func: S -> T.Any, w: Store[S, A]) -> T.Any =
+def experiment[S](func: S -> T.Any, w: AnyStore[S, T.Any]) -> T.Any =
     """
     experiment :: Functor f => (s -> f s) -> Store s a -> f a
     -- the values at the positions func gives (relative to the focus)
@@ -106,4 +148,6 @@ __all__ = [
     "seek",
     "seeks",
     "experiment",
+    "StoreT",
+    "runStoreT",
 ]

@@ -1,0 +1,133 @@
+"""Tests for the rest of the vector package, and split's and unordered-containers' last functions."""
+
+import prelude.Data.HashMap.Strict as HM
+import prelude.Data.HashSet as HS
+import prelude.Data.Vector as V
+import prelude.Data.Vector.Mutable as MV
+import prelude.Data.Vector.Unboxed as VU
+import prelude.Data.Vector.Unboxed.Mutable as VUM
+from prelude import Just, nothing, Left, Right, IO, bind, compare, lt, eq, gt
+from prelude.Data.Ord import comparing
+from prelude.base.io import unIO
+from prelude.Control.Monad.ST import runST
+from prelude.Data.List.Split import (
+    split,
+    splitOn,
+    onSublist,
+    oneOf,
+    dropDelims,
+    mapSplitter,
+    startsWithOneOf,
+    endsWithOneOf,
+    chop,
+)
+
+
+_by_size = comparing$(def (x: int) -> int => abs(x))
+
+
+def test_monadic_construction() -> None:
+    assert V.replicateM(2, [0, 1]) == [(0, 0), (0, 1), (1, 0), (1, 1)]
+    assert V.generateM(3, i => Just(i * i)) == Just((0, 1, 4))
+    assert V.generateM(3, i => Just(i) if i < 2 else nothing) == nothing
+    assert V.iterateNM(4, x => Just(x * 2), 1) == Just((1, 2, 4, 8))
+    assert unIO(V.iterateNM(0, x => IO(() => x), 1)) == ()
+    assert V.unfoldrM(n => Just(Just((n, n - 1)) if n > 0 else nothing), 3) == Just((3, 2, 1))
+    assert V.unfoldrNM(2, n => Just(Just((n, n - 1))), 3) == Just((3, 2))
+    assert V.unfoldrExactNM(3, n => Just((n, n * 2)), 1) == Just((1, 2, 4))
+    assert V.constructrN(3, len) == (2, 1, 0)
+    assert (V.indexM((1, 2), 1) `bind` (x => Just(x + 1))) == Just(3)
+
+
+def test_monadic_construction_is_stack_safe() -> None:
+    assert unIO(V.unfoldrM(n => IO(() => Just((n, n + 1)) if n < 5000 else nothing), 0)) == tuple(range(5000))
+    assert len(unIO(V.iterateNM(5000, x => IO(() => x + 1), 0))) == 5000
+
+
+def test_updates_and_zips() -> None:
+    assert V.update_((1, 2, 3), (0, 2), (10, 30)) == (10, 2, 30)
+    assert V.accumulate_((+), (1, 2, 3), (0, 0, 2), (1, 1, 5)) == (3, 2, 8)
+    assert V.zipWith4((a, b, c, d) => a + b + c + d, (1, 2), (3, 4), (5, 6), (7, 8)) == (16, 20)
+    assert V.izipWith3((i, a, b, c) => i * (a + b + c), (1, 1), (1, 1), (1, 1)) == (0, 3)
+    assert V.unzip4(V.zip4((1, 2), (3, 4), (5, 6), (7, 8))) == ((1, 2), (3, 4), (5, 6), (7, 8))
+    assert V.unzip4(()) == ((), (), (), ())
+    assert V.zipWithM((x, y) => Just(x / y) if y else nothing, (1, 2), (1, 2)) == Just((1, 1))
+    assert V.izipWithM((_, x, y) => Just(x / y) if y else nothing, (1, 2), (1, 0)) == nothing
+
+
+def test_filters() -> None:
+    assert V.filterM(_ => [True, False], (1, 2)) == [(1, 2), (1,), (2,), ()]
+    assert V.mapMaybeM(x => Just(Just(x) if x > 1 else nothing), (1, 2)) == Just((2,))
+    assert V.partitionWith(x => Left(x) if x % 2 else Right(str(x)), (1, 2, 3)) == ((1, 3), ("2",))
+    assert V.spanR((.>4), tuple(range(10))) == ((5, 6, 7, 8, 9), (0, 1, 2, 3, 4))
+    assert V.breakR((.<5), tuple(range(10))) == ((5, 6, 7, 8, 9), (0, 1, 2, 3, 4))
+    assert V.group((1, 1, 2, 1)) == [(1, 1), (2,), (1,)]
+    assert V.findIndexR((.<3), (1, 2, 3, 1)) == Just(3)
+    assert V.findIndexR((.>3), (1, 2, 3, 1)) == nothing
+
+
+def test_folds_and_scans() -> None:
+    assert V.foldMap(x => [x, x], (1, 2)) == [1, 1, 2, 2]
+    assert V.maximumOn(abs, (1, -3, 3)) == -3
+    assert V.minimumOn(abs, (2, -1, 1)) == -1
+    assert V.maxIndexBy(_by_size, (1, -3, 3)) == 1
+    assert V.minIndexBy(_by_size, (2, -1, 1)) == 1
+    assert V.ifoldM((acc, i, x) => Just(acc + i * x), 0, (5, 6, 7)) == Just(20)
+    assert V.fold1M((x, y) => Just(x - y), (10, 2, 3)) == Just(5)
+    assert V.foldM_((x, y) => Just(x + y), 0, (1, 2)) == Just(())
+    assert V.scanr((+), 0, (1, 2, 3)) == (6, 5, 3, 0)
+    assert V.prescanr((+), 0, (1, 2, 3)) == (5, 3, 0)
+    assert V.postscanr((+), 0, (1, 2, 3)) == (6, 5, 3)
+    assert V.iscanr((i, x, acc) => i * x + acc, 0, (1, 2, 3)) == (8, 8, 6, 0)
+    assert V.eqBy((x, y) => str(x) == y, (1, 2), ("1", "2"))
+    assert not V.eqBy((==), (1, 2), (1,))
+    assert [V.cmpBy(compare, (1, 2), v) for v in [(1, 3), (1,), (1, 2)]] == [lt, gt, eq]
+
+
+def test_mutable() -> None:
+    mv = runST(MV.generateM(4, i => IO(() => i)))
+    runST(MV.modifyM(mv, x => IO(() => x * 10), 1))
+    assert runST(MV.freeze(mv)) == (0, 10, 2, 3)
+    assert runST(MV.foldr((x, acc) => [x] + acc, [], mv)) == [0, 10, 2, 3]
+    assert runST(MV.ifoldr((i, x, acc) => i * x + acc, 0, mv)) == 23
+    assert runST(MV.foldM((acc, x) => IO(() => acc - x), 0, mv)) == -15
+    assert runST(MV.foldrM((x, acc) => IO(() => x - acc), 0, mv)) == -11
+    assert MV.overlaps(MV.take(2, mv), MV.drop(1, mv))
+    assert not MV.overlaps(MV.take(2, mv), MV.drop(2, mv))
+    assert not MV.overlaps(mv, runST(MV.clone(mv)))
+    runST(MV.clear(mv))
+    assert runST(MV.freeze(mv)) == (None,) * 4
+
+
+def test_permutations() -> None:
+    mv = runST(MV.thaw((1, 3, 2)))
+    assert runST(MV.prevPermutation(mv))
+    assert runST(MV.freeze(mv)) == (1, 2, 3)
+    assert not runST(MV.prevPermutation(mv))
+    assert runST(MV.nextPermutationBy((x, y) => compare(y, x), mv)) is False
+    assert runST(MV.prevPermutationBy((x, y) => compare(y, x), mv))
+    assert runST(MV.freeze(mv)) == (1, 3, 2)
+
+
+def test_other_vectors() -> None:
+    assert VU.\map((.+1), VU.fromList([1, 2])) == (2, 3)
+    assert runST(VUM.replicate(2, 0) |> fmap$(VUM.length)) == 2
+
+
+def test_split() -> None:
+    assert split(startsWithOneOf("ABC"), "xAyBz") == ["x", "Ay", "Bz"]
+    assert split(endsWithOneOf(",;"), "a,b;c") == ["a,", "b;", "c"]
+    assert split(dropDelims(mapSplitter(abs, onSublist([1, 2]))), [5, -1, 2, 6]) == [[5], [6]]
+    assert split(dropDelims(mapSplitter(str.lower, oneOf("x"))), "aXbxc") == ["a", "b", "c"]
+    assert chop(xs => (sum(xs[:2]), xs[2:]), [1, 2, 3, 4, 5]) == [3, 7, 5]
+    assert splitOn("..", "a..b") == ["a", "b"]
+
+
+def test_hash_containers() -> None:
+    m = HM.fromList([(1, "a"), (2, "b")])
+    assert HM.lookupKey(True, m) == Just(1)
+    assert HM.lookupKey(3, m) == nothing
+    assert HM.differenceWithKey((k, x, y) => Just(x + y) if k == 1 else nothing, m, {1: "!", 2: "?"}) == {1: "a!"}
+    assert HM.disjoint(m, {3: 0})
+    assert HS.disjoint(HS.fromList([1]), HS.fromList([2]))
+    assert HS.lookupElement(1.0, HS.fromList([1])) == Just(1)

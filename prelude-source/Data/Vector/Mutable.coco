@@ -16,7 +16,7 @@ an ST action (ST is IO here):
 import typing as T
 
 from prelude.base.io import IO, unIO
-from prelude.base.types import Unit, Maybe, Just, nothing
+from prelude.base.types import Unit, Ordering, Maybe, Just, nothing, lt, gt
 
 
 class MVector[A]:
@@ -240,16 +240,16 @@ def nextPermutation(mv: MVector[T.Any]) -> IO[bool] =
     -- rearranges mv into the next permutation in lexicographic order, or
     --  returns False if it is the last one
     """
-    IO(() => _next_permutation(mv))
+    IO(() => _next_permutation((<), mv))
 
 
-def _next_permutation(mv: MVector) -> bool:
+def _next_permutation(before: (T.Any, T.Any) -> bool, mv: MVector) -> bool:
     xs = _elems(mv)
-    pivots = [i for i in range(len(xs) - 1) if xs[i] < xs[i + 1]]
+    pivots = [i for i in range(len(xs) - 1) if before(xs[i], xs[i + 1])]
     if not pivots:
         return False
     k = pivots[-1]
-    swap_with = max(j for j in range(k + 1, len(xs)) if xs[k] < xs[j])
+    swap_with = max(j for j in range(k + 1, len(xs)) if before(xs[k], xs[j]))
     swapped = xs[:k] + [xs[swap_with]] + (xs[k + 1 : swap_with] + [xs[k]] + xs[swap_with + 1 :])[::-1]
     _fill(mv, swapped)
     return True
@@ -290,6 +290,142 @@ def ifoldl[A, B](func: (B, int, A) -> B, init: B, mv: MVector[A]) -> IO[B] =
 ifoldl_ = ifoldl
 
 
+IOVector = STVector = MVector
+unsafeSlice = \slice
+unsafeInit = init
+unsafeTail = tail
+unsafeTake = take
+unsafeDrop = drop
+unsafeGrow = grow
+unsafeRead = read
+unsafeWrite = write
+unsafeModify = modify
+unsafeSwap = swap
+unsafeExchange = exchange
+unsafeCopy = copy
+unsafeMove = move
+
+
+def overlaps(mv1: MVector, mv2: MVector) -> bool =
+    """
+    overlaps :: MVector s a -> MVector s a -> Bool
+    -- whether they share any elements
+    """
+    mv1._items is mv2._items and max(mv1._offset, mv2._offset) < min(
+        mv1._offset + mv1._length, mv2._offset + mv2._length
+    )
+
+
+def replicateM[A](n: int, action: IO[A]) -> IO[MVector[A]] =
+    """
+    replicateM :: PrimMonad m => Int -> m a -> m (MVector (PrimState m) a)
+    """
+    generateM(n, _ => action)
+
+
+def generateM[A](n: int, func: int -> IO[A]) -> IO[MVector[A]] =
+    """
+    generateM :: PrimMonad m => Int -> (Int -> m a) -> m (MVector (PrimState m) a)
+    """
+    IO(() => MVector([unIO(func(i)) for i in range(n)]))
+
+
+def clear(mv: MVector[T.Any]) -> IO[Unit] =
+    """
+    clear :: PrimMonad m => MVector (PrimState m) a -> m ()
+    -- drops the references to its elements
+    """
+    set(mv, None)
+
+
+def modifyM[A](mv: MVector[A], func: A -> IO[A], i: int) -> IO[Unit] =
+    """
+    modifyM :: PrimMonad m => MVector (PrimState m) a -> (a -> m a) -> Int -> m ()
+    """
+    IO(() => _put(mv, i, unIO(func(_get(mv, i)))) ?? ())
+
+
+unsafeModifyM = modifyM
+
+
+def forM_[A](mv: MVector[A], func: A -> IO[T.Any]) -> IO[Unit] = mapM_(func, mv)
+
+
+def iforM_[A](mv: MVector[A], func: (int, A) -> IO[T.Any]) -> IO[Unit] = imapM_(func, mv)
+
+
+def ifoldr[A, B](func: (int, A, B) -> B, init: B, mv: MVector[A]) -> IO[B] =
+    """
+    ifoldr :: PrimMonad m => (Int -> a -> b -> b) -> b -> MVector (PrimState m) a -> m b
+    """
+    IO(() => reduce((acc, ix) => func(ix[0], ix[1], acc), enumerate(_elems(mv))$[::-1], init))
+
+
+def foldr[A, B](func: (A, B) -> B, init: B, mv: MVector[A]) -> IO[B] =
+    """
+    foldr :: PrimMonad m => (a -> b -> b) -> b -> MVector (PrimState m) a -> m b
+    """
+    ifoldr((_, x, acc) => func(x, acc), init, mv)
+
+
+def foldM[A, B](func: (B, A) -> IO[B], init: B, mv: MVector[A]) -> IO[B] =
+    """
+    foldM :: PrimMonad m => (b -> a -> m b) -> b -> MVector (PrimState m) a -> m b
+    """
+    foldl(func ..> unIO, init, mv)
+
+
+def ifoldM[A, B](func: (B, int, A) -> IO[B], init: B, mv: MVector[A]) -> IO[B] =
+    """
+    ifoldM :: PrimMonad m => (b -> Int -> a -> m b) -> b -> MVector (PrimState m) a -> m b
+    """
+    ifoldl(func ..> unIO, init, mv)
+
+
+def foldrM[A, B](func: (A, B) -> IO[B], init: B, mv: MVector[A]) -> IO[B] =
+    """
+    foldrM :: PrimMonad m => (a -> b -> m b) -> b -> MVector (PrimState m) a -> m b
+    """
+    foldr(func ..> unIO, init, mv)
+
+
+def ifoldrM[A, B](func: (int, A, B) -> IO[B], init: B, mv: MVector[A]) -> IO[B] =
+    """
+    ifoldrM :: PrimMonad m => (Int -> a -> b -> m b) -> b -> MVector (PrimState m) a -> m b
+    """
+    ifoldr(func ..> unIO, init, mv)
+
+
+foldM_ = foldM  # foldM' (and so on: evaluation is already strict)
+ifoldM_ = ifoldM
+foldr_ = foldr
+ifoldr_ = ifoldr
+foldrM_ = foldrM
+ifoldrM_ = ifoldrM
+
+
+def nextPermutationBy(cmp: (T.Any, T.Any) -> Ordering, mv: MVector[T.Any]) -> IO[bool] =
+    """
+    nextPermutationBy :: PrimMonad m => (e -> e -> Ordering) -> MVector (PrimState m) e -> m Bool
+    """
+    IO(() => _next_permutation((x, y) => cmp(x, y) == lt, mv))
+
+
+def prevPermutation(mv: MVector[T.Any]) -> IO[bool] =
+    """
+    prevPermutation :: (PrimMonad m, Ord e) => MVector (PrimState m) e -> m Bool
+    -- nextPermutation the other way, returning False at the first one
+    """
+    IO(() => _next_permutation((>), mv))
+
+
+def prevPermutationBy(cmp: (T.Any, T.Any) -> Ordering, mv: MVector[T.Any]) -> IO[bool] =
+    """
+    prevPermutationBy :: PrimMonad m => (e -> e -> Ordering) -> MVector (PrimState m) e -> m Bool
+    """
+    IO(() => _next_permutation((x, y) => cmp(x, y) == gt, mv))
+
+
 __all__ = [
     "MVector",
     "new",
@@ -326,4 +462,42 @@ __all__ = [
     "foldl_",
     "ifoldl",
     "ifoldl_",
+    "IOVector",
+    "STVector",
+    "unsafeSlice",
+    "unsafeInit",
+    "unsafeTail",
+    "unsafeTake",
+    "unsafeDrop",
+    "overlaps",
+    "replicateM",
+    "generateM",
+    "unsafeGrow",
+    "clear",
+    "modifyM",
+    "unsafeRead",
+    "unsafeWrite",
+    "unsafeModify",
+    "unsafeModifyM",
+    "unsafeSwap",
+    "unsafeExchange",
+    "unsafeCopy",
+    "unsafeMove",
+    "forM_",
+    "iforM_",
+    "foldM",
+    "foldM_",
+    "foldr",
+    "foldr_",
+    "foldrM",
+    "foldrM_",
+    "ifoldM",
+    "ifoldM_",
+    "ifoldr",
+    "ifoldr_",
+    "ifoldrM",
+    "ifoldrM_",
+    "nextPermutationBy",
+    "prevPermutation",
+    "prevPermutationBy",
 ]

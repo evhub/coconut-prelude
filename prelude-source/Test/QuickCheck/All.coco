@@ -1,0 +1,14 @@
+"""
+Test.QuickCheck.All (the QuickCheck package): checking every property in a
+module. Haskell's quickCheckAll finds them with Template Haskell; here,
+quickCheckAll(module) takes the module (or globals()).
+"""
+
+from prelude.Test.QuickCheck import quickCheckAll, verboseCheckAll, allProperties  # NOQA (re-exported)
+
+
+__all__ = [
+    "quickCheckAll",
+    "verboseCheckAll",
+    "allProperties",
+]

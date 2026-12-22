@@ -1,0 +1,9 @@
+"""
+Control.Comonad.Trans.Traced: see Control.Comonad.Traced.
+"""
+
+import prelude.Control.Comonad.Traced as _Traced
+from prelude.Control.Comonad.Traced import *  # NOQA (re-exported)
+
+
+__all__ = [*_Traced.__all__]

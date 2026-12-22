@@ -22,6 +22,10 @@ one branch is infinite:
 Results are computed on demand, so infinite searches are fine as long as
 you only ask for finitely many results (observe, observeMany, or the
 lazy iterator results(m): results(m)$[:10], for x in results(m)).
+
+Logic is also LogicT: lift(action) runs an action of another monad during
+the search, and observeT, observeManyT, and observeAllT give the results as
+an action of that monad.
 Since Python is strict, a recursively defined search needs delay to stop
 it from unfolding forever; with delay, the search runs in constant stack space
 however deep it goes.
@@ -29,7 +33,7 @@ however deep it goes.
 
 import typing as T
 
-from prelude.base.classes import Monadic, asTypeOf, guard  # NOQA (re-exported)
+from prelude.base.classes import \fmap, Monadic, asTypeOf, bind, fail, liftIO, pure, guard  # NOQA (re-exported)
 from prelude.base.types import Unit, Maybe, Just, nothing, error
 
 
@@ -54,6 +58,8 @@ union Logic[A] from Monadic[A]:
     data _Interleave(left: Logic, right: Logic)
     data _Bind(m: Logic, func: T.Any -> T.Any)
     data _FairBind(m: Logic, func: T.Any -> T.Any)
+    data _Split(m: Logic)
+    data _Lift(action: T.Any)
 
     with:
         @staticmethod
@@ -78,6 +84,12 @@ union Logic[A] from Monadic[A]:
             _Alt(self, asLogic(other))
 
         def __mappend__(self, other: T.Any) -> Logic = self.__alt__(other)
+
+        @staticmethod
+        def __lift__(m: T.Any) -> Logic = _Lift(m)
+
+        @staticmethod
+        def __liftIO__(io: T.Any) -> Logic = _Lift(liftIO(io))
 
         def __toList__(self) -> T.Iterator[A] = results(self)
 
@@ -116,9 +128,17 @@ union _Frame:
     data _InterleaveK(right: Logic)
     data _BindK(func: T.Any -> T.Any)
     data _FairBindK(func: T.Any -> T.Any)
+    data _SplitK()
 
 
 type _Stack = T.Tuple[T.Any, ...]
+
+
+data _Lifted(action: T.Any, stack: _Stack):
+    """
+    What _pull returns as the result when it gets to an action of another
+    monad: _answer(the action's result, _Empty(), stack) goes on from there.
+    """
 
 
 def _pull(node: Logic, stack: _Stack) -> (T.Any; Logic):
@@ -142,6 +162,10 @@ def _pull(node: Logic, stack: _Stack) -> (T.Any; Logic):
             return _pull(m, (_BindK(func), stack))
         case _FairBind(fair_m, fair_func):
             return _pull(fair_m, (_FairBindK(fair_func), stack))
+        case _Split(split_m):
+            return _pull(split_m, (_SplitK(), stack))
+        case _Lift(action):
+            return (_Lifted(action, stack), _Empty())
     raise TypeError(f"not a Logic computation: {node!r}")
 
 
@@ -157,6 +181,8 @@ def _answer(x: T.Any, rest: Logic, stack: _Stack) -> (T.Any; Logic):
                 return _pull(right, above)
             case _InterleaveK(second):
                 return _pull(second, above)
+            case _SplitK():
+                return _answer(nothing, _Empty(), above)
         return _answer(x, rest, above)
     match frame:
         case _AltK(alt_right):
@@ -170,6 +196,8 @@ def _answer(x: T.Any, rest: Logic, stack: _Stack) -> (T.Any; Logic):
         case _FairBindK(fair_func):
             # (a <|> m') >>- f = interleave (f a) (m' >>- f)
             return _pull(_interleave(asLogic(fair_func(x)), _FairBind(rest, fair_func)), above)
+        case _SplitK():
+            return _answer(Just((x, rest)), _Empty(), above)
     raise TypeError(f"not a Logic frame: {frame!r}")
 
 
@@ -187,8 +215,12 @@ def _interleave(left: Logic, right: Logic) -> Logic = (
 )
 
 
-def _pull_from(state: (T.Any; Logic)) -> (T.Any; Logic) =
-    _pull(state[1], ())
+def _split(m: T.Any) -> (T.Any; Logic):
+    """_pull, for a Logic with no lifted actions."""
+    x, rest = _pull(asLogic(m), ())
+    if x `isinstance` _Lifted:
+        raise TypeError("a Logic with lifted actions must be run with observeT, observeManyT, or observeAllT")
+    return (x, rest)
 
 
 def results[A](m: Logic[A]) -> T.Iterator[A] =
@@ -200,15 +232,11 @@ def results[A](m: Logic[A]) -> T.Iterator[A] =
     T.cast(
         T.Iterator[A],
         (
-            iterate(_pull_from, (None, asLogic(m)))$[1:]
+            iterate((state => _split(state[1])), (None, asLogic(m)))$[1:]
             |> takewhile$(=> _[0] is not _end)
             |> map$(.[0])
         ),
     )
-
-
-def _split(m: T.Any) -> (T.Any; Logic) =
-    _pull(asLogic(m), ())
 
 
 def delay[A](thunk: () -> Logic[A]) -> Logic[A] =
@@ -256,11 +284,7 @@ def msplit[A](m: Logic[A]) -> Logic[Maybe[(A; Logic[A])]] =
     -- one result: Just((m's first result, a computation of the rest)),
     --  or Nothing if m has no results
     """
-    _Delay(() => _split(m) |> _msplit_result)
-
-
-def _msplit_result(split: (T.Any; Logic)) -> Logic =
-    _Pure(nothing if split[0] is _end else Just(split))
+    _Split(asLogic(m))
 
 
 def ifte[A, B](cond: Logic[A], then: A -> Logic[B], else_: Logic[B]) -> Logic[B] =
@@ -269,16 +293,7 @@ def ifte[A, B](cond: Logic[A], then: A -> Logic[B], else_: Logic[B]) -> Logic[B]
     -- logical conditional (soft cut): cond >>= then if cond has any
     --  results, otherwise else_
     """
-    _Delay(() => _split(cond) |> _ifte_result$(then, else_))
-
-
-def _ifte_result(
-    then: T.Any -> T.Any,
-    else_: T.Any,
-    split: (T.Any; Logic),
-) -> Logic =
-    asLogic(else_) if x is _end else _Bind(_alt(_Pure(x), rest), then) where:
-        x, rest = split
+    msplit(cond) `bind` (split => _Bind(reflect(split), then) if split else asLogic(else_))
 
 
 def once[A](m: Logic[A]) -> Logic[A] =
@@ -286,7 +301,7 @@ def once[A](m: Logic[A]) -> Logic[A] =
     once :: MonadLogic m => m a -> m a
     -- only m's first result (pruning the rest of the search)
     """
-    _Delay(() => _split(m)[0] |> (x => _Empty() if x is _end else _Pure(x)))
+    msplit(m) `bind` (split => _Pure(split.x[0]) if split else _Empty())
 
 
 def lnot(m: Logic[T.Any]) -> Logic[Unit] =
@@ -294,7 +309,7 @@ def lnot(m: Logic[T.Any]) -> Logic[Unit] =
     lnot :: MonadLogic m => m a -> m ()
     -- logical negation: () if m has no results, otherwise no results
     """
-    _Delay(() => _Pure(()) if _split(m)[0] is _end else _Empty())
+    msplit(m) `bind` (split => _Empty() if split else _Pure(()))
 
 
 def reflect(result: T.Any) -> Logic:
@@ -332,6 +347,99 @@ def observeAll[A](m: Logic[A]) -> T.List[A] =
     results(m) |> list
 
 
+# LogicT:
+
+LogicT = Logic
+
+
+def _pull_t(pulled: (T.Any; Logic), found: (T.Any, Logic) -> T.Any) -> T.Any:
+    """found(the next result (or _end), the rest), after running the lifted actions before it."""
+    x, rest = pulled
+    match _Lifted(action, stack) in x:
+        return action `bind` (y => _pull_t(_answer(y, _Empty(), stack), found))
+    return found(x, rest)
+
+
+def observeT(m: Logic[T.Any]) -> T.Any =
+    """
+    observeT :: MonadFail m => LogicT m a -> m a
+    -- the first result, running only the lifted actions that come before it
+    """
+    _pull_t(_pull(asLogic(m), ()), (x, _) => fail("No answer.") if x is _end else pure(x))
+
+
+case def _observe_t:
+    """The results (at most n, if it isn't None), most recent first, as a cons list on seen."""
+    type(n: int?, m: Logic[T.Any], seen: T.Any) -> T.Any
+    case(n, _, seen if n is not None and n <= 0) = pure(seen)
+    case(n, m, seen) = _observe_pulled(n, _pull(m, ()), seen)
+
+
+case def _observe_pulled:
+    type(n: int?, pulled: (T.Any; Logic), seen: T.Any) -> T.Any
+    case(n, (_Lifted(action, stack), _), seen) = action `bind` (
+        y => _observe_pulled(n, _answer(y, _Empty(), stack), seen)
+    )
+    case(_, (x, _), seen if x is _end) = pure(seen)
+    case(n, (x, rest), seen) = _observe_t(n - 1 if n is not None else None, rest, (x, seen))
+
+
+def _from_seen(seen: T.Any) -> T.List[T.Any] = (
+    unfold((s => s or None), seen)
+    |> list
+    |> .[::-1]
+)
+
+
+def observeManyT(n: int, m: Logic[T.Any]) -> T.Any =
+    """
+    observeManyT :: Monad m => Int -> LogicT m a -> m [a]
+    -- the first n results
+    """
+    _observe_t(n, asLogic(m), ()) |> fmap$(_from_seen)
+
+
+def observeAllT(m: Logic[T.Any]) -> T.Any =
+    """
+    observeAllT :: Applicative m => LogicT m a -> m [a]
+    """
+    _observe_t(None, asLogic(m), ()) |> fmap$(_from_seen)
+
+
+def runLogicT(m: Logic[T.Any], func: (T.Any, T.Any) -> T.Any, end: T.Any) -> T.Any =
+    """
+    runLogicT :: LogicT m a -> (a -> m r -> m r) -> m r -> m r
+    -- folds the results from the right, in the monad m
+    """
+    _pull_t(
+        _pull(asLogic(m), ()),
+        (x, rest) => end if x is _end else func(x, pure(()) `bind` (_ => runLogicT(rest, func, end)))
+    )
+
+
+def runLogic(m: Logic[T.Any], func: (T.Any, T.Any) -> T.Any, end: T.Any) -> T.Any =
+    """
+    runLogic :: Logic a -> (a -> r -> r) -> r -> r
+    -- folds the results from the right
+    """
+    reduce((acc, x) => func(x, acc), reversed(observeAll(m)), end)
+
+
+def hoistLogicT(nat: T.Any -> T.Any, m: Logic[T.Any]) -> Logic[T.Any] =
+    """
+    hoistLogicT :: (Monad m, Monad n) => (forall x. m x -> n x) -> LogicT m a -> LogicT n a
+    -- changes the monad of the lifted actions
+    """
+    _Delay(() => _hoist(nat, _pull(asLogic(m), ())))
+
+
+case def _hoist:
+    type(nat: T.Any -> T.Any, pulled: (T.Any; Logic)) -> Logic[T.Any]
+    case(nat, (_Lifted(action, stack), _)) = _Bind(_Lift(nat(action)), y => _hoist(nat, _answer(y, _Empty(), stack)))
+    case(_, (x, _) if x is _end) = _Empty()
+    case(nat, (x, rest)) = _Alt(_Pure(x), hoistLogicT(nat, rest))
+
+
 __all__ = [
     "Logic",
     "asLogic",
@@ -350,4 +458,11 @@ __all__ = [
     "observeMany",
     "observeAll",
     "guard",
+    "LogicT",
+    "observeT",
+    "observeManyT",
+    "observeAllT",
+    "runLogicT",
+    "runLogic",
+    "hoistLogicT",
 ]

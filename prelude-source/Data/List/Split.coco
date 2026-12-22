@@ -326,6 +326,46 @@ def divvy(n: int, step: int, xs: A$[]) -> T.List[T.Any] =
         items = xs if xs `isinstance` (str, tuple, list) else list(xs)
 
 
+def mapSplitter(func: T.Any -> T.Any, s: Splitter) -> Splitter =
+    """
+    mapSplitter :: (b -> a) -> Splitter a -> Splitter b
+    -- a splitter that looks for its delimiters in func of each element
+    """
+    s._replace(matcher=(xs, i) => s.matcher(T.cast(T.Any, map(func, xs)), i))
+
+
+def startsWithOneOf(elts: T.Any$[]) -> Splitter =
+    """
+    startsWithOneOf :: Eq a => [a] -> Splitter a
+    -- splits before each of elts, keeping it
+    """
+    (
+        oneOf(elts)
+        |> keepDelimsL
+        |> dropInitBlank
+    )
+
+
+def endsWithOneOf(elts: T.Any$[]) -> Splitter =
+    """
+    endsWithOneOf :: Eq a => [a] -> Splitter a
+    -- splits after each of elts, keeping it
+    """
+    (
+        oneOf(elts)
+        |> keepDelimsR
+        |> dropFinalBlank
+    )
+
+
+def chop(func: T.Any[] -> (T.Any; T.Any[]), xs: T.Any[]) -> T.List[T.Any] =
+    """
+    chop :: ([a] -> (b, [a])) -> [a] -> [b]
+    -- func takes a piece off the front of xs, over and over
+    """
+    unfold(rest => func(rest) if rest else None, xs) |> list
+
+
 __all__ = [
     "Splitter",
     "onSublist",
@@ -354,4 +394,8 @@ __all__ = [
     "splitPlaces",
     "splitPlacesBlanks",
     "divvy",
+    "mapSplitter",
+    "startsWithOneOf",
+    "endsWithOneOf",
+    "chop",
 ]

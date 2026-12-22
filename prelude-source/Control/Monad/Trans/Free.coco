@@ -1,0 +1,289 @@
+"""
+Control.Monad.Trans.Free (the free package): the free monad transformer,
+programs of instructions from a functor f (see Control.Monad.Free) that can
+also run actions of a monad m in between.
+
+    @do
+    async def ask_name():
+        await lift(putStrLn("Hi!"))
+        name = await liftF(Prompt("Name? ", ident))
+        return pure(name)
+
+    iterT(alg, ask_name())  # where alg runs a Prompt in IO
+
+runFreeT(m) runs m up to its next instruction: it gives an action of m whose
+result is Pure(x) if the program finished, or Free(fx) if it got to the
+instruction fx, whose fields hold the rest of the program.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, nothing, either
+from prelude.base.classes import (
+    \fmap,
+    fmapConst,
+    Monadic,
+    pure,
+    bind,
+    join,
+    \lift,
+    liftIO,
+    asTypeOf,
+    Deferred,
+    Pure as _PurePlaceholder,
+)
+from prelude.base.foldable import traverse
+from prelude.base.trampoline import Bind
+import prelude.Control.Monad.Free as _F
+
+
+union FreeF:
+    """
+    data FreeF f a b = Pure a | Free (f b)
+    -- the base functor of Free: a finished program, or an instruction
+    """
+    data Pure(x: T.Any)
+    data Free(fx: T.Any)
+
+    with:
+        case def __fmap__:
+            type(self, func: T.Any -> T.Any) -> FreeF
+            case(Pure(x), _) = Pure(x)
+            case(Free(fx), func) = Free(fmap(func, fx))
+
+
+data FreeT(action) from Monadic[T.Any]:
+    """
+    newtype FreeT f m a = FreeT {runFreeT :: m (FreeF f a (FreeT f m a))}
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> FreeT = FreeT(pure(Pure(x)))
+
+    def __fmap__(self, func: T.Any) -> FreeT = self.__bind__(a => FreeT(pure(Pure(func(a)))))
+
+    def __bind__(self, func: T.Any) -> FreeT = FreeT(Bind(self, func))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> FreeT = FreeT(fmap(Pure, m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> FreeT = FreeT.__lift__(liftIO(io))
+
+    def __repr__(self) -> str = "<FreeT>"
+
+
+_nullFreeT: FreeT = FreeT(pure(Pure(None)))
+
+
+def asFreeT(m: T.Any) -> FreeT =
+    """
+    asFreeT :: FreeT f m a -> FreeT f m a
+    -- resolves placeholders like pure(x) and lift(m) to FreeT
+    """
+    m `asTypeOf` _nullFreeT
+
+
+data _Conts(conts):
+    """The rest of a program as one continuation (see Control.Monad.Free's)."""
+
+
+type _Stack = T.Tuple[T.Any, ...]
+
+
+def _run(m: FreeT, conts: _Stack) -> T.Any:
+    match Bind(inner, cont) in m.action:
+        return _run(asFreeT(inner), (cont, conts))
+    if not conts:
+        return m.action
+    match _PurePlaceholder(Pure(x)) in m.action:
+        return _apply(x, conts)
+    return m.action `bind` _step$(conts)
+
+
+case def _step:
+    type(conts: _Stack, step: FreeF) -> T.Any
+    case(conts, Pure(x)) = _apply(x, conts)
+    case(conts, Free(fx)) = pure(Free(fmap(sub => FreeT(Bind(sub, _Conts(conts))), fx)))
+
+
+case def _apply:
+    """Runs the continuations on the result x."""
+    type(x: T.Any, conts: _Stack) -> T.Any
+    case(x, conts if not conts) = pure(Pure(x))
+    case(x, (_Conts(inner), rest) if not inner) = _apply(x, rest)
+    case(x, (_Conts(inner), rest)) = _apply(x, (inner[0], (_Conts(inner[1]), rest)))
+    case(x, conts) = _run(asFreeT(conts[0](x)), conts[1])
+
+
+def runFreeT(m: T.Any) -> T.Any =
+    """
+    runFreeT :: FreeT f m a -> m (FreeF f a (FreeT f m a))
+    """
+    _run(asFreeT(m), ())
+
+
+def wrap(fx: T.Any) -> FreeT =
+    """
+    wrap :: MonadFree f m => f (m a) -> m a
+    -- the program that runs fx, whose fields hold the rest of it (this
+    --  one makes a FreeT, and Control.Monad.Free's a FreeMonad)
+    """
+    FreeT(pure(Free(fx)))
+
+
+def liftF(fx: T.Any) -> FreeT =
+    """
+    liftF :: (Functor f, MonadFree f m) => f a -> m a
+    -- the program of the one instruction fx
+    """
+    wrap(fmap(FreeT.__pure__, fx))
+
+
+def _later(func: T.Any -> T.Any) -> (T.Any -> FreeT) =
+    """func, giving a program that only calls it once it runs (so that a long program isn't rewritten all at once)."""
+    x => FreeT.__pure__(x).__bind__(func)
+
+
+def _fold_step(on_pure: T.Any -> T.Any, on_free: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """runFreeT(m) >>= on_pure for a result, or on_free for an instruction."""
+    runFreeT(m) `bind` (step => on_pure(step.x) if step `isinstance` Pure else on_free(step.fx))
+
+
+def iterT(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    iterT :: (Functor f, Monad m) => (f (m a) -> m a) -> FreeT f m a -> m a
+    -- interprets the program in m with an algebra whose instruction
+    --  fields hold the actions for the rest of the program
+    """
+    _fold_step(pure, fmap$(_suspended$(iterT$(alg))) ..> alg, m)
+
+
+def _suspended(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """func(x), as an action that only calls func once it runs in some monad."""
+    Deferred(pure(x), bind$(?, func))
+
+
+def _over(step_action: T.Any, on_pure: T.Any -> T.Any, on_free: T.Any -> T.Any) -> T.Any =
+    lift(step_action) `bind` (step => on_pure(step.x) if step `isinstance` Pure else on_free(step.fx))
+
+
+def iterTM(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    iterTM :: (Functor f, Monad m, MonadTrans t, Monad (t m)) => (f (t m a) -> t m a) -> FreeT f m a -> t m a
+    -- iterT, but into another transformer of m
+    """
+    _over(runFreeT(m), pure, fmap$(_suspended$(iterTM$(alg))) ..> alg)
+
+
+def foldFreeT(nat: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    foldFreeT :: (MonadTrans t, Monad (t m), Monad m) => (forall n x. Monad n => f x -> t n x) -> FreeT f m a -> t m a
+    -- interprets each instruction in another transformer of m with nat
+    """
+    _over(runFreeT(m), pure, fx => nat(fx) `bind` foldFreeT$(nat))
+
+
+def retractT(m: T.Any) -> T.Any =
+    """
+    retractT :: (MonadTrans t, Monad (t m), Monad m) => FreeT (t m) m a -> t m a
+    """
+    foldFreeT(ident, m)
+
+
+def hoistFreeT(nat: T.Any -> T.Any, m: T.Any) -> FreeT =
+    """
+    hoistFreeT :: (Functor m, Functor f) => (forall a. m a -> n a) -> FreeT f m b -> FreeT f n b
+    -- changes the monad that the program runs in
+    """
+    FreeT(nat(runFreeT(m) |> fmap$(fmap$(_later(hoistFreeT$(nat))))))
+
+
+def transFreeT(nat: T.Any -> T.Any, m: T.Any) -> FreeT =
+    """
+    transFreeT :: (Monad m, Functor g) => (forall a. f a -> g a) -> FreeT f m b -> FreeT g m b
+    -- translates every instruction with nat
+    """
+    FreeT(_fold_step(Pure ..> pure, fx => pure(Free(fmap(_later(transFreeT$(nat)), nat(fx)))), m))
+
+
+def joinFreeT(m: T.Any) -> T.Any =
+    """
+    joinFreeT :: (Monad m, Traversable f) => FreeT f m a -> m (Free f a)
+    -- runs all of m's effects first, leaving a plain free monad
+    """
+    _fold_step(_F.Pure ..> pure, fx => fmap(_F.Free, traverse(joinFreeT, fx)), m)
+
+
+def toFreeT(m: T.Any) -> FreeT =
+    """
+    toFreeT :: (Functor f, Monad m) => Free f a -> FreeT f m a
+    """
+    _F.resume(m) |> either$(wrap .. fmap$(_later(toFreeT)), FreeT.__pure__)
+
+
+def cutoff(n: int, m: T.Any) -> FreeT =
+    """
+    cutoff :: (Functor f, Monad m) => Integer -> FreeT f m a -> FreeT f m (Maybe a)
+    -- m's result, or Nothing if it needs more than n instructions
+    """
+    FreeT(
+        pure(Pure(nothing)) if n <= 0
+        else _fold_step(Just ..> Pure ..> pure, fx => pure(Free(fmap(_later(cutoff$(n - 1)), fx))), m)
+    )
+
+
+def partialIterT(n: int, nat: T.Any -> T.Any, m: T.Any) -> FreeT =
+    """
+    partialIterT :: Monad m => Integer -> (forall a. f a -> m a) -> FreeT f m b -> FreeT f m b
+    -- interprets the first n instructions with nat, and leaves the rest
+    """
+    asFreeT(m) if n <= 0 else FreeT(
+        _fold_step(Pure ..> pure, fx => nat(fx) `bind` partialIterT$(n - 1, nat) ..> runFreeT, m)
+    )
+
+
+def intersperseT(fx: T.Any, m: T.Any) -> FreeT =
+    """
+    intersperseT :: (Monad m, Functor f) => f a -> FreeT f m b -> FreeT f m b
+    -- runs the instruction fx between every two instructions of m
+    """
+    FreeT(_fold_step(
+        Pure ..> pure, step => pure(Free(fmap(_later(iterTM$(_with_instruction$(fx))), step))), m
+    ))
+
+
+def _with_instruction(fx: T.Any, rest: T.Any) -> FreeT =
+    """The program wrap(rest), after the instruction fx."""
+    wrap(fmapConst(wrap(rest), fx))
+
+
+def intercalateT(sep: T.Any, m: T.Any) -> T.Any =
+    """
+    intercalateT :: (Monad m, MonadTrans t, Monad (t m)) => t m a -> FreeT (t m) m b -> t m b
+    -- runs m's instructions as actions, with sep between every two
+    """
+    _over(runFreeT(m), pure, fx => fx `bind` iterTM$(rest => sep `bind` (_ => join(rest))))
+
+
+__all__ = [
+    "FreeF",
+    "Pure",
+    "Free",
+    "FreeT",
+    "asFreeT",
+    "runFreeT",
+    "wrap",
+    "liftF",
+    "iterT",
+    "iterTM",
+    "foldFreeT",
+    "retractT",
+    "hoistFreeT",
+    "transFreeT",
+    "joinFreeT",
+    "toFreeT",
+    "cutoff",
+    "partialIterT",
+    "intersperseT",
+    "intercalateT",
+]

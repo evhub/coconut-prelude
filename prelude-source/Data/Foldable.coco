@@ -10,6 +10,7 @@ newtypes in Data.Monoid, etc.).
 from prelude.base.foldable import (
     Foldable,
     toList,
+    toList_,
     foldr,
     foldl,
     foldr_,
@@ -52,6 +53,7 @@ from prelude.base.foldable import (
 __all__ = [
     "Foldable",
     "toList",
+    "toList_",
     "foldr",
     "foldl",
     "foldr_",

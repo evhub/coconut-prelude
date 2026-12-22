@@ -1,0 +1,1969 @@
+"""
+Test.QuickCheck: property-based testing (the QuickCheck package).
+
+A property is a bool, a function whose parameters are annotated with the
+types to generate (checked for random arguments of those types), or a
+Property built with forAll, (==>), label, counterexample, and so on.
+quickCheck runs it on random inputs and, when it fails, shrinks the
+counterexample to a minimal one:
+
+    def prop_reverse(xs: list[int]) -> bool =
+        xs[::-1][::-1] == xs
+
+    unIO(quickCheck(prop_reverse))  # +++ OK, passed 100 tests.
+
+Generators are values of the Gen monad (choose, elements, oneof,
+frequency, listOf, sized, ...), and arbitrary(type) gives a type's
+generator. A class can define its own with a classmethod
+__arbitrary__(cls, *type_args) -> Gen (and a method
+__shrink__(self, *type_args) -> iterable); data types without one are
+generated field by field from their annotations. A function type (int -> str,
+or Fun[int, str]) generates a random function, which shows what it gave for
+the arguments it was called with.
+
+Since custom operators bind more tightly than comparisons, write
+(x > 0) ==> (x == 1) with parentheses.
+"""
+
+import typing as T
+import statistics as _statistics
+import random as _random
+import string as _string
+import builtins as _builtins
+import collections.abc as _abc
+
+from prelude.base.instances import defines, method
+from prelude.util import type_parts
+from prelude.base.classes import Monadic, asTypeOf, \fmap
+from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right, maybe
+from prelude.base.show import show
+from prelude.base.io import IO, unIO
+from prelude.base.enum import minBound, maxBound, enumFrom
+from prelude.System.Timeout import timeout as _timeout
+
+
+# Generators:
+
+
+data Gen[A](run: (int, _random.Random) -> A) from Monadic[A]:
+    """
+    newtype Gen a = MkGen {unGen :: QCGen -> Int -> a}
+    -- Gen(run) generates a value with run(size, rng); Gen is a Monad
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> Gen = Gen(const(x))
+
+    def __fmap__(self, func: T.Any) -> Gen =
+        Gen((n, r) => func(self.run(n, r)))
+
+    def __bind__[B](self, func: A -> Gen[B]) -> Gen[B] =
+        Gen((n, r) => asGen(func(self.run(n, r))).run(n, r))
+
+    def __repr__(self) -> str = "<Gen>"
+
+
+def asGen[A](g: Gen[A]) -> Gen[A] =
+    """
+    asGen :: Gen a -> Gen a
+    -- resolves placeholders like pure(x) to Gen
+    """
+    g `asTypeOf` Gen.__pure__(None)
+
+
+def choose(bounds: (T.Any; T.Any)) -> Gen[T.Any] =
+    """
+    choose :: Random a => (a, a) -> Gen a
+    -- a uniformly random value in the inclusive range (ints or floats)
+    """
+    Gen((_, r) => r.randint(lo, hi) if lo `isinstance` int and hi `isinstance` int else r.uniform(lo, hi)) where:
+        lo, hi = bounds
+
+
+def elements[A](xs: A[]) -> Gen[A] =
+    """
+    elements :: [a] -> Gen a
+    """
+    Gen((_, r) => r.choice(xs))
+
+
+def oneof[A](gens: Gen[A][]) -> Gen[A] =
+    """
+    oneof :: [Gen a] -> Gen a
+    """
+    Gen((n, r) => asGen(r.choice(gens)).run(n, r))
+
+
+def frequency[A](weighted: (int; Gen[A])$[]) -> Gen[A] =
+    """
+    frequency :: [(Int, Gen a)] -> Gen a
+    -- picks a generator with probability proportional to its weight
+    """
+    Gen((n, r) => asGen(r.choices([g for _, g in weighted], weights=[w for w, _ in weighted])[0]).run(n, r))
+
+
+def sized[A](func: int -> Gen[A]) -> Gen[A] =
+    """
+    sized :: (Int -> Gen a) -> Gen a
+    """
+    Gen((n, r) => asGen(func(n)).run(n, r))
+
+
+#: getSize :: Gen Int
+getSize: Gen[int] = Gen((n, _) => n)
+
+
+def resize[A](n: int, g: Gen[A]) -> Gen[A] =
+    """
+    resize :: Int -> Gen a -> Gen a
+    """
+    Gen((_, r) => g.run(n, r))
+
+
+def scale[A](func: int -> int, g: Gen[A]) -> Gen[A] =
+    """
+    scale :: (Int -> Int) -> Gen a -> Gen a
+    """
+    Gen((n, r) => g.run(func(n), r))
+
+
+def vectorOf[A](k: int, g: Gen[A]) -> Gen[T.List[A]] =
+    """
+    vectorOf :: Int -> Gen a -> Gen [a]
+    """
+    Gen((n, r) => [g.run(n, r) for _ in range(k)])
+
+
+def listOf[A](g: Gen[A]) -> Gen[T.List[A]] =
+    """
+    listOf :: Gen a -> Gen [a]
+    -- a list of length 0 to the size
+    """
+    Gen((n, r) => vectorOf(r.randint(0, n), g).run(n, r))
+
+
+def listOf1[A](g: Gen[A]) -> Gen[T.List[A]] =
+    """
+    listOf1 :: Gen a -> Gen [a]
+    -- a non-empty list
+    """
+    Gen((n, r) => vectorOf(r.randint(1, max(1, n)), g).run(n, r))
+
+
+def _such_that(g: Gen, pred: T.Any -> bool, n: int, r: _random.Random) -> T.Any =
+    (
+        iterate(k => k + 1, n)
+        |> fmap$(k => g.run(k, r))
+        |> filter$(pred)
+        |> next
+    )
+
+
+def suchThat[A](g: Gen[A], pred: A -> bool) -> Gen[A] =
+    """
+    suchThat :: Gen a -> (a -> Bool) -> Gen a
+    -- retries (with growing sizes) until pred holds
+    """
+    Gen(_such_that$(g, pred))
+
+
+def suchThatMaybe[A](g: Gen[A], pred: A -> bool) -> Gen[Maybe[A]] =
+    """
+    suchThatMaybe :: Gen a -> (a -> Bool) -> Gen (Maybe a)
+    -- like suchThat, but gives up (with Nothing) after a few tries
+    """
+    Gen((n, r) => (
+        range(n, 2 * n + 20)
+        |> fmap$(k => g.run(k, r))
+        |> filter$(pred)
+        |> fmap$(Just)
+        |> next$(?, nothing)
+    ))
+
+
+def sublistOf[A](xs: A$[]) -> Gen[T.List[A]] =
+    """
+    sublistOf :: [a] -> Gen [a]
+    """
+    Gen((_, r) => [x for x in xs if r.random() < 0.5])
+
+
+def shuffle[A](xs: A[]) -> Gen[T.List[A]] =
+    """
+    shuffle :: [a] -> Gen [a]
+    """
+    Gen((_, r) => r.sample(list(xs), len(xs)))
+
+
+def generate[A](g: Gen[A]) -> IO[A] =
+    """
+    generate :: Gen a -> IO a
+    -- one value, at size 30
+    """
+    IO(() => g.run(30, _random.Random()))
+
+
+def sample_[A](g: Gen[A]) -> IO[T.List[A]] =
+    """
+    sample' :: Gen a -> IO [a]
+    -- eleven values, at sizes 0, 2, ..., 20
+    """
+    IO(() => _sample(g, _random.Random()))
+
+
+def _sample(g: Gen, r: _random.Random) -> T.List[T.Any] =
+    [g.run(n, r) for n in range(0, 21, 2)]
+
+
+def sample(g: Gen[T.Any]) -> IO[Unit] =
+    """
+    sample :: Show a => Gen a -> IO ()
+    -- prints eleven values, at sizes 0, 2, ..., 20
+    """
+    sample_(g) |> fmap$(xs => ident((), side_effect=_ => [_builtins.print(show(x)) for x in xs]))
+
+
+# Arbitrary and shrinking:
+
+
+_chars = _string.ascii_letters + _string.digits + _string.punctuation + " \n"
+
+
+def _arbitrary_char(n: int, r: _random.Random) -> str =
+    r.choice(_chars) if r.random() < 0.9 else chr(r.randint(0x80, 0xD7FF))
+
+
+def _type_hints(cls: T.Any) -> T.Dict[str, T.Any] =
+    T.get_type_hints(cls) if hasattr(cls, "__annotations__") else {}
+
+
+def _data_fields(cls: T.Any) -> T.List[T.Any] =
+    [hints.get(name, T.Any) for name in cls._fields] where:
+        hints = _type_hints(cls)
+
+
+def _arbitrary_data(cls: T.Any) -> Gen =
+    Gen((n, r) => cls(*(arbitrary(tp).run(n, r) for tp in _data_fields(cls))))
+
+
+def arbitrary(tp: T.Any = int) -> Gen[T.Any] =
+    """
+    arbitrary :: Arbitrary a => Gen a
+    -- the generator for a type: int, float, bool, str, list[a], tuple[a, b],
+    --  tuple[a, ...], dict[k, v], frozenset[a], Maybe[a], Either[a, b],
+    --  Optional/Union types, None, any class with __arbitrary__, or a data
+    --  type with annotated fields (T.Any generates ints)
+    """
+    _arbitrary_as(origin, args, tp) where:
+        origin, args = type_parts(tp)
+
+
+case def _arbitrary_as:
+    """arbitrary, given tp's origin and args."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> Gen
+    case(origin, args, _ if origin `defines` "__arbitrary__") = method(origin, "__arbitrary__")(*args)
+    case(origin, _, _ if origin is T.Any or origin is int) = Gen((n, r) => r.randint(-n, n))
+    case(==float, _, _) = Gen((n, r) => r.uniform(-n, n) if r.random() < 0.8 else float(r.randint(-n, n)))
+    case(==bool, _, _) = Gen((_, r) => r.random() < 0.5)
+    case(==str, _, _) = Gen((n, r) => "".join(_arbitrary_char(n, r) for _ in range(r.randint(0, n))))
+    case(origin, _, tp if origin is type(None) or tp is None) = Gen.__pure__(None)
+    case(==T.Union, args, _) = oneof([arbitrary(a) for a in args])
+    # a homogeneous tuple, T.Tuple[A, ...]
+    case(==tuple, (elem_tp, ==Ellipsis), _) = listOf(arbitrary(elem_tp)) |> fmap$(tuple)
+    case(==tuple, args, _) = Gen((n, r) => tuple(arbitrary(a).run(n, r) for a in args))
+    case(origin, args, _ if origin in (list, _abc.Sequence, _abc.Iterable)) = listOf(
+        arbitrary(args[0] if args else int)
+    )
+    case(origin, args, _ if origin in (frozenset, set, _abc.Set)) = listOf(arbitrary(args[0] if args else int)) |> fmap$(
+        origin if origin in (frozenset, set) else frozenset
+    )
+    case(origin, args, _ if origin in (dict, _abc.Mapping)) = (
+        listOf(arbitrary(tuple[args] if args else tuple[int, int])) |> fmap$(dict)
+    )
+    case(origin, args, _ if origin is Maybe or origin is Just) = frequency(
+        [(1, Gen.__pure__(nothing)), (3, arbitrary(args[0] if args else int) |> fmap$(Just))]
+    )
+    case(==Either, args, _) = oneof(
+        [
+            arbitrary(args[0] if args else int) |> fmap$(Left),
+            arbitrary(args[1] if len(args) > 1 else int) |> fmap$(Right),
+        ]
+    )
+    case(==_abc.Callable, args, _) = Fun.__arbitrary__(*(args or (int, int)))
+    case(origin, _, _ if origin `hasattr` "_fields") = _arbitrary_data(origin)
+    case(_, _, tp):
+        raise TypeError("no Arbitrary instance for " + repr(tp))
+
+
+def vector(tp: T.Any, k: int) -> Gen[T.List[T.Any]] =
+    """
+    vector :: Arbitrary a => Int -> Gen [a]
+    """
+    vectorOf(k, arbitrary(tp))
+
+
+def _quot2(i: int) -> int =
+    -(-i // 2) if i < 0 else i // 2
+
+
+def shrinkIntegral(x: int) -> int$[] =
+    """
+    shrinkIntegral :: Integral a => a -> [a]
+    -- shrinkIntegral(100) == [0, 50, 75, 88, 94, 97, 99]
+    """
+    ((-x,) if x < 0 else ()) :: (x - i for i in iterate(_quot2, x) |> takewhile$(.!=0))
+
+
+def _shrink_float(x: float) -> float$[] =
+    (y for y in candidates if abs(y) < abs(x) or (abs(y) == abs(x) and y > x)) where:
+        candidates = (
+            ((-x,) if x < 0 else ())
+            :: ((0.0, float(int(x))) if x != int(x) else (0.0,))
+            :: (x / 2**k for k in range(1, 8))
+        )
+
+
+def _single(xs: T.Any, y: T.Any) -> T.Any =
+    y if xs `isinstance` str else type(xs)((y,))
+
+
+def shrinkList(shrink_elem: T.Any -> T.Any$[], xs: T.Any) -> T.Any$[] =
+    """
+    shrinkList :: (a -> [a]) -> [a] -> [[a]]
+    -- first removes chunks of elements (all of them, then halves, ...),
+    --  then shrinks each element (works on strs and tuples too)
+    """
+    removals :: shrunk_elems where:
+        n = len(xs)
+        removals = (
+            xs[:i] + xs[i + k :]
+            for k in iterate(_quot2, n) |> takewhile$(.>0)
+            for i in range(0, n - k + 1, k)
+        )
+        shrunk_elems = (
+            xs[:i] + _single(xs, y) + xs[i + 1 :]
+            for i, x in enumerate(xs)
+            for y in shrink_elem(x)
+        )
+
+
+def _shrink_tuple(
+    shrinkers: (T.Any -> T.Any$[])[], xs: T.Tuple[T.Any, ...]
+) -> T.Iterator[T.Any] =
+    (xs[:i] + (y,) + xs[i + 1 :] for i, (x, shr) in enumerate(zip(xs, shrinkers)) for y in shr(x))
+
+
+def shrink(tp: T.Any, x: T.Any) -> T.Any$[] =
+    """
+    shrink :: Arbitrary a => a -> [a]
+    -- smaller values than x of type tp, simplest first
+    """
+    _shrink_as(origin, args, x) where:
+        origin, args = type_parts(tp)
+
+
+case def _shrink_as:
+    """shrink, given tp's origin and args."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> T.Any$[]
+    case(_, args, x if x `defines` "__shrink__") = method(x, "__shrink__")(*args)
+    case(==bool, _, x) = [False] if x else []
+    case(origin, _, x if origin is int or origin is T.Any and x `isinstance` int) = (
+        [] if x `isinstance` bool else shrinkIntegral(x)
+    )
+    case(==float, _, x) = _shrink_float(x)
+    case(==str, _, x) = shrinkList(c => ["a"] if c != "a" else [], x)
+    case(==T.Union, args, x) = next((shrink(a, x) for a in args if _matches(a, x)), [])
+    # a homogeneous tuple, T.Tuple[A, ...]
+    case(==tuple, (elem_tp, ==Ellipsis), x) = shrinkList(shrink$(elem_tp), x)
+    case(==tuple, args, x) = _shrink_tuple([shrink$(a) for a in args], x)
+    case(origin, args, x if origin in (list, _abc.Sequence, _abc.Iterable)) = shrinkList(
+        shrink$(args[0] if args else int), x
+    )
+    case(origin, args, x if origin in (frozenset, set, _abc.Set)) = (
+        shrinkList(shrink$(args[0] if args else int), sorted(x, key=repr)) |> fmap$(type(x))
+    )
+    case(origin, args, x if origin in (dict, _abc.Mapping)) = (
+        shrinkList(shrink$(tuple[args] if args else tuple[int, int]), list(x.items())) |> fmap$(dict)
+    )
+    case(origin, args, Just(y) if origin is Maybe or origin is Just) = [nothing] + [
+        Just(z) for z in shrink(args[0] if args else int, y)
+    ]
+    case(==Either, args, Left(l)) = [Left(z) for z in shrink(args[0] if args else int, l)]
+    case(==Either, args, Right(r)) = [Right(z) for z in shrink(args[1] if len(args) > 1 else int, r)]
+    case(origin, _, x if origin `hasattr` "_fields" and x `isinstance` origin) = (
+        _shrink_tuple([shrink$(a) for a in _data_fields(origin)], tuple(x)) |> fmap$(xs => T.cast(T.Any, origin)(*xs))
+    )
+    case(_, _, _) = []
+
+
+def _matches(tp: T.Any, x: T.Any) -> bool =
+    x is None if tp is None or tp is type(None) else x `isinstance` type_parts(tp)[0]
+
+
+# Modifiers:
+
+
+data Positive[A](getPositive: A):
+    """
+    newtype Positive a = Positive {getPositive :: a}
+    -- arbitrary(Positive[int]) generates numbers > 0
+    """
+
+    @classmethod
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen =
+        suchThat(arbitrary(tp) |> fmap$(abs), (.>0)) |> fmap$(Positive)
+
+    def __shrink__(self, tp: T.Any = int) -> Positive$[] =
+        (Positive(y) for y in shrink(tp, self.getPositive) if y > 0)
+
+
+data NonNegative[A](getNonNegative: A):
+    """
+    newtype NonNegative a = NonNegative {getNonNegative :: a}
+    """
+
+    @classmethod
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen =
+        arbitrary(tp) |> fmap$(abs ..> NonNegative)
+
+    def __shrink__(self, tp: T.Any = int) -> NonNegative$[] =
+        (NonNegative(y) for y in shrink(tp, self.getNonNegative) if y >= 0)
+
+
+data NonZero[A](getNonZero: A):
+    """
+    newtype NonZero a = NonZero {getNonZero :: a}
+    """
+
+    @classmethod
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen =
+        suchThat(arbitrary(tp), (.!=0)) |> fmap$(NonZero)
+
+    def __shrink__(self, tp: T.Any = int) -> NonZero$[] =
+        (NonZero(y) for y in shrink(tp, self.getNonZero) if y != 0)
+
+
+data NonEmptyList[A](getNonEmpty: T.List[A]):
+    """
+    newtype NonEmptyList a = NonEmpty {getNonEmpty :: [a]}
+    -- arbitrary(NonEmptyList[int]) generates non-empty lists of ints
+    """
+
+    @classmethod
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen =
+        listOf1(arbitrary(tp)) |> fmap$(NonEmptyList)
+
+    def __shrink__(self, tp: T.Any = int) -> NonEmptyList$[] =
+        (NonEmptyList(ys) for ys in shrinkList(shrink$(tp), self.getNonEmpty) if ys)
+
+
+# Properties:
+
+
+data _Outcome(
+    ok: bool?,
+    args: T.Tuple[str, ...] = (),
+    labels: T.Tuple[str, ...] = (),
+    messages: T.Tuple[str, ...] = (),
+    error: BaseException? = None,
+    reason: str? = None,
+    tables: T.Tuple[(str; T.Tuple[str, ...]), ...] = (),
+    options: T.Dict[str, T.Any] = {},
+    on_failure: T.Tuple[IO[T.Any], ...] = (),
+):
+    """
+    What a test case did: whether it passed (None if it was discarded),
+    what to report about it, and the options that its property set.
+    """
+
+
+class Discard(Exception):
+    """What discard raises."""
+
+
+data _Rose(outcome: _Outcome, children: () -> T.Any$[] = () => ())
+
+
+data Property(rose: (int, _random.Random) -> _Rose):
+    """
+    data Property
+    -- a testable property; build one with property, forAll, (==>), ...
+    """
+    def __repr__(self) -> str = "<Property>"
+
+
+def _bool_rose(ok: bool?) -> _Rose =
+    _Rose(_Outcome(ok))
+
+
+def _call_rose(func: () -> T.Any, n: int, r: _random.Random) -> _Rose:
+    try:
+        result = func()
+    except Discard:
+        return _bool_rose(None)
+    except Exception as err:
+        return _Rose(_Outcome(False, error=err))
+    return property(result).rose(n, r)
+
+
+def _param_types(func: (...) -> T.Any) -> T.List[T.Any]:
+    import inspect
+    hints = T.get_type_hints(func)
+    return [
+        hints.get(p.name, T.Any)
+        for p in inspect.signature(func).parameters.values()
+        if p.default is inspect.Parameter.empty and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+    ]
+
+
+def _function_property(
+    func: (...) -> T.Any, types: T.Any[], args: T.Tuple[T.Any, ...] = ()
+) -> Property =
+    Property((n, r) => _call_rose(() => func(*args), n, r)) if not types else forAllShrink(
+        arbitrary(types[0]),
+        shrink$(types[0]),
+        x => _function_property(func, types[1:], args + (x,)),
+    )
+
+
+def \property(prop: T.Any) -> Property:
+    """
+    property :: Testable prop => prop -> Property
+    -- a Property from a bool, a Property, None (success), or a function
+    --  whose parameters are annotated with the types to generate; a
+    --  function that raises (e.g. on a failed assert) fails
+    """
+    match prop:
+        case Property(*_):
+            return prop
+        case bool() or None:
+            return Property(const(_bool_rose(prop is not False)))
+        case _ if callable(prop):
+            return _function_property(prop, _param_types(prop))
+    raise TypeError("not a testable property: " + repr(prop))
+
+
+def _with_arg(shown: str, rose: _Rose) -> _Rose =
+    rose._replace(outcome=rose.outcome._replace(args=(shown,) + rose.outcome.args))
+
+
+def _rose_for(
+    shrinker: T.Any -> T.Any$[],
+    func: T.Any -> T.Any,
+    show_arg: T.Any -> str,
+    n: int,
+    seed: int,
+    x: T.Any,
+) -> _Rose =
+    """The outcome of func(x), whose children try shrinking x first, then func's own arguments."""
+    tagged._replace(children=() => (_rose_for(shrinker, func, show_arg, n, seed, y) for y in shrinker(x)) :: tagged.children()) where:
+        rose = _call_rose(() => func(x), n, _random.Random(seed))
+        # (x is shown after it's used, since a Fun shows how it was used)
+        tagged = _map_rose(rose => _with_arg(show_arg(x), rose), rose)
+
+
+def _for_all_rose(
+    gen: Gen,
+    shrinker: T.Any -> T.Any$[],
+    func: T.Any -> T.Any,
+    show_arg: T.Any -> str,
+    n: int,
+    r: _random.Random
+) -> _Rose =
+    _rose_for(shrinker, func, show_arg, n, r.getrandbits(64), x) where:
+        x = gen.run(n, r)
+
+
+def forAllShrinkShow(
+    gen: Gen,
+    shrinker: T.Any -> T.Any$[],
+    show_arg: T.Any -> str,
+    func: T.Any -> T.Any
+) -> Property =
+    """
+    forAllShrinkShow :: Testable prop => Gen a -> (a -> [a]) -> (a -> String) -> (a -> prop) -> Property
+    """
+    Property(_for_all_rose$(gen, shrinker, func, show_arg))
+
+
+def forAllShrink(
+    gen: Gen, shrinker: T.Any -> T.Any$[], func: T.Any -> T.Any
+) -> Property =
+    """
+    forAllShrink :: (Show a, Testable prop) => Gen a -> (a -> [a]) -> (a -> prop) -> Property
+    """
+    forAllShrinkShow(gen, shrinker, show, func)
+
+
+def forAll(gen: Gen, func: T.Any -> T.Any) -> Property =
+    """
+    forAll :: (Show a, Testable prop) => Gen a -> (a -> prop) -> Property
+    -- checks func on values from gen (which aren't shrunk)
+    """
+    forAllShrink(gen, const(()), func)
+
+
+def _map_rose(func: _Rose -> _Rose, rose: _Rose) -> _Rose =
+    func(rose)._replace(children=() => (_map_rose(func, c) for c in rose.children()))
+
+
+def _map_outcome(func: _Outcome -> _Outcome, prop: T.Any) -> Property =
+    _map_property(rose => rose._replace(outcome=func(rose.outcome)), prop)
+
+
+def _with_option(name: str, value: T.Any, prop: T.Any) -> Property =
+    _map_outcome(o => o._replace(options=o.options | {name: value}), prop)
+
+
+def _map_property(func: _Rose -> _Rose, prop: T.Any) -> Property =
+    property(prop) |> (p => p._replace(rose=(n, r) => _map_rose(func, p.rose(n, r))))
+
+
+def implies(cond: bool, prop: T.Any) -> Property =
+    """
+    (==>) :: Testable prop => Bool -> prop -> Property
+    -- discards the test case unless cond
+    """
+    property(prop) if cond else Property(const(_bool_rose(None)))
+
+
+operator ==>
+
+
+def (cond: bool) ==> (prop) -> Property =
+    """
+    (==>) :: Testable prop => Bool -> prop -> Property
+    -- (x > 0) ==> (y == 1); the parentheses are needed
+    """
+    implies(cond, prop)
+
+
+operator ===
+
+
+def (x) === (y) -> Property =
+    """
+    (===) :: (Eq a, Show a) => a -> a -> Property
+    -- x == y, showing both sides when it fails
+    """
+    counterexample(show(x) + (" == " if x == y else " /= ") + show(y), x == y)
+
+
+def counterexample(msg: str, prop: T.Any) -> Property =
+    """
+    counterexample :: Testable prop => String -> prop -> Property
+    -- prints msg when the property fails
+    """
+    _map_outcome(o => o._replace(messages=o.messages + (msg,)), prop)
+
+
+def label(name: str, prop: T.Any) -> Property =
+    """
+    label :: Testable prop => String -> prop -> Property
+    -- reports the distribution of labels among the passing tests
+    """
+    _map_outcome(o => o._replace(labels=o.labels + (name,)), prop)
+
+
+def collect(x: T.Any, prop: T.Any) -> Property =
+    """
+    collect :: (Show a, Testable prop) => a -> prop -> Property
+    """
+    label(show(x), prop)
+
+
+def classify(cond: bool, name: str, prop: T.Any) -> Property =
+    """
+    classify :: Testable prop => Bool -> String -> prop -> Property
+    """
+    label(name, prop) if cond else property(prop)
+
+
+def noShrinking(prop: T.Any) -> Property =
+    """
+    noShrinking :: Testable prop => prop -> Property
+    """
+    _map_property(._replace(children=() => ()), prop)
+
+
+def withMaxSuccess(n: int, prop: T.Any) -> Property =
+    """
+    withMaxSuccess :: Testable prop => Int -> prop -> Property
+    """
+    _with_option("maxSuccess", n, prop)
+
+
+def once(prop: T.Any) -> Property =
+    """
+    once :: Testable prop => prop -> Property
+    """
+    withMaxSuccess(1, prop)
+
+
+def _conjoin_rose(props: Property[], n: int, r: _random.Random) -> _Rose =
+    next((rose for rose in roses if rose.outcome.ok is False), None) ?? _Rose(_Outcome(
+        None if any(rose.outcome.ok is None for rose in roses) else True,
+        labels=tuple(lab for rose in roses for lab in rose.outcome.labels),
+        tables=tuple(table for rose in roses for table in rose.outcome.tables),
+        options=reduce((|), [rose.outcome.options for rose in roses], {}),
+    )) where:
+        roses = [p.rose(n, r) for p in props]
+
+
+def conjoin(props: T.Any$[]) -> Property =
+    """
+    conjoin :: Testable prop => [prop] -> Property
+    -- holds if every property holds
+    """
+    Property(_conjoin_rose$([property(p) for p in props]))
+
+
+def _disjoin_rose(props: Property[], n: int, r: _random.Random) -> _Rose =
+    next((rose for rose in roses if rose.outcome.ok), None) ?? _Rose(_Outcome(False, messages=tuple(m for rose in roses for m in rose.outcome.messages))) where:
+        roses = [p.rose(n, r) for p in props]
+
+
+def disjoin(props: T.Any$[]) -> Property =
+    """
+    disjoin :: Testable prop => [prop] -> Property
+    -- holds if any property holds
+    """
+    Property(_disjoin_rose$([property(p) for p in props]))
+
+
+# Running properties:
+
+
+data Args(
+    maxSuccess: int = 100,
+    maxDiscardRatio: int = 10,
+    maxSize: int = 100,
+    maxShrinks: int = 1000,
+    chatty: bool = True,
+    seed: int? = None,
+    replay: (int; int)? = None,
+):
+    """
+    data Args = Args {maxSuccess, maxDiscardRatio, maxSize, maxShrinks :: Int, chatty :: Bool, ...}
+    -- change stdArgs with _replace, as in stdArgs._replace(maxSuccess=1000);
+    --  replay is a Failure's (usedSeed, usedSize), to run that test first
+    """
+
+
+stdArgs = Args()
+
+
+union Result:
+    """
+    data Result = Success {...} | GaveUp {...} | Failure {...}
+    """
+    data Success(
+        numTests: int,
+        labels: T.Dict[str, int],
+        output: str,
+        numDiscarded: int = 0,
+        tables: T.Dict[str, T.Dict[str, int]] = {},
+    )
+    data GaveUp(numTests: int, numDiscarded: int, output: str)
+    data Failure(
+        numTests: int,
+        numShrinks: int,
+        failingTestCase: T.List[str],
+        reason: str,
+        theException: BaseException?,
+        output: str,
+        usedSeed: int = 0,
+        usedSize: int = 0,
+        numDiscarded: int = 0,
+    )
+    data NoExpectedFailure(numTests: int, output: str)
+
+
+def isSuccess(result: Result) -> bool =
+    """
+    isSuccess :: Result -> Bool
+    """
+    result `isinstance` Success
+
+
+def _first_failing_child(rose: T.Any) -> T.Any =
+    next((c for c in rose.children() if c.outcome.ok is False), None)
+
+
+def _shrink_failure(rose: _Rose, max_shrinks: int) -> (_Rose; int) =
+    (steps[-1], len(steps) - 1) where:
+        steps = (iterate(_first_failing_child, rose) |> takewhile$(x => x is not None))$[: max_shrinks + 1] |> list
+
+
+def _plural(n: int, word: str) -> str =
+    str(n) + " " + word + ("" if n == 1 else "s")
+
+
+def _percent(k: int, n: int) -> str = f"{100 * k / max(n, 1):.4g}%"
+
+
+def _by_frequency(counts: T.Mapping[str, int]) -> T.List[(str; int)] =
+    sorted(counts.items(), key=item => (-item[1], item[0]))
+
+
+def _label_lines(labels: T.Mapping[str, int], passed: int) -> str =
+    "".join("\n" + str(round(100 * k / passed)) + "% " + name for name, k in _by_frequency(labels))
+
+
+def _table_lines(tables: T.Mapping[str, T.Mapping[str, int]]) -> str =
+    "".join(
+        f"\n\n{name} ({total} in total):" + "".join(
+            f"\n{_percent(k, total)} {value}" for value, k in _by_frequency(counts)
+        )
+        for name, counts in tables.items()
+        for total in [sum(counts.values())]
+    )
+
+
+data _Run(
+    passed: int = 0,
+    discarded: int = 0,
+    labels: T.Dict[str, int] = {},
+    tables: T.Dict[str, T.Dict[str, int]] = {},
+    options: T.Dict[str, T.Any] = {},
+    result: Result? = None,
+):
+    """The state of quickCheck's loop: options holds the Args, updated with those that the tests set."""
+
+    def finish(self, result: Result) -> _Run = self._replace(result=result)
+
+
+def _tally(counts: T.Dict[str, int], names: str$[]) -> T.Dict[str, int] =
+    reduce((acc, name) => acc | {name: acc.get(name, 0) + 1}, names, counts)
+
+
+def _failure(run: _Run, rose: _Rose, seed: int, size: int) -> Result =
+    Failure(
+        tests, shrinks, list(failed.args), reason, failed.error, output, seed, size, run.discarded
+    ) where:
+        tests = run.passed + 1
+        final, shrinks = _shrink_failure(rose, run.options["maxShrinks"])
+        failed = ident(final.outcome, side_effect=o => [unIO(action) for action in o.on_failure])
+        reason = failed.reason ?? ("Falsified" if failed.error is None else "Exception thrown: " + repr(failed.error))
+        output = (
+            "*** Failed! " + reason + " (after " + _plural(tests, "test")
+            + (" and " + _plural(shrinks, "shrink") if shrinks else "") + "):"
+            + "".join("\n" + line for line in failed.args + failed.messages)
+        )
+
+
+# Coverage (cover, coverTable, and checkCoverage):
+
+
+data Confidence(certainty: int, tolerance: float):
+    """
+    data Confidence = Confidence {certainty :: Integer, tolerance :: Double}
+    -- checkCoverage is wrong at most once in certainty tries, and is happy
+    --  with tolerance times the percentage asked for
+    """
+
+
+stdConfidence = Confidence(10**9, 0.9)
+
+
+data _Coverage(what: str, count: int, total: int, wanted: float):
+    """How many of the total cases were in a class, and what percentage should have been."""
+
+    def bound(self, p: float) -> float =
+        """The proportion that we can say this is above (or, for p > 0.5, below) with error probability p."""
+        (k + z**2 / (2 * n) + z * (k * (1 - k) / n + z**2 / (4 * n**2)) ** 0.5) / (1 + z**2 / n) where:
+            n = max(self.total, 1)
+            k = self.count / n
+            z = _statistics.NormalDist().inv_cdf(p)
+
+    def warning(self) -> str = f"Only {_percent(self.count, self.total)} {self.what}, but expected {self.wanted:.4g}%"
+
+
+def _coverage(run: _Run) -> T.List[_Coverage] =
+    [
+        _Coverage(value, run.labels.get(value, 0), run.passed, wanted) if table is None
+        else _Coverage(value, counts.get(value, 0), sum(counts.values()), wanted)
+        for (table, value), wanted in run.options.get("cover", {}).items()
+        for counts in [run.tables.get(table, {})]
+    ]
+
+
+def _not_covered(run: _Run) -> str =
+    """What checkCoverage is sure isn't covered often enough."""
+    "".join(
+        "\n" + c.warning()
+        for c in _coverage(run)
+        if c.bound(1 - 0.5 / run.options["checkCoverage"].certainty) < c.wanted / 100
+    )
+
+
+def _surely_covered(run: _Run) -> bool = _builtins.all(
+    c.bound(0.5 / confidence.certainty) >= confidence.tolerance * c.wanted / 100 for c in _coverage(run)
+) where:
+    confidence = run.options["checkCoverage"]
+
+
+def _passed(run: _Run) -> Result =
+    """The result of a run that has passed enough tests."""
+    Success(
+        run.passed,
+        dict(run.labels),
+        "+++ OK, passed " + _plural(run.passed, "test") + (
+            "." if not run.labels else ":" + _label_lines(run.labels, run.passed)
+        ) + _table_lines(run.tables) + warnings,
+        run.discarded,
+        run.tables,
+    ) where:
+        warnings = "".join("\n" + c.warning() for c in _coverage(run) if c.count < c.total * c.wanted / 100)
+
+
+case def _enough_passed:
+    """What to do once maxSuccess tests have passed."""
+    type(run: _Run) -> _Run
+    case(run if not run.options.get("expect", True)) = run.finish(
+        NoExpectedFailure(run.passed, f"*** Failed! Passed {_plural(run.passed, 'test')} (expected failure).")
+    )
+    case(run if "checkCoverage" not in run.options) = run.finish(_passed(run))
+    case(run if _not_covered(run)) = run.finish(
+        Failure(
+            run.passed,
+            0,
+            [],
+            "Insufficient coverage",
+            None,
+            f"*** Failed! Insufficient coverage (after {_plural(run.passed, 'test')}):" + _not_covered(run),
+        )
+    )
+    case(run if _surely_covered(run)) = run.finish(_passed(run))
+    # until it's sure either way, keep doubling the number of tests
+    case(run) = run._replace(options=run.options | {"maxSuccess": 2 * run.passed})
+
+
+case def _test_once:
+    """Run one more test case, returning the new state of the run."""
+    type(rng: _random.Random, p: Property, run: _Run) -> _Run
+    case(_, _, run if run.passed >= run.options["maxSuccess"]) = _enough_passed(run)
+    case(_, _, run if run.discarded >= run.options["maxDiscardRatio"] * run.options["maxSuccess"]) = run.finish(
+        GaveUp(
+            run.passed,
+            run.discarded,
+            "*** Gave up! Passed only " + _plural(run.passed, "test") + "; " + str(
+                run.discarded
+            ) + " discarded tests.",
+        )
+    )
+    case(rng, p, run) =
+        max_size = run.options["maxSize"]
+        size = min(max_size, (run.passed * max_size) // run.options["maxSuccess"] + run.discarded // 10)
+        first = run.passed == run.discarded == 0
+        used_seed, used_size = (
+            run.options["replay"] if first and run.options["replay"] else (rng.getrandbits(64), size)
+        )
+        rose = p.rose(used_size, _random.Random(used_seed))
+        _after_test(rose, used_seed, used_size, run._replace(options=run.options | rose.outcome.options))
+
+
+def _after_test(rose: _Rose, seed: int, size: int, run: _Run) -> _Run:
+    outcome = rose.outcome
+    if run.options.get("verbose"):
+        shown = {None: "Skipped (precondition false)", True: "Passed", False: "Failed"}[outcome.ok]
+        _builtins.print(shown + ":" + "".join("\n" + line for line in outcome.args) + "\n")
+    return match outcome.ok:
+        case None = run._replace(discarded=run.discarded + 1)
+        case True = run._replace(
+            passed=run.passed + 1,
+            labels=_tally(run.labels, outcome.labels),
+            tables=reduce(
+                (tables, table) => tables | {table[0]: _tally(tables.get(table[0], {}), table[1])},
+                outcome.tables,
+                run.tables,
+            ),
+        )
+        case _ if not run.options.get("expect", True) = run.finish(
+            Success(run.passed + 1, {}, f"+++ OK, failed as expected (after {_plural(run.passed + 1, 'test')}).", run.discarded)
+        )
+        case _ = run.finish(_failure(run, rose, seed, size))
+
+
+def _check(args: Args, prop: T.Any) -> Result =
+    (
+        iterate(_test_once$(_random.Random(args.seed), property(prop)), _Run(options=args._asdict()))
+        |> dropwhile$(run => run.result is None)
+        |> .$[0]
+        |> .result
+        |> T.cast$(Result)
+    )
+
+
+def _report(args: Args, result: Result) -> Result =
+    ident(result, side_effect=_ => _builtins.print(result.output) if args.chatty else None)
+
+
+def quickCheckWithResult(args: Args, prop: T.Any) -> IO[Result] =
+    """
+    quickCheckWithResult :: Testable prop => Args -> prop -> IO Result
+    """
+    IO(() => _report(args, _check(args, prop)))
+
+
+def quickCheckResult(prop: T.Any) -> IO[Result] =
+    """
+    quickCheckResult :: Testable prop => prop -> IO Result
+    """
+    quickCheckWithResult(stdArgs, prop)
+
+
+def quickCheckWith(args: Args, prop: T.Any) -> IO[Unit] =
+    """
+    quickCheckWith :: Testable prop => Args -> prop -> IO ()
+    """
+    quickCheckWithResult(args, prop) |> fmap$(const(()))
+
+
+def quickCheck(prop: T.Any) -> IO[Unit] =
+    """
+    quickCheck :: Testable prop => prop -> IO ()
+    -- checks prop on 100 random test cases, printing the outcome (and a
+    --  shrunk counterexample if it fails)
+    """
+    quickCheckWith(stdArgs, prop)
+
+
+def _assert_property(args: Args, prop: T.Any) -> T.Tuple[()]:
+    result = _check(args, prop)
+    if not isSuccess(result):
+        raise AssertionError(result.output)
+    return ()
+
+
+def assertProperty(prop: T.Any, args: Args = stdArgs._replace(chatty=False)) -> T.Tuple[()] =
+    """
+    assertProperty :: Testable prop => prop -> ()
+    -- runs quickCheck immediately, raising an AssertionError with the
+    --  counterexample if it fails (for use in pytest; not in Haskell)
+    """
+    _assert_property(args, prop)
+
+
+# More generators:
+
+
+#: chooseInt :: (Int, Int) -> Gen Int
+chooseInt = choose
+chooseInteger = choose
+chooseBoundedIntegral = choose
+
+
+def chooseEnum(bounds: (T.Any; T.Any)) -> Gen[T.Any] =
+    """
+    chooseEnum :: Enum a => (a, a) -> Gen a
+    """
+    from prelude.base.enum import enumFromTo
+    elements(list(enumFromTo(*bounds)))
+
+
+def chooseAny(tp: T.Any) -> Gen[T.Any] =
+    """
+    chooseAny :: Random a => Gen a
+    -- from System.Random's random, so (unlike arbitrary) whatever the size
+    """
+    from prelude.System.Random import mkStdGen, random
+    Gen((_, r) => random(tp, mkStdGen(r.getrandbits(64)))[0])
+
+
+def growingElements[A](xs: A[]) -> Gen[A] =
+    """
+    growingElements :: [a] -> Gen a
+    -- an element from the start of xs, of which more is used as the size
+    --  grows
+    """
+    Gen((n, r) => r.choice(xs[: max(1, min(len(xs), 1 + len(xs) * n // 100))]))
+
+
+def suchThatMap[A, B](g: Gen[A], func: A -> Maybe[B]) -> Gen[B] =
+    """
+    suchThatMap :: Gen a -> (a -> Maybe b) -> Gen b
+    -- retries until func gives a Just
+    """
+    suchThat(g |> fmap$(func), (def (m: Maybe[B]) => bool(m))) |> fmap$(m => T.cast(T.Any, m).x)
+
+
+def _apply_arbitrary(func: (...) -> T.Any, *tps: T.Any) -> Gen[T.Any] =
+    Gen((n, r) => func(*(arbitrary(tp).run(n, r) for tp in tps)))
+
+
+def applyArbitrary2(func: (T.Any, T.Any) -> T.Any, a: T.Any, b: T.Any) -> Gen[T.Any] =
+    """
+    applyArbitrary2 :: (Arbitrary a, Arbitrary b) => (a -> b -> r) -> Gen r
+    -- func of arbitrary arguments of the types given
+    """
+    _apply_arbitrary(func, a, b)
+
+
+def applyArbitrary3(func: (T.Any, T.Any, T.Any) -> T.Any, a: T.Any, b: T.Any, c: T.Any) -> Gen[T.Any] =
+    """
+    applyArbitrary3 :: (Arbitrary a, Arbitrary b, Arbitrary c) => (a -> b -> c -> r) -> Gen r
+    """
+    _apply_arbitrary(func, a, b, c)
+
+
+def applyArbitrary4(
+    func: (T.Any, T.Any, T.Any, T.Any) -> T.Any, a: T.Any, b: T.Any, c: T.Any, d: T.Any
+) -> Gen[T.Any] =
+    """
+    applyArbitrary4 :: (Arbitrary a, Arbitrary b, Arbitrary c, Arbitrary d) => (a -> b -> c -> d -> r) -> Gen r
+    """
+    _apply_arbitrary(func, a, b, c, d)
+
+
+def infiniteListOf[A](g: Gen[A]) -> Gen[A$[]] =
+    """
+    infiniteListOf :: Gen a -> Gen [a]
+    -- a lazy, infinite list
+    """
+    Gen((n, r) => _infinite_list(g, n, r.getrandbits(64)))
+
+
+def _infinite_list[A](g: Gen[A], n: int, seed: int) -> A$[] =
+    reiterable(g.run(n, rng) for _ in count()) where:
+        rng = _random.Random(seed)
+
+
+def infiniteList(tp: T.Any = int) -> Gen[T.Any$[]] =
+    """
+    infiniteList :: Arbitrary a => Gen [a]
+    """
+    infiniteListOf(arbitrary(tp))
+
+
+def orderedList(tp: T.Any = int) -> Gen[T.List[T.Any]] =
+    """
+    orderedList :: (Ord a, Arbitrary a) => Gen [a]
+    """
+    listOf(arbitrary(tp)) |> fmap$(sorted)
+
+
+#: arbitrarySizedIntegral :: Integral a => Gen a
+arbitrarySizedIntegral: Gen[int] = Gen((n, r) => r.randint(-n, n))
+
+#: arbitrarySizedNatural :: Integral a => Gen a
+arbitrarySizedNatural: Gen[int] = Gen((n, r) => r.randint(0, n))
+
+#: arbitrarySizedFractional :: Fractional a => Gen a
+arbitrarySizedFractional: Gen[float] = Gen((n, r) => r.uniform(-n, n))
+
+
+def arbitraryBoundedEnum(tp: T.Any) -> Gen[T.Any] =
+    """
+    arbitraryBoundedEnum :: (Bounded a, Enum a) => Gen a
+    """
+    chooseEnum((minBound(tp), maxBound(tp)))
+
+
+def arbitraryBoundedIntegral(tp: T.Any) -> Gen[T.Any] =
+    """
+    arbitraryBoundedIntegral :: (Bounded a, Integral a) => Gen a
+    -- e.g. for the types of Data.Int and Data.Word
+    """
+    choose((int(minBound(tp)), int(maxBound(tp)))) |> fmap$(tp)
+
+
+def _is_surrogate(c: str) -> bool = "\ud800" <= c <= "\udfff"
+
+
+#: arbitraryUnicodeChar :: Gen Char
+arbitraryUnicodeChar: Gen[str] = suchThat(choose((0, 0x10FFFF)) |> fmap$(chr), _is_surrogate ..> (not))
+
+#: arbitraryASCIIChar :: Gen Char
+arbitraryASCIIChar: Gen[str] = choose((0, 127)) |> fmap$(chr)
+
+#: arbitraryPrintableChar :: Gen Char
+arbitraryPrintableChar: Gen[str] = suchThat(arbitraryUnicodeChar, str.isprintable)
+
+
+# More shrinking:
+
+#: genericShrink :: (Generic a, RecursivelyShrink (Rep a), GSubterms (Rep a) a) => a -> [a]
+genericShrink = shrink
+
+
+def shrinkNothing(_: T.Any) -> T.List[T.Any] =
+    """
+    shrinkNothing :: a -> [a]
+    """
+    []
+
+
+def shrinkMapBy[A, B](to: A -> B, back: B -> A, shrinker: A -> A$[], x: B) -> B$[] =
+    """
+    shrinkMapBy :: (a -> b) -> (b -> a) -> (a -> [a]) -> b -> [b]
+    -- shrinks x as the value of another type that back gives
+    """
+    shrinker(back(x)) |> _builtins.map$(to)
+
+
+def shrinkMap(to: T.Any -> T.Any, back: T.Any -> T.Any, tp: T.Any, x: T.Any) -> T.Any$[] =
+    """
+    shrinkMap :: Arbitrary a => (a -> b) -> (b -> a) -> b -> [b]
+    -- shrinkMapBy with the shrink of tp
+    """
+    shrinkMapBy(to, back, shrink$(tp), x)
+
+
+def shrinkRealFrac(x: float) -> float$[] =
+    """
+    shrinkRealFrac :: RealFrac a => a -> [a]
+    """
+    _shrink_float(x)
+
+
+def shrinkBoundedEnum(x: T.Any) -> T.List[T.Any] =
+    """
+    shrinkBoundedEnum :: (Bounded a, Enum a, Eq a) => a -> [a]
+    -- the values that come before x
+    """
+    (
+        enumFrom(minBound(type(x)))
+        |> takewhile$(.!=x)
+        |> list
+    )
+
+
+# Random functions:
+
+
+class Fun[A, B]:
+    """
+    data Fun a b
+    -- a random function that can be shown and shrunk, from
+    --  arbitrary(Fun[A, B]) or arbitrary(A -> B). It chooses each result
+    --  when it's first called with an argument, so it only shows the
+    --  arguments that it was called with: {1->"a", _->""}
+    """
+
+    def __init__(
+        self,
+        known: T.Mapping[str, (T.Any; T.Any)],
+        default: T.Any,
+        result_type: T.Any,
+        choose_result: (str -> T.Any)? = None,
+    ) -> None:
+        self._known = dict(known)  # NOQA (the results chosen so far, by the arguments as shown)
+        self._default = default  # NOQA (setting a field)
+        self._result_type = result_type  # NOQA (setting a field)
+        self._choose = choose_result  # NOQA (setting a field)
+
+    @classmethod
+    def __arbitrary__(cls, _: T.Any = int, result_type: T.Any = int) -> Gen =
+        Gen((n, r) => Fun({}, results.run(0, r), result_type, _result_chooser(results, n, r.getrandbits(64)))) where:
+            results = arbitrary(result_type)
+
+    def __call__(self, *args: T.Any) -> T.Any:
+        key = ", ".join(_builtins.map(show, args))
+        if key not in self._known:
+            if self._choose is None:
+                return self._default
+            self._known[key] = (args, self._choose(key))  # NOQA (remembering the result)
+        return self._known[key][1]
+
+    def __shrink__(self, *_: T.Any) -> T.Iterator[Fun[A, B]] =
+        """The function with fewer special cases, then with smaller results."""
+        iter(
+            ((self._with({}, self._default),) if self._known else ())
+            :: (
+                self._with(dict(entries), self._default)
+                for entries in shrinkList(shrinkNothing, list(self._known.items()))
+            )
+            :: (
+                self._with(self._known | {key: (args, z)}, self._default)
+                for key, (args, y) in self._known.items()
+                for z in shrink(self._result_type, y)
+            )
+            :: (self._with(self._known, z) for z in shrink(self._result_type, self._default))
+        )
+
+    def _with(self, known: T.Mapping[str, T.Any], default: T.Any) -> Fun[A, B] = Fun(known, default, self._result_type)
+
+    def __show__(self) -> str =
+        "{" + "".join(key + "->" + show(y) + ", " for key, (_, y) in self._known.items()) + "_->" + show(
+            self._default
+        ) + "}"
+
+    def __repr__(self) -> str = self.__show__()
+
+
+def _result_chooser(results: Gen, n: int, seed: int) -> str -> T.Any =
+    key => results.run(n, _random.Random(f"{seed} {key}"))
+
+
+def applyFun(func: Fun[T.Any, T.Any], x: T.Any) -> T.Any =
+    """
+    applyFun :: Fun a b -> a -> b
+    -- (a Fun can also just be called)
+    """
+    func(x)
+
+
+def applyFun2(func: Fun[T.Any, T.Any], x: T.Any, y: T.Any) -> T.Any =
+    """
+    applyFun2 :: Fun (a, b) c -> a -> b -> c
+    """
+    func(x, y)
+
+
+def applyFun3(func: Fun[T.Any, T.Any], x: T.Any, y: T.Any, z: T.Any) -> T.Any =
+    """
+    applyFun3 :: Fun (a, b, c) d -> a -> b -> c -> d
+    """
+    func(x, y, z)
+
+
+# More modifiers:
+
+
+data Negative[A](getNegative: A):
+    """
+    newtype Negative a = Negative {getNegative :: a}
+    """
+
+    @classmethod
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen =
+        suchThat(arbitrary(tp) |> fmap$(x => -abs(x)), (.<0)) |> fmap$(Negative)
+
+    def __shrink__(self, tp: T.Any = int) -> Negative$[] =
+        (Negative(y) for y in shrink(tp, self.getNegative) if y < 0)
+
+
+data NonPositive[A](getNonPositive: A):
+    """
+    newtype NonPositive a = NonPositive {getNonPositive :: a}
+    """
+
+    @classmethod
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen =
+        arbitrary(tp) |> fmap$(x => NonPositive(-abs(x)))
+
+    def __shrink__(self, tp: T.Any = int) -> NonPositive$[] =
+        (NonPositive(y) for y in shrink(tp, self.getNonPositive) if y <= 0)
+
+
+data Blind[A](getBlind: A):
+    """
+    newtype Blind a = Blind {getBlind :: a}
+    -- a value that isn't shown (or shrunk), for types with no show
+    """
+
+    @classmethod
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen = arbitrary(tp) |> fmap$(Blind)
+
+    def __shrink__(self, *_: T.Any) -> Blind$[] = []
+
+    def __show__(self) -> str = "(*)"
+
+
+data Fixed[A](getFixed: A):
+    """
+    newtype Fixed a = Fixed {getFixed :: a}
+    -- a value that isn't shrunk
+    """
+
+    @classmethod
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen = arbitrary(tp) |> fmap$(Fixed)
+
+    def __shrink__(self, *_: T.Any) -> Fixed$[] = []
+
+
+data OrderedList[A](getOrdered: T.List[A]):
+    """
+    newtype OrderedList a = Ordered {getOrdered :: [a]}
+    """
+
+    @classmethod
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen = orderedList(tp) |> fmap$(OrderedList)
+
+    def __shrink__(self, tp: T.Any = int) -> OrderedList$[] =
+        (OrderedList(ys) for ys in shrinkList(shrink$(tp), self.getOrdered) if ys == sorted(ys))
+
+
+SortedList = OrderedList
+
+
+data Large[A](getLarge: A):
+    """
+    newtype Large a = Large {getLarge :: a}
+    -- an integer from the whole range of a 64-bit Int, whatever the size
+    """
+
+    @classmethod
+    def __arbitrary__(cls, *_: T.Any) -> Gen = choose((-(2**63), 2**63 - 1)) |> fmap$(Large)
+
+    def __shrink__(self, *_: T.Any) -> Large$[] = shrinkIntegral(T.cast(int, self.getLarge)) |> _builtins.map$(Large)
+
+
+data Small[A](getSmall: A):
+    """
+    newtype Small a = Small {getSmall :: a}
+    -- an integer that depends on the size (which is what int does too)
+    """
+
+    @classmethod
+    def __arbitrary__(cls, *_: T.Any) -> Gen = arbitrarySizedIntegral |> fmap$(Small)
+
+    def __shrink__(self, *_: T.Any) -> Small$[] = shrinkIntegral(T.cast(int, self.getSmall)) |> _builtins.map$(Small)
+
+
+data Shrink2[A](getShrink2: A):
+    """
+    newtype Shrink2 a = Shrink2 {getShrink2 :: a}
+    -- shrinks two steps at a time
+    """
+
+    @classmethod
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen = arbitrary(tp) |> fmap$(Shrink2)
+
+    def __shrink__(self, tp: T.Any = int) -> Shrink2$[] =
+        (Shrink2(z) for y in shrink(tp, self.getShrink2) for z in (y,) :: shrink(tp, y))
+
+
+data InfiniteList[A](getInfiniteList: A$[], shown: int = 10):
+    """
+    data InfiniteList a = InfiniteList {getInfiniteList :: [a], ...}
+    -- an infinite list, which shows its first elements
+    """
+
+    @classmethod
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen = infiniteList(tp) |> fmap$(InfiniteList)
+
+    def __shrink__(self, *_: T.Any) -> InfiniteList$[] = []
+
+    def __show__(self) -> str = show(self.getInfiniteList$[: self.shown] |> list) + " ++ ..."
+
+
+data ASCIIString(getASCIIString: str):
+    """
+    newtype ASCIIString = ASCIIString {getASCIIString :: String}
+    """
+
+    @classmethod
+    def __arbitrary__(cls) -> Gen = listOf(arbitraryASCIIChar) |> fmap$("".join ..> ASCIIString)
+
+    def __shrink__(self) -> ASCIIString$[] = shrink(str, self.getASCIIString) |> _builtins.map$(ASCIIString)
+
+
+data UnicodeString(getUnicodeString: str):
+    """
+    newtype UnicodeString = UnicodeString {getUnicodeString :: String}
+    """
+
+    @classmethod
+    def __arbitrary__(cls) -> Gen = listOf(arbitraryUnicodeChar) |> fmap$("".join ..> UnicodeString)
+
+    def __shrink__(self) -> UnicodeString$[] = shrink(str, self.getUnicodeString) |> _builtins.map$(UnicodeString)
+
+
+data PrintableString(getPrintableString: str):
+    """
+    newtype PrintableString = PrintableString {getPrintableString :: String}
+    """
+
+    @classmethod
+    def __arbitrary__(cls) -> Gen = listOf(arbitraryPrintableChar) |> fmap$("".join ..> PrintableString)
+
+    def __shrink__(self) -> PrintableString$[] = shrink(str, self.getPrintableString) |> _builtins.map$(
+        PrintableString
+    )
+
+
+# More properties:
+
+
+def discard() -> T.NoReturn:
+    """
+    discard :: a
+    -- discards the current test case (called, since Python is strict)
+    """
+    raise Discard()
+
+
+def forAllShow(gen: Gen, show_arg: T.Any -> str, func: T.Any -> T.Any) -> Property =
+    """
+    forAllShow :: Testable prop => Gen a -> (a -> String) -> (a -> prop) -> Property
+    """
+    forAllShrinkShow(gen, shrinkNothing, show_arg, func)
+
+
+def forAllShrinkBlind(gen: Gen, shrinker: T.Any -> T.Any$[], func: T.Any -> T.Any) -> Property =
+    """
+    forAllShrinkBlind :: Testable prop => Gen a -> (a -> [a]) -> (a -> prop) -> Property
+    -- without showing the argument
+    """
+    _map_outcome(o => o._replace(args=o.args[1:]), forAllShrinkShow(gen, shrinker, const("(*)"), func))
+
+
+def forAllBlind(gen: Gen, func: T.Any -> T.Any) -> Property =
+    """
+    forAllBlind :: Testable prop => Gen a -> (a -> prop) -> Property
+    """
+    forAllShrinkBlind(gen, shrinkNothing, func)
+
+
+def shrinking(shrinker: T.Any -> T.Any$[], x: T.Any, func: T.Any -> T.Any) -> Property =
+    """
+    shrinking :: Testable prop => (a -> [a]) -> a -> (a -> prop) -> Property
+    -- func(x), shrinking x if that fails
+    """
+    forAllShrinkBlind(Gen.__pure__(x), shrinker, func)
+
+
+def total(thunk: T.Any) -> Property =
+    """
+    total :: NFData a => a -> Property
+    -- checks that evaluating thunk() (or the value it's given) all the way
+    --  doesn't raise
+    """
+    from prelude.Control.DeepSeq import deepseq
+    Property((n, r) => _call_rose(() => deepseq(thunk() if callable(thunk) else thunk, True), n, r))
+
+
+def ioProperty(io: IO[T.Any]) -> Property =
+    """
+    ioProperty :: Testable prop => IO prop -> Property
+    -- runs io, and checks the property that it gives
+    """
+    Property((n, r) => _call_rose(() => unIO(io), n, r))
+
+
+idempotentIOProperty = ioProperty
+
+
+def verbose(prop: T.Any) -> Property =
+    """
+    verbose :: Testable prop => prop -> Property
+    -- prints every test case
+    """
+    _with_option("verbose", True, prop)
+
+
+withNumTests = withMaxSuccess
+
+
+def withDiscardRatio(ratio: int, prop: T.Any) -> Property =
+    """
+    withDiscardRatio :: Testable prop => Int -> prop -> Property
+    """
+    _with_option("maxDiscardRatio", ratio, prop)
+
+
+def withMaxSize(n: int, prop: T.Any) -> Property =
+    """
+    withMaxSize :: Testable prop => Int -> prop -> Property
+    """
+    _with_option("maxSize", n, mapSize(min$(n), prop))
+
+
+def withMaxShrinks(n: int, prop: T.Any) -> Property =
+    """
+    withMaxShrinks :: Testable prop => Int -> prop -> Property
+    """
+    _with_option("maxShrinks", n, prop)
+
+
+def again(prop: T.Any) -> Property =
+    """
+    again :: Testable prop => prop -> Property
+    -- undoes once
+    """
+    _with_option("maxSuccess", stdArgs.maxSuccess, prop)
+
+
+def mapSize(func: int -> int, prop: T.Any) -> Property =
+    """
+    mapSize :: Testable prop => (Int -> Int) -> prop -> Property
+    """
+    Property((n, r) => property(prop).rose(func(n), r))
+
+
+def _within(microseconds: int, prop: T.Any, late: _Rose, n: int, r: _random.Random) -> _Rose =
+    unIO(_timeout(microseconds, IO(() => property(prop).rose(n, r)))) |> maybe$(late, ident)
+
+
+def within(microseconds: int, prop: T.Any) -> Property =
+    """
+    within :: Testable prop => Int -> prop -> Property
+    -- fails if checking prop (a function of no arguments, so that it isn't
+    --  evaluated too soon) takes longer than this
+    """
+    Property(_within$(microseconds, prop, _Rose(
+        _Outcome(False, reason=f"Timeout of {microseconds} microseconds exceeded.")
+    )))
+
+
+def discardAfter(microseconds: int, prop: T.Any) -> Property =
+    """
+    discardAfter :: Testable prop => Int -> prop -> Property
+    -- within, but discards the test case instead
+    """
+    Property(_within$(microseconds, prop, _bool_rose(None)))
+
+
+def whenFail(action: IO[T.Any], prop: T.Any) -> Property =
+    """
+    whenFail :: Testable prop => IO () -> prop -> Property
+    -- runs action after prop fails, once it's been shrunk
+    """
+    _map_outcome(o => o._replace(on_failure=o.on_failure + (action,)), prop)
+
+
+def expectFailure(prop: T.Any) -> Property =
+    """
+    expectFailure :: Testable prop => prop -> Property
+    -- passes if some test case fails
+    """
+    _with_option("expect", False, prop)
+
+
+def tabulate(table: str, values: str$[], prop: T.Any) -> Property =
+    """
+    tabulate :: Testable prop => String -> [String] -> prop -> Property
+    -- reports how often each value comes up in the table
+    """
+    _map_outcome(o => o._replace(tables=o.tables + ((table, tuple(values)),)), prop)
+
+
+def _wanting(wanted: T.Mapping[T.Any, float], prop: T.Any) -> Property =
+    _map_outcome(o => o._replace(options=o.options | {"cover": o.options.get("cover", {}) | wanted}), prop)
+
+
+def cover(percent: float, cond: bool, name: str, prop: T.Any) -> Property =
+    """
+    cover :: Testable prop => Double -> Bool -> String -> prop -> Property
+    -- classify, warning if less than percent of the test cases are in the
+    --  class (see checkCoverage)
+    """
+    _wanting({(None, name): percent}, classify(cond, name, prop))
+
+
+def coverTable(table: str, percents: (str; float)$[], prop: T.Any) -> Property =
+    """
+    coverTable :: Testable prop => String -> [(String, Double)] -> prop -> Property
+    -- the same for the values in a table (see tabulate)
+    """
+    _wanting({(table, value): percent for value, percent in percents}, prop)
+
+
+def checkCoverageWith(confidence: Confidence, prop: T.Any) -> Property =
+    """
+    checkCoverageWith :: Testable prop => Confidence -> prop -> Property
+    """
+    _with_option("checkCoverage", confidence, prop)
+
+
+def checkCoverage(prop: T.Any) -> Property =
+    """
+    checkCoverage :: Testable prop => prop -> Property
+    -- fails if what cover and coverTable asked for isn't met, running as
+    --  many tests as it takes to be sure (with stdConfidence)
+    """
+    checkCoverageWith(stdConfidence, prop)
+
+
+def notEqual(x: T.Any, y: T.Any) -> Property =
+    """
+    (=/=) :: (Eq a, Show a) => a -> a -> Property
+    -- x != y, showing both sides when it fails
+    """
+    counterexample(show(x) + (" /= " if x != y else " == ") + show(y), x != y)
+
+
+def bothProperties(p: T.Any, q: T.Any) -> Property =
+    """
+    (.&&.) :: (Testable prop1, Testable prop2) => prop1 -> prop2 -> Property
+    """
+    conjoin([p, q])
+
+
+def eitherProperty(p: T.Any, q: T.Any) -> Property =
+    """
+    (.||.) :: (Testable prop1, Testable prop2) => prop1 -> prop2 -> Property
+    """
+    disjoin([p, q])
+
+
+def randomProperty(p: T.Any, q: T.Any) -> Property =
+    """
+    (.&.) :: (Testable prop1, Testable prop2) => prop1 -> prop2 -> Property
+    -- checks one of them, chosen at random, in each test
+    """
+    Property((n, r) => property(r.choice([p, q])).rose(n, r))
+
+
+operator =/=
+operator .&.
+operator .&&.
+operator .||.
+(=/=) = notEqual
+(.&.) = randomProperty
+(.&&.) = bothProperties
+(.||.) = eitherProperty
+
+
+# More ways to run properties:
+
+
+def verboseCheckWithResult(args: Args, prop: T.Any) -> IO[Result] =
+    """
+    verboseCheckWithResult :: Testable prop => Args -> prop -> IO Result
+    """
+    quickCheckWithResult(args, verbose(prop))
+
+
+def verboseCheckResult(prop: T.Any) -> IO[Result] =
+    """
+    verboseCheckResult :: Testable prop => prop -> IO Result
+    """
+    quickCheckResult(verbose(prop))
+
+
+def verboseCheckWith(args: Args, prop: T.Any) -> IO[Unit] =
+    """
+    verboseCheckWith :: Testable prop => Args -> prop -> IO ()
+    """
+    quickCheckWith(args, verbose(prop))
+
+
+def verboseCheck(prop: T.Any) -> IO[Unit] =
+    """
+    verboseCheck :: Testable prop => prop -> IO ()
+    -- quickCheck, printing every test case
+    """
+    quickCheck(verbose(prop))
+
+
+case def recheck:
+    """
+    recheck :: Testable prop => Result -> prop -> IO ()
+    -- runs just the test case that failed in an earlier result
+    """
+    type(result: Result, prop: T.Any) -> IO[Unit]
+    case(result `isinstance` Failure, prop) = quickCheckWith(
+        stdArgs._replace(replay=(result.usedSeed, result.usedSize)), once(prop)
+    )
+    case(_, prop) = quickCheck(prop)
+
+
+def labelledExamplesWith(args: Args, prop: T.Any) -> IO[Unit] =
+    """
+    labelledExamplesWith :: Testable prop => Args -> prop -> IO ()
+    """
+    IO(() => ident((), side_effect=_ => [_builtins.print(line) for line in _labelled_examples(args, property(prop))]))
+
+
+def _labelled_examples(args: Args, prop: Property) -> T.List[str] =
+    [
+        f"*** Found example of {name}" + "".join("\n" + line for line in smallest.outcome.args) + "\n"
+        for name, rose in examples.items()
+        for smallest in [_smallest_with(name, rose, args.maxShrinks)]
+    ] where:
+        rng = _random.Random(args.seed)
+        roses = [prop.rose(i * args.maxSize // args.maxSuccess, rng) for i in range(args.maxSuccess)]
+        examples = {name: rose for rose in reversed(roses) if rose.outcome.ok for name in rose.outcome.labels}
+
+
+def _smallest_with(name: str, rose: _Rose, max_shrinks: int) -> _Rose =
+    """rose, shrunk as far as it goes while it still passes and has the label name."""
+    (iterate(step, rose) |> takewhile$(x => x is not None))$[: max_shrinks + 1] |> list |> .[-1] where:
+        def step(r: T.Any) -> T.Any = next(
+            (c for c in r.children() if c.outcome.ok and name in c.outcome.labels), None
+        )
+
+
+def labelledExamples(prop: T.Any) -> IO[Unit] =
+    """
+    labelledExamples :: Testable prop => prop -> IO ()
+    -- prints a small test case for each label
+    """
+    labelledExamplesWith(stdArgs, prop)
+
+
+def allProperties(module: T.Any) -> T.List[(str; Property)] =
+    """
+    allProperties :: Q Exp -- :: [(String, Property)]
+    -- the functions in a module (or a dict, such as globals()) whose names
+    --  start with prop_
+    """
+    [
+        (name, property(x)) for name, x in (module if module `isinstance` _abc.Mapping else vars(module)).items()
+        if name.startswith("prop_")
+    ]
+
+
+def quickCheckAll(module: T.Any, args: Args = stdArgs) -> IO[bool] =
+    """
+    quickCheckAll :: Q Exp -- :: IO Bool
+    -- checks every property in a module (see allProperties), and gives
+    --  whether they all passed
+    """
+    IO(() => _builtins.all([_check_named(args, name, prop) for name, prop in allProperties(module)]))
+
+
+def _check_named(args: Args, name: str, prop: Property) -> bool:
+    _builtins.print(f"=== {name} ===")
+    return isSuccess(_report(args, _check(args, prop)))
+
+
+def verboseCheckAll(module: T.Any, args: Args = stdArgs) -> IO[bool] =
+    """
+    verboseCheckAll :: Q Exp -- :: IO Bool
+    """
+    IO(() => _builtins.all([_check_named(args, name, verbose(prop)) for name, prop in allProperties(module)]))
+
+
+__all__ = [
+    "Gen",
+    "asGen",
+    "choose",
+    "elements",
+    "oneof",
+    "frequency",
+    "sized",
+    "getSize",
+    "resize",
+    "scale",
+    "vectorOf",
+    "listOf",
+    "listOf1",
+    "suchThat",
+    "suchThatMaybe",
+    "sublistOf",
+    "shuffle",
+    "generate",
+    "sample_",
+    "sample",
+    "arbitrary",
+    "vector",
+    "shrinkIntegral",
+    "shrinkList",
+    "shrink",
+    "Positive",
+    "NonNegative",
+    "NonZero",
+    "NonEmptyList",
+    "Property",
+    "property",
+    "forAllShrinkShow",
+    "forAllShrink",
+    "forAll",
+    "implies",
+    (==>).__name__,
+    (===).__name__,
+    "counterexample",
+    "label",
+    "collect",
+    "classify",
+    "noShrinking",
+    "withMaxSuccess",
+    "once",
+    "conjoin",
+    "disjoin",
+    "Args",
+    "stdArgs",
+    "Result",
+    "Success",
+    "GaveUp",
+    "Failure",
+    "isSuccess",
+    "quickCheckWithResult",
+    "quickCheckResult",
+    "quickCheckWith",
+    "quickCheck",
+    "assertProperty",
+    "chooseInt",
+    "chooseInteger",
+    "chooseEnum",
+    "chooseBoundedIntegral",
+    "chooseAny",
+    "growingElements",
+    "suchThatMap",
+    "applyArbitrary2",
+    "applyArbitrary3",
+    "applyArbitrary4",
+    "infiniteListOf",
+    "infiniteList",
+    "orderedList",
+    "arbitrarySizedIntegral",
+    "arbitrarySizedNatural",
+    "arbitrarySizedFractional",
+    "arbitraryBoundedEnum",
+    "arbitraryBoundedIntegral",
+    "arbitraryUnicodeChar",
+    "arbitraryASCIIChar",
+    "arbitraryPrintableChar",
+    "genericShrink",
+    "shrinkNothing",
+    "shrinkMap",
+    "shrinkMapBy",
+    "shrinkRealFrac",
+    "shrinkBoundedEnum",
+    "Fun",
+    "applyFun",
+    "applyFun2",
+    "applyFun3",
+    "Negative",
+    "NonPositive",
+    "Blind",
+    "Fixed",
+    "OrderedList",
+    "SortedList",
+    "Large",
+    "Small",
+    "Shrink2",
+    "InfiniteList",
+    "ASCIIString",
+    "UnicodeString",
+    "PrintableString",
+    "Discard",
+    "discard",
+    "forAllShow",
+    "forAllBlind",
+    "forAllShrinkBlind",
+    "shrinking",
+    "total",
+    "ioProperty",
+    "idempotentIOProperty",
+    "verbose",
+    "withNumTests",
+    "withDiscardRatio",
+    "withMaxSize",
+    "withMaxShrinks",
+    "within",
+    "discardAfter",
+    "again",
+    "mapSize",
+    "whenFail",
+    "expectFailure",
+    "tabulate",
+    "cover",
+    "coverTable",
+    "Confidence",
+    "stdConfidence",
+    "checkCoverage",
+    "checkCoverageWith",
+    "notEqual",
+    "bothProperties",
+    "eitherProperty",
+    "randomProperty",
+    (=/=).__name__,
+    (.&.).__name__,
+    (.&&.).__name__,
+    (.||.).__name__,
+    "NoExpectedFailure",
+    "recheck",
+    "verboseCheck",
+    "verboseCheckWith",
+    "verboseCheckResult",
+    "verboseCheckWithResult",
+    "labelledExamples",
+    "labelledExamplesWith",
+    "quickCheckAll",
+    "verboseCheckAll",
+    "allProperties",
+]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe711f839
+# __coconut_hash__ = 0xc116e749
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Data/Functor/Foldable.coco by the Coconut compiler; edit that file rather than this one.
@@ -123,704 +123,916 @@ from prelude.base.classes import _is_plain_tuple  #36 (line in Coconut source)
 from prelude.base.types import Just  #37 (line in Coconut source)
 from prelude.base.types import nothing  #37 (line in Coconut source)
 from prelude.base.types import Right  #37 (line in Coconut source)
-from prelude.Data.Tree import Node  #38 (line in Coconut source)
+from prelude.base.types import either  #37 (line in Coconut source)
+from prelude.Control.Comonad import extract  #38 (line in Coconut source)
+from prelude.Control.Comonad import duplicate  #38 (line in Coconut source)
+from prelude.Control.Comonad.Cofree import Cofree  #39 (line in Coconut source)
+from prelude.Control.Comonad.Cofree import unfold as _unfold_cofree  #39 (line in Coconut source)
+from prelude.Control.Comonad.Env import Env  #40 (line in Coconut source)
+from prelude.Control.Monad.Free import Pure  #41 (line in Coconut source)
+from prelude.Control.Monad.Free import resume  #41 (line in Coconut source)
+from prelude.Data.Functor.Identity import Identity  #42 (line in Coconut source)
+from prelude.Data.Tree import Node  #43 (line in Coconut source)
 
 
-class Fix(_coconut.collections.namedtuple("Fix", ('unFix',))):  #41 (line in Coconut source)
+class Fix(_coconut.collections.namedtuple("Fix", ('unFix',))):  #46 (line in Coconut source)
     """
     newtype Fix f = Fix {unFix :: f (Fix f)}
-    """  #44 (line in Coconut source)
+    """  #49 (line in Coconut source)
 
 
-    __slots__ = ()  #41 (line in Coconut source)
-    _coconut_is_data = True  #41 (line in Coconut source)
-    __match_args__ = ('unFix',)  #41 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #41 (line in Coconut source)
-    def __eq__(self, other):  #41 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
-    def __hash__(self):  #41 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
-    if not TYPE_CHECKING:  #41 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #41 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #41 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #41 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (unFix,) = _coconut.data_field_getters(1)  #41 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
+    __slots__ = ()  #46 (line in Coconut source)
+    _coconut_is_data = True  #46 (line in Coconut source)
+    __match_args__ = ('unFix',)  #46 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #46 (line in Coconut source)
+    def __eq__(self, other):  #46 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #46 (line in Coconut source)
+    def __hash__(self):  #46 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #46 (line in Coconut source)
+    if not TYPE_CHECKING:  #46 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #46 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #46 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #46 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #46 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #46 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (unFix,) = _coconut.data_field_getters(1)  #46 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
 
-unFix = ((lambda _coconut_obj: _coconut_obj.unFix) if TYPE_CHECKING else _coconut.operator.attrgetter("unFix"))  #47 (line in Coconut source)
+unFix = ((lambda _coconut_obj: _coconut_obj.unFix) if TYPE_CHECKING else _coconut.operator.attrgetter("unFix"))  #52 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #50 (line in Coconut source)
-class _coconut_union_ListF(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #50 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #55 (line in Coconut source)
+class _coconut_union_ListF(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #55 (line in Coconut source)
     """
     data ListF a b = Nil | Cons a b
     -- the base functor of lists: fmap maps over the tail
-    """  #54 (line in Coconut source)
-    __slots__ = ()  #50 (line in Coconut source)
-    if TYPE_CHECKING:  #50 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_ListF[_coconut.typing.Any]], ...]]'  #50 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_ListF[_coconut.typing.Any]]]'  #50 (line in Coconut source)
-    else:  #50 (line in Coconut source)
-        _coconut_union_variants = ('Nil', 'Cons')  #50 (line in Coconut source)
-
-    if TYPE_CHECKING:  #59 (line in Coconut source)
-        def __fmap__(self: _coconut.typing.Union[Nil[_coconut_typevar_A_0], Cons[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[T.Any], T.Any]) -> ListF:  # pyright: ignore[reportGeneralTypeIssues]  #59 (line in Coconut source)
-
-            return _coconut.typing.cast(_coconut.typing.Any, ...)  #59 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Nil[_coconut_typevar_A_0], Cons[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #59 (line in Coconut source)
-            if _coconut.isinstance(self, Cons) or _coconut.isinstance(self, Nil):  #59 (line in Coconut source)
-                pass  #59 (line in Coconut source)
-            else:  #59 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #59 (line in Coconut source)
-
-    else:  #59 (line in Coconut source)
-        @_coconut_match_params('1 self, func', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "return": 'ListF'}, classdict=_coconut.locals())  #59 (line in Coconut source)
-        def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #59 (line in Coconut source)
-
-            _coconut_match_check_0 = False  # type: _coconut.bool  #59 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error()  #59 (line in Coconut source)
-            if _coconut_match_first_arg is not _coconut_sentinel:  #59 (line in Coconut source)
-                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #59 (line in Coconut source)
-            if TYPE_CHECKING:  #59 (line in Coconut source)
-                _coconut_match_args_orig = _coconut_match_args  #59 (line in Coconut source)
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #59 (line in Coconut source)
-            _coconut_match_kwargs_store = _coconut_match_kwargs  #59 (line in Coconut source)
-            if not _coconut_match_check_0:  #61 (line in Coconut source)
-                if TYPE_CHECKING or ((1 <= _coconut_match_args_len <= 2)) and (_coconut.isinstance(_coconut_match_args[0], Cons)):  #61 (line in Coconut source)
-                    _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #61 (line in Coconut source)
-                    _coconut_match_set_name_h = _coconut_sentinel  #61 (line in Coconut source)
-                    _coconut_match_set_name_t = _coconut_sentinel  #61 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_sentinel  #61 (line in Coconut source)
-                    if TYPE_CHECKING:  #61 (line in Coconut source)
-                        h = _coconut_sentinel  #61 (line in Coconut source)
-                        t = _coconut_sentinel  #61 (line in Coconut source)
-                        func = _coconut_sentinel  #61 (line in Coconut source)
-                    if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #61 (line in Coconut source)
-                        _coconut_match_temp_0 = _coconut_match_args[0]  #61 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #61 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_0, Cons):  #61 (line in Coconut source)
-                            _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Cons, 'Cons', 2)  #61 (line in Coconut source)
-                            _coconut_match_set_name_func = _coconut_match_temp_1  #61 (line in Coconut source)
-                            if _coconut_match_temp_2 is not None:  #61 (line in Coconut source)
-                                _coconut_match_set_name_h = _coconut_match_temp_2[0]  #61 (line in Coconut source)
-                                _coconut_match_set_name_t = _coconut_match_temp_2[1]  #61 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #61 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #61 (line in Coconut source)
-                    if _coconut_match_check_0:  #61 (line in Coconut source)
-                        if _coconut_match_set_name_h is not _coconut_sentinel:  #61 (line in Coconut source)
-                            h = _coconut_match_set_name_h  #61 (line in Coconut source)
-                        if _coconut_match_set_name_t is not _coconut_sentinel:  #61 (line in Coconut source)
-                            t = _coconut_match_set_name_t  #61 (line in Coconut source)
-                        if _coconut_match_set_name_func is not _coconut_sentinel:  #61 (line in Coconut source)
-                            func = _coconut_match_set_name_func  #61 (line in Coconut source)
-
-                if _coconut_match_check_0:  #61 (line in Coconut source)
-
-                        return Cons(h, func(t))  #61 (line in Coconut source)
-
-            if not _coconut_match_check_0:  #62 (line in Coconut source)
-                if TYPE_CHECKING or ((_coconut_match_args_len == 2)) and (_coconut.isinstance(_coconut_match_args[0], Nil)):  #62 (line in Coconut source)
-                    _coconut_match_kwargs = _coconut_match_kwargs_store  #62 (line in Coconut source)
-                    if TYPE_CHECKING:  #62 (line in Coconut source)
-                        _coconut_match_args = _coconut_match_args_orig  #62 (line in Coconut source)
-                    if _coconut_match_args_len == 2:  #62 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_args[0]  #62 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_3, Nil):  #62 (line in Coconut source)
-                            _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Nil, 'Nil', 0)  #62 (line in Coconut source)
-                            if _coconut_match_temp_4 is not None:  #62 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #62 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #62 (line in Coconut source)
-
-                if _coconut_match_check_0:  #62 (line in Coconut source)
-
-                        return Nil()  #62 (line in Coconut source)
-
-
-
-            if _coconut_match_check_0 is False:  #59 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __fmap__:', _coconut_match_args)  #59 (line in Coconut source)
-
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #50 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('ListF'))(_coconut_union_ListF)  #50 (line in Coconut source)
-class Nil(_coconut_union_ListF[_coconut_typevar_A_0], _coconut.collections.namedtuple("Nil", ()), _coconut.union_variant):  #55 (line in Coconut source)
+    """  #59 (line in Coconut source)
     __slots__ = ()  #55 (line in Coconut source)
-    _coconut_is_data = True  #55 (line in Coconut source)
-    __match_args__ = ()  #55 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #55 (line in Coconut source)
-    def __eq__(self, other):  #55 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #55 (line in Coconut source)
-    def __hash__(self):  #55 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #55 (line in Coconut source)
-    if not TYPE_CHECKING:  #55 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #55 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #55 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #55 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #55 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #55 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #55 (line in Coconut source)
+    if TYPE_CHECKING:  #55 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_ListF[_coconut.typing.Any]], ...]]'  #55 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_ListF[_coconut.typing.Any]]]'  #55 (line in Coconut source)
+    else:  #55 (line in Coconut source)
+        _coconut_union_variants = ('Nil', 'Cons')  #55 (line in Coconut source)
 
-if TYPE_CHECKING:  #56 (line in Coconut source)
-    class _coconut_data_fields_Cons(_coconut.typing.Tuple['_coconut_typevar_A_0', 'T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #56 (line in Coconut source)
-        __match_args__ = ('head', 'tail')  #56 (line in Coconut source)
-        def __new__(cls, head: '_coconut_typevar_A_0', tail: 'T.Any'):  #56 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #56 (line in Coconut source)
-        @_coconut.property  #56 (line in Coconut source)
-        def head(self) -> '_coconut_typevar_A_0':  #56 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #56 (line in Coconut source)
-        @_coconut.property  #56 (line in Coconut source)
-        def tail(self) -> 'T.Any':  #56 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #56 (line in Coconut source)
-else:  #56 (line in Coconut source)
-    class _coconut_data_fields_Cons(_coconut.typing.NamedTuple("Cons", [("head", '_coconut_typevar_A_0'), ("tail", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #56 (line in Coconut source)
-        __slots__ = ()  #56 (line in Coconut source)
-class Cons(_coconut_union_ListF[_coconut_typevar_A_0], _coconut_data_fields_Cons[_coconut_typevar_A_0], _coconut.union_variant):  #56 (line in Coconut source)
-    __slots__ = ()  #56 (line in Coconut source)
-    _coconut_is_data = True  #56 (line in Coconut source)
-    __match_args__ = ('head', 'tail')  #56 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #56 (line in Coconut source)
-    def __eq__(self, other):  #56 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #56 (line in Coconut source)
-    def __hash__(self):  #56 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #56 (line in Coconut source)
-    if not TYPE_CHECKING:  #56 (line in Coconut source)
-        head: _coconut_typevar_A_0  #56 (line in Coconut source)
-        tail: T.Any  #56 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #56 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #56 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #56 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #56 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #56 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (head, tail,) = _coconut.data_field_getters(2)  #56 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #56 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('head', 'tail'))  #56 (line in Coconut source)
+    if TYPE_CHECKING:  #64 (line in Coconut source)
+        def __fmap__(self: _coconut.typing.Union[Nil[_coconut_typevar_A_0], Cons[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[T.Any], T.Any]) -> ListF:  # pyright: ignore[reportGeneralTypeIssues]  #64 (line in Coconut source)
 
-if TYPE_CHECKING:  #50 (line in Coconut source)
-    ListF = _coconut.typing.Union[Nil[_coconut_typevar_A_0], Cons[_coconut_typevar_A_0]]  #50 (line in Coconut source)
-else:  #50 (line in Coconut source)
-    _coconut_union_ListF.__union_variants__ = (Nil, Cons)  #50 (line in Coconut source)
-    _coconut_union_ListF.__union__ = _coconut_union_ListF  #50 (line in Coconut source)
-    ListF = _coconut_union_ListF  #50 (line in Coconut source)
+            return _coconut.typing.cast(_coconut.typing.Any, ...)  #64 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Nil[_coconut_typevar_A_0], Cons[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #64 (line in Coconut source)
+            if _coconut.isinstance(self, Cons) or _coconut.isinstance(self, Nil):  #64 (line in Coconut source)
+                pass  #64 (line in Coconut source)
+            else:  #64 (line in Coconut source)
+                _coconut.match_must_be_total(self)  #64 (line in Coconut source)
 
-class NodeF(_coconut.typing.NamedTuple("NodeF", [("rootLabel", '_coconut.typing.Any'), ("subForest", '_coconut.typing.Sequence[T.Any]')])):  #65 (line in Coconut source)
+    else:  #64 (line in Coconut source)
+        @_coconut_match_params('1 self, func', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "return": 'ListF'}, classdict=_coconut.locals())  #64 (line in Coconut source)
+        def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #64 (line in Coconut source)
+
+            _coconut_match_check_0 = False  # type: _coconut.bool  #64 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error()  #64 (line in Coconut source)
+            if _coconut_match_first_arg is not _coconut_sentinel:  #64 (line in Coconut source)
+                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #64 (line in Coconut source)
+            if TYPE_CHECKING:  #64 (line in Coconut source)
+                _coconut_match_args_orig = _coconut_match_args  #64 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #64 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #64 (line in Coconut source)
+            if not _coconut_match_check_0:  #66 (line in Coconut source)
+                if TYPE_CHECKING or ((1 <= _coconut_match_args_len <= 2)) and (_coconut.isinstance(_coconut_match_args[0], Cons)):  #66 (line in Coconut source)
+                    _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #66 (line in Coconut source)
+                    _coconut_match_set_name_h = _coconut_sentinel  #66 (line in Coconut source)
+                    _coconut_match_set_name_t = _coconut_sentinel  #66 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_sentinel  #66 (line in Coconut source)
+                    if TYPE_CHECKING:  #66 (line in Coconut source)
+                        h = _coconut_sentinel  #66 (line in Coconut source)
+                        t = _coconut_sentinel  #66 (line in Coconut source)
+                        func = _coconut_sentinel  #66 (line in Coconut source)
+                    if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #66 (line in Coconut source)
+                        _coconut_match_temp_0 = _coconut_match_args[0]  #66 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #66 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_0, Cons):  #66 (line in Coconut source)
+                            _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Cons, 'Cons', 2)  #66 (line in Coconut source)
+                            _coconut_match_set_name_func = _coconut_match_temp_1  #66 (line in Coconut source)
+                            if _coconut_match_temp_2 is not None:  #66 (line in Coconut source)
+                                _coconut_match_set_name_h = _coconut_match_temp_2[0]  #66 (line in Coconut source)
+                                _coconut_match_set_name_t = _coconut_match_temp_2[1]  #66 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #66 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #66 (line in Coconut source)
+                    if _coconut_match_check_0:  #66 (line in Coconut source)
+                        if _coconut_match_set_name_h is not _coconut_sentinel:  #66 (line in Coconut source)
+                            h = _coconut_match_set_name_h  #66 (line in Coconut source)
+                        if _coconut_match_set_name_t is not _coconut_sentinel:  #66 (line in Coconut source)
+                            t = _coconut_match_set_name_t  #66 (line in Coconut source)
+                        if _coconut_match_set_name_func is not _coconut_sentinel:  #66 (line in Coconut source)
+                            func = _coconut_match_set_name_func  #66 (line in Coconut source)
+
+                if _coconut_match_check_0:  #66 (line in Coconut source)
+
+                        return Cons(h, func(t))  #66 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #67 (line in Coconut source)
+                if TYPE_CHECKING or ((_coconut_match_args_len == 2)) and (_coconut.isinstance(_coconut_match_args[0], Nil)):  #67 (line in Coconut source)
+                    _coconut_match_kwargs = _coconut_match_kwargs_store  #67 (line in Coconut source)
+                    if TYPE_CHECKING:  #67 (line in Coconut source)
+                        _coconut_match_args = _coconut_match_args_orig  #67 (line in Coconut source)
+                    if _coconut_match_args_len == 2:  #67 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_args[0]  #67 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_3, Nil):  #67 (line in Coconut source)
+                            _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Nil, 'Nil', 0)  #67 (line in Coconut source)
+                            if _coconut_match_temp_4 is not None:  #67 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #67 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #67 (line in Coconut source)
+
+                if _coconut_match_check_0:  #67 (line in Coconut source)
+
+                        return Nil()  #67 (line in Coconut source)
+
+
+
+            if _coconut_match_check_0 is False:  #64 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __fmap__:', _coconut_match_args)  #64 (line in Coconut source)
+
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #55 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('ListF'))(_coconut_union_ListF)  #55 (line in Coconut source)
+class Nil(_coconut_union_ListF[_coconut_typevar_A_0], _coconut.collections.namedtuple("Nil", ()), _coconut.union_variant):  #60 (line in Coconut source)
+    __slots__ = ()  #60 (line in Coconut source)
+    _coconut_is_data = True  #60 (line in Coconut source)
+    __match_args__ = ()  #60 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #60 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #60 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #60 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #60 (line in Coconut source)
+    def __eq__(self, other):  #60 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #60 (line in Coconut source)
+    def __hash__(self):  #60 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #60 (line in Coconut source)
+    if not TYPE_CHECKING:  #60 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #60 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #60 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #60 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #60 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #60 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #60 (line in Coconut source)
+
+if TYPE_CHECKING:  #61 (line in Coconut source)
+    class _coconut_data_fields_Cons(_coconut.typing.Tuple['_coconut_typevar_A_0', 'T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #61 (line in Coconut source)
+        __match_args__ = ('head', 'tail')  #61 (line in Coconut source)
+        def __new__(cls, head: '_coconut_typevar_A_0', tail: 'T.Any'):  #61 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #61 (line in Coconut source)
+        @_coconut.property  #61 (line in Coconut source)
+        def head(self) -> '_coconut_typevar_A_0':  #61 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #61 (line in Coconut source)
+        @_coconut.property  #61 (line in Coconut source)
+        def tail(self) -> 'T.Any':  #61 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #61 (line in Coconut source)
+else:  #61 (line in Coconut source)
+    class _coconut_data_fields_Cons(_coconut.typing.NamedTuple("Cons", [("head", '_coconut_typevar_A_0'), ("tail", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #61 (line in Coconut source)
+        __slots__ = ()  #61 (line in Coconut source)
+class Cons(_coconut_union_ListF[_coconut_typevar_A_0], _coconut_data_fields_Cons[_coconut_typevar_A_0], _coconut.union_variant):  #61 (line in Coconut source)
+    __slots__ = ()  #61 (line in Coconut source)
+    _coconut_is_data = True  #61 (line in Coconut source)
+    __match_args__ = ('head', 'tail')  #61 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #61 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #61 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #61 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #61 (line in Coconut source)
+    def __eq__(self, other):  #61 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #61 (line in Coconut source)
+    def __hash__(self):  #61 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #61 (line in Coconut source)
+    if not TYPE_CHECKING:  #61 (line in Coconut source)
+        head: _coconut_typevar_A_0  #61 (line in Coconut source)
+        tail: T.Any  #61 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #61 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #61 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #61 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #61 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #61 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (head, tail,) = _coconut.data_field_getters(2)  #61 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #61 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('head', 'tail'))  #61 (line in Coconut source)
+
+if TYPE_CHECKING:  #55 (line in Coconut source)
+    ListF = _coconut.typing.Union[Nil[_coconut_typevar_A_0], Cons[_coconut_typevar_A_0]]  #55 (line in Coconut source)
+else:  #55 (line in Coconut source)
+    _coconut_union_ListF.__union_variants__ = (Nil, Cons)  #55 (line in Coconut source)
+    _coconut_union_ListF.__union__ = _coconut_union_ListF  #55 (line in Coconut source)
+    ListF = _coconut_union_ListF  #55 (line in Coconut source)
+
+class NodeF(_coconut.typing.NamedTuple("NodeF", [("rootLabel", '_coconut.typing.Any'), ("subForest", '_coconut.typing.Sequence[T.Any]')])):  #70 (line in Coconut source)
     """
     data TreeF a b = NodeF {rootLabel :: a, subForest :: [b]}
     -- the base functor of Data.Tree's rose trees
-    """  #69 (line in Coconut source)
+    """  #74 (line in Coconut source)
 
-    __slots__ = ()  #65 (line in Coconut source)
-    _coconut_is_data = True  #65 (line in Coconut source)
-    __match_args__ = ('rootLabel', 'subForest')  #65 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #65 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #65 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #65 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #65 (line in Coconut source)
-    def __eq__(self, other):  #65 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #65 (line in Coconut source)
-    def __hash__(self):  #65 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #65 (line in Coconut source)
-    if not TYPE_CHECKING:  #65 (line in Coconut source)
-        rootLabel: _coconut.typing.Any  #65 (line in Coconut source)
-        subForest: _coconut.typing.Sequence[T.Any]  #65 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #65 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #65 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #65 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #65 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #65 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (rootLabel, subForest,) = _coconut.data_field_getters(2)  #65 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #65 (line in Coconut source)
+    __slots__ = ()  #70 (line in Coconut source)
+    _coconut_is_data = True  #70 (line in Coconut source)
+    __match_args__ = ('rootLabel', 'subForest')  #70 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #70 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #70 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #70 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #70 (line in Coconut source)
+    def __eq__(self, other):  #70 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #70 (line in Coconut source)
+    def __hash__(self):  #70 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #70 (line in Coconut source)
+    if not TYPE_CHECKING:  #70 (line in Coconut source)
+        rootLabel: _coconut.typing.Any  #70 (line in Coconut source)
+        subForest: _coconut.typing.Sequence[T.Any]  #70 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #70 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #70 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #70 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #70 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #70 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (rootLabel, subForest,) = _coconut.data_field_getters(2)  #70 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #70 (line in Coconut source)
 
-    def __fmap__(self, func: T.Any) -> NodeF:  #71 (line in Coconut source)
-        return NodeF(self.rootLabel, tuple((func(t) for t in self.subForest)))  #72 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('rootLabel', 'subForest'))  #72 (line in Coconut source)
-
-TreeF = NodeF  #75 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> NodeF:  #76 (line in Coconut source)
+        return NodeF(self.rootLabel, tuple((func(t) for t in self.subForest)))  #77 (line in Coconut source)
 
 
-def _is_sequence(t: T.Any) -> bool:  #78 (line in Coconut source)
-    """Whether t is a Haskell list: a list, str, or plain tuple (not a data type)."""  #79 (line in Coconut source)
-    return (isinstance)(t, (list, str)) or _is_plain_tuple(t)  #80 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('rootLabel', 'subForest'))  #77 (line in Coconut source)
+
+TreeF = NodeF  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_sequence)  #78 (line in Coconut source)
+def _is_sequence(t: T.Any) -> bool:  #83 (line in Coconut source)
+    """Whether t is a Haskell list: a list, str, or plain tuple (not a data type)."""  #84 (line in Coconut source)
+    return (isinstance)(t, (list, str)) or _is_plain_tuple(t)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #83 (line in Coconut source)
-def project(t: T.Any) -> T.Any:  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_sequence)  #83 (line in Coconut source)
+
+
+@_coconut_tco  #88 (line in Coconut source)
+def project(t: T.Any) -> T.Any:  #88 (line in Coconut source)
     """
     project :: Recursive t => t -> Base t t
     -- unrolls one layer: Fix(layer) to layer, a list (or str or tuple) to
     --  ListF, an int n >= 0 to Maybe (Nothing for 0, Just(n - 1) otherwise),
     --  a Data.Tree Node to NodeF, or anything with a __project__ method
-    """  #89 (line in Coconut source)
-    _coconut_case_match_to_0 = t  #90 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #91 (line in Coconut source)
-    _coconut_match_set_name_layer = _coconut_sentinel  #91 (line in Coconut source)
-    if TYPE_CHECKING:  #91 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #91 (line in Coconut source)
-        layer = _coconut_sentinel  #91 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Fix):  #91 (line in Coconut source)
-        _coconut_match_temp_5 = _coconut_match_data_fields(_coconut_case_match_to_0, Fix, 'Fix', 1)  #91 (line in Coconut source)
-        if _coconut_match_temp_5 is not None:  #91 (line in Coconut source)
-            _coconut_match_set_name_layer = _coconut_match_temp_5[0]  #91 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #91 (line in Coconut source)
-    if _coconut_case_match_check_0:  #91 (line in Coconut source)
-        if _coconut_match_set_name_layer is not _coconut_sentinel:  #91 (line in Coconut source)
-            layer = _coconut_match_set_name_layer  #91 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #91 (line in Coconut source)
-        return layer  #92 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #93 (line in Coconut source)
-        if TYPE_CHECKING:  #93 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #93 (line in Coconut source)
-        _coconut_case_match_check_0 = True  #93 (line in Coconut source)
-        if _coconut_case_match_check_0 and not ((defines)(t, "__project__")):  #93 (line in Coconut source)
-            _coconut_case_match_check_0 = False  #93 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #93 (line in Coconut source)
-            if TYPE_CHECKING:  #93 (line in Coconut source)
-                assert (defines)(t, "__project__")  #93 (line in Coconut source)
-            return _coconut_tail_call_of(method(t, "__project__"))()  #94 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #95 (line in Coconut source)
-        if TYPE_CHECKING:  #95 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #95 (line in Coconut source)
-        _coconut_case_match_check_0 = True  #95 (line in Coconut source)
-        if _coconut_case_match_check_0 and not (_is_sequence(t)):  #95 (line in Coconut source)
-            _coconut_case_match_check_0 = False  #95 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #95 (line in Coconut source)
-            if TYPE_CHECKING:  #95 (line in Coconut source)
-                assert _is_sequence(t)  #95 (line in Coconut source)
-            return Cons(t[0], t[1:]) if t else Nil()  #96 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #97 (line in Coconut source)
-        if TYPE_CHECKING:  #97 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #97 (line in Coconut source)
-        if (_coconut.isinstance(_coconut_case_match_to_0, int)) and ((int is _coconut.int or _coconut_match_fields(_coconut_case_match_to_0, int, 'int', 0) is not None)):  #97 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #97 (line in Coconut source)
-        if _coconut_case_match_check_0 and not (t >= 0):  #97 (line in Coconut source)
-            _coconut_case_match_check_0 = False  #97 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #97 (line in Coconut source)
-            if TYPE_CHECKING:  #97 (line in Coconut source)
-                assert t >= 0  #97 (line in Coconut source)
-            if t:  #98 (line in Coconut source)
-                return _coconut_tail_call_of(Just)(t - 1)  #98 (line in Coconut source)
-            return nothing  #98 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #99 (line in Coconut source)
-        _coconut_match_set_name_label = _coconut_sentinel  #99 (line in Coconut source)
-        _coconut_match_set_name_children = _coconut_sentinel  #99 (line in Coconut source)
-        if TYPE_CHECKING:  #99 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #99 (line in Coconut source)
-            label = _coconut_sentinel  #99 (line in Coconut source)
-            children = _coconut_sentinel  #99 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Node):  #99 (line in Coconut source)
-            _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_0, Node, 'Node', 2)  #99 (line in Coconut source)
-            if _coconut_match_temp_6 is not None:  #99 (line in Coconut source)
-                _coconut_match_set_name_label = _coconut_match_temp_6[0]  #99 (line in Coconut source)
-                _coconut_match_set_name_children = _coconut_match_temp_6[1]  #99 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #99 (line in Coconut source)
-        if _coconut_case_match_check_0:  #99 (line in Coconut source)
-            if _coconut_match_set_name_label is not _coconut_sentinel:  #99 (line in Coconut source)
-                label = _coconut_match_set_name_label  #99 (line in Coconut source)
-            if _coconut_match_set_name_children is not _coconut_sentinel:  #99 (line in Coconut source)
-                children = _coconut_match_set_name_children  #99 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #99 (line in Coconut source)
-            return NodeF(label, tuple(children))  #100 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #101 (line in Coconut source)
-        raise TypeError("no base functor for " + repr(t))  #102 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    _coconut_case_match_to_0 = t  #95 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #96 (line in Coconut source)
+    _coconut_match_set_name_layer = _coconut_sentinel  #96 (line in Coconut source)
+    if TYPE_CHECKING:  #96 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #96 (line in Coconut source)
+        layer = _coconut_sentinel  #96 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Fix):  #96 (line in Coconut source)
+        _coconut_match_temp_5 = _coconut_match_data_fields(_coconut_case_match_to_0, Fix, 'Fix', 1)  #96 (line in Coconut source)
+        if _coconut_match_temp_5 is not None:  #96 (line in Coconut source)
+            _coconut_match_set_name_layer = _coconut_match_temp_5[0]  #96 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #96 (line in Coconut source)
+    if _coconut_case_match_check_0:  #96 (line in Coconut source)
+        if _coconut_match_set_name_layer is not _coconut_sentinel:  #96 (line in Coconut source)
+            layer = _coconut_match_set_name_layer  #96 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #96 (line in Coconut source)
+        return layer  #97 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #98 (line in Coconut source)
+        if TYPE_CHECKING:  #98 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #98 (line in Coconut source)
+        _coconut_case_match_check_0 = True  #98 (line in Coconut source)
+        if _coconut_case_match_check_0 and not ((defines)(t, "__project__")):  #98 (line in Coconut source)
+            _coconut_case_match_check_0 = False  #98 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #98 (line in Coconut source)
+            if TYPE_CHECKING:  #98 (line in Coconut source)
+                assert (defines)(t, "__project__")  #98 (line in Coconut source)
+            return _coconut_tail_call_of(method(t, "__project__"))()  #99 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #100 (line in Coconut source)
+        if TYPE_CHECKING:  #100 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #100 (line in Coconut source)
+        _coconut_case_match_check_0 = True  #100 (line in Coconut source)
+        if _coconut_case_match_check_0 and not (_is_sequence(t)):  #100 (line in Coconut source)
+            _coconut_case_match_check_0 = False  #100 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #100 (line in Coconut source)
+            if TYPE_CHECKING:  #100 (line in Coconut source)
+                assert _is_sequence(t)  #100 (line in Coconut source)
+            return Cons(t[0], t[1:]) if t else Nil()  #101 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #102 (line in Coconut source)
+        if TYPE_CHECKING:  #102 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #102 (line in Coconut source)
+        if (_coconut.isinstance(_coconut_case_match_to_0, int)) and ((int is _coconut.int or _coconut_match_fields(_coconut_case_match_to_0, int, 'int', 0) is not None)):  #102 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #102 (line in Coconut source)
+        if _coconut_case_match_check_0 and not (t >= 0):  #102 (line in Coconut source)
+            _coconut_case_match_check_0 = False  #102 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #102 (line in Coconut source)
+            if TYPE_CHECKING:  #102 (line in Coconut source)
+                assert t >= 0  #102 (line in Coconut source)
+            if t:  #103 (line in Coconut source)
+                return _coconut_tail_call_of(Just)(t - 1)  #103 (line in Coconut source)
+            return nothing  #103 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #104 (line in Coconut source)
+        _coconut_match_set_name_label = _coconut_sentinel  #104 (line in Coconut source)
+        _coconut_match_set_name_children = _coconut_sentinel  #104 (line in Coconut source)
+        if TYPE_CHECKING:  #104 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #104 (line in Coconut source)
+            label = _coconut_sentinel  #104 (line in Coconut source)
+            children = _coconut_sentinel  #104 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Node):  #104 (line in Coconut source)
+            _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_0, Node, 'Node', 2)  #104 (line in Coconut source)
+            if _coconut_match_temp_6 is not None:  #104 (line in Coconut source)
+                _coconut_match_set_name_label = _coconut_match_temp_6[0]  #104 (line in Coconut source)
+                _coconut_match_set_name_children = _coconut_match_temp_6[1]  #104 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #104 (line in Coconut source)
+        if _coconut_case_match_check_0:  #104 (line in Coconut source)
+            if _coconut_match_set_name_label is not _coconut_sentinel:  #104 (line in Coconut source)
+                label = _coconut_match_set_name_label  #104 (line in Coconut source)
+            if _coconut_match_set_name_children is not _coconut_sentinel:  #104 (line in Coconut source)
+                children = _coconut_match_set_name_children  #104 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #104 (line in Coconut source)
+            return NodeF(label, tuple(children))  #105 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #106 (line in Coconut source)
+        raise TypeError("no base functor for " + repr(t))  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(project)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(project)  #88 (line in Coconut source)
 
 
-@_coconut_tco  #105 (line in Coconut source)
-def embed(layer: T.Any) -> T.Any:  #105 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def embed(layer: T.Any) -> T.Any:  #110 (line in Coconut source)
     """
     embed :: Corecursive t => Base t t -> t
     -- rolls one layer back up: ListF to a list, Maybe to an int, NodeF to
     --  a Data.Tree Node, anything with an __embed__ method by that method,
     --  and any other layer to Fix(layer)
-    """  #111 (line in Coconut source)
-    _coconut_case_match_to_1 = layer  #112 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #113 (line in Coconut source)
-    if TYPE_CHECKING:  #113 (line in Coconut source)
-        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #113 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Nil):  #113 (line in Coconut source)
-        _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_case_match_to_1, Nil, 'Nil', 0)  #113 (line in Coconut source)
-        if _coconut_match_temp_7 is not None:  #113 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #113 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #113 (line in Coconut source)
-        return []  #114 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #115 (line in Coconut source)
-        _coconut_match_set_name_h = _coconut_sentinel  #115 (line in Coconut source)
-        _coconut_match_set_name_t = _coconut_sentinel  #115 (line in Coconut source)
-        if TYPE_CHECKING:  #115 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #115 (line in Coconut source)
-            h = _coconut_sentinel  #115 (line in Coconut source)
-            t = _coconut_sentinel  #115 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, Cons):  #115 (line in Coconut source)
-            _coconut_match_temp_8 = _coconut_match_data_fields(_coconut_case_match_to_1, Cons, 'Cons', 2)  #115 (line in Coconut source)
-            if _coconut_match_temp_8 is not None:  #115 (line in Coconut source)
-                _coconut_match_set_name_h = _coconut_match_temp_8[0]  #115 (line in Coconut source)
-                _coconut_match_set_name_t = _coconut_match_temp_8[1]  #115 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #115 (line in Coconut source)
-        if _coconut_case_match_check_1:  #115 (line in Coconut source)
-            if _coconut_match_set_name_h is not _coconut_sentinel:  #115 (line in Coconut source)
-                h = _coconut_match_set_name_h  #115 (line in Coconut source)
-            if _coconut_match_set_name_t is not _coconut_sentinel:  #115 (line in Coconut source)
-                t = _coconut_match_set_name_t  #115 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #115 (line in Coconut source)
-            return [h,] + list(t)  #116 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    _coconut_case_match_to_1 = layer  #117 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #118 (line in Coconut source)
+    if TYPE_CHECKING:  #118 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #118 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Nil):  #118 (line in Coconut source)
+        _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_case_match_to_1, Nil, 'Nil', 0)  #118 (line in Coconut source)
+        if _coconut_match_temp_7 is not None:  #118 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #118 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #118 (line in Coconut source)
+        return []  #119 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #120 (line in Coconut source)
+        _coconut_match_set_name_h = _coconut_sentinel  #120 (line in Coconut source)
+        _coconut_match_set_name_t = _coconut_sentinel  #120 (line in Coconut source)
+        if TYPE_CHECKING:  #120 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #120 (line in Coconut source)
+            h = _coconut_sentinel  #120 (line in Coconut source)
+            t = _coconut_sentinel  #120 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Cons):  #120 (line in Coconut source)
+            _coconut_match_temp_8 = _coconut_match_data_fields(_coconut_case_match_to_1, Cons, 'Cons', 2)  #120 (line in Coconut source)
+            if _coconut_match_temp_8 is not None:  #120 (line in Coconut source)
+                _coconut_match_set_name_h = _coconut_match_temp_8[0]  #120 (line in Coconut source)
+                _coconut_match_set_name_t = _coconut_match_temp_8[1]  #120 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #120 (line in Coconut source)
+        if _coconut_case_match_check_1:  #120 (line in Coconut source)
+            if _coconut_match_set_name_h is not _coconut_sentinel:  #120 (line in Coconut source)
+                h = _coconut_match_set_name_h  #120 (line in Coconut source)
+            if _coconut_match_set_name_t is not _coconut_sentinel:  #120 (line in Coconut source)
+                t = _coconut_match_set_name_t  #120 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #120 (line in Coconut source)
+            return [h,] + list(t)  #121 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #122 (line in Coconut source)
+        _coconut_match_set_name_n = _coconut_sentinel  #122 (line in Coconut source)
+        if TYPE_CHECKING:  #122 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #122 (line in Coconut source)
+            n = _coconut_sentinel  #122 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Just):  #122 (line in Coconut source)
+            _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  #122 (line in Coconut source)
+            if _coconut_match_temp_9 is not None:  #122 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_9[0]  #122 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #122 (line in Coconut source)
+        if _coconut_case_match_check_1:  #122 (line in Coconut source)
+            if _coconut_match_set_name_n is not _coconut_sentinel:  #122 (line in Coconut source)
+                n = _coconut_match_set_name_n  #122 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #122 (line in Coconut source)
+            return n + 1  #123 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #124 (line in Coconut source)
+        if TYPE_CHECKING:  #124 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #124 (line in Coconut source)
+        _coconut_case_match_check_1 = True  #124 (line in Coconut source)
+        if _coconut_case_match_check_1 and not (layer == nothing):  #124 (line in Coconut source)
+            _coconut_case_match_check_1 = False  #124 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #124 (line in Coconut source)
+            if TYPE_CHECKING:  #124 (line in Coconut source)
+                assert layer == nothing  #124 (line in Coconut source)
+            return 0  #125 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #126 (line in Coconut source)
+        _coconut_match_set_name_label = _coconut_sentinel  #126 (line in Coconut source)
+        _coconut_match_set_name_children = _coconut_sentinel  #126 (line in Coconut source)
+        if TYPE_CHECKING:  #126 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #126 (line in Coconut source)
+            label = _coconut_sentinel  #126 (line in Coconut source)
+            children = _coconut_sentinel  #126 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, NodeF):  #126 (line in Coconut source)
+            _coconut_match_temp_10 = _coconut_match_data_fields(_coconut_case_match_to_1, NodeF, 'NodeF', 2)  #126 (line in Coconut source)
+            if _coconut_match_temp_10 is not None:  #126 (line in Coconut source)
+                _coconut_match_set_name_label = _coconut_match_temp_10[0]  #126 (line in Coconut source)
+                _coconut_match_set_name_children = _coconut_match_temp_10[1]  #126 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #126 (line in Coconut source)
+        if _coconut_case_match_check_1:  #126 (line in Coconut source)
+            if _coconut_match_set_name_label is not _coconut_sentinel:  #126 (line in Coconut source)
+                label = _coconut_match_set_name_label  #126 (line in Coconut source)
+            if _coconut_match_set_name_children is not _coconut_sentinel:  #126 (line in Coconut source)
+                children = _coconut_match_set_name_children  #126 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #126 (line in Coconut source)
+            return _coconut_tail_call_of(Node)(label, list(children))  #127 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #128 (line in Coconut source)
+        if TYPE_CHECKING:  #128 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #128 (line in Coconut source)
+        _coconut_case_match_check_1 = True  #128 (line in Coconut source)
+        if _coconut_case_match_check_1 and not ((defines)(layer, "__embed__")):  #128 (line in Coconut source)
+            _coconut_case_match_check_1 = False  #128 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #128 (line in Coconut source)
+            if TYPE_CHECKING:  #128 (line in Coconut source)
+                assert (defines)(layer, "__embed__")  #128 (line in Coconut source)
+            return _coconut_tail_call_of(method(layer, "__embed__"))()  #129 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #117 (line in Coconut source)
-        _coconut_match_set_name_n = _coconut_sentinel  #117 (line in Coconut source)
         if TYPE_CHECKING:  #117 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #117 (line in Coconut source)
-            n = _coconut_sentinel  #117 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, Just):  #117 (line in Coconut source)
-            _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  #117 (line in Coconut source)
-            if _coconut_match_temp_9 is not None:  #117 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_9[0]  #117 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #117 (line in Coconut source)
-        if _coconut_case_match_check_1:  #117 (line in Coconut source)
-            if _coconut_match_set_name_n is not _coconut_sentinel:  #117 (line in Coconut source)
-                n = _coconut_match_set_name_n  #117 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #117 (line in Coconut source)
-            return n + 1  #118 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #119 (line in Coconut source)
-        if TYPE_CHECKING:  #119 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #119 (line in Coconut source)
-        _coconut_case_match_check_1 = True  #119 (line in Coconut source)
-        if _coconut_case_match_check_1 and not (layer == nothing):  #119 (line in Coconut source)
-            _coconut_case_match_check_1 = False  #119 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #119 (line in Coconut source)
-            if TYPE_CHECKING:  #119 (line in Coconut source)
-                assert layer == nothing  #119 (line in Coconut source)
-            return 0  #120 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #121 (line in Coconut source)
-        _coconut_match_set_name_label = _coconut_sentinel  #121 (line in Coconut source)
-        _coconut_match_set_name_children = _coconut_sentinel  #121 (line in Coconut source)
-        if TYPE_CHECKING:  #121 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #121 (line in Coconut source)
-            label = _coconut_sentinel  #121 (line in Coconut source)
-            children = _coconut_sentinel  #121 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, NodeF):  #121 (line in Coconut source)
-            _coconut_match_temp_10 = _coconut_match_data_fields(_coconut_case_match_to_1, NodeF, 'NodeF', 2)  #121 (line in Coconut source)
-            if _coconut_match_temp_10 is not None:  #121 (line in Coconut source)
-                _coconut_match_set_name_label = _coconut_match_temp_10[0]  #121 (line in Coconut source)
-                _coconut_match_set_name_children = _coconut_match_temp_10[1]  #121 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #121 (line in Coconut source)
-        if _coconut_case_match_check_1:  #121 (line in Coconut source)
-            if _coconut_match_set_name_label is not _coconut_sentinel:  #121 (line in Coconut source)
-                label = _coconut_match_set_name_label  #121 (line in Coconut source)
-            if _coconut_match_set_name_children is not _coconut_sentinel:  #121 (line in Coconut source)
-                children = _coconut_match_set_name_children  #121 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #121 (line in Coconut source)
-            return _coconut_tail_call_of(Node)(label, list(children))  #122 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #123 (line in Coconut source)
-        if TYPE_CHECKING:  #123 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #123 (line in Coconut source)
-        _coconut_case_match_check_1 = True  #123 (line in Coconut source)
-        if _coconut_case_match_check_1 and not ((defines)(layer, "__embed__")):  #123 (line in Coconut source)
-            _coconut_case_match_check_1 = False  #123 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #123 (line in Coconut source)
-            if TYPE_CHECKING:  #123 (line in Coconut source)
-                assert (defines)(layer, "__embed__")  #123 (line in Coconut source)
-            return _coconut_tail_call_of(method(layer, "__embed__"))()  #124 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #112 (line in Coconut source)
-        if TYPE_CHECKING:  #112 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #112 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Nil) or _coconut.isinstance(_coconut_case_match_to_1, Cons) or _coconut.isinstance(_coconut_case_match_to_1, Just) or _coconut.isinstance(_coconut_case_match_to_1, NodeF):  #112 (line in Coconut source)
-                _coconut.match_already_handled()  #112 (line in Coconut source)
-            else:  #112 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_1)  #112 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_1)  #112 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Nil) or _coconut.isinstance(_coconut_case_match_to_1, Cons) or _coconut.isinstance(_coconut_case_match_to_1, Just) or _coconut.isinstance(_coconut_case_match_to_1, NodeF):  #117 (line in Coconut source)
+                _coconut.match_already_handled()  #117 (line in Coconut source)
+            else:  #117 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_1)  #117 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_1)  #117 (line in Coconut source)
 
-    return Fix(layer)  #125 (line in Coconut source)
+    return Fix(layer)  #130 (line in Coconut source)
 
 
 # The engine: unroll into a table, then fold it from the leaves up.
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(embed)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(embed)  #110 (line in Coconut source)
 
 
-class _Hole(_coconut.typing.NamedTuple("_Hole", [("index", 'int')])):  #131 (line in Coconut source)
-    __slots__ = ()  #131 (line in Coconut source)
-    _coconut_is_data = True  #131 (line in Coconut source)
-    __match_args__ = ('index',)  #131 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #131 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #131 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #131 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #131 (line in Coconut source)
-    def __eq__(self, other):  #131 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #131 (line in Coconut source)
-    def __hash__(self):  #131 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #131 (line in Coconut source)
-    if not TYPE_CHECKING:  #131 (line in Coconut source)
-        index: int  #131 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #131 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #131 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #131 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #131 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #131 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (index,) = _coconut.data_field_getters(1)  #131 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #131 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('index',))  #131 (line in Coconut source)
+class _Hole(_coconut.typing.NamedTuple("_Hole", [("index", 'int')])):  #136 (line in Coconut source)
+    __slots__ = ()  #136 (line in Coconut source)
+    _coconut_is_data = True  #136 (line in Coconut source)
+    __match_args__ = ('index',)  #136 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #136 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #136 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #136 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #136 (line in Coconut source)
+    def __eq__(self, other):  #136 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #136 (line in Coconut source)
+    def __hash__(self):  #136 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #136 (line in Coconut source)
+    if not TYPE_CHECKING:  #136 (line in Coconut source)
+        index: int  #136 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #136 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #136 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #136 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #136 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #136 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (index,) = _coconut.data_field_getters(1)  #136 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #136 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('index',))  #136 (line in Coconut source)
 
 
-class _Done(_coconut.collections.namedtuple("_Done", ('value',))):  #134 (line in Coconut source)
-    __slots__ = ()  #134 (line in Coconut source)
-    _coconut_is_data = True  #134 (line in Coconut source)
-    __match_args__ = ('value',)  #134 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #134 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #134 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #134 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #134 (line in Coconut source)
-    def __eq__(self, other):  #134 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #134 (line in Coconut source)
-    def __hash__(self):  #134 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #134 (line in Coconut source)
-    if not TYPE_CHECKING:  #134 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #134 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #134 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #134 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #134 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #134 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #134 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #134 (line in Coconut source)
+class _Done(_coconut.collections.namedtuple("_Done", ('value',))):  #139 (line in Coconut source)
+    __slots__ = ()  #139 (line in Coconut source)
+    _coconut_is_data = True  #139 (line in Coconut source)
+    __match_args__ = ('value',)  #139 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #139 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #139 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #139 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #139 (line in Coconut source)
+    def __eq__(self, other):  #139 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #139 (line in Coconut source)
+    def __hash__(self):  #139 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #139 (line in Coconut source)
+    if not TYPE_CHECKING:  #139 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #139 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #139 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #139 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #139 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #139 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #139 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #139 (line in Coconut source)
+
+    def __fmap__(self, func: T.Any) -> _Done:  #140 (line in Coconut source)
+        return self  #140 (line in Coconut source)
 
 
 
-def _unroll(coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any, expand: _coconut.typing.Callable[[T.Any], bool]=const(True)) -> (_coconut.typing.Tuple[T.List[T.Any], T.List[T.Any]]):  #137 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #140 (line in Coconut source)
+
+def _unroll(coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any, expand: _coconut.typing.Callable[[T.Any], bool]=const(True)) -> (_coconut.typing.Tuple[T.List[T.Any], T.List[T.Any]]):  #143 (line in Coconut source)
     """
     Unroll seed with coalg into (seeds, layers), where layers[i] is
     coalg(seeds[i]) with each child replaced by the _Hole of its index (or
     left alone if expand(child) is False); children always come after
     their parents.
-    """  #145 (line in Coconut source)
-    seeds: T.List[T.Any] = [seed,]  #146 (line in Coconut source)
+    """  #151 (line in Coconut source)
+    seeds: T.List[T.Any] = [seed,]  #152 (line in Coconut source)
 
-    def hole(child: T.Any) -> T.Any:  #148 (line in Coconut source)
-        if not expand(child):  #149 (line in Coconut source)
-            return child  #150 (line in Coconut source)
-        seeds.append(child)  # NOQA (building the table)  #151 (line in Coconut source)
-        return _Hole(len(seeds) - 1)  #152 (line in Coconut source)
+    def hole(child: T.Any) -> T.Any:  #154 (line in Coconut source)
+        if not expand(child):  #155 (line in Coconut source)
+            return child  #156 (line in Coconut source)
+        seeds.append(child)  # NOQA (building the table)  #157 (line in Coconut source)
+        return _Hole(len(seeds) - 1)  #158 (line in Coconut source)
 
 # seeds grows as this runs, so it visits every seed
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(hole, None, {"T": lambda: T})  #148 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(hole, None, {"T": lambda: T})  #154 (line in Coconut source)
 
 
-    layers = [fmap(hole, coalg(s)) for s in seeds]  #155 (line in Coconut source)
-    return (seeds, layers)  #156 (line in Coconut source)
+    layers = [fmap(hole, coalg(s)) for s in seeds]  #161 (line in Coconut source)
+    return (seeds, layers)  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unroll)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unroll)  #143 (line in Coconut source)
 
 
-@_coconut_tco  #159 (line in Coconut source)
-def _fill(value: _coconut.typing.Callable[[int], T.Any], layer: T.Any) -> T.Any:  #159 (line in Coconut source)
-    """Replace each _Hole child of layer with value(index), and unwrap finished (_Done) children."""  #160 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(lambda child: value(child.index) if (isinstance)(child, _Hole) else child.value if (isinstance)(child, _Done) else child, layer)  #161 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def _fill(value: _coconut.typing.Callable[[int], T.Any], layer: T.Any) -> T.Any:  #165 (line in Coconut source)
+    """Replace each _Hole child of layer with value(index), and unwrap finished (_Done) children."""  #166 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda child: value(child.index) if (isinstance)(child, _Hole) else child.value if (isinstance)(child, _Done) else child, layer)  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fill)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fill)  #165 (line in Coconut source)
 
 
-def _fold_table(layers: T.List[T.Any], combine: _coconut.typing.Callable[[int, T.Any, _coconut.typing.Callable[[int], T.Any]], T.Any]) -> T.Any:  #169 (line in Coconut source)
-    results: T.List[T.Any] = [None,] * len(layers)  #170 (line in Coconut source)
+def _fold_table(layers: T.List[T.Any], combine: _coconut.typing.Callable[[int, T.Any, _coconut.typing.Callable[[int], T.Any]], T.Any]) -> T.Any:  #175 (line in Coconut source)
+    results: T.List[T.Any] = [None,] * len(layers)  #176 (line in Coconut source)
 
-    def fill(i: int) -> None:  #172 (line in Coconut source)
-        results[i] = combine(i, layers[i], results.__getitem__)  # NOQA (filling in the table)  #173 (line in Coconut source)
+    def fill(i: int) -> None:  #178 (line in Coconut source)
+        results[i] = combine(i, layers[i], results.__getitem__)  # NOQA (filling in the table)  #179 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(fill, None, {"int": lambda: int})  #172 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(fill, None, {"int": lambda: int})  #178 (line in Coconut source)
 
 
-    ((consume)((map)(fill, reversed(range(len(layers))))))  #175 (line in Coconut source)
-    return results[0]  #180 (line in Coconut source)
+    ((consume)((map)(fill, reversed(range(len(layers))))))  #181 (line in Coconut source)
+    return results[0]  #186 (line in Coconut source)
 
 
 # Folds:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fold_table)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fold_table)  #175 (line in Coconut source)
 
 
-@_coconut_tco  #186 (line in Coconut source)
-def hylo(alg: _coconut.typing.Callable[[T.Any], T.Any], coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #186 (line in Coconut source)
+@_coconut_tco  #192 (line in Coconut source)
+def hylo(alg: _coconut.typing.Callable[[T.Any], T.Any], coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #192 (line in Coconut source)
     """
     hylo :: Functor f => (f b -> b) -> (a -> f a) -> a -> b
     -- unfolds seed with coalg and folds the result with alg, without
     --  building the intermediate structure
-    """  #191 (line in Coconut source)
-    return _coconut_tail_call_of(_fold_table)(_unroll(coalg, seed)[1], lambda i, layer, result: alg(_fill(result, layer)))  #192 (line in Coconut source)
+    """  #197 (line in Coconut source)
+    return _coconut_tail_call_of(_fold_table)(_unroll(coalg, seed)[1], lambda i, layer, result: alg(_fill(result, layer)))  #198 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hylo)  #186 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hylo)  #192 (line in Coconut source)
 
 
-@_coconut_tco  #195 (line in Coconut source)
-def cata(alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #195 (line in Coconut source)
+@_coconut_tco  #201 (line in Coconut source)
+def cata(alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #201 (line in Coconut source)
     """
     cata :: Recursive t => (Base t a -> a) -> t -> a
     -- folds t bottom-up: alg gets each layer with its children already folded
-    """  #199 (line in Coconut source)
-    if _is_sequence(t):  #200 (line in Coconut source)
-        return reduce(lambda acc, x: alg(Cons(x, acc)), reversed(t), alg(Nil()))  #200 (line in Coconut source)
-    return _coconut_tail_call_of(hylo)(alg, project, t)  #200 (line in Coconut source)
+    """  #205 (line in Coconut source)
+    if _is_sequence(t):  #206 (line in Coconut source)
+        return reduce(lambda acc, x: alg(Cons(x, acc)), reversed(t), alg(Nil()))  #206 (line in Coconut source)
+    return _coconut_tail_call_of(hylo)(alg, project, t)  #206 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cata)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cata)  #201 (line in Coconut source)
 
 
-fold = cata  #207 (line in Coconut source)
+fold = cata  #213 (line in Coconut source)
 
 
-def para(alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #210 (line in Coconut source)
+def para(alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #216 (line in Coconut source)
     """
     para :: Recursive t => (Base t (t, a) -> a) -> t -> a
     -- like cata, but alg also sees each original child: its children are
     --  (subtree, folded result) pairs
-    """  #215 (line in Coconut source)
-    _coconut_where_seeds_0, _coconut_where_layers_0 = _unroll(project, t)  #217 (line in Coconut source)
+    """  #221 (line in Coconut source)
+    _coconut_where_seeds_0, _coconut_where_layers_0 = _unroll(project, t)  #223 (line in Coconut source)
 
 
-    return _fold_table(_coconut_where_layers_0, lambda i, layer, result: alg(_fill(lambda j: (_coconut_where_seeds_0[j], result(j)), layer)))  #216 (line in Coconut source)
+    return _fold_table(_coconut_where_layers_0, lambda i, layer, result: alg(_fill(lambda j: (_coconut_where_seeds_0[j], result(j)), layer)))  #222 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(para)  #210 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(para)  #216 (line in Coconut source)
 
 
-class Cofree(_coconut.collections.namedtuple("Cofree", ('head', 'tail'))):  #220 (line in Coconut source)
-    """
-    data Cofree f a = a :< f (Cofree f a)
-    -- a folded result, with the results for every layer below it
-    """  #224 (line in Coconut source)
-
-
-    __slots__ = ()  #220 (line in Coconut source)
-    _coconut_is_data = True  #220 (line in Coconut source)
-    __match_args__ = ('head', 'tail')  #220 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #220 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #220 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #220 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #220 (line in Coconut source)
-    def __eq__(self, other):  #220 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #220 (line in Coconut source)
-    def __hash__(self):  #220 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #220 (line in Coconut source)
-    if not TYPE_CHECKING:  #220 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #220 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #220 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #220 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #220 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #220 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (head, tail,) = _coconut.data_field_getters(2)  #220 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #220 (line in Coconut source)
-
-def histo(alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #227 (line in Coconut source)
+def histo(alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #226 (line in Coconut source)
     """
     histo :: Recursive t => (Base t (Cofree (Base t) a) -> a) -> t -> a
     -- like cata, but alg sees the whole history of results below each
     --  layer, as Cofree values (head is a child's result, tail its layer)
-    """  #232 (line in Coconut source)
-    return _fold_table(_unroll(project, t)[1], lambda i, layer, result: _histo_step(alg, _fill(result, layer))).head  #233 (line in Coconut source)
+    """  #231 (line in Coconut source)
+    return _fold_table(_unroll(project, t)[1], lambda i, layer, result: _histo_step(alg, _fill(result, layer))).head  #232 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(histo)  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(histo)  #226 (line in Coconut source)
 
 
-def _histo_step(alg: _coconut.typing.Callable[[T.Any], T.Any], filled: T.Any) -> Cofree:  #236 (line in Coconut source)
-    return Cofree(alg(filled), filled)  #237 (line in Coconut source)
+@_coconut_tco  #235 (line in Coconut source)
+def _histo_step(alg: _coconut.typing.Callable[[T.Any], T.Any], filled: T.Any) -> Cofree:  #235 (line in Coconut source)
+    return _coconut_tail_call_of(Cofree)(alg(filled), filled)  #236 (line in Coconut source)
 
 
 # Unfolds:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_histo_step)  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_histo_step)  #235 (line in Coconut source)
 
 
-def ana(coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #243 (line in Coconut source)
+def ana(coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #242 (line in Coconut source)
     """
     ana :: Corecursive t => (a -> Base t a) -> a -> t
     -- unfolds seed top-down, building the structure with embed (ListF
     --  layers build a list, Maybe layers an int, other layers Fix values)
-    """  #248 (line in Coconut source)
-    _coconut_where_layers_1 = _unroll(coalg, seed)[1]  #254 (line in Coconut source)
+    """  #247 (line in Coconut source)
+    _coconut_where_layers_1 = _unroll(coalg, seed)[1]  #253 (line in Coconut source)
 
 
-    return (_ana_list(_coconut_where_layers_1) if all(((isinstance)(layer, (Nil, Cons)) for layer in _coconut_where_layers_1)) else _fold_table(_coconut_where_layers_1, lambda i, layer, result: embed(_fill(result, layer))))  #249 (line in Coconut source)
+    return (_ana_list(_coconut_where_layers_1) if all(((isinstance)(layer, (Nil, Cons)) for layer in _coconut_where_layers_1)) else _fold_table(_coconut_where_layers_1, lambda i, layer, result: embed(_fill(result, layer))))  #248 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ana)  #243 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ana)  #242 (line in Coconut source)
 
 
-def _ana_list(layers: T.List[T.Any]) -> T.List[T.Any]:  #257 (line in Coconut source)
-    return [layer.head for layer in layers if (isinstance)(layer, Cons)]  #258 (line in Coconut source)
+def _ana_list(layers: T.List[T.Any]) -> T.List[T.Any]:  #256 (line in Coconut source)
+    return [layer.head for layer in layers if (isinstance)(layer, Cons)]  #257 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ana_list)  #257 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ana_list)  #256 (line in Coconut source)
 
 
-unfold_ = ana  #261 (line in Coconut source)
+unfold_ = ana  #260 (line in Coconut source)
 
 
-def apo(coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #264 (line in Coconut source)
+def apo(coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #263 (line in Coconut source)
     """
     apo :: Corecursive t => (a -> Base t (Either t a)) -> a -> t
     -- like ana, but coalg can end a branch early with Left(finished subtree)
     --  (and continue it with Right(seed))
-    """  #269 (line in Coconut source)
-    _coconut_where_layers_2 = _unroll(_coconut_base_compose(coalg, (_coconut_partial(fmap, _unwrap_apo), 0, False)), seed, lambda child: not ((isinstance)(child, _Done)))[1]  #271 (line in Coconut source)
+    """  #268 (line in Coconut source)
+    _coconut_where_layers_2 = _unroll(_coconut_base_compose(coalg, (_coconut_partial(fmap, _unwrap_apo), 0, False)), seed, lambda child: not ((isinstance)(child, _Done)))[1]  #270 (line in Coconut source)
 
 
-    return _fold_table(_coconut_where_layers_2, lambda i, layer, result: embed(_fill(result, layer)))  #270 (line in Coconut source)
+    return _fold_table(_coconut_where_layers_2, lambda i, layer, result: embed(_fill(result, layer)))  #269 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(apo)  #264 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(apo)  #263 (line in Coconut source)
 
 
-def _unwrap_apo(e: T.Any) -> T.Any:  #274 (line in Coconut source)
-    return e.x if (isinstance)(e, Right) else _Done(e.x)  #275 (line in Coconut source)
+def _unwrap_apo(e: T.Any) -> T.Any:  #273 (line in Coconut source)
+    return e.x if (isinstance)(e, Right) else _Done(e.x)  #274 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unwrap_apo)  #274 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unwrap_apo)  #273 (line in Coconut source)
 
 
-@_coconut_tco  #278 (line in Coconut source)
-def refix(t: T.Any) -> T.Any:  #278 (line in Coconut source)
+@_coconut_tco  #277 (line in Coconut source)
+def refix(t: T.Any) -> T.Any:  #277 (line in Coconut source)
     """
     refix :: (Recursive s, Corecursive t, Base s ~ Base t) => s -> t
     -- converts between fixed points of the same base functor, e.g. a list
     --  to a Fix of ListF layers
-    """  #283 (line in Coconut source)
-    return _coconut_tail_call_of(cata)(Fix, t)  #284 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    return _coconut_tail_call_of(cata)(Fix, t)  #283 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(refix)  #278 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(refix)  #277 (line in Coconut source)
 
 
-@_coconut_tco  #287 (line in Coconut source)
-def hoist(nat: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #287 (line in Coconut source)
+@_coconut_tco  #286 (line in Coconut source)
+def hoist(nat: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #286 (line in Coconut source)
     """
     hoist :: (Recursive s, Corecursive t) => (forall a. Base s a -> Base t a) -> s -> t
     -- applies nat to every layer
-    """  #291 (line in Coconut source)
-    return _coconut_tail_call_of(cata)(_coconut_base_compose(nat, (embed, 0, False)), t)  #292 (line in Coconut source)
+    """  #290 (line in Coconut source)
+    return _coconut_tail_call_of(cata)(_coconut_base_compose(nat, (embed, 0, False)), t)  #291 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoist)  #287 (line in Coconut source)
+# More schemes:
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoist)  #286 (line in Coconut source)
 
 
-__all__ = ["Fix", "unFix", "ListF", "Nil", "Cons", "NodeF", "TreeF", "project", "embed", "hylo", "cata", "fold", "para", "Cofree", "histo", "ana", "unfold_", "apo", "refix", "hoist"]  #295 (line in Coconut source)
+refold = hylo  #296 (line in Coconut source)
+
+
+def zygo(helper: _coconut.typing.Callable[[T.Any], T.Any], alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #299 (line in Coconut source)
+    """
+    zygo :: Recursive t => (Base t b -> b) -> (Base t (b, a) -> a) -> t -> a
+    -- folds with alg, which also sees the results of a second fold: its
+    --  children are (helper's result, alg's result) pairs
+    """  #304 (line in Coconut source)
+    return hylo(lambda layer: (helper(fmap(_coconut.operator.itemgetter((0)), layer)), alg(layer)), project, t)[1]  #305 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zygo)  #299 (line in Coconut source)
+
+
+@_coconut_tco  #308 (line in Coconut source)
+def _futu_layer(coalg: _coconut.typing.Callable[[T.Any], T.Any], program: T.Any) -> T.Any:  #308 (line in Coconut source)
+    """A coalgebra for programs of layers, which unfolds their results with coalg."""  #309 (line in Coconut source)
+    return _coconut_tail_call_of((either))(ident, coalg, resume(program))  #310 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_futu_layer)  #308 (line in Coconut source)
+
+
+@_coconut_tco  #313 (line in Coconut source)
+def futu(coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #313 (line in Coconut source)
+    """
+    futu :: Corecursive t => (a -> Base t (Free (Base t) a)) -> a -> t
+    -- like ana, but coalg can give any number of layers at once: its
+    --  children are programs from Control.Monad.Free (Pure(seed), or
+    --  Free(layer) or liftF(layer) for a layer)
+    """  #319 (line in Coconut source)
+    return _coconut_tail_call_of(ana)(_coconut_partial(_futu_layer, coalg), Pure(seed))  #320 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(futu)  #313 (line in Coconut source)
+
+
+def chrono(alg: _coconut.typing.Callable[[T.Any], T.Any], coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #323 (line in Coconut source)
+    """
+    chrono :: Functor f => (f (Cofree f b) -> b) -> (a -> f (Free f a)) -> a -> b
+    -- unfolds seed like futu, and folds the result like histo
+    """  #327 (line in Coconut source)
+    return hylo(_coconut_partial(_histo_step, alg), _coconut_partial(_futu_layer, coalg), Pure(seed)).head  #328 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(chrono)  #323 (line in Coconut source)
+
+
+@_coconut_tco  #331 (line in Coconut source)
+def elgot(alg: _coconut.typing.Callable[[T.Any], T.Any], coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #331 (line in Coconut source)
+    """
+    elgot :: Functor f => (f a -> a) -> (b -> Either a (f b)) -> b -> a
+    -- like hylo, but coalg can end a branch early with Left(its result)
+    """  #335 (line in Coconut source)
+    return _coconut_tail_call_of(_fold_table)(_unroll(_coconut_base_compose(coalg, (_coconut_partial(either, _Done, ident), 0, False)), seed)[1], lambda i, layer, result: layer.value if (isinstance)(layer, _Done) else alg(_fill(result, layer)))  #336 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(elgot)  #331 (line in Coconut source)
+
+
+def coelgot(alg: _coconut.typing.Callable[[T.Any], T.Any], coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #342 (line in Coconut source)
+    """
+    coelgot :: Functor f => ((a, f b) -> b) -> (a -> f a) -> a -> b
+    -- like hylo, but alg also sees the seed that each layer came from
+    """  #346 (line in Coconut source)
+    _coconut_where_seeds_1, _coconut_where_layers_3 = _unroll(coalg, seed)  #348 (line in Coconut source)
+
+
+    return _fold_table(_coconut_where_layers_3, lambda i, layer, result: alg((_coconut_where_seeds_1[i], _fill(result, layer))))  #347 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(coelgot)  #342 (line in Coconut source)
+
+
+@_coconut_tco  #347 (line in Coconut source)
+def prepro(nat: _coconut.typing.Callable[[T.Any], T.Any], alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #351 (line in Coconut source)
+    """
+    prepro :: (Recursive t, Corecursive t) => (forall b. Base t b -> Base t b) -> (Base t a -> a) -> t -> a
+    -- like cata, but applies nat to the layers below each layer first (so
+    --  n times to a layer at depth n)
+    """  #356 (line in Coconut source)
+    return _coconut_tail_call_of(hylo)(alg, _coconut_base_compose(project, (_coconut_partial(fmap, _coconut_partial(hoist, nat)), 0, False)), t)  #357 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prepro)  #351 (line in Coconut source)
+
+
+@_coconut_tco  #360 (line in Coconut source)
+def postpro(nat: _coconut.typing.Callable[[T.Any], T.Any], coalg: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #360 (line in Coconut source)
+    """
+    postpro :: (Corecursive t, Recursive t) => (forall b. Base t b -> Base t b) -> (a -> Base t a) -> a -> t
+    -- like ana, but applies nat to everything below each layer that's made
+    """  #364 (line in Coconut source)
+    return _coconut_tail_call_of(hylo)(_coconut_base_compose(_coconut_partial(fmap, _coconut_partial(hoist, nat)), (embed, 0, False)), coalg, seed)  #365 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(postpro)  #360 (line in Coconut source)
+
+
+@_coconut_tco  #368 (line in Coconut source)
+def transverse(func: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #368 (line in Coconut source)
+    """
+    transverse :: (Recursive s, Corecursive t, Functor f) => (forall a. Base s (f a) -> f (Base t a)) -> s -> f t
+    -- an effectful hoist
+    """  #372 (line in Coconut source)
+    return _coconut_tail_call_of(cata)(_coconut_base_compose(func, (_coconut_partial(fmap, embed), 0, False)), t)  #373 (line in Coconut source)
+
+
+# Mendler-style folds, whose algebras get the recursive calls to make (so
+#  they recurse as deep as the structure, unlike the other schemes):
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transverse)  #368 (line in Coconut source)
+
+
+@_coconut_tco  #380 (line in Coconut source)
+def mcata(alg: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], T.Any], T.Any], t: T.Any) -> T.Any:  #380 (line in Coconut source)
+    """
+    mcata :: (forall y. (y -> c) -> f y -> c) -> Fix f -> c
+    -- alg gets a function that folds a child, and the layer
+    """  #384 (line in Coconut source)
+    return _coconut_tail_call_of(alg)(_coconut_partial(mcata, alg), project(t))  #385 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mcata)  #380 (line in Coconut source)
+
+
+@_coconut_tco  #388 (line in Coconut source)
+def mpara(alg: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Callable[[T.Any], T.Any], T.Any], T.Any], t: T.Any) -> T.Any:  #388 (line in Coconut source)
+    """
+    mpara :: (forall y. (y -> c) -> (y -> Fix f) -> f y -> c) -> Fix f -> c
+    """  #391 (line in Coconut source)
+    return _coconut_tail_call_of(alg)(_coconut_partial(mpara, alg), ident, project(t))  #392 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mpara)  #388 (line in Coconut source)
+
+
+@_coconut_tco  #395 (line in Coconut source)
+def mhisto(alg: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Callable[[T.Any], T.Any], T.Any], T.Any], t: T.Any) -> T.Any:  #395 (line in Coconut source)
+    """
+    mhisto :: (forall y. (y -> c) -> (y -> f y) -> f y -> c) -> Fix f -> c
+    """  #398 (line in Coconut source)
+    return _coconut_tail_call_of(alg)(_coconut_partial(mhisto, alg), project, project(t))  #399 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mhisto)  #395 (line in Coconut source)
+
+
+@_coconut_tco  #402 (line in Coconut source)
+def mzygo(helper: _coconut.typing.Callable[[T.Any], T.Any], alg: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Callable[[T.Any], T.Any], T.Any], T.Any], t: T.Any) -> T.Any:  #402 (line in Coconut source)
+    """
+    mzygo :: (forall y. f b -> b) -> (forall y. (y -> c) -> (y -> b) -> f y -> c) -> Fix f -> c
+    """  #405 (line in Coconut source)
+    return _coconut_tail_call_of(alg)(_coconut_partial(mzygo, helper, alg), _coconut_partial(cata, helper), project(t))  #406 (line in Coconut source)
+
+
+# Generalized folds, which any comonad gives one of:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mzygo)  #402 (line in Coconut source)
+
+
+@_coconut_tco  #412 (line in Coconut source)
+def gcata(dist: _coconut.typing.Callable[[T.Any], T.Any], alg: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #412 (line in Coconut source)
+    """
+    gcata :: (Recursive t, Comonad w) => (forall b. Base t (w b) -> w (Base t b)) -> (Base t (w a) -> a) -> t -> a
+    -- cata with a comonad (from its distributive law, dist) around each
+    --  child: distCata, distPara, distZygo(helper), and distHisto give
+    --  cata, para, zygo, and histo
+    """  #418 (line in Coconut source)
+    return _coconut_tail_call_of((alg))(extract(cata(_coconut_base_compose(_coconut_lambda_partial(fmap, lambda w: duplicate(fmap(alg, w))), (dist, 0, False)), t)))  #419 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gcata)  #412 (line in Coconut source)
+
+
+@_coconut_tco  #422 (line in Coconut source)
+def distCata(layer: T.Any) -> Identity[T.Any]:  #422 (line in Coconut source)
+    """
+    distCata :: Functor f => f (Identity a) -> Identity (f a)
+    """  #425 (line in Coconut source)
+    return _coconut_tail_call_of(Identity)(fmap(extract, layer))  #426 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(distCata)  #422 (line in Coconut source)
+
+
+@_coconut_tco  #429 (line in Coconut source)
+def distZygo(helper: _coconut.typing.Callable[[T.Any], T.Any], layer: T.Any) -> Env[T.Any, T.Any]:  #429 (line in Coconut source)
+    """
+    distZygo :: Functor f => (f b -> b) -> f (Env b a) -> Env b (f a)
+    """  #432 (line in Coconut source)
+    return _coconut_tail_call_of(Env)(helper(fmap(((lambda _coconut_obj: _coconut_obj.environment) if TYPE_CHECKING else _coconut.operator.attrgetter("environment")), layer)), fmap(extract, layer))  #433 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(distZygo)  #429 (line in Coconut source)
+
+
+@_coconut_tco  #436 (line in Coconut source)
+def distPara(layer: T.Any) -> Env[T.Any, T.Any]:  #436 (line in Coconut source)
+    """
+    distPara :: Corecursive t => Base t (Env t a) -> Env t (Base t a)
+    """  #439 (line in Coconut source)
+    return _coconut_tail_call_of(distZygo)(embed, layer)  #440 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(distPara)  #436 (line in Coconut source)
+
+
+@_coconut_tco  #443 (line in Coconut source)
+def distHisto(layer: T.Any) -> Cofree[T.Any]:  #443 (line in Coconut source)
+    """
+    distHisto :: Functor f => f (Cofree f a) -> Cofree f (f a)
+    """  #446 (line in Coconut source)
+    return _coconut_tail_call_of(_unfold_cofree)(lambda ws: (fmap(extract, ws), fmap(((lambda _coconut_obj: _coconut_obj.tail) if TYPE_CHECKING else _coconut.operator.attrgetter("tail")), ws)), layer)  #447 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(distHisto)  #443 (line in Coconut source)
+
+
+__all__ = ["Fix", "unFix", "ListF", "Nil", "Cons", "NodeF", "TreeF", "project", "embed", "hylo", "cata", "fold", "para", "Cofree", "histo", "ana", "unfold_", "apo", "refix", "hoist", "refold", "zygo", "futu", "chrono", "mcata", "mpara", "mhisto", "mzygo", "elgot", "coelgot", "prepro", "postpro", "transverse", "gcata", "distCata", "distPara", "distZygo", "distHisto"]  #450 (line in Coconut source)

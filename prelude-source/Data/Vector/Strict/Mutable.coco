@@ -1,0 +1,10 @@
+"""
+Data.Vector.Strict.Mutable (the vector package): the same as
+Data.Vector.Mutable.
+"""
+
+import prelude.Data.Vector.Mutable as _MV
+from prelude.Data.Vector.Mutable import *  # NOQA (re-exported)
+
+
+__all__ = [*_MV.__all__]

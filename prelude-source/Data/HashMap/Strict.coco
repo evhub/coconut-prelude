@@ -7,7 +7,7 @@ adding the few functions Data.Map lacks.
 
 import typing as T
 
-from prelude.base.types import maybe
+from prelude.base.types import Maybe, Just, nothing, maybe
 from prelude.Data.Map import (  # NOQA (re-exported)
     Map,
     empty,
@@ -52,6 +52,7 @@ from prelude.Data.Map import (  # NOQA (re-exported)
     fromListWith,
     fromListWithKey,
     keysSet,
+    disjoint,
 )
 
 HashMap = Map
@@ -96,6 +97,24 @@ def intersectionWithKey(
     intersectionWithKey :: (Eq k, Hashable k) => (k -> v1 -> v2 -> v3) -> HashMap k v1 -> HashMap k v2 -> HashMap k v3
     """
     fd{k: func(k, v, m2[k]) for k, v in m1.items() if k in m2}
+
+
+def differenceWithKey(
+    func: (T.Any, T.Any, T.Any) -> Maybe[T.Any], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]
+) -> T.Mapping[T.Any, T.Any] =
+    """
+    differenceWithKey :: Eq k => (k -> v -> w -> Maybe v) -> HashMap k v -> HashMap k w -> HashMap k v
+    -- m1, with func deciding what happens to the keys that m2 has too
+    """
+    mapMaybeWithKey((k, x) => func(k, x, m2[k]) if k in m2 else Just(x), m1)
+
+
+def lookupKey(k: T.Any, m: T.Mapping[T.Any, T.Any]) -> Maybe[T.Any] =
+    """
+    lookupKey :: Hashable k => k -> HashMap k v -> Maybe k
+    -- m's own copy of a key that's equal to k
+    """
+    next((Just(key) for key in m if key == k), nothing) if k in m else nothing
 
 
 __all__ = [
@@ -151,4 +170,7 @@ __all__ = [
     "fromListWith",
     "fromListWithKey",
     "keysSet",
+    "lookupKey",
+    "differenceWithKey",
+    "disjoint",
 ]

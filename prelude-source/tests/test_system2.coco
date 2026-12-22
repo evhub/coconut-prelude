@@ -1,6 +1,7 @@
 """Tests for the later additions to System.FilePath, System.Directory, and System.Process."""
 
 import os
+import signal
 import sys
 import typing as T
 from datetime import datetime, timezone
@@ -201,6 +202,8 @@ def test_process_groups_and_quoting() -> None:
     assert unIO(readCreateProcess(show_group, "")) == "False False\n"
     assert unIO(readCreateProcess(show_group._replace(create_group=True), "")) == "True False\n"
     assert unIO(readCreateProcess(show_group._replace(new_session=True), "")) == "True True\n"
+    # (a shell's background jobs ignore SIGINT, and what they start inherits that)
+    signal.signal(signal.SIGINT, signal.default_int_handler)
     _, _, _, ph = unIO(createProcess_("test", proc("sleep", ["30"])._replace(create_group=True)))
     unIO(interruptProcessGroupOf(ph))
     assert unIO(waitForProcess(ph)) == ExitFailure(-2)

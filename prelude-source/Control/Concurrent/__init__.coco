@@ -56,6 +56,12 @@ class ThreadId:
 
     def __hash__(self) -> int = hash(self.thread)
 
+    # (by identity, since the numbers of threads that have ended are reused)
+    def __lt__(self, other: ThreadId) -> bool = id(self.thread) < id(other.thread)
+    def __le__(self, other: ThreadId) -> bool = id(self.thread) <= id(other.thread)
+    def __gt__(self, other: ThreadId) -> bool = id(self.thread) > id(other.thread)
+    def __ge__(self, other: ThreadId) -> bool = id(self.thread) >= id(other.thread)
+
     def __repr__(self) -> str = "ThreadId " + str(self.thread.ident)
 
 

@@ -21,7 +21,8 @@ program only, e.g.
 
 import typing as T
 
-from prelude.base.types import Either, Left, Right, either
+from prelude.base.types import Either, Left, Right, Just, nothing, either
+from prelude.base.foldable import traverse
 from prelude.base.classes import \fmap, Monadic, pure, bind, asTypeOf
 
 
@@ -158,6 +159,37 @@ def hoistFree(nat: T.Any -> T.Any, m: T.Any) -> FreeMonad[T.Any] =
     resume(m) |> either$(fx => Free(fmap(hoistFree$(nat), nat(fx))), Pure)
 
 
+def iterA(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    iterA :: (Applicative p, Functor f) => (f (p a) -> p a) -> Free f a -> p a
+    -- iterM, which only needs an Applicative
+    """
+    iterM(alg, m)
+
+
+def cutoff(n: int, m: T.Any) -> FreeMonad[T.Any] =
+    """
+    cutoff :: Functor f => Integer -> Free f a -> Free f (Maybe a)
+    -- m's result, or Nothing if it needs more than n instructions
+    """
+    Pure(nothing) if n <= 0 else resume(m) |> either$(fx => Free(fmap(cutoff$(n - 1), fx)), Pure .. Just)
+
+
+def unfoldM(func: T.Any -> T.Any, seed: T.Any) -> T.Any =
+    """
+    unfoldM :: (Traversable f, Monad m) => (b -> m (Either a (f b))) -> b -> m (Free f a)
+    """
+    func(seed) `bind` either$(Pure ..> pure, fb => fmap(Free, traverse(unfoldM$(func), fb)))
+
+
+def toFreeT(m: T.Any) -> T.Any =
+    """
+    toFreeT :: (Functor f, Monad m) => Free f a -> FreeT f m a
+    """
+    from prelude.Control.Monad.Trans.Free import toFreeT
+    toFreeT(m)
+
+
 __all__ = [
     "FreeMonad",
     "Free",
@@ -172,4 +204,8 @@ __all__ = [
     "iter",
     "retract",
     "hoistFree",
+    "iterA",
+    "cutoff",
+    "unfoldM",
+    "toFreeT",
 ]

@@ -1,0 +1,371 @@
+"""Tests for the rest of the free, comonad, recursion-schemes, logict, and async packages."""
+
+import typing as T
+
+from prelude import Just, nothing, Left, Right, IO, pure, bind, seqM, traverse, toList
+from prelude.base.foldable import toList_
+from prelude import operator <*>, operator <$>, operator <|>
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+from prelude.base.classes import \lift
+import prelude.Control.Monad.Free as F
+import prelude.Control.Monad.Trans.Free as FT
+import prelude.Control.Monad.Trans.Iter as I
+import prelude.Data.Functor.Foldable as R
+from prelude.Control.Applicative.Free import Ap, liftAp, runAp, runAp_, hoistAp, retractAp, iterAp, effects
+from prelude.Control.Comonad import (
+    extract,
+    extend,
+    liftW2,
+    wfix,
+    Cokleisli,
+    operator =>>,
+    operator <@>,
+    operator @>,
+)
+from prelude.Control.Comonad.Cofree import (
+    Cofree,
+    coiter,
+    unwrap,
+    \unfold as cofree_unfold,
+    hoistCofree,
+    leaves,
+    shoots,
+    unfoldM,
+)
+from prelude.Control.Comonad.Env import Env, EnvT, ask, asks, local
+from prelude.Control.Comonad.Store import store, StoreT, pos, peek, peeks, seek, experiment
+from prelude.Control.Comonad.Traced import Traced, TracedT, trace
+from prelude.Control.Comonad.Trans.Class import lower, cohoist
+from prelude.Control.Monad.Logic import (
+    choose,
+    observeT,
+    observeAll,
+    observeAllT,
+    observeManyT,
+    runLogicT,
+    runLogic,
+    hoistLogicT,
+    ifte,
+    once,
+    lnot,
+)
+from prelude.Control.Monad.State import get, modify, runState
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Data.IORef import newIORef, readIORef, modifyIORef
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Tree import Node
+
+
+# Free applicatives:
+
+
+def test_free_applicative() -> None:
+    m = Ap.__pure__(x => y => (x, y)) <*> liftAp([1, 2]) <*> ((.*10) <$> liftAp([3]))
+    assert runAp_(fx => [len(fx)], m) == [2, 1]
+    assert effects(m) == [[1, 2], [3]]
+    assert retractAp(m) == [(1, 30), (2, 30)]
+    assert runAp(ident, hoistAp(xs => xs[:1], m)) == [(1, 30)]
+    assert runAp(xs => Just(xs[0]), m) == Just((1, 30))
+    assert iterAp(sum, (.*2) <$> liftAp([1, 2, 3])) == 12
+
+
+def test_free_applicative_is_stack_safe() -> None:
+    m = traverse(x => liftAp(x), list(range(3000)))
+    assert runAp(Just, m) == Just(list(range(3000)))
+
+
+# Free monads:
+
+
+data Say(msg: str, rest: T.Any):
+    def __fmap__(self, func: T.Any) -> Say = Say(self.msg, func(self.rest))
+
+
+data Ask(cont: T.Any):
+    def __fmap__(self, func: T.Any) -> Ask = Ask(self.cont ..> func)
+
+
+case def run_with:
+    type(answer: str, instruction: T.Any) -> T.Any
+    case(_, Say(msg, rest)) = modify((. + [msg])) `seqM` rest
+    case(answer, Ask(cont)) = cont(answer)
+
+
+@do
+async def greeting() -> T.Any:
+    name = await FT.liftF(Ask(ident))
+    await lift(modify((. + ["looking up " + name])))
+    await FT.liftF(Say("hi " + name, ()))
+    return pure(len(name))
+
+
+def test_free_t() -> None:
+    assert runState(FT.iterT(run_with$("Ann"), greeting()), []) == (3, ["looking up Ann", "hi Ann"])
+    silent = FT.transFreeT(fx => Say("shh", fx.rest) if fx `isinstance` Say else fx, greeting())
+    assert runState(FT.iterT(run_with$("Bo"), silent), []) == (2, ["looking up Bo", "shh"])
+
+
+def test_free_t_steps() -> None:
+    say = (msg => FT.liftF(Say(msg, ())))
+    program = say("a") `seqM` say("b") `seqM` say("c") `seqM` pure(1)
+    run = (m => runState(FT.iterT(run_with$(""), m), []))
+    assert run(program) == (1, ["a", "b", "c"])
+    assert run(FT.cutoff(4, program)) == (Just(1), ["a", "b", "c"])
+    assert run(FT.cutoff(2, program)) == (nothing, ["a", "b"])
+    assert run(FT.intersperseT(Say("-", ()), program)) == (1, ["a", "-", "b", "-", "c"])
+
+
+def test_join_free_t() -> None:
+    program = FT.liftF([1, 2]) `bind` (x => lift(modify((. + [x]))) `seqM` FT.liftF([x, x * 10]))
+    joined, effects_run = runState(FT.joinFreeT(program), [])
+    assert effects_run == [1, 2]
+    assert F.retract(joined) == [1, 10, 2, 20]
+
+
+def test_free_t_retract() -> None:
+    program = FT.liftF([1, 2]) `bind` (x => FT.liftF([x, x * 10]))
+    assert F.retract(F.liftF([1, 2]) `bind` (x => F.liftF([x, x * 10]))) == [1, 10, 2, 20]
+    assert unIO(FT.iterT(io => io `bind` ident, FT.liftF(IO(() => 3)) `bind` (x => FT.liftF(IO(() => x + 1))))) == 4
+    assert program `isinstance` FT.FreeT
+
+
+def test_free_t_is_stack_safe() -> None:
+    def count_down(n: int) -> T.Any =
+        FT.liftF(Identity(n)) `bind` (k => count_down(k - 1) if k > 0 else pure("done"))
+
+    assert unIO(FT.iterT(fx => IO(() => ()) `bind` (_ => fx.runIdentity), count_down(3000))) == "done"
+    left = reduce((m, _) => m `bind` (x => FT.FreeT.__pure__(x + 1)), range(3000), FT.liftF(Identity(0)))
+    assert unIO(FT.iterT(.runIdentity, left)) == 3000
+
+
+def test_free_functions() -> None:
+    program = F.liftF(Say("a", ())) `bind` (_ => F.liftF(Say("b", 5)))
+    assert F.\iter(.rest, F.cutoff(3, program)) == Just(5)
+    assert F.\iter(.rest, F.cutoff(1, program)) == nothing
+    assert runState(FT.iterT(run_with$(""), F.toFreeT(program)), []) == (5, ["a", "b"])
+    counted = F.unfoldM(n => IO(() => Right([n - 1, n - 2]) if n > 1 else Left(n)), 5)
+    assert F.\iter(sum, unIO(counted)) == 5
+
+
+# IterT:
+
+
+@do
+async def collatz(n: int) -> T.Any:
+    await I.step
+    return pure(n) if n == 1 else collatz(3 * n + 1 if n % 2 else n // 2)
+
+
+def test_iter() -> None:
+    assert runIdentity(I.retract(collatz(6))) == 1
+    assert runIdentity(I.retract(I.cutoff(10, collatz(6)))) == Just(1)
+    assert runIdentity(I.retract(I.cutoff(8, collatz(6)))) == nothing
+    assert runIdentity(I.retract(I.cutoff(500, I.never))) == nothing
+    assert runIdentity(I.retract(I.interleave([collatz(6), collatz(1), I.delay(() => pure("x"))]))) == [1, 1, "x"]
+    assert runIdentity(I.retract(I.race([I.never, collatz(6)]))) == 1
+
+
+def test_until_just() -> None:
+    ref = unIO(newIORef(0))
+    poll = modifyIORef(ref, (.+1)) `seqM` readIORef(ref) `bind` (n => pure(Just(n) if n == 3 else nothing))
+    assert unIO(I.retract(I.untilJust(poll))) == 3
+
+
+# Cofree:
+
+
+def _values(w: T.Any) -> T.List[T.Any] = toList_(w)
+
+
+def nats() -> Cofree[int] = coiter(n => Identity(n + 1), 0)
+
+
+def stream_take(n: int, w: Cofree[T.Any]) -> T.List[T.Any] =
+    (
+        iterate(((.runIdentity) .. unwrap), w)$[:n]
+        |> map$(.head)
+        |> list
+    )
+
+
+def test_cofree_streams() -> None:
+    assert stream_take(4, nats()) == [0, 1, 2, 3]
+    assert stream_take(4, fmap((.**2), nats())) == [0, 1, 4, 9]
+    assert stream_take(3, nats() =>> (w => sum(stream_take(3, w)))) == [3, 6, 9]
+    assert stream_take(3, cofree_unfold((def ((a, b)) => (a, Identity((b, a + b)))), (0, 1))) == [0, 1, 1]
+    assert repr(nats()) == "Cofree(0, ...)"
+
+
+def test_cofree_trees() -> None:
+    tree = coiter(n => [n - 1, n - 2] if n > 1 else [], 3)
+    assert toList_(T.cast(T.Any, tree)) == [3, 2, 1, 0, 1]
+    assert tree == coiter(n => [n - 1, n - 2] if n > 1 else [], 3)
+    assert traverse(x => Just(x + 1), tree) |> fmap$(toList_) == Just([4, 3, 2, 1, 2])
+    assert traverse(x => Just(x) if x else nothing, tree) == nothing
+    assert leaves(x => Identity(-x), tree).runIdentity |> _values == [3, 2, -1, 0, -1]
+    assert shoots(x => Identity(-x), tree).runIdentity |> _values == [-3, -2, 1, 0, 1]
+    assert hoistCofree(xs => xs[:1], tree) |> _values == [3, 2, 1]
+    assert unfoldM(n => Just((n, [n - 1] if n else [])), 2) |> fmap$(toList_) == Just([2, 1, 0])
+    match Cofree(x, [Cofree(y, _), _]) in tree:
+        assert (x, y) == (3, 2)
+    else:
+        assert False
+
+
+# Comonads:
+
+
+def test_comonad_apply() -> None:
+    assert liftW2((+), Env("a", 1), Env("b", 2)) == Env("ab", 3)
+    assert Env("a", (.+1)) <@> Env("b", 2) == Env("ab", 3)
+    assert Env("a", 0) @> Env("b", 2) == Env("ab", 2)
+    pair = liftW2((x, y) => (x, y), store((.+"!"), "a"), store((.*2), "b"))
+    assert (pos(pair), extract(pair)) == ("ab", ("ab!", "abab"))
+
+
+def test_wfix_is_a_spreadsheet() -> None:
+    sheet = {
+        "price": _ => 20,
+        "count": _ => 3,
+        "total": w => peek("price", w) * peek("count", w),
+        "taxed": w => peek("total", w) * 1.1,
+    }
+    assert wfix(store(sheet.__getitem__, "total")) == 60
+    assert round(wfix(store(sheet.__getitem__, "taxed"))) == 66
+
+
+def test_cokleisli() -> None:
+    total = Cokleisli(def (ne) => sum(toList(ne)))
+    biggest = Cokleisli(def (ne) => max(toList(ne)))
+    assert total.runCokleisli(NonEmpty(1, [2, 3])) == 6
+    assert total.__andThen__(biggest).runCokleisli(NonEmpty(1, [2, 3])) == 6
+    assert ((x => y => (x, y)) <$> total `bind` (f => fmap(f, biggest))).runCokleisli(NonEmpty(1, [2, 3])) == (6, 3)
+
+
+def test_comonad_transformers() -> None:
+    w = EnvT("env", NonEmpty(1, [2, 3]))
+    assert extract(w) == 1
+    assert ask(w) == "env"
+    assert asks(len, local((.+"!"), w)) == 4
+    assert lower(extend(v => (ask(v), sum(toList(lower(v)))), w)) == NonEmpty(("env", 6), [("env", 5), ("env", 3)])
+    assert cohoist(extract ..> Identity, w) == EnvT("env", Identity(1))
+    s = StoreT(NonEmpty((.+1), [(.*2)]), 5)
+    assert (extract(s), pos(s), peek(1, s), peeks((.-1), s)) == (6, 5, 2, 5)
+    assert lower(s) == NonEmpty(6, [10])
+    assert lower(extend(v => extract(v) + pos(v), s)) == NonEmpty(11, [15])
+    assert extract(seek(0, s)) == 1
+    assert experiment((x => [x, x + 1]), T.cast(T.Any, s)) == [6, 7]
+    t = TracedT(Identity(ident))
+    assert trace("ab", t) == "ab"
+    assert trace("b", extend(trace$("a"), t)) == "ba"
+    assert Traced(def (m) => (.+m)) <@> Traced(ident) |> trace$("x") == "xx"
+
+
+# Recursion schemes:
+
+
+def test_zygo_and_friends() -> None:
+    case def is_even:
+        case(R.Nil()) = True
+        case(R.Cons(_, even)) = not even
+
+    case def alternating:
+        case(R.Nil()) = 0
+        case(R.Cons(x, (even, total))) = x - total if even else x + total
+
+    assert R.zygo(is_even, alternating, [1, 2, 3]) == -4
+
+    case def sum_alg:
+        case(R.Nil()) = 0
+        case(R.Cons(x, acc)) = x + acc
+
+    assert (
+        R.prepro(
+            (layer => R.Cons(layer.head * 2, layer.tail) if layer `isinstance` R.Cons else layer), sum_alg, [1, 1, 1]
+        )
+        == 7
+    )
+    assert R.gcata(R.distCata, (layer => sum_alg(fmap(extract, layer))), [1, 2, 3]) == 6
+    assert (
+        R.gcata(R.distZygo$(is_even), (layer => alternating(fmap((w => (ask(w), extract(w))), layer))), [1, 2, 3])
+        == -4
+    )
+
+
+def fib_alg(layer: T.Any) -> int:
+    match layer:
+        case Just(Cofree(a, Just(Cofree(b, _)))):
+            return a + b
+        case Just(_):
+            return 1
+        case _:
+            return 0
+
+
+def test_histo_futu_chrono() -> None:
+    assert R.histo(fib_alg, 30) == 832040
+    assert R.gcata(R.distHisto, fib_alg, 12) == 144
+    doubled = (n => R.Nil() if n == 0 else R.Cons(n, F.Free(R.Cons(n, F.Pure(n - 1)))))
+    assert R.futu(doubled, 3) == [3, 3, 2, 2, 1, 1]
+    assert R.chrono(fib_alg, (n => Just(F.Pure(n - 1)) if n else nothing), 20) == 6765
+
+
+def test_elgot() -> None:
+    # the product of a list, stopping at a 0
+    assert R.elgot(
+        (layer => layer.head * layer.tail),
+        (xs => Left(1) if not xs else Left(0) if xs[0] == 0 else Right(R.Cons(xs[0], xs[1:]))),
+        [2, 0, None],
+    ) == 0
+    assert R.coelgot(
+        (def ((seed, layer)) => [seed] + (layer.tail if layer `isinstance` R.Cons else [])),
+        (n => R.Cons(n, n - 1) if n else R.Nil()),
+        3,
+    ) == [3, 2, 1, 0]
+
+
+def test_mendler_and_transverse() -> None:
+    def size(rec: T.Any, layer: T.Any) -> int = 1 + sum(rec(t) for t in layer.subForest)
+    assert R.mcata(size, Node(1, [Node(2, []), Node(3, [])])) == 3
+
+    case def evens:
+        case(R.Cons(x, xs) if x % 2 == 0) = xs |> fmap$(R.Cons$(x))
+        case(R.Nil()) = Just(R.Nil())
+        case(_) = nothing
+
+    assert R.transverse(evens, [2, 4]) == Just([2, 4])
+    assert R.transverse(evens, [2, 3]) == nothing
+
+
+# LogicT:
+
+
+def test_logic_t() -> None:
+    noisy = choose([1, 2, 3]) `bind` (x => lift(modify((. + [x]))) `bind` (_ => pure(x * 10)))
+    assert runState(observeAllT(noisy), []) == ([10, 20, 30], [1, 2, 3])
+    assert runState(observeManyT(2, noisy), []) == ([10, 20], [1, 2])
+    assert unIO(observeT(lift(IO(() => 5)) `bind` choose .. (n => range(n, n + 2)))) == 5
+    assert runState(runLogicT(noisy, (x, rest) => fmap((.+x), rest), pure(0)), [])[0] == 60
+    assert runLogic(choose([1, 2]), (x, acc) => [x] + acc, []) == [1, 2]
+    assert unIO(observeAllT(hoistLogicT(m => IO(() => runState(m, [])[0]), noisy))) == [10, 20, 30]
+
+
+def test_logic_t_controls() -> None:
+    flip_ = lift(modify((.+1))) `seqM` lift(get) `bind` (n => pure(n))
+    assert runState(observeAllT(once(flip_ <|> flip_)), 0) == ([1], 1)
+    assert runState(observeAllT(ifte(flip_, n => pure(("then", n)), pure("else"))), 0) == ([("then", 1)], 1)
+    assert runState(observeAllT(lnot(flip_)), 0) == ([], 1)
+    assert observeAll(ifte(choose([]), pure, pure("else"))) == ["else"]
+    try:
+        observeAll(flip_)
+    except TypeError:
+        pass
+    else:
+        assert False
+
+
+def test_logic_t_is_stack_safe() -> None:
+    m = choose(range(3000)) `bind` (x => lift(IO(() => x)))
+    assert unIO(observeAllT(m)) == list(range(3000))
+    assert unIO(observeAllT(choose(range(3000)))) == list(range(3000))

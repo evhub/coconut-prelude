@@ -1,0 +1,10 @@
+"""
+Data.Vector.Strict (the vector package): vectors with strict elements. There's only one
+kind of vector here, so this is the same as Data.Vector.
+"""
+
+import prelude.Data.Vector as _V
+from prelude.Data.Vector import *  # NOQA (re-exported)
+
+
+__all__ = [*_V.__all__]

@@ -1,0 +1,194 @@
+"""
+Control.Monad.Trans.Iter (the free package): the iterative monad, for
+computations that might not terminate, which take their steps one at a time
+so that you can stop them (cutoff) or run several at once (interleave).
+
+    @do
+    async def collatz(n):
+        await step
+        return pure(n) if n == 1 else collatz(3 * n + 1 if n % 2 else n // 2)
+
+    runIdentity(retract(cutoff(100, collatz(6)))) == Just(1)
+
+An IterT is a FreeT (see Control.Monad.Trans.Free) whose one instruction
+says that there's another step to take.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit, Either, Left, Right, Just, nothing, either
+from prelude.base.classes import \fmap, pure, bind
+from prelude.base.foldable import mapM
+from prelude.Control.Monad.Trans.Free import FreeT, FreeF, Pure, Free, runFreeT, hoistFreeT, wrap, _later
+from prelude.Data.Functor.Identity import Identity, runIdentity
+
+
+IterT = FreeT
+
+#: Iter: IterT over Identity (or over nothing in particular)
+Iter = FreeT
+
+
+case def _to_either:
+    type(result: FreeF) -> Either[T.Any, T.Any]
+    case(Pure(x)) = Left(x)
+    case(Free(Identity(rest))) = Right(rest)
+
+
+def runIterT(m: T.Any) -> T.Any =
+    """
+    runIterT :: IterT m a -> m (Either a (IterT m a))
+    -- takes one step: Left(result) if m finished, or Right(the rest of it)
+    """
+    runFreeT(m) |> fmap$(_to_either)
+
+
+def iterT(action: T.Any) -> FreeT =
+    """
+    IterT :: m (Either a (IterT m a)) -> IterT m a
+    -- the inverse of runIterT (the constructor, in Haskell)
+    """
+    FreeT(action |> fmap$(either$(Pure, Identity ..> Free)))
+
+
+#: step :: IterT m ()
+#: -- does nothing, for one step
+step: FreeT = wrap(Identity(FreeT.__pure__(())))
+
+
+def delay(thunk: () -> T.Any) -> FreeT =
+    """
+    delay :: (() -> IterT m a) -> IterT m a
+    -- thunk(), after a step (Python is strict, so a recursive
+    --  computation needs the thunk to not unfold forever)
+    """
+    step.__bind__(_ => thunk())
+
+
+def _forever(_: Unit) -> FreeT = step.__bind__(_forever)
+
+
+#: never :: IterT m a
+#: -- takes steps forever
+never: FreeT = _forever(())
+
+
+def cutoff(n: int, m: T.Any) -> FreeT =
+    """
+    cutoff :: Monad m => Integer -> IterT m a -> IterT m (Maybe a)
+    -- m's result, or Nothing if it isn't finished after n steps
+    """
+    FreeT(pure(Pure(nothing))) if n <= 0 else iterT(
+        runIterT(m) |> fmap$(either$(Left .. Just, rest => Right(_later(cutoff$(n - 1))(rest))))
+    )
+
+
+def retract(m: T.Any) -> T.Any =
+    """
+    retract :: Monad m => IterT m a -> m a
+    -- runs all of m's steps
+    """
+    runIterT(m) `bind` _retract_rest
+
+
+case def _retract_rest:  # (a case def rather than either, so that it's a tail call)
+    type(result: Either[T.Any, T.Any]) -> T.Any
+    case(Left(x)) = pure(x)
+    case(Right(rest)) = retract(rest)
+
+
+def foldM(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    foldM :: (Monad m, Monad n) => (m (n a) -> n a) -> IterT m a -> n a
+    """
+    alg(runIterT(m) |> fmap$(either$(pure, foldM$(alg))))
+
+
+def fold(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    fold :: Monad m => (m a -> a) -> IterT m a -> a
+    """
+    alg(runIterT(m) |> fmap$(either$(ident, fold$(alg))))
+
+
+def untilJust(action: T.Any) -> FreeT =
+    """
+    untilJust :: Monad m => m (Maybe a) -> IterT m a
+    -- runs action over and over, once per step, until it gives a Just
+    """
+    FreeT.__lift__(action).__bind__(m => pure(m.x) if m `isinstance` Just else delay(() => untilJust(action)))
+
+
+def interleave(ms: T.Any$[]) -> FreeT =
+    """
+    interleave :: Monad m => [IterT m a] -> IterT m [a]
+    -- runs them all, one step of each at a time
+    """
+    iterT(mapM(runIterT, list(ms)) |> fmap$(_interleaved))
+
+
+def _go(steps: T.List[T.Any]) -> FreeT = iterT(mapM(either$(Left ..> pure, runIterT), steps) |> fmap$(_interleaved))
+
+
+def _interleaved(steps: T.Any$[]) -> Either[T.Any, T.Any] =
+    (
+        Left([x for Left(x) in results]) if all(s `isinstance` Left for s in results)
+        else Right(_later(_go)(results))
+    ) where:
+        results = list(steps)
+
+
+def interleave_(ms: T.Any$[]) -> FreeT =
+    """
+    interleave_ :: Monad m => [IterT m a] -> IterT m ()
+    """
+    interleave(ms) |> fmap$(def (_) -> Unit => ())
+
+
+def race(ms: T.Any$[]) -> FreeT =
+    """
+    race :: Monad m => [IterT m a] -> IterT m a
+    -- runs them all, one step of each at a time, until one finishes (the
+    --  first of them, if several do); msum in Haskell
+    """
+    iterT(mapM(runIterT, list(ms)) |> fmap$(_raced))
+
+
+def _raced(steps: T.Any$[]) -> Either[T.Any, T.Any] =
+    next((s for s in results if s `isinstance` Left), Right(_later(race)([s.x for s in results]))) where:
+        results = list(steps)
+
+
+def hoistIterT(nat: T.Any -> T.Any, m: T.Any) -> FreeT =
+    """
+    hoistIterT :: Monad n => (forall a. m a -> n a) -> IterT m b -> IterT n b
+    """
+    hoistFreeT(nat, m)
+
+
+def liftIter(m: T.Any) -> FreeT =
+    """
+    liftIter :: Monad m => Iter a -> IterT m a
+    """
+    hoistIterT(runIdentity ..> pure, m)
+
+
+__all__ = [
+    "IterT",
+    "Iter",
+    "iterT",
+    "runIterT",
+    "step",
+    "delay",
+    "never",
+    "cutoff",
+    "retract",
+    "fold",
+    "foldM",
+    "untilJust",
+    "interleave",
+    "interleave_",
+    "race",
+    "hoistIterT",
+    "liftIter",
+]

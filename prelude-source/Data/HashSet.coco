@@ -6,6 +6,8 @@ Data.Set under unordered-containers' API (HashSet is Set).
 
 import typing as T
 
+from prelude.base.types import Maybe, Just, nothing
+
 from prelude.Data.Set import (  # NOQA (re-exported)
     Set,
     empty,
@@ -26,6 +28,7 @@ from prelude.Data.Set import (  # NOQA (re-exported)
     fromList,
     foldr,
     foldl,
+    disjoint,
 )
 
 HashSet = Set
@@ -46,6 +49,14 @@ def fromMap(m: T.Mapping[T.Any, T.Any]) -> T.FrozenSet[T.Any] =
     fromMap :: HashMap a () -> HashSet a
     """
     frozenset(m)
+
+
+def lookupElement(x: T.Any, s: T.AbstractSet[T.Any]) -> Maybe[T.Any] =
+    """
+    lookupElement :: Hashable a => a -> HashSet a -> Maybe a
+    -- s's own copy of an element that's equal to x
+    """
+    next((Just(y) for y in s if y == x), nothing) if x in s else nothing
 
 
 __all__ = [
@@ -72,4 +83,6 @@ __all__ = [
     "fromList",
     "foldr",
     "foldl",
+    "disjoint",
+    "lookupElement",
 ]

@@ -1,0 +1,209 @@
+"""
+Test.QuickCheck.Monadic: properties of monadic code (the QuickCheck
+package). A PropertyM mixes actions of the monad being tested (run) with
+random values (pick), preconditions (pre), and assertions (assert_):
+
+    def prop_ref() -> Property =
+        monadicIO(check()) where:
+            @do
+            async def check():
+                x = await pick(arbitrary(int))
+                ref = await run(newIORef(x))
+                await run(modifyIORef(ref, (.+1)))
+                y = await run(readIORef(ref))
+                return assert_(y == x + 1)
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, Monadic, pure, bind, asTypeOf
+from prelude.base.types import Unit
+from prelude.base.io import IO, unIO
+from prelude.Control.Monad.ST import runST
+from prelude.Test.QuickCheck import (
+    Gen,
+    Property,
+    \property,
+    counterexample,
+    _bool_rose as _outcome_rose,
+    forAll,
+    ioProperty,
+)
+
+
+data PropertyM[A](unPropertyM: (A -> Gen[T.Any]) -> Gen[T.Any]) from Monadic[A]:
+    """
+    newtype PropertyM m a = MkPropertyM {unPropertyM :: (a -> Gen (m Property)) -> Gen (m Property)}
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> PropertyM[T.Any] = PropertyM(k => k(x))
+
+    def __fmap__[B](self, func: A -> B) -> PropertyM[B] = PropertyM(k => self.unPropertyM(func ..> k))
+
+    def __bind__[B](self, func: A -> PropertyM[B]) -> PropertyM[B] =
+        PropertyM(k => self.unPropertyM(x => asPropertyM(func(x)).unPropertyM(k)))
+
+    @staticmethod
+    def __fail__(msg: str) -> PropertyM[T.Any] = stop(counterexample(msg, False))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> PropertyM[T.Any] = run(m)
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> PropertyM[T.Any] =
+        from prelude.base.classes import liftIO
+        run(liftIO(io))
+
+    def __repr__(self) -> str = "<PropertyM>"
+
+
+def asPropertyM[A](m: PropertyM[A]) -> PropertyM[A] =
+    """
+    asPropertyM :: PropertyM m a -> PropertyM m a
+    -- resolves placeholders like pure(x) and lift(m) to PropertyM
+    """
+    m `asTypeOf` PropertyM.__pure__(None)
+
+
+def run(m: T.Any) -> PropertyM[T.Any] =
+    """
+    run :: Monad m => m a -> PropertyM m a
+    -- runs an action of the monad being tested
+    """
+    PropertyM(k => Gen((n, r) => m `bind` (x => k(x).run(n, r))))
+
+
+def stop(prop: T.Any) -> PropertyM[T.Any] =
+    """
+    stop :: (Testable prop, Monad m) => prop -> PropertyM m a
+    -- ends the test here, with prop
+    """
+    PropertyM(_ => Gen.__pure__(pure(\property(prop))))
+
+
+def assert_(ok: bool) -> PropertyM[Unit] =
+    """
+    assert :: Monad m => Bool -> PropertyM m ()
+    """
+    PropertyM.__pure__(()) if ok else stop(False)
+
+
+def assertWith(ok: bool, msg: str) -> PropertyM[Unit] =
+    """
+    assertWith :: Monad m => Bool -> String -> PropertyM m ()
+    -- shows msg if the test fails (here or later on)
+    """
+    monitor(counterexample$((" Passed: " if ok else " Failed: ") + msg)) `bind` (_ => assert_(ok))
+
+
+def pre(ok: bool) -> PropertyM[Unit] =
+    """
+    pre :: Monad m => Bool -> PropertyM m ()
+    -- discards the test case unless ok
+    """
+    PropertyM.__pure__(()) if ok else stop(Property(const(_outcome_rose(None))))
+
+
+def pick[A](gen: Gen[A]) -> PropertyM[A] =
+    """
+    pick :: (Monad m, Show a) => Gen a -> PropertyM m a
+    -- a random value (that's shown if the test fails, but not shrunk)
+    """
+    PropertyM(k => Gen((n, r) => _picked(gen.run(n, r), k, n, r)))
+
+
+def _picked(x: T.Any, k: T.Any -> Gen[T.Any], n: int, r: T.Any) -> T.Any =
+    k(x).run(n, r) |> fmap$(prop => forAll(Gen.__pure__(x), const(prop)))
+
+
+def monitor(func: Property -> Property) -> PropertyM[Unit] =
+    """
+    monitor :: Monad m => (Property -> Property) -> PropertyM m ()
+    -- applies func (e.g. label$("big"), or counterexample$(msg)) to the
+    --  property being tested
+    """
+    PropertyM(k => k(()) |> fmap$(fmap$(func)))
+
+
+def wp(m: T.Any, k: T.Any -> PropertyM[T.Any]) -> PropertyM[T.Any] =
+    """
+    wp :: Monad m => m a -> (a -> PropertyM m b) -> PropertyM m b
+    -- the weakest precondition for m to establish k
+    """
+    run(m).__bind__(k)
+
+
+def forAllM(gen: Gen[T.Any], k: T.Any -> PropertyM[T.Any]) -> PropertyM[T.Any] =
+    """
+    forAllM :: (Monad m, Show a) => Gen a -> (a -> PropertyM m b) -> PropertyM m b
+    """
+    pick(gen).__bind__(k)
+
+
+def assertException(pred: Exception -> bool, thunk: () -> T.Any) -> PropertyM[Unit] =
+    """
+    assertException :: Exception exception => (exception -> Bool) -> a -> PropertyM IO ()
+    -- thunk() must raise an exception that satisfies pred
+    """
+    assertExceptionIO(pred, IO(thunk))
+
+
+def _raises(pred: Exception -> bool, action: IO[T.Any]) -> bool:
+    try:
+        unIO(action)
+    except Exception as exc:
+        return pred(exc)
+    return False
+
+
+def assertExceptionIO(pred: Exception -> bool, action: IO[T.Any]) -> PropertyM[Unit] =
+    """
+    assertExceptionIO :: Exception exception => (exception -> Bool) -> IO a -> PropertyM IO ()
+    """
+    run(IO(() => _raises(pred, action))).__bind__(ok => assertWith(ok, "expected an exception"))
+
+
+def monadic(runner: T.Any -> T.Any, m: PropertyM[T.Any]) -> Property =
+    """
+    monadic :: (Testable a, Monad m) => (m Property -> Property) -> PropertyM m a -> Property
+    -- runner runs an action of the monad, giving the property in it, e.g.
+    --  s => evalState(s, 0)
+    """
+    Property((n, r) => \property(runner(asPropertyM(m).unPropertyM(_finish).run(n, r))).rose(n, r))
+
+
+def _finish(result: T.Any) -> Gen[T.Any] = Gen.__pure__(pure(\property(True if result == () else result)))
+
+
+def monadicIO(m: PropertyM[T.Any]) -> Property =
+    """
+    monadicIO :: Testable a => PropertyM IO a -> Property
+    """
+    monadic(io => ioProperty(io `asTypeOf` IO(() => None)), m)
+
+
+def monadicST(m: PropertyM[T.Any]) -> Property =
+    """
+    monadicST :: Testable a => (forall s. PropertyM (ST s) a) -> Property
+    """
+    monadic(st => runST(st `asTypeOf` IO(() => None)), m)
+
+
+__all__ = [
+    "PropertyM",
+    "asPropertyM",
+    "run",
+    "stop",
+    "assert_",
+    "assertWith",
+    "pre",
+    "pick",
+    "monitor",
+    "wp",
+    "forAllM",
+    "assertException",
+    "assertExceptionIO",
+    "monadic",
+    "monadicIO",
+    "monadicST",
+]

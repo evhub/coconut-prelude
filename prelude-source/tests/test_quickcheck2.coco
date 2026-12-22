@@ -1,0 +1,229 @@
+"""Tests for the rest of QuickCheck: random functions, coverage, tables, options, and Test.QuickCheck.Monadic."""
+
+import typing as T
+
+import prelude.Test.QuickCheck as Q
+import prelude.Test.QuickCheck.Monadic as QM
+from prelude import Just, nothing, IO, bind, pure, show
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+from prelude.Control.Monad.State import get, modify, evalState
+from prelude.Data.Int import Int8
+from prelude.Data.IORef import newIORef, readIORef, modifyIORef
+from prelude.Test.QuickCheck import operator =/=, operator .&., operator .&&., operator .||.
+
+type IntToStr = int -> str
+
+quiet: Q.Args = Q.stdArgs._replace(chatty=False, seed=0)
+
+
+def check(prop: T.Any, args: Q.Args = quiet) -> T.Any = unIO(Q.quickCheckWithResult(args, prop))
+
+
+def run_gen(g: Q.Gen[T.Any], seed: int = 1) -> T.Any =
+    import random
+    g.run(30, random.Random(seed))
+
+
+def test_random_functions() -> None:
+    def prop_map(f: int -> int, g: int -> int, xs: list[int]) -> bool =
+        [g(f(x)) for x in xs] == [g(y) for y in [f(x) for x in xs]]
+
+    assert Q.isSuccess(check(prop_map))
+
+    def prop_commute(f: Q.Fun[int, int], x: int) -> bool = f(x + 1) == f(x) + 1
+    failure = check(prop_commute)
+    assert not Q.isSuccess(failure)
+    assert failure.failingTestCase == ["{_->0}", "0"]
+
+
+def test_random_functions_shrink() -> None:
+    def prop_constant(f: Q.Fun[str, int]) -> bool = f("banana") == f("monkey") or f("banana") == f("elephant")
+    failure = check(prop_constant)
+    assert failure.failingTestCase[0].endswith("_->0}")
+    assert failure.failingTestCase[0].count("->") <= 3
+
+
+def test_function_values() -> None:
+    f = run_gen(Q.arbitrary(IntToStr))
+    assert f(1) == f(1)
+    assert show(f) == "{1->" + show(f(1)) + ', _->""}'
+    assert Q.applyFun2(run_gen(Q.arbitrary(Q.Fun[int, int])), 1, 2) `isinstance` int
+
+
+def test_generators() -> None:
+    assert run_gen(Q.chooseEnum(("a", "c"))) in "abc"
+    assert run_gen(Q.growingElements([1, 2, 3])) == 1
+    assert (
+        run_gen(Q.suchThatMap(Q.arbitrary(int), x => Just(str(x)) if x > 3 else nothing))
+        |> int
+        |> (.>3)
+    )
+    assert run_gen(Q.applyArbitrary2((x, y) => (x, y), bool, str))[0] in (True, False)
+    infinite = run_gen(Q.infiniteList(int))
+    assert list(infinite$[:5]) == list(infinite$[:5])
+    ordered = run_gen(Q.orderedList(int))
+    assert ordered == sorted(ordered)
+    assert run_gen(Q.arbitraryBoundedEnum(bool)) in (True, False)
+    assert run_gen(Q.arbitraryBoundedIntegral(Int8)) `isinstance` Int8
+    assert run_gen(Q.arbitraryASCIIChar) < chr(128)
+    assert run_gen(Q.arbitraryPrintableChar).isprintable()
+
+
+def test_modifiers() -> None:
+    def prop_modifiers(a: Q.Negative[int], b: Q.NonPositive[int], c: Q.OrderedList[int], d: Q.ASCIIString) -> bool = (
+        a.getNegative < 0 and b.getNonPositive <= 0
+        and c.getOrdered == sorted(c.getOrdered) and d.getASCIIString.isascii()
+    )
+    assert Q.isSuccess(check(prop_modifiers))
+    def prop_blind(x: Q.Blind[int], y: Q.Fixed[int], z: Q.Large[int]) -> bool = False
+    assert check(prop_blind).failingTestCase[0] == "(*)"
+    assert check(prop_blind).failingTestCase[2] == "Large 0"
+
+
+def test_shrinking() -> None:
+    assert Q.shrinkNothing(3) == []
+    assert Q.shrinkMap(str, int, int, "4") |> list == ["0", "2", "3"]
+    assert Q.shrinkBoundedEnum(True) == [False]
+    assert Q.shrinkBoundedEnum(False) == []
+
+
+def test_options() -> None:
+    assert check(Q.withMaxSuccess(7, True)).numTests == 7
+    assert check(Q.forAll(Q.arbitrary(int), _ => Q.withMaxSuccess(5, True))).numTests == 5
+    assert check(Q.again(Q.once(True))).numTests == 100
+    assert check(Q.withDiscardRatio(1, Q.implies(False, True))).numDiscarded == 100
+    assert check(Q.withMaxShrinks(0, Q.forAllShrink(Q.arbitrary(int), Q.shrink$(int), (.<5)))).numShrinks == 0
+    small = Q.withMaxSize(3, Q.forAll(Q.arbitrary(int), x => abs(x) <= 3))
+    assert Q.isSuccess(check(small))
+
+
+def test_expect_failure() -> None:
+    def prop_small(x: int) -> bool = x < 5
+    assert Q.isSuccess(check(Q.expectFailure(prop_small)))
+    assert "failed as expected" in check(Q.expectFailure(prop_small)).output
+    assert check(Q.expectFailure(True)) `isinstance` Q.NoExpectedFailure
+
+
+def test_replay() -> None:
+    def prop_small(xs: list[int]) -> bool = sum(xs) < 100
+    failure = check(Q.noShrinking(prop_small))
+    again = check(
+        Q.noShrinking(prop_small), quiet._replace(replay=(failure.usedSeed, failure.usedSize), maxSuccess=1)
+    )
+    assert again.failingTestCase == failure.failingTestCase
+
+
+def test_discard_and_exceptions() -> None:
+    def prop_discard(x: int) -> bool = Q.discard() if x < 0 else x >= 0
+    assert Q.isSuccess(check(prop_discard))
+    assert check(prop_discard).numDiscarded > 0
+    assert Q.isSuccess(check(Q.total([1, 2])))
+    assert check(Q.total(() => 1 // 0)).theException `isinstance` ZeroDivisionError
+
+
+def test_timeouts() -> None:
+    from time import sleep
+    slow = () => ident(True, side_effect=_ => [sleep(0.001) for _ in range(1000)])
+    late = check(Q.within(10000, slow))
+    assert late.reason == "Timeout of 10000 microseconds exceeded."
+    assert Q.isSuccess(check(Q.withMaxSuccess(3, Q.within(10**6, True))))
+    assert check(Q.withMaxSuccess(1, Q.withDiscardRatio(1, Q.discardAfter(1000, slow)))) `isinstance` Q.GaveUp
+
+
+def test_io() -> None:
+    ref = unIO(newIORef([]))
+    note = (x => modifyIORef(ref, (. + [x])))
+    failure = check(Q.ioProperty(note(1) `bind` (_ => pure(Q.whenFail(note("failed"), False)))))
+    assert not Q.isSuccess(failure)
+    assert unIO(readIORef(ref))[-1] == "failed"
+    assert unIO(readIORef(ref)).count("failed") == 1
+
+
+def test_tables() -> None:
+    def prop_table(xs: list[int]) -> Q.Property = Q.tabulate("Signs", ["neg" if x < 0 else "pos" for x in xs], True)
+    result = check(prop_table)
+    assert set(result.tables["Signs"]) == {"neg", "pos"}
+    assert f"Signs ({sum(result.tables['Signs'].values())} in total):" in result.output
+
+
+def test_coverage() -> None:
+    def prop_cover(x: int) -> Q.Property = Q.cover(90, x > 0, "positive", True)
+    assert "% positive, but expected 90%" in check(prop_cover).output
+    insufficient = check(Q.checkCoverage(prop_cover))
+    assert insufficient.reason == "Insufficient coverage"
+    def prop_enough(x: int) -> Q.Property = Q.cover(30, x > 0, "positive", True)
+    enough = check(Q.checkCoverage(prop_enough))
+    assert Q.isSuccess(enough)
+    assert enough.numTests > 100
+    def prop_coin(b: bool) -> Q.Property = Q.tabulate("Coin", [str(b)], Q.coverTable("Coin", [("True", 40)], True))
+    assert Q.isSuccess(check(Q.checkCoverage(prop_coin)))
+
+
+def test_property_operators() -> None:
+    assert Q.isSuccess(check((1 =/= 2) .&&. True))
+    assert Q.isSuccess(check(False .||. True))
+    assert not Q.isSuccess(check(False .&. True))
+    assert "1 == 1" in check(1 =/= 1).output
+
+
+def test_verbose_and_examples(capsys: T.Any) -> None:
+    def prop_size(xs: list[int]) -> Q.Property = Q.label("long" if len(xs) > 2 else "short", True)
+    unIO(Q.verboseCheckWithResult(quiet, Q.once(prop_size)))
+    assert capsys.readouterr().out == "Passed:\n[]\n\n"
+    unIO(Q.labelledExamplesWith(quiet, prop_size))
+    out = capsys.readouterr().out
+    assert "*** Found example of short\n[]\n" in out
+    assert "*** Found example of long\n[0,0,0]\n" in out
+
+
+def test_quick_check_all(capsys: T.Any) -> None:
+    assert unIO(Q.quickCheckAll({"prop_good": True, "other": False}))
+    assert not unIO(Q.quickCheckAll({"prop_good": True, "prop_bad": False}, quiet))
+    assert "=== prop_bad ===" in capsys.readouterr().out
+
+
+# Test.QuickCheck.Monadic:
+
+
+@do
+async def check_ref() -> QM.PropertyM[T.Any]:
+    x = await QM.pick(Q.arbitrary(int))
+    await QM.pre(x != 0)
+    ref = await QM.run(newIORef(x))
+    await QM.run(modifyIORef(ref, (.+1)))
+    y = await QM.run(readIORef(ref))
+    return QM.assert_(y == x + 1)
+
+
+@do
+async def check_wrong() -> QM.PropertyM[T.Any]:
+    x = await QM.pick(Q.arbitrary(int))
+    y = await QM.run(IO(() => abs(x)))
+    await QM.monitor(Q.counterexample$(f"y = {y}"))
+    return QM.assert_(y == x)
+
+
+@do
+async def check_state() -> QM.PropertyM[T.Any]:
+    n = await QM.pick(Q.arbitrarySizedNatural)
+    await QM.run(modify((.+n)))
+    total = await QM.run(get)
+    return QM.assertWith(total == n + 1, "added")
+
+
+def test_monadic() -> None:
+    assert Q.isSuccess(check(QM.monadicIO(check_ref())))
+    assert check(QM.monadicIO(check_ref())).numDiscarded > 0
+    failure = check(QM.monadicIO(check_wrong()))
+    assert int(failure.failingTestCase[0].strip("()")) < 0
+    assert "\ny = " in failure.output
+    assert Q.isSuccess(check(QM.monadic(evalState$(?, 1), check_state())))
+    assert "Failed: added" in check(QM.monadic(evalState$(?, 2), check_state())).output
+
+
+def test_monadic_exceptions() -> None:
+    raising = QM.assertException(.__class__ ..> (==)$(ZeroDivisionError), () => 1 // 0)
+    assert Q.isSuccess(check(QM.monadicIO(raising)))
+    assert not Q.isSuccess(check(QM.monadicIO(QM.assertException(const(True), () => 1))))
+    assert not Q.isSuccess(check(QM.monadicIO(QM.stop(False))))

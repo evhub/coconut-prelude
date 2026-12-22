@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcf980c3f
+# __coconut_hash__ = 0xceb1df8d
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Data/List/Split.coco by the Coconut compiler; edit that file rather than this one.
@@ -625,4 +625,51 @@ def divvy(n: int, step: int, xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]: 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(divvy)  #319 (line in Coconut source)
 
 
-__all__ = ["Splitter", "onSublist", "oneOf", "whenElt", "defaultSplitter", "dropDelims", "keepDelimsL", "keepDelimsR", "condense", "dropInitBlank", "dropFinalBlank", "dropInnerBlanks", "dropBlanks", "startsWith", "endsWith", "split", "splitOn", "splitOneOf", "splitWhen", "endBy", "endByOneOf", "wordsBy", "linesBy", "chunksOf", "splitPlaces", "splitPlacesBlanks", "divvy"]  #329 (line in Coconut source)
+@_coconut_tco  #325 (line in Coconut source)
+def mapSplitter(func: _coconut.typing.Callable[[T.Any], T.Any], s: Splitter) -> Splitter:  #329 (line in Coconut source)
+    """
+    mapSplitter :: (b -> a) -> Splitter a -> Splitter b
+    -- a splitter that looks for its delimiters in func of each element
+    """  #333 (line in Coconut source)
+    return _coconut_tail_call_of(s._replace)(matcher=lambda xs, i: s.matcher(T.cast(T.Any, map(func, xs)), i))  #334 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapSplitter)  #329 (line in Coconut source)
+
+
+@_coconut_tco  #337 (line in Coconut source)
+def startsWithOneOf(elts: _coconut.typing.Iterable[T.Any]) -> Splitter:  #337 (line in Coconut source)
+    """
+    startsWithOneOf :: Eq a => [a] -> Splitter a
+    -- splits before each of elts, keeping it
+    """  #341 (line in Coconut source)
+    return _coconut_tail_call_of((dropInitBlank))((keepDelimsL)(oneOf(elts)))  #342 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(startsWithOneOf)  #337 (line in Coconut source)
+
+
+@_coconut_tco  #349 (line in Coconut source)
+def endsWithOneOf(elts: _coconut.typing.Iterable[T.Any]) -> Splitter:  #349 (line in Coconut source)
+    """
+    endsWithOneOf :: Eq a => [a] -> Splitter a
+    -- splits after each of elts, keeping it
+    """  #353 (line in Coconut source)
+    return _coconut_tail_call_of((dropFinalBlank))((keepDelimsR)(oneOf(elts)))  #354 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(endsWithOneOf)  #349 (line in Coconut source)
+
+
+def chop(func: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], (_coconut.typing.Tuple[T.Any, _coconut.typing.Sequence[T.Any]])], xs: _coconut.typing.Sequence[T.Any]) -> T.List[T.Any]:  #361 (line in Coconut source)
+    """
+    chop :: ([a] -> (b, [a])) -> [a] -> [b]
+    -- func takes a piece off the front of xs, over and over
+    """  #365 (line in Coconut source)
+    return (list)(unfold(lambda rest: func(rest) if rest else None, xs))  #366 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(chop)  #361 (line in Coconut source)
+
+
+__all__ = ["Splitter", "onSublist", "oneOf", "whenElt", "defaultSplitter", "dropDelims", "keepDelimsL", "keepDelimsR", "condense", "dropInitBlank", "dropFinalBlank", "dropInnerBlanks", "dropBlanks", "startsWith", "endsWith", "split", "splitOn", "splitOneOf", "splitWhen", "endBy", "endByOneOf", "wordsBy", "linesBy", "chunksOf", "splitPlaces", "splitPlacesBlanks", "divvy", "mapSplitter", "startsWithOneOf", "endsWithOneOf", "chop"]  #369 (line in Coconut source)

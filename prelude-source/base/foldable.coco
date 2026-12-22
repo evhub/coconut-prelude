@@ -55,7 +55,10 @@ def toList[A](xs: A$[]) -> A$[] =
     )
 
 
-def _list(xs: T.Any) -> list =
+def toList_[A](xs: A$[]) -> T.List[A] =
+    """
+    toList, but always a Python list
+    """
     toList(xs) |> list
 
 
@@ -63,7 +66,7 @@ def foldr[A, B](func: (A, B) -> B, init: B, xs: A$[]) -> B =
     """
     foldr :: Foldable t => (a -> b -> b) -> b -> t a -> b
     """
-    reversed(_list(xs)) |> reduce$((acc, x) => func(x, acc), ?, init)
+    reversed(toList_(xs)) |> reduce$((acc, x) => func(x, acc), ?, init)
 
 
 def foldl[A, B](func: (B, A) -> B, init: B, xs: A$[]) -> B =
@@ -81,7 +84,7 @@ def foldr1[A](func: (A, A) -> A, xs: A$[]) -> A =
     """
     foldr1 :: Foldable t => (a -> a -> a) -> t a -> a
     """
-    reversed(_list(xs)) |> reduce$((acc, x) => func(x, acc))
+    reversed(toList_(xs)) |> reduce$((acc, x) => func(x, acc))
 
 
 def foldl1[A](func: (A, A) -> A, xs: A$[]) -> A =
@@ -399,12 +402,13 @@ def mapAccumR[S, A, B](func: (S, A) -> (S; B), init: S, xs: A$[]) -> (S; B[]) =
     mapAccumR :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
     """
     (acc, ys[::-1]) where:
-        acc, ys = mapAccumL(func, init, reversed(_list(xs)))
+        acc, ys = mapAccumL(func, init, reversed(toList_(xs)))
 
 
 __all__ = [
     "Foldable",
     "toList",
+    "toList_",
     "foldr",
     "foldl",
     "foldr_",

@@ -694,6 +694,7 @@ case def _alt:
     type(x: T.Any, y: T.Any) -> T.Any
     case(x, y if x `defines` "__alt__") = method(x, "__alt__")(y)
     case(_ `isinstance` (Fail, Empty), y) = y
+    case(x `isinstance` Polymorphic, y) = ByType("<|>", example => alt(x `asTypeOf` example, y `asTypeOf` example))
     case(x `isinstance` (str, bytes, list, tuple), y) = x + y
     case(x `isinstance` _Iterator, y) = x :: y
     case(x `isinstance` _Iterable, y) = rebuild(x, x :: y)

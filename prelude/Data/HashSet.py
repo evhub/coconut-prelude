@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa712206e
+# __coconut_hash__ = 0xa8aba74a
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Data/HashSet.coco by the Coconut compiler; edit that file rather than this one.
@@ -90,50 +90,66 @@ else:  #7 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
 
-from prelude.Data.Set import Set  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import empty  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import singleton  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import union  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import unions  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import map  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import difference  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import intersection  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import member  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import null  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import size  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import isSubsetOf  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import insert  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import delete  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import filter  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import toList  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import fromList  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import foldr  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Data.Set import foldl  # NOQA (re-exported)  #9 (line in Coconut source)
+from prelude.base.types import Maybe  #9 (line in Coconut source)
+from prelude.base.types import Just  #9 (line in Coconut source)
+from prelude.base.types import nothing  #9 (line in Coconut source)
 
-HashSet = Set  #31 (line in Coconut source)
+from prelude.Data.Set import Set  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import empty  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import singleton  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import union  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import unions  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import map  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import difference  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import intersection  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import member  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import null  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import size  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import isSubsetOf  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import insert  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import delete  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import filter  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import toList  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import fromList  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import foldr  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import foldl  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import disjoint  # NOQA (re-exported)  #11 (line in Coconut source)
 
-foldr_ = foldr  #33 (line in Coconut source)
-foldl_ = foldl  #34 (line in Coconut source)
+HashSet = Set  #34 (line in Coconut source)
+
+foldr_ = foldr  #36 (line in Coconut source)
+foldl_ = foldl  #37 (line in Coconut source)
 
 
-def toMap(s: T.AbstractSet[T.Any]) -> T.Mapping[T.Any, None]:  #37 (line in Coconut source)
+def toMap(s: T.AbstractSet[T.Any]) -> T.Mapping[T.Any, None]:  #40 (line in Coconut source)
     """
     toMap :: HashSet a -> HashMap a ()
-    """  #40 (line in Coconut source)
-    return _coconut_frozendict({x: None for x in s})  #41 (line in Coconut source)
+    """  #43 (line in Coconut source)
+    return _coconut_frozendict({x: None for x in s})  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMap)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMap)  #40 (line in Coconut source)
 
 
-def fromMap(m: T.Mapping[T.Any, T.Any]) -> T.FrozenSet[T.Any]:  #44 (line in Coconut source)
+def fromMap(m: T.Mapping[T.Any, T.Any]) -> T.FrozenSet[T.Any]:  #47 (line in Coconut source)
     """
     fromMap :: HashMap a () -> HashSet a
-    """  #47 (line in Coconut source)
-    return frozenset(m)  #48 (line in Coconut source)
+    """  #50 (line in Coconut source)
+    return frozenset(m)  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromMap)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromMap)  #47 (line in Coconut source)
 
 
-__all__ = ["HashSet", "toMap", "fromMap", "foldr_", "foldl_", "empty", "singleton", "union", "unions", "map", "difference", "intersection", "member", "null", "size", "isSubsetOf", "insert", "delete", "filter", "toList", "fromList", "foldr", "foldl"]  #51 (line in Coconut source)
+def lookupElement(x: T.Any, s: T.AbstractSet[T.Any]) -> Maybe[T.Any]:  #54 (line in Coconut source)
+    """
+    lookupElement :: Hashable a => a -> HashSet a -> Maybe a
+    -- s's own copy of an element that's equal to x
+    """  #58 (line in Coconut source)
+    return next((Just(y) for y in s if y == x), nothing) if x in s else nothing  #59 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupElement)  #54 (line in Coconut source)
+
+
+__all__ = ["HashSet", "toMap", "fromMap", "foldr_", "foldl_", "empty", "singleton", "union", "unions", "map", "difference", "intersection", "member", "null", "size", "isSubsetOf", "insert", "delete", "filter", "toList", "fromList", "foldr", "foldl", "disjoint", "lookupElement"]  #62 (line in Coconut source)

@@ -1,0 +1,97 @@
+"""Tests for the rest of the async package."""
+
+from prelude import Left, Right, Unit, IO, pure, bind, seqM, ap, lt, eq
+from prelude.Data.Either import isLeft
+from prelude.base.io import unIO
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import (
+    Async,
+    AsyncCancelled,
+    ConcurrentlyE,
+    ExceptionInLinkedThread,
+    asyncOn,
+    asyncBound,
+    asyncWithUnmask,
+    async_,
+    cancel,
+    cancelMany,
+    compareAsyncs,
+    concurrentlyE,
+    link2,
+    linkOnly,
+    wait,
+    waitAnyCatchCancel,
+    waitCatch,
+    waitEitherCancel,
+    waitEitherCatchCancel,
+    withAsync,
+    withAsyncWithUnmask,
+)
+from prelude.Control.Exception import mask_, throwIO, try_
+
+forever_: IO[Unit] = threadDelay(10**8)
+
+
+def _failing(msg: str) -> IO[Unit] = throwIO(ValueError(msg))
+
+
+def _outcome(a: Async[Unit]) -> type = type(unIO(waitCatch(a)).x)
+
+
+def test_cancelling() -> None:
+    asyncs = [unIO(async_(forever_)) for _ in range(3)]
+    unIO(cancelMany(asyncs))
+    assert [_outcome(a) for a in asyncs] == [AsyncCancelled] * 3
+
+    slow, quick = unIO(async_(forever_)), unIO(async_(pure(())))
+    assert unIO(waitEitherCancel(slow, quick)) == Right(())
+    assert _outcome(slow) is AsyncCancelled
+
+    other, failing = unIO(async_(forever_)), unIO(async_(_failing("no")))
+    first, result = unIO(waitAnyCatchCancel([other, failing]))
+    assert first == failing
+    assert isLeft(result)
+    assert _outcome(other) is AsyncCancelled
+
+
+def test_wait_either_catch_cancel() -> None:
+    slow, failing = unIO(async_(forever_)), unIO(async_(_failing("no")))
+    result = unIO(waitEitherCatchCancel(slow, failing))
+    assert result `isinstance` Right
+    assert isLeft(result.x)
+    assert _outcome(slow) is AsyncCancelled
+
+
+def test_starting() -> None:
+    assert unIO(asyncOn(0, pure(1)) `bind` wait) == 1
+    assert unIO(asyncBound(pure(2)) `bind` wait) == 2
+    a = unIO(mask_(asyncWithUnmask(unmask => unmask(forever_))))
+    unIO(cancel(a))
+    assert _outcome(a) is AsyncCancelled
+    assert unIO(withAsyncWithUnmask((unmask => unmask(IO(() => 3))), wait)) == 3
+
+
+def test_linking() -> None:
+    a = unIO(async_(forever_))
+    b = unIO(async_(threadDelay(1000) `seqM` _failing("linked")))
+    unIO(link2(a, b))
+    assert _outcome(a) is ExceptionInLinkedThread
+
+    ignored = async_(_failing("ignored")) `bind` (c => linkOnly(exc => not (exc `isinstance` ValueError), c))
+    assert unIO(ignored `seqM` threadDelay(20000) `seqM` pure("ok")) == "ok"
+    noticed = withAsync(_failing("noticed"), c => linkOnly(const(True), c) `seqM` forever_)
+    assert isLeft(unIO(try_(noticed, ExceptionInLinkedThread)))
+
+
+def test_comparing() -> None:
+    a, b = unIO(async_(pure(1))), unIO(async_(pure(2)))
+    assert compareAsyncs(a, a) == eq
+    assert (compareAsyncs(a, b) == lt) != (compareAsyncs(b, a) == lt)
+
+
+def test_concurrentlyE() -> None:
+    assert unIO(concurrentlyE(IO(() => Right(1)), IO(() => Right("a")))) == Right((1, "a"))
+    assert unIO(concurrentlyE(forever_ `seqM` pure(Right(1)), IO(() => Left("stop")))) == Left("stop")
+    both = ConcurrentlyE(IO(() => Right((.+1))))
+    assert unIO((both `ap` ConcurrentlyE(IO(() => Right(1)))).runConcurrentlyE) == Right(2)
+    assert unIO((both `ap` ConcurrentlyE(IO(() => Left("e")))).runConcurrentlyE) == Left("e")
