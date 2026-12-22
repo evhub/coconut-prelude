@@ -24,8 +24,9 @@ import urllib.parse as _parse
 
 from prelude.base.classes import Monadic, asActionOf, bind, \fmap
 from prelude.base.io import IO
-from prelude.base.types import Unit
+from prelude.base.types import Just, Maybe, Nothing, Right, Unit, nothing
 from prelude.Data.Aeson import eitherDecode
+from prelude.Data.Maybe import catMaybes, fromMaybe
 from prelude.Network.HTTP.Types.Header import Header, _to_bytes, _to_header, hContentType
 from prelude.Network.Wai import Application, defaultRequest
 import prelude.Network.Wai.Test as _WT
@@ -34,6 +35,7 @@ from prelude.Test.Hspec.Core.Hooks import before
 from prelude.Test.Hspec.Core.Spec import Spec
 import prelude.Test.Hspec.Core.Spec as _Spec
 from prelude.Test.Hspec.Expectations import expectationFailure
+from prelude.Test.Hspec.Expectations.Contrib import annotate as _annotate
 import prelude.Data.Aeson as _Aeson
 
 
@@ -111,6 +113,14 @@ getApp: WaiSession[T.Any, Application] = WaiSession((_state, env) => IO.__pure__
 pending: WaiSession[T.Any, T.Any] = WaiSession((_state, _env) => _Spec.pending)
 
 
+def annotate[St, A](message: str, session: WaiSession[St, A]) -> WaiSession[St, A] =
+    """
+    annotate :: String -> WaiSession st a -> WaiSession st a
+    -- puts the message in any failure
+    """
+    WaiSession((state, env) => _annotate(message, session.unWaiSession(state, env)))
+
+
 def pendingWith(reason: str) -> WaiSession[T.Any, T.Any] =
     """
     pendingWith :: String -> WaiSession st ()
@@ -120,7 +130,10 @@ def pendingWith(reason: str) -> WaiSession[T.Any, T.Any] =
 
 # Requests:
 
-def request(method: bytes | str, path: bytes | str, headers: T.Any[], body: bytes | str) -> WaiSession[T.Any, SResponse]:
+
+def request(
+    method: bytes | str, path: bytes | str, headers: T.Any[], body: bytes | str
+) -> WaiSession[T.Any, SResponse]:
     """
     request :: Method -> ByteString -> [Header] -> ByteString -> WaiSession st SResponse
     """
@@ -183,14 +196,15 @@ def postHtmlForm(path: bytes | str, fields: (str; str)[]) -> WaiSession[T.Any, S
 
 # Matchers:
 
-data MatchHeader(check: (Header[], bytes) -> str?):
+
+data MatchHeader(check: (Header[], bytes) -> Maybe[str]):
     """
     data MatchHeader = MatchHeader ([Header] -> Body -> Maybe String)
-    -- given the headers and body, what's wrong with them (None if nothing)
+    -- given the headers and body, what's wrong with them, if anything
     """
 
 
-data MatchBody(check: (Header[], bytes) -> str?):
+data MatchBody(check: (Header[], bytes) -> Maybe[str]):
     """
     data MatchBody = MatchBody ([Header] -> Body -> Maybe String)
     """
@@ -200,7 +214,7 @@ def bodyEquals(body: bytes) -> MatchBody =
     """
     bodyEquals :: Body -> MatchBody
     """
-    MatchBody((_headers, actual) => _mismatch("body", *_both(actual, body)) if actual != body else None)
+    MatchBody((_headers, actual) => _unless(actual == body, _mismatch("body", *_both(actual, body))))
 
 
 def jsonBody(x: T.Any) -> MatchBody =
@@ -212,11 +226,17 @@ def jsonBody(x: T.Any) -> MatchBody =
     MatchBody((_headers, actual) => _check_json(_Aeson.toJSON(x), actual))
 
 
-def _check_json(expected: _Aeson.Value, actual: bytes) -> str? =
-    _mismatch("body", *_both(actual, _Aeson.encode(expected))) if eitherDecode(_Aeson.Value, actual) != _Aeson.Right(expected) else None
+def _check_json(expected: _Aeson.Value, actual: bytes) -> Maybe[str] =
+    _unless(
+        eitherDecode(_Aeson.Value, actual) == Right(expected),
+        _mismatch("body", *_both(actual, _Aeson.encode(expected))),
+    )
 
 
-_match_any: MatchBody = MatchBody((_headers, _body) => None)
+def _unless(ok: bool, problem: str) -> Maybe[str] = nothing if ok else Just(problem)
+
+
+_match_any: MatchBody = MatchBody((_headers, _body) => nothing)
 
 
 data ResponseMatcher(matchStatus: int = 200, matchHeaders: (MatchHeader | (T.Any; bytes | str))[] = [], matchBody: MatchBody | bytes | str = _match_any):
@@ -234,7 +254,9 @@ case def _as_matcher:
     case(body) = ResponseMatcher(200, [], body)
 
 
-def _mismatch(what: str, actual: T.Any, expected: T.Any) -> str = f"{what} mismatch:\n  expected: {expected}\n  but got:  {actual}\n"
+def _mismatch(what: str, actual: T.Any, expected: T.Any) -> str = (
+    f"{what} mismatch:\n  expected: {expected}\n  but got:  {actual}\n"
+)
 
 
 def _both(actual: bytes, expected: bytes) -> (str; str) =
@@ -264,27 +286,34 @@ case def _as_match_header:
     """
     type(wanted: MatchHeader | (T.Any; bytes | str)) -> MatchHeader
     case(wanted `isinstance` MatchHeader) = wanted
-    case(wanted) = MatchHeader((headers, _body) => None if header in headers else f"missing header:\n{formatHeader(header)}\n") where:
+    case(wanted) = MatchHeader((headers, _body) => _unless(header in headers, f"missing header:\n{formatHeader(header)}\n")) where:
         header = _to_header(wanted)
 
 
-def match_(res: SResponse, wanted: ResponseMatcher | int | str | bytes) -> str?:
+def match_(res: SResponse, wanted: ResponseMatcher | int | str | bytes) -> Maybe[str]:
     """
     match :: SResponse -> ResponseMatcher -> Maybe String
     -- what's wrong with a response
     """
     code, headers, body = _as_matcher(wanted)
     actual = res.simpleStatus.statusCode
-    missing = [problem for problem in (header.check(res.simpleHeaders, res.simpleBody) for header in map(_as_match_header, headers)) if problem is not None]
+    missing = list(
+        catMaybes([header.check(res.simpleHeaders, res.simpleBody) for header in map(_as_match_header, headers)])
+    )
     body_matcher = body if body `isinstance` MatchBody else bodyEquals(_to_bytes(body))
-    return "".join([
+    problems = "".join([
         _mismatch("status", actual, code) if actual != code else "",
-        "".join([*missing, "the actual headers were:\n", *(formatHeader(header) + "\n" for header in res.simpleHeaders)]) if missing else "",
-        body_matcher.check(res.simpleHeaders, res.simpleBody) ?? "",
-    ]) or None
+        "".join(
+            [*missing, "the actual headers were:\n", *(formatHeader(header) + "\n" for header in res.simpleHeaders)]
+        ) if missing else "",
+        fromMaybe("", body_matcher.check(res.simpleHeaders, res.simpleBody)),
+    ])
+    return _unless(not problems, problems)
 
 
-def shouldRespondWith(action: WaiSession[T.Any, SResponse], matcher: ResponseMatcher | int | str | bytes) -> WaiSession[T.Any, Unit] =
+def shouldRespondWith(
+    action: WaiSession[T.Any, SResponse], matcher: ResponseMatcher | int | str | bytes
+) -> WaiSession[T.Any, Unit] =
     """
     shouldRespondWith :: HasCallStack => WaiSession st SResponse -> ResponseMatcher -> WaiExpectation st
     """
@@ -292,9 +321,9 @@ def shouldRespondWith(action: WaiSession[T.Any, SResponse], matcher: ResponseMat
 
 
 case def _expect:
-    type(problem: str?) -> WaiSession[T.Any, Unit]
-    case(None) = WaiSession.__pure__(())
-    case(problem) = WaiSession((_state, _env) => expectationFailure(problem))
+    type(problem: Maybe[str]) -> WaiSession[T.Any, Unit]
+    case(Nothing()) = WaiSession.__pure__(())
+    case(Just(problem)) = WaiSession((_state, _env) => expectationFailure(problem))
 
 
 __all__ = [
@@ -308,6 +337,7 @@ __all__ = [
     "getApp",
     "pending",
     "pendingWith",
+    "annotate",
     "request",
     "get",
     "post",

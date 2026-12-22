@@ -1,0 +1,111 @@
+"""
+Network.Wai.Middleware.ValidateHeaders (from the wai-extra package): finds
+response headers that aren't valid, for use while an application's being
+written.
+"""
+
+from prelude.base.io import IO
+from prelude.Network.HTTP.Types.Header import Header
+from prelude.Network.HTTP.Types.Status import status500
+from prelude.Network.Wai import (
+    Application,
+    Middleware,
+    Request,
+    Response,
+    ResponseReceived,
+    responseHeaders,
+    responseLBS,
+)
+
+
+union InvalidHeaderReason:
+    """
+    data InvalidHeaderReason
+        = InvalidOctetInHeaderName Word8 | InvalidOctetInHeaderValue Word8 | TrailingWhitespaceInHeaderValue
+    """
+    data InvalidOctetInHeaderName(octet: int)
+    data InvalidOctetInHeaderValue(octet: int)
+    data TrailingWhitespaceInHeaderValue()
+
+
+data InvalidHeader(header: Header, reason: InvalidHeaderReason):
+    """
+    data InvalidHeader = InvalidHeader Header InvalidHeaderReason
+    """
+
+
+data ValidateHeadersSettings(onInvalidHeader: InvalidHeader -> Middleware):
+    """
+    data ValidateHeadersSettings = ValidateHeadersSettings {onInvalidHeader :: InvalidHeader -> Middleware}
+    """
+
+
+def validateHeadersMiddleware(settings: ValidateHeadersSettings) -> Middleware =
+    """
+    validateHeadersMiddleware :: ValidateHeadersSettings -> Middleware
+    """
+    app => _validating$(settings, app)
+
+
+def _validating(
+    settings: ValidateHeadersSettings, app: Application, req: Request, respond: Response -> IO[ResponseReceived]
+) -> IO[ResponseReceived] =
+    app(req, res => (
+        respond(res) if (problem := next(filter(None, map(_problem, responseHeaders(res))), None)) is None
+        else settings.onInvalidHeader(problem)(app)(req, respond)
+    ))
+
+
+_DELIMITERS = frozenset(b'"(),/:;<=>?@[\\]{}')
+
+
+def _problem(header: Header) -> InvalidHeader?:
+    """What's wrong with a header, if anything is."""
+    name, value = header[0].original, header[1]
+    reasons: InvalidHeaderReason$[] = (
+        [InvalidOctetInHeaderName(octet) for octet in name if not 33 <= octet <= 126 or octet in _DELIMITERS]
+        :: [InvalidOctetInHeaderValue(octet) for octet in value if (octet < 32 and octet != 9) or octet == 127]
+        :: ([TrailingWhitespaceInHeaderValue()] if value != value.strip(b" \t") else [])
+    )
+    return next((InvalidHeader(header, reason) for reason in reasons), None)
+
+
+def _show_octet(octet: int) -> str = f"'{chr(octet)}' (0x{octet:02X})" if 33 <= octet <= 126 else f"0x{octet:02X}"
+
+
+case def _show_reason:
+    type(reason: InvalidHeaderReason) -> str
+    case(InvalidOctetInHeaderName(octet)) = f"Name contains invalid octet {_show_octet(octet)}"
+    case(InvalidOctetInHeaderValue(octet)) = f"Value contains invalid octet {_show_octet(octet)}"
+    case(TrailingWhitespaceInHeaderValue()) = "Value contains trailing whitespace."
+
+
+def _explained(problem: InvalidHeader) -> Response =
+    responseLBS(status500, [("Content-Type", "text/plain")], b"".join([
+        b"Invalid response header found:\nIn header '",
+        problem.header[0].original,
+        b"' with value '",
+        problem.header[1],
+        b"': ",
+        _show_reason(problem.reason).encode(),
+        b"\nYou are seeing this error message because validateHeadersMiddleware is enabled.",
+    ]))
+
+
+#: defaultValidateHeadersSettings :: ValidateHeadersSettings
+#: -- responds with what's wrong instead
+defaultValidateHeadersSettings: ValidateHeadersSettings = ValidateHeadersSettings(
+    problem => (_app) => (_req, respond) => respond(_explained(problem))
+)
+
+
+__all__ = [
+    "InvalidHeaderReason",
+    "InvalidHeader",
+    "ValidateHeadersSettings",
+    "validateHeadersMiddleware",
+    "defaultValidateHeadersSettings",
+    "InvalidOctetInHeaderName",
+    "InvalidOctetInHeaderValue",
+    "TrailingWhitespaceInHeaderValue",
+]

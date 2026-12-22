@@ -74,6 +74,30 @@ def union_(first: Vault, second: Vault) -> Vault =
     frozendict({**second, **first})
 
 
+# Lockers:
+
+
+data Locker(vault: Vault):
+    """
+    data Locker
+    -- a value that only someone with its Key can get out
+    """
+
+
+def lock[A](key: Key[A], x: A) -> Locker =
+    """
+    lock :: Key a -> a -> Locker
+    """
+    Locker(insert(key, x, empty))
+
+
+def unlock[A](key: Key[A], locker: Locker) -> Maybe[A] =
+    """
+    unlock :: Key a -> Locker -> Maybe a
+    """
+    lookup(key, locker.vault)
+
+
 __all__ = [
     "Vault",
     "Key",
@@ -84,4 +108,7 @@ __all__ = [
     "adjust",
     "delete",
     "union_",
+    "Locker",
+    "lock",
+    "unlock",
 ]

@@ -65,18 +65,19 @@ prelude-source/
 │   ├── masking.coco         # asynchronous exceptions: masking, throwTo, interruptible waits, deadlock detection
 │   ├── ioerror.coco         # IOErrorType and GHC's IOError fields on OSErrors
 │   ├── do_notation.coco     # do notation from async functions (or generators), and among
+│   ├── http1.coco           # HTTP/1.1's heads and bodies on a socket, which Warp and http-client share
 │   ├── inttree.coco         # persistent maps from ints, for structures that change one entry at a time
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
 │   └── operators.coco       # custom operator definitions
 ├── Data/                    # Data.List (package, with NonEmpty, Split, and Extra), Text and ByteString (packages, with builders on base/builder.coco), Binary (+ Get, Put), Time (package), Maybe, Either,
 │                            #   Monoid, Map, Set, HashMap, HashSet, Sequence, Vector (+ Mutable; Unboxed, Strict, Storable, Primitive, and Generic re-export it), Tree, Array (+ MArray, ST, IO, Unboxed), Graph (+ Inductive, a package: fgl's graphs, on base/inttree's persistent maps),
-│                            #   Algorithm.Diff, DList, Colour (+ SRGB, Names, RGBSpace), Semiring/Star/Euclidean/Field/Ring (semirings), Functor.Foldable (recursion schemes), Functor.Classes, Functor/Foldable/Traversable.WithIndex, Tagged, These, Semialign/Align/Crosswalk, Aeson (JSON; a package, with Types, Key, KeyMap, Text, TH), Csv (cassava; + Streaming, Builder), Heap, FingerTree (+ IntervalMap.FingerTree, PriorityQueue.FingerTree), OrdPSQ (psqueues), MultiSet/IntMultiSet, Bimap, Scientific, CaseInsensitive, Attoparsec (a package; Internal holds the parsers and their interpreter, which Text and ByteString share), Either.Validation, UUID (+ V1, V3, V4, V5, Named, Util), Hashable, Conduit (a package; + Combinators, List, Lift, Attoparsec, Binary, Text, Zlib, Process, Foldl), Acquire, Typeable, Dynamic, Coerce, Char, …
+│                            #   Algorithm.Diff, DList, Colour (+ SRGB, Names, RGBSpace), Semiring/Star/Euclidean/Field/Ring (semirings), Functor.Foldable (recursion schemes), Functor.Classes, Functor/Foldable/Traversable.WithIndex, Tagged, These, Semialign/Align/Crosswalk, Aeson (JSON; a package, with Types, Key, KeyMap, Text, TH), Csv (cassava; + Streaming, Builder), Heap, FingerTree (+ IntervalMap.FingerTree, PriorityQueue.FingerTree), OrdPSQ (psqueues), MultiSet/IntMultiSet, Bimap, Scientific, CaseInsensitive, Attoparsec (a package; Internal holds the parsers and their interpreter, which Text and ByteString share), Vault (Lazy, Strict), Either.Validation, UUID (+ V1, V3, V4, V5, Named, Util), Hashable, Conduit (a package; + Combinators, List, Lift, Attoparsec, Binary, Text, Zlib, Process, Foldl), Acquire, Typeable, Dynamic, Coerce, Char, …
 ├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Accum, Combinators and Permutations (parser-combinators), Extra, Fix, Free, Logic, Loops, Morph, Par, STM, Trans.*, IO.Class, ST), Lens (a package; optics are functions from profunctor to profunctor, built on Lens/Internal's `plain`/`withIndices`, plus a Lens module beside each type: Data.Aeson.Lens, …), Comonad (+ Env, Store, Traced, Cofree, Trans.*),
 │                            #   Applicative, Exception, Arrow, Category, Concurrent (+ STM, whose TMQueue holds what the closable channels share, Async, QSem), Retry, Monad.Logger, Parallel.Strategies, DeepSeq, Foldl (a package; + NonEmpty, Text, ByteString), Scanl, Selective (+ Free)
 ├── Text/                    # Read (+ Lex), Show (+ Pretty), Printf, ParserCombinators.ReadP/ReadPrec, Parsec (+ Char, Combinator, Expr, Token, Language, Perm, …), Megaparsec (+ Char, Byte, their Lexers, Error, …), PrettyPrint (the pretty package), Regex (+ TDFA, Posix, PCRE, Base; Internal holds the POSIX engine)
 ├── Debug/                   # Debug.Trace
 ├── GHC/                     # Stack, Records, Exts, Float, Conc
-├── Test/                    # Test.QuickCheck (+ Monadic, All, and Instances, which arbitrary imports when it first runs: put a new type's instance there if filling in its fields could make an invalid value), Test.HUnit, Test.Hspec (Core holds Spec, Hooks, Formatters, and Runner; + Expectations, QuickCheck, Megaparsec), Test.Tasty (Core holds the tree and results, Run its workers over STM; + HUnit, QuickCheck, Hedgehog, Options, Patterns, Providers, Ingredients, CmdLine, Runners)
+├── Test/                    # Test.QuickCheck (+ Monadic, All, and Instances, which arbitrary imports when it first runs: put a new type's instance there if filling in its fields could make an invalid value), Test.HUnit, Test.Hspec (Core holds Spec, Hooks, Formatters, and Runner; + Expectations, QuickCheck, Megaparsec, and Wai, whose WaiSession is an example by way of `__evaluateExample__`), Test.Tasty (Core holds the tree and results, Run its workers over STM; + HUnit, QuickCheck, Hedgehog, Options, Patterns, Providers, Ingredients, CmdLine, Runners)
 ├── System/                  # IO (+ Error), Exit, Environment, Timeout, Console.GetOpt, FilePath, Directory, Process (+ Typed), Console.ANSI, Random, CPUTime, Info, Mem (+ Weak, StableName)
 ├── Database/                # SQLite.Simple, on sqlite3 (FromRow and FromField resolve a type into a parser once per query)
 ├── Numeric/                 # Numeric and Numeric.Natural
@@ -84,14 +85,15 @@ prelude-source/
 ├── Pipes/                   # effectful streams (the pipes package): a frame-stack interpreter, + Prelude's stages and folds, Lift, and Core
 ├── Conduit.coco            # the conduit package: Data/Conduit (a frame-stack interpreter like Pipes', with leftovers), and its Combinators with a C after their names
 ├── Lucid/                   # HTML (the lucid package): Base (HtmlT, a WriterT over a Rope of elements), Html5, Bootstrap
-├── Network/URI/             # the network-uri package, + Lens
+├── Network/                 # URI (the network-uri package, + Lens), Mime, HTTP/Types (http-types), HTTP/Client (http-client: pooled connections, redirects, cookies; + TLS, MultipartFormData), HTTP/Simple and Conduit (http-conduit), Wai (Request, Response, Middleware; + Parse, Test, EventSource, UrlMap, Middleware/*, and Handler/Warp and WarpTLS, a thread for each connection)
+├── Web/                     # Scotty (+ Cookie, Session): ActionM is a ReaderT over IO, and ScottyM a State; Cookie; HttpApiData and FormUrlEncoded, which take the type to parse first
 ├── Safe/                    # total versions of partial functions (the safe package), + Exact and Foldable
 ├── UnliftIO/                # the unliftio package: other modules' functions through `lifted` and `unlifted` (Control/Monad/IO/Unlift), for any MonadUnliftIO
 ├── Hedgehog/                # the hedgehog package: Gen and Range (modules, whose types are Gen.Gen and Range.Range), Main, and Internal (Program is the interpreter that generators and properties share; Tree, Property, Runner, Report, State for state machines, Source for where things are)
 ├── Witherable.coco          # filtering containers with effects
 ├── Extra.coco               # everything the extra package adds, from the Extra modules
 ├── Options/                 # Options.Applicative (the optparse-applicative package): Types, Common (the parser), Builder, Extra (running and failing), Help, BashCompletion
-├── examples/                # complete programs (a language, a CSV report, a bank, a job runner, a runner of checks), tested by test_examples
+├── examples/                # complete programs (a language, a CSV report, a bank, a job runner, a runner of checks, a web application), tested by test_examples
 └── tests/                   # pytest tests (test_*.coco)
 ```
 

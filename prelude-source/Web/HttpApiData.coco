@@ -1,0 +1,444 @@
+"""
+Web.HttpApiData (the http-api-data package): values as pieces of URLs, query
+parameters, and headers.
+
+    toUrlPiece(True) == "true"
+    parseUrlPiece(bool, "false") == Right(False)
+    parseQueryParams(Int8, ["127", "255"])
+    # Left("out of bounds: `255' (should be between -128 and 127)")
+
+What Haskell infers the type to be is given first. To say how your own types
+are written, define __toUrlPiece__ (and __toQueryParam__ or __toHeader__, if
+those are different) and __parseUrlPiece__, a class or static method from a
+str to an Either[str, ...]. Data types with no fields, as in
+union Color: ..., can use parseBoundedUrlPiece.
+"""
+
+import re as _re
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import asTypeOf, bind, \fmap
+from prelude.base.enum import enumFromTo, maxBound, minBound
+from prelude.base.foldable import traverse
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either, maybe, nothing
+from prelude.Data.ByteString.Builder import Builder
+from prelude.Data.Fixed import Fixed, Pico
+from prelude.Data.Int import FixedInt
+from prelude.Data.Text.Read import Reader, decimal, rational, signed
+from prelude.Data.Time.Calendar.Month import Month, fromYearMonthValid
+from prelude.Data.Time.Calendar.Quarter import Quarter, _quarters, fromYearQuarter
+from prelude.Data.Time.Clock import NominalDiffTime, nominalDiffTimeToSeconds, secondsToNominalDiffTime
+from prelude.Data.Time.Format.ISO8601 import _iso_formats, iso8601ParseM, iso8601Show
+from prelude.Data.UUID import UUID, fromText as _uuid_from_text, toText as _uuid_to_text
+from prelude.Data.Version import Version, parseVersion, showVersion
+from prelude.Network.HTTP.Types.URI import urlEncodeBuilder
+from prelude.Numeric.Natural import Natural
+from prelude.Text.Read import readMaybe
+from prelude.Text.ParserCombinators.ReadP import readP_to_S
+from prelude.util import _union_variants, field_types, type_parts
+from prelude.Web.Cookie import SetCookie, renderSetCookieBS
+
+
+# class ToHttpApiData:
+
+
+case def toUrlPiece:
+    """
+    toUrlPiece :: ToHttpApiData a => a -> Text
+    """
+    type(x: T.Any) -> str
+    case(x if x `defines` "__toUrlPiece__") = method(x, "__toUrlPiece__")()
+    case(x if x `defines` "__toQueryParam__") = method(x, "__toQueryParam__")()
+    case(x if type(x) is tuple and not x) = "_"
+    case(x `isinstance` str) = str(x)
+    case(x `isinstance` bool) = str(x).lower()
+    case(x `isinstance` bytes) = x.decode()
+    case(Just(x)) = "just " + toUrlPiece(x)
+    case(Nothing()) = "nothing"
+    case(Left(x)) = "left " + toUrlPiece(x)
+    case(Right(x)) = "right " + toUrlPiece(x)
+    case(x `isinstance` SetCookie) = toHeader(x).decode("utf-8", "replace")
+    case(x `isinstance` Version) = showVersion(x)
+    case(x `isinstance` UUID) = _uuid_to_text(x)
+    case(x `isinstance` NominalDiffTime) = show(Pico(nominalDiffTimeToSeconds(x)))
+    case(x if type(x) in _iso_formats) = iso8601Show(x)
+    case(x `isinstance` Wrapper) = toUrlPiece(x.unwrap())
+    case(x if x `isinstance` (int, float, Fixed, Month, Quarter) or _is_enumeration(type(x))) = showTextData(x)
+    case(x):
+        raise TypeError(f"no ToHttpApiData instance for {type(x).__name__}")
+
+
+def _is_enumeration(cls: T.Any) -> bool =
+    """Whether it's a type like union Color: ..., or one of its constructors, none of which have fields."""
+    bool(variants := _variants(cls)) and all(not variant._fields for variant in variants)
+
+
+def _variants(cls: T.Any) -> T.List[T.Any] =
+    list(_union_variants(cls)) or ([cls] if cls `hasattr` "_fields" else [])
+
+
+def toQueryParam(x: T.Any) -> str =
+    """
+    toQueryParam :: ToHttpApiData a => a -> Text
+    """
+    method(x, "__toQueryParam__")() if x `defines` "__toQueryParam__" else toUrlPiece(x)
+
+
+def toHeader(x: T.Any) -> bytes =
+    """
+    toHeader :: ToHttpApiData a => a -> ByteString
+    """
+    method(x, "__toHeader__")() if x `defines` "__toHeader__" else (
+        renderSetCookieBS(x) if x `isinstance` SetCookie else x if x `isinstance` bytes else toUrlPiece(x).encode()
+    )
+
+
+def toEncodedUrlPiece(x: T.Any) -> Builder =
+    """
+    toEncodedUrlPiece :: ToHttpApiData a => a -> Builder
+    -- with whatever can't be in a URL escaped
+    """
+    urlEncodeBuilder(False, toUrlPiece(x).encode())
+
+
+def toEncodedQueryParam(x: T.Any) -> Builder =
+    """
+    toEncodedQueryParam :: ToHttpApiData a => a -> Builder
+    """
+    urlEncodeBuilder(True, toQueryParam(x).encode())
+
+
+def toUrlPieces(xs: T.Any) -> T.Any =
+    """
+    toUrlPieces :: (Functor t, ToHttpApiData a) => t a -> t Text
+    """
+    \fmap(toUrlPiece, xs)
+
+
+def toQueryParams(xs: T.Any) -> T.Any =
+    """
+    toQueryParams :: (Functor t, ToHttpApiData a) => t a -> t Text
+    """
+    \fmap(toQueryParam, xs)
+
+
+# class FromHttpApiData:
+
+
+def parseUrlPiece(tp: T.Any, s: str) -> Either[str, T.Any] =
+    """
+    parseUrlPiece :: FromHttpApiData a => Text -> Either Text a
+    """
+    _parse(origin, args, s) where:
+        origin, args = type_parts(tp)
+
+
+case def _parse:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], s: str) -> Either[str, T.Any]
+    case(origin, args, s if origin `defines` "__parseUrlPiece__") = method(origin, "__parseUrlPiece__")(s, *args)
+    case(origin, args, s if origin `defines` "__parseQueryParam__") = method(origin, "__parseQueryParam__")(s, *args)
+    case(origin, _, s if origin in (str, T.Any, object)) = Right(s)
+    case(==tuple, _, s) = Right(()) if s == "_" else defaultParseError(s)
+    case(==bytes, _, s) = Right(s.encode())
+    case(==bool, _, s) = parseBoundedEnumOfI(bool, toUrlPiece, s)
+    case(==int, _, s) = runReader(signed(decimal), s)
+    case(==Natural, _, s) = runReader(signed(decimal), s) `bind` (n => (
+        Left(f"underflow: {s} (should be a non-negative integer)") if n < 0 else Right(Natural(n))
+    ))
+    case(origin, _, s if origin `_is_subclass` FixedInt) = _parse_bounded(origin, s)
+    case(==float, _, s) = runReader(rational, s)
+    case(origin, _, s if origin `_is_subclass` Fixed) = _exactly(origin, s)
+    case(==NominalDiffTime, _, s) = _exactly(secondsToNominalDiffTime, s)
+    case(==Version, _, s) = next(
+        (Right(v) for v, rest in readP_to_S(parseVersion, s) if not rest), defaultParseError(s)
+    )
+    case(==UUID, _, s) = maybe(Left("invalid UUID"), Right, _uuid_from_text(s))
+    case(==Month, _, s) = _parse_month(s)
+    case(==Quarter, _, s) = _parse_quarter(s)
+    case(origin, _, s if origin in _iso_formats) =
+        maybe(defaultParseError(s), Right, asTypeOf(iso8601ParseM(origin, s), nothing))
+    case(origin, args, s if origin is Maybe or origin is Just) =
+        Right(nothing) if s[:7].lower() == "nothing" else \fmap(Just, parseUrlPieceWithPrefix(_arg(args), "Just ", s))
+    case(==T.Union, args, s) = _first_that_fits([parseUrlPiece(tp, s) for tp in args if tp is not type(None)])
+    case(==Either, args, s) = _first_that_fits([
+        \fmap(Right, parseUrlPieceWithPrefix(_arg(args[1:]), "Right ", s)),
+        \fmap(Left, parseUrlPieceWithPrefix(_arg(args), "Left ", s)),
+    ])
+    case(origin, args, s if origin `_is_subclass` Wrapper) =
+        \fmap(origin, parseUrlPiece(_arg(tuple(field_types(origin, args).values())), s))
+    case(origin, _, s if _is_enumeration(origin)) =
+        next(
+            (Right(x) for x in (variant() for variant in _variants(origin)) if toUrlPiece(x).lower() == s.lower()),
+            defaultParseError(s),
+        )
+    case(origin, _, _):
+        raise TypeError(f"no FromHttpApiData instance for {getattr(origin, '__name__', origin)}")
+
+
+def _arg(args: T.Any[]) -> T.Any = args[0] if args else T.Any
+
+
+def _is_subclass(origin: T.Any, cls: type) -> bool = origin `isinstance` type and origin `issubclass` cls
+
+
+def _first_that_fits(results: Either[str, T.Any][]) -> Either[str, T.Any] =
+    next((r for r in results if r `isinstance` Right), results[-1])
+
+
+def runReader(reader: Reader, s: str) -> Either[str, T.Any] =
+    """
+    runReader :: Reader a -> Text -> Either Text a
+    -- with a reader from Data.Text.Read, which has to read all of it
+    """
+    match reader(s):
+        case Left(err) = Left(f"could not parse: `{s}' ({err})")
+        case Right((x, "")) = Right(x)
+        case _ = defaultParseError(s)
+
+
+def _exactly(convert: _Fraction -> T.Any, s: str) -> Either[str, T.Any] =
+    """A number that a float isn't exact enough for."""
+    \fmap((_) => convert(_Fraction(s)), runReader(rational, s))
+
+
+def _parse_bounded(tp: T.Any, s: str) -> Either[str, T.Any] =
+    runReader(signed(decimal) if low < 0 else decimal, s) `bind` (n => (
+        Right(tp(n)) if low <= n <= high
+        else Left(f"out of bounds: `{s}' (should be between {low} and {high})")
+    )) where:
+        low, high = int(minBound(tp)), int(maxBound(tp))
+
+
+def _parse_month(s: str) -> Either[str, Month] =
+    maybe(defaultParseError(s), Right, fromYearMonthValid(int(m[1]), int(m[2])) if m else nothing) where:
+        m = _re.fullmatch("(-?[0-9]{4,})-([0-9]{2})", s, _re.ASCII)
+
+
+def _parse_quarter(s: str) -> Either[str, Quarter] =
+    Right(fromYearQuarter(int(m[1]), _quarters[int(m[2]) - 1])) if m else defaultParseError(s) where:
+        m = _re.fullmatch("(-?[0-9]{4,})-[qQ]([1-4])", s, _re.ASCII)
+
+
+def parseQueryParam(tp: T.Any, s: str) -> Either[str, T.Any] =
+    """
+    parseQueryParam :: FromHttpApiData a => Text -> Either Text a
+    """
+    method(origin, "__parseQueryParam__")(s, *args) if origin `defines` "__parseQueryParam__" else _parse(origin, args, s) where:
+        origin, args = type_parts(tp)
+
+
+def parseHeader(tp: T.Any, s: bytes) -> Either[str, T.Any] =
+    """
+    parseHeader :: FromHttpApiData a => ByteString -> Either Text a
+    """
+    method(origin, "__parseHeader__")(s, *args) if origin `defines` "__parseHeader__" else (
+        Right(s) if origin is bytes else _decoded(s) `bind` (text => _parse(origin, args, text))
+    ) where:
+        origin, args = type_parts(tp)
+
+
+def _decoded(s: bytes) -> Either[str, str]:
+    """The text that s is in UTF-8."""
+    decoded = safe_call(s.decode)
+    return Left(f"could not decode {show(s)}") if decoded.result is None else Right(decoded.result)
+
+
+def parseUrlPieces(tp: T.Any, xs: T.Any) -> Either[str, T.Any] =
+    """
+    parseUrlPieces :: (Traversable t, FromHttpApiData a) => t Text -> Either Text (t a)
+    """
+    asTypeOf(traverse(parseUrlPiece$(tp), xs), Right(()))
+
+
+def parseQueryParams(tp: T.Any, xs: T.Any) -> Either[str, T.Any] =
+    """
+    parseQueryParams :: (Traversable t, FromHttpApiData a) => t Text -> Either Text (t a)
+    """
+    asTypeOf(traverse(parseQueryParam$(tp), xs), Right(()))
+
+
+# Maybe parsers:
+
+
+def parseUrlPieceMaybe(tp: T.Any, s: str) -> Maybe[T.Any] =
+    """
+    parseUrlPieceMaybe :: FromHttpApiData a => Text -> Maybe a
+    """
+    either(const(nothing), Just, parseUrlPiece(tp, s))
+
+
+def parseHeaderMaybe(tp: T.Any, s: bytes) -> Maybe[T.Any] =
+    """
+    parseHeaderMaybe :: FromHttpApiData a => ByteString -> Maybe a
+    """
+    either(const(nothing), Just, parseHeader(tp, s))
+
+
+def parseQueryParamMaybe(tp: T.Any, s: str) -> Maybe[T.Any] =
+    """
+    parseQueryParamMaybe :: FromHttpApiData a => Text -> Maybe a
+    """
+    either(const(nothing), Just, parseQueryParam(tp, s))
+
+
+# Prefix parsers:
+
+
+def parseUrlPieceWithPrefix(tp: T.Any, prefix: str, s: str) -> Either[str, T.Any] =
+    """
+    parseUrlPieceWithPrefix :: FromHttpApiData a => Text -> Text -> Either Text a
+    -- whatever case the prefix is in
+    """
+    parseUrlPiece(tp, s[len(prefix) :]) if s.lower().startswith(prefix.lower()) else defaultParseError(s)
+
+
+def parseHeaderWithPrefix(tp: T.Any, prefix: bytes, s: bytes) -> Either[str, T.Any] =
+    """
+    parseHeaderWithPrefix :: FromHttpApiData a => ByteString -> ByteString -> Either Text a
+    """
+    parseHeader(tp, s[len(prefix) :]) if s.startswith(prefix) else defaultParseError(show(s))
+
+
+def parseQueryParamWithPrefix(tp: T.Any, prefix: str, s: str) -> Either[str, T.Any] =
+    """
+    parseQueryParamWithPrefix :: FromHttpApiData a => Text -> Text -> Either Text a
+    """
+    parseQueryParam(tp, s[len(prefix) :]) if s.lower().startswith(prefix.lower()) else defaultParseError(s)
+
+
+# Bounded enumerations:
+
+
+def parseBoundedEnumOf(tp: T.Any, shown: T.Any -> str, s: str) -> Either[str, T.Any] =
+    """
+    parseBoundedEnumOf :: (Bounded a, Enum a) => (a -> Text) -> Text -> Either Text a
+    -- whichever of tp's values is shown as s
+    """
+    next((Right(x) for x in enumFromTo(minBound(tp), maxBound(tp)) if shown(x) == s), defaultParseError(s))
+
+
+def parseBoundedEnumOfI(tp: T.Any, shown: T.Any -> str, s: str) -> Either[str, T.Any] =
+    """
+    parseBoundedEnumOfI :: (Bounded a, Enum a) => (a -> Text) -> Text -> Either Text a
+    -- in any case
+    """
+    either(const(defaultParseError(s)), Right, parseBoundedEnumOf(tp, shown ..> .lower(), s.lower()))
+
+
+def parseBoundedTextData(tp: T.Any, s: str) -> Either[str, T.Any] =
+    """
+    parseBoundedTextData :: (Show a, Bounded a, Enum a) => Text -> Either Text a
+    """
+    parseBoundedEnumOfI(tp, showTextData, s)
+
+
+def parseBoundedUrlPiece(tp: T.Any, s: str) -> Either[str, T.Any] =
+    """
+    parseBoundedUrlPiece :: (ToHttpApiData a, Bounded a, Enum a) => Text -> Either Text a
+    """
+    parseBoundedEnumOfI(tp, toUrlPiece, s)
+
+
+def parseBoundedQueryParam(tp: T.Any, s: str) -> Either[str, T.Any] =
+    """
+    parseBoundedQueryParam :: (ToHttpApiData a, Bounded a, Enum a) => Text -> Either Text a
+    """
+    parseBoundedEnumOfI(tp, toQueryParam, s)
+
+
+def parseBoundedHeader(tp: T.Any, s: bytes) -> Either[str, T.Any] =
+    """
+    parseBoundedHeader :: (ToHttpApiData a, Bounded a, Enum a) => ByteString -> Either Text a
+    """
+    next((Right(x) for x in enumFromTo(minBound(tp), maxBound(tp)) if toHeader(x) == s), defaultParseError(show(s)))
+
+
+# Helpers:
+
+
+def defaultParseError(s: str) -> Either[str, T.Any] =
+    """
+    defaultParseError :: Text -> Either Text a
+    """
+    Left(f"could not parse: `{s}'")
+
+
+def parseMaybeTextData(parse: str -> Maybe[T.Any], s: str) -> Either[str, T.Any] =
+    """
+    parseMaybeTextData :: (Text -> Maybe a) -> Text -> Either Text a
+    """
+    maybe(defaultParseError(s), Right, parse(s))
+
+
+def showTextData(x: T.Any) -> str =
+    """
+    showTextData :: Show a => a -> Text
+    -- in lower case
+    """
+    show(x).lower()
+
+
+def readTextData(tp: T.Any, s: str) -> Either[str, T.Any] =
+    """
+    readTextData :: Read a => Text -> Either Text a
+    """
+    parseMaybeTextData(readMaybe$(?, tp), s)
+
+
+data LenientData[A](getLenientData: Either[str, A]):
+    """
+    newtype LenientData a = LenientData {getLenientData :: Either Text a}
+    -- one that's there, but might not have been possible to parse
+    """
+
+    @staticmethod
+    def __parseUrlPiece__(s: str, *args: T.Any) -> Either[str, T.Any] = Right(
+        LenientData(parseUrlPiece(_arg(args), s))
+    )
+
+    @staticmethod
+    def __parseQueryParam__(s: str, *args: T.Any) -> Either[str, T.Any] = Right(
+        LenientData(parseQueryParam(_arg(args), s))
+    )
+
+    @staticmethod
+    def __parseHeader__(s: bytes, *args: T.Any) -> Either[str, T.Any] = Right(LenientData(parseHeader(_arg(args), s)))
+
+
+__all__ = [
+    "Color",
+    "toUrlPiece",
+    "toQueryParam",
+    "toHeader",
+    "toEncodedUrlPiece",
+    "toEncodedQueryParam",
+    "toUrlPieces",
+    "toQueryParams",
+    "parseUrlPiece",
+    "runReader",
+    "parseQueryParam",
+    "parseHeader",
+    "parseUrlPieces",
+    "parseQueryParams",
+    "parseUrlPieceMaybe",
+    "parseHeaderMaybe",
+    "parseQueryParamMaybe",
+    "parseUrlPieceWithPrefix",
+    "parseHeaderWithPrefix",
+    "parseQueryParamWithPrefix",
+    "parseBoundedEnumOf",
+    "parseBoundedEnumOfI",
+    "parseBoundedTextData",
+    "parseBoundedUrlPiece",
+    "parseBoundedQueryParam",
+    "parseBoundedHeader",
+    "defaultParseError",
+    "parseMaybeTextData",
+    "showTextData",
+    "readTextData",
+    "LenientData",
+]

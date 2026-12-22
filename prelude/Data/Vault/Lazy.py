@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1566b334
+# __coconut_hash__ = 0x94d4f5a
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../prelude-source/Data/Vault/Lazy.coco by the Coconut compiler; edit that file rather than this one.
@@ -201,16 +201,76 @@ def union_(first: Vault, second: Vault) -> Vault:  #69 (line in Coconut source)
     return _coconut_tail_call_of(frozendict)({**second, **first})  #74 (line in Coconut source)
 
 
+# Lockers:
+
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(union_)  #69 (line in Coconut source)
 
 
-__all__ = [  #77 (line in Coconut source)
-    "Vault",  #78 (line in Coconut source)
-    "Key",  #79 (line in Coconut source)
-    "newKey",  #80 (line in Coconut source)
-    "empty",  #81 (line in Coconut source)
-    "lookup",  #82 (line in Coconut source)
-    "insert",  #83 (line in Coconut source)
-    "adjust",  #84 (line in Coconut source)
-    "delete",  #85 (line in Coconut source)
-    "union_"]  #86 (line in Coconut source)
+class Locker(_coconut.typing.NamedTuple("Locker", [("vault", 'Vault')])):  #80 (line in Coconut source)
+    """
+    data Locker
+    -- a value that only someone with its Key can get out
+    """  #84 (line in Coconut source)
+
+
+    __slots__ = ()  #80 (line in Coconut source)
+    _coconut_is_data = True  #80 (line in Coconut source)
+    __match_args__ = ('vault',)  #80 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #80 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #80 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #80 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #80 (line in Coconut source)
+    def __eq__(self, other):  #80 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #80 (line in Coconut source)
+    def __hash__(self):  #80 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #80 (line in Coconut source)
+    if not TYPE_CHECKING:  #80 (line in Coconut source)
+        vault: Vault  #80 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #80 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #80 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #80 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #80 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #80 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (vault,) = _coconut.data_field_getters(1)  #80 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #80 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('vault',))  #80 (line in Coconut source)
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #87 (line in Coconut source)
+
+def lock(key: Key[_coconut_typevar_A_4], x: _coconut_typevar_A_4) -> Locker:  #87 (line in Coconut source)
+    """
+    lock :: Key a -> a -> Locker
+    """  #90 (line in Coconut source)
+    return Locker(insert(key, x, empty))  #91 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lock)  #87 (line in Coconut source)
+
+
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #94 (line in Coconut source)
+
+@_coconut_tco  #94 (line in Coconut source)
+def unlock(key: Key[_coconut_typevar_A_5], locker: Locker) -> Maybe[_coconut_typevar_A_5]:  #94 (line in Coconut source)
+    """
+    unlock :: Key a -> Locker -> Maybe a
+    """  #97 (line in Coconut source)
+    return _coconut_tail_call_of(lookup)(key, locker.vault)  #98 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlock)  #94 (line in Coconut source)
+
+
+__all__ = [  #101 (line in Coconut source)
+    "Vault",  #102 (line in Coconut source)
+    "Key",  #103 (line in Coconut source)
+    "newKey",  #104 (line in Coconut source)
+    "empty",  #105 (line in Coconut source)
+    "lookup",  #106 (line in Coconut source)
+    "insert",  #107 (line in Coconut source)
+    "adjust",  #108 (line in Coconut source)
+    "delete",  #109 (line in Coconut source)
+    "union_",  #110 (line in Coconut source)
+    "Locker",  #111 (line in Coconut source)
+    "lock",  #112 (line in Coconut source)
+    "unlock"]  #113 (line in Coconut source)

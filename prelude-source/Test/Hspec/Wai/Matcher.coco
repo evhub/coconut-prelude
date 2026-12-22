@@ -1,0 +1,19 @@
+"""Test.Hspec.Wai.Matcher (from the hspec-wai package): what Test.Hspec.Wai's shouldRespondWith uses."""
+
+from prelude.Test.Hspec.Wai import (  # NOQA (re-exported)
+    MatchBody,
+    MatchHeader,
+    ResponseMatcher,
+    bodyEquals,
+    formatHeader,
+    match_,
+)
+
+__all__ = [
+    "ResponseMatcher",
+    "MatchHeader",
+    "MatchBody",
+    "bodyEquals",
+    "formatHeader",
+    "match_",
+]

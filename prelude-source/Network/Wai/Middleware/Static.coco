@@ -11,14 +11,27 @@ A Policy says what file there is for a path, if any. If there isn't one, it's
 the application that answers.
 """
 
+import email.utils as _email
+import functools as _functools
+import hashlib as _hashlib
 import os as _os
 
 from prelude.base.classes import alt, bind
-from prelude.base.types import Just, Maybe, nothing
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, maybe, nothing
 from prelude.Data.List import lookup
-from prelude.Network.HTTP.Types.Status import status200
+from prelude.Network.HTTP.Types.Header import (
+    Header,
+    hCacheControl,
+    hETag,
+    hIfModifiedSince,
+    hIfNoneMatch,
+    hLastModified,
+    hVary,
+)
+from prelude.Network.HTTP.Types.Status import status200, status304
 from prelude.Network.Mime import defaultMimeLookup
-from prelude.Network.Wai import Middleware, Request, Response, responseFile
+from prelude.Network.Wai import Middleware, Request, Response, responseFile, responseLBS
 
 operator >->
 
@@ -134,7 +147,98 @@ def unsafeStaticPolicy(chosen: Policy) -> Middleware =
     unsafeStaticPolicy :: Policy -> Middleware
     -- without making sure that the path stays in the folder
     """
-    app => (req, respond) => app(req, respond) if (found := _file_for(chosen, req)) is None else respond(found)
+    unsafeStaticPolicyWithOptions(defaultOptions, chosen)
+
+
+# With caching:
+
+
+data FileMeta(fm_lastModified: bytes, fm_etag: bytes, fm_fileName: str):
+    """
+    data FileMeta = FileMeta {fm_lastModified :: ByteString, fm_etag :: ByteString, fm_fileName :: FilePath}
+    """
+
+
+union CachingStrategy:
+    """
+    data CachingStrategy = NoCaching | PublicStaticCaching | CustomCaching (FileMeta -> RequestHeaders)
+    -- PublicStaticCaching lets anyone keep a file for some minutes, and then ask
+    --  whether it's changed
+    """
+    data NoCaching()
+    data PublicStaticCaching()
+    data CustomCaching(headers_for: FileMeta -> Header[])
+
+
+data CacheContainer(meta_for: (str -> FileMeta)?, strategy: CachingStrategy):
+    """
+    data CacheContainer
+    -- see initCaching
+    """
+
+
+def initCaching(strategy: CachingStrategy) -> IO[CacheContainer] =
+    """
+    initCaching :: CachingStrategy -> IO CacheContainer
+    -- which remembers what's in each file for as long as it isn't modified
+    """
+    IO(() => CacheContainer(_meta_for$(_functools.lru_cache(maxsize=200)(_file_meta)), strategy))
+
+
+def _meta_for(remembered: (str, int, int) -> FileMeta, path: str) -> FileMeta = remembered(path, info.st_mtime_ns, info.st_size) where:
+    info = _os.stat(path)
+
+
+def _file_meta(path: str, modified: int, _size: int) -> FileMeta:
+    with \open(path, "rb") as contents:
+        digest = _hashlib.sha1(contents.read(), usedforsecurity=False).hexdigest()
+    return FileMeta(_email.formatdate(modified // 10**9, usegmt=True).encode(), f'"{digest}"'.encode(), path)
+
+
+def getMimeType(path: str) -> bytes =
+    """
+    getMimeType :: FilePath -> MimeType
+    -- by its extension
+    """
+    found + b"; charset=utf-8" if found.startswith(b"text/") else found where:
+        found = defaultMimeLookup(path)
+
+
+data Options(
+    cacheContainer: CacheContainer = CacheContainer(None, NoCaching()),
+    mimeTypes: str -> bytes = getMimeType,
+):
+    """
+    data Options = Options {cacheContainer :: CacheContainer, mimeTypes :: FilePath -> MimeType}
+    """
+
+
+#: defaultOptions :: Options
+#: -- without caching
+defaultOptions: Options = Options()
+
+
+def staticPolicyWithOptions(options: Options, chosen: Policy) -> Middleware =
+    """
+    staticPolicyWithOptions :: Options -> Policy -> Middleware
+    """
+    unsafeStaticPolicyWithOptions(options, noDots() >-> isNotAbsolute() >-> chosen)
+
+
+def staticWithOptions(options: Options) -> Middleware =
+    """
+    staticWithOptions :: Options -> Middleware
+    """
+    staticPolicyWithOptions(options, Policy(Just))
+
+
+def unsafeStaticPolicyWithOptions(options: Options, chosen: Policy) -> Middleware =
+    """
+    unsafeStaticPolicyWithOptions :: Options -> Policy -> Middleware
+    """
+    app => (req, respond) => IO(() => _file_for(options, chosen, req)).__bind__(
+        found => app(req, respond) if found is None else respond(found)
+    )
 
 
 #: static :: Middleware
@@ -142,25 +246,53 @@ def unsafeStaticPolicy(chosen: Policy) -> Middleware =
 static: Middleware = staticPolicy(Policy(Just))
 
 
-def _file_for(chosen: Policy, req: Request) -> Response?:
+def _file_for(options: Options, chosen: Policy, req: Request) -> Response?:
     path = "/".join(req.pathInfo)
     if req.requestMethod not in (b"GET", b"HEAD") or "\0" in path:
         return None
     match chosen.tryPolicy(path):
         case Just(found) if _os.path.isfile(found):
-            return responseFile(status200, [("Content-Type", _content_type(found))], found)
+            return _served(options, req, found)
         case _:
             return None
 
 
-def _content_type(path: str) -> bytes =
-    found + b"; charset=utf-8" if found.startswith(b"text/") else found where:
-        found = defaultMimeLookup(path)
+def _served(options: Options, req: Request, path: str) -> Response:
+    meta_for, strategy = options.cacheContainer
+    if meta_for is None or strategy `isinstance` NoCaching:
+        return responseFile(status200, [("Content-Type", options.mimeTypes(path))], path)
+    else:
+        meta = meta_for(path)
+        headers = _cache_headers(strategy, meta)
+        return responseLBS(status304, headers, b"") if _has_it(meta, req) else (
+            responseFile(status200, [("Content-Type", options.mimeTypes(path)), *headers], path)
+        )
+
+
+def _has_it(meta: FileMeta, req: Request) -> bool:
+    """Whether what the browser has already is the same."""
+    tags = lookup(hIfNoneMatch, req.requestHeaders)
+    return maybe(
+        lookup(hIfModifiedSince, req.requestHeaders) == Just(meta.fm_lastModified),
+        given => meta.fm_etag in [tag.strip().removeprefix(b"W/") for tag in given.split(b",")],
+        tags,
+    )
+
+
+case def _cache_headers:
+    type(strategy: CachingStrategy, meta: FileMeta) -> Header[]
+    case(NoCaching(), _) = []
+    case(PublicStaticCaching(), meta) = [
+        (hCacheControl, b"no-transform,public,max-age=300,s-maxage=900"),
+        (hLastModified, meta.fm_lastModified),
+        (hETag, meta.fm_etag),
+        (hVary, b"Accept-Encoding"),
+    ]
+    case(CustomCaching(headers_for), meta) = headers_for(meta)
 
 
 __all__ = [
     "Policy",
-    (>->).__name__,
     "policy",
     "predicate",
     "addBase",
@@ -173,6 +305,19 @@ __all__ = [
     "only",
     "staticPolicy",
     "unsafeStaticPolicy",
+    "FileMeta",
+    "CachingStrategy",
+    "CacheContainer",
+    "initCaching",
+    "getMimeType",
+    "Options",
+    "defaultOptions",
+    "staticPolicyWithOptions",
+    "staticWithOptions",
+    "unsafeStaticPolicyWithOptions",
     "static",
     (>->).__name__,
+    "NoCaching",
+    "PublicStaticCaching",
+    "CustomCaching",
 ]

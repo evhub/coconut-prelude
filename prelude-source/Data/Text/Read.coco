@@ -15,7 +15,7 @@ type Reader = str -> Either[str, (T.Any; str)]
 
 _digits = _re.compile(r"[0-9]+")
 _hex_digits = _re.compile(r"[0-9a-fA-F]+")
-_rational = _re.compile(r"[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?")
+_rational = _re.compile(r"[+-]?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?")
 
 
 def _read_match(
@@ -29,16 +29,18 @@ def _reader(pattern: _re.Pattern, convert: str -> T.Any, expected: str) -> Reade
     _read_match$(pattern, convert, expected)
 
 
+_hexadecimal = _reader(_hex_digits, int$(?, 16), "a hexadecimal digit")
+
 #: decimal :: Integral a => Reader a
 #: -- reads a non-negative decimal integer
 decimal: Reader = _reader(_digits, int, "a digit")
 
 #: hexadecimal :: Integral a => Reader a
-#: -- reads a non-negative hexadecimal integer (without a leading "0x")
-hexadecimal: Reader = _reader(_hex_digits, int$(?, 16), "a hexadecimal digit")
+#: -- reads a non-negative hexadecimal integer, which can start with "0x"
+hexadecimal: Reader = t => _hexadecimal(t[2:] if t[:2] in ("0x", "0X") else t)
 
 #: rational :: Fractional a => Reader a
-#: -- reads a decimal number with an optional fraction and exponent
+#: -- reads a decimal number with an optional sign, fraction, and exponent
 rational: Reader = _reader(_rational, float, "a digit")
 
 #: double :: Reader Double

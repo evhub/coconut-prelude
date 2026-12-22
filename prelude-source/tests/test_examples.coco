@@ -4,10 +4,13 @@ import typing as T
 
 import pytest
 
+from prelude import Just, bind, nothing, seqM
 from prelude.base.io import unIO
-from prelude.examples import bank, checks, jobs, language
+from prelude.examples import bank, checks, jobs, language, links
 from prelude.examples.report import main as report_main
+from prelude.Database.SQLite.Simple import withConnection
 from prelude.System.Environment import withArgs
+import prelude.Test.Hspec.Wai as W
 from prelude.tests.helpers import raised
 
 
@@ -65,3 +68,23 @@ def test_checks(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     flag.touch()
     unIO(run)
     assert f"ok   test -e {flag} (fixed since 20" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("request_, response", [
+    (W.get("/"), W.ResponseMatcher(200, [("Content-Type", "text/html; charset=utf-8")], W.MatchBody((_, body) => (
+        nothing if b'<li><a href=\"/1\">https://example.com/?a&amp;b</a> (1 visits)</li>' in body else Just("no link")
+    )))),
+    (W.get("/1"), W.ResponseMatcher(302, [("Location", "https://example.com/?a&b")])),
+    (W.get("/2"), W.ResponseMatcher(404, [], "<h1>404 Not Found</h1>There's no such link.")),
+    (W.get("/links"), W.jsonBody([{"id": 1, "url": "https://example.com/?a&b", "visits": 1}])),
+    (
+        W.post("/links", '{"url": "http://b"}'),
+        W.ResponseMatcher(201, [], W.jsonBody({"id": 2, "url": "http://b", "visits": 0})),
+    ),
+    (W.post("/links", '{"url": "javascript:alert(1)"}'), 400),
+    (W.postHtmlForm("/", [("url", "http://b")]), W.ResponseMatcher(302, [("Location", "/")])),
+])
+def test_links(request_: T.Any, response: T.Any) -> None:
+    prepared = W.postHtmlForm("/", [("url", "https://example.com/?a&b")]) `seqM` W.get("/1")
+    checked = prepared `seqM` (request_ `W.shouldRespondWith` response)
+    assert unIO(withConnection(":memory:", conn => links.application(conn) `bind` W.runWaiSession$(checked))) == ()

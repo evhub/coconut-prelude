@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x56f918e1
+# __coconut_hash__ = 0x655b38f4
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Types/Version.coco by the Coconut compiler; edit that file rather than this one.
@@ -130,11 +130,14 @@ http11: HttpVersion = HttpVersion(1, 1)  #20 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #20 (line in Coconut source)
 http20: HttpVersion = HttpVersion(2, 0)  #21 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #21 (line in Coconut source)
+http30: HttpVersion = HttpVersion(3, 0)  #22 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #22 (line in Coconut source)
 
 
-__all__ = [  #24 (line in Coconut source)
-    "HttpVersion",  #25 (line in Coconut source)
-    "http09",  #26 (line in Coconut source)
-    "http10",  #27 (line in Coconut source)
-    "http11",  #28 (line in Coconut source)
-    "http20"]  #29 (line in Coconut source)
+__all__ = [  #25 (line in Coconut source)
+    "HttpVersion",  #26 (line in Coconut source)
+    "http09",  #27 (line in Coconut source)
+    "http10",  #28 (line in Coconut source)
+    "http11",  #29 (line in Coconut source)
+    "http20",  #30 (line in Coconut source)
+    "http30"]  #31 (line in Coconut source)

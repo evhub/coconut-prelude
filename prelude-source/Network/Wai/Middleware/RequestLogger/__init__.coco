@@ -19,13 +19,16 @@ from prelude.base.classes import bind
 from prelude.base.io import IO, unIO
 from prelude.base.show import show
 from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
+from prelude.Data.ByteString.Builder import Builder, toLazyByteString
 from prelude.Data.CaseInsensitive import mk
-from prelude.Data.IORef import atomicModifyIORef, newIORef
+from prelude.Data.IORef import IORef, atomicModifyIORef, modifyIORef, newIORef, readIORef
 from prelude.Data.List import lookup
 from prelude.Data.Time.Clock import NominalDiffTime, secondsToNominalDiffTime
-from prelude.Network.HTTP.Types.Header import hAccept
+from prelude.Network.HTTP.Types.Header import Header, hAccept
 from prelude.Network.HTTP.Types.Status import Status
 from prelude.Network.Wai import (
+    ResponseBuilder,
+    ResponseStream,
     Application,
     KnownLength,
     Middleware,
@@ -39,8 +42,28 @@ from prelude.Network.Wai import (
     setRequestBodyChunks,
 )
 from prelude.Network.Wai.Header import contentLength
-from prelude.Network.Wai.Parse import Param, getRequestBodyType, lbsBackEnd, noLimitParseRequestBodyOptions, sinkRequestBodyEx
-from prelude.System.Console.ANSI import Color, Cyan, Dull, Foreground, Green, Magenta, Red, Reset, SetColor, White, Yellow, Blue, setSGRCode
+from prelude.Network.Wai.Parse import (
+    Param,
+    getRequestBodyType,
+    lbsBackEnd,
+    noLimitParseRequestBodyOptions,
+    sinkRequestBodyEx,
+)
+from prelude.System.Console.ANSI import (
+    Color,
+    Cyan,
+    Dull,
+    Foreground,
+    Green,
+    Magenta,
+    Red,
+    Reset,
+    SetColor,
+    White,
+    Yellow,
+    Blue,
+    setSGRCode,
+)
 import prelude.System.IO as _IO
 
 
@@ -113,8 +136,15 @@ defaultDetailedSettings: DetailedSettings = DetailedSettings()
 type OutputFormatter = (str, Request, Status, Maybe[int]) -> str
 #: type OutputFormatterWithDetails =
 #: --  ZonedDate -> Request -> Status -> Maybe Integer -> NominalDiffTime -> [ByteString] -> Builder -> LogStr
-#: -- given how long it took and the request's body too
-type OutputFormatterWithDetails = (str, Request, Status, Maybe[int], NominalDiffTime, bytes) -> str
+#: -- given how long it took, the request's body, and the response's (unless it's
+#: --  from a file) too
+type OutputFormatterWithDetails = (str, Request, Status, Maybe[int], NominalDiffTime, bytes, bytes) -> str
+#: type OutputFormatterWithDetailsAndHeaders =
+#: --  ZonedDate -> Request -> Status -> Maybe Integer -> NominalDiffTime -> [ByteString] -> Builder -> [Header] -> LogStr
+#: -- given the response's headers too
+type OutputFormatterWithDetailsAndHeaders = (
+    (str, Request, Status, Maybe[int], NominalDiffTime, bytes, bytes, Header[]) -> str
+)
 
 
 union OutputFormat:
@@ -123,6 +153,7 @@ union OutputFormat:
         = Apache IPAddrSource | ApacheWithSettings ApacheSettings
         | Detailed Bool | DetailedWithSettings DetailedSettings
         | CustomOutputFormat OutputFormatter | CustomOutputFormatWithDetails OutputFormatterWithDetails
+        | CustomOutputFormatWithDetailsAndHeaders OutputFormatterWithDetailsAndHeaders
     """
     data Apache(source: IPAddrSource)
     data ApacheWithSettings(settings: ApacheSettings)
@@ -130,6 +161,7 @@ union OutputFormat:
     data DetailedWithSettings(settings: DetailedSettings)
     data CustomOutputFormat(formatter: OutputFormatter)
     data CustomOutputFormatWithDetails(formatter: OutputFormatterWithDetails)
+    data CustomOutputFormatWithDetailsAndHeaders(formatter: OutputFormatterWithDetailsAndHeaders)
 
 
 #: type Callback = LogStr -> IO ()
@@ -190,12 +222,19 @@ case def _logger:
     case(Detailed(colors), write) = app => _detailed$(DetailedSettings(colors), write, app)
     case(DetailedWithSettings(settings), write) = app => _detailed$(settings, write, app)
     case(CustomOutputFormat(formatter), write) = _simple(formatter, const(True), write)
-    case(CustomOutputFormatWithDetails(formatter), write) = app => _with_details$(formatter, write, app)
+    case(CustomOutputFormatWithDetails(formatter), write) = app => _with_details$(
+        (*args) => formatter(*args[:-1]), write, app
+    )
+    case(CustomOutputFormatWithDetailsAndHeaders(formatter), write) = app => _with_details$(formatter, write, app)
 
 
 def _simple(formatter: OutputFormatter, pred: (Request, Response) -> bool, write: _Write) -> Middleware =
     app => (req, respond) => app(req, res => (
-        (write(formatter(_now(), req, responseStatus(res), contentLength(responseHeaders(res)))) if pred(req, res) else IO.__pure__(()))
+        (
+            write(formatter(_now(), req, responseStatus(res), contentLength(responseHeaders(res))))
+            if pred(req, res)
+            else IO.__pure__(())
+        )
         `bind` ((_) => respond(res))
     ))
 
@@ -211,7 +250,14 @@ case def _address:
 
 
 def _from_header(req: Request) -> str? =
-    next((value.split(b",")[0].strip().decode("latin-1") for name, value in req.requestHeaders if name in _ADDRESS_HEADERS), None)
+    next(
+        (
+            value.split(b",")[0].strip().decode("latin-1")
+            for name, value in req.requestHeaders
+            if name in _ADDRESS_HEADERS
+        ),
+        None,
+    )
 
 
 _ADDRESS_HEADERS = (mk(b"X-Real-IP"), mk(b"X-Forwarded-For"))
@@ -243,18 +289,42 @@ def _since(started: int) -> NominalDiffTime =
 
 
 def _with_details(
-    formatter: OutputFormatterWithDetails, write: _Write, app: Application, req: Request, respond: _Respond
+    formatter: OutputFormatterWithDetailsAndHeaders, write: _Write, app: Application, req: Request, respond: _Respond
 ) -> IO[ResponseReceived] =
     consumeRequestBodyStrict(req) `bind` (body => IO(_time.perf_counter_ns) `bind` (started => (
-        app(_body_again(req, body), res => respond(res) `bind` (received => (
-            write(formatter(
-                _now(), req, responseStatus(res), contentLength(responseHeaders(res)), _since(started), body
-            )) `bind` ((_) => IO.__pure__(received))
+        app(_body_again(req, body), res => newIORef(b"") `bind` (sent => (
+            respond(_recorded(sent, res)) `bind` (received => readIORef(sent) `bind` (response => (
+                write(formatter(
+                    _now(),
+                    req,
+                    responseStatus(res),
+                    contentLength(responseHeaders(res)),
+                    _since(started),
+                    body,
+                    response,
+                    responseHeaders(res),
+                )) `bind` ((_) => IO.__pure__(received))
+            )))
         )))
     )))
 
 
+case def _recorded:
+    """The response, whose body is kept in the IORef too as it's sent."""
+    type(sent: IORef[bytes], res: Response) -> Response
+    case(sent, ResponseBuilder(status, headers, builder)) =
+        _recorded(sent, ResponseStream(status, headers, (write, _) => write(builder)))
+    case(sent, ResponseStream(status, headers, body)) = ResponseStream(status, headers, (write, flush) => body(
+        piece => modifyIORef(sent, (. + _as_bytes(piece))) `bind` ((_) => write(piece)), flush
+    ))
+    case(_, res) = res
+
+
+def _as_bytes(piece: Builder | bytes) -> bytes = piece if piece `isinstance` bytes else toLazyByteString(piece)
+
+
 # For while something's being written:
+
 
 def _in_color(settings: DetailedSettings, color: Color, text: str) -> str =
     setSGRCode([SetColor(Foreground(), Dull(), color)]) + text + setSGRCode([Reset()]) if settings.useColors else text
@@ -280,10 +350,17 @@ def _form_fields(req: Request, body: bytes) -> IO[Param[]] =
         )
 
 
-def _detailed(settings: DetailedSettings, write: _Write, app: Application, req: Request, respond: _Respond) -> IO[ResponseReceived] =
+def _detailed(
+    settings: DetailedSettings, write: _Write, app: Application, req: Request, respond: _Respond
+) -> IO[ResponseReceived] =
     (consumeRequestBodyStrict(req) if _is_short(req) else IO.__pure__(b"")) `bind` (body => (
         _form_fields(req, body) `bind` (fields => _log_request(
-            settings, write, app, _body_again(req, body) if _is_short(req) else req, respond, _described(settings, req, body, fields)
+            settings,
+            write,
+            app,
+            _body_again(req, body) if _is_short(req) else req,
+            respond,
+            _described(settings, req, body, fields)
         ))
     ))
 
@@ -311,6 +388,7 @@ def _log_request(
 ) -> IO[ResponseReceived]:
     started = _time.perf_counter_ns()
     is_wanted = maybe(const(True), ident, settings.mFilterRequests)
+
     def answered(res: Response) -> IO[ResponseReceived]:
         status = responseStatus(res)
         color = _STATUS_COLORS.get(status.statusCode // 100, Blue())
@@ -320,6 +398,7 @@ def _log_request(
         )
         logged = write(described + about) if is_wanted(req, res) else IO.__pure__(())
         return logged `bind` ((_) => respond(res))
+
     before = write("PRELOGGING REQUEST: " + described) if settings.mPrelogRequests else IO.__pure__(())
     return before `bind` ((_) => app(req, answered))
 
@@ -349,6 +428,7 @@ __all__ = [
     "logStdoutDev",
     "OutputFormatter",
     "OutputFormatterWithDetails",
+    "OutputFormatterWithDetailsAndHeaders",
     "Callback",
     "FromSocket",
     "FromHeader",
@@ -359,6 +439,7 @@ __all__ = [
     "DetailedWithSettings",
     "CustomOutputFormat",
     "CustomOutputFormatWithDetails",
+    "CustomOutputFormatWithDetailsAndHeaders",
     "Handle",
     "Callback_",
 ]

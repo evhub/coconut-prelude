@@ -51,15 +51,42 @@ from prelude.Network.HTTP.Types.Method import DELETE, GET, OPTIONS, PATCH, POST,
 from prelude.Network.HTTP.Types.Status import (
     Status,
     status200,
+    status300,
+    status301,
     status302,
+    status303,
+    status304,
+    status307,
+    status308,
     status400,
     status404,
     status413,
     status422,
     status500,
 )
-from prelude.Network.Wai import Application, Middleware, Request, Response, ResponseReceived, StreamingBody, responseBuilder, responseFile, responseLBS, responseStream, setRequestBodyChunks
-from prelude.Network.Wai.Handler.Warp import Port, Settings, defaultSettings, getPort, runSettings, runSettingsSocket, setPort
+from prelude.Web.FormUrlEncoded import Form, fromForm
+from prelude.Network.Wai import (
+    Application,
+    Middleware,
+    Request,
+    Response,
+    ResponseReceived,
+    StreamingBody,
+    responseBuilder,
+    responseFile,
+    responseLBS,
+    responseStream,
+    setRequestBodyChunks,
+)
+from prelude.Network.Wai.Handler.Warp import (
+    Port,
+    Settings,
+    defaultSettings,
+    getPort,
+    runSettings,
+    runSettingsSocket,
+    setPort,
+)
 from prelude.Network.Wai.Parse import (
     FileInfo,
     ParseRequestBodyOptions,
@@ -80,6 +107,7 @@ type Param = (str; str)
 
 
 # What a route's action has to work with:
+
 
 union Content:
     """
@@ -148,6 +176,7 @@ type ActionM[A] = ReaderT[ActionEnv, IO, A]
 
 # Exceptions:
 
+
 class _ActionError(Exception):
     """What next_, finish, and redirect throw."""
 
@@ -181,6 +210,7 @@ class ScottyException(Exception):
     data ScottyException
         = RequestTooLarge
         | MalformedJSON ByteString Text
+        | MalformedForm Text
         | FailedToParseJSON ByteString Text
         | PathParameterNotFound Text
         | QueryParameterNotFound Text
@@ -204,13 +234,23 @@ class RequestTooLarge(ScottyException):
 class MalformedJSON(ScottyException):
     """MalformedJSON :: ByteString -> Text -> ScottyException"""
 
-    def __str__(self) -> str = f"jsonData: malformed\nBody: {self.args[0].decode('utf-8', 'replace')}\nError: {self.args[1]}\n"
+    def __str__(self) -> str = (
+        f"jsonData: malformed\nBody: {self.args[0].decode('utf-8', 'replace')}\nError: {self.args[1]}\n"
+    )
+
+
+class MalformedForm(ScottyException):
+    """MalformedForm :: Text -> ScottyException"""
+
+    def __str__(self) -> str = f"formData: malformed\nError: {self.args[0]}\n"
 
 
 class FailedToParseJSON(ScottyException):
     """FailedToParseJSON :: ByteString -> Text -> ScottyException"""
 
-    def __str__(self) -> str = f"jsonData: failed to parse\nBody: {self.args[0].decode('utf-8', 'replace')}\nError: {self.args[1]}\n"
+    def __str__(self) -> str = (
+        f"jsonData: failed to parse\nBody: {self.args[0].decode('utf-8', 'replace')}\nError: {self.args[1]}\n"
+    )
 
     def _response(self) -> (Status; bytes) = (status422, str(self).encode())
 
@@ -283,8 +323,22 @@ def _raise(exc: Exception) -> T.Any:
 def redirect(url: str) -> ActionM[T.Any] =
     """
     redirect :: Text -> ActionM a
+    -- redirect302
     """
-    throw(_Redirect(url))
+    redirect302(url)
+
+
+def _redirecting(status: Status) -> str -> ActionM[T.Any] = url => throw(_Redirect(status, url))
+
+
+#: redirect300, redirect301, redirect302, redirect303, redirect304, redirect307, redirect308 :: Text -> ActionM a
+redirect300 = _redirecting(status300)
+redirect301 = _redirecting(status301)
+redirect302 = _redirecting(status302)
+redirect303 = _redirecting(status303)
+redirect304 = _redirecting(status304)
+redirect307 = _redirecting(status307)
+redirect308 = _redirecting(status308)
 
 
 #: rescue :: Exception e => ActionM a -> (e -> ActionM a) -> ActionM a
@@ -353,6 +407,7 @@ def _parse_json(tp: T.Any, contents: bytes) -> T.Any:
 
 # Parameters:
 
+
 case def parseParam:
     """
     parseParam :: Parsable a => Text -> Either Text a
@@ -367,7 +422,7 @@ case def parseParam:
     case(==bool, s) = _parse_bool(s.lower())
     case(==int, s) = Right(int(s)) if _INTEGER.fullmatch(s) else _no_parse
     case(==float, s) = Right(float(s)) if _NUMBER.fullmatch(s) else _no_parse
-    case(tp, s if T.get_origin(tp) in _LISTS) = _parse_list(T.get_args(tp)[0], s)
+    case(tp, s if T.get_origin(tp) in _LISTS) = parseParamList(T.get_args(tp)[0], s)
     case(tp, s) = readEither(s, tp)
 
 
@@ -384,8 +439,11 @@ case def _parse_bool:
     case(_) = Left("parseParam Bool: no parse")
 
 
-def _parse_list(tp: T.Any, s: str) -> Either[str, T.Any]:
-    """Several of them, between commas."""
+def parseParamList(tp: T.Any, s: str) -> Either[str, T.Any]:
+    """
+    parseParamList :: Parsable a => Text -> Either Text [a]
+    -- several of them, between commas
+    """
     found = [parseParam(tp, piece) for piece in s.split(",")]
     problems = [x for x in found if x `isinstance` Left]
     return problems[0] if problems else Right([either(ident, ident, x) for x in found])
@@ -519,6 +577,18 @@ _form: ActionM[(Param[]; _Files[bytes])] = _with_body(_parse_form$(defaultParseR
 #: formParams :: ActionM [Param]
 formParams: ActionM[Param[]] = _form |> fmap$(.[0])
 
+
+def formData(tp: T.Any) -> ActionM[T.Any] =
+    """
+    formData :: FromForm a => ActionM a
+    -- the form that was sent, as a data type, or whatever else
+    --  Web.FormUrlEncoded can make of one
+    """
+    formParams `bind` (params => liftIO(IO(() => (
+        either(reason => _raise(MalformedForm(reason)), ident, fromForm(tp, Form.fromList(params)))
+    ))))
+
+
 #: files :: ActionM [File ByteString]
 #: -- what was sent in the form's file fields: [(name, FileInfo), ...]
 files: ActionM[_Files[bytes]] = _form |> fmap$(.[1])
@@ -535,6 +605,7 @@ def filesOpts(options: ParseRequestBodyOptions, use: (Param[], _Files[str]) -> A
 
 
 # The response:
+
 
 def _modify_response(func: _ScottyResponse -> _ScottyResponse) -> ActionM[Unit] =
     asks(def (env: ActionEnv) => env.envResponse) `bind` (ref => liftIO(modifyIORef(ref, func)))
@@ -638,7 +709,9 @@ def nested(app: Application) -> ActionM[Unit] =
     )))) `bind` (ContentResponse ..> _set_content)
 
 
-_get_response: ActionM[_ScottyResponse] = asks(def (env: ActionEnv) => env.envResponse) `bind` (ref => liftIO(readIORef(ref)))
+_get_response: ActionM[_ScottyResponse] = asks(def (env: ActionEnv) => env.envResponse) `bind` (
+    ref => liftIO(readIORef(ref))
+)
 
 #: getResponseStatus :: ActionM Status
 getResponseStatus: ActionM[Status] = _get_response |> fmap$(.srStatus)
@@ -657,6 +730,7 @@ def _make_response(res: _ScottyResponse) -> Response =
 
 
 # Routes:
+
 
 union RoutePattern:
     """
@@ -713,7 +787,7 @@ def _without_repeats(segments: str[]) -> str[] =
 def _match_segments(pattern: str[], segments: str[]) -> Maybe[Param[]]:
     pairs = list(zip(pattern, segments))
     # (either can have a slash at its end)
-    left = [*pattern[len(pairs):], *segments[len(pairs):]]
+    left = [*pattern[len(pairs) :], *segments[len(pairs) :]]
     if any(left) or not all(wanted.startswith(":") or wanted == segment for wanted, segment in pairs):
         return nothing
     return Just([(wanted[1:], segment) for wanted, segment in reversed(pairs) if wanted.startswith(":")])
@@ -822,6 +896,7 @@ options: _AddRoute = addroute$(OPTIONS())
 
 # Running it:
 
+
 data Options(verbose: int = 1, settings: Settings = defaultSettings):
     """
     data Options = Options {verbose :: Int, settings :: Settings}
@@ -853,7 +928,7 @@ case def _recover:
     case(_, _, _, exc `isinstance` _Next) = False
     case(_, _, _, exc `isinstance` _Finish) = True
     case(_, _, run, exc `isinstance` _Redirect):
-        run(status(status302) `bind` ((_) => setHeader("Location", exc.args[0])))
+        run(status(exc.args[0]) `bind` ((_) => setHeader("Location", exc.args[1])))
         return True
     case(Just(handler), verbose, run, exc if exc `isinstance` _handled_type(handler.handler)) =
         _is_answered(nothing, verbose, run, handler.handler(exc))
@@ -945,6 +1020,7 @@ __all__ = [
     "ScottyException",
     "RequestTooLarge",
     "MalformedJSON",
+    "MalformedForm",
     "FailedToParseJSON",
     "PathParameterNotFound",
     "QueryParameterNotFound",
@@ -956,6 +1032,13 @@ __all__ = [
     "next_",
     "finish",
     "redirect",
+    "redirect300",
+    "redirect301",
+    "redirect302",
+    "redirect303",
+    "redirect304",
+    "redirect307",
+    "redirect308",
     "rescue",
     "liftAndCatchIO",
     "request",
@@ -964,7 +1047,9 @@ __all__ = [
     "body",
     "bodyReader",
     "jsonData",
+    "formData",
     "parseParam",
+    "parseParamList",
     "pathParam",
     "queryParam",
     "formParam",

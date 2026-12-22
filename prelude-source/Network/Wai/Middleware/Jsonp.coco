@@ -1,0 +1,62 @@
+"""
+Network.Wai.Middleware.Jsonp (from the wai-extra package): JSON as a script
+that calls a function with it, for pages from other sites. Network.Wai.
+Middleware.Cors is the way to do this now.
+"""
+
+import re as _re
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, maybe, nothing
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import Header, HeaderName, hAccept, hContentLength, hContentType
+from prelude.Network.Wai import (
+    Application, Middleware, Request, Response, ResponseReceived, StreamingBody, responseStream, responseToStream,
+)
+
+# (what else might be in it could be a script of someone's own)
+_CALLBACK = _re.compile(rb"[A-Za-z_$][A-Za-z0-9_$.\[\]]*")
+
+
+def _jsonp(app: Application, req: Request, respond: Response -> IO[ResponseReceived]) -> IO[ResponseReceived] =
+    match _callback(req):
+        case Nothing() = app(req, respond)
+        case Just(name) = app(
+            req._replace(requestHeaders=_changed(hAccept, b"application/json", req.requestHeaders)),
+            res => _called(name, res, respond),
+        )
+
+
+#: jsonp :: Middleware
+#: -- for requests that accept text/javascript, and say what function to call
+#: --  with ?callback=... (which has to look like one, unlike in Haskell)
+jsonp: Middleware = app => _jsonp$(app)
+
+
+def _callback(req: Request) -> Maybe[bytes] =
+    maybe(nothing, ident, lookup(b"callback", req.queryString)) `bind` (name => (
+        Just(name) if b"text/javascript" in accepted and _CALLBACK.fullmatch(name) else nothing
+    )) where:
+        accepted = maybe(b"", ident, lookup(hAccept, req.requestHeaders))
+
+
+def _called(name: bytes, res: Response, respond: Response -> IO[ResponseReceived]) -> IO[ResponseReceived]:
+    status, headers, with_body = responseToStream(res)
+    is_json = maybe(b"", ident, lookup(hContentType, headers)).startswith(b"application/json")
+    # (a script's length isn't that of the JSON)
+    changed = [(k, v) for k, v in _changed(hContentType, b"text/javascript", headers) if k != hContentLength]
+    def answer(body: StreamingBody) -> IO[ResponseReceived] = respond(responseStream(status, changed, (write, flush) => (
+        write(byteString(name + b"(")) `bind` ((_) => body(write, flush)) `bind` ((_) => write(byteString(b")")))
+    )))
+    return with_body(answer) if is_json else respond(res)
+
+
+def _changed(name: HeaderName, value: bytes, headers: Header[]) -> Header[] =
+    [(name, value), *((k, v) for k, v in headers if k != name)]
+
+
+__all__ = [
+    "jsonp",
+]

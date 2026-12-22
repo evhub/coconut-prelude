@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser and evaluator, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, and a bank whose accounts many threads use at once.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser and evaluator, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, and a link shortener, which is a web application with a database.
 
 ## Modules
 
@@ -226,6 +226,12 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Text.Parsec` (`.Char`, `.Combinator`, `.Expr`, `.Token`, `.Language`, `.Perm`, …) | Parsec's committed-choice parser combinators with its error messages (`"name" (line 1, column 3):` / `unexpected "x"` / `expecting digit or ","`): `try_`, `<?>`, `many1`, `sepBy`, `between`, `chainl1`, `manyTill`, `notFollowedBy`, user state, `getPosition`, `buildExpressionParser` for operator tables, and `makeTokenParser` lexers from language definitions (`haskellDef`, `javaStyle`, …); parsers of lists of tokens (`token`, `tokenPrim`), `setInput`, and `permute` for things in any order; `Text.ParserCombinators.Parsec` has Parsec 2's names; stack-safe, with `lazy` for recursive grammars |
 | `prelude.Network.URI` (`.Lens`) | The network-uri package: `parseURI`, `parseURIReference`, `relativeTo`, `relativeFrom`, `escapeURIString`, `unEscapeString`, `normalizePathSegments`, … |
 | `prelude.Lucid` (`.Base`, `.Html5`, `.Bootstrap`) | The lucid package: HTML written as functions, `ul_([class_("menu")], li_("a"), li_("b"))`, joined with `<>` or in a `do` block, and escaped; `renderText`, `renderBS`, `renderToFile`, and `HtmlT`, to do a monad's effects while making it |
+| `prelude.Web.Scotty` (`.Cookie`, `.Session`) | Web applications (the scotty package): `get("/hello/:name", ...)`, parameters parsed as the type they're given (`pathParam("id", int)`, `jsonData(User)`), forms, uploads, cookies, sessions, `middleware`, and `scotty(3000, routes)` to serve them |
+| `prelude.Network.Wai` (`.Parse`, `.Test`, `.EventSource`, `.UrlMap`, `.Middleware.*`), `prelude.Network.Wai.Handler.Warp`, `.WarpTLS` | Haskell's interface between web applications and servers (wai, wai-extra, wai-cors, and wai-middleware-static), with middleware for logs, gzip, CORS, basic auth, static files, limits on sizes and times, and so on; and a server (warp, for HTTP/1.1) that streams, keeps connections alive, serves ranges of files, and shuts down gracefully |
+| `prelude.Network.HTTP.Client` (`.TLS`, `.MultipartFormData`), `prelude.Network.HTTP.Simple`, `prelude.Network.HTTP.Conduit` | Making requests (the http-client and http-conduit packages): `httpJSON(User, "https://...")`, connections that are used again, redirects, cookies, proxies, timeouts, and bodies that are streamed either way |
+| `prelude.Network.HTTP.Types`, `prelude.Web.Cookie`, `prelude.Network.Mime`, `prelude.Data.Vault.Lazy` | What those share (the http-types, cookie, mime-types, and vault packages): statuses, methods, headers, query strings, `Set-Cookie`, files' types, and typed keys |
+| `prelude.Web.HttpApiData`, `prelude.Web.FormUrlEncoded` | Values as pieces of URLs, headers, and forms (the http-api-data package): `parseQueryParam(int, "12")`, and data types as forms, `urlDecodeAsForm(User, b"name=Ann&age=3")` |
+| `prelude.Test.Hspec.Wai` | Tests of web applications, without a server (the hspec-wai package): ``get("/") `shouldRespondWith` 200``, `post`, `postHtmlForm`, `ResponseMatcher`, `jsonBody` |
 | `prelude.Text.Regex`, `prelude.Text.Regex.TDFA`, `prelude.Text.Regex.Posix`, `prelude.Text.Regex.PCRE` | Regular expressions (regex-compat, regex-tdfa, regex-posix, and regex-pcre): `=~` and `=~~`, `getAllTextMatches`, `matchAll`, `match`, `mkRegex`, `matchRegex`, `subRegex`, `splitRegex`, …; POSIX ones, which match the longest string that they can (unlike Python's), in time that's never exponential, or Perl's (Python's `re`) |
 | `prelude.Text.Megaparsec` (`.Char`, `.Char.Lexer`, `.Byte`, `.Byte.Lexer`, `.Byte.Binary`, `.Error`, `.Error.Builder`, `.Debug`) | Parsec's successor (the megaparsec package): error messages that show the line that's wrong, `withRecovery` and `registerParseError` for reporting several errors at once, custom errors, lexers for indentation-sensitive languages (`indentBlock`, `lineFold`), parsers of `str`, `bytes`, or any list of tokens, and `dbg` |
 | `prelude.Data.Attoparsec.Text`, `.ByteString`, `.ByteString.Char8` (and their `.Lazy`), `.Combinator`, `.Types` | Parsers for input that arrives in pieces (the attoparsec package): `parse` gives a `Partial` when it needs more, and `feed` or `parseWith` provides it; `takeWhile1`, `string`, `scan`, `match_`, `double`, … |
@@ -362,6 +368,15 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.22.0
+
+- New: Haskell's web stack. **scotty** (`Web.Scotty`), **wai**, **wai-extra**, **wai-cors**, and **wai-middleware-static** (`Network.Wai`), **warp** and **warp-tls** (`Network.Wai.Handler.Warp`), **http-client**, **http-client-tls**, and **http-conduit** (`Network.HTTP.Client`, `.Simple`, and `.Conduit`), **http-types**, **cookie**, **mime-types**, **vault**, **http-api-data** (`Web.HttpApiData` and `Web.FormUrlEncoded`), and **hspec-wai** (`Test.Hspec.Wai`). Warp speaks HTTP/1.1, not HTTP/2, and there's no `Web.Scotty.Trans`.
+- New example: a link shortener, with a page, a JSON API, a database, and tests that don't need a server.
+- New: `Test.Hspec.Expectations.Contrib` (`annotate`). Other types with an `__evaluateExample__` method can be Hspec examples.
+- `Control.Exception.Handler`'s handlers can be in any monad, for functions like `Web.Scotty.defaultHandler`.
+- Fixed: `Data.Text.Read`'s `rational` and `double` read a sign, and `hexadecimal` a leading `0x`.
+- Compiled with coconut-develop 3.4.0.post0.dev20.
 
 ## Changes in 0.21.0
 

@@ -8,4 +8,6 @@ Complete programs that use the prelude:
 - bank: transfers between accounts by many threads at once (STM, Async)
 - jobs: a job runner, as an application over ReaderT, with a log, time
   limits, and a pool of workers (UnliftIO)
+- links: a link shortener, as a web application (Scotty) with a page, a JSON API,
+  and a database (SQLite.Simple)
 """

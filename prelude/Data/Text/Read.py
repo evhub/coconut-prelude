@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9df502f
+# __coconut_hash__ = 0xccbc81c2
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../prelude-source/Data/Text/Read.coco by the Coconut compiler; edit that file rather than this one.
@@ -105,7 +105,7 @@ else:  #14 (line in Coconut source)
 
 _digits = _re.compile(r"[0-9]+")  #16 (line in Coconut source)
 _hex_digits = _re.compile(r"[0-9a-fA-F]+")  #17 (line in Coconut source)
-_rational = _re.compile(r"[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?")  #18 (line in Coconut source)
+_rational = _re.compile(r"[+-]?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?")  #18 (line in Coconut source)
 
 
 @_coconut_tco  #21 (line in Coconut source)
@@ -126,157 +126,159 @@ def _reader(pattern: _re.Pattern, convert: _coconut.typing.Callable[[str], T.Any
     return _coconut_partial(_read_match, pattern, convert, expected)  #29 (line in Coconut source)
 
 
-#: decimal :: Integral a => Reader a
-#: -- reads a non-negative decimal integer
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reader)  #28 (line in Coconut source)
 
 
-decimal: Reader = _reader(_digits, int, "a digit")  #34 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #34 (line in Coconut source)
+_hexadecimal = _reader(_hex_digits, _coconut_complex_partial(int, {1: 16}, 2, ()), "a hexadecimal digit")  #32 (line in Coconut source)
+
+#: decimal :: Integral a => Reader a
+#: -- reads a non-negative decimal integer
+decimal: Reader = _reader(_digits, int, "a digit")  #36 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #36 (line in Coconut source)
 
 #: hexadecimal :: Integral a => Reader a
-#: -- reads a non-negative hexadecimal integer (without a leading "0x")
-hexadecimal: Reader = _reader(_hex_digits, _coconut_complex_partial(int, {1: 16}, 2, ()), "a hexadecimal digit")  #38 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #38 (line in Coconut source)
+#: -- reads a non-negative hexadecimal integer, which can start with "0x"
+hexadecimal: Reader = lambda t: _hexadecimal(t[2:] if t[:2] in ("0x", "0X") else t)  #40 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #40 (line in Coconut source)
 
 #: rational :: Fractional a => Reader a
-#: -- reads a decimal number with an optional fraction and exponent
-rational: Reader = _reader(_rational, float, "a digit")  #42 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #42 (line in Coconut source)
+#: -- reads a decimal number with an optional sign, fraction, and exponent
+rational: Reader = _reader(_rational, float, "a digit")  #44 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #44 (line in Coconut source)
 
 #: double :: Reader Double
-double: Reader = rational  #45 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #45 (line in Coconut source)
+double: Reader = rational  #47 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #47 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #48 (line in Coconut source)
-    @_coconut_tco  #48 (line in Coconut source)
-    def _signed(reader: Reader, t: str) -> Either[str, (_coconut.typing.Tuple[T.Any, str])]:  #48 (line in Coconut source)
+if TYPE_CHECKING:  #50 (line in Coconut source)
+    @_coconut_tco  #50 (line in Coconut source)
+    def _signed(reader: Reader, t: str) -> Either[str, (_coconut.typing.Tuple[T.Any, str])]:  #50 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #48 (line in Coconut source)
-else:  #48 (line in Coconut source)
-    @_coconut_tco  #48 (line in Coconut source)
-    @_coconut_match_params('0 reader, t', {"reader": 'Reader', "t": 'str', "return": 'Either[str, (_coconut.typing.Tuple[T.Any, str])]'})  #49 (line in Coconut source)
-    def _signed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #48 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #50 (line in Coconut source)
+else:  #50 (line in Coconut source)
+    @_coconut_tco  #50 (line in Coconut source)
+    @_coconut_match_params('0 reader, t', {"reader": 'Reader', "t": 'str', "return": 'Either[str, (_coconut.typing.Tuple[T.Any, str])]'})  #51 (line in Coconut source)
+    def _signed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #50 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #48 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #48 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #50 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #50 (line in Coconut source)
 
-        if TYPE_CHECKING:  #48 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #48 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #48 (line in Coconut source)
-        if not _coconut_match_check_0:  #50 (line in Coconut source)
-            if TYPE_CHECKING:  #50 (line in Coconut source)
-                _coconut_match_set_name_reader = _coconut_sentinel  #50 (line in Coconut source)
-                _coconut_match_set_name_rest = _coconut_sentinel  #50 (line in Coconut source)
-                reader = _coconut_sentinel  #50 (line in Coconut source)
-                rest = _coconut_sentinel  #50 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("reader" not in _coconut_match_kwargs):  #50 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_args[1], _coconut.str)) and (_coconut.len(_coconut_match_args[1]) >= 1) and (_coconut_match_args[1].startswith("-")):  #50 (line in Coconut source)
-                    _coconut_match_set_name_reader = _coconut_match_args[0]  #50 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[1][1:]  #50 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_match_temp_0  #50 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #50 (line in Coconut source)
-                        _coconut_match_check_0 = True  #50 (line in Coconut source)
-            if _coconut_match_check_0:  #50 (line in Coconut source)
-                reader = _coconut_match_set_name_reader  #50 (line in Coconut source)
-                rest = _coconut_match_set_name_rest  #50 (line in Coconut source)
-
-                if TYPE_CHECKING:  #51 (line in Coconut source)
-                    _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((-x, more)) for [x, more] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #51 (line in Coconut source)
-                else:  #51 (line in Coconut source)
-                    @_coconut_match_params('1 _coconut_match_arg_0')  #51 (line in Coconut source)
-                    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #51 (line in Coconut source)
-                        _coconut_match_check_1 = False  #51 (line in Coconut source)
-                        if TYPE_CHECKING:  #51 (line in Coconut source)
-                            _coconut_match_set_name_x = _coconut_sentinel  #51 (line in Coconut source)
-                            _coconut_match_set_name_more = _coconut_sentinel  #51 (line in Coconut source)
-                            x = _coconut_sentinel  #51 (line in Coconut source)
-                            more = _coconut_sentinel  #51 (line in Coconut source)
-                        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #51 (line in Coconut source)
-
-                        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #51 (line in Coconut source)
-                        if _coconut_match_args_len == 1:  #51 (line in Coconut source)
-                            _coconut_match_temp_1 = _coconut_match_args[0]  #51 (line in Coconut source)
-                            if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #51 (line in Coconut source)
-                                _coconut_match_set_name_x = _coconut_match_temp_1[0]  #51 (line in Coconut source)
-                                _coconut_match_set_name_more = _coconut_match_temp_1[1]  #51 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #51 (line in Coconut source)
-                                    _coconut_match_check_1 = True  #51 (line in Coconut source)
-                        if _coconut_match_check_1:  #51 (line in Coconut source)
-                            x = _coconut_match_set_name_x  #51 (line in Coconut source)
-                            more = _coconut_match_set_name_more  #51 (line in Coconut source)
-                        if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #51 (line in Coconut source)
-                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(reader, "-" + rest) = reader(rest) |> fmap$(def ((x, more)) => (-x, more))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #51 (line in Coconut source)
-                        if _coconut_match_check_1 is False:  #51 (line in Coconut source)
-                            raise _coconut_FunctionMatchError('case(reader, "-" + rest) = reader(rest) |> fmap$(def ((x, more)) => (-x, more))', _coconut_match_args)  #51 (line in Coconut source)
-                        return (-x, more)  #51 (line in Coconut source)
-
-                return (fmap)(((lambda _coconut_lambda_arg_0: ([((-x, more)) for [x, more] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0), reader(rest))  #50 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #51 (line in Coconut source)
-            if TYPE_CHECKING:  #51 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #51 (line in Coconut source)
-                _coconut_match_set_name_reader = _coconut_sentinel  #51 (line in Coconut source)
-                _coconut_match_set_name_rest = _coconut_sentinel  #51 (line in Coconut source)
-                reader = _coconut_sentinel  #51 (line in Coconut source)
-                rest = _coconut_sentinel  #51 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("reader" not in _coconut_match_kwargs):  #51 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_args[1], _coconut.str)) and (_coconut.len(_coconut_match_args[1]) >= 1) and (_coconut_match_args[1].startswith("+")):  #51 (line in Coconut source)
-                    _coconut_match_set_name_reader = _coconut_match_args[0]  #51 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[1][1:]  #51 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_match_temp_2  #51 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #51 (line in Coconut source)
-                        _coconut_match_check_0 = True  #51 (line in Coconut source)
-            if _coconut_match_check_0:  #51 (line in Coconut source)
-                reader = _coconut_match_set_name_reader  #51 (line in Coconut source)
-                rest = _coconut_match_set_name_rest  #51 (line in Coconut source)
-
-                return _coconut_tail_call_of(reader)(rest)  #51 (line in Coconut source)
-
+        if TYPE_CHECKING:  #50 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #50 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #50 (line in Coconut source)
         if not _coconut_match_check_0:  #52 (line in Coconut source)
             if TYPE_CHECKING:  #52 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #52 (line in Coconut source)
                 _coconut_match_set_name_reader = _coconut_sentinel  #52 (line in Coconut source)
-                _coconut_match_set_name_t = _coconut_sentinel  #52 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut_sentinel  #52 (line in Coconut source)
                 reader = _coconut_sentinel  #52 (line in Coconut source)
-                t = _coconut_sentinel  #52 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("reader" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t" in _coconut_match_kwargs)):  #52 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("reader")  #52 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t")  #52 (line in Coconut source)
-                _coconut_match_set_name_reader = _coconut_match_temp_3  #52 (line in Coconut source)
-                _coconut_match_set_name_t = _coconut_match_temp_4  #52 (line in Coconut source)
-                if not _coconut_match_kwargs:  #52 (line in Coconut source)
-                    _coconut_match_check_0 = True  #52 (line in Coconut source)
+                rest = _coconut_sentinel  #52 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("reader" not in _coconut_match_kwargs):  #52 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_args[1], _coconut.str)) and (_coconut.len(_coconut_match_args[1]) >= 1) and (_coconut_match_args[1].startswith("-")):  #52 (line in Coconut source)
+                    _coconut_match_set_name_reader = _coconut_match_args[0]  #52 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[1][1:]  #52 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_0  #52 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #52 (line in Coconut source)
+                        _coconut_match_check_0 = True  #52 (line in Coconut source)
             if _coconut_match_check_0:  #52 (line in Coconut source)
                 reader = _coconut_match_set_name_reader  #52 (line in Coconut source)
-                t = _coconut_match_set_name_t  #52 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #52 (line in Coconut source)
 
-                return _coconut_tail_call_of(reader)(t)  #52 (line in Coconut source)
+                if TYPE_CHECKING:  #53 (line in Coconut source)
+                    _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((-x, more)) for [x, more] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #53 (line in Coconut source)
+                else:  #53 (line in Coconut source)
+                    @_coconut_match_params('1 _coconut_match_arg_0')  #53 (line in Coconut source)
+                    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #53 (line in Coconut source)
+                        _coconut_match_check_1 = False  #53 (line in Coconut source)
+                        if TYPE_CHECKING:  #53 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_sentinel  #53 (line in Coconut source)
+                            _coconut_match_set_name_more = _coconut_sentinel  #53 (line in Coconut source)
+                            x = _coconut_sentinel  #53 (line in Coconut source)
+                            more = _coconut_sentinel  #53 (line in Coconut source)
+                        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #53 (line in Coconut source)
+
+                        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #53 (line in Coconut source)
+                        if _coconut_match_args_len == 1:  #53 (line in Coconut source)
+                            _coconut_match_temp_1 = _coconut_match_args[0]  #53 (line in Coconut source)
+                            if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #53 (line in Coconut source)
+                                _coconut_match_set_name_x = _coconut_match_temp_1[0]  #53 (line in Coconut source)
+                                _coconut_match_set_name_more = _coconut_match_temp_1[1]  #53 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #53 (line in Coconut source)
+                                    _coconut_match_check_1 = True  #53 (line in Coconut source)
+                        if _coconut_match_check_1:  #53 (line in Coconut source)
+                            x = _coconut_match_set_name_x  #53 (line in Coconut source)
+                            more = _coconut_match_set_name_more  #53 (line in Coconut source)
+                        if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #53 (line in Coconut source)
+                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(reader, "-" + rest) = reader(rest) |> fmap$(def ((x, more)) => (-x, more))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #53 (line in Coconut source)
+                        if _coconut_match_check_1 is False:  #53 (line in Coconut source)
+                            raise _coconut_FunctionMatchError('case(reader, "-" + rest) = reader(rest) |> fmap$(def ((x, more)) => (-x, more))', _coconut_match_args)  #53 (line in Coconut source)
+                        return (-x, more)  #53 (line in Coconut source)
+
+                return (fmap)(((lambda _coconut_lambda_arg_0: ([((-x, more)) for [x, more] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0), reader(rest))  #52 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #53 (line in Coconut source)
+            if TYPE_CHECKING:  #53 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #53 (line in Coconut source)
+                _coconut_match_set_name_reader = _coconut_sentinel  #53 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut_sentinel  #53 (line in Coconut source)
+                reader = _coconut_sentinel  #53 (line in Coconut source)
+                rest = _coconut_sentinel  #53 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("reader" not in _coconut_match_kwargs):  #53 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_args[1], _coconut.str)) and (_coconut.len(_coconut_match_args[1]) >= 1) and (_coconut_match_args[1].startswith("+")):  #53 (line in Coconut source)
+                    _coconut_match_set_name_reader = _coconut_match_args[0]  #53 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[1][1:]  #53 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_2  #53 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #53 (line in Coconut source)
+                        _coconut_match_check_0 = True  #53 (line in Coconut source)
+            if _coconut_match_check_0:  #53 (line in Coconut source)
+                reader = _coconut_match_set_name_reader  #53 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #53 (line in Coconut source)
+
+                return _coconut_tail_call_of(reader)(rest)  #53 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #54 (line in Coconut source)
+            if TYPE_CHECKING:  #54 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #54 (line in Coconut source)
+                _coconut_match_set_name_reader = _coconut_sentinel  #54 (line in Coconut source)
+                _coconut_match_set_name_t = _coconut_sentinel  #54 (line in Coconut source)
+                reader = _coconut_sentinel  #54 (line in Coconut source)
+                t = _coconut_sentinel  #54 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("reader" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t" in _coconut_match_kwargs)):  #54 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("reader")  #54 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t")  #54 (line in Coconut source)
+                _coconut_match_set_name_reader = _coconut_match_temp_3  #54 (line in Coconut source)
+                _coconut_match_set_name_t = _coconut_match_temp_4  #54 (line in Coconut source)
+                if not _coconut_match_kwargs:  #54 (line in Coconut source)
+                    _coconut_match_check_0 = True  #54 (line in Coconut source)
+            if _coconut_match_check_0:  #54 (line in Coconut source)
+                reader = _coconut_match_set_name_reader  #54 (line in Coconut source)
+                t = _coconut_match_set_name_t  #54 (line in Coconut source)
+
+                return _coconut_tail_call_of(reader)(t)  #54 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #48 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _signed:', _coconut_match_args)  #48 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #50 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _signed:', _coconut_match_args)  #50 (line in Coconut source)
 
 
 
 
-def signed(reader: Reader) -> Reader:  #55 (line in Coconut source)
+def signed(reader: Reader) -> Reader:  #57 (line in Coconut source)
     """
     signed :: Num a => Reader a -> Reader a
     -- signed(decimal)("-12") == Right((-12, ""))
-    """  #59 (line in Coconut source)
-    return _coconut_partial(_signed, reader)  #60 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    return _coconut_partial(_signed, reader)  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(signed)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(signed)  #57 (line in Coconut source)
 
 
-__all__ = [  #63 (line in Coconut source)
-    "Reader",  #64 (line in Coconut source)
-    "decimal",  #65 (line in Coconut source)
-    "hexadecimal",  #66 (line in Coconut source)
-    "rational",  #67 (line in Coconut source)
-    "double",  #68 (line in Coconut source)
-    "signed"]  #69 (line in Coconut source)
+__all__ = [  #65 (line in Coconut source)
+    "Reader",  #66 (line in Coconut source)
+    "decimal",  #67 (line in Coconut source)
+    "hexadecimal",  #68 (line in Coconut source)
+    "rational",  #69 (line in Coconut source)
+    "double",  #70 (line in Coconut source)
+    "signed"]  #71 (line in Coconut source)

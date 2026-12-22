@@ -1,0 +1,7 @@
+"""Data.Vault.Strict (the vault package): the same as Data.Vault.Lazy here, since Python is strict."""
+
+import prelude.Data.Vault.Lazy as _Lazy
+from prelude.Data.Vault.Lazy import *  # type: ignore  # NOQA (re-exported)
+
+__all__ = []
+__all__.extend(_Lazy.__all__)  # NOQA (re-exported; pyright reads this form)

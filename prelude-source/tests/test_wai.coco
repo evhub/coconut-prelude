@@ -1,7 +1,11 @@
 """Tests for wai, wai-extra, warp, and the middleware."""
 
 import gzip
+import json
+import shutil
 import socket
+import ssl
+import subprocess
 import threading
 import time
 import typing as T
@@ -14,6 +18,10 @@ from prelude.Control.Concurrent.Chan import newChan, writeChan
 from prelude.Control.Monad.Trans.Resource import runResourceT, withInternalState
 from prelude.Data.ByteString.Builder import byteString
 from prelude.Data.CaseInsensitive import mk
+import prelude.Data.Vault.Strict as Vault
+from prelude.Data.Vault.Strict import newKey
+import prelude.Network.HTTP.Client as Client
+from prelude.Network.HTTP.Client.TLS import mkManagerSettings, newTlsManager
 from prelude.Network.HTTP.Types import status200, status201, status404
 from prelude.Network.Wai import (
     ChunkedBody,
@@ -54,11 +62,18 @@ from prelude.Network.Wai.Handler.Warp import (
     withApplicationSettings,
 )
 import prelude.Network.Wai.Handler.Warp as Warp
+from prelude.Network.Wai.Handler.WarpTLS import runTLSSocket, tlsSettings
 from prelude.Network.Wai.Header import contentLength, parseQValueList, replaceHeader
 from prelude.Network.Wai.Middleware.AcceptOverride import acceptOverride
 from prelude.Network.Wai.Middleware.AddHeaders import addHeaders
+from prelude.Network.Wai.Middleware.Approot import (
+    ApprootMiddlewareNotSetup, envFallbackNamed, fromRequest, getApproot, hardcoded,
+)
 from prelude.Network.Wai.Middleware.Autohead import autohead
 from prelude.Network.Wai.Middleware.CleanPath import cleanPath
+from prelude.Network.Wai.Middleware.CombineHeaders import (
+    combineHeaders, defaultCombineSettings, regular, removeHeader, setHeader, setRequestHeaders, setResponseHeaders,
+)
 from prelude.Network.Wai.Middleware.Cors import cors, simpleCors, simpleCorsResourcePolicy
 from prelude.Network.Wai.Middleware.ForceSSL import forceSSL
 from prelude.Network.Wai.Middleware.Gzip import (
@@ -72,6 +87,7 @@ from prelude.Network.Wai.Middleware.Gzip import (
 import prelude.Network.Wai.Middleware.Gzip as Gzip
 from prelude.Network.Wai.Middleware.HealthCheckEndpoint import healthCheck
 from prelude.Network.Wai.Middleware.HttpAuth import basicAuth, extractBasicAuth, extractBearerAuth
+from prelude.Network.Wai.Middleware.Jsonp import jsonp
 import prelude.Network.Wai.Middleware.Local as Local
 from prelude.Network.Wai.Middleware.MethodOverride import methodOverride
 from prelude.Network.Wai.Middleware.MethodOverridePost import methodOverridePost
@@ -80,12 +96,15 @@ from prelude.Network.Wai.Middleware.RequestLogger import (
     Apache,
     Callback_,
     CustomOutputFormat,
+    CustomOutputFormatWithDetails,
+    CustomOutputFormatWithDetailsAndHeaders,
     DetailedSettings,
     DetailedWithSettings,
     FromHeader,
     RequestLoggerSettings,
     mkRequestLogger,
 )
+from prelude.Network.Wai.Middleware.RequestLogger.JSON import formatAsJSON, formatAsJSONWithHeaders
 from prelude.Network.Wai.Middleware.RequestSizeLimit import (
     defaultRequestSizeLimitSettings,
     requestSizeLimitMiddleware,
@@ -93,11 +112,13 @@ from prelude.Network.Wai.Middleware.RequestSizeLimit import (
 )
 from prelude.Network.Wai.Middleware.Rewrite import rewritePureWithQueries, rewriteRoot
 from prelude.Network.Wai.Middleware.Select import selectMiddleware, selectMiddlewareOn, selectMiddlewareOnRawPathInfo
+import prelude.Network.Wai.Middleware.Static as Static
 from prelude.Network.Wai.Middleware.Static import addBase, hasSuffix, noDots, only, staticPolicy
 from prelude.Network.Wai.Middleware.Static import operator >->
 from prelude.Network.Wai.Middleware.StreamFile import streamFile
 from prelude.Network.Wai.Middleware.StripHeaders import stripHeader
 import prelude.Network.Wai.Middleware.Timeout as Timeout
+from prelude.Network.Wai.Middleware.ValidateHeaders import defaultValidateHeadersSettings, validateHeadersMiddleware
 from prelude.Network.Wai.Middleware.Vhost import redirectWWW, vhost
 from prelude.Network.Wai.Parse import (
     FileInfo,
@@ -181,12 +202,23 @@ def header(name: str, res: SResponse) -> bytes? = dict(res.simpleHeaders).get(_C
 
 # Wai itself:
 
+
 def test_responses() -> None:
     res = responseLBS(status200, [("X-A", "b")], b"body")
     assert responseStatus(res) == status200
-    assert responseHeaders(mapResponseHeaders(hs => [*hs, (_CI("X-C"), b"d")], res)) == [(_CI("X-A"), b"b"), (_CI("X-C"), b"d")]
-    assert responseStatus(mapResponseStatus(const(status404), responseRaw((_, _send) => IO.__pure__(()), res))) == status404
-    assert ask((_req, respond) => respond(responseBuilder(status201, [], byteString(b"a") <> byteString(b"b"))), "/").simpleBody == b"ab"
+    assert responseHeaders(mapResponseHeaders(hs => [*hs, (_CI("X-C"), b"d")], res)) == [
+        (_CI("X-A"), b"b"), (_CI("X-C"), b"d")
+    ]
+    assert (
+        responseStatus(mapResponseStatus(const(status404), responseRaw((_, _send) => IO.__pure__(()), res)))
+        == status404
+    )
+    assert (
+        ask(
+            (_req, respond) => respond(responseBuilder(status201, [], byteString(b"a") <> byteString(b"b"))), "/"
+        ).simpleBody
+        == b"ab"
+    )
 
 
 def test_show_request() -> None:
@@ -232,6 +264,7 @@ def test_session() -> None:
 
 # Headers and forms:
 
+
 def test_header() -> None:
     assert contentLength([(_CI("content-length"), b"12")]) == Just(12)
     assert contentLength([(_CI("Content-Length"), b"-1")]) == nothing
@@ -239,7 +272,9 @@ def test_header() -> None:
     assert parseQValueList(b"gzip, br;q=0.5, x;q=0, y;q=1.000, z;q=2") == [
         (b"gzip", Just(1000)), (b"br", Just(500)), (b"x", Just(0)), (b"y", Just(1000)), (b"z", nothing)
     ]
-    assert parseContentType(b'text/html; charset="utf-8"; x=y') == (b"text/html", [(b"charset", b"utf-8"), (b"x", b"y")])
+    assert parseContentType(b'text/html; charset="utf-8"; x=y') == (
+        b"text/html", [(b"charset", b"utf-8"), (b"x", b"y")]
+    )
     assert parseHttpAccept(b"text/*;q=0.5, */*;q=0.5, text/html, text/plain;q=0.5") == [
         b"text/html", b"text/plain", b"text/*", b"*/*"
     ]
@@ -247,7 +282,11 @@ def test_header() -> None:
 
 _FORM = b"\r\n".join([
     b"ignored", b"--XX", b'Content-Disposition: form-data; name="a"', b"", b"1\r\n2--X", b"--XX",
-    b'Content-Disposition: form-data; name="f"; filename="f.txt"', b"Content-Type: text/plain", b"", b"contents\r\n", b"--XX",
+    b'Content-Disposition: form-data; name="f"; filename="f.txt"',
+    b"Content-Type: text/plain",
+    b"",
+    b"contents\r\n",
+    b"--XX",
     b'content-disposition: form-data; name="g"; filename=""', b"", b"", b"--XX--", b"ignored",
 ])
 
@@ -256,7 +295,7 @@ def _form_request(body: bytes, size: int, content_type: str = "multipart/form-da
     setRequestBodyChunks(IO(() => next(pieces, b"")), defaultRequest._replace(
         requestMethod=b"POST", requestHeaders=[(_CI("Content-Type"), content_type.encode())], requestBodyLength=ChunkedBody()
     )) where:
-        pieces = iter([body[i:i + size] for i in range(0, len(body), size)])
+        pieces = iter([body[i : i + size] for i in range(0, len(body), size)])
 
 
 @pytest.mark.parametrize("size", [1, 2, 3, 7, 50, 1000])
@@ -270,7 +309,9 @@ def test_multipart(size: int) -> None:
 
 
 def test_form_limits() -> None:
-    parse = (options, body=_FORM) => raised(() => unIO(parseRequestBodyEx(options, lbsBackEnd, _form_request(body, 10))))
+    parse = (options, body=_FORM) => raised(
+        () => unIO(parseRequestBodyEx(options, lbsBackEnd, _form_request(body, 10)))
+    )
     assert parse(setMaxRequestParmsSize(3, defaultParseRequestBodyOptions)) `isinstance` MaxParamSizeExceeded
     assert parse(setMaxRequestNumFiles(1, defaultParseRequestBodyOptions)) `isinstance` MaxFileNumberExceeded
     assert parse(setMaxRequestFileSize(5, defaultParseRequestBodyOptions)) `isinstance` MaxFileSizeExceeded
@@ -288,6 +329,7 @@ def test_temp_files() -> None:
     def use(state: T.Any) -> IO[(str; bytes)]:
         parsed = parseRequestBody(tempFileBackEnd$(state), _form_request(_FORM, 10))
         return parsed `bind` (def ((_, files)) => IO(() => (files[0][1].fileContent, _read(files[0][1].fileContent))))
+
     path, contents = unIO(runResourceT(withInternalState(use)))
     assert contents == b"contents\r\n"
     assert raised(() => _read(path)) `isinstance` FileNotFoundError
@@ -299,6 +341,7 @@ def _read(path: str) -> bytes:
 
 
 # Middleware:
+
 
 def test_headers_middleware() -> None:
     added = addHeaders([("X-Frame-Options", "DENY")])(app)
@@ -313,14 +356,19 @@ def test_overrides() -> None:
     assert ask(methodOverride(app), "/show?_method=PUT", "GET").simpleBody.startswith(b"GET /show")
     form = [("Content-Type", "application/x-www-form-urlencoded")]
     assert ask(methodOverridePost(app), "/show", "POST", form, b"_method=DELETE&a=b").simpleBody.startswith(b"DELETE")
-    assert ask(methodOverridePost(app), "/echo", "POST", form, b"_method=DELETE&a=b").simpleBody == b"_method=DELETE&a=b"
+    assert (
+        ask(methodOverridePost(app), "/echo", "POST", form, b"_method=DELETE&a=b").simpleBody == b"_method=DELETE&a=b"
+    )
     assert b"Accept=text/x" in ask(acceptOverride(app), "/show?_accept=text/x", headers=[("Accept", "a/b")]).simpleBody
 
 
 def test_redirects() -> None:
     res = ask(forceSSL(app), "/a?b=c", headers=[("Host", "example.com")])
     assert (res.simpleStatus.statusCode, header("Location", res)) == (301, b"https://example.com/a?b=c")
-    assert ask(forceSSL(app), "/", headers=[("Host", "example.com"), ("X-Forwarded-Proto", "https")]).simpleBody == b"Hello!"
+    assert (
+        ask(forceSSL(app), "/", headers=[("Host", "example.com"), ("X-Forwarded-Proto", "https")]).simpleBody
+        == b"Hello!"
+    )
     www = redirectWWW("https://example.com/", app)
     assert header("Location", ask(www, "/", headers=[("Host", "www.example.com")])) == b"https://example.com/"
     assert ask(www, "/", headers=[("Host", "example.com")]).simpleBody == b"Hello!"
@@ -334,12 +382,19 @@ def test_routing_middleware() -> None:
     urls = mapUrls(mount("api", app) <|> mount("a", mountRoot(app)))
     assert ask(urls, "/api/show").simpleBody == b"GET /show "
     assert [ask(urls, path).simpleStatus.statusCode for path in ["/a", "/api/", "/nope", "/"]] == [200, 404, 404, 404]
-    hosts = vhost([(req => req.requestHeaderHost == Just(b"a.com"), app)], (_req, respond) => respond(responseLBS(status200, [], b"other")))
-    assert [ask(hosts, "/", headers=[("Host", host)]).simpleBody for host in ["a.com", "b.com"]] == [b"Hello!", b"other"]
+    hosts = vhost(
+        [(req => req.requestHeaderHost == Just(b"a.com"), app)],
+        (_req, respond) => respond(responseLBS(status200, [], b"other")),
+    )
+    assert [ask(hosts, "/", headers=[("Host", host)]).simpleBody for host in ["a.com", "b.com"]] == [
+        b"Hello!", b"other"
+    ]
     rewritten = rewritePureWithQueries((paths, _headers) => (["show", *paths[0][1:]][:1], paths[1]))(app)
     assert ask(rewritten, "/old?a=b").simpleBody == b"GET /show ?a=b"
     assert ask(rewriteRoot("show")(app), "/").simpleBody == b"GET /show "
-    selection = selectMiddlewareOnRawPathInfo(b"/", addHeaders([("X", "1")])) <> selectMiddlewareOn(const(True), addHeaders([("X", "2")]))
+    selection = selectMiddlewareOnRawPathInfo(b"/", addHeaders([("X", "1")])) <> selectMiddlewareOn(
+        const(True), addHeaders([("X", "2")])
+    )
     assert [header("X", ask(selectMiddleware(selection)(app), path)) for path in ["/", "/show"]] == [b"1", b"2"]
 
 
@@ -374,7 +429,9 @@ def test_gzip(tmp_path: T.Any) -> None:
     assert gzip.decompress(res.simpleBody) == b"long " * 1000
     assert gzip.decompress(ask(zipped, "/stream", headers=accepts).simpleBody) == b"0,1,2,3,4,"
     untouched = [
-        ask(zipped, "/long"), ask(zipped, "/", headers=accepts), ask(zipped, "/long", headers=[("Accept-Encoding", "gzip;q=0")])
+        ask(zipped, "/long"),
+        ask(zipped, "/", headers=accepts),
+        ask(zipped, "/long", headers=[("Accept-Encoding", "gzip;q=0")])
     ]
     assert [header("Content-Encoding", res) for res in untouched] == [None] * 3
     assert header("Vary", untouched[0]) == b"Accept-Encoding"
@@ -403,7 +460,15 @@ def test_static(tmp_path: T.Any) -> None:
     css = ask(served, "/a.css")
     assert (css.simpleBody, header("Content-Type", css)) == (b"css", b"text/css; charset=utf-8")
     assert ask(served, "/").simpleBody == b"index"
-    missing = ["/b.exe", "/../secret.css", "/%2e%2e/secret.css", "/..%2fsecret.css", "//etc/a.css", "/a.css%00.css", "/nope.css"]
+    missing = [
+        "/b.exe",
+        "/../secret.css",
+        "/%2e%2e/secret.css",
+        "/..%2fsecret.css",
+        "//etc/a.css",
+        "/a.css%00.css",
+        "/nope.css",
+    ]
     assert [ask(served, path).simpleBody for path in missing] == [b"What?"] * len(missing)
     assert ask(served, "/a.css", "POST").simpleBody == b"What?"
     streamed = ask(streamFile(served), "/a.css")
@@ -433,11 +498,15 @@ def test_cors() -> None:
     assert (ok.simpleStatus, header("Access-Control-Allow-Methods", ok), header("Access-Control-Max-Age", ok)) == (
         status200, b"PUT, GET, HEAD, POST", b"60"
     )
-    assert [preflight(*args).simpleStatus.statusCode for args in [("DELETE", "accept"), ("PUT", "x-other")]] == [400, 400]
+    assert [preflight(*args).simpleStatus.statusCode for args in [("DELETE", "accept"), ("PUT", "x-other")]] == [
+        400, 400
+    ]
 
 
 def test_size_limit() -> None:
-    limited = requestSizeLimitMiddleware(setMaxLengthForRequest(const(IO.__pure__(Just(10))), defaultRequestSizeLimitSettings))(app)
+    limited = requestSizeLimitMiddleware(
+        setMaxLengthForRequest(const(IO.__pure__(Just(10))), defaultRequestSizeLimitSettings)
+    )(app)
     assert ask(limited, "/echo", body=b"a" * 10).simpleBody == b"a" * 10
     over = ask(limited, "/echo", body=b"a" * 11)
     assert (over.simpleStatus.statusCode, over.simpleBody[:15]) == (413, b"Request body to")
@@ -451,25 +520,133 @@ def test_timeout() -> None:
 
 def _logged(output_format: T.Any, path: str, **kwargs: T.Any) -> str:
     lines: T.List[str] = []
-    settings = RequestLoggerSettings(output_format, destination=Callback_(line => IO(() => ident((), side_effect=(_) => lines.append(line)))))
+    settings = RequestLoggerSettings(
+        output_format, destination=Callback_(line => IO(() => ident((), side_effect=(_) => lines.append(line))))
+    )
     ask(unIO(mkRequestLogger(settings))(app), path, **kwargs)
     return "".join(lines)
 
 
 def test_request_logger() -> None:
-    apache = _logged(Apache(FromHeader()), "/?a=b", headers=[("X-Real-IP", "1.2.3.4"), ("Referer", "r"), ("User-Agent", "u")])
+    apache = _logged(
+        Apache(FromHeader()), "/?a=b", headers=[("X-Real-IP", "1.2.3.4"), ("Referer", "r"), ("User-Agent", "u")]
+    )
     assert apache.startswith("1.2.3.4 - - [")
     assert apache.endswith('] "GET / HTTP/1.0" 200 - "r" "u"\n')
-    custom = CustomOutputFormat((_date, req, status, size) => f"{req.rawPathInfo.decode()} {status.statusCode} {show(size)}")
+    custom = CustomOutputFormat(
+        (_date, req, status, size) => f"{req.rawPathInfo.decode()} {status.statusCode} {show(size)}"
+    )
     assert _logged(custom, "/nope") == "/nope 404 Nothing"
     form = [("Content-Type", "application/x-www-form-urlencoded")]
-    hiding = DetailedSettings(useColors=False, mModifyParams=Just(param => nothing if param[0] == b"password" else Just(param)))
-    detailed = _logged(DetailedWithSettings(hiding), "/echo", method="POST", headers=form, body=b"a=1&password=hunter2")
+    hiding = DetailedSettings(
+        useColors=False, mModifyParams=Just(param => nothing if param[0] == b"password" else Just(param))
+    )
+    detailed = _logged(
+        DetailedWithSettings(hiding), "/echo", method="POST", headers=form, body=b"a=1&password=hunter2"
+    )
     assert detailed.startswith('POST /echo\n  Params: [("a","1")]\n  Accept: \n  Status: 200 OK 0.')
     assert "hunter2" not in detailed
 
 
+def test_static_caching(tmp_path: T.Any) -> None:
+    path = tmp_path / "a.css"
+    path.write_text("css")
+    caching = Static.Options(unIO(Static.initCaching(Static.PublicStaticCaching())))
+    served = Static.staticPolicyWithOptions(caching, addBase(str(tmp_path)))(app)
+    first = ask(served, "/a.css")
+    tag, modified = [(header(name, first) ?? b"").decode() for name in ["ETag", "Last-Modified"]]
+    assert (first.simpleBody, header("Cache-Control", first)) == (
+        b"css", b"no-transform,public,max-age=300,s-maxage=900"
+    )
+    codes = (() => [ask(served, "/a.css", headers=[given]).simpleStatus.statusCode for given in [
+        ("If-None-Match", tag),
+        ("If-None-Match", f'"other", W/{tag}'),
+        ("If-None-Match", '"other"'),
+        ("If-Modified-Since", modified)
+    ]])
+    assert codes() == [304, 304, 200, 304]
+    path.write_text("changed")
+    assert codes()[:3] == [200, 200, 200]
+
+
+def test_approot() -> None:
+    show_root = (req, respond) => respond(responseLBS(status200, [], getApproot(req)))
+    host = [("Host", "example.com")]
+    assert ask(hardcoded(b"https://a")(show_root), "/", headers=host).simpleBody == b"https://a"
+    assert ask(fromRequest(show_root), "/", headers=host).simpleBody == b"http://example.com"
+    assert (
+        ask(unIO(envFallbackNamed("NOT_SET_APPROOT"))(show_root), "/", headers=host).simpleBody
+        == b"http://example.com"
+    )
+    assert raised(() => ask(show_root, "/")) `isinstance` ApprootMiddlewareNotSetup
+
+
+def test_combine_headers() -> None:
+    several = [("Accept", "a/b, "), ("X-A", "1"), ("Vary", "Origin"), ("Accept", "c/d"), ("X-A", "2"), ("Vary", "*")]
+    combined = ask(combineHeaders(defaultCombineSettings)(app), "/show", headers=several)
+    assert combined.simpleBody == b"GET /show  Accept=a/b, c/d Vary=* X-A=1 X-A=2"
+    settings = defaultCombineSettings |> removeHeader$("Vary") |> setHeader$("X-A", regular) |> setRequestHeaders$(False) |> (
+        setResponseHeaders$(True)
+    )
+    answer = (_req, respond) => respond(responseLBS(status200, several, b""))
+    assert ask(combineHeaders(settings)(answer), "/").simpleHeaders == [
+        (_CI("Accept"), b"a/b, c/d"), (_CI("Vary"), b"Origin"), (_CI("Vary"), b"*"), (_CI("X-A"), b"1, 2")
+    ]
+
+
+def test_jsonp() -> None:
+    answer = (_req, respond) => respond(
+        responseLBS(status200, [("Content-Type", "application/json"), ("Content-Length", "2")], b"{}")
+    )
+    accepts = [("Accept", "text/javascript")]
+    called = ask(jsonp(answer), "/?callback=a.f", headers=accepts)
+    assert (called.simpleBody, called.simpleHeaders) == (b"a.f({})", [(_CI("Content-Type"), b"text/javascript")])
+    unchanged = [ask(jsonp(answer), "/?callback=f"), ask(jsonp(answer), "/?callback=alert(1)//", headers=accepts)]
+    assert [res.simpleBody for res in unchanged] == [b"{}"] * 2
+
+
+def test_validate_headers() -> None:
+    check = (name, value) => ask(validateHeadersMiddleware(defaultValidateHeadersSettings)(
+        (_req, respond) => respond(responseLBS(status200, [(name, value)], b"fine"))
+    ), "/").simpleBody
+    assert check("X-A", "a\tb \xe9") == b"fine"
+    reasons = [
+        check(*header).split(b"\n")[1] for header in [("X A", "b"), ("X-A", "b\n"), ("X-A", "b "), ("X(A", "b")]
+    ]
+    assert reasons == [
+        b"In header 'X A' with value 'b': Name contains invalid octet 0x20",
+        b"In header 'X-A' with value 'b",
+        b"In header 'X-A' with value 'b ': Value contains trailing whitespace.",
+        b"In header 'X(A' with value 'b': Name contains invalid octet '(' (0x28)",
+    ]
+
+
+def test_json_logger() -> None:
+    line = _logged(
+        CustomOutputFormatWithDetailsAndHeaders(formatAsJSONWithHeaders), "/nope?a=b&c", headers=[("Cookie", "secret")]
+    )
+    logged = json.loads(line)
+    assert logged["response"] == {"status": 404, "size": None, "body": "What?", "headers": []}
+    sent = logged["request"]
+    assert [sent[key] for key in ["method", "path", "queryString", "size", "httpVersion", "headers"]] == [
+        "GET", "/nope", [["a", "b"], ["c", None]], 0, "1.0", [["Cookie", "-RDCT-"]]
+    ]
+    assert json.loads(_logged(CustomOutputFormatWithDetails(formatAsJSON), "/long"))["response"]["body"] is None
+
+
+def test_vault() -> None:
+    key, other = unIO(newKey()), unIO(newKey())
+    vault = Vault.insert(key, 1, Vault.empty)
+    assert [Vault.lookup(k, vault) for k in [key, other]] == [Just(1), nothing]
+    assert Vault.lookup(key, Vault.adjust((.+1), key, vault)) == Just(2)
+    assert Vault.delete(key, vault) == Vault.adjust((.+1), key, Vault.empty) == Vault.empty
+    assert Vault.lookup(key, Vault.union_(vault, Vault.insert(key, 3, Vault.empty))) == Just(1)
+    locker = Vault.lock(key, "x")
+    assert (Vault.unlock(key, locker), Vault.unlock(other, locker)) == (Just("x"), nothing)
+
+
 # Events:
+
 
 def test_event_source() -> None:
     chan = unIO(newChan)
@@ -485,10 +662,15 @@ def test_event_source() -> None:
 
 # Warp:
 
+
 def _talk(port: int, *sent: bytes) -> bytes:
     """Everything that the server says until it closes the connection."""
     with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
-        sent |> map$(sock.sendall) |> consume
+        (
+            sent
+            |> map$(sock.sendall)
+            |> consume
+        )
         return b"".join(iter(() => sock.recv(65536), b""))
 
 
@@ -512,7 +694,9 @@ def test_warp_keep_alive() -> None:
     )
     heads = [piece.split(b"\r\n\r\n")[:2] for piece in answers.split(b"HTTP/1.1 ")[1:]]
     assert [head.split(b"\r\n")[0] for head, _body in heads] == [b"200 OK"] * 6
-    assert [body for _head, body in heads] == [b"Hello!", b"abc", b"defg", b"ignored", b"", b"2\r\n0,\r\n2\r\n1,\r\n2\r\n2,\r\n2\r\n3,\r\n2\r\n4,\r\n0"]
+    assert [body for _head, body in heads] == [
+        b"Hello!", b"abc", b"defg", b"ignored", b"", b"2\r\n0,\r\n2\r\n1,\r\n2\r\n2,\r\n2\r\n3,\r\n2\r\n4,\r\n0"
+    ]
     assert b"Content-Length: 5000" in heads[4][0]
     assert b"Server: Warp/" in heads[0][0] and b"Date: " in heads[0][0]
 
@@ -554,7 +738,8 @@ def test_warp_exceptions() -> None:
     assert _to_warp(b"GET /twice HTTP/1.1\r\n\r\n", settings=_quiet).endswith(b"\r\n\r\n1")
     # testWithApplication throws them here
     assert raised(() => unIO(Warp.testWithApplication(
-        IO.__pure__(app), port => IO(() => _talk(port, b"GET /boom HTTP/1.1\r\n\r\n")) `bind` ((_) => threadDelay(10**6))
+        IO.__pure__(app),
+        port => IO(() => _talk(port, b"GET /boom HTTP/1.1\r\n\r\n")) `bind` ((_) => threadDelay(10**6))
     ))) `isinstance` ZeroDivisionError
 
 
@@ -562,7 +747,12 @@ def test_warp_files(tmp_path: T.Any) -> None:
     path = tmp_path / "file.txt"
     path.write_bytes(b"0123456789")
     files = (req, respond) => respond(
-        responseFile(status200, [], str(path) if req.pathInfo != ["nope"] else "/nope", nothing if req.pathInfo != ["part"] else Just(FilePart(2, 3, 10)))
+        responseFile(
+            status200,
+            [],
+            str(path) if req.pathInfo != ["nope"] else "/nope",
+            nothing if req.pathInfo != ["part"] else Just(FilePart(2, 3, 10)),
+        )
     )
     get = (extra=b"", target=b"/", method=b"GET") => _to_warp(
         method + b" " + target + b" HTTP/1.1\r\n" + extra + b"Connection: close\r\n\r\n", served=files
@@ -570,9 +760,11 @@ def test_warp_files(tmp_path: T.Any) -> None:
     head, body = get()
     modified = next(line for line in head.split(b"\r\n") if line.startswith(b"Last-Modified: ")).split(b": ")[1]
     assert body == b"0123456789" and b"Content-Length: 10" in head and b"Accept-Ranges: bytes" in head
+
     def answer(extra: bytes) -> (bytes; bytes):
         found, contents = get(extra)
         return (found[9:12], contents)
+
     assert [answer(extra) for extra in [
         b"Range: bytes=2-4\r\n",
         b"Range: bytes=7-\r\n",
@@ -583,7 +775,14 @@ def test_warp_files(tmp_path: T.Any) -> None:
         b"If-Range: Sat, 01 Jan 2000 00:00:00 GMT\r\nRange: bytes=2-4\r\n",
         b"If-Range: " + modified + b"\r\nRange: bytes=2-4\r\n",
     ]] == [
-        (b"206", b"234"), (b"206", b"789"), (b"206", b"89"), (b"416", b""), (b"304", b""), (b"412", b""), (b"200", b"0123456789"), (b"206", b"234")
+        (b"206", b"234"),
+        (b"206", b"789"),
+        (b"206", b"89"),
+        (b"416", b""),
+        (b"304", b""),
+        (b"412", b""),
+        (b"200", b"0123456789"),
+        (b"206", b"234")
     ]
     assert b"Content-Range: bytes 2-4/10" in get(b"Range: bytes=2-4\r\n")[0]
     part_head, part = get(target=b"/part")
@@ -595,10 +794,13 @@ def test_warp_files(tmp_path: T.Any) -> None:
 def test_warp_expect_continue() -> None:
     def talk(port: int) -> T.List[bytes]:
         with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
-            sock.sendall(b"POST /echo HTTP/1.1\r\nContent-Length: 3\r\nExpect: 100-continue\r\nConnection: close\r\n\r\n")
+            sock.sendall(
+                b"POST /echo HTTP/1.1\r\nContent-Length: 3\r\nExpect: 100-continue\r\nConnection: close\r\n\r\n"
+            )
             first = sock.recv(100)
             sock.sendall(b"abc")
             return [first, b"".join(iter(() => sock.recv(65536), b""))]
+
     first, rest = unIO(withApplication(IO.__pure__(app), port => IO(() => talk(port))))
     assert first == b"HTTP/1.1 100 Continue\r\n\r\n"
     assert rest.startswith(b"HTTP/1.1 200 OK") and rest.endswith(b"abc")
@@ -628,6 +830,32 @@ def test_warp_logger_and_shutdown() -> None:
     assert not server.is_alive()
     assert seen == ["ready", (b"/", 200, nothing)]
     assert raised(() => _talk(port, b"")) `isinstance` OSError
+
+
+def test_warp_tls(tmp_path: T.Any) -> None:
+    cert, key = str(tmp_path / "cert.pem"), str(tmp_path / "key.pem")
+    made = subprocess.run([
+        "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", cert, "-days", "2",
+        "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost",
+    ], capture_output=True) if shutil.which("openssl") else None
+    if made is None or made.returncode != 0:
+        pytest.skip("there's no openssl to make a certificate with")
+    port, sock = unIO(openFreePort())
+    server = unIO(forkIO(runTLSSocket(tlsSettings(cert, key), _quiet, sock, (req, respond) => (
+        respond(responseLBS(status200, [], show(req.isSecure).encode()))
+    ))))
+    url = Client.parseRequest_(f"https://localhost:{port}/")
+    trusting = unIO(Client.newManager(mkManagerSettings(() => ssl.create_default_context(cafile=cert))))
+    assert [unIO(Client.httpLbs(url, trusting)).responseBody for _ in range(3)] == [b"True"] * 3
+    # (a certificate that isn't trusted is refused, and so is one for another host)
+    unverified: T.Any = raised(() => unIO(Client.httpLbs(url, unIO(newTlsManager))))
+    assert unverified.content `isinstance` Client.InternalException
+    elsewhere: T.Any = raised(() => unIO(Client.httpLbs(url._replace(host=b"127.0.0.1"), trusting)))
+    assert elsewhere.content `isinstance` Client.InternalException
+    # and what isn't TLS doesn't stop the server
+    assert b"HTTP" not in _talk(port, b"GET / HTTP/1.0\r\n\r\n")
+    assert unIO(Client.httpLbs(url, trusting)).responseBody == b"True"
+    unIO(killThread(server))
 
 
 def test_warp_can_be_killed() -> None:

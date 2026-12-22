@@ -1,0 +1,145 @@
+"""
+Network.Wai.Middleware.CombineHeaders (from the wai-extra package): makes one
+header, with commas, of several that have the same name, for the headers that
+say it's the same.
+"""
+
+import typing as T
+
+from prelude.Data.CaseInsensitive import mk
+from prelude.Network.HTTP.Types.Header import Header, HeaderName, _header_name
+from prelude.Network.Wai import Application, Middleware, mapResponseHeaders
+
+
+union HandleType:
+    """
+    data HandleType = Regular | KeepOnly ByteString
+    """
+    data Regular()
+    data KeepOnly(value: bytes)
+
+
+#: regular :: HandleType
+#: -- puts commas between them
+regular: HandleType = Regular()
+
+
+def keepOnly(value: bytes) -> HandleType =
+    """
+    keepOnly :: ByteString -> HandleType
+    -- only this value, if it's one of them (such as *)
+    """
+    KeepOnly(value)
+
+
+#: type HeaderMap = Map HeaderName HandleType
+type HeaderMap = T.Mapping[HeaderName, HandleType]
+
+
+#: defaultHeaderMap :: HeaderMap
+defaultHeaderMap: HeaderMap = frozendict({
+    **{mk(name): regular for name in [
+        b"Accept", b"Accept-CH", b"Accept-Charset", b"Accept-Encoding", b"Accept-Language", b"Accept-Post",
+        b"Access-Control-Allow-Headers", b"Access-Control-Allow-Methods", b"Access-Control-Expose-Headers",
+        b"Access-Control-Request-Headers", b"Allow", b"Cache-Control", b"Connection", b"Content-Encoding",
+        b"Content-Language", b"Digest", b"If-Match", b"Link", b"Permissions-Policy", b"TE", b"Trailer",
+        b"Transfer-Encoding", b"Upgrade", b"Via", b"Want-Digest",
+    ]},
+    **{mk(name): keepOnly(b"*") for name in [b"Clear-Site-Data", b"If-None-Match", b"Timing-Allow-Origin", b"Vary"]},
+    mk(b"Alt-Svc"): keepOnly(b"clear"),
+})
+
+
+data CombineSettings(
+    combineHeaderMap: HeaderMap = defaultHeaderMap,
+    combineRequestHeaders: bool = True,
+    combineResponseHeaders: bool = False,
+):
+    """
+    data CombineSettings
+    """
+
+
+#: defaultCombineSettings :: CombineSettings
+defaultCombineSettings: CombineSettings = CombineSettings()
+
+
+def setHeaderMap(headers: HeaderMap, settings: CombineSettings) -> CombineSettings =
+    """
+    setHeaderMap :: HeaderMap -> CombineSettings -> CombineSettings
+    """
+    settings._replace(combineHeaderMap=headers)
+
+
+def setRequestHeaders(does: bool, settings: CombineSettings) -> CombineSettings =
+    """
+    setRequestHeaders :: Bool -> CombineSettings -> CombineSettings
+    """
+    settings._replace(combineRequestHeaders=does)
+
+
+def setResponseHeaders(does: bool, settings: CombineSettings) -> CombineSettings =
+    """
+    setResponseHeaders :: Bool -> CombineSettings -> CombineSettings
+    """
+    settings._replace(combineResponseHeaders=does)
+
+
+def setHeader(name: HeaderName | bytes | str, handling: HandleType, settings: CombineSettings) -> CombineSettings =
+    """
+    setHeader :: HeaderName -> HandleType -> CombineSettings -> CombineSettings
+    """
+    settings._replace(combineHeaderMap=frozendict({**settings.combineHeaderMap, _header_name(name): handling}))
+
+
+def removeHeader(name: HeaderName | bytes | str, settings: CombineSettings) -> CombineSettings =
+    """
+    removeHeader :: HeaderName -> CombineSettings -> CombineSettings
+    """
+    settings._replace(combineHeaderMap=frozendict({
+        other: handling for other, handling in settings.combineHeaderMap.items() if other != _header_name(name)
+    }))
+
+
+def combineHeaders(settings: CombineSettings) -> Middleware:
+    """
+    combineHeaders :: CombineSettings -> Middleware
+    """
+    combine = _combined$(settings.combineHeaderMap)
+    def combining(app: Application) -> Application = (req, respond) => app(
+        req._replace(requestHeaders=combine(req.requestHeaders)) if settings.combineRequestHeaders else req,
+        mapResponseHeaders$(combine) ..> respond if settings.combineResponseHeaders else respond,
+    )
+    return combining
+
+
+def _combined(handlings: HeaderMap, headers: Header[]) -> Header[]:
+    """The headers in order of their names, which are each there once if they can be."""
+    values: T.Mapping[HeaderName, bytes[]] = headers |> collectby$(.[0], value_func=.[1])
+    return [header for name in sorted(values) for header in _joined(name, handlings.get(name), values[name])]
+
+
+case def _joined:
+    type(name: HeaderName, handling: HandleType?, values: bytes[]) -> Header[]
+    case(name, None, values) = [(name, value) for value in values]
+    case(name, KeepOnly(value), values if value in values) = [(name, value)]
+    case(name, _, values) = [(name, b", ".join(value.rstrip(b", \t") for value in values))]
+
+
+__all__ = [
+    "HandleType",
+    "regular",
+    "keepOnly",
+    "defaultHeaderMap",
+    "CombineSettings",
+    "defaultCombineSettings",
+    "setHeaderMap",
+    "setRequestHeaders",
+    "setResponseHeaders",
+    "setHeader",
+    "removeHeader",
+    "combineHeaders",
+    "HeaderMap",
+    "Regular",
+    "KeepOnly",
+]

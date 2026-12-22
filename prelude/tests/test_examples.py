@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1e040a29
+# __coconut_hash__ = 0xfdc38fa0
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../prelude-source/tests/test_examples.coco by the Coconut compiler; edit that file rather than this one.
@@ -88,78 +88,104 @@ else:  #3 (line in Coconut source)
 
 import pytest  #5 (line in Coconut source)
 
-from prelude.base.io import unIO  #7 (line in Coconut source)
-from prelude.examples import bank  #8 (line in Coconut source)
-from prelude.examples import checks  #8 (line in Coconut source)
-from prelude.examples import jobs  #8 (line in Coconut source)
-from prelude.examples import language  #8 (line in Coconut source)
-from prelude.examples.report import main as report_main  #9 (line in Coconut source)
-from prelude.System.Environment import withArgs  #10 (line in Coconut source)
-from prelude.tests.helpers import raised  #11 (line in Coconut source)
+from prelude import Just  #7 (line in Coconut source)
+from prelude import bind  #7 (line in Coconut source)
+from prelude import nothing  #7 (line in Coconut source)
+from prelude import seqM  #7 (line in Coconut source)
+from prelude.base.io import unIO  #8 (line in Coconut source)
+from prelude.examples import bank  #9 (line in Coconut source)
+from prelude.examples import checks  #9 (line in Coconut source)
+from prelude.examples import jobs  #9 (line in Coconut source)
+from prelude.examples import language  #9 (line in Coconut source)
+from prelude.examples import links  #9 (line in Coconut source)
+from prelude.examples.report import main as report_main  #10 (line in Coconut source)
+from prelude.Database.SQLite.Simple import withConnection  #11 (line in Coconut source)
+from prelude.System.Environment import withArgs  #12 (line in Coconut source)
+import prelude.Test.Hspec.Wai as W  #13 (line in Coconut source)
+from prelude.tests.helpers import raised  #14 (line in Coconut source)
 
 
-def test_language() -> None:  #14 (line in Coconut source)
-    programs = [  #15 (line in Coconut source)
-        "1 + 2 * 3",  #16 (line in Coconut source)
-        "(\\x y -> x - y) 5 3",  #17 (line in Coconut source)
-        "let twice = \\f x -> f (f x) in twice (\\x -> x * x) 3",  #18 (line in Coconut source)
-        "if 1 == 2 then 3 else 4",  #19 (line in Coconut source)
-        "nope", "3 4", "let in = 3 in 4", "1 +"]  #20 (line in Coconut source)
-    assert [language.report(source) for source in programs] == [  #22 (line in Coconut source)
-        "= 7, in 5 steps", "= 2, in 9 steps", "= 81, in 19 steps", "= 4, in 5 steps",  #23 (line in Coconut source)
-        "no variable nope", "3 isn't a function",  #24 (line in Coconut source)
-        "input:1:7:\n  |\n1 | let in = 3 in 4\n  |       ^\nkeyword in cannot be a variable\n",  #25 (line in Coconut source)
-        "input:1:4:\n  |\n1 | 1 +\n  |    ^\nunexpected end of input\nexpecting '(', integer, or variable\n"]  #26 (line in Coconut source)
+def test_language() -> None:  #17 (line in Coconut source)
+    programs = [  #18 (line in Coconut source)
+        "1 + 2 * 3",  #19 (line in Coconut source)
+        "(\\x y -> x - y) 5 3",  #20 (line in Coconut source)
+        "let twice = \\f x -> f (f x) in twice (\\x -> x * x) 3",  #21 (line in Coconut source)
+        "if 1 == 2 then 3 else 4",  #22 (line in Coconut source)
+        "nope", "3 4", "let in = 3 in 4", "1 +"]  #23 (line in Coconut source)
+    assert [language.report(source) for source in programs] == [  #25 (line in Coconut source)
+        "= 7, in 5 steps", "= 2, in 9 steps", "= 81, in 19 steps", "= 4, in 5 steps",  #26 (line in Coconut source)
+        "no variable nope", "3 isn't a function",  #27 (line in Coconut source)
+        "input:1:7:\n  |\n1 | let in = 3 in 4\n  |       ^\nkeyword in cannot be a variable\n",  #28 (line in Coconut source)
+        "input:1:4:\n  |\n1 | 1 +\n  |    ^\nunexpected end of input\nexpecting '(', integer, or variable\n"]  #29 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_language)  #14 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_language)  #17 (line in Coconut source)
 
 
-def test_jobs() -> None:  #30 (line in Coconut source)
-    reports, log, finished = unIO(jobs.run_all(  #31 (line in Coconut source)
-        [jobs.Job("a", 1), jobs.Job("b", 60000), jobs.Job("c", 1, fails=True), jobs.Job("d", 2)], limit=1000))  #32 (line in Coconut source)
-    assert reports == ["a took 1 ms", "b ran out of time", "c failed: c went wrong", "d took 2 ms"]  #34 (line in Coconut source)
-    assert sorted(log) == ["a: started", "b: started", "c: started", "d: started"]  #35 (line in Coconut source)
-    assert finished == 2, _coconut_assert_msg('finished == 2', 'finished', finished)  #36 (line in Coconut source)
+def test_jobs() -> None:  #33 (line in Coconut source)
+    reports, log, finished = unIO(jobs.run_all(  #34 (line in Coconut source)
+        [jobs.Job("a", 1), jobs.Job("b", 60000), jobs.Job("c", 1, fails=True), jobs.Job("d", 2)], limit=1000))  #35 (line in Coconut source)
+    assert reports == ["a took 1 ms", "b ran out of time", "c failed: c went wrong", "d took 2 ms"]  #37 (line in Coconut source)
+    assert sorted(log) == ["a: started", "b: started", "c: started", "d: started"]  #38 (line in Coconut source)
+    assert finished == 2, _coconut_assert_msg('finished == 2', 'finished', finished)  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_jobs)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_jobs)  #33 (line in Coconut source)
 
 
-def test_bank() -> None:  #39 (line in Coconut source)
-    assert unIO(bank.simulate(4, 5)) == [10, 0, 0, 0]  #40 (line in Coconut source)
+def test_bank() -> None:  #42 (line in Coconut source)
+    assert unIO(bank.simulate(4, 5)) == [10, 0, 0, 0]  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bank)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bank)  #42 (line in Coconut source)
 
 
-def test_report(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  #43 (line in Coconut source)
-    sales = tmp_path / "sales.csv"  #44 (line in Coconut source)
-    sales.write_text("region,product,amount\nNorth,Tea,2.5\nR&D,Tea,10\nNorth,Milk,3\n")  #45 (line in Coconut source)
-    unIO(withArgs([str(sales), "--title", "Q1"], report_main))  #46 (line in Coconut source)
-    page = capsys.readouterr().out  #47 (line in Coconut source)
-    assert "<title>Q1</title>" in page and "<td>R&amp;D</td><td>10.00</td></tr><tr><td>North</td><td>5.50</td>" in page  #48 (line in Coconut source)
-    unIO(withArgs([str(sales), "-o", str(tmp_path / "out.html")], report_main))  #49 (line in Coconut source)
-    assert "<h1>Report</h1>" in (tmp_path / "out.html").read_text()  #50 (line in Coconut source)
-    sales.write_text("region,product,amount\nNorth,Tea,lots\n")  #51 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(withArgs([str(sales),], report_main))), SystemExit)  #52 (line in Coconut source)
-    assert "expected Double" in capsys.readouterr().err  #53 (line in Coconut source)
+def test_report(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  #46 (line in Coconut source)
+    sales = tmp_path / "sales.csv"  #47 (line in Coconut source)
+    sales.write_text("region,product,amount\nNorth,Tea,2.5\nR&D,Tea,10\nNorth,Milk,3\n")  #48 (line in Coconut source)
+    unIO(withArgs([str(sales), "--title", "Q1"], report_main))  #49 (line in Coconut source)
+    page = capsys.readouterr().out  #50 (line in Coconut source)
+    assert "<title>Q1</title>" in page and "<td>R&amp;D</td><td>10.00</td></tr><tr><td>North</td><td>5.50</td>" in page  #51 (line in Coconut source)
+    unIO(withArgs([str(sales), "-o", str(tmp_path / "out.html")], report_main))  #52 (line in Coconut source)
+    assert "<h1>Report</h1>" in (tmp_path / "out.html").read_text()  #53 (line in Coconut source)
+    sales.write_text("region,product,amount\nNorth,Tea,lots\n")  #54 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(withArgs([str(sales),], report_main))), SystemExit)  #55 (line in Coconut source)
+    assert "expected Double" in capsys.readouterr().err  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_report)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_report)  #46 (line in Coconut source)
 
 
-def test_checks(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  #56 (line in Coconut source)
-    flag = tmp_path / "flag"  #57 (line in Coconut source)
-    commands = ["echo hello there", "test -e {_coconut_format_0}".format(_coconut_format_0=(flag))]  #58 (line in Coconut source)
-    run = checks.main(str(tmp_path / "checks.db"), commands)  #59 (line in Coconut source)
-    unIO(run)  #60 (line in Coconut source)
-    first = capsys.readouterr()  #61 (line in Coconut source)
-    assert first.out == "ok   echo hello there\nFAIL test -e {_coconut_format_0}\n".format(_coconut_format_0=(flag)), _coconut_assert_msg('first.out == "ok   echo hello there\\nFAIL test -e {_coconut_format_0}\\n".format(_coconut_format_0=(flag))', 'first.out', first.out)  #62 (line in Coconut source)
+def test_checks(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  #59 (line in Coconut source)
+    flag = tmp_path / "flag"  #60 (line in Coconut source)
+    commands = ["echo hello there", "test -e {_coconut_format_0}".format(_coconut_format_0=(flag))]  #61 (line in Coconut source)
+    run = checks.main(str(tmp_path / "checks.db"), commands)  #62 (line in Coconut source)
+    unIO(run)  #63 (line in Coconut source)
+    first = capsys.readouterr()  #64 (line in Coconut source)
+    assert first.out == "ok   echo hello there\nFAIL test -e {_coconut_format_0}\n".format(_coconut_format_0=(flag)), _coconut_assert_msg('first.out == "ok   echo hello there\\nFAIL test -e {_coconut_format_0}\\n".format(_coconut_format_0=(flag))', 'first.out', first.out)  #65 (line in Coconut source)
 # once, and then three more times
-    assert first.err.count("[Warn] test -e") == 4 and first.err.count("[Info]") == 2  #64 (line in Coconut source)
-    flag.touch()  #65 (line in Coconut source)
-    unIO(run)  #66 (line in Coconut source)
-    assert "ok   test -e {_coconut_format_0} (fixed since 20".format(_coconut_format_0=(flag)) in capsys.readouterr().out  #67 (line in Coconut source)
+    assert first.err.count("[Warn] test -e") == 4 and first.err.count("[Info]") == 2  #67 (line in Coconut source)
+    flag.touch()  #68 (line in Coconut source)
+    unIO(run)  #69 (line in Coconut source)
+    assert "ok   test -e {_coconut_format_0} (fixed since 20".format(_coconut_format_0=(flag)) in capsys.readouterr().out  #70 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_checks)  #56 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_checks)  #59 (line in Coconut source)
+
+
+@pytest.mark.parametrize("request_, response", [  #73 (line in Coconut source)
+    (W.get("/"), W.ResponseMatcher(200, [("Content-Type", "text/html; charset=utf-8"),], W.MatchBody(lambda _, body: (  #74 (line in Coconut source)
+        nothing if b'<li><a href=\"/1\">https://example.com/?a&amp;b</a> (1 visits)</li>' in body else Just("no link"))))),  #75 (line in Coconut source)
+    (W.get("/1"), W.ResponseMatcher(302, [("Location", "https://example.com/?a&b"),])),  #77 (line in Coconut source)
+    (W.get("/2"), W.ResponseMatcher(404, [], "<h1>404 Not Found</h1>There's no such link.")),  #78 (line in Coconut source)
+    (W.get("/links"), W.jsonBody([{"id": 1, "url": "https://example.com/?a&b", "visits": 1},])), (  #79 (line in Coconut source)
+        W.post("/links", '{"url": "http://b"}'),  #81 (line in Coconut source)
+        W.ResponseMatcher(201, [], W.jsonBody({"id": 2, "url": "http://b", "visits": 0}))),  #82 (line in Coconut source)
+    (W.post("/links", '{"url": "javascript:alert(1)"}'), 400),  #84 (line in Coconut source)
+    (W.postHtmlForm("/", [("url", "http://b"),]), W.ResponseMatcher(302, [("Location", "/"),]))])  #85 (line in Coconut source)
+def test_links(request_: T.Any, response: T.Any) -> None:  #87 (line in Coconut source)
+    prepared = (seqM)(W.postHtmlForm("/", [("url", "https://example.com/?a&b"),]), W.get("/1"))  #88 (line in Coconut source)
+    checked = (seqM)(prepared, ((W.shouldRespondWith)(request_, response)))  #89 (line in Coconut source)
+    assert unIO(withConnection(":memory:", lambda conn: (bind)(links.application(conn), _coconut_partial(W.runWaiSession, checked)))) == ()  #90 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_links)  #73 (line in Coconut source)

@@ -1,0 +1,319 @@
+"""
+Web.FormUrlEncoded (from the http-api-data package): values as the
+application/x-www-form-urlencoded forms that browsers send.
+
+    data User(name: str, age: int, email: Maybe[str], tags: str[])
+
+    urlEncodeAsForm(User("Ann B", 3, nothing, ["x", "y"])) == b"name=Ann%20B&age=3&tags=x&tags=y"
+    urlDecodeAsForm(User, b"age=3&name=Ann+B") == Right(User("Ann B", 3, nothing, []))
+    urlDecodeAsForm(User, b"age=x&name=") == Left("could not parse: `x' (input does not start with a digit)")
+
+What Haskell infers the type to be is given first. Data types are forms with
+their fields' names; to do something else, define __toForm__ and __fromForm__,
+a class or static method from a Form to an Either[str, ...].
+"""
+
+import typing as T
+from collections import abc as _abc
+
+from prelude.base.classes import asTypeOf, bind, \fmap
+from prelude.base.foldable import traverse
+from prelude.base.instances import defines, method
+from prelude.base.show import ShowS, show, showParen, showString, shows
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe, nothing
+from prelude.Network.HTTP.Types.URI import urlDecode, urlEncode
+from prelude.util import field_types, type_parts
+from prelude.Web.HttpApiData import parseQueryParam, parseQueryParams, toQueryParam
+
+
+data Form(unForm: T.Mapping[str, str[]]):
+    """
+    newtype Form = Form {unForm :: HashMap Text [Text]}
+    -- the values of each key; Form.fromList makes one from pairs
+    """
+
+    @staticmethod
+    def fromList(pairs: (str; str)$[]) -> Form = Form(frozendict(collectby(.[0], pairs, value_func=.[1])))
+
+    def __toList__(self) -> T.List[(str; str)] = [(key, value) for key, values in self.unForm.items() for value in values]
+
+    def __mappend__(self, other: Form) -> Form = Form.fromList(self.__toList__() + other.__toList__())
+
+    @staticmethod
+    def __mempty__() -> Form = Form(frozendict())
+
+    def __showsPrec__(self, d: int) -> ShowS =
+        showParen(d > 10, showString("fromList ") <.. shows(toListStable(self)))
+
+
+def toListStable(form: Form) -> T.List[(str; str)] =
+    """
+    toListStable :: Form -> [(Text, Text)]
+    -- in order of their keys
+    """
+    sorted(form.__toList__(), key=.[0])
+
+
+# Forms as text:
+
+
+def urlEncodeParams(pairs: (str; str)$[]) -> bytes =
+    """
+    urlEncodeParams :: [(Text, Text)] -> ByteString
+    """
+    b"&".join(escape(key) + b"=" + escape(value) if value else escape(key) for key, value in pairs) where:
+        escape = (s) => urlEncode(True, s.encode())
+
+
+def urlDecodeParams(s: bytes) -> Either[str, T.List[(str; str)]]:
+    """
+    urlDecodeParams :: ByteString -> Either Text [(Text, Text)]
+    """
+    pairs = [
+        [urlDecode(True, part).decode("utf-8", "replace") for part in piece.split(b"=")] for piece in s.split(b"&")
+    ]
+    wrong = ["=".join(pair) for pair in pairs if len(pair) > 2]
+    return Left(f"not a valid pair: {wrong[0]}") if wrong else Right([(pair[0], "".join(pair[1:])) for pair in pairs])
+
+
+def urlEncodeForm(form: Form) -> bytes =
+    """
+    urlEncodeForm :: Form -> ByteString
+    """
+    urlEncodeParams(form.__toList__())
+
+
+def urlEncodeFormStable(form: Form) -> bytes =
+    """
+    urlEncodeFormStable :: Form -> ByteString
+    -- in order of the keys
+    """
+    urlEncodeParams(toListStable(form))
+
+
+def urlDecodeForm(s: bytes) -> Either[str, Form] =
+    """
+    urlDecodeForm :: ByteString -> Either Text Form
+    """
+    \fmap(Form.fromList, urlDecodeParams(s))
+
+
+def urlEncodeAsForm(x: T.Any) -> bytes =
+    """
+    urlEncodeAsForm :: ToForm a => a -> ByteString
+    """
+    urlEncodeForm(toForm(x))
+
+
+def urlEncodeAsFormStable(x: T.Any) -> bytes =
+    """
+    urlEncodeAsFormStable :: ToForm a => a -> ByteString
+    """
+    urlEncodeFormStable(toForm(x))
+
+
+def urlDecodeAsForm(tp: T.Any, s: bytes) -> Either[str, T.Any] =
+    """
+    urlDecodeAsForm :: FromForm a => ByteString -> Either Text a
+    """
+    urlDecodeForm(s) `bind` fromForm$(tp)
+
+
+# What's in a form:
+
+
+def lookupAll(key: str, form: Form) -> str[] =
+    """
+    lookupAll :: Text -> Form -> [Text]
+    """
+    form.unForm.get(key, [])
+
+
+def lookupMaybe(key: str, form: Form) -> Either[str, Maybe[str]] =
+    """
+    lookupMaybe :: Text -> Form -> Either Text (Maybe Text)
+    """
+    match list(lookupAll(key, form)):
+        case [] = Right(nothing)
+        case [value] = Right(Just(value))
+        case _ = Left(f"Duplicate key {show(key)}")
+
+
+def lookupUnique(key: str, form: Form) -> Either[str, str] =
+    """
+    lookupUnique :: Text -> Form -> Either Text Text
+    """
+    lookupMaybe(key, form) `bind` maybe$(Left(f"Could not find key {show(key)}"), Right)
+
+
+def parseAll(tp: T.Any, key: str, form: Form) -> Either[str, T.Any[]] =
+    """
+    parseAll :: FromHttpApiData v => Text -> Form -> Either Text [v]
+    """
+    parseQueryParams(tp, lookupAll(key, form))
+
+
+def parseMaybe(tp: T.Any, key: str, form: Form) -> Either[str, Maybe[T.Any]] =
+    """
+    parseMaybe :: FromHttpApiData v => Text -> Form -> Either Text (Maybe v)
+    """
+    lookupMaybe(key, form) `bind` parseQueryParams$(tp)
+
+
+def parseUnique(tp: T.Any, key: str, form: Form) -> Either[str, T.Any] =
+    """
+    parseUnique :: FromHttpApiData v => Text -> Form -> Either Text v
+    """
+    lookupUnique(key, form) `bind` parseQueryParam$(tp)
+
+
+# class ToForm and FromForm:
+
+
+data FormOptions(fieldLabelModifier: str -> str = ident):
+    """
+    data FormOptions = FormOptions {fieldLabelModifier :: String -> String}
+    """
+
+
+#: defaultFormOptions :: FormOptions
+defaultFormOptions: FormOptions = FormOptions()
+
+
+case def toForm:
+    """
+    toForm :: ToForm a => a -> Form
+    -- of a data type's fields, of a dict of lists, or of a list of pairs
+    """
+    type(x: T.Any) -> Form
+    case(x `isinstance` Form) = x
+    case(x if x `defines` "__toForm__") = method(x, "__toForm__")()
+    case(x `isinstance` _abc.Mapping) = fromEntriesByKey(x.items())
+    case(x if x `hasattr` "_fields") = genericToForm(defaultFormOptions, x)
+    case(pairs) = Form.fromList((toQueryParam(key), toQueryParam(value)) for key, value in pairs)
+
+
+def fromEntriesByKey(entries: (T.Any; T.Any$[])$[]) -> Form =
+    """
+    fromEntriesByKey :: (ToFormKey k, ToHttpApiData v) => [(k, [v])] -> Form
+    """
+    Form.fromList((toQueryParam(key), toQueryParam(value)) for key, values in entries for value in values)
+
+
+def genericToForm(opts: FormOptions, x: T.Any) -> Form =
+    """
+    genericToForm :: (Generic a, GToForm a (Rep a)) => FormOptions -> a -> Form
+    -- fields that are Nothing (or None) aren't there, and those that are lists
+    --  are there several times
+    """
+    fromEntriesByKey((opts.fieldLabelModifier(name), _values(getattr(x, name))) for name in x._fields)
+
+
+case def _values:
+    """What a field has to have in a form."""
+    type(x: T.Any) -> T.Any$[]
+    case(x `isinstance` str) = [x]
+    case(Just(x)) = [x]
+    case(Nothing()) = []
+    case(None) = []
+    case(x if type(x) in (list, tuple)) = x
+    case(x) = [x]
+
+
+def fromForm(tp: T.Any, form: Form) -> Either[str, T.Any] =
+    """
+    fromForm :: FromForm a => Form -> Either Text a
+    -- tp can be a data type, a dict of lists (T.Dict[str, T.List[int]]), or a
+    --  list of pairs (T.List[(str; int)])
+    """
+    _from_form(origin, args, form) where:
+        origin, args = type_parts(tp)
+
+
+case def _from_form:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], form: Form) -> Either[str, T.Any]
+    case(==Form, _, form) = Right(form)
+    case(origin, args, form if origin `defines` "__fromForm__") = method(origin, "__fromForm__")(form, *args)
+    case(origin, args, form if origin in (dict, _abc.Mapping)) =
+        \fmap(dict, toEntriesByKey(args[0], type_parts(args[1])[1][0], form))
+    case(origin, args, form if origin in (list, _abc.Sequence, _abc.Iterable)) =
+        \fmap(
+            entries => [(key, value) for key, values in entries for value in values],
+            toEntriesByKey(*type_parts(args[0])[1], form),
+        )
+    case(origin, args, form if origin `hasattr` "_fields") =
+        genericFromForm(defaultFormOptions, origin[args] if args else origin, form)
+    case(origin, _, _):
+        raise TypeError(f"no FromForm instance for {getattr(origin, '__name__', origin)}")
+
+
+def toEntriesByKey(key_type: T.Any, value_type: T.Any, form: Form) -> Either[str, T.List[(T.Any; T.Any[])]] =
+    """
+    toEntriesByKey :: (FromFormKey k, FromHttpApiData v) => Form -> Either Text [(k, [v])]
+    """
+    _all_right([
+        parseQueryParam(key_type, key) `bind` (k => \fmap(vs => (k, vs), parseQueryParams(value_type, values)))
+        for key, values in form.unForm.items()
+    ])
+
+
+def toEntriesByKeyStable(key_type: T.Any, value_type: T.Any, form: Form) -> Either[str, T.List[(T.Any; T.Any[])]] =
+    """
+    toEntriesByKeyStable :: (Ord k, FromFormKey k, FromHttpApiData v) => Form -> Either Text [(k, [v])]
+    -- in order of the keys
+    """
+    \fmap(entries => sorted(entries, key=.[0]), toEntriesByKey(key_type, value_type, form))
+
+
+def genericFromForm(opts: FormOptions, tp: T.Any, form: Form) -> Either[str, T.Any] =
+    """
+    genericFromForm :: (Generic a, GFromForm a (Rep a)) => FormOptions -> Form -> Either Text a
+    -- a field that has a default needn't be there, unlike in Haskell
+    """
+    \fmap(fields => origin(*fields), _all_right([
+        Right(origin._field_defaults[name]) if name in origin._field_defaults and not lookupAll(opts.fieldLabelModifier(name), form)
+        else _from_values(*type_parts(field_type), field_type, opts.fieldLabelModifier(name), form)
+        for name, field_type in field_types(origin, args).items()
+    ])) where:
+        origin, args = type_parts(tp)
+
+
+def _all_right(results: Either[str, T.Any][]) -> Either[str, T.Any] = asTypeOf(traverse(ident, results), Right([]))
+
+
+case def _from_values:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any, key: str, form: Form) -> Either[str, T.Any]
+    case(origin, args, _, key, form if origin is Maybe or origin is Just) = parseMaybe(args[0], key, form)
+    case(==T.Union, args, _, key, form if type(None) in args) =
+        \fmap(maybe$(None, ident), parseMaybe(T.Union[tuple(tp for tp in args if tp is not type(None))], key, form))
+    case(origin, args, _, key, form if origin in (list, _abc.Sequence, _abc.Iterable)) = parseAll(args[0], key, form)
+    case(_, _, tp, key, form) = parseUnique(tp, key, form)
+
+
+__all__ = [
+    "Form",
+    "toListStable",
+    "urlEncodeParams",
+    "urlDecodeParams",
+    "urlEncodeForm",
+    "urlEncodeFormStable",
+    "urlDecodeForm",
+    "urlEncodeAsForm",
+    "urlEncodeAsFormStable",
+    "urlDecodeAsForm",
+    "lookupAll",
+    "lookupMaybe",
+    "lookupUnique",
+    "parseAll",
+    "parseMaybe",
+    "parseUnique",
+    "FormOptions",
+    "defaultFormOptions",
+    "toForm",
+    "fromEntriesByKey",
+    "genericToForm",
+    "fromForm",
+    "toEntriesByKey",
+    "toEntriesByKeyStable",
+    "genericFromForm",
+]

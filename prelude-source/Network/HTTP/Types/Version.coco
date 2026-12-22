@@ -19,6 +19,7 @@ http09: HttpVersion = HttpVersion(0, 9)
 http10: HttpVersion = HttpVersion(1, 0)
 http11: HttpVersion = HttpVersion(1, 1)
 http20: HttpVersion = HttpVersion(2, 0)
+http30: HttpVersion = HttpVersion(3, 0)
 
 
 __all__ = [
@@ -27,4 +28,5 @@ __all__ = [
     "http10",
     "http11",
     "http20",
+    "http30",
 ]

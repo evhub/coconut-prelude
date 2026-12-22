@@ -1,0 +1,182 @@
+"""
+A link shortener: a web application (Web.Scotty) with a page (Lucid), a JSON
+API (Data.Aeson), and a database (Database.SQLite.Simple), which its tests
+use without a server (Test.Hspec.Wai).
+
+    python -m prelude.examples.links links.db 3000
+"""
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.base.classes import liftIO
+from prelude.Control.Concurrent.MVar import MVar, newMVar, withMVar
+from prelude.Data.Maybe import listToMaybe
+from prelude.Database.SQLite.Simple import (
+    Connection,
+    execute,
+    execute_,
+    lastInsertRowId,
+    query,
+    query_,
+    withConnection,
+)
+from prelude.Lucid import (
+    Html,
+    a_,
+    action_,
+    body_,
+    button_,
+    doctypehtml_,
+    form_,
+    h1_,
+    head_,
+    href_,
+    input_,
+    li_,
+    method_,
+    name_,
+    placeholder_,
+    renderText,
+    title_,
+    ul_,
+)
+from prelude.Network.HTTP.Types import status201, status400, status404
+from prelude.Network.Wai import Application
+from prelude.Network.Wai.Middleware.RequestLogger import logStdout
+from prelude.System.Environment import getArgs
+from prelude.Web.Scotty import (
+    ActionM,
+    ScottyM,
+    \get,
+    formParam,
+    html,
+    json,
+    jsonData,
+    middleware,
+    pathParam,
+    post,
+    raiseStatus,
+    redirect,
+    scotty,
+    scottyApp,
+    status,
+)
+
+
+data Link(id: int, url: str, visits: int)
+
+
+data NewLink(url: str)
+
+
+# The database, which one request uses at a time:
+
+type Database = MVar[Connection]
+
+
+def createTable(conn: Connection) -> IO[Unit] =
+    execute_(
+        conn, "CREATE TABLE IF NOT EXISTS links (id INTEGER PRIMARY KEY, url TEXT NOT NULL, visits INTEGER NOT NULL)"
+    )
+
+
+@do
+async def addLink(url: str, conn: Connection) -> IO[Link]:
+    await execute(conn, "INSERT INTO links (url, visits) VALUES (?, 0)", (url,))
+    key = await lastInsertRowId(conn)
+    return pure(Link(key, url, 0))
+
+
+@do
+async def visitLink(key: int, conn: Connection) -> IO[Maybe[Link]]:
+    await execute(conn, "UPDATE links SET visits = visits + 1 WHERE id = ?", (key,))
+    found = await query(Link, conn, "SELECT id, url, visits FROM links WHERE id = ?", (key,))
+    return pure(listToMaybe(found))
+
+
+def allLinks(conn: Connection) -> IO[Link[]] = query_(Link, conn, "SELECT id, url, visits FROM links ORDER BY id")
+
+
+# The page:
+
+
+def page(links: Link[]) -> Html[Unit] =
+    doctypehtml_(
+        head_(title_("Links")),
+        body_(
+            h1_("Links"),
+            ul_(*(
+                li_(a_([href_(f"/{link.id}")], link.url), f" ({link.visits} visits)") for link in links
+            )),
+            form_(
+                [method_("post"), action_("/")],
+                input_([name_("url"), placeholder_("https://")]),
+                button_("Shorten"),
+            ),
+        ),
+    )
+
+
+# The application:
+
+
+def checkUrl(url: str) -> ActionM[Unit] =
+    """Other schemes, such as javascript:, aren't links to anywhere."""
+    pure(()) if url.startswith(("http://", "https://")) else raiseStatus(
+        status400, "Links have to be to http:// or https://."
+    )
+
+
+@do
+async def add(db: Database, url: str) -> ActionM[Link]:
+    await checkUrl(url)
+    return liftIO(withMVar(db, addLink$(url)))
+
+
+@do
+async def create(db: Database) -> ActionM[Unit]:
+    sent = await jsonData(NewLink)
+    link = await add(db, sent.url)
+    await status(status201)
+    return json(link)
+
+
+@do
+async def visit(db: Database) -> ActionM[Unit]:
+    key = await pathParam("id", int)
+    found = await liftIO(withMVar(db, visitLink$(key)))
+    return maybe(raiseStatus(status404, "There's no such link."), link => redirect(link.url), found)
+
+
+@do
+async def routes(db: Database) -> ScottyM[Unit]:
+    links = liftIO(withMVar(db, allLinks))
+    await get("/", links `bind` (found => html(renderText(page(found)))))
+    await post("/", formParam("url") `bind` add$(db) `bind` (_ => redirect("/")))
+    await get("/links", links `bind` json)
+    await post("/links", create(db))
+    return get("/:id", visit(db))
+
+
+@do
+async def application(conn: Connection) -> IO[Application]:
+    await createTable(conn)
+    db = await newMVar(conn)
+    return scottyApp(routes(db))
+
+
+@do
+async def serve(port: int, conn: Connection) -> IO[Unit]:
+    await createTable(conn)
+    db = await newMVar(conn)
+    return scotty(port, middleware(logStdout) `seqM` routes(db))
+
+
+@do
+async def main() -> IO[Unit]:
+    args = await getArgs
+    path, port = args if len(args) == 2 else ["links.db", "3000"]
+    return withConnection(path, serve$(int(port)))
+
+
+if __name__ == "__main__":
+    unIO(main())

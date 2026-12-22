@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfeb0691e
+# __coconut_hash__ = 0x48cd812a
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../prelude-source/examples/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -16,6 +16,8 @@ Complete programs that use the prelude:
 - bank: transfers between accounts by many threads at once (STM, Async)
 - jobs: a job runner, as an application over ReaderT, with a log, time
   limits, and a pool of workers (UnliftIO)
+- links: a link shortener, as a web application (Scotty) with a page, a JSON API,
+  and a database (SQLite.Simple)
 """
 
 # Coconut Header: -------------------------------------------------------------

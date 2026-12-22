@@ -137,6 +137,10 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 
 - **The cost of `case def` dispatch.** Each case of a `case def` re-parses the function's arguments (copying the keyword arguments, checking the number of positional ones) and re-checks that each data pattern's class is a data type, so a function with many arguments and many cases pays that once per case per call. Rewriting Prettyprinter's layout interpreter as `case def`s on the stack and the document made it two to three times slower than one `match` on the document. With the faster pattern matching of 3.4.0.post0.dev8 and dev11 it's still about 1.35 to 1.4 times slower (measured on `Logic`'s with dev11), so the interpreters keep their `match` statements. dev13 makes both about twice as fast, but a tree fold as a `case def` still takes twice as long as the same `match`.
 
+- **`()` in types.** Coconut's type syntax writes a tuple type as `(A; B)` and no arguments as `() -> A`, but `()` alone isn't turned into `Tuple[()]`, so `Response[()]` and `(str) -> ()` are errors to pyright. The prelude has an alias, `Unit`.
+- **Type aliases aren't their types.** `ActionM` (`type ActionM[A] = ReaderT[ActionEnv, IO, A]`) works in annotations, but `ActionM.__pure__(x)` fails, as an alias is only a `TypeAliasType` at runtime. Haskell's `pure` doesn't need to say which monad it's in, and neither does the prelude's.
+- **Matches as values.** `match x:` with `case P = value` lines is an expression, but it can't be inside parentheses, in a lambda, or be a case's value in another one, and `where:` can't follow it. Each of those takes a function (or `case def`) of its own.
+
 ## Features with no Coconut construct (plain Python)
 
 | Haskell | Why there's no Coconut construct | What the prelude uses |
@@ -176,6 +180,8 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | `(<.>)`'s precedence over `(^..)` | custom operators all have the same precedence | parentheses: `s ^@.. (itraversed <.> itraversed)` |
 | `makeLenses` | no anonymous records | `types.SimpleNamespace` of field lenses |
 | Recursion schemes in constant stack (Haskell relies on laziness and a deep stack) | no mutable array or `ST`-style local mutation construct | `Data.Functor.Foldable` unrolls the structure into a Python list that a `for` loop appends to as it iterates (a breadth-first queue), and folds it back up by filling in a list from the end (both marked `# NOQA`) |
+| Sockets, TLS, and HTTP (http-client, warp) | no networking, and no `select` or timeouts to wait for a socket with | `socket`, `ssl`, and `selectors`, with HTTP/1.1 written out in `base/http1.coco`; a server's connections each have a thread |
+| A row or parameter of the type that's inferred (`pathParam "id" :: ActionM Int`) | no return-type dispatch | the type is passed (`pathParam("id", int)`), and overloads give the result its type |
 | `Read` | no parser combinators | a hand-written lexer and parser (and `Text.ParserCombinators.ReadP`) |
 
 ## Left out

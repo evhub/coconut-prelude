@@ -1,0 +1,85 @@
+"""
+Network.Wai.Middleware.Approot (from the wai-extra package): what an
+application's urls start with, such as https://example.com, for getApproot to
+give wherever it's needed.
+"""
+
+import os as _os
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Data.Vault.Lazy import Key, insert, \lookup, newKey
+from prelude.Network.Wai import Middleware, Request
+from prelude.Network.Wai.Request import guessApproot
+
+
+class ApprootMiddlewareNotSetup(Exception):
+    """
+    data ApprootMiddlewareNotSetup = ApprootMiddlewareNotSetup
+    """
+
+
+_KEY: Key[bytes] = unIO(newKey())
+
+
+def approotMiddleware(get_root: Request -> IO[bytes]) -> Middleware =
+    """
+    approotMiddleware :: (Request -> IO ByteString) -> Middleware
+    """
+    app => (req, respond) => get_root(req).__bind__(
+        root => app(req._replace(vault=insert(_KEY, root, req.vault)), respond)
+    )
+
+
+def hardcoded(root: bytes) -> Middleware =
+    """
+    hardcoded :: ByteString -> Middleware
+    """
+    approotMiddleware(const(IO.__pure__(root)))
+
+
+#: fromRequest :: Middleware
+#: -- from the host that each request says that it's for, which can be anything
+fromRequest: Middleware = approotMiddleware(guessApproot ..> IO.__pure__)
+
+
+def envFallbackNamed(name: str) -> IO[Middleware] =
+    """
+    envFallbackNamed :: String -> IO Middleware
+    -- from the environment variable, or if it isn't set, from each request
+    """
+    IO(() => hardcoded(_os.environ[name].encode()) if name in _os.environ else fromRequest)
+
+
+#: envFallback :: IO Middleware
+envFallback: IO[Middleware] = envFallbackNamed("APPROOT")
+
+
+def getApprootMay(req: Request) -> Maybe[bytes] =
+    """
+    getApprootMay :: Request -> Maybe ByteString
+    """
+    lookup(_KEY, req.vault)
+
+
+def getApproot(req: Request) -> bytes:
+    """
+    getApproot :: Request -> ByteString
+    """
+    match getApprootMay(req):
+        case Just(root):
+            return root
+        case Nothing():
+            raise ApprootMiddlewareNotSetup()
+
+
+__all__ = [
+    "ApprootMiddlewareNotSetup",
+    "approotMiddleware",
+    "hardcoded",
+    "fromRequest",
+    "envFallbackNamed",
+    "envFallback",
+    "getApprootMay",
+    "getApproot",
+]

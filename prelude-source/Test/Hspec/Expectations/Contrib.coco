@@ -1,0 +1,35 @@
+"""Test.Hspec.Expectations.Contrib (from the hspec-expectations package)."""
+
+from prelude.base.io import IO
+from prelude.base.types import Just, maybe
+from prelude.Control.Exception import handle, throwIO
+from prelude.Data.Either import isLeft, isRight  # NOQA (re-exported)
+from prelude.Test.HUnit import ExpectedButGot, FailureReason, HUnitFailure, Reason
+
+
+def annotate[A](message: str, action: IO[A]) -> IO[A] =
+    """
+    annotate :: HasCallStack => String -> IO a -> IO a
+    -- puts the message before what any failure says
+    """
+    handle(
+        (def (failure: HUnitFailure) => throwIO(HUnitFailure(_annotated(message, failure.reason), failure.location))),
+        action,
+    )
+
+
+case def _annotated:
+    type(message: str, reason: FailureReason) -> FailureReason
+    case(message, Reason(text)) = Reason(_add(message, text))
+    case(message, ExpectedButGot(preface, expected, actual)) =
+        ExpectedButGot(Just(_add(message, maybe("", ident, preface))), expected, actual)
+
+
+def _add(message: str, text: str) -> str = f"{message}\n{text}" if text else message
+
+
+__all__ = [
+    "isLeft",
+    "isRight",
+    "annotate",
+]

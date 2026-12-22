@@ -1,0 +1,193 @@
+"""Tests for http-api-data, mostly from its documentation's examples."""
+
+import typing as T
+
+from prelude import EQ, LT, Just, Left, Maybe, Either, Ordering, Right, nothing, show
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.Data.Fixed import Centi
+from prelude.Data.Int import Int8
+from prelude.Data.Monoid import Sum
+from prelude.Data.Text.Read import hexadecimal, rational
+from prelude.Data.Time.Calendar import Day, Monday, DayOfWeek, fromGregorian
+from prelude.Data.Time.Calendar.Month import Month, fromYearMonth
+from prelude.Data.Time.Calendar.Quarter import Q1, Quarter, QuarterOfYear, fromYearQuarter
+from prelude.Data.Time.Clock import NominalDiffTime, UTCTime
+from prelude.Data.UUID import UUID
+from prelude.Data.Version import Version, makeVersion
+from prelude.Data.Word import Word8
+from prelude.Numeric.Natural import Natural
+from prelude.Web.FormUrlEncoded import (
+    FormOptions,
+    fromForm,
+    genericFromForm,
+    genericToForm,
+    lookupMaybe,
+    parseAll,
+    parseUnique,
+    toForm,
+    toListStable,
+    urlDecodeAsForm,
+    urlDecodeForm,
+    urlEncodeAsForm,
+    urlEncodeAsFormStable,
+)
+from prelude.Web.HttpApiData import (
+    LenientData,
+    parseBoundedHeader,
+    parseBoundedTextData,
+    parseHeader,
+    parseHeaderWithPrefix,
+    parseQueryParam,
+    parseQueryParams,
+    parseUrlPiece,
+    parseUrlPieceMaybe,
+    parseUrlPieces,
+    parseUrlPieceWithPrefix,
+    readTextData,
+    toEncodedQueryParam,
+    toEncodedUrlPiece,
+    toHeader,
+    toQueryParam,
+    toQueryParams,
+    toUrlPiece,
+)
+
+from prelude.base.operators import operator <>
+
+
+union Color:
+    data Red()
+    data DarkBlue()
+
+
+data UserId(n: int):
+    def __toUrlPiece__(self) -> str = f"u{self.n}"
+
+    @staticmethod
+    def __parseUrlPiece__(s: str) -> Either[str, UserId] = parseUrlPieceWithPrefix(int, "u", s) |> fmap$(UserId)
+
+
+type MaybeInt = Maybe[int]
+type IntOrBool = Either[int, bool]
+type OptionalInt = int?
+
+
+def test_documented_examples() -> None:
+    assert toUrlPiece(True) == "true"
+    assert parseUrlPiece(bool, "false") == Right(False)
+    assert parseUrlPieces(bool, ["true", "false", "undefined"]) == Left("could not parse: `undefined'")
+    assert toQueryParam(45.2) == "45.2"
+    assert parseQueryParam(int, "452") == Right(452)
+    assert toQueryParams(range(1, 6)) |> list == ["1", "2", "3", "4", "5"]
+    assert parseQueryParams(Int8, ["127", "255"]) == Left("out of bounds: `255' (should be between -128 and 127)")
+    assert (toHeader("hello"), parseHeader(str, b"world")) == (b"hello", Right("world"))
+    assert toQueryParam(fromGregorian(2015, 10, 3)) == "2015-10-03"
+    assert parseQueryParam(Day, "2016-12-01") == Right(fromGregorian(2016, 12, 1))
+    assert parseUrlPieceMaybe(int, "12") == Just(12)
+    assert parseUrlPieceMaybe(int, "hello") == nothing
+    assert parseUrlPieceWithPrefix(int, "Just ", "just 10") == Right(10)
+    assert parseUrlPieceWithPrefix(bool, "Left ", "left") == Left("could not parse: `left'")
+    assert parseHeaderWithPrefix(str, b"Bearer ", b"Bearer foo") == Right("foo")
+    assert parseHeaderWithPrefix(int, b"Bearer ", b"foo") == Left("could not parse: `\"foo\"'")
+    assert toUrlPiece(()) == "_"
+
+
+def test_both_ways() -> None:
+    values: T.List[(T.Any; T.Any; str)] = [
+        (int, -3, "-3"), (bool, True, "true"), (float, 1.5, "1.5"), (Natural, Natural(3), "3"), (Word8, Word8(255), "255"),
+        (Ordering, EQ(), "eq"), (MaybeInt, Just(3), "just 3"), (MaybeInt, nothing, "nothing"), (IntOrBool, Left(3), "left 3"),
+        (IntOrBool, Right(True), "right true"), (Sum[int], Sum(3), "3"), (Centi, Centi("1.25"), "1.25"),
+        (Version, makeVersion([1, 2]), "1.2"), (DayOfWeek, Monday(), "monday"), (Month, fromYearMonth(2020, 3), "2020-03"),
+        (Quarter, fromYearQuarter(2020, Q1()), "2020-q1"), (QuarterOfYear, Q1(), "q1"), (Color, DarkBlue(), "darkblue"),
+        (UserId, UserId(3), "u3"), (UUID, UUID(3), "00000000-0000-0000-0000-000000000003"),
+    ]
+    assert [toUrlPiece(x) for _, x, _ in values] == [s for _, _, s in values]
+    assert [parseUrlPiece(tp, s) for tp, _, s in values] == [Right(x) for _, x, _ in values]
+    time = parseUrlPiece(UTCTime, "2020-01-02T03:04:05.5Z")
+    assert [toUrlPiece(t) for t in time] == ["2020-01-02T03:04:05.5Z"]
+    assert [toUrlPiece(t) for t in parseUrlPiece(NominalDiffTime, "0.1")] == ["0.100000000000"]
+
+
+def test_errors() -> None:
+    cases: T.List[(T.Any; str; str)] = [
+        (int, "x", "could not parse: `x' (input does not start with a digit)"),
+        (int, "1x", "could not parse: `1x'"),
+        (Natural, "-1", "underflow: -1 (should be a non-negative integer)"),
+        (Word8, "-1", "could not parse: `-1' (input does not start with a digit)"),
+        (Color, "green", "could not parse: `green'"),
+        (Month, "2020-13", "could not parse: `2020-13'"),
+        (Day, "2020-02-30", "could not parse: `2020-02-30'"),
+    ]
+    assert [parseUrlPiece(tp, s) for tp, s, _ in cases] == [Left(message) for _, _, message in cases]
+    assert parseUrlPiece(LenientData[int], "x") == Right(LenientData(Left(cases[0][2])))
+    assert (parseUrlPiece(OptionalInt, "3"), parseHeader(int, b"\xff")) == (Right(3), Left('could not decode "\\255"'))
+
+
+def test_encoded_and_bounded() -> None:
+    assert toLazyByteString(toEncodedUrlPiece("a b/c")) == b"a%20b%2Fc"
+    assert toLazyByteString(toEncodedQueryParam("a b/c")) == b"a%20b%2Fc"
+    assert parseBoundedTextData(Ordering, "LT") == Right(LT())
+    assert (parseBoundedHeader(bool, b"true"), parseBoundedHeader(bool, b"True")) == (
+        Right(True), Left("could not parse: `\"True\"'")
+    )
+    assert readTextData(MaybeInt, "Just 3") == Right(Just(3))
+
+
+# Forms:
+
+data User(name: str, age: int, email: Maybe[str], tags: str[] = [])
+
+
+type IntsByName = T.Dict[str, int[]]
+type Pairs = (str; int)[]
+
+
+def test_forms() -> None:
+    ann = User("Ann B", 3, nothing, ["x", "y"])
+    assert urlEncodeAsForm(ann) == b"name=Ann%20B&age=3&tags=x&tags=y"
+    assert urlEncodeAsFormStable(ann) == b"age=3&name=Ann%20B&tags=x&tags=y"
+    assert (
+        [urlDecodeAsForm(User, s) for s in [urlEncodeAsForm(ann), b"age=3&tags=x&tags=y&name=Ann+B"]]
+        == [Right(ann)] * 2
+    )
+    assert urlDecodeAsForm(User, b"name=%C3%A9&age=1&email=e%40x") == Right(User("é", 1, Just("e@x"), []))
+    assert [urlDecodeAsForm(User, s) for s in [b"name=a", b"name=a&name=b&age=1", b"name=a&age=x", b"a=b=c"]] == [
+        Left('Could not find key "age"'),
+        Left('Duplicate key "name"'),
+        Left("could not parse: `x' (input does not start with a digit)"),
+        Left("not a valid pair: a=b=c"),
+    ]
+
+
+def test_form_values() -> None:
+    form = toForm([("b", 1), ("a", 2), ("b", 3)])
+    assert show(form) == 'fromList [("a","2"),("b","1"),("b","3")]'
+    assert show(Just(form)) == 'Just (fromList [("a","2"),("b","1"),("b","3")])'
+    assert fromForm(IntsByName, form) == Right({"b": [1, 3], "a": [2]})
+    assert fromForm(Pairs, form) == Right([("b", 1), ("b", 3), ("a", 2)])
+    assert toForm({"b": [1, 3], "a": [2]}) == form
+    assert toListStable(form <> toForm([("a", 4)])) == [("a", "2"), ("a", "4"), ("b", "1"), ("b", "3")]
+    assert (parseAll(int, "b", form), parseAll(int, "c", form)) == (Right([1, 3]), Right([]))
+    assert (parseUnique(int, "a", form), lookupMaybe("c", form)) == (Right(2), Right(nothing))
+    assert urlDecodeForm(b"a&b=") == Right(toForm([("a", ""), ("b", "")]))
+
+
+def test_form_options() -> None:
+    opts = FormOptions(.upper())
+    user = User("A", 1, Just("e"))
+    form = genericToForm(opts, user)
+    assert toListStable(form) == [("AGE", "1"), ("EMAIL", "e"), ("NAME", "A")]
+    assert genericFromForm(opts, User, form) == Right(user)
+
+
+def test_text_read() -> None:
+    assert (hexadecimal("0xffg"), hexadecimal("ff"), hexadecimal("0X1")) == (
+        Right((255, "g")), Right((255, "")), Right((1, ""))
+    )
+    assert [rational(s) for s in ["-3.5e1x", "+3", "3.foo", "3e", ".3"]] == [
+        Right((-35.0, "x")),
+        Right((3.0, "")),
+        Right((3.0, ".foo")),
+        Right((3.0, "e")),
+        Left("input does not start with a digit")
+    ]
