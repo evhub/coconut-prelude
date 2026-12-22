@@ -46,9 +46,14 @@ from prelude.System.Timeout import timeout
 from prelude.tests.helpers import raised
 
 
-def alone() -> bool =
-    """Whether no other test (or tool) has left a thread running, which could always wake this one."""
-    threading.active_count() == 1
+def alone() -> bool:
+    """
+    Whether this is the only thread, waiting for the threads that other
+    tests forked to finish (since any of them could wake this one).
+    """
+    others = [t for t in threading.enumerate() if t is not threading.current_thread()]
+    consume(t.join(5) for t in others)
+    return threading.active_count() == 1
 
 
 def test_exception_types() -> None:
