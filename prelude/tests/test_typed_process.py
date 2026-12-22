@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6cf444
+# __coconut_hash__ = 0xe9eaf992
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_typed_process.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -173,7 +173,10 @@ def test_reading() -> None:  #35 (line in Coconut source)
     code, *streams = unIO(readProcess(py(BOTH.format(3))))  #36 (line in Coconut source)
     assert (code, *map(lines, streams)) == (ExitFailure(3), ["out",], ["err",])  #37 (line in Coconut source)
     assert list(map(lines, unIO(readProcess_(py(BOTH.format(0)))))) == [["out",], ["err",]]  #38 (line in Coconut source)
-    quiet = ((setStderr)(nullStream, (setStdout)(nullStream, py(BOTH.format(0)))))  #39 (line in Coconut source)
+    quiet = (  #39 (line in Coconut source)
+        (setStderr)(nullStream,  #42 (line in Coconut source)
+        (setStdout)(nullStream,  #41 (line in Coconut source)
+        py(BOTH.format(0)))))  #40 (line in Coconut source)
     for_out = unIO(readProcessStdout(quiet))  #44 (line in Coconut source)
     assert (for_out[0], lines(for_out[1])) == (ExitSuccess(), ["out",])  #45 (line in Coconut source)
     for_err = unIO(readProcessStderr(quiet))  #46 (line in Coconut source)
@@ -207,7 +210,10 @@ def test_failing() -> None:  #62 (line in Coconut source)
     assert (isinstance)(raised(lambda: unIO(runProcess_(py("exit(1)")))), ExitCodeException)  #68 (line in Coconut source)
     assert (isinstance)(raised(lambda: unIO(withProcessWait_(py("exit(1)"), lambda _: pure(1)))), ExitCodeException)  #69 (line in Coconut source)
     assert (isinstance)(raised(lambda: unIO(runProcess(proc("no-such-program-as-this", [])))), FileNotFoundError)  #70 (line in Coconut source)
-    config = ((setStderr)(byteStringOutput, (setStdout)(byteStringOutput, py(BOTH.format(2)))))  #71 (line in Coconut source)
+    config = (  #71 (line in Coconut source)
+        (setStderr)(byteStringOutput,  #74 (line in Coconut source)
+        (setStdout)(byteStringOutput,  #73 (line in Coconut source)
+        py(BOTH.format(2)))))  #72 (line in Coconut source)
     built = unIO(withProcessWait(config, exitCodeExceptionWithOutput))  #76 (line in Coconut source)
     assert lines(built.eceStderr) == ["err",]  #77 (line in Coconut source)
 
@@ -229,7 +235,10 @@ def test_interacting() -> None:  #80 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"IO": lambda: IO, "T": lambda: T})  #81 (line in Coconut source)
 
 
-    config = ((setStdout)(byteStringOutput, (setStdin)(createPipe, py(ECHO))))  #90 (line in Coconut source)
+    config = (  #90 (line in Coconut source)
+        (setStdout)(byteStringOutput,  #93 (line in Coconut source)
+        (setStdin)(createPipe,  #92 (line in Coconut source)
+        py(ECHO))))  #91 (line in Coconut source)
     assert unIO(withProcessWait_(config, go)) == b"hello there"  #95 (line in Coconut source)
     assert unIO(withProcessWait((setStdout)(createPipe, py("print(5)")), lambda p: hGetContents(getStdout(p)))) == "5\n"  #96 (line in Coconut source)
     assert unIO(withProcessWait(py("pass"), lambda p: pure((getStdin(p), getStderr(p))))) == ((), ())  #97 (line in Coconut source)
@@ -289,13 +298,18 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_killing_the_thread)  #120 
 
 def test_configs(tmp_path: T.Any) -> None:  #135 (line in Coconut source)
     assert repr(proc("a", ["b c", "", 'd"'])) == 'Raw command: a "b c" "" "d\\""\n'  #136 (line in Coconut source)
-    config = ((setEnv)([("K", "v"),], (setWorkingDir)("/x", proc("a", []))))  #137 (line in Coconut source)
+    config = (  #137 (line in Coconut source)
+        (setEnv)([("K", "v"),],  #140 (line in Coconut source)
+        (setWorkingDir)("/x",  #139 (line in Coconut source)
+        proc("a", []))))  #138 (line in Coconut source)
     assert repr(config) == "Raw command: a\nRun from: /x\nModified environment:\nK=v\n"  #142 (line in Coconut source)
     assert repr(setEnvInherit(config)) == "Raw command: a\nRun from: /x\n"  #143 (line in Coconut source)
     here = (setWorkingDir)(str(tmp_path), py("import os; print(os.path.basename(os.getcwd()))"))  #144 (line in Coconut source)
     assert lines(unIO(readProcessStdout_(here))) == [tmp_path.name,]  #145 (line in Coconut source)
 # a str is a config, and it's a command for the shell if there's a space
-    assert (repr(setStdin(inherit, "ls")) == "Raw command: ls\n" and repr(setStdin(inherit, "ls -l")) == "Shell command: ls -l\n")  #147 (line in Coconut source)
+    assert (  #147 (line in Coconut source)
+        repr(setStdin(inherit, "ls")) == "Raw command: ls\n"  #148 (line in Coconut source)
+        and repr(setStdin(inherit, "ls -l")) == "Shell command: ls -l\n")  #149 (line in Coconut source)
     assert lines(unIO(readProcessStdout_("echo hi"))) == ["hi",]  #151 (line in Coconut source)
     with open(tmp_path / "out", "w") as f:  #152 (line in Coconut source)
         unIO((seqM)(runProcess_((setStdout)(useHandleClose(f), py("print('to a file')"))), pure(())))  #153 (line in Coconut source)

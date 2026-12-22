@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5fdb05c
+# __coconut_hash__ = 0x33a8dc41
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ Haskell has for its mutable arrays, are left out.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -139,6 +139,45 @@ from prelude.Data.Graph.Inductive.PatriciaTree import UGr  # NOQA (re-exported) 
 from prelude.Data.Graph.Inductive.Query import *  # type: ignore  # NOQA (re-exported)  #63 (line in Coconut source)
 
 
-__all__ = ["UGr", "NodeMapM", "new", "fromGraph", "memberNode", "lookupNode", "mkLookupNode", "mkNode", "mkNode_", "mkNodes", "mkNodes_", "mkEdge", "mkEdges", "insMapLookupNode", "insMapNode", "insMapNode_", "insMapNodes", "insMapNodes_", "insMapEdge", "insMapEdges", "delMapNode", "delMapNodes", "delMapEdge", "delMapEdges", "mkMapGraph", "run", "run_", "mkNodeM", "mkNodesM", "mkEdgeM", "mkEdgesM", "insMapNodeM", "insMapNodesM", "insMapEdgeM", "insMapEdgesM", "delMapNodeM", "delMapNodesM", "delMapEdgeM", "delMapEdgesM"]  #66 (line in Coconut source)
+__all__ = [  #66 (line in Coconut source)
+    "UGr",  #67 (line in Coconut source)
+    "NodeMapM",  #68 (line in Coconut source)
+    "new",  #69 (line in Coconut source)
+    "fromGraph",  #70 (line in Coconut source)
+    "memberNode",  #71 (line in Coconut source)
+    "lookupNode",  #72 (line in Coconut source)
+    "mkLookupNode",  #73 (line in Coconut source)
+    "mkNode",  #74 (line in Coconut source)
+    "mkNode_",  #75 (line in Coconut source)
+    "mkNodes",  #76 (line in Coconut source)
+    "mkNodes_",  #77 (line in Coconut source)
+    "mkEdge",  #78 (line in Coconut source)
+    "mkEdges",  #79 (line in Coconut source)
+    "insMapLookupNode",  #80 (line in Coconut source)
+    "insMapNode",  #81 (line in Coconut source)
+    "insMapNode_",  #82 (line in Coconut source)
+    "insMapNodes",  #83 (line in Coconut source)
+    "insMapNodes_",  #84 (line in Coconut source)
+    "insMapEdge",  #85 (line in Coconut source)
+    "insMapEdges",  #86 (line in Coconut source)
+    "delMapNode",  #87 (line in Coconut source)
+    "delMapNodes",  #88 (line in Coconut source)
+    "delMapEdge",  #89 (line in Coconut source)
+    "delMapEdges",  #90 (line in Coconut source)
+    "mkMapGraph",  #91 (line in Coconut source)
+    "run",  #92 (line in Coconut source)
+    "run_",  #93 (line in Coconut source)
+    "mkNodeM",  #94 (line in Coconut source)
+    "mkNodesM",  #95 (line in Coconut source)
+    "mkEdgeM",  #96 (line in Coconut source)
+    "mkEdgesM",  #97 (line in Coconut source)
+    "insMapNodeM",  #98 (line in Coconut source)
+    "insMapNodesM",  #99 (line in Coconut source)
+    "insMapEdgeM",  #100 (line in Coconut source)
+    "insMapEdgesM",  #101 (line in Coconut source)
+    "delMapNodeM",  #102 (line in Coconut source)
+    "delMapNodesM",  #103 (line in Coconut source)
+    "delMapEdgeM",  #104 (line in Coconut source)
+    "delMapEdgesM"]  #105 (line in Coconut source)
 __all__.extend(_Graph.__all__)  # NOQA (re-exported; pyright reads this form)  #107 (line in Coconut source)
 __all__.extend(_Query.__all__)  # NOQA (re-exported; pyright reads this form)  #108 (line in Coconut source)

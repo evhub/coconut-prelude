@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x36888008
+# __coconut_hash__ = 0x7b11fe2b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Text/ParserCombinators/Parsec/Prim.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Text.ParserCombinators.Parsec.Prim: Text.Parsec.Prim with the names that Parsec 
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -125,4 +125,45 @@ from prelude.Text.Parsec import parseFromFile  # NOQA (re-exported)  #6 (line in
 pzero = parserZero  #49 (line in Coconut source)
 
 
-__all__ = ["_coconut_op_U3c_U3f_U3e", "Parsec", "asParsec", "lazy", "label", "labels", "unexpected", "parserReturn", "parserBind", "parserFail", "parserZero", "parserPlus", "parsecMap", "many", "skipMany", "manyAccum", "try_", "lookAhead", "token", "tokens", "tokenPrim", "runP", "runParser", "parse", "parseTest", "getPosition", "setPosition", "getInput", "setInput", "getState", "putState", "modifyState", "setState", "updateState", "State", "getParserState", "setParserState", "updateParserState", "Parser", "GenParser", "parseFromFile", "pzero"]  #52 (line in Coconut source)
+__all__ = ["_coconut_op_U3c_U3f_U3e",  #52 (line in Coconut source)
+    "Parsec",  #54 (line in Coconut source)
+    "asParsec",  #55 (line in Coconut source)
+    "lazy",  #56 (line in Coconut source)
+    "label",  #57 (line in Coconut source)
+    "labels",  #58 (line in Coconut source)
+    "unexpected",  #59 (line in Coconut source)
+    "parserReturn",  #60 (line in Coconut source)
+    "parserBind",  #61 (line in Coconut source)
+    "parserFail",  #62 (line in Coconut source)
+    "parserZero",  #63 (line in Coconut source)
+    "parserPlus",  #64 (line in Coconut source)
+    "parsecMap",  #65 (line in Coconut source)
+    "many",  #66 (line in Coconut source)
+    "skipMany",  #67 (line in Coconut source)
+    "manyAccum",  #68 (line in Coconut source)
+    "try_",  #69 (line in Coconut source)
+    "lookAhead",  #70 (line in Coconut source)
+    "token",  #71 (line in Coconut source)
+    "tokens",  #72 (line in Coconut source)
+    "tokenPrim",  #73 (line in Coconut source)
+    "runP",  #74 (line in Coconut source)
+    "runParser",  #75 (line in Coconut source)
+    "parse",  #76 (line in Coconut source)
+    "parseTest",  #77 (line in Coconut source)
+    "getPosition",  #78 (line in Coconut source)
+    "setPosition",  #79 (line in Coconut source)
+    "getInput",  #80 (line in Coconut source)
+    "setInput",  #81 (line in Coconut source)
+    "getState",  #82 (line in Coconut source)
+    "putState",  #83 (line in Coconut source)
+    "modifyState",  #84 (line in Coconut source)
+    "setState",  #85 (line in Coconut source)
+    "updateState",  #86 (line in Coconut source)
+    "State",  #87 (line in Coconut source)
+    "getParserState",  #88 (line in Coconut source)
+    "setParserState",  #89 (line in Coconut source)
+    "updateParserState",  #90 (line in Coconut source)
+    "Parser",  #91 (line in Coconut source)
+    "GenParser",  #92 (line in Coconut source)
+    "parseFromFile",  #93 (line in Coconut source)
+    "pzero"]  #94 (line in Coconut source)

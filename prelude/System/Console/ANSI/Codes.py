@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x275052da
+# __coconut_hash__ = 0x6d1331c6
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/System/Console/ANSI/Codes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ System.Console.ANSI.Codes: the text that makes terminals do things.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -335,7 +335,10 @@ else:  #60 (line in Coconut source)
                 intensity = _coconut_match_set_name_intensity  #70 (line in Coconut source)
                 color = _coconut_match_set_name_color  #70 (line in Coconut source)
 
-                return (str(fromEnum(color) + (90 if (isinstance)(intensity, Vivid) else 30) + (10 if (isinstance)(layer, Background) else 0)))  #70 (line in Coconut source)
+                return (str(  #71 (line in Coconut source)
+                        fromEnum(color)  #72 (line in Coconut source)
+                        + (90 if (isinstance)(intensity, Vivid) else 30)  #73 (line in Coconut source)
+                        + (10 if (isinstance)(layer, Background) else 0)))  #74 (line in Coconut source)
 
         if not _coconut_match_check_0:  #77 (line in Coconut source)
             if TYPE_CHECKING:  #77 (line in Coconut source)
@@ -457,7 +460,9 @@ _INTENSITIES: T.Dict[T.Any, str] = {BoldIntensity: "1", FaintIntensity: "2", Nor
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #85 (line in Coconut source)
 _BLINKS: T.Dict[T.Any, str] = {SlowBlink: "5", RapidBlink: "6", NoBlink: "25"}  #86 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #86 (line in Coconut source)
-_UNDERLINES: T.Dict[T.Any, str] = {SingleUnderline: "4", DoubleUnderline: "21", CurlyUnderline: "4:3", DottedUnderline: "4:4", DashedUnderline: "4:5", NoUnderline: "24"}  #87 (line in Coconut source)
+_UNDERLINES: T.Dict[T.Any, str] = {  #87 (line in Coconut source)
+    SingleUnderline: "4", DoubleUnderline: "21", CurlyUnderline: "4:3", DottedUnderline: "4:4", DashedUnderline: "4:5",  #88 (line in Coconut source)
+    NoUnderline: "24"}  #89 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #87 (line in Coconut source)
 
 
@@ -707,4 +712,37 @@ def setTitleCode(title: str) -> str:  #252 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(setTitleCode)  #252 (line in Coconut source)
 
 
-__all__ = ["csi", "osc", "setSGRCode", "cursorUpCode", "cursorDownCode", "cursorForwardCode", "cursorBackwardCode", "cursorUpLineCode", "cursorDownLineCode", "setCursorColumnCode", "setCursorPositionCode", "saveCursorCode", "restoreCursorCode", "reportCursorPositionCode", "clearFromCursorToScreenEndCode", "clearFromCursorToLineEndCode", "clearFromCursorToScreenBeginningCode", "clearFromCursorToLineBeginningCode", "clearScreenCode", "clearLineCode", "enableLineWrapCode", "disableLineWrapCode", "scrollPageUpCode", "scrollPageDownCode", "useAlternateScreenBufferCode", "useNormalScreenBufferCode", "hideCursorCode", "showCursorCode", "reportLayerColorCode", "hyperlinkWithParamsCode", "hyperlinkWithIdCode", "hyperlinkCode", "setTitleCode"]  #259 (line in Coconut source)
+__all__ = [  #259 (line in Coconut source)
+    "csi",  #260 (line in Coconut source)
+    "osc",  #261 (line in Coconut source)
+    "setSGRCode",  #262 (line in Coconut source)
+    "cursorUpCode",  #263 (line in Coconut source)
+    "cursorDownCode",  #264 (line in Coconut source)
+    "cursorForwardCode",  #265 (line in Coconut source)
+    "cursorBackwardCode",  #266 (line in Coconut source)
+    "cursorUpLineCode",  #267 (line in Coconut source)
+    "cursorDownLineCode",  #268 (line in Coconut source)
+    "setCursorColumnCode",  #269 (line in Coconut source)
+    "setCursorPositionCode",  #270 (line in Coconut source)
+    "saveCursorCode",  #271 (line in Coconut source)
+    "restoreCursorCode",  #272 (line in Coconut source)
+    "reportCursorPositionCode",  #273 (line in Coconut source)
+    "clearFromCursorToScreenEndCode",  #274 (line in Coconut source)
+    "clearFromCursorToLineEndCode",  #275 (line in Coconut source)
+    "clearFromCursorToScreenBeginningCode",  #276 (line in Coconut source)
+    "clearFromCursorToLineBeginningCode",  #277 (line in Coconut source)
+    "clearScreenCode",  #278 (line in Coconut source)
+    "clearLineCode",  #279 (line in Coconut source)
+    "enableLineWrapCode",  #280 (line in Coconut source)
+    "disableLineWrapCode",  #281 (line in Coconut source)
+    "scrollPageUpCode",  #282 (line in Coconut source)
+    "scrollPageDownCode",  #283 (line in Coconut source)
+    "useAlternateScreenBufferCode",  #284 (line in Coconut source)
+    "useNormalScreenBufferCode",  #285 (line in Coconut source)
+    "hideCursorCode",  #286 (line in Coconut source)
+    "showCursorCode",  #287 (line in Coconut source)
+    "reportLayerColorCode",  #288 (line in Coconut source)
+    "hyperlinkWithParamsCode",  #289 (line in Coconut source)
+    "hyperlinkWithIdCode",  #290 (line in Coconut source)
+    "hyperlinkCode",  #291 (line in Coconut source)
+    "setTitleCode"]  #292 (line in Coconut source)

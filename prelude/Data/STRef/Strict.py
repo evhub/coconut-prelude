@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd1ce14c5
+# __coconut_hash__ = 0x1605df57
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/STRef/Strict.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.STRef.Strict: mutable references in the strict ST monad (the same as Data.S
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -87,4 +87,9 @@ from prelude.Data.STRef import writeSTRef  # NOQA (re-exported)  #5 (line in Coc
 from prelude.Data.STRef import modifySTRef  # NOQA (re-exported)  #5 (line in Coconut source)
 
 
-__all__ = ["STRef", "newSTRef", "readSTRef", "writeSTRef", "modifySTRef"]  #14 (line in Coconut source)
+__all__ = [  #14 (line in Coconut source)
+    "STRef",  #15 (line in Coconut source)
+    "newSTRef",  #16 (line in Coconut source)
+    "readSTRef",  #17 (line in Coconut source)
+    "writeSTRef",  #18 (line in Coconut source)
+    "modifySTRef"]  #19 (line in Coconut source)

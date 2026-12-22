@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x12955675
+# __coconut_hash__ = 0x1db7f725
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/IO/Temp.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ The functions named with... work in any MonadMask with IO, such as a StateT.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -244,7 +244,7 @@ def withTempFile(directory: str, template: str, use: _coconut.typing.Callable[[s
     -- creates a file (see openTempFile), and closes and deletes it afterward
     """  #89 (line in Coconut source)
     if TYPE_CHECKING:  #90 (line in Coconut source)
-        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((bind)(liftIO(hClose(handle)), (lambda _: _ignoring_errors(removeFile(path))))) for [path, handle] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #90 (line in Coconut source)
+        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((bind)(liftIO(hClose(handle)), (lambda _: _ignoring_errors(removeFile(path))))) for [path, handle] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #92 (line in Coconut source)
     else:  #90 (line in Coconut source)
         @_coconut_tco  #90 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #90 (line in Coconut source)
@@ -255,7 +255,7 @@ def withTempFile(directory: str, template: str, use: _coconut.typing.Callable[[s
                 _coconut_match_set_name_handle = _coconut_sentinel  #90 (line in Coconut source)
                 path = _coconut_sentinel  #90 (line in Coconut source)
                 handle = _coconut_sentinel  #90 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #90 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #92 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #90 (line in Coconut source)
             if _coconut_match_args_len == 1:  #90 (line in Coconut source)
@@ -272,10 +272,10 @@ def withTempFile(directory: str, template: str, use: _coconut.typing.Callable[[s
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((path, handle)) => liftIO(hClose(handle)) `bind` (_ => _ignoring_errors(removeFile(path)))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #90 (line in Coconut source)
             if _coconut_match_check_1 is False:  #90 (line in Coconut source)
                 raise _coconut_FunctionMatchError('(def ((path, handle)) => liftIO(hClose(handle)) `bind` (_ => _ignoring_errors(removeFile(path)))),', _coconut_match_args)  #90 (line in Coconut source)
-            return _coconut_tail_call_of((bind))(liftIO(hClose(handle)), (lambda _: _ignoring_errors(removeFile(path))))  #90 (line in Coconut source)
+            return _coconut_tail_call_of((bind))(liftIO(hClose(handle)), (lambda _: _ignoring_errors(removeFile(path))))  #92 (line in Coconut source)
 
     if TYPE_CHECKING:  #90 (line in Coconut source)
-        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(use(path, handle)) for [path, handle] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #90 (line in Coconut source)
+        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(use(path, handle)) for [path, handle] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #93 (line in Coconut source)
     else:  #90 (line in Coconut source)
         @_coconut_tco  #90 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #90 (line in Coconut source)
@@ -286,7 +286,7 @@ def withTempFile(directory: str, template: str, use: _coconut.typing.Callable[[s
                 _coconut_match_set_name_handle = _coconut_sentinel  #90 (line in Coconut source)
                 path = _coconut_sentinel  #90 (line in Coconut source)
                 handle = _coconut_sentinel  #90 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #90 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #93 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #90 (line in Coconut source)
             if _coconut_match_args_len == 1:  #90 (line in Coconut source)
@@ -303,9 +303,12 @@ def withTempFile(directory: str, template: str, use: _coconut.typing.Callable[[s
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((path, handle)) => use(path, handle)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #90 (line in Coconut source)
             if _coconut_match_check_2 is False:  #90 (line in Coconut source)
                 raise _coconut_FunctionMatchError('(def ((path, handle)) => use(path, handle)),', _coconut_match_args)  #90 (line in Coconut source)
-            return _coconut_tail_call_of(use)(path, handle)  #90 (line in Coconut source)
+            return _coconut_tail_call_of(use)(path, handle)  #93 (line in Coconut source)
 
-    return _coconut_tail_call_of(bracket)(liftIO(openTempFile(directory, template)), (((lambda _coconut_lambda_arg_0: ([((bind)(liftIO(hClose(handle)), (lambda _: _ignoring_errors(removeFile(path))))) for [path, handle] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), (((lambda _coconut_lambda_arg_0: ([(use(path, handle)) for [path, handle] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)))  #90 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(  #90 (line in Coconut source)
+        liftIO(openTempFile(directory, template)),  #91 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([((bind)(liftIO(hClose(handle)), (lambda _: _ignoring_errors(removeFile(path))))) for [path, handle] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)),  #92 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(use(path, handle)) for [path, handle] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)))  #93 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempFile)  #85 (line in Coconut source)
@@ -346,4 +349,18 @@ def withSystemTempDirectory(template: str, use: _coconut.typing.Callable[[str], 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSystemTempDirectory)  #113 (line in Coconut source)
 
 
-__all__ = ["openTempFile", "openBinaryTempFile", "openNewBinaryFile", "getCanonicalTemporaryDirectory", "createTempDirectory", "createTempFileName", "writeTempFile", "writeSystemTempFile", "emptyTempFile", "emptySystemTempFile", "withTempFile", "withTempDirectory", "withSystemTempFile", "withSystemTempDirectory"]  #120 (line in Coconut source)
+__all__ = [  #120 (line in Coconut source)
+    "openTempFile",  #121 (line in Coconut source)
+    "openBinaryTempFile",  #122 (line in Coconut source)
+    "openNewBinaryFile",  #123 (line in Coconut source)
+    "getCanonicalTemporaryDirectory",  #124 (line in Coconut source)
+    "createTempDirectory",  #125 (line in Coconut source)
+    "createTempFileName",  #126 (line in Coconut source)
+    "writeTempFile",  #127 (line in Coconut source)
+    "writeSystemTempFile",  #128 (line in Coconut source)
+    "emptyTempFile",  #129 (line in Coconut source)
+    "emptySystemTempFile",  #130 (line in Coconut source)
+    "withTempFile",  #131 (line in Coconut source)
+    "withTempDirectory",  #132 (line in Coconut source)
+    "withSystemTempFile",  #133 (line in Coconut source)
+    "withSystemTempDirectory"]  #134 (line in Coconut source)

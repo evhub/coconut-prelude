@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75208ff8
+# __coconut_hash__ = 0xf4e06d7
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Applicative/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Control.Applicative: the Applicative and Alternative classes, and ZipList.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -159,7 +159,8 @@ class ZipList(_coconut.typing.NamedTuple("ZipList", [("getZipList", '_coconut.ty
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
 
     def __fmap__(self, func: T.Any) -> ZipList:  #43 (line in Coconut source)
-        return ZipList(_to_list_if_sized(self.getZipList, map(func, self.getZipList)))  #43 (line in Coconut source)
+        return ZipList(  #43 (line in Coconut source)
+            _to_list_if_sized(self.getZipList, map(func, self.getZipList)))  #44 (line in Coconut source)
 
 
     @classmethod  #47 (line in Coconut source)
@@ -168,7 +169,10 @@ class ZipList(_coconut.typing.NamedTuple("ZipList", [("getZipList", '_coconut.ty
 
 
     def __ap__(self, other: ZipList) -> ZipList:  #50 (line in Coconut source)
-        return ZipList(_to_list_if_sized(self.getZipList if (isinstance)(self.getZipList, _Sized) else other.getZipList, map(lambda f, x: f(x), self.getZipList, other.getZipList)))  #51 (line in Coconut source)
+        return ZipList(  #51 (line in Coconut source)
+            _to_list_if_sized(  #52 (line in Coconut source)
+                self.getZipList if (isinstance)(self.getZipList, _Sized) else other.getZipList,  #53 (line in Coconut source)
+                map(lambda f, x: f(x), self.getZipList, other.getZipList)))  #54 (line in Coconut source)
 
 
     @_coconut_tco  #58 (line in Coconut source)
@@ -835,4 +839,32 @@ WrapArrow = WrappedArrow  #180 (line in Coconut source)
 unwrapArrow = ((lambda _coconut_obj: _coconut_obj.unwrapArrow) if TYPE_CHECKING else _coconut.operator.attrgetter("unwrapArrow"))  #181 (line in Coconut source)
 
 
-__all__ = ["fmap", "fmapConst", "pure", "ap", "liftA", "liftA2", "liftA3", "seqAr", "seqAl", "apFlipped", "empty", "alt", "optional", "some", "many", "asum", "Const", "getConst", "Identity", "runIdentity", "ZipList", "getZipList", "WrappedMonad", "WrapMonad", "unwrapMonad", "WrappedArrow", "WrapArrow", "unwrapArrow"]  #184 (line in Coconut source)
+__all__ = [  #184 (line in Coconut source)
+    "fmap",  #185 (line in Coconut source)
+    "fmapConst",  #186 (line in Coconut source)
+    "pure",  #187 (line in Coconut source)
+    "ap",  #188 (line in Coconut source)
+    "liftA",  #189 (line in Coconut source)
+    "liftA2",  #190 (line in Coconut source)
+    "liftA3",  #191 (line in Coconut source)
+    "seqAr",  #192 (line in Coconut source)
+    "seqAl",  #193 (line in Coconut source)
+    "apFlipped",  #194 (line in Coconut source)
+    "empty",  #195 (line in Coconut source)
+    "alt",  #196 (line in Coconut source)
+    "optional",  #197 (line in Coconut source)
+    "some",  #198 (line in Coconut source)
+    "many",  #199 (line in Coconut source)
+    "asum",  #200 (line in Coconut source)
+    "Const",  #201 (line in Coconut source)
+    "getConst",  #202 (line in Coconut source)
+    "Identity",  #203 (line in Coconut source)
+    "runIdentity",  #204 (line in Coconut source)
+    "ZipList",  #205 (line in Coconut source)
+    "getZipList",  #206 (line in Coconut source)
+    "WrappedMonad",  #207 (line in Coconut source)
+    "WrapMonad",  #208 (line in Coconut source)
+    "unwrapMonad",  #209 (line in Coconut source)
+    "WrappedArrow",  #210 (line in Coconut source)
+    "WrapArrow",  #211 (line in Coconut source)
+    "unwrapArrow"]  #212 (line in Coconut source)

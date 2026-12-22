@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeb8390bf
+# __coconut_hash__ = 0x9d92b7b5
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/Info/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ of system it is.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -93,5 +93,7 @@ isMac: bool = _Info.os == "darwin"  #13 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #13 (line in Coconut source)
 
 
-__all__ = ["isWindows", "isMac"]  #16 (line in Coconut source)
+__all__ = [  #16 (line in Coconut source)
+    "isWindows",  #17 (line in Coconut source)
+    "isMac"]  #18 (line in Coconut source)
 __all__.extend(_Info.__all__)  # NOQA (re-exported; pyright reads this form)  #20 (line in Coconut source)

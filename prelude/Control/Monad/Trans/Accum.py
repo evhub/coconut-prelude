@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb9edbb
+# __coconut_hash__ = 0x9cf09e2c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Accum.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ the history, and add appends to it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -185,7 +185,8 @@ class AccumT(_coconut_data_fields_AccumT[_coconut_typevar_W_0, _coconut_typevar_
 
 
     def __alt__(self, other: AccumT[_coconut_typevar_W_0, _coconut_typevar_M_0, _coconut_typevar_B_3]) -> AccumT[_coconut_typevar_W_0, _coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #39 (line in Coconut source)
-        return AccumT(lambda w: alt(runAccumT(self, w), runAccumT(other, w)))  #39 (line in Coconut source)
+        return AccumT(  #39 (line in Coconut source)
+            lambda w: alt(runAccumT(self, w), runAccumT(other, w)))  #40 (line in Coconut source)
 
 
     @staticmethod  #43 (line in Coconut source)
@@ -333,7 +334,7 @@ def _run(m: AccumT, history: T.Any, added: T.Any, conts: T.Tuple[T.Any, ...]) ->
                 _coconut_match_set_name_w2 = _coconut_sentinel  #81 (line in Coconut source)
                 a2 = _coconut_sentinel  #81 (line in Coconut source)
                 w2 = _coconut_sentinel  #81 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #81 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #82 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #81 (line in Coconut source)
             if _coconut_match_args_len == 1:  #81 (line in Coconut source)
@@ -350,7 +351,7 @@ def _run(m: AccumT, history: T.Any, added: T.Any, conts: T.Tuple[T.Any, ...]) ->
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'return result `bind` (def ((a2, w2)) =>\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #81 (line in Coconut source)
             if _coconut_match_check_3 is False:  #81 (line in Coconut source)
                 raise _coconut_FunctionMatchError('return result `bind` (def ((a2, w2)) =>', _coconut_match_args)  #81 (line in Coconut source)
-            return _coconut_tail_call_of(_run)(asAccumT(next_cont(a2)), mappend(history, w2), mappend(added, w2), rest)  #81 (line in Coconut source)
+            return _coconut_tail_call_of(_run)(asAccumT(next_cont(a2)), mappend(history, w2), mappend(added, w2), rest)  #82 (line in Coconut source)
 
         return _coconut_tail_call_of((bind))(result, (_coconut_lambda_1))  #81 (line in Coconut source)
         return None  #72 (line in Coconut source)
@@ -587,4 +588,26 @@ liftListen = _coconut_partial(_lift_listen, AccumT)  #205 (line in Coconut sourc
 liftPass = _coconut_partial(_lift_pass, AccumT)  #208 (line in Coconut source)
 
 
-__all__ = ["AccumT", "asAccumT", "runAccumT", "execAccumT", "evalAccumT", "runAccum", "execAccum", "evalAccum", "mapAccumT", "accum", "look", "looks", "add", "readerToAccumT", "writerToAccumT", "accumToStateT", "Accum", "mapAccum", "liftCallCC", "liftCatch", "liftListen", "liftPass"]  #211 (line in Coconut source)
+__all__ = [  #211 (line in Coconut source)
+    "AccumT",  #212 (line in Coconut source)
+    "asAccumT",  #213 (line in Coconut source)
+    "runAccumT",  #214 (line in Coconut source)
+    "execAccumT",  #215 (line in Coconut source)
+    "evalAccumT",  #216 (line in Coconut source)
+    "runAccum",  #217 (line in Coconut source)
+    "execAccum",  #218 (line in Coconut source)
+    "evalAccum",  #219 (line in Coconut source)
+    "mapAccumT",  #220 (line in Coconut source)
+    "accum",  #221 (line in Coconut source)
+    "look",  #222 (line in Coconut source)
+    "looks",  #223 (line in Coconut source)
+    "add",  #224 (line in Coconut source)
+    "readerToAccumT",  #225 (line in Coconut source)
+    "writerToAccumT",  #226 (line in Coconut source)
+    "accumToStateT",  #227 (line in Coconut source)
+    "Accum",  #228 (line in Coconut source)
+    "mapAccum",  #229 (line in Coconut source)
+    "liftCallCC",  #230 (line in Coconut source)
+    "liftCatch",  #231 (line in Coconut source)
+    "liftListen",  #232 (line in Coconut source)
+    "liftPass"]  #233 (line in Coconut source)

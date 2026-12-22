@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x80e09d84
+# __coconut_hash__ = 0xe16fe3c8
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadP.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ shares its name with Control.Arrow's; import whichever you need.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -494,7 +494,8 @@ def choice(ps: _coconut.typing.Iterable[ReadP[_coconut_typevar_A_3]]) -> ReadP[_
     """
     choice :: [ReadP a] -> ReadP a
     """  #215 (line in Coconut source)
-    return _coconut_tail_call_of(((lambda qs: ReadP(lambda s, i: [r for q in qs for r in q.run(s, i)]))))((tuple)(ps))  #216 (line in Coconut source)
+    return _coconut_tail_call_of(((lambda qs: ReadP(lambda s, i: [r for q in qs for r in q.run(s, i)]))))(  #216 (line in Coconut source)
+        (tuple)(ps))  #218 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(choice)  #212 (line in Coconut source)
@@ -511,7 +512,11 @@ def _repeat(p: ReadP, s: str, i: int, at_least: int, at_most: _coconut.typing.Un
             new_found = found + [(list(xs), j) for xs, j in frontier] if n >= at_least else found  #228 (line in Coconut source)
             if not frontier or (at_most is not None and n >= at_most):  #229 (line in Coconut source)
                 return new_found  #230 (line in Coconut source)
-            next_frontier = [(xs + (a,), k) for xs, j in frontier for a, k in p.run(s, j) if k > j]  #231 (line in Coconut source)
+            next_frontier = [  #231 (line in Coconut source)
+                (xs + (a,), k)  #232 (line in Coconut source)
+                for xs, j in frontier  #233 (line in Coconut source)
+                for a, k in p.run(s, j)  #234 (line in Coconut source)
+                if k > j]  #236 (line in Coconut source)
             try:  #238 (line in Coconut source)
                 _coconut_tre_check_0 = step is _coconut_recursive_func_0  #238 (line in Coconut source)
             except _coconut.NameError:  #238 (line in Coconut source)
@@ -765,7 +770,10 @@ def chainr1(p: ReadP[_coconut_typevar_A_15], op: ReadP[_coconut.typing.Callable[
             return x  #370 (line in Coconut source)
         values = [x,] + [y for _, y in pairs]  #371 (line in Coconut source)
         funcs = [f for f, _ in pairs]  #372 (line in Coconut source)
-        return reduce(lambda acc, fx: fx[0](fx[1], acc), zip(reversed(funcs), reversed(values[:-1])), values[-1])  #373 (line in Coconut source)
+        return reduce(  #373 (line in Coconut source)
+            lambda acc, fx: fx[0](fx[1], acc),  #374 (line in Coconut source)
+            zip(reversed(funcs), reversed(values[:-1])),  #375 (line in Coconut source)
+            values[-1])  #376 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(combine, None, {"T": lambda: T, "_coconut": lambda: _coconut})  #368 (line in Coconut source)
 
@@ -802,4 +810,40 @@ def chainr(p: ReadP[_coconut_typevar_A_17], op: ReadP[_coconut.typing.Callable[[
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(chainr)  #389 (line in Coconut source)
 
 
-__all__ = ["ReadP", "asReadP", "pfail", "readP_to_S", "readS_to_P", "readP_to_Maybe", "get", "look", "eof", "choice2", "leftChoice", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U3c_U2b_U2b", "gather", "satisfy", "char", "string", "munch", "munch1", "skipSpaces", "choice", "count", "many", "many1", "skipMany", "skipMany1", "between", "option", "optional", "sepBy", "sepBy1", "endBy", "endBy1", "manyTill", "chainl", "chainr", "chainl1", "chainr1"]  #396 (line in Coconut source)
+__all__ = [  #396 (line in Coconut source)
+    "ReadP",  #397 (line in Coconut source)
+    "asReadP",  #398 (line in Coconut source)
+    "pfail",  #399 (line in Coconut source)
+    "readP_to_S",  #400 (line in Coconut source)
+    "readS_to_P",  #401 (line in Coconut source)
+    "readP_to_Maybe",  #402 (line in Coconut source)
+    "get",  #403 (line in Coconut source)
+    "look",  #404 (line in Coconut source)
+    "eof",  #405 (line in Coconut source)
+    "choice2",  #406 (line in Coconut source)
+    "leftChoice", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U3c_U2b_U2b",  #407 (line in Coconut source)
+    "gather",  #410 (line in Coconut source)
+    "satisfy",  #411 (line in Coconut source)
+    "char",  #412 (line in Coconut source)
+    "string",  #413 (line in Coconut source)
+    "munch",  #414 (line in Coconut source)
+    "munch1",  #415 (line in Coconut source)
+    "skipSpaces",  #416 (line in Coconut source)
+    "choice",  #417 (line in Coconut source)
+    "count",  #418 (line in Coconut source)
+    "many",  #419 (line in Coconut source)
+    "many1",  #420 (line in Coconut source)
+    "skipMany",  #421 (line in Coconut source)
+    "skipMany1",  #422 (line in Coconut source)
+    "between",  #423 (line in Coconut source)
+    "option",  #424 (line in Coconut source)
+    "optional",  #425 (line in Coconut source)
+    "sepBy",  #426 (line in Coconut source)
+    "sepBy1",  #427 (line in Coconut source)
+    "endBy",  #428 (line in Coconut source)
+    "endBy1",  #429 (line in Coconut source)
+    "manyTill",  #430 (line in Coconut source)
+    "chainl",  #431 (line in Coconut source)
+    "chainr",  #432 (line in Coconut source)
+    "chainl1",  #433 (line in Coconut source)
+    "chainr1"]  #434 (line in Coconut source)

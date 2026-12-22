@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x99a43b64
+# __coconut_hash__ = 0x5fca9893
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Ord.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Ord: orderings, comparing, Down, and clamp.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -289,4 +289,19 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamp)  #59 (line in Coconut so
 getDown = ((lambda _coconut_obj: _coconut_obj.getDown) if TYPE_CHECKING else _coconut.operator.attrgetter("getDown"))  #67 (line in Coconut source)
 
 
-__all__ = ["Ord", "Ordering", "LT", "EQ", "GT", "lt", "eq", "gt", "compare", "max", "min", "comparing", "Down", "clamp", "getDown"]  #70 (line in Coconut source)
+__all__ = [  #70 (line in Coconut source)
+    "Ord",  #71 (line in Coconut source)
+    "Ordering",  #72 (line in Coconut source)
+    "LT",  #73 (line in Coconut source)
+    "EQ",  #74 (line in Coconut source)
+    "GT",  #75 (line in Coconut source)
+    "lt",  #76 (line in Coconut source)
+    "eq",  #77 (line in Coconut source)
+    "gt",  #78 (line in Coconut source)
+    "compare",  #79 (line in Coconut source)
+    "max",  #80 (line in Coconut source)
+    "min",  #81 (line in Coconut source)
+    "comparing",  #82 (line in Coconut source)
+    "Down",  #83 (line in Coconut source)
+    "clamp",  #84 (line in Coconut source)
+    "getDown"]  #85 (line in Coconut source)

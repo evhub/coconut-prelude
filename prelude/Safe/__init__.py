@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa77319a1
+# __coconut_hash__ = 0x15d27549
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Safe/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ folds of any Foldable.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -593,5 +593,66 @@ indexDef = _def(indexMay)  #359 (line in Coconut source)
 indexNote = _note("Safe.indexNote", indexMay)  #362 (line in Coconut source)
 
 
-__all__ = ["at", "abort", "assertNote", "headMay", "headDef", "headNote", "lastMay", "lastDef", "lastNote", "tailMay", "tailDef", "tailNote", "tailSafe", "initMay", "initDef", "initNote", "initSafe", "headErr", "tailErr", "scanl1May", "scanl1Def", "scanl1Note", "scanr1May", "scanr1Def", "scanr1Note", "cycleMay", "cycleDef", "cycleNote", "atMay", "atDef", "atNote", "fromJustDef", "fromJustNote", "readMay", "readDef", "readNote", "readEitherSafe", "lookupJust", "lookupJustDef", "lookupJustNote", "elemIndexJust", "elemIndexJustDef", "elemIndexJustNote", "findIndexJust", "findIndexJustDef", "findIndexJustNote", "toEnumMay", "toEnumDef", "toEnumNote", "toEnumSafe", "succMay", "succDef", "succNote", "succSafe", "predMay", "predDef", "predNote", "predSafe", "indexMay", "indexDef", "indexNote"]  #365 (line in Coconut source)
+__all__ = [  #365 (line in Coconut source)
+    "at",  #366 (line in Coconut source)
+    "abort",  #367 (line in Coconut source)
+    "assertNote",  #368 (line in Coconut source)
+    "headMay",  #369 (line in Coconut source)
+    "headDef",  #370 (line in Coconut source)
+    "headNote",  #371 (line in Coconut source)
+    "lastMay",  #372 (line in Coconut source)
+    "lastDef",  #373 (line in Coconut source)
+    "lastNote",  #374 (line in Coconut source)
+    "tailMay",  #375 (line in Coconut source)
+    "tailDef",  #376 (line in Coconut source)
+    "tailNote",  #377 (line in Coconut source)
+    "tailSafe",  #378 (line in Coconut source)
+    "initMay",  #379 (line in Coconut source)
+    "initDef",  #380 (line in Coconut source)
+    "initNote",  #381 (line in Coconut source)
+    "initSafe",  #382 (line in Coconut source)
+    "headErr",  #383 (line in Coconut source)
+    "tailErr",  #384 (line in Coconut source)
+    "scanl1May",  #385 (line in Coconut source)
+    "scanl1Def",  #386 (line in Coconut source)
+    "scanl1Note",  #387 (line in Coconut source)
+    "scanr1May",  #388 (line in Coconut source)
+    "scanr1Def",  #389 (line in Coconut source)
+    "scanr1Note",  #390 (line in Coconut source)
+    "cycleMay",  #391 (line in Coconut source)
+    "cycleDef",  #392 (line in Coconut source)
+    "cycleNote",  #393 (line in Coconut source)
+    "atMay",  #394 (line in Coconut source)
+    "atDef",  #395 (line in Coconut source)
+    "atNote",  #396 (line in Coconut source)
+    "fromJustDef",  #397 (line in Coconut source)
+    "fromJustNote",  #398 (line in Coconut source)
+    "readMay",  #399 (line in Coconut source)
+    "readDef",  #400 (line in Coconut source)
+    "readNote",  #401 (line in Coconut source)
+    "readEitherSafe",  #402 (line in Coconut source)
+    "lookupJust",  #403 (line in Coconut source)
+    "lookupJustDef",  #404 (line in Coconut source)
+    "lookupJustNote",  #405 (line in Coconut source)
+    "elemIndexJust",  #406 (line in Coconut source)
+    "elemIndexJustDef",  #407 (line in Coconut source)
+    "elemIndexJustNote",  #408 (line in Coconut source)
+    "findIndexJust",  #409 (line in Coconut source)
+    "findIndexJustDef",  #410 (line in Coconut source)
+    "findIndexJustNote",  #411 (line in Coconut source)
+    "toEnumMay",  #412 (line in Coconut source)
+    "toEnumDef",  #413 (line in Coconut source)
+    "toEnumNote",  #414 (line in Coconut source)
+    "toEnumSafe",  #415 (line in Coconut source)
+    "succMay",  #416 (line in Coconut source)
+    "succDef",  #417 (line in Coconut source)
+    "succNote",  #418 (line in Coconut source)
+    "succSafe",  #419 (line in Coconut source)
+    "predMay",  #420 (line in Coconut source)
+    "predDef",  #421 (line in Coconut source)
+    "predNote",  #422 (line in Coconut source)
+    "predSafe",  #423 (line in Coconut source)
+    "indexMay",  #424 (line in Coconut source)
+    "indexDef",  #425 (line in Coconut source)
+    "indexNote"]  #426 (line in Coconut source)
 __all__.extend(_Foldable.__all__)  # NOQA (re-exported; pyright reads this form)  #428 (line in Coconut source)

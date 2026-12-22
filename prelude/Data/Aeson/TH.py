@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9b81286a
+# __coconut_hash__ = 0xe520f9aa
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Aeson/TH.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Haskell needs Template Haskell for these; here they work on the type itself.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -101,4 +101,15 @@ mkToJSON = genericToJSON  #22 (line in Coconut source)
 mkParseJSON = genericParseJSON  #25 (line in Coconut source)
 
 
-__all__ = ["Options", "SumEncoding", "TaggedObject", "UntaggedValue", "ObjectWithSingleField", "TwoElemArray", "defaultOptions", "defaultTaggedObject", "deriveJSON", "mkToJSON", "mkParseJSON"]  #28 (line in Coconut source)
+__all__ = [  #28 (line in Coconut source)
+    "Options",  #29 (line in Coconut source)
+    "SumEncoding",  #30 (line in Coconut source)
+    "TaggedObject",  #31 (line in Coconut source)
+    "UntaggedValue",  #32 (line in Coconut source)
+    "ObjectWithSingleField",  #33 (line in Coconut source)
+    "TwoElemArray",  #34 (line in Coconut source)
+    "defaultOptions",  #35 (line in Coconut source)
+    "defaultTaggedObject",  #36 (line in Coconut source)
+    "deriveJSON",  #37 (line in Coconut source)
+    "mkToJSON",  #38 (line in Coconut source)
+    "mkParseJSON"]  #39 (line in Coconut source)

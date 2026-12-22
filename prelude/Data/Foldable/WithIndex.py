@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4743ac9
+# __coconut_hash__ = 0x3836a807
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Foldable/WithIndex.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ indices are.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -192,7 +192,11 @@ def ifoldMap(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], t: T.Any) ->
     """
     ifoldMap :: (FoldableWithIndex i f, Monoid m) => (i -> a -> m) -> f a -> m
     """  #31 (line in Coconut source)
-    return ((reduce)(mappend, (starmap)(func, itoList(t)), mempty))  #32 (line in Coconut source)
+    return (  #32 (line in Coconut source)
+        (reduce)(mappend,  #35 (line in Coconut source)
+        (starmap)(func,  #34 (line in Coconut source)
+        itoList(t))  #33 (line in Coconut source)
+        , mempty))  #35 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldMap)  #28 (line in Coconut source)
@@ -356,7 +360,11 @@ def iconcatMap(func: _coconut.typing.Callable[[T.Any, T.Any], _coconut.typing.It
     """
     iconcatMap :: FoldableWithIndex i f => (i -> a -> [b]) -> f a -> [b]
     """  #81 (line in Coconut source)
-    return ((list)((flatten)((starmap)(func, itoList(t)))))  #82 (line in Coconut source)
+    return (  #82 (line in Coconut source)
+        (list)(  #86 (line in Coconut source)
+        (flatten)(  #85 (line in Coconut source)
+        (starmap)(func,  #84 (line in Coconut source)
+        itoList(t)))))  #83 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(iconcatMap)  #78 (line in Coconut source)
@@ -366,7 +374,10 @@ def iany(pred: _coconut.typing.Callable[[T.Any, T.Any], bool], t: T.Any) -> bool
     """
     iany :: FoldableWithIndex i f => (i -> a -> Bool) -> f a -> Bool
     """  #93 (line in Coconut source)
-    return ((any)((starmap)(pred, itoList(t))))  #94 (line in Coconut source)
+    return (  #94 (line in Coconut source)
+        (any)(  #97 (line in Coconut source)
+        (starmap)(pred,  #96 (line in Coconut source)
+        itoList(t))))  #95 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(iany)  #90 (line in Coconut source)
@@ -376,7 +387,10 @@ def iall(pred: _coconut.typing.Callable[[T.Any, T.Any], bool], t: T.Any) -> bool
     """
     iall :: FoldableWithIndex i f => (i -> a -> Bool) -> f a -> Bool
     """  #104 (line in Coconut source)
-    return ((all)((starmap)(pred, itoList(t))))  #105 (line in Coconut source)
+    return (  #105 (line in Coconut source)
+        (all)(  #108 (line in Coconut source)
+        (starmap)(pred,  #107 (line in Coconut source)
+        itoList(t))))  #106 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(iall)  #101 (line in Coconut source)
@@ -495,4 +509,22 @@ def ifoldlM(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], init: 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldlM)  #133 (line in Coconut source)
 
 
-__all__ = ["itoList", "ifoldMap", "ifoldMap_", "ifoldr", "ifoldl", "ifoldr_", "ifoldl_", "itraverse_", "ifor_", "imapM_", "iforM_", "iconcatMap", "iany", "iall", "inone", "ifind", "ifoldrM", "ifoldlM"]  #140 (line in Coconut source)
+__all__ = [  #140 (line in Coconut source)
+    "itoList",  #141 (line in Coconut source)
+    "ifoldMap",  #142 (line in Coconut source)
+    "ifoldMap_",  #143 (line in Coconut source)
+    "ifoldr",  #144 (line in Coconut source)
+    "ifoldl",  #145 (line in Coconut source)
+    "ifoldr_",  #146 (line in Coconut source)
+    "ifoldl_",  #147 (line in Coconut source)
+    "itraverse_",  #148 (line in Coconut source)
+    "ifor_",  #149 (line in Coconut source)
+    "imapM_",  #150 (line in Coconut source)
+    "iforM_",  #151 (line in Coconut source)
+    "iconcatMap",  #152 (line in Coconut source)
+    "iany",  #153 (line in Coconut source)
+    "iall",  #154 (line in Coconut source)
+    "inone",  #155 (line in Coconut source)
+    "ifind",  #156 (line in Coconut source)
+    "ifoldrM",  #157 (line in Coconut source)
+    "ifoldlM"]  #158 (line in Coconut source)

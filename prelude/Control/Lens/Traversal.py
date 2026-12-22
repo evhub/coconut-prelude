@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe1a2565
+# __coconut_hash__ = 0xe7759e6b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Lens/Traversal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Control.Lens.Traversal: optics with any number of foci.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -692,4 +692,55 @@ cloneIndexPreservingTraversal = ident  #377 (line in Coconut source)
 confusing = ident  #378 (line in Coconut source)
 
 
-__all__ = ["traversal", "traversed", "traversed64", "indexing", "indexing64", "both", "both1", "beside", "ignored", "failing", "deepOf", "taking", "dropping", "elementsOf", "elements", "elementOf", "element", "singular", "unsafeSingular", "partsOf", "unsafePartsOf", "partsOf_", "unsafePartsOf_", "ipartsOf", "holesOf", "holes1Of", "traverseMin", "traverseMax", "traverseOf", "mapMOf", "forOf", "forMOf", "sequenceAOf", "sequenceOf", "itraverseOf", "imapMOf", "iforOf", "iforMOf", "transposeOf", "mapAccumLOf", "mapAccumROf", "imapAccumLOf", "imapAccumROf", "scanl1Of", "scanr1Of", "failover", "ifailover", "cloneTraversal", "cloneIndexedTraversal", "cloneIndexPreservingTraversal", "confusing"]  #381 (line in Coconut source)
+__all__ = [  #381 (line in Coconut source)
+    "traversal",  #382 (line in Coconut source)
+    "traversed",  #383 (line in Coconut source)
+    "traversed64",  #384 (line in Coconut source)
+    "indexing",  #385 (line in Coconut source)
+    "indexing64",  #386 (line in Coconut source)
+    "both",  #387 (line in Coconut source)
+    "both1",  #388 (line in Coconut source)
+    "beside",  #389 (line in Coconut source)
+    "ignored",  #390 (line in Coconut source)
+    "failing",  #391 (line in Coconut source)
+    "deepOf",  #392 (line in Coconut source)
+    "taking",  #393 (line in Coconut source)
+    "dropping",  #394 (line in Coconut source)
+    "elementsOf",  #395 (line in Coconut source)
+    "elements",  #396 (line in Coconut source)
+    "elementOf",  #397 (line in Coconut source)
+    "element",  #398 (line in Coconut source)
+    "singular",  #399 (line in Coconut source)
+    "unsafeSingular",  #400 (line in Coconut source)
+    "partsOf",  #401 (line in Coconut source)
+    "unsafePartsOf",  #402 (line in Coconut source)
+    "partsOf_",  #403 (line in Coconut source)
+    "unsafePartsOf_",  #404 (line in Coconut source)
+    "ipartsOf",  #405 (line in Coconut source)
+    "holesOf",  #406 (line in Coconut source)
+    "holes1Of",  #407 (line in Coconut source)
+    "traverseMin",  #408 (line in Coconut source)
+    "traverseMax",  #409 (line in Coconut source)
+    "traverseOf",  #410 (line in Coconut source)
+    "mapMOf",  #411 (line in Coconut source)
+    "forOf",  #412 (line in Coconut source)
+    "forMOf",  #413 (line in Coconut source)
+    "sequenceAOf",  #414 (line in Coconut source)
+    "sequenceOf",  #415 (line in Coconut source)
+    "itraverseOf",  #416 (line in Coconut source)
+    "imapMOf",  #417 (line in Coconut source)
+    "iforOf",  #418 (line in Coconut source)
+    "iforMOf",  #419 (line in Coconut source)
+    "transposeOf",  #420 (line in Coconut source)
+    "mapAccumLOf",  #421 (line in Coconut source)
+    "mapAccumROf",  #422 (line in Coconut source)
+    "imapAccumLOf",  #423 (line in Coconut source)
+    "imapAccumROf",  #424 (line in Coconut source)
+    "scanl1Of",  #425 (line in Coconut source)
+    "scanr1Of",  #426 (line in Coconut source)
+    "failover",  #427 (line in Coconut source)
+    "ifailover",  #428 (line in Coconut source)
+    "cloneTraversal",  #429 (line in Coconut source)
+    "cloneIndexedTraversal",  #430 (line in Coconut source)
+    "cloneIndexPreservingTraversal",  #431 (line in Coconut source)
+    "confusing"]  #432 (line in Coconut source)

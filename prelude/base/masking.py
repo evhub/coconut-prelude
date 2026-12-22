@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe49e7ef2
+# __coconut_hash__ = 0xd7e8a767
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/base/masking.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ old one.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -411,7 +411,9 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #161 (
 
 def _handles_signals() -> bool:  #164 (line in Coconut source)
     """Whether the program has signal handlers, which could wake a thread at any time."""  #165 (line in Coconut source)
-    return any((callable(handler) and handler is not _signal.default_int_handler for handler in map(_signal.getsignal, _signal.valid_signals())))  #166 (line in Coconut source)
+    return any(  #166 (line in Coconut source)
+        (callable(handler) and handler is not _signal.default_int_handler  #167 (line in Coconut source)
+        for handler in map(_signal.getsignal, _signal.valid_signals())))  #168 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_handles_signals)  #164 (line in Coconut source)
@@ -431,7 +433,10 @@ def _deadlocked(wait: _Wait) -> bool:  #172 (line in Coconut source)
     if waits != {tid: w for tid, (w, _) in wait.stuck.items()}:  #183 (line in Coconut source)
         wait.stuck = {tid: (w, w.steps) for tid, w in waits.items() if w is not None}  # NOQA (starting over)  #184 (line in Coconut source)
         return False  #185 (line in Coconut source)
-    return (all((w.steps >= steps + 2 and not w.ready() for w, steps in wait.stuck.values())) and all((_waits.get(tid) is w for tid, w in waits.items())) and not _handles_signals())  #186 (line in Coconut source)
+    return (  #186 (line in Coconut source)
+        all((w.steps >= steps + 2 and not w.ready() for w, steps in wait.stuck.values()))  #187 (line in Coconut source)
+        and all((_waits.get(tid) is w for tid, w in waits.items()))  #188 (line in Coconut source)
+        and not _handles_signals())  #189 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_deadlocked)  #172 (line in Coconut source)
@@ -575,7 +580,9 @@ def _throwing_again(hook: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.
         if getattr(exc, "_thrown_to", None) != _threading.get_ident():  #268 (line in Coconut source)
             hook(unraisable)  #269 (line in Coconut source)
         else:  #270 (line in Coconut source)
-            _threading.Thread(target=_coconut_partial(_throw_after, _sys._getframe(), _threading.current_thread(), exc), daemon=True).start()  #271 (line in Coconut source)
+            _threading.Thread(  #271 (line in Coconut source)
+                target=_coconut_partial(_throw_after, _sys._getframe(), _threading.current_thread(), exc), daemon=True  #272 (line in Coconut source)
+                ).start()  #273 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(throw_again, None, {"T": lambda: T})  #266 (line in Coconut source)
 
@@ -627,4 +634,8 @@ def _withdraw(exc: BaseException) -> None:  #299 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_withdraw)  #299 (line in Coconut source)
 
 
-__all__ = ["MaskingState", "Unmasked", "MaskedInterruptible", "MaskedUninterruptible"]  #313 (line in Coconut source)
+__all__ = [  #313 (line in Coconut source)
+    "MaskingState",  #314 (line in Coconut source)
+    "Unmasked",  #315 (line in Coconut source)
+    "MaskedInterruptible",  #316 (line in Coconut source)
+    "MaskedUninterruptible"]  #317 (line in Coconut source)

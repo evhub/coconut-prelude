@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x915bfb28
+# __coconut_hash__ = 0xb4e68cfc
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/These/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Data.These's These_ (the these package).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1236,4 +1236,29 @@ else:  #216 (line in Coconut source)
 
 
 
-__all__ = ["bimapThese", "mapHere", "mapThere", "bitraverseThese", "swapThese", "assocThese", "unassocThese", "justThis", "justThat", "justThese", "justHere", "justThere", "catThis", "catThat", "catThese", "catHere", "catThere", "isThis", "isThat", "isThese", "hasHere", "hasThere", "mapThis", "mapThat", "mapThese"]  #226 (line in Coconut source)
+__all__ = [  #226 (line in Coconut source)
+    "bimapThese",  #227 (line in Coconut source)
+    "mapHere",  #228 (line in Coconut source)
+    "mapThere",  #229 (line in Coconut source)
+    "bitraverseThese",  #230 (line in Coconut source)
+    "swapThese",  #231 (line in Coconut source)
+    "assocThese",  #232 (line in Coconut source)
+    "unassocThese",  #233 (line in Coconut source)
+    "justThis",  #234 (line in Coconut source)
+    "justThat",  #235 (line in Coconut source)
+    "justThese",  #236 (line in Coconut source)
+    "justHere",  #237 (line in Coconut source)
+    "justThere",  #238 (line in Coconut source)
+    "catThis",  #239 (line in Coconut source)
+    "catThat",  #240 (line in Coconut source)
+    "catThese",  #241 (line in Coconut source)
+    "catHere",  #242 (line in Coconut source)
+    "catThere",  #243 (line in Coconut source)
+    "isThis",  #244 (line in Coconut source)
+    "isThat",  #245 (line in Coconut source)
+    "isThese",  #246 (line in Coconut source)
+    "hasHere",  #247 (line in Coconut source)
+    "hasThere",  #248 (line in Coconut source)
+    "mapThis",  #249 (line in Coconut source)
+    "mapThat",  #250 (line in Coconut source)
+    "mapThese"]  #251 (line in Coconut source)

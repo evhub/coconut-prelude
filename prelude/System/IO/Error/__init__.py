@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8b894cf9
+# __coconut_hash__ = 0x110ac0cc
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/System/IO/Error/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ catch them as usual. show gives GHC's format, e.g.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -187,4 +187,50 @@ def modifyIOError(func: _coconut.typing.Callable[[BaseException], BaseException]
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyIOError)  #77 (line in Coconut source)
 
 
-__all__ = ["IOError", "IOErrorType", "ioError", "userError", "mkIOError", "annotateIOError", "catchIOError", "tryIOError", "modifyIOError", "ioeGetErrorType", "ioeGetErrorString", "ioeGetLocation", "ioeGetHandle", "ioeGetFileName", "ioeSetErrorType", "ioeSetErrorString", "ioeSetLocation", "ioeSetHandle", "ioeSetFileName", "alreadyExistsErrorType", "doesNotExistErrorType", "alreadyInUseErrorType", "fullErrorType", "eofErrorType", "illegalOperationErrorType", "permissionErrorType", "userErrorType", "resourceVanishedErrorType", "isAlreadyExistsErrorType", "isDoesNotExistErrorType", "isAlreadyInUseErrorType", "isFullErrorType", "isEOFErrorType", "isIllegalOperationErrorType", "isPermissionErrorType", "isUserErrorType", "isResourceVanishedErrorType", "isAlreadyExistsError", "isDoesNotExistError", "isAlreadyInUseError", "isFullError", "isEOFError", "isIllegalOperation", "isPermissionError", "isUserError", "isResourceVanishedError"]  #85 (line in Coconut source)
+__all__ = [  #85 (line in Coconut source)
+    "IOError",  #86 (line in Coconut source)
+    "IOErrorType",  #87 (line in Coconut source)
+    "ioError",  #88 (line in Coconut source)
+    "userError",  #89 (line in Coconut source)
+    "mkIOError",  #90 (line in Coconut source)
+    "annotateIOError",  #91 (line in Coconut source)
+    "catchIOError",  #92 (line in Coconut source)
+    "tryIOError",  #93 (line in Coconut source)
+    "modifyIOError",  #94 (line in Coconut source)
+    "ioeGetErrorType",  #95 (line in Coconut source)
+    "ioeGetErrorString",  #96 (line in Coconut source)
+    "ioeGetLocation",  #97 (line in Coconut source)
+    "ioeGetHandle",  #98 (line in Coconut source)
+    "ioeGetFileName",  #99 (line in Coconut source)
+    "ioeSetErrorType",  #100 (line in Coconut source)
+    "ioeSetErrorString",  #101 (line in Coconut source)
+    "ioeSetLocation",  #102 (line in Coconut source)
+    "ioeSetHandle",  #103 (line in Coconut source)
+    "ioeSetFileName",  #104 (line in Coconut source)
+    "alreadyExistsErrorType",  #105 (line in Coconut source)
+    "doesNotExistErrorType",  #106 (line in Coconut source)
+    "alreadyInUseErrorType",  #107 (line in Coconut source)
+    "fullErrorType",  #108 (line in Coconut source)
+    "eofErrorType",  #109 (line in Coconut source)
+    "illegalOperationErrorType",  #110 (line in Coconut source)
+    "permissionErrorType",  #111 (line in Coconut source)
+    "userErrorType",  #112 (line in Coconut source)
+    "resourceVanishedErrorType",  #113 (line in Coconut source)
+    "isAlreadyExistsErrorType",  #114 (line in Coconut source)
+    "isDoesNotExistErrorType",  #115 (line in Coconut source)
+    "isAlreadyInUseErrorType",  #116 (line in Coconut source)
+    "isFullErrorType",  #117 (line in Coconut source)
+    "isEOFErrorType",  #118 (line in Coconut source)
+    "isIllegalOperationErrorType",  #119 (line in Coconut source)
+    "isPermissionErrorType",  #120 (line in Coconut source)
+    "isUserErrorType",  #121 (line in Coconut source)
+    "isResourceVanishedErrorType",  #122 (line in Coconut source)
+    "isAlreadyExistsError",  #123 (line in Coconut source)
+    "isDoesNotExistError",  #124 (line in Coconut source)
+    "isAlreadyInUseError",  #125 (line in Coconut source)
+    "isFullError",  #126 (line in Coconut source)
+    "isEOFError",  #127 (line in Coconut source)
+    "isIllegalOperation",  #128 (line in Coconut source)
+    "isPermissionError",  #129 (line in Coconut source)
+    "isUserError",  #130 (line in Coconut source)
+    "isResourceVanishedError"]  #131 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75b9928d
+# __coconut_hash__ = 0x9aa3bd66
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_unliftio.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -233,7 +233,9 @@ def run_reader(m):  #64 (line in Coconut source)
 
 
 
-exceptions = [(OverflowError(), True), (killed, False), (E.BlockedIndefinitelyOnMVar(), True), (KeyboardInterrupt(), False), (SystemExit(1), True)]  #70 (line in Coconut source)
+exceptions = [  #70 (line in Coconut source)
+    (OverflowError(), True), (killed, False), (E.BlockedIndefinitelyOnMVar(), True), (KeyboardInterrupt(), False),  #71 (line in Coconut source)
+    (SystemExit(1), True)]  #72 (line in Coconut source)
 
 
 def test_sync_and_async():  #76 (line in Coconut source)
@@ -250,7 +252,9 @@ def test_sync_and_async():  #76 (line in Coconut source)
 
 
 def test_catching_only_sync():  #88 (line in Coconut source)
-    assert [raised(lambda: unIO(Safe.catchAny(E.throwIO(e), lambda _: pure("caught")))) is None for e, _ in exceptions] == [sync for _, sync in exceptions]  #89 (line in Coconut source)
+    assert [  #89 (line in Coconut source)
+        raised(lambda: unIO(Safe.catchAny(E.throwIO(e), lambda _: pure("caught")))) is None for e, _ in exceptions  #90 (line in Coconut source)
+        ] == [sync for _, sync in exceptions]  #91 (line in Coconut source)
     @_coconut_tco  #92 (line in Coconut source)
     def _coconut_lambda_0(e: Exception1):  #92 (line in Coconut source)
         return _coconut_tail_call_of(pure)(e)  #92 (line in Coconut source)
@@ -328,19 +332,25 @@ sync_io, async_io = E.throwIO(exception1), E.throwIO(killed)  #122 (line in Coco
 def _coconut_lambda_builder_1(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #125 (line in Coconut source)
     if TYPE_CHECKING:  #125 (line in Coconut source)
         after = m = _coconut.typing.cast(_coconut.typing.Any, None)  #125 (line in Coconut source)
-    else:  #125 (line in Coconut source)
-        try: after = _coconut_lambda_locals_0['after'] if 'after' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #125 (line in Coconut source)
-        except _coconut.NameError: pass  #125 (line in Coconut source)
-        try: m = _coconut_lambda_locals_0['m'] if 'm' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #125 (line in Coconut source)
-        except _coconut.NameError: pass  #125 (line in Coconut source)
-    def _coconut_lambda_4(_: BaseException):  #125 (line in Coconut source)
-        return after  #125 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, {"BaseException": lambda: BaseException})  #125 (line in Coconut source)
+    else:  #127 (line in Coconut source)
+        try: after = _coconut_lambda_locals_0['after'] if 'after' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #127 (line in Coconut source)
+        except _coconut.NameError: pass  #127 (line in Coconut source)
+        try: m = _coconut_lambda_locals_0['m'] if 'm' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #127 (line in Coconut source)
+        except _coconut.NameError: pass  #127 (line in Coconut source)
+    def _coconut_lambda_4(_: BaseException):  #127 (line in Coconut source)
+        return after  #127 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None,  #125 (line in Coconut source)
+        {"BaseException": lambda: BaseException})  #127 (line in Coconut source)
 
 
 
     return _coconut_lambda_4  #132 (line in Coconut source)
-@pytest.mark.parametrize("cleanup", [Safe.onException, lambda m, after: Safe.withException(m, _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: after, lambda: m, )))), lambda m, after: Safe.bracket_(pure(()), after, m), Safe.finally_, lambda m, after: Safe.bracketOnError_(pure(()), after, m)])  #125 (line in Coconut source)
+@pytest.mark.parametrize("cleanup", [  #125 (line in Coconut source)
+    Safe.onException,  #126 (line in Coconut source)
+    lambda m, after: Safe.withException(m, _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: after, lambda: m, )))),  #127 (line in Coconut source)
+    lambda m, after: Safe.bracket_(pure(()), after, m),  #128 (line in Coconut source)
+    Safe.finally_,  #129 (line in Coconut source)
+    lambda m, after: Safe.bracketOnError_(pure(()), after, m)])  #130 (line in Coconut source)
 def test_first_exception_wins(cleanup):  #132 (line in Coconut source)
     assert raised(lambda: unIO(cleanup(sync_io, sync_io))) is exception1  #133 (line in Coconut source)
     assert raised(lambda: unIO(cleanup(async_io, sync_io))) is killed  #134 (line in Coconut source)
@@ -363,7 +373,8 @@ def test_bracket_with_error():  #146 (line in Coconut source)
     result = Safe.bracketWithError(say("acquire"), lambda err, _: (_coconut_op_U2a_U3e)(say(err), Safe.throwIO(Exception2())), lambda _: sync_io)  #149 (line in Coconut source)
     assert raised(lambda: unIO(result)) is exception1 and log == ["acquire", Just(exception1)]  #150 (line in Coconut source)
 
-    failing = Safe.bracketWithError(lift(say("a")), lambda err, _: lift(say(err)), lambda _: (_coconut_op_U2a_U3e)(lift(say("u")), throwE("oops")))  #152 (line in Coconut source)
+    failing = Safe.bracketWithError(  #152 (line in Coconut source)
+        lift(say("a")), lambda err, _: lift(say(err)), lambda _: (_coconut_op_U2a_U3e)(lift(say("u")), throwE("oops")))  #153 (line in Coconut source)
     assert unIO(runExceptT(failing)) == Left("oops") and log[2:] == ["a", "u", nothing]  #155 (line in Coconut source)
 
     kept = Safe.bracket((_coconut_op_U2a_U3e)(modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), pure(5)), lambda _: modify((_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))), lambda x: modify((_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ()))))  #157 (line in Coconut source)
@@ -386,7 +397,8 @@ def test_unlift():  #164 (line in Coconut source)
     nested = runReaderT((bind)(toIO((bind)(ask, (lambda x: (fmap)(lambda y: (x, y), lift(ask))))), (lambda io: liftIO(io))), "outer")  #173 (line in Coconut source)
     assert run_reader(nested) == ("outer", 10)  #174 (line in Coconut source)
 
-    assert "MonadUnliftIO" in str(raised(lambda: unIO(evalStateT(withRunInIO(lambda run: run(pure(1))), 0))))  #176 (line in Coconut source)
+    assert "MonadUnliftIO" in str(raised(  #176 (line in Coconut source)
+        lambda: unIO(evalStateT(withRunInIO(lambda run: run(pure(1))), 0))))  #177 (line in Coconut source)
 
     class App(_coconut.collections.namedtuple("App", ('reader',)), Monadic):  #180 (line in Coconut source)
         """A newtype for an application's monad, as in the unliftio-core package's documentation."""  #181 (line in Coconut source)
@@ -448,7 +460,8 @@ def test_forking_in_a_reader():  #192 (line in Coconut source)
         ref = await newIORef([1,])  #207 (line in Coconut source)
         await modifyIORef(ref, lambda xs: xs + [2,])  #208 (line in Coconut source)
         done = await withMVar(await newMVar(3), lambda x: fmap((_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())), ask))  #209 (line in Coconut source)
-        return (bind)(readIORef(ref), (lambda xs: pure((first, second, inherited, both, winner, mapped, waited, unmasked, timed_out, xs, done))))  #210 (line in Coconut source)
+        return (bind)(readIORef(ref),  #210 (line in Coconut source)
+            (lambda xs: pure((first, second, inherited, both, winner, mapped, waited, unmasked, timed_out, xs, done))))  #211 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(forked, None, {"ReaderT": lambda: ReaderT, "int": lambda: int, "IO": lambda: IO, "object": lambda: object})  #193 (line in Coconut source)
@@ -463,10 +476,16 @@ def test_forking_in_a_reader():  #192 (line in Coconut source)
 
 
 
-@pytest.mark.parametrize("pooled", [pooledMapConcurrentlyN, lambda size, func, xs: pooledForConcurrentlyN(size, xs, func), lambda size, func, xs: pooledMapConcurrently(func, xs), lambda size, func, xs: pooledForConcurrently(xs, func)])  #222 (line in Coconut source)
+@pytest.mark.parametrize("pooled", [  #222 (line in Coconut source)
+    pooledMapConcurrentlyN,  #223 (line in Coconut source)
+    lambda size, func, xs: pooledForConcurrentlyN(size, xs, func),  #224 (line in Coconut source)
+    lambda size, func, xs: pooledMapConcurrently(func, xs),  #225 (line in Coconut source)
+    lambda size, func, xs: pooledForConcurrently(xs, func)])  #226 (line in Coconut source)
 def test_pooled(pooled):  #228 (line in Coconut source)
     threads = unIO(newIORef([]))  #229 (line in Coconut source)
-    note = lambda x: (_coconut_op_U2a_U3e)((bind)((_coconut_op_U2a_U3e)(threadDelay(500), myThreadId), (lambda t: atomicModifyIORef(threads, lambda ts: ((ts + [(t, x),]), ())))), fmap((_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())), ask))  #230 (line in Coconut source)
+    note = lambda x: (_coconut_op_U2a_U3e)((bind)((_coconut_op_U2a_U3e)(threadDelay(500), myThreadId),  #230 (line in Coconut source)
+        (lambda t: atomicModifyIORef(threads, lambda ts: ((ts + [(t, x),]), ())))),  #231 (line in Coconut source)
+        fmap((_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())), ask))  #232 (line in Coconut source)
     assert run_reader(pooled(3, note, [*range(20),])) == [*range(10, 30),]  #233 (line in Coconut source)
     assert run_reader(pooled(3, note, Just(1))) == Just(11) and run_reader(pooled(3, note, [])) == []  #234 (line in Coconut source)
     assert sorted((x for _, x in unIO(readIORef(threads)))) == sorted([*range(20), 1])  #235 (line in Coconut source)
@@ -500,14 +519,17 @@ def test_conc():  #254 (line in Coconut source)
     assert raised(lambda: unIO(runConc((asTypeOf)(empty, one)))) is EmptyWithNoAlternative  #261 (line in Coconut source)
     assert unIO(runConc((mappend)(conc(IO(lambda: [1,])), pure([2,])))) == [1, 2]  #262 (line in Coconut source)
     assert raised(lambda: unIO(runConc((_coconut_op_U2a_U3e)((_coconut_op_U2a_U3e)(one, conc(throwIO(exception1))), forever_)))) is exception1  #263 (line in Coconut source)
-    assert (unIO(runConc(reduce(lambda acc, x: liftA2((_coconut.operator.add), acc, conc(IO(lambda: x))), range(100), (asTypeOf)(pure(0), one)))) == 4950)  #264 (line in Coconut source)
+    assert (  #264 (line in Coconut source)
+        unIO(runConc(reduce(lambda acc, x: liftA2((_coconut.operator.add), acc, conc(IO(lambda: x))), range(100), (asTypeOf)(pure(0), one))))  #265 (line in Coconut source)
+        == 4950)  #266 (line in Coconut source)
     assert unIO(runConcurrently(liftA2((_coconut.operator.add), Concurrently(IO(lambda: 1)), Concurrently(IO(lambda: 2))))) == 3  #268 (line in Coconut source)
 
 
 
 def test_conc_cleans_up():  #271 (line in Coconut source)
     running = unIO(newTVarIO(0))  #272 (line in Coconut source)
-    worker = conc(bracket_(atomically(modifyTVar(running, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), atomically(modifyTVar(running, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ())))), threadDelay(10**8)))  #273 (line in Coconut source)
+    worker = conc(bracket_(  #273 (line in Coconut source)
+        atomically(modifyTVar(running, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), atomically(modifyTVar(running, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ())))), threadDelay(10**8)))  #274 (line in Coconut source)
     killer = conc(atomically((_coconut_op_U2a_U3e)((bind)(readTVar(running), (lambda n: checkSTM(n == 10))), STM.throwSTM(exception1))))  #276 (line in Coconut source)
     everything = reduce(lambda acc, w: (_coconut_op_U2a_U3e)(w, acc), [worker,] * 10, killer)  #277 (line in Coconut source)
     assert raised(lambda: unIO(runConc(everything))) is exception1 and unIO(readTVarIO(running)) == 0  #278 (line in Coconut source)
@@ -637,6 +659,7 @@ def test_temporary():  #352 (line in Coconut source)
 def test_semaphores():  #369 (line in Coconut source)
     sem = unIO(newQSem(1))  #370 (line in Coconut source)
     assert run_reader((_coconut_op_U2a_U3e)(withQSem(sem, ask), withQSem(sem, ask))) == 10  #371 (line in Coconut source)
-    assert (raised(lambda: unIO(withQSem(sem, throwIO(exception1)))) is exception1 and unIO(withQSem(sem, IO(lambda: 1))) == 1)  #372 (line in Coconut source)
+    assert (  #372 (line in Coconut source)
+        raised(lambda: unIO(withQSem(sem, throwIO(exception1)))) is exception1 and unIO(withQSem(sem, IO(lambda: 1))) == 1)  #373 (line in Coconut source)
     assert unIO((bind)(newQSemN(3), (lambda s: withQSemN(s, 3, withQSemN(s, 0, IO(lambda: 2)))))) == 2  #375 (line in Coconut source)
     assert unIO(getMonotonicTime) <= unIO(getMonotonicTime)  #376 (line in Coconut source)

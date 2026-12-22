@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x622a3576
+# __coconut_hash__ = 0xc70f2f84
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_par.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -124,7 +124,9 @@ def test_strategies() -> None:  #18 (line in Coconut source)
     assert (par(1, 2), pseq(1, 2)) == (2, 2)  #19 (line in Coconut source)
     double = lambda x: x * 2  #20 (line in Coconut source)
     assert parFmap(rpar, double, Node(1, [Node(2), Node(3)])) == Node(2, [Node(4), Node(6)])  #21 (line in Coconut source)
-    assert ((parFmap(rpar, double, {"a": 1}), parFmap(rseq, double, Just(1)), parTraversable(rpar)(double, nothing)) == ({"a": 2}, Just(2), nothing))  #22 (line in Coconut source)
+    assert (  #22 (line in Coconut source)
+        (parFmap(rpar, double, {"a": 1}), parFmap(rseq, double, Just(1)), parTraversable(rpar)(double, nothing))  #23 (line in Coconut source)
+        == ({"a": 2}, Just(2), nothing))  #24 (line in Coconut source)
     assert list(parListN(1, rpar)(double, [1, 2, 3])) == [2, 4, 6]  #26 (line in Coconut source)
     assert using([1, 2, 3], parListSplitAt(2, rpar, rseq)) == [1, 2, 3]  #27 (line in Coconut source)
     assert list(_coconut_iter_getitem(parBuffer(4, rpar)(double, count()), _coconut.slice(None, 6))) == [0, 2, 4, 6, 8, 10]  #28 (line in Coconut source)

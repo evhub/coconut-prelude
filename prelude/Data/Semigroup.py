@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x746749a4
+# __coconut_hash__ = 0xc60b609d
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Semigroup.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ Data.Monoid's: they wrap plain values rather than Maybes and have no mempty.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -505,4 +505,39 @@ def stimesIdempotentMonoid(n: int, x: _coconut_typevar_A_8) -> _coconut_typevar_
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(stimesIdempotentMonoid)  #149 (line in Coconut source)
 
 
-__all__ = ["Arg", "ArgMin", "ArgMax", "WrappedMonoid", "WrapMonoid", "unwrapMonoid", "cycle1", "stimesMonoid", "stimesIdempotent", "mappend", "sconcat", "stimes", "Sum", "Product", "Min", "Max", "Any", "All", "First", "Last", "Endo", "Dual", "getSum", "getProduct", "getMin", "getMax", "getAny", "getAll", "getFirst", "getLast", "appEndo", "getDual", "diff", "mtimesDefault", "stimesIdempotentMonoid"]  #157 (line in Coconut source)
+__all__ = [  #157 (line in Coconut source)
+    "Arg",  #158 (line in Coconut source)
+    "ArgMin",  #159 (line in Coconut source)
+    "ArgMax",  #160 (line in Coconut source)
+    "WrappedMonoid",  #161 (line in Coconut source)
+    "WrapMonoid",  #162 (line in Coconut source)
+    "unwrapMonoid",  #163 (line in Coconut source)
+    "cycle1",  #164 (line in Coconut source)
+    "stimesMonoid",  #165 (line in Coconut source)
+    "stimesIdempotent",  #166 (line in Coconut source)
+    "mappend",  #167 (line in Coconut source)
+    "sconcat",  #168 (line in Coconut source)
+    "stimes",  #169 (line in Coconut source)
+    "Sum",  #170 (line in Coconut source)
+    "Product",  #171 (line in Coconut source)
+    "Min",  #172 (line in Coconut source)
+    "Max",  #173 (line in Coconut source)
+    "Any",  #174 (line in Coconut source)
+    "All",  #175 (line in Coconut source)
+    "First",  #176 (line in Coconut source)
+    "Last",  #177 (line in Coconut source)
+    "Endo",  #178 (line in Coconut source)
+    "Dual",  #179 (line in Coconut source)
+    "getSum",  #180 (line in Coconut source)
+    "getProduct",  #181 (line in Coconut source)
+    "getMin",  #182 (line in Coconut source)
+    "getMax",  #183 (line in Coconut source)
+    "getAny",  #184 (line in Coconut source)
+    "getAll",  #185 (line in Coconut source)
+    "getFirst",  #186 (line in Coconut source)
+    "getLast",  #187 (line in Coconut source)
+    "appEndo",  #188 (line in Coconut source)
+    "getDual",  #189 (line in Coconut source)
+    "diff",  #190 (line in Coconut source)
+    "mtimesDefault",  #191 (line in Coconut source)
+    "stimesIdempotentMonoid"]  #192 (line in Coconut source)

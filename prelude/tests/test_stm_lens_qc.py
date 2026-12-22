@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb95c706a
+# __coconut_hash__ = 0xf7ae3825
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_stm_lens_qc.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -184,9 +184,15 @@ def test_stm_concurrency_and_stack() -> None:  #79 (line in Coconut source)
     d = unIO(S.newTVarIO(0))  #80 (line in Coconut source)
     unIO(S.atomically(mapM_(lambda _: S.modifyTVar(d, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), range(20000))))  #81 (line in Coconut source)
     assert unIO(S.readTVarIO(d)) == 20000  #82 (line in Coconut source)
-    threads = [threading.Thread(target=lambda: [unIO(S.atomically(S.modifyTVar(d, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))) for _ in range(200)]) for _ in range(8)]  #83 (line in Coconut source)
-    ((consume)((map)(((lambda _coconut_obj: _coconut_obj.start()) if TYPE_CHECKING else _coconut.operator.methodcaller("start")), threads)))  #87 (line in Coconut source)
-    ((consume)((map)(((lambda _coconut_obj: _coconut_obj.join()) if TYPE_CHECKING else _coconut.operator.methodcaller("join")), threads)))  #92 (line in Coconut source)
+    threads = [  #83 (line in Coconut source)
+        threading.Thread(target=lambda: [unIO(S.atomically(S.modifyTVar(d, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))) for _ in range(200)])  #84 (line in Coconut source)
+        for _ in range(8)]  #85 (line in Coconut source)
+    (  #87 (line in Coconut source)
+        (consume)(  #90 (line in Coconut source)
+        (map)(((lambda _coconut_obj: _coconut_obj.start()) if TYPE_CHECKING else _coconut.operator.methodcaller("start")), threads)))  #89 (line in Coconut source)
+    (  #92 (line in Coconut source)
+        (consume)(  #95 (line in Coconut source)
+        (map)(((lambda _coconut_obj: _coconut_obj.join()) if TYPE_CHECKING else _coconut.operator.methodcaller("join")), threads)))  #94 (line in Coconut source)
     assert unIO(S.readTVarIO(d)) == 20000 + 8 * 200  #97 (line in Coconut source)
 
 
@@ -350,13 +356,15 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_reverse)  #203 (line in Co
 def test_quickcheck_passes() -> None:  #207 (line in Coconut source)
     result = check(prop_reverse)  #208 (line in Coconut source)
     assert Q.isSuccess(result) and result.numTests == 100  #209 (line in Coconut source)
-    def _coconut_lambda_0(d: dict[str, int], t: tuple[int, str], m: Maybe[int], e: Either[str, bool]):  #210 (line in Coconut source)
-        return True  #210 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"dict": lambda: dict, "str": lambda: str, "int": lambda: int, "tuple": lambda: tuple, "Maybe": lambda: Maybe, "Either": lambda: Either, "bool": lambda: bool})  #210 (line in Coconut source)
+    def _coconut_lambda_0(d: dict[str, int], t: tuple[int, str], m: Maybe[int], e: Either[str, bool]):  #211 (line in Coconut source)
+        return True  #211 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #210 (line in Coconut source)
+        {"dict": lambda: dict, "str": lambda: str, "int": lambda: int, "tuple": lambda: tuple, "Maybe": lambda: Maybe, "Either": lambda: Either, "bool": lambda: bool})  #211 (line in Coconut source)
 
 
 
-    assert Q.isSuccess(check((_coconut_lambda_0)))  #210 (line in Coconut source)
+    assert Q.isSuccess(  #210 (line in Coconut source)
+        check((_coconut_lambda_0)))  #211 (line in Coconut source)
     @_coconut_tco  #213 (line in Coconut source)
     def _coconut_lambda_1(x: int):  #213 (line in Coconut source)
         return _coconut_tail_call_of((_coconut_op_U3d_U3d_U3e))((x > 0), (x * 2 > x))  #213 (line in Coconut source)
@@ -366,13 +374,18 @@ def test_quickcheck_passes() -> None:  #207 (line in Coconut source)
 
     assert Q.isSuccess(check((_coconut_lambda_1)))  #213 (line in Coconut source)
     assert Q.isSuccess(check(Q.forAll(Q.choose((1, 6)), lambda x: 1 <= x <= 6)))  #214 (line in Coconut source)
-    def _coconut_lambda_2(p: Q.Positive[int], n: Q.NonNegative[int], ne: Q.NonEmptyList[int]):  #215 (line in Coconut source)
-        return p.getPositive > 0 and n.getNonNegative >= 0 and len(ne.getNonEmpty) > 0  #215 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"Q": lambda: Q, "int": lambda: int})  #215 (line in Coconut source)
+    def _coconut_lambda_2(p: Q.Positive[int], n: Q.NonNegative[int], ne: Q.NonEmptyList[int]):  #218 (line in Coconut source)
+        return p.getPositive > 0 and n.getNonNegative >= 0 and len(  #218 (line in Coconut source)
+                        ne.getNonEmpty  #219 (line in Coconut source)
+                    ) > 0  #220 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, {"Q": lambda: Q,  #215 (line in Coconut source)
+                "int": lambda: int})  #218 (line in Coconut source)
 
 
 
-    assert Q.isSuccess(check((_coconut_lambda_2)))  #215 (line in Coconut source)
+    assert Q.isSuccess(  #215 (line in Coconut source)
+        check(  #216 (line in Coconut source)
+            (_coconut_lambda_2)))  #217 (line in Coconut source)
     assert Q.isSuccess(check(Q.disjoin([False, True])))  #224 (line in Coconut source)
     assert Q.assertProperty(prop_reverse) == ()  #225 (line in Coconut source)
     assert check(Q.withMaxSuccess(7, True)).numTests == 7  #226 (line in Coconut source)

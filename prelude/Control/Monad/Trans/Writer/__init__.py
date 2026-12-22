@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1f4a98e6
+# __coconut_hash__ = 0x75955900
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/Writer/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ accumulated Monoid output to an inner monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -635,4 +635,22 @@ liftCallCC = _coconut_partial(_lift_callCC, WriterT)  #180 (line in Coconut sour
 liftCatch = _coconut_partial(_lift_catch, WriterT)  #183 (line in Coconut source)
 
 
-__all__ = ["WriterT", "asWriterT", "runWriterT", "execWriterT", "writer", "tell", "listen", "censor", "mapWriterT", "listens", "pass_", "writerT", "Writer", "runWriter", "execWriter", "mapWriter", "liftCallCC", "liftCatch"]  #186 (line in Coconut source)
+__all__ = [  #186 (line in Coconut source)
+    "WriterT",  #187 (line in Coconut source)
+    "asWriterT",  #188 (line in Coconut source)
+    "runWriterT",  #189 (line in Coconut source)
+    "execWriterT",  #190 (line in Coconut source)
+    "writer",  #191 (line in Coconut source)
+    "tell",  #192 (line in Coconut source)
+    "listen",  #193 (line in Coconut source)
+    "censor",  #194 (line in Coconut source)
+    "mapWriterT",  #195 (line in Coconut source)
+    "listens",  #196 (line in Coconut source)
+    "pass_",  #197 (line in Coconut source)
+    "writerT",  #198 (line in Coconut source)
+    "Writer",  #199 (line in Coconut source)
+    "runWriter",  #200 (line in Coconut source)
+    "execWriter",  #201 (line in Coconut source)
+    "mapWriter",  #202 (line in Coconut source)
+    "liftCallCC",  #203 (line in Coconut source)
+    "liftCatch"]  #204 (line in Coconut source)

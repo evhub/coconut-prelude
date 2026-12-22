@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc130623e
+# __coconut_hash__ = 0xfb4fd574
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Identity.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ action's type without changing its meaning).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -173,7 +173,8 @@ class IdentityT(_coconut_data_fields_IdentityT[_coconut_typevar_M_0, _coconut_ty
 
 
     def __alt__(self, other: IdentityT[_coconut_typevar_M_0, _coconut_typevar_B_3]) -> IdentityT[_coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #33 (line in Coconut source)
-        return IdentityT(alt(self.runIdentityT, other.runIdentityT))  #33 (line in Coconut source)
+        return IdentityT(  #33 (line in Coconut source)
+            alt(self.runIdentityT, other.runIdentityT))  #34 (line in Coconut source)
 
 
     @staticmethod  #37 (line in Coconut source)
@@ -233,4 +234,9 @@ liftCallCC = _coconut_partial(_lift_callCC, IdentityT)  #68 (line in Coconut sou
 liftCatch = _coconut_partial(_lift_catch, IdentityT)  #71 (line in Coconut source)
 
 
-__all__ = ["IdentityT", "runIdentityT", "mapIdentityT", "liftCallCC", "liftCatch"]  #74 (line in Coconut source)
+__all__ = [  #74 (line in Coconut source)
+    "IdentityT",  #75 (line in Coconut source)
+    "runIdentityT",  #76 (line in Coconut source)
+    "mapIdentityT",  #77 (line in Coconut source)
+    "liftCallCC",  #78 (line in Coconut source)
+    "liftCatch"]  #79 (line in Coconut source)

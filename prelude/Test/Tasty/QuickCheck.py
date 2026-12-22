@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd991499a
+# __coconut_hash__ = 0xae2f3cda
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Test/Tasty/QuickCheck.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ The rest of Test.QuickCheck is exported from here too.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -589,7 +589,12 @@ def optionSetToArgs(options: OptionSet) -> Args:  #180 (line in Coconut source)
     """
     optionSetToArgs :: OptionSet -> IO (Int, QC.Args)
     """  #183 (line in Coconut source)
-    return _coconut_tail_call_of(_with_replay)(lookupOption(QuickCheckReplay, options), _QC.stdArgs._replace(chatty=False, maxSuccess=lookupOption(QuickCheckTests, options).getTests, maxSize=lookupOption(QuickCheckMaxSize, options).getMaxSize, maxDiscardRatio=lookupOption(QuickCheckMaxRatio, options).getMaxRatio, maxShrinks=lookupOption(QuickCheckMaxShrinks, options).getMaxShrinks))  #184 (line in Coconut source)
+    return _coconut_tail_call_of(_with_replay)(lookupOption(QuickCheckReplay, options), _QC.stdArgs._replace(  #184 (line in Coconut source)
+        chatty=False,  #185 (line in Coconut source)
+        maxSuccess=lookupOption(QuickCheckTests, options).getTests,  #186 (line in Coconut source)
+        maxSize=lookupOption(QuickCheckMaxSize, options).getMaxSize,  #187 (line in Coconut source)
+        maxDiscardRatio=lookupOption(QuickCheckMaxRatio, options).getMaxRatio,  #188 (line in Coconut source)
+        maxShrinks=lookupOption(QuickCheckMaxShrinks, options).getMaxShrinks))  #189 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(optionSetToArgs)  #180 (line in Coconut source)
@@ -750,7 +755,8 @@ else:  #200 (line in Coconut source)
             if _coconut_match_check_1:  #204 (line in Coconut source)
                 result = _coconut_match_set_name_result  #204 (line in Coconut source)
 
-                return _coconut_tail_call_of(testFailed)('{_coconut_format_0}\nUse --quickcheck-replay="({_coconut_format_1},{_coconut_format_2})" to reproduce.'.format(_coconut_format_0=(result.output), _coconut_format_1=(result.usedSeed), _coconut_format_2=(result.usedSize)))  #204 (line in Coconut source)
+                return _coconut_tail_call_of(testFailed)(  #204 (line in Coconut source)
+                    '{_coconut_format_0}\nUse --quickcheck-replay="({_coconut_format_1},{_coconut_format_2})" to reproduce.'.format(_coconut_format_0=(result.output), _coconut_format_1=(result.usedSeed), _coconut_format_2=(result.usedSize)))  #205 (line in Coconut source)
 
         if not _coconut_match_check_1:  #207 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #207 (line in Coconut source)
@@ -800,14 +806,23 @@ class QC(_coconut.typing.NamedTuple("QC", [("prop", 'T.Any')]), IsTest):  #210 (
         __replace__ = _coconut.data_copy_replace  #210 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (prop,) = _coconut.data_field_getters(1)  #210 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #210 (line in Coconut source)
-    __testOptions__ = [Option(QuickCheckTests), Option(QuickCheckReplay), Option(QuickCheckShowReplay), Option(QuickCheckMaxSize), Option(QuickCheckMaxRatio), Option(QuickCheckVerbose), Option(QuickCheckMaxShrinks)]  #214 (line in Coconut source)
+    __testOptions__ = [  #214 (line in Coconut source)
+        Option(QuickCheckTests),  #215 (line in Coconut source)
+        Option(QuickCheckReplay),  #216 (line in Coconut source)
+        Option(QuickCheckShowReplay),  #217 (line in Coconut source)
+        Option(QuickCheckMaxSize),  #218 (line in Coconut source)
+        Option(QuickCheckMaxRatio),  #219 (line in Coconut source)
+        Option(QuickCheckVerbose),  #220 (line in Coconut source)
+        Option(QuickCheckMaxShrinks)]  #221 (line in Coconut source)
 
     @_coconut_tco  #224 (line in Coconut source)
     def __run__(self, options: OptionSet, report: _coconut.typing.Callable[[Progress], IO[T.Any]]) -> IO[TestResult]:  #224 (line in Coconut source)
         _coconut_where_prop_0 = _QC.verbose(self.prop) if lookupOption(QuickCheckVerbose, options).isVerbose else self.prop  #228 (line in Coconut source)
 
 
-        return _coconut_tail_call_of((fmap))(_coconut_partial(_outcome, lookupOption(QuickCheckShowReplay, options).isShowing), _QC.quickCheckWithResult(optionSetToArgs(options), _coconut_where_prop_0))  #225 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(  #225 (line in Coconut source)
+            _coconut_partial(_outcome, lookupOption(QuickCheckShowReplay, options).isShowing),  #226 (line in Coconut source)
+            _QC.quickCheckWithResult(optionSetToArgs(options), _coconut_where_prop_0))  #225 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('prop',))  #224 (line in Coconut source)
@@ -835,5 +850,19 @@ def testProperties(name: TestName, props: _coconut.typing.Iterable[(_coconut.typ
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(testProperties)  #238 (line in Coconut source)
 
 
-__all__ = ["testProperty", "testProperties", "QuickCheckTests", "QuickCheckReplay", "QuickCheckReplayNone", "QuickCheckReplayLegacy", "ReplayCase", "QuickCheckShowReplay", "QuickCheckMaxSize", "QuickCheckMaxRatio", "QuickCheckVerbose", "QuickCheckMaxShrinks", "QC", "optionSetToArgs"]  #246 (line in Coconut source)
+__all__ = [  #246 (line in Coconut source)
+    "testProperty",  #247 (line in Coconut source)
+    "testProperties",  #248 (line in Coconut source)
+    "QuickCheckTests",  #249 (line in Coconut source)
+    "QuickCheckReplay",  #250 (line in Coconut source)
+    "QuickCheckReplayNone",  #251 (line in Coconut source)
+    "QuickCheckReplayLegacy",  #252 (line in Coconut source)
+    "ReplayCase",  #253 (line in Coconut source)
+    "QuickCheckShowReplay",  #254 (line in Coconut source)
+    "QuickCheckMaxSize",  #255 (line in Coconut source)
+    "QuickCheckMaxRatio",  #256 (line in Coconut source)
+    "QuickCheckVerbose",  #257 (line in Coconut source)
+    "QuickCheckMaxShrinks",  #258 (line in Coconut source)
+    "QC",  #259 (line in Coconut source)
+    "optionSetToArgs"]  #260 (line in Coconut source)
 __all__.extend(_QC.__all__)  # NOQA (re-exported; pyright reads this form)  #262 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2bca9ae9
+# __coconut_hash__ = 0xcdb5bcbb
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Fixed.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ does. Define another precision with a subclass of Fixed:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -262,7 +262,10 @@ class Fixed(_Fraction):  #61 (line in Coconut source)
     @_coconut_tco  #92 (line in Coconut source)
     def _with(self, op: _coconut.typing.Callable[[_Fraction, _Fraction], T.Any], other: T.Any, swapped: bool=False) -> T.Any:  #92 (line in Coconut source)
         """op(self, other), at self's precision; as in Haskell, two different precisions don't mix."""  #93 (line in Coconut source)
-        if (not (isinstance)(other, (int, float, _Fraction)) or (isinstance)(other, Fixed) and type(other) is not type(self)):  #94 (line in Coconut source)
+        if (  #94 (line in Coconut source)
+            not (isinstance)(other, (int, float, _Fraction)) or  #95 (line in Coconut source)
+            (isinstance)(other, Fixed)  #96 (line in Coconut source)
+            and type(other) is not type(self)):  #97 (line in Coconut source)
             return NotImplemented  #99 (line in Coconut source)
         x, y = _Fraction(self), _exactly(other)  #100 (line in Coconut source)
         return _coconut_tail_call_of(type(self)._floored)(op(y, x) if swapped else op(x, y))  #101 (line in Coconut source)
@@ -416,7 +419,8 @@ def resolution(tp: T.Any) -> int:  #185 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolution)  #185 (line in Coconut source)
 
 
-resolutions: T.Dict[str, int] = {tp.__name__: tp.__resolution__ for tp in (Uni, Deci, Centi, Milli, Micro, Nano, Pico)}  #194 (line in Coconut source)
+resolutions: T.Dict[str, int] = {  #194 (line in Coconut source)
+    tp.__name__: tp.__resolution__ for tp in (Uni, Deci, Centi, Milli, Micro, Nano, Pico)}  #195 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #194 (line in Coconut source)
 
 
@@ -507,4 +511,18 @@ def showFixed(chop_zeros: bool, x: _coconut.typing.Union[_Decimal, _Fraction, fl
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showFixed)  #207 (line in Coconut source)
 
 
-__all__ = ["div_", "mod_", "divMod_", "Fixed", "Uni", "Deci", "Centi", "Milli", "Micro", "Nano", "Pico", "resolution", "resolutions", "showFixed"]  #227 (line in Coconut source)
+__all__ = [  #227 (line in Coconut source)
+    "div_",  #228 (line in Coconut source)
+    "mod_",  #229 (line in Coconut source)
+    "divMod_",  #230 (line in Coconut source)
+    "Fixed",  #231 (line in Coconut source)
+    "Uni",  #232 (line in Coconut source)
+    "Deci",  #233 (line in Coconut source)
+    "Centi",  #234 (line in Coconut source)
+    "Milli",  #235 (line in Coconut source)
+    "Micro",  #236 (line in Coconut source)
+    "Nano",  #237 (line in Coconut source)
+    "Pico",  #238 (line in Coconut source)
+    "resolution",  #239 (line in Coconut source)
+    "resolutions",  #240 (line in Coconut source)
+    "showFixed"]  #241 (line in Coconut source)

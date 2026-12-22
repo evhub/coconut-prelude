@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9d230cb9
+# __coconut_hash__ = 0xc780cdc2
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/Console/GetOpt.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ usageInfo lays out a help message from the options' descriptions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1565,7 +1565,8 @@ else:  #151 (line in Coconut source)
                 if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_111, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_111, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_111, _coconut.str_like_types)):  #153 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proceed:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #153 (line in Coconut source)
 
-                return _coconut_tail_call_of(_get_opt)(ordering, descrs, rest, (os + (value,), xs, us, es))  #153 (line in Coconut source)
+                return _coconut_tail_call_of(_get_opt)(  #153 (line in Coconut source)
+                    ordering, descrs, rest, (os + (value,), xs, us, es))  #154 (line in Coconut source)
 
         if not _coconut_match_check_4:  #156 (line in Coconut source)
             if TYPE_CHECKING:  #156 (line in Coconut source)
@@ -1614,7 +1615,8 @@ else:  #151 (line in Coconut source)
                 if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_114, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_114, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_114, _coconut.str_like_types)):  #156 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proceed:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #156 (line in Coconut source)
 
-                return _coconut_tail_call_of(_get_opt)(ordering, descrs, rest, (os, xs, us + (text,), es))  #156 (line in Coconut source)
+                return _coconut_tail_call_of(_get_opt)(  #156 (line in Coconut source)
+                    ordering, descrs, rest, (os, xs, us + (text,), es))  #157 (line in Coconut source)
 
         if not _coconut_match_check_4:  #159 (line in Coconut source)
             if TYPE_CHECKING:  #159 (line in Coconut source)
@@ -1663,7 +1665,8 @@ else:  #151 (line in Coconut source)
                 if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_117, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_117, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_117, _coconut.str_like_types)):  #159 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proceed:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #159 (line in Coconut source)
 
-                return _coconut_tail_call_of(_get_opt)(ordering, descrs, rest, (os, xs, us, es + (message,)))  #159 (line in Coconut source)
+                return _coconut_tail_call_of(_get_opt)(  #159 (line in Coconut source)
+                    ordering, descrs, rest, (os, xs, us, es + (message,)))  #160 (line in Coconut source)
 
         if not _coconut_match_check_4:  #162 (line in Coconut source)
             if TYPE_CHECKING:  #162 (line in Coconut source)
@@ -1757,7 +1760,8 @@ else:  #151 (line in Coconut source)
                 if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_126, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_126, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_126, _coconut.str_like_types)):  #163 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proceed:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #163 (line in Coconut source)
 
-                return _coconut_tail_call_of(_get_opt)(ordering, descrs, rest, (os, xs + (text,), us, es))  #163 (line in Coconut source)
+                return _coconut_tail_call_of(_get_opt)(  #163 (line in Coconut source)
+                    ordering, descrs, rest, (os, xs + (text,), us, es))  #164 (line in Coconut source)
 
         if not _coconut_match_check_4:  #166 (line in Coconut source)
             if TYPE_CHECKING:  #166 (line in Coconut source)
@@ -1812,7 +1816,8 @@ else:  #151 (line in Coconut source)
                 if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_131, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_131, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_131, _coconut.str_like_types)):  #166 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proceed:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #166 (line in Coconut source)
 
-                return _coconut_tail_call_of(_get_opt)(ordering, descrs, rest, (os + (func(text),), xs, us, es))  #166 (line in Coconut source)
+                return _coconut_tail_call_of(_get_opt)(  #166 (line in Coconut source)
+                    ordering, descrs, rest, (os + (func(text),), xs, us, es))  #167 (line in Coconut source)
 
         if not _coconut_match_check_4:  #169 (line in Coconut source)
             if TYPE_CHECKING:  #169 (line in Coconut source)
@@ -2151,4 +2156,17 @@ def usageInfo(header: str, descrs: _coconut.typing.Iterable[Option]) -> str:  #2
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(usageInfo)  #217 (line in Coconut source)
 
 
-__all__ = ["ArgOrder", "RequireOrder", "Permute", "ReturnInOrder", "ArgDescr", "NoArg", "ReqArg", "OptArg", "Option", "OptDescr", "getOpt", "getOpt_", "usageInfo"]  #229 (line in Coconut source)
+__all__ = [  #229 (line in Coconut source)
+    "ArgOrder",  #230 (line in Coconut source)
+    "RequireOrder",  #231 (line in Coconut source)
+    "Permute",  #232 (line in Coconut source)
+    "ReturnInOrder",  #233 (line in Coconut source)
+    "ArgDescr",  #234 (line in Coconut source)
+    "NoArg",  #235 (line in Coconut source)
+    "ReqArg",  #236 (line in Coconut source)
+    "OptArg",  #237 (line in Coconut source)
+    "Option",  #238 (line in Coconut source)
+    "OptDescr",  #239 (line in Coconut source)
+    "getOpt",  #240 (line in Coconut source)
+    "getOpt_",  #241 (line in Coconut source)
+    "usageInfo"]  #242 (line in Coconut source)

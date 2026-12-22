@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x996c0d67
+# __coconut_hash__ = 0x5bc6834a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Attoparsec/Text/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -42,7 +42,7 @@ use Text.Megaparsec.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -540,4 +540,74 @@ number: Parser[Number] = scientific.__fmap__(_int_or_float)  #327 (line in Cocon
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #327 (line in Coconut source)
 
 
-__all__ = ["_coconut_op_U3c_U3f_U3e", "IResult", "Fail", "Partial", "Done", "compareResults", "eitherResult", "match_", "maybeResult", "parse", "parseOnly", "parseTest", "parseWith", "string", "take", "Parser", "atEnd", "endOfInput", "feed", "try_", "choice", "option", "many_", "many1", "many1_", "count", "manyTill", "manyTill_", "sepBy", "sepBy_", "sepBy1", "sepBy1_", "skipMany", "skipMany1", "eitherP", "Result", "satisfy", "satisfyWith", "skip", "char", "notChar", "anyChar", "digit", "letter", "space", "peekChar", "peekChar_", "inClass", "notInClass", "stringCI", "asciiCI", "takeWhile", "takeWhile1", "takeTill", "skipWhile", "skipSpace", "scan", "runScanner", "takeText", "takeLazyText", "isEndOfLine", "isHorizontalSpace", "endOfLine", "decimal", "hexadecimal", "signed", "scientific", "double", "rational", "Number", "number", "_coconut_op_U2e_U2a_U3e", "_coconut_op_U3c_U2a_U2e"]  #330 (line in Coconut source)
+__all__ = ["_coconut_op_U3c_U3f_U3e",  #330 (line in Coconut source)
+    "IResult",  #332 (line in Coconut source)
+    "Fail",  #333 (line in Coconut source)
+    "Partial",  #334 (line in Coconut source)
+    "Done",  #335 (line in Coconut source)
+    "compareResults",  #336 (line in Coconut source)
+    "eitherResult",  #337 (line in Coconut source)
+    "match_",  #338 (line in Coconut source)
+    "maybeResult",  #339 (line in Coconut source)
+    "parse",  #340 (line in Coconut source)
+    "parseOnly",  #341 (line in Coconut source)
+    "parseTest",  #342 (line in Coconut source)
+    "parseWith",  #343 (line in Coconut source)
+    "string",  #344 (line in Coconut source)
+    "take",  #345 (line in Coconut source)
+    "Parser",  #346 (line in Coconut source)
+    "atEnd",  #347 (line in Coconut source)
+    "endOfInput",  #348 (line in Coconut source)
+    "feed",  #349 (line in Coconut source)
+    "try_",  #350 (line in Coconut source)
+    "choice",  #351 (line in Coconut source)
+    "option",  #352 (line in Coconut source)
+    "many_",  #353 (line in Coconut source)
+    "many1",  #354 (line in Coconut source)
+    "many1_",  #355 (line in Coconut source)
+    "count",  #356 (line in Coconut source)
+    "manyTill",  #357 (line in Coconut source)
+    "manyTill_",  #358 (line in Coconut source)
+    "sepBy",  #359 (line in Coconut source)
+    "sepBy_",  #360 (line in Coconut source)
+    "sepBy1",  #361 (line in Coconut source)
+    "sepBy1_",  #362 (line in Coconut source)
+    "skipMany",  #363 (line in Coconut source)
+    "skipMany1",  #364 (line in Coconut source)
+    "eitherP",  #365 (line in Coconut source)
+    "Result",  #366 (line in Coconut source)
+    "satisfy",  #367 (line in Coconut source)
+    "satisfyWith",  #368 (line in Coconut source)
+    "skip",  #369 (line in Coconut source)
+    "char",  #370 (line in Coconut source)
+    "notChar",  #371 (line in Coconut source)
+    "anyChar",  #372 (line in Coconut source)
+    "digit",  #373 (line in Coconut source)
+    "letter",  #374 (line in Coconut source)
+    "space",  #375 (line in Coconut source)
+    "peekChar",  #376 (line in Coconut source)
+    "peekChar_",  #377 (line in Coconut source)
+    "inClass",  #378 (line in Coconut source)
+    "notInClass",  #379 (line in Coconut source)
+    "stringCI",  #380 (line in Coconut source)
+    "asciiCI",  #381 (line in Coconut source)
+    "takeWhile",  #382 (line in Coconut source)
+    "takeWhile1",  #383 (line in Coconut source)
+    "takeTill",  #384 (line in Coconut source)
+    "skipWhile",  #385 (line in Coconut source)
+    "skipSpace",  #386 (line in Coconut source)
+    "scan",  #387 (line in Coconut source)
+    "runScanner",  #388 (line in Coconut source)
+    "takeText",  #389 (line in Coconut source)
+    "takeLazyText",  #390 (line in Coconut source)
+    "isEndOfLine",  #391 (line in Coconut source)
+    "isHorizontalSpace",  #392 (line in Coconut source)
+    "endOfLine",  #393 (line in Coconut source)
+    "decimal",  #394 (line in Coconut source)
+    "hexadecimal",  #395 (line in Coconut source)
+    "signed",  #396 (line in Coconut source)
+    "scientific",  #397 (line in Coconut source)
+    "double",  #398 (line in Coconut source)
+    "rational",  #399 (line in Coconut source)
+    "Number",  #400 (line in Coconut source)
+    "number", "_coconut_op_U2e_U2a_U3e", "_coconut_op_U3c_U2a_U2e"]  #401 (line in Coconut source)

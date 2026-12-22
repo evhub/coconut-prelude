@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xab9c0748
+# __coconut_hash__ = 0xc15bc7e4
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Lucid/Base.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ Join HTML with (<>) or foldMap, or in a do block.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -455,7 +455,8 @@ class HtmlT(_coconut_data_fields_HtmlT[_coconut_typevar_M_0, _coconut_typevar_A_
 
 
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], HtmlT[_coconut_typevar_M_0, _coconut_typevar_B_2]]) -> HtmlT[_coconut_typevar_M_0, _coconut_typevar_B_2]:  #94 (line in Coconut source)
-        return HtmlT(self.writer.__bind__(lambda x: asHtmlT(func(x)).writer))  #94 (line in Coconut source)
+        return HtmlT(  #94 (line in Coconut source)
+            self.writer.__bind__(lambda x: asHtmlT(func(x)).writer))  #95 (line in Coconut source)
 
 
     @_coconut_tco  #98 (line in Coconut source)
@@ -1755,4 +1756,31 @@ def commuteHtmlT(m: HtmlT[T.Any, T.Any]) -> T.Any:  #391 (line in Coconut source
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(commuteHtmlT)  #391 (line in Coconut source)
 
 
-__all__ = ["Html", "Attribute", "HtmlT", "asHtmlT", "runHtmlT", "ToHtml", "toHtml", "toHtmlRaw", "makeAttribute", "makeElement", "makeElementNoEnd", "makeXmlElementNoEnd", "with_", "term", "termWith", "termRaw", "termRawWith", "voidElement", "execHtmlT", "evalHtmlT", "renderText", "renderBS", "renderTextT", "renderBST", "renderToFile", "relaxHtmlT", "commuteHtmlT"]  #399 (line in Coconut source)
+__all__ = [  #399 (line in Coconut source)
+    "Html",  #400 (line in Coconut source)
+    "Attribute",  #401 (line in Coconut source)
+    "HtmlT",  #402 (line in Coconut source)
+    "asHtmlT",  #403 (line in Coconut source)
+    "runHtmlT",  #404 (line in Coconut source)
+    "ToHtml",  #405 (line in Coconut source)
+    "toHtml",  #406 (line in Coconut source)
+    "toHtmlRaw",  #407 (line in Coconut source)
+    "makeAttribute",  #408 (line in Coconut source)
+    "makeElement",  #409 (line in Coconut source)
+    "makeElementNoEnd",  #410 (line in Coconut source)
+    "makeXmlElementNoEnd",  #411 (line in Coconut source)
+    "with_",  #412 (line in Coconut source)
+    "term",  #413 (line in Coconut source)
+    "termWith",  #414 (line in Coconut source)
+    "termRaw",  #415 (line in Coconut source)
+    "termRawWith",  #416 (line in Coconut source)
+    "voidElement",  #417 (line in Coconut source)
+    "execHtmlT",  #418 (line in Coconut source)
+    "evalHtmlT",  #419 (line in Coconut source)
+    "renderText",  #420 (line in Coconut source)
+    "renderBS",  #421 (line in Coconut source)
+    "renderTextT",  #422 (line in Coconut source)
+    "renderBST",  #423 (line in Coconut source)
+    "renderToFile",  #424 (line in Coconut source)
+    "relaxHtmlT",  #425 (line in Coconut source)
+    "commuteHtmlT"]  #426 (line in Coconut source)

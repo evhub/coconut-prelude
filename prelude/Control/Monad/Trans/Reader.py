@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2c7b2282
+# __coconut_hash__ = 0x33633594
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Reader.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ read-only environment to an inner monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -175,7 +175,8 @@ class ReaderT(_coconut_data_fields_ReaderT[_coconut_typevar_R_0, _coconut_typeva
 
 
     def __alt__(self, other: ReaderT[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut_typevar_B_3]) -> ReaderT[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #36 (line in Coconut source)
-        return ReaderT(lambda r: alt(runReaderT(self, r), runReaderT(other, r)))  #36 (line in Coconut source)
+        return ReaderT(  #36 (line in Coconut source)
+            lambda r: alt(runReaderT(self, r), runReaderT(other, r)))  #37 (line in Coconut source)
 
 
     @staticmethod  #40 (line in Coconut source)
@@ -402,4 +403,19 @@ liftCallCC = _coconut_partial(_lift_callCC, ReaderT)  #151 (line in Coconut sour
 liftCatch = _coconut_partial(_lift_catch, ReaderT)  #154 (line in Coconut source)
 
 
-__all__ = ["ReaderT", "asReaderT", "runReaderT", "reader", "ask", "asks", "local", "withReaderT", "mapReaderT", "Reader", "runReader", "mapReader", "withReader", "liftCallCC", "liftCatch"]  #157 (line in Coconut source)
+__all__ = [  #157 (line in Coconut source)
+    "ReaderT",  #158 (line in Coconut source)
+    "asReaderT",  #159 (line in Coconut source)
+    "runReaderT",  #160 (line in Coconut source)
+    "reader",  #161 (line in Coconut source)
+    "ask",  #162 (line in Coconut source)
+    "asks",  #163 (line in Coconut source)
+    "local",  #164 (line in Coconut source)
+    "withReaderT",  #165 (line in Coconut source)
+    "mapReaderT",  #166 (line in Coconut source)
+    "Reader",  #167 (line in Coconut source)
+    "runReader",  #168 (line in Coconut source)
+    "mapReader",  #169 (line in Coconut source)
+    "withReader",  #170 (line in Coconut source)
+    "liftCallCC",  #171 (line in Coconut source)
+    "liftCatch"]  #172 (line in Coconut source)

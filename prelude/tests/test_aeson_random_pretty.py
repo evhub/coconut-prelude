@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbeb7b72e
+# __coconut_hash__ = 0x97b56b26
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_aeson_random_pretty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -301,7 +301,10 @@ class Point(_coconut.typing.NamedTuple("Point", [("x", 'int'), ("y", 'int')])): 
     @staticmethod  #47 (line in Coconut source)
     @_coconut_tco  #48 (line in Coconut source)
     def __parseJSON__(v: A.Value) -> Either:  #48 (line in Coconut source)
-        return _coconut_tail_call_of(A.withArray)("Point", lambda xs: Right(Point(*(A.parseJSON(int, x).x for x in xs))) if len(xs) == 2 else Left("expected 2 numbers"), v)  #49 (line in Coconut source)
+        return _coconut_tail_call_of(A.withArray)(  #49 (line in Coconut source)
+            "Point",  #50 (line in Coconut source)
+            lambda xs: Right(Point(*(A.parseJSON(int, x).x for x in xs))) if len(xs) == 2 else Left("expected 2 numbers"),  #51 (line in Coconut source)
+            v)  #52 (line in Coconut source)
 
 
 
@@ -328,9 +331,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_aeson_encode)  #56 (line i
 def test_aeson_decode() -> None:  #71 (line in Coconut source)
     assert A.decode(Person, b'{"name":"Ada","age":36}') == Just(Person("Ada", 36, nothing))  #72 (line in Coconut source)
     assert A.decode(Person, b'{"name":"Ada","age":36,"email":"e"}') == Just(Person("Ada", 36, Just("e")))  #73 (line in Coconut source)
-    assert A.decode(T.List[Shape], b'[{"tag":"Circle","r":1},{"tag":"Rect","w":2,"h":3}]') == Just([Circle(1.0), Rect(2.0, 3.0)])  #74 (line in Coconut source)
+    assert A.decode(T.List[Shape], b'[{"tag":"Circle","r":1},{"tag":"Rect","w":2,"h":3}]') == Just(  #74 (line in Coconut source)
+        [Circle(1.0), Rect(2.0, 3.0)])  #75 (line in Coconut source)
     assert A.decode(T.List[Color], b'["Green","Red"]') == Just([Green(), Red()])  #77 (line in Coconut source)
-    assert A.decode(T.Dict[str, Either[int, str]], b'{"x":{"Left":1},"y":{"Right":"s"}}') == Just({"x": Left(1), "y": Right("s")})  #78 (line in Coconut source)
+    assert A.decode(T.Dict[str, Either[int, str]], b'{"x":{"Left":1},"y":{"Right":"s"}}') == Just(  #78 (line in Coconut source)
+        {"x": Left(1), "y": Right("s")})  #79 (line in Coconut source)
     assert A.decode(T.Dict[int, T.Tuple[int, str]], b'{"1":[2,"a"]}') == Just({1: (2, "a")})  #81 (line in Coconut source)
     assert A.decode(T.Any, b'{"a":[1,2,null]}') == Just({"a": [1, 2, None]})  #82 (line in Coconut source)
     assert A.decode(T.FrozenSet[int], b"[1,2,1]") == Just(frozenset({1, 2}))  #83 (line in Coconut source)
@@ -355,11 +360,15 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_aeson_decode)  #71 (line i
 
 def test_aeson_errors() -> None:  #100 (line in Coconut source)
     assert A.eitherDecode(Person, b'{"name":"Ada"}') == Left('Error in $: parsing Person failed, key "age" not found')  #101 (line in Coconut source)
-    assert A.eitherDecode(T.List[Person], b'[{"name":"Ada","age":"x"}]') == Left("Error in $[0].age: parsing Int failed, expected Number, but encountered String")  #102 (line in Coconut source)
+    assert A.eitherDecode(T.List[Person], b'[{"name":"Ada","age":"x"}]') == Left(  #102 (line in Coconut source)
+        "Error in $[0].age: parsing Int failed, expected Number, but encountered String")  #103 (line in Coconut source)
     assert A.eitherDecode(int, b"1.5") == Left("Error in $: parsing Int failed, unexpected floating number 1.5")  #105 (line in Coconut source)
-    assert A.eitherDecode(T.Tuple[int, int], b"[1]") == Left("Error in $: parsing 2-tuple failed, expected an array of length 2, but encountered an array of length 1")  #106 (line in Coconut source)
-    assert A.eitherDecode(Color, b'"Blue"') == Left("Error in $: parsing Color failed, expected one of the tags ['Green', 'Red']")  #109 (line in Coconut source)
-    assert A.eitherDecode(Point, b"{}") == Left("Error in $: parsing Point failed, expected Array, but encountered Object")  #112 (line in Coconut source)
+    assert A.eitherDecode(T.Tuple[int, int], b"[1]") == Left(  #106 (line in Coconut source)
+        "Error in $: parsing 2-tuple failed, expected an array of length 2, but encountered an array of length 1")  #107 (line in Coconut source)
+    assert A.eitherDecode(Color, b'"Blue"') == Left(  #109 (line in Coconut source)
+        "Error in $: parsing Color failed, expected one of the tags ['Green', 'Red']")  #110 (line in Coconut source)
+    assert A.eitherDecode(Point, b"{}") == Left(  #112 (line in Coconut source)
+        "Error in $: parsing Point failed, expected Array, but encountered Object")  #113 (line in Coconut source)
     assert A.eitherDecode(int, b"").x.startswith("Error in $: ")  #115 (line in Coconut source)
 
 
@@ -370,7 +379,8 @@ def test_aeson_parsers() -> None:  #118 (line in Coconut source)
     v = A.Object(_coconut_frozendict({"a": A.Number(1), "b": A.Null()}))  #119 (line in Coconut source)
     assert A.withObject("P", lambda o: A.field(o, "a", int), v) == Right(1)  #120 (line in Coconut source)
     assert A.withObject("P", lambda o: A.field(o, "c", int), v) == Left('key "c" not found')  #121 (line in Coconut source)
-    assert A.withObject("P", lambda o: A.field(o, "a", str), v) == Left(".a: parsing Text failed, expected String, but encountered Number")  #122 (line in Coconut source)
+    assert A.withObject("P", lambda o: A.field(o, "a", str), v) == Left(  #122 (line in Coconut source)
+        ".a: parsing Text failed, expected String, but encountered Number")  #123 (line in Coconut source)
     assert A.withObject("P", lambda o: A.fieldMaybe(o, "b", int), v) == Right(nothing)  #125 (line in Coconut source)
     assert A.withObject("P", lambda o: (_coconut_op_U2e_U21_U3d)(A.fieldMaybe(o, "b", int), 5), v) == Right(5)  #126 (line in Coconut source)
     assert A.withObject("P", lambda o: (_coconut_op_U2e_U21_U3d)(A.fieldMaybe(o, "a", int), 5), v) == Right(1)  #127 (line in Coconut source)
@@ -444,7 +454,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_random_split_and_io)  #167
 
 @_coconut_tco  #184 (line in Coconut source)
 def render(w: int, doc: T.Any) -> str:  #184 (line in Coconut source)
-    return _coconut_tail_call_of(P.renderString)(P.layoutPretty(P.LayoutOptions(P.AvailablePerLine(w, 1.0)), doc))  #184 (line in Coconut source)
+    return _coconut_tail_call_of(P.renderString)(  #184 (line in Coconut source)
+        P.layoutPretty(P.LayoutOptions(P.AvailablePerLine(w, 1.0)), doc))  #185 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(render)  #184 (line in Coconut source)
@@ -460,11 +471,13 @@ def test_pretty_layouts() -> None:  #189 (line in Coconut source)
     assert render(30, doc) == "frobnicate( an argument\n          , another argument\n          , a third )"  #193 (line in Coconut source)
     assert render(80, P.sep(["a", "b", "c"])) == "a b c"  #194 (line in Coconut source)
     assert render(3, P.sep(["a", "b", "c"])) == "a\nb\nc"  #195 (line in Coconut source)
-    assert render(10, P.fillSep(map(P.pretty, "the quick brown fox jumps over the lazy dog".split()))) == ("the quick\nbrown fox\njumps over\nthe lazy\ndog")  #196 (line in Coconut source)
+    assert render(10, P.fillSep(map(P.pretty, "the quick brown fox jumps over the lazy dog".split()))) == (  #196 (line in Coconut source)
+        "the quick\nbrown fox\njumps over\nthe lazy\ndog")  #197 (line in Coconut source)
     prog = P.vsep([(_coconut_op_U3c_U2b_U3e)("if", P.pretty("x")), P.indent(4, P.vsep(["a", "b"])), "end"])  #199 (line in Coconut source)
     assert str(prog) == "if x\n    a\n    b\nend"  #200 (line in Coconut source)
     assert str(P.hsep(["prefix", P.align(P.vsep(["one", "two"]))])) == "prefix one\n       two"  #201 (line in Coconut source)
-    assert str(P.vsep([(_coconut_op_U3c_U2b_U3e)((_coconut_op_U3c_U2b_U3e)(P.fill(6, P.pretty(n)), "::"), t) for n, t in [("x", "Int"), ("longer", "Bool")]])) == ("x      :: Int\nlonger :: Bool")  #202 (line in Coconut source)
+    assert str(P.vsep([(_coconut_op_U3c_U2b_U3e)((_coconut_op_U3c_U2b_U3e)(P.fill(6, P.pretty(n)), "::"), t) for n, t in [("x", "Int"), ("longer", "Bool")]])) == (  #202 (line in Coconut source)
+        "x      :: Int\nlonger :: Bool")  #203 (line in Coconut source)
     assert render(20, (_coconut_op_U3c_U2b_U3e)((_coconut_op_U3c_U2b_U3e)(P.pretty("a"), P.fillBreak(3, P.pretty("long"))), "x")) == "a long\n    x"  #205 (line in Coconut source)
 # empty lines lose their indentation:
     assert str(P.vsep(["a", P.nest(4, P.vsep(["", "b"]))])) == "a\n\n    b"  #207 (line in Coconut source)
@@ -473,7 +486,9 @@ def test_pretty_layouts() -> None:  #189 (line in Coconut source)
     assert render(5, P.hsep(["aaaa", "bbbb"])) == "aaaa bbbb"  #210 (line in Coconut source)
     assert str(P.pretty("a") + "b" + P.pretty(1)) == "ab1" and str("x" + P.pretty("y")) == "xy"  #211 (line in Coconut source)
 # the ribbon limits the non-indentation characters on a line:
-    assert (P.renderString(P.layoutPretty(P.LayoutOptions(P.AvailablePerLine(80, 0.1)), P.sep(["aaaa", "bbbb"]))) == "aaaa\nbbbb")  #213 (line in Coconut source)
+    assert (  #213 (line in Coconut source)
+        P.renderString(P.layoutPretty(P.LayoutOptions(P.AvailablePerLine(80, 0.1)), P.sep(["aaaa", "bbbb"])))  #214 (line in Coconut source)
+        == "aaaa\nbbbb")  #215 (line in Coconut source)
     assert P.renderString(P.layoutPretty(P.LayoutOptions(P.Unbounded()), P.sep(["a",] * 100))) == " ".join(["a",] * 100)  #217 (line in Coconut source)
     assert P.renderString(P.layoutCompact(P.nest(4, P.sep(["a", "b"])))) == "a\nb"  #218 (line in Coconut source)
 
@@ -501,8 +516,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pretty_values)  #221 (line
 
 def test_pretty_annotations_and_depth() -> None:  #236 (line in Coconut source)
     opts = P.LayoutOptions(P.AvailablePerLine(80, 1.0))  #237 (line in Coconut source)
-    assert P.layoutPretty(opts, (mappend)(P.annotate("bold", "hi"), "!")) == (P.SAnnPush("bold"), P.SText("hi"), P.SAnnPop(), P.SText("!"))  #238 (line in Coconut source)
-    assert P.layoutPretty(opts, P.reAnnotate(str.upper, P.annotate("bold", "hi"))) == (P.SAnnPush("BOLD"), P.SText("hi"), P.SAnnPop())  #241 (line in Coconut source)
+    assert P.layoutPretty(opts, (mappend)(P.annotate("bold", "hi"), "!")) == (  #238 (line in Coconut source)
+        P.SAnnPush("bold"), P.SText("hi"), P.SAnnPop(), P.SText("!"))  #239 (line in Coconut source)
+    assert P.layoutPretty(opts, P.reAnnotate(str.upper, P.annotate("bold", "hi"))) == (  #241 (line in Coconut source)
+        P.SAnnPush("BOLD"), P.SText("hi"), P.SAnnPop())  #242 (line in Coconut source)
     assert P.layoutPretty(opts, P.unAnnotate(P.annotate("bold", "hi"))) == (P.SText("hi"),)  #244 (line in Coconut source)
     assert P.layoutPretty(opts, fmap(str.upper, P.annotate("x", "y"))) == (P.SAnnPush("X"), P.SText("y"), P.SAnnPop())  #245 (line in Coconut source)
 # deep documents don't overflow the stack:
@@ -621,8 +638,10 @@ def test_vector_updates_and_folds() -> None:  #314 (line in Coconut source)
     assert V.mapMaybe(lambda x: Just(x * 2) if x > 1 else nothing, (1, 2, 3)) == (4, 6)  #325 (line in Coconut source)
     assert V.uniq((1, 1, 2, 2, 1)) == (1, 2, 1)  #326 (line in Coconut source)
     assert V.span((_coconut_complex_partial(_coconut.operator.lt, {1: 2}, 2, ())), (1, 2, 1)) == ((1,), (2, 1)) and V.break_((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), (1, 2, 1)) == ((1,), (2, 1))  #327 (line in Coconut source)
-    assert (V.find((_coconut_complex_partial(_coconut.operator.gt, {1: 15}, 2, ())), v) == Just(20) and V.findIndex((_coconut_complex_partial(_coconut.operator.gt, {1: 50}, 2, ())), v) == nothing and V.elemIndices(1, (1, 0, 1)) == (0, 2))  #328 (line in Coconut source)
-    assert V.foldr(lambda x, acc: [x,] + acc, [], (1, 2)) == [1, 2] and V.foldl(lambda acc, x: acc + [x,], [], (1, 2)) == [1, 2]  #331 (line in Coconut source)
+    assert (  #328 (line in Coconut source)
+        V.find((_coconut_complex_partial(_coconut.operator.gt, {1: 15}, 2, ())), v) == Just(20) and V.findIndex((_coconut_complex_partial(_coconut.operator.gt, {1: 50}, 2, ())), v) == nothing and V.elemIndices(1, (1, 0, 1)) == (0, 2))  #329 (line in Coconut source)
+    assert V.foldr(lambda x, acc: [x,] + acc, [], (1, 2)) == [1, 2] and V.foldl(lambda acc, x: acc + [x,], [], (1, 2)) == [  #331 (line in Coconut source)
+        1, 2]  #332 (line in Coconut source)
     assert V.ifoldl(lambda acc, i, x: acc + i * x, 0, v) == 80  #334 (line in Coconut source)
     assert V.ifoldr(lambda i, x, acc: acc + [(i, x),], [], ("a", "b")) == [(1, "b"), (0, "a")]  #335 (line in Coconut source)
     assert V.maxIndex((3, 9, 2)) == 1 and V.minIndex((3, 9, 2)) == 2  #336 (line in Coconut source)
@@ -630,7 +649,9 @@ def test_vector_updates_and_folds() -> None:  #314 (line in Coconut source)
     assert V.scanl((_coconut.operator.add), 0, (1, 2, 3)) == (0, 1, 3, 6) and V.prescanl((_coconut.operator.add), 0, (1, 2, 3)) == (0, 1, 3)  #338 (line in Coconut source)
     assert V.postscanl((_coconut.operator.add), 0, (1, 2, 3)) == (1, 3, 6) and V.scanr((_coconut.operator.add), 0, (1, 2, 3)) == (6, 5, 3, 0)  #339 (line in Coconut source)
     assert V.scanr1((_coconut.operator.add), (1, 2, 3)) == (6, 5, 3) and V.iscanl(lambda i, acc, x: acc + i * x, 0, (5, 5)) == (0, 0, 5)  #340 (line in Coconut source)
-    assert (V.mapM(lambda x: Just(x + 1), (1, 2)) == Just((2, 3)) and V.mapM(lambda x: nothing if x > 1 else Just(x), (1, 2)) == nothing)  #341 (line in Coconut source)
+    assert (  #341 (line in Coconut source)
+        V.mapM(lambda x: Just(x + 1), (1, 2)) == Just((2, 3))  #342 (line in Coconut source)
+        and V.mapM(lambda x: nothing if x > 1 else Just(x), (1, 2)) == nothing)  #343 (line in Coconut source)
     assert V.product((2, 3)) == 6 and V.all((_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ())), (1, 2)) and not V.any((_coconut_complex_partial(_coconut.operator.gt, {1: 5}, 2, ())), (1, 2))  #345 (line in Coconut source)
 
 
@@ -648,7 +669,11 @@ def test_vector_mutable() -> None:  #348 (line in Coconut source)
 
     @_coconut_tco  #356 (line in Coconut source)
     def program() -> T.Any:  #356 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(MV.thaw((5, 6, 7)), (lambda mv: (bind)((seqM)(MV.modify(mv, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), 0), MV.exchange(mv, 2, 0)), (lambda old: (bind)(MV.readMaybe(mv, 5), (lambda missing: (bind)(MV.foldl((_coconut.operator.add), 0, mv), (lambda total: (fmap)(lambda frozen: (old, missing, total, frozen), MV.freeze(mv))))))))))  #357 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(MV.thaw((5, 6, 7)), (lambda mv:  #357 (line in Coconut source)
+            (bind)((seqM)(MV.modify(mv, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), 0), MV.exchange(mv, 2, 0)), (lambda old:  #358 (line in Coconut source)
+            (bind)(MV.readMaybe(mv, 5), (lambda missing:  #359 (line in Coconut source)
+            (bind)(MV.foldl((_coconut.operator.add), 0, mv), (lambda total:  #360 (line in Coconut source)
+            (fmap)(lambda frozen: (old, missing, total, frozen), MV.freeze(mv))))))))))  #361 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, {"T": lambda: T})  #356 (line in Coconut source)
 
@@ -657,13 +682,15 @@ def test_vector_mutable() -> None:  #348 (line in Coconut source)
 
     @_coconut_tco  #365 (line in Coconut source)
     def permutations() -> T.Any:  #365 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(MV.thaw((1, 2, 3)), (lambda mv: reduce(lambda io, _: (bind)(io, (lambda acc: (fmap)(lambda v: acc + [v,], (seqM)(MV.nextPermutation(mv), MV.freeze(mv))))), range(5), pure([]))))  #366 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(MV.thaw((1, 2, 3)), (lambda mv:  #366 (line in Coconut source)
+            reduce(lambda io, _: (bind)(io, (lambda acc: (fmap)(lambda v: acc + [v,], (seqM)(MV.nextPermutation(mv), MV.freeze(mv))))), range(5), pure([]))))  #367 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(permutations, None, {"T": lambda: T})  #365 (line in Coconut source)
 
 
     assert runST(permutations()) == [(1, 3, 2), (2, 1, 3), (2, 3, 1), (3, 1, 2), (3, 2, 1)]  #369 (line in Coconut source)
-    target_source = runST((bind)(MV.replicate(2, 0), (lambda t: (bind)(MV.generate(2, (_coconut_complex_partial(_coconut.operator.add, {1: 5}, 2, ()))), (lambda s: (seqM)(MV.copy(t, s), MV.freeze(t)))))))  #370 (line in Coconut source)
+    target_source = runST(  #370 (line in Coconut source)
+        (bind)(MV.replicate(2, 0), (lambda t: (bind)(MV.generate(2, (_coconut_complex_partial(_coconut.operator.add, {1: 5}, 2, ()))), (lambda s: (seqM)(MV.copy(t, s), MV.freeze(t)))))))  #371 (line in Coconut source)
     assert target_source == (5, 6)  #373 (line in Coconut source)
     assert V.toList(V.force(V.convert(range(2)))) == [0, 1]  #374 (line in Coconut source)
 

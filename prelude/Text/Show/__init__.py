@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc2ce1158
+# __coconut_hash__ = 0xd11a8949
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/Show/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Text.Show: converting values to Strings.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -93,4 +93,15 @@ from prelude.base.show import showParen  # NOQA (re-exported)  #5 (line in Cocon
 from prelude.base.show import showSpace  # NOQA (re-exported)  #5 (line in Coconut source)
 
 
-__all__ = ["Show", "ShowS", "showsPrec", "show", "shows", "showList", "showListWith", "showString", "showChar", "showParen", "showSpace"]  #20 (line in Coconut source)
+__all__ = [  #20 (line in Coconut source)
+    "Show",  #21 (line in Coconut source)
+    "ShowS",  #22 (line in Coconut source)
+    "showsPrec",  #23 (line in Coconut source)
+    "show",  #24 (line in Coconut source)
+    "shows",  #25 (line in Coconut source)
+    "showList",  #26 (line in Coconut source)
+    "showListWith",  #27 (line in Coconut source)
+    "showString",  #28 (line in Coconut source)
+    "showChar",  #29 (line in Coconut source)
+    "showParen",  #30 (line in Coconut source)
+    "showSpace"]  #31 (line in Coconut source)

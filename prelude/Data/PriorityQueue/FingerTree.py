@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf69de7ca
+# __coconut_hash__ = 0xf327e155
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/PriorityQueue/FingerTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ insert, add, and minView take logarithmic time at most, as does union.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -395,7 +395,8 @@ class PQueue(_coconut_data_fields_PQueue[_coconut_typevar_K_0, _coconut_typevar_
 
     @_coconut_tco  #69 (line in Coconut source)
     def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #69 (line in Coconut source)
-        return _coconut_tail_call_of(showParen)(d > 10, _coconut_base_compose(showsPrec(11, self.assocs()), (showString("fromList "), 0, False)))  #69 (line in Coconut source)
+        return _coconut_tail_call_of(showParen)(  #69 (line in Coconut source)
+            d > 10, _coconut_base_compose(showsPrec(11, self.assocs()), (showString("fromList "), 0, False)))  #70 (line in Coconut source)
 
 
     @staticmethod  #73 (line in Coconut source)
@@ -472,7 +473,9 @@ else:  #82 (line in Coconut source)
                 _coconut_where_prio_0 = F.measure(q.entries)  #87 (line in Coconut source)
                 _coconut_where_least_0 = (_coconut_where_prio_0.key, _coconut_where_prio_0.value)  #88 (line in Coconut source)
                 _coconut_where_before_0, _coconut_where_first_and_after_0 = F.split(lambda p: (isinstance)(p, _Prio_) and p.key <= _coconut_where_prio_0.key, q.entries)  #89 (line in Coconut source)
-                _coconut_where_after_0 = (((F.viewl)(_coconut_where_first_and_after_0)).tail)  #90 (line in Coconut source)
+                _coconut_where_after_0 = (  #90 (line in Coconut source)
+                    ((F.viewl)(_coconut_where_first_and_after_0))  #92 (line in Coconut source)
+                    .tail)  #93 (line in Coconut source)
 
 
 #: empty :: Ord k => PQueue k v
@@ -644,4 +647,14 @@ def minView(q: PQueue[_coconut_typevar_K_7, _coconut_typevar_A_7]) -> Maybe[(_co
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(minView)  #155 (line in Coconut source)
 
 
-__all__ = ["insert", "PQueue", "empty", "singleton", "add", "union_", "fromList", "null", "minViewWithKey", "minView"]  #162 (line in Coconut source)
+__all__ = [  #162 (line in Coconut source)
+    "insert",  #163 (line in Coconut source)
+    "PQueue",  #164 (line in Coconut source)
+    "empty",  #165 (line in Coconut source)
+    "singleton",  #166 (line in Coconut source)
+    "add",  #167 (line in Coconut source)
+    "union_",  #168 (line in Coconut source)
+    "fromList",  #169 (line in Coconut source)
+    "null",  #170 (line in Coconut source)
+    "minViewWithKey",  #171 (line in Coconut source)
+    "minView"]  #172 (line in Coconut source)

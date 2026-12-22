@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6697e90f
+# __coconut_hash__ = 0xe3efb65f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Profunctor.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ traverseP (traverse_ is Data.Foldable's).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1024,7 +1024,7 @@ def wander(trav: _Traversal, p: T.Any) -> T.Any:  #168 (line in Coconut source)
     """  #173 (line in Coconut source)
     if (defines)(p, "__wander__"):  #174 (line in Coconut source)
         return _coconut_tail_call_of(method(p, "__wander__"))(trav)  #174 (line in Coconut source)
-    return (lambda s: ((asTypeOf)(trav(_coconut_base_compose(p, (Identity, 0, False)))(s), Identity(None))).runIdentity)  #174 (line in Coconut source)
+    return (lambda s: ((asTypeOf)(trav(_coconut_base_compose(p, (Identity, 0, False)))(s), Identity(None))).runIdentity)  #175 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(wander)  #168 (line in Coconut source)
@@ -1275,4 +1275,22 @@ class Forget(_coconut.typing.NamedTuple("Forget", [("runForget", '_coconut.typin
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runForget',))  #245 (line in Coconut source)
 
-__all__ = ["Profunctor", "dimap", "lmap", "rmap", "first_", "second_", "uncurry_", "strong", "left_", "right_", "closed", "curry_", "map_", "wander", "traverseP", "Star", "Costar", "Forget"]  #248 (line in Coconut source)
+__all__ = [  #248 (line in Coconut source)
+    "Profunctor",  #249 (line in Coconut source)
+    "dimap",  #250 (line in Coconut source)
+    "lmap",  #251 (line in Coconut source)
+    "rmap",  #252 (line in Coconut source)
+    "first_",  #253 (line in Coconut source)
+    "second_",  #254 (line in Coconut source)
+    "uncurry_",  #255 (line in Coconut source)
+    "strong",  #256 (line in Coconut source)
+    "left_",  #257 (line in Coconut source)
+    "right_",  #258 (line in Coconut source)
+    "closed",  #259 (line in Coconut source)
+    "curry_",  #260 (line in Coconut source)
+    "map_",  #261 (line in Coconut source)
+    "wander",  #262 (line in Coconut source)
+    "traverseP",  #263 (line in Coconut source)
+    "Star",  #264 (line in Coconut source)
+    "Costar",  #265 (line in Coconut source)
+    "Forget"]  #266 (line in Coconut source)

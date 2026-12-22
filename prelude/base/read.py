@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x90c36af3
+# __coconut_hash__ = 0xa043793a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/base/read.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ The Read type class: parsing values from Haskell syntax.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -138,7 +138,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_id_char)  #38 (line in Coco
 
 
 def _span(pred: _coconut.typing.Callable[[str], bool], s: str) -> (_coconut.typing.Tuple[str, str]):  #42 (line in Coconut source)
-    _coconut_where_n_0 = ((len)((tuple)((takewhile)(pred, s))))  #44 (line in Coconut source)
+    _coconut_where_n_0 = (  #44 (line in Coconut source)
+        (len)(  #48 (line in Coconut source)
+        (tuple)(  #47 (line in Coconut source)
+        (takewhile)(pred, s))))  #46 (line in Coconut source)
 
 
     return (s[:_coconut_where_n_0], s[_coconut_where_n_0:])  #43 (line in Coconut source)
@@ -275,7 +278,10 @@ else:  #70 (line in Coconut source)
 
 
 
-_ascii_names: T.Tuple[str, ...] = ("NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL", "BS", "HT", "LF", "VT", "FF", "CR", "SO", "SI", "DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB", "CAN", "EM", "SUB", "ESC", "FS", "GS", "RS", "US", "SP")  #76 (line in Coconut source)
+_ascii_names: T.Tuple[str, ...] = (  #76 (line in Coconut source)
+    "NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL", "BS", "HT", "LF", "VT",  #77 (line in Coconut source)
+    "FF", "CR", "SO", "SI", "DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB",  #78 (line in Coconut source)
+    "CAN", "EM", "SUB", "ESC", "FS", "GS", "RS", "US", "SP")  #79 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #76 (line in Coconut source)
 
 #: the characters with ASCII control names (and SP and DEL)
@@ -286,7 +292,17 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #83 (l
 _ascii_by_length: T.List[str] = sorted(_ascii_codes, key=len, reverse=True)  #86 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #86 (line in Coconut source)
 
-_simple_escapes: T.Dict[str, str] = {"a": "\a", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v", "\\": "\\", '"': '"', "'": "'"}  #88 (line in Coconut source)
+_simple_escapes: T.Dict[str, str] = {  #88 (line in Coconut source)
+    "a": "\a",  #89 (line in Coconut source)
+    "b": "\b",  #90 (line in Coconut source)
+    "f": "\f",  #91 (line in Coconut source)
+    "n": "\n",  #92 (line in Coconut source)
+    "r": "\r",  #93 (line in Coconut source)
+    "t": "\t",  #94 (line in Coconut source)
+    "v": "\v",  #95 (line in Coconut source)
+    "\\": "\\",  #96 (line in Coconut source)
+    '"': '"',  #97 (line in Coconut source)
+    "'": "'"}  #98 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #88 (line in Coconut source)
 
 
@@ -439,7 +455,8 @@ else:  #107 (line in Coconut source)
             if _coconut_match_check_2:  #121 (line in Coconut source)
                 esc = _coconut_match_set_name_esc  #121 (line in Coconut source)
 
-                return [(_ascii_codes[name], esc[len(name):]) for name in _ascii_by_length if esc.startswith(name)][:1]  #121 (line in Coconut source)
+                return [(_ascii_codes[name], esc[len(name):]) for name in _ascii_by_length if esc.startswith(name)][  #121 (line in Coconut source)
+                    :1]  #122 (line in Coconut source)
 
         if not _coconut_match_check_2:  #124 (line in Coconut source)
             if TYPE_CHECKING:  #124 (line in Coconut source)
@@ -735,7 +752,9 @@ else:  #156 (line in Coconut source)
                 if _coconut_match_check_4:  #165 (line in Coconut source)
                     rest = _coconut_match_set_name_rest  #165 (line in Coconut source)
 
-                    return [("'" + ch + "'", t[1:]) for ch, t in lexLitChar(rest) if ch != "'" and t[:1] == "'"]  #165 (line in Coconut source)
+                    return [("'" + ch + "'", t[1:])  #166 (line in Coconut source)
+                        for ch, t in lexLitChar(rest)  #167 (line in Coconut source)
+                        if ch != "'" and t[:1] == "'"]  #168 (line in Coconut source)
 
             if not _coconut_match_check_4:  #170 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #170 (line in Coconut source)
@@ -825,12 +844,12 @@ else:  #156 (line in Coconut source)
                             _coconut_match_check_4 = True  #174 (line in Coconut source)
                 if _coconut_match_check_4:  #174 (line in Coconut source)
                     based = _coconut_match_set_name_based  #174 (line in Coconut source)
-                    if based[:1].lower() in _base_digits and based[1:2] and based[1] in _base_digits[based[0].lower()]:  #174 (line in Coconut source)
+                    if based[:1].lower() in _base_digits and based[1:2] and based[1] in _base_digits[based[0].lower()]:  #175 (line in Coconut source)
 
                         _coconut_where_ds_2, _coconut_where_rest_2 = _span(lambda x: x in _base_digits[based[0].lower()], based[1:])  #178 (line in Coconut source)
                         return [("0" + based[0] + _coconut_where_ds_2, _coconut_where_rest_2),]  #177 (line in Coconut source)
 
-                    else:  #174 (line in Coconut source)
+                    else:  #175 (line in Coconut source)
                         _coconut_match_check_4 = False  #174 (line in Coconut source)
 
             if not _coconut_match_check_4:  #179 (line in Coconut source)
@@ -1064,10 +1083,15 @@ else:  #207 (line in Coconut source)
                     except _coconut.NameError:  #215 (line in Coconut source)
                         _coconut_tre_check_0 = False  #215 (line in Coconut source)
                     if _coconut_tre_check_0:  #215 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_2(close, [(acc + (x,), u) for acc, t in states for v in _after([",",], t) for x, u in readsPrec(0, v)], list(done) + [(list(acc), end) for acc, t in states for end in _after([close,], t)])  #215 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_2(close,  #215 (line in Coconut source)
+                            [(acc + (x,), u) for acc, t in states for v in _after([",",], t) for x, u in readsPrec(0, v)],  #217 (line in Coconut source)
+                            list(done) + [(list(acc), end) for acc, t in states for end in _after([close,], t)])  #218 (line in Coconut source)
                         continue  #215 (line in Coconut source)
                     else:  #215 (line in Coconut source)
-                        return _coconut_tail_call_of(_read_items)(close, [(acc + (x,), u) for acc, t in states for v in _after([",",], t) for x, u in readsPrec(0, v)], list(done) + [(list(acc), end) for acc, t in states for end in _after([close,], t)])  #215 (line in Coconut source)
+                        return _coconut_tail_call_of(_read_items)(  #215 (line in Coconut source)
+                            close,  #216 (line in Coconut source)
+                            [(acc + (x,), u) for acc, t in states for v in _after([",",], t) for x, u in readsPrec(0, v)],  #217 (line in Coconut source)
+                            list(done) + [(list(acc), end) for acc, t in states for end in _after([close,], t)])  #218 (line in Coconut source)
 
 
 
@@ -1244,7 +1268,10 @@ else:  #234 (line in Coconut source)
                 acc = _coconut_match_set_name_acc  #238 (line in Coconut source)
                 s = _coconut_match_set_name_s  #238 (line in Coconut source)
 
-                return [r for t in _after(["," if acc else "{", con._fields[len(acc)], "="], s) for x, u in readsPrec(0, t) for r in _read_record(con, acc + (x,), u)]  #238 (line in Coconut source)
+                return [r  #239 (line in Coconut source)
+                    for t in _after(["," if acc else "{", con._fields[len(acc)], "="], s)  #240 (line in Coconut source)
+                    for x, u in readsPrec(0, t)  #241 (line in Coconut source)
+                    for r in _read_record(con, acc + (x,), u)]  #242 (line in Coconut source)
 
 
 
@@ -1414,7 +1441,7 @@ else:  #254 (line in Coconut source)
             if _coconut_match_check_11:  #258 (line in Coconut source)
                 rest = _coconut_match_set_name_rest  #258 (line in Coconut source)
 
-                return [(items[0] if len(items) == 1 else tuple(items), t) for items, t in _read_sequence(")", rest)]  #258 (line in Coconut source)
+                return [(items[0] if len(items) == 1 else tuple(items), t) for items, t in _read_sequence(")", rest)]  #259 (line in Coconut source)
 
         if not _coconut_match_check_11:  #261 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #261 (line in Coconut source)
@@ -1578,7 +1605,9 @@ else:  #254 (line in Coconut source)
                 rest = _coconut_match_set_name_rest  #267 (line in Coconut source)
                 if d <= 10:  #267 (line in Coconut source)
 
-                    return [(dict(items) if all(((isinstance)(i, tuple) and len(i) == 2 for i in items)) else set(items), t) for items, t in readsPrec(11, rest) if (isinstance)(items, list)]  #267 (line in Coconut source)
+                    return [(dict(items) if all(((isinstance)(i, tuple) and len(i) == 2 for i in items)) else set(items), t)  #268 (line in Coconut source)
+                        for items, t in readsPrec(11, rest)  #269 (line in Coconut source)
+                        if (isinstance)(items, list)]  #270 (line in Coconut source)
                 else:  #267 (line in Coconut source)
                     _coconut_match_check_11 = False  #267 (line in Coconut source)
 
@@ -1639,7 +1668,8 @@ else:  #254 (line in Coconut source)
                 token = _coconut_match_set_name_token  #273 (line in Coconut source)
                 rest = _coconut_match_set_name_rest  #273 (line in Coconut source)
 
-                return next(filter(bool, ([r for con in cons for r in _read_constructor(d, con, rest)] for cons in _constructors_named(token))), [])  #273 (line in Coconut source)
+                return next(filter(bool, (  #273 (line in Coconut source)
+                    [r for con in cons for r in _read_constructor(d, con, rest)] for cons in _constructors_named(token))), [])  #274 (line in Coconut source)
 
 
 
@@ -1698,7 +1728,7 @@ else:  #282 (line in Coconut source)
                 t = _coconut_match_set_name_t  #285 (line in Coconut source)
                 if d <= 7 and _after(["%",], t):  #285 (line in Coconut source)
 
-                    return [(_Fraction(x, y), v) for u in _after(["%",], t) for y, v in _read_atom(8, u) if (isinstance)(y, int)]  #285 (line in Coconut source)
+                    return [(_Fraction(x, y), v) for u in _after(["%",], t) for y, v in _read_atom(8, u) if (isinstance)(y, int)]  #286 (line in Coconut source)
                 else:  #285 (line in Coconut source)
                     _coconut_match_check_12 = False  #285 (line in Coconut source)
 
@@ -1728,7 +1758,7 @@ else:  #282 (line in Coconut source)
                 t = _coconut_match_set_name_t  #288 (line in Coconut source)
                 if d <= 6 and _after([":+",], t):  #288 (line in Coconut source)
 
-                    return [(complex(x, y), v) for u in _after([":+",], t) for y, v in readsPrec(7, u) if (isinstance)(y, (int, float))]  #288 (line in Coconut source)
+                    return [(complex(x, y), v) for u in _after([":+",], t) for y, v in readsPrec(7, u) if (isinstance)(y, (int, float))]  #289 (line in Coconut source)
                 else:  #288 (line in Coconut source)
                     _coconut_match_check_12 = False  #288 (line in Coconut source)
 
@@ -1756,7 +1786,12 @@ else:  #282 (line in Coconut source)
                 x = _coconut_match_set_name_x  #291 (line in Coconut source)
                 t = _coconut_match_set_name_t  #291 (line in Coconut source)
 
-                return (next)(([(con(x, y), v) for u in after_op for y, v in readsPrec(prec + 1, u)] for op, (prec, con) in readable_infix_constructors.items() if d <= prec for after_op in (_after([op,], t),) if after_op), [(x, t),])  #291 (line in Coconut source)
+                return (next)((  #297 (line in Coconut source)
+                    [(con(x, y), v) for u in after_op for y, v in readsPrec(prec + 1, u)]  #292 (line in Coconut source)
+                    for op, (prec, con) in readable_infix_constructors.items()  #293 (line in Coconut source)
+                    if d <= prec  #294 (line in Coconut source)
+                    for after_op in (_after([op,], t),)  #295 (line in Coconut source)
+                    if after_op), [(x, t),])  #296 (line in Coconut source)
 
 
 
@@ -1771,7 +1806,9 @@ def readsPrec(d: int, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple
     readsPrec :: Read a => Int -> ReadS a
     -- d is the operator precedence of the enclosing context (0-11)
     """  #304 (line in Coconut source)
-    return ([r for x, t in _read_atom(d, s) for r in _read_operators(d, x, t)] or [(x, v) for t in _after(["(",], s) for x, u in readsPrec(0, t) for v in _after([")",], u)])  #305 (line in Coconut source)
+    return (  #305 (line in Coconut source)
+        [r for x, t in _read_atom(d, s) for r in _read_operators(d, x, t)]  #306 (line in Coconut source)
+        or [(x, v) for t in _after(["(",], s) for x, u in readsPrec(0, t) for v in _after([")",], u)])  #307 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readsPrec)  #300 (line in Coconut source)
@@ -2437,4 +2474,15 @@ def _only(xs: T.List[T.Any]) -> T.Any:  #429 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_only)  #429 (line in Coconut source)
 
 
-__all__ = ["Read", "ReadS", "lexDigits", "readLitChar", "lexLitChar", "lex", "readsPrec", "reads", "readParen", "readList", "read"]  #436 (line in Coconut source)
+__all__ = [  #436 (line in Coconut source)
+    "Read",  #437 (line in Coconut source)
+    "ReadS",  #438 (line in Coconut source)
+    "lexDigits",  #439 (line in Coconut source)
+    "readLitChar",  #440 (line in Coconut source)
+    "lexLitChar",  #441 (line in Coconut source)
+    "lex",  #442 (line in Coconut source)
+    "readsPrec",  #443 (line in Coconut source)
+    "reads",  #444 (line in Coconut source)
+    "readParen",  #445 (line in Coconut source)
+    "readList",  #446 (line in Coconut source)
+    "read"]  #447 (line in Coconut source)

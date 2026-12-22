@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf74c7bc8
+# __coconut_hash__ = 0x305a3140
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_optparse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -144,7 +144,11 @@ from prelude.Options.Applicative import optional  #10 (line in Coconut source)
 from .helpers import raised  #58 (line in Coconut source)
 
 
-greet = liftA3(lambda name, times, loud: (name, times, loud), strOption((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("name"), short("n")), metavar("NAME")), help("Who to greet"))), option(auto, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("count"), short("c")), metavar("INT")), value(1)), showDefault), help("How many times"))), switch((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("loud"), short("l")), help("Shout"))))  #61 (line in Coconut source)
+greet = liftA3(  #61 (line in Coconut source)
+    lambda name, times, loud: (name, times, loud),  #62 (line in Coconut source)
+    strOption((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("name"), short("n")), metavar("NAME")), help("Who to greet"))),  #63 (line in Coconut source)
+    option(auto, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("count"), short("c")), metavar("INT")), value(1)), showDefault), help("How many times"))),  #64 (line in Coconut source)
+    switch((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("loud"), short("l")), help("Shout"))))  #65 (line in Coconut source)
 greet_info = info((_coconut_op_U3c_U2a_U2a_U3e)(greet, helper), (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(progDesc("Greet someone"), header("greet - a greeter")), footer("Have fun")))  #67 (line in Coconut source)
 
 
@@ -162,7 +166,14 @@ def rendered(parser_info, args, parser_prefs=defaultPrefs):  #73 (line in Coconu
 
 
 
-@pytest.mark.parametrize("args, expected", [(["--name", "bob"], ("bob", 1, False)), (["--name=bob", "--count", "3", "--loud"], ("bob", 3, True)), (["-n", "bob", "-c3", "-l"], ("bob", 3, True)), (["-lnbob",], ("bob", 1, True)), (["-c", "2", "-n", "x"], ("x", 2, False)), (["--count=-5", "-n", "x"], ("x", -5, False))])  #79 (line in Coconut source)
+@pytest.mark.parametrize(  #79 (line in Coconut source)
+    "args, expected", [  #80 (line in Coconut source)
+        (["--name", "bob"], ("bob", 1, False)),  #82 (line in Coconut source)
+        (["--name=bob", "--count", "3", "--loud"], ("bob", 3, True)),  #83 (line in Coconut source)
+        (["-n", "bob", "-c3", "-l"], ("bob", 3, True)),  #84 (line in Coconut source)
+        (["-lnbob",], ("bob", 1, True)),  #85 (line in Coconut source)
+        (["-c", "2", "-n", "x"], ("x", 2, False)),  #86 (line in Coconut source)
+        (["--count=-5", "-n", "x"], ("x", -5, False))])  #87 (line in Coconut source)
 def test_options(args, expected):  #90 (line in Coconut source)
     assert run(greet_info, args) == Success(expected)  #91 (line in Coconut source)
 
@@ -172,10 +183,12 @@ def test_errors():  #94 (line in Coconut source)
     usage = "Usage: greet (-n|--name NAME) [-c|--count INT] [-l|--loud]\n\n  Greet someone"  #95 (line in Coconut source)
     assert rendered(greet_info, []) == ("Missing: (-n|--name NAME)\n\n" + usage, ExitFailure(1))  #96 (line in Coconut source)
     assert rendered(greet_info, ["-n",]) == ("The option `-n` expects an argument.\n\n" + usage, ExitFailure(1))  #97 (line in Coconut source)
-    assert rendered(greet_info, ["-n", "a", "-c", "x"]) == ("option -c: cannot parse value `x'\n\n" + usage, ExitFailure(1))  #98 (line in Coconut source)
+    assert rendered(greet_info, ["-n", "a", "-c", "x"]) == (  #98 (line in Coconut source)
+        "option -c: cannot parse value `x'\n\n" + usage, ExitFailure(1))  #99 (line in Coconut source)
     assert rendered(greet_info, ["--missing",]) == ("Invalid option `--missing'\n\n" + usage, ExitFailure(1))  #101 (line in Coconut source)
     assert rendered(greet_info, ["-n", "a", "extra"]) == ("Invalid argument `extra'\n\n" + usage, ExitFailure(1))  #102 (line in Coconut source)
-    assert rendered(greet_info, ["--loud=yes",])[0].startswith("Invalid option `--loud=yes'\n\nDid you mean this?\n    --loud\n\nUsage:")  #103 (line in Coconut source)
+    assert rendered(greet_info, ["--loud=yes",])[0].startswith(  #103 (line in Coconut source)
+        "Invalid option `--loud=yes'\n\nDid you mean this?\n    --loud\n\nUsage:")  #104 (line in Coconut source)
     assert rendered(info(greet, failureCode(3)), [])[1] == ExitFailure(3)  #106 (line in Coconut source)
 
 
@@ -183,11 +196,26 @@ def test_errors():  #94 (line in Coconut source)
 def test_help():  #109 (line in Coconut source)
     text, code = rendered(greet_info, ["--help",])  #110 (line in Coconut source)
     assert code == ExitSuccess()  #111 (line in Coconut source)
-    assert text == "\n".join(["greet - a greeter", "", "Usage: greet (-n|--name NAME) [-c|--count INT] [-l|--loud]", "", "  Greet someone", "", "Available options:", "  -n,--name NAME           Who to greet", "  -c,--count INT           How many times (default: 1)", "  -l,--loud                Shout", "  -h,--help                Show this help text", "", "Have fun"])  #112 (line in Coconut source)
+    assert text == "\n".join([  #112 (line in Coconut source)
+        "greet - a greeter",  #113 (line in Coconut source)
+        "",  #114 (line in Coconut source)
+        "Usage: greet (-n|--name NAME) [-c|--count INT] [-l|--loud]",  #115 (line in Coconut source)
+        "",  #116 (line in Coconut source)
+        "  Greet someone",  #117 (line in Coconut source)
+        "",  #118 (line in Coconut source)
+        "Available options:",  #119 (line in Coconut source)
+        "  -n,--name NAME           Who to greet",  #120 (line in Coconut source)
+        "  -c,--count INT           How many times (default: 1)",  #121 (line in Coconut source)
+        "  -l,--loud                Shout",  #122 (line in Coconut source)
+        "  -h,--help                Show this help text",  #123 (line in Coconut source)
+        "",  #124 (line in Coconut source)
+        "Have fun"])  #125 (line in Coconut source)
     assert rendered(greet_info, ["-n", "x", "-h"])[1] == ExitSuccess()  #127 (line in Coconut source)
-    assert rendered(info((_coconut_op_U3c_U2a_U2a_U3e)(greet, helper), (_coconut_op_U3c_U3e)(briefDesc, progDesc("hidden"))), ["-h",])[0] == ("Usage: greet (-n|--name NAME) [-c|--count INT] [-l|--loud]")  #128 (line in Coconut source)
+    assert rendered(info((_coconut_op_U3c_U2a_U2a_U3e)(greet, helper), (_coconut_op_U3c_U3e)(briefDesc, progDesc("hidden"))), ["-h",])[0] == (  #128 (line in Coconut source)
+        "Usage: greet (-n|--name NAME) [-c|--count INT] [-l|--loud]")  #129 (line in Coconut source)
 # showHelpOnError puts the help after the error, and showHelpOnEmpty shows it for no arguments
-    assert rendered(greet_info, [], prefs(showHelpOnError))[0].startswith("Missing: (-n|--name NAME)\n\ngreet - a greeter\n\nUsage:")  #132 (line in Coconut source)
+    assert rendered(greet_info, [], prefs(showHelpOnError))[0].startswith(  #132 (line in Coconut source)
+        "Missing: (-n|--name NAME)\n\ngreet - a greeter\n\nUsage:")  #133 (line in Coconut source)
     assert rendered(greet_info, [], prefs(showHelpOnEmpty)) == (rendered(greet_info, ["--help",])[0], ExitFailure(1))  #135 (line in Coconut source)
 
 
@@ -205,7 +233,8 @@ def test_arguments_and_many():  #138 (line in Coconut source)
     assert run(info(includes), []) == Success([])  #148 (line in Coconut source)
 # many over a parser with more than one part fills in each copy before starting the next
     pairs = many(liftA2(lambda k, v: (k, v), strOption(long("key")), strOption(long("val"))))  #150 (line in Coconut source)
-    assert run(info(pairs), ["--key", "a", "--val", "1", "--val", "2", "--key", "b"]) == Success([("a", "1"), ("b", "2")])  #151 (line in Coconut source)
+    assert run(info(pairs), ["--key", "a", "--val", "1", "--val", "2", "--key", "b"]) == Success(  #151 (line in Coconut source)
+        [("a", "1"), ("b", "2")])  #152 (line in Coconut source)
     assert getParseResult(run(info(pairs), ["--key", "a"])) == nothing  #154 (line in Coconut source)
 
 
@@ -218,7 +247,10 @@ def test_long_argument_lists():  #157 (line in Coconut source)
 
 def test_alternatives_and_optional():  #162 (line in Coconut source)
     mode = (alt)((alt)(flag_("fast", long("fast")), flag_("slow", long("slow"))), pure("normal"))  #163 (line in Coconut source)
-    assert [getParseResult(run(info(mode), args)) for args in [["--fast",], ["--slow",], []]] == [Just("fast"), Just("slow"), Just("normal")]  #164 (line in Coconut source)
+    assert [getParseResult(run(info(mode), args)) for args in [["--fast",], ["--slow",], []]] == [  #164 (line in Coconut source)
+        Just("fast"),  #165 (line in Coconut source)
+        Just("slow"),  #166 (line in Coconut source)
+        Just("normal")]  #167 (line in Coconut source)
 # <|> commits to the side that was used
     assert rendered(info(mode), ["--fast", "--slow"])[0].startswith("Invalid option `--slow'")  #170 (line in Coconut source)
     either_one = (alt)(flag_(1, long("one")), flag_(2, long("two")))  #171 (line in Coconut source)
@@ -226,7 +258,8 @@ def test_alternatives_and_optional():  #162 (line in Coconut source)
     level = flag(0, 1, long("verbose"))  #173 (line in Coconut source)
     assert [getParseResult(run(info(level), args)) for args in [[], ["--verbose",]]] == [Just(0), Just(1)]  #174 (line in Coconut source)
     maybe_name = optional(strOption((_coconut_op_U3c_U3e)(long("name"), metavar("NAME"))))  #175 (line in Coconut source)
-    assert [getParseResult(run(info(maybe_name), args)) for args in [[], ["--name", "x"]]] == [Just(nothing), Just(Just("x"))]  #176 (line in Coconut source)
+    assert [getParseResult(run(info(maybe_name), args)) for args in [[], ["--name", "x"]]] == [  #176 (line in Coconut source)
+        Just(nothing), Just(Just("x"))]  #177 (line in Coconut source)
     assert rendered(info(maybe_name), ["-x",])[0] == "Invalid option `-x'\n\nUsage: greet [--name NAME]"  #179 (line in Coconut source)
 
 
@@ -237,7 +270,8 @@ def test_readers():  #182 (line in Coconut source)
     assert rendered(info(argument(positive)), ["x",])[0].startswith("not a number: x")  #185 (line in Coconut source)
     color = maybeReader(lambda s: Just(s.upper()) if s in ("red", "blue") else nothing)  #186 (line in Coconut source)
     assert run(info(option(color, long("color"))), ["--color", "red"]) == Success("RED")  #187 (line in Coconut source)
-    assert rendered(info(option(color, long("color"))), ["--color", "pink"])[0].startswith("option --color: cannot parse value `pink'")  #188 (line in Coconut source)
+    assert rendered(info(option(color, long("color"))), ["--color", "pink"])[0].startswith(  #188 (line in Coconut source)
+        "option --color: cannot parse value `pink'")  #189 (line in Coconut source)
     doubled = fmap(lambda x: x * 2, auto)  #191 (line in Coconut source)
     assert run(info(argument(doubled)), ["21",]) == Success(42)  #192 (line in Coconut source)
     checked = (bind)(auto, (lambda x: pure(x) if x > 0 else readerError("must be positive")))  #193 (line in Coconut source)
@@ -267,19 +301,25 @@ def test_defaults_and_visibility():  #202 (line in Coconut source)
 def test_subcommands():  #215 (line in Coconut source)
     add = info(fmap(lambda name: ("add", name), strArgument(metavar("NAME"))), progDesc("Add a thing"))  #216 (line in Coconut source)
     remove = info(fmap(lambda force: ("remove", force), switch(long("force"))), progDesc("Remove a thing"))  #217 (line in Coconut source)
-    cli = liftA2(lambda verbose, cmd: (verbose, cmd), switch(long("verbose")), subparser((_coconut_op_U3c_U3e)(command("add", add), command("remove", remove))))  #218 (line in Coconut source)
+    cli = liftA2(  #218 (line in Coconut source)
+        lambda verbose, cmd: (verbose, cmd),  #219 (line in Coconut source)
+        switch(long("verbose")),  #220 (line in Coconut source)
+        subparser((_coconut_op_U3c_U3e)(command("add", add), command("remove", remove))))  #221 (line in Coconut source)
     cli_info = info((_coconut_op_U3c_U2a_U2a_U3e)(cli, helper))  #223 (line in Coconut source)
     assert run(cli_info, ["add", "x"]) == Success((False, ("add", "x")))  #224 (line in Coconut source)
     assert run(cli_info, ["--verbose", "remove", "--force"]) == Success((True, ("remove", True)))  #225 (line in Coconut source)
     assert rendered(cli_info, ["add",])[0] == "Missing: NAME\n\nUsage: greet add NAME\n\n  Add a thing"  #226 (line in Coconut source)
-    assert rendered(cli_info, ["rename",])[0] == ("Invalid argument `rename'\n\nUsage: greet [--verbose] COMMAND")  #227 (line in Coconut source)
+    assert rendered(cli_info, ["rename",])[0] == (  #227 (line in Coconut source)
+        "Invalid argument `rename'\n\nUsage: greet [--verbose] COMMAND")  #228 (line in Coconut source)
     assert rendered(cli_info, [])[0] == "Missing: COMMAND\n\nUsage: greet [--verbose] COMMAND"  #230 (line in Coconut source)
     help_text = rendered(cli_info, ["--help",])[0]  #231 (line in Coconut source)
     assert "Available commands:\n  add                      Add a thing\n  remove                   Remove a thing" in help_text, _coconut_assert_msg('"Available commands:\\n  add                      Add a thing\\n  remove                   Remove a thing" in help_text', 'help_text', help_text)  #232 (line in Coconut source)
 # subparser's commands don't get --help, but hsubparser's do
     assert rendered(cli_info, ["add", "--help"])[0].startswith("Invalid option `--help'")  #237 (line in Coconut source)
     helped = info(hsubparser((_coconut_op_U3c_U3e)(command("add", add), command("remove", remove))))  #238 (line in Coconut source)
-    assert rendered(helped, ["add", "--help"]) == ("Usage: greet add NAME\n\n  Add a thing\n\nAvailable options:\n  -h,--help                Show this help text", ExitSuccess())  #239 (line in Coconut source)
+    assert rendered(helped, ["add", "--help"]) == (  #239 (line in Coconut source)
+        "Usage: greet add NAME\n\n  Add a thing\n\nAvailable options:\n  -h,--help                Show this help text",  #240 (line in Coconut source)
+        ExitSuccess())  #241 (line in Coconut source)
     assert run(helped, ["remove",]) == Success(("remove", False))  #243 (line in Coconut source)
 
 

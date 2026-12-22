@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x162a4ec4
+# __coconut_hash__ = 0xd75eb885
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -118,9 +118,12 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #18 (l
 
 
 def test_strings() -> None:  #21 (line in Coconut source)
-    assert (X.lower("This"), X.upper("This"), X.trim("  hi there "), X.trimStart(" a "), X.trimEnd(" a ")) == ("this", "THIS", "hi there", "a ", " a")  #22 (line in Coconut source)
-    assert [X.word1(s) for s in ("", "keyword rest of string", "  keyword\n  rest of string")] == [("", ""), ("keyword", "rest of string"), ("keyword", "rest of string")]  #25 (line in Coconut source)
-    assert [X.line1(s) for s in ("", "test", "test\n", "test\nrest\nmore")] == [("", ""), ("test", ""), ("test", ""), ("test", "rest\nmore")]  #28 (line in Coconut source)
+    assert (X.lower("This"), X.upper("This"), X.trim("  hi there "), X.trimStart(" a "), X.trimEnd(" a ")) == (  #22 (line in Coconut source)
+        "this", "THIS", "hi there", "a ", " a")  #23 (line in Coconut source)
+    assert [X.word1(s) for s in ("", "keyword rest of string", "  keyword\n  rest of string")] == [  #25 (line in Coconut source)
+        ("", ""), ("keyword", "rest of string"), ("keyword", "rest of string")]  #26 (line in Coconut source)
+    assert [X.line1(s) for s in ("", "test", "test\n", "test\nrest\nmore")] == [  #28 (line in Coconut source)
+        ("", ""), ("test", ""), ("test", ""), ("test", "rest\nmore")]  #29 (line in Coconut source)
     assert X.escapeHTML("<a href='x'>&\"") == "&lt;a href=&#39;x&#39;&gt;&amp;&quot;"  #31 (line in Coconut source)
     assert X.unescapeHTML(X.escapeHTML("<a href='x'>&\"")) == "<a href='x'>&\""  #32 (line in Coconut source)
     assert X.escapeJSON("\ttab\nnewline\\ é\x01") == "\\ttab\\nnewline\\\\ é\\u0001"  #33 (line in Coconut source)
@@ -131,19 +134,24 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_strings)  #21 (line in Coc
 
 
 def test_splitting() -> None:  #37 (line in Coconut source)
-    assert (X.dropEnd(3, "hello"), X.takeEnd(3, "hello"), X.dropEnd(5, "bye"), X.dropEnd(-1, "bye")) == ("he", "llo", "", "bye")  #38 (line in Coconut source)
+    assert (X.dropEnd(3, "hello"), X.takeEnd(3, "hello"), X.dropEnd(5, "bye"), X.dropEnd(-1, "bye")) == (  #38 (line in Coconut source)
+        "he", "llo", "", "bye")  #39 (line in Coconut source)
     assert (X.splitAtEnd(3, "hello"), X.splitAtEnd(3, "he"), X.takeEnd(0, [1,])) == (("he", "llo"), ("", "he"), [])  #41 (line in Coconut source)
-    assert [X.breakEnd(is_lower, s) for s in ("youRE", "youre", "YOURE")] == [("you", "RE"), ("youre", ""), ("", "YOURE")]  #42 (line in Coconut source)
+    assert [X.breakEnd(is_lower, s) for s in ("youRE", "youre", "YOURE")] == [  #42 (line in Coconut source)
+        ("you", "RE"), ("youre", ""), ("", "YOURE")]  #43 (line in Coconut source)
     assert (X.spanEnd(is_lower, "youRE"), X.takeWhileEnd((_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ())), [1, 5, 3])) == (("youRE", ""), [5, 3])  #45 (line in Coconut source)
     assert (X.breakOn("::", "a::b::c"), X.breakOn("/", "foobar")) == (("a", "::b::c"), ("foobar", ""))  #46 (line in Coconut source)
     assert (X.breakOnEnd("::", "a::b::c"), X.breakOnEnd("/", "foobar")) == (("a::b::", "c"), ("", "foobar"))  #47 (line in Coconut source)
     assert (X.stripInfix("::", "a::b::c"), X.stripInfix("/", "foobar")) == (Just(("a", "b::c")), nothing)  #48 (line in Coconut source)
     assert (X.stripInfixEnd("::", "a::b::c"), X.stripInfix([2,], [1, 2, 3])) == (Just(("a::b", "c")), Just(([1,], [3,])))  #49 (line in Coconut source)
     assert (X.dropPrefix("Mr. ", "Mr. Men"), X.dropPrefix("Mr. ", "Dr. Men")) == ("Men", "Dr. Men")  #50 (line in Coconut source)
-    assert (X.dropSuffix("!", "Hello World!"), X.dropSuffix("!", "Hello World!!"), X.dropSuffix("!", "Hello World.")) == ("Hello World", "Hello World!", "Hello World.")  #51 (line in Coconut source)
+    assert (X.dropSuffix("!", "Hello World!"), X.dropSuffix("!", "Hello World!!"), X.dropSuffix("!", "Hello World.")) == (  #51 (line in Coconut source)
+        "Hello World", "Hello World!", "Hello World.")  #52 (line in Coconut source)
     assert X.split((_coconut_complex_partial(_coconut.operator.eq, {1: "a"}, 2, ())), "aabbaca") == ["", "", "bb", "c", ""]  #54 (line in Coconut source)
-    assert [X.replace(*args) for args in (("el", "_", "Hello Bella"), ("el", "e", "Hello"), ("", "x", "Hello"), ("", "x", ""))] == ["H_lo B_la", "Helo", "xHxexlxlxox", "x"]  #55 (line in Coconut source)
-    assert (X.replace([1, 2], [0,], [1, 2, 3, 1, 2]), X.replace([], [0,], [1,]), X.replace([1,], [], [1, 2])) == ([0, 3, 0], [0, 1, 0], [2,])  #58 (line in Coconut source)
+    assert [X.replace(*args) for args in (("el", "_", "Hello Bella"), ("el", "e", "Hello"), ("", "x", "Hello"), ("", "x", ""))] == [  #55 (line in Coconut source)
+        "H_lo B_la", "Helo", "xHxexlxlxox", "x"]  #56 (line in Coconut source)
+    assert (X.replace([1, 2], [0,], [1, 2, 3, 1, 2]), X.replace([], [0,], [1,]), X.replace([1,], [], [1, 2])) == (  #58 (line in Coconut source)
+        [0, 3, 0], [0, 1, 0], [2,])  #59 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_splitting)  #37 (line in Coconut source)
@@ -152,7 +160,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_splitting)  #37 (line in C
 def test_lists() -> None:  #63 (line in Coconut source)
     assert (X.headDef(1, []), X.headDef(1, [2, 3]), X.lastDef(1, []), X.lastDef(1, [2, 3])) == (1, 2, 1, 3)  #64 (line in Coconut source)
     assert (X.list_(1, lambda v, _: v - 2, [5, 6, 7]), X.list_(1, lambda v, _: v, [])) == (3, 1)  #65 (line in Coconut source)
-    assert (X.snoc("tes", "t"), X.drop1("test"), X.drop1(""), X.dropEnd1("test"), X.dropEnd1("")) == ("test", "est", "", "tes", "")  #66 (line in Coconut source)
+    assert (X.snoc("tes", "t"), X.drop1("test"), X.drop1(""), X.dropEnd1("test"), X.dropEnd1("")) == (  #66 (line in Coconut source)
+        "test", "est", "", "tes", "")  #67 (line in Coconut source)
     assert (X.mconcatMap(Sum, [1, 2, 3]), X.enumerate_(bool), X.notNull([1,])) == (Sum(6), [False, True], True)  #69 (line in Coconut source)
     assert X.repeatedly(_coconut_partial(X.splitAt, 3), "abcdefg") == ["abc", "def", "g"]  #70 (line in Coconut source)
     assert X.repeatedly(X.word1, "some words here") == ["some", "words", "here"]  #71 (line in Coconut source)
@@ -177,23 +186,30 @@ def test_grouping() -> None:  #78 (line in Coconut source)
     assert X.nubSortBy((on)(compare, len), ["a", "test", "of", "this"]) == ["a", "of", "test"]  #87 (line in Coconut source)
     assert (X.maximumOn(len, ["test", "extra", "a"]), X.minimumOn(len, ["test", "extra", "a"])) == ("extra", "a")  #88 (line in Coconut source)
     assert (X.sumOn_(len, ["a", "bc"]), X.productOn_(len, ["ab", "bc"])) == (3, 4)  #89 (line in Coconut source)
-    assert (X.merge("ace", "bd"), X.merge([1, 3], []), X.mergeBy((on)(compare, abs), [1, -3], [2,])) == ("abcde", [1, 3], [1, 2, -3])  #90 (line in Coconut source)
+    assert (X.merge("ace", "bd"), X.merge([1, 3], []), X.mergeBy((on)(compare, abs), [1, -3], [2,])) == (  #90 (line in Coconut source)
+        "abcde", [1, 3], [1, 2, -3])  #91 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_grouping)  #78 (line in Coconut source)
 
 
 def test_properties() -> None:  #95 (line in Coconut source)
-    assert [X.comparingLength(xs, ys) for xs, ys in (([1, 2, 3], [False,]), ([1, 2], "ab"), ([1,], count()))] == [compare(3, 1), compare(2, 2), compare(1, 2)]  #96 (line in Coconut source)
-    assert (X.disjoint([1, 2, 3], [4, 5]), X.disjoint([1, 2, 3], [4, 1]), X.disjointOrd("ab", "bc")) == (True, False, False)  #99 (line in Coconut source)
-    assert ([X.allSame(xs) for xs in ([1, 1, 2], [1, 1], [])], [X.anySame(xs) for xs in ([1, 2, 1], [1, 2], [])]) == ([False, True, True], [True, False, False])  #102 (line in Coconut source)
+    assert [X.comparingLength(xs, ys) for xs, ys in (([1, 2, 3], [False,]), ([1, 2], "ab"), ([1,], count()))] == [  #96 (line in Coconut source)
+        compare(3, 1), compare(2, 2), compare(1, 2)]  #97 (line in Coconut source)
+    assert (X.disjoint([1, 2, 3], [4, 5]), X.disjoint([1, 2, 3], [4, 1]), X.disjointOrd("ab", "bc")) == (  #99 (line in Coconut source)
+        True, False, False)  #100 (line in Coconut source)
+    assert ([X.allSame(xs) for xs in ([1, 1, 2], [1, 1], [])], [X.anySame(xs) for xs in ([1, 2, 1], [1, 2], [])]) == (  #102 (line in Coconut source)
+        [False, True, True], [True, False, False])  #103 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_properties)  #95 (line in Coconut source)
 
 
 def test_leftovers() -> None:  #107 (line in Coconut source)
-    assert ((X.disjointOrdBy((on)(compare, (_coconut_complex_partial(_coconut.operator.mod, {1: 7}, 2, ()))), [1, 2, 3], [4, 5]), X.disjointOrdBy((on)(compare, (_coconut_complex_partial(_coconut.operator.mod, {1: 7}, 2, ()))), [1, 2, 3], [4, 8])) == (True, False))  #108 (line in Coconut source)
+    assert ((  #108 (line in Coconut source)
+            X.disjointOrdBy((on)(compare, (_coconut_complex_partial(_coconut.operator.mod, {1: 7}, 2, ()))), [1, 2, 3], [4, 5]),  #110 (line in Coconut source)
+            X.disjointOrdBy((on)(compare, (_coconut_complex_partial(_coconut.operator.mod, {1: 7}, 2, ()))), [1, 2, 3], [4, 8]))  #111 (line in Coconut source)
+        == (True, False))  #113 (line in Coconut source)
     assert X.repeatedlyNE(lambda ne: (ne.head, ne.tail[1:]), [1, 2, 3, 4, 5]) == [1, 3, 5]  #115 (line in Coconut source)
     assert (X.sum_([1, 2]), X.product_([2, 3]), X.dropWhileEnd_((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), [1, 2, 3])) == (3, 6, [1,])  #116 (line in Coconut source)
     assert ((_coconut_op_U21_U3f)([1, 2], 1), (_coconut_op_U21_U3f)([1, 2], 5)) == (Just(2), nothing)  #117 (line in Coconut source)
@@ -214,10 +230,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_leftovers)  #107 (line in 
 
 def test_nonempty() -> None:  #130 (line in Coconut source)
     ne = NE.NonEmpty(1, [3, 5, 3])  #131 (line in Coconut source)
-    assert (NE.snoc(ne, 1), NE.appendl(ne, [0,]), NE.appendr([0,], ne)) == (NE.NonEmpty(1, [3, 5, 3, 1]), NE.NonEmpty(1, [3, 5, 3, 0]), NE.NonEmpty(0, [1, 3, 5, 3]))  #132 (line in Coconut source)
+    assert (NE.snoc(ne, 1), NE.appendl(ne, [0,]), NE.appendr([0,], ne)) == (  #132 (line in Coconut source)
+        NE.NonEmpty(1, [3, 5, 3, 1]), NE.NonEmpty(1, [3, 5, 3, 0]), NE.NonEmpty(0, [1, 3, 5, 3]))  #133 (line in Coconut source)
     assert (NE.union)(ne, NE.NonEmpty(4, [5, 3, 5, 2])) == NE.NonEmpty(1, [3, 5, 3, 4, 2])  #135 (line in Coconut source)
-    assert (NE.nubOrd(ne), NE.nubOrdOn((_coconut_complex_partial(_coconut.operator.mod, {1: 2}, 2, ())), ne), NE.nubOrdBy((on)(compare, (_coconut_complex_partial(_coconut.operator.mod, {1: 2}, 2, ()))), ne)) == (NE.NonEmpty(1, [3, 5]), NE.NonEmpty(1), NE.NonEmpty(1))  #136 (line in Coconut source)
-    assert (NE.maximum1(ne), NE.minimum1(ne), NE.maximumOn1((_coconut_minus), ne), NE.minimumOn1((_coconut_minus), ne), NE.foldl1_((_coconut.operator.add), ne)) == (5, 1, 1, 5, 12)  #139 (line in Coconut source)
+    assert (NE.nubOrd(ne), NE.nubOrdOn((_coconut_complex_partial(_coconut.operator.mod, {1: 2}, 2, ())), ne), NE.nubOrdBy((on)(compare, (_coconut_complex_partial(_coconut.operator.mod, {1: 2}, 2, ()))), ne)) == (  #136 (line in Coconut source)
+        NE.NonEmpty(1, [3, 5]), NE.NonEmpty(1), NE.NonEmpty(1))  #137 (line in Coconut source)
+    assert (NE.maximum1(ne), NE.minimum1(ne), NE.maximumOn1((_coconut_minus), ne), NE.minimumOn1((_coconut_minus), ne), NE.foldl1_((_coconut.operator.add), ne)) == (  #139 (line in Coconut source)
+        5, 1, 1, 5, 12)  #140 (line in Coconut source)
     assert NE.repeatedly(lambda xs: (xs.head, xs.tail[1:]), ne) == NE.NonEmpty(1, [5,])  #142 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_nonempty)  #130 (line in Coconut source)

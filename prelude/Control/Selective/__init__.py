@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeb67211c
+# __coconut_hash__ = 0xff85c8b0
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Selective/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ define __select__ for a type to do something else.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -519,7 +519,9 @@ def matchS(cases: _coconut.typing.Iterable[T.Any], m: T.Any, func: _coconut.typi
     """  #209 (line in Coconut source)
     @_coconut_tco  #210 (line in Coconut source)
     def _coconut_where_try_case_0(tried, val):  #210 (line in Coconut source)
-        return _coconut_tail_call_of(select)((fmap)(lambda e: Left(()) if e == Left(val) else Right(e), tried), (fmap)(_coconut_base_compose(Right, (const, 0, False)), func(val)))  #211 (line in Coconut source)
+        return _coconut_tail_call_of(select)(  #211 (line in Coconut source)
+            (fmap)(lambda e: Left(()) if e == Left(val) else Right(e), tried),  #212 (line in Coconut source)
+            (fmap)(_coconut_base_compose(Right, (const, 0, False)), func(val)))  #213 (line in Coconut source)
 
 
 
@@ -676,4 +678,28 @@ getOver = ((lambda _coconut_obj: _coconut_obj.getOver) if TYPE_CHECKING else _co
 getUnder = ((lambda _coconut_obj: _coconut_obj.getUnder) if TYPE_CHECKING else _coconut.operator.attrgetter("getUnder"))  #268 (line in Coconut source)
 
 
-__all__ = ["Selective", "select", "selectA", "selectM", "apS", "branch", "ifS", "whenS", "fromMaybeS", "anyS", "allS", "orElse", "andAlso", "foldS", "whileS", "untilRight", "casesEnum", "matchS", "matchM", "bindS", "Over", "Under", "getOver", "getUnder", "_coconut_op_U3c_U2a_U3f", "_coconut_op_U3c_U7c_U7c_U3e", "_coconut_op_U3c_U26_U26_U3e"]  #271 (line in Coconut source)
+__all__ = [  #271 (line in Coconut source)
+    "Selective",  #272 (line in Coconut source)
+    "select",  #273 (line in Coconut source)
+    "selectA",  #274 (line in Coconut source)
+    "selectM",  #275 (line in Coconut source)
+    "apS",  #276 (line in Coconut source)
+    "branch",  #277 (line in Coconut source)
+    "ifS",  #278 (line in Coconut source)
+    "whenS",  #279 (line in Coconut source)
+    "fromMaybeS",  #280 (line in Coconut source)
+    "anyS",  #281 (line in Coconut source)
+    "allS",  #282 (line in Coconut source)
+    "orElse",  #283 (line in Coconut source)
+    "andAlso",  #284 (line in Coconut source)
+    "foldS",  #285 (line in Coconut source)
+    "whileS",  #286 (line in Coconut source)
+    "untilRight",  #287 (line in Coconut source)
+    "casesEnum",  #288 (line in Coconut source)
+    "matchS",  #289 (line in Coconut source)
+    "matchM",  #290 (line in Coconut source)
+    "bindS",  #291 (line in Coconut source)
+    "Over",  #292 (line in Coconut source)
+    "Under",  #293 (line in Coconut source)
+    "getOver",  #294 (line in Coconut source)
+    "getUnder", "_coconut_op_U3c_U2a_U3f", "_coconut_op_U3c_U7c_U7c_U3e", "_coconut_op_U3c_U26_U26_U3e"]  #295 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4fb922d3
+# __coconut_hash__ = 0xff13199c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_marray.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -115,7 +115,12 @@ from prelude.Data.Array.Unboxed import UArray  #30 (line in Coconut source)
 
 @_coconut_tco  #33 (line in Coconut source)
 def sieve(n: int) -> Array:  #33 (line in Coconut source)
-    return _coconut_tail_call_of(runSTArray)((bind)(newArray((2, n), True), (lambda arr: (seqM)(forM_(range(2, n + 1), lambda i: (bind)(readArray(arr, i), (lambda prime: when(prime, forM_(range(i * i, n + 1, i), lambda j: writeArray(arr, j, False)))))), pure(arr)))))  #34 (line in Coconut source)
+    return _coconut_tail_call_of(runSTArray)((bind)(newArray((2, n), True), (lambda arr:  #34 (line in Coconut source)
+        (seqM)(  #38 (line in Coconut source)
+        forM_(range(2, n + 1), lambda i:  #35 (line in Coconut source)
+            (bind)(readArray(arr, i), (lambda prime:  #36 (line in Coconut source)
+                when(prime, forM_(range(i * i, n + 1, i), lambda j: writeArray(arr, j, False)))))),  #37 (line in Coconut source)
+        pure(arr)))))  #38 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sieve)  #33 (line in Coconut source)
@@ -123,7 +128,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(sieve)  #33 (line in Coconut so
 
 def test_st_arrays() -> None:  #41 (line in Coconut source)
     assert [i for i, p in assocs(sieve(30)) if p] == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]  #42 (line in Coconut source)
-    counts = runSTArray((bind)(newArray((0, 3), 0), (lambda arr: (seqM)(mapM_(lambda i: modifyArray(arr, i % 4, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), range(10)), pure(arr)))))  #43 (line in Coconut source)
+    counts = runSTArray(  #43 (line in Coconut source)
+        (bind)(newArray((0, 3), 0), (lambda arr: (seqM)(mapM_(lambda i: modifyArray(arr, i % 4, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), range(10)), pure(arr)))))  #44 (line in Coconut source)
     assert elems(counts) == [3, 3, 2, 2]  #46 (line in Coconut source)
     assert STArray is IOArray, _coconut_assert_msg('STArray is IOArray', 'STArray', STArray, 'IOArray', IOArray)  #47 (line in Coconut source)
 

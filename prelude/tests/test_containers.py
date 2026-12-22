@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2595ea22
+# __coconut_hash__ = 0xd5ad4a4e
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_containers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -202,7 +202,8 @@ def test_NonEmpty() -> None:  #91 (line in Coconut source)
     assert NE.groupAllWith(lambda x: x % 2, [1, 2, 3, 4]) == [NonEmpty(2, [4,]), NonEmpty(1, [3,])]  #108 (line in Coconut source)
     assert traverse(Just, ne) == Just(ne) and sequenceA(NonEmpty([1, 2])) == [NonEmpty(1), NonEmpty(2)]  #109 (line in Coconut source)
     assert NE.zip(ne, NonEmpty("a", "bc")) == NonEmpty((1, "a"), [(2, "b"), (3, "c")])  #110 (line in Coconut source)
-    assert NE.zipWith((_coconut.operator.add), ne, ne) == NonEmpty(2, [4, 6]) and NE.unzip(NonEmpty((1, "a"))) == (NonEmpty(1), NonEmpty("a"))  #111 (line in Coconut source)
+    assert NE.zipWith((_coconut.operator.add), ne, ne) == NonEmpty(2, [4, 6]) and NE.unzip(NonEmpty((1, "a"))) == (  #111 (line in Coconut source)
+        NonEmpty(1), NonEmpty("a"))  #112 (line in Coconut source)
     assert NE.sconcat(NonEmpty([1,], [[2,], [3,]])) == [1, 2, 3]  #114 (line in Coconut source)
     assert NonEmpty(1) < NonEmpty(1, [0,])  # type: ignore  #115 (line in Coconut source)
 

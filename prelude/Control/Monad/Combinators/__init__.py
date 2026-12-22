@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb5aaa950
+# __coconut_hash__ = 0x41dca252
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Combinators/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ count_ (manyTill_ and someTill_ have an underscore in Haskell too).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -134,7 +134,8 @@ def _until(end: T.Any, p: T.Any) -> T.Any:  #38 (line in Coconut source)
     """Runs p until end succeeds, giving the results of p, and then end's result."""  #39 (line in Coconut source)
     @_coconut_tco  #40 (line in Coconut source)
     def _coconut_where_step_0(acc):  #40 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(optional(end), _coconut_lambda_partial(maybe, (fmap)(lambda x: Left(_push(acc, x)), p), lambda done: pure(Right((_pushed(acc), done)))))  #41 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(optional(end), _coconut_lambda_partial(maybe,  #41 (line in Coconut source)
+            (fmap)(lambda x: Left(_push(acc, x)), p), lambda done: pure(Right((_pushed(acc), done)))))  #42 (line in Coconut source)
 
 
 
@@ -215,7 +216,7 @@ def count_(least: int, most: int, p: T.Any) -> T.Any:  #83 (line in Coconut sour
             _coconut_match_set_name_acc = _coconut_sentinel  #89 (line in Coconut source)
             n = _coconut_sentinel  #89 (line in Coconut source)
             acc = _coconut_sentinel  #89 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #89 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #90 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #89 (line in Coconut source)
         if _coconut_match_args_len == 1:  #89 (line in Coconut source)
@@ -233,9 +234,10 @@ def count_(least: int, most: int, p: T.Any) -> T.Any:  #83 (line in Coconut sour
         if _coconut_match_check_0 is False:  #89 (line in Coconut source)
             raise _coconut_FunctionMatchError('def step((n, acc)) = (', _coconut_match_args)  #89 (line in Coconut source)
 
-        if n >= most or least > most:  #89 (line in Coconut source)
-            return _coconut_tail_call_of(pure)(Right(_pushed(acc)))  #89 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(_coconut_base_compose(_coconut_partial(_accumulate, acc), (_coconut_lambda_partial(either, lambda xs: Left((n + 1, xs)), Right), 0, False)), ((fmap)(Just, p) if n < least else optional(p)))  #89 (line in Coconut source)
+        if n >= most or least > most:  #90 (line in Coconut source)
+            return _coconut_tail_call_of(pure)(Right(_pushed(acc)))  #90 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(_coconut_base_compose(_coconut_partial(_accumulate, acc), (_coconut_lambda_partial(either, lambda xs: Left((n + 1, xs)), Right), 0, False)),  #92 (line in Coconut source)
+            ((fmap)(Just, p) if n < least else optional(p)))  #91 (line in Coconut source)
 
 
     if TYPE_CHECKING:  #89 (line in Coconut source)
@@ -302,7 +304,8 @@ def sepEndBy1(p: T.Any, sep: T.Any) -> T.Any:  #128 (line in Coconut source)
     sepEndBy1 :: MonadPlus m => m a -> m sep -> m [a]
     -- one or more p, separated by sep, and optionally ending with it
     """  #132 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(p, (lambda x: (bind)(option(False, (fmap)(const(True), sep)), (lambda more: (fmap)(_coconut_partial(_cons, x), sepEndBy(p, sep)) if more else pure([x,])))))  #133 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(p, (lambda x: (bind)(option(False, (fmap)(const(True), sep)),  #133 (line in Coconut source)
+        (lambda more: (fmap)(_coconut_partial(_cons, x), sepEndBy(p, sep)) if more else pure([x,])))))  #134 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sepEndBy1)  #128 (line in Coconut source)
@@ -469,4 +472,29 @@ def skipSomeTill(p: T.Any, end: T.Any) -> T.Any:  #210 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipSomeTill)  #210 (line in Coconut source)
 
 
-__all__ = ["many", "some", "optional", "empty", "count_", "between", "choice", "option", "eitherP", "count", "sepBy1", "sepBy", "endBy", "endBy1", "sepEndBy1", "sepEndBy", "manyTill_", "manyTill", "someTill", "someTill_", "skipMany", "skipSome", "skipCount", "skipManyTill", "skipSomeTill"]  #217 (line in Coconut source)
+__all__ = [  #217 (line in Coconut source)
+    "many",  #218 (line in Coconut source)
+    "some",  #219 (line in Coconut source)
+    "optional",  #220 (line in Coconut source)
+    "empty",  #221 (line in Coconut source)
+    "count_",  #222 (line in Coconut source)
+    "between",  #223 (line in Coconut source)
+    "choice",  #224 (line in Coconut source)
+    "option",  #225 (line in Coconut source)
+    "eitherP",  #226 (line in Coconut source)
+    "count",  #227 (line in Coconut source)
+    "sepBy1",  #228 (line in Coconut source)
+    "sepBy",  #229 (line in Coconut source)
+    "endBy",  #230 (line in Coconut source)
+    "endBy1",  #231 (line in Coconut source)
+    "sepEndBy1",  #232 (line in Coconut source)
+    "sepEndBy",  #233 (line in Coconut source)
+    "manyTill_",  #234 (line in Coconut source)
+    "manyTill",  #235 (line in Coconut source)
+    "someTill",  #236 (line in Coconut source)
+    "someTill_",  #237 (line in Coconut source)
+    "skipMany",  #238 (line in Coconut source)
+    "skipSome",  #239 (line in Coconut source)
+    "skipCount",  #240 (line in Coconut source)
+    "skipManyTill",  #241 (line in Coconut source)
+    "skipSomeTill"]  #242 (line in Coconut source)

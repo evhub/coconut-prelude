@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x737bc5bd
+# __coconut_hash__ = 0x1bea8fe1
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/FromField.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Day, a newtype, or an alias of one.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -268,14 +268,18 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_enumeration)  #94 (line in 
 
 def _checked(tp: T.Any, sql_type: T.Any, expected: str) -> FieldParser[T.Any]:  #98 (line in Coconut source)
     """A parser of a tp from a column that has to be of an sql_type."""  #99 (line in Coconut source)
-    return lambda f: (Ok(tp(fromSQLData(f.result))) if (isinstance)(f.result, sql_type) else returnError(ConversionFailed, f, expected, tp))  #100 (line in Coconut source)
+    return lambda f: (  #100 (line in Coconut source)
+        Ok(tp(fromSQLData(f.result))) if (isinstance)(f.result, sql_type)  #101 (line in Coconut source)
+        else returnError(ConversionFailed, f, expected, tp))  #102 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #98 (line in Coconut source)
 
 
 def _from_text(tp: T.Any, read: _coconut.typing.Callable[[str], Either[str, T.Any]]) -> FieldParser[T.Any]:  #106 (line in Coconut source)
-    return lambda f: (either(lambda msg: returnError(ConversionFailed, f, msg, tp), Ok, read(fromSQLData(f.result))) if (isinstance)(f.result, SQLText) else returnError(ConversionFailed, f, "expecting SQLText column type", tp))  #107 (line in Coconut source)
+    return lambda f: (  #107 (line in Coconut source)
+        either(lambda msg: returnError(ConversionFailed, f, msg, tp), Ok, read(fromSQLData(f.result)))  #108 (line in Coconut source)
+        if (isinstance)(f.result, SQLText) else returnError(ConversionFailed, f, "expecting SQLText column type", tp))  #109 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_text)  #106 (line in Coconut source)
@@ -293,9 +297,9 @@ def _bool(f: Field) -> Result[T.Any]:  #117 (line in Coconut source)
     _coconut_where_value_0 = fromSQLData(f.result)  #122 (line in Coconut source)
 
 
-    if (isinstance)(f.result, SQLInteger) and _coconut_where_value_0 in (0, 1):  #118 (line in Coconut source)
-        return _coconut_tail_call_of(Ok)(_coconut_where_value_0 == 1)  #118 (line in Coconut source)
-    return _coconut_tail_call_of(returnError)(ConversionFailed, f, "bool must be 0 or 1, got {_coconut_format_0!r}".format(_coconut_format_0=(_coconut_where_value_0)), bool)  #118 (line in Coconut source)
+    if (isinstance)(f.result, SQLInteger) and _coconut_where_value_0 in (0, 1):  #119 (line in Coconut source)
+        return _coconut_tail_call_of(Ok)(_coconut_where_value_0 == 1)  #119 (line in Coconut source)
+    return _coconut_tail_call_of(returnError)(ConversionFailed, f, "bool must be 0 or 1, got {_coconut_format_0!r}".format(_coconut_format_0=(_coconut_where_value_0)), bool)  #120 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bool)  #117 (line in Coconut source)
 
@@ -436,7 +440,7 @@ else:  #129 (line in Coconut source)
                 origin = _coconut_match_set_name_origin  #137 (line in Coconut source)
                 if (_is_subclass)(origin, float):  #137 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_checked)(origin, (SQLFloat, SQLInteger), "expecting an SQLFloat column type")  #137 (line in Coconut source)
+                    return _coconut_tail_call_of(_checked)(origin, (SQLFloat, SQLInteger), "expecting an SQLFloat column type")  #138 (line in Coconut source)
                 else:  #137 (line in Coconut source)
                     _coconut_match_check_0 = False  #137 (line in Coconut source)
 
@@ -520,7 +524,7 @@ else:  #129 (line in Coconut source)
                 args = _coconut_match_set_name_args  #144 (line in Coconut source)
                 if origin is Maybe or origin is Just:  #144 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_nullable)(fromField(args[0] if args else T.Any), nothing, Just)  #144 (line in Coconut source)
+                    return _coconut_tail_call_of(_nullable)(fromField(args[0] if args else T.Any), nothing, Just)  #145 (line in Coconut source)
                 else:  #144 (line in Coconut source)
                     _coconut_match_check_0 = False  #144 (line in Coconut source)
 
@@ -540,7 +544,7 @@ else:  #129 (line in Coconut source)
                 args = _coconut_match_set_name_args  #147 (line in Coconut source)
                 if type(None) in args:  #147 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_nullable)(_first_that_fits([tp for tp in args if tp is not type(None)]), None)  #147 (line in Coconut source)
+                    return _coconut_tail_call_of(_nullable)(_first_that_fits([tp for tp in args if tp is not type(None)]), None)  #148 (line in Coconut source)
                 else:  #147 (line in Coconut source)
                     _coconut_match_check_0 = False  #147 (line in Coconut source)
 
@@ -628,7 +632,9 @@ else:  #129 (line in Coconut source)
 
 
 def _first_that_fits(tps: T.List[T.Any]) -> FieldParser[T.Any]:  #159 (line in Coconut source)
-    _coconut_where_parsers_0 = ((tuple)((map)(fromField, tps)))  #161 (line in Coconut source)
+    _coconut_where_parsers_0 = (  #161 (line in Coconut source)
+        (tuple)(  #164 (line in Coconut source)
+        (map)(fromField, tps)))  #163 (line in Coconut source)
 
 
     return lambda f: reduce(alt, (parser(f) for parser in _coconut_where_parsers_0))  #160 (line in Coconut source)
@@ -646,4 +652,13 @@ def _enumeration(origin: T.Any) -> FieldParser[T.Any]:  #168 (line in Coconut so
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_enumeration)  #168 (line in Coconut source)
 
 
-__all__ = ["FieldParser", "Field", "ResultError", "Incompatible", "UnexpectedNull", "ConversionFailed", "fieldData", "returnError", "fromField"]  #173 (line in Coconut source)
+__all__ = [  #173 (line in Coconut source)
+    "FieldParser",  #174 (line in Coconut source)
+    "Field",  #175 (line in Coconut source)
+    "ResultError",  #176 (line in Coconut source)
+    "Incompatible",  #177 (line in Coconut source)
+    "UnexpectedNull",  #178 (line in Coconut source)
+    "ConversionFailed",  #179 (line in Coconut source)
+    "fieldData",  #180 (line in Coconut source)
+    "returnError",  #181 (line in Coconut source)
+    "fromField"]  #182 (line in Coconut source)

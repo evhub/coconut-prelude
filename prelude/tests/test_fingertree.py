@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x10ebfe2c
+# __coconut_hash__ = 0xed6e895f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_fingertree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -145,7 +145,8 @@ def tree(*values):  #22 (line in Coconut source)
 
 def ok(t, values) -> bool:  #25 (line in Coconut source)
     """Whether t has exactly these values, and its cached measures, at every depth, are right."""  #26 (line in Coconut source)
-    return list(t) == items(*values) and all(valid(t.tree)) and (not values or F.measure(t) == (Sum(len(values)), list(values)))  #27 (line in Coconut source)
+    return list(t) == items(*values) and all(valid(t.tree)) and (  #27 (line in Coconut source)
+        not values or F.measure(t) == (Sum(len(values)), list(values)))  #28 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ok)  #25 (line in Coconut source)
@@ -192,7 +193,9 @@ def valid(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _c
             middle = _coconut_match_set_name_middle  #36 (line in Coconut source)
             back = _coconut_match_set_name_back  #36 (line in Coconut source)
 
-            return [1 <= len(front) <= 4 and 1 <= len(back) <= 4, total[1] == [x.value for part in (front, F._items(middle), back) for node in part for x in leaves(node)], *valid(middle)]  #36 (line in Coconut source)
+            return [1 <= len(front) <= 4 and 1 <= len(back) <= 4,  #37 (line in Coconut source)
+                total[1] == [x.value for part in (front, F._items(middle), back) for node in part for x in leaves(node)],  #38 (line in Coconut source)
+                *valid(middle)]  #39 (line in Coconut source)
 
     if not _coconut_match_check_0:  #41 (line in Coconut source)
         if TYPE_CHECKING:  #41 (line in Coconut source)
@@ -304,15 +307,21 @@ def test_append():  #64 (line in Coconut source)
 
 
 def test_split_and_search():  #69 (line in Coconut source)
-    assert all((ok(before, range(k)) and ok(after, range(k, n)) for n in sizes for k in range(n + 1) for before, after in [F.split(lambda m: m[0].getSum > k, tree(*range(n))),]))  #70 (line in Coconut source)
+    assert all(  #70 (line in Coconut source)
+        (ok(before, range(k)) and ok(after, range(k, n))  #71 (line in Coconut source)
+        for n in sizes for k in range(n + 1)  #72 (line in Coconut source)
+        for before, after in [F.split(lambda m: m[0].getSum > k, tree(*range(n))),]))  #73 (line in Coconut source)
     t = tree(*range(50))  #75 (line in Coconut source)
-    assert (F.takeUntil(lambda m: sum(m[1]) > 10, t) == tree(0, 1, 2, 3, 4) and len(F.dropUntil(lambda m: sum(m[1]) > 10, t)) == 45)  #76 (line in Coconut source)
+    assert (  #76 (line in Coconut source)
+        F.takeUntil(lambda m: sum(m[1]) > 10, t) == tree(0, 1, 2, 3, 4) and len(F.dropUntil(lambda m: sum(m[1]) > 10, t)) == 45)  #77 (line in Coconut source)
 
     @_coconut_tco  #80 (line in Coconut source)
     def search_at(k):  #80 (line in Coconut source)
         return _coconut_tail_call_of(F.search)(lambda before, after: before[0].getSum > k and after[0].getSum < 50 - k, t)  #80 (line in Coconut source)
 
-    assert all((ok(left, range(k)) and x == Item(k) and ok(right, range(k + 1, 50)) for k in range(50) for left, x, right in [T.cast(T.Any, search_at(k)),]))  #81 (line in Coconut source)
+    assert all(  #81 (line in Coconut source)
+        (ok(left, range(k)) and x == Item(k) and ok(right, range(k + 1, 50))  #82 (line in Coconut source)
+        for k in range(50) for left, x, right in [T.cast(T.Any, search_at(k)),]))  #83 (line in Coconut source)
     assert F.search(lambda *_: True, t) == F.OnLeft() and F.search(lambda *_: False, t) == F.OnRight()  #85 (line in Coconut source)
 
 
@@ -322,16 +331,22 @@ def test_transforming():  #88 (line in Coconut source)
     assert ok(F.reverse(t), range(30)[::-1])  #90 (line in Coconut source)
     assert ok(F.fmap_(lambda x: Item(x.value * 2), t), range(0, 60, 2))  #91 (line in Coconut source)
     assert ok(F.fmapWithPos(lambda before, x: Item(before[0].getSum * 100 + x.value), t), [101 * i for i in range(30)])  #92 (line in Coconut source)
-    assert ok(F.fmapWithContext(lambda before, x, after: Item(sum(before[1]) + x.value + sum(after[1])), t), [sum(range(30)),] * 30)  #93 (line in Coconut source)
+    assert ok(  #93 (line in Coconut source)
+        F.fmapWithContext(lambda before, x, after: Item(sum(before[1]) + x.value + sum(after[1])), t),  #94 (line in Coconut source)
+        [sum(range(30)),] * 30)  #95 (line in Coconut source)
     assert list(F.unsafeFmap(((lambda _coconut_obj: _coconut_obj.value) if TYPE_CHECKING else _coconut.operator.attrgetter("value")), t)) == [*range(30),] and F.measure(F.unsafeFmap(((lambda _coconut_obj: _coconut_obj.value) if TYPE_CHECKING else _coconut.operator.attrgetter("value")), t)) == F.measure(t)  #97 (line in Coconut source)
     assert F.foldlWithPos(lambda acc, before, x: acc + [(before[0].getSum, x.value),], [], tree(5, 6)) == [(0, 5), (1, 6)]  #98 (line in Coconut source)
     assert F.foldrWithPos(lambda before, x, acc: acc + [(before[0].getSum, x.value),], [], tree(5, 6)) == [(1, 6), (0, 5)]  #99 (line in Coconut source)
-    assert F.foldlWithContext(lambda acc, b, x, a: acc + [(b[1], x.value, a[1]),], [], tree(5, 6)) == [([], 5, [6,]), ([5,], 6, [])]  #100 (line in Coconut source)
-    assert F.foldrWithContext(lambda b, x, a, acc: acc + [(b[1], x.value, a[1]),], [], tree(5, 6)) == [([5,], 6, []), ([], 5, [6,])]  #103 (line in Coconut source)
+    assert F.foldlWithContext(lambda acc, b, x, a: acc + [(b[1], x.value, a[1]),], [], tree(5, 6)) == [  #100 (line in Coconut source)
+        ([], 5, [6,]), ([5,], 6, [])]  #101 (line in Coconut source)
+    assert F.foldrWithContext(lambda b, x, a, acc: acc + [(b[1], x.value, a[1]),], [], tree(5, 6)) == [  #103 (line in Coconut source)
+        ([5,], 6, []), ([], 5, [6,])]  #104 (line in Coconut source)
     assert F.traverse_(lambda x: Just(Item(x.value + 1)), t) == Just(tree(*range(1, 31)))  #106 (line in Coconut source)
     assert F.traverse_(lambda x: nothing if x.value == 7 else Just(x), t) == nothing  #107 (line in Coconut source)
-    assert F.traverseWithPos(lambda before, x: [Item(len(before[1])), x], tree(8, 9)) == [tree(0, 1), tree(0, 9), tree(8, 1), tree(8, 9)]  #108 (line in Coconut source)
-    assert (list)((map)(list, F.unsafeTraverse(lambda x: [x.value, -x.value], tree(1, 2)))) == [[1, 2], [1, -2], [-1, 2], [-1, -2]]  #111 (line in Coconut source)
+    assert F.traverseWithPos(lambda before, x: [Item(len(before[1])), x], tree(8, 9)) == [  #108 (line in Coconut source)
+        tree(0, 1), tree(0, 9), tree(8, 1), tree(8, 9)]  #109 (line in Coconut source)
+    assert (list)((map)(list, F.unsafeTraverse(lambda x: [x.value, -x.value], tree(1, 2)))) == [  #111 (line in Coconut source)
+        [1, 2], [1, -2], [-1, 2], [-1, -2]]  #112 (line in Coconut source)
     assert show(tree(1)) == "fromList [Item 1]" and repr(tree(1)) == "fromList([Item(value=1)])"  #114 (line in Coconut source)
 
 
@@ -408,7 +423,11 @@ def test_priority_queue():  #126 (line in Coconut source)
 
 
 
-composers = [(I.Interval(1685, 1750), "Bach"), (I.Interval(1685, 1759), "Handel"), (I.Interval(1732, 1809), "Haydn"), (I.Interval(1756, 1791), "Mozart"), (I.Interval(1770, 1827), "Beethoven"), (I.Interval(1782, 1840), "Paganini"), (I.Interval(1797, 1828), "Schubert"), (I.Interval(1803, 1869), "Berlioz"), (I.Interval(1810, 1849), "Chopin"), (I.Interval(1833, 1897), "Brahms"), (I.Interval(1838, 1875), "Bizet")]  #139 (line in Coconut source)
+composers = [  #139 (line in Coconut source)
+    (I.Interval(1685, 1750), "Bach"), (I.Interval(1685, 1759), "Handel"), (I.Interval(1732, 1809), "Haydn"),  #140 (line in Coconut source)
+    (I.Interval(1756, 1791), "Mozart"), (I.Interval(1770, 1827), "Beethoven"), (I.Interval(1782, 1840), "Paganini"),  #141 (line in Coconut source)
+    (I.Interval(1797, 1828), "Schubert"), (I.Interval(1803, 1869), "Berlioz"), (I.Interval(1810, 1849), "Chopin"),  #142 (line in Coconut source)
+    (I.Interval(1833, 1897), "Brahms"), (I.Interval(1838, 1875), "Bizet")]  #143 (line in Coconut source)
 
 
 def names(found):  #147 (line in Coconut source)
@@ -447,7 +466,10 @@ def test_interval_map_laws():  #166 (line in Coconut source)
     m = I.fromList(entries)  #173 (line in Coconut source)
     ordered = sorted(entries, key=_coconut.operator.itemgetter((0)))  #174 (line in Coconut source)
     assert I.toList(m) == ordered  #175 (line in Coconut source)
-    assert all((I.intersections(i, m) == [(j, x) for j, x in ordered if j.low <= i.high and i.low <= j.high] and I.dominators(i, m) == [(j, x) for j, x in ordered if j.low <= i.low and i.high <= j.high] for i, _ in entries[:50]))  #176 (line in Coconut source)
+    assert all(  #176 (line in Coconut source)
+        (I.intersections(i, m) == [(j, x) for j, x in ordered if j.low <= i.high and i.low <= j.high]  #177 (line in Coconut source)
+        and I.dominators(i, m) == [(j, x) for j, x in ordered if j.low <= i.low and i.high <= j.high]  #178 (line in Coconut source)
+        for i, _ in entries[:50]))  #179 (line in Coconut source)
 # (in a union, the first map's entries come before the second's for the same interval)
     assert I.toList(I.union_(I.fromList(entries[:100]), I.fromList(entries[100:]))) == ordered  #182 (line in Coconut source)
     assert (mappend)(I.fromList(entries[:3]), I.empty) == I.fromList(entries[:3])  #183 (line in Coconut source)

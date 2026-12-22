@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7e8170e3
+# __coconut_hash__ = 0xcfba7ccb
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/FilePath/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ operators </> and <.> (from prelude.System.FilePath import operator </>).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -230,7 +230,8 @@ def joinDrive(drive: str, p: str) -> str:  #110 (line in Coconut source)
     """
     joinDrive :: FilePath -> FilePath -> FilePath
     """  #113 (line in Coconut source)
-    return drive + p if not (drive and p) or isPathSeparator(drive[-1]) or (_os.name == "nt" and drive[1:] == ":") else (drive + pathSeparator + p)  #114 (line in Coconut source)
+    return drive + p if not (drive and p) or isPathSeparator(drive[-1]) or (_os.name == "nt" and drive[1:] == ":") else (  #114 (line in Coconut source)
+        drive + pathSeparator + p)  #115 (line in Coconut source)
 
 
 # Extensions:
@@ -700,4 +701,54 @@ def makeValid(p: str) -> str:  #428 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeValid)  #428 (line in Coconut source)
 
 
-__all__ = ["FilePath", "pathSeparator", "pathSeparators", "searchPathSeparator", "extSeparator", "isPathSeparator", "splitSearchPath", "splitExtension", "takeExtension", "dropExtension", "replaceExtension", "addExtension", "hasExtension", "isExtensionOf", "stripExtension", "splitExtensions", "takeExtensions", "dropExtensions", "_coconut_op_U3c_U2e_U3e", "splitFileName", "takeFileName", "replaceFileName", "dropFileName", "takeBaseName", "replaceBaseName", "takeDirectory", "replaceDirectory", "combine", "_coconut_op_U3c_U2f_U3e", "splitPath", "splitDirectories", "joinPath", "normalise", "makeRelative", "isAbsolute", "isRelative", "hasTrailingPathSeparator", "addTrailingPathSeparator", "dropTrailingPathSeparator", "equalFilePath", "isValid", "isSearchPathSeparator", "isExtSeparator", "getSearchPath", "splitDrive", "joinDrive", "takeDrive", "dropDrive", "hasDrive", "isDrive", "replaceExtensions", "_coconut_op_U2d_U3c_U2e_U3e", "makeValid"]  #435 (line in Coconut source)
+__all__ = [  #435 (line in Coconut source)
+    "FilePath",  #436 (line in Coconut source)
+    "pathSeparator",  #437 (line in Coconut source)
+    "pathSeparators",  #438 (line in Coconut source)
+    "searchPathSeparator",  #439 (line in Coconut source)
+    "extSeparator",  #440 (line in Coconut source)
+    "isPathSeparator",  #441 (line in Coconut source)
+    "splitSearchPath",  #442 (line in Coconut source)
+    "splitExtension",  #443 (line in Coconut source)
+    "takeExtension",  #444 (line in Coconut source)
+    "dropExtension",  #445 (line in Coconut source)
+    "replaceExtension",  #446 (line in Coconut source)
+    "addExtension",  #447 (line in Coconut source)
+    "hasExtension",  #448 (line in Coconut source)
+    "isExtensionOf",  #449 (line in Coconut source)
+    "stripExtension",  #450 (line in Coconut source)
+    "splitExtensions",  #451 (line in Coconut source)
+    "takeExtensions",  #452 (line in Coconut source)
+    "dropExtensions", "_coconut_op_U3c_U2e_U3e",  #453 (line in Coconut source)
+    "splitFileName",  #455 (line in Coconut source)
+    "takeFileName",  #456 (line in Coconut source)
+    "replaceFileName",  #457 (line in Coconut source)
+    "dropFileName",  #458 (line in Coconut source)
+    "takeBaseName",  #459 (line in Coconut source)
+    "replaceBaseName",  #460 (line in Coconut source)
+    "takeDirectory",  #461 (line in Coconut source)
+    "replaceDirectory",  #462 (line in Coconut source)
+    "combine", "_coconut_op_U3c_U2f_U3e",  #463 (line in Coconut source)
+    "splitPath",  #465 (line in Coconut source)
+    "splitDirectories",  #466 (line in Coconut source)
+    "joinPath",  #467 (line in Coconut source)
+    "normalise",  #468 (line in Coconut source)
+    "makeRelative",  #469 (line in Coconut source)
+    "isAbsolute",  #470 (line in Coconut source)
+    "isRelative",  #471 (line in Coconut source)
+    "hasTrailingPathSeparator",  #472 (line in Coconut source)
+    "addTrailingPathSeparator",  #473 (line in Coconut source)
+    "dropTrailingPathSeparator",  #474 (line in Coconut source)
+    "equalFilePath",  #475 (line in Coconut source)
+    "isValid",  #476 (line in Coconut source)
+    "isSearchPathSeparator",  #477 (line in Coconut source)
+    "isExtSeparator",  #478 (line in Coconut source)
+    "getSearchPath",  #479 (line in Coconut source)
+    "splitDrive",  #480 (line in Coconut source)
+    "joinDrive",  #481 (line in Coconut source)
+    "takeDrive",  #482 (line in Coconut source)
+    "dropDrive",  #483 (line in Coconut source)
+    "hasDrive",  #484 (line in Coconut source)
+    "isDrive",  #485 (line in Coconut source)
+    "replaceExtensions", "_coconut_op_U2d_U3c_U2e_U3e",  #486 (line in Coconut source)
+    "makeValid"]  #488 (line in Coconut source)

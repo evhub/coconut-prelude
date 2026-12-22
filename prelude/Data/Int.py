@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x93a0239c
+# __coconut_hash__ = 0xeb89d6af
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Int.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ with other ints stays in the fixed-width type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -304,4 +304,10 @@ class Int64(FixedInt):  #118 (line in Coconut source)
     _bits = 64  #120 (line in Coconut source)
 
 
-__all__ = ["FixedInt", "Int8", "Int16", "Int32", "Int64", "Int"]  #123 (line in Coconut source)
+__all__ = [  #123 (line in Coconut source)
+    "FixedInt",  #124 (line in Coconut source)
+    "Int8",  #125 (line in Coconut source)
+    "Int16",  #126 (line in Coconut source)
+    "Int32",  #127 (line in Coconut source)
+    "Int64",  #128 (line in Coconut source)
+    "Int"]  #129 (line in Coconut source)

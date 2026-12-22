@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1599346a
+# __coconut_hash__ = 0xbcc38426
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Attoparsec/Combinator.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ Control.Applicative, but many_ and many1 have more exact types.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -279,4 +279,26 @@ def eitherP(p: Parser[_coconut_typevar_A_9], q: Parser[_coconut_typevar_B_1]) ->
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(eitherP)  #123 (line in Coconut source)
 
 
-__all__ = ["_coconut_op_U3c_U3f_U3e", "Parser", "atEnd", "endOfInput", "feed", "lookAhead", "satisfyElem", "try_", "choice", "option", "many_", "many1", "many1_", "count", "manyTill", "manyTill_", "sepBy", "sepBy_", "sepBy1", "sepBy1_", "skipMany", "skipMany1", "eitherP"]  #130 (line in Coconut source)
+__all__ = ["_coconut_op_U3c_U3f_U3e",  #130 (line in Coconut source)
+    "Parser",  #132 (line in Coconut source)
+    "atEnd",  #133 (line in Coconut source)
+    "endOfInput",  #134 (line in Coconut source)
+    "feed",  #135 (line in Coconut source)
+    "lookAhead",  #136 (line in Coconut source)
+    "satisfyElem",  #137 (line in Coconut source)
+    "try_",  #138 (line in Coconut source)
+    "choice",  #139 (line in Coconut source)
+    "option",  #140 (line in Coconut source)
+    "many_",  #141 (line in Coconut source)
+    "many1",  #142 (line in Coconut source)
+    "many1_",  #143 (line in Coconut source)
+    "count",  #144 (line in Coconut source)
+    "manyTill",  #145 (line in Coconut source)
+    "manyTill_",  #146 (line in Coconut source)
+    "sepBy",  #147 (line in Coconut source)
+    "sepBy_",  #148 (line in Coconut source)
+    "sepBy1",  #149 (line in Coconut source)
+    "sepBy1_",  #150 (line in Coconut source)
+    "skipMany",  #151 (line in Coconut source)
+    "skipMany1",  #152 (line in Coconut source)
+    "eitherP"]  #153 (line in Coconut source)

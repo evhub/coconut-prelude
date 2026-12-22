@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe58b53ad
+# __coconut_hash__ = 0xda5babc8
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/Random/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ System.Random.Stateful for generators that live in a monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -147,7 +147,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shift_xor_multiply)  #44 (line
 
 @_coconut_tco  #47 (line in Coconut source)
 def _mix64(z: int) -> int:  #47 (line in Coconut source)
-    return _coconut_tail_call_of(((lambda y: y ^ (y >> 33))))((_shift_xor_multiply)(33, 0xC4CEB9FE1A85EC53, (_shift_xor_multiply)(33, 0xFF51AFD7ED558CCD, z)))  #48 (line in Coconut source)
+    return _coconut_tail_call_of(((lambda y: y ^ (y >> 33))))(  #48 (line in Coconut source)
+        (_shift_xor_multiply)(33, 0xC4CEB9FE1A85EC53,  #51 (line in Coconut source)
+        (_shift_xor_multiply)(33, 0xFF51AFD7ED558CCD, z)))  #50 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mix64)  #47 (line in Coconut source)
@@ -155,7 +157,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mix64)  #47 (line in Coconut s
 
 @_coconut_tco  #56 (line in Coconut source)
 def _mix64_variant13(z: int) -> int:  #56 (line in Coconut source)
-    return _coconut_tail_call_of(((lambda y: y ^ (y >> 31))))((_shift_xor_multiply)(27, 0x94D049BB133111EB, (_shift_xor_multiply)(30, 0xBF58476D1CE4E5B9, z)))  #57 (line in Coconut source)
+    return _coconut_tail_call_of(((lambda y: y ^ (y >> 31))))(  #57 (line in Coconut source)
+        (_shift_xor_multiply)(27, 0x94D049BB133111EB,  #60 (line in Coconut source)
+        (_shift_xor_multiply)(30, 0xBF58476D1CE4E5B9, z)))  #59 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mix64_variant13)  #56 (line in Coconut source)
@@ -749,7 +753,7 @@ def _random_each(step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing
 # a tuple of step(arg, g) for each arg, threading g through
     def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #186 (line in Coconut source)
         if TYPE_CHECKING:  #186 (line in Coconut source)
-            acc = arg = _coconut.typing.cast(_coconut.typing.Any, None)  #186 (line in Coconut source)
+            acc = arg = _coconut.typing.cast(_coconut.typing.Any, None)  #187 (line in Coconut source)
         else:  #186 (line in Coconut source)
             try: acc = _coconut_lambda_locals_0['acc'] if 'acc' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #186 (line in Coconut source)
             except _coconut.NameError: pass  #186 (line in Coconut source)
@@ -763,7 +767,7 @@ def _random_each(step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing
                 _coconut_match_set_name_g2 = _coconut_sentinel  #186 (line in Coconut source)
                 x = _coconut_sentinel  #186 (line in Coconut source)
                 g2 = _coconut_sentinel  #186 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #186 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #187 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #186 (line in Coconut source)
             if _coconut_match_args_len == 1:  #186 (line in Coconut source)
@@ -780,10 +784,13 @@ def _random_each(step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(acc, arg) => step(arg, acc[1]) |> (def ((x, g2)) => (acc[0] + (x,), g2)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #186 (line in Coconut source)
             if _coconut_match_check_6 is False:  #186 (line in Coconut source)
                 raise _coconut_FunctionMatchError('(acc, arg) => step(arg, acc[1]) |> (def ((x, g2)) => (acc[0] + (x,), g2)),', _coconut_match_args)  #186 (line in Coconut source)
-            return (acc[0] + (x,), g2)  #186 (line in Coconut source)
+            return (acc[0] + (x,), g2)  #187 (line in Coconut source)
 
         return _coconut_lambda_5  #186 (line in Coconut source)
-    return reduce(lambda acc, arg: ((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: acc, lambda: arg, )))))(step(arg, acc[1])), args, ((), g))  #186 (line in Coconut source)
+    return reduce(  #186 (line in Coconut source)
+        lambda acc, arg: ((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: acc, lambda: arg, )))))(step(arg, acc[1])),  #187 (line in Coconut source)
+        args,  #188 (line in Coconut source)
+        ((), g))  #189 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_random_each)  #184 (line in Coconut source)
@@ -1025,7 +1032,8 @@ else:  #196 (line in Coconut source)
                     g = _coconut_match_set_name_g  #209 (line in Coconut source)
                     if _origin(tp) is str or _is_bounded_enum(_origin(tp)):  #209 (line in Coconut source)
 
-                        return _coconut_tail_call_of(randomR)((minBound(_origin(tp)), maxBound(_origin(tp))), g)  #209 (line in Coconut source)
+                        return _coconut_tail_call_of(randomR)(  #209 (line in Coconut source)
+                            (minBound(_origin(tp)), maxBound(_origin(tp))), g)  #210 (line in Coconut source)
                     else:  #209 (line in Coconut source)
                         _coconut_match_check_7 = False  #209 (line in Coconut source)
 
@@ -1354,7 +1362,8 @@ else:  #377 (line in Coconut source)
                     if _coconut_match_check_9 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_36, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_36, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_36, _coconut.str_like_types)):  #383 (line in Coconut source)
                         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def isInRange:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #383 (line in Coconut source)
 
-                    return all((isInRange((lo, hi), x) for lo, hi, x in zip(los, his, xs)))  #383 (line in Coconut source)
+                    return all(  #383 (line in Coconut source)
+                        (isInRange((lo, hi), x) for lo, hi, x in zip(los, his, xs)))  #384 (line in Coconut source)
                 else:  #383 (line in Coconut source)
                     _coconut_match_check_9 = False  #383 (line in Coconut source)
 
@@ -1518,7 +1527,8 @@ def mkSeed(raw: bytes, tp: T.Any=StdGen) -> T.Any:  #456 (line in Coconut source
     """  #460 (line in Coconut source)
     if len(raw) == seedSize(tp):  #461 (line in Coconut source)
         return _coconut_tail_call_of(pure)(Seed(raw))  #461 (line in Coconut source)
-    return _coconut_tail_call_of(fail)("Unexpected number of bytes: {_coconut_format_0}. Exactly {_coconut_format_1} bytes is required by the {_coconut_format_2}".format(_coconut_format_0=(len(raw)), _coconut_format_1=(seedSize(tp)), _coconut_format_2=(tp.__name__)))  #461 (line in Coconut source)
+    return _coconut_tail_call_of(fail)(  #461 (line in Coconut source)
+        "Unexpected number of bytes: {_coconut_format_0}. Exactly {_coconut_format_1} bytes is required by the {_coconut_format_2}".format(_coconut_format_0=(len(raw)), _coconut_format_1=(seedSize(tp)), _coconut_format_2=(tp.__name__)))  #462 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkSeed)  #456 (line in Coconut source)
@@ -1557,7 +1567,7 @@ def withSeedFile(path: str, action: _coconut.typing.Callable[[Seed], IO[(_coconu
             _coconut_match_set_name_seed = _coconut_sentinel  #482 (line in Coconut source)
             x = _coconut_sentinel  #482 (line in Coconut source)
             seed = _coconut_sentinel  #482 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #482 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #484 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #482 (line in Coconut source)
         if _coconut_match_args_len == 1:  #482 (line in Coconut source)
@@ -1574,9 +1584,10 @@ def withSeedFile(path: str, action: _coconut.typing.Callable[[Seed], IO[(_coconu
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \') `bind` (def ((x, seed)) => IO(() => _write_bytes(path, seed.unSeed)) |> fmap$(const(x)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #482 (line in Coconut source)
         if _coconut_match_check_10 is False:  #482 (line in Coconut source)
             raise _coconut_FunctionMatchError(') `bind` (def ((x, seed)) => IO(() => _write_bytes(path, seed.unSeed)) |> fmap$(const(x)))', _coconut_match_args)  #482 (line in Coconut source)
-        return (fmap)(const(x), IO(lambda: _write_bytes(path, seed.unSeed)))  #482 (line in Coconut source)
+        return (fmap)(const(x), IO(lambda: _write_bytes(path, seed.unSeed)))  #484 (line in Coconut source)
 
-    return _coconut_tail_call_of((bind))((bind)(IO(lambda: _read_bytes(path)), (lambda raw: (bind)(((asTypeOf)(mkSeed(raw, tp), IO(_coconut_partial(ident, ())))), action))), (_coconut_lambda_7))  #482 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((bind)(IO(lambda: _read_bytes(path)),  #482 (line in Coconut source)
+        (lambda raw: (bind)(((asTypeOf)(mkSeed(raw, tp), IO(_coconut_partial(ident, ())))), action))), (_coconut_lambda_7))  #483 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSeedFile)  #477 (line in Coconut source)
@@ -1598,4 +1609,53 @@ def _write_bytes(path: str, raw: bytes) -> None:  #492 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_bytes)  #492 (line in Coconut source)
 
 
-__all__ = ["StdGen", "mkStdGen", "genWord64", "genWord32", "genWord64R", "split", "randomR", "random", "randomRs", "randoms", "uniform", "uniformR", "initStdGen", "getStdGen", "setStdGen", "newStdGen", "getStdRandom", "randomIO", "randomRIO", "RandomGen", "SplitGen", "splitGen", "mkStdGen64", "genWord8", "genWord16", "genWord32R", "uniforms", "uniformRs", "uniformList", "uniformListR", "uniformShuffleList", "uniformByteString", "uniformShortByteString", "genByteString", "genShortByteString", "isInRange", "SeedGen", "Seed", "toSeed", "fromSeed", "toSeed64", "fromSeed64", "seedSize", "mkSeed", "unSeed", "mkSeedFromByteString", "unSeedToByteString", "withSeed", "withSeedFile"]  #497 (line in Coconut source)
+__all__ = [  #497 (line in Coconut source)
+    "StdGen",  #498 (line in Coconut source)
+    "mkStdGen",  #499 (line in Coconut source)
+    "genWord64",  #500 (line in Coconut source)
+    "genWord32",  #501 (line in Coconut source)
+    "genWord64R",  #502 (line in Coconut source)
+    "split",  #503 (line in Coconut source)
+    "randomR",  #504 (line in Coconut source)
+    "random",  #505 (line in Coconut source)
+    "randomRs",  #506 (line in Coconut source)
+    "randoms",  #507 (line in Coconut source)
+    "uniform",  #508 (line in Coconut source)
+    "uniformR",  #509 (line in Coconut source)
+    "initStdGen",  #510 (line in Coconut source)
+    "getStdGen",  #511 (line in Coconut source)
+    "setStdGen",  #512 (line in Coconut source)
+    "newStdGen",  #513 (line in Coconut source)
+    "getStdRandom",  #514 (line in Coconut source)
+    "randomIO",  #515 (line in Coconut source)
+    "randomRIO",  #516 (line in Coconut source)
+    "RandomGen",  #517 (line in Coconut source)
+    "SplitGen",  #518 (line in Coconut source)
+    "splitGen",  #519 (line in Coconut source)
+    "mkStdGen64",  #520 (line in Coconut source)
+    "genWord8",  #521 (line in Coconut source)
+    "genWord16",  #522 (line in Coconut source)
+    "genWord32R",  #523 (line in Coconut source)
+    "uniforms",  #524 (line in Coconut source)
+    "uniformRs",  #525 (line in Coconut source)
+    "uniformList",  #526 (line in Coconut source)
+    "uniformListR",  #527 (line in Coconut source)
+    "uniformShuffleList",  #528 (line in Coconut source)
+    "uniformByteString",  #529 (line in Coconut source)
+    "uniformShortByteString",  #530 (line in Coconut source)
+    "genByteString",  #531 (line in Coconut source)
+    "genShortByteString",  #532 (line in Coconut source)
+    "isInRange",  #533 (line in Coconut source)
+    "SeedGen",  #534 (line in Coconut source)
+    "Seed",  #535 (line in Coconut source)
+    "toSeed",  #536 (line in Coconut source)
+    "fromSeed",  #537 (line in Coconut source)
+    "toSeed64",  #538 (line in Coconut source)
+    "fromSeed64",  #539 (line in Coconut source)
+    "seedSize",  #540 (line in Coconut source)
+    "mkSeed",  #541 (line in Coconut source)
+    "unSeed",  #542 (line in Coconut source)
+    "mkSeedFromByteString",  #543 (line in Coconut source)
+    "unSeedToByteString",  #544 (line in Coconut source)
+    "withSeed",  #545 (line in Coconut source)
+    "withSeedFile"]  #546 (line in Coconut source)

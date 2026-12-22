@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3066b6b9
+# __coconut_hash__ = 0x31f5b8a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_monad_loops.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -161,7 +161,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_loop)  #48 (line in Coconu
 
 @_coconut_tco  #62 (line in Coconut source)
 def then_(m: T.Any, m2: T.Any) -> T.Any:  #62 (line in Coconut source)
-    return _coconut_tail_call_of(((lambda mm: IO(lambda: unIO(unIO(mm))))))((fmap)(const(m2), m))  #62 (line in Coconut source)
+    return _coconut_tail_call_of(((lambda mm: IO(lambda: unIO(unIO(mm))))))(  #65 (line in Coconut source)
+        (fmap)(const(m2), m))  #64 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(then_)  #62 (line in Coconut source)
@@ -193,14 +194,16 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_state_loops)  #69 (line in
 
 def test_conditions() -> None:  #90 (line in Coconut source)
     assert (whenJust(Just(1), lambda x: [x,]), whenJustM([Just(1), nothing], lambda x: [x,])) == ([1,], [1, ()])  #91 (line in Coconut source)
-    assert (((lambda m: [2,] if m == pure(2) else []))((fmap)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), pureIf(True, 1))), whenMaybe(True, [1,])) == ([2,], [Just(1),])  #92 (line in Coconut source)
+    assert (((lambda m: [2,] if m == pure(2) else []))((fmap)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), pureIf(True, 1))), whenMaybe(True, [1,])) == ([2,]  #92 (line in Coconut source)
+        , [Just(1),])  #93 (line in Coconut source)
     assert whenMaybeM([True, False], [1, 2]) == [Just(1), Just(2), nothing]  #95 (line in Coconut source)
     assert (maybeM([0,], lambda x: [x,], [Just(1), nothing]), fromMaybeM([0,], [Just(1), nothing])) == ([1, 0], [1, 0])  #96 (line in Coconut source)
     assert eitherM(lambda x: [x,], lambda x: [-x,], [Left(1), Right(2)]) == [1, -2]  #97 (line in Coconut source)
     assert [n for n in (1, 5) if guarded((_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ())), n) == pure(n)] == [5,]  #98 (line in Coconut source)
     assert guardedA(lambda x: [x > 2,], 5) == [pure(5),]  #99 (line in Coconut source)
     assert (whenM([True,], [5,]), unlessM([True,], [5,]), notM([True, False])) == ([5,], [(),], [False, True])  #100 (line in Coconut source)
-    assert (((_coconut_op_U7c_U7c_U5e)(Just(True), nothing)), ((_coconut_op_U7c_U7c_U5e)(Just(False), nothing)), ((_coconut_op_U26_U26_U5e)(Just(False), nothing))) == (Just(True), nothing, Just(False))  #101 (line in Coconut source)
+    assert (((_coconut_op_U7c_U7c_U5e)(Just(True), nothing)), ((_coconut_op_U7c_U7c_U5e)(Just(False), nothing)), ((_coconut_op_U26_U26_U5e)(Just(False), nothing))) == (  #101 (line in Coconut source)
+        Just(True), nothing, Just(False))  #102 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_conditions)  #90 (line in Coconut source)
@@ -228,7 +231,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lists)  #106 (line in Coco
 
 def test_monad_loops_lists() -> None:  #123 (line in Coconut source)
     assert L.concatM([lambda x: [x, x + 1], lambda x: [x * 2,]])(1) == [2, 4]  #124 (line in Coconut source)
-    assert (L.anyPM([lambda x: Just(x > 5), lambda x: Just(x < 2)], 1), L.allPM([lambda x: Just(x > 5),], 1)) == (Just(True), Just(False))  #125 (line in Coconut source)
+    assert (L.anyPM([lambda x: Just(x > 5), lambda x: Just(x < 2)], 1), L.allPM([lambda x: Just(x > 5),], 1)) == (  #125 (line in Coconut source)
+        Just(True), Just(False))  #126 (line in Coconut source)
     small = lambda x: Just(x < 3)  #128 (line in Coconut source)
     assert L.takeWhileM(small, [1, 2, 3, 1]) == Just([1, 2])  #129 (line in Coconut source)
     assert L.dropWhileM(small, [1, 2, 3, 1]) == Just([3, 1])  #130 (line in Coconut source)
@@ -236,8 +240,10 @@ def test_monad_loops_lists() -> None:  #123 (line in Coconut source)
     size = lambda x: Just(len(x))  #132 (line in Coconut source)
     words = ["bb", "a", "ccc", "c", "ddd"]  #133 (line in Coconut source)
     assert (L.minimaOnM(size, words), L.maximaOnM(size, words)) == (Just(["a", "c"]), Just(["ccc", "ddd"]))  #134 (line in Coconut source)
-    assert (L.minimumOnM(size, words), L.maximumOnM(size, words), L.minimumOnM(size, [])) == (Just(Just("a")), Just(Just("ccc")), pure(nothing))  #135 (line in Coconut source)
-    assert (L.minimumByM(_coconut_base_compose(compare, (Just, 0, False)), [2, 1]), L.maximumByM(_coconut_base_compose(compare, (Just, 0, False)), [2, 1])) == (Just(Just(1)), Just(Just(2)))  #138 (line in Coconut source)
+    assert (L.minimumOnM(size, words), L.maximumOnM(size, words), L.minimumOnM(size, [])) == (  #135 (line in Coconut source)
+        Just(Just("a")), Just(Just("ccc")), pure(nothing))  #136 (line in Coconut source)
+    assert (L.minimumByM(_coconut_base_compose(compare, (Just, 0, False)), [2, 1]), L.maximumByM(_coconut_base_compose(compare, (Just, 0, False)), [2, 1])) == (  #138 (line in Coconut source)
+        Just(Just(1)), Just(Just(2)))  #139 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_monad_loops_lists)  #123 (line in Coconut source)

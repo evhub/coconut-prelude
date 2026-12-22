@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x495046f1
+# __coconut_hash__ = 0xde134f35
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Either/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ everything in Data.Either.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -414,5 +414,12 @@ def mapRight(func: _coconut.typing.Callable[[T.Any], T.Any], e: Either[T.Any, T.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapRight)  #67 (line in Coconut source)
 
 
-__all__ = ["fromEither", "fromLeft_", "fromRight_", "eitherToMaybe", "maybeToEither", "mapLeft", "mapRight"]  #74 (line in Coconut source)
+__all__ = [  #74 (line in Coconut source)
+    "fromEither",  #75 (line in Coconut source)
+    "fromLeft_",  #76 (line in Coconut source)
+    "fromRight_",  #77 (line in Coconut source)
+    "eitherToMaybe",  #78 (line in Coconut source)
+    "maybeToEither",  #79 (line in Coconut source)
+    "mapLeft",  #80 (line in Coconut source)
+    "mapRight"]  #81 (line in Coconut source)
 __all__.extend(_Either.__all__)  # NOQA (re-exported; pyright reads this form)  #83 (line in Coconut source)

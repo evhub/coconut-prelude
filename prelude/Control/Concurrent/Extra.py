@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd54d26db
+# __coconut_hash__ = 0xcd7bead4
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Concurrent/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ actions that run once, along with everything in Control.Concurrent.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -283,7 +283,9 @@ def withLockTry(lock: Lock, action: IO[_coconut_typevar_A_4]) -> IO[Maybe[_cocon
     withLockTry :: Lock -> IO a -> IO (Maybe a)
     -- withLock, but gives Nothing if something else has the lock
     """  #86 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(lambda restore: (bind)(tryTakeMVar(lock.var), (lambda m: ((finally_)(((bind)(restore(action), (lambda x: IO(lambda: Just(x))))), putMVar(lock.var, ())) if (isinstance)(m, Just) else IO(lambda: nothing)))))  #87 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(lambda restore: (bind)(tryTakeMVar(lock.var), (lambda m:  #87 (line in Coconut source)
+        ((finally_)(((bind)(restore(action), (lambda x: IO(lambda: Just(x))))), putMVar(lock.var, ())) if (isinstance)(m, Just)  #88 (line in Coconut source)
+        else IO(lambda: nothing)))))  #89 (line in Coconut source)
 
 
 # Vars (MVars that are never empty):
@@ -371,7 +373,9 @@ def signalBarrier(barrier: Barrier[_coconut_typevar_A_7], x: _coconut_typevar_A_
     """
     signalBarrier :: Barrier a -> a -> IO ()
     """  #130 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(tryPutMVar(barrier.var, x), (lambda ok: (pure(()) if ok else IO(lambda: error("Control.Concurrent.Extra.signalBarrier: the barrier has already been signaled")))))  #131 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(tryPutMVar(barrier.var, x), (lambda ok: (  #131 (line in Coconut source)
+        pure(()) if ok  #132 (line in Coconut source)
+        else IO(lambda: error("Control.Concurrent.Extra.signalBarrier: the barrier has already been signaled")))))  #133 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(signalBarrier)  #127 (line in Coconut source)
@@ -403,5 +407,25 @@ def waitBarrierMaybe(barrier: Barrier[_coconut_typevar_A_9]) -> IO[Maybe[_coconu
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitBarrierMaybe)  #144 (line in Coconut source)
 
 
-__all__ = ["withNumCapabilities", "once", "onceFork", "Lock", "newLock", "withLock", "withLockTry", "Var", "newVar", "readVar", "modifyVar", "modifyVar_", "withVar", "writeVar", "writeVar_", "Barrier", "newBarrier", "signalBarrier", "waitBarrier", "waitBarrierMaybe"]  #151 (line in Coconut source)
+__all__ = [  #151 (line in Coconut source)
+    "withNumCapabilities",  #152 (line in Coconut source)
+    "once",  #153 (line in Coconut source)
+    "onceFork",  #154 (line in Coconut source)
+    "Lock",  #155 (line in Coconut source)
+    "newLock",  #156 (line in Coconut source)
+    "withLock",  #157 (line in Coconut source)
+    "withLockTry",  #158 (line in Coconut source)
+    "Var",  #159 (line in Coconut source)
+    "newVar",  #160 (line in Coconut source)
+    "readVar",  #161 (line in Coconut source)
+    "modifyVar",  #162 (line in Coconut source)
+    "modifyVar_",  #163 (line in Coconut source)
+    "withVar",  #164 (line in Coconut source)
+    "writeVar",  #165 (line in Coconut source)
+    "writeVar_",  #166 (line in Coconut source)
+    "Barrier",  #167 (line in Coconut source)
+    "newBarrier",  #168 (line in Coconut source)
+    "signalBarrier",  #169 (line in Coconut source)
+    "waitBarrier",  #170 (line in Coconut source)
+    "waitBarrierMaybe"]  #171 (line in Coconut source)
 __all__.extend(_Concurrent.__all__)  # NOQA (re-exported; pyright reads this form)  #173 (line in Coconut source)

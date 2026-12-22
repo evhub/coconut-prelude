@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x455ad512
+# __coconut_hash__ = 0xa26e4bfb
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_optparse2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -259,12 +259,21 @@ def commands(*names: str) -> T.Any:  #99 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(commands)  #99 (line in Coconut source)
 
 
-add = info(liftA2(lambda name, force: (name, force), strArgument(metavar("NAME")), switch((_coconut_op_U3c_U3e)(long("force"), help("Overwrite it")))), progDesc("Add a thing"))  #102 (line in Coconut source)
-cli = info((_coconut_op_U3c_U2a_U2a_U3e)(liftA2(lambda cmd, verbose: (cmd, verbose), hsubparser((_coconut_op_U3c_U3e)(command("add", add), command("remove", info(strArgument(), progDesc("Remove a thing"))))), switch((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("verbose"), short("v")), help("Say more")))), helper))  #108 (line in Coconut source)
+add = info(  #102 (line in Coconut source)
+    liftA2(  #103 (line in Coconut source)
+        lambda name, force: (name, force), strArgument(metavar("NAME")), switch((_coconut_op_U3c_U3e)(long("force"), help("Overwrite it")))),  #104 (line in Coconut source)
+    progDesc("Add a thing"))  #106 (line in Coconut source)
+cli = info((_coconut_op_U3c_U2a_U2a_U3e)(  #108 (line in Coconut source)
+    liftA2(  #109 (line in Coconut source)
+        lambda cmd, verbose: (cmd, verbose),  #110 (line in Coconut source)
+        hsubparser((_coconut_op_U3c_U3e)(command("add", add), command("remove", info(strArgument(), progDesc("Remove a thing"))))),  #111 (line in Coconut source)
+        switch((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("verbose"), short("v")), help("Say more")))),  #112 (line in Coconut source)
+    helper))  #114 (line in Coconut source)
 
 
 def test_help_is_wrapped() -> None:  #118 (line in Coconut source)
-    described = option(auto, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("size"), short("s")), metavar("A_LONG_METAVARIABLE")), value(0)), help("This is a long description of an option, which   goes on for a few lines")))  #119 (line in Coconut source)
+    described = option(auto, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("size"), short("s")), metavar("A_LONG_METAVARIABLE")), value(0)), help(  #119 (line in Coconut source)
+        "This is a long description of an option, which   goes on for a few lines")))  #120 (line in Coconut source)
     text = run(info((_coconut_op_U3c_U2a_U2a_U3e)(described, helper), progDesc("Also wrapped, " * 5)), ["-h",], prefs(columns(50)))  #122 (line in Coconut source)
     assert text == """\
 Usage: prog [-s|--size A_LONG_METAVARIABLE]
@@ -287,7 +296,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_help_is_wrapped)  #118 (li
 def test_long_usage_hangs() -> None:  #138 (line in Coconut source)
     flags = reduce(_coconut_lambda_partial(liftA2, lambda x, y: (x, y)), [switch(long(name)) for name in ("first", "second", "third", "fourth")])  #139 (line in Coconut source)
     long_name = info(hsubparser(command("a-command-with-a-long-name", info(flags))))  #140 (line in Coconut source)
-    assert run(long_name, ["a-command-with-a-long-name", "-h"], prefs(columns(40))).splitlines()[:4] == ["Usage: prog a-command-with-a-long-name", "         [--first] [--second] [--third]", "         [--fourth]", ""]  #141 (line in Coconut source)
+    assert run(long_name, ["a-command-with-a-long-name", "-h"], prefs(columns(40))).splitlines()[:4] == [  #141 (line in Coconut source)
+        "Usage: prog a-command-with-a-long-name",  #142 (line in Coconut source)
+        "         [--first] [--second] [--third]",  #143 (line in Coconut source)
+        "         [--fourth]",  #144 (line in Coconut source)
+        ""]  #145 (line in Coconut source)
     aligned = run(info((_coconut_op_U3c_U2a_U2a_U3e)(flags, helper)), ["-h",], prefs(columns(40))).splitlines()[:2]  #147 (line in Coconut source)
     assert aligned == ["Usage: prog [--first] [--second]", "            [--third] [--fourth]"]  #148 (line in Coconut source)
     hung = run(info((_coconut_op_U3c_U2a_U2a_U3e)(flags, helper)), ["-h",], prefs((_coconut_op_U3c_U3e)(columns(40), briefHangPoint(5)))).splitlines()[:2]  #149 (line in Coconut source)
@@ -322,7 +335,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_groups)  #153 (line in Coc
 
 
 def test_command_groups() -> None:  #174 (line in Coconut source)
-    p = (_coconut_op_U3c_U7c_U3e)(subparser(command("one", info(pure(1), progDesc("First")))), subparser((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(command("two", info(pure(2), progDesc("Second"))), commandGroup("Other commands:")), hidden)))  #175 (line in Coconut source)
+    p = (_coconut_op_U3c_U7c_U3e)(subparser(command("one", info(pure(1), progDesc("First")))), subparser((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #175 (line in Coconut source)
+        command("two", info(pure(2), progDesc("Second"))), commandGroup("Other commands:")), hidden)))  #176 (line in Coconut source)
     assert run(info(p), ["two",]) == 2  #178 (line in Coconut source)
     assert run(info((_coconut_op_U3c_U2a_U2a_U3e)(p, helper)), ["-h",]) == """\
 Usage: prog COMMAND
@@ -340,7 +354,18 @@ Other commands:
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_command_groups)  #174 (line in Coconut source)
 
 
-@pytest.mark.parametrize("p, usage", [(some(strOption((_coconut_op_U3c_U3e)(short("x"), metavar("X")))), "(-x X)..."), (many(strOption((_coconut_op_U3c_U3e)(short("x"), metavar("X")))), "[-x X]..."), (some(strArgument(metavar("X"))), "X..."), (many(liftA2(lambda x, y: (x, y), strArgument(metavar("X")), strArgument(metavar("Y")))), "[X Y]..."), (some(flag_(1, (_coconut_op_U3c_U3e)(short("a"), short("b")))), "(-a|-b)..."), (some1(flag_(1, short("a"))), "(-a)..."), (optional((_coconut_op_U3c_U7c_U3e)(flag_(1, (_coconut_op_U3c_U3e)(short("a"), long("aa"))), flag_(2, short("b")))), "[(-a|--aa) | -b]"), (optional(liftA2(lambda x, y: (x, y), flag_(1, short("a")), optional(flag_(2, short("b"))))), "[-a [-b]]"), (switch((_coconut_op_U3c_U3e)(long("shown"), style(_coconut_partial(annotate, bold)))), "[\x1b[0;1m--shown\x1b[0m]"), (switch((_coconut_op_U3c_U3e)(long("shown"), style(const(pretty("anything"))))), "[anything]")])  #192 (line in Coconut source)
+@pytest.mark.parametrize(  #192 (line in Coconut source)
+    "p, usage", [  #193 (line in Coconut source)
+        (some(strOption((_coconut_op_U3c_U3e)(short("x"), metavar("X")))), "(-x X)..."),  #195 (line in Coconut source)
+        (many(strOption((_coconut_op_U3c_U3e)(short("x"), metavar("X")))), "[-x X]..."),  #196 (line in Coconut source)
+        (some(strArgument(metavar("X"))), "X..."),  #197 (line in Coconut source)
+        (many(liftA2(lambda x, y: (x, y), strArgument(metavar("X")), strArgument(metavar("Y")))), "[X Y]..."),  #198 (line in Coconut source)
+        (some(flag_(1, (_coconut_op_U3c_U3e)(short("a"), short("b")))), "(-a|-b)..."),  #199 (line in Coconut source)
+        (some1(flag_(1, short("a"))), "(-a)..."),  #200 (line in Coconut source)
+        (optional((_coconut_op_U3c_U7c_U3e)(flag_(1, (_coconut_op_U3c_U3e)(short("a"), long("aa"))), flag_(2, short("b")))), "[(-a|--aa) | -b]"),  #201 (line in Coconut source)
+        (optional(liftA2(lambda x, y: (x, y), flag_(1, short("a")), optional(flag_(2, short("b"))))), "[-a [-b]]"),  #202 (line in Coconut source)
+        (switch((_coconut_op_U3c_U3e)(long("shown"), style(_coconut_partial(annotate, bold)))), "[\x1b[0;1m--shown\x1b[0m]"),  #203 (line in Coconut source)
+        (switch((_coconut_op_U3c_U3e)(long("shown"), style(const(pretty("anything"))))), "[anything]")])  #204 (line in Coconut source)
 def test_usage(p: T.Any, usage: str) -> None:  #207 (line in Coconut source)
     from prelude.Options.Applicative.Help import prettyString  #208 (line in Coconut source)
     assert prettyString(1.0, 80, extractChunk(briefDesc(prefs(multiSuffix("...")), p))) == usage  #209 (line in Coconut source)
@@ -351,7 +376,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_usage)  #192 (line in Coco
 
 def test_help_preferences() -> None:  #212 (line in Coconut source)
     p = (_coconut_op_U3c_U2a_U2a_U3e)(option(auto, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("size"), short("s")), help("Size"))), helper)  #213 (line in Coconut source)
-    assert run(info(p), ["-h",], prefs((_coconut_op_U3c_U3e)(helpLongEquals, helpIndent(16)))) == ("Usage: prog (-s|--size=ARG)\n\nAvailable options:\n" + "  -s,--size=ARG    Size\n  -h,--help        Show this help text")  #214 (line in Coconut source)
+    assert run(info(p), ["-h",], prefs((_coconut_op_U3c_U3e)(helpLongEquals, helpIndent(16)))) == (  #214 (line in Coconut source)
+        "Usage: prog (-s|--size=ARG)\n\nAvailable options:\n" +  #215 (line in Coconut source)
+        "  -s,--size=ARG    Size\n  -h,--help        Show this help text")  #216 (line in Coconut source)
     assert "Global options:\n  -v,--verbose             Say more" in run(cli, ["add", "-h"], prefs(helpShowGlobals))  #218 (line in Coconut source)
     assert "Global options:" not in run(cli, ["add", "-h"])  #219 (line in Coconut source)
 
@@ -361,8 +388,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_help_preferences)  #212 (l
 
 def test_docs() -> None:  #222 (line in Coconut source)
     doc = vsep(["One:", "  indented"])  #223 (line in Coconut source)
-    assert "  -x                       One:\n                             indented" in run(info((_coconut_op_U3c_U2a_U2a_U3e)(flag_(1, (_coconut_op_U3c_U3e)(short("x"), helpDoc(Just(doc)))), helper)), ["-h",])  #224 (line in Coconut source)
-    assert run(info(helper, headerDoc(Just(annotate(bold, "Title")))), ["-h",]).startswith("\x1b[0;1mTitle\x1b[0m\n\nUsage:")  #227 (line in Coconut source)
+    assert "  -x                       One:\n                             indented" in run(  #224 (line in Coconut source)
+        info((_coconut_op_U3c_U2a_U2a_U3e)(flag_(1, (_coconut_op_U3c_U3e)(short("x"), helpDoc(Just(doc)))), helper)), ["-h",])  #225 (line in Coconut source)
+    assert run(info(helper, headerDoc(Just(annotate(bold, "Title")))), ["-h",]).startswith(  #227 (line in Coconut source)
+        "\x1b[0;1mTitle\x1b[0m\n\nUsage:")  #228 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_docs)  #222 (line in Coconut source)
@@ -371,7 +400,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_docs)  #222 (line in Cocon
 def test_help_for_a_command() -> None:  #232 (line in Coconut source)
     assert run(cli, ["--help", "add"]) == run(cli, ["add", "--help"])  #233 (line in Coconut source)
     assert run(cli, ["--help", "nothing"]) == run(cli, ["--help",])  #234 (line in Coconut source)
-    assert run(cli, ["add", "--help"]).startswith("Usage: prog add NAME [--force]\n\n  Add a thing\n\nAvailable options:")  #235 (line in Coconut source)
+    assert run(cli, ["add", "--help"]).startswith(  #235 (line in Coconut source)
+        "Usage: prog add NAME [--force]\n\n  Add a thing\n\nAvailable options:")  #236 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_help_for_a_command)  #232 (line in Coconut source)
@@ -388,7 +418,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options_after_a_command)  
 
 
 def test_disambiguate() -> None:  #247 (line in Coconut source)
-    p = info((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(flag_(1, long("foo")), flag_(2, long("bar"))), flag_(3, long("barn"))), commands("apple", "orange")))  #248 (line in Coconut source)
+    p = info((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(  #248 (line in Coconut source)
+        flag_(1, long("foo")), flag_(2, long("bar"))), flag_(3, long("barn"))), commands("apple", "orange")))  #249 (line in Coconut source)
     assert [run(p, [arg,], prefs(disambiguate)) for arg in ["--f", "--bar", "--barn", "or"]] == [1, 2, 3, "orange"]  #251 (line in Coconut source)
     assert run(p, ["--ba",], prefs(disambiguate)).startswith("Invalid option `--ba'")  #252 (line in Coconut source)
     assert run(p, ["--f",]).startswith("Invalid option `--f'")  #253 (line in Coconut source)
@@ -424,14 +455,16 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_many_fills_in_whole_copies
 
 
 def test_suggestions() -> None:  #276 (line in Coconut source)
-    assert run(info(commands("first", "fst", "far-off")), ["fist",]).startswith("Invalid argument `fist'\n\nDid you mean one of these?\n    first\n    fst\n\nUsage:")  #277 (line in Coconut source)
+    assert run(info(commands("first", "fst", "far-off")), ["fist",]).startswith(  #277 (line in Coconut source)
+        "Invalid argument `fist'\n\nDid you mean one of these?\n    first\n    fst\n\nUsage:")  #278 (line in Coconut source)
     assert "Did you mean" not in run(info(commands("first")), ["something",])  #280 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_suggestions)  #276 (line in Coconut source)
 
 
-@pytest.mark.parametrize("a, b, distance", [("", "", 0), ("", "abc", 3), ("abc", "abc", 0), ("abcd", "acbd", 1), ("kitten", "sitting", 3)])  #283 (line in Coconut source)
+@pytest.mark.parametrize(  #283 (line in Coconut source)
+    "a, b, distance", [("", "", 0), ("", "abc", 3), ("abc", "abc", 0), ("abcd", "acbd", 1), ("kitten", "sitting", 3)])  #284 (line in Coconut source)
 def test_edit_distance(a: str, b: str, distance: int) -> None:  #286 (line in Coconut source)
     assert editDistance(a, b) == editDistance(b, a) == distance  #287 (line in Coconut source)
 
@@ -502,7 +535,8 @@ def test_completion() -> None:  #329 (line in Coconut source)
     assert complete(cli, ["",]) == ["add", "remove", "--verbose", "-v", "--help", "-h"]  #330 (line in Coconut source)
     assert complete(cli, ["--v",]) == ["--verbose",]  #331 (line in Coconut source)
     assert complete(cli, ["add", "x", "--"]) == ["--force", "--help"]  #332 (line in Coconut source)
-    p = info(liftA2(lambda x, y: (x, y), strOption((_coconut_op_U3c_U3e)(long("color"), completeWith(["red", "green"]))), many(strArgument((_coconut_op_U3c_U3e)(completer(mkCompleter(lambda word: pure_io([word + "!",]))), completeWith(["file",]))))))  #333 (line in Coconut source)
+    p = info(liftA2(lambda x, y: (x, y), strOption((_coconut_op_U3c_U3e)(long("color"), completeWith(["red", "green"]))), many(  #333 (line in Coconut source)
+        strArgument((_coconut_op_U3c_U3e)(completer(mkCompleter(lambda word: pure_io([word + "!",]))), completeWith(["file",]))))))  #334 (line in Coconut source)
     assert complete(p, ["--color", ""]) == ["red", "green"]  #336 (line in Coconut source)
     assert complete(p, ["--color", "g"]) == ["green",]  #337 (line in Coconut source)
     assert complete(p, ["x", "f"]) == ["f!", "file"]  #338 (line in Coconut source)
@@ -526,8 +560,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(pure_io)  #346 (line in Coconut
 
 
 def test_completion_descriptions() -> None:  #351 (line in Coconut source)
-    assert complete(cli, ["",], "--bash-completion-enriched")[:3] == ["add\tAdd a thing", "remove\tRemove a thing", "--verbose\tSay more"]  #352 (line in Coconut source)
-    assert complete(cli, ["--v",], "--bash-completion-enriched", "--bash-completion-option-desc-length=3") == ["--verbose\tSay...",]  #355 (line in Coconut source)
+    assert complete(cli, ["",], "--bash-completion-enriched")[:3] == [  #352 (line in Coconut source)
+        "add\tAdd a thing", "remove\tRemove a thing", "--verbose\tSay more"]  #353 (line in Coconut source)
+    assert complete(cli, ["--v",], "--bash-completion-enriched", "--bash-completion-option-desc-length=3") == [  #355 (line in Coconut source)
+        "--verbose\tSay...",]  #356 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_completion_descriptions)  #351 (line in Coconut source)
@@ -537,7 +573,8 @@ def test_completers() -> None:  #360 (line in Coconut source)
     ref = listIOCompleter(pure_io(["abc", "abd", "x"]))  #361 (line in Coconut source)
     assert unIO(ref.runCompleter("ab")) == ["abc", "abd"]  #362 (line in Coconut source)
     assert unIO(((_coconut_op_U3c_U3e)(ref, ref)).runCompleter("x")) == ["x", "x"]  #363 (line in Coconut source)
-    assert [requote(word) for word in ["a b", "'a b", '"a\\$b', "a\\ b", "it's"]] == ["'a b'", "'a b'", "'a$b'", "'a b'", """'it'"'"'s'"""]  #364 (line in Coconut source)
+    assert [requote(word) for word in ["a b", "'a b", '"a\\$b', "a\\ b", "it's"]] == [  #364 (line in Coconut source)
+        "'a b'", "'a b'", "'a$b'", "'a b'", """'it'"'"'s'"""]  #365 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_completers)  #360 (line in Coconut source)
@@ -549,16 +586,19 @@ def test_bash_script(tmp_path: Path) -> None:  #370 (line in Coconut source)
     prog = tmp_path / "a prog"  #372 (line in Coconut source)
     prog.write_text("#!/bin/bash\nprintf '%s\\n' \"$*\" 'two words'\n")  #373 (line in Coconut source)
     prog.chmod(0o755)  #374 (line in Coconut source)
-    script = bashCompletionScript(str(prog), "prog") + ('COMP_WORDS=(prog "a b" c); COMP_CWORD=2; _prog; printf "%s;" "${COMPREPLY[@]}"')  #375 (line in Coconut source)
+    script = bashCompletionScript(str(prog), "prog") + (  #375 (line in Coconut source)
+        'COMP_WORDS=(prog "a b" c); COMP_CWORD=2; _prog; printf "%s;" "${COMPREPLY[@]}"')  #376 (line in Coconut source)
     done = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True)  #378 (line in Coconut source)
-    assert done.stdout == ("--bash-completion-index 2 --bash-completion-word prog --bash-completion-word a b --bash-completion-word c;two words;")  #379 (line in Coconut source)
+    assert done.stdout == (  #379 (line in Coconut source)
+        "--bash-completion-index 2 --bash-completion-word prog --bash-completion-word a b --bash-completion-word c;two words;")  #380 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bash_script)  #369 (line in Coconut source)
 
 
 def test_scripts() -> None:  #384 (line in Coconut source)
-    assert (run(cli, ["--bash-completion-script", "/bin/prog"]) == bashCompletionScript("/bin/prog", "prog").splitlines())  #385 (line in Coconut source)
+    assert (  #385 (line in Coconut source)
+        run(cli, ["--bash-completion-script", "/bin/prog"]) == bashCompletionScript("/bin/prog", "prog").splitlines())  #386 (line in Coconut source)
     assert run(cli, ["--zsh-completion-script", "/bin/prog"]) == zshCompletionScript("/bin/prog", "prog").splitlines()  #388 (line in Coconut source)
     assert "for completion in (/bin/prog $request)" in fishCompletionScript("/bin/prog", "prog")  #389 (line in Coconut source)
 

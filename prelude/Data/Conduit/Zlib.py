@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5e9f779c
+# __coconut_hash__ = 0x31ed2e1a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Conduit/Zlib.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ decompressing streams of bytes, in constant memory.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -253,7 +253,8 @@ else:  #59 (line in Coconut source)
             if _coconut_match_check_0:  #64 (line in Coconut source)
                 compressor = _coconut_match_set_name_compressor  #64 (line in Coconut source)
 
-                return _coconut_tail_call_of(_then)(_give(compressor.flush(_zlib.Z_SYNC_FLUSH)), lambda: (_then(_Yield(Flush_()), lambda: _await_with(_coconut_partial(_compressing, compressor)))))  #64 (line in Coconut source)
+                return _coconut_tail_call_of(_then)(_give(compressor.flush(_zlib.Z_SYNC_FLUSH)), lambda: (  #64 (line in Coconut source)
+                    _then(_Yield(Flush_()), lambda: _await_with(_coconut_partial(_compressing, compressor)))))  #65 (line in Coconut source)
 
         if not _coconut_match_check_0:  #67 (line in Coconut source)
             if TYPE_CHECKING:  #67 (line in Coconut source)
@@ -388,7 +389,8 @@ def _inflating(decompressor: T.Any, bs: bytes) -> _C:  #93 (line in Coconut sour
     if decompressor.unused_data:  #95 (line in Coconut source)
         return _coconut_tail_call_of(_then)(_give(bs), lambda: leftover(Chunk(decompressor.unused_data)))  #96 (line in Coconut source)
     if len(bs) == _chunkSize or decompressor.unconsumed_tail:  #97 (line in Coconut source)
-        return _coconut_tail_call_of(_then)(_give(bs), lambda: (_inflating(decompressor, decompressor.decompress(decompressor.unconsumed_tail, _chunkSize))))  #98 (line in Coconut source)
+        return _coconut_tail_call_of(_then)(_give(bs), lambda: (  #98 (line in Coconut source)
+            _inflating(decompressor, decompressor.decompress(decompressor.unconsumed_tail, _chunkSize))))  #99 (line in Coconut source)
     return _coconut_tail_call_of(_then)(_give(bs), lambda: _await_with(_coconut_partial(_decompressing, decompressor)))  #101 (line in Coconut source)
 
 
@@ -417,4 +419,13 @@ def multiple(inner: Conduit[bytes, T.Any]) -> Conduit[bytes, T.Any]:  #112 (line
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(multiple)  #112 (line in Coconut source)
 
 
-__all__ = ["WindowBits", "defaultWindowBits", "compressFlush", "compress", "decompressFlush", "decompress", "gzip", "ungzip", "multiple"]  #120 (line in Coconut source)
+__all__ = [  #120 (line in Coconut source)
+    "WindowBits",  #121 (line in Coconut source)
+    "defaultWindowBits",  #122 (line in Coconut source)
+    "compressFlush",  #123 (line in Coconut source)
+    "compress",  #124 (line in Coconut source)
+    "decompressFlush",  #125 (line in Coconut source)
+    "decompress",  #126 (line in Coconut source)
+    "gzip",  #127 (line in Coconut source)
+    "ungzip",  #128 (line in Coconut source)
+    "multiple"]  #129 (line in Coconut source)

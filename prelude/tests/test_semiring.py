@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x83eb2c18
+# __coconut_hash__ = 0x61a05f41
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_semiring.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -133,7 +133,25 @@ from prelude.Data.Word import Word8  #33 (line in Coconut source)
 poly: T.Any = _coconut_frozendict({Sum(1): 1, Sum(2): 1})  #37 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #37 (line in Coconut source)
 
-samples: T.Any = [(2, 3, 4), (0.5, 2.0, 4.0), (Fraction(1, 2), Fraction(2, 3), Fraction(5)), (Decimal("1.5"), Decimal(2), Decimal(3)), (1 + 2j, 2 - 1j, 3j), (True, False, True), (Mod2(True), Mod2(True), Mod2(False)), (Just(2), nothing, Just(3)), ((1, True), (2, False), (3, True)), ((), (), ()), ({"a", "b"}, {"", "c"}, {"d"}), (poly, _coconut_frozendict({Sum(0): 3}), _coconut_frozendict({Sum(1): 2, Sum(3): 5})), (Tropical(Sum(2)), Infinity(), Tropical(Sum(3))), (Tropical(Sum(2), Maxima()), Infinity(Maxima()), Tropical(Sum(3), Maxima())), (Directed(LT()), Directed(EQ()), Directed(GT())), (Dual({"a"}), Dual({"b"}), Dual({"c"})), (Identity(1), Identity(2), Identity(3)), (Ap(Just(1)), Ap(Just(2)), Ap(Just(3))), (O.Modular(Word8(200)), O.Modular(Word8(100)), O.Modular(Word8(3)))]  #39 (line in Coconut source)
+samples: T.Any = [  #39 (line in Coconut source)
+    (2, 3, 4),  #40 (line in Coconut source)
+    (0.5, 2.0, 4.0),  #41 (line in Coconut source)
+    (Fraction(1, 2), Fraction(2, 3), Fraction(5)),  #42 (line in Coconut source)
+    (Decimal("1.5"), Decimal(2), Decimal(3)),  #43 (line in Coconut source)
+    (1 + 2j, 2 - 1j, 3j),  #44 (line in Coconut source)
+    (True, False, True),  #45 (line in Coconut source)
+    (Mod2(True), Mod2(True), Mod2(False)),  #46 (line in Coconut source)
+    (Just(2), nothing, Just(3)),  #47 (line in Coconut source)
+    ((1, True), (2, False), (3, True)), ((), (), ()),  #48 (line in Coconut source)
+    ({"a", "b"}, {"", "c"}, {"d"}),  #50 (line in Coconut source)
+    (poly, _coconut_frozendict({Sum(0): 3}), _coconut_frozendict({Sum(1): 2, Sum(3): 5})),  #51 (line in Coconut source)
+    (Tropical(Sum(2)), Infinity(), Tropical(Sum(3))),  #52 (line in Coconut source)
+    (Tropical(Sum(2), Maxima()), Infinity(Maxima()), Tropical(Sum(3), Maxima())),  #53 (line in Coconut source)
+    (Directed(LT()), Directed(EQ()), Directed(GT())),  #54 (line in Coconut source)
+    (Dual({"a"}), Dual({"b"}), Dual({"c"})),  #55 (line in Coconut source)
+    (Identity(1), Identity(2), Identity(3)),  #56 (line in Coconut source)
+    (Ap(Just(1)), Ap(Just(2)), Ap(Just(3))),  #57 (line in Coconut source)
+    (O.Modular(Word8(200)), O.Modular(Word8(100)), O.Modular(Word8(3)))]  #58 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #39 (line in Coconut source)
 
 
@@ -202,7 +220,7 @@ def closure(m: T.Any) -> T.Any:  #112 (line in Coconut source)
     """The star of a square matrix (the Floyd-Warshall-Kleene algorithm)."""  #113 (line in Coconut source)
     n = len(m)  #114 (line in Coconut source)
     def step(a, k):  #115 (line in Coconut source)
-        return [[(plus)(a[i][j], ((times)((times)(a[i][k], star(a[k][k])), a[k][j]))) for j in range(n)] for i in range(n)]  #115 (line in Coconut source)
+        return [[(plus)(a[i][j], ((times)((times)(a[i][k], star(a[k][k])), a[k][j]))) for j in range(n)] for i in range(n)]  #116 (line in Coconut source)
 
     done = reduce(step, range(n), m)  #118 (line in Coconut source)
     return [[(plus)(done[i][j], (one if i == j else zero)) for j in range(n)] for i in range(n)]  #119 (line in Coconut source)
@@ -291,12 +309,14 @@ def test_euclidean() -> None:  #160 (line in Coconut source)
     assert (E.divide(6, 3), E.divide(7, 3), E.coprime(4, 9), E.coprime(4, 6)) == (Just(2), nothing, True, False)  #162 (line in Coconut source)
     g, s = E.gcdExt(240, 46)  #163 (line in Coconut source)
     assert abs(g) == 2 and (g - s * 240) % 46 == 0  #164 (line in Coconut source)
-    assert (E.gcd(1.5, 2.5), E.quotRem(3.0, 2.0), E.divide(Fraction(1), Fraction(2))) == (1.0, (1.5, 0.0), Just(Fraction(1, 2)))  #165 (line in Coconut source)
+    assert (E.gcd(1.5, 2.5), E.quotRem(3.0, 2.0), E.divide(Fraction(1), Fraction(2))) == (  #165 (line in Coconut source)
+        1.0, (1.5, 0.0), Just(Fraction(1, 2)))  #166 (line in Coconut source)
     a = Gaussian(5, 3)  #168 (line in Coconut source)
     b = Gaussian(2, -8)  #169 (line in Coconut source)
     common = E.gcd(a, b)  #170 (line in Coconut source)
     assert E.degree(common) == 2 and E.divide(a, common) and E.divide(b, common)  #171 (line in Coconut source)
-    assert (times)(E.lcm(a, b), common) in [(times)((times)(a, b), unit) for unit in [Gaussian(1, 0), Gaussian(-1, 0), Gaussian(0, 1), Gaussian(0, -1)]]  #172 (line in Coconut source)
+    assert (times)(E.lcm(a, b), common) in [(times)((times)(  #172 (line in Coconut source)
+        a, b), unit) for unit in [Gaussian(1, 0), Gaussian(-1, 0), Gaussian(0, 1), Gaussian(0, -1)]]  #173 (line in Coconut source)
     assert E.coprime(Gaussian(2, 1), Gaussian(2, -1)) and not E.coprime(a, b)  #175 (line in Coconut source)
     with pytest.raises(ZeroDivisionError):  #176 (line in Coconut source)
         E.quotRem(1, 0)  #177 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcebffb27
+# __coconut_hash__ = 0xac781523
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_lens3.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -202,7 +202,8 @@ from prelude.tests.helpers import raised  #58 (line in Coconut source)
 
 
 def test_numeric() -> None:  #61 (line in Coconut source)
-    assert ((_coconut_op_U5e_U3f)("ff", hex_), (_coconut_op_U5e_U3f)("-FF", hex_), (_coconut_op_U5e_U3f)("fg", hex_), (_coconut_op_U5e_U3f)("0xff", hex_), (_coconut_op_U5e_U3f)("", hex_), (_coconut_op_U5e_U3f)(" 1", hex_)) == (Just(255), Just(-255), nothing, nothing, nothing, nothing)  #62 (line in Coconut source)
+    assert ((_coconut_op_U5e_U3f)("ff", hex_), (_coconut_op_U5e_U3f)("-FF", hex_), (_coconut_op_U5e_U3f)("fg", hex_), (_coconut_op_U5e_U3f)("0xff", hex_), (_coconut_op_U5e_U3f)("", hex_), (_coconut_op_U5e_U3f)(" 1", hex_)) == (  #62 (line in Coconut source)
+        Just(255), Just(-255), nothing, nothing, nothing, nothing)  #63 (line in Coconut source)
     assert (review(hex_, 255), review(binary, -5), review(base(36), 35), review(hex_, 0)) == ("ff", "-101", "z", "0")  #65 (line in Coconut source)
     assert (isinstance)(raised(lambda: base(1)), ValueError)  #66 (line in Coconut source)
     assert ((_coconut_op_U2a_U7e)(adding(2), 10))(5) == 68  #67 (line in Coconut source)
@@ -281,9 +282,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_dynamic)  #116 (line in Co
 
 def test_filepath() -> None:  #123 (line in Coconut source)
     p = "src/lib/main.tar.gz"  #124 (line in Coconut source)
-    assert ((_coconut_op_U5e_U2e)(p, basename), (_coconut_op_U5e_U2e)(p, extension), (_coconut_op_U5e_U2e)(p, filename), (_coconut_op_U5e_U2e)(p, directory)) == ("main.tar", ".gz", "main.tar.gz", "src/lib")  #125 (line in Coconut source)
+    assert ((_coconut_op_U5e_U2e)(p, basename), (_coconut_op_U5e_U2e)(p, extension), (_coconut_op_U5e_U2e)(p, filename), (_coconut_op_U5e_U2e)(p, directory)) == (  #125 (line in Coconut source)
+        "main.tar", ".gz", "main.tar.gz", "src/lib")  #126 (line in Coconut source)
     assert ((_coconut_op_U2e_U7e)(extension, ".py"))(p) == "src/lib/main.tar.py"  #128 (line in Coconut source)
-    assert (((_coconut_op_U2e_U7e)(basename, "x"))(p), ((_coconut_op_U2e_U7e)(filename, "x"))(p), ((_coconut_op_U2e_U7e)(directory, "y"))(p)) == ("src/lib/x.gz", "src/lib/x", "y/main.tar.gz")  #129 (line in Coconut source)
+    assert (((_coconut_op_U2e_U7e)(basename, "x"))(p), ((_coconut_op_U2e_U7e)(filename, "x"))(p), ((_coconut_op_U2e_U7e)(directory, "y"))(p)) == (  #129 (line in Coconut source)
+        "src/lib/x.gz", "src/lib/x", "y/main.tar.gz")  #130 (line in Coconut source)
     assert (((_coconut_op_U25_U7e)(basename, str.upper))("main.py"), ((_coconut_op_U2e_U7e)(filename, "x"))("main.py")) == ("MAIN.py", "x")  #132 (line in Coconut source)
     assert (((_coconut_op_U3c_U2f_U3e_U7e)(both, "c"))(("a", "b")), ((_coconut_op_U3c_U2e_U3e_U7e)(both, "py"))(("a", "b"))) == (("a/c", "b/c"), ("a.py", "b.py"))  #133 (line in Coconut source)
 
@@ -292,8 +295,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_filepath)  #123 (line in C
 
 
 def test_exit() -> None:  #136 (line in Coconut source)
-    assert ((_coconut_op_U5e_U3f)(SystemExit(3), _ExitFailure), (_coconut_op_U5e_U3f)(SystemExit(0), _ExitFailure), (_coconut_op_U5e_U3f)(SystemExit("no"), _ExitFailure)) == (Just(3), nothing, Just(1))  #137 (line in Coconut source)
-    assert ((_coconut_op_U5e_U3f)(SystemExit(), _ExitSuccess), (_coconut_op_U5e_U3f)(SystemExit(3), _ExitSuccess), (_coconut_op_U5e_U3f)(ValueError(), _ExitSuccess)) == (Just(()), nothing, nothing)  #140 (line in Coconut source)
+    assert ((_coconut_op_U5e_U3f)(SystemExit(3), _ExitFailure), (_coconut_op_U5e_U3f)(SystemExit(0), _ExitFailure), (_coconut_op_U5e_U3f)(SystemExit("no"), _ExitFailure)) == (  #137 (line in Coconut source)
+        Just(3), nothing, Just(1))  #138 (line in Coconut source)
+    assert ((_coconut_op_U5e_U3f)(SystemExit(), _ExitSuccess), (_coconut_op_U5e_U3f)(SystemExit(3), _ExitSuccess), (_coconut_op_U5e_U3f)(ValueError(), _ExitSuccess)) == (  #140 (line in Coconut source)
+        Just(()), nothing, nothing)  #141 (line in Coconut source)
     assert review(_ExitFailure, 2).code == 2  #143 (line in Coconut source)
 
 
@@ -304,7 +309,10 @@ def test_ioerror() -> None:  #146 (line in Coconut source)
     err = mkIOError(doesNotExistErrorType, "load", nothing, Just("app.cfg"))  #147 (line in Coconut source)
     assert ((_coconut_op_U5e_U2e)(err, E.location), (_coconut_op_U5e_U2e)(err, E.fileName), (_coconut_op_U5e_U2e)(err, E.handle)) == ("load", Just("app.cfg"), nothing)  #148 (line in Coconut source)
     assert ((_coconut_op_U5e_U3f)(err, _coconut_forward_compose(E._NoSuchThing, E.errorType)), (_coconut_op_U5e_U3f)(err, _coconut_forward_compose(E._EOF, E.errorType))) == (Just(()), nothing)  #149 (line in Coconut source)
-    moved = (((_coconut_op_U2e_U7e)(E.description, "gone"))(((_coconut_op_U2e_U7e)(E.fileName, Just("b")))(((_coconut_op_U2e_U7e)(E.location, "save"))(err))))  #150 (line in Coconut source)
+    moved = (((_coconut_op_U2e_U7e)(  #150 (line in Coconut source)
+        E.description, "gone"))(((_coconut_op_U2e_U7e)(  #154 (line in Coconut source)
+        E.fileName, Just("b")))(((_coconut_op_U2e_U7e)(  #153 (line in Coconut source)
+        E.location, "save"))(err))))  #152 (line in Coconut source)
     assert ((_coconut_op_U5e_U2e)(moved, E.location), (_coconut_op_U5e_U2e)(moved, E.fileName), (_coconut_op_U5e_U2e)(moved, E.description)) == ("save", Just("b"), "gone")  #156 (line in Coconut source)
     assert ((isinstance)(moved, FileNotFoundError), (_coconut_op_U5e_U2e)(err, E.location)) == (True, "load")  #157 (line in Coconut source)
     denied = ((_coconut_op_U3f_U7e)(E.errno, 13))(err)  #158 (line in Coconut source)
@@ -346,8 +354,10 @@ def test_json() -> None:  #183 (line in Coconut source)
     assert (_coconut_op_U5e_U2e_U2e)((((_coconut_op_U25_U7e)(_coconut_forward_compose(J._String, names), str.upper))(v)), names) == [String("ANN"), String("BO")]  #187 (line in Coconut source)
     older = ((_coconut_op_U2b_U7e)(_coconut_forward_compose(J._Number, J.key("age"), J.nth(0), J.key("users")), 1))(v)  #188 (line in Coconut source)
     assert (_coconut_op_U5e_U3f)(older, _coconut_forward_compose(J.key("age"), J.nth(0), J.key("users"))) == Just(Number(31))  #189 (line in Coconut source)
-    assert ((_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J._Bool, J.key("ok"))), (_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J._Null, J.key("none"))), (_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J.nonNull, J.key("none")))) == (Just(True), Just(()), nothing)  #190 (line in Coconut source)
-    assert ((_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J._Integer, J.key("pi"))), (_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J._Double, J.key("pi"))), (_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J._String, J.key("pi")))) == (Just(3), Just(3.5), nothing)  #193 (line in Coconut source)
+    assert ((_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J._Bool, J.key("ok"))), (_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J._Null, J.key("none"))), (_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J.nonNull, J.key("none")))) == (  #190 (line in Coconut source)
+        Just(True), Just(()), nothing)  #191 (line in Coconut source)
+    assert ((_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J._Integer, J.key("pi"))), (_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J._Double, J.key("pi"))), (_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J._String, J.key("pi")))) == (  #193 (line in Coconut source)
+        Just(3), Just(3.5), nothing)  #194 (line in Coconut source)
     assert ((_coconut_op_U5e_U3f)(v, J.key("missing")), (_coconut_op_U5e_U3f)(v, J.nth(0)), (_coconut_op_U5e_U3f)(v, _coconut_forward_compose(J.nth(9), J.key("users")))) == (nothing, nothing, nothing)  #196 (line in Coconut source)
     assert (_coconut_op_U5e_U40_U2e_U2e)(v, _coconut_forward_compose(J.members, J.nth(0), J.key("users"))) == [("name", String("Ann")), ("age", Number(30))]  #197 (line in Coconut source)
     assert review(J._String, "a") == String("a")  #198 (line in Coconut source)

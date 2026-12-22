@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96cfce50
+# __coconut_hash__ = 0x4ee968ee
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Concurrent/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ them (MVars and Chans; see Control.Concurrent.MVar and .Chan).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -253,7 +253,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nap)  #113 (line in Coconut so
 
 def _sleep_until(deadline: float) -> None:  #119 (line in Coconut source)
     """Sleeps in short steps, so that an exception thrown to the thread arrives promptly."""  #120 (line in Coconut source)
-    ((consume)((map)(_nap, (takewhile)(_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ()), (deadline - _time.monotonic() for _ in count())))))  #121 (line in Coconut source)
+    ((  #121 (line in Coconut source)
+        consume)(  #125 (line in Coconut source)
+        (map)(_nap,  #124 (line in Coconut source)
+        (takewhile)(_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ()),  #123 (line in Coconut source)
+        (deadline - _time.monotonic() for _ in count())))))  #122 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sleep_until)  #119 (line in Coconut source)
@@ -282,7 +286,9 @@ def waitThread(tid: ThreadId) -> IO[Unit]:  #141 (line in Coconut source)
     waitThread :: ThreadId -> IO ()
     -- waits for a thread to finish (not in Haskell, where you'd use an MVar)
     """  #145 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _masked(lambda: _wait_until(lambda: tid.thread.join(0.05), lambda: not tid.thread.is_alive(), BlockedIndefinitelyOnMVar)) or ())  #146 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _masked(  #146 (line in Coconut source)
+        lambda: _wait_until(lambda: tid.thread.join(0.05), lambda: not tid.thread.is_alive(), BlockedIndefinitelyOnMVar)  #147 (line in Coconut source)
+        ) or ())  #148 (line in Coconut source)
 
 
 # Capabilities and OS threads (every Python thread is an OS thread, and
@@ -461,4 +467,46 @@ def threadWaitWriteSTM(fd: T.Any) -> IO[(_coconut.typing.Tuple[T.Any, IO[Unit]])
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadWaitWriteSTM)  #256 (line in Coconut source)
 
 
-__all__ = ["ThreadId", "forkIO", "forkFinally", "forkIOWithUnmask", "killThread", "throwTo", "myThreadId", "threadDelay", "yield_", "waitThread", "MVar", "newMVar", "newEmptyMVar", "takeMVar", "putMVar", "readMVar", "modifyMVar_", "modifyMVar", "tryTakeMVar", "tryPutMVar", "Chan", "newChan", "writeChan", "readChan", "dupChan", "getChanContents", "writeList2Chan", "forkOn", "forkOnWithUnmask", "forkOS", "forkOSWithUnmask", "rtsSupportsBoundThreads", "isCurrentThreadBound", "runInBoundThread", "runInUnboundThread", "getNumCapabilities", "threadCapability", "threadWaitRead", "threadWaitWrite", "mkWeakThreadId", "threadWaitReadSTM", "threadWaitWriteSTM"]  #263 (line in Coconut source)
+__all__ = [  #263 (line in Coconut source)
+    "ThreadId",  #264 (line in Coconut source)
+    "forkIO",  #265 (line in Coconut source)
+    "forkFinally",  #266 (line in Coconut source)
+    "forkIOWithUnmask",  #267 (line in Coconut source)
+    "killThread",  #268 (line in Coconut source)
+    "throwTo",  #269 (line in Coconut source)
+    "myThreadId",  #270 (line in Coconut source)
+    "threadDelay",  #271 (line in Coconut source)
+    "yield_",  #272 (line in Coconut source)
+    "waitThread",  #273 (line in Coconut source)
+    "MVar",  #274 (line in Coconut source)
+    "newMVar",  #275 (line in Coconut source)
+    "newEmptyMVar",  #276 (line in Coconut source)
+    "takeMVar",  #277 (line in Coconut source)
+    "putMVar",  #278 (line in Coconut source)
+    "readMVar",  #279 (line in Coconut source)
+    "modifyMVar_",  #280 (line in Coconut source)
+    "modifyMVar",  #281 (line in Coconut source)
+    "tryTakeMVar",  #282 (line in Coconut source)
+    "tryPutMVar",  #283 (line in Coconut source)
+    "Chan",  #284 (line in Coconut source)
+    "newChan",  #285 (line in Coconut source)
+    "writeChan",  #286 (line in Coconut source)
+    "readChan",  #287 (line in Coconut source)
+    "dupChan",  #288 (line in Coconut source)
+    "getChanContents",  #289 (line in Coconut source)
+    "writeList2Chan",  #290 (line in Coconut source)
+    "forkOn",  #291 (line in Coconut source)
+    "forkOnWithUnmask",  #292 (line in Coconut source)
+    "forkOS",  #293 (line in Coconut source)
+    "forkOSWithUnmask",  #294 (line in Coconut source)
+    "rtsSupportsBoundThreads",  #295 (line in Coconut source)
+    "isCurrentThreadBound",  #296 (line in Coconut source)
+    "runInBoundThread",  #297 (line in Coconut source)
+    "runInUnboundThread",  #298 (line in Coconut source)
+    "getNumCapabilities",  #299 (line in Coconut source)
+    "threadCapability",  #300 (line in Coconut source)
+    "threadWaitRead",  #301 (line in Coconut source)
+    "threadWaitWrite",  #302 (line in Coconut source)
+    "mkWeakThreadId",  #303 (line in Coconut source)
+    "threadWaitReadSTM",  #304 (line in Coconut source)
+    "threadWaitWriteSTM"]  #305 (line in Coconut source)

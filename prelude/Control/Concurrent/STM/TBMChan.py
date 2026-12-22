@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5196883d
+# __coconut_hash__ = 0x9c617a0b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TBMChan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ Writing waits while the channel is full.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -267,7 +267,10 @@ def writeTBMChan(chan: TBMChan[_coconut_typevar_A_5], x: _coconut_typevar_A_5) -
     writeTBMChan :: TBMChan a -> a -> STM ()
     -- (writing to one that's closed does nothing)
     """  #90 (line in Coconut source)
-    return _coconut_tail_call_of(_unless_closed)(chan.closed, (), (seqM)((seqM)(((bind)(readTVar(chan.free), (lambda n: check(n > 0)))), modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ())))), writeTChan(chan.chan, x)))  #91 (line in Coconut source)
+    return _coconut_tail_call_of(_unless_closed)(  #91 (line in Coconut source)
+        chan.closed, (),  #92 (line in Coconut source)
+        (seqM)((seqM)(((bind)(readTVar(chan.free), (lambda n: check(n > 0)))), modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ())))), writeTChan(  #94 (line in Coconut source)
+            chan.chan, x)))  #95 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTBMChan)  #86 (line in Coconut source)
@@ -281,7 +284,14 @@ def tryWriteTBMChan(chan: TBMChan[_coconut_typevar_A_6], x: _coconut_typevar_A_6
     tryWriteTBMChan :: TBMChan a -> a -> STM (Maybe Bool)
     -- Nothing if it's closed, Just(False) if it's full, and otherwise Just(True)
     """  #104 (line in Coconut source)
-    return _coconut_tail_call_of(_unless_closed)(chan.closed, nothing, (fmap)(Just, ((bind)(readTVar(chan.free), (lambda n: (seqM)((seqM)(modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), writeTChan(chan.chan, x)), pure(True)) if n > 0 else pure(False))))))  #105 (line in Coconut source)
+    return _coconut_tail_call_of(_unless_closed)(  #105 (line in Coconut source)
+        chan.closed,  #106 (line in Coconut source)
+        nothing, (  #107 (line in Coconut source)
+        fmap)(Just,  #115 (line in Coconut source)
+            ((bind)(  #110 (line in Coconut source)
+            readTVar(chan.free),  #109 (line in Coconut source)
+                (lambda n: (seqM)((seqM)(modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), writeTChan(chan.chan, x)), pure(True)) if n > 0 else pure(  #111 (line in Coconut source)
+                    False))))))  #112 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryWriteTBMChan)  #100 (line in Coconut source)
@@ -363,4 +373,20 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(freeSlotsTBMChan)  #156 (line i
 estimateFreeSlotsTBMChan = freeSlotsTBMChan  #166 (line in Coconut source)
 
 
-__all__ = ["TBMChan", "newTBMChan", "newTBMChanIO", "readTBMChan", "peekTBMChan", "tryReadTBMChan", "tryPeekTBMChan", "writeTBMChan", "tryWriteTBMChan", "unGetTBMChan", "closeTBMChan", "isClosedTBMChan", "isEmptyTBMChan", "isFullTBMChan", "freeSlotsTBMChan", "estimateFreeSlotsTBMChan"]  #169 (line in Coconut source)
+__all__ = [  #169 (line in Coconut source)
+    "TBMChan",  #170 (line in Coconut source)
+    "newTBMChan",  #171 (line in Coconut source)
+    "newTBMChanIO",  #172 (line in Coconut source)
+    "readTBMChan",  #173 (line in Coconut source)
+    "peekTBMChan",  #174 (line in Coconut source)
+    "tryReadTBMChan",  #175 (line in Coconut source)
+    "tryPeekTBMChan",  #176 (line in Coconut source)
+    "writeTBMChan",  #177 (line in Coconut source)
+    "tryWriteTBMChan",  #178 (line in Coconut source)
+    "unGetTBMChan",  #179 (line in Coconut source)
+    "closeTBMChan",  #180 (line in Coconut source)
+    "isClosedTBMChan",  #181 (line in Coconut source)
+    "isEmptyTBMChan",  #182 (line in Coconut source)
+    "isFullTBMChan",  #183 (line in Coconut source)
+    "freeSlotsTBMChan",  #184 (line in Coconut source)
+    "estimateFreeSlotsTBMChan"]  #185 (line in Coconut source)

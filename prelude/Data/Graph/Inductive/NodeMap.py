@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xda07a093
+# __coconut_hash__ = 0x4850ec90
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/NodeMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ There's also a monad with a NodeMap and a graph as its state:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -778,4 +778,43 @@ def delMapEdgesM(es: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.An
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(delMapEdgesM)  #350 (line in Coconut source)
 
 
-__all__ = ["NodeMapM", "NodeMap", "new", "fromGraph", "memberNode", "lookupNode", "mkLookupNode", "mkNode", "mkNode_", "mkNodes", "mkNodes_", "mkEdge", "mkEdges", "insMapLookupNode", "insMapNode", "insMapNode_", "insMapNodes", "insMapNodes_", "insMapEdge", "insMapEdges", "delMapNode", "delMapNodes", "delMapEdge", "delMapEdges", "mkMapGraph", "run", "run_", "mkNodeM", "mkNodesM", "mkEdgeM", "mkEdgesM", "insMapNodeM", "insMapNodesM", "insMapEdgeM", "insMapEdgesM", "delMapNodeM", "delMapNodesM", "delMapEdgeM", "delMapEdgesM"]  #357 (line in Coconut source)
+__all__ = [  #357 (line in Coconut source)
+    "NodeMapM",  #358 (line in Coconut source)
+    "NodeMap",  #359 (line in Coconut source)
+    "new",  #360 (line in Coconut source)
+    "fromGraph",  #361 (line in Coconut source)
+    "memberNode",  #362 (line in Coconut source)
+    "lookupNode",  #363 (line in Coconut source)
+    "mkLookupNode",  #364 (line in Coconut source)
+    "mkNode",  #365 (line in Coconut source)
+    "mkNode_",  #366 (line in Coconut source)
+    "mkNodes",  #367 (line in Coconut source)
+    "mkNodes_",  #368 (line in Coconut source)
+    "mkEdge",  #369 (line in Coconut source)
+    "mkEdges",  #370 (line in Coconut source)
+    "insMapLookupNode",  #371 (line in Coconut source)
+    "insMapNode",  #372 (line in Coconut source)
+    "insMapNode_",  #373 (line in Coconut source)
+    "insMapNodes",  #374 (line in Coconut source)
+    "insMapNodes_",  #375 (line in Coconut source)
+    "insMapEdge",  #376 (line in Coconut source)
+    "insMapEdges",  #377 (line in Coconut source)
+    "delMapNode",  #378 (line in Coconut source)
+    "delMapNodes",  #379 (line in Coconut source)
+    "delMapEdge",  #380 (line in Coconut source)
+    "delMapEdges",  #381 (line in Coconut source)
+    "mkMapGraph",  #382 (line in Coconut source)
+    "run",  #383 (line in Coconut source)
+    "run_",  #384 (line in Coconut source)
+    "mkNodeM",  #385 (line in Coconut source)
+    "mkNodesM",  #386 (line in Coconut source)
+    "mkEdgeM",  #387 (line in Coconut source)
+    "mkEdgesM",  #388 (line in Coconut source)
+    "insMapNodeM",  #389 (line in Coconut source)
+    "insMapNodesM",  #390 (line in Coconut source)
+    "insMapEdgeM",  #391 (line in Coconut source)
+    "insMapEdgesM",  #392 (line in Coconut source)
+    "delMapNodeM",  #393 (line in Coconut source)
+    "delMapNodesM",  #394 (line in Coconut source)
+    "delMapEdgeM",  #395 (line in Coconut source)
+    "delMapEdgesM"]  #396 (line in Coconut source)

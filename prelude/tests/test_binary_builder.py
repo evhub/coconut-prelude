@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc14a3fb8
+# __coconut_hash__ = 0xac315a62
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_binary_builder.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -190,7 +190,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(built)  #97 (line in Coconut so
 
 
 def test_bytestring_builder() -> None:  #100 (line in Coconut source)
-    assert (built((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(BB.word8(1), BB.word16BE(258)), BB.word32LE(1)), BB.int16LE(-2))) == b"\x01\x01\x02\x01\0\0\0\xfe\xff")  #101 (line in Coconut source)
+    assert (  #101 (line in Coconut source)
+        built((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(BB.word8(1), BB.word16BE(258)), BB.word32LE(1)), BB.int16LE(-2))) == b"\x01\x01\x02\x01\0\0\0\xfe\xff")  #102 (line in Coconut source)
     assert built((_coconut_op_U3c_U3e)(BB.doubleBE(1.5), BB.floatLE(-2.0))) == b"\x3f\xf8\0\0\0\0\0\0" + b"\0\0\0\xc0"  #104 (line in Coconut source)
     assert built((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(BB.char7("\xe9"), BB.string8("\u0141b")), BB.charUtf8("\xe9"))) == b"iAb\xc3\xa9"  #105 (line in Coconut source)
     assert built((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(BB.intDec(-42), BB.wordHex(255)), BB.word16HexFixed(255)), BB.int8HexFixed(-1))) == b"-42ff00ffff"  #106 (line in Coconut source)
@@ -222,7 +223,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_builders_are_monoids)  #11
 
 def test_float_formats() -> None:  #127 (line in Coconut source)
     fmt = lambda f, x: built(BR.formatDouble(f, x))  #128 (line in Coconut source)
-    assert [fmt(f, 12345.678) for f in (BR.standard(1), BR.standardDefaultPrecision, BR.scientific, BR.generic)] == [b"12345.7", b"12345.678", b"1.2345678e4", b"12345.678"]  #129 (line in Coconut source)
+    assert [fmt(f, 12345.678) for f in (BR.standard(1), BR.standardDefaultPrecision, BR.scientific, BR.generic)] == [  #129 (line in Coconut source)
+        b"12345.7", b"12345.678", b"1.2345678e4", b"12345.678"]  #130 (line in Coconut source)
     assert built(BR.formatFloat(BR.scientific, 0.1)) == b"1.0e-1"  #132 (line in Coconut source)
 
 
@@ -232,7 +234,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_float_formats)  #127 (line
 def test_text_builder() -> None:  #135 (line in Coconut source)
     row = (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(decimal(-5), TB.singleton(",")), hexadecimal(255)), TB.fromText(",")), realFloat(0.01))  #136 (line in Coconut source)
     assert TB.toLazyText(row) == "-5,ff,1.0e-2" == TB.toLazyTextWith(16, row)  #137 (line in Coconut source)
-    assert [TB.toLazyText(formatRealFloat(f, Just(2), 1234.5)) for f in (Exponent(), Fixed(), Generic())] == ["1.23e3", "1234.50", "1234.50"]  #138 (line in Coconut source)
+    assert [TB.toLazyText(formatRealFloat(f, Just(2), 1234.5)) for f in (Exponent(), Fixed(), Generic())] == [  #138 (line in Coconut source)
+        "1.23e3", "1234.50", "1234.50"]  #139 (line in Coconut source)
     assert "negative" in str(raised(_coconut_implicit_lambda(lambda _=None: hexadecimal(-1))))  #141 (line in Coconut source)
     assert TL.toChunks("ab") == ["ab",] and TL.toChunks("") == [] and TL.fromChunks(["a", "b"]) == "ab"  #142 (line in Coconut source)
 
@@ -252,11 +255,13 @@ def test_get() -> None:  #149 (line in Coconut source)
     assert runGet(packet(), b"\x01\0\x03abcd") == (1, b"abc")  #150 (line in Coconut source)
     assert runGetOrFail(packet(), b"\x01\0\x03abcd") == Right((b"d", 6, (1, b"abc")))  #151 (line in Coconut source)
     assert runGetOrFail(packet(), b"\x01\0\x03ab") == Left((b"ab", 3, "not enough bytes"))  #152 (line in Coconut source)
-    assert "Data.Binary.Get.runGet at position 3: not enough bytes" in str(raised(_coconut_implicit_lambda(lambda _=None: runGet(packet(), b"\x01\0\x03ab"))))  #153 (line in Coconut source)
+    assert "Data.Binary.Get.runGet at position 3: not enough bytes" in str(  #153 (line in Coconut source)
+        raised(_coconut_implicit_lambda(lambda _=None: runGet(packet(), b"\x01\0\x03ab"))))  #154 (line in Coconut source)
     assert runGetState(getWord8, b"\x05rest", 10) == (5, b"rest", 11)  #156 (line in Coconut source)
     assert runGet(getInt32le, b"\xfe\xff\xff\xff") == -2  #157 (line in Coconut source)
     assert runGet(getDoublebe, b"\x3f\xf8\0\0\0\0\0\0") == 1.5 and runGet(getFloatle, b"\0\0\0\xc0") == -2.0  #158 (line in Coconut source)
-    assert runGet(getLazyByteStringNul.__bind__(lambda a: getRemainingLazyByteString.__fmap__(lambda b: (a, b))), b"ab\0cd") == (b"ab", b"cd")  #159 (line in Coconut source)
+    assert runGet(getLazyByteStringNul.__bind__(lambda a: getRemainingLazyByteString.__fmap__(lambda b: (a, b))), b"ab\0cd") == (  #159 (line in Coconut source)
+        b"ab", b"cd")  #160 (line in Coconut source)
     assert runGet(replicateM(3, getWord8), b"\x01\x02\x03") == [1, 2, 3]  #162 (line in Coconut source)
     assert runGet(skip(1).__bind__(_coconut_implicit_lambda(lambda _=None: remaining)), b"abc") == 2  #163 (line in Coconut source)
 
@@ -286,7 +291,8 @@ def test_isolate() -> None:  #178 (line in Coconut source)
     inner = getWord8.__bind__(_coconut_implicit_lambda(lambda _=None: bytesRead.__bind__(lambda n: isEmpty.__fmap__(lambda e: (n, e)))))  #182 (line in Coconut source)
     assert runGet(skip(1).__bind__(_coconut_implicit_lambda(lambda _=None: isolate(1, inner))), b"abc") == (1, True)  #183 (line in Coconut source)
     assert runGetOrFail(isolate(1, getWord16be), b"abc") == Left((b"abc", 0, "not enough bytes"))  #184 (line in Coconut source)
-    assert runGetOrFail(isolate(2, getWord8), b"abc") == Left((b"bc", 1, "isolate: the decoder consumed 1 bytes which is less than the expected 2 bytes"))  #185 (line in Coconut source)
+    assert runGetOrFail(isolate(2, getWord8), b"abc") == Left(  #185 (line in Coconut source)
+        (b"bc", 1, "isolate: the decoder consumed 1 bytes which is less than the expected 2 bytes"))  #186 (line in Coconut source)
     assert runGetOrFail(isolate(-1, getWord8), b"abc") == Left((b"abc", 0, "isolate: negative size"))  #188 (line in Coconut source)
 
 
@@ -363,7 +369,8 @@ def test_put() -> None:  #221 (line in Coconut source)
     assert runPut(header) == b"\x01\0\x03abc"  #223 (line in Coconut source)
     assert runPutM(putWord8(1).__bind__(_coconut_implicit_lambda(lambda _=None: PutM.__pure__("result")))) == ("result", b"\x01")  #224 (line in Coconut source)
     assert runPut(mapM_(putWord8, [1, 2, 3])) == b"\x01\x02\x03" and runPut(pure(())) == b"" == runPut(mempty)  #225 (line in Coconut source)
-    assert runPut((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(putInt32le(-2), putDoublebe(1.5)), putFloatle(-2.0)), putStringUtf8("\xe9"))) == (b"\xfe\xff\xff\xff\x3f\xf8\0\0\0\0\0\0\0\0\0\xc0\xc3\xa9")  #226 (line in Coconut source)
+    assert runPut((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(putInt32le(-2), putDoublebe(1.5)), putFloatle(-2.0)), putStringUtf8("\xe9"))) == (  #226 (line in Coconut source)
+        b"\xfe\xff\xff\xff\x3f\xf8\0\0\0\0\0\0\0\0\0\xc0\xc3\xa9")  #227 (line in Coconut source)
     assert built((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(BinB.singleton(1), BinB.putWord16be(2)), BinB.empty)) == b"\x01\0\x02"  #229 (line in Coconut source)
 
 
@@ -382,7 +389,9 @@ def test_binary_format() -> None:  #235 (line in Coconut source)
     assert Bin.encode("h\xe9") == size(3) + b"h\xc3\xa9" and Bin.encode(b"ab") == size(2) + b"ab"  #241 (line in Coconut source)
     assert Bin.encode((True, None, Word8(1))) == b"\x01\x01" and Bin.encode([True,]) == size(1) + b"\x01"  #242 (line in Coconut source)
     assert Bin.encode(Just(False)) == b"\x01\0" and Bin.encode(nothing) == b"\0" == Bin.encode(lt)  #243 (line in Coconut source)
-    assert (Bin.encode(Right(True)) == b"\x01\x01" and Bin.encode({Word8(2): True, Word8(1): False}) == size(2) + b"\x01\0\x02\x01")  #244 (line in Coconut source)
+    assert (  #244 (line in Coconut source)
+        Bin.encode(Right(True)) == b"\x01\x01"  #245 (line in Coconut source)
+        and Bin.encode({Word8(2): True, Word8(1): False}) == size(2) + b"\x01\0\x02\x01")  #246 (line in Coconut source)
 # 1.5 == 6755399441055744 * 2**-52
     assert Bin.encode(1.5) == Bin.encode(6755399441055744) + (-52).to_bytes(8, "big", signed=True)  #249 (line in Coconut source)
 
@@ -505,7 +514,30 @@ else:  #261 (line in Coconut source)
 
 
 
-values: T.List[(_coconut.typing.Tuple[T.Any, T.Any])] = [(int, 0), (int, 2**31), (int, -(2**31)), (int, -(10**30)), (Word32, Word32(2**32 - 1)), (float, -0.1), (float, 0.0), (str, "\u3042\U0001f600"), (Pair, (1, Just("a"))), (T.List[Pair], [(1, nothing), (2, Just(""))]), (T.Tuple[int, ...], (1, 2, 3)), (T.Mapping[str, T.List[int]], _coconut_frozendict({"a": [1,], "b": []})), (T.FrozenSet[int], frozenset({3, 1, 2})), (Either[int, str], Left(1)), (Either[int, str], Right("a")), (Fraction, Fraction(-3, 7)), (NonEmpty[int], NonEmpty(1, [2, 3])), (Seq[int], Seq(1, 2, 3)), (Ordering, gt), (Shape, Circle(Point(Word8(1), Word8(2)), 1.5)), (Shape, Polygon([Point(Word8(1), Word8(2)),], Just("p"))), (Shape, NoShape()), (type(None), None)]  #264 (line in Coconut source)
+values: T.List[(_coconut.typing.Tuple[T.Any, T.Any])] = [  #264 (line in Coconut source)
+    (int, 0),  #265 (line in Coconut source)
+    (int, 2**31),  #266 (line in Coconut source)
+    (int, -(2**31)),  #267 (line in Coconut source)
+    (int, -(10**30)),  #268 (line in Coconut source)
+    (Word32, Word32(2**32 - 1)),  #269 (line in Coconut source)
+    (float, -0.1),  #270 (line in Coconut source)
+    (float, 0.0),  #271 (line in Coconut source)
+    (str, "\u3042\U0001f600"),  #272 (line in Coconut source)
+    (Pair, (1, Just("a"))),  #273 (line in Coconut source)
+    (T.List[Pair], [(1, nothing), (2, Just(""))]),  #274 (line in Coconut source)
+    (T.Tuple[int, ...], (1, 2, 3)),  #275 (line in Coconut source)
+    (T.Mapping[str, T.List[int]], _coconut_frozendict({"a": [1,], "b": []})),  #276 (line in Coconut source)
+    (T.FrozenSet[int], frozenset({3, 1, 2})),  #277 (line in Coconut source)
+    (Either[int, str], Left(1)),  #278 (line in Coconut source)
+    (Either[int, str], Right("a")),  #279 (line in Coconut source)
+    (Fraction, Fraction(-3, 7)),  #280 (line in Coconut source)
+    (NonEmpty[int], NonEmpty(1, [2, 3])),  #281 (line in Coconut source)
+    (Seq[int], Seq(1, 2, 3)),  #282 (line in Coconut source)
+    (Ordering, gt),  #283 (line in Coconut source)
+    (Shape, Circle(Point(Word8(1), Word8(2)), 1.5)),  #284 (line in Coconut source)
+    (Shape, Polygon([Point(Word8(1), Word8(2)),], Just("p"))),  #285 (line in Coconut source)
+    (Shape, NoShape()),  #286 (line in Coconut source)
+    (type(None), None)]  #287 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #264 (line in Coconut source)
 
 
@@ -527,7 +559,9 @@ def test_binary_of_data_types() -> None:  #298 (line in Coconut source)
     assert Bin.decodeOrFail(Shape, b"\x03") == Left((b"", 1, "Unknown encoding for constructor"))  #303 (line in Coconut source)
     assert Bin.decodeOrFail(bool, b"\x02rest") == Left((b"rest", 1, "Could not map value 2 to Bool"))  #304 (line in Coconut source)
     assert Bin.decodeOrFail(T.List[int], size(10)) == Left((b"", 8, "not enough bytes"))  #305 (line in Coconut source)
-    assert ((isinstance)(raised(_coconut_implicit_lambda(lambda _=None: Bin.encode(object()))), TypeError) and (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: Bin.decode(T.Any, b""))), TypeError))  #306 (line in Coconut source)
+    assert (  #306 (line in Coconut source)
+        (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: Bin.encode(object()))), TypeError) and  #307 (line in Coconut source)
+        (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: Bin.decode(T.Any, b""))), TypeError))  #308 (line in Coconut source)
     numbers = [*range(20000),]  #310 (line in Coconut source)
     assert Bin.decode(T.List[int], Bin.encode(numbers)) == numbers  #311 (line in Coconut source)
     assert runPut(Bin.putList([True,])) == size(1) + b"\x01"  #312 (line in Coconut source)
@@ -599,10 +633,16 @@ def test_text_encoding() -> None:  #355 (line in Coconut source)
     assert TE.decodeUtf8With(TEE.lenientDecode, bad) == "a\ufffdb\ufffd" == TE.decodeUtf8Lenient(bad)  #357 (line in Coconut source)
     assert TE.decodeUtf8With(TEE.ignore, bad) == "ab" and TE.decodeUtf8With(TEE.replace("?"), bad) == "a?b?"  #358 (line in Coconut source)
     assert "'\\xff'" in str(raised(_coconut_implicit_lambda(lambda _=None: TE.decodeUtf8With(TEE.strictDecode, bad))))  #359 (line in Coconut source)
-    assert (TE.decodeUtf16BE(TE.encodeUtf16BE("a\U0001f600")) == "a\U0001f600" == TE.decodeUtf32BE(TE.encodeUtf32BE("a\U0001f600")))  #360 (line in Coconut source)
+    assert (  #360 (line in Coconut source)
+        TE.decodeUtf16BE(TE.encodeUtf16BE("a\U0001f600"))  #361 (line in Coconut source)
+        == "a\U0001f600"  #362 (line in Coconut source)
+        == TE.decodeUtf32BE(TE.encodeUtf32BE("a\U0001f600")))  #363 (line in Coconut source)
     assert TE.decodeASCII_(b"ab") == Just("ab") and TE.decodeASCII_(bad) == nothing  #365 (line in Coconut source)
-    assert TE.decodeASCIIPrefix(bad) == ("a", Just((0xff, b"b\xe3\x81"))) and TE.decodeASCIIPrefix(b"ab") == ("ab", nothing)  #366 (line in Coconut source)
-    assert (built((_coconut_op_U3c_U3e)(TE.encodeUtf8Builder("\xe9"), TE.encodeUtf8BuilderEscaped(lambda b: BB.wordHex(b), "a\xe9"))) == b"\xc3\xa961\xc3\xa9")  #369 (line in Coconut source)
+    assert TE.decodeASCIIPrefix(bad) == ("a", Just((0xff, b"b\xe3\x81"))) and TE.decodeASCIIPrefix(b"ab") == (  #366 (line in Coconut source)
+        "ab", nothing)  #367 (line in Coconut source)
+    assert (  #369 (line in Coconut source)
+        built((_coconut_op_U3c_U3e)(TE.encodeUtf8Builder("\xe9"), TE.encodeUtf8BuilderEscaped(lambda b: BB.wordHex(b), "a\xe9")))  #370 (line in Coconut source)
+        == b"\xc3\xa961\xc3\xa9")  #371 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text_encoding)  #355 (line in Coconut source)
@@ -620,7 +660,9 @@ def test_streaming_utf8() -> None:  #375 (line in Coconut source)
     assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: TE.streamDecodeUtf8(b"\xff"))), TEE.UnicodeException)  #384 (line in Coconut source)
     state = TE.Utf8State(b"\xe3")  #385 (line in Coconut source)
     assert TE.validateUtf8Chunk(b"a\xe3") == (1, Just(state))  #386 (line in Coconut source)
-    assert (TE.validateUtf8More(state, b"\x81\x82b") == (3, Just(TE.startUtf8State)) and TE.validateUtf8More(state, b"b") == (-1, nothing))  #387 (line in Coconut source)
+    assert (  #387 (line in Coconut source)
+        TE.validateUtf8More(state, b"\x81\x82b") == (3, Just(TE.startUtf8State))  #388 (line in Coconut source)
+        and TE.validateUtf8More(state, b"b") == (-1, nothing))  #389 (line in Coconut source)
     text, rest, after = TE.decodeUtf8More(state, b"\x81\x82b\xff")  #391 (line in Coconut source)
     assert (TE.strictBuilderToText(text), rest, after) == ("\u3042b", b"\xff", nothing)  #392 (line in Coconut source)
 
@@ -631,7 +673,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_streaming_utf8)  #375 (lin
 def test_bytestring_gaps() -> None:  #395 (line in Coconut source)
     assert C.readInt8(b"-128 rest") == Just((-128, b" rest")) and C.readInt8(b"128") == nothing  #396 (line in Coconut source)
     assert C.readWord8(b"255") == Just((255, b"")) and C.readWord8(b"256") == nothing == C.readWord8(b"-1")  #397 (line in Coconut source)
-    assert (C.readNatural(b"99999999999999999999x") == Just((99999999999999999999, b"x")) and C.readNatural(b"-1") == nothing)  #398 (line in Coconut source)
+    assert (  #398 (line in Coconut source)
+        C.readNatural(b"99999999999999999999x") == Just((99999999999999999999, b"x"))  #399 (line in Coconut source)
+        and C.readNatural(b"-1") == nothing)  #400 (line in Coconut source)
     assert B.initsNE(b"ab") == NonEmpty(b"", [b"a", b"ab"]) and B.tailsNE(b"a") == NonEmpty(b"a", [b"",])  #402 (line in Coconut source)
     assert (_coconut_op_U21_U3f)(b"abc", 1) == Just(98) and (_coconut_op_U21_U3f)(b"abc", 3) == nothing  #403 (line in Coconut source)
     assert unIO(B.toFilePath(unIO(B.fromFilePath("\xe9")))) == "\xe9"  #404 (line in Coconut source)

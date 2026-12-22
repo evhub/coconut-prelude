@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1322f276
+# __coconut_hash__ = 0xe38326bd
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/base/trampoline.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ mapM_ over a long list, or forever) don't overflow the stack.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -116,7 +116,13 @@ class Bind(_coconut.collections.namedtuple("Bind", ('m', 'cont'))):  #10 (line i
         __reduce__ = _coconut_data_reduce  #10 (line in Coconut source)
 
 @_coconut_tco  #14 (line in Coconut source)
-def drive(m: T.Any, step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], state: T.Any, resolve: _coconut.typing.Callable[[T.Any], T.Any], conts: T.Tuple[T.Any, ...]=(),) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #14 (line in Coconut source)
+def drive(  #14 (line in Coconut source)
+    m: T.Any,  #15 (line in Coconut source)
+    step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])],  #16 (line in Coconut source)
+    state: T.Any,  #17 (line in Coconut source)
+    resolve: _coconut.typing.Callable[[T.Any], T.Any],  #18 (line in Coconut source)
+    conts: T.Tuple[T.Any, ...]=(),  #19 (line in Coconut source)
+    ) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #20 (line in Coconut source)
     """
     Run m, a data type whose only field holds either a Bind or a primitive
     action. Each primitive is run with step(primitive, state), which returns
@@ -229,7 +235,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(go_on)  #45 (line in Coconut so
 
 
 @_coconut_tco  #54 (line in Coconut source)
-def advance(m: T.Any, step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], state: T.Any, conts: T.Tuple[T.Any, ...]=(),) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #54 (line in Coconut source)
+def advance(  #54 (line in Coconut source)
+    m: T.Any,  #55 (line in Coconut source)
+    step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])],  #56 (line in Coconut source)
+    state: T.Any,  #57 (line in Coconut source)
+    conts: T.Tuple[T.Any, ...]=(),  #58 (line in Coconut source)
+    ) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #59 (line in Coconut source)
     """
     drive, except that it stops if a continuation returns an action that
     isn't of m's type, with a Stopped as the result. That's how a do block

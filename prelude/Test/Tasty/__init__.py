@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x29a46aa2
+# __coconut_hash__ = 0xc9d0bbdd
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Test/Tasty/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -43,7 +43,7 @@ that's stuck fail.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -213,4 +213,27 @@ def withResource(acquire: IO[T.Any], release: _coconut.typing.Callable[[T.Any], 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withResource)  #83 (line in Coconut source)
 
 
-__all__ = ["TestName", "TestTree", "testGroup", "dependentTestGroup", "sequentialTestGroup", "inOrderTestGroup", "defaultMain", "defaultMainWithIngredients", "defaultIngredients", "includingOptions", "adjustOption", "localOption", "askOption", "Timeout", "TimeoutAfter", "NoTimeout", "mkTimeout", "withResource", "DependencyType", "AllSucceed", "AllFinish", "after", "after_"]  #93 (line in Coconut source)
+__all__ = [  #93 (line in Coconut source)
+    "TestName",  #94 (line in Coconut source)
+    "TestTree",  #95 (line in Coconut source)
+    "testGroup",  #96 (line in Coconut source)
+    "dependentTestGroup",  #97 (line in Coconut source)
+    "sequentialTestGroup",  #98 (line in Coconut source)
+    "inOrderTestGroup",  #99 (line in Coconut source)
+    "defaultMain",  #100 (line in Coconut source)
+    "defaultMainWithIngredients",  #101 (line in Coconut source)
+    "defaultIngredients",  #102 (line in Coconut source)
+    "includingOptions",  #103 (line in Coconut source)
+    "adjustOption",  #104 (line in Coconut source)
+    "localOption",  #105 (line in Coconut source)
+    "askOption",  #106 (line in Coconut source)
+    "Timeout",  #107 (line in Coconut source)
+    "TimeoutAfter",  #108 (line in Coconut source)
+    "NoTimeout",  #109 (line in Coconut source)
+    "mkTimeout",  #110 (line in Coconut source)
+    "withResource",  #111 (line in Coconut source)
+    "DependencyType",  #112 (line in Coconut source)
+    "AllSucceed",  #113 (line in Coconut source)
+    "AllFinish",  #114 (line in Coconut source)
+    "after",  #115 (line in Coconut source)
+    "after_"]  #116 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55dc52f4
+# __coconut_hash__ = 0xd1d2ba38
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Catch/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ to their inner monad (see Control.Monad.Trans.Control).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -1065,7 +1065,8 @@ else:  #275 (line in Coconut source)
                 example = _coconut_match_set_name_example  #280 (line in Coconut source)
                 if (defines)(example, "__controlT__"):  #280 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_layer)(example, lambda run: ByType(name, _coconut_lambda_partial(_mask_at, name, lambda restore: run(body(lambda m: _layer(example, lambda run_there: restore(run_there(m))))))))  #281 (line in Coconut source)
+                    return _coconut_tail_call_of(_layer)(example, lambda run: ByType(name, _coconut_lambda_partial(_mask_at, name, lambda restore:  #281 (line in Coconut source)
+                        run(body(lambda m: _layer(example, lambda run_there: restore(run_there(m))))))))  #282 (line in Coconut source)
                 else:  #280 (line in Coconut source)
                     _coconut_match_check_3 = False  #280 (line in Coconut source)
 
@@ -1415,7 +1416,9 @@ else:  #331 (line in Coconut source)
                     use = _coconut_match_set_name_use  #343 (line in Coconut source)
                     if (isinstance)(acquire, (IO, STM, Left, Right)) or (defines)(acquire, "__catch__"):  #343 (line in Coconut source)
 
-                        return _coconut_tail_call_of((asTypeOf))(mask(lambda restore: (bind)(acquire, (lambda x: (bind)(_exited(restore(use(x))), (lambda exited: (bind)(release(x, exited), _coconut_partial(_finish, exited))))))), acquire)  #344 (line in Coconut source)
+                        return _coconut_tail_call_of((asTypeOf))(mask(lambda restore: (bind)(acquire, (lambda x:  #344 (line in Coconut source)
+                            (bind)(_exited(restore(use(x))), (lambda exited: (bind)(release(x, exited), _coconut_partial(_finish, exited))))))),  #345 (line in Coconut source)
+                            acquire)  #346 (line in Coconut source)
                     else:  #343 (line in Coconut source)
                         _coconut_match_check_4 = False  #343 (line in Coconut source)
 
@@ -1459,7 +1462,7 @@ else:  #331 (line in Coconut source)
                                     _coconut_match_set_name_released = _coconut_sentinel  #348 (line in Coconut source)
                                     used = _coconut_sentinel  #348 (line in Coconut source)
                                     released = _coconut_sentinel  #348 (line in Coconut source)
-                                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #348 (line in Coconut source)
+                                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #352 (line in Coconut source)
 
                                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #348 (line in Coconut source)
                                 if _coconut_match_args_len == 1:  #348 (line in Coconut source)
@@ -1476,10 +1479,16 @@ else:  #331 (line in Coconut source)
                                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \') `bind` (def ((used, released)) => run(_finish_layer(acquire, _result(acquire, used), used, released))))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #348 (line in Coconut source)
                                 if _coconut_match_check_5 is False:  #348 (line in Coconut source)
                                     raise _coconut_FunctionMatchError(') `bind` (def ((used, released)) => run(_finish_layer(acquire, _result(acquire, used), used, released))))', _coconut_match_args)  #348 (line in Coconut source)
-                                return _coconut_tail_call_of(run)(_finish_layer(acquire, _result(acquire, used), used, released))  #348 (line in Coconut source)
+                                return _coconut_tail_call_of(run)(_finish_layer(acquire, _result(acquire, used), used, released))  #352 (line in Coconut source)
 
                             return _coconut_lambda_0  #348 (line in Coconut source)
-                        return _coconut_tail_call_of(_layer)(acquire, lambda run: (bind)(generalBracket(run(acquire), _coconut_partial(_release_layer, acquire, run, release), lambda acquired: run((bind)(_restored(acquire, acquired), use))), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: run, ))))))  #348 (line in Coconut source)
+                        return _coconut_tail_call_of(_layer)(acquire, lambda run:  #348 (line in Coconut source)
+                            (bind)(  #352 (line in Coconut source)
+                            generalBracket(  #348 (line in Coconut source)
+                            run(acquire),  #349 (line in Coconut source)
+                            _coconut_partial(_release_layer, acquire, run, release),  #350 (line in Coconut source)
+                            lambda acquired: run((bind)(_restored(acquire, acquired), use))), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #351 (line in Coconut source)
+                            (lambda: (lambda: run, ))))))  #352 (line in Coconut source)
                     else:  #347 (line in Coconut source)
                         _coconut_match_check_4 = False  #347 (line in Coconut source)
 
@@ -1896,7 +1905,8 @@ def bracketOnError(acquire: T.Any, release: _coconut.typing.Callable[[T.Any], T.
     bracketOnError :: MonadMask m => m a -> (a -> m c) -> (a -> m b) -> m b
     -- like bracket, but only releases if the use fails in some way
     """  #418 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut.operator.itemgetter((0)), generalBracket(acquire, lambda x, exited: pure(()) if (isinstance)(exited, ExitCaseSuccess) else release(x), use))  #419 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut.operator.itemgetter((0)), generalBracket(  #419 (line in Coconut source)
+        acquire, lambda x, exited: pure(()) if (isinstance)(exited, ExitCaseSuccess) else release(x), use))  #420 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracketOnError)  #414 (line in Coconut source)
@@ -1915,4 +1925,42 @@ def onError(m: T.Any, handler: T.Any) -> T.Any:  #424 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(onError)  #424 (line in Coconut source)
 
 
-__all__ = ["MonadThrow", "throwM", "MonadCatch", "catch", "handle", "catchAll", "handleAll", "catchIOError", "handleIOError", "catchJust", "handleJust", "catchIf", "handleIf", "try_", "tryJust", "Handler", "catches", "onException", "MonadMask", "mask", "mask_", "uninterruptibleMask", "uninterruptibleMask_", "ExitCase", "ExitCaseSuccess", "ExitCaseException", "ExitCaseAbort", "generalBracket", "bracket", "bracket_", "finally_", "bracketOnError", "onError", "SomeException", "IOError", "toException", "fromException", "displayException"]  #433 (line in Coconut source)
+__all__ = [  #433 (line in Coconut source)
+    "MonadThrow",  #434 (line in Coconut source)
+    "throwM",  #435 (line in Coconut source)
+    "MonadCatch",  #436 (line in Coconut source)
+    "catch",  #437 (line in Coconut source)
+    "handle",  #438 (line in Coconut source)
+    "catchAll",  #439 (line in Coconut source)
+    "handleAll",  #440 (line in Coconut source)
+    "catchIOError",  #441 (line in Coconut source)
+    "handleIOError",  #442 (line in Coconut source)
+    "catchJust",  #443 (line in Coconut source)
+    "handleJust",  #444 (line in Coconut source)
+    "catchIf",  #445 (line in Coconut source)
+    "handleIf",  #446 (line in Coconut source)
+    "try_",  #447 (line in Coconut source)
+    "tryJust",  #448 (line in Coconut source)
+    "Handler",  #449 (line in Coconut source)
+    "catches",  #450 (line in Coconut source)
+    "onException",  #451 (line in Coconut source)
+    "MonadMask",  #452 (line in Coconut source)
+    "mask",  #453 (line in Coconut source)
+    "mask_",  #454 (line in Coconut source)
+    "uninterruptibleMask",  #455 (line in Coconut source)
+    "uninterruptibleMask_",  #456 (line in Coconut source)
+    "ExitCase",  #457 (line in Coconut source)
+    "ExitCaseSuccess",  #458 (line in Coconut source)
+    "ExitCaseException",  #459 (line in Coconut source)
+    "ExitCaseAbort",  #460 (line in Coconut source)
+    "generalBracket",  #461 (line in Coconut source)
+    "bracket",  #462 (line in Coconut source)
+    "bracket_",  #463 (line in Coconut source)
+    "finally_",  #464 (line in Coconut source)
+    "bracketOnError",  #465 (line in Coconut source)
+    "onError",  #466 (line in Coconut source)
+    "SomeException",  #467 (line in Coconut source)
+    "IOError",  #468 (line in Coconut source)
+    "toException",  #469 (line in Coconut source)
+    "fromException",  #470 (line in Coconut source)
+    "displayException"]  #471 (line in Coconut source)

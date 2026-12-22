@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd83a0074
+# __coconut_hash__ = 0x3053f436
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Builder/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Builder: making parsers, and the modifiers for them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -225,14 +225,22 @@ class Mod(_coconut.typing.NamedTuple("Mod", [("names", 'T.Tuple[str, ...]'), ("c
         __replace__ = _coconut.data_copy_replace  #89 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (names, commands, completer, props,) = _coconut.data_field_getters(4)  #89 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #89 (line in Coconut source)
-    def __new__(cls, names: T.Tuple[str, ...]=(), commands: T.Tuple[(_coconut.typing.Tuple[str, ParserInfo]), ...]=(), completer: Completer=noCompleter, props: T.Mapping[str, T.Any]=_coconut_frozendict()):  #89 (line in Coconut source)
+    def __new__(cls,  #89 (line in Coconut source)
+        names: T.Tuple[str, ...]=(),  #90 (line in Coconut source)
+        commands: T.Tuple[(_coconut.typing.Tuple[str, ParserInfo]), ...]=(),  #91 (line in Coconut source)
+        completer: Completer=noCompleter,  #92 (line in Coconut source)
+        props: T.Mapping[str, T.Any]=_coconut_frozendict()):  #93 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (names, commands, completer, props))  #89 (line in Coconut source)
     if not TYPE_CHECKING:  #89 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3]}  #89 (line in Coconut source)
         _field_defaults = {"names": __new__.__defaults__[0], "commands": __new__.__defaults__[1], "completer": __new__.__defaults__[2], "props": __new__.__defaults__[3]}  #89 (line in Coconut source)
 
     def __mappend__(self, other: Mod) -> Mod:  #101 (line in Coconut source)
-        return Mod(self.names + other.names, self.commands + other.commands, (mappend)(self.completer, other.completer), _coconut_frozendict({**self.props, **other.props}))  #101 (line in Coconut source)
+        return Mod(  #101 (line in Coconut source)
+            self.names + other.names,  #102 (line in Coconut source)
+            self.commands + other.commands,  #103 (line in Coconut source)
+            (mappend)(self.completer, other.completer),  #104 (line in Coconut source)
+            _coconut_frozendict({**self.props, **other.props}))  #105 (line in Coconut source)
 
 
     @staticmethod  #108 (line in Coconut source)
@@ -440,7 +448,16 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(action)  #233 (line in Coconut 
 def _parser(reader: OptReader, mod: Mod) -> Parser:  #244 (line in Coconut source)
     """An option with a modifier's properties, or else its default if it has one."""  #245 (line in Coconut source)
     _coconut_where_props_0 = mod.props  #247 (line in Coconut source)
-    _coconut_where_opt_0 = Opt(Option(reader, OptProperties(propVisibility=Internal() if "internal" in _coconut_where_props_0 else Hidden() if "hidden" in _coconut_where_props_0 else Visible(), propShowDefault=(_coconut_where_props_0["show_default"](_coconut_where_props_0["default"]) if "show_default" in _coconut_where_props_0 and "default" in _coconut_where_props_0 else None), **{key: val for key, val in _coconut_where_props_0.items() if key.startswith("prop")})))  #248 (line in Coconut source)
+    _coconut_where_opt_0 = Opt(  #248 (line in Coconut source)
+        Option(  #249 (line in Coconut source)
+            reader,  #250 (line in Coconut source)
+            OptProperties(  #251 (line in Coconut source)
+                propVisibility=Internal() if "internal" in _coconut_where_props_0 else Hidden() if "hidden" in _coconut_where_props_0 else Visible(),  #252 (line in Coconut source)
+                propShowDefault=(  #253 (line in Coconut source)
+                    _coconut_where_props_0["show_default"](_coconut_where_props_0["default"])  #254 (line in Coconut source)
+                    if "show_default" in _coconut_where_props_0 and "default" in  #255 (line in Coconut source)
+                    _coconut_where_props_0 else None),  #256 (line in Coconut source)
+                **{key: val for key, val in _coconut_where_props_0.items() if key.startswith("prop")})))  #258 (line in Coconut source)
 
 
     if "default" in mod.props:  #246 (line in Coconut source)
@@ -458,7 +475,9 @@ def option(reader: ReadM[_coconut_typevar_A_2], mod: Mod=idm) -> Parser[_coconut
     option :: ReadM a -> Mod OptionFields a -> Parser a
     -- an option with an argument (--name ARG, --name=ARG, -n ARG, or -nARG)
     """  #268 (line in Coconut source)
-    return _coconut_tail_call_of(_parser)(OptionReader(mod.names, reader, mod.completer, mod.props.get("no_arg_error", ExpectsArgError)), (mappend)(metavar("ARG"), mod))  #269 (line in Coconut source)
+    return _coconut_tail_call_of(_parser)(  #269 (line in Coconut source)
+        OptionReader(mod.names, reader, mod.completer, mod.props.get("no_arg_error", ExpectsArgError)),  #270 (line in Coconut source)
+        (mappend)(metavar("ARG"), mod))  #271 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(option)  #264 (line in Coconut source)
@@ -825,4 +844,71 @@ defaultPrefs: ParserPrefs = prefs(idm)  #512 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #512 (line in Coconut source)
 
 
-__all__ = ["str_", "auto", "eitherReader", "maybeReader", "disabled", "readerAbort", "readerError", "Mod", "idm", "long", "short", "metavar", "help", "helpDoc", "value", "showDefault", "showDefaultWith", "hidden", "internal", "noGlobal", "style", "noArgError", "command", "commandGroup", "completer", "completeWith", "action", "listIOCompleter", "listCompleter", "bashCompleter", "option", "strOption", "flag", "flag_", "switch", "argument", "strArgument", "subparser", "abortOption", "infoOption", "parserOptionGroup", "fullDesc", "briefDesc", "progDesc", "progDescDoc", "header", "headerDoc", "footer", "footerDoc", "failureCode", "noIntersperse", "forwardOptions", "allPositional", "info", "multiSuffix", "disambiguate", "showHelpOnError", "showHelpOnEmpty", "noBacktrack", "subparserInline", "columns", "helpLongEquals", "helpShowGlobals", "helpIndent", "briefHangPoint", "prefs", "defaultPrefs"]  #515 (line in Coconut source)
+__all__ = [  #515 (line in Coconut source)
+    "str_",  #516 (line in Coconut source)
+    "auto",  #517 (line in Coconut source)
+    "eitherReader",  #518 (line in Coconut source)
+    "maybeReader",  #519 (line in Coconut source)
+    "disabled",  #520 (line in Coconut source)
+    "readerAbort",  #521 (line in Coconut source)
+    "readerError",  #522 (line in Coconut source)
+    "Mod",  #523 (line in Coconut source)
+    "idm",  #524 (line in Coconut source)
+    "long",  #525 (line in Coconut source)
+    "short",  #526 (line in Coconut source)
+    "metavar",  #527 (line in Coconut source)
+    "help",  #528 (line in Coconut source)
+    "helpDoc",  #529 (line in Coconut source)
+    "value",  #530 (line in Coconut source)
+    "showDefault",  #531 (line in Coconut source)
+    "showDefaultWith",  #532 (line in Coconut source)
+    "hidden",  #533 (line in Coconut source)
+    "internal",  #534 (line in Coconut source)
+    "noGlobal",  #535 (line in Coconut source)
+    "style",  #536 (line in Coconut source)
+    "noArgError",  #537 (line in Coconut source)
+    "command",  #538 (line in Coconut source)
+    "commandGroup",  #539 (line in Coconut source)
+    "completer",  #540 (line in Coconut source)
+    "completeWith",  #541 (line in Coconut source)
+    "action",  #542 (line in Coconut source)
+    "listIOCompleter",  #543 (line in Coconut source)
+    "listCompleter",  #544 (line in Coconut source)
+    "bashCompleter",  #545 (line in Coconut source)
+    "option",  #546 (line in Coconut source)
+    "strOption",  #547 (line in Coconut source)
+    "flag",  #548 (line in Coconut source)
+    "flag_",  #549 (line in Coconut source)
+    "switch",  #550 (line in Coconut source)
+    "argument",  #551 (line in Coconut source)
+    "strArgument",  #552 (line in Coconut source)
+    "subparser",  #553 (line in Coconut source)
+    "abortOption",  #554 (line in Coconut source)
+    "infoOption",  #555 (line in Coconut source)
+    "parserOptionGroup",  #556 (line in Coconut source)
+    "fullDesc",  #557 (line in Coconut source)
+    "briefDesc",  #558 (line in Coconut source)
+    "progDesc",  #559 (line in Coconut source)
+    "progDescDoc",  #560 (line in Coconut source)
+    "header",  #561 (line in Coconut source)
+    "headerDoc",  #562 (line in Coconut source)
+    "footer",  #563 (line in Coconut source)
+    "footerDoc",  #564 (line in Coconut source)
+    "failureCode",  #565 (line in Coconut source)
+    "noIntersperse",  #566 (line in Coconut source)
+    "forwardOptions",  #567 (line in Coconut source)
+    "allPositional",  #568 (line in Coconut source)
+    "info",  #569 (line in Coconut source)
+    "multiSuffix",  #570 (line in Coconut source)
+    "disambiguate",  #571 (line in Coconut source)
+    "showHelpOnError",  #572 (line in Coconut source)
+    "showHelpOnEmpty",  #573 (line in Coconut source)
+    "noBacktrack",  #574 (line in Coconut source)
+    "subparserInline",  #575 (line in Coconut source)
+    "columns",  #576 (line in Coconut source)
+    "helpLongEquals",  #577 (line in Coconut source)
+    "helpShowGlobals",  #578 (line in Coconut source)
+    "helpIndent",  #579 (line in Coconut source)
+    "briefHangPoint",  #580 (line in Coconut source)
+    "prefs",  #581 (line in Coconut source)
+    "defaultPrefs"]  #582 (line in Coconut source)

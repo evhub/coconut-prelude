@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc6b6a9a1
+# __coconut_hash__ = 0xd3ae29d6
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Text/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ zip, count, ...) clash with the Prelude's.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -600,7 +600,9 @@ def scanr(func: _coconut.typing.Callable[[str, str], str], z: str, t: str) -> st
     """
     scanr :: (Char -> Char -> Char) -> Char -> Text -> Text
     """  #353 (line in Coconut source)
-    return _coconut_tail_call_of((reverse))(("".join)(scan(lambda acc, c: func(c, acc), reversed(t), z)))  #354 (line in Coconut source)
+    return _coconut_tail_call_of((reverse))(  #354 (line in Coconut source)
+        ("".join)(  #356 (line in Coconut source)
+        scan(lambda acc, c: func(c, acc), reversed(t), z)))  #355 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr)  #350 (line in Coconut source)
@@ -611,7 +613,9 @@ def scanr1(func: _coconut.typing.Callable[[str, str], str], t: str) -> str:  #36
     """
     scanr1 :: (Char -> Char -> Char) -> Text -> Text
     """  #364 (line in Coconut source)
-    return _coconut_tail_call_of((reverse))(("".join)(scan(lambda acc, c: func(c, acc), reversed(t))))  #365 (line in Coconut source)
+    return _coconut_tail_call_of((reverse))(  #365 (line in Coconut source)
+        ("".join)(  #367 (line in Coconut source)
+        scan(lambda acc, c: func(c, acc), reversed(t))))  #366 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr1)  #361 (line in Coconut source)
@@ -782,7 +786,8 @@ def dropAround(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #47
     """
     dropAround :: (Char -> Bool) -> Text -> Text
     """  #479 (line in Coconut source)
-    return _coconut_tail_call_of((dropWhileEnd))(pred, (dropWhile)(pred, t))  #480 (line in Coconut source)
+    return _coconut_tail_call_of((dropWhileEnd))(pred,  #480 (line in Coconut source)
+        (dropWhile)(pred, t))  #482 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropAround)  #476 (line in Coconut source)
@@ -904,7 +909,11 @@ def groupBy(eq: _coconut.typing.Callable[[str, str], bool], t: str) -> T.List[st
     groupBy :: (Char -> Char -> Bool) -> Text -> [Text]
     -- each group runs while eq(first character of the group, c)
     """  #565 (line in Coconut source)
-    return ((list)((fmap)(lambda rest: rest[:_group_length(eq, rest)], (takewhile)(bool, iterate(lambda rest: rest[_group_length(eq, rest):], t)))))  #566 (line in Coconut source)
+    return (  #566 (line in Coconut source)
+        (list)(  #570 (line in Coconut source)
+        (fmap)(lambda rest: rest[:_group_length(eq, rest)],  #569 (line in Coconut source)
+        (takewhile)(bool,  #568 (line in Coconut source)
+        iterate(lambda rest: rest[_group_length(eq, rest):], t)))))  #567 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(groupBy)  #561 (line in Coconut source)
@@ -1353,4 +1362,114 @@ def measureOff(n: int, t: str) -> int:  #852 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(measureOff)  #852 (line in Coconut source)
 
 
-__all__ = ["Text", "pack", "unpack", "singleton", "empty", "cons", "snoc", "append", "uncons", "unsnoc", "head", "last", "tail", "init", "null", "length", "compareLength", "map", "intercalate", "intersperse", "transpose", "reverse", "replace", "toCaseFold", "toLower", "toUpper", "toTitle", "justifyLeft", "justifyRight", "center", "foldl", "foldl_", "foldl1", "foldr", "foldr1", "concat", "concatMap", "any", "all", "maximum", "minimum", "isAscii", "scanl", "scanl1", "scanr", "scanr1", "mapAccumL", "mapAccumR", "replicate", "unfoldr", "unfoldrN", "take", "takeEnd", "drop", "dropEnd", "takeWhile", "takeWhileEnd", "dropWhile", "dropWhileEnd", "dropAround", "strip", "stripStart", "stripEnd", "splitAt", "breakOn", "breakOnEnd", "breakOnAll", "break_", "span", "groupBy", "group", "inits", "tails", "splitOn", "split", "chunksOf", "lines", "words", "unlines", "unwords", "isPrefixOf", "isSuffixOf", "isInfixOf", "stripPrefix", "stripSuffix", "commonPrefixes", "filter", "find", "elem", "partition", "index", "findIndex", "count", "zip", "zipWith", "copy", "StrictText", "LazyText", "show", "fromString", "foldl1_", "foldr_", "foldlM_", "spanM", "spanEndM", "initsNE", "tailsNE", "splitOnNE", "splitNE", "measureOff"]  #861 (line in Coconut source)
+__all__ = [  #861 (line in Coconut source)
+    "Text",  #862 (line in Coconut source)
+    "pack",  #863 (line in Coconut source)
+    "unpack",  #864 (line in Coconut source)
+    "singleton",  #865 (line in Coconut source)
+    "empty",  #866 (line in Coconut source)
+    "cons",  #867 (line in Coconut source)
+    "snoc",  #868 (line in Coconut source)
+    "append",  #869 (line in Coconut source)
+    "uncons",  #870 (line in Coconut source)
+    "unsnoc",  #871 (line in Coconut source)
+    "head",  #872 (line in Coconut source)
+    "last",  #873 (line in Coconut source)
+    "tail",  #874 (line in Coconut source)
+    "init",  #875 (line in Coconut source)
+    "null",  #876 (line in Coconut source)
+    "length",  #877 (line in Coconut source)
+    "compareLength",  #878 (line in Coconut source)
+    "map",  #879 (line in Coconut source)
+    "intercalate",  #880 (line in Coconut source)
+    "intersperse",  #881 (line in Coconut source)
+    "transpose",  #882 (line in Coconut source)
+    "reverse",  #883 (line in Coconut source)
+    "replace",  #884 (line in Coconut source)
+    "toCaseFold",  #885 (line in Coconut source)
+    "toLower",  #886 (line in Coconut source)
+    "toUpper",  #887 (line in Coconut source)
+    "toTitle",  #888 (line in Coconut source)
+    "justifyLeft",  #889 (line in Coconut source)
+    "justifyRight",  #890 (line in Coconut source)
+    "center",  #891 (line in Coconut source)
+    "foldl",  #892 (line in Coconut source)
+    "foldl_",  #893 (line in Coconut source)
+    "foldl1",  #894 (line in Coconut source)
+    "foldr",  #895 (line in Coconut source)
+    "foldr1",  #896 (line in Coconut source)
+    "concat",  #897 (line in Coconut source)
+    "concatMap",  #898 (line in Coconut source)
+    "any",  #899 (line in Coconut source)
+    "all",  #900 (line in Coconut source)
+    "maximum",  #901 (line in Coconut source)
+    "minimum",  #902 (line in Coconut source)
+    "isAscii",  #903 (line in Coconut source)
+    "scanl",  #904 (line in Coconut source)
+    "scanl1",  #905 (line in Coconut source)
+    "scanr",  #906 (line in Coconut source)
+    "scanr1",  #907 (line in Coconut source)
+    "mapAccumL",  #908 (line in Coconut source)
+    "mapAccumR",  #909 (line in Coconut source)
+    "replicate",  #910 (line in Coconut source)
+    "unfoldr",  #911 (line in Coconut source)
+    "unfoldrN",  #912 (line in Coconut source)
+    "take",  #913 (line in Coconut source)
+    "takeEnd",  #914 (line in Coconut source)
+    "drop",  #915 (line in Coconut source)
+    "dropEnd",  #916 (line in Coconut source)
+    "takeWhile",  #917 (line in Coconut source)
+    "takeWhileEnd",  #918 (line in Coconut source)
+    "dropWhile",  #919 (line in Coconut source)
+    "dropWhileEnd",  #920 (line in Coconut source)
+    "dropAround",  #921 (line in Coconut source)
+    "strip",  #922 (line in Coconut source)
+    "stripStart",  #923 (line in Coconut source)
+    "stripEnd",  #924 (line in Coconut source)
+    "splitAt",  #925 (line in Coconut source)
+    "breakOn",  #926 (line in Coconut source)
+    "breakOnEnd",  #927 (line in Coconut source)
+    "breakOnAll",  #928 (line in Coconut source)
+    "break_",  #929 (line in Coconut source)
+    "span",  #930 (line in Coconut source)
+    "groupBy",  #931 (line in Coconut source)
+    "group",  #932 (line in Coconut source)
+    "inits",  #933 (line in Coconut source)
+    "tails",  #934 (line in Coconut source)
+    "splitOn",  #935 (line in Coconut source)
+    "split",  #936 (line in Coconut source)
+    "chunksOf",  #937 (line in Coconut source)
+    "lines",  #938 (line in Coconut source)
+    "words",  #939 (line in Coconut source)
+    "unlines",  #940 (line in Coconut source)
+    "unwords",  #941 (line in Coconut source)
+    "isPrefixOf",  #942 (line in Coconut source)
+    "isSuffixOf",  #943 (line in Coconut source)
+    "isInfixOf",  #944 (line in Coconut source)
+    "stripPrefix",  #945 (line in Coconut source)
+    "stripSuffix",  #946 (line in Coconut source)
+    "commonPrefixes",  #947 (line in Coconut source)
+    "filter",  #948 (line in Coconut source)
+    "find",  #949 (line in Coconut source)
+    "elem",  #950 (line in Coconut source)
+    "partition",  #951 (line in Coconut source)
+    "index",  #952 (line in Coconut source)
+    "findIndex",  #953 (line in Coconut source)
+    "count",  #954 (line in Coconut source)
+    "zip",  #955 (line in Coconut source)
+    "zipWith",  #956 (line in Coconut source)
+    "copy",  #957 (line in Coconut source)
+    "StrictText",  #958 (line in Coconut source)
+    "LazyText",  #959 (line in Coconut source)
+    "show",  #960 (line in Coconut source)
+    "fromString",  #961 (line in Coconut source)
+    "foldl1_",  #962 (line in Coconut source)
+    "foldr_",  #963 (line in Coconut source)
+    "foldlM_",  #964 (line in Coconut source)
+    "spanM",  #965 (line in Coconut source)
+    "spanEndM",  #966 (line in Coconut source)
+    "initsNE",  #967 (line in Coconut source)
+    "tailsNE",  #968 (line in Coconut source)
+    "splitOnNE",  #969 (line in Coconut source)
+    "splitNE",  #970 (line in Coconut source)
+    "measureOff"]  #971 (line in Coconut source)

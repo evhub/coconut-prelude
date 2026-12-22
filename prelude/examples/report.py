@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1321c4eb
+# __coconut_hash__ = 0x2980d0cc
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/examples/report.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ each region.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -185,14 +185,18 @@ class Options(_coconut.typing.NamedTuple("Options", [("file", 'str'), ("title", 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('file', 'title', 'output'))  #44 (line in Coconut source)
 
 
-options: Parser = (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(curried(Options), strArgument(metavar("FILE"))), strOption((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("title"), metavar("TEXT")), value("Report")), showDefault))), optional(strOption((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("output"), short("o")), metavar("FILE")))))  #47 (line in Coconut source)
+options: Parser = (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(curried(Options), strArgument(metavar("FILE"))), strOption((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #47 (line in Coconut source)
+    long("title"), metavar("TEXT")), value("Report")), showDefault))),  #48 (line in Coconut source)
+    optional(strOption((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("output"), short("o")), metavar("FILE")))))  #49 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #47 (line in Coconut source)
 
 
 @_coconut_tco  #52 (line in Coconut source)
 def totals(sales: _coconut.typing.Sequence[Sale]) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[str, float])]:  #52 (line in Coconut source)
     """The total of each region, the largest first."""  #53 (line in Coconut source)
-    return _coconut_tail_call_of((sortOn))(lambda p: Down(p[1]), (Map.toList)(Map.fromListWith((_coconut.operator.add), [(sale.region, sale.amount) for sale in sales])))  #54 (line in Coconut source)
+    return _coconut_tail_call_of((sortOn))(lambda p: Down(p[1]),  #54 (line in Coconut source)
+        (Map.toList)(  #56 (line in Coconut source)
+        Map.fromListWith((_coconut.operator.add), [(sale.region, sale.amount) for sale in sales])))  #55 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(totals)  #52 (line in Coconut source)
@@ -200,7 +204,14 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(totals)  #52 (line in Coconut s
 
 @_coconut_tco  #61 (line in Coconut source)
 def page(heading: str, rows: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, float])]) -> Html[T.Any]:  #61 (line in Coconut source)
-    return _coconut_tail_call_of(doctypehtml_)(head_(title_(heading)), body_(h1_(heading), table_([class_("totals"),], tr_(th_("Region"), th_("Total")), *[tr_(td_(region), td_(printfString("%.2f", total))) for region, total in rows])))  #62 (line in Coconut source)
+    return _coconut_tail_call_of(doctypehtml_)(  #62 (line in Coconut source)
+        head_(title_(heading)),  #63 (line in Coconut source)
+        body_(  #64 (line in Coconut source)
+            h1_(heading),  #65 (line in Coconut source)
+            table_(  #66 (line in Coconut source)
+                [class_("totals"),],  #67 (line in Coconut source)
+                tr_(th_("Region"), th_("Total")),  #68 (line in Coconut source)
+                *[tr_(td_(region), td_(printfString("%.2f", total))) for region, total in rows])))  #69 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(page)  #61 (line in Coconut source)
@@ -266,7 +277,9 @@ async def report(opts: Options) -> IO[Unit]:  #76 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(report)  #75 (line in Coconut source)
 
 
-main: IO[Unit] = (_coconut_op_U3e_U3e_U3e_U3d)(execParser(info((_coconut_op_U3c_U2a_U2a_U3e)(options, helper), (_coconut_op_U3c_U3e)(fullDesc, progDesc("Totals sales by region")))), report)  #86 (line in Coconut source)
+main: IO[Unit] = (_coconut_op_U3e_U3e_U3e_U3d)(execParser(  #86 (line in Coconut source)
+    info((_coconut_op_U3c_U2a_U2a_U3e)(options, helper), (_coconut_op_U3c_U3e)(fullDesc, progDesc("Totals sales by region")))),  #87 (line in Coconut source)
+    report)  #88 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #86 (line in Coconut source)
 
 

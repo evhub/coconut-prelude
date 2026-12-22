@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc0d3e795
+# __coconut_hash__ = 0xdb4419f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Test/Hspec/QuickCheck.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ annotated with the types to generate.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -142,4 +142,12 @@ def fprop(name: str, func: T.Any) -> Spec:  #36 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fprop)  #36 (line in Coconut source)
 
 
-__all__ = ["modifyArgs", "modifyMaxSuccess", "modifyMaxDiscardRatio", "modifyMaxSize", "modifyMaxShrinks", "prop", "xprop", "fprop"]  #44 (line in Coconut source)
+__all__ = [  #44 (line in Coconut source)
+    "modifyArgs",  #45 (line in Coconut source)
+    "modifyMaxSuccess",  #46 (line in Coconut source)
+    "modifyMaxDiscardRatio",  #47 (line in Coconut source)
+    "modifyMaxSize",  #48 (line in Coconut source)
+    "modifyMaxShrinks",  #49 (line in Coconut source)
+    "prop",  #50 (line in Coconut source)
+    "xprop",  #51 (line in Coconut source)
+    "fprop"]  #52 (line in Coconut source)

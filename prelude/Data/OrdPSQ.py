@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdc89a7a5
+# __coconut_hash__ = 0x35bf0e6
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/OrdPSQ.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ algorithm, caches, and timers.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -125,7 +125,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_count)  #27 (line in Coconut s
 
 
 def _node(k: T.Any, p: T.Any, v: T.Any, left: _Node, right: _Node) -> _Node:  #30 (line in Coconut source)
-    return (_count(left) + _count(right) + 1, k, p, v, left, right, min([(p, k), *(child[6] for child in (left, right) if child is not None)]))  #31 (line in Coconut source)
+    return (  #31 (line in Coconut source)
+        _count(left) + _count(right) + 1, k, p, v, left, right,  #32 (line in Coconut source)
+        min([(p, k), *(child[6] for child in (left, right) if child is not None)]))  #33 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_node)  #30 (line in Coconut source)
@@ -350,7 +352,9 @@ class OrdPSQ(_coconut_data_fields_OrdPSQ[_coconut_typevar_K_0, _coconut_typevar_
 
     @_coconut_tco  #145 (line in Coconut source)
     def __traverse__(self, func: T.Any) -> T.Any:  #145 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(lambda vals: fromList(((k, p, v) for (k, p, _), v in zip(self, vals))), traverse(func, list(self.__toList__())))  #146 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(  #146 (line in Coconut source)
+            lambda vals: fromList(((k, p, v) for (k, p, _), v in zip(self, vals))),  #147 (line in Coconut source)
+            traverse(func, list(self.__toList__())))  #146 (line in Coconut source)
 
 
 #: empty :: OrdPSQ k p v
@@ -550,7 +554,9 @@ _coconut_typevar_P2_0 = _coconut.typing.TypeVar("_coconut_typevar_P2_0", infer_v
 _coconut_typevar_V2_0 = _coconut.typing.TypeVar("_coconut_typevar_V2_0", infer_variance=True)  #204 (line in Coconut source)
 
 @_coconut_tco  #204 (line in Coconut source)
-def insert(key: _coconut_typevar_K_3, priority: _coconut_typevar_P_4, val: _coconut_typevar_V_4, queue: OrdPSQ[_coconut_typevar_K2_0, _coconut_typevar_P2_0, _coconut_typevar_V2_0]) -> OrdPSQ[_coconut.typing.Union[_coconut_typevar_K_3, _coconut_typevar_K2_0], _coconut.typing.Union[_coconut_typevar_P_4, _coconut_typevar_P2_0], _coconut.typing.Union[_coconut_typevar_V_4, _coconut_typevar_V2_0]]:  #204 (line in Coconut source)
+def insert(  #204 (line in Coconut source)
+    key: _coconut_typevar_K_3, priority: _coconut_typevar_P_4, val: _coconut_typevar_V_4, queue: OrdPSQ[_coconut_typevar_K2_0, _coconut_typevar_P2_0, _coconut_typevar_V2_0]  #205 (line in Coconut source)
+    ) -> OrdPSQ[_coconut.typing.Union[_coconut_typevar_K_3, _coconut_typevar_K2_0], _coconut.typing.Union[_coconut_typevar_P_4, _coconut_typevar_P2_0], _coconut.typing.Union[_coconut_typevar_V_4, _coconut_typevar_V2_0]]:  #206 (line in Coconut source)
     """
     insert :: (Ord k, Ord p) => k -> p -> v -> OrdPSQ k p v -> OrdPSQ k p v
     -- replaces the priority and value of key, if it's there already
@@ -685,7 +691,9 @@ _coconut_typevar_K2_1 = _coconut.typing.TypeVar("_coconut_typevar_K2_1", infer_v
 _coconut_typevar_P2_1 = _coconut.typing.TypeVar("_coconut_typevar_P2_1", infer_variance=True)  #238 (line in Coconut source)
 _coconut_typevar_V2_1 = _coconut.typing.TypeVar("_coconut_typevar_V2_1", infer_variance=True)  #238 (line in Coconut source)
 
-def alter(func: _coconut.typing.Callable[[Maybe[(_coconut.typing.Tuple[_coconut_typevar_P_7, _coconut_typevar_V_7])]], (_coconut.typing.Tuple[_coconut_typevar_B_0, Maybe[(_coconut.typing.Tuple[_coconut_typevar_P2_1, _coconut_typevar_V2_1])]])], key: _coconut_typevar_K2_1, queue: OrdPSQ[_coconut_typevar_K_6, _coconut_typevar_P_7, _coconut_typevar_V_7]) -> (_coconut.typing.Tuple[_coconut_typevar_B_0, OrdPSQ[_coconut.typing.Union[_coconut_typevar_K_6, _coconut_typevar_K2_1], _coconut.typing.Union[_coconut_typevar_P_7, _coconut_typevar_P2_1], _coconut.typing.Union[_coconut_typevar_V_7, _coconut_typevar_V2_1]]]):  #238 (line in Coconut source)
+def alter(  #238 (line in Coconut source)
+    func: _coconut.typing.Callable[[Maybe[(_coconut.typing.Tuple[_coconut_typevar_P_7, _coconut_typevar_V_7])]], (_coconut.typing.Tuple[_coconut_typevar_B_0, Maybe[(_coconut.typing.Tuple[_coconut_typevar_P2_1, _coconut_typevar_V2_1])]])], key: _coconut_typevar_K2_1, queue: OrdPSQ[_coconut_typevar_K_6, _coconut_typevar_P_7, _coconut_typevar_V_7]) -> (  #239 (line in Coconut source)
+    _coconut.typing.Tuple[_coconut_typevar_B_0, OrdPSQ[_coconut.typing.Union[_coconut_typevar_K_6, _coconut_typevar_K2_1], _coconut.typing.Union[_coconut_typevar_P_7, _coconut_typevar_P2_1], _coconut.typing.Union[_coconut_typevar_V_7, _coconut_typevar_V2_1]]]):  #240 (line in Coconut source)
     """
     alter :: (Ord k, Ord p) => (Maybe (p, v) -> (b, Maybe (p, v))) -> k -> OrdPSQ k p v -> (b, OrdPSQ k p v)
     -- inserts, changes, or deletes key, giving another result as well
@@ -706,7 +714,9 @@ _coconut_typevar_K2_2 = _coconut.typing.TypeVar("_coconut_typevar_K2_2", infer_v
 _coconut_typevar_P2_2 = _coconut.typing.TypeVar("_coconut_typevar_P2_2", infer_variance=True)  #249 (line in Coconut source)
 _coconut_typevar_V2_2 = _coconut.typing.TypeVar("_coconut_typevar_V2_2", infer_variance=True)  #249 (line in Coconut source)
 
-def alterMin(func: _coconut.typing.Callable[[Maybe[(_coconut.typing.Tuple[_coconut_typevar_K_7, _coconut_typevar_P_8, _coconut_typevar_V_8])]], (_coconut.typing.Tuple[_coconut_typevar_B_1, Maybe[(_coconut.typing.Tuple[_coconut_typevar_K2_2, _coconut_typevar_P2_2, _coconut_typevar_V2_2])]])], queue: OrdPSQ[_coconut_typevar_K_7, _coconut_typevar_P_8, _coconut_typevar_V_8]) -> (_coconut.typing.Tuple[_coconut_typevar_B_1, OrdPSQ[_coconut.typing.Union[_coconut_typevar_K_7, _coconut_typevar_K2_2], _coconut.typing.Union[_coconut_typevar_P_8, _coconut_typevar_P2_2], _coconut.typing.Union[_coconut_typevar_V_8, _coconut_typevar_V2_2]]]):  #249 (line in Coconut source)
+def alterMin(  #249 (line in Coconut source)
+    func: _coconut.typing.Callable[[Maybe[(_coconut.typing.Tuple[_coconut_typevar_K_7, _coconut_typevar_P_8, _coconut_typevar_V_8])]], (_coconut.typing.Tuple[_coconut_typevar_B_1, Maybe[(_coconut.typing.Tuple[_coconut_typevar_K2_2, _coconut_typevar_P2_2, _coconut_typevar_V2_2])]])], queue: OrdPSQ[_coconut_typevar_K_7, _coconut_typevar_P_8, _coconut_typevar_V_8]) -> (  #250 (line in Coconut source)
+    _coconut.typing.Tuple[_coconut_typevar_B_1, OrdPSQ[_coconut.typing.Union[_coconut_typevar_K_7, _coconut_typevar_K2_2], _coconut.typing.Union[_coconut_typevar_P_8, _coconut_typevar_P2_2], _coconut.typing.Union[_coconut_typevar_V_8, _coconut_typevar_V2_2]]]):  #251 (line in Coconut source)
     """
     alterMin :: (Ord k, Ord p) => (Maybe (k, p, v) -> (b, Maybe (k, p, v))) -> OrdPSQ k p v -> (b, OrdPSQ k p v)
     -- changes (or deletes) the element with the smallest priority
@@ -775,7 +785,9 @@ _coconut_typevar_K2_3 = _coconut.typing.TypeVar("_coconut_typevar_K2_3", infer_v
 _coconut_typevar_P2_3 = _coconut.typing.TypeVar("_coconut_typevar_P2_3", infer_variance=True)  #290 (line in Coconut source)
 _coconut_typevar_V2_3 = _coconut.typing.TypeVar("_coconut_typevar_V2_3", infer_variance=True)  #290 (line in Coconut source)
 
-def insertView(key: _coconut_typevar_K_11, priority: _coconut_typevar_P_11, val: _coconut_typevar_V_11, queue: OrdPSQ[_coconut_typevar_K2_3, _coconut_typevar_P2_3, _coconut_typevar_V2_3]) -> (_coconut.typing.Tuple[Maybe[(_coconut.typing.Tuple[_coconut_typevar_P2_3, _coconut_typevar_V2_3])], OrdPSQ[_coconut.typing.Union[_coconut_typevar_K_11, _coconut_typevar_K2_3], _coconut.typing.Union[_coconut_typevar_P_11, _coconut_typevar_P2_3], _coconut.typing.Union[_coconut_typevar_V_11, _coconut_typevar_V2_3]]]):  #290 (line in Coconut source)
+def insertView(  #290 (line in Coconut source)
+    key: _coconut_typevar_K_11, priority: _coconut_typevar_P_11, val: _coconut_typevar_V_11, queue: OrdPSQ[_coconut_typevar_K2_3, _coconut_typevar_P2_3, _coconut_typevar_V2_3]) -> (  #291 (line in Coconut source)
+    _coconut.typing.Tuple[Maybe[(_coconut.typing.Tuple[_coconut_typevar_P2_3, _coconut_typevar_V2_3])], OrdPSQ[_coconut.typing.Union[_coconut_typevar_K_11, _coconut_typevar_K2_3], _coconut.typing.Union[_coconut_typevar_P_11, _coconut_typevar_P2_3], _coconut.typing.Union[_coconut_typevar_V_11, _coconut_typevar_V2_3]]]):  #292 (line in Coconut source)
     """
     insertView :: (Ord k, Ord p) => k -> p -> v -> OrdPSQ k p v -> (Maybe (p, v), OrdPSQ k p v)
     -- insert, with the priority and the value that it replaced
@@ -872,7 +884,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #335 (line in Coconut sou
 
 
 @_coconut_tco  #342 (line in Coconut source)
-def unsafeMapMonotonic(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], queue: OrdPSQ[T.Any, T.Any, T.Any]) -> OrdPSQ[T.Any, T.Any, T.Any]:  #342 (line in Coconut source)
+def unsafeMapMonotonic(  #342 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], queue: OrdPSQ[T.Any, T.Any, T.Any]  #343 (line in Coconut source)
+    ) -> OrdPSQ[T.Any, T.Any, T.Any]:  #344 (line in Coconut source)
     """
     unsafeMapMonotonic :: (k -> p -> v -> (q, w)) -> OrdPSQ k p v -> OrdPSQ k q w
     -- changes the priorities too (safely, here)
@@ -926,30 +940,33 @@ def _valid(node: _Node) -> bool:  #368 (line in Coconut source)
             return True  #370 (line in Coconut source)
         left, right = _count(node[4]), _count(node[5])  #371 (line in Coconut source)
         if TYPE_CHECKING:  #372 (line in Coconut source)
-            return ((left + right <= 1 or (left <= 3 * right and right <= 3 * left)) and node == _node(*node[1:6]) and _valid(node[4]) and _valid(node[5]))  #372 (line in Coconut source)
-        else:  #372 (line in Coconut source)
-            if not (left + right <= 1):  #372 (line in Coconut source)
-                _coconut_tail_operand_1 = left <= 3 * right  #372 (line in Coconut source)
-                if not _coconut_tail_operand_1:  #372 (line in Coconut source)
-                    return _coconut_tail_operand_1  #372 (line in Coconut source)
-                _coconut_tail_operand_1 = right <= 3 * left  #372 (line in Coconut source)
-                if not _coconut_tail_operand_1:  #372 (line in Coconut source)
-                    return _coconut_tail_operand_1  #372 (line in Coconut source)
-            _coconut_tail_operand_1 = node == _node(*node[1:6])  #372 (line in Coconut source)
-            if not _coconut_tail_operand_1:  #372 (line in Coconut source)
-                return _coconut_tail_operand_1  #372 (line in Coconut source)
-            _coconut_tail_operand_1 = _valid(node[4])  #372 (line in Coconut source)
-            if not _coconut_tail_operand_1:  #372 (line in Coconut source)
-                return _coconut_tail_operand_1  #372 (line in Coconut source)
-            try:  #372 (line in Coconut source)
-                _coconut_tre_check_0 = _valid is _coconut_recursive_func_2  #372 (line in Coconut source)
-            except _coconut.NameError:  #372 (line in Coconut source)
-                _coconut_tre_check_0 = False  #372 (line in Coconut source)
-            if _coconut_tre_check_0:  #372 (line in Coconut source)
-                (node,) = (node[5],)  #372 (line in Coconut source)
-                continue  #372 (line in Coconut source)
-            else:  #372 (line in Coconut source)
-                return _coconut_tail_call_of(_valid)(node[5])  #372 (line in Coconut source)
+            return ((left + right <= 1 or (left <= 3 * right and right <= 3 * left))  #373 (line in Coconut source)
+                and node == _node(*node[1:6])  #374 (line in Coconut source)
+                and _valid(node[4])  #375 (line in Coconut source)
+                and _valid(node[5]))  #376 (line in Coconut source)
+        else:  #373 (line in Coconut source)
+            if not (left + right <= 1):  #373 (line in Coconut source)
+                _coconut_tail_operand_1 = left <= 3 * right  #373 (line in Coconut source)
+                if not _coconut_tail_operand_1:  #373 (line in Coconut source)
+                    return _coconut_tail_operand_1  #373 (line in Coconut source)
+                _coconut_tail_operand_1 = right <= 3 * left  #373 (line in Coconut source)
+                if not _coconut_tail_operand_1:  #373 (line in Coconut source)
+                    return _coconut_tail_operand_1  #373 (line in Coconut source)
+            _coconut_tail_operand_1 = node == _node(*node[1:6])  #374 (line in Coconut source)
+            if not _coconut_tail_operand_1:  #375 (line in Coconut source)
+                return _coconut_tail_operand_1  #375 (line in Coconut source)
+            _coconut_tail_operand_1 = _valid(node[4])  #375 (line in Coconut source)
+            if not _coconut_tail_operand_1:  #376 (line in Coconut source)
+                return _coconut_tail_operand_1  #376 (line in Coconut source)
+            try:  #376 (line in Coconut source)
+                _coconut_tre_check_0 = _valid is _coconut_recursive_func_2  #376 (line in Coconut source)
+            except _coconut.NameError:  #376 (line in Coconut source)
+                _coconut_tre_check_0 = False  #376 (line in Coconut source)
+            if _coconut_tre_check_0:  #376 (line in Coconut source)
+                (node,) = (node[5],)  #376 (line in Coconut source)
+                continue  #376 (line in Coconut source)
+            else:  #376 (line in Coconut source)
+                return _coconut_tail_call_of(_valid)(node[5])  #376 (line in Coconut source)
         return None  #368 (line in Coconut source)
 
 
@@ -958,4 +975,29 @@ _coconut_recursive_func_2 = _valid  #368 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_valid)  #368 (line in Coconut source)
 
 
-__all__ = ["OrdPSQ", "empty", "null", "size", "member", "lookup", "findMin", "singleton", "insert", "delete", "deleteMin", "alter", "alterMin", "fromList", "toList", "toAscList", "keys", "insertView", "deleteView", "minView", "atMostView", "map", "unsafeMapMonotonic", "fold_", "valid"]  #380 (line in Coconut source)
+__all__ = [  #380 (line in Coconut source)
+    "OrdPSQ",  #381 (line in Coconut source)
+    "empty",  #382 (line in Coconut source)
+    "null",  #383 (line in Coconut source)
+    "size",  #384 (line in Coconut source)
+    "member",  #385 (line in Coconut source)
+    "lookup",  #386 (line in Coconut source)
+    "findMin",  #387 (line in Coconut source)
+    "singleton",  #388 (line in Coconut source)
+    "insert",  #389 (line in Coconut source)
+    "delete",  #390 (line in Coconut source)
+    "deleteMin",  #391 (line in Coconut source)
+    "alter",  #392 (line in Coconut source)
+    "alterMin",  #393 (line in Coconut source)
+    "fromList",  #394 (line in Coconut source)
+    "toList",  #395 (line in Coconut source)
+    "toAscList",  #396 (line in Coconut source)
+    "keys",  #397 (line in Coconut source)
+    "insertView",  #398 (line in Coconut source)
+    "deleteView",  #399 (line in Coconut source)
+    "minView",  #400 (line in Coconut source)
+    "atMostView",  #401 (line in Coconut source)
+    "map",  #402 (line in Coconut source)
+    "unsafeMapMonotonic",  #403 (line in Coconut source)
+    "fold_",  #404 (line in Coconut source)
+    "valid"]  #405 (line in Coconut source)

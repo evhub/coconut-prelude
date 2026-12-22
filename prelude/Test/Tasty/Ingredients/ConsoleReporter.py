@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6f429448
+# __coconut_hash__ = 0xe0535f2a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Ingredients/ConsoleReporter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ terminal, as they come in.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -289,7 +289,9 @@ class MinDurationToReport(_coconut.typing.NamedTuple("MinDurationToReport", [("m
         if _coconut.namedtuple_fields_use_overrides: (minDurationMicros,) = _coconut.data_field_getters(1)  #77 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #77 (line in Coconut source)
     __optionName__ = "min-duration-to-report"  #81 (line in Coconut source)
-    __optionHelp__ = ("The minimum amount of time a test can take before tasty prints timing information" + " (suffixes: ms,s,m,h; default: s)")  #82 (line in Coconut source)
+    __optionHelp__ = (  #82 (line in Coconut source)
+        "The minimum amount of time a test can take before tasty prints timing information"  #83 (line in Coconut source)
+        + " (suffixes: ms,s,m,h; default: s)")  #84 (line in Coconut source)
 
     @staticmethod  #87 (line in Coconut source)
     def __defaultValue__() -> MinDurationToReport:  #88 (line in Coconut source)
@@ -874,7 +876,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_indent)  #221 (line in Coconut
 @_coconut_tco  #224 (line in Coconut source)
 def _alignment(options: OptionSet, tree: TestTree) -> int:  #224 (line in Coconut source)
     """How far to the right the results go: the width of the longest name, with its indentation."""  #225 (line in Coconut source)
-    return _coconut_tail_call_of(foldTestTree0(lambda level: 0, trivialFold._replace(foldSingle=lambda _options, name, _test: lambda level: len(name) + 2 * level, foldGroup=lambda _options, _name, widths: lambda level: max((width(level + 1) for width in widths), default=0)), options, tree))(0)  #226 (line in Coconut source)
+    return _coconut_tail_call_of(foldTestTree0(lambda level: 0, trivialFold._replace(  #226 (line in Coconut source)
+        foldSingle=lambda _options, name, _test: lambda level: len(name) + 2 * level,  #227 (line in Coconut source)
+        foldGroup=lambda _options, _name, widths: lambda level: max((width(level + 1) for width in widths), default=0))  #228 (line in Coconut source)
+        , options, tree))(0)  #229 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_alignment)  #224 (line in Coconut source)
@@ -909,7 +914,12 @@ def buildTestOutput(colors: bool, options: OptionSet, tree: TestTree) -> TestOut
     _coconut_where_width_0 = min(_alignment(options, tree), _coconut_where_room_0)  #258 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(foldTestTree0(lambda level: Skip(), trivialFold._replace(foldSingle=lambda _options, name, _test: _coconut_partial(_test_output, colors, _coconut_where_tricks_0, lookupOption(MinDurationToReport, options).minDurationMicros, _coconut_where_width_0, name), foldGroup=lambda _options, name, outputs: lambda level: PrintHeading(name, _write("{_coconut_format_0}{_coconut_format_1}\n".format(_coconut_format_0=(_indent(level)), _coconut_format_1=(name))), reduce(mappend, [f(level + 1) for f in outputs], Skip()))), options, tree))(0)  #247 (line in Coconut source)
+    return _coconut_tail_call_of(foldTestTree0(lambda level: Skip(), trivialFold._replace(  #247 (line in Coconut source)
+        foldSingle=lambda _options, name, _test: _coconut_partial(_test_output,  #248 (line in Coconut source)
+            colors, _coconut_where_tricks_0, lookupOption(MinDurationToReport, options).minDurationMicros, _coconut_where_width_0, name),  #249 (line in Coconut source)
+        foldGroup=lambda _options, name, outputs: lambda level: PrintHeading(  #251 (line in Coconut source)
+            name, _write("{_coconut_format_0}{_coconut_format_1}\n".format(_coconut_format_0=(_indent(level)), _coconut_format_1=(name))), reduce(mappend, [f(level + 1) for f in outputs], Skip()))),  #252 (line in Coconut source)
+        options, tree))(0)  #254 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildTestOutput)  #243 (line in Coconut source)
 
@@ -927,9 +937,9 @@ def _test_output(colors: bool, tricks: bool, min_micros: int, width: int, name: 
 
     @_coconut_tco  #267 (line in Coconut source)
     def print_progress(progress: Progress) -> IO[Unit]:  #267 (line in Coconut source)
-        if (tricks and progress != emptyProgress):  #268 (line in Coconut source)
+        if (tricks and progress != emptyProgress):  #269 (line in Coconut source)
             return _coconut_tail_call_of((seqM))((seqM)(_write(restart), styled(infoOkFormat, _progress_text(progress))), _flush)  #268 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(())  #268 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(())  #270 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(print_progress, None, {"Progress": lambda: Progress, "IO": lambda: IO, "Unit": lambda: Unit})  #267 (line in Coconut source)
 
@@ -940,7 +950,8 @@ def _test_output(colors: bool, tricks: bool, min_micros: int, width: int, name: 
         time = " ({_coconut_format_0:.2f}s)".format(_coconut_format_0=(result.resultTime)) if result.resultTime * 10**6 >= min_micros else ""  #275 (line in Coconut source)
         await _write(restart)  #276 (line in Coconut source)
         await styled(style, result.resultShortDescription + time + "\n")  #277 (line in Coconut source)
-        await when(result.resultDescription != "", styled(info_style, "{_coconut_format_0}{_coconut_format_1}\n".format(_coconut_format_0=(_indent(level + 1)), _coconut_format_1=(_format_description(level + 1, result.resultDescription)))))  #278 (line in Coconut source)
+        await when(result.resultDescription != "", styled(  #278 (line in Coconut source)
+            info_style, "{_coconut_format_0}{_coconut_format_1}\n".format(_coconut_format_0=(_indent(level + 1)), _coconut_format_1=(_format_description(level + 1, result.resultDescription)))))  #279 (line in Coconut source)
         await result.resultDetailsPrinter.printDetails(level, _coconut_partial(withConsoleFormat, colors))  #281 (line in Coconut source)
         return _flush  #282 (line in Coconut source)
 
@@ -991,7 +1002,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_styles)  #287 (line in Coconut
 @_coconut_tco  #298 (line in Coconut source)
 def _until_done(status: TVar[T.Any], printProgress: _coconut.typing.Callable[[Progress], IO[T.Any]]) -> IO[Result]:  #298 (line in Coconut source)
     """Waits for a test's result, printing its progress."""  #299 (line in Coconut source)
-    return _coconut_tail_call_of(loopM)(lambda old: (bind)(patiently(atomically((bind)(readTVar(status), _coconut_partial(_news, old)))), (_coconut_lambda_partial(either, lambda progress: (fmap)(const(Left(progress)), printProgress(progress)), _coconut_base_compose(Right, (pure, 0, False))))), emptyProgress)  #300 (line in Coconut source)
+    return _coconut_tail_call_of(loopM)(lambda old: (bind)(patiently(atomically((bind)(readTVar(status), _coconut_partial(_news, old)))),  #300 (line in Coconut source)
+        (_coconut_lambda_partial(either, lambda progress: (fmap)(const(Left(progress)), printProgress(progress)), _coconut_base_compose(Right, (pure, 0, False)))))  #301 (line in Coconut source)
+        , emptyProgress)  #302 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_until_done)  #298 (line in Coconut source)
@@ -1081,7 +1094,13 @@ else:  #312 (line in Coconut source)
 
 
 @_coconut_tco  #315 (line in Coconut source)
-def foldTestOutput(foldTest: _FoldTest, foldHeading: _coconut.typing.Callable[[str, IO[T.Any], T.Any], T.Any], empty: T.Any, output: TestOutput, statuses: StatusMap) -> T.Any:  #315 (line in Coconut source)
+def foldTestOutput(  #315 (line in Coconut source)
+    foldTest: _FoldTest,  #316 (line in Coconut source)
+    foldHeading: _coconut.typing.Callable[[str, IO[T.Any], T.Any], T.Any],  #317 (line in Coconut source)
+    empty: T.Any,  #318 (line in Coconut source)
+    output: TestOutput,  #319 (line in Coconut source)
+    statuses: StatusMap  #320 (line in Coconut source)
+    ) -> T.Any:  #321 (line in Coconut source)
     """
     foldTestOutput :: Monoid b => (String -> IO () -> IO Result -> (Result -> IO ()) -> b) -> (String -> IO () -> b -> b) -> TestOutput -> StatusMap -> b
     -- what's to be done for each test and heading, given how to print it and
@@ -1300,7 +1319,11 @@ def _console_output(output: TestOutput, statuses: StatusMap) -> IO[T.Any]:  #355
     _coconut_where_nothing_printed_0 = _Printing(IO.__pure__(()), False)  #361 (line in Coconut source)
 
 
-    return foldTestOutput(lambda _, start, result, end: _Printing((bind)((seqM)(start, result), end)), lambda _, heading, body: _Printing((seqM)(heading, body.run), True) if body.hasTests else _coconut_where_nothing_printed_0, _coconut_where_nothing_printed_0, output, statuses).run  #356 (line in Coconut source)
+    return foldTestOutput(  #356 (line in Coconut source)
+        lambda _, start, result, end: _Printing((bind)((seqM)(start, result), end)),  #357 (line in Coconut source)
+        lambda _, heading, body: _Printing((seqM)(heading, body.run), True) if body.hasTests else  #358 (line in Coconut source)
+        _coconut_where_nothing_printed_0, _coconut_where_nothing_printed_0, output, statuses  #359 (line in Coconut source)
+        ).run  #360 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_console_output)  #355 (line in Coconut source)
 
@@ -1338,7 +1361,15 @@ class _Hiding(_coconut.typing.NamedTuple("_Hiding", [("run", 'IO[bool]')])):  #3
 
 def _output_hiding_successes(output: TestOutput, statuses: StatusMap) -> IO[T.Any]:  #371 (line in Coconut source)
     """Prints everything, and then clears the successes."""  #372 (line in Coconut source)
-    return foldTestOutput(lambda _, start, result, end: _Hiding((bind)((seqM)(start, result), (lambda r: (fmap)(const(not resultSuccessful(r)), (_write(_clear_line) if resultSuccessful(r) else end(r)))))), lambda _, heading, body: _Hiding((bind)((seqM)(heading, body.run), (lambda failed: (fmap)(const(failed), (pure(()) if failed else _write("\x1b[1F" + _clear_line)))))), _Hiding(IO.__pure__(False)), output, statuses).run  #373 (line in Coconut source)
+    return foldTestOutput(  #373 (line in Coconut source)
+        lambda _, start, result, end: _Hiding((bind)((seqM)(start, result), (lambda r:  #374 (line in Coconut source)
+        (fmap)(const(not resultSuccessful(r)), (  #376 (line in Coconut source)
+            _write(_clear_line) if resultSuccessful(r) else end(r)))))),  #375 (line in Coconut source)
+        lambda _, heading, body: _Hiding((bind)((seqM)(heading, body.run), (lambda failed:  #377 (line in Coconut source)
+        (fmap)(const(failed), (  #379 (line in Coconut source)
+            pure(()) if failed else _write("\x1b[1F" + _clear_line)))))),  #378 (line in Coconut source)
+        _Hiding(IO.__pure__(False)), output, statuses  #380 (line in Coconut source)
+        ).run  #381 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_output_hiding_successes)  #371 (line in Coconut source)
@@ -1378,7 +1409,14 @@ class _Streaming(_coconut.typing.NamedTuple("_Streaming", [("run", '_coconut.typ
 @_coconut_tco  #391 (line in Coconut source)
 def _stream_hiding_successes(output: TestOutput, statuses: StatusMap) -> IO[T.Any]:  #391 (line in Coconut source)
     """Prints each failure, after the headings above it that haven't been printed."""  #392 (line in Coconut source)
-    return _coconut_tail_call_of(foldTestOutput(lambda _, start, result, end: _Streaming(lambda headings: (bind)(result, (lambda r: (IO.__pure__(headings) if resultSuccessful(r) else ((fmap)(const(()), reduce(seqM, [*headings, start, end(r)]))))))), lambda _, heading, body: _Streaming(lambda headings: ((fmap)(lambda left: left[:len(headings)], body.run([*headings, heading])))), _Streaming(IO.__pure__), output, statuses).run)(())  #393 (line in Coconut source)
+    return _coconut_tail_call_of(foldTestOutput(  #393 (line in Coconut source)
+        lambda _, start, result, end: _Streaming(lambda headings: (bind)(result, (lambda r: (  #394 (line in Coconut source)
+            IO.__pure__(headings) if resultSuccessful(r) else (  #395 (line in Coconut source)
+                (fmap)(const(()), reduce(seqM, [*headings, start, end(r)]))))))),  #396 (line in Coconut source)
+        lambda _, heading, body: _Streaming(lambda headings:  #399 (line in Coconut source)
+            ((fmap)(lambda left: left[:len(headings)], body.run([*headings, heading])))),  #401 (line in Coconut source)
+        _Streaming(IO.__pure__), output, statuses  #403 (line in Coconut source)
+        ).run)(())  #404 (line in Coconut source)
 
 
 # Statistics:
@@ -1433,7 +1471,12 @@ def computeStatistics(statuses: StatusMap) -> IO[Statistics]:  #423 (line in Coc
     computeStatistics :: StatusMap -> IO Statistics
     -- waits for all of the tests
     """  #427 (line in Coconut source)
-    return _coconut_tail_call_of(foldM)(lambda total, status: (fmap)(lambda result: (mappend)(total, Statistics(1, int(not resultSuccessful(result)))), _until_done(status, const(IO.__pure__(())))), Statistics(0, 0), statuses.values())  #428 (line in Coconut source)
+    return _coconut_tail_call_of(foldM)(  #428 (line in Coconut source)
+        lambda total, status: (fmap)(  #429 (line in Coconut source)
+            lambda result: (mappend)(total, Statistics(1, int(not resultSuccessful(result)))),  #430 (line in Coconut source)
+        _until_done(status, const(IO.__pure__(())))),  #429 (line in Coconut source)
+        Statistics(0, 0),  #432 (line in Coconut source)
+        statuses.values())  #433 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(computeStatistics)  #423 (line in Coconut source)
@@ -1441,9 +1484,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(computeStatistics)  #423 (line 
 
 @_coconut_tco  #437 (line in Coconut source)
 def _statistics(colors: bool, stats: Statistics, ending: str) -> IO[Unit]:  #437 (line in Coconut source)
-    if stats.statFailures:  #438 (line in Coconut source)
-        return _coconut_tail_call_of(withConsoleFormat)(colors, failFormat, _write("{_coconut_format_0} out of {_coconut_format_1} tests failed{_coconut_format_2}\n".format(_coconut_format_0=(stats.statFailures), _coconut_format_1=(stats.statTotal), _coconut_format_2=(ending))))  #438 (line in Coconut source)
-    return _coconut_tail_call_of(withConsoleFormat)(colors, okFormat, _write("All {_coconut_format_0} tests passed{_coconut_format_1}\n".format(_coconut_format_0=(stats.statTotal), _coconut_format_1=(ending))))  #438 (line in Coconut source)
+    if stats.statFailures:  #440 (line in Coconut source)
+        return _coconut_tail_call_of(withConsoleFormat)(colors, failFormat, _write(  #438 (line in Coconut source)
+            "{_coconut_format_0} out of {_coconut_format_1} tests failed{_coconut_format_2}\n".format(_coconut_format_0=(stats.statFailures), _coconut_format_1=(stats.statTotal), _coconut_format_2=(ending))))  #439 (line in Coconut source)
+    return _coconut_tail_call_of(withConsoleFormat)(colors, okFormat, _write("All {_coconut_format_0} tests passed{_coconut_format_1}\n".format(_coconut_format_0=(stats.statTotal), _coconut_format_1=(ending))))  #441 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_statistics)  #437 (line in Coconut source)
@@ -1475,7 +1519,8 @@ def printStatisticsNoTime(colors: bool, stats: Statistics) -> IO[Unit]:  #452 (l
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(printStatisticsNoTime)  #452 (line in Coconut source)
 
 
-consoleTestReporterOptions = [Option(Quiet), Option(HideSuccesses), Option(MinDurationToReport), Option(UseColor), Option(AnsiTricks)]  #463 (line in Coconut source)
+consoleTestReporterOptions = [  #463 (line in Coconut source)
+    Option(Quiet), Option(HideSuccesses), Option(MinDurationToReport), Option(UseColor), Option(AnsiTricks)]  #464 (line in Coconut source)
 
 
 @_coconut_tco  #468 (line in Coconut source)
@@ -1493,7 +1538,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(consoleTestReporterWithHook)  #
 
 
 @do  #478 (line in Coconut source)
-async def _report(hook: _coconut.typing.Callable[[_coconut.typing.Sequence[TestName], Result], IO[Result]], options: OptionSet, tree: TestTree, statuses: StatusMap) -> IO[_coconut.typing.Callable[[Time], IO[bool]]]:  #479 (line in Coconut source)
+async def _report(  #479 (line in Coconut source)
+    hook: _coconut.typing.Callable[[_coconut.typing.Sequence[TestName], Result], IO[Result]], options: OptionSet, tree: TestTree, statuses: StatusMap  #480 (line in Coconut source)
+    ) -> IO[_coconut.typing.Callable[[Time], IO[bool]]]:  #481 (line in Coconut source)
     is_terminal = await IO(lambda: _sys.stdout.isatty() and _os.environ.get("TERM") != "dumb")  #482 (line in Coconut source)
     colors = useColor(lookupOption(UseColor, options), is_terminal and "NO_COLOR" not in _os.environ)  #483 (line in Coconut source)
     used = changeOption(AnsiTricks, lambda old: AnsiTricks(old.getAnsiTricks and is_terminal), options)  #484 (line in Coconut source)
@@ -1516,7 +1563,8 @@ async def _report(hook: _coconut.typing.Callable[[_coconut.typing.Sequence[TestN
     else:  #497 (line in Coconut source)
         show_all = _printer(lookupOption(HideSuccesses, options).isHiding, tricks)  #498 (line in Coconut source)
         printing = show_all(applyHook(hook, buildTestOutput(colors, used, tree)), statuses)  #499 (line in Coconut source)
-        await ((finally_)((seqM)(_write("\x1b[?25l"), printing), ((seqM)(_write("\x1b[?25h"), _flush))) if tricks else printing)  #500 (line in Coconut source)
+        await (  #500 (line in Coconut source)
+            (finally_)((seqM)(_write("\x1b[?25l"), printing), ((seqM)(_write("\x1b[?25h"), _flush))) if tricks else printing)  #501 (line in Coconut source)
     return pure(finish)  #503 (line in Coconut source)
 
 
@@ -1540,7 +1588,8 @@ def _with_pattern(tests: _coconut.typing.Sequence[TestName], pattern: Maybe[Expr
 
     if resultSuccessful(result) or len(tests) == 1:  #512 (line in Coconut source)
         return result  #512 (line in Coconut source)
-    return _coconut_tail_call_of(result._replace)(resultDescription="{_coconut_format_0}\nUse -p '{_coconut_format_1}' to rerun this test only.".format(_coconut_format_0=(result.resultDescription), _coconut_format_1=(_coconut_where_quoted_0)).lstrip("\n"))  #512 (line in Coconut source)
+    return _coconut_tail_call_of(result._replace)(  #512 (line in Coconut source)
+        resultDescription="{_coconut_format_0}\nUse -p '{_coconut_format_1}' to rerun this test only.".format(_coconut_format_0=(result.resultDescription), _coconut_format_1=(_coconut_where_quoted_0)).lstrip("\n"))  #513 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_pattern)  #510 (line in Coconut source)
 
@@ -1655,7 +1704,28 @@ else:  #519 (line in Coconut source)
 
 
 
-consoleTestReporter = TestReporter(consoleTestReporterOptions, lambda options, tree: Just(_coconut_lambda_partial(_report, lambda names, result: IO.__pure__(_with_pattern(testsNames(options, tree), lookupOption(TestPattern, options).expr, names, result)), options, tree)))  #531 (line in Coconut source)
+consoleTestReporter = TestReporter(consoleTestReporterOptions, lambda options, tree: Just(_coconut_lambda_partial(_report,  #531 (line in Coconut source)
+    lambda names, result: IO.__pure__(_with_pattern(  #532 (line in Coconut source)
+        testsNames(options, tree), lookupOption(TestPattern, options).expr, names, result))  #533 (line in Coconut source)
+    , options, tree)))  #534 (line in Coconut source)
 
 
-__all__ = ["Quiet", "HideSuccesses", "MinDurationToReport", "UseColor", "useColor", "AnsiTricks", "withConsoleFormat", "TestOutput", "applyHook", "buildTestOutput", "foldTestOutput", "Statistics", "computeStatistics", "printStatistics", "printStatisticsNoTime", "consoleTestReporterOptions", "consoleTestReporterWithHook", "consoleTestReporter"]  #538 (line in Coconut source)
+__all__ = [  #538 (line in Coconut source)
+    "Quiet",  #539 (line in Coconut source)
+    "HideSuccesses",  #540 (line in Coconut source)
+    "MinDurationToReport",  #541 (line in Coconut source)
+    "UseColor",  #542 (line in Coconut source)
+    "useColor",  #543 (line in Coconut source)
+    "AnsiTricks",  #544 (line in Coconut source)
+    "withConsoleFormat",  #545 (line in Coconut source)
+    "TestOutput",  #546 (line in Coconut source)
+    "applyHook",  #547 (line in Coconut source)
+    "buildTestOutput",  #548 (line in Coconut source)
+    "foldTestOutput",  #549 (line in Coconut source)
+    "Statistics",  #550 (line in Coconut source)
+    "computeStatistics",  #551 (line in Coconut source)
+    "printStatistics",  #552 (line in Coconut source)
+    "printStatisticsNoTime",  #553 (line in Coconut source)
+    "consoleTestReporterOptions",  #554 (line in Coconut source)
+    "consoleTestReporterWithHook",  #555 (line in Coconut source)
+    "consoleTestReporter"]  #556 (line in Coconut source)

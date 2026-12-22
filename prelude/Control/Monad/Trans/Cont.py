@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf3931bed
+# __coconut_hash__ = 0xfe06ad7e
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Cont.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ values, so Cont and ContT share one implementation here.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -632,7 +632,9 @@ def shift(func: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.An
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(shift)  #205 (line in Coconut source)
 
 
-def liftLocal(asking: T.Any, locally: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], T.Any], T.Any], func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> ContT:  #213 (line in Coconut source)
+def liftLocal(  #213 (line in Coconut source)
+    asking: T.Any, locally: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], T.Any], T.Any], func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any  #214 (line in Coconut source)
+    ) -> ContT:  #215 (line in Coconut source)
     """
     liftLocal :: Monad m => m r' -> ((r' -> r') -> m r -> m r) -> (r' -> r') -> ContT r m a -> ContT r m a
     -- runs m in the changed environment, but its continuation in the
@@ -644,4 +646,22 @@ def liftLocal(asking: T.Any, locally: _coconut.typing.Callable[[_coconut.typing.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftLocal)  #213 (line in Coconut source)
 
 
-__all__ = ["ContT", "Cont", "asContT", "runContT", "evalContT", "cont", "runCont", "evalCont", "mapContT", "withContT", "mapCont", "withCont", "callCC", "resetT", "shiftT", "reset", "shift", "liftLocal"]  #224 (line in Coconut source)
+__all__ = [  #224 (line in Coconut source)
+    "ContT",  #225 (line in Coconut source)
+    "Cont",  #226 (line in Coconut source)
+    "asContT",  #227 (line in Coconut source)
+    "runContT",  #228 (line in Coconut source)
+    "evalContT",  #229 (line in Coconut source)
+    "cont",  #230 (line in Coconut source)
+    "runCont",  #231 (line in Coconut source)
+    "evalCont",  #232 (line in Coconut source)
+    "mapContT",  #233 (line in Coconut source)
+    "withContT",  #234 (line in Coconut source)
+    "mapCont",  #235 (line in Coconut source)
+    "withCont",  #236 (line in Coconut source)
+    "callCC",  #237 (line in Coconut source)
+    "resetT",  #238 (line in Coconut source)
+    "shiftT",  #239 (line in Coconut source)
+    "reset",  #240 (line in Coconut source)
+    "shift",  #241 (line in Coconut source)
+    "liftLocal"]  #242 (line in Coconut source)

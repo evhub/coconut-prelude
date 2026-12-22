@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48f6fdcd
+# __coconut_hash__ = 0x8be1862a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_parsec2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -193,7 +193,8 @@ def test_positions() -> None:  #73 (line in Coconut source)
     pos = initialPos("f")  #74 (line in Coconut source)
     assert pos == newPos("f", 1, 1) and incSourceColumn(incSourceLine(pos, 2), 3) == SourcePos("f", 3, 4)  #75 (line in Coconut source)
     assert setSourceName(setSourceLine(setSourceColumn(pos, 5), 6), "g") == SourcePos("g", 6, 5)  #76 (line in Coconut source)
-    assert updatePosString(pos, "ab\ncd\te") == SourcePos("f", 2, 10) and updatePosChar(pos, "\t") == SourcePos("f", 1, 9)  #77 (line in Coconut source)
+    assert updatePosString(pos, "ab\ncd\te") == SourcePos("f", 2, 10) and updatePosChar(pos, "\t") == SourcePos(  #77 (line in Coconut source)
+        "f", 1, 9)  #78 (line in Coconut source)
     assert updatePosString(SourcePos("f", 2, 3), "ab") == SourcePos("f", 2, 5)  #80 (line in Coconut source)
 
 
@@ -237,7 +238,10 @@ def lexeme(kind: str, p: Parsec[T.Any]) -> Parsec[Tok]:  #89 (line in Coconut so
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lexeme)  #89 (line in Coconut source)
 
 
-lexer: Parsec[T.List[Tok]] = (_coconut_op_U3c_U2a)((_coconut_op_U2a_U3e)(spaces, many((_coconut_op_U3c_U7c_U3e)(lexeme("number", many1(digit).__fmap__(lambda ds: int("".join(ds)))), lexeme("symbol", (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(char("+"), char("(")), char(")")))))), eof)  #93 (line in Coconut source)
+lexer: Parsec[T.List[Tok]] = (_coconut_op_U3c_U2a)((_coconut_op_U2a_U3e)(spaces, many((_coconut_op_U3c_U7c_U3e)(  #93 (line in Coconut source)
+    lexeme("number", many1(digit).__fmap__(lambda ds: int("".join(ds)))),  #94 (line in Coconut source)
+    lexeme("symbol", (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(char("+"), char("(")), char(")")))))),  #95 (line in Coconut source)
+    eof)  #96 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #93 (line in Coconut source)
 
 
@@ -274,7 +278,8 @@ def test_parsing_a_list_of_tokens() -> None:  #107 (line in Coconut source)
         assert parse((_coconut_op_U3c_U2a)(total(), eof), "sum", toks) == Right(321)  #109 (line in Coconut source)
 # an error is at the token's position in the source, not its index in the list
         assert failure(parse((_coconut_op_U3c_U2a)(total(), eof), "sum", toks[:4])) == '"sum" (line 2, column 2):\nunexpected end of input'  #111 (line in Coconut source)
-        assert failure(parse((_coconut_op_U3c_U2a)(total(), eof), "sum", [*toks, toks[0]])).startswith('"sum" (line 1, column 1):\nunexpected Tok (')  #112 (line in Coconut source)
+        assert failure(parse((_coconut_op_U3c_U2a)(total(), eof), "sum", [*toks, toks[0]])).startswith(  #112 (line in Coconut source)
+            '"sum" (line 1, column 1):\nunexpected Tok (')  #113 (line in Coconut source)
         backtracks = (_coconut_op_U3c_U7c_U3e)(try_((_coconut_op_U2a_U3e)(tok("number"), tok("number"))), tok("number"))  #115 (line in Coconut source)
         assert parse(backtracks, "", toks) == Right(1)  #116 (line in Coconut source)
         return  #117 (line in Coconut source)
@@ -316,9 +321,11 @@ def test_setting_the_state() -> None:  #137 (line in Coconut source)
     moved = (_coconut_op_U2a_U3e)((_coconut_op_U2a_U3e)((_coconut_op_U2a_U3e)(char("a"), setPosition(newPos("other", 10, 1))), char("b")), getPosition)  #143 (line in Coconut source)
     assert parse(moved, "f", "ab") == Right(SourcePos("other", 10, 2))  #144 (line in Coconut source)
 # try_ and <|> go back to the input and position from before they were set
-    assert parse((_coconut_op_U3c_U7c_U3e)(try_((_coconut_op_U2a_U3e)(moved, parserFail("no"))), ((_coconut_op_U2a_U3e)(anyChar, getPosition))), "f", "ab") == Right(SourcePos("f", 1, 2))  #146 (line in Coconut source)
+    assert parse((_coconut_op_U3c_U7c_U3e)(try_((_coconut_op_U2a_U3e)(moved, parserFail("no"))), ((_coconut_op_U2a_U3e)(anyChar, getPosition))), "f", "ab") == Right(  #146 (line in Coconut source)
+        SourcePos("f", 1, 2))  #147 (line in Coconut source)
     assert parse((_coconut_op_U2a_U3e)(char("a"), getParserState), "f", "ab") == Right(State("b", SourcePos("f", 1, 2), ()))  #149 (line in Coconut source)
-    changed = (_coconut_op_U2a_U3e)(setParserState(State("12", initialPos("g"), 5)), many(digit).__bind__(lambda ds: getState.__fmap__(lambda u: (ds, u))))  #150 (line in Coconut source)
+    changed = (_coconut_op_U2a_U3e)(setParserState(State("12", initialPos("g"), 5)), many(digit).__bind__(  #150 (line in Coconut source)
+        lambda ds: getState.__fmap__(lambda u: (ds, u))))  #151 (line in Coconut source)
     assert runParser(changed, 0, "f", "") == Right((["1", "2"], 5))  #153 (line in Coconut source)
     bumped = (_coconut_op_U2a_U3e)(updateParserState(lambda s: s._replace(stateUser=s.stateUser + 1)), getState)  #154 (line in Coconut source)
     assert runParser((_coconut_op_U2a_U3e)(putState(1), bumped), 0, "", "") == Right(2)  #155 (line in Coconut source)
@@ -359,8 +366,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors)  #167 (line in Coc
 def test_permutations() -> None:  #181 (line in Coconut source)
 # the example in Text.Parsec.Perm's documentation
     test = permute((_coconut_op_U3c_U7c_U3f_U3e)((_coconut_op_U3c_U7c_U7c_U3e)((_coconut_op_U3c_U24_U3f_U3e)((lambda a, b, c: ("".join(a), b, c)), ("", many1(char("a")))), char("b")), ("_", char("c"))))  #183 (line in Coconut source)
-    assert [parse((_coconut_op_U3c_U2a)(test, eof), "", s) for s in ("b", "ab", "cbaa", "aacb")] == [Right(("", "b", "_")), Right(("a", "b", "_")), Right(("aa", "b", "c")), Right(("aa", "b", "c"))]  #184 (line in Coconut source)
-    assert "expecting" in failure(parse(test, "", "aac")) and failure(parse((_coconut_op_U3c_U2a)(test, eof), "", "bb")).startswith("(line 1, column 2)")  #187 (line in Coconut source)
+    assert [parse((_coconut_op_U3c_U2a)(test, eof), "", s) for s in ("b", "ab", "cbaa", "aacb")] == [  #184 (line in Coconut source)
+        Right(("", "b", "_")), Right(("a", "b", "_")), Right(("aa", "b", "c")), Right(("aa", "b", "c"))]  #185 (line in Coconut source)
+    assert "expecting" in failure(parse(test, "", "aac")) and failure(parse((_coconut_op_U3c_U2a)(test, eof), "", "bb")).startswith(  #187 (line in Coconut source)
+        "(line 1, column 2)")  #188 (line in Coconut source)
     required: PermParser = ((_coconut_op_U3c_U7c_U7c_U3e)((_coconut_op_U3c_U24_U24_U3e)(max, digit), digit))  #190 (line in Coconut source)
     assert parse(permute(required), "", "37") == Right("7")  #191 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc167483a
+# __coconut_hash__ = 0xab8ad083
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Writer/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Control.Monad.Writer: the Writer monad, which accumulates a Monoid output.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -647,4 +647,20 @@ else:  #120 (line in Coconut source)
 
 
 
-__all__ = ["Writer", "asWriter", "runWriter", "execWriter", "writer", "tell", "listen", "listens", "pass_", "censor", "mapWriter", "WriterT", "runWriterT", "execWriterT", "mapWriterT", "writerT"]  #130 (line in Coconut source)
+__all__ = [  #130 (line in Coconut source)
+    "Writer",  #131 (line in Coconut source)
+    "asWriter",  #132 (line in Coconut source)
+    "runWriter",  #133 (line in Coconut source)
+    "execWriter",  #134 (line in Coconut source)
+    "writer",  #135 (line in Coconut source)
+    "tell",  #136 (line in Coconut source)
+    "listen",  #137 (line in Coconut source)
+    "listens",  #138 (line in Coconut source)
+    "pass_",  #139 (line in Coconut source)
+    "censor",  #140 (line in Coconut source)
+    "mapWriter",  #141 (line in Coconut source)
+    "WriterT",  #142 (line in Coconut source)
+    "runWriterT",  #143 (line in Coconut source)
+    "execWriterT",  #144 (line in Coconut source)
+    "mapWriterT",  #145 (line in Coconut source)
+    "writerT"]  #146 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x43a05c52
+# __coconut_hash__ = 0x40003a73
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Monad/Accum.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ with __lift__.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -297,4 +297,23 @@ def add(w: T.Any) -> AccumOp:  #78 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(add)  #78 (line in Coconut source)
 
 
-__all__ = ["AccumT", "runAccumT", "execAccumT", "evalAccumT", "runAccum", "execAccum", "evalAccum", "AccumOp", "accum", "look", "looks", "add", "MonadAccum", "Accum", "mapAccum", "mapAccumT", "readerToAccumT", "writerToAccumT", "accumToStateT"]  #85 (line in Coconut source)
+__all__ = [  #85 (line in Coconut source)
+    "AccumT",  #86 (line in Coconut source)
+    "runAccumT",  #87 (line in Coconut source)
+    "execAccumT",  #88 (line in Coconut source)
+    "evalAccumT",  #89 (line in Coconut source)
+    "runAccum",  #90 (line in Coconut source)
+    "execAccum",  #91 (line in Coconut source)
+    "evalAccum",  #92 (line in Coconut source)
+    "AccumOp",  #93 (line in Coconut source)
+    "accum",  #94 (line in Coconut source)
+    "look",  #95 (line in Coconut source)
+    "looks",  #96 (line in Coconut source)
+    "add",  #97 (line in Coconut source)
+    "MonadAccum",  #98 (line in Coconut source)
+    "Accum",  #99 (line in Coconut source)
+    "mapAccum",  #100 (line in Coconut source)
+    "mapAccumT",  #101 (line in Coconut source)
+    "readerToAccumT",  #102 (line in Coconut source)
+    "writerToAccumT",  #103 (line in Coconut source)
+    "accumToStateT"]  #104 (line in Coconut source)

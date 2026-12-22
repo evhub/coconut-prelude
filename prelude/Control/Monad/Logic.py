@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x494c3248
+# __coconut_hash__ = 0x59d1618d
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Monad/Logic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -44,7 +44,7 @@ however deep it goes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1225,14 +1225,18 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_answer)  #172 (line in Coconut
 
 
 def _alt(left: Logic, right: Logic) -> Logic:  #204 (line in Coconut source)
-    return (right if (isinstance)(left, _Empty) else left if (isinstance)(right, _Empty) else _Alt(left, right))  #204 (line in Coconut source)
+    return (right if (isinstance)(left, _Empty)  #205 (line in Coconut source)
+        else left if (isinstance)(right, _Empty)  #206 (line in Coconut source)
+        else _Alt(left, right))  #207 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_alt)  #204 (line in Coconut source)
 
 
 def _interleave(left: Logic, right: Logic) -> Logic:  #211 (line in Coconut source)
-    return (right if (isinstance)(left, _Empty) else left if (isinstance)(right, _Empty) else _Interleave(left, right))  #211 (line in Coconut source)
+    return (right if (isinstance)(left, _Empty)  #212 (line in Coconut source)
+        else left if (isinstance)(right, _Empty)  #213 (line in Coconut source)
+        else _Interleave(left, right))  #214 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_interleave)  #211 (line in Coconut source)
@@ -1258,7 +1262,11 @@ def results(m: Logic[_coconut_typevar_A_3]) -> T.Iterator[_coconut_typevar_A_3]:
     -- a lazy iterator over the results (also what toList and the other
     --  Foldable functions use)
     """  #231 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast)(T.Iterator[_coconut_typevar_A_3], ((map)(_coconut.operator.itemgetter((0)), (takewhile)(((lambda _: _[0] is not _end) if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _[0] is not _end)), _coconut_iter_getitem(iterate((lambda state: _split(state[1])), (None, asLogic(m))), _coconut.slice(1, None))))))  #232 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast)(  #232 (line in Coconut source)
+        T.Iterator[_coconut_typevar_A_3],  #233 (line in Coconut source)
+            ((map)(_coconut.operator.itemgetter((0)),  #237 (line in Coconut source)
+            (takewhile)(((lambda _: _[0] is not _end) if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _[0] is not _end)),  #236 (line in Coconut source)
+            _coconut_iter_getitem(iterate((lambda state: _split(state[1])), (None, asLogic(m))), _coconut.slice(1, None))))))  #235 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(results)  #226 (line in Coconut source)
@@ -1642,7 +1650,8 @@ else:  #378 (line in Coconut source)
                 if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_26, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_26, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_26, _coconut.str_like_types)):  #380 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _observe_pulled:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #380 (line in Coconut source)
 
-                return _coconut_tail_call_of((bind))(action, (lambda y: _observe_pulled(n, _answer(y, _Empty(), stack), seen)))  #380 (line in Coconut source)
+                return _coconut_tail_call_of((bind))(action,  #380 (line in Coconut source)
+                    (lambda y: _observe_pulled(n, _answer(y, _Empty(), stack), seen)))  #381 (line in Coconut source)
 
         if not _coconut_match_check_2:  #383 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #383 (line in Coconut source)
@@ -1712,7 +1721,8 @@ else:  #378 (line in Coconut source)
 
 
 def _from_seen(seen: T.Any) -> T.List[T.Any]:  #387 (line in Coconut source)
-    return (((list)(unfold((lambda s: s or None), seen)))[_coconut.slice(None, None, -1)])  #387 (line in Coconut source)
+    return (((list)(  #389 (line in Coconut source)
+        unfold((lambda s: s or None), seen)))[_coconut.slice(None, None, -1)])  #388 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_seen)  #387 (line in Coconut source)
@@ -1747,7 +1757,9 @@ def runLogicT(m: Logic[T.Any], func: _coconut.typing.Callable[[T.Any, T.Any], T.
     runLogicT :: LogicT m a -> (a -> m r -> m r) -> m r -> m r
     -- folds the results from the right, in the monad m
     """  #413 (line in Coconut source)
-    return _coconut_tail_call_of(_pull_t)(_pull(asLogic(m), ()), lambda x, rest: end if x is _end else func(x, (bind)(pure(()), (lambda _: runLogicT(rest, func, end)))))  #414 (line in Coconut source)
+    return _coconut_tail_call_of(_pull_t)(  #414 (line in Coconut source)
+        _pull(asLogic(m), ()),  #415 (line in Coconut source)
+        lambda x, rest: end if x is _end else func(x, (bind)(pure(()), (lambda _: runLogicT(rest, func, end)))))  #416 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runLogicT)  #409 (line in Coconut source)
@@ -1879,4 +1891,27 @@ else:  #436 (line in Coconut source)
 
 
 
-__all__ = ["Logic", "asLogic", "choose", "delay", "interleave", "fairBind", "_coconut_op_U3e_U3e_U2d", "msplit", "ifte", "once", "lnot", "reflect", "results", "observe", "observeMany", "observeAll", "guard", "LogicT", "observeT", "observeManyT", "observeAllT", "runLogicT", "runLogic", "hoistLogicT"]  #443 (line in Coconut source)
+__all__ = [  #443 (line in Coconut source)
+    "Logic",  #444 (line in Coconut source)
+    "asLogic",  #445 (line in Coconut source)
+    "choose",  #446 (line in Coconut source)
+    "delay",  #447 (line in Coconut source)
+    "interleave",  #448 (line in Coconut source)
+    "fairBind", "_coconut_op_U3e_U3e_U2d",  #449 (line in Coconut source)
+    "msplit",  #451 (line in Coconut source)
+    "ifte",  #452 (line in Coconut source)
+    "once",  #453 (line in Coconut source)
+    "lnot",  #454 (line in Coconut source)
+    "reflect",  #455 (line in Coconut source)
+    "results",  #456 (line in Coconut source)
+    "observe",  #457 (line in Coconut source)
+    "observeMany",  #458 (line in Coconut source)
+    "observeAll",  #459 (line in Coconut source)
+    "guard",  #460 (line in Coconut source)
+    "LogicT",  #461 (line in Coconut source)
+    "observeT",  #462 (line in Coconut source)
+    "observeManyT",  #463 (line in Coconut source)
+    "observeAllT",  #464 (line in Coconut source)
+    "runLogicT",  #465 (line in Coconut source)
+    "runLogic",  #466 (line in Coconut source)
+    "hoistLogicT"]  #467 (line in Coconut source)

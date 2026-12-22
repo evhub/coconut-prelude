@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2ea3ace8
+# __coconut_hash__ = 0x67a03464
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/IO/Unlift.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ anyway.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -436,7 +436,8 @@ def unlifted(func: _coconut.typing.Callable[..., T.Any], *which: int) -> _coconu
     @_wraps(func)  #131 (line in Coconut source)
     @_coconut_tco  #132 (line in Coconut source)
     def in_any_monad(*args):  #132 (line in Coconut source)
-        return _coconut_tail_call_of(withRunInIO)(lambda run: func(*(_run_arg(run, arg) if i in which else arg for i, arg in enumerate(args))))  #132 (line in Coconut source)
+        return _coconut_tail_call_of(withRunInIO)(lambda run: func(*(  #132 (line in Coconut source)
+            _run_arg(run, arg) if i in which else arg for i, arg in enumerate(args))))  #133 (line in Coconut source)
 
     return in_any_monad  #135 (line in Coconut source)
 
@@ -457,7 +458,9 @@ def _with_unmask(func: _coconut.typing.Callable[..., T.Any], at: int, *which: in
     @_wraps(func)  #145 (line in Coconut source)
     @_coconut_tco  #146 (line in Coconut source)
     def in_any_monad(*args):  #146 (line in Coconut source)
-        return _coconut_tail_call_of(withRunInIO)(lambda run: func(*(_run_unmasker(run, arg) if i == at else _run_arg(run, arg) if i in which else arg for i, arg in enumerate(args))))  #146 (line in Coconut source)
+        return _coconut_tail_call_of(withRunInIO)(lambda run: func(*(  #146 (line in Coconut source)
+            _run_unmasker(run, arg) if i == at else _run_arg(run, arg) if i in which else arg  #147 (line in Coconut source)
+            for i, arg in enumerate(args))))  #148 (line in Coconut source)
 
     return in_any_monad  #150 (line in Coconut source)
 
@@ -465,4 +468,18 @@ def _with_unmask(func: _coconut.typing.Callable[..., T.Any], at: int, *which: in
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_unmask)  #143 (line in Coconut source)
 
 
-__all__ = ["MonadIO", "liftIO", "MonadUnliftIO", "withRunInIO", "UnliftIO", "unliftIO", "askUnliftIO", "askRunInIO", "withUnliftIO", "toIO", "wrappedWithRunInIO", "liftIOOp", "lifted", "unlifted"]  #153 (line in Coconut source)
+__all__ = [  #153 (line in Coconut source)
+    "MonadIO",  #154 (line in Coconut source)
+    "liftIO",  #155 (line in Coconut source)
+    "MonadUnliftIO",  #156 (line in Coconut source)
+    "withRunInIO",  #157 (line in Coconut source)
+    "UnliftIO",  #158 (line in Coconut source)
+    "unliftIO",  #159 (line in Coconut source)
+    "askUnliftIO",  #160 (line in Coconut source)
+    "askRunInIO",  #161 (line in Coconut source)
+    "withUnliftIO",  #162 (line in Coconut source)
+    "toIO",  #163 (line in Coconut source)
+    "wrappedWithRunInIO",  #164 (line in Coconut source)
+    "liftIOOp",  #165 (line in Coconut source)
+    "lifted",  #166 (line in Coconut source)
+    "unlifted"]  #167 (line in Coconut source)

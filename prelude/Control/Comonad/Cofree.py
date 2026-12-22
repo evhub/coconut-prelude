@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfd9e0927
+# __coconut_hash__ = 0xb5260b2b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Comonad/Cofree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ only computed when they're looked at, so it can be infinite.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -328,11 +328,21 @@ def _traverse_where(func: _coconut.typing.Callable[[T.Any], T.Any], pred: _cocon
     _coconut_where_below_0 = traverse(_coconut_partial(_traverse_where, func, pred), w.tail)  #144 (line in Coconut source)
 
 
-    if pred(list(toList(w.tail))):  #140 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(Cofree, func(w.head), _coconut_where_below_0)  #140 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(lambda tail: Cofree(w.head, tail), _coconut_where_below_0)  #140 (line in Coconut source)
+    if pred(list(toList(w.tail))):  #141 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(Cofree, func(w.head), _coconut_where_below_0)  #141 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda tail: Cofree(w.head, tail), _coconut_where_below_0)  #142 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_traverse_where)  #139 (line in Coconut source)
 
 
-__all__ = ["Cofree", "unwrap", "section", "coiter", "coiterW", "unfold", "unfoldM", "hoistCofree", "leaves", "shoots"]  #147 (line in Coconut source)
+__all__ = [  #147 (line in Coconut source)
+    "Cofree",  #148 (line in Coconut source)
+    "unwrap",  #149 (line in Coconut source)
+    "section",  #150 (line in Coconut source)
+    "coiter",  #151 (line in Coconut source)
+    "coiterW",  #152 (line in Coconut source)
+    "unfold",  #153 (line in Coconut source)
+    "unfoldM",  #154 (line in Coconut source)
+    "hoistCofree",  #155 (line in Coconut source)
+    "leaves",  #156 (line in Coconut source)
+    "shoots"]  #157 (line in Coconut source)

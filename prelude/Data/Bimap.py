@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x923d8a2e
+# __coconut_hash__ = 0x9d2008cd
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Bimap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ the same left key or the same right key.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -489,7 +489,9 @@ def insert(x: _coconut_typevar_A_5, y: _coconut_typevar_B_5, bi: Bimap[_coconut_
     insert :: (Ord a, Ord b) => a -> b -> Bimap a b -> Bimap a b
     -- deletes any pairs that x or y was in
     """  #200 (line in Coconut source)
-    return _coconut_tail_call_of((_added))(x, y, (deleteR)(y, (delete)(x, bi)))  #201 (line in Coconut source)
+    return _coconut_tail_call_of((_added))(x, y,  #201 (line in Coconut source)
+        (deleteR)(y,  #204 (line in Coconut source)
+        (delete)(x, bi)))  #203 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #196 (line in Coconut source)
@@ -1109,7 +1111,8 @@ def fromAscPairList(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coco
 
     if _coconut_where_ascending_0:  #481 (line in Coconut source)
         return _coconut_tail_call_of(fromAscPairListUnchecked)(_coconut_where_items_1)  #481 (line in Coconut source)
-    return _coconut_tail_call_of(error)("Data.Bimap.fromAscPairList: list not correctly ascending")  #481 (line in Coconut source)
+    return _coconut_tail_call_of(error)(  #481 (line in Coconut source)
+        "Data.Bimap.fromAscPairList: list not correctly ascending")  #482 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAscPairList)  #476 (line in Coconut source)
 
@@ -1229,4 +1232,64 @@ def valid(bi: Bimap[T.Any, T.Any]) -> bool:  #546 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(valid)  #546 (line in Coconut source)
 
 
-__all__ = ["Bimap", "empty", "twist", "twisted", "null", "size", "member", "memberR", "notMember", "notMemberR", "pairMember", "pairNotMember", "lookup", "lookupR", "singleton", "insert", "tryInsert", "delete", "deleteR", "adjust", "adjustR", "adjustWithKey", "adjustWithKeyR", "update", "updateR", "updateWithKey", "updateWithKeyR", "findMin", "findMinR", "findMax", "findMaxR", "deleteFindMin", "deleteFindMinR", "deleteFindMax", "deleteFindMaxR", "deleteMin", "deleteMinR", "deleteMax", "deleteMaxR", "filter", "partition", "map", "mapR", "mapMonotonic", "mapMonotonicR", "fold", "fromList", "fromAList", "fromAscPairList", "fromAscPairListUnchecked", "toList", "toAscList", "assocs", "toAscListR", "keys", "keysR", "elems", "toMap", "toMapR", "valid", "_coconut_op_U21", "_coconut_op_U21_U3f", "_coconut_op_U21_U3e", "_coconut_op_U21_U3f_U3e"]  #555 (line in Coconut source)
+__all__ = [  #555 (line in Coconut source)
+    "Bimap",  #556 (line in Coconut source)
+    "empty",  #557 (line in Coconut source)
+    "twist",  #558 (line in Coconut source)
+    "twisted",  #559 (line in Coconut source)
+    "null",  #560 (line in Coconut source)
+    "size",  #561 (line in Coconut source)
+    "member",  #562 (line in Coconut source)
+    "memberR",  #563 (line in Coconut source)
+    "notMember",  #564 (line in Coconut source)
+    "notMemberR",  #565 (line in Coconut source)
+    "pairMember",  #566 (line in Coconut source)
+    "pairNotMember",  #567 (line in Coconut source)
+    "lookup",  #568 (line in Coconut source)
+    "lookupR",  #569 (line in Coconut source)
+    "singleton",  #570 (line in Coconut source)
+    "insert",  #571 (line in Coconut source)
+    "tryInsert",  #572 (line in Coconut source)
+    "delete",  #573 (line in Coconut source)
+    "deleteR",  #574 (line in Coconut source)
+    "adjust",  #575 (line in Coconut source)
+    "adjustR",  #576 (line in Coconut source)
+    "adjustWithKey",  #577 (line in Coconut source)
+    "adjustWithKeyR",  #578 (line in Coconut source)
+    "update",  #579 (line in Coconut source)
+    "updateR",  #580 (line in Coconut source)
+    "updateWithKey",  #581 (line in Coconut source)
+    "updateWithKeyR",  #582 (line in Coconut source)
+    "findMin",  #583 (line in Coconut source)
+    "findMinR",  #584 (line in Coconut source)
+    "findMax",  #585 (line in Coconut source)
+    "findMaxR",  #586 (line in Coconut source)
+    "deleteFindMin",  #587 (line in Coconut source)
+    "deleteFindMinR",  #588 (line in Coconut source)
+    "deleteFindMax",  #589 (line in Coconut source)
+    "deleteFindMaxR",  #590 (line in Coconut source)
+    "deleteMin",  #591 (line in Coconut source)
+    "deleteMinR",  #592 (line in Coconut source)
+    "deleteMax",  #593 (line in Coconut source)
+    "deleteMaxR",  #594 (line in Coconut source)
+    "filter",  #595 (line in Coconut source)
+    "partition",  #596 (line in Coconut source)
+    "map",  #597 (line in Coconut source)
+    "mapR",  #598 (line in Coconut source)
+    "mapMonotonic",  #599 (line in Coconut source)
+    "mapMonotonicR",  #600 (line in Coconut source)
+    "fold",  #601 (line in Coconut source)
+    "fromList",  #602 (line in Coconut source)
+    "fromAList",  #603 (line in Coconut source)
+    "fromAscPairList",  #604 (line in Coconut source)
+    "fromAscPairListUnchecked",  #605 (line in Coconut source)
+    "toList",  #606 (line in Coconut source)
+    "toAscList",  #607 (line in Coconut source)
+    "assocs",  #608 (line in Coconut source)
+    "toAscListR",  #609 (line in Coconut source)
+    "keys",  #610 (line in Coconut source)
+    "keysR",  #611 (line in Coconut source)
+    "elems",  #612 (line in Coconut source)
+    "toMap",  #613 (line in Coconut source)
+    "toMapR",  #614 (line in Coconut source)
+    "valid", "_coconut_op_U21", "_coconut_op_U21_U3f", "_coconut_op_U21_U3e", "_coconut_op_U21_U3f_U3e"]  #615 (line in Coconut source)

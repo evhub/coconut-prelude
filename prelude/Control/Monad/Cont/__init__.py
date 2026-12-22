@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb0d5d2b4
+# __coconut_hash__ = 0x18206685
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Cont/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ callCC for early exits and reset/shift for delimited continuations.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -103,4 +103,24 @@ from prelude.Control.Monad.Trans.Cont import reset  # NOQA (re-exported)  #7 (li
 from prelude.Control.Monad.Trans.Cont import shift  # NOQA (re-exported)  #7 (line in Coconut source)
 
 
-__all__ = ["ContT", "Cont", "asContT", "runContT", "evalContT", "cont", "runCont", "evalCont", "mapContT", "withContT", "mapCont", "withCont", "callCC", "resetT", "shiftT", "reset", "shift", "MonadCont", "label", "label_"]  #27 (line in Coconut source)
+__all__ = [  #27 (line in Coconut source)
+    "ContT",  #28 (line in Coconut source)
+    "Cont",  #29 (line in Coconut source)
+    "asContT",  #30 (line in Coconut source)
+    "runContT",  #31 (line in Coconut source)
+    "evalContT",  #32 (line in Coconut source)
+    "cont",  #33 (line in Coconut source)
+    "runCont",  #34 (line in Coconut source)
+    "evalCont",  #35 (line in Coconut source)
+    "mapContT",  #36 (line in Coconut source)
+    "withContT",  #37 (line in Coconut source)
+    "mapCont",  #38 (line in Coconut source)
+    "withCont",  #39 (line in Coconut source)
+    "callCC",  #40 (line in Coconut source)
+    "resetT",  #41 (line in Coconut source)
+    "shiftT",  #42 (line in Coconut source)
+    "reset",  #43 (line in Coconut source)
+    "shift",  #44 (line in Coconut source)
+    "MonadCont",  #45 (line in Coconut source)
+    "label",  #46 (line in Coconut source)
+    "label_"]  #47 (line in Coconut source)

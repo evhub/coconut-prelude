@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdb4c366d
+# __coconut_hash__ = 0xbfa3c960
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Exception/Context.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ object, throwing the same object twice adds to the same context.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -123,11 +123,11 @@ def displayExceptionAnnotation(ann: T.Any) -> str:  #27 (line in Coconut source)
     --  overrides how it's displayed (by default, a str as it is and other
     --  values with show)
     """  #34 (line in Coconut source)
-    if (defines)(ann, "__displayExceptionAnnotation__"):  #35 (line in Coconut source)
-        return _coconut_tail_call_of(method(ann, "__displayExceptionAnnotation__"))()  #35 (line in Coconut source)
-    if (isinstance)(ann, str):  #35 (line in Coconut source)
-        return ann  #35 (line in Coconut source)
-    return _coconut_tail_call_of(show)(ann)  #35 (line in Coconut source)
+    if (defines)(ann, "__displayExceptionAnnotation__"):  #36 (line in Coconut source)
+        return _coconut_tail_call_of(method(ann, "__displayExceptionAnnotation__"))()  #36 (line in Coconut source)
+    if (isinstance)(ann, str):  #37 (line in Coconut source)
+        return ann  #37 (line in Coconut source)
+    return _coconut_tail_call_of(show)(ann)  #38 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(displayExceptionAnnotation)  #27 (line in Coconut source)
@@ -268,7 +268,10 @@ def someExceptionContext(exc: BaseException) -> ExceptionContext:  #100 (line in
     someExceptionContext :: SomeException -> ExceptionContext
     -- notes that were added with Python's add_note count as annotations
     """  #104 (line in Coconut source)
-    return (lambda attrs: ExceptionContext(attrs.get("_annotations", ()) + tuple((note for note in reversed(attrs.get("__notes__", ())) if note not in attrs.get("_annotation_notes", ())))))(vars(exc))  #105 (line in Coconut source)
+    return (lambda attrs: ExceptionContext(  #105 (line in Coconut source)
+        attrs.get("_annotations", ()) + tuple(  #106 (line in Coconut source)
+            (note for note in reversed(attrs.get("__notes__", ())) if note not in attrs.get("_annotation_notes", ())))))(  #107 (line in Coconut source)
+        vars(exc))  #105 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(someExceptionContext)  #100 (line in Coconut source)
@@ -351,7 +354,9 @@ class ExceptionWithContext(_coconut_data_fields_ExceptionWithContext[_coconut_ty
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #141 (line in Coconut source)
 
 @_coconut_tco  #141 (line in Coconut source)
-def tryWithContext(action: IO[_coconut_typevar_A_1], exc_type: T.Any=SomeException) -> IO[Either[ExceptionWithContext[T.Any], _coconut_typevar_A_1]]:  #141 (line in Coconut source)
+def tryWithContext(  #141 (line in Coconut source)
+    action: IO[_coconut_typevar_A_1], exc_type: T.Any=SomeException  #142 (line in Coconut source)
+    ) -> IO[Either[ExceptionWithContext[T.Any], _coconut_typevar_A_1]]:  #143 (line in Coconut source)
     """
     tryWithContext :: Exception e => IO a -> IO (Either (ExceptionWithContext e) a)
     -- try, which also returns the context of the exception
@@ -422,13 +427,19 @@ _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_var
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #157 (line in Coconut source)
 
 @_coconut_tco  #157 (line in Coconut source)
-def catchNoPropagate(action: IO[_coconut_typevar_A_2], handler: _coconut.typing.Callable[[ExceptionWithContext[T.Any]], IO[_coconut_typevar_B_0]], exc_type: T.Any=SomeException,) -> IO[_coconut.typing.Union[_coconut_typevar_A_2, _coconut_typevar_B_0]]:  #157 (line in Coconut source)
+def catchNoPropagate(  #157 (line in Coconut source)
+    action: IO[_coconut_typevar_A_2],  #158 (line in Coconut source)
+    handler: _coconut.typing.Callable[[ExceptionWithContext[T.Any]], IO[_coconut_typevar_B_0]],  #159 (line in Coconut source)
+    exc_type: T.Any=SomeException,  #160 (line in Coconut source)
+    ) -> IO[_coconut.typing.Union[_coconut_typevar_A_2, _coconut_typevar_B_0]]:  #161 (line in Coconut source)
     """
     catchNoPropagate :: Exception e => IO a -> (ExceptionWithContext e -> IO a) -> IO a
     -- catch, which also gives handler the context, and doesn't chain an
     --  exception that handler raises to the one that it's handling
     """  #166 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _attempt(action).handle(exc_type, lambda e: unIO(handler(ExceptionWithContext(someExceptionContext(e), e)))).unwrap())  #167 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _attempt(action).handle(  #167 (line in Coconut source)
+        exc_type, lambda e: unIO(handler(ExceptionWithContext(someExceptionContext(e), e)))  #168 (line in Coconut source)
+        ).unwrap())  #169 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchNoPropagate)  #157 (line in Coconut source)
@@ -438,7 +449,11 @@ _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_var
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #172 (line in Coconut source)
 
 @_coconut_tco  #172 (line in Coconut source)
-def handleNoPropagate(handler: _coconut.typing.Callable[[ExceptionWithContext[T.Any]], IO[_coconut_typevar_B_1]], action: IO[_coconut_typevar_A_3], exc_type: T.Any=SomeException,) -> IO[_coconut.typing.Union[_coconut_typevar_A_3, _coconut_typevar_B_1]]:  #172 (line in Coconut source)
+def handleNoPropagate(  #172 (line in Coconut source)
+    handler: _coconut.typing.Callable[[ExceptionWithContext[T.Any]], IO[_coconut_typevar_B_1]],  #173 (line in Coconut source)
+    action: IO[_coconut_typevar_A_3],  #174 (line in Coconut source)
+    exc_type: T.Any=SomeException,  #175 (line in Coconut source)
+    ) -> IO[_coconut.typing.Union[_coconut_typevar_A_3, _coconut_typevar_B_1]]:  #176 (line in Coconut source)
     """
     handleNoPropagate :: Exception e => (ExceptionWithContext e -> IO a) -> IO a -> IO a
     """  #179 (line in Coconut source)
@@ -557,7 +572,8 @@ def displayExceptionWithInfo(exc: BaseException) -> str:  #219 (line in Coconut 
     displayExceptionWithInfo :: SomeException -> String
     -- the exception's type, its message, and its context
     """  #223 (line in Coconut source)
-    _coconut_where_shown_0 = displayExceptionContext((mappend)(ExceptionContext(tuple(whileHandling(exc))), someExceptionContext(exc)))  #225 (line in Coconut source)
+    _coconut_where_shown_0 = displayExceptionContext(  #225 (line in Coconut source)
+        (mappend)(ExceptionContext(tuple(whileHandling(exc))), someExceptionContext(exc)))  #226 (line in Coconut source)
     _coconut_where_context_0 = ["", _coconut_where_shown_0] if _coconut_where_shown_0 else []  #228 (line in Coconut source)
 
 
@@ -566,4 +582,25 @@ def displayExceptionWithInfo(exc: BaseException) -> str:  #219 (line in Coconut 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(displayExceptionWithInfo)  #219 (line in Coconut source)
 
 
-__all__ = ["displayExceptionAnnotation", "ErrorAnnotation", "ExceptionContext", "emptyExceptionContext", "addExceptionAnnotation", "getExceptionAnnotations", "getAllExceptionAnnotations", "mergeExceptionContext", "displayExceptionContext", "someExceptionContext", "addExceptionContext", "annotateIO", "ExceptionWithContext", "tryWithContext", "catchNoPropagate", "handleNoPropagate", "rethrowIO", "WhileHandling", "NoBacktrace", "whileHandling", "displayExceptionWithInfo"]  #231 (line in Coconut source)
+__all__ = [  #231 (line in Coconut source)
+    "displayExceptionAnnotation",  #232 (line in Coconut source)
+    "ErrorAnnotation",  #233 (line in Coconut source)
+    "ExceptionContext",  #234 (line in Coconut source)
+    "emptyExceptionContext",  #235 (line in Coconut source)
+    "addExceptionAnnotation",  #236 (line in Coconut source)
+    "getExceptionAnnotations",  #237 (line in Coconut source)
+    "getAllExceptionAnnotations",  #238 (line in Coconut source)
+    "mergeExceptionContext",  #239 (line in Coconut source)
+    "displayExceptionContext",  #240 (line in Coconut source)
+    "someExceptionContext",  #241 (line in Coconut source)
+    "addExceptionContext",  #242 (line in Coconut source)
+    "annotateIO",  #243 (line in Coconut source)
+    "ExceptionWithContext",  #244 (line in Coconut source)
+    "tryWithContext",  #245 (line in Coconut source)
+    "catchNoPropagate",  #246 (line in Coconut source)
+    "handleNoPropagate",  #247 (line in Coconut source)
+    "rethrowIO",  #248 (line in Coconut source)
+    "WhileHandling",  #249 (line in Coconut source)
+    "NoBacktrace",  #250 (line in Coconut source)
+    "whileHandling",  #251 (line in Coconut source)
+    "displayExceptionWithInfo"]  #252 (line in Coconut source)

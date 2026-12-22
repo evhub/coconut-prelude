@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfa278cec
+# __coconut_hash__ = 0x87a3ccd7
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_parsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -287,7 +287,9 @@ def test_parsec_errors() -> None:  #106 (line in Coconut source)
     assert err(number, "") == "(line 1, column 1):\nunexpected end of input\nexpecting number"  #110 (line in Coconut source)
     assert err((_coconut_op_U2a_U3e)(char("a"), char("b")), "a\n\tc") == '(line 1, column 2):\nunexpected "\\n"\nexpecting "b"'  #111 (line in Coconut source)
     assert err((_coconut_op_U3c_U7c_U3e)((_coconut_op_U2a_U3e)(string("ab"), char("x")), pure("y")), "abc") == '(line 1, column 3):\nunexpected "c"\nexpecting "x"'  #112 (line in Coconut source)
-    assert (err((_coconut_op_U2a_U3e)(many(char(" ")), ((_coconut_op_U2a_U3e)((_coconut_op_U2a_U3e)(char("\n"), char("\t")), char("x")))), "  \n\ty") == '(line 2, column 9):\nunexpected "y"\nexpecting "x"')  #113 (line in Coconut source)
+    assert (  #113 (line in Coconut source)
+        err((_coconut_op_U2a_U3e)(many(char(" ")), ((_coconut_op_U2a_U3e)((_coconut_op_U2a_U3e)(char("\n"), char("\t")), char("x")))), "  \n\ty")  #114 (line in Coconut source)
+        == '(line 2, column 9):\nunexpected "y"\nexpecting "x"')  #115 (line in Coconut source)
     assert err((_coconut_op_U3c_U3f_U3e)(unexpected("thing"), "other"), "") == "(line 1, column 1):\nunexpected thing\nexpecting other"  #117 (line in Coconut source)
     assert err(eof, "z") == "(line 1, column 1):\nunexpected 'z'\nexpecting end of input"  #118 (line in Coconut source)
     assert err(parserFail("custom"), "") == "(line 1, column 1):\ncustom"  #119 (line in Coconut source)
@@ -339,7 +341,13 @@ def test_parsec_chains_and_expressions() -> None:  #142 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(binary, None, {"str": lambda: str, "T": lambda: T, "Infix": lambda: Infix})  #148 (line in Coconut source)
 
 
-    table = [[Prefix((_coconut_op_U2a_U3e)(sym("-"), pure((_coconut_minus)))),], [Postfix((_coconut_op_U2a_U3e)(sym("!"), pure(lambda n: n * 10))),], [binary("^", (_coconut.operator.pow), AssocRight()),], [binary("*", (_coconut.operator.mul), AssocLeft()), binary("/", (_coconut.operator.floordiv), AssocLeft())], [binary("+", (_coconut.operator.add), AssocLeft()), binary("-", (_coconut_minus), AssocLeft())], [binary("==", (_coconut.operator.eq), AssocNone()),]]  #150 (line in Coconut source)
+    table = [  #150 (line in Coconut source)
+        [Prefix((_coconut_op_U2a_U3e)(sym("-"), pure((_coconut_minus)))),],  #151 (line in Coconut source)
+        [Postfix((_coconut_op_U2a_U3e)(sym("!"), pure(lambda n: n * 10))),],  #152 (line in Coconut source)
+        [binary("^", (_coconut.operator.pow), AssocRight()),],  #153 (line in Coconut source)
+        [binary("*", (_coconut.operator.mul), AssocLeft()), binary("/", (_coconut.operator.floordiv), AssocLeft())],  #154 (line in Coconut source)
+        [binary("+", (_coconut.operator.add), AssocLeft()), binary("-", (_coconut_minus), AssocLeft())],  #155 (line in Coconut source)
+        [binary("==", (_coconut.operator.eq), AssocNone()),]]  #156 (line in Coconut source)
     expr = buildExpressionParser(table, lazy(lambda: term))  #158 (line in Coconut source)
     term = (_coconut_op_U3c_U7c_U3e)(between(sym("("), sym(")"), expr), num)  #159 (line in Coconut source)
     whole = (_coconut_op_U3c_U2a)((_coconut_op_U2a_U3e)(spaces, expr), eof)  #160 (line in Coconut source)
@@ -372,7 +380,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parsec_stack_safety)  #168
 def test_parsec_token() -> None:  #181 (line in Coconut source)
     lexer = makeTokenParser(haskellDef)  #182 (line in Coconut source)
     whole = (lambda p: (_coconut_op_U3c_U2a)((_coconut_op_U2a_U3e)(lexer.whiteSpace, p), eof))  #183 (line in Coconut source)
-    assert ok(whole(lexer.parens(lexer.commaSep(lexer.integer))), "( 1, -2 {- two {- nested -} -}, 3 ) -- end") == [1, -2, 3]  #184 (line in Coconut source)
+    assert ok(whole(lexer.parens(lexer.commaSep(lexer.integer))), "( 1, -2 {- two {- nested -} -}, 3 ) -- end") == [  #184 (line in Coconut source)
+        1, -2, 3]  #185 (line in Coconut source)
     assert ok(whole(lexer.identifier), "foo'") == "foo'"  #187 (line in Coconut source)
     assert "unexpected reserved word \"let\"" in err(whole(lexer.identifier), "let")  #188 (line in Coconut source)
     assert ok(whole(lexer.reserved("let")), "let ") == ()  #189 (line in Coconut source)

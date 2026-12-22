@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2885b1c0
+# __coconut_hash__ = 0xaed53ba3
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Char/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Text.Megaparsec.Char: parsers of characters.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -261,8 +261,70 @@ def categoryName(category: GeneralCategory) -> str:  #113 (line in Coconut sourc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(categoryName)  #113 (line in Coconut source)
 
 
-_category_names: T.Dict[str, str] = {"UppercaseLetter": "uppercase letter", "LowercaseLetter": "lowercase letter", "TitlecaseLetter": "titlecase letter", "ModifierLetter": "modifier letter", "OtherLetter": "other letter", "NonSpacingMark": "non-spacing mark", "SpacingCombiningMark": "spacing combining mark", "EnclosingMark": "enclosing mark", "DecimalNumber": "decimal number character", "LetterNumber": "letter number character", "OtherNumber": "other number character", "ConnectorPunctuation": "connector punctuation", "DashPunctuation": "dash punctuation", "OpenPunctuation": "open punctuation", "ClosePunctuation": "close punctuation", "InitialQuote": "initial quote", "FinalQuote": "final quote", "OtherPunctuation": "other punctuation", "MathSymbol": "math symbol", "CurrencySymbol": "currency symbol", "ModifierSymbol": "modifier symbol", "OtherSymbol": "other symbol", "Space": "white space", "LineSeparator": "line separator", "ParagraphSeparator": "paragraph separator", "Control": "control character", "Format": "format character", "Surrogate": "surrogate character", "PrivateUse": "private-use Unicode character", "NotAssigned": "non-assigned Unicode character"}  #120 (line in Coconut source)
+_category_names: T.Dict[str, str] = {  #120 (line in Coconut source)
+    "UppercaseLetter": "uppercase letter",  #121 (line in Coconut source)
+    "LowercaseLetter": "lowercase letter",  #122 (line in Coconut source)
+    "TitlecaseLetter": "titlecase letter",  #123 (line in Coconut source)
+    "ModifierLetter": "modifier letter",  #124 (line in Coconut source)
+    "OtherLetter": "other letter",  #125 (line in Coconut source)
+    "NonSpacingMark": "non-spacing mark",  #126 (line in Coconut source)
+    "SpacingCombiningMark": "spacing combining mark",  #127 (line in Coconut source)
+    "EnclosingMark": "enclosing mark",  #128 (line in Coconut source)
+    "DecimalNumber": "decimal number character",  #129 (line in Coconut source)
+    "LetterNumber": "letter number character",  #130 (line in Coconut source)
+    "OtherNumber": "other number character",  #131 (line in Coconut source)
+    "ConnectorPunctuation": "connector punctuation",  #132 (line in Coconut source)
+    "DashPunctuation": "dash punctuation",  #133 (line in Coconut source)
+    "OpenPunctuation": "open punctuation",  #134 (line in Coconut source)
+    "ClosePunctuation": "close punctuation",  #135 (line in Coconut source)
+    "InitialQuote": "initial quote",  #136 (line in Coconut source)
+    "FinalQuote": "final quote",  #137 (line in Coconut source)
+    "OtherPunctuation": "other punctuation",  #138 (line in Coconut source)
+    "MathSymbol": "math symbol",  #139 (line in Coconut source)
+    "CurrencySymbol": "currency symbol",  #140 (line in Coconut source)
+    "ModifierSymbol": "modifier symbol",  #141 (line in Coconut source)
+    "OtherSymbol": "other symbol",  #142 (line in Coconut source)
+    "Space": "white space",  #143 (line in Coconut source)
+    "LineSeparator": "line separator",  #144 (line in Coconut source)
+    "ParagraphSeparator": "paragraph separator",  #145 (line in Coconut source)
+    "Control": "control character",  #146 (line in Coconut source)
+    "Format": "format character",  #147 (line in Coconut source)
+    "Surrogate": "surrogate character",  #148 (line in Coconut source)
+    "PrivateUse": "private-use Unicode character",  #149 (line in Coconut source)
+    "NotAssigned": "non-assigned Unicode character"}  #150 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #120 (line in Coconut source)
 
 
-__all__ = ["char", "char_", "string", "string_", "newline", "crlf", "eol", "tab", "space", "hspace", "space1", "hspace1", "controlChar", "spaceChar", "upperChar", "lowerChar", "letterChar", "alphaNumChar", "printChar", "digitChar", "binDigitChar", "octDigitChar", "hexDigitChar", "markChar", "numberChar", "punctuationChar", "symbolChar", "separatorChar", "asciiChar", "latin1Char", "charCategory", "categoryName"]  #154 (line in Coconut source)
+__all__ = [  #154 (line in Coconut source)
+    "char",  #155 (line in Coconut source)
+    "char_",  #156 (line in Coconut source)
+    "string",  #157 (line in Coconut source)
+    "string_",  #158 (line in Coconut source)
+    "newline",  #159 (line in Coconut source)
+    "crlf",  #160 (line in Coconut source)
+    "eol",  #161 (line in Coconut source)
+    "tab",  #162 (line in Coconut source)
+    "space",  #163 (line in Coconut source)
+    "hspace",  #164 (line in Coconut source)
+    "space1",  #165 (line in Coconut source)
+    "hspace1",  #166 (line in Coconut source)
+    "controlChar",  #167 (line in Coconut source)
+    "spaceChar",  #168 (line in Coconut source)
+    "upperChar",  #169 (line in Coconut source)
+    "lowerChar",  #170 (line in Coconut source)
+    "letterChar",  #171 (line in Coconut source)
+    "alphaNumChar",  #172 (line in Coconut source)
+    "printChar",  #173 (line in Coconut source)
+    "digitChar",  #174 (line in Coconut source)
+    "binDigitChar",  #175 (line in Coconut source)
+    "octDigitChar",  #176 (line in Coconut source)
+    "hexDigitChar",  #177 (line in Coconut source)
+    "markChar",  #178 (line in Coconut source)
+    "numberChar",  #179 (line in Coconut source)
+    "punctuationChar",  #180 (line in Coconut source)
+    "symbolChar",  #181 (line in Coconut source)
+    "separatorChar",  #182 (line in Coconut source)
+    "asciiChar",  #183 (line in Coconut source)
+    "latin1Char",  #184 (line in Coconut source)
+    "charCategory",  #185 (line in Coconut source)
+    "categoryName"]  #186 (line in Coconut source)

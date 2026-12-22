@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd689b5cd
+# __coconut_hash__ = 0xfd814a98
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/IO/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ output, along with everything in System.IO.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -135,7 +135,10 @@ def withBuffering(handle: T.Any, mode: T.Any, action: IO[_coconut_typevar_A_1]) 
     """
     withBuffering :: Handle -> BufferMode -> IO a -> IO a
     """  #39 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(hGetBuffering(handle), lambda old: hSetBuffering(handle, old), lambda _: (seqM)(hSetBuffering(handle, mode), action))  #40 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(  #40 (line in Coconut source)
+        hGetBuffering(handle),  #41 (line in Coconut source)
+        lambda old: hSetBuffering(handle, old),  #42 (line in Coconut source)
+        lambda _: (seqM)(hSetBuffering(handle, mode), action))  #43 (line in Coconut source)
 
 
 # Reading and writing:
@@ -336,5 +339,23 @@ def withTempDir(func: _coconut.typing.Callable[[str], IO[_coconut_typevar_A_3]])
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempDir)  #169 (line in Coconut source)
 
 
-__all__ = ["captureOutput", "withBuffering", "readFileEncoding", "writeFileEncoding", "readFileUTF8", "writeFileUTF8", "readFileBinary", "readFileEncoding_", "readFileUTF8_", "readFileBinary_", "writeFileBinary", "fileEq", "newTempFile", "newTempDir", "newTempFileWithin", "newTempDirWithin", "withTempFile", "withTempDir"]  #177 (line in Coconut source)
+__all__ = [  #177 (line in Coconut source)
+    "captureOutput",  #178 (line in Coconut source)
+    "withBuffering",  #179 (line in Coconut source)
+    "readFileEncoding",  #180 (line in Coconut source)
+    "writeFileEncoding",  #181 (line in Coconut source)
+    "readFileUTF8",  #182 (line in Coconut source)
+    "writeFileUTF8",  #183 (line in Coconut source)
+    "readFileBinary",  #184 (line in Coconut source)
+    "readFileEncoding_",  #185 (line in Coconut source)
+    "readFileUTF8_",  #186 (line in Coconut source)
+    "readFileBinary_",  #187 (line in Coconut source)
+    "writeFileBinary",  #188 (line in Coconut source)
+    "fileEq",  #189 (line in Coconut source)
+    "newTempFile",  #190 (line in Coconut source)
+    "newTempDir",  #191 (line in Coconut source)
+    "newTempFileWithin",  #192 (line in Coconut source)
+    "newTempDirWithin",  #193 (line in Coconut source)
+    "withTempFile",  #194 (line in Coconut source)
+    "withTempDir"]  #195 (line in Coconut source)
 __all__.extend(_SystemIO.__all__)  # NOQA (re-exported; pyright reads this form)  #197 (line in Coconut source)

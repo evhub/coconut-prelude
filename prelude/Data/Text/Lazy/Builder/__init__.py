@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd701f787
+# __coconut_hash__ = 0x1d02c2dd
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Data/Text/Lazy/Builder/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ numbers.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -140,4 +140,13 @@ flush: Builder = Builder("")  #50 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (line in Coconut source)
 
 
-__all__ = ["Builder", "LazyTextBuilder", "toLazyText", "toLazyTextWith", "singleton", "fromText", "fromLazyText", "fromString", "flush"]  #53 (line in Coconut source)
+__all__ = [  #53 (line in Coconut source)
+    "Builder",  #54 (line in Coconut source)
+    "LazyTextBuilder",  #55 (line in Coconut source)
+    "toLazyText",  #56 (line in Coconut source)
+    "toLazyTextWith",  #57 (line in Coconut source)
+    "singleton",  #58 (line in Coconut source)
+    "fromText",  #59 (line in Coconut source)
+    "fromLazyText",  #60 (line in Coconut source)
+    "fromString",  #61 (line in Coconut source)
+    "flush"]  #62 (line in Coconut source)

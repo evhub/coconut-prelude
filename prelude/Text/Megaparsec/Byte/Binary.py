@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe025b134
+# __coconut_hash__ = 0x45263022
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Byte/Binary.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Text.Megaparsec.Byte.Binary: binary numbers in bytes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -157,4 +157,20 @@ int64be: Parsec[int] = _number(Just("big-endian 64 bit int"), 8, "big", True)  #
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #45 (line in Coconut source)
 
 
-__all__ = ["anyLE", "anyBE", "word8", "word16le", "word16be", "word32le", "word32be", "word64le", "word64be", "int8", "int16le", "int16be", "int32le", "int32be", "int64le", "int64be"]  #48 (line in Coconut source)
+__all__ = [  #48 (line in Coconut source)
+    "anyLE",  #49 (line in Coconut source)
+    "anyBE",  #50 (line in Coconut source)
+    "word8",  #51 (line in Coconut source)
+    "word16le",  #52 (line in Coconut source)
+    "word16be",  #53 (line in Coconut source)
+    "word32le",  #54 (line in Coconut source)
+    "word32be",  #55 (line in Coconut source)
+    "word64le",  #56 (line in Coconut source)
+    "word64be",  #57 (line in Coconut source)
+    "int8",  #58 (line in Coconut source)
+    "int16le",  #59 (line in Coconut source)
+    "int16be",  #60 (line in Coconut source)
+    "int32le",  #61 (line in Coconut source)
+    "int32be",  #62 (line in Coconut source)
+    "int64le",  #63 (line in Coconut source)
+    "int64be"]  #64 (line in Coconut source)

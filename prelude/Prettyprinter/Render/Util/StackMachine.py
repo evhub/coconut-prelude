@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2c0cb1d7
+# __coconut_hash__ = 0xefc43d6f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Prettyprinter/Render/Util/StackMachine.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ renderers that write something where each annotation starts and ends.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -132,7 +132,9 @@ def _closing(opened: T.Any, elem: SimpleDoc) -> T.Any:  #13 (line in Coconut sou
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_closing)  #13 (line in Coconut source)
 
 
-def _pieces(text: _coconut.typing.Callable[[str], T.Any], start: _coconut.typing.Callable[[T.Any], T.Any], end: _coconut.typing.Callable[[T.Any], T.Any], stream: SimpleDocStream) -> T.List[T.Any]:  #21 (line in Coconut source)
+def _pieces(  #21 (line in Coconut source)
+    text: _coconut.typing.Callable[[str], T.Any], start: _coconut.typing.Callable[[T.Any], T.Any], end: _coconut.typing.Callable[[T.Any], T.Any], stream: SimpleDocStream  #22 (line in Coconut source)
+    ) -> T.List[T.Any]:  #23 (line in Coconut source)
     return [_piece(text, start, end, elem, opened) for elem, opened in zip(stream, scan(_closing, stream, ()))]  #24 (line in Coconut source)
 
 
@@ -268,7 +270,9 @@ else:  #27 (line in Coconut source)
 
 
 @_coconut_tco  #36 (line in Coconut source)
-def renderSimplyDecorated(text: _coconut.typing.Callable[[str], T.Any], start: _coconut.typing.Callable[[T.Any], T.Any], end: _coconut.typing.Callable[[T.Any], T.Any], stream: SimpleDocStream) -> T.Any:  #36 (line in Coconut source)
+def renderSimplyDecorated(  #36 (line in Coconut source)
+    text: _coconut.typing.Callable[[str], T.Any], start: _coconut.typing.Callable[[T.Any], T.Any], end: _coconut.typing.Callable[[T.Any], T.Any], stream: SimpleDocStream  #37 (line in Coconut source)
+    ) -> T.Any:  #38 (line in Coconut source)
     """
     renderSimplyDecorated :: Monoid out => (Text -> out) -> (ann -> out) -> (ann -> out) -> SimpleDocStream ann -> out
     -- with start(ann) and end(ann) around what's annotated:
@@ -281,7 +285,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderSimplyDecorated)  #36 (li
 
 
 @_coconut_tco  #47 (line in Coconut source)
-def renderSimplyDecoratedA(text: _coconut.typing.Callable[[str], T.Any], start: _coconut.typing.Callable[[T.Any], T.Any], end: _coconut.typing.Callable[[T.Any], T.Any], stream: SimpleDocStream) -> T.Any:  #47 (line in Coconut source)
+def renderSimplyDecoratedA(  #47 (line in Coconut source)
+    text: _coconut.typing.Callable[[str], T.Any], start: _coconut.typing.Callable[[T.Any], T.Any], end: _coconut.typing.Callable[[T.Any], T.Any], stream: SimpleDocStream  #48 (line in Coconut source)
+    ) -> T.Any:  #49 (line in Coconut source)
     """
     renderSimplyDecoratedA :: (Applicative f, Monoid out) => (Text -> f out) -> (ann -> f out) -> (ann -> f out) -> SimpleDocStream ann -> f out
     -- renderSimplyDecorated with effects
@@ -292,4 +298,6 @@ def renderSimplyDecoratedA(text: _coconut.typing.Callable[[str], T.Any], start: 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderSimplyDecoratedA)  #47 (line in Coconut source)
 
 
-__all__ = ["renderSimplyDecorated", "renderSimplyDecoratedA"]  #57 (line in Coconut source)
+__all__ = [  #57 (line in Coconut source)
+    "renderSimplyDecorated",  #58 (line in Coconut source)
+    "renderSimplyDecoratedA"]  #59 (line in Coconut source)

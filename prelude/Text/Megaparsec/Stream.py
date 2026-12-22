@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5123b7c4
+# __coconut_hash__ = 0x1f3ffbd8
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/Stream.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ Without it, the position of a token is its index in the sequence.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -227,9 +227,9 @@ else:  #58 (line in Coconut source)
                 if _coconut_match_check_0:  #66 (line in Coconut source)
                     toks = _coconut_match_set_name_toks  #66 (line in Coconut source)
 
-                    if len(toks) == 1:  #66 (line in Coconut source)
-                        return _coconut_tail_call_of(_char_names.get)(toks, "'{_coconut_format_0}'".format(_coconut_format_0=(toks)))  #66 (line in Coconut source)
-                    return '"' + "".join(("<{_coconut_format_0}>".format(_coconut_format_0=(_char_names[c])) if c in _char_names else c for c in toks)) + '"'  #66 (line in Coconut source)
+                    if len(toks) == 1:  #67 (line in Coconut source)
+                        return _coconut_tail_call_of(_char_names.get)(toks, "'{_coconut_format_0}'".format(_coconut_format_0=(toks)))  #67 (line in Coconut source)
+                    return '"' + "".join(("<{_coconut_format_0}>".format(_coconut_format_0=(_char_names[c])) if c in _char_names else c for c in toks)) + '"'  #68 (line in Coconut source)
 
             if not _coconut_match_check_0:  #70 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #70 (line in Coconut source)
@@ -283,7 +283,41 @@ else:  #58 (line in Coconut source)
 
 
 
-_char_names: T.Dict[str, str] = {"\0": "null", "\x01": "start of heading", "\x02": "start of text", "\x03": "end of text", "\x04": "end of transmission", "\x05": "enquiry", "\x06": "acknowledge", "\a": "bell", "\b": "backspace", "\t": "tab", "\n": "newline", "\v": "vertical tab", "\f": "form feed", "\r": "carriage return", "\x0e": "shift out", "\x0f": "shift in", "\x10": "data link escape", "\x11": "device control one", "\x12": "device control two", "\x13": "device control three", "\x14": "device control four", "\x15": "negative acknowledge", "\x16": "synchronous idle", "\x17": "end of transmission block", "\x18": "cancel", "\x19": "end of medium", "\x1a": "substitute", "\x1b": "escape", "\x1c": "file separator", "\x1d": "group separator", "\x1e": "record separator", "\x1f": "unit separator", "\x7f": "delete", "\xa0": "non-breaking space"}  #74 (line in Coconut source)
+_char_names: T.Dict[str, str] = {  #74 (line in Coconut source)
+    "\0": "null",  #75 (line in Coconut source)
+    "\x01": "start of heading",  #76 (line in Coconut source)
+    "\x02": "start of text",  #77 (line in Coconut source)
+    "\x03": "end of text",  #78 (line in Coconut source)
+    "\x04": "end of transmission",  #79 (line in Coconut source)
+    "\x05": "enquiry",  #80 (line in Coconut source)
+    "\x06": "acknowledge",  #81 (line in Coconut source)
+    "\a": "bell",  #82 (line in Coconut source)
+    "\b": "backspace",  #83 (line in Coconut source)
+    "\t": "tab",  #84 (line in Coconut source)
+    "\n": "newline",  #85 (line in Coconut source)
+    "\v": "vertical tab",  #86 (line in Coconut source)
+    "\f": "form feed",  #87 (line in Coconut source)
+    "\r": "carriage return",  #88 (line in Coconut source)
+    "\x0e": "shift out",  #89 (line in Coconut source)
+    "\x0f": "shift in",  #90 (line in Coconut source)
+    "\x10": "data link escape",  #91 (line in Coconut source)
+    "\x11": "device control one",  #92 (line in Coconut source)
+    "\x12": "device control two",  #93 (line in Coconut source)
+    "\x13": "device control three",  #94 (line in Coconut source)
+    "\x14": "device control four",  #95 (line in Coconut source)
+    "\x15": "negative acknowledge",  #96 (line in Coconut source)
+    "\x16": "synchronous idle",  #97 (line in Coconut source)
+    "\x17": "end of transmission block",  #98 (line in Coconut source)
+    "\x18": "cancel",  #99 (line in Coconut source)
+    "\x19": "end of medium",  #100 (line in Coconut source)
+    "\x1a": "substitute",  #101 (line in Coconut source)
+    "\x1b": "escape",  #102 (line in Coconut source)
+    "\x1c": "file separator",  #103 (line in Coconut source)
+    "\x1d": "group separator",  #104 (line in Coconut source)
+    "\x1e": "record separator",  #105 (line in Coconut source)
+    "\x1f": "unit separator",  #106 (line in Coconut source)
+    "\x7f": "delete",  #107 (line in Coconut source)
+    "\xa0": "non-breaking space"}  #108 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #74 (line in Coconut source)
 
 
@@ -339,7 +373,13 @@ class _Source(_coconut.typing.NamedTuple("_Source", [("inp", 'T.Any'), ("base", 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('inp', 'base', 'offset', 'pos', 'tab_width', 'prefix'))  #123 (line in Coconut source)
 
 def _source(pst: PosState) -> _Source:  #130 (line in Coconut source)
-    return _Source(pst.pstateInput, pst.pstateOffset, pst.pstateOffset, pst.pstateSourcePos, pst.pstateTabWidth, pst.pstateLinePrefix)  #131 (line in Coconut source)
+    return _Source(  #131 (line in Coconut source)
+        pst.pstateInput,  #132 (line in Coconut source)
+        pst.pstateOffset,  #133 (line in Coconut source)
+        pst.pstateOffset,  #134 (line in Coconut source)
+        pst.pstateSourcePos,  #135 (line in Coconut source)
+        pst.pstateTabWidth,  #136 (line in Coconut source)
+        pst.pstateLinePrefix)  #137 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_source)  #130 (line in Coconut source)
@@ -443,7 +483,8 @@ def _move_to(offset: int, src: _Source) -> _Source:  #157 (line in Coconut sourc
         if _coconut_match_temp_5 is not None:  #160 (line in Coconut source)
             _coconut_case_match_check_0 = True  #160 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #160 (line in Coconut source)
-        return _coconut_tail_call_of(src._replace)(offset=max(offset, src.offset), pos=_token_pos(offset, src), prefix="")  #161 (line in Coconut source)
+        return _coconut_tail_call_of(src._replace)(  #161 (line in Coconut source)
+            offset=max(offset, src.offset), pos=_token_pos(offset, src), prefix="")  #162 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #164 (line in Coconut source)
         if TYPE_CHECKING:  #164 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #164 (line in Coconut source)
@@ -460,7 +501,14 @@ def _move_to(offset: int, src: _Source) -> _Source:  #157 (line in Coconut sourc
             newlines = text.count("\n")  #165 (line in Coconut source)
             last_line = text[text.rfind("\n") + 1:]  #166 (line in Coconut source)
             start = pos1 if newlines else src.pos.sourceColumn  #167 (line in Coconut source)
-            return _coconut_tail_call_of(src._replace)(offset=max(offset, src.offset), pos=SourcePos(src.pos.sourceName, src.pos.sourceLine + newlines, start + len(last_line) if last_line.isascii() and last_line.isprintable() else reduce(_coconut_partial(_advance, src.tab_width), last_line, start)), prefix=last_line if newlines else src.prefix + last_line)  #168 (line in Coconut source)
+            return _coconut_tail_call_of(src._replace)(  #168 (line in Coconut source)
+                offset=max(offset, src.offset),  #169 (line in Coconut source)
+                pos=SourcePos(  #170 (line in Coconut source)
+                    src.pos.sourceName,  #171 (line in Coconut source)
+                    src.pos.sourceLine + newlines,  #172 (line in Coconut source)
+                    start + len(last_line) if last_line.isascii() and last_line.isprintable()  #173 (line in Coconut source)
+                    else reduce(_coconut_partial(_advance, src.tab_width), last_line, start)),  #174 (line in Coconut source)
+                prefix=last_line if newlines else src.prefix + last_line)  #176 (line in Coconut source)
 
 
     if _coconut_case_match_check_0 is False:  #159 (line in Coconut source)
@@ -490,9 +538,9 @@ def _token_pos(offset: int, src: _Source) -> SourcePos:  #185 (line in Coconut s
     _coconut_where_tok_0 = src.inp[_coconut_where_at_0:_coconut_where_at_0 + 1] if _coconut_where_at_0 >= 0 else ()  #192 (line in Coconut source)
 
 
-    if _coconut_where_tok_0 and (defines)(_coconut_where_tok_0[0], "__sourcePos__"):  #187 (line in Coconut source)
-        return _coconut_tail_call_of(method(_coconut_where_tok_0[0], "__sourcePos__"))()  #187 (line in Coconut source)
-    return _coconut_tail_call_of(src.pos._replace)(sourceColumn=src.pos.sourceColumn + max(offset - src.offset, 0))  #187 (line in Coconut source)
+    if _coconut_where_tok_0 and (defines)(_coconut_where_tok_0[0], "__sourcePos__"):  #188 (line in Coconut source)
+        return _coconut_tail_call_of(method(_coconut_where_tok_0[0], "__sourcePos__"))()  #188 (line in Coconut source)
+    return _coconut_tail_call_of(src.pos._replace)(sourceColumn=src.pos.sourceColumn + max(offset - src.offset, 0))  #189 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_token_pos)  #185 (line in Coconut source)
 
@@ -653,4 +701,11 @@ def reachOffsetNoLine(offset: int, pst: PosState) -> PosState:  #226 (line in Co
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(reachOffsetNoLine)  #226 (line in Coconut source)
 
 
-__all__ = ["take1_", "takeN_", "takeWhile_", "showTokens", "tokensLength", "reachOffset", "reachOffsetNoLine"]  #233 (line in Coconut source)
+__all__ = [  #233 (line in Coconut source)
+    "take1_",  #234 (line in Coconut source)
+    "takeN_",  #235 (line in Coconut source)
+    "takeWhile_",  #236 (line in Coconut source)
+    "showTokens",  #237 (line in Coconut source)
+    "tokensLength",  #238 (line in Coconut source)
+    "reachOffset",  #239 (line in Coconut source)
+    "reachOffsetNoLine"]  #240 (line in Coconut source)

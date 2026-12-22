@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3341b708
+# __coconut_hash__ = 0xc4639965
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/PatriciaTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ as it was.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -238,7 +238,11 @@ class Gr(_coconut_data_fields_Gr[_coconut_typevar_A_2, _coconut_typevar_B_3], _c
 
     @_coconut_tco  #64 (line in Coconut source)
     def __showsPrec__(self, d: int) -> ShowS:  #64 (line in Coconut source)
-        return _coconut_tail_call_of(showParen)(d > 10, _coconut_base_compose(showsPrec(11, _lab_edges(self)), (showString(" "), 0, False), (showsPrec(11, _lab_nodes(self)), 0, False), (showString("mkGraph "), 0, False)))  #65 (line in Coconut source)
+        return _coconut_tail_call_of(showParen)(  #65 (line in Coconut source)
+            d > 10,  #66 (line in Coconut source)
+            _coconut_base_compose(showsPrec(  #67 (line in Coconut source)
+                11, _lab_edges(self)),  #68 (line in Coconut source)
+            (showString(" "), 0, False), (showsPrec(11, _lab_nodes(self)), 0, False), (showString("mkGraph "), 0, False)))  #67 (line in Coconut source)
 
 
     @_coconut_tco  #72 (line in Coconut source)
@@ -281,7 +285,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lab_nodes)  #85 (line in Cocon
 _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #88 (line in Coconut source)
 
 def _lab_edges(g: Gr[T.Any, _coconut_typevar_B_4]) -> T.List[LEdge[_coconut_typevar_B_4]]:  #88 (line in Coconut source)
-    return [(v, w, l) for v, (_, _, ss) in _tree.items(g.tree) for w, ls in _tree.items(ss) for l in ls]  #88 (line in Coconut source)
+    return [(v, w, l) for v, (_, _, ss) in _tree.items(g.tree) for w, ls in _tree.items(ss) for l in ls]  #89 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lab_edges)  #88 (line in Coconut source)
@@ -299,13 +303,14 @@ def _same_entries(g: Gr, h: Gr) -> bool:  #97 (line in Coconut source)
     _coconut_where_fs_0 = _grouped_edges(h)  #102 (line in Coconut source)
 
 
-    return _lab_nodes(g) == _lab_nodes(h) and len(_coconut_where_es_0) == len(_coconut_where_fs_0) and all(((v, w) == (x, y) and _is_permutation(ls, ms) for (v, w, ls), (x, y, ms) in zip(_coconut_where_es_0, _coconut_where_fs_0)))  #98 (line in Coconut source)
+    return _lab_nodes(g) == _lab_nodes(h) and len(_coconut_where_es_0) == len(_coconut_where_fs_0) and all(  #98 (line in Coconut source)
+        ((v, w) == (x, y) and _is_permutation(ls, ms) for (v, w, ls), (x, y, ms) in zip(_coconut_where_es_0, _coconut_where_fs_0)))  #99 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_same_entries)  #97 (line in Coconut source)
 
 
 def _grouped_edges(g: Gr) -> T.List[(_coconut.typing.Tuple[int, int, T.Tuple[T.Any, ...]])]:  #105 (line in Coconut source)
-    return [(v, w, ls) for v, (_, _, ss) in _tree.items(g.tree) for w, ls in _tree.items(ss)]  #105 (line in Coconut source)
+    return [(v, w, ls) for v, (_, _, ss) in _tree.items(g.tree) for w, ls in _tree.items(ss)]  #106 (line in Coconut source)
 
 
 # Taking graphs apart and putting them together:
@@ -323,7 +328,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_adj)  #113 (line in Coconut so
 
 @_coconut_tco  #116 (line in Coconut source)
 def _with_label(v: int, l: T.Any, edges: _tree.Tree) -> _tree.Tree:  #116 (line in Coconut source)
-    return _coconut_tail_call_of(_tree.insert)(v, (l, *_tree.lookup(v, edges, ())), edges)  #116 (line in Coconut source)
+    return _coconut_tail_call_of(_tree.insert)(  #116 (line in Coconut source)
+        v, (l, *_tree.lookup(v, edges, ())), edges)  #117 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_label)  #116 (line in Coconut source)
@@ -432,7 +438,9 @@ def _match(v: int, g: Gr[_coconut_typevar_A_4, _coconut_typevar_B_5]) -> (_cocon
     preds = _tree.items(_tree.delete(v, ps))  #138 (line in Coconut source)
     succs = _tree.items(_tree.delete(v, ss))  #139 (line in Coconut source)
     without = reduce(_coconut_partial(_drop_pred, v), map(_coconut.operator.itemgetter((0)), succs), _tree.delete(v, g.tree))  #140 (line in Coconut source)
-    return (Just(([(b, w) for w, bs in preds for b in bs], v, l, _adj(ss))), Gr(reduce(_coconut_partial(_drop_succ, v), map(_coconut.operator.itemgetter((0)), preds), without)))  #141 (line in Coconut source)
+    return (  #141 (line in Coconut source)
+        Just(([(b, w) for w, bs in preds for b in bs], v, l, _adj(ss))),  #142 (line in Coconut source)
+        Gr(reduce(_coconut_partial(_drop_succ, v), map(_coconut.operator.itemgetter((0)), preds), without)))  #143 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_match)  #132 (line in Coconut source)
@@ -836,10 +844,15 @@ readable_function(mkGraph, 2)  #225 (line in Coconut source)
 
 
 def _index_edges(es: _coconut.typing.Iterable[LEdge[T.Any]]) -> T.Dict[int, _tree.Tree]:  #228 (line in Coconut source)
-    return {v: _tree.fromDict({w: tuple(ls) for w, ls in collectby(_coconut.operator.itemgetter((0)), wls, value_func=_coconut.operator.itemgetter((1))).items()}) for v, wls in collectby(_coconut.operator.itemgetter((0)), es, value_func=_coconut.operator.itemgetter((_coconut.slice(1, None)))).items()}  #228 (line in Coconut source)
+    return {v: _tree.fromDict({w: tuple(ls) for w, ls in collectby(_coconut.operator.itemgetter((0)), wls, value_func=_coconut.operator.itemgetter((1))).items()})  #229 (line in Coconut source)
+        for v, wls in collectby(_coconut.operator.itemgetter((0)), es, value_func=_coconut.operator.itemgetter((_coconut.slice(1, None)))).items()}  #230 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_index_edges)  #228 (line in Coconut source)
 
 
-__all__ = ["UGr", "Node", "Gr", "mkGraph"]  #234 (line in Coconut source)
+__all__ = [  #234 (line in Coconut source)
+    "UGr",  #235 (line in Coconut source)
+    "Node",  #236 (line in Coconut source)
+    "Gr",  #237 (line in Coconut source)
+    "mkGraph"]  #238 (line in Coconut source)

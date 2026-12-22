@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x40baa5bc
+# __coconut_hash__ = 0xfef0806b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ is 1858-11-17), so it has no year limits, unlike Python's date.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -291,9 +291,10 @@ def fromGregorianValid(year: int, month: int, day: int) -> Maybe:  #115 (line in
     """
     fromGregorianValid :: Year -> MonthOfYear -> DayOfMonth -> Maybe Day
     """  #118 (line in Coconut source)
-    if 1 <= month <= 12 and 1 <= day <= gregorianMonthLength(year, month):  #119 (line in Coconut source)
+    if 1 <= month <= 12 and 1 <= day <= gregorianMonthLength(  #119 (line in Coconut source)
+        year, month):  #120 (line in Coconut source)
         return _coconut_tail_call_of(Just)(fromGregorian(year, month, day))  #119 (line in Coconut source)
-    return nothing  #119 (line in Coconut source)
+    return nothing  #121 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromGregorianValid)  #115 (line in Coconut source)
@@ -305,7 +306,9 @@ def toGregorian(day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #124 (line
     """  #127 (line in Coconut source)
     _coconut_where_year_0, _coconut_where_day_of_year_0 = toOrdinalDate(day)  #129 (line in Coconut source)
     _coconut_where_starts_0 = (list)(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (0,), lambda: scan((_coconut.operator.add), _month_lengths(isLeapYear(_coconut_where_year_0)))))))  #130 (line in Coconut source)
-    _coconut_where_month_0 = ((_coconut_forward_compose(list, len))((takewhile)(_coconut_complex_partial(_coconut.operator.lt, {1: _coconut_where_day_of_year_0}, 2, ()), _coconut_where_starts_0)))  #131 (line in Coconut source)
+    _coconut_where_month_0 = (  #131 (line in Coconut source)
+        (_coconut_forward_compose(list, len))(  #134 (line in Coconut source)
+        (takewhile)(_coconut_complex_partial(_coconut.operator.lt, {1: _coconut_where_day_of_year_0}, 2, ()), _coconut_where_starts_0)))  #133 (line in Coconut source)
 
 
     return (_coconut_where_year_0, _coconut_where_month_0, _coconut_where_day_of_year_0 - _coconut_where_starts_0[_coconut_where_month_0 - 1])  #128 (line in Coconut source)
@@ -434,7 +437,10 @@ def toWeekDate(day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #209 (line 
     _coconut_where_d_4 = day.toModifiedJulianDay + 2  #218 (line in Coconut source)
     _coconut_where_first_week_0 = lambda y: _iso_week_of(_coconut_where_d_4, fromOrdinalDate(y, 6).toModifiedJulianDay)  #219 (line in Coconut source)
     _coconut_where_w0_0 = _iso_week_of(_coconut_where_d_4, _coconut_where_d_4 - _coconut_where_yd_0 + 4)  #220 (line in Coconut source)
-    _coconut_where_y1_0, _coconut_where_w1_0 = ((_coconut_where_y0_0 - 1, _coconut_where_first_week_0(_coconut_where_y0_0 - 1)) if _coconut_where_w0_0 == -1 else (_coconut_where_y0_0 + 1, 0) if _coconut_where_w0_0 == 52 and _coconut_where_first_week_0(_coconut_where_y0_0 + 1) == 0 else (_coconut_where_y0_0, _coconut_where_w0_0))  #221 (line in Coconut source)
+    _coconut_where_y1_0, _coconut_where_w1_0 = ((_coconut_where_y0_0 - 1,  #221 (line in Coconut source)
+        _coconut_where_first_week_0(_coconut_where_y0_0 - 1)) if _coconut_where_w0_0 == -1 else  #222 (line in Coconut source)
+        (_coconut_where_y0_0 + 1, 0) if _coconut_where_w0_0 == 52 and _coconut_where_first_week_0(_coconut_where_y0_0 + 1) == 0  #223 (line in Coconut source)
+        else (_coconut_where_y0_0, _coconut_where_w0_0))  #224 (line in Coconut source)
 
 
     return (_coconut_where_y1_0, _coconut_where_w1_0 + 1, _coconut_where_d_4 % 7 + 1)  #216 (line in Coconut source)
@@ -860,13 +866,17 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianDurationRollOver)  
 
 def _whole_months(add_months: _coconut.typing.Callable[[int, T.Any], T.Any], most: int, later: T.Any, earlier: T.Any) -> int:  #407 (line in Coconut source)
     """The most whole months from earlier that don't go past later, given that it's most or a little less."""  #408 (line in Coconut source)
-    return (next((n for n in range(most, -1, -1) if add_months(n, earlier) <= later)) if later >= earlier else next((n for n in range(most, 1) if add_months(n, earlier) >= later)))  #409 (line in Coconut source)
+    return (  #409 (line in Coconut source)
+        next((n for n in range(most, -1, -1) if add_months(n, earlier) <= later)) if later >= earlier  #410 (line in Coconut source)
+        else next((n for n in range(most, 1) if add_months(n, earlier) >= later)))  #411 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_whole_months)  #407 (line in Coconut source)
 
 
-def _diff_months(to_date: _coconut.typing.Callable[[Day], (_coconut.typing.Tuple[int, int, int])], add_months: _coconut.typing.Callable[[int, Day], Day], later: Day, earlier: Day) -> CalendarDiffDays:  #415 (line in Coconut source)
+def _diff_months(  #415 (line in Coconut source)
+    to_date: _coconut.typing.Callable[[Day], (_coconut.typing.Tuple[int, int, int])], add_months: _coconut.typing.Callable[[int, Day], Day], later: Day, earlier: Day  #416 (line in Coconut source)
+    ) -> CalendarDiffDays:  #417 (line in Coconut source)
     """The most whole months from earlier that don't go past later, and then the days that are left."""  #418 (line in Coconut source)
     (_coconut_where_y1_1, _coconut_where_m1_0), (_coconut_where_y2_0, _coconut_where_m2_0) = to_date(earlier)[:2], to_date(later)[:2]  #420 (line in Coconut source)
     _coconut_where_months_1 = _whole_months(add_months, (_coconut_where_y2_0 - _coconut_where_y1_1) * 12 + _coconut_where_m2_0 - _coconut_where_m1_0, later, earlier)  #421 (line in Coconut source)
@@ -1293,4 +1303,83 @@ def periodToDayValid(p: T.Any, n: int) -> Maybe[Day]:  #537 (line in Coconut sou
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(periodToDayValid)  #537 (line in Coconut source)
 
 
-__all__ = ["Day", "ModifiedJulianDay", "toModifiedJulianDay", "isLeapYear", "toOrdinalDate", "fromOrdinalDate", "fromOrdinalDateValid", "gregorianMonthLength", "fromGregorian", "fromGregorianValid", "toGregorian", "showGregorian", "addDays", "diffDays", "addGregorianMonthsClip", "addGregorianMonthsRollOver", "addGregorianYearsClip", "addGregorianYearsRollOver", "toWeekDate", "fromWeekDate", "sundayStartWeek", "mondayStartWeek", "DayOfWeek", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "dayOfWeek", "dayOfWeekDiff", "firstDayOfWeekOnAfter", "Year", "MonthOfYear", "DayOfMonth", "DayOfYear", "WeekOfYear", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "CommonEra", "BeforeCommonEra", "YearMonthDay", "CalendarDiffDays", "cdMonths", "cdDays", "calendarDay", "calendarWeek", "calendarMonth", "calendarYear", "scaleCalendarDiffDays", "addGregorianDurationClip", "addGregorianDurationRollOver", "diffGregorianDurationClip", "diffGregorianDurationRollOver", "weekFirstDay", "weekLastDay", "weekAllDays", "DayPeriod", "periodFirstDay", "periodLastDay", "dayPeriod", "periodAllDays", "periodLength", "periodIn", "periodFromDay", "periodToDay", "periodToDayClip", "periodToDayValid"]  #544 (line in Coconut source)
+__all__ = [  #544 (line in Coconut source)
+    "Day",  #545 (line in Coconut source)
+    "ModifiedJulianDay",  #546 (line in Coconut source)
+    "toModifiedJulianDay",  #547 (line in Coconut source)
+    "isLeapYear",  #548 (line in Coconut source)
+    "toOrdinalDate",  #549 (line in Coconut source)
+    "fromOrdinalDate",  #550 (line in Coconut source)
+    "fromOrdinalDateValid",  #551 (line in Coconut source)
+    "gregorianMonthLength",  #552 (line in Coconut source)
+    "fromGregorian",  #553 (line in Coconut source)
+    "fromGregorianValid",  #554 (line in Coconut source)
+    "toGregorian",  #555 (line in Coconut source)
+    "showGregorian",  #556 (line in Coconut source)
+    "addDays",  #557 (line in Coconut source)
+    "diffDays",  #558 (line in Coconut source)
+    "addGregorianMonthsClip",  #559 (line in Coconut source)
+    "addGregorianMonthsRollOver",  #560 (line in Coconut source)
+    "addGregorianYearsClip",  #561 (line in Coconut source)
+    "addGregorianYearsRollOver",  #562 (line in Coconut source)
+    "toWeekDate",  #563 (line in Coconut source)
+    "fromWeekDate",  #564 (line in Coconut source)
+    "sundayStartWeek",  #565 (line in Coconut source)
+    "mondayStartWeek",  #566 (line in Coconut source)
+    "DayOfWeek",  #567 (line in Coconut source)
+    "Monday",  #568 (line in Coconut source)
+    "Tuesday",  #569 (line in Coconut source)
+    "Wednesday",  #570 (line in Coconut source)
+    "Thursday",  #571 (line in Coconut source)
+    "Friday",  #572 (line in Coconut source)
+    "Saturday",  #573 (line in Coconut source)
+    "Sunday",  #574 (line in Coconut source)
+    "dayOfWeek",  #575 (line in Coconut source)
+    "dayOfWeekDiff",  #576 (line in Coconut source)
+    "firstDayOfWeekOnAfter",  #577 (line in Coconut source)
+    "Year",  #578 (line in Coconut source)
+    "MonthOfYear",  #579 (line in Coconut source)
+    "DayOfMonth",  #580 (line in Coconut source)
+    "DayOfYear",  #581 (line in Coconut source)
+    "WeekOfYear",  #582 (line in Coconut source)
+    "January",  #583 (line in Coconut source)
+    "February",  #584 (line in Coconut source)
+    "March",  #585 (line in Coconut source)
+    "April",  #586 (line in Coconut source)
+    "May",  #587 (line in Coconut source)
+    "June",  #588 (line in Coconut source)
+    "July",  #589 (line in Coconut source)
+    "August",  #590 (line in Coconut source)
+    "September",  #591 (line in Coconut source)
+    "October",  #592 (line in Coconut source)
+    "November",  #593 (line in Coconut source)
+    "December",  #594 (line in Coconut source)
+    "CommonEra",  #595 (line in Coconut source)
+    "BeforeCommonEra",  #596 (line in Coconut source)
+    "YearMonthDay",  #597 (line in Coconut source)
+    "CalendarDiffDays",  #598 (line in Coconut source)
+    "cdMonths",  #599 (line in Coconut source)
+    "cdDays",  #600 (line in Coconut source)
+    "calendarDay",  #601 (line in Coconut source)
+    "calendarWeek",  #602 (line in Coconut source)
+    "calendarMonth",  #603 (line in Coconut source)
+    "calendarYear",  #604 (line in Coconut source)
+    "scaleCalendarDiffDays",  #605 (line in Coconut source)
+    "addGregorianDurationClip",  #606 (line in Coconut source)
+    "addGregorianDurationRollOver",  #607 (line in Coconut source)
+    "diffGregorianDurationClip",  #608 (line in Coconut source)
+    "diffGregorianDurationRollOver",  #609 (line in Coconut source)
+    "weekFirstDay",  #610 (line in Coconut source)
+    "weekLastDay",  #611 (line in Coconut source)
+    "weekAllDays",  #612 (line in Coconut source)
+    "DayPeriod",  #613 (line in Coconut source)
+    "periodFirstDay",  #614 (line in Coconut source)
+    "periodLastDay",  #615 (line in Coconut source)
+    "dayPeriod",  #616 (line in Coconut source)
+    "periodAllDays",  #617 (line in Coconut source)
+    "periodLength",  #618 (line in Coconut source)
+    "periodIn",  #619 (line in Coconut source)
+    "periodFromDay",  #620 (line in Coconut source)
+    "periodToDay",  #621 (line in Coconut source)
+    "periodToDayClip",  #622 (line in Coconut source)
+    "periodToDayValid"]  #623 (line in Coconut source)

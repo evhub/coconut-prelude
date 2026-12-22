@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x904c77d8
+# __coconut_hash__ = 0x62eac4fe
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/UnliftIO/Concurrent.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ MonadUnliftIO.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -151,4 +151,50 @@ forkIOWithUnmask = _with_unmask(_Concurrent.forkIOWithUnmask, 0)  #67 (line in C
 forkOnWithUnmask = _with_unmask(_Concurrent.forkOnWithUnmask, 1)  #68 (line in Coconut source)
 
 
-__all__ = ["ThreadId", "myThreadId", "forkIO", "forkFinally", "killThread", "throwTo", "forkOn", "getNumCapabilities", "threadCapability", "yield_", "threadDelay", "threadWaitRead", "threadWaitWrite", "rtsSupportsBoundThreads", "forkOS", "isCurrentThreadBound", "runInBoundThread", "runInUnboundThread", "mkWeakThreadId", "forkIOWithUnmask", "forkOnWithUnmask", "Chan", "newChan", "writeChan", "readChan", "dupChan", "getChanContents", "writeList2Chan", "MVar", "newEmptyMVar", "newMVar", "takeMVar", "putMVar", "readMVar", "swapMVar", "tryTakeMVar", "tryPutMVar", "isEmptyMVar", "withMVar", "withMVarMasked", "modifyMVar", "modifyMVar_", "modifyMVarMasked", "modifyMVarMasked_", "tryReadMVar", "mkWeakMVar"]  #71 (line in Coconut source)
+__all__ = [  #71 (line in Coconut source)
+    "ThreadId",  #72 (line in Coconut source)
+    "myThreadId",  #73 (line in Coconut source)
+    "forkIO",  #74 (line in Coconut source)
+    "forkFinally",  #75 (line in Coconut source)
+    "killThread",  #76 (line in Coconut source)
+    "throwTo",  #77 (line in Coconut source)
+    "forkOn",  #78 (line in Coconut source)
+    "getNumCapabilities",  #79 (line in Coconut source)
+    "threadCapability",  #80 (line in Coconut source)
+    "yield_",  #81 (line in Coconut source)
+    "threadDelay",  #82 (line in Coconut source)
+    "threadWaitRead",  #83 (line in Coconut source)
+    "threadWaitWrite",  #84 (line in Coconut source)
+    "rtsSupportsBoundThreads",  #85 (line in Coconut source)
+    "forkOS",  #86 (line in Coconut source)
+    "isCurrentThreadBound",  #87 (line in Coconut source)
+    "runInBoundThread",  #88 (line in Coconut source)
+    "runInUnboundThread",  #89 (line in Coconut source)
+    "mkWeakThreadId",  #90 (line in Coconut source)
+    "forkIOWithUnmask",  #91 (line in Coconut source)
+    "forkOnWithUnmask",  #92 (line in Coconut source)
+    "Chan",  #93 (line in Coconut source)
+    "newChan",  #94 (line in Coconut source)
+    "writeChan",  #95 (line in Coconut source)
+    "readChan",  #96 (line in Coconut source)
+    "dupChan",  #97 (line in Coconut source)
+    "getChanContents",  #98 (line in Coconut source)
+    "writeList2Chan",  #99 (line in Coconut source)
+    "MVar",  #100 (line in Coconut source)
+    "newEmptyMVar",  #101 (line in Coconut source)
+    "newMVar",  #102 (line in Coconut source)
+    "takeMVar",  #103 (line in Coconut source)
+    "putMVar",  #104 (line in Coconut source)
+    "readMVar",  #105 (line in Coconut source)
+    "swapMVar",  #106 (line in Coconut source)
+    "tryTakeMVar",  #107 (line in Coconut source)
+    "tryPutMVar",  #108 (line in Coconut source)
+    "isEmptyMVar",  #109 (line in Coconut source)
+    "withMVar",  #110 (line in Coconut source)
+    "withMVarMasked",  #111 (line in Coconut source)
+    "modifyMVar",  #112 (line in Coconut source)
+    "modifyMVar_",  #113 (line in Coconut source)
+    "modifyMVarMasked",  #114 (line in Coconut source)
+    "modifyMVarMasked_",  #115 (line in Coconut source)
+    "tryReadMVar",  #116 (line in Coconut source)
+    "mkWeakMVar"]  #117 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1d5c8758
+# __coconut_hash__ = 0x84aa9f0a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_handles.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -200,7 +200,9 @@ def test_seeking(tmp_path: T.Any) -> None:  #80 (line in Coconut source)
     expected = [12, "world", "w", "o", 6, False, "world\n", True]  #101 (line in Coconut source)
     assert unIO(withFile(path, ReadMode(), read_around)) == expected  #102 (line in Coconut source)
     assert error_type(withFile(path, ReadMode(), _coconut_complex_partial(hSeek, {1: AbsoluteSeek(), 2: -1}, 3, ()))) == InvalidArgument()  #103 (line in Coconut source)
-    assert (unIO(withBinaryFile(path, ReadMode(), lambda h: hSeek(h, SeekFromEnd(), -3).__bind__(lambda _: hGetContents(h)))) == b"ld\n")  #104 (line in Coconut source)
+    assert (  #104 (line in Coconut source)
+        unIO(withBinaryFile(path, ReadMode(), lambda h: hSeek(h, SeekFromEnd(), -3).__bind__(lambda _: hGetContents(h))))  #105 (line in Coconut source)
+        == b"ld\n")  #106 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_seeking)  #80 (line in Coconut source)
@@ -276,7 +278,8 @@ def test_encodings(tmp_path: T.Any) -> None:  #156 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_as, None, {"TextEncoding": lambda: TextEncoding, "bytes": lambda: bytes})  #159 (line in Coconut source)
 
 
-    assert [write_as(enc) for enc in (utf8, latin1, utf16le, utf8_bom)] == [b"\xc3\xa9", b"\xe9", b"\xe9\x00", b"\xef\xbb\xbf\xc3\xa9"]  #163 (line in Coconut source)
+    assert [write_as(enc) for enc in (utf8, latin1, utf16le, utf8_bom)] == [  #163 (line in Coconut source)
+        b"\xc3\xa9", b"\xe9", b"\xe9\x00", b"\xef\xbb\xbf\xc3\xa9"]  #164 (line in Coconut source)
     assert unIO(withFile(path, WriteMode(), lambda h: hSetEncoding(h, utf8).__bind__(lambda _: hGetEncoding(h)))).x.codec == "utf-8"  # type: ignore  #166 (line in Coconut source)
     assert unIO(withBinaryFile(path, ReadMode(), hGetEncoding)) == nothing  #167 (line in Coconut source)
     ascii_ignore = unIO(mkTextEncoding("ASCII//IGNORE"))  #168 (line in Coconut source)
@@ -360,7 +363,8 @@ def test_pipes_can_be_looked_ahead() -> None:  #207 (line in Coconut source)
         r_ = await hGetChar(reader)  #229 (line in Coconut source)
         rest = await hGetContents(reader)  #230 (line in Coconut source)
         end = await hIsEOF(reader)  #231 (line in Coconut source)
-        return IO.__pure__([nothing_yet, still_nothing, ready, ab, ready2, eof, c, cd, done, newline, blank, r_, rest, end])  #232 (line in Coconut source)
+        return IO.__pure__(  #232 (line in Coconut source)
+            [nothing_yet, still_nothing, ready, ab, ready2, eof, c, cd, done, newline, blank, r_, rest, end])  #233 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, {"IO": lambda: IO, "T": lambda: T})  #211 (line in Coconut source)
@@ -376,7 +380,14 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pipes_can_be_looked_ahead)
 
 
 def run_program(body: str, stdin_text: str) -> str:  #242 (line in Coconut source)
-    return subprocess.run([sys.executable, "-c", "from prelude import *\nfrom prelude.System.IO import *\n" + body], input=stdin_text, capture_output=True, text=True, check=True, env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}).stdout  #243 (line in Coconut source)
+    return subprocess.run(  #243 (line in Coconut source)
+        [sys.executable, "-c", "from prelude import *\nfrom prelude.System.IO import *\n" + body],  #244 (line in Coconut source)
+        input=stdin_text,  #245 (line in Coconut source)
+        capture_output=True,  #246 (line in Coconut source)
+        text=True,  #247 (line in Coconut source)
+        check=True,  #248 (line in Coconut source)
+        env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}  #249 (line in Coconut source)
+        ).stdout  #250 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(run_program)  #242 (line in Coconut source)
@@ -394,7 +405,9 @@ unIO(print(unIO(lines_until_eof([]))))
     mixed = "unIO(print((unIO(getLine), unIO(isEOF), unIO(getChar), unIO(getContents))))"  #262 (line in Coconut source)
     assert run_program(mixed, "a\nbcd\n") == '("a",False,"b","cd\\n")\n'  #263 (line in Coconut source)
 # bytes can be read after isEOF, as long as no text has been
-    assert run_program("import prelude.Data.ByteString as BS\nunIO(print((unIO(isEOF), unIO(BS.getLine))))", "ab\n") == '(False,"ab")\n'  #265 (line in Coconut source)
+    assert run_program(  #265 (line in Coconut source)
+        "import prelude.Data.ByteString as BS\nunIO(print((unIO(isEOF), unIO(BS.getLine))))", "ab\n"  #266 (line in Coconut source)
+        ) == '(False,"ab")\n'  #267 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_isEOF_on_piped_stdin)  #253 (line in Coconut source)

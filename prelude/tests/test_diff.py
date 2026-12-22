@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4fbda13f
+# __coconut_hash__ = 0x2bf853c8
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_diff.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -101,7 +101,9 @@ def test_diff():  #11 (line in Coconut source)
 
 def test_diff_is_shortest():  #23 (line in Coconut source)
     rng = random.Random(0)  #24 (line in Coconut source)
-    cases = [([rng.randrange(3) for _ in range(rng.randrange(9))], [rng.randrange(3) for _ in range(rng.randrange(9))]) for _ in range(200)]  #25 (line in Coconut source)
+    cases = [  #25 (line in Coconut source)
+        ([rng.randrange(3) for _ in range(rng.randrange(9))], [rng.randrange(3) for _ in range(rng.randrange(9))])  #26 (line in Coconut source)
+        for _ in range(200)]  #27 (line in Coconut source)
     diffs = [getDiff(xs, ys) for xs, ys in cases]  #29 (line in Coconut source)
     assert [[d.first for d in diff if not (isinstance)(d, Second)] for diff in diffs] == [xs for xs, _ in cases]  #30 (line in Coconut source)
     assert [[d.second for d in diff if not (isinstance)(d, First)] for diff in diffs] == [ys for _, ys in cases]  #31 (line in Coconut source)
@@ -231,13 +233,17 @@ else:  #35 (line in Coconut source)
 
 def test_long_diff():  #44 (line in Coconut source)
     old = list(range(5000))  #45 (line in Coconut source)
-    assert getGroupedDiff(old, old[:2500] + [-1,] + old[2501:]) == [Both(old[:2500], old[:2500]), First([2500,]), Second([-1,]), Both(old[2501:], old[2501:])]  #46 (line in Coconut source)
+    assert getGroupedDiff(old, old[:2500] + [-1,] + old[2501:]) == [  #46 (line in Coconut source)
+        Both(old[:2500], old[:2500]), First([2500,]), Second([-1,]), Both(old[2501:], old[2501:])]  #47 (line in Coconut source)
 
 
 
 old_lines = ["a", "b", "c", "d", "e", "f", "g", "h", "i"]  #51 (line in Coconut source)
 new_lines = ["a", "B", "c", "d", "e", "f", "h", "i", "j", "k"]  #52 (line in Coconut source)
-operations = [Change(LineRange((2, 2), ["b",]), LineRange((2, 2), ["B",])), Deletion(LineRange((7, 7), ["g",]), 6), Addition(LineRange((9, 10), ["j", "k"]), 9)]  #53 (line in Coconut source)
+operations = [  #53 (line in Coconut source)
+    Change(LineRange((2, 2), ["b",]), LineRange((2, 2), ["B",])),  #54 (line in Coconut source)
+    Deletion(LineRange((7, 7), ["g",]), 6),  #55 (line in Coconut source)
+    Addition(LineRange((9, 10), ["j", "k"]), 9)]  #56 (line in Coconut source)
 
 
 def test_diff_output():  #60 (line in Coconut source)
@@ -250,8 +256,12 @@ def test_diff_output():  #60 (line in Coconut source)
 
 
 def test_context_diff():  #68 (line in Coconut source)
-    assert unNumberContextDiff(getContextDiff(Just(1), old_lines, new_lines)) == [[Both(["a",], ["a",]), First(["b",]), Second(["B",]), Both(["c",], ["c",])], [Both(["f",], ["f",]), First(["g",]), Both(["h", "i"], ["h", "i"]), Second(["j", "k"])]]  #69 (line in Coconut source)
+    assert unNumberContextDiff(getContextDiff(Just(1), old_lines, new_lines)) == [  #69 (line in Coconut source)
+        [Both(["a",], ["a",]), First(["b",]), Second(["B",]), Both(["c",], ["c",])],  #70 (line in Coconut source)
+        [Both(["f",], ["f",]), First(["g",]), Both(["h", "i"], ["h", "i"]), Second(["j", "k"])]]  #71 (line in Coconut source)
     assert getContextDiff(Just(3), "same", "same") == []  #73 (line in Coconut source)
     assert len(getContextDiff(Nothing(), old_lines, new_lines)) == 1  #74 (line in Coconut source)
-    assert prettyContextDiff("old", "new", getContextDiff(Just(1), old_lines, new_lines)) == "".join((line if line.endswith("\n") else line + "\n" for line in difflib.unified_diff(old_lines, new_lines, "old", "new", n=1, lineterm="")))  #75 (line in Coconut source)
+    assert prettyContextDiff("old", "new", getContextDiff(Just(1), old_lines, new_lines)) == "".join(  #75 (line in Coconut source)
+        (line if line.endswith("\n") else line + "\n"  #76 (line in Coconut source)
+        for line in difflib.unified_diff(old_lines, new_lines, "old", "new", n=1, lineterm="")))  #77 (line in Coconut source)
     assert (unNumberContextDiff)(getContextDiff(Just(0), "axb", "ayb")) == [[First(["x",]), Second(["y",])],]  #79 (line in Coconut source)

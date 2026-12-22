@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x299d44d9
+# __coconut_hash__ = 0x7028ebe3
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/OrdinalDate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ as a year, a week that starts on Monday or Sunday, and a day.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -183,4 +183,19 @@ def fromSundayStartWeekValid(year: int, week: int, day_of_week: int) -> Maybe[Da
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSundayStartWeekValid)  #68 (line in Coconut source)
 
 
-__all__ = ["Year", "DayOfYear", "WeekOfYear", "YearDay", "toOrdinalDate", "fromOrdinalDate", "fromOrdinalDateValid", "showOrdinalDate", "isLeapYear", "sundayStartWeek", "mondayStartWeek", "fromMondayStartWeek", "fromMondayStartWeekValid", "fromSundayStartWeek", "fromSundayStartWeekValid"]  #76 (line in Coconut source)
+__all__ = [  #76 (line in Coconut source)
+    "Year",  #77 (line in Coconut source)
+    "DayOfYear",  #78 (line in Coconut source)
+    "WeekOfYear",  #79 (line in Coconut source)
+    "YearDay",  #80 (line in Coconut source)
+    "toOrdinalDate",  #81 (line in Coconut source)
+    "fromOrdinalDate",  #82 (line in Coconut source)
+    "fromOrdinalDateValid",  #83 (line in Coconut source)
+    "showOrdinalDate",  #84 (line in Coconut source)
+    "isLeapYear",  #85 (line in Coconut source)
+    "sundayStartWeek",  #86 (line in Coconut source)
+    "mondayStartWeek",  #87 (line in Coconut source)
+    "fromMondayStartWeek",  #88 (line in Coconut source)
+    "fromMondayStartWeekValid",  #89 (line in Coconut source)
+    "fromSundayStartWeek",  #90 (line in Coconut source)
+    "fromSundayStartWeekValid"]  #91 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1c80824d
+# __coconut_hash__ = 0x879b7ff0
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Except.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ exceptions (Left) to an inner monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -208,9 +208,9 @@ class ExceptT(_coconut_data_fields_ExceptT[_coconut_typevar_E_0, _coconut_typeva
     @staticmethod  #49 (line in Coconut source)
     @_coconut_tco  #50 (line in Coconut source)
     def __resultT__(state: Either[T.Any, T.Any]) -> Maybe[T.Any]:  #50 (line in Coconut source)
-        if (isinstance)(state, Right):  #50 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(state.x)  #50 (line in Coconut source)
-        return nothing  #50 (line in Coconut source)
+        if (isinstance)(state, Right):  #51 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(state.x)  #51 (line in Coconut source)
+        return nothing  #51 (line in Coconut source)
 
 
     def __repr__(self) -> str:  #54 (line in Coconut source)
@@ -483,4 +483,23 @@ liftListen = _coconut_partial(_lift_listen, ExceptT)  #189 (line in Coconut sour
 liftPass = _coconut_partial(_lift_pass, ExceptT)  #192 (line in Coconut source)
 
 
-__all__ = ["ExceptT", "asExceptT", "runExceptT", "except_", "throwE", "catchE", "handleE", "tryE", "finallyE", "withExceptT", "mapExceptT", "onE", "Except", "runExcept", "mapExcept", "withExcept", "liftCallCC", "liftListen", "liftPass"]  #195 (line in Coconut source)
+__all__ = [  #195 (line in Coconut source)
+    "ExceptT",  #196 (line in Coconut source)
+    "asExceptT",  #197 (line in Coconut source)
+    "runExceptT",  #198 (line in Coconut source)
+    "except_",  #199 (line in Coconut source)
+    "throwE",  #200 (line in Coconut source)
+    "catchE",  #201 (line in Coconut source)
+    "handleE",  #202 (line in Coconut source)
+    "tryE",  #203 (line in Coconut source)
+    "finallyE",  #204 (line in Coconut source)
+    "withExceptT",  #205 (line in Coconut source)
+    "mapExceptT",  #206 (line in Coconut source)
+    "onE",  #207 (line in Coconut source)
+    "Except",  #208 (line in Coconut source)
+    "runExcept",  #209 (line in Coconut source)
+    "mapExcept",  #210 (line in Coconut source)
+    "withExcept",  #211 (line in Coconut source)
+    "liftCallCC",  #212 (line in Coconut source)
+    "liftListen",  #213 (line in Coconut source)
+    "liftPass"]  #214 (line in Coconut source)

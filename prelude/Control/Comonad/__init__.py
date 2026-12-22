@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa9d5ebe5
+# __coconut_hash__ = 0xce34b77a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Comonad/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ since <<= is Python's augmented shift.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -621,4 +621,20 @@ _coconut_op_U3d_U3c_U3d = cokleisliFrom  #203 (line in Coconut source)
 _coconut_op_U3c_U3c_U3c_U3d = extend  #204 (line in Coconut source)
 
 
-__all__ = ["extract", "duplicate", "extend", "extendFlipped", "cokleisli", "cokleisliFrom", "liftW", "_coconut_op_U3d_U3e_U3e", "_coconut_op_U3d_U3e_U3d", "_coconut_op_U3d_U3c_U3d", "_coconut_op_U3c_U3c_U3c_U3d", "capply", "capplyFlipped", "capplyRight", "capplyLeft", "liftW2", "liftW3", "wfix", "Cokleisli", "runCokleisli", "_coconut_op_U3c_U40_U3e", "_coconut_op_U3c_U40_U40_U3e", "_coconut_op_U40_U3e", "_coconut_op_U3c_U40"]  #207 (line in Coconut source)
+__all__ = [  #207 (line in Coconut source)
+    "extract",  #208 (line in Coconut source)
+    "duplicate",  #209 (line in Coconut source)
+    "extend",  #210 (line in Coconut source)
+    "extendFlipped",  #211 (line in Coconut source)
+    "cokleisli",  #212 (line in Coconut source)
+    "cokleisliFrom",  #213 (line in Coconut source)
+    "liftW", "_coconut_op_U3d_U3e_U3e", "_coconut_op_U3d_U3e_U3d", "_coconut_op_U3d_U3c_U3d", "_coconut_op_U3c_U3c_U3c_U3d",  #214 (line in Coconut source)
+    "capply",  #219 (line in Coconut source)
+    "capplyFlipped",  #220 (line in Coconut source)
+    "capplyRight",  #221 (line in Coconut source)
+    "capplyLeft",  #222 (line in Coconut source)
+    "liftW2",  #223 (line in Coconut source)
+    "liftW3",  #224 (line in Coconut source)
+    "wfix",  #225 (line in Coconut source)
+    "Cokleisli",  #226 (line in Coconut source)
+    "runCokleisli", "_coconut_op_U3c_U40_U3e", "_coconut_op_U3c_U40_U40_U3e", "_coconut_op_U40_U3e", "_coconut_op_U3c_U40"]  #227 (line in Coconut source)

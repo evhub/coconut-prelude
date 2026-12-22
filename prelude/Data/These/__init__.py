@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6238b5f0
+# __coconut_hash__ = 0x2426b1b1
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/These/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ Data.Semialign aligns two structures into one of Theses.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1403,7 +1403,10 @@ def partitionThese(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_6, _co
     _coconut_where_items_0 = tuple(ts)  #171 (line in Coconut source)
 
 
-    return ([t.x for t in _coconut_where_items_0 if (isinstance)(t, This)], [t.y for t in _coconut_where_items_0 if (isinstance)(t, That)], [(t.x, t.y) for t in _coconut_where_items_0 if (isinstance)(t, These)])  #166 (line in Coconut source)
+    return (  #166 (line in Coconut source)
+        [t.x for t in _coconut_where_items_0 if (isinstance)(t, This)],  #167 (line in Coconut source)
+        [t.y for t in _coconut_where_items_0 if (isinstance)(t, That)],  #168 (line in Coconut source)
+        [(t.x, t.y) for t in _coconut_where_items_0 if (isinstance)(t, These)])  #169 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(partitionThese)  #161 (line in Coconut source)
 
@@ -1419,7 +1422,9 @@ def partitionHereThere(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_7,
     _coconut_where_items_1 = tuple(ts)  #183 (line in Coconut source)
 
 
-    return ([t.x for t in _coconut_where_items_1 if not (isinstance)(t, That)], [t.y for t in _coconut_where_items_1 if not (isinstance)(t, This)])  #179 (line in Coconut source)
+    return (  #179 (line in Coconut source)
+        [t.x for t in _coconut_where_items_1 if not (isinstance)(t, That)],  #180 (line in Coconut source)
+        [t.y for t in _coconut_where_items_1 if not (isinstance)(t, This)])  #181 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(partitionHereThere)  #174 (line in Coconut source)
 
@@ -1569,7 +1574,9 @@ def undistrThesePair(pair: (_coconut.typing.Tuple[These_[T.Any, T.Any], These_[T
     _coconut_where_first_0, _coconut_where_second_0 = pair  #214 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_from_parts)(liftA2(lambda a, b: (a, b), justHere(_coconut_where_first_0), justHere(_coconut_where_second_0)), (alt)(justThere(_coconut_where_first_0), justThere(_coconut_where_second_0)))  #210 (line in Coconut source)
+    return _coconut_tail_call_of(_from_parts)(  #210 (line in Coconut source)
+        liftA2(lambda a, b: (a, b), justHere(_coconut_where_first_0), justHere(_coconut_where_second_0)),  #211 (line in Coconut source)
+        (alt)(justThere(_coconut_where_first_0), justThere(_coconut_where_second_0)))  #212 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(undistrThesePair)  #205 (line in Coconut source)
 
@@ -1726,4 +1733,19 @@ else:  #225 (line in Coconut source)
 
 
 
-__all__ = ["These_", "This", "That", "These", "these", "fromThese", "mergeThese", "mergeTheseWith", "partitionThese", "partitionHereThere", "partitionEithersNE", "distrThesePair", "undistrThesePair", "distrPairThese", "undistrPairThese"]  #235 (line in Coconut source)
+__all__ = [  #235 (line in Coconut source)
+    "These_",  #236 (line in Coconut source)
+    "This",  #237 (line in Coconut source)
+    "That",  #238 (line in Coconut source)
+    "These",  #239 (line in Coconut source)
+    "these",  #240 (line in Coconut source)
+    "fromThese",  #241 (line in Coconut source)
+    "mergeThese",  #242 (line in Coconut source)
+    "mergeTheseWith",  #243 (line in Coconut source)
+    "partitionThese",  #244 (line in Coconut source)
+    "partitionHereThere",  #245 (line in Coconut source)
+    "partitionEithersNE",  #246 (line in Coconut source)
+    "distrThesePair",  #247 (line in Coconut source)
+    "undistrThesePair",  #248 (line in Coconut source)
+    "distrPairThese",  #249 (line in Coconut source)
+    "undistrPairThese"]  #250 (line in Coconut source)

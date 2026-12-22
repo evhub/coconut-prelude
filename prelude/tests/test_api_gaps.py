@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x80327778
+# __coconut_hash__ = 0xb607575d
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_api_gaps.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -180,11 +180,16 @@ def test_nonempty_additions() -> None:  #41 (line in Coconut source)
     assert not NE.isPrefixOf([1,], ne)  #69 (line in Coconut source)
     assert (NE.toList)(NE.nub(NE.fromList([1, 2, 1]))) == [1, 2]  #70 (line in Coconut source)
     assert (NE.toList)(NE.sortOn(lambda x: -x, ne)) == [3, 2, 1]  #71 (line in Coconut source)
-    groups = ((NE.toList)((NE.map)(NE.toList, NE.group1(NE.fromList("aab")))))  #72 (line in Coconut source)
+    groups = (  #72 (line in Coconut source)
+        (NE.toList)(  #75 (line in Coconut source)
+        (NE.map)(NE.toList,  #74 (line in Coconut source)
+        NE.group1(NE.fromList("aab")))))  #73 (line in Coconut source)
     assert groups == [["a", "a"], ["b",]]  #77 (line in Coconut source)
     assert (NE.toList)((NE.map)(NE.toList, NE.groupAllWith1(lambda x: x % 2, ne))) == [[2,], [3, 1]]  #78 (line in Coconut source)
     assert (len)((NE.toList)(NE.permutations([1, 2]))) == 2  #79 (line in Coconut source)
-    assert ((NE.toList)((NE.map)(NE.toList, NE.transpose(NE.fromList([NE.fromList([1, 2]), NE.fromList([3, 4])])))) == [[1, 3], [2, 4]])  #80 (line in Coconut source)
+    assert (  #80 (line in Coconut source)
+        (NE.toList)((NE.map)(NE.toList, NE.transpose(NE.fromList([NE.fromList([1, 2]), NE.fromList([3, 4])]))))  #81 (line in Coconut source)
+        == [[1, 3], [2, 4]])  #82 (line in Coconut source)
     assert NE.xor(NE.fromList([True, True, True]))  #84 (line in Coconut source)
     assert not NE.xor(NE.fromList([True, False, True]))  #85 (line in Coconut source)
 
@@ -398,9 +403,17 @@ def test_map_merge() -> None:  #215 (line in Coconut source)
     from prelude.Data.IntMap.Merge.Lazy import mapMaybeMissing  #229 (line in Coconut source)
     m1 = M.fromList([(1, "a"), (2, "b"), (3, "c")])  #230 (line in Coconut source)
     m2 = M.fromList([(2, "B"), (3, "C"), (4, "D")])  #231 (line in Coconut source)
-    assert merge(preserveMissing, dropMissing, zipWithMatched(lambda k, x, y: x + y), m1, m2) == {1: "a", 2: "bB", 3: "cC"}  #232 (line in Coconut source)
-    assert merge(mapMissing(lambda k, x: x * k), filterMissing(lambda k, x: k > 3), zipWithMaybeMatched(lambda k, x, y: Just(y) if k == 2 else nothing), m1, m2) == {1: "a", 2: "B", 4: "D"}  #235 (line in Coconut source)
-    assert merge(mapMaybeMissing(lambda k, x: nothing), preserveMissing, zipWithMatched(lambda k, x, y: x), m1, m2) == {2: "b", 3: "c", 4: "D"}  #242 (line in Coconut source)
+    assert merge(preserveMissing, dropMissing, zipWithMatched(lambda k, x, y: x + y), m1, m2) == {  #232 (line in Coconut source)
+        1: "a", 2: "bB", 3: "cC"}  #233 (line in Coconut source)
+    assert merge(  #235 (line in Coconut source)
+        mapMissing(lambda k, x: x * k),  #236 (line in Coconut source)
+        filterMissing(lambda k, x: k > 3),  #237 (line in Coconut source)
+        zipWithMaybeMatched(lambda k, x, y: Just(y) if k == 2 else nothing),  #238 (line in Coconut source)
+        m1,  #239 (line in Coconut source)
+        m2  #240 (line in Coconut source)
+        ) == {1: "a", 2: "B", 4: "D"}  #241 (line in Coconut source)
+    assert merge(mapMaybeMissing(lambda k, x: nothing), preserveMissing, zipWithMatched(lambda k, x, y: x), m1, m2) == {  #242 (line in Coconut source)
+        2: "b", 3: "c", 4: "D"}  #243 (line in Coconut source)
     check = zipWithAMatched(lambda k, x, y: Left(k) if k >= 2 else Right(y))  #245 (line in Coconut source)
     assert mergeA(traverseMissing(lambda k, x: Right(x)), dropMissing, check, m1, m2) == Left(2)  #246 (line in Coconut source)
     ok = zipWithAMatched(lambda k, x, y: Right(y))  #247 (line in Coconut source)

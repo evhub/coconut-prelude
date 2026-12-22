@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x43561133
+# __coconut_hash__ = 0x7f2466d0
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_hspec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -133,7 +133,9 @@ plain = defaultConfig._replace(configColorMode=Just(False), configUnicodeMode=Ju
 
 def normalized(out: str) -> list[str]:  #33 (line in Coconut source)
     """The lines of some output, without times or this file's line numbers."""  #34 (line in Coconut source)
-    return re.sub(r"(?<=test_hspec\.coco:)\d+", "N", re.sub(r"\S*(?=test_hspec\.coco)", "", re.sub(r"\d\.\d{4} seconds", "0.0000 seconds", out))).split("\n")[:-1]  #35 (line in Coconut source)
+    return re.sub(r"(?<=test_hspec\.coco:)\d+", "N", re.sub(r"\S*(?=test_hspec\.coco)", "", re.sub(  #35 (line in Coconut source)
+        r"\d\.\d{4} seconds", "0.0000 seconds", out  #36 (line in Coconut source)
+        ))).split("\n")[:-1]  #37 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalized)  #33 (line in Coconut source)
@@ -166,7 +168,19 @@ def failure(action):  #51 (line in Coconut source)
 
 
 def test_expectations():  #61 (line in Coconut source)
-    passing = [(shouldBe)(1, 1), (shouldSatisfy)(3, (_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ()))), (shouldStartWith)("abc", "ab"), (shouldEndWith)([1, 2, 3], [3,]), (shouldContain)("abcd", "bc"), (shouldContain)([1, 2, 3, 4], [2, 3]), (shouldMatchList)([1, 2, 2], [2, 1, 2]), (shouldReturn)(IO(lambda: 3), 3), (shouldNotBe)(1, 2), (shouldNotSatisfy)(1, (_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ()))), (shouldNotContain)([1, 2], [2, 1]), (shouldNotReturn)(IO(lambda: 3), 4)]  #62 (line in Coconut source)
+    passing = [  #62 (line in Coconut source)
+        (shouldBe)(1, 1),  #63 (line in Coconut source)
+        (shouldSatisfy)(3, (_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ()))),  #64 (line in Coconut source)
+        (shouldStartWith)("abc", "ab"),  #65 (line in Coconut source)
+        (shouldEndWith)([1, 2, 3], [3,]),  #66 (line in Coconut source)
+        (shouldContain)("abcd", "bc"),  #67 (line in Coconut source)
+        (shouldContain)([1, 2, 3, 4], [2, 3]),  #68 (line in Coconut source)
+        (shouldMatchList)([1, 2, 2], [2, 1, 2]),  #69 (line in Coconut source)
+        (shouldReturn)(IO(lambda: 3), 3),  #70 (line in Coconut source)
+        (shouldNotBe)(1, 2),  #71 (line in Coconut source)
+        (shouldNotSatisfy)(1, (_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ()))),  #72 (line in Coconut source)
+        (shouldNotContain)([1, 2], [2, 1]),  #73 (line in Coconut source)
+        (shouldNotReturn)(IO(lambda: 3), 4)]  #74 (line in Coconut source)
     assert [unIO(x) for x in passing] == [(),] * len(passing)  #76 (line in Coconut source)
     assert failure((shouldBe)(1, 2)) == "expected: 2\n but got: 1"  #77 (line in Coconut source)
     assert failure((shouldBe)("a", "b")) == 'expected: "b"\n but got: "a"'  #78 (line in Coconut source)
@@ -178,15 +192,29 @@ def test_expectations():  #61 (line in Coconut source)
     assert failure((shouldReturn)(IO(lambda: 3), 4)) == "expected: 4\n but got: 3"  #84 (line in Coconut source)
     assert failure((shouldNotReturn)(IO(lambda: 3), 3)) == "not expected: 3"  #85 (line in Coconut source)
     assert failure((shouldNotSatisfy)(1, (_coconut_complex_partial(_coconut.operator.lt, {1: 2}, 2, ())))) == "predicate succeeded on: 1"  #86 (line in Coconut source)
-    assert failure((shouldMatchList)([1, 2], [2, 3, 3])) == "\n".join(["Actual list is not a permutation of expected list!", "  expected elements: [2,3,3]", "  actual elements:   [1,2]", "  missing elements:  [3,3]", "  extra elements:    [1]"])  #87 (line in Coconut source)
+    assert failure((shouldMatchList)([1, 2], [2, 3, 3])) == "\n".join([  #87 (line in Coconut source)
+        "Actual list is not a permutation of expected list!",  #88 (line in Coconut source)
+        "  expected elements: [2,3,3]",  #89 (line in Coconut source)
+        "  actual elements:   [1,2]",  #90 (line in Coconut source)
+        "  missing elements:  [3,3]",  #91 (line in Coconut source)
+        "  extra elements:    [1]"])  #92 (line in Coconut source)
 
 
 
 def test_should_throw():  #96 (line in Coconut source)
-    passing = [(shouldThrow)((lambda: int("x")), ValueError), (shouldThrow)((lambda: error("oh no")), errorCall("oh no")), (shouldThrow)((lambda: error("oh no")), anyErrorCall), (shouldThrow)(IO(lambda: 1 // 0), anyArithException), (shouldThrow)((lambda: open("/nonexistent")), anyIOException), (shouldThrow)((lambda: {}["k"]), KeyError("k")), (shouldThrow)((lambda: {}["k"]), (lambda e: e.args == ("k",))), (shouldThrow)((lambda: 1 // 0), anyException)]  #97 (line in Coconut source)
+    passing = [  #97 (line in Coconut source)
+        (shouldThrow)((lambda: int("x")), ValueError),  #98 (line in Coconut source)
+        (shouldThrow)((lambda: error("oh no")), errorCall("oh no")),  #99 (line in Coconut source)
+        (shouldThrow)((lambda: error("oh no")), anyErrorCall),  #100 (line in Coconut source)
+        (shouldThrow)(IO(lambda: 1 // 0), anyArithException),  #101 (line in Coconut source)
+        (shouldThrow)((lambda: open("/nonexistent")), anyIOException),  #102 (line in Coconut source)
+        (shouldThrow)((lambda: {}["k"]), KeyError("k")),  #103 (line in Coconut source)
+        (shouldThrow)((lambda: {}["k"]), (lambda e: e.args == ("k",))),  #104 (line in Coconut source)
+        (shouldThrow)((lambda: 1 // 0), anyException)]  #105 (line in Coconut source)
     assert [unIO(x) for x in passing] == [(),] * len(passing)  #107 (line in Coconut source)
     assert failure((shouldThrow)((lambda: 1), ValueError)) == "did not get expected exception: ValueError"  #108 (line in Coconut source)
-    assert failure((shouldThrow)((lambda: error("a")), errorCall("b"))) == ("predicate failed on expected exception: ErrorCall\na")  #109 (line in Coconut source)
+    assert failure((shouldThrow)((lambda: error("a")), errorCall("b"))) == (  #109 (line in Coconut source)
+        "predicate failed on expected exception: ErrorCall\na")  #110 (line in Coconut source)
     assert (isinstance)(raised(lambda: unIO((shouldThrow)((lambda: 1 // 0), ValueError))), ZeroDivisionError)  #112 (line in Coconut source)
 
 
@@ -194,20 +222,40 @@ def test_should_throw():  #96 (line in Coconut source)
 
 
 
-nested = mconcat([describe("List as a Monoid", describe("mappend", it("is associative", True)), describe("mempty", it("is a left identity", True), it("is a right identity", True))), describe("Maybe as a Monoid", describe("mappend", it("is associative", True)))])  #118 (line in Coconut source)
+nested = mconcat([  #118 (line in Coconut source)
+    describe("List as a Monoid",  #119 (line in Coconut source)
+        describe("mappend", it("is associative", True)),  #120 (line in Coconut source)
+        describe("mempty", it("is a left identity", True), it("is a right identity", True))),  #121 (line in Coconut source)
+    describe("Maybe as a Monoid", describe("mappend", it("is associative", True)))])  #123 (line in Coconut source)
 
 
 def test_checks(run):  #127 (line in Coconut source)
-    assert run(it("foo", True)) == ["", "foo [✔]", "", "Finished in 0.0000 seconds", "1 example, 0 failures"]  #128 (line in Coconut source)
+    assert run(it("foo", True)) == [  #128 (line in Coconut source)
+        "", "foo [✔]", "", "Finished in 0.0000 seconds", "1 example, 0 failures"]  #129 (line in Coconut source)
     assert run(it("foo", True), plain._replace(configUnicodeMode=Just(False)))[1] == "foo [v]"  #131 (line in Coconut source)
     assert run(it("foo", False), plain._replace(configUnicodeMode=Just(False)))[1] == "foo [x]"  #132 (line in Coconut source)
     assert run(it("foo", pendingWith("later")))[1:3] == ["foo [‐]", "  # PENDING: later"]  #133 (line in Coconut source)
-    assert run(it("foo", pending)) == ["", "foo [‐]", "  # PENDING: No reason given", "", "Finished in 0.0000 seconds", "1 example, 0 failures, 1 pending"]  #134 (line in Coconut source)
+    assert run(it("foo", pending)) == [  #134 (line in Coconut source)
+        "", "foo [‐]", "  # PENDING: No reason given", "",  #135 (line in Coconut source)
+        "Finished in 0.0000 seconds", "1 example, 0 failures, 1 pending"]  #136 (line in Coconut source)
 
 
 
 def test_specdoc(run):  #140 (line in Coconut source)
-    assert run(nested, plain._replace(configFormatter=Just(specdoc))) == ["", "List as a Monoid", "  mappend", "    is associative", "  mempty", "    is a left identity", "    is a right identity", "Maybe as a Monoid", "  mappend", "    is associative", "", "Finished in 0.0000 seconds", "4 examples, 0 failures"]  #141 (line in Coconut source)
+    assert run(nested, plain._replace(configFormatter=Just(specdoc))) == [  #141 (line in Coconut source)
+        "",  #142 (line in Coconut source)
+        "List as a Monoid",  #143 (line in Coconut source)
+        "  mappend",  #144 (line in Coconut source)
+        "    is associative",  #145 (line in Coconut source)
+        "  mempty",  #146 (line in Coconut source)
+        "    is a left identity",  #147 (line in Coconut source)
+        "    is a right identity",  #148 (line in Coconut source)
+        "Maybe as a Monoid",  #149 (line in Coconut source)
+        "  mappend",  #150 (line in Coconut source)
+        "    is associative",  #151 (line in Coconut source)
+        "",  #152 (line in Coconut source)
+        "Finished in 0.0000 seconds",  #153 (line in Coconut source)
+        "4 examples, 0 failures"]  #154 (line in Coconut source)
 
 
 
@@ -218,8 +266,50 @@ def test_empty_groups_are_left_out(run):  #158 (line in Coconut source)
 
 
 def test_failures(run):  #163 (line in Coconut source)
-    spec = describe("Example", it("compares", (shouldBe)("foo bar", "foo baz")), it("raises", lambda: {}["key"]), it("asserts", lambda: assert_equal(1, 2)), it("is false", False))  #164 (line in Coconut source)
-    assert run(spec) == ["", "Example", "  compares [✘]", "  raises [✘]", "  asserts [✘]", "  is false [✘]", "", "Failures:", "", "  test_hspec.coco:N: ", "  1) Example compares", '       expected: "foo baz"', '        but got: "foo bar"', "", '  To rerun use: --match "/Example/compares/" --seed 0', "", "  test_hspec.coco:N: ", "  2) Example raises", "       uncaught exception: KeyError", "       'key'", "", '  To rerun use: --match "/Example/raises/" --seed 0', "", "  test_hspec.coco:N: ", "  3) Example asserts", "       1 isn't 2", "", '  To rerun use: --match "/Example/asserts/" --seed 0', "", "  test_hspec.coco:N: ", "  4) Example is false", "", '  To rerun use: --match "/Example/is false/" --seed 0', "", "Randomized with seed 0", "", "Finished in 0.0000 seconds", "4 examples, 4 failures"]  #170 (line in Coconut source)
+    spec = describe("Example",  #164 (line in Coconut source)
+        it("compares", (shouldBe)("foo bar", "foo baz")),  #165 (line in Coconut source)
+        it("raises", lambda: {}["key"]),  #166 (line in Coconut source)
+        it("asserts", lambda: assert_equal(1, 2)),  #167 (line in Coconut source)
+        it("is false", False))  #168 (line in Coconut source)
+    assert run(spec) == [  #170 (line in Coconut source)
+        "",  #171 (line in Coconut source)
+        "Example",  #172 (line in Coconut source)
+        "  compares [✘]",  #173 (line in Coconut source)
+        "  raises [✘]",  #174 (line in Coconut source)
+        "  asserts [✘]",  #175 (line in Coconut source)
+        "  is false [✘]",  #176 (line in Coconut source)
+        "",  #177 (line in Coconut source)
+        "Failures:",  #178 (line in Coconut source)
+        "",  #179 (line in Coconut source)
+        "  test_hspec.coco:N: ",  #180 (line in Coconut source)
+        "  1) Example compares",  #181 (line in Coconut source)
+        '       expected: "foo baz"',  #182 (line in Coconut source)
+        '        but got: "foo bar"',  #183 (line in Coconut source)
+        "",  #184 (line in Coconut source)
+        '  To rerun use: --match "/Example/compares/" --seed 0',  #185 (line in Coconut source)
+        "",  #186 (line in Coconut source)
+        "  test_hspec.coco:N: ",  #187 (line in Coconut source)
+        "  2) Example raises",  #188 (line in Coconut source)
+        "       uncaught exception: KeyError",  #189 (line in Coconut source)
+        "       'key'",  #190 (line in Coconut source)
+        "",  #191 (line in Coconut source)
+        '  To rerun use: --match "/Example/raises/" --seed 0',  #192 (line in Coconut source)
+        "",  #193 (line in Coconut source)
+        "  test_hspec.coco:N: ",  #194 (line in Coconut source)
+        "  3) Example asserts",  #195 (line in Coconut source)
+        "       1 isn't 2",  #196 (line in Coconut source)
+        "",  #197 (line in Coconut source)
+        '  To rerun use: --match "/Example/asserts/" --seed 0',  #198 (line in Coconut source)
+        "",  #199 (line in Coconut source)
+        "  test_hspec.coco:N: ",  #200 (line in Coconut source)
+        "  4) Example is false",  #201 (line in Coconut source)
+        "",  #202 (line in Coconut source)
+        '  To rerun use: --match "/Example/is false/" --seed 0',  #203 (line in Coconut source)
+        "",  #204 (line in Coconut source)
+        "Randomized with seed 0",  #205 (line in Coconut source)
+        "",  #206 (line in Coconut source)
+        "Finished in 0.0000 seconds",  #207 (line in Coconut source)
+        "4 examples, 4 failures"]  #208 (line in Coconut source)
 
 
 
@@ -259,7 +349,8 @@ def test_long_diffs(run):  #239 (line in Coconut source)
     out = run(spec)  #242 (line in Coconut source)
     start = out.index("       expected: @@ 7 lines omitted @@")  #243 (line in Coconut source)
     indent = " " * 17  #244 (line in Coconut source)
-    assert out[start + 1:start + 9] == [indent + x for x in ["7", "8", "9", "10", "11", "12", "13", "@@ 6 lines omitted @@"]]  #245 (line in Coconut source)
+    assert out[start + 1:start + 9] == [  #245 (line in Coconut source)
+        indent + x for x in ["7", "8", "9", "10", "11", "12", "13", "@@ 6 lines omitted @@"]]  #246 (line in Coconut source)
 
 
 
@@ -278,7 +369,8 @@ def test_other_formatters(run):  #259 (line in Coconut source)
     spec = mconcat([it("a", True), it("b", False), it("c", pending)])  #260 (line in Coconut source)
     assert run(spec, plain._replace(configFormatter=Just(progress)))[0] == ".F."  #261 (line in Coconut source)
     assert run(spec, plain._replace(configFormatter=Just(silent))) == []  #262 (line in Coconut source)
-    counts = silent._replace(formatterDone=(bind)(getFailCount, (lambda n: (bind)(getTotalCount, (lambda m: writeLine("{_coconut_format_0} of {_coconut_format_1}".format(_coconut_format_0=(n), _coconut_format_1=(m))))))))  #263 (line in Coconut source)
+    counts = silent._replace(formatterDone=(bind)(getFailCount,  #263 (line in Coconut source)
+        (lambda n: (bind)(getTotalCount, (lambda m: writeLine("{_coconut_format_0} of {_coconut_format_1}".format(_coconut_format_0=(n), _coconut_format_1=(m))))))))  #264 (line in Coconut source)
     assert run(spec, plain._replace(configFormatter=Just(counts))) == ["1 of 3",]  #266 (line in Coconut source)
 
 
@@ -301,20 +393,26 @@ def summary(spec, config=plain):  #279 (line in Coconut source)
 
 
 def test_kinds_of_examples():  #282 (line in Coconut source)
-    def _coconut_lambda_0(x: int):  #283 (line in Coconut source)
-        return x == x  #283 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"int": lambda: int})  #283 (line in Coconut source)
+    def _coconut_lambda_0(x: int):  #285 (line in Coconut source)
+        return x == x  #285 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #283 (line in Coconut source)
+        {"int": lambda: int})  #285 (line in Coconut source)
 
 
 
-    good = [True, (shouldBe)(1, 1), lambda: None, lambda: True, lambda: (shouldBe)(1, 1), [(shouldBe)(1, 1), (shouldBe)(2, 2)], [], qc_property(_coconut_lambda_0), IO(lambda: 3)]  #283 (line in Coconut source)
-    def _coconut_lambda_1(x: int):  #287 (line in Coconut source)
-        return x < 5  #287 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"int": lambda: int})  #287 (line in Coconut source)
+    good = [  #283 (line in Coconut source)
+        True, (shouldBe)(1, 1), lambda: None, lambda: True, lambda: (shouldBe)(1, 1), [(shouldBe)(1, 1), (shouldBe)(2, 2)], [],  #284 (line in Coconut source)
+        qc_property(_coconut_lambda_0), IO(lambda: 3)]  #285 (line in Coconut source)
+    def _coconut_lambda_1(x: int):  #289 (line in Coconut source)
+        return x < 5  #289 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None,  #287 (line in Coconut source)
+        {"int": lambda: int})  #289 (line in Coconut source)
 
 
 
-    bad = [False, (shouldBe)(1, 2), lambda: False, lambda: (shouldBe)(1, 2), [(shouldBe)(1, 1), (shouldBe)(2, 1)], qc_property(_coconut_lambda_1), lambda: 1 // 0]  #287 (line in Coconut source)
+    bad = [  #287 (line in Coconut source)
+        False, (shouldBe)(1, 2), lambda: False, lambda: (shouldBe)(1, 2), [(shouldBe)(1, 1), (shouldBe)(2, 1)],  #288 (line in Coconut source)
+        qc_property(_coconut_lambda_1), lambda: 1 // 0]  #289 (line in Coconut source)
     assert summary(mconcat([it("x", e) for e in good])) == Summary(len(good), 0)  #291 (line in Coconut source)
     assert summary(mconcat([it("x", e) for e in bad])) == Summary(len(bad), len(bad))  #292 (line in Coconut source)
 
@@ -402,7 +500,10 @@ def log():  #339 (line in Coconut source)
 
 def test_before_and_after(log):  #345 (line in Coconut source)
     seen, say = log  #346 (line in Coconut source)
-    spec = before((seqM)(say("before"), IO(lambda: 3)), after(lambda x: say("after {_coconut_format_0}".format(_coconut_format_0=(x))), it("a", lambda x: say("a {_coconut_format_0}".format(_coconut_format_0=(x)))), it("b", lambda x: (seqM)(say("b"), ((shouldBe)(x, 4)))), it("c", say("c"))))  #347 (line in Coconut source)
+    spec = before((seqM)(say("before"), IO(lambda: 3)), after(lambda x: say("after {_coconut_format_0}".format(_coconut_format_0=(x))),  #347 (line in Coconut source)
+        it("a", lambda x: say("a {_coconut_format_0}".format(_coconut_format_0=(x)))),  #348 (line in Coconut source)
+        it("b", lambda x: (seqM)(say("b"), ((shouldBe)(x, 4)))),  #349 (line in Coconut source)
+        it("c", say("c"))))  #350 (line in Coconut source)
     assert summary(spec) == Summary(3, 1)  #352 (line in Coconut source)
     assert seen() == ["before", "a 3", "after 3", "before", "b", "after 3", "before", "c", "after 3"]  #353 (line in Coconut source)
 
@@ -410,17 +511,25 @@ def test_before_and_after(log):  #345 (line in Coconut source)
 
 def test_around(log):  #356 (line in Coconut source)
     seen, say = log  #357 (line in Coconut source)
-    spec = around_(lambda act: (seqM)((seqM)(say("in"), act), say("out")), before_(say("before"), after_(say("after"), it("a", say("a")))))  #358 (line in Coconut source)
+    spec = around_(lambda act: (seqM)((seqM)(say("in"), act), say("out")),  #358 (line in Coconut source)
+        before_(say("before"), after_(say("after"), it("a", say("a")))))  #359 (line in Coconut source)
     assert summary(spec) == Summary(1, 0)  #361 (line in Coconut source)
     assert seen() == ["in", "before", "a", "after", "out"]  #362 (line in Coconut source)
-    subjects = mconcat([around(lambda act: act(1), it("a", lambda x: x == 1), beforeWith(lambda x: return_(x + 1), it("b", lambda x: x == 2))), before(IO(lambda: 5), mapSubject(str, it("c", lambda x: x == "5")), ignoreSubject(it("d", lambda x: x == ()))), aroundWith(lambda act: lambda _: act("x"), it("e", lambda x: x == "x"))])  #363 (line in Coconut source)
+    subjects = mconcat([  #363 (line in Coconut source)
+        around(lambda act: act(1), it("a", lambda x: x == 1), beforeWith(lambda x: return_(x + 1), it("b", lambda x: x == 2))),  #364 (line in Coconut source)
+        before(IO(lambda: 5), mapSubject(str, it("c", lambda x: x == "5")), ignoreSubject(it("d", lambda x: x == ()))),  #365 (line in Coconut source)
+        aroundWith(lambda act: lambda _: act("x"), it("e", lambda x: x == "x"))])  #366 (line in Coconut source)
     assert summary(subjects) == Summary(5, 0)  #368 (line in Coconut source)
 
 
 
 def test_all_hooks(log):  #371 (line in Coconut source)
     seen, say = log  #372 (line in Coconut source)
-    spec = describe("x", beforeAll((seqM)(say("start"), IO(lambda: 7)), afterAll(lambda x: say("end {_coconut_format_0}".format(_coconut_format_0=(x))), it("a", lambda x: say("a {_coconut_format_0}".format(_coconut_format_0=(x)))), describe("y", it("b", lambda x: say("b {_coconut_format_0}".format(_coconut_format_0=(x))))))), it("c", say("c")))  #373 (line in Coconut source)
+    spec = describe("x",  #373 (line in Coconut source)
+        beforeAll((seqM)(say("start"), IO(lambda: 7)), afterAll(lambda x: say("end {_coconut_format_0}".format(_coconut_format_0=(x))),  #374 (line in Coconut source)
+            it("a", lambda x: say("a {_coconut_format_0}".format(_coconut_format_0=(x)))),  #375 (line in Coconut source)
+            describe("y", it("b", lambda x: say("b {_coconut_format_0}".format(_coconut_format_0=(x))))))),  #376 (line in Coconut source)
+        it("c", say("c")))  #378 (line in Coconut source)
     assert summary(spec) == Summary(3, 0)  #380 (line in Coconut source)
     assert seen() == ["start", "a 7", "b 7", "end 7", "c"]  #381 (line in Coconut source)
 
@@ -428,7 +537,9 @@ def test_all_hooks(log):  #371 (line in Coconut source)
 
 def test_around_all(log):  #384 (line in Coconut source)
     seen, say = log  #385 (line in Coconut source)
-    spec = mconcat([aroundAll(lambda act: (seqM)((seqM)(say("in"), act(1)), say("out")), it("a", lambda x: say("a {_coconut_format_0}".format(_coconut_format_0=(x)))), it("b", say("b"))), aroundAll_(lambda act: (seqM)((seqM)(say("in_"), act), say("out_")), it("c", say("c")))])  #386 (line in Coconut source)
+    spec = mconcat([  #386 (line in Coconut source)
+        aroundAll(lambda act: (seqM)((seqM)(say("in"), act(1)), say("out")), it("a", lambda x: say("a {_coconut_format_0}".format(_coconut_format_0=(x)))), it("b", say("b"))),  #387 (line in Coconut source)
+        aroundAll_(lambda act: (seqM)((seqM)(say("in_"), act), say("out_")), it("c", say("c")))])  #388 (line in Coconut source)
     assert summary(spec) == Summary(3, 0)  #390 (line in Coconut source)
     assert seen() == ["in", "a 1", "b", "out", "in_", "c", "out_"]  #391 (line in Coconut source)
 
@@ -557,7 +668,8 @@ def test_command_line(command_line, tmp_path, monkeypatch):  #477 (line in Cocon
 def test_bad_command_lines(command_line):  #499 (line in Coconut source)
     def outcome(*args):  #500 (line in Coconut source)
         _, err, _, message = command_line(two, *args)  #501 (line in Coconut source)
-        return (type(err), err.code if (isinstance)(err, SystemExit) else None, message.partition(": ")[2].partition("\n")[0])  #502 (line in Coconut source)
+        return (  #502 (line in Coconut source)
+            type(err), err.code if (isinstance)(err, SystemExit) else None, message.partition(": ")[2].partition("\n")[0])  #503 (line in Coconut source)
 
 
     assert outcome("--jobs=x")[1:] == (1, "invalid argument `x' for `--jobs'")  #506 (line in Coconut source)
@@ -596,12 +708,21 @@ def test_rerun(command_line):  #522 (line in Coconut source)
 def test_megaparsec():  #536 (line in Coconut source)
     number = L.decimal  #537 (line in Coconut source)
     parse = lambda s: M.parse(number, "", s)  #538 (line in Coconut source)
-    passing = [(HM.shouldParse)(parse("12"), 12), (HM.parseSatisfies)(parse("12"), (_coconut_complex_partial(_coconut.operator.gt, {1: 10}, 2, ()))), (HM.shouldFailOn)(parse, "x"), (HM.shouldSucceedOn)(parse, "1"), (HM.shouldFailWith)(parse("x"), HM.err(0, (_coconut_op_U3c_U3e)(HM.utok("x"), HM.elabel("integer")))), (HM.succeedsLeaving)(M.runParser_(number, HM.initialState("12ab")), "ab"), (HM.failsLeaving)(M.runParser_(C.string("abc"), HM.initialState("xyz")), "xyz")]  #539 (line in Coconut source)
+    passing = [  #539 (line in Coconut source)
+        (HM.shouldParse)(parse("12"), 12),  #540 (line in Coconut source)
+        (HM.parseSatisfies)(parse("12"), (_coconut_complex_partial(_coconut.operator.gt, {1: 10}, 2, ()))),  #541 (line in Coconut source)
+        (HM.shouldFailOn)(parse, "x"),  #542 (line in Coconut source)
+        (HM.shouldSucceedOn)(parse, "1"),  #543 (line in Coconut source)
+        (HM.shouldFailWith)(parse("x"), HM.err(0, (_coconut_op_U3c_U3e)(HM.utok("x"), HM.elabel("integer")))),  #544 (line in Coconut source)
+        (HM.succeedsLeaving)(M.runParser_(number, HM.initialState("12ab")), "ab"),  #545 (line in Coconut source)
+        (HM.failsLeaving)(M.runParser_(C.string("abc"), HM.initialState("xyz")), "xyz")]  #546 (line in Coconut source)
     assert [unIO(x) for x in passing] == [(),] * len(passing)  #548 (line in Coconut source)
     assert failure((HM.shouldParse)(parse("x"), 1)).startswith("expected: 1\nbut parsing failed with error:\n  1:1:\n")  #549 (line in Coconut source)
     assert failure((HM.shouldParse)(parse("1"), 2)) == "expected: 2\n but got: 1"  #550 (line in Coconut source)
     assert failure((HM.parseSatisfies)(parse("1"), (_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())))) == "the value did not satisfy the predicate: 1"  #551 (line in Coconut source)
     assert failure((HM.shouldFailOn)(parse, "1")) == "the parser is expected to fail, but it parsed: 1"  #552 (line in Coconut source)
-    assert failure((HM.shouldSucceedOn)(parse, "x")).startswith("the parser is expected to succeed, but it failed with:\n")  #553 (line in Coconut source)
+    assert failure((HM.shouldSucceedOn)(parse, "x")).startswith(  #553 (line in Coconut source)
+        "the parser is expected to succeed, but it failed with:\n")  #554 (line in Coconut source)
     assert "but it failed with:\n" in failure((HM.shouldFailWith)(parse("x"), HM.err(0, HM.utok("y"))))  #556 (line in Coconut source)
-    assert failure((HM.succeedsLeaving)(M.runParser_(number, HM.initialState("12ab")), "b")) == ('the parser is expected to leave unconsumed input: "b"\nbut it left this: "ab"')  #557 (line in Coconut source)
+    assert failure((HM.succeedsLeaving)(M.runParser_(number, HM.initialState("12ab")), "b")) == (  #557 (line in Coconut source)
+        'the parser is expected to leave unconsumed input: "b"\nbut it left this: "ab"')  #558 (line in Coconut source)

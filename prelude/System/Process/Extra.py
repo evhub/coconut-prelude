@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf4210d25
+# __coconut_hash__ = 0xe110c84
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/Process/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ everything in System.Process.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -104,9 +104,9 @@ import prelude.System.Process as _Process  #14 (line in Coconut source)
 
 @_coconut_tco  #17 (line in Coconut source)
 def _check(command: str, code: ExitCode, result: T.Any) -> IO[T.Any]:  #17 (line in Coconut source)
-    if (isinstance)(code, ExitSuccess):  #18 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(result)  #18 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: error("Failed when running system command: {_coconut_format_0}\n{_coconut_format_1}".format(_coconut_format_0=(command), _coconut_format_1=(code))))  #18 (line in Coconut source)
+    if (isinstance)(code, ExitSuccess):  #19 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(result)  #19 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: error("Failed when running system command: {_coconut_format_0}\n{_coconut_format_1}".format(_coconut_format_0=(command), _coconut_format_1=(code))))  #20 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check)  #17 (line in Coconut source)
@@ -185,5 +185,8 @@ def systemOutput_(command: str) -> IO[str]:  #45 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(systemOutput_)  #45 (line in Coconut source)
 
 
-__all__ = ["system_", "systemOutput", "systemOutput_"]  #53 (line in Coconut source)
+__all__ = [  #53 (line in Coconut source)
+    "system_",  #54 (line in Coconut source)
+    "systemOutput",  #55 (line in Coconut source)
+    "systemOutput_"]  #56 (line in Coconut source)
 __all__.extend(_Process.__all__)  # NOQA (re-exported; pyright reads this form)  #58 (line in Coconut source)

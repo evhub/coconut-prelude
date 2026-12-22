@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x910dceb4
+# __coconut_hash__ = 0x74762c88
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/ST/Lazy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Control.Monad.ST.Lazy: the same as Control.Monad.ST, since Python is strict.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -110,4 +110,10 @@ def lazyToStrictST(st: ST[_coconut_typevar_A_1]) -> ST[_coconut_typevar_A_1]:  #
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lazyToStrictST)  #15 (line in Coconut source)
 
 
-__all__ = ["ST", "runST", "stToIO", "fixST", "strictToLazyST", "lazyToStrictST"]  #22 (line in Coconut source)
+__all__ = [  #22 (line in Coconut source)
+    "ST",  #23 (line in Coconut source)
+    "runST",  #24 (line in Coconut source)
+    "stToIO",  #25 (line in Coconut source)
+    "fixST",  #26 (line in Coconut source)
+    "strictToLazyST",  #27 (line in Coconut source)
+    "lazyToStrictST"]  #28 (line in Coconut source)

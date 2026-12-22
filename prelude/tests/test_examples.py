@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9cec7bc8
+# __coconut_hash__ = 0x2b938978
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_examples.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -99,15 +99,25 @@ from prelude.tests.helpers import raised  #11 (line in Coconut source)
 
 
 def test_language() -> None:  #14 (line in Coconut source)
-    programs = ["1 + 2 * 3", "(\\x y -> x - y) 5 3", "let twice = \\f x -> f (f x) in twice (\\x -> x * x) 3", "if 1 == 2 then 3 else 4", "nope", "3 4", "let in = 3 in 4", "1 +"]  #15 (line in Coconut source)
-    assert [language.report(source) for source in programs] == ["= 7, in 5 steps", "= 2, in 9 steps", "= 81, in 19 steps", "= 4, in 5 steps", "no variable nope", "3 isn't a function", "input:1:7:\n  |\n1 | let in = 3 in 4\n  |       ^\nkeyword in cannot be a variable\n", "input:1:4:\n  |\n1 | 1 +\n  |    ^\nunexpected end of input\nexpecting '(', integer, or variable\n"]  #22 (line in Coconut source)
+    programs = [  #15 (line in Coconut source)
+        "1 + 2 * 3",  #16 (line in Coconut source)
+        "(\\x y -> x - y) 5 3",  #17 (line in Coconut source)
+        "let twice = \\f x -> f (f x) in twice (\\x -> x * x) 3",  #18 (line in Coconut source)
+        "if 1 == 2 then 3 else 4",  #19 (line in Coconut source)
+        "nope", "3 4", "let in = 3 in 4", "1 +"]  #20 (line in Coconut source)
+    assert [language.report(source) for source in programs] == [  #22 (line in Coconut source)
+        "= 7, in 5 steps", "= 2, in 9 steps", "= 81, in 19 steps", "= 4, in 5 steps",  #23 (line in Coconut source)
+        "no variable nope", "3 isn't a function",  #24 (line in Coconut source)
+        "input:1:7:\n  |\n1 | let in = 3 in 4\n  |       ^\nkeyword in cannot be a variable\n",  #25 (line in Coconut source)
+        "input:1:4:\n  |\n1 | 1 +\n  |    ^\nunexpected end of input\nexpecting '(', integer, or variable\n"]  #26 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_language)  #14 (line in Coconut source)
 
 
 def test_jobs() -> None:  #30 (line in Coconut source)
-    reports, log, finished = unIO(jobs.run_all([jobs.Job("a", 1), jobs.Job("b", 60000), jobs.Job("c", 1, fails=True), jobs.Job("d", 2)], limit=1000))  #31 (line in Coconut source)
+    reports, log, finished = unIO(jobs.run_all(  #31 (line in Coconut source)
+        [jobs.Job("a", 1), jobs.Job("b", 60000), jobs.Job("c", 1, fails=True), jobs.Job("d", 2)], limit=1000))  #32 (line in Coconut source)
     assert reports == ["a took 1 ms", "b ran out of time", "c failed: c went wrong", "d took 2 ms"]  #34 (line in Coconut source)
     assert sorted(log) == ["a: started", "b: started", "c: started", "d: started"]  #35 (line in Coconut source)
     assert finished == 2, _coconut_assert_msg('finished == 2', 'finished', finished)  #36 (line in Coconut source)

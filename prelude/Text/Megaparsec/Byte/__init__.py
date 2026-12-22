@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9641734a
+# __coconut_hash__ = 0xcc70354a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Byte/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ of bytes is an int, so digitChar gives 48 for b"0", and several are bytes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -234,4 +234,28 @@ asciiChar: Parsec[int] = label("ASCII character", satisfy((_coconut_complex_part
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #95 (line in Coconut source)
 
 
-__all__ = ["char", "char_", "string", "string_", "newline", "crlf", "eol", "tab", "space", "hspace", "space1", "hspace1", "controlChar", "spaceChar", "upperChar", "lowerChar", "letterChar", "alphaNumChar", "printChar", "digitChar", "binDigitChar", "octDigitChar", "hexDigitChar", "asciiChar"]  #98 (line in Coconut source)
+__all__ = [  #98 (line in Coconut source)
+    "char",  #99 (line in Coconut source)
+    "char_",  #100 (line in Coconut source)
+    "string",  #101 (line in Coconut source)
+    "string_",  #102 (line in Coconut source)
+    "newline",  #103 (line in Coconut source)
+    "crlf",  #104 (line in Coconut source)
+    "eol",  #105 (line in Coconut source)
+    "tab",  #106 (line in Coconut source)
+    "space",  #107 (line in Coconut source)
+    "hspace",  #108 (line in Coconut source)
+    "space1",  #109 (line in Coconut source)
+    "hspace1",  #110 (line in Coconut source)
+    "controlChar",  #111 (line in Coconut source)
+    "spaceChar",  #112 (line in Coconut source)
+    "upperChar",  #113 (line in Coconut source)
+    "lowerChar",  #114 (line in Coconut source)
+    "letterChar",  #115 (line in Coconut source)
+    "alphaNumChar",  #116 (line in Coconut source)
+    "printChar",  #117 (line in Coconut source)
+    "digitChar",  #118 (line in Coconut source)
+    "binDigitChar",  #119 (line in Coconut source)
+    "octDigitChar",  #120 (line in Coconut source)
+    "hexDigitChar",  #121 (line in Coconut source)
+    "asciiChar"]  #122 (line in Coconut source)

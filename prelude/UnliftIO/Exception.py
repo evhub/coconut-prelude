@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb3e9889f
+# __coconut_hash__ = 0x7d1c6477
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/UnliftIO/Exception.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Control.Exception.Safe, and some more.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -263,10 +263,75 @@ def fromExceptionUnwrap(exc_type: T.Type[_coconut_typevar_E_0], exc: BaseExcepti
     -- fromException, which also looks inside of a SyncExceptionWrapper or an
     --  AsyncExceptionWrapper
     """  #146 (line in Coconut source)
-    return _coconut_tail_call_of(_fromException)(exc_type, exc.exception if (isinstance)(exc, (SyncExceptionWrapper, AsyncExceptionWrapper)) else exc)  #147 (line in Coconut source)
+    return _coconut_tail_call_of(_fromException)(  #147 (line in Coconut source)
+        exc_type, exc.exception if (isinstance)(exc, (SyncExceptionWrapper, AsyncExceptionWrapper)) else exc)  #148 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromExceptionUnwrap)  #141 (line in Coconut source)
 
 
-__all__ = ["AsyncExceptionWrapper", "Handler", "MonadCatch", "MonadMask", "MonadThrow", "SomeAsyncException", "StringException", "SyncExceptionWrapper", "assert_", "bracket", "bracketOnError", "bracketOnError_", "bracket_", "catch", "catchAny", "catchAnyDeep", "catchSyncOrAsync", "catchDeep", "catchIO", "catchJust", "catches", "catchesDeep", "displayException", "finally_", "handle", "handleAny", "handleAnyDeep", "handleSyncOrAsync", "handleDeep", "handleIO", "handleJust", "impureThrow", "isAsyncException", "isSyncException", "mask", "mask_", "onException", "stringException", "throwIO", "throwString", "throwTo", "toAsyncException", "toSyncException", "tryAny", "tryAnyDeep", "trySyncOrAsync", "tryDeep", "tryIO", "tryJust", "try_", "uninterruptibleMask", "uninterruptibleMask_", "withException", "asyncExceptionFromException", "asyncExceptionToException", "evaluate", "evaluateDeep", "fromEither", "fromEitherM", "fromEitherIO", "mapExceptionM", "pureTry", "pureTryDeep", "fromExceptionUnwrap"]  #152 (line in Coconut source)
+__all__ = [  #152 (line in Coconut source)
+    "AsyncExceptionWrapper",  #153 (line in Coconut source)
+    "Handler",  #154 (line in Coconut source)
+    "MonadCatch",  #155 (line in Coconut source)
+    "MonadMask",  #156 (line in Coconut source)
+    "MonadThrow",  #157 (line in Coconut source)
+    "SomeAsyncException",  #158 (line in Coconut source)
+    "StringException",  #159 (line in Coconut source)
+    "SyncExceptionWrapper",  #160 (line in Coconut source)
+    "assert_",  #161 (line in Coconut source)
+    "bracket",  #162 (line in Coconut source)
+    "bracketOnError",  #163 (line in Coconut source)
+    "bracketOnError_",  #164 (line in Coconut source)
+    "bracket_",  #165 (line in Coconut source)
+    "catch",  #166 (line in Coconut source)
+    "catchAny",  #167 (line in Coconut source)
+    "catchAnyDeep",  #168 (line in Coconut source)
+    "catchSyncOrAsync",  #169 (line in Coconut source)
+    "catchDeep",  #170 (line in Coconut source)
+    "catchIO",  #171 (line in Coconut source)
+    "catchJust",  #172 (line in Coconut source)
+    "catches",  #173 (line in Coconut source)
+    "catchesDeep",  #174 (line in Coconut source)
+    "displayException",  #175 (line in Coconut source)
+    "finally_",  #176 (line in Coconut source)
+    "handle",  #177 (line in Coconut source)
+    "handleAny",  #178 (line in Coconut source)
+    "handleAnyDeep",  #179 (line in Coconut source)
+    "handleSyncOrAsync",  #180 (line in Coconut source)
+    "handleDeep",  #181 (line in Coconut source)
+    "handleIO",  #182 (line in Coconut source)
+    "handleJust",  #183 (line in Coconut source)
+    "impureThrow",  #184 (line in Coconut source)
+    "isAsyncException",  #185 (line in Coconut source)
+    "isSyncException",  #186 (line in Coconut source)
+    "mask",  #187 (line in Coconut source)
+    "mask_",  #188 (line in Coconut source)
+    "onException",  #189 (line in Coconut source)
+    "stringException",  #190 (line in Coconut source)
+    "throwIO",  #191 (line in Coconut source)
+    "throwString",  #192 (line in Coconut source)
+    "throwTo",  #193 (line in Coconut source)
+    "toAsyncException",  #194 (line in Coconut source)
+    "toSyncException",  #195 (line in Coconut source)
+    "tryAny",  #196 (line in Coconut source)
+    "tryAnyDeep",  #197 (line in Coconut source)
+    "trySyncOrAsync",  #198 (line in Coconut source)
+    "tryDeep",  #199 (line in Coconut source)
+    "tryIO",  #200 (line in Coconut source)
+    "tryJust",  #201 (line in Coconut source)
+    "try_",  #202 (line in Coconut source)
+    "uninterruptibleMask",  #203 (line in Coconut source)
+    "uninterruptibleMask_",  #204 (line in Coconut source)
+    "withException",  #205 (line in Coconut source)
+    "asyncExceptionFromException",  #206 (line in Coconut source)
+    "asyncExceptionToException",  #207 (line in Coconut source)
+    "evaluate",  #208 (line in Coconut source)
+    "evaluateDeep",  #209 (line in Coconut source)
+    "fromEither",  #210 (line in Coconut source)
+    "fromEitherM",  #211 (line in Coconut source)
+    "fromEitherIO",  #212 (line in Coconut source)
+    "mapExceptionM",  #213 (line in Coconut source)
+    "pureTry",  #214 (line in Coconut source)
+    "pureTryDeep",  #215 (line in Coconut source)
+    "fromExceptionUnwrap"]  #216 (line in Coconut source)

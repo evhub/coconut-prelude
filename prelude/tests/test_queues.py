@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1a1231d6
+# __coconut_hash__ = 0x66939888
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_queues.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -106,10 +106,13 @@ def test_heap() -> None:  #14 (line in Coconut source)
     heap = H.fromList([5, 3, 8])  #15 (line in Coconut source)
     assert (H.minimum(heap), list(heap), len(heap), H.size(H.empty), H.null(heap)) == (3, [3, 5, 8], 3, 0, False)  #16 (line in Coconut source)
     assert H.uncons(H.insert(1, heap)) == Just((1, heap))  #17 (line in Coconut source)
-    assert (H.uncons(H.empty), H.deleteMin(H.empty), H.adjustMin(_coconut_partial((_coconut.operator.add), 10), heap)) == (nothing, H.empty, H.fromList([5, 8, 13]))  #18 (line in Coconut source)
-    assert (H.union(heap, heap), (_coconut_op_U3c_U3e)(heap, heap), (sorted)(H.toUnsortedList(heap))) == (H.fromList([3, 3, 5, 5, 8, 8]), H.fromList([3, 3, 5, 5, 8, 8]), [3, 5, 8])  #21 (line in Coconut source)
+    assert (H.uncons(H.empty), H.deleteMin(H.empty), H.adjustMin(_coconut_partial((_coconut.operator.add), 10), heap)) == (  #18 (line in Coconut source)
+        nothing, H.empty, H.fromList([5, 8, 13]))  #19 (line in Coconut source)
+    assert (H.union(heap, heap), (_coconut_op_U3c_U3e)(heap, heap), (sorted)(H.toUnsortedList(heap))) == (  #21 (line in Coconut source)
+        H.fromList([3, 3, 5, 5, 8, 8]), H.fromList([3, 3, 5, 5, 8, 8]), [3, 5, 8])  #22 (line in Coconut source)
     assert raised(lambda: H.minimum(H.empty)) is not None  #24 (line in Coconut source)
-    assert (repr(heap), show(Just(heap)), hash(heap) == hash(H.fromList([8, 5, 3])), heap == H.empty) == ("fromList([3, 5, 8])", "Just (fromList [3,5,8])", True, False)  #25 (line in Coconut source)
+    assert (repr(heap), show(Just(heap)), hash(heap) == hash(H.fromList([8, 5, 3])), heap == H.empty) == (  #25 (line in Coconut source)
+        "fromList([3, 5, 8])", "Just (fromList [3,5,8])", True, False)  #26 (line in Coconut source)
     names = [entry.payload for entry in H.fromList([Entry(2, "World"), Entry(1, "Hello"), Entry(3, "!")])]  #28 (line in Coconut source)
     assert (names, fmap(len, Entry(1, "ab"))) == (["Hello", "World", "!"], Entry(1, 2))  #29 (line in Coconut source)
 
@@ -119,16 +122,21 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_heap)  #14 (line in Coconu
 
 def test_heap_transformations() -> None:  #32 (line in Coconut source)
     heap = H.fromList([3, 5, 7, 12, 13, 16])  #33 (line in Coconut source)
-    assert (H.map((_coconut_minus), heap), H.mapMonotonic((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), H.fromList([1, 2]))) == (H.fromList([-3, -5, -7, -12, -13, -16]), H.fromList([2, 4]))  #34 (line in Coconut source)
+    assert (H.map((_coconut_minus), heap), H.mapMonotonic((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), H.fromList([1, 2]))) == (  #34 (line in Coconut source)
+        H.fromList([-3, -5, -7, -12, -13, -16]), H.fromList([2, 4]))  #35 (line in Coconut source)
     assert list(H.map((_coconut_minus), heap)) == [-16, -13, -12, -7, -5, -3]  #37 (line in Coconut source)
     assert H.break_(lambda x: x % 4 == 0, heap) == (H.fromList([3, 5, 7]), H.fromList([12, 13, 16]))  #38 (line in Coconut source)
-    assert (H.takeWhile((_coconut_complex_partial(_coconut.operator.lt, {1: 6}, 2, ())), heap), H.dropWhile((_coconut_complex_partial(_coconut.operator.lt, {1: 6}, 2, ())), heap), H.take(2, heap), H.drop(5, heap)) == (H.fromList([3, 5]), H.fromList([7, 12, 13, 16]), H.fromList([3, 5]), H.fromList([16,]))  #39 (line in Coconut source)
+    assert (H.takeWhile((_coconut_complex_partial(_coconut.operator.lt, {1: 6}, 2, ())), heap), H.dropWhile((_coconut_complex_partial(_coconut.operator.lt, {1: 6}, 2, ())), heap), H.take(2, heap), H.drop(5, heap)) == (  #39 (line in Coconut source)
+        H.fromList([3, 5]), H.fromList([7, 12, 13, 16]), H.fromList([3, 5]), H.fromList([16,]))  #40 (line in Coconut source)
     assert H.split("h", H.fromList("hello")) == (H.fromList("e"), H.fromList("h"), H.fromList("llo"))  #42 (line in Coconut source)
-    assert (H.filter((_coconut_complex_partial(_coconut.operator.gt, {1: 5}, 2, ())), heap), H.partition((_coconut_complex_partial(_coconut.operator.gt, {1: 5}, 2, ())), H.fromList([1, 6]))) == (H.fromList([7, 12, 13, 16]), (H.fromList([6,]), H.fromList([1,])))  #43 (line in Coconut source)
+    assert (H.filter((_coconut_complex_partial(_coconut.operator.gt, {1: 5}, 2, ())), heap), H.partition((_coconut_complex_partial(_coconut.operator.gt, {1: 5}, 2, ())), H.fromList([1, 6]))) == (  #43 (line in Coconut source)
+        H.fromList([7, 12, 13, 16]), (H.fromList([6,]), H.fromList([1,])))  #44 (line in Coconut source)
     assert [list(same) for same in H.group(H.fromList("hello"))] == [["e",], ["h",], ["l", "l"], ["o",]]  #46 (line in Coconut source)
     assert (H.nub(H.fromList("hello")), H.replicate("a", 3)) == (H.fromList("helo"), H.fromList("aaa"))  #47 (line in Coconut source)
-    assert (H.intersect(H.fromList([1, 2, 2, 3]), H.fromList([2, 3, 4])), H.sort([2, 1])) == (H.fromList([2, 3]), [1, 2])  #48 (line in Coconut source)
-    assert (H.traverse(lambda x: Just(-x), heap), H.concatMap(lambda x: H.replicate(x, x), H.fromList([1, 2]))) == (Just(H.map((_coconut_minus), heap)), H.fromList([1, 2, 2]))  #51 (line in Coconut source)
+    assert (H.intersect(H.fromList([1, 2, 2, 3]), H.fromList([2, 3, 4])), H.sort([2, 1])) == (  #48 (line in Coconut source)
+        H.fromList([2, 3]), [1, 2])  #49 (line in Coconut source)
+    assert (H.traverse(lambda x: Just(-x), heap), H.concatMap(lambda x: H.replicate(x, x), H.fromList([1, 2]))) == (  #51 (line in Coconut source)
+        Just(H.map((_coconut_minus), heap)), H.fromList([1, 2, 2]))  #52 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_heap_transformations)  #32 (line in Coconut source)
@@ -147,20 +155,26 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_big_heap)  #56 (line in Co
 
 def test_psq() -> None:  #64 (line in Coconut source)
     queue = Q.fromList([("ada", 3, "x"), ("alan", 1, "y"), ("kurt", 2, "z")])  #65 (line in Coconut source)
-    assert (Q.findMin(queue), Q.lookup("ada", queue), Q.lookup("z", queue)) == (Just(("alan", 1, "y")), Just((3, "x")), nothing)  #66 (line in Coconut source)
-    assert (Q.findMin(Q.insert("ada", 0, "w", queue)), Q.size(Q.insert("ada", 0, "w", queue))) == (Just(("ada", 0, "w")), 3)  #69 (line in Coconut source)
-    assert (Q.member("ada", queue), Q.null(queue), Q.findMin(Q.empty), Q.keys(queue)) == (True, False, nothing, ["ada", "alan", "kurt"])  #72 (line in Coconut source)
+    assert (Q.findMin(queue), Q.lookup("ada", queue), Q.lookup("z", queue)) == (  #66 (line in Coconut source)
+        Just(("alan", 1, "y")), Just((3, "x")), nothing)  #67 (line in Coconut source)
+    assert (Q.findMin(Q.insert("ada", 0, "w", queue)), Q.size(Q.insert("ada", 0, "w", queue))) == (  #69 (line in Coconut source)
+        Just(("ada", 0, "w")), 3)  #70 (line in Coconut source)
+    assert (Q.member("ada", queue), Q.null(queue), Q.findMin(Q.empty), Q.keys(queue)) == (  #72 (line in Coconut source)
+        True, False, nothing, ["ada", "alan", "kurt"])  #73 (line in Coconut source)
     assert Q.minView(queue) == Just(("alan", 1, "y", Q.delete("alan", queue)))  #75 (line in Coconut source)
     assert Q.atMostView(2, queue) == ([("alan", 1, "y"), ("kurt", 2, "z")], Q.singleton("ada", 3, "x"))  #76 (line in Coconut source)
     assert Q.atMostView(0, queue) == ([], queue)  #77 (line in Coconut source)
-    assert (Q.insertView("ada", 5, "w", queue)[0], Q.deleteView("no", queue), Q.deleteView("ada", queue)) == (Just((3, "x")), nothing, Just((3, "x", Q.delete("ada", queue))))  #78 (line in Coconut source)
+    assert (Q.insertView("ada", 5, "w", queue)[0], Q.deleteView("no", queue), Q.deleteView("ada", queue)) == (  #78 (line in Coconut source)
+        Just((3, "x")), nothing, Just((3, "x", Q.delete("ada", queue))))  #79 (line in Coconut source)
     assert Q.alter(lambda m: (m, nothing), "ada", queue) == (Just((3, "x")), Q.delete("ada", queue))  #81 (line in Coconut source)
     assert (Q.lookup)("bob", Q.alter(lambda m: (1, Just((9, "new"))), "bob", queue)[1]) == Just((9, "new"))  #82 (line in Coconut source)
     assert (Q.keys)(Q.alterMin(lambda m: (0, Just(("zed", 7, "q"))), queue)[1]) == ["ada", "kurt", "zed"]  #83 (line in Coconut source)
-    assert ((toList)(Q.map(lambda k, p, v: k[0] + v, queue)), (toList)(fmap(str.upper, queue))) == (["ax", "ay", "kz"], ["X", "Y", "Z"])  #84 (line in Coconut source)
+    assert ((toList)(Q.map(lambda k, p, v: k[0] + v, queue)), (toList)(fmap(str.upper, queue))) == (  #84 (line in Coconut source)
+        ["ax", "ay", "kz"], ["X", "Y", "Z"])  #85 (line in Coconut source)
     assert traverse(lambda v: Just(v * 2), queue) == Just(fmap((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), queue))  #87 (line in Coconut source)
     assert (Q.findMin)(Q.unsafeMapMonotonic(lambda _, p, v: (-p, v), queue)) == Just(("ada", -3, "x"))  #88 (line in Coconut source)
-    assert (Q.fold_(lambda _, p, _v, acc: p + acc, 0, queue), show(Q.singleton(1, 2, 3)), HashPSQ is Q.OrdPSQ) == (6, "fromList [(1,2,3)]", True)  #89 (line in Coconut source)
+    assert (Q.fold_(lambda _, p, _v, acc: p + acc, 0, queue), show(Q.singleton(1, 2, 3)), HashPSQ is Q.OrdPSQ) == (  #89 (line in Coconut source)
+        6, "fromList [(1,2,3)]", True)  #90 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_psq)  #64 (line in Coconut source)
@@ -181,6 +195,9 @@ def test_psq_against_a_dict() -> None:  #94 (line in Coconut source)
 
     states = (list)(scan(step, range(3000), ({}, Q.empty)))  #104 (line in Coconut source)
     assert all((Q.valid(queue) for _, queue in states[::50]))  #105 (line in Coconut source)
-    assert all(([(k, p) for k, p, _ in queue] == sorted(model.items()) and fmap((_coconut.operator.itemgetter((_coconut.slice(None, 2)))), Q.findMin(queue)) == (Just(min(model.items(), key=lambda item: item[::-1])) if model else nothing) for model, queue in states[::20]))  #106 (line in Coconut source)
+    assert all(  #106 (line in Coconut source)
+        ([(k, p) for k, p, _ in queue] == sorted(model.items())  #107 (line in Coconut source)
+        and fmap((_coconut.operator.itemgetter((_coconut.slice(None, 2)))), Q.findMin(queue)) == (Just(min(model.items(), key=lambda item: item[::-1])) if model else nothing)  #108 (line in Coconut source)
+        for model, queue in states[::20]))  #109 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_psq_against_a_dict)  #94 (line in Coconut source)

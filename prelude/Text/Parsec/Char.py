@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8a58edb5
+# __coconut_hash__ = 0xac48bee
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/Parsec/Char.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Text.Parsec.Char: parsers of characters.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -102,4 +102,24 @@ from prelude.Text.Parsec import noneOf  # NOQA (re-exported)  #5 (line in Coconu
 from prelude.Text.Parsec import satisfy  # NOQA (re-exported)  #5 (line in Coconut source)
 
 
-__all__ = ["spaces", "space", "newline", "crlf", "endOfLine", "tab", "upper", "lower", "alphaNum", "letter", "digit", "hexDigit", "octDigit", "char", "string", "string_", "anyChar", "oneOf", "noneOf", "satisfy"]  #29 (line in Coconut source)
+__all__ = [  #29 (line in Coconut source)
+    "spaces",  #30 (line in Coconut source)
+    "space",  #31 (line in Coconut source)
+    "newline",  #32 (line in Coconut source)
+    "crlf",  #33 (line in Coconut source)
+    "endOfLine",  #34 (line in Coconut source)
+    "tab",  #35 (line in Coconut source)
+    "upper",  #36 (line in Coconut source)
+    "lower",  #37 (line in Coconut source)
+    "alphaNum",  #38 (line in Coconut source)
+    "letter",  #39 (line in Coconut source)
+    "digit",  #40 (line in Coconut source)
+    "hexDigit",  #41 (line in Coconut source)
+    "octDigit",  #42 (line in Coconut source)
+    "char",  #43 (line in Coconut source)
+    "string",  #44 (line in Coconut source)
+    "string_",  #45 (line in Coconut source)
+    "anyChar",  #46 (line in Coconut source)
+    "oneOf",  #47 (line in Coconut source)
+    "noneOf",  #48 (line in Coconut source)
+    "satisfy"]  #49 (line in Coconut source)

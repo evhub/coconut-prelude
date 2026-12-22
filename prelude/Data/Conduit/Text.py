@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4e13d69c
+# __coconut_hash__ = 0xd3d1fd0
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Conduit/Text.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ each as a stream of its own.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -383,7 +383,8 @@ def _decoded(codec: Codec, bs: bytes, consumed: int, at_end: bool) -> _Conduit: 
     if not result:  #153 (line in Coconut source)
         n = result.error.start  #154 (line in Coconut source)
         invalid = NewDecodeException(codec.name, consumed + n, bs[n:n + 4])  #155 (line in Coconut source)
-        return _coconut_tail_call_of(_then)(_yield_chunk(codec.decoder(bs[:n], True)[0]), lambda: _then(leftover(bs[n:]), lambda: _throw(invalid)))  #156 (line in Coconut source)
+        return _coconut_tail_call_of(_then)(  #156 (line in Coconut source)
+            _yield_chunk(codec.decoder(bs[:n], True)[0]), lambda: _then(leftover(bs[n:]), lambda: _throw(invalid)))  #157 (line in Coconut source)
     text, size = result.result  #159 (line in Coconut source)
     return _coconut_tail_call_of(_then)(_yield_chunk(text), lambda: _done if at_end else _decoding(codec, bs[size:], consumed + size))  #160 (line in Coconut source)
 
@@ -394,7 +395,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoded)  #151 (line in Coconu
 @_coconut_tco  #163 (line in Coconut source)
 def _detected(start: bytes) -> _Conduit:  #163 (line in Coconut source)
     """Decodes what starts with these bytes, which have been read."""  #164 (line in Coconut source)
-    size, codec = ((4, utf32_be) if start == b"\0\0\xfe\xff" else (4, utf32_le) if start == b"\xff\xfe\0\0" else (2, utf16_be) if start.startswith(b"\xfe\xff") else (2, utf16_le) if start.startswith(b"\xff\xfe") else (3, utf8) if start.startswith(b"\xef\xbb\xbf") else (0, utf8))  #165 (line in Coconut source)
+    size, codec = (  #165 (line in Coconut source)
+        (4, utf32_be) if start == b"\0\0\xfe\xff"  #166 (line in Coconut source)
+        else (4, utf32_le) if start == b"\xff\xfe\0\0"  #167 (line in Coconut source)
+        else (2, utf16_be) if start.startswith(b"\xfe\xff")  #168 (line in Coconut source)
+        else (2, utf16_le) if start.startswith(b"\xff\xfe")  #169 (line in Coconut source)
+        else (3, utf8) if start.startswith(b"\xef\xbb\xbf")  #170 (line in Coconut source)
+        else (0, utf8))  #171 (line in Coconut source)
     return _coconut_tail_call_of(_then)(_leave(start[size:]), lambda: decode(codec))  #173 (line in Coconut source)
 
 
@@ -508,7 +515,8 @@ def foldLines(func: _coconut.typing.Callable[[_coconut_typevar_A_0], Sink[str, _
     foldLines :: Monad m => (a -> ConduitM Text o m a) -> a -> ConduitT Text o m a
     -- runs func(state) on each line, which gives the next state
     """  #216 (line in Coconut source)
-    return _coconut_tail_call_of(_Under)(_C.peek, _Then(lambda x: (_Under(_on_line(func(state)), _Then(_coconut_partial(foldLines, func))) if (isinstance)(x, Just) else _Return(state))))  #217 (line in Coconut source)
+    return _coconut_tail_call_of(_Under)(_C.peek, _Then(lambda x: (  #217 (line in Coconut source)
+        _Under(_on_line(func(state)), _Then(_coconut_partial(foldLines, func))) if (isinstance)(x, Just) else _Return(state))))  #218 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldLines)  #212 (line in Coconut source)
@@ -528,4 +536,30 @@ def withLine(consumer: Sink[str, _coconut_typevar_A_1]) -> Sink[str, Maybe[_coco
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withLine)  #222 (line in Coconut source)
 
 
-__all__ = ["decodeUtf8", "decodeUtf8Lenient", "encodeUtf8", "take", "drop", "takeWhile", "dropWhile", "lines", "Codec", "TextException", "NewDecodeException", "EncodeException", "LengthExceeded", "utf8", "utf16_le", "utf16_be", "utf32_le", "utf32_be", "ascii", "iso8859_1", "encode", "decode", "detectUtf", "linesBounded", "foldLines", "withLine"]  #230 (line in Coconut source)
+__all__ = [  #230 (line in Coconut source)
+    "decodeUtf8",  #231 (line in Coconut source)
+    "decodeUtf8Lenient",  #232 (line in Coconut source)
+    "encodeUtf8",  #233 (line in Coconut source)
+    "take",  #234 (line in Coconut source)
+    "drop",  #235 (line in Coconut source)
+    "takeWhile",  #236 (line in Coconut source)
+    "dropWhile",  #237 (line in Coconut source)
+    "lines",  #238 (line in Coconut source)
+    "Codec",  #239 (line in Coconut source)
+    "TextException",  #240 (line in Coconut source)
+    "NewDecodeException",  #241 (line in Coconut source)
+    "EncodeException",  #242 (line in Coconut source)
+    "LengthExceeded",  #243 (line in Coconut source)
+    "utf8",  #244 (line in Coconut source)
+    "utf16_le",  #245 (line in Coconut source)
+    "utf16_be",  #246 (line in Coconut source)
+    "utf32_le",  #247 (line in Coconut source)
+    "utf32_be",  #248 (line in Coconut source)
+    "ascii",  #249 (line in Coconut source)
+    "iso8859_1",  #250 (line in Coconut source)
+    "encode",  #251 (line in Coconut source)
+    "decode",  #252 (line in Coconut source)
+    "detectUtf",  #253 (line in Coconut source)
+    "linesBounded",  #254 (line in Coconut source)
+    "foldLines",  #255 (line in Coconut source)
+    "withLine"]  #256 (line in Coconut source)

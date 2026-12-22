@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x95786305
+# __coconut_hash__ = 0x79010c30
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Monad/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ functions whose conditions are themselves actions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -322,7 +322,7 @@ def _fold_until(step: _coconut.typing.Callable[[T.Any, T.Any], T.Any], done: _co
             _coconut_match_set_name_acc = _coconut_sentinel  #66 (line in Coconut source)
             i = _coconut_sentinel  #66 (line in Coconut source)
             acc = _coconut_sentinel  #66 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #66 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #67 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #66 (line in Coconut source)
         if _coconut_match_args_len == 1:  #66 (line in Coconut source)
@@ -340,9 +340,9 @@ def _fold_until(step: _coconut.typing.Callable[[T.Any, T.Any], T.Any], done: _co
         if _coconut_match_check_1 is False:  #66 (line in Coconut source)
             raise _coconut_FunctionMatchError('def go((i, acc)) = (', _coconut_match_args)  #66 (line in Coconut source)
 
-        if i < len(_coconut_where_items_0):  #66 (line in Coconut source)
-            return _coconut_tail_call_of((fmap))(_coconut_lambda_partial(either, lambda new: Left((i + 1, new)), Right), step(acc, _coconut_where_items_0[i]))  #66 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(Right, done(acc))  #66 (line in Coconut source)
+        if i < len(_coconut_where_items_0):  #67 (line in Coconut source)
+            return _coconut_tail_call_of((fmap))(_coconut_lambda_partial(either, lambda new: Left((i + 1, new)), Right), step(acc, _coconut_where_items_0[i]))  #67 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(Right, done(acc))  #68 (line in Coconut source)
 
 
     if TYPE_CHECKING:  #66 (line in Coconut source)
@@ -650,7 +650,8 @@ def firstJustM(func: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typi
     firstJustM :: Monad m => (a -> m (Maybe b)) -> [a] -> m (Maybe b)
     -- stops at the first Just
     """  #267 (line in Coconut source)
-    return _coconut_tail_call_of(_fold_until)(lambda _, x: (fmap)(lambda m: Right(m) if (isinstance)(m, Just) else Left(()), func(x)), lambda _: pure(nothing), (), xs)  #268 (line in Coconut source)
+    return _coconut_tail_call_of(_fold_until)(  #268 (line in Coconut source)
+        lambda _, x: (fmap)(lambda m: Right(m) if (isinstance)(m, Just) else Left(()), func(x)), lambda _: pure(nothing), (), xs)  #269 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(firstJustM)  #263 (line in Coconut source)
@@ -804,5 +805,38 @@ def fold1M_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold1M_)  #317 (line in Coconut source)
 
 
-__all__ = ["loop", "loopM", "whileM", "whileJustM", "untilJustM", "whenJust", "whenJustM", "pureIf", "whenMaybe", "whenMaybeM", "unit", "maybeM", "fromMaybeM", "eitherM", "guarded", "guardedA", "whenM", "unlessM", "ifM", "notM", "anyM", "allM", "orM", "andM", "findM", "firstJustM", "partitionM", "concatMapM", "concatForM", "mconcatMapM", "mapMaybeM", "fold1M", "fold1M_", "_coconut_op_U7c_U7c_U5e", "_coconut_op_U26_U26_U5e"]  #324 (line in Coconut source)
+__all__ = [  #324 (line in Coconut source)
+    "loop",  #325 (line in Coconut source)
+    "loopM",  #326 (line in Coconut source)
+    "whileM",  #327 (line in Coconut source)
+    "whileJustM",  #328 (line in Coconut source)
+    "untilJustM",  #329 (line in Coconut source)
+    "whenJust",  #330 (line in Coconut source)
+    "whenJustM",  #331 (line in Coconut source)
+    "pureIf",  #332 (line in Coconut source)
+    "whenMaybe",  #333 (line in Coconut source)
+    "whenMaybeM",  #334 (line in Coconut source)
+    "unit",  #335 (line in Coconut source)
+    "maybeM",  #336 (line in Coconut source)
+    "fromMaybeM",  #337 (line in Coconut source)
+    "eitherM",  #338 (line in Coconut source)
+    "guarded",  #339 (line in Coconut source)
+    "guardedA",  #340 (line in Coconut source)
+    "whenM",  #341 (line in Coconut source)
+    "unlessM",  #342 (line in Coconut source)
+    "ifM",  #343 (line in Coconut source)
+    "notM",  #344 (line in Coconut source)
+    "anyM",  #345 (line in Coconut source)
+    "allM",  #346 (line in Coconut source)
+    "orM",  #347 (line in Coconut source)
+    "andM",  #348 (line in Coconut source)
+    "findM",  #349 (line in Coconut source)
+    "firstJustM",  #350 (line in Coconut source)
+    "partitionM",  #351 (line in Coconut source)
+    "concatMapM",  #352 (line in Coconut source)
+    "concatForM",  #353 (line in Coconut source)
+    "mconcatMapM",  #354 (line in Coconut source)
+    "mapMaybeM",  #355 (line in Coconut source)
+    "fold1M",  #356 (line in Coconut source)
+    "fold1M_", "_coconut_op_U7c_U7c_U5e", "_coconut_op_U26_U26_U5e"]  #357 (line in Coconut source)
 __all__.extend(_Monad.__all__)  # NOQA (re-exported; pyright reads this form)  #361 (line in Coconut source)

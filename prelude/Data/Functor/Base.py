@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd6ae8891
+# __coconut_hash__ = 0xbeb157bd
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Functor/Base.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ lists and trees (see Data.Functor.Foldable).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -88,4 +88,9 @@ from prelude.Data.Functor.Foldable import TreeF  # NOQA (re-exported)  #6 (line 
 from prelude.Data.Functor.Foldable import NodeF  # NOQA (re-exported)  #6 (line in Coconut source)
 
 
-__all__ = ["ListF", "Nil", "Cons", "TreeF", "NodeF"]  #9 (line in Coconut source)
+__all__ = [  #9 (line in Coconut source)
+    "ListF",  #10 (line in Coconut source)
+    "Nil",  #11 (line in Coconut source)
+    "Cons",  #12 (line in Coconut source)
+    "TreeF",  #13 (line in Coconut source)
+    "NodeF"]  #14 (line in Coconut source)

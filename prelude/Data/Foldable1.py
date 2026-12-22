@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55c22d3a
+# __coconut_hash__ = 0x5cdbb9d3
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Foldable1.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ ErrorCall.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -121,7 +121,11 @@ def foldMap1(func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typ
     """
     foldMap1 :: (Foldable1 t, Semigroup s) => (a -> s) -> t a -> s
     """  #25 (line in Coconut source)
-    return ((reduce)(lambda acc, x: mappend(x, acc), (map)(func, (reversed)(_elements("foldMap1", xs)))))  #26 (line in Coconut source)
+    return (  #26 (line in Coconut source)
+        (reduce)(lambda acc, x: mappend(x, acc),  #30 (line in Coconut source)
+        (map)(func,  #29 (line in Coconut source)
+        (reversed)(  #28 (line in Coconut source)
+        _elements("foldMap1", xs)))))  #27 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMap1)  #22 (line in Coconut source)
@@ -333,4 +337,27 @@ def foldlMapM1(func: _coconut.typing.Callable[[_coconut_typevar_A_14], T.Any], s
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlMapM1)  #150 (line in Coconut source)
 
 
-__all__ = ["foldMap1", "foldMap1_", "fold1", "toNonEmpty", "head", "last", "maximum", "minimum", "foldrMap1", "foldrMap1_", "foldlMap1", "foldlMap1_", "foldr1", "foldl1", "foldr1_", "foldl1_", "intercalate1", "foldrM1", "foldlM1", "foldrMapM1", "foldlMapM1", "maximumBy", "minimumBy"]  #157 (line in Coconut source)
+__all__ = [  #157 (line in Coconut source)
+    "foldMap1",  #158 (line in Coconut source)
+    "foldMap1_",  #159 (line in Coconut source)
+    "fold1",  #160 (line in Coconut source)
+    "toNonEmpty",  #161 (line in Coconut source)
+    "head",  #162 (line in Coconut source)
+    "last",  #163 (line in Coconut source)
+    "maximum",  #164 (line in Coconut source)
+    "minimum",  #165 (line in Coconut source)
+    "foldrMap1",  #166 (line in Coconut source)
+    "foldrMap1_",  #167 (line in Coconut source)
+    "foldlMap1",  #168 (line in Coconut source)
+    "foldlMap1_",  #169 (line in Coconut source)
+    "foldr1",  #170 (line in Coconut source)
+    "foldl1",  #171 (line in Coconut source)
+    "foldr1_",  #172 (line in Coconut source)
+    "foldl1_",  #173 (line in Coconut source)
+    "intercalate1",  #174 (line in Coconut source)
+    "foldrM1",  #175 (line in Coconut source)
+    "foldlM1",  #176 (line in Coconut source)
+    "foldrMapM1",  #177 (line in Coconut source)
+    "foldlMapM1",  #178 (line in Coconut source)
+    "maximumBy",  #179 (line in Coconut source)
+    "minimumBy"]  #180 (line in Coconut source)

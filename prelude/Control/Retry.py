@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x460ee25b
+# __coconut_hash__ = 0x3386b5ee
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Control/Retry.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ long as catch does.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -211,7 +211,9 @@ class RetryPolicyM(_coconut.typing.NamedTuple("RetryPolicyM", [("getRetryPolicyM
         __reduce__ = _coconut_data_reduce  #58 (line in Coconut source)
 
     def __mappend__(self, other: RetryPolicyM) -> RetryPolicyM:  #64 (line in Coconut source)
-        return RetryPolicyM(lambda status: (bind)(self.getRetryPolicyM(status), (lambda a: pure(nothing) if a == nothing else fmap(_coconut_partial(_longer, a), other.getRetryPolicyM(status)))))  #64 (line in Coconut source)
+        return RetryPolicyM(  #64 (line in Coconut source)
+            lambda status: (bind)(self.getRetryPolicyM(status),  #65 (line in Coconut source)
+                (lambda a: pure(nothing) if a == nothing else fmap(_coconut_partial(_longer, a), other.getRetryPolicyM(status)))))  #66 (line in Coconut source)
 
 
     @staticmethod  #70 (line in Coconut source)
@@ -355,9 +357,9 @@ def fullJitterBackoff(base: int) -> RetryPolicyM:  #127 (line in Coconut source)
     --  that failed together don't try again together
     """  #132 (line in Coconut source)
     @_coconut_tco  #133 (line in Coconut source)
-    def _coconut_lambda_0(status):  #133 (line in Coconut source)
-        half = _doubled(base, status.rsIterNumber) // 2  #133 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(lambda extra: Just(half + extra), liftIO(randomRIO((0, half))))  #133 (line in Coconut source)
+    def _coconut_lambda_0(status):  #134 (line in Coconut source)
+        half = _doubled(base, status.rsIterNumber) // 2  #134 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(lambda extra: Just(half + extra), liftIO(randomRIO((0, half))))  #135 (line in Coconut source)
 
     return RetryPolicyM(_coconut_lambda_0)  #133 (line in Coconut source)
 
@@ -482,7 +484,9 @@ def applyPolicy(policy: RetryPolicyM, status: RetryStatus) -> T.Any:  #191 (line
     applyPolicy :: Monad m => RetryPolicyM m -> RetryStatus -> m (Maybe RetryStatus)
     -- the status of the next try, if there should be one
     """  #195 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_coconut_lambda_partial(fmap, lambda delay: RetryStatus(status.rsIterNumber + 1, min(status.rsCumulativeDelay + delay, _LONGEST), Just(delay))), policy.getRetryPolicyM(status))  #196 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut_lambda_partial(fmap, lambda delay: RetryStatus(  #196 (line in Coconut source)
+        status.rsIterNumber + 1, min(status.rsCumulativeDelay + delay, _LONGEST), Just(delay))),  #197 (line in Coconut source)
+        policy.getRetryPolicyM(status))  #196 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(applyPolicy)  #191 (line in Coconut source)
@@ -722,18 +726,30 @@ else:  #234 (line in Coconut source)
 
 
 @_coconut_tco  #248 (line in Coconut source)
-def resumeRetryingDynamic(status: RetryStatus, policy: RetryPolicyM, check: _coconut.typing.Callable[[RetryStatus, T.Any], T.Any], action: _coconut.typing.Callable[[RetryStatus], T.Any],) -> T.Any:  #248 (line in Coconut source)
+def resumeRetryingDynamic(  #248 (line in Coconut source)
+    status: RetryStatus,  #249 (line in Coconut source)
+    policy: RetryPolicyM,  #250 (line in Coconut source)
+    check: _coconut.typing.Callable[[RetryStatus, T.Any], T.Any],  #251 (line in Coconut source)
+    action: _coconut.typing.Callable[[RetryStatus], T.Any],  #252 (line in Coconut source)
+    ) -> T.Any:  #253 (line in Coconut source)
     """
     resumeRetryingDynamic :: MonadIO m => RetryStatus -> RetryPolicyM m -> (RetryStatus -> b -> m RetryAction) -> (RetryStatus -> m b) -> m b
     """  #256 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(action(status), (lambda result: (bind)(check(status, result), _coconut_partial(_go_on, policy, status, pure(result), _coconut_complex_partial(resumeRetryingDynamic, {1: policy, 2: check, 3: action}, 4, ())))))  #257 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(action(status)  #257 (line in Coconut source)
+        , (lambda result: (bind)(check(status, result), _coconut_partial(_go_on,  #258 (line in Coconut source)
+            policy, status, pure(result), _coconut_complex_partial(resumeRetryingDynamic, {1: policy, 2: check, 3: action}, 4, ())))))  #259 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(resumeRetryingDynamic)  #248 (line in Coconut source)
 
 
 @_coconut_tco  #264 (line in Coconut source)
-def resumeRetrying(status: RetryStatus, policy: RetryPolicyM, check: _coconut.typing.Callable[[RetryStatus, T.Any], T.Any], action: _coconut.typing.Callable[[RetryStatus], T.Any],) -> T.Any:  #264 (line in Coconut source)
+def resumeRetrying(  #264 (line in Coconut source)
+    status: RetryStatus,  #265 (line in Coconut source)
+    policy: RetryPolicyM,  #266 (line in Coconut source)
+    check: _coconut.typing.Callable[[RetryStatus, T.Any], T.Any],  #267 (line in Coconut source)
+    action: _coconut.typing.Callable[[RetryStatus], T.Any],  #268 (line in Coconut source)
+    ) -> T.Any:  #269 (line in Coconut source)
     """
     resumeRetrying :: MonadIO m => RetryStatus -> RetryPolicyM m -> (RetryStatus -> b -> m Bool) -> (RetryStatus -> m b) -> m b
     -- retrying, starting from a given status
@@ -767,14 +783,19 @@ else:  #290 (line in Coconut source)
 @_coconut_tco  #293 (line in Coconut source)
 def _asked(handlers: _Handlers, status: RetryStatus, exc: BaseException) -> T.Any:  #293 (line in Coconut source)
     """What the first handler that catches exc says to do about it."""  #294 (line in Coconut source)
-    return _coconut_tail_call_of(next((h.handler for h in (handler(status) for handler in handlers) if (isinstance)(exc, _handled_type(h.handler))), const(throwM(exc))))(exc)  #295 (line in Coconut source)
+    return _coconut_tail_call_of(next(  #295 (line in Coconut source)
+        (h.handler for h in (handler(status) for handler in handlers) if (isinstance)(exc, _handled_type(h.handler))),  #296 (line in Coconut source)
+        const(throwM(exc)))  #297 (line in Coconut source)
+        )(exc)  #298 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_asked)  #293 (line in Coconut source)
 
 
 @_coconut_tco  #301 (line in Coconut source)
-def resumeRecoveringDynamic(status: RetryStatus, policy: RetryPolicyM, handlers: _Handlers, action: _coconut.typing.Callable[[RetryStatus], T.Any]) -> T.Any:  #301 (line in Coconut source)
+def resumeRecoveringDynamic(  #301 (line in Coconut source)
+    status: RetryStatus, policy: RetryPolicyM, handlers: _Handlers, action: _coconut.typing.Callable[[RetryStatus], T.Any]  #302 (line in Coconut source)
+    ) -> T.Any:  #303 (line in Coconut source)
     """
     resumeRecoveringDynamic :: (MonadIO m, MonadMask m) => RetryStatus -> RetryPolicyM m -> [RetryStatus -> Handler m RetryAction] -> (RetryStatus -> m a) -> m a
     """  #306 (line in Coconut source)
@@ -900,7 +921,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_action)  #332 (line in Co
 
 
 @_coconut_tco  #338 (line in Coconut source)
-def resumeRecovering(status: RetryStatus, policy: RetryPolicyM, handlers: _Handlers, action: _coconut.typing.Callable[[RetryStatus], T.Any]) -> T.Any:  #338 (line in Coconut source)
+def resumeRecovering(  #338 (line in Coconut source)
+    status: RetryStatus, policy: RetryPolicyM, handlers: _Handlers, action: _coconut.typing.Callable[[RetryStatus], T.Any]  #339 (line in Coconut source)
+    ) -> T.Any:  #340 (line in Coconut source)
     """
     resumeRecovering :: (MonadIO m, MonadMask m) => RetryStatus -> RetryPolicyM m -> [RetryStatus -> Handler m Bool] -> (RetryStatus -> m a) -> m a
     -- recovering, starting from a given status
@@ -930,8 +953,8 @@ def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):
         try: _ = _coconut_lambda_locals_1['_'] if '_' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #360 (line in Coconut source)
         except _coconut.NameError: pass  #360 (line in Coconut source)
     @_coconut_tco  #360 (line in Coconut source)
-    def _coconut_lambda_3(_: AsyncException):  #360 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(False)  #360 (line in Coconut source)
+    def _coconut_lambda_3(_: AsyncException):  #361 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(False)  #361 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3)  #360 (line in Coconut source)
 
 
@@ -962,19 +985,21 @@ def resumeRecoverAll(status: RetryStatus, policy: RetryPolicyM, action: _coconut
     """  #369 (line in Coconut source)
     def _coconut_lambda_builder_3(_coconut_lambda_locals_3, _coconut_lambda_refs_3):  #370 (line in Coconut source)
         if TYPE_CHECKING:  #370 (line in Coconut source)
-            _ = _coconut.typing.cast(_coconut.typing.Any, None)  #370 (line in Coconut source)
+            _ = _coconut.typing.cast(_coconut.typing.Any, None)  #371 (line in Coconut source)
         else:  #370 (line in Coconut source)
             try: _ = _coconut_lambda_locals_3['_'] if '_' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[0]()  #370 (line in Coconut source)
             except _coconut.NameError: pass  #370 (line in Coconut source)
         @_coconut_tco  #370 (line in Coconut source)
-        def _coconut_lambda_5(_: Exception):  #370 (line in Coconut source)
-            return _coconut_tail_call_of(pure)(True)  #370 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, {"Exception": lambda: Exception})  #370 (line in Coconut source)
+        def _coconut_lambda_5(_: Exception):  #371 (line in Coconut source)
+            return _coconut_tail_call_of(pure)(True)  #371 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None,  #370 (line in Coconut source)
+            {"Exception": lambda: Exception})  #371 (line in Coconut source)
 
 
 
         return _coconut_lambda_5  #373 (line in Coconut source)
-    return _coconut_tail_call_of(resumeRecovering)(status, policy, [*skipAsyncExceptions, lambda _: Handler(_coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, ))))], action)  #370 (line in Coconut source)
+    return _coconut_tail_call_of(resumeRecovering)(  #370 (line in Coconut source)
+        status, policy, [*skipAsyncExceptions, lambda _: Handler(_coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, ))))], action)  #371 (line in Coconut source)
 
 
 #: recoverAll :: (MonadIO m, MonadMask m) => RetryPolicyM m -> (RetryStatus -> m a) -> m a
@@ -986,20 +1011,33 @@ recoverAll = _coconut_partial(resumeRecoverAll, defaultRetryStatus)  #377 (line 
 
 
 @_coconut_tco  #380 (line in Coconut source)
-def stepping(policy: RetryPolicyM, handlers: _Handlers, schedule: _coconut.typing.Callable[[RetryStatus], T.Any], action: _coconut.typing.Callable[[RetryStatus], T.Any], status: RetryStatus,) -> T.Any:  #380 (line in Coconut source)
+def stepping(  #380 (line in Coconut source)
+    policy: RetryPolicyM,  #381 (line in Coconut source)
+    handlers: _Handlers,  #382 (line in Coconut source)
+    schedule: _coconut.typing.Callable[[RetryStatus], T.Any],  #383 (line in Coconut source)
+    action: _coconut.typing.Callable[[RetryStatus], T.Any],  #384 (line in Coconut source)
+    status: RetryStatus,  #385 (line in Coconut source)
+    ) -> T.Any:  #386 (line in Coconut source)
     """
     stepping :: (MonadIO m, MonadMask m) => RetryPolicyM m -> [RetryStatus -> Handler m Bool] -> (RetryStatus -> m ()) -> (RetryStatus -> m a) -> RetryStatus -> m (Maybe a)
     -- recovering, one try at a time: if there should be another, gives the
     --  status for it to schedule, and returns Nothing
     """  #391 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(try_(action(status), BaseException), _coconut_lambda_partial(either, lambda exc: (bind)(_asked(handlers, status, exc), (lambda retry: (bind)(applyPolicy(policy, status), _coconut_lambda_partial(maybe, throwM(exc), lambda later: (seqM)(schedule(later), pure(nothing)))) if retry else throwM(exc))), _coconut_base_compose(Just, (pure, 0, False))))  #392 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(try_(action(status), BaseException), _coconut_lambda_partial(either,  #392 (line in Coconut source)
+        lambda exc: (bind)(_asked(handlers, status, exc),  #393 (line in Coconut source)
+            (lambda retry: (bind)(applyPolicy(policy, status), _coconut_lambda_partial(maybe,  #394 (line in Coconut source)
+                throwM(exc), lambda later: (seqM)(schedule(later), pure(nothing))))  #395 (line in Coconut source)
+            if retry else throwM(exc))),  #396 (line in Coconut source)
+        _coconut_base_compose(Just, (pure, 0, False))))  #398 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(stepping)  #380 (line in Coconut source)
 
 
 @_coconut_tco  #402 (line in Coconut source)
-def retryOnError(policy: RetryPolicyM, check: _coconut.typing.Callable[[RetryStatus, T.Any], T.Any], action: _coconut.typing.Callable[[RetryStatus], T.Any]) -> T.Any:  #402 (line in Coconut source)
+def retryOnError(  #402 (line in Coconut source)
+    policy: RetryPolicyM, check: _coconut.typing.Callable[[RetryStatus, T.Any], T.Any], action: _coconut.typing.Callable[[RetryStatus], T.Any]  #403 (line in Coconut source)
+    ) -> T.Any:  #404 (line in Coconut source)
     """
     retryOnError :: (MonadIO m, MonadError e m) => RetryPolicyM m -> (RetryStatus -> e -> m Bool) -> (RetryStatus -> m a) -> m a
     -- for the errors of a MonadError, such as an ExceptT's
@@ -1007,7 +1045,7 @@ def retryOnError(policy: RetryPolicyM, check: _coconut.typing.Callable[[RetrySta
     @_coconut_tco  #409 (line in Coconut source)
     def _coconut_where_go_1(status: RetryStatus) -> T.Any:  #410 (line in Coconut source)
         if TYPE_CHECKING:  #411 (line in Coconut source)
-            _coconut_lambda_6 = (lambda _coconut_lambda_arg_0: ([(_go_on(policy, status, throwError(failure), _coconut_where_go_1, toRetryAction(retry_it))) for [failure, retry_it] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #411 (line in Coconut source)
+            _coconut_lambda_6 = (lambda _coconut_lambda_arg_0: ([(_go_on(policy, status, throwError(failure), _coconut_where_go_1, toRetryAction(retry_it))) for [failure, retry_it] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #414 (line in Coconut source)
         else:  #411 (line in Coconut source)
             @_coconut_tco  #411 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #411 (line in Coconut source)
@@ -1018,7 +1056,7 @@ def retryOnError(policy: RetryPolicyM, check: _coconut.typing.Callable[[RetrySta
                     _coconut_match_set_name_retry_it = _coconut_sentinel  #411 (line in Coconut source)
                     failure = _coconut_sentinel  #411 (line in Coconut source)
                     retry_it = _coconut_sentinel  #411 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #411 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #414 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #411 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #411 (line in Coconut source)
@@ -1035,9 +1073,14 @@ def retryOnError(policy: RetryPolicyM, check: _coconut.typing.Callable[[RetrySta
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((failure, retry_it)) => _go_on(policy, status, throwError(failure), go, toRetryAction(retry_it))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #411 (line in Coconut source)
                 if _coconut_match_check_4 is False:  #411 (line in Coconut source)
                     raise _coconut_FunctionMatchError('(def ((failure, retry_it)) => _go_on(policy, status, throwError(failure), go, toRetryAction(retry_it))),', _coconut_match_args)  #411 (line in Coconut source)
-                return _coconut_tail_call_of(_go_on)(policy, status, throwError(failure), _coconut_where_go_1, toRetryAction(retry_it))  #411 (line in Coconut source)
+                return _coconut_tail_call_of(_go_on)(policy, status, throwError(failure), _coconut_where_go_1, toRetryAction(retry_it))  #414 (line in Coconut source)
 
-        return _coconut_tail_call_of((bind))(catchError((fmap)(Right, action(status)), lambda err: (fmap)(lambda retry: Left((err, retry)), check(status, err))), _coconut_lambda_partial(either, (((lambda _coconut_lambda_arg_0: ([(_go_on(policy, status, throwError(failure), _coconut_where_go_1, toRetryAction(retry_it))) for [failure, retry_it] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_6)), pure))  #411 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(  #413 (line in Coconut source)
+            catchError(  #411 (line in Coconut source)
+            (fmap)(Right, action(status)), lambda err: (fmap)(lambda retry: Left((err, retry)), check(status, err))),  #412 (line in Coconut source)
+            _coconut_lambda_partial(either,  #413 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0: ([(_go_on(policy, status, throwError(failure), _coconut_where_go_1, toRetryAction(retry_it))) for [failure, retry_it] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_6)),  #414 (line in Coconut source)
+            pure))  #415 (line in Coconut source)
 
 
 # Reports:
@@ -1052,7 +1095,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(retryOnError)  #402 (line in Co
 
 
 @_coconut_tco  #422 (line in Coconut source)
-def logRetries(test: _coconut.typing.Callable[[T.Any], T.Any], reporter: _coconut.typing.Callable[[bool, T.Any, RetryStatus], T.Any], status: RetryStatus) -> Handler[T.Any]:  #422 (line in Coconut source)
+def logRetries(  #422 (line in Coconut source)
+    test: _coconut.typing.Callable[[T.Any], T.Any], reporter: _coconut.typing.Callable[[bool, T.Any, RetryStatus], T.Any], status: RetryStatus  #423 (line in Coconut source)
+    ) -> Handler[T.Any]:  #424 (line in Coconut source)
     """
     logRetries :: (Monad m, Exception e) => (e -> m Bool) -> (Bool -> e -> RetryStatus -> m ()) -> RetryStatus -> Handler m Bool
     -- a handler that reports the exceptions of the type that test's parameter
@@ -1126,7 +1171,10 @@ def _simulated(policy: RetryPolicyM, so_far: (_coconut.typing.Tuple[RetryStatus,
     _coconut_where_status_0, _coconut_where_delays_0 = so_far  #455 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((fmap))(lambda delay: (RetryStatus(i + 1, min(_coconut_where_status_0.rsCumulativeDelay + fromMaybe(0, delay), _LONGEST), delay), (*_coconut_where_delays_0, (i, delay))), policy.getRetryPolicyM(_coconut_where_status_0))  #451 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda delay: (  #451 (line in Coconut source)
+        RetryStatus(i + 1, min(_coconut_where_status_0.rsCumulativeDelay + fromMaybe(0, delay), _LONGEST), delay),  #452 (line in Coconut source)
+        (*_coconut_where_delays_0, (i, delay))),  #453 (line in Coconut source)
+        policy.getRetryPolicyM(_coconut_where_status_0))  #451 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_simulated)  #450 (line in Coconut source)
 
@@ -1176,7 +1224,9 @@ def _report(delays: _coconut.typing.Sequence[(_coconut.typing.Tuple[int, Maybe[i
                 raise _coconut_FunctionMatchError('mapM_((def ((i, delay)) => putStrLn(f"{i}: {maybe(\'Inhibit\', _milliseconds, delay)}")), delays) `seqM` putStrLn(', _coconut_match_args)  #467 (line in Coconut source)
             return _coconut_tail_call_of(putStrLn)("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(i), _coconut_format_1=(maybe('Inhibit', _milliseconds, delay))))  #467 (line in Coconut source)
 
-    return _coconut_tail_call_of((seqM))(mapM_((((lambda _coconut_lambda_arg_0: ([(putStrLn("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(i), _coconut_format_1=(maybe('Inhibit', _milliseconds, delay))))) for [i, delay] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_9)), delays), putStrLn("Total cumulative delay would be: " + _milliseconds(min(sum((fromMaybe(0, delay) for _, delay in delays)), _LONGEST))))  #467 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(mapM_((((lambda _coconut_lambda_arg_0: ([(putStrLn("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(i), _coconut_format_1=(maybe('Inhibit', _milliseconds, delay))))) for [i, delay] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_9)), delays), putStrLn(  #467 (line in Coconut source)
+        "Total cumulative delay would be: "  #468 (line in Coconut source)
+        + _milliseconds(min(sum((fromMaybe(0, delay) for _, delay in delays)), _LONGEST))))  #469 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_report)  #466 (line in Coconut source)
@@ -1189,4 +1239,50 @@ def _milliseconds(delay: int) -> str:  #473 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_milliseconds)  #473 (line in Coconut source)
 
 
-__all__ = ["DontRetry", "ConsultPolicy", "ConsultPolicyOverrideDelay", "Handler", "RetryStatus", "defaultRetryStatus", "rsIterNumber", "rsCumulativeDelay", "rsPreviousDelay", "rsIterNumberL", "rsCumulativeDelayL", "rsPreviousDelayL", "RetryPolicyM", "RetryPolicy", "retryPolicy", "limitRetries", "constantDelay", "exponentialBackoff", "fullJitterBackoff", "fibonacciBackoff", "retryPolicyDefault", "natTransformRetryPolicy", "limitRetriesByDelay", "limitRetriesByCumulativeDelay", "capDelay", "applyPolicy", "applyAndDelay", "RetryAction", "toRetryAction", "resumeRetryingDynamic", "resumeRetrying", "retrying", "retryingDynamic", "resumeRecoveringDynamic", "resumeRecovering", "recovering", "recoveringDynamic", "skipAsyncExceptions", "resumeRecoverAll", "recoverAll", "stepping", "retryOnError", "logRetries", "defaultLogMsg", "simulatePolicy", "simulatePolicyPP"]  #476 (line in Coconut source)
+__all__ = [  #476 (line in Coconut source)
+    "DontRetry",  #477 (line in Coconut source)
+    "ConsultPolicy",  #478 (line in Coconut source)
+    "ConsultPolicyOverrideDelay",  #479 (line in Coconut source)
+    "Handler",  #480 (line in Coconut source)
+    "RetryStatus",  #481 (line in Coconut source)
+    "defaultRetryStatus",  #482 (line in Coconut source)
+    "rsIterNumber",  #483 (line in Coconut source)
+    "rsCumulativeDelay",  #484 (line in Coconut source)
+    "rsPreviousDelay",  #485 (line in Coconut source)
+    "rsIterNumberL",  #486 (line in Coconut source)
+    "rsCumulativeDelayL",  #487 (line in Coconut source)
+    "rsPreviousDelayL",  #488 (line in Coconut source)
+    "RetryPolicyM",  #489 (line in Coconut source)
+    "RetryPolicy",  #490 (line in Coconut source)
+    "retryPolicy",  #491 (line in Coconut source)
+    "limitRetries",  #492 (line in Coconut source)
+    "constantDelay",  #493 (line in Coconut source)
+    "exponentialBackoff",  #494 (line in Coconut source)
+    "fullJitterBackoff",  #495 (line in Coconut source)
+    "fibonacciBackoff",  #496 (line in Coconut source)
+    "retryPolicyDefault",  #497 (line in Coconut source)
+    "natTransformRetryPolicy",  #498 (line in Coconut source)
+    "limitRetriesByDelay",  #499 (line in Coconut source)
+    "limitRetriesByCumulativeDelay",  #500 (line in Coconut source)
+    "capDelay",  #501 (line in Coconut source)
+    "applyPolicy",  #502 (line in Coconut source)
+    "applyAndDelay",  #503 (line in Coconut source)
+    "RetryAction",  #504 (line in Coconut source)
+    "toRetryAction",  #505 (line in Coconut source)
+    "resumeRetryingDynamic",  #506 (line in Coconut source)
+    "resumeRetrying",  #507 (line in Coconut source)
+    "retrying",  #508 (line in Coconut source)
+    "retryingDynamic",  #509 (line in Coconut source)
+    "resumeRecoveringDynamic",  #510 (line in Coconut source)
+    "resumeRecovering",  #511 (line in Coconut source)
+    "recovering",  #512 (line in Coconut source)
+    "recoveringDynamic",  #513 (line in Coconut source)
+    "skipAsyncExceptions",  #514 (line in Coconut source)
+    "resumeRecoverAll",  #515 (line in Coconut source)
+    "recoverAll",  #516 (line in Coconut source)
+    "stepping",  #517 (line in Coconut source)
+    "retryOnError",  #518 (line in Coconut source)
+    "logRetries",  #519 (line in Coconut source)
+    "defaultLogMsg",  #520 (line in Coconut source)
+    "simulatePolicy",  #521 (line in Coconut source)
+    "simulatePolicyPP"]  #522 (line in Coconut source)

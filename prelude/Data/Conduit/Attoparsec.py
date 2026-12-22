@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7f515f23
+# __coconut_hash__ = 0xc058c0a3
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Conduit/Attoparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ into chunks.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -162,7 +162,10 @@ class Position(_coconut.typing.NamedTuple("Position", [("posLine", 'int'), ("pos
         newline: T.Any = "\n" if (isinstance)(chunk, str) else b"\n"  #30 (line in Coconut source)
         lines = chunk.count(newline)  #31 (line in Coconut source)
         start = 1 if lines else self.posCol  #32 (line in Coconut source)
-        return Position(self.posLine + lines, start + len(chunk) - (chunk.rfind(newline) + 1), self.posOffset + len(chunk))  #33 (line in Coconut source)
+        return Position(  #33 (line in Coconut source)
+            self.posLine + lines,  #34 (line in Coconut source)
+            start + len(chunk) - (chunk.rfind(newline) + 1),  #35 (line in Coconut source)
+            self.posOffset + len(chunk))  #36 (line in Coconut source)
 
 
 
@@ -214,7 +217,7 @@ class ParseError(Exception):  #47 (line in Coconut source)
 
 
     def __str__(self) -> str:  #58 (line in Coconut source)
-        return ("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(self.errorPosition.__show__()), _coconut_format_1=(' > '.join([*self.errorContexts, self.errorMessage]))))  #58 (line in Coconut source)
+        return ("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(self.errorPosition.__show__()), _coconut_format_1=(' > '.join([*self.errorContexts, self.errorMessage]))))  #59 (line in Coconut source)
 
 
 
@@ -306,7 +309,8 @@ def _parsing_all(p: Parser[T.Any], pos: Position) -> _C:  #100 (line in Coconut 
                 if _coconut_match_check_0:  #104 (line in Coconut source)
                     chunk = _coconut_match_set_name_chunk  #104 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_Under)(leftover(chunk), _Then(lambda _: _Under(_feeding(pos, chunk[:0], _coconut_partial(parse, p)), _Then(_coconut_where_go_on_0))))  #104 (line in Coconut source)
+                    return _coconut_tail_call_of(_Under)(  #104 (line in Coconut source)
+                        leftover(chunk), _Then(lambda _: _Under(_feeding(pos, chunk[:0], _coconut_partial(parse, p)), _Then(_coconut_where_go_on_0))))  #105 (line in Coconut source)
 
             if not _coconut_match_check_0:  #107 (line in Coconut source)
                 if TYPE_CHECKING:  #107 (line in Coconut source)
@@ -405,7 +409,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_or_throw)  #116 (line in Cocon
 
 
 @_coconut_tco  #120 (line in Coconut source)
-def _feeding(pos: Position, empty: _coconut.typing.Union[str, bytes], run: _coconut.typing.Callable[[T.Any], IResult]) -> ConduitT[T.Any, T.Any, Either[ParseError, (_coconut.typing.Tuple[Position, T.Any])]]:  #120 (line in Coconut source)
+def _feeding(  #120 (line in Coconut source)
+    pos: Position, empty: _coconut.typing.Union[str, bytes], run: _coconut.typing.Callable[[T.Any], IResult]  #121 (line in Coconut source)
+    ) -> ConduitT[T.Any, T.Any, Either[ParseError, (_coconut.typing.Tuple[Position, T.Any])]]:  #122 (line in Coconut source)
     """Gives chunks to run, the next of which starts at pos: the parser's result, and where it ended."""  #123 (line in Coconut source)
     if TYPE_CHECKING:  #125 (line in Coconut source)
         @_coconut_tco  #125 (line in Coconut source)
@@ -634,4 +640,11 @@ _coconut_recursive_func_0 = _ended  #149 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ended)  #149 (line in Coconut source)
 
 
-__all__ = ["Position", "PositionRange", "ParseError", "sinkParser", "sinkParserEither", "conduitParser", "conduitParserEither"]  #159 (line in Coconut source)
+__all__ = [  #159 (line in Coconut source)
+    "Position",  #160 (line in Coconut source)
+    "PositionRange",  #161 (line in Coconut source)
+    "ParseError",  #162 (line in Coconut source)
+    "sinkParser",  #163 (line in Coconut source)
+    "sinkParserEither",  #164 (line in Coconut source)
+    "conduitParser",  #165 (line in Coconut source)
+    "conduitParserEither"]  #166 (line in Coconut source)

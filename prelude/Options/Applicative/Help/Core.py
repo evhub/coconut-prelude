@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48177c93
+# __coconut_hash__ = 0x6b7621
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Help/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Help.Core: the usage line and the list of options.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -162,7 +162,10 @@ def _describe(prefs: ParserPrefs, separator: str, show_hidden: bool, only_global
 # The usage line:
 
 
-    return (noChunk if only_global and not _coconut_where_props_0.propShowGlobal or (isinstance)(_coconut_where_props_0.propVisibility, Hidden) and not show_hidden else fmap((ident if (__coconut_none_coalesce_0__ := _coconut_where_props_0.propDescMod) is None else __coconut_none_coalesce_0__), _coconut_where_desc_0), min(len(_coconut_where_names_0), _ALWAYS))  #67 (line in Coconut source)
+    return (  #67 (line in Coconut source)
+        noChunk if only_global and not _coconut_where_props_0.propShowGlobal or (isinstance)(_coconut_where_props_0.propVisibility, Hidden) and not show_hidden  #68 (line in Coconut source)
+        else fmap((ident if (__coconut_none_coalesce_0__ := _coconut_where_props_0.propDescMod) is None else __coconut_none_coalesce_0__), _coconut_where_desc_0),  #69 (line in Coconut source)
+        min(len(_coconut_where_names_0), _ALWAYS))  #70 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_describe)  #65 (line in Coconut source)
 
@@ -293,7 +296,8 @@ else:  #95 (line in Coconut source)
                 prefs = _coconut_match_set_name_prefs  #99 (line in Coconut source)
                 trees = _coconut_match_set_name_trees  #99 (line in Coconut source)
 
-                return (reduce((_coconut_op_U3c_U3c_U2f_U3e_U3e), map(_coconut_base_compose(_coconut_partial(_fold, prefs), (_coconut_partial(_wrap, _MAYBE), 0, False)), trees), noChunk), _NEVER if len(trees) == 1 else _MAYBE)  #99 (line in Coconut source)
+                return (reduce((_coconut_op_U3c_U3c_U2f_U3e_U3e), map(_coconut_base_compose(_coconut_partial(_fold, prefs), (_coconut_partial(_wrap, _MAYBE), 0, False)), trees), noChunk),  #100 (line in Coconut source)
+                    _NEVER if len(trees) == 1 else _MAYBE)  #101 (line in Coconut source)
 
         if not _coconut_match_check_1:  #103 (line in Coconut source)
             if TYPE_CHECKING:  #103 (line in Coconut source)
@@ -357,7 +361,10 @@ else:  #95 (line in Coconut source)
 
 @_coconut_tco  #107 (line in Coconut source)
 def _usage(prefs: ParserPrefs, p: Parser, among: _coconut.typing.Callable[[OptTree], OptTree]) -> Chunk[Doc]:  #111 (line in Coconut source)
-    return _coconut_tail_call_of((_wrap))(_MAYBE, (_fold)(prefs, (among)(treeMapParser(lambda _, o: _describe(prefs, "|", False, False, o), p))))  #112 (line in Coconut source)
+    return _coconut_tail_call_of((_wrap))(_MAYBE,  #112 (line in Coconut source)
+        (_fold)(prefs,  #115 (line in Coconut source)
+        (among)(  #114 (line in Coconut source)
+        treeMapParser(lambda _, o: _describe(prefs, "|", False, False, o), p))))  #113 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_usage)  #111 (line in Coconut source)
@@ -398,7 +405,10 @@ def parserUsage(prefs: ParserPrefs, p: Parser, progn: str) -> Doc:  #136 (line i
 # The list of options:
 
 
-    return _coconut_tail_call_of(group)(hsep(["Usage:", progn] + ([] if isEmpty(_coconut_where_brief_0) else [hangAtIfOver(9, prefs.prefBriefHangPoint, extractChunk(_coconut_where_brief_0)),])))  #140 (line in Coconut source)
+    return _coconut_tail_call_of(group)(  #140 (line in Coconut source)
+        hsep(  #141 (line in Coconut source)
+            ["Usage:", progn]  #142 (line in Coconut source)
+            + ([] if isEmpty(_coconut_where_brief_0) else [hangAtIfOver(9, prefs.prefBriefHangPoint, extractChunk(_coconut_where_brief_0)),])))  #143 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserUsage)  #136 (line in Coconut source)
 
@@ -417,7 +427,9 @@ def _option_row(prefs: ParserPrefs, only_global: bool, o: Option) -> T.List[_Row
     _coconut_where_default_0 = noChunk if _coconut_where_props_1.propShowDefault is None else stringChunk("(default: {_coconut_format_0})".format(_coconut_format_0=(_coconut_where_props_1.propShowDefault)))  #163 (line in Coconut source)
 
 
-    return ([] if isEmpty(_coconut_where_name_0) or isEmpty(_coconut_where_props_1.propHelp) else [(_coconut_where_props_1.propGroup, (extractChunk(_coconut_where_name_0), align(extractChunk((_coconut_op_U3c_U3c_U2f_U3e_U3e)(_coconut_where_props_1.propHelp, _coconut_where_default_0))))),])  #157 (line in Coconut source)
+    return ([] if  #157 (line in Coconut source)
+        isEmpty(_coconut_where_name_0) or isEmpty(_coconut_where_props_1.propHelp)  #158 (line in Coconut source)
+        else [(_coconut_where_props_1.propGroup, (extractChunk(_coconut_where_name_0), align(extractChunk((_coconut_op_U3c_U3c_U2f_U3e_U3e)(_coconut_where_props_1.propHelp, _coconut_where_default_0))))),])  #159 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_option_row)  #155 (line in Coconut source)
 
@@ -429,7 +441,9 @@ def _level(groups: T.Tuple[str, ...]) -> int:  #166 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_level)  #166 (line in Coconut source)
 
 
-def _titled(default: str, printed_and_docs: (_coconut.typing.Tuple[T.FrozenSet[str], T.Tuple[Chunk[Doc], ...]]), entry: (_coconut.typing.Tuple[T.Tuple[str, ...], Chunk[Doc]])) -> (_coconut.typing.Tuple[T.FrozenSet[str], T.Tuple[Chunk[Doc], ...]]):  #169 (line in Coconut source)
+def _titled(  #169 (line in Coconut source)
+    default: str, printed_and_docs: (_coconut.typing.Tuple[T.FrozenSet[str], T.Tuple[Chunk[Doc], ...]]), entry: (_coconut.typing.Tuple[T.Tuple[str, ...], Chunk[Doc]])) -> (  #170 (line in Coconut source)
+    _coconut.typing.Tuple[T.FrozenSet[str], T.Tuple[Chunk[Doc], ...]]):  #171 (line in Coconut source)
     """
     Adds a group of options, with its title and those of the groups that it's
     in that haven't been printed yet:
@@ -444,7 +458,11 @@ def _titled(default: str, printed_and_docs: (_coconut.typing.Tuple[T.FrozenSet[s
     _coconut_where_groups_0, _coconut_where_table_0 = entry  #184 (line in Coconut source)
     *_coconut_where_outer_0, _coconut_where_title_0 = _coconut_where_groups_0 or (default,)  #185 (line in Coconut source)
     _coconut_where_parents_0 = [Chunk(Just(_title(i, name))) for i, name in enumerate(_coconut_where_outer_0) if name not in _coconut_where_printed_0]  #186 (line in Coconut source)
-    _coconut_where_own_0 = fmap(lambda doc: ((above)(_title(0, _coconut_where_title_0), doc) if not _coconut_where_outer_0 else indent(2 * (_level(_coconut_where_groups_0) - 1), (above)(pretty("- {_coconut_format_0}".format(_coconut_format_0=(_coconut_where_title_0))), indent(2, doc)))), _coconut_where_table_0)  #187 (line in Coconut source)
+    _coconut_where_own_0 = fmap(  #187 (line in Coconut source)
+        lambda doc:  #188 (line in Coconut source)
+            ((above)(_title(0, _coconut_where_title_0), doc) if not  #189 (line in Coconut source)
+            _coconut_where_outer_0 else indent(2 * (_level(_coconut_where_groups_0) - 1), (above)(pretty("- {_coconut_format_0}".format(_coconut_format_0=(_coconut_where_title_0))), indent(2, doc))))  #190 (line in Coconut source)
+        , _coconut_where_table_0)  #191 (line in Coconut source)
 
 
     return (_coconut_where_printed_0 | frozenset(_coconut_where_groups_0), _coconut_where_docs_0 + (vcatChunks([*_coconut_where_parents_0, _coconut_where_own_0]),))  #182 (line in Coconut source)
@@ -465,9 +483,15 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_title)  #196 (line in Coconut 
 @_coconut_tco  #199 (line in Coconut source)
 def _options_desc(only_global: bool, prefs: ParserPrefs, p: Parser) -> Chunk[Doc]:  #199 (line in Coconut source)
     _coconut_where_default_1 = "Global options:" if only_global else "Available options:"  #201 (line in Coconut source)
-    _coconut_where_rows_0 = ((list)((flatten)(mapParser(lambda _, o: _option_row(prefs, only_global, o), p))))  #202 (line in Coconut source)
+    _coconut_where_rows_0 = (  #202 (line in Coconut source)
+        (list)(  #205 (line in Coconut source)
+        (flatten)(  #204 (line in Coconut source)
+        mapParser(lambda _, o: _option_row(prefs, only_global, o), p))))  #203 (line in Coconut source)
     _coconut_where_deepest_0 = max((_level(groups) for groups, _ in _coconut_where_rows_0), default=0)  #207 (line in Coconut source)
-    _coconut_where_tables_0 = [(groups, tabulate(prefs.prefTabulateFill, [(n, indent(2 * (_coconut_where_deepest_0 - _level(groups)), h)) for n, h in table])) for groups, table in collectby(_coconut.operator.itemgetter((0)), _coconut_where_rows_0, _coconut.operator.itemgetter((1))).items()]  #208 (line in Coconut source)
+    _coconut_where_tables_0 = [(  #208 (line in Coconut source)
+            groups,  #211 (line in Coconut source)
+            tabulate(prefs.prefTabulateFill, [(n, indent(2 * (_coconut_where_deepest_0 - _level(groups)), h)) for n, h in table]))  #212 (line in Coconut source)
+        for groups, table in collectby(_coconut.operator.itemgetter((0)), _coconut_where_rows_0, _coconut.operator.itemgetter((1))).items()]  #214 (line in Coconut source)
 
 
     return _coconut_tail_call_of(vsepChunks)(reduce(_coconut_partial(_titled, _coconut_where_default_1), _coconut_where_tables_0, (frozenset(), ()))[1])  #200 (line in Coconut source)
@@ -540,7 +564,10 @@ else:  #234 (line in Coconut source)
                 title = _coconut_match_set_name_title  #236 (line in Coconut source)
                 commands = _coconut_match_set_name_commands  #236 (line in Coconut source)
 # (so that the commands without a title come first when there are other options)
-                return [(title, tabulate(prefs.prefTabulateFill, [(pretty(name), align(extractChunk(sub.infoProgDesc))) for name, sub in commands])),]  #236 (line in Coconut source)
+                return [(title,  #238 (line in Coconut source)
+                        tabulate(  #239 (line in Coconut source)
+                            prefs.prefTabulateFill,  #240 (line in Coconut source)
+                            [(pretty(name), align(extractChunk(sub.infoProgDesc))) for name, sub in commands])),]  #241 (line in Coconut source)
 
 
         if not _coconut_match_check_2:  #246 (line in Coconut source)
@@ -566,7 +593,10 @@ def cmdDesc(prefs: ParserPrefs, p: Parser) -> T.List[(_coconut.typing.Tuple[_coc
     cmdDesc :: ParserPrefs -> Parser a -> [(Maybe String, Chunk Doc)]
     -- the title and the commands of each group of them
     """  #253 (line in Coconut source)
-    return ((list)((flatten)(mapParser(lambda _, o: _commands(prefs, o), p))))  #254 (line in Coconut source)
+    return (  #254 (line in Coconut source)
+        (list)(  #257 (line in Coconut source)
+        (flatten)(  #256 (line in Coconut source)
+        mapParser(lambda _, o: _commands(prefs, o), p))))  #255 (line in Coconut source)
 
 
 # Parts of the help:
@@ -669,7 +699,9 @@ def parserHelp(prefs: ParserPrefs, p: Parser) -> ParserHelp:  #320 (line in Coco
     parserHelp :: ParserPrefs -> Parser a -> ParserHelp
     -- the options and commands
     """  #324 (line in Coconut source)
-    _coconut_where_commands_0 = [fmap((_coconut_partial(above, pretty(("Available commands:" if title is None else title)))), vcatChunks(tables)) for title, tables in collectby(_coconut.operator.itemgetter((0)), cmdDesc(prefs, p), _coconut.operator.itemgetter((1))).items()]  #326 (line in Coconut source)
+    _coconut_where_commands_0 = [  #326 (line in Coconut source)
+        fmap((_coconut_partial(above, pretty(("Available commands:" if title is None else title)))), vcatChunks(tables))  #327 (line in Coconut source)
+        for title, tables in collectby(_coconut.operator.itemgetter((0)), cmdDesc(prefs, p), _coconut.operator.itemgetter((1))).items()]  #328 (line in Coconut source)
 
 
     return _coconut_tail_call_of(bodyHelp)(vsepChunks([fullDesc(prefs, p), *_coconut_where_commands_0]))  #325 (line in Coconut source)
@@ -688,4 +720,21 @@ def parserGlobals(prefs: ParserPrefs, p: Parser) -> ParserHelp:  #332 (line in C
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserGlobals)  #332 (line in Coconut source)
 
 
-__all__ = ["cmdDesc", "briefDesc", "missingDesc", "fullDesc", "globalDesc", "ParserHelp", "errorHelp", "suggestionsHelp", "headerHelp", "usageHelp", "descriptionHelp", "bodyHelp", "globalsHelp", "footerHelp", "parserHelp", "parserUsage", "parserGlobals"]  #339 (line in Coconut source)
+__all__ = [  #339 (line in Coconut source)
+    "cmdDesc",  #340 (line in Coconut source)
+    "briefDesc",  #341 (line in Coconut source)
+    "missingDesc",  #342 (line in Coconut source)
+    "fullDesc",  #343 (line in Coconut source)
+    "globalDesc",  #344 (line in Coconut source)
+    "ParserHelp",  #345 (line in Coconut source)
+    "errorHelp",  #346 (line in Coconut source)
+    "suggestionsHelp",  #347 (line in Coconut source)
+    "headerHelp",  #348 (line in Coconut source)
+    "usageHelp",  #349 (line in Coconut source)
+    "descriptionHelp",  #350 (line in Coconut source)
+    "bodyHelp",  #351 (line in Coconut source)
+    "globalsHelp",  #352 (line in Coconut source)
+    "footerHelp",  #353 (line in Coconut source)
+    "parserHelp",  #354 (line in Coconut source)
+    "parserUsage",  #355 (line in Coconut source)
+    "parserGlobals"]  #356 (line in Coconut source)

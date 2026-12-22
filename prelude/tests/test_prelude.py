@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x49901ba2
+# __coconut_hash__ = 0x254239bb
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_prelude.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -560,7 +560,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Monad)  #288 (line in Coco
 
 
 def test_do() -> None:  #333 (line in Coconut source)
-    assert Left(3) == do([Right(1), Right(2), Left(3), Right(4)], lambda *xs: error(repr(xs)))  #334 (line in Coconut source)
+    assert Left(3) == do([  #334 (line in Coconut source)
+        Right(1),  #335 (line in Coconut source)
+        Right(2),  #336 (line in Coconut source)
+        Left(3),  #337 (line in Coconut source)
+        Right(4)],  #338 (line in Coconut source)
+        lambda *xs: error(repr(xs)))  #339 (line in Coconut source)
     @_coconut_partial(do, [Right(1), Right(2)])  #340 (line in Coconut source)
     @_coconut_tco  #341 (line in Coconut source)
     def right3(x: int, y: int) -> Either[T.Any, int]:  #341 (line in Coconut source)

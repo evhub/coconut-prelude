@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2b65fa55
+# __coconut_hash__ = 0xef0efbd6
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Binary/Get.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ enough input. Long chains of binds run in constant stack space.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -2038,4 +2038,60 @@ getWordhost = getWord64host  #514 (line in Coconut source)
 getInthost = getInt64host  #515 (line in Coconut source)
 
 
-__all__ = ["Get", "asGet", "runGet", "runGetOrFail", "ByteOffset", "Decoder", "Fail", "Partial", "Done", "runGetIncremental", "pushChunk", "pushChunks", "pushEndOfInput", "runGetState", "skip", "isEmpty", "bytesRead", "isolate", "lookAhead", "lookAheadM", "lookAheadE", "label", "getByteString", "getLazyByteString", "getLazyByteStringNul", "getRemainingLazyByteString", "getBytes", "remaining", "getWord8", "getInt8", "getWordhost", "getInthost", "getWord16be", "getWord32be", "getWord64be", "getInt16be", "getInt32be", "getInt64be", "getFloatbe", "getDoublebe", "getWord16le", "getWord32le", "getWord64le", "getInt16le", "getInt32le", "getInt64le", "getFloatle", "getDoublele", "getWord16host", "getWord32host", "getWord64host", "getInt16host", "getInt32host", "getInt64host", "getFloathost", "getDoublehost"]  #518 (line in Coconut source)
+__all__ = [  #518 (line in Coconut source)
+    "Get",  #519 (line in Coconut source)
+    "asGet",  #520 (line in Coconut source)
+    "runGet",  #521 (line in Coconut source)
+    "runGetOrFail",  #522 (line in Coconut source)
+    "ByteOffset",  #523 (line in Coconut source)
+    "Decoder",  #524 (line in Coconut source)
+    "Fail",  #525 (line in Coconut source)
+    "Partial",  #526 (line in Coconut source)
+    "Done",  #527 (line in Coconut source)
+    "runGetIncremental",  #528 (line in Coconut source)
+    "pushChunk",  #529 (line in Coconut source)
+    "pushChunks",  #530 (line in Coconut source)
+    "pushEndOfInput",  #531 (line in Coconut source)
+    "runGetState",  #532 (line in Coconut source)
+    "skip",  #533 (line in Coconut source)
+    "isEmpty",  #534 (line in Coconut source)
+    "bytesRead",  #535 (line in Coconut source)
+    "isolate",  #536 (line in Coconut source)
+    "lookAhead",  #537 (line in Coconut source)
+    "lookAheadM",  #538 (line in Coconut source)
+    "lookAheadE",  #539 (line in Coconut source)
+    "label",  #540 (line in Coconut source)
+    "getByteString",  #541 (line in Coconut source)
+    "getLazyByteString",  #542 (line in Coconut source)
+    "getLazyByteStringNul",  #543 (line in Coconut source)
+    "getRemainingLazyByteString",  #544 (line in Coconut source)
+    "getBytes",  #545 (line in Coconut source)
+    "remaining",  #546 (line in Coconut source)
+    "getWord8",  #547 (line in Coconut source)
+    "getInt8",  #548 (line in Coconut source)
+    "getWordhost",  #549 (line in Coconut source)
+    "getInthost",  #550 (line in Coconut source)
+    "getWord16be",  #551 (line in Coconut source)
+    "getWord32be",  #552 (line in Coconut source)
+    "getWord64be",  #553 (line in Coconut source)
+    "getInt16be",  #554 (line in Coconut source)
+    "getInt32be",  #555 (line in Coconut source)
+    "getInt64be",  #556 (line in Coconut source)
+    "getFloatbe",  #557 (line in Coconut source)
+    "getDoublebe",  #558 (line in Coconut source)
+    "getWord16le",  #559 (line in Coconut source)
+    "getWord32le",  #560 (line in Coconut source)
+    "getWord64le",  #561 (line in Coconut source)
+    "getInt16le",  #562 (line in Coconut source)
+    "getInt32le",  #563 (line in Coconut source)
+    "getInt64le",  #564 (line in Coconut source)
+    "getFloatle",  #565 (line in Coconut source)
+    "getDoublele",  #566 (line in Coconut source)
+    "getWord16host",  #567 (line in Coconut source)
+    "getWord32host",  #568 (line in Coconut source)
+    "getWord64host",  #569 (line in Coconut source)
+    "getInt16host",  #570 (line in Coconut source)
+    "getInt32host",  #571 (line in Coconut source)
+    "getInt64host",  #572 (line in Coconut source)
+    "getFloathost",  #573 (line in Coconut source)
+    "getDoublehost"]  #574 (line in Coconut source)

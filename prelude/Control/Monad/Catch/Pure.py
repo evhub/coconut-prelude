@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3becf10a
+# __coconut_hash__ = 0x1ab0d56f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Catch/Pure.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ State, or none at all: Catch), for example to test code without IO.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -157,7 +157,8 @@ class CatchT(_coconut_data_fields_CatchT[_coconut_typevar_M_0, _coconut_typevar_
 
 
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], CatchT[_coconut_typevar_M_0, _coconut_typevar_B_2]]) -> CatchT[_coconut_typevar_M_0, _coconut_typevar_B_2]:  #28 (line in Coconut source)
-        return CatchT(self.exceptT.__bind__(lambda x: asCatchT(func(x)).exceptT))  #28 (line in Coconut source)
+        return CatchT(  #28 (line in Coconut source)
+            self.exceptT.__bind__(lambda x: asCatchT(func(x)).exceptT))  #29 (line in Coconut source)
 
 
     @staticmethod  #32 (line in Coconut source)
@@ -264,5 +265,10 @@ def mapCatchT(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> Catch
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapCatchT)  #87 (line in Coconut source)
 
 
-__all__ = ["CatchT", "Catch", "runCatchT", "runCatch", "mapCatchT"]  #94 (line in Coconut source)
+__all__ = [  #94 (line in Coconut source)
+    "CatchT",  #95 (line in Coconut source)
+    "Catch",  #96 (line in Coconut source)
+    "runCatchT",  #97 (line in Coconut source)
+    "runCatch",  #98 (line in Coconut source)
+    "mapCatchT"]  #99 (line in Coconut source)
 __all__.extend(_Catch.__all__)  # NOQA (re-exported; pyright reads this form)  #101 (line in Coconut source)

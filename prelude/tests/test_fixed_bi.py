@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd8767c27
+# __coconut_hash__ = 0x8c797f57
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_fixed_bi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -312,7 +312,9 @@ class Two(_coconut.typing.NamedTuple("Two", [("x", 'T.Any'), ("y", 'T.Any')])): 
 
 
 def test_read_helpers() -> None:  #144 (line in Coconut source)
-    reader = (lambda name: lambda s: [*readsUnaryWith(readsPrec, "One", One, name, s), *readsBinaryWith(readsPrec, readsPrec, "Two", Two, name, s)])  #145 (line in Coconut source)
+    reader = (lambda name: lambda s: [  #145 (line in Coconut source)
+        *readsUnaryWith(readsPrec, "One", One, name, s),  #146 (line in Coconut source)
+        *readsBinaryWith(readsPrec, readsPrec, "Two", Two, name, s)])  #147 (line in Coconut source)
     assert readsData(reader, 0, "One 1 rest") == [(One(1), " rest"),]  #149 (line in Coconut source)
     assert readsData(reader, 0, "(Two 1 (Just 2))") == [(Two(1, Just(2)), ""),]  #150 (line in Coconut source)
     assert readsData(reader, 11, "One 1") == []  #151 (line in Coconut source)

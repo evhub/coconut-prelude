@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6955b726
+# __coconut_hash__ = 0x3702384c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Dynamic/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ Data.Typeable), to be taken out again at the type they were put in at.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -203,12 +203,20 @@ def dynApp(func: Dynamic, arg: Dynamic) -> Dynamic:  #64 (line in Coconut source
     dynApp :: Dynamic -> Dynamic -> Dynamic
     -- dynApply, raising an error if the types don't match
     """  #68 (line in Coconut source)
-    if (isinstance)((result := dynApply(func, arg)), Just):  #69 (line in Coconut source)
-        return result.x  #69 (line in Coconut source)
-    return _coconut_tail_call_of(error)("Type error in dynamic application.\nCan't apply function {_coconut_format_0} to argument {_coconut_format_1}".format(_coconut_format_0=(_show_rep(0, func.rep)), _coconut_format_1=(_show_rep(0, arg.rep))))  #69 (line in Coconut source)
+    if (isinstance)((result := dynApply(func, arg)), Just):  #70 (line in Coconut source)
+        return result.x  #70 (line in Coconut source)
+    return _coconut_tail_call_of(error)(  #71 (line in Coconut source)
+            "Type error in dynamic application.\nCan't apply function {_coconut_format_0} to argument {_coconut_format_1}".format(_coconut_format_0=(_show_rep(0, func.rep)), _coconut_format_1=(_show_rep(0, arg.rep))))  #72 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dynApp)  #64 (line in Coconut source)
 
 
-__all__ = ["Dynamic", "toDyn", "fromDynamic", "fromDyn", "dynTypeRep", "dynApply", "dynApp"]  #77 (line in Coconut source)
+__all__ = [  #77 (line in Coconut source)
+    "Dynamic",  #78 (line in Coconut source)
+    "toDyn",  #79 (line in Coconut source)
+    "fromDynamic",  #80 (line in Coconut source)
+    "fromDyn",  #81 (line in Coconut source)
+    "dynTypeRep",  #82 (line in Coconut source)
+    "dynApply",  #83 (line in Coconut source)
+    "dynApp"]  #84 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcaa52ae1
+# __coconut_hash__ = 0xa22f3cd3
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Safe/Exact.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ aren't lazy.)
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -277,4 +277,32 @@ zipWith3ExactNote = _note("Safe.Exact.zipWith3ExactNote", zipWith3ExactMay)  #14
 zipWith3Exact = _coconut_partial(zipWith3ExactNote, "the lists have different lengths")  #148 (line in Coconut source)
 
 
-__all__ = ["takeExactMay", "takeExactDef", "takeExactNote", "takeExact", "dropExactMay", "dropExactDef", "dropExactNote", "dropExact", "splitAtExactMay", "splitAtExactDef", "splitAtExactNote", "splitAtExact", "zipExactMay", "zipExactDef", "zipExactNote", "zipExact", "zipWithExactMay", "zipWithExactDef", "zipWithExactNote", "zipWithExact", "zip3ExactMay", "zip3ExactDef", "zip3ExactNote", "zip3Exact", "zipWith3ExactMay", "zipWith3ExactDef", "zipWith3ExactNote", "zipWith3Exact"]  #151 (line in Coconut source)
+__all__ = [  #151 (line in Coconut source)
+    "takeExactMay",  #152 (line in Coconut source)
+    "takeExactDef",  #153 (line in Coconut source)
+    "takeExactNote",  #154 (line in Coconut source)
+    "takeExact",  #155 (line in Coconut source)
+    "dropExactMay",  #156 (line in Coconut source)
+    "dropExactDef",  #157 (line in Coconut source)
+    "dropExactNote",  #158 (line in Coconut source)
+    "dropExact",  #159 (line in Coconut source)
+    "splitAtExactMay",  #160 (line in Coconut source)
+    "splitAtExactDef",  #161 (line in Coconut source)
+    "splitAtExactNote",  #162 (line in Coconut source)
+    "splitAtExact",  #163 (line in Coconut source)
+    "zipExactMay",  #164 (line in Coconut source)
+    "zipExactDef",  #165 (line in Coconut source)
+    "zipExactNote",  #166 (line in Coconut source)
+    "zipExact",  #167 (line in Coconut source)
+    "zipWithExactMay",  #168 (line in Coconut source)
+    "zipWithExactDef",  #169 (line in Coconut source)
+    "zipWithExactNote",  #170 (line in Coconut source)
+    "zipWithExact",  #171 (line in Coconut source)
+    "zip3ExactMay",  #172 (line in Coconut source)
+    "zip3ExactDef",  #173 (line in Coconut source)
+    "zip3ExactNote",  #174 (line in Coconut source)
+    "zip3Exact",  #175 (line in Coconut source)
+    "zipWith3ExactMay",  #176 (line in Coconut source)
+    "zipWith3ExactDef",  #177 (line in Coconut source)
+    "zipWith3ExactNote",  #178 (line in Coconut source)
+    "zipWith3Exact"]  #179 (line in Coconut source)

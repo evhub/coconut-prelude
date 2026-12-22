@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd807daa2
+# __coconut_hash__ = 0xc62cb5e2
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Options/Applicative/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Types: what option parsers are made of.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -413,8 +413,11 @@ class ReadM(_coconut_data_fields_ReadM[_coconut_typevar_A_0], Monadic[_coconut_t
         return ReadM(lambda s: fmap(func, self.run(s)))  #64 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], ReadM[_coconut_typevar_B_1]]) -> ReadM[_coconut_typevar_B_1]:  #66 (line in Coconut source)
-        return ReadM(lambda s: (either)(Left, lambda x: func(x).run(s), self.run(s)))  #66 (line in Coconut source)
+    def __bind__(  #66 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0],  #67 (line in Coconut source)
+        ReadM[_coconut_typevar_B_1]]) -> ReadM[_coconut_typevar_B_1]:  #66 (line in Coconut source)
+        return ReadM(  #66 (line in Coconut source)
+            lambda s: (either)(Left, lambda x: func(x).run(s), self.run(s)))  #67 (line in Coconut source)
 
 
     @staticmethod  #70 (line in Coconut source)
@@ -436,7 +439,8 @@ class ReadM(_coconut_data_fields_ReadM[_coconut_typevar_A_0], Monadic[_coconut_t
 
     def __alt__(self, other: ReadM[_coconut_typevar_B_2]) -> ReadM[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_2]]:  #79 (line in Coconut source)
         second = T.cast(T.Any, (asTypeOf)(other, self))  #80 (line in Coconut source)
-        return ReadM(lambda s: (either)(lambda err: (either)(_coconut_base_compose(err.__mappend__, (Left, 0, False)), Right, second.run(s)), Right, self.run(s)))  #81 (line in Coconut source)
+        return ReadM(  #81 (line in Coconut source)
+            lambda s: (either)(lambda err: (either)(_coconut_base_compose(err.__mappend__, (Left, 0, False)), Right, second.run(s)), Right, self.run(s)))  #82 (line in Coconut source)
 
 
 #: readerAsk :: ReadM String
@@ -502,7 +506,8 @@ class Completer(_coconut.typing.NamedTuple("Completer", [("runCompleter", '_coco
 
 
     def __mappend__(self, other: Completer) -> Completer:  #114 (line in Coconut source)
-        return Completer(lambda word: (bind)(self.runCompleter(word), (lambda xs: (fmap)((_coconut_left_section(_coconut.operator.add, xs)), other.runCompleter(word)))))  #114 (line in Coconut source)
+        return Completer(  #114 (line in Coconut source)
+            lambda word: (bind)(self.runCompleter(word), (lambda xs: (fmap)((_coconut_left_section(_coconut.operator.add, xs)), other.runCompleter(word)))))  #115 (line in Coconut source)
 
 
 
@@ -755,7 +760,14 @@ class OptProperties(_coconut.typing.NamedTuple("OptProperties", [("propVisibilit
         __replace__ = _coconut.data_copy_replace  #154 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (propVisibility, propHelp, propMetaVar, propShowDefault, propShowGlobal, propDescMod, propGroup,) = _coconut.data_field_getters(7)  #154 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #154 (line in Coconut source)
-    def __new__(cls, propVisibility: OptVisibility=Visible(), propHelp: Chunk[Doc]=noChunk, propMetaVar: str="", propShowDefault: _coconut.typing.Optional[str]=None, propShowGlobal: bool=True, propDescMod: _coconut.typing.Optional[(_coconut.typing.Callable[[Doc], Doc])]=None, propGroup: T.Tuple[str, ...]=()):  #154 (line in Coconut source)
+    def __new__(cls,  #154 (line in Coconut source)
+        propVisibility: OptVisibility=Visible(),  #155 (line in Coconut source)
+        propHelp: Chunk[Doc]=noChunk,  #156 (line in Coconut source)
+        propMetaVar: str="",  #157 (line in Coconut source)
+        propShowDefault: _coconut.typing.Optional[str]=None,  #158 (line in Coconut source)
+        propShowGlobal: bool=True,  #159 (line in Coconut source)
+        propDescMod: _coconut.typing.Optional[(_coconut.typing.Callable[[Doc], Doc])]=None,  #160 (line in Coconut source)
+        propGroup: T.Tuple[str, ...]=()):  #161 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (propVisibility, propHelp, propMetaVar, propShowDefault, propShowGlobal, propDescMod, propGroup))  #154 (line in Coconut source)
     if not TYPE_CHECKING:  #154 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4], 5: __new__.__defaults__[5], 6: __new__.__defaults__[6]}  #154 (line in Coconut source)
@@ -1215,7 +1227,14 @@ _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_var
 if TYPE_CHECKING:  #234 (line in Coconut source)
     class _coconut_data_fields_ParserInfo(_coconut.typing.Tuple['Parser[_coconut_typevar_A_2]', 'bool', 'Chunk[Doc]', 'Chunk[Doc]', 'Chunk[Doc]', 'int', 'ArgPolicy'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #234 (line in Coconut source)
         __match_args__ = ('infoParser', 'infoFullDesc', 'infoProgDesc', 'infoHeader', 'infoFooter', 'infoFailureCode', 'infoPolicy')  #234 (line in Coconut source)
-        def __new__(cls, infoParser: 'Parser[_coconut_typevar_A_2]', infoFullDesc: 'bool', infoProgDesc: 'Chunk[Doc]', infoHeader: 'Chunk[Doc]', infoFooter: 'Chunk[Doc]', infoFailureCode: 'int', infoPolicy: 'ArgPolicy'):  #234 (line in Coconut source)
+        def __new__(cls,  #234 (line in Coconut source)
+            infoParser: 'Parser[_coconut_typevar_A_2]',  #235 (line in Coconut source)
+            infoFullDesc: 'bool',  #236 (line in Coconut source)
+            infoProgDesc: 'Chunk[Doc]',  #237 (line in Coconut source)
+            infoHeader: 'Chunk[Doc]',  #238 (line in Coconut source)
+            infoFooter: 'Chunk[Doc]',  #239 (line in Coconut source)
+            infoFailureCode: 'int',  #240 (line in Coconut source)
+            infoPolicy: 'ArgPolicy'):  #241 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #234 (line in Coconut source)
         @_coconut.property  #234 (line in Coconut source)
         def infoParser(self) -> 'Parser[_coconut_typevar_A_2]':  #234 (line in Coconut source)
@@ -1273,7 +1292,14 @@ class ParserInfo(_coconut_data_fields_ParserInfo[_coconut_typevar_A_2], _coconut
         __replace__ = _coconut.data_copy_replace  #234 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (infoParser, infoFullDesc, infoProgDesc, infoHeader, infoFooter, infoFailureCode, infoPolicy,) = _coconut.data_field_getters(7)  #234 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #234 (line in Coconut source)
-    def __new__(cls, infoParser: Parser[_coconut_typevar_A_2], infoFullDesc: bool=True, infoProgDesc: Chunk[Doc]=noChunk, infoHeader: Chunk[Doc]=noChunk, infoFooter: Chunk[Doc]=noChunk, infoFailureCode: int=1, infoPolicy: ArgPolicy=Intersperse()):  #234 (line in Coconut source)
+    def __new__(cls,  #234 (line in Coconut source)
+        infoParser: Parser[_coconut_typevar_A_2],  #235 (line in Coconut source)
+        infoFullDesc: bool=True,  #236 (line in Coconut source)
+        infoProgDesc: Chunk[Doc]=noChunk,  #237 (line in Coconut source)
+        infoHeader: Chunk[Doc]=noChunk,  #238 (line in Coconut source)
+        infoFooter: Chunk[Doc]=noChunk,  #239 (line in Coconut source)
+        infoFailureCode: int=1,  #240 (line in Coconut source)
+        infoPolicy: ArgPolicy=Intersperse()):  #241 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (infoParser, infoFullDesc, infoProgDesc, infoHeader, infoFooter, infoFailureCode, infoPolicy))  #234 (line in Coconut source)
     if not TYPE_CHECKING:  #234 (line in Coconut source)
         _coconut_data_defaults = {1: __new__.__defaults__[0], 2: __new__.__defaults__[1], 3: __new__.__defaults__[2], 4: __new__.__defaults__[3], 5: __new__.__defaults__[4], 6: __new__.__defaults__[5]}  #234 (line in Coconut source)
@@ -1405,7 +1431,17 @@ class ParserPrefs(_coconut.typing.NamedTuple("ParserPrefs", [("prefMultiSuffix",
         __replace__ = _coconut.data_copy_replace  #264 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (prefMultiSuffix, prefDisambiguate, prefShowHelpOnError, prefShowHelpOnEmpty, prefBacktrack, prefColumns, prefHelpLongEquals, prefHelpShowGlobal, prefTabulateFill, prefBriefHangPoint,) = _coconut.data_field_getters(10)  #264 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #264 (line in Coconut source)
-    def __new__(cls, prefMultiSuffix: str="", prefDisambiguate: bool=False, prefShowHelpOnError: bool=False, prefShowHelpOnEmpty: bool=False, prefBacktrack: Backtracking=Backtrack(), prefColumns: int=80, prefHelpLongEquals: bool=False, prefHelpShowGlobal: bool=False, prefTabulateFill: int=24, prefBriefHangPoint: int=35):  #264 (line in Coconut source)
+    def __new__(cls,  #264 (line in Coconut source)
+        prefMultiSuffix: str="",  #265 (line in Coconut source)
+        prefDisambiguate: bool=False,  #266 (line in Coconut source)
+        prefShowHelpOnError: bool=False,  #267 (line in Coconut source)
+        prefShowHelpOnEmpty: bool=False,  #268 (line in Coconut source)
+        prefBacktrack: Backtracking=Backtrack(),  #269 (line in Coconut source)
+        prefColumns: int=80,  #270 (line in Coconut source)
+        prefHelpLongEquals: bool=False,  #271 (line in Coconut source)
+        prefHelpShowGlobal: bool=False,  #272 (line in Coconut source)
+        prefTabulateFill: int=24,  #273 (line in Coconut source)
+        prefBriefHangPoint: int=35):  #274 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (prefMultiSuffix, prefDisambiguate, prefShowHelpOnError, prefShowHelpOnEmpty, prefBacktrack, prefColumns, prefHelpLongEquals, prefHelpShowGlobal, prefTabulateFill, prefBriefHangPoint))  #264 (line in Coconut source)
     if not TYPE_CHECKING:  #264 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4], 5: __new__.__defaults__[5], 6: __new__.__defaults__[6], 7: __new__.__defaults__[7], 8: __new__.__defaults__[8], 9: __new__.__defaults__[9]}  #264 (line in Coconut source)
@@ -1931,4 +1967,70 @@ else:  #353 (line in Coconut source)
 
 
 
-__all__ = ["IsCmdStart", "CmdStart", "CmdCont", "ParseError", "ErrorMsg", "InfoMsg", "ShowHelpText", "UnknownError", "MissingError", "ExpectsArgError", "UnexpectedError", "ReadM", "readerAsk", "readerAbort", "readerError", "Completer", "noCompleter", "mkCompleter", "OptReader", "OptionReader", "FlagReader", "ArgReader", "CmdReader", "OptVisibility", "Internal", "Hidden", "Visible", "OptProperties", "Option", "optionNames", "Parser", "Nil", "NoParser", "Opt", "Mapped", "Mult", "Alt", "Many", "ArgPolicy", "Intersperse", "NoIntersperse", "AllPositionals", "ForwardOptions", "ParserInfo", "Backtracking", "Backtrack", "NoBacktrack", "SubparserInline", "ParserPrefs", "Context", "ParserHelp", "helpText", "renderHelp", "ParserFailure", "CompletionResult", "ParserResult", "Success", "Failure", "CompletionInvoked", "overFailure", "OptTree", "Leaf", "MultNode", "AltNode", "BindNode", "filterOptional"]  #366 (line in Coconut source)
+__all__ = [  #366 (line in Coconut source)
+    "IsCmdStart",  #367 (line in Coconut source)
+    "CmdStart",  #368 (line in Coconut source)
+    "CmdCont",  #369 (line in Coconut source)
+    "ParseError",  #370 (line in Coconut source)
+    "ErrorMsg",  #371 (line in Coconut source)
+    "InfoMsg",  #372 (line in Coconut source)
+    "ShowHelpText",  #373 (line in Coconut source)
+    "UnknownError",  #374 (line in Coconut source)
+    "MissingError",  #375 (line in Coconut source)
+    "ExpectsArgError",  #376 (line in Coconut source)
+    "UnexpectedError",  #377 (line in Coconut source)
+    "ReadM",  #378 (line in Coconut source)
+    "readerAsk",  #379 (line in Coconut source)
+    "readerAbort",  #380 (line in Coconut source)
+    "readerError",  #381 (line in Coconut source)
+    "Completer",  #382 (line in Coconut source)
+    "noCompleter",  #383 (line in Coconut source)
+    "mkCompleter",  #384 (line in Coconut source)
+    "OptReader",  #385 (line in Coconut source)
+    "OptionReader",  #386 (line in Coconut source)
+    "FlagReader",  #387 (line in Coconut source)
+    "ArgReader",  #388 (line in Coconut source)
+    "CmdReader",  #389 (line in Coconut source)
+    "OptVisibility",  #390 (line in Coconut source)
+    "Internal",  #391 (line in Coconut source)
+    "Hidden",  #392 (line in Coconut source)
+    "Visible",  #393 (line in Coconut source)
+    "OptProperties",  #394 (line in Coconut source)
+    "Option",  #395 (line in Coconut source)
+    "optionNames",  #396 (line in Coconut source)
+    "Parser",  #397 (line in Coconut source)
+    "Nil",  #398 (line in Coconut source)
+    "NoParser",  #399 (line in Coconut source)
+    "Opt",  #400 (line in Coconut source)
+    "Mapped",  #401 (line in Coconut source)
+    "Mult",  #402 (line in Coconut source)
+    "Alt",  #403 (line in Coconut source)
+    "Many",  #404 (line in Coconut source)
+    "ArgPolicy",  #405 (line in Coconut source)
+    "Intersperse",  #406 (line in Coconut source)
+    "NoIntersperse",  #407 (line in Coconut source)
+    "AllPositionals",  #408 (line in Coconut source)
+    "ForwardOptions",  #409 (line in Coconut source)
+    "ParserInfo",  #410 (line in Coconut source)
+    "Backtracking",  #411 (line in Coconut source)
+    "Backtrack",  #412 (line in Coconut source)
+    "NoBacktrack",  #413 (line in Coconut source)
+    "SubparserInline",  #414 (line in Coconut source)
+    "ParserPrefs",  #415 (line in Coconut source)
+    "Context",  #416 (line in Coconut source)
+    "ParserHelp",  #417 (line in Coconut source)
+    "helpText",  #418 (line in Coconut source)
+    "renderHelp",  #419 (line in Coconut source)
+    "ParserFailure",  #420 (line in Coconut source)
+    "CompletionResult",  #421 (line in Coconut source)
+    "ParserResult",  #422 (line in Coconut source)
+    "Success",  #423 (line in Coconut source)
+    "Failure",  #424 (line in Coconut source)
+    "CompletionInvoked",  #425 (line in Coconut source)
+    "overFailure",  #426 (line in Coconut source)
+    "OptTree",  #427 (line in Coconut source)
+    "Leaf",  #428 (line in Coconut source)
+    "MultNode",  #429 (line in Coconut source)
+    "AltNode",  #430 (line in Coconut source)
+    "BindNode",  #431 (line in Coconut source)
+    "filterOptional"]  #432 (line in Coconut source)

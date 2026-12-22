@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5da0e73e
+# __coconut_hash__ = 0x3f916038
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Text/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ System.IO functions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -95,4 +95,16 @@ from prelude.System.IO import hPutStr  # NOQA (re-exported)  #6 (line in Coconut
 from prelude.System.IO import hPutStrLn  # NOQA (re-exported)  #6 (line in Coconut source)
 
 
-__all__ = ["putStr", "putStrLn", "getLine", "getContents", "interact", "readFile", "writeFile", "appendFile", "hGetLine", "hGetContents", "hPutStr", "hPutStrLn"]  #22 (line in Coconut source)
+__all__ = [  #22 (line in Coconut source)
+    "putStr",  #23 (line in Coconut source)
+    "putStrLn",  #24 (line in Coconut source)
+    "getLine",  #25 (line in Coconut source)
+    "getContents",  #26 (line in Coconut source)
+    "interact",  #27 (line in Coconut source)
+    "readFile",  #28 (line in Coconut source)
+    "writeFile",  #29 (line in Coconut source)
+    "appendFile",  #30 (line in Coconut source)
+    "hGetLine",  #31 (line in Coconut source)
+    "hGetContents",  #32 (line in Coconut source)
+    "hPutStr",  #33 (line in Coconut source)
+    "hPutStrLn"]  #34 (line in Coconut source)

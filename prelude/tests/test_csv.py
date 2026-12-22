@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe9470555
+# __coconut_hash__ = 0x5712ddf6
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_csv.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -308,13 +308,15 @@ def test_records() -> None:  #45 (line in Coconut source)
     assert C.encode([("a", 1), ("b,c", 2), ('say "hi"', 3)]) == b'a,1\r\n"b,c",2\r\n"say ""hi""",3\r\n'  #46 (line in Coconut source)
     assert C.decode(Row, C.NoHeader(), "a,1\nb,2\n") == Right([("a", 1), ("b", 2)])  #47 (line in Coconut source)
     assert C.decode(Row, C.HasHeader(), b"name,n\r\na,1\r\n") == Right([("a", 1),])  #48 (line in Coconut source)
-    assert C.decode(Row, C.NoHeader(), "a,1\nb,x\n") == Left('conversion error in record 2: field 2: expected Int, got "x"')  #49 (line in Coconut source)
+    assert C.decode(Row, C.NoHeader(), "a,1\nb,x\n") == Left(  #49 (line in Coconut source)
+        'conversion error in record 2: field 2: expected Int, got "x"')  #50 (line in Coconut source)
     assert "3 fields" in C.decode(Row, C.NoHeader(), "a,1,2").x  #52 (line in Coconut source)
     assert C.decode(Person, C.NoHeader(), "Alan,41,") == Right([people[1],])  #53 (line in Coconut source)
     assert C.decode(T.List[float], C.NoHeader(), "1,2.5\n\n3\n") == Right([[1.0, 2.5], [3.0,]])  #54 (line in Coconut source)
     assert C.decode(T.Tuple[int, ...], C.NoHeader(), "1,2") == Right([(1, 2),])  #55 (line in Coconut source)
     assert C.decode(C.Only[int], C.NoHeader(), "1\n2") == Right([C.Only(1), C.Only(2)])  #56 (line in Coconut source)
-    assert (C.decode(T.Any, C.NoHeader(), '"a\nb",c'), C.decode(T.Any, C.NoHeader(), "")) == (Right([["a\nb", "c"],]), Right([]))  #57 (line in Coconut source)
+    assert (C.decode(T.Any, C.NoHeader(), '"a\nb",c'), C.decode(T.Any, C.NoHeader(), "")) == (  #57 (line in Coconut source)
+        Right([["a\nb", "c"],]), Right([]))  #58 (line in Coconut source)
     assert (isinstance)(C.decode(T.Any, C.NoHeader(), '"abc'), Left)  #60 (line in Coconut source)
     assert C.decode(Pair[int], C.NoHeader(), "1,2") == Right([Pair(1, 2),])  #61 (line in Coconut source)
 
@@ -328,7 +330,8 @@ def test_named_records() -> None:  #64 (line in Coconut source)
     assert C.decodeByName(Person, text) == Right((["name", "age", "email"], people))  #67 (line in Coconut source)
     assert C.encodeByName(["age", "name"], people) == b"age,name\r\n36,Ada\r\n41,Alan\r\n"  #68 (line in Coconut source)
     assert C.decodeByName(Person, "name,age\nAda,1") == Left('conversion error in record 1: no field named "email"')  #69 (line in Coconut source)
-    assert C.decodeByName(Person, "name,age,email\nAda,x,") == Left('conversion error in record 1: field "age": expected Int, got "x"')  #70 (line in Coconut source)
+    assert C.decodeByName(Person, "name,age,email\nAda,x,") == Left(  #70 (line in Coconut source)
+        'conversion error in record 1: field "age": expected Int, got "x"')  #71 (line in Coconut source)
     assert C.decodeByName(T.Dict[str, int], "a,b\n1,2") == Right((["a", "b"], [{"a": 1, "b": 2},]))  #73 (line in Coconut source)
     assert C.encodeByName(["b",], [{"a": 1, "b": 2},]) == b"b\r\n2\r\n"  #74 (line in Coconut source)
     assert ((isinstance)(C.decodeByName(Person, ""), Left), C.encodeDefaultOrderedByName([])) == (True, b"")  #75 (line in Coconut source)
@@ -357,12 +360,25 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options)  #80 (line in Coc
 
 def test_fields() -> None:  #93 (line in Coconut source)
     values = ["a", b"b", 1, 2.5, True, nothing, Just(3), Sum(4), Red(), Celsius(5.0), Left("x"), None]  #94 (line in Coconut source)
-    types = [str, bytes, int, float, bool, Maybe[int], Maybe[int], Sum[int], Color, Celsius, Either[str, int], T.Optional[int]]  #95 (line in Coconut source)
+    types = [  #95 (line in Coconut source)
+        str,  #96 (line in Coconut source)
+        bytes,  #97 (line in Coconut source)
+        int,  #98 (line in Coconut source)
+        float,  #99 (line in Coconut source)
+        bool,  #100 (line in Coconut source)
+        Maybe[int],  #101 (line in Coconut source)
+        Maybe[int],  #102 (line in Coconut source)
+        Sum[int],  #103 (line in Coconut source)
+        Color,  #104 (line in Coconut source)
+        Celsius,  #105 (line in Coconut source)
+        Either[str, int],  #106 (line in Coconut source)
+        T.Optional[int]]  #107 (line in Coconut source)
     fields = list(map(C.toField, values))  #109 (line in Coconut source)
     assert fields == ["a", "b", "1", "2.5", "true", "", "3", "4", "Red", "5.0C", "x", ""]  #110 (line in Coconut source)
     assert [C.parseField(tp, s) for tp, s in zip(types, fields)] == [Right(x) for x in values]  #111 (line in Coconut source)
     assert C.parseField(Either[str, int], "7") == Right(Right(7))  #112 (line in Coconut source)
-    assert (C.parseField(Color, "Blue"), C.parseField(Celsius, "5")) == (Left('expected Color, got "Blue"'), Left("no unit"))  #113 (line in Coconut source)
+    assert (C.parseField(Color, "Blue"), C.parseField(Celsius, "5")) == (  #113 (line in Coconut source)
+        Left('expected Color, got "Blue"'), Left("no unit"))  #114 (line in Coconut source)
     assert (isinstance)(raised(lambda: C.toField({})), TypeError)  #116 (line in Coconut source)
     assert C.decode(T.Any, C.NoHeader(), b"\xff,1") == Right([["\udcff", "1"],])  #117 (line in Coconut source)
 
@@ -372,9 +388,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fields)  #93 (line in Coco
 
 def test_manual() -> None:  #120 (line in Coconut source)
     rec = C.namedRecord([C.namedField("x", 1), C.namedField("y", 2)])  #121 (line in Coconut source)
-    assert (C.field(rec, "x", int), C.lookup(rec, "z"), C.index(["5",], 0, int), C.index([], 0)) == (Right(1), Left('no field named "z"'), Right(5), Left("invalid field index 0"))  #122 (line in Coconut source)
+    assert (C.field(rec, "x", int), C.lookup(rec, "z"), C.index(["5",], 0, int), C.index([], 0)) == (  #122 (line in Coconut source)
+        Right(1), Left('no field named "z"'), Right(5), Left("invalid field index 0"))  #123 (line in Coconut source)
     assert C.decodeWithP(lambda rec: C.index(rec, 1, int), C.defaultDecodeOptions, C.NoHeader(), "a,1") == Right([1,])  #125 (line in Coconut source)
-    assert C.decodeByNameWithP(lambda rec: C.field(rec, "b", int), C.defaultDecodeOptions, "a,b\n1,2") == Right((["a", "b"], [2,]))  #126 (line in Coconut source)
+    assert C.decodeByNameWithP(lambda rec: C.field(rec, "b", int), C.defaultDecodeOptions, "a,b\n1,2") == Right(  #126 (line in Coconut source)
+        (["a", "b"], [2,]))  #127 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_manual)  #120 (line in Coconut source)
@@ -382,13 +400,15 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_manual)  #120 (line in Coc
 
 def test_streaming_and_building() -> None:  #131 (line in Coconut source)
     lines = ["a,1\n", "b,x\n", "c,3\n"]  #132 (line in Coconut source)
-    assert list(S.decode(Row, S.NoHeader(), lines)) == [Right(("a", 1)), Left('conversion error in record 2: field 2: expected Int, got "x"'), Right(("c", 3))]  #133 (line in Coconut source)
+    assert list(S.decode(Row, S.NoHeader(), lines)) == [  #133 (line in Coconut source)
+        Right(("a", 1)), Left('conversion error in record 2: field 2: expected Int, got "x"'), Right(("c", 3))]  #134 (line in Coconut source)
     endless = ("{_coconut_format_0},{_coconut_format_1}\n".format(_coconut_format_0=(i), _coconut_format_1=(i)) for i in count())  #136 (line in Coconut source)
     assert list(_coconut_iter_getitem(S.decode(Row, S.HasHeader(), endless), _coconut.slice(None, 2))) == [Right(("1", 1)), Right(("2", 2))]  #137 (line in Coconut source)
     names, rows = S.decodeByName(City, io.StringIO("Name,People\nOslo,5\n"))  #138 (line in Coconut source)
     assert (names, list(rows)) == (["Name", "People"], [Right(City("Oslo", 5)),])  #139 (line in Coconut source)
     assert [(isinstance)(r, Left) for r in S.decodeByName(City, [])[1]] == [True,]  #140 (line in Coconut source)
-    built = ((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(B.encodeHeader(["name", "age"]), B.encodeNamedRecord(["name", "age"], people[0])), B.encodeRecord(("x", 1))))  #141 (line in Coconut source)
+    built = ((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #141 (line in Coconut source)
+        B.encodeHeader(["name", "age"]), B.encodeNamedRecord(["name", "age"], people[0])), B.encodeRecord(("x", 1))))  #142 (line in Coconut source)
     assert toLazyByteString(built) == b"name,age\r\nAda,36\r\nx,1\r\n"  #144 (line in Coconut source)
     assert toLazyByteString(B.encodeDefaultOrderedNamedRecord(City("Oslo", 5))) == b"Oslo,5\r\n"  #145 (line in Coconut source)
 

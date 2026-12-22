@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x64534fa4
+# __coconut_hash__ = 0xc819b51b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Options/Applicative/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -50,7 +50,7 @@ Haskell's flag' is flag_, and str is str_.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -148,6 +148,33 @@ from prelude.Options.Applicative.Types import CompletionInvoked  # NOQA (re-expo
 from prelude.Options.Applicative.Types import overFailure  # NOQA (re-exported)  #45 (line in Coconut source)
 
 
-__all__ = ["ParseError", "ErrorMsg", "InfoMsg", "ShowHelpText", "UnknownError", "MissingError", "ExpectsArgError", "UnexpectedError", "ReadM", "readerAsk", "Completer", "mkCompleter", "Option", "Parser", "ParserInfo", "ParserPrefs", "ParserHelp", "ParserFailure", "CompletionResult", "ParserResult", "Success", "Failure", "CompletionInvoked", "overFailure", "many", "some", "optional"]  #73 (line in Coconut source)
+__all__ = [  #73 (line in Coconut source)
+    "ParseError",  #74 (line in Coconut source)
+    "ErrorMsg",  #75 (line in Coconut source)
+    "InfoMsg",  #76 (line in Coconut source)
+    "ShowHelpText",  #77 (line in Coconut source)
+    "UnknownError",  #78 (line in Coconut source)
+    "MissingError",  #79 (line in Coconut source)
+    "ExpectsArgError",  #80 (line in Coconut source)
+    "UnexpectedError",  #81 (line in Coconut source)
+    "ReadM",  #82 (line in Coconut source)
+    "readerAsk",  #83 (line in Coconut source)
+    "Completer",  #84 (line in Coconut source)
+    "mkCompleter",  #85 (line in Coconut source)
+    "Option",  #86 (line in Coconut source)
+    "Parser",  #87 (line in Coconut source)
+    "ParserInfo",  #88 (line in Coconut source)
+    "ParserPrefs",  #89 (line in Coconut source)
+    "ParserHelp",  #90 (line in Coconut source)
+    "ParserFailure",  #91 (line in Coconut source)
+    "CompletionResult",  #92 (line in Coconut source)
+    "ParserResult",  #93 (line in Coconut source)
+    "Success",  #94 (line in Coconut source)
+    "Failure",  #95 (line in Coconut source)
+    "CompletionInvoked",  #96 (line in Coconut source)
+    "overFailure",  #97 (line in Coconut source)
+    "many",  #98 (line in Coconut source)
+    "some",  #99 (line in Coconut source)
+    "optional"]  #100 (line in Coconut source)
 __all__.extend(_Builder.__all__)  # NOQA (re-exported; pyright reads this form)  #102 (line in Coconut source)
 __all__.extend(_Extra.__all__)  # NOQA (re-exported; pyright reads this form)  #103 (line in Coconut source)

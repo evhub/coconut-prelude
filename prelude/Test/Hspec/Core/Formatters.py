@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfc1e410
+# __coconut_hash__ = 0x93ca8242
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Formatters.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ those, whose fields are actions in FormatM:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -241,7 +241,21 @@ class FormatConfig(_coconut.typing.NamedTuple("FormatConfig", [("write", '_cocon
         __replace__ = _coconut.data_copy_replace  #52 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (write, results, startTime, startCPUTime, useColor, reportProgress, outputUnicode, useDiff, diffContext, printTimes, printCpuTime, usedSeed, expectedTotalCount, expertMode,) = _coconut.data_field_getters(14)  #52 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #52 (line in Coconut source)
-    def __new__(cls, write: _coconut.typing.Callable[[str], T.Any], results: IORef[T.Tuple[(_coconut.typing.Tuple[Path, Item]), ...]], startTime: float, startCPUTime: float, useColor: bool=False, reportProgress: bool=False, outputUnicode: bool=True, useDiff: bool=True, diffContext: Maybe[int]=Just(3), printTimes: bool=False, printCpuTime: bool=False, usedSeed: int=0, expectedTotalCount: int=0, expertMode: bool=False):  #52 (line in Coconut source)
+    def __new__(cls,  #52 (line in Coconut source)
+        write: _coconut.typing.Callable[[str], T.Any],  #53 (line in Coconut source)
+        results: IORef[T.Tuple[(_coconut.typing.Tuple[Path, Item]), ...]],  #54 (line in Coconut source)
+        startTime: float,  #55 (line in Coconut source)
+        startCPUTime: float,  #56 (line in Coconut source)
+        useColor: bool=False,  #57 (line in Coconut source)
+        reportProgress: bool=False,  #58 (line in Coconut source)
+        outputUnicode: bool=True,  #59 (line in Coconut source)
+        useDiff: bool=True,  #60 (line in Coconut source)
+        diffContext: Maybe[int]=Just(3),  #61 (line in Coconut source)
+        printTimes: bool=False,  #62 (line in Coconut source)
+        printCpuTime: bool=False,  #63 (line in Coconut source)
+        usedSeed: int=0,  #64 (line in Coconut source)
+        expectedTotalCount: int=0,  #65 (line in Coconut source)
+        expertMode: bool=False):  #66 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (write, results, startTime, startCPUTime, useColor, reportProgress, outputUnicode, useDiff, diffContext, printTimes, printCpuTime, usedSeed, expectedTotalCount, expertMode))  #52 (line in Coconut source)
     if not TYPE_CHECKING:  #52 (line in Coconut source)
         _coconut_data_defaults = {4: __new__.__defaults__[0], 5: __new__.__defaults__[1], 6: __new__.__defaults__[2], 7: __new__.__defaults__[3], 8: __new__.__defaults__[4], 9: __new__.__defaults__[5], 10: __new__.__defaults__[6], 11: __new__.__defaults__[7], 12: __new__.__defaults__[8], 13: __new__.__defaults__[9]}  #52 (line in Coconut source)
@@ -355,7 +369,8 @@ def writeTransient(text: str) -> FormatM[Unit]:  #118 (line in Coconut source)
     writeTransient :: String -> FormatM ()
     -- writes something that the next write replaces, if that's possible
     """  #122 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(getConfigValue(((lambda _coconut_obj: _coconut_obj.reportProgress) if TYPE_CHECKING else _coconut.operator.attrgetter("reportProgress"))), (lambda possible: write("\r\x1b[K{_coconut_format_0}\r".format(_coconut_format_0=(text))) if possible else _none))  #123 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(getConfigValue(((lambda _coconut_obj: _coconut_obj.reportProgress) if TYPE_CHECKING else _coconut.operator.attrgetter("reportProgress"))),  #123 (line in Coconut source)
+        (lambda possible: write("\r\x1b[K{_coconut_format_0}\r".format(_coconut_format_0=(text))) if possible else _none))  #124 (line in Coconut source)
 
 
 #: the escape codes of the colors
@@ -503,11 +518,15 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #215 (
 
 #: getCPUTime :: FormatM (Maybe Seconds)
 #: -- Nothing() unless it's to be shown
-getCPUTime: FormatM[Maybe[float]] = FormatM(lambda config: IO(lambda: Just(_time.process_time() - config.startCPUTime) if config.printCpuTime else Nothing()))  #219 (line in Coconut source)
+getCPUTime: FormatM[Maybe[float]] = FormatM(lambda config: IO(  #219 (line in Coconut source)
+    lambda: Just(_time.process_time() - config.startCPUTime) if config.printCpuTime else Nothing()))  #220 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #219 (line in Coconut source)
 
 #: getFailMessages :: FormatM [FailureRecord]
-getFailMessages: FormatM[T.List[FailureRecord]] = (fmap)(lambda results: [FailureRecord(item.itemResult.location, path, item.itemResult.reason) for path, item in results if (isinstance)(item.itemResult, Failure)], _results())  #224 (line in Coconut source)
+getFailMessages: FormatM[T.List[FailureRecord]] = (fmap)(lambda results: [  #224 (line in Coconut source)
+    FailureRecord(item.itemResult.location, path, item.itemResult.reason)  #225 (line in Coconut source)
+    for path, item in results if (isinstance)(item.itemResult, Failure)],  #226 (line in Coconut source)
+    _results())  #224 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #224 (line in Coconut source)
 
 
@@ -548,7 +567,13 @@ class Formatter(_coconut.typing.NamedTuple("Formatter", [("formatterStarted", 'F
         __replace__ = _coconut.data_copy_replace  #233 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (formatterStarted, formatterGroupStarted, formatterGroupDone, formatterItemStarted, formatterItemDone, formatterDone,) = _coconut.data_field_getters(6)  #233 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #233 (line in Coconut source)
-    def __new__(cls, formatterStarted: FormatM[T.Any]=_none, formatterGroupStarted: _coconut.typing.Callable[[Path], FormatM[T.Any]]=const(_none), formatterGroupDone: _coconut.typing.Callable[[Path], FormatM[T.Any]]=const(_none), formatterItemStarted: _coconut.typing.Callable[[Path], FormatM[T.Any]]=const(_none), formatterItemDone: _coconut.typing.Callable[[Path, Item], FormatM[T.Any]]=const(_none), formatterDone: FormatM[T.Any]=_none):  #233 (line in Coconut source)
+    def __new__(cls,  #233 (line in Coconut source)
+        formatterStarted: FormatM[T.Any]=_none,  #234 (line in Coconut source)
+        formatterGroupStarted: _coconut.typing.Callable[[Path], FormatM[T.Any]]=const(_none),  #235 (line in Coconut source)
+        formatterGroupDone: _coconut.typing.Callable[[Path], FormatM[T.Any]]=const(_none),  #236 (line in Coconut source)
+        formatterItemStarted: _coconut.typing.Callable[[Path], FormatM[T.Any]]=const(_none),  #237 (line in Coconut source)
+        formatterItemDone: _coconut.typing.Callable[[Path, Item], FormatM[T.Any]]=const(_none),  #238 (line in Coconut source)
+        formatterDone: FormatM[T.Any]=_none):  #239 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (formatterStarted, formatterGroupStarted, formatterGroupDone, formatterItemStarted, formatterItemDone, formatterDone))  #233 (line in Coconut source)
     if not TYPE_CHECKING:  #233 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4], 5: __new__.__defaults__[5]}  #233 (line in Coconut source)
@@ -844,7 +869,12 @@ async def _specdoc_item(path: Path, item: Item) -> FormatM[T.Any]:  #301 (line i
     n = await getFailCount  #302 (line in Coconut source)
     times = await _times(item.itemDuration)  #303 (line in Coconut source)
     failed = " FAILED [{_coconut_format_0}]".format(_coconut_format_0=(n)) if (isinstance)(item.itemResult, Failure) else ""  #304 (line in Coconut source)
-    return _color_of(item.itemResult)((seqM)((seqM)(writeLine("{_coconut_format_0}{_coconut_format_1}{_coconut_format_2}{_coconut_format_3}".format(_coconut_format_0=(_indentation(path)), _coconut_format_1=(path[1]), _coconut_format_2=(failed), _coconut_format_3=(times))), _indent_by(_indentation(path) + "  ", item.itemInfo)), _reason_pending(_indentation(path) + "  ", item.itemResult)))  #305 (line in Coconut source)
+    return _color_of(item.itemResult)(  #305 (line in Coconut source)
+        (seqM)(  #308 (line in Coconut source)
+        (seqM)(  #307 (line in Coconut source)
+        writeLine("{_coconut_format_0}{_coconut_format_1}{_coconut_format_2}{_coconut_format_3}".format(_coconut_format_0=(_indentation(path)), _coconut_format_1=(path[1]), _coconut_format_2=(failed), _coconut_format_3=(times))),  #306 (line in Coconut source)
+        _indent_by(_indentation(path) + "  ", item.itemInfo)),  #307 (line in Coconut source)
+        _reason_pending(_indentation(path) + "  ", item.itemResult)))  #308 (line in Coconut source)
 
 
 
@@ -888,11 +918,15 @@ def formatLocation(location: SrcLoc) -> str:  #330 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatLocation)  #330 (line in Coconut source)
 
 
-_chunk = _re.compile(r"\\(?:\d+|ACK|CAN|DC[1-4]|DEL|DLE|ENQ|EOT|ESC|ETB|ETX|NAK|NUL|SOH|STX|SUB|SYN|EM|FS|GS|RS|SI|SO|US|[abfnrtv&'\"\\])" + r"|[^\W_]+|.")  #339 (line in Coconut source)
+_chunk = _re.compile(  #339 (line in Coconut source)
+    r"\\(?:\d+|ACK|CAN|DC[1-4]|DEL|DLE|ENQ|EOT|ESC|ETB|ETX|NAK|NUL|SOH|STX|SUB|SYN|EM|FS|GS|RS|SI|SO|US|[abfnrtv&'\"\\])"  #340 (line in Coconut source)
+    + r"|[^\W_]+|.")  #341 (line in Coconut source)
 
 
 def _line_changes(expected: str, actual: str) -> T.List[T.Any]:  #345 (line in Coconut source)
-    return [fmap("".join, d.__bimap__("".join, ident)) for d in getGroupedDiff(_chunk.findall(expected), _chunk.findall(actual))]  #346 (line in Coconut source)
+    return [  #346 (line in Coconut source)
+        fmap("".join, d.__bimap__("".join, ident))  #347 (line in Coconut source)
+        for d in getGroupedDiff(_chunk.findall(expected), _chunk.findall(actual))]  #348 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line_changes)  #345 (line in Coconut source)
@@ -955,7 +989,9 @@ else:  #352 (line in Coconut source)
 
                     _coconut_where_start_0 = 0 if first else n  #363 (line in Coconut source)
                     _coconut_where_end_0 = len(lines) - (0 if last else n)  #364 (line in Coconut source)
-                    return ([write(line) for line in lines[:_coconut_where_start_0]] + [withInfoColor(write("@@ {_coconut_format_0} lines omitted @@".format(_coconut_format_0=(_coconut_where_end_0 - _coconut_where_start_0)))),] + [write(line) for line in lines[_coconut_where_end_0:]])  #358 (line in Coconut source)
+                    return ([write(line) for line in lines[:_coconut_where_start_0]]  #359 (line in Coconut source)
+                        + [withInfoColor(write("@@ {_coconut_format_0} lines omitted @@".format(_coconut_format_0=(_coconut_where_end_0 - _coconut_where_start_0)))),]  #360 (line in Coconut source)
+                        + [write(line) for line in lines[_coconut_where_end_0:]])  #361 (line in Coconut source)
 
                 else:  #358 (line in Coconut source)
                     _coconut_match_check_3 = False  #358 (line in Coconut source)
@@ -988,7 +1024,10 @@ def _diff_lines(context: Maybe[int], expected: str, actual: str) -> (_coconut.ty
     """How to write each line of what's expected, and of what there was."""  #369 (line in Coconut source)
     runs = getGroupedDiff(expected.split("\n"), actual.split("\n"))  #370 (line in Coconut source)
 # (a line that changed is shown with only what changed in it colored)
-    changed = {i: _line_changes(run.first[0], after.second[0]) for i, (run, after) in enumerate(zip(runs, runs[1:])) if (isinstance)(run, First) and (isinstance)(after, Second) and len(run.first) == len(after.second) == 1}  #372 (line in Coconut source)
+    changed = {  #372 (line in Coconut source)
+        i: _line_changes(run.first[0], after.second[0])  #373 (line in Coconut source)
+        for i, (run, after) in enumerate(zip(runs, runs[1:]))  #374 (line in Coconut source)
+        if (isinstance)(run, First) and (isinstance)(after, Second) and len(run.first) == len(after.second) == 1}  #375 (line in Coconut source)
 
     @_coconut_tco  #378 (line in Coconut source)
     def side(i: int, run: T.Any, wanted: type, chunk: _coconut.typing.Callable[[str], FormatM[Unit]]) -> T.List[FormatM[T.Any]]:  #378 (line in Coconut source)
@@ -1019,12 +1058,18 @@ def _diff_lines(context: Maybe[int], expected: str, actual: str) -> (_coconut.ty
                 return []  #383 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #384 (line in Coconut source)
             changes = changed.get(i if wanted is First else i - 1)  #385 (line in Coconut source)
-            return [chunk(line) for line in run[0]] if changes is None else [(asTypeOf)(mapM_(lambda d: write(d[0]) if (isinstance)(d, Both) else chunk(d[0]), [d for d in changes if (isinstance)(d, (Both, wanted))]), _none),]  #386 (line in Coconut source)
+            return [chunk(line) for line in run[0]] if changes is None else [  #386 (line in Coconut source)
+                (asTypeOf)(  #389 (line in Coconut source)
+                mapM_(lambda d: write(d[0]) if (isinstance)(d, Both) else chunk(d[0]), [  #387 (line in Coconut source)
+                    d for d in changes if (isinstance)(d, (Both, wanted))]),  #388 (line in Coconut source)
+                _none),]  #389 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(side, None, {"int": lambda: int, "T": lambda: T, "type": lambda: type, "_coconut": lambda: _coconut, "str": lambda: str, "FormatM": lambda: FormatM, "Unit": lambda: Unit})  #378 (line in Coconut source)
 
 
-    return ([line for i, run in enumerate(runs) for line in side(i, run, First, extraChunk)], [line for i, run in enumerate(runs) for line in side(i, run, Second, missingChunk)])  #392 (line in Coconut source)
+    return (  #392 (line in Coconut source)
+        [line for i, run in enumerate(runs) for line in side(i, run, First, extraChunk)],  #393 (line in Coconut source)
+        [line for i, run in enumerate(runs) for line in side(i, run, Second, missingChunk)])  #394 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_diff_lines)  #368 (line in Coconut source)
@@ -1036,7 +1081,7 @@ _margin = " " * 7  #398 (line in Coconut source)
 @_coconut_tco  #401 (line in Coconut source)
 def _write_side(label: str, lines: T.List[FormatM[T.Any]]) -> FormatM[T.Any]:  #401 (line in Coconut source)
     if TYPE_CHECKING:  #402 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((seqM)((seqM)(write("" if i == 0 else _margin + " " * len(label)), line), write("\n"))) for [i, line] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #402 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((seqM)((seqM)(write("" if i == 0 else _margin + " " * len(label)), line), write("\n"))) for [i, line] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #403 (line in Coconut source)
     else:  #402 (line in Coconut source)
         @_coconut_tco  #402 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #402 (line in Coconut source)
@@ -1047,7 +1092,7 @@ def _write_side(label: str, lines: T.List[FormatM[T.Any]]) -> FormatM[T.Any]:  #
                 _coconut_match_set_name_line = _coconut_sentinel  #402 (line in Coconut source)
                 i = _coconut_sentinel  #402 (line in Coconut source)
                 line = _coconut_sentinel  #402 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #402 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #403 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #402 (line in Coconut source)
             if _coconut_match_args_len == 1:  #402 (line in Coconut source)
@@ -1064,9 +1109,13 @@ def _write_side(label: str, lines: T.List[FormatM[T.Any]]) -> FormatM[T.Any]:  #
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((i, line)) => write("" if i == 0 else _margin + " " * len(label)) `seqM` line `seqM` write("\\n")),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #402 (line in Coconut source)
             if _coconut_match_check_4 is False:  #402 (line in Coconut source)
                 raise _coconut_FunctionMatchError('(def ((i, line)) => write("" if i == 0 else _margin + " " * len(label)) `seqM` line `seqM` write("\\n")),', _coconut_match_args)  #402 (line in Coconut source)
-            return _coconut_tail_call_of((seqM))((seqM)(write("" if i == 0 else _margin + " " * len(label)), line), write("\n"))  #402 (line in Coconut source)
+            return _coconut_tail_call_of((seqM))((seqM)(write("" if i == 0 else _margin + " " * len(label)), line), write("\n"))  #403 (line in Coconut source)
 
-    return _coconut_tail_call_of((asTypeOf))((seqM)(withFailColor(write(_margin + label)), mapM_((((lambda _coconut_lambda_arg_0: ([((seqM)((seqM)(write("" if i == 0 else _margin + " " * len(label)), line), write("\n"))) for [i, line] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), list(enumerate(lines)))), _none)  #402 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(  #405 (line in Coconut source)
+        (seqM)(withFailColor(write(_margin + label)), mapM_(  #402 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([((seqM)((seqM)(write("" if i == 0 else _margin + " " * len(label)), line), write("\n"))) for [i, line] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #403 (line in Coconut source)
+        list(enumerate(lines)))),  #404 (line in Coconut source)
+        _none)  #405 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_side)  #401 (line in Coconut source)
@@ -1170,7 +1219,9 @@ else:  #408 (line in Coconut source)
                 info = _coconut_match_set_name_info  #413 (line in Coconut source)
                 exc = _coconut_match_set_name_exc  #413 (line in Coconut source)
 
-                return _coconut_tail_call_of((seqM))((asTypeOf)(mapM_(_coconut_partial(_indent_by, _margin), info), _none), withFailColor(_indent_by(_margin, "uncaught exception: " + formatException(exc))))  #413 (line in Coconut source)
+                return _coconut_tail_call_of((seqM))(  #415 (line in Coconut source)
+                    (asTypeOf)(mapM_(_coconut_partial(_indent_by, _margin), info), _none),  #414 (line in Coconut source)
+                    withFailColor(_indent_by(_margin, "uncaught exception: " + formatException(exc))))  #415 (line in Coconut source)
 
 
 
@@ -1184,7 +1235,8 @@ else:  #408 (line in Coconut source)
 async def _write_difference(preface: Maybe[str], expected: str, actual: str) -> FormatM[T.Any]:  #420 (line in Coconut source)
     config = await getConfigValue(ident)  #421 (line in Coconut source)
 # (without a diff, everything is the same color as if nothing had changed)
-    expected_lines, actual_lines = _diff_lines(config.diffContext, expected, actual) if config.useDiff else (list(map(write, expected.split("\n"))), list(map(write, actual.split("\n"))))  #423 (line in Coconut source)
+    expected_lines, actual_lines = _diff_lines(config.diffContext, expected, actual) if config.useDiff else (  #423 (line in Coconut source)
+        list(map(write, expected.split("\n"))), list(map(write, actual.split("\n"))))  #424 (line in Coconut source)
     await ((asTypeOf)(mapM_(_coconut_partial(_indent_by, _margin), preface), _none))  #426 (line in Coconut source)
     await _write_side("expected: ", expected_lines)  #427 (line in Coconut source)
     return _write_side(" but got: ", actual_lines)  #428 (line in Coconut source)
@@ -1197,10 +1249,15 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_difference)  #419 (line 
 @do  #431 (line in Coconut source)
 async def _write_failure(n: int, record: FailureRecord) -> FormatM[T.Any]:  #432 (line in Coconut source)
     config = await getConfigValue(ident)  #433 (line in Coconut source)
-    await ((asTypeOf)(mapM_(lambda location: withInfoColor(writeLine("  " + formatLocation(location))), record.failureRecordLocation), _none))  #434 (line in Coconut source)
+    await (  #434 (line in Coconut source)
+        (asTypeOf)(  #436 (line in Coconut source)
+        mapM_(  #434 (line in Coconut source)
+        lambda location: withInfoColor(writeLine("  " + formatLocation(location))), record.failureRecordLocation),  #435 (line in Coconut source)
+        _none))  #436 (line in Coconut source)
     await writeLine("  {_coconut_format_0}) {_coconut_format_1}".format(_coconut_format_0=(n), _coconut_format_1=(formatRequirement(record.failureRecordPath))))  #437 (line in Coconut source)
     await _write_reason(record.failureRecordMessage)  #438 (line in Coconut source)
-    return writeLine("") if config.expertMode else (writeLine("\n  To rerun use: --match \"{_coconut_format_0}\" --seed {_coconut_format_1}\n".format(_coconut_format_0=(joinPath(record.failureRecordPath)), _coconut_format_1=(config.usedSeed))))  #439 (line in Coconut source)
+    return writeLine("") if config.expertMode else (  #439 (line in Coconut source)
+        writeLine("\n  To rerun use: --match \"{_coconut_format_0}\" --seed {_coconut_format_1}\n".format(_coconut_format_0=(joinPath(record.failureRecordPath)), _coconut_format_1=(config.usedSeed))))  #440 (line in Coconut source)
 
 
 
@@ -1213,7 +1270,7 @@ async def _failed_formatter() -> FormatM[T.Any]:  #445 (line in Coconut source)
     seed = await getConfigValue(((lambda _coconut_obj: _coconut_obj.usedSeed) if TYPE_CHECKING else _coconut.operator.attrgetter("usedSeed")))  #447 (line in Coconut source)
     await writeLine("")  #448 (line in Coconut source)
     if TYPE_CHECKING:  #449 (line in Coconut source)
-        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(_write_failure(n, record)) for [n, record] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #449 (line in Coconut source)
+        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(_write_failure(n, record)) for [n, record] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #451 (line in Coconut source)
     else:  #449 (line in Coconut source)
         @_coconut_tco  #449 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #449 (line in Coconut source)
@@ -1224,7 +1281,7 @@ async def _failed_formatter() -> FormatM[T.Any]:  #445 (line in Coconut source)
                 _coconut_match_set_name_record = _coconut_sentinel  #449 (line in Coconut source)
                 n = _coconut_sentinel  #449 (line in Coconut source)
                 record = _coconut_sentinel  #449 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #449 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #451 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #449 (line in Coconut source)
             if _coconut_match_args_len == 1:  #449 (line in Coconut source)
@@ -1241,9 +1298,14 @@ async def _failed_formatter() -> FormatM[T.Any]:  #445 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'`seqM` mapM_((def ((n, record)) => _write_failure(n, record)), list(enumerate(failures, 1)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #449 (line in Coconut source)
             if _coconut_match_check_6 is False:  #449 (line in Coconut source)
                 raise _coconut_FunctionMatchError('`seqM` mapM_((def ((n, record)) => _write_failure(n, record)), list(enumerate(failures, 1)))', _coconut_match_args)  #449 (line in Coconut source)
-            return _coconut_tail_call_of(_write_failure)(n, record)  #449 (line in Coconut source)
+            return _coconut_tail_call_of(_write_failure)(n, record)  #451 (line in Coconut source)
 
-    return _none if not failures else ((seqM)((seqM)(writeLine("Failures:\n"), mapM_((((lambda _coconut_lambda_arg_0: ([(_write_failure(n, record)) for [n, record] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), list(enumerate(failures, 1)))), writeLine("Randomized with seed {_coconut_format_0}\n".format(_coconut_format_0=(seed)))))  #449 (line in Coconut source)
+    return _none if not failures else (  #449 (line in Coconut source)
+        (seqM)(  #452 (line in Coconut source)
+        (seqM)(  #451 (line in Coconut source)
+        writeLine("Failures:\n"),  #450 (line in Coconut source)
+        mapM_((((lambda _coconut_lambda_arg_0: ([(_write_failure(n, record)) for [n, record] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), list(enumerate(failures, 1)))),  #451 (line in Coconut source)
+        writeLine("Randomized with seed {_coconut_format_0}\n".format(_coconut_format_0=(seed)))))  #452 (line in Coconut source)
 
 
 #: defaultFailedFormatter :: FormatM ()
@@ -1283,15 +1345,56 @@ failed_examples = silent._replace(formatterDone=(seqM)(defaultFailedFormatter, d
 
 
 #: progress :: Formatter
-progress = failed_examples._replace(formatterItemDone=lambda _, item: (_color_of(item.itemResult)(write("F" if (isinstance)(item.itemResult, Failure) else "."))))  #485 (line in Coconut source)
+progress = failed_examples._replace(formatterItemDone=lambda _, item: (  #485 (line in Coconut source)
+    _color_of(item.itemResult)(write("F" if (isinstance)(item.itemResult, Failure) else "."))))  #486 (line in Coconut source)
 
 
 #: specdoc :: Formatter
-specdoc = failed_examples._replace(formatterStarted=writeLine(""), formatterGroupStarted=lambda path: writeLine(_indentation(path) + path[1]), formatterItemDone=_specdoc_item)  #491 (line in Coconut source)
+specdoc = failed_examples._replace(  #491 (line in Coconut source)
+    formatterStarted=writeLine(""),  #492 (line in Coconut source)
+    formatterGroupStarted=lambda path: writeLine(_indentation(path) + path[1]),  #493 (line in Coconut source)
+    formatterItemDone=_specdoc_item)  #494 (line in Coconut source)
 
 
 #: checks :: Formatter
-checks = specdoc._replace(formatterItemStarted=lambda path: writeTransient("{_coconut_format_0}{_coconut_format_1} [ ]".format(_coconut_format_0=(_indentation(path)), _coconut_format_1=(path[1]))), formatterItemDone=_checks_item)  #499 (line in Coconut source)
+checks = specdoc._replace(  #499 (line in Coconut source)
+    formatterItemStarted=lambda path: writeTransient("{_coconut_format_0}{_coconut_format_1} [ ]".format(_coconut_format_0=(_indentation(path)), _coconut_format_1=(path[1]))),  #500 (line in Coconut source)
+    formatterItemDone=_checks_item)  #501 (line in Coconut source)
 
 
-__all__ = ["Path", "checks", "Item", "FailureRecord", "FormatConfig", "FormatM", "getConfigValue", "write", "writeLine", "writeTransient", "withInfoColor", "withSuccessColor", "withPendingColor", "withFailColor", "extraChunk", "missingChunk", "getSuccessCount", "getPendingCount", "getFailCount", "getTotalCount", "getExpectedTotalCount", "getRealTime", "getCPUTime", "getFailMessages", "Formatter", "silent", "formatRequirement", "joinPath", "formatLocation", "formatException", "defaultFailedFormatter", "defaultFooter", "failed_examples", "progress", "specdoc"]  #505 (line in Coconut source)
+__all__ = [  #505 (line in Coconut source)
+    "Path",  #506 (line in Coconut source)
+    "checks",  #507 (line in Coconut source)
+    "Item",  #508 (line in Coconut source)
+    "FailureRecord",  #509 (line in Coconut source)
+    "FormatConfig",  #510 (line in Coconut source)
+    "FormatM",  #511 (line in Coconut source)
+    "getConfigValue",  #512 (line in Coconut source)
+    "write",  #513 (line in Coconut source)
+    "writeLine",  #514 (line in Coconut source)
+    "writeTransient",  #515 (line in Coconut source)
+    "withInfoColor",  #516 (line in Coconut source)
+    "withSuccessColor",  #517 (line in Coconut source)
+    "withPendingColor",  #518 (line in Coconut source)
+    "withFailColor",  #519 (line in Coconut source)
+    "extraChunk",  #520 (line in Coconut source)
+    "missingChunk",  #521 (line in Coconut source)
+    "getSuccessCount",  #522 (line in Coconut source)
+    "getPendingCount",  #523 (line in Coconut source)
+    "getFailCount",  #524 (line in Coconut source)
+    "getTotalCount",  #525 (line in Coconut source)
+    "getExpectedTotalCount",  #526 (line in Coconut source)
+    "getRealTime",  #527 (line in Coconut source)
+    "getCPUTime",  #528 (line in Coconut source)
+    "getFailMessages",  #529 (line in Coconut source)
+    "Formatter",  #530 (line in Coconut source)
+    "silent",  #531 (line in Coconut source)
+    "formatRequirement",  #532 (line in Coconut source)
+    "joinPath",  #533 (line in Coconut source)
+    "formatLocation",  #534 (line in Coconut source)
+    "formatException",  #535 (line in Coconut source)
+    "defaultFailedFormatter",  #536 (line in Coconut source)
+    "defaultFooter",  #537 (line in Coconut source)
+    "failed_examples",  #538 (line in Coconut source)
+    "progress",  #539 (line in Coconut source)
+    "specdoc"]  #540 (line in Coconut source)

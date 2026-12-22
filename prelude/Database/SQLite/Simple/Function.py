@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf0605e61
+# __coconut_hash__ = 0xf2a468fd
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/Function.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ Database.SQLite.Simple.Function: functions of your own to call from SQL:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -127,7 +127,9 @@ else:  #25 (line in Coconut source)
 
 
 @_coconut_tco  #28 (line in Coconut source)
-def createFunction(conn: Connection, name: str, func: Function, deterministic: bool=False) -> IO[Either[T.Any, Unit]]:  #28 (line in Coconut source)
+def createFunction(  #28 (line in Coconut source)
+    conn: Connection, name: str, func: Function, deterministic: bool=False  #29 (line in Coconut source)
+    ) -> IO[Either[T.Any, Unit]]:  #30 (line in Coconut source)
     """
     createFunction :: Function f => Connection -> Text -> f -> IO (Either Error ())
     -- converts the arguments to what func's parameters are annotated as; its
@@ -137,17 +139,20 @@ def createFunction(conn: Connection, name: str, func: Function, deterministic: b
     """  #37 (line in Coconut source)
     _coconut_where_parsers_0, _coconut_where_rest_0 = _parameters(func)  #41 (line in Coconut source)
     _coconut_where_arity_0 = -1 if _coconut_where_rest_0 is not None else len(_coconut_where_parsers_0)  #42 (line in Coconut source)
-    _coconut_where_remember_0 = modifyIORef(conn.connectionFunctions, lambda known: (known | frozendict({name: known.get(name, frozenset()) | {_coconut_where_arity_0}})))  #43 (line in Coconut source)
+    _coconut_where_remember_0 = modifyIORef(conn.connectionFunctions, lambda known: (  #43 (line in Coconut source)
+        known | frozendict({name: known.get(name, frozenset()) | {_coconut_where_arity_0}})))  #44 (line in Coconut source)
 
     def _coconut_where_register_0() -> Unit:  #47 (line in Coconut source)
-        conn.connectionHandle.create_function(name, _coconut_where_arity_0, _coconut_partial(_evaluated, func, _coconut_where_parsers_0, _coconut_where_rest_0), deterministic=deterministic)  #48 (line in Coconut source)
+        conn.connectionHandle.create_function(  #48 (line in Coconut source)
+            name, _coconut_where_arity_0, _coconut_partial(_evaluated, func, _coconut_where_parsers_0, _coconut_where_rest_0), deterministic=deterministic)  #49 (line in Coconut source)
         return ()  #51 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_register_0, None, {"Unit": lambda: Unit})  #47 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((bind))(try_(IO(lambda: _coconut_where_register_0()), SQLError), (lambda result: (seqM)(_coconut_where_remember_0, IO.__pure__(Right(()))) if (isinstance)(result, Right) else IO.__pure__(Left(result.x))))  #38 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(try_(IO(lambda: _coconut_where_register_0()), SQLError),  #38 (line in Coconut source)
+        (lambda result: (seqM)(_coconut_where_remember_0, IO.__pure__(Right(()))) if (isinstance)(result, Right) else IO.__pure__(Left(result.x))))  #39 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(createFunction)  #28 (line in Coconut source)
 
@@ -178,17 +183,22 @@ def _parameters(func: Function) -> (_coconut.typing.Tuple[T.List[FieldParser[T.A
 
 
     several = [parser(param) for param in params if param.kind == param.VAR_POSITIONAL]  #75 (line in Coconut source)
-    one_each = [parser(param) for param in params if param.kind in (param.POSITIONAL_ONLY, param.POSITIONAL_OR_KEYWORD) and param.default is param.empty]  #76 (line in Coconut source)
+    one_each = [  #76 (line in Coconut source)
+        parser(param) for param in params  #77 (line in Coconut source)
+        if param.kind in (param.POSITIONAL_ONLY, param.POSITIONAL_OR_KEYWORD) and param.default is param.empty]  #78 (line in Coconut source)
     return one_each, several[0] if several else None  #80 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parameters)  #68 (line in Coconut source)
 
 
-def _evaluated(func: Function, parsers: T.List[FieldParser[T.Any]], rest: _coconut.typing.Optional[FieldParser[T.Any]], *args: T.Any,) -> T.Any:  #83 (line in Coconut source)
+def _evaluated(  #83 (line in Coconut source)
+    func: Function, parsers: T.List[FieldParser[T.Any]], rest: _coconut.typing.Optional[FieldParser[T.Any]], *args: T.Any,  #84 (line in Coconut source)
+    ) -> T.Any:  #85 (line in Coconut source)
     """What SQLite gets from calling func."""  #86 (line in Coconut source)
     try:  #87 (line in Coconut source)
-        result = func(*[_converted(parser, x, i) for i, (parser, x) in enumerate(zip([*parsers, *[rest,] * len(args)], args))])  #88 (line in Coconut source)
+        result = func(*[  #88 (line in Coconut source)
+            _converted(parser, x, i) for i, (parser, x) in enumerate(zip([*parsers, *[rest,] * len(args)], args))])  #89 (line in Coconut source)
         return fromSQLData(toField(unIO(result) if (isinstance)(result, IO) else result))  #91 (line in Coconut source)
     except Exception:  #92 (line in Coconut source)
         return None  #93 (line in Coconut source)
@@ -241,4 +251,7 @@ def _converted(parser: T.Any, x: T.Any, i: int) -> T.Any:  #96 (line in Coconut 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_converted)  #96 (line in Coconut source)
 
 
-__all__ = ["Function", "createFunction", "deleteFunction"]  #104 (line in Coconut source)
+__all__ = [  #104 (line in Coconut source)
+    "Function",  #105 (line in Coconut source)
+    "createFunction",  #106 (line in Coconut source)
+    "deleteFunction"]  #107 (line in Coconut source)

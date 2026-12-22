@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfbc94c3f
+# __coconut_hash__ = 0x92af2493
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Cont/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ it to their inner monad (see Control.Monad.Trans.Control).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -291,4 +291,9 @@ def liftCallCC(call_cc: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCallCC)  #61 (line in Coconut source)
 
 
-__all__ = ["MonadCont", "callCC", "label", "label_", "liftCallCC"]  #69 (line in Coconut source)
+__all__ = [  #69 (line in Coconut source)
+    "MonadCont",  #70 (line in Coconut source)
+    "callCC",  #71 (line in Coconut source)
+    "label",  #72 (line in Coconut source)
+    "label_",  #73 (line in Coconut source)
+    "liftCallCC"]  #74 (line in Coconut source)

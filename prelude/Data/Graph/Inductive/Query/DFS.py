@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7ebbef88
+# __coconut_hash__ = 0xb130337
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/DFS.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ they go through the whole graph rather than starting from some nodes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -147,7 +147,9 @@ _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_var
 _coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #31 (line in Coconut source)
 
 @_coconut_tco  #31 (line in Coconut source)
-def xdffWith(direction: CFun[_coconut_typevar_A_1, _coconut_typevar_B_1, T.List[int]], func: CFun[_coconut_typevar_A_1, _coconut_typevar_B_1, _coconut_typevar_C_2], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_1, _coconut_typevar_B_1]) -> T.List[Node[_coconut_typevar_C_2]]:  #31 (line in Coconut source)
+def xdffWith(  #31 (line in Coconut source)
+    direction: CFun[_coconut_typevar_A_1, _coconut_typevar_B_1, T.List[int]], func: CFun[_coconut_typevar_A_1, _coconut_typevar_B_1, _coconut_typevar_C_2], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_1, _coconut_typevar_B_1]  #32 (line in Coconut source)
+    ) -> T.List[Node[_coconut_typevar_C_2]]:  #33 (line in Coconut source)
     """
     xdffWith :: Graph gr => CFun a b [Node] -> CFun a b c -> [Node] -> gr a b -> [Tree c]
     -- a forest of the results of func for vs and the nodes they lead to,
@@ -165,7 +167,9 @@ _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_var
 _coconut_typevar_C_3 = _coconut.typing.TypeVar("_coconut_typevar_C_3", infer_variance=True)  #43 (line in Coconut source)
 
 @_coconut_tco  #43 (line in Coconut source)
-def xdfsWith(direction: CFun[_coconut_typevar_A_2, _coconut_typevar_B_2, T.List[int]], func: CFun[_coconut_typevar_A_2, _coconut_typevar_B_2, _coconut_typevar_C_3], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_2, _coconut_typevar_B_2]) -> T.List[_coconut_typevar_C_3]:  #43 (line in Coconut source)
+def xdfsWith(  #43 (line in Coconut source)
+    direction: CFun[_coconut_typevar_A_2, _coconut_typevar_B_2, T.List[int]], func: CFun[_coconut_typevar_A_2, _coconut_typevar_B_2, _coconut_typevar_C_3], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_2, _coconut_typevar_B_2]  #44 (line in Coconut source)
+    ) -> T.List[_coconut_typevar_C_3]:  #45 (line in Coconut source)
     """
     xdfsWith :: Graph gr => CFun a b [Node] -> CFun a b c -> [Node] -> gr a b -> [c]
     xdfsWith d f vs = preorderF . xdffWith d f vs
@@ -533,4 +537,35 @@ def condensation(g: _Graph) -> Gr[T.List[int], Unit]:  #259 (line in Coconut sou
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(condensation)  #259 (line in Coconut source)
 
 
-__all__ = ["CFun", "xdffWith", "xdfsWith", "dfsWith", "dfsWith_", "dfs", "dfs_", "dffWith", "dffWith_", "dff", "dff_", "udfs", "udfs_", "udffWith", "udffWith_", "udff", "udff_", "rdfs", "rdfs_", "rdffWith", "rdffWith_", "rdff", "rdff_", "topsort", "topsort_", "scc", "reachable", "components", "noComponents", "isConnected", "condensation"]  #269 (line in Coconut source)
+__all__ = [  #269 (line in Coconut source)
+    "CFun",  #270 (line in Coconut source)
+    "xdffWith",  #271 (line in Coconut source)
+    "xdfsWith",  #272 (line in Coconut source)
+    "dfsWith",  #273 (line in Coconut source)
+    "dfsWith_",  #274 (line in Coconut source)
+    "dfs",  #275 (line in Coconut source)
+    "dfs_",  #276 (line in Coconut source)
+    "dffWith",  #277 (line in Coconut source)
+    "dffWith_",  #278 (line in Coconut source)
+    "dff",  #279 (line in Coconut source)
+    "dff_",  #280 (line in Coconut source)
+    "udfs",  #281 (line in Coconut source)
+    "udfs_",  #282 (line in Coconut source)
+    "udffWith",  #283 (line in Coconut source)
+    "udffWith_",  #284 (line in Coconut source)
+    "udff",  #285 (line in Coconut source)
+    "udff_",  #286 (line in Coconut source)
+    "rdfs",  #287 (line in Coconut source)
+    "rdfs_",  #288 (line in Coconut source)
+    "rdffWith",  #289 (line in Coconut source)
+    "rdffWith_",  #290 (line in Coconut source)
+    "rdff",  #291 (line in Coconut source)
+    "rdff_",  #292 (line in Coconut source)
+    "topsort",  #293 (line in Coconut source)
+    "topsort_",  #294 (line in Coconut source)
+    "scc",  #295 (line in Coconut source)
+    "reachable",  #296 (line in Coconut source)
+    "components",  #297 (line in Coconut source)
+    "noComponents",  #298 (line in Coconut source)
+    "isConnected",  #299 (line in Coconut source)
+    "condensation"]  #300 (line in Coconut source)

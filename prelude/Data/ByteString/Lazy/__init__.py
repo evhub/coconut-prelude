@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf2bb5e1e
+# __coconut_hash__ = 0xd46c0c18
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/ByteString/Lazy/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ that make an infinite ByteString (repeat, cycle, and iterate) are omitted.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -162,5 +162,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(compareLength)  #44 (line in Co
 cons_ = cons  # cons'  #51 (line in Coconut source)
 
 
-__all__ = ["fromChunks", "toChunks", "foldrChunks", "foldlChunks", "compareLength", "cons_"]  #54 (line in Coconut source)
+__all__ = [  #54 (line in Coconut source)
+    "fromChunks",  #55 (line in Coconut source)
+    "toChunks",  #56 (line in Coconut source)
+    "foldrChunks",  #57 (line in Coconut source)
+    "foldlChunks",  #58 (line in Coconut source)
+    "compareLength",  #59 (line in Coconut source)
+    "cons_"]  #60 (line in Coconut source)
 __all__.extend(_B.__all__)  # NOQA (re-exported; pyright reads this form)  #62 (line in Coconut source)

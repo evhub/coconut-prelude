@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcd54d51a
+# __coconut_hash__ = 0x5000d2b7
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Lucid/Bootstrap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ divs with its classes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -105,4 +105,20 @@ span11_ = _coconut_partial(termWith, "div", [class_(" span11 "),])  #26 (line in
 span12_ = _coconut_partial(termWith, "div", [class_(" span12 "),])  #27 (line in Coconut source)
 
 
-__all__ = ["container_", "containerFluid_", "row_", "rowFluid_", "span1_", "span2_", "span3_", "span4_", "span5_", "span6_", "span7_", "span8_", "span9_", "span10_", "span11_", "span12_"]  #30 (line in Coconut source)
+__all__ = [  #30 (line in Coconut source)
+    "container_",  #31 (line in Coconut source)
+    "containerFluid_",  #32 (line in Coconut source)
+    "row_",  #33 (line in Coconut source)
+    "rowFluid_",  #34 (line in Coconut source)
+    "span1_",  #35 (line in Coconut source)
+    "span2_",  #36 (line in Coconut source)
+    "span3_",  #37 (line in Coconut source)
+    "span4_",  #38 (line in Coconut source)
+    "span5_",  #39 (line in Coconut source)
+    "span6_",  #40 (line in Coconut source)
+    "span7_",  #41 (line in Coconut source)
+    "span8_",  #42 (line in Coconut source)
+    "span9_",  #43 (line in Coconut source)
+    "span10_",  #44 (line in Coconut source)
+    "span11_",  #45 (line in Coconut source)
+    "span12_"]  #46 (line in Coconut source)

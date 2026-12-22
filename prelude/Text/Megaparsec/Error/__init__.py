@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7d3f2f73
+# __coconut_hash__ = 0xaa46bfa5
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Error/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ gives the message that's meant for people (errorBundlePretty):
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -463,7 +463,8 @@ else:  #74 (line in Coconut source)
                 offset = _coconut_match_set_name_offset  #80 (line in Coconut source)
                 errors = _coconut_match_set_name_errors  #80 (line in Coconut source)
 
-                return FancyError(offset, frozenset((ErrorCustom(func(e.error)) if (isinstance)(e, ErrorCustom) else e for e in errors)))  #80 (line in Coconut source)
+                return FancyError(  #80 (line in Coconut source)
+                    offset, frozenset((ErrorCustom(func(e.error)) if (isinstance)(e, ErrorCustom) else e for e in errors)))  #81 (line in Coconut source)
 
         if not _coconut_match_check_0:  #83 (line in Coconut source)
             if TYPE_CHECKING:  #83 (line in Coconut source)
@@ -1058,7 +1059,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fancy_key)  #178 (line in Coco
 
 
 def _or_list(xs: T.List[str]) -> str:  #188 (line in Coconut source)
-    return (" or ".join(xs) if len(xs) <= 2 else ", ".join(xs[:-1]) + ", or " + xs[-1])  #188 (line in Coconut source)
+    return (" or ".join(xs) if len(xs) <= 2  #189 (line in Coconut source)
+        else ", ".join(xs[:-1]) + ", or " + xs[-1])  #190 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_or_list)  #188 (line in Coconut source)
@@ -1096,7 +1098,10 @@ def parseErrorTextPretty(err: ParseError) -> str:  #199 (line in Coconut source)
         unexpected = _coconut_match_set_name_unexpected  #205 (line in Coconut source)
         expected = _coconut_match_set_name_expected  #205 (line in Coconut source)
     if _coconut_case_match_check_4 is True:  #205 (line in Coconut source)
-        return (_show_items("unexpected", (unexpected.x,) if (isinstance)(unexpected, Just) else ()) + _show_items("expecting", expected)) or "unknown parse error\n"  #206 (line in Coconut source)
+        return (  #206 (line in Coconut source)
+            _show_items("unexpected", (unexpected.x,) if (isinstance)(unexpected, Just) else ())  #207 (line in Coconut source)
+            + _show_items("expecting", expected)  #208 (line in Coconut source)
+            ) or "unknown parse error\n"  #209 (line in Coconut source)
     if _coconut_case_match_check_4 is False:  #210 (line in Coconut source)
         if TYPE_CHECKING:  #210 (line in Coconut source)
             _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #210 (line in Coconut source)
@@ -1110,7 +1115,9 @@ def parseErrorTextPretty(err: ParseError) -> str:  #199 (line in Coconut source)
         if _coconut_case_match_check_4:  #210 (line in Coconut source)
             errors = _coconut_match_set_name_errors  #210 (line in Coconut source)
         if _coconut_case_match_check_4 is True:  #210 (line in Coconut source)
-            return "".join((line + "\n" for line in map(_show_fancy, sorted(errors, key=_fancy_key)))) or "unknown fancy parse error\n"  #211 (line in Coconut source)
+            return "".join(  #211 (line in Coconut source)
+                (line + "\n" for line in map(_show_fancy, sorted(errors, key=_fancy_key)))  #212 (line in Coconut source)
+                ) or "unknown fancy parse error\n"  #213 (line in Coconut source)
 
 
     if _coconut_case_match_check_4 is False:  #204 (line in Coconut source)
@@ -1293,7 +1300,11 @@ def errorBundlePretty(bundle: ParseErrorBundle) -> str:  #256 (line in Coconut s
     errorBundlePretty :: (VisualStream s, TraversableStream s, ShowErrorComponent e) => ParseErrorBundle s e -> String
     -- every error, with its position and the line it's on
     """  #260 (line in Coconut source)
-    return errorBundlePrettyWith(lambda line, pos, err: ("\n{_coconut_format_0}:\n{_coconut_format_1}{_coconut_format_2}".format(_coconut_format_0=(sourcePosPretty(pos)), _coconut_format_1=(_show_line(line, pos, _error_length(err))), _coconut_format_2=(parseErrorTextPretty(err)))), bundle)[1:]  #261 (line in Coconut source)
+    return errorBundlePrettyWith(  #261 (line in Coconut source)
+        lambda line, pos, err: (  #262 (line in Coconut source)
+            "\n{_coconut_format_0}:\n{_coconut_format_1}{_coconut_format_2}".format(_coconut_format_0=(sourcePosPretty(pos)), _coconut_format_1=(_show_line(line, pos, _error_length(err))), _coconut_format_2=(parseErrorTextPretty(err)))),  #263 (line in Coconut source)
+        bundle  #265 (line in Coconut source)
+        )[1:]  #266 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorBundlePretty)  #256 (line in Coconut source)
@@ -1305,7 +1316,13 @@ def errorBundlePrettyForGhcPreProcessors(bundle: ParseErrorBundle) -> str:  #269
     errorBundlePrettyForGhcPreProcessors :: ... => ParseErrorBundle s e -> String
     -- each error as name:line:column:message, as compilers show them
     """  #273 (line in Coconut source)
-    return _coconut_tail_call_of(errorBundlePrettyWith)(lambda _, pos, err: ((lambda lines: lines[0] if len(lines) == 1 else (lambda message: "{_coconut_format_0}:{_coconut_format_1}".format(_coconut_format_0=(sourcePosPretty(pos)), _coconut_format_1=(message)))("\n".join((" " + line for line in lines))))(parseErrorTextPretty(err).splitlines())), bundle)  #274 (line in Coconut source)
+    return _coconut_tail_call_of(errorBundlePrettyWith)(  #274 (line in Coconut source)
+        lambda _, pos, err:  #275 (line in Coconut source)
+            ((lambda lines: lines[0] if len(lines) == 1 else  #277 (line in Coconut source)
+            (lambda message: "{_coconut_format_0}:{_coconut_format_1}".format(_coconut_format_0=(sourcePosPretty(pos)), _coconut_format_1=(message)))(  #278 (line in Coconut source)
+            "\n".join((" " + line for line in lines))))(  #277 (line in Coconut source)
+            parseErrorTextPretty(err).splitlines())),  #276 (line in Coconut source)
+        bundle)  #280 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorBundlePrettyForGhcPreProcessors)  #269 (line in Coconut source)
@@ -1327,4 +1344,29 @@ def attachSourcePos(offset: _coconut.typing.Callable[[T.Any], int], xs: _coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(attachSourcePos)  #284 (line in Coconut source)
 
 
-__all__ = ["Tokens", "Label", "EndOfInput", "ErrorFail", "ErrorIndentation", "ErrorCustom", "TrivialError", "FancyError", "ErrorItem", "ErrorFancy", "ParseError", "ParseErrorBundle", "mapParseError", "errorOffset", "setErrorOffset", "mergeError", "showErrorComponent", "errorComponentLen", "showErrorItem", "parseErrorTextPretty", "parseErrorPretty", "errorBundlePrettyWith", "errorBundlePretty", "errorBundlePrettyForGhcPreProcessors", "attachSourcePos"]  #296 (line in Coconut source)
+__all__ = [  #296 (line in Coconut source)
+    "Tokens",  #297 (line in Coconut source)
+    "Label",  #298 (line in Coconut source)
+    "EndOfInput",  #299 (line in Coconut source)
+    "ErrorFail",  #300 (line in Coconut source)
+    "ErrorIndentation",  #301 (line in Coconut source)
+    "ErrorCustom",  #302 (line in Coconut source)
+    "TrivialError",  #303 (line in Coconut source)
+    "FancyError",  #304 (line in Coconut source)
+    "ErrorItem",  #305 (line in Coconut source)
+    "ErrorFancy",  #306 (line in Coconut source)
+    "ParseError",  #307 (line in Coconut source)
+    "ParseErrorBundle",  #308 (line in Coconut source)
+    "mapParseError",  #309 (line in Coconut source)
+    "errorOffset",  #310 (line in Coconut source)
+    "setErrorOffset",  #311 (line in Coconut source)
+    "mergeError",  #312 (line in Coconut source)
+    "showErrorComponent",  #313 (line in Coconut source)
+    "errorComponentLen",  #314 (line in Coconut source)
+    "showErrorItem",  #315 (line in Coconut source)
+    "parseErrorTextPretty",  #316 (line in Coconut source)
+    "parseErrorPretty",  #317 (line in Coconut source)
+    "errorBundlePrettyWith",  #318 (line in Coconut source)
+    "errorBundlePretty",  #319 (line in Coconut source)
+    "errorBundlePrettyForGhcPreProcessors",  #320 (line in Coconut source)
+    "attachSourcePos"]  #321 (line in Coconut source)

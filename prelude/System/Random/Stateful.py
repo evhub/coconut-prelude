@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd03ff09b
+# __coconut_hash__ = 0xb7696107
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/Random/Stateful.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ another one like it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -819,5 +819,59 @@ def runSTGen_(g: _coconut_typevar_G_12, action: _coconut.typing.Callable[[STGenM
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSTGen_)  #421 (line in Coconut source)
 
 
-__all__ = ["StatefulGen", "StateGenM", "IOGenM", "AtomicGenM", "STGenM", "TGenM", "newIOGenM", "newAtomicGenM", "newSTGenM", "newTGenM", "newTGenMIO", "globalStdGen", "modifyGen", "applyRandomGenM", "applyIOGen", "applyAtomicGen", "applySTGen", "applyTGen", "freezeGen", "overwriteGen", "thawGen", "splitGenM", "splitMutableGenM", "uniformM", "uniformRM", "randomM", "randomRM", "uniformEnumM", "uniformEnumRM", "uniformListM", "uniformListRM", "uniformShuffleListM", "uniformByteStringM", "uniformShortByteStringM", "uniformWord8", "uniformWord16", "uniformWord32", "uniformWord64", "uniformWord32R", "uniformWord64R", "uniformDouble01M", "uniformDoublePositive01M", "uniformFloat01M", "uniformFloatPositive01M", "withMutableGen", "withMutableGen_", "withSeedMutableGen", "withSeedMutableGen_", "runStateGen", "runStateGen_", "runStateGenT", "runStateGenT_", "runSTGen", "runSTGen_"]  #428 (line in Coconut source)
+__all__ = [  #428 (line in Coconut source)
+    "StatefulGen",  #429 (line in Coconut source)
+    "StateGenM",  #430 (line in Coconut source)
+    "IOGenM",  #431 (line in Coconut source)
+    "AtomicGenM",  #432 (line in Coconut source)
+    "STGenM",  #433 (line in Coconut source)
+    "TGenM",  #434 (line in Coconut source)
+    "newIOGenM",  #435 (line in Coconut source)
+    "newAtomicGenM",  #436 (line in Coconut source)
+    "newSTGenM",  #437 (line in Coconut source)
+    "newTGenM",  #438 (line in Coconut source)
+    "newTGenMIO",  #439 (line in Coconut source)
+    "globalStdGen",  #440 (line in Coconut source)
+    "modifyGen",  #441 (line in Coconut source)
+    "applyRandomGenM",  #442 (line in Coconut source)
+    "applyIOGen",  #443 (line in Coconut source)
+    "applyAtomicGen",  #444 (line in Coconut source)
+    "applySTGen",  #445 (line in Coconut source)
+    "applyTGen",  #446 (line in Coconut source)
+    "freezeGen",  #447 (line in Coconut source)
+    "overwriteGen",  #448 (line in Coconut source)
+    "thawGen",  #449 (line in Coconut source)
+    "splitGenM",  #450 (line in Coconut source)
+    "splitMutableGenM",  #451 (line in Coconut source)
+    "uniformM",  #452 (line in Coconut source)
+    "uniformRM",  #453 (line in Coconut source)
+    "randomM",  #454 (line in Coconut source)
+    "randomRM",  #455 (line in Coconut source)
+    "uniformEnumM",  #456 (line in Coconut source)
+    "uniformEnumRM",  #457 (line in Coconut source)
+    "uniformListM",  #458 (line in Coconut source)
+    "uniformListRM",  #459 (line in Coconut source)
+    "uniformShuffleListM",  #460 (line in Coconut source)
+    "uniformByteStringM",  #461 (line in Coconut source)
+    "uniformShortByteStringM",  #462 (line in Coconut source)
+    "uniformWord8",  #463 (line in Coconut source)
+    "uniformWord16",  #464 (line in Coconut source)
+    "uniformWord32",  #465 (line in Coconut source)
+    "uniformWord64",  #466 (line in Coconut source)
+    "uniformWord32R",  #467 (line in Coconut source)
+    "uniformWord64R",  #468 (line in Coconut source)
+    "uniformDouble01M",  #469 (line in Coconut source)
+    "uniformDoublePositive01M",  #470 (line in Coconut source)
+    "uniformFloat01M",  #471 (line in Coconut source)
+    "uniformFloatPositive01M",  #472 (line in Coconut source)
+    "withMutableGen",  #473 (line in Coconut source)
+    "withMutableGen_",  #474 (line in Coconut source)
+    "withSeedMutableGen",  #475 (line in Coconut source)
+    "withSeedMutableGen_",  #476 (line in Coconut source)
+    "runStateGen",  #477 (line in Coconut source)
+    "runStateGen_",  #478 (line in Coconut source)
+    "runStateGenT",  #479 (line in Coconut source)
+    "runStateGenT_",  #480 (line in Coconut source)
+    "runSTGen",  #481 (line in Coconut source)
+    "runSTGen_"]  #482 (line in Coconut source)
 __all__.extend(_Random.__all__)  # NOQA (re-exported; pyright reads this form)  #484 (line in Coconut source)

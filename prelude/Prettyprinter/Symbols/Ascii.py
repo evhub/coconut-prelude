@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1818ab0a
+# __coconut_hash__ = 0x18f30bc2
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Prettyprinter/Symbols/Ascii.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ brackets.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -108,4 +108,29 @@ from prelude.Prettyprinter import equals  # NOQA (re-exported)  #6 (line in Coco
 from prelude.Prettyprinter import pipe  # NOQA (re-exported)  #6 (line in Coconut source)
 
 
-__all__ = ["squotes", "dquotes", "parens", "angles", "brackets", "braces", "squote", "dquote", "lparen", "rparen", "langle", "rangle", "lbracket", "rbracket", "lbrace", "rbrace", "semi", "colon", "comma", "space", "dot", "slash", "backslash", "equals", "pipe"]  #35 (line in Coconut source)
+__all__ = [  #35 (line in Coconut source)
+    "squotes",  #36 (line in Coconut source)
+    "dquotes",  #37 (line in Coconut source)
+    "parens",  #38 (line in Coconut source)
+    "angles",  #39 (line in Coconut source)
+    "brackets",  #40 (line in Coconut source)
+    "braces",  #41 (line in Coconut source)
+    "squote",  #42 (line in Coconut source)
+    "dquote",  #43 (line in Coconut source)
+    "lparen",  #44 (line in Coconut source)
+    "rparen",  #45 (line in Coconut source)
+    "langle",  #46 (line in Coconut source)
+    "rangle",  #47 (line in Coconut source)
+    "lbracket",  #48 (line in Coconut source)
+    "rbracket",  #49 (line in Coconut source)
+    "lbrace",  #50 (line in Coconut source)
+    "rbrace",  #51 (line in Coconut source)
+    "semi",  #52 (line in Coconut source)
+    "colon",  #53 (line in Coconut source)
+    "comma",  #54 (line in Coconut source)
+    "space",  #55 (line in Coconut source)
+    "dot",  #56 (line in Coconut source)
+    "slash",  #57 (line in Coconut source)
+    "backslash",  #58 (line in Coconut source)
+    "equals",  #59 (line in Coconut source)
+    "pipe"]  #60 (line in Coconut source)

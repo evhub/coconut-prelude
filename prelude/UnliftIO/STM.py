@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9dc04710
+# __coconut_hash__ = 0x7a6b1cc6
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/UnliftIO/STM.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ check are named retrySTM and checkSTM here, as in Haskell.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -167,4 +167,71 @@ newTMVarIO = lifted(_STM.newTMVarIO)  #79 (line in Coconut source)
 newTBQueueIO = lifted(_STM.newTBQueueIO)  #80 (line in Coconut source)
 
 
-__all__ = ["STM", "atomically", "orElse", "TVar", "newTVarIO", "readTVarIO", "newTVar", "readTVar", "writeTVar", "modifyTVar", "modifyTVar_", "stateTVar", "swapTVar", "registerDelay", "TMVar", "newTMVar", "newEmptyTMVar", "newTMVarIO", "newEmptyTMVarIO", "takeTMVar", "putTMVar", "readTMVar", "writeTMVar", "tryReadTMVar", "swapTMVar", "tryTakeTMVar", "tryPutTMVar", "isEmptyTMVar", "TChan", "newTChan", "newTChanIO", "newBroadcastTChan", "newBroadcastTChanIO", "dupTChan", "cloneTChan", "readTChan", "tryReadTChan", "peekTChan", "tryPeekTChan", "writeTChan", "unGetTChan", "isEmptyTChan", "TQueue", "newTQueue", "newTQueueIO", "readTQueue", "tryReadTQueue", "peekTQueue", "tryPeekTQueue", "writeTQueue", "unGetTQueue", "isEmptyTQueue", "TBQueue", "newTBQueue", "newTBQueueIO", "readTBQueue", "tryReadTBQueue", "flushTBQueue", "peekTBQueue", "tryPeekTBQueue", "writeTBQueue", "unGetTBQueue", "lengthTBQueue", "isEmptyTBQueue", "isFullTBQueue", "retrySTM", "checkSTM"]  #83 (line in Coconut source)
+__all__ = [  #83 (line in Coconut source)
+    "STM",  #84 (line in Coconut source)
+    "atomically",  #85 (line in Coconut source)
+    "orElse",  #86 (line in Coconut source)
+    "TVar",  #87 (line in Coconut source)
+    "newTVarIO",  #88 (line in Coconut source)
+    "readTVarIO",  #89 (line in Coconut source)
+    "newTVar",  #90 (line in Coconut source)
+    "readTVar",  #91 (line in Coconut source)
+    "writeTVar",  #92 (line in Coconut source)
+    "modifyTVar",  #93 (line in Coconut source)
+    "modifyTVar_",  #94 (line in Coconut source)
+    "stateTVar",  #95 (line in Coconut source)
+    "swapTVar",  #96 (line in Coconut source)
+    "registerDelay",  #97 (line in Coconut source)
+    "TMVar",  #98 (line in Coconut source)
+    "newTMVar",  #99 (line in Coconut source)
+    "newEmptyTMVar",  #100 (line in Coconut source)
+    "newTMVarIO",  #101 (line in Coconut source)
+    "newEmptyTMVarIO",  #102 (line in Coconut source)
+    "takeTMVar",  #103 (line in Coconut source)
+    "putTMVar",  #104 (line in Coconut source)
+    "readTMVar",  #105 (line in Coconut source)
+    "writeTMVar",  #106 (line in Coconut source)
+    "tryReadTMVar",  #107 (line in Coconut source)
+    "swapTMVar",  #108 (line in Coconut source)
+    "tryTakeTMVar",  #109 (line in Coconut source)
+    "tryPutTMVar",  #110 (line in Coconut source)
+    "isEmptyTMVar",  #111 (line in Coconut source)
+    "TChan",  #112 (line in Coconut source)
+    "newTChan",  #113 (line in Coconut source)
+    "newTChanIO",  #114 (line in Coconut source)
+    "newBroadcastTChan",  #115 (line in Coconut source)
+    "newBroadcastTChanIO",  #116 (line in Coconut source)
+    "dupTChan",  #117 (line in Coconut source)
+    "cloneTChan",  #118 (line in Coconut source)
+    "readTChan",  #119 (line in Coconut source)
+    "tryReadTChan",  #120 (line in Coconut source)
+    "peekTChan",  #121 (line in Coconut source)
+    "tryPeekTChan",  #122 (line in Coconut source)
+    "writeTChan",  #123 (line in Coconut source)
+    "unGetTChan",  #124 (line in Coconut source)
+    "isEmptyTChan",  #125 (line in Coconut source)
+    "TQueue",  #126 (line in Coconut source)
+    "newTQueue",  #127 (line in Coconut source)
+    "newTQueueIO",  #128 (line in Coconut source)
+    "readTQueue",  #129 (line in Coconut source)
+    "tryReadTQueue",  #130 (line in Coconut source)
+    "peekTQueue",  #131 (line in Coconut source)
+    "tryPeekTQueue",  #132 (line in Coconut source)
+    "writeTQueue",  #133 (line in Coconut source)
+    "unGetTQueue",  #134 (line in Coconut source)
+    "isEmptyTQueue",  #135 (line in Coconut source)
+    "TBQueue",  #136 (line in Coconut source)
+    "newTBQueue",  #137 (line in Coconut source)
+    "newTBQueueIO",  #138 (line in Coconut source)
+    "readTBQueue",  #139 (line in Coconut source)
+    "tryReadTBQueue",  #140 (line in Coconut source)
+    "flushTBQueue",  #141 (line in Coconut source)
+    "peekTBQueue",  #142 (line in Coconut source)
+    "tryPeekTBQueue",  #143 (line in Coconut source)
+    "writeTBQueue",  #144 (line in Coconut source)
+    "unGetTBQueue",  #145 (line in Coconut source)
+    "lengthTBQueue",  #146 (line in Coconut source)
+    "isEmptyTBQueue",  #147 (line in Coconut source)
+    "isFullTBQueue",  #148 (line in Coconut source)
+    "retrySTM",  #149 (line in Coconut source)
+    "checkSTM"]  #150 (line in Coconut source)

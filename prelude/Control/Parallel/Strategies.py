@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x623aa7dd
+# __coconut_hash__ = 0x35461aa6
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Parallel/Strategies.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ to map a function.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -252,4 +252,20 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(using)  #113 (line in Coconut s
 withStrategy = lambda strategy, xs: using(xs, strategy)  #123 (line in Coconut source)
 
 
-__all__ = ["Strategy", "rseq", "rpar", "rparProcesses", "r0", "rdeepseq", "parListChunk", "parList", "parListN", "parListSplitAt", "parBuffer", "parMap", "parTraversable", "parFmap", "using", "withStrategy"]  #126 (line in Coconut source)
+__all__ = [  #126 (line in Coconut source)
+    "Strategy",  #127 (line in Coconut source)
+    "rseq",  #128 (line in Coconut source)
+    "rpar",  #129 (line in Coconut source)
+    "rparProcesses",  #130 (line in Coconut source)
+    "r0",  #131 (line in Coconut source)
+    "rdeepseq",  #132 (line in Coconut source)
+    "parListChunk",  #133 (line in Coconut source)
+    "parList",  #134 (line in Coconut source)
+    "parListN",  #135 (line in Coconut source)
+    "parListSplitAt",  #136 (line in Coconut source)
+    "parBuffer",  #137 (line in Coconut source)
+    "parMap",  #138 (line in Coconut source)
+    "parTraversable",  #139 (line in Coconut source)
+    "parFmap",  #140 (line in Coconut source)
+    "using",  #141 (line in Coconut source)
+    "withStrategy"]  #142 (line in Coconut source)

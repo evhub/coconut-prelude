@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xee93aaa5
+# __coconut_hash__ = 0xe0d769b8
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_prettyprinter2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -163,7 +163,8 @@ stream = P.layoutPretty(P.defaultLayoutOptions, annotated)  #53 (line in Coconut
 
 def test_stream_annotations() -> None:  #56 (line in Coconut source)
     assert P.unAnnotateS(stream) == P.layoutPretty(P.defaultLayoutOptions, P.unAnnotate(annotated))  #57 (line in Coconut source)
-    assert P.reAnnotateS(str.upper, stream) == P.layoutPretty(P.defaultLayoutOptions, P.reAnnotate(str.upper, annotated))  #58 (line in Coconut source)
+    assert P.reAnnotateS(str.upper, stream) == P.layoutPretty(  #58 (line in Coconut source)
+        P.defaultLayoutOptions, P.reAnnotate(str.upper, annotated))  #59 (line in Coconut source)
     only_i = P.alterAnnotationsS(lambda a: Just(a) if a == "i" else nothing, stream)  #61 (line in Coconut source)
     assert Stack.renderSimplyDecorated(ident, const("<"), const(">"), only_i) == "hello wor<ld>!"  #62 (line in Coconut source)
 

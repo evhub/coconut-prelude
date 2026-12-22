@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c8175a3
+# __coconut_hash__ = 0x3323cbff
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Version/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Version: version numbers like 1.2.3-beta, with a ReadP parser.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -131,7 +131,9 @@ class Version(_coconut.typing.NamedTuple("Version", [("versionBranch", 'T.List[i
 
 
     def __eq__(self, other: T.Any) -> bool:  #24 (line in Coconut source)
-        return (isinstance)(other, Version) and (self.versionBranch, sorted(self.versionTags)) == (other.versionBranch, sorted(other.versionTags))  #25 (line in Coconut source)
+        return (isinstance)(other, Version) and (self.versionBranch, sorted(self.versionTags)) == (  #25 (line in Coconut source)
+            other.versionBranch,  #26 (line in Coconut source)
+            sorted(other.versionTags))  #27 (line in Coconut source)
 
 
     def __hash__(self) -> int:  #30 (line in Coconut source)
@@ -182,8 +184,16 @@ def showVersion(v: Version) -> str:  #48 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showVersion)  #48 (line in Coconut source)
 
 
-parseVersion: ReadP = ((bind)(sepBy1(fmap(int, munch1(str.isdigit)), char(".")), (lambda branch: (bind)(many((seqAr)(char("-"), munch1(str.isalnum))), (lambda tags: pure(Version(branch, tags)))))))  #60 (line in Coconut source)
+parseVersion: ReadP = (  #60 (line in Coconut source)
+    (bind)(  #63 (line in Coconut source)
+    sepBy1(fmap(int, munch1(str.isdigit)), char(".")),  #61 (line in Coconut source)
+    (lambda branch: (bind)(many((seqAr)(char("-"), munch1(str.isalnum))),  #62 (line in Coconut source)
+    (lambda tags: pure(Version(branch, tags)))))))  #63 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #60 (line in Coconut source)
 
 
-__all__ = ["Version", "makeVersion", "showVersion", "parseVersion"]  #67 (line in Coconut source)
+__all__ = [  #67 (line in Coconut source)
+    "Version",  #68 (line in Coconut source)
+    "makeVersion",  #69 (line in Coconut source)
+    "showVersion",  #70 (line in Coconut source)
+    "parseVersion"]  #71 (line in Coconut source)

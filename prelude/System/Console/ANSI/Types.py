@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe3531b83
+# __coconut_hash__ = 0x21c76350
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/System/Console/ANSI/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ System.Console.ANSI.Types: what terminals can do to text.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -990,9 +990,9 @@ def xterm6LevelRGB(r: int, g: int, b: int) -> int:  #103 (line in Coconut source
     xterm6LevelRGB :: Int -> Int -> Int -> Word8
     -- the index in xterm's palette of a color with levels from 0 to 5
     """  #107 (line in Coconut source)
-    if all((0 <= x < 6 for x in (r, g, b))):  #108 (line in Coconut source)
-        return 16 + 36 * r + 6 * g + b  #108 (line in Coconut source)
-    return _coconut_tail_call_of(error)("{_coconut_format_0} {_coconut_format_1} {_coconut_format_2} (r g b) is outside of a 6 level (6x6x6) color cube.".format(_coconut_format_0=(r), _coconut_format_1=(g), _coconut_format_2=(b)))  #108 (line in Coconut source)
+    if all((0 <= x < 6 for x in (r, g, b))):  #109 (line in Coconut source)
+        return 16 + 36 * r + 6 * g + b  #109 (line in Coconut source)
+    return _coconut_tail_call_of(error)("{_coconut_format_0} {_coconut_format_1} {_coconut_format_2} (r g b) is outside of a 6 level (6x6x6) color cube.".format(_coconut_format_0=(r), _coconut_format_1=(g), _coconut_format_2=(b)))  #110 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(xterm6LevelRGB)  #103 (line in Coconut source)
@@ -1021,4 +1021,50 @@ def xtermSystem(intensity: ColorIntensity, color: Color) -> int:  #121 (line in 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(xtermSystem)  #121 (line in Coconut source)
 
 
-__all__ = ["Black", "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White", "Dull", "Vivid", "Foreground", "Background", "Underlining", "SlowBlink", "RapidBlink", "NoBlink", "SingleUnderline", "DoubleUnderline", "CurlyUnderline", "DottedUnderline", "DashedUnderline", "NoUnderline", "BoldIntensity", "FaintIntensity", "NormalIntensity", "Reset", "SetConsoleIntensity", "SetItalicized", "SetUnderlining", "SetBlinkSpeed", "SetVisible", "SetSwapForegroundBackground", "SetColor", "SetRGBColor", "SetPaletteColor", "SetDefaultColor", "Color", "ColorIntensity", "ConsoleLayer", "BlinkSpeed", "Underline", "ConsoleIntensity", "SGR", "xterm6LevelRGB", "xterm24LevelGray", "xtermSystem"]  #128 (line in Coconut source)
+__all__ = [  #128 (line in Coconut source)
+    "Black",  #129 (line in Coconut source)
+    "Red",  #130 (line in Coconut source)
+    "Green",  #131 (line in Coconut source)
+    "Yellow",  #132 (line in Coconut source)
+    "Blue",  #133 (line in Coconut source)
+    "Magenta",  #134 (line in Coconut source)
+    "Cyan",  #135 (line in Coconut source)
+    "White",  #136 (line in Coconut source)
+    "Dull",  #137 (line in Coconut source)
+    "Vivid",  #138 (line in Coconut source)
+    "Foreground",  #139 (line in Coconut source)
+    "Background",  #140 (line in Coconut source)
+    "Underlining",  #141 (line in Coconut source)
+    "SlowBlink",  #142 (line in Coconut source)
+    "RapidBlink",  #143 (line in Coconut source)
+    "NoBlink",  #144 (line in Coconut source)
+    "SingleUnderline",  #145 (line in Coconut source)
+    "DoubleUnderline",  #146 (line in Coconut source)
+    "CurlyUnderline",  #147 (line in Coconut source)
+    "DottedUnderline",  #148 (line in Coconut source)
+    "DashedUnderline",  #149 (line in Coconut source)
+    "NoUnderline",  #150 (line in Coconut source)
+    "BoldIntensity",  #151 (line in Coconut source)
+    "FaintIntensity",  #152 (line in Coconut source)
+    "NormalIntensity",  #153 (line in Coconut source)
+    "Reset",  #154 (line in Coconut source)
+    "SetConsoleIntensity",  #155 (line in Coconut source)
+    "SetItalicized",  #156 (line in Coconut source)
+    "SetUnderlining",  #157 (line in Coconut source)
+    "SetBlinkSpeed",  #158 (line in Coconut source)
+    "SetVisible",  #159 (line in Coconut source)
+    "SetSwapForegroundBackground",  #160 (line in Coconut source)
+    "SetColor",  #161 (line in Coconut source)
+    "SetRGBColor",  #162 (line in Coconut source)
+    "SetPaletteColor",  #163 (line in Coconut source)
+    "SetDefaultColor",  #164 (line in Coconut source)
+    "Color",  #165 (line in Coconut source)
+    "ColorIntensity",  #166 (line in Coconut source)
+    "ConsoleLayer",  #167 (line in Coconut source)
+    "BlinkSpeed",  #168 (line in Coconut source)
+    "Underline",  #169 (line in Coconut source)
+    "ConsoleIntensity",  #170 (line in Coconut source)
+    "SGR",  #171 (line in Coconut source)
+    "xterm6LevelRGB",  #172 (line in Coconut source)
+    "xterm24LevelGray",  #173 (line in Coconut source)
+    "xtermSystem"]  #174 (line in Coconut source)

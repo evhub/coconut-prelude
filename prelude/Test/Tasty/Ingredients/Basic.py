@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x60659a7d
+# __coconut_hash__ = 0x671571b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Ingredients/Basic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Test.Tasty.Ingredients.Basic: the ingredients that come with tasty.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -106,4 +106,13 @@ def includingOptions(options: _coconut.typing.Sequence[Option]) -> Ingredient:  
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(includingOptions)  #14 (line in Coconut source)
 
 
-__all__ = ["consoleTestReporter", "Quiet", "HideSuccesses", "AnsiTricks", "UseColor", "listingTests", "ListTests", "testsNames", "includingOptions"]  #22 (line in Coconut source)
+__all__ = [  #22 (line in Coconut source)
+    "consoleTestReporter",  #23 (line in Coconut source)
+    "Quiet",  #24 (line in Coconut source)
+    "HideSuccesses",  #25 (line in Coconut source)
+    "AnsiTricks",  #26 (line in Coconut source)
+    "UseColor",  #27 (line in Coconut source)
+    "listingTests",  #28 (line in Coconut source)
+    "ListTests",  #29 (line in Coconut source)
+    "testsNames",  #30 (line in Coconut source)
+    "includingOptions"]  #31 (line in Coconut source)

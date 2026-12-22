@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xde75f690
+# __coconut_hash__ = 0xcb34b894
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/base/foldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ The Foldable and Traversable type classes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -255,7 +255,10 @@ def null(xs: T.Any) -> bool:  #115 (line in Coconut source)
     items = toList(xs)  #119 (line in Coconut source)
     if (isinstance)(items, _Sized):  #120 (line in Coconut source)
         return len(items) == 0  #121 (line in Coconut source)
-    return _coconut_tail_call_of(((_coconut.operator.is_)))(_sentinel, (next)((iter)(items), _sentinel))  #122 (line in Coconut source)
+    return _coconut_tail_call_of(((_coconut.operator.is_)))(  #122 (line in Coconut source)
+        _sentinel, (next)(  #125 (line in Coconut source)
+        (iter)(items),  #124 (line in Coconut source)
+        _sentinel))  #126 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #115 (line in Coconut source)
@@ -272,7 +275,8 @@ def length(xs: T.Any) -> int:  #133 (line in Coconut source)
     items = toList(xs)  #137 (line in Coconut source)
     if (isinstance)(items, _Sized):  #138 (line in Coconut source)
         return len(items)  #139 (line in Coconut source)
-    return _coconut_tail_call_of((_builtin_sum))((map)(const(1), items))  #140 (line in Coconut source)
+    return _coconut_tail_call_of((_builtin_sum))(  #140 (line in Coconut source)
+        (map)(const(1), items))  #142 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #133 (line in Coconut source)
@@ -412,7 +416,9 @@ def any(pred: _coconut.typing.Callable[[_coconut_typevar_A_14], bool], xs: _coco
     """
     any :: Foldable t => (a -> Bool) -> t a -> Bool
     """  #224 (line in Coconut source)
-    return _coconut_tail_call_of((_builtin_any))((map)(pred, toList(xs)))  #225 (line in Coconut source)
+    return _coconut_tail_call_of((_builtin_any))(  #225 (line in Coconut source)
+        (map)(pred,  #227 (line in Coconut source)
+        toList(xs)))  #226 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #221 (line in Coconut source)
@@ -425,7 +431,9 @@ def all(pred: _coconut.typing.Callable[[_coconut_typevar_A_15], bool], xs: _coco
     """
     all :: Foldable t => (a -> Bool) -> t a -> Bool
     """  #235 (line in Coconut source)
-    return _coconut_tail_call_of((_builtin_all))((map)(pred, toList(xs)))  #236 (line in Coconut source)
+    return _coconut_tail_call_of((_builtin_all))(  #236 (line in Coconut source)
+        (map)(pred,  #238 (line in Coconut source)
+        toList(xs)))  #237 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #232 (line in Coconut source)
@@ -438,7 +446,10 @@ def concat(xss: _coconut.typing.Iterable[_coconut.typing.Iterable[_coconut_typev
     concat :: Foldable t => t [a] -> [a]
     -- the result is a lazy iterator
     """  #247 (line in Coconut source)
-    return ((flatten)((map)(toList, toList(xss))))  #248 (line in Coconut source)
+    return (  #248 (line in Coconut source)
+        (flatten)(  #251 (line in Coconut source)
+        (map)(toList,  #250 (line in Coconut source)
+        toList(xss))))  #249 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(concat)  #243 (line in Coconut source)
@@ -452,7 +463,10 @@ def concatMap(func: _coconut.typing.Callable[[_coconut_typevar_A_17], _coconut.t
     concatMap :: Foldable t => (a -> [b]) -> t a -> [b]
     -- the result is a lazy iterator
     """  #259 (line in Coconut source)
-    return ((flatten)((map)(_coconut_base_compose(func, (toList, 0, False)), toList(xs))))  #260 (line in Coconut source)
+    return (  #260 (line in Coconut source)
+        (flatten)(  #263 (line in Coconut source)
+        (map)(_coconut_base_compose(func, (toList, 0, False)),  #262 (line in Coconut source)
+        toList(xs))))  #261 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMap)  #255 (line in Coconut source)
@@ -773,4 +787,51 @@ def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_S_1, _coconut_typ
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumR)  #403 (line in Coconut source)
 
 
-__all__ = ["Foldable", "toList", "toList_", "foldr", "foldl", "foldr_", "foldl_", "foldMap_", "foldr1", "foldl1", "foldMap", "fold", "null", "length", "elem", "notElem", "maximum", "minimum", "maximumBy", "minimumBy", "sum", "product", "and_", "or_", "any", "all", "concat", "concatMap", "find", "traverse_", "for_", "mapM_", "forM_", "sequenceA_", "sequence_", "asum", "msum", "foldrM", "foldlM", "Traversable", "traverse", "sequenceA", "mapM", "sequence", "forM", "mapAccumL", "mapAccumR"]  #412 (line in Coconut source)
+__all__ = [  #412 (line in Coconut source)
+    "Foldable",  #413 (line in Coconut source)
+    "toList",  #414 (line in Coconut source)
+    "toList_",  #415 (line in Coconut source)
+    "foldr",  #416 (line in Coconut source)
+    "foldl",  #417 (line in Coconut source)
+    "foldr_",  #418 (line in Coconut source)
+    "foldl_",  #419 (line in Coconut source)
+    "foldMap_",  #420 (line in Coconut source)
+    "foldr1",  #421 (line in Coconut source)
+    "foldl1",  #422 (line in Coconut source)
+    "foldMap",  #423 (line in Coconut source)
+    "fold",  #424 (line in Coconut source)
+    "null",  #425 (line in Coconut source)
+    "length",  #426 (line in Coconut source)
+    "elem",  #427 (line in Coconut source)
+    "notElem",  #428 (line in Coconut source)
+    "maximum",  #429 (line in Coconut source)
+    "minimum",  #430 (line in Coconut source)
+    "maximumBy",  #431 (line in Coconut source)
+    "minimumBy",  #432 (line in Coconut source)
+    "sum",  #433 (line in Coconut source)
+    "product",  #434 (line in Coconut source)
+    "and_",  #435 (line in Coconut source)
+    "or_",  #436 (line in Coconut source)
+    "any",  #437 (line in Coconut source)
+    "all",  #438 (line in Coconut source)
+    "concat",  #439 (line in Coconut source)
+    "concatMap",  #440 (line in Coconut source)
+    "find",  #441 (line in Coconut source)
+    "traverse_",  #442 (line in Coconut source)
+    "for_",  #443 (line in Coconut source)
+    "mapM_",  #444 (line in Coconut source)
+    "forM_",  #445 (line in Coconut source)
+    "sequenceA_",  #446 (line in Coconut source)
+    "sequence_",  #447 (line in Coconut source)
+    "asum",  #448 (line in Coconut source)
+    "msum",  #449 (line in Coconut source)
+    "foldrM",  #450 (line in Coconut source)
+    "foldlM",  #451 (line in Coconut source)
+    "Traversable",  #452 (line in Coconut source)
+    "traverse",  #453 (line in Coconut source)
+    "sequenceA",  #454 (line in Coconut source)
+    "mapM",  #455 (line in Coconut source)
+    "sequence",  #456 (line in Coconut source)
+    "forM",  #457 (line in Coconut source)
+    "mapAccumL",  #458 (line in Coconut source)
+    "mapAccumR"]  #459 (line in Coconut source)

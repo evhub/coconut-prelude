@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb885ea77
+# __coconut_hash__ = 0x20ba8234
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/DList.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ turning a long one back into a list doesn't overflow the stack.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -404,4 +404,21 @@ def intercalate(sep: DList[_coconut_typevar_A_15], xss: _coconut.typing.Iterable
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalate)  #178 (line in Coconut source)
 
 
-__all__ = ["DList", "fromList", "toList", "apply", "empty", "singleton", "cons", "snoc", "append", "concat", "replicate", "head", "tail", "unfoldr", "foldr", "map", "intercalate"]  #185 (line in Coconut source)
+__all__ = [  #185 (line in Coconut source)
+    "DList",  #186 (line in Coconut source)
+    "fromList",  #187 (line in Coconut source)
+    "toList",  #188 (line in Coconut source)
+    "apply",  #189 (line in Coconut source)
+    "empty",  #190 (line in Coconut source)
+    "singleton",  #191 (line in Coconut source)
+    "cons",  #192 (line in Coconut source)
+    "snoc",  #193 (line in Coconut source)
+    "append",  #194 (line in Coconut source)
+    "concat",  #195 (line in Coconut source)
+    "replicate",  #196 (line in Coconut source)
+    "head",  #197 (line in Coconut source)
+    "tail",  #198 (line in Coconut source)
+    "unfoldr",  #199 (line in Coconut source)
+    "foldr",  #200 (line in Coconut source)
+    "map",  #201 (line in Coconut source)
+    "intercalate"]  #202 (line in Coconut source)

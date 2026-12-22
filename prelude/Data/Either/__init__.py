@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc754c8cc
+# __coconut_hash__ = 0x27775d6e
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Either/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Either: the Either type and operations on it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -228,4 +228,18 @@ def tryEither(func: _coconut.typing.Callable[[], _coconut_typevar_A_5], exc_type
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryEither)  #84 (line in Coconut source)
 
 
-__all__ = ["Either", "Left", "Right", "either", "lefts", "rights", "partitionEithers", "isLeft", "isRight", "fromLeft", "fromRight", "fromExpected", "toExpected", "tryEither"]  #94 (line in Coconut source)
+__all__ = [  #94 (line in Coconut source)
+    "Either",  #95 (line in Coconut source)
+    "Left",  #96 (line in Coconut source)
+    "Right",  #97 (line in Coconut source)
+    "either",  #98 (line in Coconut source)
+    "lefts",  #99 (line in Coconut source)
+    "rights",  #100 (line in Coconut source)
+    "partitionEithers",  #101 (line in Coconut source)
+    "isLeft",  #102 (line in Coconut source)
+    "isRight",  #103 (line in Coconut source)
+    "fromLeft",  #104 (line in Coconut source)
+    "fromRight",  #105 (line in Coconut source)
+    "fromExpected",  #106 (line in Coconut source)
+    "toExpected",  #107 (line in Coconut source)
+    "tryEither"]  #108 (line in Coconut source)

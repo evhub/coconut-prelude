@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x926a8830
+# __coconut_hash__ = 0x45c48dd8
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Set/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ ascending order as in Haskell.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -338,7 +338,10 @@ def powerSet(s: T.AbstractSet[A]) -> T.FrozenSet[T.FrozenSet[A]]:  #175 (line in
     """
     powerSet :: Set a -> Set (Set a)
     """  #178 (line in Coconut source)
-    return frozenset((frozenset(combo) for n in range(len(s) + 1) for combo in _itertools.combinations(_sorted(s), n)))  #179 (line in Coconut source)
+    return frozenset(  #179 (line in Coconut source)
+        (frozenset(combo)  #180 (line in Coconut source)
+        for n in range(len(s) + 1)  #181 (line in Coconut source)
+        for combo in _itertools.combinations(_sorted(s), n)))  #182 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(powerSet)  #175 (line in Coconut source)
@@ -360,7 +363,9 @@ def filterA(pred: _coconut.typing.Callable[[A], T.Any], s: T.AbstractSet[A]) -> 
     filterA :: Applicative f => (a -> f Bool) -> Set a -> f (Set a)
     -- runs pred in ascending order
     """  #197 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda kept: frozenset((x for x, keep in kept if keep)), traverse(lambda x: fmap(lambda keep: (x, keep), pred(x)), _sorted(s)))  #198 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #198 (line in Coconut source)
+        lambda kept: frozenset((x for x, keep in kept if keep)),  #199 (line in Coconut source)
+        traverse(lambda x: fmap(lambda keep: (x, keep), pred(x)), _sorted(s)))  #198 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterA)  #193 (line in Coconut source)
@@ -763,7 +768,11 @@ def spanAntitone(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A])
     spanAntitone :: (a -> Bool) -> Set a -> (Set a, Set a)
     -- splits where pred (true for a prefix of the elements) becomes false
     """  #431 (line in Coconut source)
-    _coconut_where_n_0 = ((len)((tuple)((takewhile)(pred, _sorted(s)))))  #433 (line in Coconut source)
+    _coconut_where_n_0 = (  #433 (line in Coconut source)
+        (len)(  #437 (line in Coconut source)
+        (tuple)(  #436 (line in Coconut source)
+        (takewhile)(pred,  #435 (line in Coconut source)
+        _sorted(s)))))  #434 (line in Coconut source)
 
 
     return (lambda xs: (frozenset(xs[:_coconut_where_n_0]), frozenset(xs[_coconut_where_n_0:])))(_sorted(s))  #432 (line in Coconut source)
@@ -872,4 +881,76 @@ def deleteFindMax(s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[A, T.FrozenSet[
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMax)  #500 (line in Coconut source)
 
 
-__all__ = ["Set", "empty", "singleton", "fromList", "fromAscList", "fromDistinctAscList", "insert", "delete", "member", "notMember", "size", "null", "isSubsetOf", "isProperSubsetOf", "disjoint", "union", "unions", "difference", "intersection", "cartesianProduct", "powerSet", "filter", "partition", "split", "splitMember", "map", "foldr", "foldl", "toList", "elems", "toAscList", "toDescList", "lookupMin", "lookupMax", "findMin", "findMax", "deleteMin", "deleteMax", "minView", "maxView", "lookupLT", "lookupGT", "lookupLE", "lookupGE", "elemAt", "findIndex", "lookupIndex", "alterF", "disjointUnion", "mapMonotonic", "spanAntitone", "takeWhileAntitone", "dropWhileAntitone", "take", "drop", "splitAt", "splitRoot", "deleteAt", "deleteFindMin", "deleteFindMax", "fromDescList", "fromDistinctDescList", "pop", "intersections", "symmetricDifference", "filterA", "mapMaybe", "foldr_", "foldl_", "fold", "valid", "Intersection"]  #507 (line in Coconut source)
+__all__ = [  #507 (line in Coconut source)
+    "Set",  #508 (line in Coconut source)
+    "empty",  #509 (line in Coconut source)
+    "singleton",  #510 (line in Coconut source)
+    "fromList",  #511 (line in Coconut source)
+    "fromAscList",  #512 (line in Coconut source)
+    "fromDistinctAscList",  #513 (line in Coconut source)
+    "insert",  #514 (line in Coconut source)
+    "delete",  #515 (line in Coconut source)
+    "member",  #516 (line in Coconut source)
+    "notMember",  #517 (line in Coconut source)
+    "size",  #518 (line in Coconut source)
+    "null",  #519 (line in Coconut source)
+    "isSubsetOf",  #520 (line in Coconut source)
+    "isProperSubsetOf",  #521 (line in Coconut source)
+    "disjoint",  #522 (line in Coconut source)
+    "union",  #523 (line in Coconut source)
+    "unions",  #524 (line in Coconut source)
+    "difference",  #525 (line in Coconut source)
+    "intersection",  #526 (line in Coconut source)
+    "cartesianProduct",  #527 (line in Coconut source)
+    "powerSet",  #528 (line in Coconut source)
+    "filter",  #529 (line in Coconut source)
+    "partition",  #530 (line in Coconut source)
+    "split",  #531 (line in Coconut source)
+    "splitMember",  #532 (line in Coconut source)
+    "map",  #533 (line in Coconut source)
+    "foldr",  #534 (line in Coconut source)
+    "foldl",  #535 (line in Coconut source)
+    "toList",  #536 (line in Coconut source)
+    "elems",  #537 (line in Coconut source)
+    "toAscList",  #538 (line in Coconut source)
+    "toDescList",  #539 (line in Coconut source)
+    "lookupMin",  #540 (line in Coconut source)
+    "lookupMax",  #541 (line in Coconut source)
+    "findMin",  #542 (line in Coconut source)
+    "findMax",  #543 (line in Coconut source)
+    "deleteMin",  #544 (line in Coconut source)
+    "deleteMax",  #545 (line in Coconut source)
+    "minView",  #546 (line in Coconut source)
+    "maxView",  #547 (line in Coconut source)
+    "lookupLT",  #548 (line in Coconut source)
+    "lookupGT",  #549 (line in Coconut source)
+    "lookupLE",  #550 (line in Coconut source)
+    "lookupGE",  #551 (line in Coconut source)
+    "elemAt",  #552 (line in Coconut source)
+    "findIndex",  #553 (line in Coconut source)
+    "lookupIndex",  #554 (line in Coconut source)
+    "alterF",  #555 (line in Coconut source)
+    "disjointUnion",  #556 (line in Coconut source)
+    "mapMonotonic",  #557 (line in Coconut source)
+    "spanAntitone",  #558 (line in Coconut source)
+    "takeWhileAntitone",  #559 (line in Coconut source)
+    "dropWhileAntitone",  #560 (line in Coconut source)
+    "take",  #561 (line in Coconut source)
+    "drop",  #562 (line in Coconut source)
+    "splitAt",  #563 (line in Coconut source)
+    "splitRoot",  #564 (line in Coconut source)
+    "deleteAt",  #565 (line in Coconut source)
+    "deleteFindMin",  #566 (line in Coconut source)
+    "deleteFindMax",  #567 (line in Coconut source)
+    "fromDescList",  #568 (line in Coconut source)
+    "fromDistinctDescList",  #569 (line in Coconut source)
+    "pop",  #570 (line in Coconut source)
+    "intersections",  #571 (line in Coconut source)
+    "symmetricDifference",  #572 (line in Coconut source)
+    "filterA",  #573 (line in Coconut source)
+    "mapMaybe",  #574 (line in Coconut source)
+    "foldr_",  #575 (line in Coconut source)
+    "foldl_",  #576 (line in Coconut source)
+    "fold",  #577 (line in Coconut source)
+    "valid",  #578 (line in Coconut source)
+    "Intersection"]  #579 (line in Coconut source)

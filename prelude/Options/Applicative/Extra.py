@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xda14080e
+# __coconut_hash__ = 0xe61456d7
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Options/Applicative/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Extra: running parsers, and what they show if they fail.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -181,7 +181,9 @@ def helperWith(mod: Mod) -> Parser[_coconut.typing.Callable[[T.Any], T.Any]]:  #
     helperWith :: Mod OptionFields (a -> a) -> Parser (a -> a)
     -- helper, with your own names and help
     """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(option)(readerAsk.__bind__(lambda name: readerAbort(ShowHelpText(Just(name)))), mconcat([value(ident), metavar(""), noGlobal, noArgError(ShowHelpText(nothing)), hidden, mod]))  #89 (line in Coconut source)
+    return _coconut_tail_call_of(option)(  #89 (line in Coconut source)
+        readerAsk.__bind__(lambda name: readerAbort(ShowHelpText(Just(name)))),  #90 (line in Coconut source)
+        mconcat([value(ident), metavar(""), noGlobal, noArgError(ShowHelpText(nothing)), hidden, mod]))  #91 (line in Coconut source)
 
 
 #: helper :: Parser (a -> a)
@@ -200,7 +202,8 @@ def hsubparser(mod: Mod) -> Parser[T.Any]:  #101 (line in Coconut source)
     hsubparser :: Mod CommandFields a -> Parser a
     -- subparser, with --help added to each command
     """  #105 (line in Coconut source)
-    _coconut_where_helped_0 = tuple(((name, sub._replace(infoParser=(apFlipped)(sub.infoParser, helper))) for name, sub in mod.commands))  #107 (line in Coconut source)
+    _coconut_where_helped_0 = tuple(  #107 (line in Coconut source)
+        ((name, sub._replace(infoParser=(apFlipped)(sub.infoParser, helper))) for name, sub in mod.commands))  #108 (line in Coconut source)
 
 
     return _coconut_tail_call_of(subparser)(mod._replace(commands=_coconut_where_helped_0))  #106 (line in Coconut source)
@@ -227,9 +230,9 @@ def _did_you_mean(arg: str, p: Parser) -> Chunk[Doc]:  #122 (line in Coconut sou
     """The options and commands of p that are almost arg."""  #123 (line in Coconut source)
     @_coconut_tco  #124 (line in Coconut source)
     def _coconut_where_names_0(unreachable: bool, o: Option) -> _coconut.typing.Iterable[str]:  #124 (line in Coconut source)
-        if not (isinstance)(o.optMain, CmdReader):  #125 (line in Coconut source)
-            return _coconut_tail_call_of(optionNames)(o)  #125 (line in Coconut source)
-        return [] if unreachable else map(_coconut.operator.itemgetter((0)), o.optMain.commands)  #125 (line in Coconut source)
+        if not (isinstance)(o.optMain, CmdReader):  #126 (line in Coconut source)
+            return _coconut_tail_call_of(optionNames)(o)  #126 (line in Coconut source)
+        return [] if unreachable else map(_coconut.operator.itemgetter((0)), o.optMain.commands)  #127 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_names_0, None, {"bool": lambda: bool, "Option": lambda: Option, "_coconut": lambda: _coconut, "str": lambda: str})  #125 (line in Coconut source)
 
@@ -563,7 +566,9 @@ else:  #151 (line in Coconut source)
 
 
 @_coconut_tco  #162 (line in Coconut source)
-def parserFailure(prefs: ParserPrefs, parser_info: ParserInfo, err: ParseError, contexts: _coconut.typing.Sequence[Context]) -> ParserFailure[ParserHelp]:  #162 (line in Coconut source)
+def parserFailure(  #162 (line in Coconut source)
+    prefs: ParserPrefs, parser_info: ParserInfo, err: ParseError, contexts: _coconut.typing.Sequence[Context]  #163 (line in Coconut source)
+    ) -> ParserFailure[ParserHelp]:  #164 (line in Coconut source)
     """
     parserFailure :: ParserPrefs -> ParserInfo a -> ParseError -> [Context] -> ParserFailure ParserHelp
     -- what to show for an error in a command (contexts has the commands that
@@ -571,7 +576,9 @@ def parserFailure(prefs: ParserPrefs, parser_info: ParserInfo, err: ParseError, 
     --  handleParseResult(Failure(parserFailure(prefs, info, ShowHelpText(nothing), [])))
     """  #170 (line in Coconut source)
     _coconut_where_outer_0 = contexts[0].info if contexts else parser_info  #172 (line in Coconut source)
-    _coconut_where_asked_0 = (commandContext(_coconut_where_outer_0, err.command.x) if (isinstance)(err, ShowHelpText) and (isinstance)(err.command, Just) else ())  #173 (line in Coconut source)
+    _coconut_where_asked_0 = (  #173 (line in Coconut source)
+        commandContext(_coconut_where_outer_0, err.command.x)  #174 (line in Coconut source)
+        if (isinstance)(err, ShowHelpText) and (isinstance)(err.command, Just) else ())  #175 (line in Coconut source)
     _coconut_where_inside_0 = _coconut_where_asked_0 + tuple(contexts)  #177 (line in Coconut source)
     _coconut_where_current_0 = _coconut_where_inside_0[0].info if _coconut_where_inside_0 else parser_info  #178 (line in Coconut source)
     _coconut_where_code_0 = ExitSuccess() if (isinstance)(err, (ShowHelpText, InfoMsg)) else ExitFailure(parser_info.infoFailureCode)  #179 (line in Coconut source)
@@ -579,19 +586,30 @@ def parserFailure(prefs: ParserPrefs, parser_info: ParserInfo, err: ParseError, 
 
     @_coconut_tco  #182 (line in Coconut source)
     def _coconut_where_shown_0(progn: str) -> ParserHelp:  #182 (line in Coconut source)
-        return _coconut_tail_call_of(mconcat)([ParserHelp(), _coconut_where_around_0 if _shows_help(prefs, err) and _coconut_where_current_0.infoFullDesc else ParserHelp(), ParserHelp() if (isinstance)(err, InfoMsg) else _coconut_where_usage_0(progn), suggestionsHelp(_suggestions(err)), parserGlobals(prefs, reduce(Mult, _coconut_where_parents_0)) if prefs.prefHelpShowGlobal and _coconut_where_parents_0 else ParserHelp(), errorHelp(_message(prefs, err))])  #182 (line in Coconut source)
+        return _coconut_tail_call_of(mconcat)([  #182 (line in Coconut source)
+            ParserHelp(),  #183 (line in Coconut source)
+            _coconut_where_around_0 if _shows_help(prefs, err) and _coconut_where_current_0.infoFullDesc else ParserHelp(),  #184 (line in Coconut source)
+            ParserHelp() if (isinstance)(err, InfoMsg) else _coconut_where_usage_0(progn),  #185 (line in Coconut source)
+            suggestionsHelp(_suggestions(err)),  #186 (line in Coconut source)
+            parserGlobals(prefs, reduce(Mult, _coconut_where_parents_0)) if prefs.prefHelpShowGlobal and _coconut_where_parents_0 else ParserHelp(),  #187 (line in Coconut source)
+            errorHelp(_message(prefs, err))])  #188 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_shown_0, None, {"str": lambda: str, "ParserHelp": lambda: ParserHelp})  #182 (line in Coconut source)
 
 
-    _coconut_where_around_0 = mconcat([headerHelp(_coconut_where_current_0.infoHeader), footerHelp(_coconut_where_current_0.infoFooter), parserHelp(prefs, _coconut_where_current_0.infoParser)])  #191 (line in Coconut source)
+    _coconut_where_around_0 = mconcat([  #191 (line in Coconut source)
+        headerHelp(_coconut_where_current_0.infoHeader),  #192 (line in Coconut source)
+        footerHelp(_coconut_where_current_0.infoFooter),  #193 (line in Coconut source)
+        parserHelp(prefs, _coconut_where_current_0.infoParser)])  #194 (line in Coconut source)
 
     @_coconut_tco  #197 (line in Coconut source)
     def _coconut_where_usage_0(progn: str) -> ParserHelp:  #197 (line in Coconut source)
         _coconut_where_names_1 = [ctx.name for ctx in _coconut_where_inside_0][::-1]  #201 (line in Coconut source)
 
 
-        return _coconut_tail_call_of(usageHelp(Chunk(Just(parserUsage(prefs, _coconut_where_current_0.infoParser, " ".join([progn, *_coconut_where_names_1]))))).__mappend__)(descriptionHelp(_coconut_where_current_0.infoProgDesc if _coconut_where_current_0.infoFullDesc else noChunk))  #198 (line in Coconut source)
+        return _coconut_tail_call_of(usageHelp(  #198 (line in Coconut source)
+            Chunk(Just(parserUsage(prefs, _coconut_where_current_0.infoParser, " ".join([progn, *_coconut_where_names_1]))))  #199 (line in Coconut source)
+            ).__mappend__)(descriptionHelp(_coconut_where_current_0.infoProgDesc if _coconut_where_current_0.infoFullDesc else noChunk))  #200 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_usage_0, None, {"str": lambda: str, "ParserHelp": lambda: ParserHelp})  #197 (line in Coconut source)
 
@@ -876,4 +894,15 @@ def execParser(parser_info: ParserInfo[_coconut_typevar_A_4]) -> IO[_coconut_typ
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(execParser)  #270 (line in Coconut source)
 
 
-__all__ = ["helper", "helperWith", "hsubparser", "simpleVersioner", "parserFailure", "renderFailure", "execParserPure", "getParseResult", "handleParseResult", "customExecParser", "execParser"]  #278 (line in Coconut source)
+__all__ = [  #278 (line in Coconut source)
+    "helper",  #279 (line in Coconut source)
+    "helperWith",  #280 (line in Coconut source)
+    "hsubparser",  #281 (line in Coconut source)
+    "simpleVersioner",  #282 (line in Coconut source)
+    "parserFailure",  #283 (line in Coconut source)
+    "renderFailure",  #284 (line in Coconut source)
+    "execParserPure",  #285 (line in Coconut source)
+    "getParseResult",  #286 (line in Coconut source)
+    "handleParseResult",  #287 (line in Coconut source)
+    "customExecParser",  #288 (line in Coconut source)
+    "execParser"]  #289 (line in Coconut source)

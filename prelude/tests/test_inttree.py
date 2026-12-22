@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9897042f
+# __coconut_hash__ = 0xa75439cb
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_inttree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Tests of base.inttree: persistent maps from ints, compared with dicts.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -105,7 +105,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check)  #11 (line in Coconut s
 def _step(state: (_coconut.typing.Tuple[T.Any, T.Dict[int, int]]), op: (_coconut.typing.Tuple[int, int])) -> (_coconut.typing.Tuple[T.Any, T.Dict[int, int]]):  #18 (line in Coconut source)
     tree, expected = state  #19 (line in Coconut source)
     key, n = op  #20 (line in Coconut source)
-    after = ((inttree.insert(key, n, tree), {**expected, key: n}) if n % 3 else (inttree.delete(key, tree), {k: v for k, v in expected.items() if k != key}))  #21 (line in Coconut source)
+    after = (  #21 (line in Coconut source)
+        (inttree.insert(key, n, tree), {**expected, key: n}) if n % 3  #22 (line in Coconut source)
+        else (inttree.delete(key, tree), {k: v for k, v in expected.items() if k != key}))  #23 (line in Coconut source)
     _check(*after)  #25 (line in Coconut source)
 # the old tree is unchanged
     _check(tree, expected)  #27 (line in Coconut source)
@@ -121,9 +123,11 @@ def test_against_dicts() -> None:  #31 (line in Coconut source)
     ops = [(rng.choice(keys), rng.randrange(1000)) for _ in range(400)]  #34 (line in Coconut source)
     tree, expected = reduce(_step, ops, (None, {}))  #35 (line in Coconut source)
     assert [inttree.lookup(k, tree, "none") for k in keys] == [expected.get(k, "none") for k in keys]  #36 (line in Coconut source)
-    assert inttree.items(inttree.mapWithKey(lambda k, v: k + v, tree)) == [(k, k + v) for k, v in sorted(expected.items())]  #37 (line in Coconut source)
+    assert inttree.items(inttree.mapWithKey(lambda k, v: k + v, tree)) == [  #37 (line in Coconut source)
+        (k, k + v) for k, v in sorted(expected.items())]  #38 (line in Coconut source)
     adjusted = [inttree.adjust(k, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), tree) for k in keys]  #40 (line in Coconut source)
-    assert [inttree.lookup(k, t) for k, t in zip(keys, adjusted)] == [expected[k] + 1 if k in expected else None for k in keys]  #41 (line in Coconut source)
+    assert [inttree.lookup(k, t) for k, t in zip(keys, adjusted)] == [  #41 (line in Coconut source)
+        expected[k] + 1 if k in expected else None for k in keys]  #42 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_against_dicts)  #31 (line in Coconut source)

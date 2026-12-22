@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x12184e17
+# __coconut_hash__ = 0x38f7f8bd
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/FromRow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ __fromRow__ method:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -249,14 +249,14 @@ class RowParser(_coconut_data_fields_RowParser[_coconut_typevar_A_0], Monadic[_c
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], RowParser[_coconut_typevar_B_2]]) -> RowParser[_coconut_typevar_B_2]:  #57 (line in Coconut source)
         def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #57 (line in Coconut source)
             if TYPE_CHECKING:  #57 (line in Coconut source)
-                i = row = _coconut.typing.cast(_coconut.typing.Any, None)  #57 (line in Coconut source)
+                i = row = _coconut.typing.cast(_coconut.typing.Any, None)  #58 (line in Coconut source)
             else:  #57 (line in Coconut source)
                 try: i = _coconut_lambda_locals_1['i'] if 'i' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #57 (line in Coconut source)
                 except _coconut.NameError: pass  #57 (line in Coconut source)
                 try: row = _coconut_lambda_locals_1['row'] if 'row' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #57 (line in Coconut source)
                 except _coconut.NameError: pass  #57 (line in Coconut source)
             if TYPE_CHECKING:  #57 (line in Coconut source)
-                _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(((asTypeOf)(func(x), self)).run(row, j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #57 (line in Coconut source)
+                _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(((asTypeOf)(func(x), self)).run(row, j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #58 (line in Coconut source)
             else:  #57 (line in Coconut source)
                 @_coconut_tco  #57 (line in Coconut source)
                 @_coconut_match_params('1 _coconut_match_arg_0')  #57 (line in Coconut source)
@@ -285,10 +285,11 @@ class RowParser(_coconut_data_fields_RowParser[_coconut_typevar_A_0], Monadic[_c
                         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(row, i) => self.run(row, i).__bind__(def ((x, j)) => (func(x) `asTypeOf` self).run(row, j))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #57 (line in Coconut source)
                     if _coconut_match_check_1 is False:  #57 (line in Coconut source)
                         raise _coconut_FunctionMatchError('(row, i) => self.run(row, i).__bind__(def ((x, j)) => (func(x) `asTypeOf` self).run(row, j))', _coconut_match_args)  #57 (line in Coconut source)
-                    return _coconut_tail_call_of(((asTypeOf)(func(x), self)).run)(row, j)  #57 (line in Coconut source)
+                    return _coconut_tail_call_of(((asTypeOf)(func(x), self)).run)(row, j)  #58 (line in Coconut source)
 
             return _coconut_lambda_1  #57 (line in Coconut source)
-        return RowParser(lambda row, i: self.run(row, i).__bind__(((lambda _coconut_lambda_arg_0: ([(((asTypeOf)(func(x), self)).run(row, j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: i, lambda: row, ))))))  #57 (line in Coconut source)
+        return RowParser(  #57 (line in Coconut source)
+            lambda row, i: self.run(row, i).__bind__(((lambda _coconut_lambda_arg_0: ([(((asTypeOf)(func(x), self)).run(row, j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: i, lambda: row, ))))))  #58 (line in Coconut source)
 
 
     def __alt__(self, other: RowParser[_coconut_typevar_B_3]) -> RowParser[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #61 (line in Coconut source)
@@ -309,7 +310,8 @@ def fieldWith(parser: FieldParser[_coconut_typevar_A_1]) -> RowParser[_coconut_t
     fieldWith :: FieldParser a -> RowParser a
     -- the next column, converted with parser
     """  #71 (line in Coconut source)
-    return RowParser(lambda row, i: ((fmap)(lambda x: (x, i + 1), parser(Field(row[i], i))) if i < len(row) else Errors([ColumnOutOfBounds(i + 1),])))  #72 (line in Coconut source)
+    return RowParser(lambda row, i:  #72 (line in Coconut source)
+        ((fmap)(lambda x: (x, i + 1), parser(Field(row[i], i))) if i < len(row) else Errors([ColumnOutOfBounds(i + 1),])))  #73 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fieldWith)  #67 (line in Coconut source)
@@ -598,7 +600,8 @@ else:  #106 (line in Coconut source)
                 args = _coconut_match_set_name_args  #112 (line in Coconut source)
                 if _is_row(origin):  #112 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_sequence)([fromRow(tp) for tp in _parts(origin, args)], tuple if origin is tuple else (lambda xs: origin(*xs)))  #112 (line in Coconut source)
+                    return _coconut_tail_call_of(_sequence)(  #112 (line in Coconut source)
+                        [fromRow(tp) for tp in _parts(origin, args)], tuple if origin is tuple else (lambda xs: origin(*xs)))  #113 (line in Coconut source)
                 else:  #112 (line in Coconut source)
                     _coconut_match_check_4 = False  #112 (line in Coconut source)
 
@@ -659,7 +662,12 @@ else:  #106 (line in Coconut source)
 
 def _is_row(origin: T.Any) -> bool:  #119 (line in Coconut source)
     """Whether a type has several columns, going by its fields."""  #120 (line in Coconut source)
-    return origin is tuple or ((hasattr)(origin, "_fields") and not (defines)(origin, "__fromField__") and origin not in (Just, UTCTime, Day) and not (_is_subclass)(origin, Wrapper) and not _is_enumeration(origin))  #121 (line in Coconut source)
+    return origin is tuple or (  #121 (line in Coconut source)
+        (hasattr)(origin, "_fields") and  #122 (line in Coconut source)
+        not (defines)(origin, "__fromField__")  #123 (line in Coconut source)
+        and origin not in (Just, UTCTime, Day)  #124 (line in Coconut source)
+        and not (_is_subclass)(origin, Wrapper)  #125 (line in Coconut source)
+        and not _is_enumeration(origin))  #126 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_row)  #119 (line in Coconut source)
@@ -677,7 +685,10 @@ def _width(tp: T.Any) -> int:  #134 (line in Coconut source)
     """How many columns a type has."""  #135 (line in Coconut source)
     while True:  #134 (line in Coconut source)
         origin, args = type_parts(tp)  #136 (line in Coconut source)
-        if ((defines)(origin, "__fromRow__") or origin in (list, T.Any) or (origin is tuple and (not args or args[-1] is ...))):  #137 (line in Coconut source)
+        if (  #137 (line in Coconut source)
+            (defines)(origin, "__fromRow__")  #138 (line in Coconut source)
+            or origin in (list, T.Any)  #139 (line in Coconut source)
+            or (origin is tuple and (not args or args[-1] is ...))):  #140 (line in Coconut source)
             raise TypeError("no FromRow instance for Maybe[{_coconut_format_0}], whose columns can't be counted".format(_coconut_format_0=(_name_of(origin))))  #142 (line in Coconut source)
         if origin is Maybe and args:  #143 (line in Coconut source)
             try:  #144 (line in Coconut source)
@@ -747,7 +758,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sequence)  #148 (line in Cocon
 
 
 @_coconut_tco  #153 (line in Coconut source)
-def _in_turn(parsers: T.List[RowParser[T.Any]], row: Row, i: int, done: T.Tuple[T.Any, ...],) -> Result[T.Any]:  #153 (line in Coconut source)
+def _in_turn(  #153 (line in Coconut source)
+    parsers: T.List[RowParser[T.Any]], row: Row, i: int, done: T.Tuple[T.Any, ...],  #154 (line in Coconut source)
+    ) -> Result[T.Any]:  #155 (line in Coconut source)
     while True:  #153 (line in Coconut source)
         if len(done) == len(parsers):  #156 (line in Coconut source)
             return _coconut_tail_call_of(Ok)((done, i))  #157 (line in Coconut source)
@@ -814,7 +827,7 @@ def _unless_null(width: int, parser: RowParser[T.Any]) -> RowParser[T.Any]:  #17
             try: row = _coconut_lambda_locals_3['row'] if 'row' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[1]()  #172 (line in Coconut source)
             except _coconut.NameError: pass  #172 (line in Coconut source)
         if TYPE_CHECKING:  #172 (line in Coconut source)
-            _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([((Just(x), j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #172 (line in Coconut source)
+            _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([((Just(x), j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #174 (line in Coconut source)
         else:  #172 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #172 (line in Coconut source)
             def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #172 (line in Coconut source)
@@ -824,7 +837,7 @@ def _unless_null(width: int, parser: RowParser[T.Any]) -> RowParser[T.Any]:  #17
                     _coconut_match_set_name_j = _coconut_sentinel  #172 (line in Coconut source)
                     x = _coconut_sentinel  #172 (line in Coconut source)
                     j = _coconut_sentinel  #172 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #172 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #174 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #172 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #172 (line in Coconut source)
@@ -841,10 +854,12 @@ def _unless_null(width: int, parser: RowParser[T.Any]) -> RowParser[T.Any]:  #17
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'else parser.run(row, i) |> fmap$(def ((x, j)) => (Just(x), j))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #172 (line in Coconut source)
                 if _coconut_match_check_6 is False:  #172 (line in Coconut source)
                     raise _coconut_FunctionMatchError('else parser.run(row, i) |> fmap$(def ((x, j)) => (Just(x), j))', _coconut_match_args)  #172 (line in Coconut source)
-                return (Just(x), j)  #172 (line in Coconut source)
+                return (Just(x), j)  #174 (line in Coconut source)
 
         return _coconut_lambda_3  #172 (line in Coconut source)
-    return RowParser(lambda row, i: (Ok((nothing, i + width)) if all(((isinstance)(x, SQLNull) for x in row[i:i + width])) and i + width <= len(row) else (fmap)(((lambda _coconut_lambda_arg_0: ([((Just(x), j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: i, lambda: row, )))), parser.run(row, i))))  #172 (line in Coconut source)
+    return RowParser(lambda row, i: (  #172 (line in Coconut source)
+        Ok((nothing, i + width)) if all(((isinstance)(x, SQLNull) for x in row[i:i + width])) and i + width <= len(row)  #173 (line in Coconut source)
+        else (fmap)(((lambda _coconut_lambda_arg_0: ([((Just(x), j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: i, lambda: row, )))), parser.run(row, i))))  #174 (line in Coconut source)
 
 
 # Running a parser:
@@ -855,7 +870,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unless_null)  #171 (line in Co
 
 @_coconut_tco  #181 (line in Coconut source)
 def _mismatch(row: Row, slots: int) -> ConversionFailed:  #181 (line in Coconut source)
-    return _coconut_tail_call_of(ConversionFailed)("{_coconut_format_0} values: {_coconut_format_1}".format(_coconut_format_0=(len(row)), _coconut_format_1=([(_type_name_of(x), _shortened(repr(x))) for x in row])), "at least {_coconut_format_0} slots in target type".format(_coconut_format_0=(slots)), "mismatch between number of columns to convert and number in target type")  #182 (line in Coconut source)
+    return _coconut_tail_call_of(ConversionFailed)(  #182 (line in Coconut source)
+        "{_coconut_format_0} values: {_coconut_format_1}".format(_coconut_format_0=(len(row)), _coconut_format_1=([(_type_name_of(x), _shortened(repr(x))) for x in row])),  #183 (line in Coconut source)
+        "at least {_coconut_format_0} slots in target type".format(_coconut_format_0=(slots)),  #184 (line in Coconut source)
+        "mismatch between number of columns to convert and number in target type")  #185 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mismatch)  #181 (line in Coconut source)
@@ -989,4 +1007,10 @@ def _convert(parser: RowParser[T.Any], row: Row) -> T.Any:  #192 (line in Coconu
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_convert)  #192 (line in Coconut source)
 
 
-__all__ = ["ColumnOutOfBounds", "RowParser", "fieldWith", "field", "numFieldsRemaining", "fromRow"]  #209 (line in Coconut source)
+__all__ = [  #209 (line in Coconut source)
+    "ColumnOutOfBounds",  #210 (line in Coconut source)
+    "RowParser",  #211 (line in Coconut source)
+    "fieldWith",  #212 (line in Coconut source)
+    "field",  #213 (line in Coconut source)
+    "numFieldsRemaining",  #214 (line in Coconut source)
+    "fromRow"]  #215 (line in Coconut source)

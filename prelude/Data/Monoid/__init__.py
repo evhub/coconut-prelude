@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1085d41a
+# __coconut_hash__ = 0x80297bb0
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Monoid/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ except for Any, All, and Endo.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -767,4 +767,32 @@ getAp = ((lambda _coconut_obj: _coconut_obj.getAp) if TYPE_CHECKING else _coconu
 getAlt = ((lambda _coconut_obj: _coconut_obj.getAlt) if TYPE_CHECKING else _coconut.operator.attrgetter("getAlt"))  #224 (line in Coconut source)
 
 
-__all__ = ["mempty", "mappend", "mconcat", "Newtype", "Sum", "Product", "Min", "Max", "Any", "All", "First", "Last", "Endo", "Dual", "Ap", "Alt", "getSum", "getProduct", "getMin", "getMax", "getAny", "getAll", "getFirst", "getLast", "appEndo", "getDual", "getAp", "getAlt"]  #227 (line in Coconut source)
+__all__ = [  #227 (line in Coconut source)
+    "mempty",  #228 (line in Coconut source)
+    "mappend",  #229 (line in Coconut source)
+    "mconcat",  #230 (line in Coconut source)
+    "Newtype",  #231 (line in Coconut source)
+    "Sum",  #232 (line in Coconut source)
+    "Product",  #233 (line in Coconut source)
+    "Min",  #234 (line in Coconut source)
+    "Max",  #235 (line in Coconut source)
+    "Any",  #236 (line in Coconut source)
+    "All",  #237 (line in Coconut source)
+    "First",  #238 (line in Coconut source)
+    "Last",  #239 (line in Coconut source)
+    "Endo",  #240 (line in Coconut source)
+    "Dual",  #241 (line in Coconut source)
+    "Ap",  #242 (line in Coconut source)
+    "Alt",  #243 (line in Coconut source)
+    "getSum",  #244 (line in Coconut source)
+    "getProduct",  #245 (line in Coconut source)
+    "getMin",  #246 (line in Coconut source)
+    "getMax",  #247 (line in Coconut source)
+    "getAny",  #248 (line in Coconut source)
+    "getAll",  #249 (line in Coconut source)
+    "getFirst",  #250 (line in Coconut source)
+    "getLast",  #251 (line in Coconut source)
+    "appEndo",  #252 (line in Coconut source)
+    "getDual",  #253 (line in Coconut source)
+    "getAp",  #254 (line in Coconut source)
+    "getAlt"]  #255 (line in Coconut source)

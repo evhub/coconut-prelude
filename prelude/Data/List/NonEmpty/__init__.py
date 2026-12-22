@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x94da420e
+# __coconut_hash__ = 0xeb8c9db3
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/List/NonEmpty/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ available (Data.List's lazy versions are).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -1022,4 +1022,67 @@ def compareLength(ne: NonEmpty[T.Any], n: int) -> T.Any:  #505 (line in Coconut 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(compareLength)  #505 (line in Coconut source)
 
 
-__all__ = ["NonEmpty", "nonEmpty", "fromList", "toList", "head", "tail", "last", "init", "cons", "uncons", "length", "map", "reverse", "sort", "sortBy", "sortWith", "groupBy", "group", "groupWith", "groupAllWith", "zip", "zipWith", "unzip", "sconcat", "singleton", "at", "append", "appendList", "prependList", "unfoldr", "intersperse", "scanl", "scanr", "scanl1", "scanr1", "transpose", "inits", "tails", "inits1", "tails1", "insert", "take", "drop", "splitAt", "takeWhile", "dropWhile", "span", "break_", "filter", "partition", "isPrefixOf", "nubBy", "nub", "sortOn", "groupBy1", "group1", "groupWith1", "groupAllWith1", "permutations", "permutations1", "xor", "some1", "compareLength"]  #513 (line in Coconut source)
+__all__ = [  #513 (line in Coconut source)
+    "NonEmpty",  #514 (line in Coconut source)
+    "nonEmpty",  #515 (line in Coconut source)
+    "fromList",  #516 (line in Coconut source)
+    "toList",  #517 (line in Coconut source)
+    "head",  #518 (line in Coconut source)
+    "tail",  #519 (line in Coconut source)
+    "last",  #520 (line in Coconut source)
+    "init",  #521 (line in Coconut source)
+    "cons",  #522 (line in Coconut source)
+    "uncons",  #523 (line in Coconut source)
+    "length",  #524 (line in Coconut source)
+    "map",  #525 (line in Coconut source)
+    "reverse",  #526 (line in Coconut source)
+    "sort",  #527 (line in Coconut source)
+    "sortBy",  #528 (line in Coconut source)
+    "sortWith",  #529 (line in Coconut source)
+    "groupBy",  #530 (line in Coconut source)
+    "group",  #531 (line in Coconut source)
+    "groupWith",  #532 (line in Coconut source)
+    "groupAllWith",  #533 (line in Coconut source)
+    "zip",  #534 (line in Coconut source)
+    "zipWith",  #535 (line in Coconut source)
+    "unzip",  #536 (line in Coconut source)
+    "sconcat",  #537 (line in Coconut source)
+    "singleton",  #538 (line in Coconut source)
+    "at",  #539 (line in Coconut source)
+    "append",  #540 (line in Coconut source)
+    "appendList",  #541 (line in Coconut source)
+    "prependList",  #542 (line in Coconut source)
+    "unfoldr",  #543 (line in Coconut source)
+    "intersperse",  #544 (line in Coconut source)
+    "scanl",  #545 (line in Coconut source)
+    "scanr",  #546 (line in Coconut source)
+    "scanl1",  #547 (line in Coconut source)
+    "scanr1",  #548 (line in Coconut source)
+    "transpose",  #549 (line in Coconut source)
+    "inits",  #550 (line in Coconut source)
+    "tails",  #551 (line in Coconut source)
+    "inits1",  #552 (line in Coconut source)
+    "tails1",  #553 (line in Coconut source)
+    "insert",  #554 (line in Coconut source)
+    "take",  #555 (line in Coconut source)
+    "drop",  #556 (line in Coconut source)
+    "splitAt",  #557 (line in Coconut source)
+    "takeWhile",  #558 (line in Coconut source)
+    "dropWhile",  #559 (line in Coconut source)
+    "span",  #560 (line in Coconut source)
+    "break_",  #561 (line in Coconut source)
+    "filter",  #562 (line in Coconut source)
+    "partition",  #563 (line in Coconut source)
+    "isPrefixOf",  #564 (line in Coconut source)
+    "nubBy",  #565 (line in Coconut source)
+    "nub",  #566 (line in Coconut source)
+    "sortOn",  #567 (line in Coconut source)
+    "groupBy1",  #568 (line in Coconut source)
+    "group1",  #569 (line in Coconut source)
+    "groupWith1",  #570 (line in Coconut source)
+    "groupAllWith1",  #571 (line in Coconut source)
+    "permutations",  #572 (line in Coconut source)
+    "permutations1",  #573 (line in Coconut source)
+    "xor",  #574 (line in Coconut source)
+    "some1",  #575 (line in Coconut source)
+    "compareLength"]  #576 (line in Coconut source)

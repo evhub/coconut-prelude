@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa56bd2de
+# __coconut_hash__ = 0xbc57a343
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/MaxFlow2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ edges are labeled with their capacities and flows.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -114,7 +114,8 @@ else:  #20 (line in Coconut source)
 
 
 def _steps(c: Context[T.Any, T.Any]) -> T.List[T.Any]:  #23 (line in Coconut source)
-    return [*((w, c[1], capacity - flow, True) for (capacity, flow), w in c[3] if capacity > flow), *((w, c[1], flow, False) for (_, flow), w in c[0] if flow > 0)]  #23 (line in Coconut source)
+    return [*((w, c[1], capacity - flow, True) for (capacity, flow), w in c[3] if capacity > flow),  #24 (line in Coconut source)
+        *((w, c[1], flow, False) for (_, flow), w in c[0] if flow > 0)]  #25 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_steps)  #23 (line in Coconut source)
@@ -122,7 +123,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_steps)  #23 (line in Coconut s
 
 def _path_to(t: int, g: Network, s: int) -> T.List[_Step]:  #29 (line in Coconut source)
     """The steps of the shortest path with capacity left, from its end to its start, or [] if there's none."""  #30 (line in Coconut source)
-    _coconut_where_visited_0 = breadthFirst(lambda p: p[0][0] if p else s, lambda p, c: ((step, p) for step in _steps(c)), [None,], g)  #32 (line in Coconut source)
+    _coconut_where_visited_0 = breadthFirst(  #32 (line in Coconut source)
+        lambda p: p[0][0] if p else s, lambda p, c: ((step, p) for step in _steps(c)), [None,], g)  #33 (line in Coconut source)
 
 
     return next((list(unfold(ident, p)) for p, _ in _coconut_where_visited_0 if p and p[0][0] == t), [])  #31 (line in Coconut source)
@@ -133,9 +135,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_path_to)  #29 (line in Coconut
 @_coconut_tco  #37 (line in Coconut source)
 def _send(amount: float, g: Network, step: _Step) -> Network:  #37 (line in Coconut source)
     w, v, _, forwards = step  #38 (line in Coconut source)
-    if forwards:  #39 (line in Coconut source)
-        return _coconut_tail_call_of(_change_edge)(v, w, lambda l: l[0] - l[1] >= amount, lambda l: (l[0], l[1] + amount), g)  #39 (line in Coconut source)
-    return _coconut_tail_call_of(_change_edge)(w, v, lambda l: l[1] >= amount, lambda l: (l[0], l[1] - amount), g)  #39 (line in Coconut source)
+    if forwards:  #40 (line in Coconut source)
+        return _coconut_tail_call_of(_change_edge)(v, w, lambda l: l[0] - l[1] >= amount, lambda l: (l[0], l[1] + amount), g)  #40 (line in Coconut source)
+    return _coconut_tail_call_of(_change_edge)(w, v, lambda l: l[1] >= amount, lambda l: (l[0], l[1] - amount), g)  #41 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_send)  #37 (line in Coconut source)
@@ -184,4 +186,8 @@ ekFused = ekSimple  #64 (line in Coconut source)
 ekList = ekSimple  #65 (line in Coconut source)
 
 
-__all__ = ["Network", "ekSimple", "ekFused", "ekList"]  #68 (line in Coconut source)
+__all__ = [  #68 (line in Coconut source)
+    "Network",  #69 (line in Coconut source)
+    "ekSimple",  #70 (line in Coconut source)
+    "ekFused",  #71 (line in Coconut source)
+    "ekList"]  #72 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x21d18015
+# __coconut_hash__ = 0xd70e8d2f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Functor/Classes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ structures are then compared (or shown) as usual.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -364,7 +364,8 @@ def liftEq2(rel1: _coconut.typing.Callable[[_coconut_typevar_A_3, _coconut_typev
     """
     liftEq2 :: Eq2 f => (a -> b -> Bool) -> (c -> d -> Bool) -> f a c -> f b d -> Bool
     """  #88 (line in Coconut source)
-    return bimap(_coconut_complex_partial(_EqSide, {0: rel1, 2: True}, 3, ()), _coconut_complex_partial(_EqSide, {0: rel2, 2: True}, 3, ()), x) == bimap(_coconut_complex_partial(_EqSide, {0: rel1, 2: False}, 3, ()), _coconut_complex_partial(_EqSide, {0: rel2, 2: False}, 3, ()), y)  #89 (line in Coconut source)
+    return bimap(_coconut_complex_partial(_EqSide, {0: rel1, 2: True}, 3, ()), _coconut_complex_partial(_EqSide, {0: rel2, 2: True}, 3, ()), x) == bimap(  #89 (line in Coconut source)
+        _coconut_complex_partial(_EqSide, {0: rel1, 2: False}, 3, ()), _coconut_complex_partial(_EqSide, {0: rel2, 2: False}, 3, ()), y)  #90 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftEq2)  #85 (line in Coconut source)
@@ -380,7 +381,9 @@ def liftCompare2(cmp1: _coconut.typing.Callable[[_coconut_typevar_A_4, _coconut_
     """
     liftCompare2 :: Ord2 f => (a -> b -> Ordering) -> (c -> d -> Ordering) -> f a c -> f b d -> Ordering
     """  #97 (line in Coconut source)
-    return _coconut_tail_call_of(compare)(bimap(_coconut_complex_partial(_OrdSide, {0: cmp1, 2: True}, 3, ()), _coconut_complex_partial(_OrdSide, {0: cmp2, 2: True}, 3, ()), x), bimap(_coconut_complex_partial(_OrdSide, {0: cmp1, 2: False}, 3, ()), _coconut_complex_partial(_OrdSide, {0: cmp2, 2: False}, 3, ()), y))  #98 (line in Coconut source)
+    return _coconut_tail_call_of(compare)(  #98 (line in Coconut source)
+        bimap(_coconut_complex_partial(_OrdSide, {0: cmp1, 2: True}, 3, ()), _coconut_complex_partial(_OrdSide, {0: cmp2, 2: True}, 3, ()), x),  #99 (line in Coconut source)
+        bimap(_coconut_complex_partial(_OrdSide, {0: cmp1, 2: False}, 3, ()), _coconut_complex_partial(_OrdSide, {0: cmp2, 2: False}, 3, ()), y))  #100 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCompare2)  #94 (line in Coconut source)
@@ -540,7 +543,14 @@ _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_v
 _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #198 (line in Coconut source)
 _coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #198 (line in Coconut source)
 
-def readsBinaryWith(rp1: _coconut.typing.Callable[[int, str], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_10, str])]], rp2: _coconut.typing.Callable[[int, str], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_B_6, str])]], name: str, cons: _coconut.typing.Callable[[_coconut_typevar_A_10, _coconut_typevar_B_6], _coconut_typevar_R_1], found: str, s: str,) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_R_1, str])]:  #198 (line in Coconut source)
+def readsBinaryWith(  #198 (line in Coconut source)
+    rp1: _coconut.typing.Callable[[int, str], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_10, str])]],  #199 (line in Coconut source)
+    rp2: _coconut.typing.Callable[[int, str], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_B_6, str])]],  #200 (line in Coconut source)
+    name: str,  #201 (line in Coconut source)
+    cons: _coconut.typing.Callable[[_coconut_typevar_A_10, _coconut_typevar_B_6], _coconut_typevar_R_1],  #202 (line in Coconut source)
+    found: str,  #203 (line in Coconut source)
+    s: str,  #204 (line in Coconut source)
+    ) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_R_1, str])]:  #205 (line in Coconut source)
     """
     readsBinaryWith :: (Int -> ReadS a) -> (Int -> ReadS b) -> String -> (a -> b -> t) -> String -> ReadS t
     """  #208 (line in Coconut source)
@@ -593,4 +603,25 @@ def readBinaryWith(rp1: ReadPrec[_coconut_typevar_A_13], rp2: ReadPrec[_coconut_
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readBinaryWith)  #227 (line in Coconut source)
 
 
-__all__ = ["liftEq", "liftCompare", "liftShowsPrec", "liftEq2", "liftCompare2", "liftShowsPrec2", "eq1", "compare1", "showsPrec1", "eq2", "compare2", "showsPrec2", "showsUnaryWith", "showsBinaryWith", "readsPrec1", "readsData", "readsUnaryWith", "readsBinaryWith", "readData", "readUnaryWith", "readBinaryWith"]  #234 (line in Coconut source)
+__all__ = [  #234 (line in Coconut source)
+    "liftEq",  #235 (line in Coconut source)
+    "liftCompare",  #236 (line in Coconut source)
+    "liftShowsPrec",  #237 (line in Coconut source)
+    "liftEq2",  #238 (line in Coconut source)
+    "liftCompare2",  #239 (line in Coconut source)
+    "liftShowsPrec2",  #240 (line in Coconut source)
+    "eq1",  #241 (line in Coconut source)
+    "compare1",  #242 (line in Coconut source)
+    "showsPrec1",  #243 (line in Coconut source)
+    "eq2",  #244 (line in Coconut source)
+    "compare2",  #245 (line in Coconut source)
+    "showsPrec2",  #246 (line in Coconut source)
+    "showsUnaryWith",  #247 (line in Coconut source)
+    "showsBinaryWith",  #248 (line in Coconut source)
+    "readsPrec1",  #249 (line in Coconut source)
+    "readsData",  #250 (line in Coconut source)
+    "readsUnaryWith",  #251 (line in Coconut source)
+    "readsBinaryWith",  #252 (line in Coconut source)
+    "readData",  #253 (line in Coconut source)
+    "readUnaryWith",  #254 (line in Coconut source)
+    "readBinaryWith"]  #255 (line in Coconut source)

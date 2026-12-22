@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa0c8d933
+# __coconut_hash__ = 0x252ac44b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Complex/Lens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Complex.Lens: lenses onto the parts of a complex number.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -146,4 +146,10 @@ _conjugate: Iso = involuted(((lambda _coconut_obj: _coconut_obj.conjugate()) if 
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #29 (line in Coconut source)
 
 
-__all__ = ["_realPart", "_imagPart", "_polar", "_magnitude", "_phase", "_conjugate"]  #32 (line in Coconut source)
+__all__ = [  #32 (line in Coconut source)
+    "_realPart",  #33 (line in Coconut source)
+    "_imagPart",  #34 (line in Coconut source)
+    "_polar",  #35 (line in Coconut source)
+    "_magnitude",  #36 (line in Coconut source)
+    "_phase",  #37 (line in Coconut source)
+    "_conjugate"]  #38 (line in Coconut source)

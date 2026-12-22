@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1784af85
+# __coconut_hash__ = 0x50c9eda4
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_parser_combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ package's own test suite.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -465,7 +465,9 @@ else:  #60 (line in Coconut source)
                 x = _coconut_match_set_name_x  #65 (line in Coconut source)
                 y = _coconut_match_set_name_y  #65 (line in Coconut source)
 
-                return (show_ge(n, x) + op + show_ge(n, y) if op == "%" else show_ge(n, x) + op + show_gt(n, y) if op == "^" else show_gt(n, x) + op + show_ge(n, y))  #65 (line in Coconut source)
+                return (show_ge(n, x) + op + show_ge(n, y) if op == "%"  #66 (line in Coconut source)
+                    else show_ge(n, x) + op + show_gt(n, y) if op == "^"  #67 (line in Coconut source)
+                    else show_gt(n, x) + op + show_ge(n, y))  #68 (line in Coconut source)
 
         if not _coconut_match_check_1:  #70 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #70 (line in Coconut source)
@@ -540,7 +542,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(show_cmp)  #79 (line in Coconut
 def random_node(gen: Random, size: int) -> Node:  #82 (line in Coconut source)
     if gen.random() < 0.1:  #83 (line in Coconut source)
         return Bin("%", random_term(gen, size // 2), random_term(gen, size // 2))  #83 (line in Coconut source)
-    return _coconut_tail_call_of(random_term)(gen, size)  #83 (line in Coconut source)
+    return _coconut_tail_call_of(random_term)(  #83 (line in Coconut source)
+        gen, size)  #84 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(random_node)  #82 (line in Coconut source)
@@ -553,10 +556,10 @@ def random_term(gen: Random, size: int) -> Node:  #88 (line in Coconut source)
         return _coconut_tail_call_of(random_node)(gen, size // 2)  #90 (line in Coconut source)
 
     @_coconut_tco  #91 (line in Coconut source)
-    def _coconut_where_plain_0():  #91 (line in Coconut source)
-        if not size:  #91 (line in Coconut source)
-            return _coconut_tail_call_of(Val)(gen.randrange(100))  #91 (line in Coconut source)
-        return _coconut_tail_call_of(gen.choice([_coconut_partial(Bin, op) for op in "+-*/^"] + [_coconut_partial(If, _coconut_where_leaf_0()),]))(_coconut_where_leaf_0(), _coconut_where_leaf_0())  #91 (line in Coconut source)
+    def _coconut_where_plain_0():  #92 (line in Coconut source)
+        if not size:  #92 (line in Coconut source)
+            return _coconut_tail_call_of(Val)(gen.randrange(100))  #92 (line in Coconut source)
+        return _coconut_tail_call_of(gen.choice([_coconut_partial(Bin, op) for op in "+-*/^"] + [_coconut_partial(If, _coconut_where_leaf_0()),]))(_coconut_where_leaf_0(), _coconut_where_leaf_0())  #93 (line in Coconut source)
 
 
 
@@ -573,7 +576,12 @@ def binary(op: str) -> T.Any:  #97 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(binary)  #97 (line in Coconut source)
 
 
-table: T.Any = [[Prefix((_coconut_op_U3c_U24)(Neg, char("-"))), Postfix((_coconut_op_U3c_U24)(Fac, char("!"))), InfixN(binary("%"))], [InfixR(binary("^")),], [InfixL(binary("*")), InfixL(binary("/"))], [InfixL(binary("+")), InfixL(binary("-"))], [TernR((_coconut_op_U3c_U24)(((_coconut_op_U3c_U24)(If, char(":"))), char("?"))),]]  #100 (line in Coconut source)
+table: T.Any = [  #100 (line in Coconut source)
+    [Prefix((_coconut_op_U3c_U24)(Neg, char("-"))), Postfix((_coconut_op_U3c_U24)(Fac, char("!"))), InfixN(binary("%"))],  #101 (line in Coconut source)
+    [InfixR(binary("^")),],  #102 (line in Coconut source)
+    [InfixL(binary("*")), InfixL(binary("/"))],  #103 (line in Coconut source)
+    [InfixL(binary("+")), InfixL(binary("-"))],  #104 (line in Coconut source)
+    [TernR((_coconut_op_U3c_U24)(((_coconut_op_U3c_U24)(If, char(":"))), char("?"))),]]  #105 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #100 (line in Coconut source)
 digits: T.Any = (fmap)(_coconut_base_compose("".join, (int, 0, False), (Val, 0, False)), C.some(digitChar))  #107 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #107 (line in Coconut source)
@@ -600,7 +608,17 @@ def test_expression_errors() -> None:  #121 (line in Coconut source)
     unsigned = (_coconut_op_U3c_U3e)(etok("("), elabel("digit"))  #123 (line in Coconut source)
     ops = [etok(c) for c in "!%^*/+-?"]  #124 (line in Coconut source)
     operators = (_coconut_op_U3c_U3e)(reduce((_coconut_op_U3c_U3e), ops), eeof)  #125 (line in Coconut source)
-    cases = [("", err(0, (_coconut_op_U3c_U3e)(ueof, start))), ("-", err(1, (_coconut_op_U3c_U3e)(ueof, unsigned))), ("(", err(1, (_coconut_op_U3c_U3e)(ueof, start))), ("*", err(0, (_coconut_op_U3c_U3e)(utok("*"), start))), ("1+", err(2, (_coconut_op_U3c_U3e)(ueof, start))), ("(1)(2)", err(3, (_coconut_op_U3c_U3e)(utok("("), operators))), ("1?2", err(3, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(ueof, elabel("digit")), etok(":")), reduce((_coconut_op_U3c_U3e), ops)))), ("1%2%3", err(3, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(utok("%"), elabel("digit")), eeof), reduce((_coconut_op_U3c_U3e), ops[:1] + ops[2:])))), ("--1", err(1, (_coconut_op_U3c_U3e)(utok("-"), unsigned))), ("1!!", err(2, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(utok("!"), eeof), reduce((_coconut_op_U3c_U3e), ops[1:]))))]  #126 (line in Coconut source)
+    cases = [  #126 (line in Coconut source)
+        ("", err(0, (_coconut_op_U3c_U3e)(ueof, start))),  #127 (line in Coconut source)
+        ("-", err(1, (_coconut_op_U3c_U3e)(ueof, unsigned))),  #128 (line in Coconut source)
+        ("(", err(1, (_coconut_op_U3c_U3e)(ueof, start))),  #129 (line in Coconut source)
+        ("*", err(0, (_coconut_op_U3c_U3e)(utok("*"), start))),  #130 (line in Coconut source)
+        ("1+", err(2, (_coconut_op_U3c_U3e)(ueof, start))),  #131 (line in Coconut source)
+        ("(1)(2)", err(3, (_coconut_op_U3c_U3e)(utok("("), operators))),  #132 (line in Coconut source)
+        ("1?2", err(3, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(ueof, elabel("digit")), etok(":")), reduce((_coconut_op_U3c_U3e), ops)))),  #133 (line in Coconut source)
+        ("1%2%3", err(3, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(utok("%"), elabel("digit")), eeof), reduce((_coconut_op_U3c_U3e), ops[:1] + ops[2:])))),  #134 (line in Coconut source)
+        ("--1", err(1, (_coconut_op_U3c_U3e)(utok("-"), unsigned))),  #135 (line in Coconut source)
+        ("1!!", err(2, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(utok("!"), eeof), reduce((_coconut_op_U3c_U3e), ops[1:]))))]  #136 (line in Coconut source)
     assert [(s, prs(expr, s)) for s, _ in cases] == cases  #138 (line in Coconut source)
     bare = makeExprParser(term, [])  #139 (line in Coconut source)
     assert prs(bare, "(1)") == Val(1)  #140 (line in Coconut source)
@@ -614,15 +632,26 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_expression_errors)  #121 (
 
 
 def test_permutations() -> None:  #147 (line in Coconut source)
-    abc = liftA3(lambda *parts: "".join(parts), toPermutationWithDefault("x", char("a")), toPermutationWithDefault("y", char("b")), toPermutationWithDefault("z", char("c")))  #148 (line in Coconut source)
+    abc = liftA3(  #148 (line in Coconut source)
+        lambda *parts: "".join(parts),  #149 (line in Coconut source)
+        toPermutationWithDefault("x", char("a")),  #150 (line in Coconut source)
+        toPermutationWithDefault("y", char("b")),  #151 (line in Coconut source)
+        toPermutationWithDefault("z", char("c")))  #152 (line in Coconut source)
     @_coconut_tco  #154 (line in Coconut source)
     def run(p, s):  #154 (line in Coconut source)
         return _coconut_tail_call_of(prs)(liftA2((_coconut_comma_op), p, takeRest), s)  #154 (line in Coconut source)
 
-    cases = [("abc", ("abc", "")), ("cab", ("abc", "")), ("cba", ("abc", "")), ("aab", ("ayz", "ab")), ("bba", ("xbz", "ba")), ("cac", ("ayc", "c")), ("q", ("xyz", "q")), ("", ("xyz", ""))]  #155 (line in Coconut source)
+    cases = [  #155 (line in Coconut source)
+        ("abc", ("abc", "")), ("cab", ("abc", "")), ("cba", ("abc", "")), ("aab", ("ayz", "ab")),  #156 (line in Coconut source)
+        ("bba", ("xbz", "ba")), ("cac", ("ayc", "c")), ("q", ("xyz", "q")), ("", ("xyz", ""))]  #157 (line in Coconut source)
     assert [(s, run(runPermutation(abc), s)) for s, _ in cases] == cases  #159 (line in Coconut source)
     with_commas = intercalateEffect(char(","), abc)  #160 (line in Coconut source)
-    comma_cases = [("a,c,b", ("abc", "")), ("c,b,a", ("abc", "")), ("aab", ("ayz", "ab")), ("a,ba", ("abz", "a")), (",", ("xyz", ","))]  #161 (line in Coconut source)
+    comma_cases = [  #161 (line in Coconut source)
+        ("a,c,b", ("abc", "")),  #162 (line in Coconut source)
+        ("c,b,a", ("abc", "")),  #163 (line in Coconut source)
+        ("aab", ("ayz", "ab")),  #164 (line in Coconut source)
+        ("a,ba", ("abz", "a")),  #165 (line in Coconut source)
+        (",", ("xyz", ","))]  #166 (line in Coconut source)
     assert [(s, run(with_commas, s)) for s, _ in comma_cases] == comma_cases  #168 (line in Coconut source)
     assert prs(with_commas, "a,") == err(2, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(ueof, etok("b")), etok("c")))  #169 (line in Coconut source)
     assert prs(with_commas, "a,a") == err(2, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(utok("a"), etok("b")), etok("c")))  #170 (line in Coconut source)

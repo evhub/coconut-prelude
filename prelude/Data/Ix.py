@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xda0cb144
+# __coconut_hash__ = 0x94721daf
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Ix.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Bools, Orderings, other Enum types, and tuples of them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -215,7 +215,8 @@ else:  #23 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #28 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def inRange:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #28 (line in Coconut source)
 
-                return len(ix) == len(lo) and all((inRange((l, h), i) for l, h, i in zip(lo, hi, ix)))  #28 (line in Coconut source)
+                return len(ix) == len(lo) and all(  #28 (line in Coconut source)
+                    (inRange((l, h), i) for l, h, i in zip(lo, hi, ix)))  #29 (line in Coconut source)
 
         if not _coconut_match_check_1:  #31 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #31 (line in Coconut source)
@@ -439,7 +440,10 @@ else:  #43 (line in Coconut source)
                             raise _coconut_FunctionMatchError('(def (acc, (l, h, i)) => acc * rangeSize((l, h)) + index((l, h), i)),', _coconut_match_args)  #58 (line in Coconut source)
                         return acc * rangeSize((l, h)) + index((l, h), i)  #58 (line in Coconut source)
 
-                return reduce((((lambda acc, _coconut_lambda_arg_1: ([(acc * rangeSize((l, h)) + index((l, h), i)) for [l, h, i] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), zip(lo, hi, ix), 0)  #53 (line in Coconut source)
+                return reduce(  #53 (line in Coconut source)
+                    (((lambda acc, _coconut_lambda_arg_1: ([(acc * rangeSize((l, h)) + index((l, h), i)) for [l, h, i] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #54 (line in Coconut source)
+                    zip(lo, hi, ix),  #55 (line in Coconut source)
+                    0)  #56 (line in Coconut source)
 
         if not _coconut_match_check_3:  #58 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #58 (line in Coconut source)
@@ -473,4 +477,8 @@ else:  #43 (line in Coconut source)
 
 
 
-__all__ = ["range_", "inRange", "rangeSize", "index"]  #61 (line in Coconut source)
+__all__ = [  #61 (line in Coconut source)
+    "range_",  #62 (line in Coconut source)
+    "inRange",  #63 (line in Coconut source)
+    "rangeSize",  #64 (line in Coconut source)
+    "index"]  #65 (line in Coconut source)

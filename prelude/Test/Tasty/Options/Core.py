@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd25ab1a9
+# __coconut_hash__ = 0xd617eef8
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Options/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Test.Tasty.Options.Core: the options that every test suite has.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -347,4 +347,12 @@ deriving("Ord")(HideProgress)  #104 (line in Coconut source)
 coreOptions = [Option(TestPattern), Option(Timeout), Option(HideProgress)]  #108 (line in Coconut source)
 
 
-__all__ = ["NumThreads", "Timeout", "TimeoutAfter", "NoTimeout", "parseDuration", "mkTimeout", "HideProgress", "coreOptions"]  #111 (line in Coconut source)
+__all__ = [  #111 (line in Coconut source)
+    "NumThreads",  #112 (line in Coconut source)
+    "Timeout",  #113 (line in Coconut source)
+    "TimeoutAfter",  #114 (line in Coconut source)
+    "NoTimeout",  #115 (line in Coconut source)
+    "parseDuration",  #116 (line in Coconut source)
+    "mkTimeout",  #117 (line in Coconut source)
+    "HideProgress",  #118 (line in Coconut source)
+    "coreOptions"]  #119 (line in Coconut source)

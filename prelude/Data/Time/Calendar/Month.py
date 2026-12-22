@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc3a1acc2
+# __coconut_hash__ = 0x183fdd96
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/Month.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Time.Calendar.Month: months of a particular year, such as 2024-01.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -254,4 +254,16 @@ def toMonthDay(day: Day) -> (_coconut.typing.Tuple[Month, int]):  #101 (line in 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMonthDay)  #101 (line in Coconut source)
 
 
-__all__ = ["Month", "MkMonth", "YearMonth", "fromYearMonth", "toYearMonth", "fromYearMonthValid", "addMonths", "diffMonths", "MonthDay", "fromMonthDay", "fromMonthDayValid", "toMonthDay"]  #109 (line in Coconut source)
+__all__ = [  #109 (line in Coconut source)
+    "Month",  #110 (line in Coconut source)
+    "MkMonth",  #111 (line in Coconut source)
+    "YearMonth",  #112 (line in Coconut source)
+    "fromYearMonth",  #113 (line in Coconut source)
+    "toYearMonth",  #114 (line in Coconut source)
+    "fromYearMonthValid",  #115 (line in Coconut source)
+    "addMonths",  #116 (line in Coconut source)
+    "diffMonths",  #117 (line in Coconut source)
+    "MonthDay",  #118 (line in Coconut source)
+    "fromMonthDay",  #119 (line in Coconut source)
+    "fromMonthDayValid",  #120 (line in Coconut source)
+    "toMonthDay"]  #121 (line in Coconut source)

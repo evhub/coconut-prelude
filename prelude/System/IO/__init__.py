@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcf294dba
+# __coconut_hash__ = 0x9d26a287
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ not with both.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -753,7 +753,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_selects)  #215 (line in Coconu
 
 def _wait_for_input(handle: T.Any, timeout: _coconut.typing.Optional[float]) -> bool:  #218 (line in Coconut source)
     file = _file(handle, "hWaitForInput")  #219 (line in Coconut source)
-    if (not file.seekable() and not _ahead.get(file) and not _selects(file, 0) and not _probe(file) and not _selects(file, timeout)):  #220 (line in Coconut source)
+    if (  #220 (line in Coconut source)
+        not file.seekable()  #221 (line in Coconut source)
+        and not _ahead.get(file)  #222 (line in Coconut source)
+        and not _selects(file, 0)  #223 (line in Coconut source)
+        and not _probe(file)  #224 (line in Coconut source)
+        and not _selects(file, timeout)):  #225 (line in Coconut source)
         return False  #227 (line in Coconut source)
     if _is_eof(file):  #228 (line in Coconut source)
         _throw_eof("hWaitForInput", handle)  #229 (line in Coconut source)
@@ -1488,7 +1493,7 @@ else:  #483 (line in Coconut source)
 
 
 def _location(handle: T.Any) -> str:  #487 (line in Coconut source)
-    return (repr(handle) if (isinstance)(handle, _StdHandle) else str(getattr(handle, "name", handle)))  #491 (line in Coconut source)
+    return (repr(handle) if (isinstance)(handle, _StdHandle) else str(getattr(handle, "name", handle)))  #492 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_location)  #491 (line in Coconut source)
@@ -1566,7 +1571,11 @@ char8 = TextEncoding("binary", "latin-1")  #527 (line in Coconut source)
 localeEncoding = (lambda codec: TextEncoding(codec, codec))(_locale.getpreferredencoding(False))  #529 (line in Coconut source)
 
 #: GHC's suffixes for encoding names, as Python's error handlers
-_error_suffixes: T.Dict[str, str] = {"": "strict", "IGNORE": "ignore", "TRANSLIT": "replace", "ROUNDTRIP": "surrogateescape"}  #532 (line in Coconut source)
+_error_suffixes: T.Dict[str, str] = {  #532 (line in Coconut source)
+    "": "strict",  #533 (line in Coconut source)
+    "IGNORE": "ignore",  #534 (line in Coconut source)
+    "TRANSLIT": "replace",  #535 (line in Coconut source)
+    "ROUNDTRIP": "surrogateescape"}  #536 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #532 (line in Coconut source)
 
 
@@ -1706,7 +1715,9 @@ def hSetBinaryMode(handle: T.Any, binary: bool) -> IO[Unit]:  #585 (line in Coco
     -- in binary mode, a text handle's characters are its bytes, and
     --  newlines aren't translated
     """  #590 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (_reconfigure(handle, "hSetBinaryMode", encoding=char8.codec, errors="strict", newline="") if binary else _reconfigure(handle, "hSetBinaryMode", encoding=localeEncoding.codec, errors="strict", newline=None)))  #591 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (  #591 (line in Coconut source)
+        _reconfigure(handle, "hSetBinaryMode", encoding=char8.codec, errors="strict", newline="") if binary  #592 (line in Coconut source)
+        else _reconfigure(handle, "hSetBinaryMode", encoding=localeEncoding.codec, errors="strict", newline=None)))  #593 (line in Coconut source)
 
 
 # Newlines:
@@ -1955,7 +1966,8 @@ else:  #621 (line in Coconut source)
                     _coconut_match_check_8 = True  #630 (line in Coconut source)
             if _coconut_match_check_8:  #630 (line in Coconut source)
 
-                raise _io_error(UnsupportedOperation(), "hSetNewlineMode", "a handle for both reading and writing has to translate both")  #631 (line in Coconut source)
+                raise _io_error(  #631 (line in Coconut source)
+                    UnsupportedOperation(), "hSetNewlineMode", "a handle for both reading and writing has to translate both")  #632 (line in Coconut source)
 
 
 
@@ -2061,8 +2073,9 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #698 (
 @_coconut_tco  #701 (line in Coconut source)
 def _termios_attrs(handle: T.Any) -> T.Any:  #701 (line in Coconut source)
     """The handle's terminal attributes, or None if it isn't a terminal (or termios is missing)."""  #702 (line in Coconut source)
-    if _termios is not None and (hasattr)(handle, "isatty") and handle.isatty():  #703 (line in Coconut source)
-        return _coconut_tail_call_of(_termios.tcgetattr)(handle.fileno())  #703 (line in Coconut source)
+    if _termios is not None and (hasattr)(handle, "isatty") and handle.isatty():  #705 (line in Coconut source)
+        return _coconut_tail_call_of(_termios.tcgetattr)(  #703 (line in Coconut source)
+            handle.fileno())  #704 (line in Coconut source)
     return None  #703 (line in Coconut source)
 
 
@@ -2114,4 +2127,111 @@ def hSetEcho(handle: T.Any, echo: bool) -> IO[Unit]:  #729 (line in Coconut sour
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetEcho)  #729 (line in Coconut source)
 
 
-__all__ = ["IO", "asIO", "unIO", "runIO", "fixIO", "putStr", "putChar", "putStrLn", "print", "getChar", "getLine", "getContents", "interact", "readIO", "readLn", "FilePath", "readFile", "readFile_", "writeFile", "appendFile", "IOError", "ioError", "userError", "Handle", "stdin", "stdout", "stderr", "IOMode", "ReadMode", "WriteMode", "AppendMode", "ReadWriteMode", "BufferMode", "NoBuffering", "LineBuffering", "BlockBuffering", "openFile", "openBinaryFile", "hClose", "withFile", "hGetLine", "hGetContents", "hGetContents_", "hGetChar", "hIsEOF", "isEOF", "hPutStr", "hPutStrLn", "hPutChar", "hPrint", "hFlush", "hSetBuffering", "hGetEcho", "hSetEcho", "getContents_", "withBinaryFile", "hLookAhead", "hWaitForInput", "hReady", "hGetBuffering", "SeekMode", "AbsoluteSeek", "RelativeSeek", "SeekFromEnd", "hTell", "hSeek", "HandlePosn", "hGetPosn", "hSetPosn", "hFileSize", "hSetFileSize", "hIsOpen", "hIsClosed", "hIsReadable", "hIsWritable", "hIsSeekable", "hIsTerminalDevice", "hShow", "TextEncoding", "latin1", "utf8", "utf8_bom", "utf16", "utf16le", "utf16be", "utf32", "utf32le", "utf32be", "char8", "localeEncoding", "mkTextEncoding", "hSetEncoding", "hGetEncoding", "hSetBinaryMode", "Newline", "LF", "CRLF", "NewlineMode", "nativeNewline", "universalNewlineMode", "nativeNewlineMode", "noNewlineTranslation", "hSetNewlineMode", "openTempFile", "openBinaryTempFile", "openTempFileWithDefaultPermissions", "openBinaryTempFileWithDefaultPermissions"]  #738 (line in Coconut source)
+__all__ = [  #738 (line in Coconut source)
+    "IO",  #739 (line in Coconut source)
+    "asIO",  #740 (line in Coconut source)
+    "unIO",  #741 (line in Coconut source)
+    "runIO",  #742 (line in Coconut source)
+    "fixIO",  #743 (line in Coconut source)
+    "putStr",  #744 (line in Coconut source)
+    "putChar",  #745 (line in Coconut source)
+    "putStrLn",  #746 (line in Coconut source)
+    "print",  #747 (line in Coconut source)
+    "getChar",  #748 (line in Coconut source)
+    "getLine",  #749 (line in Coconut source)
+    "getContents",  #750 (line in Coconut source)
+    "interact",  #751 (line in Coconut source)
+    "readIO",  #752 (line in Coconut source)
+    "readLn",  #753 (line in Coconut source)
+    "FilePath",  #754 (line in Coconut source)
+    "readFile",  #755 (line in Coconut source)
+    "readFile_",  #756 (line in Coconut source)
+    "writeFile",  #757 (line in Coconut source)
+    "appendFile",  #758 (line in Coconut source)
+    "IOError",  #759 (line in Coconut source)
+    "ioError",  #760 (line in Coconut source)
+    "userError",  #761 (line in Coconut source)
+    "Handle",  #762 (line in Coconut source)
+    "stdin",  #763 (line in Coconut source)
+    "stdout",  #764 (line in Coconut source)
+    "stderr",  #765 (line in Coconut source)
+    "IOMode",  #766 (line in Coconut source)
+    "ReadMode",  #767 (line in Coconut source)
+    "WriteMode",  #768 (line in Coconut source)
+    "AppendMode",  #769 (line in Coconut source)
+    "ReadWriteMode",  #770 (line in Coconut source)
+    "BufferMode",  #771 (line in Coconut source)
+    "NoBuffering",  #772 (line in Coconut source)
+    "LineBuffering",  #773 (line in Coconut source)
+    "BlockBuffering",  #774 (line in Coconut source)
+    "openFile",  #775 (line in Coconut source)
+    "openBinaryFile",  #776 (line in Coconut source)
+    "hClose",  #777 (line in Coconut source)
+    "withFile",  #778 (line in Coconut source)
+    "hGetLine",  #779 (line in Coconut source)
+    "hGetContents",  #780 (line in Coconut source)
+    "hGetContents_",  #781 (line in Coconut source)
+    "hGetChar",  #782 (line in Coconut source)
+    "hIsEOF",  #783 (line in Coconut source)
+    "isEOF",  #784 (line in Coconut source)
+    "hPutStr",  #785 (line in Coconut source)
+    "hPutStrLn",  #786 (line in Coconut source)
+    "hPutChar",  #787 (line in Coconut source)
+    "hPrint",  #788 (line in Coconut source)
+    "hFlush",  #789 (line in Coconut source)
+    "hSetBuffering",  #790 (line in Coconut source)
+    "hGetEcho",  #791 (line in Coconut source)
+    "hSetEcho",  #792 (line in Coconut source)
+    "getContents_",  #793 (line in Coconut source)
+    "withBinaryFile",  #794 (line in Coconut source)
+    "hLookAhead",  #795 (line in Coconut source)
+    "hWaitForInput",  #796 (line in Coconut source)
+    "hReady",  #797 (line in Coconut source)
+    "hGetBuffering",  #798 (line in Coconut source)
+    "SeekMode",  #799 (line in Coconut source)
+    "AbsoluteSeek",  #800 (line in Coconut source)
+    "RelativeSeek",  #801 (line in Coconut source)
+    "SeekFromEnd",  #802 (line in Coconut source)
+    "hTell",  #803 (line in Coconut source)
+    "hSeek",  #804 (line in Coconut source)
+    "HandlePosn",  #805 (line in Coconut source)
+    "hGetPosn",  #806 (line in Coconut source)
+    "hSetPosn",  #807 (line in Coconut source)
+    "hFileSize",  #808 (line in Coconut source)
+    "hSetFileSize",  #809 (line in Coconut source)
+    "hIsOpen",  #810 (line in Coconut source)
+    "hIsClosed",  #811 (line in Coconut source)
+    "hIsReadable",  #812 (line in Coconut source)
+    "hIsWritable",  #813 (line in Coconut source)
+    "hIsSeekable",  #814 (line in Coconut source)
+    "hIsTerminalDevice",  #815 (line in Coconut source)
+    "hShow",  #816 (line in Coconut source)
+    "TextEncoding",  #817 (line in Coconut source)
+    "latin1",  #818 (line in Coconut source)
+    "utf8",  #819 (line in Coconut source)
+    "utf8_bom",  #820 (line in Coconut source)
+    "utf16",  #821 (line in Coconut source)
+    "utf16le",  #822 (line in Coconut source)
+    "utf16be",  #823 (line in Coconut source)
+    "utf32",  #824 (line in Coconut source)
+    "utf32le",  #825 (line in Coconut source)
+    "utf32be",  #826 (line in Coconut source)
+    "char8",  #827 (line in Coconut source)
+    "localeEncoding",  #828 (line in Coconut source)
+    "mkTextEncoding",  #829 (line in Coconut source)
+    "hSetEncoding",  #830 (line in Coconut source)
+    "hGetEncoding",  #831 (line in Coconut source)
+    "hSetBinaryMode",  #832 (line in Coconut source)
+    "Newline",  #833 (line in Coconut source)
+    "LF",  #834 (line in Coconut source)
+    "CRLF",  #835 (line in Coconut source)
+    "NewlineMode",  #836 (line in Coconut source)
+    "nativeNewline",  #837 (line in Coconut source)
+    "universalNewlineMode",  #838 (line in Coconut source)
+    "nativeNewlineMode",  #839 (line in Coconut source)
+    "noNewlineTranslation",  #840 (line in Coconut source)
+    "hSetNewlineMode",  #841 (line in Coconut source)
+    "openTempFile",  #842 (line in Coconut source)
+    "openBinaryTempFile",  #843 (line in Coconut source)
+    "openTempFileWithDefaultPermissions",  #844 (line in Coconut source)
+    "openBinaryTempFileWithDefaultPermissions"]  #845 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x12bb60ac
+# __coconut_hash__ = 0xedde2c7c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Providers/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ A kind of test is a type that has IsTest as a base class:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -135,4 +135,13 @@ def testFailedDetails(description: str, printer: ResultDetailsPrinter) -> Result
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(testFailedDetails)  #36 (line in Coconut source)
 
 
-__all__ = ["IsTest", "testPassed", "testFailed", "testFailedDetails", "Result", "Progress", "TestName", "TestTree", "singleTest"]  #43 (line in Coconut source)
+__all__ = [  #43 (line in Coconut source)
+    "IsTest",  #44 (line in Coconut source)
+    "testPassed",  #45 (line in Coconut source)
+    "testFailed",  #46 (line in Coconut source)
+    "testFailedDetails",  #47 (line in Coconut source)
+    "Result",  #48 (line in Coconut source)
+    "Progress",  #49 (line in Coconut source)
+    "TestName",  #50 (line in Coconut source)
+    "TestTree",  #51 (line in Coconut source)
+    "singleTest"]  #52 (line in Coconut source)

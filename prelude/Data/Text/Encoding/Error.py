@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ef228f1
+# __coconut_hash__ = 0x65bbfea9
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Text/Encoding/Error.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ functions of Data.Text.Encoding whose names end in With.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -317,4 +317,15 @@ def replace(x: _coconut_typevar_B_1) -> _coconut.typing.Callable[[str, Maybe[T.A
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(replace)  #63 (line in Coconut source)
 
 
-__all__ = ["UnicodeException", "DecodeError", "EncodeError", "OnError", "OnDecodeError", "OnEncodeError", "lenientDecode", "strictDecode", "strictEncode", "ignore", "replace"]  #70 (line in Coconut source)
+__all__ = [  #70 (line in Coconut source)
+    "UnicodeException",  #71 (line in Coconut source)
+    "DecodeError",  #72 (line in Coconut source)
+    "EncodeError",  #73 (line in Coconut source)
+    "OnError",  #74 (line in Coconut source)
+    "OnDecodeError",  #75 (line in Coconut source)
+    "OnEncodeError",  #76 (line in Coconut source)
+    "lenientDecode",  #77 (line in Coconut source)
+    "strictDecode",  #78 (line in Coconut source)
+    "strictEncode",  #79 (line in Coconut source)
+    "ignore",  #80 (line in Coconut source)
+    "replace"]  #81 (line in Coconut source)

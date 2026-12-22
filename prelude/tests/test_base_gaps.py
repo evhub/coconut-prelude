@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x304c462d
+# __coconut_hash__ = 0x8857b7b0
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_base_gaps.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -107,7 +107,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_list_monad_foldable_gaps) 
 def test_traversable_gaps() -> None:  #19 (line in Coconut source)
     assert mapAccumM(lambda s, x: Just((s + x, s * x)), 0, [1, 2, 3]) == Just((6, [0, 2, 9]))  #20 (line in Coconut source)
     assert mapAccumM(lambda s, x: nothing if x > 2 else Just((s, x)), 0, [1, 2, 3]) == nothing  #21 (line in Coconut source)
-    assert mapAccumM(lambda s, x: [(s + x, x), (s, -x)], 0, [1, 2]) == [(3, [1, 2]), (1, [1, -2]), (2, [-1, 2]), (0, [-1, -2])]  #22 (line in Coconut source)
+    assert mapAccumM(lambda s, x: [(s + x, x), (s, -x)], 0, [1, 2]) == [  #22 (line in Coconut source)
+        (3, [1, 2]), (1, [1, -2]), (2, [-1, 2]), (0, [-1, -2])]  #23 (line in Coconut source)
     assert forAccumM(10, (1, 2), lambda s, x: Just((s - x, str(x)))) == Just((7, ("1", "2")))  #25 (line in Coconut source)
     assert fmapDefault((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), [1, 2]) == [2, 3]  #26 (line in Coconut source)
     assert fmapDefault((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Just(1)) == Just(2)  #27 (line in Coconut source)
@@ -126,9 +127,14 @@ def test_map_gaps() -> None:  #31 (line in Coconut source)
     assert M.updateLookupWithKey(lambda k, v: Just(v * 2), 2, m) == (Just("bb"), M.insert(2, "bb", m))  #37 (line in Coconut source)
     assert M.updateLookupWithKey(lambda k, v: nothing, 2, m) == (Just("b"), M.delete(2, m))  #38 (line in Coconut source)
     assert M.updateLookupWithKey(lambda k, v: nothing, 9, m) == (nothing, m)  #39 (line in Coconut source)
-    assert M.mapEither(lambda v: Left(v) if v < "b" else Right(v.upper()), m) == (M.fromList([(1, "a"),]), M.fromList([(2, "B"), (3, "C")]))  #40 (line in Coconut source)
-    assert (M.mergeWithKey(lambda k, a, b: Just(a + b), lambda x: x, lambda _: M.empty, m, M.fromList([(3, "!"), (4, "?")])) == M.insert(3, "c!", m))  #43 (line in Coconut source)
-    assert (M.mergeWithKey(lambda k, a, b: nothing, lambda _: M.empty, lambda x: x, m, M.fromList([(3, "!"), (4, "?")])) == M.fromList([(4, "?"),]))  #47 (line in Coconut source)
+    assert M.mapEither(lambda v: Left(v) if v < "b" else Right(v.upper()), m) == (  #40 (line in Coconut source)
+        M.fromList([(1, "a"),]), M.fromList([(2, "B"), (3, "C")]))  #41 (line in Coconut source)
+    assert (  #43 (line in Coconut source)
+        M.mergeWithKey(lambda k, a, b: Just(a + b), lambda x: x, lambda _: M.empty, m, M.fromList([(3, "!"), (4, "?")]))  #44 (line in Coconut source)
+        == M.insert(3, "c!", m))  #45 (line in Coconut source)
+    assert (  #47 (line in Coconut source)
+        M.mergeWithKey(lambda k, a, b: nothing, lambda _: M.empty, lambda x: x, m, M.fromList([(3, "!"), (4, "?")]))  #48 (line in Coconut source)
+        == M.fromList([(4, "?"),]))  #49 (line in Coconut source)
     assert M.compose(M.fromList([("a", 10), ("c", 30)]), m) == M.fromList([(1, 10), (3, 30)])  #51 (line in Coconut source)
     assert M.splitAt(1, m) == (M.fromList([(1, "a"),]), M.fromList([(2, "b"), (3, "c")]))  #52 (line in Coconut source)
 

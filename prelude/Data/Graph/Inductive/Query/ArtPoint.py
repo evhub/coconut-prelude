@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8e700060
+# __coconut_hash__ = 0xba159354
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/ArtPoint.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ without.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -124,7 +124,9 @@ def ap(g: Gr[T.Any, T.Any]) -> T.List[int]:  #13 (line in Coconut source)
     def cuts(t: Node[(_coconut.typing.Tuple[int, int])]) -> bool:  #29 (line in Coconut source)
         _coconut_where_v_0 = t.rootLabel[0]  #34 (line in Coconut source)
 
-        return (any((child.rootLabel[1] >= number[_coconut_where_v_0] for child in t.subForest)) if _coconut_where_v_0 in parent else len(t.subForest) > 1)  #30 (line in Coconut source)
+        return (  #30 (line in Coconut source)
+            any((child.rootLabel[1] >= number[_coconut_where_v_0] for child in t.subForest)) if _coconut_where_v_0 in parent  #31 (line in Coconut source)
+            else len(t.subForest) > 1)  #32 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(cuts, None, {"Node": lambda: Node, "_coconut": lambda: _coconut, "int": lambda: int, "bool": lambda: bool})  #29 (line in Coconut source)
 
@@ -135,4 +137,5 @@ def ap(g: Gr[T.Any, T.Any]) -> T.List[int]:  #13 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ap)  #13 (line in Coconut source)
 
 
-__all__ = ["ap",]  #39 (line in Coconut source)
+__all__ = [  #39 (line in Coconut source)
+    "ap",]  #40 (line in Coconut source)

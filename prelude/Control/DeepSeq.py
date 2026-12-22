@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7dd7e0d9
+# __coconut_hash__ = 0x10b36e8
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Control/DeepSeq.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ result is ignored) and __force__(self) to return its evaluated form.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -106,7 +106,10 @@ from prelude.Data.Bifoldable import bifoldMap  #19 (line in Coconut source)
 
 def _is_lazy(x: T.Any) -> bool:  #22 (line in Coconut source)
 # an iterator, or a lazy Coconut built-in like map or reiterable, rather than a container
-    return (isinstance)(x, _abc.Iterator) or ((isinstance)(x, _abc.Iterable) and not (isinstance)(x, (_abc.Sequence, _abc.Set, _abc.Mapping, bytes, bytearray)) and type(x).__module__ != "builtins")  #24 (line in Coconut source)
+    return (isinstance)(x, _abc.Iterator) or (  #24 (line in Coconut source)
+        (isinstance)(x, _abc.Iterable) and  #25 (line in Coconut source)
+        not (isinstance)(x, (_abc.Sequence, _abc.Set, _abc.Mapping, bytes, bytearray))  #26 (line in Coconut source)
+        and type(x).__module__ != "builtins")  #27 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_lazy)  #22 (line in Coconut source)
@@ -424,4 +427,14 @@ def _coconut_op_U3c_U24_U21_U21_U3e(func, m):  #127 (line in Coconut source)
 
 
 
-__all__ = ["force", "rnf", "deepseq", "rwhnf", "_coconut_op_U24_U21_U21", "_coconut_op_U3c_U24_U21_U21_U3e", "rnf1", "rnf2", "liftRnf", "liftRnf2", "Unit", "runUnit"]  #135 (line in Coconut source)
+__all__ = [  #135 (line in Coconut source)
+    "force",  #136 (line in Coconut source)
+    "rnf",  #137 (line in Coconut source)
+    "deepseq",  #138 (line in Coconut source)
+    "rwhnf", "_coconut_op_U24_U21_U21", "_coconut_op_U3c_U24_U21_U21_U3e",  #139 (line in Coconut source)
+    "rnf1",  #142 (line in Coconut source)
+    "rnf2",  #143 (line in Coconut source)
+    "liftRnf",  #144 (line in Coconut source)
+    "liftRnf2",  #145 (line in Coconut source)
+    "Unit",  #146 (line in Coconut source)
+    "runUnit"]  #147 (line in Coconut source)

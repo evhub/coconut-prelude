@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1e1f8550
+# __coconut_hash__ = 0xf63485ce
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/List/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ functions that rebuild a String from a String return a str.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -424,7 +424,10 @@ def intersperse(sep: _coconut_typevar_A_13, xs: _coconut.typing.Iterable[_coconu
     """
     intersperse :: a -> [a] -> [a]
     """  #185 (line in Coconut source)
-    _coconut_where_items_0 = (_coconut_iter_getitem(((flatten)((map)(lambda x: (sep, x), xs))), (_coconut.slice(1, None))))  #187 (line in Coconut source)
+    _coconut_where_items_0 = (  #187 (line in Coconut source)
+        _coconut_iter_getitem(((flatten)(  #190 (line in Coconut source)
+        (map)(lambda x: (sep, x),  #189 (line in Coconut source)
+        xs))), (_coconut.slice(1, None))))  #188 (line in Coconut source)
 
 
     if (isinstance)(xs, str):  #186 (line in Coconut source)
@@ -444,7 +447,11 @@ def intercalate(sep: _coconut.typing.Iterable[_coconut_typevar_A_14], xss: _coco
     """  #199 (line in Coconut source)
     if (isinstance)(sep, str):  #200 (line in Coconut source)
         return _coconut_tail_call_of(sep.join)(xss)  # type: ignore  #201 (line in Coconut source)
-    return ((flatten)(_coconut_iter_getitem(((flatten)((map)(lambda xs: (sep, xs), xss))), (_coconut.slice(1, None)))))  #202 (line in Coconut source)
+    return (  #202 (line in Coconut source)
+        (flatten)(  #207 (line in Coconut source)
+        _coconut_iter_getitem(((flatten)(  #205 (line in Coconut source)
+        (map)(lambda xs: (sep, xs),  #204 (line in Coconut source)
+        xss))), (_coconut.slice(1, None)))))  #203 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalate)  #195 (line in Coconut source)
@@ -575,7 +582,11 @@ def scanr(func: _coconut.typing.Callable[[_coconut_typevar_A_20, _coconut_typeva
     """
     scanr :: (a -> b -> b) -> b -> [a] -> [b]
     """  #292 (line in Coconut source)
-    return ((list)((reversed)((list)(scan(lambda acc, x: func(x, acc), reversed(list(xs)), init)))))  #293 (line in Coconut source)
+    return (  #293 (line in Coconut source)
+        (list)(  #297 (line in Coconut source)
+        (reversed)(  #296 (line in Coconut source)
+        (list)(  #295 (line in Coconut source)
+        scan(lambda acc, x: func(x, acc), reversed(list(xs)), init)))))  #294 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr)  #289 (line in Coconut source)
@@ -587,7 +598,11 @@ def scanr1(func: _coconut.typing.Callable[[_coconut_typevar_A_21, _coconut_typev
     """
     scanr1 :: (a -> a -> a) -> [a] -> [a]
     """  #304 (line in Coconut source)
-    return ((list)((reversed)((list)(scan(lambda acc, x: func(x, acc), reversed(list(xs)))))))  #305 (line in Coconut source)
+    return (  #305 (line in Coconut source)
+        (list)(  #309 (line in Coconut source)
+        (reversed)(  #308 (line in Coconut source)
+        (list)(  #307 (line in Coconut source)
+        scan(lambda acc, x: func(x, acc), reversed(list(xs)))))))  #306 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr1)  #301 (line in Coconut source)
@@ -761,7 +776,10 @@ def span(pred: _coconut.typing.Callable[[_coconut_typevar_A_33], bool], xs: _coc
     span :: (a -> Bool) -> [a] -> ([a], [a])
     """  #407 (line in Coconut source)
     _coconut_where_items_5 = list(xs)  #409 (line in Coconut source)
-    _coconut_where_n_0 = ((len)((tuple)((takewhile)(pred, _coconut_where_items_5))))  #410 (line in Coconut source)
+    _coconut_where_n_0 = (  #410 (line in Coconut source)
+        (len)(  #414 (line in Coconut source)
+        (tuple)(  #413 (line in Coconut source)
+        (takewhile)(pred, _coconut_where_items_5))))  #412 (line in Coconut source)
 
 
     return (_like(xs, _coconut_where_items_5[:_coconut_where_n_0]), _like(xs, _coconut_where_items_5[_coconut_where_n_0:]))  #408 (line in Coconut source)
@@ -841,7 +859,10 @@ def groupBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_38, _coconut_t
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"T": lambda: T})  #456 (line in Coconut source)
 
 
-    return ((list)((map)(_coconut_partial(_like, xs), reduce(go, xs, ()))))  #459 (line in Coconut source)
+    return (  #459 (line in Coconut source)
+        (list)(  #462 (line in Coconut source)
+        (map)(_coconut_partial(_like, xs),  #461 (line in Coconut source)
+        reduce(go, xs, ()))))  #460 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(groupBy)  #450 (line in Coconut source)
@@ -854,7 +875,10 @@ def inits(xs: _coconut.typing.Iterable[_coconut_typevar_A_39]) -> _coconut.typin
     inits :: [a] -> [[a]]
     """  #469 (line in Coconut source)
     items = list(xs)  #470 (line in Coconut source)
-    return ((list)((map)(lambda n: _like(xs, items[:n]), range(len(items) + 1))))  #471 (line in Coconut source)
+    return (  #471 (line in Coconut source)
+        (list)(  #474 (line in Coconut source)
+        (map)(lambda n: _like(xs, items[:n]),  #473 (line in Coconut source)
+        range(len(items) + 1))))  #472 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(inits)  #466 (line in Coconut source)
@@ -867,7 +891,10 @@ def tails(xs: _coconut.typing.Iterable[_coconut_typevar_A_40]) -> _coconut.typin
     tails :: [a] -> [[a]]
     """  #481 (line in Coconut source)
     items = list(xs)  #482 (line in Coconut source)
-    return ((list)((map)(lambda n: _like(xs, items[n:]), range(len(items) + 1))))  #483 (line in Coconut source)
+    return (  #483 (line in Coconut source)
+        (list)(  #486 (line in Coconut source)
+        (map)(lambda n: _like(xs, items[n:]),  #485 (line in Coconut source)
+        range(len(items) + 1))))  #484 (line in Coconut source)
 
 
 # Predicates:
@@ -1024,7 +1051,9 @@ def findIndices(pred: _coconut.typing.Callable[[_coconut_typevar_A_51], bool], x
     """
     findIndices :: (a -> Bool) -> [a] -> [Int]
     """  #576 (line in Coconut source)
-    return _coconut_tail_call_of((map))(_coconut.operator.itemgetter((0)), (filter)(lambda ix: pred(ix[1]), enumerate(xs)))  #577 (line in Coconut source)
+    return _coconut_tail_call_of((map))(_coconut.operator.itemgetter((0)),  #577 (line in Coconut source)
+        (filter)(lambda ix: pred(ix[1]),  #579 (line in Coconut source)
+        enumerate(xs)))  #578 (line in Coconut source)
 
 
 # Zipping and unzipping lists:
@@ -1487,7 +1516,10 @@ def insertBy(cmp: _coconut.typing.Callable[[_coconut_typevar_A_73, _coconut_type
     insertBy :: (a -> a -> Ordering) -> a -> [a] -> [a]
     """  #820 (line in Coconut source)
     _coconut_where_items_12 = list(xs)  #822 (line in Coconut source)
-    _coconut_where_n_1 = ((len)((tuple)((takewhile)(lambda y: cmp(x, y) == gt, _coconut_where_items_12))))  #823 (line in Coconut source)
+    _coconut_where_n_1 = (  #823 (line in Coconut source)
+        (len)(  #827 (line in Coconut source)
+        (tuple)(  #826 (line in Coconut source)
+        (takewhile)(lambda y: cmp(x, y) == gt, _coconut_where_items_12))))  #825 (line in Coconut source)
 
 
 # Generalized functions:
@@ -1548,4 +1580,133 @@ def tails1(xs: _coconut.typing.Iterable[_coconut_typevar_A_76]) -> T.List[T.Any]
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tails1)  #859 (line in Coconut source)
 
 
-__all__ = ["cons", "chain", "head", "last", "tail", "init", "uncons", "unsnoc", "singleton", "null", "length", "map", "reverse", "at", "atMaybe", "intersperse", "intercalate", "transpose", "subsequences", "permutations", "foldl", "foldl_", "foldl1", "foldl1_", "foldr", "foldr1", "concat", "concatMap", "and_", "or_", "any", "all", "sum", "product", "maximum", "minimum", "scanl", "scanl_", "scanl1", "scanr", "scanr1", "mapAccumL", "mapAccumR", "iterate", "iterate_", "repeat", "replicate", "cycle", "unfoldr", "take", "drop", "splitAt", "takeWhile", "dropWhile", "dropWhileEnd", "span", "break_", "stripPrefix", "stripSuffix", "group", "inits", "tails", "isPrefixOf", "isSuffixOf", "isInfixOf", "isSubsequenceOf", "elem", "notElem", "lookup", "find", "filter", "partition", "elemIndex", "elemIndices", "findIndex", "findIndices", "zip", "zip3", "zip4", "zip5", "zip6", "zip7", "zipN", "zipWith", "zipWith3", "zipWith4", "zipWith5", "zipWith6", "zipWith7", "zipWithN", "unzip", "unzip3", "unzip4", "unzip5", "unzip6", "unzip7", "unzipN", "lines", "words", "unlines", "unwords", "nub", "nubOrd", "delete", "difference", "union", "intersect", "sort", "sortOn", "sortBy", "insert", "insertBy", "nubBy", "deleteBy", "deleteFirstsBy", "unionBy", "intersectBy", "groupBy", "maximumBy", "minimumBy", "genericLength", "genericTake", "genericDrop", "genericSplitAt", "genericIndex", "genericReplicate", "compareLength", "inits1", "tails1"]  #868 (line in Coconut source)
+__all__ = [  #868 (line in Coconut source)
+    "cons",  #869 (line in Coconut source)
+    "chain",  #870 (line in Coconut source)
+    "head",  #871 (line in Coconut source)
+    "last",  #872 (line in Coconut source)
+    "tail",  #873 (line in Coconut source)
+    "init",  #874 (line in Coconut source)
+    "uncons",  #875 (line in Coconut source)
+    "unsnoc",  #876 (line in Coconut source)
+    "singleton",  #877 (line in Coconut source)
+    "null",  #878 (line in Coconut source)
+    "length",  #879 (line in Coconut source)
+    "map",  #880 (line in Coconut source)
+    "reverse",  #881 (line in Coconut source)
+    "at",  #882 (line in Coconut source)
+    "atMaybe",  #883 (line in Coconut source)
+    "intersperse",  #884 (line in Coconut source)
+    "intercalate",  #885 (line in Coconut source)
+    "transpose",  #886 (line in Coconut source)
+    "subsequences",  #887 (line in Coconut source)
+    "permutations",  #888 (line in Coconut source)
+    "foldl",  #889 (line in Coconut source)
+    "foldl_",  #890 (line in Coconut source)
+    "foldl1",  #891 (line in Coconut source)
+    "foldl1_",  #892 (line in Coconut source)
+    "foldr",  #893 (line in Coconut source)
+    "foldr1",  #894 (line in Coconut source)
+    "concat",  #895 (line in Coconut source)
+    "concatMap",  #896 (line in Coconut source)
+    "and_",  #897 (line in Coconut source)
+    "or_",  #898 (line in Coconut source)
+    "any",  #899 (line in Coconut source)
+    "all",  #900 (line in Coconut source)
+    "sum",  #901 (line in Coconut source)
+    "product",  #902 (line in Coconut source)
+    "maximum",  #903 (line in Coconut source)
+    "minimum",  #904 (line in Coconut source)
+    "scanl",  #905 (line in Coconut source)
+    "scanl_",  #906 (line in Coconut source)
+    "scanl1",  #907 (line in Coconut source)
+    "scanr",  #908 (line in Coconut source)
+    "scanr1",  #909 (line in Coconut source)
+    "mapAccumL",  #910 (line in Coconut source)
+    "mapAccumR",  #911 (line in Coconut source)
+    "iterate",  #912 (line in Coconut source)
+    "iterate_",  #913 (line in Coconut source)
+    "repeat",  #914 (line in Coconut source)
+    "replicate",  #915 (line in Coconut source)
+    "cycle",  #916 (line in Coconut source)
+    "unfoldr",  #917 (line in Coconut source)
+    "take",  #918 (line in Coconut source)
+    "drop",  #919 (line in Coconut source)
+    "splitAt",  #920 (line in Coconut source)
+    "takeWhile",  #921 (line in Coconut source)
+    "dropWhile",  #922 (line in Coconut source)
+    "dropWhileEnd",  #923 (line in Coconut source)
+    "span",  #924 (line in Coconut source)
+    "break_",  #925 (line in Coconut source)
+    "stripPrefix",  #926 (line in Coconut source)
+    "stripSuffix",  #927 (line in Coconut source)
+    "group",  #928 (line in Coconut source)
+    "inits",  #929 (line in Coconut source)
+    "tails",  #930 (line in Coconut source)
+    "isPrefixOf",  #931 (line in Coconut source)
+    "isSuffixOf",  #932 (line in Coconut source)
+    "isInfixOf",  #933 (line in Coconut source)
+    "isSubsequenceOf",  #934 (line in Coconut source)
+    "elem",  #935 (line in Coconut source)
+    "notElem",  #936 (line in Coconut source)
+    "lookup",  #937 (line in Coconut source)
+    "find",  #938 (line in Coconut source)
+    "filter",  #939 (line in Coconut source)
+    "partition",  #940 (line in Coconut source)
+    "elemIndex",  #941 (line in Coconut source)
+    "elemIndices",  #942 (line in Coconut source)
+    "findIndex",  #943 (line in Coconut source)
+    "findIndices",  #944 (line in Coconut source)
+    "zip",  #945 (line in Coconut source)
+    "zip3",  #946 (line in Coconut source)
+    "zip4",  #947 (line in Coconut source)
+    "zip5",  #948 (line in Coconut source)
+    "zip6",  #949 (line in Coconut source)
+    "zip7",  #950 (line in Coconut source)
+    "zipN",  #951 (line in Coconut source)
+    "zipWith",  #952 (line in Coconut source)
+    "zipWith3",  #953 (line in Coconut source)
+    "zipWith4",  #954 (line in Coconut source)
+    "zipWith5",  #955 (line in Coconut source)
+    "zipWith6",  #956 (line in Coconut source)
+    "zipWith7",  #957 (line in Coconut source)
+    "zipWithN",  #958 (line in Coconut source)
+    "unzip",  #959 (line in Coconut source)
+    "unzip3",  #960 (line in Coconut source)
+    "unzip4",  #961 (line in Coconut source)
+    "unzip5",  #962 (line in Coconut source)
+    "unzip6",  #963 (line in Coconut source)
+    "unzip7",  #964 (line in Coconut source)
+    "unzipN",  #965 (line in Coconut source)
+    "lines",  #966 (line in Coconut source)
+    "words",  #967 (line in Coconut source)
+    "unlines",  #968 (line in Coconut source)
+    "unwords",  #969 (line in Coconut source)
+    "nub",  #970 (line in Coconut source)
+    "nubOrd",  #971 (line in Coconut source)
+    "delete",  #972 (line in Coconut source)
+    "difference",  #973 (line in Coconut source)
+    "union",  #974 (line in Coconut source)
+    "intersect",  #975 (line in Coconut source)
+    "sort",  #976 (line in Coconut source)
+    "sortOn",  #977 (line in Coconut source)
+    "sortBy",  #978 (line in Coconut source)
+    "insert",  #979 (line in Coconut source)
+    "insertBy",  #980 (line in Coconut source)
+    "nubBy",  #981 (line in Coconut source)
+    "deleteBy",  #982 (line in Coconut source)
+    "deleteFirstsBy",  #983 (line in Coconut source)
+    "unionBy",  #984 (line in Coconut source)
+    "intersectBy",  #985 (line in Coconut source)
+    "groupBy",  #986 (line in Coconut source)
+    "maximumBy",  #987 (line in Coconut source)
+    "minimumBy",  #988 (line in Coconut source)
+    "genericLength",  #989 (line in Coconut source)
+    "genericTake",  #990 (line in Coconut source)
+    "genericDrop",  #991 (line in Coconut source)
+    "genericSplitAt",  #992 (line in Coconut source)
+    "genericIndex",  #993 (line in Coconut source)
+    "genericReplicate",  #994 (line in Coconut source)
+    "compareLength",  #995 (line in Coconut source)
+    "inits1",  #996 (line in Coconut source)
+    "tails1"]  #997 (line in Coconut source)

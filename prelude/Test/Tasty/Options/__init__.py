@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfdd4844
+# __coconut_hash__ = 0x6ea4dbb0
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Options/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ takes it: lookupOption(Retries, options).getRetries.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -437,7 +437,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkOptionCLParser)  #151 (line i
 
 @_coconut_tco  #159 (line in Coconut source)
 def _reader(tp: OptionType) -> ReadM[T.Any]:  #159 (line in Coconut source)
-    return _coconut_tail_call_of(str_.__bind__)(lambda text: maybe(readerError("Could not parse: {_coconut_format_0} is not a valid {_coconut_format_1}".format(_coconut_format_0=(text), _coconut_format_1=(tp.__optionName__))), ReadM.__pure__, tp.__parseValue__(text)))  #160 (line in Coconut source)
+    return _coconut_tail_call_of(str_.__bind__)(lambda text: maybe(  #160 (line in Coconut source)
+        readerError("Could not parse: {_coconut_format_0} is not a valid {_coconut_format_1}".format(_coconut_format_0=(text), _coconut_format_1=(tp.__optionName__))),  #161 (line in Coconut source)
+        ReadM.__pure__,  #162 (line in Coconut source)
+        tp.__parseValue__(text)))  #163 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reader)  #159 (line in Coconut source)
@@ -468,4 +471,19 @@ def safeReadBool(text: str) -> Maybe[bool]:  #174 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(safeReadBool)  #174 (line in Coconut source)
 
 
-__all__ = ["IsOption", "OptionType", "OptionDescription", "OptionSet", "setOption", "singleOption", "lookupOption", "changeOption", "Option", "uniqueOptionDescriptions", "flagCLParser", "mkFlagCLParser", "mkOptionCLParser", "safeRead", "safeReadBool"]  #182 (line in Coconut source)
+__all__ = [  #182 (line in Coconut source)
+    "IsOption",  #183 (line in Coconut source)
+    "OptionType",  #184 (line in Coconut source)
+    "OptionDescription",  #185 (line in Coconut source)
+    "OptionSet",  #186 (line in Coconut source)
+    "setOption",  #187 (line in Coconut source)
+    "singleOption",  #188 (line in Coconut source)
+    "lookupOption",  #189 (line in Coconut source)
+    "changeOption",  #190 (line in Coconut source)
+    "Option",  #191 (line in Coconut source)
+    "uniqueOptionDescriptions",  #192 (line in Coconut source)
+    "flagCLParser",  #193 (line in Coconut source)
+    "mkFlagCLParser",  #194 (line in Coconut source)
+    "mkOptionCLParser",  #195 (line in Coconut source)
+    "safeRead",  #196 (line in Coconut source)
+    "safeReadBool"]  #197 (line in Coconut source)

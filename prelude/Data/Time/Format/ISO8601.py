@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x320bcbac
+# __coconut_hash__ = 0x4d8166eb
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/ISO8601.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ iso8601ParseM take it first.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -285,7 +285,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatParseM)  #85 (line in Coc
 
 def _map(to: _coconut.typing.Callable[[T.Any], Maybe], from_: _coconut.typing.Callable[[T.Any], T.Any], fmt: Format) -> Format:  #103 (line in Coconut source)
     """The format for the values that to makes from fmt's, if it can, and that from_ turns back into them."""  #104 (line in Coconut source)
-    return Format(lambda x: fmt.formatShowM(from_(x)), (bind)(fmt.formatReadP, (lambda a: maybe(pfail, ReadP.__pure__, to(a)))))  #105 (line in Coconut source)
+    return Format(  #105 (line in Coconut source)
+        lambda x: fmt.formatShowM(from_(x)),  #106 (line in Coconut source)
+        (bind)(fmt.formatReadP, (lambda a: maybe(pfail, ReadP.__pure__, to(a)))))  #107 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_map)  #103 (line in Coconut source)
@@ -548,7 +550,9 @@ def _number(signs: str, digits: _coconut.typing.Optional[int], fraction: bool=Fa
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_show_0, None, {"T": lambda: T, "Maybe": lambda: Maybe, "str": lambda: str})  #159 (line in Coconut source)
 
 
-    _coconut_where_decimals__0 = option("", (bind)(satisfy(lambda c: c in ".,"), (lambda _: munch1(lambda c: c in "0123456789")))) if fraction else ReadP.__pure__("")  #165 (line in Coconut source)
+    _coconut_where_decimals__0 = option(  #165 (line in Coconut source)
+        "", (bind)(satisfy(lambda c: c in ".,"), (lambda _: munch1(lambda c: c in "0123456789")))  #166 (line in Coconut source)
+        ) if fraction else ReadP.__pure__("")  #167 (line in Coconut source)
     _coconut_where_unsigned_0 = (bind)(_read_digits(digits), (lambda whole: (fmap)(_coconut_partial(_to_number, whole), _coconut_where_decimals__0)))  #168 (line in Coconut source)
     _coconut_where_read_0 = (bind)(_read_sign(signs), (lambda sign: (fmap)(lambda n: sign * n, _coconut_where_unsigned_0)))  #169 (line in Coconut source)
 
@@ -733,7 +737,8 @@ def _calendar(year: Format, ext: FormatExtension) -> Format:  #215 (line in Coco
     _coconut_where_dash_0 = _if_extended(ext, "-")  #219 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_map)(lambda ymd: fromGregorianValid(*ymd), toGregorian, _sequence(year, _coconut_where_dash_0, _number("", 2), _coconut_where_dash_0, _number("", 2)))  #216 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #216 (line in Coconut source)
+        lambda ymd: fromGregorianValid(*ymd), toGregorian, _sequence(year, _coconut_where_dash_0, _number("", 2), _coconut_where_dash_0, _number("", 2)))  #217 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_calendar)  #215 (line in Coconut source)
 
@@ -753,7 +758,8 @@ def _week_date(year: Format, ext: FormatExtension) -> Format:  #226 (line in Coc
 
 #: yearFormat :: Format Integer
 #: -- yyyy
-    return _coconut_tail_call_of(_map)(lambda ywd: fromWeekDateValid(*ywd), toWeekDate, _sequence(year, _coconut_where_dash_1 + "W", _number("", 2), _coconut_where_dash_1, _number("", 1)))  #227 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #227 (line in Coconut source)
+        lambda ywd: fromWeekDateValid(*ywd), toWeekDate, _sequence(year, _coconut_where_dash_1 + "W", _number("", 2), _coconut_where_dash_1, _number("", 1)))  #228 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_week_date)  #226 (line in Coconut source)
 
@@ -930,7 +936,10 @@ def timeOfDayFormat(ext: FormatExtension) -> Format[TimeOfDay]:  #345 (line in C
     _coconut_where_colon_0 = _if_extended(ext, ":")  #355 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_map)(lambda hms: isoMakeTimeOfDayValid(*hms), lambda tod: (tod.todHour, tod.todMin, tod.todSec), _sequence(_number("", 2), _coconut_where_colon_0, _number("", 2), _coconut_where_colon_0, _number("", 2, True)))  #350 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #350 (line in Coconut source)
+        lambda hms: isoMakeTimeOfDayValid(*hms),  #351 (line in Coconut source)
+        lambda tod: (tod.todHour, tod.todMin, tod.todSec),  #352 (line in Coconut source)
+        _sequence(_number("", 2), _coconut_where_colon_0, _number("", 2), _coconut_where_colon_0, _number("", 2, True)))  #353 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeOfDayFormat)  #345 (line in Coconut source)
 
@@ -941,7 +950,10 @@ def hourMinuteFormat(ext: FormatExtension) -> Format[TimeOfDay]:  #358 (line in 
     hourMinuteFormat :: FormatExtension -> Format TimeOfDay
     -- hh:mm[.mm], or hhmm[.mm]
     """  #362 (line in Coconut source)
-    return _coconut_tail_call_of(_map)(lambda hm: _time_from_minutes(*hm), lambda tod: (tod.todHour, tod.todMin + _Fraction(tod.todSec) / 60), _sequence(_number("", 2), _if_extended(ext, ":"), _number("", 2, True)))  #363 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #363 (line in Coconut source)
+        lambda hm: _time_from_minutes(*hm),  #364 (line in Coconut source)
+        lambda tod: (tod.todHour, tod.todMin + _Fraction(tod.todSec) / 60),  #365 (line in Coconut source)
+        _sequence(_number("", 2), _if_extended(ext, ":"), _number("", 2, True)))  #366 (line in Coconut source)
 
 
 #: hourFormat :: Format TimeOfDay
@@ -949,7 +961,10 @@ def hourMinuteFormat(ext: FormatExtension) -> Format[TimeOfDay]:  #358 (line in 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hourMinuteFormat)  #358 (line in Coconut source)
 
 
-hourFormat: Format[TimeOfDay] = _map(lambda hours: _time_from_minutes(_math.floor(hours), _Fraction(hours) % 1 * 60), lambda tod: tod.todHour + (tod.todMin + _Fraction(tod.todSec) / 60) / 60, _number("", 2, True))  #372 (line in Coconut source)
+hourFormat: Format[TimeOfDay] = _map(  #372 (line in Coconut source)
+    lambda hours: _time_from_minutes(_math.floor(hours), _Fraction(hours) % 1 * 60),  #373 (line in Coconut source)
+    lambda tod: tod.todHour + (tod.todMin + _Fraction(tod.todSec) / 60) / 60,  #374 (line in Coconut source)
+    _number("", 2, True))  #375 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #372 (line in Coconut source)
 
 
@@ -991,7 +1006,10 @@ def timeOffsetFormat(ext: FormatExtension) -> Format[TimeZone]:  #398 (line in C
     timeOffsetFormat :: FormatExtension -> Format TimeZone
     -- +hh:mm, or +hhmm
     """  #402 (line in Coconut source)
-    return _coconut_tail_call_of(_map)(lambda parts: Just(minutesToTimeZone(parts[0] * (parts[1] * 60 + parts[2]))), lambda tz: (tz.timeZoneMinutes, *divmod(abs(tz.timeZoneMinutes), 60)), _sequence(_sign, _number("", 2), _if_extended(ext, ":"), _number("", 2)))  #403 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #403 (line in Coconut source)
+        lambda parts: Just(minutesToTimeZone(parts[0] * (parts[1] * 60 + parts[2]))),  #404 (line in Coconut source)
+        lambda tz: (tz.timeZoneMinutes, *divmod(abs(tz.timeZoneMinutes), 60)),  #405 (line in Coconut source)
+        _sequence(_sign, _number("", 2), _if_extended(ext, ":"), _number("", 2)))  #406 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeOffsetFormat)  #398 (line in Coconut source)
@@ -1054,7 +1072,10 @@ def zonedTimeFormat(day: Format[Day], time: Format[TimeOfDay], ext: FormatExtens
     zonedTimeFormat :: Format Day -> Format TimeOfDay -> FormatExtension -> Format ZonedTime
     -- xTy+hh:mm, or xTy+hhmm
     """  #444 (line in Coconut source)
-    return _coconut_tail_call_of(_map)(lambda tz: Just(ZonedTime(*tz)), lambda t: (t.zonedTimeToLocalTime, t.zonedTimeZone), timeAndOffsetFormat(localTimeFormat(day, time), ext))  #445 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #445 (line in Coconut source)
+        lambda tz: Just(ZonedTime(*tz)),  #446 (line in Coconut source)
+        lambda t: (t.zonedTimeToLocalTime, t.zonedTimeZone),  #447 (line in Coconut source)
+        timeAndOffsetFormat(localTimeFormat(day, time), ext))  #448 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zonedTimeFormat)  #440 (line in Coconut source)
@@ -1066,7 +1087,8 @@ def utcTimeFormat(day: Format[Day], time: Format[TimeOfDay]) -> Format[UTCTime]:
     utcTimeFormat :: Format Day -> Format TimeOfDay -> Format UTCTime
     -- xTyZ
     """  #456 (line in Coconut source)
-    return _coconut_tail_call_of(_map)(lambda t: Just(localTimeToUTC(utc, t)), _coconut_partial(utcToLocalTime, utc), withUTCDesignator(localTimeFormat(day, time)))  #457 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #457 (line in Coconut source)
+        lambda t: Just(localTimeToUTC(utc, t)), _coconut_partial(utcToLocalTime, utc), withUTCDesignator(localTimeFormat(day, time)))  #458 (line in Coconut source)
 
 
 # Lengths of time and intervals:
@@ -1088,14 +1110,20 @@ _integer: Format[int] = _number("-", None)  #470 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #470 (line in Coconut source)
 _days_parts: T.List[Format] = [_designated(_integer, letter) for letter in "YMWD"]  #471 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #471 (line in Coconut source)
-_time_part: Format = _omitting((0, 0, 0), _sequence("T", _designated(_integer, "H"), _designated(_integer, "M"), _designated(_number("-", None, True), "S")))  #472 (line in Coconut source)
+_time_part: Format = _omitting(  #472 (line in Coconut source)
+    (0, 0, 0),  #473 (line in Coconut source)
+    _sequence(  #474 (line in Coconut source)
+        "T", _designated(_integer, "H"), _designated(_integer, "M"), _designated(_number("-", None, True), "S")))  #475 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #472 (line in Coconut source)
 
 
 @_coconut_tco  #480 (line in Coconut source)
 def _duration(to: _coconut.typing.Callable[[T.Any], T.Any], from_: _coconut.typing.Callable[[T.Any], T.Any], fmt: Format) -> Format:  #480 (line in Coconut source)
     """P and then fmt, or 0D if fmt has nothing to show."""  #481 (line in Coconut source)
-    return _coconut_tail_call_of(_around)("P", Format(lambda x: (fmap)(_coconut_complex_partial(_coconut_bool_or, {1: "0D"}, 2, ()), fmt.formatShowM(from_(x))), (fmap)(to, fmt.formatReadP)), "")  #482 (line in Coconut source)
+    return _coconut_tail_call_of(_around)(  #482 (line in Coconut source)
+        "P",  #483 (line in Coconut source)
+        Format(lambda x: (fmap)(_coconut_complex_partial(_coconut_bool_or, {1: "0D"}, 2, ()), fmt.formatShowM(from_(x))), (fmap)(to, fmt.formatReadP)),  #484 (line in Coconut source)
+        "")  #485 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_duration)  #480 (line in Coconut source)
@@ -1132,12 +1160,18 @@ def _days_and_time(months: int, days: int, hms: _coconut_typevar_A_6) -> (_cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_days_and_time)  #501 (line in Coconut source)
 
 
-durationDaysFormat: Format[CalendarDiffDays] = _duration(lambda ymwd: CalendarDiffDays(ymwd[0] * 12 + ymwd[1], ymwd[2] * 7 + ymwd[3]), lambda d: (*quotRem(d.cdMonths, 12), 0, d.cdDays), _sequence(*_days_parts))  #506 (line in Coconut source)
+durationDaysFormat: Format[CalendarDiffDays] = _duration(  #506 (line in Coconut source)
+    lambda ymwd: CalendarDiffDays(ymwd[0] * 12 + ymwd[1], ymwd[2] * 7 + ymwd[3]),  #507 (line in Coconut source)
+    lambda d: (*quotRem(d.cdMonths, 12), 0, d.cdDays),  #508 (line in Coconut source)
+    _sequence(*_days_parts))  #509 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #506 (line in Coconut source)
 
 #: durationTimeFormat :: Format CalendarDiffTime
 #: -- PyYmMdDThHmMs[.ss]S (leaving out what's 0)
-durationTimeFormat: Format[CalendarDiffTime] = _duration(lambda parts: CalendarDiffTime(parts[0] * 12 + parts[1], _join_time(parts[2] * 7 + parts[3], *parts[4])), lambda d: (*quotRem(d.ctMonths, 12), 0, *_split_time(d.ctTime)), _sequence(*(_days_parts + [_time_part,])))  #514 (line in Coconut source)
+durationTimeFormat: Format[CalendarDiffTime] = _duration(  #514 (line in Coconut source)
+    lambda parts: CalendarDiffTime(parts[0] * 12 + parts[1], _join_time(parts[2] * 7 + parts[3], *parts[4])),  #515 (line in Coconut source)
+    lambda d: (*quotRem(d.ctMonths, 12), 0, *_split_time(d.ctTime)),  #516 (line in Coconut source)
+    _sequence(*(_days_parts + [_time_part,])))  #517 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #514 (line in Coconut source)
 
 
@@ -1150,7 +1184,10 @@ def alternativeDurationDaysFormat(ext: FormatExtension) -> Format[CalendarDiffDa
     _coconut_where_dash_2 = _if_extended(ext, "-")  #531 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_map)(lambda ymd: Just(CalendarDiffDays(ymd[0] * 12 + ymd[1], ymd[2])), lambda d: (*quotRem(d.cdMonths, 12), d.cdDays), _sequence("P", _number("", 4), _coconut_where_dash_2, _number("", 2), _coconut_where_dash_2, _number("", 2)))  #526 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #526 (line in Coconut source)
+        lambda ymd: Just(CalendarDiffDays(ymd[0] * 12 + ymd[1], ymd[2])),  #527 (line in Coconut source)
+        lambda d: (*quotRem(d.cdMonths, 12), d.cdDays),  #528 (line in Coconut source)
+        _sequence("P", _number("", 4), _coconut_where_dash_2, _number("", 2), _coconut_where_dash_2, _number("", 2)))  #529 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(alternativeDurationDaysFormat)  #521 (line in Coconut source)
 
@@ -1165,7 +1202,10 @@ def alternativeDurationTimeFormat(ext: FormatExtension) -> Format[CalendarDiffTi
     _coconut_where_hms_format_0 = _sequence(_number("", 2), _coconut_where_colon_1, _number("", 2), _coconut_where_colon_1, _number("", 2, True))  #545 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_map)(lambda parts: Just(CalendarDiffTime(parts[0].cdMonths, _join_time(parts[0].cdDays, *parts[1]))), lambda d: _days_and_time(d.ctMonths, *_split_time(d.ctTime)), _sequence(alternativeDurationDaysFormat(ext), "T", _coconut_where_hms_format_0))  #539 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #539 (line in Coconut source)
+        lambda parts: Just(CalendarDiffTime(parts[0].cdMonths, _join_time(parts[0].cdDays, *parts[1]))),  #540 (line in Coconut source)
+        lambda d: _days_and_time(d.ctMonths, *_split_time(d.ctTime)),  #541 (line in Coconut source)
+        _sequence(alternativeDurationDaysFormat(ext), "T", _coconut_where_hms_format_0))  #542 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(alternativeDurationTimeFormat)  #534 (line in Coconut source)
 
@@ -1203,7 +1243,15 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(recurringIntervalFormat)  #556 
 
 
 _extended = ExtendedFormat()  #566 (line in Coconut source)
-_iso_formats: T.Dict[T.Any, Format[T.Any]] = {Day: calendarFormat(_extended), TimeOfDay: timeOfDayFormat(_extended), LocalTime: localTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended)), ZonedTime: zonedTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended), _extended), UTCTime: utcTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended)), TimeZone: timeOffsetFormat(_extended), CalendarDiffDays: durationDaysFormat, CalendarDiffTime: durationTimeFormat}  #567 (line in Coconut source)
+_iso_formats: T.Dict[T.Any, Format[T.Any]] = {  #567 (line in Coconut source)
+    Day: calendarFormat(_extended),  #568 (line in Coconut source)
+    TimeOfDay: timeOfDayFormat(_extended),  #569 (line in Coconut source)
+    LocalTime: localTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended)),  #570 (line in Coconut source)
+    ZonedTime: zonedTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended), _extended),  #571 (line in Coconut source)
+    UTCTime: utcTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended)),  #572 (line in Coconut source)
+    TimeZone: timeOffsetFormat(_extended),  #573 (line in Coconut source)
+    CalendarDiffDays: durationDaysFormat,  #574 (line in Coconut source)
+    CalendarDiffTime: durationTimeFormat}  #575 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #567 (line in Coconut source)
 
 
@@ -1297,4 +1345,53 @@ def iso8601ParseM(tp: T.Any, s: str) -> T.Any:  #599 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(iso8601ParseM)  #599 (line in Coconut source)
 
 
-__all__ = ["Format", "MkFormat", "formatShowM", "formatShow", "formatReadP", "formatParseM", "iso8601Format", "iso8601Show", "iso8601ParseM", "FormatExtension", "ExtendedFormat", "BasicFormat", "formatReadPExtension", "parseFormatExtension", "calendarFormat", "yearMonthFormat", "yearFormat", "centuryFormat", "expandedCalendarFormat", "expandedYearMonthFormat", "expandedYearFormat", "expandedCenturyFormat", "ordinalDateFormat", "expandedOrdinalDateFormat", "weekDateFormat", "weekFormat", "yearWeekFormat", "expandedWeekDateFormat", "expandedWeekFormat", "expandedYearWeekFormat", "timeOfDayFormat", "hourMinuteFormat", "hourFormat", "withTimeDesignator", "withUTCDesignator", "timeOffsetFormat", "timeOfDayAndOffsetFormat", "localTimeFormat", "zonedTimeFormat", "utcTimeFormat", "dayAndTimeFormat", "timeAndOffsetFormat", "durationDaysFormat", "durationTimeFormat", "alternativeDurationDaysFormat", "alternativeDurationTimeFormat", "intervalFormat", "recurringIntervalFormat", "isoMakeTimeOfDayValid"]  #606 (line in Coconut source)
+__all__ = [  #606 (line in Coconut source)
+    "Format",  #607 (line in Coconut source)
+    "MkFormat",  #608 (line in Coconut source)
+    "formatShowM",  #609 (line in Coconut source)
+    "formatShow",  #610 (line in Coconut source)
+    "formatReadP",  #611 (line in Coconut source)
+    "formatParseM",  #612 (line in Coconut source)
+    "iso8601Format",  #613 (line in Coconut source)
+    "iso8601Show",  #614 (line in Coconut source)
+    "iso8601ParseM",  #615 (line in Coconut source)
+    "FormatExtension",  #616 (line in Coconut source)
+    "ExtendedFormat",  #617 (line in Coconut source)
+    "BasicFormat",  #618 (line in Coconut source)
+    "formatReadPExtension",  #619 (line in Coconut source)
+    "parseFormatExtension",  #620 (line in Coconut source)
+    "calendarFormat",  #621 (line in Coconut source)
+    "yearMonthFormat",  #622 (line in Coconut source)
+    "yearFormat",  #623 (line in Coconut source)
+    "centuryFormat",  #624 (line in Coconut source)
+    "expandedCalendarFormat",  #625 (line in Coconut source)
+    "expandedYearMonthFormat",  #626 (line in Coconut source)
+    "expandedYearFormat",  #627 (line in Coconut source)
+    "expandedCenturyFormat",  #628 (line in Coconut source)
+    "ordinalDateFormat",  #629 (line in Coconut source)
+    "expandedOrdinalDateFormat",  #630 (line in Coconut source)
+    "weekDateFormat",  #631 (line in Coconut source)
+    "weekFormat",  #632 (line in Coconut source)
+    "yearWeekFormat",  #633 (line in Coconut source)
+    "expandedWeekDateFormat",  #634 (line in Coconut source)
+    "expandedWeekFormat",  #635 (line in Coconut source)
+    "expandedYearWeekFormat",  #636 (line in Coconut source)
+    "timeOfDayFormat",  #637 (line in Coconut source)
+    "hourMinuteFormat",  #638 (line in Coconut source)
+    "hourFormat",  #639 (line in Coconut source)
+    "withTimeDesignator",  #640 (line in Coconut source)
+    "withUTCDesignator",  #641 (line in Coconut source)
+    "timeOffsetFormat",  #642 (line in Coconut source)
+    "timeOfDayAndOffsetFormat",  #643 (line in Coconut source)
+    "localTimeFormat",  #644 (line in Coconut source)
+    "zonedTimeFormat",  #645 (line in Coconut source)
+    "utcTimeFormat",  #646 (line in Coconut source)
+    "dayAndTimeFormat",  #647 (line in Coconut source)
+    "timeAndOffsetFormat",  #648 (line in Coconut source)
+    "durationDaysFormat",  #649 (line in Coconut source)
+    "durationTimeFormat",  #650 (line in Coconut source)
+    "alternativeDurationDaysFormat",  #651 (line in Coconut source)
+    "alternativeDurationTimeFormat",  #652 (line in Coconut source)
+    "intervalFormat",  #653 (line in Coconut source)
+    "recurringIntervalFormat",  #654 (line in Coconut source)
+    "isoMakeTimeOfDayValid"]  #655 (line in Coconut source)

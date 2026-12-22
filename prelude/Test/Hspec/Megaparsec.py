@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdd91ff9b
+# __coconut_hash__ = 0x82edb318
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Test/Hspec/Megaparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ Text.Megaparsec's parsers.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -259,7 +259,9 @@ else:  #44 (line in Coconut source)
             if _coconut_match_check_1:  #49 (line in Coconut source)
                 bundle = _coconut_match_set_name_bundle  #49 (line in Coconut source)
 
-                return _coconut_tail_call_of(expectationFailure)("expected a parsed value to check against the predicate\nbut parsing failed with error:\n" + _show_bundle(bundle))  #49 (line in Coconut source)
+                return _coconut_tail_call_of(expectationFailure)(  #49 (line in Coconut source)
+                    "expected a parsed value to check against the predicate\nbut parsing failed with error:\n"  #50 (line in Coconut source)
+                    + _show_bundle(bundle))  #51 (line in Coconut source)
 
         if not _coconut_match_check_1:  #53 (line in Coconut source)
             if TYPE_CHECKING:  #53 (line in Coconut source)
@@ -284,7 +286,8 @@ else:  #44 (line in Coconut source)
 
                 if pred(x):  #53 (line in Coconut source)
                     return _ok  #53 (line in Coconut source)
-                return _coconut_tail_call_of(expectationFailure)("the value did not satisfy the predicate: " + _shown(x))  #53 (line in Coconut source)
+                return _coconut_tail_call_of(expectationFailure)(  #53 (line in Coconut source)
+                    "the value did not satisfy the predicate: " + _shown(x))  #54 (line in Coconut source)
 
 
 
@@ -391,7 +394,8 @@ else:  #64 (line in Coconut source)
             if _coconut_match_check_3:  #66 (line in Coconut source)
                 bundle = _coconut_match_set_name_bundle  #66 (line in Coconut source)
 
-                return _coconut_tail_call_of(expectationFailure)("the parser is expected to succeed, but it failed with:\n" + _show_bundle(bundle))  #66 (line in Coconut source)
+                return _coconut_tail_call_of(expectationFailure)(  #66 (line in Coconut source)
+                    "the parser is expected to succeed, but it failed with:\n" + _show_bundle(bundle))  #67 (line in Coconut source)
 
         if not _coconut_match_check_3:  #69 (line in Coconut source)
             if TYPE_CHECKING:  #69 (line in Coconut source)
@@ -535,7 +539,11 @@ else:  #95 (line in Coconut source)
 def _same_errors(bundle: ParseErrorBundle, errors: NonEmpty[ParseError]) -> Expectation:  #105 (line in Coconut source)
     if bundle.bundleErrors == errors:  #106 (line in Coconut source)
         return _ok  #106 (line in Coconut source)
-    return _coconut_tail_call_of(expectationFailure)("the parser is expected to fail with:\n" + _show_bundle(bundle._replace(bundleErrors=errors)) + "but it failed with:\n" + _show_bundle(bundle))  #106 (line in Coconut source)
+    return _coconut_tail_call_of(expectationFailure)(  #106 (line in Coconut source)
+        "the parser is expected to fail with:\n"  #107 (line in Coconut source)
+        + _show_bundle(bundle._replace(bundleErrors=errors))  #108 (line in Coconut source)
+        + "but it failed with:\n"  #109 (line in Coconut source)
+        + _show_bundle(bundle))  #110 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_same_errors)  #105 (line in Coconut source)
@@ -545,7 +553,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_same_errors)  #105 (line in Co
 def _check_unconsumed(expected: T.Any, actual: T.Any) -> Expectation:  #114 (line in Coconut source)
     if expected == actual:  #115 (line in Coconut source)
         return _ok  #115 (line in Coconut source)
-    return _coconut_tail_call_of(expectationFailure)("the parser is expected to leave unconsumed input: {_coconut_format_0}\nbut it left this: {_coconut_format_1}".format(_coconut_format_0=(_shown(expected)), _coconut_format_1=(_shown(actual))))  #115 (line in Coconut source)
+    return _coconut_tail_call_of(expectationFailure)(  #115 (line in Coconut source)
+        "the parser is expected to leave unconsumed input: {_coconut_format_0}\nbut it left this: {_coconut_format_1}".format(_coconut_format_0=(_shown(expected)), _coconut_format_1=(_shown(actual))))  #116 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_unconsumed)  #114 (line in Coconut source)
@@ -596,5 +605,15 @@ def initialPosState(inp: T.Any) -> PosState:  #142 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(initialPosState)  #142 (line in Coconut source)
 
 
-__all__ = ["shouldParse", "parseSatisfies", "shouldSucceedOn", "shouldFailOn", "shouldFailWith", "shouldFailWithM", "failsLeaving", "succeedsLeaving", "initialState", "initialPosState"]  #149 (line in Coconut source)
+__all__ = [  #149 (line in Coconut source)
+    "shouldParse",  #150 (line in Coconut source)
+    "parseSatisfies",  #151 (line in Coconut source)
+    "shouldSucceedOn",  #152 (line in Coconut source)
+    "shouldFailOn",  #153 (line in Coconut source)
+    "shouldFailWith",  #154 (line in Coconut source)
+    "shouldFailWithM",  #155 (line in Coconut source)
+    "failsLeaving",  #156 (line in Coconut source)
+    "succeedsLeaving",  #157 (line in Coconut source)
+    "initialState",  #158 (line in Coconut source)
+    "initialPosState"]  #159 (line in Coconut source)
 __all__.extend(_Builder.__all__)  # NOQA (re-exported; pyright reads this form)  #161 (line in Coconut source)

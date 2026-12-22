@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd60ade87
+# __coconut_hash__ = 0xbc379a95
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/FingerTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ Coconut has pipes with those names.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1424,7 +1424,11 @@ else:  #151 (line in Coconut source)
                 middle2 = _coconut_match_set_name_middle2  #158 (line in Coconut source)
                 back = _coconut_match_set_name_back  #158 (line in Coconut source)
 
-                return _Deep((mappend)((mappend)(total1, _total(between)), total2) if between else (mappend)(total1, total2), front, _join(middle1, _nodes(back1 + between + front2), middle2), back)  #158 (line in Coconut source)
+                return _Deep(  #158 (line in Coconut source)
+                    (mappend)((mappend)(total1, _total(between)), total2) if between else (mappend)(total1, total2),  #159 (line in Coconut source)
+                    front,  #160 (line in Coconut source)
+                    _join(middle1, _nodes(back1 + between + front2), middle2),  #161 (line in Coconut source)
+                    back)  #162 (line in Coconut source)
 
 
 
@@ -1748,7 +1752,11 @@ else:  #200 (line in Coconut source)
                     l2, x2, r2 = _search_digit(found, before_back, back, after)  #213 (line in Coconut source)
                     return (_deep_back(front, middle, l2), x2, _build(r2))  #214 (line in Coconut source)
                 lefts, node, rights = _search_tree(found, before_middle, middle, after_middle)  #215 (line in Coconut source)
-                l3, x3, r3 = _search_digit(found, (mappend)(before_middle, _measure_tree(lefts)), node.items, lambda: (mappend)(_measure_tree(rights), after_middle()))  #216 (line in Coconut source)
+                l3, x3, r3 = _search_digit(  #216 (line in Coconut source)
+                    found,  #217 (line in Coconut source)
+                    (mappend)(before_middle, _measure_tree(lefts)),  #218 (line in Coconut source)
+                    node.items,  #219 (line in Coconut source)
+                    lambda: (mappend)(_measure_tree(rights), after_middle()))  #220 (line in Coconut source)
                 return (_deep_back(front, lefts, l3), x3, _deep_front(r3, rights, back))  #222 (line in Coconut source)
 
 
@@ -1846,7 +1854,8 @@ class FingerTree(_coconut_data_fields_FingerTree[_coconut_typevar_V_0, _coconut_
 
     @_coconut_tco  #258 (line in Coconut source)
     def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #258 (line in Coconut source)
-        return _coconut_tail_call_of(showParen)(d > 10, _coconut_base_compose(showsPrec(11, self.__toList__()), (showString("fromList "), 0, False)))  #258 (line in Coconut source)
+        return _coconut_tail_call_of(showParen)(  #258 (line in Coconut source)
+            d > 10, _coconut_base_compose(showsPrec(11, self.__toList__()), (showString("fromList "), 0, False)))  #259 (line in Coconut source)
 
 
     @staticmethod  #262 (line in Coconut source)
@@ -2834,4 +2843,43 @@ def unsafeTraverse(func: _coconut.typing.Callable[[T.Any], T.Any], t: FingerTree
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeTraverse)  #540 (line in Coconut source)
 
 
-__all__ = ["viewl", "split", "measure", "FingerTree", "ViewL", "EmptyL", "ConsL", "ViewR", "EmptyR", "SnocR", "empty", "singleton", "fromList", "cons", "snoc", "append", "_coconut_op_U3e_U3c", "null", "viewr", "SearchResult", "Position", "OnLeft", "OnRight", "Nowhere", "search", "takeUntil", "dropUntil", "reverse", "fmap_", "fmapWithPos", "fmapWithContext", "unsafeFmap", "foldlWithPos", "foldrWithPos", "foldlWithContext", "foldrWithContext", "traverse_", "traverseWithPos", "traverseWithContext", "unsafeTraverse"]  #548 (line in Coconut source)
+__all__ = [  #548 (line in Coconut source)
+    "viewl",  #549 (line in Coconut source)
+    "split",  #550 (line in Coconut source)
+    "measure",  #551 (line in Coconut source)
+    "FingerTree",  #552 (line in Coconut source)
+    "ViewL",  #553 (line in Coconut source)
+    "EmptyL",  #554 (line in Coconut source)
+    "ConsL",  #555 (line in Coconut source)
+    "ViewR",  #556 (line in Coconut source)
+    "EmptyR",  #557 (line in Coconut source)
+    "SnocR",  #558 (line in Coconut source)
+    "empty",  #559 (line in Coconut source)
+    "singleton",  #560 (line in Coconut source)
+    "fromList",  #561 (line in Coconut source)
+    "cons",  #562 (line in Coconut source)
+    "snoc",  #563 (line in Coconut source)
+    "append", "_coconut_op_U3e_U3c",  #564 (line in Coconut source)
+    "null",  #566 (line in Coconut source)
+    "viewr",  #567 (line in Coconut source)
+    "SearchResult",  #568 (line in Coconut source)
+    "Position",  #569 (line in Coconut source)
+    "OnLeft",  #570 (line in Coconut source)
+    "OnRight",  #571 (line in Coconut source)
+    "Nowhere",  #572 (line in Coconut source)
+    "search",  #573 (line in Coconut source)
+    "takeUntil",  #574 (line in Coconut source)
+    "dropUntil",  #575 (line in Coconut source)
+    "reverse",  #576 (line in Coconut source)
+    "fmap_",  #577 (line in Coconut source)
+    "fmapWithPos",  #578 (line in Coconut source)
+    "fmapWithContext",  #579 (line in Coconut source)
+    "unsafeFmap",  #580 (line in Coconut source)
+    "foldlWithPos",  #581 (line in Coconut source)
+    "foldrWithPos",  #582 (line in Coconut source)
+    "foldlWithContext",  #583 (line in Coconut source)
+    "foldrWithContext",  #584 (line in Coconut source)
+    "traverse_",  #585 (line in Coconut source)
+    "traverseWithPos",  #586 (line in Coconut source)
+    "traverseWithContext",  #587 (line in Coconut source)
+    "unsafeTraverse"]  #588 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75507068
+# __coconut_hash__ = 0xee1271b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Semialign.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ __unalign__ method; for lists, use Data.These's partitionHereThere.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -516,7 +516,9 @@ else:  #58 (line in Coconut source)
                     y = _coconut_match_set_name_y  #74 (line in Coconut source)
                     ys = _coconut_match_set_name_ys  #74 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Node)(func(These(x, y)), alignWith(_coconut_partial(these, _coconut_partial(fmap, _coconut_forward_compose(This, func)), _coconut_partial(fmap, _coconut_forward_compose(That, func)), _coconut_partial(alignWith, func)), xs, ys))  #74 (line in Coconut source)
+                    return _coconut_tail_call_of(Node)(  #74 (line in Coconut source)
+                        func(These(x, y)),  #75 (line in Coconut source)
+                        alignWith(_coconut_partial(these, _coconut_partial(fmap, _coconut_forward_compose(This, func)), _coconut_partial(fmap, _coconut_forward_compose(That, func)), _coconut_partial(alignWith, func)), xs, ys))  #76 (line in Coconut source)
 
             if not _coconut_match_check_0:  #78 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #78 (line in Coconut source)
@@ -571,7 +573,8 @@ else:  #58 (line in Coconut source)
                     ys = _coconut_match_set_name_ys  #80 (line in Coconut source)
                     if (isinstance)(xs, _Sequence):  #80 (line in Coconut source)
 
-                        return _coconut_tail_call_of(rebuild)(xs, _align_items(func, xs, ys))  #80 (line in Coconut source)
+                        return _coconut_tail_call_of(rebuild)(  #80 (line in Coconut source)
+                            xs, _align_items(func, xs, ys))  #81 (line in Coconut source)
                     else:  #80 (line in Coconut source)
                         _coconut_match_check_0 = False  #80 (line in Coconut source)
 
@@ -713,7 +716,10 @@ def lpadZipWith(func: _coconut.typing.Callable[[Maybe[T.Any], T.Any], T.Any], xs
     lpadZipWith :: (Maybe a -> b -> c) -> [a] -> [b] -> [c]
     -- one result per element of ys, with Nothing once xs runs out (lazy)
     """  #125 (line in Coconut source)
-    return ((map)(lambda t: func(justHere(t), t.y), (filter)(lambda t: not (isinstance)(t, This), _align_items(ident, xs, ys))))  #126 (line in Coconut source)
+    return (  #126 (line in Coconut source)
+        (map)(lambda t: func(justHere(t), t.y),  #129 (line in Coconut source)
+        (filter)(lambda t: not (isinstance)(t, This),  #128 (line in Coconut source)
+        _align_items(ident, xs, ys))))  #127 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lpadZipWith)  #121 (line in Coconut source)
@@ -845,7 +851,8 @@ else:  #155 (line in Coconut source)
             if _coconut_match_check_1:  #164 (line in Coconut source)
                 ts = _coconut_match_set_name_ts  #164 (line in Coconut source)
 
-                return (_coconut_frozendict({k: t.x for k, t in ts.items() if not (isinstance)(t, That)}), _coconut_frozendict({k: t.y for k, t in ts.items() if not (isinstance)(t, This)}))  #164 (line in Coconut source)
+                return (_coconut_frozendict({k: t.x for k, t in ts.items() if not (isinstance)(t, That)}),  #165 (line in Coconut source)
+                    _coconut_frozendict({k: t.y for k, t in ts.items() if not (isinstance)(t, This)}))  #166 (line in Coconut source)
 
         if not _coconut_match_check_1:  #168 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #168 (line in Coconut source)
@@ -882,4 +889,15 @@ def unalignWith(func: _coconut.typing.Callable[[T.Any], These_[T.Any, T.Any]], x
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unalignWith)  #172 (line in Coconut source)
 
 
-__all__ = ["align", "alignWith", "salign", "padZip", "padZipWith", "lpadZip", "lpadZipWith", "rpadZip", "rpadZipWith", "unalign", "unalignWith"]  #179 (line in Coconut source)
+__all__ = [  #179 (line in Coconut source)
+    "align",  #180 (line in Coconut source)
+    "alignWith",  #181 (line in Coconut source)
+    "salign",  #182 (line in Coconut source)
+    "padZip",  #183 (line in Coconut source)
+    "padZipWith",  #184 (line in Coconut source)
+    "lpadZip",  #185 (line in Coconut source)
+    "lpadZipWith",  #186 (line in Coconut source)
+    "rpadZip",  #187 (line in Coconut source)
+    "rpadZipWith",  #188 (line in Coconut source)
+    "unalign",  #189 (line in Coconut source)
+    "unalignWith"]  #190 (line in Coconut source)

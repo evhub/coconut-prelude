@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf2ad6227
+# __coconut_hash__ = 0x5fc59de9
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Pipes/Prelude.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ The folds run a producer in its inner monad, so they return an action
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1009,7 +1009,7 @@ def foldM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], begin: T.Any, 
             _coconut_match_set_name_r = _coconut_sentinel  #417 (line in Coconut source)
             acc = _coconut_sentinel  #417 (line in Coconut source)
             r = _coconut_sentinel  #417 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #417 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #420 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #417 (line in Coconut source)
         if _coconut_match_args_len == 1:  #417 (line in Coconut source)
@@ -1026,9 +1026,11 @@ def foldM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], begin: T.Any, 
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'`bind` (def ((acc, r)) => _Action(done(acc)) `bind` (b => pure((b, r)))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #417 (line in Coconut source)
         if _coconut_match_check_2 is False:  #417 (line in Coconut source)
             raise _coconut_FunctionMatchError('`bind` (def ((acc, r)) => _Action(done(acc)) `bind` (b => pure((b, r)))),', _coconut_match_args)  #417 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(_Action(done(acc)), (lambda b: pure((b, r))))  #417 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(_Action(done(acc)), (lambda b: pure((b, r))))  #420 (line in Coconut source)
 
-    return _coconut_tail_call_of(runEffect)((bind)((bind)(_Action(begin), (lambda acc: _Under(p, _FoldM(func, acc)))), (_coconut_lambda_1)))  #417 (line in Coconut source)
+    return _coconut_tail_call_of(runEffect)((bind)((bind)(  #417 (line in Coconut source)
+        _Action(begin),  #418 (line in Coconut source)
+        (lambda acc: _Under(p, _FoldM(func, acc)))), (_coconut_lambda_1)))  #419 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM_)  #413 (line in Coconut source)
@@ -1377,4 +1379,69 @@ else:  #591 (line in Coconut source)
 
 
 
-__all__ = ["repeatM", "replicateM", "unfoldr", "fromHandle", "stdinLn", "readLn", "mapM_", "toHandle", "stdoutLn", "print", "drain", "map", "mapM", "sequence", "wither", "mapMaybe", "mapFoldable", "concat", "filter", "filterM", "take", "takewhile", "takeWhile", "takeWhile_", "drop", "dropwhile", "dropWhile", "scan", "scanM", "findIndices", "elemIndices", "chain", "read", "show", "tee", "zipWith", "zip", "fold_", "fold", "foldM_", "foldM", "toListM", "toListM_", "toList", "head", "last", "find", "findIndex", "index", "null", "any", "all", "and_", "or_", "elem", "notElem", "length", "sum", "product", "maximum", "minimum", "loop", "seq", "generalize", "stdoutLn_"]  #597 (line in Coconut source)
+__all__ = [  #597 (line in Coconut source)
+    "repeatM",  #598 (line in Coconut source)
+    "replicateM",  #599 (line in Coconut source)
+    "unfoldr",  #600 (line in Coconut source)
+    "fromHandle",  #601 (line in Coconut source)
+    "stdinLn",  #602 (line in Coconut source)
+    "readLn",  #603 (line in Coconut source)
+    "mapM_",  #604 (line in Coconut source)
+    "toHandle",  #605 (line in Coconut source)
+    "stdoutLn",  #606 (line in Coconut source)
+    "print",  #607 (line in Coconut source)
+    "drain",  #608 (line in Coconut source)
+    "map",  #609 (line in Coconut source)
+    "mapM",  #610 (line in Coconut source)
+    "sequence",  #611 (line in Coconut source)
+    "wither",  #612 (line in Coconut source)
+    "mapMaybe",  #613 (line in Coconut source)
+    "mapFoldable",  #614 (line in Coconut source)
+    "concat",  #615 (line in Coconut source)
+    "filter",  #616 (line in Coconut source)
+    "filterM",  #617 (line in Coconut source)
+    "take",  #618 (line in Coconut source)
+    "takewhile",  #619 (line in Coconut source)
+    "takeWhile",  #620 (line in Coconut source)
+    "takeWhile_",  #621 (line in Coconut source)
+    "drop",  #622 (line in Coconut source)
+    "dropwhile",  #623 (line in Coconut source)
+    "dropWhile",  #624 (line in Coconut source)
+    "scan",  #625 (line in Coconut source)
+    "scanM",  #626 (line in Coconut source)
+    "findIndices",  #627 (line in Coconut source)
+    "elemIndices",  #628 (line in Coconut source)
+    "chain",  #629 (line in Coconut source)
+    "read",  #630 (line in Coconut source)
+    "show",  #631 (line in Coconut source)
+    "tee",  #632 (line in Coconut source)
+    "zipWith",  #633 (line in Coconut source)
+    "zip",  #634 (line in Coconut source)
+    "fold_",  #635 (line in Coconut source)
+    "fold",  #636 (line in Coconut source)
+    "foldM_",  #637 (line in Coconut source)
+    "foldM",  #638 (line in Coconut source)
+    "toListM",  #639 (line in Coconut source)
+    "toListM_",  #640 (line in Coconut source)
+    "toList",  #641 (line in Coconut source)
+    "head",  #642 (line in Coconut source)
+    "last",  #643 (line in Coconut source)
+    "find",  #644 (line in Coconut source)
+    "findIndex",  #645 (line in Coconut source)
+    "index",  #646 (line in Coconut source)
+    "null",  #647 (line in Coconut source)
+    "any",  #648 (line in Coconut source)
+    "all",  #649 (line in Coconut source)
+    "and_",  #650 (line in Coconut source)
+    "or_",  #651 (line in Coconut source)
+    "elem",  #652 (line in Coconut source)
+    "notElem",  #653 (line in Coconut source)
+    "length",  #654 (line in Coconut source)
+    "sum",  #655 (line in Coconut source)
+    "product",  #656 (line in Coconut source)
+    "maximum",  #657 (line in Coconut source)
+    "minimum",  #658 (line in Coconut source)
+    "loop",  #659 (line in Coconut source)
+    "seq",  #660 (line in Coconut source)
+    "generalize",  #661 (line in Coconut source)
+    "stdoutLn_"]  #662 (line in Coconut source)

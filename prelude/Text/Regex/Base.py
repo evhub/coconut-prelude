@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3e2fd151
+# __coconut_hash__ = 0x6f0b35b4
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/Regex/Base.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ A string is a str, or bytes, whose offsets are in bytes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -709,4 +709,25 @@ def _operators(make: _coconut.typing.Callable[[T.Any], RegexLike]) -> (_coconut.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_operators)  #250 (line in Coconut source)
 
 
-__all__ = ["MatchOffset", "MatchLength", "MatchArray", "MatchText", "RegexLike", "matchAll", "matchOnce", "matchCount", "matchTest", "matchAllText", "matchOnceText", "before", "after", "extract", "MatchResult", "match", "matchM", "getAllTextMatches", "getAllMatches", "getAllTextSubmatches", "getAllSubmatches"]  #257 (line in Coconut source)
+__all__ = [  #257 (line in Coconut source)
+    "MatchOffset",  #258 (line in Coconut source)
+    "MatchLength",  #259 (line in Coconut source)
+    "MatchArray",  #260 (line in Coconut source)
+    "MatchText",  #261 (line in Coconut source)
+    "RegexLike",  #262 (line in Coconut source)
+    "matchAll",  #263 (line in Coconut source)
+    "matchOnce",  #264 (line in Coconut source)
+    "matchCount",  #265 (line in Coconut source)
+    "matchTest",  #266 (line in Coconut source)
+    "matchAllText",  #267 (line in Coconut source)
+    "matchOnceText",  #268 (line in Coconut source)
+    "before",  #269 (line in Coconut source)
+    "after",  #270 (line in Coconut source)
+    "extract",  #271 (line in Coconut source)
+    "MatchResult",  #272 (line in Coconut source)
+    "match",  #273 (line in Coconut source)
+    "matchM",  #274 (line in Coconut source)
+    "getAllTextMatches",  #275 (line in Coconut source)
+    "getAllMatches",  #276 (line in Coconut source)
+    "getAllTextSubmatches",  #277 (line in Coconut source)
+    "getAllSubmatches"]  #278 (line in Coconut source)

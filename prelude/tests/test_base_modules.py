@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x319b68a8
+# __coconut_hash__ = 0xabca3836
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_base_modules.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -124,7 +124,9 @@ def test_IOError_types_and_show() -> None:  #18 (line in Coconut source)
     assert E.isUserError(userError("boom"))  #27 (line in Coconut source)
     assert E.ioeGetErrorString(userError("boom")) == "boom"  #28 (line in Coconut source)
     assert E.ioeGetErrorString(e) == "does not exist"  #29 (line in Coconut source)
-    assert (show(E.annotateIOError(userError("bad"), "parse", nothing, Just("in.txt"))) == "in.txt: parse: user error (bad)")  #30 (line in Coconut source)
+    assert (  #30 (line in Coconut source)
+        show(E.annotateIOError(userError("bad"), "parse", nothing, Just("in.txt")))  #31 (line in Coconut source)
+        == "in.txt: parse: user error (bad)")  #32 (line in Coconut source)
     assert E.isFullError(OSError(28, "No space left on device"))  #34 (line in Coconut source)
     assert E.isAlreadyExistsError(FileExistsError(17, "File exists"))  #35 (line in Coconut source)
     assert E.isResourceVanishedError(BrokenPipeError())  #36 (line in Coconut source)
@@ -157,7 +159,8 @@ def test_catching_IOErrors() -> None:  #50 (line in Coconut source)
     not_io = unIO(try_(E.catchIOError(_raising(ValueError("v")), lambda _: IO(lambda: "no"))))  #57 (line in Coconut source)
     assert (isinstance)(not_io, Left) and (isinstance)(not_io.x, ValueError)  # not an IOError, so not caught  #58 (line in Coconut source)
     assert (isinstance)(unIO(try_(E.tryIOError(_raising(ValueError("w"))))), Left)  #59 (line in Coconut source)
-    modified = unIO(E.tryIOError(E.modifyIOError(_coconut_complex_partial(E.ioeSetLocation, {1: "here"}, 2, ()), _raising(FileExistsError(17, "File exists", "f")))))  #60 (line in Coconut source)
+    modified = unIO(  #60 (line in Coconut source)
+        E.tryIOError(E.modifyIOError(_coconut_complex_partial(E.ioeSetLocation, {1: "here"}, 2, ()), _raising(FileExistsError(17, "File exists", "f")))))  #61 (line in Coconut source)
     assert show(modified.x) == "f: here: already exists (File exists)"  #63 (line in Coconut source)
 
 
@@ -187,14 +190,24 @@ def test_GetOpt() -> None:  #75 (line in Coconut source)
     from prelude.System.Console.GetOpt import getOpt  #76 (line in Coconut source)
     from prelude.System.Console.GetOpt import getOpt_  #76 (line in Coconut source)
     from prelude.System.Console.GetOpt import usageInfo  #76 (line in Coconut source)
-    options = [Option("v", ["verbose",], NoArg("verbose"), "chatty output"), Option("o", ["output",], ReqArg(lambda f: ("output", f), "FILE"), "output FILE"), Option("l", ["level", "lev"], OptArg(lambda n: ("level", n), "N"), "level\nsecond line"), Option("", ["version",], NoArg("version"), "show version")]  #88 (line in Coconut source)
+    options = [  #88 (line in Coconut source)
+        Option("v", ["verbose",], NoArg("verbose"), "chatty output"),  #89 (line in Coconut source)
+        Option("o", ["output",], ReqArg(lambda f: ("output", f), "FILE"), "output FILE"),  #90 (line in Coconut source)
+        Option("l", ["level", "lev"], OptArg(lambda n: ("level", n), "N"), "level\nsecond line"),  #91 (line in Coconut source)
+        Option("", ["version",], NoArg("version"), "show version")]  #92 (line in Coconut source)
     args = ["-v", "--output=out.txt", "in.txt", "-lo", "x", "--lev=3", "-ofile", "--", "-v"]  #94 (line in Coconut source)
-    assert getOpt(Permute(), options, args) == (["verbose", ("output", "out.txt"), ("level", Just("o")), ("level", Just("3")), ("output", "file")], ["in.txt", "x", "-v"], [])  #95 (line in Coconut source)
+    assert getOpt(Permute(), options, args) == (  #95 (line in Coconut source)
+        ["verbose", ("output", "out.txt"), ("level", Just("o")), ("level", Just("3")), ("output", "file")],  #96 (line in Coconut source)
+        ["in.txt", "x", "-v"], [])  #97 (line in Coconut source)
     assert getOpt(RequireOrder(), options, ["-v", "in.txt", "-v"]) == (["verbose",], ["in.txt", "-v"], [])  #100 (line in Coconut source)
-    assert getOpt(ReturnInOrder(lambda a: ("arg", a)), options, ["a", "-v", "--", "-c"]) == ([("arg", "a"), "verbose", ("arg", "-c")], [], [])  #101 (line in Coconut source)
+    assert getOpt(ReturnInOrder(lambda a: ("arg", a)), options, ["a", "-v", "--", "-c"]) == (  #101 (line in Coconut source)
+        [("arg", "a"), "verbose", ("arg", "-c")], [], [])  #102 (line in Coconut source)
     opts, non_opts, errors = getOpt(Permute(), options, ["--verb", "-x", "--ver", "-o"])  #106 (line in Coconut source)
     assert opts == ["verbose",] and non_opts == []  #107 (line in Coconut source)
-    assert errors == ["option `--ver' is ambiguous; could be one of:\n  -v  --verbose  chatty output\n      --version  show version\n", "option `-o' requires an argument FILE\n", "unrecognized option `-x'\n"]  #108 (line in Coconut source)
+    assert errors == [  #108 (line in Coconut source)
+        "option `--ver' is ambiguous; could be one of:\n  -v  --verbose  chatty output\n      --version  show version\n",  #109 (line in Coconut source)
+        "option `-o' requires an argument FILE\n",  #110 (line in Coconut source)
+        "unrecognized option `-x'\n"]  #111 (line in Coconut source)
     assert getOpt(Permute(), options, ["--verbose=1",])[2] == ["option `--verbose' doesn't allow an argument\n",]  #113 (line in Coconut source)
     assert getOpt_(Permute(), options, ["-vxv", "--nope"]) == (["verbose", "verbose"], [], ["-x", "--nope"], [])  #114 (line in Coconut source)
     assert usageInfo("Usage: prog [OPTION...] files...", options) == """Usage: prog [OPTION...] files...
@@ -477,8 +490,12 @@ def test_qsem() -> None:  #299 (line in Coconut source)
 
 
     threads = [threading.Thread(target=work) for _ in range(6)]  #321 (line in Coconut source)
-    ((consume)((map)(((lambda _coconut_obj: _coconut_obj.start()) if TYPE_CHECKING else _coconut.operator.methodcaller("start")), threads)))  #322 (line in Coconut source)
-    ((consume)((map)(((lambda _coconut_obj: _coconut_obj.join()) if TYPE_CHECKING else _coconut.operator.methodcaller("join")), threads)))  #327 (line in Coconut source)
+    (  #322 (line in Coconut source)
+        (consume)(  #325 (line in Coconut source)
+        (map)(((lambda _coconut_obj: _coconut_obj.start()) if TYPE_CHECKING else _coconut.operator.methodcaller("start")), threads)))  #324 (line in Coconut source)
+    (  #327 (line in Coconut source)
+        (consume)(  #330 (line in Coconut source)
+        (map)(((lambda _coconut_obj: _coconut_obj.join()) if TYPE_CHECKING else _coconut.operator.methodcaller("join")), threads)))  #329 (line in Coconut source)
     assert max(peak) == 2  #332 (line in Coconut source)
 
     q = unIO(newQSemN(1))  #334 (line in Coconut source)

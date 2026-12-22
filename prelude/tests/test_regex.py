@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6bf548c7
+# __coconut_hash__ = 0x2df120ae
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_regex.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -141,7 +141,39 @@ def _places(pattern: str, s: str) -> _coconut.typing.Sequence[Place]:  #26 (line
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_places)  #26 (line in Coconut source)
 
 
-_basic: T.List[(_coconut.typing.Tuple[str, str, _coconut.typing.Sequence[Place]])] = [("abracadabra$", "abracadabracadabra", [(7, 18),]), ("a...b", "abababbb", [(2, 7),]), ("XXXXXX", "..XXXXXX", [(2, 8),]), ("[]]", "]]a", [(0, 1),]), ("[^]]", "]]a", [(2, 3),]), (".*", "", [(0, 0),]), ("^^", "", [(0, 0),]), ("$$", "", [(0, 0),]), ("a+a+a+", "xaaaay", [(1, 5),]), ("(ab)", "zab", [(1, 3), (1, 3)]), ("(a*)*", "a", [(0, 1), (0, 1)]), ("(a*)*", "x", [(0, 0), (0, 0)]), ("(a*)*", "aaaaaax", [(0, 6), (0, 6)]), ("(a*)+", "aaaaaax", [(0, 6), (0, 6)]), ("([ab]*)*", "ababab", [(0, 6), (0, 6)]), ("([^b]*)*", "aaaaaab", [(0, 6), (0, 6)]), ("((z)+|a)*", "zabcde", [(0, 2), (1, 2), None]), ("(a|ab)(c|bcd)(d*)", "abcd", [(0, 4), (0, 2), (2, 3), (3, 4)]), ("(ab|a)(bcd|c)(d*)", "abcd", [(0, 4), (0, 2), (2, 3), (3, 4)]), ("(a*)(b|abc)", "abc", [(0, 3), (0, 0), (0, 3)]), ("((..)|(.)){2}", "aaa", [(0, 3), (2, 3), None, (2, 3)]), ("(a|ab|c|bcd)*(d*)", "ababcd", [(0, 6), (3, 6), (6, 6)]), ("(..)*(...)*", "abcde", [(0, 5), (0, 2), (2, 5)]), ("x{2,3}(y)?", "xxxxy", [(0, 3), None]), ("(Ab|cD)*", "aBcD", [(0, 0), None]), ("[[:upper:]]", "aB", [(1, 2),]), ("[[.a.]-c[=x=]]+", "zabcxd", [(1, 5),]), ("a{2}|b{0}c", "bcaa", [(1, 2),]), ("[a-]+", "b-a", [(1, 3),]), ("a|b|c|d|e|f|g", "xg", [(1, 2),]), ("\\<w\\w*\\>", "aw wow", [(3, 6),]), ("a{,2}", "xa{,2}", [(1, 6),])]  #33 (line in Coconut source)
+_basic: T.List[(_coconut.typing.Tuple[str, str, _coconut.typing.Sequence[Place]])] = [  #33 (line in Coconut source)
+    ("abracadabra$", "abracadabracadabra", [(7, 18),]),  #34 (line in Coconut source)
+    ("a...b", "abababbb", [(2, 7),]),  #35 (line in Coconut source)
+    ("XXXXXX", "..XXXXXX", [(2, 8),]),  #36 (line in Coconut source)
+    ("[]]", "]]a", [(0, 1),]),  #37 (line in Coconut source)
+    ("[^]]", "]]a", [(2, 3),]),  #38 (line in Coconut source)
+    (".*", "", [(0, 0),]),  #39 (line in Coconut source)
+    ("^^", "", [(0, 0),]),  #40 (line in Coconut source)
+    ("$$", "", [(0, 0),]),  #41 (line in Coconut source)
+    ("a+a+a+", "xaaaay", [(1, 5),]),  #42 (line in Coconut source)
+    ("(ab)", "zab", [(1, 3), (1, 3)]),  #43 (line in Coconut source)
+    ("(a*)*", "a", [(0, 1), (0, 1)]),  #44 (line in Coconut source)
+    ("(a*)*", "x", [(0, 0), (0, 0)]),  #45 (line in Coconut source)
+    ("(a*)*", "aaaaaax", [(0, 6), (0, 6)]),  #46 (line in Coconut source)
+    ("(a*)+", "aaaaaax", [(0, 6), (0, 6)]),  #47 (line in Coconut source)
+    ("([ab]*)*", "ababab", [(0, 6), (0, 6)]),  #48 (line in Coconut source)
+    ("([^b]*)*", "aaaaaab", [(0, 6), (0, 6)]),  #49 (line in Coconut source)
+    ("((z)+|a)*", "zabcde", [(0, 2), (1, 2), None]),  #50 (line in Coconut source)
+    ("(a|ab)(c|bcd)(d*)", "abcd", [(0, 4), (0, 2), (2, 3), (3, 4)]),  #51 (line in Coconut source)
+    ("(ab|a)(bcd|c)(d*)", "abcd", [(0, 4), (0, 2), (2, 3), (3, 4)]),  #52 (line in Coconut source)
+    ("(a*)(b|abc)", "abc", [(0, 3), (0, 0), (0, 3)]),  #53 (line in Coconut source)
+    ("((..)|(.)){2}", "aaa", [(0, 3), (2, 3), None, (2, 3)]),  #54 (line in Coconut source)
+    ("(a|ab|c|bcd)*(d*)", "ababcd", [(0, 6), (3, 6), (6, 6)]),  #55 (line in Coconut source)
+    ("(..)*(...)*", "abcde", [(0, 5), (0, 2), (2, 5)]),  #56 (line in Coconut source)
+    ("x{2,3}(y)?", "xxxxy", [(0, 3), None]),  #57 (line in Coconut source)
+    ("(Ab|cD)*", "aBcD", [(0, 0), None]),  #58 (line in Coconut source)
+    ("[[:upper:]]", "aB", [(1, 2),]),  #59 (line in Coconut source)
+    ("[[.a.]-c[=x=]]+", "zabcxd", [(1, 5),]),  #60 (line in Coconut source)
+    ("a{2}|b{0}c", "bcaa", [(1, 2),]),  #61 (line in Coconut source)
+    ("[a-]+", "b-a", [(1, 3),]),  #62 (line in Coconut source)
+    ("a|b|c|d|e|f|g", "xg", [(1, 2),]),  #63 (line in Coconut source)
+    ("\\<w\\w*\\>", "aw wow", [(3, 6),]),  #64 (line in Coconut source)
+    ("a{,2}", "xa{,2}", [(1, 6),])]  #65 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #33 (line in Coconut source)
 
 
@@ -196,7 +228,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_random_pattern)  #73 (line in 
 def _expected(pattern: str, s: str) -> _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])]:  #82 (line in Coconut source)
     """The longest leftmost match, by trying them all."""  #83 (line in Coconut source)
     regex = re.compile(pattern)  #84 (line in Coconut source)
-    return next(((i, j) for i in range(len(s) + 1) for j in range(len(s), i - 1, -1) if regex.fullmatch(s, i, j)), None)  #85 (line in Coconut source)
+    return next(  #85 (line in Coconut source)
+        ((i, j) for i in range(len(s) + 1) for j in range(len(s), i - 1, -1) if regex.fullmatch(s, i, j)), None)  #86 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_expected)  #82 (line in Coconut source)
@@ -222,7 +255,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hard_patterns)  #96 (line 
 
 def test_errors() -> None:  #102 (line in Coconut source)
     assert isinstance(compile_(CompOption(), defaultExecOpt, "(a"), Left)  #103 (line in Coconut source)
-    assert "never" not in str(raised(lambda: makeRegex("*a"))) and "isn't a regular expression" in str(raised(lambda: makeRegex("*a")))  #104 (line in Coconut source)
+    assert "never" not in str(raised(lambda: makeRegex("*a"))) and "isn't a regular expression" in str(  #104 (line in Coconut source)
+        raised(lambda: makeRegex("*a")))  #105 (line in Coconut source)
     assert "Text.Regex.PCRE" in str(raised(lambda: makeRegex("(a)\\1")))  #107 (line in Coconut source)
     assert "[:alhpa:]" in str(raised(lambda: makeRegex("[[:alhpa:]]")))  #108 (line in Coconut source)
     assert all((raised(lambda: makeRegex(p)) for p in ["a)", "[z-a]", "[]", "a{3,2}", "[a", "a|*"]))  #109 (line in Coconut source)
@@ -240,7 +274,8 @@ def test_match_result() -> None:  #112 (line in Coconut source)
     assert result and not missing and list(missing) == ["abc", "", "", []]  #118 (line in Coconut source)
     assert getAllTextMatches((_coconut_op_U3d_U7e)("1, 2, 34", "[0-9]+")) == ["1", "2", "34"]  #119 (line in Coconut source)
     assert getAllMatches((_coconut_op_U3d_U7e)("1, 2, 34", "[0-9]+")) == [(0, 1), (3, 1), (6, 2)]  #120 (line in Coconut source)
-    assert getAllTextSubmatches(result) == [m, *groups] and getAllTextSubmatches(missing) == [] == getAllSubmatches(missing)  #121 (line in Coconut source)
+    assert getAllTextSubmatches(result) == [m, *groups] and getAllTextSubmatches(missing) == [] == getAllSubmatches(  #121 (line in Coconut source)
+        missing)  #122 (line in Coconut source)
     assert Just(m) == Just(((_coconut_op_U3d_U7e)("key = 12", "[a-z]+ =")).mrMatch) and result == ((_coconut_op_U3d_U7e)("key = 12", "([a-z]+) *(=)"))  #124 (line in Coconut source)
     assert ((_coconut_op_U3d_U7e)(b"\xff12", b"[0-9]+")).mrMatch == b"12" and getAllMatches((_coconut_op_U3d_U7e)(b"\xff1", b"[0-9]+")) == [(1, 1),]  #125 (line in Coconut source)
 
@@ -263,7 +298,8 @@ def test_match_types() -> None:  #131 (line in Coconut source)
     assert TDFA.match(regex, s, T.List[T.List[str]]) == [["a1", "a", "1"], ["b", "b", ""]]  #135 (line in Coconut source)
     assert TDFA.match(regex, s) == MatchResult(regex, s) and TDFA.match(regex, "123", str) == ""  #136 (line in Coconut source)
     assert _maybe(matchM(regex, s, str)) == Just("a1") and _maybe(matchM(regex, "1", str)) == nothing  #137 (line in Coconut source)
-    assert _maybe((_coconut_op_U3d_U7e_U7e)("a1", regex)) == Just(MatchResult(regex, "a1")) and _maybe((_coconut_op_U3d_U7e_U7e)("1", regex)) == nothing == _maybe(makeRegexM("("))  #138 (line in Coconut source)
+    assert _maybe((_coconut_op_U3d_U7e_U7e)("a1", regex)) == Just(MatchResult(regex, "a1")) and _maybe((_coconut_op_U3d_U7e_U7e)("1", regex)) == nothing == _maybe(  #138 (line in Coconut source)
+        makeRegexM("("))  #139 (line in Coconut source)
     assert show(matchAll(regex, "a")) == "[array (0,2) [(0,(0,1)),(1,(0,1)),(2,(-1,0))]]"  #141 (line in Coconut source)
     assert matchOnce(regex, "1") == nothing == matchOnceText(regex, "1")  #142 (line in Coconut source)
     _coconut_match_to_0 = matchOnceText(regex, "1b2c")  #143 (line in Coconut source)
@@ -303,7 +339,8 @@ def test_options() -> None:  #147 (line in Coconut source)
     find = lambda options, p, s: getAllTextMatches(MatchResult(makeRegexOpts(options, defaultExecOpt, p), s))  #148 (line in Coconut source)
     s = "One\none\ntwo"  #149 (line in Coconut source)
     assert find(CompOption(caseSensitive=False), "^one$", s) == ["One", "one"]  #150 (line in Coconut source)
-    assert find(CompOption(multiline=False), "^one.*", s) == [] and find(CompOption(multiline=False), "[^x]+", s) == [s,]  #151 (line in Coconut source)
+    assert find(CompOption(multiline=False), "^one.*", s) == [] and find(CompOption(multiline=False), "[^x]+", s) == [  #151 (line in Coconut source)
+        s,]  #152 (line in Coconut source)
     assert find(CompOption(), "[^x]+", s) == s.split("\n")  #154 (line in Coconut source)
     assert getAllSubmatches(MatchResult(makeRegexOpts(CompOption(), ExecOption(False), "(a)"), "a")) == [(0, 1),]  #155 (line in Coconut source)
 
@@ -325,7 +362,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_basic_regular_expressions)
 def test_pcre() -> None:  #166 (line in Coconut source)
     html = "<b>one</b> <b>two</b>"  #167 (line in Coconut source)
     regex = PCRE.makeRegex("<b>(.*?)</b>")  #168 (line in Coconut source)
-    assert MatchResult(regex, html).mrSubList == ["one",] and PCRE.match(regex, html, list) == [["<b>one</b>", "one"], ["<b>two</b>", "two"]]  #169 (line in Coconut source)
+    assert MatchResult(regex, html).mrSubList == ["one",] and PCRE.match(regex, html, list) == [  #169 (line in Coconut source)
+        ["<b>one</b>", "one"], ["<b>two</b>", "two"]]  #170 (line in Coconut source)
     assert PCRE.match(PCRE.makeRegex(r"(a)|(b)\2"), "bb", list) == [["bb", "", "b"],]  #172 (line in Coconut source)
     assert PCRE.match(PCRE.makeRegexOpts(PCRE.compCaseless, PCRE.execBlank, b"a|ab"), b"AB", bytes) == b"A"  #173 (line in Coconut source)
     assert _maybe(PCRE.makeRegexM("(")) == nothing  #174 (line in Coconut source)
@@ -336,13 +374,17 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pcre)  #166 (line in Cocon
 
 
 def test_compat() -> None:  #178 (line in Coconut source)
-    assert (matchRegex(mkRegex("([a-z]+)=([0-9]+)"), "x a=1") == Just(["a", "1"]) and matchRegex(mkRegex("a"), "b") == nothing)  #179 (line in Coconut source)
+    assert (  #179 (line in Coconut source)
+        matchRegex(mkRegex("([a-z]+)=([0-9]+)"), "x a=1") == Just(["a", "1"])  #180 (line in Coconut source)
+        and matchRegex(mkRegex("a"), "b") == nothing)  #181 (line in Coconut source)
     assert matchRegexAll(mkRegex("(b)c"), "abcd") == Just(("a", "bc", "d", ["b",]))  #183 (line in Coconut source)
     assert subRegex(mkRegex("([a-z]+)=([0-9]+)"), "a=1, b=2", r"\2:\1") == "1:a, 2:b"  #184 (line in Coconut source)
     assert subRegex(mkRegex("b+"), "abbc", r"[\0\\0]") == r"a[bb\0]c" and subRegex(mkRegex("x"), "abc", "y") == "abc"  #185 (line in Coconut source)
     assert subRegex(mkRegex("^(.)"), "abc\ndef", r"|\1") == "|abc\n|def"  #186 (line in Coconut source)
     assert splitRegex(mkRegex(" *, *"), "one, two ,three") == ["one", "two", "three"]  #187 (line in Coconut source)
     assert splitRegex(mkRegex(","), ",a,") == ["", "a", ""] and splitRegex(mkRegex(","), "") == []  #188 (line in Coconut source)
-    assert (matchRegex(mkRegexWithOpts("^B", True, False), "a\nb") == Just([]) and matchRegex(mkRegexWithOpts("^b", False, True), "a\nb") == nothing)  #189 (line in Coconut source)
+    assert (  #189 (line in Coconut source)
+        matchRegex(mkRegexWithOpts("^B", True, False), "a\nb") == Just([])  #190 (line in Coconut source)
+        and matchRegex(mkRegexWithOpts("^b", False, True), "a\nb") == nothing)  #191 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_compat)  #178 (line in Coconut source)

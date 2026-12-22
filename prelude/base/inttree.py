@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4510a924
+# __coconut_hash__ = 0x4e01b701
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/base/inttree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ the keys have bits, and the functions here can recurse.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -173,7 +173,8 @@ def insert(key: int, value: T.Any, tree: Tree) -> Tree:  #53 (line in Coconut so
     """Give a key a value, in place of any that it has."""  #54 (line in Coconut source)
     if tree is None:  #55 (line in Coconut source)
         return (key, value)  #55 (line in Coconut source)
-    return _coconut_tail_call_of(_put)(key, (key, value), _highest_difference(key, _closest(key, tree)[0]), tree)  #55 (line in Coconut source)
+    return _coconut_tail_call_of(_put)(  #55 (line in Coconut source)
+        key, (key, value), _highest_difference(key, _closest(key, tree)[0]), tree)  #56 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #53 (line in Coconut source)
@@ -276,25 +277,25 @@ def _split(leaves: T.List[(_coconut.typing.Tuple[int, T.Any])], bit: int, side: 
         if low == high:  #119 (line in Coconut source)
             return low  #120 (line in Coconut source)
         middle = (low + high) // 2  #121 (line in Coconut source)
-        if leaves[middle][0] >> bit & 1 == side:  #122 (line in Coconut source)
-            try:  #122 (line in Coconut source)
-                _coconut_tre_check_0 = _split is _coconut_recursive_func_2  #122 (line in Coconut source)
-            except _coconut.NameError:  #122 (line in Coconut source)
-                _coconut_tre_check_0 = False  #122 (line in Coconut source)
-            if _coconut_tre_check_0:  #122 (line in Coconut source)
-                (leaves, bit, side, low, high,) = (leaves, bit, side, low, middle,)  #122 (line in Coconut source)
-                continue  #122 (line in Coconut source)
-            else:  #122 (line in Coconut source)
-                return _coconut_tail_call_of(_split)(leaves, bit, side, low, middle)  #122 (line in Coconut source)
-        try:  #122 (line in Coconut source)
-            _coconut_tre_check_0 = _split is _coconut_recursive_func_2  #122 (line in Coconut source)
-        except _coconut.NameError:  #122 (line in Coconut source)
-            _coconut_tre_check_0 = False  #122 (line in Coconut source)
-        if _coconut_tre_check_0:  #122 (line in Coconut source)
-            (leaves, bit, side, low, high,) = (leaves, bit, side, middle + 1, high,)  #122 (line in Coconut source)
-            continue  #122 (line in Coconut source)
-        else:  #122 (line in Coconut source)
-            return _coconut_tail_call_of(_split)(leaves, bit, side, middle + 1, high)  #122 (line in Coconut source)
+        if leaves[middle][0] >> bit & 1 == side:  #123 (line in Coconut source)
+            try:  #123 (line in Coconut source)
+                _coconut_tre_check_0 = _split is _coconut_recursive_func_2  #123 (line in Coconut source)
+            except _coconut.NameError:  #123 (line in Coconut source)
+                _coconut_tre_check_0 = False  #123 (line in Coconut source)
+            if _coconut_tre_check_0:  #123 (line in Coconut source)
+                (leaves, bit, side, low, high,) = (leaves, bit, side, low, middle,)  #123 (line in Coconut source)
+                continue  #123 (line in Coconut source)
+            else:  #123 (line in Coconut source)
+                return _coconut_tail_call_of(_split)(leaves, bit, side, low, middle)  #123 (line in Coconut source)
+        try:  #124 (line in Coconut source)
+            _coconut_tre_check_0 = _split is _coconut_recursive_func_2  #124 (line in Coconut source)
+        except _coconut.NameError:  #124 (line in Coconut source)
+            _coconut_tre_check_0 = False  #124 (line in Coconut source)
+        if _coconut_tre_check_0:  #124 (line in Coconut source)
+            (leaves, bit, side, low, high,) = (leaves, bit, side, middle + 1, high,)  #124 (line in Coconut source)
+            continue  #124 (line in Coconut source)
+        else:  #124 (line in Coconut source)
+            return _coconut_tail_call_of(_split)(leaves, bit, side, middle + 1, high)  #124 (line in Coconut source)
         return None  #117 (line in Coconut source)
 
 
@@ -314,4 +315,13 @@ def fromDict(xs: T.Mapping[int, T.Any]) -> Tree:  #128 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromDict)  #128 (line in Coconut source)
 
 
-__all__ = ["Tree", "lookup", "insert", "delete", "adjust", "firstKey", "items", "mapWithKey", "fromDict"]  #133 (line in Coconut source)
+__all__ = [  #133 (line in Coconut source)
+    "Tree",  #134 (line in Coconut source)
+    "lookup",  #135 (line in Coconut source)
+    "insert",  #136 (line in Coconut source)
+    "delete",  #137 (line in Coconut source)
+    "adjust",  #138 (line in Coconut source)
+    "firstKey",  #139 (line in Coconut source)
+    "items",  #140 (line in Coconut source)
+    "mapWithKey",  #141 (line in Coconut source)
+    "fromDict"]  #142 (line in Coconut source)

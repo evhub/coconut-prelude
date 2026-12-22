@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5596d117
+# __coconut_hash__ = 0xcab7c6c2
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Spec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ given to describe as its arguments.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -632,7 +632,8 @@ else:  #112 (line in Coconut source)
             if _coconut_match_check_2:  #115 (line in Coconut source)
                 result = _coconut_match_set_name_result  #115 (line in Coconut source)
 
-                return Failure(nothing, Reason("\n".join(["{_coconut_format_0} {_coconut_format_1}:".format(_coconut_format_0=(result.reason), _coconut_format_1=(_numbers(result))),] + _arguments(result))))  #115 (line in Coconut source)
+                return Failure(  #115 (line in Coconut source)
+                    nothing, Reason("\n".join(["{_coconut_format_0} {_coconut_format_1}:".format(_coconut_format_0=(result.reason), _coconut_format_1=(_numbers(result))),] + _arguments(result))))  #116 (line in Coconut source)
 
         if not _coconut_match_check_2:  #118 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #118 (line in Coconut source)
@@ -654,7 +655,8 @@ else:  #112 (line in Coconut source)
                 exc = _coconut_match_set_name_exc  #118 (line in Coconut source)
                 result = _coconut_match_set_name_result  #118 (line in Coconut source)
 
-                return Failure(exc.location, _with_preface("\n".join(["Falsifiable {_coconut_format_0}:".format(_coconut_format_0=(_numbers(result))),] + _arguments(result)), exc.reason))  #118 (line in Coconut source)
+                return Failure(exc.location, _with_preface(  #118 (line in Coconut source)
+                    "\n".join(["Falsifiable {_coconut_format_0}:".format(_coconut_format_0=(_numbers(result))),] + _arguments(result)), exc.reason))  #119 (line in Coconut source)
 
         if not _coconut_match_check_2:  #121 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #121 (line in Coconut source)
@@ -691,7 +693,8 @@ else:  #112 (line in Coconut source)
                 exc = _coconut_match_set_name_exc  #122 (line in Coconut source)
                 result = _coconut_match_set_name_result  #122 (line in Coconut source)
 
-                return Failure(nothing, Reason("\n".join(["uncaught exception: " + formatException(exc), _numbers(result)] + _arguments(result))))  #122 (line in Coconut source)
+                return Failure(nothing, Reason(  #122 (line in Coconut source)
+                    "\n".join(["uncaught exception: " + formatException(exc), _numbers(result)] + _arguments(result))))  #123 (line in Coconut source)
 
 
 
@@ -1003,7 +1006,8 @@ else:  #152 (line in Coconut source)
 def _all_of(params: Params, arg: T.Any, examples: T.List[T.Any]) -> IO[Result]:  #170 (line in Coconut source)
     if not examples:  #171 (line in Coconut source)
         return _coconut_tail_call_of(IO.__pure__)(_success)  #171 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_outcome(params, arg, examples[0]), (lambda result: _all_of(params, arg, examples[1:]) if (isinstance)(result.resultStatus, Success) else pure(result)))  #171 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_outcome(params, arg, examples[0]),  #171 (line in Coconut source)
+        (lambda result: _all_of(params, arg, examples[1:]) if (isinstance)(result.resultStatus, Success) else pure(result)))  #172 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_of)  #170 (line in Coconut source)
@@ -1024,11 +1028,11 @@ def _hooked_rose(hook: Hook, test: _coconut.typing.Callable[[], T.Any]) -> T.Any
 # (a hook that fails makes the test fail)
     ran = safe_call(lambda: unIO(hook(lambda _: (bind)(IO(test), _coconut_partial(writeIORef, done)))))  #184 (line in Coconut source)
     rose = unIO(readIORef(done))  #185 (line in Coconut source)
-    if ran.error is not None:  #186 (line in Coconut source)
-        return _coconut_tail_call_of(_QC._Rose)(_QC._Outcome(False, error=ran.error))  #186 (line in Coconut source)
-    if rose is None:  #186 (line in Coconut source)
-        return rose  #186 (line in Coconut source)
-    return _coconut_tail_call_of(rose._replace)(children=lambda: unfold(_coconut_partial(_next_rose, hook), iter(rose.children())))  #186 (line in Coconut source)
+    if ran.error is not None:  #187 (line in Coconut source)
+        return _coconut_tail_call_of(_QC._Rose)(_QC._Outcome(False, error=ran.error))  #187 (line in Coconut source)
+    if rose is None:  #188 (line in Coconut source)
+        return rose  #188 (line in Coconut source)
+    return _coconut_tail_call_of(rose._replace)(children=lambda: unfold(_coconut_partial(_next_rose, hook), iter(rose.children())))  #189 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hooked_rose)  #180 (line in Coconut source)
@@ -1243,7 +1247,9 @@ def safeEvaluate(action: IO[Result]) -> IO[Result]:  #235 (line in Coconut sourc
     safeEvaluate :: IO Result -> IO Result
     -- turns exceptions into failures, or into pending examples
     """  #239 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda result: (Result("", _exception_status(result.x)) if (isinstance)(result, Left) else result.x), try_(action, Exception))  #240 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda result: (  #240 (line in Coconut source)
+        Result("", _exception_status(result.x)) if (isinstance)(result, Left) else result.x),  #241 (line in Coconut source)
+        try_(action, Exception))  #240 (line in Coconut source)
 
 
 # Trees of items:
@@ -1618,7 +1624,9 @@ else:  #281 (line in Coconut source)
 
 
 
-def _filter_forest(pred: _coconut.typing.Callable[[(_coconut.typing.Tuple[T.Tuple[str, ...], str]), Item], bool], groups: T.Tuple[str, ...], forest: Forest) -> Forest:  #294 (line in Coconut source)
+def _filter_forest(  #294 (line in Coconut source)
+    pred: _coconut.typing.Callable[[(_coconut.typing.Tuple[T.Tuple[str, ...], str]), Item], bool], groups: T.Tuple[str, ...], forest: Forest  #295 (line in Coconut source)
+    ) -> Forest:  #296 (line in Coconut source)
     return tuple((kept for tree in forest for kept in _filter_tree(pred, groups, tree)))  #297 (line in Coconut source)
 
 
@@ -1772,7 +1780,7 @@ class SpecM(_coconut_data_fields_SpecM[_coconut_typevar_A_0], Monadic[_coconut_t
             if _coconut_match_check_10 is False:  #327 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, before)) => (func(x) `asTypeOf` _none).runSpecM |> fmap$(def ((y, after)) => (y, before + after))', _coconut_match_args)  #327 (line in Coconut source)
             if TYPE_CHECKING:  #327 (line in Coconut source)
-                _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((y, before + after)) for [y, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #327 (line in Coconut source)
+                _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((y, before + after)) for [y, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #328 (line in Coconut source)
             else:  #327 (line in Coconut source)
                 @_coconut_match_params('1 _coconut_match_arg_0')  #327 (line in Coconut source)
                 def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #327 (line in Coconut source)
@@ -1800,9 +1808,9 @@ class SpecM(_coconut_data_fields_SpecM[_coconut_typevar_A_0], Monadic[_coconut_t
                         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, before)) => (func(x) `asTypeOf` _none).runSpecM |> fmap$(def ((y, after)) => (y, before + after))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #327 (line in Coconut source)
                     if _coconut_match_check_11 is False:  #327 (line in Coconut source)
                         raise _coconut_FunctionMatchError('def ((x, before)) => (func(x) `asTypeOf` _none).runSpecM |> fmap$(def ((y, after)) => (y, before + after))', _coconut_match_args)  #327 (line in Coconut source)
-                    return (y, before + after)  #327 (line in Coconut source)
+                    return (y, before + after)  #328 (line in Coconut source)
 
-            return _coconut_tail_call_of((fmap))(((lambda _coconut_lambda_arg_0: ([((y, before + after)) for [y, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1), ((asTypeOf)(func(x), _none)).runSpecM)  #327 (line in Coconut source)
+            return _coconut_tail_call_of((fmap))(((lambda _coconut_lambda_arg_0: ([((y, before + after)) for [y, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1), ((asTypeOf)(func(x), _none)).runSpecM)  #328 (line in Coconut source)
 
         return SpecM((bind)(self.runSpecM, (_coconut_lambda_0)))  #327 (line in Coconut source)
 
@@ -2030,7 +2038,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(focus)  #448 (line in Coconut s
 
 
 def _focus_forest(forest: Forest) -> Forest:  #456 (line in Coconut source)
-    return forest if any((item.itemIsFocused for item in _items(forest))) else tuple((_map_items(lambda item: item._replace(itemIsFocused=True), tree) for tree in forest))  #457 (line in Coconut source)
+    return forest if any((item.itemIsFocused for item in _items(forest))) else tuple(  #457 (line in Coconut source)
+        (_map_items(lambda item: item._replace(itemIsFocused=True), tree) for tree in forest))  #458 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_focus_forest)  #456 (line in Coconut source)
@@ -2044,7 +2053,8 @@ fcontext = fdescribe  #465 (line in Coconut source)
 
 @_coconut_tco  #468 (line in Coconut source)
 def _set_parallel(value: bool, *specs: Spec) -> Spec:  #468 (line in Coconut source)
-    return _coconut_tail_call_of(mapSpecItem_)(lambda item: item._replace(itemIsParallelizable=(alt)(item.itemIsParallelizable, Just(value))), *specs)  #469 (line in Coconut source)
+    return _coconut_tail_call_of(mapSpecItem_)(  #469 (line in Coconut source)
+        lambda item: item._replace(itemIsParallelizable=(alt)(item.itemIsParallelizable, Just(value))), *specs)  #470 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_parallel)  #468 (line in Coconut source)
@@ -2074,4 +2084,52 @@ def sequential(*specs: Spec) -> Spec:  #482 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequential)  #482 (line in Coconut source)
 
 
-__all__ = ["NoReason", "Reason", "ExpectedButGot", "Error", "Success", "Pending", "Failure", "Hook", "Node", "NodeWithCleanup", "Leaf", "SpecTree", "Forest", "Spec", "evaluateExample", "FailureReason", "ResultStatus", "Result", "PendingException", "pending", "pendingWith", "Params", "safeEvaluate", "formatException", "Item", "Tree", "SpecM", "fromSpecList", "runIO", "mapSpecForest", "mapSpecItem_", "modifyParams", "describe", "context", "it", "specify", "example", "xit", "xspecify", "xdescribe", "xcontext", "focus", "fit", "fspecify", "fdescribe", "fcontext", "parallel", "sequential"]  #490 (line in Coconut source)
+__all__ = [  #490 (line in Coconut source)
+    "NoReason",  #491 (line in Coconut source)
+    "Reason",  #492 (line in Coconut source)
+    "ExpectedButGot",  #493 (line in Coconut source)
+    "Error",  #494 (line in Coconut source)
+    "Success",  #495 (line in Coconut source)
+    "Pending",  #496 (line in Coconut source)
+    "Failure",  #497 (line in Coconut source)
+    "Hook",  #498 (line in Coconut source)
+    "Node",  #499 (line in Coconut source)
+    "NodeWithCleanup",  #500 (line in Coconut source)
+    "Leaf",  #501 (line in Coconut source)
+    "SpecTree",  #502 (line in Coconut source)
+    "Forest",  #503 (line in Coconut source)
+    "Spec",  #504 (line in Coconut source)
+    "evaluateExample",  #505 (line in Coconut source)
+    "FailureReason",  #506 (line in Coconut source)
+    "ResultStatus",  #507 (line in Coconut source)
+    "Result",  #508 (line in Coconut source)
+    "PendingException",  #509 (line in Coconut source)
+    "pending",  #510 (line in Coconut source)
+    "pendingWith",  #511 (line in Coconut source)
+    "Params",  #512 (line in Coconut source)
+    "safeEvaluate",  #513 (line in Coconut source)
+    "formatException",  #514 (line in Coconut source)
+    "Item",  #515 (line in Coconut source)
+    "Tree",  #516 (line in Coconut source)
+    "SpecM",  #517 (line in Coconut source)
+    "fromSpecList",  #518 (line in Coconut source)
+    "runIO",  #519 (line in Coconut source)
+    "mapSpecForest",  #520 (line in Coconut source)
+    "mapSpecItem_",  #521 (line in Coconut source)
+    "modifyParams",  #522 (line in Coconut source)
+    "describe",  #523 (line in Coconut source)
+    "context",  #524 (line in Coconut source)
+    "it",  #525 (line in Coconut source)
+    "specify",  #526 (line in Coconut source)
+    "example",  #527 (line in Coconut source)
+    "xit",  #528 (line in Coconut source)
+    "xspecify",  #529 (line in Coconut source)
+    "xdescribe",  #530 (line in Coconut source)
+    "xcontext",  #531 (line in Coconut source)
+    "focus",  #532 (line in Coconut source)
+    "fit",  #533 (line in Coconut source)
+    "fspecify",  #534 (line in Coconut source)
+    "fdescribe",  #535 (line in Coconut source)
+    "fcontext",  #536 (line in Coconut source)
+    "parallel",  #537 (line in Coconut source)
+    "sequential"]  #538 (line in Coconut source)

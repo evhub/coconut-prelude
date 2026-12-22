@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd4d0bb72
+# __coconut_hash__ = 0xbb8ff78c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Time/Clock/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ is a Day and the DiffTime since its midnight.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -230,7 +230,8 @@ class _PicoSeconds():  #33 (line in Coconut source)
 
     @_coconut_tco  #58 (line in Coconut source)
     def __mul__(self, other: T.Any) -> T.Any:  #58 (line in Coconut source)
-        return _coconut_tail_call_of(self._with_pico)(_math.floor(self._pico() * _Fraction(_to_pico(other), _PICO)))  #58 (line in Coconut source)
+        return _coconut_tail_call_of(self._with_pico)(  #58 (line in Coconut source)
+            _math.floor(self._pico() * _Fraction(_to_pico(other), _PICO)))  #59 (line in Coconut source)
 
 
     @_coconut_tco  #62 (line in Coconut source)
@@ -240,7 +241,8 @@ class _PicoSeconds():  #33 (line in Coconut source)
 
     @_coconut_tco  #64 (line in Coconut source)
     def __truediv__(self, other: T.Any) -> T.Any:  #64 (line in Coconut source)
-        return _coconut_tail_call_of(self._with_pico)(_math.floor(self._pico() / _Fraction(_to_pico(other), _PICO)))  #64 (line in Coconut source)
+        return _coconut_tail_call_of(self._with_pico)(  #64 (line in Coconut source)
+            _math.floor(self._pico() / _Fraction(_to_pico(other), _PICO)))  #65 (line in Coconut source)
 
 
     @_coconut_tco  #68 (line in Coconut source)
@@ -568,7 +570,8 @@ def utcTimeToPOSIXSeconds(t: UTCTime) -> NominalDiffTime:  #208 (line in Coconut
     utcTimeToPOSIXSeconds :: UTCTime -> POSIXTime
     -- a leap second counts as the second before it
     """  #212 (line in Coconut source)
-    return NominalDiffTime((t.utctDay.toModifiedJulianDay - _EPOCH_MJD) * 86400 * _PICO + min(t.utctDayTime._pico(), 86400 * _PICO - 1))  #213 (line in Coconut source)
+    return NominalDiffTime(  #213 (line in Coconut source)
+        (t.utctDay.toModifiedJulianDay - _EPOCH_MJD) * 86400 * _PICO + min(t.utctDayTime._pico(), 86400 * _PICO - 1))  #214 (line in Coconut source)
 
 
 #: getPOSIXTime :: IO POSIXTime
@@ -643,4 +646,24 @@ getTime_resolution: DiffTime = DiffTime(max(1, _to_pico(_time.get_clock_info("ti
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #252 (line in Coconut source)
 
 
-__all__ = ["DiffTime", "NominalDiffTime", "secondsToDiffTime", "picosecondsToDiffTime", "diffTimeToPicoseconds", "secondsToNominalDiffTime", "nominalDiffTimeToSeconds", "nominalDay", "UTCTime", "POSIXTime", "posixDayLength", "posixSecondsToUTCTime", "utcTimeToPOSIXSeconds", "getPOSIXTime", "getCurrentTime", "addUTCTime", "diffUTCTime", "getTime_resolution", "UniversalTime", "ModJulianDate"]  #255 (line in Coconut source)
+__all__ = [  #255 (line in Coconut source)
+    "DiffTime",  #256 (line in Coconut source)
+    "NominalDiffTime",  #257 (line in Coconut source)
+    "secondsToDiffTime",  #258 (line in Coconut source)
+    "picosecondsToDiffTime",  #259 (line in Coconut source)
+    "diffTimeToPicoseconds",  #260 (line in Coconut source)
+    "secondsToNominalDiffTime",  #261 (line in Coconut source)
+    "nominalDiffTimeToSeconds",  #262 (line in Coconut source)
+    "nominalDay",  #263 (line in Coconut source)
+    "UTCTime",  #264 (line in Coconut source)
+    "POSIXTime",  #265 (line in Coconut source)
+    "posixDayLength",  #266 (line in Coconut source)
+    "posixSecondsToUTCTime",  #267 (line in Coconut source)
+    "utcTimeToPOSIXSeconds",  #268 (line in Coconut source)
+    "getPOSIXTime",  #269 (line in Coconut source)
+    "getCurrentTime",  #270 (line in Coconut source)
+    "addUTCTime",  #271 (line in Coconut source)
+    "diffUTCTime",  #272 (line in Coconut source)
+    "getTime_resolution",  #273 (line in Coconut source)
+    "UniversalTime",  #274 (line in Coconut source)
+    "ModJulianDate"]  #275 (line in Coconut source)

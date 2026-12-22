@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfff759ba
+# __coconut_hash__ = 0xa81b23c1
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_monad_catch.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -275,7 +275,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_catching_functions)  #76 (
 
 def test_catch_in_transformers() -> None:  #91 (line in Coconut source)
 # exceptions roll back the state to where catch was called, as in Haskell
-    action = ((bind)((seqM)(put(1), C.catch((seqM)(put(2), C.throwM(boom)), lambda e: pure("caught"))), (lambda x: fmap(lambda s: (x, s), get))))  #93 (line in Coconut source)
+    action = (  #93 (line in Coconut source)
+        (bind)((seqM)(put(1), C.catch((seqM)(put(2), C.throwM(boom)), lambda e: pure("caught"))), (lambda x: fmap(lambda s: (x, s), get))))  #94 (line in Coconut source)
     assert unIO(St.runStateT(action, 0)) == (("caught", 1), 1)  #96 (line in Coconut source)
     written = (seqM)(tell("a"), C.catch((seqM)(tell("b"), C.throwM(boom)), lambda e: tell("c")))  #97 (line in Coconut source)
     assert unIO(W.execWriterT(written)) == "ac"  #98 (line in Coconut source)
@@ -292,7 +293,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_catch_in_transformers)  #9
 
 
 def test_brackets_in_transformers() -> None:  #108 (line in Coconut source)
-    use = lambda log, end: C.bracket(fmap((lambda _: "r"), log("acquire")), lambda r: log("release {_coconut_format_0}".format(_coconut_format_0=(r))), lambda r: (seqM)(log("use {_coconut_format_0}".format(_coconut_format_0=(r))), end))  #109 (line in Coconut source)
+    use = lambda log, end: C.bracket(  #109 (line in Coconut source)
+        fmap((lambda _: "r"), log("acquire")),  #110 (line in Coconut source)
+        lambda r: log("release {_coconut_format_0}".format(_coconut_format_0=(r))),  #111 (line in Coconut source)
+        lambda r: (seqM)(log("use {_coconut_format_0}".format(_coconut_format_0=(r))), end))  #112 (line in Coconut source)
     order = ["acquire", "use r", "release r"]  #114 (line in Coconut source)
     assert logged(lambda log: St.runStateT(use(log, (seqM)(put(1), pure("done"))), 0)) == (("done", 1), order)  #115 (line in Coconut source)
     assert logged(lambda log: St.runStateT(use(log, C.throwM(boom)), 0)) == (boom, order)  #116 (line in Coconut source)
@@ -306,7 +310,8 @@ def test_brackets_in_transformers() -> None:  #108 (line in Coconut source)
 # nothing is released if acquiring fails
     assert logged(lambda log: runExceptT(C.bracket(throwE("no"), lambda _: log("release"), lambda _: log("use")))) == (Left("no"), [])  #125 (line in Coconut source)
 # an error in the release wins over one in the use
-    assert logged(lambda log: runExceptT(C.bracket(pure(1), lambda _: throwE("release"), lambda _: throwE("use"))))[0] == Left("release")  #127 (line in Coconut source)
+    assert logged(lambda log: runExceptT(C.bracket(pure(1), lambda _: throwE("release"), lambda _: throwE("use"))))[0] == Left(  #127 (line in Coconut source)
+        "release")  #128 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_brackets_in_transformers)  #108 (line in Coconut source)
@@ -314,7 +319,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_brackets_in_transformers) 
 
 def test_general_bracket() -> None:  #132 (line in Coconut source)
 # the release gets how the use ended, and its state carries on from the use's
-    stateful = lambda end: C.generalBracket(put(1), (lambda _, exited: (seqM)(modify((_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))), pure(exited))), lambda _: (seqM)(modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), end))  #134 (line in Coconut source)
+    stateful = lambda end: C.generalBracket(  #134 (line in Coconut source)
+        put(1), (lambda _, exited: (seqM)(modify((_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))), pure(exited))), lambda _: (seqM)(modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), end))  #135 (line in Coconut source)
     assert unIO(St.runStateT(stateful(pure("x")), 0)) == (("x", ExitCaseSuccess("x")), 20)  #137 (line in Coconut source)
     seen: T.List[T.Any] = []  #138 (line in Coconut source)
     note = lambda _, exited: liftIO(IO(lambda: seen.append(exited)))  #139 (line in Coconut source)
@@ -402,7 +408,8 @@ def test_callCC_in_transformers() -> None:  #204 (line in Coconut source)
     early = callCC(lambda k: (seqM)((seqM)((seqM)(put(5), k("out")), put(9)), pure("end")))  #206 (line in Coconut source)
     assert evalCont(St.runStateT(early, 0)) == ("out", 5)  #207 (line in Coconut source)
     assert evalCont(runExceptT(callCC(lambda k: (bind)(lift(pure(1)), k)))) == Right(1)  #208 (line in Coconut source)
-    assert evalCont(W.runWriterT((bind)((seqM)(tell("a"), callCC(lambda k: k(1))), (lambda x: (seqM)(tell("b"), pure(x)))))) == (1, "ab")  #209 (line in Coconut source)
+    assert evalCont(W.runWriterT((bind)((seqM)(tell("a"), callCC(lambda k: k(1))), (lambda x: (seqM)(tell("b"), pure(x)))))) == (  #209 (line in Coconut source)
+        1, "ab")  #210 (line in Coconut source)
     assert evalCont((bind)(callCC(lambda k: (seqM)(k(1), pure(2))), (lambda x: pure(x + 1)))) == 2  #212 (line in Coconut source)
 # transformers' liftCallCC goes back to the state callCC was called in
     reset = St.liftCallCC(callCC, lambda k: (seqM)(put(5), k("out")))  #214 (line in Coconut source)
@@ -451,7 +458,8 @@ def test_callCC_in_transformers() -> None:  #204 (line in Coconut source)
     count_to = lambda n: (bind)(label(0), (_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: n, )))))  #220 (line in Coconut source)
     assert evalCont(count_to(5000)) == 5000  #221 (line in Coconut source)
     ref = unIO(newIORef(0))  #222 (line in Coconut source)
-    loop = (bind)(label_, (lambda again: (bind)(lift((seqM)(modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), readIORef(ref))), (lambda n: again if n < 5 else pure(n)))))  #223 (line in Coconut source)
+    loop = (bind)(label_,  #223 (line in Coconut source)
+        (lambda again: (bind)(lift((seqM)(modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), readIORef(ref))), (lambda n: again if n < 5 else pure(n)))))  #224 (line in Coconut source)
     assert unIO(evalContT(loop)) == 5  #226 (line in Coconut source)
 # local in a ContT doesn't leak into the continuation
     scoped = (bind)(local((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), ask), (lambda a: fmap(lambda b: (a, b), ask)))  #228 (line in Coconut source)
@@ -462,7 +470,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_callCC_in_transformers)  #
 
 
 def test_errors() -> None:  #232 (line in Coconut source)
-    assert (runExcept(onError(throwE("a"), throwE("b"))) == Left("b") and runExcept(onError(throwE("a"), pure(1))) == Left("a"))  #233 (line in Coconut source)
+    assert (  #233 (line in Coconut source)
+        runExcept(onError(throwE("a"), throwE("b"))) == Left("b")  #234 (line in Coconut source)
+        and runExcept(onError(throwE("a"), pure(1))) == Left("a"))  #235 (line in Coconut source)
     assert runExcept(onE(throwE("a"), pure(1))) == Left("a") and runExcept(onE(pure(1), throwE("b"))) == Right(1)  #237 (line in Coconut source)
     assert runExcept(modifyError(len, throwE("abc"))) == Left(3)  #238 (line in Coconut source)
     assert runExcept(mapExcept(lambda e: Right(e.x), throwE("abc"))) == Right("abc")  #239 (line in Coconut source)
@@ -508,7 +518,9 @@ def test_unwrapped_transformers() -> None:  #242 (line in Coconut source)
     assert St.strictToLazyStateT(St.get) is St.get  #246 (line in Coconut source)
     assert R.runReader(R.mapReader((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), R.ask), 1) == 2  #247 (line in Coconut source)
     assert W.runWriter(W.listens(len, W.tell("abc"))) == (((), 3), "abc")  #248 (line in Coconut source)
-    assert (W.runWriter(W.pass_(W.writer(((1, ((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper"))), "a")))) == (1, "A") and W.runWriter(W.writerT(pure((1, "a")))) == (1, "a"))  #249 (line in Coconut source)
+    assert (  #249 (line in Coconut source)
+        W.runWriter(W.pass_(W.writer(((1, ((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper"))), "a")))) == (1, "A")  #250 (line in Coconut source)
+        and W.runWriter(W.writerT(pure((1, "a")))) == (1, "a"))  #251 (line in Coconut source)
     rws = RWS.withRWS((lambda r, s: (len(r), s + 1)), RWS.rws(lambda r, s: (r, s, "w")))  #253 (line in Coconut source)
     assert RWS.runRWS(rws, "abc", 1) == (3, 2, "w")  #254 (line in Coconut source)
     assert RWS.evalRWS(RWS.listens(len, RWS.tell("ab")), 0, 0) == (((), 2), "ab")  #255 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x19a2baa4
+# __coconut_hash__ = 0xaf9b6919
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Test/Hspec/Expectations.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ as in (() => int("x")) `shouldThrow` ValueError.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -318,8 +318,16 @@ def shouldMatchList(xs: T.Any, ys: T.Any) -> Expectation:  #98 (line in Coconut 
     expected = list(toList(ys))  #104 (line in Coconut source)
     extra = deleteFirstsBy((_coconut.operator.eq), actual, expected)  #105 (line in Coconut source)
     missing = deleteFirstsBy((_coconut.operator.eq), expected, actual)  #106 (line in Coconut source)
-    lines = [("expected elements: ", expected), ("actual elements:   ", actual)] + [(name, items) for name, items in [("missing elements:  ", missing), ("extra elements:    ", extra)] if items]  #107 (line in Coconut source)
-    return _coconut_tail_call_of(_expect_true)(lambda: "\n".join(["Actual list is not a permutation of expected list!",] + ["  {_coconut_format_0}{_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(_shown(items))) for name, items in lines]), not extra and not missing)  #113 (line in Coconut source)
+    lines = [  #107 (line in Coconut source)
+        ("expected elements: ", expected),  #108 (line in Coconut source)
+        ("actual elements:   ", actual)  #109 (line in Coconut source)
+        ] + [  #110 (line in Coconut source)
+        (name, items) for name, items in [("missing elements:  ", missing), ("extra elements:    ", extra)] if items]  #111 (line in Coconut source)
+    return _coconut_tail_call_of(_expect_true)(  #113 (line in Coconut source)
+        lambda: "\n".join(  #114 (line in Coconut source)
+            ["Actual list is not a permutation of expected list!",]  #115 (line in Coconut source)
+            + ["  {_coconut_format_0}{_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(_shown(items))) for name, items in lines]),  #116 (line in Coconut source)
+        not extra and not missing)  #118 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldMatchList)  #98 (line in Coconut source)
@@ -391,7 +399,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldNotReturn)  #151 (line in
 @_coconut_tco  #159 (line in Coconut source)
 def _at(location: Maybe[SrcLoc], expectation: Expectation) -> Expectation:  #159 (line in Coconut source)
     """expectation, failing at location (since an IO action runs away from where it was written)."""  #160 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(try_(expectation, HUnitFailure), (lambda result: IO(lambda: _raise(HUnitFailure(result.x.reason, location))) if (isinstance)(result, Left) else pure(())))  #161 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(try_(expectation, HUnitFailure),  #161 (line in Coconut source)
+        (lambda result: IO(lambda: _raise(HUnitFailure(result.x.reason, location))) if (isinstance)(result, Left) else pure(())))  #162 (line in Coconut source)
 
 
 # Exceptions:
@@ -556,10 +565,34 @@ def shouldThrow(action: _coconut.typing.Union[IO[T.Any], (_coconut.typing.Callab
     location = _call_site()  #213 (line in Coconut source)
     selector = _selector(p)  #214 (line in Coconut source)
     name = selector.exceptionType.__name__  #215 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(try_(action if (isinstance)(action, IO) else IO(action), selector.exceptionType), (lambda result: (_failure("did not get expected exception: " + name, location) if not (isinstance)(result, Left) else pure(()) if selector.matches(result.x) else _failure("predicate failed on expected exception: {_coconut_format_0}\n{_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(result.x)), location))))  #216 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(try_(action if (isinstance)(action, IO) else IO(action), selector.exceptionType),  #216 (line in Coconut source)
+        (lambda result: (  #217 (line in Coconut source)
+            _failure("did not get expected exception: " + name, location) if not (isinstance)(result, Left)  #218 (line in Coconut source)
+            else pure(()) if selector.matches(result.x)  #219 (line in Coconut source)
+            else _failure("predicate failed on expected exception: {_coconut_format_0}\n{_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(result.x)), location))))  #220 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldThrow)  #206 (line in Coconut source)
 
 
-__all__ = ["Expectation", "expectationFailure", "shouldBe", "shouldSatisfy", "shouldStartWith", "shouldEndWith", "shouldContain", "shouldMatchList", "shouldReturn", "shouldNotBe", "shouldNotSatisfy", "shouldNotContain", "shouldNotReturn", "shouldThrow", "Selector", "anyException", "anyErrorCall", "anyIOException", "anyArithException", "errorCall"]  #225 (line in Coconut source)
+__all__ = [  #225 (line in Coconut source)
+    "Expectation",  #226 (line in Coconut source)
+    "expectationFailure",  #227 (line in Coconut source)
+    "shouldBe",  #228 (line in Coconut source)
+    "shouldSatisfy",  #229 (line in Coconut source)
+    "shouldStartWith",  #230 (line in Coconut source)
+    "shouldEndWith",  #231 (line in Coconut source)
+    "shouldContain",  #232 (line in Coconut source)
+    "shouldMatchList",  #233 (line in Coconut source)
+    "shouldReturn",  #234 (line in Coconut source)
+    "shouldNotBe",  #235 (line in Coconut source)
+    "shouldNotSatisfy",  #236 (line in Coconut source)
+    "shouldNotContain",  #237 (line in Coconut source)
+    "shouldNotReturn",  #238 (line in Coconut source)
+    "shouldThrow",  #239 (line in Coconut source)
+    "Selector",  #240 (line in Coconut source)
+    "anyException",  #241 (line in Coconut source)
+    "anyErrorCall",  #242 (line in Coconut source)
+    "anyIOException",  #243 (line in Coconut source)
+    "anyArithException",  #244 (line in Coconut source)
+    "errorCall"]  #245 (line in Coconut source)

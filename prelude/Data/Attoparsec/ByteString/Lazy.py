@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd6c83f9a
+# __coconut_hash__ = 0x60c9d031
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Attoparsec/ByteString/Lazy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ in it is an iterable of pieces too. (A bytes counts as input that's in one piece
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -190,4 +190,59 @@ def parseTest(p: Parser[T.Any], s: _coconut.typing.Union[bytes, _coconut.typing.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseTest)  #88 (line in Coconut source)
 
 
-__all__ = ["parse", "parseOnly", "parseTest", "IResult", "Fail", "Partial", "Done", "compareResults", "eitherResult", "match_", "maybeResult", "parseWith", "string", "take", "Parser", "atEnd", "endOfInput", "feed", "try_", "choice", "option", "many_", "many1", "many1_", "count", "manyTill", "manyTill_", "sepBy", "sepBy_", "sepBy1", "sepBy1_", "skipMany", "skipMany1", "eitherP", "Result", "satisfy", "satisfyWith", "skip", "word8", "notWord8", "anyWord8", "peekWord8", "peekWord8_", "inClass", "notInClass", "takeWhile", "takeWhile1", "takeWhileIncluding", "takeTill", "skipWhile", "scan", "runScanner", "takeByteString", "takeLazyByteString", "getChunk", "_coconut_op_U3c_U3f_U3e"]  #95 (line in Coconut source)
+__all__ = [  #95 (line in Coconut source)
+    "parse",  #96 (line in Coconut source)
+    "parseOnly",  #97 (line in Coconut source)
+    "parseTest",  #98 (line in Coconut source)
+    "IResult",  #99 (line in Coconut source)
+    "Fail",  #100 (line in Coconut source)
+    "Partial",  #101 (line in Coconut source)
+    "Done",  #102 (line in Coconut source)
+    "compareResults",  #103 (line in Coconut source)
+    "eitherResult",  #104 (line in Coconut source)
+    "match_",  #105 (line in Coconut source)
+    "maybeResult",  #106 (line in Coconut source)
+    "parseWith",  #107 (line in Coconut source)
+    "string",  #108 (line in Coconut source)
+    "take",  #109 (line in Coconut source)
+    "Parser",  #110 (line in Coconut source)
+    "atEnd",  #111 (line in Coconut source)
+    "endOfInput",  #112 (line in Coconut source)
+    "feed",  #113 (line in Coconut source)
+    "try_",  #114 (line in Coconut source)
+    "choice",  #115 (line in Coconut source)
+    "option",  #116 (line in Coconut source)
+    "many_",  #117 (line in Coconut source)
+    "many1",  #118 (line in Coconut source)
+    "many1_",  #119 (line in Coconut source)
+    "count",  #120 (line in Coconut source)
+    "manyTill",  #121 (line in Coconut source)
+    "manyTill_",  #122 (line in Coconut source)
+    "sepBy",  #123 (line in Coconut source)
+    "sepBy_",  #124 (line in Coconut source)
+    "sepBy1",  #125 (line in Coconut source)
+    "sepBy1_",  #126 (line in Coconut source)
+    "skipMany",  #127 (line in Coconut source)
+    "skipMany1",  #128 (line in Coconut source)
+    "eitherP",  #129 (line in Coconut source)
+    "Result",  #130 (line in Coconut source)
+    "satisfy",  #131 (line in Coconut source)
+    "satisfyWith",  #132 (line in Coconut source)
+    "skip",  #133 (line in Coconut source)
+    "word8",  #134 (line in Coconut source)
+    "notWord8",  #135 (line in Coconut source)
+    "anyWord8",  #136 (line in Coconut source)
+    "peekWord8",  #137 (line in Coconut source)
+    "peekWord8_",  #138 (line in Coconut source)
+    "inClass",  #139 (line in Coconut source)
+    "notInClass",  #140 (line in Coconut source)
+    "takeWhile",  #141 (line in Coconut source)
+    "takeWhile1",  #142 (line in Coconut source)
+    "takeWhileIncluding",  #143 (line in Coconut source)
+    "takeTill",  #144 (line in Coconut source)
+    "skipWhile",  #145 (line in Coconut source)
+    "scan",  #146 (line in Coconut source)
+    "runScanner",  #147 (line in Coconut source)
+    "takeByteString",  #148 (line in Coconut source)
+    "takeLazyByteString",  #149 (line in Coconut source)
+    "getChunk", "_coconut_op_U3c_U3f_U3e"]  #150 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6efb7bf
+# __coconut_hash__ = 0xd8a3f6d5
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadPrec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ combinators:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -468,4 +468,22 @@ def readS_to_Prec(func: _coconut.typing.Callable[[Prec], ReadS[T.Any]]) -> ReadP
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readS_to_Prec)  #176 (line in Coconut source)
 
 
-__all__ = ["ReadPrec", "Prec", "minPrec", "asReadPrec", "lift", "prec", "step", "reset", "get", "look", "pfail", "choice2", "leftChoice", "choice", "readPrec_to_P", "readP_to_Prec", "readPrec_to_S", "readS_to_Prec", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U3c_U2b_U2b"]  #184 (line in Coconut source)
+__all__ = [  #184 (line in Coconut source)
+    "ReadPrec",  #185 (line in Coconut source)
+    "Prec",  #186 (line in Coconut source)
+    "minPrec",  #187 (line in Coconut source)
+    "asReadPrec",  #188 (line in Coconut source)
+    "lift",  #189 (line in Coconut source)
+    "prec",  #190 (line in Coconut source)
+    "step",  #191 (line in Coconut source)
+    "reset",  #192 (line in Coconut source)
+    "get",  #193 (line in Coconut source)
+    "look",  #194 (line in Coconut source)
+    "pfail",  #195 (line in Coconut source)
+    "choice2",  #196 (line in Coconut source)
+    "leftChoice",  #197 (line in Coconut source)
+    "choice",  #198 (line in Coconut source)
+    "readPrec_to_P",  #199 (line in Coconut source)
+    "readP_to_Prec",  #200 (line in Coconut source)
+    "readPrec_to_S",  #201 (line in Coconut source)
+    "readS_to_Prec", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U3c_U2b_U2b"]  #202 (line in Coconut source)

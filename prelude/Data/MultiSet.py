@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2ec3f1ea
+# __coconut_hash__ = 0x602faa2f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/MultiSet.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ occurrences.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -612,7 +612,9 @@ def mapEither(func: _coconut.typing.Callable[[_coconut_typevar_A_18], Either[_co
     _coconut_where_results_0 = [(func(x), n) for x, n in ms.occurs.items()]  #305 (line in Coconut source)
 
 
-    return (fromOccurList(((y.x, n) for y, n in _coconut_where_results_0 if (isinstance)(y, Left))), fromOccurList(((y.x, n) for y, n in _coconut_where_results_0 if (isinstance)(y, Right))))  #301 (line in Coconut source)
+    return (  #301 (line in Coconut source)
+        fromOccurList(((y.x, n) for y, n in _coconut_where_results_0 if (isinstance)(y, Left))),  #302 (line in Coconut source)
+        fromOccurList(((y.x, n) for y, n in _coconut_where_results_0 if (isinstance)(y, Right))))  #303 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapEither)  #297 (line in Coconut source)
 
@@ -1013,4 +1015,68 @@ def valid(ms: MultiSet[T.Any]) -> bool:  #523 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(valid)  #523 (line in Coconut source)
 
 
-__all__ = ["Occur", "fromMap", "MultiSet", "empty", "null", "size", "distinctSize", "member", "notMember", "occur", "isSubsetOf", "isProperSubsetOf", "singleton", "insert", "insertMany", "delete", "deleteMany", "deleteAll", "union", "unions", "maxUnion", "difference", "intersection", "filter", "partition", "split", "splitOccur", "map", "mapMonotonic", "mapMaybe", "mapEither", "concatMap", "unionsMap", "bind", "join", "fold", "foldOccur", "findMin", "findMax", "deleteMin", "deleteMax", "deleteMinAll", "deleteMaxAll", "deleteFindMin", "deleteFindMax", "minView", "maxView", "toList", "toAscList", "elems", "distinctElems", "fromList", "fromAscList", "fromDistinctAscList", "toOccurList", "toAscOccurList", "fromOccurList", "fromAscOccurList", "fromDistinctAscOccurList", "toMap", "fromOccurMap", "toSet", "fromSet", "valid"]  #532 (line in Coconut source)
+__all__ = [  #532 (line in Coconut source)
+    "Occur",  #533 (line in Coconut source)
+    "fromMap",  #534 (line in Coconut source)
+    "MultiSet",  #535 (line in Coconut source)
+    "empty",  #536 (line in Coconut source)
+    "null",  #537 (line in Coconut source)
+    "size",  #538 (line in Coconut source)
+    "distinctSize",  #539 (line in Coconut source)
+    "member",  #540 (line in Coconut source)
+    "notMember",  #541 (line in Coconut source)
+    "occur",  #542 (line in Coconut source)
+    "isSubsetOf",  #543 (line in Coconut source)
+    "isProperSubsetOf",  #544 (line in Coconut source)
+    "singleton",  #545 (line in Coconut source)
+    "insert",  #546 (line in Coconut source)
+    "insertMany",  #547 (line in Coconut source)
+    "delete",  #548 (line in Coconut source)
+    "deleteMany",  #549 (line in Coconut source)
+    "deleteAll",  #550 (line in Coconut source)
+    "union",  #551 (line in Coconut source)
+    "unions",  #552 (line in Coconut source)
+    "maxUnion",  #553 (line in Coconut source)
+    "difference",  #554 (line in Coconut source)
+    "intersection",  #555 (line in Coconut source)
+    "filter",  #556 (line in Coconut source)
+    "partition",  #557 (line in Coconut source)
+    "split",  #558 (line in Coconut source)
+    "splitOccur",  #559 (line in Coconut source)
+    "map",  #560 (line in Coconut source)
+    "mapMonotonic",  #561 (line in Coconut source)
+    "mapMaybe",  #562 (line in Coconut source)
+    "mapEither",  #563 (line in Coconut source)
+    "concatMap",  #564 (line in Coconut source)
+    "unionsMap",  #565 (line in Coconut source)
+    "bind",  #566 (line in Coconut source)
+    "join",  #567 (line in Coconut source)
+    "fold",  #568 (line in Coconut source)
+    "foldOccur",  #569 (line in Coconut source)
+    "findMin",  #570 (line in Coconut source)
+    "findMax",  #571 (line in Coconut source)
+    "deleteMin",  #572 (line in Coconut source)
+    "deleteMax",  #573 (line in Coconut source)
+    "deleteMinAll",  #574 (line in Coconut source)
+    "deleteMaxAll",  #575 (line in Coconut source)
+    "deleteFindMin",  #576 (line in Coconut source)
+    "deleteFindMax",  #577 (line in Coconut source)
+    "minView",  #578 (line in Coconut source)
+    "maxView",  #579 (line in Coconut source)
+    "toList",  #580 (line in Coconut source)
+    "toAscList",  #581 (line in Coconut source)
+    "elems",  #582 (line in Coconut source)
+    "distinctElems",  #583 (line in Coconut source)
+    "fromList",  #584 (line in Coconut source)
+    "fromAscList",  #585 (line in Coconut source)
+    "fromDistinctAscList",  #586 (line in Coconut source)
+    "toOccurList",  #587 (line in Coconut source)
+    "toAscOccurList",  #588 (line in Coconut source)
+    "fromOccurList",  #589 (line in Coconut source)
+    "fromAscOccurList",  #590 (line in Coconut source)
+    "fromDistinctAscOccurList",  #591 (line in Coconut source)
+    "toMap",  #592 (line in Coconut source)
+    "fromOccurMap",  #593 (line in Coconut source)
+    "toSet",  #594 (line in Coconut source)
+    "fromSet",  #595 (line in Coconut source)
+    "valid"]  #596 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7b3b87e3
+# __coconut_hash__ = 0x86b238ac
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Logger/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ A LoggingT can be anywhere in a stack of transformers. LogStr is str.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -795,7 +795,8 @@ class LoggingT(_coconut_data_fields_LoggingT[_coconut_typevar_M_0, _coconut_type
 
 
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], LoggingT[_coconut_typevar_M_0, _coconut_typevar_B_2]]) -> LoggingT[_coconut_typevar_M_0, _coconut_typevar_B_2]:  #188 (line in Coconut source)
-        return LoggingT(self.reader.__bind__(lambda x: asLoggingT(func(x)).reader))  #188 (line in Coconut source)
+        return LoggingT(  #188 (line in Coconut source)
+            self.reader.__bind__(lambda x: asLoggingT(func(x)).reader))  #189 (line in Coconut source)
 
 
     @staticmethod  #192 (line in Coconut source)
@@ -919,7 +920,8 @@ def filterLogger(pred: _coconut.typing.Callable[[LogSource, LogLevel], bool], m:
     filterLogger :: (LogSource -> LogLevel -> Bool) -> LoggingT m a -> LoggingT m a
     -- only logs the messages whose source and level satisfy pred
     """  #265 (line in Coconut source)
-    return _coconut_tail_call_of(loggingT)(lambda logger: runLoggingT(m, lambda loc, source, level, msg: when(pred(source, level), logger(loc, source, level, msg))))  #266 (line in Coconut source)
+    return _coconut_tail_call_of(loggingT)(lambda logger: runLoggingT(  #266 (line in Coconut source)
+        m, lambda loc, source, level, msg: when(pred(source, level), logger(loc, source, level, msg))))  #267 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterLogger)  #261 (line in Coconut source)
@@ -953,7 +955,10 @@ def runFileLoggingT(path: str, m: T.Any) -> T.Any:  #285 (line in Coconut source
     runFileLoggingT :: MonadBaseControl IO m => FilePath -> LoggingT m a -> m a
     -- appends to a file
     """  #289 (line in Coconut source)
-    return _coconut_tail_call_of(withRunInIO)(lambda run: bracket(openFile(path, AppendMode()), hClose, lambda h: (seqM)(hSetBuffering(h, LineBuffering()), run(runLoggingT(m, _coconut_partial(defaultOutput, h))))))  #290 (line in Coconut source)
+    return _coconut_tail_call_of(withRunInIO)(lambda run: bracket(  #290 (line in Coconut source)
+        openFile(path, AppendMode()),  #291 (line in Coconut source)
+        hClose,  #292 (line in Coconut source)
+        lambda h: (seqM)(hSetBuffering(h, LineBuffering()), run(runLoggingT(m, _coconut_partial(defaultOutput, h))))))  #293 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runFileLoggingT)  #285 (line in Coconut source)
@@ -990,7 +995,8 @@ def withChannelLogger(size: int, m: T.Any) -> LoggingT:  #313 (line in Coconut s
     -- keeps the last size messages, and only logs them if m throws an
     --  exception
     """  #318 (line in Coconut source)
-    return _coconut_tail_call_of(loggingT)(lambda logger: (bind)(liftIO(newTBChanIO(size)), (lambda chan: (onException)(runLoggingT(m, lambda *line: _keep_last(chan, logger(*line))), liftIO(_dump(chan))))))  #319 (line in Coconut source)
+    return _coconut_tail_call_of(loggingT)(lambda logger: (bind)(liftIO(newTBChanIO(size)),  #319 (line in Coconut source)
+        (lambda chan: (onException)(runLoggingT(m, lambda *line: _keep_last(chan, logger(*line))), liftIO(_dump(chan))))))  #320 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withChannelLogger)  #313 (line in Coconut source)
@@ -998,7 +1004,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withChannelLogger)  #313 (line 
 
 @_coconut_tco  #324 (line in Coconut source)
 def _keep_last(chan: TBChan[T.Any], action: IO[T.Any]) -> IO[Unit]:  #324 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)((seqM)(((bind)(isFullTBChan(chan), (lambda is_full: when(is_full, tryReadTBChan(chan))))), writeTBChan(chan, action)))  #325 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(  #325 (line in Coconut source)
+        (seqM)(((bind)(isFullTBChan(chan), (lambda is_full: when(is_full, tryReadTBChan(chan))))), writeTBChan(chan, action)))  #326 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_keep_last)  #324 (line in Coconut source)
@@ -1068,7 +1075,8 @@ class NoLoggingT(_coconut_data_fields_NoLoggingT[_coconut_typevar_M_1, _coconut_
 
 
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_1], NoLoggingT[_coconut_typevar_M_1, _coconut_typevar_B_6]]) -> NoLoggingT[_coconut_typevar_M_1, _coconut_typevar_B_6]:  #348 (line in Coconut source)
-        return NoLoggingT(self.logging.__bind__(lambda x: asNoLoggingT(func(x)).logging))  #348 (line in Coconut source)
+        return NoLoggingT(  #348 (line in Coconut source)
+            self.logging.__bind__(lambda x: asNoLoggingT(func(x)).logging))  #349 (line in Coconut source)
 
 
     @staticmethod  #352 (line in Coconut source)
@@ -1082,7 +1090,8 @@ class NoLoggingT(_coconut_data_fields_NoLoggingT[_coconut_typevar_M_1, _coconut_
 
 
     def __alt__(self, other: NoLoggingT[_coconut_typevar_M_1, _coconut_typevar_B_7]) -> NoLoggingT[_coconut_typevar_M_1, _coconut.typing.Union[_coconut_typevar_A_1, _coconut_typevar_B_7]]:  #358 (line in Coconut source)
-        return NoLoggingT(self.logging.__alt__(other.logging))  #358 (line in Coconut source)
+        return NoLoggingT(  #358 (line in Coconut source)
+            self.logging.__alt__(other.logging))  #359 (line in Coconut source)
 
 
     @staticmethod  #362 (line in Coconut source)
@@ -1248,7 +1257,8 @@ class WriterLoggingT(_coconut_data_fields_WriterLoggingT[_coconut_typevar_M_2, _
 
 
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], WriterLoggingT[_coconut_typevar_M_2, _coconut_typevar_B_10]]) -> WriterLoggingT[_coconut_typevar_M_2, _coconut_typevar_B_10]:  #437 (line in Coconut source)
-        return WriterLoggingT(self.writer.__bind__(lambda x: asWriterLoggingT(func(x)).writer))  #437 (line in Coconut source)
+        return WriterLoggingT(  #437 (line in Coconut source)
+            self.writer.__bind__(lambda x: asWriterLoggingT(func(x)).writer))  #438 (line in Coconut source)
 
 
     @staticmethod  #441 (line in Coconut source)
@@ -1696,4 +1706,77 @@ def logErrorCS(stack: CallStack, msg: str) -> T.Any:  #700 (line in Coconut sour
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(logErrorCS)  #700 (line in Coconut source)
 
 
-__all__ = ["LevelDebug", "LevelInfo", "LevelWarn", "LevelError", "LevelOther", "LogSource", "LogStr", "LogLine", "LogFunc", "logInfo", "LogLevel", "Loc", "defaultLoc", "toLogStr", "fromLogStr", "defaultLogStr", "defaultOutput", "MonadLogger", "MonadLoggerIO", "monadLoggerLog", "askLoggerIO", "LoggingT", "asLoggingT", "loggingT", "runLoggingT", "mapLoggingT", "filterLogger", "runStderrLoggingT", "runStdoutLoggingT", "runFileLoggingT", "runChanLoggingT", "unChanLoggingT", "withChannelLogger", "NoLoggingT", "asNoLoggingT", "noLoggingT", "runNoLoggingT", "mapNoLoggingT", "WriterLoggingT", "asWriterLoggingT", "unWriterLoggingT", "runWriterLoggingT", "execWriterLoggingT", "logDebug", "logWarn", "logError", "logOther", "logDebugSH", "logInfoSH", "logWarnSH", "logErrorSH", "logOtherSH", "logDebugS", "logInfoS", "logWarnS", "logErrorS", "logOtherS", "logWithoutLoc", "logOtherNS", "logOtherN", "logDebugN", "logInfoN", "logWarnN", "logErrorN", "logDebugNS", "logInfoNS", "logWarnNS", "logErrorNS", "logOtherCS", "logDebugCS", "logInfoCS", "logWarnCS", "logErrorCS"]  #707 (line in Coconut source)
+__all__ = [  #707 (line in Coconut source)
+    "LevelDebug",  #708 (line in Coconut source)
+    "LevelInfo",  #709 (line in Coconut source)
+    "LevelWarn",  #710 (line in Coconut source)
+    "LevelError",  #711 (line in Coconut source)
+    "LevelOther",  #712 (line in Coconut source)
+    "LogSource",  #713 (line in Coconut source)
+    "LogStr",  #714 (line in Coconut source)
+    "LogLine",  #715 (line in Coconut source)
+    "LogFunc",  #716 (line in Coconut source)
+    "logInfo",  #717 (line in Coconut source)
+    "LogLevel",  #718 (line in Coconut source)
+    "Loc",  #719 (line in Coconut source)
+    "defaultLoc",  #720 (line in Coconut source)
+    "toLogStr",  #721 (line in Coconut source)
+    "fromLogStr",  #722 (line in Coconut source)
+    "defaultLogStr",  #723 (line in Coconut source)
+    "defaultOutput",  #724 (line in Coconut source)
+    "MonadLogger",  #725 (line in Coconut source)
+    "MonadLoggerIO",  #726 (line in Coconut source)
+    "monadLoggerLog",  #727 (line in Coconut source)
+    "askLoggerIO",  #728 (line in Coconut source)
+    "LoggingT",  #729 (line in Coconut source)
+    "asLoggingT",  #730 (line in Coconut source)
+    "loggingT",  #731 (line in Coconut source)
+    "runLoggingT",  #732 (line in Coconut source)
+    "mapLoggingT",  #733 (line in Coconut source)
+    "filterLogger",  #734 (line in Coconut source)
+    "runStderrLoggingT",  #735 (line in Coconut source)
+    "runStdoutLoggingT",  #736 (line in Coconut source)
+    "runFileLoggingT",  #737 (line in Coconut source)
+    "runChanLoggingT",  #738 (line in Coconut source)
+    "unChanLoggingT",  #739 (line in Coconut source)
+    "withChannelLogger",  #740 (line in Coconut source)
+    "NoLoggingT",  #741 (line in Coconut source)
+    "asNoLoggingT",  #742 (line in Coconut source)
+    "noLoggingT",  #743 (line in Coconut source)
+    "runNoLoggingT",  #744 (line in Coconut source)
+    "mapNoLoggingT",  #745 (line in Coconut source)
+    "WriterLoggingT",  #746 (line in Coconut source)
+    "asWriterLoggingT",  #747 (line in Coconut source)
+    "unWriterLoggingT",  #748 (line in Coconut source)
+    "runWriterLoggingT",  #749 (line in Coconut source)
+    "execWriterLoggingT",  #750 (line in Coconut source)
+    "logDebug",  #751 (line in Coconut source)
+    "logWarn",  #752 (line in Coconut source)
+    "logError",  #753 (line in Coconut source)
+    "logOther",  #754 (line in Coconut source)
+    "logDebugSH",  #755 (line in Coconut source)
+    "logInfoSH",  #756 (line in Coconut source)
+    "logWarnSH",  #757 (line in Coconut source)
+    "logErrorSH",  #758 (line in Coconut source)
+    "logOtherSH",  #759 (line in Coconut source)
+    "logDebugS",  #760 (line in Coconut source)
+    "logInfoS",  #761 (line in Coconut source)
+    "logWarnS",  #762 (line in Coconut source)
+    "logErrorS",  #763 (line in Coconut source)
+    "logOtherS",  #764 (line in Coconut source)
+    "logWithoutLoc",  #765 (line in Coconut source)
+    "logOtherNS",  #766 (line in Coconut source)
+    "logOtherN",  #767 (line in Coconut source)
+    "logDebugN",  #768 (line in Coconut source)
+    "logInfoN",  #769 (line in Coconut source)
+    "logWarnN",  #770 (line in Coconut source)
+    "logErrorN",  #771 (line in Coconut source)
+    "logDebugNS",  #772 (line in Coconut source)
+    "logInfoNS",  #773 (line in Coconut source)
+    "logWarnNS",  #774 (line in Coconut source)
+    "logErrorNS",  #775 (line in Coconut source)
+    "logOtherCS",  #776 (line in Coconut source)
+    "logDebugCS",  #777 (line in Coconut source)
+    "logInfoCS",  #778 (line in Coconut source)
+    "logWarnCS",  #779 (line in Coconut source)
+    "logErrorCS"]  #780 (line in Coconut source)

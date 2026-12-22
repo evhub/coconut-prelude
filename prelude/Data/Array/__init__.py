@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x351e1aed
+# __coconut_hash__ = 0x5a0e273c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Array/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ Elements that array or listArray leave unset raise ErrorCall when read.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -337,7 +337,10 @@ def elems(arr: Array[E]) -> T.List[E]:  #141 (line in Coconut source)
     """
     elems :: Array i e -> [e]
     """  #144 (line in Coconut source)
-    return ((list)((map)(_defined, arr.arrElems)))  #145 (line in Coconut source)
+    return (  #145 (line in Coconut source)
+        (list)(  #148 (line in Coconut source)
+        (map)(_defined,  #147 (line in Coconut source)
+        arr.arrElems)))  #146 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(elems)  #141 (line in Coconut source)
@@ -405,4 +408,22 @@ def amap(func: _coconut.typing.Callable[[E], _coconut_typevar_B_1], arr: Array[E
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(amap)  #185 (line in Coconut source)
 
 
-__all__ = ["Array", "array", "listArray", "accumArray", "index", "bounds", "numElements", "indices", "elems", "assocs", "update", "accum", "ixmap", "amap", "range_", "inRange", "rangeSize", "indexMaybe"]  #192 (line in Coconut source)
+__all__ = [  #192 (line in Coconut source)
+    "Array",  #193 (line in Coconut source)
+    "array",  #194 (line in Coconut source)
+    "listArray",  #195 (line in Coconut source)
+    "accumArray",  #196 (line in Coconut source)
+    "index",  #197 (line in Coconut source)
+    "bounds",  #198 (line in Coconut source)
+    "numElements",  #199 (line in Coconut source)
+    "indices",  #200 (line in Coconut source)
+    "elems",  #201 (line in Coconut source)
+    "assocs",  #202 (line in Coconut source)
+    "update",  #203 (line in Coconut source)
+    "accum",  #204 (line in Coconut source)
+    "ixmap",  #205 (line in Coconut source)
+    "amap",  #206 (line in Coconut source)
+    "range_",  #207 (line in Coconut source)
+    "inRange",  #208 (line in Coconut source)
+    "rangeSize",  #209 (line in Coconut source)
+    "indexMaybe"]  #210 (line in Coconut source)

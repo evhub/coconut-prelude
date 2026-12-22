@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd1d721cd
+# __coconut_hash__ = 0xef3bb181
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Test/Tasty/HUnit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ away.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -435,7 +435,8 @@ class TestCaseSteps(_coconut.typing.NamedTuple("TestCaseSteps", [("assertion", '
                 exc = _coconut_match_set_name_exc  #157 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #157 (line in Coconut source)
                 indentation = "  " if lines else ""  #158 (line in Coconut source)
-                return pure(testFailed("\n".join(lines + [indentation + line for line in _problem(exc).splitlines()])))  #159 (line in Coconut source)
+                return pure(testFailed("\n".join(  #159 (line in Coconut source)
+                    lines + [indentation + line for line in _problem(exc).splitlines()])))  #160 (line in Coconut source)
 
 
         if _coconut_case_match_check_0 is False:  #154 (line in Coconut source)
@@ -455,7 +456,9 @@ def _describe_steps(steps: _Steps, end: float) -> T.List[str]:  #164 (line in Co
     _coconut_where_width_0 = min(62, max((len(msg) for _, msg in steps), default=0))  #170 (line in Coconut source)
 
 
-    return ["{_coconut_format_0:<{_coconut_format_1}} ({_coconut_format_2:.2f}s)".format(_coconut_format_0=(msg), _coconut_format_1=(_coconut_where_width_0), _coconut_format_2=(after - before)) if after - before >= 0.01 else msg for (before, msg), after in zip(steps, [*(start for start, _ in steps[1:]), end])]  #166 (line in Coconut source)
+    return [  #166 (line in Coconut source)
+        "{_coconut_format_0:<{_coconut_format_1}} ({_coconut_format_2:.2f}s)".format(_coconut_format_0=(msg), _coconut_format_1=(_coconut_where_width_0), _coconut_format_2=(after - before)) if after - before >= 0.01 else msg  #167 (line in Coconut source)
+        for (before, msg), after in zip(steps, [*(start for start, _ in steps[1:]), end])]  #168 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_describe_steps)  #164 (line in Coconut source)
 
@@ -481,4 +484,15 @@ def testCaseSteps(name: TestName, assertion: _coconut.typing.Callable[[_coconut.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(testCaseSteps)  #173 (line in Coconut source)
 
 
-__all__ = ["testCase", "testCaseInfo", "testCaseSteps", "assertFailure", "assertBool", "assertEqual", "assertString", "_coconut_op_U40_U3d_U3f", "_coconut_op_U40_U3f_U3d", "_coconut_op_U40_U3f", "assertionPredicate", "Assertion", "HUnitFailure", "assert_"]  #190 (line in Coconut source)
+__all__ = [  #190 (line in Coconut source)
+    "testCase",  #191 (line in Coconut source)
+    "testCaseInfo",  #192 (line in Coconut source)
+    "testCaseSteps",  #193 (line in Coconut source)
+    "assertFailure",  #194 (line in Coconut source)
+    "assertBool",  #195 (line in Coconut source)
+    "assertEqual",  #196 (line in Coconut source)
+    "assertString", "_coconut_op_U40_U3d_U3f", "_coconut_op_U40_U3f_U3d", "_coconut_op_U40_U3f",  #197 (line in Coconut source)
+    "assertionPredicate",  #201 (line in Coconut source)
+    "Assertion",  #202 (line in Coconut source)
+    "HUnitFailure",  #203 (line in Coconut source)
+    "assert_"]  #204 (line in Coconut source)

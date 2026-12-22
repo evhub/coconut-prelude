@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5d655c78
+# __coconut_hash__ = 0xd291e00e
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/Read/Lex.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Haskell tokens.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -537,4 +537,26 @@ lexChar: ReadP[Lexeme] = readS_to_P(lambda s: [(Char(c), rest) for c, rest in _R
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #124 (line in Coconut source)
 
 
-__all__ = ["Lexeme", "Char", "String", "Punc", "Ident", "Symbol", "Number", "EOF", "isSymbolChar", "lex", "hsLex", "expect", "numberToInteger", "numberToRational", "readIntP", "readOctP", "readDecP", "readHexP", "readBinP", "numberToFixed", "numberToRangedRational", "lexChar"]  #127 (line in Coconut source)
+__all__ = [  #127 (line in Coconut source)
+    "Lexeme",  #128 (line in Coconut source)
+    "Char",  #129 (line in Coconut source)
+    "String",  #130 (line in Coconut source)
+    "Punc",  #131 (line in Coconut source)
+    "Ident",  #132 (line in Coconut source)
+    "Symbol",  #133 (line in Coconut source)
+    "Number",  #134 (line in Coconut source)
+    "EOF",  #135 (line in Coconut source)
+    "isSymbolChar",  #136 (line in Coconut source)
+    "lex",  #137 (line in Coconut source)
+    "hsLex",  #138 (line in Coconut source)
+    "expect",  #139 (line in Coconut source)
+    "numberToInteger",  #140 (line in Coconut source)
+    "numberToRational",  #141 (line in Coconut source)
+    "readIntP",  #142 (line in Coconut source)
+    "readOctP",  #143 (line in Coconut source)
+    "readDecP",  #144 (line in Coconut source)
+    "readHexP",  #145 (line in Coconut source)
+    "readBinP",  #146 (line in Coconut source)
+    "numberToFixed",  #147 (line in Coconut source)
+    "numberToRangedRational",  #148 (line in Coconut source)
+    "lexChar"]  #149 (line in Coconut source)

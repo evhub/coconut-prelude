@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6615184a
+# __coconut_hash__ = 0x7a770c87
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Iter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ says that there's another step to take.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -281,7 +281,8 @@ def cutoff(n: int, m: T.Any) -> FreeT:  #76 (line in Coconut source)
     """  #80 (line in Coconut source)
     if n <= 0:  #81 (line in Coconut source)
         return _coconut_tail_call_of(FreeT)(pure(Pure(nothing)))  #81 (line in Coconut source)
-    return _coconut_tail_call_of(iterT)((fmap)(_coconut_lambda_partial(either, _coconut_forward_compose(Just, Left), lambda rest: Right(_later(_coconut_partial(cutoff, n - 1))(rest))), runIterT(m)))  #81 (line in Coconut source)
+    return _coconut_tail_call_of(iterT)(  #81 (line in Coconut source)
+        (fmap)(_coconut_lambda_partial(either, _coconut_forward_compose(Just, Left), lambda rest: Right(_later(_coconut_partial(cutoff, n - 1))(rest))), runIterT(m)))  #82 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(cutoff)  #76 (line in Coconut source)
@@ -442,9 +443,9 @@ def _interleaved(steps: _coconut.typing.Iterable[T.Any]) -> Either[T.Any, T.Any]
         return (x,)  #141 (line in Coconut source)
 
 
-    if all(((isinstance)(s, Left) for s in _coconut_where_results_0)):  #134 (line in Coconut source)
+    if all(((isinstance)(s, Left) for s in _coconut_where_results_0)):  #135 (line in Coconut source)
         return _coconut_tail_call_of(Left)([x for _coconut_match_comp_item_0 in _coconut_where_results_0 for (x,) in (_coconut_match_comp_0(_coconut_match_comp_item_0),)])  #134 (line in Coconut source)
-    return _coconut_tail_call_of(Right)(_later(_go)(_coconut_where_results_0))  #134 (line in Coconut source)
+    return _coconut_tail_call_of(Right)(_later(_go)(_coconut_where_results_0))  #136 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_interleaved)  #133 (line in Coconut source)
 
@@ -510,4 +511,21 @@ def liftIter(m: T.Any) -> FreeT:  #169 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftIter)  #169 (line in Coconut source)
 
 
-__all__ = ["IterT", "Iter", "iterT", "runIterT", "step", "delay", "never", "cutoff", "retract", "fold", "foldM", "untilJust", "interleave", "interleave_", "race", "hoistIterT", "liftIter"]  #176 (line in Coconut source)
+__all__ = [  #176 (line in Coconut source)
+    "IterT",  #177 (line in Coconut source)
+    "Iter",  #178 (line in Coconut source)
+    "iterT",  #179 (line in Coconut source)
+    "runIterT",  #180 (line in Coconut source)
+    "step",  #181 (line in Coconut source)
+    "delay",  #182 (line in Coconut source)
+    "never",  #183 (line in Coconut source)
+    "cutoff",  #184 (line in Coconut source)
+    "retract",  #185 (line in Coconut source)
+    "fold",  #186 (line in Coconut source)
+    "foldM",  #187 (line in Coconut source)
+    "untilJust",  #188 (line in Coconut source)
+    "interleave",  #189 (line in Coconut source)
+    "interleave_",  #190 (line in Coconut source)
+    "race",  #191 (line in Coconut source)
+    "hoistIterT",  #192 (line in Coconut source)
+    "liftIter"]  #193 (line in Coconut source)

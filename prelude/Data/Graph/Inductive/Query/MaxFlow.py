@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x370f5c10
+# __coconut_hash__ = 0x40c5bf73
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/MaxFlow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ as long as there's a path with capacity left, use up what the shortest has.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -156,7 +156,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateFlow)  #36 (line in Cocon
 @_coconut_tco  #44 (line in Coconut source)
 def _send(amount: T.Any, g: Gr[T.Any, Flow[T.Any]], v: int, w: int) -> Gr[T.Any, Flow[T.Any]]:  #44 (line in Coconut source)
 # (there might be several edges from v to w, but one of them has enough left)
-    return _coconut_tail_call_of((_change_edge))(w, v, const(True), _coconut_partial(_add, -amount), (_change_edge)(v, w, lambda l: l[2] >= amount, _coconut_partial(_add, amount), g))  #46 (line in Coconut source)
+    return _coconut_tail_call_of((_change_edge))(w, v, const(True), _coconut_partial(_add, -amount),  #46 (line in Coconut source)
+        (_change_edge)(v, w, lambda l: l[2] >= amount, _coconut_partial(_add, amount), g))  #48 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_send)  #44 (line in Coconut source)
@@ -259,4 +260,12 @@ def maxFlow(g: Gr[T.Any, T.Any], s: int, t: int) -> T.Any:  #83 (line in Coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxFlow)  #83 (line in Coconut source)
 
 
-__all__ = ["Flow", "getRevEdges", "augmentGraph", "updateFlow", "mfmg", "mf", "maxFlowgraph", "maxFlow"]  #91 (line in Coconut source)
+__all__ = [  #91 (line in Coconut source)
+    "Flow",  #92 (line in Coconut source)
+    "getRevEdges",  #93 (line in Coconut source)
+    "augmentGraph",  #94 (line in Coconut source)
+    "updateFlow",  #95 (line in Coconut source)
+    "mfmg",  #96 (line in Coconut source)
+    "mf",  #97 (line in Coconut source)
+    "maxFlowgraph",  #98 (line in Coconut source)
+    "maxFlow"]  #99 (line in Coconut source)

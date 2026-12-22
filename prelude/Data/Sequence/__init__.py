@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1b718d91
+# __coconut_hash__ = 0x9fee2af2
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Sequence/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ a finger tree; this one is a tuple, so operations at the ends copy it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1226,7 +1226,9 @@ def zip4(s: Seq[A], t: Seq[B], u: Seq[T.Any], v: Seq[T.Any]) -> Seq[(_coconut.ty
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip4)  #609 (line in Coconut source)
 
 
-def zipWith4(func: _coconut.typing.Callable[[A, B, T.Any, T.Any], T.Any], s: Seq[A], t: Seq[B], u: Seq[T.Any], v: Seq[T.Any]) -> Seq[T.Any]:  #616 (line in Coconut source)
+def zipWith4(  #616 (line in Coconut source)
+    func: _coconut.typing.Callable[[A, B, T.Any, T.Any], T.Any], s: Seq[A], t: Seq[B], u: Seq[T.Any], v: Seq[T.Any]  #617 (line in Coconut source)
+    ) -> Seq[T.Any]:  #618 (line in Coconut source)
     """
     zipWith4 :: (a -> b -> c -> d -> e) -> Seq a -> Seq b -> Seq c -> Seq d -> Seq e
     """  #621 (line in Coconut source)
@@ -1258,4 +1260,90 @@ def unzipWith(func: _coconut.typing.Callable[[A], (_coconut.typing.Tuple[T.Any, 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unzipWith)  #632 (line in Coconut source)
 
 
-__all__ = ["Seq", "ViewL", "EmptyL", "ConsL", "ViewR", "EmptyR", "SnocR", "empty", "singleton", "fromList", "fromFunction", "replicate", "iterateN", "unfoldr", "cons", "snoc", "append", "null", "length", "viewl", "viewr", "lookup", "index", "adjust", "update", "insertAt", "deleteAt", "take", "drop", "splitAt", "chunksOf", "reverse", "intersperse", "mapWithIndex", "traverseWithIndex", "foldlWithIndex", "foldrWithIndex", "filter_", "partition", "scanl", "tails", "inits", "takeWhileL", "dropWhileL", "takeWhileR", "dropWhileR", "spanl", "breakl", "elemIndexL", "findIndexL", "elemIndicesL", "sort", "sortBy", "sortOn", "unstableSort", "unstableSortBy", "zip_", "zipWith", "unzip", "replicateA", "replicateM", "cycleTaking", "unfoldl", "scanl1", "scanr", "scanr1", "spanr", "breakr", "adjust_", "findIndicesL", "findIndicesR", "findIndexR", "elemIndexR", "elemIndicesR", "foldMapWithIndex", "zip3", "zipWith3", "unzipWith", "takeR", "dropR", "splitAtR", "mapMaybe", "unstableSortOn", "zip4", "zipWith4", "fromArray", "_coconut_op_U3e_U3c"]  #639 (line in Coconut source)
+__all__ = [  #639 (line in Coconut source)
+    "Seq",  #640 (line in Coconut source)
+    "ViewL",  #641 (line in Coconut source)
+    "EmptyL",  #642 (line in Coconut source)
+    "ConsL",  #643 (line in Coconut source)
+    "ViewR",  #644 (line in Coconut source)
+    "EmptyR",  #645 (line in Coconut source)
+    "SnocR",  #646 (line in Coconut source)
+    "empty",  #647 (line in Coconut source)
+    "singleton",  #648 (line in Coconut source)
+    "fromList",  #649 (line in Coconut source)
+    "fromFunction",  #650 (line in Coconut source)
+    "replicate",  #651 (line in Coconut source)
+    "iterateN",  #652 (line in Coconut source)
+    "unfoldr",  #653 (line in Coconut source)
+    "cons",  #654 (line in Coconut source)
+    "snoc",  #655 (line in Coconut source)
+    "append",  #656 (line in Coconut source)
+    "null",  #657 (line in Coconut source)
+    "length",  #658 (line in Coconut source)
+    "viewl",  #659 (line in Coconut source)
+    "viewr",  #660 (line in Coconut source)
+    "lookup",  #661 (line in Coconut source)
+    "index",  #662 (line in Coconut source)
+    "adjust",  #663 (line in Coconut source)
+    "update",  #664 (line in Coconut source)
+    "insertAt",  #665 (line in Coconut source)
+    "deleteAt",  #666 (line in Coconut source)
+    "take",  #667 (line in Coconut source)
+    "drop",  #668 (line in Coconut source)
+    "splitAt",  #669 (line in Coconut source)
+    "chunksOf",  #670 (line in Coconut source)
+    "reverse",  #671 (line in Coconut source)
+    "intersperse",  #672 (line in Coconut source)
+    "mapWithIndex",  #673 (line in Coconut source)
+    "traverseWithIndex",  #674 (line in Coconut source)
+    "foldlWithIndex",  #675 (line in Coconut source)
+    "foldrWithIndex",  #676 (line in Coconut source)
+    "filter_",  #677 (line in Coconut source)
+    "partition",  #678 (line in Coconut source)
+    "scanl",  #679 (line in Coconut source)
+    "tails",  #680 (line in Coconut source)
+    "inits",  #681 (line in Coconut source)
+    "takeWhileL",  #682 (line in Coconut source)
+    "dropWhileL",  #683 (line in Coconut source)
+    "takeWhileR",  #684 (line in Coconut source)
+    "dropWhileR",  #685 (line in Coconut source)
+    "spanl",  #686 (line in Coconut source)
+    "breakl",  #687 (line in Coconut source)
+    "elemIndexL",  #688 (line in Coconut source)
+    "findIndexL",  #689 (line in Coconut source)
+    "elemIndicesL",  #690 (line in Coconut source)
+    "sort",  #691 (line in Coconut source)
+    "sortBy",  #692 (line in Coconut source)
+    "sortOn",  #693 (line in Coconut source)
+    "unstableSort",  #694 (line in Coconut source)
+    "unstableSortBy",  #695 (line in Coconut source)
+    "zip_",  #696 (line in Coconut source)
+    "zipWith",  #697 (line in Coconut source)
+    "unzip",  #698 (line in Coconut source)
+    "replicateA",  #699 (line in Coconut source)
+    "replicateM",  #700 (line in Coconut source)
+    "cycleTaking",  #701 (line in Coconut source)
+    "unfoldl",  #702 (line in Coconut source)
+    "scanl1",  #703 (line in Coconut source)
+    "scanr",  #704 (line in Coconut source)
+    "scanr1",  #705 (line in Coconut source)
+    "spanr",  #706 (line in Coconut source)
+    "breakr",  #707 (line in Coconut source)
+    "adjust_",  #708 (line in Coconut source)
+    "findIndicesL",  #709 (line in Coconut source)
+    "findIndicesR",  #710 (line in Coconut source)
+    "findIndexR",  #711 (line in Coconut source)
+    "elemIndexR",  #712 (line in Coconut source)
+    "elemIndicesR",  #713 (line in Coconut source)
+    "foldMapWithIndex",  #714 (line in Coconut source)
+    "zip3",  #715 (line in Coconut source)
+    "zipWith3",  #716 (line in Coconut source)
+    "unzipWith",  #717 (line in Coconut source)
+    "takeR",  #718 (line in Coconut source)
+    "dropR",  #719 (line in Coconut source)
+    "splitAtR",  #720 (line in Coconut source)
+    "mapMaybe",  #721 (line in Coconut source)
+    "unstableSortOn",  #722 (line in Coconut source)
+    "zip4",  #723 (line in Coconut source)
+    "zipWith4",  #724 (line in Coconut source)
+    "fromArray", "_coconut_op_U3e_U3c"]  #725 (line in Coconut source)

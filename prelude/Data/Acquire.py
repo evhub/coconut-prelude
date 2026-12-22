@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7741699e
+# __coconut_hash__ = 0x743f86e4
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Acquire.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ An Acquire can also be used in a ResourceT, with allocateAcquire.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -333,7 +333,10 @@ class Acquire(_coconut_data_fields_Acquire[_coconut_typevar_A_0], Monadic[_cocon
                         try: restore = _coconut_lambda_locals_2['restore'] if 'restore' in _coconut_lambda_locals_2 else _coconut_lambda_refs_2()[0]()  #52 (line in Coconut source)
                         except _coconut.NameError: pass  #52 (line in Coconut source)
                     if TYPE_CHECKING:  #52 (line in Coconut source)
-                        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(((y, lambda how: finally_(free_y(how), free(how))))) for [y, free_y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #52 (line in Coconut source)
+                        _coconut_lambda_2 = (  #54 (line in Coconut source)
+                            lambda _coconut_lambda_arg_0: ([((  #53 (line in Coconut source)
+                                (y, lambda how: finally_(free_y(how), free(how))))) for  #54 (line in Coconut source)
+                            [y, free_y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #53 (line in Coconut source)
                     else:  #52 (line in Coconut source)
                         @_coconut_match_params('1 _coconut_match_arg_0')  #52 (line in Coconut source)
                         def _coconut_lambda_2(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #52 (line in Coconut source)
@@ -361,13 +364,17 @@ class Acquire(_coconut_data_fields_Acquire[_coconut_typevar_A_0], Monadic[_cocon
                                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_freeing(free, asAcquire(func(x)).run(restore)).__fmap__(def ((y, free_y)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #52 (line in Coconut source)
                             if _coconut_match_check_2 is False:  #52 (line in Coconut source)
                                 raise _coconut_FunctionMatchError('_freeing(free, asAcquire(func(x)).run(restore)).__fmap__(def ((y, free_y)) => (', _coconut_match_args)  #52 (line in Coconut source)
-                            return ((y, lambda how: finally_(free_y(how), free(how))))  #52 (line in Coconut source)
+                            return ((y, lambda how: finally_(free_y(how), free(how))))  #54 (line in Coconut source)
 
                     return _coconut_lambda_2  #52 (line in Coconut source)
-                return _coconut_tail_call_of(_freeing(free, asAcquire(func(x)).run(restore)).__fmap__)(((lambda _coconut_lambda_arg_0: ([(((y, lambda how: finally_(free_y(how), free(how))))) for [y, free_y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, )))))  #52 (line in Coconut source)
+                return _coconut_tail_call_of(_freeing(free, asAcquire(func(x)).run(restore)).__fmap__)(((lambda _coconut_lambda_arg_0: ([((  #53 (line in Coconut source)
+                        (y, lambda how: finally_(free_y(how), free(how))))) for  #54 (line in Coconut source)
+                    [y, free_y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or  #53 (line in Coconut source)
+                    (lambda: (lambda: restore, )))))  #52 (line in Coconut source)
 
             return _coconut_lambda_1  #52 (line in Coconut source)
-        return Acquire(lambda restore: self.run(restore).__bind__(_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, )))))  #52 (line in Coconut source)
+        return Acquire(lambda restore: self.run(restore).__bind__(_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or  #52 (line in Coconut source)
+            (lambda: (lambda: restore, )))))  #53 (line in Coconut source)
 
 
     @staticmethod  #58 (line in Coconut source)
@@ -468,7 +475,10 @@ def with_(resource: Acquire[_coconut_typevar_A_4], use: _coconut.typing.Callable
             try: run = _coconut_lambda_locals_3['run'] if 'run' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[1]()  #105 (line in Coconut source)
             except _coconut.NameError: pass  #105 (line in Coconut source)
         if TYPE_CHECKING:  #105 (line in Coconut source)
-            _coconut_lambda_4 = (lambda _coconut_lambda_arg_0: ([((_freeing(free, restore(run(use(x)))).__bind__(lambda result: (seqM)(free(ReleaseNormal()), pure(result))))) for [x, free] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #105 (line in Coconut source)
+            _coconut_lambda_4 = (  #107 (line in Coconut source)
+                lambda _coconut_lambda_arg_0: ([((  #106 (line in Coconut source)
+                    _freeing(free, restore(run(use(x)))).__bind__(lambda result: (seqM)(free(ReleaseNormal()), pure(result))))) for  #107 (line in Coconut source)
+                [x, free] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #106 (line in Coconut source)
         else:  #105 (line in Coconut source)
             @_coconut_tco  #105 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #105 (line in Coconut source)
@@ -479,7 +489,7 @@ def with_(resource: Acquire[_coconut_typevar_A_4], use: _coconut.typing.Callable
                     _coconut_match_set_name_free = _coconut_sentinel  #105 (line in Coconut source)
                     x = _coconut_sentinel  #105 (line in Coconut source)
                     free = _coconut_sentinel  #105 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #105 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #107 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #105 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #105 (line in Coconut source)
@@ -496,10 +506,13 @@ def with_(resource: Acquire[_coconut_typevar_A_4], use: _coconut.typing.Callable
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'asAcquire(resource).run(restore).__bind__(def ((x, free)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #105 (line in Coconut source)
                 if _coconut_match_check_3 is False:  #105 (line in Coconut source)
                     raise _coconut_FunctionMatchError('asAcquire(resource).run(restore).__bind__(def ((x, free)) => (', _coconut_match_args)  #105 (line in Coconut source)
-                return _coconut_tail_call_of(_freeing(free, restore(run(use(x)))).__bind__)(lambda result: (seqM)(free(ReleaseNormal()), pure(result)))  #105 (line in Coconut source)
+                return _coconut_tail_call_of(_freeing(free, restore(run(use(x)))).__bind__)(lambda result: (seqM)(free(ReleaseNormal()), pure(result)))  #107 (line in Coconut source)
 
         return _coconut_lambda_4  #105 (line in Coconut source)
-    return _coconut_tail_call_of(control)(lambda run: mask(lambda restore: (asAcquire(resource).run(restore).__bind__(((lambda _coconut_lambda_arg_0: ([((_freeing(free, restore(run(use(x)))).__bind__(lambda result: (seqM)(free(ReleaseNormal()), pure(result))))) for [x, free] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, lambda: run, ))))))))  #105 (line in Coconut source)
+    return _coconut_tail_call_of(control)(lambda run: mask(lambda restore: (  #105 (line in Coconut source)
+        asAcquire(resource).run(restore).__bind__(((lambda _coconut_lambda_arg_0: ([((  #106 (line in Coconut source)
+            _freeing(free, restore(run(use(x)))).__bind__(lambda result: (seqM)(free(ReleaseNormal()), pure(result))))) for  #107 (line in Coconut source)
+        [x, free] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, lambda: run, ))))))))  #106 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_)  #99 (line in Coconut source)
@@ -522,4 +535,15 @@ def allocateAcquire(resource: Acquire[T.Any]) -> T.Any:  #115 (line in Coconut s
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(allocateAcquire)  #115 (line in Coconut source)
 
 
-__all__ = ["ReleaseEarly", "ReleaseNormal", "ReleaseExceptionWith", "ReleaseType", "Acquire", "asAcquire", "mkAcquire", "mkAcquireType", "with_", "withAcquire", "allocateAcquire"]  #125 (line in Coconut source)
+__all__ = [  #125 (line in Coconut source)
+    "ReleaseEarly",  #126 (line in Coconut source)
+    "ReleaseNormal",  #127 (line in Coconut source)
+    "ReleaseExceptionWith",  #128 (line in Coconut source)
+    "ReleaseType",  #129 (line in Coconut source)
+    "Acquire",  #130 (line in Coconut source)
+    "asAcquire",  #131 (line in Coconut source)
+    "mkAcquire",  #132 (line in Coconut source)
+    "mkAcquireType",  #133 (line in Coconut source)
+    "with_",  #134 (line in Coconut source)
+    "withAcquire",  #135 (line in Coconut source)
+    "allocateAcquire"]  #136 (line in Coconut source)

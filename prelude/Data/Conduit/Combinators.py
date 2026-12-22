@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x41094869
+# __coconut_hash__ = 0x35ef729b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Conduit/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ bytes, or lists): sumE() adds up all of the numbers in a stream of lists.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -656,8 +656,10 @@ sinkLazy: Sink[_Chunk, _Chunk] = _gather(mconcat, float("inf"), ())  #285 (line 
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #285 (line in Coconut source)
 
 #: sinkLazyBuilder :: Monad m => ConduitT Builder o m LazyByteString
-sinkLazyBuilder: Sink[Builder, bytes] = _gather(lambda builders: toLazyByteString(reduce(mappend, builders, Builder.__mempty__())), float("inf"), ())  #288 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #288 (line in Coconut source)
+sinkLazyBuilder: Sink[Builder, bytes] = _gather(  #288 (line in Coconut source)
+    lambda builders: toLazyByteString(reduce(mappend, builders, Builder.__mempty__())), float("inf"), ())  #289 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals()  #288 (line in Coconut source)
+    , _coconut.globals())  #289 (line in Coconut source)
 
 
 # Conduits that change each input:
@@ -920,9 +922,10 @@ def takeE(n: int) -> Conduit[_Chunk, _Chunk]:  #417 (line in Coconut source)
     takeE :: (Monad m, IsSequence seq) => Index seq -> ConduitT seq seq m ()
     -- chunks with n elements in all, at most
     """  #421 (line in Coconut source)
-    if n > 0:  #422 (line in Coconut source)
-        return _coconut_tail_call_of(_on_input)(lambda x: (_then(_yield_chunk(x[:n]), lambda: _then(_leave(x[n:]), lambda: takeE(n - len(x))))))  #422 (line in Coconut source)
-    return _done  #422 (line in Coconut source)
+    if n > 0:  #424 (line in Coconut source)
+        return _coconut_tail_call_of(_on_input)(lambda x: (  #422 (line in Coconut source)
+            _then(_yield_chunk(x[:n]), lambda: _then(_leave(x[n:]), lambda: takeE(n - len(x))))))  #423 (line in Coconut source)
+    return _done  #424 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeE)  #417 (line in Coconut source)
@@ -1117,7 +1120,8 @@ def peekForeverE(inner: ConduitT[_Chunk, _coconut_typevar_O_1, Unit]) -> Conduit
     peekForeverE :: (Monad m, MonoFoldable i) => ConduitT i o m () -> ConduitT i o m ()
     -- peekForever, but ignores empty chunks
     """  #522 (line in Coconut source)
-    return _coconut_tail_call_of(_on_input)(lambda x: (_then(leftover(x), lambda: _then(inner, lambda: peekForeverE(inner))) if x else peekForeverE(inner)))  #523 (line in Coconut source)
+    return _coconut_tail_call_of(_on_input)(lambda x: (  #523 (line in Coconut source)
+        _then(leftover(x), lambda: _then(inner, lambda: peekForeverE(inner))) if x else peekForeverE(inner)))  #524 (line in Coconut source)
 
 
 # Conduits with a state:
@@ -1326,7 +1330,10 @@ def concatMapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], state
             try: x = _coconut_lambda_locals_0['x'] if 'x' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #580 (line in Coconut source)
             except _coconut.NameError: pass  #580 (line in Coconut source)
         if TYPE_CHECKING:  #580 (line in Coconut source)
-            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((_then(yieldMany(ys), lambda: concatMapAccumM(func, new_state)))) for [new_state, ys] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #580 (line in Coconut source)
+            _coconut_lambda_0 = (  #581 (line in Coconut source)
+                lambda _coconut_lambda_arg_0: ([((  #580 (line in Coconut source)
+                _then(yieldMany(ys), lambda: concatMapAccumM(func, new_state)))) for  #581 (line in Coconut source)
+                [new_state, ys] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #580 (line in Coconut source)
         else:  #580 (line in Coconut source)
             @_coconut_tco  #580 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #580 (line in Coconut source)
@@ -1337,7 +1344,7 @@ def concatMapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], state
                     _coconut_match_set_name_ys = _coconut_sentinel  #580 (line in Coconut source)
                     new_state = _coconut_sentinel  #580 (line in Coconut source)
                     ys = _coconut_sentinel  #580 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #580 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #581 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #580 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #580 (line in Coconut source)
@@ -1354,10 +1361,12 @@ def concatMapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], state
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_on_input(x => _run(func(x, state), def ((new_state, ys)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #580 (line in Coconut source)
                 if _coconut_match_check_6 is False:  #580 (line in Coconut source)
                     raise _coconut_FunctionMatchError('_on_input(x => _run(func(x, state), def ((new_state, ys)) => (', _coconut_match_args)  #580 (line in Coconut source)
-                return _coconut_tail_call_of(_then)(yieldMany(ys), lambda: concatMapAccumM(func, new_state))  #580 (line in Coconut source)
+                return _coconut_tail_call_of(_then)(yieldMany(ys), lambda: concatMapAccumM(func, new_state))  #581 (line in Coconut source)
 
         return _coconut_lambda_0  #580 (line in Coconut source)
-    return _coconut_tail_call_of(_on_input)(lambda x: _run(func(x, state), ((lambda _coconut_lambda_arg_0: ([((_then(yieldMany(ys), lambda: concatMapAccumM(func, new_state)))) for [new_state, ys] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: x, ))))))  #580 (line in Coconut source)
+    return _coconut_tail_call_of(_on_input)(lambda x: _run(func(x, state), ((lambda _coconut_lambda_arg_0: ([((  #580 (line in Coconut source)
+        _then(yieldMany(ys), lambda: concatMapAccumM(func, new_state)))) for  #581 (line in Coconut source)
+        [new_state, ys] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: x, ))))))  #580 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMapAccumM)  #576 (line in Coconut source)
@@ -2746,7 +2755,10 @@ def sinkTempFile(directory: str, template: str) -> Sink[bytes, str]:  #1149 (lin
     --  gives its path
     """  #1154 (line in Coconut source)
     if TYPE_CHECKING:  #1155 (line in Coconut source)
-        _coconut_lambda_7 = (lambda _coconut_lambda_arg_0: ([((_then(sinkHandle(handle), lambda: _run(liftIO(_IO.hClose(handle)), lambda _: _Return(path))))) for [_coconut_wildcard, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0]))  #1155 (line in Coconut source)
+        _coconut_lambda_7 = (  #1156 (line in Coconut source)
+            lambda _coconut_lambda_arg_0: ([((  #1155 (line in Coconut source)
+            _then(sinkHandle(handle), lambda: _run(liftIO(_IO.hClose(handle)), lambda _: _Return(path))))) for [_coconut_wildcard, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for  #1156 (line in Coconut source)
+            [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0]))  #1155 (line in Coconut source)
     else:  #1155 (line in Coconut source)
         @_coconut_tco  #1155 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #1155 (line in Coconut source)
@@ -2776,9 +2788,11 @@ def sinkTempFile(directory: str, template: str) -> Sink[bytes, str]:  #1149 (lin
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_run(allocate(_IO.openBinaryTempFile(directory, template), _discard), def ((_, (path, handle))) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #1155 (line in Coconut source)
             if _coconut_match_check_19 is False:  #1155 (line in Coconut source)
                 raise _coconut_FunctionMatchError('_run(allocate(_IO.openBinaryTempFile(directory, template), _discard), def ((_, (path, handle))) => (', _coconut_match_args)  #1155 (line in Coconut source)
-            return _coconut_tail_call_of(_then)(sinkHandle(handle), lambda: _run(liftIO(_IO.hClose(handle)), lambda _: _Return(path)))  #1155 (line in Coconut source)
+            return _coconut_tail_call_of(_then)(sinkHandle(handle), lambda: _run(liftIO(_IO.hClose(handle)), lambda _: _Return(path)))  #1156 (line in Coconut source)
 
-    return _coconut_tail_call_of(_run)(allocate(_IO.openBinaryTempFile(directory, template), _discard), ((lambda _coconut_lambda_arg_0: ([((_then(sinkHandle(handle), lambda: _run(liftIO(_IO.hClose(handle)), lambda _: _Return(path))))) for [_coconut_wildcard, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_7))  #1155 (line in Coconut source)
+    return _coconut_tail_call_of(_run)(allocate(_IO.openBinaryTempFile(directory, template), _discard), ((lambda _coconut_lambda_arg_0: ([((  #1155 (line in Coconut source)
+        _then(sinkHandle(handle), lambda: _run(liftIO(_IO.hClose(handle)), lambda _: _Return(path))))) for [_coconut_wildcard, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for  #1156 (line in Coconut source)
+        [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_7))  #1155 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sinkTempFile)  #1149 (line in Coconut source)
@@ -2824,7 +2838,8 @@ def withSinkFileCautious(path: str, use: _coconut.typing.Callable[[Sink[bytes, U
     withSinkFileCautious :: (MonadUnliftIO m, MonadIO n) => FilePath -> (ConduitM ByteString o n () -> m a) -> m a
     -- sinkFileCautious, without a ResourceT
     """  #1186 (line in Coconut source)
-    return _coconut_tail_call_of(control)(lambda run: bracket(_beside(path), _discard, lambda file: ((bind)(run(use(sinkHandle(file[1]))), (lambda result: (seqM)(_keep(path, file), pure(result)))))))  #1187 (line in Coconut source)
+    return _coconut_tail_call_of(control)(lambda run: bracket(_beside(path), _discard, lambda file:  #1187 (line in Coconut source)
+        ((bind)(run(use(sinkHandle(file[1]))), (lambda result: (seqM)(_keep(path, file), pure(result)))))))  #1188 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSinkFileCautious)  #1182 (line in Coconut source)
@@ -2868,7 +2883,9 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #1213 
 # Using one stream to divide up another:
 
 
-def mapAccumS(func: _coconut.typing.Callable[[T.Any, T.Any], Sink[T.Any, T.Any]], state: T.Any, source: Source[T.Any]) -> Sink[T.Any, T.Any]:  #1219 (line in Coconut source)
+def mapAccumS(  #1219 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], Sink[T.Any, T.Any]], state: T.Any, source: Source[T.Any]  #1220 (line in Coconut source)
+    ) -> Sink[T.Any, T.Any]:  #1221 (line in Coconut source)
     """
     mapAccumS :: Monad m => (a -> s -> ConduitT b Void m s) -> s -> ConduitT () b m () -> ConduitT a Void m s
     -- for each input, runs the sink func(input, state) on some more of source,
@@ -2968,4 +2985,149 @@ def mapAccumS(func: _coconut.typing.Callable[[T.Any, T.Any], Sink[T.Any, T.Any]]
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumS)  #1219 (line in Coconut source)
 
 
-__all__ = ["yieldMany", "unfold", "enumFromTo", "iterate", "repeat", "replicate", "sourceLazy", "repeatM", "repeatWhileM", "replicateM", "sourceFile", "sourceFileBS", "sourceHandle", "sourceHandleUnsafe", "sourceIOHandle", "stdin", "withSourceFile", "sourceDirectory", "sourceDirectoryDeep", "sinkNull", "sinkList", "sinkVector", "sinkVectorN", "sinkLazy", "sinkLazyBuilder", "map", "mapE", "omapE", "concat", "concatMap", "concatMapE", "filter", "filterE", "mapM", "mapME", "omapME", "iterM", "concatMapM", "filterM", "filterME", "take", "takeE", "takeWhile", "takeWhileE", "takeExactly", "takeExactlyE", "takeExactlyUntilE", "line", "lineAscii", "mapWhile", "peekForever", "peekForeverE", "scanl", "scanlM", "mapAccumWhile", "mapAccumWhileM", "concatMapAccum", "concatMapAccumM", "intersperse", "slidingWindow", "conduitVector", "chunksOfE", "chunksOfExactlyE", "splitOnUnboundedE", "linesUnbounded", "linesUnboundedAscii", "unlines", "unlinesAscii", "encodeUtf8", "decodeUtf8", "decodeUtf8Lenient", "builderToByteString", "unsafeBuilderToByteString", "builderToByteStringFlush", "drop", "dropE", "dropWhile", "dropWhileE", "foldl", "foldlE", "foldl1", "fold", "foldE", "foldMap", "foldMapE", "foldWhile", "foldM", "foldME", "foldMapM", "foldMapME", "mapM_", "mapM_E", "length", "lengthE", "lengthIf", "lengthIfE", "sum", "sumE", "product", "productE", "maximum", "maximumE", "minimum", "minimumE", "last", "lastDef", "lastE", "asum", "find", "any", "anyE", "all", "allE", "and_", "andE", "or_", "orE", "elem", "elemE", "notElem", "notElemE", "awaitNonNull", "head", "headDef", "headE", "peek", "peekE", "null", "nullE", "sinkHandle", "sinkIOHandle", "sinkFile", "sinkFileBS", "sinkFileCautious", "sinkTempFile", "sinkSystemTempFile", "withSinkFile", "withSinkFileBuilder", "withSinkFileCautious", "sinkHandleBuilder", "sinkHandleFlush", "print", "stdout", "stderr", "mapAccumS"]  #1236 (line in Coconut source)
+__all__ = [  #1236 (line in Coconut source)
+    "yieldMany",  #1237 (line in Coconut source)
+    "unfold",  #1238 (line in Coconut source)
+    "enumFromTo",  #1239 (line in Coconut source)
+    "iterate",  #1240 (line in Coconut source)
+    "repeat",  #1241 (line in Coconut source)
+    "replicate",  #1242 (line in Coconut source)
+    "sourceLazy",  #1243 (line in Coconut source)
+    "repeatM",  #1244 (line in Coconut source)
+    "repeatWhileM",  #1245 (line in Coconut source)
+    "replicateM",  #1246 (line in Coconut source)
+    "sourceFile",  #1247 (line in Coconut source)
+    "sourceFileBS",  #1248 (line in Coconut source)
+    "sourceHandle",  #1249 (line in Coconut source)
+    "sourceHandleUnsafe",  #1250 (line in Coconut source)
+    "sourceIOHandle",  #1251 (line in Coconut source)
+    "stdin",  #1252 (line in Coconut source)
+    "withSourceFile",  #1253 (line in Coconut source)
+    "sourceDirectory",  #1254 (line in Coconut source)
+    "sourceDirectoryDeep",  #1255 (line in Coconut source)
+    "sinkNull",  #1256 (line in Coconut source)
+    "sinkList",  #1257 (line in Coconut source)
+    "sinkVector",  #1258 (line in Coconut source)
+    "sinkVectorN",  #1259 (line in Coconut source)
+    "sinkLazy",  #1260 (line in Coconut source)
+    "sinkLazyBuilder",  #1261 (line in Coconut source)
+    "map",  #1262 (line in Coconut source)
+    "mapE",  #1263 (line in Coconut source)
+    "omapE",  #1264 (line in Coconut source)
+    "concat",  #1265 (line in Coconut source)
+    "concatMap",  #1266 (line in Coconut source)
+    "concatMapE",  #1267 (line in Coconut source)
+    "filter",  #1268 (line in Coconut source)
+    "filterE",  #1269 (line in Coconut source)
+    "mapM",  #1270 (line in Coconut source)
+    "mapME",  #1271 (line in Coconut source)
+    "omapME",  #1272 (line in Coconut source)
+    "iterM",  #1273 (line in Coconut source)
+    "concatMapM",  #1274 (line in Coconut source)
+    "filterM",  #1275 (line in Coconut source)
+    "filterME",  #1276 (line in Coconut source)
+    "take",  #1277 (line in Coconut source)
+    "takeE",  #1278 (line in Coconut source)
+    "takeWhile",  #1279 (line in Coconut source)
+    "takeWhileE",  #1280 (line in Coconut source)
+    "takeExactly",  #1281 (line in Coconut source)
+    "takeExactlyE",  #1282 (line in Coconut source)
+    "takeExactlyUntilE",  #1283 (line in Coconut source)
+    "line",  #1284 (line in Coconut source)
+    "lineAscii",  #1285 (line in Coconut source)
+    "mapWhile",  #1286 (line in Coconut source)
+    "peekForever",  #1287 (line in Coconut source)
+    "peekForeverE",  #1288 (line in Coconut source)
+    "scanl",  #1289 (line in Coconut source)
+    "scanlM",  #1290 (line in Coconut source)
+    "mapAccumWhile",  #1291 (line in Coconut source)
+    "mapAccumWhileM",  #1292 (line in Coconut source)
+    "concatMapAccum",  #1293 (line in Coconut source)
+    "concatMapAccumM",  #1294 (line in Coconut source)
+    "intersperse",  #1295 (line in Coconut source)
+    "slidingWindow",  #1296 (line in Coconut source)
+    "conduitVector",  #1297 (line in Coconut source)
+    "chunksOfE",  #1298 (line in Coconut source)
+    "chunksOfExactlyE",  #1299 (line in Coconut source)
+    "splitOnUnboundedE",  #1300 (line in Coconut source)
+    "linesUnbounded",  #1301 (line in Coconut source)
+    "linesUnboundedAscii",  #1302 (line in Coconut source)
+    "unlines",  #1303 (line in Coconut source)
+    "unlinesAscii",  #1304 (line in Coconut source)
+    "encodeUtf8",  #1305 (line in Coconut source)
+    "decodeUtf8",  #1306 (line in Coconut source)
+    "decodeUtf8Lenient",  #1307 (line in Coconut source)
+    "builderToByteString",  #1308 (line in Coconut source)
+    "unsafeBuilderToByteString",  #1309 (line in Coconut source)
+    "builderToByteStringFlush",  #1310 (line in Coconut source)
+    "drop",  #1311 (line in Coconut source)
+    "dropE",  #1312 (line in Coconut source)
+    "dropWhile",  #1313 (line in Coconut source)
+    "dropWhileE",  #1314 (line in Coconut source)
+    "foldl",  #1315 (line in Coconut source)
+    "foldlE",  #1316 (line in Coconut source)
+    "foldl1",  #1317 (line in Coconut source)
+    "fold",  #1318 (line in Coconut source)
+    "foldE",  #1319 (line in Coconut source)
+    "foldMap",  #1320 (line in Coconut source)
+    "foldMapE",  #1321 (line in Coconut source)
+    "foldWhile",  #1322 (line in Coconut source)
+    "foldM",  #1323 (line in Coconut source)
+    "foldME",  #1324 (line in Coconut source)
+    "foldMapM",  #1325 (line in Coconut source)
+    "foldMapME",  #1326 (line in Coconut source)
+    "mapM_",  #1327 (line in Coconut source)
+    "mapM_E",  #1328 (line in Coconut source)
+    "length",  #1329 (line in Coconut source)
+    "lengthE",  #1330 (line in Coconut source)
+    "lengthIf",  #1331 (line in Coconut source)
+    "lengthIfE",  #1332 (line in Coconut source)
+    "sum",  #1333 (line in Coconut source)
+    "sumE",  #1334 (line in Coconut source)
+    "product",  #1335 (line in Coconut source)
+    "productE",  #1336 (line in Coconut source)
+    "maximum",  #1337 (line in Coconut source)
+    "maximumE",  #1338 (line in Coconut source)
+    "minimum",  #1339 (line in Coconut source)
+    "minimumE",  #1340 (line in Coconut source)
+    "last",  #1341 (line in Coconut source)
+    "lastDef",  #1342 (line in Coconut source)
+    "lastE",  #1343 (line in Coconut source)
+    "asum",  #1344 (line in Coconut source)
+    "find",  #1345 (line in Coconut source)
+    "any",  #1346 (line in Coconut source)
+    "anyE",  #1347 (line in Coconut source)
+    "all",  #1348 (line in Coconut source)
+    "allE",  #1349 (line in Coconut source)
+    "and_",  #1350 (line in Coconut source)
+    "andE",  #1351 (line in Coconut source)
+    "or_",  #1352 (line in Coconut source)
+    "orE",  #1353 (line in Coconut source)
+    "elem",  #1354 (line in Coconut source)
+    "elemE",  #1355 (line in Coconut source)
+    "notElem",  #1356 (line in Coconut source)
+    "notElemE",  #1357 (line in Coconut source)
+    "awaitNonNull",  #1358 (line in Coconut source)
+    "head",  #1359 (line in Coconut source)
+    "headDef",  #1360 (line in Coconut source)
+    "headE",  #1361 (line in Coconut source)
+    "peek",  #1362 (line in Coconut source)
+    "peekE",  #1363 (line in Coconut source)
+    "null",  #1364 (line in Coconut source)
+    "nullE",  #1365 (line in Coconut source)
+    "sinkHandle",  #1366 (line in Coconut source)
+    "sinkIOHandle",  #1367 (line in Coconut source)
+    "sinkFile",  #1368 (line in Coconut source)
+    "sinkFileBS",  #1369 (line in Coconut source)
+    "sinkFileCautious",  #1370 (line in Coconut source)
+    "sinkTempFile",  #1371 (line in Coconut source)
+    "sinkSystemTempFile",  #1372 (line in Coconut source)
+    "withSinkFile",  #1373 (line in Coconut source)
+    "withSinkFileBuilder",  #1374 (line in Coconut source)
+    "withSinkFileCautious",  #1375 (line in Coconut source)
+    "sinkHandleBuilder",  #1376 (line in Coconut source)
+    "sinkHandleFlush",  #1377 (line in Coconut source)
+    "print",  #1378 (line in Coconut source)
+    "stdout",  #1379 (line in Coconut source)
+    "stderr",  #1380 (line in Coconut source)
+    "mapAccumS"]  #1381 (line in Coconut source)

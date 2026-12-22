@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x24e8a628
+# __coconut_hash__ = 0x912e4d60
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Functor/Contravariant.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ available as custom operators.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -381,4 +381,20 @@ def phantom(x: T.Any) -> T.Any:  #146 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(phantom)  #146 (line in Coconut source)
 
 
-__all__ = ["Contravariant", "contramap", "contramapFlipped", "contramapConst", "_coconut_op_U3e_U24_U3c", "_coconut_op_U3e_U24_U24_U3c", "Predicate", "Comparison", "Equivalence", "Op", "defaultComparison", "defaultEquivalence", "comparisonEquivalence", "getPredicate", "getComparison", "getEquivalence", "getOp", "phantom", "_coconut_op_U3e_U24", "_coconut_op_U24_U3c"]  #154 (line in Coconut source)
+__all__ = [  #154 (line in Coconut source)
+    "Contravariant",  #155 (line in Coconut source)
+    "contramap",  #156 (line in Coconut source)
+    "contramapFlipped",  #157 (line in Coconut source)
+    "contramapConst", "_coconut_op_U3e_U24_U3c", "_coconut_op_U3e_U24_U24_U3c",  #158 (line in Coconut source)
+    "Predicate",  #161 (line in Coconut source)
+    "Comparison",  #162 (line in Coconut source)
+    "Equivalence",  #163 (line in Coconut source)
+    "Op",  #164 (line in Coconut source)
+    "defaultComparison",  #165 (line in Coconut source)
+    "defaultEquivalence",  #166 (line in Coconut source)
+    "comparisonEquivalence",  #167 (line in Coconut source)
+    "getPredicate",  #168 (line in Coconut source)
+    "getComparison",  #169 (line in Coconut source)
+    "getEquivalence",  #170 (line in Coconut source)
+    "getOp",  #171 (line in Coconut source)
+    "phantom", "_coconut_op_U3e_U24", "_coconut_op_U24_U3c"]  #172 (line in Coconut source)

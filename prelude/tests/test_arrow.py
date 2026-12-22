@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5a7ac9b
+# __coconut_hash__ = 0x790ea377
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_arrow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -362,7 +362,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(accum)  #127 (line in Coconut s
 
 def run_circuit(circuit: Circuit, xs: _coconut.typing.Iterable[T.Any]) -> T.List[T.Any]:  #131 (line in Coconut source)
     if TYPE_CHECKING:  #132 (line in Coconut source)
-        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0, x: ([(c.step(x)) for [c, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #132 (line in Coconut source)
+        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0, x: ([(c.step(x)) for [c, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #134 (line in Coconut source)
     else:  #132 (line in Coconut source)
         @_coconut_tco  #132 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0, x')  #132 (line in Coconut source)
@@ -391,9 +391,11 @@ def run_circuit(circuit: Circuit, xs: _coconut.typing.Iterable[T.Any]) -> T.List
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'|> scan$((def ((c, _), x) => c.step(x)), ?, (circuit, None))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #132 (line in Coconut source)
             if _coconut_match_check_2 is False:  #132 (line in Coconut source)
                 raise _coconut_FunctionMatchError('|> scan$((def ((c, _), x) => c.step(x)), ?, (circuit, None))', _coconut_match_args)  #132 (line in Coconut source)
-            return _coconut_tail_call_of(c.step)(x)  #132 (line in Coconut source)
+            return _coconut_tail_call_of(c.step)(x)  #134 (line in Coconut source)
 
-    return ((list)((map)(_coconut.operator.itemgetter((1)), _coconut_iter_getitem(((scan)((((lambda _coconut_lambda_arg_0, x: ([(c.step(x)) for [c, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)), xs, (circuit, None))), (_coconut.slice(1, None))))))  #132 (line in Coconut source)
+    return ((list)(  #137 (line in Coconut source)
+        (map)(_coconut.operator.itemgetter((1)),  #136 (line in Coconut source)
+        _coconut_iter_getitem(((scan)((((lambda _coconut_lambda_arg_0, x: ([(c.step(x)) for [c, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)), xs, (circuit, None))), (_coconut.slice(1, None))))))  #134 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(run_circuit)  #131 (line in Coconut source)
@@ -468,7 +470,12 @@ def test_arrow_laws() -> None:  #152 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(same_pair, None, {"T": lambda: T})  #158 (line in Coconut source)
 
 
-    laws = [same((andThen)(((andThen)(half, step)), half), (andThen)(half, ((andThen)(step, half)))), same((andThen)(half, arr(_coconut_base_compose(f, (g, 0, False)))), (andThen)((andThen)(half, arr(f)), arr(g))), same_pair(first((andThen)(half, step)), (andThen)(first(half), first(step))), same_pair((andThen)(first(half), second(f)), (andThen)(second(f), first(half))), same_pair((andThen)(first(half), (_coconut.operator.itemgetter((0)))), (andThen)((_coconut.operator.itemgetter((0))), half))]  #160 (line in Coconut source)
+    laws = [  #160 (line in Coconut source)
+        same((andThen)(((andThen)(half, step)), half), (andThen)(half, ((andThen)(step, half)))),  #161 (line in Coconut source)
+        same((andThen)(half, arr(_coconut_base_compose(f, (g, 0, False)))), (andThen)((andThen)(half, arr(f)), arr(g))),  #162 (line in Coconut source)
+        same_pair(first((andThen)(half, step)), (andThen)(first(half), first(step))),  #163 (line in Coconut source)
+        same_pair((andThen)(first(half), second(f)), (andThen)(second(f), first(half))),  #164 (line in Coconut source)
+        same_pair((andThen)(first(half), (_coconut.operator.itemgetter((0)))), (andThen)((_coconut.operator.itemgetter((0))), half))]  #165 (line in Coconut source)
     assert all((isSuccess(unIO(quickCheckResult(law))) for law in laws))  #167 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_arrow_laws)  #152 (line in Coconut source)

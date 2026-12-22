@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xca0597c6
+# __coconut_hash__ = 0xf3952c12
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Applicative/Backwards.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ reverse order (the transformers package).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -165,4 +165,6 @@ class Backwards(_coconut.collections.namedtuple("Backwards", ('forwards',)), Wra
 forwards = ((lambda _coconut_obj: _coconut_obj.forwards) if TYPE_CHECKING else _coconut.operator.attrgetter("forwards"))  #41 (line in Coconut source)
 
 
-__all__ = ["Backwards", "forwards"]  #44 (line in Coconut source)
+__all__ = [  #44 (line in Coconut source)
+    "Backwards",  #45 (line in Coconut source)
+    "forwards"]  #46 (line in Coconut source)

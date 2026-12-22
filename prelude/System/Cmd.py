@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6c383187
+# __coconut_hash__ = 0xd9167ecd
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/System/Cmd.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ System.Process).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -85,4 +85,6 @@ from prelude.System.Process import system  # NOQA (re-exported)  #6 (line in Coc
 from prelude.System.Process import rawSystem  # NOQA (re-exported)  #6 (line in Coconut source)
 
 
-__all__ = ["system", "rawSystem"]  #9 (line in Coconut source)
+__all__ = [  #9 (line in Coconut source)
+    "system",  #10 (line in Coconut source)
+    "rawSystem"]  #11 (line in Coconut source)

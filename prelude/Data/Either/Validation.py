@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd3f48005
+# __coconut_hash__ = 0x37903f5c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Either/Validation.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ a Monad: use andThen for a check that needs the result of another.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1182,4 +1182,17 @@ def ealt(v1: Validation[_coconut_typevar_E_6, _coconut_typevar_A_6], v2: Validat
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ealt)  #154 (line in Coconut source)
 
 
-__all__ = ["Failure", "Success", "Validation", "validation", "validate", "andThen", "eitherToValidation", "validationToEither", "_Success", "_Failure", "_Validation", "vap", "ealt"]  #161 (line in Coconut source)
+__all__ = [  #161 (line in Coconut source)
+    "Failure",  #162 (line in Coconut source)
+    "Success",  #163 (line in Coconut source)
+    "Validation",  #164 (line in Coconut source)
+    "validation",  #165 (line in Coconut source)
+    "validate",  #166 (line in Coconut source)
+    "andThen",  #167 (line in Coconut source)
+    "eitherToValidation",  #168 (line in Coconut source)
+    "validationToEither",  #169 (line in Coconut source)
+    "_Success",  #170 (line in Coconut source)
+    "_Failure",  #171 (line in Coconut source)
+    "_Validation",  #172 (line in Coconut source)
+    "vap",  #173 (line in Coconut source)
+    "ealt"]  #174 (line in Coconut source)

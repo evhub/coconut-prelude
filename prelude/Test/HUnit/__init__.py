@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x581f9
+# __coconut_hash__ = 0xbcf78649
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Test/HUnit/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ label: label("name", t) makes a Test out of t, as test does, and names it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -342,7 +342,7 @@ def assertEqual(preface: str, expected: T.Any, actual: T.Any) -> Assertion:  #95
     """  #98 (line in Coconut source)
     if actual == expected:  #99 (line in Coconut source)
         return _coconut_tail_call_of(pure)(())  #99 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _raise(HUnitFailure(ExpectedButGot(Just(preface), _shown(expected), _shown(actual)))))  #99 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _raise(HUnitFailure(ExpectedButGot(Just(preface), _shown(expected), _shown(actual)))))  #100 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertEqual)  #95 (line in Coconut source)
@@ -1414,19 +1414,35 @@ else:  #313 (line in Coconut source)
 
 
 @_coconut_tco  #320 (line in Coconut source)
-def performTest(reportStart: _coconut.typing.Callable[[State, T.Any], IO[T.Any]], reportError: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]], reportFailure: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]], init: T.Any, t: Test,) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #320 (line in Coconut source)
+def performTest(  #320 (line in Coconut source)
+    reportStart: _coconut.typing.Callable[[State, T.Any], IO[T.Any]],  #321 (line in Coconut source)
+    reportError: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]],  #322 (line in Coconut source)
+    reportFailure: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]],  #323 (line in Coconut source)
+    init: T.Any,  #324 (line in Coconut source)
+    t: Test,  #325 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #326 (line in Coconut source)
     """
     performTest :: ReportStart us -> ReportProblem us -> ReportProblem us -> us -> Test -> IO (Counts, us)
     -- runs every test case, threading a state through the reports
     """  #330 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(foldlM(_coconut_partial(_perform, reportStart, reportError, reportFailure), (Counts(testCaseCount(t), 0, 0, 0), init), _cases((), t)), _none)  #331 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(foldlM(  #331 (line in Coconut source)
+        _coconut_partial(_perform, reportStart, reportError, reportFailure),  #332 (line in Coconut source)
+        (Counts(testCaseCount(t), 0, 0, 0), init),  #333 (line in Coconut source)
+        _cases((), t)),  #334 (line in Coconut source)
+        _none)  #335 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(performTest)  #320 (line in Coconut source)
 
 
 @_coconut_tco  #338 (line in Coconut source)
-def _perform(reportStart: _coconut.typing.Callable[[State, T.Any], IO[T.Any]], reportError: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]], reportFailure: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]], so_far: (_coconut.typing.Tuple[Counts, T.Any]), case_: (_coconut.typing.Tuple[Path, Assertion]),) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #338 (line in Coconut source)
+def _perform(  #338 (line in Coconut source)
+    reportStart: _coconut.typing.Callable[[State, T.Any], IO[T.Any]],  #339 (line in Coconut source)
+    reportError: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]],  #340 (line in Coconut source)
+    reportFailure: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]],  #341 (line in Coconut source)
+    so_far: (_coconut.typing.Tuple[Counts, T.Any]),  #342 (line in Coconut source)
+    case_: (_coconut.typing.Tuple[Path, Assertion]),  #343 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #344 (line in Coconut source)
     _coconut_where_done_0, _coconut_where_us_0 = so_far  #346 (line in Coconut source)
     _coconut_where_path_0, _coconut_where_assertion_0 = case_  #347 (line in Coconut source)
     _coconut_where_tried_0 = _coconut_where_done_0._replace(tried=_coconut_where_done_0.tried + 1)  #348 (line in Coconut source)
@@ -1613,7 +1629,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(putTextToHandle)  #378 (line in
 @_coconut_tco  #386 (line in Coconut source)
 def _put_line(handle: T.Any, progress: bool, line: str, lasting: bool, width: int) -> IO[int]:  #386 (line in Coconut source)
 # (width is that of the progress that's on the line now)
-    return _coconut_tail_call_of(IO)(lambda: ((handle.write("\r" + line.ljust(width) + "\n" if width else line + "\n"), 0)[1] if lasting else (handle.write("\r" + line.ljust(width)), handle.flush(), len(line))[2] if progress else width))  #388 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (  #388 (line in Coconut source)
+        (handle.write("\r" + line.ljust(width) + "\n" if width else line + "\n"), 0)[1] if lasting  #389 (line in Coconut source)
+        else (handle.write("\r" + line.ljust(width)), handle.flush(), len(line))[2] if progress  #390 (line in Coconut source)
+        else width))  #391 (line in Coconut source)
 
 
 #: putTextToShowS :: PutText ShowS
@@ -1621,7 +1640,8 @@ def _put_line(handle: T.Any, progress: bool, line: str, lasting: bool, width: in
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_line)  #386 (line in Coconut source)
 
 
-putTextToShowS: PutText = PutText(lambda line, lasting, func: IO(lambda: (lambda s: func(line + "\n" + s)) if lasting else func), ident)  #397 (line in Coconut source)
+putTextToShowS: PutText = PutText(  #397 (line in Coconut source)
+    lambda line, lasting, func: IO(lambda: (lambda s: func(line + "\n" + s)) if lasting else func), ident)  #398 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #397 (line in Coconut source)
 
 
@@ -1639,7 +1659,7 @@ def runTestText(out: PutText, t: Test) -> IO[(_coconut.typing.Tuple[Counts, T.An
             _coconut_match_set_name_us = _coconut_sentinel  #406 (line in Coconut source)
             done = _coconut_sentinel  #406 (line in Coconut source)
             us = _coconut_sentinel  #406 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #406 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #412 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #406 (line in Coconut source)
         if _coconut_match_args_len == 1:  #406 (line in Coconut source)
@@ -1656,9 +1676,14 @@ def runTestText(out: PutText, t: Test) -> IO[(_coconut.typing.Tuple[Counts, T.An
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \') `bind` (def ((done, us)) => out.put(showCounts(done), True, us) `bind` (us2 => IO(() => (done, us2))))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #406 (line in Coconut source)
         if _coconut_match_check_9 is False:  #406 (line in Coconut source)
             raise _coconut_FunctionMatchError(') `bind` (def ((done, us)) => out.put(showCounts(done), True, us) `bind` (us2 => IO(() => (done, us2))))', _coconut_match_args)  #406 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(out.put(showCounts(done), True, us), (lambda us2: IO(lambda: (done, us2))))  #406 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(out.put(showCounts(done), True, us), (lambda us2: IO(lambda: (done, us2))))  #412 (line in Coconut source)
 
-    return _coconut_tail_call_of((bind))(performTest(lambda state, us: out.put(showCounts(state.counts), False, us), _coconut_partial(_report_problem, out, "Error:", "Error in:   "), _coconut_partial(_report_problem, out, "Failure:", "Failure in: "), out.init, t), (_coconut_lambda_0))  #406 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(performTest(  #406 (line in Coconut source)
+        lambda state, us: out.put(showCounts(state.counts), False, us),  #407 (line in Coconut source)
+        _coconut_partial(_report_problem, out, "Error:", "Error in:   "),  #408 (line in Coconut source)
+        _coconut_partial(_report_problem, out, "Failure:", "Failure in: "),  #409 (line in Coconut source)
+        out.init,  #410 (line in Coconut source)
+        t), (_coconut_lambda_0))  #411 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTestText)  #402 (line in Coconut source)
@@ -1678,7 +1703,8 @@ def runTestTT(t: Test) -> IO[Counts]:  #419 (line in Coconut source)
     runTestTT :: Test -> IO Counts
     -- runs t, reporting on stderr
     """  #423 (line in Coconut source)
-    return _coconut_tail_call_of((bind))((bind)(IO(lambda: putTextToHandle(_sys.stderr, _sys.stderr.isatty())), (lambda out: runTestText(out, t))), (lambda result: IO(lambda: result[0])))  #424 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((bind)(IO(lambda: putTextToHandle(_sys.stderr, _sys.stderr.isatty())), (lambda out: runTestText(out, t))),  #424 (line in Coconut source)
+        (lambda result: IO(lambda: result[0])))  #425 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTestTT)  #419 (line in Coconut source)
@@ -1696,4 +1722,34 @@ def runTestTTAndExit(t: Test) -> IO[T.Any]:  #429 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTestTTAndExit)  #429 (line in Coconut source)
 
 
-__all__ = ["Test", "label", "FailureReason", "Reason", "ExpectedButGot", "formatFailureReason", "HUnitFailure", "assertFailure", "assertBool", "assertString", "assertEqual", "assertionPredicate", "assert_", "test", "testCaseCount", "Node", "testCasePaths", "showPath", "Counts", "State", "showCounts", "Result", "performTestCase", "performTest", "PutText", "putTextToHandle", "putTextToShowS", "runTestText", "runTestTT", "runTestTTAndExit", "_coconut_op_U40_U3d_U3f", "_coconut_op_U40_U3f_U3d", "_coconut_op_U40_U3f", "_coconut_op_U7e_U3d_U3f", "_coconut_op_U7e_U3f_U3d", "_coconut_op_U7e_U3f"]  #437 (line in Coconut source)
+__all__ = [  #437 (line in Coconut source)
+    "Test",  #438 (line in Coconut source)
+    "label",  #439 (line in Coconut source)
+    "FailureReason",  #440 (line in Coconut source)
+    "Reason",  #441 (line in Coconut source)
+    "ExpectedButGot",  #442 (line in Coconut source)
+    "formatFailureReason",  #443 (line in Coconut source)
+    "HUnitFailure",  #444 (line in Coconut source)
+    "assertFailure",  #445 (line in Coconut source)
+    "assertBool",  #446 (line in Coconut source)
+    "assertString",  #447 (line in Coconut source)
+    "assertEqual",  #448 (line in Coconut source)
+    "assertionPredicate",  #449 (line in Coconut source)
+    "assert_",  #450 (line in Coconut source)
+    "test",  #451 (line in Coconut source)
+    "testCaseCount",  #452 (line in Coconut source)
+    "Node",  #453 (line in Coconut source)
+    "testCasePaths",  #454 (line in Coconut source)
+    "showPath",  #455 (line in Coconut source)
+    "Counts",  #456 (line in Coconut source)
+    "State",  #457 (line in Coconut source)
+    "showCounts",  #458 (line in Coconut source)
+    "Result",  #459 (line in Coconut source)
+    "performTestCase",  #460 (line in Coconut source)
+    "performTest",  #461 (line in Coconut source)
+    "PutText",  #462 (line in Coconut source)
+    "putTextToHandle",  #463 (line in Coconut source)
+    "putTextToShowS",  #464 (line in Coconut source)
+    "runTestText",  #465 (line in Coconut source)
+    "runTestTT",  #466 (line in Coconut source)
+    "runTestTTAndExit", "_coconut_op_U40_U3d_U3f", "_coconut_op_U40_U3f_U3d", "_coconut_op_U40_U3f", "_coconut_op_U7e_U3d_U3f", "_coconut_op_U7e_U3f_U3d", "_coconut_op_U7e_U3f"]  #467 (line in Coconut source)

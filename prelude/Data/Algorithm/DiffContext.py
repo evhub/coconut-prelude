@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaa7079c7
+# __coconut_hash__ = 0xcc385c56
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Algorithm/DiffContext.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ the elements around each difference, as diff -u does.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -252,7 +252,8 @@ else:  #45 (line in Coconut source)
                 ys = _coconut_match_set_name_ys  #52 (line in Coconut source)
                 if len(xs) > (n if first or last else 2 * n):  #52 (line in Coconut source)
 
-                    return ([] if first else [Both(xs[:n], ys[:n]),]) + ([] if first or last else [None,]) + ([] if last else [Both(xs[len(xs) - n:], ys[len(ys) - n:]),])  #53 (line in Coconut source)
+                    return ([] if first else [Both(xs[:n], ys[:n]),]) + ([] if first or last else [None,]) + (  #53 (line in Coconut source)
+                        [] if last else [Both(xs[len(xs) - n:], ys[len(ys) - n:]),])  #54 (line in Coconut source)
                 else:  #52 (line in Coconut source)
                     _coconut_match_check_0 = False  #52 (line in Coconut source)
 
@@ -284,7 +285,9 @@ def _hunks(pieces: T.List[T.Any]) -> T.List[T.Any]:  #59 (line in Coconut source
     _coconut_where_breaks_0 = [i for i, piece in enumerate(pieces) if piece is None]  #65 (line in Coconut source)
 
 
-    return [[run for run in pieces[start:end] if not (_is_both(run) and not run.first)] for start, end in zip([0,] + [i + 1 for i in _coconut_where_breaks_0], _coconut_where_breaks_0 + [len(pieces),])]  #61 (line in Coconut source)
+    return [  #61 (line in Coconut source)
+        [run for run in pieces[start:end] if not (_is_both(run) and not run.first)]  #62 (line in Coconut source)
+        for start, end in zip([0,] + [i + 1 for i in _coconut_where_breaks_0], _coconut_where_breaks_0 + [len(pieces),])]  #63 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hunks)  #59 (line in Coconut source)
 
@@ -299,7 +302,8 @@ def getContextDiffNumbered(context: Maybe[int], xs: _coconut.typing.Sequence[Num
     runs = getGroupedDiffBy((_coconut.operator.eq), xs, ys)  #72 (line in Coconut source)
     if all(map(_is_both, runs)):  #73 (line in Coconut source)
         return []  #74 (line in Coconut source)
-    return _coconut_tail_call_of(_hunks)([piece for i, run in enumerate(runs) for piece in _pieces(context, i == 0, i == len(runs) - 1, run)])  #75 (line in Coconut source)
+    return _coconut_tail_call_of(_hunks)([  #75 (line in Coconut source)
+        piece for i, run in enumerate(runs) for piece in _pieces(context, i == 0, i == len(runs) - 1, run)])  #76 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(getContextDiffNumbered)  #68 (line in Coconut source)
@@ -527,10 +531,22 @@ def prettyContextDiff(old: str, new: str, diff: ContextDiff[Numbered[_coconut_ty
     -- as strs, in the format of diff -u; old and new are the names of the
     --  files, and pretty shows an element
     """  #125 (line in Coconut source)
-    return "".join((line + "\n" for line in ["--- {_coconut_format_0}".format(_coconut_format_0=(old)), "+++ {_coconut_format_0}".format(_coconut_format_0=(new))] + [line for hunk in diff for line in _hunk_lines(pretty, hunk)])) if diff else ""  #126 (line in Coconut source)
+    return "".join(  #126 (line in Coconut source)
+        (line + "\n"  #127 (line in Coconut source)
+        for line in ["--- {_coconut_format_0}".format(_coconut_format_0=(old)), "+++ {_coconut_format_0}".format(_coconut_format_0=(new))] + [line for hunk in diff for line in _hunk_lines(pretty, hunk)])  #128 (line in Coconut source)
+        ) if diff else ""  #129 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyContextDiff)  #120 (line in Coconut source)
 
 
-__all__ = ["ContextDiff", "Hunk", "getContextDiff", "prettyContextDiff", "getContextDiffNumbered", "Numbered", "numbered", "unnumber", "unNumberContextDiff"]  #132 (line in Coconut source)
+__all__ = [  #132 (line in Coconut source)
+    "ContextDiff",  #133 (line in Coconut source)
+    "Hunk",  #134 (line in Coconut source)
+    "getContextDiff",  #135 (line in Coconut source)
+    "prettyContextDiff",  #136 (line in Coconut source)
+    "getContextDiffNumbered",  #137 (line in Coconut source)
+    "Numbered",  #138 (line in Coconut source)
+    "numbered",  #139 (line in Coconut source)
+    "unnumber",  #140 (line in Coconut source)
+    "unNumberContextDiff"]  #141 (line in Coconut source)

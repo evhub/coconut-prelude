@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x593cad9f
+# __coconut_hash__ = 0xe13314
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Lens/Indexed.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ outer one's, or with <.> for a pair of both.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -226,4 +226,40 @@ def asIndex(k: T.Any) -> Indexed:  #100 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asIndex)  #100 (line in Coconut source)
 
 
-__all__ = ["indexing", "indexing64", "imap", "itraverse", "ifor", "imapM", "iforM", "imapAccumL", "imapAccumR", "itoList", "ifoldMap", "ifoldMap_", "ifoldr", "ifoldl", "ifoldr_", "ifoldl_", "itraverse_", "ifor_", "imapM_", "iforM_", "iconcatMap", "iany", "iall", "inone", "ifind", "ifoldrM", "ifoldlM", "itraversed", "selfIndex", "icompose", "indexBy", "reindexed", "indices", "index", "withIndex", "asIndex"]  #108 (line in Coconut source)
+__all__ = [  #108 (line in Coconut source)
+    "indexing",  #109 (line in Coconut source)
+    "indexing64",  #110 (line in Coconut source)
+    "imap",  #111 (line in Coconut source)
+    "itraverse",  #112 (line in Coconut source)
+    "ifor",  #113 (line in Coconut source)
+    "imapM",  #114 (line in Coconut source)
+    "iforM",  #115 (line in Coconut source)
+    "imapAccumL",  #116 (line in Coconut source)
+    "imapAccumR",  #117 (line in Coconut source)
+    "itoList",  #118 (line in Coconut source)
+    "ifoldMap",  #119 (line in Coconut source)
+    "ifoldMap_",  #120 (line in Coconut source)
+    "ifoldr",  #121 (line in Coconut source)
+    "ifoldl",  #122 (line in Coconut source)
+    "ifoldr_",  #123 (line in Coconut source)
+    "ifoldl_",  #124 (line in Coconut source)
+    "itraverse_",  #125 (line in Coconut source)
+    "ifor_",  #126 (line in Coconut source)
+    "imapM_",  #127 (line in Coconut source)
+    "iforM_",  #128 (line in Coconut source)
+    "iconcatMap",  #129 (line in Coconut source)
+    "iany",  #130 (line in Coconut source)
+    "iall",  #131 (line in Coconut source)
+    "inone",  #132 (line in Coconut source)
+    "ifind",  #133 (line in Coconut source)
+    "ifoldrM",  #134 (line in Coconut source)
+    "ifoldlM",  #135 (line in Coconut source)
+    "itraversed",  #136 (line in Coconut source)
+    "selfIndex",  #137 (line in Coconut source)
+    "icompose",  #138 (line in Coconut source)
+    "indexBy",  #139 (line in Coconut source)
+    "reindexed",  #140 (line in Coconut source)
+    "indices",  #141 (line in Coconut source)
+    "index",  #142 (line in Coconut source)
+    "withIndex",  #143 (line in Coconut source)
+    "asIndex"]  #144 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x407fc654
+# __coconut_hash__ = 0x98abc795
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Semiring/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ product_ are sum' and product', and every number is a WrappedNum already.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -185,7 +185,8 @@ class Ring(Semiring, T.Protocol):  #64 (line in Coconut source)
 
 def _is_num(x: T.Any) -> bool:  #72 (line in Coconut source)
     """Whether x has Python's own arithmetic (and isn't a sequence, whose + and * do other things)."""  #73 (line in Coconut source)
-    return (isinstance)(x, (_Number, _Decimal)) or (hasattr(x, "__add__") and hasattr(x, "__mul__") and not hasattr(x, "__iter__") and not hasattr(x, "__len__"))  #74 (line in Coconut source)
+    return (isinstance)(x, (_Number, _Decimal)) or (  #74 (line in Coconut source)
+        hasattr(x, "__add__") and hasattr(x, "__mul__") and not hasattr(x, "__iter__") and not hasattr(x, "__len__"))  #75 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_num)  #72 (line in Coconut source)
@@ -648,7 +649,8 @@ else:  #130 (line in Coconut source)
                 x = _coconut_match_set_name_x  #135 (line in Coconut source)
                 y = _coconut_match_set_name_y  #135 (line in Coconut source)
 
-                return _coconut_tail_call_of(ByType)("plus", lambda example: plus((asTypeOf)(x, example), (asTypeOf)(y, example)))  #135 (line in Coconut source)
+                return _coconut_tail_call_of(ByType)(  #135 (line in Coconut source)
+                    "plus", lambda example: plus((asTypeOf)(x, example), (asTypeOf)(y, example)))  #136 (line in Coconut source)
 
         if not _coconut_match_check_1:  #138 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #138 (line in Coconut source)
@@ -1027,7 +1029,8 @@ else:  #155 (line in Coconut source)
                 x = _coconut_match_set_name_x  #160 (line in Coconut source)
                 y = _coconut_match_set_name_y  #160 (line in Coconut source)
 
-                return _coconut_tail_call_of(ByType)("times", lambda example: times((asTypeOf)(x, example), (asTypeOf)(y, example)))  #160 (line in Coconut source)
+                return _coconut_tail_call_of(ByType)(  #160 (line in Coconut source)
+                    "times", lambda example: times((asTypeOf)(x, example), (asTypeOf)(y, example)))  #161 (line in Coconut source)
 
         if not _coconut_match_check_2:  #163 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #163 (line in Coconut source)
@@ -1246,7 +1249,8 @@ else:  #155 (line in Coconut source)
                 xs = _coconut_match_set_name_xs  #172 (line in Coconut source)
                 ys = _coconut_match_set_name_ys  #172 (line in Coconut source)
 
-                return _coconut_tail_call_of(fromListWith)(flip(plus), [(mappend(k1, k2), times(v1, v2)) for k1, v1 in xs.items() for k2, v2 in ys.items()])  #172 (line in Coconut source)
+                return _coconut_tail_call_of(fromListWith)(  #172 (line in Coconut source)
+                    flip(plus), [(mappend(k1, k2), times(v1, v2)) for k1, v1 in xs.items() for k2, v2 in ys.items()])  #173 (line in Coconut source)
 
         if not _coconut_match_check_2:  #175 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #175 (line in Coconut source)
@@ -1869,4 +1873,27 @@ class _Ap(Ap):  #339 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #347 (line in Coconut source)
 
-__all__ = ["Semiring", "Ring", "plus", "times", "zero", "one", "fromNatural", "power", "foldMapP", "foldMapT", "sum", "product", "sum_", "product_", "isZero", "isOne", "Add", "Mul", "Mod2", "negate", "fromInteger", "fromIntegral", "minus"]  #350 (line in Coconut source)
+__all__ = [  #350 (line in Coconut source)
+    "Semiring",  #351 (line in Coconut source)
+    "Ring",  #352 (line in Coconut source)
+    "plus",  #353 (line in Coconut source)
+    "times",  #354 (line in Coconut source)
+    "zero",  #355 (line in Coconut source)
+    "one",  #356 (line in Coconut source)
+    "fromNatural",  #357 (line in Coconut source)
+    "power",  #358 (line in Coconut source)
+    "foldMapP",  #359 (line in Coconut source)
+    "foldMapT",  #360 (line in Coconut source)
+    "sum",  #361 (line in Coconut source)
+    "product",  #362 (line in Coconut source)
+    "sum_",  #363 (line in Coconut source)
+    "product_",  #364 (line in Coconut source)
+    "isZero",  #365 (line in Coconut source)
+    "isOne",  #366 (line in Coconut source)
+    "Add",  #367 (line in Coconut source)
+    "Mul",  #368 (line in Coconut source)
+    "Mod2",  #369 (line in Coconut source)
+    "negate",  #370 (line in Coconut source)
+    "fromInteger",  #371 (line in Coconut source)
+    "fromIntegral",  #372 (line in Coconut source)
+    "minus"]  #373 (line in Coconut source)

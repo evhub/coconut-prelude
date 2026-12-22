@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ca3fb8a
+# __coconut_hash__ = 0x9059133e
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Test/Hspec/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -47,7 +47,7 @@ do before anything runs:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -158,5 +158,47 @@ from prelude.Test.Hspec.Core.Spec import fcontext  # NOQA (re-exported)  #44 (li
 from prelude.Test.Hspec.QuickCheck import prop  # NOQA (re-exported)  #48 (line in Coconut source)
 
 
-__all__ = ["Spec", "SpecM", "it", "specify", "describe", "context", "example", "parallel", "sequential", "runIO", "pending", "pendingWith", "xit", "xspecify", "xdescribe", "xcontext", "focus", "fit", "fspecify", "fdescribe", "fcontext", "prop", "ActionWith", "before", "before_", "beforeWith", "beforeAll", "beforeAll_", "beforeAllWith", "after", "after_", "afterAll", "afterAll_", "around", "around_", "aroundWith", "aroundAll", "aroundAll_", "aroundAllWith", "mapSubject", "ignoreSubject", "hspec"]  #51 (line in Coconut source)
+__all__ = [  #51 (line in Coconut source)
+    "Spec",  #52 (line in Coconut source)
+    "SpecM",  #53 (line in Coconut source)
+    "it",  #54 (line in Coconut source)
+    "specify",  #55 (line in Coconut source)
+    "describe",  #56 (line in Coconut source)
+    "context",  #57 (line in Coconut source)
+    "example",  #58 (line in Coconut source)
+    "parallel",  #59 (line in Coconut source)
+    "sequential",  #60 (line in Coconut source)
+    "runIO",  #61 (line in Coconut source)
+    "pending",  #62 (line in Coconut source)
+    "pendingWith",  #63 (line in Coconut source)
+    "xit",  #64 (line in Coconut source)
+    "xspecify",  #65 (line in Coconut source)
+    "xdescribe",  #66 (line in Coconut source)
+    "xcontext",  #67 (line in Coconut source)
+    "focus",  #68 (line in Coconut source)
+    "fit",  #69 (line in Coconut source)
+    "fspecify",  #70 (line in Coconut source)
+    "fdescribe",  #71 (line in Coconut source)
+    "fcontext",  #72 (line in Coconut source)
+    "prop",  #73 (line in Coconut source)
+    "ActionWith",  #74 (line in Coconut source)
+    "before",  #75 (line in Coconut source)
+    "before_",  #76 (line in Coconut source)
+    "beforeWith",  #77 (line in Coconut source)
+    "beforeAll",  #78 (line in Coconut source)
+    "beforeAll_",  #79 (line in Coconut source)
+    "beforeAllWith",  #80 (line in Coconut source)
+    "after",  #81 (line in Coconut source)
+    "after_",  #82 (line in Coconut source)
+    "afterAll",  #83 (line in Coconut source)
+    "afterAll_",  #84 (line in Coconut source)
+    "around",  #85 (line in Coconut source)
+    "around_",  #86 (line in Coconut source)
+    "aroundWith",  #87 (line in Coconut source)
+    "aroundAll",  #88 (line in Coconut source)
+    "aroundAll_",  #89 (line in Coconut source)
+    "aroundAllWith",  #90 (line in Coconut source)
+    "mapSubject",  #91 (line in Coconut source)
+    "ignoreSubject",  #92 (line in Coconut source)
+    "hspec"]  #93 (line in Coconut source)
 __all__.extend(_Expectations.__all__)  # NOQA (re-exported; pyright reads this form)  #95 (line in Coconut source)

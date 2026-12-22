@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x702c7ead
+# __coconut_hash__ = 0x1a52887a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Applicative/Free.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ they can be inspected (runAp_, effects) before they're run, or run at once.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -767,4 +767,12 @@ else:  #136 (line in Coconut source)
 
 
 
-__all__ = ["Ap", "liftAp", "effects", "runAp", "runAp_", "hoistAp", "retractAp", "iterAp"]  #142 (line in Coconut source)
+__all__ = [  #142 (line in Coconut source)
+    "Ap",  #143 (line in Coconut source)
+    "liftAp",  #144 (line in Coconut source)
+    "effects",  #145 (line in Coconut source)
+    "runAp",  #146 (line in Coconut source)
+    "runAp_",  #147 (line in Coconut source)
+    "hoistAp",  #148 (line in Coconut source)
+    "retractAp",  #149 (line in Coconut source)
+    "iterAp"]  #150 (line in Coconut source)

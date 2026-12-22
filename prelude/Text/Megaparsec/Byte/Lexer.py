@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfa51c38a
+# __coconut_hash__ = 0xf255e557
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Byte/Lexer.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ parsers of bytes). Import it with a name:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -207,4 +207,18 @@ def signed(spaces: Parsec[T.Any], p: Parsec[_coconut_typevar_N_0]) -> Parsec[_co
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(signed)  #69 (line in Coconut source)
 
 
-__all__ = ["space", "lexeme", "symbol", "symbol_", "skipLineComment", "skipBlockComment", "skipBlockCommentNested", "decimal", "binary", "octal", "hexadecimal", "scientific", "float", "signed"]  #77 (line in Coconut source)
+__all__ = [  #77 (line in Coconut source)
+    "space",  #78 (line in Coconut source)
+    "lexeme",  #79 (line in Coconut source)
+    "symbol",  #80 (line in Coconut source)
+    "symbol_",  #81 (line in Coconut source)
+    "skipLineComment",  #82 (line in Coconut source)
+    "skipBlockComment",  #83 (line in Coconut source)
+    "skipBlockCommentNested",  #84 (line in Coconut source)
+    "decimal",  #85 (line in Coconut source)
+    "binary",  #86 (line in Coconut source)
+    "octal",  #87 (line in Coconut source)
+    "hexadecimal",  #88 (line in Coconut source)
+    "scientific",  #89 (line in Coconut source)
+    "float",  #90 (line in Coconut source)
+    "signed"]  #91 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcc547e89
+# __coconut_hash__ = 0xbd8e146b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Aeson/KeyMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ frozendict from strs, with the functions of Data.Map.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -172,4 +172,52 @@ fromHashMapText = fromMap  #72 (line in Coconut source)
 toHashMapText = fromMap  #73 (line in Coconut source)
 
 
-__all__ = ["KeyMap", "alterF", "delete", "difference", "elems", "empty", "filter", "filterWithKey", "foldMapWithKey", "foldl", "foldl_", "foldr", "foldr_", "foldrWithKey", "fromList", "fromListWith", "insert", "insertWith", "intersection", "intersectionWith", "intersectionWithKey", "keys", "lookup", "map", "mapMaybe", "mapMaybeWithKey", "mapWithKey", "member", "null", "singleton", "size", "toAscList", "toList", "traverse", "traverseWithKey", "union", "unionWith", "unionWithKey", "alignWith", "mapKeyVal", "fromMap", "toMap", "fromHashMap", "toHashMap", "fromMapText", "toMapText", "fromHashMapText", "toHashMapText"]  #76 (line in Coconut source)
+__all__ = [  #76 (line in Coconut source)
+    "KeyMap",  #77 (line in Coconut source)
+    "alterF",  #78 (line in Coconut source)
+    "delete",  #79 (line in Coconut source)
+    "difference",  #80 (line in Coconut source)
+    "elems",  #81 (line in Coconut source)
+    "empty",  #82 (line in Coconut source)
+    "filter",  #83 (line in Coconut source)
+    "filterWithKey",  #84 (line in Coconut source)
+    "foldMapWithKey",  #85 (line in Coconut source)
+    "foldl",  #86 (line in Coconut source)
+    "foldl_",  #87 (line in Coconut source)
+    "foldr",  #88 (line in Coconut source)
+    "foldr_",  #89 (line in Coconut source)
+    "foldrWithKey",  #90 (line in Coconut source)
+    "fromList",  #91 (line in Coconut source)
+    "fromListWith",  #92 (line in Coconut source)
+    "insert",  #93 (line in Coconut source)
+    "insertWith",  #94 (line in Coconut source)
+    "intersection",  #95 (line in Coconut source)
+    "intersectionWith",  #96 (line in Coconut source)
+    "intersectionWithKey",  #97 (line in Coconut source)
+    "keys",  #98 (line in Coconut source)
+    "lookup",  #99 (line in Coconut source)
+    "map",  #100 (line in Coconut source)
+    "mapMaybe",  #101 (line in Coconut source)
+    "mapMaybeWithKey",  #102 (line in Coconut source)
+    "mapWithKey",  #103 (line in Coconut source)
+    "member",  #104 (line in Coconut source)
+    "null",  #105 (line in Coconut source)
+    "singleton",  #106 (line in Coconut source)
+    "size",  #107 (line in Coconut source)
+    "toAscList",  #108 (line in Coconut source)
+    "toList",  #109 (line in Coconut source)
+    "traverse",  #110 (line in Coconut source)
+    "traverseWithKey",  #111 (line in Coconut source)
+    "union",  #112 (line in Coconut source)
+    "unionWith",  #113 (line in Coconut source)
+    "unionWithKey",  #114 (line in Coconut source)
+    "alignWith",  #115 (line in Coconut source)
+    "mapKeyVal",  #116 (line in Coconut source)
+    "fromMap",  #117 (line in Coconut source)
+    "toMap",  #118 (line in Coconut source)
+    "fromHashMap",  #119 (line in Coconut source)
+    "toHashMap",  #120 (line in Coconut source)
+    "fromMapText",  #121 (line in Coconut source)
+    "toMapText",  #122 (line in Coconut source)
+    "fromHashMapText",  #123 (line in Coconut source)
+    "toHashMapText"]  #124 (line in Coconut source)

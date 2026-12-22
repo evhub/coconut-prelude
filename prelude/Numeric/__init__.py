@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeba31561
+# __coconut_hash__ = 0xd4dd7b49
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Numeric/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ exactly as Haskell does).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -117,11 +117,11 @@ def showSigned(show_pos: _coconut.typing.Callable[[T.Any], ShowS], d: int, x: T.
     -- shows x with show_pos, adding a minus sign (and parentheses, if
     --  the precedence d is above 6) for negative numbers
     """  #26 (line in Coconut source)
-    if x < 0 and d > 6:  #27 (line in Coconut source)
-        return (lambda s: "(-" + show_pos(-x)(")" + s))  #27 (line in Coconut source)
-    if x < 0:  #27 (line in Coconut source)
-        return (lambda s: "-" + show_pos(-x)(s))  #27 (line in Coconut source)
-    return _coconut_tail_call_of(show_pos)(x)  #27 (line in Coconut source)
+    if x < 0 and d > 6:  #28 (line in Coconut source)
+        return (lambda s: "(-" + show_pos(-x)(")" + s))  #28 (line in Coconut source)
+    if x < 0:  #29 (line in Coconut source)
+        return (lambda s: "-" + show_pos(-x)(s))  #29 (line in Coconut source)
+    return _coconut_tail_call_of(show_pos)(x)  #29 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showSigned)  #21 (line in Coconut source)
@@ -305,27 +305,27 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_exact_digits)  #99 (line in Co
 @_coconut_tco  #105 (line in Coconut source)
 def _base_exponent(base: int, x: _Fraction, e: int) -> int:  #105 (line in Coconut source)
     while True:  #105 (line in Coconut source)
-        if x >= _Fraction(base)**e:  #106 (line in Coconut source)
-            try:  #106 (line in Coconut source)
-                _coconut_tre_check_0 = _base_exponent is _coconut_recursive_func_0  #106 (line in Coconut source)
-            except _coconut.NameError:  #106 (line in Coconut source)
-                _coconut_tre_check_0 = False  #106 (line in Coconut source)
-            if _coconut_tre_check_0:  #106 (line in Coconut source)
-                (base, x, e,) = (base, x, e + 1,)  #106 (line in Coconut source)
-                continue  #106 (line in Coconut source)
-            else:  #106 (line in Coconut source)
-                return _coconut_tail_call_of(_base_exponent)(base, x, e + 1)  #106 (line in Coconut source)
-        if x < _Fraction(base)**(e - 1):  #106 (line in Coconut source)
-            try:  #106 (line in Coconut source)
-                _coconut_tre_check_0 = _base_exponent is _coconut_recursive_func_0  #106 (line in Coconut source)
-            except _coconut.NameError:  #106 (line in Coconut source)
-                _coconut_tre_check_0 = False  #106 (line in Coconut source)
-            if _coconut_tre_check_0:  #106 (line in Coconut source)
-                (base, x, e,) = (base, x, e - 1,)  #106 (line in Coconut source)
-                continue  #106 (line in Coconut source)
-            else:  #106 (line in Coconut source)
-                return _coconut_tail_call_of(_base_exponent)(base, x, e - 1)  #106 (line in Coconut source)
-        return e  #106 (line in Coconut source)
+        if x >= _Fraction(base)**e:  #107 (line in Coconut source)
+            try:  #107 (line in Coconut source)
+                _coconut_tre_check_0 = _base_exponent is _coconut_recursive_func_0  #107 (line in Coconut source)
+            except _coconut.NameError:  #107 (line in Coconut source)
+                _coconut_tre_check_0 = False  #107 (line in Coconut source)
+            if _coconut_tre_check_0:  #107 (line in Coconut source)
+                (base, x, e,) = (base, x, e + 1,)  #107 (line in Coconut source)
+                continue  #107 (line in Coconut source)
+            else:  #107 (line in Coconut source)
+                return _coconut_tail_call_of(_base_exponent)(base, x, e + 1)  #107 (line in Coconut source)
+        if x < _Fraction(base)**(e - 1):  #108 (line in Coconut source)
+            try:  #108 (line in Coconut source)
+                _coconut_tre_check_0 = _base_exponent is _coconut_recursive_func_0  #108 (line in Coconut source)
+            except _coconut.NameError:  #108 (line in Coconut source)
+                _coconut_tre_check_0 = False  #108 (line in Coconut source)
+            if _coconut_tre_check_0:  #108 (line in Coconut source)
+                (base, x, e,) = (base, x, e - 1,)  #108 (line in Coconut source)
+                continue  #108 (line in Coconut source)
+            else:  #108 (line in Coconut source)
+                return _coconut_tail_call_of(_base_exponent)(base, x, e - 1)  #108 (line in Coconut source)
+        return e  #108 (line in Coconut source)
         return None  #105 (line in Coconut source)
 
 
@@ -1400,4 +1400,31 @@ def log1mexp(x: float) -> float:  #367 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(log1mexp)  #367 (line in Coconut source)
 
 
-__all__ = ["showSigned", "showIntAtBase", "showInt", "showHex", "showOct", "showBin", "floatToDigits", "showEFloat", "showFFloat", "showGFloat", "showFFloatAlt", "showGFloatAlt", "showFloat", "showHFloat", "fromRat", "readInt", "readDec", "readOct", "readHex", "readBin", "readSigned", "readFloat", "lexDigits", "log1p", "expm1", "log1pexp", "log1mexp"]  #375 (line in Coconut source)
+__all__ = [  #375 (line in Coconut source)
+    "showSigned",  #376 (line in Coconut source)
+    "showIntAtBase",  #377 (line in Coconut source)
+    "showInt",  #378 (line in Coconut source)
+    "showHex",  #379 (line in Coconut source)
+    "showOct",  #380 (line in Coconut source)
+    "showBin",  #381 (line in Coconut source)
+    "floatToDigits",  #382 (line in Coconut source)
+    "showEFloat",  #383 (line in Coconut source)
+    "showFFloat",  #384 (line in Coconut source)
+    "showGFloat",  #385 (line in Coconut source)
+    "showFFloatAlt",  #386 (line in Coconut source)
+    "showGFloatAlt",  #387 (line in Coconut source)
+    "showFloat",  #388 (line in Coconut source)
+    "showHFloat",  #389 (line in Coconut source)
+    "fromRat",  #390 (line in Coconut source)
+    "readInt",  #391 (line in Coconut source)
+    "readDec",  #392 (line in Coconut source)
+    "readOct",  #393 (line in Coconut source)
+    "readHex",  #394 (line in Coconut source)
+    "readBin",  #395 (line in Coconut source)
+    "readSigned",  #396 (line in Coconut source)
+    "readFloat",  #397 (line in Coconut source)
+    "lexDigits",  #398 (line in Coconut source)
+    "log1p",  #399 (line in Coconut source)
+    "expm1",  #400 (line in Coconut source)
+    "log1pexp",  #401 (line in Coconut source)
+    "log1mexp"]  #402 (line in Coconut source)

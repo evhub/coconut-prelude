@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1f5fba23
+# __coconut_hash__ = 0x545e2c2f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/ByteString/Builder/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ building something up with it takes quadratic time.)
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -433,4 +433,65 @@ from prelude.Data.ByteString.Builder.RealFloat import floatDec  # NOQA (re-expor
 from prelude.Data.ByteString.Builder.RealFloat import doubleDec  # NOQA (re-exported; it needs Builder)  #265 (line in Coconut source)
 
 
-__all__ = ["Builder", "toLazyByteString", "hPutBuilder", "writeFile", "byteString", "lazyByteString", "shortByteString", "int8", "word8", "int16BE", "int32BE", "int64BE", "word16BE", "word32BE", "word64BE", "floatBE", "doubleBE", "int16LE", "int32LE", "int64LE", "word16LE", "word32LE", "word64LE", "floatLE", "doubleLE", "char7", "string7", "char8", "string8", "charUtf8", "stringUtf8", "intDec", "integerDec", "int8Dec", "int16Dec", "int32Dec", "int64Dec", "wordDec", "word8Dec", "word16Dec", "word32Dec", "word64Dec", "wordHex", "word8Hex", "word16Hex", "word32Hex", "word64Hex", "int8HexFixed", "int16HexFixed", "int32HexFixed", "int64HexFixed", "word8HexFixed", "word16HexFixed", "word32HexFixed", "word64HexFixed", "floatHexFixed", "doubleHexFixed", "byteStringHex", "lazyByteStringHex", "floatDec", "doubleDec"]  #268 (line in Coconut source)
+__all__ = [  #268 (line in Coconut source)
+    "Builder",  #269 (line in Coconut source)
+    "toLazyByteString",  #270 (line in Coconut source)
+    "hPutBuilder",  #271 (line in Coconut source)
+    "writeFile",  #272 (line in Coconut source)
+    "byteString",  #273 (line in Coconut source)
+    "lazyByteString",  #274 (line in Coconut source)
+    "shortByteString",  #275 (line in Coconut source)
+    "int8",  #276 (line in Coconut source)
+    "word8",  #277 (line in Coconut source)
+    "int16BE",  #278 (line in Coconut source)
+    "int32BE",  #279 (line in Coconut source)
+    "int64BE",  #280 (line in Coconut source)
+    "word16BE",  #281 (line in Coconut source)
+    "word32BE",  #282 (line in Coconut source)
+    "word64BE",  #283 (line in Coconut source)
+    "floatBE",  #284 (line in Coconut source)
+    "doubleBE",  #285 (line in Coconut source)
+    "int16LE",  #286 (line in Coconut source)
+    "int32LE",  #287 (line in Coconut source)
+    "int64LE",  #288 (line in Coconut source)
+    "word16LE",  #289 (line in Coconut source)
+    "word32LE",  #290 (line in Coconut source)
+    "word64LE",  #291 (line in Coconut source)
+    "floatLE",  #292 (line in Coconut source)
+    "doubleLE",  #293 (line in Coconut source)
+    "char7",  #294 (line in Coconut source)
+    "string7",  #295 (line in Coconut source)
+    "char8",  #296 (line in Coconut source)
+    "string8",  #297 (line in Coconut source)
+    "charUtf8",  #298 (line in Coconut source)
+    "stringUtf8",  #299 (line in Coconut source)
+    "intDec",  #300 (line in Coconut source)
+    "integerDec",  #301 (line in Coconut source)
+    "int8Dec",  #302 (line in Coconut source)
+    "int16Dec",  #303 (line in Coconut source)
+    "int32Dec",  #304 (line in Coconut source)
+    "int64Dec",  #305 (line in Coconut source)
+    "wordDec",  #306 (line in Coconut source)
+    "word8Dec",  #307 (line in Coconut source)
+    "word16Dec",  #308 (line in Coconut source)
+    "word32Dec",  #309 (line in Coconut source)
+    "word64Dec",  #310 (line in Coconut source)
+    "wordHex",  #311 (line in Coconut source)
+    "word8Hex",  #312 (line in Coconut source)
+    "word16Hex",  #313 (line in Coconut source)
+    "word32Hex",  #314 (line in Coconut source)
+    "word64Hex",  #315 (line in Coconut source)
+    "int8HexFixed",  #316 (line in Coconut source)
+    "int16HexFixed",  #317 (line in Coconut source)
+    "int32HexFixed",  #318 (line in Coconut source)
+    "int64HexFixed",  #319 (line in Coconut source)
+    "word8HexFixed",  #320 (line in Coconut source)
+    "word16HexFixed",  #321 (line in Coconut source)
+    "word32HexFixed",  #322 (line in Coconut source)
+    "word64HexFixed",  #323 (line in Coconut source)
+    "floatHexFixed",  #324 (line in Coconut source)
+    "doubleHexFixed",  #325 (line in Coconut source)
+    "byteStringHex",  #326 (line in Coconut source)
+    "lazyByteStringHex",  #327 (line in Coconut source)
+    "floatDec",  #328 (line in Coconut source)
+    "doubleDec"]  #329 (line in Coconut source)

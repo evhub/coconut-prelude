@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x725b6924
+# __coconut_hash__ = 0xc285e139
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/Parsec/Perm.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ the parsers were given in.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -159,7 +159,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(permute)  #32 (line in Coconut 
 def _permute(func: _coconut.typing.Callable[..., T.Any], items: T.Tuple[T.Any, ...], results: T.Dict[int, T.Any]) -> Parsec[T.Any]:  #40 (line in Coconut source)
     _coconut_where_remaining_0 = [(i, item) for i, item in enumerate(items) if i not in results]  #42 (line in Coconut source)
 # (the results are finished if every parser that hasn't run has a default)
-    _coconut_where_finished_0 = [parserReturn(func(*(results[i] if i in results else default.x for i, (_, default) in enumerate(items)))),] if all(((isinstance)(default, Just) for _, (_, default) in _coconut_where_remaining_0)) else []  #44 (line in Coconut source)
+    _coconut_where_finished_0 = [  #44 (line in Coconut source)
+        parserReturn(func(*(results[i] if i in results else default.x for i, (_, default) in enumerate(items)))),  #45 (line in Coconut source)
+        ] if all(((isinstance)(default, Just) for _, (_, default) in _coconut_where_remaining_0)) else []  #46 (line in Coconut source)
 
 
     return _coconut_tail_call_of(choice)([p.__bind__(_coconut_partial(_with_result, func, items, results, i)) for i, (p, _) in _coconut_where_remaining_0] + _coconut_where_finished_0)  #41 (line in Coconut source)
@@ -241,4 +243,8 @@ def _coconut_op_U3c_U24_U3f_U3e(func: _coconut.typing.Callable[..., T.Any], opti
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U24_U3f_U3e)  #93 (line in Coconut source)
 
 
-__all__ = ["PermParser", "StreamPermParser", "permute", "newperm", "_coconut_op_U3c_U7c_U7c_U3e", "_coconut_op_U3c_U24_U24_U3e", "_coconut_op_U3c_U7c_U3f_U3e", "_coconut_op_U3c_U24_U3f_U3e"]  #100 (line in Coconut source)
+__all__ = [  #100 (line in Coconut source)
+    "PermParser",  #101 (line in Coconut source)
+    "StreamPermParser",  #102 (line in Coconut source)
+    "permute",  #103 (line in Coconut source)
+    "newperm", "_coconut_op_U3c_U7c_U7c_U3e", "_coconut_op_U3c_U24_U24_U3e", "_coconut_op_U3c_U7c_U3f_U3e", "_coconut_op_U3c_U24_U3f_U3e"]  #104 (line in Coconut source)

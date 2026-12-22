@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9bb6b9b2
+# __coconut_hash__ = 0x84848cdf
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Conduit/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -50,7 +50,7 @@ with a C after the names that Coconut or the Prelude also has: mapC, sumC.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1771,7 +1771,7 @@ def bracketP(acquire: T.Any, free: _coconut.typing.Callable[[T.Any], T.Any], use
             _coconut_match_set_name_x = _coconut_sentinel  #410 (line in Coconut source)
             key = _coconut_sentinel  #410 (line in Coconut source)
             x = _coconut_sentinel  #410 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #410 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #411 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #410 (line in Coconut source)
         if _coconut_match_args_len == 1:  #410 (line in Coconut source)
@@ -1788,7 +1788,7 @@ def bracketP(acquire: T.Any, free: _coconut.typing.Callable[[T.Any], T.Any], use
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_Action(allocate(acquire, free)) `bind` (def ((key, x)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #410 (line in Coconut source)
         if _coconut_match_check_2 is False:  #410 (line in Coconut source)
             raise _coconut_FunctionMatchError('_Action(allocate(acquire, free)) `bind` (def ((key, x)) => (', _coconut_match_args)  #410 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(use(x), (lambda result: (bind)(_Action(release(key)), const(_Return(result)))))  #410 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(use(x), (lambda result: (bind)(_Action(release(key)), const(_Return(result)))))  #411 (line in Coconut source)
 
     return _coconut_tail_call_of((bind))(_Action(allocate(acquire, free)), (_coconut_lambda_0))  #410 (line in Coconut source)
 
@@ -1852,7 +1852,9 @@ _coconut_typevar_R_10 = _coconut.typing.TypeVar("_coconut_typevar_R_10", infer_v
 _coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #449 (line in Coconut source)
 
 @_coconut_tco  #449 (line in Coconut source)
-def fuseBothMaybe(source: ConduitT[_coconut_typevar_A_2, _coconut_typevar_B_1, _coconut_typevar_R_10], sink: ConduitT[_coconut_typevar_B_1, _coconut_typevar_C_1, _coconut_typevar_S_4]) -> ConduitT[_coconut_typevar_A_2, _coconut_typevar_C_1, (_coconut.typing.Tuple[Maybe[_coconut_typevar_R_10], _coconut_typevar_S_4])]:  #449 (line in Coconut source)
+def fuseBothMaybe(  #449 (line in Coconut source)
+    source: ConduitT[_coconut_typevar_A_2, _coconut_typevar_B_1, _coconut_typevar_R_10], sink: ConduitT[_coconut_typevar_B_1, _coconut_typevar_C_1, _coconut_typevar_S_4]  #450 (line in Coconut source)
+    ) -> ConduitT[_coconut_typevar_A_2, _coconut_typevar_C_1, (_coconut.typing.Tuple[Maybe[_coconut_typevar_R_10], _coconut_typevar_S_4])]:  #451 (line in Coconut source)
     """
     fuseBothMaybe :: Monad m => ConduitT a b m r1 -> ConduitT b c m r2 -> ConduitT a c m (Maybe r1, r2)
     -- fuse, with source's result as well if it finished
@@ -1958,7 +1960,9 @@ _coconut_typevar_C_4 = _coconut.typing.TypeVar("_coconut_typevar_C_4", infer_var
 _coconut_typevar_R_13 = _coconut.typing.TypeVar("_coconut_typevar_R_13", infer_variance=True)  #482 (line in Coconut source)
 
 @_coconut_tco  #482 (line in Coconut source)
-def fuseReturnLeftovers(source: ConduitT[_coconut_typevar_A_5, _coconut_typevar_B_4, T.Any], sink: ConduitT[_coconut_typevar_B_4, _coconut_typevar_C_4, _coconut_typevar_R_13]) -> ConduitT[_coconut_typevar_A_5, _coconut_typevar_C_4, (_coconut.typing.Tuple[_coconut_typevar_R_13, T.List[_coconut_typevar_B_4]])]:  #482 (line in Coconut source)
+def fuseReturnLeftovers(  #482 (line in Coconut source)
+    source: ConduitT[_coconut_typevar_A_5, _coconut_typevar_B_4, T.Any], sink: ConduitT[_coconut_typevar_B_4, _coconut_typevar_C_4, _coconut_typevar_R_13]  #483 (line in Coconut source)
+    ) -> ConduitT[_coconut_typevar_A_5, _coconut_typevar_C_4, (_coconut.typing.Tuple[_coconut_typevar_R_13, T.List[_coconut_typevar_B_4]])]:  #484 (line in Coconut source)
     """
     fuseReturnLeftovers :: Monad m => ConduitT a b m () -> ConduitT b c m r -> ConduitT a c m (r, [b])
     -- fuse, with whatever sink put back at the end
@@ -1975,7 +1979,9 @@ _coconut_typevar_C_5 = _coconut.typing.TypeVar("_coconut_typevar_C_5", infer_var
 _coconut_typevar_R_14 = _coconut.typing.TypeVar("_coconut_typevar_R_14", infer_variance=True)  #492 (line in Coconut source)
 
 @_coconut_tco  #492 (line in Coconut source)
-def fuseLeftovers(func: _coconut.typing.Callable[[T.List[_coconut_typevar_B_5]], _coconut.typing.Iterable[_coconut_typevar_A_6]], source: ConduitT[_coconut_typevar_A_6, _coconut_typevar_B_5, T.Any], sink: ConduitT[_coconut_typevar_B_5, _coconut_typevar_C_5, _coconut_typevar_R_14]) -> ConduitT[_coconut_typevar_A_6, _coconut_typevar_C_5, _coconut_typevar_R_14]:  #492 (line in Coconut source)
+def fuseLeftovers(  #492 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.List[_coconut_typevar_B_5]], _coconut.typing.Iterable[_coconut_typevar_A_6]], source: ConduitT[_coconut_typevar_A_6, _coconut_typevar_B_5, T.Any], sink: ConduitT[_coconut_typevar_B_5, _coconut_typevar_C_5, _coconut_typevar_R_14]  #493 (line in Coconut source)
+    ) -> ConduitT[_coconut_typevar_A_6, _coconut_typevar_C_5, _coconut_typevar_R_14]:  #494 (line in Coconut source)
     """
     fuseLeftovers :: Monad m => ([b] -> [a]) -> ConduitT a b m () -> ConduitT b c m r -> ConduitT a c m r
     -- fuse, where func makes what to put back from what sink put back
@@ -1988,7 +1994,7 @@ def fuseLeftovers(func: _coconut.typing.Callable[[T.List[_coconut_typevar_B_5]],
             _coconut_match_set_name_leftovers = _coconut_sentinel  #499 (line in Coconut source)
             result = _coconut_sentinel  #499 (line in Coconut source)
             leftovers = _coconut_sentinel  #499 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #499 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #500 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #499 (line in Coconut source)
         if _coconut_match_args_len == 1:  #499 (line in Coconut source)
@@ -2005,7 +2011,7 @@ def fuseLeftovers(func: _coconut.typing.Callable[[T.List[_coconut_typevar_B_5]],
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'fuseReturnLeftovers(source, sink) `bind` (def ((result, leftovers)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #499 (line in Coconut source)
         if _coconut_match_check_4 is False:  #499 (line in Coconut source)
             raise _coconut_FunctionMatchError('fuseReturnLeftovers(source, sink) `bind` (def ((result, leftovers)) => (', _coconut_match_args)  #499 (line in Coconut source)
-        return (_Under(_in_order(_Leftover, list(reversed(list(func(leftovers))))), _Then(lambda _: _Return(result))))  #499 (line in Coconut source)
+        return (_Under(_in_order(_Leftover, list(reversed(list(func(leftovers))))), _Then(lambda _: _Return(result))))  #500 (line in Coconut source)
 
     return _coconut_tail_call_of((bind))(fuseReturnLeftovers(source, sink), (_coconut_lambda_1))  #499 (line in Coconut source)
 
@@ -2139,7 +2145,9 @@ _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_var
 _coconut_typevar_R_18 = _coconut.typing.TypeVar("_coconut_typevar_R_18", infer_variance=True)  #546 (line in Coconut source)
 
 @_coconut_tco  #546 (line in Coconut source)
-def connectResumeConduit(source: SealedConduitT[_coconut_typevar_A_7, _coconut_typevar_B_6, T.Any], sink: ConduitT[_coconut_typevar_B_6, T.Any, _coconut_typevar_R_18]) -> ConduitT[_coconut_typevar_A_7, T.Any, (_coconut.typing.Tuple[SealedConduitT[_coconut_typevar_A_7, _coconut_typevar_B_6, T.Any], _coconut_typevar_R_18])]:  #546 (line in Coconut source)
+def connectResumeConduit(  #546 (line in Coconut source)
+    source: SealedConduitT[_coconut_typevar_A_7, _coconut_typevar_B_6, T.Any], sink: ConduitT[_coconut_typevar_B_6, T.Any, _coconut_typevar_R_18]  #547 (line in Coconut source)
+    ) -> ConduitT[_coconut_typevar_A_7, T.Any, (_coconut.typing.Tuple[SealedConduitT[_coconut_typevar_A_7, _coconut_typevar_B_6, T.Any], _coconut_typevar_R_18])]:  #548 (line in Coconut source)
     """
     connectResumeConduit :: Monad m => SealedConduitT a b m () -> ConduitT b Void m r -> ConduitT a Void m (SealedConduitT a b m (), r)
     connectResumeConduit = (=$$++)
@@ -2203,7 +2211,8 @@ def _coconut_op_U24_U24_U2b_U2d(source: SealedConduitT[T.Any, T.Any, T.Any], sin
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U24_U24_U2b_U2d)  #590 (line in Coconut source)
 
 
-def _coconut_op_U24_U3d_U2b(source: SealedConduitT[T.Any, T.Any, T.Any], p: ConduitT[T.Any, T.Any, T.Any]) -> SealedConduitT[T.Any, T.Any, T.Any]:  #598 (line in Coconut source)
+def _coconut_op_U24_U3d_U2b(source: SealedConduitT[T.Any, T.Any, T.Any],  #599 (line in Coconut source)
+    p: ConduitT[T.Any, T.Any, T.Any]) -> SealedConduitT[T.Any, T.Any, T.Any]:  #600 (line in Coconut source)
     """
     ($=+) :: Monad m => SealedConduitT () a m () -> ConduitT a b m () -> SealedConduitT () b m ()
     -- fuse, for what's left of a source
@@ -2215,7 +2224,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U24_U3d_U2b)  #598 
 
 
 @_coconut_tco  #608 (line in Coconut source)
-def _coconut_op_U3d_U24_U24_U2b(source: ConduitT[T.Any, T.Any, T.Any], sink: ConduitT[T.Any, T.Any, T.Any]) -> ConduitT[T.Any, T.Any, T.Any]:  #608 (line in Coconut source)
+def _coconut_op_U3d_U24_U24_U2b(source: ConduitT[T.Any, T.Any, T.Any],  #609 (line in Coconut source)
+    sink: ConduitT[T.Any, T.Any, T.Any]) -> ConduitT[T.Any, T.Any, T.Any]:  #610 (line in Coconut source)
     """
     (=$$+) :: Monad m => ConduitT a b m () -> ConduitT b Void m r -> ConduitT a Void m (SealedConduitT a b m (), r)
     -- fuse, with what's left of source, to go on from with =$$++ or =$$+-
@@ -2227,7 +2237,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3d_U24_U24_U2b)  #
 
 
 @_coconut_tco  #618 (line in Coconut source)
-def _coconut_op_U3d_U24_U24_U2b_U2d(source: SealedConduitT[T.Any, T.Any, T.Any], sink: ConduitT[T.Any, T.Any, T.Any]) -> ConduitT[T.Any, T.Any, T.Any]:  #618 (line in Coconut source)
+def _coconut_op_U3d_U24_U24_U2b_U2d(source: SealedConduitT[T.Any, T.Any, T.Any],  #619 (line in Coconut source)
+    sink: ConduitT[T.Any, T.Any, T.Any]) -> ConduitT[T.Any, T.Any, T.Any]:  #620 (line in Coconut source)
     """
     (=$$+-) :: Monad m => SealedConduitT i o m () -> ConduitT o Void m r -> ConduitT i Void m r
     """  #623 (line in Coconut source)
@@ -2569,7 +2580,10 @@ def catchC(p: ConduitT[_coconut_typevar_I_16, _coconut_typevar_O_16, _coconut_ty
     --  does, up- or downstream). As with catch, handler gets the exceptions of
     --  the type that its parameter is annotated with.
     """  #713 (line in Coconut source)
-    return _coconut_tail_call_of(through)(lambda action: _catch_type(_handled_type(handler), fmap(Right, action), _coconut_base_compose(Left, (pure, 0, False))), lambda tried: handler(tried.x) if (isinstance)(tried, Left) else proceed(ident, _coconut_complex_partial(catchC, {1: handler}, 2, ()), tried.x), p)  #714 (line in Coconut source)
+    return _coconut_tail_call_of(through)(  #714 (line in Coconut source)
+        lambda action: _catch_type(_handled_type(handler), fmap(Right, action), _coconut_base_compose(Left, (pure, 0, False))),  #715 (line in Coconut source)
+        lambda tried: handler(tried.x) if (isinstance)(tried, Left) else proceed(ident, _coconut_complex_partial(catchC, {1: handler}, 2, ()), tried.x),  #716 (line in Coconut source)
+        p)  #717 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchC)  #707 (line in Coconut source)
@@ -2600,7 +2614,10 @@ def tryC(p: ConduitT[_coconut_typevar_I_18, _coconut_typevar_O_18, _coconut_type
     tryC :: (MonadUnliftIO m, Exception e) => ConduitT i o m r -> ConduitT i o m (Either e r)
     -- Left(e) if p raises an exc_type, as with try_
     """  #732 (line in Coconut source)
-    return _coconut_tail_call_of(through)(lambda action: _catch_type(exc_type, fmap(Right, action), _coconut_base_compose(Left, (pure, 0, False))), lambda tried: _Return(tried) if (isinstance)(tried, Left) else proceed(ident, _coconut_complex_partial(tryC, {1: exc_type}, 2, ()), tried.x), p.__fmap__(Right))  #733 (line in Coconut source)
+    return _coconut_tail_call_of(through)(  #733 (line in Coconut source)
+        lambda action: _catch_type(exc_type, fmap(Right, action), _coconut_base_compose(Left, (pure, 0, False))),  #734 (line in Coconut source)
+        lambda tried: _Return(tried) if (isinstance)(tried, Left) else proceed(ident, _coconut_complex_partial(tryC, {1: exc_type}, 2, ()), tried.x),  #735 (line in Coconut source)
+        p.__fmap__(Right))  #736 (line in Coconut source)
 
 
 # Conduits next to each other:
@@ -2743,7 +2760,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipSinks)  #775 (line in Coconu
 @_coconut_tco  #783 (line in Coconut source)
 def _zip_conduits(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], p1: _C, p2: _C) -> _C:  #783 (line in Coconut source)
 # (what one of them puts back is only for itself)
-    return _coconut_tail_call_of((bind))(_until_await(fuse(_forward, p1)), (lambda stepped1: ((bind)(_until_await(fuse(_forward, p2)), (lambda stepped2: _zip_steps(func, stepped1, stepped2))))))  #785 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_until_await(fuse(_forward, p1)), (lambda stepped1:  #785 (line in Coconut source)
+        ((bind)(_until_await(fuse(_forward, p2)), (lambda stepped2: _zip_steps(func, stepped1, stepped2))))))  #786 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_zip_conduits)  #783 (line in Coconut source)
@@ -2815,7 +2833,8 @@ else:  #790 (line in Coconut source)
                 stepped1 = _coconut_match_set_name_stepped1  #797 (line in Coconut source)
                 stepped2 = _coconut_match_set_name_stepped2  #797 (line in Coconut source)
 
-                return _coconut_tail_call_of(_await_with)(lambda x: ((bind)(_go_on(stepped1, x), (lambda next1: (bind)(_go_on(stepped2, x), (lambda next2: _zip_steps(func, next1, next2)))))))  #797 (line in Coconut source)
+                return _coconut_tail_call_of(_await_with)(lambda x:  #797 (line in Coconut source)
+                    ((bind)(_go_on(stepped1, x), (lambda next1: (bind)(_go_on(stepped2, x), (lambda next2: _zip_steps(func, next1, next2)))))))  #798 (line in Coconut source)
 
 
 
@@ -3178,7 +3197,9 @@ def mergeSource(source: Source[_coconut_typevar_A_13]) -> Conduit[_coconut_typev
     -- pairs each input with something from source, until either ends:
     --  mergeSource(yieldMany(count())) numbers them
     """  #897 (line in Coconut source)
-    return _coconut_tail_call_of(_await_with)(_coconut_lambda_partial(_maybe_do, lambda x: (bind)(_next_output(source), (lambda output: (_Leftover(x) if (isinstance)(output, Left) else _Under(_Yield((output.x[0], x)), _Then(lambda _: mergeSource(output.x[1]))))))))  #898 (line in Coconut source)
+    return _coconut_tail_call_of(_await_with)(_coconut_lambda_partial(_maybe_do, lambda x: (bind)(_next_output(source), (lambda output: (  #898 (line in Coconut source)
+        _Leftover(x) if (isinstance)(output, Left)  #899 (line in Coconut source)
+        else _Under(_Yield((output.x[0], x)), _Then(lambda _: mergeSource(output.x[1]))))))))  #900 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeSource)  #892 (line in Coconut source)
@@ -3344,7 +3365,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(sourceToList)  #930 (line in Co
 
 @_coconut_tco  #937 (line in Coconut source)
 def _collect(source: _C, collected: T.Any) -> _C:  #937 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_next_output(source), (lambda output: (_Return(collected) if (isinstance)(output, Left) else _collect(output.x[1], (output.x[0], collected)))))  #938 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_next_output(source), (lambda output: (  #938 (line in Coconut source)
+        _Return(collected) if (isinstance)(output, Left) else _collect(output.x[1], (output.x[0], collected)))))  #939 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_collect)  #937 (line in Coconut source)
@@ -3493,4 +3515,71 @@ else:  #943 (line in Coconut source)
     _coconut_union_Flush.__union__ = _coconut_union_Flush  #943 (line in Coconut source)
     Flush = _coconut_union_Flush  #943 (line in Coconut source)
 
-__all__ = ["ConduitM", "Source", "Conduit", "Sink", "Producer", "Consumer", "lift", "liftIO", "Finished", "Awaited", "Yielded", "PutBack", "Chunk", "Flush_", "await_", "leftover", "ConduitT", "Stepped", "asConduit", "runConduit", "runConduitPure", "runConduitRes", "step", "through", "proceed", "yield_", "yieldM", "awaitForever", "toProducer", "toConsumer", "bracketP", "fuse", "connect", "fuseBothMaybe", "fuseBoth", "fuseUpstream", "fuseReturnLeftovers", "fuseLeftovers", "SealedConduitT", "sealConduitT", "unsealConduitT", "connectResumeConduit", "connectResume", "unconsM", "unconsEitherM", "transPipe", "mapOutput", "mapOutputMaybe", "mapInput", "mapInputM", "catchC", "handleC", "tryC", "zipSources", "zipSourcesApp", "zipConduitApp", "zipSinks", "ZipSource", "ZipSink", "ZipConduit", "sequenceSources", "sequenceSinks", "sequenceConduits", "mergeSource", "passthroughSink", "sourceToList", "Flush", "_coconut_op_U2e_U7c", "_coconut_op_U3d_U24_U3d", "_coconut_op_U24_U3d", "_coconut_op_U3d_U24", "_coconut_op_U24_U24", "_coconut_op_U24_U24_U2b", "_coconut_op_U24_U24_U2b_U2b", "_coconut_op_U3d_U24_U24_U2b_U2b", "_coconut_op_U24_U24_U2b_U2d", "_coconut_op_U24_U3d_U2b", "_coconut_op_U3d_U24_U24_U2b", "_coconut_op_U3d_U24_U24_U2b_U2d"]  #960 (line in Coconut source)
+__all__ = [  #960 (line in Coconut source)
+    "ConduitM",  #961 (line in Coconut source)
+    "Source",  #962 (line in Coconut source)
+    "Conduit",  #963 (line in Coconut source)
+    "Sink",  #964 (line in Coconut source)
+    "Producer",  #965 (line in Coconut source)
+    "Consumer",  #966 (line in Coconut source)
+    "lift",  #967 (line in Coconut source)
+    "liftIO",  #968 (line in Coconut source)
+    "Finished",  #969 (line in Coconut source)
+    "Awaited",  #970 (line in Coconut source)
+    "Yielded",  #971 (line in Coconut source)
+    "PutBack",  #972 (line in Coconut source)
+    "Chunk",  #973 (line in Coconut source)
+    "Flush_",  #974 (line in Coconut source)
+    "await_",  #975 (line in Coconut source)
+    "leftover",  #976 (line in Coconut source)
+    "ConduitT",  #977 (line in Coconut source)
+    "Stepped",  #978 (line in Coconut source)
+    "asConduit",  #979 (line in Coconut source)
+    "runConduit",  #980 (line in Coconut source)
+    "runConduitPure",  #981 (line in Coconut source)
+    "runConduitRes",  #982 (line in Coconut source)
+    "step",  #983 (line in Coconut source)
+    "through",  #984 (line in Coconut source)
+    "proceed",  #985 (line in Coconut source)
+    "yield_",  #986 (line in Coconut source)
+    "yieldM",  #987 (line in Coconut source)
+    "awaitForever",  #988 (line in Coconut source)
+    "toProducer",  #989 (line in Coconut source)
+    "toConsumer",  #990 (line in Coconut source)
+    "bracketP",  #991 (line in Coconut source)
+    "fuse",  #992 (line in Coconut source)
+    "connect",  #993 (line in Coconut source)
+    "fuseBothMaybe",  #994 (line in Coconut source)
+    "fuseBoth",  #995 (line in Coconut source)
+    "fuseUpstream",  #996 (line in Coconut source)
+    "fuseReturnLeftovers",  #997 (line in Coconut source)
+    "fuseLeftovers",  #998 (line in Coconut source)
+    "SealedConduitT",  #999 (line in Coconut source)
+    "sealConduitT",  #1000 (line in Coconut source)
+    "unsealConduitT",  #1001 (line in Coconut source)
+    "connectResumeConduit",  #1002 (line in Coconut source)
+    "connectResume",  #1003 (line in Coconut source)
+    "unconsM",  #1004 (line in Coconut source)
+    "unconsEitherM",  #1005 (line in Coconut source)
+    "transPipe",  #1006 (line in Coconut source)
+    "mapOutput",  #1007 (line in Coconut source)
+    "mapOutputMaybe",  #1008 (line in Coconut source)
+    "mapInput",  #1009 (line in Coconut source)
+    "mapInputM",  #1010 (line in Coconut source)
+    "catchC",  #1011 (line in Coconut source)
+    "handleC",  #1012 (line in Coconut source)
+    "tryC",  #1013 (line in Coconut source)
+    "zipSources",  #1014 (line in Coconut source)
+    "zipSourcesApp",  #1015 (line in Coconut source)
+    "zipConduitApp",  #1016 (line in Coconut source)
+    "zipSinks",  #1017 (line in Coconut source)
+    "ZipSource",  #1018 (line in Coconut source)
+    "ZipSink",  #1019 (line in Coconut source)
+    "ZipConduit",  #1020 (line in Coconut source)
+    "sequenceSources",  #1021 (line in Coconut source)
+    "sequenceSinks",  #1022 (line in Coconut source)
+    "sequenceConduits",  #1023 (line in Coconut source)
+    "mergeSource",  #1024 (line in Coconut source)
+    "passthroughSink",  #1025 (line in Coconut source)
+    "sourceToList",  #1026 (line in Coconut source)
+    "Flush", "_coconut_op_U2e_U7c", "_coconut_op_U3d_U24_U3d", "_coconut_op_U24_U3d", "_coconut_op_U3d_U24", "_coconut_op_U24_U24", "_coconut_op_U24_U24_U2b", "_coconut_op_U24_U24_U2b_U2b", "_coconut_op_U3d_U24_U24_U2b_U2b", "_coconut_op_U24_U24_U2b_U2d", "_coconut_op_U24_U3d_U2b", "_coconut_op_U3d_U24_U24_U2b", "_coconut_op_U3d_U24_U24_U2b_U2d"]  #1027 (line in Coconut source)

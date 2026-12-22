@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6c270569
+# __coconut_hash__ = 0x7171d1ac
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_system2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -171,7 +171,8 @@ posix_only = pytest.mark.skipif(os.name == "nt", reason="POSIX paths and command
 @posix_only  #83 (line in Coconut source)
 def test_drives() -> None:  #84 (line in Coconut source)
 # the examples in System.FilePath's documentation
-    assert [splitDrive(p) for p in ("/test", "//test", "test/file", "file")] == [("/", "test"), ("//", "test"), ("", "test/file"), ("", "file")]  #86 (line in Coconut source)
+    assert [splitDrive(p) for p in ("/test", "//test", "test/file", "file")] == [  #86 (line in Coconut source)
+        ("/", "test"), ("//", "test"), ("", "test/file"), ("", "file")]  #87 (line in Coconut source)
     assert [isDrive(p) for p in ("/", "/foo", "")] == [True, False, False]  #89 (line in Coconut source)
     assert takeDrive("/a") == "/" and dropDrive("/a") == "a" and hasDrive("/a") and not hasDrive("a")  #90 (line in Coconut source)
     assert [joinDrive(*splitDrive(p)) for p in ("/a/b", "a/b", "/", "")] == ["/a/b", "a/b", "/", ""]  #91 (line in Coconut source)
@@ -195,10 +196,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_filepath_gaps)  #94 (line 
 @posix_only  #103 (line in Coconut source)
 def test_xdg_directories(monkeypatch: T.Any) -> None:  #104 (line in Coconut source)
     kinds = [XdgData(), XdgConfig(), XdgCache(), XdgState()]  #105 (line in Coconut source)
-    names = ["XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "XDG_DATA_DIRS", "XDG_CONFIG_DIRS"]  #106 (line in Coconut source)
+    names = [  #106 (line in Coconut source)
+        "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "XDG_DATA_DIRS", "XDG_CONFIG_DIRS"]  #107 (line in Coconut source)
     consume((monkeypatch.delenv(name, raising=False) for name in names))  #109 (line in Coconut source)
     monkeypatch.setenv("HOME", "/home/me")  #110 (line in Coconut source)
-    assert [unIO(getXdgDirectory(kind, "app")) for kind in kinds] == ["/home/me/.local/share/app", "/home/me/.config/app", "/home/me/.cache/app", "/home/me/.local/state/app"]  #111 (line in Coconut source)
+    assert [unIO(getXdgDirectory(kind, "app")) for kind in kinds] == [  #111 (line in Coconut source)
+        "/home/me/.local/share/app", "/home/me/.config/app", "/home/me/.cache/app", "/home/me/.local/state/app"]  #112 (line in Coconut source)
     assert unIO(getXdgDirectoryList(XdgDataDirs())) == ["/usr/local/share/", "/usr/share/"]  #114 (line in Coconut source)
     assert unIO(getXdgDirectoryList(XdgConfigDirs())) == ["/etc/xdg",] and unIO(getUserDocumentsDirectory) == "/home/me"  #115 (line in Coconut source)
     monkeypatch.setenv("XDG_CONFIG_HOME", "/config")  #116 (line in Coconut source)
@@ -223,9 +226,13 @@ def test_finding_files_and_permissions(tmp_path: T.Any, monkeypatch: T.Any) -> N
     monkeypatch.setenv("PATH", ":".join(dirs))  #132 (line in Coconut source)
     assert unIO(findExecutables("tool")) == [tools[1],] and unIO(findExecutables("other")) == []  #133 (line in Coconut source)
     in_two = lambda path: IO(lambda: "two" in os.path.basename(os.path.dirname(path)))  #134 (line in Coconut source)
-    assert (unIO(findFileWith(in_two, dirs, "tool")) == Just(tools[1]) and unIO(findFileWith(in_two, dirs, "x")) == nothing)  #135 (line in Coconut source)
+    assert (  #135 (line in Coconut source)
+        unIO(findFileWith(in_two, dirs, "tool")) == Just(tools[1]) and unIO(findFileWith(in_two, dirs, "x")) == nothing)  #136 (line in Coconut source)
     unIO(copyPermissions(tools[1], tools[0]))  #138 (line in Coconut source)
-    assert (executable(unIO(getPermissions(tools[0]))) and readable(unIO(getPermissions(tools[0]))) and not writable(emptyPermissions))  #139 (line in Coconut source)
+    assert (  #139 (line in Coconut source)
+        executable(unIO(getPermissions(tools[0])))  #140 (line in Coconut source)
+        and readable(unIO(getPermissions(tools[0])))  #141 (line in Coconut source)
+        and not writable(emptyPermissions))  #142 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_finding_files_and_permissions)  #124 (line in Coconut source)
@@ -256,7 +263,10 @@ def test_interactive_processes(tmp_path: T.Any) -> None:  #163 (line in Coconut 
     inp, out, err, ph = unIO(runInteractiveProcess(sys.executable, python, Just(str(tmp_path)), nothing))  #164 (line in Coconut source)
     unIO(hPutStr(inp, "hello"))  #165 (line in Coconut source)
     unIO(hClose(inp))  #166 (line in Coconut source)
-    assert (unIO(hGetContents(out)) == "HELLO" and unIO(hGetContents(err)) == "" and unIO(waitForProcess(ph)) == ExitSuccess())  #167 (line in Coconut source)
+    assert (  #167 (line in Coconut source)
+        unIO(hGetContents(out)) == "HELLO"  #168 (line in Coconut source)
+        and unIO(hGetContents(err)) == ""  #169 (line in Coconut source)
+        and unIO(waitForProcess(ph)) == ExitSuccess())  #170 (line in Coconut source)
     inp2, out2, err2, ph2 = unIO(runInteractiveCommand("echo hi"))  #172 (line in Coconut source)
     assert unIO(hGetContents(out2)).strip() == "hi" and unIO(waitForProcess(ph2)) == ExitSuccess()  #173 (line in Coconut source)
     consume((unIO(hClose(h)) for h in (inp2, out2, err2, out, err)))  #174 (line in Coconut source)
@@ -290,7 +300,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_process_gaps)  #185 (line 
 
 @posix_only  #197 (line in Coconut source)
 def test_process_groups_and_quoting() -> None:  #198 (line in Coconut source)
-    show_group = proc(sys.executable, ["-c", "import os; print(os.getpgrp() == os.getpid(), os.getsid(0) == os.getpid())"])  #199 (line in Coconut source)
+    show_group = proc(  #199 (line in Coconut source)
+        sys.executable, ["-c", "import os; print(os.getpgrp() == os.getpid(), os.getsid(0) == os.getpid())"])  #200 (line in Coconut source)
     assert unIO(readCreateProcess(show_group, "")) == "False False\n"  #202 (line in Coconut source)
     assert unIO(readCreateProcess(show_group._replace(create_group=True), "")) == "True False\n"  #203 (line in Coconut source)
     assert unIO(readCreateProcess(show_group._replace(new_session=True), "")) == "True True\n"  #204 (line in Coconut source)

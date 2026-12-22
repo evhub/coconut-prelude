@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7dd47b2a
+# __coconut_hash__ = 0x4105b9d0
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_text_system.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -145,7 +145,31 @@ from prelude import _coconut_op_U3e_U3e_U3e  #49 (line in Coconut source)
 
 
 def test_Numeric() -> None:  #52 (line in Coconut source)
-    cases = [(showFFloat(Just(2), 3.14159), "3.14"), (showFFloat(Just(0), 2.5), "2"), (showFFloat(Just(2), 0.005), "0.00"), (showFFloat(Just(1), 0.96), "1.0"), (showFFloat(Just(3), -1.5), "-1.500"), (showFFloat(Just(1), 123.456), "123.5"), (showFFloat(nothing, 0.01), "0.01"), (showFFloat(nothing, 1e22), "10000000000000000000000.0"), (showFFloat(Just(2), float("nan")), "NaN"), (showFFloatAlt(Just(0), 3.0), "3."), (showEFloat(Just(2), 1234.5), "1.23e3"), (showEFloat(nothing, 1234.5), "1.2345e3"), (showEFloat(Just(0), 1234.5), "1e3"), (showEFloat(Just(1), 9.96), "1.0e1"), (showEFloat(nothing, 0.0), "0.0e0"), (showGFloat(Just(2), 0.05), "5.00e-2"), (showGFloat(nothing, 123.0), "123.0"), (showHex(255), "ff"), (showOct(8), "10"), (showBin(5), "101"), (showHFloat(-0.5), "-0x1p-1"), (showHFloat(212.21), "0x1.a86b851eb851fp7"), (showSigned(showInt, 7, -5), "(-5)"), (showSigned(showInt, 0, -5), "-5")]  #53 (line in Coconut source)
+    cases = [  #53 (line in Coconut source)
+        (showFFloat(Just(2), 3.14159), "3.14"),  #54 (line in Coconut source)
+        (showFFloat(Just(0), 2.5), "2"),  #55 (line in Coconut source)
+        (showFFloat(Just(2), 0.005), "0.00"),  #56 (line in Coconut source)
+        (showFFloat(Just(1), 0.96), "1.0"),  #57 (line in Coconut source)
+        (showFFloat(Just(3), -1.5), "-1.500"),  #58 (line in Coconut source)
+        (showFFloat(Just(1), 123.456), "123.5"),  #59 (line in Coconut source)
+        (showFFloat(nothing, 0.01), "0.01"),  #60 (line in Coconut source)
+        (showFFloat(nothing, 1e22), "10000000000000000000000.0"),  #61 (line in Coconut source)
+        (showFFloat(Just(2), float("nan")), "NaN"),  #62 (line in Coconut source)
+        (showFFloatAlt(Just(0), 3.0), "3."),  #63 (line in Coconut source)
+        (showEFloat(Just(2), 1234.5), "1.23e3"),  #64 (line in Coconut source)
+        (showEFloat(nothing, 1234.5), "1.2345e3"),  #65 (line in Coconut source)
+        (showEFloat(Just(0), 1234.5), "1e3"),  #66 (line in Coconut source)
+        (showEFloat(Just(1), 9.96), "1.0e1"),  #67 (line in Coconut source)
+        (showEFloat(nothing, 0.0), "0.0e0"),  #68 (line in Coconut source)
+        (showGFloat(Just(2), 0.05), "5.00e-2"),  #69 (line in Coconut source)
+        (showGFloat(nothing, 123.0), "123.0"),  #70 (line in Coconut source)
+        (showHex(255), "ff"),  #71 (line in Coconut source)
+        (showOct(8), "10"),  #72 (line in Coconut source)
+        (showBin(5), "101"),  #73 (line in Coconut source)
+        (showHFloat(-0.5), "-0x1p-1"),  #74 (line in Coconut source)
+        (showHFloat(212.21), "0x1.a86b851eb851fp7"),  #75 (line in Coconut source)
+        (showSigned(showInt, 7, -5), "(-5)"),  #76 (line in Coconut source)
+        (showSigned(showInt, 0, -5), "-5")]  #77 (line in Coconut source)
     assert [shower("") for shower, _ in cases] == [expected for _, expected in cases]  #79 (line in Coconut source)
     assert showHex(255)("!") == "ff!"  #80 (line in Coconut source)
     assert readHex("ff rest") == [(255, " rest"),]  #81 (line in Coconut source)
@@ -164,7 +188,25 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Numeric)  #52 (line in Coc
 
 
 def test_Printf(capsys: T.Any) -> None:  #93 (line in Coconut source)
-    cases = [(("%5.2f|%-4d|%s", 3.14159, 42, "hi"), " 3.14|42  |hi"), (("%d%%", 5), "5%"), (("%05d", -42), "-0042"), (("%x %X %#x %o %b", 255, 255, 255, 8, 5), "ff FF 0xff 10 101"), (("%e", 1234.5), "1.2345e3"), (("%.3e", 1234.5), "1.234e3"), (("%f", 3.14), "3.14"), (("%g", 1e-5), "1.0e-5"), (("%+d", 5), "+5"), (("% d", 5), " 5"), (("%c%c", "a", "b"), "ab"), (("%*d", 5, 1), "    1"), (("%-*d|", 3, 1), "1  |"), (("%.2s", "hello"), "he"), (("%v %v %v %v", 1, 1.5, "x", "xy"), "1 1.5 x xy"), (("%s", [1, 2]), "[1,2]"), (("%.3d", 7), "007"), (("%8.3f", -3.14159), "  -3.142")]  #94 (line in Coconut source)
+    cases = [  #94 (line in Coconut source)
+        (("%5.2f|%-4d|%s", 3.14159, 42, "hi"), " 3.14|42  |hi"),  #95 (line in Coconut source)
+        (("%d%%", 5), "5%"),  #96 (line in Coconut source)
+        (("%05d", -42), "-0042"),  #97 (line in Coconut source)
+        (("%x %X %#x %o %b", 255, 255, 255, 8, 5), "ff FF 0xff 10 101"),  #98 (line in Coconut source)
+        (("%e", 1234.5), "1.2345e3"),  #99 (line in Coconut source)
+        (("%.3e", 1234.5), "1.234e3"),  #100 (line in Coconut source)
+        (("%f", 3.14), "3.14"),  #101 (line in Coconut source)
+        (("%g", 1e-5), "1.0e-5"),  #102 (line in Coconut source)
+        (("%+d", 5), "+5"),  #103 (line in Coconut source)
+        (("% d", 5), " 5"),  #104 (line in Coconut source)
+        (("%c%c", "a", "b"), "ab"),  #105 (line in Coconut source)
+        (("%*d", 5, 1), "    1"),  #106 (line in Coconut source)
+        (("%-*d|", 3, 1), "1  |"),  #107 (line in Coconut source)
+        (("%.2s", "hello"), "he"),  #108 (line in Coconut source)
+        (("%v %v %v %v", 1, 1.5, "x", "xy"), "1 1.5 x xy"),  #109 (line in Coconut source)
+        (("%s", [1, 2]), "[1,2]"),  #110 (line in Coconut source)
+        (("%.3d", 7), "007"),  #111 (line in Coconut source)
+        (("%8.3f", -3.14159), "  -3.142")]  #112 (line in Coconut source)
     assert [printfString(*args) for args, _ in cases] == [expected for _, expected in cases]  #114 (line in Coconut source)
     bads = [("%d",), ("%d", 1, 2), ("%y", 1), ("%",)]  #115 (line in Coconut source)
     assert [str(raised(lambda: printfString(*bad)))[:7] for bad in bads] == ["printf:",] * len(bads)  #116 (line in Coconut source)
@@ -191,7 +233,12 @@ def test_System_IO(tmp_path: T.Any, capsys: T.Any) -> None:  #130 (line in Cocon
     path = str(tmp_path / "f.txt")  #131 (line in Coconut source)
     unIO(withFile(path, WriteMode(), lambda h: (_coconut_op_U3e_U3e_U3e)(hPutStrLn(h, "line1"), hPrint(h, Just(1)))))  #132 (line in Coconut source)
     unIO(withFile(path, AppendMode(), lambda h: hPutStrLn(h, "line3")))  #133 (line in Coconut source)
-    result = unIO(withFile(path, ReadMode(), lambda h: (_coconut_op_U3e_U3e_U3e_U3d)(hGetLine(h), (lambda l1: (_coconut_op_U3e_U3e_U3e_U3d)(hIsEOF(h), (lambda eof: (_coconut_op_U3e_U3e_U3e_U3d)(hGetContents(h), (lambda rest: (_coconut_op_U3e_U3e_U3e_U3d)(hIsEOF(h), (lambda eof2: pure((l1, eof, rest, eof2))))))))))))  #134 (line in Coconut source)
+    result = unIO(withFile(path, ReadMode(), lambda h: (_coconut_op_U3e_U3e_U3e_U3d)(  #134 (line in Coconut source)
+        hGetLine(h), (lambda l1: (_coconut_op_U3e_U3e_U3e_U3d)(  #135 (line in Coconut source)
+        hIsEOF(h), (lambda eof: (_coconut_op_U3e_U3e_U3e_U3d)(  #136 (line in Coconut source)
+        hGetContents(h), (lambda rest: (_coconut_op_U3e_U3e_U3e_U3d)(  #137 (line in Coconut source)
+        hIsEOF(h), (lambda eof2:  #138 (line in Coconut source)
+        pure((l1, eof, rest, eof2))))))))))))  #139 (line in Coconut source)
     assert result == ("line1", False, "Just 1\nline3\n", True)  #140 (line in Coconut source)
     assert unIO(readFile(path)) == "line1\nJust 1\nline3\n"  #141 (line in Coconut source)
     unIO((_coconut_op_U3e_U3e_U3e)(hPutStrLn(stdout, "to stdout"), hFlush(stdout)))  #142 (line in Coconut source)
@@ -204,7 +251,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_System_IO)  #130 (line in 
 
 def test_System_Exit(capsys: T.Any) -> None:  #147 (line in Coconut source)
     exits = [raised(lambda: unIO(action)) for action in [exitWith(ExitFailure(3)), exitSuccess, die("oops")]]  #148 (line in Coconut source)
-    assert all(((isinstance)(err, SystemExit) for err in exits)) and [getattr(err, "code", None) for err in exits] == [3, 0, 1]  #149 (line in Coconut source)
+    assert all(((isinstance)(err, SystemExit) for err in exits)) and [getattr(err, "code", None) for err in exits] == [  #149 (line in Coconut source)
+        3, 0, 1]  #150 (line in Coconut source)
     assert capsys.readouterr().err == "oops\n"  #152 (line in Coconut source)
 
 

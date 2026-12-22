@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7bc00b62
+# __coconut_hash__ = 0x3247370b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Data/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ See Data.Generics for traversals of whole structures made from these.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -612,7 +612,8 @@ else:  #100 (line in Coconut source)
             if _coconut_match_check_1:  #111 (line in Coconut source)
                 name = _coconut_match_set_name_name  #111 (line in Coconut source)
 
-                return _coconut_tail_call_of(error)("Data.Data.dataTypeConstrs is not supported for {_coconut_format_0}, as it is not an algebraic data type.".format(_coconut_format_0=(name)))  #111 (line in Coconut source)
+                return _coconut_tail_call_of(error)(  #111 (line in Coconut source)
+                    "Data.Data.dataTypeConstrs is not supported for {_coconut_format_0}, as it is not an algebraic data type.".format(_coconut_format_0=(name)))  #112 (line in Coconut source)
 
 
 
@@ -638,9 +639,10 @@ def readConstr(tp: DataType, name: str) -> Maybe[Constr]:  #123 (line in Coconut
     readConstr :: DataType -> String -> Maybe Constr
     -- the constructor of tp called name
     """  #127 (line in Coconut source)
-    if (found := next((con for con in dataTypeConstrs(tp) if con.conString == name), None)) is not None:  #128 (line in Coconut source)
+    if (found := next((con for con in dataTypeConstrs(tp) if con.conString == name), None)  #129 (line in Coconut source)
+        ) is not None:  #130 (line in Coconut source)
         return _coconut_tail_call_of(Just)(found)  #128 (line in Coconut source)
-    return nothing  #128 (line in Coconut source)
+    return nothing  #130 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readConstr)  #123 (line in Coconut source)
@@ -684,7 +686,8 @@ def indexConstr(tp: DataType, n: int) -> Constr:  #155 (line in Coconut source)
     """  #158 (line in Coconut source)
     if 1 <= n <= maxConstrIndex(tp):  #159 (line in Coconut source)
         return dataTypeConstrs(tp)[n - 1]  #159 (line in Coconut source)
-    return _coconut_tail_call_of(error)("Data.Data.indexConstr: datatype {_coconut_format_0} has no constructor {_coconut_format_1}.".format(_coconut_format_0=(tp.dataTypeName), _coconut_format_1=(n)))  #159 (line in Coconut source)
+    return _coconut_tail_call_of(error)(  #159 (line in Coconut source)
+        "Data.Data.indexConstr: datatype {_coconut_format_0} has no constructor {_coconut_format_1}.".format(_coconut_format_0=(tp.dataTypeName), _coconut_format_1=(n)))  #160 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(indexConstr)  #155 (line in Coconut source)
@@ -2017,4 +2020,58 @@ def tyconModule(name: str) -> str:  #421 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tyconModule)  #421 (line in Coconut source)
 
 
-__all__ = ["Fixity", "Prefix", "Infix", "Constr", "DataType", "toConstr", "dataTypeOf", "dataTypeConstrs", "constrType", "showConstr", "readConstr", "constrFields", "constrFixity", "constrIndex", "indexConstr", "maxConstrIndex", "isAlgType", "fromConstr", "fromConstrB", "gmapT", "gmapQ", "gmapM", "gmapQl", "gmapQr", "gmapQi", "glength", "TypeRep", "typeOf", "typeRep", "cast", "eqT", "gfoldl", "gunfold", "gmapMp", "gmapMo", "fromConstrM", "ConstrRep", "AlgConstr", "IntConstr", "FloatConstr", "CharConstr", "constrRep", "repConstr", "DataRep", "AlgRep", "IntRep", "FloatRep", "CharRep", "NoRep", "dataTypeRep", "dataTypeName", "isNorepType", "tyconUQname", "tyconModule"]  #428 (line in Coconut source)
+__all__ = [  #428 (line in Coconut source)
+    "Fixity",  #429 (line in Coconut source)
+    "Prefix",  #430 (line in Coconut source)
+    "Infix",  #431 (line in Coconut source)
+    "Constr",  #432 (line in Coconut source)
+    "DataType",  #433 (line in Coconut source)
+    "toConstr",  #434 (line in Coconut source)
+    "dataTypeOf",  #435 (line in Coconut source)
+    "dataTypeConstrs",  #436 (line in Coconut source)
+    "constrType",  #437 (line in Coconut source)
+    "showConstr",  #438 (line in Coconut source)
+    "readConstr",  #439 (line in Coconut source)
+    "constrFields",  #440 (line in Coconut source)
+    "constrFixity",  #441 (line in Coconut source)
+    "constrIndex",  #442 (line in Coconut source)
+    "indexConstr",  #443 (line in Coconut source)
+    "maxConstrIndex",  #444 (line in Coconut source)
+    "isAlgType",  #445 (line in Coconut source)
+    "fromConstr",  #446 (line in Coconut source)
+    "fromConstrB",  #447 (line in Coconut source)
+    "gmapT",  #448 (line in Coconut source)
+    "gmapQ",  #449 (line in Coconut source)
+    "gmapM",  #450 (line in Coconut source)
+    "gmapQl",  #451 (line in Coconut source)
+    "gmapQr",  #452 (line in Coconut source)
+    "gmapQi",  #453 (line in Coconut source)
+    "glength",  #454 (line in Coconut source)
+    "TypeRep",  #455 (line in Coconut source)
+    "typeOf",  #456 (line in Coconut source)
+    "typeRep",  #457 (line in Coconut source)
+    "cast",  #458 (line in Coconut source)
+    "eqT",  #459 (line in Coconut source)
+    "gfoldl",  #460 (line in Coconut source)
+    "gunfold",  #461 (line in Coconut source)
+    "gmapMp",  #462 (line in Coconut source)
+    "gmapMo",  #463 (line in Coconut source)
+    "fromConstrM",  #464 (line in Coconut source)
+    "ConstrRep",  #465 (line in Coconut source)
+    "AlgConstr",  #466 (line in Coconut source)
+    "IntConstr",  #467 (line in Coconut source)
+    "FloatConstr",  #468 (line in Coconut source)
+    "CharConstr",  #469 (line in Coconut source)
+    "constrRep",  #470 (line in Coconut source)
+    "repConstr",  #471 (line in Coconut source)
+    "DataRep",  #472 (line in Coconut source)
+    "AlgRep",  #473 (line in Coconut source)
+    "IntRep",  #474 (line in Coconut source)
+    "FloatRep",  #475 (line in Coconut source)
+    "CharRep",  #476 (line in Coconut source)
+    "NoRep",  #477 (line in Coconut source)
+    "dataTypeRep",  #478 (line in Coconut source)
+    "dataTypeName",  #479 (line in Coconut source)
+    "isNorepType",  #480 (line in Coconut source)
+    "tyconUQname",  #481 (line in Coconut source)
+    "tyconModule"]  #482 (line in Coconut source)

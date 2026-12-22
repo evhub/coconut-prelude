@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ace5675
+# __coconut_hash__ = 0x61b76610
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Runner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ runSpec runs a spec with a Config and nothing else.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -299,7 +299,35 @@ class Config(_coconut.typing.NamedTuple("Config", [("configIgnoreConfigFile", 'b
         __replace__ = _coconut.data_copy_replace  #87 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (configIgnoreConfigFile, configDryRun, configFocusedOnly, configFailOnEmpty, configFailOnFocused, configFailOnPending, configFailOnEmptyDescription, configFailFast, configRandomize, configSeed, configFailureReport, configRerun, configRerunAllOnSuccess, configFilterPredicate, configSkipPredicate, configQuickCheckMaxSuccess, configQuickCheckMaxDiscardRatio, configQuickCheckMaxSize, configQuickCheckMaxShrinks, configColorMode, configUnicodeMode, configDiff, configDiffContext, configTimes, configPrintCpuTime, configExpertMode, configFormatter, configConcurrentJobs,) = _coconut.data_field_getters(28)  #87 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #87 (line in Coconut source)
-    def __new__(cls, configIgnoreConfigFile: bool=False, configDryRun: bool=False, configFocusedOnly: bool=False, configFailOnEmpty: bool=False, configFailOnFocused: bool=False, configFailOnPending: bool=False, configFailOnEmptyDescription: bool=False, configFailFast: bool=False, configRandomize: bool=False, configSeed: Maybe[int]=nothing, configFailureReport: Maybe[str]=nothing, configRerun: bool=False, configRerunAllOnSuccess: bool=False, configFilterPredicate: Maybe[_coconut.typing.Callable[[Path], bool]]=nothing, configSkipPredicate: Maybe[_coconut.typing.Callable[[Path], bool]]=nothing, configQuickCheckMaxSuccess: Maybe[int]=nothing, configQuickCheckMaxDiscardRatio: Maybe[int]=nothing, configQuickCheckMaxSize: Maybe[int]=nothing, configQuickCheckMaxShrinks: Maybe[int]=nothing, configColorMode: Maybe[bool]=nothing, configUnicodeMode: Maybe[bool]=nothing, configDiff: bool=True, configDiffContext: Maybe[int]=Just(3), configTimes: bool=False, configPrintCpuTime: bool=False, configExpertMode: bool=False, configFormatter: Maybe[Formatter]=nothing, configConcurrentJobs: Maybe[int]=nothing):  #87 (line in Coconut source)
+    def __new__(cls,  #87 (line in Coconut source)
+        configIgnoreConfigFile: bool=False,  #88 (line in Coconut source)
+        configDryRun: bool=False,  #89 (line in Coconut source)
+        configFocusedOnly: bool=False,  #90 (line in Coconut source)
+        configFailOnEmpty: bool=False,  #91 (line in Coconut source)
+        configFailOnFocused: bool=False,  #92 (line in Coconut source)
+        configFailOnPending: bool=False,  #93 (line in Coconut source)
+        configFailOnEmptyDescription: bool=False,  #94 (line in Coconut source)
+        configFailFast: bool=False,  #95 (line in Coconut source)
+        configRandomize: bool=False,  #96 (line in Coconut source)
+        configSeed: Maybe[int]=nothing,  #97 (line in Coconut source)
+        configFailureReport: Maybe[str]=nothing,  #98 (line in Coconut source)
+        configRerun: bool=False,  #99 (line in Coconut source)
+        configRerunAllOnSuccess: bool=False,  #100 (line in Coconut source)
+        configFilterPredicate: Maybe[_coconut.typing.Callable[[Path], bool]]=nothing,  #101 (line in Coconut source)
+        configSkipPredicate: Maybe[_coconut.typing.Callable[[Path], bool]]=nothing,  #102 (line in Coconut source)
+        configQuickCheckMaxSuccess: Maybe[int]=nothing,  #103 (line in Coconut source)
+        configQuickCheckMaxDiscardRatio: Maybe[int]=nothing,  #104 (line in Coconut source)
+        configQuickCheckMaxSize: Maybe[int]=nothing,  #105 (line in Coconut source)
+        configQuickCheckMaxShrinks: Maybe[int]=nothing,  #106 (line in Coconut source)
+        configColorMode: Maybe[bool]=nothing,  #107 (line in Coconut source)
+        configUnicodeMode: Maybe[bool]=nothing,  #108 (line in Coconut source)
+        configDiff: bool=True,  #109 (line in Coconut source)
+        configDiffContext: Maybe[int]=Just(3),  #110 (line in Coconut source)
+        configTimes: bool=False,  #111 (line in Coconut source)
+        configPrintCpuTime: bool=False,  #112 (line in Coconut source)
+        configExpertMode: bool=False,  #113 (line in Coconut source)
+        configFormatter: Maybe[Formatter]=nothing,  #114 (line in Coconut source)
+        configConcurrentJobs: Maybe[int]=nothing):  #115 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (configIgnoreConfigFile, configDryRun, configFocusedOnly, configFailOnEmpty, configFailOnFocused, configFailOnPending, configFailOnEmptyDescription, configFailFast, configRandomize, configSeed, configFailureReport, configRerun, configRerunAllOnSuccess, configFilterPredicate, configSkipPredicate, configQuickCheckMaxSuccess, configQuickCheckMaxDiscardRatio, configQuickCheckMaxSize, configQuickCheckMaxShrinks, configColorMode, configUnicodeMode, configDiff, configDiffContext, configTimes, configPrintCpuTime, configExpertMode, configFormatter, configConcurrentJobs))  #87 (line in Coconut source)
     if not TYPE_CHECKING:  #87 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4], 5: __new__.__defaults__[5], 6: __new__.__defaults__[6], 7: __new__.__defaults__[7], 8: __new__.__defaults__[8], 9: __new__.__defaults__[9], 10: __new__.__defaults__[10], 11: __new__.__defaults__[11], 12: __new__.__defaults__[12], 13: __new__.__defaults__[13], 14: __new__.__defaults__[14], 15: __new__.__defaults__[15], 16: __new__.__defaults__[16], 17: __new__.__defaults__[17], 18: __new__.__defaults__[18], 19: __new__.__defaults__[19], 20: __new__.__defaults__[20], 21: __new__.__defaults__[21], 22: __new__.__defaults__[22], 23: __new__.__defaults__[23], 24: __new__.__defaults__[24], 25: __new__.__defaults__[25], 26: __new__.__defaults__[26], 27: __new__.__defaults__[27]}  #87 (line in Coconut source)
@@ -431,7 +459,13 @@ class _Option(_coconut.typing.NamedTuple("_Option", [("short", 'str'), ("name", 
         __replace__ = _coconut.data_copy_replace  #153 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (short, name, parse, change, description, arg,) = _coconut.data_field_getters(6)  #153 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #153 (line in Coconut source)
-    def __new__(cls, short: str, name: str, parse: _coconut.typing.Callable[[str], T.Any], change: _coconut.typing.Callable[[Config, T.Any], Config], description: str, arg: _coconut.typing.Optional[str]=None):  #153 (line in Coconut source)
+    def __new__(cls,  #153 (line in Coconut source)
+        short: str,  #154 (line in Coconut source)
+        name: str,  #155 (line in Coconut source)
+        parse: _coconut.typing.Callable[[str], T.Any],  #156 (line in Coconut source)
+        change: _coconut.typing.Callable[[Config, T.Any], Config],  #157 (line in Coconut source)
+        description: str,  #158 (line in Coconut source)
+        arg: _coconut.typing.Optional[str]=None):  #159 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (short, name, parse, change, description, arg))  #153 (line in Coconut source)
     if not TYPE_CHECKING:  #153 (line in Coconut source)
         _coconut_data_defaults = {5: __new__.__defaults__[0]}  #153 (line in Coconut source)
@@ -461,9 +495,18 @@ def _number(name: str, field: str, description: str, short: str="") -> _Option: 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #174 (line in Coconut source)
 
 
-_formatters = {"checks": checks, "specdoc": specdoc, "progress": progress, "failed-examples": failed_examples, "silent": silent}  #179 (line in Coconut source)
+_formatters = {  #179 (line in Coconut source)
+    "checks": checks,  #180 (line in Coconut source)
+    "specdoc": specdoc,  #181 (line in Coconut source)
+    "progress": progress,  #182 (line in Coconut source)
+    "failed-examples": failed_examples,  #183 (line in Coconut source)
+    "silent": silent}  #184 (line in Coconut source)
 
-_fail_on = {"empty": "configFailOnEmpty", "focused": "configFailOnFocused", "pending": "configFailOnPending", "empty-description": "configFailOnEmptyDescription"}  #187 (line in Coconut source)
+_fail_on = {  #187 (line in Coconut source)
+    "empty": "configFailOnEmpty",  #188 (line in Coconut source)
+    "focused": "configFailOnFocused",  #189 (line in Coconut source)
+    "pending": "configFailOnPending",  #190 (line in Coconut source)
+    "empty-description": "configFailOnEmptyDescription"}  #191 (line in Coconut source)
 
 
 def _parse_fail_on(text: str) -> T.List[str]:  #195 (line in Coconut source)
@@ -492,7 +535,58 @@ def _set_all(fields: _coconut.typing.Iterable[str], on: bool, config: Config) ->
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_all)  #204 (line in Coconut source)
 
 
-_options = [_Option("m", "match", filterPredicate, lambda config, pred: configAddFilter(pred, config), "only run examples that match given PATTERN", "PATTERN"), _Option("", "skip", filterPredicate, lambda config, pred: (config._replace(configSkipPredicate=_either_of(config.configSkipPredicate, pred))), "skip examples that match given PATTERN", "PATTERN"), _flag("dry-run", "configDryRun", "pretend that everything passed; don't verify anything"), _flag("focused-only", "configFocusedOnly", "do not run anything, unless there are focused spec items"), _Option("", "fail-on", _parse_fail_on, lambda config, fields: _set_all(fields, True, config), "fail on given ITEMS, separated by commas: " + ", ".join(_fail_on), "ITEMS"), _Option("", "no-fail-on", _parse_fail_on, lambda config, fields: _set_all(fields, False, config), "do not fail on given ITEMS", "ITEMS"), _Option("", "strict", _yes_or_no, lambda config, on: _set_all(["configFailOnFocused", "configFailOnPending"], on, config), "same as --fail-on=focused,pending"), _flag("fail-fast", "configFailFast", "abort on first failure"), _flag("randomize", "configRandomize", "randomize execution order"), _flag("rerun", "configRerun", "rerun all examples that failed in the previous test run (needs --failure-report)", "r"), _Option("", "failure-report", ident, lambda config, path: config._replace(configFailureReport=Just(path)), "read/write a failure report for use with --rerun", "FILE"), _flag("rerun-all-on-success", "configRerunAllOnSuccess", "run everything after a previously failing rerun succeeds for the first time"), _number("jobs", "configConcurrentJobs", "run at most N parallelizable tests simultaneously", "j"), _number("seed", "configSeed", "used seed for --randomize and QuickCheck properties"), _Option("f", "format", _coconut_partial(_lookup, _formatters), lambda config, fmt: config._replace(configFormatter=Just(fmt)), "use a custom formatter; this can be one of " + ", ".join(_formatters), "NAME"), _Option("", "color", _yes_or_no, lambda config, on: config._replace(configColorMode=Just(on)), "colorize the output"), _Option("", "unicode", _yes_or_no, lambda config, on: config._replace(configUnicodeMode=Just(on)), "output unicode"), _flag("diff", "configDiff", "show colorized diffs"), _Option("", "diff-context", lambda text: nothing if text == "full" else Just(int(text)), lambda config, n: config._replace(configDiffContext=n), "output N lines of diff context, or 'full'", "N"), _flag("times", "configTimes", "report times for individual spec items"), _flag("print-cpu-time", "configPrintCpuTime", "include used CPU time in summary"), _flag("expert", "configExpertMode", "be less verbose"), _number("qc-max-success", "configQuickCheckMaxSuccess", "successful tests before a property succeeds", "a"), _number("qc-max-discard", "configQuickCheckMaxDiscardRatio", "discarded tests per successful one before giving up"), _number("qc-max-size", "configQuickCheckMaxSize", "size to use for the biggest test cases"), _number("qc-max-shrinks", "configQuickCheckMaxShrinks", "shrinks to perform before giving up"), _flag("ignore-dot-hspec", "configIgnoreConfigFile", "do not read options from ~/.hspec and .hspec")]  #207 (line in Coconut source)
+_options = [  #207 (line in Coconut source)
+    _Option(  #208 (line in Coconut source)
+        "m", "match", filterPredicate, lambda config, pred: configAddFilter(pred, config),  #209 (line in Coconut source)
+        "only run examples that match given PATTERN", "PATTERN"),  #210 (line in Coconut source)
+    _Option(  #212 (line in Coconut source)
+        "", "skip", filterPredicate, lambda config, pred: (  #213 (line in Coconut source)
+            config._replace(configSkipPredicate=_either_of(config.configSkipPredicate, pred)))  #214 (line in Coconut source)
+        , "skip examples that match given PATTERN", "PATTERN"),  #215 (line in Coconut source)
+    _flag("dry-run", "configDryRun", "pretend that everything passed; don't verify anything"),  #217 (line in Coconut source)
+    _flag("focused-only", "configFocusedOnly", "do not run anything, unless there are focused spec items"),  #218 (line in Coconut source)
+    _Option(  #219 (line in Coconut source)
+        "", "fail-on", _parse_fail_on, lambda config, fields: _set_all(fields, True, config),  #220 (line in Coconut source)
+        "fail on given ITEMS, separated by commas: " + ", ".join(_fail_on), "ITEMS"),  #221 (line in Coconut source)
+    _Option(  #223 (line in Coconut source)
+        "", "no-fail-on", _parse_fail_on, lambda config, fields: _set_all(fields, False, config),  #224 (line in Coconut source)
+        "do not fail on given ITEMS", "ITEMS"),  #225 (line in Coconut source)
+    _Option(  #227 (line in Coconut source)
+        "", "strict", _yes_or_no,  #228 (line in Coconut source)
+        lambda config, on: _set_all(["configFailOnFocused", "configFailOnPending"], on, config),  #229 (line in Coconut source)
+        "same as --fail-on=focused,pending"),  #230 (line in Coconut source)
+    _flag("fail-fast", "configFailFast", "abort on first failure"),  #232 (line in Coconut source)
+    _flag("randomize", "configRandomize", "randomize execution order"),  #233 (line in Coconut source)
+    _flag(  #234 (line in Coconut source)
+        "rerun", "configRerun", "rerun all examples that failed in the previous test run (needs --failure-report)", "r"),  #235 (line in Coconut source)
+    _Option(  #237 (line in Coconut source)
+        "", "failure-report", ident, lambda config, path: config._replace(configFailureReport=Just(path)),  #238 (line in Coconut source)
+        "read/write a failure report for use with --rerun", "FILE"),  #239 (line in Coconut source)
+    _flag(  #241 (line in Coconut source)
+        "rerun-all-on-success", "configRerunAllOnSuccess",  #242 (line in Coconut source)
+        "run everything after a previously failing rerun succeeds for the first time"),  #243 (line in Coconut source)
+    _number("jobs", "configConcurrentJobs", "run at most N parallelizable tests simultaneously", "j"),  #245 (line in Coconut source)
+    _number("seed", "configSeed", "used seed for --randomize and QuickCheck properties"),  #246 (line in Coconut source)
+    _Option(  #247 (line in Coconut source)
+        "f", "format", _coconut_partial(_lookup, _formatters), lambda config, fmt: config._replace(configFormatter=Just(fmt)),  #248 (line in Coconut source)
+        "use a custom formatter; this can be one of " + ", ".join(_formatters), "NAME"),  #249 (line in Coconut source)
+    _Option(  #251 (line in Coconut source)
+        "", "color", _yes_or_no, lambda config, on: config._replace(configColorMode=Just(on)), "colorize the output"),  #252 (line in Coconut source)
+    _Option(  #254 (line in Coconut source)
+        "", "unicode", _yes_or_no, lambda config, on: config._replace(configUnicodeMode=Just(on)), "output unicode"),  #255 (line in Coconut source)
+    _flag("diff", "configDiff", "show colorized diffs"),  #257 (line in Coconut source)
+    _Option(  #258 (line in Coconut source)
+        "", "diff-context", lambda text: nothing if text == "full" else Just(int(text)),  #259 (line in Coconut source)
+        lambda config, n: config._replace(configDiffContext=n), "output N lines of diff context, or 'full'", "N"),  #260 (line in Coconut source)
+    _flag("times", "configTimes", "report times for individual spec items"),  #262 (line in Coconut source)
+    _flag("print-cpu-time", "configPrintCpuTime", "include used CPU time in summary"),  #263 (line in Coconut source)
+    _flag("expert", "configExpertMode", "be less verbose"),  #264 (line in Coconut source)
+    _number("qc-max-success", "configQuickCheckMaxSuccess", "successful tests before a property succeeds", "a"),  #265 (line in Coconut source)
+    _number(  #266 (line in Coconut source)
+        "qc-max-discard", "configQuickCheckMaxDiscardRatio", "discarded tests per successful one before giving up"),  #267 (line in Coconut source)
+    _number("qc-max-size", "configQuickCheckMaxSize", "size to use for the biggest test cases"),  #269 (line in Coconut source)
+    _number("qc-max-shrinks", "configQuickCheckMaxShrinks", "shrinks to perform before giving up"),  #270 (line in Coconut source)
+    _flag("ignore-dot-hspec", "configIgnoreConfigFile", "do not read options from ~/.hspec and .hspec")]  #271 (line in Coconut source)
 
 
 #: what --help parses as
@@ -501,7 +595,9 @@ _help = object()  #276 (line in Coconut source)
 
 def _descriptions(opt: _Option) -> T.List[Option[T.Any]]:  #279 (line in Coconut source)
     """opt for getOpt, whose results are pairs of an _Option and its argument."""  #280 (line in Coconut source)
-    return [Option(opt.short, [opt.name,], ReqArg(lambda text: (opt, text), opt.arg), opt.description),] if opt.arg is not None else [Option(opt.short, [opt.name,], NoArg((opt, "yes")), opt.description), Option("", ["no-" + opt.name,], NoArg((opt, "no")), "")]  #281 (line in Coconut source)
+    return [Option(opt.short, [opt.name,], ReqArg(lambda text: (opt, text), opt.arg), opt.description),] if opt.arg is not None else [  #281 (line in Coconut source)
+        Option(opt.short, [opt.name,], NoArg((opt, "yes")), opt.description),  #282 (line in Coconut source)
+        Option("", ["no-" + opt.name,], NoArg((opt, "no")), "")]  #283 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_descriptions)  #279 (line in Coconut source)
@@ -513,7 +609,13 @@ _help_option = Option("", ["help",], NoArg((_help, "")), "display this help and 
 @_coconut_tco  #290 (line in Coconut source)
 def _usage(name: str) -> str:  #290 (line in Coconut source)
     """What --help shows."""  #291 (line in Coconut source)
-    return _coconut_tail_call_of(usageInfo)("Usage: {_coconut_format_0} [OPTION]...\n\nOPTIONS".format(_coconut_format_0=(name)), [_help_option,] + [Option(opt.short, [opt.name,] if opt.arg is not None else ["[no-]" + opt.name,], NoArg(None) if opt.arg is None else ReqArg(ident, opt.arg), opt.description) for opt in _options])  #292 (line in Coconut source)
+    return _coconut_tail_call_of(usageInfo)("Usage: {_coconut_format_0} [OPTION]...\n\nOPTIONS".format(_coconut_format_0=(name)), [_help_option,] + [  #292 (line in Coconut source)
+        Option(  #293 (line in Coconut source)
+            opt.short,  #294 (line in Coconut source)
+            [opt.name,] if opt.arg is not None else ["[no-]" + opt.name,],  #295 (line in Coconut source)
+            NoArg(None) if opt.arg is None else ReqArg(ident, opt.arg),  #296 (line in Coconut source)
+            opt.description  #297 (line in Coconut source)
+        ) for opt in _options])  #298 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_usage)  #290 (line in Coconut source)
@@ -528,7 +630,7 @@ def _set_option(name: str, config: Config, setting: T.Any) -> Either[str, Config
 
     if _coconut_where_parsed_0.error is None:  #304 (line in Coconut source)
         return _coconut_tail_call_of(Right)(_coconut_where_opt_0.change(config, _coconut_where_parsed_0.result))  #304 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("invalid argument `{_coconut_format_0}' for `{_coconut_format_1}'".format(_coconut_format_0=(_coconut_where_text_0), _coconut_format_1=(name)))  #304 (line in Coconut source)
+    return _coconut_tail_call_of(Left)("invalid argument `{_coconut_format_0}' for `{_coconut_format_1}'".format(_coconut_format_0=(_coconut_where_text_0), _coconut_format_1=(name)))  #305 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_option)  #302 (line in Coconut source)
 
@@ -539,13 +641,17 @@ def _parse_options(args: _coconut.typing.Sequence[str], config: Config) -> Eithe
     Reads the options in some arguments, giving an error message if there's
     something wrong with them.
     """  #315 (line in Coconut source)
-    settings, others, errors = getOpt(Permute(), [_help_option,] + [d for opt in _options for d in _descriptions(opt)], args)  #316 (line in Coconut source)
+    settings, others, errors = getOpt(  #316 (line in Coconut source)
+        Permute(), [_help_option,] + [d for opt in _options for d in _descriptions(opt)], args)  #317 (line in Coconut source)
     problems = errors + ["unexpected argument `{_coconut_format_0}'\n".format(_coconut_format_0=(arg)) for arg in others]  #319 (line in Coconut source)
     if problems:  #320 (line in Coconut source)
         return _coconut_tail_call_of(Left)(problems[0].rstrip("\n"))  #320 (line in Coconut source)
-    if all((opt is not _help for opt, _ in settings)):  #320 (line in Coconut source)
-        return _coconut_tail_call_of((asTypeOf))(foldM(lambda config, setting: _set_option("--" + setting[0].name, config, setting), config, settings), Left(""))  #320 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("")  #320 (line in Coconut source)
+    if all((opt is not _help for opt, _ in settings)):  #324 (line in Coconut source)
+        return _coconut_tail_call_of((asTypeOf))(  #323 (line in Coconut source)
+            foldM(  #321 (line in Coconut source)
+                lambda config, setting: _set_option("--" + setting[0].name, config, setting), config, settings),  #322 (line in Coconut source)
+            Left(""))  #323 (line in Coconut source)
+    return _coconut_tail_call_of(Left)("")  #324 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_options)  #311 (line in Coconut source)
@@ -595,7 +701,9 @@ async def _or_exit(result: Either[str, Config]) -> IO[Config]:  #329 (line in Co
         if _coconut_case_match_check_0:  #340 (line in Coconut source)
             msg = _coconut_match_set_name_msg  #340 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #340 (line in Coconut source)
-            return (seqM)(IO(lambda: _sys.stderr.write("{_coconut_format_0}: {_coconut_format_1}\nTry `{_coconut_format_2} --help' for more information.\n".format(_coconut_format_0=(name), _coconut_format_1=(msg), _coconut_format_2=(name)))), exitFailure)  #341 (line in Coconut source)
+            return (seqM)(IO(  #341 (line in Coconut source)
+                lambda: _sys.stderr.write("{_coconut_format_0}: {_coconut_format_1}\nTry `{_coconut_format_2} --help' for more information.\n".format(_coconut_format_0=(name), _coconut_format_1=(msg), _coconut_format_2=(name)))),  #342 (line in Coconut source)
+                exitFailure)  #343 (line in Coconut source)
 
 
     if _coconut_case_match_check_0 is False:  #335 (line in Coconut source)
@@ -623,7 +731,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_options_file)  #346 (line
 
 
 def _environment_options(env: T.Mapping[str, str]) -> T.List[(_coconut.typing.Tuple[str, (_coconut.typing.Tuple[_Option, str])])]:  #354 (line in Coconut source)
-    return [(name, (opt, env[name])) for opt in _options for name in ["HSPEC_" + opt.name.upper().replace("-", "_"),] if name in env]  #355 (line in Coconut source)
+    return [  #355 (line in Coconut source)
+        (name, (opt, env[name]))  #356 (line in Coconut source)
+        for opt in _options  #357 (line in Coconut source)
+        for name in ["HSPEC_" + opt.name.upper().replace("-", "_"),]  #358 (line in Coconut source)
+        if name in env]  #359 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_environment_options)  #354 (line in Coconut source)
@@ -637,10 +749,11 @@ async def readConfig(config: Config, args: _coconut.typing.Sequence[str]) -> IO[
     """  #368 (line in Coconut source)
     env = dict(await getEnvironment)  #369 (line in Coconut source)
     given = await _or_exit(_parse_options(args, config))  #370 (line in Coconut source)
-    files = [] if given.configIgnoreConfigFile or env.get("HSPEC_IGNORE_DOT_HSPEC") == "yes" else await IO(lambda: _read_options_file(_os.path.expanduser("~/.hspec")) + _read_options_file(".hspec"))  #371 (line in Coconut source)
+    files = [] if given.configIgnoreConfigFile or env.get("HSPEC_IGNORE_DOT_HSPEC") == "yes" else await IO(  #371 (line in Coconut source)
+        lambda: _read_options_file(_os.path.expanduser("~/.hspec")) + _read_options_file(".hspec"))  #372 (line in Coconut source)
     from_files = await _or_exit(_parse_options(files + _shlex.split(env.get("HSPEC_OPTIONS", "")), config))  #374 (line in Coconut source)
     if TYPE_CHECKING:  #375 (line in Coconut source)
-        _coconut_lambda_0 = (lambda config, _coconut_lambda_arg_1: ([(_set_option(name, config, setting)) for [name, setting] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #375 (line in Coconut source)
+        _coconut_lambda_0 = (lambda config, _coconut_lambda_arg_1: ([(_set_option(name, config, setting)) for [name, setting] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #376 (line in Coconut source)
     else:  #375 (line in Coconut source)
         @_coconut_tco  #375 (line in Coconut source)
         @_coconut_match_params('2 config, _coconut_match_arg_1')  #375 (line in Coconut source)
@@ -672,9 +785,13 @@ async def readConfig(config: Config, args: _coconut.typing.Sequence[str]) -> IO[
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def (config, (name, setting)) => _set_option(name, config, setting)), from_files, _environment_options(env)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #375 (line in Coconut source)
             if _coconut_match_check_1 is False:  #375 (line in Coconut source)
                 raise _coconut_FunctionMatchError('(def (config, (name, setting)) => _set_option(name, config, setting)), from_files, _environment_options(env)', _coconut_match_args)  #375 (line in Coconut source)
-            return _coconut_tail_call_of(_set_option)(name, config, setting)  #375 (line in Coconut source)
+            return _coconut_tail_call_of(_set_option)(name, config, setting)  #376 (line in Coconut source)
 
-    from_env = await _or_exit((asTypeOf)(foldM((((lambda config, _coconut_lambda_arg_1: ([(_set_option(name, config, setting)) for [name, setting] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), from_files, _environment_options(env)), Left("")))  #375 (line in Coconut source)
+    from_env = await _or_exit(  #375 (line in Coconut source)
+        (asTypeOf)  #377 (line in Coconut source)
+        (foldM(  #375 (line in Coconut source)
+        (((lambda config, _coconut_lambda_arg_1: ([(_set_option(name, config, setting)) for [name, setting] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), from_files, _environment_options(env)),  #376 (line in Coconut source)
+        Left("")))  #377 (line in Coconut source)
     return _or_exit(_parse_options(args, from_env))  #378 (line in Coconut source)
 
 
@@ -779,7 +896,9 @@ else:  #401 (line in Coconut source)
                 paths = _coconut_match_set_name_paths  #404 (line in Coconut source)
                 config = _coconut_match_set_name_config  #404 (line in Coconut source)
 
-                return _coconut_tail_call_of(config._replace)(configSeed=(alt)(config.configSeed, Just(seed)), configFilterPredicate=(alt)(config.configFilterPredicate, (Just(lambda path: path in paths) if paths else nothing)))  #404 (line in Coconut source)
+                return _coconut_tail_call_of(config._replace)(  #404 (line in Coconut source)
+                    configSeed=(alt)(config.configSeed, Just(seed)),  #405 (line in Coconut source)
+                    configFilterPredicate=(alt)(config.configFilterPredicate, (Just(lambda path: path in paths) if paths else nothing)))  #406 (line in Coconut source)
 
         if not _coconut_match_check_2:  #408 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #408 (line in Coconut source)
@@ -954,7 +1073,9 @@ else:  #428 (line in Coconut source)
                 name = _coconut_match_set_name_name  #430 (line in Coconut source)
                 children = _coconut_match_set_name_children  #430 (line in Coconut source)
 
-                return ([_GroupStarted((groups, name)),] + _forest_steps(groups + (name,), cleanups, children) + [_GroupDone((groups, name)),])  #430 (line in Coconut source)
+                return ([_GroupStarted((groups, name)),]  #431 (line in Coconut source)
+                    + _forest_steps(groups + (name,), cleanups, children)  #432 (line in Coconut source)
+                    + [_GroupDone((groups, name)),])  #433 (line in Coconut source)
 
         if not _coconut_match_check_3:  #435 (line in Coconut source)
             if TYPE_CHECKING:  #435 (line in Coconut source)
@@ -1024,7 +1145,9 @@ def _forest_steps(groups: T.Tuple[str, ...], cleanups: _Cleanups, forest: Forest
     _coconut_where_not_last_0 = tuple(((cleanup, False) for cleanup, _ in cleanups))  #445 (line in Coconut source)
 
 
-    return [step for i, tree in enumerate(forest) for step in _steps(groups, cleanups if i == len(forest) - 1 else _coconut_where_not_last_0, tree)]  #441 (line in Coconut source)
+    return [  #441 (line in Coconut source)
+        step for i, tree in enumerate(forest)  #442 (line in Coconut source)
+        for step in _steps(groups, cleanups if i == len(forest) - 1 else _coconut_where_not_last_0, tree)]  #443 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_forest_steps)  #440 (line in Coconut source)
 
@@ -1032,7 +1155,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_forest_steps)  #440 (line in C
 @_coconut_tco  #448 (line in Coconut source)
 def _with_result(func: _coconut.typing.Callable[[ResultStatus], ResultStatus], item: Item) -> Item:  #448 (line in Coconut source)
     """item, but with a different result."""  #449 (line in Coconut source)
-    return _coconut_tail_call_of(item._replace)(itemExample=lambda params, hook: ((fmap)(lambda result: Result(result.resultInfo, func(result.resultStatus)), item.itemExample(params, hook))))  #450 (line in Coconut source)
+    return _coconut_tail_call_of(item._replace)(itemExample=lambda params, hook:  #450 (line in Coconut source)
+        ((fmap)(lambda result: Result(result.resultInfo, func(result.resultStatus)), item.itemExample(params, hook))))  #451 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_result)  #448 (line in Coconut source)
@@ -1107,7 +1231,12 @@ else:  #459 (line in Coconut source)
 @_coconut_tco  #465 (line in Coconut source)
 def _prepare_item(config: Config, item: Item) -> Item:  #465 (line in Coconut source)
     """item, as the options that make things fail say, and with a description."""  #466 (line in Coconut source)
-    problems = [(config.configFailOnEmptyDescription and not item.itemRequirement, _coconut_partial(_fail_with, "item has no description; failing due to --fail-on=empty-description")), (config.configFailOnFocused and item.itemIsFocused, _coconut_partial(_fail_with, "item is focused; failing due to --fail-on=focused")), (config.configFailOnPending, _fail_pending)]  #467 (line in Coconut source)
+    problems = [(  #467 (line in Coconut source)
+            config.configFailOnEmptyDescription and not item.itemRequirement,  #469 (line in Coconut source)
+            _coconut_partial(_fail_with, "item has no description; failing due to --fail-on=empty-description")), (  #470 (line in Coconut source)
+            config.configFailOnFocused and item.itemIsFocused,  #473 (line in Coconut source)
+            _coconut_partial(_fail_with, "item is focused; failing due to --fail-on=focused")),  #474 (line in Coconut source)
+        (config.configFailOnPending, _fail_pending)]  #476 (line in Coconut source)
     named = item._replace(itemRequirement=item.itemRequirement or "(unspecified behavior)")  #478 (line in Coconut source)
     checked = reduce(lambda x, func: _with_result(func, x), [func for applies, func in problems if applies], named)  #479 (line in Coconut source)
     if config.configDryRun:  #480 (line in Coconut source)
@@ -1120,7 +1249,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prepare_item)  #465 (line in C
 
 def _selected(config: Config, path: Path, item: Item) -> bool:  #483 (line in Coconut source)
     """Whether to run item."""  #484 (line in Coconut source)
-    return item.itemIsFocused and all((pred(path) for pred in config.configFilterPredicate)) and not any((pred(path) for pred in config.configSkipPredicate))  #485 (line in Coconut source)
+    return item.itemIsFocused and all((pred(path) for pred in config.configFilterPredicate)) and not any(  #485 (line in Coconut source)
+        (pred(path) for pred in config.configSkipPredicate))  #486 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_selected)  #483 (line in Coconut source)
@@ -1532,7 +1662,12 @@ else:  #549 (line in Coconut source)
 @_coconut_tco  #556 (line in Coconut source)
 def _params(config: Config, seed: int) -> Params:  #556 (line in Coconut source)
     """How to run properties."""  #557 (line in Coconut source)
-    return _coconut_tail_call_of(Params)(stdArgs._replace(seed=seed, **{name: n for name, option in [("maxSuccess", config.configQuickCheckMaxSuccess), ("maxDiscardRatio", config.configQuickCheckMaxDiscardRatio), ("maxSize", config.configQuickCheckMaxSize), ("maxShrinks", config.configQuickCheckMaxShrinks)] for n in option}))  #558 (line in Coconut source)
+    return _coconut_tail_call_of(Params)(stdArgs._replace(seed=seed, **{name: n for name, option in [  #558 (line in Coconut source)
+        ("maxSuccess", config.configQuickCheckMaxSuccess),  #559 (line in Coconut source)
+        ("maxDiscardRatio", config.configQuickCheckMaxDiscardRatio),  #560 (line in Coconut source)
+        ("maxSize", config.configQuickCheckMaxSize),  #561 (line in Coconut source)
+        ("maxShrinks", config.configQuickCheckMaxShrinks)  #562 (line in Coconut source)
+        ] for n in option}))  #563 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_params)  #556 (line in Coconut source)
@@ -1546,7 +1681,21 @@ def _format_config(config: Config, seed: int, total: int, results: T.Any) -> For
     terminal = _sys.stdout.isatty()  #570 (line in Coconut source)
     color = next(iter(config.configColorMode), github or (terminal and "NO_COLOR" not in env))  #571 (line in Coconut source)
     encoding = (getattr(_sys.stdout, "encoding", None) or "").lower()  #572 (line in Coconut source)
-    return _coconut_tail_call_of(FormatConfig)(write=_write, results=results, startTime=_time.monotonic(), startCPUTime=_time.process_time(), useColor=color, reportProgress=color and terminal and not github, outputUnicode=next(iter(config.configUnicodeMode), encoding.startswith("utf")), useDiff=config.configDiff, diffContext=config.configDiffContext, printTimes=config.configTimes, printCpuTime=config.configPrintCpuTime, usedSeed=seed, expectedTotalCount=total, expertMode=config.configExpertMode)  #573 (line in Coconut source)
+    return _coconut_tail_call_of(FormatConfig)(  #573 (line in Coconut source)
+        write=_write,  #574 (line in Coconut source)
+        results=results,  #575 (line in Coconut source)
+        startTime=_time.monotonic(),  #576 (line in Coconut source)
+        startCPUTime=_time.process_time(),  #577 (line in Coconut source)
+        useColor=color,  #578 (line in Coconut source)
+        reportProgress=color and terminal and not github,  #579 (line in Coconut source)
+        outputUnicode=next(iter(config.configUnicodeMode), encoding.startswith("utf")),  #580 (line in Coconut source)
+        useDiff=config.configDiff,  #581 (line in Coconut source)
+        diffContext=config.configDiffContext,  #582 (line in Coconut source)
+        printTimes=config.configTimes,  #583 (line in Coconut source)
+        printCpuTime=config.configPrintCpuTime,  #584 (line in Coconut source)
+        usedSeed=seed,  #585 (line in Coconut source)
+        expectedTotalCount=total,  #586 (line in Coconut source)
+        expertMode=config.configExpertMode)  #587 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_format_config)  #566 (line in Coconut source)
@@ -1703,7 +1852,8 @@ class _Run(_coconut.typing.NamedTuple("_Run", [("formatter", 'Formatter'), ("for
     @_coconut_tco  #626 (line in Coconut source)
     def all(self, steps: T.List[_Step]) -> IO[T.Any]:  #626 (line in Coconut source)
         """Does all of the steps, until one says to stop."""  #627 (line in Coconut source)
-        return _coconut_tail_call_of(loopM)(lambda i: pure(Right(())) if i == len(steps) else ((fmap)(lambda stop: Right(()) if stop else Left(i + 1), self.step(i, steps[i]))), 0)  #628 (line in Coconut source)
+        return _coconut_tail_call_of(loopM)(lambda i: pure(Right(())) if i == len(steps) else (  #628 (line in Coconut source)
+            (fmap)(lambda stop: Right(()) if stop else Left(i + 1), self.step(i, steps[i]))), 0)  #629 (line in Coconut source)
 
 
 
@@ -1806,12 +1956,14 @@ async def hspecWithResult(defaults: Config, spec: Spec) -> IO[Summary]:  #682 (l
     """  #685 (line in Coconut source)
     args = await getArgs  #686 (line in Coconut source)
     config = await readConfig(defaults, args)  #687 (line in Coconut source)
-    report = nothing if not config.configRerun else await IO(lambda: next((_read_report(path) for path in config.configFailureReport), nothing))  #688 (line in Coconut source)
+    report = nothing if not config.configRerun else await IO(  #688 (line in Coconut source)
+        lambda: next((_read_report(path) for path in config.configFailureReport), nothing))  #689 (line in Coconut source)
     forest = await evalSpec(spec)  #691 (line in Coconut source)
     results = await withArgs([], runSpecForest(forest, _apply_report(report, config)))  #692 (line in Coconut source)
     summary = _summary(results)  #693 (line in Coconut source)
     had_failed = any((r.paths for r in report))  #694 (line in Coconut source)
-    return hspecWithResult(defaults, spec) if config.configRerunAllOnSuccess and had_failed and isSuccess(summary) else (pure(summary))  #695 (line in Coconut source)
+    return hspecWithResult(defaults, spec) if config.configRerunAllOnSuccess and had_failed and isSuccess(summary) else (  #695 (line in Coconut source)
+        pure(summary))  #696 (line in Coconut source)
 
 
 
@@ -1852,4 +2004,19 @@ def hspec(spec: Spec) -> IO[Unit]:  #714 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hspec)  #714 (line in Coconut source)
 
 
-__all__ = ["readConfig", "runSpecForest", "hspecWithResult", "hspec", "runSpec", "Summary", "isSuccess", "evaluateSummary", "Config", "defaultConfig", "configAddFilter", "filterPredicate", "evalSpec", "hspecResult", "hspecWith"]  #722 (line in Coconut source)
+__all__ = [  #722 (line in Coconut source)
+    "readConfig",  #723 (line in Coconut source)
+    "runSpecForest",  #724 (line in Coconut source)
+    "hspecWithResult",  #725 (line in Coconut source)
+    "hspec",  #726 (line in Coconut source)
+    "runSpec",  #727 (line in Coconut source)
+    "Summary",  #728 (line in Coconut source)
+    "isSuccess",  #729 (line in Coconut source)
+    "evaluateSummary",  #730 (line in Coconut source)
+    "Config",  #731 (line in Coconut source)
+    "defaultConfig",  #732 (line in Coconut source)
+    "configAddFilter",  #733 (line in Coconut source)
+    "filterPredicate",  #734 (line in Coconut source)
+    "evalSpec",  #735 (line in Coconut source)
+    "hspecResult",  #736 (line in Coconut source)
+    "hspecWith"]  #737 (line in Coconut source)

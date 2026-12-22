@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb0fb9729
+# __coconut_hash__ = 0x7e018d3f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/PrettyPrint/HughesPJClass.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ __pPrint__(self)) to return a Doc.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -284,10 +284,10 @@ else:  #60 (line in Coconut source)
             if _coconut_match_check_0:  #68 (line in Coconut source)
                 prec = _coconut_match_set_name_prec  #68 (line in Coconut source)
                 x = _coconut_match_set_name_x  #68 (line in Coconut source)
-                if not (isinstance)(x, bool):  #68 (line in Coconut source)
+                if not (isinstance)(x, bool):  #69 (line in Coconut source)
 
-                    return _coconut_tail_call_of(maybeParens)(prec > 6 and x < 0, text(show(x)))  #68 (line in Coconut source)
-                else:  #68 (line in Coconut source)
+                    return _coconut_tail_call_of(maybeParens)(prec > 6 and x < 0, text(show(x)))  #70 (line in Coconut source)
+                else:  #69 (line in Coconut source)
                     _coconut_match_check_0 = False  #68 (line in Coconut source)
 
         if not _coconut_match_check_0:  #71 (line in Coconut source)
@@ -504,5 +504,13 @@ prettyParen: _coconut.typing.Callable[[bool, _H.Doc], _H.Doc] = maybeParens  #10
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #106 (line in Coconut source)
 
 
-__all__ = ["PrettyLevel", "Pretty", "pPrintPrec", "pPrint", "pPrintList", "prettyNormal", "prettyShow", "prettyParen"]  #109 (line in Coconut source)
+__all__ = [  #109 (line in Coconut source)
+    "PrettyLevel",  #110 (line in Coconut source)
+    "Pretty",  #111 (line in Coconut source)
+    "pPrintPrec",  #112 (line in Coconut source)
+    "pPrint",  #113 (line in Coconut source)
+    "pPrintList",  #114 (line in Coconut source)
+    "prettyNormal",  #115 (line in Coconut source)
+    "prettyShow",  #116 (line in Coconut source)
+    "prettyParen"]  #117 (line in Coconut source)
 __all__.extend(_H.__all__)  # NOQA (re-exported; pyright reads this form)  #119 (line in Coconut source)

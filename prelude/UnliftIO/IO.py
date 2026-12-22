@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa026fc23
+# __coconut_hash__ = 0x9afa4deb
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/UnliftIO/IO.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ UnliftIO.IO (the unliftio package): System.IO, for any MonadUnliftIO.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -144,4 +144,44 @@ getMonotonicTime: T.Any = liftIO(IO(_time.monotonic))  #60 (line in Coconut sour
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #60 (line in Coconut source)
 
 
-__all__ = ["ReadMode", "WriteMode", "AppendMode", "ReadWriteMode", "NoBuffering", "LineBuffering", "BlockBuffering", "AbsoluteSeek", "RelativeSeek", "SeekFromEnd", "IOMode", "Handle", "stdin", "stdout", "stderr", "withFile", "withBinaryFile", "openFile", "hClose", "hFlush", "hFileSize", "hSetFileSize", "hIsEOF", "BufferMode", "hSetBuffering", "hGetBuffering", "hSeek", "SeekMode", "hTell", "hIsOpen", "hIsClosed", "hIsReadable", "hIsWritable", "hIsSeekable", "hIsTerminalDevice", "hSetEcho", "hGetEcho", "hWaitForInput", "hReady", "getMonotonicTime"]  #63 (line in Coconut source)
+__all__ = [  #63 (line in Coconut source)
+    "ReadMode",  #64 (line in Coconut source)
+    "WriteMode",  #65 (line in Coconut source)
+    "AppendMode",  #66 (line in Coconut source)
+    "ReadWriteMode",  #67 (line in Coconut source)
+    "NoBuffering",  #68 (line in Coconut source)
+    "LineBuffering",  #69 (line in Coconut source)
+    "BlockBuffering",  #70 (line in Coconut source)
+    "AbsoluteSeek",  #71 (line in Coconut source)
+    "RelativeSeek",  #72 (line in Coconut source)
+    "SeekFromEnd",  #73 (line in Coconut source)
+    "IOMode",  #74 (line in Coconut source)
+    "Handle",  #75 (line in Coconut source)
+    "stdin",  #76 (line in Coconut source)
+    "stdout",  #77 (line in Coconut source)
+    "stderr",  #78 (line in Coconut source)
+    "withFile",  #79 (line in Coconut source)
+    "withBinaryFile",  #80 (line in Coconut source)
+    "openFile",  #81 (line in Coconut source)
+    "hClose",  #82 (line in Coconut source)
+    "hFlush",  #83 (line in Coconut source)
+    "hFileSize",  #84 (line in Coconut source)
+    "hSetFileSize",  #85 (line in Coconut source)
+    "hIsEOF",  #86 (line in Coconut source)
+    "BufferMode",  #87 (line in Coconut source)
+    "hSetBuffering",  #88 (line in Coconut source)
+    "hGetBuffering",  #89 (line in Coconut source)
+    "hSeek",  #90 (line in Coconut source)
+    "SeekMode",  #91 (line in Coconut source)
+    "hTell",  #92 (line in Coconut source)
+    "hIsOpen",  #93 (line in Coconut source)
+    "hIsClosed",  #94 (line in Coconut source)
+    "hIsReadable",  #95 (line in Coconut source)
+    "hIsWritable",  #96 (line in Coconut source)
+    "hIsSeekable",  #97 (line in Coconut source)
+    "hIsTerminalDevice",  #98 (line in Coconut source)
+    "hSetEcho",  #99 (line in Coconut source)
+    "hGetEcho",  #100 (line in Coconut source)
+    "hWaitForInput",  #101 (line in Coconut source)
+    "hReady",  #102 (line in Coconut source)
+    "getMonotonicTime"]  #103 (line in Coconut source)

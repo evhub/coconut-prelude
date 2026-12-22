@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9e6be80d
+# __coconut_hash__ = 0x620ca80f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Lens/Tuple.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ data types (_1 is the first field), lists, and other sequences.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -135,4 +135,23 @@ _19: Lens = _index_lens(18)  #34 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #34 (line in Coconut source)
 
 
-__all__ = ["_1", "_2", "_3", "_4", "_5", "_6", "_7", "_8", "_9", "_10", "_11", "_12", "_13", "_14", "_15", "_16", "_17", "_18", "_19"]  #37 (line in Coconut source)
+__all__ = [  #37 (line in Coconut source)
+    "_1",  #38 (line in Coconut source)
+    "_2",  #39 (line in Coconut source)
+    "_3",  #40 (line in Coconut source)
+    "_4",  #41 (line in Coconut source)
+    "_5",  #42 (line in Coconut source)
+    "_6",  #43 (line in Coconut source)
+    "_7",  #44 (line in Coconut source)
+    "_8",  #45 (line in Coconut source)
+    "_9",  #46 (line in Coconut source)
+    "_10",  #47 (line in Coconut source)
+    "_11",  #48 (line in Coconut source)
+    "_12",  #49 (line in Coconut source)
+    "_13",  #50 (line in Coconut source)
+    "_14",  #51 (line in Coconut source)
+    "_15",  #52 (line in Coconut source)
+    "_16",  #53 (line in Coconut source)
+    "_17",  #54 (line in Coconut source)
+    "_18",  #55 (line in Coconut source)
+    "_19"]  #56 (line in Coconut source)

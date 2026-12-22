@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe3baa8d6
+# __coconut_hash__ = 0x4cb19ff8
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Options/Applicative/BashCompletion.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ load, which asks the program for completions with the others.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -148,22 +148,40 @@ def bashCompletionParser(parser_info: ParserInfo, prefs: ParserPrefs) -> Parser[
     """  #44 (line in Coconut source)
     @_coconut_tco  #45 (line in Coconut source)
     def _coconut_where_answer_0(enriched: bool, opt_len: int, cmd_len: int, words: T.List[str], index: int) -> CompletionResult:  #48 (line in Coconut source)
-        return _coconut_tail_call_of(CompletionResult)(lambda _: (fmap)(unlines, bashCompletionQuery(parser_info, prefs, (opt_len, cmd_len) if enriched else None, words, index)))  #49 (line in Coconut source)
+        return _coconut_tail_call_of(CompletionResult)(  #49 (line in Coconut source)
+            lambda _:  #50 (line in Coconut source)
+            (fmap)(unlines,  #52 (line in Coconut source)
+            bashCompletionQuery(  #50 (line in Coconut source)
+                parser_info, prefs, (opt_len, cmd_len) if enriched else None, words, index)))  #51 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_answer_0, None, {"bool": lambda: bool, "int": lambda: int, "T": lambda: T, "str": lambda: str, "CompletionResult": lambda: CompletionResult})  #48 (line in Coconut source)
 
 
     @_coconut_tco  #55 (line in Coconut source)
     def _coconut_where_script_0(shell: str, make: _coconut.typing.Callable[[str, str], str]) -> Parser[CompletionResult]:  #55 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(lambda prog: CompletionResult(lambda progn: IO.__pure__(make(prog, progn))), strOption(_hidden("{_coconut_format_0}-completion-script".format(_coconut_format_0=(shell)))))  #55 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(  #55 (line in Coconut source)
+            lambda prog: CompletionResult(lambda progn: IO.__pure__(make(prog, progn))),  #56 (line in Coconut source)
+            strOption(_hidden("{_coconut_format_0}-completion-script".format(_coconut_format_0=(shell)))))  #57 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_script_0, None, {"str": lambda: str, "_coconut": lambda: _coconut, "Parser": lambda: Parser, "CompletionResult": lambda: CompletionResult})  #55 (line in Coconut source)
 
 
-    _coconut_where_query_0 = ((ap)((ap)((ap)((ap)((ap)(pure(curried(_coconut_where_answer_0)), flag(False, True, _hidden("bash-completion-enriched"))), option(auto, _hidden("bash-completion-option-desc-length").__mappend__(value(40)))), option(auto, _hidden("bash-completion-command-desc-length").__mappend__(value(40)))), many(strOption(_hidden("bash-completion-word")))), option(auto, _hidden("bash-completion-index"))))  #60 (line in Coconut source)
+    _coconut_where_query_0 = (  #60 (line in Coconut source)
+        (ap)(  #66 (line in Coconut source)
+        (ap)(  #65 (line in Coconut source)
+        (ap)(  #64 (line in Coconut source)
+        (ap)(  #63 (line in Coconut source)
+        (ap)(  #62 (line in Coconut source)
+        pure(curried(_coconut_where_answer_0)),  #61 (line in Coconut source)
+        flag(False, True, _hidden("bash-completion-enriched"))),  #62 (line in Coconut source)
+        option(auto, _hidden("bash-completion-option-desc-length").__mappend__(value(40)))),  #63 (line in Coconut source)
+        option(auto, _hidden("bash-completion-command-desc-length").__mappend__(value(40)))),  #64 (line in Coconut source)
+        many(strOption(_hidden("bash-completion-word")))),  #65 (line in Coconut source)
+        option(auto, _hidden("bash-completion-index"))))  #66 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((alt))((alt)((alt)(_coconut_where_query_0, _coconut_where_script_0("bash", bashCompletionScript)), _coconut_where_script_0("fish", fishCompletionScript)), _coconut_where_script_0("zsh", zshCompletionScript))  #45 (line in Coconut source)
+    return _coconut_tail_call_of((alt))((alt)((alt)(_coconut_where_query_0, _coconut_where_script_0("bash", bashCompletionScript)), _coconut_where_script_0("fish", fishCompletionScript)), _coconut_where_script_0(  #45 (line in Coconut source)
+        "zsh", zshCompletionScript))  #46 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bashCompletionParser)  #40 (line in Coconut source)
 
@@ -185,7 +203,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(isCompletionRequest)  #70 (line
 
 
 @_coconut_tco  #75 (line in Coconut source)
-def bashCompletionQuery(parser_info: ParserInfo, prefs: ParserPrefs, richness: _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])], words: _coconut.typing.Sequence[str], index: int) -> IO[T.List[str]]:  #75 (line in Coconut source)
+def bashCompletionQuery(  #75 (line in Coconut source)
+    parser_info: ParserInfo, prefs: ParserPrefs, richness: _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])], words: _coconut.typing.Sequence[str], index: int  #76 (line in Coconut source)
+    ) -> IO[T.List[str]]:  #77 (line in Coconut source)
     """
     bashCompletionQuery :: ParserInfo a -> ParserPrefs -> Richness -> [String] -> Int -> String -> IO [String]
     -- the completions of words[index] (where words[0] is the program).
@@ -233,7 +253,9 @@ def bashCompletionQuery(parser_info: ParserInfo, prefs: ParserPrefs, richness: _
             p = _coconut_match_set_name_p  #87 (line in Coconut source)
             policy = _coconut_match_set_name_policy  #87 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #87 (line in Coconut source)
-            return _coconut_tail_call_of(_run_all)(mapParser(lambda unreachable, o: _completions(richness, word, unreachable, (isinstance)(policy, AllPositionals), o), p))  #87 (line in Coconut source)
+            return _coconut_tail_call_of(_run_all)(  #87 (line in Coconut source)
+                mapParser(  #88 (line in Coconut source)
+                    lambda unreachable, o: _completions(richness, word, unreachable, (isinstance)(policy, AllPositionals), o), p))  #89 (line in Coconut source)
     return _coconut_tail_call_of(IO.__pure__)([])  #92 (line in Coconut source)
 
 
@@ -281,8 +303,14 @@ def _completions(richness: _coconut.typing.Optional[(_coconut.typing.Tuple[int, 
         if _coconut_case_match_check_1:  #102 (line in Coconut source)
             commands = _coconut_match_set_name_commands  #102 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #102 (line in Coconut source)
-            return _coconut_tail_call_of(IO.__pure__)([_described(name, sub.infoProgDesc, richness and richness[1]) for name, sub in commands if not unreachable and name.startswith(word)])  #102 (line in Coconut source)
-    return _coconut_tail_call_of(IO.__pure__)([_described(name, o.optProps.propHelp, richness and richness[0]) for name in optionNames(o) if not no_options and name.startswith(word)])  #107 (line in Coconut source)
+            return _coconut_tail_call_of(IO.__pure__)([  #102 (line in Coconut source)
+                _described(name, sub.infoProgDesc, richness and richness[1])  #103 (line in Coconut source)
+                for name, sub in commands  #104 (line in Coconut source)
+                if not unreachable and name.startswith(word)])  #105 (line in Coconut source)
+    return _coconut_tail_call_of(IO.__pure__)([  #107 (line in Coconut source)
+        _described(name, o.optProps.propHelp, richness and richness[0])  #108 (line in Coconut source)
+        for name in optionNames(o)  #109 (line in Coconut source)
+        if not no_options and name.startswith(word)])  #110 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_completions)  #98 (line in Coconut source)
@@ -406,4 +434,10 @@ def zshCompletionScript(prog: str, progn: str) -> str:  #205 (line in Coconut so
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zshCompletionScript)  #205 (line in Coconut source)
 
 
-__all__ = ["bashCompletionParser", "isCompletionRequest", "bashCompletionQuery", "bashCompletionScript", "fishCompletionScript", "zshCompletionScript"]  #212 (line in Coconut source)
+__all__ = [  #212 (line in Coconut source)
+    "bashCompletionParser",  #213 (line in Coconut source)
+    "isCompletionRequest",  #214 (line in Coconut source)
+    "bashCompletionQuery",  #215 (line in Coconut source)
+    "bashCompletionScript",  #216 (line in Coconut source)
+    "fishCompletionScript",  #217 (line in Coconut source)
+    "zshCompletionScript"]  #218 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd8f71aa1
+# __coconut_hash__ = 0x3b3433d5
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_fgl.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Tests of Data.Graph.Inductive (the fgl package).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -144,7 +144,8 @@ def _random_graph(seed: int) -> (_coconut.typing.Tuple[T.List[int], T.List[(_coc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_random_graph)  #22 (line in Coconut source)
 
 
-_graphs: T.List[(_coconut.typing.Tuple[T.List[int], T.List[(_coconut.typing.Tuple[int, int, int])], G.Gr[str, int]])] = [(vs, es, G.mkGraph([(v, str(v)) for v in vs], es)) for vs, es in map(_random_graph, range(150))]  #30 (line in Coconut source)
+_graphs: T.List[(_coconut.typing.Tuple[T.List[int], T.List[(_coconut.typing.Tuple[int, int, int])], G.Gr[str, int]])] = [  #30 (line in Coconut source)
+    (vs, es, G.mkGraph([(v, str(v)) for v in vs], es)) for vs, es in map(_random_graph, range(150))]  #31 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #30 (line in Coconut source)
 
 
@@ -164,7 +165,10 @@ def _leads_to(vs: T.List[int], es: T.List[(_coconut.typing.Tuple[int, int, int])
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(relax, None, {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "float": lambda: float})  #42 (line in Coconut source)
 
 
-    return reduce(relax, vs, {(v, w): 0 if v == w else min((l for x, y, l in es if (x, y) == (v, w)), default=float("inf")) for v in vs for w in vs})  #45 (line in Coconut source)
+    return reduce(relax, vs, {  #45 (line in Coconut source)
+        (v, w): 0 if v == w else min((l for x, y, l in es if (x, y) == (v, w)), default=float("inf"))  #46 (line in Coconut source)
+        for v in vs  #47 (line in Coconut source)
+        for w in vs})  #48 (line in Coconut source)
 
 
 # The graphs:
@@ -200,7 +204,12 @@ def test_taking_apart_and_putting_together() -> None:  #55 (line in Coconut sour
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Just(c), rest):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #61 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #61 (line in Coconut source)
             back: G.Gr[str, int] = c & rest  #62 (line in Coconut source)
-            return (v not in rest and len(rest) == len(g) - 1 and G.node_(c) == v and all((v not in e[:2] for e in G.labEdges(rest))) and back == g and back.tree == g.tree and G.labEdges(back) == G.labEdges(g) and sorted(G.out_(c)) == sorted((e for e in G.labEdges(g) if e[0] == v)) and sorted(G.inn_(c)) == sorted((e for e in G.labEdges(g) if e[1] == v)))  #63 (line in Coconut source)
+            return (  #63 (line in Coconut source)
+                v not in rest and len(rest) == len(g) - 1 and G.node_(c) == v  #64 (line in Coconut source)
+                and all((v not in e[:2] for e in G.labEdges(rest)))  #65 (line in Coconut source)
+                and back == g and back.tree == g.tree and G.labEdges(back) == G.labEdges(g)  #66 (line in Coconut source)
+                and sorted(G.out_(c)) == sorted((e for e in G.labEdges(g) if e[0] == v))  #67 (line in Coconut source)
+                and sorted(G.inn_(c)) == sorted((e for e in G.labEdges(g) if e[1] == v)))  #68 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #70 (line in Coconut source)
             return False  #71 (line in Coconut source)
 
@@ -279,7 +288,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instances)  #118 (line in 
 
 
 def test_basic() -> None:  #129 (line in Coconut source)
-    assert [grev(g) for _, _, g in _graphs] == [G.mkGraph(G.labNodes(g), [(w, v, l) for v, w, l in es]) for _, es, g in _graphs]  #130 (line in Coconut source)
+    assert [grev(g) for _, _, g in _graphs] == [  #130 (line in Coconut source)
+        G.mkGraph(G.labNodes(g), [(w, v, l) for v, w, l in es]) for _, es, g in _graphs]  #131 (line in Coconut source)
     assert G.edges(undir(dag4)) == sorted([*G.edges(dag4), *((w, v) for v, w in G.edges(dag4))])  #133 (line in Coconut source)
     assert undir(undir(clr508)) == undir(clr508)  #134 (line in Coconut source)
     assert unlab(d3) == G.mkUGraph([1, 2, 3], [(1, 2), (1, 3), (2, 3)])  #135 (line in Coconut source)
@@ -321,9 +331,13 @@ def test_against_all_paths() -> None:  #162 (line in Coconut source)
     assert [{(v, w) for v in vs for w in G.reachable(v, g)} for vs, _, g in _graphs] == reached  #165 (line in Coconut source)
     assert [{(v, w) for v in vs for w in G.bfs(v, g)} for vs, _, g in _graphs] == reached  #166 (line in Coconut source)
     assert [set(G.edges(G.trc(g))) for _, _, g in _graphs] == reached  #167 (line in Coconut source)
-    assert [set(G.edges(G.tc(g))) for _, _, g in _graphs] == [{(v, w) for v, w in r if v != w or any((x == v and (y, v) in r for x, y, _ in es))} for (_, es, _), r in zip(_graphs, reached)]  #168 (line in Coconut source)
-    assert [{tuple(sorted(vs)) for vs in G.scc(g)} for _, _, g in _graphs] == [{tuple((w for w in vs if (v, w) in r and (w, v) in r)) for v in vs} for (vs, _, _), r in zip(_graphs, reached)]  #172 (line in Coconut source)
-    assert [{(v, w): G.spLength(v, w, g) for v in vs for w in vs} for vs, _, g in _graphs] == [{vw: Just(l) if l < float("inf") else nothing for vw, l in ls.items()} for ls in lengths]  #175 (line in Coconut source)
+    assert [set(G.edges(G.tc(g))) for _, _, g in _graphs] == [  #168 (line in Coconut source)
+        {(v, w) for v, w in r if v != w or any((x == v and (y, v) in r for x, y, _ in es))}  #169 (line in Coconut source)
+        for (_, es, _), r in zip(_graphs, reached)]  #170 (line in Coconut source)
+    assert [{tuple(sorted(vs)) for vs in G.scc(g)} for _, _, g in _graphs] == [  #172 (line in Coconut source)
+        {tuple((w for w in vs if (v, w) in r and (w, v) in r)) for v in vs} for (vs, _, _), r in zip(_graphs, reached)]  #173 (line in Coconut source)
+    assert [{(v, w): G.spLength(v, w, g) for v in vs for w in vs} for vs, _, g in _graphs] == [  #175 (line in Coconut source)
+        {vw: Just(l) if l < float("inf") else nothing for vw, l in ls.items()} for ls in lengths]  #176 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_against_all_paths)  #162 (line in Coconut source)
@@ -389,7 +403,9 @@ def test_independent_sets() -> None:  #217 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_independent, None, {"_coconut": lambda: _coconut, "int": lambda: int, "T": lambda: T, "bool": lambda: bool})  #218 (line in Coconut source)
 
 
-    largest = [max((n for n in range(len(vs) + 1) if any((is_independent(ws, es) for ws in combinations(vs, n))))) for vs, es, _ in _graphs]  #222 (line in Coconut source)
+    largest = [  #222 (line in Coconut source)
+        max((n for n in range(len(vs) + 1) if any((is_independent(ws, es) for ws in combinations(vs, n)))))  #223 (line in Coconut source)
+        for vs, es, _ in _graphs]  #224 (line in Coconut source)
     found = [G.indepSize(g) for _, _, g in _graphs]  #226 (line in Coconut source)
     assert [n for _, n in found] == [len(vs) for vs, _ in found] == largest  #227 (line in Coconut source)
     assert all((is_independent(vs, es) for (vs, _), (_, es, _) in zip(found, _graphs)))  #228 (line in Coconut source)
@@ -400,13 +416,16 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_independent_sets)  #217 (l
 
 
 def test_articulation_points() -> None:  #232 (line in Coconut source)
-    connected = [(vs, g) for vs, es, h in _graphs if G.isConnected(h) for g in (G.mkGraph(G.labNodes(h), _both_ways(es)),)]  #233 (line in Coconut source)
+    connected = [  #233 (line in Coconut source)
+        (vs, g) for vs, es, h in _graphs if G.isConnected(h) for g in (G.mkGraph(G.labNodes(h), _both_ways(es)),)]  #234 (line in Coconut source)
     assert len(connected) > 20  #236 (line in Coconut source)
-    assert [sorted(G.ap(g)) for _, g in connected] == [[v for v in vs if G.noComponents(G.delNode(v, g)) > 1] for vs, g in connected]  #237 (line in Coconut source)
+    assert [sorted(G.ap(g)) for _, g in connected] == [  #237 (line in Coconut source)
+        [v for v in vs if G.noComponents(G.delNode(v, g)) > 1] for vs, g in connected]  #238 (line in Coconut source)
     parts = [G.bcc(g) for _, g in connected]  #240 (line in Coconut source)
     assert all((G.isConnected(p) and not G.ap(p) for ps in parts for p in ps))  #241 (line in Coconut source)
 # every edge is in one of them
-    assert [sorted((e for p in ps for e in G.labEdges(p))) for ps in parts] == [sorted(G.labEdges(g)) for _, g in connected]  #243 (line in Coconut source)
+    assert [sorted((e for p in ps for e in G.labEdges(p))) for ps in parts] == [  #243 (line in Coconut source)
+        sorted(G.labEdges(g)) for _, g in connected]  #244 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_articulation_points)  #232 (line in Coconut source)
@@ -422,9 +441,9 @@ def test_dominators() -> None:  #248 (line in Coconut source)
 
     @_coconut_tco  #253 (line in Coconut source)
     def _without(g: G.Gr[str, int], root: int, u: int) -> T.List[int]:  #253 (line in Coconut source)
-        if u == root:  #253 (line in Coconut source)
-            return []  #253 (line in Coconut source)
-        return _coconut_tail_call_of(G.reachable)(root, G.delNode(u, g))  #253 (line in Coconut source)
+        if u == root:  #254 (line in Coconut source)
+            return []  #254 (line in Coconut source)
+        return _coconut_tail_call_of(G.reachable)(root, G.delNode(u, g))  #254 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without, None, {"G": lambda: G, "str": lambda: str, "int": lambda: int, "T": lambda: T})  #253 (line in Coconut source)
 
@@ -451,7 +470,8 @@ def test_max_flow() -> None:  #269 (line in Coconut source)
     assert G.maxFlow(clr595, 1, 6) == 23  #270 (line in Coconut source)
     flows = G.labEdges(G.maxFlowgraph(clr595, 1, 6))  #271 (line in Coconut source)
     assert all((flow <= capacity for _, _, (flow, capacity) in flows))  #272 (line in Coconut source)
-    assert all((sum((f for _, w, (f, _) in flows if w == v)) == sum((f for u, _, (f, _) in flows if u == v)) for v in (2, 3, 4, 5)))  #273 (line in Coconut source)
+    assert all(  #273 (line in Coconut source)
+        (sum((f for _, w, (f, _) in flows if w == v)) == sum((f for u, _, (f, _) in flows if u == v)) for v in (2, 3, 4, 5)))  #274 (line in Coconut source)
     cases = [(vs, es, g, s, t) for vs, es, g in _graphs[:60] for s in vs[:2] for t in vs[-2:] if s != t]  #276 (line in Coconut source)
     cuts = [_smallest_cut(vs, es, s, t) for vs, es, _, s, t in cases]  #277 (line in Coconut source)
     assert [G.maxFlow(g, s, t) for _, _, g, s, t in cases] == cuts  #278 (line in Coconut source)

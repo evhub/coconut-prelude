@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x930b67c8
+# __coconut_hash__ = 0xd95f42b2
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Lens/Iso.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ Control.Lens.Iso: optics that go both ways.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -216,7 +216,8 @@ def dimapping(i: Iso, j: Iso) -> Iso:  #89 (line in Coconut source)
     """
     dimapping :: (Profunctor p, Profunctor q) => Iso s t a b -> Iso s' t' a' b' -> Iso (p a s') (q b t') (p s a') (q t b')
     """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(withIso)(i, lambda i_there, i_back: withIso(j, lambda j_there, j_back: iso(_coconut_partial(dimap, i_there, j_there), _coconut_partial(dimap, i_back, j_back))))  #93 (line in Coconut source)
+    return _coconut_tail_call_of(withIso)(i, lambda i_there, i_back: withIso(j, lambda j_there, j_back:  #93 (line in Coconut source)
+        iso(_coconut_partial(dimap, i_there, j_there), _coconut_partial(dimap, i_back, j_back))))  #94 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dimapping)  #89 (line in Coconut source)
@@ -249,7 +250,8 @@ def bimapping(i: Iso, j: Iso) -> Iso:  #112 (line in Coconut source)
     """
     bimapping :: (Bifunctor f, Bifunctor g) => Iso s t a b -> Iso s' t' a' b' -> Iso (f s s') (g t t') (f a a') (g b b')
     """  #115 (line in Coconut source)
-    return _coconut_tail_call_of(withIso)(i, lambda i_there, i_back: withIso(j, lambda j_there, j_back: iso(_coconut_partial(bimap, i_there, j_there), _coconut_partial(bimap, i_back, j_back))))  #116 (line in Coconut source)
+    return _coconut_tail_call_of(withIso)(i, lambda i_there, i_back: withIso(j, lambda j_there, j_back:  #116 (line in Coconut source)
+        iso(_coconut_partial(bimap, i_there, j_there), _coconut_partial(bimap, i_back, j_back))))  #117 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bimapping)  #112 (line in Coconut source)
@@ -405,4 +407,34 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #216 (
 cloneIso = ident  #218 (line in Coconut source)
 
 
-__all__ = ["iso", "withIso", "from_", "under", "au", "auf", "mapping", "contramapping", "dimapping", "lmapping", "rmapping", "bimapping", "firsting", "seconding", "anon", "non", "non_", "enum", "involuted", "coerced", "reversing", "curried", "uncurried", "flipped", "swapped", "reversed_", "simple", "strict", "lazy", "cloneIso"]  #221 (line in Coconut source)
+__all__ = [  #221 (line in Coconut source)
+    "iso",  #222 (line in Coconut source)
+    "withIso",  #223 (line in Coconut source)
+    "from_",  #224 (line in Coconut source)
+    "under",  #225 (line in Coconut source)
+    "au",  #226 (line in Coconut source)
+    "auf",  #227 (line in Coconut source)
+    "mapping",  #228 (line in Coconut source)
+    "contramapping",  #229 (line in Coconut source)
+    "dimapping",  #230 (line in Coconut source)
+    "lmapping",  #231 (line in Coconut source)
+    "rmapping",  #232 (line in Coconut source)
+    "bimapping",  #233 (line in Coconut source)
+    "firsting",  #234 (line in Coconut source)
+    "seconding",  #235 (line in Coconut source)
+    "anon",  #236 (line in Coconut source)
+    "non",  #237 (line in Coconut source)
+    "non_",  #238 (line in Coconut source)
+    "enum",  #239 (line in Coconut source)
+    "involuted",  #240 (line in Coconut source)
+    "coerced",  #241 (line in Coconut source)
+    "reversing",  #242 (line in Coconut source)
+    "curried",  #243 (line in Coconut source)
+    "uncurried",  #244 (line in Coconut source)
+    "flipped",  #245 (line in Coconut source)
+    "swapped",  #246 (line in Coconut source)
+    "reversed_",  #247 (line in Coconut source)
+    "simple",  #248 (line in Coconut source)
+    "strict",  #249 (line in Coconut source)
+    "lazy",  #250 (line in Coconut source)
+    "cloneIso"]  #251 (line in Coconut source)

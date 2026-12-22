@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9cedbc0c
+# __coconut_hash__ = 0xa53bfa
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TMChan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ Just(Nothing()) if it's only empty for now.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -326,4 +326,20 @@ def isEmptyTMChan(chan: TMChan[T.Any]) -> STM[bool]:  #129 (line in Coconut sour
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTMChan)  #129 (line in Coconut source)
 
 
-__all__ = ["TMChan", "newTMChan", "newTMChanIO", "newBroadcastTMChan", "newBroadcastTMChanIO", "dupTMChan", "readTMChan", "peekTMChan", "tryReadTMChan", "tryPeekTMChan", "writeTMChan", "unGetTMChan", "closeTMChan", "isClosedTMChan", "isClosedTMChanIO", "isEmptyTMChan"]  #136 (line in Coconut source)
+__all__ = [  #136 (line in Coconut source)
+    "TMChan",  #137 (line in Coconut source)
+    "newTMChan",  #138 (line in Coconut source)
+    "newTMChanIO",  #139 (line in Coconut source)
+    "newBroadcastTMChan",  #140 (line in Coconut source)
+    "newBroadcastTMChanIO",  #141 (line in Coconut source)
+    "dupTMChan",  #142 (line in Coconut source)
+    "readTMChan",  #143 (line in Coconut source)
+    "peekTMChan",  #144 (line in Coconut source)
+    "tryReadTMChan",  #145 (line in Coconut source)
+    "tryPeekTMChan",  #146 (line in Coconut source)
+    "writeTMChan",  #147 (line in Coconut source)
+    "unGetTMChan",  #148 (line in Coconut source)
+    "closeTMChan",  #149 (line in Coconut source)
+    "isClosedTMChan",  #150 (line in Coconut source)
+    "isClosedTMChanIO",  #151 (line in Coconut source)
+    "isEmptyTMChan"]  #152 (line in Coconut source)

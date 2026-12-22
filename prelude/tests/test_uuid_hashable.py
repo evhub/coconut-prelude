@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8945973c
+# __coconut_hash__ = 0x373e3020
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_uuid_hashable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -142,7 +142,9 @@ def test_uuid_forms() -> None:  #46 (line in Coconut source)
     assert U.toString(U.nil) == "00000000-0000-0000-0000-000000000000" and U.null(U.nil) and not U.null(_sample)  #47 (line in Coconut source)
     assert U.fromString(_text) == Just(_sample) == U.fromString(_text.upper()) == U.fromByteString(_bytes)  #48 (line in Coconut source)
     assert (show(_sample), U.toByteString(_sample), U.toASCIIBytes(_sample)) == (_text, _bytes, _text.encode())  #49 (line in Coconut source)
-    assert (U.toWords(_sample) == (0xA5CA8566, 0xD9C54835, 0x99C8E1F1, 0x3E73B5E2) and U.fromWords64(*U.toWords64(_sample)) == _sample)  #50 (line in Coconut source)
+    assert (  #50 (line in Coconut source)
+        U.toWords(_sample) == (0xA5CA8566, 0xD9C54835, 0x99C8E1F1, 0x3E73B5E2)  #51 (line in Coconut source)
+        and U.fromWords64(*U.toWords64(_sample)) == _sample)  #52 (line in Coconut source)
     bad = ["", _text[1:], _text + "0", _text.replace("-", ""), _text.replace("a", "g"), "{" + _text + "}"]  #54 (line in Coconut source)
     assert [U.fromString(s) for s in bad] == [nothing,] * len(bad) and U.fromByteString(_bytes[1:]) == nothing  #55 (line in Coconut source)
     assert U.fromASCIIBytes(_text.encode()) == Just(_sample) and sorted([_sample, U.nil]) == [U.nil, _sample]  #56 (line in Coconut source)
@@ -208,8 +210,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_uuid_versions)  #68 (line 
 
 
 def test_base16() -> None:  #81 (line in Coconut source)
-    assert (B16.encode(b"foo\xff") == b"666f6fff" and B16.decode(b"666F6fff") == Right(b"foo\xff") and B16.decode(b"") == Right(b""))  #82 (line in Coconut source)
-    assert B16.decode(b"66quux") == Left("invalid character at offset: 2") and B16.decode(b"666") == Left("invalid bytestring size")  #87 (line in Coconut source)
+    assert (  #82 (line in Coconut source)
+        B16.encode(b"foo\xff") == b"666f6fff"  #83 (line in Coconut source)
+        and B16.decode(b"666F6fff") == Right(b"foo\xff")  #84 (line in Coconut source)
+        and B16.decode(b"") == Right(b""))  #85 (line in Coconut source)
+    assert B16.decode(b"66quux") == Left("invalid character at offset: 2") and B16.decode(b"666") == Left(  #87 (line in Coconut source)
+        "invalid bytestring size")  #88 (line in Coconut source)
     assert B16.decode(b"66 6f1") == Left("invalid character at offset: 2") and B16.decodeLenient(b"66 6fz6") == b"fo"  #90 (line in Coconut source)
 
 
@@ -263,12 +269,15 @@ class Point(_coconut.typing.NamedTuple("Point", [("x", 'int'), ("y", 'int')])): 
 
 
 def test_hashable() -> None:  #114 (line in Coconut source)
-    values = [0, 1, -1, 2**70, 1.5, "", "a", "b", b"\x00", [], [1,], [[1,],], [1, 2], [2, 1], (1, 2, 3), {}, {"a": 1}, {"a": 2}, _coconut.frozenset([1, 2]), Just(1), nothing, Just("a"), Left(1), Right(1), Point(1, 2), Point(2, 1), _sample]  #115 (line in Coconut source)
+    values = [  #115 (line in Coconut source)
+        0, 1, -1, 2**70, 1.5, "", "a", "b", b"\x00", [], [1,], [[1,],], [1, 2], [2, 1], (1, 2, 3), {}, {"a": 1}, {"a": 2},  #116 (line in Coconut source)
+        _coconut.frozenset([1, 2]), Just(1), nothing, Just("a"), Left(1), Right(1), Point(1, 2), Point(2, 1), _sample]  #117 (line in Coconut source)
     assert len(_coconut.frozenset([*map(hash, values)])) == len(values) and all((-2**63 <= hash(x) < 2**63 for x in values))  #119 (line in Coconut source)
     assert hash(1) == hash(1.0) == hash(True) and hash({"a": 1, "b": 2}) == hash({"b": 2, "a": 1})  #120 (line in Coconut source)
     assert hashWithSalt(1, "a") != hashWithSalt(2, "a") and hashUsing(len, 3, "abc") == hashWithSalt(3, 3)  #121 (line in Coconut source)
     code = "from prelude.Data.Hashable import *; print(hash(['a', ('b', 1.5)]))"  #122 (line in Coconut source)
-    assert int(subprocess.run([sys.executable, "-c", code], capture_output=True, check=True).stdout) == hash(["a", ("b", 1.5)])  #123 (line in Coconut source)
+    assert int(subprocess.run([sys.executable, "-c", code], capture_output=True, check=True).stdout) == hash(  #123 (line in Coconut source)
+        ["a", ("b", 1.5)])  #124 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hashable)  #114 (line in Coconut source)
@@ -278,6 +287,9 @@ def test_hashed() -> None:  #128 (line in Coconut source)
     h = hashed(("a", 1))  #129 (line in Coconut source)
     assert unhashed(h) == ("a", 1) and hashedHash(h) == hash(("a", 1)) and h == hashed(("a", 1)) != hashed(("a", 2))  #130 (line in Coconut source)
     assert mapHashed(_coconut.operator.itemgetter((1)), h) == hashed(1) and traverseHashed(lambda x: Just(x[0]), h) == Just(hashed("a"))  #131 (line in Coconut source)
-    assert (show(h) == show(("a", 1)) and {h: 1}[hashed(("a", 1))] == 1 and hashWithSalt(1, h) == hashWithSalt(1, hashed(("a", 1))))  #132 (line in Coconut source)
+    assert (  #132 (line in Coconut source)
+        show(h) == show(("a", 1))  #133 (line in Coconut source)
+        and {h: 1}[hashed(("a", 1))] == 1  #134 (line in Coconut source)
+        and hashWithSalt(1, h) == hashWithSalt(1, hashed(("a", 1))))  #135 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hashed)  #128 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x37799e56
+# __coconut_hash__ = 0xd6590259
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_lens2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -477,7 +477,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_returning_operators)  #186
 
 
 def test_arithmetic_operators() -> None:  #194 (line in Coconut source)
-    assert [(op)(6) for op in [(_coconut_op_U2b_U7e)(L.simple, 2), (_coconut_op_U2d_U7e)(L.simple, 2), (_coconut_op_U2a_U7e)(L.simple, 2), (_coconut_op_U2f_U2f_U7e)(L.simple, 4), (_coconut_op_U5e_U7e)(L.simple, 2), (_coconut_op_U2a_U2a_U7e)(L.simple, 2), (_coconut_op_U3f_U7e)(L.simple, 1)]] == [8, 4, 12, 1.5, 36, 36, Just(1)]  #195 (line in Coconut source)
+    assert [  #195 (line in Coconut source)
+        (op)(6) for op in [(_coconut_op_U2b_U7e)(  #196 (line in Coconut source)
+            L.simple, 2), (_coconut_op_U2d_U7e)(L.simple, 2), (_coconut_op_U2a_U7e)(L.simple, 2), (_coconut_op_U2f_U2f_U7e)(L.simple, 4), (_coconut_op_U5e_U7e)(L.simple, 2), (_coconut_op_U2a_U2a_U7e)(L.simple, 2), (_coconut_op_U3f_U7e)(L.simple, 1)]  #197 (line in Coconut source)
+        ] == [8, 4, 12, 1.5, 36, 36, Just(1)]  #199 (line in Coconut source)
     assert ((_coconut_op_U7c_U7c_U7e)(L.both, True))((True, False)) == (True, True)  #200 (line in Coconut source)
     assert ((_coconut_op_U26_U26_U7e)(L.both, True))((True, False)) == (True, False)  #201 (line in Coconut source)
     assert ((_coconut_op_U3c_U7c_U7e)(L._2, "a"))(((_coconut_op_U7c_U3e_U7e)(L._1, 2))(((_coconut_op_U3c_U7c_U7e)(L._1, 0))(([1,], "b")))) == ([0, 1, 2], "ab")  #202 (line in Coconut source)
@@ -539,7 +542,8 @@ def test_traversals() -> None:  #240 (line in Coconut source)
     assert (isinstance)(raised(lambda: ((_coconut_op_U2e_U7e)(L.unsafePartsOf(L.traversed), ["a",]))([1, 2])), ValueError)  #252 (line in Coconut source)
     assert ((_coconut_op_U2e_U7e)(L.singular(_coconut_forward_compose(L.filtered((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ()))), L.traversed)), 0))([1, 2, 3]) == [1, 0, 3]  #253 (line in Coconut source)
     assert (isinstance)(raised(lambda: (_coconut_op_U5e_U2e)([], L.singular(L.traversed))), ValueError)  #254 (line in Coconut source)
-    assert (((_coconut_op_U2b_U7e)(L.failing(L._Right, L._Left), 1))(Left(1)), ((_coconut_op_U2b_U7e)(L.failing(L._Right, L._Left), 1))(Right(1))) == (Left(2), Right(2))  #255 (line in Coconut source)
+    assert (((_coconut_op_U2b_U7e)(L.failing(L._Right, L._Left), 1))(Left(1)), ((_coconut_op_U2b_U7e)(L.failing(L._Right, L._Left), 1))(Right(1))) == (  #255 (line in Coconut source)
+        Left(2), Right(2))  #256 (line in Coconut source)
     assert [peek(0, hole) for hole in L.holesOf(L.traversed, [1, 2])] == [[0, 2], [1, 0]]  #258 (line in Coconut source)
     assert L.transposeOf(L.traversed, [[1, 2, 3], [4, 5, 6]]) == [[1, 4], [2, 5], [3, 6]]  #259 (line in Coconut source)
     assert L.mapAccumLOf(L.both, lambda acc, x: (acc + x, acc), 0, (1, 2)) == (3, (0, 1))  #260 (line in Coconut source)
@@ -577,7 +581,8 @@ def test_indexed() -> None:  #280 (line in Coconut source)
     assert (_coconut_op_U5e_U40_U2e_U2e)(nested, _coconut_forward_compose(L.itraversed, L.itraversed)) == [(0, 5), (1, 6), (0, 7)]  #286 (line in Coconut source)
     assert (_coconut_op_U5e_U40_U2e_U2e)(nested, ((_coconut_op_U3c_U2e)(L.itraversed, L.itraversed))) == [("a", 5), ("a", 6), ("b", 7)]  #287 (line in Coconut source)
     assert (_coconut_op_U5e_U40_U2e_U2e)(nested, ((_coconut_op_U3c_U2e_U3e)(L.itraversed, L.itraversed))) == [(("a", 0), 5), (("a", 1), 6), (("b", 0), 7)]  #288 (line in Coconut source)
-    assert ((_coconut_op_U25_U40_U7e)(((_coconut_op_U3c_U2e_U3e)(L.itraversed, L.itraversed)), (lambda i, x: (i, x))))(nested) == {"a": [(("a", 0), 5), (("a", 1), 6)], "b": [(("b", 0), 7),]}  #289 (line in Coconut source)
+    assert ((_coconut_op_U25_U40_U7e)(((_coconut_op_U3c_U2e_U3e)(L.itraversed, L.itraversed)), (lambda i, x: (i, x))))(nested) == {  #289 (line in Coconut source)
+        "a": [(("a", 0), 5), (("a", 1), 6)], "b": [(("b", 0), 7),]}  #290 (line in Coconut source)
     assert (_coconut_op_U5e_U40_U2e_U2e)(nested, _coconut_forward_compose(L._head, L.traversed)) == [(0, 5), (1, 7)]  #292 (line in Coconut source)
     assert (_coconut_op_U5e_U2e_U2e)("abcd", _coconut_forward_compose(L.indices(lambda n: n % 2 == 1), L.itraversed)) == ["b", "d"]  #293 (line in Coconut source)
     assert ((_coconut_op_U2e_U7e)(_coconut_forward_compose(L.index("a"), L.itraversed), []))(nested) == {"a": [], "b": [7,]}  #294 (line in Coconut source)
@@ -590,7 +595,8 @@ def test_indexed() -> None:  #280 (line in Coconut source)
     assert (_coconut_op_U5e_U40_U2e_U2e)(Node(1, [Node(2, [Node(3),]),]), L.itraversed) == [((), 1), ((0,), 2), ((0, 0), 3)]  #301 (line in Coconut source)
     assert (_coconut_op_U5e_U40_U2e_U2e)(listArray((5, 6), [1, 2]), L.itraversed) == [(5, 1), (6, 2)]  #302 (line in Coconut source)
     assert ((_coconut_op_U5e_U40_U3f)(Just(1), L.itraversed), (_coconut_op_U5e_U40_U2e)((1, 2), L._1), (_coconut_op_U5e_U40_U3f_U21)([7,], L.itraversed)) == (Just(((), 1)), ((), 1), (0, 7))  #303 (line in Coconut source)
-    assert (L.findIndexOf(L.ifolded, (_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), {"a": 1, "b": 2}), L.elemIndicesOf(L.folded, 1, [1, 2, 1])) == (Just("b"), [0, 2])  #304 (line in Coconut source)
+    assert (L.findIndexOf(L.ifolded, (_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), {"a": 1, "b": 2}), L.elemIndicesOf(L.folded, 1, [1, 2, 1])) == (  #304 (line in Coconut source)
+        Just("b"), [0, 2])  #305 (line in Coconut source)
     assert L.ifoldrOf(L.ifolded, lambda i, x, acc: [(i, x), *acc], [], "ab") == [(0, "a"), (1, "b")]  #307 (line in Coconut source)
     assert L.ifindMOf(L.ifolded, lambda i, x: Just(i == 1), "abc") == Just(Just((1, "b")))  #308 (line in Coconut source)
     assert L.imapAccumLOf(L.itraversed, lambda i, acc, x: (acc + x, i * x), 0, [5, 6]) == (11, [0, 6])  #309 (line in Coconut source)
@@ -649,7 +655,8 @@ def test_plated() -> None:  #347 (line in Coconut source)
     assert L.children(e.right) == [Var("y"), Neg(Neg(Var("z")))]  #350 (line in Coconut source)
     assert (_coconut_op_U5e_U2e_U2e)(e, _coconut_forward_compose(E._Var, L.cosmos)) == ["x", "y", "z"]  #351 (line in Coconut source)
     assert len(L.universe(e)) == 8  #352 (line in Coconut source)
-    assert L.transform(lambda x: ((_coconut_op_U25_U7e)(E._Var, str.upper))(x), e) == Add(Neg(Var("X")), Call("f", [Var("Y"), Neg(Neg(Var("Z")))]))  #353 (line in Coconut source)
+    assert L.transform(lambda x: ((_coconut_op_U25_U7e)(E._Var, str.upper))(x), e) == Add(  #353 (line in Coconut source)
+        Neg(Var("X")), Call("f", [Var("Y"), Neg(Neg(Var("Z")))]))  #354 (line in Coconut source)
 
     if TYPE_CHECKING:  #357 (line in Coconut source)
         @_coconut_tco  #357 (line in Coconut source)

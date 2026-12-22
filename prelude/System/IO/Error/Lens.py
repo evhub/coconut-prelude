@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa1870c77
+# __coconut_hash__ = 0xba2f1336
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/System/IO/Error/Lens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ System.IO.Error.Lens: lenses onto the parts of an IOError, and prisms for its ty
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -249,4 +249,29 @@ _Interrupted: Prism = only(Interrupted())  #129 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #129 (line in Coconut source)
 
 
-__all__ = ["errorType", "location", "description", "handle", "fileName", "errno", "_AlreadyExists", "_NoSuchThing", "_ResourceBusy", "_ResourceExhausted", "_EOF", "_IllegalOperation", "_PermissionDenied", "_UserError", "_UnsatisfiedConstraints", "_SystemError", "_ProtocolError", "_OtherError", "_InvalidArgument", "_InappropriateType", "_HardwareFault", "_UnsupportedOperation", "_TimeExpired", "_ResourceVanished", "_Interrupted"]  #132 (line in Coconut source)
+__all__ = [  #132 (line in Coconut source)
+    "errorType",  #133 (line in Coconut source)
+    "location",  #134 (line in Coconut source)
+    "description",  #135 (line in Coconut source)
+    "handle",  #136 (line in Coconut source)
+    "fileName",  #137 (line in Coconut source)
+    "errno",  #138 (line in Coconut source)
+    "_AlreadyExists",  #139 (line in Coconut source)
+    "_NoSuchThing",  #140 (line in Coconut source)
+    "_ResourceBusy",  #141 (line in Coconut source)
+    "_ResourceExhausted",  #142 (line in Coconut source)
+    "_EOF",  #143 (line in Coconut source)
+    "_IllegalOperation",  #144 (line in Coconut source)
+    "_PermissionDenied",  #145 (line in Coconut source)
+    "_UserError",  #146 (line in Coconut source)
+    "_UnsatisfiedConstraints",  #147 (line in Coconut source)
+    "_SystemError",  #148 (line in Coconut source)
+    "_ProtocolError",  #149 (line in Coconut source)
+    "_OtherError",  #150 (line in Coconut source)
+    "_InvalidArgument",  #151 (line in Coconut source)
+    "_InappropriateType",  #152 (line in Coconut source)
+    "_HardwareFault",  #153 (line in Coconut source)
+    "_UnsupportedOperation",  #154 (line in Coconut source)
+    "_TimeExpired",  #155 (line in Coconut source)
+    "_ResourceVanished",  #156 (line in Coconut source)
+    "_Interrupted"]  #157 (line in Coconut source)

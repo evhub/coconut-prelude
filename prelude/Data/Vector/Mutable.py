@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xec2fea5c
+# __coconut_hash__ = 0x56f5a287
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Vector/Mutable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ an ST action (ST is IO here):
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -589,7 +589,8 @@ def overlaps(mv1: MVector, mv2: MVector) -> bool:  #309 (line in Coconut source)
     overlaps :: MVector s a -> MVector s a -> Bool
     -- whether they share any elements
     """  #313 (line in Coconut source)
-    return mv1._items is mv2._items and max(mv1._offset, mv2._offset) < min(mv1._offset + mv1._length, mv2._offset + mv2._length)  #314 (line in Coconut source)
+    return mv1._items is mv2._items and max(mv1._offset, mv2._offset) < min(  #314 (line in Coconut source)
+        mv1._offset + mv1._length, mv2._offset + mv2._length)  #315 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(overlaps)  #309 (line in Coconut source)
@@ -795,4 +796,77 @@ def prevPermutationBy(cmp: _coconut.typing.Callable[[T.Any, T.Any], Ordering], m
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(prevPermutationBy)  #422 (line in Coconut source)
 
 
-__all__ = ["MVector", "new", "unsafeNew", "replicate", "generate", "thaw", "unsafeThaw", "freeze", "unsafeFreeze", "clone", "grow", "length", "null", "slice", "take", "drop", "splitAt", "init", "tail", "read", "readMaybe", "write", "modify", "exchange", "swap", "set", "copy", "move", "nextPermutation", "mapM_", "imapM_", "foldl", "foldl_", "ifoldl", "ifoldl_", "IOVector", "STVector", "unsafeSlice", "unsafeInit", "unsafeTail", "unsafeTake", "unsafeDrop", "overlaps", "replicateM", "generateM", "unsafeGrow", "clear", "modifyM", "unsafeRead", "unsafeWrite", "unsafeModify", "unsafeModifyM", "unsafeSwap", "unsafeExchange", "unsafeCopy", "unsafeMove", "forM_", "iforM_", "foldM", "foldM_", "foldr", "foldr_", "foldrM", "foldrM_", "ifoldM", "ifoldM_", "ifoldr", "ifoldr_", "ifoldrM", "ifoldrM_", "nextPermutationBy", "prevPermutation", "prevPermutationBy"]  #429 (line in Coconut source)
+__all__ = [  #429 (line in Coconut source)
+    "MVector",  #430 (line in Coconut source)
+    "new",  #431 (line in Coconut source)
+    "unsafeNew",  #432 (line in Coconut source)
+    "replicate",  #433 (line in Coconut source)
+    "generate",  #434 (line in Coconut source)
+    "thaw",  #435 (line in Coconut source)
+    "unsafeThaw",  #436 (line in Coconut source)
+    "freeze",  #437 (line in Coconut source)
+    "unsafeFreeze",  #438 (line in Coconut source)
+    "clone",  #439 (line in Coconut source)
+    "grow",  #440 (line in Coconut source)
+    "length",  #441 (line in Coconut source)
+    "null",  #442 (line in Coconut source)
+    "slice",  #443 (line in Coconut source)
+    "take",  #444 (line in Coconut source)
+    "drop",  #445 (line in Coconut source)
+    "splitAt",  #446 (line in Coconut source)
+    "init",  #447 (line in Coconut source)
+    "tail",  #448 (line in Coconut source)
+    "read",  #449 (line in Coconut source)
+    "readMaybe",  #450 (line in Coconut source)
+    "write",  #451 (line in Coconut source)
+    "modify",  #452 (line in Coconut source)
+    "exchange",  #453 (line in Coconut source)
+    "swap",  #454 (line in Coconut source)
+    "set",  #455 (line in Coconut source)
+    "copy",  #456 (line in Coconut source)
+    "move",  #457 (line in Coconut source)
+    "nextPermutation",  #458 (line in Coconut source)
+    "mapM_",  #459 (line in Coconut source)
+    "imapM_",  #460 (line in Coconut source)
+    "foldl",  #461 (line in Coconut source)
+    "foldl_",  #462 (line in Coconut source)
+    "ifoldl",  #463 (line in Coconut source)
+    "ifoldl_",  #464 (line in Coconut source)
+    "IOVector",  #465 (line in Coconut source)
+    "STVector",  #466 (line in Coconut source)
+    "unsafeSlice",  #467 (line in Coconut source)
+    "unsafeInit",  #468 (line in Coconut source)
+    "unsafeTail",  #469 (line in Coconut source)
+    "unsafeTake",  #470 (line in Coconut source)
+    "unsafeDrop",  #471 (line in Coconut source)
+    "overlaps",  #472 (line in Coconut source)
+    "replicateM",  #473 (line in Coconut source)
+    "generateM",  #474 (line in Coconut source)
+    "unsafeGrow",  #475 (line in Coconut source)
+    "clear",  #476 (line in Coconut source)
+    "modifyM",  #477 (line in Coconut source)
+    "unsafeRead",  #478 (line in Coconut source)
+    "unsafeWrite",  #479 (line in Coconut source)
+    "unsafeModify",  #480 (line in Coconut source)
+    "unsafeModifyM",  #481 (line in Coconut source)
+    "unsafeSwap",  #482 (line in Coconut source)
+    "unsafeExchange",  #483 (line in Coconut source)
+    "unsafeCopy",  #484 (line in Coconut source)
+    "unsafeMove",  #485 (line in Coconut source)
+    "forM_",  #486 (line in Coconut source)
+    "iforM_",  #487 (line in Coconut source)
+    "foldM",  #488 (line in Coconut source)
+    "foldM_",  #489 (line in Coconut source)
+    "foldr",  #490 (line in Coconut source)
+    "foldr_",  #491 (line in Coconut source)
+    "foldrM",  #492 (line in Coconut source)
+    "foldrM_",  #493 (line in Coconut source)
+    "ifoldM",  #494 (line in Coconut source)
+    "ifoldM_",  #495 (line in Coconut source)
+    "ifoldr",  #496 (line in Coconut source)
+    "ifoldr_",  #497 (line in Coconut source)
+    "ifoldrM",  #498 (line in Coconut source)
+    "ifoldrM_",  #499 (line in Coconut source)
+    "nextPermutationBy",  #500 (line in Coconut source)
+    "prevPermutation",  #501 (line in Coconut source)
+    "prevPermutationBy"]  #502 (line in Coconut source)

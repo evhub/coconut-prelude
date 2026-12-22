@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32e73719
+# __coconut_hash__ = 0x1eae030
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Conduit/Process.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ whose input and output are streams.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -191,7 +191,7 @@ def sourceProcessWithConsumer(cp: CreateProcess, consumer: Sink[bytes, _coconut_
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'bracket(createProcess(cp._replace(std_out=CreatePipe())), cleanupProcess, def ((_in, Just(stdout), _err, ph)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #44 (line in Coconut source)
         if _coconut_match_check_0 is False:  #44 (line in Coconut source)
             raise _coconut_FunctionMatchError('bracket(createProcess(cp._replace(std_out=CreatePipe())), cleanupProcess, def ((_in, Just(stdout), _err, ph)) => (', _coconut_match_args)  #44 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(finally_(runConduit(fuse(sourceHandle(stdout), consumer)), _IO.hClose(stdout)), _coconut_partial(_with_exit, ph))  #44 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(finally_(runConduit(fuse(sourceHandle(stdout), consumer)), _IO.hClose(stdout)), _coconut_partial(_with_exit, ph))  #45 (line in Coconut source)
 
     return _coconut_tail_call_of(bracket)(createProcess(cp._replace(std_out=CreatePipe())), cleanupProcess, _coconut_lambda_0)  #44 (line in Coconut source)
 
@@ -271,7 +271,7 @@ def _piped(cp: CreateProcess, use: _coconut.typing.Callable[..., IO[T.Any]]) -> 
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((Just(stdin), stdout, stderr, ph)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #68 (line in Coconut source)
         if _coconut_match_check_1 is False:  #68 (line in Coconut source)
             raise _coconut_FunctionMatchError('(def ((Just(stdin), stdout, stderr, ph)) => (', _coconut_match_args)  #68 (line in Coconut source)
-        return _coconut_tail_call_of((seqM))(_ignoring_closed(_IO.hClose(stdin)), cleanupProcess((nothing, stdout, stderr, ph)))  #68 (line in Coconut source)
+        return _coconut_tail_call_of((seqM))(_ignoring_closed(_IO.hClose(stdin)), cleanupProcess((nothing, stdout, stderr, ph)))  #71 (line in Coconut source)
 
     @_coconut_tco  #68 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #68 (line in Coconut source)
@@ -315,9 +315,11 @@ def _piped(cp: CreateProcess, use: _coconut.typing.Callable[..., IO[T.Any]]) -> 
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((Just(stdin), Just(stdout), Just(stderr), ph)) => use(stdin, stdout, stderr, ph)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #68 (line in Coconut source)
         if _coconut_match_check_2 is False:  #68 (line in Coconut source)
             raise _coconut_FunctionMatchError('(def ((Just(stdin), Just(stdout), Just(stderr), ph)) => use(stdin, stdout, stderr, ph)),', _coconut_match_args)  #68 (line in Coconut source)
-        return _coconut_tail_call_of(use)(stdin, stdout, stderr, ph)  #68 (line in Coconut source)
+        return _coconut_tail_call_of(use)(stdin, stdout, stderr, ph)  #73 (line in Coconut source)
 
-    return _coconut_tail_call_of(bracket)(createProcess(cp._replace(std_in=CreatePipe(), std_out=CreatePipe(), std_err=CreatePipe())), (_coconut_lambda_1), (_coconut_lambda_2))  #68 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(  #68 (line in Coconut source)
+        createProcess(cp._replace(std_in=CreatePipe(), std_out=CreatePipe(), std_err=CreatePipe())),  #69 (line in Coconut source)
+        (_coconut_lambda_1), (_coconut_lambda_2))  #70 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_piped)  #66 (line in Coconut source)
@@ -343,7 +345,9 @@ _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_var
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #82 (line in Coconut source)
 
 @_coconut_tco  #82 (line in Coconut source)
-def sourceProcessWithStreams(cp: CreateProcess, stdin: Source[bytes], stdout: Sink[bytes, _coconut_typevar_A_0], stderr: Sink[bytes, _coconut_typevar_B_0]) -> IO[(_coconut.typing.Tuple[ExitCode, _coconut_typevar_A_0, _coconut_typevar_B_0])]:  #82 (line in Coconut source)
+def sourceProcessWithStreams(  #82 (line in Coconut source)
+    cp: CreateProcess, stdin: Source[bytes], stdout: Sink[bytes, _coconut_typevar_A_0], stderr: Sink[bytes, _coconut_typevar_B_0]  #83 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[ExitCode, _coconut_typevar_A_0, _coconut_typevar_B_0])]:  #84 (line in Coconut source)
     """
     sourceProcessWithStreams :: MonadUnliftIO m => CreateProcess -> ConduitT () ByteString m () -> ConduitT ByteString Void m a -> ConduitT ByteString Void m b -> m (ExitCode, a, b)
     -- runs a process with what stdin yields as its input, and stdout and
@@ -355,7 +359,8 @@ def sourceProcessWithStreams(cp: CreateProcess, stdin: Source[bytes], stdout: Si
 # (terminating it closes its ends of the pipes, so that whatever is reading from them finishes too)
         guarded = lambda conduit: (onException)(runConduit(conduit), terminateProcess(ph))  #94 (line in Coconut source)
         feed = finally_(_ignoring_closed(guarded(fuse(stdin, _feeding(hin)))), _ignoring_closed(_IO.hClose(hin)))  #95 (line in Coconut source)
-        outputs = concurrently(guarded(fuse(sourceHandle(hout), stdout)), guarded(fuse(sourceHandle(herr), stderr)))  #96 (line in Coconut source)
+        outputs = concurrently(  #96 (line in Coconut source)
+            guarded(fuse(sourceHandle(hout), stdout)), guarded(fuse(sourceHandle(herr), stderr)))  #97 (line in Coconut source)
         @_coconut_tco  #99 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #99 (line in Coconut source)
         def _coconut_lambda_4(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #99 (line in Coconut source)
@@ -384,7 +389,7 @@ def sourceProcessWithStreams(cp: CreateProcess, stdin: Source[bytes], stdout: Si
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'return concurrently(feed, outputs) `bind` (def ((_, (out, err))) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #99 (line in Coconut source)
             if _coconut_match_check_3 is False:  #99 (line in Coconut source)
                 raise _coconut_FunctionMatchError('return concurrently(feed, outputs) `bind` (def ((_, (out, err))) => (', _coconut_match_args)  #99 (line in Coconut source)
-            return _coconut_tail_call_of(waitForProcess(ph).__fmap__)(lambda code: (code, out, err))  #99 (line in Coconut source)
+            return _coconut_tail_call_of(waitForProcess(ph).__fmap__)(lambda code: (code, out, err))  #100 (line in Coconut source)
 
         return _coconut_tail_call_of((bind))(concurrently(feed, outputs), (_coconut_lambda_4))  #99 (line in Coconut source)
 
@@ -401,7 +406,9 @@ _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_var
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #104 (line in Coconut source)
 
 @_coconut_tco  #104 (line in Coconut source)
-def sourceCmdWithStreams(command: str, stdin: Source[bytes], stdout: Sink[bytes, _coconut_typevar_A_1], stderr: Sink[bytes, _coconut_typevar_B_1]) -> IO[(_coconut.typing.Tuple[ExitCode, _coconut_typevar_A_1, _coconut_typevar_B_1])]:  #104 (line in Coconut source)
+def sourceCmdWithStreams(  #104 (line in Coconut source)
+    command: str, stdin: Source[bytes], stdout: Sink[bytes, _coconut_typevar_A_1], stderr: Sink[bytes, _coconut_typevar_B_1]  #105 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[ExitCode, _coconut_typevar_A_1, _coconut_typevar_B_1])]:  #106 (line in Coconut source)
     """
     sourceCmdWithStreams :: MonadUnliftIO m => String -> ConduitT () ByteString m () -> ConduitT ByteString Void m a -> ConduitT ByteString Void m b -> m (ExitCode, a, b)
     """  #109 (line in Coconut source)
@@ -414,14 +421,22 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(sourceCmdWithStreams)  #104 (li
 _coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #113 (line in Coconut source)
 
 @_coconut_tco  #113 (line in Coconut source)
-def withCheckedProcessCleanup(cp: CreateProcess, use: _coconut.typing.Callable[[(_coconut.typing.Tuple[Sink[bytes, Unit], IO[Unit]]), Source[bytes], Source[bytes]], IO[_coconut_typevar_R_2]]) -> IO[_coconut_typevar_R_2]:  #113 (line in Coconut source)
+def withCheckedProcessCleanup(  #113 (line in Coconut source)
+    cp: CreateProcess, use: _coconut.typing.Callable[[(_coconut.typing.Tuple[Sink[bytes, Unit], IO[Unit]]), Source[bytes], Source[bytes]], IO[_coconut_typevar_R_2]]  #114 (line in Coconut source)
+    ) -> IO[_coconut_typevar_R_2]:  #115 (line in Coconut source)
     """
     withCheckedProcessCleanup :: (InputSource stdin, OutputSink stderr, OutputSink stdout, MonadUnliftIO m) => CreateProcess -> (stdin -> stdout -> stderr -> m b) -> m b
     -- use((sink, close), stdout, stderr) while a process runs: sink writes to
     --  its stdin until close is run. Raises ProcessExitedUnsuccessfully if
     --  the process fails, and terminates it if use does.
     """  #121 (line in Coconut source)
-    return _coconut_tail_call_of(_piped)(cp, lambda hin, hout, herr, ph: (bind)(((onException)(use((_feeding(hin), _ignoring_closed(_IO.hClose(hin))), sourceHandle(hout), sourceHandle(herr)), terminateProcess(ph))), (lambda result: ((bind)((seqM)(_ignoring_closed(_IO.hClose(hin)), waitForProcess(ph)), _coconut_partial(_check_exit, cp, result))))))  #122 (line in Coconut source)
+    return _coconut_tail_call_of(_piped)(cp, lambda hin, hout, herr, ph:  #122 (line in Coconut source)
+        (bind)(  #125 (line in Coconut source)
+        ((onException)(  #124 (line in Coconut source)
+        use((_feeding(hin), _ignoring_closed(_IO.hClose(hin))), sourceHandle(hout), sourceHandle(herr)),  #123 (line in Coconut source)
+        terminateProcess(ph))),  #124 (line in Coconut source)
+        (lambda result:  #125 (line in Coconut source)
+        ((bind)((seqM)(_ignoring_closed(_IO.hClose(hin)), waitForProcess(ph)), _coconut_partial(_check_exit, cp, result))))))  #126 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withCheckedProcessCleanup)  #113 (line in Coconut source)
@@ -437,4 +452,10 @@ def _check_exit(cp: CreateProcess, result: T.Any, code: ExitCode) -> IO[T.Any]: 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_exit)  #130 (line in Coconut source)
 
 
-__all__ = ["ProcessExitedUnsuccessfully", "sourceProcessWithConsumer", "sourceCmdWithConsumer", "sourceProcessWithStreams", "sourceCmdWithStreams", "withCheckedProcessCleanup"]  #134 (line in Coconut source)
+__all__ = [  #134 (line in Coconut source)
+    "ProcessExitedUnsuccessfully",  #135 (line in Coconut source)
+    "sourceProcessWithConsumer",  #136 (line in Coconut source)
+    "sourceCmdWithConsumer",  #137 (line in Coconut source)
+    "sourceProcessWithStreams",  #138 (line in Coconut source)
+    "sourceCmdWithStreams",  #139 (line in Coconut source)
+    "withCheckedProcessCleanup"]  #140 (line in Coconut source)

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -3577,6 +3577,10 @@ class _coconut_lazy_annotations(_coconut_py_dict):
                 for name in _coconut.tuple(self._coconut_pending):
                     source = _coconut_py_dict.get(self, name)
                     if not _coconut.isinstance(source, (_coconut.str, _coconut_py_str)):
+                        self._coconut_pending.discard(name)
+                        continue
+                    if source.endswith(" "):
+                        _coconut_py_dict.__setitem__(self, name, source[:-1])
                         self._coconut_pending.discard(name)
                         continue
                     is_field_type = self._coconut_are_field_types or name in self._coconut_data_fields

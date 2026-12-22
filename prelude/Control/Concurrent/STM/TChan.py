@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x750b16d1
+# __coconut_hash__ = 0x171ada51
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TChan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ broadcast channels, which only their duplicates can read).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -223,7 +223,8 @@ class TChan(_coconut_data_fields_TChan[_coconut_typevar_A_0], _coconut.typing.Ge
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('read', 'write'))  #32 (line in Coconut source)
 
-newTChan: STM[TChan[T.Any]] = (bind)(newTVar(_TNil()), (lambda hole: (bind)(newTVar(hole), (lambda read: (fmap)(_coconut_partial(TChan, read), newTVar(hole))))))  #36 (line in Coconut source)
+newTChan: STM[TChan[T.Any]] = (bind)(newTVar(_TNil()),  #36 (line in Coconut source)
+    (lambda hole: (bind)(newTVar(hole), (lambda read: (fmap)(_coconut_partial(TChan, read), newTVar(hole))))))  #37 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #36 (line in Coconut source)
 
 def _new_tchan(hole: TVar) -> TChan:  #40 (line in Coconut source)
@@ -242,7 +243,8 @@ _broadcast_read = TVar(_TNil())  #47 (line in Coconut source)
 
 #: newBroadcastTChan :: STM (TChan a)
 #: -- a write-only channel, whose items only its duplicates (dupTChan) see
-newBroadcastTChan: STM[TChan[T.Any]] = (bind)(newTVar(_TNil()), (lambda hole: (bind)(newTVar(_broadcast_read), (lambda read: (fmap)(_coconut_partial(TChan, read), newTVar(hole))))))  #51 (line in Coconut source)
+newBroadcastTChan: STM[TChan[T.Any]] = (bind)(newTVar(_TNil()),  #51 (line in Coconut source)
+    (lambda hole: (bind)(newTVar(_broadcast_read), (lambda read: (fmap)(_coconut_partial(TChan, read), newTVar(hole))))))  #52 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
 
 #: newBroadcastTChanIO :: IO (TChan a)
@@ -257,7 +259,8 @@ def writeTChan(chan: TChan[_coconut_typevar_A_1], value: _coconut_typevar_A_1) -
     """
     writeTChan :: TChan a -> a -> STM ()
     """  #62 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(chan.write), (lambda hole: (bind)(newTVar(_TNil()), (lambda new_hole: (seqM)(writeTVar(hole, _TCons(value, new_hole)), writeTVar(chan.write, new_hole))))))  #63 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(chan.write), (lambda hole: (bind)(newTVar(_TNil())  #63 (line in Coconut source)
+        , (lambda new_hole: (seqM)(writeTVar(hole, _TCons(value, new_hole)), writeTVar(chan.write, new_hole))))))  #64 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTChan)  #59 (line in Coconut source)
@@ -266,7 +269,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTChan)  #59 (line in Cocon
 @_coconut_tco  #68 (line in Coconut source)
 def _head(chan: TChan) -> STM:  #68 (line in Coconut source)
     """The node at chan's read end."""  #69 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(chan.read), (lambda node: error("reading from a TChan created by newBroadcastTChan; use dupTChan first") if node is _broadcast_read else readTVar(node)))  #70 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(chan.read),  #70 (line in Coconut source)
+        (lambda node: error(  #71 (line in Coconut source)
+            "reading from a TChan created by newBroadcastTChan; use dupTChan first"  #72 (line in Coconut source)
+        ) if node is _broadcast_read else readTVar(node)))  #73 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_head)  #68 (line in Coconut source)
@@ -532,4 +538,18 @@ def isEmptyTChan(chan: TChan[T.Any]) -> STM[bool]:  #146 (line in Coconut source
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTChan)  #146 (line in Coconut source)
 
 
-__all__ = ["TChan", "newTChan", "newTChanIO", "newBroadcastTChan", "newBroadcastTChanIO", "writeTChan", "readTChan", "tryReadTChan", "peekTChan", "tryPeekTChan", "dupTChan", "cloneTChan", "unGetTChan", "isEmptyTChan"]  #153 (line in Coconut source)
+__all__ = [  #153 (line in Coconut source)
+    "TChan",  #154 (line in Coconut source)
+    "newTChan",  #155 (line in Coconut source)
+    "newTChanIO",  #156 (line in Coconut source)
+    "newBroadcastTChan",  #157 (line in Coconut source)
+    "newBroadcastTChanIO",  #158 (line in Coconut source)
+    "writeTChan",  #159 (line in Coconut source)
+    "readTChan",  #160 (line in Coconut source)
+    "tryReadTChan",  #161 (line in Coconut source)
+    "peekTChan",  #162 (line in Coconut source)
+    "tryPeekTChan",  #163 (line in Coconut source)
+    "dupTChan",  #164 (line in Coconut source)
+    "cloneTChan",  #165 (line in Coconut source)
+    "unGetTChan",  #166 (line in Coconut source)
+    "isEmptyTChan"]  #167 (line in Coconut source)

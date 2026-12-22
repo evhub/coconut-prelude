@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd7350e6e
+# __coconut_hash__ = 0x7bb7f9d5
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Help/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Help.Types: the parts of a help text.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -125,7 +125,15 @@ class ParserHelp(_coconut.typing.NamedTuple("ParserHelp", [("helpError", 'Chunk[
         __replace__ = _coconut.data_copy_replace  #10 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (helpError, helpSuggestions, helpHeader, helpUsage, helpDescription, helpBody, helpGlobals, helpFooter,) = _coconut.data_field_getters(8)  #10 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #10 (line in Coconut source)
-    def __new__(cls, helpError: Chunk[Doc]=noChunk, helpSuggestions: Chunk[Doc]=noChunk, helpHeader: Chunk[Doc]=noChunk, helpUsage: Chunk[Doc]=noChunk, helpDescription: Chunk[Doc]=noChunk, helpBody: Chunk[Doc]=noChunk, helpGlobals: Chunk[Doc]=noChunk, helpFooter: Chunk[Doc]=noChunk):  #10 (line in Coconut source)
+    def __new__(cls,  #10 (line in Coconut source)
+        helpError: Chunk[Doc]=noChunk,  #11 (line in Coconut source)
+        helpSuggestions: Chunk[Doc]=noChunk,  #12 (line in Coconut source)
+        helpHeader: Chunk[Doc]=noChunk,  #13 (line in Coconut source)
+        helpUsage: Chunk[Doc]=noChunk,  #14 (line in Coconut source)
+        helpDescription: Chunk[Doc]=noChunk,  #15 (line in Coconut source)
+        helpBody: Chunk[Doc]=noChunk,  #16 (line in Coconut source)
+        helpGlobals: Chunk[Doc]=noChunk,  #17 (line in Coconut source)
+        helpFooter: Chunk[Doc]=noChunk):  #18 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (helpError, helpSuggestions, helpHeader, helpUsage, helpDescription, helpBody, helpGlobals, helpFooter))  #10 (line in Coconut source)
     if not TYPE_CHECKING:  #10 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4], 5: __new__.__defaults__[5], 6: __new__.__defaults__[6], 7: __new__.__defaults__[7]}  #10 (line in Coconut source)
@@ -153,7 +161,15 @@ def helpText(h: ParserHelp) -> Doc:  #34 (line in Coconut source)
     """
     helpText :: ParserHelp -> Doc
     """  #37 (line in Coconut source)
-    return _coconut_tail_call_of((extractChunk))((vsepChunks)([h.helpError, h.helpSuggestions, h.helpHeader, h.helpUsage, fmap(_coconut_partial(indent, 2), h.helpDescription), h.helpBody, h.helpGlobals, h.helpFooter]))  #38 (line in Coconut source)
+    return _coconut_tail_call_of((extractChunk))((vsepChunks)([  #38 (line in Coconut source)
+        h.helpError,  #39 (line in Coconut source)
+        h.helpSuggestions,  #40 (line in Coconut source)
+        h.helpHeader,  #41 (line in Coconut source)
+        h.helpUsage,  #42 (line in Coconut source)
+        fmap(_coconut_partial(indent, 2), h.helpDescription),  #43 (line in Coconut source)
+        h.helpBody,  #44 (line in Coconut source)
+        h.helpGlobals,  #45 (line in Coconut source)
+        h.helpFooter]))  #46 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(helpText)  #34 (line in Coconut source)
@@ -164,10 +180,15 @@ def renderHelp(columns: int, h: ParserHelp) -> str:  #50 (line in Coconut source
     """
     renderHelp :: Int -> ParserHelp -> String
     """  #53 (line in Coconut source)
-    return _coconut_tail_call_of((renderStrict))((removeTrailingWhitespace)(renderPretty(1.0, columns, helpText(h))))  #54 (line in Coconut source)
+    return _coconut_tail_call_of((renderStrict))(  #54 (line in Coconut source)
+        (removeTrailingWhitespace)(  #56 (line in Coconut source)
+        renderPretty(1.0, columns, helpText(h))))  #55 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderHelp)  #50 (line in Coconut source)
 
 
-__all__ = ["ParserHelp", "helpText", "renderHelp"]  #61 (line in Coconut source)
+__all__ = [  #61 (line in Coconut source)
+    "ParserHelp",  #62 (line in Coconut source)
+    "helpText",  #63 (line in Coconut source)
+    "renderHelp"]  #64 (line in Coconut source)

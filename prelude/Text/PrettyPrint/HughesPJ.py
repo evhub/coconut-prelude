@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x89a6780d
+# __coconut_hash__ = 0x62998445
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/PrettyPrint/HughesPJ.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ deep can overflow Python's stack.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1229,7 +1229,8 @@ else:  #401 (line in Coconut source)
                 k = _coconut_match_set_name_k  #405 (line in Coconut source)
                 q = _coconut_match_set_name_q  #405 (line in Coconut source)
 
-                return _Union(_Later(_coconut_implicit_lambda(lambda _=None: _above_nest(_force(p1), g, k, q))), _Later(_coconut_implicit_lambda(lambda _=None: _above_nest(_force(p2), g, k, q))))  #405 (line in Coconut source)
+                return _Union(  #405 (line in Coconut source)
+                    _Later(_coconut_implicit_lambda(lambda _=None: _above_nest(_force(p1), g, k, q))), _Later(_coconut_implicit_lambda(lambda _=None: _above_nest(_force(p2), g, k, q))))  #406 (line in Coconut source)
 
         if not _coconut_match_check_3:  #408 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #408 (line in Coconut source)
@@ -2169,7 +2170,8 @@ else:  #468 (line in Coconut source)
                 k = _coconut_match_set_name_k  #472 (line in Coconut source)
                 ds = _coconut_match_set_name_ds  #472 (line in Coconut source)
 
-                return _Union(_Later(_coconut_implicit_lambda(lambda _=None: _sep1(g, _force(p), k, ds))), _Later(_coconut_implicit_lambda(lambda _=None: _above_nest(_force(q), False, k, _vcat_later(ds)))))  #472 (line in Coconut source)
+                return _Union(  #472 (line in Coconut source)
+                    _Later(_coconut_implicit_lambda(lambda _=None: _sep1(g, _force(p), k, ds))), _Later(_coconut_implicit_lambda(lambda _=None: _above_nest(_force(q), False, k, _vcat_later(ds)))))  #473 (line in Coconut source)
 
         if not _coconut_match_check_9:  #475 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #475 (line in Coconut source)
@@ -2437,7 +2439,9 @@ else:  #482 (line in Coconut source)
                     k = _coconut_match_set_name_k  #486 (line in Coconut source)
                     ds = _coconut_match_set_name_ds  #486 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_mk_union)(_one_liner(_nil_beside(g, _reduce(hsep(ds) if g else hcat(ds)))), _Later(_coconut_implicit_lambda(lambda _=None: _nil_above_nest(False, k, _reduce(vcat(ds))))))  #486 (line in Coconut source)
+                    return _coconut_tail_call_of(_mk_union)(  #486 (line in Coconut source)
+                        _one_liner(_nil_beside(g, _reduce(hsep(ds) if g else hcat(ds)))),  #487 (line in Coconut source)
+                        _Later(_coconut_implicit_lambda(lambda _=None: _nil_above_nest(False, k, _reduce(vcat(ds))))))  #488 (line in Coconut source)
 
             if not _coconut_match_check_10:  #490 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #490 (line in Coconut source)
@@ -2565,7 +2569,8 @@ else:  #500 (line in Coconut source)
                 k = _coconut_match_set_name_k  #504 (line in Coconut source)
                 ds = _coconut_match_set_name_ds  #504 (line in Coconut source)
 
-                return _Union(_Later(_coconut_implicit_lambda(lambda _=None: _fill1(g, _force(p), k, ds))), _Later(_coconut_implicit_lambda(lambda _=None: _above_nest(_force(q), False, k, _fill_later(g, ds)))))  #504 (line in Coconut source)
+                return _Union(  #504 (line in Coconut source)
+                    _Later(_coconut_implicit_lambda(lambda _=None: _fill1(g, _force(p), k, ds))), _Later(_coconut_implicit_lambda(lambda _=None: _above_nest(_force(q), False, k, _fill_later(g, ds)))))  #505 (line in Coconut source)
 
         if not _coconut_match_check_11:  #507 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #507 (line in Coconut source)
@@ -2903,7 +2908,9 @@ else:  #514 (line in Coconut source)
                     k = _coconut_match_set_name_k  #520 (line in Coconut source)
                     ds = _coconut_match_set_name_ds  #520 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_mk_union)(_nil_beside(g, _fill1(g, _elide_nest(_one_liner(_reduce(ds[0]))), k - 1 if g else k, ds[1:])), _Later(_coconut_implicit_lambda(lambda _=None: _nil_above_nest(False, k, _fill(g, ds)))))  #520 (line in Coconut source)
+                    return _coconut_tail_call_of(_mk_union)(  #520 (line in Coconut source)
+                        _nil_beside(g, _fill1(g, _elide_nest(_one_liner(_reduce(ds[0]))), k - 1 if g else k, ds[1:])),  #521 (line in Coconut source)
+                        _Later(_coconut_implicit_lambda(lambda _=None: _nil_above_nest(False, k, _fill(g, ds)))))  #522 (line in Coconut source)
 
             if not _coconut_match_check_12:  #524 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #524 (line in Coconut source)
@@ -3947,10 +3954,12 @@ def _lay(zigzag: _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])], k:
                 except _coconut.NameError:  #653 (line in Coconut source)
                     _coconut_tre_check_0 = False  #653 (line in Coconut source)
                 if _coconut_tre_check_0:  #653 (line in Coconut source)
-                    (zigzag, k, starting, d, done,) = (zigzag, k - zigzag[1] + size, False, _force(p), _zigzag("/", zigzag[1], k - zigzag[1], s, done),)  #653 (line in Coconut source)
+                    (zigzag, k, starting, d, done,) = (  #653 (line in Coconut source)
+                        zigzag, k - zigzag[1] + size, False, _force(p), _zigzag("/", zigzag[1], k - zigzag[1], s, done),)  #654 (line in Coconut source)
                     continue  #653 (line in Coconut source)
                 else:  #653 (line in Coconut source)
-                    return _coconut_tail_call_of(_lay)(zigzag, k - zigzag[1] + size, False, _force(p), _zigzag("/", zigzag[1], k - zigzag[1], s, done))  #653 (line in Coconut source)
+                    return _coconut_tail_call_of(_lay)(  #653 (line in Coconut source)
+                        zigzag, k - zigzag[1] + size, False, _force(p), _zigzag("/", zigzag[1], k - zigzag[1], s, done))  #654 (line in Coconut source)
 
         if _coconut_case_match_check_1 is False:  #656 (line in Coconut source)
             if TYPE_CHECKING:  #656 (line in Coconut source)
@@ -3982,10 +3991,12 @@ def _lay(zigzag: _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])], k:
                 except _coconut.NameError:  #657 (line in Coconut source)
                     _coconut_tre_check_0 = False  #657 (line in Coconut source)
                 if _coconut_tre_check_0:  #657 (line in Coconut source)
-                    (zigzag, k, starting, d, done,) = (zigzag, k + zigzag[1] + size, False, _force(p), _zigzag("\\", zigzag[1], k + zigzag[1], s, done),)  #657 (line in Coconut source)
+                    (zigzag, k, starting, d, done,) = (  #657 (line in Coconut source)
+                        zigzag, k + zigzag[1] + size, False, _force(p), _zigzag("\\", zigzag[1], k + zigzag[1], s, done),)  #658 (line in Coconut source)
                     continue  #657 (line in Coconut source)
                 else:  #657 (line in Coconut source)
-                    return _coconut_tail_call_of(_lay)(zigzag, k + zigzag[1] + size, False, _force(p), _zigzag("\\", zigzag[1], k + zigzag[1], s, done))  #657 (line in Coconut source)
+                    return _coconut_tail_call_of(_lay)(  #657 (line in Coconut source)
+                        zigzag, k + zigzag[1] + size, False, _force(p), _zigzag("\\", zigzag[1], k + zigzag[1], s, done))  #658 (line in Coconut source)
 
         if _coconut_case_match_check_1 is False:  #660 (line in Coconut source)
             if TYPE_CHECKING:  #660 (line in Coconut source)
@@ -4137,7 +4148,9 @@ else:  #670 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #676 (line in Coconut source)
 
-def fullRender(mode: Mode, lineLength: int, ribbonsPerLine: float, txt: _coconut.typing.Callable[[TextDetails, _coconut_typevar_A_0], _coconut_typevar_A_0], end: _coconut_typevar_A_0, d: Doc) -> _coconut_typevar_A_0:  #681 (line in Coconut source)
+def fullRender(  #681 (line in Coconut source)
+    mode: Mode, lineLength: int, ribbonsPerLine: float, txt: _coconut.typing.Callable[[TextDetails, _coconut_typevar_A_0], _coconut_typevar_A_0], end: _coconut_typevar_A_0, d: Doc  #682 (line in Coconut source)
+    ) -> _coconut_typevar_A_0:  #683 (line in Coconut source)
     """
     fullRender :: Mode -> Int -> Float -> (TextDetails -> a -> a) -> a -> Doc -> a
     -- a right fold with txt over the pieces of the output, starting from end
@@ -4183,4 +4196,67 @@ def first(p: Doc, q: Doc) -> Doc:  #707 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(first)  #707 (line in Coconut source)
 
 
-__all__ = ["Doc", "TextDetails", "Chr", "Str", "PStr", "char", "text", "ptext", "sizedText", "zeroWidthText", "int_", "integer", "float_", "double", "rational", "semi", "comma", "colon", "space", "equals", "lparen", "rparen", "lbrack", "rbrack", "lbrace", "rbrace", "parens", "brackets", "braces", "quotes", "doubleQuotes", "maybeParens", "maybeBrackets", "maybeBraces", "maybeQuotes", "maybeDoubleQuotes", "empty", "_coconut_op_U3c_U3e", "_coconut_op_U3c_U2b_U3e", "hcat", "hsep", "_coconut_op_U24_U24", "_coconut_op_U24_U2b_U24", "vcat", "sep", "cat", "fsep", "fcat", "nest", "hang", "punctuate", "isEmpty", "first", "reduceDoc", "render", "Style", "mode", "lineLength", "ribbonsPerLine", "style", "renderStyle", "Mode", "PageMode", "ZigZagMode", "LeftMode", "OneLineMode", "fullRender"]  #715 (line in Coconut source)
+__all__ = [  #715 (line in Coconut source)
+    "Doc",  #716 (line in Coconut source)
+    "TextDetails",  #717 (line in Coconut source)
+    "Chr",  #718 (line in Coconut source)
+    "Str",  #719 (line in Coconut source)
+    "PStr",  #720 (line in Coconut source)
+    "char",  #721 (line in Coconut source)
+    "text",  #722 (line in Coconut source)
+    "ptext",  #723 (line in Coconut source)
+    "sizedText",  #724 (line in Coconut source)
+    "zeroWidthText",  #725 (line in Coconut source)
+    "int_",  #726 (line in Coconut source)
+    "integer",  #727 (line in Coconut source)
+    "float_",  #728 (line in Coconut source)
+    "double",  #729 (line in Coconut source)
+    "rational",  #730 (line in Coconut source)
+    "semi",  #731 (line in Coconut source)
+    "comma",  #732 (line in Coconut source)
+    "colon",  #733 (line in Coconut source)
+    "space",  #734 (line in Coconut source)
+    "equals",  #735 (line in Coconut source)
+    "lparen",  #736 (line in Coconut source)
+    "rparen",  #737 (line in Coconut source)
+    "lbrack",  #738 (line in Coconut source)
+    "rbrack",  #739 (line in Coconut source)
+    "lbrace",  #740 (line in Coconut source)
+    "rbrace",  #741 (line in Coconut source)
+    "parens",  #742 (line in Coconut source)
+    "brackets",  #743 (line in Coconut source)
+    "braces",  #744 (line in Coconut source)
+    "quotes",  #745 (line in Coconut source)
+    "doubleQuotes",  #746 (line in Coconut source)
+    "maybeParens",  #747 (line in Coconut source)
+    "maybeBrackets",  #748 (line in Coconut source)
+    "maybeBraces",  #749 (line in Coconut source)
+    "maybeQuotes",  #750 (line in Coconut source)
+    "maybeDoubleQuotes",  #751 (line in Coconut source)
+    "empty", "_coconut_op_U3c_U3e", "_coconut_op_U3c_U2b_U3e",  #752 (line in Coconut source)
+    "hcat",  #755 (line in Coconut source)
+    "hsep", "_coconut_op_U24_U24", "_coconut_op_U24_U2b_U24",  #756 (line in Coconut source)
+    "vcat",  #759 (line in Coconut source)
+    "sep",  #760 (line in Coconut source)
+    "cat",  #761 (line in Coconut source)
+    "fsep",  #762 (line in Coconut source)
+    "fcat",  #763 (line in Coconut source)
+    "nest",  #764 (line in Coconut source)
+    "hang",  #765 (line in Coconut source)
+    "punctuate",  #766 (line in Coconut source)
+    "isEmpty",  #767 (line in Coconut source)
+    "first",  #768 (line in Coconut source)
+    "reduceDoc",  #769 (line in Coconut source)
+    "render",  #770 (line in Coconut source)
+    "Style",  #771 (line in Coconut source)
+    "mode",  #772 (line in Coconut source)
+    "lineLength",  #773 (line in Coconut source)
+    "ribbonsPerLine",  #774 (line in Coconut source)
+    "style",  #775 (line in Coconut source)
+    "renderStyle",  #776 (line in Coconut source)
+    "Mode",  #777 (line in Coconut source)
+    "PageMode",  #778 (line in Coconut source)
+    "ZigZagMode",  #779 (line in Coconut source)
+    "LeftMode",  #780 (line in Coconut source)
+    "OneLineMode",  #781 (line in Coconut source)
+    "fullRender"]  #782 (line in Coconut source)

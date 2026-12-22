@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x321ddbeb
+# __coconut_hash__ = 0xcc1242a0
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/Read/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ parentheses.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -244,4 +244,45 @@ def parens(p: ReadPrec[_coconut_typevar_A_1]) -> ReadPrec[_coconut_typevar_A_1]:
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parens)  #102 (line in Coconut source)
 
 
-__all__ = ["Read", "ReadS", "lex", "readsPrec", "reads", "readParen", "readList", "read", "readEither", "readMaybe", "readPrec", "readListPrec", "readListDefault", "readListPrecDefault", "Lexeme", "Char", "String", "Punc", "Ident", "Symbol", "Number", "EOF", "lexP", "expectP", "paren", "parens", "ReadPrec", "Prec", "minPrec", "lift", "prec", "step", "reset", "get", "look", "pfail", "choice", "readPrec_to_P", "readP_to_Prec", "readPrec_to_S", "readS_to_Prec", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U3c_U2b_U2b"]  #112 (line in Coconut source)
+__all__ = [  #112 (line in Coconut source)
+    "Read",  #113 (line in Coconut source)
+    "ReadS",  #114 (line in Coconut source)
+    "lex",  #115 (line in Coconut source)
+    "readsPrec",  #116 (line in Coconut source)
+    "reads",  #117 (line in Coconut source)
+    "readParen",  #118 (line in Coconut source)
+    "readList",  #119 (line in Coconut source)
+    "read",  #120 (line in Coconut source)
+    "readEither",  #121 (line in Coconut source)
+    "readMaybe",  #122 (line in Coconut source)
+    "readPrec",  #123 (line in Coconut source)
+    "readListPrec",  #124 (line in Coconut source)
+    "readListDefault",  #125 (line in Coconut source)
+    "readListPrecDefault",  #126 (line in Coconut source)
+    "Lexeme",  #127 (line in Coconut source)
+    "Char",  #128 (line in Coconut source)
+    "String",  #129 (line in Coconut source)
+    "Punc",  #130 (line in Coconut source)
+    "Ident",  #131 (line in Coconut source)
+    "Symbol",  #132 (line in Coconut source)
+    "Number",  #133 (line in Coconut source)
+    "EOF",  #134 (line in Coconut source)
+    "lexP",  #135 (line in Coconut source)
+    "expectP",  #136 (line in Coconut source)
+    "paren",  #137 (line in Coconut source)
+    "parens",  #138 (line in Coconut source)
+    "ReadPrec",  #139 (line in Coconut source)
+    "Prec",  #140 (line in Coconut source)
+    "minPrec",  #141 (line in Coconut source)
+    "lift",  #142 (line in Coconut source)
+    "prec",  #143 (line in Coconut source)
+    "step",  #144 (line in Coconut source)
+    "reset",  #145 (line in Coconut source)
+    "get",  #146 (line in Coconut source)
+    "look",  #147 (line in Coconut source)
+    "pfail",  #148 (line in Coconut source)
+    "choice",  #149 (line in Coconut source)
+    "readPrec_to_P",  #150 (line in Coconut source)
+    "readP_to_Prec",  #151 (line in Coconut source)
+    "readPrec_to_S",  #152 (line in Coconut source)
+    "readS_to_Prec", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U3c_U2b_U2b"]  #153 (line in Coconut source)

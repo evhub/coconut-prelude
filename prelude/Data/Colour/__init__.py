@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd63a6090
+# __coconut_hash__ = 0x2355babb
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Colour/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ use, and Data.Colour.Names has the names of SVG and CSS.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -278,7 +278,8 @@ def atop(top: AlphaColour, c: AlphaColour) -> AlphaColour:  #103 (line in Coconu
     atop :: AlphaColour a -> AlphaColour a -> AlphaColour a
     -- like over, but only where there's any of c
     """  #107 (line in Coconut source)
-    return AlphaColour(darken(c.alpha, top.premultiplied).__mappend__(darken(1 - top.alpha, c.premultiplied)), c.alpha)  #108 (line in Coconut source)
+    return AlphaColour(  #108 (line in Coconut source)
+        darken(c.alpha, top.premultiplied).__mappend__(darken(1 - top.alpha, c.premultiplied)), c.alpha)  #109 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(atop)  #103 (line in Coconut source)
@@ -406,4 +407,18 @@ def _sum(cs: _coconut.typing.Iterable[Colour]) -> Colour:  #137 (line in Coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sum)  #137 (line in Coconut source)
 
 
-__all__ = ["AnyColour", "Colour", "black", "AlphaColour", "transparent", "alphaChannel", "opaque", "withOpacity", "dissolve", "darken", "over", "atop", "blend", "affineCombo"]  #140 (line in Coconut source)
+__all__ = [  #140 (line in Coconut source)
+    "AnyColour",  #141 (line in Coconut source)
+    "Colour",  #142 (line in Coconut source)
+    "black",  #143 (line in Coconut source)
+    "AlphaColour",  #144 (line in Coconut source)
+    "transparent",  #145 (line in Coconut source)
+    "alphaChannel",  #146 (line in Coconut source)
+    "opaque",  #147 (line in Coconut source)
+    "withOpacity",  #148 (line in Coconut source)
+    "dissolve",  #149 (line in Coconut source)
+    "darken",  #150 (line in Coconut source)
+    "over",  #151 (line in Coconut source)
+    "atop",  #152 (line in Coconut source)
+    "blend",  #153 (line in Coconut source)
+    "affineCombo"]  #154 (line in Coconut source)

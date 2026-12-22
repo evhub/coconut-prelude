@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7fd821e4
+# __coconut_hash__ = 0x31c67a3e
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Monad/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Control.Monad: the Functor and Monad classes and general monadic functions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -192,7 +192,10 @@ def filterM(pred: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.
     filterM :: Applicative m => (a -> m Bool) -> [a] -> m [a]
     -- e.g. filterM(const([True, False]), xs) is the powerset of xs
     """  #86 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: lambda acc, x: liftA2(_cons_if(x), pred(x), acc), 2: pure([])}, 3, ())))(reversed(tuple(xs)))  #87 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0:  #87 (line in Coconut source)
+        lambda acc, x: liftA2(_cons_if(x), pred(x), acc), 2:  #88 (line in Coconut source)
+        pure([])}, 3, ())))(  #90 (line in Coconut source)
+        reversed(tuple(xs)))  #87 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterM)  #82 (line in Coconut source)
@@ -287,7 +290,14 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM4)  #143 (line in Coconut 
 
 
 @_coconut_tco  #150 (line in Coconut source)
-def liftM5(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any, T.Any, T.Any], T.Any], m1: T.Any, m2: T.Any, m3: T.Any, m4: T.Any, m5: T.Any,) -> T.Any:  #150 (line in Coconut source)
+def liftM5(  #150 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any, T.Any, T.Any], T.Any],  #151 (line in Coconut source)
+    m1: T.Any,  #152 (line in Coconut source)
+    m2: T.Any,  #153 (line in Coconut source)
+    m3: T.Any,  #154 (line in Coconut source)
+    m4: T.Any,  #155 (line in Coconut source)
+    m5: T.Any,  #156 (line in Coconut source)
+    ) -> T.Any:  #157 (line in Coconut source)
     """
     liftM5 :: Monad m => (a1 -> a2 -> a3 -> a4 -> a5 -> r) -> m a1 -> m a2 -> m a3 -> m a4 -> m a5 -> m r
     """  #160 (line in Coconut source)
@@ -309,4 +319,45 @@ def strictFmap(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.An
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(strictFmap)  #164 (line in Coconut source)
 
 
-__all__ = ["fmap", "fmapConst", "void", "pure", "return_", "fail", "ap", "bind", "bindFrom", "seqM", "join", "kleisli", "kleisliFrom", "liftM", "liftM2", "liftM3", "liftM4", "liftM5", "mplus", "mzero", "guard", "mapM", "mapM_", "forM", "forM_", "sequence", "sequence_", "msum", "when", "unless", "forever", "replicateM", "replicateM_", "filterM", "foldM", "foldM_", "zipWithM", "zipWithM_", "mapAndUnzipM", "mfilter", "strictFmap"]  #172 (line in Coconut source)
+__all__ = [  #172 (line in Coconut source)
+    "fmap",  #173 (line in Coconut source)
+    "fmapConst",  #174 (line in Coconut source)
+    "void",  #175 (line in Coconut source)
+    "pure",  #176 (line in Coconut source)
+    "return_",  #177 (line in Coconut source)
+    "fail",  #178 (line in Coconut source)
+    "ap",  #179 (line in Coconut source)
+    "bind",  #180 (line in Coconut source)
+    "bindFrom",  #181 (line in Coconut source)
+    "seqM",  #182 (line in Coconut source)
+    "join",  #183 (line in Coconut source)
+    "kleisli",  #184 (line in Coconut source)
+    "kleisliFrom",  #185 (line in Coconut source)
+    "liftM",  #186 (line in Coconut source)
+    "liftM2",  #187 (line in Coconut source)
+    "liftM3",  #188 (line in Coconut source)
+    "liftM4",  #189 (line in Coconut source)
+    "liftM5",  #190 (line in Coconut source)
+    "mplus",  #191 (line in Coconut source)
+    "mzero",  #192 (line in Coconut source)
+    "guard",  #193 (line in Coconut source)
+    "mapM",  #194 (line in Coconut source)
+    "mapM_",  #195 (line in Coconut source)
+    "forM",  #196 (line in Coconut source)
+    "forM_",  #197 (line in Coconut source)
+    "sequence",  #198 (line in Coconut source)
+    "sequence_",  #199 (line in Coconut source)
+    "msum",  #200 (line in Coconut source)
+    "when",  #201 (line in Coconut source)
+    "unless",  #202 (line in Coconut source)
+    "forever",  #203 (line in Coconut source)
+    "replicateM",  #204 (line in Coconut source)
+    "replicateM_",  #205 (line in Coconut source)
+    "filterM",  #206 (line in Coconut source)
+    "foldM",  #207 (line in Coconut source)
+    "foldM_",  #208 (line in Coconut source)
+    "zipWithM",  #209 (line in Coconut source)
+    "zipWithM_",  #210 (line in Coconut source)
+    "mapAndUnzipM",  #211 (line in Coconut source)
+    "mfilter",  #212 (line in Coconut source)
+    "strictFmap"]  #213 (line in Coconut source)

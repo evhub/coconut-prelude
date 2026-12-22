@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x669cafd5
+# __coconut_hash__ = 0x9fe4eed5
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Prettyprinter/Render/Terminal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ combine with <> (the one on the left wins):
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -325,7 +325,10 @@ class AnsiStyle(_coconut.typing.NamedTuple("AnsiStyle", [("foreground", '_coconu
 
 
     def __mappend__(self, other: AnsiStyle) -> AnsiStyle:  #52 (line in Coconut source)
-        return AnsiStyle((other.foreground if (__coconut_none_coalesce_0__ := self.foreground) is None else __coconut_none_coalesce_0__), (other.background if (__coconut_none_coalesce_1__ := self.background) is None else __coconut_none_coalesce_1__), self.styles + tuple((code for code in other.styles if code not in self.styles)))  #53 (line in Coconut source)
+        return AnsiStyle(  #53 (line in Coconut source)
+            (other.foreground if (__coconut_none_coalesce_0__ := self.foreground) is None else __coconut_none_coalesce_0__),  #54 (line in Coconut source)
+            (other.background if (__coconut_none_coalesce_1__ := self.background) is None else __coconut_none_coalesce_1__),  #55 (line in Coconut source)
+            self.styles + tuple((code for code in other.styles if code not in self.styles)))  #56 (line in Coconut source)
 
 
 
@@ -508,4 +511,26 @@ def hPutDoc(handle: Handle, doc: T.Any) -> IO[Unit]:  #144 (line in Coconut sour
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutDoc)  #144 (line in Coconut source)
 
 
-__all__ = ["Color", "Black", "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White", "AnsiStyle", "color", "colorDull", "bgColor", "bgColorDull", "bold", "italicized", "underlined", "renderStrict", "renderLazy", "renderIO", "putDoc", "hPutDoc"]  #151 (line in Coconut source)
+__all__ = [  #151 (line in Coconut source)
+    "Color",  #152 (line in Coconut source)
+    "Black",  #153 (line in Coconut source)
+    "Red",  #154 (line in Coconut source)
+    "Green",  #155 (line in Coconut source)
+    "Yellow",  #156 (line in Coconut source)
+    "Blue",  #157 (line in Coconut source)
+    "Magenta",  #158 (line in Coconut source)
+    "Cyan",  #159 (line in Coconut source)
+    "White",  #160 (line in Coconut source)
+    "AnsiStyle",  #161 (line in Coconut source)
+    "color",  #162 (line in Coconut source)
+    "colorDull",  #163 (line in Coconut source)
+    "bgColor",  #164 (line in Coconut source)
+    "bgColorDull",  #165 (line in Coconut source)
+    "bold",  #166 (line in Coconut source)
+    "italicized",  #167 (line in Coconut source)
+    "underlined",  #168 (line in Coconut source)
+    "renderStrict",  #169 (line in Coconut source)
+    "renderLazy",  #170 (line in Coconut source)
+    "renderIO",  #171 (line in Coconut source)
+    "putDoc",  #172 (line in Coconut source)
+    "hPutDoc"]  #173 (line in Coconut source)

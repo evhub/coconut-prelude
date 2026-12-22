@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xde5f329c
+# __coconut_hash__ = 0x5f73dd61
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Complex/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ contain ':'); complex numbers are shown and read as "re :+ im".
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -185,4 +185,14 @@ def phase(z: complex) -> float:  #70 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(phase)  #70 (line in Coconut source)
 
 
-__all__ = ["Complex", "mkComplex", "realPart", "imagPart", "conjugate", "mkPolar", "cis", "polar", "magnitude", "phase"]  #77 (line in Coconut source)
+__all__ = [  #77 (line in Coconut source)
+    "Complex",  #78 (line in Coconut source)
+    "mkComplex",  #79 (line in Coconut source)
+    "realPart",  #80 (line in Coconut source)
+    "imagPart",  #81 (line in Coconut source)
+    "conjugate",  #82 (line in Coconut source)
+    "mkPolar",  #83 (line in Coconut source)
+    "cis",  #84 (line in Coconut source)
+    "polar",  #85 (line in Coconut source)
+    "magnitude",  #86 (line in Coconut source)
+    "phase"]  #87 (line in Coconut source)

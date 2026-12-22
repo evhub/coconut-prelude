@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3aacdccd
+# __coconut_hash__ = 0xf327eaf
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Test/Tasty/Run.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ waiting for it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -896,7 +896,7 @@ else:  #166 (line in Coconut source)
 def _report(status: TVar[T.Any], hide: HideProgress, progress: Progress) -> IO[Unit]:  #169 (line in Coconut source)
     if hide.getHideProgress or progress == emptyProgress:  #170 (line in Coconut source)
         return _coconut_tail_call_of(IO.__pure__)(())  #170 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(writeTVar(status, Executing(progress)))  #170 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(writeTVar(status, Executing(progress)))  #171 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_report)  #169 (line in Coconut source)
@@ -970,7 +970,9 @@ else:  #175 (line in Coconut source)
                 shown = _coconut_match_set_name_shown  #178 (line in Coconut source)
                 io = _coconut_match_set_name_io  #178 (line in Coconut source)
 
-                return _coconut_tail_call_of((fmap))(_coconut_partial(maybe, Result(Failure(TestTimedOut(micros)), "Timed out after {_coconut_format_0}".format(_coconut_format_0=(shown)), "TIMEOUT", micros / 10**6), ident), timeout(micros, io))  #178 (line in Coconut source)
+                return _coconut_tail_call_of((fmap))(_coconut_partial(maybe,  #178 (line in Coconut source)
+                    Result(Failure(TestTimedOut(micros)), "Timed out after {_coconut_format_0}".format(_coconut_format_0=(shown)), "TIMEOUT", micros / 10**6), ident),  #179 (line in Coconut source)
+                    timeout(micros, io))  #178 (line in Coconut source)
 
 
 
@@ -992,7 +994,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_for)  #183 (line in Cocon
 
 
 @do  #188 (line in Coconut source)
-async def _execute(run: _Run, status: TVar[T.Any], limit: Timeout, hide: HideProgress, resources: _coconut.typing.Sequence[_Resource], restore: _Restore) -> IO[Unit]:  #189 (line in Coconut source)
+async def _execute(  #189 (line in Coconut source)
+    run: _Run, status: TVar[T.Any], limit: Timeout, hide: HideProgress, resources: _coconut.typing.Sequence[_Resource], restore: _Restore  #190 (line in Coconut source)
+    ) -> IO[Unit]:  #191 (line in Coconut source)
     """
     Runs a test, after acquiring the resources it needs, and then releases
     those that no other test needs any more. The test has a thread of its
@@ -1136,7 +1140,8 @@ class DependencyLoop(Exception):  #232 (line in Coconut source)
     """  #235 (line in Coconut source)
 
     def __init__(self, cycles: _coconut.typing.Sequence[_coconut.typing.Sequence[Path]]) -> None:  #237 (line in Coconut source)
-        super().__init__("Test dependencies have cycles:\n" + "\n".join(("- " + ", ".join((".".join(path) for path in [*loop, *loop[:1]])) for loop in cycles)))  #238 (line in Coconut source)
+        super().__init__("Test dependencies have cycles:\n" + "\n".join(  #238 (line in Coconut source)
+            ("- " + ", ".join((".".join(path) for path in [*loop, *loop[:1]])) for loop in cycles)))  #239 (line in Coconut source)
         self.cycles = cycles  # NOQA (setting an attribute of a new exception)  #241 (line in Coconut source)
 
 
@@ -1278,7 +1283,8 @@ class _Plan(_coconut.typing.NamedTuple("_Plan", [("tests", '_coconut.typing.Sequ
         _field_defaults = {"tests": __new__.__defaults__[0], "resources": __new__.__defaults__[1]}  #259 (line in Coconut source)
 
     def __mappend__(self, other: _Plan) -> _Plan:  #262 (line in Coconut source)
-        return _Plan((*self.tests, *other.tests), (*self.resources, *other.resources))  #262 (line in Coconut source)
+        return _Plan(  #262 (line in Coconut source)
+            (*self.tests, *other.tests), (*self.resources, *other.resources))  #263 (line in Coconut source)
 
 
 #: what a tree is folded into: it's given its path, what it depends on, and
@@ -1294,7 +1300,17 @@ else:  #269 (line in Coconut source)
 
 
 def _plan_test(options: OptionSet, name: str, test: T.Any) -> _Planner:  #272 (line in Coconut source)
-    return lambda path, dependencies, resources: (fmap)(lambda status: _Plan([_Test(_coconut_partial(_execute, _coconut_partial(test.__run__, options), status, lookupOption(Timeout, options), lookupOption(HideProgress, options), resources), (*path, name), dependencies, status),]), newTVarIO(T.cast(T.Any, NotStarted())))  #273 (line in Coconut source)
+    return lambda path, dependencies, resources: (fmap)(lambda status: _Plan([_Test(  #273 (line in Coconut source)
+        _coconut_partial(_execute,  #274 (line in Coconut source)
+            _coconut_partial(test.__run__, options),  #275 (line in Coconut source)
+            status,  #276 (line in Coconut source)
+            lookupOption(Timeout, options),  #277 (line in Coconut source)
+            lookupOption(HideProgress, options),  #278 (line in Coconut source)
+            resources),  #279 (line in Coconut source)
+        (*path, name),  #281 (line in Coconut source)
+        dependencies,  #282 (line in Coconut source)
+        status),]),  #283 (line in Coconut source)
+        newTVarIO(T.cast(T.Any, NotStarted())))  #273 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plan_test)  #272 (line in Coconut source)
@@ -1328,7 +1344,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plan_after)  #300 (line in Coc
 
 
 def _plan_group(options: OptionSet, name: str, trees: _coconut.typing.Sequence[_Planner]) -> _Planner:  #304 (line in Coconut source)
-    return lambda path, dependencies, resources: (_plan_trees(lookupOption(ExecutionMode, options), trees, (*path, name), dependencies, resources))  #305 (line in Coconut source)
+    return lambda path, dependencies, resources: (  #305 (line in Coconut source)
+        _plan_trees(lookupOption(ExecutionMode, options), trees, (*path, name), dependencies, resources))  #306 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plan_group)  #304 (line in Coconut source)
@@ -1489,14 +1506,18 @@ else:  #310 (line in Coconut source)
 
 
 @_coconut_tco  #322 (line in Coconut source)
-def _plan_in_order(dependency: DependencyType, trees: _coconut.typing.Sequence[_Planner], path: Path, dependencies: _coconut.typing.Sequence[_Dependency], resources: _coconut.typing.Sequence[_Resource]) -> IO[_Plan]:  #322 (line in Coconut source)
+def _plan_in_order(  #322 (line in Coconut source)
+    dependency: DependencyType, trees: _coconut.typing.Sequence[_Planner], path: Path, dependencies: _coconut.typing.Sequence[_Dependency], resources: _coconut.typing.Sequence[_Resource]  #323 (line in Coconut source)
+    ) -> IO[_Plan]:  #324 (line in Coconut source)
     """The plan for trees that each depend on the last one before them that has any tests."""  #325 (line in Coconut source)
 
     @do  #327 (line in Coconut source)
     async def add(so_far: (_coconut.typing.Tuple[_Plan, _coconut.typing.Sequence[_Dependency]]), tree: _Planner) -> IO[(_coconut.typing.Tuple[_Plan, _coconut.typing.Sequence[_Dependency]])]:  #328 (line in Coconut source)
         plan, previous = so_far  #329 (line in Coconut source)
         added = await tree(path, [*previous, *dependencies], resources)  #330 (line in Coconut source)
-        return pure(((mappend)(plan, added), [(dependency, _Exactly(test.path, test.status)) for test in added.tests] or previous))  #331 (line in Coconut source)
+        return pure((  #331 (line in Coconut source)
+            (mappend)(plan, added),  #332 (line in Coconut source)
+            [(dependency, _Exactly(test.path, test.status)) for test in added.tests] or previous))  #333 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(add, None, {"_coconut": lambda: _coconut, "_Plan": lambda: _Plan, "_Dependency": lambda: _Dependency, "_Planner": lambda: _Planner, "IO": lambda: IO})  #327 (line in Coconut source)
@@ -1510,7 +1531,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plan_in_order)  #322 (line in 
 
 @_coconut_tco  #339 (line in Coconut source)
 def _make_plan(options: OptionSet, tree: TestTree) -> IO[_Plan]:  #339 (line in Coconut source)
-    return _coconut_tail_call_of(foldTestTree0(lambda *_: IO.__pure__(_Plan()), TreeFold(_plan_test, _plan_group, _plan_resource, _plan_after), options, tree))((), (), ())  #340 (line in Coconut source)
+    return _coconut_tail_call_of(foldTestTree0(  #340 (line in Coconut source)
+        lambda *_: IO.__pure__(_Plan()), TreeFold(_plan_test, _plan_group, _plan_resource, _plan_after), options, tree)  #341 (line in Coconut source)
+        )((), (), ())  #342 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_make_plan)  #339 (line in Coconut source)
@@ -1752,7 +1775,12 @@ async def _readiness(dependencies: _coconut.typing.Sequence[_Resolved]) -> STM[_
             return _coconut_tail_call_of(readTVar)(status)  #369 (line in Coconut source)
 
     statuses: _coconut.typing.Sequence[Status] = await mapM((((lambda _coconut_lambda_arg_0: ([(readTVar(status)) for [_coconut_wildcard, _coconut_wildcard, status] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), dependencies)  #369 (line in Coconut source)
-    return pure(next((state for (kind, _, _), status in zip(dependencies, statuses) for state in [_effect(kind, status),] if not (isinstance)(state, _Ready)), _Ready()))  #370 (line in Coconut source)
+    return pure(next((  #370 (line in Coconut source)
+            state  #372 (line in Coconut source)
+            for (kind, _, _), status in zip(dependencies, statuses)  #373 (line in Coconut source)
+            for state in [_effect(kind, status),] if  #374 (line in Coconut source)
+            not (isinstance)(state, _Ready)),  #375 (line in Coconut source)
+        _Ready()))  #377 (line in Coconut source)
 
 
 
@@ -1832,11 +1860,14 @@ _skipped = Done(Result(Failure(TestDepFailed()), "", "SKIP"))  #389 (line in Coc
 def _actions(tests: _coconut.typing.Sequence[_Test]) -> IO[T.List[_Action]]:  #392 (line in Coconut source)
     """The tests as actions, unless they depend on each other in circles."""  #393 (line in Coconut source)
     resolved = [[r for d in test.dependencies for r in _resolve(tests, d)] for test in tests]  #394 (line in Coconut source)
-    components = stronglyConnComp([(test.path, test.path, [path for _, path, _ in found]) for test, found in zip(tests, resolved)]) if any(((isinstance)(d[1], _Matching) for test in tests for d in test.dependencies)) else []  #395 (line in Coconut source)
+    components = stronglyConnComp(  #395 (line in Coconut source)
+        [(test.path, test.path, [path for _, path, _ in found]) for test, found in zip(tests, resolved)]  #396 (line in Coconut source)
+        ) if any(((isinstance)(d[1], _Matching) for test in tests for d in test.dependencies)) else []  #397 (line in Coconut source)
     cycles = [c.vertices for c in components if (isinstance)(c, CyclicSCC)]  #398 (line in Coconut source)
     if cycles:  #399 (line in Coconut source)
         return _coconut_tail_call_of(throwIO)(DependencyLoop(cycles))  #399 (line in Coconut source)
-    return _coconut_tail_call_of(IO.__pure__)([_Action(_readiness(found), test.run, writeTVar(test.status, _skipped)) for test, found in zip(tests, resolved)])  #399 (line in Coconut source)
+    return _coconut_tail_call_of(IO.__pure__)([  #399 (line in Coconut source)
+        _Action(_readiness(found), test.run, writeTVar(test.status, _skipped)) for test, found in zip(tests, resolved)])  #400 (line in Coconut source)
 
 
 # Running them all:
@@ -2069,7 +2100,8 @@ else:  #422 (line in Coconut source)
 @_coconut_tco  #433 (line in Coconut source)
 def _work(waiting: TVar[_coconut.typing.Sequence[_Action]]) -> IO[Unit]:  #433 (line in Coconut source)
     """Runs tests until there are no more."""  #434 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(patiently(atomically(_next_action(waiting))), _coconut_lambda_partial(maybe, pure(()), lambda action: (bind)(mask(lambda restore: action.run(restore)), (lambda _: _work(waiting)))))  #435 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(patiently(atomically(_next_action(waiting))), _coconut_lambda_partial(maybe,  #435 (line in Coconut source)
+        pure(()), lambda action: (bind)(mask(lambda restore: action.run(restore)), (lambda _: _work(waiting)))))  #436 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_work)  #433 (line in Coconut source)
@@ -2137,7 +2169,8 @@ async def launchTestTree(options: OptionSet, tree: TestTree, watch: _coconut.typ
         await atomically(writeTVar(waiting, ()))  #466 (line in Coconut source)
         await mapM_(cancel, workers)  #467 (line in Coconut source)
         await mapM_(_coconut_partial(_destroy, restore), plan.resources)  #468 (line in Coconut source)
-        return restore(patiently(atomically(mapM_(lambda resource: (bind)(readTVar(resource.state), (lambda state: check(not _is_alive(state)))), plan.resources))))  #469 (line in Coconut source)
+        return restore(patiently(atomically(mapM_(  #469 (line in Coconut source)
+            lambda resource: (bind)(readTVar(resource.state), (lambda state: check(not _is_alive(state)))), plan.resources))))  #470 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(clean_up, None, {"_coconut": lambda: _coconut, "T": lambda: T, "_Restore": lambda: _Restore, "IO": lambda: IO, "Unit": lambda: Unit})  #464 (line in Coconut source)
@@ -2163,4 +2196,16 @@ async def launchTestTree(options: OptionSet, tree: TestTree, watch: _coconut.typ
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(launchTestTree)  #450 (line in Coconut source)
 
 
-__all__ = ["Status", "NotStarted", "Executing", "Done", "StatusMap", "patiently", "timed", "getTime", "DependencyLoop", "DependencyException", "applyTopLevelPlusTestOptions", "launchTestTree"]  #485 (line in Coconut source)
+__all__ = [  #485 (line in Coconut source)
+    "Status",  #486 (line in Coconut source)
+    "NotStarted",  #487 (line in Coconut source)
+    "Executing",  #488 (line in Coconut source)
+    "Done",  #489 (line in Coconut source)
+    "StatusMap",  #490 (line in Coconut source)
+    "patiently",  #491 (line in Coconut source)
+    "timed",  #492 (line in Coconut source)
+    "getTime",  #493 (line in Coconut source)
+    "DependencyLoop",  #494 (line in Coconut source)
+    "DependencyException",  #495 (line in Coconut source)
+    "applyTopLevelPlusTestOptions",  #496 (line in Coconut source)
+    "launchTestTree"]  #497 (line in Coconut source)

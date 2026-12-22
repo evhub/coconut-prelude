@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd3a93644
+# __coconut_hash__ = 0xfb7dfcce
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/RWS/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Control.Monad.RWS: the RWS monad, combining Reader, Writer, and State
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -112,4 +112,33 @@ from prelude.Control.Monad.Trans.RWS import gets  # NOQA (re-exported)  #6 (line
 from prelude.Control.Monad.Trans.RWS import state  # NOQA (re-exported)  #6 (line in Coconut source)
 
 
-__all__ = ["RWS", "RWST", "runRWS", "evalRWS", "execRWS", "mapRWS", "withRWS", "runRWST", "evalRWST", "execRWST", "mapRWST", "withRWST", "rwsT", "rws", "reader", "ask", "asks", "local", "writer", "tell", "listen", "listens", "pass_", "censor", "get", "put", "modify", "gets", "state"]  #39 (line in Coconut source)
+__all__ = [  #39 (line in Coconut source)
+    "RWS",  #40 (line in Coconut source)
+    "RWST",  #41 (line in Coconut source)
+    "runRWS",  #42 (line in Coconut source)
+    "evalRWS",  #43 (line in Coconut source)
+    "execRWS",  #44 (line in Coconut source)
+    "mapRWS",  #45 (line in Coconut source)
+    "withRWS",  #46 (line in Coconut source)
+    "runRWST",  #47 (line in Coconut source)
+    "evalRWST",  #48 (line in Coconut source)
+    "execRWST",  #49 (line in Coconut source)
+    "mapRWST",  #50 (line in Coconut source)
+    "withRWST",  #51 (line in Coconut source)
+    "rwsT",  #52 (line in Coconut source)
+    "rws",  #53 (line in Coconut source)
+    "reader",  #54 (line in Coconut source)
+    "ask",  #55 (line in Coconut source)
+    "asks",  #56 (line in Coconut source)
+    "local",  #57 (line in Coconut source)
+    "writer",  #58 (line in Coconut source)
+    "tell",  #59 (line in Coconut source)
+    "listen",  #60 (line in Coconut source)
+    "listens",  #61 (line in Coconut source)
+    "pass_",  #62 (line in Coconut source)
+    "censor",  #63 (line in Coconut source)
+    "get",  #64 (line in Coconut source)
+    "put",  #65 (line in Coconut source)
+    "modify",  #66 (line in Coconut source)
+    "gets",  #67 (line in Coconut source)
+    "state"]  #68 (line in Coconut source)

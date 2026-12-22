@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xacf086f1
+# __coconut_hash__ = 0x6e1fe148
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Debug/Trace.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Debug.Trace: printing debugging messages to stderr from pure code.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -280,4 +280,21 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #127 (
 putTraceMsg = traceIO  #130 (line in Coconut source)
 
 
-__all__ = ["trace", "traceShow", "traceId", "traceShowId", "traceWith", "traceShowWith", "traceM", "traceShowM", "traceIO", "traceStack", "traceEvent", "traceEventWith", "traceEventIO", "flushEventLog", "traceMarker", "traceMarkerIO", "putTraceMsg"]  #133 (line in Coconut source)
+__all__ = [  #133 (line in Coconut source)
+    "trace",  #134 (line in Coconut source)
+    "traceShow",  #135 (line in Coconut source)
+    "traceId",  #136 (line in Coconut source)
+    "traceShowId",  #137 (line in Coconut source)
+    "traceWith",  #138 (line in Coconut source)
+    "traceShowWith",  #139 (line in Coconut source)
+    "traceM",  #140 (line in Coconut source)
+    "traceShowM",  #141 (line in Coconut source)
+    "traceIO",  #142 (line in Coconut source)
+    "traceStack",  #143 (line in Coconut source)
+    "traceEvent",  #144 (line in Coconut source)
+    "traceEventWith",  #145 (line in Coconut source)
+    "traceEventIO",  #146 (line in Coconut source)
+    "flushEventLog",  #147 (line in Coconut source)
+    "traceMarker",  #148 (line in Coconut source)
+    "traceMarkerIO",  #149 (line in Coconut source)
+    "putTraceMsg"]  #150 (line in Coconut source)

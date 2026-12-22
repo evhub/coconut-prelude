@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x17874ed9
+# __coconut_hash__ = 0x1a8598f0
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Text/Printf.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ printf: %d %i %u %c %s %v %x %X %o %b %e %E %f %F %g %G %%, with the flags
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -172,7 +172,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorBadArgument)  #55 (line in
 
 def _int_body(conv: str, alt: bool, n: int, prec: _coconut.typing.Optional[int]) -> (_coconut.typing.Tuple[str, str]):  #62 (line in Coconut source)
     """The (prefix, digits) of an integer conversion, without the sign."""  #63 (line in Coconut source)
-    base, prefix = {"d": (10, ""), "i": (10, ""), "u": (10, ""), "x": (16, "0x"), "X": (16, "0X"), "o": (8, "0"), "b": (2, "0b")}[conv]  #64 (line in Coconut source)
+    base, prefix = {  #64 (line in Coconut source)
+        "d": (10, ""), "i": (10, ""), "u": (10, ""),  #65 (line in Coconut source)
+        "x": (16, "0x"), "X": (16, "0X"), "o": (8, "0"), "b": (2, "0b")  #66 (line in Coconut source)
+        }[conv]  #67 (line in Coconut source)
     digits = showIntAtBase(base, intToDigit, abs(n))("")  #68 (line in Coconut source)
     digits_cased = digits.upper() if conv == "X" else digits  #69 (line in Coconut source)
     padded = digits_cased.rjust(prec, "0") if prec is not None else digits_cased  #70 (line in Coconut source)
@@ -185,7 +188,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_int_body)  #62 (line in Coconu
 @_coconut_tco  #74 (line in Coconut source)
 def _float_body(conv: str, alt: bool, x: float, prec: _coconut.typing.Optional[int]) -> str:  #74 (line in Coconut source)
     decs = nothing if prec is None else Just(prec)  #75 (line in Coconut source)
-    shower = {"e": showEFloat, "f": showFFloatAlt if alt else showFFloat, "g": showGFloatAlt if alt else showGFloat}[conv.lower()]  #76 (line in Coconut source)
+    shower = {  #76 (line in Coconut source)
+        "e": showEFloat, "f": showFFloatAlt if alt else showFFloat, "g": showGFloatAlt if alt else showGFloat  #77 (line in Coconut source)
+        }[conv.lower()]  #78 (line in Coconut source)
     body = shower(decs, abs(x))("")  #79 (line in Coconut source)
     if conv.isupper():  #80 (line in Coconut source)
         return _coconut_tail_call_of(body.upper)()  #80 (line in Coconut source)
@@ -200,7 +205,10 @@ def _pad(sign: str, prefix: str, body: str, width: _coconut.typing.Optional[int]
     _coconut_where_fill_0 = max(0, (width or 0) - len(sign + prefix + body))  #90 (line in Coconut source)
 
 
-    return (sign + prefix + body + " " * _coconut_where_fill_0 if left else sign + prefix + "0" * _coconut_where_fill_0 + body if zero else " " * _coconut_where_fill_0 + sign + prefix + body)  #85 (line in Coconut source)
+    return (  #85 (line in Coconut source)
+        sign + prefix + body + " " * _coconut_where_fill_0 if left  #86 (line in Coconut source)
+        else sign + prefix + "0" * _coconut_where_fill_0 + body if zero  #87 (line in Coconut source)
+        else " " * _coconut_where_fill_0 + sign + prefix + body)  #88 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pad)  #83 (line in Coconut source)
 
@@ -463,7 +471,11 @@ class FieldFormat(_coconut.typing.NamedTuple("FieldFormat", [("fmtWidth", 'Maybe
         __replace__ = _coconut.data_copy_replace  #126 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (fmtWidth, fmtPrecision, fmtFlags, fmtChar,) = _coconut.data_field_getters(4)  #126 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #126 (line in Coconut source)
-    def __new__(cls, fmtWidth: Maybe[int]=nothing, fmtPrecision: Maybe[int]=nothing, fmtFlags: str="", fmtChar: str="v"):  #126 (line in Coconut source)
+    def __new__(cls,  #126 (line in Coconut source)
+        fmtWidth: Maybe[int]=nothing,  #127 (line in Coconut source)
+        fmtPrecision: Maybe[int]=nothing,  #128 (line in Coconut source)
+        fmtFlags: str="",  #129 (line in Coconut source)
+        fmtChar: str="v"):  #130 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (fmtWidth, fmtPrecision, fmtFlags, fmtChar))  #126 (line in Coconut source)
     if not TYPE_CHECKING:  #126 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3]}  #126 (line in Coconut source)
@@ -850,7 +862,12 @@ else:  #187 (line in Coconut source)
                 width_arg = next_arg() if width_s == "*" else (int(width_s) if width_s else None)  #191 (line in Coconut source)
                 prec_arg = next_arg() if prec_s == "*" else (int(prec_s) if prec_s else (0 if prec_s == "" else None))  #192 (line in Coconut source)
                 neg_width = width_arg is not None and width_arg < 0  #193 (line in Coconut source)
-                return _coconut_tail_call_of(_format_one)(flags + ("-" if neg_width else ""), abs(width_arg) if width_arg is not None else None, prec_arg, conv, next_arg())  #194 (line in Coconut source)
+                return _coconut_tail_call_of(_format_one)(  #194 (line in Coconut source)
+                    flags + ("-" if neg_width else ""),  #195 (line in Coconut source)
+                    abs(width_arg) if width_arg is not None else None,  #196 (line in Coconut source)
+                    prec_arg,  #197 (line in Coconut source)
+                    conv,  #198 (line in Coconut source)
+                    next_arg())  #199 (line in Coconut source)
 
 
 
@@ -955,4 +972,27 @@ def vFmt(char: str, fmt: FieldFormat) -> FieldFormat:  #265 (line in Coconut sou
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(vFmt)  #265 (line in Coconut source)
 
 
-__all__ = ["printf", "printfString", "hPrintf", "PrintfArg", "FieldFormat", "formatArg", "formatString", "formatChar", "formatInt", "formatInteger", "formatRealFloat", "vFmt", "FormatAdjustment", "LeftAdjust", "ZeroPad", "FormatSign", "SignPlus", "SignSpace", "perror", "errorBadFormat", "errorShortFormat", "errorMissingArgument", "errorBadArgument"]  #273 (line in Coconut source)
+__all__ = [  #273 (line in Coconut source)
+    "printf",  #274 (line in Coconut source)
+    "printfString",  #275 (line in Coconut source)
+    "hPrintf",  #276 (line in Coconut source)
+    "PrintfArg",  #277 (line in Coconut source)
+    "FieldFormat",  #278 (line in Coconut source)
+    "formatArg",  #279 (line in Coconut source)
+    "formatString",  #280 (line in Coconut source)
+    "formatChar",  #281 (line in Coconut source)
+    "formatInt",  #282 (line in Coconut source)
+    "formatInteger",  #283 (line in Coconut source)
+    "formatRealFloat",  #284 (line in Coconut source)
+    "vFmt",  #285 (line in Coconut source)
+    "FormatAdjustment",  #286 (line in Coconut source)
+    "LeftAdjust",  #287 (line in Coconut source)
+    "ZeroPad",  #288 (line in Coconut source)
+    "FormatSign",  #289 (line in Coconut source)
+    "SignPlus",  #290 (line in Coconut source)
+    "SignSpace",  #291 (line in Coconut source)
+    "perror",  #292 (line in Coconut source)
+    "errorBadFormat",  #293 (line in Coconut source)
+    "errorShortFormat",  #294 (line in Coconut source)
+    "errorMissingArgument",  #295 (line in Coconut source)
+    "errorBadArgument"]  #296 (line in Coconut source)

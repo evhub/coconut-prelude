@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8ba3b38a
+# __coconut_hash__ = 0x838ea764
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Maybe.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ failure (Nothing) to an inner monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -376,4 +376,15 @@ liftListen = _coconut_partial(_lift_listen, MaybeT)  #126 (line in Coconut sourc
 liftPass = _coconut_partial(_lift_pass, MaybeT)  #129 (line in Coconut source)
 
 
-__all__ = ["MaybeT", "asMaybeT", "runMaybeT", "hoistMaybe", "mapMaybeT", "maybeToExceptT", "exceptToMaybeT", "liftCallCC", "liftCatch", "liftListen", "liftPass"]  #132 (line in Coconut source)
+__all__ = [  #132 (line in Coconut source)
+    "MaybeT",  #133 (line in Coconut source)
+    "asMaybeT",  #134 (line in Coconut source)
+    "runMaybeT",  #135 (line in Coconut source)
+    "hoistMaybe",  #136 (line in Coconut source)
+    "mapMaybeT",  #137 (line in Coconut source)
+    "maybeToExceptT",  #138 (line in Coconut source)
+    "exceptToMaybeT",  #139 (line in Coconut source)
+    "liftCallCC",  #140 (line in Coconut source)
+    "liftCatch",  #141 (line in Coconut source)
+    "liftListen",  #142 (line in Coconut source)
+    "liftPass"]  #143 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32e9832f
+# __coconut_hash__ = 0xec88dfbd
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/Show/Functions.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ as "<function>" (show otherwise falls back to their Python repr).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -86,7 +86,15 @@ import types as _types  #6 (line in Coconut source)
 from prelude.base.instances import instance  #8 (line in Coconut source)
 
 
-@instance(_types.FunctionType, _types.BuiltinFunctionType, _types.MethodType, type(_coconut_partial(ident, None)), type((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), type(((lambda _coconut_obj: _coconut_obj.x) if TYPE_CHECKING else _coconut.operator.attrgetter("x"))), type(_coconut.operator.itemgetter((0))), type(_coconut_base_compose(ident, (ident, 0, False))))  #11 (line in Coconut source)
+@instance(  #11 (line in Coconut source)
+    _types.FunctionType,  #12 (line in Coconut source)
+    _types.BuiltinFunctionType,  #13 (line in Coconut source)
+    _types.MethodType,  #14 (line in Coconut source)
+    type(_coconut_partial(ident, None)),  #15 (line in Coconut source)
+    type((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))),  #16 (line in Coconut source)
+    type(((lambda _coconut_obj: _coconut_obj.x) if TYPE_CHECKING else _coconut.operator.attrgetter("x"))),  #17 (line in Coconut source)
+    type(_coconut.operator.itemgetter((0))),  #18 (line in Coconut source)
+    type(_coconut_base_compose(ident, (ident, 0, False))))  #19 (line in Coconut source)
 class ShowFunction():  #21 (line in Coconut source)
     """instance Show (a -> b)"""  #22 (line in Coconut source)
     def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #23 (line in Coconut source)

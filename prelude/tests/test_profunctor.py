@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x63b01a72
+# __coconut_hash__ = 0x6ade0d5
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_profunctor.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -181,7 +181,9 @@ def test_star():  #52 (line in Coconut source)
     assert [left_(star)(e) for e in [Left(2), Left(0)]] == [Just(Left(0.5)), nothing]  #59 (line in Coconut source)
     assert right_(star)(Right(4)) == Just(Right(0.25))  #60 (line in Coconut source)
 # the side that isn't run is pure(...), which takes its type from where it's used
-    assert [(asTypeOf)(left_(star)(Right("r")), nothing), (asTypeOf)(right_(star)(Left("l")), nothing)] == [Just(Right("r")), Just(Left("l"))]  #62 (line in Coconut source)
+    assert [(asTypeOf)(left_(star)(Right("r")), nothing), (asTypeOf)(right_(star)(Left("l")), nothing)] == [  #62 (line in Coconut source)
+        Just(Right("r")),  #63 (line in Coconut source)
+        Just(Left("l"))]  #64 (line in Coconut source)
 # traversing with a Star is traverse: one failure fails the whole thing
     assert [traverseP(star)(xs) for xs in [[1, 2, 4], [1, 0]]] == [Just([1.0, 0.5, 0.25]), nothing]  #67 (line in Coconut source)
     assert (asTypeOf)(traverseP(star)([]), nothing) == Just([])  #68 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaa0f460f
+# __coconut_hash__ = 0x2fed5b77
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Help/Levenshtein.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Help.Levenshtein: how far apart two words are.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -106,7 +106,11 @@ def _next_row(a: _coconut.typing.Sequence[T.Any], b: _coconut.typing.Sequence[T.
     _coconut_where_before_0, _coconut_where_last_0 = rows  #20 (line in Coconut source)
 
     def _coconut_where_distance_0(left: int, j: int) -> int:  #22 (line in Coconut source)
-        return min(left + 1, _coconut_where_last_0[j + 1] + 1, _coconut_where_last_0[j] + (a[i] != b[j]), _coconut_where_before_0[j - 1] + 1 if i and j and a[i] == b[j - 1] and a[i - 1] == b[j] else left + 1)  #22 (line in Coconut source)
+        return min(  #22 (line in Coconut source)
+            left + 1,  #23 (line in Coconut source)
+            _coconut_where_last_0[j + 1] + 1,  #24 (line in Coconut source)
+            _coconut_where_last_0[j] + (a[i] != b[j]),  #25 (line in Coconut source)
+            _coconut_where_before_0[j - 1] + 1 if i and j and a[i] == b[j - 1] and a[i - 1] == b[j] else left + 1)  #26 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_distance_0, None, {"int": lambda: int})  #22 (line in Coconut source)
@@ -117,4 +121,5 @@ def _next_row(a: _coconut.typing.Sequence[T.Any], b: _coconut.typing.Sequence[T.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_row)  #17 (line in Coconut source)
 
 
-__all__ = ["editDistance",]  #30 (line in Coconut source)
+__all__ = [  #30 (line in Coconut source)
+    "editDistance",]  #31 (line in Coconut source)

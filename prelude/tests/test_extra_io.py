@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6369ae10
+# __coconut_hash__ = 0x573130e9
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_extra_io.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -136,7 +136,8 @@ def test_either() -> None:  #33 (line in Coconut source)
     assert (Ei.fromEither(Left(1)), Ei.fromEither(Right(2))) == (1, 2)  #34 (line in Coconut source)
     assert (Ei.eitherToMaybe(Left(1)), Ei.eitherToMaybe(Right(2))) == (nothing, Just(2))  #35 (line in Coconut source)
     assert (Ei.maybeToEither("e", nothing), Ei.maybeToEither("e", Just(1))) == (Left("e"), Right(1))  #36 (line in Coconut source)
-    assert (Ei.mapLeft((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Left(1)), Ei.mapRight((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Left(1)), Ei.mapRight((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Right(1))) == (Left(2), Left(1), Right(2))  #37 (line in Coconut source)
+    assert (Ei.mapLeft((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Left(1)), Ei.mapRight((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Left(1)), Ei.mapRight((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Right(1))) == (  #37 (line in Coconut source)
+        Left(2), Left(1), Right(2))  #38 (line in Coconut source)
     assert list(Ei.lefts([Left(1), Right(2)])) == [1,]  #40 (line in Coconut source)
 
 
@@ -150,19 +151,23 @@ def test_tuple() -> None:  #43 (line in Coconut source)
     t = (1, 2, 3)  #47 (line in Coconut source)
     assert (Tu.fst3(t), Tu.snd3(t), Tu.thd3(t)) == t  #48 (line in Coconut source)
     assert (Tu.first3(str, t), Tu.second3(str, t), Tu.third3(str, t)) == (("1", 2, 3), (1, "2", 3), (1, 2, "3"))  #49 (line in Coconut source)
-    def _coconut_lambda_0(t: T.Any):  #50 (line in Coconut source)
-        return sum(t)  #50 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"T": lambda: T})  #50 (line in Coconut source)
+    def _coconut_lambda_0(t: T.Any):  #51 (line in Coconut source)
+        return sum(t)  #51 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #50 (line in Coconut source)
+        {"T": lambda: T})  #51 (line in Coconut source)
 
 
 
     def _coconut_lambda_1(x: int, y: int, z: int):  #54 (line in Coconut source)
         return x * y + z  #54 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"int": lambda: int})  #50 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None,  #50 (line in Coconut source)
+        {"int": lambda: int})  #51 (line in Coconut source)
 
 
 
-    assert ((Tu.curry3(_coconut_lambda_0)(1, 2, 3), Tu.uncurry3(_coconut_lambda_1)(t)) == (6, 5))  #50 (line in Coconut source)
+    assert (  #50 (line in Coconut source)
+        (Tu.curry3(_coconut_lambda_0)(1, 2, 3), Tu.uncurry3(_coconut_lambda_1)(t))  #51 (line in Coconut source)
+        == (6, 5))  #52 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tuple)  #43 (line in Coconut source)
@@ -189,7 +194,8 @@ def test_exceptions() -> None:  #60 (line in Coconut source)
     assert unIO(E.catchBool(is_value, _failing(1, []), lambda _: pure("caught"))) == "caught"  #71 (line in Coconut source)
     assert unIO(E.handleBool(is_value, lambda _: pure("caught"), _failing(1, []))) == "caught"  #72 (line in Coconut source)
     assert (isinstance)(raised(lambda: unIO(E.catchBool(const(False), _failing(1, []), lambda _: pure("caught")))), ValueError)  #73 (line in Coconut source)
-    assert (unIO(E.tryBool(is_value, pure(1))), (isinstance)(unIO(E.tryBool(is_value, _failing(1, []))), Left)) == (Right(1), True)  #74 (line in Coconut source)
+    assert (unIO(E.tryBool(is_value, pure(1))), (isinstance)(unIO(E.tryBool(is_value, _failing(1, []))), Left)) == (  #74 (line in Coconut source)
+        Right(1), True)  #75 (line in Coconut source)
     assert unIO(E.assertIO(True)) == ()  #77 (line in Coconut source)
     assert (isinstance)(raised(lambda: unIO(E.assertIO(False))), E.AssertionFailed)  #78 (line in Coconut source)
     assert "Hello" in str(raised(lambda: unIO(E.errorIO("Hello"))))  #79 (line in Coconut source)
@@ -273,7 +279,8 @@ def test_files() -> None:  #120 (line in Coconut source)
     visible = lambda path: pure(not takeFileName(path).startswith("."))  #133 (line in Coconut source)
     assert listing(_coconut_partial(D.listFilesInside, visible), names) == ["bar.txt", "zoo", "foo/baz.txt"]  #134 (line in Coconut source)
     assert listing(_coconut_lambda_partial(D.listFilesInside, lambda _: pure(False)), names) == []  #135 (line in Coconut source)
-    assert unIO(I.withTempDir(lambda root: (seqM)(D.createDirectoryPrivate((_coconut_op_U3c_U2f_U3e)(root, "x")), D.doesDirectoryExist((_coconut_op_U3c_U2f_U3e)(root, "x")))))  #136 (line in Coconut source)
+    assert unIO(  #136 (line in Coconut source)
+        I.withTempDir(lambda root: (seqM)(D.createDirectoryPrivate((_coconut_op_U3c_U2f_U3e)(root, "x")), D.doesDirectoryExist((_coconut_op_U3c_U2f_U3e)(root, "x")))))  #137 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files)  #120 (line in Coconut source)
@@ -281,10 +288,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files)  #120 (line in Coco
 
 def test_temporary_files() -> None:  #141 (line in Coconut source)
     assert (unIO(I.withTempFile(D.doesFileExist)), unIO(I.withTempDir(D.doesDirectoryExist))) == (True, True)  #142 (line in Coconut source)
-    assert ((unIO((bind)(I.withTempFile(pure), D.doesFileExist)), unIO((bind)(I.withTempDir(pure), D.doesDirectoryExist))) == (False, False))  #143 (line in Coconut source)
+    assert (  #143 (line in Coconut source)
+        (unIO((bind)(I.withTempFile(pure), D.doesFileExist)), unIO((bind)(I.withTempDir(pure), D.doesDirectoryExist)))  #144 (line in Coconut source)
+        == (False, False))  #145 (line in Coconut source)
     @_coconut_tco  #147 (line in Coconut source)
     def same(x: str, y: str) -> bool:  #147 (line in Coconut source)
-        return _coconut_tail_call_of(unIO)(I.withTempFile(lambda f1: I.withTempFile(lambda f2: ((seqM)((seqM)(I.writeFileUTF8(f1, x), I.writeFileUTF8(f2, y)), I.fileEq(f1, f2))))))  #147 (line in Coconut source)
+        return _coconut_tail_call_of(unIO)(I.withTempFile(lambda f1: I.withTempFile(lambda f2:  #147 (line in Coconut source)
+            ((seqM)((seqM)(I.writeFileUTF8(f1, x), I.writeFileUTF8(f2, y)), I.fileEq(f1, f2))))))  #148 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(same, None, {"str": lambda: str, "bool": lambda: bool})  #147 (line in Coconut source)
 
@@ -314,7 +324,8 @@ def test_time() -> None:  #165 (line in Coconut source)
     assert [Ti.showDuration(x) for x in (3.435, 623.8, 62003.8, 1e8)] == ["3.44s", "10m24s", "17h13m", "27777h47m"]  #166 (line in Coconut source)
     taken, x = unIO(Ti.duration((seqM)(Ti.sleep(0.02), pure(5))))  #167 (line in Coconut source)
     assert (0.015 < taken < 5, x) == (True, 5)  #168 (line in Coconut source)
-    assert (unIO(Ti.timeout(-3, pure(1))), unIO(Ti.timeout(5, pure(1))), unIO(Ti.timeout(0.02, Ti.sleep(5)))) == (nothing, Just(1), nothing)  #169 (line in Coconut source)
+    assert (unIO(Ti.timeout(-3, pure(1))), unIO(Ti.timeout(5, pure(1))), unIO(Ti.timeout(0.02, Ti.sleep(5)))) == (  #169 (line in Coconut source)
+        nothing, Just(1), nothing)  #170 (line in Coconut source)
     elapsed = unIO(Ti.offsetTime)  #172 (line in Coconut source)
     times = [unIO(elapsed) for _ in range(5)]  #173 (line in Coconut source)
     assert times == sorted(times)  #174 (line in Coconut source)
@@ -324,7 +335,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_time)  #165 (line in Cocon
 
 
 def test_encodings_and_strings() -> None:  #177 (line in Coconut source)
-    assert (unIO(I.withTempFile(lambda f: (seqM)(I.writeFileEncoding(I.latin1, f, "é"), I.readFileEncoding(I.latin1, f)))) == "é")  #178 (line in Coconut source)
+    assert (  #178 (line in Coconut source)
+        unIO(I.withTempFile(lambda f: (seqM)(I.writeFileEncoding(I.latin1, f, "é"), I.readFileEncoding(I.latin1, f)))) == "é")  #179 (line in Coconut source)
     def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #181 (line in Coconut source)
         if TYPE_CHECKING:  #181 (line in Coconut source)
             d = _coconut.typing.cast(_coconut.typing.Any, None)  #181 (line in Coconut source)

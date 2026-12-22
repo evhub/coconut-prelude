@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x26de8a5a
+# __coconut_hash__ = 0xdbbbf414
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Bits/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ plain ints.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -107,11 +107,11 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #17 (l
 
 @_coconut_tco  #20 (line in Coconut source)
 def _size(x: int, size: _coconut.typing.Optional[int]) -> int:  #20 (line in Coconut source)
-    if size is not None:  #21 (line in Coconut source)
-        return size  #21 (line in Coconut source)
-    if (defines)(x, "__bitSize__"):  #21 (line in Coconut source)
-        return _coconut_tail_call_of(method(T.cast(T.Any, x), "__bitSize__"))()  #21 (line in Coconut source)
-    return INT_BITS  #21 (line in Coconut source)
+    if size is not None:  #22 (line in Coconut source)
+        return size  #22 (line in Coconut source)
+    if (defines)(x, "__bitSize__"):  #23 (line in Coconut source)
+        return _coconut_tail_call_of(method(T.cast(T.Any, x), "__bitSize__"))()  #23 (line in Coconut source)
+    return INT_BITS  #24 (line in Coconut source)
 
 
 
@@ -318,11 +318,11 @@ def popCount(x: int) -> int:  #164 (line in Coconut source)
     --  two's complement representation; for other negative numbers,
     --  -(popCount(-x)), as for Integer
     """  #170 (line in Coconut source)
-    if x >= 0:  #171 (line in Coconut source)
-        return _coconut_tail_call_of(bin(int(x)).count)("1")  #171 (line in Coconut source)
-    if (defines)(x, "__bitSize__"):  #171 (line in Coconut source)
-        return _coconut_tail_call_of(bin(int(x) & ((1 << _size(x, None)) - 1)).count)("1")  #171 (line in Coconut source)
-    return -bin(-int(x)).count("1")  #171 (line in Coconut source)
+    if x >= 0:  #172 (line in Coconut source)
+        return _coconut_tail_call_of(bin(int(x)).count)("1")  #172 (line in Coconut source)
+    if (defines)(x, "__bitSize__"):  #173 (line in Coconut source)
+        return _coconut_tail_call_of(bin(int(x) & ((1 << _size(x, None)) - 1)).count)("1")  #173 (line in Coconut source)
+    return -bin(-int(x)).count("1")  #174 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(popCount)  #164 (line in Coconut source)
@@ -435,9 +435,9 @@ def toIntegralSized(tp: type, x: int) -> Maybe[int]:  #251 (line in Coconut sour
     """  #256 (line in Coconut source)
     from prelude.base.enum import minBound  #257 (line in Coconut source)
     from prelude.base.enum import maxBound  #257 (line in Coconut source)
-    if not (defines)(tp, "__minBound__") or int(minBound(tp)) <= x <= int(maxBound(tp)):  #258 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(tp(x))  #258 (line in Coconut source)
-    return nothing  #258 (line in Coconut source)
+    if not (defines)(tp, "__minBound__") or int(minBound(tp)) <= x <= int(maxBound(tp)):  #259 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(tp(x))  #259 (line in Coconut source)
+    return nothing  #260 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toIntegralSized)  #251 (line in Coconut source)
@@ -650,4 +650,40 @@ getXor = ((lambda _coconut_obj: _coconut_obj.getXor) if TYPE_CHECKING else _coco
 getIff = ((lambda _coconut_obj: _coconut_obj.getIff) if TYPE_CHECKING else _coconut.operator.attrgetter("getIff"))  #312 (line in Coconut source)
 
 
-__all__ = ["_coconut_op_U2e_U26_U2e", "_coconut_op_U2e_U7c_U2e", "xor", "complement", "shift", "shiftL", "shiftR", "unsafeShiftL", "unsafeShiftR", "rotate", "rotateL", "rotateR", "zeroBits", "bit", "setBit", "clearBit", "complementBit", "testBit", "popCount", "finiteBitSize", "countLeadingZeros", "countTrailingZeros", "oneBits", "bitDefault", "testBitDefault", "popCountDefault", "bitSizeMaybe", "bitSize", "isSigned", "toIntegralSized", "And", "Ior", "Xor", "Iff", "_coconut_op_U2e_U5e_U2e", "_coconut_op_U2e_U3e_U3e_U2e", "_coconut_op_U2e_U3c_U3c_U2e", "getAnd", "getIor", "getXor", "getIff", "_coconut_op_U21_U3e_U3e_U2e", "_coconut_op_U21_U3c_U3c_U2e"]  #315 (line in Coconut source)
+__all__ = ["_coconut_op_U2e_U26_U2e", "_coconut_op_U2e_U7c_U2e",  #315 (line in Coconut source)
+    "xor",  #318 (line in Coconut source)
+    "complement",  #319 (line in Coconut source)
+    "shift",  #320 (line in Coconut source)
+    "shiftL",  #321 (line in Coconut source)
+    "shiftR",  #322 (line in Coconut source)
+    "unsafeShiftL",  #323 (line in Coconut source)
+    "unsafeShiftR",  #324 (line in Coconut source)
+    "rotate",  #325 (line in Coconut source)
+    "rotateL",  #326 (line in Coconut source)
+    "rotateR",  #327 (line in Coconut source)
+    "zeroBits",  #328 (line in Coconut source)
+    "bit",  #329 (line in Coconut source)
+    "setBit",  #330 (line in Coconut source)
+    "clearBit",  #331 (line in Coconut source)
+    "complementBit",  #332 (line in Coconut source)
+    "testBit",  #333 (line in Coconut source)
+    "popCount",  #334 (line in Coconut source)
+    "finiteBitSize",  #335 (line in Coconut source)
+    "countLeadingZeros",  #336 (line in Coconut source)
+    "countTrailingZeros",  #337 (line in Coconut source)
+    "oneBits",  #338 (line in Coconut source)
+    "bitDefault",  #339 (line in Coconut source)
+    "testBitDefault",  #340 (line in Coconut source)
+    "popCountDefault",  #341 (line in Coconut source)
+    "bitSizeMaybe",  #342 (line in Coconut source)
+    "bitSize",  #343 (line in Coconut source)
+    "isSigned",  #344 (line in Coconut source)
+    "toIntegralSized",  #345 (line in Coconut source)
+    "And",  #346 (line in Coconut source)
+    "Ior",  #347 (line in Coconut source)
+    "Xor",  #348 (line in Coconut source)
+    "Iff", "_coconut_op_U2e_U5e_U2e", "_coconut_op_U2e_U3e_U3e_U2e", "_coconut_op_U2e_U3c_U3c_U2e",  #349 (line in Coconut source)
+    "getAnd",  #353 (line in Coconut source)
+    "getIor",  #354 (line in Coconut source)
+    "getXor",  #355 (line in Coconut source)
+    "getIff", "_coconut_op_U21_U3e_U3e_U2e", "_coconut_op_U21_U3c_U3c_U2e"]  #356 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa0e6e7a5
+# __coconut_hash__ = 0x1c04d1f1
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Internal/Heap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Graph.Inductive.Internal.Heap: pairing heaps, from keys to values.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -578,4 +578,19 @@ def heapsort(xs: _coconut.typing.Sequence[_coconut_typevar_A_10]) -> T.List[_coc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(heapsort)  #107 (line in Coconut source)
 
 
-__all__ = ["Empty", "Node", "Heap", "empty", "unit", "insert", "merge", "mergeAll", "isEmpty", "findMin", "deleteMin", "splitMin", "build", "toList", "heapsort"]  #114 (line in Coconut source)
+__all__ = [  #114 (line in Coconut source)
+    "Empty",  #115 (line in Coconut source)
+    "Node",  #116 (line in Coconut source)
+    "Heap",  #117 (line in Coconut source)
+    "empty",  #118 (line in Coconut source)
+    "unit",  #119 (line in Coconut source)
+    "insert",  #120 (line in Coconut source)
+    "merge",  #121 (line in Coconut source)
+    "mergeAll",  #122 (line in Coconut source)
+    "isEmpty",  #123 (line in Coconut source)
+    "findMin",  #124 (line in Coconut source)
+    "deleteMin",  #125 (line in Coconut source)
+    "splitMin",  #126 (line in Coconut source)
+    "build",  #127 (line in Coconut source)
+    "toList",  #128 (line in Coconut source)
+    "heapsort"]  #129 (line in Coconut source)

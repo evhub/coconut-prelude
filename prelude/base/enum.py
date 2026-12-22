@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2b152668
+# __coconut_hash__ = 0x2304c363
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/base/enum.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ The Enum and Bounded type classes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1099,11 +1099,11 @@ def _int_enum_from_then_to(n: int, n2: int, m: int) -> _coconut.typing.Iterable[
     _coconut_where_step_0 = n2 - n  #189 (line in Coconut source)
 
 
-    if _coconut_where_step_0 == 0:  #184 (line in Coconut source)
-        if n <= m:  #184 (line in Coconut source)
-            return _coconut_tail_call_of(iterate)(ident, n)  #184 (line in Coconut source)
-        return ()  #184 (line in Coconut source)
-    return range(n, m + 1, _coconut_where_step_0) if _coconut_where_step_0 > 0 else range(n, m - 1, _coconut_where_step_0)  #184 (line in Coconut source)
+    if _coconut_where_step_0 == 0:  #185 (line in Coconut source)
+        if n <= m:  #185 (line in Coconut source)
+            return _coconut_tail_call_of(iterate)(ident, n)  #185 (line in Coconut source)
+        return ()  #185 (line in Coconut source)
+    return range(n, m + 1, _coconut_where_step_0) if _coconut_where_step_0 > 0 else range(n, m - 1, _coconut_where_step_0)  #186 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_int_enum_from_then_to)  #184 (line in Coconut source)
 
@@ -1434,7 +1434,9 @@ else:  #223 (line in Coconut source)
                 x = _coconut_match_set_name_x  #234 (line in Coconut source)
                 y = _coconut_match_set_name_y  #234 (line in Coconut source)
 
-                return _coconut_tail_call_of((_as_string_if_char))(x, (map)(_to_enum_like(x), range(fromEnum(x), fromEnum(y) + 1)))  #234 (line in Coconut source)
+                return _coconut_tail_call_of((_as_string_if_char))(x,  #237 (line in Coconut source)
+                    (map)(_to_enum_like(x),  #236 (line in Coconut source)
+                    range(fromEnum(x), fromEnum(y) + 1)))  #235 (line in Coconut source)
 
 
 
@@ -1553,7 +1555,9 @@ else:  #241 (line in Coconut source)
                 x2 = _coconut_match_set_name_x2  #253 (line in Coconut source)
                 y = _coconut_match_set_name_y  #253 (line in Coconut source)
 
-                return _coconut_tail_call_of((_as_string_if_char))(x, (map)(_to_enum_like(x), _int_enum_from_then_to(fromEnum(x), fromEnum(x2), fromEnum(y))))  #253 (line in Coconut source)
+                return _coconut_tail_call_of((_as_string_if_char))(x,  #256 (line in Coconut source)
+                    (map)(_to_enum_like(x),  #255 (line in Coconut source)
+                    _int_enum_from_then_to(fromEnum(x), fromEnum(x2), fromEnum(y))))  #254 (line in Coconut source)
 
 
 
@@ -1563,4 +1567,18 @@ else:  #241 (line in Coconut source)
 
 
 
-__all__ = ["Enum", "Bounded", "INT_MIN_BOUND", "INT_MAX_BOUND", "minBound", "maxBound", "fromEnum", "toEnum", "succ", "pred", "enumFrom", "enumFromThen", "enumFromTo", "enumFromThenTo"]  #260 (line in Coconut source)
+__all__ = [  #260 (line in Coconut source)
+    "Enum",  #261 (line in Coconut source)
+    "Bounded",  #262 (line in Coconut source)
+    "INT_MIN_BOUND",  #263 (line in Coconut source)
+    "INT_MAX_BOUND",  #264 (line in Coconut source)
+    "minBound",  #265 (line in Coconut source)
+    "maxBound",  #266 (line in Coconut source)
+    "fromEnum",  #267 (line in Coconut source)
+    "toEnum",  #268 (line in Coconut source)
+    "succ",  #269 (line in Coconut source)
+    "pred",  #270 (line in Coconut source)
+    "enumFrom",  #271 (line in Coconut source)
+    "enumFromThen",  #272 (line in Coconut source)
+    "enumFromTo",  #273 (line in Coconut source)
+    "enumFromThenTo"]  #274 (line in Coconut source)

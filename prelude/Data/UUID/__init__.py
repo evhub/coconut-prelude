@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2a3929cc
+# __coconut_hash__ = 0xc70c5d65
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/UUID/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ and V5 from a name. Data.UUID.Util has what's inside of one.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -382,4 +382,21 @@ def _joined(bits: int, parts: _coconut.typing.Iterable[int]) -> UUID:  #183 (lin
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #183 (line in Coconut source)
 
 
-__all__ = ["UUID", "nil", "null", "toString", "fromString", "toText", "fromText", "toASCIIBytes", "fromASCIIBytes", "toLazyASCIIBytes", "fromLazyASCIIBytes", "toByteString", "fromByteString", "toWords", "fromWords", "toWords64", "fromWords64"]  #187 (line in Coconut source)
+__all__ = [  #187 (line in Coconut source)
+    "UUID",  #188 (line in Coconut source)
+    "nil",  #189 (line in Coconut source)
+    "null",  #190 (line in Coconut source)
+    "toString",  #191 (line in Coconut source)
+    "fromString",  #192 (line in Coconut source)
+    "toText",  #193 (line in Coconut source)
+    "fromText",  #194 (line in Coconut source)
+    "toASCIIBytes",  #195 (line in Coconut source)
+    "fromASCIIBytes",  #196 (line in Coconut source)
+    "toLazyASCIIBytes",  #197 (line in Coconut source)
+    "fromLazyASCIIBytes",  #198 (line in Coconut source)
+    "toByteString",  #199 (line in Coconut source)
+    "fromByteString",  #200 (line in Coconut source)
+    "toWords",  #201 (line in Coconut source)
+    "fromWords",  #202 (line in Coconut source)
+    "toWords64",  #203 (line in Coconut source)
+    "fromWords64"]  #204 (line in Coconut source)

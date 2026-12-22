@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9b3f432f
+# __coconut_hash__ = 0x6a84b150
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/State/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ state to an inner monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -182,7 +182,8 @@ class StateT(_coconut_data_fields_StateT[_coconut_typevar_S_0, _coconut_typevar_
 
 
     def __alt__(self, other: StateT[_coconut_typevar_S_0, _coconut_typevar_M_0, _coconut_typevar_B_3]) -> StateT[_coconut_typevar_S_0, _coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #39 (line in Coconut source)
-        return StateT(lambda s: alt(runStateT(self, s), runStateT(other, s)))  #39 (line in Coconut source)
+        return StateT(  #39 (line in Coconut source)
+            lambda s: alt(runStateT(self, s), runStateT(other, s)))  #40 (line in Coconut source)
 
 
     @staticmethod  #43 (line in Coconut source)
@@ -529,4 +530,29 @@ liftListen = _coconut_partial(_lift_listen, StateT)  #212 (line in Coconut sourc
 liftPass = _coconut_partial(_lift_pass, StateT)  #215 (line in Coconut source)
 
 
-__all__ = ["StateT", "asStateT", "runStateT", "evalStateT", "execStateT", "state", "get", "put", "modify", "modify_", "gets", "mapStateT", "withStateT", "modifyM", "State", "runState", "evalState", "execState", "mapState", "withState", "liftCallCC", "liftCallCC_", "liftCatch", "liftListen", "liftPass"]  #218 (line in Coconut source)
+__all__ = [  #218 (line in Coconut source)
+    "StateT",  #219 (line in Coconut source)
+    "asStateT",  #220 (line in Coconut source)
+    "runStateT",  #221 (line in Coconut source)
+    "evalStateT",  #222 (line in Coconut source)
+    "execStateT",  #223 (line in Coconut source)
+    "state",  #224 (line in Coconut source)
+    "get",  #225 (line in Coconut source)
+    "put",  #226 (line in Coconut source)
+    "modify",  #227 (line in Coconut source)
+    "modify_",  #228 (line in Coconut source)
+    "gets",  #229 (line in Coconut source)
+    "mapStateT",  #230 (line in Coconut source)
+    "withStateT",  #231 (line in Coconut source)
+    "modifyM",  #232 (line in Coconut source)
+    "State",  #233 (line in Coconut source)
+    "runState",  #234 (line in Coconut source)
+    "evalState",  #235 (line in Coconut source)
+    "execState",  #236 (line in Coconut source)
+    "mapState",  #237 (line in Coconut source)
+    "withState",  #238 (line in Coconut source)
+    "liftCallCC",  #239 (line in Coconut source)
+    "liftCallCC_",  #240 (line in Coconut source)
+    "liftCatch",  #241 (line in Coconut source)
+    "liftListen",  #242 (line in Coconut source)
+    "liftPass"]  #243 (line in Coconut source)

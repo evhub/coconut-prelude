@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x78df65ef
+# __coconut_hash__ = 0x90c656a4
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Exception/Lens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ A prism from exception(cls) matches the exceptions of any class.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -367,4 +367,41 @@ _Deadlock: Prism = _blank(Deadlock)  #202 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #202 (line in Coconut source)
 
 
-__all__ = ["exception", "catching", "catching_", "handling", "handling_", "trying", "trying_", "throwing", "throwing_", "throwingM", "throwingTo", "_IOException", "_ArithException", "_ArrayException", "_AsyncException", "_ErrorCall", "_AssertionFailed", "_PatternMatchFail", "_NoMethodError", "_RecConError", "_RecSelError", "_TypeError", "_Overflow", "_Underflow", "_LossOfPrecision", "_DivideByZero", "_Denormal", "_RatioZeroDenominator", "_StackOverflow", "_HeapOverflow", "_ThreadKilled", "_UserInterrupt", "_NonTermination", "_NestedAtomically", "_BlockedIndefinitelyOnMVar", "_BlockedIndefinitelyOnSTM", "_Deadlock"]  #205 (line in Coconut source)
+__all__ = [  #205 (line in Coconut source)
+    "exception",  #206 (line in Coconut source)
+    "catching",  #207 (line in Coconut source)
+    "catching_",  #208 (line in Coconut source)
+    "handling",  #209 (line in Coconut source)
+    "handling_",  #210 (line in Coconut source)
+    "trying",  #211 (line in Coconut source)
+    "trying_",  #212 (line in Coconut source)
+    "throwing",  #213 (line in Coconut source)
+    "throwing_",  #214 (line in Coconut source)
+    "throwingM",  #215 (line in Coconut source)
+    "throwingTo",  #216 (line in Coconut source)
+    "_IOException",  #217 (line in Coconut source)
+    "_ArithException",  #218 (line in Coconut source)
+    "_ArrayException",  #219 (line in Coconut source)
+    "_AsyncException",  #220 (line in Coconut source)
+    "_ErrorCall",  #221 (line in Coconut source)
+    "_AssertionFailed",  #222 (line in Coconut source)
+    "_PatternMatchFail",  #223 (line in Coconut source)
+    "_NoMethodError",  #224 (line in Coconut source)
+    "_RecConError",  #225 (line in Coconut source)
+    "_RecSelError",  #226 (line in Coconut source)
+    "_TypeError",  #227 (line in Coconut source)
+    "_Overflow",  #228 (line in Coconut source)
+    "_Underflow",  #229 (line in Coconut source)
+    "_LossOfPrecision",  #230 (line in Coconut source)
+    "_DivideByZero",  #231 (line in Coconut source)
+    "_Denormal",  #232 (line in Coconut source)
+    "_RatioZeroDenominator",  #233 (line in Coconut source)
+    "_StackOverflow",  #234 (line in Coconut source)
+    "_HeapOverflow",  #235 (line in Coconut source)
+    "_ThreadKilled",  #236 (line in Coconut source)
+    "_UserInterrupt",  #237 (line in Coconut source)
+    "_NonTermination",  #238 (line in Coconut source)
+    "_NestedAtomically",  #239 (line in Coconut source)
+    "_BlockedIndefinitelyOnMVar",  #240 (line in Coconut source)
+    "_BlockedIndefinitelyOnSTM",  #241 (line in Coconut source)
+    "_Deadlock"]  #242 (line in Coconut source)

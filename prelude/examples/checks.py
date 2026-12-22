@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1f807b19
+# __coconut_hash__ = 0x3d7c1aae
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/examples/checks.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ of the Check type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -164,7 +164,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(create)  #36 (line in Coconut s
 
 @_coconut_tco  #39 (line in Coconut source)
 def latest(conn: Connection, command: str) -> IO[Maybe[Check]]:  #39 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(listToMaybe, query(Check, conn, "SELECT * FROM checks WHERE command = ? ORDER BY at DESC LIMIT 1", (command,)))  #40 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #40 (line in Coconut source)
+        listToMaybe,  #41 (line in Coconut source)
+        query(Check, conn, "SELECT * FROM checks WHERE command = ? ORDER BY at DESC LIMIT 1", (command,)))  #40 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(latest)  #39 (line in Coconut source)
@@ -233,7 +235,7 @@ else:  #63 (line in Coconut source)
                 now = _coconut_match_set_name_now  #65 (line in Coconut source)
                 if before.passed != now.passed:  #65 (line in Coconut source)
 
-                    return (" ({_coconut_format_0} since {_coconut_format_1})".format(_coconut_format_0=('fixed' if now.passed else 'broken'), _coconut_format_1=(show(before.at))))  #65 (line in Coconut source)
+                    return (" ({_coconut_format_0} since {_coconut_format_1})".format(_coconut_format_0=('fixed' if now.passed else 'broken'), _coconut_format_1=(show(before.at))))  #66 (line in Coconut source)
                 else:  #65 (line in Coconut source)
                     _coconut_match_check_0 = False  #65 (line in Coconut source)
 
@@ -258,7 +260,8 @@ else:  #63 (line in Coconut source)
 
 @_coconut_tco  #71 (line in Coconut source)
 def main(path: str, commands: T.List[str]) -> IO[Unit]:  #71 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e_U3d))(withConnection(path, lambda conn: (_coconut_op_U3e_U3e_U3e)(create(conn), runStderrLoggingT(mapM(_coconut_partial(check, conn), commands)))), _coconut_partial(mapM_, putStrLn))  #72 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e_U3d))(withConnection(path, lambda conn: (_coconut_op_U3e_U3e_U3e)(create(conn), runStderrLoggingT(mapM(_coconut_partial(check, conn), commands)))), _coconut_partial(mapM_,  #72 (line in Coconut source)
+        putStrLn))  #73 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #71 (line in Coconut source)

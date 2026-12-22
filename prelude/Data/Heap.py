@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc135a47
+# __coconut_hash__ = 0xd964dc43
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Heap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ heaps.)
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -237,7 +237,8 @@ class Heap(_coconut_data_fields_Heap[_coconut_typevar_A_1], _coconut.typing.Gene
 
     @_coconut_tco  #77 (line in Coconut source)
     def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #77 (line in Coconut source)
-        return _coconut_tail_call_of(showParen)(d > 10, _coconut_base_compose(showsPrec(11, list(self)), (showString("fromList "), 0, False)))  #77 (line in Coconut source)
+        return _coconut_tail_call_of(showParen)(  #77 (line in Coconut source)
+            d > 10, _coconut_base_compose(showsPrec(11, list(self)), (showString("fromList "), 0, False)))  #78 (line in Coconut source)
 
 
     def __mempty__(self) -> Heap[_coconut_typevar_A_1]:  #81 (line in Coconut source)
@@ -1016,4 +1017,43 @@ def replicate(x: _coconut_typevar_A_31, n: int) -> Heap[_coconut_typevar_A_31]: 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #373 (line in Coconut source)
 
 
-__all__ = ["deleteMin", "Heap", "Entry", "priority", "payload", "empty", "null", "size", "singleton", "insert", "union", "minimum", "adjustMin", "uncons", "viewMin", "fromList", "sort", "toUnsortedList", "map", "mapMonotonic", "traverse", "mapM", "concatMap", "filter", "partition", "split", "take", "drop", "splitAt", "takeWhile", "dropWhile", "span", "break_", "group", "groupBy", "nub", "intersect", "intersectWith", "replicate"]  #380 (line in Coconut source)
+__all__ = [  #380 (line in Coconut source)
+    "deleteMin",  #381 (line in Coconut source)
+    "Heap",  #382 (line in Coconut source)
+    "Entry",  #383 (line in Coconut source)
+    "priority",  #384 (line in Coconut source)
+    "payload",  #385 (line in Coconut source)
+    "empty",  #386 (line in Coconut source)
+    "null",  #387 (line in Coconut source)
+    "size",  #388 (line in Coconut source)
+    "singleton",  #389 (line in Coconut source)
+    "insert",  #390 (line in Coconut source)
+    "union",  #391 (line in Coconut source)
+    "minimum",  #392 (line in Coconut source)
+    "adjustMin",  #393 (line in Coconut source)
+    "uncons",  #394 (line in Coconut source)
+    "viewMin",  #395 (line in Coconut source)
+    "fromList",  #396 (line in Coconut source)
+    "sort",  #397 (line in Coconut source)
+    "toUnsortedList",  #398 (line in Coconut source)
+    "map",  #399 (line in Coconut source)
+    "mapMonotonic",  #400 (line in Coconut source)
+    "traverse",  #401 (line in Coconut source)
+    "mapM",  #402 (line in Coconut source)
+    "concatMap",  #403 (line in Coconut source)
+    "filter",  #404 (line in Coconut source)
+    "partition",  #405 (line in Coconut source)
+    "split",  #406 (line in Coconut source)
+    "take",  #407 (line in Coconut source)
+    "drop",  #408 (line in Coconut source)
+    "splitAt",  #409 (line in Coconut source)
+    "takeWhile",  #410 (line in Coconut source)
+    "dropWhile",  #411 (line in Coconut source)
+    "span",  #412 (line in Coconut source)
+    "break_",  #413 (line in Coconut source)
+    "group",  #414 (line in Coconut source)
+    "groupBy",  #415 (line in Coconut source)
+    "nub",  #416 (line in Coconut source)
+    "intersect",  #417 (line in Coconut source)
+    "intersectWith",  #418 (line in Coconut source)
+    "replicate"]  #419 (line in Coconut source)

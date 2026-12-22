@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xea14a073
+# __coconut_hash__ = 0x5a06ce7a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Foldable/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ newtypes in Data.Monoid, etc.).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -126,4 +126,43 @@ from prelude.base.foldable import foldrM  # NOQA (re-exported)  #10 (line in Coc
 from prelude.base.foldable import foldlM  # NOQA (re-exported)  #10 (line in Coconut source)
 
 
-__all__ = ["Foldable", "toList", "toList_", "foldr", "foldl", "foldr_", "foldl_", "foldr1", "foldl1", "foldMap", "foldMap_", "fold", "null", "length", "elem", "notElem", "maximum", "minimum", "maximumBy", "minimumBy", "sum", "product", "and_", "or_", "any", "all", "concat", "concatMap", "find", "traverse_", "for_", "mapM_", "forM_", "sequenceA_", "sequence_", "asum", "msum", "foldrM", "foldlM"]  #53 (line in Coconut source)
+__all__ = [  #53 (line in Coconut source)
+    "Foldable",  #54 (line in Coconut source)
+    "toList",  #55 (line in Coconut source)
+    "toList_",  #56 (line in Coconut source)
+    "foldr",  #57 (line in Coconut source)
+    "foldl",  #58 (line in Coconut source)
+    "foldr_",  #59 (line in Coconut source)
+    "foldl_",  #60 (line in Coconut source)
+    "foldr1",  #61 (line in Coconut source)
+    "foldl1",  #62 (line in Coconut source)
+    "foldMap",  #63 (line in Coconut source)
+    "foldMap_",  #64 (line in Coconut source)
+    "fold",  #65 (line in Coconut source)
+    "null",  #66 (line in Coconut source)
+    "length",  #67 (line in Coconut source)
+    "elem",  #68 (line in Coconut source)
+    "notElem",  #69 (line in Coconut source)
+    "maximum",  #70 (line in Coconut source)
+    "minimum",  #71 (line in Coconut source)
+    "maximumBy",  #72 (line in Coconut source)
+    "minimumBy",  #73 (line in Coconut source)
+    "sum",  #74 (line in Coconut source)
+    "product",  #75 (line in Coconut source)
+    "and_",  #76 (line in Coconut source)
+    "or_",  #77 (line in Coconut source)
+    "any",  #78 (line in Coconut source)
+    "all",  #79 (line in Coconut source)
+    "concat",  #80 (line in Coconut source)
+    "concatMap",  #81 (line in Coconut source)
+    "find",  #82 (line in Coconut source)
+    "traverse_",  #83 (line in Coconut source)
+    "for_",  #84 (line in Coconut source)
+    "mapM_",  #85 (line in Coconut source)
+    "forM_",  #86 (line in Coconut source)
+    "sequenceA_",  #87 (line in Coconut source)
+    "sequence_",  #88 (line in Coconut source)
+    "asum",  #89 (line in Coconut source)
+    "msum",  #90 (line in Coconut source)
+    "foldrM",  #91 (line in Coconut source)
+    "foldlM"]  #92 (line in Coconut source)

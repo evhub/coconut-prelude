@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1bd5effd
+# __coconut_hash__ = 0x81f6d2bb
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_pipes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -218,7 +218,8 @@ def test_for_and_feed() -> None:  #97 (line in Coconut source)
     assert items(for_(each([1, 2]), twice)) == [1, 1, 2, 2]  #99 (line in Coconut source)
     assert items(((_coconut_op_U7e_U3e)(each, twice))([1, 2])) == [1, 1, 2, 2]  #100 (line in Coconut source)
 # nested bodies keep their place
-    assert items(for_(each([1, 2]), lambda x: for_(each("ab"), lambda y: yield_((x, y))))) == [(1, "a"), (1, "b"), (2, "a"), (2, "b")]  #102 (line in Coconut source)
+    assert items(for_(each([1, 2]), lambda x: for_(each("ab"), lambda y: yield_((x, y))))) == [  #102 (line in Coconut source)
+        (1, "a"), (1, "b"), (2, "a"), (2, "b")]  #103 (line in Coconut source)
 # each await_ runs the action on the left
     log = unIO(newIORef(0))  #106 (line in Coconut source)
     tick = (seqM)(modifyIORef(log, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), readIORef(log))  #107 (line in Coconut source)
@@ -304,15 +305,35 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors)  #137 (line in Coc
 def test_pipes_prelude() -> None:  #145 (line in Coconut source)
     run = lambda p, xs: items((_coconut_op_U3e_U2d_U3e)(each(xs), p))  #146 (line in Coconut source)
     @_coconut_tco  #147 (line in Coconut source)
-    def _coconut_lambda_0(x: int):  #147 (line in Coconut source)
-        if x > 2:  #147 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(-x)  #147 (line in Coconut source)
-        return nothing  #147 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"int": lambda: int})  #147 (line in Coconut source)
+    def _coconut_lambda_0(x: int):  #150 (line in Coconut source)
+        if x > 2:  #150 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(-x)  #150 (line in Coconut source)
+        return nothing  #150 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #147 (line in Coconut source)
+        {"int": lambda: int})  #150 (line in Coconut source)
 
 
 
-    cases = [(P.map((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), [2, 3, 4, 5]), (P.filter((_coconut_complex_partial(_coconut.operator.mod, {1: 2}, 2, ()))), [1, 3]), (P.mapMaybe(_coconut_lambda_0), [-3, -4]), (P.mapFoldable(range), [0, 0, 1, 0, 1, 2, 0, 1, 2, 3]), (P.take(0), []), (P.take(9), [1, 2, 3, 4]), (P.drop(3), [4,]), (P.takeWhile((_coconut_complex_partial(_coconut.operator.lt, {1: 3}, 2, ()))), [1, 2]), (P.dropWhile((_coconut_complex_partial(_coconut.operator.lt, {1: 3}, 2, ()))), [3, 4]), (P.scan((_coconut.operator.add), 0, ident), [0, 1, 3, 6, 10]), (P.scanM(lambda x, y: pure(x * y), pure(1), pure), [1, 1, 2, 6, 24]), (P.findIndices((_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ()))), [2, 3]), (P.elemIndices(2), [1,]), (P.show, ["1", "2", "3", "4"]), (P.mapM(lambda x: pure(x * 2)), [2, 4, 6, 8]), (P.filterM(lambda x: pure(x > 3)), [4,]), (P.wither(lambda x: pure(Just(x) if x == 1 else nothing)), [1,]), (P.tee((_coconut_op_U3e_U2d_U3e)(P.take(2), P.drain)), [1, 2]), (P.tee(P.drain), [1, 2, 3, 4])]  #147 (line in Coconut source)
+    cases = [  #147 (line in Coconut source)
+        (P.map((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), [2, 3, 4, 5]),  #148 (line in Coconut source)
+        (P.filter((_coconut_complex_partial(_coconut.operator.mod, {1: 2}, 2, ()))), [1, 3]),  #149 (line in Coconut source)
+        (P.mapMaybe(_coconut_lambda_0), [-3, -4]),  #150 (line in Coconut source)
+        (P.mapFoldable(range), [0, 0, 1, 0, 1, 2, 0, 1, 2, 3]),  #151 (line in Coconut source)
+        (P.take(0), []),  #152 (line in Coconut source)
+        (P.take(9), [1, 2, 3, 4]),  #153 (line in Coconut source)
+        (P.drop(3), [4,]),  #154 (line in Coconut source)
+        (P.takeWhile((_coconut_complex_partial(_coconut.operator.lt, {1: 3}, 2, ()))), [1, 2]),  #155 (line in Coconut source)
+        (P.dropWhile((_coconut_complex_partial(_coconut.operator.lt, {1: 3}, 2, ()))), [3, 4]),  #156 (line in Coconut source)
+        (P.scan((_coconut.operator.add), 0, ident), [0, 1, 3, 6, 10]),  #157 (line in Coconut source)
+        (P.scanM(lambda x, y: pure(x * y), pure(1), pure), [1, 1, 2, 6, 24]),  #158 (line in Coconut source)
+        (P.findIndices((_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ()))), [2, 3]),  #159 (line in Coconut source)
+        (P.elemIndices(2), [1,]),  #160 (line in Coconut source)
+        (P.show, ["1", "2", "3", "4"]),  #161 (line in Coconut source)
+        (P.mapM(lambda x: pure(x * 2)), [2, 4, 6, 8]),  #162 (line in Coconut source)
+        (P.filterM(lambda x: pure(x > 3)), [4,]),  #163 (line in Coconut source)
+        (P.wither(lambda x: pure(Just(x) if x == 1 else nothing)), [1,]),  #164 (line in Coconut source)
+        (P.tee((_coconut_op_U3e_U2d_U3e)(P.take(2), P.drain)), [1, 2]),  #165 (line in Coconut source)
+        (P.tee(P.drain), [1, 2, 3, 4])]  #166 (line in Coconut source)
     assert [run(p, [1, 2, 3, 4]) for p, _ in cases] == [expected for _, expected in cases]  #168 (line in Coconut source)
     assert run(P.concat, [[1,], [], [2, 3]]) == [1, 2, 3]  #169 (line in Coconut source)
     assert run(P.read, ["1", "x", "[2]"]) == [1, [2,]]  #170 (line in Coconut source)
@@ -332,7 +353,33 @@ def test_folds() -> None:  #180 (line in Coconut source)
     xs = each([3, 1, 2])  #181 (line in Coconut source)
     none = each([])  #182 (line in Coconut source)
     nats = each(count())  #183 (line in Coconut source)
-    cases = [(P.sum(xs), 6), (P.product(xs), 6), (P.length(xs), 3), (P.toListM(xs), [3, 1, 2]), (P.toListM(none), []), (P.maximum(xs), Just(3)), (P.minimum(xs), Just(1)), (P.minimum(none), nothing), (P.head(nats), Just(0)), (P.head(none), nothing), (P.last(xs), Just(2)), (P.index(5, nats), Just(5)), (P.find((_coconut_complex_partial(_coconut.operator.gt, {1: 6}, 2, ())), nats), Just(7)), (P.findIndex((_coconut_complex_partial(_coconut.operator.eq, {1: 1}, 2, ())), xs), Just(1)), (P.null(none), True), (P.null(nats), False), (P.any((_coconut_complex_partial(_coconut.operator.gt, {1: 6}, 2, ())), nats), True), (P.all((_coconut_complex_partial(_coconut.operator.lt, {1: 6}, 2, ())), nats), False), (P.all((_coconut_complex_partial(_coconut.operator.lt, {1: 6}, 2, ())), xs), True), (P.and_(each([True, False])), False), (P.or_(each([True, False])), True), (P.elem(9, nats), True), (P.notElem(9, xs), True), (P.fold(lambda acc, x: acc + str(x), "", len, xs), 3), (P.fold_((_coconut.operator.add), 0, ident, (bind)(xs, (lambda _: pure("r")))), (6, "r")), (P.foldM(lambda acc, x: pure(acc * 10 + x), pure(0), pure, xs), 312)]  #184 (line in Coconut source)
+    cases = [  #184 (line in Coconut source)
+        (P.sum(xs), 6),  #185 (line in Coconut source)
+        (P.product(xs), 6),  #186 (line in Coconut source)
+        (P.length(xs), 3),  #187 (line in Coconut source)
+        (P.toListM(xs), [3, 1, 2]),  #188 (line in Coconut source)
+        (P.toListM(none), []),  #189 (line in Coconut source)
+        (P.maximum(xs), Just(3)),  #190 (line in Coconut source)
+        (P.minimum(xs), Just(1)),  #191 (line in Coconut source)
+        (P.minimum(none), nothing),  #192 (line in Coconut source)
+        (P.head(nats), Just(0)),  #193 (line in Coconut source)
+        (P.head(none), nothing),  #194 (line in Coconut source)
+        (P.last(xs), Just(2)),  #195 (line in Coconut source)
+        (P.index(5, nats), Just(5)),  #196 (line in Coconut source)
+        (P.find((_coconut_complex_partial(_coconut.operator.gt, {1: 6}, 2, ())), nats), Just(7)),  #197 (line in Coconut source)
+        (P.findIndex((_coconut_complex_partial(_coconut.operator.eq, {1: 1}, 2, ())), xs), Just(1)),  #198 (line in Coconut source)
+        (P.null(none), True),  #199 (line in Coconut source)
+        (P.null(nats), False),  #200 (line in Coconut source)
+        (P.any((_coconut_complex_partial(_coconut.operator.gt, {1: 6}, 2, ())), nats), True),  #201 (line in Coconut source)
+        (P.all((_coconut_complex_partial(_coconut.operator.lt, {1: 6}, 2, ())), nats), False),  #202 (line in Coconut source)
+        (P.all((_coconut_complex_partial(_coconut.operator.lt, {1: 6}, 2, ())), xs), True),  #203 (line in Coconut source)
+        (P.and_(each([True, False])), False),  #204 (line in Coconut source)
+        (P.or_(each([True, False])), True),  #205 (line in Coconut source)
+        (P.elem(9, nats), True),  #206 (line in Coconut source)
+        (P.notElem(9, xs), True),  #207 (line in Coconut source)
+        (P.fold(lambda acc, x: acc + str(x), "", len, xs), 3),  #208 (line in Coconut source)
+        (P.fold_((_coconut.operator.add), 0, ident, (bind)(xs, (lambda _: pure("r")))), (6, "r")),  #209 (line in Coconut source)
+        (P.foldM(lambda acc, x: pure(acc * 10 + x), pure(0), pure, xs), 312)]  #210 (line in Coconut source)
     assert [unIO(m) for m, _ in cases] == [expected for _, expected in cases]  #212 (line in Coconut source)
 
 

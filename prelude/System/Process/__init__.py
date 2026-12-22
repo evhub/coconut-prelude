@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x79a11457
+# __coconut_hash__ = 0x5634fd88
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/Process/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Handles, so System.IO's hGetContents, hPutStr, and hClose work on them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -312,7 +312,18 @@ class CreateProcess(_coconut.typing.NamedTuple("CreateProcess", [("cmdspec", 'Cm
         __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (cmdspec, cwd, env, std_in, std_out, std_err, close_fds, create_group, new_session, child_group, child_user,) = _coconut.data_field_getters(11)  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
-    def __new__(cls, cmdspec: CmdSpec, cwd: Maybe[str]=nothing, env: Maybe[T.Any]=nothing, std_in: StdStream=Inherit(), std_out: StdStream=Inherit(), std_err: StdStream=Inherit(), close_fds: bool=True, create_group: bool=False, new_session: bool=False, child_group: Maybe[int]=nothing, child_user: Maybe[int]=nothing):  #37 (line in Coconut source)
+    def __new__(cls,  #37 (line in Coconut source)
+        cmdspec: CmdSpec,  #38 (line in Coconut source)
+        cwd: Maybe[str]=nothing,  #39 (line in Coconut source)
+        env: Maybe[T.Any]=nothing,  #40 (line in Coconut source)
+        std_in: StdStream=Inherit(),  #41 (line in Coconut source)
+        std_out: StdStream=Inherit(),  #42 (line in Coconut source)
+        std_err: StdStream=Inherit(),  #43 (line in Coconut source)
+        close_fds: bool=True,  #44 (line in Coconut source)
+        create_group: bool=False,  #45 (line in Coconut source)
+        new_session: bool=False,  #46 (line in Coconut source)
+        child_group: Maybe[int]=nothing,  #47 (line in Coconut source)
+        child_user: Maybe[int]=nothing):  #48 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (cmdspec, cwd, env, std_in, std_out, std_err, close_fds, create_group, new_session, child_group, child_user))  #37 (line in Coconut source)
     if not TYPE_CHECKING:  #37 (line in Coconut source)
         _coconut_data_defaults = {1: __new__.__defaults__[0], 2: __new__.__defaults__[1], 3: __new__.__defaults__[2], 4: __new__.__defaults__[3], 5: __new__.__defaults__[4], 6: __new__.__defaults__[5], 7: __new__.__defaults__[6], 8: __new__.__defaults__[7], 9: __new__.__defaults__[8], 10: __new__.__defaults__[9]}  #37 (line in Coconut source)
@@ -534,7 +545,9 @@ else:  #94 (line in Coconut source)
 
 
 def _new_group() -> T.Dict[str, T.Any]:  #100 (line in Coconut source)
-    return ({"creationflags": getattr(_subprocess, "CREATE_NEW_PROCESS_GROUP")} if _os.name == "nt" else {"process_group": 0} if _sys.version_info >= (3, 11) else {"preexec_fn": _os.setpgrp})  #100 (line in Coconut source)
+    return ({"creationflags": getattr(_subprocess, "CREATE_NEW_PROCESS_GROUP")} if _os.name == "nt"  #101 (line in Coconut source)
+        else {"process_group": 0} if _sys.version_info >= (3, 11)  #102 (line in Coconut source)
+        else {"preexec_fn": _os.setpgrp})  #103 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new_group)  #100 (line in Coconut source)
@@ -542,7 +555,18 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new_group)  #100 (line in Coco
 
 @_coconut_tco  #107 (line in Coconut source)
 def _popen(cp: CreateProcess, **kwargs: T.Any) -> _subprocess.Popen:  #107 (line in Coconut source)
-    return _coconut_tail_call_of(_subprocess.Popen)(_command(cp.cmdspec), shell=(isinstance)(cp.cmdspec, ShellCommand), cwd=_from_maybe(cp.cwd), env=((lambda e: None if e is None else dict(e)))(_from_maybe(cp.env)), text=True, close_fds=cp.close_fds, start_new_session=cp.new_session, **(_new_group() if cp.create_group else {}), **({"group": cp.child_group.x} if (isinstance)(cp.child_group, Just) else {}), **({"user": cp.child_user.x} if (isinstance)(cp.child_user, Just) else {}), **({"stdin": _stream(cp.std_in), "stdout": _stream(cp.std_out), "stderr": _stream(cp.std_err)} | kwargs))  #108 (line in Coconut source)
+    return _coconut_tail_call_of(_subprocess.Popen)(  #108 (line in Coconut source)
+        _command(cp.cmdspec),  #109 (line in Coconut source)
+        shell=(isinstance)(cp.cmdspec, ShellCommand),  #110 (line in Coconut source)
+        cwd=_from_maybe(cp.cwd),  #111 (line in Coconut source)
+        env=((lambda e: None if e is None else dict(e)))(_from_maybe(cp.env)),  #112 (line in Coconut source)
+        text=True,  #113 (line in Coconut source)
+        close_fds=cp.close_fds,  #114 (line in Coconut source)
+        start_new_session=cp.new_session,  #115 (line in Coconut source)
+        **(_new_group() if cp.create_group else {}),  #116 (line in Coconut source)
+        **({"group": cp.child_group.x} if (isinstance)(cp.child_group, Just) else {}),  #117 (line in Coconut source)
+        **({"user": cp.child_user.x} if (isinstance)(cp.child_user, Just) else {}),  #118 (line in Coconut source)
+        **({"stdin": _stream(cp.std_in), "stdout": _stream(cp.std_out), "stderr": _stream(cp.std_err)} | kwargs))  #119 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_popen)  #107 (line in Coconut source)
@@ -606,7 +630,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(cleanupProcess)  #149 (line in 
 _coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #157 (line in Coconut source)
 
 @_coconut_tco  #157 (line in Coconut source)
-def withCreateProcess(cp: CreateProcess, action: _coconut.typing.Callable[[Maybe[T.Any], Maybe[T.Any], Maybe[T.Any], ProcessHandle], IO[_coconut_typevar_R_0]]) -> IO[_coconut_typevar_R_0]:  #157 (line in Coconut source)
+def withCreateProcess(  #157 (line in Coconut source)
+    cp: CreateProcess, action: _coconut.typing.Callable[[Maybe[T.Any], Maybe[T.Any], Maybe[T.Any], ProcessHandle], IO[_coconut_typevar_R_0]]  #158 (line in Coconut source)
+    ) -> IO[_coconut_typevar_R_0]:  #159 (line in Coconut source)
     """
     withCreateProcess :: CreateProcess -> (Maybe Handle -> Maybe Handle -> Maybe Handle -> ProcessHandle -> IO a) -> IO a
     -- runs action on a new process, cleaning it up afterwards (even if
@@ -619,7 +645,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withCreateProcess)  #157 (line 
 
 
 @_coconut_tco  #168 (line in Coconut source)
-def createProcess_(name: str, cp: CreateProcess) -> IO[(_coconut.typing.Tuple[Maybe[T.Any], Maybe[T.Any], Maybe[T.Any], ProcessHandle])]:  #168 (line in Coconut source)
+def createProcess_(  #168 (line in Coconut source)
+    name: str, cp: CreateProcess  #169 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[Maybe[T.Any], Maybe[T.Any], Maybe[T.Any], ProcessHandle])]:  #170 (line in Coconut source)
     """
     createProcess_ :: String -> CreateProcess -> IO (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle)
     -- createProcess, with the name of the function that's calling it
@@ -631,11 +659,21 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(createProcess_)  #168 (line in 
 
 
 @_coconut_tco  #178 (line in Coconut source)
-def runProcess(executable: str, args: _coconut.typing.Iterable[str], cwd: Maybe[str], env: Maybe[T.Any], std_in: Maybe[T.Any], std_out: Maybe[T.Any], std_err: Maybe[T.Any],) -> IO[ProcessHandle]:  #178 (line in Coconut source)
+def runProcess(  #178 (line in Coconut source)
+    executable: str,  #179 (line in Coconut source)
+    args: _coconut.typing.Iterable[str],  #180 (line in Coconut source)
+    cwd: Maybe[str],  #181 (line in Coconut source)
+    env: Maybe[T.Any],  #182 (line in Coconut source)
+    std_in: Maybe[T.Any],  #183 (line in Coconut source)
+    std_out: Maybe[T.Any],  #184 (line in Coconut source)
+    std_err: Maybe[T.Any],  #185 (line in Coconut source)
+    ) -> IO[ProcessHandle]:  #186 (line in Coconut source)
     """
     runProcess :: FilePath -> [String] -> Maybe FilePath -> Maybe [(String, String)] -> Maybe Handle -> Maybe Handle -> Maybe Handle -> IO ProcessHandle
     """  #189 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: ProcessHandle(_popen(proc(executable, args)._replace(cwd=cwd, env=env, std_in=_given(std_in), std_out=_given(std_out), std_err=_given(std_err)))))  #190 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: ProcessHandle(_popen(  #190 (line in Coconut source)
+        proc(executable, args)._replace(  #191 (line in Coconut source)
+            cwd=cwd, env=env, std_in=_given(std_in), std_out=_given(std_out), std_err=_given(std_err)))))  #192 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runProcess)  #178 (line in Coconut source)
@@ -658,7 +696,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_interactive)  #201 (line in Co
 
 
 @_coconut_tco  #206 (line in Coconut source)
-def runInteractiveProcess(executable: str, args: _coconut.typing.Iterable[str], cwd: Maybe[str], env: Maybe[T.Any]) -> IO[(_coconut.typing.Tuple[T.Any, T.Any, T.Any, ProcessHandle])]:  #206 (line in Coconut source)
+def runInteractiveProcess(  #206 (line in Coconut source)
+    executable: str, args: _coconut.typing.Iterable[str], cwd: Maybe[str], env: Maybe[T.Any]  #207 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[T.Any, T.Any, T.Any, ProcessHandle])]:  #208 (line in Coconut source)
     """
     runInteractiveProcess :: FilePath -> [String] -> Maybe FilePath -> Maybe [(String, String)] -> IO (Handle, Handle, Handle, ProcessHandle)
     -- starts a process with pipes to its input, output, and error output
@@ -807,7 +847,8 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #280 (
 def _interrupt_group(popen: _subprocess.Popen) -> None:  #283 (line in Coconut source)
     if _os.name == "nt":  #284 (line in Coconut source)
         return _coconut_tail_call_of(popen.send_signal)(getattr(_signal, "CTRL_BREAK_EVENT"))  #284 (line in Coconut source)
-    return _coconut_tail_call_of(_os.killpg)(_os.getpgid(popen.pid), _signal.SIGINT)  #284 (line in Coconut source)
+    return _coconut_tail_call_of(_os.killpg)(  #284 (line in Coconut source)
+        _os.getpgid(popen.pid), _signal.SIGINT)  #285 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_interrupt_group)  #283 (line in Coconut source)
@@ -1037,4 +1078,51 @@ std_out = ((lambda _coconut_obj: _coconut_obj.std_out) if TYPE_CHECKING else _co
 std_err = ((lambda _coconut_obj: _coconut_obj.std_err) if TYPE_CHECKING else _coconut.operator.attrgetter("std_err"))  #418 (line in Coconut source)
 
 
-__all__ = ["CmdSpec", "ShellCommand", "RawCommand", "StdStream", "Inherit", "UseHandle", "CreatePipe", "NoStream", "CreateProcess", "proc", "shell", "ProcessHandle", "createProcess", "cleanupProcess", "withCreateProcess", "spawnProcess", "spawnCommand", "waitForProcess", "getProcessExitCode", "terminateProcess", "getPid", "readCreateProcessWithExitCode", "readProcessWithExitCode", "readCreateProcess", "readProcess", "callProcess", "callCommand", "system", "rawSystem", "cmdspec", "cwd", "env", "std_in", "std_out", "std_err", "createProcess_", "callCreateProcess", "showCommandForUser", "Pid", "getCurrentPid", "interruptProcessGroupOf", "createPipe", "createPipeFd", "runProcess", "runCommand", "runInteractiveProcess", "runInteractiveCommand"]  #421 (line in Coconut source)
+__all__ = [  #421 (line in Coconut source)
+    "CmdSpec",  #422 (line in Coconut source)
+    "ShellCommand",  #423 (line in Coconut source)
+    "RawCommand",  #424 (line in Coconut source)
+    "StdStream",  #425 (line in Coconut source)
+    "Inherit",  #426 (line in Coconut source)
+    "UseHandle",  #427 (line in Coconut source)
+    "CreatePipe",  #428 (line in Coconut source)
+    "NoStream",  #429 (line in Coconut source)
+    "CreateProcess",  #430 (line in Coconut source)
+    "proc",  #431 (line in Coconut source)
+    "shell",  #432 (line in Coconut source)
+    "ProcessHandle",  #433 (line in Coconut source)
+    "createProcess",  #434 (line in Coconut source)
+    "cleanupProcess",  #435 (line in Coconut source)
+    "withCreateProcess",  #436 (line in Coconut source)
+    "spawnProcess",  #437 (line in Coconut source)
+    "spawnCommand",  #438 (line in Coconut source)
+    "waitForProcess",  #439 (line in Coconut source)
+    "getProcessExitCode",  #440 (line in Coconut source)
+    "terminateProcess",  #441 (line in Coconut source)
+    "getPid",  #442 (line in Coconut source)
+    "readCreateProcessWithExitCode",  #443 (line in Coconut source)
+    "readProcessWithExitCode",  #444 (line in Coconut source)
+    "readCreateProcess",  #445 (line in Coconut source)
+    "readProcess",  #446 (line in Coconut source)
+    "callProcess",  #447 (line in Coconut source)
+    "callCommand",  #448 (line in Coconut source)
+    "system",  #449 (line in Coconut source)
+    "rawSystem",  #450 (line in Coconut source)
+    "cmdspec",  #451 (line in Coconut source)
+    "cwd",  #452 (line in Coconut source)
+    "env",  #453 (line in Coconut source)
+    "std_in",  #454 (line in Coconut source)
+    "std_out",  #455 (line in Coconut source)
+    "std_err",  #456 (line in Coconut source)
+    "createProcess_",  #457 (line in Coconut source)
+    "callCreateProcess",  #458 (line in Coconut source)
+    "showCommandForUser",  #459 (line in Coconut source)
+    "Pid",  #460 (line in Coconut source)
+    "getCurrentPid",  #461 (line in Coconut source)
+    "interruptProcessGroupOf",  #462 (line in Coconut source)
+    "createPipe",  #463 (line in Coconut source)
+    "createPipeFd",  #464 (line in Coconut source)
+    "runProcess",  #465 (line in Coconut source)
+    "runCommand",  #466 (line in Coconut source)
+    "runInteractiveProcess",  #467 (line in Coconut source)
+    "runInteractiveCommand"]  #468 (line in Coconut source)

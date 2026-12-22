@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x51c5a653
+# __coconut_hash__ = 0xfa08fe0a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -40,7 +40,7 @@ part of the query.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -199,7 +199,8 @@ def open(path: str) -> IO[Connection]:  #83 (line in Coconut source)
     -- ":memory:" is a new database that's only in memory; every statement is
     --  committed at once, unless it's in one of the transactions below
     """  #88 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(newIORef(0), (lambda counter: (bind)(newIORef(frozendict()), (lambda functions: IO(lambda: Connection(_sqlite3.connect(path, isolation_level=None, check_same_thread=False), counter, functions))))))  #89 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(newIORef(0), (lambda counter: (bind)(newIORef(frozendict()), (lambda functions: IO(lambda: Connection(  #89 (line in Coconut source)
+        _sqlite3.connect(path, isolation_level=None, check_same_thread=False), counter, functions))))))  #90 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(open)  #83 (line in Coconut source)
@@ -235,7 +236,9 @@ def setTrace(conn: Connection, logger: Maybe[_coconut.typing.Callable[[str], IO[
     setTrace :: Connection -> Maybe (Text -> IO ()) -> IO ()
     -- runs logger on each statement as it's run
     """  #112 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(const(()), IO(lambda: conn.connectionHandle.set_trace_callback(maybe(None, lambda func: (lambda sql: unIO(func(sql))), logger))))  #113 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #113 (line in Coconut source)
+        const(()),  #114 (line in Coconut source)
+        IO(lambda: conn.connectionHandle.set_trace_callback(maybe(None, lambda func: (lambda sql: unIO(func(sql))), logger))))  #113 (line in Coconut source)
 
 
 # Statements:
@@ -286,7 +289,10 @@ else:  #131 (line in Coconut source)
 
 
 # (strings, quoted names, comments, and names, none of which have parameters in them, and then parameters)
-_PARAMS = _re.compile(r"""'(?:[^']|'')*'|"(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]|--[^\n]*|/\*.*?(?:\*/|\Z)|[^\W\d][\w$]*""" + r"|(\?\d*|[:@$]\w+)", _re.DOTALL)  #134 (line in Coconut source)
+_PARAMS = _re.compile(  #134 (line in Coconut source)
+    r"""'(?:[^']|'')*'|"(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]|--[^\n]*|/\*.*?(?:\*/|\Z)|[^\W\d][\w$]*"""  #135 (line in Coconut source)
+    + r"|(\?\d*|[:@$]\w+)",  #136 (line in Coconut source)
+    _re.DOTALL)  #137 (line in Coconut source)
 
 
 def _params_of(sql: str) -> T.List[str]:  #141 (line in Coconut source)
@@ -314,7 +320,8 @@ def _positional(sql: str, params: T.Any) -> T.List[T.Any]:  #151 (line in Coconu
         raise _wrong_number(sql, wanted, list(map(repr, row)))  #156 (line in Coconut source)
     named = [name for name in wanted if name != "?"]  #157 (line in Coconut source)
     if named:  #158 (line in Coconut source)
-        raise FormatError("Only unnamed '?' query parameters are accepted, {_coconut_format_0!r} given".format(_coconut_format_0=(named[0])), sql, list(map(repr, row)))  #159 (line in Coconut source)
+        raise FormatError(  #159 (line in Coconut source)
+            "Only unnamed '?' query parameters are accepted, {_coconut_format_0!r} given".format(_coconut_format_0=(named[0])), sql, list(map(repr, row)))  #160 (line in Coconut source)
     return [fromSQLData(x) for x in row]  #162 (line in Coconut source)
 
 
@@ -322,7 +329,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_positional)  #151 (line in Coc
 
 
 def _named(sql: str, params: T.Any) -> T.Dict[str, T.Any]:  #165 (line in Coconut source)
-    pairs = [(name, toField(x)) for name, x in (params.items() if (isinstance)(params, _abc.Mapping) else params)]  #166 (line in Coconut source)
+    pairs = [  #166 (line in Coconut source)
+        (name, toField(x)) for name, x in (params.items() if (isinstance)(params, _abc.Mapping) else params)]  #167 (line in Coconut source)
     shown = ["({_coconut_format_0!r},{_coconut_format_1!r})".format(_coconut_format_0=(name), _coconut_format_1=(x)) for name, x in pairs]  #169 (line in Coconut source)
     wanted = _params_of(sql)  #170 (line in Coconut source)
     if len(pairs) != len(wanted):  #171 (line in Coconut source)
@@ -398,7 +406,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(bindNamed)  #210 (line in Cocon
 
 @_coconut_tco  #217 (line in Coconut source)
 def _bound(stmt: Statement, params_for: _coconut.typing.Callable[[str], T.Any]) -> IO[Unit]:  #217 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(IO(lambda: params_for(stmt.statementQuery)), (lambda params: (seqM)(reset(stmt), writeIORef(stmt.statementParams, params))))  #218 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(IO(lambda: params_for(stmt.statementQuery)),  #218 (line in Coconut source)
+        (lambda params: (seqM)(reset(stmt), writeIORef(stmt.statementParams, params))))  #219 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bound)  #217 (line in Coconut source)
@@ -411,7 +420,9 @@ def reset(stmt: Statement) -> IO[Unit]:  #223 (line in Coconut source)
     -- to run it again from the start, with the same parameters unless others
     --  are given
     """  #228 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readIORef(stmt.statementCursor), (lambda cursor: IO.__pure__(()) if cursor is None else (seqM)(IO(lambda: cursor.close()), writeIORef(stmt.statementCursor, None))))  #229 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readIORef(stmt.statementCursor),  #229 (line in Coconut source)
+        (lambda cursor: IO.__pure__(()) if cursor is None else (seqM)(IO(lambda: cursor.close()), writeIORef(  #230 (line in Coconut source)
+            stmt.statementCursor, None))))  #231 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(reset)  #223 (line in Coconut source)
@@ -434,7 +445,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withBind)  #236 (line in Coconu
 @_coconut_tco  #244 (line in Coconut source)
 def _started(stmt: Statement) -> IO[_sqlite3.Cursor]:  #244 (line in Coconut source)
     """The cursor of a statement, which runs it if it hasn't been."""  #245 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readIORef(stmt.statementCursor), (lambda cursor: (IO.__pure__(cursor) if cursor is not None else (bind)((bind)(readIORef(stmt.statementParams), (lambda params: _run(stmt, params))), (lambda new: (seqM)(writeIORef(stmt.statementCursor, new), IO.__pure__(new)))))))  #246 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readIORef(stmt.statementCursor), (lambda cursor: (  #246 (line in Coconut source)
+        IO.__pure__(cursor) if cursor is not None  #247 (line in Coconut source)
+        else (bind)((bind)(readIORef(stmt.statementParams), (lambda params: _run(stmt, params)))  #248 (line in Coconut source)
+            , (lambda new: (seqM)(writeIORef(stmt.statementCursor, new), IO.__pure__(new)))))))  #249 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_started)  #244 (line in Coconut source)
@@ -442,7 +456,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_started)  #244 (line in Coconu
 
 @_coconut_tco  #254 (line in Coconut source)
 def _run(stmt: Statement, params: T.Any) -> IO[_sqlite3.Cursor]:  #254 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: stmt.statementConnection.connectionHandle.execute(stmt.statementQuery, _positional(stmt.statementQuery, ()) if params is None else params))  #255 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: stmt.statementConnection.connectionHandle.execute(  #255 (line in Coconut source)
+        stmt.statementQuery, _positional(stmt.statementQuery, ()) if params is None else params))  #256 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #254 (line in Coconut source)
@@ -579,7 +594,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_from)  #298 (line in Coco
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #306 (line in Coconut source)
 
 @_coconut_tco  #306 (line in Coconut source)
-def _with_params(conn: Connection, sql: str, set_params: _coconut.typing.Callable[[Statement], IO[Unit]], action: _coconut.typing.Callable[[Statement], IO[_coconut_typevar_A_5]]) -> IO[_coconut_typevar_A_5]:  #306 (line in Coconut source)
+def _with_params(  #306 (line in Coconut source)
+    conn: Connection, sql: str, set_params: _coconut.typing.Callable[[Statement], IO[Unit]], action: _coconut.typing.Callable[[Statement], IO[_coconut_typevar_A_5]]  #307 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_5]:  #308 (line in Coconut source)
     return _coconut_tail_call_of(withStatement)(conn, sql, lambda stmt: (seqM)(set_params(stmt), action(stmt)))  #309 (line in Coconut source)
 
 
@@ -850,7 +867,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(queryWith_)  #352 (line in Coco
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #359 (line in Coconut source)
 
 @_coconut_tco  #359 (line in Coconut source)
-def fold(tp: T.Any, conn: Connection, sql: Query, params: T.Any, initial: _coconut_typevar_B_0, func: _coconut.typing.Callable[[_coconut_typevar_B_0, T.Any], IO[_coconut_typevar_B_0]],) -> IO[_coconut_typevar_B_0]:  #359 (line in Coconut source)
+def fold(  #359 (line in Coconut source)
+    tp: T.Any, conn: Connection, sql: Query, params: T.Any, initial: _coconut_typevar_B_0, func: _coconut.typing.Callable[[_coconut_typevar_B_0, T.Any], IO[_coconut_typevar_B_0]],  #360 (line in Coconut source)
+    ) -> IO[_coconut_typevar_B_0]:  #361 (line in Coconut source)
     """
     fold :: (FromRow row, ToRow params) => Connection -> Query -> params -> a -> (a -> row -> IO a) -> IO a
     -- one row at a time, for when there are too many to have at once
@@ -877,7 +896,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold_)  #369 (line in Coconut s
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #376 (line in Coconut source)
 
 @_coconut_tco  #376 (line in Coconut source)
-def foldNamed(tp: T.Any, conn: Connection, sql: Query, params: NamedParams, initial: _coconut_typevar_B_2, func: _coconut.typing.Callable[[_coconut_typevar_B_2, T.Any], IO[_coconut_typevar_B_2]],) -> IO[_coconut_typevar_B_2]:  #376 (line in Coconut source)
+def foldNamed(  #376 (line in Coconut source)
+    tp: T.Any, conn: Connection, sql: Query, params: NamedParams, initial: _coconut_typevar_B_2, func: _coconut.typing.Callable[[_coconut_typevar_B_2, T.Any], IO[_coconut_typevar_B_2]],  #377 (line in Coconut source)
+    ) -> IO[_coconut_typevar_B_2]:  #378 (line in Coconut source)
     """
     foldNamed :: FromRow row => Connection -> Query -> [NamedParam] -> a -> (a -> row -> IO a) -> IO a
     """  #381 (line in Coconut source)
@@ -889,7 +910,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldNamed)  #376 (line in Cocon
 
 @_coconut_tco  #385 (line in Coconut source)
 def _folded(parser: RowParser[T.Any], func: _coconut.typing.Callable[[T.Any, T.Any], IO[T.Any]], acc: T.Any, stmt: Statement) -> IO[T.Any]:  #385 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(nextRowWith(parser, stmt), _coconut_lambda_partial(maybe, IO.__pure__(acc), lambda row: (bind)(func(acc, row), (lambda new: _folded(parser, func, new, stmt)))))  #386 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(nextRowWith(parser, stmt), _coconut_lambda_partial(maybe,  #386 (line in Coconut source)
+        IO.__pure__(acc), lambda row: (bind)(func(acc, row), (lambda new: _folded(parser, func, new, stmt)))))  #387 (line in Coconut source)
 
 
 # Statements that don't return results:
@@ -994,10 +1016,12 @@ _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_v
 
 @_coconut_tco  #453 (line in Coconut source)
 def _transaction(conn: Connection, begin: str, commit: str, rollback: _coconut.typing.Sequence[str], action: IO[_coconut_typevar_A_12]) -> IO[_coconut_typevar_A_12]:  #453 (line in Coconut source)
-    _coconut_where_undo_0 = (bind)(IO(lambda: conn.connectionHandle.in_transaction), (lambda still_open: mapM_(_coconut_partial(execute_, conn), rollback if still_open else [])))  #458 (line in Coconut source)
+    _coconut_where_undo_0 = (bind)(IO(lambda: conn.connectionHandle.in_transaction),  #458 (line in Coconut source)
+        (lambda still_open: mapM_(_coconut_partial(execute_, conn), rollback if still_open else [])))  #459 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(mask)(lambda restore: (seqM)(execute_(conn, begin), ((onException)(((bind)(restore(action), (lambda x: (fmap)(const(x), execute_(conn, commit))))), _coconut_where_undo_0))))  #454 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(lambda restore: (seqM)(execute_(conn, begin),  #454 (line in Coconut source)
+        ((onException)(((bind)(restore(action), (lambda x: (fmap)(const(x), execute_(conn, commit))))), _coconut_where_undo_0))))  #455 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_transaction)  #453 (line in Coconut source)
 
@@ -1071,4 +1095,62 @@ def _savepoint(conn: Connection, action: IO[_coconut_typevar_A_17], n: int) -> I
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_savepoint)  #496 (line in Coconut source)
 
 
-__all__ = ["Connection", "NamedParam", "Only", "fromOnly", "Query", "SQLData", "SQLInteger", "SQLFloat", "SQLText", "SQLBlob", "SQLNull", "ResultError", "Incompatible", "UnexpectedNull", "ConversionFailed", "RowParser", "field", "fromRow", "toRow", "SQLError", "ColumnIndex", "NamedParams", "FormatError", "open", "close", "withConnection", "setTrace", "Statement", "openStatement", "closeStatement", "withStatement", "bindParams", "bindNamed", "reset", "withBind", "columnCount", "columnName", "nextRow", "nextRowWith", "query", "query_", "queryNamed", "queryWith", "queryWith_", "fold", "fold_", "foldNamed", "execute", "execute_", "executeMany", "executeNamed", "lastInsertRowId", "changes", "totalChanges", "withTransaction", "withImmediateTransaction", "withExclusiveTransaction", "withSavepoint"]  #501 (line in Coconut source)
+__all__ = [  #501 (line in Coconut source)
+    "Connection",  #502 (line in Coconut source)
+    "NamedParam",  #503 (line in Coconut source)
+    "Only",  #504 (line in Coconut source)
+    "fromOnly",  #505 (line in Coconut source)
+    "Query",  #506 (line in Coconut source)
+    "SQLData",  #507 (line in Coconut source)
+    "SQLInteger",  #508 (line in Coconut source)
+    "SQLFloat",  #509 (line in Coconut source)
+    "SQLText",  #510 (line in Coconut source)
+    "SQLBlob",  #511 (line in Coconut source)
+    "SQLNull",  #512 (line in Coconut source)
+    "ResultError",  #513 (line in Coconut source)
+    "Incompatible",  #514 (line in Coconut source)
+    "UnexpectedNull",  #515 (line in Coconut source)
+    "ConversionFailed",  #516 (line in Coconut source)
+    "RowParser",  #517 (line in Coconut source)
+    "field",  #518 (line in Coconut source)
+    "fromRow",  #519 (line in Coconut source)
+    "toRow",  #520 (line in Coconut source)
+    "SQLError",  #521 (line in Coconut source)
+    "ColumnIndex",  #522 (line in Coconut source)
+    "NamedParams",  #523 (line in Coconut source)
+    "FormatError",  #524 (line in Coconut source)
+    "open",  #525 (line in Coconut source)
+    "close",  #526 (line in Coconut source)
+    "withConnection",  #527 (line in Coconut source)
+    "setTrace",  #528 (line in Coconut source)
+    "Statement",  #529 (line in Coconut source)
+    "openStatement",  #530 (line in Coconut source)
+    "closeStatement",  #531 (line in Coconut source)
+    "withStatement",  #532 (line in Coconut source)
+    "bindParams",  #533 (line in Coconut source)
+    "bindNamed",  #534 (line in Coconut source)
+    "reset",  #535 (line in Coconut source)
+    "withBind",  #536 (line in Coconut source)
+    "columnCount",  #537 (line in Coconut source)
+    "columnName",  #538 (line in Coconut source)
+    "nextRow",  #539 (line in Coconut source)
+    "nextRowWith",  #540 (line in Coconut source)
+    "query",  #541 (line in Coconut source)
+    "query_",  #542 (line in Coconut source)
+    "queryNamed",  #543 (line in Coconut source)
+    "queryWith",  #544 (line in Coconut source)
+    "queryWith_",  #545 (line in Coconut source)
+    "fold",  #546 (line in Coconut source)
+    "fold_",  #547 (line in Coconut source)
+    "foldNamed",  #548 (line in Coconut source)
+    "execute",  #549 (line in Coconut source)
+    "execute_",  #550 (line in Coconut source)
+    "executeMany",  #551 (line in Coconut source)
+    "executeNamed",  #552 (line in Coconut source)
+    "lastInsertRowId",  #553 (line in Coconut source)
+    "changes",  #554 (line in Coconut source)
+    "totalChanges",  #555 (line in Coconut source)
+    "withTransaction",  #556 (line in Coconut source)
+    "withImmediateTransaction",  #557 (line in Coconut source)
+    "withExclusiveTransaction",  #558 (line in Coconut source)
+    "withSavepoint"]  #559 (line in Coconut source)

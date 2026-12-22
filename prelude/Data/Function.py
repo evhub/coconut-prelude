@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9f066494
+# __coconut_hash__ = 0x44cc621f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Function.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Function: simple combinators on functions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -146,4 +146,13 @@ def amp(x: _coconut_typevar_A_3, func: _coconut.typing.Callable[[_coconut_typeva
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(amp)  #37 (line in Coconut source)
 
 
-__all__ = ["id", "const", "dot", "flip", "apply", "on", "fix", "applyWhen", "amp"]  #45 (line in Coconut source)
+__all__ = [  #45 (line in Coconut source)
+    "id",  #46 (line in Coconut source)
+    "const",  #47 (line in Coconut source)
+    "dot",  #48 (line in Coconut source)
+    "flip",  #49 (line in Coconut source)
+    "apply",  #50 (line in Coconut source)
+    "on",  #51 (line in Coconut source)
+    "fix",  #52 (line in Coconut source)
+    "applyWhen",  #53 (line in Coconut source)
+    "amp"]  #54 (line in Coconut source)

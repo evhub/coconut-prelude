@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9b57a439
+# __coconut_hash__ = 0xa454a27f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Network/URI/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ and take the escapes out only once it's in pieces, with unEscapeString.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -174,7 +174,12 @@ class URI(_coconut.typing.NamedTuple("URI", [("uriScheme", 'str'), ("uriAuthorit
         __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (uriScheme, uriAuthority, uriPath, uriQuery, uriFragment,) = _coconut.data_field_getters(5)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
-    def __new__(cls, uriScheme: str="", uriAuthority: Maybe[URIAuth]=nothing, uriPath: str="", uriQuery: str="", uriFragment: str=""):  #30 (line in Coconut source)
+    def __new__(cls,  #30 (line in Coconut source)
+        uriScheme: str="",  #31 (line in Coconut source)
+        uriAuthority: Maybe[URIAuth]=nothing,  #32 (line in Coconut source)
+        uriPath: str="",  #33 (line in Coconut source)
+        uriQuery: str="",  #34 (line in Coconut source)
+        uriFragment: str=""):  #35 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (uriScheme, uriAuthority, uriPath, uriQuery, uriFragment))  #30 (line in Coconut source)
     if not TYPE_CHECKING:  #30 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4]}  #30 (line in Coconut source)
@@ -414,7 +419,9 @@ def isIPv6address(s: str) -> bool:  #180 (line in Coconut source)
     has_ipv4 = bool(pieces[-1]) and isIPv4address(pieces[-1][-1])  #188 (line in Coconut source)
     hex_pieces = [*flatten(pieces),][:-1 if has_ipv4 else None]  #189 (line in Coconut source)
     size = len(hex_pieces) + (2 if has_ipv4 else 0)  #190 (line in Coconut source)
-    return (all((_ipv6_piece.fullmatch(piece) for piece in hex_pieces)) and (len(halves) == 1 and size == 8 or len(halves) == 2 and size < 8))  #191 (line in Coconut source)
+    return (  #191 (line in Coconut source)
+        all((_ipv6_piece.fullmatch(piece) for piece in hex_pieces))  #192 (line in Coconut source)
+        and (len(halves) == 1 and size == 8 or len(halves) == 2 and size < 8))  #193 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isIPv6address)  #180 (line in Coconut source)
@@ -449,7 +456,9 @@ def uriToString(show_info: _coconut.typing.Callable[[str], str], uri: URI) -> _c
     -- given what to do with the user name and password: show leaves the
     --  password out, and uriToString(ident, uri)("") doesn't
     """  #219 (line in Coconut source)
-    return lambda rest: (uri.uriScheme + uriAuthToString(show_info, uri.uriAuthority)(uri.uriPath + uri.uriQuery + uri.uriFragment + rest))  #220 (line in Coconut source)
+    return lambda rest: (  #220 (line in Coconut source)
+        uri.uriScheme  #221 (line in Coconut source)
+        + uriAuthToString(show_info, uri.uriAuthority)(uri.uriPath + uri.uriQuery + uri.uriFragment + rest))  #222 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(uriToString)  #214 (line in Coconut source)
@@ -559,7 +568,12 @@ def rectify(uri: URI) -> URI:  #244 (line in Coconut source)
     -- adds any missing characters from between the parts:
     --  show(rectify(URI("https", nothing, "a", "b"))) == "https:a?b"
     """  #249 (line in Coconut source)
-    return URI(uri.uriScheme if uri.uriScheme.endswith(":") else uri.uriScheme + ":", fmap(rectifyAuth, uri.uriAuthority), uri.uriPath, _with_start("?", uri.uriQuery), _with_start("#", uri.uriFragment))  #250 (line in Coconut source)
+    return URI(  #250 (line in Coconut source)
+        uri.uriScheme if uri.uriScheme.endswith(":") else uri.uriScheme + ":",  #251 (line in Coconut source)
+        fmap(rectifyAuth, uri.uriAuthority),  #252 (line in Coconut source)
+        uri.uriPath,  #253 (line in Coconut source)
+        _with_start("?", uri.uriQuery),  #254 (line in Coconut source)
+        _with_start("#", uri.uriFragment))  #255 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(rectify)  #244 (line in Coconut source)
@@ -1171,4 +1185,48 @@ def fragment(uri: URI) -> str:  #504 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fragment)  #504 (line in Coconut source)
 
 
-__all__ = ["authority", "URIAuth", "URI", "nullURI", "nullURIAuth", "parseURIReference", "parseURI", "parseRelativeReference", "parseAbsoluteURI", "isURI", "isURIReference", "isRelativeReference", "isAbsoluteURI", "isIPv4address", "isIPv6address", "uriIsAbsolute", "uriIsRelative", "uriToString", "uriAuthToString", "rectifyAuth", "rectify", "isReserved", "isUnreserved", "isAllowedInURI", "isUnescapedInURI", "isUnescapedInURIComponent", "escapeURIChar", "escapeURIString", "unEscapeString", "relativeTo", "nonStrictRelativeTo", "relativeFrom", "pathSegments", "normalizeCase", "normalizeEscape", "normalizePathSegments", "parseabsoluteURI", "reserved", "unreserved", "escapeString", "scheme", "path", "query", "fragment"]  #512 (line in Coconut source)
+__all__ = [  #512 (line in Coconut source)
+    "authority",  #513 (line in Coconut source)
+    "URIAuth",  #514 (line in Coconut source)
+    "URI",  #515 (line in Coconut source)
+    "nullURI",  #516 (line in Coconut source)
+    "nullURIAuth",  #517 (line in Coconut source)
+    "parseURIReference",  #518 (line in Coconut source)
+    "parseURI",  #519 (line in Coconut source)
+    "parseRelativeReference",  #520 (line in Coconut source)
+    "parseAbsoluteURI",  #521 (line in Coconut source)
+    "isURI",  #522 (line in Coconut source)
+    "isURIReference",  #523 (line in Coconut source)
+    "isRelativeReference",  #524 (line in Coconut source)
+    "isAbsoluteURI",  #525 (line in Coconut source)
+    "isIPv4address",  #526 (line in Coconut source)
+    "isIPv6address",  #527 (line in Coconut source)
+    "uriIsAbsolute",  #528 (line in Coconut source)
+    "uriIsRelative",  #529 (line in Coconut source)
+    "uriToString",  #530 (line in Coconut source)
+    "uriAuthToString",  #531 (line in Coconut source)
+    "rectifyAuth",  #532 (line in Coconut source)
+    "rectify",  #533 (line in Coconut source)
+    "isReserved",  #534 (line in Coconut source)
+    "isUnreserved",  #535 (line in Coconut source)
+    "isAllowedInURI",  #536 (line in Coconut source)
+    "isUnescapedInURI",  #537 (line in Coconut source)
+    "isUnescapedInURIComponent",  #538 (line in Coconut source)
+    "escapeURIChar",  #539 (line in Coconut source)
+    "escapeURIString",  #540 (line in Coconut source)
+    "unEscapeString",  #541 (line in Coconut source)
+    "relativeTo",  #542 (line in Coconut source)
+    "nonStrictRelativeTo",  #543 (line in Coconut source)
+    "relativeFrom",  #544 (line in Coconut source)
+    "pathSegments",  #545 (line in Coconut source)
+    "normalizeCase",  #546 (line in Coconut source)
+    "normalizeEscape",  #547 (line in Coconut source)
+    "normalizePathSegments",  #548 (line in Coconut source)
+    "parseabsoluteURI",  #549 (line in Coconut source)
+    "reserved",  #550 (line in Coconut source)
+    "unreserved",  #551 (line in Coconut source)
+    "escapeString",  #552 (line in Coconut source)
+    "scheme",  #553 (line in Coconut source)
+    "path",  #554 (line in Coconut source)
+    "query",  #555 (line in Coconut source)
+    "fragment"]  #556 (line in Coconut source)

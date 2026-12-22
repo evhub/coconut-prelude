@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x67705113
+# __coconut_hash__ = 0xccc5008f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_tasty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -178,7 +178,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_short)  #54 (line in Coconut
 
 
 def test_output(capsys: T.Any) -> None:  #57 (line in Coconut source)
-    tree = Tasty.testGroup("All", [HU.testCase("adds", (_coconut_op_U40_U3f_U3d)(2 + 2, 4)), Tasty.testGroup("Inside", [HU.testCaseInfo("info", pure("more")), HU.testCase("raises", IO(lambda: int("x"))), HU.testCase("a message", HU.assertBool("no", False))]), QC.testProperty("reversing", reversing)])  #58 (line in Coconut source)
+    tree = Tasty.testGroup("All", [  #58 (line in Coconut source)
+        HU.testCase("adds", (_coconut_op_U40_U3f_U3d)(2 + 2, 4)),  #59 (line in Coconut source)
+        Tasty.testGroup("Inside", [  #60 (line in Coconut source)
+            HU.testCaseInfo("info", pure("more")),  #61 (line in Coconut source)
+            HU.testCase("raises", IO(lambda: int("x"))),  #62 (line in Coconut source)
+            HU.testCase("a message", HU.assertBool("no", False))]),  #63 (line in Coconut source)
+        QC.testProperty("reversing", reversing)])  #65 (line in Coconut source)
     code, out = run_main(capsys, tree)  #67 (line in Coconut source)
     assert code == 1, _coconut_assert_msg('code == 1', 'code', code)  #68 (line in Coconut source)
     assert re.sub(r"\S*test_tasty\.\w+:\d+", "HERE", out) == """All
@@ -198,8 +204,10 @@ def test_output(capsys: T.Any) -> None:  #57 (line in Coconut source)
 
 2 out of 5 tests failed
 """  #85 (line in Coconut source)
-    assert run_main(capsys, tree, "-p", "reversing", "--quickcheck-tests=3") == (0, "All\n  reversing: OK\n    +++ OK, passed 3 tests.\n\nAll 1 tests passed\n")  #86 (line in Coconut source)
-    assert run_main(capsys, tree, "-l") == (0, "".join((name + "\n" for name in ["All.adds", "All.Inside.info", "All.Inside.raises", "All.Inside.a message", "All.reversing"])))  #89 (line in Coconut source)
+    assert run_main(capsys, tree, "-p", "reversing", "--quickcheck-tests=3") == (  #86 (line in Coconut source)
+        0, "All\n  reversing: OK\n    +++ OK, passed 3 tests.\n\nAll 1 tests passed\n")  #87 (line in Coconut source)
+    assert run_main(capsys, tree, "-l") == (0, "".join((name + "\n" for name in [  #89 (line in Coconut source)
+        "All.adds", "All.Inside.info", "All.Inside.raises", "All.Inside.a message", "All.reversing"])))  #90 (line in Coconut source)
     assert run_main(capsys, tree, "--quiet") == (1, "")  #92 (line in Coconut source)
     status, failures = run_main(capsys, tree, "--hide-successes", "-p", "/raises/ || /reversing/")  #93 (line in Coconut source)
     assert (status, failures.splitlines()[:3]) == (1, ["All", "  Inside", "    raises:  FAIL"])  #94 (line in Coconut source)
@@ -243,7 +251,15 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_steps)  #107 (line in Coco
 
 def test_patterns() -> None:  #120 (line in Coconut source)
     path = ["Lists", "sort by", "x1"]  #121 (line in Coconut source)
-    cases = [("sort", True), ("Lists.sort by", True), ("rot", False), ("", True), ("/sort/", True), ("!/sort/", False), ("/sort/ && /x2/", False), ("/sort/ || /x2/", True), ("$1 == \"Lists\"", True), ("$2 == \"Lists\"", False), ("NF == 3", True), ("$NF == \"x1\"", True), ("$9 == \"\"", True), ("$1 ~ /ist/", True), ("$1 !~ /ist/", False), ("length($1) == 5", True), ("toupper($1) == \"LISTS\"", True), ("tolower($1) == \"lists\"", True), ("match($1, /st/) == 3", True), ("substr($1, 2) == \"ists\"", True), ("substr($1, 2, 2) == \"is\"", True), ("1 + 2 - 4 == -1", True), ("$1 $3 == \"Listsx1\"", True), ("NF > 3 ? /sort/ : /x1/", True), ("(1 < 2) + 1 == 2", True), ("$(1 + 1) == \"sort by\"", True), ("substr($3, 2) < 10", True), ("length() == 16", True)]  #122 (line in Coconut source)
+    cases = [  #122 (line in Coconut source)
+        ("sort", True), ("Lists.sort by", True), ("rot", False), ("", True),  #123 (line in Coconut source)
+        ("/sort/", True), ("!/sort/", False), ("/sort/ && /x2/", False), ("/sort/ || /x2/", True),  #124 (line in Coconut source)
+        ("$1 == \"Lists\"", True), ("$2 == \"Lists\"", False), ("NF == 3", True), ("$NF == \"x1\"", True),  #125 (line in Coconut source)
+        ("$9 == \"\"", True), ("$1 ~ /ist/", True), ("$1 !~ /ist/", False), ("length($1) == 5", True),  #126 (line in Coconut source)
+        ("toupper($1) == \"LISTS\"", True), ("tolower($1) == \"lists\"", True), ("match($1, /st/) == 3", True),  #127 (line in Coconut source)
+        ("substr($1, 2) == \"ists\"", True), ("substr($1, 2, 2) == \"is\"", True), ("1 + 2 - 4 == -1", True),  #128 (line in Coconut source)
+        ("$1 $3 == \"Listsx1\"", True), ("NF > 3 ? /sort/ : /x1/", True), ("(1 < 2) + 1 == 2", True),  #129 (line in Coconut source)
+        ("$(1 + 1) == \"sort by\"", True), ("substr($3, 2) < 10", True), ("length() == 16", True)]  #130 (line in Coconut source)
     parsed = [Patterns.parseExpr(text) for text, _ in cases]  #132 (line in Coconut source)
     assert [Patterns.exprMatches(e, path) for found in parsed for e in found] == [expected for _, expected in cases]  #133 (line in Coconut source)
 # what's printed reads back as the same thing
@@ -257,7 +273,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_patterns)  #120 (line in C
 
 
 def test_durations_and_options() -> None:  #141 (line in Coconut source)
-    assert [parseDuration(text) for text in ["1", "1.5s", "20ms", "2m", "1h", "x", "1 day"]] == [Just(10**6), Just(1500000), Just(20000), Just(120 * 10**6), Just(3600 * 10**6), nothing, nothing]  #142 (line in Coconut source)
+    assert [parseDuration(text) for text in ["1", "1.5s", "20ms", "2m", "1h", "x", "1 day"]] == [  #142 (line in Coconut source)
+        Just(10**6), Just(1500000), Just(20000), Just(120 * 10**6), Just(3600 * 10**6), nothing, nothing]  #143 (line in Coconut source)
     assert Tasty.mkTimeout(1500000) == TimeoutAfter(1500000, "1.5s")  #145 (line in Coconut source)
     assert lookupOption(QuickCheckTests, OptionSet()) == QuickCheckTests(100)  #146 (line in Coconut source)
     assert lookupOption(QuickCheckTests, singleOption(QuickCheckTests(3))) == QuickCheckTests(3)  #147 (line in Coconut source)
@@ -336,7 +353,11 @@ class NeedsRetries(_coconut.typing.NamedTuple("NeedsRetries", [("count", 'int')]
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('count',))  #166 (line in Coconut source)
 
 def test_new_kinds_of_tests_and_options(capsys: T.Any, monkeypatch: T.Any) -> None:  #169 (line in Coconut source)
-    tree = Tasty.testGroup("all", [P.singleTest("a", NeedsRetries(2)), Tasty.localOption(Retries(2), P.singleTest("b", NeedsRetries(2))), Tasty.adjustOption(Retries, lambda old: Retries(old.count + 4), P.singleTest("c", NeedsRetries(5))), Tasty.askOption(Retries, lambda r: HU.testCase("with {_coconut_format_0}".format(_coconut_format_0=(r.count)), pure(())))])  #170 (line in Coconut source)
+    tree = Tasty.testGroup("all", [  #170 (line in Coconut source)
+        P.singleTest("a", NeedsRetries(2)),  #171 (line in Coconut source)
+        Tasty.localOption(Retries(2), P.singleTest("b", NeedsRetries(2))),  #172 (line in Coconut source)
+        Tasty.adjustOption(Retries, lambda old: Retries(old.count + 4), P.singleTest("c", NeedsRetries(5))),  #173 (line in Coconut source)
+        Tasty.askOption(Retries, lambda r: HU.testCase("with {_coconut_format_0}".format(_coconut_format_0=(r.count)), pure(())))])  #174 (line in Coconut source)
     assert outcomes(tree) == ["FAIL", "OK", "OK", "OK"]  #176 (line in Coconut source)
     assert Basic.testsNames(OptionSet(), tree) == ["all.a", "all.b", "all.c", "all.with 1"]  #177 (line in Coconut source)
     code, out = run_main(capsys, tree, "--retries", "3")  #178 (line in Coconut source)
@@ -358,12 +379,14 @@ def test_dependencies() -> None:  #187 (line in Coconut source)
     assert outcomes(Tasty.dependentTestGroup("g", Tasty.AllSucceed(), trees)) == ["OK", "FAIL", "SKIP", "SKIP"]  #191 (line in Coconut source)
     assert outcomes(Tasty.dependentTestGroup("g", Tasty.AllFinish(), trees)) == ["OK", "FAIL", "OK", "OK"]  #192 (line in Coconut source)
     assert outcomes(Tasty.inOrderTestGroup("g", trees), NumThreads(4)) == ["OK", "FAIL", "OK", "OK"]  #193 (line in Coconut source)
-    assert outcomes(Tasty.testGroup("g", [Tasty.after(Tasty.AllSucceed(), "b", ok("x")), Tasty.after(Tasty.AllFinish(), "b", ok("y")), bad("b")])) == ["SKIP", "OK", "FAIL"]  #194 (line in Coconut source)
+    assert outcomes(Tasty.testGroup("g", [Tasty.after(Tasty.AllSucceed(), "b", ok("x")), Tasty.after(Tasty.AllFinish(), "b", ok("y")), bad("b")])) == [  #194 (line in Coconut source)
+        "SKIP", "OK", "FAIL"]  #195 (line in Coconut source)
 # selecting a test selects those it depends on, if that's how its group works
     only_c = OptionSet({Patterns.TestPattern: T.cast(T.Any, Patterns.parseTestPattern("/c/")).x})  #198 (line in Coconut source)
     assert Basic.testsNames(only_c, Tasty.dependentTestGroup("g", Tasty.AllSucceed(), trees)) == ["g.a", "g.b", "g.c"]  #199 (line in Coconut source)
     assert Basic.testsNames(only_c, Tasty.inOrderTestGroup("g", trees)) == ["g.c",]  #200 (line in Coconut source)
-    loop = Tasty.testGroup("g", [Tasty.after(Tasty.AllFinish(), "bb", ok("aa")), Tasty.after(Tasty.AllFinish(), "aa", ok("bb"))])  #201 (line in Coconut source)
+    loop = Tasty.testGroup(  #201 (line in Coconut source)
+        "g", [Tasty.after(Tasty.AllFinish(), "bb", ok("aa")), Tasty.after(Tasty.AllFinish(), "aa", ok("bb"))])  #202 (line in Coconut source)
     with pytest.raises(DependencyLoop, match="cycles"):  #204 (line in Coconut source)
         outcomes(loop)  #205 (line in Coconut source)
 
@@ -376,7 +399,10 @@ def test_order(capsys: T.Any) -> None:  #208 (line in Coconut source)
     async def go() -> IO[T.List[str]]:  #210 (line in Coconut source)
         log: IORef[T.List[str]] = await newIORef([])  #211 (line in Coconut source)
         say = lambda text: atomicModifyIORef_(log, lambda old: ([*old, text], ()))  #212 (line in Coconut source)
-        slow_first = Tasty.inOrderTestGroup("g", [HU.testCase("a", (seqM)(threadDelay(30000), say("a"))), HU.testCase("b", say("b")), HU.testCase("c", say("c"))])  #213 (line in Coconut source)
+        slow_first = Tasty.inOrderTestGroup("g", [  #213 (line in Coconut source)
+            HU.testCase("a", (seqM)(threadDelay(30000), say("a"))),  #214 (line in Coconut source)
+            HU.testCase("b", say("b")),  #215 (line in Coconut source)
+            HU.testCase("c", say("c"))])  #216 (line in Coconut source)
         await IO(lambda: outcomes(slow_first, NumThreads(3)))  #218 (line in Coconut source)
         return readIORef(log)  #219 (line in Coconut source)
 
@@ -392,7 +418,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_order)  #208 (line in Coco
 
 def test_tests_run_at_once() -> None:  #224 (line in Coconut source)
     start = time.monotonic()  #225 (line in Coconut source)
-    assert outcomes(Tasty.testGroup("g", [HU.testCase(str(i), threadDelay(200000)) for i in range(8)]), NumThreads(8)) == ["OK",] * 8  #226 (line in Coconut source)
+    assert outcomes(  #226 (line in Coconut source)
+        Tasty.testGroup("g", [HU.testCase(str(i), threadDelay(200000)) for i in range(8)]), NumThreads(8)  #227 (line in Coconut source)
+        ) == ["OK",] * 8  #228 (line in Coconut source)
     assert time.monotonic() - start < 1.2  #229 (line in Coconut source)
 
 
@@ -404,7 +432,11 @@ def test_resources() -> None:  #232 (line in Coconut source)
     async def go(pattern: str, threads: int) -> IO[T.List[str]]:  #234 (line in Coconut source)
         log: IORef[T.List[str]] = await newIORef([])  #235 (line in Coconut source)
         say = lambda text: atomicModifyIORef_(log, lambda old: ([*old, text], ()))  #236 (line in Coconut source)
-        tree = Tasty.testGroup("g", [HU.testCase("before", say("before")), Tasty.withResource((seqM)(say("acquire"), pure(5)), lambda n: say("release {_coconut_format_0}".format(_coconut_format_0=(n))), lambda get: Tasty.testGroup("in", [HU.testCase(name, (bind)(get, (lambda n: say("use {_coconut_format_0}".format(_coconut_format_0=(n)))))) for name in "ab"])), HU.testCase("after", say("after"))])  #237 (line in Coconut source)
+        tree = Tasty.testGroup("g", [  #237 (line in Coconut source)
+            HU.testCase("before", say("before")),  #238 (line in Coconut source)
+            Tasty.withResource((seqM)(say("acquire"), pure(5)), lambda n: say("release {_coconut_format_0}".format(_coconut_format_0=(n))), lambda get: Tasty.testGroup("in", [  #239 (line in Coconut source)
+                HU.testCase(name, (bind)(get, (lambda n: say("use {_coconut_format_0}".format(_coconut_format_0=(n)))))) for name in "ab"])),  #240 (line in Coconut source)
+            HU.testCase("after", say("after"))])  #242 (line in Coconut source)
         found = T.cast(T.Any, Patterns.parseTestPattern(pattern)).x  #244 (line in Coconut source)
         results = await IO(lambda: outcomes(tree, found, NumThreads(threads)))  #245 (line in Coconut source)
         assert results == ["OK",] * len(results)  #246 (line in Coconut source)
@@ -425,7 +457,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_resources)  #232 (line in 
 
 def test_resources_that_fail() -> None:  #255 (line in Coconut source)
     fail = IO(lambda: 1 // 0)  #256 (line in Coconut source)
-    use = lambda get: Tasty.testGroup("g", [HU.testCase("a", (bind)(get, (lambda n: (_coconut_op_U40_U3f_U3d)(n, 5)))), HU.testCase("b", (bind)(get, (lambda n: (_coconut_op_U40_U3f_U3d)(n, 5))))])  #257 (line in Coconut source)
+    use = lambda get: Tasty.testGroup(  #257 (line in Coconut source)
+        "g", [HU.testCase("a", (bind)(get, (lambda n: (_coconut_op_U40_U3f_U3d)(n, 5)))), HU.testCase("b", (bind)(get, (lambda n: (_coconut_op_U40_U3f_U3d)(n, 5))))])  #258 (line in Coconut source)
     assert outcomes(Tasty.withResource(fail, lambda _: pure(()), use)) == ["FAIL", "FAIL"]  #260 (line in Coconut source)
 # (the last test to use it is the one that releases it)
     assert outcomes(Tasty.withResource(IO.__pure__(5), lambda _: fail, use)) == ["OK", "FAIL"]  #262 (line in Coconut source)
@@ -436,7 +469,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_resources_that_fail)  #255
 
 def test_timeouts_and_deadlocks() -> None:  #265 (line in Coconut source)
     forever_blocked = (bind)(newEmptyMVar, takeMVar)  #266 (line in Coconut source)
-    assert outcomes(Tasty.testGroup("g", [Tasty.localOption(Tasty.mkTimeout(50000), HU.testCase("slow", threadDelay(10**7))), HU.testCase("fine", pure(())), HU.testCase("exits", IO(lambda: exit(3)))])) == ["TIMEOUT", "OK", "FAIL"]  #267 (line in Coconut source)
+    assert outcomes(Tasty.testGroup("g", [  #267 (line in Coconut source)
+        Tasty.localOption(Tasty.mkTimeout(50000), HU.testCase("slow", threadDelay(10**7))),  #268 (line in Coconut source)
+        HU.testCase("fine", pure(())),  #269 (line in Coconut source)
+        HU.testCase("exits", IO(lambda: exit(3)))  #270 (line in Coconut source)
+        ])) == ["TIMEOUT", "OK", "FAIL"]  #271 (line in Coconut source)
     assert outcomes(HU.testCase("blocked", forever_blocked)) == ["FAIL",]  #272 (line in Coconut source)
 
 
@@ -444,10 +481,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_timeouts_and_deadlocks)  #
 
 
 def test_ingredients() -> None:  #275 (line in Coconut source)
-    counting = I.TestReporter([], lambda _options, _tree: Just(lambda statuses: IO.__pure__(lambda _time: IO.__pure__(len(statuses) == 1))))  #276 (line in Coconut source)
+    counting = I.TestReporter(  #276 (line in Coconut source)
+        [], lambda _options, _tree: Just(lambda statuses: IO.__pure__(lambda _time: IO.__pure__(len(statuses) == 1))))  #277 (line in Coconut source)
     never = I.TestReporter([], lambda _options, _tree: nothing)  #279 (line in Coconut source)
     tree = HU.testCase("a", pure(()))  #280 (line in Coconut source)
     assert I.tryIngredients([never,], OptionSet(), tree) == nothing  #281 (line in Coconut source)
-    assert ([unIO(run) for run in I.tryIngredients([never, I.composeReporters(counting, counting)], OptionSet(), tree)] == [True,])  #282 (line in Coconut source)
+    assert (  #282 (line in Coconut source)
+        [unIO(run) for run in I.tryIngredients([never, I.composeReporters(counting, counting)], OptionSet(), tree)]  #283 (line in Coconut source)
+        == [True,])  #284 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ingredients)  #275 (line in Coconut source)

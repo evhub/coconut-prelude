@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6150b09c
+# __coconut_hash__ = 0x7935ccf1
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/IORef/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.IORef: mutable references in the IO monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -224,4 +224,14 @@ def mkWeakIORef(ref: IORef[_coconut_typevar_A_6], finalizer: IO[T.Any]) -> IO[We
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakIORef)  #83 (line in Coconut source)
 
 
-__all__ = ["IORef", "newIORef", "readIORef", "writeIORef", "atomicWriteIORef", "modifyIORef", "modifyIORef_", "atomicModifyIORef", "atomicModifyIORef_", "mkWeakIORef"]  #92 (line in Coconut source)
+__all__ = [  #92 (line in Coconut source)
+    "IORef",  #93 (line in Coconut source)
+    "newIORef",  #94 (line in Coconut source)
+    "readIORef",  #95 (line in Coconut source)
+    "writeIORef",  #96 (line in Coconut source)
+    "atomicWriteIORef",  #97 (line in Coconut source)
+    "modifyIORef",  #98 (line in Coconut source)
+    "modifyIORef_",  #99 (line in Coconut source)
+    "atomicModifyIORef",  #100 (line in Coconut source)
+    "atomicModifyIORef_",  #101 (line in Coconut source)
+    "mkWeakIORef"]  #102 (line in Coconut source)

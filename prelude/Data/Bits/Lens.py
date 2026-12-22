@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x95c4787b
+# __coconut_hash__ = 0xf0e0df90
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Bits/Lens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ Data.Bits.Lens: optics onto the bits of a number.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -168,7 +168,8 @@ def _chunks(size: int, wrap: _coconut.typing.Callable[[int], T.Any], k: _coconut
 # an int has no fixed size, so this uses the bits up to its sign bit, which stands for all the ones above it
     n = max(x, ~x).bit_length() // size + 1  #63 (line in Coconut source)
     results = in_sequence((k(i, wrap(x >> size * i & (1 << size) - 1)) for i in range(n)))  #64 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda new: _signed(size * n, reduce(lambda acc, chunk: acc << size | int(chunk), list(new)[::-1], 0)), results)  #65 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #65 (line in Coconut source)
+        lambda new: _signed(size * n, reduce(lambda acc, chunk: acc << size | int(chunk), list(new)[::-1], 0)), results)  #66 (line in Coconut source)
 
 
 #: bits :: (Num b, Bits b) => IndexedTraversal' Int b Bool
@@ -185,4 +186,8 @@ bytewise: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_chu
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #76 (line in Coconut source)
 
 
-__all__ = ["bitAt", "byteAt", "bits", "bytewise", "_coconut_op_U2e_U7c_U2e_U7e", "_coconut_op_U2e_U26_U2e_U7e"]  #79 (line in Coconut source)
+__all__ = [  #79 (line in Coconut source)
+    "bitAt",  #80 (line in Coconut source)
+    "byteAt",  #81 (line in Coconut source)
+    "bits",  #82 (line in Coconut source)
+    "bytewise", "_coconut_op_U2e_U7c_U2e_U7e", "_coconut_op_U2e_U26_U2e_U7e"]  #83 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xde64b7e0
+# __coconut_hash__ = 0x396a77dd
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_bimap_multiset_ci.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -129,7 +129,8 @@ def test_bimap_lookup() -> None:  #26 (line in Coconut source)
     assert (_coconut_op_U21)(codes, "a") == 1 and (_coconut_op_U21_U3e)(codes, 1) == "a"  #29 (line in Coconut source)
     assert (_coconut_op_U21_U3f)(codes, "z") == nothing and (_coconut_op_U21_U3f_U3e)(codes, 3) == Just("c")  #30 (line in Coconut source)
     assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: (_coconut_op_U21)(codes, "z"))), ErrorCall) and (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: (_coconut_op_U21_U3e)(codes, 9))), ErrorCall)  #31 (line in Coconut source)
-    assert (Bimap.member("a", codes), Bimap.memberR(1, codes), Bimap.notMember("a", codes), Bimap.notMemberR(9, codes)) == (True, True, False, True)  #32 (line in Coconut source)
+    assert (Bimap.member("a", codes), Bimap.memberR(1, codes), Bimap.notMember("a", codes), Bimap.notMemberR(9, codes)) == (  #32 (line in Coconut source)
+        True, True, False, True)  #33 (line in Coconut source)
     assert Bimap.pairMember(("a", 1), codes) and Bimap.pairNotMember(("a", 2), codes)  #35 (line in Coconut source)
     assert Bimap.size(codes) == 3 and Bimap.null(Bimap.empty) and not Bimap.null(codes)  #36 (line in Coconut source)
 
@@ -161,8 +162,12 @@ def test_bimap_ends() -> None:  #56 (line in Coconut source)
     bi = Bimap.fromList([(1, "z"), (2, "y"), (3, "x")])  #57 (line in Coconut source)
     assert (Bimap.findMin(bi), Bimap.findMinR(bi)) == ((1, "z"), ("x", 3))  #58 (line in Coconut source)
     assert (Bimap.findMax(bi), Bimap.findMaxR(bi)) == ((3, "x"), ("z", 1))  #59 (line in Coconut source)
-    assert (Bimap.deleteFindMin(bi) == ((1, "z"), Bimap.deleteMaxR(bi)) and Bimap.deleteFindMax(bi)[1] == Bimap.deleteMinR(bi))  #60 (line in Coconut source)
-    assert (Bimap.deleteFindMinR(bi) == (("x", 3), Bimap.deleteMax(bi)) and Bimap.deleteFindMaxR(bi)[1] == Bimap.deleteMin(bi))  #64 (line in Coconut source)
+    assert (  #60 (line in Coconut source)
+        Bimap.deleteFindMin(bi) == ((1, "z"), Bimap.deleteMaxR(bi))  #61 (line in Coconut source)
+        and Bimap.deleteFindMax(bi)[1] == Bimap.deleteMinR(bi))  #62 (line in Coconut source)
+    assert (  #64 (line in Coconut source)
+        Bimap.deleteFindMinR(bi) == (("x", 3), Bimap.deleteMax(bi))  #65 (line in Coconut source)
+        and Bimap.deleteFindMaxR(bi)[1] == Bimap.deleteMin(bi))  #66 (line in Coconut source)
     assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: Bimap.findMin(Bimap.empty))), ErrorCall)  #68 (line in Coconut source)
 
 
@@ -177,7 +182,8 @@ def test_bimap_conversions() -> None:  #71 (line in Coconut source)
     assert Bimap.fromAscPairList([(1, 2), (3, 4)]) == Bimap.fromList([(3, 4), (1, 2)])  #76 (line in Coconut source)
     assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: Bimap.fromAscPairList([(1, 4), (3, 2)]))), ErrorCall)  #77 (line in Coconut source)
     assert Bimap.twist(Bimap.twist(codes)) == codes and Bimap.toMapR(codes) == Bimap.toMap(Bimap.twist(codes))  #78 (line in Coconut source)
-    assert Bimap.toList(Bimap.map(((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper")), codes))[0] == ("A", 1) and Bimap.toList(Bimap.mapR((_coconut_minus), codes))[0] == ("a", -1)  #79 (line in Coconut source)
+    assert Bimap.toList(Bimap.map(((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper")), codes))[0] == ("A", 1) and Bimap.toList(Bimap.mapR((_coconut_minus), codes))[0] == (  #79 (line in Coconut source)
+        "a", -1)  #80 (line in Coconut source)
     assert Bimap.fold(lambda x, y, acc: [x * y,] + acc, [], codes) == ["a", "bb", "ccc"]  #82 (line in Coconut source)
     assert Bimap.toList(Bimap.filter(lambda _, y: y > 1, codes)) == [("b", 2), ("c", 3)]  #83 (line in Coconut source)
     odd, rest = Bimap.partition(lambda _, y: y % 2 == 1, codes)  #84 (line in Coconut source)
@@ -268,7 +274,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_multiset_changes)  #125 (l
 
 def test_multiset_combining() -> None:  #134 (line in Coconut source)
     a, b = MultiSet.fromList([1, 1, 2]), MultiSet.fromList([1, 3])  #135 (line in Coconut source)
-    combined = [(MultiSet.toList)(f(a, b)) for f in (MultiSet.union, MultiSet.maxUnion, MultiSet.difference, MultiSet.intersection)]  #136 (line in Coconut source)
+    combined = [(MultiSet.toList)(f(a, b)) for f in (  #136 (line in Coconut source)
+        MultiSet.union, MultiSet.maxUnion, MultiSet.difference, MultiSet.intersection)]  #137 (line in Coconut source)
     assert combined == [[1, 1, 1, 2, 3], [1, 1, 2, 3], [1, 2], [1,]]  #139 (line in Coconut source)
     assert (_coconut_op_U3c_U3e)(a, b) == MultiSet.unions([a, b]) == mconcat([a, b]) and (_coconut_op_U3c_U3e)(a, mempty) == a  #140 (line in Coconut source)
 
@@ -284,7 +291,8 @@ def test_multiset_functions() -> None:  #143 (line in Coconut source)
     assert MultiSet.splitOccur(2, ms) == (MultiSet.singleton(1), 2, MultiSet.singleton(3))  #148 (line in Coconut source)
     assert MultiSet.split(2, ms) == (MultiSet.singleton(1), MultiSet.singleton(3))  #149 (line in Coconut source)
     assert MultiSet.toList(MultiSet.mapMaybe(lambda x: Just(-x) if x > 1 else nothing, ms)) == [-3, -2, -2]  #150 (line in Coconut source)
-    assert MultiSet.mapEither(lambda x: Right(x) if x > 1 else Left(str(x)), ms) == (MultiSet.singleton("1"), MultiSet.fromList([2, 2, 3]))  #151 (line in Coconut source)
+    assert MultiSet.mapEither(lambda x: Right(x) if x > 1 else Left(str(x)), ms) == (  #151 (line in Coconut source)
+        MultiSet.singleton("1"), MultiSet.fromList([2, 2, 3]))  #152 (line in Coconut source)
     assert MultiSet.toList(MultiSet.concatMap(lambda x: [x, 0], ms)) == [0, 0, 0, 0, 1, 2, 2, 3]  #154 (line in Coconut source)
     twice = lambda x: MultiSet.fromList([x, x])  #155 (line in Coconut source)
     assert MultiSet.bind(ms, twice) == MultiSet.unionsMap(twice, ms) == MultiSet.join(MultiSet.map(twice, ms))  #156 (line in Coconut source)
@@ -303,7 +311,8 @@ def test_multiset_folds() -> None:  #160 (line in Coconut source)
     assert MultiSet.toList(MultiSet.deleteMinAll(MultiSet.deleteMin(ms))) == [3,]  #166 (line in Coconut source)
     assert MultiSet.toList(MultiSet.deleteMaxAll(ms)) == [1, 2, 2]  #167 (line in Coconut source)
     assert MultiSet.minView(ms) == Just((1, MultiSet.fromList([2, 2, 3])))  #168 (line in Coconut source)
-    assert (MultiSet.maxView(ms) == Just((3, MultiSet.fromList([1, 2, 2]))) and MultiSet.minView(MultiSet.empty) == nothing)  #169 (line in Coconut source)
+    assert (  #169 (line in Coconut source)
+        MultiSet.maxView(ms) == Just((3, MultiSet.fromList([1, 2, 2]))) and MultiSet.minView(MultiSet.empty) == nothing)  #170 (line in Coconut source)
     assert MultiSet.deleteMin(MultiSet.empty) == MultiSet.empty  #172 (line in Coconut source)
     assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: MultiSet.findMin(MultiSet.empty))), ErrorCall)  #173 (line in Coconut source)
 
@@ -350,6 +359,7 @@ def test_case_insensitive_bytes() -> None:  #204 (line in Coconut source)
     latin = bytes(range(256))  #206 (line in Coconut source)
     upper = bytes((b if chr(b) in "µÿß" else ord(chr(b).upper()) for b in latin))  #207 (line in Coconut source)
     assert CI.mk(latin) == CI.mk(upper)  #208 (line in Coconut source)
-    assert [(a, b) for a, b in product(range(256), repeat=2) if a < b and CI.foldCase(bytes([a,])) == CI.foldCase(bytes([b,]))] == [(n, n + 32) for n in range(256) if 65 <= n <= 90 or 192 <= n <= 222 and n != 215]  #209 (line in Coconut source)
+    assert [(a, b) for a, b in product(range(256), repeat=2) if a < b and CI.foldCase(bytes([a,])) == CI.foldCase(bytes([b,]))] == [  #209 (line in Coconut source)
+        (n, n + 32) for n in range(256) if 65 <= n <= 90 or 192 <= n <= 222 and n != 215]  #210 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_case_insensitive_bytes)  #204 (line in Coconut source)

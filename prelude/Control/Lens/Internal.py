@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3d1126dc
+# __coconut_hash__ = 0xa030dc85
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Lens/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ that takes the focus's index too, and the ones that isos and prisms use
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -684,7 +684,8 @@ class Indexed(_coconut.typing.NamedTuple("Indexed", [("runIndexed", '_coconut.ty
         __reduce__ = _coconut_data_reduce  #154 (line in Coconut source)
 
     def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Indexed:  #162 (line in Coconut source)
-        return Indexed(lambda i, x: g(self.runIndexed(i, f(x))))  #162 (line in Coconut source)
+        return Indexed(  #162 (line in Coconut source)
+            lambda i, x: g(self.runIndexed(i, f(x))))  #163 (line in Coconut source)
 
 
     def __first__(self) -> Indexed:  #166 (line in Coconut source)
@@ -844,11 +845,15 @@ class Market(_coconut.typing.NamedTuple("Market", [("build", '_coconut.typing.Ca
 
 
     def __left__(self) -> Market:  #193 (line in Coconut source)
-        return Market(_coconut_base_compose(self.build, (Left, 0, False)), lambda e: either(lambda x: either(_coconut_base_compose(Left, (Left, 0, False)), Right, self.match_(x)), _coconut_base_compose(Right, (Left, 0, False)), e))  #193 (line in Coconut source)
+        return Market(  #193 (line in Coconut source)
+            _coconut_base_compose(self.build, (Left, 0, False)),  #194 (line in Coconut source)
+            lambda e: either(lambda x: either(_coconut_base_compose(Left, (Left, 0, False)), Right, self.match_(x)), _coconut_base_compose(Right, (Left, 0, False)), e))  #195 (line in Coconut source)
 
 
     def __right__(self) -> Market:  #198 (line in Coconut source)
-        return Market(_coconut_base_compose(self.build, (Right, 0, False)), lambda e: either(_coconut_base_compose(Left, (Left, 0, False)), lambda x: either(_coconut_base_compose(Right, (Left, 0, False)), Right, self.match_(x)), e))  #198 (line in Coconut source)
+        return Market(  #198 (line in Coconut source)
+            _coconut_base_compose(self.build, (Right, 0, False)),  #199 (line in Coconut source)
+            lambda e: either(_coconut_base_compose(Left, (Left, 0, False)), lambda x: either(_coconut_base_compose(Right, (Left, 0, False)), Right, self.match_(x)), e))  #200 (line in Coconut source)
 
 
 # Making optics:
@@ -1066,7 +1071,9 @@ else:  #230 (line in Coconut source)
 
 def together(run: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any], T.Any], T.Any], *funcs: T.Any) -> T.Any:  #237 (line in Coconut source)
     """What to do with a structure given what several optics made of the same k."""  #238 (line in Coconut source)
-    return (_coconut_partial(run, funcs) if not any(((isinstance)(func, Indexed) for func in funcs)) else Indexed(lambda i, s: run([_coconut_partial(run_at, func, i) for func in funcs], s)))  #239 (line in Coconut source)
+    return (  #239 (line in Coconut source)
+        _coconut_partial(run, funcs) if not any(((isinstance)(func, Indexed) for func in funcs))  #240 (line in Coconut source)
+        else Indexed(lambda i, s: run([_coconut_partial(run_at, func, i) for func in funcs], s)))  #241 (line in Coconut source)
 
 
 # Looking at and replacing all of an optic's foci at once:
@@ -1131,9 +1138,9 @@ def onFoci(optic: Optic, choose: _coconut.typing.Callable[[_coconut.typing.Calla
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"_coconut": lambda: _coconut, "T": lambda: T})  #275 (line in Coconut source)
 
 
-    if (isinstance)(k, Indexed):  #282 (line in Coconut source)
-        return Indexed(_coconut_partial(go, k.runIndexed))  #282 (line in Coconut source)
-    return _coconut_tail_call_of(plain)(lambda func, s: go(lambda _, x: func(x), (), s), k)  #282 (line in Coconut source)
+    if (isinstance)(k, Indexed):  #283 (line in Coconut source)
+        return Indexed(_coconut_partial(go, k.runIndexed))  #283 (line in Coconut source)
+    return _coconut_tail_call_of(plain)(lambda func, s: go(lambda _, x: func(x), (), s), k)  #284 (line in Coconut source)
 
 
 #: the value of a fold with no foci
@@ -1143,4 +1150,28 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(onFoci)  #267 (line in Coconut 
 nothing_seen = Const(mempty)  #289 (line in Coconut source)
 
 
-__all__ = ["run_identity", "Foci", "NoFoci", "Focus", "Both", "Lazily", "Remaining", "in_order", "phantom", "Blank", "in_sequence", "Indexed", "Exchange", "Market", "run_at", "applied", "plain", "withIndices", "together", "foci", "foci_from", "refill", "onFoci", "nothing_seen"]  #292 (line in Coconut source)
+__all__ = [  #292 (line in Coconut source)
+    "run_identity",  #293 (line in Coconut source)
+    "Foci",  #294 (line in Coconut source)
+    "NoFoci",  #295 (line in Coconut source)
+    "Focus",  #296 (line in Coconut source)
+    "Both",  #297 (line in Coconut source)
+    "Lazily",  #298 (line in Coconut source)
+    "Remaining",  #299 (line in Coconut source)
+    "in_order",  #300 (line in Coconut source)
+    "phantom",  #301 (line in Coconut source)
+    "Blank",  #302 (line in Coconut source)
+    "in_sequence",  #303 (line in Coconut source)
+    "Indexed",  #304 (line in Coconut source)
+    "Exchange",  #305 (line in Coconut source)
+    "Market",  #306 (line in Coconut source)
+    "run_at",  #307 (line in Coconut source)
+    "applied",  #308 (line in Coconut source)
+    "plain",  #309 (line in Coconut source)
+    "withIndices",  #310 (line in Coconut source)
+    "together",  #311 (line in Coconut source)
+    "foci",  #312 (line in Coconut source)
+    "foci_from",  #313 (line in Coconut source)
+    "refill",  #314 (line in Coconut source)
+    "onFoci",  #315 (line in Coconut source)
+    "nothing_seen"]  #316 (line in Coconut source)

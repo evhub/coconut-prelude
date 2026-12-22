@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x56449a22
+# __coconut_hash__ = 0x1b1c230e
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Conduit/List.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ left fold.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -895,4 +895,56 @@ def sequence(sink: ConduitT[T.Any, T.Any, T.Any]) -> Conduit[T.Any, T.Any]:  #25
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequence)  #259 (line in Coconut source)
 
 
-__all__ = ["concatMap", "concat", "concatMapAccum", "concatMapAccumM", "concatMapM", "drop", "enumFromTo", "filter", "foldM", "foldMap", "foldMapM", "head", "iterate", "iterM", "map", "mapM", "mapM_", "peek", "replicate", "replicateM", "sinkList", "sinkNull", "unfold", "unconsM", "unconsEitherM", "sourceList", "sourceNull", "consume", "fold", "mapFoldable", "mapFoldableM", "isolate", "unfoldEither", "unfoldEitherM", "unfoldM", "uncons", "unconsEither", "take", "mapMaybe", "mapMaybeM", "catMaybes", "mapAccum", "mapAccumM", "scanl", "scanlM", "scan", "scanM", "chunksOf", "groupBy", "groupOn1", "groupOn", "sequence"]  #267 (line in Coconut source)
+__all__ = [  #267 (line in Coconut source)
+    "concatMap",  #268 (line in Coconut source)
+    "concat",  #269 (line in Coconut source)
+    "concatMapAccum",  #270 (line in Coconut source)
+    "concatMapAccumM",  #271 (line in Coconut source)
+    "concatMapM",  #272 (line in Coconut source)
+    "drop",  #273 (line in Coconut source)
+    "enumFromTo",  #274 (line in Coconut source)
+    "filter",  #275 (line in Coconut source)
+    "foldM",  #276 (line in Coconut source)
+    "foldMap",  #277 (line in Coconut source)
+    "foldMapM",  #278 (line in Coconut source)
+    "head",  #279 (line in Coconut source)
+    "iterate",  #280 (line in Coconut source)
+    "iterM",  #281 (line in Coconut source)
+    "map",  #282 (line in Coconut source)
+    "mapM",  #283 (line in Coconut source)
+    "mapM_",  #284 (line in Coconut source)
+    "peek",  #285 (line in Coconut source)
+    "replicate",  #286 (line in Coconut source)
+    "replicateM",  #287 (line in Coconut source)
+    "sinkList",  #288 (line in Coconut source)
+    "sinkNull",  #289 (line in Coconut source)
+    "unfold",  #290 (line in Coconut source)
+    "unconsM",  #291 (line in Coconut source)
+    "unconsEitherM",  #292 (line in Coconut source)
+    "sourceList",  #293 (line in Coconut source)
+    "sourceNull",  #294 (line in Coconut source)
+    "consume",  #295 (line in Coconut source)
+    "fold",  #296 (line in Coconut source)
+    "mapFoldable",  #297 (line in Coconut source)
+    "mapFoldableM",  #298 (line in Coconut source)
+    "isolate",  #299 (line in Coconut source)
+    "unfoldEither",  #300 (line in Coconut source)
+    "unfoldEitherM",  #301 (line in Coconut source)
+    "unfoldM",  #302 (line in Coconut source)
+    "uncons",  #303 (line in Coconut source)
+    "unconsEither",  #304 (line in Coconut source)
+    "take",  #305 (line in Coconut source)
+    "mapMaybe",  #306 (line in Coconut source)
+    "mapMaybeM",  #307 (line in Coconut source)
+    "catMaybes",  #308 (line in Coconut source)
+    "mapAccum",  #309 (line in Coconut source)
+    "mapAccumM",  #310 (line in Coconut source)
+    "scanl",  #311 (line in Coconut source)
+    "scanlM",  #312 (line in Coconut source)
+    "scan",  #313 (line in Coconut source)
+    "scanM",  #314 (line in Coconut source)
+    "chunksOf",  #315 (line in Coconut source)
+    "groupBy",  #316 (line in Coconut source)
+    "groupOn1",  #317 (line in Coconut source)
+    "groupOn",  #318 (line in Coconut source)
+    "sequence"]  #319 (line in Coconut source)

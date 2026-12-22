@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x520d77f1
+# __coconut_hash__ = 0xd980f1b4
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Test/QuickCheck/All.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ quickCheckAll(module) takes the module (or globals()).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -87,4 +87,7 @@ from prelude.Test.QuickCheck import verboseCheckAll  # NOQA (re-exported)  #7 (l
 from prelude.Test.QuickCheck import allProperties  # NOQA (re-exported)  #7 (line in Coconut source)
 
 
-__all__ = ["quickCheckAll", "verboseCheckAll", "allProperties"]  #10 (line in Coconut source)
+__all__ = [  #10 (line in Coconut source)
+    "quickCheckAll",  #11 (line in Coconut source)
+    "verboseCheckAll",  #12 (line in Coconut source)
+    "allProperties"]  #13 (line in Coconut source)

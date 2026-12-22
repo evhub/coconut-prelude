@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb5d4fcd8
+# __coconut_hash__ = 0x7fd3c1a7
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/State.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Text.Megaparsec.State: what a parser keeps track of.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -184,4 +184,8 @@ def initialState(name: str, inp: T.Any) -> State:  #38 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(initialState)  #38 (line in Coconut source)
 
 
-__all__ = ["PosState", "State", "initialPosState", "initialState"]  #45 (line in Coconut source)
+__all__ = [  #45 (line in Coconut source)
+    "PosState",  #46 (line in Coconut source)
+    "State",  #47 (line in Coconut source)
+    "initialPosState",  #48 (line in Coconut source)
+    "initialState"]  #49 (line in Coconut source)

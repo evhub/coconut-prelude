@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4a178b5c
+# __coconut_hash__ = 0x83b1c74f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Conduit/Binary.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ takes, and isolate passes it on.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -192,13 +192,16 @@ def sourceHandleRangeWithBuffer(handle: T.Any, offset: Maybe[int], most: Maybe[i
     sourceHandleRangeWithBuffer :: MonadIO m => Handle -> Maybe Integer -> Maybe Integer -> Int -> ConduitT i ByteString m ()
     -- in chunks of size bytes at most
     """  #97 (line in Coconut source)
-    _coconut_where_seek_0 = (_Action(liftIO(_IO.hSeek(handle, _IO.AbsoluteSeek(), offset.x))) if (isinstance)(offset, Just) else _done)  #99 (line in Coconut source)
+    _coconut_where_seek_0 = (  #99 (line in Coconut source)
+        _Action(liftIO(_IO.hSeek(handle, _IO.AbsoluteSeek(), offset.x))) if (isinstance)(offset, Just)  #100 (line in Coconut source)
+        else _done)  #101 (line in Coconut source)
 
     @_coconut_tco  #104 (line in Coconut source)
     def _coconut_where_reading_0(left: float) -> ConduitT[T.Any, T.Any, T.Any]:  #104 (line in Coconut source)
-        if left > 0:  #105 (line in Coconut source)
-            return _coconut_tail_call_of(_run)(liftIO(_B.hGetSome(handle, int(min(left, size)))), lambda bs: (_then(_Yield(bs), lambda: _coconut_where_reading_0(left - len(bs))) if bs else _done))  #105 (line in Coconut source)
-        return _done  #105 (line in Coconut source)
+        if left > 0:  #107 (line in Coconut source)
+            return _coconut_tail_call_of(_run)(liftIO(_B.hGetSome(handle, int(min(left, size)))), lambda bs: (  #105 (line in Coconut source)
+                _then(_Yield(bs), lambda: _coconut_where_reading_0(left - len(bs))) if bs else _done))  #106 (line in Coconut source)
+        return _done  #107 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_reading_0, None, {"float": lambda: float, "ConduitT": lambda: ConduitT, "T": lambda: T})  #104 (line in Coconut source)
@@ -301,7 +304,12 @@ def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):
         try: directory = _coconut_lambda_locals_0['directory'] if 'directory' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #137 (line in Coconut source)
         except _coconut.NameError: pass  #137 (line in Coconut source)
     if TYPE_CHECKING:  #137 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((_Under(_caching(handle, 0), _Then(lambda length: (_run(liftIO(_IO.hClose(handle)), lambda _: (_Return((length, _then(sourceFile(path), lambda: _Action(release(key)))))))))))) for [key, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0]))  #137 (line in Coconut source)
+        _coconut_lambda_0 = (  #139 (line in Coconut source)
+            lambda _coconut_lambda_arg_0: ([((  #138 (line in Coconut source)
+                _Under(_caching(handle, 0), _Then(lambda length: (  #139 (line in Coconut source)
+                    _run(liftIO(_IO.hClose(handle)), lambda _: (  #140 (line in Coconut source)
+                        _Return((length, _then(sourceFile(path), lambda: _Action(release(key)))))))))))) for  #141 (line in Coconut source)
+            [key, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0]))  #138 (line in Coconut source)
     else:  #137 (line in Coconut source)
         @_coconut_tco  #137 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #137 (line in Coconut source)
@@ -335,11 +343,50 @@ def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_run(allocate(_IO.openBinaryTempFile(directory, "conduit.cache"), _discard), def ((key, (path, handle))) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #137 (line in Coconut source)
             if _coconut_match_check_1 is False:  #137 (line in Coconut source)
                 raise _coconut_FunctionMatchError('_run(allocate(_IO.openBinaryTempFile(directory, "conduit.cache"), _discard), def ((key, (path, handle))) => (', _coconut_match_args)  #137 (line in Coconut source)
-            return _coconut_tail_call_of(_Under)(_caching(handle, 0), _Then(lambda length: (_run(liftIO(_IO.hClose(handle)), lambda _: (_Return((length, _then(sourceFile(path), lambda: _Action(release(key))))))))))  #137 (line in Coconut source)
+            return _coconut_tail_call_of(_Under)(_caching(handle, 0), _Then(lambda length: (  #139 (line in Coconut source)
+                        _run(liftIO(_IO.hClose(handle)), lambda _: (  #140 (line in Coconut source)
+                            _Return((length, _then(sourceFile(path), lambda: _Action(release(key))))))))))  #141 (line in Coconut source)
 
     return _coconut_lambda_0  #137 (line in Coconut source)
-sinkCacheLength: Sink[bytes, (_coconut.typing.Tuple[int, Source[bytes]])] = _run(liftIO(getTemporaryDirectory), lambda directory: (_run(allocate(_IO.openBinaryTempFile(directory, "conduit.cache"), _discard), ((lambda _coconut_lambda_arg_0: ([((_Under(_caching(handle, 0), _Then(lambda length: (_run(liftIO(_IO.hClose(handle)), lambda _: (_Return((length, _then(sourceFile(path), lambda: _Action(release(key)))))))))))) for [key, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: directory, )))))))  #137 (line in Coconut source)
+sinkCacheLength: Sink[bytes, (_coconut.typing.Tuple[int, Source[bytes]])] = _run(liftIO(getTemporaryDirectory), lambda directory: (  #137 (line in Coconut source)
+    _run(allocate(_IO.openBinaryTempFile(directory, "conduit.cache"), _discard), ((lambda _coconut_lambda_arg_0: ([((  #138 (line in Coconut source)
+        _Under(_caching(handle, 0), _Then(lambda length: (  #139 (line in Coconut source)
+            _run(liftIO(_IO.hClose(handle)), lambda _: (  #140 (line in Coconut source)
+                _Return((length, _then(sourceFile(path), lambda: _Action(release(key)))))))))))) for  #141 (line in Coconut source)
+    [key, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: directory, )))))))  #138 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #137 (line in Coconut source)
 
 
-__all__ = ["sinkFile", "sinkFileCautious", "sinkHandle", "sinkHandleBuilder", "sinkHandleFlush", "sinkIOHandle", "sinkSystemTempFile", "sinkTempFile", "sourceFile", "sourceHandle", "sourceHandleUnsafe", "sourceIOHandle", "withSinkFile", "withSinkFileBuilder", "withSinkFileCautious", "withSourceFile", "sourceLbs", "sinkLbs", "head", "dropWhile", "drop", "mapM_", "isolate", "takeWhile", "lines", "take", "sourceFileRange", "sourceHandleRange", "sourceHandleRangeWithBuffer", "conduitFile", "conduitHandle", "sinkCacheLength"]  #148 (line in Coconut source)
+__all__ = [  #148 (line in Coconut source)
+    "sinkFile",  #149 (line in Coconut source)
+    "sinkFileCautious",  #150 (line in Coconut source)
+    "sinkHandle",  #151 (line in Coconut source)
+    "sinkHandleBuilder",  #152 (line in Coconut source)
+    "sinkHandleFlush",  #153 (line in Coconut source)
+    "sinkIOHandle",  #154 (line in Coconut source)
+    "sinkSystemTempFile",  #155 (line in Coconut source)
+    "sinkTempFile",  #156 (line in Coconut source)
+    "sourceFile",  #157 (line in Coconut source)
+    "sourceHandle",  #158 (line in Coconut source)
+    "sourceHandleUnsafe",  #159 (line in Coconut source)
+    "sourceIOHandle",  #160 (line in Coconut source)
+    "withSinkFile",  #161 (line in Coconut source)
+    "withSinkFileBuilder",  #162 (line in Coconut source)
+    "withSinkFileCautious",  #163 (line in Coconut source)
+    "withSourceFile",  #164 (line in Coconut source)
+    "sourceLbs",  #165 (line in Coconut source)
+    "sinkLbs",  #166 (line in Coconut source)
+    "head",  #167 (line in Coconut source)
+    "dropWhile",  #168 (line in Coconut source)
+    "drop",  #169 (line in Coconut source)
+    "mapM_",  #170 (line in Coconut source)
+    "isolate",  #171 (line in Coconut source)
+    "takeWhile",  #172 (line in Coconut source)
+    "lines",  #173 (line in Coconut source)
+    "take",  #174 (line in Coconut source)
+    "sourceFileRange",  #175 (line in Coconut source)
+    "sourceHandleRange",  #176 (line in Coconut source)
+    "sourceHandleRangeWithBuffer",  #177 (line in Coconut source)
+    "conduitFile",  #178 (line in Coconut source)
+    "conduitHandle",  #179 (line in Coconut source)
+    "sinkCacheLength"]  #180 (line in Coconut source)

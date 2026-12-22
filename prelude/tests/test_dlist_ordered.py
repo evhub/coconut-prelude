@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xabf09ab9
+# __coconut_hash__ = 0x54700574
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_dlist_ordered.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -153,9 +153,16 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_dlist_instances)  #32 (lin
 
 
 def test_ordered_sets_and_bags() -> None:  #47 (line in Coconut source)
-    cases = [(O.isect, [3, 4], [1, 2, 2]), (O.union, [1, 2, 3, 4, 5, 6], [1, 1, 1, 2, 2, 2]), (O.minus, [1, 2], [2,]), (O.minus_, [1, 2], []), (O.xunion, [1, 2, 5, 6], [1, 1, 2]), (O.merge, [1, 2, 3, 3, 4, 4, 5, 6], [1, 1, 1, 1, 2, 2, 2, 2, 2])]  #48 (line in Coconut source)
+    cases = [  #48 (line in Coconut source)
+        (O.isect, [3, 4], [1, 2, 2]),  #49 (line in Coconut source)
+        (O.union, [1, 2, 3, 4, 5, 6], [1, 1, 1, 2, 2, 2]),  #50 (line in Coconut source)
+        (O.minus, [1, 2], [2,]),  #51 (line in Coconut source)
+        (O.minus_, [1, 2], []),  #52 (line in Coconut source)
+        (O.xunion, [1, 2, 5, 6], [1, 1, 2]),  #53 (line in Coconut source)
+        (O.merge, [1, 2, 3, 3, 4, 4, 5, 6], [1, 1, 1, 1, 2, 2, 2, 2, 2])]  #54 (line in Coconut source)
     assert [list(func([1, 2, 3, 4], [3, 4, 5, 6])) for func, _, _ in cases] == [sets for _, sets, _ in cases]  #56 (line in Coconut source)
-    assert [list(func([1, 2, 2, 2], [1, 1, 1, 2, 2])) for func, _, _ in cases if func is not O.isect] == [bags for func, _, bags in cases if func is not O.isect]  #57 (line in Coconut source)
+    assert [list(func([1, 2, 2, 2], [1, 1, 1, 2, 2])) for func, _, _ in cases if func is not O.isect] == [  #57 (line in Coconut source)
+        bags for func, _, bags in cases if func is not O.isect]  #58 (line in Coconut source)
     assert list(O.isect([1, 2, 2, 2], [1, 1, 1, 2, 2])) == [1, 2, 2]  #60 (line in Coconut source)
 
 
@@ -166,7 +173,14 @@ def test_ordered_against_counters() -> None:  #63 (line in Coconut source)
     def agree(xs: T.List[int], ys: T.List[int]) -> bool:  #64 (line in Coconut source)
         a, b = sorted(xs), sorted(ys)  #65 (line in Coconut source)
         c, d = Counter(xs), Counter(ys)  #66 (line in Coconut source)
-        return (list(O.isect(a, b)) == sorted((c & d).elements()) and list(O.union(a, b)) == sorted((c | d).elements()) and list(O.minus(a, b)) == sorted((c - d).elements()) and list(O.merge(a, b)) == sorted(xs + ys) and list(O.xunion(a, b)) == sorted(((c - d) + (d - c)).elements()) and O.subset(a, b) == (not c - d) and O.nubSort(xs) == sorted(set(xs)) == list(O.nub(a)))  #67 (line in Coconut source)
+        return (  #67 (line in Coconut source)
+            list(O.isect(a, b)) == sorted((c & d).elements())  #68 (line in Coconut source)
+            and list(O.union(a, b)) == sorted((c | d).elements())  #69 (line in Coconut source)
+            and list(O.minus(a, b)) == sorted((c - d).elements())  #70 (line in Coconut source)
+            and list(O.merge(a, b)) == sorted(xs + ys)  #71 (line in Coconut source)
+            and list(O.xunion(a, b)) == sorted(((c - d) + (d - c)).elements())  #72 (line in Coconut source)
+            and O.subset(a, b) == (not c - d)  #73 (line in Coconut source)
+            and O.nubSort(xs) == sorted(set(xs)) == list(O.nub(a)))  #74 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(agree, None, {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #64 (line in Coconut source)
 
@@ -174,7 +188,9 @@ def test_ordered_against_counters() -> None:  #63 (line in Coconut source)
     def all_agree(xss: T.List[T.List[int]]) -> bool:  #77 (line in Coconut source)
         lists = sorted((sorted(xs) for xs in xss if xs))  #78 (line in Coconut source)
         most = reduce((_coconut.operator.or_), (Counter(xs) for xs in lists), Counter())  #79 (line in Coconut source)
-        return (list(O.mergeAll(lists)) == sorted(flatten(lists)) and list(O.unionAll(lists)) == sorted(most.elements()))  #80 (line in Coconut source)
+        return (  #80 (line in Coconut source)
+            list(O.mergeAll(lists)) == sorted(flatten(lists))  #81 (line in Coconut source)
+            and list(O.unionAll(lists)) == sorted(most.elements()))  #82 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(all_agree, None, {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #77 (line in Coconut source)
 
@@ -236,6 +252,7 @@ def test_ordered_the_rest() -> None:  #111 (line in Coconut source)
 
 
 
-    assert O.memberBy((_coconut_lambda_0), "ab", T.cast(T.Any, [1, 2])) and O.hasBy(compare, [1, 2], 1)  #122 (line in Coconut source)
+    assert O.memberBy((_coconut_lambda_0), "ab", T.cast(T.Any, [1, 2])) and O.hasBy(  #122 (line in Coconut source)
+        compare, [1, 2], 1)  #123 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ordered_the_rest)  #111 (line in Coconut source)

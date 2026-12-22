@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7bcb420d
+# __coconut_hash__ = 0xb425f2db
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TBChan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Writing waits while the channel is full.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -252,7 +252,8 @@ def writeTBChan(chan: TBChan[_coconut_typevar_A_5], x: _coconut_typevar_A_5) -> 
     """
     writeTBChan :: TBChan a -> a -> STM ()
     """  #84 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))((seqM)(((bind)(readTVar(chan.free), (lambda n: check(n > 0)))), modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ())))), writeTChan(chan.chan, x))  #85 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))((seqM)(((bind)(readTVar(chan.free), (lambda n: check(n > 0)))), modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ())))), writeTChan(  #85 (line in Coconut source)
+        chan.chan, x))  #86 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTBChan)  #81 (line in Coconut source)
@@ -266,7 +267,11 @@ def tryWriteTBChan(chan: TBChan[_coconut_typevar_A_6], x: _coconut_typevar_A_6) 
     tryWriteTBChan :: TBChan a -> a -> STM Bool
     -- False if it's full
     """  #94 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(((bind)(readTVar(chan.free), (lambda n: (seqM)((seqM)(modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), writeTChan(chan.chan, x)), pure(True)) if n > 0 else pure(False)))), STM.__pure__)  #95 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(((bind)(  #95 (line in Coconut source)
+        readTVar(chan.free),  #96 (line in Coconut source)
+            (lambda n: (seqM)((seqM)(modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), writeTChan(chan.chan, x)), pure(True)) if n > 0 else pure(  #98 (line in Coconut source)
+                False)))),  #99 (line in Coconut source)
+        STM.__pure__)  #102 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryWriteTBChan)  #90 (line in Coconut source)
@@ -325,4 +330,18 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(freeSlotsTBChan)  #127 (line in
 estimateFreeSlotsTBChan = freeSlotsTBChan  #137 (line in Coconut source)
 
 
-__all__ = ["TBChan", "newTBChan", "newTBChanIO", "readTBChan", "tryReadTBChan", "peekTBChan", "tryPeekTBChan", "writeTBChan", "tryWriteTBChan", "unGetTBChan", "isEmptyTBChan", "isFullTBChan", "freeSlotsTBChan", "estimateFreeSlotsTBChan"]  #140 (line in Coconut source)
+__all__ = [  #140 (line in Coconut source)
+    "TBChan",  #141 (line in Coconut source)
+    "newTBChan",  #142 (line in Coconut source)
+    "newTBChanIO",  #143 (line in Coconut source)
+    "readTBChan",  #144 (line in Coconut source)
+    "tryReadTBChan",  #145 (line in Coconut source)
+    "peekTBChan",  #146 (line in Coconut source)
+    "tryPeekTBChan",  #147 (line in Coconut source)
+    "writeTBChan",  #148 (line in Coconut source)
+    "tryWriteTBChan",  #149 (line in Coconut source)
+    "unGetTBChan",  #150 (line in Coconut source)
+    "isEmptyTBChan",  #151 (line in Coconut source)
+    "isFullTBChan",  #152 (line in Coconut source)
+    "freeSlotsTBChan",  #153 (line in Coconut source)
+    "estimateFreeSlotsTBChan"]  #154 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeedc76f
+# __coconut_hash__ = 0x5305e768
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/UnliftIO/Async.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ MonadUnliftIO, with functions that put a limit on how many threads they use
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -215,7 +215,9 @@ def _pooled(size: int, actions: _coconut.typing.Iterable[T.Any]) -> IO[T.Any]:  
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(work, None, {"T": lambda: T})  #102 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((fmap))(lambda results: [x for _, x in sorted(flatten(results), key=_coconut.operator.itemgetter((0)))], _Async.replicateConcurrently(min(size, len(numbered)), IO(work)))  #106 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #106 (line in Coconut source)
+        lambda results: [x for _, x in sorted(flatten(results), key=_coconut.operator.itemgetter((0)))],  #107 (line in Coconut source)
+        _Async.replicateConcurrently(min(size, len(numbered)), IO(work)))  #106 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pooled)  #90 (line in Coconut source)
@@ -820,7 +822,8 @@ else:  #290 (line in Coconut source)
                 run = _coconut_match_set_name_run  #298 (line in Coconut source)
                 actions = _coconut_match_set_name_actions  #298 (line in Coconut source)
 
-                _coconut_where_first_0, *_coconut_where_options_0 = [_run_flat(*_flat(run, option)) for option in _options(actions)] or [throwIO(EmptyWithNoAlternative),]  #299 (line in Coconut source)
+                _coconut_where_first_0, *_coconut_where_options_0 = [_run_flat(*_flat(run, option)) for option in _options(actions)] or [  #299 (line in Coconut source)
+                    throwIO(EmptyWithNoAlternative),]  #300 (line in Coconut source)
 
 
                 return (reduce(lambda a, b: fmap(((lambda _coconut_obj: _coconut_obj.x) if TYPE_CHECKING else _coconut.operator.attrgetter("x")), _Async.race(_unmasked(a), _unmasked(b))), _coconut_where_options_0, _coconut_where_first_0),), _coconut.operator.itemgetter((0))  #298 (line in Coconut source)
@@ -909,4 +912,73 @@ else:  #304 (line in Coconut source)
 EmptyWithNoAlternative = ConcException("empty, with no alternative")  #312 (line in Coconut source)
 
 
-__all__ = ["Async", "async_", "asyncBound", "asyncOn", "withAsync", "withAsyncBound", "withAsyncOn", "wait", "poll", "waitCatch", "cancel", "uninterruptibleCancel", "cancelWith", "asyncThreadId", "waitSTM", "pollSTM", "waitCatchSTM", "waitAny", "waitAnyCatch", "waitAnyCancel", "waitAnyCatchCancel", "waitEither", "waitEitherCatch", "waitEitherCancel", "waitEitherCatchCancel", "waitEither_", "waitBoth", "waitAnySTM", "waitAnyCatchSTM", "waitEitherSTM", "waitEitherCatchSTM", "waitEitherSTM_", "waitBothSTM", "link", "link2", "race", "race_", "concurrently", "concurrently_", "mapConcurrently", "forConcurrently", "mapConcurrently_", "forConcurrently_", "replicateConcurrently", "replicateConcurrently_", "AsyncCancelled", "pooledMapConcurrentlyN", "pooledMapConcurrently", "pooledMapConcurrentlyN_", "pooledMapConcurrently_", "pooledForConcurrentlyN", "pooledForConcurrently", "pooledForConcurrentlyN_", "pooledForConcurrently_", "pooledReplicateConcurrentlyN", "pooledReplicateConcurrently", "pooledReplicateConcurrentlyN_", "pooledReplicateConcurrently_", "Concurrently", "ConcException", "Conc", "conc", "runConc", "asyncWithUnmask", "asyncOnWithUnmask", "withAsyncWithUnmask", "withAsyncOnWithUnmask", "runConcurrently", "EmptyWithNoAlternative"]  #315 (line in Coconut source)
+__all__ = [  #315 (line in Coconut source)
+    "Async",  #316 (line in Coconut source)
+    "async_",  #317 (line in Coconut source)
+    "asyncBound",  #318 (line in Coconut source)
+    "asyncOn",  #319 (line in Coconut source)
+    "withAsync",  #320 (line in Coconut source)
+    "withAsyncBound",  #321 (line in Coconut source)
+    "withAsyncOn",  #322 (line in Coconut source)
+    "wait",  #323 (line in Coconut source)
+    "poll",  #324 (line in Coconut source)
+    "waitCatch",  #325 (line in Coconut source)
+    "cancel",  #326 (line in Coconut source)
+    "uninterruptibleCancel",  #327 (line in Coconut source)
+    "cancelWith",  #328 (line in Coconut source)
+    "asyncThreadId",  #329 (line in Coconut source)
+    "waitSTM",  #330 (line in Coconut source)
+    "pollSTM",  #331 (line in Coconut source)
+    "waitCatchSTM",  #332 (line in Coconut source)
+    "waitAny",  #333 (line in Coconut source)
+    "waitAnyCatch",  #334 (line in Coconut source)
+    "waitAnyCancel",  #335 (line in Coconut source)
+    "waitAnyCatchCancel",  #336 (line in Coconut source)
+    "waitEither",  #337 (line in Coconut source)
+    "waitEitherCatch",  #338 (line in Coconut source)
+    "waitEitherCancel",  #339 (line in Coconut source)
+    "waitEitherCatchCancel",  #340 (line in Coconut source)
+    "waitEither_",  #341 (line in Coconut source)
+    "waitBoth",  #342 (line in Coconut source)
+    "waitAnySTM",  #343 (line in Coconut source)
+    "waitAnyCatchSTM",  #344 (line in Coconut source)
+    "waitEitherSTM",  #345 (line in Coconut source)
+    "waitEitherCatchSTM",  #346 (line in Coconut source)
+    "waitEitherSTM_",  #347 (line in Coconut source)
+    "waitBothSTM",  #348 (line in Coconut source)
+    "link",  #349 (line in Coconut source)
+    "link2",  #350 (line in Coconut source)
+    "race",  #351 (line in Coconut source)
+    "race_",  #352 (line in Coconut source)
+    "concurrently",  #353 (line in Coconut source)
+    "concurrently_",  #354 (line in Coconut source)
+    "mapConcurrently",  #355 (line in Coconut source)
+    "forConcurrently",  #356 (line in Coconut source)
+    "mapConcurrently_",  #357 (line in Coconut source)
+    "forConcurrently_",  #358 (line in Coconut source)
+    "replicateConcurrently",  #359 (line in Coconut source)
+    "replicateConcurrently_",  #360 (line in Coconut source)
+    "AsyncCancelled",  #361 (line in Coconut source)
+    "pooledMapConcurrentlyN",  #362 (line in Coconut source)
+    "pooledMapConcurrently",  #363 (line in Coconut source)
+    "pooledMapConcurrentlyN_",  #364 (line in Coconut source)
+    "pooledMapConcurrently_",  #365 (line in Coconut source)
+    "pooledForConcurrentlyN",  #366 (line in Coconut source)
+    "pooledForConcurrently",  #367 (line in Coconut source)
+    "pooledForConcurrentlyN_",  #368 (line in Coconut source)
+    "pooledForConcurrently_",  #369 (line in Coconut source)
+    "pooledReplicateConcurrentlyN",  #370 (line in Coconut source)
+    "pooledReplicateConcurrently",  #371 (line in Coconut source)
+    "pooledReplicateConcurrentlyN_",  #372 (line in Coconut source)
+    "pooledReplicateConcurrently_",  #373 (line in Coconut source)
+    "Concurrently",  #374 (line in Coconut source)
+    "ConcException",  #375 (line in Coconut source)
+    "Conc",  #376 (line in Coconut source)
+    "conc",  #377 (line in Coconut source)
+    "runConc",  #378 (line in Coconut source)
+    "asyncWithUnmask",  #379 (line in Coconut source)
+    "asyncOnWithUnmask",  #380 (line in Coconut source)
+    "withAsyncWithUnmask",  #381 (line in Coconut source)
+    "withAsyncOnWithUnmask",  #382 (line in Coconut source)
+    "runConcurrently",  #383 (line in Coconut source)
+    "EmptyWithNoAlternative"]  #384 (line in Coconut source)

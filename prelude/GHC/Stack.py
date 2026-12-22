@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeb577cb7
+# __coconut_hash__ = 0x92e594e6
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/GHC/Stack.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ tail call isn't on the stack, since Coconut optimizes tail calls (use
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -189,7 +189,9 @@ def _location(frame: _types.FrameType, line: int) -> SrcLoc:  #45 (line in Cocon
     path = frame.f_code.co_filename  #47 (line in Coconut source)
     module = frame.f_globals.get("__name__", "?")  #48 (line in Coconut source)
     found = _source_line.search(_linecache.getline(path, line).rstrip())  #49 (line in Coconut source)
-    return (SrcLoc(module, path.removesuffix(".py") + ".coco", int(found.group(1))) if found else SrcLoc(module, path, line))  #50 (line in Coconut source)
+    return (  #50 (line in Coconut source)
+        SrcLoc(module, path.removesuffix(".py") + ".coco", int(found.group(1))) if found  #51 (line in Coconut source)
+        else SrcLoc(module, path, line))  #52 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_location)  #45 (line in Coconut source)
@@ -199,12 +201,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_location)  #45 (line in Coconu
 def _is_runtime(frame: _types.FrameType) -> bool:  #56 (line in Coconut source)
     """Whether frame is in Coconut's runtime (the header, or the __coconut__ module)."""  #57 (line in Coconut source)
     if TYPE_CHECKING:  #58 (line in Coconut source)
-        return (frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__" or frame.f_code.co_name.startswith(("_coconut", "tail_call_optimized_func")))  #58 (line in Coconut source)
-    else:  #58 (line in Coconut source)
-        _coconut_tail_operand_0 = frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__"  #58 (line in Coconut source)
-        if _coconut_tail_operand_0:  #58 (line in Coconut source)
-            return _coconut_tail_operand_0  #58 (line in Coconut source)
-        return _coconut_tail_call_of(frame.f_code.co_name.startswith)(("_coconut", "tail_call_optimized_func"))  #58 (line in Coconut source)
+        return (frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__"  #59 (line in Coconut source)
+            or frame.f_code.co_name.startswith(("_coconut", "tail_call_optimized_func")))  #60 (line in Coconut source)
+    else:  #59 (line in Coconut source)
+        _coconut_tail_operand_0 = frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__"  #59 (line in Coconut source)
+        if _coconut_tail_operand_0:  #60 (line in Coconut source)
+            return _coconut_tail_operand_0  #60 (line in Coconut source)
+        return _coconut_tail_call_of(frame.f_code.co_name.startswith)(("_coconut", "tail_call_optimized_func"))  #60 (line in Coconut source)
 
 
 
@@ -213,7 +216,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_runtime)  #56 (line in Coco
 
 def _frames(innermost: _types.FrameType) -> _coconut.typing.Sequence[_types.FrameType]:  #64 (line in Coconut source)
     """The frames from innermost out, without Coconut's."""  #65 (line in Coconut source)
-    return ((list)((filter)(lambda frame: not _is_runtime(frame), unfold(_unwind, innermost))))  #66 (line in Coconut source)
+    return (  #66 (line in Coconut source)
+        (list)(  #69 (line in Coconut source)
+        (filter)(lambda frame: not _is_runtime(frame),  #68 (line in Coconut source)
+        unfold(_unwind, innermost))))  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_frames)  #64 (line in Coconut source)
@@ -224,7 +230,9 @@ def _stack_from(innermost: _types.FrameType) -> CallStack:  #73 (line in Coconut
     _coconut_where_frames_0 = _frames(innermost)  #79 (line in Coconut source)
 
 
-    return CallStack(tuple(((callee.f_code.co_name, _location(caller, caller.f_lineno)) for callee, caller in zip(_coconut_where_frames_0, _coconut_where_frames_0[1:]))))  #75 (line in Coconut source)
+    return CallStack(tuple(  #75 (line in Coconut source)
+        ((callee.f_code.co_name, _location(caller, caller.f_lineno))  #76 (line in Coconut source)
+        for callee, caller in zip(_coconut_where_frames_0, _coconut_where_frames_0[1:]))))  #77 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_stack_from)  #73 (line in Coconut source)
 
@@ -236,10 +244,13 @@ def _called_from(inside: str) -> Maybe[SrcLoc]:  #82 (line in Coconut source)
     that's not in the prelude (which it is if the function that called them
     was optimized away as a tail call).
     """  #87 (line in Coconut source)
-    frame = next((f for f in unfold(_unwind, _sys._getframe(1)) if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith(inside)), None)  #88 (line in Coconut source)
+    frame = next((  #88 (line in Coconut source)
+            f for f in unfold(_unwind, _sys._getframe(1))  #90 (line in Coconut source)
+            if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith(inside)),  #91 (line in Coconut source)
+        None)  #93 (line in Coconut source)
     if frame is None or _is_library(frame.f_globals.get("__name__", "")):  #95 (line in Coconut source)
         return nothing  #95 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(_location(frame, frame.f_lineno))  #95 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(_location(frame, frame.f_lineno))  #96 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_called_from)  #82 (line in Coconut source)
@@ -312,7 +323,9 @@ def prettyCallStack(stack: CallStack) -> str:  #144 (line in Coconut source)
     """
     prettyCallStack :: CallStack -> String
     """  #147 (line in Coconut source)
-    return "\n".join(["CallStack (from HasCallStack):",] + ["  {_coconut_format_0}, called at {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(prettySrcLoc(loc))) for name, loc in stack.calls]) if stack.calls else ""  #148 (line in Coconut source)
+    return "\n".join(  #148 (line in Coconut source)
+        ["CallStack (from HasCallStack):",] + ["  {_coconut_format_0}, called at {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(prettySrcLoc(loc))) for name, loc in stack.calls]  #149 (line in Coconut source)
+        ) if stack.calls else ""  #150 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyCallStack)  #144 (line in Coconut source)
@@ -341,4 +354,16 @@ def errorWithStackTrace(msg: str) -> T.NoReturn:  #162 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorWithStackTrace)  #162 (line in Coconut source)
 
 
-__all__ = ["SrcLoc", "CallStack", "emptyCallStack", "callStack", "getCallStack", "fromCallSiteList", "pushCallStack", "popCallStack", "prettySrcLoc", "prettyCallStack", "currentCallStack", "errorWithStackTrace"]  #169 (line in Coconut source)
+__all__ = [  #169 (line in Coconut source)
+    "SrcLoc",  #170 (line in Coconut source)
+    "CallStack",  #171 (line in Coconut source)
+    "emptyCallStack",  #172 (line in Coconut source)
+    "callStack",  #173 (line in Coconut source)
+    "getCallStack",  #174 (line in Coconut source)
+    "fromCallSiteList",  #175 (line in Coconut source)
+    "pushCallStack",  #176 (line in Coconut source)
+    "popCallStack",  #177 (line in Coconut source)
+    "prettySrcLoc",  #178 (line in Coconut source)
+    "prettyCallStack",  #179 (line in Coconut source)
+    "currentCallStack",  #180 (line in Coconut source)
+    "errorWithStackTrace"]  #181 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3c80a673
+# __coconut_hash__ = 0xf6a96dc7
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/base/io.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ The IO monad and basic input and output.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -524,9 +524,9 @@ else:  #167 (line in Coconut source)
                 file = _file(handle, location)  #176 (line in Coconut source)
                 ahead = _take_ahead(file)  #177 (line in Coconut source)
                 line = ahead if ahead == "\n" else ahead + file.readline() if ahead else file.readline()  #178 (line in Coconut source)
-                if not line:  #179 (line in Coconut source)
-                    return _coconut_tail_call_of(_throw_eof)(location, handle)  #179 (line in Coconut source)
-                return _coconut_tail_call_of(line.removesuffix)("\n" if (isinstance)(line, str) else b"\n")  #179 (line in Coconut source)
+                if not line:  #180 (line in Coconut source)
+                    return _coconut_tail_call_of(_throw_eof)(location, handle)  #180 (line in Coconut source)
+                return _coconut_tail_call_of(line.removesuffix)("\n" if (isinstance)(line, str) else b"\n")  #181 (line in Coconut source)
 
 
 
@@ -724,4 +724,27 @@ def userError(msg: str) -> BaseException:  #309 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(userError)  #309 (line in Coconut source)
 
 
-__all__ = ["IO", "asIO", "unIO", "unsafePerformIO", "fixIO", "runIO", "putStr", "putChar", "putStrLn", "print", "getChar", "getLine", "getContents", "interact", "readIO", "readLn", "FilePath", "readFile", "writeFile", "appendFile", "IOError", "ioError", "userError"]  #317 (line in Coconut source)
+__all__ = [  #317 (line in Coconut source)
+    "IO",  #318 (line in Coconut source)
+    "asIO",  #319 (line in Coconut source)
+    "unIO",  #320 (line in Coconut source)
+    "unsafePerformIO",  #321 (line in Coconut source)
+    "fixIO",  #322 (line in Coconut source)
+    "runIO",  #323 (line in Coconut source)
+    "putStr",  #324 (line in Coconut source)
+    "putChar",  #325 (line in Coconut source)
+    "putStrLn",  #326 (line in Coconut source)
+    "print",  #327 (line in Coconut source)
+    "getChar",  #328 (line in Coconut source)
+    "getLine",  #329 (line in Coconut source)
+    "getContents",  #330 (line in Coconut source)
+    "interact",  #331 (line in Coconut source)
+    "readIO",  #332 (line in Coconut source)
+    "readLn",  #333 (line in Coconut source)
+    "FilePath",  #334 (line in Coconut source)
+    "readFile",  #335 (line in Coconut source)
+    "writeFile",  #336 (line in Coconut source)
+    "appendFile",  #337 (line in Coconut source)
+    "IOError",  #338 (line in Coconut source)
+    "ioError",  #339 (line in Coconut source)
+    "userError"]  #340 (line in Coconut source)

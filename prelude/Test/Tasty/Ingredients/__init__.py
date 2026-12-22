@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5844bad3
+# __coconut_hash__ = 0xb13fcfa7
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Ingredients/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ suite's ingredients that agrees to run, given the options, does.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -426,7 +426,8 @@ else:  #73 (line in Coconut source)
                 options2 = _coconut_match_set_name_options2  #79 (line in Coconut source)
                 report2 = _coconut_match_set_name_report2  #79 (line in Coconut source)
 
-                return TestReporter([*options1, *options2], lambda options, tree: _both(report1(options, tree), report2(options, tree)))  #79 (line in Coconut source)
+                return TestReporter(  #79 (line in Coconut source)
+                    [*options1, *options2], lambda options, tree: _both(report1(options, tree), report2(options, tree)))  #80 (line in Coconut source)
 
         if not _coconut_match_check_2:  #82 (line in Coconut source)
             if TYPE_CHECKING:  #82 (line in Coconut source)
@@ -520,7 +521,10 @@ else:  #85 (line in Coconut source)
                             return lambda time: ((fmap)(all, concurrently(end1(time), end2(time))))  #92 (line in Coconut source)
 
                     return _coconut_lambda_0  #92 (line in Coconut source)
-                return _coconut_tail_call_of(Just)(lambda statuses: ((fmap)(((lambda _coconut_lambda_arg_0: ([(lambda time: ((fmap)(all, concurrently(end1(time), end2(time))))) for [end1, end2] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: statuses, )))), concurrently(f(statuses), g(statuses)))))  #87 (line in Coconut source)
+                return _coconut_tail_call_of(Just)(lambda statuses:  #87 (line in Coconut source)
+                    ((fmap)(  #88 (line in Coconut source)
+                        ((lambda _coconut_lambda_arg_0: ([(lambda time: ((fmap)(all, concurrently(end1(time), end2(time))))) for  #89 (line in Coconut source)
+                    [end1, end2] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: statuses, )))), concurrently(f(statuses), g(statuses)))))  #88 (line in Coconut source)
 
         if not _coconut_match_check_3:  #92 (line in Coconut source)
             if TYPE_CHECKING:  #92 (line in Coconut source)
@@ -563,4 +567,12 @@ else:  #85 (line in Coconut source)
 
 
 
-__all__ = ["Ingredient", "TestReporter", "TestManager", "tryIngredients", "ingredientOptions", "ingredientsOptions", "suiteOptions", "composeReporters"]  #96 (line in Coconut source)
+__all__ = [  #96 (line in Coconut source)
+    "Ingredient",  #97 (line in Coconut source)
+    "TestReporter",  #98 (line in Coconut source)
+    "TestManager",  #99 (line in Coconut source)
+    "tryIngredients",  #100 (line in Coconut source)
+    "ingredientOptions",  #101 (line in Coconut source)
+    "ingredientsOptions",  #102 (line in Coconut source)
+    "suiteOptions",  #103 (line in Coconut source)
+    "composeReporters"]  #104 (line in Coconut source)

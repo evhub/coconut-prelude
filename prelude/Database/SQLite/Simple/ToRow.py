@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x401cf40f
+# __coconut_hash__ = 0x8f4baefe
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/ToRow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Database.SQLite.Simple.ToRow: what a value is as the parameters of a query.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -187,7 +187,7 @@ else:  #16 (line in Coconut source)
             if _coconut_match_check_0:  #26 (line in Coconut source)
                 x = _coconut_match_set_name_x  #26 (line in Coconut source)
 
-                return ((list)((map)(toField, x)))  #26 (line in Coconut source)
+                return ((list)((map)(toField, x)))  #28 (line in Coconut source)
 
         if not _coconut_match_check_0:  #31 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #31 (line in Coconut source)
@@ -241,4 +241,5 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_row)  #40 (line in Coconut 
 _SCALARS = (Just, Nothing, Null, SQLInteger, SQLFloat, SQLText, SQLBlob, SQLNull, UTCTime, Day)  #45 (line in Coconut source)
 
 
-__all__ = ["toRow",]  #48 (line in Coconut source)
+__all__ = [  #48 (line in Coconut source)
+    "toRow",]  #49 (line in Coconut source)

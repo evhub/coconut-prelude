@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x34b941ca
+# __coconut_hash__ = 0x5bdef11e
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/Time/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ System.Time.Extra (the extra package): sleeping, timing, and timeouts, in second
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -149,11 +149,11 @@ def showDuration(seconds: float) -> str:  #34 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_parts_0, None, {"float": lambda: float, "str": lambda: str})  #44 (line in Coconut source)
 
 
-    if seconds >= 3600:  #39 (line in Coconut source)
-        return _coconut_tail_call_of(_coconut_where_parts_0)(seconds / 60, "h", "m")  #39 (line in Coconut source)
-    if seconds >= 60:  #39 (line in Coconut source)
-        return _coconut_tail_call_of(_coconut_where_parts_0)(seconds, "m", "s")  #39 (line in Coconut source)
-    return showDP(2, seconds) + "s"  #39 (line in Coconut source)
+    if seconds >= 3600:  #40 (line in Coconut source)
+        return _coconut_tail_call_of(_coconut_where_parts_0)(seconds / 60, "h", "m")  #40 (line in Coconut source)
+    if seconds >= 60:  #41 (line in Coconut source)
+        return _coconut_tail_call_of(_coconut_where_parts_0)(seconds, "m", "s")  #41 (line in Coconut source)
+    return showDP(2, seconds) + "s"  #42 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showDuration)  #34 (line in Coconut source)
 
@@ -176,4 +176,11 @@ def duration(action: T.Any) -> T.Any:  #56 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(duration)  #56 (line in Coconut source)
 
 
-__all__ = ["Seconds", "sleep", "timeout", "showDuration", "offsetTime", "offsetTimeIncrease", "duration"]  #64 (line in Coconut source)
+__all__ = [  #64 (line in Coconut source)
+    "Seconds",  #65 (line in Coconut source)
+    "sleep",  #66 (line in Coconut source)
+    "timeout",  #67 (line in Coconut source)
+    "showDuration",  #68 (line in Coconut source)
+    "offsetTime",  #69 (line in Coconut source)
+    "offsetTimeIncrease",  #70 (line in Coconut source)
+    "duration"]  #71 (line in Coconut source)

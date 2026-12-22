@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8aa8ecfe
+# __coconut_hash__ = 0x7eb901b1
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/Parsec/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -46,7 +46,7 @@ or, with do notation, where expr is then a parser rather than a function,
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -522,7 +522,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unknown)  #193 (line in Coconu
 
 
 def _merge(e1: _Err, e2: _Err) -> _Err:  #196 (line in Coconut source)
-    return (e1 if e1.messages and not e2.messages else e2 if e2.messages and not e1.messages else _Err(e1.index, e1.messages + e2.messages, e1.state) if e1.index == e2.index else e1 if e1.index > e2.index else e2)  #196 (line in Coconut source)
+    return (e1 if e1.messages and not e2.messages  #197 (line in Coconut source)
+        else e2 if e2.messages and not e1.messages  #198 (line in Coconut source)
+        else _Err(e1.index, e1.messages + e2.messages, e1.state) if e1.index == e2.index  #199 (line in Coconut source)
+        else e1 if e1.index > e2.index  #200 (line in Coconut source)
+        else e2)  #201 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_merge)  #196 (line in Coconut source)
@@ -530,7 +534,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_merge)  #196 (line in Coconut 
 
 def _set_expect(err: _Err, labels: T.Tuple[str, ...]) -> _Err:  #205 (line in Coconut source)
 # setExpectErrors: replace err's Expect messages with labels
-    return _Err(err.index, tuple((m for m in err.messages if not (isinstance)(m, Expect))) + (tuple((Expect(l) for l in labels)) or (Expect(""),)), err.state)  #207 (line in Coconut source)
+    return _Err(  #207 (line in Coconut source)
+        err.index,  #208 (line in Coconut source)
+        tuple((m for m in err.messages if not (isinstance)(m, Expect))) + (  #209 (line in Coconut source)
+            tuple((Expect(l) for l in labels)) or (Expect(""),)),  #210 (line in Coconut source)
+        err.state)  #212 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_expect)  #205 (line in Coconut source)
@@ -655,7 +663,11 @@ def mergeError(e1: ParseError, e2: ParseError) -> ParseError:  #279 (line in Coc
     -- the error that got further, or both together if they're at the same
     --  position (an error without messages never wins over one with some)
     """  #284 (line in Coconut source)
-    return (e1 if e1.messages and not e2.messages else e2 if e2.messages and not e1.messages else ParseError(e1.errorPos, e1.messages + e2.messages) if e1.errorPos == e2.errorPos else max(e1, e2, key=errorPos))  #285 (line in Coconut source)
+    return (  #285 (line in Coconut source)
+        e1 if e1.messages and not e2.messages  #286 (line in Coconut source)
+        else e2 if e2.messages and not e1.messages  #287 (line in Coconut source)
+        else ParseError(e1.errorPos, e1.messages + e2.messages) if e1.errorPos == e2.errorPos  #288 (line in Coconut source)
+        else max(e1, e2, key=errorPos))  #289 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeError)  #279 (line in Coconut source)
@@ -670,7 +682,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_clean)  #293 (line in Coconut 
 
 
 def _commas_or(ms: T.List[str]) -> str:  #298 (line in Coconut source)
-    return ("" if not ms else ms[0] if len(ms) == 1 else ", ".join(ms[:-1]) + " or " + ms[-1])  #298 (line in Coconut source)
+    return ("" if not ms  #299 (line in Coconut source)
+        else ms[0] if len(ms) == 1  #300 (line in Coconut source)
+        else ", ".join(ms[:-1]) + " or " + ms[-1])  #301 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_commas_or)  #298 (line in Coconut source)
@@ -706,7 +720,10 @@ def showErrorMessages(msgs: _coconut.typing.Iterable[Message]) -> str:  #310 (li
 # Parsers:
 
 
-    return ((("\n") + ("\n".join(_clean((_coconut_where_show_sys_0, _show_many("unexpected", _coconut_where_unexpect_0), _show_many("expecting", _coconut_where_expect_0), _show_many("", _coconut_where_other_0)))))) if _coconut_where_ordered_0 else "unknown parse error")  #315 (line in Coconut source)
+    return (  #315 (line in Coconut source)
+        (("\n") + (  #317 (line in Coconut source)
+        "\n".join(_clean((_coconut_where_show_sys_0, _show_many("unexpected", _coconut_where_unexpect_0), _show_many("expecting", _coconut_where_expect_0), _show_many("", _coconut_where_other_0)))))) if  #316 (line in Coconut source)
+        _coconut_where_ordered_0 else "unknown parse error")  #317 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showErrorMessages)  #310 (line in Coconut source)
 
@@ -1668,7 +1685,8 @@ def _on_ok(frame: _Frame, ok: _Ok, above: _Stack) -> _Reply:  #460 (line in Coco
         func = _coconut_match_set_name_func  #462 (line in Coconut source)
         bind_start = _coconut_match_set_name_bind_start  #462 (line in Coconut source)
     if _coconut_case_match_check_1 is True:  #462 (line in Coconut source)
-        return _coconut_tail_call_of(_parse)(asParsec(func(ok.value)), ok.index, ok.state, (_ThenK(bind_start, ok.index, ok.err), above))  #463 (line in Coconut source)
+        return _coconut_tail_call_of(_parse)(  #463 (line in Coconut source)
+            asParsec(func(ok.value)), ok.index, ok.state, (_ThenK(bind_start, ok.index, ok.err), above))  #464 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #466 (line in Coconut source)
         if TYPE_CHECKING:  #466 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #466 (line in Coconut source)
@@ -1775,8 +1793,10 @@ def _on_ok(frame: _Frame, ok: _Ok, above: _Stack) -> _Reply:  #460 (line in Coco
             iter_start = _coconut_match_set_name_iter_start  #475 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #475 (line in Coconut source)
             if ok.index == iter_start:  #476 (line in Coconut source)
-                raise ValueError("Text.ParserCombinators.Parsec.Prim.many: combinator 'many' is applied to a parser that accepts an empty string.")  #477 (line in Coconut source)
-            return _coconut_tail_call_of(_parse)(repeated, ok.index, ok.state, (_ManyK(repeated, (ok.value, items), ok.index, ok.state), above))  #480 (line in Coconut source)
+                raise ValueError(  #477 (line in Coconut source)
+                    "Text.ParserCombinators.Parsec.Prim.many: combinator 'many' is applied to a parser that accepts an empty string.")  #478 (line in Coconut source)
+            return _coconut_tail_call_of(_parse)(  #480 (line in Coconut source)
+                repeated, ok.index, ok.state, (_ManyK(repeated, (ok.value, items), ok.index, ok.state), above))  #481 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #483 (line in Coconut source)
         pass  #484 (line in Coconut source)
 # the other frames pass a successful reply through unchanged
@@ -1896,7 +1916,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on_error)  #489 (line in Cocon
 
 def _unroll(items: T.Tuple[T.Any, ...]) -> T.List[T.Any]:  #509 (line in Coconut source)
     """The list a cons list (x, (y, (z, ()))) built in reverse holds, in order."""  #510 (line in Coconut source)
-    return ((list)((reversed)((list)((map)(_coconut.operator.itemgetter((0)), (takewhile)(bool, iterate(_coconut.operator.itemgetter((1)), items)))))))  #511 (line in Coconut source)
+    return (  #511 (line in Coconut source)
+        (list)(  #517 (line in Coconut source)
+        (reversed)(  #516 (line in Coconut source)
+        (list)(  #515 (line in Coconut source)
+        (map)(_coconut.operator.itemgetter((0)),  #514 (line in Coconut source)
+        (takewhile)(bool,  #513 (line in Coconut source)
+        iterate(_coconut.operator.itemgetter((1)), items)))))))  #512 (line in Coconut source)
 
 
 # Running parsers:
@@ -2062,7 +2088,10 @@ def _satisfy(pred: _coconut.typing.Callable[[str], bool], st: _State, idx: int) 
     _coconut_where_at_0 = idx - st.base  #588 (line in Coconut source)
 
 
-    return (_Ok(st.inp[_coconut_where_at_0], idx + 1, st, _unknown(idx + 1, st)) if _coconut_where_at_0 < len(st.inp) and pred(st.inp[_coconut_where_at_0]) else _Error(_Err(idx, (SysUnExpect(_show_token(st.inp[_coconut_where_at_0]) if _coconut_where_at_0 < len(st.inp) else ""),), st), False))  #583 (line in Coconut source)
+    return (  #583 (line in Coconut source)
+        _Ok(st.inp[_coconut_where_at_0], idx + 1, st, _unknown(idx + 1, st))  #584 (line in Coconut source)
+        if _coconut_where_at_0 < len(st.inp) and pred(st.inp[_coconut_where_at_0])  #585 (line in Coconut source)
+        else _Error(_Err(idx, (SysUnExpect(_show_token(st.inp[_coconut_where_at_0]) if _coconut_where_at_0 < len(st.inp) else ""),), st), False))  #586 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_satisfy)  #582 (line in Coconut source)
 
@@ -2083,7 +2112,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(string)  #591 (line in Coconut 
 def _string(s: str, st: _State, idx: int) -> _Reply:  #600 (line in Coconut source)
     if st.inp.startswith(s, idx - st.base):  #601 (line in Coconut source)
         return _Ok(s, idx + len(s), st, _unknown(idx + len(s), st))  #601 (line in Coconut source)
-    return _coconut_tail_call_of(_tokens)(_show_token, const, s, st, idx)  #601 (line in Coconut source)
+    return _coconut_tail_call_of(_tokens)(  #601 (line in Coconut source)
+        _show_token, const, s, st, idx)  #602 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_string)  #600 (line in Coconut source)
@@ -2096,7 +2126,10 @@ def _tokens(show_tokens: _coconut.typing.Callable[[T.Any], str], next_pos: T.Any
     _coconut_where_found_0 = _coconut_where_ahead_0[_coconut_where_matched_0:_coconut_where_matched_0 + 1]  #615 (line in Coconut source)
 
 
-    return (_Ok(toks, _coconut_where_end_0, st._replace(pos=next_pos(_position(st, idx), toks), start=_coconut_where_end_0), _unknown(_coconut_where_end_0, st)) if _coconut_where_matched_0 == len(toks) else _Error(_Err(idx, (SysUnExpect(show_tokens(_coconut_where_found_0) if _coconut_where_found_0 else ""), Expect(show_tokens(toks))), st), _coconut_where_matched_0 > 0))  #607 (line in Coconut source)
+    return (  #607 (line in Coconut source)
+        _Ok(toks, _coconut_where_end_0, st._replace(pos=next_pos(_position(st, idx), toks), start=_coconut_where_end_0), _unknown(_coconut_where_end_0, st))  #608 (line in Coconut source)
+        if _coconut_where_matched_0 == len(toks)  #609 (line in Coconut source)
+        else _Error(_Err(idx, (SysUnExpect(show_tokens(_coconut_where_found_0) if _coconut_where_found_0 else ""), Expect(show_tokens(toks))), st), _coconut_where_matched_0 > 0))  #610 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tokens)  #606 (line in Coconut source)
 
@@ -2157,7 +2190,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(token)  #638 (line in Coconut s
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #650 (line in Coconut source)
 
-def tokenPrim(showTok: _coconut.typing.Callable[[T.Any], str], nextPos: _coconut.typing.Callable[[SourcePos, T.Any, T.Any], SourcePos], test: _coconut.typing.Callable[[T.Any], Maybe[_coconut_typevar_A_6]]) -> Parsec[_coconut_typevar_A_6]:  #650 (line in Coconut source)
+def tokenPrim(  #650 (line in Coconut source)
+    showTok: _coconut.typing.Callable[[T.Any], str], nextPos: _coconut.typing.Callable[[SourcePos, T.Any, T.Any], SourcePos], test: _coconut.typing.Callable[[T.Any], Maybe[_coconut_typevar_A_6]]  #651 (line in Coconut source)
+    ) -> Parsec[_coconut_typevar_A_6]:  #652 (line in Coconut source)
     """
     tokenPrim :: (t -> String) -> (SourcePos -> t -> [t] -> SourcePos) -> (t -> Maybe a) -> Parsec [t] u a
     -- like token, but nextPos computes the next token's position from this
@@ -2183,7 +2218,10 @@ def string_(s: str) -> Parsec:  #661 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(string_)  #661 (line in Coconut source)
 
 
-eof: Parsec[Unit] = _Prim(lambda st, idx: (_Ok((), idx, st, _unknown(idx, st)) if idx - st.base >= len(st.inp) else _Error(_Err(idx, (UnExpect(_show_char(st.inp[idx - st.base])), Expect("end of input")), st), False)))  #671 (line in Coconut source)
+eof: Parsec[Unit] = _Prim(lambda st, idx: (  #671 (line in Coconut source)
+    _Ok((), idx, st, _unknown(idx, st))  #672 (line in Coconut source)
+    if idx - st.base >= len(st.inp)  #673 (line in Coconut source)
+    else _Error(_Err(idx, (UnExpect(_show_char(st.inp[idx - st.base])), Expect("end of input")), st), False)))  #674 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #671 (line in Coconut source)
 
 
@@ -2393,7 +2431,8 @@ class State(_coconut.typing.NamedTuple("State", [("stateInput", 'T.Any'), ("stat
         __reduce__ = _coconut_data_reduce  #793 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('stateInput', 'statePos', 'stateUser'))  #793 (line in Coconut source)
 
-getParserState: Parsec[State] = _Prim(lambda st, idx: _Ok(State(st.inp[idx - st.base:], _position(st, idx), st.user), idx, st, _unknown(idx, st)))  #801 (line in Coconut source)
+getParserState: Parsec[State] = _Prim(  #801 (line in Coconut source)
+    lambda st, idx: _Ok(State(st.inp[idx - st.base:], _position(st, idx), st.user), idx, st, _unknown(idx, st)))  #802 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #801 (line in Coconut source)
 
 
@@ -2777,7 +2816,8 @@ def chainr1(p: Parsec[_coconut_typevar_A_27], op: Parsec[_coconut.typing.Callabl
     chainr1 :: Parsec s u a -> Parsec s u (a -> a -> a) -> Parsec s u a
     -- one or more p separated by op, combined right-associatively
     """  #1028 (line in Coconut source)
-    return _coconut_tail_call_of(asParsec(p).__bind__)(lambda x: _alt(asParsec(op).__bind__(lambda f: _map(lambda y: f(x, y), lazy(lambda: chainr1(p, op)))), _Pure(x)))  #1029 (line in Coconut source)
+    return _coconut_tail_call_of(asParsec(p).__bind__)(  #1029 (line in Coconut source)
+        lambda x: _alt(asParsec(op).__bind__(lambda f: _map(lambda y: f(x, y), lazy(lambda: chainr1(p, op)))), _Pure(x)))  #1030 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(chainr1)  #1024 (line in Coconut source)
@@ -2816,7 +2856,10 @@ def notFollowedBy(p: Parsec[T.Any]) -> Parsec[Unit]:  #1049 (line in Coconut sou
     notFollowedBy :: Show a => Parsec s u a -> Parsec s u ()
     -- succeeds (without consuming input) only if p fails
     """  #1053 (line in Coconut source)
-    return _coconut_tail_call_of(try_)(_alt(try_(p).__bind__(lambda x: unexpected(_show_char(x))), _Pure(())))  #1054 (line in Coconut source)
+    return _coconut_tail_call_of(try_)(  #1054 (line in Coconut source)
+        _alt(  #1055 (line in Coconut source)
+            try_(p).__bind__(lambda x: unexpected(_show_char(x))),  #1056 (line in Coconut source)
+            _Pure(())))  #1057 (line in Coconut source)
 
 
 # The rest of Text.Parsec.Prim and .Combinator:
@@ -2927,4 +2970,123 @@ def parseFromFile(p: Parsec[_coconut_typevar_A_35], path: str) -> IO[Either[Pars
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseFromFile)  #1115 (line in Coconut source)
 
 
-__all__ = ["SourcePos", "sourceName", "sourceLine", "sourceColumn", "Message", "SysUnExpect", "UnExpect", "Expect", "Msg", "messageString", "ParseError", "errorPos", "errorMessages", "errorIsUnknown", "showErrorMessages", "Parsec", "Parser", "GenParser", "parserZero", "asParsec", "lazy", "runParser", "runP", "parse", "parseTest", "satisfy", "string", "string_", "eof", "unexpected", "parserFail", "try_", "lookAhead", "label", "labels", "_coconut_op_U3c_U3f_U3e", "many", "skipMany", "getPosition", "getInput", "getState", "putState", "modifyState", "setState", "updateState", "char", "oneOf", "noneOf", "anyChar", "anyToken", "space", "spaces", "newline", "crlf", "endOfLine", "tab", "upper", "lower", "alphaNum", "letter", "digit", "hexDigit", "octDigit", "choice", "option", "optionMaybe", "optional", "between", "skipMany1", "many1", "sepBy", "sepBy1", "endBy", "endBy1", "sepEndBy", "sepEndBy1", "count", "chainl", "chainl1", "chainr", "chainr1", "manyTill", "notFollowedBy", "SourceName", "Line", "Column", "newPos", "initialPos", "updatePosChar", "updatePosString", "incSourceLine", "incSourceColumn", "setSourceName", "setSourceLine", "setSourceColumn", "messageCompare", "messageEq", "newErrorMessage", "newErrorUnknown", "addErrorMessage", "setErrorMessage", "setErrorPos", "mergeError", "token", "tokens", "tokenPrim", "setPosition", "setInput", "State", "getParserState", "setParserState", "updateParserState", "manyAccum", "parserReturn", "parserBind", "parserPlus", "parsecMap", "parserTrace", "parserTraced", "parseFromFile"]  #1122 (line in Coconut source)
+__all__ = [  #1122 (line in Coconut source)
+    "SourcePos",  #1123 (line in Coconut source)
+    "sourceName",  #1124 (line in Coconut source)
+    "sourceLine",  #1125 (line in Coconut source)
+    "sourceColumn",  #1126 (line in Coconut source)
+    "Message",  #1127 (line in Coconut source)
+    "SysUnExpect",  #1128 (line in Coconut source)
+    "UnExpect",  #1129 (line in Coconut source)
+    "Expect",  #1130 (line in Coconut source)
+    "Msg",  #1131 (line in Coconut source)
+    "messageString",  #1132 (line in Coconut source)
+    "ParseError",  #1133 (line in Coconut source)
+    "errorPos",  #1134 (line in Coconut source)
+    "errorMessages",  #1135 (line in Coconut source)
+    "errorIsUnknown",  #1136 (line in Coconut source)
+    "showErrorMessages",  #1137 (line in Coconut source)
+    "Parsec",  #1138 (line in Coconut source)
+    "Parser",  #1139 (line in Coconut source)
+    "GenParser",  #1140 (line in Coconut source)
+    "parserZero",  #1141 (line in Coconut source)
+    "asParsec",  #1142 (line in Coconut source)
+    "lazy",  #1143 (line in Coconut source)
+    "runParser",  #1144 (line in Coconut source)
+    "runP",  #1145 (line in Coconut source)
+    "parse",  #1146 (line in Coconut source)
+    "parseTest",  #1147 (line in Coconut source)
+    "satisfy",  #1148 (line in Coconut source)
+    "string",  #1149 (line in Coconut source)
+    "string_",  #1150 (line in Coconut source)
+    "eof",  #1151 (line in Coconut source)
+    "unexpected",  #1152 (line in Coconut source)
+    "parserFail",  #1153 (line in Coconut source)
+    "try_",  #1154 (line in Coconut source)
+    "lookAhead",  #1155 (line in Coconut source)
+    "label",  #1156 (line in Coconut source)
+    "labels", "_coconut_op_U3c_U3f_U3e",  #1157 (line in Coconut source)
+    "many",  #1159 (line in Coconut source)
+    "skipMany",  #1160 (line in Coconut source)
+    "getPosition",  #1161 (line in Coconut source)
+    "getInput",  #1162 (line in Coconut source)
+    "getState",  #1163 (line in Coconut source)
+    "putState",  #1164 (line in Coconut source)
+    "modifyState",  #1165 (line in Coconut source)
+    "setState",  #1166 (line in Coconut source)
+    "updateState",  #1167 (line in Coconut source)
+    "char",  #1168 (line in Coconut source)
+    "oneOf",  #1169 (line in Coconut source)
+    "noneOf",  #1170 (line in Coconut source)
+    "anyChar",  #1171 (line in Coconut source)
+    "anyToken",  #1172 (line in Coconut source)
+    "space",  #1173 (line in Coconut source)
+    "spaces",  #1174 (line in Coconut source)
+    "newline",  #1175 (line in Coconut source)
+    "crlf",  #1176 (line in Coconut source)
+    "endOfLine",  #1177 (line in Coconut source)
+    "tab",  #1178 (line in Coconut source)
+    "upper",  #1179 (line in Coconut source)
+    "lower",  #1180 (line in Coconut source)
+    "alphaNum",  #1181 (line in Coconut source)
+    "letter",  #1182 (line in Coconut source)
+    "digit",  #1183 (line in Coconut source)
+    "hexDigit",  #1184 (line in Coconut source)
+    "octDigit",  #1185 (line in Coconut source)
+    "choice",  #1186 (line in Coconut source)
+    "option",  #1187 (line in Coconut source)
+    "optionMaybe",  #1188 (line in Coconut source)
+    "optional",  #1189 (line in Coconut source)
+    "between",  #1190 (line in Coconut source)
+    "skipMany1",  #1191 (line in Coconut source)
+    "many1",  #1192 (line in Coconut source)
+    "sepBy",  #1193 (line in Coconut source)
+    "sepBy1",  #1194 (line in Coconut source)
+    "endBy",  #1195 (line in Coconut source)
+    "endBy1",  #1196 (line in Coconut source)
+    "sepEndBy",  #1197 (line in Coconut source)
+    "sepEndBy1",  #1198 (line in Coconut source)
+    "count",  #1199 (line in Coconut source)
+    "chainl",  #1200 (line in Coconut source)
+    "chainl1",  #1201 (line in Coconut source)
+    "chainr",  #1202 (line in Coconut source)
+    "chainr1",  #1203 (line in Coconut source)
+    "manyTill",  #1204 (line in Coconut source)
+    "notFollowedBy",  #1205 (line in Coconut source)
+    "SourceName",  #1206 (line in Coconut source)
+    "Line",  #1207 (line in Coconut source)
+    "Column",  #1208 (line in Coconut source)
+    "newPos",  #1209 (line in Coconut source)
+    "initialPos",  #1210 (line in Coconut source)
+    "updatePosChar",  #1211 (line in Coconut source)
+    "updatePosString",  #1212 (line in Coconut source)
+    "incSourceLine",  #1213 (line in Coconut source)
+    "incSourceColumn",  #1214 (line in Coconut source)
+    "setSourceName",  #1215 (line in Coconut source)
+    "setSourceLine",  #1216 (line in Coconut source)
+    "setSourceColumn",  #1217 (line in Coconut source)
+    "messageCompare",  #1218 (line in Coconut source)
+    "messageEq",  #1219 (line in Coconut source)
+    "newErrorMessage",  #1220 (line in Coconut source)
+    "newErrorUnknown",  #1221 (line in Coconut source)
+    "addErrorMessage",  #1222 (line in Coconut source)
+    "setErrorMessage",  #1223 (line in Coconut source)
+    "setErrorPos",  #1224 (line in Coconut source)
+    "mergeError",  #1225 (line in Coconut source)
+    "token",  #1226 (line in Coconut source)
+    "tokens",  #1227 (line in Coconut source)
+    "tokenPrim",  #1228 (line in Coconut source)
+    "setPosition",  #1229 (line in Coconut source)
+    "setInput",  #1230 (line in Coconut source)
+    "State",  #1231 (line in Coconut source)
+    "getParserState",  #1232 (line in Coconut source)
+    "setParserState",  #1233 (line in Coconut source)
+    "updateParserState",  #1234 (line in Coconut source)
+    "manyAccum",  #1235 (line in Coconut source)
+    "parserReturn",  #1236 (line in Coconut source)
+    "parserBind",  #1237 (line in Coconut source)
+    "parserPlus",  #1238 (line in Coconut source)
+    "parsecMap",  #1239 (line in Coconut source)
+    "parserTrace",  #1240 (line in Coconut source)
+    "parserTraced",  #1241 (line in Coconut source)
+    "parseFromFile"]  #1242 (line in Coconut source)

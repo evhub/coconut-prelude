@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x422c91a2
+# __coconut_hash__ = 0x48fdadec
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/List/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ Slices of a str are strs, as everywhere in the prelude.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -475,16 +475,17 @@ def replace(old: T.Any, new: T.Any, xs: T.Any) -> T.Any:  #248 (line in Coconut 
     replace :: Eq a => [a] -> [a] -> [a] -> [a]
     -- replaces every occurrence of old
     """  #252 (line in Coconut source)
-    if (isinstance)(xs, str):  #253 (line in Coconut source)
-        return _coconut_tail_call_of(xs.replace)(old, new)  #253 (line in Coconut source)
-    return _coconut_tail_call_of(rebuild)(xs, _replaced(old, new, _seq(xs)))  #253 (line in Coconut source)
+    if (isinstance)(xs, str):  #254 (line in Coconut source)
+        return _coconut_tail_call_of(xs.replace)(old, new)  #254 (line in Coconut source)
+    return _coconut_tail_call_of(rebuild)(xs, _replaced(old, new, _seq(xs)))  #255 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(replace)  #248 (line in Coconut source)
 
 
 def _replaced(old: T.Any, new: T.Any, xs: T.Any) -> _coconut.typing.Iterable[T.Any]:  #259 (line in Coconut source)
-    return (_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: flatten(((*new, x) for x in xs)), _coconut_eager_thunk(lambda: new)))) if not old else _coconut_iter_getitem((flatten(((*new, *piece) for piece in splitOn(old, xs)))), (_coconut.slice(len(new), None))))  #259 (line in Coconut source)
+    return (_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: flatten(((*new, x) for x in xs)), _coconut_eager_thunk(lambda: new)))) if not old  #260 (line in Coconut source)
+        else _coconut_iter_getitem((flatten(((*new, *piece) for piece in splitOn(old, xs)))), (_coconut.slice(len(new), None))))  #261 (line in Coconut source)
 
 
 # Building and transforming:
@@ -692,7 +693,9 @@ def zipWithLongest(func: _coconut.typing.Callable[[Maybe, Maybe], T.Any], xs: _c
     """
     zipWithLongest :: (Maybe a -> Maybe b -> c) -> [a] -> [b] -> [c]
     """  #394 (line in Coconut source)
-    return _coconut_tail_call_of((list))((starmap)(func, zip_longest(_map(Just, xs), _map(Just, ys), fillvalue=nothing)))  #395 (line in Coconut source)
+    return _coconut_tail_call_of((list))(  #395 (line in Coconut source)
+        (starmap)(func,  #397 (line in Coconut source)
+        zip_longest(_map(Just, xs), _map(Just, ys), fillvalue=nothing)))  #396 (line in Coconut source)
 
 
 # Sorting and grouping:
@@ -716,7 +719,9 @@ def groupOnKey(key: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typin
     """
     groupOnKey :: Eq k => (a -> k) -> [a] -> [(k, [a])]
     """  #416 (line in Coconut source)
-    return [(pairs[0][0], _like(xs, [x for _, x in pairs])) for pairs in groupBy(lambda a, b: a[0] == b[0], [(key(x), x) for x in xs])]  #417 (line in Coconut source)
+    return [  #417 (line in Coconut source)
+        (pairs[0][0], _like(xs, [x for _, x in pairs]))  #418 (line in Coconut source)
+        for pairs in groupBy(lambda a, b: a[0] == b[0], [(key(x), x) for x in xs])]  #419 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(groupOnKey)  #413 (line in Coconut source)
@@ -895,7 +900,7 @@ def mergeBy(cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.t
             _coconut_match_set_name_j = _coconut_sentinel  #533 (line in Coconut source)
             i = _coconut_sentinel  #533 (line in Coconut source)
             j = _coconut_sentinel  #533 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #533 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #534 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #533 (line in Coconut source)
         if _coconut_match_args_len == 1:  #533 (line in Coconut source)
@@ -913,7 +918,9 @@ def mergeBy(cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.t
         if _coconut_match_check_0 is False:  #533 (line in Coconut source)
             raise _coconut_FunctionMatchError('def smallest((i, j)) = (', _coconut_match_args)  #533 (line in Coconut source)
 
-        return (None if i == len(_coconut_where_left_0) and j == len(_coconut_where_right_0) else (_coconut_where_left_0[i], (i + 1, j)) if j == len(_coconut_where_right_0) or (i < len(_coconut_where_left_0) and cmp(_coconut_where_left_0[i], _coconut_where_right_0[j]) != gt) else (_coconut_where_right_0[j], (i, j + 1)))  #533 (line in Coconut source)
+        return (None if i == len(_coconut_where_left_0) and j == len(_coconut_where_right_0) else  #534 (line in Coconut source)
+            (_coconut_where_left_0[i], (i + 1, j)) if j == len(_coconut_where_right_0) or (i < len(_coconut_where_left_0) and cmp(_coconut_where_left_0[i], _coconut_where_right_0[j]) != gt)  #535 (line in Coconut source)
+            else (_coconut_where_right_0[j], (i, j + 1)))  #536 (line in Coconut source)
 
 
 #: sum' :: Num a => [a] -> a
@@ -1075,5 +1082,77 @@ def anySame(xs: _coconut.typing.Iterable[T.Any]) -> bool:  #594 (line in Coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(anySame)  #594 (line in Coconut source)
 
 
-__all__ = ["splitOn", "chunksOf", "wordsBy", "linesBy", "lower", "upper", "trim", "trimStart", "trimEnd", "word1", "line1", "escapeHTML", "unescapeHTML", "escapeJSON", "unescapeJSON", "dropEnd", "takeEnd", "splitAtEnd", "spanEnd", "breakEnd", "takeWhileEnd", "breakOn", "breakOnEnd", "stripInfix", "stripInfixEnd", "dropPrefix", "dropSuffix", "split", "replace", "headDef", "lastDef", "notNull", "list_", "snoc", "drop1", "dropEnd1", "mconcatMap", "enumerate_", "repeatedly", "repeatedlyNE", "firstJust", "concatUnzip", "concatUnzip3", "zipFrom", "zipWithFrom", "zipWithLongest", "groupOn", "groupOnKey", "groupSort", "groupSortOn", "groupSortBy", "nubOrdOn", "nubOn", "nubOrdBy", "nubSort", "nubSortOn", "nubSortBy", "maximumOn", "minimumOn", "sumOn_", "productOn_", "merge", "mergeBy", "sum_", "product_", "dropWhileEnd_", "comparingLength", "disjoint", "disjointOrdBy", "disjointOrd", "allSame", "anySame"]  #603 (line in Coconut source)
+__all__ = [  #603 (line in Coconut source)
+    "splitOn",  #604 (line in Coconut source)
+    "chunksOf",  #605 (line in Coconut source)
+    "wordsBy",  #606 (line in Coconut source)
+    "linesBy",  #607 (line in Coconut source)
+    "lower",  #608 (line in Coconut source)
+    "upper",  #609 (line in Coconut source)
+    "trim",  #610 (line in Coconut source)
+    "trimStart",  #611 (line in Coconut source)
+    "trimEnd",  #612 (line in Coconut source)
+    "word1",  #613 (line in Coconut source)
+    "line1",  #614 (line in Coconut source)
+    "escapeHTML",  #615 (line in Coconut source)
+    "unescapeHTML",  #616 (line in Coconut source)
+    "escapeJSON",  #617 (line in Coconut source)
+    "unescapeJSON",  #618 (line in Coconut source)
+    "dropEnd",  #619 (line in Coconut source)
+    "takeEnd",  #620 (line in Coconut source)
+    "splitAtEnd",  #621 (line in Coconut source)
+    "spanEnd",  #622 (line in Coconut source)
+    "breakEnd",  #623 (line in Coconut source)
+    "takeWhileEnd",  #624 (line in Coconut source)
+    "breakOn",  #625 (line in Coconut source)
+    "breakOnEnd",  #626 (line in Coconut source)
+    "stripInfix",  #627 (line in Coconut source)
+    "stripInfixEnd",  #628 (line in Coconut source)
+    "dropPrefix",  #629 (line in Coconut source)
+    "dropSuffix",  #630 (line in Coconut source)
+    "split",  #631 (line in Coconut source)
+    "replace",  #632 (line in Coconut source)
+    "headDef",  #633 (line in Coconut source)
+    "lastDef",  #634 (line in Coconut source)
+    "notNull",  #635 (line in Coconut source)
+    "list_",  #636 (line in Coconut source)
+    "snoc",  #637 (line in Coconut source)
+    "drop1",  #638 (line in Coconut source)
+    "dropEnd1",  #639 (line in Coconut source)
+    "mconcatMap",  #640 (line in Coconut source)
+    "enumerate_",  #641 (line in Coconut source)
+    "repeatedly",  #642 (line in Coconut source)
+    "repeatedlyNE",  #643 (line in Coconut source)
+    "firstJust",  #644 (line in Coconut source)
+    "concatUnzip",  #645 (line in Coconut source)
+    "concatUnzip3",  #646 (line in Coconut source)
+    "zipFrom",  #647 (line in Coconut source)
+    "zipWithFrom",  #648 (line in Coconut source)
+    "zipWithLongest",  #649 (line in Coconut source)
+    "groupOn",  #650 (line in Coconut source)
+    "groupOnKey",  #651 (line in Coconut source)
+    "groupSort",  #652 (line in Coconut source)
+    "groupSortOn",  #653 (line in Coconut source)
+    "groupSortBy",  #654 (line in Coconut source)
+    "nubOrdOn",  #655 (line in Coconut source)
+    "nubOn",  #656 (line in Coconut source)
+    "nubOrdBy",  #657 (line in Coconut source)
+    "nubSort",  #658 (line in Coconut source)
+    "nubSortOn",  #659 (line in Coconut source)
+    "nubSortBy",  #660 (line in Coconut source)
+    "maximumOn",  #661 (line in Coconut source)
+    "minimumOn",  #662 (line in Coconut source)
+    "sumOn_",  #663 (line in Coconut source)
+    "productOn_",  #664 (line in Coconut source)
+    "merge",  #665 (line in Coconut source)
+    "mergeBy",  #666 (line in Coconut source)
+    "sum_",  #667 (line in Coconut source)
+    "product_",  #668 (line in Coconut source)
+    "dropWhileEnd_",  #669 (line in Coconut source)
+    "comparingLength",  #670 (line in Coconut source)
+    "disjoint",  #671 (line in Coconut source)
+    "disjointOrdBy",  #672 (line in Coconut source)
+    "disjointOrd",  #673 (line in Coconut source)
+    "allSame",  #674 (line in Coconut source)
+    "anySame"]  #675 (line in Coconut source)
 __all__.extend(_List.__all__)  # NOQA (re-exported; pyright reads this form)  #677 (line in Coconut source)

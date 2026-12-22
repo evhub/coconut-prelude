@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8090db39
+# __coconut_hash__ = 0xe185542a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Lens/Plated.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ __plate__(self, k). The functions ending in Of take any traversal instead.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -157,9 +157,9 @@ def _inside(cls: type, k: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) ->
     _coconut_where_children_0 = list(_children(x))  #53 (line in Coconut source)
 
 
-    if _coconut_where_children_0:  #49 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(_coconut_partial(_with_children, x), traverse(lambda child: (k if (isinstance)(child, cls) else _coconut_partial(_inside, cls, k))(child), _coconut_where_children_0))  #49 (line in Coconut source)
-    return _coconut_tail_call_of(pure)(x)  #49 (line in Coconut source)
+    if _coconut_where_children_0:  #50 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(_coconut_partial(_with_children, x), traverse(lambda child: (k if (isinstance)(child, cls) else _coconut_partial(_inside, cls, k))(child), _coconut_where_children_0))  #50 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(x)  #51 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inside)  #47 (line in Coconut source)
 
@@ -643,7 +643,8 @@ def contextsOf(l: Traversal, x: T.Any) -> T.List[Store[T.Any, T.Any]]:  #301 (li
     """
     contextsOf :: Traversal' a a -> a -> [Store a a]
     """  #304 (line in Coconut source)
-    return [Store(ident, x),] + [(fmap)(hole.accessor, inner) for hole in holesOf(l, x) for inner in contextsOf(l, hole.position)]  #305 (line in Coconut source)
+    return [Store(ident, x),] + [  #305 (line in Coconut source)
+        (fmap)(hole.accessor, inner) for hole in holesOf(l, x) for inner in contextsOf(l, hole.position)]  #306 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(contextsOf)  #301 (line in Coconut source)
@@ -743,4 +744,44 @@ def composOpFold(unit: T.Any, op: _coconut.typing.Callable[[T.Any, T.Any], T.Any
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(composOpFold)  #367 (line in Coconut source)
 
 
-__all__ = ["Plated", "plate", "uniplate", "children", "cosmosOf", "cosmos", "cosmosOn", "cosmosOnOf", "universeOf", "universe", "universeOn", "universeOnOf", "transformOf", "transform", "transformOn", "transformOnOf", "rewriteOf", "rewrite", "rewriteOn", "rewriteOnOf", "paraOf", "para", "transformMOf", "transformM", "transformMOn", "transformMOnOf", "rewriteMOf", "rewriteM", "rewriteMOn", "rewriteMOnOf", "contextsOf", "contexts", "contextsOnOf", "contextsOn", "holes", "holesOn", "holesOnOf", "parts", "deep", "composOpFold"]  #374 (line in Coconut source)
+__all__ = [  #374 (line in Coconut source)
+    "Plated",  #375 (line in Coconut source)
+    "plate",  #376 (line in Coconut source)
+    "uniplate",  #377 (line in Coconut source)
+    "children",  #378 (line in Coconut source)
+    "cosmosOf",  #379 (line in Coconut source)
+    "cosmos",  #380 (line in Coconut source)
+    "cosmosOn",  #381 (line in Coconut source)
+    "cosmosOnOf",  #382 (line in Coconut source)
+    "universeOf",  #383 (line in Coconut source)
+    "universe",  #384 (line in Coconut source)
+    "universeOn",  #385 (line in Coconut source)
+    "universeOnOf",  #386 (line in Coconut source)
+    "transformOf",  #387 (line in Coconut source)
+    "transform",  #388 (line in Coconut source)
+    "transformOn",  #389 (line in Coconut source)
+    "transformOnOf",  #390 (line in Coconut source)
+    "rewriteOf",  #391 (line in Coconut source)
+    "rewrite",  #392 (line in Coconut source)
+    "rewriteOn",  #393 (line in Coconut source)
+    "rewriteOnOf",  #394 (line in Coconut source)
+    "paraOf",  #395 (line in Coconut source)
+    "para",  #396 (line in Coconut source)
+    "transformMOf",  #397 (line in Coconut source)
+    "transformM",  #398 (line in Coconut source)
+    "transformMOn",  #399 (line in Coconut source)
+    "transformMOnOf",  #400 (line in Coconut source)
+    "rewriteMOf",  #401 (line in Coconut source)
+    "rewriteM",  #402 (line in Coconut source)
+    "rewriteMOn",  #403 (line in Coconut source)
+    "rewriteMOnOf",  #404 (line in Coconut source)
+    "contextsOf",  #405 (line in Coconut source)
+    "contexts",  #406 (line in Coconut source)
+    "contextsOnOf",  #407 (line in Coconut source)
+    "contextsOn",  #408 (line in Coconut source)
+    "holes",  #409 (line in Coconut source)
+    "holesOn",  #410 (line in Coconut source)
+    "holesOnOf",  #411 (line in Coconut source)
+    "parts",  #412 (line in Coconut source)
+    "deep",  #413 (line in Coconut source)
+    "composOpFold"]  #414 (line in Coconut source)

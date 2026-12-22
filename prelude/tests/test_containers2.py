@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf98233f0
+# __coconut_hash__ = 0x17fe13f7
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_containers2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -175,7 +175,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_indexing_operators)  #43 (
 
 def test_map_construction() -> None:  #56 (line in Coconut source)
     collect = lambda x, old: maybe([x,], ([x,]).__add__, old)  #57 (line in Coconut source)
-    assert M.fromListUpsert(collect, [(5, "a"), (5, "b"), (3, "c"), (3, "d"), (5, "e")]) == M.fromList([(3, ["d", "c"]), (5, ["e", "b", "a"])])  #58 (line in Coconut source)
+    assert M.fromListUpsert(collect, [(5, "a"), (5, "b"), (3, "c"), (3, "d"), (5, "e")]) == M.fromList(  #58 (line in Coconut source)
+        [(3, ["d", "c"]), (5, ["e", "b", "a"])])  #59 (line in Coconut source)
     div6: _coconut.typing.Callable[[int], Maybe[int]] = lambda k: nothing if k == 0 else Just(6 // k)  #61 (line in Coconut source)
     assert M.fromSetA(div6, S.fromList([1, 2, 3, 4])) == Just(M.fromList([(1, 6), (2, 3), (3, 2), (4, 1)]))  #62 (line in Coconut source)
     assert M.fromSetA(div6, S.fromList([0, 1, 2])) == nothing  #63 (line in Coconut source)
@@ -195,11 +196,16 @@ def test_map_updates() -> None:  #71 (line in Coconut source)
     assert M.upsert(inc, "a", m) == M.fromList([("a", 2), ("c", 2)])  #74 (line in Coconut source)
     assert M.toList(M.upsert(inc, "b", m)) == [("a", 1), ("b", 1), ("c", 2)]  #75 (line in Coconut source)
     assert M.pop("a", m) == Just((1, M.fromList([("c", 2),]))) and M.pop("b", m) == nothing  #76 (line in Coconut source)
-    diff = M.differenceWithKey(lambda k, x, y: Just("{_coconut_format_0}:{_coconut_format_1}|{_coconut_format_2}".format(_coconut_format_0=(k), _coconut_format_1=(x), _coconut_format_2=(y))) if x == "b" else nothing, M.fromList([(5, "a"), (3, "b")]), M.fromList([(5, "A"), (3, "B"), (10, "C")]))  #77 (line in Coconut source)
+    diff = M.differenceWithKey(  #77 (line in Coconut source)
+        lambda k, x, y: Just("{_coconut_format_0}:{_coconut_format_1}|{_coconut_format_2}".format(_coconut_format_0=(k), _coconut_format_1=(x), _coconut_format_2=(y))) if x == "b" else nothing,  #78 (line in Coconut source)
+        M.fromList([(5, "a"), (3, "b")]),  #79 (line in Coconut source)
+        M.fromList([(5, "A"), (3, "B"), (10, "C")]))  #80 (line in Coconut source)
     assert diff == M.singleton(3, "3:b|B")  #82 (line in Coconut source)
     sym = M.symmetricDifference(M.fromList(zip([0, 2, 4, 6], "qbwo")), M.fromList(zip([0, 3, 6, 9], "erts")))  #83 (line in Coconut source)
     assert M.toList(sym) == [(2, "b"), (3, "r"), (4, "w"), (9, "s")]  #84 (line in Coconut source)
-    assert (M.traverseMaybeWithKey(lambda k, x: Just(Just(k) if x else nothing), M.fromList([(1, True), (2, False)])) == Just(M.fromList([(1, 1),])))  #85 (line in Coconut source)
+    assert (  #85 (line in Coconut source)
+        M.traverseMaybeWithKey(lambda k, x: Just(Just(k) if x else nothing), M.fromList([(1, True), (2, False)]))  #86 (line in Coconut source)
+        == Just(M.fromList([(1, 1),])))  #87 (line in Coconut source)
     assert M.filterKeys((_coconut_complex_partial(_coconut.operator.gt, {1: 4}, 2, ())), M.fromList([(5, "a"), (3, "b")])) == M.singleton(5, "a")  #89 (line in Coconut source)
     assert M.mapAssocsMonotonic(lambda k, x: (k + 1, x * 2), M.fromList([(1, "a"),])) == M.singleton(2, "aa")  #90 (line in Coconut source)
     assert M.isProperSubmapOfBy((_coconut.operator.le), M.fromList([(1, 1),]), M.fromList([(1, 1), (2, 2)]))  #91 (line in Coconut source)
@@ -222,7 +228,8 @@ def test_sets() -> None:  #97 (line in Coconut source)
     assert S.filterA(lambda x: [True, False], {1}) == [S.fromList([1,]), S.empty]  #105 (line in Coconut source)
     assert S.mapMaybe(lambda x: Just(x // 2) if x else nothing, evens) == S.fromList([1, 2, 3])  #106 (line in Coconut source)
     assert IS.fromRange((3, 6)) == IS.fromList([3, 4, 5, 6]) and IS.fromRange((3, 2)) == IS.empty  #107 (line in Coconut source)
-    assert IS.compareSize(IS.fromRange((1, 3)), 3) == eq and IS.deleteFindMin(IS.fromList([2, 1])) == (1, IS.fromList([2,]))  #108 (line in Coconut source)
+    assert IS.compareSize(IS.fromRange((1, 3)), 3) == eq and IS.deleteFindMin(IS.fromList([2, 1])) == (  #108 (line in Coconut source)
+        1, IS.fromList([2,]))  #109 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sets)  #97 (line in Coconut source)
@@ -230,16 +237,22 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sets)  #97 (line in Coconu
 
 def test_merging_sets() -> None:  #113 (line in Coconut source)
     s1, s2 = S.fromList(range(2, 13, 2)), S.fromList([3, 6, 9, 12])  #114 (line in Coconut source)
-    assert (SM.merge(SM.filterMissing(_coconut_partial((_coconut.operator.eq), 2)), SM.filterMissing(_coconut_partial((_coconut.operator.eq), 3)), SM.filterMatched(_coconut_partial((_coconut.operator.eq), 6)), s1, s2) == S.fromList([2, 3, 6]))  #115 (line in Coconut source)
+    assert (  #115 (line in Coconut source)
+        SM.merge(SM.filterMissing(_coconut_partial((_coconut.operator.eq), 2)), SM.filterMissing(_coconut_partial((_coconut.operator.eq), 3)), SM.filterMatched(_coconut_partial((_coconut.operator.eq), 6)), s1, s2)  #116 (line in Coconut source)
+        == S.fromList([2, 3, 6]))  #117 (line in Coconut source)
     assert SM.merge(SM.dropMissing, SM.preserveMissing, SM.dropMatched, s1, s2) == S.difference(s2, s1)  #119 (line in Coconut source)
     seen = unIO(newIORef([]))  #120 (line in Coconut source)
     keep = lambda k: modifyIORef(seen, (_coconut_complex_partial(_coconut.operator.add, {1: [k,]}, 2, ()))).__fmap__(_coconut_implicit_lambda(lambda _=None: k % 3 == 0))  #121 (line in Coconut source)
-    assert (unIO(SM.mergeA(SM.filterAMissing(keep), SM.dropMissing, SM.filterAMatched(keep), {4, 9, 6}, {6, 1})) == S.fromList([6, 9]))  #122 (line in Coconut source)
+    assert (  #122 (line in Coconut source)
+        unIO(SM.mergeA(SM.filterAMissing(keep), SM.dropMissing, SM.filterAMatched(keep), {4, 9, 6}, {6, 1}))  #123 (line in Coconut source)
+        == S.fromList([6, 9]))  #124 (line in Coconut source)
     assert unIO(readIORef(seen)) == [4, 6, 9]  #126 (line in Coconut source)
     assert SM.runWhenMissing(SM.filterAMissing(lambda x: Just(x > 1)), 1) == Just(False)  #127 (line in Coconut source)
     m = M.fromList([(1, "a"), (2, "b")])  #128 (line in Coconut source)
-    assert MSet.merge(MSet.dropMissing, MSet.generateMissingSet(show), MSet.preserveMatched, m, {2, 3}) == M.fromList([(2, "b"), (3, "3")])  #129 (line in Coconut source)
-    assert MSet.mergeA(MSet.preserveMissing, MSet.generateAMissingSet(lambda k: Just("new")), MSet.traverseMatched(lambda k, x: Just(x * k)), m, {2, 3}) == Just(M.fromList([(1, "a"), (2, "bb"), (3, "new")]))  #132 (line in Coconut source)
+    assert MSet.merge(MSet.dropMissing, MSet.generateMissingSet(show), MSet.preserveMatched, m, {2, 3}) == M.fromList(  #129 (line in Coconut source)
+        [(2, "b"), (3, "3")])  #130 (line in Coconut source)
+    assert MSet.mergeA(MSet.preserveMissing, MSet.generateAMissingSet(lambda k: Just("new")), MSet.traverseMatched(lambda k, x: Just(x * k)), m, {2, 3}) == Just(  #132 (line in Coconut source)
+        M.fromList([(1, "a"), (2, "bb"), (3, "new")]))  #133 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_merging_sets)  #113 (line in Coconut source)
@@ -248,11 +261,22 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_merging_sets)  #113 (line 
 def test_merge_tactics() -> None:  #137 (line in Coconut source)
     m1, m2 = M.fromList([(1, 1), (2, 2)]), M.fromList([(2, 10), (3, 30)])  #138 (line in Coconut source)
     add = MM.zipWithMatched(lambda k, x, y: x + y)  #139 (line in Coconut source)
-    assert MM.merge(MM.preserveMissing, fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), MM.preserveMissing), fmap((_coconut_minus), add), m1, m2) == M.fromList([(1, 1), (2, -12), (3, 31)])  #140 (line in Coconut source)
+    assert MM.merge(MM.preserveMissing, fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), MM.preserveMissing), fmap((_coconut_minus), add), m1, m2) == M.fromList(  #140 (line in Coconut source)
+        [(1, 1), (2, -12), (3, 31)])  #141 (line in Coconut source)
     assert MM.merge(MM.preserveMissing, MM.preserveMissing, MM.dropMatched, m1, m2) == M.symmetricDifference(m1, m2)  #143 (line in Coconut source)
-    assert (MM.merge(MM.lmapWhenMissing((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), MM.preserveMissing), MM.dropMissing, MM.contramapFirstWhenMatched((_coconut_complex_partial(_coconut.operator.mul, {1: 3}, 2, ())), MM.contramapSecondWhenMatched((_coconut_minus), add)), m1, m2) == M.fromList([(1, 2), (2, -4)]))  #144 (line in Coconut source)
+    assert (  #144 (line in Coconut source)
+        MM.merge(  #145 (line in Coconut source)
+            MM.lmapWhenMissing((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), MM.preserveMissing),  #146 (line in Coconut source)
+            MM.dropMissing,  #147 (line in Coconut source)
+            MM.contramapFirstWhenMatched((_coconut_complex_partial(_coconut.operator.mul, {1: 3}, 2, ())), MM.contramapSecondWhenMatched((_coconut_minus), add)),  #148 (line in Coconut source)
+            m1,  #149 (line in Coconut source)
+            m2)  #150 (line in Coconut source)
+        == M.fromList([(1, 2), (2, -4)]))  #152 (line in Coconut source)
     halves = MM.whenMissing(lambda k, x: Just(Just(x // 2) if x % 2 == 0 else nothing))  #154 (line in Coconut source)
-    assert (MM.mergeA(MM.mapWhenMissing(show, halves), MM.dropMissing, MM.dropMatched, M.fromList([(1, 4), (2, 5)]), M.empty) == Just(M.fromList([(1, "2"),])))  #155 (line in Coconut source)
+    assert (  #155 (line in Coconut source)
+        MM.mergeA(  #156 (line in Coconut source)
+            MM.mapWhenMissing(show, halves), MM.dropMissing, MM.dropMatched, M.fromList([(1, 4), (2, 5)]), M.empty)  #157 (line in Coconut source)
+        == Just(M.fromList([(1, "2"),])))  #159 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_merge_tactics)  #137 (line in Coconut source)

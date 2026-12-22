@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xae7ec700
+# __coconut_hash__ = 0xf7908382
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Ingredients/ListTests.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Test.Tasty.Ingredients.ListTests: printing the names of the tests.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -167,7 +167,10 @@ def testsNames(options: OptionSet, tree: TestTree) -> T.List[TestName]:  #38 (li
     testsNames :: OptionSet -> TestTree -> [TestName]
     -- each test's name, after those of the groups it's in
     """  #42 (line in Coconut source)
-    return _coconut_tail_call_of(foldTestTree0)([], trivialFold._replace(foldSingle=lambda _options, name, _test: [name,], foldGroup=lambda _options, group, names: ["{_coconut_format_0}.{_coconut_format_1}".format(_coconut_format_0=(group), _coconut_format_1=(name)) for name in flatten(names)]), options, tree)  #43 (line in Coconut source)
+    return _coconut_tail_call_of(foldTestTree0)([], trivialFold._replace(  #43 (line in Coconut source)
+        foldSingle=lambda _options, name, _test: [name,],  #44 (line in Coconut source)
+        foldGroup=lambda _options, group, names: ["{_coconut_format_0}.{_coconut_format_1}".format(_coconut_format_0=(group), _coconut_format_1=(name)) for name in flatten(names)])  #45 (line in Coconut source)
+        , options, tree)  #46 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(testsNames)  #38 (line in Coconut source)
@@ -175,9 +178,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(testsNames)  #38 (line in Cocon
 
 @_coconut_tco  #49 (line in Coconut source)
 def _list(options: OptionSet, tree: TestTree) -> Maybe[IO[bool]]:  #49 (line in Coconut source)
-    if (lookupOption(ListTests, options).isListing):  #50 (line in Coconut source)
+    if (lookupOption(ListTests, options).isListing):  #51 (line in Coconut source)
         return _coconut_tail_call_of(Just)((fmap)(const(True), mapM_(putStrLn, testsNames(options, tree))))  #50 (line in Coconut source)
-    return nothing  #50 (line in Coconut source)
+    return nothing  #52 (line in Coconut source)
 
 
 #: listingTests :: Ingredient
@@ -187,4 +190,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_list)  #49 (line in Coconut so
 listingTests = TestManager([Option(ListTests),], _list)  #56 (line in Coconut source)
 
 
-__all__ = ["ListTests", "testsNames", "listingTests"]  #59 (line in Coconut source)
+__all__ = [  #59 (line in Coconut source)
+    "ListTests",  #60 (line in Coconut source)
+    "testsNames",  #61 (line in Coconut source)
+    "listingTests"]  #62 (line in Coconut source)

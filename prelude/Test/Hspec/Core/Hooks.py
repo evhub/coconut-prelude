@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2ff77c6f
+# __coconut_hash__ = 0x103f90db
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Hooks.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ aroundAll once for all of them. The specs come last, as many as there are.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -355,7 +355,8 @@ else:  #116 (line in Coconut source)
             if _coconut_match_check_1:  #118 (line in Coconut source)
                 name = _coconut_match_set_name_name  #118 (line in Coconut source)
 
-                return _coconut_tail_call_of(throwIO)(PendingException(nothing, Just("exception in {_coconut_format_0}-hook (see previous failure)".format(_coconut_format_0=(name)))))  #118 (line in Coconut source)
+                return _coconut_tail_call_of(throwIO)(  #118 (line in Coconut source)
+                    PendingException(nothing, Just("exception in {_coconut_format_0}-hook (see previous failure)".format(_coconut_format_0=(name)))))  #119 (line in Coconut source)
 
         if not _coconut_match_check_1:  #121 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #121 (line in Coconut source)
@@ -490,7 +491,7 @@ def aroundAll_(action: _coconut.typing.Callable[[IO[T.Any]], IO[T.Any]], *specs:
             _coconut_match_set_name_release = _coconut_sentinel  #177 (line in Coconut source)
             acquire = _coconut_sentinel  #177 (line in Coconut source)
             release = _coconut_sentinel  #177 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #177 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #178 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #177 (line in Coconut source)
         if _coconut_match_args_len == 1:  #177 (line in Coconut source)
@@ -507,7 +508,7 @@ def aroundAll_(action: _coconut.typing.Callable[[IO[T.Any]], IO[T.Any]], *specs:
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((acquire, release)) => beforeAll_(acquire(()), afterAll_(release, *specs))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #177 (line in Coconut source)
         if _coconut_match_check_2 is False:  #177 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((acquire, release)) => beforeAll_(acquire(()), afterAll_(release, *specs))', _coconut_match_args)  #177 (line in Coconut source)
-        return _coconut_tail_call_of(beforeAll_)(acquire(()), afterAll_(release, *specs))  #177 (line in Coconut source)
+        return _coconut_tail_call_of(beforeAll_)(acquire(()), afterAll_(release, *specs))  #178 (line in Coconut source)
 
     return _coconut_tail_call_of((bind))(runIO(decompose(lambda run: _coconut_base_compose(run, (action, 0, False)))), (_coconut_lambda_0))  #177 (line in Coconut source)
 
@@ -529,7 +530,7 @@ def aroundAllWith(action: _coconut.typing.Callable[[ActionWith], ActionWith], *s
             _coconut_match_set_name_release = _coconut_sentinel  #186 (line in Coconut source)
             acquire = _coconut_sentinel  #186 (line in Coconut source)
             release = _coconut_sentinel  #186 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #186 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #187 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #186 (line in Coconut source)
         if _coconut_match_args_len == 1:  #186 (line in Coconut source)
@@ -546,7 +547,7 @@ def aroundAllWith(action: _coconut.typing.Callable[[ActionWith], ActionWith], *s
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((acquire, release)) => beforeAllWith(acquire, afterAll_(release, *specs))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #186 (line in Coconut source)
         if _coconut_match_check_3 is False:  #186 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((acquire, release)) => beforeAllWith(acquire, afterAll_(release, *specs))', _coconut_match_args)  #186 (line in Coconut source)
-        return _coconut_tail_call_of(beforeAllWith)(acquire, afterAll_(release, *specs))  #186 (line in Coconut source)
+        return _coconut_tail_call_of(beforeAllWith)(acquire, afterAll_(release, *specs))  #187 (line in Coconut source)
 
     return _coconut_tail_call_of((bind))(runIO(decompose(action)), (_coconut_lambda_1))  #186 (line in Coconut source)
 
@@ -619,7 +620,8 @@ async def decompose(action: _coconut.typing.Callable[[ActionWith], ActionWith]) 
                 if _coconut_match_check_4:  #219 (line in Coconut source)
                     err = _coconut_match_set_name_err  #219 (line in Coconut source)
 
-                    return _coconut_tail_call_of((bind))(tryPutMVar(acquired, Left(err)), (lambda while_acquiring: putMVar(released, Right(()) if while_acquiring else Left(err))))  #219 (line in Coconut source)
+                    return _coconut_tail_call_of((bind))(tryPutMVar(acquired, Left(err)),  #219 (line in Coconut source)
+                        (lambda while_acquiring: putMVar(released, Right(()) if while_acquiring else Left(err))))  #220 (line in Coconut source)
 
             if not _coconut_match_check_4:  #222 (line in Coconut source)
                 if TYPE_CHECKING:  #222 (line in Coconut source)
@@ -653,7 +655,8 @@ async def decompose(action: _coconut.typing.Callable[[ActionWith], ActionWith]) 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(acquire, None, {"T": lambda: T, "IO": lambda: IO})  #226 (line in Coconut source)
 
 
-    release: IO[T.Any] = (bind)(isEmptyMVar(acquired), (lambda never: pure(()) if never else (bind)((seqM)(putMVar(do_cleanup, ()), takeMVar(released)), _get)))  #230 (line in Coconut source)
+    release: IO[T.Any] = (bind)(isEmptyMVar(acquired),  #230 (line in Coconut source)
+        (lambda never: pure(()) if never else (bind)((seqM)(putMVar(do_cleanup, ()), takeMVar(released)), _get)))  #231 (line in Coconut source)
     return pure((acquire, release))  #233 (line in Coconut source)
 
 
@@ -661,4 +664,24 @@ async def decompose(action: _coconut.typing.Callable[[ActionWith], ActionWith]) 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decompose)  #206 (line in Coconut source)
 
 
-__all__ = ["ActionWith", "decompose", "before", "aroundAll", "aroundWith", "around", "around_", "before_", "beforeWith", "after", "after_", "beforeAll", "beforeAll_", "beforeAllWith", "afterAll", "afterAll_", "aroundAll_", "aroundAllWith", "mapSubject", "ignoreSubject"]  #236 (line in Coconut source)
+__all__ = [  #236 (line in Coconut source)
+    "ActionWith",  #237 (line in Coconut source)
+    "decompose",  #238 (line in Coconut source)
+    "before",  #239 (line in Coconut source)
+    "aroundAll",  #240 (line in Coconut source)
+    "aroundWith",  #241 (line in Coconut source)
+    "around",  #242 (line in Coconut source)
+    "around_",  #243 (line in Coconut source)
+    "before_",  #244 (line in Coconut source)
+    "beforeWith",  #245 (line in Coconut source)
+    "after",  #246 (line in Coconut source)
+    "after_",  #247 (line in Coconut source)
+    "beforeAll",  #248 (line in Coconut source)
+    "beforeAll_",  #249 (line in Coconut source)
+    "beforeAllWith",  #250 (line in Coconut source)
+    "afterAll",  #251 (line in Coconut source)
+    "afterAll_",  #252 (line in Coconut source)
+    "aroundAll_",  #253 (line in Coconut source)
+    "aroundAllWith",  #254 (line in Coconut source)
+    "mapSubject",  #255 (line in Coconut source)
+    "ignoreSubject"]  #256 (line in Coconut source)

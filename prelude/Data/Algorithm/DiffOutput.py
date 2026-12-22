@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb322aa9a
+# __coconut_hash__ = 0x6147516d
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Algorithm/DiffOutput.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ the diff command.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -570,7 +570,14 @@ else:  #34 (line in Coconut source)
 
 
 @_coconut_tco  #49 (line in Coconut source)
-def _change(left: int, right: int, xs: T.List[str], ys: T.List[str], rest: T.List[Diff[T.List[str]]], done: T.List[DiffOperation[LineRange]],) -> T.List[DiffOperation[LineRange]]:  #49 (line in Coconut source)
+def _change(  #49 (line in Coconut source)
+    left: int,  #50 (line in Coconut source)
+    right: int,  #51 (line in Coconut source)
+    xs: T.List[str],  #52 (line in Coconut source)
+    ys: T.List[str],  #53 (line in Coconut source)
+    rest: T.List[Diff[T.List[str]]],  #54 (line in Coconut source)
+    done: T.List[DiffOperation[LineRange]],  #55 (line in Coconut source)
+    ) -> T.List[DiffOperation[LineRange]]:  #56 (line in Coconut source)
     return _coconut_tail_call_of(_operations)(left + len(xs), right + len(ys), rest, done + [Change(_range(left, xs), _range(right, ys)),])  #57 (line in Coconut source)
 
 
@@ -922,4 +929,13 @@ def parsePrettyDiffs(text: str) -> T.List[DiffOperation[LineRange]]:  #139 (line
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parsePrettyDiffs)  #139 (line in Coconut source)
 
 
-__all__ = ["LineRange", "DiffOperation", "Deletion", "Addition", "Change", "diffToLineRanges", "prettyDiffs", "ppDiff", "parsePrettyDiffs"]  #147 (line in Coconut source)
+__all__ = [  #147 (line in Coconut source)
+    "LineRange",  #148 (line in Coconut source)
+    "DiffOperation",  #149 (line in Coconut source)
+    "Deletion",  #150 (line in Coconut source)
+    "Addition",  #151 (line in Coconut source)
+    "Change",  #152 (line in Coconut source)
+    "diffToLineRanges",  #153 (line in Coconut source)
+    "prettyDiffs",  #154 (line in Coconut source)
+    "ppDiff",  #155 (line in Coconut source)
+    "parsePrettyDiffs"]  #156 (line in Coconut source)

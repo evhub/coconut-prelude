@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdf903608
+# __coconut_hash__ = 0x82274f5b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Map/Merge/Strict.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ ascending key order.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -569,7 +569,8 @@ else:  #207 (line in Coconut source)
                     _coconut_match_check_1 = True  #210 (line in Coconut source)
             if _coconut_match_check_1:  #210 (line in Coconut source)
 
-                raise TypeError("merge needs pure tactics; use mergeA for Applicative ones (traverseMissing, zipWithAMatched, ...)")  #211 (line in Coconut source)
+                raise TypeError(  #211 (line in Coconut source)
+                    "merge needs pure tactics; use mergeA for Applicative ones (traverseMissing, zipWithAMatched, ...)")  #212 (line in Coconut source)
 
 
 
@@ -609,7 +610,7 @@ def mergeA(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, 
     -- merge with Applicative tactics, run in ascending key order
     """  #233 (line in Coconut source)
     if TYPE_CHECKING:  #234 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(fmap(lambda r: (k, r), _run_applicative(tactic, args))) for [k, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [tactic, args] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0]))  #234 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(fmap(lambda r: (k, r), _run_applicative(tactic, args))) for [k, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [tactic, args] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0]))  #235 (line in Coconut source)
     else:  #234 (line in Coconut source)
         @_coconut_tco  #234 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #234 (line in Coconut source)
@@ -643,9 +644,12 @@ def mergeA(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, 
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((k, (tactic, args))) => fmap(r => (k, r), _run_applicative(tactic, args)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #234 (line in Coconut source)
             if _coconut_match_check_2 is False:  #234 (line in Coconut source)
                 raise _coconut_FunctionMatchError('(def ((k, (tactic, args))) => fmap(r => (k, r), _run_applicative(tactic, args)))', _coconut_match_args)  #234 (line in Coconut source)
-            return _coconut_tail_call_of(fmap)(lambda r: (k, r), _run_applicative(tactic, args))  #234 (line in Coconut source)
+            return _coconut_tail_call_of(fmap)(lambda r: (k, r), _run_applicative(tactic, args))  #235 (line in Coconut source)
 
-    return _coconut_tail_call_of((fmap))(_collect, (traverse)((((lambda _coconut_lambda_arg_0: ([(fmap(lambda r: (k, r), _run_applicative(tactic, args))) for [k, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [tactic, args] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), _steps(only1, only2, both, m1, m2)))  #234 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_collect,  #236 (line in Coconut source)
+        (traverse)(  #234 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(fmap(lambda r: (k, r), _run_applicative(tactic, args))) for [k, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [tactic, args] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #235 (line in Coconut source)
+        _steps(only1, only2, both, m1, m2)))  #234 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeA)  #229 (line in Coconut source)
@@ -673,4 +677,32 @@ def runWhenMatched(tactic: WhenMatched, k: T.Any, x: T.Any, y: T.Any) -> T.Any: 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMatched)  #246 (line in Coconut source)
 
 
-__all__ = ["WhenMissing", "WhenMatched", "SimpleWhenMissing", "SimpleWhenMatched", "dropMissing", "preserveMissing", "preserveMissing_", "mapMissing", "mapMaybeMissing", "filterMissing", "traverseMissing", "traverseMaybeMissing", "filterAMissing", "zipWithMatched", "zipWithMaybeMatched", "zipWithAMatched", "zipWithMaybeAMatched", "merge", "mergeA", "runWhenMissing", "runWhenMatched", "whenMissing", "dropMatched", "mapWhenMissing", "mapWhenMatched", "lmapWhenMissing", "contramapFirstWhenMatched", "contramapSecondWhenMatched"]  #253 (line in Coconut source)
+__all__ = [  #253 (line in Coconut source)
+    "WhenMissing",  #254 (line in Coconut source)
+    "WhenMatched",  #255 (line in Coconut source)
+    "SimpleWhenMissing",  #256 (line in Coconut source)
+    "SimpleWhenMatched",  #257 (line in Coconut source)
+    "dropMissing",  #258 (line in Coconut source)
+    "preserveMissing",  #259 (line in Coconut source)
+    "preserveMissing_",  #260 (line in Coconut source)
+    "mapMissing",  #261 (line in Coconut source)
+    "mapMaybeMissing",  #262 (line in Coconut source)
+    "filterMissing",  #263 (line in Coconut source)
+    "traverseMissing",  #264 (line in Coconut source)
+    "traverseMaybeMissing",  #265 (line in Coconut source)
+    "filterAMissing",  #266 (line in Coconut source)
+    "zipWithMatched",  #267 (line in Coconut source)
+    "zipWithMaybeMatched",  #268 (line in Coconut source)
+    "zipWithAMatched",  #269 (line in Coconut source)
+    "zipWithMaybeAMatched",  #270 (line in Coconut source)
+    "merge",  #271 (line in Coconut source)
+    "mergeA",  #272 (line in Coconut source)
+    "runWhenMissing",  #273 (line in Coconut source)
+    "runWhenMatched",  #274 (line in Coconut source)
+    "whenMissing",  #275 (line in Coconut source)
+    "dropMatched",  #276 (line in Coconut source)
+    "mapWhenMissing",  #277 (line in Coconut source)
+    "mapWhenMatched",  #278 (line in Coconut source)
+    "lmapWhenMissing",  #279 (line in Coconut source)
+    "contramapFirstWhenMatched",  #280 (line in Coconut source)
+    "contramapSecondWhenMatched"]  #281 (line in Coconut source)

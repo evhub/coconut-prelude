@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x127fd3af
+# __coconut_hash__ = 0x3913ddbf
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Vector/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ create here run ST code on them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -164,7 +164,10 @@ def generate(n: int, func: _coconut.typing.Callable[[int], A]) -> Vector[A]:  #4
     """
     generate :: Int -> (Int -> a) -> Vector a
     """  #52 (line in Coconut source)
-    return ((tuple)((_builtins.map)(func, range(n))))  #53 (line in Coconut source)
+    return (  #53 (line in Coconut source)
+        (tuple)(  #56 (line in Coconut source)
+        (_builtins.map)(func,  #55 (line in Coconut source)
+        range(n))))  #54 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(generate)  #49 (line in Coconut source)
@@ -396,7 +399,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #142 (line in Coconut 
 
 
 def concat(vs: _coconut.typing.Iterable[Vector[A]]) -> Vector[A]:  #149 (line in Coconut source)
-    return ((tuple)((flatten)(vs)))  #149 (line in Coconut source)
+    return ((tuple)(  #152 (line in Coconut source)
+        (flatten)(vs)))  #151 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(concat)  #149 (line in Coconut source)
@@ -612,7 +616,9 @@ def backpermute(v: Vector[A], indices: _coconut.typing.Iterable[int]) -> Vector[
     backpermute :: Vector a -> Vector Int -> Vector a
     -- the elements of v at the indices, in order
     """  #269 (line in Coconut source)
-    return ((tuple)((_builtins.map)(_coconut_partial(index, v), indices)))  #270 (line in Coconut source)
+    return (  #270 (line in Coconut source)
+        (tuple)(  #273 (line in Coconut source)
+        (_builtins.map)(_coconut_partial(index, v), indices)))  #272 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(backpermute)  #265 (line in Coconut source)
@@ -645,7 +651,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(create)  #285 (line in Coconut 
 
 
 def map(func: _coconut.typing.Callable[[A], B], v: Vector[A]) -> Vector[B]:  #295 (line in Coconut source)
-    return ((tuple)((_builtins.map)(func, v)))  #295 (line in Coconut source)
+    return ((tuple)(  #298 (line in Coconut source)
+        (_builtins.map)(func, v)))  #297 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #295 (line in Coconut source)
@@ -655,21 +662,27 @@ def imap(func: _coconut.typing.Callable[[int, A], B], v: Vector[A]) -> Vector[B]
     """
     imap :: (Int -> a -> b) -> Vector a -> Vector b
     """  #305 (line in Coconut source)
-    return ((tuple)((starmap)(func, (enumerate)(v))))  #306 (line in Coconut source)
+    return (  #306 (line in Coconut source)
+        (tuple)(  #310 (line in Coconut source)
+        (starmap)(func,  #309 (line in Coconut source)
+        (enumerate)(v))))  #308 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(imap)  #302 (line in Coconut source)
 
 
 def concatMap(func: _coconut.typing.Callable[[A], Vector[B]], v: Vector[A]) -> Vector[B]:  #314 (line in Coconut source)
-    return ((tuple)((flatten)((_builtins.map)(func, v))))  #314 (line in Coconut source)
+    return ((tuple)(  #318 (line in Coconut source)
+        (flatten)(  #317 (line in Coconut source)
+        (_builtins.map)(func, v))))  #316 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMap)  #314 (line in Coconut source)
 
 
 def indexed(v: Vector[A]) -> Vector[(_coconut.typing.Tuple[int, A])]:  #322 (line in Coconut source)
-    return ((tuple)((enumerate)(v)))  #322 (line in Coconut source)
+    return ((tuple)(  #325 (line in Coconut source)
+        (enumerate)(v)))  #324 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(indexed)  #322 (line in Coconut source)
@@ -752,14 +765,18 @@ def forM_(v: Vector[A], func: _coconut.typing.Callable[[A], T.Any]) -> T.Any:  #
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(forM_)  #345 (line in Coconut source)
 
 
-def zipWith(func: _coconut.typing.Callable[[A, B], T.Any], v1: Vector[A], v2: Vector[B]) -> Vector[T.Any]:  #351 (line in Coconut source)
-    return (tuple)(_builtins.map(func, v1, v2))  #351 (line in Coconut source)
+def zipWith(  #351 (line in Coconut source)
+    func: _coconut.typing.Callable[[A, B], T.Any], v1: Vector[A], v2: Vector[B]  #352 (line in Coconut source)
+    ) -> Vector[T.Any]:  #353 (line in Coconut source)
+    return (tuple)(_builtins.map(func, v1, v2))  #353 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith)  #351 (line in Coconut source)
 
 
-def zipWith3(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], v1: Vector[T.Any], v2: Vector[T.Any], v3: Vector[T.Any]) -> Vector[T.Any]:  #356 (line in Coconut source)
+def zipWith3(  #356 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], v1: Vector[T.Any], v2: Vector[T.Any], v3: Vector[T.Any]  #357 (line in Coconut source)
+    ) -> Vector[T.Any]:  #358 (line in Coconut source)
     return (tuple)(_builtins.map(func, v1, v2, v3))  #359 (line in Coconut source)
 
 
@@ -805,7 +822,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(unzip3)  #376 (line in Coconut 
 
 
 def filter(pred: _coconut.typing.Callable[[A], bool], v: Vector[A]) -> Vector[A]:  #383 (line in Coconut source)
-    return ((tuple)((_builtins.filter)(pred, v)))  #383 (line in Coconut source)
+    return ((tuple)(  #386 (line in Coconut source)
+        (_builtins.filter)(pred, v)))  #385 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #383 (line in Coconut source)
@@ -840,14 +858,16 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(catMaybes)  #401 (line in Cocon
 
 
 def takeWhile(pred: _coconut.typing.Callable[[A], bool], v: Vector[A]) -> Vector[A]:  #404 (line in Coconut source)
-    return ((tuple)((takewhile)(pred, v)))  #404 (line in Coconut source)
+    return ((tuple)(  #407 (line in Coconut source)
+        (takewhile)(pred, v)))  #406 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile)  #404 (line in Coconut source)
 
 
 def dropWhile(pred: _coconut.typing.Callable[[A], bool], v: Vector[A]) -> Vector[A]:  #411 (line in Coconut source)
-    return ((tuple)((dropwhile)(pred, v)))  #411 (line in Coconut source)
+    return ((tuple)(  #414 (line in Coconut source)
+        (dropwhile)(pred, v)))  #413 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropWhile)  #411 (line in Coconut source)
@@ -909,7 +929,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(find)  #442 (line in Coconut so
 
 
 def findIndex(pred: _coconut.typing.Callable[[A], bool], v: Vector[A]) -> Maybe[int]:  #445 (line in Coconut source)
-    return next((Just(i) for i, x in enumerate(v) if pred(x)), nothing)  #445 (line in Coconut source)
+    return next(  #445 (line in Coconut source)
+        (Just(i) for i, x in enumerate(v) if pred(x)), nothing)  #446 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndex)  #445 (line in Coconut source)
@@ -976,9 +997,9 @@ foldr_ = foldr  #477 (line in Coconut source)
 
 @_coconut_tco  #480 (line in Coconut source)
 def foldr1(func: _coconut.typing.Callable[[A, A], A], v: Vector[A]) -> A:  #480 (line in Coconut source)
-    if v:  #480 (line in Coconut source)
-        return reduce(lambda acc, x: func(x, acc), v[::-1])  #480 (line in Coconut source)
-    return _coconut_tail_call_of(_empty_error)("foldr1")  #480 (line in Coconut source)
+    if v:  #481 (line in Coconut source)
+        return reduce(lambda acc, x: func(x, acc), v[::-1])  #481 (line in Coconut source)
+    return _coconut_tail_call_of(_empty_error)("foldr1")  #481 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr1)  #480 (line in Coconut source)
@@ -1180,14 +1201,20 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(iscanl)  #577 (line in Coconut 
 
 
 def scanr(func: _coconut.typing.Callable[[A, B], B], init: B, v: Vector[A]) -> Vector[B]:  #584 (line in Coconut source)
-    return (((tuple)(scan(lambda acc, x: func(x, acc), v[::-1], init)))[_coconut.slice(None, None, -1)])  #585 (line in Coconut source)
+    return (  #585 (line in Coconut source)
+        ((tuple)(  #587 (line in Coconut source)
+        scan(lambda acc, x: func(x, acc), v[::-1], init)))[_coconut.slice(None, None,  #586 (line in Coconut source)
+        -1)])  #588 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr)  #584 (line in Coconut source)
 
 
 def scanr1(func: _coconut.typing.Callable[[A, A], A], v: Vector[A]) -> Vector[A]:  #592 (line in Coconut source)
-    return (((tuple)(scan(lambda acc, x: func(x, acc), v[::-1])))[_coconut.slice(None, None, -1)])  #593 (line in Coconut source)
+    return (  #593 (line in Coconut source)
+        ((tuple)(  #595 (line in Coconut source)
+        scan(lambda acc, x: func(x, acc), v[::-1])))[_coconut.slice(None, None,  #594 (line in Coconut source)
+        -1)])  #596 (line in Coconut source)
 
 
 # Conversions:
@@ -1303,7 +1330,10 @@ def _unfold_m(n: _coconut.typing.Optional[int], func: _coconut.typing.Callable[[
     """The elements that func gives, at most n (if there's a limit), after cells."""  #669 (line in Coconut source)
     if n is not None and n <= 0:  #670 (line in Coconut source)
         return _coconut_tail_call_of(pure)(_from_cells(cells))  #670 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(func(seed), (lambda step: (_unfold_m(n - 1 if n is not None else None, func, (cells, step.x[0]), step.x[1]) if (isinstance)(step, Just) else pure(_from_cells(cells)))))  #670 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(func(seed),  #670 (line in Coconut source)
+        (lambda step: (  #671 (line in Coconut source)
+            _unfold_m(n - 1 if n is not None else None, func, (cells, step.x[0]), step.x[1]) if (isinstance)(step, Just)  #672 (line in Coconut source)
+            else pure(_from_cells(cells)))))  #673 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unfold_m)  #668 (line in Coconut source)
@@ -1349,7 +1379,9 @@ def iterateNM(n: int, func: _coconut.typing.Callable[[A], T.Any], x: A) -> T.Any
     """  #702 (line in Coconut source)
     if n <= 0:  #703 (line in Coconut source)
         return _coconut_tail_call_of(pure)(())  #703 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_from_cells, _foldM(lambda cells, _: (fmap)(lambda y: (cells, y), func(cells[1])), (None, x), range(n - 1)))  #703 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_from_cells,  #705 (line in Coconut source)
+        _foldM(  #703 (line in Coconut source)
+        lambda cells, _: (fmap)(lambda y: (cells, y), func(cells[1])), (None, x), range(n - 1)))  #704 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(iterateNM)  #699 (line in Coconut source)
@@ -1631,7 +1663,10 @@ def groupBy(rel: _coconut.typing.Callable[[A, A], bool], v: Vector[A]) -> T.List
     groupBy :: (a -> a -> Bool) -> Vector a -> [Vector a]
     -- runs of elements that rel relates to the first one in the run
     """  #857 (line in Coconut source)
-    return ((list)((_builtins.map)(tuple, _groupBy(rel, v))))  #858 (line in Coconut source)
+    return (  #858 (line in Coconut source)
+        (list)(  #861 (line in Coconut source)
+        (_builtins.map)(tuple,  #860 (line in Coconut source)
+        _groupBy(rel, v))))  #859 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(groupBy)  #853 (line in Coconut source)
@@ -1874,4 +1909,207 @@ def cmpBy(cmp: _coconut.typing.Callable[[A, B], Ordering], v1: Vector[A], v2: Ve
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(cmpBy)  #1001 (line in Coconut source)
 
 
-__all__ = ["Vector", "empty", "singleton", "replicate", "generate", "iterateN", "unfoldr", "unfoldrN", "unfoldrExactN", "constructN", "enumFromN", "enumFromStepN", "enumFromTo", "enumFromThenTo", "fromList", "fromListN", "toList", "cons", "snoc", "append", "concat", "force", "length", "null", "index", "unsafeIndex", "indexMaybe", "head", "last", "slice", "init", "tail", "take", "drop", "splitAt", "uncons", "unsnoc", "update", "accum", "accumulate", "reverse", "backpermute", "modify", "create", "thaw", "freeze", "map", "imap", "concatMap", "indexed", "mapM", "imapM", "forM", "mapM_", "forM_", "zipWith", "zipWith3", "izipWith", "zip", "zip3", "unzip", "unzip3", "filter", "ifilter", "mapMaybe", "imapMaybe", "catMaybes", "takeWhile", "dropWhile", "uniq", "partition", "span", "break_", "elem", "notElem", "find", "findIndex", "findIndices", "elemIndex", "elemIndices", "foldl", "foldl_", "foldl1", "foldl1_", "foldr", "foldr_", "foldr1", "ifoldl", "ifoldl_", "ifoldr", "all", "any", "and_", "or_", "sum", "product", "maximum", "minimum", "maximumBy", "minimumBy", "maxIndex", "minIndex", "foldM", "prescanl", "postscanl", "scanl", "scanl1", "iscanl", "scanr", "scanr1", "convert", "unsafeHead", "unsafeLast", "unsafeInit", "unsafeTail", "unsafeTake", "unsafeDrop", "unsafeSlice", "unsafeUpd", "unsafeUpdate", "unsafeAccum", "unsafeBackpermute", "unsafeFreeze", "unsafeThaw", "indexM", "headM", "lastM", "unsafeIndexM", "unsafeHeadM", "unsafeLastM", "replicateM", "generateM", "iterateNM", "createT", "unfoldrM", "unfoldrNM", "unfoldrExactNM", "constructrN", "update_", "accumulate_", "unsafeUpdate_", "unsafeAccumulate", "unsafeAccumulate_", "imapM_", "iforM", "iforM_", "zipWith4", "zipWith5", "zipWith6", "izipWith3", "izipWith4", "izipWith5", "izipWith6", "zip4", "zip5", "zip6", "unzip4", "unzip5", "unzip6", "zipWithM", "izipWithM", "zipWithM_", "izipWithM_", "filterM", "mapMaybeM", "imapMaybeM", "unstablePartition", "partitionWith", "spanR", "breakR", "groupBy", "group", "findIndexR", "foldr1_", "ifoldr_", "foldMap", "foldMap_", "maximumOn", "minimumOn", "minIndexBy", "maxIndexBy", "ifoldM", "fold1M", "foldM_", "ifoldM_", "fold1M_", "sequence", "sequence_", "prescanl_", "postscanl_", "scanl_", "scanl1_", "iscanl_", "prescanr", "prescanr_", "postscanr", "postscanr_", "scanr_", "scanr1_", "iscanr", "iscanr_", "eqBy", "cmpBy"]  #1008 (line in Coconut source)
+__all__ = [  #1008 (line in Coconut source)
+    "Vector",  #1009 (line in Coconut source)
+    "empty",  #1010 (line in Coconut source)
+    "singleton",  #1011 (line in Coconut source)
+    "replicate",  #1012 (line in Coconut source)
+    "generate",  #1013 (line in Coconut source)
+    "iterateN",  #1014 (line in Coconut source)
+    "unfoldr",  #1015 (line in Coconut source)
+    "unfoldrN",  #1016 (line in Coconut source)
+    "unfoldrExactN",  #1017 (line in Coconut source)
+    "constructN",  #1018 (line in Coconut source)
+    "enumFromN",  #1019 (line in Coconut source)
+    "enumFromStepN",  #1020 (line in Coconut source)
+    "enumFromTo",  #1021 (line in Coconut source)
+    "enumFromThenTo",  #1022 (line in Coconut source)
+    "fromList",  #1023 (line in Coconut source)
+    "fromListN",  #1024 (line in Coconut source)
+    "toList",  #1025 (line in Coconut source)
+    "cons",  #1026 (line in Coconut source)
+    "snoc",  #1027 (line in Coconut source)
+    "append",  #1028 (line in Coconut source)
+    "concat",  #1029 (line in Coconut source)
+    "force",  #1030 (line in Coconut source)
+    "length",  #1031 (line in Coconut source)
+    "null",  #1032 (line in Coconut source)
+    "index",  #1033 (line in Coconut source)
+    "unsafeIndex",  #1034 (line in Coconut source)
+    "indexMaybe",  #1035 (line in Coconut source)
+    "head",  #1036 (line in Coconut source)
+    "last",  #1037 (line in Coconut source)
+    "slice",  #1038 (line in Coconut source)
+    "init",  #1039 (line in Coconut source)
+    "tail",  #1040 (line in Coconut source)
+    "take",  #1041 (line in Coconut source)
+    "drop",  #1042 (line in Coconut source)
+    "splitAt",  #1043 (line in Coconut source)
+    "uncons",  #1044 (line in Coconut source)
+    "unsnoc",  #1045 (line in Coconut source)
+    "update",  #1046 (line in Coconut source)
+    "accum",  #1047 (line in Coconut source)
+    "accumulate",  #1048 (line in Coconut source)
+    "reverse",  #1049 (line in Coconut source)
+    "backpermute",  #1050 (line in Coconut source)
+    "modify",  #1051 (line in Coconut source)
+    "create",  #1052 (line in Coconut source)
+    "thaw",  #1053 (line in Coconut source)
+    "freeze",  #1054 (line in Coconut source)
+    "map",  #1055 (line in Coconut source)
+    "imap",  #1056 (line in Coconut source)
+    "concatMap",  #1057 (line in Coconut source)
+    "indexed",  #1058 (line in Coconut source)
+    "mapM",  #1059 (line in Coconut source)
+    "imapM",  #1060 (line in Coconut source)
+    "forM",  #1061 (line in Coconut source)
+    "mapM_",  #1062 (line in Coconut source)
+    "forM_",  #1063 (line in Coconut source)
+    "zipWith",  #1064 (line in Coconut source)
+    "zipWith3",  #1065 (line in Coconut source)
+    "izipWith",  #1066 (line in Coconut source)
+    "zip",  #1067 (line in Coconut source)
+    "zip3",  #1068 (line in Coconut source)
+    "unzip",  #1069 (line in Coconut source)
+    "unzip3",  #1070 (line in Coconut source)
+    "filter",  #1071 (line in Coconut source)
+    "ifilter",  #1072 (line in Coconut source)
+    "mapMaybe",  #1073 (line in Coconut source)
+    "imapMaybe",  #1074 (line in Coconut source)
+    "catMaybes",  #1075 (line in Coconut source)
+    "takeWhile",  #1076 (line in Coconut source)
+    "dropWhile",  #1077 (line in Coconut source)
+    "uniq",  #1078 (line in Coconut source)
+    "partition",  #1079 (line in Coconut source)
+    "span",  #1080 (line in Coconut source)
+    "break_",  #1081 (line in Coconut source)
+    "elem",  #1082 (line in Coconut source)
+    "notElem",  #1083 (line in Coconut source)
+    "find",  #1084 (line in Coconut source)
+    "findIndex",  #1085 (line in Coconut source)
+    "findIndices",  #1086 (line in Coconut source)
+    "elemIndex",  #1087 (line in Coconut source)
+    "elemIndices",  #1088 (line in Coconut source)
+    "foldl",  #1089 (line in Coconut source)
+    "foldl_",  #1090 (line in Coconut source)
+    "foldl1",  #1091 (line in Coconut source)
+    "foldl1_",  #1092 (line in Coconut source)
+    "foldr",  #1093 (line in Coconut source)
+    "foldr_",  #1094 (line in Coconut source)
+    "foldr1",  #1095 (line in Coconut source)
+    "ifoldl",  #1096 (line in Coconut source)
+    "ifoldl_",  #1097 (line in Coconut source)
+    "ifoldr",  #1098 (line in Coconut source)
+    "all",  #1099 (line in Coconut source)
+    "any",  #1100 (line in Coconut source)
+    "and_",  #1101 (line in Coconut source)
+    "or_",  #1102 (line in Coconut source)
+    "sum",  #1103 (line in Coconut source)
+    "product",  #1104 (line in Coconut source)
+    "maximum",  #1105 (line in Coconut source)
+    "minimum",  #1106 (line in Coconut source)
+    "maximumBy",  #1107 (line in Coconut source)
+    "minimumBy",  #1108 (line in Coconut source)
+    "maxIndex",  #1109 (line in Coconut source)
+    "minIndex",  #1110 (line in Coconut source)
+    "foldM",  #1111 (line in Coconut source)
+    "prescanl",  #1112 (line in Coconut source)
+    "postscanl",  #1113 (line in Coconut source)
+    "scanl",  #1114 (line in Coconut source)
+    "scanl1",  #1115 (line in Coconut source)
+    "iscanl",  #1116 (line in Coconut source)
+    "scanr",  #1117 (line in Coconut source)
+    "scanr1",  #1118 (line in Coconut source)
+    "convert",  #1119 (line in Coconut source)
+    "unsafeHead",  #1120 (line in Coconut source)
+    "unsafeLast",  #1121 (line in Coconut source)
+    "unsafeInit",  #1122 (line in Coconut source)
+    "unsafeTail",  #1123 (line in Coconut source)
+    "unsafeTake",  #1124 (line in Coconut source)
+    "unsafeDrop",  #1125 (line in Coconut source)
+    "unsafeSlice",  #1126 (line in Coconut source)
+    "unsafeUpd",  #1127 (line in Coconut source)
+    "unsafeUpdate",  #1128 (line in Coconut source)
+    "unsafeAccum",  #1129 (line in Coconut source)
+    "unsafeBackpermute",  #1130 (line in Coconut source)
+    "unsafeFreeze",  #1131 (line in Coconut source)
+    "unsafeThaw",  #1132 (line in Coconut source)
+    "indexM",  #1133 (line in Coconut source)
+    "headM",  #1134 (line in Coconut source)
+    "lastM",  #1135 (line in Coconut source)
+    "unsafeIndexM",  #1136 (line in Coconut source)
+    "unsafeHeadM",  #1137 (line in Coconut source)
+    "unsafeLastM",  #1138 (line in Coconut source)
+    "replicateM",  #1139 (line in Coconut source)
+    "generateM",  #1140 (line in Coconut source)
+    "iterateNM",  #1141 (line in Coconut source)
+    "createT",  #1142 (line in Coconut source)
+    "unfoldrM",  #1143 (line in Coconut source)
+    "unfoldrNM",  #1144 (line in Coconut source)
+    "unfoldrExactNM",  #1145 (line in Coconut source)
+    "constructrN",  #1146 (line in Coconut source)
+    "update_",  #1147 (line in Coconut source)
+    "accumulate_",  #1148 (line in Coconut source)
+    "unsafeUpdate_",  #1149 (line in Coconut source)
+    "unsafeAccumulate",  #1150 (line in Coconut source)
+    "unsafeAccumulate_",  #1151 (line in Coconut source)
+    "imapM_",  #1152 (line in Coconut source)
+    "iforM",  #1153 (line in Coconut source)
+    "iforM_",  #1154 (line in Coconut source)
+    "zipWith4",  #1155 (line in Coconut source)
+    "zipWith5",  #1156 (line in Coconut source)
+    "zipWith6",  #1157 (line in Coconut source)
+    "izipWith3",  #1158 (line in Coconut source)
+    "izipWith4",  #1159 (line in Coconut source)
+    "izipWith5",  #1160 (line in Coconut source)
+    "izipWith6",  #1161 (line in Coconut source)
+    "zip4",  #1162 (line in Coconut source)
+    "zip5",  #1163 (line in Coconut source)
+    "zip6",  #1164 (line in Coconut source)
+    "unzip4",  #1165 (line in Coconut source)
+    "unzip5",  #1166 (line in Coconut source)
+    "unzip6",  #1167 (line in Coconut source)
+    "zipWithM",  #1168 (line in Coconut source)
+    "izipWithM",  #1169 (line in Coconut source)
+    "zipWithM_",  #1170 (line in Coconut source)
+    "izipWithM_",  #1171 (line in Coconut source)
+    "filterM",  #1172 (line in Coconut source)
+    "mapMaybeM",  #1173 (line in Coconut source)
+    "imapMaybeM",  #1174 (line in Coconut source)
+    "unstablePartition",  #1175 (line in Coconut source)
+    "partitionWith",  #1176 (line in Coconut source)
+    "spanR",  #1177 (line in Coconut source)
+    "breakR",  #1178 (line in Coconut source)
+    "groupBy",  #1179 (line in Coconut source)
+    "group",  #1180 (line in Coconut source)
+    "findIndexR",  #1181 (line in Coconut source)
+    "foldr1_",  #1182 (line in Coconut source)
+    "ifoldr_",  #1183 (line in Coconut source)
+    "foldMap",  #1184 (line in Coconut source)
+    "foldMap_",  #1185 (line in Coconut source)
+    "maximumOn",  #1186 (line in Coconut source)
+    "minimumOn",  #1187 (line in Coconut source)
+    "minIndexBy",  #1188 (line in Coconut source)
+    "maxIndexBy",  #1189 (line in Coconut source)
+    "ifoldM",  #1190 (line in Coconut source)
+    "fold1M",  #1191 (line in Coconut source)
+    "foldM_",  #1192 (line in Coconut source)
+    "ifoldM_",  #1193 (line in Coconut source)
+    "fold1M_",  #1194 (line in Coconut source)
+    "sequence",  #1195 (line in Coconut source)
+    "sequence_",  #1196 (line in Coconut source)
+    "prescanl_",  #1197 (line in Coconut source)
+    "postscanl_",  #1198 (line in Coconut source)
+    "scanl_",  #1199 (line in Coconut source)
+    "scanl1_",  #1200 (line in Coconut source)
+    "iscanl_",  #1201 (line in Coconut source)
+    "prescanr",  #1202 (line in Coconut source)
+    "prescanr_",  #1203 (line in Coconut source)
+    "postscanr",  #1204 (line in Coconut source)
+    "postscanr_",  #1205 (line in Coconut source)
+    "scanr_",  #1206 (line in Coconut source)
+    "scanr1_",  #1207 (line in Coconut source)
+    "iscanr",  #1208 (line in Coconut source)
+    "iscanr_",  #1209 (line in Coconut source)
+    "eqBy",  #1210 (line in Coconut source)
+    "cmpBy"]  #1211 (line in Coconut source)

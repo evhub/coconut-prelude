@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x641f19cc
+# __coconut_hash__ = 0xfec74184
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_random2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -117,7 +117,8 @@ def test_seeds(tmp_path):  #25 (line in Coconut source)
     seed = toSeed(g)  #26 (line in Coconut source)
     assert fromSeed(seed) == g == fromSeed64(toSeed64(g)) and seedSize() == len(unSeed(seed)) == 16  #27 (line in Coconut source)
     assert ((asTypeOf)(mkSeed(unSeed(seed)), nothing)) == Just(seed)  #28 (line in Coconut source)
-    assert (asTypeOf)(mkSeed(b"123"), Left("")) == Left("Unexpected number of bytes: 3. Exactly 16 bytes is required by the StdGen")  #29 (line in Coconut source)
+    assert (asTypeOf)(mkSeed(b"123"), Left("")) == Left(  #29 (line in Coconut source)
+        "Unexpected number of bytes: 3. Exactly 16 bytes is required by the StdGen")  #30 (line in Coconut source)
     x, seed2 = withSeed(seed, _coconut_partial(random, int))  #32 (line in Coconut source)
     assert (x, fromSeed(seed2)) == random(int, g)  #33 (line in Coconut source)
     path = tmp_path / "seed"  #34 (line in Coconut source)

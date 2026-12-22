@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcc266a42
+# __coconut_hash__ = 0x304c7ac7
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Monad/Loops.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ with the same names in Control.Monad.Extra.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -167,7 +167,8 @@ def untilM(m: T.Any, cond: T.Any) -> T.Any:  #44 (line in Coconut source)
     """  #48 (line in Coconut source)
     @_coconut_tco  #49 (line in Coconut source)
     def _coconut_where_step_0(acc):  #49 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(m, (lambda x: (fmap)(lambda done: Right(_pushed(_push(acc, x))) if done else Left(_push(acc, x)), cond)))  #50 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(m,  #50 (line in Coconut source)
+            (lambda x: (fmap)(lambda done: Right(_pushed(_push(acc, x))) if done else Left(_push(acc, x)), cond)))  #51 (line in Coconut source)
 
 
 
@@ -469,11 +470,17 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(trimM)  #195 (line in Coconut s
 
 
 @_coconut_tco  #203 (line in Coconut source)
-def _best_on(better: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any], cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #203 (line in Coconut source)
+def _best_on(  #203 (line in Coconut source)
+    better: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any], cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]  #204 (line in Coconut source)
+    ) -> T.Any:  #205 (line in Coconut source)
 # the accumulator is the best key so far with a stack of the elements that have it
     @_coconut_tco  #207 (line in Coconut source)
     def step(acc: T.Any, x: T.Any) -> T.Any:  #207 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(func(x), (lambda key: (pure(Left((key, (x, ())))) if acc is None else (fmap)(lambda order: Left(acc if order not in (eq, better) else (key, (x, ())) if order == better else (acc[0], _push(acc[1], x))), cmp(acc[0], key)))))  #207 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(func(x), (lambda key: (  #207 (line in Coconut source)
+            pure(Left((key, (x, ())))) if acc is None  #208 (line in Coconut source)
+            else (fmap)(lambda order: Left(  #209 (line in Coconut source)
+                acc if order not in (eq, better) else (key, (x, ())) if order == better else (acc[0], _push(acc[1], x))),  #210 (line in Coconut source)
+            cmp(acc[0], key)))))  #209 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, {"T": lambda: T})  #207 (line in Coconut source)
 
@@ -643,4 +650,45 @@ def forkMapM_(func: _coconut.typing.Callable[[T.Any], IO[T.Any]], xs: _coconut.t
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(forkMapM_)  #312 (line in Coconut source)
 
 
-__all__ = ["andM", "orM", "anyM", "allM", "whileM", "whileM_", "untilM", "untilM_", "iterateWhile", "iterateUntil", "iterateM_", "iterateUntilM", "waitFor", "whileJust", "whileJust_", "untilJust", "unfoldM", "unfoldM_", "unfoldWhileM", "unfoldrM", "concatM", "anyPM", "allPM", "firstM", "takeWhileM", "dropWhileM", "trimM", "minimaOnByM", "minimaByM", "minimaOnM", "maximaOnByM", "maximaByM", "maximaOnM", "minimumOnByM", "minimumByM", "minimumOnM", "maximumOnByM", "maximumByM", "maximumOnM", "forkMapM", "forkMapM_"]  #319 (line in Coconut source)
+__all__ = [  #319 (line in Coconut source)
+    "andM",  #320 (line in Coconut source)
+    "orM",  #321 (line in Coconut source)
+    "anyM",  #322 (line in Coconut source)
+    "allM",  #323 (line in Coconut source)
+    "whileM",  #324 (line in Coconut source)
+    "whileM_",  #325 (line in Coconut source)
+    "untilM",  #326 (line in Coconut source)
+    "untilM_",  #327 (line in Coconut source)
+    "iterateWhile",  #328 (line in Coconut source)
+    "iterateUntil",  #329 (line in Coconut source)
+    "iterateM_",  #330 (line in Coconut source)
+    "iterateUntilM",  #331 (line in Coconut source)
+    "waitFor",  #332 (line in Coconut source)
+    "whileJust",  #333 (line in Coconut source)
+    "whileJust_",  #334 (line in Coconut source)
+    "untilJust",  #335 (line in Coconut source)
+    "unfoldM",  #336 (line in Coconut source)
+    "unfoldM_",  #337 (line in Coconut source)
+    "unfoldWhileM",  #338 (line in Coconut source)
+    "unfoldrM",  #339 (line in Coconut source)
+    "concatM",  #340 (line in Coconut source)
+    "anyPM",  #341 (line in Coconut source)
+    "allPM",  #342 (line in Coconut source)
+    "firstM",  #343 (line in Coconut source)
+    "takeWhileM",  #344 (line in Coconut source)
+    "dropWhileM",  #345 (line in Coconut source)
+    "trimM",  #346 (line in Coconut source)
+    "minimaOnByM",  #347 (line in Coconut source)
+    "minimaByM",  #348 (line in Coconut source)
+    "minimaOnM",  #349 (line in Coconut source)
+    "maximaOnByM",  #350 (line in Coconut source)
+    "maximaByM",  #351 (line in Coconut source)
+    "maximaOnM",  #352 (line in Coconut source)
+    "minimumOnByM",  #353 (line in Coconut source)
+    "minimumByM",  #354 (line in Coconut source)
+    "minimumOnM",  #355 (line in Coconut source)
+    "maximumOnByM",  #356 (line in Coconut source)
+    "maximumByM",  #357 (line in Coconut source)
+    "maximumOnM",  #358 (line in Coconut source)
+    "forkMapM",  #359 (line in Coconut source)
+    "forkMapM_"]  #360 (line in Coconut source)

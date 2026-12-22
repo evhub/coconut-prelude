@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6365716a
+# __coconut_hash__ = 0x154bef04
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Data/Map/Merge/Set/Strict.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ for the keys only in the set, and one for the keys in both.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -280,7 +280,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(merge)  #125 (line in Coconut s
 
 
 @_coconut_tco  #132 (line in Coconut source)
-def mergeA(only_map: WhenMissing, only_set: WhenMissing, both: WhenMatched, m: _Map, s: T.AbstractSet[T.Any]) -> T.Any:  #132 (line in Coconut source)
+def mergeA(  #132 (line in Coconut source)
+    only_map: WhenMissing, only_set: WhenMissing, both: WhenMatched, m: _Map, s: T.AbstractSet[T.Any]  #133 (line in Coconut source)
+    ) -> T.Any:  #134 (line in Coconut source)
     """
     mergeA :: (Applicative f, Ord k) => WhenMissing f k a b -> WhenMissingSet f k b -> WhenMatched f k a b -> Map k a -> Set k -> f (Map k b)
     """  #137 (line in Coconut source)
@@ -312,4 +314,36 @@ def runWhenMissingSet(tactic: WhenMissing, k: T.Any) -> T.Any:  #148 (line in Co
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMissingSet)  #148 (line in Coconut source)
 
 
-__all__ = ["WhenMissing", "WhenMissingSet", "WhenMatched", "SimpleWhenMissing", "SimpleWhenMissingSet", "SimpleWhenMatched", "dropMissing", "preserveMissing", "mapMissing", "filterMissing", "mapMaybeMissing", "filterAMissing", "traverseMissing", "traverseMaybeMissing", "whenMissing", "dropMissingSet", "generateMissingSet", "generateMaybeMissingSet", "generateAMissingSet", "generateMaybeAMissingSet", "dropMatched", "preserveMatched", "filterMatched", "mapMatched", "mapMaybeMatched", "filterAMatched", "traverseMatched", "traverseMaybeMatched", "merge", "mergeA", "runWhenMatched", "runWhenMissingSet"]  #155 (line in Coconut source)
+__all__ = [  #155 (line in Coconut source)
+    "WhenMissing",  #156 (line in Coconut source)
+    "WhenMissingSet",  #157 (line in Coconut source)
+    "WhenMatched",  #158 (line in Coconut source)
+    "SimpleWhenMissing",  #159 (line in Coconut source)
+    "SimpleWhenMissingSet",  #160 (line in Coconut source)
+    "SimpleWhenMatched",  #161 (line in Coconut source)
+    "dropMissing",  #162 (line in Coconut source)
+    "preserveMissing",  #163 (line in Coconut source)
+    "mapMissing",  #164 (line in Coconut source)
+    "filterMissing",  #165 (line in Coconut source)
+    "mapMaybeMissing",  #166 (line in Coconut source)
+    "filterAMissing",  #167 (line in Coconut source)
+    "traverseMissing",  #168 (line in Coconut source)
+    "traverseMaybeMissing",  #169 (line in Coconut source)
+    "whenMissing",  #170 (line in Coconut source)
+    "dropMissingSet",  #171 (line in Coconut source)
+    "generateMissingSet",  #172 (line in Coconut source)
+    "generateMaybeMissingSet",  #173 (line in Coconut source)
+    "generateAMissingSet",  #174 (line in Coconut source)
+    "generateMaybeAMissingSet",  #175 (line in Coconut source)
+    "dropMatched",  #176 (line in Coconut source)
+    "preserveMatched",  #177 (line in Coconut source)
+    "filterMatched",  #178 (line in Coconut source)
+    "mapMatched",  #179 (line in Coconut source)
+    "mapMaybeMatched",  #180 (line in Coconut source)
+    "filterAMatched",  #181 (line in Coconut source)
+    "traverseMatched",  #182 (line in Coconut source)
+    "traverseMaybeMatched",  #183 (line in Coconut source)
+    "merge",  #184 (line in Coconut source)
+    "mergeA",  #185 (line in Coconut source)
+    "runWhenMatched",  #186 (line in Coconut source)
+    "runWhenMissingSet"]  #187 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ed68798
+# __coconut_hash__ = 0x56db3d62
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/BFS.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ order of how many edges they are away.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -310,4 +310,18 @@ def _lesp(s: int, t: int, g: Gr[T.Any, _coconut_typevar_B_5], keep: _coconut.typ
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lesp)  #135 (line in Coconut source)
 
 
-__all__ = ["RTree", "LRTree", "bfsnWith", "bfsWith", "bfsn", "bfs", "leveln", "level", "bfen", "bfe", "bft", "esp", "lbft", "lesp"]  #139 (line in Coconut source)
+__all__ = [  #139 (line in Coconut source)
+    "RTree",  #140 (line in Coconut source)
+    "LRTree",  #141 (line in Coconut source)
+    "bfsnWith",  #142 (line in Coconut source)
+    "bfsWith",  #143 (line in Coconut source)
+    "bfsn",  #144 (line in Coconut source)
+    "bfs",  #145 (line in Coconut source)
+    "leveln",  #146 (line in Coconut source)
+    "level",  #147 (line in Coconut source)
+    "bfen",  #148 (line in Coconut source)
+    "bfe",  #149 (line in Coconut source)
+    "bft",  #150 (line in Coconut source)
+    "esp",  #151 (line in Coconut source)
+    "lbft",  #152 (line in Coconut source)
+    "lesp"]  #153 (line in Coconut source)

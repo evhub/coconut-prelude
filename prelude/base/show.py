@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x72a73034
+# __coconut_hash__ = 0x4bf7369e
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/base/show.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ The Show type class: converting values to Haskell syntax.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -131,10 +131,23 @@ else:  #38 (line in Coconut source)
 
 # Literals:
 
-_char_escapes: T.Dict[str, str] = {"\\": "\\\\", "\n": "\\n", "\t": "\\t", "\r": "\\r", "\a": "\\a", "\b": "\\b", "\f": "\\f", "\v": "\\v", "\x00": "\\NUL", "\x7f": "\\DEL"}  #43 (line in Coconut source)
+_char_escapes: T.Dict[str, str] = {  #43 (line in Coconut source)
+    "\\": "\\\\",  #44 (line in Coconut source)
+    "\n": "\\n",  #45 (line in Coconut source)
+    "\t": "\\t",  #46 (line in Coconut source)
+    "\r": "\\r",  #47 (line in Coconut source)
+    "\a": "\\a",  #48 (line in Coconut source)
+    "\b": "\\b",  #49 (line in Coconut source)
+    "\f": "\\f",  #50 (line in Coconut source)
+    "\v": "\\v",  #51 (line in Coconut source)
+    "\x00": "\\NUL",  #52 (line in Coconut source)
+    "\x7f": "\\DEL"}  #53 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #43 (line in Coconut source)
 
-_ascii_names: T.Tuple[str, ...] = ("NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL", "BS", "HT", "LF", "VT", "FF", "CR", "SO", "SI", "DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB", "CAN", "EM", "SUB", "ESC", "FS", "GS", "RS", "US")  #56 (line in Coconut source)
+_ascii_names: T.Tuple[str, ...] = (  #56 (line in Coconut source)
+    "NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL", "BS", "HT", "LF", "VT",  #57 (line in Coconut source)
+    "FF", "CR", "SO", "SI", "DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB",  #58 (line in Coconut source)
+    "CAN", "EM", "SUB", "ESC", "FS", "GS", "RS", "US")  #59 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #56 (line in Coconut source)
 
 
@@ -242,7 +255,10 @@ def showLitString(s: str) -> str:  #71 (line in Coconut source)
         i, c = ic  #77 (line in Coconut source)
         escaped = '\\"' if c == '"' else _escape_char(c)  #78 (line in Coconut source)
 # a numeric escape followed by a digit needs a \& separator, as does \SO followed by H
-        needs_sep = (i > 0 and ((_escape_char(s[i - 1]).lstrip("\\").isdigit() and c.isdigit()) or (s[i - 1] == "\x0e" and c == "H")))  #80 (line in Coconut source)
+        needs_sep = (  #80 (line in Coconut source)
+            i > 0  #81 (line in Coconut source)
+            and ((_escape_char(s[i - 1]).lstrip("\\").isdigit() and c.isdigit())  #82 (line in Coconut source)
+                or (s[i - 1] == "\x0e" and c == "H")))  #83 (line in Coconut source)
         return acc + (("\\&" if needs_sep else "") + escaped,)  #85 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"T": lambda: T, "str": lambda: str, "_coconut": lambda: _coconut, "int": lambda: int})  #76 (line in Coconut source)
@@ -380,7 +396,9 @@ else:  #97 (line in Coconut source)
                 digits_tuple = _Decimal(repr(abs(x))).normalize().as_tuple()  #109 (line in Coconut source)
                 digits = "".join((str(d) for d in digits_tuple.digits))  #110 (line in Coconut source)
                 exp10 = len(digits) + T.cast(int, digits_tuple.exponent)  # x = 0.digits * 10^exp10  #111 (line in Coconut source)
-                return (sign + (digits[:exp10].ljust(exp10, "0") or "0") + "." + (digits[exp10:] or "0") if 0 <= exp10 <= 7 else sign + digits[0] + "." + (digits[1:] or "0") + "e" + str(exp10 - 1))  #112 (line in Coconut source)
+                return (  #112 (line in Coconut source)
+                    sign + (digits[:exp10].ljust(exp10, "0") or "0") + "." + (digits[exp10:] or "0") if 0 <= exp10 <= 7  #113 (line in Coconut source)
+                    else sign + digits[0] + "." + (digits[1:] or "0") + "e" + str(exp10 - 1))  #114 (line in Coconut source)
 
 
 # showsPrec:
@@ -739,7 +757,8 @@ else:  #141 (line in Coconut source)
                 d = _coconut_match_set_name_d  #159 (line in Coconut source)
                 x = _coconut_match_set_name_x  #159 (line in Coconut source)
 
-                return _coconut_tail_call_of(_paren)(d > 10, "fromList " + _show_items(_sorted_if_possible(x.items(), _coconut.operator.itemgetter((0))), "[", "]"))  #159 (line in Coconut source)
+                return _coconut_tail_call_of(_paren)(  #159 (line in Coconut source)
+                    d > 10, "fromList " + _show_items(_sorted_if_possible(x.items(), _coconut.operator.itemgetter((0))), "[", "]"))  #160 (line in Coconut source)
 
         if not _coconut_match_check_2:  #162 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #162 (line in Coconut source)
@@ -1193,4 +1212,19 @@ def showSpace(s: str) -> str:  #253 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showSpace)  #253 (line in Coconut source)
 
 
-__all__ = ["Show", "ShowS", "showLitString", "showLitChar", "showFloat", "showPrec", "showsPrec", "show", "shows", "showList", "showListWith", "showString", "showChar", "showParen", "showSpace"]  #261 (line in Coconut source)
+__all__ = [  #261 (line in Coconut source)
+    "Show",  #262 (line in Coconut source)
+    "ShowS",  #263 (line in Coconut source)
+    "showLitString",  #264 (line in Coconut source)
+    "showLitChar",  #265 (line in Coconut source)
+    "showFloat",  #266 (line in Coconut source)
+    "showPrec",  #267 (line in Coconut source)
+    "showsPrec",  #268 (line in Coconut source)
+    "show",  #269 (line in Coconut source)
+    "shows",  #270 (line in Coconut source)
+    "showList",  #271 (line in Coconut source)
+    "showListWith",  #272 (line in Coconut source)
+    "showString",  #273 (line in Coconut source)
+    "showChar",  #274 (line in Coconut source)
+    "showParen",  #275 (line in Coconut source)
+    "showSpace"]  #276 (line in Coconut source)

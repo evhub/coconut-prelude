@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa827778d
+# __coconut_hash__ = 0x3dfd310c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Lens/Fold.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ answer, and a Fold can be infinite:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -330,7 +330,8 @@ def itakingWhile(pred: _coconut.typing.Callable[[T.Any, T.Any], bool], l: Indexe
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(itakingWhile)  #152 (line in Coconut source)
 
 
-def _drop_while(pred: _coconut.typing.Callable[[T.Any, T.Any], bool], k: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> _coconut.typing.Iterable[T.Any]:  #159 (line in Coconut source)
+def _drop_while(  #159 (line in Coconut source)
+    pred: _coconut.typing.Callable[[T.Any, T.Any], bool], k: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> _coconut.typing.Iterable[T.Any]:  #160 (line in Coconut source)
 # (whether we're still dropping, after each focus)
     _coconut_where_shared_0 = reiterable(xs)  #164 (line in Coconut source)
     _coconut_where_dropping_0 = _coconut_iter_getitem(scan(lambda drop, ix: drop and pred(*ix), _coconut_where_shared_0, True), _coconut.slice(1, None))  #165 (line in Coconut source)
@@ -431,7 +432,11 @@ def foldMapOf(l: Fold, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any)
     """
     foldMapOf :: Monoid m => Fold s a -> (a -> m) -> s -> m
     """  #218 (line in Coconut source)
-    return ((reduce)(mappend, (map)(func, foci(l, s)), mempty))  #219 (line in Coconut source)
+    return (  #219 (line in Coconut source)
+        (reduce)(mappend,  #222 (line in Coconut source)
+        (map)(func,  #221 (line in Coconut source)
+        foci(l, s))  #220 (line in Coconut source)
+        , mempty))  #222 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapOf)  #215 (line in Coconut source)
@@ -722,7 +727,10 @@ def anyOf(l: Fold, pred: _coconut.typing.Callable[[T.Any], bool], s: T.Any) -> b
     """
     anyOf :: Fold s a -> (a -> Bool) -> s -> Bool
     """  #405 (line in Coconut source)
-    return ((any)((map)(pred, foci(l, s))))  #406 (line in Coconut source)
+    return (  #406 (line in Coconut source)
+        (any)(  #409 (line in Coconut source)
+        (map)(pred,  #408 (line in Coconut source)
+        foci(l, s))))  #407 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyOf)  #402 (line in Coconut source)
@@ -732,7 +740,10 @@ def allOf(l: Fold, pred: _coconut.typing.Callable[[T.Any], bool], s: T.Any) -> b
     """
     allOf :: Fold s a -> (a -> Bool) -> s -> Bool
     """  #416 (line in Coconut source)
-    return ((all)((map)(pred, foci(l, s))))  #417 (line in Coconut source)
+    return (  #417 (line in Coconut source)
+        (all)(  #420 (line in Coconut source)
+        (map)(pred,  #419 (line in Coconut source)
+        foci(l, s))))  #418 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(allOf)  #413 (line in Coconut source)
@@ -793,7 +804,11 @@ def concatMapOf(l: Fold, func: _coconut.typing.Callable[[T.Any], _coconut.typing
     """
     concatMapOf :: Fold s a -> (a -> [r]) -> s -> [r]
     """  #462 (line in Coconut source)
-    return ((list)((flatten)((map)(func, foci(l, s)))))  #463 (line in Coconut source)
+    return (  #463 (line in Coconut source)
+        (list)(  #467 (line in Coconut source)
+        (flatten)(  #466 (line in Coconut source)
+        (map)(func,  #465 (line in Coconut source)
+        foci(l, s)))))  #464 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMapOf)  #459 (line in Coconut source)
@@ -814,7 +829,11 @@ def altOf(l: Fold, s: T.Any) -> T.Any:  #478 (line in Coconut source)
     """
     altOf :: Applicative f => Fold s a -> s -> f a
     """  #481 (line in Coconut source)
-    return ((reduce)(alt, (map)(pure, foci(l, s)), empty))  #482 (line in Coconut source)
+    return (  #482 (line in Coconut source)
+        (reduce)(alt,  #485 (line in Coconut source)
+        (map)(pure,  #484 (line in Coconut source)
+        foci(l, s))  #483 (line in Coconut source)
+        , empty))  #485 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(altOf)  #478 (line in Coconut source)
@@ -1014,7 +1033,11 @@ def foldMapByOf(l: Fold, op: _coconut.typing.Callable[[T.Any, T.Any], T.Any], un
     """
     foldMapByOf :: Fold s a -> (r -> r -> r) -> r -> (a -> r) -> s -> r
     """  #615 (line in Coconut source)
-    return ((reduce)(op, (map)(func, foci(l, s)), unit))  #616 (line in Coconut source)
+    return (  #616 (line in Coconut source)
+        (reduce)(op,  #619 (line in Coconut source)
+        (map)(func,  #618 (line in Coconut source)
+        foci(l, s))  #617 (line in Coconut source)
+        , unit))  #619 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapByOf)  #612 (line in Coconut source)
@@ -1042,7 +1065,11 @@ def ifoldMapOf(l: IndexedFold, func: _coconut.typing.Callable[[T.Any, T.Any], T.
     """
     ifoldMapOf :: Monoid m => IndexedFold i s a -> (i -> a -> m) -> s -> m
     """  #641 (line in Coconut source)
-    return ((reduce)(mappend, (starmap)(func, foci_from(l, (), s)), mempty))  #642 (line in Coconut source)
+    return (  #642 (line in Coconut source)
+        (reduce)(mappend,  #645 (line in Coconut source)
+        (starmap)(func,  #644 (line in Coconut source)
+        foci_from(l, (), s))  #643 (line in Coconut source)
+        , mempty))  #645 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldMapOf)  #638 (line in Coconut source)
@@ -1239,7 +1266,10 @@ def ianyOf(l: IndexedFold, pred: _coconut.typing.Callable[[T.Any, T.Any], bool],
     """
     ianyOf :: IndexedFold i s a -> (i -> a -> Bool) -> s -> Bool
     """  #684 (line in Coconut source)
-    return ((any)((starmap)(pred, foci_from(l, (), s))))  #685 (line in Coconut source)
+    return (  #685 (line in Coconut source)
+        (any)(  #688 (line in Coconut source)
+        (starmap)(pred,  #687 (line in Coconut source)
+        foci_from(l, (), s))))  #686 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ianyOf)  #681 (line in Coconut source)
@@ -1249,7 +1279,10 @@ def iallOf(l: IndexedFold, pred: _coconut.typing.Callable[[T.Any, T.Any], bool],
     """
     iallOf :: IndexedFold i s a -> (i -> a -> Bool) -> s -> Bool
     """  #695 (line in Coconut source)
-    return ((all)((starmap)(pred, foci_from(l, (), s))))  #696 (line in Coconut source)
+    return (  #696 (line in Coconut source)
+        (all)(  #699 (line in Coconut source)
+        (starmap)(pred,  #698 (line in Coconut source)
+        foci_from(l, (), s))))  #697 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(iallOf)  #692 (line in Coconut source)
@@ -1326,7 +1359,11 @@ def iconcatMapOf(l: IndexedFold, func: _coconut.typing.Callable[[T.Any, T.Any], 
     """
     iconcatMapOf :: IndexedFold i s a -> (i -> a -> [r]) -> s -> [r]
     """  #731 (line in Coconut source)
-    return ((list)((flatten)((starmap)(func, foci_from(l, (), s)))))  #732 (line in Coconut source)
+    return (  #732 (line in Coconut source)
+        (list)(  #736 (line in Coconut source)
+        (flatten)(  #735 (line in Coconut source)
+        (starmap)(func,  #734 (line in Coconut source)
+        foci_from(l, (), s)))))  #733 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(iconcatMapOf)  #728 (line in Coconut source)
@@ -1465,4 +1502,111 @@ def elemIndicesOf(l: IndexedFold, x: T.Any, s: T.Any) -> T.List[T.Any]:  #782 (l
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(elemIndicesOf)  #782 (line in Coconut source)
 
 
-__all__ = ["folding", "ifolding", "foldring", "folded", "ifolded", "unfolded", "iterated", "repeated", "replicated", "cycled", "filtered", "filteredBy", "backwards", "takingWhile", "droppingWhile", "itakingWhile", "idroppingWhile", "ifiltered", "lined", "worded", "toListOf", "toNonEmptyOf", "foldMapOf", "foldOf", "foldrOf", "foldlOf", "foldrOf_", "foldlOf_", "foldr1Of", "foldl1Of", "foldr1Of_", "foldl1Of_", "foldrMOf", "foldlMOf", "preview", "previews", "ipreview", "ipreviews", "pre", "ipre", "preuse", "preuses", "ipreuse", "firstOf", "first1Of", "last1Of", "lastOf", "has", "hasn_t", "notNullOf", "nullOf", "lengthOf", "sumOf", "productOf", "anyOf", "allOf", "noneOf", "andOf", "orOf", "elemOf", "notElemOf", "concatMapOf", "concatOf", "altOf", "asumOf", "msumOf", "maximumOf", "minimumOf", "maximumByOf", "minimumByOf", "maximum1Of", "minimum1Of", "findOf", "findMOf", "lookupOf", "traverseOf_", "forOf_", "sequenceAOf_", "mapMOf_", "forMOf_", "sequenceOf_", "foldByOf", "foldMapByOf", "foldBy", "foldMapBy", "itoListOf", "ifoldMapOf", "ifoldrOf", "ifoldlOf", "ifoldrOf_", "ifoldlOf_", "ifoldrMOf", "ifoldlMOf", "ianyOf", "iallOf", "inoneOf", "itraverseOf_", "iforOf_", "imapMOf_", "iforMOf_", "iconcatMapOf", "ifindOf", "ifindMOf", "findIndexOf", "findIndicesOf", "elemIndexOf", "elemIndicesOf"]  #789 (line in Coconut source)
+__all__ = [  #789 (line in Coconut source)
+    "folding",  #790 (line in Coconut source)
+    "ifolding",  #791 (line in Coconut source)
+    "foldring",  #792 (line in Coconut source)
+    "folded",  #793 (line in Coconut source)
+    "ifolded",  #794 (line in Coconut source)
+    "unfolded",  #795 (line in Coconut source)
+    "iterated",  #796 (line in Coconut source)
+    "repeated",  #797 (line in Coconut source)
+    "replicated",  #798 (line in Coconut source)
+    "cycled",  #799 (line in Coconut source)
+    "filtered",  #800 (line in Coconut source)
+    "filteredBy",  #801 (line in Coconut source)
+    "backwards",  #802 (line in Coconut source)
+    "takingWhile",  #803 (line in Coconut source)
+    "droppingWhile",  #804 (line in Coconut source)
+    "itakingWhile",  #805 (line in Coconut source)
+    "idroppingWhile",  #806 (line in Coconut source)
+    "ifiltered",  #807 (line in Coconut source)
+    "lined",  #808 (line in Coconut source)
+    "worded",  #809 (line in Coconut source)
+    "toListOf",  #810 (line in Coconut source)
+    "toNonEmptyOf",  #811 (line in Coconut source)
+    "foldMapOf",  #812 (line in Coconut source)
+    "foldOf",  #813 (line in Coconut source)
+    "foldrOf",  #814 (line in Coconut source)
+    "foldlOf",  #815 (line in Coconut source)
+    "foldrOf_",  #816 (line in Coconut source)
+    "foldlOf_",  #817 (line in Coconut source)
+    "foldr1Of",  #818 (line in Coconut source)
+    "foldl1Of",  #819 (line in Coconut source)
+    "foldr1Of_",  #820 (line in Coconut source)
+    "foldl1Of_",  #821 (line in Coconut source)
+    "foldrMOf",  #822 (line in Coconut source)
+    "foldlMOf",  #823 (line in Coconut source)
+    "preview",  #824 (line in Coconut source)
+    "previews",  #825 (line in Coconut source)
+    "ipreview",  #826 (line in Coconut source)
+    "ipreviews",  #827 (line in Coconut source)
+    "pre",  #828 (line in Coconut source)
+    "ipre",  #829 (line in Coconut source)
+    "preuse",  #830 (line in Coconut source)
+    "preuses",  #831 (line in Coconut source)
+    "ipreuse",  #832 (line in Coconut source)
+    "firstOf",  #833 (line in Coconut source)
+    "first1Of",  #834 (line in Coconut source)
+    "last1Of",  #835 (line in Coconut source)
+    "lastOf",  #836 (line in Coconut source)
+    "has",  #837 (line in Coconut source)
+    "hasn_t",  #838 (line in Coconut source)
+    "notNullOf",  #839 (line in Coconut source)
+    "nullOf",  #840 (line in Coconut source)
+    "lengthOf",  #841 (line in Coconut source)
+    "sumOf",  #842 (line in Coconut source)
+    "productOf",  #843 (line in Coconut source)
+    "anyOf",  #844 (line in Coconut source)
+    "allOf",  #845 (line in Coconut source)
+    "noneOf",  #846 (line in Coconut source)
+    "andOf",  #847 (line in Coconut source)
+    "orOf",  #848 (line in Coconut source)
+    "elemOf",  #849 (line in Coconut source)
+    "notElemOf",  #850 (line in Coconut source)
+    "concatMapOf",  #851 (line in Coconut source)
+    "concatOf",  #852 (line in Coconut source)
+    "altOf",  #853 (line in Coconut source)
+    "asumOf",  #854 (line in Coconut source)
+    "msumOf",  #855 (line in Coconut source)
+    "maximumOf",  #856 (line in Coconut source)
+    "minimumOf",  #857 (line in Coconut source)
+    "maximumByOf",  #858 (line in Coconut source)
+    "minimumByOf",  #859 (line in Coconut source)
+    "maximum1Of",  #860 (line in Coconut source)
+    "minimum1Of",  #861 (line in Coconut source)
+    "findOf",  #862 (line in Coconut source)
+    "findMOf",  #863 (line in Coconut source)
+    "lookupOf",  #864 (line in Coconut source)
+    "traverseOf_",  #865 (line in Coconut source)
+    "forOf_",  #866 (line in Coconut source)
+    "sequenceAOf_",  #867 (line in Coconut source)
+    "mapMOf_",  #868 (line in Coconut source)
+    "forMOf_",  #869 (line in Coconut source)
+    "sequenceOf_",  #870 (line in Coconut source)
+    "foldByOf",  #871 (line in Coconut source)
+    "foldMapByOf",  #872 (line in Coconut source)
+    "foldBy",  #873 (line in Coconut source)
+    "foldMapBy",  #874 (line in Coconut source)
+    "itoListOf",  #875 (line in Coconut source)
+    "ifoldMapOf",  #876 (line in Coconut source)
+    "ifoldrOf",  #877 (line in Coconut source)
+    "ifoldlOf",  #878 (line in Coconut source)
+    "ifoldrOf_",  #879 (line in Coconut source)
+    "ifoldlOf_",  #880 (line in Coconut source)
+    "ifoldrMOf",  #881 (line in Coconut source)
+    "ifoldlMOf",  #882 (line in Coconut source)
+    "ianyOf",  #883 (line in Coconut source)
+    "iallOf",  #884 (line in Coconut source)
+    "inoneOf",  #885 (line in Coconut source)
+    "itraverseOf_",  #886 (line in Coconut source)
+    "iforOf_",  #887 (line in Coconut source)
+    "imapMOf_",  #888 (line in Coconut source)
+    "iforMOf_",  #889 (line in Coconut source)
+    "iconcatMapOf",  #890 (line in Coconut source)
+    "ifindOf",  #891 (line in Coconut source)
+    "ifindMOf",  #892 (line in Coconut source)
+    "findIndexOf",  #893 (line in Coconut source)
+    "findIndicesOf",  #894 (line in Coconut source)
+    "elemIndexOf",  #895 (line in Coconut source)
+    "elemIndicesOf"]  #896 (line in Coconut source)

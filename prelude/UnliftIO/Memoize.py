@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9d722f75
+# __coconut_hash__ = 0x8c3ce0e3
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/UnliftIO/Memoize.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ If the action throws an exception, every runMemoized throws it again.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -195,7 +195,15 @@ def memoizeRef(m: T.Any) -> T.Any:  #49 (line in Coconut source)
     memoizeRef :: MonadUnliftIO m => m a -> m (Memoized a)
     -- for use from a single thread: others might run the action again
     """  #53 (line in Coconut source)
-    return _coconut_tail_call_of(withRunInIO)(lambda run: (fmap)(lambda ref: Memoized((bind)((bind)(readIORef(ref), (lambda known: maybe((bind)(tryAny(run(m)), (lambda result: (fmap)(const(result), writeIORef(ref, Just(result))))), lambda result: IO(lambda: result), known))), fromEither)), newIORef(nothing)))  #54 (line in Coconut source)
+    return _coconut_tail_call_of(withRunInIO)(lambda run: (fmap)(lambda ref: Memoized(  #54 (line in Coconut source)
+        (bind)(  #55 (line in Coconut source)
+        (bind)(  #59 (line in Coconut source)
+        readIORef(ref), (lambda known: maybe(  #55 (line in Coconut source)
+            (bind)(tryAny(run(m)), (lambda result: (fmap)(const(result), writeIORef(ref, Just(result))))),  #56 (line in Coconut source)
+            lambda result: IO(lambda: result),  #57 (line in Coconut source)
+            known))),  #58 (line in Coconut source)
+        fromEither)),  #59 (line in Coconut source)
+        newIORef(nothing)))  #54 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(memoizeRef)  #49 (line in Coconut source)
@@ -208,7 +216,11 @@ def memoizeMVar(m: T.Any) -> T.Any:  #63 (line in Coconut source)
     -- for use from any number of threads, which wait for the one that runs
     --  the action
     """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(withRunInIO)(lambda run: (fmap)(lambda var: Memoized((bind)(modifyMVar(var, lambda known: (fmap)(_known, maybe(tryAny(run(m)), lambda result: IO(lambda: result), known))), fromEither)), newMVar(nothing)))  #69 (line in Coconut source)
+    return _coconut_tail_call_of(withRunInIO)(lambda run: (fmap)(lambda var: Memoized(  #69 (line in Coconut source)
+        (bind)(  #71 (line in Coconut source)
+        modifyMVar(var, lambda known: (fmap)(_known, maybe(tryAny(run(m)), lambda result: IO(lambda: result), known))),  #70 (line in Coconut source)
+        fromEither)),  #71 (line in Coconut source)
+        newMVar(nothing)))  #69 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(memoizeMVar)  #63 (line in Coconut source)
@@ -221,4 +233,8 @@ def _known(result: Either[T.Any, T.Any]) -> (_coconut.typing.Tuple[Maybe[T.Any],
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_known)  #75 (line in Coconut source)
 
 
-__all__ = ["Memoized", "runMemoized", "memoizeRef", "memoizeMVar"]  #78 (line in Coconut source)
+__all__ = [  #78 (line in Coconut source)
+    "Memoized",  #79 (line in Coconut source)
+    "runMemoized",  #80 (line in Coconut source)
+    "memoizeRef",  #81 (line in Coconut source)
+    "memoizeMVar"]  #82 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8d79fd2a
+# __coconut_hash__ = 0x21e769a7
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Pipes/Lift.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ its own state (or environment, or errors) while the pipeline goes on:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -159,7 +159,7 @@ def runStateP(s: T.Any, p: _P) -> _P:  #46 (line in Coconut source)
     runStateP :: Monad m => s -> Proxy a' a b' b (StateT s m) r -> Proxy a' a b' b m (r, s)
     """  #49 (line in Coconut source)
     if TYPE_CHECKING:  #50 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(proceed(lambda r: (r, s2), _coconut_partial(runStateP, s2), stepped)) for [stepped, s2] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #50 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(proceed(lambda r: (r, s2), _coconut_partial(runStateP, s2), stepped)) for [stepped, s2] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #52 (line in Coconut source)
     else:  #50 (line in Coconut source)
         @_coconut_tco  #50 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #50 (line in Coconut source)
@@ -170,7 +170,7 @@ def runStateP(s: T.Any, p: _P) -> _P:  #46 (line in Coconut source)
                 _coconut_match_set_name_s2 = _coconut_sentinel  #50 (line in Coconut source)
                 stepped = _coconut_sentinel  #50 (line in Coconut source)
                 s2 = _coconut_sentinel  #50 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #50 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #52 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #50 (line in Coconut source)
             if _coconut_match_args_len == 1:  #50 (line in Coconut source)
@@ -187,9 +187,12 @@ def runStateP(s: T.Any, p: _P) -> _P:  #46 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((stepped, s2)) => proceed(r => (r, s2), runStateP$(s2), stepped)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #50 (line in Coconut source)
             if _coconut_match_check_0 is False:  #50 (line in Coconut source)
                 raise _coconut_FunctionMatchError('(def ((stepped, s2)) => proceed(r => (r, s2), runStateP$(s2), stepped)),', _coconut_match_args)  #50 (line in Coconut source)
-            return _coconut_tail_call_of(proceed)(lambda r: (r, s2), _coconut_partial(runStateP, s2), stepped)  #50 (line in Coconut source)
+            return _coconut_tail_call_of(proceed)(lambda r: (r, s2), _coconut_partial(runStateP, s2), stepped)  #52 (line in Coconut source)
 
-    return _coconut_tail_call_of(through)(_coconut_complex_partial(runStateT, {1: s}, 2, ()), (((lambda _coconut_lambda_arg_0: ([(proceed(lambda r: (r, s2), _coconut_partial(runStateP, s2), stepped)) for [stepped, s2] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), p)  #50 (line in Coconut source)
+    return _coconut_tail_call_of(through)(_coconut_complex_partial(  #50 (line in Coconut source)
+        runStateT, {1: s}, 2, ()),  #51 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(proceed(lambda r: (r, s2), _coconut_partial(runStateP, s2), stepped)) for [stepped, s2] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #52 (line in Coconut source)
+        p)  #53 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStateP)  #46 (line in Coconut source)
@@ -236,7 +239,7 @@ def stateP(func: _coconut.typing.Callable[[T.Any], _P]) -> _P:  #71 (line in Coc
                 _coconut_match_set_name_s2 = _coconut_sentinel  #76 (line in Coconut source)
                 r = _coconut_sentinel  #76 (line in Coconut source)
                 s2 = _coconut_sentinel  #76 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #76 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #77 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #76 (line in Coconut source)
             if _coconut_match_args_len == 1:  #76 (line in Coconut source)
@@ -253,10 +256,11 @@ def stateP(func: _coconut.typing.Callable[[T.Any], _P]) -> _P:  #71 (line in Coc
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_lifted(func(s)) `bind` (def ((r, s2)) => _Action(put(s2)) `bind` const(_Return(r)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #76 (line in Coconut source)
             if _coconut_match_check_1 is False:  #76 (line in Coconut source)
                 raise _coconut_FunctionMatchError('_lifted(func(s)) `bind` (def ((r, s2)) => _Action(put(s2)) `bind` const(_Return(r)))', _coconut_match_args)  #76 (line in Coconut source)
-            return _coconut_tail_call_of((bind))(_Action(put(s2)), const(_Return(r)))  #76 (line in Coconut source)
+            return _coconut_tail_call_of((bind))(_Action(put(s2)), const(_Return(r)))  #77 (line in Coconut source)
 
         return _coconut_lambda_1  #76 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_Action(get), (lambda s: (bind)(_lifted(func(s)), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, )))))))  #76 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_Action(get), (lambda s: (bind)(  #76 (line in Coconut source)
+        _lifted(func(s)), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, )))))))  #77 (line in Coconut source)
 
 
 # ReaderT:
@@ -293,7 +297,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(readerP)  #91 (line in Coconut 
 @_coconut_tco  #101 (line in Coconut source)
 def _run_writer(told: T.Any, p: _P) -> _P:  #101 (line in Coconut source)
     if TYPE_CHECKING:  #102 (line in Coconut source)
-        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(proceed(lambda r: (r, (mappend)(told, w)), _coconut_partial(_run_writer, (mappend)(told, w)), stepped)) for [stepped, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #102 (line in Coconut source)
+        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(proceed(lambda r: (r, (mappend)(told, w)), _coconut_partial(_run_writer, (mappend)(told, w)), stepped)) for [stepped, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #104 (line in Coconut source)
     else:  #102 (line in Coconut source)
         @_coconut_tco  #102 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #102 (line in Coconut source)
@@ -304,7 +308,7 @@ def _run_writer(told: T.Any, p: _P) -> _P:  #101 (line in Coconut source)
                 _coconut_match_set_name_w = _coconut_sentinel  #102 (line in Coconut source)
                 stepped = _coconut_sentinel  #102 (line in Coconut source)
                 w = _coconut_sentinel  #102 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #102 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #104 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #102 (line in Coconut source)
             if _coconut_match_args_len == 1:  #102 (line in Coconut source)
@@ -321,9 +325,12 @@ def _run_writer(told: T.Any, p: _P) -> _P:  #101 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((stepped, w)) => proceed(r => (r, told `mappend` w), _run_writer$(told `mappend` w), stepped)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #102 (line in Coconut source)
             if _coconut_match_check_2 is False:  #102 (line in Coconut source)
                 raise _coconut_FunctionMatchError('(def ((stepped, w)) => proceed(r => (r, told `mappend` w), _run_writer$(told `mappend` w), stepped)),', _coconut_match_args)  #102 (line in Coconut source)
-            return _coconut_tail_call_of(proceed)(lambda r: (r, (mappend)(told, w)), _coconut_partial(_run_writer, (mappend)(told, w)), stepped)  #102 (line in Coconut source)
+            return _coconut_tail_call_of(proceed)(lambda r: (r, (mappend)(told, w)), _coconut_partial(_run_writer, (mappend)(told, w)), stepped)  #104 (line in Coconut source)
 
-    return _coconut_tail_call_of(through)(runWriterT, (((lambda _coconut_lambda_arg_0: ([(proceed(lambda r: (r, (mappend)(told, w)), _coconut_partial(_run_writer, (mappend)(told, w)), stepped)) for [stepped, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)), p)  #102 (line in Coconut source)
+    return _coconut_tail_call_of(through)(  #102 (line in Coconut source)
+        runWriterT,  #103 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(proceed(lambda r: (r, (mappend)(told, w)), _coconut_partial(_run_writer, (mappend)(told, w)), stepped)) for [stepped, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)),  #104 (line in Coconut source)
+        p)  #105 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_writer)  #101 (line in Coconut source)
@@ -395,7 +402,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(writerP)  #123 (line in Coconut
 @_coconut_tco  #133 (line in Coconut source)
 def _run_rws(env: T.Any, s: T.Any, told: T.Any, p: _P) -> _P:  #133 (line in Coconut source)
     if TYPE_CHECKING:  #134 (line in Coconut source)
-        _coconut_lambda_4 = (lambda _coconut_lambda_arg_0: ([(proceed(lambda r: (r, s2, (mappend)(told, w)), _coconut_partial(_run_rws, env, s2, (mappend)(told, w)), stepped)) for [stepped, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #134 (line in Coconut source)
+        _coconut_lambda_4 = (lambda _coconut_lambda_arg_0: ([(proceed(lambda r: (r, s2, (mappend)(told, w)), _coconut_partial(_run_rws, env, s2, (mappend)(told, w)), stepped)) for  #138 (line in Coconut source)
+                [stepped, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #137 (line in Coconut source)
     else:  #134 (line in Coconut source)
         @_coconut_tco  #134 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #134 (line in Coconut source)
@@ -427,9 +435,13 @@ def _run_rws(env: T.Any, s: T.Any, told: T.Any, p: _P) -> _P:  #133 (line in Coc
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((stepped, s2, w)) =>\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #134 (line in Coconut source)
             if _coconut_match_check_4 is False:  #134 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((stepped, s2, w)) =>', _coconut_match_args)  #134 (line in Coconut source)
-            return _coconut_tail_call_of(proceed)(lambda r: (r, s2, (mappend)(told, w)), _coconut_partial(_run_rws, env, s2, (mappend)(told, w)), stepped)  #134 (line in Coconut source)
+            return _coconut_tail_call_of(proceed)(lambda r: (r, s2, (mappend)(told, w)), _coconut_partial(_run_rws, env, s2, (mappend)(told, w)), stepped)  #138 (line in Coconut source)
 
-    return _coconut_tail_call_of(through)(_coconut_complex_partial(runRWST, {1: env, 2: s}, 3, ()), (((lambda _coconut_lambda_arg_0: ([(proceed(lambda r: (r, s2, (mappend)(told, w)), _coconut_partial(_run_rws, env, s2, (mappend)(told, w)), stepped)) for [stepped, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4)), p)  #134 (line in Coconut source)
+    return _coconut_tail_call_of(through)(_coconut_complex_partial(  #134 (line in Coconut source)
+        runRWST, {1: env, 2: s}, 3, ()),  #135 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0: ([(proceed(lambda r: (r, s2, (mappend)(told, w)), _coconut_partial(_run_rws, env, s2, (mappend)(told, w)), stepped)) for  #138 (line in Coconut source)
+            [stepped, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4)),  #137 (line in Coconut source)
+        p)  #140 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_rws)  #133 (line in Coconut source)
@@ -705,18 +717,40 @@ def catchError(p: _P, handler: _coconut.typing.Callable[[T.Any], _P]) -> _P:  #2
     -- handles an error anywhere in p, including after it has yielded
     """  #212 (line in Coconut source)
     if TYPE_CHECKING:  #213 (line in Coconut source)
-        _coconut_lambda_7 = (lambda r: (handler(r.x) if (isinstance)(r, Left) else proceed(ident, _coconut_complex_partial(catchError, {1: handler}, 2, ()), r.x)))  #213 (line in Coconut source)
+        _coconut_lambda_7 = (lambda r: (handler(r.x) if (isinstance)(r, Left)  #216 (line in Coconut source)
+                else proceed(ident, _coconut_complex_partial(catchError, {1: handler}, 2, ()), r.x)))  #217 (line in Coconut source)
     else:  #213 (line in Coconut source)
         @_coconut_tco  #213 (line in Coconut source)
-        def _coconut_lambda_7(r):  #213 (line in Coconut source)
-            if (isinstance)(r, Left):  #213 (line in Coconut source)
-                return _coconut_tail_call_of(handler)(r.x)  #213 (line in Coconut source)
-            return _coconut_tail_call_of(proceed)(ident, _coconut_complex_partial(catchError, {1: handler}, 2, ()), r.x)  #213 (line in Coconut source)
+        def _coconut_lambda_7(r):  #216 (line in Coconut source)
+            if (isinstance)(r, Left):  #216 (line in Coconut source)
+                return _coconut_tail_call_of(handler)(r.x)  #216 (line in Coconut source)
+            return _coconut_tail_call_of(proceed)(ident, _coconut_complex_partial(catchError, {1: handler}, 2, ()), r.x)  #217 (line in Coconut source)
 
-    return _coconut_tail_call_of(through)(lambda m: _catchError((bind)(m, (lambda stepped: pure(Right(stepped)))), lambda err: pure(Left(err))), (((lambda r: (handler(r.x) if (isinstance)(r, Left) else proceed(ident, _coconut_complex_partial(catchError, {1: handler}, 2, ()), r.x))) if TYPE_CHECKING else _coconut_lambda_7)), p)  #213 (line in Coconut source)
+    return _coconut_tail_call_of(through)(  #213 (line in Coconut source)
+        lambda m: _catchError((bind)(m, (lambda stepped: pure(Right(stepped)))), lambda err: pure(Left(err))), (  #214 (line in Coconut source)
+            ((lambda r: (handler(r.x) if (isinstance)(r, Left)  #216 (line in Coconut source)
+            else proceed(ident, _coconut_complex_partial(catchError, {1: handler}, 2, ()), r.x))) if TYPE_CHECKING else _coconut_lambda_7)),  #217 (line in Coconut source)
+        p)  #219 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchError)  #208 (line in Coconut source)
 
 
-__all__ = ["runStateP", "evalStateP", "execStateP", "stateP", "runReaderP", "readerP", "runWriterP", "execWriterP", "writerP", "runRWSP", "evalRWSP", "execRWSP", "runMaybeP", "maybeP", "runExceptP", "exceptP", "catchError"]  #223 (line in Coconut source)
+__all__ = [  #223 (line in Coconut source)
+    "runStateP",  #224 (line in Coconut source)
+    "evalStateP",  #225 (line in Coconut source)
+    "execStateP",  #226 (line in Coconut source)
+    "stateP",  #227 (line in Coconut source)
+    "runReaderP",  #228 (line in Coconut source)
+    "readerP",  #229 (line in Coconut source)
+    "runWriterP",  #230 (line in Coconut source)
+    "execWriterP",  #231 (line in Coconut source)
+    "writerP",  #232 (line in Coconut source)
+    "runRWSP",  #233 (line in Coconut source)
+    "evalRWSP",  #234 (line in Coconut source)
+    "execRWSP",  #235 (line in Coconut source)
+    "runMaybeP",  #236 (line in Coconut source)
+    "maybeP",  #237 (line in Coconut source)
+    "runExceptP",  #238 (line in Coconut source)
+    "exceptP",  #239 (line in Coconut source)
+    "catchError"]  #240 (line in Coconut source)

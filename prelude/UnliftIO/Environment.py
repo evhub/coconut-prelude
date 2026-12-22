@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x91da54d7
+# __coconut_hash__ = 0x450c6135
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/UnliftIO/Environment.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ MonadUnliftIO.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -112,4 +112,14 @@ withArgs = unlifted(_Environment.withArgs, 1)  #22 (line in Coconut source)
 withProgName = unlifted(_Environment.withProgName, 1)  #23 (line in Coconut source)
 
 
-__all__ = ["getArgs", "getProgName", "getExecutablePath", "getEnv", "lookupEnv", "setEnv", "unsetEnv", "withArgs", "withProgName", "getEnvironment"]  #26 (line in Coconut source)
+__all__ = [  #26 (line in Coconut source)
+    "getArgs",  #27 (line in Coconut source)
+    "getProgName",  #28 (line in Coconut source)
+    "getExecutablePath",  #29 (line in Coconut source)
+    "getEnv",  #30 (line in Coconut source)
+    "lookupEnv",  #31 (line in Coconut source)
+    "setEnv",  #32 (line in Coconut source)
+    "unsetEnv",  #33 (line in Coconut source)
+    "withArgs",  #34 (line in Coconut source)
+    "withProgName",  #35 (line in Coconut source)
+    "getEnvironment"]  #36 (line in Coconut source)

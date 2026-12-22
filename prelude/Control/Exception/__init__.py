@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x815f202d
+# __coconut_hash__ = 0x12ffc296
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Exception/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ waits raise BlockedIndefinitelyOnMVar or BlockedIndefinitelyOnSTM.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -675,7 +675,11 @@ def bracket(acquire: IO[_coconut_typevar_A_10], release: _coconut.typing.Callabl
     --  base, acquire and release run masked, so an exception thrown to the
     --  thread can't come between acquiring the resource and releasing it
     """  #319 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(lambda restore: ((bind)(acquire, (lambda resource: (bind)(onException(restore(use(resource)), release(resource)), (lambda result: (seqM)(release(resource), pure(result))))))))  #320 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(lambda restore:  #320 (line in Coconut source)
+        ((bind)(acquire, (lambda resource:  #321 (line in Coconut source)
+            (bind)(  #323 (line in Coconut source)
+            onException(restore(use(resource)), release(resource)),  #322 (line in Coconut source)
+            (lambda result: (seqM)(release(resource), pure(result))))))))  #323 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracket)  #313 (line in Coconut source)
@@ -755,7 +759,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(onException)  #351 (line in Coc
 @_coconut_tco  #371 (line in Coconut source)
 def _masking(state: MaskingState, body: _coconut.typing.Callable[[_coconut.typing.Callable[[IO], IO]], IO]) -> T.Any:  #371 (line in Coconut source)
     old = _masking_state()  #372 (line in Coconut source)
-    return _coconut_tail_call_of(_with_mask)(_stronger(old, state), lambda: unIO(body(lambda action: IO(lambda: _with_mask(old, lambda: unIO(action))))))  #373 (line in Coconut source)
+    return _coconut_tail_call_of(_with_mask)(  #373 (line in Coconut source)
+        _stronger(old, state), lambda: unIO(body(lambda action: IO(lambda: _with_mask(old, lambda: unIO(action))))))  #374 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_masking)  #371 (line in Coconut source)
@@ -829,7 +834,9 @@ def interruptible(action: IO[_coconut_typevar_A_18]) -> IO[_coconut_typevar_A_18
     interruptible :: IO a -> IO a
     -- runs action unmasked if the thread is masked interruptibly
     """  #417 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (_with_mask(Unmasked(), lambda: unIO(action)) if (isinstance)(_masking_state(), MaskedInterruptible) else unIO(action)))  #418 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (  #418 (line in Coconut source)
+        _with_mask(Unmasked(), lambda: unIO(action)) if (isinstance)(_masking_state(), MaskedInterruptible)  #419 (line in Coconut source)
+        else unIO(action)))  #420 (line in Coconut source)
 
 
 #: allowInterrupt :: IO ()
@@ -886,4 +893,71 @@ def assert_(cond: bool, x: _coconut_typevar_A_19) -> _coconut_typevar_A_19:  #45
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(assert_)  #453 (line in Coconut source)
 
 
-__all__ = ["SomeException", "IOException", "ArithException", "ArrayException", "AssertionFailed", "StackOverflow", "HeapOverflow", "UserInterrupt", "PatternMatchFail", "NoMethodError", "RecConError", "RecSelError", "TypeError", "NestedAtomically", "BlockedIndefinitelyOnMVar", "BlockedIndefinitelyOnSTM", "Deadlock", "SomeAsyncException", "AsyncException", "ThreadKilled", "toException", "fromException", "asyncExceptionToException", "asyncExceptionFromException", "displayException", "Handler", "catches", "ErrorCall", "NonTermination", "FixIOException", "Overflow", "Underflow", "LossOfPrecision", "DivideByZero", "Denormal", "RatioZeroDenominator", "IOError", "ioError", "userError", "throw", "throwIO", "evaluate", "mapException", "catch", "handle", "catchJust", "handleJust", "try_", "tryJust", "bracket", "bracket_", "bracketOnError", "finally_", "onException", "MaskingState", "Unmasked", "MaskedInterruptible", "MaskedUninterruptible", "mask", "mask_", "uninterruptibleMask", "uninterruptibleMask_", "getMaskingState", "interruptible", "allowInterrupt", "throwTo", "assert_"]  #462 (line in Coconut source)
+__all__ = [  #462 (line in Coconut source)
+    "SomeException",  #463 (line in Coconut source)
+    "IOException",  #464 (line in Coconut source)
+    "ArithException",  #465 (line in Coconut source)
+    "ArrayException",  #466 (line in Coconut source)
+    "AssertionFailed",  #467 (line in Coconut source)
+    "StackOverflow",  #468 (line in Coconut source)
+    "HeapOverflow",  #469 (line in Coconut source)
+    "UserInterrupt",  #470 (line in Coconut source)
+    "PatternMatchFail",  #471 (line in Coconut source)
+    "NoMethodError",  #472 (line in Coconut source)
+    "RecConError",  #473 (line in Coconut source)
+    "RecSelError",  #474 (line in Coconut source)
+    "TypeError",  #475 (line in Coconut source)
+    "NestedAtomically",  #476 (line in Coconut source)
+    "BlockedIndefinitelyOnMVar",  #477 (line in Coconut source)
+    "BlockedIndefinitelyOnSTM",  #478 (line in Coconut source)
+    "Deadlock",  #479 (line in Coconut source)
+    "SomeAsyncException",  #480 (line in Coconut source)
+    "AsyncException",  #481 (line in Coconut source)
+    "ThreadKilled",  #482 (line in Coconut source)
+    "toException",  #483 (line in Coconut source)
+    "fromException",  #484 (line in Coconut source)
+    "asyncExceptionToException",  #485 (line in Coconut source)
+    "asyncExceptionFromException",  #486 (line in Coconut source)
+    "displayException",  #487 (line in Coconut source)
+    "Handler",  #488 (line in Coconut source)
+    "catches",  #489 (line in Coconut source)
+    "ErrorCall",  #490 (line in Coconut source)
+    "NonTermination",  #491 (line in Coconut source)
+    "FixIOException",  #492 (line in Coconut source)
+    "Overflow",  #493 (line in Coconut source)
+    "Underflow",  #494 (line in Coconut source)
+    "LossOfPrecision",  #495 (line in Coconut source)
+    "DivideByZero",  #496 (line in Coconut source)
+    "Denormal",  #497 (line in Coconut source)
+    "RatioZeroDenominator",  #498 (line in Coconut source)
+    "IOError",  #499 (line in Coconut source)
+    "ioError",  #500 (line in Coconut source)
+    "userError",  #501 (line in Coconut source)
+    "throw",  #502 (line in Coconut source)
+    "throwIO",  #503 (line in Coconut source)
+    "evaluate",  #504 (line in Coconut source)
+    "mapException",  #505 (line in Coconut source)
+    "catch",  #506 (line in Coconut source)
+    "handle",  #507 (line in Coconut source)
+    "catchJust",  #508 (line in Coconut source)
+    "handleJust",  #509 (line in Coconut source)
+    "try_",  #510 (line in Coconut source)
+    "tryJust",  #511 (line in Coconut source)
+    "bracket",  #512 (line in Coconut source)
+    "bracket_",  #513 (line in Coconut source)
+    "bracketOnError",  #514 (line in Coconut source)
+    "finally_",  #515 (line in Coconut source)
+    "onException",  #516 (line in Coconut source)
+    "MaskingState",  #517 (line in Coconut source)
+    "Unmasked",  #518 (line in Coconut source)
+    "MaskedInterruptible",  #519 (line in Coconut source)
+    "MaskedUninterruptible",  #520 (line in Coconut source)
+    "mask",  #521 (line in Coconut source)
+    "mask_",  #522 (line in Coconut source)
+    "uninterruptibleMask",  #523 (line in Coconut source)
+    "uninterruptibleMask_",  #524 (line in Coconut source)
+    "getMaskingState",  #525 (line in Coconut source)
+    "interruptible",  #526 (line in Coconut source)
+    "allowInterrupt",  #527 (line in Coconut source)
+    "throwTo",  #528 (line in Coconut source)
+    "assert_"]  #529 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeec1a76d
+# __coconut_hash__ = 0xf6339c3f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TBQueue.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ writers retry while they're full.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -233,7 +233,8 @@ def tryReadTBQueue(q: TBQueue[_coconut_typevar_A_3]) -> STM[Maybe[_coconut_typev
     """
     tryReadTBQueue :: TBQueue a -> STM (Maybe a)
     """  #72 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(tryReadTQueue(q.queue), (lambda x: (seqM)(modifyTVar(q.size, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), STM.__pure__(x)) if (isinstance)(x, Just) else STM.__pure__(x)))  #73 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(tryReadTQueue(q.queue),  #73 (line in Coconut source)
+        (lambda x: (seqM)(modifyTVar(q.size, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), STM.__pure__(x)) if (isinstance)(x, Just) else STM.__pure__(x)))  #74 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTBQueue)  #69 (line in Coconut source)
@@ -337,4 +338,18 @@ def capacityTBQueue(q: TBQueue[T.Any]) -> int:  #130 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(capacityTBQueue)  #130 (line in Coconut source)
 
 
-__all__ = ["TBQueue", "newTBQueue", "newTBQueueIO", "writeTBQueue", "readTBQueue", "tryReadTBQueue", "flushTBQueue", "peekTBQueue", "tryPeekTBQueue", "unGetTBQueue", "lengthTBQueue", "isEmptyTBQueue", "isFullTBQueue", "capacityTBQueue"]  #137 (line in Coconut source)
+__all__ = [  #137 (line in Coconut source)
+    "TBQueue",  #138 (line in Coconut source)
+    "newTBQueue",  #139 (line in Coconut source)
+    "newTBQueueIO",  #140 (line in Coconut source)
+    "writeTBQueue",  #141 (line in Coconut source)
+    "readTBQueue",  #142 (line in Coconut source)
+    "tryReadTBQueue",  #143 (line in Coconut source)
+    "flushTBQueue",  #144 (line in Coconut source)
+    "peekTBQueue",  #145 (line in Coconut source)
+    "tryPeekTBQueue",  #146 (line in Coconut source)
+    "unGetTBQueue",  #147 (line in Coconut source)
+    "lengthTBQueue",  #148 (line in Coconut source)
+    "isEmptyTBQueue",  #149 (line in Coconut source)
+    "isFullTBQueue",  #150 (line in Coconut source)
+    "capacityTBQueue"]  #151 (line in Coconut source)

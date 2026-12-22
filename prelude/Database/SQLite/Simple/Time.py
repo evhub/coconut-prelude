@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe66d3f9f
+# __coconut_hash__ = 0x8d11fc8e
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/Time.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ that SQLite's own functions for dates understand: "2020-01-02 03:04:05.678"
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -97,7 +97,11 @@ from prelude.Data.Time import parseTimeM  #9 (line in Coconut source)
 from prelude.Data.Time import showGregorian  #9 (line in Coconut source)
 
 
-_TIME_FORMATS = tuple(("%Y-%m-%d{_coconut_format_0}%H:%M{_coconut_format_1}{_coconut_format_2}".format(_coconut_format_0=(sep), _coconut_format_1=(seconds), _coconut_format_2=(zone)) for sep in (" ", "T") for seconds in (":%S%Q", "") for zone in ("", "%Z", "%Ez")))  #12 (line in Coconut source)
+_TIME_FORMATS = tuple(  #12 (line in Coconut source)
+    ("%Y-%m-%d{_coconut_format_0}%H:%M{_coconut_format_1}{_coconut_format_2}".format(_coconut_format_0=(sep), _coconut_format_1=(seconds), _coconut_format_2=(zone))  #13 (line in Coconut source)
+    for sep in (" ", "T")  #14 (line in Coconut source)
+    for seconds in (":%S%Q", "")  #15 (line in Coconut source)
+    for zone in ("", "%Z", "%Ez")))  #16 (line in Coconut source)
 
 
 @_coconut_tco  #20 (line in Coconut source)
@@ -120,7 +124,8 @@ def parseUTCTime(text: str) -> Either[str, UTCTime]:  #31 (line in Coconut sourc
     parseUTCTime :: Text -> Either String UTCTime
     -- with or without seconds, a T in the middle, and a time zone
     """  #35 (line in Coconut source)
-    _coconut_where_times_0 = (((asTypeOf)(parseTimeM(UTCTime, False, defaultTimeLocale, fmt, text), nothing)) for fmt in _TIME_FORMATS)  #37 (line in Coconut source)
+    _coconut_where_times_0 = (  #37 (line in Coconut source)
+        ((asTypeOf)(parseTimeM(UTCTime, False, defaultTimeLocale, fmt, text), nothing)) for fmt in _TIME_FORMATS)  #38 (line in Coconut source)
 
 
     return next((Right(time.x) for time in _coconut_where_times_0 if (isinstance)(time, Just)), Left("not a time: {_coconut_format_0!r}".format(_coconut_format_0=(text))))  #36 (line in Coconut source)
@@ -141,4 +146,8 @@ def parseDay(text: str) -> Either[str, Day]:  #42 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseDay)  #42 (line in Coconut source)
 
 
-__all__ = ["showUTCTime", "showDay", "parseUTCTime", "parseDay"]  #50 (line in Coconut source)
+__all__ = [  #50 (line in Coconut source)
+    "showUTCTime",  #51 (line in Coconut source)
+    "showDay",  #52 (line in Coconut source)
+    "parseUTCTime",  #53 (line in Coconut source)
+    "parseDay"]  #54 (line in Coconut source)

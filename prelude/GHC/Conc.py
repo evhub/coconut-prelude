@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe0d63bb2
+# __coconut_hash__ = 0xea36c112
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/GHC/Conc.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Control.Concurrent that GHC defines here).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -268,7 +268,10 @@ else:  #41 (line in Coconut source)
 
 def _status(thread: _threading.Thread) -> ThreadStatus:  #52 (line in Coconut source)
     wait = _waits.get(thread.ident) if thread.ident is not None else None  #53 (line in Coconut source)
-    return (ThreadFinished() if getattr(thread, "_finished", False) or not thread.is_alive() else ThreadRunning() if wait is None else ThreadBlocked(BlockedOnMVar() if wait.blocked is BlockedIndefinitelyOnMVar else BlockedOnSTM()))  #54 (line in Coconut source)
+    return (  #54 (line in Coconut source)
+        ThreadFinished() if getattr(thread, "_finished", False) or not thread.is_alive()  #55 (line in Coconut source)
+        else ThreadRunning() if wait is None  #56 (line in Coconut source)
+        else ThreadBlocked(BlockedOnMVar() if wait.blocked is BlockedIndefinitelyOnMVar else BlockedOnSTM()))  #57 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_status)  #52 (line in Coconut source)
@@ -325,4 +328,37 @@ getNumProcessors: IO[int] = IO(lambda: _os.cpu_count() or 1)  #92 (line in Cocon
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #92 (line in Coconut source)
 
 
-__all__ = ["BlockReason", "BlockedOnMVar", "BlockedOnSTM", "ThreadStatus", "ThreadRunning", "ThreadFinished", "ThreadBlocked", "threadStatus", "labelThread", "threadLabel", "listThreads", "getNumProcessors", "ThreadId", "forkIO", "forkIOWithUnmask", "forkOn", "getNumCapabilities", "killThread", "myThreadId", "threadCapability", "threadDelay", "threadWaitRead", "threadWaitWrite", "throwTo", "yield_", "STM", "TVar", "atomically", "retry", "orElse", "newTVar", "readTVar", "writeTVar"]  #95 (line in Coconut source)
+__all__ = [  #95 (line in Coconut source)
+    "BlockReason",  #96 (line in Coconut source)
+    "BlockedOnMVar",  #97 (line in Coconut source)
+    "BlockedOnSTM",  #98 (line in Coconut source)
+    "ThreadStatus",  #99 (line in Coconut source)
+    "ThreadRunning",  #100 (line in Coconut source)
+    "ThreadFinished",  #101 (line in Coconut source)
+    "ThreadBlocked",  #102 (line in Coconut source)
+    "threadStatus",  #103 (line in Coconut source)
+    "labelThread",  #104 (line in Coconut source)
+    "threadLabel",  #105 (line in Coconut source)
+    "listThreads",  #106 (line in Coconut source)
+    "getNumProcessors",  #107 (line in Coconut source)
+    "ThreadId",  #108 (line in Coconut source)
+    "forkIO",  #109 (line in Coconut source)
+    "forkIOWithUnmask",  #110 (line in Coconut source)
+    "forkOn",  #111 (line in Coconut source)
+    "getNumCapabilities",  #112 (line in Coconut source)
+    "killThread",  #113 (line in Coconut source)
+    "myThreadId",  #114 (line in Coconut source)
+    "threadCapability",  #115 (line in Coconut source)
+    "threadDelay",  #116 (line in Coconut source)
+    "threadWaitRead",  #117 (line in Coconut source)
+    "threadWaitWrite",  #118 (line in Coconut source)
+    "throwTo",  #119 (line in Coconut source)
+    "yield_",  #120 (line in Coconut source)
+    "STM",  #121 (line in Coconut source)
+    "TVar",  #122 (line in Coconut source)
+    "atomically",  #123 (line in Coconut source)
+    "retry",  #124 (line in Coconut source)
+    "orElse",  #125 (line in Coconut source)
+    "newTVar",  #126 (line in Coconut source)
+    "readTVar",  #127 (line in Coconut source)
+    "writeTVar"]  #128 (line in Coconut source)

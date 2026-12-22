@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa208c688
+# __coconut_hash__ = 0x82891a1
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/Julian.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ is a leap year.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -333,4 +333,28 @@ def diffJulianDurationRollOver(day2: Day, day1: Day) -> CalendarDiffDays:  #164 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffJulianDurationRollOver)  #164 (line in Coconut source)
 
 
-__all__ = ["Year", "MonthOfYear", "DayOfMonth", "DayOfYear", "isJulianLeapYear", "JulianYearDay", "toJulianYearAndDay", "fromJulianYearAndDay", "fromJulianYearAndDayValid", "showJulianYearAndDay", "JulianYearMonthDay", "toJulian", "fromJulian", "fromJulianValid", "showJulian", "julianMonthLength", "addJulianMonthsClip", "addJulianMonthsRollOver", "addJulianYearsClip", "addJulianYearsRollOver", "addJulianDurationClip", "addJulianDurationRollOver", "diffJulianDurationClip", "diffJulianDurationRollOver"]  #171 (line in Coconut source)
+__all__ = [  #171 (line in Coconut source)
+    "Year",  #172 (line in Coconut source)
+    "MonthOfYear",  #173 (line in Coconut source)
+    "DayOfMonth",  #174 (line in Coconut source)
+    "DayOfYear",  #175 (line in Coconut source)
+    "isJulianLeapYear",  #176 (line in Coconut source)
+    "JulianYearDay",  #177 (line in Coconut source)
+    "toJulianYearAndDay",  #178 (line in Coconut source)
+    "fromJulianYearAndDay",  #179 (line in Coconut source)
+    "fromJulianYearAndDayValid",  #180 (line in Coconut source)
+    "showJulianYearAndDay",  #181 (line in Coconut source)
+    "JulianYearMonthDay",  #182 (line in Coconut source)
+    "toJulian",  #183 (line in Coconut source)
+    "fromJulian",  #184 (line in Coconut source)
+    "fromJulianValid",  #185 (line in Coconut source)
+    "showJulian",  #186 (line in Coconut source)
+    "julianMonthLength",  #187 (line in Coconut source)
+    "addJulianMonthsClip",  #188 (line in Coconut source)
+    "addJulianMonthsRollOver",  #189 (line in Coconut source)
+    "addJulianYearsClip",  #190 (line in Coconut source)
+    "addJulianYearsRollOver",  #191 (line in Coconut source)
+    "addJulianDurationClip",  #192 (line in Coconut source)
+    "addJulianDurationRollOver",  #193 (line in Coconut source)
+    "diffJulianDurationClip",  #194 (line in Coconut source)
+    "diffJulianDurationRollOver"]  #195 (line in Coconut source)

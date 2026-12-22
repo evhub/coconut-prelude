@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x461c921
+# __coconut_hash__ = 0xdad7269b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_coconut_backed.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -14,7 +14,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -239,7 +239,9 @@ def test_maps_are_frozendicts() -> None:  #103 (line in Coconut source)
     assert fmap(str.upper, m) == {1: "A", 2: "B"}  #108 (line in Coconut source)
     assert (isinstance)(fmap(str.upper, m), frozendict)  #109 (line in Coconut source)
 # fmap maps a Mapping's values, and Coconut's fmap keeps its type
-    assert (fmap(str.upper, _OrderedDict(k="v")) == _OrderedDict(k="V") and (isinstance)(fmap(str.upper, _OrderedDict(k="v")), _OrderedDict))  #111 (line in Coconut source)
+    assert (  #111 (line in Coconut source)
+        fmap(str.upper, _OrderedDict(k="v")) == _OrderedDict(k="V")  #112 (line in Coconut source)
+        and (isinstance)(fmap(str.upper, _OrderedDict(k="v")), _OrderedDict))  #113 (line in Coconut source)
 # a str is a list of Chars, so fmap only gives a str back for Char results
     assert fmap(lambda c: c * 2, "ab") == ["aa", "bb"] and fmap(ord, "ab") == [97, 98] and fmap(str.upper, "ab") == "AB"  #116 (line in Coconut source)
     assert (isinstance)(M.insert(0, "z", m), frozendict)  #117 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcdde1867
+# __coconut_hash__ = 0x9a32621c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/Resource/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ of what allocates it. release frees one early.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -252,7 +252,8 @@ class InvalidAccess(Exception):  #51 (line in Coconut source)
     """  #55 (line in Coconut source)
 
     def __init__(self, functionName: str) -> None:  #57 (line in Coconut source)
-        super().__init__("Control.Monad.Trans.Resource.{_coconut_format_0}: The mutable state is being accessed after cleanup.".format(_coconut_format_0=(functionName)))  #58 (line in Coconut source)
+        super().__init__(  #58 (line in Coconut source)
+            "Control.Monad.Trans.Resource.{_coconut_format_0}: The mutable state is being accessed after cleanup.".format(_coconut_format_0=(functionName)))  #59 (line in Coconut source)
         self.functionName = functionName  # NOQA (an exception's own fields)  #61 (line in Coconut source)
 
 
@@ -266,7 +267,12 @@ class ResourceCleanupException(Exception):  #64 (line in Coconut source)
     --  ResourceT, if there was one, the first failure, and any others
     """  #69 (line in Coconut source)
 
-    def __init__(self, rceOriginalException: Maybe[BaseException], rceFirstCleanupException: BaseException, rceOtherCleanupExceptions: T.List[BaseException],) -> None:  #71 (line in Coconut source)
+    def __init__(  #71 (line in Coconut source)
+        self,  #72 (line in Coconut source)
+        rceOriginalException: Maybe[BaseException],  #73 (line in Coconut source)
+        rceFirstCleanupException: BaseException,  #74 (line in Coconut source)
+        rceOtherCleanupExceptions: T.List[BaseException],  #75 (line in Coconut source)
+        ) -> None:  #76 (line in Coconut source)
         super().__init__(rceOriginalException, rceFirstCleanupException, rceOtherCleanupExceptions)  #77 (line in Coconut source)
         self.rceOriginalException = rceOriginalException  # NOQA (an exception's own fields)  #78 (line in Coconut source)
         self.rceFirstCleanupException = rceFirstCleanupException  # NOQA  #79 (line in Coconut source)
@@ -332,7 +338,8 @@ class ResourceT(_coconut_data_fields_ResourceT[_coconut_typevar_M_0, _coconut_ty
 
 
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], ResourceT[_coconut_typevar_M_0, _coconut_typevar_B_2]]) -> ResourceT[_coconut_typevar_M_0, _coconut_typevar_B_2]:  #97 (line in Coconut source)
-        return ResourceT(self.reader.__bind__(lambda x: asResourceT(func(x)).reader))  #97 (line in Coconut source)
+        return ResourceT(  #97 (line in Coconut source)
+            self.reader.__bind__(lambda x: asResourceT(func(x)).reader))  #98 (line in Coconut source)
 
 
     @staticmethod  #101 (line in Coconut source)
@@ -475,14 +482,18 @@ def runResourceT(m: T.Any) -> T.Any:  #173 (line in Coconut source)
             try: state = _coconut_lambda_locals_0['state'] if 'state' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[2]()  #180 (line in Coconut source)
             except _coconut.NameError: pass  #180 (line in Coconut source)
         @_coconut_tco  #180 (line in Coconut source)
-        def _coconut_lambda_0(e: BaseException):  #180 (line in Coconut source)
-            return _coconut_tail_call_of((seqM))(_release_checked(Just(e), state), throwIO(e))  #180 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"BaseException": lambda: BaseException})  #180 (line in Coconut source)
+        def _coconut_lambda_0(e: BaseException):  #181 (line in Coconut source)
+            return _coconut_tail_call_of((seqM))(_release_checked(Just(e), state), throwIO(e))  #182 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #180 (line in Coconut source)
+            {"BaseException": lambda: BaseException})  #181 (line in Coconut source)
 
 
 
         return _coconut_lambda_0  #185 (line in Coconut source)
-    return _coconut_tail_call_of(control)(lambda run: (bind)(createInternalState, (lambda state: mask(lambda restore: (catch(restore(run(runInternalState(m, state))), _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, lambda: run, lambda: state, )))).__bind__(lambda result: (seqM)(_release_checked(nothing, state), pure(result))))))))  #180 (line in Coconut source)
+    return _coconut_tail_call_of(control)(lambda run: (bind)(createInternalState, (lambda state: mask(lambda restore: (  #180 (line in Coconut source)
+        catch(restore(run(runInternalState(m, state))), _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, lambda: run  #181 (line in Coconut source)
+            , lambda: state, ))  #182 (line in Coconut source)
+        )).__bind__(lambda result: (seqM)(_release_checked(nothing, state), pure(result))))))))  #183 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runResourceT)  #173 (line in Coconut source)
@@ -628,7 +639,8 @@ def allocate(acquire: IO[T.Any], free: _coconut.typing.Callable[[T.Any], IO[T.An
     -- runs acquire, and free at the end of the ResourceT, or once it's
     --  released with the key
     """  #232 (line in Coconut source)
-    return _coconut_tail_call_of(liftResourceT)(withInternalState(lambda state: (mask_(acquire.__bind__(lambda x: _register(state, lambda _: free(x)).__fmap__(lambda key: (key, x)))))))  #233 (line in Coconut source)
+    return _coconut_tail_call_of(liftResourceT)(withInternalState(lambda state: (  #233 (line in Coconut source)
+        mask_(acquire.__bind__(lambda x: _register(state, lambda _: free(x)).__fmap__(lambda key: (key, x)))))))  #234 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(allocate)  #227 (line in Coconut source)
@@ -658,7 +670,7 @@ def _allocate_type(resource: Acquire[T.Any]) -> T.Any:  #246 (line in Coconut so
             try: state = _coconut_lambda_locals_1['state'] if 'state' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #248 (line in Coconut source)
             except _coconut.NameError: pass  #248 (line in Coconut source)
         if TYPE_CHECKING:  #248 (line in Coconut source)
-            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(_register(state, free).__fmap__(lambda key: (key, x))) for [x, free] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #248 (line in Coconut source)
+            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(_register(state, free).__fmap__(lambda key: (key, x))) for [x, free] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #249 (line in Coconut source)
         else:  #248 (line in Coconut source)
             @_coconut_tco  #248 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #248 (line in Coconut source)
@@ -669,7 +681,7 @@ def _allocate_type(resource: Acquire[T.Any]) -> T.Any:  #246 (line in Coconut so
                     _coconut_match_set_name_free = _coconut_sentinel  #248 (line in Coconut source)
                     x = _coconut_sentinel  #248 (line in Coconut source)
                     free = _coconut_sentinel  #248 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #248 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #249 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #248 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #248 (line in Coconut source)
@@ -686,10 +698,11 @@ def _allocate_type(resource: Acquire[T.Any]) -> T.Any:  #246 (line in Coconut so
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'resource.run(restore).__bind__(def ((x, free)) => _register(state, free).__fmap__(key => (key, x)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #248 (line in Coconut source)
                 if _coconut_match_check_1 is False:  #248 (line in Coconut source)
                     raise _coconut_FunctionMatchError('resource.run(restore).__bind__(def ((x, free)) => _register(state, free).__fmap__(key => (key, x)))', _coconut_match_args)  #248 (line in Coconut source)
-                return _coconut_tail_call_of(_register(state, free).__fmap__)(lambda key: (key, x))  #248 (line in Coconut source)
+                return _coconut_tail_call_of(_register(state, free).__fmap__)(lambda key: (key, x))  #249 (line in Coconut source)
 
         return _coconut_lambda_1  #248 (line in Coconut source)
-    return _coconut_tail_call_of(liftResourceT)(withInternalState(lambda state: mask(lambda restore: (resource.run(restore).__bind__(((lambda _coconut_lambda_arg_0: ([(_register(state, free).__fmap__(lambda key: (key, x))) for [x, free] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, lambda: state, )))))))))  #248 (line in Coconut source)
+    return _coconut_tail_call_of(liftResourceT)(withInternalState(lambda state: mask(lambda restore: (  #248 (line in Coconut source)
+        resource.run(restore).__bind__(((lambda _coconut_lambda_arg_0: ([(_register(state, free).__fmap__(lambda key: (key, x))) for [x, free] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, lambda: state, )))))))))  #249 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_allocate_type)  #246 (line in Coconut source)
@@ -810,7 +823,11 @@ def resourceForkWith(fork: _coconut.typing.Callable[[IO[Unit]], IO[T.Any]], m: T
     resourceForkWith :: MonadUnliftIO m => (IO () -> IO a) -> ResourceT m () -> ResourceT m a
     -- resourceForkIO, with something other than forkIO
     """  #295 (line in Coconut source)
-    return _coconut_tail_call_of(withInternalState)(lambda state: control(lambda run: mask(lambda restore: ((seqM)(_enter(state), fork(try_(restore(run(runInternalState(m, state))), BaseException).__bind__(lambda result: ((seqM)(_release_all(_why(result), state), _reraise(result))))).__bind__(lambda x: run(pure(x))))))))  #296 (line in Coconut source)
+    return _coconut_tail_call_of(withInternalState)(lambda state: control(lambda run: mask(lambda restore:  #296 (line in Coconut source)
+        ((seqM)(_enter(state), fork(  #297 (line in Coconut source)
+            try_(restore(run(runInternalState(m, state))), BaseException).__bind__(lambda result:  #298 (line in Coconut source)
+                ((seqM)(_release_all(_why(result), state), _reraise(result))))  #299 (line in Coconut source)
+        ).__bind__(lambda x: run(pure(x))))))))  #301 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(resourceForkWith)  #291 (line in Coconut source)
@@ -946,7 +963,9 @@ def _unregister(key: ReleaseKey) -> IO[Maybe[_coconut.typing.Callable[[ReleaseTy
                     releases = _coconut_match_set_name_releases  #331 (line in Coconut source)
                     if key.key in releases:  #331 (line in Coconut source)
 
-                        return (_Open(next_key, threads, frozendict({k: free for k, free in releases.items() if k != key.key})), Just(releases[key.key]))  #332 (line in Coconut source)
+                        return (  #332 (line in Coconut source)
+                            _Open(next_key, threads, frozendict({k: free for k, free in releases.items() if k != key.key})),  #333 (line in Coconut source)
+                            Just(releases[key.key]))  #334 (line in Coconut source)
                     else:  #331 (line in Coconut source)
                         _coconut_match_check_4 = False  #331 (line in Coconut source)
 
@@ -1143,7 +1162,8 @@ else:  #349 (line in Coconut source)
 @_coconut_tco  #358 (line in Coconut source)
 def _release_all(why: ReleaseType, state: InternalState) -> IO[T.List[BaseException]]:  #358 (line in Coconut source)
     """Frees everything, if no other thread is using it, and gives the exceptions that that raised."""  #359 (line in Coconut source)
-    return _coconut_tail_call_of(mask_)(atomicModifyIORef(state, _left).__bind__(lambda frees: (IO(lambda: [e for free in frees for e in _failures(free(why))]))))  #360 (line in Coconut source)
+    return _coconut_tail_call_of(mask_)(atomicModifyIORef(state, _left).__bind__(lambda frees: (  #360 (line in Coconut source)
+        IO(lambda: [e for free in frees for e in _failures(free(why))]))))  #361 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_release_all)  #358 (line in Coconut source)
@@ -1347,4 +1367,31 @@ else:  #391 (line in Coconut source)
 
 
 
-__all__ = ["InternalState", "ReleaseMap", "ReleaseKey", "InvalidAccess", "ResourceCleanupException", "ResourceT", "ResIO", "asResourceT", "withInternalState", "getInternalState", "runInternalState", "createInternalState", "closeInternalState", "runResourceT", "runResourceTChecked", "transResourceT", "joinResourceT", "mapResourceT", "liftResourceT", "allocate", "allocate_", "register", "release", "unprotect", "resourceMask", "resourceForkWith", "resourceForkIO"]  #397 (line in Coconut source)
+__all__ = [  #397 (line in Coconut source)
+    "InternalState",  #398 (line in Coconut source)
+    "ReleaseMap",  #399 (line in Coconut source)
+    "ReleaseKey",  #400 (line in Coconut source)
+    "InvalidAccess",  #401 (line in Coconut source)
+    "ResourceCleanupException",  #402 (line in Coconut source)
+    "ResourceT",  #403 (line in Coconut source)
+    "ResIO",  #404 (line in Coconut source)
+    "asResourceT",  #405 (line in Coconut source)
+    "withInternalState",  #406 (line in Coconut source)
+    "getInternalState",  #407 (line in Coconut source)
+    "runInternalState",  #408 (line in Coconut source)
+    "createInternalState",  #409 (line in Coconut source)
+    "closeInternalState",  #410 (line in Coconut source)
+    "runResourceT",  #411 (line in Coconut source)
+    "runResourceTChecked",  #412 (line in Coconut source)
+    "transResourceT",  #413 (line in Coconut source)
+    "joinResourceT",  #414 (line in Coconut source)
+    "mapResourceT",  #415 (line in Coconut source)
+    "liftResourceT",  #416 (line in Coconut source)
+    "allocate",  #417 (line in Coconut source)
+    "allocate_",  #418 (line in Coconut source)
+    "register",  #419 (line in Coconut source)
+    "release",  #420 (line in Coconut source)
+    "unprotect",  #421 (line in Coconut source)
+    "resourceMask",  #422 (line in Coconut source)
+    "resourceForkWith",  #423 (line in Coconut source)
+    "resourceForkIO"]  #424 (line in Coconut source)

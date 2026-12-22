@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa5b99fc6
+# __coconut_hash__ = 0xc66e89ed
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/base/ioerror.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ OSErrors of the matching class, so Python code can catch them as usual.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -525,16 +525,57 @@ else:  #30 (line in Coconut source)
     _coconut_union_IOErrorType.__union__ = _coconut_union_IOErrorType  #30 (line in Coconut source)
     IOErrorType = _coconut_union_IOErrorType  #30 (line in Coconut source)
 
-_type_names: T.Dict[str, str] = {"AlreadyExists": "already exists", "NoSuchThing": "does not exist", "ResourceBusy": "resource busy", "ResourceExhausted": "resource exhausted", "EOF": "end of file", "IllegalOperation": "illegal operation", "PermissionDenied": "permission denied", "UserError": "user error", "UnsatisfiedConstraints": "unsatisfied constraints", "SystemFailure": "system error", "ProtocolError": "protocol error", "OtherError": "failed", "InvalidArgument": "invalid argument", "InappropriateType": "inappropriate type", "HardwareFault": "hardware fault", "UnsupportedOperation": "unsupported operation", "TimeExpired": "timeout", "ResourceVanished": "resource vanished", "Interrupted": "interrupted"}  #61 (line in Coconut source)
+_type_names: T.Dict[str, str] = {  #61 (line in Coconut source)
+    "AlreadyExists": "already exists",  #62 (line in Coconut source)
+    "NoSuchThing": "does not exist",  #63 (line in Coconut source)
+    "ResourceBusy": "resource busy",  #64 (line in Coconut source)
+    "ResourceExhausted": "resource exhausted",  #65 (line in Coconut source)
+    "EOF": "end of file",  #66 (line in Coconut source)
+    "IllegalOperation": "illegal operation",  #67 (line in Coconut source)
+    "PermissionDenied": "permission denied",  #68 (line in Coconut source)
+    "UserError": "user error",  #69 (line in Coconut source)
+    "UnsatisfiedConstraints": "unsatisfied constraints",  #70 (line in Coconut source)
+    "SystemFailure": "system error",  #71 (line in Coconut source)
+    "ProtocolError": "protocol error",  #72 (line in Coconut source)
+    "OtherError": "failed",  #73 (line in Coconut source)
+    "InvalidArgument": "invalid argument",  #74 (line in Coconut source)
+    "InappropriateType": "inappropriate type",  #75 (line in Coconut source)
+    "HardwareFault": "hardware fault",  #76 (line in Coconut source)
+    "UnsupportedOperation": "unsupported operation",  #77 (line in Coconut source)
+    "TimeExpired": "timeout",  #78 (line in Coconut source)
+    "ResourceVanished": "resource vanished",  #79 (line in Coconut source)
+    "Interrupted": "interrupted"}  #80 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #61 (line in Coconut source)
 
 #: the errno each IOErrorType gets when the prelude makes an IOError of it,
 #: so that the OSError is of the matching class (FileNotFoundError, ...)
-_errnos: T.Dict[str, int] = {"AlreadyExists": _errno.EEXIST, "NoSuchThing": _errno.ENOENT, "ResourceBusy": _errno.EBUSY, "ResourceExhausted": _errno.ENOSPC, "PermissionDenied": _errno.EACCES, "InvalidArgument": _errno.EINVAL, "UnsupportedOperation": _errno.EOPNOTSUPP, "TimeExpired": _errno.ETIMEDOUT, "ResourceVanished": _errno.EPIPE, "Interrupted": _errno.EINTR, "HardwareFault": _errno.EIO}  #85 (line in Coconut source)
+_errnos: T.Dict[str, int] = {  #85 (line in Coconut source)
+    "AlreadyExists": _errno.EEXIST,  #86 (line in Coconut source)
+    "NoSuchThing": _errno.ENOENT,  #87 (line in Coconut source)
+    "ResourceBusy": _errno.EBUSY,  #88 (line in Coconut source)
+    "ResourceExhausted": _errno.ENOSPC,  #89 (line in Coconut source)
+    "PermissionDenied": _errno.EACCES,  #90 (line in Coconut source)
+    "InvalidArgument": _errno.EINVAL,  #91 (line in Coconut source)
+    "UnsupportedOperation": _errno.EOPNOTSUPP,  #92 (line in Coconut source)
+    "TimeExpired": _errno.ETIMEDOUT,  #93 (line in Coconut source)
+    "ResourceVanished": _errno.EPIPE,  #94 (line in Coconut source)
+    "Interrupted": _errno.EINTR,  #95 (line in Coconut source)
+    "HardwareFault": _errno.EIO}  #96 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #85 (line in Coconut source)
 
 #: the IOErrorType of an OSError whose class doesn't decide it, by errno
-_errno_types: T.Dict[int, IOErrorType] = {_errno.EBUSY: ResourceBusy(), _errno.ENOSPC: ResourceExhausted(), _errno.EDQUOT: ResourceExhausted(), _errno.EMFILE: ResourceExhausted(), _errno.ENOMEM: ResourceExhausted(), _errno.EINVAL: InvalidArgument(), _errno.EOPNOTSUPP: UnsupportedOperation(), _errno.EIO: HardwareFault(), _errno.EBADF: InvalidArgument(), _errno.EROFS: PermissionDenied(), _errno.EPROTO: ProtocolError()}  #100 (line in Coconut source)
+_errno_types: T.Dict[int, IOErrorType] = {  #100 (line in Coconut source)
+    _errno.EBUSY: ResourceBusy(),  #101 (line in Coconut source)
+    _errno.ENOSPC: ResourceExhausted(),  #102 (line in Coconut source)
+    _errno.EDQUOT: ResourceExhausted(),  #103 (line in Coconut source)
+    _errno.EMFILE: ResourceExhausted(),  #104 (line in Coconut source)
+    _errno.ENOMEM: ResourceExhausted(),  #105 (line in Coconut source)
+    _errno.EINVAL: InvalidArgument(),  #106 (line in Coconut source)
+    _errno.EOPNOTSUPP: UnsupportedOperation(),  #107 (line in Coconut source)
+    _errno.EIO: HardwareFault(),  #108 (line in Coconut source)
+    _errno.EBADF: InvalidArgument(),  #109 (line in Coconut source)
+    _errno.EROFS: PermissionDenied(),  #110 (line in Coconut source)
+    _errno.EPROTO: ProtocolError()}  #111 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #100 (line in Coconut source)
 
 
@@ -788,7 +829,10 @@ else:  #115 (line in Coconut source)
 
 def _description(e: BaseException) -> str:  #134 (line in Coconut source)
     """The description of e: its strerror, or the message it was made with."""  #135 (line in Coconut source)
-    return (e.strerror if (isinstance)(e, OSError) and e.strerror is not None else str(e.args[0]) if e.args else "")  #136 (line in Coconut source)
+    return (  #136 (line in Coconut source)
+        e.strerror if (isinstance)(e, OSError) and e.strerror is not None  #137 (line in Coconut source)
+        else str(e.args[0]) if e.args  #138 (line in Coconut source)
+        else "")  #139 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_description)  #134 (line in Coconut source)
@@ -852,7 +896,13 @@ def _from_maybe(m: Maybe[T.Any]) -> T.Any:  #172 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_maybe)  #172 (line in Coconut source)
 
 
-def _make(t: IOErrorType, location: str, description: str, handle: T.Any, filename: _coconut.typing.Optional[str],) -> OSError:  #175 (line in Coconut source)
+def _make(  #175 (line in Coconut source)
+    t: IOErrorType,  #176 (line in Coconut source)
+    location: str,  #177 (line in Coconut source)
+    description: str,  #178 (line in Coconut source)
+    handle: T.Any,  #179 (line in Coconut source)
+    filename: _coconut.typing.Optional[str],  #180 (line in Coconut source)
+    ) -> OSError:  #181 (line in Coconut source)
     """A new IOError, of the OSError class that matches t."""  #182 (line in Coconut source)
     cls = _UserIOError if (isinstance)(t, UserError) else _EOFIOError if (isinstance)(t, EOF) else OSError  #183 (line in Coconut source)
     code = _errnos.get(type(t).__name__) if cls is OSError else None  #184 (line in Coconut source)
@@ -898,7 +948,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkIOError)  #200 (line in Cocon
 @_coconut_tco  #209 (line in Coconut source)
 def _rebuilt(e: BaseException, **changes: T.Any) -> OSError:  #209 (line in Coconut source)
     """A copy of e (as an IOError) with some of its parts changed."""  #210 (line in Coconut source)
-    return _coconut_tail_call_of(_make)(changes.get("t", ioeGetErrorType(e)), changes.get("location", ioeGetLocation(e)), changes.get("description", _description(e)), changes.get("handle", _from_maybe(ioeGetHandle(e))), changes.get("filename", _from_maybe(ioeGetFileName(e))))  #211 (line in Coconut source)
+    return _coconut_tail_call_of(_make)(  #211 (line in Coconut source)
+        changes.get("t", ioeGetErrorType(e)),  #212 (line in Coconut source)
+        changes.get("location", ioeGetLocation(e)),  #213 (line in Coconut source)
+        changes.get("description", _description(e)),  #214 (line in Coconut source)
+        changes.get("handle", _from_maybe(ioeGetHandle(e))),  #215 (line in Coconut source)
+        changes.get("filename", _from_maybe(ioeGetFileName(e))))  #216 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rebuilt)  #209 (line in Coconut source)
@@ -965,7 +1020,11 @@ def annotateIOError(e: BaseException, location: str, handle: Maybe[T.Any], filen
     annotateIOError :: IOError -> String -> Maybe Handle -> Maybe FilePath -> IOError
     -- sets the location, and the handle and file name if e has none
     """  #259 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(e, location=location, handle=_from_maybe(ioeGetHandle(e)) or _from_maybe(handle), filename=_from_maybe(ioeGetFileName(e)) or _from_maybe(filename))  #260 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(  #260 (line in Coconut source)
+        e,  #261 (line in Coconut source)
+        location=location,  #262 (line in Coconut source)
+        handle=_from_maybe(ioeGetHandle(e)) or _from_maybe(handle),  #263 (line in Coconut source)
+        filename=_from_maybe(ioeGetFileName(e)) or _from_maybe(filename))  #264 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(annotateIOError)  #255 (line in Coconut source)
@@ -973,7 +1032,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(annotateIOError)  #255 (line in
 
 def _show_ioerror(e: BaseException) -> str:  #268 (line in Coconut source)
     """IOErrors are shown as in GHC: "file: location: error type (description)"."""  #269 (line in Coconut source)
-    return "".join(["{_coconut_format_0}: ".format(_coconut_format_0=(name)) if (name := _from_maybe(ioeGetFileName(e))) is not None else "{_coconut_format_0}: ".format(_coconut_format_0=(getattr(handle, 'name', handle))) if (handle := _from_maybe(ioeGetHandle(e))) is not None else "", "{_coconut_format_0}: ".format(_coconut_format_0=(loc)) if (loc := ioeGetLocation(e)) else "", str(ioeGetErrorType(e)), " ({_coconut_format_0})".format(_coconut_format_0=(desc)) if (desc := _description(e)) else ""])  #270 (line in Coconut source)
+    return "".join([  #270 (line in Coconut source)
+        "{_coconut_format_0}: ".format(_coconut_format_0=(name)) if (name := _from_maybe(ioeGetFileName(e))) is not None  #271 (line in Coconut source)
+        else "{_coconut_format_0}: ".format(_coconut_format_0=(getattr(handle, 'name', handle))) if (handle := _from_maybe(ioeGetHandle(e))) is not None  #272 (line in Coconut source)
+        else "",  #273 (line in Coconut source)
+        "{_coconut_format_0}: ".format(_coconut_format_0=(loc)) if (loc := ioeGetLocation(e)) else "",  #274 (line in Coconut source)
+        str(ioeGetErrorType(e)),  #275 (line in Coconut source)
+        " ({_coconut_format_0})".format(_coconut_format_0=(desc)) if (desc := _description(e)) else ""])  #276 (line in Coconut source)
 
 
 # The error types and their predicates:

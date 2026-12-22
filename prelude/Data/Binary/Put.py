@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x76e423b6
+# __coconut_hash__ = 0x2eebb812
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Binary/Put.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ which is a Writer of a ByteString Builder.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -623,4 +623,45 @@ def putStringUtf8(x: str) -> Put:  #337 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(putStringUtf8)  #337 (line in Coconut source)
 
 
-__all__ = ["PutM", "Put", "asPutM", "runPut", "runPutM", "execPut", "putBuilder", "putByteString", "putLazyByteString", "putShortByteString", "flush", "putWord8", "putInt8", "putWord16be", "putWord32be", "putWord64be", "putInt16be", "putInt32be", "putInt64be", "putFloatbe", "putDoublebe", "putWord16le", "putWord32le", "putWord64le", "putInt16le", "putInt32le", "putInt64le", "putFloatle", "putDoublele", "putWord16host", "putWord32host", "putWord64host", "putInt16host", "putInt32host", "putInt64host", "putFloathost", "putDoublehost", "putWordhost", "putInthost", "putCharUtf8", "putStringUtf8"]  #344 (line in Coconut source)
+__all__ = [  #344 (line in Coconut source)
+    "PutM",  #345 (line in Coconut source)
+    "Put",  #346 (line in Coconut source)
+    "asPutM",  #347 (line in Coconut source)
+    "runPut",  #348 (line in Coconut source)
+    "runPutM",  #349 (line in Coconut source)
+    "execPut",  #350 (line in Coconut source)
+    "putBuilder",  #351 (line in Coconut source)
+    "putByteString",  #352 (line in Coconut source)
+    "putLazyByteString",  #353 (line in Coconut source)
+    "putShortByteString",  #354 (line in Coconut source)
+    "flush",  #355 (line in Coconut source)
+    "putWord8",  #356 (line in Coconut source)
+    "putInt8",  #357 (line in Coconut source)
+    "putWord16be",  #358 (line in Coconut source)
+    "putWord32be",  #359 (line in Coconut source)
+    "putWord64be",  #360 (line in Coconut source)
+    "putInt16be",  #361 (line in Coconut source)
+    "putInt32be",  #362 (line in Coconut source)
+    "putInt64be",  #363 (line in Coconut source)
+    "putFloatbe",  #364 (line in Coconut source)
+    "putDoublebe",  #365 (line in Coconut source)
+    "putWord16le",  #366 (line in Coconut source)
+    "putWord32le",  #367 (line in Coconut source)
+    "putWord64le",  #368 (line in Coconut source)
+    "putInt16le",  #369 (line in Coconut source)
+    "putInt32le",  #370 (line in Coconut source)
+    "putInt64le",  #371 (line in Coconut source)
+    "putFloatle",  #372 (line in Coconut source)
+    "putDoublele",  #373 (line in Coconut source)
+    "putWord16host",  #374 (line in Coconut source)
+    "putWord32host",  #375 (line in Coconut source)
+    "putWord64host",  #376 (line in Coconut source)
+    "putInt16host",  #377 (line in Coconut source)
+    "putInt32host",  #378 (line in Coconut source)
+    "putInt64host",  #379 (line in Coconut source)
+    "putFloathost",  #380 (line in Coconut source)
+    "putDoublehost",  #381 (line in Coconut source)
+    "putWordhost",  #382 (line in Coconut source)
+    "putInthost",  #383 (line in Coconut source)
+    "putCharUtf8",  #384 (line in Coconut source)
+    "putStringUtf8"]  #385 (line in Coconut source)

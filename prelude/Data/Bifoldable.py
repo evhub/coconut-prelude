@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8e88f5ce
+# __coconut_hash__ = 0x74a5e198
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Bifoldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ iterable of Left and Right items).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -257,7 +257,11 @@ def bifoldMap(f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Ca
     """
     bifoldMap :: Monoid m => (a -> m) -> (b -> m) -> p a b -> m
     """  #47 (line in Coconut source)
-    return ((reduce)(mappend, (map)(_coconut_partial(_either, f, g), _bitoList(x)), mempty))  #48 (line in Coconut source)
+    return (  #48 (line in Coconut source)
+        (reduce)(mappend,  #51 (line in Coconut source)
+        (map)(_coconut_partial(_either, f, g),  #50 (line in Coconut source)
+        _bitoList(x))  #49 (line in Coconut source)
+        , mempty))  #51 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bifoldMap)  #44 (line in Coconut source)
@@ -595,4 +599,40 @@ def bifind(pred: _coconut.typing.Callable[[_coconut_typevar_A_4], bool], x: T.An
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bifind)  #267 (line in Coconut source)
 
 
-__all__ = ["bifoldMap", "bifoldr", "bifoldl", "biList", "bilength", "binull", "biany", "biall", "bielem", "bisum", "biproduct", "bifold", "bifoldr_", "bifoldl_", "bifoldr1", "bifoldl1", "bifoldrM", "bifoldlM", "bitraverse_", "bimapM_", "bifor_", "biforM_", "bisequence_", "bisequenceA_", "biasum", "bimsum", "binotElem", "biconcat", "biconcatMap", "bimaximum", "biminimum", "bimaximumBy", "biminimumBy", "biand", "bior", "bifind"]  #274 (line in Coconut source)
+__all__ = [  #274 (line in Coconut source)
+    "bifoldMap",  #275 (line in Coconut source)
+    "bifoldr",  #276 (line in Coconut source)
+    "bifoldl",  #277 (line in Coconut source)
+    "biList",  #278 (line in Coconut source)
+    "bilength",  #279 (line in Coconut source)
+    "binull",  #280 (line in Coconut source)
+    "biany",  #281 (line in Coconut source)
+    "biall",  #282 (line in Coconut source)
+    "bielem",  #283 (line in Coconut source)
+    "bisum",  #284 (line in Coconut source)
+    "biproduct",  #285 (line in Coconut source)
+    "bifold",  #286 (line in Coconut source)
+    "bifoldr_",  #287 (line in Coconut source)
+    "bifoldl_",  #288 (line in Coconut source)
+    "bifoldr1",  #289 (line in Coconut source)
+    "bifoldl1",  #290 (line in Coconut source)
+    "bifoldrM",  #291 (line in Coconut source)
+    "bifoldlM",  #292 (line in Coconut source)
+    "bitraverse_",  #293 (line in Coconut source)
+    "bimapM_",  #294 (line in Coconut source)
+    "bifor_",  #295 (line in Coconut source)
+    "biforM_",  #296 (line in Coconut source)
+    "bisequence_",  #297 (line in Coconut source)
+    "bisequenceA_",  #298 (line in Coconut source)
+    "biasum",  #299 (line in Coconut source)
+    "bimsum",  #300 (line in Coconut source)
+    "binotElem",  #301 (line in Coconut source)
+    "biconcat",  #302 (line in Coconut source)
+    "biconcatMap",  #303 (line in Coconut source)
+    "bimaximum",  #304 (line in Coconut source)
+    "biminimum",  #305 (line in Coconut source)
+    "bimaximumBy",  #306 (line in Coconut source)
+    "biminimumBy",  #307 (line in Coconut source)
+    "biand",  #308 (line in Coconut source)
+    "bior",  #309 (line in Coconut source)
+    "bifind"]  #310 (line in Coconut source)

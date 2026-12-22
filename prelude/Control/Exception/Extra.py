@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcf9abad2
+# __coconut_hash__ = 0xa13926ae
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Exception/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ everything in Control.Exception.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -202,7 +202,10 @@ def stringException(s: _coconut.typing.Iterable[T.Any]) -> IO[str]:  #73 (line i
         if step is None or step.error:  #81 (line in Coconut source)
             return None if step is None else ("<Exception>", None)  #82 (line in Coconut source)
         char = safe_call(next, step.result, _end)  #83 (line in Coconut source)
-        return (("<Exception>", None) if char.error else None if char.result is _end else (char.result, step))  #84 (line in Coconut source)
+        return (  #84 (line in Coconut source)
+            ("<Exception>", None) if char.error  #85 (line in Coconut source)
+            else None if char.result is _end  #86 (line in Coconut source)
+            else (char.result, step))  #87 (line in Coconut source)
 
 
 
@@ -259,5 +262,21 @@ def handleBool(pred: _coconut.typing.Callable[[T.Any], bool], handler: _coconut.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleBool)  #114 (line in Coconut source)
 
 
-__all__ = ["errorWithoutStackTrace", "retry", "retryBool", "catch_", "handle_", "catchJust_", "handleJust_", "tryJust_", "errorIO", "assertIO", "ignore", "stringException", "showException", "tryBool", "catchBool", "handleBool"]  #121 (line in Coconut source)
+__all__ = [  #121 (line in Coconut source)
+    "errorWithoutStackTrace",  #122 (line in Coconut source)
+    "retry",  #123 (line in Coconut source)
+    "retryBool",  #124 (line in Coconut source)
+    "catch_",  #125 (line in Coconut source)
+    "handle_",  #126 (line in Coconut source)
+    "catchJust_",  #127 (line in Coconut source)
+    "handleJust_",  #128 (line in Coconut source)
+    "tryJust_",  #129 (line in Coconut source)
+    "errorIO",  #130 (line in Coconut source)
+    "assertIO",  #131 (line in Coconut source)
+    "ignore",  #132 (line in Coconut source)
+    "stringException",  #133 (line in Coconut source)
+    "showException",  #134 (line in Coconut source)
+    "tryBool",  #135 (line in Coconut source)
+    "catchBool",  #136 (line in Coconut source)
+    "handleBool"]  #137 (line in Coconut source)
 __all__.extend(_Exception.__all__)  # NOQA (re-exported; pyright reads this form)  #139 (line in Coconut source)

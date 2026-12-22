@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7c00f6e4
+# __coconut_hash__ = 0xb05365bb
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Internal/Thread.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ what's left to do, so they work on graphs of any depth.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -152,7 +152,12 @@ _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_var
 _coconut_typevar_D_0 = _coconut.typing.TypeVar("_coconut_typevar_D_0", infer_variance=True)  #46 (line in Coconut source)
 
 @_coconut_tco  #46 (line in Coconut source)
-def depthFirst(direction: _coconut.typing.Callable[[Context[_coconut_typevar_A_0, _coconut_typevar_B_0]], _coconut.typing.Iterable[int]], finish: _coconut.typing.Callable[[Context[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut_typevar_C_0], _coconut_typevar_D_0], level: _coconut.typing.Callable[[_coconut.typing.Sequence[Maybe[_coconut_typevar_D_0]]], _coconut_typevar_C_0], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_0, _coconut_typevar_B_0],) -> _coconut_typevar_C_0:  #46 (line in Coconut source)
+def depthFirst(  #46 (line in Coconut source)
+    direction: _coconut.typing.Callable[[Context[_coconut_typevar_A_0, _coconut_typevar_B_0]], _coconut.typing.Iterable[int]],  #47 (line in Coconut source)
+    finish: _coconut.typing.Callable[[Context[_coconut_typevar_A_0, _coconut_typevar_B_0], _coconut_typevar_C_0], _coconut_typevar_D_0],  #48 (line in Coconut source)
+    level: _coconut.typing.Callable[[_coconut.typing.Sequence[Maybe[_coconut_typevar_D_0]]], _coconut_typevar_C_0],  #49 (line in Coconut source)
+    vs: _coconut.typing.Iterable[int],  #50 (line in Coconut source)
+    g: Gr[_coconut_typevar_A_0, _coconut_typevar_B_0],) -> _coconut_typevar_C_0:  #51 (line in Coconut source)
     """
     Visit vs and what they lead to, depth first: direction gives the nodes to
     go to from a context, finish combines a context with the result for those,
@@ -166,7 +171,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(depthFirst)  #46 (line in Cocon
 
 
 @_coconut_tco  #62 (line in Coconut source)
-def _depth_first(visit: _Visit, direction: T.Any, finish: T.Any, level: T.Any, todo: T.Iterator[int], done: T.Any, stack: T.Any) -> T.Any:  #62 (line in Coconut source)
+def _depth_first(  #62 (line in Coconut source)
+    visit: _Visit, direction: T.Any, finish: T.Any, level: T.Any, todo: T.Iterator[int], done: T.Any, stack: T.Any  #63 (line in Coconut source)
+    ) -> T.Any:  #64 (line in Coconut source)
     while True:  #62 (line in Coconut source)
         v = next(todo, None)  #65 (line in Coconut source)
         if v is None:  #66 (line in Coconut source)
@@ -179,31 +186,35 @@ def _depth_first(visit: _Visit, direction: T.Any, finish: T.Any, level: T.Any, t
             except _coconut.NameError:  #71 (line in Coconut source)
                 _coconut_tre_check_0 = False  #71 (line in Coconut source)
             if _coconut_tre_check_0:  #71 (line in Coconut source)
-                (visit, direction, finish, level, todo, done, stack,) = (visit, direction, finish, level, siblings, (Just(finish(c, results)), before), outer,)  #71 (line in Coconut source)
+                (visit, direction, finish, level, todo, done, stack,) = (  #71 (line in Coconut source)
+                    visit, direction, finish, level, siblings, (Just(finish(c, results)), before), outer,)  #72 (line in Coconut source)
                 continue  #71 (line in Coconut source)
             else:  #71 (line in Coconut source)
-                return _coconut_tail_call_of(_depth_first)(visit, direction, finish, level, siblings, (Just(finish(c, results)), before), outer)  #71 (line in Coconut source)
+                return _coconut_tail_call_of(_depth_first)(  #71 (line in Coconut source)
+                    visit, direction, finish, level, siblings, (Just(finish(c, results)), before), outer)  #72 (line in Coconut source)
 
         context = visit(v)  #74 (line in Coconut source)
-        if context is None:  #75 (line in Coconut source)
-            try:  #75 (line in Coconut source)
-                _coconut_tre_check_0 = _depth_first is _coconut_recursive_func_0  #75 (line in Coconut source)
-            except _coconut.NameError:  #75 (line in Coconut source)
-                _coconut_tre_check_0 = False  #75 (line in Coconut source)
-            if _coconut_tre_check_0:  #75 (line in Coconut source)
-                (visit, direction, finish, level, todo, done, stack,) = (visit, direction, finish, level, todo, (nothing, done), stack,)  #75 (line in Coconut source)
-                continue  #75 (line in Coconut source)
-            else:  #75 (line in Coconut source)
-                return _coconut_tail_call_of(_depth_first)(visit, direction, finish, level, todo, (nothing, done), stack)  #75 (line in Coconut source)
-        try:  #75 (line in Coconut source)
-            _coconut_tre_check_0 = _depth_first is _coconut_recursive_func_0  #75 (line in Coconut source)
-        except _coconut.NameError:  #75 (line in Coconut source)
-            _coconut_tre_check_0 = False  #75 (line in Coconut source)
-        if _coconut_tre_check_0:  #75 (line in Coconut source)
-            (visit, direction, finish, level, todo, done, stack,) = (visit, direction, finish, level, iter(direction(context)), None, ((context, todo, done), stack),)  #75 (line in Coconut source)
-            continue  #75 (line in Coconut source)
-        else:  #75 (line in Coconut source)
-            return _coconut_tail_call_of(_depth_first)(visit, direction, finish, level, iter(direction(context)), None, ((context, todo, done), stack))  #75 (line in Coconut source)
+        if context is None:  #76 (line in Coconut source)
+            try:  #76 (line in Coconut source)
+                _coconut_tre_check_0 = _depth_first is _coconut_recursive_func_0  #76 (line in Coconut source)
+            except _coconut.NameError:  #76 (line in Coconut source)
+                _coconut_tre_check_0 = False  #76 (line in Coconut source)
+            if _coconut_tre_check_0:  #76 (line in Coconut source)
+                (visit, direction, finish, level, todo, done, stack,) = (visit, direction, finish, level, todo, (nothing, done), stack,)  #76 (line in Coconut source)
+                continue  #76 (line in Coconut source)
+            else:  #76 (line in Coconut source)
+                return _coconut_tail_call_of(_depth_first)(visit, direction, finish, level, todo, (nothing, done), stack)  #76 (line in Coconut source)
+        try:  #77 (line in Coconut source)
+            _coconut_tre_check_0 = _depth_first is _coconut_recursive_func_0  #77 (line in Coconut source)
+        except _coconut.NameError:  #77 (line in Coconut source)
+            _coconut_tre_check_0 = False  #77 (line in Coconut source)
+        if _coconut_tre_check_0:  #77 (line in Coconut source)
+            (visit, direction, finish, level, todo, done, stack,) = (  #77 (line in Coconut source)
+                    visit, direction, finish, level, iter(direction(context)), None, ((context, todo, done), stack),)  #78 (line in Coconut source)
+            continue  #77 (line in Coconut source)
+        else:  #77 (line in Coconut source)
+            return _coconut_tail_call_of(_depth_first)(  #77 (line in Coconut source)
+                    visit, direction, finish, level, iter(direction(context)), None, ((context, todo, done), stack))  #78 (line in Coconut source)
         return None  #62 (line in Coconut source)
 
 
@@ -216,7 +227,9 @@ _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_var
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #83 (line in Coconut source)
 _coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #83 (line in Coconut source)
 
-def breadthFirst(node: _coconut.typing.Callable[[_coconut_typevar_S_0], int], following: _coconut.typing.Callable[[_coconut_typevar_S_0, Context[_coconut_typevar_A_1, _coconut_typevar_B_1]], _coconut.typing.Iterable[_coconut_typevar_S_0]], starts: _coconut.typing.Iterable[_coconut_typevar_S_0], g: Gr[_coconut_typevar_A_1, _coconut_typevar_B_1]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_S_0, Context[_coconut_typevar_A_1, _coconut_typevar_B_1]])]:  #83 (line in Coconut source)
+def breadthFirst(  #83 (line in Coconut source)
+    node: _coconut.typing.Callable[[_coconut_typevar_S_0], int], following: _coconut.typing.Callable[[_coconut_typevar_S_0, Context[_coconut_typevar_A_1, _coconut_typevar_B_1]], _coconut.typing.Iterable[_coconut_typevar_S_0]], starts: _coconut.typing.Iterable[_coconut_typevar_S_0], g: Gr[_coconut_typevar_A_1, _coconut_typevar_B_1]  #84 (line in Coconut source)
+    ) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_S_0, Context[_coconut_typevar_A_1, _coconut_typevar_B_1]])]:  #85 (line in Coconut source)
     """
     Visit nodes in order of how far they are from the starting ones, where a
     step (an S) is a way to get to a node: node gives the node it leads to,
@@ -227,9 +240,14 @@ def breadthFirst(node: _coconut.typing.Callable[[_coconut_typevar_S_0], int], fo
     _coconut_where_to_list_0 = lambda c: [] if c is None else [c,]  #98 (line in Coconut source)
 
 
-    return (list)((flatten)((takewhile)(bool, iterate(lambda layer: [(s, c) for step, before in layer for s in following(step, before) for c in _coconut_where_to_list_0(_coconut_where_visit_0(node(s)))], [(s, c) for s in starts for c in _coconut_where_to_list_0(_coconut_where_visit_0(node(s)))]))))  #92 (line in Coconut source)
+    return (list)((flatten)((takewhile)(bool, iterate(  #92 (line in Coconut source)
+        lambda layer: [(s, c) for step, before in layer for s in following(step, before) for c in _coconut_where_to_list_0(_coconut_where_visit_0(node(s)))],  #94 (line in Coconut source)
+        [(s, c) for s in starts for c in _coconut_where_to_list_0(_coconut_where_visit_0(node(s)))]))))  #95 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(breadthFirst)  #83 (line in Coconut source)
 
 
-__all__ = ["unvisited", "depthFirst", "breadthFirst"]  #101 (line in Coconut source)
+__all__ = [  #101 (line in Coconut source)
+    "unvisited",  #102 (line in Coconut source)
+    "depthFirst",  #103 (line in Coconut source)
+    "breadthFirst"]  #104 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x47ed45b3
+# __coconut_hash__ = 0x6d289237
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Array/MArray.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ raise ErrorCall when read.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -461,4 +461,29 @@ def foldrMArrayM_(func: _coconut.typing.Callable[[_coconut_typevar_E_18, _coconu
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrMArrayM_)  #212 (line in Coconut source)
 
 
-__all__ = ["MArray", "newArray", "newArray_", "newListArray", "newGenArray", "readArray", "writeArray", "modifyArray", "modifyArray_", "getBounds", "getNumElements", "getElems", "getAssocs", "freeze", "thaw", "unsafeFreeze", "unsafeThaw", "mapArray", "mapIndices", "foldlMArray_", "foldrMArray_", "mapMArrayM_", "forMArrayM_", "foldlMArrayM_", "foldrMArrayM_"]  #219 (line in Coconut source)
+__all__ = [  #219 (line in Coconut source)
+    "MArray",  #220 (line in Coconut source)
+    "newArray",  #221 (line in Coconut source)
+    "newArray_",  #222 (line in Coconut source)
+    "newListArray",  #223 (line in Coconut source)
+    "newGenArray",  #224 (line in Coconut source)
+    "readArray",  #225 (line in Coconut source)
+    "writeArray",  #226 (line in Coconut source)
+    "modifyArray",  #227 (line in Coconut source)
+    "modifyArray_",  #228 (line in Coconut source)
+    "getBounds",  #229 (line in Coconut source)
+    "getNumElements",  #230 (line in Coconut source)
+    "getElems",  #231 (line in Coconut source)
+    "getAssocs",  #232 (line in Coconut source)
+    "freeze",  #233 (line in Coconut source)
+    "thaw",  #234 (line in Coconut source)
+    "unsafeFreeze",  #235 (line in Coconut source)
+    "unsafeThaw",  #236 (line in Coconut source)
+    "mapArray",  #237 (line in Coconut source)
+    "mapIndices",  #238 (line in Coconut source)
+    "foldlMArray_",  #239 (line in Coconut source)
+    "foldrMArray_",  #240 (line in Coconut source)
+    "mapMArrayM_",  #241 (line in Coconut source)
+    "forMArrayM_",  #242 (line in Coconut source)
+    "foldlMArrayM_",  #243 (line in Coconut source)
+    "foldrMArrayM_"]  #244 (line in Coconut source)

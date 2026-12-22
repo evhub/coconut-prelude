@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe7f81dcc
+# __coconut_hash__ = 0xd454fd7f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_conduit_extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -147,7 +147,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_foldl)  #37 (line in Cocon
 def test_zlib() -> None:  #42 (line in Coconut source)
     data = [b"hello " * 1000, b"", b"world"]  #43 (line in Coconut source)
     assert _gzip.decompress(b"".join(out(CZ.gzip, data))) == b"".join(data)  #44 (line in Coconut source)
-    assert (b"".join(out((_coconut_op_U2e_U7c)(CZ.compress(9, CZ.defaultWindowBits), CZ.decompress(CZ.defaultWindowBits)), data)) == b"".join(data))  #45 (line in Coconut source)
+    assert (  #45 (line in Coconut source)
+        b"".join(out((_coconut_op_U2e_U7c)(CZ.compress(9, CZ.defaultWindowBits), CZ.decompress(CZ.defaultWindowBits)), data))  #46 (line in Coconut source)
+        == b"".join(data))  #47 (line in Coconut source)
 # it can be run again
     twice = (_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(CZ.gzip, CZ.ungzip), sinkLazy)  #50 (line in Coconut source)
     assert [res(twice, data)[0] for _ in range(2)] == [b"".join(data),] * 2  #51 (line in Coconut source)
@@ -166,7 +168,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zlib)  #42 (line in Coconu
 
 def test_zlib_flushing() -> None:  #62 (line in Coconut source)
     packed = out(CZ.compressFlush(5, CZ.WindowBits(-15)), [Chunk(b"ab"), Flush_(), Chunk(b"c")])  #63 (line in Coconut source)
-    assert packed[1] == Flush_() and out(CZ.decompressFlush(CZ.WindowBits(-15)), packed[:2]) == [Chunk(b"ab"), Flush_()]  #64 (line in Coconut source)
+    assert packed[1] == Flush_() and out(CZ.decompressFlush(CZ.WindowBits(-15)), packed[:2]) == [  #64 (line in Coconut source)
+        Chunk(b"ab"), Flush_()]  #65 (line in Coconut source)
     assert out(CZ.decompressFlush(CZ.WindowBits(-15)), packed) == [Chunk(b"ab"), Flush_(), Chunk(b"c")]  #67 (line in Coconut source)
 
 
@@ -184,7 +187,9 @@ def test_encodings() -> None:  #70 (line in Coconut source)
 
 
     assert [one_by_one(codec) for codec in codecs] == [text,] * 5  #76 (line in Coconut source)
-    assert (out((_coconut_op_U2e_U7c)(CT.encode(CT.iso8859_1), CT.decode(CT.iso8859_1)), ["é",]) == ["é",] and out(CT.encode(CT.ascii), ["a",]) == [b"a",])  #77 (line in Coconut source)
+    assert (  #77 (line in Coconut source)
+        out((_coconut_op_U2e_U7c)(CT.encode(CT.iso8859_1), CT.decode(CT.iso8859_1)), ["é",]) == ["é",]  #78 (line in Coconut source)
+        and out(CT.encode(CT.ascii), ["a",]) == [b"a",])  #79 (line in Coconut source)
     failure: T.Any = raised(lambda: out(CT.encode(CT.ascii), ["ab", "cé"]))  #81 (line in Coconut source)
     assert (isinstance)(failure, CT.EncodeException) and failure.args[1] == "é" and show(CT.utf8) == 'Codec "UTF-8"'  #82 (line in Coconut source)
     invalid: T.Any = raised(lambda: out(CT.decode(CT.utf8), [b"ab", b"c\xffdefgh"]))  #83 (line in Coconut source)
@@ -192,7 +197,9 @@ def test_encodings() -> None:  #70 (line in Coconut source)
     unfinished: T.Any = raised(lambda: out(CT.decode(CT.utf16_le), [b"a\0b",]))  #85 (line in Coconut source)
     assert (isinstance)(unfinished, CT.TextException) and unfinished.args[1] == 2  #86 (line in Coconut source)
     marks = [b"\xef\xbb\xbf", b"\xff\xfe", b"\xfe\xff", b"\xff\xfe\0\0", b"\0\0\xfe\xff"]  #87 (line in Coconut source)
-    assert ["".join(out(CT.detectUtf, [mark[:1], mark[1:] + codec.encoder(text)])) for mark, codec in zip(marks, [CT.utf8, CT.utf16_le, CT.utf16_be, CT.utf32_le, CT.utf32_be])] == [text,] * 5  #88 (line in Coconut source)
+    assert ["".join(out(CT.detectUtf, [mark[:1], mark[1:] + codec.encoder(text)])) for mark, codec in zip(  #88 (line in Coconut source)
+        marks, [CT.utf8, CT.utf16_le, CT.utf16_be, CT.utf32_le, CT.utf32_be]  #89 (line in Coconut source)
+        )] == [text,] * 5  #90 (line in Coconut source)
     assert out(CT.detectUtf, [b"a", b"b"]) == ["ab",] and out(CT.detectUtf) == []  #91 (line in Coconut source)
 
 
@@ -202,8 +209,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_encodings)  #70 (line in C
 def test_text_lines() -> None:  #94 (line in Coconut source)
     assert out(CT.lines, ["ab\nc", "d\n\n"]) == ["ab", "cd", ""] == out(CT.linesBounded(2), ["ab\nc", "d\n\n"])  #95 (line in Coconut source)
     assert (isinstance)(raised(lambda: out(CT.linesBounded(2), ["ab\nc", "de"])), CT.LengthExceeded)  #96 (line in Coconut source)
-    assert res(CT.withLine(sinkLazy), ["ab\r\nc",]) == (Just("ab"), ["c",]) and res(CT.withLine(sinkLazy)) == (nothing, [])  #97 (line in Coconut source)
-    assert res(CT.foldLines(lambda n: headCE.__fmap__(lambda x: n + [x,]), []), ["ab\n", "\ncd"])[0] == [Just("a"), nothing, Just("c")]  #100 (line in Coconut source)
+    assert res(CT.withLine(sinkLazy), ["ab\r\nc",]) == (Just("ab"), ["c",]) and res(CT.withLine(sinkLazy)) == (  #97 (line in Coconut source)
+        nothing, [])  #98 (line in Coconut source)
+    assert res(CT.foldLines(lambda n: headCE.__fmap__(lambda x: n + [x,]), []), ["ab\n", "\ncd"])[0] == [  #100 (line in Coconut source)
+        Just("a"), nothing, Just("c")]  #101 (line in Coconut source)
     assert res((_coconut_op_U2e_U7c)(CT.take(2), sinkLazy), ["abc",]) == ("ab", ["c",])  #103 (line in Coconut source)
 
 
@@ -211,15 +220,19 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text_lines)  #94 (line in 
 
 
 def test_binary(tmp_path: T.Any) -> None:  #106 (line in Coconut source)
-    assert (res(CB.take(3), [b"ab", b"cd"]) == (b"abc", [b"d",]) and res((_coconut_op_U2e_U7c)(CB.isolate(3), CB.sinkLbs), [b"ab", b"cd"]) == (b"abc", [b"d",]))  #107 (line in Coconut source)
+    assert (  #107 (line in Coconut source)
+        res(CB.take(3), [b"ab", b"cd"]) == (b"abc", [b"d",])  #108 (line in Coconut source)
+        and res((_coconut_op_U2e_U7c)(CB.isolate(3), CB.sinkLbs), [b"ab", b"cd"]) == (b"abc", [b"d",]))  #109 (line in Coconut source)
     assert res(CB.head, [b"ab",]) == (Just(97), [b"b",]) and out(CB.lines, [b"a\nb",]) == [b"a", b"b"]  #111 (line in Coconut source)
     path = str(tmp_path / "a")  #112 (line in Coconut source)
     unIO(runConduitRes((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(yieldMany([b"0123", b"456789"]), CB.conduitFile(path)), CB.sinkFile(path + "b"))))  #113 (line in Coconut source)
     assert (tmp_path / "a").read_bytes() == b"0123456789" == (tmp_path / "ab").read_bytes()  #114 (line in Coconut source)
     ranges = [(Just(2), Just(3)), (nothing, Just(20)), (Just(8), nothing), (nothing, Just(0))]  #115 (line in Coconut source)
-    assert [unIO(runConduitRes((_coconut_op_U2e_U7c)(CB.sourceFileRange(path, start, most), CB.sinkLbs))) for start, most in ranges] == [b"234", b"0123456789", b"89", b""]  #116 (line in Coconut source)
+    assert [unIO(runConduitRes((_coconut_op_U2e_U7c)(CB.sourceFileRange(path, start, most), CB.sinkLbs))) for start, most in ranges] == [  #116 (line in Coconut source)
+        b"234", b"0123456789", b"89", b""]  #117 (line in Coconut source)
     if TYPE_CHECKING:  #119 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((((_coconut_op_U2e_U7c)(source, sinkList)).__fmap__(lambda xs: (n, xs)))) for [n, source] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #119 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((((_coconut_op_U2e_U7c)(source, sinkList)).__fmap__(lambda xs: (n, xs)))) for  #120 (line in Coconut source)
+            [n, source] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #119 (line in Coconut source)
     else:  #119 (line in Coconut source)
         @_coconut_tco  #119 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #119 (line in Coconut source)
@@ -230,7 +243,7 @@ def test_binary(tmp_path: T.Any) -> None:  #106 (line in Coconut source)
                 _coconut_match_set_name_source = _coconut_sentinel  #119 (line in Coconut source)
                 n = _coconut_sentinel  #119 (line in Coconut source)
                 source = _coconut_sentinel  #119 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #119 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #120 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #119 (line in Coconut source)
             if _coconut_match_args_len == 1:  #119 (line in Coconut source)
@@ -247,9 +260,11 @@ def test_binary(tmp_path: T.Any) -> None:  #106 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'cached = (yieldMany([b"ab", b"c"]) .| CB.sinkCacheLength).__bind__(def ((n, source)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #119 (line in Coconut source)
             if _coconut_match_check_0 is False:  #119 (line in Coconut source)
                 raise _coconut_FunctionMatchError('cached = (yieldMany([b"ab", b"c"]) .| CB.sinkCacheLength).__bind__(def ((n, source)) => (', _coconut_match_args)  #119 (line in Coconut source)
-            return _coconut_tail_call_of(((_coconut_op_U2e_U7c)(source, sinkList)).__fmap__)(lambda xs: (n, xs))  #119 (line in Coconut source)
+            return _coconut_tail_call_of(((_coconut_op_U2e_U7c)(source, sinkList)).__fmap__)(lambda xs: (n, xs))  #120 (line in Coconut source)
 
-    cached = ((_coconut_op_U2e_U7c)(yieldMany([b"ab", b"c"]), CB.sinkCacheLength)).__bind__(((lambda _coconut_lambda_arg_0: ([((((_coconut_op_U2e_U7c)(source, sinkList)).__fmap__(lambda xs: (n, xs)))) for [n, source] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #119 (line in Coconut source)
+    cached = ((_coconut_op_U2e_U7c)(yieldMany([b"ab", b"c"]), CB.sinkCacheLength)).__bind__(((lambda _coconut_lambda_arg_0: ([((((_coconut_op_U2e_U7c)(  #119 (line in Coconut source)
+        source, sinkList)).__fmap__(lambda xs: (n, xs)))) for  #120 (line in Coconut source)
+        [n, source] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #119 (line in Coconut source)
     assert unIO(runConduitRes(cached)) == (3, [b"abc",])  #122 (line in Coconut source)
 
 
@@ -257,7 +272,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_binary)  #106 (line in Coc
 
 
 def test_processes() -> None:  #125 (line in Coconut source)
-    assert unIO(sourceCmdWithConsumer("printf 'a\\nb'; exit 3", (_coconut_op_U2e_U7c)(linesUnboundedAsciiC, sinkList))) == (ExitFailure(3), [b"a", b"b"])  #126 (line in Coconut source)
+    assert unIO(sourceCmdWithConsumer("printf 'a\\nb'; exit 3", (_coconut_op_U2e_U7c)(linesUnboundedAsciiC, sinkList))) == (  #126 (line in Coconut source)
+        ExitFailure(3), [b"a", b"b"])  #127 (line in Coconut source)
     assert (unIO(sourceCmdWithConsumer("yes", CB.take(3))))[1] == b"y\ny"  #129 (line in Coconut source)
     copied = sourceCmdWithStreams("cat; echo err >&2", yieldMany([b"x" * 100000,] * 5), lengthCE, sinkLazy)  #130 (line in Coconut source)
     assert unIO(copied) == (ExitSuccess(), 500000, b"err\n")  #131 (line in Coconut source)

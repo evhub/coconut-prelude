@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b17cdd5
+# __coconut_hash__ = 0xf60d124b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/List/Split.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ strings.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -280,7 +280,9 @@ def dropBlanks(s: Splitter) -> Splitter:  #126 (line in Coconut source)
     """
     dropBlanks :: Splitter a -> Splitter a
     """  #129 (line in Coconut source)
-    return _coconut_tail_call_of((dropInnerBlanks))((dropFinalBlank)((dropInitBlank)(s)))  #130 (line in Coconut source)
+    return _coconut_tail_call_of((dropInnerBlanks))(  #130 (line in Coconut source)
+        (dropFinalBlank)(  #133 (line in Coconut source)
+        (dropInitBlank)(s)))  #132 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropBlanks)  #126 (line in Coconut source)
@@ -292,7 +294,9 @@ def startsWith(sub: _coconut.typing.Iterable[T.Any]) -> Splitter:  #138 (line in
     startsWith :: Eq a => [a] -> Splitter a
     -- splits before each occurrence of sub, keeping it
     """  #142 (line in Coconut source)
-    return _coconut_tail_call_of((dropInitBlank))((keepDelimsL)(onSublist(sub)))  #143 (line in Coconut source)
+    return _coconut_tail_call_of((dropInitBlank))(  #143 (line in Coconut source)
+        (keepDelimsL)(  #145 (line in Coconut source)
+        onSublist(sub)))  #144 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(startsWith)  #138 (line in Coconut source)
@@ -304,7 +308,9 @@ def endsWith(sub: _coconut.typing.Iterable[T.Any]) -> Splitter:  #150 (line in C
     endsWith :: Eq a => [a] -> Splitter a
     -- splits after each occurrence of sub, keeping it
     """  #154 (line in Coconut source)
-    return _coconut_tail_call_of((dropFinalBlank))((keepDelimsR)(onSublist(sub)))  #155 (line in Coconut source)
+    return _coconut_tail_call_of((dropFinalBlank))(  #155 (line in Coconut source)
+        (keepDelimsR)(  #157 (line in Coconut source)
+        onSublist(sub)))  #156 (line in Coconut source)
 
 
 # Splitting:
@@ -331,7 +337,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_delimiters)  #170 (line in Coc
 
 def _condensed(spans: T.List[(_coconut.typing.Tuple[int, int])]) -> T.List[(_coconut.typing.Tuple[int, int])]:  #179 (line in Coconut source)
     """Merge delimiters with nothing between them."""  #180 (line in Coconut source)
-    return reduce(lambda acc, span: acc[:-1] + [(acc[-1][0], span[1]),] if acc and acc[-1][1] == span[0] else acc + [span,], spans, [])  #181 (line in Coconut source)
+    return reduce(  #181 (line in Coconut source)
+        lambda acc, span: acc[:-1] + [(acc[-1][0], span[1]),] if acc and acc[-1][1] == span[0] else acc + [span,],  #182 (line in Coconut source)
+        spans, [])  #183 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_condensed)  #179 (line in Coconut source)
@@ -442,7 +450,11 @@ else:  #198 (line in Coconut source)
 
 
 def _apply_blank_policy(s: Splitter, chunks: T.List[(_coconut.typing.Tuple[str, T.Any])]) -> T.List[(_coconut.typing.Tuple[str, T.Any])]:  #207 (line in Coconut source)
-    return [chunk for i, chunk in enumerate(chunks) if chunk[0] == "delim" or len(chunk[1]) or (s.init_blank if i == 0 else s.final_blank if i == len(chunks) - 1 else s.inner_blanks)]  #208 (line in Coconut source)
+    return [  #208 (line in Coconut source)
+        chunk  #209 (line in Coconut source)
+        for i, chunk in enumerate(chunks)  #210 (line in Coconut source)
+        if chunk[0] == "delim" or len(chunk[1]) or (  #211 (line in Coconut source)
+            s.init_blank if i == 0 else s.final_blank if i == len(chunks) - 1 else s.inner_blanks)]  #212 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_apply_blank_policy)  #207 (line in Coconut source)
@@ -455,7 +467,12 @@ def split(s: Splitter, xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #217 
     _coconut_where_items_0 = xs if (isinstance)(xs, (str, tuple, list)) else list(xs)  #228 (line in Coconut source)
 
 
-    return ((list)((map)(lambda chunk: rebuild(xs, chunk[1]) if (isinstance)(xs, (str, tuple)) else list(chunk[1]), (_apply_blank_policy)(s, (_apply_delim_policy)(s.delim_policy, _chunks(s, _coconut_where_items_0))))))  #221 (line in Coconut source)
+    return (  #221 (line in Coconut source)
+        (list)(  #226 (line in Coconut source)
+        (map)(lambda chunk: rebuild(xs, chunk[1]) if (isinstance)(xs, (str, tuple)) else list(chunk[1]),  #225 (line in Coconut source)
+        (_apply_blank_policy)(s,  #224 (line in Coconut source)
+        (_apply_delim_policy)(s.delim_policy,  #223 (line in Coconut source)
+        _chunks(s, _coconut_where_items_0))))))  #222 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #217 (line in Coconut source)
 
@@ -625,7 +642,9 @@ def startsWithOneOf(elts: _coconut.typing.Iterable[T.Any]) -> Splitter:  #337 (l
     startsWithOneOf :: Eq a => [a] -> Splitter a
     -- splits before each of elts, keeping it
     """  #341 (line in Coconut source)
-    return _coconut_tail_call_of((dropInitBlank))((keepDelimsL)(oneOf(elts)))  #342 (line in Coconut source)
+    return _coconut_tail_call_of((dropInitBlank))(  #342 (line in Coconut source)
+        (keepDelimsL)(  #344 (line in Coconut source)
+        oneOf(elts)))  #343 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(startsWithOneOf)  #337 (line in Coconut source)
@@ -637,7 +656,9 @@ def endsWithOneOf(elts: _coconut.typing.Iterable[T.Any]) -> Splitter:  #349 (lin
     endsWithOneOf :: Eq a => [a] -> Splitter a
     -- splits after each of elts, keeping it
     """  #353 (line in Coconut source)
-    return _coconut_tail_call_of((dropFinalBlank))((keepDelimsR)(oneOf(elts)))  #354 (line in Coconut source)
+    return _coconut_tail_call_of((dropFinalBlank))(  #354 (line in Coconut source)
+        (keepDelimsR)(  #356 (line in Coconut source)
+        oneOf(elts)))  #355 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(endsWithOneOf)  #349 (line in Coconut source)
@@ -654,4 +675,35 @@ def chop(func: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], (_coc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(chop)  #361 (line in Coconut source)
 
 
-__all__ = ["Splitter", "onSublist", "oneOf", "whenElt", "defaultSplitter", "dropDelims", "keepDelimsL", "keepDelimsR", "condense", "dropInitBlank", "dropFinalBlank", "dropInnerBlanks", "dropBlanks", "startsWith", "endsWith", "split", "splitOn", "splitOneOf", "splitWhen", "endBy", "endByOneOf", "wordsBy", "linesBy", "chunksOf", "splitPlaces", "splitPlacesBlanks", "divvy", "mapSplitter", "startsWithOneOf", "endsWithOneOf", "chop"]  #369 (line in Coconut source)
+__all__ = [  #369 (line in Coconut source)
+    "Splitter",  #370 (line in Coconut source)
+    "onSublist",  #371 (line in Coconut source)
+    "oneOf",  #372 (line in Coconut source)
+    "whenElt",  #373 (line in Coconut source)
+    "defaultSplitter",  #374 (line in Coconut source)
+    "dropDelims",  #375 (line in Coconut source)
+    "keepDelimsL",  #376 (line in Coconut source)
+    "keepDelimsR",  #377 (line in Coconut source)
+    "condense",  #378 (line in Coconut source)
+    "dropInitBlank",  #379 (line in Coconut source)
+    "dropFinalBlank",  #380 (line in Coconut source)
+    "dropInnerBlanks",  #381 (line in Coconut source)
+    "dropBlanks",  #382 (line in Coconut source)
+    "startsWith",  #383 (line in Coconut source)
+    "endsWith",  #384 (line in Coconut source)
+    "split",  #385 (line in Coconut source)
+    "splitOn",  #386 (line in Coconut source)
+    "splitOneOf",  #387 (line in Coconut source)
+    "splitWhen",  #388 (line in Coconut source)
+    "endBy",  #389 (line in Coconut source)
+    "endByOneOf",  #390 (line in Coconut source)
+    "wordsBy",  #391 (line in Coconut source)
+    "linesBy",  #392 (line in Coconut source)
+    "chunksOf",  #393 (line in Coconut source)
+    "splitPlaces",  #394 (line in Coconut source)
+    "splitPlacesBlanks",  #395 (line in Coconut source)
+    "divvy",  #396 (line in Coconut source)
+    "mapSplitter",  #397 (line in Coconut source)
+    "startsWithOneOf",  #398 (line in Coconut source)
+    "endsWithOneOf",  #399 (line in Coconut source)
+    "chop"]  #400 (line in Coconut source)

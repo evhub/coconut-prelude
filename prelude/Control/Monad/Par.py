@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x212211e5
+# __coconut_hash__ = 0xebfc4b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Monad/Par.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ the result doesn't depend on which thread runs first.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -274,7 +274,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(runParIO)  #68 (line in Coconut
 @_coconut_tco  #75 (line in Coconut source)
 def _finish(forks: IORef, failures: T.List[T.Any], result: Either) -> IO[Either]:  #75 (line in Coconut source)
 # (waits for all of the forks, and any that they start in the meantime)
-    return _coconut_tail_call_of((bind))(atomicModifyIORef(forks, lambda started: ([], started)), (lambda started: ((bind)(traverse(waitCatch, started), (lambda results: _finish(forks, failures + [r for r in results if (isinstance)(r, Left)], result))) if started else pure(_coconut_iter_getitem((_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: failures), lambda: [result,])))), 0)))))  #77 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(atomicModifyIORef(forks, lambda started: ([], started)), (lambda started:  #77 (line in Coconut source)
+        ((bind)(traverse(waitCatch, started),  #78 (line in Coconut source)
+            (lambda results: _finish(forks, failures + [r for r in results if (isinstance)(r, Left)], result)))  #79 (line in Coconut source)
+        if started  #81 (line in Coconut source)
+        else pure(_coconut_iter_getitem((_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: failures), lambda: [result,])))), 0)))))  #82 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_finish)  #75 (line in Coconut source)
@@ -332,9 +336,9 @@ def put(ivar: IVar[_coconut_typevar_A_7], x: _coconut_typevar_A_7) -> Par[Unit]:
     """  #116 (line in Coconut source)
     @_coconut_tco  #117 (line in Coconut source)
     def _coconut_lambda_0(ok: bool):  #117 (line in Coconut source)
-        if ok:  #117 (line in Coconut source)
-            return _coconut_tail_call_of(pure)(())  #117 (line in Coconut source)
-        return _coconut_tail_call_of(throwIO)(ValueError("Control.Monad.Par.put: the IVar is already full"))  #117 (line in Coconut source)
+        if ok:  #118 (line in Coconut source)
+            return _coconut_tail_call_of(pure)(())  #118 (line in Coconut source)
+        return _coconut_tail_call_of(throwIO)(ValueError("Control.Monad.Par.put: the IVar is already full"))  #118 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"bool": lambda: bool})  #117 (line in Coconut source)
 
 
@@ -403,7 +407,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parMapM)  #152 (line in Coconut
 
 
 @_coconut_tco  #159 (line in Coconut source)
-def parMapReduceRange(threshold: int, bounds: (_coconut.typing.Tuple[int, int]), func: _coconut.typing.Callable[[int], Par[T.Any]], combine: _coconut.typing.Callable[[T.Any, T.Any], Par[T.Any]], init: T.Any,) -> Par[T.Any]:  #159 (line in Coconut source)
+def parMapReduceRange(  #159 (line in Coconut source)
+    threshold: int,  #160 (line in Coconut source)
+    bounds: (_coconut.typing.Tuple[int, int]),  #161 (line in Coconut source)
+    func: _coconut.typing.Callable[[int], Par[T.Any]],  #162 (line in Coconut source)
+    combine: _coconut.typing.Callable[[T.Any, T.Any], Par[T.Any]],  #163 (line in Coconut source)
+    init: T.Any,  #164 (line in Coconut source)
+    ) -> Par[T.Any]:  #165 (line in Coconut source)
     """
     parMapReduceRange :: InclusiveRange -> (Int -> Par a) -> (a -> a -> Par a) -> a -> Par a
     -- func of every int in bounds (inclusive), put together with combine;
@@ -414,7 +424,8 @@ def parMapReduceRange(threshold: int, bounds: (_coconut.typing.Tuple[int, int]),
         if high - low < threshold:  #173 (line in Coconut source)
             return _coconut_tail_call_of((asTypeOf))(foldlM(lambda acc, i: (bind)(func(i), _coconut_partial(combine, acc)), init, range(low, high + 1)), _none)  #174 (line in Coconut source)
         middle = (low + high) // 2  #175 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(spawn(_coconut_where_go_0(low, middle)), (lambda left: (bind)(_coconut_where_go_0(middle + 1, high), (lambda y: (bind)(get(left), (lambda x: combine(x, y)))))))  #176 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(spawn(_coconut_where_go_0(low, middle)),  #176 (line in Coconut source)
+            (lambda left: (bind)(_coconut_where_go_0(middle + 1, high), (lambda y: (bind)(get(left), (lambda x: combine(x, y)))))))  #177 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, {"int": lambda: int, "Par": lambda: Par, "T": lambda: T})  #172 (line in Coconut source)
@@ -429,4 +440,21 @@ _none: Par[None] = Par.__pure__(None)  #181 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #181 (line in Coconut source)
 
 
-__all__ = ["Par", "IVar", "runPar", "runParIO", "fork", "new", "newFull", "get", "put", "spawn", "spawnP", "newFull_", "put_", "spawn_", "parMap", "parMapM", "parMapReduceRange"]  #184 (line in Coconut source)
+__all__ = [  #184 (line in Coconut source)
+    "Par",  #185 (line in Coconut source)
+    "IVar",  #186 (line in Coconut source)
+    "runPar",  #187 (line in Coconut source)
+    "runParIO",  #188 (line in Coconut source)
+    "fork",  #189 (line in Coconut source)
+    "new",  #190 (line in Coconut source)
+    "newFull",  #191 (line in Coconut source)
+    "get",  #192 (line in Coconut source)
+    "put",  #193 (line in Coconut source)
+    "spawn",  #194 (line in Coconut source)
+    "spawnP",  #195 (line in Coconut source)
+    "newFull_",  #196 (line in Coconut source)
+    "put_",  #197 (line in Coconut source)
+    "spawn_",  #198 (line in Coconut source)
+    "parMap",  #199 (line in Coconut source)
+    "parMapM",  #200 (line in Coconut source)
+    "parMapReduceRange"]  #201 (line in Coconut source)

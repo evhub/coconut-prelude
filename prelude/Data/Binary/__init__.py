@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9b2d7d0a
+# __coconut_hash__ = 0x5a75dc5a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Binary/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ use another format for a type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -238,19 +238,19 @@ else:  #83 (line in Coconut source)
                 if _coconut_match_check_0:  #87 (line in Coconut source)
                     origin = _coconut_match_set_name_origin  #87 (line in Coconut source)
                     x = _coconut_match_set_name_x  #87 (line in Coconut source)
-                    if origin is not type(x) and (not _is_class(origin, object) or origin in (T.Any, object)):  #87 (line in Coconut source)
+                    if origin is not type(x) and (not _is_class(origin, object) or origin in (T.Any, object)):  #88 (line in Coconut source)
 
-                        try:  #87 (line in Coconut source)
-                            _coconut_tre_check_0 = _put_as is _coconut_recursive_func_0  #87 (line in Coconut source)
-                        except _coconut.NameError:  #87 (line in Coconut source)
-                            _coconut_tre_check_0 = False  #87 (line in Coconut source)
-                        if _coconut_tre_check_0:  #87 (line in Coconut source)
+                        try:  #89 (line in Coconut source)
+                            _coconut_tre_check_0 = _put_as is _coconut_recursive_func_0  #89 (line in Coconut source)
+                        except _coconut.NameError:  #89 (line in Coconut source)
+                            _coconut_tre_check_0 = False  #89 (line in Coconut source)
+                        if _coconut_tre_check_0:  #89 (line in Coconut source)
                             (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(type(x), (), x)  #87 (line in Coconut source)
                             continue  #87 (line in Coconut source)
-                        else:  #87 (line in Coconut source)
-                            return _coconut_tail_call_of(_put_as)(type(x), (), x)  #87 (line in Coconut source)
+                        else:  #89 (line in Coconut source)
+                            return _coconut_tail_call_of(_put_as)(type(x), (), x)  #89 (line in Coconut source)
 
-                    else:  #87 (line in Coconut source)
+                    else:  #88 (line in Coconut source)
                         _coconut_match_check_0 = False  #87 (line in Coconut source)
 
             if not _coconut_match_check_0:  #90 (line in Coconut source)
@@ -328,7 +328,8 @@ else:  #83 (line in Coconut source)
                 if _coconut_match_check_0:  #94 (line in Coconut source)
                     x = _coconut_match_set_name_x  #94 (line in Coconut source)
 
-                    return _coconut_tail_call_of((_then))((_then)(putWord8(1), putWord8(1 if x > 0 else 0xff)), _put_bytes(abs(x).to_bytes((x.bit_length() + 7) // 8, "little")))  #95 (line in Coconut source)
+                    return _coconut_tail_call_of((_then))((_then)(putWord8(1), putWord8(1 if x > 0 else 0xff)), _put_bytes(  #95 (line in Coconut source)
+                        abs(x).to_bytes((x.bit_length() + 7) // 8, "little")))  #96 (line in Coconut source)
 
             if not _coconut_match_check_0:  #98 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #98 (line in Coconut source)
@@ -594,10 +595,10 @@ else:  #83 (line in Coconut source)
                     origin = _coconut_match_set_name_origin  #111 (line in Coconut source)
                     args = _coconut_match_set_name_args  #111 (line in Coconut source)
                     x = _coconut_match_set_name_x  #111 (line in Coconut source)
-                    if (hasattr)(origin, "_fields") and origin is not Seq or _union_variants(origin):  #111 (line in Coconut source)
+                    if (hasattr)(origin, "_fields") and origin is not Seq or _union_variants(origin):  #112 (line in Coconut source)
 
-                        return _coconut_tail_call_of(_put_data)(origin, args, x)  #111 (line in Coconut source)
-                    else:  #111 (line in Coconut source)
+                        return _coconut_tail_call_of(_put_data)(origin, args, x)  #113 (line in Coconut source)
+                    else:  #112 (line in Coconut source)
                         _coconut_match_check_0 = False  #111 (line in Coconut source)
 
             if not _coconut_match_check_0:  #114 (line in Coconut source)
@@ -620,7 +621,8 @@ else:  #83 (line in Coconut source)
                     args = _coconut_match_set_name_args  #114 (line in Coconut source)
                     x = _coconut_match_set_name_x  #114 (line in Coconut source)
 
-                    return _coconut_tail_call_of((_then))(putInt64be(len(x)), _put_all(((_then)(put(k, _arg(args, 0)), put(v, _arg(args, 1))) for k, v in sorted(x.items(), key=_coconut.operator.itemgetter((0))))))  #115 (line in Coconut source)
+                    return _coconut_tail_call_of((_then))(putInt64be(len(x)), _put_all(  #115 (line in Coconut source)
+                        ((_then)(put(k, _arg(args, 0)), put(v, _arg(args, 1))) for k, v in sorted(x.items(), key=_coconut.operator.itemgetter((0))))))  #116 (line in Coconut source)
 
             if not _coconut_match_check_0:  #118 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #118 (line in Coconut source)
@@ -778,7 +780,8 @@ def _put_data(owner: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> Put:  #162 (
 # Decoding:
 
 
-    return _coconut_tail_call_of((_then))(putBuilder(_fixed(_coconut_where_size_0, "big", False, _coconut_where_variants_0.index(_coconut_where_cls_0))), _put_all((put(getattr(x, name), tp) for name, tp in field_types(_coconut_where_cls_0, args, owner).items())))  #163 (line in Coconut source)
+    return _coconut_tail_call_of((_then))(putBuilder(_fixed(_coconut_where_size_0, "big", False, _coconut_where_variants_0.index(_coconut_where_cls_0))), _put_all(  #163 (line in Coconut source)
+        (put(getattr(x, name), tp) for name, tp in field_types(_coconut_where_cls_0, args, owner).items())))  #164 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_data)  #162 (line in Coconut source)
 
@@ -801,7 +804,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(get)  #174 (line in Coconut sou
 def _get_integer(tag: int) -> Get[int]:  #183 (line in Coconut source)
     if tag == 0:  #184 (line in Coconut source)
         return getInt32be  #184 (line in Coconut source)
-    return _coconut_tail_call_of(getWord8.__bind__)(lambda sign: _get_bytes.__fmap__(lambda bs: (1 if sign == 1 else -1) * int.from_bytes(bs, "little")))  #184 (line in Coconut source)
+    return _coconut_tail_call_of(getWord8.__bind__)(lambda sign:  #184 (line in Coconut source)
+        _get_bytes.__fmap__(lambda bs: (1 if sign == 1 else -1) * int.from_bytes(bs, "little")))  #185 (line in Coconut source)
 
 
 #: a size and then that many bytes
@@ -994,7 +998,8 @@ else:  #193 (line in Coconut source)
                 args = _coconut_match_set_name_args  #207 (line in Coconut source)
                 if (_is_class)(origin, Maybe):  #207 (line in Coconut source)
 
-                    return _coconut_tail_call_of(getWord8.__bind__)(lambda tag: Get.__pure__(nothing) if tag == 0 else get(_arg(args, 0)).__fmap__(Just))  #207 (line in Coconut source)
+                    return _coconut_tail_call_of(getWord8.__bind__)(lambda tag:  #207 (line in Coconut source)
+                        Get.__pure__(nothing) if tag == 0 else get(_arg(args, 0)).__fmap__(Just))  #208 (line in Coconut source)
                 else:  #207 (line in Coconut source)
                     _coconut_match_check_1 = False  #207 (line in Coconut source)
 
@@ -1018,7 +1023,8 @@ else:  #193 (line in Coconut source)
                 args = _coconut_match_set_name_args  #210 (line in Coconut source)
                 if (_is_class)(origin, Either):  #210 (line in Coconut source)
 
-                    return _coconut_tail_call_of(getWord8.__bind__)(lambda tag: get(_arg(args, 0)).__fmap__(Left) if tag == 0 else get(_arg(args, 1)).__fmap__(Right))  #210 (line in Coconut source)
+                    return _coconut_tail_call_of(getWord8.__bind__)(lambda tag:  #210 (line in Coconut source)
+                        get(_arg(args, 0)).__fmap__(Left) if tag == 0 else get(_arg(args, 1)).__fmap__(Right))  #211 (line in Coconut source)
                 else:  #210 (line in Coconut source)
                     _coconut_match_check_1 = False  #210 (line in Coconut source)
 
@@ -1204,7 +1210,8 @@ else:  #193 (line in Coconut source)
                 args = _coconut_match_set_name_args  #220 (line in Coconut source)
                 if (_is_class)(origin, _abc.Mapping):  #220 (line in Coconut source)
 
-                    return _coconut_tail_call_of(getInt64be.__bind__(lambda n: _get_many(n, _get_all([_arg(args, 0), _arg(args, 1)]), None)).__fmap__)(lambda pairs: _coconut_frozendict({k: v for k, v in pairs}))  #221 (line in Coconut source)
+                    return _coconut_tail_call_of(getInt64be.__bind__(lambda n: _get_many(n, _get_all([_arg(args, 0), _arg(args, 1)]), None)).__fmap__)(lambda pairs:  #221 (line in Coconut source)
+                        _coconut_frozendict({k: v for k, v in pairs}))  #222 (line in Coconut source)
                 else:  #220 (line in Coconut source)
                     _coconut_match_check_1 = False  #220 (line in Coconut source)
 
@@ -1366,7 +1373,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_elems)  #244 (line in Coco
 
 def _get_all(tps: _coconut.typing.Sequence[T.Any]) -> Get[T.List[T.Any]]:  #248 (line in Coconut source)
     """One of each type."""  #249 (line in Coconut source)
-    return reduce(lambda m, tp: m.__bind__(lambda xs: get(tp).__fmap__(lambda x: xs + [x,])), tps, T.cast(Get[T.List[T.Any]], Get.__pure__([])))  #250 (line in Coconut source)
+    return reduce(  #250 (line in Coconut source)
+        lambda m, tp: m.__bind__(lambda xs: get(tp).__fmap__(lambda x: xs + [x,])),  #251 (line in Coconut source)
+        tps,  #252 (line in Coconut source)
+        T.cast(Get[T.List[T.Any]], Get.__pure__([])))  #253 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_all)  #248 (line in Coconut source)
@@ -1383,7 +1393,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_data)  #257 (line in Cocon
 
 @_coconut_tco  #262 (line in Coconut source)
 def _get_variant(variants: T.Tuple[T.Any, ...], args: T.Tuple[T.Any, ...], owner: T.Any) -> Get[T.Any]:  #262 (line in Coconut source)
-    return _coconut_tail_call_of(_get_int(_tag_size(variants), "big", False).__bind__)(lambda tag: _get_data(variants[tag], args, owner) if tag < len(variants) else Get.__fail__("Unknown encoding for constructor"))  #263 (line in Coconut source)
+    return _coconut_tail_call_of(_get_int(_tag_size(variants), "big", False).__bind__)(lambda tag:  #263 (line in Coconut source)
+        _get_data(variants[tag], args, owner) if tag < len(variants)  #264 (line in Coconut source)
+        else Get.__fail__("Unknown encoding for constructor"))  #265 (line in Coconut source)
 
 
 # Whole values:
@@ -1570,4 +1582,18 @@ class Binary(T.Protocol):  #323 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #332 (line in Coconut source)
 
-__all__ = ["Binary", "put", "get", "putList", "Get", "Put", "putWord8", "getWord8", "encode", "decode", "decodeOrFail", "encodeFile", "decodeFile", "decodeFileOrFail"]  #335 (line in Coconut source)
+__all__ = [  #335 (line in Coconut source)
+    "Binary",  #336 (line in Coconut source)
+    "put",  #337 (line in Coconut source)
+    "get",  #338 (line in Coconut source)
+    "putList",  #339 (line in Coconut source)
+    "Get",  #340 (line in Coconut source)
+    "Put",  #341 (line in Coconut source)
+    "putWord8",  #342 (line in Coconut source)
+    "getWord8",  #343 (line in Coconut source)
+    "encode",  #344 (line in Coconut source)
+    "decode",  #345 (line in Coconut source)
+    "decodeOrFail",  #346 (line in Coconut source)
+    "encodeFile",  #347 (line in Coconut source)
+    "decodeFile",  #348 (line in Coconut source)
+    "decodeFileOrFail"]  #349 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcb05cfc6
+# __coconut_hash__ = 0xee1fecdb
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Pipes/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ Coconut's operators can't contain backslashes, so those are functions here.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -346,4 +346,20 @@ else:  #145 (line in Coconut source)
 
 
 
-__all__ = ["Proxy", "Effect", "asProxy", "runEffect", "request", "respond", "composeRespond", "forFrom", "for_", "feedRequests", "composeRequest", "push", "composePush", "pull", "composePull", "reflect", "_coconut_op_U2f_U3e_U2f", "_coconut_op_U2f_U2f_U3e", "_coconut_op_U3c_U2f_U2f", "_coconut_op_U3e_U7e_U3e", "_coconut_op_U3e_U2b_U3e", "_coconut_op_U2b_U3e_U3e", "_coconut_op_U3e_U3e_U7e"]  #152 (line in Coconut source)
+__all__ = [  #152 (line in Coconut source)
+    "Proxy",  #153 (line in Coconut source)
+    "Effect",  #154 (line in Coconut source)
+    "asProxy",  #155 (line in Coconut source)
+    "runEffect",  #156 (line in Coconut source)
+    "request",  #157 (line in Coconut source)
+    "respond",  #158 (line in Coconut source)
+    "composeRespond",  #159 (line in Coconut source)
+    "forFrom",  #160 (line in Coconut source)
+    "for_",  #161 (line in Coconut source)
+    "feedRequests",  #162 (line in Coconut source)
+    "composeRequest",  #163 (line in Coconut source)
+    "push",  #164 (line in Coconut source)
+    "composePush",  #165 (line in Coconut source)
+    "pull",  #166 (line in Coconut source)
+    "composePull",  #167 (line in Coconut source)
+    "reflect", "_coconut_op_U2f_U3e_U2f", "_coconut_op_U2f_U2f_U3e", "_coconut_op_U3c_U2f_U2f", "_coconut_op_U3e_U7e_U3e", "_coconut_op_U3e_U2b_U3e", "_coconut_op_U2b_U3e_U3e", "_coconut_op_U3e_U3e_U7e"]  #168 (line in Coconut source)

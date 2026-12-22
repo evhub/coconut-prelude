@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2d330c14
+# __coconut_hash__ = 0xbc5240fb
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Generics.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ into one that works at any type, by leaving the others alone:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -458,10 +458,41 @@ def geq(x: T.Any, y: T.Any) -> bool:  #235 (line in Coconut source)
     geq :: Data a => a -> a -> Bool
     -- generic equality: the same constructors all the way down
     """  #239 (line in Coconut source)
-    return toConstr(x) == toConstr(y) and glength(x) == glength(y) and all((geq(a, b) for a, b in zip(gmapQ(ident, x), gmapQ(ident, y))))  #240 (line in Coconut source)
+    return toConstr(x) == toConstr(y) and glength(x) == glength(y) and all(  #240 (line in Coconut source)
+        (geq(a, b) for a, b in zip(gmapQ(ident, x), gmapQ(ident, y))))  #241 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(geq)  #235 (line in Coconut source)
 
 
-__all__ = ["extT", "extQ", "extM", "mkT", "mkQ", "mkM", "everywhere", "everywhere_", "everywhereBut", "everywhereM", "somewhere", "everything", "everythingBut", "listify", "something", "synthesize", "gsize", "gdepth", "gcount", "gshow", "geq", "gmapT", "gmapQ", "gmapM", "gmapQl", "gmapQr", "gmapQi", "glength", "toConstr", "showConstr"]  #245 (line in Coconut source)
+__all__ = [  #245 (line in Coconut source)
+    "extT",  #246 (line in Coconut source)
+    "extQ",  #247 (line in Coconut source)
+    "extM",  #248 (line in Coconut source)
+    "mkT",  #249 (line in Coconut source)
+    "mkQ",  #250 (line in Coconut source)
+    "mkM",  #251 (line in Coconut source)
+    "everywhere",  #252 (line in Coconut source)
+    "everywhere_",  #253 (line in Coconut source)
+    "everywhereBut",  #254 (line in Coconut source)
+    "everywhereM",  #255 (line in Coconut source)
+    "somewhere",  #256 (line in Coconut source)
+    "everything",  #257 (line in Coconut source)
+    "everythingBut",  #258 (line in Coconut source)
+    "listify",  #259 (line in Coconut source)
+    "something",  #260 (line in Coconut source)
+    "synthesize",  #261 (line in Coconut source)
+    "gsize",  #262 (line in Coconut source)
+    "gdepth",  #263 (line in Coconut source)
+    "gcount",  #264 (line in Coconut source)
+    "gshow",  #265 (line in Coconut source)
+    "geq",  #266 (line in Coconut source)
+    "gmapT",  #267 (line in Coconut source)
+    "gmapQ",  #268 (line in Coconut source)
+    "gmapM",  #269 (line in Coconut source)
+    "gmapQl",  #270 (line in Coconut source)
+    "gmapQr",  #271 (line in Coconut source)
+    "gmapQi",  #272 (line in Coconut source)
+    "glength",  #273 (line in Coconut source)
+    "toConstr",  #274 (line in Coconut source)
+    "showConstr"]  #275 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x59cc6fe7
+# __coconut_hash__ = 0x95e6470a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_safe.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -113,7 +113,8 @@ def test_lists() -> None:  #16 (line in Coconut source)
     assert (S.headMay([]), S.headMay("ab"), S.headDef(0, []), S.headDef(0, [1,])) == (nothing, Just("a"), 0, 1)  #17 (line in Coconut source)
     assert "Safe.headNote, no users" in message(lambda: S.headNote("no users", []))  #18 (line in Coconut source)
     assert (S.lastMay([1, 2]), S.lastDef(0, []), S.lastNote("", [1,])) == (Just(2), 0, 1)  #19 (line in Coconut source)
-    assert (S.tailMay([]), S.tailMay([1, 3, 4]), S.tailDef([12,], []), S.tailSafe([]), S.tailSafe([1, 2])) == (nothing, Just([3, 4]), [12,], [], [2,])  #20 (line in Coconut source)
+    assert (S.tailMay([]), S.tailMay([1, 3, 4]), S.tailDef([12,], []), S.tailSafe([]), S.tailSafe([1, 2])) == (  #20 (line in Coconut source)
+        nothing, Just([3, 4]), [12,], [], [2,])  #21 (line in Coconut source)
     assert (S.initMay("abc"), S.initSafe(""), S.initDef([1,], [])) == (Just("ab"), "", [1,])  #23 (line in Coconut source)
     assert (S.headErr([1,]), S.tailErr([1, 2])) == (1, [2,])  #24 (line in Coconut source)
     assert (S.atMay([1, 2], 1), S.atMay([1, 2], 5), S.at([1, 2], 0)) == (Just(2), nothing, 1)  #25 (line in Coconut source)
@@ -130,7 +131,9 @@ def test_searching() -> None:  #32 (line in Coconut source)
     pairs = [(1, "a"), (2, "b")]  #33 (line in Coconut source)
     assert (S.lookupJust(2, pairs), S.lookupJustDef("z", 3, pairs)) == ("b", "z")  #34 (line in Coconut source)
     assert "Safe.lookupJustNote, no 3" in message(lambda: S.lookupJustNote("no 3", 3, pairs))  #35 (line in Coconut source)
-    assert ((S.findJust((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), [1, 2]), S.findJustDef(0, (_coconut_complex_partial(_coconut.operator.gt, {1: 5}, 2, ())), [1,]), S.findJustSafe(lambda _: False, [Sum(1),]) == mempty) == (2, 0, True))  #36 (line in Coconut source)
+    assert (  #36 (line in Coconut source)
+        (S.findJust((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), [1, 2]), S.findJustDef(0, (_coconut_complex_partial(_coconut.operator.gt, {1: 5}, 2, ())), [1,]), S.findJustSafe(lambda _: False, [Sum(1),]) == mempty)  #37 (line in Coconut source)
+        == (2, 0, True))  #38 (line in Coconut source)
     assert (S.elemIndexJust(2, [1, 2]), S.elemIndexJustDef(-1, 5, [1,])) == (1, -1)  #40 (line in Coconut source)
     assert (S.findIndexJust((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), [1, 2]), S.findIndexJustDef(-1, (_coconut_complex_partial(_coconut.operator.gt, {1: 5}, 2, ())), [1,])) == (1, -1)  #41 (line in Coconut source)
     assert raised(lambda: S.elemIndexJust(5, [1,])) is not None  #42 (line in Coconut source)
@@ -140,27 +143,32 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_searching)  #32 (line in C
 
 
 def test_folds() -> None:  #45 (line in Coconut source)
-    assert (S.minimumMay([]), S.minimumMay([2, 1]), S.maximumDef(0, []), S.maximumDef(0, [1, 3])) == (nothing, Just(1), 0, 3)  #46 (line in Coconut source)
+    assert (S.minimumMay([]), S.minimumMay([2, 1]), S.maximumDef(0, []), S.maximumDef(0, [1, 3])) == (  #46 (line in Coconut source)
+        nothing, Just(1), 0, 3)  #47 (line in Coconut source)
     assert (S.maximumByMay(compare, Just(1)), S.minimumByDef(9, compare, nothing)) == (Just(1), 9)  #49 (line in Coconut source)
     assert "Safe.minimumNote, none" in message(lambda: S.minimumNote("none", []))  #50 (line in Coconut source)
     assert (S.foldl1May((_coconut_minus), [5, 1, 2]), S.foldr1May((_coconut_minus), [5, 1, 2]), S.foldr1Def(0, (_coconut_minus), [])) == (Just(2), Just(6), 0)  #51 (line in Coconut source)
     assert (S.minimumBound(3, [5,]), S.maximumBound(3, [5,]), S.minimumBoundBy(1, compare, [])) == (3, 5, 1)  #52 (line in Coconut source)
-    assert (S.minimumBounded([], Ordering), S.maximumBounded([], Ordering), S.maximumBounded([True,], bool)) == (GT(), LT(), True)  #53 (line in Coconut source)
+    assert (S.minimumBounded([], Ordering), S.maximumBounded([], Ordering), S.maximumBounded([True,], bool)) == (  #53 (line in Coconut source)
+        GT(), LT(), True)  #54 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_folds)  #45 (line in Coconut source)
 
 
 def test_enums_and_reading() -> None:  #58 (line in Coconut source)
-    assert (S.succMay(True), S.succMay(False), S.succSafe(True), S.succDef(False, True), S.succMay(1)) == (nothing, Just(True), True, False, Just(2))  #59 (line in Coconut source)
+    assert (S.succMay(True), S.succMay(False), S.succSafe(True), S.succDef(False, True), S.succMay(1)) == (  #59 (line in Coconut source)
+        nothing, Just(True), True, False, Just(2))  #60 (line in Coconut source)
     assert (S.predMay(False), S.predSafe(False), S.predSafe(True)) == (nothing, False, False)  #62 (line in Coconut source)
     assert "Safe.succNote, last" in message(lambda: S.succNote("last", True))  #63 (line in Coconut source)
-    assert (S.toEnumMay(1, bool), S.toEnumMay(5, bool), S.toEnumSafe(5, bool), S.toEnumSafe(-5, bool)) == (Just(True), nothing, True, False)  #64 (line in Coconut source)
+    assert (S.toEnumMay(1, bool), S.toEnumMay(5, bool), S.toEnumSafe(5, bool), S.toEnumSafe(-5, bool)) == (  #64 (line in Coconut source)
+        Just(True), nothing, True, False)  #65 (line in Coconut source)
     assert (S.readMay("1", int), S.readMay("x", int), S.readDef(0, "x", int)) == (Just(1), nothing, 0)  #67 (line in Coconut source)
     assert (S.readEitherSafe("1", int), (isinstance)(S.readEitherSafe("x", int), Left)) == (Right(1), True)  #68 (line in Coconut source)
     assert (S.indexMay((1, 5), 3), S.indexMay((1, 5), 9), S.indexDef(-1, (1, 5), 0)) == (Just(2), nothing, -1)  #69 (line in Coconut source)
     assert (S.fromJustDef(0, nothing), S.fromJustNote("", Just(1)), S.assertNote("", True, 1)) == (0, 1, 1)  #70 (line in Coconut source)
-    assert ("bad" in message(lambda: S.assertNote("bad", False, 1)), "stop" in message(lambda: S.abort("stop"))) == (True, True)  #71 (line in Coconut source)
+    assert ("bad" in message(lambda: S.assertNote("bad", False, 1)), "stop" in message(lambda: S.abort("stop"))) == (  #71 (line in Coconut source)
+        True, True)  #72 (line in Coconut source)
     assert "gone" in message(lambda: S.fromJustNote("gone", nothing))  #74 (line in Coconut source)
 
 
@@ -168,11 +176,14 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_enums_and_reading)  #58 (l
 
 
 def test_exact() -> None:  #77 (line in Coconut source)
-    assert (Ex.takeExact(2, [1, 2, 3]), Ex.dropExact(2, "abc"), Ex.splitAtExact(1, "abc")) == ([1, 2], "c", ("a", "bc"))  #78 (line in Coconut source)
+    assert (Ex.takeExact(2, [1, 2, 3]), Ex.dropExact(2, "abc"), Ex.splitAtExact(1, "abc")) == (  #78 (line in Coconut source)
+        [1, 2], "c", ("a", "bc"))  #79 (line in Coconut source)
     assert (Ex.takeExactMay(5, [1,]), Ex.takeExactMay(-1, [1,]), Ex.takeExactDef([], 5, [1,])) == (nothing, nothing, [])  #81 (line in Coconut source)
     assert "Safe.Exact.dropExactNote, " in message(lambda: Ex.dropExact(5, [1,]))  #82 (line in Coconut source)
-    assert (Ex.zipExact([1, 2], "ab"), Ex.zipExactMay([1,], "ab"), Ex.zipExactDef([], [1,], "ab")) == ([(1, "a"), (2, "b")], nothing, [])  #83 (line in Coconut source)
-    assert (Ex.zipWithExact((_coconut.operator.add), [1,], [2,]), Ex.zip3Exact([1,], [2,], [3,]), Ex.zipWith3ExactMay((_coconut_comma_op), [1,], [2,], [])) == ([3,], [(1, 2, 3),], nothing)  #86 (line in Coconut source)
+    assert (Ex.zipExact([1, 2], "ab"), Ex.zipExactMay([1,], "ab"), Ex.zipExactDef([], [1,], "ab")) == (  #83 (line in Coconut source)
+        [(1, "a"), (2, "b")], nothing, [])  #84 (line in Coconut source)
+    assert (Ex.zipWithExact((_coconut.operator.add), [1,], [2,]), Ex.zip3Exact([1,], [2,], [3,]), Ex.zipWith3ExactMay((_coconut_comma_op), [1,], [2,], [])) == ([3,]  #86 (line in Coconut source)
+        , [(1, 2, 3),], nothing)  #87 (line in Coconut source)
     assert "mine" in message(lambda: Ex.zipExactNote("mine", [1,], []))  #89 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exact)  #77 (line in Coconut source)

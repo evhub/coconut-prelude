@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xea78d5fc
+# __coconut_hash__ = 0x5ddbfe60
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/GHC/Float.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ single precision (with double2Float).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -102,7 +102,8 @@ def double2Float(x: float) -> float:  #23 (line in Coconut source)
     double2Float :: Double -> Float
     -- x rounded to single precision (Infinity if it's too big)
     """  #27 (line in Coconut source)
-    return _struct.unpack("f", packed)[0] if (packed := safe_call(_struct.pack, "f", x).result_or(None)) is not None else (float("inf") if x > 0 else float("-inf"))  #28 (line in Coconut source)
+    return _struct.unpack("f", packed)[0] if (packed := safe_call(_struct.pack, "f", x).result_or(None)) is not None else (  #28 (line in Coconut source)
+        float("inf") if x > 0 else float("-inf"))  #29 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(double2Float)  #23 (line in Coconut source)
@@ -183,4 +184,19 @@ def castFloatToWord32(x: float) -> Word32:  #78 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(castFloatToWord32)  #78 (line in Coconut source)
 
 
-__all__ = ["double2Float", "float2Double", "int2Double", "double2Int", "castWord64ToDouble", "castDoubleToWord64", "castWord32ToFloat", "castFloatToWord32", "floatToDigits", "showFloat", "fromRat", "log1p", "expm1", "log1pexp", "log1mexp"]  #85 (line in Coconut source)
+__all__ = [  #85 (line in Coconut source)
+    "double2Float",  #86 (line in Coconut source)
+    "float2Double",  #87 (line in Coconut source)
+    "int2Double",  #88 (line in Coconut source)
+    "double2Int",  #89 (line in Coconut source)
+    "castWord64ToDouble",  #90 (line in Coconut source)
+    "castDoubleToWord64",  #91 (line in Coconut source)
+    "castWord32ToFloat",  #92 (line in Coconut source)
+    "castFloatToWord32",  #93 (line in Coconut source)
+    "floatToDigits",  #94 (line in Coconut source)
+    "showFloat",  #95 (line in Coconut source)
+    "fromRat",  #96 (line in Coconut source)
+    "log1p",  #97 (line in Coconut source)
+    "expm1",  #98 (line in Coconut source)
+    "log1pexp",  #99 (line in Coconut source)
+    "log1mexp"]  #100 (line in Coconut source)

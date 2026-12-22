@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4bb2b9f2
+# __coconut_hash__ = 0xc229aead
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Test/Tasty/CmdLine.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ the command line and in the environment (TASTY_TIMEOUT=10s, for --timeout).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -146,7 +146,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(optionParser)  #33 (line in Coc
 def _option_parser(description: Option) -> Parser[OptionSet]:  #41 (line in Coconut source)
     _coconut_where_tp_0 = description.optionType  #43 (line in Coconut source)
     _coconut_where_shown_0 = maybe(None, ident, _coconut_where_tp_0.__showDefaultValue__(_coconut_where_tp_0.__defaultValue__()))  #44 (line in Coconut source)
-    _coconut_where_given_0 = mapParserOptions(lambda o: o._replace(optProps=o.optProps._replace(propShowDefault=_coconut_where_shown_0)), _coconut_where_tp_0.__optionCLParser__())  #45 (line in Coconut source)
+    _coconut_where_given_0 = mapParserOptions(  #45 (line in Coconut source)
+        lambda o: o._replace(optProps=o.optProps._replace(propShowDefault=_coconut_where_shown_0)), _coconut_where_tp_0.__optionCLParser__())  #46 (line in Coconut source)
 
 
     return _coconut_tail_call_of((alt))(((fmap)(singleOption, _coconut_where_given_0)), Nil(OptionSet()))  #42 (line in Coconut source)
@@ -172,10 +173,16 @@ async def suiteEnvOptions(ingredients: _coconut.typing.Sequence[Ingredient], tre
     -- the options in environment variables whose names start with TASTY_
     """  #62 (line in Coconut source)
     env = dict(await getEnvironment)  #63 (line in Coconut source)
-    found = [(tp, name, env[name]) for description in suiteOptions(ingredients, tree) for tp in [description.optionType,] for name in ["TASTY_" + tp.__optionName__.upper().replace("-", "_"),] if name in env]  #64 (line in Coconut source)
+    found = [  #64 (line in Coconut source)
+        (tp, name, env[name])  #65 (line in Coconut source)
+        for description in suiteOptions(ingredients, tree)  #66 (line in Coconut source)
+        for tp in [description.optionType,]  #67 (line in Coconut source)
+        for name in ["TASTY_" + tp.__optionName__.upper().replace("-", "_"),]  #68 (line in Coconut source)
+        if name in env]  #69 (line in Coconut source)
     values = [(tp.__parseValue__(text), tp.__optionName__, name, text) for tp, name, text in found]  #71 (line in Coconut source)
     bad = [BadOption(option, name, text) for value, option, name, text in values if value == nothing]  #72 (line in Coconut source)
-    return throwIO(bad[0]) if bad else IO.__pure__(reduce(mappend, [singleOption(x) for value, _, _, _ in values for x in value], OptionSet()))  #73 (line in Coconut source)
+    return throwIO(bad[0]) if bad else IO.__pure__(  #73 (line in Coconut source)
+        reduce(mappend, [singleOption(x) for value, _, _, _ in values for x in value], OptionSet()))  #74 (line in Coconut source)
 
 
 
@@ -228,7 +235,9 @@ async def defaultMainWithIngredients(ingredients: _coconut.typing.Sequence[Ingre
             if _coconut_match_temp_1 is not None:  #100 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #100 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #100 (line in Coconut source)
-            return (seqM)(hPutStrLn(stderr, ("No ingredients agreed to run. Something is wrong either with your ingredient set or the options.")), exitFailure)  #101 (line in Coconut source)
+            return (seqM)(hPutStrLn(stderr, (  #101 (line in Coconut source)
+                "No ingredients agreed to run. Something is wrong either with your ingredient set or the options.")),  #102 (line in Coconut source)
+                exitFailure)  #103 (line in Coconut source)
 
 
     if _coconut_case_match_check_0 is False:  #96 (line in Coconut source)
@@ -244,4 +253,7 @@ async def defaultMainWithIngredients(ingredients: _coconut.typing.Sequence[Ingre
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultMainWithIngredients)  #89 (line in Coconut source)
 
 
-__all__ = ["BadOption", "optionParser", "suiteOptionParser"]  #106 (line in Coconut source)
+__all__ = [  #106 (line in Coconut source)
+    "BadOption",  #107 (line in Coconut source)
+    "optionParser",  #108 (line in Coconut source)
+    "suiteOptionParser"]  #109 (line in Coconut source)

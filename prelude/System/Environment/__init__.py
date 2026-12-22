@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdfd318d
+# __coconut_hash__ = 0x44075e83
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/Environment/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ System.Environment: the program's arguments and environment variables.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -238,4 +238,15 @@ executablePath: Maybe[IO[Maybe[str]]] = Just(IO(lambda: Just(_sys.executable) if
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #105 (line in Coconut source)
 
 
-__all__ = ["getArgs", "getProgName", "getEnvironment", "lookupEnv", "getEnv", "setEnv", "unsetEnv", "withArgs", "withProgName", "executablePath", "getExecutablePath"]  #108 (line in Coconut source)
+__all__ = [  #108 (line in Coconut source)
+    "getArgs",  #109 (line in Coconut source)
+    "getProgName",  #110 (line in Coconut source)
+    "getEnvironment",  #111 (line in Coconut source)
+    "lookupEnv",  #112 (line in Coconut source)
+    "getEnv",  #113 (line in Coconut source)
+    "setEnv",  #114 (line in Coconut source)
+    "unsetEnv",  #115 (line in Coconut source)
+    "withArgs",  #116 (line in Coconut source)
+    "withProgName",  #117 (line in Coconut source)
+    "executablePath",  #118 (line in Coconut source)
+    "getExecutablePath"]  #119 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xac4ff52f
+# __coconut_hash__ = 0x17fd5b0c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/base/instances.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ types that define them or in instances declared for them with @instance.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -190,11 +190,17 @@ def instance(*types: T.Any) -> _coconut.typing.Callable[[_coconut_typevar_C_0], 
     """  #73 (line in Coconut source)
     unwanted = [tp for tp in types if not (isinstance)(tp, type)]  #74 (line in Coconut source)
     if not types or unwanted:  #75 (line in Coconut source)
-        raise TypeError("instance takes the types to declare instances for" + "".join((", not {_coconut_format_0!r}".format(_coconut_format_0=(tp)) for tp in unwanted)))  #76 (line in Coconut source)
+        raise TypeError(  #76 (line in Coconut source)
+            "instance takes the types to declare instances for" + "".join((", not {_coconut_format_0!r}".format(_coconut_format_0=(tp)) for tp in unwanted)))  #77 (line in Coconut source)
 
     def declare(cls: _coconut_typevar_C_0) -> _coconut_typevar_C_0:  #80 (line in Coconut source)
-        methods = {name: val for name, val in vars(cls).items() if name.startswith("__") and (callable(val) or (isinstance)(val, _STATIC))}  #81 (line in Coconut source)
-        ((consume)((map)(_coconut_complex_partial(_declare, {1: methods}, 2, ()), types)))  #86 (line in Coconut source)
+        methods = {  #81 (line in Coconut source)
+            name: val  #82 (line in Coconut source)
+            for name, val in vars(cls).items()  #83 (line in Coconut source)
+            if name.startswith("__") and (callable(val) or (isinstance)(val, _STATIC))}  #84 (line in Coconut source)
+        (  #86 (line in Coconut source)
+            (consume)(  #89 (line in Coconut source)
+            (map)(_coconut_complex_partial(_declare, {1: methods}, 2, ()), types)))  #88 (line in Coconut source)
         return cls  #91 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(declare, None, {"_coconut_typevar_C_0": lambda: _coconut_typevar_C_0})  #80 (line in Coconut source)

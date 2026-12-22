@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x741129b5
+# __coconut_hash__ = 0xc093474a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_free2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -466,7 +466,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(nats)  #181 (line in Coconut so
 
 
 def stream_take(n: int, w: Cofree[T.Any]) -> T.List[T.Any]:  #184 (line in Coconut source)
-    return ((list)((map)(((lambda _coconut_obj: _coconut_obj.head) if TYPE_CHECKING else _coconut.operator.attrgetter("head")), _coconut_iter_getitem(iterate((_coconut_forward_compose(unwrap, (((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity"))))), w), _coconut.slice(None, n)))))  #185 (line in Coconut source)
+    return (  #185 (line in Coconut source)
+        (list)(  #188 (line in Coconut source)
+        (map)(((lambda _coconut_obj: _coconut_obj.head) if TYPE_CHECKING else _coconut.operator.attrgetter("head")),  #187 (line in Coconut source)
+        _coconut_iter_getitem(iterate((_coconut_forward_compose(unwrap, (((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity"))))), w), _coconut.slice(None, n)))))  #186 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(stream_take)  #184 (line in Coconut source)
@@ -571,7 +574,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_comonad_apply)  #219 (line
 
 
 def test_wfix_is_a_spreadsheet() -> None:  #227 (line in Coconut source)
-    sheet = {"price": lambda _: 20, "count": lambda _: 3, "total": lambda w: peek("price", w) * peek("count", w), "taxed": lambda w: peek("total", w) * 1.1}  #228 (line in Coconut source)
+    sheet = {  #228 (line in Coconut source)
+        "price": lambda _: 20,  #229 (line in Coconut source)
+        "count": lambda _: 3,  #230 (line in Coconut source)
+        "total": lambda w: peek("price", w) * peek("count", w),  #231 (line in Coconut source)
+        "taxed": lambda w: peek("total", w) * 1.1}  #232 (line in Coconut source)
     assert wfix(store(sheet.__getitem__, "total")) == 60  #234 (line in Coconut source)
     assert round(wfix(store(sheet.__getitem__, "taxed"))) == 66  #235 (line in Coconut source)
 
@@ -787,9 +794,14 @@ def test_zygo_and_friends() -> None:  #268 (line in Coconut source)
 
 
 
-    assert (R.prepro((lambda layer: R.Cons(layer.head * 2, layer.tail) if (isinstance)(layer, R.Cons) else layer), sum_alg, [1, 1, 1]) == 7)  #283 (line in Coconut source)
+    assert (  #283 (line in Coconut source)
+        R.prepro(  #284 (line in Coconut source)
+            (lambda layer: R.Cons(layer.head * 2, layer.tail) if (isinstance)(layer, R.Cons) else layer), sum_alg, [1, 1, 1])  #285 (line in Coconut source)
+        == 7)  #287 (line in Coconut source)
     assert R.gcata(R.distCata, (lambda layer: sum_alg(fmap(extract, layer))), [1, 2, 3]) == 6  #289 (line in Coconut source)
-    assert (R.gcata(_coconut_partial(R.distZygo, is_even), (lambda layer: alternating(fmap((lambda w: (ask(w), extract(w))), layer))), [1, 2, 3]) == -4)  #290 (line in Coconut source)
+    assert (  #290 (line in Coconut source)
+        R.gcata(_coconut_partial(R.distZygo, is_even), (lambda layer: alternating(fmap((lambda w: (ask(w), extract(w))), layer))), [1, 2, 3])  #291 (line in Coconut source)
+        == -4)  #292 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zygo_and_friends)  #268 (line in Coconut source)
@@ -856,9 +868,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_histo_futu_chrono)  #306 (
 
 def test_elgot() -> None:  #314 (line in Coconut source)
 # the product of a list, stopping at a 0
-    assert R.elgot((lambda layer: layer.head * layer.tail), (lambda xs: Left(1) if not xs else Left(0) if xs[0] == 0 else Right(R.Cons(xs[0], xs[1:]))), [2, 0, None]) == 0  #316 (line in Coconut source)
+    assert R.elgot(  #316 (line in Coconut source)
+        (lambda layer: layer.head * layer.tail),  #317 (line in Coconut source)
+        (lambda xs: Left(1) if not xs else Left(0) if xs[0] == 0 else Right(R.Cons(xs[0], xs[1:]))),  #318 (line in Coconut source)
+        [2, 0, None]  #319 (line in Coconut source)
+        ) == 0  #320 (line in Coconut source)
     if TYPE_CHECKING:  #321 (line in Coconut source)
-        _coconut_lambda_4 = (lambda _coconut_lambda_arg_0: ([([seed,] + (layer.tail if (isinstance)(layer, R.Cons) else [])) for [seed, layer] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #321 (line in Coconut source)
+        _coconut_lambda_4 = (lambda _coconut_lambda_arg_0: ([([seed,] + (layer.tail if (isinstance)(layer, R.Cons) else [])) for [seed, layer] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #322 (line in Coconut source)
     else:  #321 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #321 (line in Coconut source)
         def _coconut_lambda_4(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #321 (line in Coconut source)
@@ -868,7 +884,7 @@ def test_elgot() -> None:  #314 (line in Coconut source)
                 _coconut_match_set_name_layer = _coconut_sentinel  #321 (line in Coconut source)
                 seed = _coconut_sentinel  #321 (line in Coconut source)
                 layer = _coconut_sentinel  #321 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #321 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #322 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #321 (line in Coconut source)
             if _coconut_match_args_len == 1:  #321 (line in Coconut source)
@@ -885,9 +901,13 @@ def test_elgot() -> None:  #314 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((seed, layer)) => [seed] + (layer.tail if layer `isinstance` R.Cons else [])),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #321 (line in Coconut source)
             if _coconut_match_check_6 is False:  #321 (line in Coconut source)
                 raise _coconut_FunctionMatchError('(def ((seed, layer)) => [seed] + (layer.tail if layer `isinstance` R.Cons else [])),', _coconut_match_args)  #321 (line in Coconut source)
-            return [seed,] + (layer.tail if (isinstance)(layer, R.Cons) else [])  #321 (line in Coconut source)
+            return [seed,] + (layer.tail if (isinstance)(layer, R.Cons) else [])  #322 (line in Coconut source)
 
-    assert R.coelgot((((lambda _coconut_lambda_arg_0: ([([seed,] + (layer.tail if (isinstance)(layer, R.Cons) else [])) for [seed, layer] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4)), (lambda n: R.Cons(n, n - 1) if n else R.Nil()), 3) == [3, 2, 1, 0]  #321 (line in Coconut source)
+    assert R.coelgot(  #321 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([([seed,] + (layer.tail if (isinstance)(layer, R.Cons) else [])) for [seed, layer] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4)),  #322 (line in Coconut source)
+        (lambda n: R.Cons(n, n - 1) if n else R.Nil()),  #323 (line in Coconut source)
+        3  #324 (line in Coconut source)
+        ) == [3, 2, 1, 0]  #325 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_elgot)  #314 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x99faa783
+# __coconut_hash__ = 0xf74bcbab
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../prelude-source/util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Utilities for bridging Haskell's semantics and Python's: Haskell-style
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -112,7 +112,10 @@ def _arity(func: _coconut.typing.Callable[..., T.Any], args: T.Tuple[T.Any, ...]
         return None  #28 (line in Coconut source)
     except TypeError:  #29 (line in Coconut source)
         pass  #30 (line in Coconut source)
-    max_positional = ((len)((tuple)((filter)(lambda p: p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD), params))))  #31 (line in Coconut source)
+    max_positional = (  #31 (line in Coconut source)
+        (len)(  #35 (line in Coconut source)
+        (tuple)(  #34 (line in Coconut source)
+        (filter)(lambda p: p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD), params))))  #33 (line in Coconut source)
     if len(args) > max_positional:  #37 (line in Coconut source)
         return max_positional  #38 (line in Coconut source)
     try:  #39 (line in Coconut source)
@@ -309,7 +312,10 @@ def _derive_enum(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple[T.
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(to_enum, None, {"int": lambda: int, "T": lambda: T})  #139 (line in Coconut source)
 
 
-    _set_attrs((base,) + constructors if base is not None else constructors, __fromEnum__=lambda x: constructors.index(type(x)), __toEnum__=staticmethod(to_enum))  #144 (line in Coconut source)
+    _set_attrs(  #144 (line in Coconut source)
+        (base,) + constructors if base is not None else constructors,  #145 (line in Coconut source)
+        __fromEnum__=lambda x: constructors.index(type(x)),  #146 (line in Coconut source)
+        __toEnum__=staticmethod(to_enum))  #147 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_enum)  #135 (line in Coconut source)
@@ -318,7 +324,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_enum)  #135 (line in Co
 def _derive_bounded(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple[T.Any, ...]) -> None:  #151 (line in Coconut source)
     if any((con._fields for con in constructors)):  #152 (line in Coconut source)
         raise TypeError("can only derive Bounded for types whose constructors are all nullary")  #153 (line in Coconut source)
-    _set_attrs((base,) + constructors if base is not None else constructors, __minBound__=staticmethod(lambda: constructors[0]()), __maxBound__=staticmethod(lambda: constructors[-1]()))  #154 (line in Coconut source)
+    _set_attrs(  #154 (line in Coconut source)
+        (base,) + constructors if base is not None else constructors,  #155 (line in Coconut source)
+        __minBound__=staticmethod(lambda: constructors[0]()),  #156 (line in Coconut source)
+        __maxBound__=staticmethod(lambda: constructors[-1]()))  #157 (line in Coconut source)
 
 
 #: the constructors that read knows about (see deriving(Read)), as {name:
@@ -396,7 +405,13 @@ def _derive_nothing(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_nothing)  #210 (line in Coconut source)
 
 
-_derivers: T.Dict[str, _coconut.typing.Callable[[_coconut.typing.Optional[T.Any], T.Tuple[T.Any, ...]], None]] = {"Eq": _derive_nothing, "Show": _derive_nothing, "Ord": _derive_ord, "Enum": _derive_enum, "Bounded": _derive_bounded, "Read": _derive_read}  # show already works on all data types  # data types already have structural equality  #214 (line in Coconut source)
+_derivers: T.Dict[str, _coconut.typing.Callable[[_coconut.typing.Optional[T.Any], T.Tuple[T.Any, ...]], None]] = {  #214 (line in Coconut source)
+    "Eq": _derive_nothing,  # data types already have structural equality  #215 (line in Coconut source)
+    "Show": _derive_nothing,  # show already works on all data types  #216 (line in Coconut source)
+    "Ord": _derive_ord,  #217 (line in Coconut source)
+    "Enum": _derive_enum,  #218 (line in Coconut source)
+    "Bounded": _derive_bounded,  #219 (line in Coconut source)
+    "Read": _derive_read}  #220 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  # show already works on all data types  # data types already have structural equality  #214 (line in Coconut source)
 
 
@@ -414,8 +429,12 @@ def deriving(*classes: T.Any) -> _coconut.typing.Callable[..., None]:  #224 (lin
     The type classes may be given as the prelude's Eq, Ord, Show, Read, Enum,
     and Bounded, or as strings of their names.
     """  #237 (line in Coconut source)
-    names = ((tuple)((map)(_class_name, classes)))  #238 (line in Coconut source)
-    unknown = ((tuple)((filter)(lambda n: n not in _derivers, names)))  #243 (line in Coconut source)
+    names = (  #238 (line in Coconut source)
+        (tuple)(  #241 (line in Coconut source)
+        (map)(_class_name, classes)))  #240 (line in Coconut source)
+    unknown = (  #243 (line in Coconut source)
+        (tuple)(  #246 (line in Coconut source)
+        (filter)(lambda n: n not in _derivers, names)))  #245 (line in Coconut source)
     if unknown:  #248 (line in Coconut source)
         raise TypeError("cannot derive " + ", ".join(unknown) + " (can derive " + ", ".join(_derivers) + ")")  #249 (line in Coconut source)
 
@@ -741,4 +760,19 @@ def field_types(cls: T.Any, args: T.Tuple[T.Any, ...]=(), owner: T.Any=None) -> 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(field_types)  #340 (line in Coconut source)
 
 
-__all__ = ["field_types", "is_alias", "unalias", "type_parts", "of", "curried", "uncurried", "readable_constructors", "readable_function", "readable_infix_constructors", "deriving", "derivingOrd", "derivingBoundedEnum", "definesBind", "definesReturn"]  #353 (line in Coconut source)
+__all__ = [  #353 (line in Coconut source)
+    "field_types",  #354 (line in Coconut source)
+    "is_alias",  #355 (line in Coconut source)
+    "unalias",  #356 (line in Coconut source)
+    "type_parts",  #357 (line in Coconut source)
+    "of",  #358 (line in Coconut source)
+    "curried",  #359 (line in Coconut source)
+    "uncurried",  #360 (line in Coconut source)
+    "readable_constructors",  #361 (line in Coconut source)
+    "readable_function",  #362 (line in Coconut source)
+    "readable_infix_constructors",  #363 (line in Coconut source)
+    "deriving",  #364 (line in Coconut source)
+    "derivingOrd",  #365 (line in Coconut source)
+    "derivingBoundedEnum",  #366 (line in Coconut source)
+    "definesBind",  #367 (line in Coconut source)
+    "definesReturn"]  #368 (line in Coconut source)

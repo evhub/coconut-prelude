@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x63b87456
+# __coconut_hash__ = 0x3948e8c4
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Concurrent/Chan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Control.Concurrent.Chan: unbounded FIFO channels between threads.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -319,4 +319,11 @@ def writeList2Chan(chan: Chan[_coconut_typevar_A_9], xs: _coconut.typing.Iterabl
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeList2Chan)  #96 (line in Coconut source)
 
 
-__all__ = ["Chan", "newChan", "writeChan", "readChan", "dupChan", "getChanContents", "writeList2Chan"]  #103 (line in Coconut source)
+__all__ = [  #103 (line in Coconut source)
+    "Chan",  #104 (line in Coconut source)
+    "newChan",  #105 (line in Coconut source)
+    "writeChan",  #106 (line in Coconut source)
+    "readChan",  #107 (line in Coconut source)
+    "dupChan",  #108 (line in Coconut source)
+    "getChanContents",  #109 (line in Coconut source)
+    "writeList2Chan"]  #110 (line in Coconut source)

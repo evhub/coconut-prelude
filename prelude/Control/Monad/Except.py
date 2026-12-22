@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6d06944f
+# __coconut_hash__ = 0x6d632812
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Monad/Except.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ monad that can fail with an error (see Control.Monad.Error.Class).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -104,4 +104,24 @@ from prelude.Control.Monad.Trans.Except import mapExceptT  # NOQA (re-exported) 
 from prelude.Control.Monad.Trans.Except import except_  # NOQA (re-exported)  #20 (line in Coconut source)
 
 
-__all__ = ["MonadError", "ThrowError", "throwError", "catchError", "handleError", "liftEither", "tryError", "withError", "mapError", "onError", "modifyError", "Except", "ExceptT", "runExcept", "runExceptT", "mapExcept", "withExcept", "withExceptT", "mapExceptT", "except_"]  #33 (line in Coconut source)
+__all__ = [  #33 (line in Coconut source)
+    "MonadError",  #34 (line in Coconut source)
+    "ThrowError",  #35 (line in Coconut source)
+    "throwError",  #36 (line in Coconut source)
+    "catchError",  #37 (line in Coconut source)
+    "handleError",  #38 (line in Coconut source)
+    "liftEither",  #39 (line in Coconut source)
+    "tryError",  #40 (line in Coconut source)
+    "withError",  #41 (line in Coconut source)
+    "mapError",  #42 (line in Coconut source)
+    "onError",  #43 (line in Coconut source)
+    "modifyError",  #44 (line in Coconut source)
+    "Except",  #45 (line in Coconut source)
+    "ExceptT",  #46 (line in Coconut source)
+    "runExcept",  #47 (line in Coconut source)
+    "runExceptT",  #48 (line in Coconut source)
+    "mapExcept",  #49 (line in Coconut source)
+    "withExcept",  #50 (line in Coconut source)
+    "withExceptT",  #51 (line in Coconut source)
+    "mapExceptT",  #52 (line in Coconut source)
+    "except_"]  #53 (line in Coconut source)

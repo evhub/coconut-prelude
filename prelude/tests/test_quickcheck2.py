@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfdde7721
+# __coconut_hash__ = 0xfe0b6201
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_quickcheck2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -186,7 +186,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_function_values)  #47 (lin
 def test_generators() -> None:  #54 (line in Coconut source)
     assert run_gen(Q.chooseEnum(("a", "c"))) in "abc"  #55 (line in Coconut source)
     assert run_gen(Q.growingElements([1, 2, 3])) == 1  #56 (line in Coconut source)
-    assert ((((int)(run_gen(Q.suchThatMap(Q.arbitrary(int), lambda x: Just(str(x)) if x > 3 else nothing)))) > (3)))  #57 (line in Coconut source)
+    assert (  #57 (line in Coconut source)
+        (((int)(  #59 (line in Coconut source)
+        run_gen(Q.suchThatMap(Q.arbitrary(int), lambda x: Just(str(x)) if x > 3 else nothing)))) >  #58 (line in Coconut source)
+        (3)))  #60 (line in Coconut source)
     assert run_gen(Q.applyArbitrary2(lambda x, y: (x, y), bool, str))[0] in (True, False)  #62 (line in Coconut source)
     infinite = run_gen(Q.infiniteList(int))  #63 (line in Coconut source)
     assert list(_coconut_iter_getitem(infinite, _coconut.slice(None, 5))) == list(_coconut_iter_getitem(infinite, _coconut.slice(None, 5)))  #64 (line in Coconut source)
@@ -205,18 +208,19 @@ def test_modifiers() -> None:  #73 (line in Coconut source)
     @_coconut_tco  #74 (line in Coconut source)
     def prop_modifiers(a: Q.Negative[int], b: Q.NonPositive[int], c: Q.OrderedList[int], d: Q.ASCIIString) -> bool:  #74 (line in Coconut source)
         if TYPE_CHECKING:  #74 (line in Coconut source)
-            return (a.getNegative < 0 and b.getNonPositive <= 0 and c.getOrdered == sorted(c.getOrdered) and d.getASCIIString.isascii())  #74 (line in Coconut source)
-        else:  #74 (line in Coconut source)
-            _coconut_tail_operand_0 = a.getNegative < 0  #74 (line in Coconut source)
-            if not _coconut_tail_operand_0:  #74 (line in Coconut source)
-                return _coconut_tail_operand_0  #74 (line in Coconut source)
-            _coconut_tail_operand_0 = b.getNonPositive <= 0  #74 (line in Coconut source)
-            if not _coconut_tail_operand_0:  #74 (line in Coconut source)
-                return _coconut_tail_operand_0  #74 (line in Coconut source)
-            _coconut_tail_operand_0 = c.getOrdered == sorted(c.getOrdered)  #74 (line in Coconut source)
-            if not _coconut_tail_operand_0:  #74 (line in Coconut source)
-                return _coconut_tail_operand_0  #74 (line in Coconut source)
-            return _coconut_tail_call_of(d.getASCIIString.isascii)()  #74 (line in Coconut source)
+            return (a.getNegative < 0 and b.getNonPositive <= 0  #75 (line in Coconut source)
+                and c.getOrdered == sorted(c.getOrdered) and d.getASCIIString.isascii())  #76 (line in Coconut source)
+        else:  #75 (line in Coconut source)
+            _coconut_tail_operand_0 = a.getNegative < 0  #75 (line in Coconut source)
+            if not _coconut_tail_operand_0:  #75 (line in Coconut source)
+                return _coconut_tail_operand_0  #75 (line in Coconut source)
+            _coconut_tail_operand_0 = b.getNonPositive <= 0  #75 (line in Coconut source)
+            if not _coconut_tail_operand_0:  #76 (line in Coconut source)
+                return _coconut_tail_operand_0  #76 (line in Coconut source)
+            _coconut_tail_operand_0 = c.getOrdered == sorted(c.getOrdered)  #76 (line in Coconut source)
+            if not _coconut_tail_operand_0:  #76 (line in Coconut source)
+                return _coconut_tail_operand_0  #76 (line in Coconut source)
+            return _coconut_tail_call_of(d.getASCIIString.isascii)()  #76 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_modifiers, None, {"Q": lambda: Q, "int": lambda: int, "bool": lambda: bool})  #74 (line in Coconut source)
@@ -282,7 +286,8 @@ def test_replay() -> None:  #108 (line in Coconut source)
 
 
     failure = check(Q.noShrinking(prop_small))  #110 (line in Coconut source)
-    again = check(Q.noShrinking(prop_small), quiet._replace(replay=(failure.usedSeed, failure.usedSize), maxSuccess=1))  #111 (line in Coconut source)
+    again = check(  #111 (line in Coconut source)
+        Q.noShrinking(prop_small), quiet._replace(replay=(failure.usedSeed, failure.usedSize), maxSuccess=1))  #112 (line in Coconut source)
     assert again.failingTestCase == failure.failingTestCase, _coconut_assert_msg('again.failingTestCase == failure.failingTestCase', 'again.failingTestCase', again.failingTestCase, 'failure.failingTestCase', failure.failingTestCase)  #114 (line in Coconut source)
 
 

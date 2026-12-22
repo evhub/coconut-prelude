@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc303370b
+# __coconut_hash__ = 0x69ef2925
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_system_text.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -269,7 +269,8 @@ python = sys.executable  #155 (line in Coconut source)
 
 def test_read_process() -> None:  #158 (line in Coconut source)
     assert unIO(P.readProcess(python, ["-c", "print(input().upper())"], "hi\n")) == "HI\n"  #159 (line in Coconut source)
-    code, out, err = unIO(P.readProcessWithExitCode(python, ["-c", "import sys; print('out'); sys.stderr.write('err'); sys.exit(3)"], ""))  #160 (line in Coconut source)
+    code, out, err = unIO(  #160 (line in Coconut source)
+        P.readProcessWithExitCode(python, ["-c", "import sys; print('out'); sys.stderr.write('err'); sys.exit(3)"], ""))  #161 (line in Coconut source)
     assert (code, out.strip(), err) == (ExitFailure(3), "out", "err")  #163 (line in Coconut source)
     with pytest.raises(OSError, match=r"exit 1"):  #164 (line in Coconut source)
         unIO(P.readProcess(python, ["-c", "import sys; sys.exit(1)"], ""))  #165 (line in Coconut source)
@@ -288,7 +289,8 @@ def test_create_process(tmp_path: T.Any) -> None:  #171 (line in Coconut source)
     assert os.path.samefile(path, str(tmp_path))  #175 (line in Coconut source)
     assert (foo, rest) == ("bar", "in")  #176 (line in Coconut source)
 
-    cat = P.proc(python, ["-c", "import sys; sys.stdout.write(sys.stdin.read())"])._replace(std_in=P.CreatePipe(), std_out=P.CreatePipe())  #178 (line in Coconut source)
+    cat = P.proc(python, ["-c", "import sys; sys.stdout.write(sys.stdin.read())"])._replace(  #178 (line in Coconut source)
+        std_in=P.CreatePipe(), std_out=P.CreatePipe())  #179 (line in Coconut source)
     i, o, e, ph = unIO(P.createProcess(cat))  #181 (line in Coconut source)
     assert e == nothing, _coconut_assert_msg('e == nothing', 'e', e, 'nothing', nothing)  #182 (line in Coconut source)
     unIO(hPutStr(fromJust(i), "piped"))  #183 (line in Coconut source)

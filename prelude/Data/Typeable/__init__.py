@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb92c46e0
+# __coconut_hash__ = 0xec42247c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Typeable/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ type is an argument: cast(int, x) rather than cast x :: Maybe Int.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -198,21 +198,32 @@ class TypeRep(_coconut.typing.NamedTuple("TypeRep", [("tycon", 'T.Any'), ("args"
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tycon', 'args'))  #46 (line in Coconut source)
 
-_names: T.Dict[T.Any, str] = {bool: "Bool", int: "Integer", float: "Double", complex: "Complex Double", str: "[Char]", bytes: "ByteString", type(None): "()", _Fraction: "Rational", T.Any: "Any"}  #50 (line in Coconut source)
+_names: T.Dict[T.Any, str] = {  #50 (line in Coconut source)
+    bool: "Bool",  #51 (line in Coconut source)
+    int: "Integer",  #52 (line in Coconut source)
+    float: "Double",  #53 (line in Coconut source)
+    complex: "Complex Double",  #54 (line in Coconut source)
+    str: "[Char]",  #55 (line in Coconut source)
+    bytes: "ByteString",  #56 (line in Coconut source)
+    type(None): "()",  #57 (line in Coconut source)
+    _Fraction: "Rational",  #58 (line in Coconut source)
+    T.Any: "Any"}  #59 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (line in Coconut source)
 
 
 @_coconut_tco  #63 (line in Coconut source)
 def _con_name(tycon: T.Any) -> str:  #63 (line in Coconut source)
-    if tycon in _names:  #64 (line in Coconut source)
-        return _names[tycon]  #64 (line in Coconut source)
-    if (isinstance)(tycon, T.TypeVar):  #64 (line in Coconut source)
-        return _coconut_tail_call_of(tycon.__name__.removeprefix("_coconut_typevar_").rstrip("_0123456789").lower)()  #64 (line in Coconut source)
-    if (isinstance)(tycon, type) and (issubclass)(tycon, _Mapping):  #64 (line in Coconut source)
-        return "Map"  #64 (line in Coconut source)
-    if (isinstance)(tycon, type) and (issubclass)(tycon, _Set):  #64 (line in Coconut source)
-        return "Set"  #64 (line in Coconut source)
-    return _coconut_tail_call_of(getattr)(tycon, "__name__", repr(tycon))  #64 (line in Coconut source)
+    if tycon in _names:  #65 (line in Coconut source)
+        return _names[tycon]  #65 (line in Coconut source)
+    if (isinstance)(tycon, T.TypeVar):  #68 (line in Coconut source)
+        return _coconut_tail_call_of(tycon.__name__.removeprefix("_coconut_typevar_").rstrip(  #66 (line in Coconut source)
+                "_0123456789"  #67 (line in Coconut source)
+            ).lower)()  #68 (line in Coconut source)
+    if (isinstance)(tycon, type) and (issubclass)(tycon, _Mapping):  #69 (line in Coconut source)
+        return "Map"  #69 (line in Coconut source)
+    if (isinstance)(tycon, type) and (issubclass)(tycon, _Set):  #70 (line in Coconut source)
+        return "Set"  #70 (line in Coconut source)
+    return _coconut_tail_call_of(getattr)(tycon, "__name__", repr(tycon))  #71 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_con_name)  #63 (line in Coconut source)
@@ -328,7 +339,8 @@ else:  #75 (line in Coconut source)
                     if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #80 (line in Coconut source)
                         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _show_rep:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #80 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_paren)(d > 8, _show_rep(9, arg) + " -> " + _show_rep(8, res))  #80 (line in Coconut source)
+                    return _coconut_tail_call_of(_paren)(  #80 (line in Coconut source)
+                        d > 8, _show_rep(9, arg) + " -> " + _show_rep(8, res))  #81 (line in Coconut source)
                 else:  #80 (line in Coconut source)
                     _coconut_match_check_0 = False  #80 (line in Coconut source)
 
@@ -583,7 +595,12 @@ else:  #111 (line in Coconut source)
 
 def _canonical(cls: type) -> T.Any:  #122 (line in Coconut source)
     """The type constructor for cls: a union variant's union, or a container type's Haskell type."""  #123 (line in Coconut source)
-    return (union if (union := _union_of(cls)) is not None else list if (issubclass)(cls, _Sequence) and not (issubclass)(cls, (str, bytes, tuple)) else dict if (issubclass)(cls, _Mapping) else frozenset if (issubclass)(cls, _Set) else cls)  #124 (line in Coconut source)
+    return (  #124 (line in Coconut source)
+        union if (union := _union_of(cls)) is not None  #125 (line in Coconut source)
+        else list if (issubclass)(cls, _Sequence) and not (issubclass)(cls, (str, bytes, tuple))  #127 (line in Coconut source)
+        else dict if (issubclass)(cls, _Mapping)  #128 (line in Coconut source)
+        else frozenset if (issubclass)(cls, _Set)  #129 (line in Coconut source)
+        else cls)  #130 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_canonical)  #122 (line in Coconut source)
@@ -791,7 +808,9 @@ def _function_rep(func: T.Any) -> TypeRep:  #165 (line in Coconut source)
         params = _inspect.signature(func).parameters  #170 (line in Coconut source)
     except Exception:  #171 (line in Coconut source)
         return TypeRep(_Callable, (_any, _any))  #172 (line in Coconut source)
-    return _coconut_tail_call_of(_fun_rep)([typeRep(hints[p]) if p in hints else _any for p in params] or [TypeRep(type(None)),], typeRep(hints["return"]) if "return" in hints else _any)  #173 (line in Coconut source)
+    return _coconut_tail_call_of(_fun_rep)(  #173 (line in Coconut source)
+        [typeRep(hints[p]) if p in hints else _any for p in params] or [TypeRep(type(None)),],  #174 (line in Coconut source)
+        typeRep(hints["return"]) if "return" in hints else _any)  #175 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_function_rep)  #165 (line in Coconut source)
@@ -893,7 +912,9 @@ else:  #179 (line in Coconut source)
                 want_con = _coconut_match_set_name_want_con  #184 (line in Coconut source)
                 want_args = _coconut_match_set_name_want_args  #184 (line in Coconut source)
 
-                return have_con == want_con and (not want_args or len(have_args) == len(want_args) and all((_matches(h, w) for h, w in zip(have_args, want_args))))  #185 (line in Coconut source)
+                return have_con == want_con and (  #185 (line in Coconut source)
+                    not want_args  #186 (line in Coconut source)
+                    or len(have_args) == len(want_args) and all((_matches(h, w) for h, w in zip(have_args, want_args))))  #187 (line in Coconut source)
 
 
 
@@ -1209,4 +1230,25 @@ def rnfTypeRep(rep: TypeRep) -> T.Tuple[()]:  #304 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(rnfTypeRep)  #304 (line in Coconut source)
 
 
-__all__ = ["TypeRep", "TyCon", "typeOf", "typeRep", "cast", "eqT", "Refl", "typeRepTyCon", "typeRepArgs", "splitTyConApp", "funResultTy", "showsTypeRep", "tyConName", "tyConModule", "HRefl", "eqTypeRep", "heqT", "gcast", "mkFunTy", "tyConPackage", "rnfTypeRep"]  #312 (line in Coconut source)
+__all__ = [  #312 (line in Coconut source)
+    "TypeRep",  #313 (line in Coconut source)
+    "TyCon",  #314 (line in Coconut source)
+    "typeOf",  #315 (line in Coconut source)
+    "typeRep",  #316 (line in Coconut source)
+    "cast",  #317 (line in Coconut source)
+    "eqT",  #318 (line in Coconut source)
+    "Refl",  #319 (line in Coconut source)
+    "typeRepTyCon",  #320 (line in Coconut source)
+    "typeRepArgs",  #321 (line in Coconut source)
+    "splitTyConApp",  #322 (line in Coconut source)
+    "funResultTy",  #323 (line in Coconut source)
+    "showsTypeRep",  #324 (line in Coconut source)
+    "tyConName",  #325 (line in Coconut source)
+    "tyConModule",  #326 (line in Coconut source)
+    "HRefl",  #327 (line in Coconut source)
+    "eqTypeRep",  #328 (line in Coconut source)
+    "heqT",  #329 (line in Coconut source)
+    "gcast",  #330 (line in Coconut source)
+    "mkFunTy",  #331 (line in Coconut source)
+    "tyConPackage",  #332 (line in Coconut source)
+    "rnfTypeRep"]  #333 (line in Coconut source)

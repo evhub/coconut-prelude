@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf9205991
+# __coconut_hash__ = 0xf8bd3693
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_time.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -164,7 +164,8 @@ def _check_calendar(d: datetime.date) -> None:  #67 (line in Coconut source)
     assert toWeekDate(day) == tuple(d.isocalendar()) and fromWeekDate(*d.isocalendar()) == day  #72 (line in Coconut source)
     assert sundayStartWeek(day) == (int(d.strftime("%U")), int(d.strftime("%w")))  #73 (line in Coconut source)
     assert mondayStartWeek(day) == (int(d.strftime("%W")), d.isoweekday())  #74 (line in Coconut source)
-    assert formatTime(defaultTimeLocale, "%a %A %b %B %d %e %j %m %u %U %V %w %W %y %Y %G %D %F", day) == d.strftime("%a %A %b %B %d %e %j %m %u %U %V %w %W %y %Y %G %D %F")  #75 (line in Coconut source)
+    assert formatTime(defaultTimeLocale, "%a %A %b %B %d %e %j %m %u %U %V %w %W %y %Y %G %D %F", day) == d.strftime(  #75 (line in Coconut source)
+        "%a %A %b %B %d %e %j %m %u %U %V %w %W %y %Y %G %D %F")  #76 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_calendar)  #67 (line in Coconut source)
@@ -173,7 +174,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_calendar)  #67 (line in 
 def test_calendar_matches_python() -> None:  #80 (line in Coconut source)
     rng = random.Random(0)  #81 (line in Coconut source)
 # from 1000 (strftime doesn't zero-pad earlier years, but %Y does)
-    ((consume)((map)(_check_calendar, (datetime.date.fromordinal(rng.randint(364878, 3652059)) for _ in range(500)))))  #83 (line in Coconut source)
+    ((  #83 (line in Coconut source)
+        consume)(  #86 (line in Coconut source)
+        (map)(_check_calendar,  #85 (line in Coconut source)
+        (datetime.date.fromordinal(rng.randint(364878, 3652059)) for _ in range(500)))))  #84 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_calendar_matches_python)  #80 (line in Coconut source)
@@ -189,7 +193,8 @@ def test_calendar_arithmetic() -> None:  #90 (line in Coconut source)
     assert show(addGregorianYearsClip(1, fromGregorian(2024, 2, 29))) == "2025-02-28"  #97 (line in Coconut source)
     assert diffDays(addDays(100, jan31), jan31) == 100  #98 (line in Coconut source)
     assert gregorianMonthLength(1900, 2) == 28 and isLeapYear(2000) and not isLeapYear(1900)  #99 (line in Coconut source)
-    assert [show(d) for d in enumFromTo(fromGregorian(2024, 2, 28), fromGregorian(2024, 3, 1))] == ["2024-02-28", "2024-02-29", "2024-03-01"]  #100 (line in Coconut source)
+    assert [show(d) for d in enumFromTo(fromGregorian(2024, 2, 28), fromGregorian(2024, 3, 1))] == [  #100 (line in Coconut source)
+        "2024-02-28", "2024-02-29", "2024-03-01"]  #101 (line in Coconut source)
     assert fromGregorian(2024, 1, 1) < fromGregorian(2024, 1, 2)  #103 (line in Coconut source)
 
 
@@ -217,7 +222,8 @@ def test_clock() -> None:  #113 (line in Coconut source)
     assert float(secondsToNominalDiffTime(Fraction(3, 2))) == 1.5 and abs(-secondsToDiffTime(2)) == 2  #121 (line in Coconut source)
     assert show(UTCTime(fromGregorian(2016, 12, 31), secondsToDiffTime(86400))) == "2016-12-31 23:59:60 UTC"  #122 (line in Coconut source)
     assert utcTimeToPOSIXSeconds(UTCTime(fromGregorian(2000, 1, 1), secondsToDiffTime(0))) == 946684800  #123 (line in Coconut source)
-    assert posixSecondsToUTCTime(secondsToNominalDiffTime(0)) == UTCTime(fromGregorian(1970, 1, 1), secondsToDiffTime(0))  #124 (line in Coconut source)
+    assert posixSecondsToUTCTime(secondsToNominalDiffTime(0)) == UTCTime(  #124 (line in Coconut source)
+        fromGregorian(1970, 1, 1), secondsToDiffTime(0))  #125 (line in Coconut source)
     now = unIO(getCurrentTime)  #127 (line in Coconut source)
     assert abs(float(utcTimeToPOSIXSeconds(now)) - float(unIO(getPOSIXTime))) < 5  #128 (line in Coconut source)
     assert (isinstance)(unIO(getPOSIXTime), NominalDiffTime)  #129 (line in Coconut source)
@@ -246,7 +252,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_local_time)  #132 (line in
 def test_format() -> None:  #146 (line in Coconut source)
     t = _t()  #147 (line in Coconut source)
     fmt = "%A, %B %-d %Y at %H:%M:%S%Q %p %Z %z | %c | %T %R %r | %^a %#B %_m %10Y %s %%"  #148 (line in Coconut source)
-    assert formatTime(defaultTimeLocale, fmt, t) == ("Friday, January 5 2024 at 13:04:05.25 PM UTC +0000 | Fri Jan  5 13:04:05 UTC 2024 | 13:04:05 13:04 01:04:05 PM" + " | FRI january  1 0000002024 1704459845 %")  #149 (line in Coconut source)
+    assert formatTime(defaultTimeLocale, fmt, t) == (  #149 (line in Coconut source)
+        "Friday, January 5 2024 at 13:04:05.25 PM UTC +0000 | Fri Jan  5 13:04:05 UTC 2024 | 13:04:05 13:04 01:04:05 PM"  #150 (line in Coconut source)
+        + " | FRI january  1 0000002024 1704459845 %")  #151 (line in Coconut source)
     zt = utcToZonedTime(hoursToTimeZone(-5), t)  #153 (line in Coconut source)
     assert formatTime(defaultTimeLocale, "%H:%M %Ez", zt) == "08:04 -05:00"  #154 (line in Coconut source)
     assert iso8601Show(t) == "2024-01-05T13:04:05.25Z"  #155 (line in Coconut source)
@@ -263,8 +271,11 @@ def test_parse() -> None:  #160 (line in Coconut source)
     assert ((asTypeOf)(parseTimeM(Day, True, L, "%Y-%m-%d", "2024-02-30"), nothing)) == nothing  #163 (line in Coconut source)
     assert ((asTypeOf)(parseTimeM(Day, False, L, "%Y-%m-%d", " 2024-01-05"), nothing)) == nothing  #164 (line in Coconut source)
     assert parseTimeOrError(UTCTime, True, L, "%Y-%m-%dT%H:%M:%S%Q%z", "2024-01-05T08:04:05.25-0500") == _t()  #165 (line in Coconut source)
-    assert (show(parseTimeOrError(ZonedTime, True, L, "%a %b %e %H:%M:%S %Z %Y", "Fri Jan  5 13:04:05 EST 2024")) == "2024-01-05 13:04:05 EST")  #166 (line in Coconut source)
-    assert (show(parseTimeOrError(LocalTime, True, L, "%d/%m/%Y %I:%M %p", "05/01/2024 01:04 pm")) == "2024-01-05 13:04:00")  #170 (line in Coconut source)
+    assert (  #166 (line in Coconut source)
+        show(parseTimeOrError(ZonedTime, True, L, "%a %b %e %H:%M:%S %Z %Y", "Fri Jan  5 13:04:05 EST 2024"))  #167 (line in Coconut source)
+        == "2024-01-05 13:04:05 EST")  #168 (line in Coconut source)
+    assert (  #170 (line in Coconut source)
+        show(parseTimeOrError(LocalTime, True, L, "%d/%m/%Y %I:%M %p", "05/01/2024 01:04 pm")) == "2024-01-05 13:04:00")  #171 (line in Coconut source)
     assert show(parseTimeOrError(TimeOfDay, True, L, "%T", "23:59:60")) == "23:59:60"  #173 (line in Coconut source)
     assert show(parseTimeOrError(UTCTime, True, L, "%s", "1704459845")) == "2024-01-05 13:04:05 UTC"  #174 (line in Coconut source)
     assert show(parseTimeOrError(Day, True, L, "%G-W%V-%u", "2024-W01-5")) == "2024-01-05"  #175 (line in Coconut source)

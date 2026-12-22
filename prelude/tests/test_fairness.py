@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x86f4f103
+# __coconut_hash__ = 0xda7ea519
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_fairness.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -193,7 +193,11 @@ def test_mvar_readers() -> None:  #68 (line in Coconut source)
     mvar = unIO(newEmptyMVar)  #70 (line in Coconut source)
     results = unIO(newEmptyMVar)  #71 (line in Coconut source)
     report = lambda name, action: (bind)(action, (lambda x: putMVar(results, (name, x))))  #72 (line in Coconut source)
-    threads = _in_order([report("take", takeMVar(mvar)), report("read", readMVar(mvar)), report("read", readMVar(mvar)), readMVar(mvar)])  #73 (line in Coconut source)
+    threads = _in_order([  #73 (line in Coconut source)
+            report("take", takeMVar(mvar)),  #75 (line in Coconut source)
+            report("read", readMVar(mvar)),  #76 (line in Coconut source)
+            report("read", readMVar(mvar)),  #77 (line in Coconut source)
+            readMVar(mvar)])  #78 (line in Coconut source)
     unIO(killThread(threads[3]))  #81 (line in Coconut source)
     assert unIO(tryPutMVar(mvar, 1))  #82 (line in Coconut source)
     assert sorted((unIO(takeMVar(results)) for _ in range(3))) == [("read", 1), ("read", 1), ("take", 1)]  #83 (line in Coconut source)
@@ -220,7 +224,9 @@ def test_map_concurrently() -> None:  #94 (line in Coconut source)
     meet = lambda _: (seqM)(atomically(modifyTVar(arrived, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), atomically((bind)(readTVar(arrived), (lambda k: check(k == n)))))  #98 (line in Coconut source)
     unIO(mapConcurrently_(meet, range(n)))  #99 (line in Coconut source)
     assert unIO(mapConcurrently(lambda x: IO(lambda: x * 2), {"a": 1, "b": 2})) == {"a": 2, "b": 4}  #100 (line in Coconut source)
-    assert (unIO(mapConcurrently(lambda x: IO(lambda: x * 2), Just(3))) == Just(6) and unIO(mapConcurrently(IO.__pure__, [])) == [])  #101 (line in Coconut source)
+    assert (  #101 (line in Coconut source)
+        unIO(mapConcurrently(lambda x: IO(lambda: x * 2), Just(3))) == Just(6)  #102 (line in Coconut source)
+        and unIO(mapConcurrently(IO.__pure__, [])) == [])  #103 (line in Coconut source)
 # if one raises, the rest are cancelled before the exception goes on
     cancelled = unIO(newTVarIO(0))  #106 (line in Coconut source)
     sleep = (onException)(threadDelay(10**7), atomically(modifyTVar(cancelled, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))))  #107 (line in Coconut source)
@@ -234,7 +240,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_map_concurrently)  #94 (li
 def test_kill_comes_first() -> None:  #112 (line in Coconut source)
 # a thread that's killed while it waits doesn't take what comes later
     mvar = unIO(newEmptyMVar)  #114 (line in Coconut source)
-    for_each = lambda _: ((bind)(forkIO(takeMVar(mvar)), (lambda tid: (seqM)((seqM)((seqM)(threadDelay(2000), killThread(tid)), putMVar(mvar, 1)), takeMVar(mvar)))))  #115 (line in Coconut source)
+    for_each = lambda _: (  #115 (line in Coconut source)
+        (bind)(  #117 (line in Coconut source)
+        forkIO(takeMVar(mvar)),  #116 (line in Coconut source)
+        (lambda tid: (seqM)((seqM)((seqM)(threadDelay(2000), killThread(tid)), putMVar(mvar, 1)), takeMVar(mvar)))))  #117 (line in Coconut source)
     assert [unIO(for_each(n)) for n in range(30)] == [1,] * 30  #119 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_kill_comes_first)  #112 (line in Coconut source)

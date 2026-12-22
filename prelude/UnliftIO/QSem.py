@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7f8f2501
+# __coconut_hash__ = 0xb96ce064
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/UnliftIO/QSem.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ MonadUnliftIO.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -113,4 +113,9 @@ def withQSem(sem: QSem, action: T.Any) -> T.Any:  #24 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withQSem)  #24 (line in Coconut source)
 
 
-__all__ = ["QSem", "newQSem", "waitQSem", "signalQSem", "withQSem"]  #32 (line in Coconut source)
+__all__ = [  #32 (line in Coconut source)
+    "QSem",  #33 (line in Coconut source)
+    "newQSem",  #34 (line in Coconut source)
+    "waitQSem",  #35 (line in Coconut source)
+    "signalQSem",  #36 (line in Coconut source)
+    "withQSem"]  #37 (line in Coconut source)

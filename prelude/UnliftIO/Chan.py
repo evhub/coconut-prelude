@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe55bc33a
+# __coconut_hash__ = 0xf5f6be37
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/UnliftIO/Chan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ MonadIO.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -108,4 +108,11 @@ getChanContents = lifted(_getChanContents)  #26 (line in Coconut source)
 writeList2Chan = lifted(_writeList2Chan)  #27 (line in Coconut source)
 
 
-__all__ = ["Chan", "newChan", "writeChan", "readChan", "dupChan", "getChanContents", "writeList2Chan"]  #30 (line in Coconut source)
+__all__ = [  #30 (line in Coconut source)
+    "Chan",  #31 (line in Coconut source)
+    "newChan",  #32 (line in Coconut source)
+    "writeChan",  #33 (line in Coconut source)
+    "readChan",  #34 (line in Coconut source)
+    "dupChan",  #35 (line in Coconut source)
+    "getChanContents",  #36 (line in Coconut source)
+    "writeList2Chan"]  #37 (line in Coconut source)

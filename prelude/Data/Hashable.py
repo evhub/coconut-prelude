@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xee2ae02c
+# __coconut_hash__ = 0x8e1d30a2
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Hashable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ Python's hash.)
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -506,4 +506,13 @@ def traverseHashed(func: _coconut.typing.Callable[[T.Any], T.Any], h: Hashed[T.A
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseHashed)  #125 (line in Coconut source)
 
 
-__all__ = ["hash", "hashWithSalt", "hashUsing", "Hashed", "hashed", "unhashed", "hashedHash", "mapHashed", "traverseHashed"]  #132 (line in Coconut source)
+__all__ = [  #132 (line in Coconut source)
+    "hash",  #133 (line in Coconut source)
+    "hashWithSalt",  #134 (line in Coconut source)
+    "hashUsing",  #135 (line in Coconut source)
+    "Hashed",  #136 (line in Coconut source)
+    "hashed",  #137 (line in Coconut source)
+    "unhashed",  #138 (line in Coconut source)
+    "hashedHash",  #139 (line in Coconut source)
+    "mapHashed",  #140 (line in Coconut source)
+    "traverseHashed"]  #141 (line in Coconut source)

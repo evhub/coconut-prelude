@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xebfe761f
+# __coconut_hash__ = 0x77ea3930
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/UnliftIO/Directory.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ MonadUnliftIO.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -169,4 +169,71 @@ findFileWith = unlifted(_Directory.findFileWith, 0)  #81 (line in Coconut source
 findFilesWith = unlifted(_Directory.findFilesWith, 0)  #82 (line in Coconut source)
 
 
-__all__ = ["XdgData", "XdgConfig", "XdgCache", "XdgState", "XdgDataDirs", "XdgConfigDirs", "createDirectory", "createDirectoryIfMissing", "createFileLink", "createDirectoryLink", "removeDirectoryLink", "getSymbolicLinkTarget", "removeDirectory", "removeDirectoryRecursive", "removePathForcibly", "renameDirectory", "listDirectory", "getDirectoryContents", "getCurrentDirectory", "setCurrentDirectory", "withCurrentDirectory", "getHomeDirectory", "XdgDirectory", "getXdgDirectory", "XdgDirectoryList", "getXdgDirectoryList", "getAppUserDataDirectory", "getUserDocumentsDirectory", "getTemporaryDirectory", "removeFile", "renameFile", "renamePath", "copyFile", "copyFileWithMetadata", "canonicalizePath", "makeAbsolute", "makeRelativeToCurrentDirectory", "findExecutable", "findExecutables", "findExecutablesInDirectories", "findFile", "findFiles", "findFileWith", "findFilesWith", "exeExtension", "getFileSize", "doesPathExist", "doesFileExist", "doesDirectoryExist", "pathIsSymbolicLink", "Permissions", "emptyPermissions", "readable", "writable", "executable", "searchable", "setOwnerReadable", "setOwnerWritable", "setOwnerExecutable", "setOwnerSearchable", "getPermissions", "setPermissions", "copyPermissions", "getAccessTime", "getModificationTime", "setAccessTime", "setModificationTime"]  #85 (line in Coconut source)
+__all__ = [  #85 (line in Coconut source)
+    "XdgData",  #86 (line in Coconut source)
+    "XdgConfig",  #87 (line in Coconut source)
+    "XdgCache",  #88 (line in Coconut source)
+    "XdgState",  #89 (line in Coconut source)
+    "XdgDataDirs",  #90 (line in Coconut source)
+    "XdgConfigDirs",  #91 (line in Coconut source)
+    "createDirectory",  #92 (line in Coconut source)
+    "createDirectoryIfMissing",  #93 (line in Coconut source)
+    "createFileLink",  #94 (line in Coconut source)
+    "createDirectoryLink",  #95 (line in Coconut source)
+    "removeDirectoryLink",  #96 (line in Coconut source)
+    "getSymbolicLinkTarget",  #97 (line in Coconut source)
+    "removeDirectory",  #98 (line in Coconut source)
+    "removeDirectoryRecursive",  #99 (line in Coconut source)
+    "removePathForcibly",  #100 (line in Coconut source)
+    "renameDirectory",  #101 (line in Coconut source)
+    "listDirectory",  #102 (line in Coconut source)
+    "getDirectoryContents",  #103 (line in Coconut source)
+    "getCurrentDirectory",  #104 (line in Coconut source)
+    "setCurrentDirectory",  #105 (line in Coconut source)
+    "withCurrentDirectory",  #106 (line in Coconut source)
+    "getHomeDirectory",  #107 (line in Coconut source)
+    "XdgDirectory",  #108 (line in Coconut source)
+    "getXdgDirectory",  #109 (line in Coconut source)
+    "XdgDirectoryList",  #110 (line in Coconut source)
+    "getXdgDirectoryList",  #111 (line in Coconut source)
+    "getAppUserDataDirectory",  #112 (line in Coconut source)
+    "getUserDocumentsDirectory",  #113 (line in Coconut source)
+    "getTemporaryDirectory",  #114 (line in Coconut source)
+    "removeFile",  #115 (line in Coconut source)
+    "renameFile",  #116 (line in Coconut source)
+    "renamePath",  #117 (line in Coconut source)
+    "copyFile",  #118 (line in Coconut source)
+    "copyFileWithMetadata",  #119 (line in Coconut source)
+    "canonicalizePath",  #120 (line in Coconut source)
+    "makeAbsolute",  #121 (line in Coconut source)
+    "makeRelativeToCurrentDirectory",  #122 (line in Coconut source)
+    "findExecutable",  #123 (line in Coconut source)
+    "findExecutables",  #124 (line in Coconut source)
+    "findExecutablesInDirectories",  #125 (line in Coconut source)
+    "findFile",  #126 (line in Coconut source)
+    "findFiles",  #127 (line in Coconut source)
+    "findFileWith",  #128 (line in Coconut source)
+    "findFilesWith",  #129 (line in Coconut source)
+    "exeExtension",  #130 (line in Coconut source)
+    "getFileSize",  #131 (line in Coconut source)
+    "doesPathExist",  #132 (line in Coconut source)
+    "doesFileExist",  #133 (line in Coconut source)
+    "doesDirectoryExist",  #134 (line in Coconut source)
+    "pathIsSymbolicLink",  #135 (line in Coconut source)
+    "Permissions",  #136 (line in Coconut source)
+    "emptyPermissions",  #137 (line in Coconut source)
+    "readable",  #138 (line in Coconut source)
+    "writable",  #139 (line in Coconut source)
+    "executable",  #140 (line in Coconut source)
+    "searchable",  #141 (line in Coconut source)
+    "setOwnerReadable",  #142 (line in Coconut source)
+    "setOwnerWritable",  #143 (line in Coconut source)
+    "setOwnerExecutable",  #144 (line in Coconut source)
+    "setOwnerSearchable",  #145 (line in Coconut source)
+    "getPermissions",  #146 (line in Coconut source)
+    "setPermissions",  #147 (line in Coconut source)
+    "copyPermissions",  #148 (line in Coconut source)
+    "getAccessTime",  #149 (line in Coconut source)
+    "getModificationTime",  #150 (line in Coconut source)
+    "setAccessTime",  #151 (line in Coconut source)
+    "setModificationTime"]  #152 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9dc4cf57
+# __coconut_hash__ = 0x8de061d1
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/RWS/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ ReaderT, WriterT, and StateT over an inner monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -1005,4 +1005,37 @@ liftCallCC_ = _coconut_partial(_lift_callCC, RWST)  #285 (line in Coconut source
 liftCatch = _coconut_partial(_lift_catch, RWST)  #288 (line in Coconut source)
 
 
-__all__ = ["RWST", "asRWST", "runRWST", "evalRWST", "execRWST", "rws", "ask", "asks", "local", "tell", "listen", "censor", "get", "put", "modify", "gets", "state", "reader", "writer", "listens", "pass_", "mapRWST", "withRWST", "rwsT", "RWS", "runRWS", "evalRWS", "execRWS", "mapRWS", "withRWS", "liftCallCC", "liftCallCC_", "liftCatch"]  #291 (line in Coconut source)
+__all__ = [  #291 (line in Coconut source)
+    "RWST",  #292 (line in Coconut source)
+    "asRWST",  #293 (line in Coconut source)
+    "runRWST",  #294 (line in Coconut source)
+    "evalRWST",  #295 (line in Coconut source)
+    "execRWST",  #296 (line in Coconut source)
+    "rws",  #297 (line in Coconut source)
+    "ask",  #298 (line in Coconut source)
+    "asks",  #299 (line in Coconut source)
+    "local",  #300 (line in Coconut source)
+    "tell",  #301 (line in Coconut source)
+    "listen",  #302 (line in Coconut source)
+    "censor",  #303 (line in Coconut source)
+    "get",  #304 (line in Coconut source)
+    "put",  #305 (line in Coconut source)
+    "modify",  #306 (line in Coconut source)
+    "gets",  #307 (line in Coconut source)
+    "state",  #308 (line in Coconut source)
+    "reader",  #309 (line in Coconut source)
+    "writer",  #310 (line in Coconut source)
+    "listens",  #311 (line in Coconut source)
+    "pass_",  #312 (line in Coconut source)
+    "mapRWST",  #313 (line in Coconut source)
+    "withRWST",  #314 (line in Coconut source)
+    "rwsT",  #315 (line in Coconut source)
+    "RWS",  #316 (line in Coconut source)
+    "runRWS",  #317 (line in Coconut source)
+    "evalRWS",  #318 (line in Coconut source)
+    "execRWS",  #319 (line in Coconut source)
+    "mapRWS",  #320 (line in Coconut source)
+    "withRWS",  #321 (line in Coconut source)
+    "liftCallCC",  #322 (line in Coconut source)
+    "liftCallCC_",  #323 (line in Coconut source)
+    "liftCatch"]  #324 (line in Coconut source)

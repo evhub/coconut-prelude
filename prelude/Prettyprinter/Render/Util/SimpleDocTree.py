@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaf9419f5
+# __coconut_hash__ = 0x5975b1d7
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Prettyprinter/Render/Util/SimpleDocTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ inside of something, like HTML.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -834,4 +834,16 @@ else:  #93 (line in Coconut source)
 
 
 
-__all__ = ["SimpleDocTree", "STEmpty", "STText", "STLine", "STAnn", "STConcat", "treeForm", "alterAnnotationsST", "reAnnotateST", "unAnnotateST", "renderSimplyDecorated", "renderSimplyDecoratedA"]  #105 (line in Coconut source)
+__all__ = [  #105 (line in Coconut source)
+    "SimpleDocTree",  #106 (line in Coconut source)
+    "STEmpty",  #107 (line in Coconut source)
+    "STText",  #108 (line in Coconut source)
+    "STLine",  #109 (line in Coconut source)
+    "STAnn",  #110 (line in Coconut source)
+    "STConcat",  #111 (line in Coconut source)
+    "treeForm",  #112 (line in Coconut source)
+    "alterAnnotationsST",  #113 (line in Coconut source)
+    "reAnnotateST",  #114 (line in Coconut source)
+    "unAnnotateST",  #115 (line in Coconut source)
+    "renderSimplyDecorated",  #116 (line in Coconut source)
+    "renderSimplyDecoratedA"]  #117 (line in Coconut source)

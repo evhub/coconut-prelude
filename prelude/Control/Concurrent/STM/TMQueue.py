@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7691614b
+# __coconut_hash__ = 0x4d103e9c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TMQueue.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ Just(Nothing()) if it's only empty for now.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -172,7 +172,8 @@ _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_var
 @_coconut_tco  #38 (line in Coconut source)
 def _retry_unless_closed(closed: TVar, attempt: STM[Maybe[_coconut_typevar_A_1]]) -> STM[Maybe[_coconut_typevar_A_1]]:  #38 (line in Coconut source)
     """The item that attempt gets if there is one, or Nothing if it's closed, and otherwise waits."""  #39 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(attempt, (lambda x: STM.__pure__(x) if (isinstance)(x, Just) else (bind)(readTVar(closed), (lambda is_closed: STM.__pure__(nothing) if is_closed else retry))))  #40 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(attempt, (lambda x: STM.__pure__(x) if (isinstance)(x, Just) else (bind)(readTVar(closed),  #40 (line in Coconut source)
+        (lambda is_closed: STM.__pure__(nothing) if is_closed else retry))))  #41 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_retry_unless_closed)  #38 (line in Coconut source)
@@ -183,7 +184,9 @@ _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_var
 @_coconut_tco  #45 (line in Coconut source)
 def _nothing_if_closed(closed: TVar, attempt: STM[Maybe[_coconut_typevar_A_2]]) -> STM[Maybe[Maybe[_coconut_typevar_A_2]]]:  #45 (line in Coconut source)
     """What attempt gets, unless there's nothing there and it's closed."""  #46 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(attempt, (lambda x: STM.__pure__(Just(x)) if (isinstance)(x, Just) else (fmap)(lambda is_closed: nothing if is_closed else Just(nothing), readTVar(closed))))  #47 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(attempt, (lambda x: STM.__pure__(Just(x)) if (isinstance)(x, Just) else (fmap)(  #47 (line in Coconut source)
+        lambda is_closed: nothing if is_closed else Just(nothing),  #48 (line in Coconut source)
+        readTVar(closed))))  #47 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nothing_if_closed)  #45 (line in Coconut source)
@@ -332,4 +335,17 @@ def isEmptyTMQueue(queue: TMQueue[T.Any]) -> STM[bool]:  #130 (line in Coconut s
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTMQueue)  #130 (line in Coconut source)
 
 
-__all__ = ["TMQueue", "newTMQueue", "newTMQueueIO", "readTMQueue", "peekTMQueue", "tryReadTMQueue", "tryPeekTMQueue", "writeTMQueue", "unGetTMQueue", "closeTMQueue", "isClosedTMQueue", "isClosedTMQueueIO", "isEmptyTMQueue"]  #137 (line in Coconut source)
+__all__ = [  #137 (line in Coconut source)
+    "TMQueue",  #138 (line in Coconut source)
+    "newTMQueue",  #139 (line in Coconut source)
+    "newTMQueueIO",  #140 (line in Coconut source)
+    "readTMQueue",  #141 (line in Coconut source)
+    "peekTMQueue",  #142 (line in Coconut source)
+    "tryReadTMQueue",  #143 (line in Coconut source)
+    "tryPeekTMQueue",  #144 (line in Coconut source)
+    "writeTMQueue",  #145 (line in Coconut source)
+    "unGetTMQueue",  #146 (line in Coconut source)
+    "closeTMQueue",  #147 (line in Coconut source)
+    "isClosedTMQueue",  #148 (line in Coconut source)
+    "isClosedTMQueueIO",  #149 (line in Coconut source)
+    "isEmptyTMQueue"]  #150 (line in Coconut source)

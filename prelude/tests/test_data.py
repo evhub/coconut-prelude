@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xead67974
+# __coconut_hash__ = 0xf3808d54
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_data.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -302,7 +302,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Bool)  #140 (line in Cocon
 
 def test_Char() -> None:  #144 (line in Coconut source)
     assert generalCategory("a") == LowercaseLetter()  #145 (line in Coconut source)
-    assert (show(list(map(generalCategory, "aA1 ,+"))) == "[LowercaseLetter,UppercaseLetter,DecimalNumber,Space,OtherPunctuation,MathSymbol]")  #146 (line in Coconut source)
+    assert (  #146 (line in Coconut source)
+        show(list(map(generalCategory, "aA1 ,+")))  #147 (line in Coconut source)
+        == "[LowercaseLetter,UppercaseLetter,DecimalNumber,Space,OtherPunctuation,MathSymbol]")  #148 (line in Coconut source)
     assert minBound(GeneralCategory) == UppercaseLetter()  #150 (line in Coconut source)
     assert maxBound(GeneralCategory) == NotAssigned()  #151 (line in Coconut source)
     assert fromEnum(Space()) == 22  #152 (line in Coconut source)
@@ -358,7 +360,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Complex)  #183 (line in Co
 
 
 def test_IORef() -> None:  #192 (line in Coconut source)
-    prog = (_coconut_op_U3e_U3e_U3e_U3d)(newIORef(0), (lambda ref: (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(mapM_(lambda i: modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: i}, 2, ()))), range(10)), atomicModifyIORef(ref, lambda x: (x * 2, x))), (lambda old: (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(writeIORef(ref, 1000), readIORef(ref)), (lambda new: pure((old, new))))))))  #193 (line in Coconut source)
+    prog = (_coconut_op_U3e_U3e_U3e_U3d)(newIORef(0), (lambda ref: (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(  #193 (line in Coconut source)
+        mapM_(lambda i: modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: i}, 2, ()))), range(10)),  #194 (line in Coconut source)
+        atomicModifyIORef(ref, lambda x: (x * 2, x))),  #195 (line in Coconut source)
+        (lambda old: (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(writeIORef(ref, 1000), readIORef(ref)), (lambda new: pure((old, new))))))))  #196 (line in Coconut source)
     assert unIO(prog) == (45, 1000)  #197 (line in Coconut source)
 
 
@@ -381,8 +386,10 @@ def test_Traversable() -> None:  #209 (line in Coconut source)
     assert forA([1, 2], lambda x: Just(x)) == Just([1, 2])  #210 (line in Coconut source)
     assert mapAccumL(lambda acc, x: (acc + x, acc * x), 0, [1, 2, 3]) == (6, [0, 2, 9])  #211 (line in Coconut source)
     count_up = lambda i, x: (i + 1, (i, x))  #212 (line in Coconut source)
-    assert mapAccumL(count_up, 0, Node("a", [Node("b"), Node("c")])) == (3, T.cast(T.Any, Node)((0, "a"), [Node((1, "b")), Node((2, "c"))]))  #213 (line in Coconut source)
+    assert mapAccumL(count_up, 0, Node("a", [Node("b"), Node("c")])) == (  #213 (line in Coconut source)
+        3, T.cast(T.Any, Node)((0, "a"), [Node((1, "b")), Node((2, "c"))]))  #214 (line in Coconut source)
     assert mapAccumR(count_up, 0, {"a": 1, "b": 2}) == (2, {"a": (1, 1), "b": (0, 2)})  #216 (line in Coconut source)
-    assert (mapAccumL(count_up, 0, Just("x")), mapAccumR(count_up, 0, (5, 6))) == ((1, Just((0, "x"))), (2, ((1, 5), (0, 6))))  #217 (line in Coconut source)
+    assert (mapAccumL(count_up, 0, Just("x")), mapAccumR(count_up, 0, (5, 6))) == (  #217 (line in Coconut source)
+        (1, Just((0, "x"))), (2, ((1, 5), (0, 6))))  #218 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_Traversable)  #209 (line in Coconut source)

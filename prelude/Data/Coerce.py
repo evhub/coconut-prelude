@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x19f7379e
+# __coconut_hash__ = 0x23e5066d
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Coerce.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ coerce(T.List[Sum[int]], [1, 2]) == [Sum(1), Sum(2)].
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -162,7 +162,9 @@ def _substitute(hint: T.Any, subst: T.Dict[T.Any, T.Any]) -> T.Any:  #47 (line i
     params = getattr(hint, "__parameters__", ())  #49 (line in Coconut source)
     if (isinstance)(hint, T.TypeVar):  #50 (line in Coconut source)
         return _coconut_tail_call_of(subst.get)(hint, hint)  #50 (line in Coconut source)
-    return hint[(tuple)((map)(lambda p: subst.get(p, p), params))] if params else hint  #50 (line in Coconut source)
+    return hint[  #50 (line in Coconut source)
+        (tuple)((map)(lambda p: subst.get(p, p), params))  #51 (line in Coconut source)
+        ] if params else hint  #52 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_substitute)  #47 (line in Coconut source)
@@ -173,10 +175,13 @@ def _field_type(tp: T.Any) -> T.Any:  #55 (line in Coconut source)
     """The type of the field of the newtype tp (with tp's type arguments filled in)."""  #56 (line in Coconut source)
     cls = _origin(tp)  #57 (line in Coconut source)
     params = getattr(cls, "__parameters__", ())  #58 (line in Coconut source)
-    hint = ((_coconut_complex_partial(next, {1: T.Any}, 2, ()))((iter)(safe_call(T.get_type_hints, cls).result_or({}).values())))  #59 (line in Coconut source)
-    if params:  #64 (line in Coconut source)
-        return _coconut_tail_call_of(_substitute)(hint, (dict)(zip(params, T.get_args(tp))))  #64 (line in Coconut source)
-    return T.get_args(tp)[0] if len(T.get_args(tp)) == 1 and _unknown(hint) else hint  #64 (line in Coconut source)
+    hint = (  #59 (line in Coconut source)
+        (_coconut_complex_partial(next, {1: T.Any}, 2, ()))(  #62 (line in Coconut source)
+        (iter)(  #61 (line in Coconut source)
+        safe_call(T.get_type_hints, cls).result_or({}).values())))  #60 (line in Coconut source)
+    if params:  #65 (line in Coconut source)
+        return _coconut_tail_call_of(_substitute)(hint, (dict)(zip(params, T.get_args(tp))))  #65 (line in Coconut source)
+    return T.get_args(tp)[0] if len(T.get_args(tp)) == 1 and _unknown(hint) else hint  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_field_type)  #55 (line in Coconut source)
@@ -187,7 +192,9 @@ def _coerced_function(tp: T.Any, func: _coconut.typing.Callable[..., T.Any]) -> 
     *_, result = T.get_args(tp) or (T.Any,)  #74 (line in Coconut source)
     hints = safe_call(T.get_type_hints, func).result_or({})  #75 (line in Coconut source)
     params = (lambda c: c.co_varnames[:c.co_argcount] if c is not None else ())(getattr(func, "__code__", None))  #76 (line in Coconut source)
-    arg_types = ((tuple)((map)(_coconut_complex_partial(hints.get, {1: T.Any}, 2, ()), params)))  #77 (line in Coconut source)
+    arg_types = (  #77 (line in Coconut source)
+        (tuple)(  #80 (line in Coconut source)
+        (map)(_coconut_complex_partial(hints.get, {1: T.Any}, 2, ()), params)))  #79 (line in Coconut source)
     return lambda *args: coerce(result, func(*(coerce(t, a) for t, a in zip(arg_types, args)), *args[len(arg_types):]))  #82 (line in Coconut source)
 
 
@@ -387,7 +394,9 @@ else:  #85 (line in Coconut source)
                     tp = _coconut_match_set_name_tp  #101 (line in Coconut source)
                     xs = _coconut_match_set_name_xs  #101 (line in Coconut source)
 
-                    return ((tuple)((starmap)(coerce, zip(T.get_args(tp), xs))))  #101 (line in Coconut source)
+                    return ((tuple)(  #104 (line in Coconut source)
+                        (starmap)(coerce,  #103 (line in Coconut source)
+                        zip(T.get_args(tp), xs))))  #102 (line in Coconut source)
 
             if not _coconut_match_check_0:  #106 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #106 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x67ade1bf
+# __coconut_hash__ = 0x92e9bee1
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Foldable/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ everything in Data.Foldable.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -149,5 +149,17 @@ def compareLength(xs: T.Any, n: int) -> T.Any:  #41 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(compareLength)  #41 (line in Coconut source)
 
 
-__all__ = ["orM", "andM", "anyM", "allM", "findM", "firstJustM", "sum_", "product_", "notNull", "sumOn_", "productOn_", "compareLength"]  #48 (line in Coconut source)
+__all__ = [  #48 (line in Coconut source)
+    "orM",  #49 (line in Coconut source)
+    "andM",  #50 (line in Coconut source)
+    "anyM",  #51 (line in Coconut source)
+    "allM",  #52 (line in Coconut source)
+    "findM",  #53 (line in Coconut source)
+    "firstJustM",  #54 (line in Coconut source)
+    "sum_",  #55 (line in Coconut source)
+    "product_",  #56 (line in Coconut source)
+    "notNull",  #57 (line in Coconut source)
+    "sumOn_",  #58 (line in Coconut source)
+    "productOn_",  #59 (line in Coconut source)
+    "compareLength"]  #60 (line in Coconut source)
 __all__.extend(_Foldable.__all__)  # NOQA (re-exported; pyright reads this form)  #62 (line in Coconut source)

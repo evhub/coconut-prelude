@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3395bdb4
+# __coconut_hash__ = 0x9cb69129
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Test/Tasty/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Test.Tasty.Core: test trees, and the results of tests.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -430,7 +430,12 @@ class Result(_coconut.typing.NamedTuple("Result", [("resultOutcome", 'Outcome'),
         __replace__ = _coconut.data_copy_replace  #88 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (resultOutcome, resultDescription, resultShortDescription, resultTime, resultDetailsPrinter,) = _coconut.data_field_getters(5)  #88 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #88 (line in Coconut source)
-    def __new__(cls, resultOutcome: Outcome, resultDescription: str, resultShortDescription: str, resultTime: Time=0.0, resultDetailsPrinter: ResultDetailsPrinter=noResultDetails):  #88 (line in Coconut source)
+    def __new__(cls,  #88 (line in Coconut source)
+        resultOutcome: Outcome,  #89 (line in Coconut source)
+        resultDescription: str,  #90 (line in Coconut source)
+        resultShortDescription: str,  #91 (line in Coconut source)
+        resultTime: Time=0.0,  #92 (line in Coconut source)
+        resultDetailsPrinter: ResultDetailsPrinter=noResultDetails):  #93 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (resultOutcome, resultDescription, resultShortDescription, resultTime, resultDetailsPrinter))  #88 (line in Coconut source)
     if not TYPE_CHECKING:  #88 (line in Coconut source)
         _coconut_data_defaults = {3: __new__.__defaults__[0], 4: __new__.__defaults__[1]}  #88 (line in Coconut source)
@@ -577,7 +582,8 @@ class UnexpectedState(ResourceError):  #170 (line in Coconut source)
 
 class UseOutsideOfTest(ResourceError):  #175 (line in Coconut source)
     def __init__(self) -> None:  #176 (line in Coconut source)
-        super().__init__("It looks like you're attempting to use a resource outside of its test. Don't do that!")  #177 (line in Coconut source)
+        super().__init__(  #177 (line in Coconut source)
+            "It looks like you're attempting to use a resource outside of its test. Don't do that!")  #178 (line in Coconut source)
 
 
 
@@ -1124,7 +1130,11 @@ _not_running: IO[T.Any] = throwIO(NotRunningTests())  #324 (line in Coconut sour
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #324 (line in Coconut source)
 
 #: trivialFold :: Monoid b => TreeFold b
-trivialFold = TreeFold(lambda *_: mempty, lambda _options, _name, xs: mconcat(xs), lambda _options, _resource, func: func(_not_running), lambda _options, _dependency, _pattern, x: x)  #327 (line in Coconut source)
+trivialFold = TreeFold(  #327 (line in Coconut source)
+    lambda *_: mempty,  #328 (line in Coconut source)
+    lambda _options, _name, xs: mconcat(xs),  #329 (line in Coconut source)
+    lambda _options, _resource, func: func(_not_running),  #330 (line in Coconut source)
+    lambda _options, _dependency, _pattern, x: x)  #331 (line in Coconut source)
 
 
 @_coconut_tco  #335 (line in Coconut source)
@@ -1609,7 +1619,8 @@ else:  #376 (line in Coconut source)
                 tree = _coconut_match_set_name_tree  #388 (line in Coconut source)
 
                 selected, chosen = _select(forced, tree(_not_running))  #389 (line in Coconut source)
-                return (selected, (fmap)(const(_Resource(options, resource, lambda get: _just(_select(forced, tree(get))[1]))), chosen))  #390 (line in Coconut source)
+                return (selected, (fmap)(const(_Resource(  #390 (line in Coconut source)
+                    options, resource, lambda get: _just(_select(forced, tree(get))[1]))), chosen))  #391 (line in Coconut source)
 
         if not _coconut_match_check_1:  #393 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #393 (line in Coconut source)
@@ -1701,7 +1712,8 @@ else:  #401 (line in Coconut source)
                 forced = _coconut_match_set_name_forced  #404 (line in Coconut source)
                 trees = _coconut_match_set_name_trees  #404 (line in Coconut source)
 # (from the last to the first, since each depends on those before it)
-                results = list(scan(lambda acc, tree: _select(acc[0], tree), reversed(trees), (forced, T.cast(Maybe[_Located], nothing))))  #406 (line in Coconut source)
+                results = list(scan(  #406 (line in Coconut source)
+                    lambda acc, tree: _select(acc[0], tree), reversed(trees), (forced, T.cast(Maybe[_Located], nothing))))  #407 (line in Coconut source)
                 return (results[-1][0], _chosen(reversed(results)))  #409 (line in Coconut source)
 
         if not _coconut_match_check_2:  #410 (line in Coconut source)
@@ -1899,10 +1911,71 @@ def treeOptions(tree: TestTree) -> T.List[Option]:  #429 (line in Coconut source
     treeOptions :: TestTree -> [OptionDescription]
     -- the options that the kinds of tests in a tree use
     """  #433 (line in Coconut source)
-    return _coconut_tail_call_of(uniqueOptionDescriptions)([*foldTestTree0([], trivialFold._replace(foldSingle=lambda _options, _name, test: list(test.__testOptions__), foldGroup=lambda _options, _name, xs: list(flatten(xs))), OptionSet(), tree),])  #434 (line in Coconut source)
+    return _coconut_tail_call_of(uniqueOptionDescriptions)([*foldTestTree0([], trivialFold._replace(  #434 (line in Coconut source)
+        foldSingle=lambda _options, _name, test: list(test.__testOptions__),  #435 (line in Coconut source)
+        foldGroup=lambda _options, _name, xs: list(flatten(xs))),  #436 (line in Coconut source)
+        OptionSet(), tree),])  #437 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(treeOptions)  #429 (line in Coconut source)
 
 
-__all__ = ["ConsoleFormat", "ConsoleFormatPrinter", "ResultDetailsPrinter", "noResultDetails", "failFormat", "infoFailFormat", "okFormat", "infoOkFormat", "skippedFormat", "FailureReason", "TestThrewException", "TestFailed", "TestTimedOut", "TestDepFailed", "Outcome", "Success", "Failure", "Result", "resultSuccessful", "exceptionResult", "testFailed", "Progress", "emptyProgress", "IsTest", "ResourceSpec", "ResourceError", "NotRunningTests", "UnexpectedState", "UseOutsideOfTest", "DependencyType", "AllSucceed", "AllFinish", "Parallel", "InParallel", "NonParallel", "ExecutionMode", "Dependent", "Independent", "TestTree", "SingleTest", "TestGroup", "PlusTestOptions", "WithResource", "AskOptions", "After", "TestName", "Time", "testGroup", "dependentTestGroup", "sequentialTestGroup", "inOrderTestGroup", "after_", "after", "TreeFold", "trivialFold", "foldTestTree", "foldTestTree0", "treeOptions"]  #440 (line in Coconut source)
+__all__ = [  #440 (line in Coconut source)
+    "ConsoleFormat",  #441 (line in Coconut source)
+    "ConsoleFormatPrinter",  #442 (line in Coconut source)
+    "ResultDetailsPrinter",  #443 (line in Coconut source)
+    "noResultDetails",  #444 (line in Coconut source)
+    "failFormat",  #445 (line in Coconut source)
+    "infoFailFormat",  #446 (line in Coconut source)
+    "okFormat",  #447 (line in Coconut source)
+    "infoOkFormat",  #448 (line in Coconut source)
+    "skippedFormat",  #449 (line in Coconut source)
+    "FailureReason",  #450 (line in Coconut source)
+    "TestThrewException",  #451 (line in Coconut source)
+    "TestFailed",  #452 (line in Coconut source)
+    "TestTimedOut",  #453 (line in Coconut source)
+    "TestDepFailed",  #454 (line in Coconut source)
+    "Outcome",  #455 (line in Coconut source)
+    "Success",  #456 (line in Coconut source)
+    "Failure",  #457 (line in Coconut source)
+    "Result",  #458 (line in Coconut source)
+    "resultSuccessful",  #459 (line in Coconut source)
+    "exceptionResult",  #460 (line in Coconut source)
+    "testFailed",  #461 (line in Coconut source)
+    "Progress",  #462 (line in Coconut source)
+    "emptyProgress",  #463 (line in Coconut source)
+    "IsTest",  #464 (line in Coconut source)
+    "ResourceSpec",  #465 (line in Coconut source)
+    "ResourceError",  #466 (line in Coconut source)
+    "NotRunningTests",  #467 (line in Coconut source)
+    "UnexpectedState",  #468 (line in Coconut source)
+    "UseOutsideOfTest",  #469 (line in Coconut source)
+    "DependencyType",  #470 (line in Coconut source)
+    "AllSucceed",  #471 (line in Coconut source)
+    "AllFinish",  #472 (line in Coconut source)
+    "Parallel",  #473 (line in Coconut source)
+    "InParallel",  #474 (line in Coconut source)
+    "NonParallel",  #475 (line in Coconut source)
+    "ExecutionMode",  #476 (line in Coconut source)
+    "Dependent",  #477 (line in Coconut source)
+    "Independent",  #478 (line in Coconut source)
+    "TestTree",  #479 (line in Coconut source)
+    "SingleTest",  #480 (line in Coconut source)
+    "TestGroup",  #481 (line in Coconut source)
+    "PlusTestOptions",  #482 (line in Coconut source)
+    "WithResource",  #483 (line in Coconut source)
+    "AskOptions",  #484 (line in Coconut source)
+    "After",  #485 (line in Coconut source)
+    "TestName",  #486 (line in Coconut source)
+    "Time",  #487 (line in Coconut source)
+    "testGroup",  #488 (line in Coconut source)
+    "dependentTestGroup",  #489 (line in Coconut source)
+    "sequentialTestGroup",  #490 (line in Coconut source)
+    "inOrderTestGroup",  #491 (line in Coconut source)
+    "after_",  #492 (line in Coconut source)
+    "after",  #493 (line in Coconut source)
+    "TreeFold",  #494 (line in Coconut source)
+    "trivialFold",  #495 (line in Coconut source)
+    "foldTestTree",  #496 (line in Coconut source)
+    "foldTestTree0",  #497 (line in Coconut source)
+    "treeOptions"]  #498 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4f98e1a4
+# __coconut_hash__ = 0xc0042439
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/System/Timeout.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ System.Timeout: running IO actions with a time limit.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -199,7 +199,14 @@ else:  #22 (line in Coconut source)
                 from prelude.Control.Concurrent import forkIOWithUnmask  #34 (line in Coconut source)
                 from prelude.Control.Concurrent import killThread  #34 (line in Coconut source)
                 from prelude.Control.Concurrent import threadDelay  #34 (line in Coconut source)
-                return _coconut_tail_call_of((bind))(myThreadId, (lambda me: (bind)(IO(Timeout), (lambda ex: handleJust(lambda e: Just(()) if e is ex else nothing, lambda _: IO(lambda: nothing), bracket(forkIOWithUnmask(lambda unmask: unmask((seqM)(threadDelay(n), throwTo(me, ex)))), lambda tid: uninterruptibleMask_((seqM)(IO(lambda: _withdraw(ex)), killThread(tid))), lambda _: fmap(Just, io)))))))  #35 (line in Coconut source)
+                return _coconut_tail_call_of((bind))(myThreadId, (lambda me: (bind)(IO(Timeout), (lambda ex:  #35 (line in Coconut source)
+                    handleJust(  #36 (line in Coconut source)
+                        lambda e: Just(()) if e is ex else nothing,  #37 (line in Coconut source)
+                        lambda _: IO(lambda: nothing),  #38 (line in Coconut source)
+                        bracket(  #39 (line in Coconut source)
+                            forkIOWithUnmask(lambda unmask: unmask((seqM)(threadDelay(n), throwTo(me, ex)))),  #40 (line in Coconut source)
+                            lambda tid: uninterruptibleMask_((seqM)(IO(lambda: _withdraw(ex)), killThread(tid))),  #41 (line in Coconut source)
+                            lambda _: fmap(Just, io)))))))  #42 (line in Coconut source)
 
 
 
@@ -209,4 +216,6 @@ else:  #22 (line in Coconut source)
 
 
 
-__all__ = ["Timeout", "timeout"]  #48 (line in Coconut source)
+__all__ = [  #48 (line in Coconut source)
+    "Timeout",  #49 (line in Coconut source)
+    "timeout"]  #50 (line in Coconut source)

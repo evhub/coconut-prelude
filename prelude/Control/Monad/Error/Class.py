@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbfb7cbbf
+# __coconut_hash__ = 0x15db5ecc
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Error/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ handler) method; transformers without __throwError__ lift it with __lift__.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -760,4 +760,15 @@ def mapError(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapError)  #156 (line in Coconut source)
 
 
-__all__ = ["MonadError", "ThrowError", "throwError", "catchError", "handleError", "liftEither", "tryError", "withError", "mapError", "onError", "modifyError"]  #163 (line in Coconut source)
+__all__ = [  #163 (line in Coconut source)
+    "MonadError",  #164 (line in Coconut source)
+    "ThrowError",  #165 (line in Coconut source)
+    "throwError",  #166 (line in Coconut source)
+    "catchError",  #167 (line in Coconut source)
+    "handleError",  #168 (line in Coconut source)
+    "liftEither",  #169 (line in Coconut source)
+    "tryError",  #170 (line in Coconut source)
+    "withError",  #171 (line in Coconut source)
+    "mapError",  #172 (line in Coconut source)
+    "onError",  #173 (line in Coconut source)
+    "modifyError"]  #174 (line in Coconut source)

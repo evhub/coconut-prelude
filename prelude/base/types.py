@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa7cdf159
+# __coconut_hash__ = 0x3deecc1f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/base/types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ the Eq and Ord type classes, and basic combinators.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1857,4 +1857,48 @@ def cbv(func: _coconut.typing.Callable[[_coconut_typevar_A_14], _coconut_typevar
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(cbv)  #425 (line in Coconut source)
 
 
-__all__ = ["Unit", "Bool", "not_", "otherwise", "Eq", "Ord", "Ordering", "LT", "EQ", "GT", "lt", "eq", "gt", "compare", "max", "min", "Maybe", "Nothing", "Just", "nothing", "maybe", "Either", "Left", "Right", "either", "Char", "String", "fst", "snd", "curry", "uncurry", "swap", "id", "dot", "apply", "until", "ErrorCall", "NonTermination", "FixIOException", "error", "errorWithoutStackTrace", "undefined", "seq", "cbv"]  #433 (line in Coconut source)
+__all__ = [  #433 (line in Coconut source)
+    "Unit",  #434 (line in Coconut source)
+    "Bool",  #435 (line in Coconut source)
+    "not_",  #436 (line in Coconut source)
+    "otherwise",  #437 (line in Coconut source)
+    "Eq",  #438 (line in Coconut source)
+    "Ord",  #439 (line in Coconut source)
+    "Ordering",  #440 (line in Coconut source)
+    "LT",  #441 (line in Coconut source)
+    "EQ",  #442 (line in Coconut source)
+    "GT",  #443 (line in Coconut source)
+    "lt",  #444 (line in Coconut source)
+    "eq",  #445 (line in Coconut source)
+    "gt",  #446 (line in Coconut source)
+    "compare",  #447 (line in Coconut source)
+    "max",  #448 (line in Coconut source)
+    "min",  #449 (line in Coconut source)
+    "Maybe",  #450 (line in Coconut source)
+    "Nothing",  #451 (line in Coconut source)
+    "Just",  #452 (line in Coconut source)
+    "nothing",  #453 (line in Coconut source)
+    "maybe",  #454 (line in Coconut source)
+    "Either",  #455 (line in Coconut source)
+    "Left",  #456 (line in Coconut source)
+    "Right",  #457 (line in Coconut source)
+    "either",  #458 (line in Coconut source)
+    "Char",  #459 (line in Coconut source)
+    "String",  #460 (line in Coconut source)
+    "fst",  #461 (line in Coconut source)
+    "snd",  #462 (line in Coconut source)
+    "curry",  #463 (line in Coconut source)
+    "uncurry",  #464 (line in Coconut source)
+    "swap",  #465 (line in Coconut source)
+    "id",  #466 (line in Coconut source)
+    "dot",  #467 (line in Coconut source)
+    "apply",  #468 (line in Coconut source)
+    "until",  #469 (line in Coconut source)
+    "ErrorCall",  #470 (line in Coconut source)
+    "NonTermination",  #471 (line in Coconut source)
+    "FixIOException",  #472 (line in Coconut source)
+    "error",  #473 (line in Coconut source)
+    "errorWithoutStackTrace",  #474 (line in Coconut source)
+    "undefined",  #475 (line in Coconut source)
+    "seq",  #476 (line in Coconut source)
+    "cbv"]  #477 (line in Coconut source)

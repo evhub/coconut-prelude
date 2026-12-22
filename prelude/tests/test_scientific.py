@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdda57fd7
+# __coconut_hash__ = 0x7078d152
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_scientific.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -144,7 +144,8 @@ from prelude.tests.helpers import raised  #32 (line in Coconut source)
 
 sci = _coconut_complex_partial(read, {1: Scientific}, 2, ())  #34 (line in Coconut source)
 
-samples = [Scientific(c, e) for c in (0, 1, -1, 5, -5, 10, 25, -25, 1500, -999, 123456789) for e in (-10, -3, -2, -1, 0, 1, 4)]  #36 (line in Coconut source)
+samples = [  #36 (line in Coconut source)
+    Scientific(c, e) for c in (0, 1, -1, 5, -5, 10, 25, -25, 1500, -999, 123456789) for e in (-10, -3, -2, -1, 0, 1, 4)]  #37 (line in Coconut source)
 
 
 def test_syntax() -> None:  #41 (line in Coconut source)
@@ -163,7 +164,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_syntax)  #41 (line in Coco
 
 
 def test_show() -> None:  #53 (line in Coconut source)
-    cases = [("0", "0.0"), ("1", "1.0"), ("-1", "-1.0"), ("0.1", "0.1"), ("0.01", "1.0e-2"), ("1234567", "1234567.0"), ("12345678", "1.2345678e7"), ("6.022e23", "6.022e23"), ("1500e-2", "15.0"), ("-0.00015", "-1.5e-4")]  #54 (line in Coconut source)
+    cases = [  #54 (line in Coconut source)
+        ("0", "0.0"), ("1", "1.0"), ("-1", "-1.0"), ("0.1", "0.1"), ("0.01", "1.0e-2"), ("1234567", "1234567.0"),  #55 (line in Coconut source)
+        ("12345678", "1.2345678e7"), ("6.022e23", "6.022e23"), ("1500e-2", "15.0"), ("-0.00015", "-1.5e-4")]  #56 (line in Coconut source)
     assert [show(sci(s)) for s, _ in cases] == [shown for _, shown in cases]  #58 (line in Coconut source)
     assert show(Just(Scientific(-1))) == "Just (-1.0)" and show(Just(Scientific(0))) == "Just 0.0"  #59 (line in Coconut source)
     assert all((sci(show(x)) == x for x in samples))  #60 (line in Coconut source)
@@ -234,7 +237,8 @@ def test_rounding() -> None:  #110 (line in Coconut source)
     assert [truncate(x) for x in samples] == [truncate(Fraction(x)) for x in samples]  #113 (line in Coconut source)
     assert [round_(x) for x in samples] == [round_(Fraction(x)) for x in samples]  #114 (line in Coconut source)
     assert properFraction(sci("-3.25")) == (-3, sci("-0.25"))  #115 (line in Coconut source)
-    assert (round(sci("2.675"), 2) == sci("2.68") and round(sci("1234"), -2) == 1200 and round(sci("1.5"), 5) == sci("1.5"))  #116 (line in Coconut source)
+    assert (  #116 (line in Coconut source)
+        round(sci("2.675"), 2) == sci("2.68") and round(sci("1234"), -2) == 1200 and round(sci("1.5"), 5) == sci("1.5"))  #117 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_rounding)  #110 (line in Coconut source)
@@ -258,7 +262,8 @@ def test_floats() -> None:  #131 (line in Coconut source)
     assert [toRealFloat(fromFloatDigits(x)) for x in floats] == floats  #133 (line in Coconut source)
     assert fromFloatDigits(0.1) == Scientific(1, -1)  #134 (line in Coconut source)
     assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: fromFloatDigits(float("nan")))), ErrorCall)  #135 (line in Coconut source)
-    assert toBoundedRealFloat(sci("1e400")) == Left(float("inf")) and toBoundedRealFloat(sci("-1e400")) == Left(float("-inf"))  #136 (line in Coconut source)
+    assert toBoundedRealFloat(sci("1e400")) == Left(float("inf")) and toBoundedRealFloat(sci("-1e400")) == Left(  #136 (line in Coconut source)
+        float("-inf"))  #137 (line in Coconut source)
     assert toBoundedRealFloat(sci("1.9e308")) == Right(float("inf"))  #139 (line in Coconut source)
     assert toBoundedRealFloat(sci("1e-400")) == Left(0.0) and toBoundedRealFloat(Scientific(0, 1000)) == Right(0.0)  #140 (line in Coconut source)
     assert float(sci("0.1")) == 0.1 and toRational(sci("0.1")) == Fraction(1, 10)  #141 (line in Coconut source)
@@ -275,12 +280,15 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_floats)  #131 (line in Coc
 
 
 def test_integers() -> None:  #145 (line in Coconut source)
-    assert [isInteger(sci(s)) for s in ("1", "1.0", "1.5", "1e3", "100e-2", "1e-1")] == [True, True, False, True, True, False]  #146 (line in Coconut source)
+    assert [isInteger(sci(s)) for s in ("1", "1.0", "1.5", "1e3", "100e-2", "1e-1")] == [  #146 (line in Coconut source)
+        True, True, False, True, True, False]  #147 (line in Coconut source)
     assert isFloating(sci("0.5"))  #149 (line in Coconut source)
     assert floatingOrInteger(sci("12e1")) == Right(120) and floatingOrInteger(sci("1.5")) == Left(1.5)  #150 (line in Coconut source)
     assert toBoundedInteger(Word8, sci("255")) == Just(255) and toBoundedInteger(Word8, sci("256")) == nothing  #151 (line in Coconut source)
     assert toBoundedInteger(Int8, sci("-128")) == Just(-128) and toBoundedInteger(Int8, sci("1.5")) == nothing  #152 (line in Coconut source)
-    assert (toBoundedInteger(Int64, Scientific(2**63)) == nothing and toBoundedInteger(Int64, Scientific(0, 1000)) == Just(0))  #153 (line in Coconut source)
+    assert (  #153 (line in Coconut source)
+        toBoundedInteger(Int64, Scientific(2**63)) == nothing  #154 (line in Coconut source)
+        and toBoundedInteger(Int64, Scientific(0, 1000)) == Just(0))  #155 (line in Coconut source)
     assert toBoundedInteger(Natural, sci("-1")) == nothing and toBoundedInteger(int, sci("1e30")) == Just(10**30)  #157 (line in Coconut source)
 
 
@@ -437,8 +445,17 @@ def test_json() -> None:  #194 (line in Coconut source)
 # numbers keep their digits
     assert A.decode(Scientific, long_pi) == Just(sci(long_pi))  #196 (line in Coconut source)
     assert A.decode(Scientific, "0.1") == Just(sci("0.1")) and A.decode(Scientific, "12") == Just(Scientific(12))  #197 (line in Coconut source)
-    assert A.decode(A.Value, "[1, 1.5, {_coconut_format_0}, 1e400, 0.0, 1e-400]".format(_coconut_format_0=(long_pi))) == Just(A.Array((A.Number(1), A.Number(1.5), A.Number(sci(long_pi)), A.Number(sci("1e400")), A.Number(0.0), A.Number(sci("1e-400")))))  #198 (line in Coconut source)
-    unchanged = [long_pi, "1.0e-400", "1.5", "120", "1.0e2000", '{{"a":[{_coconut_format_0},"é",null,[],{{}}],"b":true}}'.format(_coconut_format_0=(long_pi)), "0.1", "1e+22"]  #210 (line in Coconut source)
+    assert A.decode(A.Value, "[1, 1.5, {_coconut_format_0}, 1e400, 0.0, 1e-400]".format(_coconut_format_0=(long_pi))) == Just(  #198 (line in Coconut source)
+        A.Array((  #199 (line in Coconut source)
+                A.Number(1),  #201 (line in Coconut source)
+                A.Number(1.5),  #202 (line in Coconut source)
+                A.Number(sci(long_pi)),  #203 (line in Coconut source)
+                A.Number(sci("1e400")),  #204 (line in Coconut source)
+                A.Number(0.0),  #205 (line in Coconut source)
+                A.Number(sci("1e-400")))))  #206 (line in Coconut source)
+    unchanged = [  #210 (line in Coconut source)
+        long_pi, "1.0e-400", "1.5", "120", "1.0e2000",  #211 (line in Coconut source)
+        '{{"a":[{_coconut_format_0},"é",null,[],{{}}],"b":true}}'.format(_coconut_format_0=(long_pi)), "0.1", "1e+22"]  #212 (line in Coconut source)
     assert [A.encode(fromJust(A.decode(A.Value, s))).decode() for s in unchanged] == unchanged  #214 (line in Coconut source)
     assert A.encode([Scientific(12, 1), sci("0.25"), Scientific(150, -1)]) == b"[120,0.25,15]"  #215 (line in Coconut source)
     assert A.encode({sci("0.25"): sci(long_pi)}) == '{{"0.25":{_coconut_format_0}}}'.format(_coconut_format_0=(long_pi)).encode()  #216 (line in Coconut source)
@@ -449,13 +466,15 @@ def test_json() -> None:  #194 (line in Coconut source)
     assert exactly.decode().replace(long_pi, "0.5") == json.dumps(json.loads(pretty), indent=2)  #221 (line in Coconut source)
 # as other types
     assert A.decode(float, long_pi) == Just(3.141592653589793) and A.decode(T.Any, long_pi) == Just(3.141592653589793)  #223 (line in Coconut source)
-    assert A.decode(int, "1.0e3") == Just(1000) and A.decode(int, "12345678901234567890.0") == Just(12345678901234567890)  #224 (line in Coconut source)
+    assert A.decode(int, "1.0e3") == Just(1000) and A.decode(int, "12345678901234567890.0") == Just(  #224 (line in Coconut source)
+        12345678901234567890)  #225 (line in Coconut source)
     assert A.decode(Pico, "0.123456789012") == Just(Pico("0.123456789012"))  #227 (line in Coconut source)
     assert A.encode(Pico("123456789.123456789012")) == b"1.23456789123456789012e8"  #228 (line in Coconut source)
 # numbers that would take up all of the memory
     assert [A.decode(tp, "1e1000000000") for tp in (int, Pico)] == [nothing, nothing]  #230 (line in Coconut source)
     assert (((lambda _: "exponent 1000000000" in _) if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: "exponent 1000000000" in _)))(A.eitherDecode(int, "1e1000000000").x)  #231 (line in Coconut source)
-    assert A.decode(int, "1e-1000000000") == nothing and A.decode(Scientific, "1e1000000000") == Just(Scientific(1, 10**9))  #232 (line in Coconut source)
+    assert A.decode(int, "1e-1000000000") == nothing and A.decode(Scientific, "1e1000000000") == Just(  #232 (line in Coconut source)
+        Scientific(1, 10**9))  #233 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_json)  #194 (line in Coconut source)

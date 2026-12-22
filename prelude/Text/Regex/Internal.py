@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc265b426
+# __coconut_hash__ = 0xef0c9063
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/Regex/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ _groups goes down the tree again to find which part matched what.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -375,10 +375,29 @@ class Program(_coconut.typing.NamedTuple("Program", [("pattern", 'Pattern'), ("s
         __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('pattern', 'shape', 'starts', 'groups'))  #44 (line in Coconut source)
 
-_classes = {"alpha": "a-zA-Z", "digit": "0-9", "alnum": "a-zA-Z0-9", "upper": "A-Z", "lower": "a-z", "space": r" \t\n\r\f\v", "blank": r" \t", "punct": r"!-/:-@\[-`{-~", "xdigit": "0-9a-fA-F", "cntrl": r"\x00-\x1f\x7f", "print": " -~", "graph": "!-~"}  #55 (line in Coconut source)
+_classes = {  #55 (line in Coconut source)
+    "alpha": "a-zA-Z",  #56 (line in Coconut source)
+    "digit": "0-9",  #57 (line in Coconut source)
+    "alnum": "a-zA-Z0-9",  #58 (line in Coconut source)
+    "upper": "A-Z",  #59 (line in Coconut source)
+    "lower": "a-z",  #60 (line in Coconut source)
+    "space": r" \t\n\r\f\v",  #61 (line in Coconut source)
+    "blank": r" \t",  #62 (line in Coconut source)
+    "punct": r"!-/:-@\[-`{-~",  #63 (line in Coconut source)
+    "xdigit": "0-9a-fA-F",  #64 (line in Coconut source)
+    "cntrl": r"\x00-\x1f\x7f",  #65 (line in Coconut source)
+    "print": " -~",  #66 (line in Coconut source)
+    "graph": "!-~"}  #67 (line in Coconut source)
 
 #: what a backslash means before some characters, as Python source, with how long it is
-_escapes = {"`": (r"\A", 0), "'": (r"\Z", 0), "<": (r"\b(?=\w)", 0), ">": (r"\b(?<=\w)", 0), "b": (r"\b", 0), "B": (r"\B", 0), **{c: ("\\" + c, 1) for c in "wWsSdDntrfv"}}  #71 (line in Coconut source)
+_escapes = {  #71 (line in Coconut source)
+    "`": (r"\A", 0),  #72 (line in Coconut source)
+    "'": (r"\Z", 0),  #73 (line in Coconut source)
+    "<": (r"\b(?=\w)", 0),  #74 (line in Coconut source)
+    ">": (r"\b(?<=\w)", 0),  #75 (line in Coconut source)
+    "b": (r"\b", 0),  #76 (line in Coconut source)
+    "B": (r"\B", 0),  #77 (line in Coconut source)
+    **{c: ("\\" + c, 1) for c in "wWsSdDntrfv"}}  #78 (line in Coconut source)
 
 
 def _leaf(options: Options, width: int, source: str) -> Pattern:  #82 (line in Coconut source)
@@ -390,7 +409,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_leaf)  #82 (line in Coconut so
 
 @_coconut_tco  #85 (line in Coconut source)
 def _compiled(options: Options, source: str) -> T.Any:  #85 (line in Coconut source)
-    return _coconut_tail_call_of(re.compile)(source, 0 if options.caseSensitive else re.IGNORECASE)  #85 (line in Coconut source)
+    return _coconut_tail_call_of(re.compile)(  #85 (line in Coconut source)
+        source, 0 if options.caseSensitive else re.IGNORECASE)  #86 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_compiled)  #85 (line in Coconut source)
@@ -1849,7 +1869,8 @@ async def _branch(options: Options) -> Parsec[Pattern]:  #210 (line in Coconut s
 # (these mean something else at the start of a basic regular expression)
     first = await option([], _at_start(options))  #212 (line in Coconut source)
     pieces = await many(_piece(options))  #213 (line in Coconut source)
-    return pure(reduce(lambda rest, p: _then(options, p, rest), reversed([*first, *pieces]), None) or _leaf(options, 0, ""))  #214 (line in Coconut source)
+    return pure(  #214 (line in Coconut source)
+        reduce(lambda rest, p: _then(options, p, rest), reversed([*first, *pieces]), None) or _leaf(options, 0, ""))  #215 (line in Coconut source)
 
 
 
@@ -1871,7 +1892,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at_start)  #219 (line in Cocon
 
 @_coconut_tco  #228 (line in Coconut source)
 def _line_start(options: Options) -> Parsec[Pattern]:  #228 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U24))(_leaf(options, 0, "(?m:^)" if options.multiline else r"\A"), char("^"))  #228 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U24))(_leaf(options, 0, "(?m:^)" if options.multiline else r"\A"), char("^"))  #229 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line_start)  #228 (line in Coconut source)
@@ -1940,7 +1961,11 @@ else:  #243 (line in Coconut source)
 
 @_coconut_tco  #246 (line in Coconut source)
 def _quantifier(options: Options) -> Parsec[_Times]:  #246 (line in Coconut source)
-    return _coconut_tail_call_of(choice)([(_coconut_op_U3c_U24)((0, None), char("*")), (_coconut_op_U3c_U24)((1, None), _special(options, "+")), (_coconut_op_U3c_U24)((0, 1), _special(options, "?")), _counted(options)])  #247 (line in Coconut source)
+    return _coconut_tail_call_of(choice)([(_coconut_op_U3c_U24)(  #247 (line in Coconut source)
+            (0, None), char("*")),  #249 (line in Coconut source)
+            (_coconut_op_U3c_U24)((1, None), _special(options, "+")),  #250 (line in Coconut source)
+            (_coconut_op_U3c_U24)((0, 1), _special(options, "?")),  #251 (line in Coconut source)
+            _counted(options)])  #252 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quantifier)  #246 (line in Coconut source)
@@ -1967,7 +1992,14 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_counted)  #260 (line in Coconu
 
 @_coconut_tco  #271 (line in Coconut source)
 def _atom(options: Options) -> Parsec[Pattern]:  #271 (line in Coconut source)
-    return _coconut_tail_call_of(choice)([_group(options), (_coconut_op_U2a_U3e)(char("["), _bracket(options)), (_coconut_op_U3c_U24)(_leaf(options, 1, "." if options.multiline else r"[\s\S]"), char(".")), *([_line_start(options),] if options.extended else []), (_coconut_op_U3c_U24)(_leaf(options, 0, "(?m:$)" if options.multiline else r"\Z"), _line_end(options)), _escaped(options), (_coconut_op_U3c_U24_U3e)(_coconut_partial(_literal, options), _plain(options))])  #272 (line in Coconut source)
+    return _coconut_tail_call_of(choice)([  #272 (line in Coconut source)
+            _group(options), (_coconut_op_U2a_U3e)(  #274 (line in Coconut source)
+            char("["), _bracket(options)), (_coconut_op_U3c_U24)(  #275 (line in Coconut source)
+            _leaf(options, 1, "." if options.multiline else r"[\s\S]"), char(".")),  #276 (line in Coconut source)
+            *([_line_start(options),] if options.extended else []), (_coconut_op_U3c_U24)(  #277 (line in Coconut source)
+            _leaf(options, 0, "(?m:$)" if options.multiline else r"\Z"), _line_end(options)),  #278 (line in Coconut source)
+            _escaped(options), (_coconut_op_U3c_U24_U3e)(  #279 (line in Coconut source)
+            _coconut_partial(_literal, options), _plain(options))])  #280 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_atom)  #271 (line in Coconut source)
@@ -1977,7 +2009,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_atom)  #271 (line in Coconut s
 def _line_end(options: Options) -> Parsec[str]:  #285 (line in Coconut source)
     if options.extended:  #286 (line in Coconut source)
         return _coconut_tail_call_of(char)("$")  #286 (line in Coconut source)
-    return _coconut_tail_call_of(try_)((_coconut_op_U3c_U2a)(char("$"), lookAhead((_coconut_op_U3c_U7c_U3e)(eof, ((_coconut_op_U3c_U24)((), ((_coconut_op_U3c_U7c_U3e)(_special(options, ")"), _special(options, "|")))))))))  #286 (line in Coconut source)
+    return _coconut_tail_call_of(try_)((_coconut_op_U3c_U2a)(  #286 (line in Coconut source)
+        char("$"), lookAhead((_coconut_op_U3c_U7c_U3e)(eof, ((_coconut_op_U3c_U24)((), ((_coconut_op_U3c_U7c_U3e)(_special(options, ")"), _special(options, "|")))))))))  #287 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line_end)  #285 (line in Coconut source)
@@ -2033,7 +2066,11 @@ async def _bracket(options: Options) -> Parsec[Pattern]:  #320 (line in Coconut 
     if not first and not rest:  #324 (line in Coconut source)
         return fail("nothing in brackets")  #325 (line in Coconut source)
 # (a set of anything else has no newlines in it, if they end lines)
-    return pure(_leaf(options, 1, "[" + negated + (r"\n" if negated and options.multiline else "") + "".join([*first, *rest]) + "]"))  #327 (line in Coconut source)
+    return pure(  #327 (line in Coconut source)
+        _leaf(  #328 (line in Coconut source)
+            options,  #329 (line in Coconut source)
+            1,  #330 (line in Coconut source)
+            "[" + negated + (r"\n" if negated and options.multiline else "") + "".join([*first, *rest]) + "]"))  #331 (line in Coconut source)
 
 
 
@@ -2042,7 +2079,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bracket)  #319 (line in Coconu
 
 @_coconut_tco  #336 (line in Coconut source)
 def _named(kind: str) -> Parsec[str]:  #336 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U24_U3e))("".join, between(string("[" + kind), string(kind + "]"), some(noneOf(kind + "]"))))  #336 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U24_U3e))("".join, between(  #336 (line in Coconut source)
+        string("[" + kind), string(kind + "]"), some(noneOf(kind + "]"))))  #337 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_named)  #336 (line in Coconut source)
@@ -2446,7 +2484,8 @@ else:  #399 (line in Coconut source)
                 least = _coconut_match_set_name_least  #410 (line in Coconut source)
                 i = _coconut_match_set_name_i  #410 (line in Coconut source)
 
-                return _coconut_tail_call_of(_reached)(run, p, _ends(run, p, i), _ends(run, p, i) | (_nowhere if least else _coconut.frozenset([i])))  #410 (line in Coconut source)
+                return _coconut_tail_call_of(_reached)(  #410 (line in Coconut source)
+                    run, p, _ends(run, p, i), _ends(run, p, i) | (_nowhere if least else _coconut.frozenset([i])))  #411 (line in Coconut source)
 
         if not _coconut_match_check_10:  #413 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #413 (line in Coconut source)
@@ -2948,7 +2987,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_last_start)  #458 (line in Coc
 def _first_match(program: Program, run: _Run, i: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])]:  #464 (line in Coconut source)
     """The longest match that starts leftmost, at or after i."""  #465 (line in Coconut source)
     if program.starts is None:  #466 (line in Coconut source)
-        return next(((k, max(_ends(run, program.shape, k))) for k in range(i, len(run.text) + 1) if _ends(run, program.shape, k)), None)  #467 (line in Coconut source)
+        return next((  #467 (line in Coconut source)
+                (k, max(_ends(run, program.shape, k)))  #469 (line in Coconut source)
+                for k in range(i, len(run.text) + 1)  #470 (line in Coconut source)
+                if _ends(run, program.shape, k)),  #471 (line in Coconut source)
+            None)  #473 (line in Coconut source)
     found = program.starts.search(run.text, i)  #475 (line in Coconut source)
     return (found.start(), max(_ends(run, program.shape, found.start()))) if found else None  #476 (line in Coconut source)
 
@@ -2978,4 +3021,9 @@ def matchesOf(program: Program, text: str) -> _coconut.typing.Iterable[T.List[_c
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchesOf)  #479 (line in Coconut source)
 
 
-__all__ = ["Pattern", "Options", "Program", "compileRegex", "matchesOf"]  #494 (line in Coconut source)
+__all__ = [  #494 (line in Coconut source)
+    "Pattern",  #495 (line in Coconut source)
+    "Options",  #496 (line in Coconut source)
+    "Program",  #497 (line in Coconut source)
+    "compileRegex",  #498 (line in Coconut source)
+    "matchesOf"]  #499 (line in Coconut source)

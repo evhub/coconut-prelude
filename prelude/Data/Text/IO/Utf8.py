@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xab7af5d6
+# __coconut_hash__ = 0x96608fa2
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Text/IO/Utf8.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ the locale or the handle's encoding, and doesn't translate line endings.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -215,4 +215,16 @@ def interact(func: _coconut.typing.Callable[[str], str]) -> IO[Unit]:  #84 (line
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(interact)  #84 (line in Coconut source)
 
 
-__all__ = ["readFile", "writeFile", "appendFile", "hGetContents", "hGetLine", "hPutStr", "hPutStrLn", "interact", "getContents", "getLine", "putStr", "putStrLn"]  #91 (line in Coconut source)
+__all__ = [  #91 (line in Coconut source)
+    "readFile",  #92 (line in Coconut source)
+    "writeFile",  #93 (line in Coconut source)
+    "appendFile",  #94 (line in Coconut source)
+    "hGetContents",  #95 (line in Coconut source)
+    "hGetLine",  #96 (line in Coconut source)
+    "hPutStr",  #97 (line in Coconut source)
+    "hPutStrLn",  #98 (line in Coconut source)
+    "interact",  #99 (line in Coconut source)
+    "getContents",  #100 (line in Coconut source)
+    "getLine",  #101 (line in Coconut source)
+    "putStr",  #102 (line in Coconut source)
+    "putStrLn"]  #103 (line in Coconut source)

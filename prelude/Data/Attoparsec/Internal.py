@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x77e97448
+# __coconut_hash__ = 0xfa6ad5b3
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Attoparsec/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ it runs out of input, it returns a Partial that holds that stack.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1139,7 +1139,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resume)  #202 (line in Coconut
 
 
 @_coconut_tco  #206 (line in Coconut source)
-def _gather(step: T.Any, inp: _Input, pos: int, frames: T.Any, missing: float, pieces: T.Any, chunk: T.Any) -> IResult:  #206 (line in Coconut source)
+def _gather(  #206 (line in Coconut source)
+    step: T.Any, inp: _Input, pos: int, frames: T.Any, missing: float, pieces: T.Any, chunk: T.Any  #207 (line in Coconut source)
+    ) -> IResult:  #208 (line in Coconut source)
     """Collects pieces (a linked list, last one first) until none are missing."""  #209 (line in Coconut source)
     if chunk and len(chunk) < missing:  #210 (line in Coconut source)
         return Partial(_coconut_partial(_gather, step, inp, pos, frames, missing - len(chunk), (chunk, pieces)))  #211 (line in Coconut source)
@@ -1914,11 +1916,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfyElem)  #351 (line in Coc
 
 @_coconut_tco  #359 (line in Coconut source)
 def _peek(convert: _coconut.typing.Callable[[T.Any], T.Any], buf: T.Any, start: int, done: bool) -> T.Any:  #359 (line in Coconut source)
-    if start < len(buf):  #360 (line in Coconut source)
-        return _coconut_tail_call_of(Right)((Just(convert(buf[start])), start))  #360 (line in Coconut source)
-    if done:  #360 (line in Coconut source)
-        return _coconut_tail_call_of(Right)((nothing, start))  #360 (line in Coconut source)
-    return _coconut_partial(_peek, convert)  #360 (line in Coconut source)
+    if start < len(buf):  #361 (line in Coconut source)
+        return _coconut_tail_call_of(Right)((Just(convert(buf[start])), start))  #361 (line in Coconut source)
+    if done:  #362 (line in Coconut source)
+        return _coconut_tail_call_of(Right)((nothing, start))  #362 (line in Coconut source)
+    return _coconut_partial(_peek, convert)  #363 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_peek)  #359 (line in Coconut source)
@@ -2097,9 +2099,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_scanner)  #437 (line in Coconu
 
 @_coconut_tco  #441 (line in Coconut source)
 def _rest(buf: T.Any, start: int, done: bool) -> T.Any:  #441 (line in Coconut source)
-    if done:  #441 (line in Coconut source)
-        return _coconut_tail_call_of(Right)((buf[start:], len(buf)))  #441 (line in Coconut source)
-    return _Wait(float("inf"), _rest)  #441 (line in Coconut source)
+    if done:  #442 (line in Coconut source)
+        return _coconut_tail_call_of(Right)((buf[start:], len(buf)))  #442 (line in Coconut source)
+    return _Wait(float("inf"), _rest)  #442 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rest)  #441 (line in Coconut source)
@@ -2253,7 +2255,8 @@ _syntax = r"([0-9]+)(?:\.([0-9]*))?(?:[eE]([+-]?[0-9]+))?"  #519 (line in Coconu
 _unfinished = r"[0-9]*(?:\.[0-9]*)?(?:[eE][+-]?[0-9]*)?\Z"  #520 (line in Coconut source)
 
 _unsigned_str = _reader(_coconut_partial(_number_step, _re.compile(_syntax), _re.compile(_unfinished)))  #522 (line in Coconut source)
-_unsigned_bytes = _reader(_coconut_partial(_number_step, _re.compile(_syntax.encode()), _re.compile(_unfinished.encode()))).__fmap__(lambda parts: [part.decode() if (isinstance)(part, bytes) else part for part in parts])  #523 (line in Coconut source)
+_unsigned_bytes = _reader(_coconut_partial(_number_step, _re.compile(_syntax.encode()), _re.compile(_unfinished.encode()))).__fmap__(  #523 (line in Coconut source)
+    lambda parts: [part.decode() if (isinstance)(part, bytes) else part for part in parts])  #524 (line in Coconut source)
 
 
 @_coconut_tco  #528 (line in Coconut source)
@@ -2421,4 +2424,22 @@ else:  #564 (line in Coconut source)
 
 
 
-__all__ = ["Parser", "asParser", "IResult", "parse", "parseOnly", "feed", "parseWith", "parseTest", "maybeResult", "eitherResult", "compareResults", "satisfyElem", "take", "string", "endOfInput", "atEnd", "match_", "lookAhead", "_coconut_op_U3c_U3f_U3e"]  #571 (line in Coconut source)
+__all__ = [  #571 (line in Coconut source)
+    "Parser",  #572 (line in Coconut source)
+    "asParser",  #573 (line in Coconut source)
+    "IResult",  #574 (line in Coconut source)
+    "parse",  #575 (line in Coconut source)
+    "parseOnly",  #576 (line in Coconut source)
+    "feed",  #577 (line in Coconut source)
+    "parseWith",  #578 (line in Coconut source)
+    "parseTest",  #579 (line in Coconut source)
+    "maybeResult",  #580 (line in Coconut source)
+    "eitherResult",  #581 (line in Coconut source)
+    "compareResults",  #582 (line in Coconut source)
+    "satisfyElem",  #583 (line in Coconut source)
+    "take",  #584 (line in Coconut source)
+    "string",  #585 (line in Coconut source)
+    "endOfInput",  #586 (line in Coconut source)
+    "atEnd",  #587 (line in Coconut source)
+    "match_",  #588 (line in Coconut source)
+    "lookAhead", "_coconut_op_U3c_U3f_U3e"]  #589 (line in Coconut source)

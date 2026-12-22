@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6b1418b1
+# __coconut_hash__ = 0x53eccf4c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Options/Applicative/Common.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ the end evalParser reads the tree back, with defaults for what wasn't given.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -662,7 +662,11 @@ else:  #88 (line in Coconut source)
                     a = _coconut_match_set_name_a  #94 (line in Coconut source)
                     b = _coconut_match_set_name_b  #94 (line in Coconut source)
 
-                    return _coconut_tail_call_of(AltNode)((isinstance)(evalParser(a), Just) or (isinstance)(evalParser(b), Just), (_tree(func, unreachable, a), _tree(func, unreachable, b)))  #95 (line in Coconut source)
+                    return _coconut_tail_call_of(AltNode)(  #95 (line in Coconut source)
+                        (isinstance)  #96 (line in Coconut source)
+                        (  #95 (line in Coconut source)
+                        evalParser(a), Just) or (isinstance)(evalParser(b), Just),  #96 (line in Coconut source)
+                        (_tree(func, unreachable, a), _tree(func, unreachable, b)))  #97 (line in Coconut source)
 
             if not _coconut_match_check_2:  #99 (line in Coconut source)
                 if TYPE_CHECKING:  #99 (line in Coconut source)
@@ -786,7 +790,11 @@ else:  #109 (line in Coconut source)
             if _coconut_match_check_3:  #112 (line in Coconut source)
                 trees = _coconut_match_set_name_trees  #112 (line in Coconut source)
 
-                _coconut_where_parts_0 = ((tuple)((flatten)((map)(lambda t: t.trees if (isinstance)(t, MultNode) else (t,), (map)(_simplify, trees)))))  #114 (line in Coconut source)
+                _coconut_where_parts_0 = (  #114 (line in Coconut source)
+                    (tuple)(  #119 (line in Coconut source)
+                    (flatten)(  #118 (line in Coconut source)
+                    (map)(lambda t: t.trees if (isinstance)(t, MultNode) else (t,),  #117 (line in Coconut source)
+                    (map)(_simplify, trees)))))  #116 (line in Coconut source)
                 if len(_coconut_where_parts_0) == 1:  #113 (line in Coconut source)
                     return _coconut_where_parts_0[0]  #113 (line in Coconut source)
                 return _coconut_tail_call_of(MultNode)(_coconut_where_parts_0)  #113 (line in Coconut source)
@@ -812,7 +820,11 @@ else:  #109 (line in Coconut source)
                 optional = _coconut_match_set_name_optional  #121 (line in Coconut source)
                 trees = _coconut_match_set_name_trees  #121 (line in Coconut source)
 
-                _coconut_where_parts_1 = ((tuple)((flatten)((map)(lambda t: t.trees if (isinstance)(t, AltNode) or t == MultNode(()) else (t,), (map)(_simplify, trees)))))  #123 (line in Coconut source)
+                _coconut_where_parts_1 = (  #123 (line in Coconut source)
+                    (tuple)(  #128 (line in Coconut source)
+                    (flatten)(  #127 (line in Coconut source)
+                    (map)(lambda t: t.trees if (isinstance)(t, AltNode) or t == MultNode(()) else (t,),  #126 (line in Coconut source)
+                    (map)(_simplify, trees)))))  #125 (line in Coconut source)
                 return _coconut_tail_call_of(AltNode)(optional, _coconut_where_parts_1)  #122 (line in Coconut source)
 
 
@@ -945,7 +957,8 @@ else:  #143 (line in Coconut source)
 
                 if _coconut_match_check_4:  #146 (line in Coconut source)
 
-                    return ((flatten)((map)(_leaves, trees)))  #146 (line in Coconut source)
+                    return ((flatten)(  #149 (line in Coconut source)
+                        (map)(_leaves, trees)))  #148 (line in Coconut source)
 
             if not _coconut_match_check_4:  #151 (line in Coconut source)
                 if TYPE_CHECKING:  #151 (line in Coconut source)
@@ -988,7 +1001,10 @@ def mapParser(func: _coconut.typing.Callable[[bool, Option], T.Any], p: Parser) 
     """
     mapParser :: (forall x. ArgumentReachability -> Option x -> b) -> Parser a -> [b]
     """  #157 (line in Coconut source)
-    return ((list)((_leaves)(treeMapParser(func, p))))  #158 (line in Coconut source)
+    return (  #158 (line in Coconut source)
+        (list)(  #161 (line in Coconut source)
+        (_leaves)(  #160 (line in Coconut source)
+        treeMapParser(func, p))))  #159 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapParser)  #154 (line in Coconut source)
@@ -1381,7 +1397,9 @@ else:  #185 (line in Coconut source)
                             raise _coconut_FunctionMatchError('_find(q, accepts) |> fmap$(def ((o, put)) => (o, n => Mult(funcs, put(n))))', _coconut_match_args)  #200 (line in Coconut source)
                         return (o, lambda n: Mult(funcs, put(n)))  #200 (line in Coconut source)
 
-                return _coconut_tail_call_of((alt))(((fmap)(((lambda _coconut_lambda_arg_0: ([((o, lambda n: Mult(put(n), q))) for [o, put] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1), _find(funcs, accepts))), ((fmap)(((lambda _coconut_lambda_arg_0: ([((o, lambda n: Mult(funcs, put(n)))) for [o, put] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2), _find(q, accepts))))  #195 (line in Coconut source)
+                return _coconut_tail_call_of((alt))(  #197 (line in Coconut source)
+                    ((fmap)(((lambda _coconut_lambda_arg_0: ([((o, lambda n: Mult(put(n), q))) for [o, put] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1), _find(funcs, accepts))),  #196 (line in Coconut source)
+                    ((fmap)(((lambda _coconut_lambda_arg_0: ([((o, lambda n: Mult(funcs, put(n)))) for [o, put] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2), _find(q, accepts))))  #198 (line in Coconut source)
 
         if not _coconut_match_check_6:  #200 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #200 (line in Coconut source)
@@ -1537,7 +1555,9 @@ else:  #185 (line in Coconut source)
                             raise _coconut_FunctionMatchError('_find(current, accepts) |> fmap$(def ((o, put)) => (o, n => Many(inner, values, at_least_one, put(n))))', _coconut_match_args)  #208 (line in Coconut source)
                         return (o, lambda n: Many(inner, values, at_least_one, put(n)))  #208 (line in Coconut source)
 
-                return _coconut_tail_call_of((alt))(((fmap)(((lambda _coconut_lambda_arg_0: ([((o, lambda n: Many(inner, values, at_least_one, put(n)))) for [o, put] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4), _find(current, accepts))), ((bind)(evalParser(current), (lambda x: _find(Many(inner, (x, values), at_least_one, None), accepts)))))  #203 (line in Coconut source)
+                return _coconut_tail_call_of((alt))(  #205 (line in Coconut source)
+                    ((fmap)(((lambda _coconut_lambda_arg_0: ([((o, lambda n: Many(inner, values, at_least_one, put(n)))) for [o, put] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4), _find(current, accepts))),  #204 (line in Coconut source)
+                    ((bind)(evalParser(current), (lambda x: _find(Many(inner, (x, values), at_least_one, None), accepts)))))  #206 (line in Coconut source)
 
         if not _coconut_match_check_6:  #208 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #208 (line in Coconut source)
@@ -1689,7 +1709,12 @@ class Env(_coconut.typing.NamedTuple("Env", [("prefs", 'ParserPrefs'), ("policy"
         __replace__ = _coconut.data_copy_replace  #234 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (prefs, policy, contexts, completing, tried,) = _coconut.data_field_getters(5)  #234 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #234 (line in Coconut source)
-    def __new__(cls, prefs: ParserPrefs, policy: ArgPolicy, contexts: T.Tuple[Context, ...]=(), completing: bool=False, tried: T.Tuple[Parser, ...]=()):  #234 (line in Coconut source)
+    def __new__(cls,  #234 (line in Coconut source)
+        prefs: ParserPrefs,  #235 (line in Coconut source)
+        policy: ArgPolicy,  #236 (line in Coconut source)
+        contexts: T.Tuple[Context, ...]=(),  #237 (line in Coconut source)
+        completing: bool=False,  #238 (line in Coconut source)
+        tried: T.Tuple[Parser, ...]=()):  #239 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (prefs, policy, contexts, completing, tried))  #234 (line in Coconut source)
     if not TYPE_CHECKING:  #234 (line in Coconut source)
         _coconut_data_defaults = {2: __new__.__defaults__[0], 3: __new__.__defaults__[1], 4: __new__.__defaults__[2]}  #234 (line in Coconut source)
@@ -1855,10 +1880,12 @@ else:  #263 (line in Coconut source)
                         except _coconut.NameError:  #266 (line in Coconut source)
                             _coconut_tre_check_0 = False  #266 (line in Coconut source)
                         if _coconut_tre_check_0:  #266 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_3(env._replace(policy=AllPositionals()), p, rest, True)  #266 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_3(  #266 (line in Coconut source)
+                                env._replace(policy=AllPositionals()), p, rest, True)  #267 (line in Coconut source)
                             continue  #266 (line in Coconut source)
                         else:  #266 (line in Coconut source)
-                            return _coconut_tail_call_of(_run)(env._replace(policy=AllPositionals()), p, rest, True)  #266 (line in Coconut source)
+                            return _coconut_tail_call_of(_run)(  #266 (line in Coconut source)
+                                env._replace(policy=AllPositionals()), p, rest, True)  #267 (line in Coconut source)
 
                     else:  #266 (line in Coconut source)
                         _coconut_match_check_13 = False  #266 (line in Coconut source)
@@ -1914,7 +1941,10 @@ else:  #263 (line in Coconut source)
                     if _coconut_match_check_13 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_91, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_91, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_91, _coconut.str_like_types)):  #270 (line in Coconut source)
                         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _run:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #270 (line in Coconut source)
 
-                    return _coconut_tail_call_of((maybe))(_fail(env, MissingError(CmdCont() if started else CmdStart(), p)), lambda x: Right((x, (), p)), evalParser(p))  #270 (line in Coconut source)
+                    return _coconut_tail_call_of((maybe))(  #270 (line in Coconut source)
+                        _fail(env, MissingError(CmdCont() if started else CmdStart(), p)), lambda x: Right((x, (), p)),  #271 (line in Coconut source)
+                        evalParser(  #270 (line in Coconut source)
+                        p))  #271 (line in Coconut source)
 
             if not _coconut_match_check_13:  #273 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #273 (line in Coconut source)
@@ -2032,9 +2062,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unexpected)  #286 (line in Coc
 @_coconut_tco  #289 (line in Coconut source)
 def _after(env: Env, arg: str) -> Env:  #289 (line in Coconut source)
     """The Env after an argument: with NoIntersperse, there are no more options after a positional one."""  #290 (line in Coconut source)
-    if (isinstance)(env.policy, NoIntersperse) and parseWord(arg) == nothing:  #291 (line in Coconut source)
-        return _coconut_tail_call_of(env._replace)(policy=AllPositionals())  #291 (line in Coconut source)
-    return env  #291 (line in Coconut source)
+    if (isinstance)(env.policy, NoIntersperse) and parseWord(arg) == nothing:  #293 (line in Coconut source)
+        return _coconut_tail_call_of(env._replace)(policy=AllPositionals())  #292 (line in Coconut source)
+    return env  #293 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_after)  #289 (line in Coconut source)
@@ -2157,10 +2187,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_search)  #301 (line in Coconut
 def _search_opt(env: Env, p: Parser, word: (_coconut.typing.Tuple[str, Maybe[str]])) -> _Found:  #310 (line in Coconut source)
     _coconut_where_name_0, _coconut_where_val_0 = word  #312 (line in Coconut source)
 # (an abbreviation has to be of a long name)
-    _coconut_where_full_0 = _coconut_where_name_0 if not env.prefs.prefDisambiguate or not _coconut_where_name_0.startswith("--") else ((_coconut_where_name_0 if (__coconut_none_coalesce_0__ := _closest(_coconut_where_name_0, flatten(mapParser(lambda _, o: optionNames(o), p)))) is None else __coconut_none_coalesce_0__))  #314 (line in Coconut source)
+    _coconut_where_full_0 = _coconut_where_name_0 if not env.prefs.prefDisambiguate or not _coconut_where_name_0.startswith("--") else ((_coconut_where_name_0 if  #314 (line in Coconut source)
+        (__coconut_none_coalesce_0__ := _closest(_coconut_where_name_0, flatten(mapParser(lambda _, o: optionNames(o), p)))) is None else __coconut_none_coalesce_0__))  #315 (line in Coconut source)
 
     def _coconut_where_accepts_0(o: Option) -> bool:  #318 (line in Coconut source)
-        return (_coconut_where_full_0 in optionNames(o) and ((isinstance)(o.optMain, OptionReader) or _coconut_where_val_0 == nothing or not _coconut_where_full_0.startswith("--")))  #318 (line in Coconut source)
+        return (_coconut_where_full_0 in optionNames(o)  #319 (line in Coconut source)
+            and ((isinstance)(o.optMain, OptionReader) or _coconut_where_val_0 == nothing or not _coconut_where_full_0.startswith("--")))  #321 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_accepts_0, None, {"Option": lambda: Option, "bool": lambda: bool})  #318 (line in Coconut source)
@@ -2203,7 +2235,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_search_opt)  #310 (line in Coc
 
 @_coconut_tco  #325 (line in Coconut source)
 def _search_arg(env: Env, p: Parser, arg: str) -> _Found:  #325 (line in Coconut source)
-    _coconut_where_name_1 = arg if not env.prefs.prefDisambiguate else ((arg if (__coconut_none_coalesce_1__ := _closest(arg, flatten(mapParser(lambda _, o: _command_names(o), p)))) is None else __coconut_none_coalesce_1__))  #328 (line in Coconut source)
+    _coconut_where_name_1 = arg if not env.prefs.prefDisambiguate else (  #328 (line in Coconut source)
+        (arg if (__coconut_none_coalesce_1__ := _closest(arg, flatten(mapParser(lambda _, o: _command_names(o), p)))) is None else __coconut_none_coalesce_1__))  #329 (line in Coconut source)
 
     def _coconut_where_accepts_1(o: Option) -> bool:  #332 (line in Coconut source)
         return (isinstance)(o.optMain, ArgReader) or _coconut_where_name_1 in _command_names(o)  #332 (line in Coconut source)
@@ -2320,12 +2353,14 @@ else:  #339 (line in Coconut source)
                 _coconut_match_set_name_put = _coconut_match_args[2]  #342 (line in Coconut source)
                 _coconut_match_temp_110 = _coconut_match_args[3]  #342 (line in Coconut source)
                 _coconut_match_temp_111 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("rest")  #342 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_109, OptionReader)) and ((_coconut.isinstance(_coconut_match_temp_110, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_110, _coconut.list) or _coconut.isinstance(_coconut_match_temp_110, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_110) == 2):  #342 (line in Coconut source)
+                if (  #342 (line in Coconut source)
+                    _coconut.isinstance(_coconut_match_temp_109, OptionReader)) and ((_coconut.isinstance(_coconut_match_temp_110, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_110, _coconut.list) or _coconut.isinstance(_coconut_match_temp_110, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_110) == 2):  #343 (line in Coconut source)
                     _coconut_match_temp_112 = _coconut_match_fields(_coconut_match_temp_109, OptionReader, 'OptionReader', 4)  #342 (line in Coconut source)
                     _coconut_match_set_name_name = _coconut_match_temp_110[0]  #342 (line in Coconut source)
                     _coconut_match_temp_113 = _coconut_match_temp_110[1]  #342 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_match_temp_111  #342 (line in Coconut source)
-                    if (_coconut_match_temp_112 is not None) and (_coconut.isinstance(_coconut_match_temp_113, Just)):  #342 (line in Coconut source)
+                    if (_coconut_match_temp_112 is not None) and (  #342 (line in Coconut source)
+                        _coconut.isinstance(_coconut_match_temp_113, Just)):  #343 (line in Coconut source)
                         _coconut_match_set_name_reader = _coconut_match_temp_112[1]  #342 (line in Coconut source)
                         _coconut_match_temp_114 = _coconut_match_fields(_coconut_match_temp_113, Just, 'Just', 1)  #342 (line in Coconut source)
                         if _coconut_match_temp_114 is not None:  #342 (line in Coconut source)
@@ -2342,7 +2377,7 @@ else:  #339 (line in Coconut source)
                 if _coconut_match_check_16 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_110, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_110, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_110, _coconut.str_like_types)):  #342 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _take:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #342 (line in Coconut source)
 
-                return _coconut_tail_call_of(_read)(env, reader, name, val, put, rest)  #342 (line in Coconut source)
+                return _coconut_tail_call_of(_read)(env, reader, name, val, put, rest)  #344 (line in Coconut source)
 
         if not _coconut_match_check_16:  #345 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #345 (line in Coconut source)
@@ -2445,11 +2480,13 @@ else:  #339 (line in Coconut source)
                 _coconut_match_set_name_put = _coconut_match_args[2]  #349 (line in Coconut source)
                 _coconut_match_temp_124 = _coconut_match_args[3]  #349 (line in Coconut source)
                 _coconut_match_temp_125 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("rest")  #349 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_123, FlagReader)) and ((_coconut.isinstance(_coconut_match_temp_124, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_124, _coconut.list) or _coconut.isinstance(_coconut_match_temp_124, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_124) == 2):  #349 (line in Coconut source)
+                if (  #349 (line in Coconut source)
+                    _coconut.isinstance(_coconut_match_temp_123, FlagReader)) and ((_coconut.isinstance(_coconut_match_temp_124, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_124, _coconut.list) or _coconut.isinstance(_coconut_match_temp_124, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_124) == 2):  #350 (line in Coconut source)
                     _coconut_match_temp_126 = _coconut_match_fields(_coconut_match_temp_123, FlagReader, 'FlagReader', 2)  #349 (line in Coconut source)
                     _coconut_match_temp_127 = _coconut_match_temp_124[1]  #349 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_match_temp_125  #349 (line in Coconut source)
-                    if (_coconut_match_temp_126 is not None) and (_coconut.isinstance(_coconut_match_temp_127, Just)):  #349 (line in Coconut source)
+                    if (_coconut_match_temp_126 is not None) and (  #349 (line in Coconut source)
+                        _coconut.isinstance(_coconut_match_temp_127, Just)):  #350 (line in Coconut source)
                         _coconut_match_set_name_active = _coconut_match_temp_126[1]  #349 (line in Coconut source)
                         _coconut_match_temp_128 = _coconut_match_fields(_coconut_match_temp_127, Just, 'Just', 1)  #349 (line in Coconut source)
                         if _coconut_match_temp_128 is not None:  #349 (line in Coconut source)
@@ -2465,7 +2502,7 @@ else:  #339 (line in Coconut source)
                 if _coconut_match_check_16 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_124, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_124, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_124, _coconut.str_like_types)):  #349 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _take:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #349 (line in Coconut source)
 
-                return _coconut_tail_call_of(_run)(env, put(Nil(active)), ("-{_coconut_format_0}".format(_coconut_format_0=(more)), rest), True)  #349 (line in Coconut source)
+                return _coconut_tail_call_of(_run)(env, put(Nil(active)), ("-{_coconut_format_0}".format(_coconut_format_0=(more)), rest), True)  #351 (line in Coconut source)
 
         if not _coconut_match_check_16:  #352 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #352 (line in Coconut source)
@@ -2779,7 +2816,7 @@ else:  #369 (line in Coconut source)
                 rest = _coconut_match_set_name_rest  #376 (line in Coconut source)
 
                 if TYPE_CHECKING:  #377 (line in Coconut source)
-                    _coconut_lambda_7 = (lambda _coconut_lambda_arg_0: ([(_run(env._replace(tried=env.tried + (p,)), put(Nil(x)), unused, True)) for [x, unused, p] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #377 (line in Coconut source)
+                    _coconut_lambda_7 = (lambda _coconut_lambda_arg_0: ([(_run(env._replace(tried=env.tried + (p,)), put(Nil(x)), unused, True)) for [x, unused, p] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #379 (line in Coconut source)
                 else:  #377 (line in Coconut source)
                     @_coconut_tco  #377 (line in Coconut source)
                     @_coconut_match_params('1 _coconut_match_arg_0')  #377 (line in Coconut source)
@@ -2811,9 +2848,12 @@ else:  #369 (line in Coconut source)
                             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((x, unused, p)) => _run(env._replace(tried=env.tried + (p,)), put(Nil(x)), unused, True)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #377 (line in Coconut source)
                         if _coconut_match_check_18 is False:  #377 (line in Coconut source)
                             raise _coconut_FunctionMatchError('(def ((x, unused, p)) => _run(env._replace(tried=env.tried + (p,)), put(Nil(x)), unused, True)),', _coconut_match_args)  #377 (line in Coconut source)
-                        return _coconut_tail_call_of(_run)(env._replace(tried=env.tried + (p,)), put(Nil(x)), unused, True)  #377 (line in Coconut source)
+                        return _coconut_tail_call_of(_run)(env._replace(tried=env.tried + (p,)), put(Nil(x)), unused, True)  #379 (line in Coconut source)
 
-                return _coconut_tail_call_of((either))(Left, (((lambda _coconut_lambda_arg_0: ([(_run(env._replace(tried=env.tried + (p,)), put(Nil(x)), unused, True)) for [x, unused, p] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_7)), _run(_inside(env, ctx), ctx.info.infoParser, rest, False))  #377 (line in Coconut source)
+                return _coconut_tail_call_of((either))(  #377 (line in Coconut source)
+                    Left,  #378 (line in Coconut source)
+                    (((lambda _coconut_lambda_arg_0: ([(_run(env._replace(tried=env.tried + (p,)), put(Nil(x)), unused, True)) for [x, unused, p] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_7)),  #379 (line in Coconut source)
+                    _run(_inside(env, ctx), ctx.info.infoParser, rest, False))  #377 (line in Coconut source)
 
 
 
@@ -2835,7 +2875,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inside)  #383 (line in Coconut
 def _run_all(env: Env, p: Parser, args: T.Any) -> Either[Stopped, T.Any]:  #387 (line in Coconut source)
     """The value of p, if it uses all of args."""  #388 (line in Coconut source)
     if TYPE_CHECKING:  #389 (line in Coconut source)
-        _coconut_lambda_8 = (lambda _coconut_lambda_arg_0: ([(_unexpected(env, unused[0], q) if unused else Right(x)) for [x, unused, q] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #389 (line in Coconut source)
+        _coconut_lambda_8 = (lambda _coconut_lambda_arg_0: ([(_unexpected(env, unused[0], q) if unused else Right(x)) for [x, unused, q] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #390 (line in Coconut source)
     else:  #389 (line in Coconut source)
         @_coconut_tco  #389 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #389 (line in Coconut source)
@@ -2867,22 +2907,27 @@ def _run_all(env: Env, p: Parser, args: T.Any) -> Either[Stopped, T.Any]:  #387 
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'Left, (def ((x, unused, q)) => _unexpected(env, unused[0], q) if unused else Right(x))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #389 (line in Coconut source)
             if _coconut_match_check_19 is False:  #389 (line in Coconut source)
                 raise _coconut_FunctionMatchError('Left, (def ((x, unused, q)) => _unexpected(env, unused[0], q) if unused else Right(x))', _coconut_match_args)  #389 (line in Coconut source)
-            if unused:  #389 (line in Coconut source)
-                return _coconut_tail_call_of(_unexpected)(env, unused[0], q)  #389 (line in Coconut source)
-            return _coconut_tail_call_of(Right)(x)  #389 (line in Coconut source)
+            if unused:  #390 (line in Coconut source)
+                return _coconut_tail_call_of(_unexpected)(env, unused[0], q)  #390 (line in Coconut source)
+            return _coconut_tail_call_of(Right)(x)  #390 (line in Coconut source)
 
-    return _coconut_tail_call_of((either))(Left, (((lambda _coconut_lambda_arg_0: ([(_unexpected(env, unused[0], q) if unused else Right(x)) for [x, unused, q] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_8)), _run(env, p, args, False))  #389 (line in Coconut source)
+    return _coconut_tail_call_of((either))(  #389 (line in Coconut source)
+        Left, (((lambda _coconut_lambda_arg_0: ([(_unexpected(env, unused[0], q) if unused else Right(x)) for [x, unused, q] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_8)),  #390 (line in Coconut source)
+        _run(env, p, args, False))  #389 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_all)  #387 (line in Coconut source)
 
 
 @_coconut_tco  #394 (line in Coconut source)
-def runParserInfo(prefs: ParserPrefs, parser_info: ParserInfo, args: _coconut.typing.Iterable[str], completing: bool=False) -> Either[Stopped, T.Any]:  #394 (line in Coconut source)
+def runParserInfo(  #394 (line in Coconut source)
+    prefs: ParserPrefs, parser_info: ParserInfo, args: _coconut.typing.Iterable[str], completing: bool=False  #395 (line in Coconut source)
+    ) -> Either[Stopped, T.Any]:  #396 (line in Coconut source)
     """
     runParserInfo :: MonadP m => ParserInfo a -> Args -> m a
     """  #399 (line in Coconut source)
-    return _coconut_tail_call_of(_run_all)(Env(prefs, parser_info.infoPolicy, completing=completing), parser_info.infoParser, _cons_list(tuple(args)))  #400 (line in Coconut source)
+    return _coconut_tail_call_of(_run_all)(  #400 (line in Coconut source)
+        Env(prefs, parser_info.infoPolicy, completing=completing), parser_info.infoParser, _cons_list(tuple(args)))  #401 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runParserInfo)  #394 (line in Coconut source)
@@ -2907,4 +2952,15 @@ def commandContext(parser_info: ParserInfo, name: str) -> T.Tuple[Context, ...]:
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(commandContext)  #405 (line in Coconut source)
 
 
-__all__ = ["evalParser", "treeMapParser", "mapParser", "mapParserOptions", "parseWord", "Stopped", "Failed", "CompletesArg", "CompletesOptions", "runParserInfo", "commandContext"]  #415 (line in Coconut source)
+__all__ = [  #415 (line in Coconut source)
+    "evalParser",  #416 (line in Coconut source)
+    "treeMapParser",  #417 (line in Coconut source)
+    "mapParser",  #418 (line in Coconut source)
+    "mapParserOptions",  #419 (line in Coconut source)
+    "parseWord",  #420 (line in Coconut source)
+    "Stopped",  #421 (line in Coconut source)
+    "Failed",  #422 (line in Coconut source)
+    "CompletesArg",  #423 (line in Coconut source)
+    "CompletesOptions",  #424 (line in Coconut source)
+    "runParserInfo",  #425 (line in Coconut source)
+    "commandContext"]  #426 (line in Coconut source)

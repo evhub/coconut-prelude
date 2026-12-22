@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ce69840
+# __coconut_hash__ = 0xc27221c9
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Safe/Foldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ Each has a version that gives a Maybe (minimumMay), one that takes a default
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -447,4 +447,37 @@ def findJustSafe(pred: _coconut.typing.Callable[[T.Any], bool], xs: T.Any) -> T.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findJustSafe)  #203 (line in Coconut source)
 
 
-__all__ = ["foldl1May", "foldl1Def", "foldl1Note", "foldl1May_", "foldl1Def_", "foldl1Note_", "foldr1May", "foldr1Def", "foldr1Note", "minimumMay", "minimumDef", "minimumNote", "minimumByMay", "minimumByDef", "minimumByNote", "maximumMay", "maximumDef", "maximumNote", "maximumByMay", "maximumByDef", "maximumByNote", "minimumBound", "minimumBoundBy", "minimumBounded", "maximumBound", "maximumBoundBy", "maximumBounded", "findJust", "findJustDef", "findJustNote", "foldl1Safe", "foldr1Safe", "findJustSafe"]  #210 (line in Coconut source)
+__all__ = [  #210 (line in Coconut source)
+    "foldl1May",  #211 (line in Coconut source)
+    "foldl1Def",  #212 (line in Coconut source)
+    "foldl1Note",  #213 (line in Coconut source)
+    "foldl1May_",  #214 (line in Coconut source)
+    "foldl1Def_",  #215 (line in Coconut source)
+    "foldl1Note_",  #216 (line in Coconut source)
+    "foldr1May",  #217 (line in Coconut source)
+    "foldr1Def",  #218 (line in Coconut source)
+    "foldr1Note",  #219 (line in Coconut source)
+    "minimumMay",  #220 (line in Coconut source)
+    "minimumDef",  #221 (line in Coconut source)
+    "minimumNote",  #222 (line in Coconut source)
+    "minimumByMay",  #223 (line in Coconut source)
+    "minimumByDef",  #224 (line in Coconut source)
+    "minimumByNote",  #225 (line in Coconut source)
+    "maximumMay",  #226 (line in Coconut source)
+    "maximumDef",  #227 (line in Coconut source)
+    "maximumNote",  #228 (line in Coconut source)
+    "maximumByMay",  #229 (line in Coconut source)
+    "maximumByDef",  #230 (line in Coconut source)
+    "maximumByNote",  #231 (line in Coconut source)
+    "minimumBound",  #232 (line in Coconut source)
+    "minimumBoundBy",  #233 (line in Coconut source)
+    "minimumBounded",  #234 (line in Coconut source)
+    "maximumBound",  #235 (line in Coconut source)
+    "maximumBoundBy",  #236 (line in Coconut source)
+    "maximumBounded",  #237 (line in Coconut source)
+    "findJust",  #238 (line in Coconut source)
+    "findJustDef",  #239 (line in Coconut source)
+    "findJustNote",  #240 (line in Coconut source)
+    "foldl1Safe",  #241 (line in Coconut source)
+    "foldr1Safe",  #242 (line in Coconut source)
+    "findJustSafe"]  #243 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe01c483f
+# __coconut_hash__ = 0x5b4f790d
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_foldl.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -115,7 +115,14 @@ import prelude.Pipes.Prelude as P  #15 (line in Coconut source)
 
 def test_folds() -> None:  #18 (line in Coconut source)
     xs = [3, 1, 4, 1, 5]  #19 (line in Coconut source)
-    results: T.Any = [(L.sum, 14), (L.product, 60), (L.length, 5), (L.null, False), (L.mean, 2.8), (L.head, Just(3)), (L.last, Just(5)), (L.lastDef(0), 5), (L.lastN(2), [1, 5]), (L.maximum, Just(5)), (L.minimum, Just(1)), (L.elem(4), True), (L.notElem(4), False), (L.find((_coconut_complex_partial(_coconut.operator.gt, {1: 3}, 2, ()))), Just(4)), (L.findIndex((_coconut_complex_partial(_coconut.operator.gt, {1: 3}, 2, ()))), Just(2)), (L.elemIndex(9), nothing), (L.index(1), Just(1)), (L.index(9), nothing), (L.list, xs), (L.revList, xs[::-1]), (L.nub, [3, 1, 4, 5]), (L.eqNub, [3, 1, 4, 5]), (L.set, frozenset(xs)), (L.vector, tuple(xs)), (L.all((_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ()))), True), (L.any((_coconut_complex_partial(_coconut.operator.gt, {1: 9}, 2, ()))), False), (L.maximumBy(compare), Just(5)), (L.minimumBy(compare), Just(1)), (L.premap(str, L.mconcat), "31415"), (L.foldMap(Sum, ((lambda _coconut_obj: _coconut_obj.getSum) if TYPE_CHECKING else _coconut.operator.attrgetter("getSum"))), 14)]  #20 (line in Coconut source)
+    results: T.Any = [  #20 (line in Coconut source)
+        (L.sum, 14), (L.product, 60), (L.length, 5), (L.null, False), (L.mean, 2.8), (L.head, Just(3)),  #21 (line in Coconut source)
+        (L.last, Just(5)), (L.lastDef(0), 5), (L.lastN(2), [1, 5]), (L.maximum, Just(5)), (L.minimum, Just(1)),  #22 (line in Coconut source)
+        (L.elem(4), True), (L.notElem(4), False), (L.find((_coconut_complex_partial(_coconut.operator.gt, {1: 3}, 2, ()))), Just(4)), (L.findIndex((_coconut_complex_partial(_coconut.operator.gt, {1: 3}, 2, ()))), Just(2)),  #23 (line in Coconut source)
+        (L.elemIndex(9), nothing), (L.index(1), Just(1)), (L.index(9), nothing), (L.list, xs), (L.revList, xs[::-1]),  #24 (line in Coconut source)
+        (L.nub, [3, 1, 4, 5]), (L.eqNub, [3, 1, 4, 5]), (L.set, frozenset(xs)), (L.vector, tuple(xs)),  #25 (line in Coconut source)
+        (L.all((_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ()))), True), (L.any((_coconut_complex_partial(_coconut.operator.gt, {1: 9}, 2, ()))), False), (L.maximumBy(compare), Just(5)), (L.minimumBy(compare), Just(1)),  #26 (line in Coconut source)
+        (L.premap(str, L.mconcat), "31415"), (L.foldMap(Sum, ((lambda _coconut_obj: _coconut_obj.getSum) if TYPE_CHECKING else _coconut.operator.attrgetter("getSum"))), 14)]  #27 (line in Coconut source)
     assert [L.fold(f, xs) for f, _ in results] == [expected for _, expected in results]  #29 (line in Coconut source)
     some: T.Any = (L.sum, L.length, L.null, L.head, L.mean, L.variance, L.lastN(3))  #30 (line in Coconut source)
     assert [L.fold(f, []) for f in some] == [0, 0, True, nothing, 0, 0, []]  #31 (line in Coconut source)
@@ -171,7 +178,8 @@ def test_changing_input() -> None:  #65 (line in Coconut source)
     assert (L.fold(L.drop(3, L.sum), [10, 20, 30, 1, 2, 3]), L.fold(L.drop(10, L.sum), [1,])) == (6, 0)  #69 (line in Coconut source)
     assert L.fold(L.either(L.sum, L.mconcat), [Left(1), Right("a"), Left(2), Right("b")]) == (3, "ab")  #70 (line in Coconut source)
     assert L.fold(L.nest(L.sum), [Just(1), Just(2)]) == Just(3)  #71 (line in Coconut source)
-    assert (L.fold(L.nest(L.sum), [Just(1), nothing]), L.fold(L.nest(L.sum), [[1, 2], [10, 20]])) == (nothing, [11, 21, 12, 22])  #72 (line in Coconut source)
+    assert (L.fold(L.nest(L.sum), [Just(1), nothing]), L.fold(L.nest(L.sum), [[1, 2], [10, 20]])) == (  #72 (line in Coconut source)
+        nothing, [11, 21, 12, 22])  #73 (line in Coconut source)
     assert L.fold(L.handles(_Just, L.sum), [Just(1), nothing, Just(2)]) == 3  #75 (line in Coconut source)
     assert L.fold(L.handles(_coconut_forward_compose(traversed, traversed), L.sum), [[nothing, Just(2)], [Just(13), nothing]]) == 15  #76 (line in Coconut source)
     assert L.fold(L.handles(L.filtered(lambda n: n % 2 == 0), L.sum), range(1, 11)) == 30  #77 (line in Coconut source)

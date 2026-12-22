@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xab59c2b
+# __coconut_hash__ = 0x8830ee49
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TMVar.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Control.Concurrent.STM.TMVar: transactional MVars.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -207,7 +207,8 @@ def takeTMVar(m: TMVar[_coconut_typevar_A_4]) -> STM[_coconut_typevar_A_4]:  #51
     takeTMVar :: TMVar a -> STM a
     -- empties m, retrying while it's empty
     """  #55 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(m.tvar), (lambda x: (seqM)(writeTVar(m.tvar, nothing), STM.__pure__(x.x)) if (isinstance)(x, Just) else retry))  #56 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(m.tvar),  #56 (line in Coconut source)
+        (lambda x: (seqM)(writeTVar(m.tvar, nothing), STM.__pure__(x.x)) if (isinstance)(x, Just) else retry))  #57 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeTMVar)  #51 (line in Coconut source)
@@ -247,7 +248,8 @@ def tryPutTMVar(m: TMVar[_coconut_typevar_A_7], value: _coconut_typevar_A_7) -> 
     """
     tryPutTMVar :: TMVar a -> a -> STM Bool
     """  #79 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(m.tvar), (lambda x: STM.__pure__(False) if (isinstance)(x, Just) else (seqM)(writeTVar(m.tvar, Just(value)), STM.__pure__(True))))  #80 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(m.tvar),  #80 (line in Coconut source)
+        (lambda x: STM.__pure__(False) if (isinstance)(x, Just) else (seqM)(writeTVar(m.tvar, Just(value)), STM.__pure__(True))))  #81 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPutTMVar)  #76 (line in Coconut source)
@@ -319,4 +321,19 @@ def mkWeakTMVar(tmvar: TMVar[_coconut_typevar_A_11], finalizer: IO[T.Any]) -> IO
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakTMVar)  #116 (line in Coconut source)
 
 
-__all__ = ["TMVar", "newTMVar", "newEmptyTMVar", "newTMVarIO", "newEmptyTMVarIO", "takeTMVar", "tryTakeTMVar", "readTMVar", "tryReadTMVar", "putTMVar", "tryPutTMVar", "swapTMVar", "writeTMVar", "isEmptyTMVar", "mkWeakTMVar"]  #123 (line in Coconut source)
+__all__ = [  #123 (line in Coconut source)
+    "TMVar",  #124 (line in Coconut source)
+    "newTMVar",  #125 (line in Coconut source)
+    "newEmptyTMVar",  #126 (line in Coconut source)
+    "newTMVarIO",  #127 (line in Coconut source)
+    "newEmptyTMVarIO",  #128 (line in Coconut source)
+    "takeTMVar",  #129 (line in Coconut source)
+    "tryTakeTMVar",  #130 (line in Coconut source)
+    "readTMVar",  #131 (line in Coconut source)
+    "tryReadTMVar",  #132 (line in Coconut source)
+    "putTMVar",  #133 (line in Coconut source)
+    "tryPutTMVar",  #134 (line in Coconut source)
+    "swapTMVar",  #135 (line in Coconut source)
+    "writeTMVar",  #136 (line in Coconut source)
+    "isEmptyTMVar",  #137 (line in Coconut source)
+    "mkWeakTMVar"]  #138 (line in Coconut source)

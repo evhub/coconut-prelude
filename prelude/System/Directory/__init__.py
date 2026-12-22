@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x41fff05a
+# __coconut_hash__ = 0x3b3a78c1
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/System/Directory/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ which does nothing until it's run.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -151,7 +151,8 @@ def createDirectoryIfMissing(parents: bool, path: str) -> IO[Unit]:  #41 (line i
     """  #45 (line in Coconut source)
     if parents:  #46 (line in Coconut source)
         return _coconut_tail_call_of(_unit_io)(_os.makedirs, path, exist_ok=True)  #46 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: () if _os.path.isdir(path) else ident((), side_effect=lambda _: _os.mkdir(path)))  #46 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #46 (line in Coconut source)
+        lambda: () if _os.path.isdir(path) else ident((), side_effect=lambda _: _os.mkdir(path)))  #47 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(createDirectoryIfMissing)  #41 (line in Coconut source)
@@ -184,7 +185,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeDirectoryRecursive)  #59 
 def _remove_path(path: str) -> None:  #66 (line in Coconut source)
     if _os.path.isdir(path) and not _os.path.islink(path):  #67 (line in Coconut source)
         return _coconut_tail_call_of(_shutil.rmtree)(path)  #67 (line in Coconut source)
-    if _os.path.lexists(path):  #67 (line in Coconut source)
+    if _os.path.lexists(path):  #69 (line in Coconut source)
         return _coconut_tail_call_of(_os.remove)(path)  #67 (line in Coconut source)
     return None  #67 (line in Coconut source)
 
@@ -361,7 +362,10 @@ def getAppUserDataDirectory(app: str) -> IO[str]:  #180 (line in Coconut source)
     getAppUserDataDirectory :: String -> IO FilePath
     -- e.g. ~/.app on POSIX and %APPDATA%/app on Windows
     """  #184 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _os.path.join(_os.environ["APPDATA"], app) if _os.name == "nt" and "APPDATA" in _os.environ else _os.path.join(_os.path.expanduser("~"), "." + app))  #185 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #185 (line in Coconut source)
+        lambda: _os.path.join(  #186 (line in Coconut source)
+            _os.environ["APPDATA"], app  #187 (line in Coconut source)
+        ) if _os.name == "nt" and "APPDATA" in _os.environ else _os.path.join(_os.path.expanduser("~"), "." + app))  #188 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAppUserDataDirectory)  #180 (line in Coconut source)
@@ -630,7 +634,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_absolute_or)  #227 (line in Co
 @_coconut_tco  #232 (line in Coconut source)
 def _xdg_directory(kind: XdgDirectory, path: str) -> str:  #232 (line in Coconut source)
     _coconut_where_var_0, _coconut_where_posix_0, (_coconut_where_windows_var_0, _coconut_where_windows_0) = _xdg_place(kind)  #234 (line in Coconut source)
-    _coconut_where_default_0 = _os.path.join(_os.path.expanduser("~"), _coconut_where_posix_0) if _os.name != "nt" else _os.path.join(_os.environ.get(_coconut_where_windows_var_0, _os.path.expanduser("~")), _coconut_where_windows_0)  #235 (line in Coconut source)
+    _coconut_where_default_0 = _os.path.join(  #235 (line in Coconut source)
+        _os.path.expanduser("~"),  #236 (line in Coconut source)
+        _coconut_where_posix_0) if _os.name != "nt" else _os.path.join(_os.environ.get(_coconut_where_windows_var_0, _os.path.expanduser("~")), _coconut_where_windows_0)  #237 (line in Coconut source)
     _coconut_where_base_0 = _absolute_or(_os.environ.get(_coconut_where_var_0, ""), _coconut_where_default_0)  #238 (line in Coconut source)
 
 
@@ -718,7 +724,10 @@ else:  #250 (line in Coconut source)
 
 @_coconut_tco  #259 (line in Coconut source)
 def _xdg_list(var: str, posix: T.List[str]) -> IO[T.List[str]]:  #259 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (splitSearchPath(_os.environ[var]) if _os.environ.get(var) else posix if _os.name != "nt" else [_os.environ.get("PROGRAMDATA", "C:\\ProgramData"),]))  #260 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (  #260 (line in Coconut source)
+        splitSearchPath(_os.environ[var]) if _os.environ.get(var)  #261 (line in Coconut source)
+        else posix if _os.name != "nt"  #262 (line in Coconut source)
+        else [_os.environ.get("PROGRAMDATA", "C:\\ProgramData"),]))  #263 (line in Coconut source)
 
 
 #: getUserDocumentsDirectory :: IO FilePath
@@ -726,7 +735,8 @@ def _xdg_list(var: str, posix: T.List[str]) -> IO[T.List[str]]:  #259 (line in C
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_xdg_list)  #259 (line in Coconut source)
 
 
-getUserDocumentsDirectory: IO[str] = IO(lambda: _os.path.join(_os.path.expanduser("~"), "Documents") if _os.name == "nt" else _os.path.expanduser("~"))  #269 (line in Coconut source)
+getUserDocumentsDirectory: IO[str] = IO(  #269 (line in Coconut source)
+    lambda: _os.path.join(_os.path.expanduser("~"), "Documents") if _os.name == "nt" else _os.path.expanduser("~"))  #270 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #269 (line in Coconut source)
 
 #: getExecSearchPath :: IO [FilePath]
@@ -1088,7 +1098,11 @@ def _get_permissions(path: str) -> Permissions:  #490 (line in Coconut source)
     if not _os.path.exists(path):  #491 (line in Coconut source)
         raise FileNotFoundError(path)  #492 (line in Coconut source)
     is_dir = _os.path.isdir(path)  #493 (line in Coconut source)
-    return Permissions(readable=_os.access(path, _os.R_OK), writable=_os.access(path, _os.W_OK), executable=not is_dir and _os.access(path, _os.X_OK), searchable=is_dir and _os.access(path, _os.X_OK))  #494 (line in Coconut source)
+    return Permissions(  #494 (line in Coconut source)
+        readable=_os.access(path, _os.R_OK),  #495 (line in Coconut source)
+        writable=_os.access(path, _os.W_OK),  #496 (line in Coconut source)
+        executable=not is_dir and _os.access(path, _os.X_OK),  #497 (line in Coconut source)
+        searchable=is_dir and _os.access(path, _os.X_OK))  #498 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_permissions)  #490 (line in Coconut source)
@@ -1108,7 +1122,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPermissions)  #502 (line in 
 
 @_coconut_tco  #510 (line in Coconut source)
 def _set_permissions(path: str, p: Permissions) -> None:  #510 (line in Coconut source)
-    _coconut_where_bits_0 = [(p.readable, _stat.S_IRUSR), (p.writable, _stat.S_IWUSR), (p.executable or p.searchable, _stat.S_IXUSR)]  #512 (line in Coconut source)
+    _coconut_where_bits_0 = [  #512 (line in Coconut source)
+        (p.readable, _stat.S_IRUSR),  #513 (line in Coconut source)
+        (p.writable, _stat.S_IWUSR),  #514 (line in Coconut source)
+        (p.executable or p.searchable, _stat.S_IXUSR)]  #515 (line in Coconut source)
     _coconut_where_others_0 = _os.stat(path).st_mode & ~(_stat.S_IRUSR | _stat.S_IWUSR | _stat.S_IXUSR)  #517 (line in Coconut source)
     _coconut_where_mode_0 = reduce((_coconut.operator.or_), (bit for on, bit in _coconut_where_bits_0 if on), _coconut_where_others_0)  #518 (line in Coconut source)
 
@@ -1147,4 +1164,72 @@ def copyPermissions(source: str, target: str) -> IO[Unit]:  #535 (line in Coconu
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyPermissions)  #535 (line in Coconut source)
 
 
-__all__ = ["createDirectory", "createDirectoryIfMissing", "removeDirectory", "removeDirectoryRecursive", "removePathForcibly", "removeFile", "renameFile", "renameDirectory", "renamePath", "copyFile", "copyFileWithMetadata", "createFileLink", "createDirectoryLink", "listDirectory", "getDirectoryContents", "getCurrentDirectory", "setCurrentDirectory", "withCurrentDirectory", "getHomeDirectory", "getTemporaryDirectory", "getAppUserDataDirectory", "makeAbsolute", "canonicalizePath", "makeRelativeToCurrentDirectory", "doesPathExist", "doesFileExist", "doesDirectoryExist", "pathIsSymbolicLink", "getSymbolicLinkTarget", "exeExtension", "findExecutable", "findFiles", "findFilesWith", "findFile", "getFileSize", "getModificationTime", "getAccessTime", "Permissions", "emptyPermissions", "setOwnerReadable", "setOwnerWritable", "setOwnerExecutable", "setOwnerSearchable", "getPermissions", "setPermissions", "XdgDirectory", "XdgData", "XdgConfig", "XdgCache", "XdgState", "getXdgDirectory", "XdgDirectoryList", "XdgDataDirs", "XdgConfigDirs", "getXdgDirectoryList", "getUserDocumentsDirectory", "getExecSearchPath", "findExecutables", "findExecutablesInDirectories", "findFileWith", "removeDirectoryLink", "readable", "writable", "executable", "searchable", "copyPermissions", "setAccessTime", "setModificationTime"]  #542 (line in Coconut source)
+__all__ = [  #542 (line in Coconut source)
+    "createDirectory",  #543 (line in Coconut source)
+    "createDirectoryIfMissing",  #544 (line in Coconut source)
+    "removeDirectory",  #545 (line in Coconut source)
+    "removeDirectoryRecursive",  #546 (line in Coconut source)
+    "removePathForcibly",  #547 (line in Coconut source)
+    "removeFile",  #548 (line in Coconut source)
+    "renameFile",  #549 (line in Coconut source)
+    "renameDirectory",  #550 (line in Coconut source)
+    "renamePath",  #551 (line in Coconut source)
+    "copyFile",  #552 (line in Coconut source)
+    "copyFileWithMetadata",  #553 (line in Coconut source)
+    "createFileLink",  #554 (line in Coconut source)
+    "createDirectoryLink",  #555 (line in Coconut source)
+    "listDirectory",  #556 (line in Coconut source)
+    "getDirectoryContents",  #557 (line in Coconut source)
+    "getCurrentDirectory",  #558 (line in Coconut source)
+    "setCurrentDirectory",  #559 (line in Coconut source)
+    "withCurrentDirectory",  #560 (line in Coconut source)
+    "getHomeDirectory",  #561 (line in Coconut source)
+    "getTemporaryDirectory",  #562 (line in Coconut source)
+    "getAppUserDataDirectory",  #563 (line in Coconut source)
+    "makeAbsolute",  #564 (line in Coconut source)
+    "canonicalizePath",  #565 (line in Coconut source)
+    "makeRelativeToCurrentDirectory",  #566 (line in Coconut source)
+    "doesPathExist",  #567 (line in Coconut source)
+    "doesFileExist",  #568 (line in Coconut source)
+    "doesDirectoryExist",  #569 (line in Coconut source)
+    "pathIsSymbolicLink",  #570 (line in Coconut source)
+    "getSymbolicLinkTarget",  #571 (line in Coconut source)
+    "exeExtension",  #572 (line in Coconut source)
+    "findExecutable",  #573 (line in Coconut source)
+    "findFiles",  #574 (line in Coconut source)
+    "findFilesWith",  #575 (line in Coconut source)
+    "findFile",  #576 (line in Coconut source)
+    "getFileSize",  #577 (line in Coconut source)
+    "getModificationTime",  #578 (line in Coconut source)
+    "getAccessTime",  #579 (line in Coconut source)
+    "Permissions",  #580 (line in Coconut source)
+    "emptyPermissions",  #581 (line in Coconut source)
+    "setOwnerReadable",  #582 (line in Coconut source)
+    "setOwnerWritable",  #583 (line in Coconut source)
+    "setOwnerExecutable",  #584 (line in Coconut source)
+    "setOwnerSearchable",  #585 (line in Coconut source)
+    "getPermissions",  #586 (line in Coconut source)
+    "setPermissions",  #587 (line in Coconut source)
+    "XdgDirectory",  #588 (line in Coconut source)
+    "XdgData",  #589 (line in Coconut source)
+    "XdgConfig",  #590 (line in Coconut source)
+    "XdgCache",  #591 (line in Coconut source)
+    "XdgState",  #592 (line in Coconut source)
+    "getXdgDirectory",  #593 (line in Coconut source)
+    "XdgDirectoryList",  #594 (line in Coconut source)
+    "XdgDataDirs",  #595 (line in Coconut source)
+    "XdgConfigDirs",  #596 (line in Coconut source)
+    "getXdgDirectoryList",  #597 (line in Coconut source)
+    "getUserDocumentsDirectory",  #598 (line in Coconut source)
+    "getExecSearchPath",  #599 (line in Coconut source)
+    "findExecutables",  #600 (line in Coconut source)
+    "findExecutablesInDirectories",  #601 (line in Coconut source)
+    "findFileWith",  #602 (line in Coconut source)
+    "removeDirectoryLink",  #603 (line in Coconut source)
+    "readable",  #604 (line in Coconut source)
+    "writable",  #605 (line in Coconut source)
+    "executable",  #606 (line in Coconut source)
+    "searchable",  #607 (line in Coconut source)
+    "copyPermissions",  #608 (line in Coconut source)
+    "setAccessTime",  #609 (line in Coconut source)
+    "setModificationTime"]  #610 (line in Coconut source)

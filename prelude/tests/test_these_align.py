@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xceae9cb7
+# __coconut_hash__ = 0x4fbecb5c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_these_align.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -187,7 +187,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_these_instances)  #82 (lin
 
 def test_these_semigroup_and_monad() -> None:  #97 (line in Coconut source)
 # the heres and the theres mappend separately
-    table = [(This([1,]), This([2,]), This([1, 2])), (This([1,]), That("b"), These([1,], "b")), (That("a"), This([2,]), These([2,], "a")), (That("a"), That("b"), That("ab")), (These([1,], "a"), These([2,], "b"), These([1, 2], "ab")), (These([1,], "a"), This([2,]), These([1, 2], "a"))]  #99 (line in Coconut source)
+    table = [  #99 (line in Coconut source)
+        (This([1,]), This([2,]), This([1, 2])),  #100 (line in Coconut source)
+        (This([1,]), That("b"), These([1,], "b")),  #101 (line in Coconut source)
+        (That("a"), This([2,]), These([2,], "a")),  #102 (line in Coconut source)
+        (That("a"), That("b"), That("ab")),  #103 (line in Coconut source)
+        (These([1,], "a"), These([2,], "b"), These([1, 2], "ab")),  #104 (line in Coconut source)
+        (These([1,], "a"), This([2,]), These([1, 2], "a"))]  #105 (line in Coconut source)
     assert [mappend(x, y) for x, y, _ in table] == [expected for _, _, expected in table]  #107 (line in Coconut source)
     step = lambda x: These(["saw {_coconut_format_0}".format(_coconut_format_0=(x)),], x + 1)  #108 (line in Coconut source)
     assert (bind)(These(["start",], 1), step) == These(["start", "saw 1"], 2)  #109 (line in Coconut source)
@@ -224,7 +230,10 @@ def test_these_combinators() -> None:  #129 (line in Coconut source)
     assert [justThere(t) for t in ts] == [nothing, Just("a"), Just("b")]  #134 (line in Coconut source)
     assert (list(catThis(ts)), list(catThat(ts)), list(catThese(ts))) == ([1,], ["a",], [(2, "b"),])  #135 (line in Coconut source)
     assert (list(catHere(ts)), list(catThere(ts))) == ([1, 2], ["a", "b"])  #136 (line in Coconut source)
-    assert [(isThis(t), isThese(t), hasHere(t), hasThere(t)) for t in ts] == [(True, False, True, False), (False, False, False, True), (False, True, True, True)]  #137 (line in Coconut source)
+    assert [(isThis(t), isThese(t), hasHere(t), hasThere(t)) for t in ts] == [  #137 (line in Coconut source)
+        (True, False, True, False),  #138 (line in Coconut source)
+        (False, False, False, True),  #139 (line in Coconut source)
+        (False, True, True, True)]  #140 (line in Coconut source)
     assert [swapThese(t) for t in ts] == [That(1), This("a"), These("b", 2)]  #142 (line in Coconut source)
     assert [mapThis((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), t) for t in ts] == [This(2), That("a"), These(2, "b")]  #143 (line in Coconut source)
     assert [mapThat((((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper"))), t) for t in ts] == [This(1), That("A"), These(2, "b")]  #144 (line in Coconut source)
@@ -260,7 +269,14 @@ def test_these_combinators() -> None:  #129 (line in Coconut source)
 
     assert mapThese((((lambda _coconut_lambda_arg_0: ([((x * 2, y * 2)) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), These(2, "b")) == These(4, "bb")  #145 (line in Coconut source)
     assert mapHere(str, These(1, 2)) == These("1", 2)  #146 (line in Coconut source)
-    nested = [This(This(1)), This(That(2)), This(These(1, 2)), That(3), These(This(1), 3), These(That(2), 3), These(These(1, 2), 3)]  #147 (line in Coconut source)
+    nested = [  #147 (line in Coconut source)
+        This(This(1)),  #148 (line in Coconut source)
+        This(That(2)),  #149 (line in Coconut source)
+        This(These(1, 2)),  #150 (line in Coconut source)
+        That(3),  #151 (line in Coconut source)
+        These(This(1), 3),  #152 (line in Coconut source)
+        These(That(2), 3),  #153 (line in Coconut source)
+        These(These(1, 2), 3)]  #154 (line in Coconut source)
     assert [unassocThese(assocThese(t)) for t in nested] == nested  #156 (line in Coconut source)
 
 
@@ -298,7 +314,9 @@ def test_align_other_instances() -> None:  #178 (line in Coconut source)
     assert align(NonEmpty(1, [2,]), NonEmpty(3, [])) == NonEmpty(These(1, 3), [This(2),])  #184 (line in Coconut source)
     assert align(Seq(1), Seq(2, 3)) == Seq(These(1, 2), That(3))  #185 (line in Coconut source)
     assert align(Identity(1), Identity(2)) == Identity(These(1, 2))  #186 (line in Coconut source)
-    aligned: Node[These_[int, int]] = Node(These(1, 5), [Node(These(2, 6), [Node(That(7), []),]), Node(This(3), [Node(This(4), []),])])  #187 (line in Coconut source)
+    aligned: Node[These_[int, int]] = Node(  #187 (line in Coconut source)
+        These(1, 5),  #188 (line in Coconut source)
+        [Node(These(2, 6), [Node(That(7), []),]), Node(This(3), [Node(This(4), []),])])  #189 (line in Coconut source)
     assert align(Node(1, [Node(2, []), Node(3, [Node(4, []),])]), Node(5, [Node(6, [Node(7, []),]),])) == aligned  #191 (line in Coconut source)
     assert align((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())))(5) == These(6, 10)  #192 (line in Coconut source)
     assert alignWith(_coconut_partial(mergeThese, (_coconut.operator.add)), [1, 2], [10,]) == [11, 2]  #193 (line in Coconut source)

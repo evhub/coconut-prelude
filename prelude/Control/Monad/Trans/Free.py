@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1e224c6b
+# __coconut_hash__ = 0x5a98950f
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Free.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ instruction fx, whose fields hold the rest of the program.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -834,7 +834,9 @@ def cutoff(n: int, m: T.Any) -> FreeT:  #224 (line in Coconut source)
     cutoff :: (Functor f, Monad m) => Integer -> FreeT f m a -> FreeT f m (Maybe a)
     -- m's result, or Nothing if it needs more than n instructions
     """  #228 (line in Coconut source)
-    return FreeT(pure(Pure(nothing)) if n <= 0 else _fold_step(_coconut_base_compose(Just, (Pure, 0, False), (pure, 0, False)), lambda fx: pure(Free(fmap(_later(_coconut_partial(cutoff, n - 1)), fx))), m))  #229 (line in Coconut source)
+    return FreeT(  #229 (line in Coconut source)
+        pure(Pure(nothing)) if n <= 0  #230 (line in Coconut source)
+        else _fold_step(_coconut_base_compose(Just, (Pure, 0, False), (pure, 0, False)), lambda fx: pure(Free(fmap(_later(_coconut_partial(cutoff, n - 1)), fx))), m))  #231 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(cutoff)  #224 (line in Coconut source)
@@ -848,7 +850,8 @@ def partialIterT(n: int, nat: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any
     """  #239 (line in Coconut source)
     if n <= 0:  #240 (line in Coconut source)
         return _coconut_tail_call_of(asFreeT)(m)  #240 (line in Coconut source)
-    return FreeT(_fold_step(_coconut_base_compose(Pure, (pure, 0, False)), lambda fx: _coconut_base_compose((bind)(nat(fx), _coconut_partial(partialIterT, n - 1, nat)), (runFreeT, 0, False)), m))  #240 (line in Coconut source)
+    return FreeT(  #240 (line in Coconut source)
+        _fold_step(_coconut_base_compose(Pure, (pure, 0, False)), lambda fx: _coconut_base_compose((bind)(nat(fx), _coconut_partial(partialIterT, n - 1, nat)), (runFreeT, 0, False)), m))  #241 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(partialIterT)  #235 (line in Coconut source)
@@ -859,7 +862,8 @@ def intersperseT(fx: T.Any, m: T.Any) -> FreeT:  #245 (line in Coconut source)
     intersperseT :: (Monad m, Functor f) => f a -> FreeT f m b -> FreeT f m b
     -- runs the instruction fx between every two instructions of m
     """  #249 (line in Coconut source)
-    return FreeT(_fold_step(_coconut_base_compose(Pure, (pure, 0, False)), lambda step: pure(Free(fmap(_later(_coconut_partial(iterTM, _coconut_partial(_with_instruction, fx))), step))), m))  #250 (line in Coconut source)
+    return FreeT(_fold_step(  #250 (line in Coconut source)
+        _coconut_base_compose(Pure, (pure, 0, False)), lambda step: pure(Free(fmap(_later(_coconut_partial(iterTM, _coconut_partial(_with_instruction, fx))), step))), m))  #251 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersperseT)  #245 (line in Coconut source)
@@ -886,4 +890,24 @@ def intercalateT(sep: T.Any, m: T.Any) -> T.Any:  #260 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalateT)  #260 (line in Coconut source)
 
 
-__all__ = ["FreeF", "Pure", "Free", "FreeT", "asFreeT", "runFreeT", "wrap", "liftF", "iterT", "iterTM", "foldFreeT", "retractT", "hoistFreeT", "transFreeT", "joinFreeT", "toFreeT", "cutoff", "partialIterT", "intersperseT", "intercalateT"]  #268 (line in Coconut source)
+__all__ = [  #268 (line in Coconut source)
+    "FreeF",  #269 (line in Coconut source)
+    "Pure",  #270 (line in Coconut source)
+    "Free",  #271 (line in Coconut source)
+    "FreeT",  #272 (line in Coconut source)
+    "asFreeT",  #273 (line in Coconut source)
+    "runFreeT",  #274 (line in Coconut source)
+    "wrap",  #275 (line in Coconut source)
+    "liftF",  #276 (line in Coconut source)
+    "iterT",  #277 (line in Coconut source)
+    "iterTM",  #278 (line in Coconut source)
+    "foldFreeT",  #279 (line in Coconut source)
+    "retractT",  #280 (line in Coconut source)
+    "hoistFreeT",  #281 (line in Coconut source)
+    "transFreeT",  #282 (line in Coconut source)
+    "joinFreeT",  #283 (line in Coconut source)
+    "toFreeT",  #284 (line in Coconut source)
+    "cutoff",  #285 (line in Coconut source)
+    "partialIterT",  #286 (line in Coconut source)
+    "intersperseT",  #287 (line in Coconut source)
+    "intercalateT"]  #288 (line in Coconut source)

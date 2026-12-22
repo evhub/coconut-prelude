@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x73d7a5ae
+# __coconut_hash__ = 0x1e08c8f2
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_logger.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -201,7 +201,8 @@ def logged(m: T.Any) -> T.List[T.Any]:  #56 (line in Coconut source)
     @do  #59 (line in Coconut source)
     async def go() -> IO[T.List[T.Any]]:  #60 (line in Coconut source)
         log = await newIORef([])  #61 (line in Coconut source)
-        await runLoggingT(m, lambda _, source, level, msg: atomicModifyIORef_(log, lambda old: ([*old, (level, source, msg)], ())))  #62 (line in Coconut source)
+        await runLoggingT(m, lambda _, source, level, msg: atomicModifyIORef_(log, lambda old: (  #62 (line in Coconut source)
+            [*old, (level, source, msg)], ())))  #63 (line in Coconut source)
         return readIORef(log)  #65 (line in Coconut source)
 
 
@@ -215,7 +216,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged)  #56 (line in Coconut s
 
 
 def test_filtering() -> None:  #70 (line in Coconut source)
-    assert logged(filterLogger(lambda _, level: level >= LevelWarn(), work(1))) == [(LevelOther("Trace"), "", "traced"), (LevelWarn(), "db", "slow")]  #71 (line in Coconut source)
+    assert logged(filterLogger(lambda _, level: level >= LevelWarn(), work(1))) == [  #71 (line in Coconut source)
+        (LevelOther("Trace"), "", "traced"), (LevelWarn(), "db", "slow")]  #72 (line in Coconut source)
     assert logged(filterLogger(lambda source, _: source == "db", work(1))) == [(LevelWarn(), "db", "slow"),]  #74 (line in Coconut source)
     assert unIO(runNoLoggingT(work(4))) == 8  #75 (line in Coconut source)
     assert LevelDebug() < LevelInfo() < LevelWarn() < LevelError() < LevelOther("a") < LevelOther("b")  #76 (line in Coconut source)
@@ -229,7 +231,8 @@ def test_places() -> None:  #79 (line in Coconut source)
     assert [msg for *_, msg in lines] == ["here", "nowhere"]  #81 (line in Coconut source)
     assert lines[0][0].srcLocModule == "prelude.tests.test_logger" and lines[1][0] == defaultLoc  #82 (line in Coconut source)
     place = SrcLoc("Main", "main.coco", 3)  #83 (line in Coconut source)
-    assert runIdentity(execWriterLoggingT(logInfoCS(CallStack((("f", place),)), "x"))) == [(place, "", LevelInfo(), "x"),]  #84 (line in Coconut source)
+    assert runIdentity(execWriterLoggingT(logInfoCS(CallStack((("f", place),)), "x"))) == [  #84 (line in Coconut source)
+        (place, "", LevelInfo(), "x"),]  #85 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_places)  #79 (line in Coconut source)
@@ -264,13 +267,15 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_in_other_transformers)  #8
 
 def test_exceptions_and_threads() -> None:  #109 (line in Coconut source)
     @_coconut_tco  #110 (line in Coconut source)
-    def _coconut_lambda_0(exc: KeyError):  #110 (line in Coconut source)
-        return _coconut_tail_call_of(logErrorNS)("err", str(exc))  #110 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"KeyError": lambda: KeyError})  #110 (line in Coconut source)
+    def _coconut_lambda_0(exc: KeyError):  #111 (line in Coconut source)
+        return _coconut_tail_call_of(logErrorNS)("err", str(exc))  #111 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #110 (line in Coconut source)
+        {"KeyError": lambda: KeyError})  #111 (line in Coconut source)
 
 
 
-    caught = catch((seqM)(logInfoN("trying"), liftIO(throwIO(KeyError("k")))), _coconut_lambda_0)  #110 (line in Coconut source)
+    caught = catch(  #110 (line in Coconut source)
+        (seqM)(logInfoN("trying"), liftIO(throwIO(KeyError("k")))), _coconut_lambda_0)  #111 (line in Coconut source)
     assert logged(caught) == [(LevelInfo(), "", "trying"), (LevelError(), "err", "'k'")]  #113 (line in Coconut source)
     assert logged(bracket_(logInfoN("a"), logInfoN("c"), logInfoN("b"))) == [(LevelInfo(), "", x) for x in "abc"]  #114 (line in Coconut source)
     assert sorted((msg for *_, msg in logged(concurrently(logInfoN("a"), logInfoN("b"))))) == ["a", "b"]  #115 (line in Coconut source)
@@ -287,7 +292,8 @@ def test_channels() -> None:  #121 (line in Coconut source)
     async def go() -> IO[T.Any]:  #123 (line in Coconut source)
         chan = await newChan  #124 (line in Coconut source)
         done = await newEmptyMVar  #125 (line in Coconut source)
-        await forkIO(runLoggingT(unChanLoggingT(chan), lambda _, _s, _l, msg: putMVar(done, msg)))  #126 (line in Coconut source)
+        await forkIO(runLoggingT(  #126 (line in Coconut source)
+            unChanLoggingT(chan), lambda _, _s, _l, msg: putMVar(done, msg)))  #127 (line in Coconut source)
         await runChanLoggingT(chan, logInfoN("over there"))  #129 (line in Coconut source)
         return takeMVar(done)  #130 (line in Coconut source)
 
@@ -305,8 +311,8 @@ def test_only_what_led_to_an_exception() -> None:  #135 (line in Coconut source)
     counted = mapM_(lambda n: logInfoN(str(n)), range(10))  #136 (line in Coconut source)
     assert logged(withChannelLogger(3, counted)) == []  #137 (line in Coconut source)
     @_coconut_tco  #138 (line in Coconut source)
-    def _coconut_lambda_1(_: ValueError):  #138 (line in Coconut source)
-        return _coconut_tail_call_of(logError)("failed")  #138 (line in Coconut source)
+    def _coconut_lambda_1(_: ValueError):  #139 (line in Coconut source)
+        return _coconut_tail_call_of(logError)("failed")  #139 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, {"ValueError": lambda: ValueError})  #138 (line in Coconut source)
 
 

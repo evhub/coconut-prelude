@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x269b0b
+# __coconut_hash__ = 0x91857734
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Control/Foldl.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ are actions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -194,7 +194,7 @@ class Fold(_coconut_data_fields_Fold[_coconut_typevar_A_0, _coconut_typevar_B_0]
 
     def __ap__(self, other: Fold[_coconut_typevar_A_0, T.Any]) -> Fold[_coconut_typevar_A_0, T.Any]:  #50 (line in Coconut source)
         if TYPE_CHECKING:  #50 (line in Coconut source)
-            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0, a: ([((self.step(x, a), other.step(y, a))) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #50 (line in Coconut source)
+            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0, a: ([((self.step(x, a), other.step(y, a))) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #51 (line in Coconut source)
         else:  #50 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0, a')  #50 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #50 (line in Coconut source)
@@ -227,10 +227,10 @@ class Fold(_coconut_data_fields_Fold[_coconut_typevar_A_0, _coconut_typevar_B_0]
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((x, y), a) => (self.step(x, a), other.step(y, a))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #50 (line in Coconut source)
                 if _coconut_match_check_0 is False:  #50 (line in Coconut source)
                     raise _coconut_FunctionMatchError('(def ((x, y), a) => (self.step(x, a), other.step(y, a))),', _coconut_match_args)  #50 (line in Coconut source)
-                return (self.step(x, a), other.step(y, a))  #50 (line in Coconut source)
+                return (self.step(x, a), other.step(y, a))  #51 (line in Coconut source)
 
         if TYPE_CHECKING:  #50 (line in Coconut source)
-            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(T.cast(T.Any, self).done(x)(other.done(y))) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #50 (line in Coconut source)
+            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(T.cast(T.Any, self).done(x)(other.done(y))) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #53 (line in Coconut source)
         else:  #50 (line in Coconut source)
             @_coconut_tco  #50 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #50 (line in Coconut source)
@@ -259,9 +259,12 @@ class Fold(_coconut_data_fields_Fold[_coconut_typevar_A_0, _coconut_typevar_B_0]
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((x, y)) => T.cast(T.Any, self).done(x)(other.done(y))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #50 (line in Coconut source)
                 if _coconut_match_check_1 is False:  #50 (line in Coconut source)
                     raise _coconut_FunctionMatchError('(def ((x, y)) => T.cast(T.Any, self).done(x)(other.done(y))),', _coconut_match_args)  #50 (line in Coconut source)
-                return _coconut_tail_call_of(T.cast(T.Any, self).done(x))(other.done(y))  #50 (line in Coconut source)
+                return _coconut_tail_call_of(T.cast(T.Any, self).done(x))(other.done(y))  #53 (line in Coconut source)
 
-        return Fold((((lambda _coconut_lambda_arg_0, a: ([((self.step(x, a), other.step(y, a))) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), (self.begin, other.begin), (((lambda _coconut_lambda_arg_0: ([(T.cast(T.Any, self).done(x)(other.done(y))) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)))  #50 (line in Coconut source)
+        return Fold(  #50 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0, a: ([((self.step(x, a), other.step(y, a))) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #51 (line in Coconut source)
+            (self.begin, other.begin),  #52 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0: ([(T.cast(T.Any, self).done(x)(other.done(y))) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)))  #53 (line in Coconut source)
 
 
     @_coconut_tco  #56 (line in Coconut source)
@@ -291,9 +294,9 @@ class Fold(_coconut_data_fields_Fold[_coconut_typevar_A_0, _coconut_typevar_B_0]
 
     @_coconut_tco  #67 (line in Coconut source)
     def _with(self, op: T.Any, other: T.Any, flipped: bool=False) -> Fold[_coconut_typevar_A_0, T.Any]:  #67 (line in Coconut source)
-        if not (isinstance)(other, Fold):  #67 (line in Coconut source)
-            return _coconut_tail_call_of((fmap))(lambda x: op(other, x) if flipped else op(x, other), self)  #67 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(op, self, other)  #67 (line in Coconut source)
+        if not (isinstance)(other, Fold):  #68 (line in Coconut source)
+            return _coconut_tail_call_of((fmap))(lambda x: op(other, x) if flipped else op(x, other), self)  #68 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(op, self, other)  #69 (line in Coconut source)
 
 
     @_coconut_tco  # type: ignore[override]  #72 (line in Coconut source)
@@ -437,7 +440,7 @@ class FoldM(_coconut_data_fields_FoldM[_coconut_typevar_A_1, _coconut_typevar_B_
 
     def __ap__(self, other: FoldM[_coconut_typevar_A_1, T.Any]) -> FoldM[_coconut_typevar_A_1, T.Any]:  #116 (line in Coconut source)
         if TYPE_CHECKING:  #116 (line in Coconut source)
-            _coconut_lambda_2 = (lambda _coconut_lambda_arg_0, a: ([(liftA2((_coconut_comma_op), self.step(x, a), other.step(y, a))) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #116 (line in Coconut source)
+            _coconut_lambda_2 = (lambda _coconut_lambda_arg_0, a: ([(liftA2((_coconut_comma_op), self.step(x, a), other.step(y, a))) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #117 (line in Coconut source)
         else:  #116 (line in Coconut source)
             @_coconut_tco  #116 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0, a')  #116 (line in Coconut source)
@@ -471,7 +474,7 @@ class FoldM(_coconut_data_fields_FoldM[_coconut_typevar_A_1, _coconut_typevar_B_
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((x, y), a) => liftA2((,), self.step(x, a), other.step(y, a))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #116 (line in Coconut source)
                 if _coconut_match_check_2 is False:  #116 (line in Coconut source)
                     raise _coconut_FunctionMatchError('(def ((x, y), a) => liftA2((,), self.step(x, a), other.step(y, a))),', _coconut_match_args)  #116 (line in Coconut source)
-                return _coconut_tail_call_of(liftA2)((_coconut_comma_op), self.step(x, a), other.step(y, a))  #116 (line in Coconut source)
+                return _coconut_tail_call_of(liftA2)((_coconut_comma_op), self.step(x, a), other.step(y, a))  #117 (line in Coconut source)
 
         @_coconut_tco  #116 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #116 (line in Coconut source)
@@ -501,15 +504,19 @@ class FoldM(_coconut_data_fields_FoldM[_coconut_typevar_A_1, _coconut_typevar_B_
             if _coconut_match_check_3 is False:  #116 (line in Coconut source)
                 raise _coconut_FunctionMatchError('(def ((x, y)) => liftA2((def (f: T.Any, z) => f(z)), self.done(x), other.done(y))),', _coconut_match_args)  #116 (line in Coconut source)
             @_coconut_tco  #116 (line in Coconut source)
-            def _coconut_lambda_4(f: T.Any, z):  #116 (line in Coconut source)
-                return _coconut_tail_call_of(f)(z)  #116 (line in Coconut source)
-            if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, {"T": lambda: T})  #116 (line in Coconut source)
+            def _coconut_lambda_4(f: T.Any, z):  #119 (line in Coconut source)
+                return _coconut_tail_call_of(f)(z)  #119 (line in Coconut source)
+            if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None,  #116 (line in Coconut source)
+                {"T": lambda: T})  #119 (line in Coconut source)
 
 
 
             return _coconut_tail_call_of(liftA2)((_coconut_lambda_4), self.done(x), other.done(y))  #121 (line in Coconut source)
 
-        return FoldM((((lambda _coconut_lambda_arg_0, a: ([(liftA2((_coconut_comma_op), self.step(x, a), other.step(y, a))) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)), liftA2((_coconut_comma_op), self.begin, other.begin), (_coconut_lambda_3))  #116 (line in Coconut source)
+        return FoldM(  #116 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0, a: ([(liftA2((_coconut_comma_op), self.step(x, a), other.step(y, a))) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)),  #117 (line in Coconut source)
+            liftA2((_coconut_comma_op), self.begin, other.begin),  #118 (line in Coconut source)
+            (_coconut_lambda_3))  #119 (line in Coconut source)
 
 
     @_coconut_tco  #122 (line in Coconut source)
@@ -1045,7 +1052,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(sink)  #403 (line in Coconut so
 
 
 if TYPE_CHECKING:  #412 (line in Coconut source)
-    _coconut_lambda_7 = (lambda _coconut_lambda_arg_0, x: ([((fmap)(lambda i: (n + 1, Just(x) if i == 0 else m), randomRIO((0, n)))) for [n, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #412 (line in Coconut source)
+    _coconut_lambda_7 = (lambda _coconut_lambda_arg_0, x: ([((fmap)(lambda i: (n + 1, Just(x) if i == 0 else m), randomRIO((0, n)))) for [n, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #413 (line in Coconut source)
 else:  #412 (line in Coconut source)
     @_coconut_tco  #412 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0, x')  #412 (line in Coconut source)
@@ -1078,10 +1085,10 @@ else:  #412 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((n, m), x) => randomRIO((0, n)) |> fmap$(i => (n + 1, Just(x) if i == 0 else m))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #412 (line in Coconut source)
         if _coconut_match_check_7 is False:  #412 (line in Coconut source)
             raise _coconut_FunctionMatchError('(def ((n, m), x) => randomRIO((0, n)) |> fmap$(i => (n + 1, Just(x) if i == 0 else m))),', _coconut_match_args)  #412 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(lambda i: (n + 1, Just(x) if i == 0 else m), randomRIO((0, n)))  #412 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(lambda i: (n + 1, Just(x) if i == 0 else m), randomRIO((0, n)))  #413 (line in Coconut source)
 
 if TYPE_CHECKING:  #412 (line in Coconut source)
-    _coconut_lambda_8 = (lambda _coconut_lambda_arg_0: ([(IO.__pure__(m)) for [_coconut_wildcard, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #412 (line in Coconut source)
+    _coconut_lambda_8 = (lambda _coconut_lambda_arg_0: ([(IO.__pure__(m)) for [_coconut_wildcard, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #415 (line in Coconut source)
 else:  #412 (line in Coconut source)
     @_coconut_tco  #412 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #412 (line in Coconut source)
@@ -1090,7 +1097,7 @@ else:  #412 (line in Coconut source)
         if TYPE_CHECKING:  #412 (line in Coconut source)
             _coconut_match_set_name_m = _coconut_sentinel  #412 (line in Coconut source)
             m = _coconut_sentinel  #412 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #412 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #415 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #412 (line in Coconut source)
         if _coconut_match_args_len == 1:  #412 (line in Coconut source)
@@ -1105,9 +1112,12 @@ else:  #412 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((_, m)) => IO.__pure__(m)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #412 (line in Coconut source)
         if _coconut_match_check_8 is False:  #412 (line in Coconut source)
             raise _coconut_FunctionMatchError('(def ((_, m)) => IO.__pure__(m)),', _coconut_match_args)  #412 (line in Coconut source)
-        return _coconut_tail_call_of(IO.__pure__)(m)  #412 (line in Coconut source)
+        return _coconut_tail_call_of(IO.__pure__)(m)  #415 (line in Coconut source)
 
-random: FoldM[T.Any, Maybe[T.Any]] = FoldM((((lambda _coconut_lambda_arg_0, x: ([((fmap)(lambda i: (n + 1, Just(x) if i == 0 else m), randomRIO((0, n)))) for [n, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_7)), pure((0, nothing)), (((lambda _coconut_lambda_arg_0: ([(IO.__pure__(m)) for [_coconut_wildcard, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_8)))  #412 (line in Coconut source)
+random: FoldM[T.Any, Maybe[T.Any]] = FoldM(  #412 (line in Coconut source)
+    (((lambda _coconut_lambda_arg_0, x: ([((fmap)(lambda i: (n + 1, Just(x) if i == 0 else m), randomRIO((0, n)))) for [n, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_7)),  #413 (line in Coconut source)
+    pure((0, nothing)),  #414 (line in Coconut source)
+    (((lambda _coconut_lambda_arg_0: ([(IO.__pure__(m)) for [_coconut_wildcard, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_8)))  #415 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #412 (line in Coconut source)
 
 
@@ -1148,9 +1158,9 @@ def randomN(n: int) -> FoldM[T.Any, Maybe[T.List[T.Any]]]:  #419 (line in Coconu
         if _coconut_match_check_9 is False:  #425 (line in Coconut source)
             raise _coconut_FunctionMatchError('def step((seen, kept), x) = (', _coconut_match_args)  #425 (line in Coconut source)
 
-        if seen < n:  #425 (line in Coconut source)
-            return _coconut_tail_call_of(pure)((seen + 1, (*kept, x)))  #425 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(lambda i: (seen + 1, (*kept[:i], x, *kept[i + 1:]) if i < n else kept), randomRIO((0, seen)))  #425 (line in Coconut source)
+        if seen < n:  #426 (line in Coconut source)
+            return _coconut_tail_call_of(pure)((seen + 1, (*kept, x)))  #426 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(lambda i: (seen + 1, (*kept[:i], x, *kept[i + 1:]) if i < n else kept), randomRIO((0, seen)))  #427 (line in Coconut source)
 
 
 # Working with folds:
@@ -1716,9 +1726,9 @@ def eitherM(f: FoldM[T.Any, T.Any], g: FoldM[T.Any, T.Any]) -> FoldM[Either[T.An
         if _coconut_match_check_19 is False:  #580 (line in Coconut source)
             raise _coconut_FunctionMatchError('def step((x, y), e) = (', _coconut_match_args)  #580 (line in Coconut source)
 
-        if (isinstance)(e, Left):  #580 (line in Coconut source)
-            return _coconut_tail_call_of((fmap))(lambda new: (new, y), f.step(x, e.x))  #580 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(lambda new: (x, new), g.step(y, e.x))  #580 (line in Coconut source)
+        if (isinstance)(e, Left):  #581 (line in Coconut source)
+            return _coconut_tail_call_of((fmap))(lambda new: (new, y), f.step(x, e.x))  #581 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(lambda new: (x, new), g.step(y, e.x))  #582 (line in Coconut source)
 
 
     if TYPE_CHECKING:  #580 (line in Coconut source)
@@ -1857,4 +1867,85 @@ def foldOverM(l: _Optic, f: FoldM[T.Any, T.Any], s: T.Any) -> T.Any:  #630 (line
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldOverM)  #630 (line in Coconut source)
 
 
-__all__ = ["folded", "filtered", "Fold", "FoldM", "fold", "foldM", "scan", "prescan", "postscan", "_Fold1", "mconcat", "foldMap", "head", "last", "lastDef", "lastN", "null", "length", "genericLength", "and_", "or_", "all", "any", "sum", "product", "mean", "variance", "std", "maximum", "minimum", "maximumBy", "minimumBy", "elem", "notElem", "find", "lookup", "findIndex", "elemIndex", "index", "genericIndex", "list", "revList", "nub", "eqNub", "set", "hashSet", "map", "hashMap", "vector", "groupBy", "foldByKeyMap", "foldByKeyHashMap", "mapM_", "sink", "random", "randomN", "purely", "purely_", "impurely", "impurely_", "generalize", "simplify", "hoists", "lifts", "duplicateM", "premap", "premapM", "postmapM", "prefilter", "prefilterM", "predropWhile", "drop", "dropM", "either", "eitherM", "nest", "handles", "foldOver", "EndoM", "handlesM", "foldOverM"]  #637 (line in Coconut source)
+__all__ = [  #637 (line in Coconut source)
+    "folded",  #638 (line in Coconut source)
+    "filtered",  #639 (line in Coconut source)
+    "Fold",  #640 (line in Coconut source)
+    "FoldM",  #641 (line in Coconut source)
+    "fold",  #642 (line in Coconut source)
+    "foldM",  #643 (line in Coconut source)
+    "scan",  #644 (line in Coconut source)
+    "prescan",  #645 (line in Coconut source)
+    "postscan",  #646 (line in Coconut source)
+    "_Fold1",  #647 (line in Coconut source)
+    "mconcat",  #648 (line in Coconut source)
+    "foldMap",  #649 (line in Coconut source)
+    "head",  #650 (line in Coconut source)
+    "last",  #651 (line in Coconut source)
+    "lastDef",  #652 (line in Coconut source)
+    "lastN",  #653 (line in Coconut source)
+    "null",  #654 (line in Coconut source)
+    "length",  #655 (line in Coconut source)
+    "genericLength",  #656 (line in Coconut source)
+    "and_",  #657 (line in Coconut source)
+    "or_",  #658 (line in Coconut source)
+    "all",  #659 (line in Coconut source)
+    "any",  #660 (line in Coconut source)
+    "sum",  #661 (line in Coconut source)
+    "product",  #662 (line in Coconut source)
+    "mean",  #663 (line in Coconut source)
+    "variance",  #664 (line in Coconut source)
+    "std",  #665 (line in Coconut source)
+    "maximum",  #666 (line in Coconut source)
+    "minimum",  #667 (line in Coconut source)
+    "maximumBy",  #668 (line in Coconut source)
+    "minimumBy",  #669 (line in Coconut source)
+    "elem",  #670 (line in Coconut source)
+    "notElem",  #671 (line in Coconut source)
+    "find",  #672 (line in Coconut source)
+    "lookup",  #673 (line in Coconut source)
+    "findIndex",  #674 (line in Coconut source)
+    "elemIndex",  #675 (line in Coconut source)
+    "index",  #676 (line in Coconut source)
+    "genericIndex",  #677 (line in Coconut source)
+    "list",  #678 (line in Coconut source)
+    "revList",  #679 (line in Coconut source)
+    "nub",  #680 (line in Coconut source)
+    "eqNub",  #681 (line in Coconut source)
+    "set",  #682 (line in Coconut source)
+    "hashSet",  #683 (line in Coconut source)
+    "map",  #684 (line in Coconut source)
+    "hashMap",  #685 (line in Coconut source)
+    "vector",  #686 (line in Coconut source)
+    "groupBy",  #687 (line in Coconut source)
+    "foldByKeyMap",  #688 (line in Coconut source)
+    "foldByKeyHashMap",  #689 (line in Coconut source)
+    "mapM_",  #690 (line in Coconut source)
+    "sink",  #691 (line in Coconut source)
+    "random",  #692 (line in Coconut source)
+    "randomN",  #693 (line in Coconut source)
+    "purely",  #694 (line in Coconut source)
+    "purely_",  #695 (line in Coconut source)
+    "impurely",  #696 (line in Coconut source)
+    "impurely_",  #697 (line in Coconut source)
+    "generalize",  #698 (line in Coconut source)
+    "simplify",  #699 (line in Coconut source)
+    "hoists",  #700 (line in Coconut source)
+    "lifts",  #701 (line in Coconut source)
+    "duplicateM",  #702 (line in Coconut source)
+    "premap",  #703 (line in Coconut source)
+    "premapM",  #704 (line in Coconut source)
+    "postmapM",  #705 (line in Coconut source)
+    "prefilter",  #706 (line in Coconut source)
+    "prefilterM",  #707 (line in Coconut source)
+    "predropWhile",  #708 (line in Coconut source)
+    "drop",  #709 (line in Coconut source)
+    "dropM",  #710 (line in Coconut source)
+    "either",  #711 (line in Coconut source)
+    "eitherM",  #712 (line in Coconut source)
+    "nest",  #713 (line in Coconut source)
+    "handles",  #714 (line in Coconut source)
+    "foldOver",  #715 (line in Coconut source)
+    "EndoM",  #716 (line in Coconut source)
+    "handlesM",  #717 (line in Coconut source)
+    "foldOverM"]  #718 (line in Coconut source)

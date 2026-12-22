@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x31c63115
+# __coconut_hash__ = 0x1960b72c
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/IntervalMap/FingerTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ order of their intervals.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -456,7 +456,8 @@ class IntervalMap(_coconut_data_fields_IntervalMap[_coconut_typevar_V_2, _coconu
 
     @_coconut_tco  #91 (line in Coconut source)
     def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #91 (line in Coconut source)
-        return _coconut_tail_call_of(showParen)(d > 10, _coconut_base_compose(showsPrec(11, toList(self)), (showString("fromList "), 0, False)))  #91 (line in Coconut source)
+        return _coconut_tail_call_of(showParen)(  #91 (line in Coconut source)
+            d > 10, _coconut_base_compose(showsPrec(11, toList(self)), (showString("fromList "), 0, False)))  #92 (line in Coconut source)
 
 
     @staticmethod  #95 (line in Coconut source)
@@ -659,7 +660,8 @@ else:  #155 (line in Coconut source)
                     if _coconut_case_match_check_0:  #162 (line in Coconut source)
                         entry = _coconut_match_set_name_entry  #162 (line in Coconut source)
                     if _coconut_case_match_check_0 is True:  #162 (line in Coconut source)
-                        before, after = F.split(lambda span: span.last >= entry.key if favor_first else span.last > entry.key, second)  #163 (line in Coconut source)
+                        before, after = F.split(  #163 (line in Coconut source)
+                            lambda span: span.last >= entry.key if favor_first else span.last > entry.key, second)  #164 (line in Coconut source)
                         return _coconut_tail_call_of(_merge)(F.append(done, before), after, first, not favor_first)  #166 (line in Coconut source)
 
 
@@ -846,4 +848,21 @@ def splitAfter(x: _coconut_typevar_V_13, m: IntervalMap[_coconut_typevar_V_13, _
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAfter)  #225 (line in Coconut source)
 
 
-__all__ = ["Interval", "low", "high", "point", "IntervalMap", "toList", "empty", "singleton", "insert", "fromList", "union_", "intersections", "dominators", "search", "bounds", "leastView", "splitAfter"]  #234 (line in Coconut source)
+__all__ = [  #234 (line in Coconut source)
+    "Interval",  #235 (line in Coconut source)
+    "low",  #236 (line in Coconut source)
+    "high",  #237 (line in Coconut source)
+    "point",  #238 (line in Coconut source)
+    "IntervalMap",  #239 (line in Coconut source)
+    "toList",  #240 (line in Coconut source)
+    "empty",  #241 (line in Coconut source)
+    "singleton",  #242 (line in Coconut source)
+    "insert",  #243 (line in Coconut source)
+    "fromList",  #244 (line in Coconut source)
+    "union_",  #245 (line in Coconut source)
+    "intersections",  #246 (line in Coconut source)
+    "dominators",  #247 (line in Coconut source)
+    "search",  #248 (line in Coconut source)
+    "bounds",  #249 (line in Coconut source)
+    "leastView",  #250 (line in Coconut source)
+    "splitAfter"]  #251 (line in Coconut source)

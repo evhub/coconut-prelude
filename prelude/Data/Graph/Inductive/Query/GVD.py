@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7035a7ae
+# __coconut_hash__ = 0xf11af737
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/GVD.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ nodes by which of some given nodes is the nearest.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -199,4 +199,12 @@ def nearestPath(v: int, voronoi: Voronoi[T.Any]) -> Maybe[Path]:  #65 (line in C
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(nearestPath)  #65 (line in Coconut source)
 
 
-__all__ = ["Voronoi", "LRTree", "gvdOut", "gvdIn", "voronoiSet", "nearestNode", "nearestDist", "nearestPath"]  #73 (line in Coconut source)
+__all__ = [  #73 (line in Coconut source)
+    "Voronoi",  #74 (line in Coconut source)
+    "LRTree",  #75 (line in Coconut source)
+    "gvdOut",  #76 (line in Coconut source)
+    "gvdIn",  #77 (line in Coconut source)
+    "voronoiSet",  #78 (line in Coconut source)
+    "nearestNode",  #79 (line in Coconut source)
+    "nearestDist",  #80 (line in Coconut source)
+    "nearestPath"]  #81 (line in Coconut source)

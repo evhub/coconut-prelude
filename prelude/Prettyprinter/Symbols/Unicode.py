@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa1164405
+# __coconut_hash__ = 0x290ded84
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Prettyprinter/Symbols/Unicode.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ is a double quote at the bottom of the line that looks like a 99.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -209,4 +209,28 @@ yen = pretty("¥")  #90 (line in Coconut source)
 pound = pretty("£")  #91 (line in Coconut source)
 
 
-__all__ = ["d9966quotes", "d6699quotes", "s96quotes", "s69quotes", "dGuillemetsOut", "dGuillemetsIn", "sGuillemetsOut", "sGuillemetsIn", "b99dquote", "t66dquote", "t99dquote", "b9quote", "t6quote", "t9quote", "rdGuillemet", "ldGuillemet", "rsGuillemet", "lsGuillemet", "bullet", "endash", "euro", "cent", "yen", "pound"]  #94 (line in Coconut source)
+__all__ = [  #94 (line in Coconut source)
+    "d9966quotes",  #95 (line in Coconut source)
+    "d6699quotes",  #96 (line in Coconut source)
+    "s96quotes",  #97 (line in Coconut source)
+    "s69quotes",  #98 (line in Coconut source)
+    "dGuillemetsOut",  #99 (line in Coconut source)
+    "dGuillemetsIn",  #100 (line in Coconut source)
+    "sGuillemetsOut",  #101 (line in Coconut source)
+    "sGuillemetsIn",  #102 (line in Coconut source)
+    "b99dquote",  #103 (line in Coconut source)
+    "t66dquote",  #104 (line in Coconut source)
+    "t99dquote",  #105 (line in Coconut source)
+    "b9quote",  #106 (line in Coconut source)
+    "t6quote",  #107 (line in Coconut source)
+    "t9quote",  #108 (line in Coconut source)
+    "rdGuillemet",  #109 (line in Coconut source)
+    "ldGuillemet",  #110 (line in Coconut source)
+    "rsGuillemet",  #111 (line in Coconut source)
+    "lsGuillemet",  #112 (line in Coconut source)
+    "bullet",  #113 (line in Coconut source)
+    "endash",  #114 (line in Coconut source)
+    "euro",  #115 (line in Coconut source)
+    "cent",  #116 (line in Coconut source)
+    "yen",  #117 (line in Coconut source)
+    "pound"]  #118 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x871c6c19
+# __coconut_hash__ = 0xab1a5eae
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/ByteString/Builder/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ functions that only make a difference to how Haskell runs a Builder.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -175,4 +175,21 @@ flush: Builder = byteString(b"")  #81 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #81 (line in Coconut source)
 
 
-__all__ = ["int16Host", "int32Host", "int64Host", "word16Host", "word32Host", "word64Host", "floatHost", "doubleHost", "intHost", "wordHost", "byteStringCopy", "byteStringInsert", "byteStringThreshold", "lazyByteStringCopy", "lazyByteStringInsert", "lazyByteStringThreshold", "flush"]  #84 (line in Coconut source)
+__all__ = [  #84 (line in Coconut source)
+    "int16Host",  #85 (line in Coconut source)
+    "int32Host",  #86 (line in Coconut source)
+    "int64Host",  #87 (line in Coconut source)
+    "word16Host",  #88 (line in Coconut source)
+    "word32Host",  #89 (line in Coconut source)
+    "word64Host",  #90 (line in Coconut source)
+    "floatHost",  #91 (line in Coconut source)
+    "doubleHost",  #92 (line in Coconut source)
+    "intHost",  #93 (line in Coconut source)
+    "wordHost",  #94 (line in Coconut source)
+    "byteStringCopy",  #95 (line in Coconut source)
+    "byteStringInsert",  #96 (line in Coconut source)
+    "byteStringThreshold",  #97 (line in Coconut source)
+    "lazyByteStringCopy",  #98 (line in Coconut source)
+    "lazyByteStringInsert",  #99 (line in Coconut source)
+    "lazyByteStringThreshold",  #100 (line in Coconut source)
+    "flush"]  #101 (line in Coconut source)

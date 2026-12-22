@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6f8ef4df
+# __coconut_hash__ = 0xb24ad837
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Control/Arrow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ the Monad operator here), or Coconut's ..> and <.. for functions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1502,4 +1502,25 @@ _coconut_op_U5e_U3c_U3c = lambda f, arrow: postArrow(arrow, f)  #297 (line in Co
 _coconut_op_U3c_U3c_U5e = lambda arrow, f: preArrow(f, arrow)  #298 (line in Coconut source)
 
 
-__all__ = ["runKleisli", "Kleisli", "andThen", "dot", "arr", "first", "second", "split", "fanout", "returnA", "left", "right", "choose", "fanin", "app", "ArrowMonad", "zeroArrow", "plusArrow", "loop", "_coconut_op_U2a_U2a_U2a", "_coconut_op_U26_U26_U26", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U7c_U7c_U7c", "preArrow", "postArrow", "_coconut_op_U5e_U3e_U3e", "_coconut_op_U3e_U3e_U5e", "_coconut_op_U5e_U3c_U3c", "_coconut_op_U3c_U3c_U5e"]  #301 (line in Coconut source)
+__all__ = [  #301 (line in Coconut source)
+    "runKleisli",  #302 (line in Coconut source)
+    "Kleisli",  #303 (line in Coconut source)
+    "andThen",  #304 (line in Coconut source)
+    "dot",  #305 (line in Coconut source)
+    "arr",  #306 (line in Coconut source)
+    "first",  #307 (line in Coconut source)
+    "second",  #308 (line in Coconut source)
+    "split",  #309 (line in Coconut source)
+    "fanout",  #310 (line in Coconut source)
+    "returnA",  #311 (line in Coconut source)
+    "left",  #312 (line in Coconut source)
+    "right",  #313 (line in Coconut source)
+    "choose",  #314 (line in Coconut source)
+    "fanin",  #315 (line in Coconut source)
+    "app",  #316 (line in Coconut source)
+    "ArrowMonad",  #317 (line in Coconut source)
+    "zeroArrow",  #318 (line in Coconut source)
+    "plusArrow",  #319 (line in Coconut source)
+    "loop", "_coconut_op_U2a_U2a_U2a", "_coconut_op_U26_U26_U26", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U7c_U7c_U7c",  #320 (line in Coconut source)
+    "preArrow",  #325 (line in Coconut source)
+    "postArrow", "_coconut_op_U5e_U3e_U3e", "_coconut_op_U3e_U3e_U5e", "_coconut_op_U5e_U3c_U3c", "_coconut_op_U3c_U3c_U5e"]  #326 (line in Coconut source)

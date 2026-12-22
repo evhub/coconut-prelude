@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc8651ec1
+# __coconut_hash__ = 0x9dd7a09b
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Text/Encoding/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Text.Encoding: converting between Text (str) and ByteStrings (bytes).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -346,7 +346,8 @@ def encodeUtf8BuilderEscaped(escape: _coconut.typing.Callable[[int], _Builder], 
     -- encodes each ASCII character with escape, a function from the
     --  character's byte to a Builder
     """  #164 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(mconcat([escape(b) if b < 0x80 else _byteString(bytes((b,))) for b in t.encode("utf-8")]), _byteString(b""))  #165 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(mconcat([escape(b) if b < 0x80 else _byteString(bytes((b,))) for b in t.encode("utf-8")]), _byteString(  #165 (line in Coconut source)
+        b""))  #166 (line in Coconut source)
 
 
 # Decoding UTF-8 that arrives in pieces:
@@ -420,7 +421,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(streamDecodeUtf8)  #193 (line i
 
 def _incomplete(bs: bytes) -> int:  #201 (line in Coconut source)
     """How many bytes at the end of bs are the start of a character."""  #202 (line in Coconut source)
-    return next((n for n in range(1, min(3, len(bs)) + 1) if not safe_call(_decode_prefix, bs[-n:]).result_or(True)), 0)  #203 (line in Coconut source)
+    return next(  #203 (line in Coconut source)
+        (n for n in range(1, min(3, len(bs)) + 1) if not safe_call(_decode_prefix, bs[-n:]).result_or(True)),  #204 (line in Coconut source)
+        0)  #205 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_incomplete)  #201 (line in Coconut source)
@@ -479,7 +482,9 @@ def validateUtf8More(state: Utf8State, bs: bytes) -> (_coconut.typing.Tuple[int,
     _coconut_where_n_2 = _valid_length(_coconut_where_whole_0)  #237 (line in Coconut source)
 
 
-    return (_coconut_where_n_2 - len(state.undecoded), Just(Utf8State(_coconut_where_whole_0[_coconut_where_n_2:])) if _coconut_where_n_2 + _incomplete(_coconut_where_whole_0) == len(_coconut_where_whole_0) else nothing)  #232 (line in Coconut source)
+    return (  #232 (line in Coconut source)
+        _coconut_where_n_2 - len(state.undecoded),  #233 (line in Coconut source)
+        Just(Utf8State(_coconut_where_whole_0[_coconut_where_n_2:])) if _coconut_where_n_2 + _incomplete(_coconut_where_whole_0) == len(_coconut_where_whole_0) else nothing)  #234 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(validateUtf8More)  #225 (line in Coconut source)
 
@@ -583,4 +588,41 @@ def decodeUtf32BE(b: bytes) -> str:  #300 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf32BE)  #300 (line in Coconut source)
 
 
-__all__ = ["encodeUtf8", "decodeUtf8", "decodeUtf8_", "decodeUtf8Lenient", "encodeUtf16LE", "decodeUtf16LE", "encodeUtf32LE", "decodeUtf32LE", "decodeLatin1", "decodeASCII", "decodeUtf8With", "decodeUtf16LEWith", "decodeUtf16BEWith", "decodeUtf32LEWith", "decodeUtf32BEWith", "decodeUtf16BE", "decodeUtf32BE", "encodeUtf16BE", "encodeUtf32BE", "encodeUtf8Builder", "encodeUtf8BuilderEscaped", "decodeASCII_", "decodeASCIIPrefix", "Decoding", "Some", "streamDecodeUtf8", "streamDecodeUtf8With", "validateUtf8Chunk", "Utf8State", "startUtf8State", "validateUtf8More", "decodeUtf8Chunk", "decodeUtf8More", "StrictBuilder", "StrictTextBuilder", "textToStrictBuilder", "strictBuilderToText"]  #307 (line in Coconut source)
+__all__ = [  #307 (line in Coconut source)
+    "encodeUtf8",  #308 (line in Coconut source)
+    "decodeUtf8",  #309 (line in Coconut source)
+    "decodeUtf8_",  #310 (line in Coconut source)
+    "decodeUtf8Lenient",  #311 (line in Coconut source)
+    "encodeUtf16LE",  #312 (line in Coconut source)
+    "decodeUtf16LE",  #313 (line in Coconut source)
+    "encodeUtf32LE",  #314 (line in Coconut source)
+    "decodeUtf32LE",  #315 (line in Coconut source)
+    "decodeLatin1",  #316 (line in Coconut source)
+    "decodeASCII",  #317 (line in Coconut source)
+    "decodeUtf8With",  #318 (line in Coconut source)
+    "decodeUtf16LEWith",  #319 (line in Coconut source)
+    "decodeUtf16BEWith",  #320 (line in Coconut source)
+    "decodeUtf32LEWith",  #321 (line in Coconut source)
+    "decodeUtf32BEWith",  #322 (line in Coconut source)
+    "decodeUtf16BE",  #323 (line in Coconut source)
+    "decodeUtf32BE",  #324 (line in Coconut source)
+    "encodeUtf16BE",  #325 (line in Coconut source)
+    "encodeUtf32BE",  #326 (line in Coconut source)
+    "encodeUtf8Builder",  #327 (line in Coconut source)
+    "encodeUtf8BuilderEscaped",  #328 (line in Coconut source)
+    "decodeASCII_",  #329 (line in Coconut source)
+    "decodeASCIIPrefix",  #330 (line in Coconut source)
+    "Decoding",  #331 (line in Coconut source)
+    "Some",  #332 (line in Coconut source)
+    "streamDecodeUtf8",  #333 (line in Coconut source)
+    "streamDecodeUtf8With",  #334 (line in Coconut source)
+    "validateUtf8Chunk",  #335 (line in Coconut source)
+    "Utf8State",  #336 (line in Coconut source)
+    "startUtf8State",  #337 (line in Coconut source)
+    "validateUtf8More",  #338 (line in Coconut source)
+    "decodeUtf8Chunk",  #339 (line in Coconut source)
+    "decodeUtf8More",  #340 (line in Coconut source)
+    "StrictBuilder",  #341 (line in Coconut source)
+    "StrictTextBuilder",  #342 (line in Coconut source)
+    "textToStrictBuilder",  #343 (line in Coconut source)
+    "strictBuilderToText"]  #344 (line in Coconut source)

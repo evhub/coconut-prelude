@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe1e1eb41
+# __coconut_hash__ = 0x29098cfe
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_colour_ansi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -164,7 +164,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(near)  #36 (line in Coconut sou
 def test_srgb() -> None:  #39 (line in Coconut source)
     samples = [(0, 0, 0), (255, 255, 255), (1, 2, 3), (100, 150, 200), (10, 11, 12)]  #40 (line in Coconut source)
     assert [tuple(toSRGB24(sRGB24(*x))) for x in samples] == samples  #41 (line in Coconut source)
-    assert sRGB24show(sRGB24(1, 171, 255)) == "#01abff" and sRGB24read("01abff") == sRGB24read("#01ABFF") == sRGB24(1, 171, 255)  #42 (line in Coconut source)
+    assert sRGB24show(sRGB24(1, 171, 255)) == "#01abff" and sRGB24read("01abff") == sRGB24read("#01ABFF") == sRGB24(  #42 (line in Coconut source)
+        1, 171, 255)  #43 (line in Coconut source)
     assert sRGB24reads("#000000!") == [(black, "!"),] and sRGB24reads("#12") == []  #45 (line in Coconut source)
     assert raised(lambda: sRGB24read("red"))  #46 (line in Coconut source)
     assert near(toSRGB(sRGB(0.2, 0.5, 0.9)), (0.2, 0.5, 0.9)) and tuple(toRGB(rgb(0.1, 0.2, 0.3))) == (0.1, 0.2, 0.3)  #47 (line in Coconut source)
@@ -195,7 +196,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_blending)  #52 (line in Co
 def test_other_spaces() -> None:  #66 (line in Coconut source)
     samples = [(0.2, 0.5, 0.9), (0.9, 0.1, 0.4), (0.3, 0.8, 0.1), (0.5, 0.5, 0.5), (0.0, 0.0, 0.0), (1.0, 0.0, 0.2)]  #67 (line in Coconut source)
     assert all((near(hsl(*hslView(RGB(*x))), x) and near(hsv(*hsvView(RGB(*x))), x) for x in samples))  #68 (line in Coconut source)
-    assert (near(hsl(120, 1, 0.5), (0, 1, 0)) and near(hsv(240, 1, 1), (0, 0, 1)) and near(hslView(RGB(1, 0, 0)), (0, 1, 0.5)))  #69 (line in Coconut source)
+    assert (  #69 (line in Coconut source)
+        near(hsl(120, 1, 0.5), (0, 1, 0))  #70 (line in Coconut source)
+        and near(hsv(240, 1, 1), (0, 0, 1))  #71 (line in Coconut source)
+        and near(hslView(RGB(1, 0, 0)), (0, 1, 0.5)))  #72 (line in Coconut source)
     assert uncurryRGB(lambda r, g, b: r + g * b, RGB(1, 2, 3)) == 7 == curryRGB(sum)(1, 2, 4)  #74 (line in Coconut source)
     assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), RGB(1, 2, 3)) == RGB(2, 3, 4)  #75 (line in Coconut source)
 
@@ -204,7 +208,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_other_spaces)  #66 (line i
 
 
 def test_sgr() -> None:  #78 (line in Coconut source)
-    codes: T.List[(_coconut.typing.Tuple[T.Any, str])] = [([], ""), ([Reset(),], "0"), ([SetColor(Foreground(), Vivid(), Red()), SetConsoleIntensity(BoldIntensity())], "91;1"), ([SetColor(Background(), Dull(), Red()),], "41"), ([SetColor(Underlining(), Vivid(), Red()),], "58:5:9"), ([SetItalicized(True), SetItalicized(False)], "3;23"), ([SetUnderlining(CurlyUnderline()),], "4:3"), ([SetPaletteColor(Foreground(), 200),], "38;5;200"), ([SetRGBColor(Background(), sRGB24(1, 2, 3)),], "48;2;1;2;3"), ([SetRGBColor(Underlining(), sRGB24(1, 2, 3)),], "58:2::1:2:3"), ([SetDefaultColor(Underlining()),], "59")]  #79 (line in Coconut source)
+    codes: T.List[(_coconut.typing.Tuple[T.Any, str])] = [  #79 (line in Coconut source)
+        ([], ""), ([Reset(),], "0"), ([SetColor(Foreground(), Vivid(), Red()), SetConsoleIntensity(BoldIntensity())], "91;1"),  #80 (line in Coconut source)
+        ([SetColor(Background(), Dull(), Red()),], "41"), ([SetColor(Underlining(), Vivid(), Red()),], "58:5:9"),  #81 (line in Coconut source)
+        ([SetItalicized(True), SetItalicized(False)], "3;23"), ([SetUnderlining(CurlyUnderline()),], "4:3"),  #82 (line in Coconut source)
+        ([SetPaletteColor(Foreground(), 200),], "38;5;200"), ([SetRGBColor(Background(), sRGB24(1, 2, 3)),], "48;2;1;2;3"),  #83 (line in Coconut source)
+        ([SetRGBColor(Underlining(), sRGB24(1, 2, 3)),], "58:2::1:2:3"), ([SetDefaultColor(Underlining()),], "59")]  #84 (line in Coconut source)
     assert [A.setSGRCode(sgrs) for sgrs, _ in codes] == ["\x1b[{_coconut_format_0}m".format(_coconut_format_0=(code)) for _, code in codes]  #86 (line in Coconut source)
     assert len(list(enumFrom(minBound(Color)))) == 8 and A.xtermSystem(Vivid(), Red()) == 9  #87 (line in Coconut source)
     assert A.xterm6LevelRGB(5, 5, 5) == 231 and A.xterm24LevelGray(23) == 255 and raised(lambda: A.xterm24LevelGray(24))  #88 (line in Coconut source)
@@ -214,7 +223,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sgr)  #78 (line in Coconut
 
 
 def test_codes(capsys: T.Any) -> None:  #91 (line in Coconut source)
-    assert [A.cursorUpCode(2), A.cursorUpCode(0), A.setCursorPositionCode(0, 4), A.clearScreenCode] == ["\x1b[2A", "", "\x1b[1;5H", "\x1b[2J"]  #92 (line in Coconut source)
+    assert [A.cursorUpCode(2), A.cursorUpCode(0), A.setCursorPositionCode(0, 4), A.clearScreenCode] == [  #92 (line in Coconut source)
+        "\x1b[2A", "", "\x1b[1;5H", "\x1b[2J"]  #93 (line in Coconut source)
     assert A.hyperlinkCode("http://x", "here") == "\x1b]8;;http://x\x1b\\here\x1b]8;;\x1b\\"  #95 (line in Coconut source)
     assert A.hyperlinkWithIdCode("a", "http://x", "here").startswith("\x1b]8;id=a;http://x\x1b\\")  #96 (line in Coconut source)
     assert A.setTitleCode("a\x07b") == "\x1b]0;ab\x1b\\"  #97 (line in Coconut source)

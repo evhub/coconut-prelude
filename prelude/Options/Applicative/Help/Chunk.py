@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x42ce2158
+# __coconut_hash__ = 0x22ff6d73
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Help/Chunk.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ along with the space around them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -502,4 +502,15 @@ def tabulate(size: int, table: _coconut.typing.Iterable[(_coconut.typing.Tuple[D
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tabulate)  #123 (line in Coconut source)
 
 
-__all__ = ["Chunk", "noChunk", "chunked", "listToChunk", "extractChunk", "isEmpty", "stringChunk", "_coconut_op_U3c_U3c_U2b_U3e_U3e", "_coconut_op_U3c_U3c_U2f_U3e_U3e", "vcatChunks", "vsepChunks", "paragraph", "tabulate"]  #132 (line in Coconut source)
+__all__ = [  #132 (line in Coconut source)
+    "Chunk",  #133 (line in Coconut source)
+    "noChunk",  #134 (line in Coconut source)
+    "chunked",  #135 (line in Coconut source)
+    "listToChunk",  #136 (line in Coconut source)
+    "extractChunk",  #137 (line in Coconut source)
+    "isEmpty",  #138 (line in Coconut source)
+    "stringChunk", "_coconut_op_U3c_U3c_U2b_U3e_U3e", "_coconut_op_U3c_U3c_U2f_U3e_U3e",  #139 (line in Coconut source)
+    "vcatChunks",  #142 (line in Coconut source)
+    "vsepChunks",  #143 (line in Coconut source)
+    "paragraph",  #144 (line in Coconut source)
+    "tabulate"]  #145 (line in Coconut source)

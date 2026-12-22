@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3914166e
+# __coconut_hash__ = 0x84a8fe77
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_retry.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -148,7 +148,8 @@ def test_policies() -> None:  #26 (line in Coconut source)
     assert all((b <= d <= 2 * b for b, d in zip([5, 10, 20], delays(R.fullJitterBackoff(10)))))  #36 (line in Coconut source)
     assert delays(R.exponentialBackoff(10), 200)[-1] == 2**63 - 1  #37 (line in Coconut source)
     assert R.applyPolicy(constantDelay(7), RetryStatus(1, 7, Just(7))) == pure(Just(RetryStatus(2, 14, Just(7))))  #38 (line in Coconut source)
-    assert R.simulatePolicy(1, R.natTransformRetryPolicy(lambda m: asTypeOf(m, Identity(None)), limitRetries(1))) == Identity([(0, Just(0)), (1, nothing)])  #39 (line in Coconut source)
+    assert R.simulatePolicy(1, R.natTransformRetryPolicy(lambda m: asTypeOf(m, Identity(None)), limitRetries(1))) == Identity(  #39 (line in Coconut source)
+        [(0, Just(0)), (1, nothing)])  #40 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_policies)  #26 (line in Coconut source)
@@ -179,7 +180,7 @@ def raised_or(thunk: _coconut.typing.Callable[[], T.Any]) -> T.Any:  #58 (line i
     _coconut_where_result_0 = safe_call(thunk)  #61 (line in Coconut source)
 
 
-    return (_coconut_where_result_0.result if _coconut_where_result_0.error is None else type(_coconut_where_result_0.error).__name__)  #58 (line in Coconut source)
+    return (_coconut_where_result_0.result if _coconut_where_result_0.error is None else type(_coconut_where_result_0.error).__name__)  #59 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(raised_or)  #58 (line in Coconut source)
 
@@ -225,8 +226,10 @@ def test_recovering() -> None:  #80 (line in Coconut source)
     on_value_errors = [lambda _: Handler(_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, )))),]  #81 (line in Coconut source)
     five = limitRetries(5)  #82 (line in Coconut source)
     assert unIO(counted(lambda act: R.recovering(five, on_value_errors, lambda _: failing(3, ValueError(), act)))) == (3, 3)  #83 (line in Coconut source)
-    assert unIO(counted(lambda act: R.recovering(five, on_value_errors, lambda _: failing(9, ValueError(), act)))) == (6, "ValueError")  #84 (line in Coconut source)
-    assert unIO(counted(lambda act: R.recovering(five, on_value_errors, lambda _: failing(3, KeyError(), act)))) == (1, "KeyError")  #87 (line in Coconut source)
+    assert unIO(counted(lambda act: R.recovering(five, on_value_errors, lambda _: failing(9, ValueError(), act)))) == (  #84 (line in Coconut source)
+        6, "ValueError")  #85 (line in Coconut source)
+    assert unIO(counted(lambda act: R.recovering(five, on_value_errors, lambda _: failing(3, KeyError(), act)))) == (  #87 (line in Coconut source)
+        1, "KeyError")  #88 (line in Coconut source)
     assert unIO(counted(lambda act: R.recoverAll(five, lambda _: failing(3, KeyError(), act)))) == (3, 3)  #90 (line in Coconut source)
     assert unIO(counted(lambda act: R.recoverAll(five, lambda _: failing(9, KeyError(), act)))) == (6, "KeyError")  #91 (line in Coconut source)
 
@@ -239,7 +242,8 @@ def test_a_thread_that_retries_forever_can_be_killed() -> None:  #94 (line in Co
     async def go() -> IO[str]:  #96 (line in Coconut source)
         done = await newEmptyMVar  #97 (line in Coconut source)
         ready = await newEmptyMVar  #98 (line in Coconut source)
-        tid = await forkIO(R.recoverAll(constantDelay(100), lambda _: (seqM)(putMVar(ready, ()), throwIO(ValueError()))))  #99 (line in Coconut source)
+        tid = await forkIO(  #99 (line in Coconut source)
+            R.recoverAll(constantDelay(100), lambda _: (seqM)(putMVar(ready, ()), throwIO(ValueError()))))  #100 (line in Coconut source)
         await takeMVar(ready)  #102 (line in Coconut source)
         await takeMVar(ready)  #103 (line in Coconut source)
         await threadDelay(1000)  #104 (line in Coconut source)
@@ -261,9 +265,11 @@ def test_other_monads() -> None:  #112 (line in Coconut source)
 # (its state survives the retries that a result asked for)
     counting = R.retrying(limitRetries(9), lambda _, n: pure(n < 4), lambda _: (seqM)(modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), get))  #114 (line in Coconut source)
     assert unIO(evalStateT(counting, 0)) == 4  #115 (line in Coconut source)
-    fails = R.retryOnError(limitRetries(3), lambda _, err: pure(err == "again"), lambda s: throwError("again" if s.rsIterNumber < 2 else "enough"))  #116 (line in Coconut source)
+    fails = R.retryOnError(limitRetries(3), lambda _, err: pure(err == "again"), lambda s: throwError(  #116 (line in Coconut source)
+        "again" if s.rsIterNumber < 2 else "enough"))  #117 (line in Coconut source)
     assert unIO(runExceptT(fails)) == Left("enough")  #119 (line in Coconut source)
-    works = R.retryOnError(limitRetries(3), lambda _, _err: pure(True), lambda s: (throwError("again") if s.rsIterNumber < 2 else pure(s.rsIterNumber)))  #120 (line in Coconut source)
+    works = R.retryOnError(limitRetries(3), lambda _, _err: pure(True), lambda s: (  #120 (line in Coconut source)
+        throwError("again") if s.rsIterNumber < 2 else pure(s.rsIterNumber)))  #121 (line in Coconut source)
     assert unIO(runExceptT(works)) == Right(2)  #123 (line in Coconut source)
 
 
@@ -294,7 +300,8 @@ def test_stepping() -> None:  #126 (line in Coconut source)
         fine = await R.stepping(limitRetries(1), on_any, schedule, lambda _: pure(5), R.defaultRetryStatus)  #133 (line in Coconut source)
         failed = await R.stepping(limitRetries(1), on_any, schedule, lambda _: throwIO(KeyError()), R.defaultRetryStatus)  #134 (line in Coconut source)
         later: RetryStatus = await readIORef(scheduled)  #135 (line in Coconut source)
-        return pure((fine, failed, later, R.stepping(limitRetries(1), on_any, schedule, lambda _: throwIO(KeyError()), later)))  #136 (line in Coconut source)
+        return pure(  #136 (line in Coconut source)
+            (fine, failed, later, R.stepping(limitRetries(1), on_any, schedule, lambda _: throwIO(KeyError()), later)))  #137 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, {"IO": lambda: IO, "T": lambda: T})  #129 (line in Coconut source)
@@ -310,7 +317,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stepping)  #126 (line in C
 
 def test_reports(capsys: T.Any) -> None:  #145 (line in Coconut source)
     unIO(R.simulatePolicyPP(2, (mappend)(R.exponentialBackoff(600), limitRetries(2))))  #146 (line in Coconut source)
-    assert capsys.readouterr().out.splitlines() == ["0: 600us", "1: 1.2ms", "2: Inhibit", "Total cumulative delay would be: 1.8ms"]  #147 (line in Coconut source)
+    assert capsys.readouterr().out.splitlines() == [  #147 (line in Coconut source)
+        "0: 600us", "1: 1.2ms", "2: Inhibit", "Total cumulative delay would be: 1.8ms"]  #148 (line in Coconut source)
 
     @do  #151 (line in Coconut source)
     async def go() -> IO[T.List[str]]:  #152 (line in Coconut source)
@@ -322,7 +330,8 @@ def test_reports(capsys: T.Any) -> None:  #145 (line in Coconut source)
 
 
 
-        handler = _coconut_lambda_partial(R.logRetries, (_coconut_lambda_2), lambda retry, e, status: atomicModifyIORef_(log, lambda old: ([*old, R.defaultLogMsg(retry, e, status)], ())))  #154 (line in Coconut source)
+        handler = _coconut_lambda_partial(R.logRetries, (_coconut_lambda_2), lambda retry, e, status: atomicModifyIORef_(  #154 (line in Coconut source)
+            log, lambda old: ([*old, R.defaultLogMsg(retry, e, status)], ())))  #155 (line in Coconut source)
         failing_twice = lambda s: throwIO(ValueError("oops" if s.rsIterNumber < 1 else "bad"))  #157 (line in Coconut source)
         await IO(lambda: raised(lambda: unIO(R.recovering(limitRetries(5), [handler,], failing_twice))))  #158 (line in Coconut source)
         return readIORef(log)  #159 (line in Coconut source)

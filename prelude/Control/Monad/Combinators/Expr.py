@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd03486a2
+# __coconut_hash__ = 0x705e55a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Control/Monad/Combinators/Expr.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ one operator, with Prefix(foldr1(dot) <$> some(op)).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -298,7 +298,8 @@ def _add_level(term: T.Any, operators: _coconut.typing.Iterable[Operator]) -> T.
         return [o.op for o in _coconut_where_ops_0 if (isinstance)(o, kind)]  #66 (line in Coconut source)
 
     _coconut_where_signed_0 = _with_signs(_coconut_where_parsers_0(Prefix), _coconut_where_parsers_0(Postfix), term)  #67 (line in Coconut source)
-    _coconut_where_infixes_0 = [_coconut_partial(make, choice(found), _coconut_where_signed_0) for kind, make in _infix_kinds for found in (_coconut_where_parsers_0(kind),) if found]  #68 (line in Coconut source)
+    _coconut_where_infixes_0 = [  #68 (line in Coconut source)
+        _coconut_partial(make, choice(found), _coconut_where_signed_0) for kind, make in _infix_kinds for found in (_coconut_where_parsers_0(kind),) if found]  #69 (line in Coconut source)
 
 
     return _coconut_tail_call_of((bind))(_coconut_where_signed_0, (lambda x: reduce(alt, [f(x) for f in _coconut_where_infixes_0] + [pure(x),])))  #64 (line in Coconut source)
@@ -372,4 +373,12 @@ _infix_kinds: T.Any = ((InfixR, _infix_r), (InfixL, _infix_l), (InfixN, _infix_n
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #101 (line in Coconut source)
 
 
-__all__ = ["InfixN", "InfixL", "InfixR", "Prefix", "Postfix", "TernR", "makeExprParser", "Operator"]  #104 (line in Coconut source)
+__all__ = [  #104 (line in Coconut source)
+    "InfixN",  #105 (line in Coconut source)
+    "InfixL",  #106 (line in Coconut source)
+    "InfixR",  #107 (line in Coconut source)
+    "Prefix",  #108 (line in Coconut source)
+    "Postfix",  #109 (line in Coconut source)
+    "TernR",  #110 (line in Coconut source)
+    "makeExprParser",  #111 (line in Coconut source)
+    "Operator"]  #112 (line in Coconut source)

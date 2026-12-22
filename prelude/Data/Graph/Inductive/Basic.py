@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd8d3eb9e
+# __coconut_hash__ = 0xd10cff1a
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/Basic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Graph.Inductive.Basic: basic operations on inductive graphs.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -231,7 +231,12 @@ _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_var
 _coconut_typevar_D_0 = _coconut.typing.TypeVar("_coconut_typevar_D_0", infer_variance=True)  #85 (line in Coconut source)
 
 @_coconut_tco  #85 (line in Coconut source)
-def gfold(direction: _coconut.typing.Callable[[Context[_coconut_typevar_A_5, _coconut_typevar_B_6]], _coconut.typing.Iterable[int]], depth: _coconut.typing.Callable[[Context[_coconut_typevar_A_5, _coconut_typevar_B_6], _coconut_typevar_C_0], _coconut_typevar_D_0], breadth: (_coconut.typing.Tuple[_coconut.typing.Callable[[Maybe[_coconut_typevar_D_0], _coconut_typevar_C_0], _coconut_typevar_C_0], _coconut_typevar_C_0]), vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_5, _coconut_typevar_B_6],) -> _coconut_typevar_C_0:  #85 (line in Coconut source)
+def gfold(  #85 (line in Coconut source)
+    direction: _coconut.typing.Callable[[Context[_coconut_typevar_A_5, _coconut_typevar_B_6]], _coconut.typing.Iterable[int]],  #86 (line in Coconut source)
+    depth: _coconut.typing.Callable[[Context[_coconut_typevar_A_5, _coconut_typevar_B_6], _coconut_typevar_C_0], _coconut_typevar_D_0],  #87 (line in Coconut source)
+    breadth: (_coconut.typing.Tuple[_coconut.typing.Callable[[Maybe[_coconut_typevar_D_0], _coconut_typevar_C_0], _coconut_typevar_C_0], _coconut_typevar_C_0]),  #88 (line in Coconut source)
+    vs: _coconut.typing.Iterable[int],  #89 (line in Coconut source)
+    g: Gr[_coconut_typevar_A_5, _coconut_typevar_B_6],) -> _coconut_typevar_C_0:  #90 (line in Coconut source)
     """
     gfold :: Graph gr => (Context a b -> [Node]) -> (Context a b -> c -> d)
         -> (Maybe d -> c -> c, c) -> [Node] -> gr a b -> c
@@ -297,4 +302,17 @@ def preorderF(trees: _coconut.typing.Iterable[Node[_coconut_typevar_A_9]]) -> T.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(preorderF)  #126 (line in Coconut source)
 
 
-__all__ = ["grev", "undir", "unlab", "gsel", "efilter", "elfilter", "hasLoop", "isSimple", "gfold", "postorder", "postorderF", "preorder", "preorderF"]  #133 (line in Coconut source)
+__all__ = [  #133 (line in Coconut source)
+    "grev",  #134 (line in Coconut source)
+    "undir",  #135 (line in Coconut source)
+    "unlab",  #136 (line in Coconut source)
+    "gsel",  #137 (line in Coconut source)
+    "efilter",  #138 (line in Coconut source)
+    "elfilter",  #139 (line in Coconut source)
+    "hasLoop",  #140 (line in Coconut source)
+    "isSimple",  #141 (line in Coconut source)
+    "gfold",  #142 (line in Coconut source)
+    "postorder",  #143 (line in Coconut source)
+    "postorderF",  #144 (line in Coconut source)
+    "preorder",  #145 (line in Coconut source)
+    "preorderF"]  #146 (line in Coconut source)

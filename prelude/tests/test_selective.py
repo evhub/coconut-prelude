@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb32b11fe
+# __coconut_hash__ = 0x61827e45
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_selective.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -159,7 +159,8 @@ from prelude.Witherable import _coconut_op_U3c_U26_U3f_U3e  #55 (line in Coconut
 def test_validation() -> None:  #58 (line in Coconut source)
     @_coconut_tco  #59 (line in Coconut source)
     def check(name: str, age: int) -> Validation:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)((_coconut_comma_op), validate(["no name",], bool, name), validate(["too young",], (_coconut_complex_partial(_coconut.operator.ge, {1: 18}, 2, ())), age))  #59 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)((_coconut_comma_op)  #59 (line in Coconut source)
+            , validate(["no name",], bool, name), validate(["too young",], (_coconut_complex_partial(_coconut.operator.ge, {1: 18}, 2, ())), age))  #60 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str, "int": lambda: int, "Validation": lambda: Validation})  #59 (line in Coconut source)
 
@@ -174,7 +175,8 @@ def test_validation() -> None:  #58 (line in Coconut source)
     assert ((ealt)(Failure([1,]), Failure([2,])), (ealt)(Failure([1,]), Success(5))) == (Failure([1, 2]), Success(5))  #69 (line in Coconut source)
     assert ((vap)(Left([1,]), Left([2,])), (vap)(Right((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), Right(1))) == (Left([1, 2]), Right(2))  #70 (line in Coconut source)
     assert (eitherToValidation(Left(1)), validationToEither(Success(1))) == (Failure(1), Right(1))  #71 (line in Coconut source)
-    assert (over(_Success, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Success(1)), preview(_Failure, Failure(1)), review(_Success, 1)) == (Success(2), Just(1), Success(1))  #72 (line in Coconut source)
+    assert (over(_Success, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Success(1)), preview(_Failure, Failure(1)), review(_Success, 1)) == (  #72 (line in Coconut source)
+        Success(2), Just(1), Success(1))  #73 (line in Coconut source)
     assert over(_Validation, const(Left(5)), Success(1)) == Failure(5)  #75 (line in Coconut source)
     assert (bimap(len, str, Failure("ab")), bimap(len, str, Success(1))) == (Failure(2), Success("1"))  #76 (line in Coconut source)
     assert (foldMap(lambda x: [x,], Success(1)), foldMap(lambda x: [x,], Failure(1)) == mempty) == ([1,], True)  #77 (line in Coconut source)
@@ -189,18 +191,23 @@ def test_selective() -> None:  #82 (line in Coconut source)
     assert (select(Just(Left(1)), Just((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), select(Just(Right(1)), nothing)) == (Just(2), Just(1))  #83 (line in Coconut source)
     assert (select([Left(1), Right(5)], [(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))])) == [2, 10, 5]  #84 (line in Coconut source)
     assert ((_coconut_op_U3c_U2a_U3f)(Just(Left(1)), Just((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), apS(Just((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), Just(1))) == (Just(2), Just(2))  #85 (line in Coconut source)
-    assert (branch(Just(Left(1)), Just((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), nothing), branch(Just(Right(1)), nothing, Just((_coconut_complex_partial(_coconut.operator.mul, {1: 7}, 2, ()))))) == (Just(2), Just(7))  #86 (line in Coconut source)
-    assert (ifS(Just(True), Just(1), nothing), ifS(Just(False), nothing, Just(2)), ifS(nothing, Just(1), Just(1))) == (Just(1), Just(2), nothing)  #89 (line in Coconut source)
+    assert (branch(Just(Left(1)), Just((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), nothing), branch(Just(Right(1)), nothing, Just((_coconut_complex_partial(_coconut.operator.mul, {1: 7}, 2, ()))))) == (  #86 (line in Coconut source)
+        Just(2), Just(7))  #87 (line in Coconut source)
+    assert (ifS(Just(True), Just(1), nothing), ifS(Just(False), nothing, Just(2)), ifS(nothing, Just(1), Just(1))) == (  #89 (line in Coconut source)
+        Just(1), Just(2), nothing)  #90 (line in Coconut source)
     done = []  #92 (line in Coconut source)
     note = lambda x: IO(lambda: done.append(x))  # NOQA (recording the order of effects)  #93 (line in Coconut source)
     unIO(whenS(IO(lambda: True), note(1)))  #94 (line in Coconut source)
     unIO(whenS(IO(lambda: False), note(2)))  #95 (line in Coconut source)
     assert done == [1,]  #96 (line in Coconut source)
     assert (fromMaybeS(Just(0), Just(nothing)), fromMaybeS(nothing, Just(Just(1)))) == (Just(0), Just(1))  #97 (line in Coconut source)
-    assert (((_coconut_op_U3c_U7c_U7c_U3e)(Just(True), nothing)), ((_coconut_op_U3c_U26_U26_U3e)(Just(False), nothing)), ((_coconut_op_U3c_U26_U26_U3e)(Just(True), Just(False)))) == (Just(True), Just(False), Just(False))  #98 (line in Coconut source)
+    assert (((_coconut_op_U3c_U7c_U7c_U3e)(Just(True), nothing)), ((_coconut_op_U3c_U26_U26_U3e)(Just(False), nothing)), ((_coconut_op_U3c_U26_U26_U3e)(Just(True), Just(False)))) == (  #98 (line in Coconut source)
+        Just(True), Just(False), Just(False))  #99 (line in Coconut source)
     assert (anyS(lambda x: Just(x > 1), [1, 2]), allS(lambda x: Just(x > 1), [2, 1])) == (Just(True), Just(False))  #101 (line in Coconut source)
-    assert (orElse(Just(Left("a")), Just(Left("b"))), orElse(Just(Right(1)), nothing)) == (Just(Left("ab")), Just(Right(1)))  #102 (line in Coconut source)
-    assert (andAlso(Just(Right("a")), Just(Right("b"))), andAlso(Just(Left(1)), nothing)) == (Just(Right("ab")), Just(Left(1)))  #105 (line in Coconut source)
+    assert (orElse(Just(Left("a")), Just(Left("b"))), orElse(Just(Right(1)), nothing)) == (  #102 (line in Coconut source)
+        Just(Left("ab")), Just(Right(1)))  #103 (line in Coconut source)
+    assert (andAlso(Just(Right("a")), Just(Right("b"))), andAlso(Just(Left(1)), nothing)) == (  #105 (line in Coconut source)
+        Just(Right("ab")), Just(Left(1)))  #106 (line in Coconut source)
     assert foldS([Just(Right([1,])), Just(Right([2,]))]) == Just(Right([1, 2]))  #108 (line in Coconut source)
     tick = state(lambda n: (n, n + 1))  #109 (line in Coconut source)
     assert runState(whileS((fmap)((_coconut_complex_partial(_coconut.operator.lt, {1: 5}, 2, ())), tick)), 0) == ((), 6)  #110 (line in Coconut source)
@@ -230,8 +237,10 @@ def test_static_analysis() -> None:  #124 (line in Coconut source)
     assert casesEnum(bool) == [False, True]  #128 (line in Coconut source)
     assert bindS(bool, Over(["a",]), lambda x: Over([str(x),])) == Over(["a", "False", "True"])  #129 (line in Coconut source)
     assert bindS(bool, Just(True), lambda x: Just(str(x))) == Just("True")  #130 (line in Coconut source)
-    assert (matchS([1, 2], Just(2), lambda x: Just(x * 10)), matchS([1,], Just(2), lambda x: Just(x))) == (Just(Right(20)), Just(Left(2)))  #131 (line in Coconut source)
-    assert (matchM([1, 2], Just(2), lambda x: Just(x * 10)), matchM([1,], Just(2), lambda x: Just(x))) == (Just(Right(20)), Just(Left(2)))  #134 (line in Coconut source)
+    assert (matchS([1, 2], Just(2), lambda x: Just(x * 10)), matchS([1,], Just(2), lambda x: Just(x))) == (  #131 (line in Coconut source)
+        Just(Right(20)), Just(Left(2)))  #132 (line in Coconut source)
+    assert (matchM([1, 2], Just(2), lambda x: Just(x * 10)), matchM([1,], Just(2), lambda x: Just(x))) == (  #134 (line in Coconut source)
+        Just(Right(20)), Just(Left(2)))  #135 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_static_analysis)  #124 (line in Coconut source)
@@ -262,12 +271,16 @@ def test_witherable() -> None:  #152 (line in Coconut source)
     parse = _coconut_complex_partial(readMaybe, {1: int}, 2, ())  #153 (line in Coconut source)
     assert W.mapMaybe(parse, ["1", "x", "2"]) == [1, 2]  #154 (line in Coconut source)
     assert W.mapMaybe(parse, {"a": "1", "b": "x"}) == {"a": 1}  #155 (line in Coconut source)
-    assert (W.mapMaybe(parse, Just("x")), W.mapMaybe(parse, Just("1")), W.mapMaybe(parse, nothing)) == (nothing, Just(1), nothing)  #156 (line in Coconut source)
+    assert (W.mapMaybe(parse, Just("x")), W.mapMaybe(parse, Just("1")), W.mapMaybe(parse, nothing)) == (  #156 (line in Coconut source)
+        nothing, Just(1), nothing)  #157 (line in Coconut source)
     assert (W.catMaybes((Just(1), nothing)), W.catMaybes(Seq(Just(1), nothing))) == ((1,), Seq(1))  #159 (line in Coconut source)
-    assert ((W.filter((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), Seq(1, 2)), W.filter((_coconut_complex_partial(_coconut.operator.gt, {1: "a"}, 2, ())), "abc"), W.filter((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), Just(1)), W.filter((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), {1, 2})) == (Seq(2), "bc", nothing, {2}))  #160 (line in Coconut source)
+    assert (  #160 (line in Coconut source)
+        (W.filter((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), Seq(1, 2)), W.filter((_coconut_complex_partial(_coconut.operator.gt, {1: "a"}, 2, ())), "abc"), W.filter((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), Just(1)), W.filter((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), {1, 2}))  #161 (line in Coconut source)
+        == (Seq(2), "bc", nothing, {2}))  #162 (line in Coconut source)
     assert (W.drain([1, 2]), W.drain({"a": 1})) == ([], {})  #164 (line in Coconut source)
     half = lambda x: Just(Just(x // 2) if x % 2 == 0 else nothing) if x else nothing  #165 (line in Coconut source)
-    assert (W.wither(half, [1, 2, 4]), W.wither(half, [1, 0]), W.wither(half, {"a": 2, "b": 1})) == (Just([1, 2]), nothing, Just({"a": 1}))  #166 (line in Coconut source)
+    assert (W.wither(half, [1, 2, 4]), W.wither(half, [1, 0]), W.wither(half, {"a": 2, "b": 1})) == (  #166 (line in Coconut source)
+        Just([1, 2]), nothing, Just({"a": 1}))  #167 (line in Coconut source)
     assert W.filterA(lambda _: [True, False], [1, 2]) == [[1, 2], [1,], [2,], []]  #169 (line in Coconut source)
     assert W.filterA(lambda c: Just(c != "b"), "abc") == Just("ac")  #170 (line in Coconut source)
     assert (W.forMaybe([2,], half), W.witherMap(sum, half, [2, 4])) == (Just([1,]), Just(3))  #171 (line in Coconut source)

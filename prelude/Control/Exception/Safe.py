@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc9bb339c
+# __coconut_hash__ = 0x5e910622
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Exception/Safe.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ Control.Exception, a handler's type annotation says what it catches
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -695,7 +695,8 @@ def withException(m: T.Any, after: _coconut.typing.Callable[[T.Any], T.Any]) -> 
     -- runs a cleanup that gets the exception, if there's one of its type,
     --  synchronous or not, which then continues
     """  #387 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(lambda restore: _catch_type(_handled_type(after), restore(m), lambda exc: (seqM)(_quietly(after(exc)), _throwM(exc))))  #388 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(lambda restore: _catch_type(  #388 (line in Coconut source)
+        _handled_type(after), restore(m), lambda exc: (seqM)(_quietly(after(exc)), _throwM(exc))))  #389 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withException)  #382 (line in Coconut source)
@@ -803,4 +804,63 @@ def bracketOnError_(before: T.Any, after: T.Any, m: T.Any) -> T.Any:  #415 (line
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracketOnError_)  #415 (line in Coconut source)
 
 
-__all__ = ["Handler", "SomeAsyncException", "assert_", "displayException", "MonadCatch", "MonadMask", "MonadThrow", "catchAsync", "catchesAsync", "catchIOError", "handleAsync", "handleIOError", "mask", "mask_", "tryAsync", "uninterruptibleMask", "uninterruptibleMask_", "SyncExceptionWrapper", "AsyncExceptionWrapper", "isAsyncException", "isSyncException", "toSyncException", "toAsyncException", "throwM", "throwIO", "throw", "StringException", "stringException", "throwString", "throwTo", "impureThrow", "catch", "catchIO", "catchAny", "catchDeep", "catchAnyDeep", "catchJust", "handle", "handleIO", "handleAny", "handleDeep", "handleAnyDeep", "handleJust", "try_", "tryIO", "tryAny", "tryDeep", "tryAnyDeep", "tryJust", "catches", "catchesDeep", "bracketWithError", "bracket", "bracket_", "finally_", "withException", "onException", "bracketOnError", "bracketOnError_"]  #422 (line in Coconut source)
+__all__ = [  #422 (line in Coconut source)
+    "Handler",  #423 (line in Coconut source)
+    "SomeAsyncException",  #424 (line in Coconut source)
+    "assert_",  #425 (line in Coconut source)
+    "displayException",  #426 (line in Coconut source)
+    "MonadCatch",  #427 (line in Coconut source)
+    "MonadMask",  #428 (line in Coconut source)
+    "MonadThrow",  #429 (line in Coconut source)
+    "catchAsync",  #430 (line in Coconut source)
+    "catchesAsync",  #431 (line in Coconut source)
+    "catchIOError",  #432 (line in Coconut source)
+    "handleAsync",  #433 (line in Coconut source)
+    "handleIOError",  #434 (line in Coconut source)
+    "mask",  #435 (line in Coconut source)
+    "mask_",  #436 (line in Coconut source)
+    "tryAsync",  #437 (line in Coconut source)
+    "uninterruptibleMask",  #438 (line in Coconut source)
+    "uninterruptibleMask_",  #439 (line in Coconut source)
+    "SyncExceptionWrapper",  #440 (line in Coconut source)
+    "AsyncExceptionWrapper",  #441 (line in Coconut source)
+    "isAsyncException",  #442 (line in Coconut source)
+    "isSyncException",  #443 (line in Coconut source)
+    "toSyncException",  #444 (line in Coconut source)
+    "toAsyncException",  #445 (line in Coconut source)
+    "throwM",  #446 (line in Coconut source)
+    "throwIO",  #447 (line in Coconut source)
+    "throw",  #448 (line in Coconut source)
+    "StringException",  #449 (line in Coconut source)
+    "stringException",  #450 (line in Coconut source)
+    "throwString",  #451 (line in Coconut source)
+    "throwTo",  #452 (line in Coconut source)
+    "impureThrow",  #453 (line in Coconut source)
+    "catch",  #454 (line in Coconut source)
+    "catchIO",  #455 (line in Coconut source)
+    "catchAny",  #456 (line in Coconut source)
+    "catchDeep",  #457 (line in Coconut source)
+    "catchAnyDeep",  #458 (line in Coconut source)
+    "catchJust",  #459 (line in Coconut source)
+    "handle",  #460 (line in Coconut source)
+    "handleIO",  #461 (line in Coconut source)
+    "handleAny",  #462 (line in Coconut source)
+    "handleDeep",  #463 (line in Coconut source)
+    "handleAnyDeep",  #464 (line in Coconut source)
+    "handleJust",  #465 (line in Coconut source)
+    "try_",  #466 (line in Coconut source)
+    "tryIO",  #467 (line in Coconut source)
+    "tryAny",  #468 (line in Coconut source)
+    "tryDeep",  #469 (line in Coconut source)
+    "tryAnyDeep",  #470 (line in Coconut source)
+    "tryJust",  #471 (line in Coconut source)
+    "catches",  #472 (line in Coconut source)
+    "catchesDeep",  #473 (line in Coconut source)
+    "bracketWithError",  #474 (line in Coconut source)
+    "bracket",  #475 (line in Coconut source)
+    "bracket_",  #476 (line in Coconut source)
+    "finally_",  #477 (line in Coconut source)
+    "withException",  #478 (line in Coconut source)
+    "onException",  #479 (line in Coconut source)
+    "bracketOnError",  #480 (line in Coconut source)
+    "bracketOnError_"]  #481 (line in Coconut source)

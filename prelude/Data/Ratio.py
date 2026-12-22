@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9ec0c35e
+# __coconut_hash__ = 0x543f14e5
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Ratio.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Ratio: rational numbers (Python's fractions.Fraction).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -395,4 +395,10 @@ def approxRational(x: _coconut.typing.Union[float, Fraction, int], eps: _coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(approxRational)  #48 (line in Coconut source)
 
 
-__all__ = ["Ratio", "Rational", "over", "_coconut_op_U25_U25", "numerator", "denominator", "approxRational"]  #56 (line in Coconut source)
+__all__ = [  #56 (line in Coconut source)
+    "Ratio",  #57 (line in Coconut source)
+    "Rational",  #58 (line in Coconut source)
+    "over", "_coconut_op_U25_U25",  #59 (line in Coconut source)
+    "numerator",  #61 (line in Coconut source)
+    "denominator",  #62 (line in Coconut source)
+    "approxRational"]  #63 (line in Coconut source)

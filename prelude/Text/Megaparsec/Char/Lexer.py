@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5c886fd8
+# __coconut_hash__ = 0x32475b46
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Char/Lexer.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ parser that also skips newlines.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -278,7 +278,8 @@ async def indentGuard(spaces: Parsec[T.Any], ordering: Ordering, reference: Pos)
     """  #144 (line in Coconut source)
     await spaces  #145 (line in Coconut source)
     actual = await indentLevel  #146 (line in Coconut source)
-    return pure(actual) if compare(actual, reference) == ordering else incorrectIndent(ordering, reference, actual)  #147 (line in Coconut source)
+    return pure(actual) if compare(actual, reference) == ordering else incorrectIndent(  #147 (line in Coconut source)
+        ordering, reference, actual)  #148 (line in Coconut source)
 
 
 
@@ -454,7 +455,8 @@ def indentBlock(spaces: Parsec[T.Any], header: Parsec[IndentOpt[T.Any, T.Any]]) 
     --          name => L.IndentMany(nothing, xs => pure((name, xs)), item)
     --      ))
     """  #185 (line in Coconut source)
-    return _coconut_tail_call_of(asParsec(spaces).__bind__(lambda _: indentLevel).__bind__)(lambda reference: asParsec(header).__bind__(_coconut_partial(_indented, spaces, reference)))  #186 (line in Coconut source)
+    return _coconut_tail_call_of(asParsec(spaces).__bind__(lambda _: indentLevel).__bind__)(  #186 (line in Coconut source)
+        lambda reference: asParsec(header).__bind__(_coconut_partial(_indented, spaces, reference)))  #187 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(indentBlock)  #175 (line in Coconut source)
@@ -580,7 +582,9 @@ else:  #191 (line in Coconut source)
 
 
 @do  #198 (line in Coconut source)
-async def _indented_many(spaces: T.Any, reference: Pos, indent: Maybe[Pos], finish: T.Any, item: T.Any) -> Parsec[T.Any]:  #199 (line in Coconut source)
+async def _indented_many(  #199 (line in Coconut source)
+    spaces: T.Any, reference: Pos, indent: Maybe[Pos], finish: T.Any, item: T.Any  #200 (line in Coconut source)
+    ) -> Parsec[T.Any]:  #201 (line in Coconut source)
     level = await optional(try_(eol.__bind__(lambda _: indentGuard(spaces, gt, reference))))  #202 (line in Coconut source)
     done = await optional(eof)  #203 (line in Coconut source)
     _coconut_case_match_to_0 = (level, done)  #204 (line in Coconut source)
@@ -614,7 +618,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_indented_many)  #198 (line in 
 
 
 @do  #213 (line in Coconut source)
-async def _indented_some(spaces: T.Any, reference: Pos, indent: Maybe[Pos], finish: T.Any, item: T.Any) -> Parsec[T.Any]:  #214 (line in Coconut source)
+async def _indented_some(  #214 (line in Coconut source)
+    spaces: T.Any, reference: Pos, indent: Maybe[Pos], finish: T.Any, item: T.Any  #215 (line in Coconut source)
+    ) -> Parsec[T.Any]:  #216 (line in Coconut source)
     actual = await eol.__bind__(lambda _: indentGuard(spaces, gt, reference))  #217 (line in Coconut source)
     level = indent.x if (isinstance)(indent, Just) else actual  #218 (line in Coconut source)
     first = await (item if actual == level else incorrectIndent(eq, level, actual))  #219 (line in Coconut source)
@@ -631,15 +637,16 @@ def _items(reference: Pos, level: Pos, spaces: T.Any, item: T.Any) -> Parsec[T.L
     """The items that are indented to level, up to a line that isn't indented past reference."""  #225 (line in Coconut source)
     @_coconut_tco  #226 (line in Coconut source)
     def _coconut_where_step_0(acc):  #226 (line in Coconut source)
-        return _coconut_tail_call_of(asParsec(spaces).__bind__(lambda _: indentLevel).__bind__)(lambda actual: optional(eof).__bind__(_coconut_partial(_coconut_where_next_item_0, acc, actual)))  #227 (line in Coconut source)
+        return _coconut_tail_call_of(asParsec(spaces).__bind__(lambda _: indentLevel).__bind__)(  #227 (line in Coconut source)
+            lambda actual: optional(eof).__bind__(_coconut_partial(_coconut_where_next_item_0, acc, actual)))  #228 (line in Coconut source)
 
     @_coconut_tco  #230 (line in Coconut source)
     def _coconut_where_next_item_0(so_far, actual, done):  #230 (line in Coconut source)
-        if (isinstance)(done, Just) or actual <= reference:  #230 (line in Coconut source)
-            return _coconut_tail_call_of(pure)(_pushed(so_far))  #230 (line in Coconut source)
-        if actual == level:  #230 (line in Coconut source)
-            return _coconut_tail_call_of(asParsec(item).__bind__)(lambda x: _coconut_where_step_0(_push(so_far, x)))  #230 (line in Coconut source)
-        return _coconut_tail_call_of(incorrectIndent)(eq, level, actual)  #230 (line in Coconut source)
+        if (isinstance)(done, Just) or actual <= reference:  #231 (line in Coconut source)
+            return _coconut_tail_call_of(pure)(_pushed(so_far))  #231 (line in Coconut source)
+        if actual == level:  #232 (line in Coconut source)
+            return _coconut_tail_call_of(asParsec(item).__bind__)(lambda x: _coconut_where_step_0(_push(so_far, x)))  #232 (line in Coconut source)
+        return _coconut_tail_call_of(incorrectIndent)(eq, level, actual)  #233 (line in Coconut source)
 
 
 
@@ -660,7 +667,8 @@ def lineFold(spaces: Parsec[T.Any], action: _coconut.typing.Callable[[Parsec[Uni
     --
     --      L.lineFold(spaces, inside => sepBy1(word, try_(inside)))
     """  #245 (line in Coconut source)
-    return _coconut_tail_call_of(asParsec(spaces).__bind__(lambda _: indentLevel).__bind__)(lambda reference: action(indentGuard(spaces, gt, reference).__fmap__(const(()))))  #246 (line in Coconut source)
+    return _coconut_tail_call_of(asParsec(spaces).__bind__(lambda _: indentLevel).__bind__)(  #246 (line in Coconut source)
+        lambda reference: action(indentGuard(spaces, gt, reference).__fmap__(const(()))))  #247 (line in Coconut source)
 
 
 # Characters and numbers:
@@ -701,7 +709,8 @@ def _char_literal(s: str) -> Parsec[str]:  #254 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_char_literal)  #254 (line in Coconut source)
 
 
-charLiteral: Parsec[str] = label("literal character", lookAhead(count_(1, 10, anySingle)).__bind__(_coconut_base_compose("".join, (_char_literal, 0, False))))  #264 (line in Coconut source)
+charLiteral: Parsec[str] = label(  #264 (line in Coconut source)
+    "literal character", lookAhead(count_(1, 10, anySingle)).__bind__(_coconut_base_compose("".join, (_char_literal, 0, False))))  #265 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #264 (line in Coconut source)
 
 
@@ -747,7 +756,12 @@ def _numbers(point: Parsec[T.Any], exponent: Parsec[T.Any], sign: Parsec[T.Any],
     _coconut_where_power_0 = exponent.__bind__(lambda _: option("", sign)).__bind__(lambda s: digits.__fmap__(lambda ds: "e" + s + ds))  #304 (line in Coconut source)
 
 
-    return (digits.__bind__(lambda whole: option("", try_(_coconut_where_fraction_0)).__bind__(lambda part: option("", try_(_coconut_where_power_0)).__fmap__(lambda e: T.cast(Just[Scientific], _from_text(whole + part + e)).x))), digits.__bind__(lambda whole: (_coconut_where_fraction_0.__bind__(lambda part: option("", try_(_coconut_where_power_0)).__fmap__((_coconut_left_section(_coconut.operator.add, part)))).__alt__(_coconut_where_power_0).__fmap__(lambda rest: _Float(whole + rest)))))  #294 (line in Coconut source)
+    return (  #294 (line in Coconut source)
+        digits.__bind__(lambda whole: option("", try_(_coconut_where_fraction_0)).__bind__(  #295 (line in Coconut source)
+            lambda part: option("", try_(_coconut_where_power_0)).__fmap__(lambda e: T.cast(Just[Scientific], _from_text(whole + part + e)).x))),  #296 (line in Coconut source)
+        digits.__bind__(lambda whole:  #298 (line in Coconut source)
+            (_coconut_where_fraction_0.__bind__(lambda part: option("", try_(_coconut_where_power_0)).__fmap__((_coconut_left_section(_coconut.operator.add, part))))  #299 (line in Coconut source)
+            .__alt__(_coconut_where_power_0).__fmap__(lambda rest: _Float(whole + rest)))))  #300 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_numbers)  #292 (line in Coconut source)
 
@@ -784,4 +798,29 @@ def signed(spaces: Parsec[T.Any], p: Parsec[_coconut_typevar_N_0]) -> Parsec[_co
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(signed)  #320 (line in Coconut source)
 
 
-__all__ = ["indentGuard", "IndentNone", "IndentMany", "IndentSome", "space", "lexeme", "symbol", "symbol_", "skipLineComment", "skipBlockComment", "skipBlockCommentNested", "indentLevel", "incorrectIndent", "nonIndented", "IndentOpt", "indentBlock", "lineFold", "charLiteral", "decimal", "binary", "octal", "hexadecimal", "scientific", "float", "signed"]  #330 (line in Coconut source)
+__all__ = [  #330 (line in Coconut source)
+    "indentGuard",  #331 (line in Coconut source)
+    "IndentNone",  #332 (line in Coconut source)
+    "IndentMany",  #333 (line in Coconut source)
+    "IndentSome",  #334 (line in Coconut source)
+    "space",  #335 (line in Coconut source)
+    "lexeme",  #336 (line in Coconut source)
+    "symbol",  #337 (line in Coconut source)
+    "symbol_",  #338 (line in Coconut source)
+    "skipLineComment",  #339 (line in Coconut source)
+    "skipBlockComment",  #340 (line in Coconut source)
+    "skipBlockCommentNested",  #341 (line in Coconut source)
+    "indentLevel",  #342 (line in Coconut source)
+    "incorrectIndent",  #343 (line in Coconut source)
+    "nonIndented",  #344 (line in Coconut source)
+    "IndentOpt",  #345 (line in Coconut source)
+    "indentBlock",  #346 (line in Coconut source)
+    "lineFold",  #347 (line in Coconut source)
+    "charLiteral",  #348 (line in Coconut source)
+    "decimal",  #349 (line in Coconut source)
+    "binary",  #350 (line in Coconut source)
+    "octal",  #351 (line in Coconut source)
+    "hexadecimal",  #352 (line in Coconut source)
+    "scientific",  #353 (line in Coconut source)
+    "float",  #354 (line in Coconut source)
+    "signed"]  #355 (line in Coconut source)

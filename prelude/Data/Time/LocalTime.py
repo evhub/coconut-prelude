@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfcddd961
+# __coconut_hash__ = 0xa8721332
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Time/LocalTime.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ zones, and times in a zone (the time package).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -405,7 +405,10 @@ class LocalTime(_coconut.typing.NamedTuple("LocalTime", [("localDay", 'Day'), ("
 
 def _shift(minutes: int, day: Day, t: DiffTime) -> (_coconut.typing.Tuple[Day, DiffTime]):  #184 (line in Coconut source)
     """Moves a day and time since midnight by minutes (a leap second stays in its day)."""  #185 (line in Coconut source)
-    _coconut_where_days_0, _coconut_where_pico_0 = (divmod(t.picoseconds + minutes * 60 * _PICO, 86400 * _PICO) if t.picoseconds < 86400 * _PICO else (0, t.picoseconds + minutes * 60 * _PICO))  #187 (line in Coconut source)
+    _coconut_where_days_0, _coconut_where_pico_0 = (  #187 (line in Coconut source)
+        divmod(t.picoseconds + minutes * 60 * _PICO, 86400 * _PICO)  #188 (line in Coconut source)
+        if t.picoseconds < 86400 * _PICO  #189 (line in Coconut source)
+        else (0, t.picoseconds + minutes * 60 * _PICO))  #190 (line in Coconut source)
 
 
     return (addDays(_coconut_where_days_0, day), DiffTime(_coconut_where_pico_0))  #186 (line in Coconut source)
@@ -625,7 +628,8 @@ def localTimeToUT1(meridian: T.Any, t: LocalTime) -> UniversalTime:  #322 (line 
     """
     localTimeToUT1 :: Rational -> LocalTime -> UniversalTime
     """  #325 (line in Coconut source)
-    return _coconut_tail_call_of(UniversalTime)(t.localDay.toModifiedJulianDay + timeOfDayToDayFraction(t.localTimeOfDay) - _Fraction(meridian) / 360)  #326 (line in Coconut source)
+    return _coconut_tail_call_of(UniversalTime)(  #326 (line in Coconut source)
+        t.localDay.toModifiedJulianDay + timeOfDayToDayFraction(t.localTimeOfDay) - _Fraction(meridian) / 360)  #327 (line in Coconut source)
 
 
 # Lengths of time in months and seconds:
@@ -818,4 +822,51 @@ def diffUTCDurationRollOver(a: UTCTime, b: UTCTime) -> CalendarDiffTime:  #434 (
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffUTCDurationRollOver)  #434 (line in Coconut source)
 
 
-__all__ = ["TimeOfDay", "midnight", "midday", "makeTimeOfDayValid", "timeToTimeOfDay", "timeOfDayToTime", "dayFractionToTimeOfDay", "timeOfDayToDayFraction", "TimeZone", "utc", "minutesToTimeZone", "hoursToTimeZone", "timeZoneOffsetString", "timeZoneOffsetString_", "getTimeZone", "getCurrentTimeZone", "LocalTime", "utcToLocalTime", "localTimeToUTC", "addLocalTime", "diffLocalTime", "ZonedTime", "utcToZonedTime", "zonedTimeToUTC", "utcToLocalZonedTime", "getZonedTime", "pastMidnight", "sinceMidnight", "timeToDaysAndTimeOfDay", "daysAndTimeOfDayToTime", "utcToLocalTimeOfDay", "localToUTCTimeOfDay", "diffTimeOfDay", "ut1ToLocalTime", "localTimeToUT1", "CalendarDiffTime", "calendarTimeDays", "calendarTimeTime", "scaleCalendarDiffTime", "addUTCDurationClip", "addUTCDurationRollOver", "diffUTCDurationClip", "diffUTCDurationRollOver", "addLocalDurationClip", "addLocalDurationRollOver", "diffLocalDurationClip", "diffLocalDurationRollOver"]  #441 (line in Coconut source)
+__all__ = [  #441 (line in Coconut source)
+    "TimeOfDay",  #442 (line in Coconut source)
+    "midnight",  #443 (line in Coconut source)
+    "midday",  #444 (line in Coconut source)
+    "makeTimeOfDayValid",  #445 (line in Coconut source)
+    "timeToTimeOfDay",  #446 (line in Coconut source)
+    "timeOfDayToTime",  #447 (line in Coconut source)
+    "dayFractionToTimeOfDay",  #448 (line in Coconut source)
+    "timeOfDayToDayFraction",  #449 (line in Coconut source)
+    "TimeZone",  #450 (line in Coconut source)
+    "utc",  #451 (line in Coconut source)
+    "minutesToTimeZone",  #452 (line in Coconut source)
+    "hoursToTimeZone",  #453 (line in Coconut source)
+    "timeZoneOffsetString",  #454 (line in Coconut source)
+    "timeZoneOffsetString_",  #455 (line in Coconut source)
+    "getTimeZone",  #456 (line in Coconut source)
+    "getCurrentTimeZone",  #457 (line in Coconut source)
+    "LocalTime",  #458 (line in Coconut source)
+    "utcToLocalTime",  #459 (line in Coconut source)
+    "localTimeToUTC",  #460 (line in Coconut source)
+    "addLocalTime",  #461 (line in Coconut source)
+    "diffLocalTime",  #462 (line in Coconut source)
+    "ZonedTime",  #463 (line in Coconut source)
+    "utcToZonedTime",  #464 (line in Coconut source)
+    "zonedTimeToUTC",  #465 (line in Coconut source)
+    "utcToLocalZonedTime",  #466 (line in Coconut source)
+    "getZonedTime",  #467 (line in Coconut source)
+    "pastMidnight",  #468 (line in Coconut source)
+    "sinceMidnight",  #469 (line in Coconut source)
+    "timeToDaysAndTimeOfDay",  #470 (line in Coconut source)
+    "daysAndTimeOfDayToTime",  #471 (line in Coconut source)
+    "utcToLocalTimeOfDay",  #472 (line in Coconut source)
+    "localToUTCTimeOfDay",  #473 (line in Coconut source)
+    "diffTimeOfDay",  #474 (line in Coconut source)
+    "ut1ToLocalTime",  #475 (line in Coconut source)
+    "localTimeToUT1",  #476 (line in Coconut source)
+    "CalendarDiffTime",  #477 (line in Coconut source)
+    "calendarTimeDays",  #478 (line in Coconut source)
+    "calendarTimeTime",  #479 (line in Coconut source)
+    "scaleCalendarDiffTime",  #480 (line in Coconut source)
+    "addUTCDurationClip",  #481 (line in Coconut source)
+    "addUTCDurationRollOver",  #482 (line in Coconut source)
+    "diffUTCDurationClip",  #483 (line in Coconut source)
+    "diffUTCDurationRollOver",  #484 (line in Coconut source)
+    "addLocalDurationClip",  #485 (line in Coconut source)
+    "addLocalDurationRollOver",  #486 (line in Coconut source)
+    "diffLocalDurationClip",  #487 (line in Coconut source)
+    "diffLocalDurationRollOver"]  #488 (line in Coconut source)

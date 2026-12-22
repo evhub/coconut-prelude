@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xac15358b
+# __coconut_hash__ = 0x7f71ddb2
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/WeekDate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ that count weeks.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -319,7 +319,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWeekCalendar)  #81 (line in
 
 
 @_coconut_tco  #90 (line in Coconut source)
-def fromWeekCalendarValid(first_week: FirstWeekType, start: DayOfWeek, year: int, week: int, day: DayOfWeek) -> Maybe[Day]:  #90 (line in Coconut source)
+def fromWeekCalendarValid(  #90 (line in Coconut source)
+    first_week: FirstWeekType, start: DayOfWeek, year: int, week: int, day: DayOfWeek  #91 (line in Coconut source)
+    ) -> Maybe[Day]:  #92 (line in Coconut source)
     """
     fromWeekCalendarValid :: FirstWeekType -> DayOfWeek -> Year -> WeekOfYear -> DayOfWeek -> Maybe Day
     """  #95 (line in Coconut source)
@@ -333,4 +335,19 @@ def fromWeekCalendarValid(first_week: FirstWeekType, start: DayOfWeek, year: int
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWeekCalendarValid)  #90 (line in Coconut source)
 
 
-__all__ = ["Year", "WeekOfYear", "DayOfWeek", "dayOfWeek", "FirstWeekType", "FirstWholeWeek", "FirstMostWeek", "toWeekCalendar", "fromWeekCalendar", "fromWeekCalendarValid", "YearWeekDay", "toWeekDate", "fromWeekDate", "fromWeekDateValid", "showWeekDate"]  #100 (line in Coconut source)
+__all__ = [  #100 (line in Coconut source)
+    "Year",  #101 (line in Coconut source)
+    "WeekOfYear",  #102 (line in Coconut source)
+    "DayOfWeek",  #103 (line in Coconut source)
+    "dayOfWeek",  #104 (line in Coconut source)
+    "FirstWeekType",  #105 (line in Coconut source)
+    "FirstWholeWeek",  #106 (line in Coconut source)
+    "FirstMostWeek",  #107 (line in Coconut source)
+    "toWeekCalendar",  #108 (line in Coconut source)
+    "fromWeekCalendar",  #109 (line in Coconut source)
+    "fromWeekCalendarValid",  #110 (line in Coconut source)
+    "YearWeekDay",  #111 (line in Coconut source)
+    "toWeekDate",  #112 (line in Coconut source)
+    "fromWeekDate",  #113 (line in Coconut source)
+    "fromWeekDateValid",  #114 (line in Coconut source)
+    "showWeekDate"]  #115 (line in Coconut source)

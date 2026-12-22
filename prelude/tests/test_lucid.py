@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd1586cd3
+# __coconut_hash__ = 0xbb7aba79
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_lucid.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -133,7 +133,14 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wrong)  #26 (line in Coconut s
 
 
 def test_text() -> None:  #30 (line in Coconut source)
-    assert _wrong([("foo", "foo"), (toHtml("'<>\"&"), "&#39;&lt;&gt;&quot;&amp;"), (toHtmlRaw("<b>1</b>"), "<b>1</b>"), (toHtml("fóo ♫".encode()), "fóo ♫"), (toHtmlRaw(b"<i>"), "<i>"), (mempty, "")]) == []  #31 (line in Coconut source)
+    assert _wrong([  #31 (line in Coconut source)
+            ("foo", "foo"),  #33 (line in Coconut source)
+            (toHtml("'<>\"&"), "&#39;&lt;&gt;&quot;&amp;"),  #34 (line in Coconut source)
+            (toHtmlRaw("<b>1</b>"), "<b>1</b>"),  #35 (line in Coconut source)
+            (toHtml("fóo ♫".encode()), "fóo ♫"),  #36 (line in Coconut source)
+            (toHtmlRaw(b"<i>"), "<i>"),  #37 (line in Coconut source)
+            (mempty, "")]  #38 (line in Coconut source)
+        ) == []  #40 (line in Coconut source)
     assert "Show" not in str(raised(lambda: toHtml(3))) and (isinstance)(raised(lambda: p_(None)), TypeError)  #41 (line in Coconut source)
 
 
@@ -141,14 +148,50 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text)  #30 (line in Coconu
 
 
 def test_elements() -> None:  #44 (line in Coconut source)
-    assert _wrong([(p_("foo"), "<p>foo</p>"), (p_("'<>"), "<p>&#39;&lt;&gt;</p>"), (p_(p_("Hello!")), "<p><p>Hello!</p></p>"), (p_(), "<p></p>"), (p_(p_("")), "<p><p></p></p>"), (p_(style_("")), "<p><style></style></p>"), (p_(input_()), "<p><input></p>"), (makeXmlElementNoEnd("p"), "<p/>"), (br_([]), "<br>"), (input_([type_("text"),]), '<input type="text">'), (script_("alert('Hello, World!')"), "<script>alert('Hello, World!')</script>"), (script_([src_("a.js"),], ""), '<script src="a.js"></script>'), (style_([style_("inception"),], "a > b"), '<style style="inception">a > b</style>'), (ul_(*map(li_, "abc")), "<ul><li>a</li><li>b</li><li>c</li></ul>"), (ul_(foldMap(li_, ["a", "b"])), "<ul><li>a</li><li>b</li></ul>"), (p_("1 < 2, ", em_("always"), "!"), "<p>1 &lt; 2, <em>always</em>!</p>"), (doctypehtml_(body_("x")), "<!DOCTYPE HTML><html><body>x</body></html>"), (term("my-element", [term("my-attr", "1"),], "x"), '<my-element my-attr="1">x</my-element>')]) == []  #45 (line in Coconut source)
+    assert _wrong([  #45 (line in Coconut source)
+            (p_("foo"), "<p>foo</p>"),  #47 (line in Coconut source)
+            (p_("'<>"), "<p>&#39;&lt;&gt;</p>"),  #48 (line in Coconut source)
+            (p_(p_("Hello!")), "<p><p>Hello!</p></p>"),  #49 (line in Coconut source)
+            (p_(), "<p></p>"),  #50 (line in Coconut source)
+            (p_(p_("")), "<p><p></p></p>"),  #51 (line in Coconut source)
+            (p_(style_("")), "<p><style></style></p>"),  #52 (line in Coconut source)
+            (p_(input_()), "<p><input></p>"),  #53 (line in Coconut source)
+            (makeXmlElementNoEnd("p"), "<p/>"),  #54 (line in Coconut source)
+            (br_([]), "<br>"),  #55 (line in Coconut source)
+            (input_([type_("text"),]), '<input type="text">'),  #56 (line in Coconut source)
+            (script_("alert('Hello, World!')"), "<script>alert('Hello, World!')</script>"),  #57 (line in Coconut source)
+            (script_([src_("a.js"),], ""), '<script src="a.js"></script>'),  #58 (line in Coconut source)
+            (style_([style_("inception"),], "a > b"), '<style style="inception">a > b</style>'),  #59 (line in Coconut source)
+            (ul_(*map(li_, "abc")), "<ul><li>a</li><li>b</li><li>c</li></ul>"),  #60 (line in Coconut source)
+            (ul_(foldMap(li_, ["a", "b"])), "<ul><li>a</li><li>b</li></ul>"),  #61 (line in Coconut source)
+            (p_("1 < 2, ", em_("always"), "!"), "<p>1 &lt; 2, <em>always</em>!</p>"),  #62 (line in Coconut source)
+            (doctypehtml_(body_("x")), "<!DOCTYPE HTML><html><body>x</body></html>"),  #63 (line in Coconut source)
+            (term("my-element", [term("my-attr", "1"),], "x"), '<my-element my-attr="1">x</my-element>')]  #64 (line in Coconut source)
+        ) == []  #66 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_elements)  #44 (line in Coconut source)
 
 
 def test_attributes() -> None:  #69 (line in Coconut source)
-    assert _wrong([(p_([class_("foo"),], "foo"), '<p class="foo">foo</p>'), (p_([class_("foo<>"),], "'<>"), '<p class="foo&lt;&gt;">&#39;&lt;&gt;</p>'), (p_([class_("foo"), id_("zot")], "foo"), '<p class="foo" id="zot">foo</p>'), (p_([class_("foo"), style_("attrib")], style_("")), '<p class="foo" style="attrib"><style></style></p>'), (p_([data_("zot", "foo"), checked_], "Go!"), '<p data-zot="foo" checked>Go!</p>'), (a_([title_("<Home>"),], title_("Home")), '<a title="&lt;Home&gt;"><title>Home</title></a>'), (p_([classes_(["a", "b"]),]), '<p class="a b"></p>'), (with_(p_, [class_("foo"),])("foo"), '<p class="foo">foo</p>'), (with_(p_("foo"), [class_("foo"),]), '<p class="foo">foo</p>'), (with_(with_(p_, [class_("foo"),]), [class_("bar"),])("foo"), '<p class="foobar">foo</p>'), (with_(input_([type_("text"),]), [class_("zot"),]), '<input type="text" class="zot">'), (with_(p_("a").__mappend__("b").__mappend__(p_("c")), [id_("x"),]), '<p id="x">a</p>b<p id="x">c</p>'), (with_(p_(em_("a")), [id_("x"),]), '<p id="x"><em>a</em></p>'), (container_("Foo!"), '<div class=" container ">Foo!</div>'), (container_([class_("bar"), id_("zot")], span3_("Foo!")), '<div class=" container bar" id="zot"><div class=" span3 ">Foo!</div></div>')]) == []  #70 (line in Coconut source)
+    assert _wrong([  #70 (line in Coconut source)
+            (p_([class_("foo"),], "foo"), '<p class="foo">foo</p>'),  #72 (line in Coconut source)
+            (p_([class_("foo<>"),], "'<>"), '<p class="foo&lt;&gt;">&#39;&lt;&gt;</p>'),  #73 (line in Coconut source)
+            (p_([class_("foo"), id_("zot")], "foo"), '<p class="foo" id="zot">foo</p>'),  #74 (line in Coconut source)
+            (p_([class_("foo"), style_("attrib")], style_("")), '<p class="foo" style="attrib"><style></style></p>'),  #75 (line in Coconut source)
+            (p_([data_("zot", "foo"), checked_], "Go!"), '<p data-zot="foo" checked>Go!</p>'),  #76 (line in Coconut source)
+            (a_([title_("<Home>"),], title_("Home")), '<a title="&lt;Home&gt;"><title>Home</title></a>'),  #77 (line in Coconut source)
+            (p_([classes_(["a", "b"]),]), '<p class="a b"></p>'),  #78 (line in Coconut source)
+            (with_(p_, [class_("foo"),])("foo"), '<p class="foo">foo</p>'),  #79 (line in Coconut source)
+            (with_(p_("foo"), [class_("foo"),]), '<p class="foo">foo</p>'),  #80 (line in Coconut source)
+            (with_(with_(p_, [class_("foo"),]), [class_("bar"),])("foo"), '<p class="foobar">foo</p>'),  #81 (line in Coconut source)
+            (with_(input_([type_("text"),]), [class_("zot"),]), '<input type="text" class="zot">'),  #82 (line in Coconut source)
+            (with_(p_("a").__mappend__("b").__mappend__(p_("c")), [id_("x"),]), '<p id="x">a</p>b<p id="x">c</p>'),  #83 (line in Coconut source)
+            (with_(p_(em_("a")), [id_("x"),]), '<p id="x"><em>a</em></p>'),  #84 (line in Coconut source)
+            (container_("Foo!"), '<div class=" container ">Foo!</div>'),  #85 (line in Coconut source)
+            (container_([class_("bar"), id_("zot")], span3_("Foo!")),  #86 (line in Coconut source)
+                '<div class=" container bar" id="zot"><div class=" span3 ">Foo!</div></div>')]  #87 (line in Coconut source)
+        ) == []  #89 (line in Coconut source)
     assert "isn't an attribute" in str(raised(lambda: ul_([li_(em_("a")),])))  #90 (line in Coconut source)
 
 
@@ -167,7 +210,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_table)  #93 (line in Coconut s
 
 
 def test_monad() -> None:  #100 (line in Coconut source)
-    assert renderText(table_(_table([[1, 2], [3,]]))) == ("<table><tr><th>n</th></tr><tr><td>1</td><td>2</td></tr><tr><td>3</td></tr></table>")  #101 (line in Coconut source)
+    assert renderText(table_(_table([[1, 2], [3,]]))) == (  #101 (line in Coconut source)
+        "<table><tr><th>n</th></tr><tr><td>1</td><td>2</td></tr><tr><td>3</td></tr></table>")  #102 (line in Coconut source)
     assert evalHtmlT(table_(_table([[1,], [2,]]))) == pure(2)  #104 (line in Coconut source)
     assert show(p_("x")) == "<p>x</p>" == repr(p_("x")) and renderBS(p_("é")) == "<p>é</p>".encode()  #105 (line in Coconut source)
     size = 20000  #106 (line in Coconut source)
@@ -226,7 +270,9 @@ def test_io() -> None:  #134 (line in Coconut source)
 
     ref = unsafePerformIO(newIORef(1))  #142 (line in Coconut source)
     assert unsafePerformIO(renderBST(page(ref))) == b'<p>before</p><p id="n">2</p>'  #143 (line in Coconut source)
-    assert (unsafePerformIO(renderTextT(with_(page(ref), [class_("x"),]))) == '<p class="x">before</p><p id="n" class="x">3</p>')  #144 (line in Coconut source)
+    assert (  #144 (line in Coconut source)
+        unsafePerformIO(renderTextT(with_(page(ref), [class_("x"),])))  #145 (line in Coconut source)
+        == '<p class="x">before</p><p id="n" class="x">3</p>')  #146 (line in Coconut source)
     with tempfile.TemporaryDirectory() as folder:  #148 (line in Coconut source)
         path = os.path.join(folder, "out.html")  #149 (line in Coconut source)
         unsafePerformIO(renderToFile(path, p_("saved")))  #150 (line in Coconut source)

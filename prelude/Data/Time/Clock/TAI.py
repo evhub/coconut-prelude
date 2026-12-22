@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x128032b7
+# __coconut_hash__ = 0x35072f27
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Data/Time/Clock/TAI.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ that TAI was ahead of UTC on each day: a function from a Day to a Maybe.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -290,8 +290,20 @@ def _read_tai() -> AbsoluteTime:  #98 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_tai)  #98 (line in Coconut source)
 
 
-taiClock: Maybe[(_coconut.typing.Tuple[DiffTime, IO[AbsoluteTime]])] = Just((DiffTime(_to_pico(_time.clock_getres(_time.CLOCK_TAI))), IO(_read_tai))) if hasattr(_time, "CLOCK_TAI") else nothing  #106 (line in Coconut source)
+taiClock: Maybe[(_coconut.typing.Tuple[DiffTime, IO[AbsoluteTime]])] = Just(  #106 (line in Coconut source)
+    (DiffTime(_to_pico(_time.clock_getres(_time.CLOCK_TAI))), IO(_read_tai))  #107 (line in Coconut source)
+    ) if hasattr(_time, "CLOCK_TAI") else nothing  #108 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #106 (line in Coconut source)
 
 
-__all__ = ["AbsoluteTime", "taiEpoch", "addAbsoluteTime", "diffAbsoluteTime", "taiNominalDayStart", "LeapSecondMap", "utcDayLength", "utcToTAITime", "taiToUTCTime", "taiClock"]  #111 (line in Coconut source)
+__all__ = [  #111 (line in Coconut source)
+    "AbsoluteTime",  #112 (line in Coconut source)
+    "taiEpoch",  #113 (line in Coconut source)
+    "addAbsoluteTime",  #114 (line in Coconut source)
+    "diffAbsoluteTime",  #115 (line in Coconut source)
+    "taiNominalDayStart",  #116 (line in Coconut source)
+    "LeapSecondMap",  #117 (line in Coconut source)
+    "utcDayLength",  #118 (line in Coconut source)
+    "utcToTAITime",  #119 (line in Coconut source)
+    "taiToUTCTime",  #120 (line in Coconut source)
+    "taiClock"]  #121 (line in Coconut source)

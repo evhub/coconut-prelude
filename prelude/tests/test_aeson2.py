@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x16c06ebf
+# __coconut_hash__ = 0x3d014236
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_aeson2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -587,11 +587,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(round_trip)  #79 (line in Cocon
 def test_options() -> None:  #83 (line in Coconut source)
     assert round_trip(Person, Person("Ada", nothing), b'{"first_name":"Ada"}')  #84 (line in Coconut source)
     assert round_trip(Person, Person("Ada", Just("A")), b'{"first_name":"Ada","nick_name":"A"}')  #85 (line in Coconut source)
-    assert A.eitherDecode(Person, b'{"first_name":"Ada","x":1}') == Left("Error in $: parsing Person failed, unknown fields: ['x']")  #86 (line in Coconut source)
+    assert A.eitherDecode(Person, b'{"first_name":"Ada","x":1}') == Left(  #86 (line in Coconut source)
+        "Error in $: parsing Person failed, unknown fields: ['x']")  #87 (line in Coconut source)
     assert A.eitherDecode(Person, b'{}') == Left('Error in $: parsing Person failed, key "first_name" not found')  #89 (line in Coconut source)
     assert round_trip(Meters, Meters(1.5), b"1.5")  #90 (line in Coconut source)
     strict = opts._replace(allowOmittedFields=False)  #91 (line in Coconut source)
-    assert A.genericParseJSON(strict, Pair[int, Maybe[int]], A.object(fst=1)) == Left('parsing Pair failed, key "snd" not found')  #92 (line in Coconut source)
+    assert A.genericParseJSON(strict, Pair[int, Maybe[int]], A.object(fst=1)) == Left(  #92 (line in Coconut source)
+        'parsing Pair failed, key "snd" not found')  #93 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options)  #83 (line in Coconut source)
@@ -613,8 +615,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sum_encodings)  #97 (line 
 
 
 def test_generic_types_and_defaults() -> None:  #109 (line in Coconut source)
-    assert A.decode(Pair[int, Pair[str, bool]], b'{"fst":1,"snd":{"fst":"a","snd":true}}') == Just(Pair(1, Pair("a", True)))  #110 (line in Coconut source)
-    assert A.eitherDecode(Pair[int, str], b'{"fst":1,"snd":2}') == Left("Error in $.snd: parsing Text failed, expected String, but encountered Number")  #113 (line in Coconut source)
+    assert A.decode(Pair[int, Pair[str, bool]], b'{"fst":1,"snd":{"fst":"a","snd":true}}') == Just(  #110 (line in Coconut source)
+        Pair(1, Pair("a", True)))  #111 (line in Coconut source)
+    assert A.eitherDecode(Pair[int, str], b'{"fst":1,"snd":2}') == Left(  #113 (line in Coconut source)
+        "Error in $.snd: parsing Text failed, expected String, but encountered Number")  #114 (line in Coconut source)
     assert A.decode(Config, b'{"port":8080}') == Just(Config(8080, "localhost"))  #116 (line in Coconut source)
 
 
@@ -639,7 +643,8 @@ def test_instances() -> None:  #123 (line in Coconut source)
     assert round_trip(Fraction, Fraction(1, 3), b'{"numerator":1,"denominator":3}')  #131 (line in Coconut source)
     assert A.decode(Fraction, b'{"numerator":1,"denominator":0}') == nothing  #132 (line in Coconut source)
     assert round_trip(Centi, Centi(Fraction(5, 4)), b"1.25")  #133 (line in Coconut source)
-    assert round_trip(list[These_[int, str]], [This(1), That("a"), These(1, "a")], b'[{"This":1},{"That":"a"},{"This":1,"That":"a"}]')  #134 (line in Coconut source)
+    assert round_trip(  #134 (line in Coconut source)
+        list[These_[int, str]], [This(1), That("a"), These(1, "a")], b'[{"This":1},{"That":"a"},{"This":1,"That":"a"}]')  #135 (line in Coconut source)
     assert round_trip(Ordering, lt, b'"LT"')  #137 (line in Coconut source)
     assert round_trip(Int8, Int8(5), b"5")  #138 (line in Coconut source)
     assert A.eitherDecode(Int8, b"300") == Left("Error in $: parsing Int8 failed, value is out of range: 300")  #139 (line in Coconut source)
@@ -674,7 +679,8 @@ def test_keys() -> None:  #158 (line in Coconut source)
     assert round_trip(dict[bool, int], {True: 1}, b'{"true":1}')  #162 (line in Coconut source)
     assert round_trip(dict[Ordering, int], {lt: 1}, b'{"LT":1}')  #163 (line in Coconut source)
     assert round_trip(dict[Identity[int], int], {Identity(3): 1}, b'{"3":1}')  #164 (line in Coconut source)
-    assert A.eitherDecode(dict[int, int], b'{"a b":1}') == Left("Error in $['a b']: parsing Int failed, could not parse key 'a b'")  #165 (line in Coconut source)
+    assert A.eitherDecode(dict[int, int], b'{"a b":1}') == Left(  #165 (line in Coconut source)
+        "Error in $['a b']: parsing Int failed, could not parse key 'a b'")  #166 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_keys)  #158 (line in Coconut source)

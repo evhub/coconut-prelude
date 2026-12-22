@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe1157758
+# __coconut_hash__ = 0xd3238455
 
-# Compiled with Coconut version 3.4.0-post_dev16
+# Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Map/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ in Haskell.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_header_info = ('3.4.0-post_dev17', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -190,7 +190,9 @@ def fromListWith(func: _coconut.typing.Callable[[V, V], V], items: _coconut.typi
     fromListWith :: Ord k => (a -> a -> a) -> [(k, a)] -> Map k a
     -- func(new, old) combines duplicate keys
     """  #73 (line in Coconut source)
-    return _coconut_tail_call_of((_sorted_dict))(((collectby)(_coconut.operator.itemgetter((0)), items, value_func=_coconut.operator.itemgetter((1)), reduce_func=lambda old, new: func(new, old))).items())  #74 (line in Coconut source)
+    return _coconut_tail_call_of((_sorted_dict))(  #74 (line in Coconut source)
+        ((collectby)(_coconut.operator.itemgetter((0)), items, value_func=_coconut.operator.itemgetter((1)), reduce_func=lambda old, new: func(new, old)))  #76 (line in Coconut source)
+        .items())  #77 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromListWith)  #69 (line in Coconut source)
@@ -201,7 +203,9 @@ def fromListWithKey(func: _coconut.typing.Callable[[T.Any, V, V], V], items: _co
     """
     fromListWithKey :: Ord k => (k -> a -> a -> a) -> [(k, a)] -> Map k a
     """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(_sorted_dict)(((k, reduce(lambda old, new: func(k, new, old), vs)) for k, vs in collectby(_coconut.operator.itemgetter((0)), items, value_func=_coconut.operator.itemgetter((1))).items()))  #86 (line in Coconut source)
+    return _coconut_tail_call_of(_sorted_dict)(  #86 (line in Coconut source)
+        ((k, reduce(lambda old, new: func(k, new, old), vs))  #87 (line in Coconut source)
+        for k, vs in collectby(_coconut.operator.itemgetter((0)), items, value_func=_coconut.operator.itemgetter((1))).items()))  #88 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromListWithKey)  #82 (line in Coconut source)
@@ -220,7 +224,9 @@ def fromListUpsert(func: _coconut.typing.Callable[[W, Maybe[V]], V], items: _coc
     -- upserts func$(x) at k for each (k, x), e.g. (_, n) => maybe(1, (.+1), n)
     --  counts the keys
     """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(_sorted_dict)(((k, T.cast(Just, reduce(lambda old, x: Just(func(x, old)), xs, T.cast(T.Any, nothing))).x) for k, xs in collectby(_coconut.operator.itemgetter((0)), items, value_func=_coconut.operator.itemgetter((1))).items()))  #104 (line in Coconut source)
+    return _coconut_tail_call_of(_sorted_dict)(  #104 (line in Coconut source)
+        ((k, T.cast(Just, reduce(lambda old, x: Just(func(x, old)), xs, T.cast(T.Any, nothing))).x)  #105 (line in Coconut source)
+        for k, xs in collectby(_coconut.operator.itemgetter((0)), items, value_func=_coconut.operator.itemgetter((1))).items()))  #106 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromListUpsert)  #98 (line in Coconut source)
@@ -853,7 +859,9 @@ def unionWithKey(func: _coconut.typing.Callable[[T.Any, V, V], V], m1: T.Mapping
     """
     unionWithKey :: Ord k => (k -> a -> a -> a) -> Map k a -> Map k a -> Map k a
     """  #382 (line in Coconut source)
-    return _coconut_tail_call_of(_sorted_dict)(((k, func(k, m1[k], m2[k]) if k in m1 and k in m2 else m1[k] if k in m1 else m2[k]) for k in set(m1) | set(m2)))  #383 (line in Coconut source)
+    return _coconut_tail_call_of(_sorted_dict)(  #383 (line in Coconut source)
+        ((k, func(k, m1[k], m2[k]) if k in m1 and k in m2 else m1[k] if k in m1 else m2[k])  #384 (line in Coconut source)
+        for k in set(m1) | set(m2)))  #385 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionWithKey)  #379 (line in Coconut source)
@@ -864,7 +872,8 @@ def unions(ms: _coconut.typing.Iterable[T.Mapping[T.Any, V]]) -> T.Mapping[T.Any
     """
     unions :: (Foldable f, Ord k) => f (Map k a) -> Map k a
     """  #392 (line in Coconut source)
-    return _coconut_tail_call_of((frozendict))((reduce)(union, ms, T.cast(T.Mapping[T.Any, V], empty)))  #393 (line in Coconut source)
+    return _coconut_tail_call_of((frozendict))(  #393 (line in Coconut source)
+        (reduce)(union, ms, T.cast(T.Mapping[T.Any, V], empty)))  #395 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #389 (line in Coconut source)
@@ -875,7 +884,8 @@ def unionsWith(func: _coconut.typing.Callable[[V, V], V], ms: _coconut.typing.It
     """
     unionsWith :: (Foldable f, Ord k) => (a -> a -> a) -> f (Map k a) -> Map k a
     """  #403 (line in Coconut source)
-    return _coconut_tail_call_of((frozendict))((reduce)(_coconut_partial(unionWith, func), ms, T.cast(T.Mapping[T.Any, V], empty)))  #404 (line in Coconut source)
+    return _coconut_tail_call_of((frozendict))(  #404 (line in Coconut source)
+        (reduce)(_coconut_partial(unionWith, func), ms, T.cast(T.Mapping[T.Any, V], empty)))  #406 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionsWith)  #400 (line in Coconut source)
@@ -904,7 +914,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(differenceWith)  #419 (line in 
 
 
 @_coconut_tco  #426 (line in Coconut source)
-def differenceWithKey(func: _coconut.typing.Callable[[T.Any, V, W], Maybe[V]], m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]) -> T.Mapping[T.Any, V]:  #426 (line in Coconut source)
+def differenceWithKey(  #426 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, V, W], Maybe[V]], m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]  #427 (line in Coconut source)
+    ) -> T.Mapping[T.Any, V]:  #428 (line in Coconut source)
     """
     differenceWithKey :: Ord k => (k -> a -> b -> Maybe a) -> Map k a -> Map k b -> Map k a
     -- the keys in both maps get the value func gives, or are dropped
@@ -937,7 +949,9 @@ def intersection(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, T.Any]) -> T.Mapp
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersection)  #444 (line in Coconut source)
 
 
-def intersectionWith(func: _coconut.typing.Callable[[V, W], T.Any], m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]) -> T.Mapping[T.Any, T.Any]:  #451 (line in Coconut source)
+def intersectionWith(  #451 (line in Coconut source)
+    func: _coconut.typing.Callable[[V, W], T.Any], m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]  #452 (line in Coconut source)
+    ) -> T.Mapping[T.Any, T.Any]:  #453 (line in Coconut source)
     """
     intersectionWith :: Ord k => (a -> b -> c) -> Map k a -> Map k b -> Map k c
     """  #456 (line in Coconut source)
@@ -1038,7 +1052,10 @@ def traverseWithKey(func: _coconut.typing.Callable[[T.Any, V], T.Any], m: T.Mapp
     """
     traverseWithKey :: Applicative t => (k -> a -> t b) -> Map k a -> t (Map k b)
     """  #523 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: lambda acc, k: liftA2(_coconut_partial(_with_key, k), acc, func(k, m[k])), 2: pure(_coconut_frozendict())}, 3, ())))(_keys(m))  #524 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0:  #524 (line in Coconut source)
+        lambda acc, k: liftA2(_coconut_partial(_with_key, k), acc, func(k, m[k])), 2:  #525 (line in Coconut source)
+        pure(_coconut_frozendict())}, 3, ())))(  #527 (line in Coconut source)
+        _keys(m))  #524 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseWithKey)  #520 (line in Coconut source)
@@ -1133,19 +1150,30 @@ def mapEitherWithKey(func: _coconut.typing.Callable[[T.Any, V], Either], m: T.Ma
     _coconut_where_results_0 = [(k, func(k, v)) for k, v in m.items()]  #590 (line in Coconut source)
 
 
-    return (_coconut_frozendict({k: e.x for k, e in _coconut_where_results_0 if (isinstance)(e, Left)}), _coconut_frozendict({k: e.x for k, e in _coconut_where_results_0 if (isinstance)(e, Right)}))  #586 (line in Coconut source)
+    return (  #586 (line in Coconut source)
+        _coconut_frozendict({k: e.x for k, e in _coconut_where_results_0 if (isinstance)(e, Left)}),  #587 (line in Coconut source)
+        _coconut_frozendict({k: e.x for k, e in _coconut_where_results_0 if (isinstance)(e, Right)}))  #588 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapEitherWithKey)  #582 (line in Coconut source)
 
 
 @_coconut_tco  #593 (line in Coconut source)
-def mergeWithKey(combine: _coconut.typing.Callable[[T.Any, T.Any, T.Any], Maybe], only1: _coconut.typing.Callable[[T.Mapping[T.Any, T.Any]], T.Mapping[T.Any, T.Any]], only2: _coconut.typing.Callable[[T.Mapping[T.Any, T.Any]], T.Mapping[T.Any, T.Any]], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any],) -> T.Mapping[T.Any, T.Any]:  #593 (line in Coconut source)
+def mergeWithKey(  #593 (line in Coconut source)
+    combine: _coconut.typing.Callable[[T.Any, T.Any, T.Any], Maybe],  #594 (line in Coconut source)
+    only1: _coconut.typing.Callable[[T.Mapping[T.Any, T.Any]], T.Mapping[T.Any, T.Any]],  #595 (line in Coconut source)
+    only2: _coconut.typing.Callable[[T.Mapping[T.Any, T.Any]], T.Mapping[T.Any, T.Any]],  #596 (line in Coconut source)
+    m1: T.Mapping[T.Any, T.Any],  #597 (line in Coconut source)
+    m2: T.Mapping[T.Any, T.Any],  #598 (line in Coconut source)
+    ) -> T.Mapping[T.Any, T.Any]:  #599 (line in Coconut source)
     """
     mergeWithKey :: Ord k => (k -> a -> b -> Maybe c) -> (Map k a -> Map k c) -> (Map k b -> Map k c) -> Map k a -> Map k b -> Map k c
     -- combines the keys in both maps with combine (dropping those it gives
     --  Nothing for), and the keys in only one with only1 or only2
     """  #604 (line in Coconut source)
-    return _coconut_tail_call_of(unions)([mapMaybeWithKey(lambda k, v: combine(k, v, m2[k]), intersection(m1, m2)), only1(difference(m1, m2)), only2(difference(m2, m1))])  #605 (line in Coconut source)
+    return _coconut_tail_call_of(unions)([  #605 (line in Coconut source)
+        mapMaybeWithKey(lambda k, v: combine(k, v, m2[k]), intersection(m1, m2)),  #606 (line in Coconut source)
+        only1(difference(m1, m2)),  #607 (line in Coconut source)
+        only2(difference(m2, m1))])  #608 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeWithKey)  #593 (line in Coconut source)
@@ -1583,7 +1611,9 @@ def updateWithKey(func: _coconut.typing.Callable[[T.Any, V], Maybe[V]], k: T.Any
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateWithKey)  #882 (line in Coconut source)
 
 
-def intersectionWithKey(func: _coconut.typing.Callable[[T.Any, V, W], T.Any], m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]) -> T.Mapping[T.Any, T.Any]:  #889 (line in Coconut source)
+def intersectionWithKey(  #889 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, V, W], T.Any], m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]  #890 (line in Coconut source)
+    ) -> T.Mapping[T.Any, T.Any]:  #891 (line in Coconut source)
     """
     intersectionWithKey :: Ord k => (k -> a -> b -> c) -> Map k a -> Map k b -> Map k c
     """  #894 (line in Coconut source)
@@ -1727,7 +1757,11 @@ def spanAntitone(pred: _coconut.typing.Callable[[T.Any], bool], m: T.Mapping[T.A
     spanAntitone :: (k -> Bool) -> Map k a -> (Map k a, Map k a)
     -- splits where pred (true for a prefix of the keys) becomes false
     """  #964 (line in Coconut source)
-    _coconut_where_n_0 = ((len)((tuple)((takewhile)(pred, _keys(m)))))  #966 (line in Coconut source)
+    _coconut_where_n_0 = (  #966 (line in Coconut source)
+        (len)(  #970 (line in Coconut source)
+        (tuple)(  #969 (line in Coconut source)
+        (takewhile)(pred,  #968 (line in Coconut source)
+        _keys(m)))))  #967 (line in Coconut source)
 
 
     return (lambda items: (frozendict(items[:_coconut_where_n_0]), frozendict(items[_coconut_where_n_0:])))(toList(m))  #965 (line in Coconut source)
@@ -1903,4 +1937,141 @@ def argSet(m: T.Mapping[T.Any, V]) -> T.FrozenSet[T.Any]:  #1053 (line in Coconu
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(argSet)  #1053 (line in Coconut source)
 
 
-__all__ = ["Map", "empty", "singleton", "fromList", "fromAscList", "fromDistinctAscList", "fromListWith", "fromListWithKey", "fromSet", "insert", "insertWith", "insertWithKey", "delete", "adjust", "adjustWithKey", "update", "alter", "alterF", "insertLookupWithKey", "updateLookupWithKey", "mapEither", "mapEitherWithKey", "mergeWithKey", "compose", "splitAt", "lookup", "index", "findWithDefault", "member", "notMember", "size", "null", "lookupLT", "lookupGT", "lookupLE", "lookupGE", "union", "unionWith", "unionWithKey", "unions", "unionsWith", "difference", "differenceWith", "intersection", "intersectionWith", "withoutKeys", "restrictKeys", "disjoint", "isSubmapOf", "map", "mapWithKey", "mapKeys", "mapKeysWith", "traverseWithKey", "mapAccum", "mapAccumWithKey", "mapMaybe", "mapMaybeWithKey", "foldr", "foldl", "foldrWithKey", "foldlWithKey", "foldMapWithKey", "elems", "keys", "keysSet", "toList", "assocs", "toAscList", "toDescList", "filter", "filterWithKey", "partition", "partitionWithKey", "split", "splitLookup", "lookupIndex", "findIndex", "elemAt", "take", "drop", "lookupMin", "lookupMax", "findMin", "findMax", "deleteMin", "deleteMax", "minViewWithKey", "maxViewWithKey", "minView", "maxView", "updateWithKey", "intersectionWithKey", "mapAccumRWithKey", "mapKeysMonotonic", "foldr_", "foldl_", "foldrWithKey_", "foldlWithKey_", "isSubmapOfBy", "isProperSubmapOf", "spanAntitone", "takeWhileAntitone", "dropWhileAntitone", "splitRoot", "updateAt", "deleteAt", "deleteFindMin", "deleteFindMax", "updateMinWithKey", "updateMaxWithKey", "updateMin", "updateMax", "argSet", "fromDescList", "fromDistinctDescList", "fromAscListWith", "fromDescListWith", "fromAscListWithKey", "fromDescListWithKey", "fromListUpsert", "fromAscListUpsert", "fromDescListUpsert", "fromSetMaybe", "fromSetA", "fromSetMaybeA", "fromArgSet", "upsert", "pop", "differenceWithKey", "symmetricDifference", "traverseMaybeWithKey", "filterKeys", "mapAssocsMonotonic", "isProperSubmapOfBy", "compareSize", "valid", "_coconut_op_U21", "_coconut_op_U21_U3f"]  #1061 (line in Coconut source)
+__all__ = [  #1061 (line in Coconut source)
+    "Map",  #1062 (line in Coconut source)
+    "empty",  #1063 (line in Coconut source)
+    "singleton",  #1064 (line in Coconut source)
+    "fromList",  #1065 (line in Coconut source)
+    "fromAscList",  #1066 (line in Coconut source)
+    "fromDistinctAscList",  #1067 (line in Coconut source)
+    "fromListWith",  #1068 (line in Coconut source)
+    "fromListWithKey",  #1069 (line in Coconut source)
+    "fromSet",  #1070 (line in Coconut source)
+    "insert",  #1071 (line in Coconut source)
+    "insertWith",  #1072 (line in Coconut source)
+    "insertWithKey",  #1073 (line in Coconut source)
+    "delete",  #1074 (line in Coconut source)
+    "adjust",  #1075 (line in Coconut source)
+    "adjustWithKey",  #1076 (line in Coconut source)
+    "update",  #1077 (line in Coconut source)
+    "alter",  #1078 (line in Coconut source)
+    "alterF",  #1079 (line in Coconut source)
+    "insertLookupWithKey",  #1080 (line in Coconut source)
+    "updateLookupWithKey",  #1081 (line in Coconut source)
+    "mapEither",  #1082 (line in Coconut source)
+    "mapEitherWithKey",  #1083 (line in Coconut source)
+    "mergeWithKey",  #1084 (line in Coconut source)
+    "compose",  #1085 (line in Coconut source)
+    "splitAt",  #1086 (line in Coconut source)
+    "lookup",  #1087 (line in Coconut source)
+    "index",  #1088 (line in Coconut source)
+    "findWithDefault",  #1089 (line in Coconut source)
+    "member",  #1090 (line in Coconut source)
+    "notMember",  #1091 (line in Coconut source)
+    "size",  #1092 (line in Coconut source)
+    "null",  #1093 (line in Coconut source)
+    "lookupLT",  #1094 (line in Coconut source)
+    "lookupGT",  #1095 (line in Coconut source)
+    "lookupLE",  #1096 (line in Coconut source)
+    "lookupGE",  #1097 (line in Coconut source)
+    "union",  #1098 (line in Coconut source)
+    "unionWith",  #1099 (line in Coconut source)
+    "unionWithKey",  #1100 (line in Coconut source)
+    "unions",  #1101 (line in Coconut source)
+    "unionsWith",  #1102 (line in Coconut source)
+    "difference",  #1103 (line in Coconut source)
+    "differenceWith",  #1104 (line in Coconut source)
+    "intersection",  #1105 (line in Coconut source)
+    "intersectionWith",  #1106 (line in Coconut source)
+    "withoutKeys",  #1107 (line in Coconut source)
+    "restrictKeys",  #1108 (line in Coconut source)
+    "disjoint",  #1109 (line in Coconut source)
+    "isSubmapOf",  #1110 (line in Coconut source)
+    "map",  #1111 (line in Coconut source)
+    "mapWithKey",  #1112 (line in Coconut source)
+    "mapKeys",  #1113 (line in Coconut source)
+    "mapKeysWith",  #1114 (line in Coconut source)
+    "traverseWithKey",  #1115 (line in Coconut source)
+    "mapAccum",  #1116 (line in Coconut source)
+    "mapAccumWithKey",  #1117 (line in Coconut source)
+    "mapMaybe",  #1118 (line in Coconut source)
+    "mapMaybeWithKey",  #1119 (line in Coconut source)
+    "foldr",  #1120 (line in Coconut source)
+    "foldl",  #1121 (line in Coconut source)
+    "foldrWithKey",  #1122 (line in Coconut source)
+    "foldlWithKey",  #1123 (line in Coconut source)
+    "foldMapWithKey",  #1124 (line in Coconut source)
+    "elems",  #1125 (line in Coconut source)
+    "keys",  #1126 (line in Coconut source)
+    "keysSet",  #1127 (line in Coconut source)
+    "toList",  #1128 (line in Coconut source)
+    "assocs",  #1129 (line in Coconut source)
+    "toAscList",  #1130 (line in Coconut source)
+    "toDescList",  #1131 (line in Coconut source)
+    "filter",  #1132 (line in Coconut source)
+    "filterWithKey",  #1133 (line in Coconut source)
+    "partition",  #1134 (line in Coconut source)
+    "partitionWithKey",  #1135 (line in Coconut source)
+    "split",  #1136 (line in Coconut source)
+    "splitLookup",  #1137 (line in Coconut source)
+    "lookupIndex",  #1138 (line in Coconut source)
+    "findIndex",  #1139 (line in Coconut source)
+    "elemAt",  #1140 (line in Coconut source)
+    "take",  #1141 (line in Coconut source)
+    "drop",  #1142 (line in Coconut source)
+    "lookupMin",  #1143 (line in Coconut source)
+    "lookupMax",  #1144 (line in Coconut source)
+    "findMin",  #1145 (line in Coconut source)
+    "findMax",  #1146 (line in Coconut source)
+    "deleteMin",  #1147 (line in Coconut source)
+    "deleteMax",  #1148 (line in Coconut source)
+    "minViewWithKey",  #1149 (line in Coconut source)
+    "maxViewWithKey",  #1150 (line in Coconut source)
+    "minView",  #1151 (line in Coconut source)
+    "maxView",  #1152 (line in Coconut source)
+    "updateWithKey",  #1153 (line in Coconut source)
+    "intersectionWithKey",  #1154 (line in Coconut source)
+    "mapAccumRWithKey",  #1155 (line in Coconut source)
+    "mapKeysMonotonic",  #1156 (line in Coconut source)
+    "foldr_",  #1157 (line in Coconut source)
+    "foldl_",  #1158 (line in Coconut source)
+    "foldrWithKey_",  #1159 (line in Coconut source)
+    "foldlWithKey_",  #1160 (line in Coconut source)
+    "isSubmapOfBy",  #1161 (line in Coconut source)
+    "isProperSubmapOf",  #1162 (line in Coconut source)
+    "spanAntitone",  #1163 (line in Coconut source)
+    "takeWhileAntitone",  #1164 (line in Coconut source)
+    "dropWhileAntitone",  #1165 (line in Coconut source)
+    "splitRoot",  #1166 (line in Coconut source)
+    "updateAt",  #1167 (line in Coconut source)
+    "deleteAt",  #1168 (line in Coconut source)
+    "deleteFindMin",  #1169 (line in Coconut source)
+    "deleteFindMax",  #1170 (line in Coconut source)
+    "updateMinWithKey",  #1171 (line in Coconut source)
+    "updateMaxWithKey",  #1172 (line in Coconut source)
+    "updateMin",  #1173 (line in Coconut source)
+    "updateMax",  #1174 (line in Coconut source)
+    "argSet",  #1175 (line in Coconut source)
+    "fromDescList",  #1176 (line in Coconut source)
+    "fromDistinctDescList",  #1177 (line in Coconut source)
+    "fromAscListWith",  #1178 (line in Coconut source)
+    "fromDescListWith",  #1179 (line in Coconut source)
+    "fromAscListWithKey",  #1180 (line in Coconut source)
+    "fromDescListWithKey",  #1181 (line in Coconut source)
+    "fromListUpsert",  #1182 (line in Coconut source)
+    "fromAscListUpsert",  #1183 (line in Coconut source)
+    "fromDescListUpsert",  #1184 (line in Coconut source)
+    "fromSetMaybe",  #1185 (line in Coconut source)
+    "fromSetA",  #1186 (line in Coconut source)
+    "fromSetMaybeA",  #1187 (line in Coconut source)
+    "fromArgSet",  #1188 (line in Coconut source)
+    "upsert",  #1189 (line in Coconut source)
+    "pop",  #1190 (line in Coconut source)
+    "differenceWithKey",  #1191 (line in Coconut source)
+    "symmetricDifference",  #1192 (line in Coconut source)
+    "traverseMaybeWithKey",  #1193 (line in Coconut source)
+    "filterKeys",  #1194 (line in Coconut source)
+    "mapAssocsMonotonic",  #1195 (line in Coconut source)
+    "isProperSubmapOfBy",  #1196 (line in Coconut source)
+    "compareSize",  #1197 (line in Coconut source)
+    "valid", "_coconut_op_U21", "_coconut_op_U21_U3f"]  #1198 (line in Coconut source)
