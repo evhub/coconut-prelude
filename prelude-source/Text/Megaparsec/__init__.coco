@@ -58,7 +58,7 @@ Names with a prime in Haskell end in an underscore (runParser_).
 
 import typing as T
 
-from prelude.base.classes import Monadic, asTypeOf, bind
+from prelude.base.classes import \fmap, Monadic, asTypeOf, bind
 from prelude.base.foldable import _pushed
 from prelude.base.io import IO, putStr, putStrLn
 from prelude.base.parsers import (
@@ -109,6 +109,7 @@ union Parsec[A] from Monadic[A], Liftable:
     data _Prim(run: (_St, int) -> _Reply)
     data _Pure(x: T.Any)
     data _Lazy(thunk: () -> T.Any)
+    data _Map(mapped: Parsec, func: T.Any -> T.Any)
     # (made_of is the parsers that func's results are made from, if that's known)
     data _Bind(p: Parsec, func: T.Any -> T.Any, made_of: T.Tuple[T.Any, ...]? = None)
     data _Alt(left: Parsec, right: Parsec)
@@ -132,7 +133,7 @@ union Parsec[A] from Monadic[A], Liftable:
         def __empty__() -> Parsec = _zero
 
         def __fmap__[B](self, func: A -> B) -> Parsec[B] =
-            _Bind(self, func ..> _Pure, ())
+            _Map(self, func)
 
         def __ap__(self, other: T.Any) -> Parsec =
             _Bind(self, f => p.__fmap__(f), (p,)) where:
@@ -155,7 +156,7 @@ union Parsec[A] from Monadic[A], Liftable:
         def __repr__(self) -> str = "<Parsec>"
 
 
-def _failed(st: _St, idx: int, unexpected: Maybe[ErrorItem], expected: _Hints) -> _Reply =
+def _failed(st: _St, idx: int, unexpected: Maybe[ErrorItem], expected: _Hints) -> _Failed =
     _Failed(TrivialError(idx + st.shift, unexpected, expected), idx, st, False)
 
 
@@ -195,6 +196,8 @@ def _is_open(nodes: T.Any) -> bool:
             return _is_open((p, reduce((acc, q) => (q, acc), made_of, rest)))
         case (_Alt(left, right), rest):
             return _is_open((left, (right, rest)))
+        case (_Map(p, _), rest):
+            return _is_open((p, rest))
         case ((_Many(p) | _Try(p) | _Label(p, _) | _LookAhead(p) | _NotFollowedBy(p) | _Observe(p) | _Watch(p, _)), rest):
             return _is_open((p, rest))
         case _:
@@ -206,6 +209,7 @@ def _within(node: Parsec, example: T.Any) -> T.Any:
     inside = p => p `asTypeOf` example
     return match node:
         case _Bind(p, func, _) = inside(p) `bind` func
+        case _Map(p, func) = inside(p) |> fmap$(func)
         case _Alt(left, right) = inside(left) `_A.alt` inside(right)
         case _Lazy(thunk) = inside(control(run => _Lazy(() => run(thunk()))))
         case _Many(p) = _A.many(inside(p))
@@ -231,7 +235,9 @@ case def lazy[A, M]:
     """
     lazy :: (() -> Parsec e s a) -> Parsec e s a
     -- the parser thunk() returns, built only when it runs (for recursive
-    --  grammars, since Python evaluates p <|> q eagerly)
+    --  grammars, since Python evaluates p <|> q eagerly); that's each time
+    --  it runs, so it's faster to define the parts that aren't recursive
+    --  outside of it
     """
     type(thunk: () -> Parsec[A]) -> Parsec[A]
     type(thunk: () -> M) -> M
@@ -239,13 +245,15 @@ case def lazy[A, M]:
 
 
 # The interpreter, which works as Text.Parsec's does: _parse runs a node,
-# pushing a frame for each combinator that it goes into, and _reply pops
-# them, each frame turning its parser's reply into its own. They call each
-# other in tail position, so Coconut's TCO makes them a loop.
+# pushing a frame for each combinator that it goes into, and _succeed and
+# _fail pop them, each frame turning its parser's reply into its own. They
+# call each other in tail position, so Coconut's TCO makes them a loop. The
+# most common nodes and frames come first, since a match tries them in order.
 
 
 union _Frame:
     data _BindK(func: T.Any -> T.Any)
+    data _MapK(func: T.Any -> T.Any)
     data _ThenK(hints: _Hints, consumed: bool)
     data _AltK(right: Parsec, start: int, state: _St)
     data _OrElseK(err: ParseError, index: int, state: _St, start: int)
@@ -266,21 +274,24 @@ type _Stack = T.Tuple[T.Any, ...]
 def _parse(node: Parsec, idx: int, st: _St, stack: _Stack) -> _Reply:
     match node:
         case _Prim(run):
-            return _reply(run(st, idx), stack)
-        case _Pure(x):
-            return _reply(_Ok(x, idx, st, _no_hints, False), stack)
-        case _Lazy(thunk):
-            return _parse(asParsec(thunk()), idx, st, stack)
+            reply = run(st, idx)
+            return _succeed(reply, stack) if reply `isinstance` _Ok else _fail(T.cast(_Failed, reply), stack)
         case _Bind(p, func, _):
             return _parse(p, idx, st, (_BindK(func), stack))
+        case _Map(mapped, func):
+            return _parse(mapped, idx, st, (_MapK(func), stack))
+        case _Pure(x):
+            return _succeed(_Ok(x, idx, st, _no_hints, False), stack)
         case _Alt(left, right):
             return _parse(left, idx, st, (_AltK(right, idx, st), stack))
-        case _Many(repeated):
-            return _parse(repeated, idx, st, (_ManyK(repeated, (), idx, st, _no_hints), stack))
-        case _Try(inner):
-            return _parse(inner, idx, st, (_TryK(idx, st), stack))
         case _Label(labelled, name):
             return _parse(labelled, idx, st, (_LabelK(name), stack))
+        case _Many(repeated):
+            return _parse(repeated, idx, st, (_ManyK(repeated, (), idx, st, _no_hints), stack))
+        case _Lazy(thunk):
+            return _parse(asParsec(thunk()), idx, st, stack)
+        case _Try(inner):
+            return _parse(inner, idx, st, (_TryK(idx, st), stack))
         case _LookAhead(ahead):
             return _parse(ahead, idx, st, (_LookAheadK(idx, st), stack))
         case _NotFollowedBy(unwanted):
@@ -293,23 +304,29 @@ def _parse(node: Parsec, idx: int, st: _St, stack: _Stack) -> _Reply:
             return _parse(watched, idx, st, (_WatchK(report, idx, st), stack))
 
 
-def _reply(reply: _Reply, stack: _Stack) -> _Reply:
+def _succeed(ok: _Ok, stack: _Stack) -> _Reply:
     if not stack:
-        return reply
-    frame, above = stack
-    if reply `isinstance` _Ok:
-        return _on_ok(frame, reply, above)
-    return _on_failed(frame, T.cast(_Failed, reply), above)
-
-
-def _on_ok(frame: _Frame, ok: _Ok, above: _Stack) -> _Reply:
+        return ok
+    frame: _Frame = stack[0]
+    above = stack[1]
     match frame:
         case _BindK(func):
             return _parse(asParsec(func(ok.value)), ok.index, ok.state, _then(ok.hints, ok.consumed, above))
-        case _ThenK(hints, consumed) if not ok.consumed:
-            return _reply(ok._replace(hints=hints | ok.hints, consumed=consumed), above)
-        case _OrElseK(err, _, _, _) if not ok.consumed:
-            return _reply(ok._replace(hints=_to_hints(err, ok.index + ok.state.shift) | ok.hints), above)
+        case _MapK(func):
+            return _succeed(_Ok(func(ok.value), ok.index, ok.state, ok.hints, ok.consumed), above)
+        case _ThenK(hints, consumed):
+            return _succeed(
+                ok if ok.consumed else _Ok(ok.value, ok.index, ok.state, hints | ok.hints, consumed), above
+            )
+        case _AltK(_, _, _):
+            return _succeed(ok, above)
+        case _TryK(_, _):
+            return _succeed(ok, above)
+        case _RecoverK(_):
+            return _succeed(ok, above)
+        case _LabelK(name):
+            relabel = ok.hints and (not name or not ok.consumed)
+            return _succeed(ok._replace(hints=fs{Label(name)} if name else _no_hints) if relabel else ok, above)
         case _ManyK(repeated, items, _, _, _):
             if not ok.consumed:
                 raise ValueError("Text.Megaparsec: many is applied to a parser that succeeds without consuming input")
@@ -319,16 +336,18 @@ def _on_ok(frame: _Frame, ok: _Ok, above: _Stack) -> _Reply:
                 ok.state,
                 (_ManyK(repeated, (ok.value, items), ok.index, ok.state, ok.hints), above)
             )
-        case _LabelK("") if ok.hints:
-            return _reply(ok._replace(hints=_no_hints), above)
-        case _LabelK(name) if ok.hints and not ok.consumed:
-            return _reply(ok._replace(hints=fs{Label(name)}), above)
+        case _OrElseK(err, _, _, _):
+            return _succeed(
+                ok if ok.consumed
+                else ok._replace(hints=_to_hints(err, ok.index + ok.state.shift) | ok.hints),
+                above,
+            )
         case _LookAheadK(start, st):
-            return _reply(_Ok(ok.value, start, st, _no_hints, False), above)
+            return _succeed(_Ok(ok.value, start, st, _no_hints, False), above)
         case _NotFollowedByK(start, st):
-            return _reply(_failed(st, start, Just(_item_at(st, start)), _no_hints), above)
+            return _fail(_failed(st, start, Just(_item_at(st, start)), _no_hints), above)
         case _RecoveringK(failed):
-            return _reply(
+            return _succeed(
                 ok._replace(
                     hints=(
                         _no_hints if ok.consumed and failed.consumed
@@ -338,14 +357,10 @@ def _on_ok(frame: _Frame, ok: _Ok, above: _Stack) -> _Reply:
                 above,
             )
         case _ObserveK():
-            return _reply(ok._replace(value=Right(ok.value)), above)
+            return _succeed(ok._replace(value=Right(ok.value)), above)
         case _WatchK(report, start, st):
             report(st, start, ok)
-            return _reply(ok, above)
-        case _:
-            pass
-    # the other frames pass a successful reply through unchanged
-    return _reply(ok, above)
+            return _succeed(ok, above)
 
 
 def _then(hints: _Hints, consumed: bool, stack: _Stack) -> _Stack:
@@ -353,24 +368,39 @@ def _then(hints: _Hints, consumed: bool, stack: _Stack) -> _Stack:
     The stack for what comes after a parser with these hints. Consecutive
     frames are combined into one, so a long chain of binds takes constant space.
     """
-    match stack:
-        case (_ThenK(above_hints, above_consumed), above):
-            return (_ThenK(hints if consumed else above_hints | hints, consumed or above_consumed), above)
-        case _:
-            return (_ThenK(hints, consumed), stack) if hints or consumed else stack
+    if stack and stack[0] `isinstance` _ThenK:
+        above, rest = stack
+        return (_ThenK(hints if consumed else above.hints | hints, consumed or above.consumed), rest)
+    return (_ThenK(hints, consumed), stack) if hints or consumed else stack
 
 
-def _on_failed(frame: _Frame, failed: _Failed, above: _Stack) -> _Reply:
+def _fail(failed: _Failed, stack: _Stack) -> _Reply:
+    if not stack:
+        return failed
+    frame: _Frame = stack[0]
+    above = stack[1]
     match frame:
-        case _ThenK(hints, consumed) if not failed.consumed:
-            return _reply(failed._replace(err=_with_hints(hints, failed.err), consumed=consumed), above)
-        case _AltK(right, start, st) if not failed.consumed:
+        case _BindK(_):
+            return _fail(failed, above)
+        case _MapK(_):
+            return _fail(failed, above)
+        case _ThenK(hints, consumed):
+            return _fail(
+                failed if failed.consumed
+                else _Failed(_with_hints(hints, failed.err), failed.index, failed.state, consumed),
+                above,
+            )
+        case _AltK(right, start, st):
+            if failed.consumed:
+                return _fail(failed, above)
             return _parse(
                 right, start, st, (_OrElseK(failed.err, failed.index, failed.state, start + st.shift), above)
             )
+        case _LabelK(name):
+            return _fail(failed if failed.consumed else failed._replace(err=_relabel(name, failed.err)), above)
         case _OrElseK(err, index, st, start):
             further = index + st.shift > failed.index + failed.state.shift
-            return _reply(
+            return _fail(
                 _Failed(
                     mergeError(failed.err, err) if failed.consumed else _combine(start, err, failed.err),
                     index if further else failed.index,
@@ -379,22 +409,24 @@ def _on_failed(frame: _Frame, failed: _Failed, above: _Stack) -> _Reply:
                 ),
                 above,
             )
-        case _ManyK(_, items, start, st, hints) if not failed.consumed:
-            return _reply(
+        case _ManyK(_, items, start, st, hints):
+            if failed.consumed:
+                return _fail(failed, above)
+            return _succeed(
                 _Ok(_pushed(items), start, st, hints | _to_hints(failed.err, start + st.shift), items != ()), above
             )
         case _TryK(start, st):
-            return _reply(_Failed(failed.err, start, st, False), above)
-        case _LabelK(name) if not failed.consumed:
-            return _reply(failed._replace(err=_relabel(name, failed.err)), above)
+            return _fail(_Failed(failed.err, start, st, False), above)
+        case _LookAheadK(_, _):
+            return _fail(failed, above)
         case _NotFollowedByK(start, st):
-            return _reply(_Ok((), start, st, _no_hints, False), above)
+            return _succeed(_Ok((), start, st, _no_hints, False), above)
         case _RecoverK(handler):
             return _parse(asParsec(handler(failed.err)), failed.index, failed.state, (_RecoveringK(failed), above))
         case _RecoveringK(first):
-            return _reply(first, above)
+            return _fail(first, above)
         case _ObserveK():
-            return _reply(
+            return _succeed(
                 _Ok(
                     Left(failed.err),
                     failed.index,
@@ -406,10 +438,7 @@ def _on_failed(frame: _Frame, failed: _Failed, above: _Stack) -> _Reply:
             )
         case _WatchK(report, start, st):
             report(st, start, failed)
-            return _reply(failed, above)
-        case _:
-            pass
-    return _reply(failed, above)
+            return _fail(failed, above)
 
 
 def _to_hints(err: ParseError, offset: int) -> _Hints =
