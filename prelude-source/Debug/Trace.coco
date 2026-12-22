@@ -127,6 +127,9 @@ traceMarkerIO = traceEventIO
 flushEventLog: IO[Unit] = IO(() => ident((), side_effect=_ => consume(h.flush() for h in _eventlog.handlers)))
 
 
+putTraceMsg = traceIO
+
+
 __all__ = [
     "trace",
     "traceShow",
@@ -144,4 +147,5 @@ __all__ = [
     "flushEventLog",
     "traceMarker",
     "traceMarkerIO",
+    "putTraceMsg",
 ]

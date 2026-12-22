@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6fe60ce1
+# __coconut_hash__ = 0x4fcdd2f7
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Data/Ord.coco by the Coconut compiler; edit that file rather than this one.
@@ -207,4 +207,7 @@ def clamp(bounds: (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamp)  #56 (line in Coconut source)
 
 
-__all__ = ["Ord", "Ordering", "LT", "EQ", "GT", "lt", "eq", "gt", "compare", "max", "min", "comparing", "Down", "clamp"]  #64 (line in Coconut source)
+getDown = ((lambda _coconut_obj: _coconut_obj.getDown) if TYPE_CHECKING else _coconut.operator.attrgetter("getDown"))  #64 (line in Coconut source)
+
+
+__all__ = ["Ord", "Ordering", "LT", "EQ", "GT", "lt", "eq", "gt", "compare", "max", "min", "comparing", "Down", "clamp", "getDown"]  #67 (line in Coconut source)

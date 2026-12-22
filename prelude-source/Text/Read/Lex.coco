@@ -119,6 +119,11 @@ def numberToRangedRational(exponents: (int; int), n: Number) -> Maybe[_Fraction]
         exponent = len(str(abs(int(value)))) if abs(value) >= 1 else -len(str(int(1 / abs(value)))) + 1 if value else 0
 
 
+#: lexChar :: ReadP Lexeme
+#: -- one character, perhaps escaped, as it's written in a string
+lexChar: ReadP[Lexeme] = readS_to_P(s => [(Char(c), rest) for c, rest in _R.readLitChar(s)])
+
+
 __all__ = [
     "Lexeme",
     "Char",
@@ -141,4 +146,5 @@ __all__ = [
     "readBinP",
     "numberToFixed",
     "numberToRangedRational",
+    "lexChar",
 ]

@@ -12,7 +12,8 @@ import time as _time
 
 from prelude.base.types import Either, Unit, nothing
 from prelude.base.io import IO, unIO
-from prelude.base.classes import bind
+from prelude.base.classes import bind, seqM
+from prelude.base.do_notation import do
 from prelude.Control.Exception import (
     ThreadKilled,
     Unmasked,
@@ -224,6 +225,35 @@ def mkWeakThreadId(tid: ThreadId) -> IO[Weak[ThreadId]] =
     IO(() => Weak(tid.thread, ThreadId, nothing))
 
 
+def _wait_in_stm(wait: IO[Unit]) -> IO[(T.Any; IO[Unit])]:
+    """A transaction that retries until wait is done, and an action to stop waiting."""
+    from prelude.Control.Monad.STM import newTVarIO, readTVar, writeTVar, atomically, check, STM
+
+    @do
+    async def start() -> IO[(STM[Unit]; IO[Unit])]:
+        ready = await newTVarIO(False)
+        tid = await forkIO(wait `seqM` atomically(writeTVar(ready, True)))
+        return IO.__pure__((readTVar(ready) `bind` check, killThread(tid)))
+
+    return start()
+
+
+def threadWaitReadSTM(fd: T.Any) -> IO[(T.Any; IO[Unit])] =
+    """
+    threadWaitReadSTM :: Fd -> IO (STM (), IO ())
+    -- starts waiting for fd to have something to read, and gives a
+    --  transaction that retries until it does, and an action to stop waiting
+    """
+    _wait_in_stm(threadWaitRead(fd))
+
+
+def threadWaitWriteSTM(fd: T.Any) -> IO[(T.Any; IO[Unit])] =
+    """
+    threadWaitWriteSTM :: Fd -> IO (STM (), IO ())
+    """
+    _wait_in_stm(threadWaitWrite(fd))
+
+
 __all__ = [
     "ThreadId",
     "forkIO",
@@ -265,4 +295,6 @@ __all__ = [
     "threadWaitRead",
     "threadWaitWrite",
     "mkWeakThreadId",
+    "threadWaitReadSTM",
+    "threadWaitWriteSTM",
 ]

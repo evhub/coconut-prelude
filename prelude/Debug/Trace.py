@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe8c208d6
+# __coconut_hash__ = 0x8defba1d
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Debug/Trace.coco by the Coconut compiler; edit that file rather than this one.
@@ -277,4 +277,7 @@ flushEventLog: IO[Unit] = IO(lambda: ident((), side_effect=lambda _: consume((h.
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #127 (line in Coconut source)
 
 
-__all__ = ["trace", "traceShow", "traceId", "traceShowId", "traceWith", "traceShowWith", "traceM", "traceShowM", "traceIO", "traceStack", "traceEvent", "traceEventWith", "traceEventIO", "flushEventLog", "traceMarker", "traceMarkerIO"]  #130 (line in Coconut source)
+putTraceMsg = traceIO  #130 (line in Coconut source)
+
+
+__all__ = ["trace", "traceShow", "traceId", "traceShowId", "traceWith", "traceShowWith", "traceM", "traceShowM", "traceIO", "traceStack", "traceEvent", "traceEventWith", "traceEventIO", "flushEventLog", "traceMarker", "traceMarkerIO", "putTraceMsg"]  #133 (line in Coconut source)

@@ -9,7 +9,7 @@ context is never lost by catching an exception and throwing it again:
     annotateIO(ErrorAnnotation("while reading " + path), action)
 
 Python records the exception that was being handled when another was raised
-(GHC's WhileHandling) itself. Since the context is part of the exception
+itself (see whileHandling). Since the context is part of the exception
 object, throwing the same object twice adds to the same context.
 """
 
@@ -17,9 +17,10 @@ import typing as T
 
 from prelude.base.types import Either, Left
 from prelude.base.instances import defines, method
+from prelude.base.classes import mappend
 from prelude.base.show import show
 from prelude.base.io import IO, unIO
-from prelude.Control.Exception import SomeException, throwIO, _attempt
+from prelude.Control.Exception import SomeException, throwIO, displayException, _attempt
 from prelude.Data.Either import fromExpected
 
 
@@ -186,6 +187,47 @@ def rethrowIO(exc: ExceptionWithContext[T.Any]) -> IO[T.Any] =
     throwIO(exc.exception)
 
 
+data WhileHandling(exception: BaseException):
+    """
+    data WhileHandling = WhileHandling SomeException
+    -- the exception that was being handled when another was raised
+    """
+
+    def __displayExceptionAnnotation__(self) -> str =
+        "While handling " + displayException(self.exception).replace("\n", "\n  | ")
+
+
+data NoBacktrace[E](exception: E):
+    """
+    newtype NoBacktrace e = NoBacktrace e
+    """
+
+
+def whileHandling(exc: BaseException) -> T.List[WhileHandling] =
+    """
+    the exceptions that were being handled when exc was raised, the latest
+    first (GHC has these in exc's context; Python records them itself)
+    """
+    [WhileHandling(e) for e in unfold(_handled_while, exc)]
+
+
+def _handled_while(exc: BaseException) -> (BaseException; BaseException)? =
+    """The exception that was being handled when exc was raised, twice, for unfold."""
+    (exc.__context__, exc.__context__) if exc.__context__ is not None else None
+
+
+def displayExceptionWithInfo(exc: BaseException) -> str =
+    """
+    displayExceptionWithInfo :: SomeException -> String
+    -- the exception's type, its message, and its context
+    """
+    "\n".join([f"{type(exc).__module__}.{type(exc).__qualname__}:", "", displayException(exc), *context]) where:
+        shown = displayExceptionContext(
+            ExceptionContext(tuple(whileHandling(exc))) `mappend` someExceptionContext(exc)
+        )
+        context = ["", shown] if shown else []
+
+
 __all__ = [
     "displayExceptionAnnotation",
     "ErrorAnnotation",
@@ -204,4 +246,8 @@ __all__ = [
     "catchNoPropagate",
     "handleNoPropagate",
     "rethrowIO",
+    "WhileHandling",
+    "NoBacktrace",
+    "whileHandling",
+    "displayExceptionWithInfo",
 ]

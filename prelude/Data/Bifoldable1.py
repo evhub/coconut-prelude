@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x63fe193c
+# __coconut_hash__ = 0x5a959df
 
 # Compiled with Coconut version 3.4.0-post_dev11
-# This file was compiled from ../../prelude-source/Data/STRef.coco by the Coconut compiler; edit that file rather than this one.
+# This file was compiled from ../../prelude-source/Data/Bifoldable1.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-Data.STRef: mutable references in the ST monad.
+Data.Bifoldable1: folds over structures with elements of two types that
+have at least one, for which a Semigroup is enough. An empty structure
+raises ErrorCall.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -80,20 +82,28 @@ else:
 
 
 
-from prelude.Data.IORef import IORef  #5 (line in Coconut source)
-from prelude.Data.IORef import newIORef  #5 (line in Coconut source)
-from prelude.Data.IORef import readIORef  #5 (line in Coconut source)
-from prelude.Data.IORef import writeIORef  #5 (line in Coconut source)
-from prelude.Data.IORef import modifyIORef  #5 (line in Coconut source)
-from prelude.Data.IORef import modifyIORef_  #5 (line in Coconut source)
+if TYPE_CHECKING:  #7 (line in Coconut source)
+    import typing as T  #7 (line in Coconut source)
+else:  #7 (line in Coconut source)
+    try:  #7 (line in Coconut source)
+        T = _coconut.typing  #7 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
+
+from prelude.base.types import Left  #9 (line in Coconut source)
+from prelude.Data.Bifoldable import _bitoList  #10 (line in Coconut source)
+from prelude.Data.Foldable1 import foldMap1  #11 (line in Coconut source)
 
 
-STRef = IORef  #15 (line in Coconut source)
-newSTRef = newIORef  #16 (line in Coconut source)
-readSTRef = readIORef  #17 (line in Coconut source)
-writeSTRef = writeIORef  #18 (line in Coconut source)
-modifySTRef = modifyIORef  #19 (line in Coconut source)
-modifySTRef_ = modifyIORef_  #20 (line in Coconut source)
+@_coconut_tco  #14 (line in Coconut source)
+def bifoldMap1(f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #14 (line in Coconut source)
+    """
+    bifoldMap1 :: (Bifoldable1 t, Semigroup m) => (a -> m) -> (b -> m) -> t a b -> m
+    """  #17 (line in Coconut source)
+    return _coconut_tail_call_of(foldMap1)(lambda e: (f if (isinstance)(e, Left) else g)(e.x), _bitoList(x))  #18 (line in Coconut source)
 
 
-__all__ = ["STRef", "newSTRef", "readSTRef", "writeSTRef", "modifySTRef", "modifySTRef_"]  #23 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bifoldMap1)  #14 (line in Coconut source)
+
+
+__all__ = ["bifoldMap1",]  #21 (line in Coconut source)

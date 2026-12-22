@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x468b1043
+# __coconut_hash__ = 0x79be19de
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Control/Concurrent/MVar.coco by the Coconut compiler; edit that file rather than this one.
@@ -479,4 +479,15 @@ def mkWeakMVar(mvar: MVar[_coconut_typevar_A_15], finalizer: IO[T.Any]) -> IO[We
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakMVar)  #211 (line in Coconut source)
 
 
-__all__ = ["MVar", "newMVar", "newEmptyMVar", "takeMVar", "putMVar", "readMVar", "tryTakeMVar", "tryPutMVar", "modifyMVar", "modifyMVar_", "tryReadMVar", "isEmptyMVar", "swapMVar", "withMVar", "withMVarMasked", "modifyMVarMasked", "modifyMVarMasked_", "mkWeakMVar"]  #220 (line in Coconut source)
+def addMVarFinalizer(mvar: MVar[T.Any], finalizer: IO[T.Any]) -> IO[Unit]:  #220 (line in Coconut source)
+    """
+    addMVarFinalizer :: MVar a -> IO () -> IO ()
+    -- runs finalizer when nothing refers to mvar any more
+    """  #224 (line in Coconut source)
+    return (fmap)(const(()), mkWeakMVar(mvar, finalizer))  #225 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addMVarFinalizer)  #220 (line in Coconut source)
+
+
+__all__ = ["MVar", "newMVar", "newEmptyMVar", "takeMVar", "putMVar", "readMVar", "tryTakeMVar", "tryPutMVar", "modifyMVar", "modifyMVar_", "tryReadMVar", "isEmptyMVar", "swapMVar", "withMVar", "withMVarMasked", "modifyMVarMasked", "modifyMVarMasked_", "mkWeakMVar", "addMVarFinalizer"]  #228 (line in Coconut source)

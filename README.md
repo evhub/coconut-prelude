@@ -163,7 +163,7 @@ unIO(main)
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
 | `prelude.Control.Monad.Catch` (`.Pure`) | Exceptions in any monad (the exceptions package): `throwM`, `catch`, `try_`, `mask`, `bracket`, `finally_`, `generalBracket`, … for `IO`, `STM`, `Either`, and the transformers over them, where a `bracket` also releases its resource after a `Left` or a `Nothing`; and `CatchT` |
 | `prelude.Control.Monad.Trans.Control` | Functions that take `IO` actions, used in a stack of transformers (as in monad-control): `control`, `liftBaseWith`, `liftBaseOp`, … |
-| `prelude.Control.Monad.ST`, `prelude.Data.STRef` | `runST` and local mutable references |
+| `prelude.Control.Monad.ST`, `prelude.Data.STRef` (`.Strict`, `.Lazy`) | `runST` and local mutable references |
 | `prelude.Control.Concurrent` (`.MVar`, `.Chan`, `.QSem`, `.QSemN`, `.Async`) | `forkIO`, `forkFinally`, `killThread`, `threadDelay`, `MVar`s, `Chan`s, and semaphores on Python threads, and the async package's `async_`/`wait`/`cancel`/`withAsync`/`race`/`concurrently` (the losers and siblings are cancelled) |
 | `prelude.Control.Concurrent.STM` (`.TVar`, `.TMVar`, `.TChan`, `.TQueue`, `.TBQueue`, `.TSem`, `.TArray`), `prelude.Control.Monad.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `registerDelay`, `TMVar`, `TChan` (with `dupTChan` and broadcast channels), `TQueue`, bounded `TBQueue`, `TSem`, and `TArray` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
 | `prelude.Control.Concurrent.Async` | `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative (on Coconut's `thread_map`) |
@@ -307,13 +307,14 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
-## Changes since 0.5.0 (not released yet)
+## Changes in 0.6.0
 
 - The rest of containers (up to 0.8.1), array, stm, and deepseq: `upsert`, `pop`, `symmetricDifference`, `fromListUpsert`, `Data.Set.Merge`, `Data.Map.Merge.Set`, `bcc`, `unfoldTreeM_BF`, `Data.Array.IArray`, `TArray`, ….
 - `Control.Monad.Catch`, `Control.Monad.Trans.Control`, and the rest of mtl and transformers: `MonadCont`, `MonadSelect`, the `.Class` and `.CPS` modules, `runState` and the like in `Control.Monad.Trans`, `mapRWST`, `modifyError`, `label`, …. `listen`, `pass_`, `local`, and `catchError` now reach through every transformer.
 - `Data.Binary` (with `Get`, `Put`, and Haskell's format), `Data.ByteString.Builder`, `Data.Text.Lazy.Builder`, `Data.Text.IO.Utf8`, decoding with error handlers and in pieces in `Data.Text.Encoding`, and most of what was missing from `Data.Text` and `Data.ByteString`.
 - `Text.PrettyPrint` (the pretty package), `Text.Parsec.Perm`, Parsec's other submodules, and parsers of lists of tokens; XDG directories, process groups, pipes, and the rest of filepath, directory, and process that makes sense in Python.
 - The rest of the time package (the Julian calendar, months and quarters, week calendars, TAI, calendar differences, and ISO 8601 formats) and of random (`System.Random.Stateful`, seeds, shuffling).
+- More of `base`: `Control.Exception.Base`, `Data.Bifoldable1`, `Unsafe.Coerce`, `Control.Monad.ST.Strict` and `Data.STRef.Strict`/`Lazy`, `gfoldl`/`gunfold`/`gmapMp` and constructor representations in `Data.Data`, `^>>` and `>>^` in `Control.Arrow`, `threadWaitReadSTM`, and handlers for finalizers' exceptions.
 - One `!` and one `!?` operator index every container, and any type that defines `__at__` and `__atMaybe__`. On a dict, `!?` now looks up a key.
 
 ## Changes in 0.5.0

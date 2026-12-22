@@ -22,6 +22,43 @@ from prelude.Data.Char import intToDigit
 _spec_re = _re.compile(r"%([-+ 0#]*)(\*|\d+)?(?:\.(\*|\d*))?([a-zA-Z%])")
 
 
+def perror(msg: str) -> T.NoReturn:
+    """
+    perror :: String -> a
+    -- raises an error about a printf format
+    """
+    raise ErrorCall("printf: " + msg)
+
+
+def errorBadFormat(char: str) -> T.NoReturn:
+    """
+    errorBadFormat :: Char -> a
+    -- a type's formatter calls this for a character that it doesn't know
+    """
+    perror("bad formatting char " + repr(char))
+
+
+def errorShortFormat() -> T.NoReturn:
+    """
+    errorShortFormat :: a
+    """
+    perror("formatting string ended prematurely")
+
+
+def errorMissingArgument() -> T.NoReturn:
+    """
+    errorMissingArgument :: a
+    """
+    perror("argument list ended prematurely")
+
+
+def errorBadArgument() -> T.NoReturn:
+    """
+    errorBadArgument :: a
+    """
+    perror("bad argument")
+
+
 def _int_body(conv: str, alt: bool, n: int, prec: int?) -> (str; str):
     """The (prefix, digits) of an integer conversion, without the sign."""
     base, prefix = {
@@ -70,6 +107,22 @@ case def _default_conv:
 def _maybe(x: int?) -> Maybe[int] = nothing if x is None else Just(x)
 
 
+union FormatAdjustment:
+    """
+    data FormatAdjustment = LeftAdjust | ZeroPad
+    """
+    data LeftAdjust()
+    data ZeroPad()
+
+
+union FormatSign:
+    """
+    data FormatSign = SignPlus | SignSpace
+    """
+    data SignPlus()
+    data SignSpace()
+
+
 data FieldFormat(
     fmtWidth: Maybe[int] = nothing,
     fmtPrecision: Maybe[int] = nothing,
@@ -79,8 +132,20 @@ data FieldFormat(
     """
     data FieldFormat
     -- what a format specifier asks for: a width, a precision, any of the
-    --  flags -+ 0#, and the formatting character
+    --  flags -+ 0#, and the formatting character; the flags are also given
+    --  as Haskell's fields, fmtAdjust, fmtSign, and fmtAlternate
     """
+
+    @property
+    def fmtAdjust(self) -> Maybe[FormatAdjustment] =
+        Just(LeftAdjust()) if "-" in self.fmtFlags else Just(ZeroPad()) if "0" in self.fmtFlags else nothing
+
+    @property
+    def fmtSign(self) -> Maybe[FormatSign] =
+        Just(SignPlus()) if "+" in self.fmtFlags else Just(SignSpace()) if " " in self.fmtFlags else nothing
+
+    @property
+    def fmtAlternate(self) -> bool = "#" in self.fmtFlags
 
 
 class PrintfArg(T.Protocol):
@@ -112,7 +177,7 @@ case def _format_one:
         float_sign = "-" if x < 0 or str(x).startswith("-") else _sign_flag(flags)
         _pad(float_sign, "", _float_body(conv, "#" in flags, x, prec), width, "-" in flags, "0" in flags and x == x)
     case(_, _, _, conv, _):
-        raise ErrorCall("printf: bad formatting char " + repr(conv))
+        errorBadFormat(conv)
 
 
 #: the flags, width, precision, and conversion of a format specifier
@@ -149,7 +214,7 @@ def printfString(fmt: str, *args: T.Any) -> str:
     def next_arg() -> T.Any:
         arg = next(arg_iter, _missing)
         if arg is _missing:
-            raise ErrorCall("printf: argument list ended prematurely")
+            errorMissingArgument()
         return arg
 
     matches = list(_spec_re.finditer(fmt))
@@ -157,10 +222,10 @@ def printfString(fmt: str, *args: T.Any) -> str:
     literals = [fmt[start : m.start()] for start, m in zip(starts, matches)]
     tail = fmt[starts[-1] :]
     if "%" in tail:
-        raise ErrorCall("printf: formatting string ended prematurely")
+        errorShortFormat()
     formatted = [_format_spec(T.cast(_Spec, m.groups()), next_arg) for m in matches]
     if next(arg_iter, _missing) is not _missing:
-        raise ErrorCall("printf: formatting string ended prematurely")
+        errorShortFormat()
     return "".join(lit + f for lit, f in zip(literals, formatted)) + tail
 
 
@@ -218,4 +283,15 @@ __all__ = [
     "formatInteger",
     "formatRealFloat",
     "vFmt",
+    "FormatAdjustment",
+    "LeftAdjust",
+    "ZeroPad",
+    "FormatSign",
+    "SignPlus",
+    "SignSpace",
+    "perror",
+    "errorBadFormat",
+    "errorShortFormat",
+    "errorMissingArgument",
+    "errorBadArgument",
 ]

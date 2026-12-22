@@ -13,7 +13,21 @@ import typing as T
 import weakref as _weakref
 
 from prelude.base.types import Maybe, Unit, Just, nothing
-from prelude.base.io import IO, unIO
+from prelude.base.io import IO, unIO, _write
+
+
+class _Handler:
+    """What to do with an exception that a finalizer raises; by default, raise it (Python prints it to stderr)."""
+
+    def __init__(self, x: T.Any) -> None:
+        self.x = x
+
+
+def _raise(err: BaseException) -> IO[T.Any]:
+    raise err
+
+
+_handler = _Handler(_raise)
 
 
 class Weak[A]:
@@ -30,9 +44,16 @@ class Weak[A]:
     def __repr__(self) -> str = "<Weak>"
 
 
+def _run_finalizer(io: IO[T.Any]) -> None:
+    try:
+        unIO(io)
+    except Exception as err:
+        unIO(_handler.x(err))
+
+
 case def _finalize:
     type(value: T.Any -> T.Any, finalizer: Maybe[IO[T.Any]]) -> None
-    case(_, Just(io)) = unIO(io) ?? None
+    case(_, Just(io)) = _run_finalizer(io)
     case(_, _) = None
 
 
@@ -89,6 +110,32 @@ def \finalize(ptr: Weak[T.Any]) -> IO[Unit] =
     IO(() => ptr._finalizer() ?? ())
 
 
+def _set_handler(func: T.Any) -> Unit:
+    _handler.x = func  # NOQA (setting the handler)
+    return ()
+
+
+def setFinalizerExceptionHandler(func: BaseException -> IO[T.Any]) -> IO[Unit] =
+    """
+    setFinalizerExceptionHandler :: (SomeException -> IO ()) -> IO ()
+    -- what to do with an exception that a finalizer raises
+    """
+    IO(() => _set_handler(func))
+
+
+#: getFinalizerExceptionHandler :: IO (SomeException -> IO ())
+getFinalizerExceptionHandler: IO[BaseException -> IO[T.Any]] = IO(() => _handler.x)
+
+
+def printToHandleFinalizerExceptionHandler(handle: T.Any) -> (BaseException -> IO[Unit]) =
+    """
+    printToHandleFinalizerExceptionHandler :: Handle -> SomeException -> IO ()
+    """
+    (err => IO(() => _write(
+        handle, f"Exception during weak pointer finalization (ignored): {err}\n", "hPutStrLn"
+    )))
+
+
 __all__ = [
     "Weak",
     "mkWeak",
@@ -97,4 +144,7 @@ __all__ = [
     "addFinalizer",
     "deRefWeak",
     "finalize",
+    "setFinalizerExceptionHandler",
+    "getFinalizerExceptionHandler",
+    "printToHandleFinalizerExceptionHandler",
 ]

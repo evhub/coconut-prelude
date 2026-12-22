@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5d5134dc
+# __coconut_hash__ = 0x507ab0f2
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Data/Type/Coercion.coco by the Coconut compiler; edit that file rather than this one.
@@ -92,79 +92,108 @@ else:  #9 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #9 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #9 (line in Coconut source)
 
-from prelude.Data.Coerce import coerce  #11 (line in Coconut source)
-from prelude.Data.Type.Equality import Refl  #12 (line in Coconut source)
+from prelude.base.types import Maybe  #11 (line in Coconut source)
+from prelude.base.types import Just  #11 (line in Coconut source)
+from prelude.base.types import nothing  #11 (line in Coconut source)
+from prelude.Data.Coerce import coerce  #12 (line in Coconut source)
+from prelude.Data.Typeable import TypeRep  #13 (line in Coconut source)
+from prelude.Data.Type.Equality import Refl  #14 (line in Coconut source)
 
 
-class Coercion(_coconut.typing.NamedTuple("Coercion", [("source", 'T.Any'), ("target", 'T.Any')])):  #15 (line in Coconut source)
+class Coercion(_coconut.typing.NamedTuple("Coercion", [("source", 'T.Any'), ("target", 'T.Any')])):  #17 (line in Coconut source)
     """
     data Coercion a b where Coercion :: Coercible a b => Coercion a b
-    """  #18 (line in Coconut source)
+    """  #20 (line in Coconut source)
 
 
-    __slots__ = ()  #15 (line in Coconut source)
-    _coconut_is_data = True  #15 (line in Coconut source)
-    __match_args__ = ('source', 'target')  #15 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #15 (line in Coconut source)
-    def __eq__(self, other):  #15 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #15 (line in Coconut source)
-    def __hash__(self):  #15 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #15 (line in Coconut source)
-    if not TYPE_CHECKING:  #15 (line in Coconut source)
-        source: T.Any  #15 (line in Coconut source)
-        target: T.Any  #15 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #15 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #15 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #15 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #15 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #15 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (source, target,) = _coconut.data_field_getters(2)  #15 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('source', 'target'))  #15 (line in Coconut source)
+    __slots__ = ()  #17 (line in Coconut source)
+    _coconut_is_data = True  #17 (line in Coconut source)
+    __match_args__ = ('source', 'target')  #17 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
+    def __eq__(self, other):  #17 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
+    def __hash__(self):  #17 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
+    if not TYPE_CHECKING:  #17 (line in Coconut source)
+        source: T.Any  #17 (line in Coconut source)
+        target: T.Any  #17 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (source, target,) = _coconut.data_field_getters(2)  #17 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('source', 'target'))  #17 (line in Coconut source)
 
-@_coconut_tco  #21 (line in Coconut source)
-def coerceWith(coercion: Coercion, x: T.Any) -> T.Any:  #21 (line in Coconut source)
+@_coconut_tco  #23 (line in Coconut source)
+def coerceWith(coercion: Coercion, x: T.Any) -> T.Any:  #23 (line in Coconut source)
     """
     coerceWith :: Coercion a b -> a -> b
-    """  #24 (line in Coconut source)
-    return _coconut_tail_call_of(coerce)(coercion.target, x)  #25 (line in Coconut source)
+    """  #26 (line in Coconut source)
+    return _coconut_tail_call_of(coerce)(coercion.target, x)  #27 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(coerceWith)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(coerceWith)  #23 (line in Coconut source)
 
 
-def sym(coercion: Coercion) -> Coercion:  #28 (line in Coconut source)
+def sym(coercion: Coercion) -> Coercion:  #30 (line in Coconut source)
     """
     sym :: Coercion a b -> Coercion b a
-    """  #31 (line in Coconut source)
-    return Coercion(coercion.target, coercion.source)  #32 (line in Coconut source)
+    """  #33 (line in Coconut source)
+    return Coercion(coercion.target, coercion.source)  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sym)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sym)  #30 (line in Coconut source)
 
 
-def trans(ab: Coercion, bc: Coercion) -> Coercion:  #35 (line in Coconut source)
+def trans(ab: Coercion, bc: Coercion) -> Coercion:  #37 (line in Coconut source)
     """
     trans :: Coercion a b -> Coercion b c -> Coercion a c
-    """  #38 (line in Coconut source)
-    return Coercion(ab.source, bc.target)  #39 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    return Coercion(ab.source, bc.target)  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(trans)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(trans)  #37 (line in Coconut source)
 
 
-def repr(_: Refl, tp: T.Any) -> Coercion:  #42 (line in Coconut source)
+def repr(_: Refl, tp: T.Any) -> Coercion:  #44 (line in Coconut source)
     """
     repr :: (a :~: b) -> Coercion a b
     -- takes the type, since a Refl doesn't hold it
-    """  #46 (line in Coconut source)
-    return Coercion(tp, tp)  #47 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return Coercion(tp, tp)  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(repr)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(repr)  #44 (line in Coconut source)
 
 
-__all__ = ["Coercion", "coerceWith", "sym", "trans", "repr"]  #50 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #52 (line in Coconut source)
+
+def gcoerceWith(_: Coercion, x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #52 (line in Coconut source)
+    """
+    gcoerceWith :: Coercion a b -> (Coercible a b => r) -> r
+    """  #55 (line in Coconut source)
+    return x  #56 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gcoerceWith)  #52 (line in Coconut source)
+
+
+@_coconut_tco  #59 (line in Coconut source)
+def testCoercion(x: TypeRep, y: TypeRep) -> Maybe[Coercion]:  #59 (line in Coconut source)
+    """
+    testCoercion :: TestCoercion f => f a -> f b -> Maybe (Coercion a b)  -- at f = TypeRep
+    """  #62 (line in Coconut source)
+    if x == y:  #63 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(Coercion(x, y))  #63 (line in Coconut source)
+    return nothing  #63 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(testCoercion)  #59 (line in Coconut source)
+
+
+__all__ = ["Coercion", "coerceWith", "sym", "trans", "repr", "gcoerceWith", "testCoercion"]  #66 (line in Coconut source)

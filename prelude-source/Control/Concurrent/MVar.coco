@@ -217,6 +217,14 @@ def mkWeakMVar[A](mvar: MVar[A], finalizer: IO[T.Any]) -> IO[Weak[MVar[A]]] =
     mkWeakPtr(mvar, Just(finalizer))
 
 
+def addMVarFinalizer(mvar: MVar[T.Any], finalizer: IO[T.Any]) -> IO[Unit] =
+    """
+    addMVarFinalizer :: MVar a -> IO () -> IO ()
+    -- runs finalizer when nothing refers to mvar any more
+    """
+    mkWeakMVar(mvar, finalizer) |> fmap$(const(()))
+
+
 __all__ = [
     "MVar",
     "newMVar",
@@ -236,4 +244,5 @@ __all__ = [
     "modifyMVarMasked",
     "modifyMVarMasked_",
     "mkWeakMVar",
+    "addMVarFinalizer",
 ]

@@ -1,0 +1,18 @@
+"""
+Unsafe.Coerce: unsafeCoerce, which tells the type checker that a value has
+another type. It does nothing when the program runs; Data.Coerce's coerce
+converts between a newtype and what it wraps.
+"""
+
+import typing as T
+
+
+def unsafeCoerce(x: T.Any) -> T.Any =
+    """
+    unsafeCoerce :: a -> b
+    -- x itself, with a type of Any
+    """
+    x
+
+
+__all__ = ["unsafeCoerce"]

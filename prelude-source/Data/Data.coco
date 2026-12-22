@@ -19,9 +19,9 @@ from collections.abc import Mapping as _Mapping, Set as _Set
 from fractions import Fraction as _Fraction
 
 from prelude.base.instances import defines, method
-from prelude.base.classes import \fmap, _is_plain_tuple
+from prelude.base.classes import \fmap, _is_plain_tuple, pure, bind, alt, empty
 from prelude.base.types import Maybe, Just, nothing, error
-from prelude.base.foldable import traverse
+from prelude.base.foldable import traverse, foldlM
 from prelude.base.show import show, _is_data
 from prelude.Data.Typeable import TypeRep, typeOf, typeRep, cast, eqT, _canonical
 from prelude.util import _union_variants
@@ -232,7 +232,7 @@ case def gmapT:
 
 case def _with_children:
     """x with its children replaced (x itself if they're the same, so that traversals share what they don't change)."""
-    type(x: T.Any, children: T.List[T.Any]) -> T.Any
+    type(x: T.Any, children: T.Any[]) -> T.Any
     case(x, children if all(new is old for new, old in zip(children, _children(x)))) = x
     case(x, children if _is_data(x)) = makedata(type(x), *children)
     case(x `_is_plain_tuple`, children) = tuple(children)
@@ -278,6 +278,153 @@ def glength(x: T.Any) -> int =
     len(gmapQ(ident, x))
 
 
+def gmapMp(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    gmapMp :: (Data a, MonadPlus m) => (forall d. Data d => d -> m d) -> a -> m a
+    -- gmapM that keeps the children that func fails for, but fails if it
+    --  does for all of them
+    """
+    _gmap_some(False, func, x)
+
+
+def gmapMo(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    gmapMo :: (Data a, MonadPlus m) => (forall d. Data d => d -> m d) -> a -> m a
+    -- transforms only the first child that func doesn't fail for
+    """
+    _gmap_some(True, func, x)
+
+
+def _gmap_some(only_one: bool, func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    foldlM(step, ([], False), _children(x)) `bind` (
+        def ((children, found)) => pure(_with_children(x, children)) if found else empty
+    ) where:
+        def step(acc: (T.List[T.Any]; bool), child: T.Any) -> T.Any =
+            done, found = acc
+            kept = pure((done + [child], found))
+            kept if only_one and found else (func(child) |> fmap$(new => (done + [new], True))) `alt` kept
+
+
+def _collect(n: int, build: T.Any[] -> T.Any, args: T.Tuple[T.Any, ...] = ()) -> T.Any =
+    """A curried function of n arguments (or if n is 0, a value) that calls build with a list of them."""
+    build(args) if len(args) == n else (arg => _collect(n, build, (*args, arg)))
+
+
+def gfoldl(k: (T.Any, T.Any) -> T.Any, z: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    gfoldl :: Data a => (forall d b. Data d => c (d -> b) -> d -> c b) -> (forall g. g -> c g) -> a -> c a
+    -- folds over x as its (curried) constructor applied to its children,
+    --  replacing each application with k and the constructor with z of it
+    """
+    reduce(k, children, z(_collect(len(children), _with_children$(x)))) where:
+        children = list(_children(x))
+
+
+def gunfold(k: T.Any -> T.Any, z: T.Any -> T.Any, con: Constr) -> T.Any =
+    """
+    gunfold :: Data a => (forall b r. Data b => c (b -> r) -> c r) -> (forall r. r -> c r) -> Constr -> c a
+    -- builds a value made with con: k gives each argument to the (curried)
+    --  constructor that z is called with
+    """
+    reduce((acc, _) => k(acc), con.conFields, z(_collect(len(con.conFields), args => _build(con, args))))
+
+
+def _build(con: Constr, args: T.Any[]) -> T.Any =
+    fromConstrB(iter(args).__next__, con)
+
+
+def fromConstrM(make: T.Any, con: Constr) -> T.Any =
+    """
+    fromConstrM :: (Monad m, Data a) => (forall d. Data d => m d) -> Constr -> m a
+    -- fromConstrB, running the action make for each field
+    """
+    gunfold(m => m `bind` (f => make |> fmap$(f)), pure, con)
+
+
+# Representations:
+
+
+union ConstrRep:
+    """
+    data ConstrRep = AlgConstr ConIndex | IntConstr Integer | FloatConstr Rational | CharConstr Char
+    """
+    data AlgConstr(index: int)
+    data IntConstr(int_value: int)
+    data FloatConstr(float_value: T.Any)
+    data CharConstr(char: str)
+
+
+case def constrRep:
+    """
+    constrRep :: Constr -> ConstrRep
+    """
+    type(con: Constr) -> ConstrRep
+    case(Constr(_, _, _, x) if x `isinstance` int) = IntConstr(x)
+    case(Constr(_, _, _, x) if x `isinstance` (float, _Fraction)) = FloatConstr(x)
+    case(Constr(_, _, _, x) if x `isinstance` str) = CharConstr(x)
+    case(con) = AlgConstr(constrIndex(con))
+
+
+case def repConstr:
+    """
+    repConstr :: DataType -> ConstrRep -> Constr
+    -- the constructor of tp that rep describes
+    """
+    type(tp: DataType, rep: ConstrRep) -> Constr
+    case(tp, AlgConstr(n)) = indexConstr(tp, n)
+    case(tp, IntConstr(x)) = Constr(show(x), tp.tycon, (), x)
+    case(tp, FloatConstr(x)) = Constr(show(x), tp.tycon, (), x)
+    case(tp, CharConstr(x)) = Constr(show(x), tp.tycon, (), x)
+
+
+union DataRep:
+    """
+    data DataRep = AlgRep [Constr] | IntRep | FloatRep | CharRep | NoRep
+    """
+    data AlgRep(constrs: T.List[Constr])
+    data IntRep()
+    data FloatRep()
+    data CharRep()
+    data NoRep()
+
+
+case def dataTypeRep:
+    """
+    dataTypeRep :: DataType -> DataRep
+    """
+    type(tp: DataType) -> DataRep
+    case(tp if isAlgType(tp)) = AlgRep(dataTypeConstrs(tp))
+    case(DataType(_, tycon) if tycon is int) = IntRep()
+    case(DataType(_, tycon) if tycon in (float, _Fraction)) = FloatRep()
+    case(DataType(_, tycon) if tycon is str) = CharRep()
+    case(_) = NoRep()
+
+
+dataTypeName = .dataTypeName
+
+
+def isNorepType(tp: DataType) -> bool =
+    """
+    isNorepType :: DataType -> Bool
+    """
+    dataTypeRep(tp) == NoRep()
+
+
+def tyconUQname(name: str) -> str =
+    """
+    tyconUQname :: String -> String
+    -- a type's name without its module
+    """
+    name.rpartition(".")[2]
+
+
+def tyconModule(name: str) -> str =
+    """
+    tyconModule :: String -> String
+    """
+    name.rpartition(".")[0]
+
+
 __all__ = [
     "Fixity",
     "Prefix",
@@ -310,4 +457,27 @@ __all__ = [
     "typeRep",
     "cast",
     "eqT",
+    "gfoldl",
+    "gunfold",
+    "gmapMp",
+    "gmapMo",
+    "fromConstrM",
+    "ConstrRep",
+    "AlgConstr",
+    "IntConstr",
+    "FloatConstr",
+    "CharConstr",
+    "constrRep",
+    "repConstr",
+    "DataRep",
+    "AlgRep",
+    "IntRep",
+    "FloatRep",
+    "CharRep",
+    "NoRep",
+    "dataTypeRep",
+    "dataTypeName",
+    "isNorepType",
+    "tyconUQname",
+    "tyconModule",
 ]

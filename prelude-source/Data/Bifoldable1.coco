@@ -1,0 +1,21 @@
+"""
+Data.Bifoldable1: folds over structures with elements of two types that
+have at least one, for which a Semigroup is enough. An empty structure
+raises ErrorCall.
+"""
+
+import typing as T
+
+from prelude.base.types import Left
+from prelude.Data.Bifoldable import _bitoList
+from prelude.Data.Foldable1 import foldMap1
+
+
+def bifoldMap1(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bifoldMap1 :: (Bifoldable1 t, Semigroup m) => (a -> m) -> (b -> m) -> t a b -> m
+    """
+    foldMap1(e => (f if e `isinstance` Left else g)(e.x), _bitoList(x))
+
+
+__all__ = ["bifoldMap1"]

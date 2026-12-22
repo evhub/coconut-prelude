@@ -44,8 +44,12 @@ def contramapConst(b: T.Any, x: T.Any) -> T.Any =
 
 operator >$<
 operator >$$<
+operator >$
+operator $<
 (>$<) = contramap
 (>$$<) = contramapFlipped
+(>$) = contramapConst
+($<) = flip(contramapConst)
 
 
 data Predicate(getPredicate: T.Any -> bool) from Wrapper:
@@ -166,4 +170,6 @@ __all__ = [
     "getEquivalence",
     "getOp",
     "phantom",
+    (>$).__name__,
+    ($<).__name__,
 ]

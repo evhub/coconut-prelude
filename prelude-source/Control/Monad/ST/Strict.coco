@@ -1,0 +1,9 @@
+"""
+Control.Monad.ST.Strict: the strict ST monad (the same as Control.Monad.ST).
+"""
+
+from prelude.Control.Monad.ST import *  # NOQA (re-exported)
+import prelude.Control.Monad.ST as _ST
+
+
+__all__ = [*_ST.__all__]

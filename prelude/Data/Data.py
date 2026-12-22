@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48110334
+# __coconut_hash__ = 0xc3eae63a
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Data/Data.coco by the Coconut compiler; edit that file rather than this one.
@@ -107,11 +107,16 @@ from prelude.base.instances import defines  #21 (line in Coconut source)
 from prelude.base.instances import method  #21 (line in Coconut source)
 from prelude.base.classes import fmap  #22 (line in Coconut source)
 from prelude.base.classes import _is_plain_tuple  #22 (line in Coconut source)
+from prelude.base.classes import pure  #22 (line in Coconut source)
+from prelude.base.classes import bind  #22 (line in Coconut source)
+from prelude.base.classes import alt  #22 (line in Coconut source)
+from prelude.base.classes import empty  #22 (line in Coconut source)
 from prelude.base.types import Maybe  #23 (line in Coconut source)
 from prelude.base.types import Just  #23 (line in Coconut source)
 from prelude.base.types import nothing  #23 (line in Coconut source)
 from prelude.base.types import error  #23 (line in Coconut source)
 from prelude.base.foldable import traverse  #24 (line in Coconut source)
+from prelude.base.foldable import foldlM  #24 (line in Coconut source)
 from prelude.base.show import show  #25 (line in Coconut source)
 from prelude.base.show import _is_data  #25 (line in Coconut source)
 from prelude.Data.Typeable import TypeRep  #26 (line in Coconut source)
@@ -1174,13 +1179,13 @@ else:  #223 (line in Coconut source)
 
 if TYPE_CHECKING:  #233 (line in Coconut source)
     @_coconut_tco  #233 (line in Coconut source)
-    def _with_children(x: T.Any, children: T.List[T.Any]) -> T.Any:  #233 (line in Coconut source)
+    def _with_children(x: T.Any, children: _coconut.typing.Sequence[T.Any]) -> T.Any:  #233 (line in Coconut source)
         """x with its children replaced (x itself if they're the same, so that traversals share what they don't change)."""  #233 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #233 (line in Coconut source)
 else:  #233 (line in Coconut source)
     @_coconut_tco  #233 (line in Coconut source)
-    @_coconut_match_params('0 x, children', {"x": 'T.Any', "children": 'T.List[T.Any]', "return": 'T.Any'})  #234 (line in Coconut source)
+    @_coconut_match_params('0 x, children', {"x": 'T.Any', "children": '_coconut.typing.Sequence[T.Any]', "return": 'T.Any'})  #234 (line in Coconut source)
     def _with_children(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #233 (line in Coconut source)
         """x with its children replaced (x itself if they're the same, so that traversals share what they don't change)."""  #233 (line in Coconut source)
 
@@ -1397,4 +1402,839 @@ def glength(x: T.Any) -> int:  #273 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(glength)  #273 (line in Coconut source)
 
 
-__all__ = ["Fixity", "Prefix", "Infix", "Constr", "DataType", "toConstr", "dataTypeOf", "dataTypeConstrs", "constrType", "showConstr", "readConstr", "constrFields", "constrFixity", "constrIndex", "indexConstr", "maxConstrIndex", "isAlgType", "fromConstr", "fromConstrB", "gmapT", "gmapQ", "gmapM", "gmapQl", "gmapQr", "gmapQi", "glength", "TypeRep", "typeOf", "typeRep", "cast", "eqT"]  #281 (line in Coconut source)
+@_coconut_tco  #281 (line in Coconut source)
+def gmapMp(func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #281 (line in Coconut source)
+    """
+    gmapMp :: (Data a, MonadPlus m) => (forall d. Data d => d -> m d) -> a -> m a
+    -- gmapM that keeps the children that func fails for, but fails if it
+    --  does for all of them
+    """  #286 (line in Coconut source)
+    return _coconut_tail_call_of(_gmap_some)(False, func, x)  #287 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gmapMp)  #281 (line in Coconut source)
+
+
+@_coconut_tco  #290 (line in Coconut source)
+def gmapMo(func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #290 (line in Coconut source)
+    """
+    gmapMo :: (Data a, MonadPlus m) => (forall d. Data d => d -> m d) -> a -> m a
+    -- transforms only the first child that func doesn't fail for
+    """  #294 (line in Coconut source)
+    return _coconut_tail_call_of(_gmap_some)(True, func, x)  #295 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gmapMo)  #290 (line in Coconut source)
+
+
+def _gmap_some(only_one: bool, func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #298 (line in Coconut source)
+    @_coconut_tco  #299 (line in Coconut source)
+    def _coconut_where_step_0(_coconut_where_acc_0: (_coconut.typing.Tuple[T.List[T.Any], bool]), _coconut_where_child_0: T.Any) -> T.Any:  #302 (line in Coconut source)
+        _coconut_where_done_0, _coconut_where_found_0 = _coconut_where_acc_0  #303 (line in Coconut source)
+        _coconut_where_kept_0 = pure((_coconut_where_done_0 + [_coconut_where_child_0,], _coconut_where_found_0))  #304 (line in Coconut source)
+        if only_one and _coconut_where_found_0:  #305 (line in Coconut source)
+            return _coconut_where_kept_0  #305 (line in Coconut source)
+        return _coconut_tail_call_of((alt))(((fmap)(lambda new: (_coconut_where_done_0 + [new,], True), func(_coconut_where_child_0))), _coconut_where_kept_0)  #305 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_step_0, None, {"_coconut": lambda: _coconut, "T": lambda: T, "bool": lambda: bool})  #302 (line in Coconut source)
+
+
+    @_coconut_tco  #308 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #308 (line in Coconut source)
+    def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #308 (line in Coconut source)
+        _coconut_match_check_6 = False  #308 (line in Coconut source)
+        _coconut_match_temp_45 = False  #308 (line in Coconut source)
+        _coconut_match_set_name_children = _coconut_sentinel  #308 (line in Coconut source)
+        _coconut_match_set_name_found = _coconut_sentinel  #308 (line in Coconut source)
+        if TYPE_CHECKING:  #308 (line in Coconut source)
+            children = _coconut_sentinel  #308 (line in Coconut source)
+            _coconut_where_found_0 = _coconut_sentinel  #308 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #308 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #308 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #308 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #308 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #308 (line in Coconut source)
+            _coconut_match_temp_46 = _coconut_match_args[0]  #308 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_46, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_46, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_46) == 2):  #308 (line in Coconut source)
+                _coconut_match_temp_45 = _coconut.isinstance(_coconut_match_temp_46, _coconut.str_like_types)  #308 (line in Coconut source)
+                _coconut_match_set_name_children = _coconut_match_temp_46[0]  #308 (line in Coconut source)
+                _coconut_match_set_name_found = _coconut_match_temp_46[1]  #308 (line in Coconut source)
+                if not _coconut_match_kwargs:  #308 (line in Coconut source)
+                    _coconut_match_check_6 = True  #308 (line in Coconut source)
+        if _coconut_match_check_6:  #308 (line in Coconut source)
+            if _coconut_match_set_name_children is not _coconut_sentinel:  #308 (line in Coconut source)
+                children = _coconut_match_set_name_children  #308 (line in Coconut source)
+            if _coconut_match_set_name_found is not _coconut_sentinel:  #308 (line in Coconut source)
+                _coconut_where_found_0 = _coconut_match_set_name_found  #308 (line in Coconut source)
+        if _coconut_match_check_6 and (_coconut_match_temp_45):  #308 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((children, found)) => pure(_with_children(x, children)) if found else empty\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #308 (line in Coconut source)
+        if _coconut_match_check_6 is False:  #308 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((children, found)) => pure(_with_children(x, children)) if found else empty', _coconut_match_args)  #308 (line in Coconut source)
+        if _coconut_where_found_0:  #308 (line in Coconut source)
+            return _coconut_tail_call_of(pure)(_with_children(x, children))  #308 (line in Coconut source)
+        return empty  #308 (line in Coconut source)
+
+    return (bind)(foldlM(_coconut_where_step_0, ([], False), _children(x)), (_coconut_lambda_0))  #299 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gmap_some)  #298 (line in Coconut source)
+
+
+@_coconut_tco  #299 (line in Coconut source)
+def _collect(n: int, build: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], T.Any], args: T.Tuple[T.Any, ...]=()) -> T.Any:  #308 (line in Coconut source)
+    """A curried function of n arguments (or if n is 0, a value) that calls build with a list of them."""  #309 (line in Coconut source)
+    if len(args) == n:  #310 (line in Coconut source)
+        return _coconut_tail_call_of(build)(args)  #310 (line in Coconut source)
+    return (lambda arg: _collect(n, build, (*args, arg)))  #310 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_collect)  #308 (line in Coconut source)
+
+
+def gfoldl(k: _coconut.typing.Callable[[T.Any, T.Any], T.Any], z: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #313 (line in Coconut source)
+    """
+    gfoldl :: Data a => (forall d b. Data d => c (d -> b) -> d -> c b) -> (forall g. g -> c g) -> a -> c a
+    -- folds over x as its (curried) constructor applied to its children,
+    --  replacing each application with k and the constructor with z of it
+    """  #318 (line in Coconut source)
+    _coconut_where_children_0 = list(_children(x))  #320 (line in Coconut source)
+
+
+    return reduce(k, _coconut_where_children_0, z(_collect(len(_coconut_where_children_0), _coconut_partial(_with_children, x))))  #319 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gfoldl)  #313 (line in Coconut source)
+
+
+def gunfold(k: _coconut.typing.Callable[[T.Any], T.Any], z: _coconut.typing.Callable[[T.Any], T.Any], con: Constr) -> T.Any:  #323 (line in Coconut source)
+    """
+    gunfold :: Data a => (forall b r. Data b => c (b -> r) -> c r) -> (forall r. r -> c r) -> Constr -> c a
+    -- builds a value made with con: k gives each argument to the (curried)
+    --  constructor that z is called with
+    """  #328 (line in Coconut source)
+    return reduce(lambda acc, _: k(acc), con.conFields, z(_collect(len(con.conFields), lambda args: _build(con, args))))  #329 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gunfold)  #323 (line in Coconut source)
+
+
+@_coconut_tco  #332 (line in Coconut source)
+def _build(con: Constr, args: _coconut.typing.Sequence[T.Any]) -> T.Any:  #332 (line in Coconut source)
+    return _coconut_tail_call_of(fromConstrB)(iter(args).__next__, con)  #333 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_build)  #332 (line in Coconut source)
+
+
+@_coconut_tco  #336 (line in Coconut source)
+def fromConstrM(make: T.Any, con: Constr) -> T.Any:  #336 (line in Coconut source)
+    """
+    fromConstrM :: (Monad m, Data a) => (forall d. Data d => m d) -> Constr -> m a
+    -- fromConstrB, running the action make for each field
+    """  #340 (line in Coconut source)
+    return _coconut_tail_call_of(gunfold)(lambda m: (bind)(m, (lambda f: (fmap)(f, make))), pure, con)  #341 (line in Coconut source)
+
+
+# Representations:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromConstrM)  #336 (line in Coconut source)
+
+
+class _coconut_union_ConstrRep(_coconut.union_base):  #347 (line in Coconut source)
+    """
+    data ConstrRep = AlgConstr ConIndex | IntConstr Integer | FloatConstr Rational | CharConstr Char
+    """  #350 (line in Coconut source)
+    __slots__ = ()  #347 (line in Coconut source)
+    if TYPE_CHECKING:  #347 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[AlgConstr], _coconut.typing.Type[IntConstr], _coconut.typing.Type[FloatConstr], _coconut.typing.Type[CharConstr]], ...]]'  #347 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_ConstrRep]]'  #347 (line in Coconut source)
+    else:  #347 (line in Coconut source)
+        _coconut_union_variants = ('AlgConstr', 'IntConstr', 'FloatConstr', 'CharConstr')  #347 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('ConstrRep'))(_coconut_union_ConstrRep)  #347 (line in Coconut source)
+class AlgConstr(_coconut_union_ConstrRep, _coconut.typing.NamedTuple("AlgConstr", [("index", 'int')]), _coconut.union_variant):  #351 (line in Coconut source)
+    __slots__ = ()  #351 (line in Coconut source)
+    _coconut_is_data = True  #351 (line in Coconut source)
+    __match_args__ = ('index',)  #351 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #351 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #351 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #351 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #351 (line in Coconut source)
+    def __eq__(self, other):  #351 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #351 (line in Coconut source)
+    def __hash__(self):  #351 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #351 (line in Coconut source)
+    if not TYPE_CHECKING:  #351 (line in Coconut source)
+        index: int  #351 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #351 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #351 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #351 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #351 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #351 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (index,) = _coconut.data_field_getters(1)  #351 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #351 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('index',))  #351 (line in Coconut source)
+class IntConstr(_coconut_union_ConstrRep, _coconut.typing.NamedTuple("IntConstr", [("int_value", 'int')]), _coconut.union_variant):  #352 (line in Coconut source)
+    __slots__ = ()  #352 (line in Coconut source)
+    _coconut_is_data = True  #352 (line in Coconut source)
+    __match_args__ = ('int_value',)  #352 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #352 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #352 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #352 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #352 (line in Coconut source)
+    def __eq__(self, other):  #352 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #352 (line in Coconut source)
+    def __hash__(self):  #352 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #352 (line in Coconut source)
+    if not TYPE_CHECKING:  #352 (line in Coconut source)
+        int_value: int  #352 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #352 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #352 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #352 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #352 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #352 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (int_value,) = _coconut.data_field_getters(1)  #352 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #352 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('int_value',))  #352 (line in Coconut source)
+class FloatConstr(_coconut_union_ConstrRep, _coconut.typing.NamedTuple("FloatConstr", [("float_value", 'T.Any')]), _coconut.union_variant):  #353 (line in Coconut source)
+    __slots__ = ()  #353 (line in Coconut source)
+    _coconut_is_data = True  #353 (line in Coconut source)
+    __match_args__ = ('float_value',)  #353 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #353 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #353 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #353 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #353 (line in Coconut source)
+    def __eq__(self, other):  #353 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #353 (line in Coconut source)
+    def __hash__(self):  #353 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #353 (line in Coconut source)
+    if not TYPE_CHECKING:  #353 (line in Coconut source)
+        float_value: T.Any  #353 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #353 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #353 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #353 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #353 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #353 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (float_value,) = _coconut.data_field_getters(1)  #353 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #353 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('float_value',))  #353 (line in Coconut source)
+class CharConstr(_coconut_union_ConstrRep, _coconut.typing.NamedTuple("CharConstr", [("char", 'str')]), _coconut.union_variant):  #354 (line in Coconut source)
+    __slots__ = ()  #354 (line in Coconut source)
+    _coconut_is_data = True  #354 (line in Coconut source)
+    __match_args__ = ('char',)  #354 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #354 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #354 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #354 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #354 (line in Coconut source)
+    def __eq__(self, other):  #354 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #354 (line in Coconut source)
+    def __hash__(self):  #354 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #354 (line in Coconut source)
+    if not TYPE_CHECKING:  #354 (line in Coconut source)
+        char: str  #354 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #354 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #354 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #354 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #354 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #354 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (char,) = _coconut.data_field_getters(1)  #354 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #354 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('char',))  #354 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #347 (line in Coconut source)
+    ConstrRep = AlgConstr | IntConstr | FloatConstr | CharConstr  #347 (line in Coconut source)
+else:  #347 (line in Coconut source)
+    _coconut_union_ConstrRep.__union_variants__ = (AlgConstr, IntConstr, FloatConstr, CharConstr)  #347 (line in Coconut source)
+    _coconut_union_ConstrRep.__union__ = _coconut_union_ConstrRep  #347 (line in Coconut source)
+    ConstrRep = _coconut_union_ConstrRep  #347 (line in Coconut source)
+
+if TYPE_CHECKING:  #357 (line in Coconut source)
+    def constrRep(con: Constr) -> ConstrRep:  #357 (line in Coconut source)
+        """
+    constrRep :: Constr -> ConstrRep
+    """  #357 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #357 (line in Coconut source)
+else:  #357 (line in Coconut source)
+    @_coconut_match_params('0 con', {"con": 'Constr', "return": 'ConstrRep'})  #357 (line in Coconut source)
+    def constrRep(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #357 (line in Coconut source)
+        """
+    constrRep :: Constr -> ConstrRep
+    """  #357 (line in Coconut source)
+
+        _coconut_match_check_7 = False  # type: _coconut.bool  #357 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #357 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #357 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #357 (line in Coconut source)
+        if TYPE_CHECKING:  #357 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #357 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #357 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #357 (line in Coconut source)
+        if not _coconut_match_check_7:  #362 (line in Coconut source)
+            if not TYPE_CHECKING:  #362 (line in Coconut source)
+                _coconut_case_fact_2 = (_coconut_match_args_len == 1)  #362 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_2 and (_coconut.isinstance(_coconut_match_args[0], Constr)):  #362 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #362 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #362 (line in Coconut source)
+                if TYPE_CHECKING:  #362 (line in Coconut source)
+                    x = _coconut_sentinel  #362 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #362 (line in Coconut source)
+                    _coconut_match_temp_47 = _coconut_match_args[0]  #362 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_47, Constr):  #362 (line in Coconut source)
+                        _coconut_match_temp_48 = _coconut_match_data_fields(_coconut_match_temp_47, Constr, 'Constr', 4)  #362 (line in Coconut source)
+                        if _coconut_match_temp_48 is not None:  #362 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_48[3]  #362 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #362 (line in Coconut source)
+                                _coconut_match_check_7 = True  #362 (line in Coconut source)
+                if _coconut_match_check_7:  #362 (line in Coconut source)
+                    if _coconut_match_set_name_x is not _coconut_sentinel:  #362 (line in Coconut source)
+                        x = _coconut_match_set_name_x  #362 (line in Coconut source)
+                if _coconut_match_check_7 and not ((isinstance)(x, int)):  #362 (line in Coconut source)
+                    _coconut_match_check_7 = False  #362 (line in Coconut source)
+
+            if _coconut_match_check_7:  #362 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #362 (line in Coconut source)
+                        assert (isinstance)(x, int)  #362 (line in Coconut source)
+                    return IntConstr(x)  #362 (line in Coconut source)
+
+        if not _coconut_match_check_7:  #363 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_2 and (_coconut.isinstance(_coconut_match_args[0], Constr)):  #363 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #363 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #363 (line in Coconut source)
+                if TYPE_CHECKING:  #363 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #363 (line in Coconut source)
+                    x = _coconut_sentinel  #363 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #363 (line in Coconut source)
+                    _coconut_match_temp_49 = _coconut_match_args[0]  #363 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_49, Constr):  #363 (line in Coconut source)
+                        _coconut_match_temp_50 = _coconut_match_data_fields(_coconut_match_temp_49, Constr, 'Constr', 4)  #363 (line in Coconut source)
+                        if _coconut_match_temp_50 is not None:  #363 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_50[3]  #363 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #363 (line in Coconut source)
+                                _coconut_match_check_7 = True  #363 (line in Coconut source)
+                if _coconut_match_check_7:  #363 (line in Coconut source)
+                    if _coconut_match_set_name_x is not _coconut_sentinel:  #363 (line in Coconut source)
+                        x = _coconut_match_set_name_x  #363 (line in Coconut source)
+                if _coconut_match_check_7 and not ((isinstance)(x, (float, _Fraction))):  #363 (line in Coconut source)
+                    _coconut_match_check_7 = False  #363 (line in Coconut source)
+
+            if _coconut_match_check_7:  #363 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #363 (line in Coconut source)
+                        assert (isinstance)(x, (float, _Fraction))  #363 (line in Coconut source)
+                    return FloatConstr(x)  #363 (line in Coconut source)
+
+        if not _coconut_match_check_7:  #364 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_2 and (_coconut.isinstance(_coconut_match_args[0], Constr)):  #364 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #364 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #364 (line in Coconut source)
+                if TYPE_CHECKING:  #364 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #364 (line in Coconut source)
+                    x = _coconut_sentinel  #364 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #364 (line in Coconut source)
+                    _coconut_match_temp_51 = _coconut_match_args[0]  #364 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_51, Constr):  #364 (line in Coconut source)
+                        _coconut_match_temp_52 = _coconut_match_data_fields(_coconut_match_temp_51, Constr, 'Constr', 4)  #364 (line in Coconut source)
+                        if _coconut_match_temp_52 is not None:  #364 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_52[3]  #364 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #364 (line in Coconut source)
+                                _coconut_match_check_7 = True  #364 (line in Coconut source)
+                if _coconut_match_check_7:  #364 (line in Coconut source)
+                    if _coconut_match_set_name_x is not _coconut_sentinel:  #364 (line in Coconut source)
+                        x = _coconut_match_set_name_x  #364 (line in Coconut source)
+                if _coconut_match_check_7 and not ((isinstance)(x, str)):  #364 (line in Coconut source)
+                    _coconut_match_check_7 = False  #364 (line in Coconut source)
+
+            if _coconut_match_check_7:  #364 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #364 (line in Coconut source)
+                        assert (isinstance)(x, str)  #364 (line in Coconut source)
+                    return CharConstr(x)  #364 (line in Coconut source)
+
+        if not _coconut_match_check_7:  #365 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #365 (line in Coconut source)
+            _coconut_match_set_name_con = _coconut_sentinel  #365 (line in Coconut source)
+            if TYPE_CHECKING:  #365 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #365 (line in Coconut source)
+                con = _coconut_sentinel  #365 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("con" in _coconut_match_kwargs)):  #365 (line in Coconut source)
+                _coconut_match_temp_53 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("con")  #365 (line in Coconut source)
+                _coconut_match_set_name_con = _coconut_match_temp_53  #365 (line in Coconut source)
+                if not _coconut_match_kwargs:  #365 (line in Coconut source)
+                    _coconut_match_check_7 = True  #365 (line in Coconut source)
+            if _coconut_match_check_7:  #365 (line in Coconut source)
+                if _coconut_match_set_name_con is not _coconut_sentinel:  #365 (line in Coconut source)
+                    con = _coconut_match_set_name_con  #365 (line in Coconut source)
+
+            if _coconut_match_check_7:  #365 (line in Coconut source)
+
+                    return AlgConstr(constrIndex(con))  #365 (line in Coconut source)
+
+
+
+        if _coconut_match_check_7 is False:  #357 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def constrRep:', _coconut_match_args)  #357 (line in Coconut source)
+
+
+
+
+if TYPE_CHECKING:  #368 (line in Coconut source)
+    @_coconut_tco  #368 (line in Coconut source)
+    def repConstr(tp: DataType, rep: ConstrRep) -> Constr:  #368 (line in Coconut source)
+        """
+    repConstr :: DataType -> ConstrRep -> Constr
+    -- the constructor of tp that rep describes
+    """  #368 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #368 (line in Coconut source)
+    def _coconut_case_def_exhaustiveness_check_0_2(tp: DataType, rep: ConstrRep) -> None:  #368 (line in Coconut source)
+        if _coconut.isinstance(rep, AlgConstr) or _coconut.isinstance(rep, IntConstr) or _coconut.isinstance(rep, FloatConstr) or _coconut.isinstance(rep, CharConstr):  #368 (line in Coconut source)
+            pass  #368 (line in Coconut source)
+        else:  #368 (line in Coconut source)
+            _coconut.match_must_be_total(rep)  #368 (line in Coconut source)
+
+else:  #368 (line in Coconut source)
+    @_coconut_tco  #368 (line in Coconut source)
+    @_coconut_match_params('2 tp, rep', {"tp": 'DataType', "rep": 'ConstrRep', "return": 'Constr'})  #372 (line in Coconut source)
+    def repConstr(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #368 (line in Coconut source)
+        """
+    repConstr :: DataType -> ConstrRep -> Constr
+    -- the constructor of tp that rep describes
+    """  #368 (line in Coconut source)
+
+        _coconut_match_check_8 = False  # type: _coconut.bool  #368 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #368 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #368 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #368 (line in Coconut source)
+        if TYPE_CHECKING:  #368 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #368 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #368 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #368 (line in Coconut source)
+        if not _coconut_match_check_8:  #374 (line in Coconut source)
+            if not TYPE_CHECKING:  #374 (line in Coconut source)
+                _coconut_case_fact_3 = (_coconut_match_args_len == 2)  #374 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_3 and (_coconut.isinstance(_coconut_match_args[1], AlgConstr)):  #374 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #374 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_sentinel  #374 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_sentinel  #374 (line in Coconut source)
+                if TYPE_CHECKING:  #374 (line in Coconut source)
+                    tp = _coconut_sentinel  #374 (line in Coconut source)
+                    n = _coconut_sentinel  #374 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  #374 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_match_args[0]  #374 (line in Coconut source)
+                    _coconut_match_temp_54 = _coconut_match_args[1]  #374 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_54, AlgConstr):  #374 (line in Coconut source)
+                        _coconut_match_temp_55 = _coconut_match_data_fields(_coconut_match_temp_54, AlgConstr, 'AlgConstr', 1)  #374 (line in Coconut source)
+                        if _coconut_match_temp_55 is not None:  #374 (line in Coconut source)
+                            _coconut_match_set_name_n = _coconut_match_temp_55[0]  #374 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #374 (line in Coconut source)
+                                _coconut_match_check_8 = True  #374 (line in Coconut source)
+                if _coconut_match_check_8:  #374 (line in Coconut source)
+                    if _coconut_match_set_name_tp is not _coconut_sentinel:  #374 (line in Coconut source)
+                        tp = _coconut_match_set_name_tp  #374 (line in Coconut source)
+                    if _coconut_match_set_name_n is not _coconut_sentinel:  #374 (line in Coconut source)
+                        n = _coconut_match_set_name_n  #374 (line in Coconut source)
+
+            if _coconut_match_check_8:  #374 (line in Coconut source)
+
+                    return _coconut_tail_call_of(indexConstr)(tp, n)  #374 (line in Coconut source)
+
+        if not _coconut_match_check_8:  #375 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_3 and (_coconut.isinstance(_coconut_match_args[1], IntConstr)):  #375 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #375 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_sentinel  #375 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #375 (line in Coconut source)
+                if TYPE_CHECKING:  #375 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #375 (line in Coconut source)
+                    tp = _coconut_sentinel  #375 (line in Coconut source)
+                    x = _coconut_sentinel  #375 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  #375 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_match_args[0]  #375 (line in Coconut source)
+                    _coconut_match_temp_56 = _coconut_match_args[1]  #375 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_56, IntConstr):  #375 (line in Coconut source)
+                        _coconut_match_temp_57 = _coconut_match_data_fields(_coconut_match_temp_56, IntConstr, 'IntConstr', 1)  #375 (line in Coconut source)
+                        if _coconut_match_temp_57 is not None:  #375 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_57[0]  #375 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #375 (line in Coconut source)
+                                _coconut_match_check_8 = True  #375 (line in Coconut source)
+                if _coconut_match_check_8:  #375 (line in Coconut source)
+                    if _coconut_match_set_name_tp is not _coconut_sentinel:  #375 (line in Coconut source)
+                        tp = _coconut_match_set_name_tp  #375 (line in Coconut source)
+                    if _coconut_match_set_name_x is not _coconut_sentinel:  #375 (line in Coconut source)
+                        x = _coconut_match_set_name_x  #375 (line in Coconut source)
+
+            if _coconut_match_check_8:  #375 (line in Coconut source)
+
+                    return Constr(show(x), tp.tycon, (), x)  #375 (line in Coconut source)
+
+        if not _coconut_match_check_8:  #376 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_3 and (_coconut.isinstance(_coconut_match_args[1], FloatConstr)):  #376 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #376 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_sentinel  #376 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #376 (line in Coconut source)
+                if TYPE_CHECKING:  #376 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #376 (line in Coconut source)
+                    tp = _coconut_sentinel  #376 (line in Coconut source)
+                    x = _coconut_sentinel  #376 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  #376 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_match_args[0]  #376 (line in Coconut source)
+                    _coconut_match_temp_58 = _coconut_match_args[1]  #376 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_58, FloatConstr):  #376 (line in Coconut source)
+                        _coconut_match_temp_59 = _coconut_match_data_fields(_coconut_match_temp_58, FloatConstr, 'FloatConstr', 1)  #376 (line in Coconut source)
+                        if _coconut_match_temp_59 is not None:  #376 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_59[0]  #376 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #376 (line in Coconut source)
+                                _coconut_match_check_8 = True  #376 (line in Coconut source)
+                if _coconut_match_check_8:  #376 (line in Coconut source)
+                    if _coconut_match_set_name_tp is not _coconut_sentinel:  #376 (line in Coconut source)
+                        tp = _coconut_match_set_name_tp  #376 (line in Coconut source)
+                    if _coconut_match_set_name_x is not _coconut_sentinel:  #376 (line in Coconut source)
+                        x = _coconut_match_set_name_x  #376 (line in Coconut source)
+
+            if _coconut_match_check_8:  #376 (line in Coconut source)
+
+                    return Constr(show(x), tp.tycon, (), x)  #376 (line in Coconut source)
+
+        if not _coconut_match_check_8:  #377 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_3 and (_coconut.isinstance(_coconut_match_args[1], CharConstr)):  #377 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #377 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_sentinel  #377 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #377 (line in Coconut source)
+                if TYPE_CHECKING:  #377 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #377 (line in Coconut source)
+                    tp = _coconut_sentinel  #377 (line in Coconut source)
+                    x = _coconut_sentinel  #377 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  #377 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_match_args[0]  #377 (line in Coconut source)
+                    _coconut_match_temp_60 = _coconut_match_args[1]  #377 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_60, CharConstr):  #377 (line in Coconut source)
+                        _coconut_match_temp_61 = _coconut_match_data_fields(_coconut_match_temp_60, CharConstr, 'CharConstr', 1)  #377 (line in Coconut source)
+                        if _coconut_match_temp_61 is not None:  #377 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_61[0]  #377 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #377 (line in Coconut source)
+                                _coconut_match_check_8 = True  #377 (line in Coconut source)
+                if _coconut_match_check_8:  #377 (line in Coconut source)
+                    if _coconut_match_set_name_tp is not _coconut_sentinel:  #377 (line in Coconut source)
+                        tp = _coconut_match_set_name_tp  #377 (line in Coconut source)
+                    if _coconut_match_set_name_x is not _coconut_sentinel:  #377 (line in Coconut source)
+                        x = _coconut_match_set_name_x  #377 (line in Coconut source)
+
+            if _coconut_match_check_8:  #377 (line in Coconut source)
+
+                    return Constr(show(x), tp.tycon, (), x)  #377 (line in Coconut source)
+
+
+
+        if _coconut_match_check_8 is False:  #368 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def repConstr:', _coconut_match_args)  #368 (line in Coconut source)
+
+
+
+
+class _coconut_union_DataRep(_coconut.union_base):  #380 (line in Coconut source)
+    """
+    data DataRep = AlgRep [Constr] | IntRep | FloatRep | CharRep | NoRep
+    """  #383 (line in Coconut source)
+    __slots__ = ()  #380 (line in Coconut source)
+    if TYPE_CHECKING:  #380 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[AlgRep], _coconut.typing.Type[IntRep], _coconut.typing.Type[FloatRep], _coconut.typing.Type[CharRep], _coconut.typing.Type[NoRep]], ...]]'  #380 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_DataRep]]'  #380 (line in Coconut source)
+    else:  #380 (line in Coconut source)
+        _coconut_union_variants = ('AlgRep', 'IntRep', 'FloatRep', 'CharRep', 'NoRep')  #380 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('DataRep'))(_coconut_union_DataRep)  #380 (line in Coconut source)
+class AlgRep(_coconut_union_DataRep, _coconut.typing.NamedTuple("AlgRep", [("constrs", 'T.List[Constr]')]), _coconut.union_variant):  #384 (line in Coconut source)
+    __slots__ = ()  #384 (line in Coconut source)
+    _coconut_is_data = True  #384 (line in Coconut source)
+    __match_args__ = ('constrs',)  #384 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #384 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #384 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #384 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #384 (line in Coconut source)
+    def __eq__(self, other):  #384 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #384 (line in Coconut source)
+    def __hash__(self):  #384 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #384 (line in Coconut source)
+    if not TYPE_CHECKING:  #384 (line in Coconut source)
+        constrs: T.List[Constr]  #384 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #384 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #384 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #384 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #384 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #384 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (constrs,) = _coconut.data_field_getters(1)  #384 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #384 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('constrs',))  #384 (line in Coconut source)
+class IntRep(_coconut_union_DataRep, _coconut.collections.namedtuple("IntRep", ()), _coconut.union_variant):  #385 (line in Coconut source)
+    __slots__ = ()  #385 (line in Coconut source)
+    _coconut_is_data = True  #385 (line in Coconut source)
+    __match_args__ = ()  #385 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #385 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #385 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #385 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #385 (line in Coconut source)
+    def __eq__(self, other):  #385 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #385 (line in Coconut source)
+    def __hash__(self):  #385 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #385 (line in Coconut source)
+    if not TYPE_CHECKING:  #385 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #385 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #385 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #385 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #385 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #385 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #385 (line in Coconut source)
+
+class FloatRep(_coconut_union_DataRep, _coconut.collections.namedtuple("FloatRep", ()), _coconut.union_variant):  #386 (line in Coconut source)
+    __slots__ = ()  #386 (line in Coconut source)
+    _coconut_is_data = True  #386 (line in Coconut source)
+    __match_args__ = ()  #386 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #386 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #386 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #386 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #386 (line in Coconut source)
+    def __eq__(self, other):  #386 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #386 (line in Coconut source)
+    def __hash__(self):  #386 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #386 (line in Coconut source)
+    if not TYPE_CHECKING:  #386 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #386 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #386 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #386 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #386 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #386 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #386 (line in Coconut source)
+
+class CharRep(_coconut_union_DataRep, _coconut.collections.namedtuple("CharRep", ()), _coconut.union_variant):  #387 (line in Coconut source)
+    __slots__ = ()  #387 (line in Coconut source)
+    _coconut_is_data = True  #387 (line in Coconut source)
+    __match_args__ = ()  #387 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #387 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #387 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #387 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #387 (line in Coconut source)
+    def __eq__(self, other):  #387 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #387 (line in Coconut source)
+    def __hash__(self):  #387 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #387 (line in Coconut source)
+    if not TYPE_CHECKING:  #387 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #387 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #387 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #387 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #387 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #387 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #387 (line in Coconut source)
+
+class NoRep(_coconut_union_DataRep, _coconut.collections.namedtuple("NoRep", ()), _coconut.union_variant):  #388 (line in Coconut source)
+    __slots__ = ()  #388 (line in Coconut source)
+    _coconut_is_data = True  #388 (line in Coconut source)
+    __match_args__ = ()  #388 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #388 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #388 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #388 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #388 (line in Coconut source)
+    def __eq__(self, other):  #388 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #388 (line in Coconut source)
+    def __hash__(self):  #388 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #388 (line in Coconut source)
+    if not TYPE_CHECKING:  #388 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #388 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #388 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #388 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #388 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #388 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #388 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #380 (line in Coconut source)
+    DataRep = AlgRep | IntRep | FloatRep | CharRep | NoRep  #380 (line in Coconut source)
+else:  #380 (line in Coconut source)
+    _coconut_union_DataRep.__union_variants__ = (AlgRep, IntRep, FloatRep, CharRep, NoRep)  #380 (line in Coconut source)
+    _coconut_union_DataRep.__union__ = _coconut_union_DataRep  #380 (line in Coconut source)
+    DataRep = _coconut_union_DataRep  #380 (line in Coconut source)
+
+if TYPE_CHECKING:  #391 (line in Coconut source)
+    def dataTypeRep(tp: DataType) -> DataRep:  #391 (line in Coconut source)
+        """
+    dataTypeRep :: DataType -> DataRep
+    """  #391 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #391 (line in Coconut source)
+else:  #391 (line in Coconut source)
+    @_coconut_match_params('0 tp', {"tp": 'DataType', "return": 'DataRep'})  #391 (line in Coconut source)
+    def dataTypeRep(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #391 (line in Coconut source)
+        """
+    dataTypeRep :: DataType -> DataRep
+    """  #391 (line in Coconut source)
+
+        _coconut_match_check_9 = False  # type: _coconut.bool  #391 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #391 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #391 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #391 (line in Coconut source)
+        if TYPE_CHECKING:  #391 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #391 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #391 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #391 (line in Coconut source)
+        if not _coconut_match_check_9:  #396 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #396 (line in Coconut source)
+            _coconut_match_set_name_tp = _coconut_sentinel  #396 (line in Coconut source)
+            if TYPE_CHECKING:  #396 (line in Coconut source)
+                tp = _coconut_sentinel  #396 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #396 (line in Coconut source)
+                _coconut_match_temp_62 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #396 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_62  #396 (line in Coconut source)
+                if not _coconut_match_kwargs:  #396 (line in Coconut source)
+                    _coconut_match_check_9 = True  #396 (line in Coconut source)
+            if _coconut_match_check_9:  #396 (line in Coconut source)
+                if _coconut_match_set_name_tp is not _coconut_sentinel:  #396 (line in Coconut source)
+                    tp = _coconut_match_set_name_tp  #396 (line in Coconut source)
+            if _coconut_match_check_9 and not (isAlgType(tp)):  #396 (line in Coconut source)
+                _coconut_match_check_9 = False  #396 (line in Coconut source)
+
+            if _coconut_match_check_9:  #396 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #396 (line in Coconut source)
+                        assert isAlgType(tp)  #396 (line in Coconut source)
+                    return AlgRep(dataTypeConstrs(tp))  #396 (line in Coconut source)
+
+        if not _coconut_match_check_9:  #397 (line in Coconut source)
+            if not TYPE_CHECKING:  #397 (line in Coconut source)
+                _coconut_case_fact_4 = (_coconut_match_args_len == 1)  #397 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_4 and (_coconut.isinstance(_coconut_match_args[0], DataType)):  #397 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #397 (line in Coconut source)
+                _coconut_match_set_name_tycon = _coconut_sentinel  #397 (line in Coconut source)
+                if TYPE_CHECKING:  #397 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #397 (line in Coconut source)
+                    tycon = _coconut_sentinel  #397 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #397 (line in Coconut source)
+                    _coconut_match_temp_63 = _coconut_match_args[0]  #397 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_63, DataType):  #397 (line in Coconut source)
+                        _coconut_match_temp_64 = _coconut_match_data_fields(_coconut_match_temp_63, DataType, 'DataType', 2)  #397 (line in Coconut source)
+                        if _coconut_match_temp_64 is not None:  #397 (line in Coconut source)
+                            _coconut_match_set_name_tycon = _coconut_match_temp_64[1]  #397 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #397 (line in Coconut source)
+                                _coconut_match_check_9 = True  #397 (line in Coconut source)
+                if _coconut_match_check_9:  #397 (line in Coconut source)
+                    if _coconut_match_set_name_tycon is not _coconut_sentinel:  #397 (line in Coconut source)
+                        tycon = _coconut_match_set_name_tycon  #397 (line in Coconut source)
+                if _coconut_match_check_9 and not (tycon is int):  #397 (line in Coconut source)
+                    _coconut_match_check_9 = False  #397 (line in Coconut source)
+
+            if _coconut_match_check_9:  #397 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #397 (line in Coconut source)
+                        assert tycon is int  #397 (line in Coconut source)
+                    return IntRep()  #397 (line in Coconut source)
+
+        if not _coconut_match_check_9:  #398 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_4 and (_coconut.isinstance(_coconut_match_args[0], DataType)):  #398 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #398 (line in Coconut source)
+                _coconut_match_set_name_tycon = _coconut_sentinel  #398 (line in Coconut source)
+                if TYPE_CHECKING:  #398 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #398 (line in Coconut source)
+                    tycon = _coconut_sentinel  #398 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #398 (line in Coconut source)
+                    _coconut_match_temp_65 = _coconut_match_args[0]  #398 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_65, DataType):  #398 (line in Coconut source)
+                        _coconut_match_temp_66 = _coconut_match_data_fields(_coconut_match_temp_65, DataType, 'DataType', 2)  #398 (line in Coconut source)
+                        if _coconut_match_temp_66 is not None:  #398 (line in Coconut source)
+                            _coconut_match_set_name_tycon = _coconut_match_temp_66[1]  #398 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #398 (line in Coconut source)
+                                _coconut_match_check_9 = True  #398 (line in Coconut source)
+                if _coconut_match_check_9:  #398 (line in Coconut source)
+                    if _coconut_match_set_name_tycon is not _coconut_sentinel:  #398 (line in Coconut source)
+                        tycon = _coconut_match_set_name_tycon  #398 (line in Coconut source)
+                if _coconut_match_check_9 and not (tycon in (float, _Fraction)):  #398 (line in Coconut source)
+                    _coconut_match_check_9 = False  #398 (line in Coconut source)
+
+            if _coconut_match_check_9:  #398 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #398 (line in Coconut source)
+                        assert tycon in (float, _Fraction)  #398 (line in Coconut source)
+                    return FloatRep()  #398 (line in Coconut source)
+
+        if not _coconut_match_check_9:  #399 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_4 and (_coconut.isinstance(_coconut_match_args[0], DataType)):  #399 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #399 (line in Coconut source)
+                _coconut_match_set_name_tycon = _coconut_sentinel  #399 (line in Coconut source)
+                if TYPE_CHECKING:  #399 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #399 (line in Coconut source)
+                    tycon = _coconut_sentinel  #399 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #399 (line in Coconut source)
+                    _coconut_match_temp_67 = _coconut_match_args[0]  #399 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_67, DataType):  #399 (line in Coconut source)
+                        _coconut_match_temp_68 = _coconut_match_data_fields(_coconut_match_temp_67, DataType, 'DataType', 2)  #399 (line in Coconut source)
+                        if _coconut_match_temp_68 is not None:  #399 (line in Coconut source)
+                            _coconut_match_set_name_tycon = _coconut_match_temp_68[1]  #399 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #399 (line in Coconut source)
+                                _coconut_match_check_9 = True  #399 (line in Coconut source)
+                if _coconut_match_check_9:  #399 (line in Coconut source)
+                    if _coconut_match_set_name_tycon is not _coconut_sentinel:  #399 (line in Coconut source)
+                        tycon = _coconut_match_set_name_tycon  #399 (line in Coconut source)
+                if _coconut_match_check_9 and not (tycon is str):  #399 (line in Coconut source)
+                    _coconut_match_check_9 = False  #399 (line in Coconut source)
+
+            if _coconut_match_check_9:  #399 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #399 (line in Coconut source)
+                        assert tycon is str  #399 (line in Coconut source)
+                    return CharRep()  #399 (line in Coconut source)
+
+        if not _coconut_match_check_9:  #400 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #400 (line in Coconut source)
+            if TYPE_CHECKING:  #400 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #400 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #400 (line in Coconut source)
+                if not _coconut_match_kwargs:  #400 (line in Coconut source)
+                    _coconut_match_check_9 = True  #400 (line in Coconut source)
+
+            if _coconut_match_check_9:  #400 (line in Coconut source)
+
+                    return NoRep()  #400 (line in Coconut source)
+
+
+
+        if _coconut_match_check_9 is False:  #391 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def dataTypeRep:', _coconut_match_args)  #391 (line in Coconut source)
+
+
+
+
+dataTypeName = ((lambda _coconut_obj: _coconut_obj.dataTypeName) if TYPE_CHECKING else _coconut.operator.attrgetter("dataTypeName"))  #403 (line in Coconut source)
+
+
+def isNorepType(tp: DataType) -> bool:  #406 (line in Coconut source)
+    """
+    isNorepType :: DataType -> Bool
+    """  #409 (line in Coconut source)
+    return dataTypeRep(tp) == NoRep()  #410 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isNorepType)  #406 (line in Coconut source)
+
+
+def tyconUQname(name: str) -> str:  #413 (line in Coconut source)
+    """
+    tyconUQname :: String -> String
+    -- a type's name without its module
+    """  #417 (line in Coconut source)
+    return name.rpartition(".")[2]  #418 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tyconUQname)  #413 (line in Coconut source)
+
+
+def tyconModule(name: str) -> str:  #421 (line in Coconut source)
+    """
+    tyconModule :: String -> String
+    """  #424 (line in Coconut source)
+    return name.rpartition(".")[0]  #425 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tyconModule)  #421 (line in Coconut source)
+
+
+__all__ = ["Fixity", "Prefix", "Infix", "Constr", "DataType", "toConstr", "dataTypeOf", "dataTypeConstrs", "constrType", "showConstr", "readConstr", "constrFields", "constrFixity", "constrIndex", "indexConstr", "maxConstrIndex", "isAlgType", "fromConstr", "fromConstrB", "gmapT", "gmapQ", "gmapM", "gmapQl", "gmapQr", "gmapQi", "glength", "TypeRep", "typeOf", "typeRep", "cast", "eqT", "gfoldl", "gunfold", "gmapMp", "gmapMo", "fromConstrM", "ConstrRep", "AlgConstr", "IntConstr", "FloatConstr", "CharConstr", "constrRep", "repConstr", "DataRep", "AlgRep", "IntRep", "FloatRep", "CharRep", "NoRep", "dataTypeRep", "dataTypeName", "isNorepType", "tyconUQname", "tyconModule"]  #428 (line in Coconut source)

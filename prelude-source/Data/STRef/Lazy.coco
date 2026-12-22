@@ -1,0 +1,20 @@
+"""
+Data.STRef.Lazy: mutable references in the lazy ST monad.
+"""
+
+from prelude.Data.STRef import (
+    STRef,
+    newSTRef,
+    readSTRef,
+    writeSTRef,
+    modifySTRef,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "STRef",
+    "newSTRef",
+    "readSTRef",
+    "writeSTRef",
+    "modifySTRef",
+]

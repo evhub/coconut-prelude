@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6d2a5db0
+# __coconut_hash__ = 0x3ef4e593
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/System/Mem/Weak.coco by the Coconut compiler; edit that file rather than this one.
@@ -102,198 +102,266 @@ from prelude.base.types import Just  #15 (line in Coconut source)
 from prelude.base.types import nothing  #15 (line in Coconut source)
 from prelude.base.io import IO  #16 (line in Coconut source)
 from prelude.base.io import unIO  #16 (line in Coconut source)
+from prelude.base.io import _write  #16 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #19 (line in Coconut source)
-class Weak(_coconut.typing.Generic[_coconut_typevar_A_0]):  #19 (line in Coconut source)
+class _Handler():  #19 (line in Coconut source)
+    """What to do with an exception that a finalizer raises; by default, raise it (Python prints it to stderr)."""  #20 (line in Coconut source)
+
+    def __init__(self, x: T.Any) -> None:  #22 (line in Coconut source)
+        self.x = x  #23 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #23 (line in Coconut source)
+
+def _raise(err: BaseException) -> IO[T.Any]:  #26 (line in Coconut source)
+    raise err  #27 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raise)  #26 (line in Coconut source)
+
+
+_handler = _Handler(_raise)  #30 (line in Coconut source)
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #33 (line in Coconut source)
+class Weak(_coconut.typing.Generic[_coconut_typevar_A_0]):  #33 (line in Coconut source)
     """
     data Weak v
     -- a weak pointer to a value of type v
-    """  #23 (line in Coconut source)
-    __slots__ = ("_finalizer",)  #24 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    __slots__ = ("_finalizer",)  #38 (line in Coconut source)
 
-    def __init__(self, key: T.Any, value: _coconut.typing.Callable[[T.Any], _coconut_typevar_A_0], finalizer: Maybe[IO[T.Any]]) -> None:  #26 (line in Coconut source)
-        self._finalizer = _weakref.finalize(key, _finalize, value, finalizer)  # NOQA (initialization)  #27 (line in Coconut source)
-        self._finalizer.atexit = False  # NOQA (initialization)  #28 (line in Coconut source)
-
-
-    def __repr__(self) -> str:  #30 (line in Coconut source)
-        return "<Weak>"  #30 (line in Coconut source)
+    def __init__(self, key: T.Any, value: _coconut.typing.Callable[[T.Any], _coconut_typevar_A_0], finalizer: Maybe[IO[T.Any]]) -> None:  #40 (line in Coconut source)
+        self._finalizer = _weakref.finalize(key, _finalize, value, finalizer)  # NOQA (initialization)  #41 (line in Coconut source)
+        self._finalizer.atexit = False  # NOQA (initialization)  #42 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #30 (line in Coconut source)
-
-if TYPE_CHECKING:  #33 (line in Coconut source)
-    def _finalize(value: _coconut.typing.Callable[[T.Any], T.Any], finalizer: Maybe[IO[T.Any]]) -> None:  #33 (line in Coconut source)
-
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #33 (line in Coconut source)
-else:  #33 (line in Coconut source)
-    @_coconut_match_params('2 value, finalizer', {"value": '_coconut.typing.Callable[[T.Any], T.Any]', "finalizer": 'Maybe[IO[T.Any]]', "return": 'None'})  #33 (line in Coconut source)
-    def _finalize(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #33 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #33 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #33 (line in Coconut source)
-        if _coconut_match_first_arg is not _coconut_sentinel:  #33 (line in Coconut source)
-            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #33 (line in Coconut source)
-        if TYPE_CHECKING:  #33 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #33 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #33 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #33 (line in Coconut source)
-        if not _coconut_match_check_0:  #35 (line in Coconut source)
-            if TYPE_CHECKING or ((_coconut_match_args_len == 2)) and (_coconut.isinstance(_coconut_match_args[1], Just)):  #35 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #35 (line in Coconut source)
-                _coconut_match_set_name_io = _coconut_sentinel  #35 (line in Coconut source)
-                if TYPE_CHECKING:  #35 (line in Coconut source)
-                    io = _coconut_sentinel  #35 (line in Coconut source)
-                if _coconut_match_args_len == 2:  #35 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[1]  #35 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_0, Just):  #35 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  #35 (line in Coconut source)
-                        if _coconut_match_temp_1 is not None:  #35 (line in Coconut source)
-                            _coconut_match_set_name_io = _coconut_match_temp_1[0]  #35 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #35 (line in Coconut source)
-                                _coconut_match_check_0 = True  #35 (line in Coconut source)
-                if _coconut_match_check_0:  #35 (line in Coconut source)
-                    if _coconut_match_set_name_io is not _coconut_sentinel:  #35 (line in Coconut source)
-                        io = _coconut_match_set_name_io  #35 (line in Coconut source)
-
-            if _coconut_match_check_0:  #35 (line in Coconut source)
-
-                    return (None if (__coconut_none_coalesce_0__ := unIO(io)) is None else __coconut_none_coalesce_0__)  #35 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #36 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #36 (line in Coconut source)
-            if TYPE_CHECKING:  #36 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #36 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #36 (line in Coconut source)
-                if not _coconut_match_kwargs:  #36 (line in Coconut source)
-                    _coconut_match_check_0 = True  #36 (line in Coconut source)
-
-            if _coconut_match_check_0:  #36 (line in Coconut source)
-
-                    return None  #36 (line in Coconut source)
+    def __repr__(self) -> str:  #44 (line in Coconut source)
+        return "<Weak>"  #44 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #33 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _finalize:', _coconut_match_args)  #33 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #44 (line in Coconut source)
+
+def _run_finalizer(io: IO[T.Any]) -> None:  #47 (line in Coconut source)
+    try:  #48 (line in Coconut source)
+        unIO(io)  #49 (line in Coconut source)
+    except Exception as err:  #50 (line in Coconut source)
+        unIO(_handler.x(err))  #51 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_finalizer)  #47 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #54 (line in Coconut source)
+    @_coconut_tco  #54 (line in Coconut source)
+    def _finalize(value: _coconut.typing.Callable[[T.Any], T.Any], finalizer: Maybe[IO[T.Any]]) -> None:  #54 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #54 (line in Coconut source)
+else:  #54 (line in Coconut source)
+    @_coconut_tco  #54 (line in Coconut source)
+    @_coconut_match_params('2 value, finalizer', {"value": '_coconut.typing.Callable[[T.Any], T.Any]', "finalizer": 'Maybe[IO[T.Any]]', "return": 'None'})  #55 (line in Coconut source)
+    def _finalize(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #54 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #54 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #54 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #54 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #54 (line in Coconut source)
+        if TYPE_CHECKING:  #54 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #54 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #54 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #54 (line in Coconut source)
+        if not _coconut_match_check_0:  #56 (line in Coconut source)
+            if TYPE_CHECKING or ((_coconut_match_args_len == 2)) and (_coconut.isinstance(_coconut_match_args[1], Just)):  #56 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #56 (line in Coconut source)
+                _coconut_match_set_name_io = _coconut_sentinel  #56 (line in Coconut source)
+                if TYPE_CHECKING:  #56 (line in Coconut source)
+                    io = _coconut_sentinel  #56 (line in Coconut source)
+                if _coconut_match_args_len == 2:  #56 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[1]  #56 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_0, Just):  #56 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  #56 (line in Coconut source)
+                        if _coconut_match_temp_1 is not None:  #56 (line in Coconut source)
+                            _coconut_match_set_name_io = _coconut_match_temp_1[0]  #56 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #56 (line in Coconut source)
+                                _coconut_match_check_0 = True  #56 (line in Coconut source)
+                if _coconut_match_check_0:  #56 (line in Coconut source)
+                    if _coconut_match_set_name_io is not _coconut_sentinel:  #56 (line in Coconut source)
+                        io = _coconut_match_set_name_io  #56 (line in Coconut source)
+
+            if _coconut_match_check_0:  #56 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_run_finalizer)(io)  #56 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #57 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #57 (line in Coconut source)
+            if TYPE_CHECKING:  #57 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #57 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #57 (line in Coconut source)
+                if not _coconut_match_kwargs:  #57 (line in Coconut source)
+                    _coconut_match_check_0 = True  #57 (line in Coconut source)
+
+            if _coconut_match_check_0:  #57 (line in Coconut source)
+
+                    return None  #57 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #54 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _finalize:', _coconut_match_args)  #54 (line in Coconut source)
 
 
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #39 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #60 (line in Coconut source)
 
-@_coconut_tco  #39 (line in Coconut source)
-def mkWeak(key: T.Any, value: _coconut_typevar_A_1, finalizer: Maybe[IO[T.Any]]=nothing) -> IO[Weak[_coconut_typevar_A_1]]:  #39 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def mkWeak(key: T.Any, value: _coconut_typevar_A_1, finalizer: Maybe[IO[T.Any]]=nothing) -> IO[Weak[_coconut_typevar_A_1]]:  #60 (line in Coconut source)
     """
     mkWeak :: k -> v -> Maybe (IO ()) -> IO (Weak v)
     -- a weak pointer to value, which it keeps alive for as long as key is;
     --  finalizer runs when key goes away. If value refers to key, then key
     --  never does (which GHC avoids), unless value is key
-    """  #45 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: Weak(key, ident if value is key else const(value), finalizer))  #46 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeak)  #39 (line in Coconut source)
-
-
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #49 (line in Coconut source)
-
-@_coconut_tco  #49 (line in Coconut source)
-def mkWeakPtr(key: _coconut_typevar_A_2, finalizer: Maybe[IO[T.Any]]=nothing) -> IO[Weak[_coconut_typevar_A_2]]:  #49 (line in Coconut source)
-    """
-    mkWeakPtr :: k -> Maybe (IO ()) -> IO (Weak k)
-    """  #52 (line in Coconut source)
-    return _coconut_tail_call_of(mkWeak)(key, key, finalizer)  #53 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakPtr)  #49 (line in Coconut source)
-
-
-_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #56 (line in Coconut source)
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #56 (line in Coconut source)
-
-@_coconut_tco  #56 (line in Coconut source)
-def mkWeakPair(key: _coconut_typevar_K_0, value: _coconut_typevar_A_3, finalizer: Maybe[IO[T.Any]]=nothing) -> IO[Weak[(_coconut.typing.Tuple[_coconut_typevar_K_0, _coconut_typevar_A_3])]]:  #56 (line in Coconut source)
-    """
-    mkWeakPair :: k -> v -> Maybe (IO ()) -> IO (Weak (k, v))
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: Weak(key, (lambda k: (k, value)), finalizer))  #60 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakPair)  #56 (line in Coconut source)
-
-
-@_coconut_tco  #63 (line in Coconut source)
-def addFinalizer(key: T.Any, finalizer: IO[T.Any]) -> IO[Unit]:  #63 (line in Coconut source)
-    """
-    addFinalizer :: key -> IO () -> IO ()
     """  #66 (line in Coconut source)
-    return _coconut_tail_call_of(mkWeakPtr(key, Just(finalizer)).__fmap__)(lambda _: ())  #67 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: Weak(key, ident if value is key else const(value), finalizer))  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addFinalizer)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeak)  #60 (line in Coconut source)
 
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #70 (line in Coconut source)
 
 @_coconut_tco  #70 (line in Coconut source)
-def _deref(ptr: Weak[T.Any]) -> Maybe[T.Any]:  #70 (line in Coconut source)
-    _coconut_case_match_to_0 = ptr._finalizer.peek()  #71 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #72 (line in Coconut source)
-    _coconut_match_temp_2 = False  #72 (line in Coconut source)
-    _coconut_match_temp_3 = False  #72 (line in Coconut source)
-    _coconut_match_set_name_key = _coconut_sentinel  #72 (line in Coconut source)
-    _coconut_match_set_name_value = _coconut_sentinel  #72 (line in Coconut source)
-    if TYPE_CHECKING:  #72 (line in Coconut source)
-        key = _coconut_sentinel  #72 (line in Coconut source)
-        value = _coconut_sentinel  #72 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 4):  #72 (line in Coconut source)
-        _coconut_match_temp_2 = _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)  #72 (line in Coconut source)
-        _coconut_match_set_name_key = _coconut_case_match_to_0[0]  #72 (line in Coconut source)
-        _coconut_match_temp_4 = _coconut_case_match_to_0[2]  #72 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_match_temp_4, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2):  #72 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)  #72 (line in Coconut source)
-            _coconut_match_set_name_value = _coconut_match_temp_4[0]  #72 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #72 (line in Coconut source)
-    if _coconut_case_match_check_0:  #72 (line in Coconut source)
-        if _coconut_match_set_name_key is not _coconut_sentinel:  #72 (line in Coconut source)
-            key = _coconut_match_set_name_key  #72 (line in Coconut source)
-        if _coconut_match_set_name_value is not _coconut_sentinel:  #72 (line in Coconut source)
-            value = _coconut_match_set_name_value  #72 (line in Coconut source)
-    if _coconut_case_match_check_0 and (_coconut_match_temp_2 or _coconut_match_temp_3):  #72 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (key, _, (value, _), _) = Just(value(key))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #72 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #72 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(value(key))  #72 (line in Coconut source)
-    return nothing  #73 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_deref)  #70 (line in Coconut source)
-
-
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #76 (line in Coconut source)
-
-@_coconut_tco  #76 (line in Coconut source)
-def deRefWeak(ptr: Weak[_coconut_typevar_A_4]) -> IO[Maybe[_coconut_typevar_A_4]]:  #76 (line in Coconut source)
+def mkWeakPtr(key: _coconut_typevar_A_2, finalizer: Maybe[IO[T.Any]]=nothing) -> IO[Weak[_coconut_typevar_A_2]]:  #70 (line in Coconut source)
     """
-    deRefWeak :: Weak v -> IO (Maybe v)
-    -- the value, or Nothing if the key is gone (or finalize was called)
+    mkWeakPtr :: k -> Maybe (IO ()) -> IO (Weak k)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call_of(mkWeak)(key, key, finalizer)  #74 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakPtr)  #70 (line in Coconut source)
+
+
+_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #77 (line in Coconut source)
+
+@_coconut_tco  #77 (line in Coconut source)
+def mkWeakPair(key: _coconut_typevar_K_0, value: _coconut_typevar_A_3, finalizer: Maybe[IO[T.Any]]=nothing) -> IO[Weak[(_coconut.typing.Tuple[_coconut_typevar_K_0, _coconut_typevar_A_3])]]:  #77 (line in Coconut source)
+    """
+    mkWeakPair :: k -> v -> Maybe (IO ()) -> IO (Weak (k, v))
     """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _deref(ptr))  #81 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: Weak(key, (lambda k: (k, value)), finalizer))  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deRefWeak)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakPair)  #77 (line in Coconut source)
 
 
 @_coconut_tco  #84 (line in Coconut source)
-def finalize(ptr: Weak[T.Any]) -> IO[Unit]:  #84 (line in Coconut source)
+def addFinalizer(key: T.Any, finalizer: IO[T.Any]) -> IO[Unit]:  #84 (line in Coconut source)
+    """
+    addFinalizer :: key -> IO () -> IO ()
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(mkWeakPtr(key, Just(finalizer)).__fmap__)(lambda _: ())  #88 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addFinalizer)  #84 (line in Coconut source)
+
+
+@_coconut_tco  #91 (line in Coconut source)
+def _deref(ptr: Weak[T.Any]) -> Maybe[T.Any]:  #91 (line in Coconut source)
+    _coconut_case_match_to_0 = ptr._finalizer.peek()  #92 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #93 (line in Coconut source)
+    _coconut_match_temp_2 = False  #93 (line in Coconut source)
+    _coconut_match_temp_3 = False  #93 (line in Coconut source)
+    _coconut_match_set_name_key = _coconut_sentinel  #93 (line in Coconut source)
+    _coconut_match_set_name_value = _coconut_sentinel  #93 (line in Coconut source)
+    if TYPE_CHECKING:  #93 (line in Coconut source)
+        key = _coconut_sentinel  #93 (line in Coconut source)
+        value = _coconut_sentinel  #93 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 4):  #93 (line in Coconut source)
+        _coconut_match_temp_2 = _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)  #93 (line in Coconut source)
+        _coconut_match_set_name_key = _coconut_case_match_to_0[0]  #93 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut_case_match_to_0[2]  #93 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_match_temp_4, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2):  #93 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)  #93 (line in Coconut source)
+            _coconut_match_set_name_value = _coconut_match_temp_4[0]  #93 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #93 (line in Coconut source)
+    if _coconut_case_match_check_0:  #93 (line in Coconut source)
+        if _coconut_match_set_name_key is not _coconut_sentinel:  #93 (line in Coconut source)
+            key = _coconut_match_set_name_key  #93 (line in Coconut source)
+        if _coconut_match_set_name_value is not _coconut_sentinel:  #93 (line in Coconut source)
+            value = _coconut_match_set_name_value  #93 (line in Coconut source)
+    if _coconut_case_match_check_0 and (_coconut_match_temp_2 or _coconut_match_temp_3):  #93 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (key, _, (value, _), _) = Just(value(key))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #93 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #93 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(value(key))  #93 (line in Coconut source)
+    return nothing  #94 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_deref)  #91 (line in Coconut source)
+
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #97 (line in Coconut source)
+
+@_coconut_tco  #97 (line in Coconut source)
+def deRefWeak(ptr: Weak[_coconut_typevar_A_4]) -> IO[Maybe[_coconut_typevar_A_4]]:  #97 (line in Coconut source)
+    """
+    deRefWeak :: Weak v -> IO (Maybe v)
+    -- the value, or Nothing if the key is gone (or finalize was called)
+    """  #101 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _deref(ptr))  #102 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deRefWeak)  #97 (line in Coconut source)
+
+
+@_coconut_tco  #105 (line in Coconut source)
+def finalize(ptr: Weak[T.Any]) -> IO[Unit]:  #105 (line in Coconut source)
     """
     finalize :: Weak v -> IO ()
     -- runs ptr's finalizer now, unless it has already run
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (() if (__coconut_none_coalesce_1__ := ptr._finalizer()) is None else __coconut_none_coalesce_1__))  #89 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (() if (__coconut_none_coalesce_0__ := ptr._finalizer()) is None else __coconut_none_coalesce_0__))  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(finalize)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(finalize)  #105 (line in Coconut source)
 
 
-__all__ = ["Weak", "mkWeak", "mkWeakPtr", "mkWeakPair", "addFinalizer", "deRefWeak", "finalize"]  #92 (line in Coconut source)
+def _set_handler(func: T.Any) -> Unit:  #113 (line in Coconut source)
+    _handler.x = func  # NOQA (setting the handler)  #114 (line in Coconut source)
+    return ()  #115 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_handler)  #113 (line in Coconut source)
+
+
+@_coconut_tco  #118 (line in Coconut source)
+def setFinalizerExceptionHandler(func: _coconut.typing.Callable[[BaseException], IO[T.Any]]) -> IO[Unit]:  #118 (line in Coconut source)
+    """
+    setFinalizerExceptionHandler :: (SomeException -> IO ()) -> IO ()
+    -- what to do with an exception that a finalizer raises
+    """  #122 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _set_handler(func))  #123 (line in Coconut source)
+
+
+#: getFinalizerExceptionHandler :: IO (SomeException -> IO ())
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setFinalizerExceptionHandler)  #118 (line in Coconut source)
+
+
+getFinalizerExceptionHandler: IO[_coconut.typing.Callable[[BaseException], IO[T.Any]]] = IO(lambda: _handler.x)  #127 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #127 (line in Coconut source)
+
+
+def printToHandleFinalizerExceptionHandler(handle: T.Any) -> (_coconut.typing.Callable[[BaseException], IO[Unit]]):  #130 (line in Coconut source)
+    """
+    printToHandleFinalizerExceptionHandler :: Handle -> SomeException -> IO ()
+    """  #133 (line in Coconut source)
+    return (lambda err: IO(lambda: _write(handle, "Exception during weak pointer finalization (ignored): {_coconut_format_0}\n".format(_coconut_format_0=(err)), "hPutStrLn")))  #134 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(printToHandleFinalizerExceptionHandler)  #130 (line in Coconut source)
+
+
+__all__ = ["Weak", "mkWeak", "mkWeakPtr", "mkWeakPair", "addFinalizer", "deRefWeak", "finalize", "setFinalizerExceptionHandler", "getFinalizerExceptionHandler", "printToHandleFinalizerExceptionHandler"]  #139 (line in Coconut source)

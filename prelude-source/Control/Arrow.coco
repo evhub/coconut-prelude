@@ -265,6 +265,12 @@ operator ***
 operator &&&
 operator +++
 operator |||
+operator ^>>
+operator >>^
+operator ^<<
+operator <<^
+
+runKleisli = .runKleisli
 
 (***) = split
 (&&&) = fanout
@@ -272,7 +278,28 @@ operator |||
 (|||) = fanin
 
 
+def preArrow(f: T.Any -> T.Any, arrow: T.Any) -> T.Any =
+    """
+    (^>>) :: Arrow a => (b -> c) -> a c d -> a b d
+    """
+    andThen(liftArrow(f, arrow), arrow)
+
+
+def postArrow(arrow: T.Any, f: T.Any -> T.Any) -> T.Any =
+    """
+    (>>^) :: Arrow a => a b c -> (c -> d) -> a b d
+    """
+    andThen(arrow, liftArrow(f, arrow))
+
+
+(^>>) = preArrow
+(>>^) = postArrow
+(^<<) = (f, arrow) => postArrow(arrow, f)
+(<<^) = (arrow, f) => preArrow(f, arrow)
+
+
 __all__ = [
+    "runKleisli",
     "Kleisli",
     "andThen",
     "dot",
@@ -295,4 +322,10 @@ __all__ = [
     (&&&).__name__,
     (+++).__name__,
     (|||).__name__,
+    "preArrow",
+    "postArrow",
+    (^>>).__name__,
+    (>>^).__name__,
+    (^<<).__name__,
+    (<<^).__name__,
 ]

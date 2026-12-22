@@ -1,0 +1,12 @@
+"""
+Control.Exception.Base: Control.Exception, without Handler and catches, and
+with the exceptions' contexts (see Control.Exception.Context).
+"""
+
+from prelude.Control.Exception import *  # NOQA (re-exported)
+from prelude.Control.Exception.Context import *  # NOQA (re-exported)
+import prelude.Control.Exception as _Exception
+import prelude.Control.Exception.Context as _Context
+
+
+__all__ = [name for name in _Exception.__all__ if name not in ("Handler", "catches")] + _Context.__all__

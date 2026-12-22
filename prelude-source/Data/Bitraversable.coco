@@ -7,7 +7,7 @@ import typing as T
 from prelude.base.instances import defines, method
 from prelude.base.types import Left, Right
 from prelude.base.classes import _is_plain_tuple
-from prelude.base.classes import \fmap, liftA2
+from prelude.base.classes import \fmap, liftA2, pure
 from prelude.base.foldable import mapAccumR
 from prelude.Control.Monad.State import State, runState
 from prelude.Control.Monad.Trans.State import StateT, runStateT
@@ -105,6 +105,20 @@ def bifoldMapDefault(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
     bitraverse(f ..> Const, g ..> Const, x) |> getConst
 
 
+def firstA(f: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    firstA :: (Bitraversable t, Applicative f) => (a -> f c) -> t a b -> f (t c b)
+    """
+    bitraverse(f, pure, x)
+
+
+def secondA(g: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    secondA :: (Bitraversable t, Applicative f) => (b -> f c) -> t a b -> f (t a c)
+    """
+    bitraverse(pure, g, x)
+
+
 __all__ = [
     "bitraverse",
     "bisequenceA",
@@ -118,4 +132,6 @@ __all__ = [
     "biforAccumM",
     "bimapDefault",
     "bifoldMapDefault",
+    "firstA",
+    "secondA",
 ]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa0cb939
+# __coconut_hash__ = 0x444865b8
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Text/Read/Lex.coco by the Coconut compiler; edit that file rather than this one.
@@ -545,10 +545,16 @@ def numberToRangedRational(exponents: (_coconut.typing.Tuple[int, int]), n: Numb
     _coconut_where_exponent_0 = len(str(abs(int(_coconut_where_value_0)))) if abs(_coconut_where_value_0) >= 1 else -len(str(int(1 / abs(_coconut_where_value_0)))) + 1 if _coconut_where_value_0 else 0  #119 (line in Coconut source)
 
 
+#: lexChar :: ReadP Lexeme
+#: -- one character, perhaps escaped, as it's written in a string
     return Just(_coconut_where_value_0) if _coconut_where_value_0 == 0 or _coconut_where_low_0 <= _coconut_where_exponent_0 <= _coconut_where_high_0 else nothing  #116 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(numberToRangedRational)  #111 (line in Coconut source)
 
 
-__all__ = ["Lexeme", "Char", "String", "Punc", "Ident", "Symbol", "Number", "EOF", "isSymbolChar", "lex", "hsLex", "expect", "numberToInteger", "numberToRational", "readIntP", "readOctP", "readDecP", "readHexP", "readBinP", "numberToFixed", "numberToRangedRational"]  #122 (line in Coconut source)
+lexChar: ReadP[Lexeme] = readS_to_P(lambda s: [(Char(c), rest) for c, rest in _R.readLitChar(s)])  #116 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #124 (line in Coconut source)
+
+
+__all__ = ["Lexeme", "Char", "String", "Punc", "Ident", "Symbol", "Number", "EOF", "isSymbolChar", "lex", "hsLex", "expect", "numberToInteger", "numberToRational", "readIntP", "readOctP", "readDecP", "readHexP", "readBinP", "numberToFixed", "numberToRangedRational", "lexChar"]  #127 (line in Coconut source)

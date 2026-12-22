@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x26f0ef17
+# __coconut_hash__ = 0x13413884
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Control/Arrow.coco by the Coconut compiler; edit that file rather than this one.
@@ -1578,10 +1578,40 @@ else:  #241 (line in Coconut source)
 
 
 
-_coconut_op_U2a_U2a_U2a = split  #269 (line in Coconut source)
-_coconut_op_U26_U26_U26 = fanout  #270 (line in Coconut source)
-_coconut_op_U2b_U2b_U2b = choose  #271 (line in Coconut source)
-_coconut_op_U7c_U7c_U7c = fanin  #272 (line in Coconut source)
+runKleisli = ((lambda _coconut_obj: _coconut_obj.runKleisli) if TYPE_CHECKING else _coconut.operator.attrgetter("runKleisli"))  #273 (line in Coconut source)
+
+_coconut_op_U2a_U2a_U2a = split  #275 (line in Coconut source)
+_coconut_op_U26_U26_U26 = fanout  #276 (line in Coconut source)
+_coconut_op_U2b_U2b_U2b = choose  #277 (line in Coconut source)
+_coconut_op_U7c_U7c_U7c = fanin  #278 (line in Coconut source)
 
 
-__all__ = ["Kleisli", "andThen", "dot", "arr", "first", "second", "split", "fanout", "returnA", "left", "right", "choose", "fanin", "app", "ArrowMonad", "zeroArrow", "plusArrow", "loop", "_coconut_op_U2a_U2a_U2a", "_coconut_op_U26_U26_U26", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U7c_U7c_U7c"]  #275 (line in Coconut source)
+@_coconut_tco  #281 (line in Coconut source)
+def preArrow(f: _coconut.typing.Callable[[T.Any], T.Any], arrow: T.Any) -> T.Any:  #281 (line in Coconut source)
+    """
+    (^>>) :: Arrow a => (b -> c) -> a c d -> a b d
+    """  #284 (line in Coconut source)
+    return _coconut_tail_call_of(andThen)(liftArrow(f, arrow), arrow)  #285 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(preArrow)  #281 (line in Coconut source)
+
+
+@_coconut_tco  #288 (line in Coconut source)
+def postArrow(arrow: T.Any, f: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #288 (line in Coconut source)
+    """
+    (>>^) :: Arrow a => a b c -> (c -> d) -> a b d
+    """  #291 (line in Coconut source)
+    return _coconut_tail_call_of(andThen)(arrow, liftArrow(f, arrow))  #292 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(postArrow)  #288 (line in Coconut source)
+
+
+_coconut_op_U5e_U3e_U3e = preArrow  #295 (line in Coconut source)
+_coconut_op_U3e_U3e_U5e = postArrow  #296 (line in Coconut source)
+_coconut_op_U5e_U3c_U3c = lambda f, arrow: postArrow(arrow, f)  #297 (line in Coconut source)
+_coconut_op_U3c_U3c_U5e = lambda arrow, f: preArrow(f, arrow)  #298 (line in Coconut source)
+
+
+__all__ = ["runKleisli", "Kleisli", "andThen", "dot", "arr", "first", "second", "split", "fanout", "returnA", "left", "right", "choose", "fanin", "app", "ArrowMonad", "zeroArrow", "plusArrow", "loop", "_coconut_op_U2a_U2a_U2a", "_coconut_op_U26_U26_U26", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U7c_U7c_U7c", "preArrow", "postArrow", "_coconut_op_U5e_U3e_U3e", "_coconut_op_U3e_U3e_U5e", "_coconut_op_U5e_U3c_U3c", "_coconut_op_U3c_U3c_U5e"]  #301 (line in Coconut source)

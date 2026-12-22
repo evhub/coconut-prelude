@@ -8,7 +8,9 @@ A Coercion holds the types that it converts between, which coerceWith needs
 
 import typing as T
 
+from prelude.base.types import Maybe, Just, nothing
 from prelude.Data.Coerce import coerce
+from prelude.Data.Typeable import TypeRep
 from prelude.Data.Type.Equality import Refl
 
 
@@ -47,10 +49,26 @@ def \repr(_: Refl, tp: T.Any) -> Coercion =
     Coercion(tp, tp)
 
 
+def gcoerceWith[A](_: Coercion, x: A) -> A =
+    """
+    gcoerceWith :: Coercion a b -> (Coercible a b => r) -> r
+    """
+    x
+
+
+def testCoercion(x: TypeRep, y: TypeRep) -> Maybe[Coercion] =
+    """
+    testCoercion :: TestCoercion f => f a -> f b -> Maybe (Coercion a b)  -- at f = TypeRep
+    """
+    Just(Coercion(x, y)) if x == y else nothing
+
+
 __all__ = [
     "Coercion",
     "coerceWith",
     "sym",
     "trans",
     "repr",
+    "gcoerceWith",
+    "testCoercion",
 ]

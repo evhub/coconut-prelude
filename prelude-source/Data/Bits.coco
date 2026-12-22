@@ -202,10 +202,14 @@ def countTrailingZeros(x: int, size: int | None = None) -> int =
 operator .^.
 operator .>>.
 operator .<<.
+operator !>>.
+operator !<<.
 
 (.^.) = xor
 (.>>.) = shiftR
 (.<<.) = shiftL
+(!>>.) = unsafeShiftR
+(!<<.) = unsafeShiftL
 
 
 def oneBits(x: int = 0) -> int =
@@ -302,6 +306,12 @@ data Iff[A](getIff: A) from Newtype:
     def __mempty__() -> Iff[int] = Iff(-1)
 
 
+getAnd = .getAnd
+getIor = .getIor
+getXor = .getXor
+getIff = .getIff
+
+
 __all__ = [
     (.&.).__name__,
     (.|.).__name__,
@@ -340,4 +350,10 @@ __all__ = [
     (.^.).__name__,
     (.>>.).__name__,
     (.<<.).__name__,
+    "getAnd",
+    "getIor",
+    "getXor",
+    "getIff",
+    (!>>.).__name__,
+    (!<<.).__name__,
 ]

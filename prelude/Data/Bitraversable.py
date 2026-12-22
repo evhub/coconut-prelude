@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4389d1a0
+# __coconut_hash__ = 0x418f24a7
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Data/Bitraversable.coco by the Coconut compiler; edit that file rather than this one.
@@ -95,6 +95,7 @@ from prelude.base.types import Right  #8 (line in Coconut source)
 from prelude.base.classes import _is_plain_tuple  #9 (line in Coconut source)
 from prelude.base.classes import fmap  #10 (line in Coconut source)
 from prelude.base.classes import liftA2  #10 (line in Coconut source)
+from prelude.base.classes import pure  #10 (line in Coconut source)
 from prelude.base.foldable import mapAccumR  #11 (line in Coconut source)
 from prelude.Control.Monad.State import State  #12 (line in Coconut source)
 from prelude.Control.Monad.State import runState  #12 (line in Coconut source)
@@ -420,4 +421,26 @@ def bifoldMapDefault(f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.ty
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bifoldMapDefault)  #101 (line in Coconut source)
 
 
-__all__ = ["bitraverse", "bisequenceA", "bisequence", "bimapM", "bifor", "biforM", "bimapAccumL", "bimapAccumR", "bimapAccumM", "biforAccumM", "bimapDefault", "bifoldMapDefault"]  #108 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def firstA(f: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #108 (line in Coconut source)
+    """
+    firstA :: (Bitraversable t, Applicative f) => (a -> f c) -> t a b -> f (t c b)
+    """  #111 (line in Coconut source)
+    return _coconut_tail_call_of(bitraverse)(f, pure, x)  #112 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(firstA)  #108 (line in Coconut source)
+
+
+@_coconut_tco  #115 (line in Coconut source)
+def secondA(g: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #115 (line in Coconut source)
+    """
+    secondA :: (Bitraversable t, Applicative f) => (b -> f c) -> t a b -> f (t a c)
+    """  #118 (line in Coconut source)
+    return _coconut_tail_call_of(bitraverse)(pure, g, x)  #119 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(secondA)  #115 (line in Coconut source)
+
+
+__all__ = ["bitraverse", "bisequenceA", "bisequence", "bimapM", "bifor", "biforM", "bimapAccumL", "bimapAccumR", "bimapAccumM", "biforAccumM", "bimapDefault", "bifoldMapDefault", "firstA", "secondA"]  #122 (line in Coconut source)
