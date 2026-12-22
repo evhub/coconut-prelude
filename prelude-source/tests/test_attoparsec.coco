@@ -21,6 +21,15 @@ import prelude.Data.Attoparsec.Text.Lazy as L
 import prelude.Data.Attoparsec.Types as Types
 
 
+def test_recursive_grammar():
+    nested: T.Any = lazy(() => decimal <|> (char("[") *> sepBy(nested, char(",")) <* char("]")))
+    assert parseOnly(nested, "[1,[2,3],[]]") == Right([1, [2, 3], []])
+    deep = 3000
+    assert parseOnly(nested, "[" * deep + "]" * deep) `isinstance` Right
+    in_bytes: T.Any = W.lazy(() => C.decimal <|> (W.string(b"[") *> W.many_(in_bytes) <* W.string(b"]")))
+    assert W.parseOnly(in_bytes, b"[[1]]") == Right([[1]])
+
+
 @do
 async def setting() -> Parser[(str; int)]:
     name = await takeWhile1(isAlpha)

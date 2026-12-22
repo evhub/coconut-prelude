@@ -66,6 +66,15 @@ data ReadP[A](run: (str, int) -> Results) from Monadic[A]:
 pfail: ReadP = ReadP((s, i) => [])
 
 
+def lazy[A](thunk: () -> ReadP[A]) -> ReadP[A] =
+    """
+    lazy :: (() -> ReadP a) -> ReadP a
+    -- the parser that thunk() returns, built only when it runs, for grammars
+    --  that refer to themselves
+    """
+    ReadP((s, i) => asReadP(thunk()).run(s, i))
+
+
 case def asReadP:
     """
     asReadP :: ReadP a -> ReadP a
@@ -402,6 +411,7 @@ __all__ = [
     "readP_to_Maybe",
     "get",
     "look",
+    "lazy",
     "eof",
     "choice2",
     "leftChoice",

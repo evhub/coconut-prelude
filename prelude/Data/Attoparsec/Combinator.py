@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbcc38426
+# __coconut_hash__ = 0xd8fa0056
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Attoparsec/Combinator.coco by the Coconut compiler; edit that file rather than this one.
@@ -100,205 +100,207 @@ from prelude.Data.Attoparsec.Internal import asParser  # NOQA (re-exported)  #13
 from prelude.Data.Attoparsec.Internal import atEnd  # NOQA (re-exported)  #13 (line in Coconut source)
 from prelude.Data.Attoparsec.Internal import endOfInput  # NOQA (re-exported)  #13 (line in Coconut source)
 from prelude.Data.Attoparsec.Internal import feed  # NOQA (re-exported)  #13 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import lazy  # NOQA (re-exported)  #13 (line in Coconut source)
 from prelude.Data.Attoparsec.Internal import lookAhead  # NOQA (re-exported)  #13 (line in Coconut source)
 from prelude.Data.Attoparsec.Internal import satisfyElem  # NOQA (re-exported)  #13 (line in Coconut source)
 from prelude.Data.Attoparsec.Internal import _coconut_op_U3c_U3f_U3e  # NOQA (re-exported)  #13 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #25 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #26 (line in Coconut source)
 
-def try_(p: Parser[_coconut_typevar_A_0]) -> Parser[_coconut_typevar_A_0]:  #25 (line in Coconut source)
+def try_(p: Parser[_coconut_typevar_A_0]) -> Parser[_coconut_typevar_A_0]:  #26 (line in Coconut source)
     """
     try :: Parser i a -> Parser i a
     -- does nothing, as a parser always goes back to where it started if it
     --  fails; it's here to make it easy to switch from Parsec
-    """  #30 (line in Coconut source)
-    return p  #31 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    return p  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(try_)  #25 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(try_)  #26 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #34 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #35 (line in Coconut source)
 
-@_coconut_tco  #34 (line in Coconut source)
-def choice(ps: _coconut.typing.Iterable[Parser[_coconut_typevar_A_1]]) -> Parser[_coconut_typevar_A_1]:  #34 (line in Coconut source)
+@_coconut_tco  #35 (line in Coconut source)
+def choice(ps: _coconut.typing.Iterable[Parser[_coconut_typevar_A_1]]) -> Parser[_coconut_typevar_A_1]:  #35 (line in Coconut source)
     """
     choice :: Alternative f => [f a] -> f a
     -- the first of the parsers that succeeds
-    """  #38 (line in Coconut source)
-    return _coconut_tail_call_of(asParser)(_C.choice(ps))  #39 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    return _coconut_tail_call_of(asParser)(_C.choice(ps))  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(choice)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(choice)  #35 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #42 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #42 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #43 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #43 (line in Coconut source)
 
-@_coconut_tco  #42 (line in Coconut source)
-def option(x: _coconut_typevar_A_2, p: Parser[_coconut_typevar_B_0]) -> Parser[_coconut.typing.Union[_coconut_typevar_A_2, _coconut_typevar_B_0]]:  #42 (line in Coconut source)
+@_coconut_tco  #43 (line in Coconut source)
+def option(x: _coconut_typevar_A_2, p: Parser[_coconut_typevar_B_0]) -> Parser[_coconut.typing.Union[_coconut_typevar_A_2, _coconut_typevar_B_0]]:  #43 (line in Coconut source)
     """
     option :: Alternative f => a -> f a -> f a
     -- p, or x if it fails
-    """  #46 (line in Coconut source)
-    return _coconut_tail_call_of(asParser(p).__alt__)(Parser.__pure__(x))  #47 (line in Coconut source)
+    """  #47 (line in Coconut source)
+    return _coconut_tail_call_of(asParser(p).__alt__)(Parser.__pure__(x))  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(option)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(option)  #43 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #50 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #51 (line in Coconut source)
 
-@_coconut_tco  #50 (line in Coconut source)
-def many_(p: Parser[_coconut_typevar_A_3]) -> Parser[T.List[_coconut_typevar_A_3]]:  #50 (line in Coconut source)
+@_coconut_tco  #51 (line in Coconut source)
+def many_(p: Parser[_coconut_typevar_A_3]) -> Parser[T.List[_coconut_typevar_A_3]]:  #51 (line in Coconut source)
     """
     many' :: MonadPlus m => m a -> m [a]
     -- p zero or more times (it must read some input when it succeeds)
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of(_C.many)(asParser(p))  #55 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return _coconut_tail_call_of(_C.many)(asParser(p))  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(many_)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(many_)  #51 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #58 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #59 (line in Coconut source)
 
-@_coconut_tco  #58 (line in Coconut source)
-def many1(p: Parser[_coconut_typevar_A_4]) -> Parser[T.List[_coconut_typevar_A_4]]:  #58 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def many1(p: Parser[_coconut_typevar_A_4]) -> Parser[T.List[_coconut_typevar_A_4]]:  #59 (line in Coconut source)
     """
     many1 :: Alternative f => f a -> f [a]
     -- p one or more times
-    """  #62 (line in Coconut source)
-    return _coconut_tail_call_of(_C.some)(asParser(p))  #63 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of(_C.some)(asParser(p))  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(many1)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(many1)  #59 (line in Coconut source)
 
 
-many1_ = many1  #66 (line in Coconut source)
+many1_ = many1  #67 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #69 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #70 (line in Coconut source)
 
-@_coconut_tco  #69 (line in Coconut source)
-def count(n: int, p: Parser[_coconut_typevar_A_5]) -> Parser[T.List[_coconut_typevar_A_5]]:  #69 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def count(n: int, p: Parser[_coconut_typevar_A_5]) -> Parser[T.List[_coconut_typevar_A_5]]:  #70 (line in Coconut source)
     """
     count :: Monad m => Int -> m a -> m [a]
     -- p exactly n times
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(asParser)(_C.count(n, asParser(p)))  #74 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return _coconut_tail_call_of(asParser)(_C.count(n, asParser(p)))  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(count)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(count)  #70 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #78 (line in Coconut source)
 
-@_coconut_tco  #77 (line in Coconut source)
-def manyTill(p: Parser[_coconut_typevar_A_6], end: Parser[T.Any]) -> Parser[T.List[_coconut_typevar_A_6]]:  #77 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def manyTill(p: Parser[_coconut_typevar_A_6], end: Parser[T.Any]) -> Parser[T.List[_coconut_typevar_A_6]]:  #78 (line in Coconut source)
     """
     manyTill :: Alternative f => f a -> f b -> f [a]
     -- p until end succeeds: string("<!--") *> manyTill(anyChar, string("-->"))
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of(_C.manyTill)(asParser(p), asParser(end))  #82 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(_C.manyTill)(asParser(p), asParser(end))  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(manyTill)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(manyTill)  #78 (line in Coconut source)
 
 
-manyTill_ = manyTill  #85 (line in Coconut source)
+manyTill_ = manyTill  #86 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #88 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #89 (line in Coconut source)
 
-@_coconut_tco  #88 (line in Coconut source)
-def sepBy(p: Parser[_coconut_typevar_A_7], sep: Parser[T.Any]) -> Parser[T.List[_coconut_typevar_A_7]]:  #88 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def sepBy(p: Parser[_coconut_typevar_A_7], sep: Parser[T.Any]) -> Parser[T.List[_coconut_typevar_A_7]]:  #89 (line in Coconut source)
     """
     sepBy :: Alternative f => f a -> f s -> f [a]
     -- p zero or more times, with sep between each two
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(_C.sepBy)(asParser(p), asParser(sep))  #93 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(_C.sepBy)(asParser(p), asParser(sep))  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sepBy)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sepBy)  #89 (line in Coconut source)
 
 
-sepBy_ = sepBy  #96 (line in Coconut source)
+sepBy_ = sepBy  #97 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #99 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #100 (line in Coconut source)
 
-@_coconut_tco  #99 (line in Coconut source)
-def sepBy1(p: Parser[_coconut_typevar_A_8], sep: Parser[T.Any]) -> Parser[T.List[_coconut_typevar_A_8]]:  #99 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
+def sepBy1(p: Parser[_coconut_typevar_A_8], sep: Parser[T.Any]) -> Parser[T.List[_coconut_typevar_A_8]]:  #100 (line in Coconut source)
     """
     sepBy1 :: Alternative f => f a -> f s -> f [a]
-    """  #102 (line in Coconut source)
-    return _coconut_tail_call_of(_C.sepBy1)(asParser(p), asParser(sep))  #103 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return _coconut_tail_call_of(_C.sepBy1)(asParser(p), asParser(sep))  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sepBy1)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sepBy1)  #100 (line in Coconut source)
 
 
-sepBy1_ = sepBy1  #106 (line in Coconut source)
+sepBy1_ = sepBy1  #107 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def skipMany(p: Parser[T.Any]) -> Parser[Unit]:  #109 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def skipMany(p: Parser[T.Any]) -> Parser[Unit]:  #110 (line in Coconut source)
     """
     skipMany :: Alternative f => f a -> f ()
-    """  #112 (line in Coconut source)
-    return _coconut_tail_call_of(_C.skipMany)(asParser(p))  #113 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return _coconut_tail_call_of(_C.skipMany)(asParser(p))  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipMany)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipMany)  #110 (line in Coconut source)
 
 
-@_coconut_tco  #116 (line in Coconut source)
-def skipMany1(p: Parser[T.Any]) -> Parser[Unit]:  #116 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def skipMany1(p: Parser[T.Any]) -> Parser[Unit]:  #117 (line in Coconut source)
     """
     skipMany1 :: Alternative f => f a -> f ()
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(_C.skipSome)(asParser(p))  #120 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    return _coconut_tail_call_of(_C.skipSome)(asParser(p))  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipMany1)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipMany1)  #117 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #123 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #123 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #124 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #124 (line in Coconut source)
 
-@_coconut_tco  #123 (line in Coconut source)
-def eitherP(p: Parser[_coconut_typevar_A_9], q: Parser[_coconut_typevar_B_1]) -> Parser[Either[_coconut_typevar_A_9, _coconut_typevar_B_1]]:  #123 (line in Coconut source)
+@_coconut_tco  #124 (line in Coconut source)
+def eitherP(p: Parser[_coconut_typevar_A_9], q: Parser[_coconut_typevar_B_1]) -> Parser[Either[_coconut_typevar_A_9, _coconut_typevar_B_1]]:  #124 (line in Coconut source)
     """
     eitherP :: Alternative f => f a -> f b -> f (Either a b)
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of(_C.eitherP)(asParser(p), asParser(q))  #127 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    return _coconut_tail_call_of(_C.eitherP)(asParser(p), asParser(q))  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(eitherP)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(eitherP)  #124 (line in Coconut source)
 
 
-__all__ = ["_coconut_op_U3c_U3f_U3e",  #130 (line in Coconut source)
-    "Parser",  #132 (line in Coconut source)
-    "atEnd",  #133 (line in Coconut source)
-    "endOfInput",  #134 (line in Coconut source)
-    "feed",  #135 (line in Coconut source)
-    "lookAhead",  #136 (line in Coconut source)
-    "satisfyElem",  #137 (line in Coconut source)
-    "try_",  #138 (line in Coconut source)
-    "choice",  #139 (line in Coconut source)
-    "option",  #140 (line in Coconut source)
-    "many_",  #141 (line in Coconut source)
-    "many1",  #142 (line in Coconut source)
-    "many1_",  #143 (line in Coconut source)
-    "count",  #144 (line in Coconut source)
-    "manyTill",  #145 (line in Coconut source)
-    "manyTill_",  #146 (line in Coconut source)
-    "sepBy",  #147 (line in Coconut source)
-    "sepBy_",  #148 (line in Coconut source)
-    "sepBy1",  #149 (line in Coconut source)
-    "sepBy1_",  #150 (line in Coconut source)
-    "skipMany",  #151 (line in Coconut source)
-    "skipMany1",  #152 (line in Coconut source)
-    "eitherP"]  #153 (line in Coconut source)
+__all__ = ["_coconut_op_U3c_U3f_U3e",  #131 (line in Coconut source)
+    "Parser",  #133 (line in Coconut source)
+    "atEnd",  #134 (line in Coconut source)
+    "endOfInput",  #135 (line in Coconut source)
+    "feed",  #136 (line in Coconut source)
+    "lookAhead",  #137 (line in Coconut source)
+    "lazy",  #138 (line in Coconut source)
+    "satisfyElem",  #139 (line in Coconut source)
+    "try_",  #140 (line in Coconut source)
+    "choice",  #141 (line in Coconut source)
+    "option",  #142 (line in Coconut source)
+    "many_",  #143 (line in Coconut source)
+    "many1",  #144 (line in Coconut source)
+    "many1_",  #145 (line in Coconut source)
+    "count",  #146 (line in Coconut source)
+    "manyTill",  #147 (line in Coconut source)
+    "manyTill_",  #148 (line in Coconut source)
+    "sepBy",  #149 (line in Coconut source)
+    "sepBy_",  #150 (line in Coconut source)
+    "sepBy1",  #151 (line in Coconut source)
+    "sepBy1_",  #152 (line in Coconut source)
+    "skipMany",  #153 (line in Coconut source)
+    "skipMany1",  #154 (line in Coconut source)
+    "eitherP"]  #155 (line in Coconut source)

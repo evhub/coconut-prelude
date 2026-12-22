@@ -483,6 +483,17 @@ def lookAhead[A](p: Parser[A]) -> Parser[A] =
     Parser(_LookAhead(p))
 
 
+def lazy[A](thunk: () -> Parser[A]) -> Parser[A] =
+    """
+    lazy :: (() -> Parser i a) -> Parser i a
+    -- the parser that thunk() returns, built only when it runs, for grammars
+    --  that refer to themselves:
+    --
+    --      value = lazy(() => number <|> between_brackets(value))
+    """
+    Parser(Bind(_nullParser, _ => thunk()))
+
+
 operator <?>
 
 
@@ -587,5 +598,6 @@ __all__ = [
     "atEnd",
     "match_",
     "lookAhead",
+    "lazy",
     (<?>).__name__,
 ]

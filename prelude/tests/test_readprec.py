@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x65873d56
+# __coconut_hash__ = 0xf12006f4
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_readprec.coco by the Coconut compiler; edit that file rather than this one.
@@ -91,6 +91,7 @@ from prelude import Just  #6 (line in Coconut source)
 from prelude import nothing  #6 (line in Coconut source)
 from prelude import do  #6 (line in Coconut source)
 from prelude.base.operators import _coconut_op_U2a_U3e  #7 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U2a  #7 (line in Coconut source)
 from prelude.base.operators import _coconut_op_U3c_U24_U3e  #7 (line in Coconut source)
 from prelude.Control.Applicative import many  #8 (line in Coconut source)
 from prelude.Text.ParserCombinators.ReadP import readP_to_S  #9 (line in Coconut source)
@@ -262,4 +263,11 @@ def test_lexemes() -> None:  #93 (line in Coconut source)
     assert readP_to_S(readHexP, "ff!") == [(255, "!"),]  #116 (line in Coconut source)
     assert isSymbolChar("+") and not isSymbolChar("a")  #117 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lexemes)  #93 (line in Coconut source)
+
+
+def test_lazy_readp():  #120 (line in Coconut source)
+    import prelude.Text.ParserCombinators.ReadP as R  #121 (line in Coconut source)
+    nested: T.Any = R.lazy(lambda: (R.choice2)(R.munch1(str.isdigit), R.between(R.char("["), R.char("]"), nested)))  #122 (line in Coconut source)
+    assert readP_to_S((_coconut_op_U3c_U2a)(nested, R.eof), "[[12]]") == [("12", ""),]  #123 (line in Coconut source)

@@ -342,6 +342,7 @@ union Parsec[A] from Monadic[A]:
     data _Pure(x: T.Any)
     data _Lazy(thunk: () -> T.Any)
     data _Bind(p: Parsec, func: T.Any -> T.Any)
+    data _Map(mapped: Parsec, func: T.Any -> T.Any)
     data _Alt(left: Parsec, right: Parsec)
     data _Try(inner: Parsec)
     data _Label(labelled: Parsec, labels: T.Tuple[str, ...])
@@ -359,7 +360,7 @@ union Parsec[A] from Monadic[A]:
         def __empty__() -> Parsec = parserZero
 
         def __fmap__[B](self, func: A -> B) -> Parsec[B] =
-            _Bind(self, func ..> _Pure)
+            _Map(self, func)
 
         def __ap__(self, other: T.Any) -> Parsec =
             _Bind(self, f => asParsec(other).__fmap__(f))
@@ -405,14 +406,16 @@ def lazy[A](thunk: () -> Parsec[A]) -> Parsec[A] =
 
 
 # The interpreter: _parse(node, idx, st, stack) runs node at idx,
-# pushing a frame for each combinator it descends into; _reply pops the
-# frames off again, each one turning its child's reply into its own. They
-# call each other in tail position, so Coconut's TCO runs them as a loop,
-# and the stack is a linked list of (frame, rest) pairs.
+# pushing a frame for each combinator it descends into; _succeed and _fail
+# pop the frames off again, each one turning its child's reply into its
+# own. They call each other in tail position, so Coconut's TCO runs them as
+# a loop, and the stack is a linked list of (frame, rest) pairs. The most
+# common nodes and frames come first, since a match tries them in order.
 
 
 union _Frame:
     data _BindK(func: T.Any -> T.Any, start: int)
+    data _MapK(func: T.Any -> T.Any)
     data _ThenK(start: int, mid: int, err: _Err)
     data _AltK(right: Parsec, start: int, state: _State)
     data _OrElseK(start: int, err: _Err)
@@ -428,82 +431,86 @@ type _Stack = T.Tuple[T.Any, ...]
 def _parse(node: Parsec, idx: int, st: _State, stack: _Stack) -> _Reply:
     match node:
         case _Prim(run):
-            return _reply(run(st, idx), stack)
-        case _Pure(x):
-            return _reply(_Ok(x, idx, st, _unknown(idx, st)), stack)
-        case _Lazy(thunk):
-            return _parse(asParsec(thunk()), idx, st, stack)
+            reply = run(st, idx)
+            return _succeed(reply, stack) if reply `isinstance` _Ok else _fail(T.cast(_Error, reply), stack)
         case _Bind(p, func):
             return _parse(p, idx, st, (_BindK(func, idx), stack))
+        case _Map(mapped, func):
+            return _parse(mapped, idx, st, (_MapK(func), stack))
+        case _Pure(x):
+            return _succeed(_Ok(x, idx, st, _unknown(idx, st)), stack)
         case _Alt(left, right):
             return _parse(left, idx, st, (_AltK(right, idx, st), stack))
-        case _Try(inner):
-            return _parse(inner, idx, st, (_TryK(), stack))
         case _Label(labelled, labels):
             return _parse(labelled, idx, st, (_LabelK(labels, idx), stack))
-        case _LookAhead(ahead):
-            return _parse(ahead, idx, st, (_LookAheadK(idx, st), stack))
         case _Many(repeated):
             return _parse(repeated, idx, st, (_ManyK(repeated, (), idx, st), stack))
-    raise TypeError(f"not a parser: {node!r}")
+        case _Lazy(thunk):
+            return _parse(asParsec(thunk()), idx, st, stack)
+        case _Try(inner):
+            return _parse(inner, idx, st, (_TryK(), stack))
+        case _LookAhead(ahead):
+            return _parse(ahead, idx, st, (_LookAheadK(idx, st), stack))
 
 
-def _reply(reply: _Reply, stack: _Stack) -> _Reply:
+def _succeed(ok: _Ok, stack: _Stack) -> _Reply:
     if not stack:
-        return reply
-    frame, above = stack
-    if reply `isinstance` _Ok:
-        return _on_ok(frame, reply, above)
-    return _on_error(frame, T.cast(_Error, reply), above)
-
-
-def _on_ok(frame: _Frame, ok: _Ok, above: _Stack) -> _Reply:
+        return ok
+    frame: _Frame = stack[0]
+    above = stack[1]
     match frame:
-        case _BindK(func, bind_start):
-            return _parse(
-                asParsec(func(ok.value)), ok.index, ok.state, (_ThenK(bind_start, ok.index, ok.err), above)
-            )
-        case _ThenK(_, mid, first_err) if ok.index == mid:
+        case _BindK(func, start):
+            return _parse(asParsec(func(ok.value)), ok.index, ok.state, (_ThenK(start, ok.index, ok.err), above))
+        case _MapK(func):
+            return _succeed(_Ok(func(ok.value), ok.index, ok.state, ok.err), above)
+        case _ThenK(_, mid, first_err):
             # an empty ok after p keeps p's error (for its "expecting"s)
-            return _reply(ok._replace(err=_merge(first_err, ok.err)), above)
-        case _OrElseK(start, left_err) if ok.index == start:
-            return _reply(ok._replace(err=_merge(left_err, ok.err)), above)
-        case _LabelK(labels, label_start) if ok.index == label_start and ok.err.messages:
-            return _reply(ok._replace(err=_set_expect(ok.err, labels)), above)
-        case _LookAheadK(ahead_start, ahead_state):
-            return _reply(_Ok(ok.value, ahead_start, ahead_state, _unknown(ahead_start, ahead_state)), above)
-        case _ManyK(repeated, items, iter_start, _):
-            if ok.index == iter_start:
+            return _succeed(
+                _Ok(ok.value, ok.index, ok.state, _merge(first_err, ok.err)) if ok.index == mid else ok, above
+            )
+        case _AltK(_, _, _):
+            return _succeed(ok, above)
+        case _OrElseK(start, left_err):
+            return _succeed(ok._replace(err=_merge(left_err, ok.err)) if ok.index == start else ok, above)
+        case _ManyK(repeated, items, start, _):
+            if ok.index == start:
                 raise ValueError(
                     "Text.ParserCombinators.Parsec.Prim.many: combinator 'many' is applied to a parser that accepts an empty string."
                 )
             return _parse(
                 repeated, ok.index, ok.state, (_ManyK(repeated, (ok.value, items), ok.index, ok.state), above)
             )
-        case _:
-            pass
-    # the other frames pass a successful reply through unchanged
-    return _reply(ok, above)
+        case _LabelK(labels, start):
+            return _succeed(
+                ok._replace(err=_set_expect(ok.err, labels)) if ok.index == start and ok.err.messages else ok, above
+            )
+        case _TryK():
+            return _succeed(ok, above)
+        case _LookAheadK(start, st):
+            return _succeed(_Ok(ok.value, start, st, _unknown(start, st)), above)
 
 
-def _on_error(frame: _Frame, error: _Error, above: _Stack) -> _Reply:
+def _fail(error: _Error, stack: _Stack) -> _Reply:
+    if not stack:
+        return error
+    frame: _Frame = stack[0]
+    above = stack[1]
     if error.consumed:
         # only try_ catches an error after input was consumed
-        return _reply(_Error(error.err, False) if frame `isinstance` _TryK else error, above)
+        return _fail(_Error(error.err, False) if frame `isinstance` _TryK else error, above)
     match frame:
         case _ThenK(start, mid, then_err):
-            return _reply(_Error(_merge(then_err, error.err), mid > start), above)
-        case _AltK(right, alt_start, alt_state):
-            return _parse(right, alt_start, alt_state, (_OrElseK(alt_start, error.err), above))
+            return _fail(_Error(_merge(then_err, error.err), mid > start), above)
+        case _AltK(right, start, st):
+            return _parse(right, start, st, (_OrElseK(start, error.err), above))
         case _OrElseK(_, else_err):
-            return _reply(_Error(_merge(else_err, error.err), False), above)
+            return _fail(_Error(_merge(else_err, error.err), False), above)
         case _LabelK(labels, _):
-            return _reply(_Error(_set_expect(error.err, labels), False), above)
-        case _ManyK(_, items, done_start, done_state):
-            return _reply(_Ok(_unroll(items), done_start, done_state, error.err), above)
+            return _fail(_Error(_set_expect(error.err, labels), False), above)
+        case _ManyK(_, items, start, st):
+            return _succeed(_Ok(_unroll(items), start, st, error.err), above)
         case _:
-            pass
-    return _reply(error, above)
+            return _fail(error, above)
 
 
 def _unroll(items: T.Tuple[T.Any, ...]) -> T.List[T.Any] =

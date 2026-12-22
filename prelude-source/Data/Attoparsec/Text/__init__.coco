@@ -336,6 +336,7 @@ __all__ = [
     "compareResults",
     "eitherResult",
     "match_",
+    "lazy",
     "maybeResult",
     "parse",
     "parseOnly",

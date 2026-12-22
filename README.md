@@ -359,6 +359,11 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
+## Changes in 0.20.0
+
+- `Text.Megaparsec` parses about 1.4 times as fast, and `Text.Parsec` about 1.3 times.
+- `Data.Attoparsec` and `Text.ParserCombinators.ReadP` have `lazy`, for grammars that refer to themselves, as the other parsers do.
+
 ## Changes in 0.19.0
 
 - New: **cereal** (`Data.Serialize`), and the rest of **cassava** (`Data.Csv.Incremental`).
