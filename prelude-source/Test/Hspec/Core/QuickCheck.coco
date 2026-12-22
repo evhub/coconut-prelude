@@ -1,0 +1,45 @@
+"""
+Test.Hspec.Core.QuickCheck: how thoroughly the QuickCheck properties in a spec
+are tested, as in modifyMaxSuccess((.*10), prop("...", ...)).
+"""
+
+from prelude.Test.QuickCheck import Args
+from prelude.Test.Hspec.Core.Spec import Spec, Params, modifyParams
+
+
+def modifyArgs(func: Args -> Args, *specs: Spec) -> Spec =
+    """
+    modifyArgs :: (Args -> Args) -> SpecWith a -> SpecWith a
+    """
+    modifyParams(params => Params(func(params.paramsQuickCheckArgs)), *specs)
+
+
+def modifyMaxSuccess(func: int -> int, *specs: Spec) -> Spec =
+    """
+    modifyMaxSuccess :: (Int -> Int) -> SpecWith a -> SpecWith a
+    """
+    modifyArgs(args => args._replace(maxSuccess=func(args.maxSuccess)), *specs)
+
+
+def modifyMaxDiscardRatio(func: int -> int, *specs: Spec) -> Spec =
+    """
+    modifyMaxDiscardRatio :: (Int -> Int) -> SpecWith a -> SpecWith a
+    """
+    modifyArgs(args => args._replace(maxDiscardRatio=func(args.maxDiscardRatio)), *specs)
+
+
+def modifyMaxSize(func: int -> int, *specs: Spec) -> Spec =
+    """
+    modifyMaxSize :: (Int -> Int) -> SpecWith a -> SpecWith a
+    """
+    modifyArgs(args => args._replace(maxSize=func(args.maxSize)), *specs)
+
+
+def modifyMaxShrinks(func: int -> int, *specs: Spec) -> Spec =
+    """
+    modifyMaxShrinks :: (Int -> Int) -> SpecWith a -> SpecWith a
+    """
+    modifyArgs(args => args._replace(maxShrinks=func(args.maxShrinks)), *specs)
+
+
+__all__ = ["modifyArgs", "modifyMaxSuccess", "modifyMaxDiscardRatio", "modifyMaxSize", "modifyMaxShrinks"]

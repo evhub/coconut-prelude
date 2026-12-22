@@ -1,0 +1,10 @@
+"""
+Control.Applicative.Combinators (the parser-combinators package):
+Control.Monad.Combinators, whose between, choice, option, sepBy, endBy, and
+skipMany (among others) only need an Alternative that defines many, such as
+Options.Applicative's Parser. The ones that run until something else
+succeeds (manyTill, sepEndBy, count_, ...) need a monad.
+"""
+
+from prelude.Control.Monad.Combinators import *  # NOQA (re-exported)
+from prelude.Control.Monad.Combinators import __all__  # NOQA (re-exported)

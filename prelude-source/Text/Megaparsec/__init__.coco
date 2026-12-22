@@ -1,0 +1,1072 @@
+"""
+Text.Megaparsec: monadic parser combinators with good error messages (the
+megaparsec package).
+
+    from prelude.Text.Megaparsec import *
+    from prelude.Text.Megaparsec.Char import char, space
+    import prelude.Text.Megaparsec.Char.Lexer as L
+
+    number = L.lexeme(space, L.decimal)
+    numbers = between(char("["), char("]"), sepBy(number, char(",")))
+    parseMaybe(numbers, "[1,22 ,333]") == Just([1, 22, 333])
+    str(parse(numbers, "input", "[1,x]").x)
+    # input:1:4:
+    #   |
+    # 1 | [1,x]
+    #   |    ^
+    # unexpected 'x'
+    # expecting integer
+
+As in Text.Parsec, p <|> q only tries q if p failed without consuming
+input, and try_(p) makes p backtrack. What Megaparsec does differently:
+
+- chunk (or string) never fails after consuming input, so it needs no try_.
+- Errors show the line that they're on, and can hold any data
+  (customFailure), be caught (observing, withRecovery), and be collected
+  (registerParseError), so that one run can report several.
+- Positions are offsets, turned into lines and columns only when asked for.
+- Text.Megaparsec.Char.Lexer parses numbers, comments, and indentation.
+
+The input is a str, bytes (use Text.Megaparsec.Byte), or any sequence of
+tokens. Parsers are data that a small interpreter runs, so they never
+overflow the stack. A grammar refers to itself through lazy, which builds a
+parser only when it runs:
+
+    expr = lazy(() => number <|> between(char("("), char(")"), expr))
+
+Haskell's ParsecT e s m only comes as Parsec e s here: put a transformer
+over the parser instead (such as StateT, with lift for the parsers in it).
+Names with a prime in Haskell end in an underscore (runParser_).
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.foldable import _pushed
+from prelude.base.io import IO, putStr, putStrLn
+from prelude.base.show import show
+from prelude.base.types import Maybe, Unit, Just, Nothing, nothing, Left, Right, Either
+import prelude.Control.Monad.Combinators as _C
+from prelude.Data.List.NonEmpty import fromList
+# (before the names that they define, since State is also a type)
+import prelude.Text.Megaparsec.Pos as _Pos
+import prelude.Text.Megaparsec.State as _State_
+import prelude.Text.Megaparsec.Stream as _Stream
+import prelude.Text.Megaparsec.Error as _Error_
+from prelude.Text.Megaparsec.Pos import *  # NOQA (re-exported)
+from prelude.Text.Megaparsec.State import *  # NOQA (re-exported)
+from prelude.Text.Megaparsec.Stream import *  # NOQA (re-exported)
+from prelude.Text.Megaparsec.Stream import _Source, _source, _pos_state, _move_to, _span
+from prelude.Text.Megaparsec.Error import *  # NOQA (re-exported)
+
+
+# Parsers. Inside of the interpreter, the state is an index into the input
+# and a _St: the token at index i is at the offset i + shift, so parsers move
+# through the input without copying the rest of it. Hints are what would
+# also have been accepted at the current position (such as another digit
+# after a number), which the next parser adds to its error if it fails there.
+
+type _Hints = T.FrozenSet[ErrorItem]
+
+_no_hints: _Hints = fs{}
+
+
+data _St(inp: T.Any, shift: int, source: _Source, errors: T.Any)
+
+
+union _Reply:
+    data _Ok(value: T.Any, index: int, state: _St, hints: _Hints, consumed: bool)
+    data _Failed(err: ParseError, index: int, state: _St, consumed: bool)
+
+
+union Parsec[A] from Monadic[A]:
+    """
+    data Parsec e s a
+    -- a parser; a Functor, Applicative, Monad, MonadFail, and Alternative
+    """
+    data _Prim(run: (_St, int) -> _Reply)
+    data _Pure(x: T.Any)
+    data _Lazy(thunk: () -> T.Any)
+    data _Bind(p: Parsec, func: T.Any -> T.Any)
+    data _Alt(left: Parsec, right: Parsec)
+    data _Many(repeated: Parsec)
+    data _Try(inner: Parsec)
+    data _Label(labelled: Parsec, name: str)
+    data _LookAhead(ahead: Parsec)
+    data _NotFollowedBy(unwanted: Parsec)
+    data _Recover(risky: Parsec, handler: ParseError -> T.Any)
+    data _Observe(observed: Parsec)
+    data _Watch(watched: Parsec, report: (_St, int, _Reply) -> T.Any)
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Parsec = _Pure(x)
+
+        @staticmethod
+        def __fail__(msg: str) -> Parsec = fancyFailure({ErrorFail(msg)})
+
+        @staticmethod
+        def __empty__() -> Parsec = _zero
+
+        def __fmap__[B](self, func: A -> B) -> Parsec[B] =
+            _Bind(self, func ..> _Pure)
+
+        def __ap__(self, other: T.Any) -> Parsec =
+            _Bind(self, f => asParsec(other).__fmap__(f))
+
+        def __bind__[B](self, func: A -> Parsec[B]) -> Parsec[B] =
+            _Bind(self, func)
+
+        def __alt__[B](self, other: Parsec[B]) -> Parsec[A | B] =
+            _Alt(self, asParsec(other))
+
+        def __many__(self) -> Parsec = _Many(self)
+
+        def __some__(self) -> Parsec = some(self)
+
+        def __repr__(self) -> str = "<Parsec>"
+
+
+def _failed(st: _St, idx: int, unexpected: Maybe[ErrorItem], expected: _Hints) -> _Reply =
+    _Failed(TrivialError(idx + st.shift, unexpected, expected), idx, st, False)
+
+
+_zero: Parsec[T.Any] = _Prim((st, idx) => _failed(st, idx, nothing, _no_hints))
+
+
+def asParsec[A](p: Parsec[A]) -> Parsec[A] =
+    """
+    asParsec :: Parsec e s a -> Parsec e s a
+    -- resolves placeholders like pure(x) and empty to Parsec
+    """
+    p `asTypeOf` _zero
+
+
+def lazy[A](thunk: () -> Parsec[A]) -> Parsec[A] =
+    """
+    lazy :: (() -> Parsec e s a) -> Parsec e s a
+    -- the parser thunk() returns, built only when it runs (for recursive
+    --  grammars, since Python evaluates p <|> q eagerly)
+    """
+    _Lazy(thunk)
+
+
+# The interpreter, which works as Text.Parsec's does: _parse runs a node,
+# pushing a frame for each combinator that it goes into, and _reply pops
+# them, each frame turning its parser's reply into its own. They call each
+# other in tail position, so Coconut's TCO makes them a loop.
+
+
+union _Frame:
+    data _BindK(func: T.Any -> T.Any)
+    data _ThenK(hints: _Hints, consumed: bool)
+    data _AltK(right: Parsec, start: int, state: _St)
+    data _OrElseK(err: ParseError, index: int, state: _St, start: int)
+    data _ManyK(repeated: Parsec, items: T.Any, start: int, state: _St, hints: _Hints)
+    data _TryK(start: int, state: _St)
+    data _LabelK(name: str)
+    data _LookAheadK(start: int, state: _St)
+    data _NotFollowedByK(start: int, state: _St)
+    data _RecoverK(handler: ParseError -> T.Any)
+    data _RecoveringK(failed: _Failed)
+    data _ObserveK()
+    data _WatchK(report: T.Any, start: int, state: _St)
+
+
+type _Stack = T.Tuple[T.Any, ...]
+
+
+def _parse(node: Parsec, idx: int, st: _St, stack: _Stack) -> _Reply:
+    match node:
+        case _Prim(run):
+            return _reply(run(st, idx), stack)
+        case _Pure(x):
+            return _reply(_Ok(x, idx, st, _no_hints, False), stack)
+        case _Lazy(thunk):
+            return _parse(asParsec(thunk()), idx, st, stack)
+        case _Bind(p, func):
+            return _parse(p, idx, st, (_BindK(func), stack))
+        case _Alt(left, right):
+            return _parse(left, idx, st, (_AltK(right, idx, st), stack))
+        case _Many(repeated):
+            return _parse(repeated, idx, st, (_ManyK(repeated, (), idx, st, _no_hints), stack))
+        case _Try(inner):
+            return _parse(inner, idx, st, (_TryK(idx, st), stack))
+        case _Label(labelled, name):
+            return _parse(labelled, idx, st, (_LabelK(name), stack))
+        case _LookAhead(ahead):
+            return _parse(ahead, idx, st, (_LookAheadK(idx, st), stack))
+        case _NotFollowedBy(unwanted):
+            return _parse(unwanted, idx, st, (_NotFollowedByK(idx, st), stack))
+        case _Recover(risky, handler):
+            return _parse(risky, idx, st, (_RecoverK(handler), stack))
+        case _Observe(observed):
+            return _parse(observed, idx, st, (_ObserveK(), stack))
+        case _Watch(watched, report):
+            return _parse(watched, idx, st, (_WatchK(report, idx, st), stack))
+
+
+def _reply(reply: _Reply, stack: _Stack) -> _Reply:
+    if not stack:
+        return reply
+    frame, above = stack
+    if reply `isinstance` _Ok:
+        return _on_ok(frame, reply, above)
+    return _on_failed(frame, T.cast(_Failed, reply), above)
+
+
+def _on_ok(frame: _Frame, ok: _Ok, above: _Stack) -> _Reply:
+    match frame:
+        case _BindK(func):
+            return _parse(asParsec(func(ok.value)), ok.index, ok.state, _then(ok.hints, ok.consumed, above))
+        case _ThenK(hints, consumed) if not ok.consumed:
+            return _reply(ok._replace(hints=hints | ok.hints, consumed=consumed), above)
+        case _OrElseK(err, _, _, _) if not ok.consumed:
+            return _reply(ok._replace(hints=_to_hints(err, ok.index + ok.state.shift) | ok.hints), above)
+        case _ManyK(repeated, items, _, _, _):
+            if not ok.consumed:
+                raise ValueError("Text.Megaparsec: many is applied to a parser that succeeds without consuming input")
+            return _parse(
+                repeated,
+                ok.index,
+                ok.state,
+                (_ManyK(repeated, (ok.value, items), ok.index, ok.state, ok.hints), above)
+            )
+        case _LabelK("") if ok.hints:
+            return _reply(ok._replace(hints=_no_hints), above)
+        case _LabelK(name) if ok.hints and not ok.consumed:
+            return _reply(ok._replace(hints=fs{Label(name)}), above)
+        case _LookAheadK(start, st):
+            return _reply(_Ok(ok.value, start, st, _no_hints, False), above)
+        case _NotFollowedByK(start, st):
+            return _reply(_failed(st, start, Just(_item_at(st, start)), _no_hints), above)
+        case _RecoveringK(failed):
+            return _reply(
+                ok._replace(
+                    hints=(
+                        _no_hints if ok.consumed and failed.consumed
+                        else _to_hints(failed.err, ok.index + ok.state.shift)
+                    )
+                ),
+                above,
+            )
+        case _ObserveK():
+            return _reply(ok._replace(value=Right(ok.value)), above)
+        case _WatchK(report, start, st):
+            report(st, start, ok)
+            return _reply(ok, above)
+        case _:
+            pass
+    # the other frames pass a successful reply through unchanged
+    return _reply(ok, above)
+
+
+def _then(hints: _Hints, consumed: bool, stack: _Stack) -> _Stack:
+    """
+    The stack for what comes after a parser with these hints. Consecutive
+    frames are combined into one, so a long chain of binds takes constant space.
+    """
+    match stack:
+        case (_ThenK(above_hints, above_consumed), above):
+            return (_ThenK(hints if consumed else above_hints | hints, consumed or above_consumed), above)
+        case _:
+            return (_ThenK(hints, consumed), stack) if hints or consumed else stack
+
+
+def _on_failed(frame: _Frame, failed: _Failed, above: _Stack) -> _Reply:
+    match frame:
+        case _ThenK(hints, consumed) if not failed.consumed:
+            return _reply(failed._replace(err=_with_hints(hints, failed.err), consumed=consumed), above)
+        case _AltK(right, start, st) if not failed.consumed:
+            return _parse(
+                right, start, st, (_OrElseK(failed.err, failed.index, failed.state, start + st.shift), above)
+            )
+        case _OrElseK(err, index, st, start):
+            further = index + st.shift > failed.index + failed.state.shift
+            return _reply(
+                _Failed(
+                    mergeError(failed.err, err) if failed.consumed else _combine(start, err, failed.err),
+                    index if further else failed.index,
+                    st if further else failed.state,
+                    failed.consumed,
+                ),
+                above,
+            )
+        case _ManyK(_, items, start, st, hints) if not failed.consumed:
+            return _reply(
+                _Ok(_pushed(items), start, st, hints | _to_hints(failed.err, start + st.shift), items != ()), above
+            )
+        case _TryK(start, st):
+            return _reply(_Failed(failed.err, start, st, False), above)
+        case _LabelK(name) if not failed.consumed:
+            return _reply(failed._replace(err=_relabel(name, failed.err)), above)
+        case _NotFollowedByK(start, st):
+            return _reply(_Ok((), start, st, _no_hints, False), above)
+        case _RecoverK(handler):
+            return _parse(asParsec(handler(failed.err)), failed.index, failed.state, (_RecoveringK(failed), above))
+        case _RecoveringK(first):
+            return _reply(first, above)
+        case _ObserveK():
+            return _reply(
+                _Ok(
+                    Left(failed.err),
+                    failed.index,
+                    failed.state,
+                    _no_hints if failed.consumed else _to_hints(failed.err, failed.index + failed.state.shift),
+                    failed.consumed,
+                ),
+                above,
+            )
+        case _WatchK(report, start, st):
+            report(st, start, failed)
+            return _reply(failed, above)
+        case _:
+            pass
+    return _reply(failed, above)
+
+
+def _to_hints(err: ParseError, offset: int) -> _Hints =
+    err.expected if err `isinstance` TrivialError and err.offset == offset else _no_hints
+
+
+def _with_hints(hints: _Hints, err: ParseError) -> ParseError =
+    err._replace(expected=err.expected | hints) if hints and err `isinstance` TrivialError else err
+
+
+def _relabel(name: str, err: ParseError) -> ParseError =
+    err._replace(expected=fs{Label(name)} if name else _no_hints) if err `isinstance` TrivialError else err
+
+
+def _combine(start: int, e1: ParseError, e2: ParseError) -> ParseError:
+    """
+    Combines the errors of two alternatives that failed without consuming
+    input. One that failed where they started wins over one that failed
+    later (which only happens if it was wrapped in try_).
+    """
+    match (e1, e2):
+        case (TrivialError(o1, _, _), TrivialError(o2, _, _)) if o1 == start < o2:
+            return e1
+        case (TrivialError(o1, _, _), TrivialError(o2, _, _)) if o2 == start < o1:
+            return e2
+        case _:
+            return mergeError(e2, e1)
+
+
+# Running parsers:
+
+
+def runParser[A](p: Parsec[A], name: str, inp: T.Any) -> Either[ParseErrorBundle, A] =
+    """
+    runParser :: Parsec e s a -> String -> s -> Either (ParseErrorBundle s e) a
+    -- runs a parser on the input from the file (or whatever else) name
+    """
+    runParser_(p, initialState(name, inp))[1]
+
+
+#: parse :: Parsec e s a -> String -> s -> Either (ParseErrorBundle s e) a
+parse = runParser
+
+
+def runParser_[A](p: Parsec[A], state: State) -> (State; Either[ParseErrorBundle, A]) =
+    """
+    runParser' :: Parsec e s a -> State s e -> (State s e, Either (ParseErrorBundle s e) a)
+    -- starts from any state, and also returns the final one
+    """
+    (_state(reply.state, reply.index), _result(reply, state.statePosState)) where:
+        start = _from_state(state)
+        reply = _parse(asParsec(p), 0, start, ())
+
+
+case def _result:
+    type(reply: _Reply, pst: PosState) -> Either[ParseErrorBundle, T.Any]
+    case(_Failed(err, _, st, _), pst) = Left(_bundle([err] + st.errors, pst))
+    case(_Ok(_, _, st, _, _), pst if st.errors) = Left(_bundle(st.errors, pst))
+    case(_Ok(x, _, _, _, _), _) = Right(x)
+
+
+def _bundle(errors: T.List[ParseError], pst: PosState) -> ParseErrorBundle =
+    ParseErrorBundle(fromList(sorted(errors, key=errorOffset)), pst)
+
+
+def parseMaybe[A](p: Parsec[A], inp: T.Any) -> Maybe[A]:
+    """
+    parseMaybe :: Parsec e s a -> s -> Maybe a
+    -- p has to parse all of the input
+    """
+    return match parse(asParsec(p).__bind__(x => eof.__fmap__(const(x))), "", inp):
+        case Right(x) = Just(x)
+        case Left(_) = nothing
+
+
+def parseTest(p: Parsec[T.Any], inp: T.Any) -> IO[Unit]:
+    """
+    parseTest :: (ShowErrorComponent e, Show a, ...) => Parsec e s a -> s -> IO ()
+    -- prints the result, or the error
+    """
+    return match parse(p, "", inp):
+        case Right(x) = putStrLn(show(x))
+        case Left(bundle) = putStr(errorBundlePretty(bundle))
+
+
+# Failing:
+
+
+def parseError(err: ParseError) -> Parsec[T.Any] =
+    """
+    parseError :: MonadParsec e s m => ParseError s e -> m a
+    -- fails with err
+    """
+    _Prim((st, idx) => _Failed(err, idx, st, False))
+
+
+def failure(\unexpected: Maybe[ErrorItem], expected: ErrorItem$[]) -> Parsec[T.Any] =
+    """
+    failure :: MonadParsec e s m => Maybe (ErrorItem (Token s)) -> Set (ErrorItem (Token s)) -> m a
+    """
+    _Prim((st, idx) => _failed(st, idx, \unexpected, frozenset(expected)))
+
+
+def fancyFailure(errors: ErrorFancy$[]) -> Parsec[T.Any] =
+    """
+    fancyFailure :: MonadParsec e s m => Set (ErrorFancy e) -> m a
+    """
+    _Prim((st, idx) => _Failed(FancyError(idx + st.shift, frozenset(errors)), idx, st, False))
+
+
+def unexpected(item: ErrorItem) -> Parsec[T.Any] =
+    """
+    unexpected :: MonadParsec e s m => ErrorItem (Token s) -> m a
+    """
+    failure(Just(item), ())
+
+
+def customFailure(error: T.Any) -> Parsec[T.Any] =
+    """
+    customFailure :: MonadParsec e s m => e -> m a
+    -- fails with any (hashable) data, which is shown with str, or with its
+    --  __showErrorComponent__
+    """
+    fancyFailure({ErrorCustom(error)})
+
+
+def region[A](func: ParseError -> ParseError, p: Parsec[A]) -> Parsec[A] =
+    """
+    region :: MonadParsec e s m => (ParseError s e -> ParseError s e) -> m a -> m a
+    -- changes all of the errors of p, the registered ones too
+    """
+    _errors.__bind__(before => _set_errors([]).__bind__(_ => observing(p).__bind__(
+        result => _errors.__bind__(
+            during => _set_errors(list(map(func, during)) + before).__bind__(_ => _region_result(func, result))
+        )
+    )))
+
+
+case def _region_result:
+    type(func: ParseError -> ParseError, result: Either[ParseError, T.Any]) -> Parsec[T.Any]
+    case(func, Left(err)) = parseError(func(err))
+    case(_, Right(x)) = _Pure(x)
+
+
+def registerParseError(err: ParseError) -> Parsec[Unit] =
+    """
+    registerParseError :: MonadParsec e s m => ParseError s e -> m ()
+    -- records an error and goes on parsing: the parse fails at its end, with
+    --  all of the recorded errors
+    """
+    _errors.__bind__(errors => _set_errors([err] + errors))
+
+
+def registerFailure(\unexpected: Maybe[ErrorItem], expected: ErrorItem$[]) -> Parsec[Unit] =
+    """
+    registerFailure :: MonadParsec e s m => Maybe (ErrorItem (Token s)) -> Set (ErrorItem (Token s)) -> m ()
+    """
+    getOffset.__bind__(offset => registerParseError(TrivialError(offset, \unexpected, frozenset(expected))))
+
+
+def registerFancyFailure(errors: ErrorFancy$[]) -> Parsec[Unit] =
+    """
+    registerFancyFailure :: MonadParsec e s m => Set (ErrorFancy e) -> m ()
+    """
+    getOffset.__bind__(offset => registerParseError(FancyError(offset, frozenset(errors))))
+
+
+# Changing how a parser behaves:
+
+
+def label[A](name: str, p: Parsec[A]) -> Parsec[A] =
+    """
+    label :: MonadParsec e s m => String -> m a -> m a
+    -- if p fails without consuming input, it says that it expected name
+    """
+    _Label(asParsec(p), name)
+
+
+operator <?>
+
+
+def (p: Parsec[T.Any]) <?> (name: str) -> Parsec[T.Any] =
+    """
+    (<?>) :: MonadParsec e s m => m a -> String -> m a
+    """
+    label(name, p)
+
+
+def hidden[A](p: Parsec[A]) -> Parsec[A] =
+    """
+    hidden :: MonadParsec e s m => m a -> m a
+    -- leaves p out of what errors say was expected
+    """
+    label("", p)
+
+
+def try_[A](p: Parsec[A]) -> Parsec[A] =
+    """
+    try :: MonadParsec e s m => m a -> m a
+    -- p, but if p fails after consuming input, as if it hadn't consumed any
+    """
+    _Try(asParsec(p))
+
+
+def lookAhead[A](p: Parsec[A]) -> Parsec[A] =
+    """
+    lookAhead :: MonadParsec e s m => m a -> m a
+    -- p's result, without consuming input (if p fails after consuming
+    --  input, lookAhead does too)
+    """
+    _LookAhead(asParsec(p))
+
+
+def notFollowedBy(p: Parsec[T.Any]) -> Parsec[Unit] =
+    """
+    notFollowedBy :: MonadParsec e s m => m a -> m ()
+    -- succeeds only if p fails, and never consumes input
+    """
+    _NotFollowedBy(asParsec(p))
+
+
+def withRecovery[A, B](handler: ParseError -> Parsec[B], p: Parsec[A]) -> Parsec[A | B] =
+    """
+    withRecovery :: MonadParsec e s m => (ParseError s e -> m a) -> m a -> m a
+    -- if p fails, goes on with handler from where it failed; to report
+    --  several errors, handler can register the error and skip to a place
+    --  where parsing makes sense again
+    """
+    _Recover(asParsec(p), handler)
+
+
+def observing[A](p: Parsec[A]) -> Parsec[Either[ParseError, A]] =
+    """
+    observing :: MonadParsec e s m => m a -> m (Either (ParseError s e) a)
+    -- gives p's error as a Left, instead of failing (wherever p stopped)
+    """
+    _Observe(asParsec(p))
+
+
+# Primitive parsers:
+
+
+def _chunk(inp: T.Any, start: int, end: int) -> T.Any =
+    """Some tokens, as they are in a Tokens (hashable)."""
+    chunk if chunk `isinstance` (str, bytes) else tuple(chunk) where:
+        chunk = inp[start:end]
+
+
+def _item_at(st: _St, idx: int) -> ErrorItem =
+    Tokens(_chunk(st.inp, idx, idx + 1)) if idx < len(st.inp) else EndOfInput()
+
+
+case def _token_like:
+    """A token as a chunk of the same type as the input."""
+    type(inp: T.Any, tok: T.Any) -> T.Any
+    case(_ `isinstance` str, tok) = tok
+    case(_ `isinstance` bytes, tok) = tok if tok `isinstance` bytes else bytes([tok])
+    case(_, tok) = (tok,)
+
+
+#: eof :: MonadParsec e s m => m ()
+#: -- succeeds only at the end of the input
+eof: Parsec[Unit] = _Prim((st, idx) => (
+    _Ok((), idx, st, _no_hints, False) if idx >= len(st.inp)
+    else _failed(st, idx, Just(_item_at(st, idx)), fs{EndOfInput()})
+))
+
+
+def token[A](test: T.Any -> Maybe[A], expected: ErrorItem$[]) -> Parsec[A] =
+    """
+    token :: MonadParsec e s m => (Token s -> Maybe a) -> Set (ErrorItem (Token s)) -> m a
+    -- accepts one token, if test returns a Just for it
+    """
+    _Prim(_token$(test, frozenset(expected)))
+
+
+def _token(test: T.Any -> Maybe[T.Any], expected: _Hints, st: _St, idx: int) -> _Reply:
+    return match test(st.inp[idx]) if idx < len(st.inp) else nothing:
+        case Just(x) = _Ok(x, idx + 1, st, _no_hints, True)
+        case Nothing() = _failed(st, idx, Just(_item_at(st, idx)), expected)
+
+
+def satisfy(pred: T.Any -> bool) -> Parsec[T.Any] =
+    """
+    satisfy :: MonadParsec e s m => (Token s -> Bool) -> m (Token s)
+    """
+    _Prim((st, idx) => (
+        _Ok(st.inp[idx], idx + 1, st, _no_hints, True) if idx < len(st.inp) and pred(st.inp[idx])
+        else _failed(st, idx, Just(_item_at(st, idx)), _no_hints)
+    ))
+
+
+def single(tok: T.Any) -> Parsec[T.Any] =
+    """
+    single :: MonadParsec e s m => Token s -> m (Token s)
+    -- exactly the token tok
+    """
+    _Prim((st, idx) => (
+        _Ok(tok, idx + 1, st, _no_hints, True) if idx < len(st.inp) and st.inp[idx] == tok
+        else _failed(st, idx, Just(_item_at(st, idx)), fs{Tokens(_token_like(st.inp, tok))})
+    ))
+
+
+#: anySingle :: MonadParsec e s m => m (Token s)
+anySingle: Parsec[T.Any] = satisfy(const(True))
+
+
+def anySingleBut(tok: T.Any) -> Parsec[T.Any] =
+    """
+    anySingleBut :: MonadParsec e s m => Token s -> m (Token s)
+    """
+    satisfy(=> _ != tok)
+
+
+def oneOf(toks: T.Any) -> Parsec[T.Any] =
+    """
+    oneOf :: (Foldable f, MonadParsec e s m) => f (Token s) -> m (Token s)
+    """
+    satisfy(=> _ in toks)
+
+
+def noneOf(toks: T.Any) -> Parsec[T.Any] =
+    """
+    noneOf :: (Foldable f, MonadParsec e s m) => f (Token s) -> m (Token s)
+    """
+    satisfy(=> _ not in toks)
+
+
+def \tokens(same: (T.Any, T.Any) -> bool, toks: T.Any) -> Parsec[T.Any] =
+    """
+    tokens :: MonadParsec e s m => (Tokens s -> Tokens s -> Bool) -> Tokens s -> m (Tokens s)
+    -- as many tokens as toks has, if same(toks, those tokens); it gives the
+    --  ones in the input, and never consumes input if it fails
+    """
+    _Prim(_tokens$(same, toks))
+
+
+def _tokens(same: (T.Any, T.Any) -> bool, toks: T.Any, st: _St, idx: int) -> _Reply =
+    (
+        _Ok(found, end, st, _no_hints, end > idx) if len(found) == len(toks) and same(toks, found)
+        else _failed(
+            st,
+            idx,
+            Just(Tokens(_chunk(st.inp, idx, end)) if len(found) else EndOfInput()),
+            fs{Tokens(_chunk(toks, 0, len(toks)))},
+        )
+    ) where:
+        end = idx + len(toks)
+        found = st.inp[idx:end]
+
+
+def chunk(toks: T.Any) -> Parsec[T.Any] =
+    """
+    chunk :: MonadParsec e s m => Tokens s -> m (Tokens s)
+    -- exactly the tokens toks
+    """
+    \tokens((==), toks)
+
+
+def takeWhileP(name: Maybe[str], pred: T.Any -> bool) -> Parsec[T.Any] =
+    """
+    takeWhileP :: MonadParsec e s m => Maybe String -> (Token s -> Bool) -> m (Tokens s)
+    -- as many tokens as satisfy pred, in one chunk (which is much faster
+    --  than many(satisfy(pred))); name is what errors call one of them
+    """
+    _Prim((st, idx) => _span(pred, st.inp, idx) |> (end => (
+        _Ok(st.inp[idx:end], end, st, hints, end > idx)
+    ))) where:
+        hints = _named(name)
+
+
+def takeWhile1P(name: Maybe[str], pred: T.Any -> bool) -> Parsec[T.Any] =
+    """
+    takeWhile1P :: MonadParsec e s m => Maybe String -> (Token s -> Bool) -> m (Tokens s)
+    -- like takeWhileP, but fails if there aren't any
+    """
+    _Prim((st, idx) => _span(pred, st.inp, idx) |> (end => (
+        _Ok(st.inp[idx:end], end, st, hints, True) if end > idx
+        else _failed(st, idx, Just(_item_at(st, idx)), hints)
+    ))) where:
+        hints = _named(name)
+
+
+def takeP(name: Maybe[str], n: int) -> Parsec[T.Any] =
+    """
+    takeP :: MonadParsec e s m => Maybe String -> Int -> m (Tokens s)
+    -- exactly n tokens, whatever they are
+    """
+    _Prim((st, idx) => (
+        _Ok(st.inp[idx : idx + size], idx + size, st, _no_hints, size > 0) if idx + size <= len(st.inp)
+        else _Failed(TrivialError(len(st.inp) + st.shift, Just(EndOfInput()), _named(name)), idx, st, False)
+    )) where:
+        size = max(n, 0)
+
+
+case def _named:
+    type(name: Maybe[str]) -> _Hints
+    case(Just(name) if name) = fs{Label(name)}
+    case(_) = _no_hints
+
+
+#: takeRest :: MonadParsec e s m => m (Tokens s)
+#: -- the rest of the input
+takeRest: Parsec[T.Any] = takeWhileP(nothing, const(True))
+
+#: atEnd :: MonadParsec e s m => m Bool
+atEnd: Parsec[bool] = _Prim((st, idx) => _Ok(idx >= len(st.inp), idx, st, _no_hints, False))
+
+
+# The parser's state:
+
+
+def _state(st: _St, idx: int) -> State =
+    State(st.inp[idx:], idx + st.shift, _pos_state(st.source), st.errors)
+
+
+def _from_state(state: State) -> _St =
+    _St(state.stateInput, state.stateOffset, _source(state.statePosState), list(state.stateParseErrors))
+
+
+def _query[A](func: (_St, int) -> A) -> Parsec[A] =
+    _Prim((st, idx) => _Ok(func(st, idx), idx, st, _no_hints, False))
+
+
+#: getParserState :: MonadParsec e s m => m (State s e)
+getParserState: Parsec[State] = _query(_state)
+
+#: getInput :: MonadParsec e s m => m s
+#: -- the rest of the input
+getInput: Parsec[T.Any] = _query((st, idx) => st.inp[idx:])
+
+#: getOffset :: MonadParsec e s m => m Int
+#: -- how many tokens have been parsed (much faster than getSourcePos)
+getOffset: Parsec[int] = _query((st, idx) => idx + st.shift)
+
+_errors: Parsec[T.List[ParseError]] = _query((st, _) => st.errors)
+
+
+def _set_errors(errors: T.List[ParseError]) -> Parsec[Unit] =
+    _Prim((st, idx) => _Ok((), idx, st._replace(errors=errors), _no_hints, False))
+
+
+#: getSourcePos :: MonadParsec e s m => m SourcePos
+#: -- the current line and column (which takes time to find)
+getSourcePos: Parsec[SourcePos] = _Prim((st, idx) => _move_to(idx + st.shift, st.source) |> (
+    source => _Ok(source.pos, idx, st._replace(source=source), _no_hints, False)
+))
+
+
+def updateParserState(func: State -> State) -> Parsec[Unit] =
+    """
+    updateParserState :: MonadParsec e s m => (State s e -> State s e) -> m ()
+    """
+    _Prim((st, idx) => _Ok((), 0, _from_state(func(_state(st, idx))), _no_hints, False))
+
+
+def setParserState(state: State) -> Parsec[Unit] =
+    """
+    setParserState :: MonadParsec e s m => State s e -> m ()
+    """
+    updateParserState(const(state))
+
+
+def setInput(inp: T.Any) -> Parsec[Unit] =
+    """
+    setInput :: MonadParsec e s m => s -> m ()
+    -- goes on with inp in place of the rest of the input
+    """
+    _Prim((st, idx) => _Ok((), 0, st._replace(inp=inp, shift=idx + st.shift), _no_hints, False))
+
+
+def setOffset(offset: int) -> Parsec[Unit] =
+    """
+    setOffset :: MonadParsec e s m => Int -> m ()
+    """
+    _Prim((st, idx) => _Ok((), idx, st._replace(shift=offset - idx), _no_hints, False))
+
+
+def match_[A](p: Parsec[A]) -> Parsec[(T.Any; A)] =
+    """
+    match :: MonadParsec e s m => m a -> m (Tokens s, a)
+    -- p's result, along with the part of the input that it parsed
+    """
+    _query((st, idx) => (st.inp, idx, idx + st.shift)).__bind__(def ((inp, start, offset)) => (
+        asParsec(p).__bind__(x => getOffset.__fmap__(end => (inp[start : start + end - offset], x)))
+    ))
+
+
+# Control.Monad.Combinators, with the types that they have for Parsec:
+
+
+def many[A](p: Parsec[A]) -> Parsec[T.List[A]] =
+    """
+    many :: Parsec e s a -> Parsec e s [a]
+    -- p zero or more times (p must consume input when it succeeds)
+    """
+    _Many(asParsec(p))
+
+
+def some[A](p: Parsec[A]) -> Parsec[T.List[A]] =
+    """
+    some :: Parsec e s a -> Parsec e s [a]
+    -- p one or more times
+    """
+    asParsec(p).__bind__(x => many(p).__fmap__(xs => [x] + xs))
+
+
+def \optional[A](p: Parsec[A]) -> Parsec[Maybe[A]] =
+    """
+    optional :: Parsec e s a -> Parsec e s (Maybe a)
+    """
+    _C.optional(asParsec(p))
+
+
+def option[A, B](x: A, p: Parsec[B]) -> Parsec[A | B] =
+    """
+    option :: a -> Parsec e s a -> Parsec e s a
+    -- p, or x if it fails without consuming input
+    """
+    _Alt(asParsec(p), _Pure(x))
+
+
+def choice[A](ps: Parsec[A]$[]) -> Parsec[A] =
+    """
+    choice :: Foldable f => f (Parsec e s a) -> Parsec e s a
+    """
+    asParsec(_C.choice(ps))
+
+
+def between[A](\open: Parsec[T.Any], close: Parsec[T.Any], p: Parsec[A]) -> Parsec[A] =
+    """
+    between :: Parsec e s open -> Parsec e s close -> Parsec e s a -> Parsec e s a
+    """
+    _C.between(asParsec(\open), asParsec(close), asParsec(p))
+
+
+def eitherP[A, B](p: Parsec[A], q: Parsec[B]) -> Parsec[Either[A, B]] =
+    """
+    eitherP :: Parsec e s a -> Parsec e s b -> Parsec e s (Either a b)
+    """
+    _C.eitherP(asParsec(p), asParsec(q))
+
+
+def \count[A](n: int, p: Parsec[A]) -> Parsec[T.List[A]] =
+    """
+    count :: Int -> Parsec e s a -> Parsec e s [a]
+    -- p exactly n times
+    """
+    asParsec(_C.count(n, asParsec(p)))
+
+
+def count_[A](least: int, most: int, p: Parsec[A]) -> Parsec[T.List[A]] =
+    """
+    count' :: Int -> Int -> Parsec e s a -> Parsec e s [a]
+    -- p from least to most times
+    """
+    asParsec(_C.count_(least, most, asParsec(p)))
+
+
+def sepBy[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
+    """
+    sepBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
+    """
+    _C.sepBy(asParsec(p), asParsec(sep))
+
+
+def sepBy1[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
+    """
+    sepBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
+    """
+    _C.sepBy1(asParsec(p), asParsec(sep))
+
+
+def endBy[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
+    """
+    endBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
+    """
+    _C.endBy(asParsec(p), asParsec(sep))
+
+
+def endBy1[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
+    """
+    endBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
+    """
+    _C.endBy1(asParsec(p), asParsec(sep))
+
+
+def sepEndBy[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
+    """
+    sepEndBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
+    -- separated by sep, optionally ending with it
+    """
+    _C.sepEndBy(asParsec(p), asParsec(sep))
+
+
+def sepEndBy1[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
+    """
+    sepEndBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
+    """
+    _C.sepEndBy1(asParsec(p), asParsec(sep))
+
+
+def manyTill[A](p: Parsec[A], end: Parsec[T.Any]) -> Parsec[T.List[A]] =
+    """
+    manyTill :: Parsec e s a -> Parsec e s end -> Parsec e s [a]
+    -- p until end succeeds
+    """
+    _C.manyTill(asParsec(p), asParsec(end))
+
+
+def manyTill_[A, B](p: Parsec[A], end: Parsec[B]) -> Parsec[(T.List[A]; B)] =
+    """
+    manyTill_ :: Parsec e s a -> Parsec e s end -> Parsec e s ([a], end)
+    """
+    _C.manyTill_(asParsec(p), asParsec(end))
+
+
+def someTill[A](p: Parsec[A], end: Parsec[T.Any]) -> Parsec[T.List[A]] =
+    """
+    someTill :: Parsec e s a -> Parsec e s end -> Parsec e s [a]
+    """
+    _C.someTill(asParsec(p), asParsec(end))
+
+
+def someTill_[A, B](p: Parsec[A], end: Parsec[B]) -> Parsec[(T.List[A]; B)] =
+    """
+    someTill_ :: Parsec e s a -> Parsec e s end -> Parsec e s ([a], end)
+    """
+    _C.someTill_(asParsec(p), asParsec(end))
+
+
+def skipMany(p: Parsec[T.Any]) -> Parsec[Unit] =
+    """
+    skipMany :: Parsec e s a -> Parsec e s ()
+    """
+    _C.skipMany(asParsec(p))
+
+
+def skipSome(p: Parsec[T.Any]) -> Parsec[Unit] =
+    """
+    skipSome :: Parsec e s a -> Parsec e s ()
+    """
+    _C.skipSome(asParsec(p))
+
+
+def skipCount(n: int, p: Parsec[T.Any]) -> Parsec[Unit] =
+    """
+    skipCount :: Int -> Parsec e s a -> Parsec e s ()
+    """
+    asParsec(_C.skipCount(n, asParsec(p)))
+
+
+def skipManyTill[B](p: Parsec[T.Any], end: Parsec[B]) -> Parsec[B] =
+    """
+    skipManyTill :: Parsec e s a -> Parsec e s end -> Parsec e s end
+    -- p until end succeeds, giving end's result
+    """
+    _C.skipManyTill(asParsec(p), asParsec(end))
+
+
+def skipSomeTill[B](p: Parsec[T.Any], end: Parsec[B]) -> Parsec[B] =
+    """
+    skipSomeTill :: Parsec e s a -> Parsec e s end -> Parsec e s end
+    """
+    _C.skipSomeTill(asParsec(p), asParsec(end))
+
+
+__all__ = [
+    "tokens",
+    "Parsec",
+    "asParsec",
+    "lazy",
+    "runParser",
+    "parse",
+    "runParser_",
+    "parseMaybe",
+    "parseTest",
+    "parseError",
+    "failure",
+    "fancyFailure",
+    "unexpected",
+    "customFailure",
+    "region",
+    "registerParseError",
+    "registerFailure",
+    "registerFancyFailure",
+    "label",
+    "hidden",
+    "try_",
+    "lookAhead",
+    "notFollowedBy",
+    "withRecovery",
+    "observing",
+    "eof",
+    "token",
+    "satisfy",
+    "single",
+    "anySingle",
+    "anySingleBut",
+    "oneOf",
+    "noneOf",
+    "chunk",
+    "takeWhileP",
+    "takeWhile1P",
+    "takeP",
+    "takeRest",
+    "atEnd",
+    "getParserState",
+    "getInput",
+    "getOffset",
+    "getSourcePos",
+    "updateParserState",
+    "setParserState",
+    "setInput",
+    "setOffset",
+    "match_",
+    "many",
+    "some",
+    "optional",
+    "option",
+    "choice",
+    "between",
+    "eitherP",
+    "count",
+    "count_",
+    "sepBy",
+    "sepBy1",
+    "endBy",
+    "endBy1",
+    "sepEndBy",
+    "sepEndBy1",
+    "manyTill",
+    "manyTill_",
+    "someTill",
+    "someTill_",
+    "skipMany",
+    "skipSome",
+    "skipCount",
+    "skipManyTill",
+    "skipSomeTill",
+    (<?>).__name__,
+]
+
+__all__.extend(_Pos.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_State_.__all__)  # NOQA
+__all__.extend(_Stream.__all__)  # NOQA
+__all__.extend(_Error_.__all__)  # NOQA

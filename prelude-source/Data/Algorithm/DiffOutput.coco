@@ -1,0 +1,157 @@
+"""
+Data.Algorithm.DiffOutput (the Diff package): diffs of lines, in the format of
+the diff command.
+
+    putStr(ppDiff(getGroupedDiff(lines(old), lines(new))))
+"""
+
+import typing as T
+import re as _re
+
+from prelude.Data.Algorithm.Diff import Diff, First, Second, Both
+
+
+data LineRange(lrNumbers: (int; int), lrContents: T.List[str]):
+    """
+    data LineRange = LineRange {lrNumbers :: (LineNo, LineNo), lrContents :: [String]}
+    -- the first and last line, counting from 1
+    """
+
+
+union DiffOperation[A]:
+    """
+    data DiffOperation a = Deletion a LineNo | Addition a LineNo | Change a a
+    """
+    data Deletion(left: A, line: int)
+    data Addition(right: A, line: int)
+    data Change(left: A, right: A)
+
+
+def _range(start: int, contents: T.List[str]) -> LineRange =
+    LineRange((start, start + len(contents) - 1), contents)
+
+
+case def _operations:
+    """The operations that some differences make, starting at a line of each file."""
+    type(left: int, right: int, diffs: T.List[Diff[T.List[str]]], done: T.List[DiffOperation[LineRange]]) -> T.List[
+        DiffOperation[LineRange]
+    ]
+    case(_, _, [], done) = done
+    case(left, right, [Both(xs, _)] + rest, done) = _operations(left + len(xs), right + len(xs), rest, done)
+    case(left, right, [First(xs), Second(ys)] + rest, done) = _change(left, right, xs, ys, rest, done)
+    case(left, right, [Second(ys), First(xs)] + rest, done) = _change(left, right, xs, ys, rest, done)
+    case(left, right, [Second(ys)] + rest, done) =
+        _operations(left, right + len(ys), rest, done + [Addition(_range(right, ys), left - 1)])
+    case(left, right, [First(xs)] + rest, done) =
+        _operations(left + len(xs), right, rest, done + [Deletion(_range(left, xs), right - 1)])
+
+
+def _change(
+    left: int,
+    right: int,
+    xs: T.List[str],
+    ys: T.List[str],
+    rest: T.List[Diff[T.List[str]]],
+    done: T.List[DiffOperation[LineRange]],
+) -> T.List[DiffOperation[LineRange]] =
+    _operations(left + len(xs), right + len(ys), rest, done + [Change(_range(left, xs), _range(right, ys))])
+
+
+def diffToLineRanges(diffs: Diff[T.List[str]]$[]) -> T.List[DiffOperation[LineRange]] =
+    """
+    diffToLineRanges :: [Diff [String]] -> [DiffOperation LineRange]
+    """
+    _operations(1, 1, list(diffs), [])
+
+
+case def _shown_range:
+    type(numbers: (int; int)) -> str
+    case((start, ==start)) = str(start)
+    case((start, end)) = f"{start},{end}"
+
+
+def _shown_lines(mark: str, lines: str[]) -> T.List[str] = [f"{mark} {line}" for line in lines]
+
+
+case def _shown_operation:
+    type(op: DiffOperation[LineRange]) -> T.List[str]
+    case(Deletion(LineRange(numbers, contents), line)) =
+        [f"{_shown_range(numbers)}d{line}"] + _shown_lines("<", contents)
+    case(Addition(LineRange(numbers, contents), line)) =
+        [f"{line}a{_shown_range(numbers)}"] + _shown_lines(">", contents)
+    case(Change(LineRange(olds, old), LineRange(news, new))) =
+        [f"{_shown_range(olds)}c{_shown_range(news)}"] + _shown_lines("<", old) + ["---"] + _shown_lines(">", new)
+
+
+def prettyDiffs(ops: DiffOperation[LineRange]$[]) -> str =
+    """
+    prettyDiffs :: [DiffOperation LineRange] -> Doc
+    -- (a str here)
+    """
+    "\n".join(line for op in ops for line in _shown_operation(op))
+
+
+def ppDiff(diffs: Diff[T.List[str]]$[]) -> str =
+    """
+    ppDiff :: [Diff [String]] -> String
+    -- what the diff command would print
+    """
+    prettyDiffs(diffToLineRanges(diffs)) + "\n"
+
+
+_header = _re.compile(r"(\d+)(?:,(\d+))?([adc])(\d+)(?:,(\d+))?")
+
+
+def _spanned(mark: str, lines: str[]) -> (T.List[str]; str[]) =
+    """The contents of the lines at the start that have mark, and the other lines."""
+    ([line[2:] for line in lines[:n]], lines[n:]) where:
+        n = next((i for i, line in enumerate(lines) if not line.startswith(mark)), len(lines))
+
+
+def _parse_operation(op: T.Any, rest: str[]) -> (T.List[DiffOperation[LineRange]]; str[]):
+    """The operation that a header and the lines after it say, and the lines after those."""
+    start, end, kind, start2, end2 = op.groups()
+    left = (int(start), int(end or start))
+    right = (int(start2), int(end2 or start2))
+    olds, after_olds = _spanned("<", rest)
+    news, after_news = _spanned(">", after_olds[1:] if kind == "c" else rest)
+    match kind:
+        case "d":
+            return ([Deletion(LineRange(left, olds), right[0])], after_olds)
+        case "a":
+            return ([Addition(LineRange(right, news), left[0])], after_news)
+        case _ if after_olds and after_olds[0] == "---":
+            return ([Change(LineRange(left, olds), LineRange(right, news))], after_news)
+        case _:
+            return ([], after_olds)
+
+
+def _parse_diffs(lines: str[], done: T.List[DiffOperation[LineRange]]) -> T.List[DiffOperation[LineRange]]:
+    if not lines:
+        return done
+    op = _header.match(lines[0])
+    if op is None:
+        return _parse_diffs(lines[1:], done)
+    ops, rest = _parse_operation(op, lines[1:])
+    return _parse_diffs(rest, done + ops)
+
+
+def parsePrettyDiffs(text: str) -> T.List[DiffOperation[LineRange]] =
+    """
+    parsePrettyDiffs :: String -> [DiffOperation LineRange]
+    -- reads what ppDiff writes, skipping lines that it doesn't understand
+    """
+    _parse_diffs(text.splitlines(), [])
+
+
+__all__ = [
+    "LineRange",
+    "DiffOperation",
+    "Deletion",
+    "Addition",
+    "Change",
+    "diffToLineRanges",
+    "prettyDiffs",
+    "ppDiff",
+    "parsePrettyDiffs",
+]

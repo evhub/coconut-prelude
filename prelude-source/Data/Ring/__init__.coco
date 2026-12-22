@@ -1,0 +1,4 @@
+"""
+Data.Ring: only has Data.Ring.Ordered in it. The Ring class itself is in
+Data.Semiring.
+"""

@@ -1,0 +1,322 @@
+"""
+Text.Megaparsec.Error: parse errors, and how they're shown. str(bundle)
+gives the message that's meant for people (errorBundlePretty):
+
+    settings.conf:3:9:
+      |
+    3 | port = 80a
+      |         ^
+    unexpected 'a'
+    expecting digit or end of line
+"""
+
+import typing as T
+
+from prelude.base.instances import overloaded
+from prelude.base.types import Maybe, Just, Nothing, nothing, Ordering, LT, EQ, GT
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Text.Megaparsec.Pos import SourcePos, Pos, sourcePosPretty
+from prelude.Text.Megaparsec.State import PosState
+from prelude.Text.Megaparsec.Stream import showTokens, tokensLength, _source, _pos_state, _moves, _line_at
+from prelude.Text.Megaparsec.Unicode import stringLength
+
+
+union ErrorItem:
+    """
+    data ErrorItem t = Tokens (NonEmpty t) | Label (NonEmpty Char) | EndOfInput
+    -- something that was found or expected; the tokens are a str or bytes if
+    --  that's what was being parsed, and otherwise a tuple
+    """
+    data Tokens(tokens: T.Any)
+    data Label(label: str)
+    data EndOfInput()
+
+
+union ErrorFancy:
+    """
+    data ErrorFancy e = ErrorFail String                     -- fail was used
+                      | ErrorIndentation Ordering Pos Pos    -- how it should compare, to what, and what it was
+                      | ErrorCustom e
+    """
+    data ErrorFail(message: str)
+    data ErrorIndentation(ordering: Ordering, reference: Pos, actual: Pos)
+    data ErrorCustom(error: T.Any)
+
+
+union ParseError:
+    """
+    data ParseError s e = TrivialError Int (Maybe (ErrorItem (Token s))) (Set (ErrorItem (Token s)))
+                        | FancyError Int (Set (ErrorFancy e))
+    -- an error at some offset in the input: what was unexpected and
+    --  everything that was expected, or one that the parser itself reported
+    """
+    data TrivialError(offset: int, unexpected: Maybe[ErrorItem], expected: T.FrozenSet[ErrorItem])
+    data FancyError(offset: int, errors: T.FrozenSet[ErrorFancy])
+
+    with:
+        def __mappend__(self, other: ParseError) -> ParseError = mergeError(self, other)
+
+        @staticmethod
+        def __mempty__() -> ParseError = TrivialError(0, nothing, fs{})
+
+        def __str__(self) -> str = parseErrorPretty(self)
+
+
+data ParseErrorBundle(bundleErrors: NonEmpty[ParseError], bundlePosState: PosState):
+    """
+    data ParseErrorBundle s e = ParseErrorBundle {bundleErrors :: NonEmpty (ParseError s e),
+                                                  bundlePosState :: PosState s}
+    -- errors in the order of their offsets, with what it takes to show them
+    """
+    def __str__(self) -> str = errorBundlePretty(self)
+
+
+case def mapParseError:
+    """
+    mapParseError :: Ord e' => (e -> e') -> ParseError s e -> ParseError s e'
+    -- changes the custom errors
+    """
+    type(func: T.Any -> T.Any, err: ParseError) -> ParseError
+    case(func, FancyError(offset, errors)) = FancyError(
+        offset, frozenset(ErrorCustom(func(e.error)) if e `isinstance` ErrorCustom else e for e in errors)
+    )
+    case(_, err) = err
+
+
+errorOffset = .offset
+
+
+def setErrorOffset(offset: int, err: ParseError) -> ParseError =
+    """
+    setErrorOffset :: Int -> ParseError s e -> ParseError s e
+    """
+    err._replace(offset=offset)
+
+
+def _item_key(item: ErrorItem) -> T.Any:
+    match item:
+        case Tokens(toks):
+            return (0, toks if toks `isinstance` (str, bytes) else str(toks))
+        case Label(label):
+            return (1, label)
+        case EndOfInput():
+            return (2, "")
+
+
+case def _latest:
+    """The greater of two unexpected items."""
+    type(x: Maybe[ErrorItem], y: Maybe[ErrorItem]) -> Maybe[ErrorItem]
+    case(Just(x), Just(y)) = Just(max(y, x, key=_item_key))
+    case(Nothing(), y) = y
+    case(x, Nothing()) = x
+
+
+case def mergeError:
+    """
+    mergeError :: (Stream s, Ord e) => ParseError s e -> ParseError s e -> ParseError s e
+    -- the error that got further, or both if they're at the same offset
+    --  (where a fancy error hides a trivial one)
+    """
+    type(e1: ParseError, e2: ParseError) -> ParseError
+    case(e1, e2 if e1.offset < e2.offset) = e2
+    case(e1, e2 if e1.offset > e2.offset) = e1
+    case(TrivialError(offset, u1, x1), TrivialError(_, u2, x2)) = TrivialError(offset, _latest(u1, u2), x1 | x2)
+    case(FancyError(offset, x1), FancyError(_, x2)) = FancyError(offset, x1 | x2)
+    case(e1 `isinstance` FancyError, _) = e1
+    case(_, e2) = e2
+
+
+# Showing errors:
+
+
+@overloaded
+def showErrorComponent(err: T.Any) -> str =
+    """
+    showErrorComponent :: ShowErrorComponent e => e -> String
+    -- how a custom error is shown, which is with str unless its type
+    --  defines __showErrorComponent__
+    """
+    str(err)
+
+
+@overloaded
+def errorComponentLen(_: T.Any) -> int =
+    """
+    errorComponentLen :: ShowErrorComponent e => e -> Int
+    -- how many columns of the line to underline for a custom error, which is
+    --  1 unless its type defines __errorComponentLen__
+    """
+    1
+
+
+def showErrorItem(item: ErrorItem) -> str:
+    """
+    showErrorItem :: VisualStream s => ErrorItem (Token s) -> String
+    """
+    match item:
+        case Tokens(toks):
+            return showTokens(toks)
+        case Label(label):
+            return label
+        case EndOfInput():
+            return "end of input"
+
+
+def _show_fancy(err: ErrorFancy) -> str:
+    match err:
+        case ErrorFail(message):
+            return message
+        case ErrorIndentation(ordering, reference, actual):
+            return f"incorrect indentation (got {actual}, should be {_order_words[type(ordering)]} {reference})"
+        case ErrorCustom(error):
+            return showErrorComponent(error)
+
+
+_order_words: T.Dict[T.Any, str] = {LT: "less than", EQ: "equal to", GT: "greater than"}
+
+
+def _fancy_key(err: ErrorFancy) -> T.Any:
+    match err:
+        case ErrorFail(message):
+            return (0, message)
+        case ErrorIndentation(_, reference, actual):
+            return (1, f"{reference:9} {actual:9}")
+        case ErrorCustom(error):
+            return (2, showErrorComponent(error))
+
+
+def _or_list(xs: T.List[str]) -> str = (
+    " or ".join(xs) if len(xs) <= 2
+    else ", ".join(xs[:-1]) + ", or " + xs[-1]
+)
+
+
+def _show_items(prefix: str, items: ErrorItem$[]) -> str =
+    f"{prefix} {_or_list(shown)}\n" if shown else "" where:
+        shown = sorted({showErrorItem(item) for item in items})
+
+
+def parseErrorTextPretty(err: ParseError) -> str:
+    """
+    parseErrorTextPretty :: (VisualStream s, ShowErrorComponent e) => ParseError s e -> String
+    -- the error's message, without its position
+    """
+    match err:
+        case TrivialError(_, unexpected, expected):
+            return (
+                _show_items("unexpected", (unexpected.x,) if unexpected `isinstance` Just else ())
+                + _show_items("expecting", expected)
+            ) or "unknown parse error\n"
+        case FancyError(_, errors):
+            return "".join(
+                line + "\n" for line in map(_show_fancy, sorted(errors, key=_fancy_key))
+            ) or "unknown fancy parse error\n"
+
+
+def parseErrorPretty(err: ParseError) -> str =
+    """
+    parseErrorPretty :: (VisualStream s, ShowErrorComponent e) => ParseError s e -> String
+    -- the error with its offset (which is all that's known without the input)
+    """
+    f"offset={err.offset}:\n{parseErrorTextPretty(err)}"
+
+
+def _error_length(err: ParseError) -> int:
+    match err:
+        case TrivialError(_, Just(Tokens(toks)), _):
+            return tokensLength(toks)
+        case TrivialError(_, _, _):
+            return 1
+        case FancyError(_, errors):
+            return max([1] + [errorComponentLen(e.error) for e in errors if e `isinstance` ErrorCustom])
+
+
+def errorBundlePrettyWith(\format: (Maybe[str], SourcePos, ParseError) -> str, bundle: ParseErrorBundle) -> str =
+    """
+    errorBundlePrettyWith :: (Maybe String -> SourcePos -> ParseError s e -> String) -> ParseErrorBundle s e -> String
+    -- shows each error with a function of the line it's on, its position,
+    --  and the error itself
+    """
+    "".join(map((src, err) => \format(_line_at(src), src.pos, err), sources, errors)) where:
+        errors = [bundle.bundleErrors.head] + bundle.bundleErrors.tail
+        sources = _moves(map(errorOffset, errors), _source(bundle.bundlePosState))
+
+
+case def _show_line:
+    """The line an error is on, with the error underlined."""
+    type(line: Maybe[str], pos: SourcePos, length: int) -> str
+    case(Nothing(), _, _) = ""
+    case(Just(line), pos, length) = f"{margin}|\n{number} | {line}\n{margin}| {' ' * before}{'^' * width}\n" where:
+        number = str(pos.sourceLine)
+        margin = " " * (len(number) + 1)
+        before = pos.sourceColumn - 1
+        width = max(1, min(length, stringLength(line) - before + 1))
+
+
+def errorBundlePretty(bundle: ParseErrorBundle) -> str =
+    """
+    errorBundlePretty :: (VisualStream s, TraversableStream s, ShowErrorComponent e) => ParseErrorBundle s e -> String
+    -- every error, with its position and the line it's on
+    """
+    errorBundlePrettyWith(
+        (line, pos, err) => (
+            f"\n{sourcePosPretty(pos)}:\n{_show_line(line, pos, _error_length(err))}{parseErrorTextPretty(err)}"
+        ),
+        bundle,
+    )[1:]
+
+
+def errorBundlePrettyForGhcPreProcessors(bundle: ParseErrorBundle) -> str =
+    """
+    errorBundlePrettyForGhcPreProcessors :: ... => ParseErrorBundle s e -> String
+    -- each error as name:line:column:message, as compilers show them
+    """
+    errorBundlePrettyWith(
+        (_, pos, err) => (
+            parseErrorTextPretty(err).splitlines()
+            |> lines => lines[0] if len(lines) == 1 else "\n".join(" " + line for line in lines)
+            |> message => f"{sourcePosPretty(pos)}:{message}"
+        ),
+        bundle,
+    )
+
+
+def attachSourcePos(offset: T.Any -> int, xs: T.Any$[], pst: PosState) -> (T.List[(T.Any; SourcePos)]; PosState) =
+    """
+    attachSourcePos :: (Traversable t, TraversableStream s) => (a -> Int) -> t a -> PosState s -> (t (a, SourcePos), PosState s)
+    -- pairs each item with the position of its offset (the items must be in
+    --  the order of their offsets)
+    """
+    (list(zip(items, map(.pos, sources))), _pos_state(([start] + sources)[-1])) where:
+        items = list(xs)
+        start = _source(pst)
+        sources = _moves(map(offset, items), start)
+
+
+__all__ = [
+    "Tokens",
+    "Label",
+    "EndOfInput",
+    "ErrorFail",
+    "ErrorIndentation",
+    "ErrorCustom",
+    "TrivialError",
+    "FancyError",
+    "ErrorItem",
+    "ErrorFancy",
+    "ParseError",
+    "ParseErrorBundle",
+    "mapParseError",
+    "errorOffset",
+    "setErrorOffset",
+    "mergeError",
+    "showErrorComponent",
+    "errorComponentLen",
+    "showErrorItem",
+    "parseErrorTextPretty",
+    "parseErrorPretty",
+    "errorBundlePrettyWith",
+    "errorBundlePretty",
+    "errorBundlePrettyForGhcPreProcessors",
+    "attachSourcePos",
+]

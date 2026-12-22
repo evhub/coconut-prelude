@@ -1,0 +1,80 @@
+"""
+Text.Megaparsec.Pos: positions in the text being parsed. Haskell's Pos (a
+number that can't be zero or negative) is an int here.
+"""
+
+type Pos = int
+
+
+class InvalidPosException(ValueError):
+    """
+    newtype InvalidPosException = InvalidPosException Int
+    -- what mkPos raises for a number that isn't positive
+    """
+
+
+def mkPos(n: int) -> Pos:
+    """
+    mkPos :: Int -> Pos
+    """
+    if n <= 0:
+        raise InvalidPosException(n)
+    return n
+
+
+def unPos(pos: Pos) -> int =
+    """
+    unPos :: Pos -> Int
+    """
+    pos
+
+
+#: pos1 :: Pos
+pos1: Pos = 1
+
+#: defaultTabWidth :: Pos
+defaultTabWidth: Pos = 8
+
+
+data SourcePos(sourceName: str, sourceLine: Pos, sourceColumn: Pos):
+    """
+    data SourcePos = SourcePos {sourceName :: FilePath, sourceLine :: Pos, sourceColumn :: Pos}
+    -- lines and columns count from 1; str(pos) is sourcePosPretty(pos)
+    """
+    def __str__(self) -> str = sourcePosPretty(self)
+
+
+sourceName = .sourceName
+sourceLine = .sourceLine
+sourceColumn = .sourceColumn
+
+
+def initialPos(name: str) -> SourcePos =
+    """
+    initialPos :: FilePath -> SourcePos
+    """
+    SourcePos(name, pos1, pos1)
+
+
+def sourcePosPretty(pos: SourcePos) -> str =
+    """
+    sourcePosPretty :: SourcePos -> String
+    -- name:line:column, or just line:column if the name is empty
+    """
+    (f"{pos.sourceName}:" if pos.sourceName else "") + f"{pos.sourceLine}:{pos.sourceColumn}"
+
+
+__all__ = [
+    "Pos",
+    "InvalidPosException",
+    "mkPos",
+    "unPos",
+    "pos1",
+    "defaultTabWidth",
+    "SourcePos",
+    "sourceName",
+    "sourceLine",
+    "sourceColumn",
+    "initialPos",
+    "sourcePosPretty",
+]

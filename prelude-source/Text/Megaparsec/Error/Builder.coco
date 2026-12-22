@@ -1,0 +1,133 @@
+"""
+Text.Megaparsec.Error.Builder: building ParseErrors, mostly for tests.
+
+    parse(char("a"), "", "b") == Left of a bundle with err(0, utok("b") <> etok("a"))
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.base.classes import asTypeOf
+from prelude.Text.Megaparsec.Error import (
+    ErrorItem,
+    ErrorFancy,
+    Tokens,
+    Label,
+    EndOfInput,
+    ParseError,
+    TrivialError,
+    FancyError,
+    _latest,
+)
+
+
+data ET(unexpected: Maybe[ErrorItem], expected: T.FrozenSet[ErrorItem]):
+    """
+    data ET s = ET (Maybe (ErrorItem (Token s))) (Set (ErrorItem (Token s)))
+    -- the parts of a TrivialError, combined with <>
+    """
+
+    def __mappend__(self, other: ET) -> ET =
+        ET(_latest(self.unexpected, other.unexpected), self.expected | other.expected)
+
+    @staticmethod
+    def __mempty__() -> ET = ET(nothing, fs{})
+
+
+data EF(errors: T.FrozenSet[ErrorFancy]):
+    """
+    newtype EF e = EF (Set (ErrorFancy e))
+    -- the parts of a FancyError, combined with <>
+    """
+    def __mappend__(self, other: EF) -> EF = EF(self.errors | other.errors)
+
+    @staticmethod
+    def __mempty__() -> EF = EF(fs{})
+
+
+def err(offset: int, parts: ET) -> ParseError =
+    """
+    err :: Int -> ET s -> ParseError s e
+    """
+    TrivialError(offset, items.unexpected, items.expected) where:
+        items = parts `asTypeOf` ueof
+
+
+def errFancy(offset: int, parts: EF) -> ParseError =
+    """
+    errFancy :: Int -> EF e -> ParseError s e
+    """
+    FancyError(offset, (parts `asTypeOf` EF(fs{})).errors)
+
+
+def _unexpect(item: ErrorItem) -> ET = ET(Just(item), fs{})
+
+
+def _expect(item: ErrorItem) -> ET = ET(nothing, fs{item})
+
+
+case def _tokens:
+    type(toks: T.Any) -> ErrorItem
+    case(toks if not toks) = EndOfInput()
+    case(toks `isinstance` (str, bytes)) = Tokens(toks)
+    case(toks) = Tokens(tuple(toks))
+
+
+def _token(tok: T.Any) -> ErrorItem = _tokens(tok if tok `isinstance` (str, bytes) else (tok,))
+
+
+def _label(name: str) -> ErrorItem:
+    if not name:
+        raise ValueError("Text.Megaparsec.Error.Builder: empty label")
+    return Label(name)
+
+
+#: utok :: Token s -> ET s
+#: -- an unexpected token
+utok = _token ..> _unexpect
+
+#: utoks :: Tokens s -> ET s
+utoks = _tokens ..> _unexpect
+
+#: ulabel :: String -> ET s
+ulabel = _label ..> _unexpect
+
+#: ueof :: ET s
+ueof: ET = _unexpect(EndOfInput())
+
+#: etok :: Token s -> ET s
+#: -- an expected token
+etok = _token ..> _expect
+
+#: etoks :: Tokens s -> ET s
+etoks = _tokens ..> _expect
+
+#: elabel :: String -> ET s
+elabel = _label ..> _expect
+
+#: eeof :: ET s
+eeof: ET = _expect(EndOfInput())
+
+
+def fancy(error: ErrorFancy) -> EF =
+    """
+    fancy :: ErrorFancy e -> EF e
+    """
+    EF(fs{error})
+
+
+__all__ = [
+    "ET",
+    "EF",
+    "err",
+    "errFancy",
+    "utok",
+    "utoks",
+    "ulabel",
+    "ueof",
+    "etok",
+    "etoks",
+    "elabel",
+    "eeof",
+    "fancy",
+]

@@ -1,0 +1,57 @@
+"""
+Text.Megaparsec.Debug: seeing what a parser does. dbg("name", p) is p, but
+each time it runs, it prints to stderr the input that it was given, what it
+matched, and its result or error (with COK, CERR, EOK, or EERR for whether
+it consumed input, and whether it succeeded).
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.Debug.Trace import trace
+from prelude.Text.Megaparsec import Parsec, asParsec, parseErrorPretty, showErrorItem, showTokens
+from prelude.Text.Megaparsec import _Watch, _Ok, _Failed, _St, _Reply, _chunk
+
+
+def dbg[A](name: str, p: Parsec[A]) -> Parsec[A] =
+    """
+    dbg :: (MonadParsecDbg e s m, Show a) => String -> m a -> m a
+    """
+    _Watch(asParsec(p), _report$(name, show))
+
+
+def dbg_[A](name: str, p: Parsec[A]) -> Parsec[A] =
+    """
+    dbg' :: MonadParsecDbg e s m => String -> m a -> m a
+    -- doesn't show the result
+    """
+    _Watch(asParsec(p), _report$(name, const("NOT SHOWN")))
+
+
+def _report(name: str, show_value: T.Any -> str, st: _St, start: int, reply: _Reply) -> None =
+    trace("".join(f"{name}> {line}\n" for line in lines), None) where:
+        length = reply.index + reply.state.shift - (start + st.shift)
+        given = _show_stream(_chunk(st.inp, start, start + 40))
+        matched = _show_stream(_chunk(st.inp, start, start + length))
+        lines = f"IN: {given}\n{_describe(show_value, matched, reply)}".split("\n")
+
+
+case def _describe:
+    type(show_value: T.Any -> str, matched: str, reply: _Reply) -> str
+    case(show_value, matched, _Ok(x, _, _, hints, consumed)) = (
+        f"MATCH ({'COK' if consumed else 'EOK'}): {matched}\nVALUE: {show_value(x)}\n"
+        + f"HINTS: [{','.join(sorted(map(showErrorItem, hints)))}]"
+    )
+    case(_, matched, _Failed(err, _, _, consumed)) =
+        f"MATCH ({'CERR' if consumed else 'EERR'}): {matched}\nERROR:\n{parseErrorPretty(err)[:-1]}"
+
+
+def _show_stream(toks: T.Any) -> str =
+    "<EMPTY>" if not len(toks) else shown if len(shown) <= 40 else shown[:40] + " <…>" where:
+        shown = showTokens(toks)
+
+
+__all__ = [
+    "dbg",
+    "dbg_",
+]

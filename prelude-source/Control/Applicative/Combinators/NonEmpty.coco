@@ -1,0 +1,7 @@
+"""
+Control.Applicative.Combinators.NonEmpty (the parser-combinators package):
+the same as Control.Monad.Combinators.NonEmpty.
+"""
+
+from prelude.Control.Monad.Combinators.NonEmpty import *  # NOQA (re-exported)
+from prelude.Control.Monad.Combinators.NonEmpty import __all__  # NOQA (re-exported)

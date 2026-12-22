@@ -1,0 +1,7 @@
+"""
+Control.Applicative.Permutations (the parser-combinators package): the same
+as Control.Monad.Permutations.
+"""
+
+from prelude.Control.Monad.Permutations import *  # NOQA (re-exported)
+from prelude.Control.Monad.Permutations import __all__  # NOQA (re-exported)

@@ -1,0 +1,45 @@
+"""
+Data.Star: semirings with a Kleene star, which is the sum of all of the
+powers of a value: one + a + a*a + .... The star of a relation is what it
+can reach in any number of steps.
+
+Instances: bools, (), tuples, functions into one, and Mod2 and
+Data.Semiring.Tropical. Other types implement __star__ or __aplus__.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.classes import Polymorphic, Deferred, asTypeOf, _is_function, _is_plain_tuple
+from prelude.Data.Semiring import Mod2, plus, times, one
+
+
+case def star:
+    """
+    star :: Star a => a -> a
+    star a = one `plus` aplus a
+    """
+    type(a: T.Any) -> T.Any
+    case(a `isinstance` Polymorphic) = Deferred(a, star)
+    case(a if a `defines` "__star__") = method(a, "__star__")()
+    case(a if a `defines` "__aplus__") = one `plus` method(a, "__aplus__")()
+    case(a `isinstance` (bool, Mod2)) = one `asTypeOf` a
+    case(xs `_is_plain_tuple`) = tuple(map(star, xs))
+    case(f if f `_is_function`) = f ..> star
+    case(a) = noInstance("Star", a)
+
+
+case def aplus:
+    """
+    aplus :: Star a => a -> a
+    aplus a = a `times` star a
+    -- the sum of every power but the zeroth
+    """
+    type(a: T.Any) -> T.Any
+    case(a `isinstance` Polymorphic) = Deferred(a, aplus)
+    case(a if a `defines` "__aplus__") = method(a, "__aplus__")()
+    case(f if f `_is_function`) = f ..> aplus
+    case(a) = a `times` star(a)
+
+
+__all__ = ["star", "aplus"]

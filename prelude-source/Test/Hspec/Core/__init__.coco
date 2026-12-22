@@ -1,0 +1,4 @@
+"""
+Test.Hspec.Core: what Test.Hspec is made of (the hspec-core package): Spec,
+Hooks, QuickCheck, Formatters, and Runner.
+"""

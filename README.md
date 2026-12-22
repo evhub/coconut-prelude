@@ -109,6 +109,7 @@ unIO(main)
 | `prelude.Data.List` | All of Data.List: `sortOn`, `groupBy`, `permutations`, `subsequences`, `transpose`, `isInfixOf`, `nub`, `zipWith3`, … |
 | `prelude.Data.Maybe`, `.Either`, `.Tuple`, `.Bool`, `.Function`, `.Ord` | `fromMaybe`, `catMaybes`, `partitionEithers`, `on`, `fix`, `comparing`, `Down`, `clamp`, `bool_`, … |
 | `prelude.Data.Monoid`, `.Semigroup` | `Sum`, `Product`, `Min`, `Max`, `Any`, `All`, `First`, `Last`, `Endo`, `Dual`, `Ap`, `Alt` |
+| `prelude.Data.Semiring` (`.Tropical`, `.Directed`), `prelude.Data.Star`, `.Euclidean`, `.Field`, `.Ring.Ordered` | Semirings, rings, and fields (the semirings package): `plus`, `times`, `zero`, `one`, `power`, `Tropical` for shortest paths, `star`, `gcdExt`, … |
 | `prelude.Data.Functor` (`.Identity`, `.Const`, `.Compose`, `.Product`, `.Sum`) | Functor utilities and the standard functors |
 | `prelude.Data.Functor.Contravariant` | `contramap`, `>$<`, `Predicate`, `Comparison`, `Equivalence`, `Op` |
 | `prelude.Data.Bifunctor`, `.Bifoldable`, `.Bitraversable` | `bimap`, `first`, `second`, `bifoldMap`, `bitraverse`, … over `Either`, tuples, and `Const` |
@@ -148,6 +149,7 @@ unIO(main)
 | `prelude.Data.Profunctor` | Profunctors (the profunctors package): `dimap`, `lmap`, `rmap`, Strong (`first_`, `second_`, `strong`), Choice (`left_`, `right_`), Closed (`closed`, `curry_`), Mapping (`map_`), Traversing (`wander` over Control.Lens traversals, `traverseP`), for functions and the `Star`, `Costar`, and `Forget` profunctors |
 | `prelude.Data.Functor.Foldable` | Recursion schemes (the recursion-schemes package): `Fix`, `ListF`, `TreeF`, `project`/`embed`, `cata`, `para`, `histo` (with `Cofree`), `ana`, `apo`, `hylo`, `refix`, `hoist`, all in constant stack space |
 | `prelude.Data.List.Split` | The split package: `splitOn`, `splitWhen`, `chunksOf`, `wordsBy`, `linesBy`, `splitPlaces`, `divvy`, and its `Splitter` combinators (`oneOf`, `dropDelims`, `keepDelimsL`, `condense`, `dropBlanks`, …) |
+| `prelude.Data.Algorithm.Diff` (`.DiffOutput`, `.DiffContext`) | The shortest list of changes between two sequences (the Diff package): `getDiff`, `getGroupedDiff`, and `ppDiff` and `prettyContextDiff`, in the formats of `diff` and `diff -u` |
 | `prelude.Extra` (`Data.List.Extra`, `Control.Monad.Extra`, `Control.Concurrent.Extra`, `Control.Exception.Extra`, `System.Directory.Extra`, `System.IO.Extra`, `System.Time.Extra`, …) | The extra package: `breakOn`, `groupSort`, `nubOrdOn`, `replace`, `whenJustM`, `loopM`, `anyM`, `once`, `Lock`, `Barrier`, `retry`, `listFilesRecursive`, `withTempDir`, `captureOutput`, `showDuration`, … (each module includes the one it extends) |
 | `prelude.Safe` (`.Exact`, `.Foldable`) | Partial functions made safe (the safe package): `headMay`, `headDef`, `headNote`, `tailSafe`, `atMay`, `lookupJustNote`, `minimumMay`, `succSafe`, `takeExactMay`, `zipExact`, … |
 | `prelude.Data.Csv` (`.Streaming`, `.Builder`) | CSV files (the cassava package), decoded by type: `decode(Row, NoHeader(), s)`, `decodeByName(Person, s)`, `encodeDefaultOrderedByName`, custom columns with `deriveCSV`, and errors that say which record and field they're about |
@@ -189,6 +191,7 @@ unIO(main)
 | `prelude.Data.Tagged` | `Tagged`, `retag`, `untag` |
 | `prelude.Test.QuickCheck` | Property-based testing: `quickCheck` on functions whose parameter annotations choose the generators, the `Gen` monad (`choose`, `elements`, `frequency`, `listOf`, `sized`, …), `forAll`, `==>`, `===`, `label`/`classify`, modifiers like `Positive`, shrinking to minimal counterexamples, and `assertProperty` for pytest; random functions (`Fun`, or any `A -> B` annotation), coverage (`cover`, `tabulate`, `checkCoverage`), `within`, `expectFailure`, `quickCheckAll`, and monadic properties (`.Monadic`) |
 | `prelude.Test.HUnit` | Unit tests as values (the HUnit package): `TestList`, `label`, `@?=`, `~?=`, `assertBool`, `runTestTT` |
+| `prelude.Test.Hspec` (`.QuickCheck`, `.Runner`, `.Formatters`, `.Megaparsec`) | Tests that read as a description (the hspec package): `describe`, `it`, `prop`, expectations (`shouldBe`, `shouldSatisfy`, `shouldThrow`, …) that say what went wrong with a colored diff, hooks (`before`, `around`, `beforeAll`, …) that can give examples an argument, `focus`, `pending`, `parallel`, and hspec's command line (`--match`, `--fail-fast`, `--rerun`, …) |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
 | `prelude.Control.Applicative.Backwards`, `.Lift`, `prelude.Data.Functor.Reverse`, `.Constant` | The transformers package's Applicative wrappers: `Backwards` (effects in reverse order), `Lift` and `Errors` (`failure`/`runErrors`: validation that collects every error), and `Reverse` (fold and traverse from the right) |
 | `prelude.Control.Exception` | `catch`, `handle`, `catches`, `try_`, `bracket`, `finally_`, `throwIO`, `evaluate`, `mapException`, … and asynchronous exceptions as in GHC: `throwTo`, `mask`/`uninterruptibleMask`, `allowInterrupt`, interruptible blocking operations, and deadlock detection (`BlockedIndefinitelyOnMVar`, `BlockedIndefinitelyOnSTM`) |
@@ -197,6 +200,8 @@ unIO(main)
 | `prelude.Text.ParserCombinators.ReadP` | Parallel parser combinators: `munch`, `sepBy`, `chainl1`, `between`, `+++`, `<++`, `manyTill`, … |
 | `prelude.Text.ParserCombinators.ReadPrec` | `ReadP` parsers that know their context's precedence: `prec`, `step`, `reset`, `lift`, `readPrec_to_S` |
 | `prelude.Text.Parsec` (`.Char`, `.Combinator`, `.Expr`, `.Token`, `.Language`, `.Perm`, …) | Parsec's committed-choice parser combinators with its error messages (`"name" (line 1, column 3):` / `unexpected "x"` / `expecting digit or ","`): `try_`, `<?>`, `many1`, `sepBy`, `between`, `chainl1`, `manyTill`, `notFollowedBy`, user state, `getPosition`, `buildExpressionParser` for operator tables, and `makeTokenParser` lexers from language definitions (`haskellDef`, `javaStyle`, …); parsers of lists of tokens (`token`, `tokenPrim`), `setInput`, and `permute` for things in any order; `Text.ParserCombinators.Parsec` has Parsec 2's names; stack-safe, with `lazy` for recursive grammars |
+| `prelude.Text.Megaparsec` (`.Char`, `.Char.Lexer`, `.Byte`, `.Byte.Lexer`, `.Byte.Binary`, `.Error`, `.Error.Builder`, `.Debug`) | Parsec's successor (the megaparsec package): error messages that show the line that's wrong, `withRecovery` and `registerParseError` for reporting several errors at once, custom errors, lexers for indentation-sensitive languages (`indentBlock`, `lineFold`), parsers of `str`, `bytes`, or any list of tokens, and `dbg` |
+| `prelude.Control.Monad.Combinators` (`.Expr`, `.NonEmpty`), `prelude.Control.Monad.Permutations` | Combinators for any parser, or anything else with `<\|>` (the parser-combinators package): `sepBy`, `between`, `manyTill`, `someTill`, `skipMany`, `makeExprParser` for operator tables, and `runPermutation` |
 | `prelude.System.Mem` (`.Weak`, `.StableName`) | `performGC`; weak pointers with finalizers (`mkWeak`, `deRefWeak`, `addFinalizer`, and `mkWeakIORef`/`mkWeakMVar`/`mkWeakThreadId`); `makeStableName` |
 | `prelude.GHC.Stack`, `.Records`, `.Exts`, `.Float`, `.Conc` | `callStack`/`prettyCallStack`; `getField`; `the`, `sortWith`, `groupWith`; `castDoubleToWord64`, …; `threadStatus`, `labelThread`, … |
 | `prelude.Debug.Trace` | `trace`, `traceShow`, `traceShowId`, `traceM`, `traceStack`, …; `traceEvent` and `traceMarker` log to Python's `logging` |
@@ -324,6 +329,17 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.10.0
+
+- **Megaparsec** (`Text.Megaparsec`), with its lexers, error messages, and error recovery, and the parser-combinators package, whose combinators work with any parser.
+- **Hspec** (`Test.Hspec`): specs, expectations, hooks, and a test runner with hspec's options and output.
+- **Semirings** (`Data.Semiring`), Euclidean domains, fields, and ordered rings.
+- **Diffs** (`Data.Algorithm.Diff`).
+- `State`, `Reader`, and `Writer` actions, such as `Control.Monad.State`'s `modify`, now work inside of transformers too, as they do in mtl.
+- `many` and `some` work for any monad with `<|>`, and collecting many results takes linear time.
+- QuickCheck properties can be `IO` actions, such as HUnit's and Hspec's assertions.
+- pyright understands `fmap(f, p)` when `f` is a constructor and the result is given to something typed.
 
 ## Changes in 0.9.0
 

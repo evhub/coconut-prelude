@@ -1,0 +1,113 @@
+"""
+Control.Monad.Combinators.Expr (the parser-combinators package): parsers of
+expressions from tables of operators, for any monad with <|>.
+
+makeExprParser(term, table) parses expressions over term. The table is a
+list of precedence levels, tightest first, each a list of operators whose
+parser gives the function to apply:
+
+    from prelude.Text.Megaparsec import *
+    from prelude.Text.Megaparsec.Char import space
+    import prelude.Text.Megaparsec.Char.Lexer as L
+
+    symbol = L.symbol$(space)
+    number = L.lexeme(space, L.decimal)
+
+    def binary(name, f) = InfixL(symbol(name) |> fmap$(const(f)))
+
+    term = lazy(() => between(symbol("("), symbol(")"), expr) <|> number)
+    expr = makeExprParser(term, [
+        [Prefix(symbol("-") |> fmap$(const((-)))), Prefix(symbol("+") |> fmap$(const(ident)))],
+        [binary("*", (*)), binary("/", (//))],
+        [binary("+", (+)), binary("-", (-))],
+    ])
+    parseMaybe(expr, "1 + 2 * -(3 - 5)") == Just(5)
+
+As in Haskell, only one prefix and one postfix operator can apply to a term
+(so --1 isn't an expression above): to allow more, parse a run of them as
+one operator, with Prefix(foldr1(dot) <$> some(op)).
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, bind, alt
+from prelude.Control.Monad.Combinators import choice, option
+
+
+union Operator:
+    """
+    data Operator m a = InfixN (m (a -> a -> a))            -- non-associative
+                      | InfixL (m (a -> a -> a))            -- left-associative
+                      | InfixR (m (a -> a -> a))            -- right-associative
+                      | Prefix (m (a -> a))
+                      | Postfix (m (a -> a))
+                      | TernR (m (m (a -> a -> a -> a)))    -- right-associative ternary
+    -- TernR's parser gives the parser of the second separator, as in
+    --  TernR(symbol("?") |> fmap$(const(symbol(":") |> fmap$(const(If)))))
+    """
+    data InfixN(op: T.Any)
+    data InfixL(op: T.Any)
+    data InfixR(op: T.Any)
+    data Prefix(op: T.Any)
+    data Postfix(op: T.Any)
+    data TernR(op: T.Any)
+
+
+def makeExprParser(term: T.Any, table: Operator$[]$[]) -> T.Any =
+    """
+    makeExprParser :: MonadPlus m => m a -> [[Operator m a]] -> m a
+    """
+    reduce(_add_level, table, term)
+
+
+def _add_level(term: T.Any, operators: Operator$[]) -> T.Any =
+    signed `bind` (x => reduce(alt, [f(x) for f in infixes] + [pure(x)])) where:
+        ops = tuple(operators)
+        def parsers(kind) = [o.op for o in ops if o `isinstance` kind]
+        signed = _with_signs(parsers(Prefix), parsers(Postfix), term)
+        infixes = [
+            make$(choice(found), signed) for kind, make in _infix_kinds for found in (parsers(kind),) if found
+        ]
+
+
+def _with_signs(prefixes: T.List[T.Any], postfixes: T.List[T.Any], term: T.Any) -> T.Any =
+    """A term, with at most one of prefixes before it and of postfixes after it."""
+    before `bind` (pre => term `bind` (x => after(pre(x)))) if prefixes else term `bind` after where:
+        before = option(ident, choice(prefixes))
+        def after(x) = option(x, choice(postfixes) |> fmap$(f => f(x))) if postfixes else pure(x)
+
+
+def _infix_n(op: T.Any, p: T.Any, x: T.Any) -> T.Any =
+    op `bind` (f => p |> fmap$(y => f(x, y)))
+
+
+def _infix_l(op: T.Any, p: T.Any, x: T.Any) -> T.Any =
+    _infix_n(op, p, x) `bind` (r => _infix_l(op, p, r) `alt` pure(r))
+
+
+def _infix_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any =
+    op `bind` (f => p `bind` _more$(_infix_r$(op, p)) |> fmap$(y => f(x, y)))
+
+
+def _tern_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any =
+    op `bind` (then => operand `bind` (y => then `bind` (f => operand |> fmap$(z => f(x, y, z))))) where:
+        operand = p `bind` _more$(_tern_r$(op, p))
+
+
+def _more(rest: T.Any -> T.Any, x: T.Any) -> T.Any = rest(x) `alt` pure(x)
+
+
+# (tried in this order at each level, as in parser-combinators)
+_infix_kinds: T.Any = ((InfixR, _infix_r), (InfixL, _infix_l), (InfixN, _infix_n), (TernR, _tern_r))
+
+
+__all__ = [
+    "InfixN",
+    "InfixL",
+    "InfixR",
+    "Prefix",
+    "Postfix",
+    "TernR",
+    "makeExprParser",
+    "Operator",
+]

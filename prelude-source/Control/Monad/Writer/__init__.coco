@@ -4,12 +4,12 @@ Control.Monad.Writer: the Writer monad, which accumulates a Monoid output.
 
 import typing as T
 
-from prelude.base.classes import Monadic, mappend, mempty
+from prelude.base.classes import Generalizable, Monadic, mappend, mempty
 from prelude.base.types import Unit
 from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, execWriterT, mapWriterT, writerT  # NOQA (re-exported, as mtl does)
 
 
-data Writer[W, A](runWriter: (A; W)) from Monadic[A]:
+data Writer[W, A](runWriter: (A; W)) from Monadic[A], Generalizable:
     """
     newtype Writer w a = Writer {runWriter :: (a, w)}
     -- a result paired with an accumulated Monoid output
@@ -28,6 +28,10 @@ data Writer[W, A](runWriter: (A; W)) from Monadic[A]:
 
     @staticmethod
     def __writer__(aw: (T.Any; T.Any)) -> Writer = Writer(aw)
+
+    def generalize(self) -> T.Any =
+        from prelude.Control.Monad.Writer.Class import writer as any_writer
+        any_writer(runWriter(self))
 
     def __listen__(self) -> Writer = listen(self)
 

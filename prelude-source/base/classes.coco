@@ -79,6 +79,18 @@ class Polymorphic(Monadic[T.Any]):
         raise NotImplementedError
 
 
+class Generalizable:
+    """
+    Base class of State, Reader, and Writer, whose actions can be used in a
+    monad transformer too, as in Haskell, where modify(f) has type m ().
+    """
+    __slots__ = ()
+
+    def generalize(self) -> T.Any:
+        """The same action in any monad that supports it, as a placeholder."""
+        raise NotImplementedError
+
+
 def _type_of(example: T.Any) -> type =
     example if example `isinstance` type else type(example)
 
@@ -383,6 +395,8 @@ _RESOLUTION_LIMIT = 8
 def _resolve(x: T.Any, y: T.Any, depth: int = 0) -> T.Any:
     if depth < _RESOLUTION_LIMIT and x `isinstance` Polymorphic and not y `isinstance` Polymorphic:
         return _resolve(x.resolve_as(y), y, depth + 1)
+    if x `isinstance` Generalizable and not y `isinstance` type(x) and y `defines` "__lift__":
+        return _resolve(x.generalize(), y, depth)
     return x
 
 
@@ -410,6 +424,8 @@ case def \fmap[A, B, R, F]:
     --  built-in fmap with the function instance, where fmap is composition
     """
     type(func: F, obj: SupportsFmap[F, R]) -> R
+    # (for a func like Just whose own type variables pyright can't solve in the overload above)
+    type(func: A -> B, obj: SupportsFmap[A -> B, R]) -> R
     type(func: A -> B, obj: A[]) -> B[]
     type(func: str -> str, obj: str) -> str
     type(func: A -> B, obj: T.Tuple[A, ...]) -> T.Tuple[B, ...]

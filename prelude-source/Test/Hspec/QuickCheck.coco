@@ -1,0 +1,53 @@
+"""
+Test.Hspec.QuickCheck: QuickCheck properties as examples:
+
+    def reversesTwice(xs: list[int]) -> bool = xs[::-1][::-1] == xs
+
+    prop("is its own inverse", reversesTwice)
+
+prop(name, func) is it(name, property(func)), so func's parameters have to be
+annotated with the types to generate.
+"""
+
+import typing as T
+
+from prelude.Test.QuickCheck import property as _property
+from prelude.Test.Hspec.Core.QuickCheck import (
+    modifyArgs, modifyMaxSuccess, modifyMaxDiscardRatio, modifyMaxSize, modifyMaxShrinks,
+)  # NOQA (re-exported)
+from prelude.Test.Hspec.Core.Spec import Spec, it, xit, fit
+
+
+def prop(name: str, func: T.Any) -> Spec =
+    """
+    prop :: (HasCallStack, Testable prop) => String -> prop -> Spec
+    """
+    it(name, _property(func))
+
+
+def xprop(name: str, func: T.Any) -> Spec =
+    """
+    xprop :: (HasCallStack, Testable prop) => String -> prop -> Spec
+    -- a pending prop
+    """
+    xit(name, _property(func))
+
+
+def fprop(name: str, func: T.Any) -> Spec =
+    """
+    fprop :: (HasCallStack, Testable prop) => String -> prop -> Spec
+    -- a focused prop
+    """
+    fit(name, _property(func))
+
+
+__all__ = [
+    "modifyArgs",
+    "modifyMaxSuccess",
+    "modifyMaxDiscardRatio",
+    "modifyMaxSize",
+    "modifyMaxShrinks",
+    "prop",
+    "xprop",
+    "fprop",
+]

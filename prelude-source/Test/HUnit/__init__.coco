@@ -21,16 +21,42 @@ import collections.abc as _abc
 from prelude.base.classes import asTypeOf, bind, pure
 from prelude.base.io import IO
 from prelude.base.show import show
-from prelude.base.types import Unit, Left
+from prelude.base.types import Maybe, Just, Unit, Left, nothing
 from prelude.Control.Exception import SomeAsyncException, throwIO, try_
 from prelude.Data.Foldable import foldlM, mapM_
+from prelude.GHC.Stack import SrcLoc
 from prelude.System.Exit import exitFailure, exitSuccess
+
+
+union FailureReason:
+    """
+    data FailureReason = Reason String | ExpectedButGot (Maybe String) String String
+    """
+    data Reason(message: str)
+    data ExpectedButGot(preface: Maybe[str], expected: str, actual: str)
+
+
+case def formatFailureReason:
+    """
+    formatFailureReason :: FailureReason -> String
+    """
+    type(reason: FailureReason) -> str
+    case(Reason(msg)) = msg
+    case(ExpectedButGot(preface, expected, actual)) =
+        "\n".join([x for x in preface if x] + [f"expected: {expected}", f" but got: {actual}"])
 
 
 class HUnitFailure(AssertionError):
     """
     data HUnitFailure = HUnitFailure (Maybe SrcLoc) FailureReason
+    -- location is where the assertion was made, for those that say (as
+    --  Test.Hspec's do)
     """
+
+    def __init__(self, reason: FailureReason, location: Maybe[SrcLoc] = nothing) -> None:
+        super().__init__(formatFailureReason(reason))
+        self.reason = reason  # NOQA (setting an attribute of a new exception)
+        self.location = location  # NOQA (setting an attribute of a new exception)
 
 
 type Assertion = IO[Unit]
@@ -47,7 +73,7 @@ def assertFailure(msg: str) -> IO[T.Any] =
 
 
 def _fail(msg: str) -> T.NoReturn:
-    raise HUnitFailure(msg)
+    raise HUnitFailure(Reason(msg))
 
 
 def assertBool(msg: str, cond: bool) -> Assertion =
@@ -70,7 +96,13 @@ def assertEqual(preface: str, expected: T.Any, actual: T.Any) -> Assertion =
     """
     assertEqual :: (Eq a, Show a) => String -> a -> a -> Assertion
     """
-    assertBool(f"{preface}\nexpected: {_shown(expected)}\n but got: {_shown(actual)}".lstrip("\n"), actual == expected)
+    pure(()) if actual == expected else (
+        IO(() => _raise(HUnitFailure(ExpectedButGot(Just(preface), _shown(expected), _shown(actual)))))
+    )
+
+
+def _raise(exc: BaseException) -> T.NoReturn:
+    raise exc
 
 
 def _shown(x: T.Any) -> str =
@@ -405,6 +437,10 @@ def runTestTTAndExit(t: Test) -> IO[T.Any] =
 __all__ = [
     "Test",
     "label",
+    "FailureReason",
+    "Reason",
+    "ExpectedButGot",
+    "formatFailureReason",
     "HUnitFailure",
     "assertFailure",
     "assertBool",

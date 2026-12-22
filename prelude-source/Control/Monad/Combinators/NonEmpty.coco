@@ -1,0 +1,54 @@
+"""
+Control.Monad.Combinators.NonEmpty (the parser-combinators package): the
+combinators that always give at least one result, giving a NonEmpty.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Data.List.NonEmpty import fromList
+import prelude.Control.Monad.Combinators as _C
+
+
+def some(p: T.Any) -> T.Any =
+    """
+    some :: MonadPlus m => m a -> m (NonEmpty a)
+    """
+    _C.some(p) |> fmap$(fromList)
+
+
+def endBy1(p: T.Any, sep: T.Any) -> T.Any =
+    """
+    endBy1 :: MonadPlus m => m a -> m sep -> m (NonEmpty a)
+    """
+    _C.endBy1(p, sep) |> fmap$(fromList)
+
+
+def someTill(p: T.Any, end: T.Any) -> T.Any =
+    """
+    someTill :: MonadPlus m => m a -> m end -> m (NonEmpty a)
+    """
+    _C.someTill(p, end) |> fmap$(fromList)
+
+
+def sepBy1(p: T.Any, sep: T.Any) -> T.Any =
+    """
+    sepBy1 :: MonadPlus m => m a -> m sep -> m (NonEmpty a)
+    """
+    _C.sepBy1(p, sep) |> fmap$(fromList)
+
+
+def sepEndBy1(p: T.Any, sep: T.Any) -> T.Any =
+    """
+    sepEndBy1 :: MonadPlus m => m a -> m sep -> m (NonEmpty a)
+    """
+    _C.sepEndBy1(p, sep) |> fmap$(fromList)
+
+
+__all__ = [
+    "some",
+    "endBy1",
+    "someTill",
+    "sepBy1",
+    "sepEndBy1",
+]

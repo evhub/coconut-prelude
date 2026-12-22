@@ -1,0 +1,65 @@
+"""
+Text.Megaparsec.Byte.Binary: binary numbers in bytes.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just
+from prelude.Text.Megaparsec import Parsec, takeP
+
+
+def _number(name: Maybe[str], size: int, order: T.Literal["little", "big"], signed: bool) -> Parsec[int] =
+    takeP(name, size).__fmap__(bs => int.from_bytes(bs, order, signed=signed))
+
+
+def anyLE(name: Maybe[str], size: int) -> Parsec[int] =
+    """
+    anyLE :: (MonadParsec e s m, FiniteBits a, Num a) => Maybe String -> m a
+    -- a little-endian unsigned number of size bytes (which Haskell gets
+    --  from the type)
+    """
+    _number(name, size, "little", False)
+
+
+def anyBE(name: Maybe[str], size: int) -> Parsec[int] =
+    """
+    anyBE :: (MonadParsec e s m, FiniteBits a, Num a) => Maybe String -> m a
+    -- a big-endian unsigned number of size bytes
+    """
+    _number(name, size, "big", False)
+
+
+word8: Parsec[int] = _number(Just("8 bit word"), 1, "big", False)
+word16le: Parsec[int] = _number(Just("little-endian 16 bit word"), 2, "little", False)
+word16be: Parsec[int] = _number(Just("big-endian 16 bit word"), 2, "big", False)
+word32le: Parsec[int] = _number(Just("little-endian 32 bit word"), 4, "little", False)
+word32be: Parsec[int] = _number(Just("big-endian 32 bit word"), 4, "big", False)
+word64le: Parsec[int] = _number(Just("little-endian 64 bit word"), 8, "little", False)
+word64be: Parsec[int] = _number(Just("big-endian 64 bit word"), 8, "big", False)
+int8: Parsec[int] = _number(Just("8 bit int"), 1, "big", True)
+int16le: Parsec[int] = _number(Just("little-endian 16 bit int"), 2, "little", True)
+int16be: Parsec[int] = _number(Just("big-endian 16 bit int"), 2, "big", True)
+int32le: Parsec[int] = _number(Just("little-endian 32 bit int"), 4, "little", True)
+int32be: Parsec[int] = _number(Just("big-endian 32 bit int"), 4, "big", True)
+int64le: Parsec[int] = _number(Just("little-endian 64 bit int"), 8, "little", True)
+int64be: Parsec[int] = _number(Just("big-endian 64 bit int"), 8, "big", True)
+
+
+__all__ = [
+    "anyLE",
+    "anyBE",
+    "word8",
+    "word16le",
+    "word16be",
+    "word32le",
+    "word32be",
+    "word64le",
+    "word64be",
+    "int8",
+    "int16le",
+    "int16be",
+    "int32le",
+    "int32be",
+    "int64le",
+    "int64be",
+]

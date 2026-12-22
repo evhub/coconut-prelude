@@ -1,0 +1,66 @@
+"""
+Data.Semiring.Tropical: the tropical semiring, where plus is the minimum (or
+the maximum) and times is mappend. Sums of products in it are shortest (or
+longest) paths:
+
+    plus(Tropical(Sum(2)), Tropical(Sum(3))) == Tropical(Sum(2))
+    times(Tropical(Sum(2)), Tropical(Sum(3))) == Tropical(Sum(5))
+
+Haskell picks between the two in the type (Tropical 'Maxima a); here it's a
+second field, which is Minima() unless it's given: Tropical(x, Maxima()).
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty, asTypeOf
+
+
+union Extrema:
+    """
+    data Extrema = Minima | Maxima
+    """
+    data Minima()
+    data Maxima()
+
+
+union TropicalOf:
+    """
+    data Tropical (e :: Extrema) a = Infinity | Tropical a
+    -- Infinity is the zero: greater than everything else with Minima, and
+    --  less than everything else with Maxima
+    """
+    @derive_data_methods
+    data Infinity(extremum: Extrema = Minima())
+    @derive_data_methods
+    data Tropical(x: T.Any, extremum: Extrema = Minima())
+
+    with:
+        case def __plus__:
+            type(self, other: TropicalOf) -> TropicalOf
+            case(Infinity(_), other) = other
+            case(self, Infinity(_)) = self
+            case(Tropical(x, Minima()), Tropical(y, _)) = Tropical(min(x, y), Minima())
+            case(Tropical(x, Maxima()), Tropical(y, _)) = Tropical(max(x, y), Maxima())
+
+        case def __times__:
+            type(self, other: TropicalOf) -> TropicalOf
+            case(Tropical(x, e), Tropical(y, _)) = Tropical(mappend(x, y), e)
+            case(self, _) = Infinity(self.extremum)
+
+        case def __fromNatural__:
+            type(self, n: int) -> TropicalOf
+            case(self, 0) = Infinity(self.extremum)
+            case(Tropical(x, e), _) = Tropical(mempty `asTypeOf` x, e)
+            case(self, _) = Tropical(mempty, self.extremum)
+
+        def __star__(self) -> TropicalOf = self.__fromNatural__(1)
+
+        case def __lt__:
+            type(self, other: TropicalOf) -> bool
+            case(Infinity(e), Tropical(_, _)) = e `isinstance` Maxima
+            case(Tropical(_, e), Infinity(_)) = e `isinstance` Minima
+            case(Tropical(x, _), Tropical(y, _)) = x < y
+            case(_, _) = False
+
+
+__all__ = ["Extrema", "Minima", "Maxima", "TropicalOf", "Infinity", "Tropical"]

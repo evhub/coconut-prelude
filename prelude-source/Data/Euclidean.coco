@@ -1,0 +1,176 @@
+"""
+Data.Euclidean: semirings with greatest common divisors (GcdDomain), with a
+division with remainder (Euclidean), and with exact division (Field), from
+the semirings package. gcd, gcdExt, and the rest then work for polynomials
+or Gaussian integers as well as for ints.
+
+Instances: ints, where quotRem truncates toward zero; floats, Fractions,
+complex numbers, and any other fractional numbers, which are Fields; Mod2;
+and (). Another type implements __quotRem__ (and __degree__), or, to be only
+a GcdDomain, __divide__ and __gcd__; __lcm__ and __coprime__ have defaults.
+(So WrappedIntegral and WrappedFractional aren't needed.)
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.classes import asTypeOf, _is_plain_tuple
+from prelude.base.types import Maybe, Just, Nothing, nothing
+from prelude.base import num as _num
+from prelude.Data.Semiring import Mod2, Ring, times, minus, zero, one, isZero, _is_num
+
+
+case def quotRem:
+    """
+    quotRem :: Euclidean a => a -> a -> (a, a)
+    -- quotRem(x, y) is (q, r) with x == q*y + r, where r is zero or has a
+    --  smaller degree than y. In a Field, r is always zero
+    """
+    type(x: T.Any, y: T.Any) -> (T.Any; T.Any)
+    case(x, y if x `defines` "__quotRem__") = method(x, "__quotRem__")(y)
+    case(x, y if isZero(y) and not x `_is_plain_tuple`):
+        raise ZeroDivisionError("divide by zero")
+    case(x `isinstance` int, y `isinstance` int) = _num.quotRem(x, y)
+    case(x `isinstance` Mod2, _) = (x, Mod2(False))
+    case((), ()) = ((), ())
+    case(x, y if x `_is_num`) = (x / y, zero `asTypeOf` x)
+    case(x, _) = noInstance("Euclidean", x)
+
+
+def quot(x: T.Any, y: T.Any) -> T.Any =
+    """
+    quot :: Euclidean a => a -> a -> a
+    """
+    quotRem(x, y)[0]
+
+
+def rem(x: T.Any, y: T.Any) -> T.Any =
+    """
+    rem :: Euclidean a => a -> a -> a
+    """
+    quotRem(x, y)[1]
+
+
+case def degree:
+    """
+    degree :: Euclidean a => a -> Natural
+    """
+    type(x: T.Any) -> int
+    case(x if x `defines` "__degree__") = method(x, "__degree__")()
+    case(x `isinstance` int) = abs(x)
+    case(_) = 0
+
+
+case def divide:
+    """
+    divide :: GcdDomain a => a -> a -> Maybe a
+    -- x / y, if it's exact. (Data.Field's divide gives the quotient itself)
+    """
+    type(x: T.Any, y: T.Any) -> Maybe[T.Any]
+    case(x, y if x `defines` "__divide__") = method(x, "__divide__")(y)
+    case(x, y) = Just(q) if isZero(r) else nothing where:
+        q, r = quotRem(x, y)
+
+
+case def \gcd:
+    """
+    gcd :: GcdDomain a => a -> a -> a
+    -- by Euclid's algorithm; in a Field, it's always one
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x, y if x `defines` "__gcd__") = method(x, "__gcd__")(y)
+    case(x `isinstance` int, y `isinstance` int) = _num.gcd(x, y)
+    case(x, _ if not x `defines` "__quotRem__") = one `asTypeOf` x
+    case(x, y):
+        return x if isZero(y) else \gcd(y, rem(x, y))
+
+
+case def \lcm:
+    """
+    lcm :: GcdDomain a => a -> a -> a
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x, y if x `defines` "__lcm__") = method(x, "__lcm__")(y)
+    case(x `isinstance` int, y `isinstance` int) = _num.lcm(x, y)
+    case(x, y if isZero(x) or isZero(y)) = zero `asTypeOf` x
+    case(x, _ if not x `defines` "__quotRem__" and not x `defines` "__gcd__") = one `asTypeOf` x
+    case(x, y) = _exact(divide(x, \gcd(x, y))) `times` y
+
+
+case def _exact:
+    type(quotient: Maybe[T.Any]) -> T.Any
+    case(Just(x)) = x
+    case(Nothing()):
+        raise ValueError("lcm: violated gcd invariant")
+
+
+case def coprime:
+    """
+    coprime :: GcdDomain a => a -> a -> Bool
+    -- whether only units divide both
+    """
+    type(x: T.Any, y: T.Any) -> bool
+    case(x, y if x `defines` "__coprime__") = method(x, "__coprime__")(y)
+    case(x, y) = bool(divide(one `asTypeOf` x, common)) if not isZero(common) else False where:
+        common = \gcd(x, y)
+
+
+def gcdExt(x: T.Any, y: T.Any) -> (T.Any; T.Any) =
+    """
+    gcdExt :: (Eq a, Euclidean a, Ring a) => a -> a -> (a, a)
+    -- (g, s) with s*x + t*y == g for some t, where g is the gcd (or its
+    --  negative)
+    """
+    _gcd_ext(one `asTypeOf` x, zero `asTypeOf` x, x, y)
+
+
+def _gcd_ext(s1: T.Any, s2: T.Any, r1: T.Any, r2: T.Any) -> (T.Any; T.Any):
+    if isZero(r2):
+        return r1, s1
+    q, r3 = quotRem(r1, r2)
+    return _gcd_ext(s2, s1 `minus` (q `times` s2), r2, r3)
+
+
+class GcdDomain(T.Protocol):
+    """
+    class Semiring a => GcdDomain a where
+        divide  :: a -> a -> Maybe a
+        gcd     :: a -> a -> a
+        lcm     :: a -> a -> a
+        coprime :: a -> a -> Bool
+    """
+    def __divide__(self, other: T.Any, /) -> Maybe[T.Any]: ...
+    def __gcd__(self, other: T.Any, /) -> T.Any: ...
+
+
+class Euclidean(T.Protocol):
+    """
+    class GcdDomain a => Euclidean a where
+        quotRem :: a -> a -> (a, a)
+        degree  :: a -> Natural
+    """
+    def __quotRem__(self, other: T.Any, /) -> (T.Any; T.Any): ...
+    def __degree__(self) -> int: ...
+
+
+class Field(Euclidean, Ring, T.Protocol):
+    """
+    class (Euclidean a, Ring a) => Field a
+    -- where every remainder is zero
+    """
+
+
+__all__ = [
+    "Euclidean",
+    "Field",
+    "GcdDomain",
+    "divide",
+    "gcd",
+    "lcm",
+    "coprime",
+    "quotRem",
+    "quot",
+    "rem",
+    "degree",
+    "gcdExt",
+]

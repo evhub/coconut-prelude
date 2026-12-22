@@ -1,0 +1,187 @@
+"""
+Text.Megaparsec.Char: parsers of characters.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Unit
+from prelude.Data.Char import (
+    GeneralCategory,
+    generalCategory,
+    isAlpha,
+    isAlphaNum,
+    isAscii,
+    isControl,
+    isDigit,
+    isHexDigit,
+    isLatin1,
+    isLower,
+    isMark,
+    isNumber,
+    isOctDigit,
+    isPrint,
+    isPunctuation,
+    isSeparator,
+    isSpace,
+    isSymbol,
+    isUpper,
+    toLower,
+    toTitle,
+    toUpper,
+)
+from prelude.Text.Megaparsec import Parsec, chunk, choice, label, satisfy, single, takeWhileP, takeWhile1P, \tokens
+
+
+def char(c: str) -> Parsec[str] =
+    """
+    char :: MonadParsec e s m => Char -> m Char
+    """
+    single(c)
+
+
+def char_(c: str) -> Parsec[str] =
+    """
+    char' :: MonadParsec e s m => Char -> m Char
+    -- c in any case; gives the character that was there
+    """
+    choice(map(char, (toLower(c), toUpper(c), toTitle(c))))
+
+
+def string(s: str) -> Parsec[str] =
+    """
+    string :: MonadParsec e s m => String -> m String
+    -- never consumes input if it fails, so it doesn't need try_ (it's chunk)
+    """
+    chunk(s)
+
+
+def string_(s: str) -> Parsec[str] =
+    """
+    string' :: MonadParsec e s m => String -> m String
+    -- s in any case; gives the text that was there
+    """
+    \tokens((x, y) => x.casefold() == y.casefold(), s)
+
+
+newline: Parsec[str] = char("\n")
+crlf: Parsec[str] = string("\r\n")
+
+#: eol :: MonadParsec e s m => m String
+#: -- either of them
+eol: Parsec[str] = label("end of line", newline.__alt__(crlf))
+tab: Parsec[str] = char("\t")
+
+
+def _isHSpace(c: str) -> bool = isSpace(c) and c not in "\n\r"
+
+
+#: space :: MonadParsec e s m => m ()
+#: -- skips zero or more white space characters (space1 needs at least one,
+#: --  and hspace and hspace1 stay on the same line)
+space: Parsec[Unit] = takeWhileP(Just("white space"), isSpace).__fmap__(const(()))
+hspace: Parsec[Unit] = takeWhileP(Just("white space"), _isHSpace).__fmap__(const(()))
+space1: Parsec[Unit] = takeWhile1P(Just("white space"), isSpace).__fmap__(const(()))
+hspace1: Parsec[Unit] = takeWhile1P(Just("white space"), _isHSpace).__fmap__(const(()))
+
+controlChar: Parsec[str] = label("control character", satisfy(isControl))
+spaceChar: Parsec[str] = label("white space", satisfy(isSpace))
+upperChar: Parsec[str] = label("uppercase letter", satisfy(isUpper))
+lowerChar: Parsec[str] = label("lowercase letter", satisfy(isLower))
+letterChar: Parsec[str] = label("letter", satisfy(isAlpha))
+alphaNumChar: Parsec[str] = label("alphanumeric character", satisfy(isAlphaNum))
+printChar: Parsec[str] = label("printable character", satisfy(isPrint))
+digitChar: Parsec[str] = label("digit", satisfy(isDigit))
+binDigitChar: Parsec[str] = label("binary digit", satisfy(=> _ in "01"))
+octDigitChar: Parsec[str] = label("octal digit", satisfy(isOctDigit))
+hexDigitChar: Parsec[str] = label("hexadecimal digit", satisfy(isHexDigit))
+markChar: Parsec[str] = label("mark character", satisfy(isMark))
+numberChar: Parsec[str] = label("numeric character", satisfy(isNumber))
+punctuationChar: Parsec[str] = label("punctuation", satisfy(isPunctuation))
+symbolChar: Parsec[str] = label("symbol", satisfy(isSymbol))
+separatorChar: Parsec[str] = label("separator", satisfy(isSeparator))
+asciiChar: Parsec[str] = label("ASCII character", satisfy(isAscii))
+latin1Char: Parsec[str] = label("Latin-1 character", satisfy(isLatin1))
+
+
+def charCategory(category: GeneralCategory) -> Parsec[str] =
+    """
+    charCategory :: MonadParsec e s m => GeneralCategory -> m Char
+    """
+    label(categoryName(category), satisfy(c => generalCategory(c) == category))
+
+
+def categoryName(category: GeneralCategory) -> str =
+    """
+    categoryName :: GeneralCategory -> String
+    """
+    _category_names[type(category).__name__]
+
+
+_category_names: T.Dict[str, str] = {
+    "UppercaseLetter": "uppercase letter",
+    "LowercaseLetter": "lowercase letter",
+    "TitlecaseLetter": "titlecase letter",
+    "ModifierLetter": "modifier letter",
+    "OtherLetter": "other letter",
+    "NonSpacingMark": "non-spacing mark",
+    "SpacingCombiningMark": "spacing combining mark",
+    "EnclosingMark": "enclosing mark",
+    "DecimalNumber": "decimal number character",
+    "LetterNumber": "letter number character",
+    "OtherNumber": "other number character",
+    "ConnectorPunctuation": "connector punctuation",
+    "DashPunctuation": "dash punctuation",
+    "OpenPunctuation": "open punctuation",
+    "ClosePunctuation": "close punctuation",
+    "InitialQuote": "initial quote",
+    "FinalQuote": "final quote",
+    "OtherPunctuation": "other punctuation",
+    "MathSymbol": "math symbol",
+    "CurrencySymbol": "currency symbol",
+    "ModifierSymbol": "modifier symbol",
+    "OtherSymbol": "other symbol",
+    "Space": "white space",
+    "LineSeparator": "line separator",
+    "ParagraphSeparator": "paragraph separator",
+    "Control": "control character",
+    "Format": "format character",
+    "Surrogate": "surrogate character",
+    "PrivateUse": "private-use Unicode character",
+    "NotAssigned": "non-assigned Unicode character",
+}
+
+
+__all__ = [
+    "char",
+    "char_",
+    "string",
+    "string_",
+    "newline",
+    "crlf",
+    "eol",
+    "tab",
+    "space",
+    "hspace",
+    "space1",
+    "hspace1",
+    "controlChar",
+    "spaceChar",
+    "upperChar",
+    "lowerChar",
+    "letterChar",
+    "alphaNumChar",
+    "printChar",
+    "digitChar",
+    "binDigitChar",
+    "octDigitChar",
+    "hexDigitChar",
+    "markChar",
+    "numberChar",
+    "punctuationChar",
+    "symbolChar",
+    "separatorChar",
+    "asciiChar",
+    "latin1Char",
+    "charCategory",
+    "categoryName",
+]

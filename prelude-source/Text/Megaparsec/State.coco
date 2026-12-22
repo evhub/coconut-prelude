@@ -1,0 +1,50 @@
+"""
+Text.Megaparsec.State: what a parser keeps track of.
+"""
+
+import typing as T
+
+from prelude.Text.Megaparsec.Pos import SourcePos, initialPos, defaultTabWidth, Pos
+
+
+data PosState(
+    pstateInput: T.Any, pstateOffset: int, pstateSourcePos: SourcePos, pstateTabWidth: Pos, pstateLinePrefix: str
+):
+    """
+    data PosState s = PosState {pstateInput :: s, pstateOffset :: Int, pstateSourcePos :: SourcePos,
+                                pstateTabWidth :: Pos, pstateLinePrefix :: String}
+    -- the position of one offset, and the input from there on, from which
+    --  the positions of later offsets can be found; pstateLinePrefix is
+    --  what comes before it on its line
+    """
+
+
+data State(stateInput: T.Any, stateOffset: int, statePosState: PosState, stateParseErrors: T.List[T.Any]):
+    """
+    data State s e = State {stateInput :: s, stateOffset :: Int, statePosState :: PosState s,
+                            stateParseErrors :: [ParseError s e]}
+    -- the rest of the input, how many tokens came before it, and the
+    --  errors registered so far (latest first)
+    """
+
+
+def initialPosState(name: str, inp: T.Any) -> PosState =
+    """
+    initialPosState :: FilePath -> s -> PosState s
+    """
+    PosState(inp, 0, initialPos(name), defaultTabWidth, "")
+
+
+def initialState(name: str, inp: T.Any) -> State =
+    """
+    initialState :: FilePath -> s -> State s e
+    """
+    State(inp, 0, initialPosState(name, inp), [])
+
+
+__all__ = [
+    "PosState",
+    "State",
+    "initialPosState",
+    "initialState",
+]

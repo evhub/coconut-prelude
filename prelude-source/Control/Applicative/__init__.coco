@@ -22,10 +22,11 @@ from prelude.base.classes import (
     alt,
     optional,
 )  # NOQA (re-exported)
-from prelude.base.foldable import asum  # NOQA (re-exported)
+from prelude.base.classes import Polymorphic, Deferred, Empty
+from prelude.base.foldable import _push, _pushed, asum  # NOQA (re-exported)
 from prelude.Control.Arrow import arr, fanout
 from prelude.Control.Category import andThen
-from prelude.base.types import Nothing, Just, nothing, NonTermination
+from prelude.base.types import Maybe, Nothing, Just, nothing, Either, Left, Right, NonTermination
 from prelude.base.newtype import Wrapper
 from prelude.Data.Functor.Const import Const, getConst  # NOQA (re-exported)
 from prelude.Data.Functor.Identity import Identity, runIdentity  # NOQA (re-exported)
@@ -80,14 +81,20 @@ getZipList = .getZipList
 case def some:
     """
     some :: Alternative f => f a -> f [a]
-    -- one or more: a type's __some__ method defines it (ReadP and Parsec
-    --  parsers have one, as many1); Nothing and empty lists give
-    --  themselves, and anything else would never finish (as in Haskell,
-    --  where only a lazy type gets an answer) and raises NonTermination
+    -- one or more: a type's __some__ method defines it (parsers have one),
+    --  and otherwise it's v and then many(v). Nothing and empty lists give
+    --  themselves, and other Maybes and lists would never finish (as in
+    --  Haskell, where only a lazy type gets an answer), so they raise
+    --  NonTermination
     """
     type(v: T.Any) -> T.Any
     case(v if v `defines` "__some__") = method(v, "__some__")()
+    case(Empty()) = empty
+    case(v `isinstance` Polymorphic) = Deferred(v, some)
     case(Nothing()) = nothing
+    case(v `isinstance` Just):
+        raise NonTermination()
+    case(v if v `defines` "__bind__" and v `defines` "__alt__") = v `bind` (x => many(v) |> fmap$(xs => [x] + xs))
     case(v if v `isinstance` (list, tuple) and not v) = v
     case(_):
         raise NonTermination()
@@ -96,17 +103,35 @@ case def some:
 case def many:
     """
     many :: Alternative f => f a -> f [a]
-    -- zero or more: a type's __many__ method defines it (ReadP and Parsec
-    --  parsers have one); many(Nothing) is Just([]), many([]) is [[]], and
-    --  anything else would never finish (as in Haskell) and raises
-    --  NonTermination
+    -- zero or more: a type's __many__ method defines it (parsers have one),
+    --  and otherwise any monad with <|> runs v until it fails, so
+    --  many(readTQueue(q)) empties an STM queue. many(Nothing) is Just([]),
+    --  many([]) is [[]], and other Maybes and lists would never finish (as
+    --  in Haskell), so they raise NonTermination
     """
     type(v: T.Any) -> T.Any
     case(v if v `defines` "__many__") = method(v, "__many__")()
+    case(Empty()) = pure([])
+    case(v `isinstance` Polymorphic) = Deferred(v, many)
     case(Nothing()) = Just([])
+    case(v `isinstance` Just):
+        raise NonTermination()
+    case(v if v `defines` "__bind__" and v `defines` "__alt__") = _run_until_failure(v)
     case(v if v `isinstance` (list, tuple) and not v) = type(v)(([],))
     case(_):
         raise NonTermination()
+
+
+case def _accumulate:
+    """A step of a loopM that collects the results of optional(p)."""
+    type(acc: T.Any, result: Maybe[T.Any]) -> Either[T.Any, T.List[T.Any]]
+    case(acc, Just(x)) = Left(_push(acc, x))
+    case(acc, Nothing()) = Right(_pushed(acc))
+
+
+def _run_until_failure(v: T.Any) -> T.Any =
+    from prelude.Control.Monad.Extra import loopM
+    loopM(acc => optional(v) |> fmap$(_accumulate$(acc)), ())
 
 
 data WrappedMonad(unwrapMonad: T.Any):

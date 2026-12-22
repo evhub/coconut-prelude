@@ -1,0 +1,161 @@
+"""
+Test.Hspec.Megaparsec (the hspec-megaparsec package): expectations about
+Text.Megaparsec's parsers.
+
+    parse(number, "", "12") `shouldParse` 12
+    parse(number, "", "x") `shouldFailWith` err(0, utok("x") <> elabel("digit"))
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left, Right
+from prelude.base.io import IO
+from prelude.base.classes import seqM
+from prelude.Data.List.NonEmpty import NonEmpty, fromList
+from prelude.Test.HUnit import _shown
+from prelude.Test.Hspec.Expectations import Expectation, expectationFailure, shouldBe
+from prelude.Text.Megaparsec.Error import ParseError, ParseErrorBundle, errorBundlePretty
+from prelude.Text.Megaparsec.State import State, PosState
+from prelude.Text.Megaparsec.State import initialState as _named_state, initialPosState as _named_pos_state
+from prelude.Text.Megaparsec.Error.Builder import *  # NOQA (re-exported)
+import prelude.Text.Megaparsec.Error.Builder as _Builder
+
+
+type _Parsed = Either[ParseErrorBundle, T.Any]
+
+
+_ok: Expectation = IO.__pure__(())
+
+
+def _show_bundle(bundle: ParseErrorBundle) -> str =
+    "".join(("  " + line if line else line) + "\n" for line in errorBundlePretty(bundle).splitlines())
+
+
+case def shouldParse:
+    """
+    shouldParse :: (HasCallStack, ShowErrorComponent e, Show a, Eq a, ...) => Either (ParseErrorBundle s e) a -> a -> Expectation
+    """
+    type(result: _Parsed, expected: T.Any) -> Expectation
+    case(Left(bundle), expected) =
+        expectationFailure(f"expected: {_shown(expected)}\nbut parsing failed with error:\n{_show_bundle(bundle)}")
+    case(Right(x), expected) = shouldBe(x, expected)
+
+
+case def parseSatisfies:
+    """
+    parseSatisfies :: (...) => Either (ParseErrorBundle s e) a -> (a -> Bool) -> Expectation
+    """
+    type(result: _Parsed, pred: T.Any -> bool) -> Expectation
+    case(Left(bundle), _) = expectationFailure(
+        "expected a parsed value to check against the predicate\nbut parsing failed with error:\n"
+        + _show_bundle(bundle)
+    )
+    case(Right(x), pred) = _ok if pred(x) else expectationFailure(
+        "the value did not satisfy the predicate: " + _shown(x)
+    )
+
+
+case def _should_fail:
+    type(result: _Parsed) -> Expectation
+    case(Left(_)) = _ok
+    case(Right(x)) = expectationFailure("the parser is expected to fail, but it parsed: " + _shown(x))
+
+
+case def _should_succeed:
+    type(result: _Parsed) -> Expectation
+    case(Left(bundle)) = expectationFailure(
+        "the parser is expected to succeed, but it failed with:\n" + _show_bundle(bundle)
+    )
+    case(Right(_)) = _ok
+
+
+def shouldFailOn(parser: T.Any -> _Parsed, inp: T.Any) -> Expectation =
+    """
+    shouldFailOn :: (HasCallStack, Show a) => (s -> Either (ParseErrorBundle s e) a) -> s -> Expectation
+    -- e.g. parse$(number, "") `shouldFailOn` "x"
+    """
+    _should_fail(parser(inp))
+
+
+def shouldSucceedOn(parser: T.Any -> _Parsed, inp: T.Any) -> Expectation =
+    """
+    shouldSucceedOn :: (...) => (s -> Either (ParseErrorBundle s e) a) -> s -> Expectation
+    """
+    _should_succeed(parser(inp))
+
+
+def shouldFailWith(result: _Parsed, error: ParseError) -> Expectation =
+    """
+    shouldFailWith :: (...) => Either (ParseErrorBundle s e) a -> ParseError s e -> Expectation
+    -- (make the ParseError with err or errFancy)
+    """
+    shouldFailWithM(result, [error])
+
+
+case def shouldFailWithM:
+    """
+    shouldFailWithM :: (...) => Either (ParseErrorBundle s e) a -> [ParseError s e] -> Expectation
+    -- shouldFailWith, but for a parser with withRecovery that fails several times
+    """
+    type(result: _Parsed, errors: ParseError$[]) -> Expectation
+    case(Left(bundle), errors) = _same_errors(bundle, fromList(list(errors)))
+    case(Right(x), _) = expectationFailure("the parser is expected to fail, but it parsed: " + _shown(x))
+
+
+def _same_errors(bundle: ParseErrorBundle, errors: NonEmpty[ParseError]) -> Expectation =
+    _ok if bundle.bundleErrors == errors else expectationFailure(
+        "the parser is expected to fail with:\n"
+        + _show_bundle(bundle._replace(bundleErrors=errors))
+        + "but it failed with:\n"
+        + _show_bundle(bundle)
+    )
+
+
+def _check_unconsumed(expected: T.Any, actual: T.Any) -> Expectation =
+    _ok if expected == actual else expectationFailure(
+        f"the parser is expected to leave unconsumed input: {_shown(expected)}\nbut it left this: {_shown(actual)}"
+    )
+
+
+def failsLeaving(result: (State; _Parsed), rest: T.Any) -> Expectation =
+    """
+    failsLeaving :: (HasCallStack, Show a, Eq s, Show s) => (State s e, Either (ParseErrorBundle s e) a) -> s -> Expectation
+    -- e.g. runParser_(p, initialState("abd")) `failsLeaving` "d"
+    """
+    _should_fail(result[1]) `seqM` _check_unconsumed(rest, result[0].stateInput)
+
+
+def succeedsLeaving(result: (State; _Parsed), rest: T.Any) -> Expectation =
+    """
+    succeedsLeaving :: (...) => (State s e, Either (ParseErrorBundle s e) a) -> s -> Expectation
+    """
+    _should_succeed(result[1]) `seqM` _check_unconsumed(rest, result[0].stateInput)
+
+
+def initialState(inp: T.Any) -> State =
+    """
+    initialState :: s -> State s e
+    """
+    _named_state("", inp)
+
+
+def initialPosState(inp: T.Any) -> PosState =
+    """
+    initialPosState :: s -> PosState s
+    """
+    _named_pos_state("", inp)
+
+
+__all__ = [
+    "shouldParse",
+    "parseSatisfies",
+    "shouldSucceedOn",
+    "shouldFailOn",
+    "shouldFailWith",
+    "shouldFailWithM",
+    "failsLeaving",
+    "succeedsLeaving",
+    "initialState",
+    "initialPosState",
+]
+__all__.extend(_Builder.__all__)  # NOQA (re-exported; pyright reads this form)

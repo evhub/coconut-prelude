@@ -1,0 +1,264 @@
+"""
+Test.Hspec.Expectations: assertions that go between their arguments:
+
+    fmap((.+1), Just(1)) `shouldBe` Just(2)
+    readFile("name.txt") `shouldReturn` "Ada"
+    ioError(userError("no")) `shouldThrow` anyIOException
+
+Each gives an Expectation, which is an IO action that raises an HUnitFailure
+if it isn't met, and so works in Test.HUnit too (and, run with unIO, in
+pytest). Since Python isn't lazy, shouldThrow also takes a function to call,
+as in (() => int("x")) `shouldThrow` ValueError.
+"""
+
+import typing as T
+import sys as _sys
+
+from prelude.base.classes import bind, pure
+from prelude.base.foldable import toList
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Just, Unit, Left, ErrorCall, nothing
+from prelude.base.masking import _unwind
+from prelude.Control.Exception import try_
+from prelude.Data.List import isPrefixOf, isSuffixOf, isInfixOf, deleteFirstsBy
+from prelude.GHC.Stack import SrcLoc, _is_runtime, _location
+from prelude.Test.HUnit import HUnitFailure, Reason, ExpectedButGot, _raise, _shown
+
+
+type Expectation = IO[Unit]
+
+
+def _call_site() -> Maybe[SrcLoc]:
+    """
+    Where Test.Hspec was called from, if that's not in the prelude (which it
+    is if the function that called it was optimized away as a tail call).
+    """
+    frame = next(
+        (
+            f for f in unfold(_unwind, _sys._getframe(1))
+            if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith("prelude.Test.Hspec")
+        ),
+        None,
+    )
+    return nothing if frame is None or _is_library(frame.f_globals.get("__name__", "")) else (
+        Just(_location(frame, frame.f_lineno))
+    )
+
+
+def _is_library(module: str) -> bool =
+    module.startswith("prelude.") and not module.startswith("prelude.tests.")
+
+
+def _failure(msg: str, location: Maybe[SrcLoc]) -> IO[T.Any] = IO(() => _raise(HUnitFailure(Reason(msg), location)))
+
+
+def expectationFailure(msg: str) -> IO[T.Any] =
+    """
+    expectationFailure :: HasCallStack => String -> Expectation
+    """
+    _failure(msg, _call_site())
+
+
+def _expect_true(msg: () -> str, cond: T.Any) -> Expectation =
+    IO.__pure__(()) if cond else expectationFailure(msg())
+
+
+def _compare_with(holds: T.Any, problem: str, actual: T.Any, expected: T.Any) -> Expectation =
+    _expect_true(() => f"{_shown(actual)} {problem} {_shown(expected)}", holds)
+
+
+def shouldBe(actual: T.Any, expected: T.Any) -> Expectation =
+    """
+    shouldBe :: (HasCallStack, Show a, Eq a) => a -> a -> Expectation
+    """
+    IO.__pure__(()) if actual == expected else _not_equal(_shown(expected), _shown(actual), _call_site())
+
+
+def _not_equal(expected: str, actual: str, location: Maybe[SrcLoc]) -> Expectation =
+    IO(() => _raise(HUnitFailure(ExpectedButGot(nothing, expected, actual), location)))
+
+
+def shouldSatisfy[A](x: A, pred: A -> bool) -> Expectation =
+    """
+    shouldSatisfy :: (HasCallStack, Show a) => a -> (a -> Bool) -> Expectation
+    """
+    _expect_true(() => "predicate failed on: " + _shown(x), pred(x))
+
+
+def shouldStartWith(xs: T.Any, prefix: T.Any) -> Expectation =
+    """
+    shouldStartWith :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
+    """
+    _compare_with(isPrefixOf(prefix, xs), "does not start with", xs, prefix)
+
+
+def shouldEndWith(xs: T.Any, suffix: T.Any) -> Expectation =
+    """
+    shouldEndWith :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
+    """
+    _compare_with(isSuffixOf(suffix, xs), "does not end with", xs, suffix)
+
+
+case def _contains:
+    type(xs: T.Any, part: T.Any) -> bool
+    case(xs `isinstance` (str, bytes), part) = part in xs
+    case(xs, part) = isInfixOf(part, xs)
+
+
+def shouldContain(xs: T.Any, part: T.Any) -> Expectation =
+    """
+    shouldContain :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
+    -- part is somewhere in xs, as in "abcd" `shouldContain` "bc"
+    """
+    _compare_with(xs `_contains` part, "does not contain", xs, part)
+
+
+def shouldMatchList(xs: T.Any, ys: T.Any) -> Expectation:
+    """
+    shouldMatchList :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
+    -- xs has the same elements as ys, in any order
+    """
+    actual = list(toList(xs))
+    expected = list(toList(ys))
+    extra = deleteFirstsBy((==), actual, expected)
+    missing = deleteFirstsBy((==), expected, actual)
+    lines = [
+        ("expected elements: ", expected),
+        ("actual elements:   ", actual),
+    ] + [
+        (name, items) for name, items in [("missing elements:  ", missing), ("extra elements:    ", extra)] if items
+    ]
+    return _expect_true(
+        () => "\n".join(
+            ["Actual list is not a permutation of expected list!"]
+            + [f"  {name}{_shown(items)}" for name, items in lines]
+        ),
+        not extra and not missing,
+    )
+
+
+def shouldReturn[A](action: IO[A], expected: A) -> Expectation:
+    """
+    shouldReturn :: (HasCallStack, Show a, Eq a) => IO a -> a -> Expectation
+    """
+    location = _call_site()
+    return action `bind` (x => shouldBe(x, expected) |> _at$(location))
+
+
+def shouldNotBe(actual: T.Any, unexpected: T.Any) -> Expectation =
+    """
+    shouldNotBe :: (HasCallStack, Show a, Eq a) => a -> a -> Expectation
+    """
+    _expect_true(() => "not expected: " + _shown(actual), actual != unexpected)
+
+
+def shouldNotSatisfy[A](x: A, pred: A -> bool) -> Expectation =
+    """
+    shouldNotSatisfy :: (HasCallStack, Show a) => a -> (a -> Bool) -> Expectation
+    """
+    _expect_true(() => "predicate succeeded on: " + _shown(x), not pred(x))
+
+
+def shouldNotContain(xs: T.Any, part: T.Any) -> Expectation =
+    """
+    shouldNotContain :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
+    """
+    _compare_with(not xs `_contains` part, "does contain", xs, part)
+
+
+def shouldNotReturn[A](action: IO[A], unexpected: A) -> Expectation:
+    """
+    shouldNotReturn :: (HasCallStack, Show a, Eq a) => IO a -> a -> Expectation
+    """
+    location = _call_site()
+    return action `bind` (x => shouldNotBe(x, unexpected) |> _at$(location))
+
+
+def _at(location: Maybe[SrcLoc], expectation: Expectation) -> Expectation =
+    """expectation, failing at location (since an IO action runs away from where it was written)."""
+    try_(expectation, HUnitFailure) `bind` (
+        result => IO(() => _raise(HUnitFailure(result.x.reason, location))) if result `isinstance` Left else pure(())
+    )
+
+
+# Exceptions:
+
+
+data Selector(exceptionType: type, matches: T.Any -> bool):
+    """
+    type Selector a = a -> Bool
+    -- which exceptions an action should throw: ones of a type (which
+    --  Haskell gets from the type of the function) that a predicate holds for
+    """
+
+
+#: anyException :: Selector SomeException
+anyException = Selector(Exception, const(True))
+
+#: anyErrorCall :: Selector ErrorCall
+anyErrorCall = Selector(ErrorCall, const(True))
+
+#: anyIOException :: Selector IOException
+anyIOException = Selector(OSError, const(True))
+
+#: anyArithException :: Selector ArithException
+anyArithException = Selector(ArithmeticError, const(True))
+
+
+def errorCall(msg: str) -> Selector =
+    """
+    errorCall :: String -> Selector ErrorCall
+    """
+    Selector(ErrorCall, exc => str(exc) == msg)
+
+
+case def _selector:
+    """What shouldThrow's second argument selects."""
+    type(p: T.Any) -> Selector
+    case(p `isinstance` Selector) = p
+    case(p `isinstance` type) = Selector(p, const(True))
+    case(p `isinstance` BaseException) = Selector(type(p), exc => exc.args == p.args)
+    case(p) = Selector(Exception, p)
+
+
+def shouldThrow(action: IO[T.Any] | (() -> T.Any), p: T.Any) -> Expectation:
+    """
+    shouldThrow :: (HasCallStack, Exception e) => IO a -> Selector e -> Expectation
+    -- p is a Selector (such as anyIOException or errorCall("msg")), a type
+    --  of exceptions, an exception to compare with, or a predicate. action
+    --  can also be a function to call. Other types of exceptions propagate
+    """
+    location = _call_site()
+    selector = _selector(p)
+    name = selector.exceptionType.__name__
+    return try_(action if action `isinstance` IO else IO(action), selector.exceptionType) `bind` (
+        result => (
+            _failure("did not get expected exception: " + name, location) if not result `isinstance` Left
+            else pure(()) if selector.matches(result.x)
+            else _failure(f"predicate failed on expected exception: {name}\n{result.x}", location)
+        )
+    )
+
+
+__all__ = [
+    "Expectation",
+    "expectationFailure",
+    "shouldBe",
+    "shouldSatisfy",
+    "shouldStartWith",
+    "shouldEndWith",
+    "shouldContain",
+    "shouldMatchList",
+    "shouldReturn",
+    "shouldNotBe",
+    "shouldNotSatisfy",
+    "shouldNotContain",
+    "shouldNotReturn",
+    "shouldThrow",
+    "Selector",
+    "anyException",
+    "anyErrorCall",
+    "anyIOException",
+    "anyArithException",
+    "errorCall",
+]

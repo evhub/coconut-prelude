@@ -1,0 +1,90 @@
+"""
+Control.Monad.Permutations (the parser-combinators package): parsing things
+that can come in any order.
+
+    from prelude.Control.Monad.Permutations import runPermutation, toPermutation, toPermutationWithDefault
+
+    # an optional string of a's, a b, and an optional c, in any order
+    runPermutation(
+        curried((a, b, c) => (a, b, c))
+        <$> toPermutationWithDefault("", some(char("a")))
+        <*> toPermutation(char("b"))
+        <*> toPermutationWithDefault("_", char("c"))
+    )
+
+intercalateEffect also runs an action (such as a separator) between them.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, bind, ap, alt, empty, optional, seqAr
+from prelude.base.types import Maybe, Just, Nothing, nothing, maybe
+
+
+data Permutation[A](value: T.Any, parser: T.Any):
+    """
+    data Permutation m a = P (Maybe a) (m (Permutation m a))
+    -- the result if nothing (else) is there, and a parser of any one of
+    --  the things that are left, giving the permutation of the rest
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> Permutation[T.Any] = Permutation(Just(x), empty)
+
+    def __fmap__[B](self, func: A -> B) -> Permutation[B] =
+        Permutation(fmap(func, self.value), self.parser |> fmap$(fmap$(func)))
+
+    def __ap__(self, other: T.Any) -> Permutation[T.Any] =
+        Permutation(self.value `ap` other.value, left `alt` right) where:
+            left = self.parser |> fmap$(rest => rest.__ap__(other))
+            right = other.parser |> fmap$(self.__ap__)
+
+    def __repr__(self) -> str = "<Permutation>"
+
+
+def toPermutation(p: T.Any) -> Permutation[T.Any] =
+    """
+    toPermutation :: Alternative m => m a -> Permutation m a
+    """
+    Permutation(nothing, p |> fmap$(Permutation.__pure__))
+
+
+def toPermutationWithDefault(x: T.Any, p: T.Any) -> Permutation[T.Any] =
+    """
+    toPermutationWithDefault :: Alternative m => a -> m a -> Permutation m a
+    -- p can be left out, which gives x
+    """
+    Permutation(Just(x), p |> fmap$(Permutation.__pure__))
+
+
+def runPermutation(perm: Permutation[T.Any]) -> T.Any =
+    """
+    runPermutation :: (Alternative m, Monad m) => Permutation m a -> m a
+    """
+    optional(perm.parser) `bind` maybe$(_finish(perm.value), runPermutation)
+
+
+def intercalateEffect(effect: T.Any, perm: Permutation[T.Any]) -> T.Any =
+    """
+    intercalateEffect :: (Alternative m, Monad m) => m b -> Permutation m a -> m a
+    -- runs effect between the parts of the permutation
+    """
+    optional(perm.parser) `bind` maybe$(_finish(perm.value), _after$(effect))
+
+
+def _after(effect: T.Any, perm: Permutation[T.Any]) -> T.Any =
+    optional(effect `seqAr` perm.parser) `bind` maybe$(_finish(perm.value), _after$(effect))
+
+
+case def _finish:
+    type(value: Maybe[T.Any]) -> T.Any
+    case(Just(x)) = pure(x)
+    case(Nothing()) = empty
+
+
+__all__ = [
+    "intercalateEffect",
+    "Permutation",
+    "toPermutation",
+    "toPermutationWithDefault",
+    "runPermutation",
+]

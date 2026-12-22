@@ -1,0 +1,123 @@
+"""
+Text.Megaparsec.Byte: parsers of ASCII characters in bytes. A single token
+of bytes is an int, so digitChar gives 48 for b"0", and several are bytes.
+"""
+
+
+from prelude.base.types import Just, Unit
+from prelude.Data.Char import (
+    isAlpha,
+    isAlphaNum,
+    isControl,
+    isDigit,
+    isHexDigit,
+    isLower,
+    isOctDigit,
+    isPrint,
+    isUpper,
+)
+from prelude.Text.Megaparsec import Parsec, chunk, choice, label, satisfy, single, takeWhileP, takeWhile1P, \tokens
+
+
+def char(c: int) -> Parsec[int] =
+    """
+    char :: MonadParsec e s m => Word8 -> m Word8
+    """
+    single(c)
+
+
+def char_(c: int) -> Parsec[int] =
+    """
+    char' :: MonadParsec e s m => Word8 -> m Word8
+    -- c in any case; gives the byte that was there
+    """
+    choice(map(char, (_convert(str.lower, c), _convert(str.upper, c))))
+
+
+def _convert(func: str -> str, c: int) -> int =
+    """func on a Latin-1 character, if the result is one too."""
+    ord(new) if len(new) == 1 and ord(new) < 256 else c where:
+        new = func(chr(c))
+
+
+def string(s: bytes) -> Parsec[bytes] =
+    """
+    string :: MonadParsec e s m => ByteString -> m ByteString
+    -- never consumes input if it fails, so it doesn't need try_ (it's chunk)
+    """
+    chunk(s)
+
+
+def string_(s: bytes) -> Parsec[bytes] =
+    """
+    string' :: MonadParsec e s m => ByteString -> m ByteString
+    -- s in any case; gives the bytes that were there
+    """
+    \tokens((x, y) => x.lower() == y.lower(), s)
+
+
+newline: Parsec[int] = char(10)
+crlf: Parsec[bytes] = string(b"\r\n")
+
+#: eol :: MonadParsec e s m => m ByteString
+#: -- either of them
+eol: Parsec[bytes] = label("end of line", string(b"\n").__alt__(crlf))
+tab: Parsec[int] = char(9)
+
+
+def _isSpace(c: int) -> bool = c in b"\t\n\v\f\r \xa0"
+def _isHSpace(c: int) -> bool = c in b"\t\v\f \xa0"
+
+
+#: space :: MonadParsec e s m => m ()
+#: -- skips zero or more white space characters (space1 needs at least one,
+#: --  and hspace and hspace1 stay on the same line)
+space: Parsec[Unit] = takeWhileP(Just("white space"), _isSpace).__fmap__(const(()))
+hspace: Parsec[Unit] = takeWhileP(Just("white space"), _isHSpace).__fmap__(const(()))
+space1: Parsec[Unit] = takeWhile1P(Just("white space"), _isSpace).__fmap__(const(()))
+hspace1: Parsec[Unit] = takeWhile1P(Just("white space"), _isHSpace).__fmap__(const(()))
+
+
+def _char_that(name: str, pred: str -> bool) -> Parsec[int] = label(name, satisfy(chr ..> pred))
+
+
+controlChar: Parsec[int] = _char_that("control character", isControl)
+spaceChar: Parsec[int] = label("white space", satisfy(_isSpace))
+upperChar: Parsec[int] = _char_that("uppercase letter", isUpper)
+lowerChar: Parsec[int] = _char_that("lowercase letter", isLower)
+letterChar: Parsec[int] = _char_that("letter", isAlpha)
+alphaNumChar: Parsec[int] = _char_that("alphanumeric character", isAlphaNum)
+printChar: Parsec[int] = _char_that("printable character", isPrint)
+digitChar: Parsec[int] = _char_that("digit", isDigit)
+binDigitChar: Parsec[int] = _char_that("binary digit", => _ in "01")
+octDigitChar: Parsec[int] = _char_that("octal digit", isOctDigit)
+hexDigitChar: Parsec[int] = _char_that("hexadecimal digit", isHexDigit)
+asciiChar: Parsec[int] = label("ASCII character", satisfy((.<128)))
+
+
+__all__ = [
+    "char",
+    "char_",
+    "string",
+    "string_",
+    "newline",
+    "crlf",
+    "eol",
+    "tab",
+    "space",
+    "hspace",
+    "space1",
+    "hspace1",
+    "controlChar",
+    "spaceChar",
+    "upperChar",
+    "lowerChar",
+    "letterChar",
+    "alphaNumChar",
+    "printChar",
+    "digitChar",
+    "binDigitChar",
+    "octDigitChar",
+    "hexDigitChar",
+    "asciiChar",
+]

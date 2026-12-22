@@ -1,0 +1,43 @@
+"""
+Text.Megaparsec.Unicode: how many columns characters take up in a terminal.
+"""
+
+import unicodedata as _unicodedata
+
+
+def isZeroWidthChar(c: str) -> bool =
+    """
+    isZeroWidthChar :: Char -> Bool
+    -- control characters, combining marks, and the like
+    """
+    _unicodedata.category(c) in ("Cc", "Cf", "Mn", "Me") and not "\u0600" <= c <= "\u0605"
+
+
+def isWideChar(c: str) -> bool =
+    """
+    isWideChar :: Char -> Bool
+    -- characters that take up two columns, such as Chinese ones and emoji
+    """
+    _unicodedata.east_asian_width(c) in ("W", "F") and not isZeroWidthChar(c)
+
+
+def charLength(c: str) -> int =
+    """
+    charLength :: Char -> Int
+    """
+    0 if isZeroWidthChar(c) else 2 if isWideChar(c) else 1
+
+
+def stringLength(s: str) -> int =
+    """
+    stringLength :: String -> Int
+    """
+    len(s) if s.isascii() and s.isprintable() else sum(map(charLength, s))
+
+
+__all__ = [
+    "isZeroWidthChar",
+    "isWideChar",
+    "charLength",
+    "stringLength",
+]

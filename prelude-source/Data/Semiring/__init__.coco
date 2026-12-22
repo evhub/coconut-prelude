@@ -1,0 +1,374 @@
+"""
+Data.Semiring: types with an addition and a multiplication (the semirings
+package). The same algorithm then does many things, depending on the
+semiring that it runs in: sum of products counts paths with ints, finds
+whether there's a path with bools, and finds the shortest path with
+Data.Semiring.Tropical:
+
+    def dot(xs, ys) = sum(map(times, xs, ys))
+
+    dot([2, 3], [4, 5]) == 23
+    dot([True, False], [False, True]) is False
+    dot([Tropical(Sum(2)), Tropical(Sum(3))], [Tropical(Sum(4)), Tropical(Sum(5))]) == Tropical(Sum(6))
+
+Instances: numbers; bools, with or and and; Maybe, where Nothing is zero;
+tuples and functions, piece by piece; sets of a Monoid's values, where times
+combines every pair (so sets of strs are languages: {"a"} times {"b", ""} is
+{"ab", "a"}); mappings from a Monoid to a semiring, where times multiplies
+them like polynomials; IO and Ap; and the wrappers here and in Identity,
+Dual, Down, and Const. A type of your own is a semiring if it has __plus__,
+__times__, and either __zero__ and __one__ or __fromNatural__, and a ring if
+it also has __negate__. (__zero__, __one__, and __fromNatural__ can be
+static, or use the value that the result is going to be combined with.)
+
+zero, one, and fromNatural(n) are placeholders (like mempty) that take the
+type of what they're combined with. power is Haskell's (^), sum_ and
+product_ are sum' and product', and every number is a WrappedNum already.
+"""
+
+import typing as T
+from decimal import Decimal as _Decimal
+from numbers import Number as _Number
+from collections.abc import Mapping as _Mapping, Set as _Set
+
+from prelude.base.instances import defines, method, instance, noInstance
+from prelude.base.classes import (
+    \fmap, mappend, mempty, asTypeOf, liftA2, pure, ByType, Deferred, Polymorphic, _is_function, _is_plain_tuple,
+)
+from prelude.base.foldable import toList
+from prelude.base.io import IO
+from prelude.base.newtype import Newtype, Wrapper
+from prelude.base.types import Maybe, Just, Nothing, nothing
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Map import unionWith, fromListWith
+from prelude.Data.Monoid import Ap, Dual
+from prelude.Data.Ord import Down
+
+
+class Semiring(T.Protocol):
+    """
+    class Semiring a where
+        plus        :: a -> a -> a
+        zero        :: a
+        times       :: a -> a -> a
+        one         :: a
+        fromNatural :: Natural -> a
+    -- (define zero and one, or fromNatural)
+    """
+    def __plus__(self, other: T.Any, /) -> T.Any: ...
+    def __times__(self, other: T.Any, /) -> T.Any: ...
+    def __fromNatural__(self, n: int, /) -> T.Any: ...
+
+
+class Ring(Semiring, T.Protocol):
+    """
+    class Semiring a => Ring a where
+        negate :: a -> a
+    """
+    def __negate__(self) -> T.Any: ...
+
+
+def _is_num(x: T.Any) -> bool =
+    """Whether x has Python's own arithmetic (and isn't a sequence, whose + and * do other things)."""
+    x `isinstance` (_Number, _Decimal) or (
+        hasattr(x, "__add__") and hasattr(x, "__mul__") and not hasattr(x, "__iter__") and not hasattr(x, "__len__")
+    )
+
+
+def _repeated[A](op: (A, A) -> A, x: A, n: int) -> A:
+    """x combined with itself with op, n > 0 times in all, by squaring."""
+    if n == 1:
+        return x
+    half = _repeated(op, x, n // 2)
+    return op(op(half, half), x) if n % 2 else op(half, half)
+
+
+# (with the zeros and ones of everything given by fromNatural)
+
+
+case def _natural_at:
+    """fromNatural(n) in the semiring that example is in."""
+    type(n: int, example: T.Any) -> T.Any
+    case(n, x if x `defines` "__fromNatural__") = method(x, "__fromNatural__")(n)
+    case(0, x if x `defines` "__zero__") = method(x, "__zero__")()
+    case(n, x if x `defines` "__one__") = _repeated(plus, method(x, "__one__")(), n)
+    case(n, _ `isinstance` bool) = bool(n)
+    case(n, x if x `isinstance` (_Number, _Decimal)) = type(x)(n)  # type: ignore
+    case(0, _ `isinstance` Maybe) = nothing
+    case(n, Just(x)) = Just(_natural_at(n, x))
+    case(n, Nothing()) = Just(fromNatural(n))
+    case(n, xs `_is_plain_tuple`) = tuple(_natural_at(n, x) for x in xs)
+    case(n, xs `isinstance` _Set) = frozenset([mempty `asTypeOf` next(iter(xs), mempty)] if n else [])
+    case(0, _ `isinstance` _Mapping) = fd{}
+    case(n, m `isinstance` _Mapping if not m) = fd{mempty: fromNatural(n)}
+    case(n, m `isinstance` _Mapping) = fd{mempty `asTypeOf` k: fromNatural(n) `asTypeOf` v} where:
+        k, v = next(iter(m.items()))
+    case(n, _ `isinstance` IO) = IO.__pure__(fromNatural(n))
+    case(n, x if x `_is_function`) = const(fromNatural(n))
+    case(n, x if x `_is_num`) = x * 0 + n
+    case(_, x) = noInstance("Semiring", x)
+
+
+def fromNatural(n: int) -> T.Any:
+    """
+    fromNatural :: Semiring a => Natural -> a
+    -- one added to itself n times
+    """
+    if n < 0:
+        raise ValueError("Data.Semiring.fromNatural: negative number (use fromInteger)")
+    return ByType(f"fromNatural({n})", _natural_at$(n))
+
+
+#: zero :: Semiring a => a
+zero: T.Any = ByType("zero", _natural_at$(0))
+
+#: one :: Semiring a => a
+one: T.Any = ByType("one", _natural_at$(1))
+
+
+case def plus:
+    """
+    plus :: Semiring a => a -> a -> a
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x `isinstance` Polymorphic, y `isinstance` Polymorphic) = ByType(
+        "plus", example => plus(x `asTypeOf` example, y `asTypeOf` example)
+    )
+    case(x `isinstance` Polymorphic, y) = plus(x `asTypeOf` y, y)
+    case(x, y `isinstance` Polymorphic) = plus(x, y `asTypeOf` x)
+    case(x, y if x `defines` "__plus__") = method(x, "__plus__")(y)
+    case(x `isinstance` bool, y) = x or y
+    case(x `isinstance` _Number, y) = x + y  # type: ignore
+    case(Nothing(), y) = y
+    case(x, Nothing()) = x
+    case(Just(x), Just(y)) = Just(plus(x, y))
+    case(xs `_is_plain_tuple`, ys) = tuple(map(plus, xs, ys))
+    case(xs `isinstance` _Set, ys) = frozenset(xs | ys)
+    case(xs `isinstance` _Mapping, ys) = unionWith(plus, xs, ys)
+    case(x `isinstance` IO, y) = liftA2(plus, x, y)
+    case(f, g if f `_is_function`) = x => plus(f(x), g(x))
+    case(x, y if x `_is_num`) = x + y
+    case(x, _) = noInstance("Semiring", x)
+
+
+case def times:
+    """
+    times :: Semiring a => a -> a -> a
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x `isinstance` Polymorphic, y `isinstance` Polymorphic) = ByType(
+        "times", example => times(x `asTypeOf` example, y `asTypeOf` example)
+    )
+    case(x `isinstance` Polymorphic, y) = times(x `asTypeOf` y, y)
+    case(x, y `isinstance` Polymorphic) = times(x, y `asTypeOf` x)
+    case(x, y if x `defines` "__times__") = method(x, "__times__")(y)
+    case(x `isinstance` bool, y) = x and y
+    case(x `isinstance` _Number, y) = x * y  # type: ignore
+    case(Just(x), Just(y)) = Just(times(x, y))
+    case(x `isinstance` Maybe, _) = nothing
+    case(xs `_is_plain_tuple`, ys) = tuple(map(times, xs, ys))
+    case(xs `isinstance` _Set, ys) = frozenset(mappend(x, y) for x in xs for y in ys)
+    case(xs `isinstance` _Mapping, ys) = fromListWith(
+        flip(plus), [(mappend(k1, k2), times(v1, v2)) for k1, v1 in xs.items() for k2, v2 in ys.items()]
+    )
+    case(x `isinstance` IO, y) = liftA2(times, x, y)
+    case(f, g if f `_is_function`) = x => times(f(x), g(x))
+    case(x, y if x `_is_num`) = x * y
+    case(x, _) = noInstance("Semiring", x)
+
+
+case def negate:
+    """
+    negate :: Ring a => a -> a
+    """
+    type(x: T.Any) -> T.Any
+    case(x `isinstance` Polymorphic) = Deferred(x, negate)
+    case(x if x `defines` "__negate__") = method(x, "__negate__")()
+    case(x `isinstance` (bool, Maybe, _Set)) = noInstance("Ring", x)
+    case(xs `_is_plain_tuple`) = tuple(map(negate, xs))
+    case(m `isinstance` _Mapping) = fmap(negate, m)
+    case(x `isinstance` IO) = fmap(negate, x)
+    case(f if f `_is_function`) = f ..> negate
+    case(x if x `_is_num`) = -x
+    case(x) = noInstance("Ring", x)
+
+
+def minus(x: T.Any, y: T.Any) -> T.Any =
+    """
+    minus :: Ring a => a -> a -> a
+    minus = (-)
+    """
+    x `plus` negate(y)
+
+
+def fromInteger(n: int) -> T.Any =
+    """
+    fromInteger :: Ring a => Integer -> a
+    """
+    fromNatural(n) if n >= 0 else negate(fromNatural(-n))
+
+
+fromIntegral = fromInteger
+
+
+def power(x: T.Any, n: int) -> T.Any:
+    """
+    power :: (Semiring a, Integral b) => a -> b -> a
+    power = (^)
+    -- by squaring, so in about log2(n) steps
+    """
+    if n < 0:
+        raise ValueError("Data.Semiring.power: negative power")
+    return _repeated(times, x, n) if n else one `asTypeOf` x
+
+
+def \sum(xs: T.Any) -> T.Any =
+    """
+    sum :: (Foldable t, Semiring a) => t a -> a
+    """
+    reduce(plus, toList(xs), zero)
+
+
+def \product(xs: T.Any) -> T.Any =
+    """
+    product :: (Foldable t, Semiring a) => t a -> a
+    """
+    reduce(times, toList(xs), one)
+
+
+sum_ = \sum
+product_ = \product
+
+
+def foldMapP(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    foldMapP :: (Foldable t, Semiring s) => (a -> s) -> t a -> s
+    -- the sum of func(x) for each x
+    """
+    \sum(map(func, toList(xs)))
+
+
+def foldMapT(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    foldMapT :: (Foldable t, Semiring s) => (a -> s) -> t a -> s
+    -- the product of func(x) for each x
+    """
+    \product(map(func, toList(xs)))
+
+
+def isZero(x: T.Any) -> bool =
+    """
+    isZero :: (Eq a, Semiring a) => a -> Bool
+    """
+    x == (zero `asTypeOf` x)
+
+
+def isOne(x: T.Any) -> bool =
+    """
+    isOne :: (Eq a, Semiring a) => a -> Bool
+    """
+    x == (one `asTypeOf` x)
+
+
+# Wrappers:
+
+
+data Add[A](getAdd: A) from Newtype:
+    """
+    newtype Add a = Add {getAdd :: a}
+    -- the Monoid under plus (as Sum is for numbers)
+    """
+    def __mappend__(self, other: Add[A]) -> Add[A] = Add(plus(self.getAdd, other.getAdd))
+
+    @staticmethod
+    def __mempty__() -> Add[T.Any] = Add(zero)
+
+
+data Mul[A](getMul: A) from Newtype:
+    """
+    newtype Mul a = Mul {getMul :: a}
+    -- the Monoid under times (as Product is for numbers)
+    """
+    def __mappend__(self, other: Mul[A]) -> Mul[A] = Mul(times(self.getMul, other.getMul))
+
+    @staticmethod
+    def __mempty__() -> Mul[T.Any] = Mul(one)
+
+
+data Mod2(getMod2: bool) from Wrapper:
+    """
+    newtype Mod2 = Mod2 {getMod2 :: Bool}
+    -- the integers modulo 2, where plus is xor
+    """
+    def __plus__(self, other: Mod2) -> Mod2 = Mod2(self.getMod2 != other.getMod2)
+
+    def __times__(self, other: Mod2) -> Mod2 = Mod2(self.getMod2 and other.getMod2)
+
+    @staticmethod
+    def __fromNatural__(n: int) -> Mod2 = Mod2(n % 2 == 1)
+
+    def __negate__(self) -> Mod2 = self
+
+
+@instance(Identity, Down, Const)
+class _Wrapped(Wrapper):
+    """A wrapper is a semiring in the same way as what it wraps."""
+    def __plus__(self, other: T.Any) -> T.Any = type(self)(plus(self.unwrap(), other.unwrap()))  # type: ignore
+
+    def __times__(self, other: T.Any) -> T.Any = type(self)(times(self.unwrap(), other.unwrap()))  # type: ignore
+
+    def __fromNatural__(self, n: int) -> T.Any = type(self)(fromNatural(n) `asTypeOf` self.unwrap())  # type: ignore
+
+    def __negate__(self) -> T.Any = type(self)(negate(self.unwrap()))  # type: ignore
+
+
+@instance(Dual)
+class _Dual(Dual):
+    """Dual swaps the arguments of plus and times."""
+    def __plus__(self, other: Dual) -> Dual = Dual(plus(other.getDual, self.getDual))
+
+    def __times__(self, other: Dual) -> Dual = Dual(times(other.getDual, self.getDual))
+
+    def __fromNatural__(self, n: int) -> Dual = Dual(fromNatural(n) `asTypeOf` self.getDual)
+
+    def __negate__(self) -> Dual = Dual(negate(self.getDual))
+
+
+@instance(Ap)
+class _Ap(Ap):
+    """Any Applicative is a semiring, elementwise."""
+    def __plus__(self, other: Ap) -> Ap = Ap(liftA2(plus, self.getAp, other.getAp))
+
+    def __times__(self, other: Ap) -> Ap = Ap(liftA2(times, self.getAp, other.getAp))
+
+    def __fromNatural__(self, n: int) -> Ap = Ap(pure(fromNatural(n)) `asTypeOf` self.getAp)
+
+    def __negate__(self) -> Ap = Ap(fmap(negate, self.getAp))
+
+
+__all__ = [
+    "Semiring",
+    "Ring",
+    "plus",
+    "times",
+    "zero",
+    "one",
+    "fromNatural",
+    "power",
+    "foldMapP",
+    "foldMapT",
+    "sum",
+    "product",
+    "sum_",
+    "product_",
+    "isZero",
+    "isOne",
+    "Add",
+    "Mul",
+    "Mod2",
+    "negate",
+    "fromInteger",
+    "fromIntegral",
+    "minus",
+]

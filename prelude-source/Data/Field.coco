@@ -1,0 +1,44 @@
+"""
+Data.Field: exact division, in any Field (see Data.Euclidean): fractional
+numbers, complex numbers, and Mod2.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import Polymorphic, ByType, Deferred, asTypeOf
+from prelude.Data.Euclidean import Field, quot  # NOQA (re-exported)
+from prelude.Data.Semiring import fromInteger, one
+
+
+case def divide:
+    """
+    divide :: Field a => a -> a -> a
+    divide = (/)
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x `isinstance` Polymorphic, y `isinstance` Polymorphic) = ByType(
+        "divide", example => divide(x `asTypeOf` example, y `asTypeOf` example)
+    )
+    case(x `isinstance` Polymorphic, y) = quot(x `asTypeOf` y, y)
+    case(x, y) = quot(x, y `asTypeOf` x)
+
+
+case def recip:
+    """
+    recip :: Field a => a -> a
+    """
+    type(x: T.Any) -> T.Any
+    case(x `isinstance` Polymorphic) = Deferred(x, recip)
+    case(x) = divide(one, x)
+
+
+def fromRational(x: _Fraction | int) -> T.Any =
+    """
+    fromRational :: Field a => Rational -> a
+    """
+    divide(fromInteger(r.numerator), fromInteger(r.denominator)) where:
+        r = _Fraction(x)
+
+
+__all__ = ["Field", "divide", "fromRational", "recip"]

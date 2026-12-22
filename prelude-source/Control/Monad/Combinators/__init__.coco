@@ -1,0 +1,243 @@
+"""
+Control.Monad.Combinators (the parser-combinators package): combinators for
+any monad with <|>, such as the parsers of Megaparsec, Parsec, and ReadP,
+transformers over them, and STM.
+
+    from prelude.Control.Monad.Combinators import between, sepBy, someTill
+
+    numbers = between(char("["), char("]"), sepBy(number, char(",")))
+
+The ones that Haskell names with a prime end in an underscore, so count' is
+count_ (manyTill_ and someTill_ have an underscore in Haskell too).
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    \fmap,
+    pure,
+    bind,
+    liftA2,
+    seqAr,
+    seqAl,
+    void,
+    empty,
+    alt,
+    optional,
+)  # NOQA (re-exported)
+from prelude.base.foldable import _push, _pushed, asum
+from prelude.base.types import Just, Left, Right, maybe, either
+from prelude.Control.Applicative import many, some, _accumulate  # NOQA (re-exported)
+from prelude.Control.Monad import replicateM
+from prelude.Control.Monad.Extra import loopM
+
+
+def _cons(x: T.Any, xs: T.List[T.Any]) -> T.List[T.Any] = [x] + xs
+
+
+def _until(end: T.Any, p: T.Any) -> T.Any =
+    """Runs p until end succeeds, giving the results of p, and then end's result."""
+    loopM(step, ()) where:
+        def step(acc) = optional(end) `bind` maybe$(
+            p |> fmap$(x => Left(_push(acc, x))), done => pure(Right((_pushed(acc), done)))
+        )
+
+
+def between(\open: T.Any, close: T.Any, p: T.Any) -> T.Any =
+    """
+    between :: Applicative m => m open -> m close -> m a -> m a
+    """
+    \open `seqAr` p `seqAl` close
+
+
+def choice(ps: T.Any$[]) -> T.Any =
+    """
+    choice :: (Foldable f, Alternative m) => f (m a) -> m a
+    """
+    asum(ps)
+
+
+def option(x: T.Any, p: T.Any) -> T.Any =
+    """
+    option :: Alternative m => a -> m a -> m a
+    -- p, or x if it fails
+    """
+    p `alt` pure(x)
+
+
+def eitherP(p: T.Any, q: T.Any) -> T.Any =
+    """
+    eitherP :: Alternative m => m a -> m b -> m (Either a b)
+    """
+    fmap(Left, p) `alt` fmap(Right, q)
+
+
+def \count(n: int, p: T.Any) -> T.Any =
+    """
+    count :: Monad m => Int -> m a -> m [a]
+    -- p exactly n times
+    """
+    replicateM(n, p)
+
+
+def count_(least: int, most: int, p: T.Any) -> T.Any =
+    """
+    count' :: MonadPlus m => Int -> Int -> m a -> m [a]
+    -- p from least to most times
+    """
+    loopM(step, (0, ())) where:
+        def step((n, acc)) = (
+            pure(Right(_pushed(acc))) if n >= most or least > most
+            else (p |> fmap$(Just) if n < least else optional(p))
+            |> fmap$(_accumulate$(acc) ..> either$(xs => Left((n + 1, xs)), Right))
+        )
+
+
+def sepBy1(p: T.Any, sep: T.Any) -> T.Any =
+    """
+    sepBy1 :: MonadPlus m => m a -> m sep -> m [a]
+    -- one or more p, separated by sep
+    """
+    liftA2(_cons, p, many(sep `seqAr` p))
+
+
+def sepBy(p: T.Any, sep: T.Any) -> T.Any =
+    """
+    sepBy :: MonadPlus m => m a -> m sep -> m [a]
+    -- zero or more p, separated by sep
+    """
+    sepBy1(p, sep) `alt` pure([])
+
+
+def endBy(p: T.Any, sep: T.Any) -> T.Any =
+    """
+    endBy :: MonadPlus m => m a -> m sep -> m [a]
+    -- zero or more p, each followed by sep
+    """
+    many(p `seqAl` sep)
+
+
+def endBy1(p: T.Any, sep: T.Any) -> T.Any =
+    """
+    endBy1 :: MonadPlus m => m a -> m sep -> m [a]
+    -- one or more p, each followed by sep
+    """
+    some(p `seqAl` sep)
+
+
+def sepEndBy1(p: T.Any, sep: T.Any) -> T.Any =
+    """
+    sepEndBy1 :: MonadPlus m => m a -> m sep -> m [a]
+    -- one or more p, separated by sep, and optionally ending with it
+    """
+    p `bind` (x => option(False, sep |> fmap$(const(True))) `bind` (
+        more => sepEndBy(p, sep) |> fmap$(_cons$(x)) if more else pure([x])
+    ))
+
+
+def sepEndBy(p: T.Any, sep: T.Any) -> T.Any =
+    """
+    sepEndBy :: MonadPlus m => m a -> m sep -> m [a]
+    -- zero or more p, separated by sep, and optionally ending with it
+    """
+    loopM(step, ()) where:
+        def step(acc) = optional(p) `bind` (result => after(acc, result.x) if result else pure(Right(_pushed(acc))))
+
+        def after(xs, x) = optional(sep) |> fmap$(more => Left(new) if more else Right(_pushed(new))) where:
+            new = _push(xs, x)
+
+
+def manyTill_(p: T.Any, end: T.Any) -> T.Any =
+    """
+    manyTill_ :: MonadPlus m => m a -> m end -> m ([a], end)
+    -- p until end succeeds, with end's result
+    """
+    _until(end, p)
+
+
+def manyTill(p: T.Any, end: T.Any) -> T.Any =
+    """
+    manyTill :: MonadPlus m => m a -> m end -> m [a]
+    -- p until end succeeds
+    """
+    manyTill_(p, end) |> fmap$(.[0])
+
+
+def someTill(p: T.Any, end: T.Any) -> T.Any =
+    """
+    someTill :: MonadPlus m => m a -> m end -> m [a]
+    -- like manyTill, but p has to succeed at least once
+    """
+    liftA2(_cons, p, manyTill(p, end))
+
+
+def someTill_(p: T.Any, end: T.Any) -> T.Any =
+    """
+    someTill_ :: MonadPlus m => m a -> m end -> m ([a], end)
+    """
+    liftA2((def (x, (xs, done)) => ([x] + xs, done)), p, manyTill_(p, end))
+
+
+def skipMany(p: T.Any) -> T.Any =
+    """
+    skipMany :: MonadPlus m => m a -> m ()
+    """
+    void(many(p))
+
+
+def skipSome(p: T.Any) -> T.Any =
+    """
+    skipSome :: MonadPlus m => m a -> m ()
+    """
+    p `seqAr` skipMany(p)
+
+
+def skipCount(n: int, p: T.Any) -> T.Any =
+    """
+    skipCount :: Monad m => Int -> m a -> m ()
+    """
+    void(\count(n, p))
+
+
+def skipManyTill(p: T.Any, end: T.Any) -> T.Any =
+    """
+    skipManyTill :: MonadPlus m => m a -> m end -> m end
+    -- p until end succeeds, giving end's result
+    """
+    loopM(_ => optional(end) `bind` maybe$(p |> fmap$(const(Left(()))), Right ..> pure), ())
+
+
+def skipSomeTill(p: T.Any, end: T.Any) -> T.Any =
+    """
+    skipSomeTill :: MonadPlus m => m a -> m end -> m end
+    """
+    p `seqAr` skipManyTill(p, end)
+
+
+__all__ = [
+    "many",
+    "some",
+    "optional",
+    "empty",
+    "count_",
+    "between",
+    "choice",
+    "option",
+    "eitherP",
+    "count",
+    "sepBy1",
+    "sepBy",
+    "endBy",
+    "endBy1",
+    "sepEndBy1",
+    "sepEndBy",
+    "manyTill_",
+    "manyTill",
+    "someTill",
+    "someTill_",
+    "skipMany",
+    "skipSome",
+    "skipCount",
+    "skipManyTill",
+    "skipSomeTill",
+]

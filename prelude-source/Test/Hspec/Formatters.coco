@@ -1,0 +1,6 @@
+"""
+Test.Hspec.Formatters: Test.Hspec.Core.Formatters.
+"""
+
+from prelude.Test.Hspec.Core.Formatters import *  # NOQA (re-exported)
+from prelude.Test.Hspec.Core.Formatters import __all__  # NOQA (re-exported)

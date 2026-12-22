@@ -1,0 +1,526 @@
+"""Tests for Text.Megaparsec, most of them from the megaparsec package's own test suite."""
+
+import typing as T
+from decimal import Decimal
+
+import pytest
+
+from prelude import (
+    Just, nothing, Left, Right, eq, gt, \fmap, pure, mempty, do, unIO,
+    operator <|>,
+    operator <>,
+    operator <*,
+    operator *>,
+    operator <$>,
+    operator <$,
+    operator $>,
+)
+from prelude.base.classes import empty, void, fail, \lift
+from prelude.base.foldable import asum, toList
+from prelude.Data.Char import generalCategory
+from prelude.Data.List.NonEmpty import fromList
+from prelude.Control.Monad.State import modify, runStateT
+from prelude.Control.Monad.Trans.Maybe import runMaybeT
+from prelude.Control.Monad.Combinators import many as many_of
+from prelude.Text.Megaparsec import *  # NOQA (every name)
+from prelude.Text.Megaparsec import operator <?>
+from prelude.Text.Megaparsec.Char import *  # NOQA (every name)
+import prelude.Text.Megaparsec.Char.Lexer as L
+import prelude.Text.Megaparsec.Byte as B
+import prelude.Text.Megaparsec.Byte.Binary as Bin
+import prelude.Text.Megaparsec.Byte.Lexer as BL
+from prelude.Text.Megaparsec.Debug import dbg, dbg_
+from prelude.Text.Megaparsec.Error.Builder import (
+    err, errFancy, utok, utoks, ulabel, ueof, etok, etoks, elabel, eeof, fancy,
+)
+
+
+none: T.Any = mempty
+
+
+def prs(p: T.Any, s: T.Any) -> T.Any:
+    """The result of a parser, or its only error."""
+    return match parse(p, "", s):
+        case Right(x) = x
+        case Left(bundle) = bundle.bundleErrors.head
+
+
+def rest(p: T.Any, s: T.Any) -> T.Any = runParser_(p, initialState("", s))[0].stateInput
+
+
+def shown(p: T.Any, s: T.Any, name: str = "") -> str:
+    """The message of a parser's error."""
+    return match parse(p, name, s):
+        case Left(bundle) = str(bundle)
+        case Right(x) = f"parsed: {x!r}"
+
+
+def fails(cases: T.Any) -> None:
+    """Checks the error of each (parser, input, error, rest of the input)."""
+    assert [(prs(p, s), rest(p, s)) for p, s, _, _ in cases] == [(e, left) for _, _, e, left in cases]
+
+
+def parses(cases: T.Any) -> None:
+    """Checks the result of each (parser, input, result, rest of the input)."""
+    assert [(prs(p, s), rest(p, s)) for p, s, _, _ in cases] == [(x, left) for _, _, x, left in cases]
+
+
+a_or_ba: T.Any = char("a") <|> (char("b") *> char("a"))
+a_empty: T.Any = try_(char("a") *> empty)
+
+
+def test_alternatives() -> None:
+    parses([
+        (empty <|> pure(1), "", 1, ""),
+        (chunk("ab") <|> chunk("abc"), "abcd", "ab", "cd"),
+        (chunk("abd") <|> chunk("abc"), "abcd", "abc", "d"),
+        (a_or_ba, "a", "a", ""),
+        (a_or_ba, "ba", "a", ""),
+    ])
+    fails([
+        (empty, "", err(0, none), ""),
+        (string("foo") <|> string("ba"), "bcd", err(0, etoks("foo") <> etoks("ba") <> utoks("bcd")), "bcd"),
+        (string("foo") <|> string("ba"), "", err(0, etoks("foo") <> etoks("ba") <> ueof), ""),
+        (a_or_ba, "bc", err(1, utok("c") <> etok("a")), "c"),
+        (a_or_ba, "cb", err(0, utok("c") <> etok("a") <> etok("b")), "cb"),
+        (a_or_ba, "", err(0, ueof <> etok("a") <> etok("b")), ""),
+        (
+            (a_empty <|> void(char("b")) <|> pure(())) *> char("d"),
+            "aaa",
+            err(0, utok("a") <> etok("d") <> etok("b")),
+            "aaa",
+        ),
+        (
+            (a_empty <|> (void(char("b")) <|> pure(()))) *> char("d"),
+            "aaa",
+            err(0, utok("a") <> etok("d") <> etok("b")),
+            "aaa",
+        ),
+        (try_(char("a") *> char("b")) <|> char("c"), "ad", err(0, utok("a") <> etok("c")), "ad"),
+        (
+            try_(char("a") *> char("b")) <|> try_(char("a") *> char("c")),
+            "ad",
+            err(1, utok("d") <> etok("b") <> etok("c")),
+            "ad",
+        ),
+        (
+            try_(char("a") *> char("b")) <|> try_(char("a") *> char("d") *> char("e")),
+            "adx",
+            err(2, utok("x") <> etok("e")),
+            "adx",
+        ),
+    ])
+    ps: T.Any = [empty, string(">>>"), empty, pure("foo")]
+    assert prs(asum(ps) <?> "bar", ">>") == prs(reduce((<|>), ps) <?> "bar", ">>") == "foo"
+
+
+def test_many() -> None:
+    parses([
+        (many(char("a")), "aaabc", ["a"] * 3, "bc"),
+        (many(char("d")), "aaabc", [], "aaabc"),
+        (many(char("a")), "", [], ""),
+        (some(char("a")), "aab", ["a", "a"], "b"),
+        (\optional(char("a")) <* char("b"), "ab", Just("a"), ""),
+        (\optional(char("a")) <* char("b"), "b", nothing, ""),
+    ])
+    fails([
+        (many(char("a")) *> many(char("b")) *> eof, "c", err(0, utok("c") <> etok("a") <> etok("b") <> eeof), "c"),
+        (some(char("d")), "aag", err(0, utok("a") <> etok("d")), "aag"),
+        (some(char("d")), "", err(0, ueof <> etok("d")), ""),
+        (asParsec(fail("no")), "x", errFancy(0, fancy(ErrorFail("no"))), "x"),
+    ])
+    with pytest.raises(ValueError):
+        parse(many(space), "", "a")
+
+
+def test_label_and_hidden() -> None:
+    fails([
+        (label("L", char("a")) <* empty, "a", err(1, none), ""),
+        (label("L", many(char("a"))) <* empty, "a", err(1, etok("a")), ""),
+        (label("L", char("a") *> char("b")), "ac", err(1, utok("c") <> etok("b")), "c"),
+        (label("L", asParsec(pure("a"))) <* empty, "", err(0, none), ""),
+        (label("L", many(char("a"))) <* empty, "", err(0, elabel("L")), ""),
+        (label("L", empty), "", err(0, elabel("L")), ""),
+        (label("L", \optional(char("a")) *> \optional(char("b"))) <* empty, "", err(0, elabel("L")), ""),
+        (hidden(char("a")) <* empty, "a", err(1, none), ""),
+        (hidden(many(char("a"))) <* empty, "a", err(1, none), ""),
+        (hidden(char("a") *> char("b")), "ac", err(1, utok("c") <> etok("b")), "c"),
+        (hidden(many(char("a"))) <* empty, "", err(0, none), ""),
+        (hidden(empty), "", err(0, none), ""),
+    ])
+
+
+def test_try_and_lookahead() -> None:
+    set_tab_width = updateParserState(
+        st => st._replace(statePosState=st.statePosState._replace(pstateTabWidth=3))
+    )
+    get_tab_width = getParserState |> fmap$(.statePosState.pstateTabWidth)
+    parses([
+        (try_(char("a")), "a", "a", ""),
+        (lookAhead(set_tab_width *> char("a")) *> get_tab_width, "a", 8, "a"),
+        (set_tab_width *> char("a") *> get_tab_width, "a", 3, ""),
+        (notFollowedBy(char("a") *> char("b")), "ac", (), "ac"),
+        (notFollowedBy(char("a")), "", (), ""),
+        (atEnd, "", True, ""),
+        (atEnd, "x", False, "x"),
+    ])
+    fails([
+        (try_(char("a") *> char("b")), "ac", err(1, utok("c") <> etok("b")), "ac"),
+        (\optional(try_(char("a") *> char("b"))) <* empty, "ac", err(0, none), "ac"),
+        (lookAhead(many(char("a"))) <* empty, "a", err(0, none), "a"),
+        (lookAhead(char("a") *> char("b")), "ac", err(1, utok("c") <> etok("b")), "c"),
+        (notFollowedBy(char("a")), "a", err(0, utok("a")), "a"),
+        (notFollowedBy(many(char("a"))), "", err(0, ueof), ""),
+        (notFollowedBy(char("b") *> many(char("a")) <* char("a")) <* empty, "bb", err(0, none), "bb"),
+    ])
+
+
+def test_recovery() -> None:
+    ab = Right <$> (char("a") <* char("b"))
+    a_bs_b = Right <$> (char("a") <* many(char("b")) <* char("b"))
+    failure_ = err(1, utok("c") <> etok("b"))
+    parses([
+        (withRecovery(const(pure(nothing)), Just <$> char("a")), "abc", Just("a"), "bc"),
+        (withRecovery(e => Left(e) <$ string("cx"), ab), "acx", Left(failure_), ""),
+        (withRecovery(Left ..> pure, ab), "acx", Left(failure_), "cx"),
+        (withRecovery(e => Left(e) <$ string("ax"), empty), "ax", Left(err(0, none)), ""),
+        (observing(char("a")), "ab", Right("a"), "b"),
+        (observing(char("a") *> char("b")), "acx", Left(failure_), "cx"),
+        (observing(empty), "x", Left(err(0, none)), "x"),
+    ])
+    fails([
+        (withRecovery(e => Left(e) <$ string("cx"), a_bs_b) <* empty, "acx", err(3, none), ""),
+        (withRecovery(e => Left(e) <$ char("c") <* empty, ab), "acx", failure_, "cx"),
+        (withRecovery(Left ..> pure, a_bs_b) <* empty, "acx", err(1, etok("b")), "cx"),
+        (withRecovery(e => Left(e) <$ empty, ab), "acx", failure_, "cx"),
+        (withRecovery(e => Left(e) <$ char("a") <* char("b") <* empty, empty), "ax", err(0, none), "ax"),
+        (withRecovery(Left ..> pure, many(char("a")) <* empty) <* empty, "bx", err(0, etok("a")), "bx"),
+        (observing(char("a") *> char("b")) *> empty, "acx", err(1, none), "cx"),
+        (observing(char("a")) <* empty, "bx", err(0, etok("a")), "bx"),
+    ])
+
+
+@pytest.mark.parametrize("a", range(5))
+@pytest.mark.parametrize("b", range(5))
+@pytest.mark.parametrize("c", range(5))
+def test_complex_recovery(a: int, b: int, c: int) -> None:
+    group = char ..> count_$(1, 3, ?)
+    p: T.Any = withRecovery(e => Left(e) <$ group("b"), Right <$> group("a")).__bind__(
+        x => group("c").__fmap__(y => Right("".join(x.x + y)) if x `isinstance` Right else x)
+    )
+    s = "a" * a + "b" * b + "c" * c
+    ma = etok("a") if a < 3 else none
+    expected = (
+        err(0, ueof <> etok("a")) if a == b == c == 0
+        else err(0, utok("c") <> etok("a")) if a == b == 0
+        else err(3, utok("b") <> etok("c")) if a == 0 and b > 3
+        else err(b, ueof <> etok("c")) if a == c == 0
+        else err(b + 3, utok("c") <> eeof) if a == 0 and c > 3
+        else Left(err(0, utok("b") <> etok("a"))) if a == 0
+        else err(3, utok("a") <> etok("c")) if a > 3
+        else err(a, ueof <> etok("c") <> ma) if b == c == 0
+        else err(a + 3, utok("c") <> eeof) if b == 0 and c > 3
+        else Right(s) if b == 0
+        else err(a, utok("b") <> etok("c") <> ma)
+    )
+    assert prs(p <* eof, s) == expected
+
+
+def test_tokens() -> None:
+    is_a = def (x) => Just(x) if x == "a" else nothing
+    parses([
+        (eof, "", (), ""),
+        (token(is_a, [Tokens("a")]), "ab", "a", "b"),
+        (chunk("ab"), "abc", "ab", "c"),
+        (chunk(""), "abc", "", "abc"),
+        (string_("AbC"), "aBcd", "aBc", "d"),
+        (char_("E"), "e", "e", ""),
+        (takeWhileP(nothing, (.=="a")), "aab", "aa", "b"),
+        (takeWhile1P(Just("a"), (.=="a")), "aab", "aa", "b"),
+        (takeP(nothing, 2), "abc", "ab", "c"),
+        (takeP(nothing, 0), "", "", ""),
+        (takeRest, "abc", "abc", ""),
+        (match_(char("a") *> number), "a12b", ("a12", 12), "b"),
+        (anySingleBut("a"), "b", "b", ""),
+        (oneOf("abc"), "b", "b", ""),
+        (noneOf("abc"), "d", "d", ""),
+        (eol, "\r\nx", "\r\n", "x"),
+        (hspace *> takeRest, " \t\nx", "\nx", ""),
+        (charCategory(generalCategory("$")), "$", "$", ""),
+    ])
+    fails([
+        (eof, "ab", err(0, utok("a") <> eeof), "ab"),
+        (token(is_a, [Tokens("a")]), "b", err(0, utok("b") <> etok("a")), "b"),
+        (token(is_a, [Tokens("a")]), "", err(0, ueof <> etok("a")), ""),
+        (chunk("abc"), "abd", err(0, utoks("abd") <> etoks("abc")), "abd"),
+        (chunk("abc"), "ab", err(0, utoks("ab") <> etoks("abc")), "ab"),
+        (chunk("abc"), "", err(0, ueof <> etoks("abc")), ""),
+        (takeWhileP(Just("thing"), (.=="a")) <* empty, "a", err(1, elabel("thing")), ""),
+        (takeWhile1P(Just("thing"), (.=="a")), "b", err(0, utok("b") <> elabel("thing")), "b"),
+        (takeP(Just("thing"), 3), "ab", err(2, ueof <> elabel("thing")), "ab"),
+        (eol, "x", err(0, utok("x") <> elabel("end of line")), "x"),
+        (unexpected(Label("bug")), "x", err(0, ulabel("bug")), "x"),
+        (customFailure(12), "x", errFancy(0, fancy(ErrorCustom(12))), "x"),
+        (failure(nothing, [Label("cat")]), "x", err(0, elabel("cat")), "x"),
+    ])
+
+
+number: T.Any = L.decimal
+
+
+def test_combinators() -> None:
+    comma = char(",")
+    x = char("x")
+    parses([
+        (sepBy(number, comma), "1,2,3;", [1, 2, 3], ";"),
+        (sepBy(number, comma), ";", [], ";"),
+        (sepEndBy(number, comma), "1,2,;", [1, 2], ";"),
+        (sepEndBy1(number, comma), "1,2;", [1, 2], ";"),
+        (endBy(number, comma), "1,2,;", [1, 2], ";"),
+        (endBy1(number, comma), "1,;", [1], ";"),
+        (between(char("("), char(")"), number), "(12)", 12, ""),
+        (count(2, x), "xxx", ["x", "x"], "x"),
+        (count_(1, 2, x), "xxx", ["x", "x"], "x"),
+        (count_(2, 1, x), "xxx", [], "xxx"),
+        (manyTill(anySingle, comma), "ab,c", ["a", "b"], "c"),
+        (manyTill_(anySingle, number), "ab12c", (["a", "b"], 12), "c"),
+        (someTill(anySingle, comma), ",,c", [","], "c"),
+        (someTill_(anySingle, comma), ",,c", ([","], ","), "c"),
+        (skipMany(x), "xxy", (), "y"),
+        (skipSome(x), "xxy", (), "y"),
+        (skipCount(2, x), "xxx", (), "x"),
+        (skipManyTill(anySingle, number), "ab12", 12, ""),
+        (skipSomeTill(anySingle, number), "1234", 234, ""),
+        (eitherP(x, number), "12", Right(12), ""),
+        (choice([x, comma]), ",", ",", ""),
+        (option("d", x), "y", "d", "y"),
+    ])
+    fails([
+        (sepBy1(number, comma), "1,x", err(2, utok("x") <> elabel("integer")), "x"),
+        (endBy(number, comma), "1x", err(1, utok("x") <> elabel("digit") <> etok(",")), "x"),
+        (count_(2, 3, x), "xy", err(1, utok("y") <> etok("x")), "y"),
+    ])
+    # none of these use the stack
+    n = 20_000
+    nested = lazy(() => between(char("("), char(")"), nested) <|> asParsec(pure(0)))
+    assert prs(nested, "(" * n + ")" * n) == 0
+    assert len(prs(manyTill(anySingle, comma), "a" * n + ",")) == n
+    assert len(prs(sepEndBy(x, comma), "x," * n)) == n
+
+    def count_down(i: int) -> T.Any = asParsec(pure(0)) if i == 0 else x.__bind__(_ => count_down(i - 1))
+    assert prs(count_down(n), "x" * n) == 0
+
+
+def test_errors_and_state() -> None:
+    e0, e1, e2 = (err(i, etok(c)) for i, c in enumerate("abc"))
+    to_custom = def (e) => FancyError(errorOffset(e) + 5, frozenset([ErrorCustom(1)]))
+    p = registerParseError(e0) *> region(to_custom, registerParseError(e1)) *> registerParseError(e2) *> pure(1)
+    state, result = runParser_(p, initialState("", "xyz"))
+    assert state.stateParseErrors == [e2, to_custom(e1), e0]
+    assert toList(result.x.bundleErrors) == [e0, e2, to_custom(e1)]
+    failing = registerParseError(e2) *> region(to_custom, parseError(e0))
+    assert toList(parse(failing, "", "").x.bundleErrors) == [e2, to_custom(e0)]
+    assert prs(registerFailure(Just(Label("x")), []), "") == err(0, ulabel("x"))
+    assert prs(registerFancyFailure([ErrorFail("x")]), "") == errFancy(0, fancy(ErrorFail("x")))
+    assert err(1, etok("a")) <> err(2, etok("b")) == err(2, etok("b"))
+    assert err(1, etok("a")) <> errFancy(1, none) == errFancy(1, none)
+    assert mapParseError((.+1), errFancy(1, fancy(ErrorCustom(1)))) == errFancy(1, fancy(ErrorCustom(2)))
+    assert setErrorOffset(3, e0) == err(3, etok("a"))
+    parses([
+        (string("ab\n\tc") *> getSourcePos, "ab\n\tcd", SourcePos("", 2, 10), "d"),
+        (string("ab") *> getOffset, "abc", 2, "c"),
+        (char("a") *> setInput("xy") *> char("x") *> getOffset, "abc", 2, "y"),
+        (setOffset(10) *> char("a") *> getOffset, "abc", 11, "bc"),
+        (getInput, "abc", "abc", "abc"),
+    ])
+    assert str(SourcePos("f", 1, 2)) == "f:1:2"
+    with pytest.raises(InvalidPosException):
+        mkPos(0)
+    assert attachSourcePos(ident, [1, 4], initialPosState("", "ab\ncd"))[0] == [
+        (1, SourcePos("", 1, 2)), (4, SourcePos("", 2, 2)),
+    ]
+    assert unIO(parseTest(number, "x")) == ()
+
+
+data CustomErr(n: int):
+    def __showErrorComponent__(self) -> str = "custom thing"
+    def __errorComponentLen__(self) -> int = self.n
+
+
+def message(s: T.Any, *errors: T.Any) -> str =
+    errorBundlePretty(ParseErrorBundle(fromList(errors), initialPosState("", s)))
+
+
+def test_error_messages() -> None:
+    x = etok("x")
+    cases = [
+        (message("", err(0, none)), "1:1:\n  |\n1 | <empty line>\n  | ^\nunknown parse error\n"),
+        (message("\tsomething", err(1, utok("s") <> x)), "1:9:\n  |\n1 |         something\n  |         ^\nunexpected 's'\nexpecting 'x'\n"),
+        (message("abc\x01def\x01ghi", err(4, utok("d") <> x)), "1:4:\n  |\n1 | abc\x01def\x01ghi\n  |    ^\nunexpected 'd'\nexpecting 'x'\n"),
+        (message("日本\tx", err(3, utok("x") <> etok("d"))), "1:9:\n  |\n1 | 日本    x\n  |         ^\nunexpected 'x'\nexpecting 'd'\n"),
+        (message(b"\xad" * 8 + b"x", err(8, utok(b"x") <> etok(b"d"))), "1:1:\n  |\n1 | " + "\xad" * 8 + "x\n  | ^\nunexpected 'x'\nexpecting 'd'\n"),
+        (message("abc\n", err(3, utok("\n") <> elabel("end of line"))), "1:4:\n  |\n1 | abc\n  |    ^\nunexpected newline\nexpecting end of line\n"),
+        (message("\tfoobar", err(1, utoks("foo") <> utoks("rar"))), "1:9:\n  |\n1 |         foobar\n  |         ^^^\nunexpected \"rar\"\n"),
+        (message("\tfoobar", errFancy(1, fancy(ErrorCustom(CustomErr(5))))), "1:9:\n  |\n1 |         foobar\n  |         ^^^^^\ncustom thing\n"),
+        (message("foobar\n", err(4, utoks("foobar") <> etoks("foobar"))), "1:5:\n  |\n1 | foobar\n  |     ^^^\nunexpected \"foobar\"\nexpecting \"foobar\"\n"),
+        (message("", err(3, ueof <> x)), "1:1:\n  |\n1 | <empty line>\n  | ^\nunexpected end of input\nexpecting 'x'\n"),
+        (message("구구 이면", err(3, utok("이") <> etok("구"))), "1:6:\n  |\n1 | 구구 이면\n  |      ^^\nunexpected '이'\nexpecting '구'\n"),
+        (
+            message("something\ngood\n", err(2, utok("m") <> x), err(10, utok("g") <> etok("y"))),
+            "1:3:\n  |\n1 | something\n  |   ^\nunexpected 'm'\nexpecting 'x'\n\n2:1:\n  |\n2 | good\n  | ^\nunexpected 'g'\nexpecting 'y'\n",
+        ),
+        (parseErrorPretty(none <> err(0, none)), "offset=0:\nunknown parse error\n"),
+        (str(err(0, utoks("foo") <> etoks("bar") <> etoks("baz"))), 'offset=0:\nunexpected "foo"\nexpecting "bar" or "baz"\n'),
+        (parseErrorPretty(errFancy(0, fancy(ErrorFail("foo")) <> fancy(ErrorFail("bar")))), "offset=0:\nbar\nfoo\n"),
+        (parseErrorTextPretty(errFancy(0, none <> fancy(ErrorFail("x")))), "x\n"),
+        (parseErrorTextPretty(FancyError(0, frozenset())), "unknown fancy parse error\n"),
+        (showErrorItem(Tokens("\r\n")), "crlf newline"),
+        (showErrorItem(Tokens("a\tb")), '"a<tab>b"'),
+        (showErrorItem(Tokens(" ")), "space"),
+        (parseErrorTextPretty(err(0, elabel("a") <> elabel("b") <> elabel("c"))), "expecting a, b, or c\n"),
+    ]
+    assert [actual for actual, _ in cases] == [expected for _, expected in cases]
+    # the prefix of the line is still known when a second error is on it
+    assert message("ab cd", err(1, utok("b")), err(4, utok("d"))).count("1 | ab cd") == 2
+    assert shown(between(char("["), char("]"), sepBy(number, char(","))), "[1,x]", "input") == (
+        "input:1:4:\n  |\n1 | [1,x]\n  |    ^\nunexpected 'x'\nexpecting integer\n"
+    )
+    assert (
+        errorBundlePrettyForGhcPreProcessors(parse(number, "f.x", "x").x)
+        == "f.x:1:1: unexpected 'x'\n expecting integer"
+    )
+
+
+sc: T.Any = L.space(takeWhile1P(nothing, (c => c in " \t")), empty, empty)
+scn: T.Any = L.space(space1, L.skipLineComment("//"), L.skipBlockComment("/*", "*/"))
+b: T.Any = L.symbol$(sc)
+
+
+def ii(ordering: T.Any, reference: int, actual: int) -> T.Any =
+    fancy(ErrorIndentation(ordering, reference, actual))
+
+
+def test_lexer() -> None:
+    parses([
+        (scn *> takeRest, " // x\n /* y \n*/z", "z", ""),
+        (L.skipBlockCommentNested("(*", "*)") *> takeRest, "(* a (* b *) c *)d", "d", ""),
+        (L.symbol_(sc, "SELECT"), "select x", "select", "x"),
+        (L.lexeme(scn, L.decimal), "12 // x\ny", 12, "y"),
+        (L.binary, "1012", 5, "2"),
+        (L.octal, "178", 15, "8"),
+        (L.hexadecimal, "fFg", 255, "g"),
+        (L.scientific, "12", Decimal(12), ""),
+        (L.scientific, "12.50e-3", Decimal("12.50e-3"), ""),
+        (L.scientific, "12.err", Decimal(12), ".err"),
+        (L.scientific, "12.5err", Decimal("12.5"), "err"),
+        (L.float, "123e3", 123e3, ""),
+        (L.float, "123E+3", 123e3, ""),
+        (L.float, "1.5e-3x", 1.5e-3, "x"),
+        (L.signed(hidden(space), L.decimal), "- 123", -123, ""),
+        (L.signed(hidden(space), L.decimal), "+123", 123, ""),
+        (L.signed(space, L.float), "-1.5", -1.5, ""),
+        (L.charLiteral, "\\1114111\\&x", chr(1114111), "\\&x"),
+        (L.charLiteral, "\\n", "\n", ""),
+        (L.charLiteral, "ab", "a", "b"),
+        (char('"') *> manyTill(L.charLiteral, char('"')), '"a\\"b"', ["a", '"', "b"], ""),
+    ])
+    fails([
+        (L.decimal, "a", err(0, utok("a") <> elabel("integer")), "a"),
+        (L.hexadecimal, "", err(0, ueof <> elabel("hexadecimal integer")), ""),
+        (L.scientific, "", err(0, ueof <> elabel("digit")), ""),
+        (L.scientific <* empty, "1.5", err(3, etok("E") <> etok("e") <> elabel("digit")), ""),
+        (L.float, "12", err(2, ueof <> etok(".") <> etok("E") <> etok("e") <> elabel("digit")), ""),
+        (L.charLiteral, "\\", err(0, utok("\\") <> elabel("literal character")), "\\"),
+        (
+            L.signed(hidden(space), L.decimal),
+            " 1",
+            err(0, utok(" ") <> etok("+") <> etok("-") <> elabel("integer")),
+            " 1",
+        ),
+    ])
+
+
+def test_indentation() -> None:
+    items = name => (xs => asParsec(pure((name, xs))))
+    level_c = L.indentBlock(scn, L.IndentNone("c") <$ b("c"))
+    level_b = L.indentBlock(scn, L.IndentSome(nothing, items("b"), level_c) <$ b("b"))
+    level_a = L.indentBlock(scn, L.IndentMany(nothing, items("a"), level_b) <$ b("a"))
+    at_5: T.Any = L.indentBlock(scn, L.IndentSome(Just(5), items("a"), b("b")) <$ b("a"))
+    flat: T.Any = L.indentBlock(scn, L.IndentMany(nothing, items("a"), b("b")) <$ b("a"))
+    fold: T.Any = L.lineFold(scn, inside => sepBy1(char("w"), try_(inside)) <* scn)
+    parses([
+        (level_a <* eof, "a\n  b\n    c\n  b\n    c\n    c", ("a", [("b", ["c"]), ("b", ["c", "c"])]), ""),
+        (flat, "a\n b\n ", ("a", ["b"]), ""),
+        (flat, "a\n // nothing\n", ("a", []), ""),
+        (flat, "a  ", ("a", []), ""),
+        (many(flat), "a\n b\na\n", [("a", ["b"]), ("a", [])], ""),
+        (at_5, "a\n    b\n    b\nc", ("a", ["b", "b"]), "c"),
+        (fold, "w w\n  w\nw", ["w"] * 3, "w"),
+        (L.nonIndented(scn, char("a")), "\n\na", "a", ""),
+        (L.indentGuard(scn, gt, 2), "\n   a", 4, "a"),
+    ])
+    fails([
+        (at_5, "a\n  b\n", errFancy(4, ii(eq, 5, 3)), "b\n"),
+        (level_a <* eof, "a\n  b\n  c", errFancy(8, ii(gt, 3, 3)), "c"),
+        (level_a <* eof, "a\n  b\n   c\n b\n", errFancy(12, ii(eq, 3, 2)), "b\n"),
+        (level_a <* eof, "a\nb", err(2, utok("b") <> eeof), "b"),
+        (L.nonIndented(scn, char("a")), " a", errFancy(1, ii(eq, 1, 2)), "a"),
+    ])
+    assert shown(L.nonIndented(scn, char("a")), " a").endswith("incorrect indentation (got 2, should be equal to 1)\n")
+
+
+def test_bytes_and_other_tokens() -> None:
+    parses([
+        (B.string(b"ab") *> B.digitChar, b"ab1c", 49, b"c"),
+        (B.char_(65), b"a", 97, b""),
+        (B.string_(b"AB"), b"aBc", b"aB", b"c"),
+        (B.hspace *> B.eol, b" \r\n", b"\r\n", b""),
+        (BL.symbol(B.space, b"x") *> BL.signed(B.space, BL.float), b"x -1.5e1", -15.0, b""),
+        (BL.hexadecimal, b"ff", 255, b""),
+        (BL.scientific, b"12.5E+1", Decimal("12.5e1"), b""),
+        (Bin.word16be, b"\x01\x02\x03", 258, b"\x03"),
+        (Bin.word16le, b"\x01\x02\x03", 513, b"\x03"),
+        (Bin.int8, b"\xff", -1, b""),
+        (count(2, Bin.int32le), b"\1\0\0\0\xfe\xff\xff\xff", [1, -2], b""),
+    ])
+    assert shown(B.char(10), b"abc") == "1:1:\n  |\n1 | abc\n  | ^\nunexpected 'a'\nexpecting newline\n"
+    assert prs(Bin.word32be, b"\1") == err(1, ueof <> elabel("big-endian 32 bit word"))
+
+    words = [Word("let", 1), Word("x", 5), Word("=", 7)]
+    name = satisfy(=> _.text.isalpha())
+    parses([(single(words[0]) *> name, words, words[1], words[2:])])
+    assert shown(many(name) *> eof, words) == "3:7:\nunexpected =\nexpecting end of input\n"
+    assert shown(many(name) *> name, words[:2]) == "3:5:\nunexpected end of input\n"
+    assert prs(sum <$> many(single(1)), [1, 1, 1, 2]) == 3
+    assert shown(single(1), [2]) == "1:1:\nunexpected 2\nexpecting 1\n"
+
+
+data Word(text: str, column: int):
+    def __str__(self) -> str = self.text
+    def __sourcePos__(self) -> SourcePos = SourcePos("", 3, self.column)
+
+
+def test_debug(capsys: T.Any) -> None:
+    cases = [
+        (dbg("char", char("a")), "ab", "char> IN: \"ab\"\nchar> MATCH (COK): 'a'\nchar> VALUE: \"a\"\nchar> HINTS: []\n\n"),
+        (dbg("a or b", \optional(char("a") <|> char("b"))), "", "a or b> IN: <EMPTY>\na or b> MATCH (EOK): <EMPTY>\na or b> VALUE: Nothing\na or b> HINTS: ['a','b']\n\n"),
+        (dbg("chars", char("a") *> char("c")), "abc", "chars> IN: \"abc\"\nchars> MATCH (CERR): 'a'\nchars> ERROR:\nchars> offset=1:\nchars> unexpected 'b'\nchars> expecting 'c'\n\n"),
+        (dbg_("p", asParsec(pure(1))), "x", "p> IN: 'x'\np> MATCH (EOK): <EMPTY>\np> VALUE: NOT SHOWN\np> HINTS: []\n\n"),
+    ]
+    assert [(parse(p, "", s), capsys.readouterr().err)[1] for p, s, _ in cases] == [e for _, _, e in cases]
+
+
+def test_do_notation_and_transformers() -> None:
+    @do
+    async def pair() -> Parsec[(int; str)]:
+        n = await L.lexeme(space, L.decimal)
+        name = await some(letterChar)
+        return pure((n, "".join(name)))
+
+    assert parseMaybe(pair(), "12 abc") == Just((12, "abc"))
+    assert parseMaybe(pair(), "12 abc!") == nothing
+    # a transformer over the parser, whose many comes from <|>
+    counted = many_of(lift(char("x")).__bind__(x => modify((.+1)) $> x))
+    assert prs(runStateT(counted, 0), "xxxy") == (["x"] * 3, 3)
+    # (MaybeT's <|> only catches its own failures, not the parser's)
+    assert parseMaybe(runMaybeT(many_of(lift(char("x")))), "xx") == nothing

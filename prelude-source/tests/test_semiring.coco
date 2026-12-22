@@ -1,0 +1,189 @@
+"""Tests for Data.Semiring, Data.Star, Data.Euclidean, Data.Field, and Data.Ring.Ordered."""
+
+import typing as T
+from decimal import Decimal
+from fractions import Fraction
+
+import pytest
+
+from prelude import IO, Just, nothing, unIO, asTypeOf, mappend, mconcat, EQ, GT, LT
+import prelude.Data.Euclidean as E
+import prelude.Data.Field as F
+import prelude.Data.Ring.Ordered as O
+import prelude.Data.Semiring as S
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Monoid import Sum, Dual, Ap
+from prelude.Data.Semiring import (
+    plus,
+    times,
+    zero,
+    one,
+    Mod2,
+    Add,
+    Mul,
+    power,
+    negate,
+    minus,
+    fromInteger,
+    fromNatural,
+)
+from prelude.Data.Semiring.Directed import Directed
+from prelude.Data.Semiring.Tropical import Tropical, Infinity, Maxima
+from prelude.Data.Star import star, aplus
+from prelude.Data.Word import Word8
+
+
+# x + x^2 as a polynomial, from exponents to coefficients
+poly: T.Any = fd{Sum(1): 1, Sum(2): 1}
+
+samples: T.Any = [
+    (2, 3, 4),
+    (0.5, 2.0, 4.0),
+    (Fraction(1, 2), Fraction(2, 3), Fraction(5)),
+    (Decimal("1.5"), Decimal(2), Decimal(3)),
+    (1 + 2j, 2 - 1j, 3j),
+    (True, False, True),
+    (Mod2(True), Mod2(True), Mod2(False)),
+    (Just(2), nothing, Just(3)),
+    ((1, True), (2, False), (3, True)),
+    ((), (), ()),
+    (s{"a", "b"}, s{"", "c"}, s{"d"}),
+    (poly, fd{Sum(0): 3}, fd{Sum(1): 2, Sum(3): 5}),
+    (Tropical(Sum(2)), Infinity(), Tropical(Sum(3))),
+    (Tropical(Sum(2), Maxima()), Infinity(Maxima()), Tropical(Sum(3), Maxima())),
+    (Directed(LT()), Directed(EQ()), Directed(GT())),
+    (Dual(s{"a"}), Dual(s{"b"}), Dual(s{"c"})),
+    (Identity(1), Identity(2), Identity(3)),
+    (Ap(Just(1)), Ap(Just(2)), Ap(Just(3))),
+    (O.Modular(Word8(200)), O.Modular(Word8(100)), O.Modular(Word8(3))),
+]
+
+
+@pytest.mark.parametrize("a, b, c", samples)
+def test_laws(a: T.Any, b: T.Any, c: T.Any) -> None:
+    assert a `plus` (b `plus` c) == (a `plus` b) `plus` c
+    assert a `plus` b == b `plus` a
+    assert a `times` (b `times` c) == (a `times` b) `times` c
+    assert a `times` (b `plus` c) == (a `times` b) `plus` (a `times` c)
+    assert (a `plus` b) `times` c == (a `times` c) `plus` (b `times` c)
+    assert a `plus` zero == zero `plus` a == a
+    assert a `times` one == one `times` a == a
+    assert b `plus` (a `times` zero) == b == (zero `times` a) `plus` b
+    assert a `times` fromNatural(3) == a `plus` a `plus` a == S.sum([a, a, a])
+    assert power(a, 5) == S.product([a] * 5)
+    assert b `times` power(a, 0) == b
+
+
+def test_values() -> None:
+    zeros: T.Any = [0, 0.0, False, nothing, (0, False), s{}, fd{}, Infinity(), Dual(0), Mod2(False), Directed(LT())]
+    assert [S.isZero(x) for x in zeros] == [True] * len(zeros)
+    ones: T.Any = [1, 1.0, True, Just(1), (1, True), s{""}, fd{Sum(0): 1}, Tropical(Sum(0)), Dual(1), Mod2(True)]
+    assert [S.isOne(x) for x in ones] == [True] * len(ones)
+    assert S.sum([2, 3]) == 5 and S.product([2, 3, 4]) == 24
+    assert S.sum([]) `plus` 3 == 3
+    assert s{"a", "b"} `times` s{"", "c"} == s{"a", "ac", "b", "bc"}
+    assert poly `times` poly == fd{Sum(2): 1, Sum(3): 2, Sum(4): 1}
+    assert power(poly `plus` one, 2) == fd{Sum(0): 1, Sum(1): 2, Sum(2): 3, Sum(3): 2, Sum(4): 1}
+    assert (Just(2) `times` nothing, nothing `plus` Just(1)) == (nothing, Just(1))
+    assert ((.+1) `plus` (.*2))(5) == 16
+    assert ((.+1) `times` one)(5) == 6
+    assert unIO(IO.__pure__(2) `times` IO.__pure__(3) `plus` one) == 7
+    assert 5 `minus` 7 == -2
+    assert negate((1, 2.5)) == (-1, -2.5)
+    assert negate(fd{Sum(1): 1}) `plus` fd{Sum(1): 1} == fd{Sum(1): 0}
+    assert 1.5 `plus` fromInteger(-2) == -0.5
+    assert O.Modular(Word8(200)) `plus` O.Modular(Word8(100)) == O.Modular(Word8(44))
+    assert Add(2) `mappend` Add(3) == Add(5) and mconcat([Mul(2), Mul(3)]) == Mul(6)
+    assert S.foldMapP((.+1), [1, 2]) == 5 and S.foldMapT((.+1), [1, 2]) == 6
+    assert power(Fraction(1, 2), 100) == Fraction(1, 2**100)
+    with pytest.raises(TypeError, match="no Semiring instance"):
+        plus("a", "b")
+    with pytest.raises(TypeError, match="no Ring instance"):
+        negate(True)
+    with pytest.raises(ValueError):
+        fromNatural(-1)
+    with pytest.raises(ValueError):
+        power(2, -1)
+
+
+def dot(xs: T.Any, ys: T.Any) -> T.Any = S.sum(map(times, xs, ys))
+
+
+def closure(m: T.Any) -> T.Any:
+    """The star of a square matrix (the Floyd-Warshall-Kleene algorithm)."""
+    n = len(m)
+    def step(a, k) = [
+        [a[i][j] `plus` (a[i][k] `times` star(a[k][k]) `times` a[k][j]) for j in range(n)] for i in range(n)
+    ]
+    done = reduce(step, range(n), m)
+    return [[done[i][j] `plus` (one if i == j else zero) for j in range(n)] for i in range(n)]
+
+
+def test_paths() -> None:
+    """One algorithm, in different semirings."""
+    assert dot([2, 3], [4, 5]) == 23
+    assert dot([True, False], [False, True]) is False
+    costs = [Tropical(Sum(2)), Tropical(Sum(3))]
+    assert dot(costs, [Tropical(Sum(4)), Tropical(Sum(5))]) == Tropical(Sum(6))
+    edges = {(0, 1): 5, (1, 2): 1, (0, 2): 9, (2, 3): 2}
+    graph = [[Tropical(Sum(edges[i, j])) if (i, j) in edges else Infinity() for j in range(4)] for i in range(4)]
+    assert [cost.x `asTypeOf` Sum(0) for cost in closure(graph)[0]] == [Sum(0), Sum(5), Sum(6), Sum(8)]
+    assert closure([[(i, j) in edges for j in range(4)] for i in range(4)])[1] == [False, True, True, True]
+    assert Tropical(Sum(9)) < Infinity() and Infinity(Maxima()) < Tropical(Sum(-9), Maxima())
+    assert star(False) is True and aplus(False) is False
+    assert star((True, Mod2(False))) == (True, Mod2(True))
+    with pytest.raises(TypeError, match="no Star instance"):
+        star(2)
+
+
+data Gaussian(re: int, im: int):
+    """A Gaussian integer, re + im*i."""
+    def __plus__(self, other: Gaussian) -> Gaussian = Gaussian(self.re + other.re, self.im + other.im)
+
+    def __times__(self, other: Gaussian) -> Gaussian =
+        Gaussian(self.re * other.re - self.im * other.im, self.re * other.im + self.im * other.re)
+
+    @staticmethod
+    def __fromNatural__(n: int) -> Gaussian = Gaussian(n, 0)
+
+    def __negate__(self) -> Gaussian = Gaussian(-self.re, -self.im)
+
+    def __degree__(self) -> int = self.re**2 + self.im**2
+
+    def __quotRem__(self, other: Gaussian) -> (Gaussian; Gaussian):
+        n = other.__degree__()
+        top = self `times` Gaussian(other.re, -other.im)
+        q = Gaussian(round(Fraction(top.re, n)), round(Fraction(top.im, n)))
+        return q, self `minus` (q `times` other)
+
+
+def test_euclidean() -> None:
+    assert (E.gcd(12, 18), E.lcm(4, 6), E.quotRem(-7, 2), E.degree(-7)) == (6, 12, (-3, -1), 7)
+    assert (E.divide(6, 3), E.divide(7, 3), E.coprime(4, 9), E.coprime(4, 6)) == (Just(2), nothing, True, False)
+    g, s = E.gcdExt(240, 46)
+    assert abs(g) == 2 and (g - s * 240) % 46 == 0
+    assert (E.gcd(1.5, 2.5), E.quotRem(3.0, 2.0), E.divide(Fraction(1), Fraction(2))) == (
+        1.0, (1.5, 0.0), Just(Fraction(1, 2))
+    )
+    a = Gaussian(5, 3)
+    b = Gaussian(2, -8)
+    common = E.gcd(a, b)
+    assert E.degree(common) == 2 and E.divide(a, common) and E.divide(b, common)
+    assert E.lcm(a, b) `times` common in [
+        a `times` b `times` unit for unit in [Gaussian(1, 0), Gaussian(-1, 0), Gaussian(0, 1), Gaussian(0, -1)]
+    ]
+    assert E.coprime(Gaussian(2, 1), Gaussian(2, -1)) and not E.coprime(a, b)
+    with pytest.raises(ZeroDivisionError):
+        E.quotRem(1, 0)
+    with pytest.raises(ZeroDivisionError):
+        E.quotRem(1.0, 0.0)
+
+
+def test_field_and_ordered() -> None:
+    assert F.divide(3.0, 2.0) == 1.5
+    assert F.recip(4.0) == 0.25
+    assert 1.0 `plus` F.fromRational(Fraction(1, 4)) == 1.25
+    assert F.divide(1 + 2j, 1j) == 2 - 1j
+    assert [O.abs(x) for x in [-2, 0, 3]] == [2, 0, 3]
+    assert [O.signum(x) for x in [-2.5, 0.0, 3.0]] == [-1.0, 0.0, 1.0]
+    assert O.abs(O.Modular(Word8(200))) == O.Modular(Word8(200))

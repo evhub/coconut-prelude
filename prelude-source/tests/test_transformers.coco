@@ -3,10 +3,13 @@
 import typing as T
 
 from prelude.base.types import Just, nothing, Right, Left
-from prelude.base.classes import \fmap, pure, asTypeOf
+from prelude.base.classes import \fmap, fmapConstFlipped, pure, asTypeOf
 from prelude.base.foldable import mapM_
 from prelude.base.io import IO, unIO
 from prelude.base.do_notation import do
+import prelude.Control.Monad.Reader as Reader
+import prelude.Control.Monad.State as State
+import prelude.Control.Monad.Writer as Writer
 from prelude.Control.Monad.Trans import lift as tlift, liftIO
 from prelude.Control.Monad.Trans.State import runStateT, evalStateT, execStateT, get, put, modify, gets
 from prelude.Control.Monad.Trans.Maybe import runMaybeT, hoistMaybe, maybeToExceptT
@@ -38,6 +41,14 @@ def test_statet_other_monads() -> None:
     assert runStateT(get >>>= (n => put(n * 2)), 5) `asTypeOf` Just(None) == Just(((), 10))
     nondet = tlift([1, 2]) >>>= (x => modify((.+x)) >>> pure(x))
     assert runStateT(nondet, 10) `asTypeOf` [] == [(1, 11), (2, 12)]
+
+
+def test_plain_actions_in_transformers() -> None:
+    # as in mtl, the modify and tell of State and Writer work in anything over StateT and WriterT
+    assert runStateT(tlift(Just(3)) >>>= (x => State.modify((.+x)) `fmapConstFlipped` x), 1) == Just((3, 4))
+    assert runStateT(runExceptT(State.modify((.+1)) >>> State.get), 1) `asTypeOf` Just(None) == Just((Right(2), 2))
+    assert runWriterT(tlift(Just(3)) >>>= (x => Writer.tell([x]))) == Just(((), [3]))
+    assert runReaderT(tlift(Just(3)) >>>= (x => Reader.asks((.+x))), 1) == Just(4)
 
 
 def test_maybet() -> None:

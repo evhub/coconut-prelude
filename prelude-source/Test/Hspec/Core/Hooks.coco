@@ -1,0 +1,257 @@
+"""
+Test.Hspec.Core.Hooks: what runs before, after, and around examples, and
+where the argument of an example comes from:
+
+    describe("a queue",
+        before(newQueue,
+            it("starts empty", q => isEmpty(q) `shouldReturn` True),
+            it("gives back what it's given", q => (push(q, 1) `seqM` pop(q)) `shouldReturn` 1),
+        ),
+    )
+
+before, after, and around run for every example; beforeAll, afterAll, and
+aroundAll once for all of them. The specs come last, as many as there are.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Just, Either, Left, Right, Unit, nothing
+from prelude.Control.Concurrent import forkFinally
+from prelude.Control.Concurrent.MVar import (
+    MVar, newMVar, newEmptyMVar, takeMVar, putMVar, readMVar, tryPutMVar, isEmptyMVar, modifyMVar,
+)
+from prelude.Control.Exception import finally_, throwIO, try_
+from prelude.Test.Hspec.Core.Spec import (
+    Spec, NodeWithCleanup, PendingException, mapSpecForest, mapSpecItem_, runIO,
+)
+
+
+#: type ActionWith a = a -> IO ()
+type ActionWith = T.Any -> IO[T.Any]
+
+
+def aroundWith(action: ActionWith -> ActionWith, *specs: Spec) -> Spec =
+    """
+    aroundWith :: (ActionWith a -> ActionWith b) -> SpecWith a -> SpecWith b
+    -- wraps every example in something that can change its argument
+    """
+    mapSpecItem_(item => item._replace(itemExample=(ps, hook) => item.itemExample(ps, action ..> hook)), *specs)
+
+
+def around(action: ActionWith -> IO[T.Any], *specs: Spec) -> Spec =
+    """
+    around :: (ActionWith a -> IO ()) -> SpecWith a -> Spec
+    -- e.g. around(withFile$("data.txt", ReadMode()), it("...", handle => ...))
+    """
+    aroundWith(run => _ => action(run), *specs)
+
+
+def around_(action: IO[T.Any] -> IO[T.Any], *specs: Spec) -> Spec =
+    """
+    around_ :: (IO () -> IO ()) -> SpecWith a -> SpecWith a
+    """
+    aroundWith(run => run ..> action, *specs)
+
+
+def before(action: IO[T.Any], *specs: Spec) -> Spec =
+    """
+    before :: IO a -> SpecWith a -> Spec
+    -- runs action before every example, which gets its result
+    """
+    around(bind$(action), *specs)
+
+
+def before_(action: IO[T.Any], *specs: Spec) -> Spec =
+    """
+    before_ :: IO () -> SpecWith a -> SpecWith a
+    """
+    around_(seqM$(action), *specs)
+
+
+def beforeWith(action: T.Any -> IO[T.Any], *specs: Spec) -> Spec =
+    """
+    beforeWith :: (b -> IO a) -> SpecWith a -> SpecWith b
+    """
+    aroundWith(run => x => action(x) `bind` run, *specs)
+
+
+def after(action: ActionWith, *specs: Spec) -> Spec =
+    """
+    after :: ActionWith a -> SpecWith a -> SpecWith a
+    -- runs action after every example, even one that fails
+    """
+    aroundWith(run => x => run(x) `finally_` action(x), *specs)
+
+
+def after_(action: IO[T.Any], *specs: Spec) -> Spec =
+    """
+    after_ :: IO () -> SpecWith a -> SpecWith a
+    """
+    after(const(action), *specs)
+
+
+# Once for all of the examples:
+
+
+type _Memo = Maybe[Either[BaseException, T.Any]]
+
+
+def _memoize(name: str, memo: MVar[_Memo], action: IO[T.Any]) -> IO[T.Any] =
+    """
+    action, which runs only the first time. If it failed then, the later
+    examples are pending, since the first one has already said why.
+    """
+    modifyMVar(memo, _run_once$(name, action)) `bind` _get
+
+
+case def _get:
+    type(result: Either[BaseException, T.Any]) -> IO[T.Any]
+    case(Left(err)) = throwIO(err)
+    case(Right(x)) = IO.__pure__(x)
+
+
+case def _run_once:
+    type(name: str, action: IO[T.Any], memo: _Memo) -> IO[(_Memo; Either[BaseException, T.Any])]
+    case(name, _, Just(Left(_))) = throwIO(
+        PendingException(nothing, Just(f"exception in {name}-hook (see previous failure)"))
+    )
+    case(_, _, memo and Just(result)) = IO.__pure__((memo, result))
+    case(_, action, _) = try_(action) `bind` (result => pure((Just(result), result)))
+
+
+#: newMVar Nothing
+_new_memo: IO[MVar[_Memo]] = newMVar(nothing)
+
+
+def beforeAll(action: IO[T.Any], *specs: Spec) -> Spec =
+    """
+    beforeAll :: HasCallStack => IO a -> SpecWith a -> Spec
+    -- runs action before the first of the examples, which all get its result
+    """
+    runIO(_new_memo) `bind` (memo => before(_memoize("beforeAll", memo, action), *specs))
+
+
+def beforeAll_(action: IO[T.Any], *specs: Spec) -> Spec =
+    """
+    beforeAll_ :: HasCallStack => IO () -> SpecWith a -> SpecWith a
+    """
+    runIO(_new_memo) `bind` (memo => before_(_memoize("beforeAll_", memo, action), *specs))
+
+
+def beforeAllWith(action: T.Any -> IO[T.Any], *specs: Spec) -> Spec =
+    """
+    beforeAllWith :: HasCallStack => (b -> IO a) -> SpecWith a -> SpecWith b
+    """
+    runIO(_new_memo) `bind` (memo => beforeWith(x => _memoize("beforeAllWith", memo, action(x)), *specs))
+
+
+def afterAll(action: ActionWith, *specs: Spec) -> Spec =
+    """
+    afterAll :: HasCallStack => ActionWith a -> SpecWith a -> SpecWith a
+    -- runs action after the last of the examples
+    """
+    aroundAllWith(run => x => run(x) `seqM` action(x), *specs)
+
+
+def afterAll_(action: IO[T.Any], *specs: Spec) -> Spec =
+    """
+    afterAll_ :: HasCallStack => IO () -> SpecWith a -> SpecWith a
+    """
+    mapSpecForest(forest => (NodeWithCleanup(action, forest),), *specs)
+
+
+def aroundAll(action: ActionWith -> IO[T.Any], *specs: Spec) -> Spec =
+    """
+    aroundAll :: HasCallStack => (ActionWith a -> IO ()) -> SpecWith a -> Spec
+    """
+    aroundAllWith(run => _ => action(run), *specs)
+
+
+def aroundAll_(action: IO[T.Any] -> IO[T.Any], *specs: Spec) -> Spec =
+    """
+    aroundAll_ :: HasCallStack => (IO () -> IO ()) -> SpecWith a -> SpecWith a
+    """
+    runIO(decompose(run => run ..> action)) `bind` (
+        def ((acquire, release)) => beforeAll_(acquire(()), afterAll_(release, *specs))
+    )
+
+
+def aroundAllWith(action: ActionWith -> ActionWith, *specs: Spec) -> Spec =
+    """
+    aroundAllWith :: HasCallStack => (ActionWith a -> ActionWith b) -> SpecWith a -> SpecWith b
+    """
+    runIO(decompose(action)) `bind` (
+        def ((acquire, release)) => beforeAllWith(acquire, afterAll_(release, *specs))
+    )
+
+
+def mapSubject(func: T.Any -> T.Any, *specs: Spec) -> Spec =
+    """
+    mapSubject :: (b -> a) -> SpecWith a -> SpecWith b
+    -- changes the argument that the examples get
+    """
+    aroundWith(run => func ..> run, *specs)
+
+
+def ignoreSubject(*specs: Spec) -> Spec =
+    """
+    ignoreSubject :: SpecWith () -> SpecWith a
+    """
+    mapSubject(const(()), *specs)
+
+
+@do
+async def decompose(action: ActionWith -> ActionWith) -> IO[(ActionWith; IO[Unit])]:
+    """
+    decompose :: ((a -> IO ()) -> b -> IO ()) -> IO (b -> IO a, IO ())
+    -- splits an action that wraps another into what it does before and
+    --  what it does after, by running it in a thread that waits in between
+    """
+    do_cleanup: MVar[Unit] = await newEmptyMVar
+    acquired: MVar[Either[BaseException, T.Any]] = await newEmptyMVar
+    released: MVar[Either[BaseException, Unit]] = await newEmptyMVar
+
+    case def notify:
+        type(result: Either[BaseException, T.Any]) -> IO[T.Any]
+        case(Left(err)) = tryPutMVar(acquired, Left(err)) `bind` (
+            while_acquiring => putMVar(released, Right(()) if while_acquiring else Left(err))
+        )
+        case(_) = putMVar(released, Right(()))
+
+    def hold(x: T.Any) -> IO[Unit] = putMVar(acquired, Right(x)) `seqM` takeMVar(do_cleanup)
+
+    def acquire(x: T.Any) -> IO[T.Any] =
+        forkFinally(action(hold)(x), notify) `seqM` readMVar(acquired) `bind` _get
+
+    # (acquire was never called if a beforeAll further out failed)
+    release: IO[T.Any] = isEmptyMVar(acquired) `bind` (
+        never => pure(()) if never else putMVar(do_cleanup, ()) `seqM` takeMVar(released) `bind` _get
+    )
+    return pure((acquire, release))
+
+
+__all__ = [
+    "ActionWith",
+    "decompose",
+    "before",
+    "aroundAll",
+    "aroundWith",
+    "around",
+    "around_",
+    "before_",
+    "beforeWith",
+    "after",
+    "after_",
+    "beforeAll",
+    "beforeAll_",
+    "beforeAllWith",
+    "afterAll",
+    "afterAll_",
+    "aroundAll_",
+    "aroundAllWith",
+    "mapSubject",
+    "ignoreSubject",
+]

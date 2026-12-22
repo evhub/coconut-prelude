@@ -1,0 +1,138 @@
+"""
+Data.Algorithm.Diff (the Diff package): what changed between two sequences.
+
+    getDiff("abc", "abd")           # [Both("a", "a"), Both("b", "b"), First("c"), Second("d")]
+    getGroupedDiff("abc", "abd")    # [Both(["a", "b"], ["a", "b"]), First(["c"]), Second(["d"])]
+
+It uses Myers's algorithm, which takes O(n * d) steps for n elements with d
+differences, and finds as few differences as there can be. As in Haskell, a
+diff of strs is a diff of lists of characters; see Data.Algorithm.DiffOutput
+for lines.
+"""
+
+import typing as T
+from itertools import groupby as _groupby
+
+
+union PolyDiff[A, B]:
+    """
+    data PolyDiff a b = First a | Second b | Both a b
+    -- elements that are only in the first sequence, only in the second, or
+    --  in both; it's a Functor (over what's from the second) and a Bifunctor
+    """
+    data First(first: A)
+    data Second(second: B)
+    data Both(first: A, second: B)
+    with:
+        def __fmap__(self, func: T.Any) -> PolyDiff[T.Any, T.Any] = self.__bimap__(ident, func)
+
+        case def __bimap__:
+            type(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> PolyDiff[T.Any, T.Any]
+            case(First(a), f, _) = First(f(a))
+            case(Second(b), _, g) = Second(g(b))
+            case(Both(a, b), f, g) = Both(f(a), g(b))
+
+
+#: type Diff a = PolyDiff a a
+type Diff[A] = PolyDiff[A, A]
+
+
+data _Path(i: int, j: int, steps: T.Any = ()):
+    """
+    How far a path through both sequences has gone in each, and its steps
+    that weren't along a diagonal, latest first: (is it in the first?, rest).
+    """
+
+
+def _snake(same: (int, int) -> bool, path: _Path) -> _Path:
+    """path, along the diagonal for as long as the sequences are the same."""
+    if same(path.i, path.j):
+        return _snake(same, _Path(path.i + 1, path.j + 1, path.steps))
+    return path
+
+
+def _furthest(p: _Path, q: _Path) -> _Path =
+    """The one of two paths on the same diagonal that's gone further."""
+    q if q.i > p.i else p
+
+
+def _next_front(same: (int, int) -> bool, front: _Path[]) -> _Path[] =
+    """The furthest paths on each diagonal with one more difference."""
+    [_snake(same, step) for step in lefts[:1] + list(map(_furthest, rights, lefts[1:])) + rights[-1:]] where:
+        lefts = [_Path(i + 1, j, (True, steps)) for i, j, steps in front]
+        rights = [_Path(i, j + 1, (False, steps)) for i, j, steps in front]
+
+
+def _edits(steps: T.Any) -> T.List[bool] =
+    """The steps of a path, in order."""
+    list(unfold(rest => (rest[0], rest[1]) if rest else None, steps))[::-1]
+
+
+def getDiffBy[A, B](eq: (A, B) -> bool, xs: A$[], ys: B$[]) -> T.List[PolyDiff[A, B]]:
+    """
+    getDiffBy :: (a -> b -> Bool) -> [a] -> [b] -> [PolyDiff a b]
+    """
+    firsts = list(xs)
+    seconds = list(ys)
+    n = len(firsts)
+    m = len(seconds)
+
+    def same(i: int, j: int) -> bool = i < n and j < m and eq(firsts[i], seconds[j])
+
+    fronts = iterate(_next_front$(same), [_snake(same, _Path(0, 0))])
+    shortest = next(path for front in fronts for path in front if path.i == n and path.j == m)
+
+    def along(i: int, j: int, edits: T.Iterator[bool], done: T.Any) -> T.Any:
+        if same(i, j):
+            return along(i + 1, j + 1, edits, (Both(firsts[i], seconds[j]), done))
+        match next(edits, None):
+            case None:
+                return done
+            case True:
+                return along(i + 1, j, edits, (First(firsts[i]), done))
+            case _:
+                return along(i, j + 1, edits, (Second(seconds[j]), done))
+
+    return _edits(along(0, 0, iter(_edits(shortest.steps)), ()))  # type: ignore
+
+
+def getDiff[A](xs: A$[], ys: A$[]) -> T.List[Diff[A]] =
+    """
+    getDiff :: Eq a => [a] -> [a] -> [Diff a]
+    """
+    getDiffBy((==), xs, ys)
+
+
+case def _grouped:
+    """A run of the same kind of differences, as one."""
+    type(run: T.List[T.Any]) -> PolyDiff[T.List[T.Any], T.List[T.Any]]
+    case([First(_)] + _ and run) = First([d.first for d in run])
+    case([Second(_)] + _ and run) = Second([d.second for d in run])
+    case(run) = Both([d.first for d in run], [d.second for d in run])
+
+
+def getGroupedDiffBy[A, B](eq: (A, B) -> bool, xs: A$[], ys: B$[]) -> T.List[PolyDiff[T.List[A], T.List[B]]] =
+    """
+    getGroupedDiffBy :: (a -> b -> Bool) -> [a] -> [b] -> [PolyDiff [a] [b]]
+    """
+    [_grouped(list(run)) for _, run in _groupby(getDiffBy(eq, xs, ys), type)]
+
+
+def getGroupedDiff[A](xs: A$[], ys: A$[]) -> T.List[Diff[T.List[A]]] =
+    """
+    getGroupedDiff :: Eq a => [a] -> [a] -> [Diff [a]]
+    """
+    getGroupedDiffBy((==), xs, ys)
+
+
+__all__ = [
+    "Diff",
+    "PolyDiff",
+    "First",
+    "Second",
+    "Both",
+    "getDiff",
+    "getDiffBy",
+    "getGroupedDiff",
+    "getGroupedDiffBy",
+]

@@ -1,0 +1,539 @@
+"""
+Test.Hspec.Core.Spec: what a Spec is, and what can be an example in one.
+
+A Spec is a monad that collects spec items, as in Haskell, so that it can be
+written as a do block (@do async def), added up with <>, or, most simply,
+given to describe as its arguments.
+"""
+
+import typing as T
+import inspect as _inspect
+
+from prelude.base.classes import Monadic, alt, asTypeOf, bind, \fmap, pure
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import Maybe, Just, Left, nothing
+from prelude.base.do_notation import do
+from prelude.Control.Exception import try_
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.GHC.Stack import SrcLoc, _is_runtime, _location
+from prelude.Test.HUnit import HUnitFailure, _raise
+import prelude.Test.HUnit as _HUnit
+from prelude.Test.Hspec.Expectations import Expectation, _call_site
+import prelude.Test.QuickCheck as _QC
+
+
+# Results:
+
+
+union FailureReason:
+    """
+    data FailureReason = NoReason | Reason String | ExpectedButGot (Maybe String) String String | Error (Maybe String) SomeException
+    """
+    data NoReason()
+    data Reason(message: str)
+    data ExpectedButGot(preface: Maybe[str], expected: str, actual: str)
+    data Error(info: Maybe[str], exception: BaseException)
+
+
+union ResultStatus:
+    """
+    data ResultStatus = Success | Pending (Maybe Location) (Maybe String) | Failure (Maybe Location) FailureReason
+    """
+    data Success()
+    data Pending(location: Maybe[SrcLoc], reason: Maybe[str])
+    data Failure(location: Maybe[SrcLoc], reason: FailureReason)
+
+
+data Result(resultInfo: str, resultStatus: ResultStatus):
+    """
+    data Result = Result {resultInfo :: String, resultStatus :: ResultStatus}
+    """
+
+
+_success = Result("", Success())
+
+
+class PendingException(Exception):
+    """What pending raises: it has the location and the reason of a Pending."""
+
+    def __init__(self, location: Maybe[SrcLoc], reason: Maybe[str]) -> None:
+        super().__init__("pending")
+        self.location = location  # NOQA (setting an attribute of a new exception)
+        self.reason = reason  # NOQA
+
+
+#: pending :: Expectation
+#: -- an example that hasn't been written yet
+pending: Expectation = IO(() => _raise(PendingException(nothing, nothing)))
+
+
+def pendingWith(reason: str) -> Expectation =
+    """
+    pendingWith :: HasCallStack => String -> Expectation
+    """
+    IO(() => _raise(PendingException(location, Just(reason)))) where:
+        location = _call_site()
+
+
+# Examples:
+
+
+data Params(paramsQuickCheckArgs: _QC.Args = _QC.stdArgs):
+    """
+    data Params = Params {paramsQuickCheckArgs :: Args}
+    """
+
+
+#: how an example gets its argument: Haskell's (a -> IO ()) -> IO ()
+type Hook = (T.Any -> IO[T.Any]) -> IO[T.Any]
+
+
+def _accepts(func: T.Any, *args: T.Tuple[T.Any, ...]) -> bool =
+    safe_call(() => _inspect.signature(func).bind(*args)).error is None
+
+
+case def _apply:
+    """Calls a function with an example's argument, unless it doesn't take one."""
+    type(func: T.Any, arg: T.Any) -> T.Any
+    case(func, () if _accepts(func)) = func()
+    case(func, arg if not _accepts(func, arg) and _accepts(func)) = func()
+    case(func, arg) = func(arg)
+
+
+case def _quickcheck_status:
+    """The Result of a property."""
+    type(result: _QC.Result) -> Result
+    case(result `isinstance` _QC.Success) = Result(result.output, Success())
+    case(result `isinstance` _QC.Failure) = Result("", _property_failure(result.theException, result))
+    case(result) = Result("", Failure(nothing, Reason(result.output.removeprefix("*** ").strip())))
+
+
+case def _property_failure:
+    """Why a property failed, given what it raised."""
+    type(exc: BaseException?, result: T.Any) -> ResultStatus
+    case(None, result) = Failure(
+        nothing, Reason("\n".join([f"{result.reason} {_numbers(result)}:"] + _arguments(result)))
+    )
+    case(exc `isinstance` HUnitFailure, result) = Failure(exc.location, _with_preface(
+        "\n".join([f"Falsifiable {_numbers(result)}:"] + _arguments(result)), exc.reason
+    ))
+    case(exc `isinstance` PendingException, _) = Pending(exc.location, exc.reason)
+    case(exc, result) = Failure(nothing, Reason(
+        "\n".join(["uncaught exception: " + formatException(exc), _numbers(result)] + _arguments(result))
+    ))
+
+
+case def _with_preface:
+    type(preface: str, reason: _HUnit.FailureReason) -> FailureReason
+    case(preface, _HUnit.Reason(msg)) = Reason(preface + "\n" + msg)
+    case(preface, _HUnit.ExpectedButGot(more, expected, actual)) =
+        ExpectedButGot(Just("\n".join([preface] + list(more))), expected, actual)
+
+
+def _numbers(result: T.Any) -> str =
+    f"(after {_plural(result.numTests, 'test')}{shrinks})" where:
+        shrinks = f" and {_plural(result.numShrinks, 'shrink')}" if result.numShrinks else ""
+
+
+def _arguments(result: T.Any) -> T.List[str] = ["  " + arg for arg in result.failingTestCase]
+
+
+def formatException(exc: BaseException) -> str =
+    """
+    formatException :: SomeException -> String
+    """
+    f"{type(exc).__name__}\n{exc}".rstrip("\n")
+
+
+def _plural(n: int, word: str) -> str = f"{n} {word}" + ("" if n == 1 else "s")
+
+
+case def _outcome:
+    """
+    The result of an example, given its argument: a Result, a bool, an
+    action, a QuickCheck Property, a function from the argument (or from
+    nothing) to any of those, or a list of them that all have to succeed. An
+    action or function that gives anything else (such as None) succeeds.
+    """
+    type(params: Params, arg: T.Any, example: T.Any) -> IO[Result]
+    case(_, _, x `isinstance` Result) = IO.__pure__(x)
+    case(_, _, x `isinstance` bool) = IO.__pure__(_success if x else Result("", Failure(nothing, NoReason())))
+    case(params, _, prop `isinstance` _QC.Property) =
+        _QC.quickCheckWithResult(params.paramsQuickCheckArgs._replace(chatty=False), prop) |> fmap$(_quickcheck_status)
+    case(params, arg, io `isinstance` IO) = io `bind` _outcome$(params, arg)
+    case(params, arg, xs `isinstance` list) = _all_of(params, arg, xs)
+    case(params, arg, func if callable(func)) = IO(() => _apply(func, arg)) `bind` _outcome$(params, arg)
+    case(_, _, _) = IO.__pure__(_success)
+
+
+def _all_of(params: Params, arg: T.Any, examples: T.List[T.Any]) -> IO[Result] =
+    IO.__pure__(_success) if not examples else _outcome(params, arg, examples[0]) `bind` (
+        result => _all_of(params, arg, examples[1:]) if result.resultStatus `isinstance` Success else pure(result)
+    )
+
+
+def _hooked_property(hook: Hook, prop: _QC.Property) -> _QC.Property =
+    _QC.Property((n, r) => _hooked_rose(hook, () => prop.rose(n, r)))
+
+
+def _hooked_rose(hook: Hook, test: () -> T.Any) -> T.Any:
+    """The outcome of a test that runs inside of a hook, as do those that it shrinks to."""
+    done: IORef[T.Any] = unIO(newIORef(None))
+    # (a hook that fails makes the test fail)
+    ran = safe_call(() => unIO(hook(_ => IO(test) `bind` writeIORef$(done))))
+    rose = unIO(readIORef(done))
+    return (
+        _QC._Rose(_QC._Outcome(False, error=ran.error)) if ran.error is not None
+        else rose if rose is None
+        else rose._replace(children=() => unfold(_next_rose$(hook), iter(rose.children())))
+    )
+
+
+def _next_rose(hook: Hook, roses: T.Iterator[T.Any]) -> (T.Any; T.Iterator[T.Any])? =
+    (rose, roses) if rose is not None else None where:
+        rose = _hooked_rose(hook, () => next(roses, None))
+
+
+@do
+async def evaluateExample(example: T.Any, params: Params, hook: Hook) -> IO[Result]:
+    """
+    evaluateExample :: Example e => e -> Params -> (ActionWith (Arg e) -> IO ()) -> ProgressCallback -> IO Result
+    -- runs an example inside of its hooks
+    -- if example is a QuickCheck property, the hooks run around each test of
+    --  it; if it's a function that gives one, they run once around them all
+    """
+    if example `isinstance` _QC.Property:
+        return _outcome(params, (), _hooked_property(hook, example))
+    ref = await newIORef(_success)
+    await hook(arg => _outcome(params, arg, example) `bind` writeIORef$(ref))
+    return readIORef(ref)
+
+
+case def _exception_status:
+    """What an exception from an example says about it."""
+    type(exc: BaseException) -> ResultStatus
+    case(exc `isinstance` PendingException) = Pending(exc.location, exc.reason)
+    case(exc `isinstance` HUnitFailure) = Failure(exc.location, _hunit_reason(exc.reason))
+    case(exc `isinstance` AssertionError) = Failure(_raised_at(exc), Reason(str(exc) or "assertion failed"))
+    case(exc) = Failure(nothing, Error(nothing, exc))
+
+
+case def _hunit_reason:
+    type(reason: _HUnit.FailureReason) -> FailureReason
+    case(_HUnit.Reason(msg)) = Reason(msg)
+    case(_HUnit.ExpectedButGot(preface, expected, actual)) = ExpectedButGot(preface, expected, actual)
+
+
+def _raised_at(exc: BaseException) -> Maybe[SrcLoc]:
+    """Where exc was raised."""
+    tracebacks = unfold(tb => (tb, tb.tb_next) if tb is not None else None, exc.__traceback__)
+    frames = [(tb.tb_frame, tb.tb_lineno) for tb in tracebacks if not _is_runtime(tb.tb_frame)]
+    return Just(_location(*frames[-1])) if frames else nothing
+
+
+def safeEvaluate(action: IO[Result]) -> IO[Result] =
+    """
+    safeEvaluate :: IO Result -> IO Result
+    -- turns exceptions into failures, or into pending examples
+    """
+    try_(action, Exception) |> fmap$(result => (
+        Result("", _exception_status(result.x)) if result `isinstance` Left else result.x
+    ))
+
+
+# Trees of items:
+
+
+data Item(
+    itemRequirement: str,
+    itemLocation: Maybe[SrcLoc],
+    itemIsParallelizable: Maybe[bool],
+    itemIsFocused: bool,
+    itemExample: (Params, Hook) -> IO[Result],
+):
+    """
+    data Item a = Item {itemRequirement :: String, itemLocation :: Maybe Location, itemIsParallelizable :: Maybe Bool, itemIsFocused :: Bool, itemExample :: ...}
+    """
+
+
+union Tree:
+    """
+    data Tree c a = Node String [Tree c a] | NodeWithCleanup (Maybe (String, Location)) c [Tree c a] | Leaf a
+    """
+    data Node(label: str, children: T.Tuple[Tree, ...])
+    data NodeWithCleanup(cleanup: IO[T.Any], children: T.Tuple[Tree, ...])
+    data Leaf(item: Item)
+
+
+type SpecTree = Tree
+type Forest = T.Tuple[Tree, ...]
+
+
+case def _map_items:
+    """Changes every item of a tree."""
+    type(func: Item -> Item, tree: Tree) -> Tree
+    case(func, Node(name, children)) = Node(name, tuple(map(_map_items$(func), children)))
+    case(func, NodeWithCleanup(cleanup, children)) = NodeWithCleanup(cleanup, tuple(map(_map_items$(func), children)))
+    case(func, Leaf(item)) = Leaf(func(item))
+
+
+case def _filter_tree:
+    """
+    The items that pred holds for (given their path), without the groups that
+    are left empty.
+    """
+    type(pred: ((T.Tuple[str, ...]; str), Item) -> bool, groups: T.Tuple[str, ...], tree: Tree) -> Forest
+    case(pred, groups, Node(name, children)) = (Node(name, kept),) if kept else () where:
+        kept = _filter_forest(pred, groups + (name,), children)
+    case(pred, groups, NodeWithCleanup(cleanup, children)) = (NodeWithCleanup(cleanup, kept),) if kept else () where:
+        kept = _filter_forest(pred, groups, children)
+    case(pred, groups, tree and Leaf(item)) = (tree,) if pred((groups, item.itemRequirement), item) else ()
+
+
+def _filter_forest(
+    pred: ((T.Tuple[str, ...]; str), Item) -> bool, groups: T.Tuple[str, ...], forest: Forest
+) -> Forest =
+    tuple(kept for tree in forest for kept in _filter_tree(pred, groups, tree))
+
+
+def _items(forest: Forest) -> T.List[Item] = [item for tree in forest for item in _tree_items(tree)]
+
+
+case def _tree_items:
+    type(tree: Tree) -> T.List[Item]
+    case(Leaf(item)) = [item]
+    case(tree) = _items(tree.children)  # type: ignore
+
+
+# Specs:
+
+
+data SpecM[A](runSpecM: IO[(A; Forest)]) from Monadic[A]:
+    """
+    newtype SpecM b a
+    -- a monad that collects spec items, over IO (see runIO); a Spec is a
+    --  SpecM () (). It's also a Monoid
+    """
+    # (so that pytest doesn't try to collect it)
+    __test__ = False
+
+    @staticmethod
+    def __pure__(x: T.Any) -> SpecM[T.Any] = SpecM(IO.__pure__((x, ())))
+
+    def __fmap__[B](self, func: A -> B) -> SpecM[B] = self.__bind__(x => SpecM.__pure__(func(x)))
+
+    def __bind__[B](self, func: A -> SpecM[B]) -> SpecM[B] =
+        SpecM(self.runSpecM `bind` (
+            def ((x, before)) => (func(x) `asTypeOf` _none).runSpecM |> fmap$(def ((y, after)) => (y, before + after))
+        ))
+
+    @staticmethod
+    def __liftIO__(io: IO[T.Any]) -> SpecM[T.Any] = runIO(io)
+
+    def __mappend__(self, other: SpecM[A]) -> SpecM[A] = self.__bind__(_ => other)
+
+    @staticmethod
+    def __mempty__() -> SpecM[T.Any] = _none
+
+    def __repr__(self) -> str = "<Spec>"
+
+
+type Spec = SpecM[T.Any]
+
+
+_none: Spec = SpecM.__pure__(())
+
+
+def fromSpecList(forest: Tree$[]) -> Spec =
+    """
+    fromSpecList :: [SpecTree a] -> SpecWith a
+    """
+    SpecM(IO.__pure__(((), tuple(forest))))
+
+
+def runIO[A](action: IO[A]) -> SpecM[A] =
+    """
+    runIO :: IO r -> SpecM a r
+    -- runs an action while the spec is being built, before any of it runs
+    """
+    SpecM(action |> fmap$(x => (x, ())))
+
+
+def _joined(specs: Spec$[]) -> Spec =
+    """Several specs, one after another."""
+    mapM_(ident, specs) `asTypeOf` _none
+
+
+def mapSpecForest(func: Forest -> Forest, *specs: Spec) -> Spec =
+    """
+    mapSpecForest :: ([SpecTree a] -> [SpecTree b]) -> SpecM a r -> SpecM b r
+    """
+    SpecM(_joined(specs).runSpecM |> fmap$(def ((x, forest)) => (x, func(forest))))
+
+
+def mapSpecItem_(func: Item -> Item, *specs: Spec) -> Spec =
+    """
+    mapSpecItem_ :: (Item a -> Item b) -> SpecWith a -> SpecWith b
+    """
+    mapSpecForest(forest => tuple(map(_map_items$(func), forest)), *specs)
+
+
+def modifyParams(func: Params -> Params, *specs: Spec) -> Spec =
+    """
+    modifyParams :: (Params -> Params) -> SpecWith a -> SpecWith a
+    """
+    mapSpecItem_(item => item._replace(itemExample=(ps, hook) => item.itemExample(func(ps), hook)), *specs)
+
+
+def describe(name: str, *specs: Spec) -> Spec =
+    """
+    describe :: HasCallStack => String -> SpecWith a -> SpecWith a
+    -- a group of examples: describe("reverse", it(...), it(...))
+    """
+    mapSpecForest(forest => (Node(name or "(no description given)", forest),), *specs)
+
+
+context = describe
+
+
+def it(name: str, example: T.Any) -> Spec =
+    """
+    it :: (HasCallStack, Example a) => String -> a -> SpecWith (Arg a)
+    -- an example can be an expectation, a bool, a QuickCheck property, a
+    --  list of examples, or a function that gives one of those (or just
+    --  uses assert), whose argument (if it has one) comes from a hook, such
+    --  as before
+    """
+    fromSpecList([Leaf(Item(name, _call_site(), nothing, False, evaluateExample$(example) ..> safeEvaluate))])
+
+
+specify = it
+
+
+def example(expectation: Expectation) -> Expectation =
+    """
+    example :: Expectation -> Expectation
+    -- does nothing (in Haskell, it settles the type of an example)
+    """
+    expectation
+
+
+def _pending_all(*specs: Spec) -> Spec =
+    mapSpecItem_(item => item._replace(itemExample=const(pending)), *specs)
+
+
+def xit(name: str, example: T.Any) -> Spec =
+    """
+    xit :: (HasCallStack, Example a) => String -> a -> SpecWith (Arg a)
+    -- it, but pending
+    """
+    _pending_all(it(name, example))
+
+
+xspecify = xit
+
+
+def xdescribe(name: str, *specs: Spec) -> Spec =
+    """
+    xdescribe :: HasCallStack => String -> SpecWith a -> SpecWith a
+    -- describe, but with everything in it pending
+    """
+    _pending_all(describe(name, *specs))
+
+
+xcontext = xdescribe
+
+
+def focus(*specs: Spec) -> Spec =
+    """
+    focus :: SpecWith a -> SpecWith a
+    -- if anything is focused, then only what's focused runs
+    """
+    mapSpecForest(_focus_forest, *specs)
+
+
+def _focus_forest(forest: Forest) -> Forest =
+    forest if any(item.itemIsFocused for item in _items(forest)) else tuple(
+        _map_items(item => item._replace(itemIsFocused=True), tree) for tree in forest
+    )
+
+
+fit = it ..> focus
+fspecify = fit
+fdescribe = describe ..> focus
+fcontext = fdescribe
+
+
+def _set_parallel(value: bool, *specs: Spec) -> Spec =
+    mapSpecItem_(
+        item => item._replace(itemIsParallelizable=item.itemIsParallelizable `alt` Just(value)), *specs
+    )
+
+
+def parallel(*specs: Spec) -> Spec =
+    """
+    parallel :: SpecWith a -> SpecWith a
+    -- runs examples in threads (still showing them in order)
+    """
+    _set_parallel(True, *specs)
+
+
+def sequential(*specs: Spec) -> Spec =
+    """
+    sequential :: SpecWith a -> SpecWith a
+    -- undoes a parallel around it
+    """
+    _set_parallel(False, *specs)
+
+
+__all__ = [
+    "NoReason",
+    "Reason",
+    "ExpectedButGot",
+    "Error",
+    "Success",
+    "Pending",
+    "Failure",
+    "Hook",
+    "Node",
+    "NodeWithCleanup",
+    "Leaf",
+    "SpecTree",
+    "Forest",
+    "Spec",
+    "evaluateExample",
+    "FailureReason",
+    "ResultStatus",
+    "Result",
+    "PendingException",
+    "pending",
+    "pendingWith",
+    "Params",
+    "safeEvaluate",
+    "formatException",
+    "Item",
+    "Tree",
+    "SpecM",
+    "fromSpecList",
+    "runIO",
+    "mapSpecForest",
+    "mapSpecItem_",
+    "modifyParams",
+    "describe",
+    "context",
+    "it",
+    "specify",
+    "example",
+    "xit",
+    "xspecify",
+    "xdescribe",
+    "xcontext",
+    "focus",
+    "fit",
+    "fspecify",
+    "fdescribe",
+    "fcontext",
+    "parallel",
+    "sequential",
+]

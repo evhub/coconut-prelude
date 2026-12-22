@@ -542,15 +542,20 @@ def _function_property(
 def \property(prop: T.Any) -> Property:
     """
     property :: Testable prop => prop -> Property
-    -- a Property from a bool, a Property, None (success), or a function
-    --  whose parameters are annotated with the types to generate; a
-    --  function that raises (e.g. on a failed assert) fails
+    -- a Property from a bool, a Property, None or () (success), an
+    --  assertion (an IO action, as with the quickcheck-io package), or a
+    --  function whose parameters are annotated with the types to generate;
+    --  an action or function that raises (e.g. on a failed assert) fails
     """
     match prop:
         case Property(*_):
             return prop
         case bool() or None:
             return Property(const(_bool_rose(prop is not False)))
+        case IO(_):
+            return Property((n, r) => _call_rose(() => unIO(prop), n, r))
+        case _ if type(prop) is tuple and not prop:
+            return Property(const(_bool_rose(True)))
         case _ if callable(prop):
             return _function_property(prop, _param_types(prop))
     raise TypeError("not a testable property: " + repr(prop))

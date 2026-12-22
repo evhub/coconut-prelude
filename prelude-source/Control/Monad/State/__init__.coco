@@ -7,13 +7,13 @@ binds (e.g. mapM_ over a long list, or forever) run in constant stack space.
 
 import typing as T
 
-from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.classes import Generalizable, Monadic, asTypeOf
 from prelude.base.trampoline import Bind, drive
 from prelude.base.types import Unit, _Knot
 from prelude.Control.Monad.Trans.State import StateT, runStateT, evalStateT, execStateT, mapStateT, withStateT  # NOQA (re-exported, as mtl does)
 
 
-data State[S, A](action: (S -> (A; S)) | Bind) from Monadic[A]:
+data State[S, A](action: (S -> (A; S)) | Bind) from Monadic[A], Generalizable:
     """
     newtype State s a = State {runState :: s -> (a, s)}
     -- State(func) wraps a function from a state to a (result, new state)
@@ -40,6 +40,10 @@ data State[S, A](action: (S -> (A; S)) | Bind) from Monadic[A]:
             return result
 
         State(action)
+
+    def generalize(self) -> T.Any =
+        from prelude.Control.Monad.State.Class import state as any_state
+        any_state(runState$(self))
 
     def __repr__(self) -> str = "<State>"
 

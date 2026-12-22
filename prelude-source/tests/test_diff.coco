@@ -1,0 +1,79 @@
+import difflib
+import random
+
+from prelude import Just, Nothing, \fmap
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Algorithm.Diff import *  # NOQA
+from prelude.Data.Algorithm.DiffContext import *  # NOQA
+from prelude.Data.Algorithm.DiffOutput import *  # NOQA
+
+
+def test_diff():
+    assert getDiff("abc", "abd") == [Both("a", "a"), Both("b", "b"), First("c"), Second("d")]
+    assert getGroupedDiff("abc", "abd") == [Both(["a", "b"], ["a", "b"]), First(["c"]), Second(["d"])]
+    assert getDiff("", "") == []
+    assert getDiff("", "a") == [Second("a")]
+    assert getGroupedDiff("abc", "") == [First(["a", "b", "c"])]
+    assert getDiffBy((x, y) => x == len(y), [1, 2, 3], ["a", "bcd"]) == [Both(1, "a"), First(2), Both(3, "bcd")]
+    assert fmap((.+1), Both(1, 2)) == Both(1, 3)
+    assert fmap((.+1), First(1)) == First(1)
+    assert bimap(str, (.+1), Both(1, 2)) == Both("1", 3)
+
+
+def test_diff_is_shortest():
+    rng = random.Random(0)
+    cases = [
+        ([rng.randrange(3) for _ in range(rng.randrange(9))], [rng.randrange(3) for _ in range(rng.randrange(9))])
+        for _ in range(200)
+    ]
+    diffs = [getDiff(xs, ys) for xs, ys in cases]
+    assert [[d.first for d in diff if not d `isinstance` Second] for diff in diffs] == [xs for xs, _ in cases]
+    assert [[d.second for d in diff if not d `isinstance` First] for diff in diffs] == [ys for _, ys in cases]
+    assert [len([d for d in diff if d `isinstance` Both]) for diff in diffs] == [_common(xs, ys) for xs, ys in cases]
+
+
+case def _common:
+    """The length of the longest common subsequence."""
+    type(xs: int[], ys: int[]) -> int
+    case([], _) = 0
+    case(_, []) = 0
+    case([x] + xs, [==x] + ys) = 1 + _common(xs, ys)
+    case([x] + xs, [y] + ys) = max(_common([x] + xs, ys), _common(xs, [y] + ys))
+
+
+def test_long_diff():
+    old = list(range(5000))
+    assert getGroupedDiff(old, old[:2500] + [-1] + old[2501:]) == [
+        Both(old[:2500], old[:2500]), First([2500]), Second([-1]), Both(old[2501:], old[2501:]),
+    ]
+
+
+old_lines = ["a", "b", "c", "d", "e", "f", "g", "h", "i"]
+new_lines = ["a", "B", "c", "d", "e", "f", "h", "i", "j", "k"]
+operations = [
+    Change(LineRange((2, 2), ["b"]), LineRange((2, 2), ["B"])),
+    Deletion(LineRange((7, 7), ["g"]), 6),
+    Addition(LineRange((9, 10), ["j", "k"]), 9),
+]
+
+
+def test_diff_output():
+    diff = getGroupedDiff(old_lines, new_lines)
+    assert diffToLineRanges(diff) == operations
+    assert ppDiff(diff) == "2c2\n< b\n---\n> B\n7d6\n< g\n9a9,10\n> j\n> k\n"
+    assert parsePrettyDiffs(ppDiff(diff)) == operations
+    assert parsePrettyDiffs("nonsense\n7d6\n< g\n") == operations[1:2]
+
+
+def test_context_diff():
+    assert unNumberContextDiff(getContextDiff(Just(1), old_lines, new_lines)) == [
+        [Both(["a"], ["a"]), First(["b"]), Second(["B"]), Both(["c"], ["c"])],
+        [Both(["f"], ["f"]), First(["g"]), Both(["h", "i"], ["h", "i"]), Second(["j", "k"])],
+    ]
+    assert getContextDiff(Just(3), "same", "same") == []
+    assert len(getContextDiff(Nothing(), old_lines, new_lines)) == 1
+    assert prettyContextDiff("old", "new", getContextDiff(Just(1), old_lines, new_lines)) == "".join(
+        line if line.endswith("\n") else line + "\n"
+        for line in difflib.unified_diff(old_lines, new_lines, "old", "new", n=1, lineterm="")
+    )
+    assert getContextDiff(Just(0), "axb", "ayb") |> unNumberContextDiff == [[First(["x"]), Second(["y"])]]

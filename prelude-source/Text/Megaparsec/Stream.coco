@@ -1,0 +1,241 @@
+"""
+Text.Megaparsec.Stream: the inputs that can be parsed, which are strs,
+bytes (whose tokens are ints), and sequences of tokens of any other type,
+such as the list that a separate lexer makes.
+
+Tokens are shown in error messages with str. If they define __sourcePos__
+(giving the SourcePos where the token started), errors say where in the
+original text they were:
+
+    data Token(kind, value, pos):
+        def __str__(self) = self.value
+        def __sourcePos__(self) = self.pos
+
+Without it, the position of a token is its index in the sequence.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.types import Maybe, Just, Nothing, nothing
+from prelude.Text.Megaparsec.Pos import SourcePos, pos1
+from prelude.Text.Megaparsec.State import PosState
+from prelude.Text.Megaparsec.Unicode import charLength, stringLength
+
+
+def take1_(inp: T.Any) -> Maybe[T.Any] =
+    """
+    take1_ :: Stream s => s -> Maybe (Token s, s)
+    """
+    Just((inp[0], inp[1:])) if len(inp) else nothing
+
+
+def takeN_(n: int, inp: T.Any) -> Maybe[T.Any] =
+    """
+    takeN_ :: Stream s => Int -> s -> Maybe (Tokens s, s)
+    -- the first n tokens (fewer if there aren't that many), and the rest;
+    --  Nothing if n is positive but there aren't any
+    """
+    nothing if n > 0 and not len(inp) else Just((inp[: max(n, 0)], inp[max(n, 0) :]))
+
+
+def takeWhile_(pred: T.Any -> bool, inp: T.Any) -> (T.Any; T.Any) =
+    """
+    takeWhile_ :: Stream s => (Token s -> Bool) -> s -> (Tokens s, s)
+    """
+    (inp[:end], inp[end:]) where:
+        end = _span(pred, inp, 0)
+
+
+def _span(pred: T.Any -> bool, inp: T.Any, start: int) -> int =
+    """The index of the first token from start on that doesn't satisfy pred."""
+    next((i for i in range(start, len(inp)) if not pred(inp[i])), len(inp))
+
+
+# Showing tokens:
+
+
+case def showTokens:
+    """
+    showTokens :: VisualStream s => NonEmpty (Token s) -> String
+    -- how error messages show some tokens: 'a', "abc", newline, ...
+    """
+    type(toks: T.Any) -> str
+    case("\r\n") = "crlf newline"
+    case(" ") = "space"
+    case(toks `isinstance` str) = (
+        _char_names.get(toks, f"'{toks}'") if len(toks) == 1
+        else '"' + "".join(f"<{_char_names[c]}>" if c in _char_names else c for c in toks) + '"'
+    )
+    case(toks `isinstance` bytes) = showTokens(toks.decode("latin-1"))
+    case(toks) = " ".join(map(str, toks))
+
+
+_char_names: T.Dict[str, str] = {
+    "\0": "null",
+    "\x01": "start of heading",
+    "\x02": "start of text",
+    "\x03": "end of text",
+    "\x04": "end of transmission",
+    "\x05": "enquiry",
+    "\x06": "acknowledge",
+    "\a": "bell",
+    "\b": "backspace",
+    "\t": "tab",
+    "\n": "newline",
+    "\v": "vertical tab",
+    "\f": "form feed",
+    "\r": "carriage return",
+    "\x0e": "shift out",
+    "\x0f": "shift in",
+    "\x10": "data link escape",
+    "\x11": "device control one",
+    "\x12": "device control two",
+    "\x13": "device control three",
+    "\x14": "device control four",
+    "\x15": "negative acknowledge",
+    "\x16": "synchronous idle",
+    "\x17": "end of transmission block",
+    "\x18": "cancel",
+    "\x19": "end of medium",
+    "\x1a": "substitute",
+    "\x1b": "escape",
+    "\x1c": "file separator",
+    "\x1d": "group separator",
+    "\x1e": "record separator",
+    "\x1f": "unit separator",
+    "\x7f": "delete",
+    "\xa0": "non-breaking space",
+}
+
+
+def tokensLength(toks: T.Any) -> int =
+    """
+    tokensLength :: VisualStream s => NonEmpty (Token s) -> Int
+    -- how many columns some tokens take up
+    """
+    stringLength(toks) if toks `isinstance` str else len(toks)
+
+
+# Finding positions:
+
+
+data _Source(inp: T.Any, base: int, offset: int, pos: SourcePos, tab_width: int, prefix: str):
+    """
+    A PosState whose input starts at the offset base rather than its own, so
+    that moving on to later offsets doesn't copy the rest of the input.
+    """
+
+
+def _source(pst: PosState) -> _Source =
+    _Source(
+        pst.pstateInput,
+        pst.pstateOffset,
+        pst.pstateOffset,
+        pst.pstateSourcePos,
+        pst.pstateTabWidth,
+        pst.pstateLinePrefix
+    )
+
+
+def _pos_state(src: _Source) -> PosState =
+    PosState(src.inp[src.offset - src.base :], src.offset, src.pos, src.tab_width, src.prefix)
+
+
+case def _text:
+    """Some of the input as a str, if it's text."""
+    type(chunk: T.Any) -> Maybe[str]
+    case(chunk `isinstance` str) = Just(chunk)
+    case(chunk `isinstance` bytes) = Just(chunk.decode("latin-1"))
+    case(_) = nothing
+
+
+def _advance(tab_width: int, column: int, c: str) -> int =
+    column + tab_width - (column - 1) % tab_width if c == "\t" else column + charLength(c)
+
+
+def _move_to(offset: int, src: _Source) -> _Source:
+    """src at a later offset."""
+    match _text(src.inp[src.offset - src.base : offset - src.base]):
+        case Nothing():
+            return src._replace(
+                offset=max(offset, src.offset), pos=_token_pos(offset, src), prefix=""
+            )
+        case Just(text):
+            newlines = text.count("\n")
+            last_line = text[text.rfind("\n") + 1 :]
+            start = pos1 if newlines else src.pos.sourceColumn
+            return src._replace(
+                offset=max(offset, src.offset),
+                pos=SourcePos(
+                    src.pos.sourceName,
+                    src.pos.sourceLine + newlines,
+                    start + len(last_line) if last_line.isascii() and last_line.isprintable()
+                    else reduce(_advance$(src.tab_width), last_line, start),
+                ),
+                prefix=last_line if newlines else src.prefix + last_line,
+            )
+
+
+def _moves(offsets: int$[], src: _Source) -> T.List[_Source] =
+    """src at each of some increasing offsets."""
+    list(scan((acc, offset) => _move_to(offset, acc), T.cast(T.Any, offsets), src))[1:]
+
+
+def _token_pos(offset: int, src: _Source) -> SourcePos =
+    """The position of the token at offset (or at the end, of the last one)."""
+    (
+        method(tok[0], "__sourcePos__")() if tok and tok[0] `defines` "__sourcePos__"
+        else src.pos._replace(sourceColumn=src.pos.sourceColumn + max(offset - src.offset, 0))
+    ) where:
+        at = min(offset - src.base, len(src.inp) - 1)
+        tok = src.inp[at : at + 1] if at >= 0 else ()
+
+
+def _line_at(src: _Source) -> Maybe[str]:
+    """The whole line that src is on, if the input is text."""
+    start = src.offset - src.base
+    match _text(src.inp[start : _line_end(src.inp, start)]):
+        case Nothing():
+            return nothing
+        case Just(rest):
+            return Just(_expand_tabs(src.tab_width, src.prefix + rest) or "<empty line>")
+
+
+case def _line_end:
+    type(inp: T.Any, start: int) -> int
+    case(inp `isinstance` str, start) = inp.find("\n", start) |> end => end if end >= 0 else len(inp)
+    case(inp `isinstance` bytes, start) = inp.find(b"\n", start) |> end => end if end >= 0 else len(inp)
+    case(_, start) = start
+
+
+def _expand_tabs(tab_width: int, s: str) -> str =
+    reduce((line, piece) => line + " " * (tab_width - stringLength(line) % tab_width) + piece, s.split("\t"))
+
+
+def reachOffset(offset: int, pst: PosState) -> (Maybe[str]; PosState) =
+    """
+    reachOffset :: TraversableStream s => Int -> PosState s -> (Maybe String, PosState s)
+    -- the state at a later offset, and the line that it's on (if the input
+    --  is text), with tabs expanded
+    """
+    (_line_at(src), _pos_state(src)) where:
+        src = _move_to(offset, _source(pst))
+
+
+def reachOffsetNoLine(offset: int, pst: PosState) -> PosState =
+    """
+    reachOffsetNoLine :: TraversableStream s => Int -> PosState s -> PosState s
+    """
+    _pos_state(_move_to(offset, _source(pst)))
+
+
+__all__ = [
+    "take1_",
+    "takeN_",
+    "takeWhile_",
+    "showTokens",
+    "tokensLength",
+    "reachOffset",
+    "reachOffsetNoLine",
+]

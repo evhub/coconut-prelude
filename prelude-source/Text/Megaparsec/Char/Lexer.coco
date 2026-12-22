@@ -1,0 +1,356 @@
+"""
+Text.Megaparsec.Char.Lexer: parsing text without a separate lexer. Import
+it with a name, since several of its names are common ones:
+
+    import prelude.Text.Megaparsec.Char.Lexer as L
+
+Each token skips the white space after it, using a parser that also knows
+about comments:
+
+    spaces = L.space(space1, L.skipLineComment("//"), L.skipBlockComment("/*", "*/"))
+    lexeme = L.lexeme$(spaces)
+    symbol = L.symbol$(spaces)
+    integer = lexeme(L.decimal)
+
+For indentation, make spaces only skip what's on the same line (with
+hspace1 in place of space1), and use indentBlock or lineFold, with another
+parser that also skips newlines.
+"""
+
+import typing as T
+from builtins import float as _Float
+from decimal import Decimal as _Decimal
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import _push, _pushed
+from prelude.base.types import Maybe, Just, Nothing, nothing, Ordering, Unit, compare, eq, gt
+from prelude.Data.Char import isDigit, isHexDigit, isOctDigit, readLitChar
+from prelude.Text.Megaparsec import (
+    ErrorIndentation,
+    Parsec,
+    Pos,
+    Tokens,
+    anySingle,
+    asParsec,
+    choice,
+    chunk,
+    count_,
+    eof,
+    fancyFailure,
+    getSourcePos,
+    hidden,
+    label,
+    lazy,
+    lookAhead,
+    manyTill,
+    option,
+    \optional,
+    pos1,
+    skipCount,
+    skipMany,
+    takeWhileP,
+    takeWhile1P,
+    try_,
+    unexpected,
+)
+from prelude.Text.Megaparsec.Char import char, char_, eol, string_
+
+
+# White space:
+
+
+def space(spaces: Parsec[T.Any], line_comment: Parsec[T.Any], block_comment: Parsec[T.Any]) -> Parsec[Unit] =
+    """
+    space :: MonadParsec e s m => m () -> m () -> m () -> m ()
+    -- skips white space and comments, given parsers of (one or more) white
+    --  space characters and of each kind of comment (empty for none); each
+    --  has to consume input when it succeeds, so use space1, not space
+    """
+    skipMany(choice([hidden(spaces), hidden(line_comment), hidden(block_comment)]))
+
+
+def lexeme[A](spaces: Parsec[T.Any], p: Parsec[A]) -> Parsec[A] =
+    """
+    lexeme :: MonadParsec e s m => m () -> m a -> m a
+    -- p, and then the white space after it
+    """
+    asParsec(p).__bind__(x => asParsec(spaces).__fmap__(const(x)))
+
+
+def symbol(spaces: Parsec[T.Any], s: T.Any) -> Parsec[T.Any] =
+    """
+    symbol :: MonadParsec e s m => m () -> Tokens s -> m (Tokens s)
+    -- exactly s, and then white space
+    """
+    lexeme(spaces, chunk(s))
+
+
+def symbol_(spaces: Parsec[T.Any], s: str) -> Parsec[str] =
+    """
+    symbol' :: MonadParsec e s m => m () -> Tokens s -> m (Tokens s)
+    -- s in any case, and then white space
+    """
+    lexeme(spaces, string_(s))
+
+
+def skipLineComment(prefix: str) -> Parsec[Unit] =
+    """
+    skipLineComment :: MonadParsec e s m => Tokens s -> m ()
+    -- a comment from prefix to the end of the line (not including the newline)
+    """
+    chunk(prefix).__bind__(_ => takeWhileP(Just("character"), (.!="\n"))).__fmap__(const(()))
+
+
+def skipBlockComment(start: str, end: str) -> Parsec[Unit] =
+    """
+    skipBlockComment :: MonadParsec e s m => Tokens s -> Tokens s -> m ()
+    """
+    chunk(start).__bind__(_ => manyTill(anySingle, chunk(end))).__fmap__(const(()))
+
+
+def skipBlockCommentNested(start: str, end: str) -> Parsec[Unit] =
+    """
+    skipBlockCommentNested :: MonadParsec e s m => Tokens s -> Tokens s -> m ()
+    -- like skipBlockComment, but the comments can be nested
+    """
+    chunk(start).__bind__(_ => manyTill(inside, chunk(end))).__fmap__(const(())) where:
+        inside = lazy(() => skipBlockCommentNested(start, end)).__alt__(anySingle)
+
+
+# Indentation:
+
+
+#: indentLevel :: MonadParsec e s m => m Pos
+#: -- the current column
+indentLevel: Parsec[Pos] = getSourcePos.__fmap__(.sourceColumn)
+
+
+def incorrectIndent(ordering: Ordering, reference: Pos, actual: Pos) -> Parsec[T.Any] =
+    """
+    incorrectIndent :: MonadParsec e s m => Ordering -> Pos -> Pos -> m a
+    -- fails, saying that actual should be less than, equal to, or greater
+    --  than reference
+    """
+    fancyFailure({ErrorIndentation(ordering, reference, actual)})
+
+
+@do
+async def indentGuard(spaces: Parsec[T.Any], ordering: Ordering, reference: Pos) -> Parsec[Pos]:
+    """
+    indentGuard :: MonadParsec e s m => m () -> Ordering -> Pos -> m Pos
+    -- skips white space, and checks how the column after it compares to
+    --  reference
+    """
+    await spaces
+    actual = await indentLevel
+    return pure(actual) if compare(actual, reference) == ordering else incorrectIndent(
+        ordering, reference, actual
+    )
+
+
+def nonIndented[A](spaces: Parsec[T.Any], p: Parsec[A]) -> Parsec[A] =
+    """
+    nonIndented :: MonadParsec e s m => m () -> m a -> m a
+    -- p, which has to start in the first column
+    """
+    indentGuard(spaces, eq, pos1).__bind__(const(p))
+
+
+union IndentOpt[A, B]:
+    """
+    data IndentOpt m a b = IndentNone a
+                         | IndentMany (Maybe Pos) ([b] -> m a) (m b)
+                         | IndentSome (Maybe Pos) ([b] -> m a) (m b)
+    -- what follows the first line of an indented block: nothing, or any
+    --  number (or at least one) of indented items, given the column that
+    --  they have to be in (Nothing for wherever the first one is), what to
+    --  do with their results, and the parser of each
+    """
+    data IndentNone(result: A)
+    data IndentMany(indent: Maybe[Pos], finish: T.List[B] -> Parsec[A], item: Parsec[B])
+    data IndentSome(indent: Maybe[Pos], finish: T.List[B] -> Parsec[A], item: Parsec[B])
+
+
+def indentBlock(spaces: Parsec[T.Any], header: Parsec[IndentOpt[T.Any, T.Any]]) -> Parsec[T.Any] =
+    """
+    indentBlock :: MonadParsec e s m => m () -> m (IndentOpt m a b) -> m a
+    -- parses the first line of a block, which says what the indented lines
+    --  under it are; spaces has to skip newlines too:
+    --
+    --      item = lexeme(some(letterChar))
+    --      items = L.indentBlock(spaces_and_newlines, item.__fmap__(
+    --          name => L.IndentMany(nothing, xs => pure((name, xs)), item)
+    --      ))
+    """
+    asParsec(spaces).__bind__(_ => indentLevel).__bind__(
+        reference => asParsec(header).__bind__(_indented$(spaces, reference))
+    )
+
+
+case def _indented:
+    type(spaces: Parsec[T.Any], reference: Pos, opt: IndentOpt[T.Any, T.Any]) -> Parsec[T.Any]
+    case(spaces, _, IndentNone(x)) = asParsec(spaces).__fmap__(const(x))
+    case(spaces, reference, IndentMany(indent, finish, item)) = _indented_many(spaces, reference, indent, finish, item)
+    case(spaces, reference, IndentSome(indent, finish, item)) = _indented_some(spaces, reference, indent, finish, item)
+
+
+@do
+async def _indented_many(
+    spaces: T.Any, reference: Pos, indent: Maybe[Pos], finish: T.Any, item: T.Any
+) -> Parsec[T.Any]:
+    level = await \optional(try_(eol.__bind__(_ => indentGuard(spaces, gt, reference))))
+    done = await \optional(eof)
+    match (level, done):
+        case (Just(actual), Nothing()):
+            items = await _items(reference, indent.x if indent `isinstance` Just else actual, spaces, item)
+            return finish(items)
+        case _:
+            await spaces
+            return finish([])
+
+
+@do
+async def _indented_some(
+    spaces: T.Any, reference: Pos, indent: Maybe[Pos], finish: T.Any, item: T.Any
+) -> Parsec[T.Any]:
+    actual = await eol.__bind__(_ => indentGuard(spaces, gt, reference))
+    level = indent.x if indent `isinstance` Just else actual
+    first = await (item if actual == level else incorrectIndent(eq, level, actual))
+    rest = await _items(reference, level, spaces, item)
+    return finish([first] + rest)
+
+
+def _items(reference: Pos, level: Pos, spaces: T.Any, item: T.Any) -> Parsec[T.List[T.Any]] =
+    """The items that are indented to level, up to a line that isn't indented past reference."""
+    step(()) where:
+        def step(acc) = asParsec(spaces).__bind__(_ => indentLevel).__bind__(
+            actual => \optional(eof).__bind__(next_item$(acc, actual))
+        )
+        def next_item(so_far, actual, done) = (
+            pure(_pushed(so_far)) if done `isinstance` Just or actual <= reference
+            else asParsec(item).__bind__(x => step(_push(so_far, x))) if actual == level
+            else incorrectIndent(eq, level, actual)
+        )
+
+
+def lineFold[A](spaces: Parsec[T.Any], action: Parsec[Unit] -> Parsec[A]) -> Parsec[A] =
+    """
+    lineFold :: MonadParsec e s m => m () -> (m () -> m a) -> m a
+    -- something that can go on over several lines, as long as they're
+    --  indented more than its start. action is given the parser to use for
+    --  white space inside of it (which should not follow the last part):
+    --
+    --      L.lineFold(spaces, inside => sepBy1(word, try_(inside)))
+    """
+    asParsec(spaces).__bind__(_ => indentLevel).__bind__(
+        reference => action(indentGuard(spaces, gt, reference).__fmap__(const(())))
+    )
+
+
+# Characters and numbers:
+
+
+def _char_literal(s: str) -> Parsec[str]:
+    return match readLitChar(s):
+        case [(c, rest)] = skipCount(len(s) - len(rest), anySingle).__fmap__(const(c))
+        case _ = unexpected(Tokens(s[0]))
+
+
+#: charLiteral :: MonadParsec e s m => m Char
+#: -- one character, or the escape sequence for one, as in a Haskell
+#: --  literal; a string literal is then
+#: --      char('"').__bind__(_ => manyTill(L.charLiteral, char('"')))
+charLiteral: Parsec[str] = label(
+    "literal character", lookAhead(count_(1, 10, anySingle)).__bind__("".join ..> _char_literal)
+)
+
+
+def _digits(name: Maybe[str], pred: T.Any -> bool) -> Parsec[str] =
+    """One or more digits, as a str even if the input is bytes."""
+    takeWhile1P(name, pred).__fmap__(ds => ds.decode("ascii") if ds `isinstance` bytes else ds)
+
+
+def _integer(base: int, name: str, pred: T.Any -> bool) -> Parsec[int] =
+    label(name, _digits(nothing, pred).__fmap__(int$(?, base)))
+
+
+_decimal: Parsec[str] = _digits(Just("digit"), isDigit)
+
+#: decimal :: (MonadParsec e s m, Num a) => m a
+#: -- an integer, without a sign
+decimal: Parsec[int] = label("integer", _decimal.__fmap__(int))
+
+#: binary :: (MonadParsec e s m, Num a) => m a
+#: -- an integer in base 2, without any prefix; for 0b101, parse
+#: --  string("0b") and then binary (and likewise for octal and hexadecimal)
+binary: Parsec[int] = _integer(2, "binary integer", => _ in "01")
+octal: Parsec[int] = _integer(8, "octal integer", isOctDigit)
+hexadecimal: Parsec[int] = _integer(16, "hexadecimal integer", isHexDigit)
+
+
+def _numbers(point: Parsec[T.Any], exponent: Parsec[T.Any], sign: Parsec[T.Any], digits: Parsec[str]) -> T.Any =
+    """The scientific and float parsers, given parsers of ".", "e", "-" or "+", and digits."""
+    (
+        digits.__bind__(whole => option("", try_(fraction)).__bind__(
+            part => option("", try_(power)).__fmap__(e => _Decimal(whole + part + e))
+        )),
+        digits.__bind__(whole => (
+            fraction.__bind__(part => option("", try_(power)).__fmap__((part+.)))
+            .__alt__(power).__fmap__(rest => _Float(whole + rest))
+        )),
+    ) where:
+        fraction = point.__bind__(_ => digits).__fmap__(("."+.))
+        power = exponent.__bind__(_ => option("", sign)).__bind__(s => digits.__fmap__(ds => "e" + s + ds))
+
+
+_scientific, _float = _numbers(char("."), char_("e"), char("+").__alt__(char("-")), _decimal)
+
+#: scientific :: MonadParsec e s m => m Scientific
+#: -- a number, with or without a decimal point and an exponent, as an
+#: --  (exact) decimal.Decimal
+scientific: Parsec[_Decimal] = _scientific
+
+#: float :: (MonadParsec e s m, RealFloat a) => m a
+#: -- a number that has a decimal point, an exponent, or both; for numbers
+#: --  that might have neither, use scientific or try_(float) <|> decimal
+\float: Parsec[_Float] = _float
+
+
+def signed[N: (_Float, _Decimal)](spaces: Parsec[T.Any], p: Parsec[N]) -> Parsec[N] =
+    """
+    signed :: (MonadParsec e s m, Num a) => m () -> m a -> m a
+    -- a number that might have a sign before it, with spaces allowed after
+    --  the sign (pure(()) for none)
+    """
+    option(ident, lexeme(spaces, sign)).__bind__(f => asParsec(p).__fmap__(f)) where:
+        sign = char("+").__fmap__(const(ident)).__alt__(char("-").__fmap__(const((-))))
+
+
+__all__ = [
+    "indentGuard",
+    "IndentNone",
+    "IndentMany",
+    "IndentSome",
+    "space",
+    "lexeme",
+    "symbol",
+    "symbol_",
+    "skipLineComment",
+    "skipBlockComment",
+    "skipBlockCommentNested",
+    "indentLevel",
+    "incorrectIndent",
+    "nonIndented",
+    "IndentOpt",
+    "indentBlock",
+    "lineFold",
+    "charLiteral",
+    "decimal",
+    "binary",
+    "octal",
+    "hexadecimal",
+    "scientific",
+    "float",
+    "signed",
+]

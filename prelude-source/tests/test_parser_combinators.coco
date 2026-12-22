@@ -1,0 +1,209 @@
+"""
+Tests for Control.Monad.Combinators, its Expr and NonEmpty modules, and
+Control.Monad.Permutations, many of them from the parser-combinators
+package's own test suite.
+"""
+
+import typing as T
+from random import Random
+
+from prelude import (
+    IO, Just, nothing, Right, \fmap, pure, liftA2,
+    operator <>,
+    operator <|>,
+    operator <$,
+    operator <*,
+)
+from prelude.Control.Applicative import liftA3
+import prelude.Control.Monad.Combinators as C
+import prelude.Control.Monad.Combinators.NonEmpty as CN
+from prelude.Control.Monad.Combinators.Expr import *  # NOQA (every name)
+from prelude.Control.Monad.Permutations import (
+    runPermutation, intercalateEffect, toPermutation, toPermutationWithDefault,
+)
+from prelude.Control.Concurrent.STM import STM, TVar, atomically, newTVarIO, readTVar, writeTVar, check
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+from prelude.Text.Megaparsec import parse, eof, lazy, takeRest
+from prelude.Text.Megaparsec.Char import char, digitChar, letterChar
+from prelude.Text.Megaparsec.Error.Builder import err, utok, ueof, etok, elabel, eeof
+
+
+def prs(p: T.Any, s: str) -> T.Any =
+    result.x if result `isinstance` Right else result.x.bundleErrors.head where:
+        result = parse(p <* eof, "", s)
+
+
+union Node:
+    data Val(x: int)
+    data Neg(a: Node)
+    data Fac(a: Node)
+    data Bin(op: str, a: Node, b: Node)
+    data If(c: Node, a: Node, b: Node)
+
+
+levels = {"%": 0, "^": 1, "*": 2, "/": 2, "+": 3, "-": 3}
+
+
+case def level:
+    """How loosely a node binds."""
+    type(node: Node) -> int
+    case(Bin(op, _, _)) = levels[op]
+    case(If(_, _, _)) = 4
+    case(_) = 0
+
+
+def parens(s: str) -> str = f"({s})"
+
+
+case def show_node:
+    type(node: Node) -> str
+    case(Val(x)) = str(x)
+    case(n and Neg(x)) = "-" + show_gt(n, x)
+    case(n and Fac(x)) = show_gt(n, x) + "!"
+    case(n and Bin(op, x, y)) = (
+        show_ge(n, x) + op + show_ge(n, y) if op == "%"
+        else show_ge(n, x) + op + show_gt(n, y) if op == "^"
+        else show_gt(n, x) + op + show_ge(n, y)
+    )
+    case(n and If(c, x, y)) = f"{show_ge(n, c)}?{show_gt(n, x)}:{show_gt(n, y)}"
+
+
+def show_gt(parent: Node, node: Node) -> str = show_cmp(node) if level(node) > level(parent) else show_node(node)
+
+
+def show_ge(parent: Node, node: Node) -> str = show_cmp(node) if level(node) >= level(parent) else show_node(node)
+
+
+def show_cmp(node: Node) -> str = show_node(node) if level(node) == 0 else parens(show_node(node))
+
+
+def random_node(gen: Random, size: int) -> Node =
+    Bin("%", random_term(gen, size // 2), random_term(gen, size // 2)) if gen.random() < 0.1 else random_term(
+        gen, size
+    )
+
+
+def random_term(gen: Random, size: int) -> Node =
+    gen.choice([Neg, Fac] + [ident] * 7)(plain()) where:
+        def leaf() = random_node(gen, size // 2)
+        def plain() = (
+            Val(gen.randrange(100)) if not size
+            else gen.choice([Bin$(op) for op in "+-*/^"] + [If$(leaf())])(leaf(), leaf())
+        )
+
+
+def binary(op: str) -> T.Any = Bin$(op) <$ char(op)
+
+
+table: T.Any = [
+    [Prefix(Neg <$ char("-")), Postfix(Fac <$ char("!")), InfixN(binary("%"))],
+    [InfixR(binary("^"))],
+    [InfixL(binary("*")), InfixL(binary("/"))],
+    [InfixL(binary("+")), InfixL(binary("-"))],
+    [TernR((If <$ char(":")) <$ char("?"))],
+]
+digits: T.Any = C.some(digitChar) |> fmap$("".join ..> int ..> Val)
+term: T.Any = C.between(char("("), char(")"), lazy(() => expr)) <|> digits
+expr: T.Any = makeExprParser(term, table)
+
+
+def test_expressions() -> None:
+    gen = Random(0)
+    nodes = [random_node(gen, i % 40) for i in range(100)]
+    assert [prs(expr, show_node(node)) for node in nodes] == nodes
+    assert prs(expr, "-1!") == Fac(Neg(Val(1)))
+    long = prs(expr, "1" + "+1" * 2000)
+    assert iterate(.a, long) |> takewhile$(isinstance$(?, Bin)) |> list |> len == 2000
+
+
+def test_expression_errors() -> None:
+    start = etok("-") <> etok("(") <> elabel("digit")
+    unsigned = etok("(") <> elabel("digit")
+    ops = [etok(c) for c in "!%^*/+-?"]
+    operators = reduce((<>), ops) <> eeof
+    cases = [
+        ("", err(0, ueof <> start)),
+        ("-", err(1, ueof <> unsigned)),
+        ("(", err(1, ueof <> start)),
+        ("*", err(0, utok("*") <> start)),
+        ("1+", err(2, ueof <> start)),
+        ("(1)(2)", err(3, utok("(") <> operators)),
+        ("1?2", err(3, ueof <> elabel("digit") <> etok(":") <> reduce((<>), ops))),
+        ("1%2%3", err(3, utok("%") <> elabel("digit") <> eeof <> reduce((<>), ops[:1] + ops[2:]))),
+        ("--1", err(1, utok("-") <> unsigned)),
+        ("1!!", err(2, utok("!") <> eeof <> reduce((<>), ops[1:]))),
+    ]
+    assert [(s, prs(expr, s)) for s, _ in cases] == cases
+    bare = makeExprParser(term, [])
+    assert prs(bare, "(1)") == Val(1)
+    assert prs(bare, "1+2") == err(1, utok("+") <> elabel("digit") <> eeof)
+    mixed = makeExprParser(term, [[InfixL(binary("-")), InfixR(binary("^"))]])
+    assert prs(mixed, "1^2^3") == Bin("^", Val(1), Bin("^", Val(2), Val(3)))
+    assert prs(mixed, "1-2^3") == err(3, utok("^") <> elabel("digit") <> etok("-") <> eeof)
+
+
+def test_permutations() -> None:
+    abc = liftA3(
+        (*parts) => "".join(parts),
+        toPermutationWithDefault("x", char("a")),
+        toPermutationWithDefault("y", char("b")),
+        toPermutationWithDefault("z", char("c")),
+    )
+    def run(p, s) = prs(liftA2((,), p, takeRest), s)
+    cases = [
+        ("abc", ("abc", "")), ("cab", ("abc", "")), ("cba", ("abc", "")), ("aab", ("ayz", "ab")),
+        ("bba", ("xbz", "ba")), ("cac", ("ayc", "c")), ("q", ("xyz", "q")), ("", ("xyz", "")),
+    ]
+    assert [(s, run(runPermutation(abc), s)) for s, _ in cases] == cases
+    with_commas = intercalateEffect(char(","), abc)
+    comma_cases = [
+        ("a,c,b", ("abc", "")),
+        ("c,b,a", ("abc", "")),
+        ("aab", ("ayz", "ab")),
+        ("a,ba", ("abz", "a")),
+        (",", ("xyz", ",")),
+    ]
+    assert [(s, run(with_commas, s)) for s, _ in comma_cases] == comma_cases
+    assert prs(with_commas, "a,") == err(2, ueof <> etok("b") <> etok("c"))
+    assert prs(with_commas, "a,a") == err(2, utok("a") <> etok("b") <> etok("c"))
+    both = liftA2((,), toPermutation(char("a")), toPermutation(char("b")))
+    assert prs(runPermutation(both), "ba") == ("a", "b")
+    assert prs(runPermutation(both), "") == err(0, etok("a") <> etok("b"))
+    assert prs(runPermutation(both), "bb") == err(1, etok("a"))
+    assert prs(intercalateEffect(char(","), both), "a") == err(1, etok(","))
+
+
+def test_nonempty() -> None:
+    comma = char(",")
+    assert prs(CN.some(digitChar), "12") == NonEmpty("1", ["2"])
+    assert prs(CN.sepBy1(letterChar, comma), "a,b") == NonEmpty("a", ["b"])
+    assert prs(CN.sepEndBy1(letterChar, comma), "a,b,") == NonEmpty("a", ["b"])
+    assert prs(CN.endBy1(letterChar, comma), "a,b,") == NonEmpty("a", ["b"])
+    assert prs(CN.someTill(letterChar, comma), "ab,") == NonEmpty("a", ["b"])
+
+
+def test_in_other_monads() -> None:
+    """The combinators work in anything with <|>, such as STM."""
+
+    @do
+    async def countdown(var: TVar[int]) -> STM[int]:
+        n = await readTVar(var)
+        await check(n > 0)
+        await writeTVar(var, n - 1)
+        return pure(n)
+
+    @do
+    async def counts() -> IO[T.Any]:
+        var = await newTVarIO(5)
+        pair = await atomically(C.count(2, countdown(var)))
+        some_more = await atomically(C.count_(1, 2, countdown(var)))
+        everything = await atomically(C.many(countdown(var)))
+        nothing_left = await atomically(C.option(0, countdown(var)))
+        return pure((pair, some_more, everything, nothing_left))
+
+    assert unIO(counts()) == ([5, 4], [3, 2], [1], 0)
+    assert C.choice([nothing, Just(1), Just(2)]) == Just(1)
+    assert C.eitherP(nothing, Just(1)) == Just(Right(1))
+    assert C.count(2, Just(1)) == Just([1, 1])

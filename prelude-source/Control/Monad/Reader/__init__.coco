@@ -8,13 +8,13 @@ Reader(f) is mostly useful for readability and for ask/local.
 
 import typing as T
 
-from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.classes import Generalizable, Monadic, asTypeOf
 from prelude.base.trampoline import Bind, drive
 from prelude.base.types import _Knot
 from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT, mapReaderT, withReaderT  # NOQA (re-exported, as mtl does)
 
 
-data Reader[R, A](action: (R -> A) | Bind) from Monadic[A]:
+data Reader[R, A](action: (R -> A) | Bind) from Monadic[A], Generalizable:
     """
     newtype Reader r a = Reader {runReader :: r -> a}
     -- Reader(func) wraps a function from an environment to a result; run
@@ -41,6 +41,10 @@ data Reader[R, A](action: (R -> A) | Bind) from Monadic[A]:
             return knot.tie(runReader(func(knot), r))
 
         Reader(action)
+
+    def generalize(self) -> T.Any =
+        from prelude.Control.Monad.Reader.Class import reader as any_reader
+        any_reader(runReader$(self))
 
     def __repr__(self) -> str = "<Reader>"
 

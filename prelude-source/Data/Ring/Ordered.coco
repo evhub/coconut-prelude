@@ -1,0 +1,56 @@
+"""
+Data.Ring.Ordered: abs and signum in any ring with an order, and Modular,
+which says that a fixed-size unsigned number stands for a number modulo its
+size (from the semirings package).
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.classes import Polymorphic, Deferred, asTypeOf
+from prelude.util import deriving
+from prelude.Data.Semiring import Ring, _Wrapped, negate, zero, one
+
+
+data Modular[A](getModular: A) from _Wrapped:
+    """
+    newtype Modular a = Modular {getModular :: a}
+    -- e.g. Modular(Word8(200))
+    """
+
+
+deriving("Read")(Modular)
+
+
+class OrderedRing(Ring, T.Protocol):
+    """
+    class (Ring a, Ord a) => OrderedRing a where
+        abs    :: a -> a
+        signum :: a -> a
+    -- (both have defaults)
+    """
+
+
+case def \abs:
+    """
+    abs :: OrderedRing a => a -> a
+    """
+    type(x: T.Any) -> T.Any
+    case(x `isinstance` Polymorphic) = Deferred(x, \abs)
+    case(x if x `defines` "__abs__") = method(x, "__abs__")()
+    case(x) = negate(x) if x < (zero `asTypeOf` x) else x
+
+
+case def signum:
+    """
+    signum :: OrderedRing a => a -> a
+    -- negate(one), zero, or one, with the sign of x
+    """
+    type(x: T.Any) -> T.Any
+    case(x `isinstance` Polymorphic) = Deferred(x, signum)
+    case(x if x `defines` "__signum__") = method(x, "__signum__")()
+    case(x) = nil if x == nil else (negate(one) if x < nil else one) `asTypeOf` x where:
+        nil = zero `asTypeOf` x
+
+
+__all__ = ["Modular", "OrderedRing", "abs", "signum"]

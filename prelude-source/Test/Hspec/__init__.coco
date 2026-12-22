@@ -1,0 +1,95 @@
+"""
+Test.Hspec (the hspec package): tests that read as a description of what they
+test.
+
+    spec = describe("Prelude.head",
+        it("returns the first element of a list",
+            head([23, 24]) `shouldBe` 23),
+        it("raises an exception if used with an empty list",
+            (() => head([])) `shouldThrow` anyException),
+        prop("returns the first element of an *arbitrary* list", headIsFirst),
+    )
+
+    if __name__ == "__main__":
+        unIO(hspec(spec))
+
+prints
+
+    Prelude.head
+      returns the first element of a list [✔]
+      raises an exception if used with an empty list [✔]
+      returns the first element of an *arbitrary* list [✔]
+
+    Finished in 0.0028 seconds
+    3 examples, 0 failures
+
+and exits with status 1 if anything failed (see --help for its options). A
+Spec is also a monad, so its parts can be in a do block, with runIO for what to
+do before anything runs:
+
+    @do
+    async def spec() -> Spec:
+        config = await runIO(readFile("config.json"))
+        await describe("a", it("...", ...))
+        return describe("b", it("...", ...))
+"""
+
+from prelude.Test.Hspec.Expectations import *  # NOQA (re-exported)
+import prelude.Test.Hspec.Expectations as _Expectations
+from prelude.Test.Hspec.Core.Hooks import (
+    ActionWith, before, before_, beforeWith, beforeAll, beforeAll_, beforeAllWith, after, after_, afterAll, afterAll_,
+    around, around_, aroundWith, aroundAll, aroundAll_, aroundAllWith, mapSubject, ignoreSubject,
+)  # NOQA (re-exported)
+from prelude.Test.Hspec.Core.Runner import hspec  # NOQA (re-exported)
+from prelude.Test.Hspec.Core.Spec import (
+    Spec, SpecM, it, specify, describe, context, example, parallel, sequential, runIO, pending, pendingWith, xit, xspecify,
+    xdescribe, xcontext, focus, fit, fspecify, fdescribe, fcontext,
+)  # NOQA (re-exported)
+from prelude.Test.Hspec.QuickCheck import prop  # NOQA (re-exported)
+
+
+__all__ = [
+    "Spec",
+    "SpecM",
+    "it",
+    "specify",
+    "describe",
+    "context",
+    "example",
+    "parallel",
+    "sequential",
+    "runIO",
+    "pending",
+    "pendingWith",
+    "xit",
+    "xspecify",
+    "xdescribe",
+    "xcontext",
+    "focus",
+    "fit",
+    "fspecify",
+    "fdescribe",
+    "fcontext",
+    "prop",
+    "ActionWith",
+    "before",
+    "before_",
+    "beforeWith",
+    "beforeAll",
+    "beforeAll_",
+    "beforeAllWith",
+    "after",
+    "after_",
+    "afterAll",
+    "afterAll_",
+    "around",
+    "around_",
+    "aroundWith",
+    "aroundAll",
+    "aroundAll_",
+    "aroundAllWith",
+    "mapSubject",
+    "ignoreSubject",
+    "hspec",
+]
+__all__.extend(_Expectations.__all__)  # NOQA (re-exported; pyright reads this form)

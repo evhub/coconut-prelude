@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xd31995c5
+
+# Compiled with Coconut version 3.4.0-post_dev14
+# This file was compiled from ../../../../prelude-source/Text/Megaparsec/Byte/Lexer.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Text.Megaparsec.Byte.Lexer: Text.Megaparsec.Char.Lexer for bytes (without
+the parts for indentation, which also work on bytes if they're only given
+parsers of bytes). Import it with a name:
+
+    import prelude.Text.Megaparsec.Byte.Lexer as L
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #9 (line in Coconut source)
+    import typing as T  #9 (line in Coconut source)
+else:  #9 (line in Coconut source)
+    try:  #9 (line in Coconut source)
+        T = _coconut.typing  #9 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #9 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #9 (line in Coconut source)
+from builtins import float as _Float  #10 (line in Coconut source)
+from decimal import Decimal as _Decimal  #11 (line in Coconut source)
+
+from prelude.base.types import Just  #13 (line in Coconut source)
+from prelude.base.types import Unit  #13 (line in Coconut source)
+from prelude.Data.Char import isDigit  #14 (line in Coconut source)
+from prelude.Data.Char import isHexDigit  #14 (line in Coconut source)
+from prelude.Data.Char import isOctDigit  #14 (line in Coconut source)
+from prelude.Text.Megaparsec import Parsec  #15 (line in Coconut source)
+from prelude.Text.Megaparsec import anySingle  #15 (line in Coconut source)
+from prelude.Text.Megaparsec import asParsec  #15 (line in Coconut source)
+from prelude.Text.Megaparsec import chunk  #15 (line in Coconut source)
+from prelude.Text.Megaparsec import label  #15 (line in Coconut source)
+from prelude.Text.Megaparsec import lazy  #15 (line in Coconut source)
+from prelude.Text.Megaparsec import manyTill  #15 (line in Coconut source)
+from prelude.Text.Megaparsec import option  #15 (line in Coconut source)
+from prelude.Text.Megaparsec import takeWhileP  #15 (line in Coconut source)
+from prelude.Text.Megaparsec.Byte import char  #16 (line in Coconut source)
+from prelude.Text.Megaparsec.Byte import char_  #16 (line in Coconut source)
+from prelude.Text.Megaparsec.Byte import string_  #16 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import space  # NOQA (re-exported)  #17 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import lexeme  # NOQA (re-exported)  #17 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import symbol  # NOQA (re-exported)  #17 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import _digits  # NOQA (re-exported)  #17 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import _integer  # NOQA (re-exported)  #17 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import _numbers  # NOQA (re-exported)  #17 (line in Coconut source)
+
+
+@_coconut_tco  #20 (line in Coconut source)
+def symbol_(spaces: Parsec[T.Any], s: bytes) -> Parsec[bytes]:  #20 (line in Coconut source)
+    """
+    symbol' :: MonadParsec e s m => m () -> ByteString -> m ByteString
+    """  #23 (line in Coconut source)
+    return _coconut_tail_call_of(lexeme)(spaces, string_(s))  #24 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbol_)  #20 (line in Coconut source)
+
+
+@_coconut_tco  #27 (line in Coconut source)
+def skipLineComment(prefix: bytes) -> Parsec[Unit]:  #27 (line in Coconut source)
+    """
+    skipLineComment :: MonadParsec e s m => ByteString -> m ()
+    """  #30 (line in Coconut source)
+    return _coconut_tail_call_of(chunk(prefix).__bind__(lambda _: takeWhileP(Just("character"), (_coconut_complex_partial(_coconut.operator.ne, {1: 10}, 2, ())))).__fmap__)(const(()))  #31 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipLineComment)  #27 (line in Coconut source)
+
+
+@_coconut_tco  #34 (line in Coconut source)
+def skipBlockComment(start: bytes, end: bytes) -> Parsec[Unit]:  #34 (line in Coconut source)
+    """
+    skipBlockComment :: MonadParsec e s m => ByteString -> ByteString -> m ()
+    """  #37 (line in Coconut source)
+    return _coconut_tail_call_of(chunk(start).__bind__(lambda _: manyTill(anySingle, chunk(end))).__fmap__)(const(()))  #38 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipBlockComment)  #34 (line in Coconut source)
+
+
+def skipBlockCommentNested(start: bytes, end: bytes) -> Parsec[Unit]:  #41 (line in Coconut source)
+    """
+    skipBlockCommentNested :: MonadParsec e s m => ByteString -> ByteString -> m ()
+    """  #44 (line in Coconut source)
+    _coconut_where_inside_0 = lazy(lambda: skipBlockCommentNested(start, end)).__alt__(anySingle)  #46 (line in Coconut source)
+
+
+    return chunk(start).__bind__(lambda _: manyTill(_coconut_where_inside_0, chunk(end))).__fmap__(const(()))  #45 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipBlockCommentNested)  #41 (line in Coconut source)
+
+
+_decimal: Parsec[str] = _digits(Just("digit"), _coconut_base_compose(chr, (isDigit, 0, False)))  #45 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #49 (line in Coconut source)
+
+#: decimal :: (MonadParsec e s m, Num a) => m a
+#: -- an integer, without a sign or prefix (as in all of these)
+decimal: Parsec[int] = label("integer", _decimal.__fmap__(int))  #53 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #53 (line in Coconut source)
+binary: Parsec[int] = _integer(2, "binary integer", ((lambda _: _ in b"01") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in b"01")))  #54 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (line in Coconut source)
+octal: Parsec[int] = _integer(8, "octal integer", _coconut_base_compose(chr, (isOctDigit, 0, False)))  #55 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #55 (line in Coconut source)
+hexadecimal: Parsec[int] = _integer(16, "hexadecimal integer", _coconut_base_compose(chr, (isHexDigit, 0, False)))  #56 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #56 (line in Coconut source)
+
+_scientific, _float = _numbers(char(46), char_(101), char(43).__alt__(char(45)).__fmap__(chr), _decimal)  #58 (line in Coconut source)
+
+#: scientific :: MonadParsec e s m => m Scientific
+#: -- a number, as a decimal.Decimal
+scientific: Parsec[_Decimal] = _scientific  #62 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #62 (line in Coconut source)
+
+#: float :: (MonadParsec e s m, RealFloat a) => m a
+#: -- a number that has a decimal point, an exponent, or both
+float: Parsec[_Float] = _float  #66 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #66 (line in Coconut source)
+
+
+_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", '_Float', '_Decimal', infer_variance=True)  #69 (line in Coconut source)
+
+def signed(spaces: Parsec[T.Any], p: Parsec[_coconut_typevar_N_0]) -> Parsec[_coconut_typevar_N_0]:  #69 (line in Coconut source)
+    """
+    signed :: (MonadParsec e s m, Num a) => m () -> m a -> m a
+    """  #72 (line in Coconut source)
+    _coconut_where_sign_0 = char(43).__fmap__(const(ident)).__alt__(char(45).__fmap__(const((_coconut_minus))))  #74 (line in Coconut source)
+
+
+    return option(ident, lexeme(spaces, _coconut_where_sign_0)).__bind__(lambda f: asParsec(p).__fmap__(f))  #73 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(signed)  #69 (line in Coconut source)
+
+
+__all__ = ["space", "lexeme", "symbol", "symbol_", "skipLineComment", "skipBlockComment", "skipBlockCommentNested", "decimal", "binary", "octal", "hexadecimal", "scientific", "float", "signed"]  #77 (line in Coconut source)

@@ -1,0 +1,541 @@
+"""
+Test.Hspec.Core.Formatters: how results are shown.
+
+checks (the default) shows a tree of examples with a mark after each, specdoc
+the same with "FAILED" instead of marks, progress a dot for each, failed_examples
+only what failed, and silent nothing. A new one is a changed copy of one of
+those, whose fields are actions in FormatM:
+
+    counts = silent._replace(formatterDone=getFailCount `bind` (n => writeLine(str(n))))
+    hspecWith(defaultConfig._replace(configFormatter=Just(counts)), spec)
+"""
+
+import typing as T
+import re as _re
+import time as _time
+
+from prelude.base.classes import Monadic, asTypeOf, bind, \fmap, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Just, Nothing, Unit
+from prelude.Data.Algorithm.Diff import First, Second, Both, getGroupedDiff
+from prelude.Data.IORef import IORef, readIORef
+from prelude.GHC.Stack import SrcLoc
+from prelude.Test.Hspec.Core.Spec import (
+    FailureReason, NoReason, Reason, ExpectedButGot, Error, Success, Pending, Failure, formatException, _plural,
+)
+
+
+#: type Path = ([String], String)
+#: -- the groups that something is in, and its description
+type Path = (T.Tuple[str, ...]; str)
+
+
+data Item(itemLocation: Maybe[SrcLoc], itemDuration: float, itemInfo: str, itemResult: T.Any):
+    """
+    data Item = Item {itemLocation :: Maybe Location, itemDuration :: Seconds, itemInfo :: String, itemResult :: Result}
+    -- an example that has run
+    """
+
+
+data FailureRecord(
+    failureRecordLocation: Maybe[SrcLoc],
+    failureRecordPath: Path,
+    failureRecordMessage: FailureReason,
+):
+    """
+    data FailureRecord = FailureRecord {failureRecordLocation :: Maybe Location, failureRecordPath :: Path, failureRecordMessage :: FailureReason}
+    """
+
+
+data FormatConfig(
+    write: str -> T.Any,
+    results: IORef[T.Tuple[(Path; Item), ...]],
+    startTime: float,
+    startCPUTime: float,
+    useColor: bool = False,
+    reportProgress: bool = False,
+    outputUnicode: bool = True,
+    useDiff: bool = True,
+    diffContext: Maybe[int] = Just(3),
+    printTimes: bool = False,
+    printCpuTime: bool = False,
+    usedSeed: int = 0,
+    expectedTotalCount: int = 0,
+    expertMode: bool = False,
+):
+    """
+    data FormatConfig
+    -- what a formatter can find out, and where it writes
+    """
+
+
+data FormatM[A](runFormatM: FormatConfig -> IO[A]) from Monadic[A]:
+    """
+    newtype FormatM a
+    -- what a formatter does: IO that can read the FormatConfig
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> FormatM[T.Any] = FormatM(_ => IO.__pure__(x))
+
+    def __fmap__[B](self, func: A -> B) -> FormatM[B] = FormatM(self.runFormatM ..> fmap$(func))
+
+    def __bind__[B](self, func: A -> FormatM[B]) -> FormatM[B] =
+        FormatM(config => self.runFormatM(config) `bind` (x => (func(x) `asTypeOf` _none).runFormatM(config)))
+
+    @staticmethod
+    def __liftIO__(io: IO[T.Any]) -> FormatM[T.Any] = FormatM(_ => io)
+
+
+_none: FormatM[T.Any] = FormatM.__pure__(())
+
+
+def getConfigValue[A](func: FormatConfig -> A) -> FormatM[A] =
+    """
+    getConfigValue :: (FormatConfig -> a) -> FormatM a
+    """
+    FormatM(config => IO.__pure__(func(config)))
+
+
+# Writing:
+
+
+def write(text: str) -> FormatM[Unit] =
+    """
+    write :: String -> FormatM ()
+    """
+    FormatM(config => IO(() => config.write(text)) |> fmap$(const(())))
+
+
+def writeLine(text: str) -> FormatM[Unit] =
+    """
+    writeLine :: String -> FormatM ()
+    """
+    write(text + "\n")
+
+
+def writeTransient(text: str) -> FormatM[Unit] =
+    """
+    writeTransient :: String -> FormatM ()
+    -- writes something that the next write replaces, if that's possible
+    """
+    getConfigValue(.reportProgress) `bind` (
+        possible => write(f"\r\x1b[K{text}\r") if possible else _none
+    )
+
+
+#: the escape codes of the colors
+_red, _green, _yellow, _cyan = (f"\x1b[{n}m" for n in (31, 32, 33, 36))
+
+
+def _with_color[A](color: str, action: FormatM[A]) -> FormatM[A] =
+    FormatM(config => (_between(color, action) if config.useColor else action).runFormatM(config))
+
+
+@do
+async def _between[A](color: str, action: FormatM[A]) -> FormatM[A]:
+    await write(color)
+    result = await action
+    await write("\x1b[0m")
+    return pure(result)
+
+
+def withInfoColor[A](action: FormatM[A]) -> FormatM[A] =
+    """
+    withInfoColor :: FormatM a -> FormatM a
+    """
+    _with_color(_cyan, action)
+
+
+def withSuccessColor[A](action: FormatM[A]) -> FormatM[A] =
+    """
+    withSuccessColor :: FormatM a -> FormatM a
+    """
+    _with_color(_green, action)
+
+
+def withPendingColor[A](action: FormatM[A]) -> FormatM[A] =
+    """
+    withPendingColor :: FormatM a -> FormatM a
+    """
+    _with_color(_yellow, action)
+
+
+def withFailColor[A](action: FormatM[A]) -> FormatM[A] =
+    """
+    withFailColor :: FormatM a -> FormatM a
+    """
+    _with_color(_red, action)
+
+
+def extraChunk(text: str) -> FormatM[Unit] =
+    """
+    extraChunk :: String -> FormatM ()
+    -- writes a part of what's expected that wasn't there
+    """
+    _with_color(_green, write(text))
+
+
+def missingChunk(text: str) -> FormatM[Unit] =
+    """
+    missingChunk :: String -> FormatM ()
+    -- writes a part of what there was that isn't expected
+    """
+    _with_color(_red, write(text))
+
+
+# Counting:
+
+
+def _results() -> FormatM[T.Tuple[(Path; Item), ...]] =
+    FormatM(config => readIORef(config.results))
+
+
+def _count(status: type) -> FormatM[int] =
+    _results() |> fmap$(results => len([item for _, item in results if item.itemResult `isinstance` status]))
+
+
+#: getSuccessCount :: FormatM Int
+getSuccessCount = _count(Success)
+
+#: getPendingCount :: FormatM Int
+getPendingCount = _count(Pending)
+
+#: getFailCount :: FormatM Int
+getFailCount = _count(Failure)
+
+#: getTotalCount :: FormatM Int
+getTotalCount = _results() |> fmap$(len)
+
+#: getExpectedTotalCount :: FormatM Int
+getExpectedTotalCount = getConfigValue(.expectedTotalCount)
+
+#: getRealTime :: FormatM Seconds
+getRealTime: FormatM[float] = FormatM(config => IO(() => _time.monotonic() - config.startTime))
+
+#: getCPUTime :: FormatM (Maybe Seconds)
+#: -- Nothing() unless it's to be shown
+getCPUTime: FormatM[Maybe[float]] = FormatM(config => IO(
+    () => Just(_time.process_time() - config.startCPUTime) if config.printCpuTime else Nothing()
+))
+
+#: getFailMessages :: FormatM [FailureRecord]
+getFailMessages: FormatM[T.List[FailureRecord]] = _results() |> fmap$(results => [
+    FailureRecord(item.itemResult.location, path, item.itemResult.reason)
+    for path, item in results if item.itemResult `isinstance` Failure
+])
+
+
+# Formatters:
+
+
+data Formatter(
+    formatterStarted: FormatM[T.Any] = _none,
+    formatterGroupStarted: Path -> FormatM[T.Any] = const(_none),
+    formatterGroupDone: Path -> FormatM[T.Any] = const(_none),
+    formatterItemStarted: Path -> FormatM[T.Any] = const(_none),
+    formatterItemDone: (Path, Item) -> FormatM[T.Any] = const(_none),
+    formatterDone: FormatM[T.Any] = _none,
+):
+    """
+    data Formatter = Formatter {formatterStarted, formatterGroupStarted, ... :: ... FormatM ()}
+    -- what to do when something happens; formatterItemDone runs once an
+    --  example is among the results that getFailCount and such count
+    """
+
+
+#: silent :: Formatter
+silent = Formatter()
+
+
+def _indentation(path: Path) -> str = "  " * len(path[0])
+
+
+def _indent_by(indentation: str, message: str) -> FormatM[T.Any] =
+    mapM_(line => writeLine(indentation + line), message.splitlines()) `asTypeOf` _none
+
+
+def _times(duration: float) -> FormatM[str] =
+    getConfigValue(.printTimes) |> fmap$(wanted => f" ({ms}ms)" if wanted and ms else "") where:
+        ms = int(duration * 1000)
+
+
+case def _reason_pending:
+    type(indentation: str, result: T.Any) -> FormatM[T.Any]
+    case(indentation, Pending(_, Just(reason))) = _indent_by(indentation, "# PENDING: " + reason)
+    case(indentation, Pending(_, Nothing())) = _indent_by(indentation, "# PENDING: No reason given")
+    case(_, _) = _none
+
+
+case def _color_of[A]:
+    """The function that colors text by a result."""
+    type(result: T.Any) -> (FormatM[A] -> FormatM[A])
+    case(Success()) = withSuccessColor
+    case(Pending(_, _)) = withPendingColor
+    case(_) = withFailColor
+
+
+case def _symbol:
+    type(result: T.Any, unicode: bool) -> str
+    case(Success(), True) = "✔"
+    case(Success(), _) = "v"
+    case(Pending(_, _), True) = "‐"
+    case(Pending(_, _), _) = "-"
+    case(_, True) = "✘"
+    case(_, _) = "x"
+
+
+@do
+async def _checks_item(path: Path, item: Item) -> FormatM[T.Any]:
+    unicode = await getConfigValue(.outputUnicode)
+    times = await _times(item.itemDuration)
+    await write(f"{_indentation(path)}{path[1]} [")
+    await _color_of(item.itemResult)(write(_symbol(item.itemResult, unicode)))
+    await writeLine("]" + times)
+    await _indent_by(_indentation(path) + "  ", item.itemInfo)
+    return withPendingColor(_reason_pending(_indentation(path) + "  ", item.itemResult))
+
+
+@do
+async def _specdoc_item(path: Path, item: Item) -> FormatM[T.Any]:
+    n = await getFailCount
+    times = await _times(item.itemDuration)
+    failed = f" FAILED [{n}]" if item.itemResult `isinstance` Failure else ""
+    return _color_of(item.itemResult)(
+        writeLine(f"{_indentation(path)}{path[1]}{failed}{times}")
+        `seqM` _indent_by(_indentation(path) + "  ", item.itemInfo)
+        `seqM` _reason_pending(_indentation(path) + "  ", item.itemResult)
+    )
+
+
+def formatRequirement(path: Path) -> str =
+    """
+    formatRequirement :: Path -> String
+    -- a path as a sentence: (("reverse",), "works") is "reverse works", and
+    --  names without spaces are joined with dots
+    """
+    (groups[0] + " " if len(groups) == 1 else "".join(group + ", " for group in groups)) + path[1] where:
+        n = next((i for i, group in enumerate(path[0]) if any(map(str.isspace, group))), len(path[0]))
+        groups = ([".".join(path[0][:n])] if n else []) + list(path[0][n:])
+
+
+def joinPath(path: Path) -> str =
+    """
+    joinPath :: Path -> String
+    """
+    "/" + "/".join(path[0] + (path[1],)) + "/"
+
+
+def formatLocation(location: SrcLoc) -> str =
+    """
+    formatLocation :: Location -> String
+    """
+    f"{location.srcLocFile}:{location.srcLocStartLine}: "
+
+
+#: what a line is split into to see what changed in it: escapes, words, and
+#: single characters
+_chunk = _re.compile(
+    r"\\(?:\d+|ACK|CAN|DC[1-4]|DEL|DLE|ENQ|EOT|ESC|ETB|ETX|NAK|NUL|SOH|STX|SUB|SYN|EM|FS|GS|RS|SI|SO|US|[abfnrtv&'\"\\])"
+    + r"|[^\W_]+|.",
+)
+
+
+def _line_changes(expected: str, actual: str) -> T.List[T.Any] =
+    [
+        fmap("".join, d.__bimap__("".join, ident))
+        for d in getGroupedDiff(_chunk.findall(expected), _chunk.findall(actual))
+    ]
+
+
+case def _with_context:
+    """
+    Some lines that are the same in both, without those that are further than
+    context from a difference (if that's three or more).
+    """
+    type(context: Maybe[int], first: bool, last: bool, lines: T.List[str]) -> T.List[FormatM[T.Any]]
+    case(Just(n), first, last, lines if len(lines) - (0 if first else n) - (0 if last else n) >= 3) = (
+        [write(line) for line in lines[:start]]
+        + [withInfoColor(write(f"@@ {end - start} lines omitted @@"))]
+        + [write(line) for line in lines[end:]]
+    ) where:
+        start = 0 if first else n
+        end = len(lines) - (0 if last else n)
+    case(_, _, _, lines) = [write(line) for line in lines]
+
+
+def _diff_lines(context: Maybe[int], expected: str, actual: str) -> (T.List[FormatM[T.Any]]; T.List[FormatM[T.Any]]):
+    """How to write each line of what's expected, and of what there was."""
+    runs = getGroupedDiff(expected.split("\n"), actual.split("\n"))
+    # (a line that changed is shown with only what changed in it colored)
+    changed = {
+        i: _line_changes(run.first[0], after.second[0])
+        for i, (run, after) in enumerate(zip(runs, runs[1:]))
+        if run `isinstance` First and after `isinstance` Second and len(run.first) == len(after.second) == 1
+    }
+
+    def side(i: int, run: T.Any, wanted: type, chunk: str -> FormatM[Unit]) -> T.List[FormatM[T.Any]]:
+        match run:
+            case Both(lines, _):
+                return _with_context(context, i == 0, i == len(runs) - 1, lines)
+            case _ if not run `isinstance` wanted:
+                return []
+            case _:
+                changes = changed.get(i if wanted is First else i - 1)
+                return [chunk(line) for line in run[0]] if changes is None else [
+                    mapM_(d => write(d[0]) if d `isinstance` Both else chunk(d[0]), [
+                        d for d in changes if d `isinstance` (Both, wanted)
+                    ]) `asTypeOf` _none
+                ]
+
+    return (
+        [line for i, run in enumerate(runs) for line in side(i, run, First, extraChunk)],
+        [line for i, run in enumerate(runs) for line in side(i, run, Second, missingChunk)],
+    )
+
+
+_margin = " " * 7
+
+
+def _write_side(label: str, lines: T.List[FormatM[T.Any]]) -> FormatM[T.Any] =
+    withFailColor(write(_margin + label)) `seqM` mapM_(
+        (def ((i, line)) => write("" if i == 0 else _margin + " " * len(label)) `seqM` line `seqM` write("\n")),
+        list(enumerate(lines)),
+    ) `asTypeOf` _none
+
+
+case def _write_reason:
+    type(reason: FailureReason) -> FormatM[T.Any]
+    case(NoReason()) = _none
+    case(Reason(msg)) = withFailColor(_indent_by(_margin, msg))
+    case(ExpectedButGot(preface, expected, actual)) = _write_difference(preface, expected, actual)
+    case(Error(info, exc)) = (
+        mapM_(_indent_by$(_margin), info) `asTypeOf` _none
+        `seqM` withFailColor(_indent_by(_margin, "uncaught exception: " + formatException(exc)))
+    )
+
+
+@do
+async def _write_difference(preface: Maybe[str], expected: str, actual: str) -> FormatM[T.Any]:
+    config = await getConfigValue(ident)
+    # (without a diff, everything is the same color as if nothing had changed)
+    expected_lines, actual_lines = _diff_lines(config.diffContext, expected, actual) if config.useDiff else (
+        list(map(write, expected.split("\n"))), list(map(write, actual.split("\n")))
+    )
+    await (mapM_(_indent_by$(_margin), preface) `asTypeOf` _none)
+    await _write_side("expected: ", expected_lines)
+    return _write_side(" but got: ", actual_lines)
+
+
+@do
+async def _write_failure(n: int, record: FailureRecord) -> FormatM[T.Any]:
+    config = await getConfigValue(ident)
+    await (mapM_(
+        location => withInfoColor(writeLine("  " + formatLocation(location))), record.failureRecordLocation
+    ) `asTypeOf` _none)
+    await writeLine(f"  {n}) {formatRequirement(record.failureRecordPath)}")
+    await _write_reason(record.failureRecordMessage)
+    return writeLine("") if config.expertMode else (
+        writeLine(f"\n  To rerun use: --match \"{joinPath(record.failureRecordPath)}\" --seed {config.usedSeed}\n")
+    )
+
+
+@do
+async def _failed_formatter() -> FormatM[T.Any]:
+    failures = await getFailMessages
+    seed = await getConfigValue(.usedSeed)
+    await writeLine("")
+    return _none if not failures else (
+        writeLine("Failures:\n")
+        `seqM` mapM_((def ((n, record)) => _write_failure(n, record)), list(enumerate(failures, 1)))
+        `seqM` writeLine(f"Randomized with seed {seed}\n")
+    )
+
+
+#: defaultFailedFormatter :: FormatM ()
+#: -- says what failed, and why
+defaultFailedFormatter = _failed_formatter()
+
+
+@do
+async def _footer() -> FormatM[T.Any]:
+    seconds = await getRealTime
+    cpu_seconds = await getCPUTime
+    fails = await getFailCount
+    pendings = await getPendingCount
+    total = await getTotalCount
+    cpu = "".join(f", used {s:.4f} seconds of CPU time" for s in cpu_seconds)
+    await writeLine(f"Finished in {seconds:.4f} seconds{cpu}")
+    color = withFailColor if fails else withPendingColor if pendings else withSuccessColor
+    waiting = f", {pendings} pending" if pendings else ""
+    return color(writeLine(f"{_plural(total, 'example')}, {_plural(fails, 'failure')}{waiting}"))
+
+
+#: defaultFooter :: FormatM ()
+#: -- says how long it took, and how many examples there were
+defaultFooter = _footer()
+
+
+#: failed_examples :: Formatter
+failed_examples = silent._replace(formatterDone=defaultFailedFormatter `seqM` defaultFooter)
+
+
+#: progress :: Formatter
+progress = failed_examples._replace(formatterItemDone=(_, item) => (
+    _color_of(item.itemResult)(write("F" if item.itemResult `isinstance` Failure else "."))
+))
+
+
+#: specdoc :: Formatter
+specdoc = failed_examples._replace(
+    formatterStarted=writeLine(""),
+    formatterGroupStarted=path => writeLine(_indentation(path) + path[1]),
+    formatterItemDone=_specdoc_item,
+)
+
+
+#: checks :: Formatter
+checks = specdoc._replace(
+    formatterItemStarted=path => writeTransient(f"{_indentation(path)}{path[1]} [ ]"),
+    formatterItemDone=_checks_item,
+)
+
+
+__all__ = [
+    "Path",
+    "checks",
+    "Item",
+    "FailureRecord",
+    "FormatConfig",
+    "FormatM",
+    "getConfigValue",
+    "write",
+    "writeLine",
+    "writeTransient",
+    "withInfoColor",
+    "withSuccessColor",
+    "withPendingColor",
+    "withFailColor",
+    "extraChunk",
+    "missingChunk",
+    "getSuccessCount",
+    "getPendingCount",
+    "getFailCount",
+    "getTotalCount",
+    "getExpectedTotalCount",
+    "getRealTime",
+    "getCPUTime",
+    "getFailMessages",
+    "Formatter",
+    "silent",
+    "formatRequirement",
+    "joinPath",
+    "formatLocation",
+    "formatException",
+    "defaultFailedFormatter",
+    "defaultFooter",
+    "failed_examples",
+    "progress",
+    "specdoc",
+]
