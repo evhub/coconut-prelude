@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x42ea7dab
+# __coconut_hash__ = 0xec2fea5c
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Vector/Mutable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ an ST action (ST is IO here):
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -307,17 +307,17 @@ def take(n: int, mv: MVector) -> MVector:  #138 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(take)  #138 (line in Coconut source)
 
 
+@_coconut_tco  #141 (line in Coconut source)
 def drop(n: int, mv: MVector) -> MVector:  #141 (line in Coconut source)
     _coconut_where_k_0 = min(max(0, n), mv._length)  #142 (line in Coconut source)
 
 
-    return slice(_coconut_where_k_0, mv._length - _coconut_where_k_0, mv)  #141 (line in Coconut source)
-
+    return _coconut_tail_call_of(slice)(_coconut_where_k_0, mv._length - _coconut_where_k_0, mv)  #141 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(drop)  #141 (line in Coconut source)
 
 
-def splitAt(n: int, mv: MVector) -> (_coconut.typing.Tuple[MVector, MVector]):  #142 (line in Coconut source)
+def splitAt(n: int, mv: MVector) -> (_coconut.typing.Tuple[MVector, MVector]):  #145 (line in Coconut source)
     return (take(n, mv), drop(n, mv))  #145 (line in Coconut source)
 
 

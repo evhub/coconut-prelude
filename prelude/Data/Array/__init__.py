@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeb3e614f
+# __coconut_hash__ = 0x351e1aed
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Array/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ Elements that array or listArray leave unset raise ErrorCall when read.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -245,7 +245,6 @@ def array(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), assocs_: _coconut.typing.
 
     return Array(bnds, tuple((_coconut_where_given_0.get(n, _unset) for n in range(rangeSize(bnds)))))  #82 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(array)  #76 (line in Coconut source)
 
 
@@ -260,20 +259,19 @@ def listArray(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), xs: _coconut.typing.I
 
     return Array(bnds, _coconut_where_items_0 + (_unset,) * (_coconut_where_size_0 - len(_coconut_where_items_0)))  #91 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(listArray)  #86 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #91 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #96 (line in Coconut source)
 
-@_coconut_tco  #91 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
 def accumArray(func: _coconut.typing.Callable[[E, _coconut_typevar_A_0], E], init: E, bnds: (_coconut.typing.Tuple[T.Any, T.Any]), assocs_: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, _coconut_typevar_A_0])]) -> Array[E]:  #96 (line in Coconut source)
     """
     accumArray :: Ix i => (e -> a -> e) -> e -> (i, i) -> [(i, a)] -> Array i e
     -- each element is init combined, from the left, with the values given
     --  for its index (e.g. a histogram is accumArray((+), 0, bnds, ...))
     """  #101 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(accum, {0: func, 2: assocs_}, 3, ())))(Array(bnds, (init,) * rangeSize(bnds)))  #102 (line in Coconut source)
+    return _coconut_tail_call_of((accum))(func, Array(bnds, (init,) * rangeSize(bnds)), assocs_)  #102 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(accumArray)  #96 (line in Coconut source)
@@ -365,11 +363,10 @@ def update(arr: Array[E], assocs_: _coconut.typing.Iterable[(_coconut.typing.Tup
 
     return Array(arr.arrBounds, tuple((_coconut_where_new_0.get(n, x) for n, x in enumerate(arr.arrElems))))  #164 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #159 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #164 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #168 (line in Coconut source)
 
 def accum(func: _coconut.typing.Callable[[E, _coconut_typevar_A_1], E], arr: Array[E], assocs_: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, _coconut_typevar_A_1])]) -> Array[E]:  #168 (line in Coconut source)
     """
@@ -380,7 +377,6 @@ def accum(func: _coconut.typing.Callable[[E, _coconut_typevar_A_1], E], arr: Arr
 
 
     return Array(arr.arrBounds, tuple((reduce(func, _coconut_where_groups_0.get(n, ()), x) for n, x in enumerate(arr.arrElems))))  #173 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(accum)  #168 (line in Coconut source)
 

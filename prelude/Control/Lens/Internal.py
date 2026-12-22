@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdc23d42f
+# __coconut_hash__ = 0x3d1126dc
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Control/Lens/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ that takes the focus's index too, and the ones that isos and prisms use
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -448,8 +448,16 @@ class _ConstContravariant():  #87 (line in Coconut source)
 _READ_ONLY = "a Getter or a Fold can only be read from, not used to set or traverse"  #91 (line in Coconut source)
 
 
+@_coconut_tco  #94 (line in Coconut source)
 def _contravariant(x: T.Any) -> bool:  #94 (line in Coconut source)
-    return (isinstance)(x, (Const, Foci)) or (defines)(x, "__contramap__")  #95 (line in Coconut source)
+    if TYPE_CHECKING:  #95 (line in Coconut source)
+        return (isinstance)(x, (Const, Foci)) or (defines)(x, "__contramap__")  #95 (line in Coconut source)
+    else:  #95 (line in Coconut source)
+        _coconut_tail_operand_0 = (isinstance)(x, (Const, Foci))  #95 (line in Coconut source)
+        if _coconut_tail_operand_0:  #95 (line in Coconut source)
+            return _coconut_tail_operand_0  #95 (line in Coconut source)
+        return _coconut_tail_call_of((defines))(x, "__contramap__")  #95 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contravariant)  #94 (line in Coconut source)
@@ -1092,18 +1100,18 @@ def _next_or(x: T.Any, stack: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_or)  #258 (line in Coconut source)
 
 
+@_coconut_tco  #261 (line in Coconut source)
 def refill(optic: Optic, s: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #261 (line in Coconut source)
     """s with its foci replaced by xs, in order, for as many as there are."""  #262 (line in Coconut source)
     _coconut_where_stack_0 = reduce(lambda rest, x: (x, rest), list(xs)[::-1], ())  #264 (line in Coconut source)
 
 
-    return evalState(applied(optic, lambda x: state(_coconut_partial(_next_or, x)), s), _coconut_where_stack_0)  #263 (line in Coconut source)
-
+    return _coconut_tail_call_of(evalState)(applied(optic, lambda x: state(_coconut_partial(_next_or, x)), s), _coconut_where_stack_0)  #263 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(refill)  #261 (line in Coconut source)
 
 
-@_coconut_tco  #263 (line in Coconut source)
+@_coconut_tco  #267 (line in Coconut source)
 def onFoci(optic: Optic, choose: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any, T.Any], T.Any], _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]], _coconut.typing.Iterable[T.Any]], k: T.Any) -> T.Any:  #267 (line in Coconut source)
     """
     An optic that handles all the foci of another one together:

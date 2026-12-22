@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1573ef3c
+# __coconut_hash__ = 0x321ddbeb
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Text/Read/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ parentheses.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -240,7 +240,6 @@ def parens(p: ReadPrec[_coconut_typevar_A_1]) -> ReadPrec[_coconut_typevar_A_1]:
 
 
     return _coconut_where_optional_0  #107 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parens)  #102 (line in Coconut source)
 

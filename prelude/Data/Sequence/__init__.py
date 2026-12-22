@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc93fc516
+# __coconut_hash__ = 0x1b718d91
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Sequence/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ a finger tree; this one is a tuple, so operations at the ends copy it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -582,7 +582,6 @@ def insertAt(i: int, x: A, s: Seq[A]) -> Seq[A]:  #213 (line in Coconut source)
 
 
     return Seq(*s[:_coconut_where_j_0], x, *s[_coconut_where_j_0:])  #218 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertAt)  #213 (line in Coconut source)
 

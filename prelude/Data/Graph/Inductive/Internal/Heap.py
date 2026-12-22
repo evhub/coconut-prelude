@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2538d4c
+# __coconut_hash__ = 0xa0e6e7a5
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Internal/Heap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Graph.Inductive.Internal.Heap: pairing heaps, from keys to values.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -372,7 +372,6 @@ def mergeAll(heaps: _coconut.typing.Iterable[Heap[_coconut_typevar_A_4, _coconut
 
 
     return reduce(lambda rest, h: merge(h, rest), _coconut_where_pairs_0[::-1], empty)  #55 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeAll)  #50 (line in Coconut source)
 

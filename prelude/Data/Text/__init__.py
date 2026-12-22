@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xec87a94f
+# __coconut_hash__ = 0xc6b6a9a1
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Text/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ zip, count, ...) clash with the Prelude's.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -446,11 +446,10 @@ def center(k: int, c: str, t: str) -> str:  #240 (line in Coconut source)
 
     return c * (_coconut_where_pad_0 - _coconut_where_pad_0 // 2) + t + c * (_coconut_where_pad_0 // 2)  #245 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(center)  #240 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #245 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #252 (line in Coconut source)
 
 def foldl(func: _coconut.typing.Callable[[_coconut_typevar_A_0, str], _coconut_typevar_A_0], z: _coconut_typevar_A_0, t: str) -> _coconut_typevar_A_0:  #252 (line in Coconut source)
     """
@@ -629,11 +628,10 @@ def mapAccumL(func: _coconut.typing.Callable[[_coconut_typevar_A_2, str], (_coco
 
     return (_coconut_where_steps_0[-1][0], ("".join)((fmap)(_coconut.operator.itemgetter((1)), _coconut_where_steps_0[1:])))  #376 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumL)  #372 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #376 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #380 (line in Coconut source)
 
 def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_A_3, str], (_coconut.typing.Tuple[_coconut_typevar_A_3, str])], acc: _coconut_typevar_A_3, t: str) -> (_coconut.typing.Tuple[_coconut_typevar_A_3, str]):  #380 (line in Coconut source)
     """
@@ -646,7 +644,6 @@ def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_A_3, str], (_coco
 
 
     return (_coconut_where_out_acc_0, reverse(_coconut_where_out_0))  #384 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumR)  #380 (line in Coconut source)
 
@@ -845,7 +842,6 @@ def breakOn(needle: str, haystack: str) -> (_coconut.typing.Tuple[str, str]):  #
 
     return (haystack, "") if _coconut_where_i_0 < 0 else (haystack[:_coconut_where_i_0], haystack[_coconut_where_i_0:])  #521 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakOn)  #516 (line in Coconut source)
 
 
@@ -858,7 +854,6 @@ def breakOnEnd(needle: str, haystack: str) -> (_coconut.typing.Tuple[str, str]):
 
 
     return ("", haystack) if _coconut_where_i_1 < 0 else (haystack[:_coconut_where_i_1 + len(needle)], haystack[_coconut_where_i_1 + len(needle):])  #530 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakOnEnd)  #525 (line in Coconut source)
 
@@ -977,7 +972,6 @@ def split(pred: _coconut.typing.Callable[[str], bool], t: str) -> T.List[str]:  
 
 
     return [t[start:stop] for start, stop in _builtins.zip(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (0,), lambda: (i + 1 for i in _coconut_where_cuts_0)))), _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_cuts_0), lambda: (len(t),)))))]  #615 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #609 (line in Coconut source)
 
@@ -1101,6 +1095,7 @@ def stripSuffix(suffix: str, t: str) -> Maybe[str]:  #687 (line in Coconut sourc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripSuffix)  #687 (line in Coconut source)
 
 
+@_coconut_tco  #694 (line in Coconut source)
 def commonPrefixes(a: str, b: str) -> Maybe[(_coconut.typing.Tuple[str, str, str])]:  #694 (line in Coconut source)
     """
     commonPrefixes :: Text -> Text -> Maybe (Text, Text, Text)
@@ -1113,8 +1108,9 @@ def commonPrefixes(a: str, b: str) -> Maybe[(_coconut.typing.Tuple[str, str, str
 # Searching:
 
 
-    return Just((a[:_coconut_where_n_0], a[_coconut_where_n_0:], b[_coconut_where_n_0:])) if _coconut_where_n_0 else nothing  #700 (line in Coconut source)
-
+    if _coconut_where_n_0:  #700 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((a[:_coconut_where_n_0], a[_coconut_where_n_0:], b[_coconut_where_n_0:]))  #700 (line in Coconut source)
+    return nothing  #700 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(commonPrefixes)  #694 (line in Coconut source)
 
@@ -1129,6 +1125,7 @@ def filter(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #707 (l
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #707 (line in Coconut source)
 
 
+@_coconut_tco  #714 (line in Coconut source)
 def find(pred: _coconut.typing.Callable[[str], bool], t: str) -> Maybe[str]:  #714 (line in Coconut source)
     """
     find :: (Char -> Bool) -> Text -> Maybe Char
@@ -1136,8 +1133,9 @@ def find(pred: _coconut.typing.Callable[[str], bool], t: str) -> Maybe[str]:  #7
     _coconut_where_i_2 = _prefix_length(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), t)  #719 (line in Coconut source)
 
 
-    return Just(t[_coconut_where_i_2]) if _coconut_where_i_2 < len(t) else nothing  #718 (line in Coconut source)
-
+    if _coconut_where_i_2 < len(t):  #718 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(t[_coconut_where_i_2])  #718 (line in Coconut source)
+    return nothing  #718 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(find)  #714 (line in Coconut source)
 
@@ -1178,6 +1176,7 @@ def index(t: str, n: int) -> str:  #739 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #739 (line in Coconut source)
 
 
+@_coconut_tco  #746 (line in Coconut source)
 def findIndex(pred: _coconut.typing.Callable[[str], bool], t: str) -> Maybe[int]:  #746 (line in Coconut source)
     """
     findIndex :: (Char -> Bool) -> Text -> Maybe Int
@@ -1185,13 +1184,14 @@ def findIndex(pred: _coconut.typing.Callable[[str], bool], t: str) -> Maybe[int]
     _coconut_where_i_3 = _prefix_length(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), t)  #751 (line in Coconut source)
 
 
-    return Just(_coconut_where_i_3) if _coconut_where_i_3 < len(t) else nothing  #750 (line in Coconut source)
-
+    if _coconut_where_i_3 < len(t):  #750 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_coconut_where_i_3)  #750 (line in Coconut source)
+    return nothing  #750 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndex)  #746 (line in Coconut source)
 
 
-@_coconut_tco  #750 (line in Coconut source)
+@_coconut_tco  #754 (line in Coconut source)
 def count(needle: str, haystack: str) -> int:  #754 (line in Coconut source)
     """
     count :: Text -> Text -> Int

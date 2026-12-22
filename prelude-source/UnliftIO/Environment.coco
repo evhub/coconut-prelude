@@ -1,0 +1,37 @@
+"""
+UnliftIO.Environment (the unliftio package): System.Environment, for any
+MonadUnliftIO.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+import prelude.System.Environment as _Environment
+from prelude.Control.Monad.IO.Unlift import lifted, unlifted
+
+getArgs: T.Any = liftIO(_Environment.getArgs)
+getProgName: T.Any = liftIO(_Environment.getProgName)
+getExecutablePath: T.Any = liftIO(_Environment.getExecutablePath)
+getEnvironment: T.Any = liftIO(_Environment.getEnvironment)
+getEnv = lifted(_Environment.getEnv)
+lookupEnv = lifted(_Environment.lookupEnv)
+setEnv = lifted(_Environment.setEnv)
+unsetEnv = lifted(_Environment.unsetEnv)
+
+# (taking actions, in the arguments with these positions)
+withArgs = unlifted(_Environment.withArgs, 1)
+withProgName = unlifted(_Environment.withProgName, 1)
+
+
+__all__ = [
+    "getArgs",
+    "getProgName",
+    "getExecutablePath",
+    "getEnv",
+    "lookupEnv",
+    "setEnv",
+    "unsetEnv",
+    "withArgs",
+    "withProgName",
+    "getEnvironment",
+]

@@ -1,0 +1,73 @@
+"""
+UnliftIO.MVar (the unliftio package): Control.Concurrent.MVar, for any
+MonadUnliftIO.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.Control.Concurrent.MVar import (
+    MVar,
+)  # NOQA (re-exported)
+from prelude.Control.Concurrent.MVar import (
+    newEmptyMVar as _newEmptyMVar,
+    newMVar as _newMVar,
+    takeMVar as _takeMVar,
+    putMVar as _putMVar,
+    readMVar as _readMVar,
+    swapMVar as _swapMVar,
+    tryTakeMVar as _tryTakeMVar,
+    tryPutMVar as _tryPutMVar,
+    isEmptyMVar as _isEmptyMVar,
+    tryReadMVar as _tryReadMVar,
+    withMVar as _withMVar,
+    withMVarMasked as _withMVarMasked,
+    modifyMVar as _modifyMVar,
+    modifyMVar_ as _modifyMVar_,
+    modifyMVarMasked as _modifyMVarMasked,
+    modifyMVarMasked_ as _modifyMVarMasked_,
+    mkWeakMVar as _mkWeakMVar,
+)
+from prelude.Control.Monad.IO.Unlift import lifted, unlifted
+
+newEmptyMVar: T.Any = liftIO(_newEmptyMVar)
+newMVar = lifted(_newMVar)
+takeMVar = lifted(_takeMVar)
+putMVar = lifted(_putMVar)
+readMVar = lifted(_readMVar)
+swapMVar = lifted(_swapMVar)
+tryTakeMVar = lifted(_tryTakeMVar)
+tryPutMVar = lifted(_tryPutMVar)
+isEmptyMVar = lifted(_isEmptyMVar)
+tryReadMVar = lifted(_tryReadMVar)
+
+# (taking actions, in the arguments with these positions)
+withMVar = unlifted(_withMVar, 1)
+withMVarMasked = unlifted(_withMVarMasked, 1)
+modifyMVar = unlifted(_modifyMVar, 1)
+modifyMVar_ = unlifted(_modifyMVar_, 1)
+modifyMVarMasked = unlifted(_modifyMVarMasked, 1)
+modifyMVarMasked_ = unlifted(_modifyMVarMasked_, 1)
+mkWeakMVar = unlifted(_mkWeakMVar, 1)
+
+
+__all__ = [
+    "MVar",
+    "newEmptyMVar",
+    "newMVar",
+    "takeMVar",
+    "putMVar",
+    "readMVar",
+    "swapMVar",
+    "tryTakeMVar",
+    "tryPutMVar",
+    "isEmptyMVar",
+    "withMVar",
+    "withMVarMasked",
+    "modifyMVar",
+    "modifyMVar_",
+    "modifyMVarMasked",
+    "modifyMVarMasked_",
+    "tryReadMVar",
+    "mkWeakMVar",
+]

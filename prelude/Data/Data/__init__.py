@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe8ce73b0
+# __coconut_hash__ = 0x7bc00b62
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Data/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ See Data.Generics for traversals of whole structures made from these.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1290,14 +1290,15 @@ def gmapMo(func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(gmapMo)  #290 (line in Coconut source)
 
 
+@_coconut_tco  #298 (line in Coconut source)
 def _gmap_some(only_one: bool, func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #298 (line in Coconut source)
     @_coconut_tco  #299 (line in Coconut source)
-    def _coconut_where_step_0(_coconut_where_acc_0: (_coconut.typing.Tuple[T.List[T.Any], bool]), _coconut_where_child_0: T.Any) -> T.Any:  #302 (line in Coconut source)
-        _coconut_where_done_0, _coconut_where_found_0 = _coconut_where_acc_0  #303 (line in Coconut source)
-        _coconut_where_kept_0 = pure((_coconut_where_done_0 + [_coconut_where_child_0,], _coconut_where_found_0))  #304 (line in Coconut source)
-        if only_one and _coconut_where_found_0:  #305 (line in Coconut source)
-            return _coconut_where_kept_0  #305 (line in Coconut source)
-        return _coconut_tail_call_of((alt))(((fmap)(lambda new: (_coconut_where_done_0 + [new,], True), func(_coconut_where_child_0))), _coconut_where_kept_0)  #305 (line in Coconut source)
+    def _coconut_where_step_0(acc: (_coconut.typing.Tuple[T.List[T.Any], bool]), child: T.Any) -> T.Any:  #302 (line in Coconut source)
+        done, found = acc  #303 (line in Coconut source)
+        kept = pure((done + [child,], found))  #304 (line in Coconut source)
+        if only_one and found:  #305 (line in Coconut source)
+            return kept  #305 (line in Coconut source)
+        return _coconut_tail_call_of((alt))(((fmap)(lambda new: (done + [new,], True), func(child))), kept)  #305 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_step_0, None, {"_coconut": lambda: _coconut, "T": lambda: T, "bool": lambda: bool})  #302 (line in Coconut source)
@@ -1311,7 +1312,7 @@ def _gmap_some(only_one: bool, func: _coconut.typing.Callable[[T.Any], T.Any], x
             _coconut_match_set_name_children = _coconut_sentinel  #308 (line in Coconut source)
             _coconut_match_set_name_found = _coconut_sentinel  #308 (line in Coconut source)
             children = _coconut_sentinel  #308 (line in Coconut source)
-            _coconut_where_found_0 = _coconut_sentinel  #308 (line in Coconut source)
+            found = _coconut_sentinel  #308 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #308 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #308 (line in Coconut source)
@@ -1324,22 +1325,21 @@ def _gmap_some(only_one: bool, func: _coconut.typing.Callable[[T.Any], T.Any], x
                     _coconut_match_check_6 = True  #308 (line in Coconut source)
         if _coconut_match_check_6:  #308 (line in Coconut source)
             children = _coconut_match_set_name_children  #308 (line in Coconut source)
-            _coconut_where_found_0 = _coconut_match_set_name_found  #308 (line in Coconut source)
+            found = _coconut_match_set_name_found  #308 (line in Coconut source)
         if _coconut_match_check_6 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_44, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_44, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_44, _coconut.str_like_types)):  #308 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((children, found)) => pure(_with_children(x, children)) if found else empty\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #308 (line in Coconut source)
         if _coconut_match_check_6 is False:  #308 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((children, found)) => pure(_with_children(x, children)) if found else empty', _coconut_match_args)  #308 (line in Coconut source)
-        if _coconut_where_found_0:  #308 (line in Coconut source)
+        if found:  #308 (line in Coconut source)
             return _coconut_tail_call_of(pure)(_with_children(x, children))  #308 (line in Coconut source)
         return empty  #308 (line in Coconut source)
 
-    return (bind)(foldlM(_coconut_where_step_0, ([], False), _children(x)), (_coconut_lambda_0))  #299 (line in Coconut source)
-
+    return _coconut_tail_call_of((bind))(foldlM(_coconut_where_step_0, ([], False), _children(x)), (_coconut_lambda_0))  #299 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gmap_some)  #298 (line in Coconut source)
 
 
-@_coconut_tco  #299 (line in Coconut source)
+@_coconut_tco  #308 (line in Coconut source)
 def _collect(n: int, build: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], T.Any], args: T.Tuple[T.Any, ...]=()) -> T.Any:  #308 (line in Coconut source)
     """A curried function of n arguments (or if n is 0, a value) that calls build with a list of them."""  #309 (line in Coconut source)
     if len(args) == n:  #310 (line in Coconut source)
@@ -1360,7 +1360,6 @@ def gfoldl(k: _coconut.typing.Callable[[T.Any, T.Any], T.Any], z: _coconut.typin
 
 
     return reduce(k, _coconut_where_children_0, z(_collect(len(_coconut_where_children_0), _coconut_partial(_with_children, x))))  #319 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(gfoldl)  #313 (line in Coconut source)
 

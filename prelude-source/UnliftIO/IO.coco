@@ -1,0 +1,104 @@
+"""
+UnliftIO.IO (the unliftio package): System.IO, for any MonadUnliftIO.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.System.IO import (
+    ReadMode,
+    WriteMode,
+    AppendMode,
+    ReadWriteMode,
+    NoBuffering,
+    LineBuffering,
+    BlockBuffering,
+    AbsoluteSeek,
+    RelativeSeek,
+    SeekFromEnd,
+    IOMode,
+    Handle,
+    stdin,
+    stdout,
+    stderr,
+    BufferMode,
+    SeekMode,
+)  # NOQA (re-exported)
+import prelude.System.IO as _IO
+from prelude.Control.Monad.IO.Unlift import lifted, unlifted
+import time as _time
+from prelude.base.io import IO
+
+openFile = lifted(_IO.openFile)
+hClose = lifted(_IO.hClose)
+hFlush = lifted(_IO.hFlush)
+hFileSize = lifted(_IO.hFileSize)
+hSetFileSize = lifted(_IO.hSetFileSize)
+hIsEOF = lifted(_IO.hIsEOF)
+hSetBuffering = lifted(_IO.hSetBuffering)
+hGetBuffering = lifted(_IO.hGetBuffering)
+hSeek = lifted(_IO.hSeek)
+hTell = lifted(_IO.hTell)
+hIsOpen = lifted(_IO.hIsOpen)
+hIsClosed = lifted(_IO.hIsClosed)
+hIsReadable = lifted(_IO.hIsReadable)
+hIsWritable = lifted(_IO.hIsWritable)
+hIsSeekable = lifted(_IO.hIsSeekable)
+hIsTerminalDevice = lifted(_IO.hIsTerminalDevice)
+hSetEcho = lifted(_IO.hSetEcho)
+hGetEcho = lifted(_IO.hGetEcho)
+hWaitForInput = lifted(_IO.hWaitForInput)
+hReady = lifted(_IO.hReady)
+
+# (taking actions, in the arguments with these positions)
+withFile = unlifted(_IO.withFile, 2)
+withBinaryFile = unlifted(_IO.withBinaryFile, 2)
+
+
+#: getMonotonicTime :: MonadIO m => m Double
+#: -- in seconds, from an arbitrary starting point
+getMonotonicTime: T.Any = liftIO(IO(_time.monotonic))
+
+
+__all__ = [
+    "ReadMode",
+    "WriteMode",
+    "AppendMode",
+    "ReadWriteMode",
+    "NoBuffering",
+    "LineBuffering",
+    "BlockBuffering",
+    "AbsoluteSeek",
+    "RelativeSeek",
+    "SeekFromEnd",
+    "IOMode",
+    "Handle",
+    "stdin",
+    "stdout",
+    "stderr",
+    "withFile",
+    "withBinaryFile",
+    "openFile",
+    "hClose",
+    "hFlush",
+    "hFileSize",
+    "hSetFileSize",
+    "hIsEOF",
+    "BufferMode",
+    "hSetBuffering",
+    "hGetBuffering",
+    "hSeek",
+    "SeekMode",
+    "hTell",
+    "hIsOpen",
+    "hIsClosed",
+    "hIsReadable",
+    "hIsWritable",
+    "hIsSeekable",
+    "hIsTerminalDevice",
+    "hSetEcho",
+    "hGetEcho",
+    "hWaitForInput",
+    "hReady",
+    "getMonotonicTime",
+]

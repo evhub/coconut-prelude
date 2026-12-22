@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2ca4f5b3
+# __coconut_hash__ = 0x98005253
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/base/classes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -44,7 +44,7 @@ Just(1) `bind` (x => pure(x + 1)) == Just(2).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -394,12 +394,26 @@ else:  #114 (line in Coconut source)
 
 
 
+@_coconut_tco  #134 (line in Coconut source)
 def is_expected(x: T.Any) -> bool:  #134 (line in Coconut source)
     """
     Whether x is a Coconut Expected. Each separately compiled Coconut package
     has its own Expected class, so this recognizes any of them by interface.
     """  #138 (line in Coconut source)
-    return (isinstance)(x, Expected) or (type(x).__name__ == "Expected" and (hasattr)(x, "and_then") and (hasattr)(x, "result_or_else"))  #139 (line in Coconut source)
+    if TYPE_CHECKING:  #139 (line in Coconut source)
+        return (isinstance)(x, Expected) or (type(x).__name__ == "Expected" and (hasattr)(x, "and_then") and (hasattr)(x, "result_or_else"))  #139 (line in Coconut source)
+    else:  #139 (line in Coconut source)
+        _coconut_tail_operand_0 = (isinstance)(x, Expected)  #139 (line in Coconut source)
+        if _coconut_tail_operand_0:  #139 (line in Coconut source)
+            return _coconut_tail_operand_0  #139 (line in Coconut source)
+        _coconut_tail_operand_0 = type(x).__name__ == "Expected"  #139 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #139 (line in Coconut source)
+            return _coconut_tail_operand_0  #139 (line in Coconut source)
+        _coconut_tail_operand_0 = (hasattr)(x, "and_then")  #139 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #139 (line in Coconut source)
+            return _coconut_tail_operand_0  #139 (line in Coconut source)
+        return _coconut_tail_call_of((hasattr))(x, "result_or_else")  #139 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_expected)  #134 (line in Coconut source)
@@ -413,9 +427,17 @@ def _function_value(example: T.Any) -> bool:  #146 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_function_value)  #146 (line in Coconut source)
 
 
+@_coconut_tco  #151 (line in Coconut source)
 def _iterable_like(example: T.Any) -> bool:  #151 (line in Coconut source)
     """Whether example is an iterable or an iterable type, for the list instances."""  #152 (line in Coconut source)
-    return (isinstance)(example, _Iterable) or _is_subtype(example, _Iterable)  #153 (line in Coconut source)
+    if TYPE_CHECKING:  #153 (line in Coconut source)
+        return (isinstance)(example, _Iterable) or _is_subtype(example, _Iterable)  #153 (line in Coconut source)
+    else:  #153 (line in Coconut source)
+        _coconut_tail_operand_1 = (isinstance)(example, _Iterable)  #153 (line in Coconut source)
+        if _coconut_tail_operand_1:  #153 (line in Coconut source)
+            return _coconut_tail_operand_1  #153 (line in Coconut source)
+        return _coconut_tail_call_of(_is_subtype)(example, _Iterable)  #153 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_iterable_like)  #151 (line in Coconut source)
@@ -1985,8 +2007,16 @@ def _foldable_items(xs: T.Any) -> _coconut.typing.Iterable[T.Any]:  #597 (line i
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_foldable_items)  #597 (line in Coconut source)
 
 
+@_coconut_tco  #601 (line in Coconut source)
 def _is_polymorphic_monad(m: T.Any) -> bool:  #601 (line in Coconut source)
-    return (isinstance)(m, Polymorphic) and (defines)(m, "__bind__")  #602 (line in Coconut source)
+    if TYPE_CHECKING:  #602 (line in Coconut source)
+        return (isinstance)(m, Polymorphic) and (defines)(m, "__bind__")  #602 (line in Coconut source)
+    else:  #602 (line in Coconut source)
+        _coconut_tail_operand_2 = (isinstance)(m, Polymorphic)  #602 (line in Coconut source)
+        if not _coconut_tail_operand_2:  #602 (line in Coconut source)
+            return _coconut_tail_operand_2  #602 (line in Coconut source)
+        return _coconut_tail_call_of((defines))(m, "__bind__")  #602 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_polymorphic_monad)  #601 (line in Coconut source)
@@ -2737,12 +2767,11 @@ else:  #710 (line in Coconut source)
 
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #725 (line in Coconut source)
 
-@_coconut_tco  #725 (line in Coconut source)
 def mconcat(xs: _coconut.typing.Iterable[_coconut_typevar_A_11]) -> _coconut_typevar_A_11:  #725 (line in Coconut source)
     """
     mconcat :: Monoid a => [a] -> a
     """  #728 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: lambda acc, x: mappend(x, acc), 2: mempty}, 3, ())))(reversed(tuple(xs)))  #729 (line in Coconut source)
+    return (reduce)(lambda acc, x: mappend(x, acc), reversed(tuple(xs)), mempty)  #729 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mconcat)  #725 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb31b4660
+# __coconut_hash__ = 0x2ec3f1ea
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Data/MultiSet.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ occurrences.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -322,12 +322,20 @@ def isSubsetOf(ms1: MultiSet[T.Any], ms2: MultiSet[T.Any]) -> bool:  #131 (line 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubsetOf)  #131 (line in Coconut source)
 
 
+@_coconut_tco  #139 (line in Coconut source)
 def isProperSubsetOf(ms1: MultiSet[T.Any], ms2: MultiSet[T.Any]) -> bool:  #139 (line in Coconut source)
     """
     isProperSubsetOf :: Ord a => MultiSet a -> MultiSet a -> Bool
     -- isSubsetOf for two MultiSets that aren't equal
     """  #143 (line in Coconut source)
-    return ms1 != ms2 and (isSubsetOf)(ms1, ms2)  #144 (line in Coconut source)
+    if TYPE_CHECKING:  #144 (line in Coconut source)
+        return ms1 != ms2 and (isSubsetOf)(ms1, ms2)  #144 (line in Coconut source)
+    else:  #144 (line in Coconut source)
+        _coconut_tail_operand_0 = ms1 != ms2  #144 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #144 (line in Coconut source)
+            return _coconut_tail_operand_0  #144 (line in Coconut source)
+        return _coconut_tail_call_of((isSubsetOf))(ms1, ms2)  #144 (line in Coconut source)
+
 
 
 # Changing:
@@ -540,11 +548,10 @@ def split(x: T.Any, ms: MultiSet[_coconut_typevar_A_14]) -> (_coconut.typing.Tup
 
     return (_coconut_where_less_0, _coconut_where_greater_0)  #263 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #258 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #263 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #267 (line in Coconut source)
 
 def splitOccur(x: T.Any, ms: MultiSet[_coconut_typevar_A_15]) -> (_coconut.typing.Tuple[MultiSet[_coconut_typevar_A_15], int, MultiSet[_coconut_typevar_A_15]]):  #267 (line in Coconut source)
     """
@@ -559,14 +566,13 @@ def splitOccur(x: T.Any, ms: MultiSet[_coconut_typevar_A_15]) -> (_coconut.typin
 
     return (MultiSet(_coconut_where_less_1), occur(x, ms), MultiSet(_coconut_where_greater_1))  #272 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitOccur)  #267 (line in Coconut source)
 
 
-_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #272 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #272 (line in Coconut source)
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #279 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #279 (line in Coconut source)
 
-@_coconut_tco  #272 (line in Coconut source)
+@_coconut_tco  #279 (line in Coconut source)
 def map(func: _coconut.typing.Callable[[_coconut_typevar_A_16], _coconut_typevar_B_0], ms: MultiSet[_coconut_typevar_A_16]) -> MultiSet[_coconut_typevar_B_0]:  #279 (line in Coconut source)
     """
     map :: Ord b => (a -> b) -> MultiSet a -> MultiSet b
@@ -608,14 +614,13 @@ def mapEither(func: _coconut.typing.Callable[[_coconut_typevar_A_18], Either[_co
 
     return (fromOccurList(((y.x, n) for y, n in _coconut_where_results_0 if (isinstance)(y, Left))), fromOccurList(((y.x, n) for y, n in _coconut_where_results_0 if (isinstance)(y, Right))))  #301 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapEither)  #297 (line in Coconut source)
 
 
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #301 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #301 (line in Coconut source)
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #308 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #308 (line in Coconut source)
 
-@_coconut_tco  #301 (line in Coconut source)
+@_coconut_tco  #308 (line in Coconut source)
 def concatMap(func: _coconut.typing.Callable[[_coconut_typevar_A_19], _coconut.typing.Iterable[_coconut_typevar_B_3]], ms: MultiSet[_coconut_typevar_A_19]) -> MultiSet[_coconut_typevar_B_3]:  #308 (line in Coconut source)
     """
     concatMap :: Ord b => (a -> [b]) -> MultiSet a -> MultiSet b

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd480938b
+# __coconut_hash__ = 0x2d330c14
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Data/Generics.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ into one that works at any type, by leaving the others alone:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -142,7 +142,6 @@ def _applies(func: _coconut.typing.Callable[..., T.Any]) -> _coconut.typing.Call
 
     return lambda x: (isinstance)(cast(_coconut_where_tp_0, x), Just)  #46 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_applies)  #44 (line in Coconut source)
 
 
@@ -156,11 +155,10 @@ def extT(default: _coconut.typing.Callable[[T.Any], T.Any], func: _coconut.typin
 
     return lambda x: func(x) if _coconut_where_applies_0(x) else default(x)  #58 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(extT)  #53 (line in Coconut source)
 
 
-@_coconut_tco  #58 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
 def mkT(func: _coconut.typing.Callable[..., T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #62 (line in Coconut source)
     """
     mkT :: (Typeable a, Typeable b) => (b -> b) -> a -> a
@@ -311,10 +309,10 @@ def _somewhere(func: _coconut.typing.Callable[[T.Any], Maybe], x: T.Any) -> (_co
 
     return (True, result.x) if (isinstance)((result := func(x)), Just) else (any(_coconut_where_changes_0), _refill(x, _coconut_where_results_0))  #140 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_somewhere)  #138 (line in Coconut source)
 
 
+@_coconut_tco  #146 (line in Coconut source)
 def _refill(x: T.Any, children: T.List[T.Any]) -> T.Any:  #146 (line in Coconut source)
     """x with the given children."""  #147 (line in Coconut source)
     _coconut_where_left_0 = iter(children)  #149 (line in Coconut source)
@@ -323,15 +321,14 @@ def _refill(x: T.Any, children: T.List[T.Any]) -> T.Any:  #146 (line in Coconut 
 # Queries:
 
 
-    return gmapT(lambda _: next(_coconut_where_left_0), x)  #148 (line in Coconut source)
-
+    return _coconut_tail_call_of(gmapT)(lambda _: next(_coconut_where_left_0), x)  #148 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_refill)  #146 (line in Coconut source)
 
 
-_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #148 (line in Coconut source)
+_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #155 (line in Coconut source)
 
-@_coconut_tco  #148 (line in Coconut source)
+@_coconut_tco  #155 (line in Coconut source)
 def everything(op: _coconut.typing.Callable[[_coconut_typevar_R_1, _coconut_typevar_R_1], _coconut_typevar_R_1], query: _coconut.typing.Callable[[T.Any], _coconut_typevar_R_1], x: T.Any) -> _coconut_typevar_R_1:  #155 (line in Coconut source)
     """
     everything :: (r -> r -> r) -> GenericQ r -> GenericQ r
@@ -346,6 +343,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(everything)  #155 (line in Coco
 
 _coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #164 (line in Coconut source)
 
+@_coconut_tco  #164 (line in Coconut source)
 def everythingBut(op: _coconut.typing.Callable[[_coconut_typevar_R_2, _coconut_typevar_R_2], _coconut_typevar_R_2], query: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[_coconut_typevar_R_2, bool])], x: T.Any) -> _coconut_typevar_R_2:  #164 (line in Coconut source)
     """
     everythingBut :: (r -> r -> r) -> GenericQ (r, Bool) -> GenericQ r
@@ -355,12 +353,14 @@ def everythingBut(op: _coconut.typing.Callable[[_coconut_typevar_R_2, _coconut_t
     _coconut_where_result_0, _coconut_where_stop_0 = query(x)  #171 (line in Coconut source)
 
 
-    return _coconut_where_result_0 if _coconut_where_stop_0 else gmapQl(op, _coconut_where_result_0, _coconut_partial(everythingBut, op, query), x)  #170 (line in Coconut source)
-
+    if _coconut_where_stop_0:  #170 (line in Coconut source)
+        return _coconut_where_result_0  #170 (line in Coconut source)
+    return _coconut_tail_call_of(gmapQl)(op, _coconut_where_result_0, _coconut_partial(everythingBut, op, query), x)  #170 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(everythingBut)  #164 (line in Coconut source)
 
 
+@_coconut_tco  #174 (line in Coconut source)
 def listify(pred: _coconut.typing.Callable[..., bool], x: T.Any) -> T.List[T.Any]:  #174 (line in Coconut source)
     """
     listify :: Typeable r => (r -> Bool) -> GenericQ [r]
@@ -369,13 +369,12 @@ def listify(pred: _coconut.typing.Callable[..., bool], x: T.Any) -> T.List[T.Any
     _coconut_where_applies_1 = _applies(pred)  #180 (line in Coconut source)
 
 
-    return everything((_coconut.operator.add), extT(lambda _: [], lambda y: [y,] if _coconut_where_applies_1(y) and pred(y) else []), x)  #179 (line in Coconut source)
-
+    return _coconut_tail_call_of(everything)((_coconut.operator.add), extT(lambda _: [], lambda y: [y,] if _coconut_where_applies_1(y) and pred(y) else []), x)  #179 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(listify)  #174 (line in Coconut source)
 
 
-@_coconut_tco  #179 (line in Coconut source)
+@_coconut_tco  #183 (line in Coconut source)
 def something(query: _coconut.typing.Callable[[T.Any], Maybe], x: T.Any) -> Maybe:  #183 (line in Coconut source)
     """
     something :: GenericQ (Maybe u) -> GenericQ (Maybe u)

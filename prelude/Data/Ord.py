@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xce087acb
+# __coconut_hash__ = 0x99a43b64
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Data/Ord.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Ord: orderings, comparing, Down, and clamp.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -273,6 +273,7 @@ deriving("Read")(Down)  #56 (line in Coconut source)
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", bound='Ord', infer_variance=True)  #59 (line in Coconut source)
 
+@_coconut_tco  #59 (line in Coconut source)
 def clamp(bounds: (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_A_2]), x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #59 (line in Coconut source)
     """
     clamp :: Ord a => (a, a) -> a -> a
@@ -280,8 +281,7 @@ def clamp(bounds: (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_
     _coconut_where_lo_0, _coconut_where_hi_0 = bounds  #64 (line in Coconut source)
 
 
-    return min(_coconut_where_hi_0, max(_coconut_where_lo_0, x))  #63 (line in Coconut source)
-
+    return _coconut_tail_call_of(min)(_coconut_where_hi_0, max(_coconut_where_lo_0, x))  #63 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamp)  #59 (line in Coconut source)
 

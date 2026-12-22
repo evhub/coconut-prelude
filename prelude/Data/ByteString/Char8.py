@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x312767c2
+# __coconut_hash__ = 0x79a7a988
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/ByteString/Char8.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ the low 8 bits of each character's code point, as Haskell's does:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -956,10 +956,10 @@ def unzip(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, str])]) ->
 
     return (pack((a for a, _ in _coconut_where_ps_0)), pack((b for _, b in _coconut_where_ps_0)))  #576 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unzip)  #572 (line in Coconut source)
 
 
+@_coconut_tco  #583 (line in Coconut source)
 def readInt(bs: bytes) -> Maybe[(_coconut.typing.Tuple[int, bytes])]:  #583 (line in Coconut source)
     """
     readInt :: ByteString -> Maybe (Int, ByteString)
@@ -969,8 +969,9 @@ def readInt(bs: bytes) -> Maybe[(_coconut.typing.Tuple[int, bytes])]:  #583 (lin
     _coconut_where_n_digits_0 = len(_B.takeWhile(((lambda _: 48 <= _ <= 57) if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: 48 <= _ <= 57)), bs[_coconut_where_sign_len_0:]))  #593 (line in Coconut source)
 
 
-    return (Just((int(bs[:_coconut_where_sign_len_0 + _coconut_where_n_digits_0]), bs[_coconut_where_sign_len_0 + _coconut_where_n_digits_0:])) if _coconut_where_n_digits_0 else nothing)  #588 (line in Coconut source)
-
+    if _coconut_where_n_digits_0:  #588 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((int(bs[:_coconut_where_sign_len_0 + _coconut_where_n_digits_0]), bs[_coconut_where_sign_len_0 + _coconut_where_n_digits_0:]))  #588 (line in Coconut source)
+    return nothing  #588 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readInt)  #583 (line in Coconut source)
 
@@ -985,11 +986,10 @@ def _read_bounded(lo: int, hi: int, bs: bytes) -> Maybe[(_coconut.typing.Tuple[i
 
     return _coconut_where_result_0 if (isinstance)(_coconut_where_result_0, Just) and lo <= _coconut_where_result_0.x[0] <= hi else nothing  #601 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_bounded)  #599 (line in Coconut source)
 
 
-@_coconut_tco  #601 (line in Coconut source)
+@_coconut_tco  #605 (line in Coconut source)
 def _read_unsigned(hi: int, bs: bytes) -> Maybe[(_coconut.typing.Tuple[int, bytes])]:  #605 (line in Coconut source)
     """_read_bounded, for the types whose numbers can't have a sign."""  #606 (line in Coconut source)
     if bs[:1].isdigit():  #607 (line in Coconut source)

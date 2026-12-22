@@ -1,0 +1,135 @@
+"""
+System.IO.Temp (the temporary package): temporary files and directories that
+are deleted when you're done with them.
+
+    withSystemTempDirectory("report", path => writeFile(path + "/draft.txt", "...") `seqM` render(path))
+
+The functions named with... work in any MonadMask with IO, such as a StateT.
+"""
+
+import os as _os
+import tempfile as _tempfile
+import typing as T
+
+from prelude.base.classes import bind, \fmap, liftIO
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Exception import try_
+from prelude.Control.Monad.Catch import bracket
+from prelude.System.Directory import canonicalizePath, getTemporaryDirectory, removeDirectoryRecursive, removeFile
+from prelude.System.IO import hClose, openBinaryTempFile, openTempFile  # NOQA (openBinaryTempFile is re-exported)
+
+openNewBinaryFile = openBinaryTempFile
+
+#: getCanonicalTemporaryDirectory :: IO FilePath
+getCanonicalTemporaryDirectory: IO[str] = getTemporaryDirectory `bind` canonicalizePath
+
+
+def createTempDirectory(directory: str, template: str) -> IO[str] =
+    """
+    createTempDirectory :: FilePath -> String -> IO FilePath
+    -- creates a directory in directory whose name starts with template, for
+    --  only its owner to use. Deleting it is up to you
+    """
+    IO(() => _tempfile.mkdtemp(prefix=template + "-", dir=directory))
+
+
+def createTempFileName(directory: str, template: str) -> IO[str] =
+    """
+    createTempFileName :: FilePath -> String -> IO FilePath
+    -- a name that isn't in use, in a new directory that nobody else can use
+    """
+    createTempDirectory(directory, template) |> fmap$(_os.path.join$(?, template))
+
+
+def writeTempFile(directory: str, template: str, contents: str) -> IO[str]:
+    """
+    writeTempFile :: FilePath -> String -> String -> IO FilePath
+    """
+
+    def write(path: str, handle: T.Any) -> str:
+        with handle:
+            handle.write(contents)
+        return path
+
+    return openTempFile(directory, template) |> fmap$(def ((path, handle)) => write(path, handle))
+
+
+def writeSystemTempFile(template: str, contents: str) -> IO[str] =
+    """
+    writeSystemTempFile :: String -> String -> IO FilePath
+    """
+    getCanonicalTemporaryDirectory `bind` (writeTempFile$(?, template, contents))
+
+
+def emptyTempFile(directory: str, template: str) -> IO[str] =
+    """
+    emptyTempFile :: FilePath -> String -> IO FilePath
+    """
+    writeTempFile(directory, template, "")
+
+
+def emptySystemTempFile(template: str) -> IO[str] =
+    """
+    emptySystemTempFile :: String -> IO FilePath
+    """
+    writeSystemTempFile(template, "")
+
+
+# Deleting them afterward:
+
+
+def _ignoring_errors(io: IO[Unit]) -> T.Any = liftIO(try_(io, OSError))
+
+
+def withTempFile(directory: str, template: str, use: (str, T.Any) -> T.Any) -> T.Any =
+    """
+    withTempFile :: (MonadIO m, MonadMask m) => FilePath -> String -> (FilePath -> Handle -> m a) -> m a
+    -- creates a file (see openTempFile), and closes and deletes it afterward
+    """
+    bracket(
+        liftIO(openTempFile(directory, template)),
+        (def ((path, handle)) => liftIO(hClose(handle)) `bind` (_ => _ignoring_errors(removeFile(path)))),
+        (def ((path, handle)) => use(path, handle)),
+    )
+
+
+def withTempDirectory(directory: str, template: str, use: str -> T.Any) -> T.Any =
+    """
+    withTempDirectory :: (MonadIO m, MonadMask m) => FilePath -> String -> (FilePath -> m a) -> m a
+    -- creates a directory (see createTempDirectory), and deletes it and
+    --  everything in it afterward
+    """
+    bracket(liftIO(createTempDirectory(directory, template)), removeDirectoryRecursive ..> _ignoring_errors, use)
+
+
+def withSystemTempFile(template: str, use: (str, T.Any) -> T.Any) -> T.Any =
+    """
+    withSystemTempFile :: (MonadIO m, MonadMask m) => String -> (FilePath -> Handle -> m a) -> m a
+    """
+    liftIO(getCanonicalTemporaryDirectory) `bind` (withTempFile$(?, template, use))
+
+
+def withSystemTempDirectory(template: str, use: str -> T.Any) -> T.Any =
+    """
+    withSystemTempDirectory :: (MonadIO m, MonadMask m) => String -> (FilePath -> m a) -> m a
+    """
+    liftIO(getCanonicalTemporaryDirectory) `bind` (withTempDirectory$(?, template, use))
+
+
+__all__ = [
+    "openTempFile",
+    "openBinaryTempFile",
+    "openNewBinaryFile",
+    "getCanonicalTemporaryDirectory",
+    "createTempDirectory",
+    "createTempFileName",
+    "writeTempFile",
+    "writeSystemTempFile",
+    "emptyTempFile",
+    "emptySystemTempFile",
+    "withTempFile",
+    "withTempDirectory",
+    "withSystemTempFile",
+    "withSystemTempDirectory",
+]

@@ -1,0 +1,482 @@
+"""
+Control.Exception.Safe (the safe-exceptions package): exceptions where the
+functions that recover from them (catch, handle, try_, ...) leave alone the
+asynchronous ones, which other threads threw (killThread, timeout, cancel, or
+Ctrl-C), and the ones that clean up (bracket, finally_, ...) can't have their
+cleanup interrupted.
+
+    # never keeps a thread that's being cancelled from stopping
+    catchAny(action, exc => putStrLn("oops: " + str(exc)))
+
+As in Haskell, whether an exception is asynchronous goes by its type, so throwTo
+wraps ones that aren't of an asynchronous type, and throwIO ones that are. If
+both an action and its cleanup throw, it's the action's exception that
+continues.
+
+All of these work in any MonadCatch, such as a StateT over IO. As in
+Control.Exception, a handler's type annotation says what it catches
+(any Exception if there isn't one).
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, liftIO, pure, seqM
+from prelude.base.types import Maybe, Just, Right, Left, nothing, maybe
+from prelude.Control.DeepSeq import force
+from prelude.Control.Exception import (
+    SomeAsyncException,
+    Handler,
+    _handled_type,
+    assert_,  # NOQA (re-exported)
+    displayException,
+    evaluate,
+    throw as _throw,
+    throwTo as _throwTo,
+)
+from prelude.Control.Monad.Catch import (
+    ExitCase,
+    ExitCaseException,
+    ExitCaseSuccess,
+    MonadCatch,  # NOQA (re-exported)
+    MonadMask,  # NOQA (re-exported)
+    MonadThrow,  # NOQA (re-exported)
+    _catch_type,
+    _first_handler,
+    catch as catchAsync,
+    catchAll,
+    catches as catchesAsync,
+    catchIOError,
+    generalBracket,
+    handle as handleAsync,
+    handleIOError,
+    mask,
+    mask_,  # NOQA (re-exported)
+    throwM as _throwM,
+    try_ as tryAsync,
+    uninterruptibleMask,  # NOQA (re-exported)
+    uninterruptibleMask_,
+)
+from prelude.GHC.Stack import CallStack, callStack, prettyCallStack
+
+
+# Synchronous and asynchronous exceptions:
+
+
+class SyncExceptionWrapper(Exception):
+    """
+    data SyncExceptionWrapper = forall e. Exception e => SyncExceptionWrapper e
+    -- an asynchronous exception that was thrown synchronously
+    """
+
+    def __init__(self, exception: BaseException) -> None:
+        super().__init__(exception)
+        self.exception = exception
+
+    def __str__(self) -> str = str(self.exception)
+
+    def __displayException__(self) -> str = displayException(self.exception)
+
+
+class AsyncExceptionWrapper(SomeAsyncException):
+    """
+    data AsyncExceptionWrapper = forall e. Exception e => AsyncExceptionWrapper e
+    -- a synchronous exception that was thrown to another thread
+    """
+
+    def __init__(self, exception: BaseException) -> None:
+        super().__init__(exception)
+        self.exception = exception
+
+    def __str__(self) -> str = str(self.exception)
+
+    def __displayException__(self) -> str = displayException(self.exception)
+
+
+def isAsyncException(exc: BaseException) -> bool =
+    """
+    isAsyncException :: Exception e => e -> Bool
+    -- whether an exception is of a type that's thrown to other threads
+    """
+    exc `isinstance` (SomeAsyncException, KeyboardInterrupt)
+
+
+def isSyncException(exc: BaseException) -> bool =
+    """
+    isSyncException :: Exception e => e -> Bool
+    """
+    not isAsyncException(exc)
+
+
+def toSyncException(exc: BaseException) -> BaseException =
+    """
+    toSyncException :: Exception e => e -> SomeException
+    -- wraps an asynchronous exception in a SyncExceptionWrapper
+    """
+    exc if isSyncException(exc) else SyncExceptionWrapper(exc)
+
+
+def toAsyncException(exc: BaseException) -> BaseException =
+    """
+    toAsyncException :: Exception e => e -> SomeException
+    -- wraps a synchronous exception in an AsyncExceptionWrapper
+    """
+    exc if isAsyncException(exc) else AsyncExceptionWrapper(exc)
+
+
+# Throwing:
+
+
+def throwM(exc: BaseException) -> T.Any =
+    """
+    throwM :: (MonadThrow m, Exception e) => e -> m a
+    -- throws an exception synchronously
+    """
+    _throwM(toSyncException(exc))
+
+
+throwIO = throwM
+throw = throwM
+
+
+class StringException(Exception):
+    """
+    data StringException = StringException String CallStack
+    -- what throwString throws
+    """
+
+    def __init__(self, message: str, stack: CallStack) -> None:
+        super().__init__(message)
+        self.message = message
+        self.stack = stack
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` StringException and self.message == other.message
+
+    def __hash__(self) -> int = hash(self.message)
+
+    def __str__(self) -> str = f"throwString called with:\n\n{self.message}\n{prettyCallStack(self.stack)}"
+
+
+def stringException(msg: str) -> StringException:
+    """
+    stringException :: HasCallStack => String -> StringException
+    """
+    return StringException(msg, callStack())
+
+
+def throwString(msg: str) -> T.Any:
+    """
+    throwString :: (MonadThrow m, HasCallStack) => String -> m a
+    -- a convenience for when there's no better exception to throw
+    """
+    return throwM(StringException(msg, callStack()))
+
+
+def throwTo(thread: T.Any, exc: BaseException) -> T.Any =
+    """
+    throwTo :: (Exception e, MonadIO m) => ThreadId -> e -> m ()
+    -- throws an exception to another thread, asynchronously
+    """
+    liftIO(_throwTo(thread, toAsyncException(exc)))
+
+
+def impureThrow(exc: BaseException) -> T.Any =
+    """
+    impureThrow :: Exception e => e -> a
+    -- raises an exception right away
+    """
+    _throw(toSyncException(exc))
+
+
+# Catching:
+
+
+def _catch_sync(exc_type: T.Any, m: T.Any, handler: T.Any -> T.Any) -> T.Any =
+    _catch_type(exc_type, m, exc => handler(exc) if isSyncException(exc) else _throwM(exc))
+
+
+def _deeply(m: T.Any) -> T.Any = m `bind` (x => liftIO(evaluate(() => force(x))))
+
+
+def catch(m: T.Any, handler: T.Any -> T.Any) -> T.Any =
+    """
+    catch :: (MonadCatch m, Exception e) => m a -> (e -> m a) -> m a
+    -- catches only synchronous exceptions
+    """
+    _catch_sync(_handled_type(handler), m, handler)
+
+
+catchIO = catchIOError
+
+
+def catchAny(m: T.Any, handler: T.Any -> T.Any) -> T.Any =
+    """
+    catchAny :: MonadCatch m => m a -> (SomeException -> m a) -> m a
+    -- catches every synchronous exception
+    """
+    _catch_sync(BaseException, m, handler)
+
+
+def catchDeep(m: T.Any, handler: T.Any -> T.Any) -> T.Any =
+    """
+    catchDeep :: (MonadCatch m, MonadIO m, Exception e, NFData a) => m a -> (e -> m a) -> m a
+    -- also catches exceptions from evaluating all of the result
+    """
+    catch(_deeply(m), handler)
+
+
+def catchAnyDeep(m: T.Any, handler: T.Any -> T.Any) -> T.Any =
+    """
+    catchAnyDeep :: (MonadCatch m, MonadIO m, NFData a) => m a -> (SomeException -> m a) -> m a
+    """
+    catchAny(_deeply(m), handler)
+
+
+def catchJust(pred: T.Any -> Maybe[T.Any], m: T.Any, handler: T.Any -> T.Any) -> T.Any =
+    """
+    catchJust :: (MonadCatch m, Exception e) => (e -> Maybe b) -> m a -> (b -> m a) -> m a
+    """
+    _catch_sync(_handled_type(pred), m, exc => maybe(_throwM(exc), handler, pred(exc)))
+
+
+def handle(handler: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    handle :: (MonadCatch m, Exception e) => (e -> m a) -> m a -> m a
+    """
+    catch(m, handler)
+
+
+handleIO = handleIOError
+
+
+def handleAny(handler: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    handleAny :: MonadCatch m => (SomeException -> m a) -> m a -> m a
+    """
+    catchAny(m, handler)
+
+
+def handleDeep(handler: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    handleDeep :: (MonadCatch m, Exception e, MonadIO m, NFData a) => (e -> m a) -> m a -> m a
+    """
+    catchDeep(m, handler)
+
+
+def handleAnyDeep(handler: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    handleAnyDeep :: (MonadCatch m, MonadIO m, NFData a) => (SomeException -> m a) -> m a -> m a
+    """
+    catchAnyDeep(m, handler)
+
+
+def handleJust(pred: T.Any -> Maybe[T.Any], handler: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    handleJust :: (MonadCatch m, Exception e) => (e -> Maybe b) -> (b -> m a) -> m a -> m a
+    """
+    catchJust(pred, m, handler)
+
+
+def try_(m: T.Any, exc_type: T.Any = Exception) -> T.Any =
+    """
+    try :: (MonadCatch m, Exception e) => m a -> m (Either e a)
+    -- catches synchronous exceptions of type exc_type (by default, any
+    --  Exception)
+    """
+    _catch_sync(exc_type, fmap(Right, m), Left ..> pure)
+
+
+def tryIO(m: T.Any) -> T.Any =
+    """
+    tryIO :: MonadCatch m => m a -> m (Either IOException a)
+    """
+    try_(m, OSError)
+
+
+def tryAny(m: T.Any) -> T.Any =
+    """
+    tryAny :: MonadCatch m => m a -> m (Either SomeException a)
+    """
+    try_(m, BaseException)
+
+
+def tryDeep(m: T.Any, exc_type: T.Any = Exception) -> T.Any =
+    """
+    tryDeep :: (MonadCatch m, MonadIO m, Exception e, NFData a) => m a -> m (Either e a)
+    """
+    try_(_deeply(m), exc_type)
+
+
+def tryAnyDeep(m: T.Any) -> T.Any =
+    """
+    tryAnyDeep :: (MonadCatch m, MonadIO m, NFData a) => m a -> m (Either SomeException a)
+    """
+    tryAny(_deeply(m))
+
+
+def tryJust(pred: T.Any -> Maybe[T.Any], m: T.Any) -> T.Any =
+    """
+    tryJust :: (MonadCatch m, Exception e) => (e -> Maybe b) -> m a -> m (Either b a)
+    """
+    catchJust(pred, fmap(Right, m), Left ..> pure)
+
+
+def catches(m: T.Any, handlers: Handler[T.Any]$[]) -> T.Any =
+    """
+    catches :: (MonadCatch m, MonadThrow m) => m a -> [Handler m a] -> m a
+    -- handles a synchronous exception with the first handler that catches
+    --  its type
+    """
+    catchAny(m, _first_handler$(tuple(handlers)))
+
+
+def catchesDeep(m: T.Any, handlers: Handler[T.Any]$[]) -> T.Any =
+    """
+    catchesDeep :: (MonadCatch m, MonadThrow m, MonadIO m, NFData a) => m a -> [Handler m a] -> m a
+    """
+    catches(_deeply(m), handlers)
+
+
+# Cleaning up:
+
+
+def _quietly(m: T.Any) -> T.Any =
+    """Runs a cleanup, ignoring its exceptions, since there already is one."""
+    catchAll(uninterruptibleMask_(m), _ => pure(()))
+
+
+def bracketWithError(before: T.Any, after: (Maybe[BaseException], T.Any) -> T.Any, use: T.Any -> T.Any) -> T.Any =
+    """
+    bracketWithError :: MonadMask m => m a -> (Maybe SomeException -> a -> m b) -> (a -> m c) -> m c
+    -- a bracket whose cleanup also gets the exception, if there was one
+    """
+    fmap(.[0], generalBracket(before, _release$(after), use))
+
+
+case def _release:
+    type(after: (Maybe[BaseException], T.Any) -> T.Any, x: T.Any, exited: ExitCase) -> T.Any
+    case(after, x, ExitCaseException(exc)) = _quietly(after(Just(exc), x))
+    case(after, x, _) = uninterruptibleMask_(after(nothing, x))
+
+
+def bracket(before: T.Any, after: T.Any -> T.Any, use: T.Any -> T.Any) -> T.Any =
+    """
+    bracket :: MonadMask m => m a -> (a -> m b) -> (a -> m c) -> m c
+    """
+    bracketWithError(before, (_, x) => after(x), use)
+
+
+def bracket_(before: T.Any, after: T.Any, m: T.Any) -> T.Any =
+    """
+    bracket_ :: MonadMask m => m a -> m b -> m c -> m c
+    """
+    bracket(before, _ => after, _ => m)
+
+
+def finally_(m: T.Any, after: T.Any) -> T.Any =
+    """
+    finally :: MonadMask m => m a -> m b -> m a
+    """
+    bracket_(pure(()), after, m)
+
+
+def withException(m: T.Any, after: T.Any -> T.Any) -> T.Any =
+    """
+    withException :: (MonadMask m, Exception e) => m a -> (e -> m b) -> m a
+    -- runs a cleanup that gets the exception, if there's one of its type,
+    --  synchronous or not, which then continues
+    """
+    mask(restore => _catch_type(
+        _handled_type(after), restore(m), exc => _quietly(after(exc)) `seqM` _throwM(exc)
+    ))
+
+
+def onException(m: T.Any, after: T.Any) -> T.Any =
+    """
+    onException :: MonadMask m => m a -> m b -> m a
+    -- runs a cleanup if there's an exception, synchronous or not
+    """
+    withException(m, def (_: BaseException) => after)
+
+
+def bracketOnError(before: T.Any, after: T.Any -> T.Any, use: T.Any -> T.Any) -> T.Any =
+    """
+    bracketOnError :: MonadMask m => m a -> (a -> m b) -> (a -> m c) -> m c
+    -- a bracket that only cleans up if the use fails
+    """
+    fmap(.[0], generalBracket(before, _release_on_error$(after), use))
+
+
+case def _release_on_error:
+    type(after: T.Any -> T.Any, x: T.Any, exited: ExitCase) -> T.Any
+    case(_, _, ExitCaseSuccess(_)) = pure(())
+    case(after, x, exited) = _release((_, y) => after(y), x, exited)
+
+
+def bracketOnError_(before: T.Any, after: T.Any, m: T.Any) -> T.Any =
+    """
+    bracketOnError_ :: MonadMask m => m a -> m b -> m c -> m c
+    """
+    bracketOnError(before, _ => after, _ => m)
+
+
+__all__ = [
+    "Handler",
+    "SomeAsyncException",
+    "assert_",
+    "displayException",
+    "MonadCatch",
+    "MonadMask",
+    "MonadThrow",
+    "catchAsync",
+    "catchesAsync",
+    "catchIOError",
+    "handleAsync",
+    "handleIOError",
+    "mask",
+    "mask_",
+    "tryAsync",
+    "uninterruptibleMask",
+    "uninterruptibleMask_",
+    "SyncExceptionWrapper",
+    "AsyncExceptionWrapper",
+    "isAsyncException",
+    "isSyncException",
+    "toSyncException",
+    "toAsyncException",
+    "throwM",
+    "throwIO",
+    "throw",
+    "StringException",
+    "stringException",
+    "throwString",
+    "throwTo",
+    "impureThrow",
+    "catch",
+    "catchIO",
+    "catchAny",
+    "catchDeep",
+    "catchAnyDeep",
+    "catchJust",
+    "handle",
+    "handleIO",
+    "handleAny",
+    "handleDeep",
+    "handleAnyDeep",
+    "handleJust",
+    "try_",
+    "tryIO",
+    "tryAny",
+    "tryDeep",
+    "tryAnyDeep",
+    "tryJust",
+    "catches",
+    "catchesDeep",
+    "bracketWithError",
+    "bracket",
+    "bracket_",
+    "finally_",
+    "withException",
+    "onException",
+    "bracketOnError",
+    "bracketOnError_",
+]

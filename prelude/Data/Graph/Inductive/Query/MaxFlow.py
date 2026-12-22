@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd89a9ad6
+# __coconut_hash__ = 0x370f5c10
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/MaxFlow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ as long as there's a path with capacity left, use up what the shortest has.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -123,13 +123,12 @@ def getRevEdges(es: _coconut.typing.Iterable[Edge]) -> T.List[LEdge[int]]:  #19 
 
     return [(w, v, 0) for v, w in _coconut_where_there_0 if (w, v) not in _coconut_where_there_0]  #25 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRevEdges)  #19 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #25 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #29 (line in Coconut source)
 
-@_coconut_tco  #25 (line in Coconut source)
+@_coconut_tco  #29 (line in Coconut source)
 def augmentGraph(g: Gr[_coconut_typevar_A_0, T.Any]) -> Gr[_coconut_typevar_A_0, Flow[T.Any]]:  #29 (line in Coconut source)
     """
     augmentGraph :: (DynGraph gr, Num b) => gr a b -> gr a (b, b, b)
@@ -169,13 +168,12 @@ def _add(amount: T.Any, label: Flow[T.Any]) -> Flow[T.Any]:  #53 (line in Coconu
 
     return (_coconut_where_capacity_0, _coconut_where_flow_0 + amount, _coconut_where_left_0 - amount)  #54 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add)  #53 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #54 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #58 (line in Coconut source)
 
-@_coconut_tco  #54 (line in Coconut source)
+@_coconut_tco  #58 (line in Coconut source)
 def mfmg(g: Gr[_coconut_typevar_A_2, Flow[T.Any]], s: int, t: int) -> Gr[_coconut_typevar_A_2, Flow[T.Any]]:  #58 (line in Coconut source)
     """
     mfmg :: (DynGraph gr, Num b, Ord b) => gr a (b, b, b) -> Node -> Node -> gr a (b, b, b)

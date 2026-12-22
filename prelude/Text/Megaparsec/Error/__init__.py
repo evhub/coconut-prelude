@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8bd089e
+# __coconut_hash__ = 0x7d3f2f73
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Error/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ gives the message that's meant for people (errorBundlePretty):
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -1070,7 +1070,6 @@ def _show_items(prefix: str, items: _coconut.typing.Iterable[ErrorItem]) -> str:
 
     return "{_coconut_format_0} {_coconut_format_1}\n".format(_coconut_format_0=(prefix), _coconut_format_1=(_or_list(_coconut_where_shown_0))) if _coconut_where_shown_0 else ""  #195 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_items)  #194 (line in Coconut source)
 
 
@@ -1211,7 +1210,6 @@ def errorBundlePrettyWith(format: _coconut.typing.Callable[[Maybe[str], SourcePo
 
     return "".join(map(lambda src, err: format(_line_at(src), src.pos, err), _coconut_where_sources_0, _coconut_where_errors_0))  #240 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorBundlePrettyWith)  #234 (line in Coconut source)
 
 
@@ -1325,7 +1323,6 @@ def attachSourcePos(offset: _coconut.typing.Callable[[T.Any], int], xs: _coconut
 
 
     return (list(zip(_coconut_where_items_0, map(((lambda _coconut_obj: _coconut_obj.pos) if TYPE_CHECKING else _coconut.operator.attrgetter("pos")), _coconut_where_sources_1))), _pos_state(([_coconut_where_start_0,] + _coconut_where_sources_1)[-1]))  #290 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(attachSourcePos)  #284 (line in Coconut source)
 

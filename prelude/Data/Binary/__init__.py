@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc2ed39eb
+# __coconut_hash__ = 0x9b2d7d0a
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Binary/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ use another format for a type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -160,6 +160,7 @@ import prelude.Data.ByteString as _B  #64 (line in Coconut source)
 # Encoding:
 
 
+@_coconut_tco  #70 (line in Coconut source)
 def put(x: T.Any, tp: T.Any=T.Any) -> Put:  #70 (line in Coconut source)
     """
     put :: Binary t => t -> Put
@@ -168,8 +169,7 @@ def put(x: T.Any, tp: T.Any=T.Any) -> Put:  #70 (line in Coconut source)
     _coconut_where_origin_0, _coconut_where_args_0 = type_parts(tp)  #76 (line in Coconut source)
 
 
-    return _put_as(_coconut_where_origin_0, _coconut_where_args_0, x)  #75 (line in Coconut source)
-
+    return _coconut_tail_call_of(_put_as)(_coconut_where_origin_0, _coconut_where_args_0, x)  #75 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #70 (line in Coconut source)
 
@@ -346,7 +346,7 @@ else:  #83 (line in Coconut source)
                     x = _coconut_match_set_name_x  #98 (line in Coconut source)
 
                     _coconut_where_m_0, _coconut_where_e_0 = decodeFloat(x)  #99 (line in Coconut source)
-                    return (_then)(_put_as(int, (), _coconut_where_m_0), putInt64be(_coconut_where_e_0))  #98 (line in Coconut source)
+                    return _coconut_tail_call_of((_then))(_put_as(int, (), _coconut_where_m_0), putInt64be(_coconut_where_e_0))  #98 (line in Coconut source)
 
 
             if not _coconut_match_check_0:  #100 (line in Coconut source)
@@ -728,17 +728,17 @@ def _put_bytes(bs: bytes) -> Put:  #137 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_bytes)  #137 (line in Coconut source)
 
 
+@_coconut_tco  #140 (line in Coconut source)
 def _put_elems(tp: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> Put:  #140 (line in Coconut source)
     _coconut_where_elems_0 = list(xs)  #142 (line in Coconut source)
 
 
-    return (_then)(putInt64be(len(_coconut_where_elems_0)), _put_all((put(x, tp) for x in _coconut_where_elems_0)))  #141 (line in Coconut source)
-
+    return _coconut_tail_call_of((_then))(putInt64be(len(_coconut_where_elems_0)), _put_all((put(x, tp) for x in _coconut_where_elems_0)))  #141 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_elems)  #140 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
 def putList(xs: _coconut.typing.Iterable[T.Any]) -> Put:  #145 (line in Coconut source)
     """
     putList :: Binary t => [t] -> Put
@@ -768,6 +768,7 @@ def _tag_size(variants: T.Tuple[T.Any, ...]) -> int:  #157 (line in Coconut sour
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tag_size)  #157 (line in Coconut source)
 
 
+@_coconut_tco  #162 (line in Coconut source)
 def _put_data(owner: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> Put:  #162 (line in Coconut source)
     _coconut_where_cls_0: T.Any = type(x)  #166 (line in Coconut source)
     _coconut_where_variants_0 = _variants(_coconut_where_cls_0)  #167 (line in Coconut source)
@@ -777,12 +778,12 @@ def _put_data(owner: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> Put:  #162 (
 # Decoding:
 
 
-    return (_then)(putBuilder(_fixed(_coconut_where_size_0, "big", False, _coconut_where_variants_0.index(_coconut_where_cls_0))), _put_all((put(getattr(x, name), tp) for name, tp in field_types(_coconut_where_cls_0, args, owner).items())))  #163 (line in Coconut source)
-
+    return _coconut_tail_call_of((_then))(putBuilder(_fixed(_coconut_where_size_0, "big", False, _coconut_where_variants_0.index(_coconut_where_cls_0))), _put_all((put(getattr(x, name), tp) for name, tp in field_types(_coconut_where_cls_0, args, owner).items())))  #163 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_data)  #162 (line in Coconut source)
 
 
+@_coconut_tco  #174 (line in Coconut source)
 def get(tp: T.Any) -> Get[T.Any]:  #174 (line in Coconut source)
     """
     get :: Binary t => Get t
@@ -791,13 +792,12 @@ def get(tp: T.Any) -> Get[T.Any]:  #174 (line in Coconut source)
     _coconut_where_origin_1, _coconut_where_args_1 = type_parts(tp)  #180 (line in Coconut source)
 
 
-    return _get_as(_coconut_where_origin_1, _coconut_where_args_1)  #179 (line in Coconut source)
-
+    return _coconut_tail_call_of(_get_as)(_coconut_where_origin_1, _coconut_where_args_1)  #179 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(get)  #174 (line in Coconut source)
 
 
-@_coconut_tco  #179 (line in Coconut source)
+@_coconut_tco  #183 (line in Coconut source)
 def _get_integer(tag: int) -> Get[int]:  #183 (line in Coconut source)
     if tag == 0:  #184 (line in Coconut source)
         return getInt32be  #184 (line in Coconut source)

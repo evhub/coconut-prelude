@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7fcf807c
+# __coconut_hash__ = 0x3be73e58
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Csv/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -51,7 +51,7 @@ namedField.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -790,6 +790,7 @@ else:  #128 (line in Coconut source)
 
 
 
+@_coconut_tco  #150 (line in Coconut source)
 def parseField(tp: T.Any, s: str) -> Either[str, T.Any]:  #150 (line in Coconut source)
     """
     parseField :: FromField a => Field -> Parser a
@@ -798,8 +799,7 @@ def parseField(tp: T.Any, s: str) -> Either[str, T.Any]:  #150 (line in Coconut 
     _coconut_where_origin_0, _coconut_where_args_0 = type_parts(tp)  #156 (line in Coconut source)
 
 
-    return _parse_field(_coconut_where_origin_0, _coconut_where_args_0, s)  #155 (line in Coconut source)
-
+    return _coconut_tail_call_of(_parse_field)(_coconut_where_origin_0, _coconut_where_args_0, s)  #155 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseField)  #150 (line in Coconut source)
 
@@ -1149,8 +1149,16 @@ else:  #159 (line in Coconut source)
 
 
 
+@_coconut_tco  #181 (line in Coconut source)
 def _type_name(tp: T.Any) -> str:  #181 (line in Coconut source)
-    return getattr(tp, "__name__", None) or repr(tp).replace("typing.", "")  #181 (line in Coconut source)
+    if TYPE_CHECKING:  #181 (line in Coconut source)
+        return getattr(tp, "__name__", None) or repr(tp).replace("typing.", "")  #181 (line in Coconut source)
+    else:  #181 (line in Coconut source)
+        _coconut_tail_operand_0 = getattr(tp, "__name__", None)  #181 (line in Coconut source)
+        if _coconut_tail_operand_0:  #181 (line in Coconut source)
+            return _coconut_tail_operand_0  #181 (line in Coconut source)
+        return _coconut_tail_call_of(repr(tp).replace)("typing.", "")  #181 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_type_name)  #181 (line in Coconut source)
@@ -1164,17 +1172,19 @@ def _expected(name: str, s: str) -> Either:  #184 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_expected)  #184 (line in Coconut source)
 
 
+@_coconut_tco  #187 (line in Coconut source)
 def _number(tp: T.Any, name: str, s: str) -> Either:  #187 (line in Coconut source)
     _coconut_where_parsed_0 = safe_call(tp, s)  #189 (line in Coconut source)
 
 
-    return _expected(name, s) if _coconut_where_parsed_0.error else Right(_coconut_where_parsed_0.result)  #188 (line in Coconut source)
-
+    if _coconut_where_parsed_0.error:  #188 (line in Coconut source)
+        return _coconut_tail_call_of(_expected)(name, s)  #188 (line in Coconut source)
+    return _coconut_tail_call_of(Right)(_coconut_where_parsed_0.result)  #188 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #187 (line in Coconut source)
 
 
-def _arg(args: _coconut.typing.Sequence[T.Any]) -> T.Any:  #188 (line in Coconut source)
+def _arg(args: _coconut.typing.Sequence[T.Any]) -> T.Any:  #192 (line in Coconut source)
     return args[0] if args else T.Any  #192 (line in Coconut source)
 
 
@@ -1218,23 +1228,24 @@ def _first_that_fits(tps: T.List[T.Any], s: str) -> Either:  #209 (line in Cocon
 
     return next((r for r in _coconut_where_results_0 if (isinstance)(r, Right)), _coconut_where_results_0[-1])  #210 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_that_fits)  #209 (line in Coconut source)
 
 
+@_coconut_tco  #217 (line in Coconut source)
 def _collect(results: _coconut.typing.Iterable[Either]) -> Either:  #217 (line in Coconut source)
     """Right of the list of the values, or the first Left."""  #218 (line in Coconut source)
     _coconut_where_items_0 = tuple(results)  #220 (line in Coconut source)
 
 
-    return (Right([r.x for r in _coconut_where_items_0]) if (__coconut_none_coalesce_0__ := next((r for r in _coconut_where_items_0 if (isinstance)(r, Left)), None)) is None else __coconut_none_coalesce_0__)  #219 (line in Coconut source)
-
+    if (__coconut_none_coalesce_0__ := next((r for r in _coconut_where_items_0 if (isinstance)(r, Left)), None)) is None:  #219 (line in Coconut source)
+        return _coconut_tail_call_of(Right)([r.x for r in _coconut_where_items_0])  #219 (line in Coconut source)
+    return __coconut_none_coalesce_0__  #219 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_collect)  #217 (line in Coconut source)
 
 
-@_coconut_tco  #219 (line in Coconut source)
-def _in(place: str, result: Either) -> Either:  #219 (line in Coconut source)
+@_coconut_tco  #223 (line in Coconut source)
+def _in(place: str, result: Either) -> Either:  #223 (line in Coconut source)
     if (isinstance)(result, Left):  #223 (line in Coconut source)
         return _coconut_tail_call_of(Left)("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(place), _coconut_format_1=(result.x)))  #223 (line in Coconut source)
     return result  #223 (line in Coconut source)
@@ -1326,6 +1337,7 @@ else:  #226 (line in Coconut source)
 
 
 
+@_coconut_tco  #239 (line in Coconut source)
 def parseRecord(tp: T.Any, rec: Record) -> Either[str, T.Any]:  #239 (line in Coconut source)
     """
     parseRecord :: FromRecord a => Record -> Parser a
@@ -1333,8 +1345,7 @@ def parseRecord(tp: T.Any, rec: Record) -> Either[str, T.Any]:  #239 (line in Co
     _coconut_where_origin_1, _coconut_where_args_1 = type_parts(tp)  #244 (line in Coconut source)
 
 
-    return _parse_record(_coconut_where_origin_1, _coconut_where_args_1, rec)  #243 (line in Coconut source)
-
+    return _coconut_tail_call_of(_parse_record)(_coconut_where_origin_1, _coconut_where_args_1, rec)  #243 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseRecord)  #239 (line in Coconut source)
 
@@ -1675,6 +1686,7 @@ else:  #275 (line in Coconut source)
 
 
 
+@_coconut_tco  #287 (line in Coconut source)
 def parseNamedRecord(tp: T.Any, rec: NamedRecord) -> Either[str, T.Any]:  #287 (line in Coconut source)
     """
     parseNamedRecord :: FromNamedRecord a => NamedRecord -> Parser a
@@ -1682,8 +1694,7 @@ def parseNamedRecord(tp: T.Any, rec: NamedRecord) -> Either[str, T.Any]:  #287 (
     _coconut_where_origin_2, _coconut_where_args_2 = type_parts(tp)  #292 (line in Coconut source)
 
 
-    return _parse_named(_coconut_where_origin_2, _coconut_where_args_2, rec)  #291 (line in Coconut source)
-
+    return _coconut_tail_call_of(_parse_named)(_coconut_where_origin_2, _coconut_where_args_2, rec)  #291 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseNamedRecord)  #287 (line in Coconut source)
 
@@ -1954,6 +1965,7 @@ def genericToNamedRecord(opts: Options, x: T.Any) -> NamedRecord:  #338 (line in
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericToNamedRecord)  #338 (line in Coconut source)
 
 
+@_coconut_tco  #345 (line in Coconut source)
 def genericParseNamedRecord(opts: Options, tp: T.Any, rec: NamedRecord) -> Either[str, T.Any]:  #345 (line in Coconut source)
     """
     genericParseNamedRecord :: (Generic a, GFromNamedRecord (Rep a)) => Options -> NamedRecord -> Parser a
@@ -1963,8 +1975,7 @@ def genericParseNamedRecord(opts: Options, tp: T.Any, rec: NamedRecord) -> Eithe
     _coconut_where_labels_0 = [(name, opts.fieldLabelModifier(name), tp2) for name, tp2 in field_types(_coconut_where_origin_3, _coconut_where_args_3).items()]  #356 (line in Coconut source)
 
 
-    return (fmap)(lambda fields: _coconut_where_origin_3(*fields), _collect((Right(_coconut_where_origin_3._field_defaults[name]) if label not in rec and name in _coconut_where_origin_3._field_defaults else field(rec, label, tp2) for name, label, tp2 in _coconut_where_labels_0)))  #350 (line in Coconut source)
-
+    return _coconut_tail_call_of((fmap))(lambda fields: _coconut_where_origin_3(*fields), _collect((Right(_coconut_where_origin_3._field_defaults[name]) if label not in rec and name in _coconut_where_origin_3._field_defaults else field(rec, label, tp2) for name, label, tp2 in _coconut_where_labels_0)))  #350 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericParseNamedRecord)  #345 (line in Coconut source)
 
@@ -2185,6 +2196,7 @@ def decodeWith(opts: DecodeOptions, tp: T.Any, hasHeader: HeaderOption, s: _coco
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeWith)  #490 (line in Coconut source)
 
 
+@_coconut_tco  #497 (line in Coconut source)
 def decodeWithP(parser: _coconut.typing.Callable[[T.List[str]], Either[str, T.Any]], opts: DecodeOptions, hasHeader: HeaderOption, s: _coconut.typing.Union[str, bytes]) -> Either[str, T.List[T.Any]]:  #497 (line in Coconut source)
     """
     decodeWithP :: (Record -> Parser a) -> DecodeOptions -> HasHeader -> ByteString -> Either String (Vector a)
@@ -2192,13 +2204,12 @@ def decodeWithP(parser: _coconut.typing.Callable[[T.List[str]], Either[str, T.An
     _coconut_where_skipped_0 = 0 if (isinstance)(hasHeader, NoHeader) else 1  #504 (line in Coconut source)
 
 
-    return (bind)(_all_records(opts, s), (lambda recs: _collect(starmap(_coconut_partial(_converted, parser), enumerate(recs[_coconut_where_skipped_0:], 1)))))  #503 (line in Coconut source)
-
+    return _coconut_tail_call_of((bind))(_all_records(opts, s), (lambda recs: _collect(starmap(_coconut_partial(_converted, parser), enumerate(recs[_coconut_where_skipped_0:], 1)))))  #503 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeWithP)  #497 (line in Coconut source)
 
 
-@_coconut_tco  #503 (line in Coconut source)
+@_coconut_tco  #507 (line in Coconut source)
 def decodeByName(tp: T.Any, s: _coconut.typing.Union[str, bytes]) -> Either[str, (_coconut.typing.Tuple[T.List[str], T.List[T.Any]])]:  #507 (line in Coconut source)
     """
     decodeByName :: FromNamedRecord a => ByteString -> Either String (Header, Vector a)
@@ -2346,6 +2357,7 @@ def encodeByName(names: Header, rows: _coconut.typing.Iterable[T.Any]) -> bytes:
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeByName)  #576 (line in Coconut source)
 
 
+@_coconut_tco  #584 (line in Coconut source)
 def encodeByNameWith(opts: EncodeOptions, names: Header, rows: _coconut.typing.Iterable[T.Any]) -> bytes:  #584 (line in Coconut source)
     """
     encodeByNameWith :: ToNamedRecord a => EncodeOptions -> Header -> [a] -> ByteString
@@ -2353,8 +2365,7 @@ def encodeByNameWith(opts: EncodeOptions, names: Header, rows: _coconut.typing.I
     _coconut_where_first_0 = [_line(opts, names),] if opts.encIncludeHeader else []  #589 (line in Coconut source)
 
 
-    return "".join(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_first_0), lambda: (_line(opts, _in_order(names, toNamedRecord(row))) for row in rows))))).encode(errors="surrogateescape")  #588 (line in Coconut source)
-
+    return _coconut_tail_call_of("".join(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_first_0), lambda: (_line(opts, _in_order(names, toNamedRecord(row))) for row in rows))))).encode)(errors="surrogateescape")  #588 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeByNameWith)  #584 (line in Coconut source)
 
@@ -2382,6 +2393,7 @@ def encodeDefaultOrderedByName(rows: _coconut.typing.Iterable[T.Any], tp: T.Any=
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDefaultOrderedByName)  #599 (line in Coconut source)
 
 
+@_coconut_tco  #608 (line in Coconut source)
 def encodeDefaultOrderedByNameWith(opts: EncodeOptions, rows: _coconut.typing.Iterable[T.Any], tp: T.Any=None) -> bytes:  #608 (line in Coconut source)
     """
     encodeDefaultOrderedByNameWith :: (DefaultOrdered a, ToNamedRecord a) => EncodeOptions -> [a] -> ByteString
@@ -2389,8 +2401,9 @@ def encodeDefaultOrderedByNameWith(opts: EncodeOptions, rows: _coconut.typing.It
     _coconut_where_items_1 = list(rows)  #613 (line in Coconut source)
 
 
-    return encodeByNameWith(opts, headerOrder(type_parts(tp)[0] if tp is not None else _coconut_where_items_1[0]), _coconut_where_items_1) if _coconut_where_items_1 or tp is not None else b""  #612 (line in Coconut source)
-
+    if _coconut_where_items_1 or tp is not None:  #612 (line in Coconut source)
+        return _coconut_tail_call_of(encodeByNameWith)(opts, headerOrder(type_parts(tp)[0] if tp is not None else _coconut_where_items_1[0]), _coconut_where_items_1)  #612 (line in Coconut source)
+    return b""  #612 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDefaultOrderedByNameWith)  #608 (line in Coconut source)
 

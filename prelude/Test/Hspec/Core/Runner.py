@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7c3c36bf
+# __coconut_hash__ = 0x6ace5675
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Runner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ runSpec runs a spec with a Config and nothing else.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -519,19 +519,21 @@ def _usage(name: str) -> str:  #290 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_usage)  #290 (line in Coconut source)
 
 
+@_coconut_tco  #302 (line in Coconut source)
 def _set_option(name: str, config: Config, setting: T.Any) -> Either[str, Config]:  #302 (line in Coconut source)
     """config with an option and its argument, or an error; name is how the option was given."""  #303 (line in Coconut source)
     _coconut_where_opt_0, _coconut_where_text_0 = setting  #307 (line in Coconut source)
     _coconut_where_parsed_0 = safe_call(_coconut_where_opt_0.parse, _coconut_where_text_0)  #308 (line in Coconut source)
 
 
-    return Right(_coconut_where_opt_0.change(config, _coconut_where_parsed_0.result)) if _coconut_where_parsed_0.error is None else (Left("invalid argument `{_coconut_format_0}' for `{_coconut_format_1}'".format(_coconut_format_0=(_coconut_where_text_0), _coconut_format_1=(name))))  #304 (line in Coconut source)
-
+    if _coconut_where_parsed_0.error is None:  #304 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(_coconut_where_opt_0.change(config, _coconut_where_parsed_0.result))  #304 (line in Coconut source)
+    return _coconut_tail_call_of(Left)("invalid argument `{_coconut_format_0}' for `{_coconut_format_1}'".format(_coconut_format_0=(_coconut_where_text_0), _coconut_format_1=(name)))  #304 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_option)  #302 (line in Coconut source)
 
 
-@_coconut_tco  #304 (line in Coconut source)
+@_coconut_tco  #311 (line in Coconut source)
 def _parse_options(args: _coconut.typing.Sequence[str], config: Config) -> Either[str, Config]:  #311 (line in Coconut source)
     """
     Reads the options in some arguments, giving an error message if there's
@@ -1024,11 +1026,10 @@ def _forest_steps(groups: T.Tuple[str, ...], cleanups: _Cleanups, forest: Forest
 
     return [step for i, tree in enumerate(forest) for step in _steps(groups, cleanups if i == len(forest) - 1 else _coconut_where_not_last_0, tree)]  #441 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_forest_steps)  #440 (line in Coconut source)
 
 
-@_coconut_tco  #441 (line in Coconut source)
+@_coconut_tco  #448 (line in Coconut source)
 def _with_result(func: _coconut.typing.Callable[[ResultStatus], ResultStatus], item: Item) -> Item:  #448 (line in Coconut source)
     """item, but with a different result."""  #449 (line in Coconut source)
     return _coconut_tail_call_of(item._replace)(itemExample=lambda params, hook: ((fmap)(lambda result: Result(result.resultInfo, func(result.resultStatus)), item.itemExample(params, hook))))  #450 (line in Coconut source)
@@ -1222,6 +1223,7 @@ def _shuffle(rng: _random.Random, forest: Forest) -> Forest:  #497 (line in Coco
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shuffle)  #497 (line in Coconut source)
 
 
+@_coconut_tco  #501 (line in Coconut source)
 def _prepare(config: Config, seed: int, forest: Forest) -> Forest:  #501 (line in Coconut source)
     """The examples to run, in order."""  #502 (line in Coconut source)
     _coconut_where_prepared_0 = tuple((_map_items(_coconut_partial(_prepare_item, config), tree) for tree in forest))  #504 (line in Coconut source)
@@ -1229,8 +1231,9 @@ def _prepare(config: Config, seed: int, forest: Forest) -> Forest:  #501 (line i
     _coconut_where_selected_0 = _filter_forest(_coconut_partial(_selected, config), (), _coconut_where_focused_0)  #506 (line in Coconut source)
 
 
-    return _shuffle(_random.Random(seed), _coconut_where_selected_0) if config.configRandomize else _coconut_where_selected_0  #503 (line in Coconut source)
-
+    if config.configRandomize:  #503 (line in Coconut source)
+        return _coconut_tail_call_of(_shuffle)(_random.Random(seed), _coconut_where_selected_0)  #503 (line in Coconut source)
+    return _coconut_where_selected_0  #503 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prepare)  #501 (line in Coconut source)
 
@@ -1743,11 +1746,10 @@ def _summary(results: _coconut.typing.Iterable[(_coconut.typing.Tuple[Path, _F.I
 
     return Summary(len(_coconut_where_items_0), len([item for item in _coconut_where_items_0 if (isinstance)(item.itemResult, Failure)]))  #661 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_summary)  #660 (line in Coconut source)
 
 
-@_coconut_tco  #661 (line in Coconut source)
+@_coconut_tco  #665 (line in Coconut source)
 def evalSpec(spec: Spec) -> IO[Forest]:  #665 (line in Coconut source)
     """
     evalSpec :: Config -> SpecWith a -> IO (Config, [SpecTree a])

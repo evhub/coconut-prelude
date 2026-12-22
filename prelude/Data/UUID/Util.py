@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x785d7be6
+# __coconut_hash__ = 0x4aab49d1
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/UUID/Util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.UUID.Util (the uuid package): what's inside of a UUID.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -137,7 +137,6 @@ def unpack(uuid: UUID) -> UnpackedUUID:  #20 (line in Coconut source)
 
     return UnpackedUUID(int.from_bytes(_coconut_where_bs_0[:4], "big"), int.from_bytes(_coconut_where_bs_0[4:6], "big"), int.from_bytes(_coconut_where_bs_0[6:8], "big"), *_coconut_where_bs_0[8:])  #24 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unpack)  #20 (line in Coconut source)
 
 
@@ -164,7 +163,6 @@ def pack(u: UnpackedUUID) -> UUID:  #28 (line in Coconut source)
 
 
     return _coconut_where_uuid_0  #32 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(pack)  #28 (line in Coconut source)
 
@@ -232,6 +230,7 @@ def extractMac(uuid: UUID) -> Maybe[MAC]:  #53 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractMac)  #53 (line in Coconut source)
 
 
+@_coconut_tco  #61 (line in Coconut source)
 def extractTime(uuid: UUID) -> Maybe[int]:  #61 (line in Coconut source)
     """
     extractTime :: UUID -> Maybe Int64
@@ -241,12 +240,14 @@ def extractTime(uuid: UUID) -> Maybe[int]:  #61 (line in Coconut source)
     _coconut_where_u_0 = unpack(uuid)  #68 (line in Coconut source)
 
 
-    return Just((_coconut_where_u_0.time_hi_and_version & 0x0FFF) << 48 | _coconut_where_u_0.time_mid << 32 | _coconut_where_u_0.time_low) if version(uuid) == 1 else nothing  #67 (line in Coconut source)
-
+    if version(uuid) == 1:  #67 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((_coconut_where_u_0.time_hi_and_version & 0x0FFF) << 48 | _coconut_where_u_0.time_mid << 32 | _coconut_where_u_0.time_low)  #67 (line in Coconut source)
+    return nothing  #67 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractTime)  #61 (line in Coconut source)
 
 
+@_coconut_tco  #71 (line in Coconut source)
 def setTime(uuid: UUID, time: int) -> Maybe[UUID]:  #71 (line in Coconut source)
     """
     setTime :: (Integral a, Bits a) => UUID -> a -> Maybe UUID
@@ -255,8 +256,9 @@ def setTime(uuid: UUID, time: int) -> Maybe[UUID]:  #71 (line in Coconut source)
     _coconut_where_changed_0 = UnpackedUUID(time & 0xFFFFFFFF, time >> 32 & 0xFFFF, 0x1000 | time >> 48 & 0x0FFF, *tuple(unpack(uuid))[3:])  #77 (line in Coconut source)
 
 
-    return Just(pack(_coconut_where_changed_0)) if version(uuid) == 1 else nothing  #76 (line in Coconut source)
-
+    if version(uuid) == 1:  #76 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(pack(_coconut_where_changed_0))  #76 (line in Coconut source)
+    return nothing  #76 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(setTime)  #71 (line in Coconut source)
 

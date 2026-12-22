@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x955fc931
+# __coconut_hash__ = 0xeba31561
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Numeric/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ exactly as Haskell does).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -315,7 +315,6 @@ def _base_exponent(base: int, x: _Fraction, e: int) -> int:  #105 (line in Cocon
                 continue  #106 (line in Coconut source)
             else:  #106 (line in Coconut source)
                 return _coconut_tail_call_of(_base_exponent)(base, x, e + 1)  #106 (line in Coconut source)
-
         if x < _Fraction(base)**(e - 1):  #106 (line in Coconut source)
             try:  #106 (line in Coconut source)
                 _coconut_tre_check_0 = _base_exponent is _coconut_recursive_func_0  #106 (line in Coconut source)
@@ -326,7 +325,6 @@ def _base_exponent(base: int, x: _Fraction, e: int) -> int:  #105 (line in Cocon
                 continue  #106 (line in Coconut source)
             else:  #106 (line in Coconut source)
                 return _coconut_tail_call_of(_base_exponent)(base, x, e - 1)  #106 (line in Coconut source)
-
         return e  #106 (line in Coconut source)
         return None  #105 (line in Coconut source)
 
@@ -483,11 +481,10 @@ def _round_to(base: int, d: int, digits: list[int]) -> (_coconut.typing.Tuple[in
 
     return (_coconut_where_carry_0, [1,] + _coconut_where_rounded_0 if _coconut_where_carry_0 == 1 else _coconut_where_rounded_0)  #131 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_round_to)  #129 (line in Coconut source)
 
 
-def _digit_str(ds: _coconut.typing.Iterable[int]) -> str:  #131 (line in Coconut source)
+def _digit_str(ds: _coconut.typing.Iterable[int]) -> str:  #135 (line in Coconut source)
     return "".join(map(intToDigit, ds))  #135 (line in Coconut source)
 
 
@@ -1268,7 +1265,7 @@ def readInt(base: int, is_digit: _coconut.typing.Callable[[str], bool], digit_va
     n = next((i for i, c in enumerate(s) if not is_digit(c)), len(s))  #286 (line in Coconut source)
     if n == 0:  #287 (line in Coconut source)
         return []  #288 (line in Coconut source)
-    return [((_coconut_complex_partial(reduce, {0: lambda acc, c: acc * base + digit_value(c), 2: 0}, 3, ()))(s[:n]), s[n:]),]  #289 (line in Coconut source)
+    return [((reduce)(lambda acc, c: acc * base + digit_value(c), s[:n], 0), s[n:]),]  #289 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readInt)  #282 (line in Coconut source)

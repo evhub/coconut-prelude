@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc9eff90a
+# __coconut_hash__ = 0x41080414
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Text/Regex/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ Text.Regex.TDFA describes the regular expressions, and has the (=~) operator.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -125,6 +125,7 @@ def mkRegexWithOpts(source: str, single_line: bool, case_sensitive: bool) -> Reg
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkRegexWithOpts)  #25 (line in Coconut source)
 
 
+@_coconut_tco  #34 (line in Coconut source)
 def matchRegex(regex: Regex, s: str) -> Maybe[_coconut.typing.Sequence[str]]:  #34 (line in Coconut source)
     """
     matchRegex :: Regex -> String -> Maybe [String]
@@ -133,12 +134,14 @@ def matchRegex(regex: Regex, s: str) -> Maybe[_coconut.typing.Sequence[str]]:  #
     _coconut_where_found_0 = MatchResult(regex, s)  #40 (line in Coconut source)
 
 
-    return Just(_coconut_where_found_0.mrSubList) if _coconut_where_found_0 else nothing  #39 (line in Coconut source)
-
+    if _coconut_where_found_0:  #39 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_coconut_where_found_0.mrSubList)  #39 (line in Coconut source)
+    return nothing  #39 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchRegex)  #34 (line in Coconut source)
 
 
+@_coconut_tco  #43 (line in Coconut source)
 def matchRegexAll(regex: Regex, s: str) -> Maybe[(_coconut.typing.Tuple[str, str, str, _coconut.typing.Sequence[str]])]:  #43 (line in Coconut source)
     """
     matchRegexAll :: Regex -> String -> Maybe (String, String, String, [String])
@@ -147,8 +150,9 @@ def matchRegexAll(regex: Regex, s: str) -> Maybe[(_coconut.typing.Tuple[str, str
     _coconut_where_found_1 = MatchResult(regex, s)  #49 (line in Coconut source)
 
 
-    return Just(tuple(_coconut_where_found_1)) if _coconut_where_found_1 else nothing  #48 (line in Coconut source)
-
+    if _coconut_where_found_1:  #48 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(tuple(_coconut_where_found_1))  #48 (line in Coconut source)
+    return nothing  #48 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchRegexAll)  #43 (line in Coconut source)
 
@@ -164,7 +168,6 @@ def subRegex(regex: Regex, s: str, replacement: str) -> str:  #52 (line in Cocon
 
     return "".join(flatten(zip_longest(_between(regex, s), _coconut_where_new_0, fillvalue=""))) if s else ""  #58 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(subRegex)  #52 (line in Coconut source)
 
 
@@ -178,11 +181,10 @@ def _filled(replacement: str, groups: _coconut.typing.Sequence[str]) -> str:  #6
 
     return "".join(flatten(zip_longest(_between(_reference, replacement), _coconut_where_new_1, fillvalue="")))  #67 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_filled)  #65 (line in Coconut source)
 
 
-def _references(replacement: str) -> _coconut.typing.Iterable[str]:  #67 (line in Coconut source)
+def _references(replacement: str) -> _coconut.typing.Iterable[str]:  #71 (line in Coconut source)
     return [elems(texts)[1][0] for texts in matchAllText(_reference, replacement)]  #71 (line in Coconut source)
 
 
@@ -198,11 +200,10 @@ def _between(regex: Regex, s: str) -> _coconut.typing.Sequence[str]:  #74 (line 
 
     return [s[start:end] for start, end in zip([0, *_coconut_where_ends_0], [*_coconut_where_starts_0, None])]  #76 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #74 (line in Coconut source)
 
 
-@_coconut_tco  #76 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
 def splitRegex(regex: Regex, s: str) -> _coconut.typing.Sequence[str]:  #82 (line in Coconut source)
     """
     splitRegex :: Regex -> String -> [String]

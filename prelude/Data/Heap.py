@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7d8d500e
+# __coconut_hash__ = 0xc135a47
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Data/Heap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ heaps.)
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -456,6 +456,7 @@ viewMin = uncons  #179 (line in Coconut source)
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #182 (line in Coconut source)
 
+@_coconut_tco  #182 (line in Coconut source)
 def fromList(xs: _coconut.typing.Iterable[_coconut_typevar_A_10]) -> Heap[_coconut_typevar_A_10]:  #182 (line in Coconut source)
     """
     fromList :: Ord a => [a] -> Heap a
@@ -463,13 +464,12 @@ def fromList(xs: _coconut.typing.Iterable[_coconut_typevar_A_10]) -> Heap[_cocon
     _coconut_where_items_0 = sorted(xs)  # type: ignore  #187 (line in Coconut source)
 
 
-    return Heap(len(_coconut_where_items_0), _from_sorted(_coconut_where_items_0))  #186 (line in Coconut source)
-
+    return _coconut_tail_call_of(Heap)(len(_coconut_where_items_0), _from_sorted(_coconut_where_items_0))  #186 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #182 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #186 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #190 (line in Coconut source)
 
 def sort(xs: _coconut.typing.Iterable[_coconut_typevar_A_11]) -> T.List[_coconut_typevar_A_11]:  #190 (line in Coconut source)
     """
@@ -652,17 +652,17 @@ def filter(pred: _coconut.typing.Callable[[_coconut_typevar_A_16], bool], heap: 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #251 (line in Coconut source)
 
 
+@_coconut_tco  #258 (line in Coconut source)
 def _sorted(xs: _coconut.typing.Iterable[T.Any]) -> Heap[T.Any]:  #258 (line in Coconut source)
     _coconut_where_items_1 = list(xs)  #260 (line in Coconut source)
 
 
-    return Heap(len(_coconut_where_items_1), _from_sorted(_coconut_where_items_1))  #259 (line in Coconut source)
-
+    return _coconut_tail_call_of(Heap)(len(_coconut_where_items_1), _from_sorted(_coconut_where_items_1))  #259 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sorted)  #258 (line in Coconut source)
 
 
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #259 (line in Coconut source)
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #263 (line in Coconut source)
 
 def partition(pred: _coconut.typing.Callable[[_coconut_typevar_A_17], bool], heap: Heap[_coconut_typevar_A_17]) -> (_coconut.typing.Tuple[Heap[_coconut_typevar_A_17], Heap[_coconut_typevar_A_17]]):  #263 (line in Coconut source)
     """
@@ -723,11 +723,10 @@ def splitAt(n: int, heap: Heap[_coconut_typevar_A_21]) -> (_coconut.typing.Tuple
 
     return (_sorted(_coconut_where_xs_0[:max(n, 0)]), _sorted(_coconut_where_xs_0[max(n, 0):]))  #297 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #293 (line in Coconut source)
 
 
-_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #297 (line in Coconut source)
+_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #301 (line in Coconut source)
 
 def takeWhile(pred: _coconut.typing.Callable[[_coconut_typevar_A_22], bool], heap: Heap[_coconut_typevar_A_22]) -> Heap[_coconut_typevar_A_22]:  #301 (line in Coconut source)
     """

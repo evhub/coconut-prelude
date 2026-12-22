@@ -20,9 +20,19 @@ jobs:
       - run: make test
       - run: make format-check
       - run: make package
+  publish:
+    # only publish from master, never from feature branches, and only once every Python passes
+    needs: build
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    name: Publish
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: make package
       - name: Publish to PyPI
-        # only publish from master, never from feature branches
-        if: github.ref == 'refs/heads/master'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           user: __token__

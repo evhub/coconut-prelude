@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x78c2ff12
+# __coconut_hash__ = 0x2b65fa55
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Binary/Get.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ enough input. Long chains of binds run in constant stack space.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1518,11 +1518,10 @@ def runGetState(m: Get[_coconut_typevar_A_3], bs: bytes, offset: int) -> (_cocon
 
     return (_coconut_where_x_0, _coconut_where_rest_0, _coconut_where_end_0)  #277 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runGetState)  #273 (line in Coconut source)
 
 
-@_coconut_tco  #277 (line in Coconut source)
+@_coconut_tco  #281 (line in Coconut source)
 def runGetIncremental(m: Get[T.Any]) -> Decoder:  #281 (line in Coconut source)
     """
     runGetIncremental :: Get a -> Decoder a
@@ -1773,19 +1772,21 @@ def skip(n: int) -> Get[Unit]:  #335 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(skip)  #335 (line in Coconut source)
 
 
+@_coconut_tco  #342 (line in Coconut source)
 def _take_to_nul(buf: bytes, start: int, end: int, done: bool) -> T.Any:  #342 (line in Coconut source)
     _coconut_where_nul_0 = buf.find(b"\0", start, end)  #344 (line in Coconut source)
 
 
 #: getLazyByteStringNul :: Get ByteString
 #: -- the bytes before the next NUL byte, which is also read
-    return Right((buf[start:_coconut_where_nul_0], _coconut_where_nul_0 + 1)) if _coconut_where_nul_0 >= 0 else None  #343 (line in Coconut source)
-
+    if _coconut_where_nul_0 >= 0:  #343 (line in Coconut source)
+        return _coconut_tail_call_of(Right)((buf[start:_coconut_where_nul_0], _coconut_where_nul_0 + 1))  #343 (line in Coconut source)
+    return None  #343 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_take_to_nul)  #342 (line in Coconut source)
 
 
-getLazyByteStringNul: Get[bytes] = Get(_Read(_take_to_nul))  #343 (line in Coconut source)
+getLazyByteStringNul: Get[bytes] = Get(_Read(_take_to_nul))  #349 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #349 (line in Coconut source)
 
 

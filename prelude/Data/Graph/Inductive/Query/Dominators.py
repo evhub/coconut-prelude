@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x40ddbdce
+# __coconut_hash__ = 0x7b6af92c
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/Dominators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ to some node goes through.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -135,7 +135,6 @@ def _common(doms: T.List[int], a: int, b: int) -> int:  #32 (line in Coconut sou
                 continue  #34 (line in Coconut source)
             else:  #34 (line in Coconut source)
                 return _coconut_tail_call_of(_common)(doms, a, doms[b])  #34 (line in Coconut source)
-
         try:  #34 (line in Coconut source)
             _coconut_tre_check_0 = _common is _coconut_recursive_func_0  #34 (line in Coconut source)
         except _coconut.NameError:  #34 (line in Coconut source)
@@ -189,7 +188,6 @@ def iDom(g: Gr[T.Any, T.Any], root: int) -> T.List[(_coconut.typing.Tuple[int, i
 
     return [(v, _coconut_where_vs_0[d]) for v, d in zip(_coconut_where_vs_0[1:], _coconut_where_doms_0[1:])]  #48 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(iDom)  #42 (line in Coconut source)
 
 
@@ -202,7 +200,6 @@ def dom(g: Gr[T.Any, T.Any], root: int) -> T.List[(_coconut.typing.Tuple[int, T.
 
 
     return [(v, [_coconut_where_vs_1[i] for i in _to_root(_coconut_where_doms_1, n)]) for n, v in enumerate(_coconut_where_vs_1)]  #57 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dom)  #52 (line in Coconut source)
 

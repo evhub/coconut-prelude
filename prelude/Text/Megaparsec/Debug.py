@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x45d08912
+# __coconut_hash__ = 0xcafbd0fe
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/Debug.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ it consumed input, and whether it succeeded).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -133,6 +133,7 @@ def dbg_(name: str, p: Parsec[_coconut_typevar_A_1]) -> Parsec[_coconut_typevar_
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dbg_)  #23 (line in Coconut source)
 
 
+@_coconut_tco  #31 (line in Coconut source)
 def _report(name: str, show_value: _coconut.typing.Callable[[T.Any], str], st: _St, start: int, reply: _Reply) -> None:  #31 (line in Coconut source)
     _coconut_where_length_0 = reply.index + reply.state.shift - (start + st.shift)  #33 (line in Coconut source)
     _coconut_where_given_0 = _show_stream(_chunk(st.inp, start, start + 40))  #34 (line in Coconut source)
@@ -140,8 +141,7 @@ def _report(name: str, show_value: _coconut.typing.Callable[[T.Any], str], st: _
     _coconut_where_lines_0 = "IN: {_coconut_format_0}\n{_coconut_format_1}".format(_coconut_format_0=(_coconut_where_given_0), _coconut_format_1=(_describe(show_value, _coconut_where_matched_0, reply))).split("\n")  #36 (line in Coconut source)
 
 
-    return trace("".join(("{_coconut_format_0}> {_coconut_format_1}\n".format(_coconut_format_0=(name), _coconut_format_1=(line)) for line in _coconut_where_lines_0)), None)  #32 (line in Coconut source)
-
+    return _coconut_tail_call_of(trace)("".join(("{_coconut_format_0}> {_coconut_format_1}\n".format(_coconut_format_0=(name), _coconut_format_1=(line)) for line in _coconut_where_lines_0)), None)  #32 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_report)  #31 (line in Coconut source)
 
@@ -238,7 +238,6 @@ def _show_stream(toks: T.Any) -> str:  #49 (line in Coconut source)
 
 
     return "<EMPTY>" if not len(toks) else _coconut_where_shown_0 if len(_coconut_where_shown_0) <= 40 else _coconut_where_shown_0[:40] + " <…>"  #50 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_stream)  #49 (line in Coconut source)
 

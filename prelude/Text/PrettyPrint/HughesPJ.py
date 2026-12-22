@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x84a886dc
+# __coconut_hash__ = 0x89a6780d
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Text/PrettyPrint/HughesPJ.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ deep can overflow Python's stack.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -431,7 +431,6 @@ def _force(d: T.Any) -> Doc:  #95 (line in Coconut source)
                 continue  #95 (line in Coconut source)
             else:  #95 (line in Coconut source)
                 return _coconut_tail_call_of(_force)(d.value)  #95 (line in Coconut source)
-
         return d  #95 (line in Coconut source)
         return None  #95 (line in Coconut source)
 
@@ -785,11 +784,10 @@ def punctuate(p: Doc, ds: _coconut.typing.Iterable[Doc]) -> T.List[Doc]:  #320 (
 
     return [(_coconut_op_U3c_U3e)(d, p) for d in _coconut_where_docs_0[:-1]] + _coconut_where_docs_0[-1:]  #325 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(punctuate)  #320 (line in Coconut source)
 
 
-@_coconut_tco  #325 (line in Coconut source)
+@_coconut_tco  #329 (line in Coconut source)
 def sep(ds: _coconut.typing.Iterable[Doc]) -> Doc:  #329 (line in Coconut source)
     """
     sep :: [Doc] -> Doc
@@ -3306,7 +3304,9 @@ else:  #549 (line in Coconut source)
                 q = _coconut_match_set_name_q  #556 (line in Coconut source)
 
                 _coconut_where_wide_0 = _best(r, w, used, _force(p))  #558 (line in Coconut source)
-                return _coconut_where_wide_0 if _fits(min(w, r) - ((0 if used is None else used)), _coconut_where_wide_0) else _best(r, w, used, _force(q))  #557 (line in Coconut source)
+                if _fits(min(w, r) - ((0 if used is None else used)), _coconut_where_wide_0):  #557 (line in Coconut source)
+                    return _coconut_where_wide_0  #557 (line in Coconut source)
+                return _coconut_tail_call_of(_best)(r, w, used, _force(q))  #557 (line in Coconut source)
 
 
         if not _coconut_match_check_15:  #559 (line in Coconut source)
@@ -4126,7 +4126,7 @@ else:  #670 (line in Coconut source)
                 _coconut_where_width_0 = line if _coconut_where_zigzag_0 is None else float("inf")  #678 (line in Coconut source)
 
 
-                return _lay(_coconut_where_zigzag_0, 0, True, _best(_coconut_where_ribbon_0, _coconut_where_width_0, None, _reduce(d)), None)  #675 (line in Coconut source)
+                return _coconut_tail_call_of(_lay)(_coconut_where_zigzag_0, 0, True, _best(_coconut_where_ribbon_0, _coconut_where_width_0, None, _reduce(d)), None)  #675 (line in Coconut source)
 
 
         if _coconut_match_check_18 is False:  #670 (line in Coconut source)
@@ -4157,11 +4157,10 @@ def renderStyle(style: Style, d: Doc) -> str:  #691 (line in Coconut source)
 
     return "".join((piece[0] for piece in list(unfold(ident, _coconut_where_pieces_0))[::-1]))  #695 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderStyle)  #691 (line in Coconut source)
 
 
-@_coconut_tco  #695 (line in Coconut source)
+@_coconut_tco  #699 (line in Coconut source)
 def render(d: Doc) -> str:  #699 (line in Coconut source)
     """
     render :: Doc -> String

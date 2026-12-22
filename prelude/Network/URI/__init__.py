@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe551a8b5
+# __coconut_hash__ = 0x9b57a439
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Network/URI/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ and take the escapes out only once it's in pieces, with unEscapeString.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -203,12 +203,11 @@ def _without_password(info: str) -> str:  #52 (line in Coconut source)
 
     return info if _coconut_where_password_0 in ("", "@", ":@") else _coconut_where_user_0 + ":...@"  #53 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_password)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def _replaced(uri: URI, **changes: T.Any) -> URI:  #53 (line in Coconut source)
+@_coconut_tco  #58 (line in Coconut source)
+def _replaced(uri: URI, **changes: T.Any) -> URI:  #58 (line in Coconut source)
     return _coconut_tail_call_of(T.cast(T.Any, uri)._replace)(**changes)  #58 (line in Coconut source)
 
 
@@ -279,7 +278,6 @@ def _is_ip_literal(s: str) -> bool:  #106 (line in Coconut source)
 
 
     return _future_ip.fullmatch(s) is not None or isIPv6address(_coconut_where_address_0) and (not _coconut_where_zone_0 or _zone.fullmatch(_coconut_where_zone_0) is not None)  #108 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_ip_literal)  #106 (line in Coconut source)
 
@@ -620,12 +618,20 @@ def isAllowedInURI(c: str) -> bool:  #288 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAllowedInURI)  #288 (line in Coconut source)
 
 
+@_coconut_tco  #295 (line in Coconut source)
 def isUnescapedInURI(c: str) -> bool:  #295 (line in Coconut source)
     """
     isUnescapedInURI :: Char -> Bool
     -- for escapeURIString, for a whole URI
     """  #299 (line in Coconut source)
-    return isReserved(c) or isUnreserved(c)  #300 (line in Coconut source)
+    if TYPE_CHECKING:  #300 (line in Coconut source)
+        return isReserved(c) or isUnreserved(c)  #300 (line in Coconut source)
+    else:  #300 (line in Coconut source)
+        _coconut_tail_operand_0 = isReserved(c)  #300 (line in Coconut source)
+        if _coconut_tail_operand_0:  #300 (line in Coconut source)
+            return _coconut_tail_operand_0  #300 (line in Coconut source)
+        return _coconut_tail_call_of(isUnreserved)(c)  #300 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isUnescapedInURI)  #295 (line in Coconut source)
@@ -696,7 +702,6 @@ def _without_dots(p: str) -> str:  #344 (line in Coconut source)
 
 
     return p[:_coconut_where_start_0] + "".join(reduce(_add_segment, _segments(p[_coconut_where_start_0:]), []))  #346 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_dots)  #344 (line in Coconut source)
 
@@ -799,11 +804,10 @@ def _split_last(p: str) -> (_coconut.typing.Tuple[str, str]):  #357 (line in Coc
 
     return p[:_coconut_where_end_0], p[_coconut_where_end_0:]  #359 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_last)  #357 (line in Coconut source)
 
 
-@_coconut_tco  #359 (line in Coconut source)
+@_coconut_tco  #363 (line in Coconut source)
 def relativeTo(ref: URI, base: URI) -> URI:  #363 (line in Coconut source)
     """
     relativeTo :: URI -> URI -> URI
@@ -990,7 +994,7 @@ def _name_from(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwarg
 
     _coconut_where_ours_0, _coconut_where_theirs_0 = _segments(folder), _segments(base_folder)  #416 (line in Coconut source)
     if TYPE_CHECKING:  #417 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(_coconut_where_a_0 == _coconut_where_b_0) for [_coconut_where_a_0, _coconut_where_b_0] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #417 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(a == b) for [a, b] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #417 (line in Coconut source)
     else:  #417 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #417 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #417 (line in Coconut source)
@@ -998,8 +1002,8 @@ def _name_from(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwarg
             if TYPE_CHECKING:  #417 (line in Coconut source)
                 _coconut_match_set_name_a = _coconut_sentinel  #417 (line in Coconut source)
                 _coconut_match_set_name_b = _coconut_sentinel  #417 (line in Coconut source)
-                _coconut_where_a_0 = _coconut_sentinel  #417 (line in Coconut source)
-                _coconut_where_b_0 = _coconut_sentinel  #417 (line in Coconut source)
+                a = _coconut_sentinel  #417 (line in Coconut source)
+                b = _coconut_sentinel  #417 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #417 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #417 (line in Coconut source)
@@ -1011,20 +1015,19 @@ def _name_from(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwarg
                     if not _coconut_match_kwargs:  #417 (line in Coconut source)
                         _coconut_match_check_4 = True  #417 (line in Coconut source)
             if _coconut_match_check_4:  #417 (line in Coconut source)
-                _coconut_where_a_0 = _coconut_match_set_name_a  #417 (line in Coconut source)
-                _coconut_where_b_0 = _coconut_match_set_name_b  #417 (line in Coconut source)
+                a = _coconut_match_set_name_a  #417 (line in Coconut source)
+                b = _coconut_match_set_name_b  #417 (line in Coconut source)
             if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_15, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_15, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_15, _coconut.str_like_types)):  #417 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'shared = len([*takewhile((def ((a, b)) => a == b), zip(ours, theirs))])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #417 (line in Coconut source)
             if _coconut_match_check_4 is False:  #417 (line in Coconut source)
                 raise _coconut_FunctionMatchError('shared = len([*takewhile((def ((a, b)) => a == b), zip(ours, theirs))])', _coconut_match_args)  #417 (line in Coconut source)
-            return _coconut_where_a_0 == _coconut_where_b_0  #417 (line in Coconut source)
+            return a == b  #417 (line in Coconut source)
 
-    _coconut_where_shared_0 = len([*takewhile((((lambda _coconut_lambda_arg_0: ([(_coconut_where_a_0 == _coconut_where_b_0) for [_coconut_where_a_0, _coconut_where_b_0] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), zip(_coconut_where_ours_0, _coconut_where_theirs_0)),])  #417 (line in Coconut source)
+    _coconut_where_shared_0 = len([*takewhile((((lambda _coconut_lambda_arg_0: ([(a == b) for [a, b] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), zip(_coconut_where_ours_0, _coconut_where_theirs_0)),])  #417 (line in Coconut source)
     _coconut_where_up_0 = "../" * (len(_coconut_where_theirs_0) - _coconut_where_shared_0) + "".join(_coconut_where_ours_0[_coconut_where_shared_0:])  #418 (line in Coconut source)
 
 
     return _coconut_where_up_0 + name if _coconut_where_up_0 else "" if name == base_name else "./" + name if not name or ":" in name else name  #415 (line in Coconut source)
-
 
 if TYPE_CHECKING:  #414 (line in Coconut source)
     @_coconut_match_signature(_name_from)  # type: ignore  #414 (line in Coconut source)

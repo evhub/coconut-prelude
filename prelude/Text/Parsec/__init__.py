@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb9fa3021
+# __coconut_hash__ = 0x8aa8ecfe
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Text/Parsec/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -46,7 +46,7 @@ or, with do notation, where expr is then a parser rather than a function,
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -231,7 +231,6 @@ def updatePosString(pos: SourcePos, s: str) -> SourcePos:  #86 (line in Coconut 
 
 
     return SourcePos(pos.sourceName, pos.sourceLine + _coconut_where_newlines_0, reduce(_advance_column, s[_coconut_where_line_start_0:], _coconut_where_column_0))  #92 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(updatePosString)  #86 (line in Coconut source)
 
@@ -677,12 +676,16 @@ def _commas_or(ms: T.List[str]) -> str:  #298 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_commas_or)  #298 (line in Coconut source)
 
 
+@_coconut_tco  #305 (line in Coconut source)
 def _show_many(pre: str, msgs: _coconut.typing.Sequence[Message]) -> str:  #305 (line in Coconut source)
     _coconut_where_ms_0 = _clean((m.msg for m in msgs))  #307 (line in Coconut source)
 
 
-    return "" if not _coconut_where_ms_0 else _commas_or(_coconut_where_ms_0) if not pre else pre + " " + _commas_or(_coconut_where_ms_0)  #306 (line in Coconut source)
-
+    if not _coconut_where_ms_0:  #306 (line in Coconut source)
+        return ""  #306 (line in Coconut source)
+    if not pre:  #306 (line in Coconut source)
+        return _coconut_tail_call_of(_commas_or)(_coconut_where_ms_0)  #306 (line in Coconut source)
+    return pre + " " + _commas_or(_coconut_where_ms_0)  #306 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_many)  #305 (line in Coconut source)
 
@@ -704,7 +707,6 @@ def showErrorMessages(msgs: _coconut.typing.Iterable[Message]) -> str:  #310 (li
 
 
     return ((("\n") + ("\n".join(_clean((_coconut_where_show_sys_0, _show_many("unexpected", _coconut_where_unexpect_0), _show_many("expecting", _coconut_where_expect_0), _show_many("", _coconut_where_other_0)))))) if _coconut_where_ordered_0 else "unknown parse error")  #315 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showErrorMessages)  #310 (line in Coconut source)
 
@@ -2062,7 +2064,6 @@ def _satisfy(pred: _coconut.typing.Callable[[str], bool], st: _State, idx: int) 
 
     return (_Ok(st.inp[_coconut_where_at_0], idx + 1, st, _unknown(idx + 1, st)) if _coconut_where_at_0 < len(st.inp) and pred(st.inp[_coconut_where_at_0]) else _Error(_Err(idx, (SysUnExpect(_show_token(st.inp[_coconut_where_at_0]) if _coconut_where_at_0 < len(st.inp) else ""),), st), False))  #583 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_satisfy)  #582 (line in Coconut source)
 
 
@@ -2096,7 +2097,6 @@ def _tokens(show_tokens: _coconut.typing.Callable[[T.Any], str], next_pos: T.Any
 
 
     return (_Ok(toks, _coconut_where_end_0, st._replace(pos=next_pos(_position(st, idx), toks), start=_coconut_where_end_0), _unknown(_coconut_where_end_0, st)) if _coconut_where_matched_0 == len(toks) else _Error(_Err(idx, (SysUnExpect(show_tokens(_coconut_where_found_0) if _coconut_where_found_0 else ""), Expect(show_tokens(toks))), st), _coconut_where_matched_0 > 0))  #607 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tokens)  #606 (line in Coconut source)
 

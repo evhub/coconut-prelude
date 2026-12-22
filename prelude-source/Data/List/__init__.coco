@@ -734,11 +734,7 @@ def deleteBy[A](eq_func: (A, A) -> bool, x: A, xs: A$[]) -> A[] =
     """
     _like(xs, items[:i] + items[i + 1 :]) if i is not None else _like(xs, items) where:
         items = list(xs)
-        i: int? = (
-            range(len(items))
-            |> filter$(j => eq_func(x, items[j]))
-            |> next$(?, None)
-        )
+        i = next((j for j, y in enumerate(items) if eq_func(x, y)), None)
 
 
 def difference[A](xs: A$[], ys: A$[]) -> A[] =

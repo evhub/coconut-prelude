@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5042ee81
+# __coconut_hash__ = 0x455ad512
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/tests/test_optparse2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -488,12 +488,12 @@ def test_chunks() -> None:  #318 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_chunks)  #318 (line in Coconut source)
 
 
+@_coconut_tco  #324 (line in Coconut source)
 def complete(parser_info: T.Any, words: T.List[str], *options: str) -> T.Any:  #324 (line in Coconut source)
     _coconut_where_word_args_0 = ["--bash-completion-word={_coconut_format_0}".format(_coconut_format_0=(word)) for word in ["prog", *words]]  #326 (line in Coconut source)
 
 
-    return run(parser_info, [*options, "--bash-completion-index={_coconut_format_0}".format(_coconut_format_0=(len(words))), *_coconut_where_word_args_0])  #325 (line in Coconut source)
-
+    return _coconut_tail_call_of(run)(parser_info, [*options, "--bash-completion-index={_coconut_format_0}".format(_coconut_format_0=(len(words))), *_coconut_where_word_args_0])  #325 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(complete)  #324 (line in Coconut source)
 

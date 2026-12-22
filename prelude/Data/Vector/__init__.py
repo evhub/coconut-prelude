@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x44a7cf8f
+# __coconut_hash__ = 0x127fd3af
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Vector/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ create here run ST code on them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -564,11 +564,10 @@ def update(v: Vector[A], updates: _coconut.typing.Iterable[(_coconut.typing.Tupl
 
     return tuple((_coconut_where_new_0.get(i, x) for i, x in enumerate(v)))  #236 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #231 (line in Coconut source)
 
 
-@_coconut_tco  #236 (line in Coconut source)
+@_coconut_tco  #240 (line in Coconut source)
 def _checked(n: int, updates: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, T.Any])]) -> T.Iterator[(_coconut.typing.Tuple[int, T.Any])]:  #240 (line in Coconut source)
     return _coconut_tail_call_of((_builtins.map))(_coconut_partial(_check_index, n), updates)  #241 (line in Coconut source)
 
@@ -594,7 +593,6 @@ def accum(func: _coconut.typing.Callable[[A, B], A], v: Vector[A], updates: _coc
 
 
     return tuple((reduce(func, _coconut_where_by_index_0.get(i, ()), x) for i, x in enumerate(v)))  #255 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(accum)  #250 (line in Coconut source)
 
@@ -1604,7 +1602,6 @@ def partitionWith(func: _coconut.typing.Callable[[A], Either[T.Any, T.Any]], v: 
 
     return (tuple(_coconut_where_lefts_0), tuple(_coconut_where_rights_0))  #837 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(partitionWith)  #833 (line in Coconut source)
 
 
@@ -1618,12 +1615,11 @@ def spanR(pred: _coconut.typing.Callable[[A], bool], v: Vector[A]) -> (_coconut.
 
     return (drop(_coconut_where_split_0, v), take(_coconut_where_split_0, v))  #846 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanR)  #841 (line in Coconut source)
 
 
-@_coconut_tco  #846 (line in Coconut source)
-def breakR(pred: _coconut.typing.Callable[[A], bool], v: Vector[A]) -> (_coconut.typing.Tuple[Vector[A], Vector[A]]):  #846 (line in Coconut source)
+@_coconut_tco  #850 (line in Coconut source)
+def breakR(pred: _coconut.typing.Callable[[A], bool], v: Vector[A]) -> (_coconut.typing.Tuple[Vector[A], Vector[A]]):  #850 (line in Coconut source)
     return _coconut_tail_call_of(spanR)(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), v)  #850 (line in Coconut source)
 
 
@@ -1850,11 +1846,19 @@ iscanr_ = iscanr  #988 (line in Coconut source)
 # Comparisons:
 
 
+@_coconut_tco  #994 (line in Coconut source)
 def eqBy(rel: _coconut.typing.Callable[[A, B], bool], v1: Vector[A], v2: Vector[B]) -> bool:  #994 (line in Coconut source)
     """
     eqBy :: (a -> b -> Bool) -> Vector a -> Vector b -> Bool
     """  #997 (line in Coconut source)
-    return len(v1) == len(v2) and _builtins.all(starmap(rel, _builtins.zip(v1, v2)))  #998 (line in Coconut source)
+    if TYPE_CHECKING:  #998 (line in Coconut source)
+        return len(v1) == len(v2) and _builtins.all(starmap(rel, _builtins.zip(v1, v2)))  #998 (line in Coconut source)
+    else:  #998 (line in Coconut source)
+        _coconut_tail_operand_0 = len(v1) == len(v2)  #998 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #998 (line in Coconut source)
+            return _coconut_tail_operand_0  #998 (line in Coconut source)
+        return _coconut_tail_call_of(_builtins.all)(starmap(rel, _builtins.zip(v1, v2)))  #998 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(eqBy)  #994 (line in Coconut source)

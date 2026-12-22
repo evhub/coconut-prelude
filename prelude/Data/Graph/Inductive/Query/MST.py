@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc2c5771e
+# __coconut_hash__ = 0x84cffd42
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/MST.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ of graphs whose edges all go both ways.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -135,7 +135,7 @@ def msPath(tree: LRTree[T.Any], v: int, w: int) -> Path:  #30 (line in Coconut s
     _coconut_where_p_0 = getLPathNodes(v, tree)  #36 (line in Coconut source)
     _coconut_where_q_0 = getLPathNodes(w, tree)  #37 (line in Coconut source)
     if TYPE_CHECKING:  #38 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(_coconut_where_x_0 == _coconut_where_y_0) for [_coconut_where_x_0, _coconut_where_y_0] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #38 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(x == y) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #38 (line in Coconut source)
     else:  #38 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #38 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #38 (line in Coconut source)
@@ -143,8 +143,8 @@ def msPath(tree: LRTree[T.Any], v: int, w: int) -> Path:  #30 (line in Coconut s
             if TYPE_CHECKING:  #38 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_sentinel  #38 (line in Coconut source)
                 _coconut_match_set_name_y = _coconut_sentinel  #38 (line in Coconut source)
-                _coconut_where_x_0 = _coconut_sentinel  #38 (line in Coconut source)
-                _coconut_where_y_0 = _coconut_sentinel  #38 (line in Coconut source)
+                x = _coconut_sentinel  #38 (line in Coconut source)
+                y = _coconut_sentinel  #38 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #38 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #38 (line in Coconut source)
@@ -156,19 +156,18 @@ def msPath(tree: LRTree[T.Any], v: int, w: int) -> Path:  #30 (line in Coconut s
                     if not _coconut_match_kwargs:  #38 (line in Coconut source)
                         _coconut_match_check_0 = True  #38 (line in Coconut source)
             if _coconut_match_check_0:  #38 (line in Coconut source)
-                _coconut_where_x_0 = _coconut_match_set_name_x  #38 (line in Coconut source)
-                _coconut_where_y_0 = _coconut_match_set_name_y  #38 (line in Coconut source)
+                x = _coconut_match_set_name_x  #38 (line in Coconut source)
+                y = _coconut_match_set_name_y  #38 (line in Coconut source)
             if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #38 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'shared = sum(1 for _ in takewhile((def ((x, y)) => x == y), zip(p, q)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #38 (line in Coconut source)
             if _coconut_match_check_0 is False:  #38 (line in Coconut source)
                 raise _coconut_FunctionMatchError('shared = sum(1 for _ in takewhile((def ((x, y)) => x == y), zip(p, q)))', _coconut_match_args)  #38 (line in Coconut source)
-            return _coconut_where_x_0 == _coconut_where_y_0  #38 (line in Coconut source)
+            return x == y  #38 (line in Coconut source)
 
-    _coconut_where_shared_0 = sum((1 for _ in takewhile((((lambda _coconut_lambda_arg_0: ([(_coconut_where_x_0 == _coconut_where_y_0) for [_coconut_where_x_0, _coconut_where_y_0] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), zip(_coconut_where_p_0, _coconut_where_q_0))))  #38 (line in Coconut source)
+    _coconut_where_shared_0 = sum((1 for _ in takewhile((((lambda _coconut_lambda_arg_0: ([(x == y) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), zip(_coconut_where_p_0, _coconut_where_q_0))))  #38 (line in Coconut source)
 
 
     return _coconut_where_p_0[_coconut_where_shared_0:][::-1] + _coconut_where_q_0[_coconut_where_shared_0 - 1:] if _coconut_where_shared_0 else []  #35 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(msPath)  #30 (line in Coconut source)
 

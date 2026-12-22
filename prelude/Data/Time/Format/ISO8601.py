@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcd1e9122
+# __coconut_hash__ = 0x320bcbac
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/ISO8601.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ iso8601ParseM take it first.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -518,13 +518,15 @@ def _read_digits(digits: _coconut.typing.Optional[int]) -> ReadP[str]:  #142 (li
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_digits)  #142 (line in Coconut source)
 
 
+@_coconut_tco  #147 (line in Coconut source)
 def _read_sign(signs: str) -> ReadP[int]:  #147 (line in Coconut source)
     """A sign out of signs, as 1 or -1; only a + has to be there when it's positive."""  #148 (line in Coconut source)
     _coconut_where_sign_0 = (fmap)(lambda c: -1 if c == "-" else 1, satisfy(lambda c: c in signs))  #150 (line in Coconut source)
 
 
-    return _coconut_where_sign_0 if "+" in signs else option(1, _coconut_where_sign_0)  #149 (line in Coconut source)
-
+    if "+" in signs:  #149 (line in Coconut source)
+        return _coconut_where_sign_0  #149 (line in Coconut source)
+    return _coconut_tail_call_of(option)(1, _coconut_where_sign_0)  #149 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_sign)  #147 (line in Coconut source)
 
@@ -535,29 +537,28 @@ def _number(signs: str, digits: _coconut.typing.Optional[int], fraction: bool=Fa
     and signs is "-", or always if signs is "+-"; with fraction, it can have decimals.
     """  #157 (line in Coconut source)
     @_coconut_tco  #158 (line in Coconut source)
-    def _coconut_where_show_0(_coconut_where_x_0: T.Any) -> Maybe[str]:  #159 (line in Coconut source)
-        _coconut_where_whole_0, _coconut_where_pico_0 = divmod(_to_pico(abs(_coconut_where_x_0)), _PICO)  #160 (line in Coconut source)
-        _coconut_where_decimals_0 = ".{_coconut_format_0:012d}".format(_coconut_format_0=(_coconut_where_pico_0)).rstrip("0") if _coconut_where_pico_0 else ""  #161 (line in Coconut source)
-        _coconut_where_sign_1 = "-" if _coconut_where_x_0 < 0 else "+" if "+" in signs else ""  #162 (line in Coconut source)
-        if _coconut_where_x_0 < 0 and "-" not in signs:  #163 (line in Coconut source)
+    def _coconut_where_show_0(x: T.Any) -> Maybe[str]:  #159 (line in Coconut source)
+        whole, pico = divmod(_to_pico(abs(x)), _PICO)  #160 (line in Coconut source)
+        decimals = ".{_coconut_format_0:012d}".format(_coconut_format_0=(pico)).rstrip("0") if pico else ""  #161 (line in Coconut source)
+        sign = "-" if x < 0 else "+" if "+" in signs else ""  #162 (line in Coconut source)
+        if x < 0 and "-" not in signs:  #163 (line in Coconut source)
             return nothing  #163 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(_coconut_where_sign_1 + str(_coconut_where_whole_0).zfill(digits or 1) + _coconut_where_decimals_0)  #163 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(sign + str(whole).zfill(digits or 1) + decimals)  #163 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_show_0, None, {"T": lambda: T, "Maybe": lambda: Maybe, "str": lambda: str})  #159 (line in Coconut source)
 
 
     _coconut_where_decimals__0 = option("", (bind)(satisfy(lambda c: c in ".,"), (lambda _: munch1(lambda c: c in "0123456789")))) if fraction else ReadP.__pure__("")  #165 (line in Coconut source)
-    _coconut_where_unsigned_0 = (bind)(_read_digits(digits), (lambda _coconut_where_whole_0: (fmap)(_coconut_partial(_to_number, _coconut_where_whole_0), _coconut_where_decimals__0)))  #168 (line in Coconut source)
-    _coconut_where_read_0 = (bind)(_read_sign(signs), (lambda _coconut_where_sign_1: (fmap)(lambda n: _coconut_where_sign_1 * n, _coconut_where_unsigned_0)))  #169 (line in Coconut source)
+    _coconut_where_unsigned_0 = (bind)(_read_digits(digits), (lambda whole: (fmap)(_coconut_partial(_to_number, whole), _coconut_where_decimals__0)))  #168 (line in Coconut source)
+    _coconut_where_read_0 = (bind)(_read_sign(signs), (lambda sign: (fmap)(lambda n: sign * n, _coconut_where_unsigned_0)))  #169 (line in Coconut source)
 
 
     return Format(_coconut_where_show_0, _coconut_where_read_0)  #158 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #153 (line in Coconut source)
 
 
-@_coconut_tco  #158 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
 def _to_number(whole: str, decimals: str) -> _coconut.typing.Union[int, _Fraction]:  #172 (line in Coconut source)
     if decimals:  #173 (line in Coconut source)
         return _coconut_tail_call_of(_whole)(_Fraction("{_coconut_format_0}.{_coconut_format_1}".format(_coconut_format_0=(whole), _coconut_format_1=(decimals))))  #173 (line in Coconut source)
@@ -727,17 +728,17 @@ def parseFormatExtension(fmt: _coconut.typing.Callable[[FormatExtension], Format
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseFormatExtension)  #205 (line in Coconut source)
 
 
+@_coconut_tco  #215 (line in Coconut source)
 def _calendar(year: Format, ext: FormatExtension) -> Format:  #215 (line in Coconut source)
     _coconut_where_dash_0 = _if_extended(ext, "-")  #219 (line in Coconut source)
 
 
-    return _map(lambda ymd: fromGregorianValid(*ymd), toGregorian, _sequence(year, _coconut_where_dash_0, _number("", 2), _coconut_where_dash_0, _number("", 2)))  #216 (line in Coconut source)
-
+    return _coconut_tail_call_of(_map)(lambda ymd: fromGregorianValid(*ymd), toGregorian, _sequence(year, _coconut_where_dash_0, _number("", 2), _coconut_where_dash_0, _number("", 2)))  #216 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_calendar)  #215 (line in Coconut source)
 
 
-@_coconut_tco  #216 (line in Coconut source)
+@_coconut_tco  #222 (line in Coconut source)
 def _ordinal(year: Format, ext: FormatExtension) -> Format:  #222 (line in Coconut source)
     return _coconut_tail_call_of(_map)(lambda yd: fromOrdinalDateValid(*yd), toOrdinalDate, _sequence(year, _if_extended(ext, "-"), _number("", 3)))  #223 (line in Coconut source)
 
@@ -745,19 +746,19 @@ def _ordinal(year: Format, ext: FormatExtension) -> Format:  #222 (line in Cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ordinal)  #222 (line in Coconut source)
 
 
+@_coconut_tco  #226 (line in Coconut source)
 def _week_date(year: Format, ext: FormatExtension) -> Format:  #226 (line in Coconut source)
     _coconut_where_dash_1 = _if_extended(ext, "-")  #230 (line in Coconut source)
 
 
 #: yearFormat :: Format Integer
 #: -- yyyy
-    return _map(lambda ywd: fromWeekDateValid(*ywd), toWeekDate, _sequence(year, _coconut_where_dash_1 + "W", _number("", 2), _coconut_where_dash_1, _number("", 1)))  #227 (line in Coconut source)
-
+    return _coconut_tail_call_of(_map)(lambda ywd: fromWeekDateValid(*ywd), toWeekDate, _sequence(year, _coconut_where_dash_1 + "W", _number("", 2), _coconut_where_dash_1, _number("", 1)))  #227 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_week_date)  #226 (line in Coconut source)
 
 
-yearFormat: Format[int] = _number("-", 4)  #227 (line in Coconut source)
+yearFormat: Format[int] = _number("-", 4)  #235 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #235 (line in Coconut source)
 
 #: centuryFormat :: Format Integer
@@ -920,6 +921,7 @@ def _time_from_minutes(hour: int, minutes: T.Any) -> Maybe[TimeOfDay]:  #341 (li
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_time_from_minutes)  #341 (line in Coconut source)
 
 
+@_coconut_tco  #345 (line in Coconut source)
 def timeOfDayFormat(ext: FormatExtension) -> Format[TimeOfDay]:  #345 (line in Coconut source)
     """
     timeOfDayFormat :: FormatExtension -> Format TimeOfDay
@@ -928,13 +930,12 @@ def timeOfDayFormat(ext: FormatExtension) -> Format[TimeOfDay]:  #345 (line in C
     _coconut_where_colon_0 = _if_extended(ext, ":")  #355 (line in Coconut source)
 
 
-    return _map(lambda hms: isoMakeTimeOfDayValid(*hms), lambda tod: (tod.todHour, tod.todMin, tod.todSec), _sequence(_number("", 2), _coconut_where_colon_0, _number("", 2), _coconut_where_colon_0, _number("", 2, True)))  #350 (line in Coconut source)
-
+    return _coconut_tail_call_of(_map)(lambda hms: isoMakeTimeOfDayValid(*hms), lambda tod: (tod.todHour, tod.todMin, tod.todSec), _sequence(_number("", 2), _coconut_where_colon_0, _number("", 2), _coconut_where_colon_0, _number("", 2, True)))  #350 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeOfDayFormat)  #345 (line in Coconut source)
 
 
-@_coconut_tco  #350 (line in Coconut source)
+@_coconut_tco  #358 (line in Coconut source)
 def hourMinuteFormat(ext: FormatExtension) -> Format[TimeOfDay]:  #358 (line in Coconut source)
     """
     hourMinuteFormat :: FormatExtension -> Format TimeOfDay
@@ -1104,16 +1105,15 @@ def _split_time(t: NominalDiffTime) -> (_coconut.typing.Tuple[int, (_coconut.typ
     """The days, hours, minutes, and seconds in t."""  #490 (line in Coconut source)
     _coconut_where_days_0, _coconut_where_in_day_0 = quotRem(t.picoseconds, 86400 * _PICO)  #492 (line in Coconut source)
     _coconut_where_hours_0, _coconut_where_in_hour_0 = quotRem(_coconut_where_in_day_0, 3600 * _PICO)  #493 (line in Coconut source)
-    _coconut_where_minutes_0, _coconut_where_pico_1 = quotRem(_coconut_where_in_hour_0, 60 * _PICO)  #494 (line in Coconut source)
+    _coconut_where_minutes_0, _coconut_where_pico_0 = quotRem(_coconut_where_in_hour_0, 60 * _PICO)  #494 (line in Coconut source)
 
 
-    return (_coconut_where_days_0, (_coconut_where_hours_0, _coconut_where_minutes_0, _Fraction(_coconut_where_pico_1, _PICO)))  #491 (line in Coconut source)
-
+    return (_coconut_where_days_0, (_coconut_where_hours_0, _coconut_where_minutes_0, _Fraction(_coconut_where_pico_0, _PICO)))  #491 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_time)  #489 (line in Coconut source)
 
 
-@_coconut_tco  #491 (line in Coconut source)
+@_coconut_tco  #497 (line in Coconut source)
 def _join_time(days: int, hours: int, minutes: int, seconds: T.Any) -> NominalDiffTime:  #497 (line in Coconut source)
     return _coconut_tail_call_of(NominalDiffTime)(((days * 24 + hours) * 60 + minutes) * 60 * _PICO + _to_pico(seconds))  #498 (line in Coconut source)
 
@@ -1141,6 +1141,7 @@ durationTimeFormat: Format[CalendarDiffTime] = _duration(lambda parts: CalendarD
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #514 (line in Coconut source)
 
 
+@_coconut_tco  #521 (line in Coconut source)
 def alternativeDurationDaysFormat(ext: FormatExtension) -> Format[CalendarDiffDays]:  #521 (line in Coconut source)
     """
     alternativeDurationDaysFormat :: FormatExtension -> Format CalendarDiffDays
@@ -1149,12 +1150,12 @@ def alternativeDurationDaysFormat(ext: FormatExtension) -> Format[CalendarDiffDa
     _coconut_where_dash_2 = _if_extended(ext, "-")  #531 (line in Coconut source)
 
 
-    return _map(lambda ymd: Just(CalendarDiffDays(ymd[0] * 12 + ymd[1], ymd[2])), lambda d: (*quotRem(d.cdMonths, 12), d.cdDays), _sequence("P", _number("", 4), _coconut_where_dash_2, _number("", 2), _coconut_where_dash_2, _number("", 2)))  #526 (line in Coconut source)
-
+    return _coconut_tail_call_of(_map)(lambda ymd: Just(CalendarDiffDays(ymd[0] * 12 + ymd[1], ymd[2])), lambda d: (*quotRem(d.cdMonths, 12), d.cdDays), _sequence("P", _number("", 4), _coconut_where_dash_2, _number("", 2), _coconut_where_dash_2, _number("", 2)))  #526 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(alternativeDurationDaysFormat)  #521 (line in Coconut source)
 
 
+@_coconut_tco  #534 (line in Coconut source)
 def alternativeDurationTimeFormat(ext: FormatExtension) -> Format[CalendarDiffTime]:  #534 (line in Coconut source)
     """
     alternativeDurationTimeFormat :: FormatExtension -> Format CalendarDiffTime
@@ -1164,16 +1165,15 @@ def alternativeDurationTimeFormat(ext: FormatExtension) -> Format[CalendarDiffTi
     _coconut_where_hms_format_0 = _sequence(_number("", 2), _coconut_where_colon_1, _number("", 2), _coconut_where_colon_1, _number("", 2, True))  #545 (line in Coconut source)
 
 
-    return _map(lambda parts: Just(CalendarDiffTime(parts[0].cdMonths, _join_time(parts[0].cdDays, *parts[1]))), lambda d: _days_and_time(d.ctMonths, *_split_time(d.ctTime)), _sequence(alternativeDurationDaysFormat(ext), "T", _coconut_where_hms_format_0))  #539 (line in Coconut source)
-
+    return _coconut_tail_call_of(_map)(lambda parts: Just(CalendarDiffTime(parts[0].cdMonths, _join_time(parts[0].cdDays, *parts[1]))), lambda d: _days_and_time(d.ctMonths, *_split_time(d.ctTime)), _sequence(alternativeDurationDaysFormat(ext), "T", _coconut_where_hms_format_0))  #539 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(alternativeDurationTimeFormat)  #534 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #539 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #539 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #548 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #548 (line in Coconut source)
 
-@_coconut_tco  #539 (line in Coconut source)
+@_coconut_tco  #548 (line in Coconut source)
 def intervalFormat(start: Format[_coconut_typevar_A_7], end: Format[_coconut_typevar_B_1]) -> Format[(_coconut.typing.Tuple[_coconut_typevar_A_7, _coconut_typevar_B_1])]:  #548 (line in Coconut source)
     """
     intervalFormat :: Format a -> Format b -> Format (a, b)

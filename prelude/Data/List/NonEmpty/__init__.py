@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6a77fd74
+# __coconut_hash__ = 0x94da420e
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Data/List/NonEmpty/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ available (Data.List's lazy versions are).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -217,6 +217,7 @@ readable_infix_constructors[":|"] = (5, NonEmpty)  # NOQA (registering the const
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #64 (line in Coconut source)
 
+@_coconut_tco  #64 (line in Coconut source)
 def nonEmpty(xs: _coconut.typing.Iterable[_coconut_typevar_A_1]) -> Maybe[NonEmpty[_coconut_typevar_A_1]]:  #64 (line in Coconut source)
     """
     nonEmpty :: [a] -> Maybe (NonEmpty a)
@@ -224,14 +225,16 @@ def nonEmpty(xs: _coconut.typing.Iterable[_coconut_typevar_A_1]) -> Maybe[NonEmp
     _coconut_where_items_0 = list(xs)  #69 (line in Coconut source)
 
 
-    return Just(NonEmpty(_coconut_where_items_0[0], _coconut_where_items_0[1:])) if _coconut_where_items_0 else nothing  #68 (line in Coconut source)
-
+    if _coconut_where_items_0:  #68 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(NonEmpty(_coconut_where_items_0[0], _coconut_where_items_0[1:]))  #68 (line in Coconut source)
+    return nothing  #68 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonEmpty)  #64 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #68 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #72 (line in Coconut source)
 
+@_coconut_tco  #72 (line in Coconut source)
 def fromList(xs: _coconut.typing.Iterable[_coconut_typevar_A_2]) -> NonEmpty[_coconut_typevar_A_2]:  #72 (line in Coconut source)
     """
     fromList :: [a] -> NonEmpty a
@@ -240,13 +243,14 @@ def fromList(xs: _coconut.typing.Iterable[_coconut_typevar_A_2]) -> NonEmpty[_co
     _coconut_where_items_1 = list(xs)  #78 (line in Coconut source)
 
 
-    return NonEmpty(_coconut_where_items_1[0], _coconut_where_items_1[1:]) if _coconut_where_items_1 else error("NonEmpty.fromList: empty list")  #77 (line in Coconut source)
-
+    if _coconut_where_items_1:  #77 (line in Coconut source)
+        return _coconut_tail_call_of(NonEmpty)(_coconut_where_items_1[0], _coconut_where_items_1[1:])  #77 (line in Coconut source)
+    return _coconut_tail_call_of(error)("NonEmpty.fromList: empty list")  #77 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #72 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #81 (line in Coconut source)
 
 def toList(ne: NonEmpty[_coconut_typevar_A_3]) -> T.List[_coconut_typevar_A_3]:  #81 (line in Coconut source)
     """
@@ -996,12 +1000,11 @@ def some1(v: T.Any) -> T.Any:  #490 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(some1)  #490 (line in Coconut source)
 
 
-@_coconut_tco  #498 (line in Coconut source)
 def sconcat(ne: NonEmpty[T.Any]) -> T.Any:  #498 (line in Coconut source)
     """
     sconcat :: Semigroup a => NonEmpty a -> a
     """  #501 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: mappend, 2: ne.head}, 3, ())))(ne.tail)  #502 (line in Coconut source)
+    return (reduce)(mappend, ne.tail, ne.head)  #502 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sconcat)  #498 (line in Coconut source)

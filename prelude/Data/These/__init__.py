@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xee04bd72
+# __coconut_hash__ = 0x6238b5f0
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/These/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ Data.Semialign aligns two structures into one of Theses.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1405,12 +1405,11 @@ def partitionThese(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_6, _co
 
     return ([t.x for t in _coconut_where_items_0 if (isinstance)(t, This)], [t.y for t in _coconut_where_items_0 if (isinstance)(t, That)], [(t.x, t.y) for t in _coconut_where_items_0 if (isinstance)(t, These)])  #166 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(partitionThese)  #161 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #166 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #166 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #174 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #174 (line in Coconut source)
 
 def partitionHereThere(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_7, _coconut_typevar_B_6]]) -> (_coconut.typing.Tuple[list[_coconut_typevar_A_7], list[_coconut_typevar_B_6]]):  #174 (line in Coconut source)
     """
@@ -1422,10 +1421,10 @@ def partitionHereThere(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_7,
 
     return ([t.x for t in _coconut_where_items_1 if not (isinstance)(t, That)], [t.y for t in _coconut_where_items_1 if not (isinstance)(t, This)])  #179 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(partitionHereThere)  #174 (line in Coconut source)
 
 
+@_coconut_tco  #186 (line in Coconut source)
 def partitionEithersNE(es: _coconut.typing.Iterable[T.Any]) -> These_[T.Any, T.Any]:  #186 (line in Coconut source)
     """
     partitionEithersNE :: NonEmpty (Either a b) -> These (NonEmpty a) (NonEmpty b)
@@ -1434,8 +1433,7 @@ def partitionEithersNE(es: _coconut.typing.Iterable[T.Any]) -> These_[T.Any, T.A
     _coconut_where_lefts_0, _coconut_where_rights_0 = partitionEithers(es)  #192 (line in Coconut source)
 
 
-    return _from_parts(nonEmpty(_coconut_where_lefts_0), nonEmpty(_coconut_where_rights_0))  #191 (line in Coconut source)
-
+    return _coconut_tail_call_of(_from_parts)(nonEmpty(_coconut_where_lefts_0), nonEmpty(_coconut_where_rights_0))  #191 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(partitionEithersNE)  #186 (line in Coconut source)
 
@@ -1562,6 +1560,7 @@ else:  #195 (line in Coconut source)
 
 
 
+@_coconut_tco  #205 (line in Coconut source)
 def undistrThesePair(pair: (_coconut.typing.Tuple[These_[T.Any, T.Any], These_[T.Any, T.Any]])) -> These_[T.Any, T.Any]:  #205 (line in Coconut source)
     """
     undistrThesePair :: (These a c, These b c) -> These (a, b) c
@@ -1570,12 +1569,12 @@ def undistrThesePair(pair: (_coconut.typing.Tuple[These_[T.Any, T.Any], These_[T
     _coconut_where_first_0, _coconut_where_second_0 = pair  #214 (line in Coconut source)
 
 
-    return _from_parts(liftA2(lambda a, b: (a, b), justHere(_coconut_where_first_0), justHere(_coconut_where_second_0)), (alt)(justThere(_coconut_where_first_0), justThere(_coconut_where_second_0)))  #210 (line in Coconut source)
-
+    return _coconut_tail_call_of(_from_parts)(liftA2(lambda a, b: (a, b), justHere(_coconut_where_first_0), justHere(_coconut_where_second_0)), (alt)(justThere(_coconut_where_first_0), justThere(_coconut_where_second_0)))  #210 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(undistrThesePair)  #205 (line in Coconut source)
 
 
+@_coconut_tco  #217 (line in Coconut source)
 def distrPairThese(pair: (_coconut.typing.Tuple[These_[T.Any, T.Any], T.Any])) -> These_[T.Any, T.Any]:  #217 (line in Coconut source)
     """
     distrPairThese :: (These a b, c) -> These (a, c) (b, c)
@@ -1583,8 +1582,7 @@ def distrPairThese(pair: (_coconut.typing.Tuple[These_[T.Any, T.Any], T.Any])) -
     _coconut_where_t_0, _coconut_where_c_0 = pair  #222 (line in Coconut source)
 
 
-    return _coconut_where_t_0.__bimap__(lambda a: (a, _coconut_where_c_0), lambda b: (b, _coconut_where_c_0))  #221 (line in Coconut source)
-
+    return _coconut_tail_call_of(_coconut_where_t_0.__bimap__)(lambda a: (a, _coconut_where_c_0), lambda b: (b, _coconut_where_c_0))  #221 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(distrPairThese)  #217 (line in Coconut source)
 

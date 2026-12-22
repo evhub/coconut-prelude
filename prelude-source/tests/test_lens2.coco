@@ -307,6 +307,7 @@ def test_indexed() -> None:
     assert L.ifoldrOf(L.ifolded, (i, x, acc) => [(i, x), *acc], [], "ab") == [(0, "a"), (1, "b")]
     assert L.ifindMOf(L.ifolded, (i, x) => Just(i == 1), "abc") == Just(Just((1, "b")))
     assert L.imapAccumLOf(L.itraversed, (i, acc, x) => (acc + x, i * x), 0, [5, 6]) == (11, [0, 6])
+    assert L.imapAccumROf(L.itraversed, (i, acc, x) => (acc + x, (i, acc)), 0, [5, 6]) == (11, [(0, 6), (1, 0)])
     assert 5 ^@. L.ilike("i", "x") == ("i", "x")
     assert (1, 2) ^@. L.selfIndex .. L._1 == ((1, 2), 1)
     assert [Just(1), nothing] ^@.. L.itraversed .. L._Just == [(0, 1)]

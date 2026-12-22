@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcd7a0341
+# __coconut_hash__ = 0xb5fac19a
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/Graph.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ all of fgl's own are the same as Gr, which is the only one here.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -623,7 +623,6 @@ def newNodes(n: int, g: Gr[T.Any, T.Any]) -> T.List[int]:  #255 (line in Coconut
 
     return list(range(_coconut_where_start_0, _coconut_where_start_0 + n))  #260 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(newNodes)  #255 (line in Coconut source)
 
 
@@ -704,6 +703,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(delEdge)  #298 (line in Coconut
 _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #306 (line in Coconut source)
 _coconut_typevar_B_20 = _coconut.typing.TypeVar("_coconut_typevar_B_20", infer_variance=True)  #306 (line in Coconut source)
 
+@_coconut_tco  #306 (line in Coconut source)
 def delLEdge(edge: LEdge[_coconut_typevar_B_20], g: Gr[_coconut_typevar_A_17, _coconut_typevar_B_20]) -> Gr[_coconut_typevar_A_17, _coconut_typevar_B_20]:  #306 (line in Coconut source)
     """
     delLEdge :: (DynGraph gr, Eq b) => LEdge b -> gr a b -> gr a b
@@ -712,15 +712,15 @@ def delLEdge(edge: LEdge[_coconut_typevar_B_20], g: Gr[_coconut_typevar_A_17, _c
     _coconut_where_v_0, _coconut_where_w_0, _coconut_where_l_0 = edge  #312 (line in Coconut source)
 
 
-    return _del_edges_to(_coconut_where_v_0, _coconut_where_w_0, (lambda ls: ls if _coconut_where_l_0 not in ls else ls[:ls.index(_coconut_where_l_0)] + ls[ls.index(_coconut_where_l_0) + 1:]), g)  #311 (line in Coconut source)
-
+    return _coconut_tail_call_of(_del_edges_to)(_coconut_where_v_0, _coconut_where_w_0, (lambda ls: ls if _coconut_where_l_0 not in ls else ls[:ls.index(_coconut_where_l_0)] + ls[ls.index(_coconut_where_l_0) + 1:]), g)  #311 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(delLEdge)  #306 (line in Coconut source)
 
 
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #311 (line in Coconut source)
-_coconut_typevar_B_21 = _coconut.typing.TypeVar("_coconut_typevar_B_21", infer_variance=True)  #311 (line in Coconut source)
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #315 (line in Coconut source)
+_coconut_typevar_B_21 = _coconut.typing.TypeVar("_coconut_typevar_B_21", infer_variance=True)  #315 (line in Coconut source)
 
+@_coconut_tco  #315 (line in Coconut source)
 def delAllLEdge(edge: LEdge[_coconut_typevar_B_21], g: Gr[_coconut_typevar_A_18, _coconut_typevar_B_21]) -> Gr[_coconut_typevar_A_18, _coconut_typevar_B_21]:  #315 (line in Coconut source)
     """
     delAllLEdge :: (DynGraph gr, Eq b) => LEdge b -> gr a b -> gr a b
@@ -728,15 +728,14 @@ def delAllLEdge(edge: LEdge[_coconut_typevar_B_21], g: Gr[_coconut_typevar_A_18,
     _coconut_where_v_1, _coconut_where_w_1, _coconut_where_l_1 = edge  #320 (line in Coconut source)
 
 
-    return _del_edges_to(_coconut_where_v_1, _coconut_where_w_1, (lambda ls: tuple((m for m in ls if m != _coconut_where_l_1))), g)  #319 (line in Coconut source)
-
+    return _coconut_tail_call_of(_del_edges_to)(_coconut_where_v_1, _coconut_where_w_1, (lambda ls: tuple((m for m in ls if m != _coconut_where_l_1))), g)  #319 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(delAllLEdge)  #315 (line in Coconut source)
 
 
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #319 (line in Coconut source)
-_coconut_typevar_B_22 = _coconut.typing.TypeVar("_coconut_typevar_B_22", infer_variance=True)  #319 (line in Coconut source)
-_coconut_typevar_C_7 = _coconut.typing.TypeVar("_coconut_typevar_C_7", infer_variance=True)  #319 (line in Coconut source)
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #323 (line in Coconut source)
+_coconut_typevar_B_22 = _coconut.typing.TypeVar("_coconut_typevar_B_22", infer_variance=True)  #323 (line in Coconut source)
+_coconut_typevar_C_7 = _coconut.typing.TypeVar("_coconut_typevar_C_7", infer_variance=True)  #323 (line in Coconut source)
 
 def insNodes(ns: _coconut.typing.Iterable[LNode[_coconut_typevar_A_19]], g: Gr[_coconut_typevar_C_7, _coconut_typevar_B_22]) -> Gr[_coconut.typing.Union[_coconut_typevar_A_19, _coconut_typevar_C_7], _coconut_typevar_B_22]:  #323 (line in Coconut source)
     """
@@ -845,14 +844,13 @@ def _context_in(c: Context[_coconut_typevar_A_25, _coconut_typevar_B_28], g: Gr[
 
     return ([(l, w) for l, w in _coconut_where_ps_0 if w in g or w == _coconut_where_v_2], _coconut_where_v_2, _coconut_where_a_0, [(l, w) for l, w in _coconut_where_ss_0 if w in g or w == _coconut_where_v_2])  #380 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_context_in)  #378 (line in Coconut source)
 
 
-_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #380 (line in Coconut source)
-_coconut_typevar_B_29 = _coconut.typing.TypeVar("_coconut_typevar_B_29", infer_variance=True)  #380 (line in Coconut source)
+_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #384 (line in Coconut source)
+_coconut_typevar_B_29 = _coconut.typing.TypeVar("_coconut_typevar_B_29", infer_variance=True)  #384 (line in Coconut source)
 
-@_coconut_tco  #380 (line in Coconut source)
+@_coconut_tco  #384 (line in Coconut source)
 def labnfilter(pred: _coconut.typing.Callable[[LNode[_coconut_typevar_A_26]], bool], g: Gr[_coconut_typevar_A_26, _coconut_typevar_B_29]) -> Gr[_coconut_typevar_A_26, _coconut_typevar_B_29]:  #384 (line in Coconut source)
     """
     labnfilter :: Graph gr => (LNode a -> Bool) -> gr a b -> gr a b
@@ -895,6 +893,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(labfilter)  #399 (line in Cocon
 _coconut_typevar_A_29 = _coconut.typing.TypeVar("_coconut_typevar_A_29", infer_variance=True)  #406 (line in Coconut source)
 _coconut_typevar_B_32 = _coconut.typing.TypeVar("_coconut_typevar_B_32", infer_variance=True)  #406 (line in Coconut source)
 
+@_coconut_tco  #406 (line in Coconut source)
 def subgraph(vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_29, _coconut_typevar_B_32]) -> Gr[_coconut_typevar_A_29, _coconut_typevar_B_32]:  #406 (line in Coconut source)
     """
     subgraph :: DynGraph gr => [Node] -> gr a b -> gr a b
@@ -905,16 +904,15 @@ def subgraph(vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_29, _co
 # Inspection:
 
 
-    return nfilter((_coconut_complex_partial(_coconut_in, {1: _coconut_where_kept_0}, 2, ())), g)  #410 (line in Coconut source)
-
+    return _coconut_tail_call_of(nfilter)((_coconut_complex_partial(_coconut_in, {1: _coconut_where_kept_0}, 2, ())), g)  #410 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(subgraph)  #406 (line in Coconut source)
 
 
-_coconut_typevar_A_30 = _coconut.typing.TypeVar("_coconut_typevar_A_30", infer_variance=True)  #410 (line in Coconut source)
-_coconut_typevar_B_33 = _coconut.typing.TypeVar("_coconut_typevar_B_33", infer_variance=True)  #410 (line in Coconut source)
+_coconut_typevar_A_30 = _coconut.typing.TypeVar("_coconut_typevar_A_30", infer_variance=True)  #417 (line in Coconut source)
+_coconut_typevar_B_33 = _coconut.typing.TypeVar("_coconut_typevar_B_33", infer_variance=True)  #417 (line in Coconut source)
 
-@_coconut_tco  #410 (line in Coconut source)
+@_coconut_tco  #417 (line in Coconut source)
 def context(g: Gr[_coconut_typevar_A_30, _coconut_typevar_B_33], v: int) -> Context[_coconut_typevar_A_30, _coconut_typevar_B_33]:  #417 (line in Coconut source)
     """
     context :: Graph gr => gr a b -> Node -> Context a b
@@ -1179,11 +1177,10 @@ def hasLEdge(g: Gr[T.Any, _coconut_typevar_B_39], edge: LEdge[_coconut_typevar_B
 
     return (_coconut_where_w_2, _coconut_where_l_2) in lsuc(g, _coconut_where_v_3)  #543 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasLEdge)  #539 (line in Coconut source)
 
 
-_coconut_typevar_B_40 = _coconut.typing.TypeVar("_coconut_typevar_B_40", infer_variance=True)  #543 (line in Coconut source)
+_coconut_typevar_B_40 = _coconut.typing.TypeVar("_coconut_typevar_B_40", infer_variance=True)  #547 (line in Coconut source)
 
 def hasNeighborAdj(g: Gr[T.Any, _coconut_typevar_B_40], v: int, adj: (_coconut.typing.Tuple[_coconut_typevar_B_40, int])) -> bool:  #547 (line in Coconut source)
     """
@@ -1277,11 +1274,10 @@ def lsuc_(c: Context[T.Any, _coconut_typevar_B_42]) -> T.List[(_coconut.typing.T
 
     return [(w, l) for l, w in _coconut_where_ss_1] + [(w, l) for l, w in _coconut_where_ps_1 if w == _coconut_where_v_4]  #605 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lsuc_)  #600 (line in Coconut source)
 
 
-_coconut_typevar_B_43 = _coconut.typing.TypeVar("_coconut_typevar_B_43", infer_variance=True)  #605 (line in Coconut source)
+_coconut_typevar_B_43 = _coconut.typing.TypeVar("_coconut_typevar_B_43", infer_variance=True)  #609 (line in Coconut source)
 
 def lpre_(c: Context[T.Any, _coconut_typevar_B_43]) -> T.List[(_coconut.typing.Tuple[int, _coconut_typevar_B_43])]:  #609 (line in Coconut source)
     """
@@ -1291,7 +1287,6 @@ def lpre_(c: Context[T.Any, _coconut_typevar_B_43]) -> T.List[(_coconut.typing.T
 
 
     return [(w, l) for l, w in _coconut_where_ps_2] + [(w, l) for l, w in _coconut_where_ss_2 if w == _coconut_where_v_5]  #613 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lpre_)  #609 (line in Coconut source)
 

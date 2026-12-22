@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1bb10685
+# __coconut_hash__ = 0xcaa52ae1
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Safe/Exact.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ aren't lazy.)
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -106,27 +106,31 @@ from prelude.Safe.Foldable import _def  #19 (line in Coconut source)
 from prelude.Safe.Foldable import _note  #19 (line in Coconut source)
 
 
+@_coconut_tco  #22 (line in Coconut source)
 def _split(n: int, xs: T.Any) -> Maybe[(_coconut.typing.Tuple[T.Any, T.Any])]:  #22 (line in Coconut source)
     _coconut_where_items_0 = xs if (isinstance)(xs, _Sequence) else list(xs)  #24 (line in Coconut source)
 
 
-    return Just((_coconut_where_items_0[:n], _coconut_where_items_0[n:])) if 0 <= n <= len(_coconut_where_items_0) else nothing  #23 (line in Coconut source)
-
+    if 0 <= n <= len(_coconut_where_items_0):  #23 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((_coconut_where_items_0[:n], _coconut_where_items_0[n:]))  #23 (line in Coconut source)
+    return nothing  #23 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split)  #22 (line in Coconut source)
 
 
+@_coconut_tco  #27 (line in Coconut source)
 def _zipped(func: _coconut.typing.Callable[..., T.Any], *xss: _coconut.typing.Iterable[T.Any]) -> Maybe[T.List[T.Any]]:  #27 (line in Coconut source)
     _coconut_where_items_1 = [list(xs) for xs in xss]  #29 (line in Coconut source)
 
 
-    return Just([func(*row) for row in zip(*_coconut_where_items_1)]) if all_equal(map(len, _coconut_where_items_1)) else nothing  #28 (line in Coconut source)
-
+    if all_equal(map(len, _coconut_where_items_1)):  #28 (line in Coconut source)
+        return _coconut_tail_call_of(Just)([func(*row) for row in zip(*_coconut_where_items_1)])  #28 (line in Coconut source)
+    return nothing  #28 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_zipped)  #27 (line in Coconut source)
 
 
-@_coconut_tco  #28 (line in Coconut source)
+@_coconut_tco  #32 (line in Coconut source)
 def takeExactMay(n: int, xs: T.Any) -> Maybe[T.Any]:  #32 (line in Coconut source)
     """
     takeExactMay :: Int -> [a] -> Maybe [a]

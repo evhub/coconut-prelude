@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x44740f1d
+# __coconut_hash__ = 0xba80f80c
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/GHC/Stack.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ tail call isn't on the stack, since Coconut optimizes tail calls (use
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -191,9 +191,17 @@ def _location(frame: _types.FrameType, line: int) -> SrcLoc:  #44 (line in Cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_location)  #44 (line in Coconut source)
 
 
+@_coconut_tco  #55 (line in Coconut source)
 def _is_runtime(frame: _types.FrameType) -> bool:  #55 (line in Coconut source)
     """Whether frame is in Coconut's runtime (the header, or the __coconut__ module)."""  #56 (line in Coconut source)
-    return (frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__" or frame.f_code.co_name.startswith(("_coconut", "tail_call_optimized_func")))  #57 (line in Coconut source)
+    if TYPE_CHECKING:  #57 (line in Coconut source)
+        return (frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__" or frame.f_code.co_name.startswith(("_coconut", "tail_call_optimized_func")))  #57 (line in Coconut source)
+    else:  #57 (line in Coconut source)
+        _coconut_tail_operand_0 = frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__"  #57 (line in Coconut source)
+        if _coconut_tail_operand_0:  #57 (line in Coconut source)
+            return _coconut_tail_operand_0  #57 (line in Coconut source)
+        return _coconut_tail_call_of(frame.f_code.co_name.startswith)(("_coconut", "tail_call_optimized_func"))  #57 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_runtime)  #55 (line in Coconut source)
@@ -214,11 +222,10 @@ def _stack_from(innermost: _types.FrameType) -> CallStack:  #72 (line in Coconut
 
     return CallStack(tuple(((callee.f_code.co_name, _location(caller, caller.f_lineno)) for callee, caller in zip(_coconut_where_frames_0, _coconut_where_frames_0[1:]))))  #74 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_stack_from)  #72 (line in Coconut source)
 
 
-@_coconut_tco  #74 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
 def callStack() -> CallStack:  #81 (line in Coconut source)
     """
     callStack :: HasCallStack => CallStack

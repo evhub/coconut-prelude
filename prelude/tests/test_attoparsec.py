@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xffc5e6b
+# __coconut_hash__ = 0xee719f6a
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/tests/test_attoparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -233,7 +233,7 @@ def test_results() -> None:  #58 (line in Coconut source)
     assert (eitherResult(partial), eitherResult(Fail("", ["a", "b"], "x"))) == (Left("Result: incomplete input"), Left("a > b: x"))  #63 (line in Coconut source)
     assert show(Done("a", Just(1))) == 'Done "a" (Just 1)' and show(Fail("a", ["b",], "c")) == 'Fail "a" ["b"] "c"'  #66 (line in Coconut source)
     assert show(Just(partial)) == "Just (Partial _)"  #67 (line in Coconut source)
-    assert (_coconut_complex_partial(feed, {1: "2 "}, 2, ()))(fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), partial)) == Done(" ", 13) and fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Fail("", [], "x")) == Fail("", [], "x")  #68 (line in Coconut source)
+    assert (feed)(fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), partial), "2 ") == Done(" ", 13) and fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Fail("", [], "x")) == Fail("", [], "x")  #68 (line in Coconut source)
     assert compareResults(partial, partial) == nothing and compareResults(Done("", 1), Done("", 1)) == Just(True)  #71 (line in Coconut source)
     assert compareResults(partial, Done("", 1)) == Just(False)  #72 (line in Coconut source)
 
@@ -480,11 +480,11 @@ def test_pieces_make_no_difference() -> None:  #298 (line in Coconut source)
 # (from QC.Rechunked: how the input is divided up doesn't change the result)
     parsers = [takeWhile(isAlpha), takeWhile1(isDigit), string("ab"), stringCI("aB"), many(letter), double, sepBy(decimal, char(",")), takeTill(isSpace), endOfInput, match_(many((_coconut_op_U3c_U7c_U3e)(string("a"), string("bb")))), scan(3, lambda n, _: Just(n - 1) if n else nothing), peekChar, atEnd, (_coconut_op_U2a_U3e)(AC.lookAhead(take(2)), take(1)), (_coconut_op_U3c_U7c_U3e)(asciiCI("ab"), takeText)]  #300 (line in Coconut source)
 
+    @_coconut_tco  #315 (line in Coconut source)
     def same(chars: T.List[int], size: int) -> bool:  #315 (line in Coconut source)
         _coconut_where_s_0 = "".join(("aAbB1.,e- "[n % 10] for n in chars))  #317 (line in Coconut source)
 
-        return all((in_pieces(p, _coconut_where_s_0, abs(size) + 1) == feed(parse(p, _coconut_where_s_0), "") for p in parsers))  #316 (line in Coconut source)
-
+        return _coconut_tail_call_of(all)((in_pieces(p, _coconut_where_s_0, abs(size) + 1) == feed(parse(p, _coconut_where_s_0), "") for p in parsers))  #316 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(same, None, {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #315 (line in Coconut source)
 

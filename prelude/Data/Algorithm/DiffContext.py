@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x66e032e5
+# __coconut_hash__ = 0xaa7079c7
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Algorithm/DiffContext.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ the elements around each difference, as diff -u does.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -286,13 +286,12 @@ def _hunks(pieces: T.List[T.Any]) -> T.List[T.Any]:  #59 (line in Coconut source
 
     return [[run for run in pieces[start:end] if not (_is_both(run) and not run.first)] for start, end in zip([0,] + [i + 1 for i in _coconut_where_breaks_0], _coconut_where_breaks_0 + [len(pieces),])]  #61 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hunks)  #59 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #61 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #68 (line in Coconut source)
 
-@_coconut_tco  #61 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
 def getContextDiffNumbered(context: Maybe[int], xs: _coconut.typing.Sequence[Numbered[_coconut_typevar_A_5]], ys: _coconut.typing.Sequence[Numbered[_coconut_typevar_A_5]]) -> ContextDiff[Numbered[_coconut_typevar_A_5]]:  #68 (line in Coconut source)
     """
     getContextDiffNumbered :: Eq a => Maybe Int -> [Numbered a] -> [Numbered a] -> ContextDiff (Numbered a)
@@ -517,11 +516,10 @@ def _hunk_lines(pretty: _coconut.typing.Callable[[T.Any], str], hunk: T.Any) -> 
 
     return ["@@ -{_coconut_format_0} +{_coconut_format_1} @@".format(_coconut_format_0=(_shown_span(_coconut_where_olds_0)), _coconut_format_1=(_shown_span(_coconut_where_news_0))),] + [line for run in hunk for line in _shown_run(pretty, run)]  #115 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hunk_lines)  #114 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #115 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #120 (line in Coconut source)
 
 def prettyContextDiff(old: str, new: str, diff: ContextDiff[Numbered[_coconut_typevar_A_8]], pretty: _coconut.typing.Callable[[_coconut_typevar_A_8], str]=str) -> str:  #120 (line in Coconut source)
     """

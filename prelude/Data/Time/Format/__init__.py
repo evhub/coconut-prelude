@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x799629bb
+# __coconut_hash__ = 0x72dba3c5
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ minutes and %M of the hour, %s seconds and %S of the minute, and %Es and
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -643,7 +643,6 @@ def _count(t: _Duration, unit: int, per: _coconut.typing.Optional[int]) -> _Num:
 
     return _Num(_coconut_where_whole_0 if per is None else quotRem(_coconut_where_whole_0, per)[1], "0", 1)  #245 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_count)  #243 (line in Coconut source)
 
 
@@ -654,11 +653,10 @@ def _decimal_seconds(pico: int) -> _Text:  #249 (line in Coconut source)
 #: the specifiers for lengths of time
     return _Text(("-" if pico < 0 else "") + "{_coconut_format_0}.{_coconut_format_1:012d}".format(_coconut_format_0=(_coconut_where_seconds_0), _coconut_format_1=(_coconut_where_rest_0)).rstrip("0").rstrip("."))  #250 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decimal_seconds)  #249 (line in Coconut source)
 
 
-_duration_specs: T.Dict[str, _coconut.typing.Callable[[_Duration], T.Any]] = {"y": lambda t: _Num(quot(t.months, 12), "0", 1), "b": lambda t: _Num(t.months, "0", 1), "B": lambda t: _Num(quotRem(t.months, 12)[1], "0", 2), "w": lambda t: _count(t, 7 * 86400, None), "d": lambda t: _count(t, 86400, None), "D": lambda t: _count(t, 86400, 7), "h": lambda t: _count(t, 3600, None), "H": lambda t: _count(t, 3600, 24)._replace(width=2), "m": lambda t: _count(t, 60, None), "M": lambda t: _count(t, 60, 60)._replace(width=2), "s": lambda t: _count(t, 1, None), "S": lambda t: _count(t, 1, 60)._replace(width=2), "Es": lambda t: _decimal_seconds(t.pico), "ES": lambda t: _decimal_seconds(quotRem(t.pico, 60 * _PICO)[1])}  #250 (line in Coconut source)
+_duration_specs: T.Dict[str, _coconut.typing.Callable[[_Duration], T.Any]] = {"y": lambda t: _Num(quot(t.months, 12), "0", 1), "b": lambda t: _Num(t.months, "0", 1), "B": lambda t: _Num(quotRem(t.months, 12)[1], "0", 2), "w": lambda t: _count(t, 7 * 86400, None), "d": lambda t: _count(t, 86400, None), "D": lambda t: _count(t, 86400, 7), "h": lambda t: _count(t, 3600, None), "H": lambda t: _count(t, 3600, 24)._replace(width=2), "m": lambda t: _count(t, 60, None), "M": lambda t: _count(t, 60, 60)._replace(width=2), "s": lambda t: _count(t, 1, None), "S": lambda t: _count(t, 1, 60)._replace(width=2), "Es": lambda t: _decimal_seconds(t.pico), "ES": lambda t: _decimal_seconds(quotRem(t.pico, 60 * _PICO)[1])}  #255 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #255 (line in Coconut source)
 
 #: the specifiers for months
@@ -1510,7 +1508,6 @@ def _seconds(fields: T.Dict[str, str]) -> _Fraction:  #447 (line in Coconut sour
 
 
     return _Fraction(int(fields.get("S", "0"))) + _coconut_where_fraction_0  #448 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_seconds)  #447 (line in Coconut source)
 

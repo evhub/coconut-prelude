@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf77ab4e
+# __coconut_hash__ = 0x6f8ef4df
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Control/Arrow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ the Monad operator here), or Coconut's ..> and <.. for functions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1247,6 +1247,7 @@ else:  #173 (line in Coconut source)
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #187 (line in Coconut source)
 _coconut_typevar_B_11 = _coconut.typing.TypeVar("_coconut_typevar_B_11", infer_variance=True)  #187 (line in Coconut source)
 
+@_coconut_tco  #187 (line in Coconut source)
 def app(pair: (_coconut.typing.Tuple[_coconut.typing.Callable[[_coconut_typevar_A_11], _coconut_typevar_B_11], _coconut_typevar_A_11])) -> _coconut_typevar_B_11:  #187 (line in Coconut source)
     """
     app :: ArrowApply a => a (a b c, b) c
@@ -1256,8 +1257,7 @@ def app(pair: (_coconut.typing.Tuple[_coconut.typing.Callable[[_coconut_typevar_
     _coconut_where_f_0, _coconut_where_x_0 = pair  #194 (line in Coconut source)
 
 
-    return _coconut_where_f_0(_coconut_where_x_0)  #193 (line in Coconut source)
-
+    return _coconut_tail_call_of(_coconut_where_f_0)(_coconut_where_x_0)  #193 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(app)  #187 (line in Coconut source)
 

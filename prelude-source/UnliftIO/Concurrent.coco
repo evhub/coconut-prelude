@@ -1,0 +1,118 @@
+"""
+UnliftIO.Concurrent (the unliftio package): Control.Concurrent, for any
+MonadUnliftIO.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.Control.Concurrent import (
+    ThreadId,
+    rtsSupportsBoundThreads,
+)  # NOQA (re-exported)
+import prelude.Control.Concurrent as _Concurrent
+from prelude.Control.Monad.IO.Unlift import lifted, unlifted
+from prelude.Control.Monad.IO.Unlift import _with_unmask
+from prelude.UnliftIO.Chan import (
+    Chan,
+    newChan,
+    writeChan,
+    readChan,
+    dupChan,
+    getChanContents,
+    writeList2Chan,
+)  # NOQA (re-exported)
+from prelude.UnliftIO.MVar import (
+    MVar,
+    newEmptyMVar,
+    newMVar,
+    takeMVar,
+    putMVar,
+    readMVar,
+    swapMVar,
+    tryTakeMVar,
+    tryPutMVar,
+    isEmptyMVar,
+    withMVar,
+    withMVarMasked,
+    modifyMVar,
+    modifyMVar_,
+    modifyMVarMasked,
+    modifyMVarMasked_,
+    tryReadMVar,
+    mkWeakMVar,
+)  # NOQA (re-exported)
+
+myThreadId: T.Any = liftIO(_Concurrent.myThreadId)
+getNumCapabilities: T.Any = liftIO(_Concurrent.getNumCapabilities)
+yield_: T.Any = liftIO(_Concurrent.yield_)
+isCurrentThreadBound: T.Any = liftIO(_Concurrent.isCurrentThreadBound)
+killThread = lifted(_Concurrent.killThread)
+throwTo = lifted(_Concurrent.throwTo)
+threadCapability = lifted(_Concurrent.threadCapability)
+threadDelay = lifted(_Concurrent.threadDelay)
+threadWaitRead = lifted(_Concurrent.threadWaitRead)
+threadWaitWrite = lifted(_Concurrent.threadWaitWrite)
+mkWeakThreadId = lifted(_Concurrent.mkWeakThreadId)
+
+# (taking actions, in the arguments with these positions)
+forkIO = unlifted(_Concurrent.forkIO, 0)
+forkFinally = unlifted(_Concurrent.forkFinally, 0, 1)
+forkOn = unlifted(_Concurrent.forkOn, 1)
+forkOS = unlifted(_Concurrent.forkOS, 0)
+runInBoundThread = unlifted(_Concurrent.runInBoundThread, 0)
+runInUnboundThread = unlifted(_Concurrent.runInUnboundThread, 0)
+
+# (taking functions that get another one, which runs an action unmasked)
+forkIOWithUnmask = _with_unmask(_Concurrent.forkIOWithUnmask, 0)
+forkOnWithUnmask = _with_unmask(_Concurrent.forkOnWithUnmask, 1)
+
+
+__all__ = [
+    "ThreadId",
+    "myThreadId",
+    "forkIO",
+    "forkFinally",
+    "killThread",
+    "throwTo",
+    "forkOn",
+    "getNumCapabilities",
+    "threadCapability",
+    "yield_",
+    "threadDelay",
+    "threadWaitRead",
+    "threadWaitWrite",
+    "rtsSupportsBoundThreads",
+    "forkOS",
+    "isCurrentThreadBound",
+    "runInBoundThread",
+    "runInUnboundThread",
+    "mkWeakThreadId",
+    "forkIOWithUnmask",
+    "forkOnWithUnmask",
+    "Chan",
+    "newChan",
+    "writeChan",
+    "readChan",
+    "dupChan",
+    "getChanContents",
+    "writeList2Chan",
+    "MVar",
+    "newEmptyMVar",
+    "newMVar",
+    "takeMVar",
+    "putMVar",
+    "readMVar",
+    "swapMVar",
+    "tryTakeMVar",
+    "tryPutMVar",
+    "isEmptyMVar",
+    "withMVar",
+    "withMVarMasked",
+    "modifyMVar",
+    "modifyMVar_",
+    "modifyMVarMasked",
+    "modifyMVarMasked_",
+    "tryReadMVar",
+    "mkWeakMVar",
+]

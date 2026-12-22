@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x99fd22d5
+# __coconut_hash__ = 0x5d655c78
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Text/Read/Lex.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Haskell tokens.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -496,6 +496,7 @@ def readIntP(base: int, is_digit: _coconut.typing.Callable[[str], bool], digit_v
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readIntP)  #94 (line in Coconut source)
 
 
+@_coconut_tco  #101 (line in Coconut source)
 def numberToFixed(base: int, n: Number) -> Maybe[(_coconut.typing.Tuple[int, int])]:  #101 (line in Coconut source)
     """
     numberToFixed :: Integer -> Number -> Maybe (Integer, Integer)
@@ -505,12 +506,14 @@ def numberToFixed(base: int, n: Number) -> Maybe[(_coconut.typing.Tuple[int, int
     _coconut_where_whole_0, _coconut_where___0, _coconut_where_frac_0 = repr(n.n).partition(".")  #108 (line in Coconut source)
 
 
-    return nothing if "e" in repr(n.n) else Just((int(_coconut_where_whole_0), int(_coconut_where_frac_0[:base].ljust(base, "0") or "0")))  #107 (line in Coconut source)
-
+    if "e" in repr(n.n):  #107 (line in Coconut source)
+        return nothing  #107 (line in Coconut source)
+    return _coconut_tail_call_of(Just)((int(_coconut_where_whole_0), int(_coconut_where_frac_0[:base].ljust(base, "0") or "0")))  #107 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(numberToFixed)  #101 (line in Coconut source)
 
 
+@_coconut_tco  #111 (line in Coconut source)
 def numberToRangedRational(exponents: (_coconut.typing.Tuple[int, int]), n: Number) -> Maybe[_Fraction]:  #111 (line in Coconut source)
     """
     numberToRangedRational :: (Int, Int) -> Number -> Maybe Rational
@@ -523,13 +526,14 @@ def numberToRangedRational(exponents: (_coconut.typing.Tuple[int, int]), n: Numb
 
 #: lexChar :: ReadP Lexeme
 #: -- one character, perhaps escaped, as it's written in a string
-    return Just(_coconut_where_value_0) if _coconut_where_value_0 == 0 or _coconut_where_low_0 <= _coconut_where_exponent_0 <= _coconut_where_high_0 else nothing  #116 (line in Coconut source)
-
+    if _coconut_where_value_0 == 0 or _coconut_where_low_0 <= _coconut_where_exponent_0 <= _coconut_where_high_0:  #116 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_coconut_where_value_0)  #116 (line in Coconut source)
+    return nothing  #116 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(numberToRangedRational)  #111 (line in Coconut source)
 
 
-lexChar: ReadP[Lexeme] = readS_to_P(lambda s: [(Char(c), rest) for c, rest in _R.readLitChar(s)])  #116 (line in Coconut source)
+lexChar: ReadP[Lexeme] = readS_to_P(lambda s: [(Char(c), rest) for c, rest in _R.readLitChar(s)])  #124 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #124 (line in Coconut source)
 
 

@@ -1,0 +1,173 @@
+"""
+Data.PriorityQueue.FingerTree (the fingertree package): priority queues that
+are fair: values with the same priority come out in the order in which they
+were added.
+
+    q = fromList([(2, "eat"), (1, "cook"), (2, "wash up")])
+    minView(q) == Just(("cook", fromList([(2, "eat"), (2, "wash up")])))
+
+insert, add, and minView take logarithmic time at most, as does union.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.types import Maybe, Just, nothing
+import prelude.Data.FingerTree as F
+
+
+union _Prio:
+    """The first entry with the least key, if any."""
+    data _NoPrio()
+    data _Prio_(key: T.Any, value: T.Any)
+    with:
+        @staticmethod
+        def __mempty__() -> _Prio = _NoPrio()
+
+        case def __mappend__:
+            type(self, other: _Prio) -> _Prio
+            case(self, _NoPrio()) = self
+            case(_NoPrio(), other) = other
+            case(_Prio_(k1, _) as self, _Prio_(k2, _) if k1 <= k2) = self
+            case(_, other) = other
+
+
+data _Entry(key: T.Any, value: T.Any):
+    def __measure__(self) -> _Prio = _Prio_(self.key, self.value)
+
+
+@derive_data_methods
+data PQueue[K, A](entries: T.Any):
+    """
+    data PQueue k v
+    -- iterating gives the values, in ascending order of their priorities
+    """
+
+    def assocs(self) -> (K; A)[] = [*unfold(_next, self)]
+
+    def __iter__(self) -> T.Iterator[A] = (x for _, x in self.assocs())
+
+    def __toList__(self) -> A[] = [*self]
+
+    def __len__(self) -> int = len(self.entries)
+
+    def __bool__(self) -> bool = bool(self.entries)
+
+    def __getitem__(self, i: T.Any) -> T.Any = [*self][i]
+
+    def __contains__(self, x: T.Any) -> bool = x in [*self]
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` PQueue and self.assocs() == other.assocs()
+
+    def __lt__(self, other: T.Any) -> bool = self.assocs() < other.assocs()
+
+    def __hash__(self) -> int = hash(tuple(self.assocs()))
+
+    def __repr__(self) -> str = f"fromList({self.assocs()!r})"
+
+    def __showsPrec__(self, d: int) -> str -> str = showParen(
+        d > 10, showsPrec(11, self.assocs()) ..> showString("fromList ")
+    )
+
+    @staticmethod
+    def __mempty__() -> PQueue[T.Any, T.Any] = empty
+
+    def __mappend__[K2, B](self, other: PQueue[K2, B]) -> PQueue[K | K2, A | B] = union_(self, other)
+
+    def __fmap__[B](self, func: A -> B) -> PQueue[K, B] =
+        PQueue(F.fmap_((def (entry: T.Any) => _Entry(entry.key, func(entry.value))), self.entries))
+
+
+case def _next:
+    """minViewWithKey, for unfold."""
+    type(q: PQueue) -> ((T.Any; T.Any); PQueue)?
+    case(q `null`) = None
+    case(q) = (least, PQueue(F.append(before, after))) where:
+        prio = F.measure(q.entries)
+        least = (prio.key, prio.value)
+        before, first_and_after = F.split(p => p `isinstance` _Prio_ and p.key <= prio.key, q.entries)
+        after = (
+            first_and_after
+            |> F.viewl
+            |> .tail
+        )
+
+
+#: empty :: Ord k => PQueue k v
+empty: PQueue[T.Any, T.Any] = PQueue(F.empty)
+
+
+def singleton[K, A](key: K, x: A) -> PQueue[K, A] =
+    """
+    singleton :: Ord k => k -> v -> PQueue k v
+    """
+    PQueue(F.singleton(_Entry(key, x)))
+
+
+def insert[K, K2, A, B](key: K2, x: B, q: PQueue[K, A]) -> PQueue[K | K2, A | B] =
+    """
+    insert :: Ord k => k -> v -> PQueue k v -> PQueue k v
+    -- x comes out before any values that have the same priority
+    """
+    PQueue(F.cons(_Entry(key, x), q.entries))
+
+
+def add[K, K2, A, B](key: K2, x: B, q: PQueue[K, A]) -> PQueue[K | K2, A | B] =
+    """
+    add :: Ord k => k -> v -> PQueue k v -> PQueue k v
+    -- x comes out after any values that have the same priority
+    """
+    PQueue(F.snoc(q.entries, _Entry(key, x)))
+
+
+def union_[K, K2, A, B](a: PQueue[K, A], b: PQueue[K2, B]) -> PQueue[K | K2, A | B] =
+    """
+    union :: Ord k => PQueue k v -> PQueue k v -> PQueue k v
+    -- (union is a keyword in Coconut)
+    """
+    PQueue(F.append(a.entries, b.entries))
+
+
+def fromList[K, A](items: (K; A)$[]) -> PQueue[K, A] =
+    """
+    fromList :: Ord k => [(k, v)] -> PQueue k v
+    """
+    PQueue(F.fromList(starmap(_Entry, items)))
+
+
+def null(q: PQueue[T.Any, T.Any]) -> bool =
+    """
+    null :: Ord k => PQueue k v -> Bool
+    """
+    F.null(q.entries)
+
+
+def minViewWithKey[K, A](q: PQueue[K, A]) -> Maybe[((K; A); PQueue[K, A])] =
+    """
+    minViewWithKey :: Ord k => PQueue k v -> Maybe ((k, v), PQueue k v)
+    -- the least priority and its value, and the rest of the queue
+    """
+    nothing if view is None else Just(view) where:
+        view = _next(q)
+
+
+def minView[K, A](q: PQueue[K, A]) -> Maybe[(A; PQueue[K, A])] =
+    """
+    minView :: Ord k => PQueue k v -> Maybe (v, PQueue k v)
+    """
+    fmap((def (((_, x), rest)) => (x, rest)), minViewWithKey(q))
+
+
+__all__ = [
+    "insert",
+    "PQueue",
+    "empty",
+    "singleton",
+    "add",
+    "union_",
+    "fromList",
+    "null",
+    "minViewWithKey",
+    "minView",
+]

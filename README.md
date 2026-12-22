@@ -163,6 +163,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Safe` (`.Exact`, `.Foldable`) | Partial functions made safe (the safe package): `headMay`, `headDef`, `headNote`, `tailSafe`, `atMay`, `lookupJustNote`, `minimumMay`, `succSafe`, `takeExactMay`, `zipExact`, … |
 | `prelude.Data.Csv` (`.Streaming`, `.Builder`) | CSV files (the cassava package), decoded by type: `decode(Row, NoHeader(), s)`, `decodeByName(Person, s)`, `encodeDefaultOrderedByName`, custom columns with `deriveCSV`, and errors that say which record and field they're about |
 | `prelude.Data.Heap`, `prelude.Data.OrdPSQ` (`.IntPSQ`, `.HashPSQ`) | Immutable priority queues (the heaps package), and ones that are also maps, so that priorities can change (psqueues) |
+| `prelude.Data.FingerTree`, `.IntervalMap.FingerTree`, `.PriorityQueue.FingerTree` | Sequences that split and join in logarithmic time by any measure of their elements, and on top of those, maps from intervals and fair priority queues (the fingertree package) |
 | `prelude.Control.Monad.Fix`, `.Fail`, `prelude.Control.Category` | `mfix` for Maybe, Either, lists, functions, IO (`fixIO`), State, Reader, and newtypes, passing a thunk that raises `NonTermination` if forced too early; `fail`; `andThen` (`>>>`) |
 | `prelude.Control.Comonad` (`.Store`, `.Env`, `.Traced`) | Comonads (the comonad package): `extract`, `duplicate`, `extend` (`=>>`, `<<<=`), co-Kleisli composition (`=>=`, `=<=`), with instances for `NonEmpty`, `Tree`, `Identity`, and the store, environment, and traced comonads (`peeks`, `seek`, `experiment`, …); the transformers `EnvT`, `StoreT`, and `TracedT` (`.Trans`), and `.Cofree` |
 | `prelude.Control.Monad.Zip` | `mzip`, `mzipWith`, `munzip` |
@@ -182,12 +183,14 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Control.Monad.Loops` | Loops as functions (the monad-loops package): `whileM`, `untilM`, `iterateUntilM`, `unfoldM`, `whileJust`, … |
 | `prelude.Control.Monad.Par` | Parallel computations that always give the same result (the monad-par package): `spawn`, `get`, `parMap`, `runPar` |
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
+| `prelude.Control.Exception.Safe` | `catchAny`, `tryAny`, `bracket`, … that never swallow a `killThread` or a `timeout`, and whose cleanup can't be interrupted (the safe-exceptions package) |
 | `prelude.Control.Monad.Catch` (`.Pure`) | Exceptions in any monad (the exceptions package): `throwM`, `catch`, `try_`, `mask`, `bracket`, `finally_`, `generalBracket`, … for `IO`, `STM`, `Either`, and the transformers over them, where a `bracket` also releases its resource after a `Left` or a `Nothing`; and `CatchT` |
 | `prelude.Control.Monad.Trans.Control` | Functions that take `IO` actions, used in a stack of transformers (as in monad-control): `control`, `liftBaseWith`, `liftBaseOp`, … |
 | `prelude.Control.Monad.ST`, `prelude.Data.STRef` (`.Strict`, `.Lazy`) | `runST` and local mutable references |
 | `prelude.Control.Concurrent` (`.MVar`, `.Chan`, `.QSem`, `.QSemN`, `.Async`) | `forkIO`, `forkFinally`, `killThread`, `threadDelay`, `MVar`s, `Chan`s, and semaphores on Python threads, and the async package's `async_`/`wait`/`cancel`/`withAsync`/`race`/`concurrently` (the losers and siblings are cancelled) |
 | `prelude.Control.Concurrent.STM` (`.TVar`, `.TMVar`, `.TChan`, `.TQueue`, `.TBQueue`, `.TSem`, `.TArray`), `prelude.Control.Monad.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `registerDelay`, `TMVar`, `TChan` (with `dupTChan` and broadcast channels), `TQueue`, bounded `TBQueue`, `TSem`, and `TArray` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
-| `prelude.Control.Concurrent.Async` | `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative (on Coconut's `thread_map`) |
+| `prelude.Control.Concurrent.Async` | `async_`, `withAsync`, `wait`, `cancel`, `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative |
+| `prelude.UnliftIO`, `prelude.Control.Monad.IO.Unlift` | The functions above, and those for `MVar`s, `STM`, files, processes, temporary files, …, for actions that aren't plain `IO`, such as a `ReaderT` with your program's configuration (the unliftio package); also thread pools (`pooledMapConcurrently`), `Conc`, and `memoizeMVar` |
 | `prelude.Control.Parallel.Strategies` | `parMap`, `parFmap` (over any Traversable), `parBuffer` (lazily), `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
 | `prelude.Control.DeepSeq` | `force`, `deepseq`, `rnf`, `$!!`: evaluate the lazy iterators anywhere inside a value |
 | `prelude.Control.Lens` | The lens package: lenses, traversals, folds, isos, prisms, and their indexed versions, all plain functions that compose with Coconut's `..`. `view`/`^.`, `over`/`%~`, `set`/`.~`, `^..`, `^?`, `_1`…`_19`, `ix`, `at`, `traversed`, `itraversed`, `partsOf`, `holesOf`, `_Just`/`_Left`/`_Right`, `non`, `from_`, `review`, `field`, `makeLenses`, `makePrisms`, `zoom`, … |
@@ -222,7 +225,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.GHC.Stack`, `.Records`, `.Exts`, `.Float`, `.Conc` | `callStack`/`prettyCallStack`; `getField`; `the`, `sortWith`, `groupWith`; `castDoubleToWord64`, …; `threadStatus`, `labelThread`, … |
 | `prelude.Debug.Trace` | `trace`, `traceShow`, `traceShowId`, `traceM`, `traceStack`, …; `traceEvent` and `traceMarker` log to Python's `logging` |
 | `prelude.Data.Fixed` | `mod_` (`mod'`), `div_` (`div'`), `divMod_`, `showFixed` |
-| `prelude.System.IO`, `.Exit`, `.Environment` (`.Blank`) | Handles (`withFile`, `hGetLine`, `hSeek`, `hLookAhead`, `hSetBuffering`, encodings, newline modes, `openTempFile`), `exitWith`, `getArgs`, `withArgs`, `lookupEnv`, … |
+| `prelude.System.IO`, `.Exit`, `.Environment` (`.Blank`) | Handles (`withFile`, `hGetLine`, `hSeek`, `hLookAhead`, `hSetBuffering`, encodings, newline modes, `openTempFile`; `withSystemTempFile` and `withSystemTempDirectory` in `.IO.Temp`), `exitWith`, `getArgs`, `withArgs`, `lookupEnv`, … |
 | `prelude.System.IO.Error` | `IOError`s as in GHC: `mkIOError`, `ioeGetErrorType`/`ioeGetFileName`/…, `annotateIOError`, `isDoesNotExistError`, `isEOFError`, `catchIOError`, `tryIOError`, and GHC's `show` format |
 | `prelude.System.Console.GetOpt` | `getOpt`/`getOpt_` with `Permute`/`RequireOrder`/`ReturnInOrder`, `NoArg`/`ReqArg`/`OptArg`, unique prefixes of long options, and `usageInfo` (output and error messages match GHC's) |
 | `prelude.System.Timeout`, `.IO.Unsafe` | `timeout`; `unsafePerformIO` |
@@ -345,6 +348,12 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.16.0
+
+- New: `UnliftIO` and `Control.Monad.IO.Unlift`, for using `async_`, `timeout`, `withFile`, and the like directly with a `ReaderT`'s actions; `Control.Exception.Safe`, for handling exceptions without getting in the way of `killThread` and `timeout`; and `System.IO.Temp`.
+- New: `Data.FingerTree`, `Data.IntervalMap.FingerTree`, and `Data.PriorityQueue.FingerTree`.
+- Compiled with coconut-develop 3.4.0.post0.dev16.
 
 ## Changes in 0.15.0
 

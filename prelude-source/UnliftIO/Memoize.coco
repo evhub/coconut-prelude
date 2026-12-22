@@ -1,0 +1,83 @@
+"""
+UnliftIO.Memoize (the unliftio package): actions that run once, when their
+result is first needed.
+
+    @do
+    async def main() -> IO[Unit]:
+        settings = await memoizeMVar(loadSettings)
+        await runMemoized(settings)  # loads them
+        return runMemoized(settings) >>= print  # doesn't
+
+If the action throws an exception, every runMemoized throws it again.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, bind, liftIO, \fmap
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Maybe, maybe, nothing
+from prelude.Control.Concurrent.MVar import modifyMVar, newMVar
+from prelude.Control.Exception.Safe import tryAny
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.UnliftIO.Exception import fromEither
+
+
+data Memoized[A](io: T.Any) from Monadic[A]:
+    """
+    newtype Memoized a
+    -- an action that runs once
+    """
+    def __fmap__[B](self, func: A -> B) -> Memoized[B] = Memoized(fmap(func, self.io))
+
+    @staticmethod
+    def __pure__[B](x: B) -> Memoized[B] = Memoized(IO(() => x))
+
+    def __bind__[B](self, func: A -> Memoized[B]) -> Memoized[B] = Memoized(self.io `bind` (func ..> .io))
+
+    def __repr__(self) -> str = "<<Memoized>>"
+
+
+def runMemoized(memo: Memoized[T.Any]) -> T.Any =
+    """
+    runMemoized :: MonadIO m => Memoized a -> m a
+    -- the action's result, from running it if it hasn't been run yet
+    """
+    liftIO(memo.io)
+
+
+def memoizeRef(m: T.Any) -> T.Any =
+    """
+    memoizeRef :: MonadUnliftIO m => m a -> m (Memoized a)
+    -- for use from a single thread: others might run the action again
+    """
+    withRunInIO(run => newIORef(nothing) |> fmap$(ref => Memoized(
+        readIORef(ref) `bind` (known => maybe(
+            tryAny(run(m)) `bind` (result => writeIORef(ref, Just(result)) |> fmap$(const(result))),
+            result => IO(() => result),
+            known,
+        )) `bind` fromEither
+    )))
+
+
+def memoizeMVar(m: T.Any) -> T.Any =
+    """
+    memoizeMVar :: MonadUnliftIO m => m a -> m (Memoized a)
+    -- for use from any number of threads, which wait for the one that runs
+    --  the action
+    """
+    withRunInIO(run => newMVar(nothing) |> fmap$(var => Memoized(
+        modifyMVar(var, known => maybe(tryAny(run(m)), result => IO(() => result), known) |> fmap$(_known))
+        `bind` fromEither
+    )))
+
+
+def _known(result: Either[T.Any, T.Any]) -> (Maybe[T.Any]; Either[T.Any, T.Any]) = (Just(result), result)
+
+
+__all__ = [
+    "Memoized",
+    "runMemoized",
+    "memoizeRef",
+    "memoizeMVar",
+]

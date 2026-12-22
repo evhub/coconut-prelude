@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfd6d72ff
+# __coconut_hash__ = 0xb1626104
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -59,7 +59,7 @@ Names with a prime in Haskell end in an underscore (runParser_).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -2084,7 +2084,6 @@ def runParser_(p: Parsec[_coconut_typevar_A_4], state: State) -> (_coconut.typin
 
     return (_state(_coconut_where_reply_0.state, _coconut_where_reply_0.index), _result(_coconut_where_reply_0, state.statePosState))  #382 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runParser_)  #377 (line in Coconut source)
 
 
@@ -2588,18 +2587,20 @@ def observing(p: Parsec[_coconut_typevar_A_12]) -> Parsec[Either[ParseError, _co
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(observing)  #564 (line in Coconut source)
 
 
+@_coconut_tco  #575 (line in Coconut source)
 def _chunk(inp: T.Any, start: int, end: int) -> T.Any:  #575 (line in Coconut source)
     """Some tokens, as they are in a Tokens (hashable)."""  #576 (line in Coconut source)
     _coconut_where_chunk_0 = inp[start:end]  #578 (line in Coconut source)
 
 
-    return _coconut_where_chunk_0 if (isinstance)(_coconut_where_chunk_0, (str, bytes)) else tuple(_coconut_where_chunk_0)  #577 (line in Coconut source)
-
+    if (isinstance)(_coconut_where_chunk_0, (str, bytes)):  #577 (line in Coconut source)
+        return _coconut_where_chunk_0  #577 (line in Coconut source)
+    return _coconut_tail_call_of(tuple)(_coconut_where_chunk_0)  #577 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chunk)  #575 (line in Coconut source)
 
 
-@_coconut_tco  #577 (line in Coconut source)
+@_coconut_tco  #581 (line in Coconut source)
 def _item_at(st: _St, idx: int) -> ErrorItem:  #581 (line in Coconut source)
     if idx < len(st.inp):  #582 (line in Coconut source)
         return _coconut_tail_call_of(Tokens)(_chunk(st.inp, idx, idx + 1))  #582 (line in Coconut source)
@@ -2819,18 +2820,20 @@ def tokens(same: _coconut.typing.Callable[[T.Any, T.Any], bool], toks: T.Any) ->
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tokens)  #661 (line in Coconut source)
 
 
+@_coconut_tco  #670 (line in Coconut source)
 def _tokens(same: _coconut.typing.Callable[[T.Any, T.Any], bool], toks: T.Any, st: _St, idx: int) -> _Reply:  #670 (line in Coconut source)
     _coconut_where_end_0 = idx + len(toks)  #680 (line in Coconut source)
     _coconut_where_found_0 = st.inp[idx:_coconut_where_end_0]  #681 (line in Coconut source)
 
 
-    return (_Ok(_coconut_where_found_0, _coconut_where_end_0, st, _no_hints, _coconut_where_end_0 > idx) if len(_coconut_where_found_0) == len(toks) and same(toks, _coconut_where_found_0) else _failed(st, idx, Just(Tokens(_chunk(st.inp, idx, _coconut_where_end_0)) if len(_coconut_where_found_0) else EndOfInput()), _coconut.frozenset([Tokens(_chunk(toks, 0, len(toks)))])))  #671 (line in Coconut source)
-
+    if len(_coconut_where_found_0) == len(toks) and same(toks, _coconut_where_found_0):  #671 (line in Coconut source)
+        return _Ok(_coconut_where_found_0, _coconut_where_end_0, st, _no_hints, _coconut_where_end_0 > idx)  #671 (line in Coconut source)
+    return _coconut_tail_call_of(_failed)(st, idx, Just(Tokens(_chunk(st.inp, idx, _coconut_where_end_0)) if len(_coconut_where_found_0) else EndOfInput()), _coconut.frozenset([Tokens(_chunk(toks, 0, len(toks)))]))  #671 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tokens)  #670 (line in Coconut source)
 
 
-@_coconut_tco  #671 (line in Coconut source)
+@_coconut_tco  #684 (line in Coconut source)
 def chunk(toks: T.Any) -> Parsec[T.Any]:  #684 (line in Coconut source)
     """
     chunk :: MonadParsec e s m => Tokens s -> m (Tokens s)
@@ -2853,7 +2856,6 @@ def takeWhileP(name: Maybe[str], pred: _coconut.typing.Callable[[T.Any], bool]) 
 
     return _Prim(lambda st, idx: ((lambda end: (_Ok(st.inp[idx:end], end, st, _coconut_where_hints_0, end > idx))))(_span(pred, st.inp, idx)))  #698 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileP)  #692 (line in Coconut source)
 
 
@@ -2867,7 +2869,6 @@ def takeWhile1P(name: Maybe[str], pred: _coconut.typing.Callable[[T.Any], bool])
 
     return _Prim(lambda st, idx: ((lambda end: (_Ok(st.inp[idx:end], end, st, _coconut_where_hints_1, True) if end > idx else _failed(st, idx, Just(_item_at(st, idx)), _coconut_where_hints_1))))(_span(pred, st.inp, idx)))  #709 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile1P)  #704 (line in Coconut source)
 
 
@@ -2880,7 +2881,6 @@ def takeP(name: Maybe[str], n: int) -> Parsec[T.Any]:  #716 (line in Coconut sou
 
 
     return _Prim(lambda st, idx: (_Ok(st.inp[idx:idx + _coconut_where_size_0], idx + _coconut_where_size_0, st, _no_hints, _coconut_where_size_0 > 0) if idx + _coconut_where_size_0 <= len(st.inp) else _Failed(TrivialError(len(st.inp) + st.shift, Just(EndOfInput()), _named(name)), idx, st, False)))  #721 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeP)  #716 (line in Coconut source)
 

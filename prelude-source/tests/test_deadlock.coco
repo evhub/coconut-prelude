@@ -1,7 +1,10 @@
 """Tests for the exceptions of Control.Exception, exception contexts, deadlock detection, and Chan."""
 
+import signal
 import typing as T
 import threading
+
+import pytest
 
 from prelude import IO, Unit, Just, nothing, Left, Right, unIO, do, pure, bind, seqM, mappend, mempty
 from prelude.Control.Exception import (
@@ -44,6 +47,20 @@ from prelude.Control.Concurrent.STM import atomically, newTVarIO, readTVar, writ
 from prelude.System.IO.Unsafe import unsafePerformIO
 from prelude.System.Timeout import timeout
 from prelude.tests.helpers import raised
+
+
+@pytest.fixture(autouse=True)
+def without_signal_handlers():
+    """
+    Puts the default signal handlers back for each test, since deadlocks
+    aren't detected if there are others (some of pytest's plugins add some),
+    which could wake a thread.
+    """
+    handlers = [(sig, signal.getsignal(sig)) for sig in signal.valid_signals()]
+    changed = [(sig, f) for sig, f in handlers if callable(f) and f is not signal.default_int_handler]
+    consume(signal.signal(sig, signal.SIG_DFL) for sig, _ in changed)
+    yield
+    consume(signal.signal(sig, f) for sig, f in changed)
 
 
 def alone() -> bool:

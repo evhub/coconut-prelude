@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xafec482b
+# __coconut_hash__ = 0xc3a1acc2
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/Month.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Time.Calendar.Month: months of a particular year, such as 2024-01.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -180,11 +180,10 @@ def toYearMonth(m: Month) -> (_coconut.typing.Tuple[int, int]):  #53 (line in Co
 
     return (_coconut_where_year_1, _coconut_where_month_1 + 1)  #58 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toYearMonth)  #53 (line in Coconut source)
 
 
-@_coconut_tco  #58 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
 def fromYearMonthValid(year: int, month: int) -> Maybe[Month]:  #62 (line in Coconut source)
     """
     fromYearMonthValid :: Year -> MonthOfYear -> Maybe Month
@@ -251,7 +250,6 @@ def toMonthDay(day: Day) -> (_coconut.typing.Tuple[Month, int]):  #101 (line in 
 
 
     return (fromYearMonth(_coconut_where_y_0, _coconut_where_m_0), _coconut_where_d_0)  #105 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMonthDay)  #101 (line in Coconut source)
 

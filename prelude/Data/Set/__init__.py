@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe64785a1
+# __coconut_hash__ = 0x926a8830
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Set/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ ascending order as in Haskell.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -406,7 +406,6 @@ def splitMember(x: A, s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet
 
     return (_coconut_where_lo_0, x in s, _coconut_where_hi_0)  #229 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitMember)  #225 (line in Coconut source)
 
 
@@ -420,23 +419,21 @@ def map(func: _coconut.typing.Callable[[A], B], s: T.AbstractSet[A]) -> T.Frozen
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #233 (line in Coconut source)
 
 
-@_coconut_tco  #240 (line in Coconut source)
 def foldr(func: _coconut.typing.Callable[[A, T.Any], T.Any], z: T.Any, s: T.AbstractSet[A]) -> T.Any:  #240 (line in Coconut source)
     """
     foldr :: (a -> b -> b) -> b -> Set a -> b
     """  #243 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: lambda acc, x: func(x, acc), 2: z}, 3, ())))(reversed(_sorted(s)))  #244 (line in Coconut source)
+    return (reduce)(lambda acc, x: func(x, acc), reversed(_sorted(s)), z)  #244 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr)  #240 (line in Coconut source)
 
 
-@_coconut_tco  #247 (line in Coconut source)
 def foldl(func: _coconut.typing.Callable[[T.Any, A], T.Any], z: T.Any, s: T.AbstractSet[A]) -> T.Any:  #247 (line in Coconut source)
     """
     foldl :: (a -> b -> a) -> a -> Set b -> a
     """  #250 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: func, 2: z}, 3, ())))(_sorted(s))  #251 (line in Coconut source)
+    return (reduce)(func, _sorted(s), z)  #251 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl)  #247 (line in Coconut source)
@@ -587,6 +584,7 @@ def _lookup_one(xs: T.List[A]) -> Maybe[A]:  #334 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lookup_one)  #334 (line in Coconut source)
 
 
+@_coconut_tco  #337 (line in Coconut source)
 def lookupLT(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #337 (line in Coconut source)
     """
     lookupLT :: Ord a => a -> Set a -> Maybe a
@@ -594,12 +592,12 @@ def lookupLT(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #337 (line in Coconut sour
     _coconut_where_xs_0 = _sorted(s)  #342 (line in Coconut source)
 
 
-    return _lookup_one(_coconut_where_xs_0[:_bisect.bisect_left(_coconut_where_xs_0, x)][-1:])  # type: ignore  #341 (line in Coconut source)
-
+    return _coconut_tail_call_of(_lookup_one)(_coconut_where_xs_0[:_bisect.bisect_left(_coconut_where_xs_0, x)][-1:])  # type: ignore  #341 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupLT)  #337 (line in Coconut source)
 
 
+@_coconut_tco  #345 (line in Coconut source)
 def lookupGT(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #345 (line in Coconut source)
     """
     lookupGT :: Ord a => a -> Set a -> Maybe a
@@ -607,12 +605,12 @@ def lookupGT(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #345 (line in Coconut sour
     _coconut_where_xs_1 = _sorted(s)  #350 (line in Coconut source)
 
 
-    return _lookup_one(_coconut_where_xs_1[_bisect.bisect_right(_coconut_where_xs_1, x):][:1])  # type: ignore  #349 (line in Coconut source)
-
+    return _coconut_tail_call_of(_lookup_one)(_coconut_where_xs_1[_bisect.bisect_right(_coconut_where_xs_1, x):][:1])  # type: ignore  #349 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupGT)  #345 (line in Coconut source)
 
 
+@_coconut_tco  #353 (line in Coconut source)
 def lookupLE(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #353 (line in Coconut source)
     """
     lookupLE :: Ord a => a -> Set a -> Maybe a
@@ -620,12 +618,12 @@ def lookupLE(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #353 (line in Coconut sour
     _coconut_where_xs_2 = _sorted(s)  #358 (line in Coconut source)
 
 
-    return _lookup_one(_coconut_where_xs_2[:_bisect.bisect_right(_coconut_where_xs_2, x)][-1:])  # type: ignore  #357 (line in Coconut source)
-
+    return _coconut_tail_call_of(_lookup_one)(_coconut_where_xs_2[:_bisect.bisect_right(_coconut_where_xs_2, x)][-1:])  # type: ignore  #357 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupLE)  #353 (line in Coconut source)
 
 
+@_coconut_tco  #361 (line in Coconut source)
 def lookupGE(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #361 (line in Coconut source)
     """
     lookupGE :: Ord a => a -> Set a -> Maybe a
@@ -633,13 +631,12 @@ def lookupGE(x: A, s: T.AbstractSet[A]) -> Maybe[A]:  #361 (line in Coconut sour
     _coconut_where_xs_3 = _sorted(s)  #366 (line in Coconut source)
 
 
-    return _lookup_one(_coconut_where_xs_3[_bisect.bisect_left(_coconut_where_xs_3, x):][:1])  # type: ignore  #365 (line in Coconut source)
-
+    return _coconut_tail_call_of(_lookup_one)(_coconut_where_xs_3[_bisect.bisect_left(_coconut_where_xs_3, x):][:1])  # type: ignore  #365 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupGE)  #361 (line in Coconut source)
 
 
-@_coconut_tco  # type: ignore  #365 (line in Coconut source)
+@_coconut_tco  #369 (line in Coconut source)
 def elemAt(i: int, s: T.AbstractSet[A]) -> A:  #369 (line in Coconut source)
     """
     elemAt :: Int -> Set a -> a
@@ -771,7 +768,6 @@ def spanAntitone(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A])
 
     return (lambda xs: (frozenset(xs[:_coconut_where_n_0]), frozenset(xs[_coconut_where_n_0:])))(_sorted(s))  #432 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanAntitone)  #427 (line in Coconut source)
 
 
@@ -836,11 +832,10 @@ def splitRoot(s: T.AbstractSet[A]) -> T.List[T.FrozenSet[A]]:  #477 (line in Coc
 
     return [take(_coconut_where_n_1, s), take(1, drop(_coconut_where_n_1, s)), drop(_coconut_where_n_1 + 1, s)] if s else []  #482 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitRoot)  #477 (line in Coconut source)
 
 
-@_coconut_tco  #482 (line in Coconut source)
+@_coconut_tco  #486 (line in Coconut source)
 def deleteAt(i: int, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #486 (line in Coconut source)
     """
     deleteAt :: Int -> Set a -> Set a

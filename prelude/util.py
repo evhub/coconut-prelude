@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x92d3bda8
+# __coconut_hash__ = 0x9be14df7
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../prelude-source/util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Utilities for bridging Haskell's semantics and Python's: Haskell-style
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -470,13 +470,21 @@ def definesReturn(cls: _coconut_typevar_C_1) -> _coconut_typevar_C_1:  #275 (lin
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(definesReturn)  #275 (line in Coconut source)
 
 
+@_coconut_tco  #285 (line in Coconut source)
 def is_alias(tp: T.Any) -> bool:  #285 (line in Coconut source)
     """
     Whether tp is a type alias made by a type statement (type X = ...),
     which compiles to a TypeAliasType (backported where Python lacks it,
     so each Coconut package has its own class).
     """  #290 (line in Coconut source)
-    return type(tp).__name__.endswith("TypeAliasType") and (hasattr)(tp, "__value__")  #291 (line in Coconut source)
+    if TYPE_CHECKING:  #291 (line in Coconut source)
+        return type(tp).__name__.endswith("TypeAliasType") and (hasattr)(tp, "__value__")  #291 (line in Coconut source)
+    else:  #291 (line in Coconut source)
+        _coconut_tail_operand_0 = type(tp).__name__.endswith("TypeAliasType")  #291 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #291 (line in Coconut source)
+            return _coconut_tail_operand_0  #291 (line in Coconut source)
+        return _coconut_tail_call_of((hasattr))(tp, "__value__")  #291 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_alias)  #285 (line in Coconut source)
@@ -607,7 +615,6 @@ def type_parts(tp: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Tuple[T.Any, ...]])
 
     return (T.Union if getattr(_coconut_where_origin_0, "__name__", None) == "UnionType" else _coconut_where_origin_0 or _coconut_where_u_0, T.get_args(_coconut_where_u_0))  #314 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(type_parts)  #308 (line in Coconut source)
 
 
@@ -711,7 +718,6 @@ def field_types(cls: T.Any, args: T.Tuple[T.Any, ...]=(), owner: T.Any=None) -> 
 
 
     return {name: _substitute(unalias(_coconut_where_hints_0.get(name, T.Any)), _coconut_where_known_0) for name in cls._fields}  #336 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(field_types)  #328 (line in Coconut source)
 

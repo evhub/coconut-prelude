@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xed593a81
+# __coconut_hash__ = 0x633a16ad
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/base/read.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ The Read type class: parsing values from Haskell syntax.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -143,7 +143,6 @@ def _span(pred: _coconut.typing.Callable[[str], bool], s: str) -> (_coconut.typi
 
     return (s[:_coconut_where_n_0], s[_coconut_where_n_0:])  #43 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_span)  #42 (line in Coconut source)
 
 
@@ -156,7 +155,6 @@ def lexDigits(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[str, st
 
 
     return [(_coconut_where_ds_0, _coconut_where_rest_0),] if _coconut_where_ds_0 else []  #57 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lexDigits)  #52 (line in Coconut source)
 
@@ -297,7 +295,6 @@ def _char_in_base(base: int, digits: str, s: str) -> _coconut.typing.Sequence[(_
 
 
     return [(chr(int(_coconut_where_ds_1, base)), _coconut_where_rest_1),] if _coconut_where_ds_1 else []  #103 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_char_in_base)  #102 (line in Coconut source)
 
@@ -590,7 +587,6 @@ else:  #136 (line in Coconut source)
                                 continue  #145 (line in Coconut source)
                             else:  #145 (line in Coconut source)
                                 return _coconut_tail_call_of(_read_string_body)(acc, gap[gap_end + 1:])  #145 (line in Coconut source)
-
                         return []  #145 (line in Coconut source)
                     else:  #143 (line in Coconut source)
                         _coconut_match_check_3 = False  #143 (line in Coconut source)
@@ -1084,9 +1080,17 @@ else:  #207 (line in Coconut source)
 
 
 
+@_coconut_tco  #222 (line in Coconut source)
 def _read_sequence(close: str, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.List[T.Any], str])]:  #222 (line in Coconut source)
     """Read a comma-separated sequence up to close (after the opening bracket)."""  #223 (line in Coconut source)
-    return [([], end) for end in _after([close,], s)] or _read_items(close, [((x,), t) for x, t in readsPrec(0, s)], [])  #224 (line in Coconut source)
+    if TYPE_CHECKING:  #224 (line in Coconut source)
+        return [([], end) for end in _after([close,], s)] or _read_items(close, [((x,), t) for x, t in readsPrec(0, s)], [])  #224 (line in Coconut source)
+    else:  #224 (line in Coconut source)
+        _coconut_tail_operand_0 = [([], end) for end in _after([close,], s)]  #224 (line in Coconut source)
+        if _coconut_tail_operand_0:  #224 (line in Coconut source)
+            return _coconut_tail_operand_0  #224 (line in Coconut source)
+        return _coconut_tail_call_of(_read_items)(close, [((x,), t) for x, t in readsPrec(0, s)], [])  #224 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_sequence)  #222 (line in Coconut source)
@@ -1667,14 +1671,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_atom)  #279 (line in Coco
 
 
 if TYPE_CHECKING:  #283 (line in Coconut source)
-    @_coconut_tco  #283 (line in Coconut source)
     def _read_operators(d: int, x: T.Any, t: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #283 (line in Coconut source)
         """Read any operators (%, :+, and infix constructors) that follow x."""  #283 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #283 (line in Coconut source)
 else:  #283 (line in Coconut source)
-    @_coconut_tco  #283 (line in Coconut source)
-    @_coconut_match_params('0 d, x, t', {"d": 'int', "x": 'T.Any', "t": 'str', "return": '_coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]'})  #284 (line in Coconut source)
+    @_coconut_match_params('0 d, x, t', {"d": 'int', "x": 'T.Any', "t": 'str', "return": '_coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]'})  #283 (line in Coconut source)
     def _read_operators(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #283 (line in Coconut source)
         """Read any operators (%, :+, and infix constructors) that follow x."""  #283 (line in Coconut source)
 
@@ -1768,7 +1770,7 @@ else:  #283 (line in Coconut source)
                 x = _coconut_match_set_name_x  #292 (line in Coconut source)
                 t = _coconut_match_set_name_t  #292 (line in Coconut source)
 
-                return _coconut_tail_call_of((_coconut_complex_partial(next, {1: [(x, t),]}, 2, ())))(([(con(x, y), v) for u in after_op for y, v in readsPrec(prec + 1, u)] for op, (prec, con) in readable_infix_constructors.items() if d <= prec for after_op in (_after([op,], t),) if after_op))  #292 (line in Coconut source)
+                return (next)(([(con(x, y), v) for u in after_op for y, v in readsPrec(prec + 1, u)] for op, (prec, con) in readable_infix_constructors.items() if d <= prec for after_op in (_after([op,], t),) if after_op), [(x, t),])  #292 (line in Coconut source)
 
 
 
@@ -2205,7 +2207,7 @@ else:  #358 (line in Coconut source)
                     if _is_kind(origin, _Mapping):  #379 (line in Coconut source)
 
                         _coconut_where_key_0, _coconut_where_value_0 = args or (None, None)  #381 (line in Coconut source)
-                        return ((frozendict if origin is frozendict else ident))({_convert(k, _coconut_where_key_0): _convert(v, _coconut_where_value_0) for k, v in x.items()})  #380 (line in Coconut source)
+                        return _coconut_tail_call_of(((frozendict if origin is frozendict else ident)))({_convert(k, _coconut_where_key_0): _convert(v, _coconut_where_value_0) for k, v in x.items()})  #380 (line in Coconut source)
 
                     else:  #379 (line in Coconut source)
                         _coconut_match_check_13 = False  #379 (line in Coconut source)

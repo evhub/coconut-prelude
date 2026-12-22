@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4f1d2b94
+# __coconut_hash__ = 0x669cafd5
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Prettyprinter/Render/Terminal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ combine with <> (the one on the left wins):
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -387,7 +387,6 @@ def _escape(style: AnsiStyle) -> str:  #97 (line in Coconut source)
 
     return "\x1b[" + ";".join(map(str, _coconut_where_codes_0)) + "m"  #99 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_escape)  #97 (line in Coconut source)
 
 
@@ -469,7 +468,6 @@ def renderStrict(stream: SimpleDocStream) -> str:  #118 (line in Coconut source)
 
 
     return "".join((_render(elem, styles[0]) for elem, styles in zip(stream, _coconut_where_after_0)))  #123 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderStrict)  #118 (line in Coconut source)
 

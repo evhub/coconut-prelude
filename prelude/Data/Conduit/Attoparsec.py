@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xda336662
+# __coconut_hash__ = 0x7f515f23
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Conduit/Attoparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ into chunks.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -273,15 +273,16 @@ def conduitParserEither(p: Parser[T.Any]) -> Conduit[T.Any, Either[ParseError, (
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(conduitParserEither)  #92 (line in Coconut source)
 
 
+@_coconut_tco  #100 (line in Coconut source)
 def _parsing_all(p: Parser[T.Any], pos: Position) -> _C:  #100 (line in Coconut source)
     if TYPE_CHECKING:  #102 (line in Coconut source)
         @_coconut_tco  #102 (line in Coconut source)
-        def _coconut_where_on_input_0(_coconut_where_chunk_0: Maybe[T.Any]) -> _C:  #102 (line in Coconut source)
+        def _coconut_where_on_input_0(chunk: Maybe[T.Any]) -> _C:  #102 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #102 (line in Coconut source)
     else:  #102 (line in Coconut source)
         @_coconut_tco  #102 (line in Coconut source)
-        @_coconut_match_params('1 chunk', {"_coconut_where_chunk_0": 'Maybe[T.Any]', "return": '_C'}, closure={"Maybe": lambda: Maybe, "T": lambda: T, "_C": lambda: _C})  #103 (line in Coconut source)
+        @_coconut_match_params('1 chunk', {"chunk": 'Maybe[T.Any]', "return": '_C'}, closure={"Maybe": lambda: Maybe, "T": lambda: T, "_C": lambda: _C})  #103 (line in Coconut source)
         def _coconut_where_on_input_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #102 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #102 (line in Coconut source)
@@ -293,7 +294,7 @@ def _parsing_all(p: Parser[T.Any], pos: Position) -> _C:  #100 (line in Coconut 
             if not _coconut_match_check_0:  #104 (line in Coconut source)
                 if TYPE_CHECKING:  #104 (line in Coconut source)
                     _coconut_match_set_name_chunk = _coconut_sentinel  #104 (line in Coconut source)
-                    _coconut_where_chunk_0 = _coconut_sentinel  #104 (line in Coconut source)
+                    chunk = _coconut_sentinel  #104 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #104 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut_match_args[0]  #104 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, Just):  #104 (line in Coconut source)
@@ -303,9 +304,9 @@ def _parsing_all(p: Parser[T.Any], pos: Position) -> _C:  #100 (line in Coconut 
                             if not _coconut_match_kwargs:  #104 (line in Coconut source)
                                 _coconut_match_check_0 = True  #104 (line in Coconut source)
                 if _coconut_match_check_0:  #104 (line in Coconut source)
-                    _coconut_where_chunk_0 = _coconut_match_set_name_chunk  #104 (line in Coconut source)
+                    chunk = _coconut_match_set_name_chunk  #104 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_Under)(leftover(_coconut_where_chunk_0), _Then(lambda _: _Under(_feeding(pos, _coconut_where_chunk_0[:0], _coconut_partial(parse, p)), _Then(_coconut_where_go_on_0))))  #104 (line in Coconut source)
+                    return _coconut_tail_call_of(_Under)(leftover(chunk), _Then(lambda _: _Under(_feeding(pos, chunk[:0], _coconut_partial(parse, p)), _Then(_coconut_where_go_on_0))))  #104 (line in Coconut source)
 
             if not _coconut_match_check_0:  #107 (line in Coconut source)
                 if TYPE_CHECKING:  #107 (line in Coconut source)
@@ -326,12 +327,12 @@ def _parsing_all(p: Parser[T.Any], pos: Position) -> _C:  #100 (line in Coconut 
 
     if TYPE_CHECKING:  #109 (line in Coconut source)
         @_coconut_tco  #109 (line in Coconut source)
-        def _coconut_where_go_on_0(_coconut_where_result_0: Either[ParseError, (_coconut.typing.Tuple[Position, T.Any])]) -> _C:  #109 (line in Coconut source)
+        def _coconut_where_go_on_0(result: Either[ParseError, (_coconut.typing.Tuple[Position, T.Any])]) -> _C:  #109 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #109 (line in Coconut source)
     else:  #109 (line in Coconut source)
         @_coconut_tco  #109 (line in Coconut source)
-        @_coconut_match_params('1 result', {"_coconut_where_result_0": 'Either[ParseError, (_coconut.typing.Tuple[Position, T.Any])]', "return": '_C'}, closure={"Either": lambda: Either, "ParseError": lambda: ParseError, "_coconut": lambda: _coconut, "Position": lambda: Position, "T": lambda: T, "_C": lambda: _C})  #110 (line in Coconut source)
+        @_coconut_match_params('1 result', {"result": 'Either[ParseError, (_coconut.typing.Tuple[Position, T.Any])]', "return": '_C'}, closure={"Either": lambda: Either, "ParseError": lambda: ParseError, "_coconut": lambda: _coconut, "Position": lambda: Position, "T": lambda: T, "_C": lambda: _C})  #110 (line in Coconut source)
         def _coconut_where_go_on_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #109 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #109 (line in Coconut source)
@@ -344,8 +345,8 @@ def _parsing_all(p: Parser[T.Any], pos: Position) -> _C:  #100 (line in Coconut 
                 if TYPE_CHECKING:  #111 (line in Coconut source)
                     _coconut_match_set_name_end = _coconut_sentinel  #111 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_sentinel  #111 (line in Coconut source)
-                    _coconut_where_end_0 = _coconut_sentinel  #111 (line in Coconut source)
-                    _coconut_where_x_0 = _coconut_sentinel  #111 (line in Coconut source)
+                    end = _coconut_sentinel  #111 (line in Coconut source)
+                    x = _coconut_sentinel  #111 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #111 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_match_args[0]  #111 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_2, Right):  #111 (line in Coconut source)
@@ -358,27 +359,27 @@ def _parsing_all(p: Parser[T.Any], pos: Position) -> _C:  #100 (line in Coconut 
                                 if not _coconut_match_kwargs:  #111 (line in Coconut source)
                                     _coconut_match_check_1 = True  #111 (line in Coconut source)
                 if _coconut_match_check_1:  #111 (line in Coconut source)
-                    _coconut_where_end_0 = _coconut_match_set_name_end  #111 (line in Coconut source)
-                    _coconut_where_x_0 = _coconut_match_set_name_x  #111 (line in Coconut source)
+                    end = _coconut_match_set_name_end  #111 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #111 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #111 (line in Coconut source)
                         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def go_on:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #111 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_Under)(_Yield(Right((PositionRange(pos, _coconut_where_end_0), _coconut_where_x_0))), _Then(lambda _: _parsing_all(p, _coconut_where_end_0)))  #112 (line in Coconut source)
+                    return _coconut_tail_call_of(_Under)(_Yield(Right((PositionRange(pos, end), x))), _Then(lambda _: _parsing_all(p, end)))  #112 (line in Coconut source)
 
             if not _coconut_match_check_1:  #113 (line in Coconut source)
                 if TYPE_CHECKING:  #113 (line in Coconut source)
                     _coconut_match_args = _coconut_match_args_orig  #113 (line in Coconut source)
                     _coconut_match_set_name_failed = _coconut_sentinel  #113 (line in Coconut source)
-                    _coconut_where_failed_0 = _coconut_sentinel  #113 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("_coconut_where_failed_0" in _coconut_match_kwargs)):  #113 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("_coconut_where_failed_0")  #113 (line in Coconut source)
+                    failed = _coconut_sentinel  #113 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("failed" in _coconut_match_kwargs)):  #113 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("failed")  #113 (line in Coconut source)
                     _coconut_match_set_name_failed = _coconut_match_temp_5  #113 (line in Coconut source)
                     if not _coconut_match_kwargs:  #113 (line in Coconut source)
                         _coconut_match_check_1 = True  #113 (line in Coconut source)
                 if _coconut_match_check_1:  #113 (line in Coconut source)
-                    _coconut_where_failed_0 = _coconut_match_set_name_failed  #113 (line in Coconut source)
+                    failed = _coconut_match_set_name_failed  #113 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_Yield)(_coconut_where_failed_0)  #113 (line in Coconut source)
+                    return _coconut_tail_call_of(_Yield)(failed)  #113 (line in Coconut source)
 
 
 
@@ -388,13 +389,12 @@ def _parsing_all(p: Parser[T.Any], pos: Position) -> _C:  #100 (line in Coconut 
 
 
 
-    return _await_with(_coconut_where_on_input_0)  #101 (line in Coconut source)
-
+    return _coconut_tail_call_of(_await_with)(_coconut_where_on_input_0)  #101 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parsing_all)  #100 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
+@_coconut_tco  #116 (line in Coconut source)
 def _or_throw(result: Either[ParseError, T.Any]) -> _C:  #116 (line in Coconut source)
     if (isinstance)(result, Right):  #117 (line in Coconut source)
         return _coconut_tail_call_of(_Return)(result.x)  #117 (line in Coconut source)
@@ -404,16 +404,17 @@ def _or_throw(result: Either[ParseError, T.Any]) -> _C:  #116 (line in Coconut s
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_or_throw)  #116 (line in Coconut source)
 
 
+@_coconut_tco  #120 (line in Coconut source)
 def _feeding(pos: Position, empty: _coconut.typing.Union[str, bytes], run: _coconut.typing.Callable[[T.Any], IResult]) -> ConduitT[T.Any, T.Any, Either[ParseError, (_coconut.typing.Tuple[Position, T.Any])]]:  #120 (line in Coconut source)
     """Gives chunks to run, the next of which starts at pos: the parser's result, and where it ended."""  #123 (line in Coconut source)
     if TYPE_CHECKING:  #125 (line in Coconut source)
         @_coconut_tco  #125 (line in Coconut source)
-        def _coconut_where_on_input_1(_coconut_where_chunk_1: Maybe[T.Any]) -> _C:  #125 (line in Coconut source)
+        def _coconut_where_on_input_1(chunk: Maybe[T.Any]) -> _C:  #125 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #125 (line in Coconut source)
     else:  #125 (line in Coconut source)
         @_coconut_tco  #125 (line in Coconut source)
-        @_coconut_match_params('1 chunk', {"_coconut_where_chunk_1": 'Maybe[T.Any]', "return": '_C'}, closure={"Maybe": lambda: Maybe, "T": lambda: T, "_C": lambda: _C})  #126 (line in Coconut source)
+        @_coconut_match_params('1 chunk', {"chunk": 'Maybe[T.Any]', "return": '_C'}, closure={"Maybe": lambda: Maybe, "T": lambda: T, "_C": lambda: _C})  #126 (line in Coconut source)
         def _coconut_where_on_input_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #125 (line in Coconut source)
 
             _coconut_match_check_2 = False  # type: _coconut.bool  #125 (line in Coconut source)
@@ -425,7 +426,7 @@ def _feeding(pos: Position, empty: _coconut.typing.Union[str, bytes], run: _coco
             if not _coconut_match_check_2:  #127 (line in Coconut source)
                 if TYPE_CHECKING:  #127 (line in Coconut source)
                     _coconut_match_set_name_chunk = _coconut_sentinel  #127 (line in Coconut source)
-                    _coconut_where_chunk_1 = _coconut_sentinel  #127 (line in Coconut source)
+                    chunk = _coconut_sentinel  #127 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #127 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_args[0]  #127 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_6, Just):  #127 (line in Coconut source)
@@ -435,10 +436,10 @@ def _feeding(pos: Position, empty: _coconut.typing.Union[str, bytes], run: _coco
                             if not _coconut_match_kwargs:  #127 (line in Coconut source)
                                 _coconut_match_check_2 = True  #127 (line in Coconut source)
                 if _coconut_match_check_2:  #127 (line in Coconut source)
-                    _coconut_where_chunk_1 = _coconut_match_set_name_chunk  #127 (line in Coconut source)
+                    chunk = _coconut_match_set_name_chunk  #127 (line in Coconut source)
 
-                    if _coconut_where_chunk_1:  #127 (line in Coconut source)
-                        return _coconut_tail_call_of(_parsed)(pos, _coconut_where_chunk_1, run(_coconut_where_chunk_1))  #127 (line in Coconut source)
+                    if chunk:  #127 (line in Coconut source)
+                        return _coconut_tail_call_of(_parsed)(pos, chunk, run(chunk))  #127 (line in Coconut source)
                     return _coconut_tail_call_of(_feeding)(pos, empty, run)  #127 (line in Coconut source)
 
             if not _coconut_match_check_2:  #128 (line in Coconut source)
@@ -459,13 +460,12 @@ def _feeding(pos: Position, empty: _coconut.typing.Union[str, bytes], run: _coco
 
 
 
-    return _await_with(_coconut_where_on_input_1)  #124 (line in Coconut source)
-
+    return _coconut_tail_call_of(_await_with)(_coconut_where_on_input_1)  #124 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_feeding)  #120 (line in Coconut source)
 
 
-@_coconut_tco  #124 (line in Coconut source)
+@_coconut_tco  #131 (line in Coconut source)
 def _parsed(pos: Position, chunk: T.Any, result: IResult) -> _C:  #131 (line in Coconut source)
     _coconut_case_match_to_0 = result  #132 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #133 (line in Coconut source)

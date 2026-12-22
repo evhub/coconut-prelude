@@ -1,0 +1,38 @@
+"""
+UnliftIO.Chan (the unliftio package): Control.Concurrent.Chan, for any
+MonadIO.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.Control.Concurrent.Chan import (
+    Chan,
+)  # NOQA (re-exported)
+from prelude.Control.Concurrent.Chan import (
+    newChan as _newChan,
+    writeChan as _writeChan,
+    readChan as _readChan,
+    dupChan as _dupChan,
+    getChanContents as _getChanContents,
+    writeList2Chan as _writeList2Chan,
+)
+from prelude.Control.Monad.IO.Unlift import lifted
+
+newChan: T.Any = liftIO(_newChan)
+writeChan = lifted(_writeChan)
+readChan = lifted(_readChan)
+dupChan = lifted(_dupChan)
+getChanContents = lifted(_getChanContents)
+writeList2Chan = lifted(_writeList2Chan)
+
+
+__all__ = [
+    "Chan",
+    "newChan",
+    "writeChan",
+    "readChan",
+    "dupChan",
+    "getChanContents",
+    "writeList2Chan",
+]

@@ -1,0 +1,252 @@
+"""
+Data.IntervalMap.FingerTree (the fingertree package): maps from closed
+intervals, for finding every interval that has a point in it, or that
+intersects another.
+
+    composers = fromList([
+        (Interval(1685, 1750), "Bach"), (Interval(1756, 1791), "Mozart"), (Interval(1770, 1827), "Beethoven"),
+    ])
+    [name for _, name in search(1780, composers)] == ["Mozart", "Beethoven"]
+
+There can be several values for the same interval. The entries are in the
+order of their intervals.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.types import Ord, Maybe, Just, nothing
+import prelude.Data.FingerTree as F
+from prelude.util import deriving
+
+
+data Interval[V](low: V, high: V):
+    """
+    data Interval v = Interval v v
+    -- from low up to high, including both
+    """
+
+
+deriving("Ord", "Read")(Interval)
+
+
+low = .low
+high = .high
+
+
+def point[V](x: V) -> Interval[V] =
+    """
+    point :: v -> Interval v
+    """
+    Interval(x, x)
+
+
+union _Span:
+    """The last interval, which has the greatest lower bound, and the greatest upper bound."""
+    data _NoSpan()
+    data _Span_(last: Interval, highest: T.Any)
+    with:
+        @staticmethod
+        def __mempty__() -> _Span = _NoSpan()
+
+        case def __mappend__:
+            type(self, other: _Span) -> _Span
+            case(self, _NoSpan()) = self
+            case(_NoSpan(), other) = other
+            case(_Span_(_, high1), _Span_(last, high2)) = _Span_(last, high2 if high1 <= high2 else high1)
+
+
+data _Entry(key: Interval, value: T.Any):
+    def __measure__(self) -> _Span = _Span_(self.key, self.key.high)
+
+
+@derive_data_methods
+data IntervalMap[V, A](entries: T.Any):
+    """
+    data IntervalMap v a
+    -- iterating gives the values, in the order of their intervals
+    """
+
+    def __iter__(self) -> T.Iterator[A] = (entry.value for entry in self.entries)
+
+    def __toList__(self) -> A[] = [*self]
+
+    def __len__(self) -> int = len(self.entries)
+
+    def __bool__(self) -> bool = bool(self.entries)
+
+    def __getitem__(self, i: T.Any) -> T.Any = [*self][i]
+
+    def __contains__(self, x: T.Any) -> bool = x in [*self]
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` IntervalMap and self.entries == other.entries
+
+    def __lt__(self, other: T.Any) -> bool = toList(self) < toList(other)
+
+    def __hash__(self) -> int = hash(self.entries)
+
+    def __repr__(self) -> str = f"fromList({toList(self)!r})"
+
+    def __showsPrec__(self, d: int) -> str -> str = showParen(
+        d > 10, showsPrec(11, toList(self)) ..> showString("fromList ")
+    )
+
+    @staticmethod
+    def __mempty__() -> IntervalMap[T.Any, T.Any] = empty
+
+    def __mappend__[B](self, other: IntervalMap[V, B]) -> IntervalMap[V, A | B] = union_(self, other)
+
+    def __fmap__[B](self, func: A -> B) -> IntervalMap[V, B] =
+        IntervalMap(F.unsafeFmap(entry => _Entry(entry.key, func(entry.value)), self.entries))
+
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
+        F.unsafeTraverse(entry => fmap(_Entry$(entry.key), func(entry.value)), self.entries) |> fmap$(IntervalMap)
+
+
+def toList[V, A](m: IntervalMap[V, A]) -> T.List[(Interval[V]; A)] =
+    """
+    toList(m) is the list of m's intervals and values, in order (which isn't
+    in the Haskell package, but its Show instance needs it)
+    """
+    [(entry.key, entry.value) for entry in m.entries]
+
+
+#: empty :: Ord v => IntervalMap v a
+empty: IntervalMap[T.Any, T.Any] = IntervalMap(F.empty)
+
+
+def singleton[V, A](i: Interval[V], x: A) -> IntervalMap[V, A] =
+    """
+    singleton :: Ord v => Interval v -> a -> IntervalMap v a
+    """
+    IntervalMap(F.singleton(_Entry(i, x)))
+
+
+def insert[V <: Ord, A, B](i: Interval[V], x: B, m: IntervalMap[V, A]) -> IntervalMap[V, A | B]:
+    """
+    insert :: Ord v => Interval v -> a -> IntervalMap v a -> IntervalMap v a
+    -- x comes before any values that are there for the same interval; an
+    --  interval that ends before it starts isn't added
+    """
+    if i.low > i.high:
+        return m
+    before, after = F.split(span => span.last >= i, m.entries)
+    return IntervalMap(F.append(before, F.cons(_Entry(i, x), after)))
+
+
+def fromList[V <: Ord, A](items: (Interval[V]; A)$[]) -> IntervalMap[V, A] =
+    """
+    fromList(items) is a map with each of items, a list of intervals and
+    values (which isn't in the Haskell package either)
+    """
+    items |> filter$(def ((i, _)) => i.low <= i.high) |> sorted$(key=.[0]) |> starmap$(_Entry) |> F.fromList |> IntervalMap
+
+
+def union_[V, A, B](a: IntervalMap[V, A], b: IntervalMap[V, B]) -> IntervalMap[V, A | B] =
+    """
+    union :: Ord v => IntervalMap v a -> IntervalMap v a -> IntervalMap v a
+    -- (union is a keyword in Coconut); a's values come first when they have
+    --  the same interval
+    """
+    IntervalMap(_merge(F.empty, a.entries, b.entries, True))
+
+
+case def _merge:
+    """Adds two sorted trees to done, a run from one of them at a time; whether first's entries go first if they're equal."""
+    type(done: F.FingerTree, first: F.FingerTree, second: F.FingerTree, favor_first: bool) -> F.FingerTree
+    case(done, first, second, favor_first):
+        match F.viewl(first):
+            case F.EmptyL():
+                return F.append(done, second)
+            case F.ConsL(entry, _):
+                before, after = F.split(
+                    span => span.last >= entry.key if favor_first else span.last > entry.key, second
+                )
+                return _merge(F.append(done, before), after, first, not favor_first)
+
+
+def intersections[V, A](i: Interval[V], m: IntervalMap[V, A]) -> T.List[(Interval[V]; A)] =
+    """
+    intersections :: Ord v => Interval v -> IntervalMap v a -> [(Interval v, a)]
+    -- every interval that has a point in common with i
+    """
+    _in_range(i.low, i.high, m)
+
+
+def dominators[V, A](i: Interval[V], m: IntervalMap[V, A]) -> T.List[(Interval[V]; A)] =
+    """
+    dominators :: Ord v => Interval v -> IntervalMap v a -> [(Interval v, a)]
+    -- every interval that contains all of i
+    """
+    _in_range(i.high, i.low, m)
+
+
+def search[V, A](x: V, m: IntervalMap[V, A]) -> T.List[(Interval[V]; A)] =
+    """
+    search :: Ord v => v -> IntervalMap v a -> [(Interval v, a)]
+    -- every interval that contains x
+    """
+    _in_range(x, x, m)
+
+
+def _starts_after(x: T.Any) -> _Span -> bool = def (span: T.Any) => span.last.low > x
+
+
+def _in_range(lo: T.Any, hi: T.Any, m: IntervalMap[T.Any, T.Any]) -> T.List[T.Any] =
+    """The intervals that start by hi and end no earlier than lo."""
+    [*unfold(next_match, F.takeUntil(_starts_after(hi), m.entries))] where:
+        def next_match(entries: F.FingerTree) =
+            match F.viewl(F.dropUntil(span => lo <= span.highest, entries)):
+                case F.ConsL(entry, rest) = ((entry.key, entry.value), rest)
+                case _ = None
+
+
+def bounds[V](m: IntervalMap[V, T.Any]) -> Maybe[Interval[V]] =
+    """
+    bounds :: Ord v => IntervalMap v a -> Maybe (Interval v)
+    -- the smallest interval that contains all of m's
+    """
+    match F.viewl(m.entries):
+        case F.ConsL(entry, _) = Just(Interval(entry.key.low, F.measure(m.entries).highest))
+        case _ = nothing
+
+
+def leastView[V, A](m: IntervalMap[V, A]) -> Maybe[((Interval[V]; A); IntervalMap[V, A])] =
+    """
+    leastView :: Ord v => IntervalMap v a -> Maybe ((Interval v, a), IntervalMap v a)
+    -- the first interval and its value, and the rest of the map
+    """
+    match F.viewl(m.entries):
+        case F.ConsL(entry, rest) = Just(((entry.key, entry.value), IntervalMap(rest)))
+        case _ = nothing
+
+
+def splitAfter[V, A](x: V, m: IntervalMap[V, A]) -> (IntervalMap[V, A]; IntervalMap[V, A]) =
+    """
+    splitAfter :: Ord v => v -> IntervalMap v a -> (IntervalMap v a, IntervalMap v a)
+    -- the intervals that start by x, and those that start after it
+    """
+    IntervalMap(before), IntervalMap(after) where:
+        before, after = F.split(_starts_after(x), m.entries)
+
+
+__all__ = [
+    "Interval",
+    "low",
+    "high",
+    "point",
+    "IntervalMap",
+    "toList",
+    "empty",
+    "singleton",
+    "insert",
+    "fromList",
+    "union_",
+    "intersections",
+    "dominators",
+    "search",
+    "bounds",
+    "leastView",
+    "splitAfter",
+]

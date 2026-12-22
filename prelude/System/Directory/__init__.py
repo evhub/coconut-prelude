@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb474e16c
+# __coconut_hash__ = 0x41fff05a
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/System/Directory/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ which does nothing until it's run.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -627,19 +627,21 @@ def _absolute_or(path: str, default: str) -> str:  #227 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_absolute_or)  #227 (line in Coconut source)
 
 
+@_coconut_tco  #232 (line in Coconut source)
 def _xdg_directory(kind: XdgDirectory, path: str) -> str:  #232 (line in Coconut source)
     _coconut_where_var_0, _coconut_where_posix_0, (_coconut_where_windows_var_0, _coconut_where_windows_0) = _xdg_place(kind)  #234 (line in Coconut source)
     _coconut_where_default_0 = _os.path.join(_os.path.expanduser("~"), _coconut_where_posix_0) if _os.name != "nt" else _os.path.join(_os.environ.get(_coconut_where_windows_var_0, _os.path.expanduser("~")), _coconut_where_windows_0)  #235 (line in Coconut source)
     _coconut_where_base_0 = _absolute_or(_os.environ.get(_coconut_where_var_0, ""), _coconut_where_default_0)  #238 (line in Coconut source)
 
 
-    return (_os.path.join(_coconut_where_base_0, path) if path else _coconut_where_base_0)  #233 (line in Coconut source)
-
+    if path:  #233 (line in Coconut source)
+        return _coconut_tail_call_of(_os.path.join)(_coconut_where_base_0, path)  #233 (line in Coconut source)
+    return _coconut_where_base_0  #233 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_xdg_directory)  #232 (line in Coconut source)
 
 
-@_coconut_tco  #233 (line in Coconut source)
+@_coconut_tco  #241 (line in Coconut source)
 def getXdgDirectory(kind: XdgDirectory, path: str) -> IO[str]:  #241 (line in Coconut source)
     """
     getXdgDirectory :: XdgDirectory -> FilePath -> IO FilePath
@@ -963,12 +965,12 @@ def getAccessTime(path: str) -> IO[_datetime.datetime]:  #421 (line in Coconut s
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessTime)  #421 (line in Coconut source)
 
 
+@_coconut_tco  #428 (line in Coconut source)
 def _set_times(path: str, atime: _coconut.typing.Optional[_datetime.datetime], mtime: _coconut.typing.Optional[_datetime.datetime]) -> None:  #428 (line in Coconut source)
     _coconut_where_now_0 = _os.stat(path)  #430 (line in Coconut source)
 
 
-    return _os.utime(path, ns=((_coconut_where_now_0.st_atime_ns if (__coconut_none_coalesce_0__ := _nanoseconds(atime)) is None else __coconut_none_coalesce_0__), (_coconut_where_now_0.st_mtime_ns if (__coconut_none_coalesce_1__ := _nanoseconds(mtime)) is None else __coconut_none_coalesce_1__)))  #429 (line in Coconut source)
-
+    return _coconut_tail_call_of(_os.utime)(path, ns=((_coconut_where_now_0.st_atime_ns if (__coconut_none_coalesce_0__ := _nanoseconds(atime)) is None else __coconut_none_coalesce_0__), (_coconut_where_now_0.st_mtime_ns if (__coconut_none_coalesce_1__ := _nanoseconds(mtime)) is None else __coconut_none_coalesce_1__)))  #429 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_times)  #428 (line in Coconut source)
 
@@ -1104,19 +1106,19 @@ def getPermissions(path: str) -> IO[Permissions]:  #502 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPermissions)  #502 (line in Coconut source)
 
 
+@_coconut_tco  #510 (line in Coconut source)
 def _set_permissions(path: str, p: Permissions) -> None:  #510 (line in Coconut source)
     _coconut_where_bits_0 = [(p.readable, _stat.S_IRUSR), (p.writable, _stat.S_IWUSR), (p.executable or p.searchable, _stat.S_IXUSR)]  #512 (line in Coconut source)
     _coconut_where_others_0 = _os.stat(path).st_mode & ~(_stat.S_IRUSR | _stat.S_IWUSR | _stat.S_IXUSR)  #517 (line in Coconut source)
     _coconut_where_mode_0 = reduce((_coconut.operator.or_), (bit for on, bit in _coconut_where_bits_0 if on), _coconut_where_others_0)  #518 (line in Coconut source)
 
 
-    return _os.chmod(path, _coconut_where_mode_0)  #511 (line in Coconut source)
-
+    return _coconut_tail_call_of(_os.chmod)(path, _coconut_where_mode_0)  #511 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_permissions)  #510 (line in Coconut source)
 
 
-@_coconut_tco  #511 (line in Coconut source)
+@_coconut_tco  #521 (line in Coconut source)
 def setPermissions(path: str, p: Permissions) -> IO[Unit]:  #521 (line in Coconut source)
     """
     setPermissions :: FilePath -> Permissions -> IO ()

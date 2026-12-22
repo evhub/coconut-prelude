@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf4f76a98
+# __coconut_hash__ = 0xde75f690
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/base/foldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ The Foldable and Traversable type classes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -168,12 +168,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList_)  #58 (line in Coconut 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #65 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #65 (line in Coconut source)
 
-@_coconut_tco  #65 (line in Coconut source)
 def foldr(func: _coconut.typing.Callable[[_coconut_typevar_A_3, _coconut_typevar_B_0], _coconut_typevar_B_0], init: _coconut_typevar_B_0, xs: _coconut.typing.Iterable[_coconut_typevar_A_3]) -> _coconut_typevar_B_0:  #65 (line in Coconut source)
     """
     foldr :: Foldable t => (a -> b -> b) -> b -> t a -> b
     """  #68 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: lambda acc, x: func(x, acc), 2: init}, 3, ())))(reversed(toList_(xs)))  #69 (line in Coconut source)
+    return (reduce)(lambda acc, x: func(x, acc), reversed(toList_(xs)), init)  #69 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr)  #65 (line in Coconut source)
@@ -256,7 +255,7 @@ def null(xs: T.Any) -> bool:  #115 (line in Coconut source)
     items = toList(xs)  #119 (line in Coconut source)
     if (isinstance)(items, _Sized):  #120 (line in Coconut source)
         return len(items) == 0  #121 (line in Coconut source)
-    return _coconut_tail_call_of(((_coconut.operator.is_)))(_sentinel, (_coconut_complex_partial(next, {1: _sentinel}, 2, ()))((iter)(items)))  #122 (line in Coconut source)
+    return _coconut_tail_call_of(((_coconut.operator.is_)))(_sentinel, (next)((iter)(items), _sentinel))  #122 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #115 (line in Coconut source)
@@ -461,13 +460,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMap)  #255 (line in Cocon
 
 _coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #267 (line in Coconut source)
 
-@_coconut_tco  #267 (line in Coconut source)
 def find(pred: _coconut.typing.Callable[[_coconut_typevar_A_18], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_18]) -> Maybe[_coconut_typevar_A_18]:  #267 (line in Coconut source)
     """
     import Data.Foldable
     find :: Foldable t => (a -> Bool) -> t a -> Maybe a
     """  #271 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(next, {1: nothing}, 2, ())))((map)(Just, (filter)(pred, toList(xs))))  # type: ignore  #272 (line in Coconut source)
+    return (next)((map)(Just, (filter)(pred, toList(xs))), nothing)  # type: ignore  #272 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(find)  #267 (line in Coconut source)
@@ -771,7 +769,6 @@ def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_S_1, _coconut_typ
 
 
     return (_coconut_where_acc_0, _coconut_where_ys_0[::-1])  #408 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumR)  #403 (line in Coconut source)
 

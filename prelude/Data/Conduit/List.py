@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xccf5e87a
+# __coconut_hash__ = 0x56449a22
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Conduit/List.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ left fold.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -455,6 +455,7 @@ _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_var
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #159 (line in Coconut source)
 _coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #159 (line in Coconut source)
 
+@_coconut_tco  #159 (line in Coconut source)
 def mapAccum(func: _coconut.typing.Callable[[_coconut_typevar_A_1, _coconut_typevar_S_0], (_coconut.typing.Tuple[_coconut_typevar_S_0, _coconut_typevar_B_1])], state: _coconut_typevar_S_0) -> ConduitT[_coconut_typevar_A_1, _coconut_typevar_B_1, _coconut_typevar_S_0]:  #159 (line in Coconut source)
     """
     mapAccum :: Monad m => (a -> s -> (s, b)) -> s -> ConduitT a b m s
@@ -463,12 +464,12 @@ def mapAccum(func: _coconut.typing.Callable[[_coconut_typevar_A_1, _coconut_type
     """  #164 (line in Coconut source)
     if TYPE_CHECKING:  #166 (line in Coconut source)
         @_coconut_tco  #166 (line in Coconut source)
-        def _coconut_where_go_on_0(_coconut_where_x_0: Maybe[T.Any]) -> ConduitT[T.Any, T.Any, T.Any]:  #166 (line in Coconut source)
+        def _coconut_where_go_on_0(x: Maybe[T.Any]) -> ConduitT[T.Any, T.Any, T.Any]:  #166 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #166 (line in Coconut source)
     else:  #166 (line in Coconut source)
         @_coconut_tco  #166 (line in Coconut source)
-        @_coconut_match_params('1 x', {"_coconut_where_x_0": 'Maybe[T.Any]', "return": 'ConduitT[T.Any, T.Any, T.Any]'}, closure={"Maybe": lambda: Maybe, "T": lambda: T, "ConduitT": lambda: ConduitT})  #167 (line in Coconut source)
+        @_coconut_match_params('1 x', {"x": 'Maybe[T.Any]', "return": 'ConduitT[T.Any, T.Any, T.Any]'}, closure={"Maybe": lambda: Maybe, "T": lambda: T, "ConduitT": lambda: ConduitT})  #167 (line in Coconut source)
         def _coconut_where_go_on_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #166 (line in Coconut source)
 
             _coconut_match_check_3 = False  # type: _coconut.bool  #166 (line in Coconut source)
@@ -480,7 +481,7 @@ def mapAccum(func: _coconut.typing.Callable[[_coconut_typevar_A_1, _coconut_type
             if not _coconut_match_check_3:  #168 (line in Coconut source)
                 if TYPE_CHECKING:  #168 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_sentinel  #168 (line in Coconut source)
-                    _coconut_where_x_0 = _coconut_sentinel  #168 (line in Coconut source)
+                    x = _coconut_sentinel  #168 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #168 (line in Coconut source)
                     _coconut_match_temp_9 = _coconut_match_args[0]  #168 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_9, Just):  #168 (line in Coconut source)
@@ -490,7 +491,7 @@ def mapAccum(func: _coconut.typing.Callable[[_coconut_typevar_A_1, _coconut_type
                             if not _coconut_match_kwargs:  #168 (line in Coconut source)
                                 _coconut_match_check_3 = True  #168 (line in Coconut source)
                 if _coconut_match_check_3:  #168 (line in Coconut source)
-                    _coconut_where_x_0 = _coconut_match_set_name_x  #168 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #168 (line in Coconut source)
 
                     @_coconut_tco  #169 (line in Coconut source)
                     @_coconut_match_params('1 _coconut_match_arg_0')  #169 (line in Coconut source)
@@ -499,8 +500,8 @@ def mapAccum(func: _coconut.typing.Callable[[_coconut_typevar_A_1, _coconut_type
                         if TYPE_CHECKING:  #169 (line in Coconut source)
                             _coconut_match_set_name_new_state = _coconut_sentinel  #169 (line in Coconut source)
                             _coconut_match_set_name_y = _coconut_sentinel  #169 (line in Coconut source)
-                            _coconut_where_new_state_0 = _coconut_sentinel  #169 (line in Coconut source)
-                            _coconut_where_y_0 = _coconut_sentinel  #169 (line in Coconut source)
+                            new_state = _coconut_sentinel  #169 (line in Coconut source)
+                            y = _coconut_sentinel  #169 (line in Coconut source)
                         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #169 (line in Coconut source)
 
                         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #169 (line in Coconut source)
@@ -512,15 +513,15 @@ def mapAccum(func: _coconut.typing.Callable[[_coconut_typevar_A_1, _coconut_type
                                 if not _coconut_match_kwargs:  #169 (line in Coconut source)
                                     _coconut_match_check_4 = True  #169 (line in Coconut source)
                         if _coconut_match_check_4:  #169 (line in Coconut source)
-                            _coconut_where_new_state_0 = _coconut_match_set_name_new_state  #169 (line in Coconut source)
-                            _coconut_where_y_0 = _coconut_match_set_name_y  #169 (line in Coconut source)
+                            new_state = _coconut_match_set_name_new_state  #169 (line in Coconut source)
+                            y = _coconut_match_set_name_y  #169 (line in Coconut source)
                         if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_11, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_11, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_11, _coconut.str_like_types)):  #169 (line in Coconut source)
                             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(Just(x)) = func(x, state) |> (def ((new_state, y)) => _then(_Yield(y), () => mapAccum(func, new_state)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #169 (line in Coconut source)
                         if _coconut_match_check_4 is False:  #169 (line in Coconut source)
                             raise _coconut_FunctionMatchError('case(Just(x)) = func(x, state) |> (def ((new_state, y)) => _then(_Yield(y), () => mapAccum(func, new_state)))', _coconut_match_args)  #169 (line in Coconut source)
-                        return _coconut_tail_call_of(_then)(_Yield(_coconut_where_y_0), lambda: mapAccum(func, _coconut_where_new_state_0))  #169 (line in Coconut source)
+                        return _coconut_tail_call_of(_then)(_Yield(y), lambda: mapAccum(func, new_state))  #169 (line in Coconut source)
 
-                    return _coconut_tail_call_of(((_coconut_lambda_2)))(func(_coconut_where_x_0, state))  #168 (line in Coconut source)
+                    return _coconut_tail_call_of(((_coconut_lambda_2)))(func(x, state))  #168 (line in Coconut source)
 
             if not _coconut_match_check_3:  #169 (line in Coconut source)
                 if TYPE_CHECKING:  #169 (line in Coconut source)
@@ -540,24 +541,24 @@ def mapAccum(func: _coconut.typing.Callable[[_coconut_typevar_A_1, _coconut_type
 
 
 
-    return _await_with(_coconut_where_go_on_0)  #165 (line in Coconut source)
-
+    return _coconut_tail_call_of(_await_with)(_coconut_where_go_on_0)  #165 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccum)  #159 (line in Coconut source)
 
 
+@_coconut_tco  #172 (line in Coconut source)
 def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], state: T.Any) -> ConduitT[T.Any, T.Any, T.Any]:  #172 (line in Coconut source)
     """
     mapAccumM :: Monad m => (a -> s -> m (s, b)) -> s -> ConduitT a b m s
     """  #175 (line in Coconut source)
     if TYPE_CHECKING:  #177 (line in Coconut source)
         @_coconut_tco  #177 (line in Coconut source)
-        def _coconut_where_go_on_1(_coconut_where_x_1: Maybe[T.Any]) -> ConduitT[T.Any, T.Any, T.Any]:  #177 (line in Coconut source)
+        def _coconut_where_go_on_1(x: Maybe[T.Any]) -> ConduitT[T.Any, T.Any, T.Any]:  #177 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #177 (line in Coconut source)
     else:  #177 (line in Coconut source)
         @_coconut_tco  #177 (line in Coconut source)
-        @_coconut_match_params('1 x', {"_coconut_where_x_1": 'Maybe[T.Any]', "return": 'ConduitT[T.Any, T.Any, T.Any]'}, closure={"Maybe": lambda: Maybe, "T": lambda: T, "ConduitT": lambda: ConduitT})  #178 (line in Coconut source)
+        @_coconut_match_params('1 x', {"x": 'Maybe[T.Any]', "return": 'ConduitT[T.Any, T.Any, T.Any]'}, closure={"Maybe": lambda: Maybe, "T": lambda: T, "ConduitT": lambda: ConduitT})  #178 (line in Coconut source)
         def _coconut_where_go_on_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #177 (line in Coconut source)
 
             _coconut_match_check_5 = False  # type: _coconut.bool  #177 (line in Coconut source)
@@ -569,7 +570,7 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], state: T.An
             if not _coconut_match_check_5:  #179 (line in Coconut source)
                 if TYPE_CHECKING:  #179 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_sentinel  #179 (line in Coconut source)
-                    _coconut_where_x_1 = _coconut_sentinel  #179 (line in Coconut source)
+                    x = _coconut_sentinel  #179 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #179 (line in Coconut source)
                     _coconut_match_temp_12 = _coconut_match_args[0]  #179 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_12, Just):  #179 (line in Coconut source)
@@ -579,10 +580,10 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], state: T.An
                             if not _coconut_match_kwargs:  #179 (line in Coconut source)
                                 _coconut_match_check_5 = True  #179 (line in Coconut source)
                 if _coconut_match_check_5:  #179 (line in Coconut source)
-                    _coconut_where_x_1 = _coconut_match_set_name_x  #179 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #179 (line in Coconut source)
 
                     if TYPE_CHECKING:  #180 (line in Coconut source)
-                        _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([(_then(_Yield(_coconut_where_y_1), lambda: mapAccumM(func, _coconut_where_new_state_1))) for [_coconut_where_new_state_1, _coconut_where_y_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #180 (line in Coconut source)
+                        _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([(_then(_Yield(y), lambda: mapAccumM(func, new_state))) for [new_state, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #180 (line in Coconut source)
                     else:  #180 (line in Coconut source)
                         @_coconut_tco  #180 (line in Coconut source)
                         @_coconut_match_params('1 _coconut_match_arg_0')  #180 (line in Coconut source)
@@ -591,8 +592,8 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], state: T.An
                             if TYPE_CHECKING:  #180 (line in Coconut source)
                                 _coconut_match_set_name_new_state = _coconut_sentinel  #180 (line in Coconut source)
                                 _coconut_match_set_name_y = _coconut_sentinel  #180 (line in Coconut source)
-                                _coconut_where_new_state_1 = _coconut_sentinel  #180 (line in Coconut source)
-                                _coconut_where_y_1 = _coconut_sentinel  #180 (line in Coconut source)
+                                new_state = _coconut_sentinel  #180 (line in Coconut source)
+                                y = _coconut_sentinel  #180 (line in Coconut source)
                             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #180 (line in Coconut source)
 
                             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #180 (line in Coconut source)
@@ -604,15 +605,15 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], state: T.An
                                     if not _coconut_match_kwargs:  #180 (line in Coconut source)
                                         _coconut_match_check_6 = True  #180 (line in Coconut source)
                             if _coconut_match_check_6:  #180 (line in Coconut source)
-                                _coconut_where_new_state_1 = _coconut_match_set_name_new_state  #180 (line in Coconut source)
-                                _coconut_where_y_1 = _coconut_match_set_name_y  #180 (line in Coconut source)
+                                new_state = _coconut_match_set_name_new_state  #180 (line in Coconut source)
+                                y = _coconut_match_set_name_y  #180 (line in Coconut source)
                             if _coconut_match_check_6 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_14, _coconut.str_like_types)):  #180 (line in Coconut source)
                                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_run(func(x, state), def ((new_state, y)) => _then(_Yield(y), () => mapAccumM(func, new_state)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #180 (line in Coconut source)
                             if _coconut_match_check_6 is False:  #180 (line in Coconut source)
                                 raise _coconut_FunctionMatchError('_run(func(x, state), def ((new_state, y)) => _then(_Yield(y), () => mapAccumM(func, new_state)))', _coconut_match_args)  #180 (line in Coconut source)
-                            return _coconut_tail_call_of(_then)(_Yield(_coconut_where_y_1), lambda: mapAccumM(func, _coconut_where_new_state_1))  #180 (line in Coconut source)
+                            return _coconut_tail_call_of(_then)(_Yield(y), lambda: mapAccumM(func, new_state))  #180 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_run)(func(_coconut_where_x_1, state), ((lambda _coconut_lambda_arg_0: ([(_then(_Yield(_coconut_where_y_1), lambda: mapAccumM(func, _coconut_where_new_state_1))) for [_coconut_where_new_state_1, _coconut_where_y_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_3))  #180 (line in Coconut source)
+                    return _coconut_tail_call_of(_run)(func(x, state), ((lambda _coconut_lambda_arg_0: ([(_then(_Yield(y), lambda: mapAccumM(func, new_state))) for [new_state, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_3))  #180 (line in Coconut source)
 
             if not _coconut_match_check_5:  #181 (line in Coconut source)
                 if TYPE_CHECKING:  #181 (line in Coconut source)
@@ -632,17 +633,16 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], state: T.An
 
 
 
-    return _await_with(_coconut_where_go_on_1)  #176 (line in Coconut source)
-
+    return _coconut_tail_call_of(_await_with)(_coconut_where_go_on_1)  #176 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumM)  #172 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #176 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #176 (line in Coconut source)
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #176 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #184 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #184 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #184 (line in Coconut source)
 
-@_coconut_tco  #176 (line in Coconut source)
+@_coconut_tco  #184 (line in Coconut source)
 def scanl(func: _coconut.typing.Callable[[_coconut_typevar_A_2, _coconut_typevar_S_1], (_coconut.typing.Tuple[_coconut_typevar_S_1, _coconut_typevar_B_2])], state: _coconut_typevar_S_1) -> Conduit[_coconut_typevar_A_2, _coconut_typevar_B_2]:  #184 (line in Coconut source)
     """
     scanl :: Monad m => (a -> s -> (s, b)) -> s -> ConduitT a b m ()
@@ -705,18 +705,19 @@ def chunksOf(size: int) -> Conduit[T.Any, T.List[T.Any]]:  #214 (line in Coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(chunksOf)  #214 (line in Coconut source)
 
 
+@_coconut_tco  #224 (line in Coconut source)
 def _grouping(same: _coconut.typing.Callable[[T.Any, T.Any], bool], first: T.Any, others: T.Any) -> ConduitT[T.Any, T.Any, T.Any]:  #224 (line in Coconut source)
     """Yields first and the inputs in a row that are the same as it, for each group."""  #225 (line in Coconut source)
     _coconut_where_group_0 = lambda: (first, list(reversed(_cells(others))))  #227 (line in Coconut source)
 
     if TYPE_CHECKING:  #229 (line in Coconut source)
         @_coconut_tco  #229 (line in Coconut source)
-        def _coconut_where_go_on_2(_coconut_where_x_2: Maybe[T.Any]) -> ConduitT[T.Any, T.Any, T.Any]:  #229 (line in Coconut source)
+        def _coconut_where_go_on_2(x: Maybe[T.Any]) -> ConduitT[T.Any, T.Any, T.Any]:  #229 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #229 (line in Coconut source)
     else:  #229 (line in Coconut source)
         @_coconut_tco  #229 (line in Coconut source)
-        @_coconut_match_params('1 x', {"_coconut_where_x_2": 'Maybe[T.Any]', "return": 'ConduitT[T.Any, T.Any, T.Any]'}, closure={"Maybe": lambda: Maybe, "T": lambda: T, "ConduitT": lambda: ConduitT})  #230 (line in Coconut source)
+        @_coconut_match_params('1 x', {"x": 'Maybe[T.Any]', "return": 'ConduitT[T.Any, T.Any, T.Any]'}, closure={"Maybe": lambda: Maybe, "T": lambda: T, "ConduitT": lambda: ConduitT})  #230 (line in Coconut source)
         def _coconut_where_go_on_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #229 (line in Coconut source)
 
             _coconut_match_check_7 = False  # type: _coconut.bool  #229 (line in Coconut source)
@@ -728,7 +729,7 @@ def _grouping(same: _coconut.typing.Callable[[T.Any, T.Any], bool], first: T.Any
             if not _coconut_match_check_7:  #231 (line in Coconut source)
                 if TYPE_CHECKING:  #231 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_sentinel  #231 (line in Coconut source)
-                    _coconut_where_x_2 = _coconut_sentinel  #231 (line in Coconut source)
+                    x = _coconut_sentinel  #231 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #231 (line in Coconut source)
                     _coconut_match_temp_15 = _coconut_match_args[0]  #231 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_15, Just):  #231 (line in Coconut source)
@@ -738,10 +739,10 @@ def _grouping(same: _coconut.typing.Callable[[T.Any, T.Any], bool], first: T.Any
                             if not _coconut_match_kwargs:  #231 (line in Coconut source)
                                 _coconut_match_check_7 = True  #231 (line in Coconut source)
                 if _coconut_match_check_7:  #231 (line in Coconut source)
-                    _coconut_where_x_2 = _coconut_match_set_name_x  #231 (line in Coconut source)
-                    if same(first, _coconut_where_x_2):  #231 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #231 (line in Coconut source)
+                    if same(first, x):  #231 (line in Coconut source)
 
-                        return _coconut_tail_call_of(_grouping)(same, first, (_coconut_where_x_2, others))  #231 (line in Coconut source)
+                        return _coconut_tail_call_of(_grouping)(same, first, (x, others))  #231 (line in Coconut source)
                     else:  #231 (line in Coconut source)
                         _coconut_match_check_7 = False  #231 (line in Coconut source)
 
@@ -749,7 +750,7 @@ def _grouping(same: _coconut.typing.Callable[[T.Any, T.Any], bool], first: T.Any
                 if TYPE_CHECKING:  #232 (line in Coconut source)
                     _coconut_match_args = _coconut_match_args_orig  #232 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_sentinel  #232 (line in Coconut source)
-                    _coconut_where_x_2 = _coconut_sentinel  #232 (line in Coconut source)
+                    x = _coconut_sentinel  #232 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #232 (line in Coconut source)
                     _coconut_match_temp_17 = _coconut_match_args[0]  #232 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_17, Just):  #232 (line in Coconut source)
@@ -759,9 +760,9 @@ def _grouping(same: _coconut.typing.Callable[[T.Any, T.Any], bool], first: T.Any
                             if not _coconut_match_kwargs:  #232 (line in Coconut source)
                                 _coconut_match_check_7 = True  #232 (line in Coconut source)
                 if _coconut_match_check_7:  #232 (line in Coconut source)
-                    _coconut_where_x_2 = _coconut_match_set_name_x  #232 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #232 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_then)(_Yield(_coconut_where_group_0()), lambda: _grouping(same, _coconut_where_x_2, ()))  #232 (line in Coconut source)
+                    return _coconut_tail_call_of(_then)(_Yield(_coconut_where_group_0()), lambda: _grouping(same, x, ()))  #232 (line in Coconut source)
 
             if not _coconut_match_check_7:  #233 (line in Coconut source)
                 if TYPE_CHECKING:  #233 (line in Coconut source)
@@ -781,13 +782,12 @@ def _grouping(same: _coconut.typing.Callable[[T.Any, T.Any], bool], first: T.Any
 
 
 
-    return _Under(await_, _Then(_coconut_where_go_on_2))  #226 (line in Coconut source)
-
+    return _coconut_tail_call_of(_Under)(await_, _Then(_coconut_where_go_on_2))  #226 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_grouping)  #224 (line in Coconut source)
 
 
-@_coconut_tco  #226 (line in Coconut source)
+@_coconut_tco  #236 (line in Coconut source)
 def groupBy(same: _coconut.typing.Callable[[T.Any, T.Any], bool]) -> Conduit[T.Any, T.List[T.Any]]:  #236 (line in Coconut source)
     """
     groupBy :: Monad m => (a -> a -> Bool) -> ConduitT a [a] m ()

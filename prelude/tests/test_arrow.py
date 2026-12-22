@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5784b502
+# __coconut_hash__ = 0xd5a7ac9b
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/tests/test_arrow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -240,7 +240,6 @@ def test_loop() -> None:  #96 (line in Coconut source)
 
         return (lambda: _coconut_where_fac_0(n), _coconut_where_fac_0)  #97 (line in Coconut source)
 
-
     if TYPE_CHECKING:  #97 (line in Coconut source)
         @_coconut_match_signature(factorial)  # type: ignore  #97 (line in Coconut source)
         def factorial(_coconut_match_arg_0: _coconut.typing.Any, /): ...  #97 (line in Coconut source)
@@ -394,7 +393,7 @@ def run_circuit(circuit: Circuit, xs: _coconut.typing.Iterable[T.Any]) -> T.List
                 raise _coconut_FunctionMatchError('|> scan$((def ((c, _), x) => c.step(x)), ?, (circuit, None))', _coconut_match_args)  #132 (line in Coconut source)
             return _coconut_tail_call_of(c.step)(x)  #132 (line in Coconut source)
 
-    return ((list)((map)(_coconut.operator.itemgetter((1)), _coconut_iter_getitem(((_coconut_complex_partial(scan, {0: (((lambda _coconut_lambda_arg_0, x: ([(c.step(x)) for [c, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)), 2: (circuit, None)}, 3, ()))(xs)), (_coconut.slice(1, None))))))  #132 (line in Coconut source)
+    return ((list)((map)(_coconut.operator.itemgetter((1)), _coconut_iter_getitem(((scan)((((lambda _coconut_lambda_arg_0, x: ([(c.step(x)) for [c, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)), xs, (circuit, None))), (_coconut.slice(1, None))))))  #132 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(run_circuit)  #131 (line in Coconut source)

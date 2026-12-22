@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcb6dc296
+# __coconut_hash__ = 0xd8d3eb9e
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/Basic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Graph.Inductive.Basic: basic operations on inductive graphs.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -145,11 +145,10 @@ def _distinct(es: T.List[LEdge[_coconut_typevar_B_2]]) -> T.List[LEdge[_coconut_
 
     return [(v, w, l) for (v, w), ls in _coconut_where_by_nodes_0.items() for i, l in enumerate(ls) if l not in ls[:i]]  #34 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_distinct)  #32 (line in Coconut source)
 
 
-@_coconut_tco  #34 (line in Coconut source)
+@_coconut_tco  #38 (line in Coconut source)
 def unlab(g: Gr[T.Any, T.Any]) -> Gr[Unit, Unit]:  #38 (line in Coconut source)
     """
     unlab :: DynGraph gr => gr a b -> gr () ()

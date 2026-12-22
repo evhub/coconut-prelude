@@ -332,7 +332,7 @@ def imapAccumLOf(l: IndexedTraversal, func: (T.Any, T.Any, T.Any) -> (T.Any; T.A
     imapAccumLOf :: IndexedTraversal i s t a b -> (i -> acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
     """
     (acc, refill(l, s, new)) where:
-        acc, new = mapAccumL((def (acc, (i, x)) => func(i, acc, x)), init, list(foci_from(l, (), s)))
+        acc, new = mapAccumL((def (z, (i, x)) => func(i, z, x)), init, list(foci_from(l, (), s)))
 
 
 def imapAccumROf(l: IndexedTraversal, func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, s: T.Any) -> (T.Any; T.Any) =
@@ -340,7 +340,7 @@ def imapAccumROf(l: IndexedTraversal, func: (T.Any, T.Any, T.Any) -> (T.Any; T.A
     imapAccumROf :: IndexedTraversal i s t a b -> (i -> acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
     """
     (acc, refill(l, s, new)) where:
-        acc, new = mapAccumR((def (acc, (i, x)) => func(i, acc, x)), init, list(foci_from(l, (), s)))
+        acc, new = mapAccumR((def (z, (i, x)) => func(i, z, x)), init, list(foci_from(l, (), s)))
 
 
 def scanl1Of(l: Traversal, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =

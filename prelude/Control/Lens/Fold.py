@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x58e2fcce
+# __coconut_hash__ = 0xa827778d
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Control/Lens/Fold.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ answer, and a Fold can be infinite:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -338,7 +338,6 @@ def _drop_while(pred: _coconut.typing.Callable[[T.Any, T.Any], bool], k: _coconu
 
     return (starmap)(lambda drop, ix: pure(ix[1]) if drop else k(*ix), zip(_coconut_where_dropping_0, _coconut_where_shared_0))  #163 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_drop_while)  #159 (line in Coconut source)
 
 
@@ -396,6 +395,7 @@ def toListOf(l: Fold, s: T.Any) -> T.List[T.Any]:  #199 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toListOf)  #199 (line in Coconut source)
 
 
+@_coconut_tco  #207 (line in Coconut source)
 def toNonEmptyOf(l: Fold, s: T.Any) -> NonEmpty:  #207 (line in Coconut source)
     """
     toNonEmptyOf :: Fold1 s a -> s -> NonEmpty a
@@ -422,18 +422,16 @@ def toNonEmptyOf(l: Fold, s: T.Any) -> NonEmpty:  #207 (line in Coconut source)
 
 
 
-    return NonEmpty(_coconut_where_x_0, _coconut_where_xs_0)  #211 (line in Coconut source)
-
+    return _coconut_tail_call_of(NonEmpty)(_coconut_where_x_0, _coconut_where_xs_0)  #211 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toNonEmptyOf)  #207 (line in Coconut source)
 
 
-@_coconut_tco  #211 (line in Coconut source)
 def foldMapOf(l: Fold, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #215 (line in Coconut source)
     """
     foldMapOf :: Monoid m => Fold s a -> (a -> m) -> s -> m
     """  #218 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: mappend, 2: mempty}, 3, ())))((map)(func, foci(l, s)))  #219 (line in Coconut source)
+    return ((reduce)(mappend, (map)(func, foci(l, s)), mempty))  #219 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapOf)  #215 (line in Coconut source)
@@ -812,12 +810,11 @@ def concatOf(l: Fold, s: T.Any) -> T.List[T.Any]:  #471 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatOf)  #471 (line in Coconut source)
 
 
-@_coconut_tco  #478 (line in Coconut source)
 def altOf(l: Fold, s: T.Any) -> T.Any:  #478 (line in Coconut source)
     """
     altOf :: Applicative f => Fold s a -> s -> f a
     """  #481 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: alt, 2: empty}, 3, ())))((map)(pure, foci(l, s)))  #482 (line in Coconut source)
+    return ((reduce)(alt, (map)(pure, foci(l, s)), empty))  #482 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(altOf)  #478 (line in Coconut source)
@@ -836,17 +833,19 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(asumOf)  #489 (line in Coconut 
 msumOf = asumOf  #496 (line in Coconut source)
 
 
+@_coconut_tco  #499 (line in Coconut source)
 def _best_of(choose: _coconut.typing.Callable[..., T.Any], l: Fold, s: T.Any) -> Maybe[T.Any]:  #499 (line in Coconut source)
     _coconut_where_xs_1 = toListOf(l, s)  #501 (line in Coconut source)
 
 
-    return Just(choose(_coconut_where_xs_1)) if _coconut_where_xs_1 else nothing  #500 (line in Coconut source)
-
+    if _coconut_where_xs_1:  #500 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(choose(_coconut_where_xs_1))  #500 (line in Coconut source)
+    return nothing  #500 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_best_of)  #499 (line in Coconut source)
 
 
-@_coconut_tco  #500 (line in Coconut source)
+@_coconut_tco  #504 (line in Coconut source)
 def maximumOf(l: Fold, s: T.Any) -> Maybe[T.Any]:  #504 (line in Coconut source)
     """
     maximumOf :: Ord a => Fold s a -> s -> Maybe a
@@ -1011,12 +1010,11 @@ def foldByOf(l: Fold, op: _coconut.typing.Callable[[T.Any, T.Any], T.Any], unit:
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldByOf)  #604 (line in Coconut source)
 
 
-@_coconut_tco  #612 (line in Coconut source)
 def foldMapByOf(l: Fold, op: _coconut.typing.Callable[[T.Any, T.Any], T.Any], unit: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #612 (line in Coconut source)
     """
     foldMapByOf :: Fold s a -> (r -> r -> r) -> r -> (a -> r) -> s -> r
     """  #615 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: op, 2: unit}, 3, ())))((map)(func, foci(l, s)))  #616 (line in Coconut source)
+    return ((reduce)(op, (map)(func, foci(l, s)), unit))  #616 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapByOf)  #612 (line in Coconut source)
@@ -1040,12 +1038,11 @@ def itoListOf(l: IndexedFold, s: T.Any) -> T.List[(_coconut.typing.Tuple[T.Any, 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(itoListOf)  #630 (line in Coconut source)
 
 
-@_coconut_tco  #638 (line in Coconut source)
 def ifoldMapOf(l: IndexedFold, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], s: T.Any) -> T.Any:  #638 (line in Coconut source)
     """
     ifoldMapOf :: Monoid m => IndexedFold i s a -> (i -> a -> m) -> s -> m
     """  #641 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: mappend, 2: mempty}, 3, ())))((starmap)(func, foci_from(l, (), s)))  #642 (line in Coconut source)
+    return ((reduce)(mappend, (starmap)(func, foci_from(l, (), s)), mempty))  #642 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldMapOf)  #638 (line in Coconut source)

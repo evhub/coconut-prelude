@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x83d16842
+# __coconut_hash__ = 0xae85c86
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Traversable/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ etc.); the result is rebuilt with the same type as the input.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -191,11 +191,10 @@ def mapAccumL(func: _coconut.typing.Callable[[_coconut_typevar_S_0, T.Any], (_co
 
     return (_coconut_where_acc_0, _refill(xs, _coconut_where_ys_0))  #42 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumL)  #37 (line in Coconut source)
 
 
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #42 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #46 (line in Coconut source)
 
 def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_S_1, T.Any], (_coconut.typing.Tuple[_coconut_typevar_S_1, T.Any])], init: _coconut_typevar_S_1, xs: T.Any) -> (_coconut.typing.Tuple[_coconut_typevar_S_1, T.Any]):  #46 (line in Coconut source)
     """
@@ -207,11 +206,10 @@ def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_S_1, T.Any], (_co
 
     return (_coconut_where_acc_1, _refill(xs, _coconut_where_ys_1))  #51 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumR)  #46 (line in Coconut source)
 
 
-@_coconut_tco  #51 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
 def forA(xs: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #55 (line in Coconut source)
     """
     for :: (Traversable t, Applicative f) => t a -> (a -> f b) -> f (t b)
@@ -301,7 +299,7 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any
                 return (y, s2)  #70 (line in Coconut source)
 
         return _coconut_lambda_1  #70 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(((lambda _coconut_lambda_arg_0: ([((s, ys)) for [ys, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0), (_coconut_complex_partial(runStateT, {1: init}, 2, ()))(traverse(lambda x: StateT(lambda s: (fmap)(((lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, lambda: x, )))), func(s, x))), xs)))  #70 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(((lambda _coconut_lambda_arg_0: ([((s, ys)) for [ys, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0), (runStateT)(traverse(lambda x: StateT(lambda s: (fmap)(((lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, lambda: x, )))), func(s, x))), xs), init))  #70 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumM)  #64 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1abeed13
+# __coconut_hash__ = 0x3ce69840
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Safe/Foldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ Each has a version that gives a Maybe (minimumMay), one that takes a default
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -196,18 +196,20 @@ else:  #24 (line in Coconut source)
 
 
 
+@_coconut_tco  #30 (line in Coconut source)
 def _nonempty(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> Maybe[T.Any]:  #30 (line in Coconut source)
 # func on the elements, if there are any
     _coconut_where_items_0 = toList(xs)  #33 (line in Coconut source)
 
 
-    return Just(func(_coconut_where_items_0)) if _coconut_where_items_0 else nothing  #32 (line in Coconut source)
-
+    if _coconut_where_items_0:  #32 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(func(_coconut_where_items_0))  #32 (line in Coconut source)
+    return nothing  #32 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonempty)  #30 (line in Coconut source)
 
 
-@_coconut_tco  #32 (line in Coconut source)
+@_coconut_tco  #36 (line in Coconut source)
 def foldl1May(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> Maybe[T.Any]:  #36 (line in Coconut source)
     """
     foldl1May :: Foldable t => (a -> a -> a) -> t a -> Maybe a

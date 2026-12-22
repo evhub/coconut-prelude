@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeb73eeca
+# __coconut_hash__ = 0xfa77815
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Text/Read.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ returns Right((value, rest)) or Left(error message).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -108,12 +108,14 @@ _hex_digits = _re.compile(r"[0-9a-fA-F]+")  #17 (line in Coconut source)
 _rational = _re.compile(r"[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?")  #18 (line in Coconut source)
 
 
+@_coconut_tco  #21 (line in Coconut source)
 def _read_match(pattern: _re.Pattern, convert: _coconut.typing.Callable[[str], T.Any], expected: str, t: str) -> Either[str, (_coconut.typing.Tuple[T.Any, str])]:  #21 (line in Coconut source)
     _coconut_where_m_0 = pattern.match(t)  #25 (line in Coconut source)
 
 
-    return Left("input does not start with " + expected) if _coconut_where_m_0 is None else Right((convert(_coconut_where_m_0.group()), t[_coconut_where_m_0.end():]))  #24 (line in Coconut source)
-
+    if _coconut_where_m_0 is None:  #24 (line in Coconut source)
+        return _coconut_tail_call_of(Left)("input does not start with " + expected)  #24 (line in Coconut source)
+    return _coconut_tail_call_of(Right)((convert(_coconut_where_m_0.group()), t[_coconut_where_m_0.end():]))  #24 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_match)  #21 (line in Coconut source)
 

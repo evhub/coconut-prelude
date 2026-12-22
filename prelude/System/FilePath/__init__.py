@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc7866ef2
+# __coconut_hash__ = 0x7e8170e3
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/System/FilePath/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ operators </> and <.> (from prelude.System.FilePath import operator </>).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -182,7 +182,6 @@ def splitDrive(p: str) -> (_coconut.typing.Tuple[str, str]):  #70 (line in Cocon
 
     return (p[:_coconut_where_end_0], p[_coconut_where_end_0:])  #76 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitDrive)  #70 (line in Coconut source)
 
 
@@ -252,7 +251,6 @@ def splitExtension(p: str) -> (_coconut.typing.Tuple[str, str]):  #122 (line in 
 
     return (p, "") if _coconut_where_dot_0 < 0 else (p[:len(p) - len(_coconut_where_name_0) + _coconut_where_dot_0], _coconut_where_name_0[_coconut_where_dot_0:])  #128 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitExtension)  #122 (line in Coconut source)
 
 
@@ -321,6 +319,7 @@ def isExtensionOf(ext: str, p: str) -> bool:  #170 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isExtensionOf)  #170 (line in Coconut source)
 
 
+@_coconut_tco  #178 (line in Coconut source)
 def stripExtension(ext: str, p: str) -> Maybe[str]:  #178 (line in Coconut source)
     """
     stripExtension :: String -> FilePath -> Maybe FilePath
@@ -329,8 +328,11 @@ def stripExtension(ext: str, p: str) -> Maybe[str]:  #178 (line in Coconut sourc
     _coconut_where_dotted_0 = ext if ext.startswith(extSeparator) else extSeparator + ext  #184 (line in Coconut source)
 
 
-    return Just(p) if not ext else Just(p[:-len(_coconut_where_dotted_0)]) if p.endswith(_coconut_where_dotted_0) else Nothing()  #183 (line in Coconut source)
-
+    if not ext:  #183 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(p)  #183 (line in Coconut source)
+    if p.endswith(_coconut_where_dotted_0):  #183 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(p[:-len(_coconut_where_dotted_0)])  #183 (line in Coconut source)
+    return _coconut_tail_call_of(Nothing)()  #183 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripExtension)  #178 (line in Coconut source)
 
@@ -346,7 +348,6 @@ def splitExtensions(p: str) -> (_coconut.typing.Tuple[str, str]):  #187 (line in
 
 
     return (p[:len(p) - len(_coconut_where_exts_0)], _coconut_where_exts_0)  #192 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitExtensions)  #187 (line in Coconut source)
 
@@ -422,7 +423,6 @@ def splitFileName(p: str) -> (_coconut.typing.Tuple[str, str]):  #242 (line in C
 
 
     return (_coconut_where_directory_0 or "." + pathSeparator, _coconut_where_name_2)  #248 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitFileName)  #242 (line in Coconut source)
 
@@ -556,7 +556,6 @@ def _split_path_parts(p: str) -> T.List[str]:  #335 (line in Coconut source)
 
     return [_coconut_where_root_0,] + _re.findall("[^" + _coconut_where_seps_0 + "]+[" + _coconut_where_seps_0 + "]*", p[len(_coconut_where_root_0):])  #336 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_path_parts)  #335 (line in Coconut source)
 
 
@@ -595,7 +594,6 @@ def normalise(p: str) -> str:  #356 (line in Coconut source)
 
     return _coconut_where_core_0 + pathSeparator if _coconut_where_body_0 and _coconut_where_ends_with_separator_0 else _coconut_where_core_0 or ("." + pathSeparator if _coconut_where_ends_with_separator_0 else ".")  #362 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalise)  #356 (line in Coconut source)
 
 
@@ -610,11 +608,10 @@ def makeRelative(root: str, p: str) -> str:  #369 (line in Coconut source)
 
     return _coconut_where_rel_0 + pathSeparator if _coconut_where_inside_0 and _coconut_where_rel_0 != "." and hasTrailingPathSeparator(p) else _coconut_where_rel_0 if _coconut_where_inside_0 else p  #374 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRelative)  #369 (line in Coconut source)
 
 
-@_coconut_tco  #374 (line in Coconut source)
+@_coconut_tco  #379 (line in Coconut source)
 def isAbsolute(p: str) -> bool:  #379 (line in Coconut source)
     """
     isAbsolute :: FilePath -> Bool
@@ -635,11 +632,19 @@ def isRelative(p: str) -> bool:  #386 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isRelative)  #386 (line in Coconut source)
 
 
+@_coconut_tco  #393 (line in Coconut source)
 def hasTrailingPathSeparator(p: str) -> bool:  #393 (line in Coconut source)
     """
     hasTrailingPathSeparator :: FilePath -> Bool
     """  #396 (line in Coconut source)
-    return bool(p) and isPathSeparator(p[-1])  #397 (line in Coconut source)
+    if TYPE_CHECKING:  #397 (line in Coconut source)
+        return bool(p) and isPathSeparator(p[-1])  #397 (line in Coconut source)
+    else:  #397 (line in Coconut source)
+        _coconut_tail_operand_0 = bool(p)  #397 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #397 (line in Coconut source)
+            return _coconut_tail_operand_0  #397 (line in Coconut source)
+        return _coconut_tail_call_of(isPathSeparator)(p[-1])  #397 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasTrailingPathSeparator)  #393 (line in Coconut source)

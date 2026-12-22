@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x42bbc51f
+# __coconut_hash__ = 0x8090db39
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Control/Lens/Plated.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ __plate__(self, k). The functions ending in Of take any traversal instead.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -151,13 +151,15 @@ class Plated(T.Protocol):  #38 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #44 (line in Coconut source)
 
+@_coconut_tco  #47 (line in Coconut source)
 def _inside(cls: type, k: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #47 (line in Coconut source)
     """Applies k to the outermost values of a type inside x."""  #48 (line in Coconut source)
     _coconut_where_children_0 = list(_children(x))  #53 (line in Coconut source)
 
 
-    return ((fmap)(_coconut_partial(_with_children, x), traverse(lambda child: (k if (isinstance)(child, cls) else _coconut_partial(_inside, cls, k))(child), _coconut_where_children_0)) if _coconut_where_children_0 else pure(x))  #49 (line in Coconut source)
-
+    if _coconut_where_children_0:  #49 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(_coconut_partial(_with_children, x), traverse(lambda child: (k if (isinstance)(child, cls) else _coconut_partial(_inside, cls, k))(child), _coconut_where_children_0))  #49 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(x)  #49 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inside)  #47 (line in Coconut source)
 
@@ -397,25 +399,25 @@ def _deeply(go: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_deeply)  #155 (line in Coconut source)
 
 
+@_coconut_tco  #159 (line in Coconut source)
 def transformOf(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #159 (line in Coconut source)
     """
     transformOf :: Traversal a b a b -> (b -> b) -> a -> b
     """  #162 (line in Coconut source)
     @_coconut_tco  #163 (line in Coconut source)
-    def _coconut_where_go_0(_coconut_where_y_0: T.Any) -> T.Any:  #163 (line in Coconut source)
-        return _coconut_tail_call_of(_later)(lambda: (fmap)(func, applied(l, _coconut_where_go_0, _coconut_where_y_0)))  #164 (line in Coconut source)
+    def _coconut_where_go_0(y: T.Any) -> T.Any:  #163 (line in Coconut source)
+        return _coconut_tail_call_of(_later)(lambda: (fmap)(func, applied(l, _coconut_where_go_0, y)))  #164 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, {"T": lambda: T})  #164 (line in Coconut source)
 
 
-    return _deeply(_coconut_where_go_0, x)  #163 (line in Coconut source)
-
+    return _coconut_tail_call_of(_deeply)(_coconut_where_go_0, x)  #163 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformOf)  #159 (line in Coconut source)
 
 
-@_coconut_tco  #163 (line in Coconut source)
+@_coconut_tco  #167 (line in Coconut source)
 def transform(func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #167 (line in Coconut source)
     """
     transform :: Plated a => (a -> a) -> a -> a
@@ -450,34 +452,36 @@ def transformOnOf(b: Setter, l: Setter, func: _coconut.typing.Callable[[T.Any], 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformOnOf)  #183 (line in Coconut source)
 
 
+@_coconut_tco  #190 (line in Coconut source)
 def rewriteOf(l: Setter, func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], x: T.Any) -> T.Any:  #190 (line in Coconut source)
     """
     rewriteOf :: Traversal a b a b -> (b -> Maybe a) -> a -> b
     """  #193 (line in Coconut source)
     @_coconut_tco  #194 (line in Coconut source)
-    def _coconut_where_go_1(_coconut_where_y_1: T.Any) -> T.Any:  #194 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(_later(lambda: applied(l, _coconut_where_go_1, _coconut_where_y_1)), _coconut_where_again_0)  #195 (line in Coconut source)
+    def _coconut_where_go_1(y: T.Any) -> T.Any:  #194 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(_later(lambda: applied(l, _coconut_where_go_1, y)), _coconut_where_again_0)  #195 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_1, None, {"T": lambda: T})  #195 (line in Coconut source)
 
 
-    def _coconut_where_again_0(_coconut_where_y_1: T.Any) -> T.Any:  #197 (line in Coconut source)
-        _coconut_where_m_0 = func(_coconut_where_y_1)  #198 (line in Coconut source)
+    @_coconut_tco  #197 (line in Coconut source)
+    def _coconut_where_again_0(y: T.Any) -> T.Any:  #197 (line in Coconut source)
+        _coconut_where_m_0 = func(y)  #198 (line in Coconut source)
 
 
-        return _coconut_where_go_1(_coconut_where_m_0.x) if (isinstance)(_coconut_where_m_0, Just) else pure(_coconut_where_y_1)  #197 (line in Coconut source)
-
+        if (isinstance)(_coconut_where_m_0, Just):  #197 (line in Coconut source)
+            return _coconut_tail_call_of(_coconut_where_go_1)(_coconut_where_m_0.x)  #197 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(y)  #197 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_again_0, None, {"T": lambda: T})  #197 (line in Coconut source)
 
 
-    return _deeply(_coconut_where_go_1, x)  #194 (line in Coconut source)
-
+    return _coconut_tail_call_of(_deeply)(_coconut_where_go_1, x)  #194 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteOf)  #190 (line in Coconut source)
 
 
-@_coconut_tco  #194 (line in Coconut source)
+@_coconut_tco  #201 (line in Coconut source)
 def rewrite(func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], x: T.Any) -> T.Any:  #201 (line in Coconut source)
     """
     rewrite :: Plated a => (a -> Maybe a) -> a -> a
@@ -511,25 +515,25 @@ def rewriteOnOf(b: Setter, l: Setter, func: _coconut.typing.Callable[[T.Any], Ma
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteOnOf)  #216 (line in Coconut source)
 
 
+@_coconut_tco  #223 (line in Coconut source)
 def paraOf(l: Fold, func: _coconut.typing.Callable[[T.Any, T.List[T.Any]], T.Any], x: T.Any) -> T.Any:  #223 (line in Coconut source)
     """
     paraOf :: Fold a a -> (a -> [r] -> r) -> a -> r
     """  #226 (line in Coconut source)
     @_coconut_tco  #227 (line in Coconut source)
-    def _coconut_where_go_2(_coconut_where_y_2: T.Any) -> T.Any:  #227 (line in Coconut source)
-        return _coconut_tail_call_of(_later)(lambda: (fmap)(_coconut_partial(func, _coconut_where_y_2), traverse(_coconut_where_go_2, toListOf(l, _coconut_where_y_2))))  #228 (line in Coconut source)
+    def _coconut_where_go_2(y: T.Any) -> T.Any:  #227 (line in Coconut source)
+        return _coconut_tail_call_of(_later)(lambda: (fmap)(_coconut_partial(func, y), traverse(_coconut_where_go_2, toListOf(l, y))))  #228 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_2, None, {"T": lambda: T})  #228 (line in Coconut source)
 
 
-    return _deeply(_coconut_where_go_2, x)  #227 (line in Coconut source)
-
+    return _coconut_tail_call_of(_deeply)(_coconut_where_go_2, x)  #227 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(paraOf)  #223 (line in Coconut source)
 
 
-@_coconut_tco  #227 (line in Coconut source)
+@_coconut_tco  #231 (line in Coconut source)
 def para(func: _coconut.typing.Callable[[T.Any, T.List[T.Any]], T.Any], x: T.Any) -> T.Any:  #231 (line in Coconut source)
     """
     para :: Plated a => (a -> [r] -> r) -> a -> r

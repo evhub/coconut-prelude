@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c068fe8
+# __coconut_hash__ = 0x923d8a2e
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Data/Bimap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ the same left key or the same right key.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -851,12 +851,11 @@ def deleteFindMin(bi: Bimap[_coconut_typevar_A_22, _coconut_typevar_B_22]) -> (_
 
     return (_coconut_where_found_0, delete(_coconut_where_found_0[0], bi))  #340 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMin)  #336 (line in Coconut source)
 
 
-_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #340 (line in Coconut source)
-_coconut_typevar_B_23 = _coconut.typing.TypeVar("_coconut_typevar_B_23", infer_variance=True)  #340 (line in Coconut source)
+_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #344 (line in Coconut source)
+_coconut_typevar_B_23 = _coconut.typing.TypeVar("_coconut_typevar_B_23", infer_variance=True)  #344 (line in Coconut source)
 
 def deleteFindMinR(bi: Bimap[_coconut_typevar_A_23, _coconut_typevar_B_23]) -> (_coconut.typing.Tuple[(_coconut.typing.Tuple[_coconut_typevar_B_23, _coconut_typevar_A_23]), Bimap[_coconut_typevar_A_23, _coconut_typevar_B_23]]):  #344 (line in Coconut source)
     """
@@ -867,12 +866,11 @@ def deleteFindMinR(bi: Bimap[_coconut_typevar_A_23, _coconut_typevar_B_23]) -> (
 
     return (_coconut_where_found_1, deleteR(_coconut_where_found_1[0], bi))  #348 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMinR)  #344 (line in Coconut source)
 
 
-_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #348 (line in Coconut source)
-_coconut_typevar_B_24 = _coconut.typing.TypeVar("_coconut_typevar_B_24", infer_variance=True)  #348 (line in Coconut source)
+_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #352 (line in Coconut source)
+_coconut_typevar_B_24 = _coconut.typing.TypeVar("_coconut_typevar_B_24", infer_variance=True)  #352 (line in Coconut source)
 
 def deleteFindMax(bi: Bimap[_coconut_typevar_A_24, _coconut_typevar_B_24]) -> (_coconut.typing.Tuple[(_coconut.typing.Tuple[_coconut_typevar_A_24, _coconut_typevar_B_24]), Bimap[_coconut_typevar_A_24, _coconut_typevar_B_24]]):  #352 (line in Coconut source)
     """
@@ -883,12 +881,11 @@ def deleteFindMax(bi: Bimap[_coconut_typevar_A_24, _coconut_typevar_B_24]) -> (_
 
     return (_coconut_where_found_2, delete(_coconut_where_found_2[0], bi))  #356 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMax)  #352 (line in Coconut source)
 
 
-_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #356 (line in Coconut source)
-_coconut_typevar_B_25 = _coconut.typing.TypeVar("_coconut_typevar_B_25", infer_variance=True)  #356 (line in Coconut source)
+_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #360 (line in Coconut source)
+_coconut_typevar_B_25 = _coconut.typing.TypeVar("_coconut_typevar_B_25", infer_variance=True)  #360 (line in Coconut source)
 
 def deleteFindMaxR(bi: Bimap[_coconut_typevar_A_25, _coconut_typevar_B_25]) -> (_coconut.typing.Tuple[(_coconut.typing.Tuple[_coconut_typevar_B_25, _coconut_typevar_A_25]), Bimap[_coconut_typevar_A_25, _coconut_typevar_B_25]]):  #360 (line in Coconut source)
     """
@@ -899,12 +896,11 @@ def deleteFindMaxR(bi: Bimap[_coconut_typevar_A_25, _coconut_typevar_B_25]) -> (
 
     return (_coconut_where_found_3, deleteR(_coconut_where_found_3[0], bi))  #364 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMaxR)  #360 (line in Coconut source)
 
 
-_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #364 (line in Coconut source)
-_coconut_typevar_B_26 = _coconut.typing.TypeVar("_coconut_typevar_B_26", infer_variance=True)  #364 (line in Coconut source)
+_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #368 (line in Coconut source)
+_coconut_typevar_B_26 = _coconut.typing.TypeVar("_coconut_typevar_B_26", infer_variance=True)  #368 (line in Coconut source)
 
 def deleteMin(bi: Bimap[_coconut_typevar_A_26, _coconut_typevar_B_26]) -> Bimap[_coconut_typevar_A_26, _coconut_typevar_B_26]:  #368 (line in Coconut source)
     """
@@ -972,19 +968,19 @@ def filter(pred: _coconut.typing.Callable[[_coconut_typevar_A_30, _coconut_typev
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #399 (line in Coconut source)
 
 
+@_coconut_tco  #406 (line in Coconut source)
 def _from_unique(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> Bimap:  #406 (line in Coconut source)
     """fromList, for pairs with all different keys on both sides."""  #407 (line in Coconut source)
     _coconut_where_items_0 = list(pairs)  #409 (line in Coconut source)
 
 
-    return Bimap(_Map.fromList(_coconut_where_items_0), _Map.fromList(((y, x) for x, y in _coconut_where_items_0)))  #408 (line in Coconut source)
-
+    return _coconut_tail_call_of(Bimap)(_Map.fromList(_coconut_where_items_0), _Map.fromList(((y, x) for x, y in _coconut_where_items_0)))  #408 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_unique)  #406 (line in Coconut source)
 
 
-_coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #408 (line in Coconut source)
-_coconut_typevar_B_31 = _coconut.typing.TypeVar("_coconut_typevar_B_31", infer_variance=True)  #408 (line in Coconut source)
+_coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #412 (line in Coconut source)
+_coconut_typevar_B_31 = _coconut.typing.TypeVar("_coconut_typevar_B_31", infer_variance=True)  #412 (line in Coconut source)
 
 def partition(pred: _coconut.typing.Callable[[_coconut_typevar_A_31, _coconut_typevar_B_31], bool], bi: Bimap[_coconut_typevar_A_31, _coconut_typevar_B_31]) -> (_coconut.typing.Tuple[Bimap[_coconut_typevar_A_31, _coconut_typevar_B_31], Bimap[_coconut_typevar_A_31, _coconut_typevar_B_31]]):  #412 (line in Coconut source)
     """
@@ -1069,22 +1065,24 @@ def fromList(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typ
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #453 (line in Coconut source)
 
 
+@_coconut_tco  #461 (line in Coconut source)
 def _from_list(step: _coconut.typing.Callable[[Bimap, (_coconut.typing.Tuple[T.Any, T.Any])], Bimap], pairs: T.List[(_coconut.typing.Tuple[T.Any, T.Any])]) -> Bimap:  #461 (line in Coconut source)
     """Inserts the pairs one by one, but only if some of them share a key, as that takes quadratic time."""  #462 (line in Coconut source)
     _coconut_where_lefts_0 = [x for x, _ in pairs]  #464 (line in Coconut source)
     _coconut_where_rights_0 = [y for _, y in pairs]  #465 (line in Coconut source)
 
 
-    return _from_unique(pairs) if len(set(_coconut_where_lefts_0)) == len(pairs) == len(set(_coconut_where_rights_0)) else reduce(step, pairs, empty)  #463 (line in Coconut source)
-
+    if len(set(_coconut_where_lefts_0)) == len(pairs) == len(set(_coconut_where_rights_0)):  #463 (line in Coconut source)
+        return _coconut_tail_call_of(_from_unique)(pairs)  #463 (line in Coconut source)
+    return reduce(step, pairs, empty)  #463 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_list)  #461 (line in Coconut source)
 
 
-_coconut_typevar_A_36 = _coconut.typing.TypeVar("_coconut_typevar_A_36", infer_variance=True)  #463 (line in Coconut source)
-_coconut_typevar_B_36 = _coconut.typing.TypeVar("_coconut_typevar_B_36", infer_variance=True)  #463 (line in Coconut source)
+_coconut_typevar_A_36 = _coconut.typing.TypeVar("_coconut_typevar_A_36", infer_variance=True)  #468 (line in Coconut source)
+_coconut_typevar_B_36 = _coconut.typing.TypeVar("_coconut_typevar_B_36", infer_variance=True)  #468 (line in Coconut source)
 
-@_coconut_tco  #463 (line in Coconut source)
+@_coconut_tco  #468 (line in Coconut source)
 def fromAList(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_36, _coconut_typevar_B_36])]) -> Bimap[_coconut_typevar_A_36, _coconut_typevar_B_36]:  #468 (line in Coconut source)
     """
     fromAList :: (Ord a, Ord b) => [(a, b)] -> Bimap a b
@@ -1099,6 +1097,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAList)  #468 (line in Cocon
 _coconut_typevar_A_37 = _coconut.typing.TypeVar("_coconut_typevar_A_37", infer_variance=True)  #476 (line in Coconut source)
 _coconut_typevar_B_37 = _coconut.typing.TypeVar("_coconut_typevar_B_37", infer_variance=True)  #476 (line in Coconut source)
 
+@_coconut_tco  #476 (line in Coconut source)
 def fromAscPairList(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_37, _coconut_typevar_B_37])]) -> Bimap[_coconut_typevar_A_37, _coconut_typevar_B_37]:  #476 (line in Coconut source)
     """
     fromAscPairList :: (Ord a, Ord b) => [(a, b)] -> Bimap a b
@@ -1108,16 +1107,17 @@ def fromAscPairList(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coco
     _coconut_where_ascending_0 = all((x1 < x2 and y1 < y2 for (x1, y1), (x2, y2) in zip(_coconut_where_items_1, _coconut_where_items_1[1:])))  #485 (line in Coconut source)
 
 
-    return fromAscPairListUnchecked(_coconut_where_items_1) if _coconut_where_ascending_0 else error("Data.Bimap.fromAscPairList: list not correctly ascending")  #481 (line in Coconut source)
-
+    if _coconut_where_ascending_0:  #481 (line in Coconut source)
+        return _coconut_tail_call_of(fromAscPairListUnchecked)(_coconut_where_items_1)  #481 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Data.Bimap.fromAscPairList: list not correctly ascending")  #481 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAscPairList)  #476 (line in Coconut source)
 
 
-_coconut_typevar_A_38 = _coconut.typing.TypeVar("_coconut_typevar_A_38", infer_variance=True)  #481 (line in Coconut source)
-_coconut_typevar_B_38 = _coconut.typing.TypeVar("_coconut_typevar_B_38", infer_variance=True)  #481 (line in Coconut source)
+_coconut_typevar_A_38 = _coconut.typing.TypeVar("_coconut_typevar_A_38", infer_variance=True)  #488 (line in Coconut source)
+_coconut_typevar_B_38 = _coconut.typing.TypeVar("_coconut_typevar_B_38", infer_variance=True)  #488 (line in Coconut source)
 
-@_coconut_tco  #481 (line in Coconut source)
+@_coconut_tco  #488 (line in Coconut source)
 def fromAscPairListUnchecked(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_38, _coconut_typevar_B_38])]) -> Bimap[_coconut_typevar_A_38, _coconut_typevar_B_38]:  #488 (line in Coconut source)
     """
     fromAscPairListUnchecked :: (Ord a, Ord b) => [(a, b)] -> Bimap a b

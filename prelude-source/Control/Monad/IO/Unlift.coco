@@ -1,0 +1,168 @@
+"""
+Control.Monad.IO.Unlift (the unliftio-core package): the MonadUnliftIO class,
+for the monads whose actions can be turned into IO, which are IO itself, and
+ReaderT, IdentityT, and ResourceT over any of them. That's what it takes to
+use functions that run your actions for you, such as forkIO or timeout:
+
+    # timeout, for actions with an environment
+    def limited(n, action) = withRunInIO(run => timeout(n, run(action)))
+
+The UnliftIO modules have versions of the functions in the base library, async,
+and stm that have been through this already.
+
+A transformer with a state, or failures, has no instance, since what happens to
+those would be lost: see Control.Monad.Trans.Control for running such actions
+anyway.
+"""
+
+import typing as T
+from functools import wraps as _wraps
+
+from prelude.base.classes import Monadic, ByType, liftIO, noInstance, pure
+from prelude.base.instances import defines, method
+from prelude.base.io import IO, asIO
+from prelude.Control.Monad.IO.Class import MonadIO  # NOQA (re-exported)
+from prelude.Control.Monad.Trans.Identity import IdentityT
+from prelude.Control.Monad.Trans.Reader import ReaderT
+from prelude.Control.Monad.Trans.Resource import ResourceT
+
+type _Inner = (T.Any -> IO[T.Any]) -> T.Any
+
+
+class MonadUnliftIO(T.Protocol):
+    """
+    class MonadIO m => MonadUnliftIO m where
+        withRunInIO :: ((forall a. m a -> IO a) -> IO b) -> m b
+    -- implemented by the static __withRunInIO__ method
+    """
+    @staticmethod
+    def __withRunInIO__(inner: _Inner, /) -> T.Any: ...
+
+
+case def _with_run_at:
+    type(inner: _Inner, example: T.Any) -> T.Any
+    case(inner, example if example `defines` "__withRunInIO__") = method(example, "__withRunInIO__")(inner)
+    case(inner, _ `isinstance` IO) = asIO(inner(asIO))
+    case(inner, example `isinstance` (ReaderT, IdentityT, ResourceT)) =
+        method(example, "__controlT__")(run => withRunInIO(run_io => inner(run ..> run_io)))
+    case(_, example) = noInstance("MonadUnliftIO", example)
+
+
+def withRunInIO(inner: _Inner) -> T.Any =
+    """
+    withRunInIO :: MonadUnliftIO m => ((forall a. m a -> IO a) -> IO b) -> m b
+    -- inner gets a function that turns actions into IO
+    """
+    ByType("withRunInIO", _with_run_at$(inner))
+
+
+data UnliftIO(unliftIO: T.Any -> IO[T.Any]):
+    """
+    newtype UnliftIO m = UnliftIO {unliftIO :: forall a. m a -> IO a}
+    -- a function that turns actions into IO
+    """
+
+
+unliftIO = .unliftIO
+
+#: askUnliftIO :: MonadUnliftIO m => m (UnliftIO m)
+askUnliftIO: T.Any = withRunInIO(UnliftIO ..> pure)
+
+#: askRunInIO :: MonadUnliftIO m => m (m a -> IO a)
+askRunInIO: T.Any = withRunInIO(pure)
+
+
+def withUnliftIO(inner: UnliftIO -> T.Any) -> T.Any =
+    """
+    withUnliftIO :: MonadUnliftIO m => (UnliftIO m -> IO a) -> m a
+    """
+    withRunInIO(UnliftIO ..> inner)
+
+
+def toIO(m: T.Any) -> T.Any =
+    """
+    toIO :: MonadUnliftIO m => m a -> m (IO a)
+    """
+    withRunInIO(run => pure(run(m)))
+
+
+def wrappedWithRunInIO(wrap: T.Any -> T.Any, unwrap: T.Any -> T.Any, inner: _Inner) -> T.Any =
+    """
+    wrappedWithRunInIO :: MonadUnliftIO n => (n b -> m b) -> (forall a. m a -> n a) -> ((forall a. m a -> IO a) -> IO b) -> m b
+    -- withRunInIO for a monad m that's a wrapper around another n, for
+    --  defining __withRunInIO__
+    """
+    wrap(withRunInIO(run => inner(unwrap ..> run)))
+
+
+def liftIOOp(op: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    liftIOOp :: MonadUnliftIO m => (IO a -> IO b) -> m a -> m b
+    """
+    withRunInIO(run => op(run(m)))
+
+
+# Lifting functions (which isn't in Haskell):
+
+
+def lifted[**P](func: (**P) -> IO[T.Any]) -> (**P) -> T.Any:
+    """
+    lifted(func) is func, a function that returns an IO, for any MonadIO: e.g.
+    lifted(putStrLn) is putStrLn ..> liftIO.
+    """
+    @_wraps(func)
+    def in_any_monad(*args, **kwargs) = liftIO(func(*args, **kwargs))
+    return in_any_monad
+
+
+case def _run_arg:
+    """An action as an IO, or a function that returns actions as one that returns IOs."""
+    type(run: T.Any -> T.Any, arg: T.Any) -> T.Any
+    case(run, m `isinstance` Monadic) = run(m)
+    case(run, func) = func ..> run
+
+
+def unlifted(func: (...) -> T.Any, *which: int) -> (...) -> T.Any:
+    """
+    unlifted(func, *which) is func, a function that returns an IO, for any
+    MonadUnliftIO, where which are the positions of the arguments that are
+    actions, or functions that return actions: e.g. unlifted(timeout, 1).
+    """
+    @_wraps(func)
+    def in_any_monad(*args) = withRunInIO(run => func(*(
+        _run_arg(run, arg) if i in which else arg for i, arg in enumerate(args)
+    )))
+    return in_any_monad
+
+
+def _run_unmasker(run: T.Any -> T.Any, body: T.Any -> T.Any) -> T.Any -> T.Any =
+    """A function that gets one that runs an action unmasked, and returns an action, for IO."""
+    unmask => run(body(m => liftIO(unmask(run(m)))))
+
+
+def _with_unmask(func: (...) -> T.Any, at: int, *which: int) -> (...) -> T.Any:
+    """unlifted, where the argument numbered at is a function that gets one that runs an action unmasked."""
+    @_wraps(func)
+    def in_any_monad(*args) = withRunInIO(run => func(*(
+        _run_unmasker(run, arg) if i == at else _run_arg(run, arg) if i in which else arg
+        for i, arg in enumerate(args)
+    )))
+    return in_any_monad
+
+
+__all__ = [
+    "MonadIO",
+    "liftIO",
+    "MonadUnliftIO",
+    "withRunInIO",
+    "UnliftIO",
+    "unliftIO",
+    "askUnliftIO",
+    "askRunInIO",
+    "withUnliftIO",
+    "toIO",
+    "wrappedWithRunInIO",
+    "liftIOOp",
+    "lifted",
+    "unlifted",
+]

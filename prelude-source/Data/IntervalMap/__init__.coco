@@ -1,0 +1,1 @@
+"""Data.IntervalMap: maps from intervals (see Data.IntervalMap.FingerTree)."""

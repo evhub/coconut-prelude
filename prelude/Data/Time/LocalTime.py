@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55824dc7
+# __coconut_hash__ = 0xfcddd961
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Time/LocalTime.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ zones, and times in a zone (the time package).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -197,11 +197,10 @@ def timeToTimeOfDay(t: DiffTime) -> TimeOfDay:  #73 (line in Coconut source)
 
     return TimeOfDay(_coconut_where_h_0, _coconut_where_m_0, _Fraction(_coconut_where_s_0, _PICO))  #78 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeToTimeOfDay)  #73 (line in Coconut source)
 
 
-@_coconut_tco  #78 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
 def timeOfDayToTime(tod: TimeOfDay) -> DiffTime:  #82 (line in Coconut source)
     """
     timeOfDayToTime :: TimeOfDay -> DiffTime
@@ -273,8 +272,16 @@ class TimeZone(_coconut.typing.NamedTuple("TimeZone", [("timeZoneMinutes", 'int'
         _field_defaults = {"timeZoneSummerOnly": __new__.__defaults__[0], "timeZoneName": __new__.__defaults__[1]}  #107 (line in Coconut source)
     __record_syntax__ = True  #113 (line in Coconut source)
 
+    @_coconut_tco  #115 (line in Coconut source)
     def __show__(self) -> str:  #115 (line in Coconut source)
-        return self.timeZoneName or timeZoneOffsetString(self)  #115 (line in Coconut source)
+        if TYPE_CHECKING:  #115 (line in Coconut source)
+            return self.timeZoneName or timeZoneOffsetString(self)  #115 (line in Coconut source)
+        else:  #115 (line in Coconut source)
+            _coconut_tail_operand_0 = self.timeZoneName  #115 (line in Coconut source)
+            if _coconut_tail_operand_0:  #115 (line in Coconut source)
+                return _coconut_tail_operand_0  #115 (line in Coconut source)
+            return _coconut_tail_call_of(timeZoneOffsetString)(self)  #115 (line in Coconut source)
+
 
 
 #: utc :: TimeZone
@@ -317,11 +324,10 @@ def timeZoneOffsetString_(separator: _coconut.typing.Optional[str], tz: TimeZone
 
     return "{_coconut_format_0}{_coconut_format_1:02d}{_coconut_format_2}{_coconut_format_3:02d}".format(_coconut_format_0=(_coconut_where_sign_0), _coconut_format_1=(_coconut_where_h_1), _coconut_format_2=(separator or ''), _coconut_format_3=(_coconut_where_m_1))  #141 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeZoneOffsetString_)  #136 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
 def timeZoneOffsetString(tz: TimeZone) -> str:  #146 (line in Coconut source)
     """
     timeZoneOffsetString :: TimeZone -> String
@@ -339,11 +345,10 @@ def _system_zone(posix_seconds: int) -> TimeZone:  #154 (line in Coconut source)
 
     return TimeZone(_coconut_where_local_0.tm_gmtoff // 60, bool(_coconut_where_local_0.tm_isdst > 0), _coconut_where_local_0.tm_zone)  #155 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_system_zone)  #154 (line in Coconut source)
 
 
-@_coconut_tco  #155 (line in Coconut source)
+@_coconut_tco  #159 (line in Coconut source)
 def getTimeZone(t: UTCTime) -> IO[TimeZone]:  #159 (line in Coconut source)
     """
     getTimeZone :: UTCTime -> IO TimeZone
@@ -405,7 +410,6 @@ def _shift(minutes: int, day: Day, t: DiffTime) -> (_coconut.typing.Tuple[Day, D
 
     return (addDays(_coconut_where_days_0, day), DiffTime(_coconut_where_pico_0))  #186 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shift)  #184 (line in Coconut source)
 
 
@@ -418,11 +422,10 @@ def utcToLocalTime(tz: TimeZone, t: UTCTime) -> LocalTime:  #194 (line in Coconu
 
     return LocalTime(_coconut_where_day_0, timeToTimeOfDay(_coconut_where_tod_0))  #198 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcToLocalTime)  #194 (line in Coconut source)
 
 
-@_coconut_tco  #198 (line in Coconut source)
+@_coconut_tco  #202 (line in Coconut source)
 def localTimeToUTC(tz: TimeZone, t: LocalTime) -> UTCTime:  #202 (line in Coconut source)
     """
     localTimeToUTC :: TimeZone -> LocalTime -> UTCTime
@@ -554,11 +557,10 @@ def timeToDaysAndTimeOfDay(t: NominalDiffTime) -> (_coconut.typing.Tuple[int, Ti
 
     return (_coconut_where_days_1, timeToTimeOfDay(DiffTime(_coconut_where_pico_1)))  #277 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeToDaysAndTimeOfDay)  #273 (line in Coconut source)
 
 
-@_coconut_tco  #277 (line in Coconut source)
+@_coconut_tco  #281 (line in Coconut source)
 def daysAndTimeOfDayToTime(days: int, tod: TimeOfDay) -> NominalDiffTime:  #281 (line in Coconut source)
     """
     daysAndTimeOfDayToTime :: Integer -> TimeOfDay -> NominalDiffTime
@@ -580,11 +582,10 @@ def utcToLocalTimeOfDay(tz: TimeZone, tod: TimeOfDay) -> (_coconut.typing.Tuple[
 
     return (_coconut_where_days_2, TimeOfDay(_coconut_where_hour_0, _coconut_where_minute_0, tod.todSec))  #293 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcToLocalTimeOfDay)  #288 (line in Coconut source)
 
 
-@_coconut_tco  #293 (line in Coconut source)
+@_coconut_tco  #298 (line in Coconut source)
 def localToUTCTimeOfDay(tz: TimeZone, tod: TimeOfDay) -> (_coconut.typing.Tuple[int, TimeOfDay]):  #298 (line in Coconut source)
     """
     localToUTCTimeOfDay :: TimeZone -> TimeOfDay -> (Integer, TimeOfDay)
@@ -616,11 +617,10 @@ def ut1ToLocalTime(meridian: T.Any, t: UniversalTime) -> LocalTime:  #313 (line 
 
     return LocalTime(Day(_math.floor(_coconut_where_local_1)), dayFractionToTimeOfDay(_coconut_where_local_1 % 1))  #318 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ut1ToLocalTime)  #313 (line in Coconut source)
 
 
-@_coconut_tco  #318 (line in Coconut source)
+@_coconut_tco  #322 (line in Coconut source)
 def localTimeToUT1(meridian: T.Any, t: LocalTime) -> UniversalTime:  #322 (line in Coconut source)
     """
     localTimeToUT1 :: Rational -> LocalTime -> UniversalTime
@@ -724,11 +724,10 @@ def _diff_local(add_months: _coconut.typing.Callable[[int, Day], Day], later: Lo
 
     return CalendarDiffTime(_coconut_where_months_0, diffLocalTime(later, _coconut_where_add_0(_coconut_where_months_0, earlier)))  #376 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_diff_local)  #375 (line in Coconut source)
 
 
-@_coconut_tco  #376 (line in Coconut source)
+@_coconut_tco  #382 (line in Coconut source)
 def addLocalDurationClip(d: CalendarDiffTime, t: LocalTime) -> LocalTime:  #382 (line in Coconut source)
     """
     addLocalDurationClip :: CalendarDiffTime -> LocalTime -> LocalTime

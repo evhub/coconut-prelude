@@ -1,0 +1,589 @@
+"""
+Data.FingerTree (the fingertree package): sequences that are quick to change
+at both ends, to join, and to split by a measure of their elements.
+
+The type of the elements says what an element's measure is, and the measures
+are combined with their Monoid. What the measure is decides what the tree is:
+
+    data Word_(text: str):
+        def __measure__(self) = (Sum(1), Sum(len(self.text)))
+
+    words = fromList(map(Word_, ["finger", "trees", "are", "fun"]))
+    measure(words) == (Sum(4), Sum(17))
+    before, after = split((def ((count, length)) => length.getSum > 12), words)
+    # before has "finger" and "trees", which are 11 letters long
+
+With a count, it's a list with random access; with a maximum, a priority queue
+(see Data.PriorityQueue.FingerTree); and with the largest key, an ordered
+sequence (see Data.IntervalMap.FingerTree).
+
+viewl, viewr, cons, and snoc take constant time (amortized), and append,
+split, and search logarithmic time. (<|) and (|>) are cons and snoc, since
+Coconut has pipes with those names.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, asTypeOf, mappend, mempty
+from prelude.base.foldable import foldr, toList, traverse
+from prelude.base.instances import method, defines, noInstance
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.types import error
+
+
+# Elements:
+
+
+def measure(x: T.Any) -> T.Any =
+    """
+    class Monoid v => Measured v a | a -> v where measure :: a -> v
+    -- the __measure__ method of an element's type, and the measures of all of
+    --  the elements of a FingerTree together, in constant time
+    """
+    method(x, "__measure__")() if x `defines` "__measure__" else noInstance("Measured", x)
+
+
+data _Node(total: T.Any, items: T.Tuple[T.Any, ...]):
+    """Two or three elements, or nodes, which are the elements of the middle of a tree."""
+
+    def __measure__(self) -> T.Any = self.total
+
+
+type _Digit = T.Tuple[T.Any, ...]  # one to four elements, at either end of a tree
+
+
+union _Tree:
+    data _Empty()
+    data _Single(x: T.Any)
+    data _Deep(total: T.Any, front: _Digit, middle: _Tree, back: _Digit)
+
+
+_empty = _Empty()
+
+
+def _total(xs: T.Any$[]) -> T.Any = reduce(mappend, map(measure, xs))
+
+
+def _node(*items: T.Any) -> _Node = _Node(_total(items), items)
+
+
+case def _measure_tree:
+    type(tree: _Tree) -> T.Any
+    case(_Empty()) = mempty
+    case(_Single(x)) = measure(x)
+    case(_Deep(total, _, _, _)) = total
+
+
+def _deep(front: _Digit, middle: _Tree, back: _Digit) -> _Tree =
+    _Deep(_total(front) `mappend` _measure_tree(middle) `mappend` _total(back), front, middle, back)
+
+
+case def _build:
+    """The tree of any number of elements, a layer at a time."""
+    type(xs: T.Tuple[T.Any, ...]) -> _Tree
+    case(()) = _empty
+    case((x,)) = _Single(x)
+    case(xs if len(xs) <= 8) = _deep(xs[: len(xs) // 2], _empty, xs[len(xs) // 2 :])
+    case(xs) = _deep(xs[:front], _build(tuple(starmap(_node, groupsof(3, xs[front:-3])))), xs[-3:]) where:
+        front = 2 + (len(xs) - 2) % 3
+
+
+case def _items:
+    """The elements of a tree."""
+    type(tree: _Tree) -> T.Any$[]
+    case(_Empty()) = ()
+    case(_Single(x)) = (x,)
+    case(_Deep(_, front, middle, back)) = front :: flatten(map(.items, _items(middle))) :: back
+
+
+case def _cons:
+    type(x: T.Any, tree: _Tree) -> _Tree
+    case(x, _Empty()) = _Single(x)
+    case(x, _Single(y)) = _deep((x,), _empty, (y,))
+    case(x, _Deep(total, (a, b, c, d), middle, back)) =
+        _Deep(measure(x) `mappend` total, (x, a), _cons(_node(b, c, d), middle), back)
+    case(x, _Deep(total, front, middle, back)) = _Deep(measure(x) `mappend` total, (x, *front), middle, back)
+
+
+case def _snoc:
+    type(tree: _Tree, x: T.Any) -> _Tree
+    case(_Empty(), x) = _Single(x)
+    case(_Single(y), x) = _deep((y,), _empty, (x,))
+    case(_Deep(total, front, middle, (a, b, c, d)), x) =
+        _Deep(total `mappend` measure(x), front, _snoc(middle, _node(a, b, c)), (d, x))
+    case(_Deep(total, front, middle, back), x) = _Deep(total `mappend` measure(x), front, middle, (*back, x))
+
+
+case def _deep_front:
+    """_deep, for a front that might have nothing in it."""
+    type(front: _Digit, middle: _Tree, back: _Digit) -> _Tree
+    case((), _Empty(), back) = _build(back)
+    case((), middle, back) = _deep(node.items, rest, back) where:
+        node, rest = _uncons(middle)
+    case(front, middle, back) = _deep(front, middle, back)
+
+
+case def _deep_back:
+    """_deep, for a back that might have nothing in it."""
+    type(front: _Digit, middle: _Tree, back: _Digit) -> _Tree
+    case(front, _Empty(), ()) = _build(front)
+    case(front, middle, ()) = _deep(front, rest, node.items) where:
+        rest, node = _unsnoc(middle)
+    case(front, middle, back) = _deep(front, middle, back)
+
+
+case def _uncons:
+    """The first element of a tree that has one, and the rest."""
+    type(tree: _Tree) -> (T.Any; _Tree)
+    case(_Empty()) = error("empty tree")
+    case(_Single(x)) = (x, _empty)
+    case(_Deep(_, front, middle, back)) = (front[0], _deep_front(front[1:], middle, back))
+
+
+case def _unsnoc:
+    """The last element of a tree that has one, after the rest."""
+    type(tree: _Tree) -> (_Tree; T.Any)
+    case(_Empty()) = error("empty tree")
+    case(_Single(x)) = (_empty, x)
+    case(_Deep(_, front, middle, back)) = (_deep_back(front, middle, back[:-1]), back[-1])
+
+
+case def _join:
+    """Two trees, with some elements in between."""
+    type(left: _Tree, between: _Digit, right: _Tree) -> _Tree
+    case(_Empty(), between, right) = reduce(flip(_cons), reversed(between), right)
+    case(left, between, _Empty()) = reduce(_snoc, between, left)
+    case(_Single(x), between, right) = _cons(x, _join(_empty, between, right))
+    case(left, between, _Single(x)) = _snoc(_join(left, between, _empty), x)
+    case(_Deep(total1, front, middle1, back1), between, _Deep(total2, front2, middle2, back)) = _Deep(
+        total1 `mappend` _total(between) `mappend` total2 if between else total1 `mappend` total2,
+        front,
+        _join(middle1, _nodes(back1 + between + front2), middle2),
+        back,
+    )
+
+
+case def _nodes:
+    """Two or more elements, as nodes."""
+    type(xs: _Digit) -> _Digit
+    case(xs if len(xs) <= 3) = (_node(*xs),)
+    case((a, b, c, d)) = (_node(a, b), _node(c, d))
+    case(xs) = (_node(*xs[:3]), *_nodes(xs[3:]))
+
+
+case def _map_tree:
+    """Changes the elements without measuring the new ones."""
+    type(func: T.Any -> T.Any, tree: _Tree) -> _Tree
+    case(_, _Empty()) = _empty
+    case(func, _Single(x)) = _Single(func(x))
+    case(func, _Deep(total, front, middle, back)) =
+        # (in order, for unsafeTraverse)
+        _Deep(total, new_front, new_middle, tuple(map(func, back))) where:
+            new_front = tuple(map(func, front))
+            new_middle = _map_tree(node => _Node(node.total, tuple(map(func, node.items))), middle)
+
+
+# Searching. found(before, after) is whether what's being looked for is in what
+#  comes before some point, given the measures of what's on each side of it, of
+#  which after is a function, since most searches have no use for it.
+
+type _Found = (T.Any, () -> T.Any) -> bool
+
+
+def _search_digit(found: _Found, before: T.Any, xs: _Digit, after: () -> T.Any) -> (_Digit; T.Any; _Digit) =
+    xs[:i], xs[i], xs[i + 1 :] where:
+        totals = tuple(scan(mappend, map(measure, xs), before))[1:]
+        rest = j => _total(xs[j + 1 :]) `mappend` after()
+        i = next((j for j in range(len(xs) - 1) if found(totals[j], () => rest(j))), len(xs) - 1)
+
+
+case def _search_tree:
+    """What comes before what's being looked for, that element, and what comes after it."""
+    type(found: _Found, before: T.Any, tree: _Tree, after: () -> T.Any) -> (_Tree; T.Any; _Tree)
+    case(_, _, _Empty(), _) = error("empty tree")
+    case(_, _, _Single(x), _) = (_empty, x, _empty)
+    case(found, before, _Deep(_, front, middle, back), after):
+        after_middle = () => _total(back) `mappend` after()
+        before_middle = before `mappend` _total(front)
+        if found(before_middle, () => _measure_tree(middle) `mappend` after_middle()):
+            l1, x1, r1 = _search_digit(found, before, front, () => _measure_tree(middle) `mappend` after_middle())
+            return (_build(l1), x1, _deep_front(r1, middle, back))
+        before_back = before_middle `mappend` _measure_tree(middle)
+        if middle `isinstance` _Empty or not found(before_back, after_middle):
+            l2, x2, r2 = _search_digit(found, before_back, back, after)
+            return (_deep_back(front, middle, l2), x2, _build(r2))
+        lefts, node, rights = _search_tree(found, before_middle, middle, after_middle)
+        l3, x3, r3 = _search_digit(
+            found,
+            before_middle `mappend` _measure_tree(lefts),
+            node.items,
+            () => _measure_tree(rights) `mappend` after_middle(),
+        )
+        return (_deep_back(front, lefts, l3), x3, _deep_front(r3, rights, back))
+
+
+# Trees:
+
+
+@derive_data_methods
+data FingerTree[V, A](tree: T.Any):
+    """
+    data FingerTree v a
+    -- elements of type a, whose measures are of type v
+    """
+
+    def __measure__(self) -> V = _measure_tree(self.tree)
+
+    def __iter__(self) -> T.Iterator[A] = iter(_items(self.tree))
+
+    def __toList__(self) -> A[] = list(_items(self.tree))
+
+    def __len__(self) -> int = len(self.__toList__())
+
+    def __bool__(self) -> bool = not self.tree `isinstance` _Empty
+
+    def __getitem__(self, i: T.Any) -> T.Any = self.__toList__()[i]
+
+    def __contains__(self, x: T.Any) -> bool = x in self.__toList__()
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` FingerTree and self.__toList__() == other.__toList__()
+
+    def __lt__(self, other: T.Any) -> bool = self.__toList__() < other.__toList__()
+
+    def __hash__(self) -> int = hash(tuple(self))
+
+    def __repr__(self) -> str = f"fromList({self.__toList__()!r})"
+
+    def __showsPrec__(self, d: int) -> str -> str = showParen(
+        d > 10, showsPrec(11, self.__toList__()) ..> showString("fromList ")
+    )
+
+    @staticmethod
+    def __mempty__() -> FingerTree[T.Any, T.Any] = empty
+
+    def __mappend__[B](self, other: FingerTree[V, B]) -> FingerTree[V, A | B] = append(self, other)
+
+
+union ViewL[S, A]:
+    """
+    data ViewL s a = EmptyL | a :< s a
+    -- the view of a sequence from its left end
+    """
+    data EmptyL()
+    data ConsL(head: A, tail: S)
+    with:
+        case def __fmap__:
+            type(self, func: A -> T.Any) -> ViewL[T.Any, T.Any]
+            case(EmptyL() as self, _) = self
+            case(ConsL(x, xs), func) = ConsL(func(x), fmap(func, xs))
+
+
+union ViewR[S, A]:
+    """
+    data ViewR s a = EmptyR | s a :> a
+    -- the view of a sequence from its right end
+    """
+    data EmptyR()
+    data SnocR(init: S, last: A)
+    with:
+        case def __fmap__:
+            type(self, func: A -> T.Any) -> ViewR[T.Any, T.Any]
+            case(EmptyR() as self, _) = self
+            case(SnocR(xs, x), func) = SnocR(fmap(func, xs), func(x))
+
+
+#: empty :: Measured v a => FingerTree v a
+empty: FingerTree[T.Any, T.Any] = FingerTree(_empty)
+
+
+def singleton[A](x: A) -> FingerTree[T.Any, A] =
+    """
+    singleton :: Measured v a => a -> FingerTree v a
+    """
+    FingerTree(_Single(x))
+
+
+def fromList[A](xs: A$[]) -> FingerTree[T.Any, A] =
+    """
+    fromList :: Measured v a => [a] -> FingerTree v a
+    """
+    FingerTree(_build(tuple(xs)))
+
+
+def cons[V, A, B](x: B, t: FingerTree[V, A]) -> FingerTree[V, A | B] =
+    """
+    (<|) :: Measured v a => a -> FingerTree v a -> FingerTree v a
+    """
+    FingerTree(_cons(x, t.tree))
+
+
+def snoc[V, A, B](t: FingerTree[V, A], x: B) -> FingerTree[V, A | B] =
+    """
+    (|>) :: Measured v a => FingerTree v a -> a -> FingerTree v a
+    """
+    FingerTree(_snoc(t.tree, x))
+
+
+def append[V, A, B](s: FingerTree[V, A], t: FingerTree[V, B]) -> FingerTree[V, A | B] =
+    """
+    (><) :: Measured v a => FingerTree v a -> FingerTree v a -> FingerTree v a
+    """
+    FingerTree(_join(s.tree, (), t.tree))
+
+
+operator ><
+
+(><) = append
+
+
+def null(t: FingerTree[T.Any, T.Any]) -> bool =
+    """
+    null :: FingerTree v a -> Bool
+    """
+    t.tree `isinstance` _Empty
+
+
+case def viewl[V, A]:
+    """
+    viewl :: Measured v a => FingerTree v a -> ViewL (FingerTree v) a
+    """
+    type(t: FingerTree[V, A]) -> ViewL[FingerTree[V, A], A]
+    case(t `null`) = EmptyL()
+    case(t) = ConsL(x, FingerTree(rest)) where:
+        x, rest = _uncons(t.tree)
+
+
+case def viewr[V, A]:
+    """
+    viewr :: Measured v a => FingerTree v a -> ViewR (FingerTree v) a
+    """
+    type(t: FingerTree[V, A]) -> ViewR[FingerTree[V, A], A]
+    case(t `null`) = EmptyR()
+    case(t) = SnocR(FingerTree(rest), x) where:
+        rest, x = _unsnoc(t.tree)
+
+
+# Searching and splitting:
+
+
+union SearchResult[V, A]:
+    """
+    data SearchResult v a = Position (FingerTree v a) a (FingerTree v a) | OnLeft | OnRight | Nowhere
+    -- the element where a predicate becomes true, with what's on each side of
+    --  it; or that the predicate is already true at the start, is false even
+    --  at the end, or that neither makes any sense (it goes from true to
+    --  false)
+    """
+    data Position(left: FingerTree[V, A], x: A, right: FingerTree[V, A])
+    data OnLeft()
+    data OnRight()
+    data Nowhere()
+
+
+def _nothing_measured(t: FingerTree[T.Any, T.Any]) -> T.Any =
+    """mempty, of the type of t's measure."""
+    mempty `asTypeOf` measure(t) if t else mempty
+
+
+def search[V, A](p: (V, V) -> bool, t: FingerTree[V, A]) -> SearchResult[V, A]:
+    """
+    search :: Measured v a => (v -> v -> Bool) -> FingerTree v a -> SearchResult v a
+    -- p(before, after) gets the measures of the elements on each side of a
+    --  point, and should go from false to true somewhere
+    """
+    none, total = _nothing_measured(t), measure(t)
+    match (p(none, total), p(total, none)):
+        case (True, True):
+            return OnLeft()
+        case (False, False):
+            return OnRight()
+        case (True, False):
+            return Nowhere()
+        case _:
+            left, x, right = _search_tree((before, after) => p(before, after()), none, t.tree, () => none)
+            return Position(FingerTree(left), x, FingerTree(right))
+
+
+def split[V, A](p: V -> bool, t: FingerTree[V, A]) -> (FingerTree[V, A]; FingerTree[V, A]):
+    """
+    split :: Measured v a => (v -> Bool) -> FingerTree v a -> (FingerTree v a, FingerTree v a)
+    -- p gets the measure of everything up to some element, and should go
+    --  from false to true, at the first element of the second part
+    """
+    if null(t) or not p(measure(t)):
+        return (t, empty)
+    left, x, right = _search_tree((before, _) => p(before), mempty, t.tree, () => mempty)
+    return (FingerTree(left), FingerTree(_cons(x, right)))
+
+
+def takeUntil[V, A](p: V -> bool, t: FingerTree[V, A]) -> FingerTree[V, A] =
+    """
+    takeUntil :: Measured v a => (v -> Bool) -> FingerTree v a -> FingerTree v a
+    -- the longest prefix whose measure doesn't satisfy p
+    """
+    split(p, t)[0]
+
+
+def dropUntil[V, A](p: V -> bool, t: FingerTree[V, A]) -> FingerTree[V, A] =
+    """
+    dropUntil :: Measured v a => (v -> Bool) -> FingerTree v a -> FingerTree v a
+    -- what's left after the longest prefix whose measure doesn't satisfy p
+    """
+    split(p, t)[1]
+
+
+# Transforming:
+
+
+def reverse[V, A](t: FingerTree[V, A]) -> FingerTree[V, A] =
+    """
+    reverse :: Measured v a => FingerTree v a -> FingerTree v a
+    """
+    fromList(reversed([*t]))
+
+
+def fmap_[A, B](func: A -> B, t: FingerTree[T.Any, A]) -> FingerTree[T.Any, B] =
+    """
+    fmap' :: (Measured v1 a1, Measured v2 a2) => (a1 -> a2) -> FingerTree v1 a1 -> FingerTree v2 a2
+    -- like fmap, but the new elements need to have measures too (so a
+    --  FingerTree isn't a Functor)
+    """
+    fromList(map(func, t))
+
+
+def _with_pos[V, A](t: FingerTree[V, A]) -> (V; A)$[] =
+    """Each element, after the measure of what comes before it."""
+    zip(scan(mappend, map(measure, t), _nothing_measured(t)), t)
+
+
+def _with_context[V, A](t: FingerTree[V, A]) -> (V; A; V)$[] =
+    """Each element, between the measures of what comes before it and after it."""
+    ((before, x, after) for (before, x), after in zip(_with_pos(t), afters[1:])) where:
+        measures = [*map(measure, t)]
+        afters = [*scan(flip(mappend), reversed(measures), _nothing_measured(t))][::-1]
+
+
+def fmapWithPos[V, A, B](func: (V, A) -> B, t: FingerTree[V, A]) -> FingerTree[T.Any, B] =
+    """
+    fmapWithPos :: (Measured v1 a1, Measured v2 a2) => (v1 -> a1 -> a2) -> FingerTree v1 a1 -> FingerTree v2 a2
+    -- func also gets the measure of everything before the element
+    """
+    fromList(starmap(func, _with_pos(t)))
+
+
+def fmapWithContext[V, A, B](func: (V, A, V) -> B, t: FingerTree[V, A]) -> FingerTree[T.Any, B] =
+    """
+    fmapWithContext :: (Measured v1 a1, Measured v2 a2) => (v1 -> a1 -> v1 -> a2) -> FingerTree v1 a1 -> FingerTree v2 a2
+    -- func also gets the measures of everything before and after the element
+    """
+    fromList(starmap(func, _with_context(t)))
+
+
+def unsafeFmap[V, A, B](func: A -> B, t: FingerTree[V, A]) -> FingerTree[V, B] =
+    """
+    unsafeFmap :: (a -> b) -> FingerTree v a -> FingerTree v b
+    -- like fmap_, for a function that doesn't change the measures
+    """
+    FingerTree(_map_tree(func, t.tree))
+
+
+def foldlWithPos[V, A, B](func: (B, V, A) -> B, z: B, t: FingerTree[V, A]) -> B =
+    """
+    foldlWithPos :: Measured v a => (b -> v -> a -> b) -> b -> FingerTree v a -> b
+    """
+    reduce((acc, item) => func(acc, *item), _with_pos(t), z)
+
+
+def foldrWithPos[V, A, B](func: (V, A, B) -> B, z: B, t: FingerTree[V, A]) -> B =
+    """
+    foldrWithPos :: Measured v a => (v -> a -> b -> b) -> b -> FingerTree v a -> b
+    """
+    foldr((item, acc) => func(*item, acc), z, [*_with_pos(t)])
+
+
+def foldlWithContext[V, A, B](func: (B, V, A, V) -> B, z: B, t: FingerTree[V, A]) -> B =
+    """
+    foldlWithContext :: Measured v a => (b -> v -> a -> v -> b) -> b -> FingerTree v a -> b
+    """
+    reduce((acc, item) => func(acc, *item), _with_context(t), z)
+
+
+def foldrWithContext[V, A, B](func: (V, A, V, B) -> B, z: B, t: FingerTree[V, A]) -> B =
+    """
+    foldrWithContext :: Measured v a => (v -> a -> v -> b -> b) -> b -> FingerTree v a -> b
+    """
+    foldr((item, acc) => func(*item, acc), z, [*_with_context(t)])
+
+
+def traverse_(func: T.Any -> T.Any, t: FingerTree[T.Any, T.Any]) -> T.Any =
+    """
+    traverse' :: (Measured v1 a1, Measured v2 a2, Applicative f) => (a1 -> f a2) -> FingerTree v1 a1 -> f (FingerTree v2 a2)
+    """
+    fmap(fromList, traverse(func, toList(t)))
+
+
+def traverseWithPos(func: (T.Any, T.Any) -> T.Any, t: FingerTree[T.Any, T.Any]) -> T.Any =
+    """
+    traverseWithPos :: (Measured v1 a1, Measured v2 a2, Applicative f) => (v1 -> a1 -> f a2) -> FingerTree v1 a1 -> f (FingerTree v2 a2)
+    """
+    fmap(fromList, traverse(item => func(*item), [*_with_pos(t)]))
+
+
+def traverseWithContext(func: (T.Any, T.Any, T.Any) -> T.Any, t: FingerTree[T.Any, T.Any]) -> T.Any =
+    """
+    traverseWithContext :: (Measured v1 a1, Measured v2 a2, Applicative f) => (v1 -> a1 -> v1 -> f a2) -> FingerTree v1 a1 -> f (FingerTree v2 a2)
+    """
+    fmap(fromList, traverse(item => func(*item), [*_with_context(t)]))
+
+
+def unsafeTraverse(func: T.Any -> T.Any, t: FingerTree[T.Any, T.Any]) -> T.Any =
+    """
+    unsafeTraverse :: Applicative f => (a -> f b) -> FingerTree v a -> f (FingerTree v b)
+    -- like traverse_, for a function that doesn't change the measures
+    """
+    fmap(ys => iter(ys) |> (new => unsafeFmap(_ => next(new), t)), traverse(func, toList(t)))
+
+
+__all__ = [
+    "viewl",
+    "split",
+    "measure",
+    "FingerTree",
+    "ViewL",
+    "EmptyL",
+    "ConsL",
+    "ViewR",
+    "EmptyR",
+    "SnocR",
+    "empty",
+    "singleton",
+    "fromList",
+    "cons",
+    "snoc",
+    "append",
+    (><).__name__,
+    "null",
+    "viewr",
+    "SearchResult",
+    "Position",
+    "OnLeft",
+    "OnRight",
+    "Nowhere",
+    "search",
+    "takeUntil",
+    "dropUntil",
+    "reverse",
+    "fmap_",
+    "fmapWithPos",
+    "fmapWithContext",
+    "unsafeFmap",
+    "foldlWithPos",
+    "foldrWithPos",
+    "foldlWithContext",
+    "foldrWithContext",
+    "traverse_",
+    "traverseWithPos",
+    "traverseWithContext",
+    "unsafeTraverse",
+]

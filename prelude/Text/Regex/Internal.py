@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x98b7fcac
+# __coconut_hash__ = 0xc265b426
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Text/Regex/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ _groups goes down the tree again to find which part matched what.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -887,7 +887,7 @@ else:  #112 (line in Coconut source)
                 _coconut_where_rest_0 = _Maybe(_repeat(options, p, 1, _coconut_where_fewer_0), False) if lo == 1 else _repeat(options, p, lo - 1, _coconut_where_fewer_0)  #123 (line in Coconut source)
 
 
-                return _then(options, p, _Again(_coconut_where_rest_0, tuple(_names(p))))  #121 (line in Coconut source)
+                return _coconut_tail_call_of(_then)(options, p, _Again(_coconut_where_rest_0, tuple(_names(p))))  #121 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #112 (line in Coconut source)
@@ -1355,7 +1355,22 @@ else:  #159 (line in Coconut source)
                     p = _coconut_match_set_name_p  #163 (line in Coconut source)
                     q = _coconut_match_set_name_q  #163 (line in Coconut source)
 
-                    return _is_nullable(p) and _is_nullable(q)  #163 (line in Coconut source)
+                    if TYPE_CHECKING:  #163 (line in Coconut source)
+                        return _is_nullable(p) and _is_nullable(q)  #163 (line in Coconut source)
+                    else:  #163 (line in Coconut source)
+                        _coconut_tail_operand_0 = _is_nullable(p)  #163 (line in Coconut source)
+                        if not _coconut_tail_operand_0:  #163 (line in Coconut source)
+                            return _coconut_tail_operand_0  #163 (line in Coconut source)
+                        try:  #163 (line in Coconut source)
+                            _coconut_tre_check_0 = _is_nullable is _coconut_recursive_func_3  #163 (line in Coconut source)
+                        except _coconut.NameError:  #163 (line in Coconut source)
+                            _coconut_tre_check_0 = False  #163 (line in Coconut source)
+                        if _coconut_tre_check_0:  #163 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_3(q)  #163 (line in Coconut source)
+                            continue  #163 (line in Coconut source)
+                        else:  #163 (line in Coconut source)
+                            return _coconut_tail_call_of(_is_nullable)(q)  #163 (line in Coconut source)
+
 
             if not _coconut_match_check_5:  #164 (line in Coconut source)
                 if TYPE_CHECKING:  #164 (line in Coconut source)
@@ -1409,7 +1424,22 @@ else:  #159 (line in Coconut source)
                     p = _coconut_match_set_name_p  #166 (line in Coconut source)
                     least = _coconut_match_set_name_least  #166 (line in Coconut source)
 
-                    return least == 0 or _is_nullable(p)  #166 (line in Coconut source)
+                    if TYPE_CHECKING:  #166 (line in Coconut source)
+                        return least == 0 or _is_nullable(p)  #166 (line in Coconut source)
+                    else:  #166 (line in Coconut source)
+                        _coconut_tail_operand_0 = least == 0  #166 (line in Coconut source)
+                        if _coconut_tail_operand_0:  #166 (line in Coconut source)
+                            return _coconut_tail_operand_0  #166 (line in Coconut source)
+                        try:  #166 (line in Coconut source)
+                            _coconut_tre_check_0 = _is_nullable is _coconut_recursive_func_3  #166 (line in Coconut source)
+                        except _coconut.NameError:  #166 (line in Coconut source)
+                            _coconut_tre_check_0 = False  #166 (line in Coconut source)
+                        if _coconut_tre_check_0:  #166 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_3(p)  #166 (line in Coconut source)
+                            continue  #166 (line in Coconut source)
+                        else:  #166 (line in Coconut source)
+                            return _coconut_tail_call_of(_is_nullable)(p)  #166 (line in Coconut source)
+
 
             if not _coconut_match_check_5:  #167 (line in Coconut source)
                 if TYPE_CHECKING:  #167 (line in Coconut source)
@@ -2143,7 +2173,6 @@ def _program(options: Options, p: Pattern) -> Program:  #373 (line in Coconut so
 
     return Program(p, _coconut_where_shape_0, _coconut_where_starts_0, tuple(sorted(set(_names(p)))))  #374 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_program)  #373 (line in Coconut source)
 
 
@@ -2617,7 +2646,7 @@ else:  #437 (line in Coconut source)
                     i = _coconut_match_set_name_i  #441 (line in Coconut source)
                     j = _coconut_match_set_name_j  #441 (line in Coconut source)
 
-                    _coconut_where_k_0 = max((_coconut_where_k_0 for _coconut_where_k_0 in _ends(run, p, i) if j in _ends(run, q, _coconut_where_k_0)))  #443 (line in Coconut source)
+                    _coconut_where_k_0 = max((k for k in _ends(run, p, i) if j in _ends(run, q, k)))  #443 (line in Coconut source)
                     return {**_groups(run, p, i, _coconut_where_k_0), **_groups(run, q, _coconut_where_k_0, j)}  #442 (line in Coconut source)
 
 
@@ -2708,7 +2737,6 @@ else:  #437 (line in Coconut source)
                             continue  #445 (line in Coconut source)
                         else:  #445 (line in Coconut source)
                             return _coconut_tail_call_of(_groups)(run, p, i, j)  #445 (line in Coconut source)
-
                     return {}  #445 (line in Coconut source)
 
             if not _coconut_match_check_11:  #446 (line in Coconut source)
@@ -2753,7 +2781,6 @@ else:  #437 (line in Coconut source)
                                 continue  #446 (line in Coconut source)
                             else:  #446 (line in Coconut source)
                                 return _coconut_tail_call_of(_groups)(run, p, i, j)  #446 (line in Coconut source)
-
                         return {}  #446 (line in Coconut source)
                     else:  #446 (line in Coconut source)
                         _coconut_match_check_11 = False  #446 (line in Coconut source)
@@ -2891,11 +2918,10 @@ def _leading_to(run: _Run, p: Pattern, i: int, j: int) -> T.FrozenSet[int]:  #45
 
     return reduce(lambda known, k: known | _coconut.frozenset([k]) if known & _ends(run, p, k) else known, _coconut_where_stops_0, _coconut.frozenset([j]))  #454 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_leading_to)  #452 (line in Coconut source)
 
 
-@_coconut_tco  #454 (line in Coconut source)
+@_coconut_tco  #458 (line in Coconut source)
 def _last_start(run: _Run, p: Pattern, leading: T.FrozenSet[int], i: int, j: int) -> int:  #458 (line in Coconut source)
     """Where the last repetition of p starts, when each is as long as it can be."""  #459 (line in Coconut source)
     while True:  #458 (line in Coconut source)

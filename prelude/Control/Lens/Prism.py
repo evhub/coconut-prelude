@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9d4f6fa
+# __coconut_hash__ = 0xfd3572cb
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Control/Lens/Prism.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ whole structure from one.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -139,6 +139,7 @@ def prism_(build: _coconut.typing.Callable[[T.Any], T.Any], match_: _coconut.typ
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(prism_)  #32 (line in Coconut source)
 
 
+@_coconut_tco  #39 (line in Coconut source)
 def withPrism(p: Prism, func: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Callable[[T.Any], Either]], T.Any]) -> T.Any:  #39 (line in Coconut source)
     """
     withPrism :: Prism s t a b -> ((b -> t) -> (s -> Either t a) -> r) -> r
@@ -146,13 +147,12 @@ def withPrism(p: Prism, func: _coconut.typing.Callable[[_coconut.typing.Callable
     _coconut_where_both_0 = p(Market(Identity, Right))  #44 (line in Coconut source)
 
 
-    return func(_coconut_base_compose(_coconut_where_both_0.build, (run_identity, 0, False)), _coconut_base_compose(_coconut_where_both_0.match_, (_coconut_partial(either, _coconut_base_compose(run_identity, (Left, 0, False)), Right), 0, False)))  #43 (line in Coconut source)
-
+    return _coconut_tail_call_of(func)(_coconut_base_compose(_coconut_where_both_0.build, (run_identity, 0, False)), _coconut_base_compose(_coconut_where_both_0.match_, (_coconut_partial(either, _coconut_base_compose(run_identity, (Left, 0, False)), Right), 0, False)))  #43 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withPrism)  #39 (line in Coconut source)
 
 
-@_coconut_tco  #43 (line in Coconut source)
+@_coconut_tco  #47 (line in Coconut source)
 def matching(p: Prism, s: T.Any) -> Either:  #47 (line in Coconut source)
     """
     matching :: Prism s t a b -> s -> Either t a

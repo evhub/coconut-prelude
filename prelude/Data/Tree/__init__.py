@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9438b04c
+# __coconut_hash__ = 0x32dedac4
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Tree/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ a Forest is a list of trees.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -377,12 +377,11 @@ def _pop(n: int, stack: T.Any) -> (_coconut.typing.Tuple[T.List[T.Any], T.Any]):
 
     return ([s[0] for s in _coconut_where_stacks_0[:n]][::-1], _coconut_where_stacks_0[n])  #130 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pop)  #129 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #130 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #130 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #134 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #134 (line in Coconut source)
 
 def _fold_step(func: _coconut.typing.Callable[[_coconut_typevar_A_8, T.List[_coconut_typevar_B_3]], _coconut_typevar_B_3], results: T.Any, t: Node[_coconut_typevar_A_8]) -> T.Any:  #134 (line in Coconut source)
     _coconut_where_children_0, _coconut_where_rest_0 = _pop(len(t.subForest), results)  #136 (line in Coconut source)
@@ -390,12 +389,11 @@ def _fold_step(func: _coconut.typing.Callable[[_coconut_typevar_A_8, T.List[_coc
 
     return (func(t.rootLabel, _coconut_where_children_0), _coconut_where_rest_0)  #135 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fold_step)  #134 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #135 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #135 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #139 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #139 (line in Coconut source)
 
 def foldTree(func: _coconut.typing.Callable[[_coconut_typevar_A_9, T.List[_coconut_typevar_B_4]], _coconut_typevar_B_4], tree: Node[_coconut_typevar_A_9]) -> _coconut_typevar_B_4:  #139 (line in Coconut source)
     """
@@ -446,12 +444,11 @@ def unfoldTree(func: _coconut.typing.Callable[[_coconut_typevar_B_5], (_coconut.
 
     return Node(_coconut_where_label_0, unfoldForest(func, _coconut_where_seeds_0))  #176 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldTree)  #172 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #176 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #176 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #180 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #180 (line in Coconut source)
 
 def unfoldForest(func: _coconut.typing.Callable[[_coconut_typevar_B_6], (_coconut.typing.Tuple[_coconut_typevar_A_13, _coconut.typing.Iterable[_coconut_typevar_B_6]])], seeds: _coconut.typing.Iterable[_coconut_typevar_B_6]) -> T.List[Node[_coconut_typevar_A_13]]:  #180 (line in Coconut source)
     """
@@ -525,6 +522,7 @@ def unfoldTreeM_BF(func: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldTreeM_BF)  #201 (line in Coconut source)
 
 
+@_coconut_tco  #209 (line in Coconut source)
 def unfoldForestM_BF(func: _coconut.typing.Callable[[T.Any], T.Any], seeds: _coconut.typing.Iterable[T.Any]) -> T.Any:  #209 (line in Coconut source)
     """
     unfoldForestM_BF :: Monad m => (b -> m (a, [b])) -> [b] -> m [Tree a]
@@ -532,24 +530,25 @@ def unfoldForestM_BF(func: _coconut.typing.Callable[[T.Any], T.Any], seeds: _coc
     _coconut_where_level_0 = list(seeds)  #214 (line in Coconut source)
 
 
-    return (bind)(traverse(func, _coconut_where_level_0), (lambda rows: _grow(func, rows))) if _coconut_where_level_0 else pure([])  #213 (line in Coconut source)
-
+    if _coconut_where_level_0:  #213 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(traverse(func, _coconut_where_level_0), (lambda rows: _grow(func, rows)))  #213 (line in Coconut source)
+    return _coconut_tail_call_of(pure)([])  #213 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldForestM_BF)  #209 (line in Coconut source)
 
 
+@_coconut_tco  #217 (line in Coconut source)
 def _grow(func: _coconut.typing.Callable[[T.Any], T.Any], rows: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, _coconut.typing.Iterable[T.Any]])]) -> T.Any:  #217 (line in Coconut source)
     """Unfolds the next level, and gives each label in rows its share of the trees."""  #218 (line in Coconut source)
     _coconut_where_level_1 = [(x, list(bs)) for x, bs in rows]  #220 (line in Coconut source)
 
 
-    return (fmap)(_coconut_partial(_adopt, [(x, len(bs)) for x, bs in _coconut_where_level_1]), unfoldForestM_BF(func, [b for _, bs in _coconut_where_level_1 for b in bs]))  #219 (line in Coconut source)
-
+    return _coconut_tail_call_of((fmap))(_coconut_partial(_adopt, [(x, len(bs)) for x, bs in _coconut_where_level_1]), unfoldForestM_BF(func, [b for _, bs in _coconut_where_level_1 for b in bs]))  #219 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_grow)  #217 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #219 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #223 (line in Coconut source)
 
 def _adopt(parents: T.List[(_coconut.typing.Tuple[_coconut_typevar_A_14, int])], children: T.List[Node[_coconut_typevar_A_14]]) -> T.List[Node[_coconut_typevar_A_14]]:  #223 (line in Coconut source)
     _coconut_where_ends_0 = scan((_coconut.operator.add), [n for _, n in parents])  #225 (line in Coconut source)
@@ -557,11 +556,10 @@ def _adopt(parents: T.List[(_coconut.typing.Tuple[_coconut_typevar_A_14, int])],
 
     return [Node(x, children[end - n:end]) for (x, n), end in zip(parents, _coconut_where_ends_0)]  #224 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_adopt)  #223 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #224 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #228 (line in Coconut source)
 
 def leaves(tree: Node[_coconut_typevar_A_15]) -> T.List[_coconut_typevar_A_15]:  #228 (line in Coconut source)
     """
@@ -658,7 +656,6 @@ def _shift(last: bool, lines: T.List[str]) -> T.List[str]:  #271 (line in Coconu
 
 
     return ["|",] + [_coconut_where_first_0 + lines[0],] + [_coconut_where_rest_1 + line for line in lines[1:]]  #272 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shift)  #271 (line in Coconut source)
 

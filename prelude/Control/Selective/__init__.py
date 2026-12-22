@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc2a2f244
+# __coconut_hash__ = 0xeb67211c
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Control/Selective/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ define __select__ for a type to do something else.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -518,18 +518,17 @@ def matchS(cases: _coconut.typing.Iterable[T.Any], m: T.Any, func: _coconut.typi
     --  possible to know the effects of func; Left of it if it isn't
     """  #209 (line in Coconut source)
     @_coconut_tco  #210 (line in Coconut source)
-    def _coconut_where_try_case_0(_coconut_where_tried_0, _coconut_where_val_0):  #210 (line in Coconut source)
-        return _coconut_tail_call_of(select)((fmap)(lambda e: Left(()) if e == Left(_coconut_where_val_0) else Right(e), _coconut_where_tried_0), (fmap)(_coconut_base_compose(Right, (const, 0, False)), func(_coconut_where_val_0)))  #211 (line in Coconut source)
+    def _coconut_where_try_case_0(tried, val):  #210 (line in Coconut source)
+        return _coconut_tail_call_of(select)((fmap)(lambda e: Left(()) if e == Left(val) else Right(e), tried), (fmap)(_coconut_base_compose(Right, (const, 0, False)), func(val)))  #211 (line in Coconut source)
 
 
 
     return reduce(_coconut_where_try_case_0, cases, (fmap)(Left, m))  #210 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchS)  #204 (line in Coconut source)
 
 
-@_coconut_tco  #210 (line in Coconut source)
+@_coconut_tco  #217 (line in Coconut source)
 def matchM(cases: _coconut.typing.Iterable[T.Any], m: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #217 (line in Coconut source)
     """
     matchM :: Monad m => Cases a -> m a -> (a -> m b) -> m (Either a b)

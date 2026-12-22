@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x20d50216
+# __coconut_hash__ = 0xf292c874
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Control/Concurrent/Async.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ completion rather than being cancelled).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -533,6 +533,7 @@ def _then_cancel(waiting: IO[_coconut_typevar_A_18], asyncs: _coconut.typing.Ite
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_then_cancel)  #245 (line in Coconut source)
 
 
+@_coconut_tco  #250 (line in Coconut source)
 def cancelMany(asyncs: _coconut.typing.Iterable[Async[T.Any]]) -> IO[Unit]:  #250 (line in Coconut source)
     """
     cancelMany :: [Async a] -> IO ()
@@ -541,8 +542,7 @@ def cancelMany(asyncs: _coconut.typing.Iterable[Async[T.Any]]) -> IO[Unit]:  #25
     _coconut_where_xs_0 = tuple(asyncs)  #256 (line in Coconut source)
 
 
-    return (seqM)(mapM_(lambda a: throwTo(a.asyncThreadId, AsyncCancelled()), _coconut_where_xs_0), mapM_(waitCatch, _coconut_where_xs_0))  #255 (line in Coconut source)
-
+    return _coconut_tail_call_of((seqM))(mapM_(lambda a: throwTo(a.asyncThreadId, AsyncCancelled()), _coconut_where_xs_0), mapM_(waitCatch, _coconut_where_xs_0))  #255 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(cancelMany)  #250 (line in Coconut source)
 
@@ -1091,6 +1091,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitAnyCatchSTM)  #462 (line in
 
 _coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #469 (line in Coconut source)
 
+@_coconut_tco  #469 (line in Coconut source)
 def waitAnyCatchCancel(asyncs: _coconut.typing.Iterable[Async[_coconut_typevar_A_23]]) -> IO[(_coconut.typing.Tuple[Async[_coconut_typevar_A_23], Either[BaseException, _coconut_typevar_A_23]])]:  #469 (line in Coconut source)
     """
     waitAnyCatchCancel :: [Async a] -> IO (Async a, Either SomeException a)
@@ -1099,16 +1100,15 @@ def waitAnyCatchCancel(asyncs: _coconut.typing.Iterable[Async[_coconut_typevar_A
     _coconut_where_xs_1 = tuple(asyncs)  #475 (line in Coconut source)
 
 
-    return _then_cancel(waitAnyCatch(_coconut_where_xs_1), _coconut_where_xs_1)  #474 (line in Coconut source)
-
+    return _coconut_tail_call_of(_then_cancel)(waitAnyCatch(_coconut_where_xs_1), _coconut_where_xs_1)  #474 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitAnyCatchCancel)  #469 (line in Coconut source)
 
 
-_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #474 (line in Coconut source)
-_coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #474 (line in Coconut source)
+_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #478 (line in Coconut source)
+_coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #478 (line in Coconut source)
 
-@_coconut_tco  #474 (line in Coconut source)
+@_coconut_tco  #478 (line in Coconut source)
 def waitEitherCancel(a: Async[_coconut_typevar_A_24], b: Async[_coconut_typevar_B_9]) -> IO[Either[_coconut_typevar_A_24, _coconut_typevar_B_9]]:  #478 (line in Coconut source)
     """
     waitEitherCancel :: Async a -> Async b -> IO (Either a b)

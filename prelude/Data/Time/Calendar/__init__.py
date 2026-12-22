@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe75fe853
+# __coconut_hash__ = 0x40baa5bc
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ is 1858-11-17), so it has no year limits, unlike Python's date.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -227,7 +227,6 @@ def toOrdinalDate(day: Day) -> (_coconut.typing.Tuple[int, int]):  #65 (line in 
 
     return (_coconut_where_quadcent_0 * 400 + _coconut_where_cent_0 * 100 + _coconut_where_quad_0 * 4 + _coconut_where_y_0 + 1, _coconut_where_d_0 - _coconut_where_y_0 * 365 + 1)  #70 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toOrdinalDate)  #65 (line in Coconut source)
 
 
@@ -242,11 +241,10 @@ def fromOrdinalDate(year: int, day_of_year: int) -> Day:  #77 (line in Coconut s
 
     return Day(_clip(1, _year_length(year), day_of_year) + 365 * _coconut_where_y_1 + _coconut_where_y_1 // 4 - _coconut_where_y_1 // 100 + _coconut_where_y_1 // 400 - 678576)  #83 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromOrdinalDate)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #83 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
 def fromOrdinalDateValid(year: int, day_of_year: int) -> Maybe:  #87 (line in Coconut source)
     """
     import Data.Time.Calendar.OrdinalDate
@@ -273,6 +271,7 @@ def gregorianMonthLength(year: int, month: int) -> int:  #98 (line in Coconut so
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(gregorianMonthLength)  #98 (line in Coconut source)
 
 
+@_coconut_tco  #105 (line in Coconut source)
 def fromGregorian(year: int, month: int, day: int) -> Day:  #105 (line in Coconut source)
     """
     fromGregorian :: Year -> MonthOfYear -> DayOfMonth -> Day
@@ -282,13 +281,12 @@ def fromGregorian(year: int, month: int, day: int) -> Day:  #105 (line in Coconu
     _coconut_where_k_0 = 0 if _coconut_where_m_0 <= 2 else -1 if isLeapYear(year) else -2  #112 (line in Coconut source)
 
 
-    return fromOrdinalDate(year, (367 * _coconut_where_m_0 - 362) // 12 + _coconut_where_k_0 + _clip(1, gregorianMonthLength(year, _coconut_where_m_0), day))  #110 (line in Coconut source)
-
+    return _coconut_tail_call_of(fromOrdinalDate)(year, (367 * _coconut_where_m_0 - 362) // 12 + _coconut_where_k_0 + _clip(1, gregorianMonthLength(year, _coconut_where_m_0), day))  #110 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromGregorian)  #105 (line in Coconut source)
 
 
-@_coconut_tco  #110 (line in Coconut source)
+@_coconut_tco  #115 (line in Coconut source)
 def fromGregorianValid(year: int, month: int, day: int) -> Maybe:  #115 (line in Coconut source)
     """
     fromGregorianValid :: Year -> MonthOfYear -> DayOfMonth -> Maybe Day
@@ -312,7 +310,6 @@ def toGregorian(day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #124 (line
 
     return (_coconut_where_year_0, _coconut_where_month_0, _coconut_where_day_of_year_0 - _coconut_where_starts_0[_coconut_where_month_0 - 1])  #128 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toGregorian)  #124 (line in Coconut source)
 
 
@@ -326,11 +323,10 @@ def showGregorian(day: Day) -> str:  #138 (line in Coconut source)
 
     return "{_coconut_format_0}-{_coconut_format_1:02d}-{_coconut_format_2:02d}".format(_coconut_format_0=(_show_year(_coconut_where_y_2)), _coconut_format_1=(_coconut_where_m_1), _coconut_format_2=(_coconut_where_d_1))  #143 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showGregorian)  #138 (line in Coconut source)
 
 
-def _show_year(year: int) -> str:  #143 (line in Coconut source)
+def _show_year(year: int) -> str:  #147 (line in Coconut source)
     return ("-" if year < 0 else "") + str(abs(year)).zfill(4)  #147 (line in Coconut source)
 
 
@@ -366,11 +362,10 @@ def _add_months(n: int, day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #1
 
     return (_coconut_where_y_3 + _coconut_where_months_0 // 12, _coconut_where_months_0 % 12 + 1, _coconut_where_d_2)  #167 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_months)  #165 (line in Coconut source)
 
 
-@_coconut_tco  #167 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
 def addGregorianMonthsClip(n: int, day: Day) -> Day:  #172 (line in Coconut source)
     """
     addGregorianMonthsClip :: Integer -> Day -> Day
@@ -382,6 +377,7 @@ def addGregorianMonthsClip(n: int, day: Day) -> Day:  #172 (line in Coconut sour
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianMonthsClip)  #172 (line in Coconut source)
 
 
+@_coconut_tco  #180 (line in Coconut source)
 def addGregorianMonthsRollOver(n: int, day: Day) -> Day:  #180 (line in Coconut source)
     """
     addGregorianMonthsRollOver :: Integer -> Day -> Day
@@ -390,13 +386,12 @@ def addGregorianMonthsRollOver(n: int, day: Day) -> Day:  #180 (line in Coconut 
     _coconut_where_y_4, _coconut_where_m_3, _coconut_where_d_3 = _add_months(n, day)  #186 (line in Coconut source)
 
 
-    return addDays(_coconut_where_d_3 - 1, fromGregorian(_coconut_where_y_4, _coconut_where_m_3, 1))  #185 (line in Coconut source)
-
+    return _coconut_tail_call_of(addDays)(_coconut_where_d_3 - 1, fromGregorian(_coconut_where_y_4, _coconut_where_m_3, 1))  #185 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianMonthsRollOver)  #180 (line in Coconut source)
 
 
-@_coconut_tco  #185 (line in Coconut source)
+@_coconut_tco  #189 (line in Coconut source)
 def addGregorianYearsClip(n: int, day: Day) -> Day:  #189 (line in Coconut source)
     """
     addGregorianYearsClip :: Integer -> Day -> Day
@@ -444,7 +439,6 @@ def toWeekDate(day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #209 (line 
 
     return (_coconut_where_y1_0, _coconut_where_w1_0 + 1, _coconut_where_d_4 % 7 + 1)  #216 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toWeekDate)  #209 (line in Coconut source)
 
 
@@ -459,7 +453,6 @@ def fromWeekDate(year: int, week: int, day_of_week: int) -> Day:  #228 (line in 
 
 
     return Day(_coconut_where_k_1 - _coconut_where_k_1 % 7 + _clip(1, 53 if _coconut_where_long_year_0 else 52, week) * 7 + _clip(1, 7, day_of_week) - 10)  #234 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWeekDate)  #228 (line in Coconut source)
 
@@ -476,7 +469,6 @@ def sundayStartWeek(day: Day) -> (_coconut.typing.Tuple[int, int]):  #239 (line 
 
 
     return (_coconut_where_d_5 // 7 - (_coconut_where_d_5 - _coconut_where_yd_1) // 7, _coconut_where_d_5 % 7)  #246 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sundayStartWeek)  #239 (line in Coconut source)
 
@@ -496,7 +488,6 @@ def mondayStartWeek(day: Day) -> (_coconut.typing.Tuple[int, int]):  #251 (line 
 
 
     return (_coconut_where_d_6 // 7 - (_coconut_where_d_6 - _coconut_where_yd_2) // 7, _coconut_where_d_6 % 7 + 1)  #258 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mondayStartWeek)  #251 (line in Coconut source)
 
@@ -773,7 +764,6 @@ def weekAllDays(first: DayOfWeek, day: Day) -> T.List[Day]:  #349 (line in Cocon
 
     return [addDays(n, _coconut_where_start_0) for n in range(7)]  #353 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(weekAllDays)  #349 (line in Coconut source)
 
 
@@ -884,11 +874,10 @@ def _diff_months(to_date: _coconut.typing.Callable[[Day], (_coconut.typing.Tuple
 
     return CalendarDiffDays(_coconut_where_months_1, diffDays(later, add_months(_coconut_where_months_1, earlier)))  #419 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_diff_months)  #415 (line in Coconut source)
 
 
-@_coconut_tco  #419 (line in Coconut source)
+@_coconut_tco  #424 (line in Coconut source)
 def diffGregorianDurationClip(day2: Day, day1: Day) -> CalendarDiffDays:  #424 (line in Coconut source)
     """
     diffGregorianDurationClip :: Day -> Day -> CalendarDiffDays
@@ -1265,11 +1254,10 @@ def periodFromDay(tp: T.Any, day: Day) -> (_coconut.typing.Tuple[T.Any, int]):  
 
     return (_coconut_where_p_0, diffDays(day, periodFirstDay(_coconut_where_p_0)) + 1)  #518 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(periodFromDay)  #513 (line in Coconut source)
 
 
-@_coconut_tco  #518 (line in Coconut source)
+@_coconut_tco  #522 (line in Coconut source)
 def periodToDay(p: T.Any, n: int) -> Day:  #522 (line in Coconut source)
     """
     periodToDay :: DayPeriod p => p -> Int -> Day

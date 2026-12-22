@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa5274713
+# __coconut_hash__ = 0xd03486a2
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Control/Monad/Combinators/Expr.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ one operator, with Prefix(foldr1(dot) <$> some(op)).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -291,39 +291,41 @@ def makeExprParser(term: T.Any, table: _coconut.typing.Iterable[_coconut.typing.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeExprParser)  #56 (line in Coconut source)
 
 
+@_coconut_tco  #63 (line in Coconut source)
 def _add_level(term: T.Any, operators: _coconut.typing.Iterable[Operator]) -> T.Any:  #63 (line in Coconut source)
     _coconut_where_ops_0 = tuple(operators)  #65 (line in Coconut source)
-    def _coconut_where_parsers_0(_coconut_where_kind_0):  #66 (line in Coconut source)
-        return [o.op for o in _coconut_where_ops_0 if (isinstance)(o, _coconut_where_kind_0)]  #66 (line in Coconut source)
+    def _coconut_where_parsers_0(kind):  #66 (line in Coconut source)
+        return [o.op for o in _coconut_where_ops_0 if (isinstance)(o, kind)]  #66 (line in Coconut source)
 
     _coconut_where_signed_0 = _with_signs(_coconut_where_parsers_0(Prefix), _coconut_where_parsers_0(Postfix), term)  #67 (line in Coconut source)
-    _coconut_where_infixes_0 = [_coconut_partial(make, choice(found), _coconut_where_signed_0) for _coconut_where_kind_0, make in _infix_kinds for found in (_coconut_where_parsers_0(_coconut_where_kind_0),) if found]  #68 (line in Coconut source)
+    _coconut_where_infixes_0 = [_coconut_partial(make, choice(found), _coconut_where_signed_0) for kind, make in _infix_kinds for found in (_coconut_where_parsers_0(kind),) if found]  #68 (line in Coconut source)
 
 
-    return (bind)(_coconut_where_signed_0, (lambda x: reduce(alt, [f(x) for f in _coconut_where_infixes_0] + [pure(x),])))  #64 (line in Coconut source)
-
+    return _coconut_tail_call_of((bind))(_coconut_where_signed_0, (lambda x: reduce(alt, [f(x) for f in _coconut_where_infixes_0] + [pure(x),])))  #64 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_level)  #63 (line in Coconut source)
 
 
+@_coconut_tco  #73 (line in Coconut source)
 def _with_signs(prefixes: T.List[T.Any], postfixes: T.List[T.Any], term: T.Any) -> T.Any:  #73 (line in Coconut source)
     """A term, with at most one of prefixes before it and of postfixes after it."""  #74 (line in Coconut source)
     _coconut_where_before_0 = option(ident, choice(prefixes))  #76 (line in Coconut source)
     @_coconut_tco  #77 (line in Coconut source)
-    def _coconut_where_after_0(_coconut_where_x_0):  #77 (line in Coconut source)
+    def _coconut_where_after_0(x):  #77 (line in Coconut source)
         if postfixes:  #77 (line in Coconut source)
-            return _coconut_tail_call_of(option)(_coconut_where_x_0, (fmap)(lambda f: f(_coconut_where_x_0), choice(postfixes)))  #77 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(_coconut_where_x_0)  #77 (line in Coconut source)
+            return _coconut_tail_call_of(option)(x, (fmap)(lambda f: f(x), choice(postfixes)))  #77 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(x)  #77 (line in Coconut source)
 
 
 
-    return (bind)(_coconut_where_before_0, (lambda pre: (bind)(term, (lambda _coconut_where_x_0: _coconut_where_after_0(pre(_coconut_where_x_0)))))) if prefixes else (bind)(term, _coconut_where_after_0)  #75 (line in Coconut source)
-
+    if prefixes:  #75 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(_coconut_where_before_0, (lambda pre: (bind)(term, (lambda x: _coconut_where_after_0(pre(x))))))  #75 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(term, _coconut_where_after_0)  #75 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_signs)  #73 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
 def _infix_n(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #80 (line in Coconut source)
     return _coconut_tail_call_of((bind))(op, (lambda f: (fmap)(lambda y: f(x, y), p)))  #81 (line in Coconut source)
 
@@ -347,18 +349,18 @@ def _infix_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #88 (line in Coconut sour
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_r)  #88 (line in Coconut source)
 
 
+@_coconut_tco  #92 (line in Coconut source)
 def _tern_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #92 (line in Coconut source)
     _coconut_where_operand_0 = (bind)(p, _coconut_partial(_more, _coconut_partial(_tern_r, op, p)))  #94 (line in Coconut source)
 
 
-    return (bind)(op, (lambda then: (bind)(_coconut_where_operand_0, (lambda y: (bind)(then, (lambda f: (fmap)(lambda z: f(x, y, z), _coconut_where_operand_0)))))))  #93 (line in Coconut source)
-
+    return _coconut_tail_call_of((bind))(op, (lambda then: (bind)(_coconut_where_operand_0, (lambda y: (bind)(then, (lambda f: (fmap)(lambda z: f(x, y, z), _coconut_where_operand_0)))))))  #93 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tern_r)  #92 (line in Coconut source)
 
 
-@_coconut_tco  #93 (line in Coconut source)
-def _more(rest: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #93 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def _more(rest: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #97 (line in Coconut source)
     return _coconut_tail_call_of((alt))(rest(x), pure(x))  #97 (line in Coconut source)
 
 

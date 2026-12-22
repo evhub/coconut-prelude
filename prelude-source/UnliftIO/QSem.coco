@@ -1,0 +1,38 @@
+"""
+UnliftIO.QSem (the unliftio package): Control.Concurrent.QSem, for any
+MonadUnliftIO.
+"""
+
+import typing as T
+
+from prelude.Control.Concurrent.QSem import (
+    QSem,
+)  # NOQA (re-exported)
+from prelude.Control.Concurrent.QSem import (
+    newQSem as _newQSem,
+    waitQSem as _waitQSem,
+    signalQSem as _signalQSem,
+)
+from prelude.Control.Monad.IO.Unlift import lifted
+from prelude.UnliftIO.Exception import bracket_
+
+newQSem = lifted(_newQSem)
+waitQSem = lifted(_waitQSem)
+signalQSem = lifted(_signalQSem)
+
+
+def withQSem(sem: QSem, action: T.Any) -> T.Any =
+    """
+    withQSem :: MonadUnliftIO m => QSem -> m a -> m a
+    -- runs an action while holding a unit of the semaphore
+    """
+    bracket_(waitQSem(sem), signalQSem(sem), action)
+
+
+__all__ = [
+    "QSem",
+    "newQSem",
+    "waitQSem",
+    "signalQSem",
+    "withQSem",
+]

@@ -1,0 +1,36 @@
+"""
+UnliftIO.IORef (the unliftio package): Data.IORef, for any MonadUnliftIO.
+"""
+
+
+from prelude.Data.IORef import (
+    IORef,
+)  # NOQA (re-exported)
+import prelude.Data.IORef as _IORef
+from prelude.Control.Monad.IO.Unlift import lifted, unlifted
+
+newIORef = lifted(_IORef.newIORef)
+readIORef = lifted(_IORef.readIORef)
+writeIORef = lifted(_IORef.writeIORef)
+modifyIORef = lifted(_IORef.modifyIORef)
+modifyIORef_ = lifted(_IORef.modifyIORef_)
+atomicModifyIORef = lifted(_IORef.atomicModifyIORef)
+atomicModifyIORef_ = lifted(_IORef.atomicModifyIORef_)
+atomicWriteIORef = lifted(_IORef.atomicWriteIORef)
+
+# (taking actions, in the arguments with these positions)
+mkWeakIORef = unlifted(_IORef.mkWeakIORef, 1)
+
+
+__all__ = [
+    "IORef",
+    "newIORef",
+    "readIORef",
+    "writeIORef",
+    "modifyIORef",
+    "modifyIORef_",
+    "atomicModifyIORef",
+    "atomicModifyIORef_",
+    "atomicWriteIORef",
+    "mkWeakIORef",
+]

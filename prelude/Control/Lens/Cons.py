@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x429a00b0
+# __coconut_hash__ = 0x6207bd76
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Control/Lens/Cons.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ Control.Lens.Cons: the ends of lists and other sequences.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -112,60 +112,64 @@ def _parts(s: T.Any) -> T.List[T.Any]:  #20 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parts)  #20 (line in Coconut source)
 
 
+@_coconut_tco  #23 (line in Coconut source)
 def _split_first(s: T.Any) -> T.Any:  #23 (line in Coconut source)
     _coconut_where_xs_0 = _parts(s)  #25 (line in Coconut source)
 
 
-    return Right((_coconut_where_xs_0[0], rebuild(s, _coconut_where_xs_0[1:]))) if _coconut_where_xs_0 else Left(s)  #24 (line in Coconut source)
-
+    if _coconut_where_xs_0:  #24 (line in Coconut source)
+        return _coconut_tail_call_of(Right)((_coconut_where_xs_0[0], rebuild(s, _coconut_where_xs_0[1:])))  #24 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(s)  #24 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_first)  #23 (line in Coconut source)
 
 
+@_coconut_tco  #28 (line in Coconut source)
 def _split_last(s: T.Any) -> T.Any:  #28 (line in Coconut source)
     _coconut_where_xs_1 = _parts(s)  #30 (line in Coconut source)
 
 
 #: _Cons :: Cons s t a b => Prism s t (a, s) (b, t)
 #: -- the first element of a sequence and the rest of it, if it has any
-    return Right((rebuild(s, _coconut_where_xs_1[:-1]), _coconut_where_xs_1[-1])) if _coconut_where_xs_1 else Left(s)  #29 (line in Coconut source)
-
+    if _coconut_where_xs_1:  #29 (line in Coconut source)
+        return _coconut_tail_call_of(Right)((rebuild(s, _coconut_where_xs_1[:-1]), _coconut_where_xs_1[-1]))  #29 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(s)  #29 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_last)  #28 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #29 (line in Coconut source)
-    _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(rebuild(xs, [x, *_parts(xs)])) for [x, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #29 (line in Coconut source)
-else:  #29 (line in Coconut source)
-    @_coconut_tco  #29 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #29 (line in Coconut source)
-    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #29 (line in Coconut source)
-        _coconut_match_check_0 = False  #29 (line in Coconut source)
-        if TYPE_CHECKING:  #29 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #29 (line in Coconut source)
-            _coconut_match_set_name_xs = _coconut_sentinel  #29 (line in Coconut source)
-            x = _coconut_sentinel  #29 (line in Coconut source)
-            xs = _coconut_sentinel  #29 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #29 (line in Coconut source)
+if TYPE_CHECKING:  #35 (line in Coconut source)
+    _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(rebuild(xs, [x, *_parts(xs)])) for [x, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #35 (line in Coconut source)
+else:  #35 (line in Coconut source)
+    @_coconut_tco  #35 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #35 (line in Coconut source)
+    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #35 (line in Coconut source)
+        _coconut_match_check_0 = False  #35 (line in Coconut source)
+        if TYPE_CHECKING:  #35 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #35 (line in Coconut source)
+            _coconut_match_set_name_xs = _coconut_sentinel  #35 (line in Coconut source)
+            x = _coconut_sentinel  #35 (line in Coconut source)
+            xs = _coconut_sentinel  #35 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #35 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #29 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #29 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_args[0]  #29 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #29 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_0[0]  #29 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_match_temp_0[1]  #29 (line in Coconut source)
-                if not _coconut_match_kwargs:  #29 (line in Coconut source)
-                    _coconut_match_check_0 = True  #29 (line in Coconut source)
-        if _coconut_match_check_0:  #29 (line in Coconut source)
-            x = _coconut_match_set_name_x  #29 (line in Coconut source)
-            xs = _coconut_match_set_name_xs  #29 (line in Coconut source)
-        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #29 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_Cons: Prism = prism((def ((x, xs)) => rebuild(xs, [x, *_parts(xs)])), _split_first)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #29 (line in Coconut source)
-        if _coconut_match_check_0 is False:  #29 (line in Coconut source)
-            raise _coconut_FunctionMatchError('_Cons: Prism = prism((def ((x, xs)) => rebuild(xs, [x, *_parts(xs)])), _split_first)', _coconut_match_args)  #29 (line in Coconut source)
-        return _coconut_tail_call_of(rebuild)(xs, [x, *_parts(xs)])  #29 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #35 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #35 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #35 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #35 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_0[0]  #35 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_match_temp_0[1]  #35 (line in Coconut source)
+                if not _coconut_match_kwargs:  #35 (line in Coconut source)
+                    _coconut_match_check_0 = True  #35 (line in Coconut source)
+        if _coconut_match_check_0:  #35 (line in Coconut source)
+            x = _coconut_match_set_name_x  #35 (line in Coconut source)
+            xs = _coconut_match_set_name_xs  #35 (line in Coconut source)
+        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #35 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_Cons: Prism = prism((def ((x, xs)) => rebuild(xs, [x, *_parts(xs)])), _split_first)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #35 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #35 (line in Coconut source)
+            raise _coconut_FunctionMatchError('_Cons: Prism = prism((def ((x, xs)) => rebuild(xs, [x, *_parts(xs)])), _split_first)', _coconut_match_args)  #35 (line in Coconut source)
+        return _coconut_tail_call_of(rebuild)(xs, [x, *_parts(xs)])  #35 (line in Coconut source)
 
-_Cons: Prism = prism((((lambda _coconut_lambda_arg_0: ([(rebuild(xs, [x, *_parts(xs)])) for [x, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), _split_first)  #29 (line in Coconut source)
+_Cons: Prism = prism((((lambda _coconut_lambda_arg_0: ([(rebuild(xs, [x, *_parts(xs)])) for [x, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), _split_first)  #35 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #35 (line in Coconut source)
 
 #: _Snoc :: Snoc s t a b => Prism s t (s, a) (t, b)

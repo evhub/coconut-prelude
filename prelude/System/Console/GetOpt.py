@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x28648e4f
+# __coconut_hash__ = 0x9d230cb9
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/System/Console/GetOpt.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ usageInfo lays out a help message from the options' descriptions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -668,6 +668,7 @@ else:  #87 (line in Coconut source)
 
 
 
+@_coconut_tco  #95 (line in Coconut source)
 def _long_opt(text: str, rest: T.List[str], descrs: _coconut.typing.Sequence[Option]) -> (_coconut.typing.Tuple[_OptKind, T.List[str]]):  #95 (line in Coconut source)
     """A long option, matched exactly or else by an unambiguous prefix."""  #96 (line in Coconut source)
     _coconut_where_name_0, _coconut_where_eq_0, _coconut_where_value_0 = text.partition("=")  #98 (line in Coconut source)
@@ -676,8 +677,7 @@ def _long_opt(text: str, rest: T.List[str], descrs: _coconut.typing.Sequence[Opt
     _coconut_where_options_0 = _coconut_where_exact_0 or [o for o in descrs if any((lo.startswith(_coconut_where_name_0) for lo in o.long))]  #101 (line in Coconut source)
 
 
-    return _long(_coconut_where_options_0, "--" + _coconut_where_name_0, text, _coconut_where_arg_0, rest)  #97 (line in Coconut source)
-
+    return _coconut_tail_call_of(_long)(_coconut_where_options_0, "--" + _coconut_where_name_0, text, _coconut_where_arg_0, rest)  #97 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_long_opt)  #95 (line in Coconut source)
 
@@ -1928,7 +1928,6 @@ def getOpt(ordering: ArgOrder, descrs: _coconut.typing.Iterable[Option], args: _
 
     return (_coconut_where_opts_0, _coconut_where_non_opts_0, _coconut_where_errors_0 + [_err_unrec(u) for u in _coconut_where_unrecognized_0])  #188 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(getOpt)  #182 (line in Coconut source)
 
 
@@ -2133,7 +2132,6 @@ def _fmt_opt(descr: Option) -> T.List[(_coconut.typing.Tuple[str, str, str])]:  
 
     return [(_coconut_where_shorts_0, _coconut_where_longs_0, _coconut_where_first_0),] + [("", "", d) for d in _coconut_where_more_0]  #211 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fmt_opt)  #209 (line in Coconut source)
 
 
@@ -2149,7 +2147,6 @@ def usageInfo(header: str, descrs: _coconut.typing.Iterable[Option]) -> str:  #2
 
 
     return "".join((line + "\n" for line in [header,] + _coconut_where_table_0))  #222 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(usageInfo)  #217 (line in Coconut source)
 

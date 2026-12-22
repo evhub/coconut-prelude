@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8b41410
+# __coconut_hash__ = 0x9e170272
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Data/Scientific.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ ends, as 1/3's doesn't.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -394,11 +394,10 @@ def _log10(n: int) -> int:  #155 (line in Coconut source)
 
     return _coconut_where_guess_0 if 10**_coconut_where_guess_0 <= n else _coconut_where_guess_0 - 1  #157 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_log10)  #155 (line in Coconut source)
 
 
-def _sign(x: Scientific) -> int:  #157 (line in Coconut source)
+def _sign(x: Scientific) -> int:  #161 (line in Coconut source)
     return (x.coefficient > 0) - (x.coefficient < 0)  #161 (line in Coconut source)
 
 
@@ -926,22 +925,21 @@ def _aligned(x: Scientific, y: Scientific) -> (_coconut.typing.Tuple[int, int, i
 
     return (x.coefficient * 10**(x.base10Exponent - _coconut_where_e_0), y.coefficient * 10**(y.base10Exponent - _coconut_where_e_0), _coconut_where_e_0)  #235 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_aligned)  #233 (line in Coconut source)
 
 
+@_coconut_tco  #239 (line in Coconut source)
 def _plus(x: Scientific, y: Scientific) -> Scientific:  #239 (line in Coconut source)
     _coconut_where_a_0, _coconut_where_b_0, _coconut_where_e_1 = _aligned(x, y)  #241 (line in Coconut source)
 
 
-    return Scientific(_coconut_where_a_0 + _coconut_where_b_0, _coconut_where_e_1)  #240 (line in Coconut source)
-
+    return _coconut_tail_call_of(Scientific)(_coconut_where_a_0 + _coconut_where_b_0, _coconut_where_e_1)  #240 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plus)  #239 (line in Coconut source)
 
 
-@_coconut_tco  #240 (line in Coconut source)
-def _minus(x: Scientific, y: Scientific) -> Scientific:  #240 (line in Coconut source)
+@_coconut_tco  #244 (line in Coconut source)
+def _minus(x: Scientific, y: Scientific) -> Scientific:  #244 (line in Coconut source)
     return _coconut_tail_call_of(_plus)(x, -y)  #244 (line in Coconut source)
 
 
@@ -956,12 +954,12 @@ def _times(x: Scientific, y: Scientific) -> Scientific:  #247 (line in Coconut s
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_times)  #247 (line in Coconut source)
 
 
+@_coconut_tco  #251 (line in Coconut source)
 def _divided(x: Scientific, y: Scientific) -> Scientific:  #251 (line in Coconut source)
     _coconut_where_q_0 = _from_rational(_Fraction(x.coefficient, y.coefficient))  #253 (line in Coconut source)
 
 
-    return Scientific(_coconut_where_q_0.coefficient, _coconut_where_q_0.base10Exponent + x.base10Exponent - y.base10Exponent)  #252 (line in Coconut source)
-
+    return _coconut_tail_call_of(Scientific)(_coconut_where_q_0.coefficient, _coconut_where_q_0.base10Exponent + x.base10Exponent - y.base10Exponent)  #252 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_divided)  #251 (line in Coconut source)
 
@@ -972,16 +970,15 @@ def _quotient(x: Scientific, y: Scientific) -> int:  #256 (line in Coconut sourc
 
     return _coconut_where_a_1 // _coconut_where_b_1  #257 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quotient)  #256 (line in Coconut source)
 
 
+@_coconut_tco  #261 (line in Coconut source)
 def _modulo(x: Scientific, y: Scientific) -> Scientific:  #261 (line in Coconut source)
     _coconut_where_a_2, _coconut_where_b_2, _coconut_where_e_2 = _aligned(x, y)  #263 (line in Coconut source)
 
 
-    return Scientific(_coconut_where_a_2 % _coconut_where_b_2, _coconut_where_e_2)  #262 (line in Coconut source)
-
+    return _coconut_tail_call_of(Scientific)(_coconut_where_a_2 % _coconut_where_b_2, _coconut_where_e_2)  #262 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_modulo)  #261 (line in Coconut source)
 
@@ -1494,7 +1491,6 @@ def _period(d: int, limit: _coconut.typing.Optional[int]) -> _coconut.typing.Opt
 
     return 0 if d == 1 else next((n for n, r in zip(_coconut_where_lengths_0, _coconut_where_powers_0) if r == 1), None)  #337 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_period)  #335 (line in Coconut source)
 
 
@@ -1673,17 +1669,17 @@ else:  #342 (line in Coconut source)
 
 
 
+@_coconut_tco  #363 (line in Coconut source)
 def _cut_off(x: _Fraction, places: int) -> Either[(_coconut.typing.Tuple[Scientific, _Fraction]), T.Any]:  #363 (line in Coconut source)
     _coconut_where_s_0 = Scientific(_math.floor(x * 10**places), -places)  #365 (line in Coconut source)
 
 
-    return Left((_coconut_where_s_0, x - _Fraction(_coconut_where_s_0)))  #364 (line in Coconut source)
-
+    return _coconut_tail_call_of(Left)((_coconut_where_s_0, x - _Fraction(_coconut_where_s_0)))  #364 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cut_off)  #363 (line in Coconut source)
 
 
-@_coconut_tco  #364 (line in Coconut source)
+@_coconut_tco  #368 (line in Coconut source)
 def fromRationalRepetend(limit: Maybe[int], rational: _coconut.typing.Union[_Fraction, int]) -> Either[(_coconut.typing.Tuple[Scientific, _Fraction]), (_coconut.typing.Tuple[Scientific, Maybe[int]])]:  #368 (line in Coconut source)
     """
     fromRationalRepetend :: Maybe Int -> Rational -> Either (Scientific, Rational) (Scientific, Maybe Int)
@@ -1720,6 +1716,7 @@ def fromRationalRepetendUnlimited(rational: _coconut.typing.Union[_Fraction, int
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRationalRepetendUnlimited)  #390 (line in Coconut source)
 
 
+@_coconut_tco  #398 (line in Coconut source)
 def toRationalRepetend(x: Scientific, start: int) -> _Fraction:  #398 (line in Coconut source)
     """
     toRationalRepetend :: Scientific -> Int -> Rational
@@ -1730,13 +1727,16 @@ def toRationalRepetend(x: Scientific, start: int) -> _Fraction:  #398 (line in C
     _coconut_where_fixed_0, _coconut_where_repeating_0 = divmod(abs(x.coefficient), 10**max(_coconut_where_places_0 - start, 0))  #410 (line in Coconut source)
 
 
-    return (error("toRationalRepetend: Negative repetend index!") if start < 0 else error("toRationalRepetend: Repetend index >= than number of digits in the fractional part!") if start >= _coconut_where_places_0 else _sign(x) * (_coconut_where_fixed_0 + _Fraction(_coconut_where_repeating_0, 10**(_coconut_where_places_0 - start) - 1)) / 10**start)  #404 (line in Coconut source)
-
+    if start < 0:  #404 (line in Coconut source)
+        return _coconut_tail_call_of(error)("toRationalRepetend: Negative repetend index!")  #404 (line in Coconut source)
+    if start >= _coconut_where_places_0:  #404 (line in Coconut source)
+        return _coconut_tail_call_of(error)("toRationalRepetend: Repetend index >= than number of digits in the fractional part!")  #404 (line in Coconut source)
+    return _sign(x) * (_coconut_where_fixed_0 + _Fraction(_coconut_where_repeating_0, 10**(_coconut_where_places_0 - start) - 1)) / 10**start  #404 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toRationalRepetend)  #398 (line in Coconut source)
 
 
-@_coconut_tco  #404 (line in Coconut source)
+@_coconut_tco  #413 (line in Coconut source)
 def unsafeFromRational(rational: _coconut.typing.Union[_Fraction, int]) -> Scientific:  #413 (line in Coconut source)
     """
     unsafeFromRational :: Rational -> Scientific
@@ -1751,6 +1751,7 @@ def unsafeFromRational(rational: _coconut.typing.Union[_Fraction, int]) -> Scien
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeFromRational)  #413 (line in Coconut source)
 
 
+@_coconut_tco  #424 (line in Coconut source)
 def fromFloatDigits(x: float) -> Scientific:  #424 (line in Coconut source)
     """
     fromFloatDigits :: RealFloat a => a -> Scientific
@@ -1760,8 +1761,11 @@ def fromFloatDigits(x: float) -> Scientific:  #424 (line in Coconut source)
     _coconut_where_digits_0, _coconut_where_e_3 = floatToDigits(10, abs(x) if _math.isfinite(x) else 0.0)  #435 (line in Coconut source)
 
 
-    return (error("Data.Scientific.fromFloatDigits: {_coconut_format_0} isn't a finite number".format(_coconut_format_0=(x))) if not _math.isfinite(x) else -fromFloatDigits(-x) if x < 0 else Scientific(reduce(lambda n, d: n * 10 + d, _coconut_where_digits_0, 0), _coconut_where_e_3 - len(_coconut_where_digits_0) if x else 0))  #430 (line in Coconut source)
-
+    if not _math.isfinite(x):  #430 (line in Coconut source)
+        return _coconut_tail_call_of(error)("Data.Scientific.fromFloatDigits: {_coconut_format_0} isn't a finite number".format(_coconut_format_0=(x)))  #430 (line in Coconut source)
+    if x < 0:  #430 (line in Coconut source)
+        return -fromFloatDigits(-x)  #430 (line in Coconut source)
+    return _coconut_tail_call_of(Scientific)(reduce(lambda n, d: n * 10 + d, _coconut_where_digits_0, 0), _coconut_where_e_3 - len(_coconut_where_digits_0) if x else 0)  #430 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromFloatDigits)  #424 (line in Coconut source)
 
@@ -1909,6 +1913,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(isFloating)  #467 (line in Coco
 
 _coconut_typevar_I_0 = _coconut.typing.TypeVar("_coconut_typevar_I_0", bound='int', infer_variance=True)  #475 (line in Coconut source)
 
+@_coconut_tco  #475 (line in Coconut source)
 def toBoundedInteger(tp: type[_coconut_typevar_I_0], x: Scientific) -> Maybe[_coconut_typevar_I_0]:  #475 (line in Coconut source)
     """
     toBoundedInteger :: (Integral i, Bounded i) => Scientific -> Maybe i
@@ -1920,8 +1925,9 @@ def toBoundedInteger(tp: type[_coconut_typevar_I_0], x: Scientific) -> Maybe[_co
     _coconut_where_fits_0 = isInteger(x) and _coconut_where_lowest_0 <= x <= _coconut_where_highest_0  #484 (line in Coconut source)
 
 
-    return Just(tp(int(x))) if _coconut_where_fits_0 else nothing  #482 (line in Coconut source)
-
+    if _coconut_where_fits_0:  #482 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(tp(int(x)))  #482 (line in Coconut source)
+    return nothing  #482 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toBoundedInteger)  #475 (line in Coconut source)
 
@@ -2020,7 +2026,6 @@ def toDecimalDigits(x: Scientific) -> (_coconut.typing.Tuple[T.List[int], int]):
 
 
     return ([0,], 0) if not x else ([int(d) for d in _coconut_where_digits_1], len(_coconut_where_digits_1) + _coconut_where_e_4)  #510 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDecimalDigits)  #504 (line in Coconut source)
 
@@ -2198,13 +2203,15 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #531 (line in Coconut
 _syntax = _re.compile(r"([+-]?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?")  #536 (line in Coconut source)
 
 
+@_coconut_tco  #539 (line in Coconut source)
 def _from_text(s: str) -> Maybe[Scientific]:  #539 (line in Coconut source)
     """The number that s is, for the modules that find numbers in text in their own ways."""  #540 (line in Coconut source)
     _coconut_where_m_0 = _syntax.fullmatch(s)  #542 (line in Coconut source)
 
 
-    return nothing if _coconut_where_m_0 is None else Just(_number(*_coconut_where_m_0.groups("")))  #541 (line in Coconut source)
-
+    if _coconut_where_m_0 is None:  #541 (line in Coconut source)
+        return nothing  #541 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(_number(*_coconut_where_m_0.groups("")))  #541 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_text)  #539 (line in Coconut source)
 
@@ -2216,11 +2223,10 @@ def _simplest(x: Scientific) -> _coconut.typing.Union[float, Scientific]:  #545 
 
     return _coconut_where_near_0 if _math.isfinite(_coconut_where_near_0) and fromFloatDigits(_coconut_where_near_0) == x else x  #547 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_simplest)  #545 (line in Coconut source)
 
 
-_digits: ReadP[str] = munch1(((lambda _: _ in "0123456789") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in "0123456789")))  #547 (line in Coconut source)
+_digits: ReadP[str] = munch1(((lambda _: _ in "0123456789") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in "0123456789")))  #551 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #551 (line in Coconut source)
 
 _sign_char: ReadP[str] = option("", satisfy(((lambda _: _ in "+-") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in "+-"))))  #553 (line in Coconut source)

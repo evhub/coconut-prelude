@@ -1,0 +1,217 @@
+"""
+UnliftIO.Exception (the unliftio package): exceptions, in any monad, where
+the functions that recover from them leave alone the asynchronous ones. It's
+Control.Exception.Safe, and some more.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO, pure
+from prelude.base.io import unIO
+from prelude.base.types import Either, Maybe, either
+from prelude.Control.DeepSeq import force
+from prelude.Control.Exception import (
+    asyncExceptionFromException,  # NOQA (re-exported)
+    asyncExceptionToException,  # NOQA (re-exported)
+    _handled_type,
+    evaluate as _evaluate,
+    fromException as _fromException,
+)
+from prelude.Control.Exception.Safe import (
+    _catch_sync,
+    AsyncExceptionWrapper,
+    Handler,
+    MonadCatch,
+    MonadMask,
+    MonadThrow,
+    SomeAsyncException,
+    StringException,
+    SyncExceptionWrapper,
+    assert_,
+    bracket,
+    bracketOnError,
+    bracketOnError_,
+    bracket_,
+    catch,
+    catchAny,
+    catchAnyDeep,
+    catchAsync as catchSyncOrAsync,
+    catchDeep,
+    catchIO,
+    catchJust,
+    catches,
+    catchesDeep,
+    displayException,
+    finally_,
+    handle,
+    handleAny,
+    handleAnyDeep,
+    handleAsync as handleSyncOrAsync,
+    handleDeep,
+    handleIO,
+    handleJust,
+    impureThrow,
+    isAsyncException,
+    isSyncException,
+    mask,
+    mask_,
+    onException,
+    stringException,
+    throwIO,
+    throwString,
+    throwTo,
+    toAsyncException,
+    toSyncException,
+    tryAny,
+    tryAnyDeep,
+    tryAsync as trySyncOrAsync,
+    tryDeep,
+    tryIO,
+    tryJust,
+    try_,
+    uninterruptibleMask,
+    uninterruptibleMask_,
+    withException,
+)  # NOQA (re-exported)
+
+
+def evaluate(thunk: () -> T.Any) -> T.Any =
+    """
+    evaluate :: MonadIO m => a -> m a
+    -- calls a function of no arguments (since Coconut isn't lazy), whose
+    --  exceptions are then the action's
+    """
+    liftIO(_evaluate(thunk))
+
+
+def evaluateDeep(thunk: () -> T.Any) -> T.Any =
+    """
+    evaluateDeep :: (MonadIO m, NFData a) => a -> m a
+    -- evaluate, for all of the value, however deep
+    """
+    evaluate(() => force(thunk()))
+
+
+def fromEither(result: Either[T.Any, T.Any]) -> T.Any =
+    """
+    fromEither :: (Exception e, MonadIO m) => Either e a -> m a
+    -- throws the exception in a Left
+    """
+    either(throwIO, pure, result)
+
+
+def fromEitherM(m: T.Any) -> T.Any =
+    """
+    fromEitherM :: (Exception e, MonadIO m) => m (Either e a) -> m a
+    """
+    m `bind` fromEither
+
+
+def fromEitherIO(io: T.Any) -> T.Any =
+    """
+    fromEitherIO :: (Exception e, MonadIO m) => IO (Either e a) -> m a
+    """
+    fromEitherM(liftIO(io))
+
+
+def mapExceptionM(func: T.Any -> BaseException, m: T.Any) -> T.Any =
+    """
+    mapExceptionM :: (Exception e1, Exception e2, MonadUnliftIO m) => (e1 -> e2) -> m a -> m a
+    -- changes the exceptions of the type that func's parameter is annotated
+    --  with
+    """
+    _catch_sync(_handled_type(func), m, func ..> throwIO)
+
+
+def pureTry(thunk: () -> T.Any) -> Either[BaseException, T.Any] =
+    """
+    pureTry :: a -> Either SomeException a
+    -- calls thunk, and gives a Left with its exception if it raises one
+    """
+    unIO(tryAny(_evaluate(thunk)))
+
+
+def pureTryDeep(thunk: () -> T.Any) -> Either[BaseException, T.Any] =
+    """
+    pureTryDeep :: NFData a => a -> Either SomeException a
+    """
+    pureTry(() => force(thunk()))
+
+
+def fromExceptionUnwrap[E <: BaseException](exc_type: T.Type[E], exc: BaseException) -> Maybe[E] =
+    """
+    fromExceptionUnwrap :: Exception e => SomeException -> Maybe e
+    -- fromException, which also looks inside of a SyncExceptionWrapper or an
+    --  AsyncExceptionWrapper
+    """
+    _fromException(
+        exc_type, exc.exception if exc `isinstance` (SyncExceptionWrapper, AsyncExceptionWrapper) else exc
+    )
+
+
+__all__ = [
+    "AsyncExceptionWrapper",
+    "Handler",
+    "MonadCatch",
+    "MonadMask",
+    "MonadThrow",
+    "SomeAsyncException",
+    "StringException",
+    "SyncExceptionWrapper",
+    "assert_",
+    "bracket",
+    "bracketOnError",
+    "bracketOnError_",
+    "bracket_",
+    "catch",
+    "catchAny",
+    "catchAnyDeep",
+    "catchSyncOrAsync",
+    "catchDeep",
+    "catchIO",
+    "catchJust",
+    "catches",
+    "catchesDeep",
+    "displayException",
+    "finally_",
+    "handle",
+    "handleAny",
+    "handleAnyDeep",
+    "handleSyncOrAsync",
+    "handleDeep",
+    "handleIO",
+    "handleJust",
+    "impureThrow",
+    "isAsyncException",
+    "isSyncException",
+    "mask",
+    "mask_",
+    "onException",
+    "stringException",
+    "throwIO",
+    "throwString",
+    "throwTo",
+    "toAsyncException",
+    "toSyncException",
+    "tryAny",
+    "tryAnyDeep",
+    "trySyncOrAsync",
+    "tryDeep",
+    "tryIO",
+    "tryJust",
+    "try_",
+    "uninterruptibleMask",
+    "uninterruptibleMask_",
+    "withException",
+    "asyncExceptionFromException",
+    "asyncExceptionToException",
+    "evaluate",
+    "evaluateDeep",
+    "fromEither",
+    "fromEitherM",
+    "fromEitherIO",
+    "mapExceptionM",
+    "pureTry",
+    "pureTryDeep",
+    "fromExceptionUnwrap",
+]

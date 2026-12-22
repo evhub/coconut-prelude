@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6c13fd97
+# __coconut_hash__ = 0xacf54dd
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Prettyprinter/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ copy, which gives the same layouts.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1323,7 +1323,6 @@ def _unreversed(parts: T.Any) -> Doc:  #326 (line in Coconut source)
 
     return reduce(lambda right, left: _Cat(left, right), _coconut_where_docs_0) if _coconut_where_docs_0 else _Empty()  #328 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unreversed)  #326 (line in Coconut source)
 
 
@@ -1336,11 +1335,10 @@ def concatWith(func: _coconut.typing.Callable[[Doc, Doc], Doc], docs: _coconut.t
 
     return reduce(func, _coconut_where_ds_0) if _coconut_where_ds_0 else _Empty()  #342 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatWith)  #338 (line in Coconut source)
 
 
-@_coconut_tco  #342 (line in Coconut source)
+@_coconut_tco  #346 (line in Coconut source)
 def hsep(docs: _coconut.typing.Iterable[T.Any]) -> Doc:  #346 (line in Coconut source)
     """
     hsep :: [Doc ann] -> Doc ann
@@ -1444,11 +1442,10 @@ def punctuate(p: T.Any, docs: _coconut.typing.Iterable[T.Any]) -> T.List[Doc]:  
 
     return [_cat(d, p) if i < len(_coconut_where_ds_1) - 1 else d for i, d in enumerate(_coconut_where_ds_1)]  #413 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(punctuate)  #408 (line in Coconut source)
 
 
-@_coconut_tco  #413 (line in Coconut source)
+@_coconut_tco  #417 (line in Coconut source)
 def enclose(l: T.Any, r: T.Any, doc: T.Any) -> Doc:  #417 (line in Coconut source)
     """
     enclose :: Doc ann -> Doc ann -> Doc ann -> Doc ann
@@ -2168,7 +2165,7 @@ def _best_item(page: _coconut.typing.Optional[_Page], nl: int, cc: int, item: _I
             annotated = _coconut_match_set_name_annotated  #607 (line in Coconut source)
         if _coconut_case_match_check_2 is True:  #607 (line in Coconut source)
             _coconut_where_anns_0 = alter(ann)  #609 (line in Coconut source)
-            return _best(page, nl, cc, _push(item, annotated, (_Undo(len(_coconut_where_anns_0)), rest)), reduce(lambda acc, a: (SAnnPush(a), acc), _coconut_where_anns_0, out))  #608 (line in Coconut source)
+            return _coconut_tail_call_of(_best)(page, nl, cc, _push(item, annotated, (_Undo(len(_coconut_where_anns_0)), rest)), reduce(lambda acc, a: (SAnnPush(a), acc), _coconut_where_anns_0, out))  #608 (line in Coconut source)
 
     if _coconut_case_match_check_2 is False:  #610 (line in Coconut source)
         if TYPE_CHECKING:  #610 (line in Coconut source)
@@ -2204,11 +2201,10 @@ def _choose(page: _coconut.typing.Optional[_Page], nl: int, cc: int, item: _Item
 
     return _coconut_where_flat_stack_0 if page is not None and _fits(page, _limit(page, nl), _coconut_where_min_nesting_0, ((cc, _coconut_where_flat_stack_0), ())) else _coconut_where_broken_stack_0  #620 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_choose)  #618 (line in Coconut source)
 
 
-@_coconut_tco  #620 (line in Coconut source)
+@_coconut_tco  #628 (line in Coconut source)
 def _first_indent(page: _Page, nl: int, cc: int, stack: T.Any) -> _coconut.typing.Optional[int]:  #628 (line in Coconut source)
     """The indentation of the line break that stack starts with, if it starts with one."""  #629 (line in Coconut source)
     while True:  #628 (line in Coconut source)
@@ -2668,11 +2664,10 @@ def _fix_trailing(out: T.Any) -> SimpleDocStream:  #731 (line in Coconut source)
 
     return tuple((SLine(0) if (isinstance)(x, SLine) and (after is None or (isinstance)(after, SLine)) else x for x, after in zip(_coconut_where_elems_0, _coconut_where_elems_0[1:] + (None,))))  #733 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fix_trailing)  #731 (line in Coconut source)
 
 
-@_coconut_tco  #733 (line in Coconut source)
+@_coconut_tco  #740 (line in Coconut source)
 def layoutPretty(options: LayoutOptions, doc: T.Any) -> SimpleDocStream:  #740 (line in Coconut source)
     """
     layoutPretty :: LayoutOptions -> Doc ann -> SimpleDocStream ann
@@ -2753,11 +2748,10 @@ def alterAnnotationsS(func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], str
 
     return tuple((SAnnPush(elem.ann.x) if (isinstance)(elem, SAnnPush) else elem for elem, kept in zip(_coconut_where_altered_0, scan(_annotation_kept, _coconut_where_altered_0, ())) if (kept[0] if (isinstance)(elem, SAnnPop) else not (isinstance)(elem, SAnnPush) or bool(elem.ann))))  #780 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(alterAnnotationsS)  #776 (line in Coconut source)
 
 
-@_coconut_tco  #780 (line in Coconut source)
+@_coconut_tco  #788 (line in Coconut source)
 def reAnnotateS(func: _coconut.typing.Callable[[T.Any], T.Any], stream: SimpleDocStream) -> SimpleDocStream:  #788 (line in Coconut source)
     """
     reAnnotateS :: (ann -> ann') -> SimpleDocStream ann -> SimpleDocStream ann'
@@ -2789,7 +2783,6 @@ def removeTrailingWhitespace(stream: SimpleDocStream) -> SimpleDocStream:  #802 
 
 
     return _coconut_where_out_0  #807 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeTrailingWhitespace)  #802 (line in Coconut source)
 

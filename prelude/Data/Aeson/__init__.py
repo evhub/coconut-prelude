@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4126f2d1
+# __coconut_hash__ = 0x441dc63f
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Aeson/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -56,7 +56,7 @@ functions field, fieldMaybe, and pair; (.!=) is an operator.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -365,7 +365,6 @@ def object(pairs: T.Any=(), **kwargs: T.Any) -> Value:  #116 (line in Coconut so
 
 
     return Object(_coconut_frozendict({str(k): toJSON(v) for k, v in _coconut_where_items_0}))  #122 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(object)  #116 (line in Coconut source)
 
@@ -957,6 +956,7 @@ def _sorted_if_possible(xs: _coconut.typing.Iterable[T.Any]) -> T.List[T.Any]:  
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sorted_if_possible)  #257 (line in Coconut source)
 
 
+@_coconut_tco  #261 (line in Coconut source)
 def genericToJSON(opts: Options, x: T.Any) -> Value:  #261 (line in Coconut source)
     """
     genericToJSON :: (Generic a, GToJSON (Rep a)) => Options -> a -> Value
@@ -966,14 +966,15 @@ def genericToJSON(opts: Options, x: T.Any) -> Value:  #261 (line in Coconut sour
     _coconut_where_name_0 = opts.constructorTagModifier(type(x).__name__)  #268 (line in Coconut source)
 
 
-    return _encode_variant(opts, _coconut_where_name_0, x) if _coconut_where_base_0 is not None or opts.tagSingleConstructors else _encode_fields(opts, x)  #266 (line in Coconut source)
-
+    if _coconut_where_base_0 is not None or opts.tagSingleConstructors:  #266 (line in Coconut source)
+        return _coconut_tail_call_of(_encode_variant)(opts, _coconut_where_name_0, x)  #266 (line in Coconut source)
+    return _coconut_tail_call_of(_encode_fields)(opts, x)  #266 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericToJSON)  #261 (line in Coconut source)
 
 
-@_coconut_tco  #266 (line in Coconut source)
-def _encode_fields(opts: Options, x: T.Any) -> Value:  #266 (line in Coconut source)
+@_coconut_tco  #271 (line in Coconut source)
+def _encode_fields(opts: Options, x: T.Any) -> Value:  #271 (line in Coconut source)
     if opts.unwrapUnaryRecords and len(x._fields) == 1 and _variant_base(type(x)) is None:  #271 (line in Coconut source)
         return _coconut_tail_call_of(toJSON)(getattr(x, x._fields[0]))  #271 (line in Coconut source)
     return Object(_coconut_frozendict({opts.fieldLabelModifier(name): toJSON(getattr(x, name)) for name in x._fields if not (opts.omitNothingFields and omitField(getattr(x, name)))}))  #271 (line in Coconut source)
@@ -1219,11 +1220,10 @@ def _mapping_to_json(m: T.Mapping[T.Any, T.Any]) -> Value:  #312 (line in Coconu
 
     return (Object(_coconut_frozendict({T.cast(T.Any, k).x: toJSON(v) for k, v in zip(_coconut_where_keys_0, m.values())})) if all(((isinstance)(k, Just) for k in _coconut_where_keys_0)) else Array(tuple((Array((toJSON(k), toJSON(v))) for k, v in m.items()))))  #312 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mapping_to_json)  #312 (line in Coconut source)
 
 
-def _python_number(n: _coconut.typing.Union[int, float, Scientific]) -> _coconut.typing.Union[int, float]:  #317 (line in Coconut source)
+def _python_number(n: _coconut.typing.Union[int, float, Scientific]) -> _coconut.typing.Union[int, float]:  #324 (line in Coconut source)
     return float(n) if (isinstance)(n, Scientific) else n  #324 (line in Coconut source)
 
 
@@ -1625,11 +1625,10 @@ def _bracketed(start: str, end: str, indent: _coconut.typing.Optional[int], marg
 
     return start + ",{_coconut_format_0}".format(_coconut_format_0=(_coconut_where_gap_0)).join(["", *items])[1:] + ("" if indent is None else margin) + end  #412 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bracketed)  #411 (line in Coconut source)
 
 
-@_coconut_tco  #412 (line in Coconut source)
+@_coconut_tco  #416 (line in Coconut source)
 def encode(x: T.Any) -> bytes:  #416 (line in Coconut source)
     """
     encode :: ToJSON a => a -> ByteString
@@ -1721,8 +1720,16 @@ else:  #436 (line in Coconut source)
     _coconut_union_Result.__union__ = _coconut_union_Result  #436 (line in Coconut source)
     Result = _coconut_union_Result  #436 (line in Coconut source)
 
+@_coconut_tco  #444 (line in Coconut source)
 def _type_name(tp: T.Any) -> str:  #444 (line in Coconut source)
-    return getattr(tp, "__name__", None) or repr(tp).replace("typing.", "")  #445 (line in Coconut source)
+    if TYPE_CHECKING:  #445 (line in Coconut source)
+        return getattr(tp, "__name__", None) or repr(tp).replace("typing.", "")  #445 (line in Coconut source)
+    else:  #445 (line in Coconut source)
+        _coconut_tail_operand_0 = getattr(tp, "__name__", None)  #445 (line in Coconut source)
+        if _coconut_tail_operand_0:  #445 (line in Coconut source)
+            return _coconut_tail_operand_0  #445 (line in Coconut source)
+        return _coconut_tail_call_of(repr(tp).replace)("typing.", "")  #445 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_type_name)  #444 (line in Coconut source)
@@ -1736,13 +1743,15 @@ def _mismatch(tp_name: str, expected: str, v: T.Any) -> Either:  #448 (line in C
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mismatch)  #448 (line in Coconut source)
 
 
+@_coconut_tco  #452 (line in Coconut source)
 def _sequence(results: _coconut.typing.Iterable[Either]) -> Either:  #452 (line in Coconut source)
     """Right of the list of the values, or the first Left."""  #453 (line in Coconut source)
     _coconut_where_items_1 = tuple(results)  #455 (line in Coconut source)
 
 
-    return (Right([r.x for r in _coconut_where_items_1]) if (__coconut_none_coalesce_1__ := next((r for r in _coconut_where_items_1 if (isinstance)(r, Left)), None)) is None else __coconut_none_coalesce_1__)  #454 (line in Coconut source)
-
+    if (__coconut_none_coalesce_1__ := next((r for r in _coconut_where_items_1 if (isinstance)(r, Left)), None)) is None:  #454 (line in Coconut source)
+        return _coconut_tail_call_of(Right)([r.x for r in _coconut_where_items_1])  #454 (line in Coconut source)
+    return __coconut_none_coalesce_1__  #454 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sequence)  #452 (line in Coconut source)
 
@@ -1778,7 +1787,6 @@ def _is_optional(tp: T.Any) -> bool:  #471 (line in Coconut source)
 
     return _coconut_where_origin_0 is Maybe or _coconut_where_origin_0 is Just or (_coconut_where_origin_0 is T.Union and type(None) in T.get_args(tp))  #472 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_optional)  #471 (line in Coconut source)
 
 
@@ -1796,13 +1804,13 @@ def _is_array_type(origin: T.Any) -> bool:  #480 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_array_type)  #480 (line in Coconut source)
 
 
+@_coconut_tco  #484 (line in Coconut source)
 def _parse(tp: T.Any, v: Value) -> Either:  #484 (line in Coconut source)
     """parseJSON at type tp: Right(the value) or Left(an error message, with its path relative to v)."""  #485 (line in Coconut source)
     _coconut_where_origin_1, _coconut_where_args_0 = type_parts(tp)  #487 (line in Coconut source)
 
 
-    return _parse_as(_coconut_where_origin_1, _coconut_where_args_0, tp, v)  #486 (line in Coconut source)
-
+    return _coconut_tail_call_of(_parse_as)(_coconut_where_origin_1, _coconut_where_args_0, tp, v)  #486 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse)  #484 (line in Coconut source)
 
@@ -2534,7 +2542,6 @@ def _is_data(tp: T.Any) -> bool:  #547 (line in Coconut source)
 
     return (hasattr)(_coconut_where_origin_2, "_fields") or (isinstance)(_coconut_where_origin_2, type) and bool(_cases(_coconut_where_origin_2))  #549 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_data)  #547 (line in Coconut source)
 
 
@@ -3006,11 +3013,10 @@ def _parse_mapping(args: T.Tuple[T.Any, ...], items: T.Mapping[str, Value]) -> E
 
     return (fmap)(dict, _sequence((_at(_key_path(k), (_both)(fromJSONKey(_coconut_where_key_tp_0, k), _parse(_coconut_where_value_tp_0, item))) for k, item in items.items())))  #649 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_mapping)  #648 (line in Coconut source)
 
 
-@_coconut_tco  #649 (line in Coconut source)
+@_coconut_tco  #657 (line in Coconut source)
 def _both(a: Either, b: Either) -> Either:  #657 (line in Coconut source)
     if (isinstance)(a, Left):  #658 (line in Coconut source)
         return a  #658 (line in Coconut source)
@@ -3022,6 +3028,7 @@ def _both(a: Either, b: Either) -> Either:  #657 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_both)  #657 (line in Coconut source)
 
 
+@_coconut_tco  #661 (line in Coconut source)
 def genericParseJSON(opts: Options, tp: T.Any, v: Value) -> Either:  #661 (line in Coconut source)
     """
     genericParseJSON :: (Generic a, GFromJSON (Rep a)) => Options -> Value -> Parser a
@@ -3030,13 +3037,14 @@ def genericParseJSON(opts: Options, tp: T.Any, v: Value) -> Either:  #661 (line 
     _coconut_where_origin_3, _coconut_where_args_1 = type_parts(tp)  #671 (line in Coconut source)
 
 
-    return (_parse_data(opts, _coconut_where_origin_3, _coconut_where_args_1, _coconut_where_origin_3, v) if (hasattr)(_coconut_where_origin_3, "_fields") and not opts.tagSingleConstructors else _parse_variant(opts, _coconut_where_origin_3, _coconut_where_args_1, _cases(_coconut_where_origin_3) or (_coconut_where_origin_3,), v))  #666 (line in Coconut source)
-
+    if (hasattr)(_coconut_where_origin_3, "_fields") and not opts.tagSingleConstructors:  #666 (line in Coconut source)
+        return _coconut_tail_call_of(_parse_data)(opts, _coconut_where_origin_3, _coconut_where_args_1, _coconut_where_origin_3, v)  #666 (line in Coconut source)
+    return _coconut_tail_call_of(_parse_variant)(opts, _coconut_where_origin_3, _coconut_where_args_1, _cases(_coconut_where_origin_3) or (_coconut_where_origin_3,), v)  #666 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericParseJSON)  #661 (line in Coconut source)
 
 
-@_coconut_tco  #666 (line in Coconut source)
+@_coconut_tco  #674 (line in Coconut source)
 def _parse_data(opts: Options, cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any, v: Value) -> Either:  #674 (line in Coconut source)
     """A data type (or a variant of the union owner) from an Object of its fields."""  #675 (line in Coconut source)
     types = field_types(cls, args, owner)  #676 (line in Coconut source)
@@ -3243,14 +3251,16 @@ else:  #729 (line in Coconut source)
 
 
 
+@_coconut_tco  #739 (line in Coconut source)
 def _parse_untagged(opts: Options, base: T.Any, args: T.Tuple[T.Any, ...], variants: T.Mapping[str, T.Any], v: Value) -> Either:  #739 (line in Coconut source)
     """The first variant that v can be."""  #742 (line in Coconut source)
     _coconut_where_results_0 = (_parse_data(opts, cls, args, base, v) if cls._fields else Right(cls()) if v == String(name) else Left(name) for name, cls in variants.items())  #744 (line in Coconut source)
     _coconut_where_successes_0 = (result for result in _coconut_where_results_0 if (isinstance)(result, Right))  #749 (line in Coconut source)
 
 
-    return (Left("parsing {_coconut_format_0} failed, no variant matched {_coconut_format_1}".format(_coconut_format_0=(base.__name__), _coconut_format_1=(_value_type_name(v)))) if (__coconut_none_coalesce_3__ := next(_coconut_where_successes_0, None)) is None else __coconut_none_coalesce_3__)  #743 (line in Coconut source)
-
+    if (__coconut_none_coalesce_3__ := next(_coconut_where_successes_0, None)) is None:  #743 (line in Coconut source)
+        return _coconut_tail_call_of(Left)("parsing {_coconut_format_0} failed, no variant matched {_coconut_format_1}".format(_coconut_format_0=(base.__name__), _coconut_format_1=(_value_type_name(v))))  #743 (line in Coconut source)
+    return __coconut_none_coalesce_3__  #743 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_untagged)  #739 (line in Coconut source)
 
@@ -3619,6 +3629,7 @@ def parseFail(msg: str) -> Either:  #984 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseFail)  #984 (line in Coconut source)
 
 
+@_coconut_tco  #991 (line in Coconut source)
 def modifyFailure(func: _coconut.typing.Callable[[str], str], parser: Either) -> Either:  #991 (line in Coconut source)
     """
     modifyFailure :: (String -> String) -> Parser a -> Parser a
@@ -3627,8 +3638,9 @@ def modifyFailure(func: _coconut.typing.Callable[[str], str], parser: Either) ->
     _coconut_where_path_0, _coconut_where_msg_0 = _split_path(parser.x) if (isinstance)(parser, Left) else ("", "")  #997 (line in Coconut source)
 
 
-    return Left(_coconut_where_path_0 + (": " if _coconut_where_path_0 else "") + func(_coconut_where_msg_0)) if (isinstance)(parser, Left) else parser  #996 (line in Coconut source)
-
+    if (isinstance)(parser, Left):  #996 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(_coconut_where_path_0 + (": " if _coconut_where_path_0 else "") + func(_coconut_where_msg_0))  #996 (line in Coconut source)
+    return parser  #996 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyFailure)  #991 (line in Coconut source)
 
@@ -3640,11 +3652,10 @@ def _split_path(msg: str) -> (_coconut.typing.Tuple[str, str]):  #1000 (line in 
 
     return (_coconut_where_found_0.group(1), _coconut_where_found_0.group(2)) if _coconut_where_found_0 else ("", msg)  #1002 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_path)  #1000 (line in Coconut source)
 
 
-@_coconut_tco  #1002 (line in Coconut source)
+@_coconut_tco  #1006 (line in Coconut source)
 def prependFailure(prefix: str, parser: Either) -> Either:  #1006 (line in Coconut source)
     """
     prependFailure :: String -> Parser a -> Parser a
@@ -4182,11 +4193,12 @@ class _DiffTimeJSON():  #1233 (line in Coconut source)
 
 
     @classmethod  #1238 (line in Coconut source)
+    @_coconut_tco  #1239 (line in Coconut source)
     def __parseJSON__(cls, v: Value) -> Either:  #1239 (line in Coconut source)
         _coconut_where_to_diff_time_0: T.Any = secondsToDiffTime if (issubclass)(cls, DiffTime) else secondsToNominalDiffTime  #1241 (line in Coconut source)
 
 
-        return withScientific(cls.__name__, _coconut_base_compose(_exact, (_coconut_partial(fmap, _coconut_where_to_diff_time_0), 0, False)), v)  #1240 (line in Coconut source)
+        return _coconut_tail_call_of(withScientific)(cls.__name__, _coconut_base_compose(_exact, (_coconut_partial(fmap, _coconut_where_to_diff_time_0), 0, False)), v)  #1240 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #1239 (line in Coconut source)

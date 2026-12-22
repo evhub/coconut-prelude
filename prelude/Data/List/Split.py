@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xea5374a8
+# __coconut_hash__ = 0x4b17cdd5
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/List/Split.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ strings.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -165,6 +165,7 @@ def onSublist(sub: _coconut.typing.Iterable[T.Any]) -> Splitter:  #46 (line in C
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(onSublist)  #46 (line in Coconut source)
 
 
+@_coconut_tco  #54 (line in Coconut source)
 def oneOf(elts: _coconut.typing.Iterable[T.Any]) -> Splitter:  #54 (line in Coconut source)
     """
     oneOf :: Eq a => [a] -> Splitter a
@@ -173,13 +174,12 @@ def oneOf(elts: _coconut.typing.Iterable[T.Any]) -> Splitter:  #54 (line in Coco
     _coconut_where_delims_0 = tuple(elts)  #60 (line in Coconut source)
 
 
-    return _splitter(lambda xs, i: 1 if xs[i] in _coconut_where_delims_0 else None)  #59 (line in Coconut source)
-
+    return _coconut_tail_call_of(_splitter)(lambda xs, i: 1 if xs[i] in _coconut_where_delims_0 else None)  #59 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(oneOf)  #54 (line in Coconut source)
 
 
-@_coconut_tco  #59 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
 def whenElt(pred: _coconut.typing.Callable[[T.Any], bool]) -> Splitter:  #63 (line in Coconut source)
     """
     whenElt :: (a -> Bool) -> Splitter a
@@ -457,7 +457,6 @@ def split(s: Splitter, xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #217 
 
     return ((list)((map)(lambda chunk: rebuild(xs, chunk[1]) if (isinstance)(xs, (str, tuple)) else list(chunk[1]), (_apply_blank_policy)(s, (_apply_delim_policy)(s.delim_policy, _chunks(s, _coconut_where_items_0))))))  #221 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #217 (line in Coconut source)
 
 
@@ -563,7 +562,6 @@ def chunksOf(n: int, xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]:  #291 (l
 
     return [_coconut_where_items_1[i:i + n] for i in range(0, len(_coconut_where_items_1), n)]  #295 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(chunksOf)  #291 (line in Coconut source)
 
 
@@ -577,7 +575,6 @@ def splitPlaces(ns: _coconut.typing.Iterable[int], xs: _coconut.typing.Iterable[
 
 
     return [_coconut_where_items_2[a:b] for a, b in zip(_coconut_where_starts_0, _coconut_where_starts_0[1:]) if a < len(_coconut_where_items_2)]  #304 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitPlaces)  #299 (line in Coconut source)
 
@@ -593,7 +590,6 @@ def splitPlacesBlanks(ns: _coconut.typing.Iterable[int], xs: _coconut.typing.Ite
 
     return [_coconut_where_items_3[a:b] for a, b in zip(_coconut_where_starts_1, _coconut_where_starts_1[1:])]  #314 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitPlacesBlanks)  #309 (line in Coconut source)
 
 
@@ -608,11 +604,10 @@ def divvy(n: int, step: int, xs: _coconut.typing.Iterable[A]) -> T.List[T.Any]: 
 
     return [_coconut_where_items_4[i:i + n] for i in range(0, len(_coconut_where_items_4) - n + 1, step)]  #325 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(divvy)  #319 (line in Coconut source)
 
 
-@_coconut_tco  #325 (line in Coconut source)
+@_coconut_tco  #329 (line in Coconut source)
 def mapSplitter(func: _coconut.typing.Callable[[T.Any], T.Any], s: Splitter) -> Splitter:  #329 (line in Coconut source)
     """
     mapSplitter :: (b -> a) -> Splitter a -> Splitter b

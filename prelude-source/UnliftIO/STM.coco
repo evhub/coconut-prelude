@@ -1,0 +1,151 @@
+"""
+UnliftIO.STM (the unliftio package): Control.Concurrent.STM, where the
+functions that return IOs, such as atomically, are for any MonadIO. retry and
+check are named retrySTM and checkSTM here, as in Haskell.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.Control.Concurrent.STM import (
+    STM,
+    orElse,
+    TVar,
+    newTVar,
+    readTVar,
+    writeTVar,
+    modifyTVar,
+    modifyTVar_,
+    stateTVar,
+    swapTVar,
+    TMVar,
+    newTMVar,
+    newEmptyTMVar,
+    takeTMVar,
+    putTMVar,
+    readTMVar,
+    writeTMVar,
+    tryReadTMVar,
+    swapTMVar,
+    tryTakeTMVar,
+    tryPutTMVar,
+    isEmptyTMVar,
+    TChan,
+    newTChan,
+    newBroadcastTChan,
+    dupTChan,
+    cloneTChan,
+    readTChan,
+    tryReadTChan,
+    peekTChan,
+    tryPeekTChan,
+    writeTChan,
+    unGetTChan,
+    isEmptyTChan,
+    TQueue,
+    newTQueue,
+    readTQueue,
+    tryReadTQueue,
+    peekTQueue,
+    tryPeekTQueue,
+    writeTQueue,
+    unGetTQueue,
+    isEmptyTQueue,
+    TBQueue,
+    newTBQueue,
+    readTBQueue,
+    tryReadTBQueue,
+    flushTBQueue,
+    peekTBQueue,
+    tryPeekTBQueue,
+    writeTBQueue,
+    unGetTBQueue,
+    lengthTBQueue,
+    isEmptyTBQueue,
+    isFullTBQueue,
+)  # NOQA (re-exported)
+import prelude.Control.Concurrent.STM as _STM
+from prelude.Control.Monad.IO.Unlift import lifted
+from prelude.Control.Concurrent.STM import retry as retrySTM, check as checkSTM
+
+newEmptyTMVarIO: T.Any = liftIO(_STM.newEmptyTMVarIO)
+newTChanIO: T.Any = liftIO(_STM.newTChanIO)
+newBroadcastTChanIO: T.Any = liftIO(_STM.newBroadcastTChanIO)
+newTQueueIO: T.Any = liftIO(_STM.newTQueueIO)
+atomically = lifted(_STM.atomically)
+newTVarIO = lifted(_STM.newTVarIO)
+readTVarIO = lifted(_STM.readTVarIO)
+registerDelay = lifted(_STM.registerDelay)
+newTMVarIO = lifted(_STM.newTMVarIO)
+newTBQueueIO = lifted(_STM.newTBQueueIO)
+
+
+__all__ = [
+    "STM",
+    "atomically",
+    "orElse",
+    "TVar",
+    "newTVarIO",
+    "readTVarIO",
+    "newTVar",
+    "readTVar",
+    "writeTVar",
+    "modifyTVar",
+    "modifyTVar_",
+    "stateTVar",
+    "swapTVar",
+    "registerDelay",
+    "TMVar",
+    "newTMVar",
+    "newEmptyTMVar",
+    "newTMVarIO",
+    "newEmptyTMVarIO",
+    "takeTMVar",
+    "putTMVar",
+    "readTMVar",
+    "writeTMVar",
+    "tryReadTMVar",
+    "swapTMVar",
+    "tryTakeTMVar",
+    "tryPutTMVar",
+    "isEmptyTMVar",
+    "TChan",
+    "newTChan",
+    "newTChanIO",
+    "newBroadcastTChan",
+    "newBroadcastTChanIO",
+    "dupTChan",
+    "cloneTChan",
+    "readTChan",
+    "tryReadTChan",
+    "peekTChan",
+    "tryPeekTChan",
+    "writeTChan",
+    "unGetTChan",
+    "isEmptyTChan",
+    "TQueue",
+    "newTQueue",
+    "newTQueueIO",
+    "readTQueue",
+    "tryReadTQueue",
+    "peekTQueue",
+    "tryPeekTQueue",
+    "writeTQueue",
+    "unGetTQueue",
+    "isEmptyTQueue",
+    "TBQueue",
+    "newTBQueue",
+    "newTBQueueIO",
+    "readTBQueue",
+    "tryReadTBQueue",
+    "flushTBQueue",
+    "peekTBQueue",
+    "tryPeekTBQueue",
+    "writeTBQueue",
+    "unGetTBQueue",
+    "lengthTBQueue",
+    "isEmptyTBQueue",
+    "isFullTBQueue",
+    "retrySTM",
+    "checkSTM",
+]

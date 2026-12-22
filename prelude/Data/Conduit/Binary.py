@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x22a153b
+# __coconut_hash__ = 0x4a178b5c
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Conduit/Binary.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ takes, and isolate passes it on.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -186,6 +186,7 @@ def sourceHandleRange(handle: T.Any, offset: Maybe[int], most: Maybe[int]) -> So
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sourceHandleRange)  #86 (line in Coconut source)
 
 
+@_coconut_tco  #93 (line in Coconut source)
 def sourceHandleRangeWithBuffer(handle: T.Any, offset: Maybe[int], most: Maybe[int], size: int) -> Source[bytes]:  #93 (line in Coconut source)
     """
     sourceHandleRangeWithBuffer :: MonadIO m => Handle -> Maybe Integer -> Maybe Integer -> Int -> ConduitT i ByteString m ()
@@ -194,22 +195,21 @@ def sourceHandleRangeWithBuffer(handle: T.Any, offset: Maybe[int], most: Maybe[i
     _coconut_where_seek_0 = (_Action(liftIO(_IO.hSeek(handle, _IO.AbsoluteSeek(), offset.x))) if (isinstance)(offset, Just) else _done)  #99 (line in Coconut source)
 
     @_coconut_tco  #104 (line in Coconut source)
-    def _coconut_where_reading_0(_coconut_where_left_0: float) -> ConduitT[T.Any, T.Any, T.Any]:  #104 (line in Coconut source)
-        if _coconut_where_left_0 > 0:  #105 (line in Coconut source)
-            return _coconut_tail_call_of(_run)(liftIO(_B.hGetSome(handle, int(min(_coconut_where_left_0, size)))), lambda bs: (_then(_Yield(bs), lambda: _coconut_where_reading_0(_coconut_where_left_0 - len(bs))) if bs else _done))  #105 (line in Coconut source)
+    def _coconut_where_reading_0(left: float) -> ConduitT[T.Any, T.Any, T.Any]:  #104 (line in Coconut source)
+        if left > 0:  #105 (line in Coconut source)
+            return _coconut_tail_call_of(_run)(liftIO(_B.hGetSome(handle, int(min(left, size)))), lambda bs: (_then(_Yield(bs), lambda: _coconut_where_reading_0(left - len(bs))) if bs else _done))  #105 (line in Coconut source)
         return _done  #105 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_reading_0, None, {"float": lambda: float, "ConduitT": lambda: ConduitT, "T": lambda: T})  #104 (line in Coconut source)
 
 
-    return _then(_coconut_where_seek_0, lambda: _coconut_where_reading_0(most.x if (isinstance)(most, Just) else float("inf")))  #98 (line in Coconut source)
-
+    return _coconut_tail_call_of(_then)(_coconut_where_seek_0, lambda: _coconut_where_reading_0(most.x if (isinstance)(most, Just) else float("inf")))  #98 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sourceHandleRangeWithBuffer)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #98 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
 def conduitFile(path: str) -> Conduit[bytes, bytes]:  #110 (line in Coconut source)
     """
     conduitFile :: MonadResource m => FilePath -> ConduitT ByteString ByteString m ()
@@ -232,16 +232,17 @@ def conduitHandle(handle: T.Any) -> Conduit[bytes, bytes]:  #118 (line in Coconu
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(conduitHandle)  #118 (line in Coconut source)
 
 
+@_coconut_tco  #125 (line in Coconut source)
 def _caching(handle: T.Any, length: int) -> Sink[bytes, int]:  #125 (line in Coconut source)
     """Writes everything to handle, and counts it."""  #126 (line in Coconut source)
     if TYPE_CHECKING:  #128 (line in Coconut source)
         @_coconut_tco  #128 (line in Coconut source)
-        def _coconut_where_go_on_0(_coconut_where_chunk_0: Maybe[bytes]) -> ConduitT[T.Any, T.Any, T.Any]:  #128 (line in Coconut source)
+        def _coconut_where_go_on_0(chunk: Maybe[bytes]) -> ConduitT[T.Any, T.Any, T.Any]:  #128 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #128 (line in Coconut source)
     else:  #128 (line in Coconut source)
         @_coconut_tco  #128 (line in Coconut source)
-        @_coconut_match_params('1 chunk', {"_coconut_where_chunk_0": 'Maybe[bytes]', "return": 'ConduitT[T.Any, T.Any, T.Any]'}, closure={"Maybe": lambda: Maybe, "bytes": lambda: bytes, "ConduitT": lambda: ConduitT, "T": lambda: T})  #129 (line in Coconut source)
+        @_coconut_match_params('1 chunk', {"chunk": 'Maybe[bytes]', "return": 'ConduitT[T.Any, T.Any, T.Any]'}, closure={"Maybe": lambda: Maybe, "bytes": lambda: bytes, "ConduitT": lambda: ConduitT, "T": lambda: T})  #129 (line in Coconut source)
         def _coconut_where_go_on_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #128 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #128 (line in Coconut source)
@@ -253,7 +254,7 @@ def _caching(handle: T.Any, length: int) -> Sink[bytes, int]:  #125 (line in Coc
             if not _coconut_match_check_0:  #130 (line in Coconut source)
                 if TYPE_CHECKING:  #130 (line in Coconut source)
                     _coconut_match_set_name_bs = _coconut_sentinel  #130 (line in Coconut source)
-                    _coconut_where_bs_0 = _coconut_sentinel  #130 (line in Coconut source)
+                    bs = _coconut_sentinel  #130 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #130 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut_match_args[0]  #130 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, Just):  #130 (line in Coconut source)
@@ -263,9 +264,9 @@ def _caching(handle: T.Any, length: int) -> Sink[bytes, int]:  #125 (line in Coc
                             if not _coconut_match_kwargs:  #130 (line in Coconut source)
                                 _coconut_match_check_0 = True  #130 (line in Coconut source)
                 if _coconut_match_check_0:  #130 (line in Coconut source)
-                    _coconut_where_bs_0 = _coconut_match_set_name_bs  #130 (line in Coconut source)
+                    bs = _coconut_match_set_name_bs  #130 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_then)(_Action(liftIO(_B.hPut(handle, _coconut_where_bs_0))), lambda: _caching(handle, length + len(_coconut_where_bs_0)))  #130 (line in Coconut source)
+                    return _coconut_tail_call_of(_then)(_Action(liftIO(_B.hPut(handle, bs))), lambda: _caching(handle, length + len(bs)))  #130 (line in Coconut source)
 
             if not _coconut_match_check_0:  #131 (line in Coconut source)
                 if TYPE_CHECKING:  #131 (line in Coconut source)
@@ -288,57 +289,56 @@ def _caching(handle: T.Any, length: int) -> Sink[bytes, int]:  #125 (line in Coc
 
 
 
-    return _await_with(_coconut_where_go_on_0)  #127 (line in Coconut source)
-
+    return _coconut_tail_call_of(_await_with)(_coconut_where_go_on_0)  #127 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_caching)  #125 (line in Coconut source)
 
 
-def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #127 (line in Coconut source)
-    if TYPE_CHECKING:  #127 (line in Coconut source)
-        directory = _coconut.typing.cast(_coconut.typing.Any, None)  #127 (line in Coconut source)
-    else:  #127 (line in Coconut source)
-        try: directory = _coconut_lambda_locals_0['directory'] if 'directory' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #127 (line in Coconut source)
-        except _coconut.NameError: pass  #127 (line in Coconut source)
-    if TYPE_CHECKING:  #127 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((_Under(_caching(handle, 0), _Then(lambda length: (_run(liftIO(_IO.hClose(handle)), lambda _: (_Return((length, _then(sourceFile(path), lambda: _Action(release(key)))))))))))) for [key, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0]))  #127 (line in Coconut source)
-    else:  #127 (line in Coconut source)
-        @_coconut_tco  #127 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #127 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #127 (line in Coconut source)
-            _coconut_match_check_1 = False  #127 (line in Coconut source)
-            if TYPE_CHECKING:  #127 (line in Coconut source)
-                _coconut_match_set_name_key = _coconut_sentinel  #127 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_sentinel  #127 (line in Coconut source)
-                _coconut_match_set_name_handle = _coconut_sentinel  #127 (line in Coconut source)
-                key = _coconut_sentinel  #127 (line in Coconut source)
-                path = _coconut_sentinel  #127 (line in Coconut source)
-                handle = _coconut_sentinel  #127 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #127 (line in Coconut source)
+def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #137 (line in Coconut source)
+    if TYPE_CHECKING:  #137 (line in Coconut source)
+        directory = _coconut.typing.cast(_coconut.typing.Any, None)  #137 (line in Coconut source)
+    else:  #137 (line in Coconut source)
+        try: directory = _coconut_lambda_locals_0['directory'] if 'directory' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #137 (line in Coconut source)
+        except _coconut.NameError: pass  #137 (line in Coconut source)
+    if TYPE_CHECKING:  #137 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((_Under(_caching(handle, 0), _Then(lambda length: (_run(liftIO(_IO.hClose(handle)), lambda _: (_Return((length, _then(sourceFile(path), lambda: _Action(release(key)))))))))))) for [key, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0]))  #137 (line in Coconut source)
+    else:  #137 (line in Coconut source)
+        @_coconut_tco  #137 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #137 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #137 (line in Coconut source)
+            _coconut_match_check_1 = False  #137 (line in Coconut source)
+            if TYPE_CHECKING:  #137 (line in Coconut source)
+                _coconut_match_set_name_key = _coconut_sentinel  #137 (line in Coconut source)
+                _coconut_match_set_name_path = _coconut_sentinel  #137 (line in Coconut source)
+                _coconut_match_set_name_handle = _coconut_sentinel  #137 (line in Coconut source)
+                key = _coconut_sentinel  #137 (line in Coconut source)
+                path = _coconut_sentinel  #137 (line in Coconut source)
+                handle = _coconut_sentinel  #137 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #137 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #127 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #127 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #127 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #127 (line in Coconut source)
-                    _coconut_match_set_name_key = _coconut_match_temp_2[0]  #127 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_temp_2[1]  #127 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2):  #127 (line in Coconut source)
-                        _coconut_match_set_name_path = _coconut_match_temp_3[0]  #127 (line in Coconut source)
-                        _coconut_match_set_name_handle = _coconut_match_temp_3[1]  #127 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #127 (line in Coconut source)
-                            _coconut_match_check_1 = True  #127 (line in Coconut source)
-            if _coconut_match_check_1:  #127 (line in Coconut source)
-                key = _coconut_match_set_name_key  #127 (line in Coconut source)
-                path = _coconut_match_set_name_path  #127 (line in Coconut source)
-                handle = _coconut_match_set_name_handle  #127 (line in Coconut source)
-            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #127 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_run(allocate(_IO.openBinaryTempFile(directory, "conduit.cache"), _discard), def ((key, (path, handle))) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #127 (line in Coconut source)
-            if _coconut_match_check_1 is False:  #127 (line in Coconut source)
-                raise _coconut_FunctionMatchError('_run(allocate(_IO.openBinaryTempFile(directory, "conduit.cache"), _discard), def ((key, (path, handle))) => (', _coconut_match_args)  #127 (line in Coconut source)
-            return _coconut_tail_call_of(_Under)(_caching(handle, 0), _Then(lambda length: (_run(liftIO(_IO.hClose(handle)), lambda _: (_Return((length, _then(sourceFile(path), lambda: _Action(release(key))))))))))  #127 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #137 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #137 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #137 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #137 (line in Coconut source)
+                    _coconut_match_set_name_key = _coconut_match_temp_2[0]  #137 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_temp_2[1]  #137 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2):  #137 (line in Coconut source)
+                        _coconut_match_set_name_path = _coconut_match_temp_3[0]  #137 (line in Coconut source)
+                        _coconut_match_set_name_handle = _coconut_match_temp_3[1]  #137 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #137 (line in Coconut source)
+                            _coconut_match_check_1 = True  #137 (line in Coconut source)
+            if _coconut_match_check_1:  #137 (line in Coconut source)
+                key = _coconut_match_set_name_key  #137 (line in Coconut source)
+                path = _coconut_match_set_name_path  #137 (line in Coconut source)
+                handle = _coconut_match_set_name_handle  #137 (line in Coconut source)
+            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #137 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_run(allocate(_IO.openBinaryTempFile(directory, "conduit.cache"), _discard), def ((key, (path, handle))) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #137 (line in Coconut source)
+            if _coconut_match_check_1 is False:  #137 (line in Coconut source)
+                raise _coconut_FunctionMatchError('_run(allocate(_IO.openBinaryTempFile(directory, "conduit.cache"), _discard), def ((key, (path, handle))) => (', _coconut_match_args)  #137 (line in Coconut source)
+            return _coconut_tail_call_of(_Under)(_caching(handle, 0), _Then(lambda length: (_run(liftIO(_IO.hClose(handle)), lambda _: (_Return((length, _then(sourceFile(path), lambda: _Action(release(key))))))))))  #137 (line in Coconut source)
 
-    return _coconut_lambda_0  #127 (line in Coconut source)
-sinkCacheLength: Sink[bytes, (_coconut.typing.Tuple[int, Source[bytes]])] = _run(liftIO(getTemporaryDirectory), lambda directory: (_run(allocate(_IO.openBinaryTempFile(directory, "conduit.cache"), _discard), ((lambda _coconut_lambda_arg_0: ([((_Under(_caching(handle, 0), _Then(lambda length: (_run(liftIO(_IO.hClose(handle)), lambda _: (_Return((length, _then(sourceFile(path), lambda: _Action(release(key)))))))))))) for [key, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: directory, )))))))  #127 (line in Coconut source)
+    return _coconut_lambda_0  #137 (line in Coconut source)
+sinkCacheLength: Sink[bytes, (_coconut.typing.Tuple[int, Source[bytes]])] = _run(liftIO(getTemporaryDirectory), lambda directory: (_run(allocate(_IO.openBinaryTempFile(directory, "conduit.cache"), _discard), ((lambda _coconut_lambda_arg_0: ([((_Under(_caching(handle, 0), _Then(lambda length: (_run(liftIO(_IO.hClose(handle)), lambda _: (_Return((length, _then(sourceFile(path), lambda: _Action(release(key)))))))))))) for [key, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: directory, )))))))  #137 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #137 (line in Coconut source)
 
 

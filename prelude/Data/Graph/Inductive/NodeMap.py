@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x25d83ed4
+# __coconut_hash__ = 0xda07a093
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/NodeMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ There's also a monad with a NodeMap and a graph as its state:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -278,11 +278,10 @@ def mkNodes(m: NodeMap[_coconut_typevar_A_7], xs: _coconut.typing.Iterable[_coco
 
     return ([(_coconut_where_known_0[x], x) for x in _coconut_where_labels_0], NodeMap(_coconut_where_known_0, m.key + len(_coconut_where_fresh_0)))  #96 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkNodes)  #92 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #96 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #102 (line in Coconut source)
 
 def mkNodes_(m: NodeMap[_coconut_typevar_A_8], xs: _coconut.typing.Iterable[_coconut_typevar_A_8]) -> T.List[LNode[_coconut_typevar_A_8]]:  #102 (line in Coconut source)
     """
@@ -297,6 +296,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkNodes_)  #102 (line in Coconu
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #109 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #109 (line in Coconut source)
 
+@_coconut_tco  #109 (line in Coconut source)
 def mkEdge(m: NodeMap[_coconut_typevar_A_9], edge: (_coconut.typing.Tuple[_coconut_typevar_A_9, _coconut_typevar_A_9, _coconut_typevar_B_0])) -> Maybe[LEdge[_coconut_typevar_B_0]]:  #109 (line in Coconut source)
     """
     mkEdge :: Ord a => NodeMap a -> (a, a, b) -> Maybe (LEdge b)
@@ -305,16 +305,17 @@ def mkEdge(m: NodeMap[_coconut_typevar_A_9], edge: (_coconut.typing.Tuple[_cocon
     _coconut_where_x_0, _coconut_where_y_0, _coconut_where_l_0 = edge  #115 (line in Coconut source)
 
 
-    return Just((m.map[_coconut_where_x_0], m.map[_coconut_where_y_0], _coconut_where_l_0)) if _coconut_where_x_0 in m.map and _coconut_where_y_0 in m.map else nothing  #114 (line in Coconut source)
-
+    if _coconut_where_x_0 in m.map and _coconut_where_y_0 in m.map:  #114 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((m.map[_coconut_where_x_0], m.map[_coconut_where_y_0], _coconut_where_l_0))  #114 (line in Coconut source)
+    return nothing  #114 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkEdge)  #109 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #114 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #114 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #118 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #118 (line in Coconut source)
 
-@_coconut_tco  #114 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
 def mkEdges(m: NodeMap[_coconut_typevar_A_10], es: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_10, _coconut_typevar_A_10, _coconut_typevar_B_1])]) -> Maybe[T.List[LEdge[_coconut_typevar_B_1]]]:  #118 (line in Coconut source)
     """
     mkEdges :: Ord a => NodeMap a -> [(a, a, b)] -> Maybe [LEdge b]
@@ -383,12 +384,11 @@ def insMapLookupNode(m: NodeMap[_coconut_typevar_A_11], x: _coconut_typevar_A_11
 
     return (_coconut_where_known_1, insNodes([_coconut_where_node_0,], g), _coconut_where_after_0, _coconut_where_node_0)  #141 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(insMapLookupNode)  #136 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #141 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #141 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #145 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #145 (line in Coconut source)
 
 def insMapNode(m: NodeMap[_coconut_typevar_A_12], x: _coconut_typevar_A_12, g: Gr[_coconut_typevar_A_12, _coconut_typevar_B_4]) -> (_coconut.typing.Tuple[Gr[_coconut_typevar_A_12, _coconut_typevar_B_4], NodeMap[_coconut_typevar_A_12], LNode[_coconut_typevar_A_12]]):  #145 (line in Coconut source)
     """
@@ -425,12 +425,11 @@ def insMapNodes(m: NodeMap[_coconut_typevar_A_14], xs: _coconut.typing.Iterable[
 
     return (insNodes(_coconut_where_ns_0, g), _coconut_where_after_1, _coconut_where_ns_0)  #163 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(insMapNodes)  #159 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #163 (line in Coconut source)
-_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #163 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #167 (line in Coconut source)
+_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #167 (line in Coconut source)
 
 def insMapNodes_(m: NodeMap[_coconut_typevar_A_15], xs: _coconut.typing.Iterable[_coconut_typevar_A_15], g: Gr[_coconut_typevar_A_15, _coconut_typevar_B_7]) -> Gr[_coconut_typevar_A_15, _coconut_typevar_B_7]:  #167 (line in Coconut source)
     """
@@ -550,15 +549,14 @@ def mkMapGraph(xs: _coconut.typing.Iterable[_coconut_typevar_A_22], es: _coconut
 
     return (mkGraph(dict(_coconut_where_ns_1).items(), _edges("mkMapGraph", _coconut_where_m_0, es)), _coconut_where_m_0)  #226 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkMapGraph)  #221 (line in Coconut source)
 
 
-_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #226 (line in Coconut source)
-_coconut_typevar_B_15 = _coconut.typing.TypeVar("_coconut_typevar_B_15", infer_variance=True)  #226 (line in Coconut source)
-_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #226 (line in Coconut source)
+_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #233 (line in Coconut source)
+_coconut_typevar_B_15 = _coconut.typing.TypeVar("_coconut_typevar_B_15", infer_variance=True)  #233 (line in Coconut source)
+_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #233 (line in Coconut source)
 
-@_coconut_tco  #226 (line in Coconut source)
+@_coconut_tco  #233 (line in Coconut source)
 def run(g: Gr[_coconut_typevar_A_23, _coconut_typevar_B_15], m: NodeMapM[_coconut_typevar_R_1]) -> (_coconut.typing.Tuple[_coconut_typevar_R_1, (_coconut.typing.Tuple[NodeMap[_coconut_typevar_A_23], Gr[_coconut_typevar_A_23, _coconut_typevar_B_15]])]):  #233 (line in Coconut source)
     """
     run :: (DynGraph g, Ord a) => g a b -> NodeMapM a b g r -> (r, (NodeMap a, g a b))
@@ -663,6 +661,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkEdgeM)  #281 (line in Coconut
 
 _coconut_typevar_B_18 = _coconut.typing.TypeVar("_coconut_typevar_B_18", infer_variance=True)  #288 (line in Coconut source)
 
+@_coconut_tco  #288 (line in Coconut source)
 def mkEdgesM(es: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any, _coconut_typevar_B_18])]) -> NodeMapM[Maybe[T.List[LEdge[_coconut_typevar_B_18]]]]:  #288 (line in Coconut source)
     """
     mkEdgesM :: Ord a => [(a, a, b)] -> NodeMapM a b g (Maybe [LEdge b])
@@ -670,15 +669,14 @@ def mkEdgesM(es: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any, _
     _coconut_where_labeled_0 = list(es)  #293 (line in Coconut source)
 
 
-    return _making(lambda m: (mkEdges(m, _coconut_where_labeled_0), m))  #292 (line in Coconut source)
-
+    return _coconut_tail_call_of(_making)(lambda m: (mkEdges(m, _coconut_where_labeled_0), m))  #292 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkEdgesM)  #288 (line in Coconut source)
 
 
-_coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #292 (line in Coconut source)
+_coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #296 (line in Coconut source)
 
-@_coconut_tco  #292 (line in Coconut source)
+@_coconut_tco  #296 (line in Coconut source)
 def insMapNodeM(x: _coconut_typevar_A_27) -> NodeMapM[LNode[_coconut_typevar_A_27]]:  #296 (line in Coconut source)
     """
     insMapNodeM :: (Ord a, DynGraph g) => a -> NodeMapM a b g (LNode a)
@@ -691,6 +689,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(insMapNodeM)  #296 (line in Coc
 
 _coconut_typevar_A_28 = _coconut.typing.TypeVar("_coconut_typevar_A_28", infer_variance=True)  #303 (line in Coconut source)
 
+@_coconut_tco  #303 (line in Coconut source)
 def insMapNodesM(xs: _coconut.typing.Iterable[_coconut_typevar_A_28]) -> NodeMapM[T.List[LNode[_coconut_typevar_A_28]]]:  #303 (line in Coconut source)
     """
     insMapNodesM :: (Ord a, DynGraph g) => [a] -> NodeMapM a b g [LNode a]
@@ -698,15 +697,14 @@ def insMapNodesM(xs: _coconut.typing.Iterable[_coconut_typevar_A_28]) -> NodeMap
     _coconut_where_labels_1 = list(xs)  #308 (line in Coconut source)
 
 
-    return _changing(lambda m, g: insMapNodes(m, _coconut_where_labels_1, g))  #307 (line in Coconut source)
-
+    return _coconut_tail_call_of(_changing)(lambda m, g: insMapNodes(m, _coconut_where_labels_1, g))  #307 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(insMapNodesM)  #303 (line in Coconut source)
 
 
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #307 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #311 (line in Coconut source)
 
-@_coconut_tco  #307 (line in Coconut source)
+@_coconut_tco  #311 (line in Coconut source)
 def _updating(update: _coconut.typing.Callable[[NodeMap[T.Any], _coconut_typevar_C_0, Gr[T.Any, T.Any]], Gr[T.Any, T.Any]], x: _coconut_typevar_C_0) -> NodeMapM[Unit]:  #311 (line in Coconut source)
     return _coconut_tail_call_of(_changing)(lambda m, g: (update(m, x, g), m, ()))  #312 (line in Coconut source)
 

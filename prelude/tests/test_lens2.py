@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc020c4cb
+# __coconut_hash__ = 0x37799e56
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/tests/test_lens2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -594,193 +594,194 @@ def test_indexed() -> None:  #280 (line in Coconut source)
     assert L.ifoldrOf(L.ifolded, lambda i, x, acc: [(i, x), *acc], [], "ab") == [(0, "a"), (1, "b")]  #307 (line in Coconut source)
     assert L.ifindMOf(L.ifolded, lambda i, x: Just(i == 1), "abc") == Just(Just((1, "b")))  #308 (line in Coconut source)
     assert L.imapAccumLOf(L.itraversed, lambda i, acc, x: (acc + x, i * x), 0, [5, 6]) == (11, [0, 6])  #309 (line in Coconut source)
-    assert (_coconut_op_U5e_U40_U2e)(5, L.ilike("i", "x")) == ("i", "x")  #310 (line in Coconut source)
-    assert (_coconut_op_U5e_U40_U2e)((1, 2), _coconut_forward_compose(L._1, L.selfIndex)) == ((1, 2), 1)  #311 (line in Coconut source)
-    assert (_coconut_op_U5e_U40_U2e_U2e)([Just(1), nothing], _coconut_forward_compose(L._Just, L.itraversed)) == [(0, 1),]  #312 (line in Coconut source)
-    assert ((_coconut_op_U25_U40_U7e)(_coconut_forward_compose(digits, L.itraversed), (_coconut.operator.add)))(["5",]) == ["5",]  #313 (line in Coconut source)
+    assert L.imapAccumROf(L.itraversed, lambda i, acc, x: (acc + x, (i, acc)), 0, [5, 6]) == (11, [(0, 6), (1, 0)])  #310 (line in Coconut source)
+    assert (_coconut_op_U5e_U40_U2e)(5, L.ilike("i", "x")) == ("i", "x")  #311 (line in Coconut source)
+    assert (_coconut_op_U5e_U40_U2e)((1, 2), _coconut_forward_compose(L._1, L.selfIndex)) == ((1, 2), 1)  #312 (line in Coconut source)
+    assert (_coconut_op_U5e_U40_U2e_U2e)([Just(1), nothing], _coconut_forward_compose(L._Just, L.itraversed)) == [(0, 1),]  #313 (line in Coconut source)
+    assert ((_coconut_op_U25_U40_U7e)(_coconut_forward_compose(digits, L.itraversed), (_coconut.operator.add)))(["5",]) == ["5",]  #314 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_indexed)  #280 (line in Coconut source)
 
 
-def test_containers() -> None:  #316 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)(L.contains(3), True))(((_coconut_op_U2e_U7e)(L.contains(1), False))({1, 2})) == {2, 3}  #317 (line in Coconut source)
-    assert ((_coconut_op_U5e_U2e)(frozenset([1,]), L.contains(1)), (_coconut_op_U5e_U2e)({1}, L.at(2)), ((_coconut_op_U3f_U7e)(L.at(2), ()))({1})) == (True, nothing, {1, 2})  #318 (line in Coconut source)
-    assert L.sans("a", {"a": 1, "b": 2}) == {"b": 2}  #319 (line in Coconut source)
-    assert ((_coconut_op_U25_U40_U7e)(L.iat("a"), (lambda key, val: Just((key, val)))))({"a": 1}) == {"a": ("a", Just(1))}  #320 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)(L.ix(1), "z"))("abc") == "azc"  #321 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)(L.ix(1), 65))(b"abc") == b"aAc"  #322 (line in Coconut source)
-    assert (((_coconut_op_U2e_U7e)(L.ix(0), 5))(Seq(1, 2)), ((_coconut_op_U2e_U7e)(L.ix(0), 5))(Seq(1))) == (Seq(5, 2), Seq(5))  #323 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)(L.ix(1), 5))(NonEmpty(1, [2,])) == NonEmpty(1, [5,])  #324 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)(L.ix((0,)), 5))(Node(1, [Node(2),])) == Node(1, [Node(5),])  #325 (line in Coconut source)
-    assert (_coconut_op_U5e_U3f)(Node(1, [Node(2),]), L.ix((3,))) == nothing  #326 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)(L.ix(2), "z"))(listArray((1, 2), "ab")) == listArray((1, 2), "az")  #327 (line in Coconut source)
-    assert (((_coconut_op_U2e_U7e)(L.ix(5), 0))(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))(5) == 0  #328 (line in Coconut source)
-    assert (_coconut_op_U5e_U40_U2e_U2e)([1, 2], L.iix(1)) == [(1, 2),]  #329 (line in Coconut source)
+def test_containers() -> None:  #317 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)(L.contains(3), True))(((_coconut_op_U2e_U7e)(L.contains(1), False))({1, 2})) == {2, 3}  #318 (line in Coconut source)
+    assert ((_coconut_op_U5e_U2e)(frozenset([1,]), L.contains(1)), (_coconut_op_U5e_U2e)({1}, L.at(2)), ((_coconut_op_U3f_U7e)(L.at(2), ()))({1})) == (True, nothing, {1, 2})  #319 (line in Coconut source)
+    assert L.sans("a", {"a": 1, "b": 2}) == {"b": 2}  #320 (line in Coconut source)
+    assert ((_coconut_op_U25_U40_U7e)(L.iat("a"), (lambda key, val: Just((key, val)))))({"a": 1}) == {"a": ("a", Just(1))}  #321 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)(L.ix(1), "z"))("abc") == "azc"  #322 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)(L.ix(1), 65))(b"abc") == b"aAc"  #323 (line in Coconut source)
+    assert (((_coconut_op_U2e_U7e)(L.ix(0), 5))(Seq(1, 2)), ((_coconut_op_U2e_U7e)(L.ix(0), 5))(Seq(1))) == (Seq(5, 2), Seq(5))  #324 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)(L.ix(1), 5))(NonEmpty(1, [2,])) == NonEmpty(1, [5,])  #325 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)(L.ix((0,)), 5))(Node(1, [Node(2),])) == Node(1, [Node(5),])  #326 (line in Coconut source)
+    assert (_coconut_op_U5e_U3f)(Node(1, [Node(2),]), L.ix((3,))) == nothing  #327 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)(L.ix(2), "z"))(listArray((1, 2), "ab")) == listArray((1, 2), "az")  #328 (line in Coconut source)
+    assert (((_coconut_op_U2e_U7e)(L.ix(5), 0))(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))(5) == 0  #329 (line in Coconut source)
+    assert (_coconut_op_U5e_U40_U2e_U2e)([1, 2], L.iix(1)) == [(1, 2),]  #330 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_containers)  #316 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_containers)  #317 (line in Coconut source)
 
 
-def test_cons() -> None:  #332 (line in Coconut source)
-    assert ((_coconut_op_U5e_U3f)([1, 2, 3], L._head), (_coconut_op_U5e_U3f)([], L._head), (_coconut_op_U5e_U3f)([1, 2, 3], L._last)) == (Just(1), nothing, Just(3))  #333 (line in Coconut source)
-    assert (((_coconut_op_U25_U7e)(L._tail, str.upper))("abc"), ((_coconut_op_U25_U7e)(L._init, str.upper))("abc")) == ("aBC", "ABc")  #334 (line in Coconut source)
-    assert (L.uncons("ab"), L.unsnoc(Seq(1, 2))) == (Just(("a", "b")), Just((Seq(1), 2)))  #335 (line in Coconut source)
-    assert (L.cons(1, (2,)), L.snoc("a", "b"), L.uncons([])) == ((1, 2), "ab", nothing)  #336 (line in Coconut source)
-    assert (L.has(L._Empty, {}), L.has(L._Empty, nothing), L.has(L._Empty, [0,])) == (True, True, False)  #337 (line in Coconut source)
+def test_cons() -> None:  #333 (line in Coconut source)
+    assert ((_coconut_op_U5e_U3f)([1, 2, 3], L._head), (_coconut_op_U5e_U3f)([], L._head), (_coconut_op_U5e_U3f)([1, 2, 3], L._last)) == (Just(1), nothing, Just(3))  #334 (line in Coconut source)
+    assert (((_coconut_op_U25_U7e)(L._tail, str.upper))("abc"), ((_coconut_op_U25_U7e)(L._init, str.upper))("abc")) == ("aBC", "ABc")  #335 (line in Coconut source)
+    assert (L.uncons("ab"), L.unsnoc(Seq(1, 2))) == (Just(("a", "b")), Just((Seq(1), 2)))  #336 (line in Coconut source)
+    assert (L.cons(1, (2,)), L.snoc("a", "b"), L.uncons([])) == ((1, 2), "ab", nothing)  #337 (line in Coconut source)
+    assert (L.has(L._Empty, {}), L.has(L._Empty, nothing), L.has(L._Empty, [0,])) == (True, True, False)  #338 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cons)  #332 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cons)  #333 (line in Coconut source)
 
 
-def test_wrapped() -> None:  #340 (line in Coconut source)
-    assert ((_coconut_op_U5e_U2e)(Sum(5), L._Wrapped), ((_coconut_op_U2b_U7e)(L._Wrapped, 1))(Sum(5))) == (5, Sum(6))  #341 (line in Coconut source)
-    assert (L.ala(Sum, foldMap, [1, 2, 3]), L.alaf(Product, foldMap, len, ["ab", "cde"])) == (6, 6)  #342 (line in Coconut source)
-    assert ((_coconut_op_U5e_U2e)(5, L._Unwrapping(Sum)), L.op(Sum, Sum(1))) == (Sum(5), 1)  #343 (line in Coconut source)
+def test_wrapped() -> None:  #341 (line in Coconut source)
+    assert ((_coconut_op_U5e_U2e)(Sum(5), L._Wrapped), ((_coconut_op_U2b_U7e)(L._Wrapped, 1))(Sum(5))) == (5, Sum(6))  #342 (line in Coconut source)
+    assert (L.ala(Sum, foldMap, [1, 2, 3]), L.alaf(Product, foldMap, len, ["ab", "cde"])) == (6, 6)  #343 (line in Coconut source)
+    assert ((_coconut_op_U5e_U2e)(5, L._Unwrapping(Sum)), L.op(Sum, Sum(1))) == (Sum(5), 1)  #344 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_wrapped)  #340 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_wrapped)  #341 (line in Coconut source)
 
 
-def test_plated() -> None:  #346 (line in Coconut source)
-    e = Add(Neg(Var("x")), Call("f", [Var("y"), Neg(Neg(Var("z")))]))  #347 (line in Coconut source)
-    assert L.children(e) == [e.left, e.right]  #348 (line in Coconut source)
-    assert L.children(e.right) == [Var("y"), Neg(Neg(Var("z")))]  #349 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)(e, _coconut_forward_compose(E._Var, L.cosmos)) == ["x", "y", "z"]  #350 (line in Coconut source)
-    assert len(L.universe(e)) == 8  #351 (line in Coconut source)
-    assert L.transform(lambda x: ((_coconut_op_U25_U7e)(E._Var, str.upper))(x), e) == Add(Neg(Var("X")), Call("f", [Var("Y"), Neg(Neg(Var("Z")))]))  #352 (line in Coconut source)
+def test_plated() -> None:  #347 (line in Coconut source)
+    e = Add(Neg(Var("x")), Call("f", [Var("y"), Neg(Neg(Var("z")))]))  #348 (line in Coconut source)
+    assert L.children(e) == [e.left, e.right]  #349 (line in Coconut source)
+    assert L.children(e.right) == [Var("y"), Neg(Neg(Var("z")))]  #350 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)(e, _coconut_forward_compose(E._Var, L.cosmos)) == ["x", "y", "z"]  #351 (line in Coconut source)
+    assert len(L.universe(e)) == 8  #352 (line in Coconut source)
+    assert L.transform(lambda x: ((_coconut_op_U25_U7e)(E._Var, str.upper))(x), e) == Add(Neg(Var("X")), Call("f", [Var("Y"), Neg(Neg(Var("Z")))]))  #353 (line in Coconut source)
 
-    if TYPE_CHECKING:  #356 (line in Coconut source)
-        @_coconut_tco  #356 (line in Coconut source)
-        def simplify(x: Expr) -> Maybe[Expr]:  #356 (line in Coconut source)
+    if TYPE_CHECKING:  #357 (line in Coconut source)
+        @_coconut_tco  #357 (line in Coconut source)
+        def simplify(x: Expr) -> Maybe[Expr]:  #357 (line in Coconut source)
 
-            return _coconut.typing.cast(_coconut.typing.Any, ...)  #356 (line in Coconut source)
-    else:  #356 (line in Coconut source)
-        @_coconut_tco  #356 (line in Coconut source)
-        @_coconut_match_params('1 x', {"x": 'Expr', "return": 'Maybe[Expr]'}, closure={"Expr": lambda: Expr, "Maybe": lambda: Maybe})  #357 (line in Coconut source)
-        def simplify(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #356 (line in Coconut source)
+            return _coconut.typing.cast(_coconut.typing.Any, ...)  #357 (line in Coconut source)
+    else:  #357 (line in Coconut source)
+        @_coconut_tco  #357 (line in Coconut source)
+        @_coconut_match_params('1 x', {"x": 'Expr', "return": 'Maybe[Expr]'}, closure={"Expr": lambda: Expr, "Maybe": lambda: Maybe})  #358 (line in Coconut source)
+        def simplify(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #357 (line in Coconut source)
 
-            _coconut_match_check_1 = False  # type: _coconut.bool  #356 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #356 (line in Coconut source)
+            _coconut_match_check_1 = False  # type: _coconut.bool  #357 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #357 (line in Coconut source)
 
-            if TYPE_CHECKING:  #356 (line in Coconut source)
-                _coconut_match_args_orig = _coconut_match_args  #356 (line in Coconut source)
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #356 (line in Coconut source)
-            if not _coconut_match_check_1:  #358 (line in Coconut source)
-                if TYPE_CHECKING:  #358 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_sentinel  #358 (line in Coconut source)
-                    x = _coconut_sentinel  #358 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #358 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[0]  #358 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_1, Neg):  #358 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_temp_1 if _coconut_type(_coconut_match_temp_1) is Neg and _coconut.len(_coconut_match_temp_1) == 1 else _coconut_match_temp_1 if _coconut_type(_coconut_match_temp_1) is Neg and _coconut.len(_coconut_match_temp_1) == 1 else _coconut_match_data_fields(_coconut_match_temp_1, Neg, 'Neg', 1)  #358 (line in Coconut source)
-                        if _coconut_match_temp_2 is not None:  #358 (line in Coconut source)
-                            _coconut_match_temp_3 = _coconut_match_temp_2[0]  #358 (line in Coconut source)
-                            if _coconut.isinstance(_coconut_match_temp_3, Neg):  #358 (line in Coconut source)
-                                _coconut_match_temp_4 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is Neg and _coconut.len(_coconut_match_temp_3) == 1 else _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is Neg and _coconut.len(_coconut_match_temp_3) == 1 else _coconut_match_data_fields(_coconut_match_temp_3, Neg, 'Neg', 1)  #358 (line in Coconut source)
-                                if _coconut_match_temp_4 is not None:  #358 (line in Coconut source)
-                                    _coconut_match_set_name_x = _coconut_match_temp_4[0]  #358 (line in Coconut source)
-                                    if not _coconut_match_kwargs:  #358 (line in Coconut source)
-                                        _coconut_match_check_1 = True  #358 (line in Coconut source)
-                if _coconut_match_check_1:  #358 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #358 (line in Coconut source)
-
-                    return _coconut_tail_call_of(Just)(x)  #358 (line in Coconut source)
-
+            if TYPE_CHECKING:  #357 (line in Coconut source)
+                _coconut_match_args_orig = _coconut_match_args  #357 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #357 (line in Coconut source)
             if not _coconut_match_check_1:  #359 (line in Coconut source)
                 if TYPE_CHECKING:  #359 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #359 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_sentinel  #359 (line in Coconut source)
+                    x = _coconut_sentinel  #359 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #359 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #359 (line in Coconut source)
-                        _coconut_match_check_1 = True  #359 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[0]  #359 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_1, Neg):  #359 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_temp_1 if _coconut_type(_coconut_match_temp_1) is Neg and _coconut.len(_coconut_match_temp_1) == 1 else _coconut_match_temp_1 if _coconut_type(_coconut_match_temp_1) is Neg and _coconut.len(_coconut_match_temp_1) == 1 else _coconut_match_data_fields(_coconut_match_temp_1, Neg, 'Neg', 1)  #359 (line in Coconut source)
+                        if _coconut_match_temp_2 is not None:  #359 (line in Coconut source)
+                            _coconut_match_temp_3 = _coconut_match_temp_2[0]  #359 (line in Coconut source)
+                            if _coconut.isinstance(_coconut_match_temp_3, Neg):  #359 (line in Coconut source)
+                                _coconut_match_temp_4 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is Neg and _coconut.len(_coconut_match_temp_3) == 1 else _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is Neg and _coconut.len(_coconut_match_temp_3) == 1 else _coconut_match_data_fields(_coconut_match_temp_3, Neg, 'Neg', 1)  #359 (line in Coconut source)
+                                if _coconut_match_temp_4 is not None:  #359 (line in Coconut source)
+                                    _coconut_match_set_name_x = _coconut_match_temp_4[0]  #359 (line in Coconut source)
+                                    if not _coconut_match_kwargs:  #359 (line in Coconut source)
+                                        _coconut_match_check_1 = True  #359 (line in Coconut source)
                 if _coconut_match_check_1:  #359 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #359 (line in Coconut source)
 
-                    return nothing  #359 (line in Coconut source)
+                    return _coconut_tail_call_of(Just)(x)  #359 (line in Coconut source)
 
+            if not _coconut_match_check_1:  #360 (line in Coconut source)
+                if TYPE_CHECKING:  #360 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #360 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #360 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #360 (line in Coconut source)
+                        _coconut_match_check_1 = True  #360 (line in Coconut source)
+                if _coconut_match_check_1:  #360 (line in Coconut source)
 
-            if _coconut_match_check_1 is False:  #356 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def simplify:', _coconut_match_args)  #356 (line in Coconut source)
-
-
-
-
-    assert L.rewrite(simplify, Neg(Neg(Neg(Neg(e))))) == Add(Neg(Var("x")), Call("f", [Var("y"), Var("z")]))  #361 (line in Coconut source)
-    assert L.para(lambda _, sizes: 1 + sum(sizes), e) == 8  #362 (line in Coconut source)
-    assert L.transformM(lambda x: nothing if x == Var("z") else Just(x), e) == nothing  #363 (line in Coconut source)
-    assert L.rewriteM(lambda x: Just(simplify(x)), Neg(Neg(Var("a")))) == Just(Var("a"))  #364 (line in Coconut source)
-    assert [pos(c) for c in L.contexts(Neg(Var("a")))] == [Neg(Var("a")), Var("a")]  #365 (line in Coconut source)
-    assert [peek(Var("b"), c) for c in L.contexts(Neg(Var("a")))] == [Var("b"), Neg(Var("b"))]  #366 (line in Coconut source)
-    assert ((_coconut_op_U25_U7e)(L.parts, _coconut.operator.itemgetter((_coconut.slice(None, None, -1)))))(Add(Var("a"), Var("b"))) == Add(Var("b"), Var("a"))  #367 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)([1, 2, 3], L.cosmos) == [[1, 2, 3], [2, 3], [3,], []]  #368 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)(e, L.deep(E._Neg)) == [Var("x"), Neg(Var("z"))]  #369 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)(Point([Var("a"),], Neg(Var("b"))), L.uniplate(Expr)) == [Var("a"), Neg(Var("b"))]  #370 (line in Coconut source)
+                    return nothing  #360 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_plated)  #346 (line in Coconut source)
+            if _coconut_match_check_1 is False:  #357 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def simplify:', _coconut_match_args)  #357 (line in Coconut source)
 
 
-def test_plated_deep() -> None:  #373 (line in Coconut source)
-    deep = reduce(lambda e, _: Neg(e), range(5000), Var("x"))  #374 (line in Coconut source)
-    assert L.lengthOf(L.cosmos, deep) == 5001  #375 (line in Coconut source)
-    renamed = L.transform(lambda x: ((_coconut_op_U2e_U7e)(E._Var, "y"))(x), deep)  #376 (line in Coconut source)
-    assert (_coconut_op_U5e_U3f)(renamed, _coconut_forward_compose(E._Var, L.cosmos)) == Just("y")  #377 (line in Coconut source)
-    assert L.para(lambda _, depths: 1 + sum(depths), deep) == 5001  #378 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_plated_deep)  #373 (line in Coconut source)
+    assert L.rewrite(simplify, Neg(Neg(Neg(Neg(e))))) == Add(Neg(Var("x")), Call("f", [Var("y"), Var("z")]))  #362 (line in Coconut source)
+    assert L.para(lambda _, sizes: 1 + sum(sizes), e) == 8  #363 (line in Coconut source)
+    assert L.transformM(lambda x: nothing if x == Var("z") else Just(x), e) == nothing  #364 (line in Coconut source)
+    assert L.rewriteM(lambda x: Just(simplify(x)), Neg(Neg(Var("a")))) == Just(Var("a"))  #365 (line in Coconut source)
+    assert [pos(c) for c in L.contexts(Neg(Var("a")))] == [Neg(Var("a")), Var("a")]  #366 (line in Coconut source)
+    assert [peek(Var("b"), c) for c in L.contexts(Neg(Var("a")))] == [Var("b"), Neg(Var("b"))]  #367 (line in Coconut source)
+    assert ((_coconut_op_U25_U7e)(L.parts, _coconut.operator.itemgetter((_coconut.slice(None, None, -1)))))(Add(Var("a"), Var("b"))) == Add(Var("b"), Var("a"))  #368 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)([1, 2, 3], L.cosmos) == [[1, 2, 3], [2, 3], [3,], []]  #369 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)(e, L.deep(E._Neg)) == [Var("x"), Neg(Var("z"))]  #370 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)(Point([Var("a"),], Neg(Var("b"))), L.uniplate(Expr)) == [Var("a"), Neg(Var("b"))]  #371 (line in Coconut source)
 
 
-def test_large() -> None:  #381 (line in Coconut source)
-    xs = list(range(20000))  #382 (line in Coconut source)
-    assert len((_coconut_op_U5e_U2e_U2e)(xs, L.traversed)) == 20000  #383 (line in Coconut source)
-    assert (((_coconut_op_U25_U7e)(L.partsOf(L.traversed), _coconut.operator.itemgetter((_coconut.slice(None, None, -1)))))(xs)) == xs[::-1]  #384 (line in Coconut source)
-    assert (((_coconut_op_U2e_U7e)(L.taking(10000, L.traversed), 0))(xs))[9999:10001] == [0, 10000]  #385 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_plated)  #347 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_large)  #381 (line in Coconut source)
+def test_plated_deep() -> None:  #374 (line in Coconut source)
+    deep = reduce(lambda e, _: Neg(e), range(5000), Var("x"))  #375 (line in Coconut source)
+    assert L.lengthOf(L.cosmos, deep) == 5001  #376 (line in Coconut source)
+    renamed = L.transform(lambda x: ((_coconut_op_U2e_U7e)(E._Var, "y"))(x), deep)  #377 (line in Coconut source)
+    assert (_coconut_op_U5e_U3f)(renamed, _coconut_forward_compose(E._Var, L.cosmos)) == Just("y")  #378 (line in Coconut source)
+    assert L.para(lambda _, depths: 1 + sum(depths), deep) == 5001  #379 (line in Coconut source)
 
 
-def test_zoom() -> None:  #388 (line in Coconut source)
-    assert runState(L.zoom(L._1, state(lambda s: (s, s + 1))), (1, "a")) == (1, (2, "a"))  #389 (line in Coconut source)
-    assert runState(L.zoom(_coconut_forward_compose(L._1, L._2), SC.modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), (0, (1, 2))) == ((), (0, (2, 2)))  #390 (line in Coconut source)
-    assert runState(L.zoom(L.traversed, state(lambda s: ([s,], s * 2))), [1, 2, 3]) == ([1, 2, 3], [2, 4, 6])  #391 (line in Coconut source)
-    assert runStateT(L.zoom(L._1, StateT(lambda s: [(s, s), (s, -s)])), (1, "a")) == [(1, (1, "a")), (1, (-1, "a"))]  #392 (line in Coconut source)
-    zoomed: T.Any = L.zoom(L._1, ExceptT(StateT(lambda s: Identity((Left("no"), s + 1)))))  #393 (line in Coconut source)
-    assert runIdentity(runStateT(runExceptT(zoomed), (1, "a"))) == (Left("no"), (2, "a"))  #394 (line in Coconut source)
-    assert L.magnify(L._1, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))((1, 2)) == 2  #395 (line in Coconut source)
-    assert runReader(L.magnify(L._2, asks(len)), (1, "abc")) == 3  #396 (line in Coconut source)
-    assert runReader(L.locally(L._1, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), asks(ident)), (1, 2)) == (2, 2)  #397 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_plated_deep)  #374 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zoom)  #388 (line in Coconut source)
+def test_large() -> None:  #382 (line in Coconut source)
+    xs = list(range(20000))  #383 (line in Coconut source)
+    assert len((_coconut_op_U5e_U2e_U2e)(xs, L.traversed)) == 20000  #384 (line in Coconut source)
+    assert (((_coconut_op_U25_U7e)(L.partsOf(L.traversed), _coconut.operator.itemgetter((_coconut.slice(None, None, -1)))))(xs)) == xs[::-1]  #385 (line in Coconut source)
+    assert (((_coconut_op_U2e_U7e)(L.taking(10000, L.traversed), 0))(xs))[9999:10001] == [0, 10000]  #386 (line in Coconut source)
 
 
-def test_state_operators() -> None:  #400 (line in Coconut source)
-    @do  #401 (line in Coconut source)
-    async def program() -> State:  #402 (line in Coconut source)
-        await ((_coconut_op_U2e_U7e_U3d)(P.x, 1))  #403 (line in Coconut source)
-        await ((_coconut_op_U2b_U7e_U3d)(P.x, 10))  #404 (line in Coconut source)
-        await ((_coconut_op_U25_U7e_U3d)(P.y, str.upper))  #405 (line in Coconut source)
-        old = await ((_coconut_op_U3c_U3c_U2a_U7e_U3d)(P.x, 2))  #406 (line in Coconut source)
-        new = await ((_coconut_op_U3c_U2d_U7e_U3d)(P.x, 1))  #407 (line in Coconut source)
-        await ((_coconut_op_U3c_U7e)(P.y, L.use(P.x)))  #408 (line in Coconut source)
-        return pure((old, new, await L.use(P.x), await L.preuse(_coconut_forward_compose(L._Just, P.y))))  #409 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_large)  #382 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, {"State": lambda: State})  #401 (line in Coconut source)
+def test_zoom() -> None:  #389 (line in Coconut source)
+    assert runState(L.zoom(L._1, state(lambda s: (s, s + 1))), (1, "a")) == (1, (2, "a"))  #390 (line in Coconut source)
+    assert runState(L.zoom(_coconut_forward_compose(L._1, L._2), SC.modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), (0, (1, 2))) == ((), (0, (2, 2)))  #391 (line in Coconut source)
+    assert runState(L.zoom(L.traversed, state(lambda s: ([s,], s * 2))), [1, 2, 3]) == ([1, 2, 3], [2, 4, 6])  #392 (line in Coconut source)
+    assert runStateT(L.zoom(L._1, StateT(lambda s: [(s, s), (s, -s)])), (1, "a")) == [(1, (1, "a")), (1, (-1, "a"))]  #393 (line in Coconut source)
+    zoomed: T.Any = L.zoom(L._1, ExceptT(StateT(lambda s: Identity((Left("no"), s + 1)))))  #394 (line in Coconut source)
+    assert runIdentity(runStateT(runExceptT(zoomed), (1, "a"))) == (Left("no"), (2, "a"))  #395 (line in Coconut source)
+    assert L.magnify(L._1, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))((1, 2)) == 2  #396 (line in Coconut source)
+    assert runReader(L.magnify(L._2, asks(len)), (1, "abc")) == 3  #397 (line in Coconut source)
+    assert runReader(L.locally(L._1, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), asks(ident)), (1, 2)) == (2, 2)  #398 (line in Coconut source)
 
 
-    assert runState(program(), Point(0, "a")) == ((11, 21, 21, nothing), Point(21, 21))  #411 (line in Coconut source)
-    assert (_coconut_op_U26_U7e)((1, 2), ((_coconut_op_U2e_U7e_U3d)(L._1, 5))) == (5, 2)  #412 (line in Coconut source)
-    assert (_coconut_op_U26_U7e)((1, [2,]), ((_coconut_op_U25_U40_U7e_U3d)(_coconut_forward_compose(L.itraversed, L._2), (_coconut.operator.add)))) == (1, [2,])  #413 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zoom)  #389 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_state_operators)  #400 (line in Coconut source)
+def test_state_operators() -> None:  #401 (line in Coconut source)
+    @do  #402 (line in Coconut source)
+    async def program() -> State:  #403 (line in Coconut source)
+        await ((_coconut_op_U2e_U7e_U3d)(P.x, 1))  #404 (line in Coconut source)
+        await ((_coconut_op_U2b_U7e_U3d)(P.x, 10))  #405 (line in Coconut source)
+        await ((_coconut_op_U25_U7e_U3d)(P.y, str.upper))  #406 (line in Coconut source)
+        old = await ((_coconut_op_U3c_U3c_U2a_U7e_U3d)(P.x, 2))  #407 (line in Coconut source)
+        new = await ((_coconut_op_U3c_U2d_U7e_U3d)(P.x, 1))  #408 (line in Coconut source)
+        await ((_coconut_op_U3c_U7e)(P.y, L.use(P.x)))  #409 (line in Coconut source)
+        return pure((old, new, await L.use(P.x), await L.preuse(_coconut_forward_compose(L._Just, P.y))))  #410 (line in Coconut source)
 
 
-def test_writer() -> None:  #416 (line in Coconut source)
-    logged = (bind)(tell(["a",]), (lambda _: pure(1)))  #417 (line in Coconut source)
-    assert runWriter(L.listening(L._head, logged)) == ((1, "a"), ["a",])  #418 (line in Coconut source)
-    assert runWriter(L.censoring(L.traversed, str.upper, logged)) == (1, ["A",])  #419 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, {"State": lambda: State})  #402 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_writer)  #416 (line in Coconut source)
+
+    assert runState(program(), Point(0, "a")) == ((11, 21, 21, nothing), Point(21, 21))  #412 (line in Coconut source)
+    assert (_coconut_op_U26_U7e)((1, 2), ((_coconut_op_U2e_U7e_U3d)(L._1, 5))) == (5, 2)  #413 (line in Coconut source)
+    assert (_coconut_op_U26_U7e)((1, [2,]), ((_coconut_op_U25_U40_U7e_U3d)(_coconut_forward_compose(L.itraversed, L._2), (_coconut.operator.add)))) == (1, [2,])  #414 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_state_operators)  #401 (line in Coconut source)
+
+
+def test_writer() -> None:  #417 (line in Coconut source)
+    logged = (bind)(tell(["a",]), (lambda _: pure(1)))  #418 (line in Coconut source)
+    assert runWriter(L.listening(L._head, logged)) == ((1, "a"), ["a",])  #419 (line in Coconut source)
+    assert runWriter(L.censoring(L.traversed, str.upper, logged)) == (1, ["A",])  #420 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_writer)  #417 (line in Coconut source)

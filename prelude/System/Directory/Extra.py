@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xddd48d44
+# __coconut_hash__ = 0x34ec0407
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/System/Directory/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ in System.Directory. The paths listed start with the directory they're in.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -137,6 +137,7 @@ def listFiles(path: str) -> IO[T.List[str]]:  #33 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(listFiles)  #33 (line in Coconut source)
 
 
+@_coconut_tco  #40 (line in Coconut source)
 def listFilesInside(pred: _coconut.typing.Callable[[str], IO[bool]], path: str) -> IO[T.List[str]]:  #40 (line in Coconut source)
     """
     listFilesInside :: (FilePath -> IO Bool) -> FilePath -> IO [FilePath]
@@ -149,8 +150,8 @@ def listFilesInside(pred: _coconut.typing.Callable[[str], IO[bool]], path: str) 
         if TYPE_CHECKING:  #46 (line in Coconut source)
             _coconut_match_set_name_dirs = _coconut_sentinel  #46 (line in Coconut source)
             _coconut_match_set_name_files = _coconut_sentinel  #46 (line in Coconut source)
-            _coconut_where_dirs_0 = _coconut_sentinel  #46 (line in Coconut source)
-            _coconut_where_files_0 = _coconut_sentinel  #46 (line in Coconut source)
+            dirs = _coconut_sentinel  #46 (line in Coconut source)
+            files = _coconut_sentinel  #46 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #46 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #46 (line in Coconut source)
@@ -162,14 +163,14 @@ def listFilesInside(pred: _coconut.typing.Callable[[str], IO[bool]], path: str) 
                 if not _coconut_match_kwargs:  #46 (line in Coconut source)
                     _coconut_match_check_0 = True  #46 (line in Coconut source)
         if _coconut_match_check_0:  #46 (line in Coconut source)
-            _coconut_where_dirs_0 = _coconut_match_set_name_dirs  #46 (line in Coconut source)
-            _coconut_where_files_0 = _coconut_match_set_name_files  #46 (line in Coconut source)
+            dirs = _coconut_match_set_name_dirs  #46 (line in Coconut source)
+            files = _coconut_match_set_name_files  #46 (line in Coconut source)
         if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #46 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def recurse((dirs, files)) = concatMapM(listFilesInside$(pred), dirs) |> fmap$(more => files + more)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #46 (line in Coconut source)
         if _coconut_match_check_0 is False:  #46 (line in Coconut source)
             raise _coconut_FunctionMatchError('def recurse((dirs, files)) = concatMapM(listFilesInside$(pred), dirs) |> fmap$(more => files + more)', _coconut_match_args)  #46 (line in Coconut source)
 
-        return _coconut_tail_call_of((fmap))(lambda more: _coconut_where_files_0 + more, concatMapM(_coconut_partial(listFilesInside, pred), _coconut_where_dirs_0))  #46 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(lambda more: files + more, concatMapM(_coconut_partial(listFilesInside, pred), dirs))  #46 (line in Coconut source)
 
 
     if TYPE_CHECKING:  #46 (line in Coconut source)
@@ -177,13 +178,12 @@ def listFilesInside(pred: _coconut.typing.Callable[[str], IO[bool]], path: str) 
         def _coconut_where_recurse_0(_coconut_match_arg_0: _coconut.typing.Any, /): ...  #46 (line in Coconut source)
 
 
-    return (bind)(pred(path), (lambda ok: (bind)((bind)(listContents(path), _coconut_partial(partitionM, doesDirectoryExist)), _coconut_where_recurse_0) if ok else pure([])))  #45 (line in Coconut source)
-
+    return _coconut_tail_call_of((bind))(pred(path), (lambda ok: (bind)((bind)(listContents(path), _coconut_partial(partitionM, doesDirectoryExist)), _coconut_where_recurse_0) if ok else pure([])))  #45 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(listFilesInside)  #40 (line in Coconut source)
 
 
-@_coconut_tco  #45 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
 def listFilesRecursive(path: str) -> IO[T.List[str]]:  #49 (line in Coconut source)
     """
     listFilesRecursive :: FilePath -> IO [FilePath]

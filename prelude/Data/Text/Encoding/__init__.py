@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x63006275
+# __coconut_hash__ = 0xc8651ec1
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Data/Text/Encoding/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Text.Encoding: converting between Text (str) and ByteStrings (bytes).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -325,11 +325,10 @@ def decodeASCIIPrefix(bs: bytes) -> (_coconut.typing.Tuple[str, Maybe[(_coconut.
 
     return (bs[:_coconut_where_n_0].decode("ascii"), Just((bs[_coconut_where_n_0], bs[_coconut_where_n_0 + 1:])) if _coconut_where_n_0 < len(bs) else nothing)  #148 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeASCIIPrefix)  #142 (line in Coconut source)
 
 
-@_coconut_tco  #148 (line in Coconut source)
+@_coconut_tco  #152 (line in Coconut source)
 def encodeUtf8Builder(t: str) -> _Builder:  #152 (line in Coconut source)
     """
     encodeUtf8Builder :: Text -> ByteString.Builder
@@ -394,6 +393,7 @@ class Decoding(_coconut.typing.NamedTuple("Decoding", [("text", 'str'), ("undeco
 Some = Decoding  #182 (line in Coconut source)
 
 
+@_coconut_tco  #185 (line in Coconut source)
 def streamDecodeUtf8With(on_error: OnDecodeError, bs: bytes) -> Decoding:  #185 (line in Coconut source)
     """
     streamDecodeUtf8With :: OnDecodeError -> ByteString -> Decoding
@@ -401,13 +401,12 @@ def streamDecodeUtf8With(on_error: OnDecodeError, bs: bytes) -> Decoding:  #185 
     _coconut_where_n_1 = len(bs) - _incomplete(bs)  #190 (line in Coconut source)
 
 
-    return Some(decodeUtf8With(on_error, bs[:_coconut_where_n_1]), bs[_coconut_where_n_1:], lambda more: streamDecodeUtf8With(on_error, bs[_coconut_where_n_1:] + more))  #189 (line in Coconut source)
-
+    return _coconut_tail_call_of(Some)(decodeUtf8With(on_error, bs[:_coconut_where_n_1]), bs[_coconut_where_n_1:], lambda more: streamDecodeUtf8With(on_error, bs[_coconut_where_n_1:] + more))  #189 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(streamDecodeUtf8With)  #185 (line in Coconut source)
 
 
-@_coconut_tco  #189 (line in Coconut source)
+@_coconut_tco  #193 (line in Coconut source)
 def streamDecodeUtf8(bs: bytes) -> Decoding:  #193 (line in Coconut source)
     """
     streamDecodeUtf8 :: ByteString -> Decoding
@@ -482,7 +481,6 @@ def validateUtf8More(state: Utf8State, bs: bytes) -> (_coconut.typing.Tuple[int,
 
     return (_coconut_where_n_2 - len(state.undecoded), Just(Utf8State(_coconut_where_whole_0[_coconut_where_n_2:])) if _coconut_where_n_2 + _incomplete(_coconut_where_whole_0) == len(_coconut_where_whole_0) else nothing)  #232 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(validateUtf8More)  #225 (line in Coconut source)
 
 
@@ -492,11 +490,10 @@ def _valid_length(bs: bytes) -> int:  #240 (line in Coconut source)
 
     return _coconut_where_error_0.start if (isinstance)(_coconut_where_error_0, UnicodeDecodeError) else len(bs)  #241 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_valid_length)  #240 (line in Coconut source)
 
 
-@_coconut_tco  #241 (line in Coconut source)
+@_coconut_tco  #245 (line in Coconut source)
 def validateUtf8Chunk(bs: bytes) -> (_coconut.typing.Tuple[int, Maybe[Utf8State]]):  #245 (line in Coconut source)
     """
     validateUtf8Chunk :: ByteString -> (Int, Maybe Utf8State)
@@ -520,11 +517,10 @@ def decodeUtf8More(state: Utf8State, bs: bytes) -> (_coconut.typing.Tuple[Strict
 
     return (textToStrictBuilder(_coconut_where_whole_1[:_coconut_where_n_3].decode("utf-8")), _coconut_where_whole_1[max(_coconut_where_n_3, len(state.undecoded)):] if _coconut_where_n_3 else bs, _coconut_where_new_state_0)  #258 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf8More)  #252 (line in Coconut source)
 
 
-@_coconut_tco  #258 (line in Coconut source)
+@_coconut_tco  #264 (line in Coconut source)
 def decodeUtf8Chunk(bs: bytes) -> (_coconut.typing.Tuple[StrictBuilder, bytes, Maybe[Utf8State]]):  #264 (line in Coconut source)
     """
     decodeUtf8Chunk :: ByteString -> (StrictBuilder, ByteString, Maybe Utf8State)

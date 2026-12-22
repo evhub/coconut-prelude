@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x95ea36f6
+# __coconut_hash__ = 0x7ebbef88
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/DFS.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ they go through the whole graph rather than starting from some nodes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -518,6 +518,7 @@ def isConnected(g: _Graph) -> bool:  #252 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isConnected)  #252 (line in Coconut source)
 
 
+@_coconut_tco  #259 (line in Coconut source)
 def condensation(g: _Graph) -> Gr[T.List[int], Unit]:  #259 (line in Coconut source)
     """
     condensation :: Graph gr => gr a b -> gr [Node] ()
@@ -527,8 +528,7 @@ def condensation(g: _Graph) -> Gr[T.List[int], Unit]:  #259 (line in Coconut sou
     _coconut_where_number_0 = {v: n for n, component in _coconut_where_vs_0 for v in component}  #266 (line in Coconut source)
 
 
-    return mkGraph(_coconut_where_vs_0, [(c, d, ()) for c, d in dict.fromkeys(((_coconut_where_number_0[v], _coconut_where_number_0[w]) for v, w in edges(g))) if c != d])  #264 (line in Coconut source)
-
+    return _coconut_tail_call_of(mkGraph)(_coconut_where_vs_0, [(c, d, ()) for c, d in dict.fromkeys(((_coconut_where_number_0[v], _coconut_where_number_0[w]) for v, w in edges(g))) if c != d])  #264 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(condensation)  #259 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9a2aa367
+# __coconut_hash__ = 0xe58b53ad
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/System/Random/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ System.Random.Stateful for generators that live in a monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -167,7 +167,6 @@ def _mix_gamma(z: int) -> int:  #65 (line in Coconut source)
 
 
     return (_coconut_where_g_0 if bin(_coconut_where_g_0 ^ (_coconut_where_g_0 >> 1)).count("1") >= 24 else _coconut_where_g_0 ^ 0xAAAAAAAAAAAAAAAA)  #67 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mix_gamma)  #65 (line in Coconut source)
 
@@ -1204,11 +1203,10 @@ def _low_bits(bits: int, g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #311
 
     return (_coconut_where_w_0 & ((1 << bits) - 1), _coconut_where_g2_0)  #312 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_low_bits)  #311 (line in Coconut source)
 
 
-@_coconut_tco  #312 (line in Coconut source)
+@_coconut_tco  #316 (line in Coconut source)
 def genWord8(g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #316 (line in Coconut source)
     """
     genWord8 :: RandomGen g => g -> (Word8, g)
@@ -1240,11 +1238,10 @@ def _repeat(n: int, step: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tup
 
     return ([x for x, _ in _coconut_where_steps_0], _coconut_where_steps_0[-1][1] if _coconut_where_steps_0 else g)  #335 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_repeat)  #333 (line in Coconut source)
 
 
-@_coconut_tco  #335 (line in Coconut source)
+@_coconut_tco  #339 (line in Coconut source)
 def uniformList(n: int, tp: T.Any, g: T.Any) -> (_coconut.typing.Tuple[T.List[T.Any], T.Any]):  #339 (line in Coconut source)
     """
     uniformList :: (Uniform a, RandomGen g) => Int -> g -> ([a], g)
@@ -1283,7 +1280,6 @@ def uniformShuffleList(xs: _coconut.typing.Iterable[_coconut_typevar_A_3], g: T.
 
     return ([x for _, x in sorted(zip(_coconut_where_keys_0, _coconut_where_items_0), key=_coconut.operator.itemgetter((0)))], _coconut_where_g2_1)  #360 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniformShuffleList)  #354 (line in Coconut source)
 
 
@@ -1296,7 +1292,6 @@ def uniformByteString(n: int, g: T.Any) -> (_coconut.typing.Tuple[bytes, T.Any])
 
 
     return (b"".join((w.to_bytes(8, "little") for w in _coconut_where_found_0))[:n], _coconut_where_g2_2)  #370 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniformByteString)  #365 (line in Coconut source)
 
@@ -1489,11 +1484,10 @@ def toSeed64(g: T.Any) -> T.List[int]:  #433 (line in Coconut source)
 
     return [int.from_bytes(_coconut_where_raw_0[i:i + 8], "little") for i in range(0, len(_coconut_where_raw_0), 8)]  #437 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSeed64)  #433 (line in Coconut source)
 
 
-@_coconut_tco  #437 (line in Coconut source)
+@_coconut_tco  #441 (line in Coconut source)
 def fromSeed64(words: _coconut.typing.Iterable[int], tp: T.Any=StdGen) -> T.Any:  #441 (line in Coconut source)
     """
     fromSeed64 :: SeedGen g => NonEmpty Word64 -> g
@@ -1544,13 +1538,12 @@ def withSeed(seed: Seed, func: _coconut.typing.Callable[[T.Any], (_coconut.typin
 
     return (_coconut_where_x_0, toSeed(_coconut_where_g_1))  #473 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSeed)  #469 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #473 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #477 (line in Coconut source)
 
-@_coconut_tco  #473 (line in Coconut source)
+@_coconut_tco  #477 (line in Coconut source)
 def withSeedFile(path: str, action: _coconut.typing.Callable[[Seed], IO[(_coconut.typing.Tuple[_coconut_typevar_A_5, Seed])]], tp: T.Any=StdGen) -> IO[_coconut_typevar_A_5]:  #477 (line in Coconut source)
     """
     withSeedFile :: SeedGen g => FilePath -> (Seed g -> IO (a, Seed g)) -> IO a

@@ -1,0 +1,385 @@
+"""
+UnliftIO.Async (the unliftio package): Control.Concurrent.Async, for any
+MonadUnliftIO, with functions that put a limit on how many threads they use
+(pooledMapConcurrently, ...), and Conc, for combining many concurrent actions:
+
+    # both at once, where the second is the first of two to finish
+    runConc(liftA2(Page, conc(fetchPosts(user)), conc(cached(user)) <|> conc(fetchFriends(user))))
+"""
+
+import typing as T
+
+from prelude.Control.Concurrent.Async import (
+    Async,
+    asyncThreadId,
+    waitSTM,
+    pollSTM,
+    waitCatchSTM,
+    waitAnySTM,
+    waitAnyCatchSTM,
+    waitEitherSTM,
+    waitEitherCatchSTM,
+    waitEitherSTM_,
+    waitBothSTM,
+    AsyncCancelled,
+)  # NOQA (re-exported)
+import os as _os
+from threading import Lock as _Lock
+import prelude.Control.Concurrent.Async as _Async
+from prelude.Control.Monad.IO.Unlift import lifted, unlifted
+from prelude.base.classes import mappend, liftA2, pure, \fmap
+from prelude.base.foldable import mapM, toList
+from prelude.base.io import IO, unIO
+from prelude.base.masking import Unmasked, _with_mask
+from prelude.base.newtype import Wrapper
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad.IO.Unlift import _with_unmask, withRunInIO
+
+wait = lifted(_Async.wait)
+poll = lifted(_Async.poll)
+waitCatch = lifted(_Async.waitCatch)
+cancel = lifted(_Async.cancel)
+uninterruptibleCancel = lifted(_Async.uninterruptibleCancel)
+cancelWith = lifted(_Async.cancelWith)
+waitAny = lifted(_Async.waitAny)
+waitAnyCatch = lifted(_Async.waitAnyCatch)
+waitAnyCancel = lifted(_Async.waitAnyCancel)
+waitAnyCatchCancel = lifted(_Async.waitAnyCatchCancel)
+waitEither = lifted(_Async.waitEither)
+waitEitherCatch = lifted(_Async.waitEitherCatch)
+waitEitherCancel = lifted(_Async.waitEitherCancel)
+waitEitherCatchCancel = lifted(_Async.waitEitherCatchCancel)
+waitEither_ = lifted(_Async.waitEither_)
+waitBoth = lifted(_Async.waitBoth)
+link = lifted(_Async.link)
+link2 = lifted(_Async.link2)
+
+# (taking actions, in the arguments with these positions)
+async_ = unlifted(_Async.async_, 0)
+asyncBound = unlifted(_Async.asyncBound, 0)
+asyncOn = unlifted(_Async.asyncOn, 1)
+withAsync = unlifted(_Async.withAsync, 0, 1)
+withAsyncBound = unlifted(_Async.withAsyncBound, 0, 1)
+withAsyncOn = unlifted(_Async.withAsyncOn, 1, 2)
+race = unlifted(_Async.race, 0, 1)
+race_ = unlifted(_Async.race_, 0, 1)
+concurrently = unlifted(_Async.concurrently, 0, 1)
+concurrently_ = unlifted(_Async.concurrently_, 0, 1)
+mapConcurrently = unlifted(_Async.mapConcurrently, 0)
+forConcurrently = unlifted(_Async.forConcurrently, 1)
+mapConcurrently_ = unlifted(_Async.mapConcurrently_, 0)
+forConcurrently_ = unlifted(_Async.forConcurrently_, 1)
+replicateConcurrently = unlifted(_Async.replicateConcurrently, 1)
+replicateConcurrently_ = unlifted(_Async.replicateConcurrently_, 1)
+
+# (taking functions that get another one, which runs an action unmasked)
+asyncWithUnmask = _with_unmask(_Async.asyncWithUnmask, 0)
+asyncOnWithUnmask = _with_unmask(_Async.asyncOnWithUnmask, 1)
+withAsyncWithUnmask = _with_unmask(_Async.withAsyncWithUnmask, 0, 1)
+withAsyncOnWithUnmask = _with_unmask(_Async.withAsyncOnWithUnmask, 1, 2)
+
+
+# Pooled concurrency:
+
+
+# (many of a program's threads are waiting, or in C, so it's worth having more
+#  of them than there are processors, as Python's own thread pools do)
+_pool_size = min(32, (_os.cpu_count() or 1) + 4)
+
+
+def _pooled(size: int, actions: T.Any$[]) -> IO[T.Any]:
+    """Runs all of the actions, giving a list of their results, in at most size threads."""
+    if size < 1:
+        raise ValueError(f"can't have a pool of {size} threads")
+    numbered = [*enumerate(actions)]
+    queue = iter(numbered)
+    lock = _Lock()
+
+    def next_job() -> T.Any:
+        with lock:
+            return next(queue, None)
+
+    def work(done: T.Any = ()) -> T.Any:
+        job = next_job()
+        return done if job is None else work((*done, (job[0], unIO(job[1]))))
+
+    return _Async.replicateConcurrently(min(size, len(numbered)), IO(work)) |> fmap$(
+        results => [x for _, x in sorted(flatten(results), key=.[0])]
+    )
+
+
+def pooledMapConcurrentlyN(size: int, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    pooledMapConcurrentlyN :: (MonadUnliftIO m, Traversable t) => Int -> (a -> m b) -> t a -> m (t b)
+    -- mapConcurrently, with at most size threads
+    """
+    withRunInIO(run => _pooled(size, map(func ..> run, toList(xs))) |> fmap$(_refill$(xs)))
+
+
+def _refill(xs: T.Any, ys: T.Any) -> T.Any =
+    """xs with its elements replaced by ys."""
+    ys if xs `isinstance` list else unIO(mapM(_ => IO(() => next(new)), xs)) where:
+        new = iter(ys)
+
+
+def pooledMapConcurrently(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    pooledMapConcurrently :: (MonadUnliftIO m, Traversable t) => (a -> m b) -> t a -> m (t b)
+    -- mapConcurrently, with a limited number of threads (in Haskell, as
+    --  many as there are processors, and here a few more, as in Python's
+    --  thread pools)
+    """
+    pooledMapConcurrentlyN(_pool_size, func, xs)
+
+
+def pooledMapConcurrentlyN_(size: int, func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    pooledMapConcurrentlyN_ :: (MonadUnliftIO m, Foldable f) => Int -> (a -> m b) -> f a -> m ()
+    """
+    withRunInIO(run => _pooled(size, map(func ..> run, toList(xs))) |> fmap$(const(())))
+
+
+def pooledMapConcurrently_(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    pooledMapConcurrently_ :: (MonadUnliftIO m, Foldable f) => (a -> m b) -> f a -> m ()
+    """
+    pooledMapConcurrentlyN_(_pool_size, func, xs)
+
+
+def pooledForConcurrentlyN(size: int, xs: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    pooledForConcurrentlyN :: (MonadUnliftIO m, Traversable t) => Int -> t a -> (a -> m b) -> m (t b)
+    """
+    pooledMapConcurrentlyN(size, func, xs)
+
+
+def pooledForConcurrently(xs: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    pooledForConcurrently :: (MonadUnliftIO m, Traversable t) => t a -> (a -> m b) -> m (t b)
+    """
+    pooledMapConcurrently(func, xs)
+
+
+def pooledForConcurrentlyN_(size: int, xs: T.Any$[], func: T.Any -> T.Any) -> T.Any =
+    """
+    pooledForConcurrentlyN_ :: (MonadUnliftIO m, Foldable f) => Int -> f a -> (a -> m b) -> m ()
+    """
+    pooledMapConcurrentlyN_(size, func, xs)
+
+
+def pooledForConcurrently_(xs: T.Any$[], func: T.Any -> T.Any) -> T.Any =
+    """
+    pooledForConcurrently_ :: (MonadUnliftIO m, Foldable f) => f a -> (a -> m b) -> m ()
+    """
+    pooledMapConcurrently_(func, xs)
+
+
+def pooledReplicateConcurrentlyN(size: int, n: int, m: T.Any) -> T.Any =
+    """
+    pooledReplicateConcurrentlyN :: MonadUnliftIO m => Int -> Int -> m a -> m [a]
+    """
+    pooledMapConcurrentlyN(size, const(m), [()] * n)
+
+
+def pooledReplicateConcurrently(n: int, m: T.Any) -> T.Any =
+    """
+    pooledReplicateConcurrently :: MonadUnliftIO m => Int -> m a -> m [a]
+    """
+    pooledReplicateConcurrentlyN(_pool_size, n, m)
+
+
+def pooledReplicateConcurrentlyN_(size: int, n: int, m: T.Any) -> T.Any =
+    """
+    pooledReplicateConcurrentlyN_ :: MonadUnliftIO m => Int -> Int -> m a -> m ()
+    """
+    pooledMapConcurrentlyN_(size, const(m), [()] * n)
+
+
+def pooledReplicateConcurrently_(n: int, m: T.Any) -> T.Any =
+    """
+    pooledReplicateConcurrently_ :: MonadUnliftIO m => Int -> m a -> m ()
+    """
+    pooledReplicateConcurrentlyN_(_pool_size, n, m)
+
+
+# Applicatives:
+
+
+data Concurrently(runConcurrently: T.Any) from Wrapper:
+    """
+    newtype Concurrently m a = Concurrently {runConcurrently :: m a}
+    -- an Applicative that runs both sides at once, and an Alternative that
+    --  races them (Conc does the same with fewer threads)
+    """
+    def __fmap__(self, func: T.Any -> T.Any) -> Concurrently = Concurrently(fmap(func, self.runConcurrently))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Concurrently = Concurrently(pure(x))
+
+    def __ap__(self, other: Concurrently) -> Concurrently =
+        Concurrently(concurrently(self.runConcurrently, other.runConcurrently) |> fmap$(def ((f, x)) => f(x)))
+
+    def __alt__(self, other: Concurrently) -> Concurrently =
+        Concurrently(race(self.runConcurrently, other.runConcurrently) |> fmap$(.x))
+
+    def __mappend__(self, other: Concurrently) -> Concurrently = liftA2(mappend, self, other)
+
+
+runConcurrently = .runConcurrently
+
+
+class ConcException(Exception):
+    """
+    data ConcException = EmptyWithNoAlternative
+    -- what running an empty Conc throws, if there's nothing else to run
+    """
+
+
+union Conc[A]:
+    """
+    data Conc m a
+    -- some actions to run concurrently: an Applicative that runs both sides
+    --  at once, and an Alternative that goes with the side that finishes
+    --  first (and cancels the other). It's only once it runs, with runConc,
+    --  that any threads start, one for each action
+    """
+    data _Action(m: T.Any)
+    data _Pure(x: T.Any)
+    data _Ap(func: T.Any, arg: T.Any)
+    data _Alt(left: T.Any, right: T.Any)
+    data _Empty()
+    with:
+        def __fmap__(self, func: A -> T.Any) -> Conc[T.Any] = _Ap(_Pure(func), self)
+
+        @staticmethod
+        def __pure__(x: T.Any) -> Conc[T.Any] = _Pure(x)
+
+        def __ap__(self, other: Conc[T.Any]) -> Conc[T.Any] = _Ap(self, other)
+
+        def __alt__(self, other: Conc[T.Any]) -> Conc[T.Any] = _Alt(self, other)
+
+        @staticmethod
+        def __empty__() -> Conc[T.Any] = _Empty()
+
+        def __mappend__(self, other: Conc[T.Any]) -> Conc[T.Any] = liftA2(mappend, self, other)
+
+
+def conc(m: T.Any) -> Conc[T.Any] =
+    """
+    conc :: m a -> Conc m a
+    """
+    _Action(m)
+
+
+def runConc(actions: Conc[T.Any]) -> T.Any =
+    """
+    runConc :: MonadUnliftIO m => Conc m a -> m a
+    """
+    withRunInIO(run => _run_flat(*_flat(run, actions)))
+
+
+def _unmasked(io: IO[T.Any]) -> IO[T.Any] =
+    """Runs io, which has a thread of its own, so that it can be cancelled, whatever this thread's masking state."""
+    IO(() => _with_mask(Unmasked(), () => unIO(io)))
+
+
+def _run_flat(ios: T.Tuple[IO[T.Any], ...], result: T.Any[] -> T.Any) -> IO[T.Any] =
+    fmap(result, _Async.mapConcurrently(_unmasked, ios) if len(ios) > 1 else mapM(ident, ios))
+
+
+case def _flat:
+    """All of the actions that need to run, and a function that gets the result from all of theirs."""
+    type(run: T.Any -> T.Any, actions: Conc[T.Any]) -> (T.Tuple[IO[T.Any], ...]; T.Any[] -> T.Any)
+    case(run, _Action(m)) = (run(m),), .[0]
+    case(_, _Pure(x)) = (), _ => x
+    case(run, _Ap(func, arg)) = (func_ios + arg_ios), xs => func_of(xs[: len(func_ios)])(arg_of(xs[len(func_ios) :])) where:
+        func_ios, func_of = _flat(run, func)
+        arg_ios, arg_of = _flat(run, arg)
+    case(run, actions) = (reduce((a, b) => fmap(.x, _Async.race(_unmasked(a), _unmasked(b))), options, first),), .[0] where:
+        first, *options = [_run_flat(*_flat(run, option)) for option in _options(actions)] or [
+            throwIO(EmptyWithNoAlternative)
+        ]
+
+
+case def _options:
+    """The alternatives that aren't empty."""
+    type(actions: Conc[T.Any]) -> T.Tuple[Conc[T.Any], ...]
+    case(_Alt(left, right)) = _options(left) + _options(right)
+    case(_Empty()) = ()
+    case(actions) = (actions,)
+
+
+EmptyWithNoAlternative = ConcException("empty, with no alternative")
+
+
+__all__ = [
+    "Async",
+    "async_",
+    "asyncBound",
+    "asyncOn",
+    "withAsync",
+    "withAsyncBound",
+    "withAsyncOn",
+    "wait",
+    "poll",
+    "waitCatch",
+    "cancel",
+    "uninterruptibleCancel",
+    "cancelWith",
+    "asyncThreadId",
+    "waitSTM",
+    "pollSTM",
+    "waitCatchSTM",
+    "waitAny",
+    "waitAnyCatch",
+    "waitAnyCancel",
+    "waitAnyCatchCancel",
+    "waitEither",
+    "waitEitherCatch",
+    "waitEitherCancel",
+    "waitEitherCatchCancel",
+    "waitEither_",
+    "waitBoth",
+    "waitAnySTM",
+    "waitAnyCatchSTM",
+    "waitEitherSTM",
+    "waitEitherCatchSTM",
+    "waitEitherSTM_",
+    "waitBothSTM",
+    "link",
+    "link2",
+    "race",
+    "race_",
+    "concurrently",
+    "concurrently_",
+    "mapConcurrently",
+    "forConcurrently",
+    "mapConcurrently_",
+    "forConcurrently_",
+    "replicateConcurrently",
+    "replicateConcurrently_",
+    "AsyncCancelled",
+    "pooledMapConcurrentlyN",
+    "pooledMapConcurrently",
+    "pooledMapConcurrentlyN_",
+    "pooledMapConcurrently_",
+    "pooledForConcurrentlyN",
+    "pooledForConcurrently",
+    "pooledForConcurrentlyN_",
+    "pooledForConcurrently_",
+    "pooledReplicateConcurrentlyN",
+    "pooledReplicateConcurrently",
+    "pooledReplicateConcurrentlyN_",
+    "pooledReplicateConcurrently_",
+    "Concurrently",
+    "ConcException",
+    "Conc",
+    "conc",
+    "runConc",
+    "asyncWithUnmask",
+    "asyncOnWithUnmask",
+    "withAsyncWithUnmask",
+    "withAsyncOnWithUnmask",
+    "runConcurrently",
+    "EmptyWithNoAlternative",
+]

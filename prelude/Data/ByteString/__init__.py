@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd1b26b2
+# __coconut_hash__ = 0x441bb3f1
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/ByteString/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ pieces, use Data.ByteString.Builder.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -532,11 +532,10 @@ def mapAccumL(func: _coconut.typing.Callable[[_coconut_typevar_A_2, int], (_coco
 
     return (_coconut_where_steps_0[-1][0], bytes((w for _, w in _coconut_where_steps_0[1:])))  #316 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumL)  #312 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #316 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #320 (line in Coconut source)
 
 def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_A_3, int], (_coconut.typing.Tuple[_coconut_typevar_A_3, int])], acc: _coconut_typevar_A_3, bs: bytes) -> (_coconut.typing.Tuple[_coconut_typevar_A_3, bytes]):  #320 (line in Coconut source)
     """
@@ -546,7 +545,6 @@ def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_A_3, int], (_coco
 
 
     return (_coconut_where_final_0, reverse(_coconut_where_mapped_0))  #324 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumR)  #320 (line in Coconut source)
 
@@ -588,7 +586,6 @@ def unfoldrN(n: int, func: _coconut.typing.Callable[[_coconut_typevar_B_1], Mayb
 
 
     return (bytes((step.x[0] for step in _coconut_where_steps_1)), Just(seed) if n <= 0 else Just(_coconut_where_steps_1[-1].x[1]) if len(_coconut_where_steps_1) == n else nothing)  #348 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldrN)  #342 (line in Coconut source)
 
@@ -747,6 +744,7 @@ def breakEnd(pred: _coconut.typing.Callable[[int], bool], bs: bytes) -> (_coconu
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakEnd)  #459 (line in Coconut source)
 
 
+@_coconut_tco  #466 (line in Coconut source)
 def breakSubstring(needle: bytes, haystack: bytes) -> (_coconut.typing.Tuple[bytes, bytes]):  #466 (line in Coconut source)
     """
     breakSubstring :: ByteString -> ByteString -> (ByteString, ByteString)
@@ -756,8 +754,7 @@ def breakSubstring(needle: bytes, haystack: bytes) -> (_coconut.typing.Tuple[byt
     _coconut_where_i_0 = haystack.find(needle)  #473 (line in Coconut source)
 
 
-    return splitAt(_coconut_where_i_0 if _coconut_where_i_0 >= 0 else len(haystack), haystack)  #472 (line in Coconut source)
-
+    return _coconut_tail_call_of(splitAt)(_coconut_where_i_0 if _coconut_where_i_0 >= 0 else len(haystack), haystack)  #472 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakSubstring)  #466 (line in Coconut source)
 
@@ -866,11 +863,10 @@ def splitWith(pred: _coconut.typing.Callable[[int], bool], bs: bytes) -> T.List[
 
     return [bs[i:j] for i, j in _builtins.zip(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (0,), lambda: (k + 1 for k in _coconut_where_cuts_0)))), _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_cuts_0), lambda: (len(bs),)))))] if bs else []  #543 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitWith)  #539 (line in Coconut source)
 
 
-@_coconut_tco  #543 (line in Coconut source)
+@_coconut_tco  #550 (line in Coconut source)
 def isPrefixOf(a: bytes, b: bytes) -> bool:  #550 (line in Coconut source)
     """
     isPrefixOf :: ByteString -> ByteString -> Bool
@@ -995,6 +991,7 @@ def indexMaybe(bs: bytes, n: int) -> Maybe[int]:  #626 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(indexMaybe)  #626 (line in Coconut source)
 
 
+@_coconut_tco  #634 (line in Coconut source)
 def elemIndex(w: int, bs: bytes) -> Maybe[int]:  #634 (line in Coconut source)
     """
     elemIndex :: Word8 -> ByteString -> Maybe Int
@@ -1002,12 +999,14 @@ def elemIndex(w: int, bs: bytes) -> Maybe[int]:  #634 (line in Coconut source)
     _coconut_where_i_1 = bs.find(singleton(w))  #639 (line in Coconut source)
 
 
-    return Just(_coconut_where_i_1) if _coconut_where_i_1 >= 0 else nothing  #638 (line in Coconut source)
-
+    if _coconut_where_i_1 >= 0:  #638 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_coconut_where_i_1)  #638 (line in Coconut source)
+    return nothing  #638 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(elemIndex)  #634 (line in Coconut source)
 
 
+@_coconut_tco  #642 (line in Coconut source)
 def elemIndexEnd(w: int, bs: bytes) -> Maybe[int]:  #642 (line in Coconut source)
     """
     elemIndexEnd :: Word8 -> ByteString -> Maybe Int
@@ -1015,13 +1014,14 @@ def elemIndexEnd(w: int, bs: bytes) -> Maybe[int]:  #642 (line in Coconut source
     _coconut_where_i_2 = bs.rfind(singleton(w))  #647 (line in Coconut source)
 
 
-    return Just(_coconut_where_i_2) if _coconut_where_i_2 >= 0 else nothing  #646 (line in Coconut source)
-
+    if _coconut_where_i_2 >= 0:  #646 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_coconut_where_i_2)  #646 (line in Coconut source)
+    return nothing  #646 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(elemIndexEnd)  #642 (line in Coconut source)
 
 
-@_coconut_tco  #646 (line in Coconut source)
+@_coconut_tco  #650 (line in Coconut source)
 def elemIndices(w: int, bs: bytes) -> T.List[int]:  #650 (line in Coconut source)
     """
     elemIndices :: Word8 -> ByteString -> [Int]
@@ -1032,6 +1032,7 @@ def elemIndices(w: int, bs: bytes) -> T.List[int]:  #650 (line in Coconut source
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(elemIndices)  #650 (line in Coconut source)
 
 
+@_coconut_tco  #657 (line in Coconut source)
 def findIndex(pred: _coconut.typing.Callable[[int], bool], bs: bytes) -> Maybe[int]:  #657 (line in Coconut source)
     """
     findIndex :: (Word8 -> Bool) -> ByteString -> Maybe Int
@@ -1039,12 +1040,14 @@ def findIndex(pred: _coconut.typing.Callable[[int], bool], bs: bytes) -> Maybe[i
     _coconut_where_i_3 = _prefix_length(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), bs)  #662 (line in Coconut source)
 
 
-    return Just(_coconut_where_i_3) if _coconut_where_i_3 < len(bs) else nothing  #661 (line in Coconut source)
-
+    if _coconut_where_i_3 < len(bs):  #661 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_coconut_where_i_3)  #661 (line in Coconut source)
+    return nothing  #661 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndex)  #657 (line in Coconut source)
 
 
+@_coconut_tco  #665 (line in Coconut source)
 def findIndexEnd(pred: _coconut.typing.Callable[[int], bool], bs: bytes) -> Maybe[int]:  #665 (line in Coconut source)
     """
     findIndexEnd :: (Word8 -> Bool) -> ByteString -> Maybe Int
@@ -1052,8 +1055,9 @@ def findIndexEnd(pred: _coconut.typing.Callable[[int], bool], bs: bytes) -> Mayb
     _coconut_where_i_4 = _prefix_length(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), reversed(bs))  #670 (line in Coconut source)
 
 
-    return Just(len(bs) - 1 - _coconut_where_i_4) if _coconut_where_i_4 < len(bs) else nothing  #669 (line in Coconut source)
-
+    if _coconut_where_i_4 < len(bs):  #669 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(len(bs) - 1 - _coconut_where_i_4)  #669 (line in Coconut source)
+    return nothing  #669 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndexEnd)  #665 (line in Coconut source)
 
@@ -1125,7 +1129,6 @@ def unzip(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, int])]) ->
 
 
     return (bytes((a for a, _ in _coconut_where_ps_0)), bytes((b for _, b in _coconut_where_ps_0)))  #715 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unzip)  #711 (line in Coconut source)
 

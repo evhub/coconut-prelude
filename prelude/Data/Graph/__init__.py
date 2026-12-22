@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5f28bc3
+# __coconut_hash__ = 0x4c9d73fa
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Graph/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ A Graph is an Array from vertices (ints) to lists of their successors.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -491,6 +491,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(flattenSCC)  #51 (line in Cocon
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #62 (line in Coconut source)
 
+@_coconut_tco  #62 (line in Coconut source)
 def flattenSCC1(scc: SCC[_coconut_typevar_A_2]) -> NonEmpty[_coconut_typevar_A_2]:  #62 (line in Coconut source)
     """
     flattenSCC1 :: SCC vertex -> NonEmpty vertex
@@ -498,13 +499,12 @@ def flattenSCC1(scc: SCC[_coconut_typevar_A_2]) -> NonEmpty[_coconut_typevar_A_2
     _coconut_where_vs_0 = flattenSCC(scc)  #67 (line in Coconut source)
 
 
-    return NonEmpty(_coconut_where_vs_0[0], _coconut_where_vs_0[1:])  #66 (line in Coconut source)
-
+    return _coconut_tail_call_of(NonEmpty)(_coconut_where_vs_0[0], _coconut_where_vs_0[1:])  #66 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(flattenSCC1)  #62 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #66 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #70 (line in Coconut source)
 
 def NECyclicSCC(vs: NonEmpty[_coconut_typevar_A_3]) -> SCC[_coconut_typevar_A_3]:  #70 (line in Coconut source)
     """
@@ -644,14 +644,13 @@ def graphFromEdges_(entries: _coconut.typing.Iterable[(_coconut.typing.Tuple[_co
 #: nested pairs, newest first: () or (newest, the rest)
     return (_coconut_where_g_0, _coconut_where_node_from_vertex_0)  #152 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(graphFromEdges_)  #148 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #152 (line in Coconut source)
-    _Trees: _coconut.typing.TypeAlias = '_coconut.typing.Union[(_coconut.typing.Tuple[Node[int], _Trees]), Unit]'  #152 (line in Coconut source)
-else:  #152 (line in Coconut source)
-    _Trees = _coconut_type_alias('_Trees', '_coconut.typing.Union[(_coconut.typing.Tuple[Node[int], _Trees]), Unit]', _coconut.globals())  #152 (line in Coconut source)
+if TYPE_CHECKING:  #169 (line in Coconut source)
+    _Trees: _coconut.typing.TypeAlias = '_coconut.typing.Union[(_coconut.typing.Tuple[Node[int], _Trees]), Unit]'  #169 (line in Coconut source)
+else:  #169 (line in Coconut source)
+    _Trees = _coconut_type_alias('_Trees', '_coconut.typing.Union[(_coconut.typing.Tuple[Node[int], _Trees]), Unit]', _coconut.globals())  #169 (line in Coconut source)
 
 if TYPE_CHECKING:  #170 (line in Coconut source)
     _Path: _coconut.typing.TypeAlias = '_coconut.typing.Union[(_coconut.typing.Tuple[(_coconut.typing.Tuple[int, T.Iterator[int], _Trees]), _Path]), Unit]'  #170 (line in Coconut source)
@@ -820,7 +819,6 @@ else:  #188 (line in Coconut source)
                             continue  #202 (line in Coconut source)
                         else:  #202 (line in Coconut source)
                             return _coconut_tail_call_of(_dfs)(g, _visit(visited, w), roots, ((w, iter(index(g, w)), ()), path), forest)  #202 (line in Coconut source)
-
                     return _coconut_tail_call_of(_finished)(g, visited, roots, Node(v, _unpairs(children)), rest, forest)  #202 (line in Coconut source)
 
 
@@ -1045,14 +1043,13 @@ def bcc(g: Array[T.List[int]]) -> T.List[Node[T.List[int]]]:  #264 (line in Coco
 #:  that are in the same component as its parent, and the components below that
     return [Node([root.rootLabel, *vs], comps) for root in _coconut_where_forest_0 for _, vs, comps in map(_coconut_partial(foldTree, _coconut_partial(_bicomponents, g, _coconut_where_number_0)), root.subForest)]  #271 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bcc)  #264 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #271 (line in Coconut source)
-    _Bicomp: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[int, T.List[int], T.List[Node[T.List[int]]]])'  #271 (line in Coconut source)
-else:  #271 (line in Coconut source)
-    _Bicomp = _coconut_type_alias('_Bicomp', '(_coconut.typing.Tuple[int, T.List[int], T.List[Node[T.List[int]]]])', _coconut.globals())  #271 (line in Coconut source)
+if TYPE_CHECKING:  #282 (line in Coconut source)
+    _Bicomp: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[int, T.List[int], T.List[Node[T.List[int]]]])'  #282 (line in Coconut source)
+else:  #282 (line in Coconut source)
+    _Bicomp = _coconut_type_alias('_Bicomp', '(_coconut.typing.Tuple[int, T.List[int], T.List[Node[T.List[int]]]])', _coconut.globals())  #282 (line in Coconut source)
 
 
 
@@ -1065,11 +1062,10 @@ def _bicomponents(g: Array[T.List[int]], number: T.Dict[int, int], v: int, child
 
     return (_coconut_where_low_0, [v,] + _coconut_where_above_0, _coconut_where_below_0)  #286 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bicomponents)  #285 (line in Coconut source)
 
 
-@_coconut_tco  #286 (line in Coconut source)
+@_coconut_tco  #297 (line in Coconut source)
 def scc(g: Array[T.List[int]]) -> T.List[Node[int]]:  #297 (line in Coconut source)
     """
     scc :: Graph -> [Tree Vertex]

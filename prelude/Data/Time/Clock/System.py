@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4ed6bdcf
+# __coconut_hash__ = 0xfa77fd7f
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Data/Time/Clock/System.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ nanoseconds, which is faster to get than a UTCTime.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -151,6 +151,7 @@ def truncateSystemTimeLeapSecond(t: SystemTime) -> SystemTime:  #34 (line in Coc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(truncateSystemTimeLeapSecond)  #34 (line in Coconut source)
 
 
+@_coconut_tco  #42 (line in Coconut source)
 def systemToUTCTime(t: SystemTime) -> UTCTime:  #42 (line in Coconut source)
     """
     systemToUTCTime :: SystemTime -> UTCTime
@@ -158,8 +159,7 @@ def systemToUTCTime(t: SystemTime) -> UTCTime:  #42 (line in Coconut source)
     _coconut_where_days_0, _coconut_where_seconds_0 = divmod(t.systemSeconds, 86400)  #47 (line in Coconut source)
 
 
-    return UTCTime(addDays(_coconut_where_days_0, systemEpochDay), DiffTime((_coconut_where_seconds_0 * _NANO + t.systemNanoseconds) * 1000))  #46 (line in Coconut source)
-
+    return _coconut_tail_call_of(UTCTime)(addDays(_coconut_where_days_0, systemEpochDay), DiffTime((_coconut_where_seconds_0 * _NANO + t.systemNanoseconds) * 1000))  #46 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(systemToUTCTime)  #42 (line in Coconut source)
 
@@ -174,11 +174,10 @@ def utcToSystemTime(t: UTCTime) -> SystemTime:  #50 (line in Coconut source)
 
     return SystemTime(diffDays(t.utctDay, systemEpochDay) * 86400 + _coconut_where_seconds_1, _coconut_where_nanos_0 - _coconut_where_seconds_1 * _NANO)  #54 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcToSystemTime)  #50 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
 def systemToTAITime(t: SystemTime) -> AbsoluteTime:  #59 (line in Coconut source)
     """
     systemToTAITime :: SystemTime -> AbsoluteTime

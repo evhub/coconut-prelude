@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc84e4404
+# __coconut_hash__ = 0x4e13d69c
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Conduit/Text.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ each as a stream of its own.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -318,16 +318,17 @@ def decode(codec: Codec) -> Conduit[bytes, str]:  #133 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #133 (line in Coconut source)
 
 
+@_coconut_tco  #142 (line in Coconut source)
 def _decoding(codec: Codec, rest: bytes, consumed: int) -> _Conduit:  #142 (line in Coconut source)
     """rest is the start of a character, which comes after consumed bytes."""  #143 (line in Coconut source)
     if TYPE_CHECKING:  #145 (line in Coconut source)
         @_coconut_tco  #145 (line in Coconut source)
-        def _coconut_where_on_input_0(_coconut_where_chunk_0: Maybe[bytes]) -> _Conduit:  #145 (line in Coconut source)
+        def _coconut_where_on_input_0(chunk: Maybe[bytes]) -> _Conduit:  #145 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #145 (line in Coconut source)
     else:  #145 (line in Coconut source)
         @_coconut_tco  #145 (line in Coconut source)
-        @_coconut_match_params('1 chunk', {"_coconut_where_chunk_0": 'Maybe[bytes]', "return": '_Conduit'}, closure={"Maybe": lambda: Maybe, "bytes": lambda: bytes, "_Conduit": lambda: _Conduit})  #146 (line in Coconut source)
+        @_coconut_match_params('1 chunk', {"chunk": 'Maybe[bytes]', "return": '_Conduit'}, closure={"Maybe": lambda: Maybe, "bytes": lambda: bytes, "_Conduit": lambda: _Conduit})  #146 (line in Coconut source)
         def _coconut_where_on_input_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #145 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #145 (line in Coconut source)
@@ -339,7 +340,7 @@ def _decoding(codec: Codec, rest: bytes, consumed: int) -> _Conduit:  #142 (line
             if not _coconut_match_check_0:  #147 (line in Coconut source)
                 if TYPE_CHECKING:  #147 (line in Coconut source)
                     _coconut_match_set_name_bs = _coconut_sentinel  #147 (line in Coconut source)
-                    _coconut_where_bs_0 = _coconut_sentinel  #147 (line in Coconut source)
+                    bs = _coconut_sentinel  #147 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #147 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[0]  #147 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_3, Just):  #147 (line in Coconut source)
@@ -349,9 +350,9 @@ def _decoding(codec: Codec, rest: bytes, consumed: int) -> _Conduit:  #142 (line
                             if not _coconut_match_kwargs:  #147 (line in Coconut source)
                                 _coconut_match_check_0 = True  #147 (line in Coconut source)
                 if _coconut_match_check_0:  #147 (line in Coconut source)
-                    _coconut_where_bs_0 = _coconut_match_set_name_bs  #147 (line in Coconut source)
+                    bs = _coconut_match_set_name_bs  #147 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_decoded)(codec, rest + _coconut_where_bs_0, consumed, False)  #147 (line in Coconut source)
+                    return _coconut_tail_call_of(_decoded)(codec, rest + bs, consumed, False)  #147 (line in Coconut source)
 
             if not _coconut_match_check_0:  #148 (line in Coconut source)
                 if TYPE_CHECKING:  #148 (line in Coconut source)
@@ -371,13 +372,12 @@ def _decoding(codec: Codec, rest: bytes, consumed: int) -> _Conduit:  #142 (line
 
 
 
-    return _await_with(_coconut_where_on_input_0)  #144 (line in Coconut source)
-
+    return _coconut_tail_call_of(_await_with)(_coconut_where_on_input_0)  #144 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoding)  #142 (line in Coconut source)
 
 
-@_coconut_tco  #144 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
 def _decoded(codec: Codec, bs: bytes, consumed: int, at_end: bool) -> _Conduit:  #151 (line in Coconut source)
     result: T.Any = safe_call(codec.decoder, bs, at_end)  #152 (line in Coconut source)
     if not result:  #153 (line in Coconut source)
@@ -420,15 +420,16 @@ def linesBounded(most: int) -> Conduit[str, str]:  #182 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(linesBounded)  #182 (line in Coconut source)
 
 
+@_coconut_tco  #190 (line in Coconut source)
 def _bounded(most: int, start: str) -> _Conduit:  #190 (line in Coconut source)
     if TYPE_CHECKING:  #192 (line in Coconut source)
         @_coconut_tco  #192 (line in Coconut source)
-        def _coconut_where_on_input_1(_coconut_where_text_0: Maybe[str]) -> _Conduit:  #192 (line in Coconut source)
+        def _coconut_where_on_input_1(text: Maybe[str]) -> _Conduit:  #192 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #192 (line in Coconut source)
     else:  #192 (line in Coconut source)
         @_coconut_tco  #192 (line in Coconut source)
-        @_coconut_match_params('1 text', {"_coconut_where_text_0": 'Maybe[str]', "return": '_Conduit'}, closure={"Maybe": lambda: Maybe, "str": lambda: str, "_Conduit": lambda: _Conduit})  #193 (line in Coconut source)
+        @_coconut_match_params('1 text', {"text": 'Maybe[str]', "return": '_Conduit'}, closure={"Maybe": lambda: Maybe, "str": lambda: str, "_Conduit": lambda: _Conduit})  #193 (line in Coconut source)
         def _coconut_where_on_input_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #192 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #192 (line in Coconut source)
@@ -440,7 +441,7 @@ def _bounded(most: int, start: str) -> _Conduit:  #190 (line in Coconut source)
             if not _coconut_match_check_1:  #194 (line in Coconut source)
                 if TYPE_CHECKING:  #194 (line in Coconut source)
                     _coconut_match_set_name_text = _coconut_sentinel  #194 (line in Coconut source)
-                    _coconut_where_text_0 = _coconut_sentinel  #194 (line in Coconut source)
+                    text = _coconut_sentinel  #194 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #194 (line in Coconut source)
                     _coconut_match_temp_5 = _coconut_match_args[0]  #194 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_5, Just):  #194 (line in Coconut source)
@@ -450,9 +451,9 @@ def _bounded(most: int, start: str) -> _Conduit:  #190 (line in Coconut source)
                             if not _coconut_match_kwargs:  #194 (line in Coconut source)
                                 _coconut_match_check_1 = True  #194 (line in Coconut source)
                 if _coconut_match_check_1:  #194 (line in Coconut source)
-                    _coconut_where_text_0 = _coconut_match_set_name_text  #194 (line in Coconut source)
+                    text = _coconut_match_set_name_text  #194 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_bounded_lines)(most, start, _coconut_where_text_0)  #194 (line in Coconut source)
+                    return _coconut_tail_call_of(_bounded_lines)(most, start, text)  #194 (line in Coconut source)
 
             if not _coconut_match_check_1:  #195 (line in Coconut source)
                 if TYPE_CHECKING:  #195 (line in Coconut source)
@@ -472,13 +473,12 @@ def _bounded(most: int, start: str) -> _Conduit:  #190 (line in Coconut source)
 
 
 
-    return _await_with(_coconut_where_on_input_1)  #191 (line in Coconut source)
-
+    return _coconut_tail_call_of(_await_with)(_coconut_where_on_input_1)  #191 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bounded)  #190 (line in Coconut source)
 
 
-@_coconut_tco  #191 (line in Coconut source)
+@_coconut_tco  #198 (line in Coconut source)
 def _bounded_lines(most: int, start: str, text: str) -> _Conduit:  #198 (line in Coconut source)
     n = _run_length((_coconut_complex_partial(_coconut.operator.ne, {1: "\n"}, 2, ())), text)  #199 (line in Coconut source)
     if len(start) + n > most:  #200 (line in Coconut source)

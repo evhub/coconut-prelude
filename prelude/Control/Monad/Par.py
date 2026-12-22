@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x62b1cab9
+# __coconut_hash__ = 0x212211e5
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Control/Monad/Par.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ the result doesn't depend on which thread runs first.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -402,6 +402,7 @@ def parMapM(func: _coconut.typing.Callable[[T.Any], Par[T.Any]], xs: T.Any) -> P
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parMapM)  #152 (line in Coconut source)
 
 
+@_coconut_tco  #159 (line in Coconut source)
 def parMapReduceRange(threshold: int, bounds: (_coconut.typing.Tuple[int, int]), func: _coconut.typing.Callable[[int], Par[T.Any]], combine: _coconut.typing.Callable[[T.Any, T.Any], Par[T.Any]], init: T.Any,) -> Par[T.Any]:  #159 (line in Coconut source)
     """
     parMapReduceRange :: InclusiveRange -> (Int -> Par a) -> (a -> a -> Par a) -> a -> Par a
@@ -409,23 +410,22 @@ def parMapReduceRange(threshold: int, bounds: (_coconut.typing.Tuple[int, int]),
     --  up to threshold of them are done in the same thread
     """  #170 (line in Coconut source)
     @_coconut_tco  #171 (line in Coconut source)
-    def _coconut_where_go_0(_coconut_where_low_0: int, _coconut_where_high_0: int) -> Par[T.Any]:  #172 (line in Coconut source)
-        if _coconut_where_high_0 - _coconut_where_low_0 < threshold:  #173 (line in Coconut source)
-            return _coconut_tail_call_of((asTypeOf))(foldlM(lambda acc, i: (bind)(func(i), _coconut_partial(combine, acc)), init, range(_coconut_where_low_0, _coconut_where_high_0 + 1)), _none)  #174 (line in Coconut source)
-        _coconut_where_middle_0 = (_coconut_where_low_0 + _coconut_where_high_0) // 2  #175 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(spawn(_coconut_where_go_0(_coconut_where_low_0, _coconut_where_middle_0)), (lambda left: (bind)(_coconut_where_go_0(_coconut_where_middle_0 + 1, _coconut_where_high_0), (lambda y: (bind)(get(left), (lambda x: combine(x, y)))))))  #176 (line in Coconut source)
+    def _coconut_where_go_0(low: int, high: int) -> Par[T.Any]:  #172 (line in Coconut source)
+        if high - low < threshold:  #173 (line in Coconut source)
+            return _coconut_tail_call_of((asTypeOf))(foldlM(lambda acc, i: (bind)(func(i), _coconut_partial(combine, acc)), init, range(low, high + 1)), _none)  #174 (line in Coconut source)
+        middle = (low + high) // 2  #175 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(spawn(_coconut_where_go_0(low, middle)), (lambda left: (bind)(_coconut_where_go_0(middle + 1, high), (lambda y: (bind)(get(left), (lambda x: combine(x, y)))))))  #176 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, {"int": lambda: int, "Par": lambda: Par, "T": lambda: T})  #172 (line in Coconut source)
 
 
-    return _coconut_where_go_0(*bounds)  #171 (line in Coconut source)
-
+    return _coconut_tail_call_of(_coconut_where_go_0)(*bounds)  #171 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parMapReduceRange)  #159 (line in Coconut source)
 
 
-_none: Par[None] = Par.__pure__(None)  #171 (line in Coconut source)
+_none: Par[None] = Par.__pure__(None)  #181 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #181 (line in Coconut source)
 
 

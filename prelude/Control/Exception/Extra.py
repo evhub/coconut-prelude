@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x12dd822a
+# __coconut_hash__ = 0xcf9abad2
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Control/Exception/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ everything in Control.Exception.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -191,27 +191,27 @@ _joined: T.Any = "".join  #70 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #70 (line in Coconut source)
 
 
+@_coconut_tco  #73 (line in Coconut source)
 def stringException(s: _coconut.typing.Iterable[T.Any]) -> IO[str]:  #73 (line in Coconut source)
     """
     stringException :: String -> IO String
     -- joins some characters (or strings), ending with "<Exception>" if
     --  getting one of them raises
     """  #78 (line in Coconut source)
-    def _coconut_where_following_0(_coconut_where_step_0):  #80 (line in Coconut source)
-        if _coconut_where_step_0 is None or _coconut_where_step_0.error:  #81 (line in Coconut source)
-            return None if _coconut_where_step_0 is None else ("<Exception>", None)  #82 (line in Coconut source)
-        _coconut_where_char_0 = safe_call(next, _coconut_where_step_0.result, _end)  #83 (line in Coconut source)
-        return (("<Exception>", None) if _coconut_where_char_0.error else None if _coconut_where_char_0.result is _end else (_coconut_where_char_0.result, _coconut_where_step_0))  #84 (line in Coconut source)
+    def _coconut_where_following_0(step):  #80 (line in Coconut source)
+        if step is None or step.error:  #81 (line in Coconut source)
+            return None if step is None else ("<Exception>", None)  #82 (line in Coconut source)
+        char = safe_call(next, step.result, _end)  #83 (line in Coconut source)
+        return (("<Exception>", None) if char.error else None if char.result is _end else (char.result, step))  #84 (line in Coconut source)
 
 
 
-    return IO(lambda: (_joined)(unfold(_coconut_where_following_0, safe_call(iter, s))))  #79 (line in Coconut source)
-
+    return _coconut_tail_call_of(IO)(lambda: (_joined)(unfold(_coconut_where_following_0, safe_call(iter, s))))  #79 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(stringException)  #73 (line in Coconut source)
 
 
-@_coconut_tco  #79 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
 def showException(exc: BaseException) -> IO[str]:  #91 (line in Coconut source)
     """
     showException :: Show e => e -> IO String

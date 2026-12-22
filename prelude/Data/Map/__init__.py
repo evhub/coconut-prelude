@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x85789142
+# __coconut_hash__ = 0xe1157758
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Map/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ in Haskell.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -139,11 +139,10 @@ def _sorted_dict(items: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, V
 
     return _coconut_frozendict({k: _coconut_where_d_0[k] for k in sorted(_coconut_where_d_0)})  #35 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sorted_dict)  #33 (line in Coconut source)
 
 
-def _keys(m: T.Mapping[T.Any, V]) -> T.List[T.Any]:  #35 (line in Coconut source)
+def _keys(m: T.Mapping[T.Any, V]) -> T.List[T.Any]:  #39 (line in Coconut source)
     return sorted(m)  #39 (line in Coconut source)
 
 
@@ -769,6 +768,7 @@ def _lookup_by(m: T.Mapping[T.Any, V], keys: T.List[T.Any]) -> Maybe[(_coconut.t
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lookup_by)  #323 (line in Coconut source)
 
 
+@_coconut_tco  #327 (line in Coconut source)
 def lookupLT(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[T.Any, V])]:  #327 (line in Coconut source)
     """
     lookupLT :: Ord k => k -> Map k v -> Maybe (k, v)
@@ -777,12 +777,12 @@ def lookupLT(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[T
     _coconut_where_ks_0 = _keys(m)  #333 (line in Coconut source)
 
 
-    return _lookup_by(m, _coconut_where_ks_0[:_bisect.bisect_left(_coconut_where_ks_0, k)][-1:])  #332 (line in Coconut source)
-
+    return _coconut_tail_call_of(_lookup_by)(m, _coconut_where_ks_0[:_bisect.bisect_left(_coconut_where_ks_0, k)][-1:])  #332 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupLT)  #327 (line in Coconut source)
 
 
+@_coconut_tco  #336 (line in Coconut source)
 def lookupGT(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[T.Any, V])]:  #336 (line in Coconut source)
     """
     lookupGT :: Ord k => k -> Map k v -> Maybe (k, v)
@@ -791,12 +791,12 @@ def lookupGT(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[T
     _coconut_where_ks_1 = _keys(m)  #342 (line in Coconut source)
 
 
-    return _lookup_by(m, _coconut_where_ks_1[_bisect.bisect_right(_coconut_where_ks_1, k):][:1])  #341 (line in Coconut source)
-
+    return _coconut_tail_call_of(_lookup_by)(m, _coconut_where_ks_1[_bisect.bisect_right(_coconut_where_ks_1, k):][:1])  #341 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupGT)  #336 (line in Coconut source)
 
 
+@_coconut_tco  #345 (line in Coconut source)
 def lookupLE(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[T.Any, V])]:  #345 (line in Coconut source)
     """
     lookupLE :: Ord k => k -> Map k v -> Maybe (k, v)
@@ -804,12 +804,12 @@ def lookupLE(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[T
     _coconut_where_ks_2 = _keys(m)  #350 (line in Coconut source)
 
 
-    return _lookup_by(m, _coconut_where_ks_2[:_bisect.bisect_right(_coconut_where_ks_2, k)][-1:])  #349 (line in Coconut source)
-
+    return _coconut_tail_call_of(_lookup_by)(m, _coconut_where_ks_2[:_bisect.bisect_right(_coconut_where_ks_2, k)][-1:])  #349 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupLE)  #345 (line in Coconut source)
 
 
+@_coconut_tco  #353 (line in Coconut source)
 def lookupGE(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[T.Any, V])]:  #353 (line in Coconut source)
     """
     lookupGE :: Ord k => k -> Map k v -> Maybe (k, v)
@@ -820,13 +820,12 @@ def lookupGE(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[T
 # Combination:
 
 
-    return _lookup_by(m, _coconut_where_ks_3[_bisect.bisect_left(_coconut_where_ks_3, k):][:1])  #357 (line in Coconut source)
-
+    return _coconut_tail_call_of(_lookup_by)(m, _coconut_where_ks_3[_bisect.bisect_left(_coconut_where_ks_3, k):][:1])  #357 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupGE)  #353 (line in Coconut source)
 
 
-@_coconut_tco  #357 (line in Coconut source)
+@_coconut_tco  #364 (line in Coconut source)
 def union(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:  #364 (line in Coconut source)
     """
     union :: Ord k => Map k a -> Map k a -> Map k a
@@ -865,7 +864,7 @@ def unions(ms: _coconut.typing.Iterable[T.Mapping[T.Any, V]]) -> T.Mapping[T.Any
     """
     unions :: (Foldable f, Ord k) => f (Map k a) -> Map k a
     """  #392 (line in Coconut source)
-    return _coconut_tail_call_of((frozendict))((_coconut_complex_partial(reduce, {0: union, 2: T.cast(T.Mapping[T.Any, V], empty)}, 3, ()))(ms))  #393 (line in Coconut source)
+    return _coconut_tail_call_of((frozendict))((reduce)(union, ms, T.cast(T.Mapping[T.Any, V], empty)))  #393 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #389 (line in Coconut source)
@@ -876,7 +875,7 @@ def unionsWith(func: _coconut.typing.Callable[[V, V], V], ms: _coconut.typing.It
     """
     unionsWith :: (Foldable f, Ord k) => (a -> a -> a) -> f (Map k a) -> Map k a
     """  #403 (line in Coconut source)
-    return _coconut_tail_call_of((frozendict))((_coconut_complex_partial(reduce, {0: _coconut_partial(unionWith, func), 2: T.cast(T.Mapping[T.Any, V], empty)}, 3, ()))(ms))  #404 (line in Coconut source)
+    return _coconut_tail_call_of((frozendict))((reduce)(_coconut_partial(unionWith, func), ms, T.cast(T.Mapping[T.Any, V], empty)))  #404 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionsWith)  #400 (line in Coconut source)
@@ -1092,11 +1091,10 @@ def _accum_step(func: _coconut.typing.Callable[[T.Any, T.Any, V], (_coconut.typi
 
     return (_coconut_where_new_a_0, _coconut_where_d_1 | {k: _coconut_where_w_0})  #556 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_accum_step)  #555 (line in Coconut source)
 
 
-@_coconut_tco  #556 (line in Coconut source)
+@_coconut_tco  #561 (line in Coconut source)
 def mapMaybe(func: _coconut.typing.Callable[[V], Maybe[W]], m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, W]:  #561 (line in Coconut source)
     """
     mapMaybe :: (a -> Maybe b) -> Map k a -> Map k b
@@ -1137,11 +1135,10 @@ def mapEitherWithKey(func: _coconut.typing.Callable[[T.Any, V], Either], m: T.Ma
 
     return (_coconut_frozendict({k: e.x for k, e in _coconut_where_results_0 if (isinstance)(e, Left)}), _coconut_frozendict({k: e.x for k, e in _coconut_where_results_0 if (isinstance)(e, Right)}))  #586 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapEitherWithKey)  #582 (line in Coconut source)
 
 
-@_coconut_tco  #586 (line in Coconut source)
+@_coconut_tco  #593 (line in Coconut source)
 def mergeWithKey(combine: _coconut.typing.Callable[[T.Any, T.Any, T.Any], Maybe], only1: _coconut.typing.Callable[[T.Mapping[T.Any, T.Any]], T.Mapping[T.Any, T.Any]], only2: _coconut.typing.Callable[[T.Mapping[T.Any, T.Any]], T.Mapping[T.Any, T.Any]], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any],) -> T.Mapping[T.Any, T.Any]:  #593 (line in Coconut source)
     """
     mergeWithKey :: Ord k => (k -> a -> b -> Maybe c) -> (Map k a -> Map k c) -> (Map k b -> Map k c) -> Map k a -> Map k b -> Map k c
@@ -1169,45 +1166,41 @@ def compose(bc: T.Mapping[T.Any, V], ab: T.Mapping[T.Any, T.Any]) -> T.Mapping[T
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(compose)  #612 (line in Coconut source)
 
 
-@_coconut_tco  #623 (line in Coconut source)
 def foldr(func: _coconut.typing.Callable[[V, T.Any], T.Any], z: T.Any, m: T.Mapping[T.Any, V]) -> T.Any:  #623 (line in Coconut source)
     """
     foldr :: (a -> b -> b) -> b -> Map k a -> b
     """  #626 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: lambda acc, k: func(m[k], acc), 2: z}, 3, ())))(reversed(_keys(m)))  #627 (line in Coconut source)
+    return (reduce)(lambda acc, k: func(m[k], acc), reversed(_keys(m)), z)  #627 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr)  #623 (line in Coconut source)
 
 
-@_coconut_tco  #630 (line in Coconut source)
 def foldl(func: _coconut.typing.Callable[[T.Any, V], T.Any], z: T.Any, m: T.Mapping[T.Any, V]) -> T.Any:  #630 (line in Coconut source)
     """
     foldl :: (a -> b -> a) -> a -> Map k b -> a
     """  #633 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: lambda acc, k: func(acc, m[k]), 2: z}, 3, ())))(_keys(m))  #634 (line in Coconut source)
+    return (reduce)(lambda acc, k: func(acc, m[k]), _keys(m), z)  #634 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl)  #630 (line in Coconut source)
 
 
-@_coconut_tco  #637 (line in Coconut source)
 def foldrWithKey(func: _coconut.typing.Callable[[T.Any, V, T.Any], T.Any], z: T.Any, m: T.Mapping[T.Any, V]) -> T.Any:  #637 (line in Coconut source)
     """
     foldrWithKey :: (k -> a -> b -> b) -> b -> Map k a -> b
     """  #640 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: lambda acc, k: func(k, m[k], acc), 2: z}, 3, ())))(reversed(_keys(m)))  #641 (line in Coconut source)
+    return (reduce)(lambda acc, k: func(k, m[k], acc), reversed(_keys(m)), z)  #641 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrWithKey)  #637 (line in Coconut source)
 
 
-@_coconut_tco  #644 (line in Coconut source)
 def foldlWithKey(func: _coconut.typing.Callable[[T.Any, T.Any, V], T.Any], z: T.Any, m: T.Mapping[T.Any, V]) -> T.Any:  #644 (line in Coconut source)
     """
     foldlWithKey :: (a -> k -> b -> a) -> a -> Map k b -> a
     """  #647 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0: lambda acc, k: func(acc, k, m[k]), 2: z}, 3, ())))(_keys(m))  #648 (line in Coconut source)
+    return (reduce)(lambda acc, k: func(acc, k, m[k]), _keys(m), z)  #648 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlWithKey)  #644 (line in Coconut source)
@@ -1361,11 +1354,10 @@ def splitLookup(k: T.Any, m: T.Mapping[T.Any, V]) -> (_coconut.typing.Tuple[T.Ma
 
     return (_coconut_where_lo_0, lookup(k, m), _coconut_where_hi_0)  #753 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitLookup)  #749 (line in Coconut source)
 
 
-@_coconut_tco  #753 (line in Coconut source)
+@_coconut_tco  #760 (line in Coconut source)
 def lookupIndex(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[int]:  #760 (line in Coconut source)
     """
     lookupIndex :: Ord k => k -> Map k a -> Maybe Int
@@ -1439,6 +1431,7 @@ def splitAt(n: int, m: T.Mapping[T.Any, V]) -> (_coconut.typing.Tuple[T.Mapping[
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #795 (line in Coconut source)
 
 
+@_coconut_tco  #805 (line in Coconut source)
 def lookupMin(m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[T.Any, V])]:  #805 (line in Coconut source)
     """
     lookupMin :: Map k a -> Maybe (k, a)
@@ -1446,12 +1439,14 @@ def lookupMin(m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[T.Any, V])
     _coconut_where_k_0 = min(m) if m else None  #810 (line in Coconut source)
 
 
-    return Just((_coconut_where_k_0, m[_coconut_where_k_0])) if m else nothing  #809 (line in Coconut source)
-
+    if m:  #809 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((_coconut_where_k_0, m[_coconut_where_k_0]))  #809 (line in Coconut source)
+    return nothing  #809 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupMin)  #805 (line in Coconut source)
 
 
+@_coconut_tco  #813 (line in Coconut source)
 def lookupMax(m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[T.Any, V])]:  #813 (line in Coconut source)
     """
     lookupMax :: Map k a -> Maybe (k, a)
@@ -1459,12 +1454,14 @@ def lookupMax(m: T.Mapping[T.Any, V]) -> Maybe[(_coconut.typing.Tuple[T.Any, V])
     _coconut_where_k_1 = max(m) if m else None  #818 (line in Coconut source)
 
 
-    return Just((_coconut_where_k_1, m[_coconut_where_k_1])) if m else nothing  #817 (line in Coconut source)
-
+    if m:  #817 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((_coconut_where_k_1, m[_coconut_where_k_1]))  #817 (line in Coconut source)
+    return nothing  #817 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupMax)  #813 (line in Coconut source)
 
 
+@_coconut_tco  #821 (line in Coconut source)
 def findMin(m: T.Mapping[T.Any, V]) -> (_coconut.typing.Tuple[T.Any, V]):  #821 (line in Coconut source)
     """
     findMin :: Map k a -> (k, a)
@@ -1472,12 +1469,14 @@ def findMin(m: T.Mapping[T.Any, V]) -> (_coconut.typing.Tuple[T.Any, V]):  #821 
     _coconut_where_k_2 = min(m) if m else None  #826 (line in Coconut source)
 
 
-    return (_coconut_where_k_2, m[_coconut_where_k_2]) if m else error("Map.findMin: empty map has no minimal element")  #825 (line in Coconut source)
-
+    if m:  #825 (line in Coconut source)
+        return (_coconut_where_k_2, m[_coconut_where_k_2])  #825 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Map.findMin: empty map has no minimal element")  #825 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMin)  #821 (line in Coconut source)
 
 
+@_coconut_tco  #829 (line in Coconut source)
 def findMax(m: T.Mapping[T.Any, V]) -> (_coconut.typing.Tuple[T.Any, V]):  #829 (line in Coconut source)
     """
     findMax :: Map k a -> (k, a)
@@ -1485,13 +1484,14 @@ def findMax(m: T.Mapping[T.Any, V]) -> (_coconut.typing.Tuple[T.Any, V]):  #829 
     _coconut_where_k_3 = max(m) if m else None  #834 (line in Coconut source)
 
 
-    return (_coconut_where_k_3, m[_coconut_where_k_3]) if m else error("Map.findMax: empty map has no maximal element")  #833 (line in Coconut source)
-
+    if m:  #833 (line in Coconut source)
+        return (_coconut_where_k_3, m[_coconut_where_k_3])  #833 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Map.findMax: empty map has no maximal element")  #833 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMax)  #829 (line in Coconut source)
 
 
-@_coconut_tco  #833 (line in Coconut source)
+@_coconut_tco  #837 (line in Coconut source)
 def deleteMin(m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:  #837 (line in Coconut source)
     """
     deleteMin :: Map k a -> Map k a
@@ -1663,21 +1663,37 @@ def isSubmapOfBy(eq: _coconut.typing.Callable[[V, W], bool], m1: T.Mapping[T.Any
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubmapOfBy)  #923 (line in Coconut source)
 
 
+@_coconut_tco  #930 (line in Coconut source)
 def isProperSubmapOf(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> bool:  #930 (line in Coconut source)
     """
     isProperSubmapOf :: (Ord k, Eq a) => Map k a -> Map k a -> Bool
     """  #933 (line in Coconut source)
-    return len(m1) < len(m2) and isSubmapOf(m1, m2)  #934 (line in Coconut source)
+    if TYPE_CHECKING:  #934 (line in Coconut source)
+        return len(m1) < len(m2) and isSubmapOf(m1, m2)  #934 (line in Coconut source)
+    else:  #934 (line in Coconut source)
+        _coconut_tail_operand_0 = len(m1) < len(m2)  #934 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #934 (line in Coconut source)
+            return _coconut_tail_operand_0  #934 (line in Coconut source)
+        return _coconut_tail_call_of(isSubmapOf)(m1, m2)  #934 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperSubmapOf)  #930 (line in Coconut source)
 
 
+@_coconut_tco  #937 (line in Coconut source)
 def isProperSubmapOfBy(eq: _coconut.typing.Callable[[V, W], bool], m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]) -> bool:  #937 (line in Coconut source)
     """
     isProperSubmapOfBy :: Ord k => (a -> b -> Bool) -> Map k a -> Map k b -> Bool
     """  #940 (line in Coconut source)
-    return len(m1) < len(m2) and isSubmapOfBy(eq, m1, m2)  #941 (line in Coconut source)
+    if TYPE_CHECKING:  #941 (line in Coconut source)
+        return len(m1) < len(m2) and isSubmapOfBy(eq, m1, m2)  #941 (line in Coconut source)
+    else:  #941 (line in Coconut source)
+        _coconut_tail_operand_1 = len(m1) < len(m2)  #941 (line in Coconut source)
+        if not _coconut_tail_operand_1:  #941 (line in Coconut source)
+            return _coconut_tail_operand_1  #941 (line in Coconut source)
+        return _coconut_tail_call_of(isSubmapOfBy)(eq, m1, m2)  #941 (line in Coconut source)
+
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperSubmapOfBy)  #937 (line in Coconut source)
@@ -1716,7 +1732,6 @@ def spanAntitone(pred: _coconut.typing.Callable[[T.Any], bool], m: T.Mapping[T.A
 
     return (lambda items: (frozendict(items[:_coconut_where_n_0]), frozendict(items[_coconut_where_n_0:])))(toList(m))  #965 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanAntitone)  #960 (line in Coconut source)
 
 
@@ -1750,11 +1765,10 @@ def splitRoot(m: T.Mapping[T.Any, V]) -> T.List[T.Mapping[T.Any, V]]:  #988 (lin
 
     return [take(_coconut_where_n_1, m), take(1, drop(_coconut_where_n_1, m)), drop(_coconut_where_n_1 + 1, m)] if m else []  #993 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitRoot)  #988 (line in Coconut source)
 
 
-@_coconut_tco  #993 (line in Coconut source)
+@_coconut_tco  #997 (line in Coconut source)
 def updateAt(func: _coconut.typing.Callable[[T.Any, V], Maybe[V]], i: int, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V]:  #997 (line in Coconut source)
     """
     updateAt :: (k -> a -> Maybe a) -> Int -> Map k a -> Map k a

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x811606e4
+# __coconut_hash__ = 0x5c886fd8
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Char/Lexer.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ parser that also skips newlines.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -233,6 +233,7 @@ def skipBlockComment(start: str, end: str) -> Parsec[Unit]:  #105 (line in Cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipBlockComment)  #105 (line in Coconut source)
 
 
+@_coconut_tco  #112 (line in Coconut source)
 def skipBlockCommentNested(start: str, end: str) -> Parsec[Unit]:  #112 (line in Coconut source)
     """
     skipBlockCommentNested :: MonadParsec e s m => Tokens s -> Tokens s -> m ()
@@ -246,13 +247,12 @@ def skipBlockCommentNested(start: str, end: str) -> Parsec[Unit]:  #112 (line in
 
 #: indentLevel :: MonadParsec e s m => m Pos
 #: -- the current column
-    return chunk(start).__bind__(lambda _: manyTill(_coconut_where_inside_0, chunk(end))).__fmap__(const(()))  #117 (line in Coconut source)
-
+    return _coconut_tail_call_of(chunk(start).__bind__(lambda _: manyTill(_coconut_where_inside_0, chunk(end))).__fmap__)(const(()))  #117 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipBlockCommentNested)  #112 (line in Coconut source)
 
 
-indentLevel: Parsec[Pos] = getSourcePos.__fmap__(((lambda _coconut_obj: _coconut_obj.sourceColumn) if TYPE_CHECKING else _coconut.operator.attrgetter("sourceColumn")))  #117 (line in Coconut source)
+indentLevel: Parsec[Pos] = getSourcePos.__fmap__(((lambda _coconut_obj: _coconut_obj.sourceColumn) if TYPE_CHECKING else _coconut.operator.attrgetter("sourceColumn")))  #126 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #126 (line in Coconut source)
 
 
@@ -626,31 +626,31 @@ async def _indented_some(spaces: T.Any, reference: Pos, indent: Maybe[Pos], fini
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_indented_some)  #213 (line in Coconut source)
 
 
+@_coconut_tco  #224 (line in Coconut source)
 def _items(reference: Pos, level: Pos, spaces: T.Any, item: T.Any) -> Parsec[T.List[T.Any]]:  #224 (line in Coconut source)
     """The items that are indented to level, up to a line that isn't indented past reference."""  #225 (line in Coconut source)
     @_coconut_tco  #226 (line in Coconut source)
-    def _coconut_where_step_0(_coconut_where_acc_0):  #226 (line in Coconut source)
-        return _coconut_tail_call_of(asParsec(spaces).__bind__(lambda _: indentLevel).__bind__)(lambda _coconut_where_actual_0: optional(eof).__bind__(_coconut_partial(_coconut_where_next_item_0, _coconut_where_acc_0, _coconut_where_actual_0)))  #227 (line in Coconut source)
+    def _coconut_where_step_0(acc):  #226 (line in Coconut source)
+        return _coconut_tail_call_of(asParsec(spaces).__bind__(lambda _: indentLevel).__bind__)(lambda actual: optional(eof).__bind__(_coconut_partial(_coconut_where_next_item_0, acc, actual)))  #227 (line in Coconut source)
 
     @_coconut_tco  #230 (line in Coconut source)
-    def _coconut_where_next_item_0(_coconut_where_so_far_0, _coconut_where_actual_0, _coconut_where_done_0):  #230 (line in Coconut source)
-        if (isinstance)(_coconut_where_done_0, Just) or _coconut_where_actual_0 <= reference:  #230 (line in Coconut source)
-            return _coconut_tail_call_of(pure)(_pushed(_coconut_where_so_far_0))  #230 (line in Coconut source)
-        if _coconut_where_actual_0 == level:  #230 (line in Coconut source)
-            return _coconut_tail_call_of(asParsec(item).__bind__)(lambda x: _coconut_where_step_0(_push(_coconut_where_so_far_0, x)))  #230 (line in Coconut source)
-        return _coconut_tail_call_of(incorrectIndent)(eq, level, _coconut_where_actual_0)  #230 (line in Coconut source)
+    def _coconut_where_next_item_0(so_far, actual, done):  #230 (line in Coconut source)
+        if (isinstance)(done, Just) or actual <= reference:  #230 (line in Coconut source)
+            return _coconut_tail_call_of(pure)(_pushed(so_far))  #230 (line in Coconut source)
+        if actual == level:  #230 (line in Coconut source)
+            return _coconut_tail_call_of(asParsec(item).__bind__)(lambda x: _coconut_where_step_0(_push(so_far, x)))  #230 (line in Coconut source)
+        return _coconut_tail_call_of(incorrectIndent)(eq, level, actual)  #230 (line in Coconut source)
 
 
 
-    return _coconut_where_step_0(())  #226 (line in Coconut source)
-
+    return _coconut_tail_call_of(_coconut_where_step_0)(())  #226 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_items)  #224 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #226 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #237 (line in Coconut source)
 
-@_coconut_tco  #226 (line in Coconut source)
+@_coconut_tco  #237 (line in Coconut source)
 def lineFold(spaces: Parsec[T.Any], action: _coconut.typing.Callable[[Parsec[Unit]], Parsec[_coconut_typevar_A_3]]) -> Parsec[_coconut_typevar_A_3]:  #237 (line in Coconut source)
     """
     lineFold :: MonadParsec e s m => m () -> (m () -> m a) -> m a
@@ -749,7 +749,6 @@ def _numbers(point: Parsec[T.Any], exponent: Parsec[T.Any], sign: Parsec[T.Any],
 
     return (digits.__bind__(lambda whole: option("", try_(_coconut_where_fraction_0)).__bind__(lambda part: option("", try_(_coconut_where_power_0)).__fmap__(lambda e: T.cast(Just[Scientific], _from_text(whole + part + e)).x))), digits.__bind__(lambda whole: (_coconut_where_fraction_0.__bind__(lambda part: option("", try_(_coconut_where_power_0)).__fmap__((_coconut_left_section(_coconut.operator.add, part)))).__alt__(_coconut_where_power_0).__fmap__(lambda rest: _Float(whole + rest)))))  #294 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_numbers)  #292 (line in Coconut source)
 
 
@@ -770,6 +769,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #317 (
 
 _coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", '_Float', 'Scientific', infer_variance=True)  #320 (line in Coconut source)
 
+@_coconut_tco  #320 (line in Coconut source)
 def signed(spaces: Parsec[T.Any], p: Parsec[_coconut_typevar_N_0]) -> Parsec[_coconut_typevar_N_0]:  #320 (line in Coconut source)
     """
     signed :: (MonadParsec e s m, Num a) => m () -> m a -> m a
@@ -779,8 +779,7 @@ def signed(spaces: Parsec[T.Any], p: Parsec[_coconut_typevar_N_0]) -> Parsec[_co
     _coconut_where_sign_0 = char("+").__fmap__(const(ident)).__alt__(char("-").__fmap__(const((_coconut_minus))))  #327 (line in Coconut source)
 
 
-    return option(ident, lexeme(spaces, _coconut_where_sign_0)).__bind__(lambda f: asParsec(p).__fmap__(f))  #326 (line in Coconut source)
-
+    return _coconut_tail_call_of(option(ident, lexeme(spaces, _coconut_where_sign_0)).__bind__)(lambda f: asParsec(p).__fmap__(f))  #326 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(signed)  #320 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x348746e2
+# __coconut_hash__ = 0x3d77860
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Data/Bitraversable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Bitraversable: traversals over both arguments of a Bifunctor.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -319,11 +319,10 @@ def bimapAccumL(f: _Step, g: _Step, init: T.Any, x: T.Any) -> (_coconut.typing.T
     --  right: a traversal in State
     """  #61 (line in Coconut source)
     _coconut_where_step_0 = (lambda h: (lambda a: State(lambda s: h(s, a)[::-1])))  #63 (line in Coconut source)
-    _coconut_where_y_0, _coconut_where_acc_0 = (_coconut_complex_partial(runState, {1: init}, 2, ()))(bitraverse(_coconut_where_step_0(f), _coconut_where_step_0(g), x))  #64 (line in Coconut source)
+    _coconut_where_y_0, _coconut_where_acc_0 = (runState)(bitraverse(_coconut_where_step_0(f), _coconut_where_step_0(g), x), init)  #64 (line in Coconut source)
 
 
     return (_coconut_where_acc_0, _coconut_where_y_0)  #62 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bimapAccumL)  #56 (line in Coconut source)
 
@@ -333,16 +332,16 @@ def bimapAccumR(f: _Step, g: _Step, init: T.Any, x: T.Any) -> (_coconut.typing.T
     bimapAccumR :: Bitraversable t => (a -> b -> (a, c)) -> (a -> d -> (a, e)) -> a -> t b d -> (a, t c e)
     """  #70 (line in Coconut source)
     _coconut_where_acc_1, _coconut_where_results_0 = mapAccumR(lambda s, e: (f if (isinstance)(e, Left) else g)(s, e.x), init, _bitoList(x))  #73 (line in Coconut source)
-    _coconut_where_put_back_0 = lambda rest, _coconut_where___0: (rest[1:], rest[0])  #74 (line in Coconut source)
+    _coconut_where_put_back_0 = lambda rest, _: (rest[1:], rest[0])  #74 (line in Coconut source)
     _coconut_where___0, _coconut_where_y_1 = bimapAccumL(_coconut_where_put_back_0, _coconut_where_put_back_0, _coconut_where_results_0, x)  #75 (line in Coconut source)
 
 
     return (_coconut_where_acc_1, _coconut_where_y_1)  #71 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bimapAccumR)  #67 (line in Coconut source)
 
 
+@_coconut_tco  #78 (line in Coconut source)
 def bimapAccumM(f: _coconut.typing.Callable[[T.Any, T.Any], T.Any], g: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any, x: T.Any) -> T.Any:  #78 (line in Coconut source)
     """
     bimapAccumM :: (Monad m, Bitraversable t) => (a -> b -> m (a, c)) -> (a -> d -> m (a, e)) -> a -> t b d -> m (a, t c e)
@@ -350,13 +349,12 @@ def bimapAccumM(f: _coconut.typing.Callable[[T.Any, T.Any], T.Any], g: _coconut.
     _coconut_where_step_1 = (lambda h: (lambda a: StateT(lambda s: (fmap)(_coconut.operator.itemgetter((_coconut.slice(None, None, -1))), h(s, a)))))  #83 (line in Coconut source)
 
 
-    return (fmap)(_coconut.operator.itemgetter((_coconut.slice(None, None, -1))), (_coconut_complex_partial(runStateT, {1: init}, 2, ()))(bitraverse(_coconut_where_step_1(f), _coconut_where_step_1(g), x)))  #82 (line in Coconut source)
-
+    return _coconut_tail_call_of((fmap))(_coconut.operator.itemgetter((_coconut.slice(None, None, -1))), (runStateT)(bitraverse(_coconut_where_step_1(f), _coconut_where_step_1(g), x), init))  #82 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bimapAccumM)  #78 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
 def biforAccumM(init: T.Any, x: T.Any, f: _coconut.typing.Callable[[T.Any, T.Any], T.Any], g: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> T.Any:  #86 (line in Coconut source)
     """
     biforAccumM :: (Monad m, Bitraversable t) => a -> t b d -> (a -> b -> m (a, c)) -> (a -> d -> m (a, e)) -> m (a, t c e)

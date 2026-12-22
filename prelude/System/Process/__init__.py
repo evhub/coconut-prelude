@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x268ac7e9
+# __coconut_hash__ = 0x79a11457
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/System/Process/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Handles, so System.IO's hGetContents, hPutStr, and hClose work on them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -564,11 +564,10 @@ def _create_process(cp: CreateProcess) -> (_coconut.typing.Tuple[Maybe, Maybe, M
 
     return (_maybe_pipe(_coconut_where_p_0.stdin), _maybe_pipe(_coconut_where_p_0.stdout), _maybe_pipe(_coconut_where_p_0.stderr), ProcessHandle(_coconut_where_p_0))  #128 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_create_process)  #127 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
 def createProcess(cp: CreateProcess) -> IO[(_coconut.typing.Tuple[Maybe[T.Any], Maybe[T.Any], Maybe[T.Any], ProcessHandle])]:  #132 (line in Coconut source)
     """
     createProcess :: CreateProcess -> IO (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle)
@@ -655,11 +654,10 @@ def _interactive(cp: CreateProcess) -> (_coconut.typing.Tuple[T.Any, T.Any, T.An
 
     return (_coconut_where_p_1.stdin, _coconut_where_p_1.stdout, _coconut_where_p_1.stderr, ProcessHandle(_coconut_where_p_1))  #202 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_interactive)  #201 (line in Coconut source)
 
 
-@_coconut_tco  #202 (line in Coconut source)
+@_coconut_tco  #206 (line in Coconut source)
 def runInteractiveProcess(executable: str, args: _coconut.typing.Iterable[str], cwd: Maybe[str], env: Maybe[T.Any]) -> IO[(_coconut.typing.Tuple[T.Any, T.Any, T.Any, ProcessHandle])]:  #206 (line in Coconut source)
     """
     runInteractiveProcess :: FilePath -> [String] -> Maybe FilePath -> Maybe [(String, String)] -> IO (Handle, Handle, Handle, ProcessHandle)
@@ -877,7 +875,6 @@ def _run(cp: CreateProcess, stdin: str) -> (_coconut.typing.Tuple[ExitCode, str,
 
     return (_exit_code(_coconut_where_p_2.returncode), _coconut_where_out_0 or "", _coconut_where_err_0 or "")  #316 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #315 (line in Coconut source)
 
 
@@ -909,11 +906,10 @@ def _read(cp: CreateProcess, stdin: str) -> str:  #327 (line in Coconut source)
 
     return ident(_coconut_where_out_1 or "", side_effect=lambda _: _check("readCreateProcess", cp, _exit_code(_coconut_where_p_3.returncode)))  #328 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #327 (line in Coconut source)
 
 
-@_coconut_tco  #328 (line in Coconut source)
+@_coconut_tco  #333 (line in Coconut source)
 def readCreateProcessWithExitCode(cp: CreateProcess, stdin: str) -> IO[(_coconut.typing.Tuple[ExitCode, str, str])]:  #333 (line in Coconut source)
     """
     readCreateProcessWithExitCode :: CreateProcess -> String -> IO (ExitCode, String, String)

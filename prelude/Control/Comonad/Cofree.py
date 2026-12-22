@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6cee0d3f
+# __coconut_hash__ = 0xfd9e0927
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Control/Comonad/Cofree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ only computed when they're looked at, so it can be infinite.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -233,6 +233,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(coiterW)  #93 (line in Coconut 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #100 (line in Coconut source)
 _coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #100 (line in Coconut source)
 
+@_coconut_tco  #100 (line in Coconut source)
 def unfold(func: _coconut.typing.Callable[[_coconut_typevar_B_3], (_coconut.typing.Tuple[_coconut_typevar_A_2, T.Any])], seed: _coconut_typevar_B_3) -> Cofree[_coconut_typevar_A_2]:  #100 (line in Coconut source)
     """
     unfold :: Functor f => (b -> (a, f b)) -> b -> Cofree f a
@@ -240,13 +241,12 @@ def unfold(func: _coconut.typing.Callable[[_coconut_typevar_B_3], (_coconut.typi
     _coconut_where_x_0, _coconut_where_seeds_0 = func(seed)  #105 (line in Coconut source)
 
 
-    return Cofree.lazy(_coconut_where_x_0, lambda: fmap(_coconut_partial(unfold, func), _coconut_where_seeds_0))  #104 (line in Coconut source)
-
+    return _coconut_tail_call_of(Cofree.lazy)(_coconut_where_x_0, lambda: fmap(_coconut_partial(unfold, func), _coconut_where_seeds_0))  #104 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfold)  #100 (line in Coconut source)
 
 
-@_coconut_tco  #104 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
 def unfoldM(func: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> T.Any:  #108 (line in Coconut source)
     """
     unfoldM :: (Traversable f, Monad m) => (b -> m (a, f b)) -> b -> m (Cofree f a)
@@ -323,12 +323,14 @@ def shoots(func: _coconut.typing.Callable[[T.Any], T.Any], w: Cofree[T.Any]) -> 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(shoots)  #131 (line in Coconut source)
 
 
+@_coconut_tco  #139 (line in Coconut source)
 def _traverse_where(func: _coconut.typing.Callable[[T.Any], T.Any], pred: _coconut.typing.Callable[[T.List[T.Any]], bool], w: Cofree[T.Any]) -> T.Any:  #139 (line in Coconut source)
     _coconut_where_below_0 = traverse(_coconut_partial(_traverse_where, func, pred), w.tail)  #144 (line in Coconut source)
 
 
-    return (liftA2(Cofree, func(w.head), _coconut_where_below_0) if pred(list(toList(w.tail))) else fmap(lambda tail: Cofree(w.head, tail), _coconut_where_below_0))  #140 (line in Coconut source)
-
+    if pred(list(toList(w.tail))):  #140 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(Cofree, func(w.head), _coconut_where_below_0)  #140 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda tail: Cofree(w.head, tail), _coconut_where_below_0)  #140 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_traverse_where)  #139 (line in Coconut source)
 

@@ -1,0 +1,16 @@
+"""
+UnliftIO.Timeout (the unliftio package): System.Timeout, for any MonadUnliftIO.
+"""
+
+
+import prelude.System.Timeout as _Timeout
+from prelude.Control.Monad.IO.Unlift import unlifted
+
+
+# (taking actions, in the arguments with these positions)
+timeout = unlifted(_Timeout.timeout, 1)
+
+
+__all__ = [
+    "timeout",
+]

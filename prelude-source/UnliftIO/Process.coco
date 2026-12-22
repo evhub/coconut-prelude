@@ -1,0 +1,78 @@
+"""
+UnliftIO.Process (the unliftio package): System.Process, for any MonadUnliftIO.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.System.Process import (
+    ShellCommand,
+    RawCommand,
+    Inherit,
+    UseHandle,
+    CreatePipe,
+    NoStream,
+    CreateProcess,
+    CmdSpec,
+    StdStream,
+    ProcessHandle,
+    shell,
+    proc,
+    showCommandForUser,
+)  # NOQA (re-exported)
+import prelude.System.Process as _Process
+from prelude.Control.Monad.IO.Unlift import lifted, unlifted
+
+createPipe: T.Any = liftIO(_Process.createPipe)
+createPipeFd: T.Any = liftIO(_Process.createPipeFd)
+createProcess = lifted(_Process.createProcess)
+createProcess_ = lifted(_Process.createProcess_)
+callProcess = lifted(_Process.callProcess)
+callCommand = lifted(_Process.callCommand)
+spawnProcess = lifted(_Process.spawnProcess)
+spawnCommand = lifted(_Process.spawnCommand)
+readCreateProcess = lifted(_Process.readCreateProcess)
+readProcess = lifted(_Process.readProcess)
+readCreateProcessWithExitCode = lifted(_Process.readCreateProcessWithExitCode)
+readProcessWithExitCode = lifted(_Process.readProcessWithExitCode)
+waitForProcess = lifted(_Process.waitForProcess)
+getProcessExitCode = lifted(_Process.getProcessExitCode)
+terminateProcess = lifted(_Process.terminateProcess)
+interruptProcessGroupOf = lifted(_Process.interruptProcessGroupOf)
+
+# (taking actions, in the arguments with these positions)
+withCreateProcess = unlifted(_Process.withCreateProcess, 1)
+
+
+__all__ = [
+    "ShellCommand",
+    "RawCommand",
+    "Inherit",
+    "UseHandle",
+    "CreatePipe",
+    "NoStream",
+    "CreateProcess",
+    "CmdSpec",
+    "StdStream",
+    "ProcessHandle",
+    "createProcess",
+    "createProcess_",
+    "shell",
+    "proc",
+    "callProcess",
+    "callCommand",
+    "spawnProcess",
+    "spawnCommand",
+    "readCreateProcess",
+    "readProcess",
+    "readCreateProcessWithExitCode",
+    "readProcessWithExitCode",
+    "withCreateProcess",
+    "showCommandForUser",
+    "waitForProcess",
+    "getProcessExitCode",
+    "terminateProcess",
+    "interruptProcessGroupOf",
+    "createPipe",
+    "createPipeFd",
+]

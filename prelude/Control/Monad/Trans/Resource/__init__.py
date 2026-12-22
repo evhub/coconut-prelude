@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6206ec91
+# __coconut_hash__ = 0xcdde1867
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/Resource/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ of what allocates it. release frees one early.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -832,19 +832,20 @@ def resourceForkIO(m: T.Any) -> ResourceT:  #305 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(resourceForkIO)  #305 (line in Coconut source)
 
 
+@_coconut_tco  #317 (line in Coconut source)
 def _register(state: InternalState, free: _coconut.typing.Callable[[ReleaseType], IO[T.Any]]) -> IO[ReleaseKey]:  #317 (line in Coconut source)
     if TYPE_CHECKING:  #319 (line in Coconut source)
-        def _coconut_where_registered_0(_coconut_where_releases_0: ReleaseMap) -> (_coconut.typing.Tuple[ReleaseMap, ReleaseKey]):  #319 (line in Coconut source)
+        def _coconut_where_registered_0(releases: ReleaseMap) -> (_coconut.typing.Tuple[ReleaseMap, ReleaseKey]):  #319 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #319 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_1(_coconut_where_releases_0: ReleaseMap) -> None:  #319 (line in Coconut source)
-            if _coconut.isinstance(_coconut_where_releases_0, _Open) or _coconut.isinstance(_coconut_where_releases_0, _Closed):  #319 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1(releases: ReleaseMap) -> None:  #319 (line in Coconut source)
+            if _coconut.isinstance(releases, _Open) or _coconut.isinstance(releases, _Closed):  #319 (line in Coconut source)
                 pass  #319 (line in Coconut source)
             else:  #319 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_where_releases_0)  #319 (line in Coconut source)
+                _coconut.match_must_be_total(releases)  #319 (line in Coconut source)
 
     else:  #319 (line in Coconut source)
-        @_coconut_match_params('1 releases', {"_coconut_where_releases_0": 'ReleaseMap', "return": '(_coconut.typing.Tuple[ReleaseMap, ReleaseKey])'}, closure={"ReleaseMap": lambda: ReleaseMap, "_coconut": lambda: _coconut, "ReleaseKey": lambda: ReleaseKey})  #319 (line in Coconut source)
+        @_coconut_match_params('1 releases', {"releases": 'ReleaseMap', "return": '(_coconut.typing.Tuple[ReleaseMap, ReleaseKey])'}, closure={"ReleaseMap": lambda: ReleaseMap, "_coconut": lambda: _coconut, "ReleaseKey": lambda: ReleaseKey})  #319 (line in Coconut source)
         def _coconut_where_registered_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #319 (line in Coconut source)
 
             _coconut_match_check_3 = False  # type: _coconut.bool  #319 (line in Coconut source)
@@ -858,13 +859,13 @@ def _register(state: InternalState, free: _coconut.typing.Callable[[ReleaseType]
                     _coconut_match_set_name_key = _coconut_sentinel  #321 (line in Coconut source)
                     _coconut_match_set_name_threads = _coconut_sentinel  #321 (line in Coconut source)
                     _coconut_match_set_name_releases = _coconut_sentinel  #321 (line in Coconut source)
-                    _coconut_where_key_0 = _coconut_sentinel  #321 (line in Coconut source)
-                    _coconut_where_threads_0 = _coconut_sentinel  #321 (line in Coconut source)
-                    _coconut_where_releases_0 = _coconut_sentinel  #321 (line in Coconut source)
+                    key = _coconut_sentinel  #321 (line in Coconut source)
+                    threads = _coconut_sentinel  #321 (line in Coconut source)
+                    releases = _coconut_sentinel  #321 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #321 (line in Coconut source)
                     _coconut_match_temp_10 = _coconut_match_args[0]  #321 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_10, _Open):  #321 (line in Coconut source)
-                        _coconut_match_temp_11 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is _Open and _coconut.len(_coconut_match_temp_10) == 3 else _coconut_match_data_fields(_coconut_match_temp_10, _Open, '_Open', 3)  #321 (line in Coconut source)
+                        _coconut_match_temp_11 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is _Open and _coconut.len(_coconut_match_temp_10) == 3 else _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is _Open and _coconut.len(_coconut_match_temp_10) == 3 else _coconut_match_data_fields(_coconut_match_temp_10, _Open, '_Open', 3)  #321 (line in Coconut source)
                         if _coconut_match_temp_11 is not None:  #321 (line in Coconut source)
                             _coconut_match_set_name_key = _coconut_match_temp_11[0]  #321 (line in Coconut source)
                             _coconut_match_set_name_threads = _coconut_match_temp_11[1]  #321 (line in Coconut source)
@@ -872,11 +873,11 @@ def _register(state: InternalState, free: _coconut.typing.Callable[[ReleaseType]
                             if not _coconut_match_kwargs:  #321 (line in Coconut source)
                                 _coconut_match_check_3 = True  #321 (line in Coconut source)
                 if _coconut_match_check_3:  #321 (line in Coconut source)
-                    _coconut_where_key_0 = _coconut_match_set_name_key  #321 (line in Coconut source)
-                    _coconut_where_threads_0 = _coconut_match_set_name_threads  #321 (line in Coconut source)
-                    _coconut_where_releases_0 = _coconut_match_set_name_releases  #321 (line in Coconut source)
+                    key = _coconut_match_set_name_key  #321 (line in Coconut source)
+                    threads = _coconut_match_set_name_threads  #321 (line in Coconut source)
+                    releases = _coconut_match_set_name_releases  #321 (line in Coconut source)
 
-                    return (_Open(_coconut_where_key_0 + 1, _coconut_where_threads_0, _coconut_where_releases_0 | {_coconut_where_key_0: free}), ReleaseKey(state, _coconut_where_key_0))  #322 (line in Coconut source)
+                    return (_Open(key + 1, threads, releases | {key: free}), ReleaseKey(state, key))  #322 (line in Coconut source)
 
             if not _coconut_match_check_3:  #323 (line in Coconut source)
                 if TYPE_CHECKING:  #323 (line in Coconut source)
@@ -884,7 +885,7 @@ def _register(state: InternalState, free: _coconut.typing.Callable[[ReleaseType]
                 if _coconut_match_args_len == 1:  #323 (line in Coconut source)
                     _coconut_match_temp_12 = _coconut_match_args[0]  #323 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_12, _Closed):  #323 (line in Coconut source)
-                        _coconut_match_temp_13 = _coconut_match_temp_12 if _coconut_type(_coconut_match_temp_12) is _Closed and _coconut.len(_coconut_match_temp_12) == 0 else _coconut_match_data_fields(_coconut_match_temp_12, _Closed, '_Closed', 0)  #323 (line in Coconut source)
+                        _coconut_match_temp_13 = _coconut_match_temp_12 if _coconut_type(_coconut_match_temp_12) is _Closed and _coconut.len(_coconut_match_temp_12) == 0 else _coconut_match_temp_12 if _coconut_type(_coconut_match_temp_12) is _Closed and _coconut.len(_coconut_match_temp_12) == 0 else _coconut_match_data_fields(_coconut_match_temp_12, _Closed, '_Closed', 0)  #323 (line in Coconut source)
                         if _coconut_match_temp_13 is not None:  #323 (line in Coconut source)
                             if not _coconut_match_kwargs:  #323 (line in Coconut source)
                                 _coconut_match_check_3 = True  #323 (line in Coconut source)
@@ -900,19 +901,19 @@ def _register(state: InternalState, free: _coconut.typing.Callable[[ReleaseType]
 
 
 
-    return atomicModifyIORef(state, _coconut_where_registered_0)  #318 (line in Coconut source)
-
+    return _coconut_tail_call_of(atomicModifyIORef)(state, _coconut_where_registered_0)  #318 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_register)  #317 (line in Coconut source)
 
 
+@_coconut_tco  #327 (line in Coconut source)
 def _unregister(key: ReleaseKey) -> IO[Maybe[_coconut.typing.Callable[[ReleaseType], IO[T.Any]]]]:  #327 (line in Coconut source)
     if TYPE_CHECKING:  #329 (line in Coconut source)
-        def _coconut_where_unregistered_0(_coconut_where_releases_1: ReleaseMap) -> (_coconut.typing.Tuple[ReleaseMap, Maybe[_coconut.typing.Callable[[ReleaseType], IO[T.Any]]]]):  #329 (line in Coconut source)
+        def _coconut_where_unregistered_0(releases: ReleaseMap) -> (_coconut.typing.Tuple[ReleaseMap, Maybe[_coconut.typing.Callable[[ReleaseType], IO[T.Any]]]]):  #329 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #329 (line in Coconut source)
     else:  #329 (line in Coconut source)
-        @_coconut_match_params('0 releases', {"_coconut_where_releases_1": 'ReleaseMap', "return": '(_coconut.typing.Tuple[ReleaseMap, Maybe[_coconut.typing.Callable[[ReleaseType], IO[T.Any]]]])'}, closure={"ReleaseMap": lambda: ReleaseMap, "_coconut": lambda: _coconut, "Maybe": lambda: Maybe, "ReleaseType": lambda: ReleaseType, "IO": lambda: IO, "T": lambda: T})  #329 (line in Coconut source)
+        @_coconut_match_params('0 releases', {"releases": 'ReleaseMap', "return": '(_coconut.typing.Tuple[ReleaseMap, Maybe[_coconut.typing.Callable[[ReleaseType], IO[T.Any]]]])'}, closure={"ReleaseMap": lambda: ReleaseMap, "_coconut": lambda: _coconut, "Maybe": lambda: Maybe, "ReleaseType": lambda: ReleaseType, "IO": lambda: IO, "T": lambda: T})  #329 (line in Coconut source)
         def _coconut_where_unregistered_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #329 (line in Coconut source)
 
             _coconut_match_check_4 = False  # type: _coconut.bool  #329 (line in Coconut source)
@@ -926,13 +927,13 @@ def _unregister(key: ReleaseKey) -> IO[Maybe[_coconut.typing.Callable[[ReleaseTy
                     _coconut_match_set_name_next_key = _coconut_sentinel  #331 (line in Coconut source)
                     _coconut_match_set_name_threads = _coconut_sentinel  #331 (line in Coconut source)
                     _coconut_match_set_name_releases = _coconut_sentinel  #331 (line in Coconut source)
-                    _coconut_where_next_key_0 = _coconut_sentinel  #331 (line in Coconut source)
-                    _coconut_where_threads_1 = _coconut_sentinel  #331 (line in Coconut source)
-                    _coconut_where_releases_1 = _coconut_sentinel  #331 (line in Coconut source)
+                    next_key = _coconut_sentinel  #331 (line in Coconut source)
+                    threads = _coconut_sentinel  #331 (line in Coconut source)
+                    releases = _coconut_sentinel  #331 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #331 (line in Coconut source)
                     _coconut_match_temp_14 = _coconut_match_args[0]  #331 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_14, _Open):  #331 (line in Coconut source)
-                        _coconut_match_temp_15 = _coconut_match_temp_14 if _coconut_type(_coconut_match_temp_14) is _Open and _coconut.len(_coconut_match_temp_14) == 3 else _coconut_match_data_fields(_coconut_match_temp_14, _Open, '_Open', 3)  #331 (line in Coconut source)
+                        _coconut_match_temp_15 = _coconut_match_temp_14 if _coconut_type(_coconut_match_temp_14) is _Open and _coconut.len(_coconut_match_temp_14) == 3 else _coconut_match_temp_14 if _coconut_type(_coconut_match_temp_14) is _Open and _coconut.len(_coconut_match_temp_14) == 3 else _coconut_match_data_fields(_coconut_match_temp_14, _Open, '_Open', 3)  #331 (line in Coconut source)
                         if _coconut_match_temp_15 is not None:  #331 (line in Coconut source)
                             _coconut_match_set_name_next_key = _coconut_match_temp_15[0]  #331 (line in Coconut source)
                             _coconut_match_set_name_threads = _coconut_match_temp_15[1]  #331 (line in Coconut source)
@@ -940,12 +941,12 @@ def _unregister(key: ReleaseKey) -> IO[Maybe[_coconut.typing.Callable[[ReleaseTy
                             if not _coconut_match_kwargs:  #331 (line in Coconut source)
                                 _coconut_match_check_4 = True  #331 (line in Coconut source)
                 if _coconut_match_check_4:  #331 (line in Coconut source)
-                    _coconut_where_next_key_0 = _coconut_match_set_name_next_key  #331 (line in Coconut source)
-                    _coconut_where_threads_1 = _coconut_match_set_name_threads  #331 (line in Coconut source)
-                    _coconut_where_releases_1 = _coconut_match_set_name_releases  #331 (line in Coconut source)
-                    if key.key in _coconut_where_releases_1:  #331 (line in Coconut source)
+                    next_key = _coconut_match_set_name_next_key  #331 (line in Coconut source)
+                    threads = _coconut_match_set_name_threads  #331 (line in Coconut source)
+                    releases = _coconut_match_set_name_releases  #331 (line in Coconut source)
+                    if key.key in releases:  #331 (line in Coconut source)
 
-                        return (_Open(_coconut_where_next_key_0, _coconut_where_threads_1, frozendict({k: free for k, free in _coconut_where_releases_1.items() if k != key.key})), Just(_coconut_where_releases_1[key.key]))  #332 (line in Coconut source)
+                        return (_Open(next_key, threads, frozendict({k: free for k, free in releases.items() if k != key.key})), Just(releases[key.key]))  #332 (line in Coconut source)
                     else:  #331 (line in Coconut source)
                         _coconut_match_check_4 = False  #331 (line in Coconut source)
 
@@ -953,16 +954,16 @@ def _unregister(key: ReleaseKey) -> IO[Maybe[_coconut.typing.Callable[[ReleaseTy
                 if TYPE_CHECKING:  #336 (line in Coconut source)
                     _coconut_match_args = _coconut_match_args_orig  #336 (line in Coconut source)
                     _coconut_match_set_name_releases = _coconut_sentinel  #336 (line in Coconut source)
-                    _coconut_where_releases_1 = _coconut_sentinel  #336 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("_coconut_where_releases_1" in _coconut_match_kwargs)):  #336 (line in Coconut source)
-                    _coconut_match_temp_16 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("_coconut_where_releases_1")  #336 (line in Coconut source)
+                    releases = _coconut_sentinel  #336 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("releases" in _coconut_match_kwargs)):  #336 (line in Coconut source)
+                    _coconut_match_temp_16 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("releases")  #336 (line in Coconut source)
                     _coconut_match_set_name_releases = _coconut_match_temp_16  #336 (line in Coconut source)
                     if not _coconut_match_kwargs:  #336 (line in Coconut source)
                         _coconut_match_check_4 = True  #336 (line in Coconut source)
                 if _coconut_match_check_4:  #336 (line in Coconut source)
-                    _coconut_where_releases_1 = _coconut_match_set_name_releases  #336 (line in Coconut source)
+                    releases = _coconut_match_set_name_releases  #336 (line in Coconut source)
 
-                    return (_coconut_where_releases_1, nothing)  #336 (line in Coconut source)
+                    return (releases, nothing)  #336 (line in Coconut source)
 
 
 
@@ -972,26 +973,26 @@ def _unregister(key: ReleaseKey) -> IO[Maybe[_coconut.typing.Callable[[ReleaseTy
 
 
 
-    return atomicModifyIORef(key.state, _coconut_where_unregistered_0)  #328 (line in Coconut source)
-
+    return _coconut_tail_call_of(atomicModifyIORef)(key.state, _coconut_where_unregistered_0)  #328 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unregister)  #327 (line in Coconut source)
 
 
+@_coconut_tco  #339 (line in Coconut source)
 def _enter(state: InternalState) -> IO[Unit]:  #339 (line in Coconut source)
     """Counts another thread as using the resources."""  #340 (line in Coconut source)
     if TYPE_CHECKING:  #342 (line in Coconut source)
-        def _coconut_where_entered_0(_coconut_where_releases_2: ReleaseMap) -> (_coconut.typing.Tuple[ReleaseMap, Unit]):  #342 (line in Coconut source)
+        def _coconut_where_entered_0(releases: ReleaseMap) -> (_coconut.typing.Tuple[ReleaseMap, Unit]):  #342 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #342 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_2(_coconut_where_releases_2: ReleaseMap) -> None:  #342 (line in Coconut source)
-            if _coconut.isinstance(_coconut_where_releases_2, _Open) or _coconut.isinstance(_coconut_where_releases_2, _Closed):  #342 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_2(releases: ReleaseMap) -> None:  #342 (line in Coconut source)
+            if _coconut.isinstance(releases, _Open) or _coconut.isinstance(releases, _Closed):  #342 (line in Coconut source)
                 pass  #342 (line in Coconut source)
             else:  #342 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_where_releases_2)  #342 (line in Coconut source)
+                _coconut.match_must_be_total(releases)  #342 (line in Coconut source)
 
     else:  #342 (line in Coconut source)
-        @_coconut_match_params('1 releases', {"_coconut_where_releases_2": 'ReleaseMap', "return": '(_coconut.typing.Tuple[ReleaseMap, Unit])'}, closure={"ReleaseMap": lambda: ReleaseMap, "_coconut": lambda: _coconut, "Unit": lambda: Unit})  #342 (line in Coconut source)
+        @_coconut_match_params('1 releases', {"releases": 'ReleaseMap', "return": '(_coconut.typing.Tuple[ReleaseMap, Unit])'}, closure={"ReleaseMap": lambda: ReleaseMap, "_coconut": lambda: _coconut, "Unit": lambda: Unit})  #342 (line in Coconut source)
         def _coconut_where_entered_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #342 (line in Coconut source)
 
             _coconut_match_check_5 = False  # type: _coconut.bool  #342 (line in Coconut source)
@@ -1005,13 +1006,13 @@ def _enter(state: InternalState) -> IO[Unit]:  #339 (line in Coconut source)
                     _coconut_match_set_name_next_key = _coconut_sentinel  #344 (line in Coconut source)
                     _coconut_match_set_name_threads = _coconut_sentinel  #344 (line in Coconut source)
                     _coconut_match_set_name_releases = _coconut_sentinel  #344 (line in Coconut source)
-                    _coconut_where_next_key_1 = _coconut_sentinel  #344 (line in Coconut source)
-                    _coconut_where_threads_2 = _coconut_sentinel  #344 (line in Coconut source)
-                    _coconut_where_releases_2 = _coconut_sentinel  #344 (line in Coconut source)
+                    next_key = _coconut_sentinel  #344 (line in Coconut source)
+                    threads = _coconut_sentinel  #344 (line in Coconut source)
+                    releases = _coconut_sentinel  #344 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #344 (line in Coconut source)
                     _coconut_match_temp_17 = _coconut_match_args[0]  #344 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_17, _Open):  #344 (line in Coconut source)
-                        _coconut_match_temp_18 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is _Open and _coconut.len(_coconut_match_temp_17) == 3 else _coconut_match_data_fields(_coconut_match_temp_17, _Open, '_Open', 3)  #344 (line in Coconut source)
+                        _coconut_match_temp_18 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is _Open and _coconut.len(_coconut_match_temp_17) == 3 else _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is _Open and _coconut.len(_coconut_match_temp_17) == 3 else _coconut_match_data_fields(_coconut_match_temp_17, _Open, '_Open', 3)  #344 (line in Coconut source)
                         if _coconut_match_temp_18 is not None:  #344 (line in Coconut source)
                             _coconut_match_set_name_next_key = _coconut_match_temp_18[0]  #344 (line in Coconut source)
                             _coconut_match_set_name_threads = _coconut_match_temp_18[1]  #344 (line in Coconut source)
@@ -1019,11 +1020,11 @@ def _enter(state: InternalState) -> IO[Unit]:  #339 (line in Coconut source)
                             if not _coconut_match_kwargs:  #344 (line in Coconut source)
                                 _coconut_match_check_5 = True  #344 (line in Coconut source)
                 if _coconut_match_check_5:  #344 (line in Coconut source)
-                    _coconut_where_next_key_1 = _coconut_match_set_name_next_key  #344 (line in Coconut source)
-                    _coconut_where_threads_2 = _coconut_match_set_name_threads  #344 (line in Coconut source)
-                    _coconut_where_releases_2 = _coconut_match_set_name_releases  #344 (line in Coconut source)
+                    next_key = _coconut_match_set_name_next_key  #344 (line in Coconut source)
+                    threads = _coconut_match_set_name_threads  #344 (line in Coconut source)
+                    releases = _coconut_match_set_name_releases  #344 (line in Coconut source)
 
-                    return (_Open(_coconut_where_next_key_1, _coconut_where_threads_2 + 1, _coconut_where_releases_2), ())  #344 (line in Coconut source)
+                    return (_Open(next_key, threads + 1, releases), ())  #344 (line in Coconut source)
 
             if not _coconut_match_check_5:  #345 (line in Coconut source)
                 if TYPE_CHECKING:  #345 (line in Coconut source)
@@ -1031,7 +1032,7 @@ def _enter(state: InternalState) -> IO[Unit]:  #339 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #345 (line in Coconut source)
                     _coconut_match_temp_19 = _coconut_match_args[0]  #345 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_19, _Closed):  #345 (line in Coconut source)
-                        _coconut_match_temp_20 = _coconut_match_temp_19 if _coconut_type(_coconut_match_temp_19) is _Closed and _coconut.len(_coconut_match_temp_19) == 0 else _coconut_match_data_fields(_coconut_match_temp_19, _Closed, '_Closed', 0)  #345 (line in Coconut source)
+                        _coconut_match_temp_20 = _coconut_match_temp_19 if _coconut_type(_coconut_match_temp_19) is _Closed and _coconut.len(_coconut_match_temp_19) == 0 else _coconut_match_temp_19 if _coconut_type(_coconut_match_temp_19) is _Closed and _coconut.len(_coconut_match_temp_19) == 0 else _coconut_match_data_fields(_coconut_match_temp_19, _Closed, '_Closed', 0)  #345 (line in Coconut source)
                         if _coconut_match_temp_20 is not None:  #345 (line in Coconut source)
                             if not _coconut_match_kwargs:  #345 (line in Coconut source)
                                 _coconut_match_check_5 = True  #345 (line in Coconut source)
@@ -1047,8 +1048,7 @@ def _enter(state: InternalState) -> IO[Unit]:  #339 (line in Coconut source)
 
 
 
-    return atomicModifyIORef(state, _coconut_where_entered_0)  #341 (line in Coconut source)
-
+    return _coconut_tail_call_of(atomicModifyIORef)(state, _coconut_where_entered_0)  #341 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_enter)  #339 (line in Coconut source)
 

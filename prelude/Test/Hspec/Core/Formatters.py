@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeca62ef5
+# __coconut_hash__ = 0xfc1e410
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Formatters.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ those, whose fields are actions in FormatM:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -573,12 +573,12 @@ def _indent_by(indentation: str, message: str) -> FormatM[T.Any]:  #255 (line in
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_indent_by)  #255 (line in Coconut source)
 
 
+@_coconut_tco  #259 (line in Coconut source)
 def _times(duration: float) -> FormatM[str]:  #259 (line in Coconut source)
     _coconut_where_ms_0 = int(duration * 1000)  #261 (line in Coconut source)
 
 
-    return (fmap)(lambda wanted: " ({_coconut_format_0}ms)".format(_coconut_format_0=(_coconut_where_ms_0)) if wanted and _coconut_where_ms_0 else "", getConfigValue(((lambda _coconut_obj: _coconut_obj.printTimes) if TYPE_CHECKING else _coconut.operator.attrgetter("printTimes"))))  #260 (line in Coconut source)
-
+    return _coconut_tail_call_of((fmap))(lambda wanted: " ({_coconut_format_0}ms)".format(_coconut_format_0=(_coconut_where_ms_0)) if wanted and _coconut_where_ms_0 else "", getConfigValue(((lambda _coconut_obj: _coconut_obj.printTimes) if TYPE_CHECKING else _coconut.operator.attrgetter("printTimes"))))  #260 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_times)  #259 (line in Coconut source)
 
@@ -862,7 +862,6 @@ def formatRequirement(path: Path) -> str:  #312 (line in Coconut source)
 
 
     return (_coconut_where_groups_0[0] + " " if len(_coconut_where_groups_0) == 1 else "".join((group + ", " for group in _coconut_where_groups_0))) + path[1]  #318 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatRequirement)  #312 (line in Coconut source)
 

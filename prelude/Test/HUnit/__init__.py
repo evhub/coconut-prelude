@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa29088d8
+# __coconut_hash__ = 0x581f9
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Test/HUnit/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ label: label("name", t) makes a Test out of t, as test does, and names it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -355,12 +355,12 @@ def _raise(exc: BaseException) -> T.NoReturn:  #104 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raise)  #104 (line in Coconut source)
 
 
+@_coconut_tco  #108 (line in Coconut source)
 def _shown(x: T.Any) -> str:  #108 (line in Coconut source)
     _coconut_where_shown_0 = safe_call(show, x)  #110 (line in Coconut source)
 
 
-    return T.cast(str, repr(x) if _coconut_where_shown_0.error else _coconut_where_shown_0.result)  #109 (line in Coconut source)
-
+    return _coconut_tail_call_of(T.cast)(str, repr(x) if _coconut_where_shown_0.error else _coconut_where_shown_0.result)  #109 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown)  #108 (line in Coconut source)
 
@@ -1425,21 +1425,21 @@ def performTest(reportStart: _coconut.typing.Callable[[State, T.Any], IO[T.Any]]
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(performTest)  #320 (line in Coconut source)
 
 
+@_coconut_tco  #338 (line in Coconut source)
 def _perform(reportStart: _coconut.typing.Callable[[State, T.Any], IO[T.Any]], reportError: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]], reportFailure: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]], so_far: (_coconut.typing.Tuple[Counts, T.Any]), case_: (_coconut.typing.Tuple[Path, Assertion]),) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #338 (line in Coconut source)
     _coconut_where_done_0, _coconut_where_us_0 = so_far  #346 (line in Coconut source)
     _coconut_where_path_0, _coconut_where_assertion_0 = case_  #347 (line in Coconut source)
     _coconut_where_tried_0 = _coconut_where_done_0._replace(tried=_coconut_where_done_0.tried + 1)  #348 (line in Coconut source)
 
     @_coconut_tco  #350 (line in Coconut source)
-    def _coconut_where_report_0(_coconut_where_us2_0: T.Any, _coconut_where_result_0: Result) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #350 (line in Coconut source)
-        return _coconut_tail_call_of(_reported)(_coconut_where_result_0, _coconut_where_tried_0, _coconut_where_path_0, _coconut_where_us2_0, reportError, reportFailure)  #351 (line in Coconut source)
+    def _coconut_where_report_0(us2: T.Any, result: Result) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #350 (line in Coconut source)
+        return _coconut_tail_call_of(_reported)(result, _coconut_where_tried_0, _coconut_where_path_0, us2, reportError, reportFailure)  #351 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_report_0, None, {"T": lambda: T, "Result": lambda: Result, "IO": lambda: IO, "_coconut": lambda: _coconut, "Counts": lambda: Counts})  #350 (line in Coconut source)
 
 
-    return (bind)(reportStart(State(_coconut_where_path_0, _coconut_where_done_0), _coconut_where_us_0), (lambda _coconut_where_us2_0: (bind)(performTestCase(_coconut_where_assertion_0), _coconut_partial(_coconut_where_report_0, _coconut_where_us2_0))))  #345 (line in Coconut source)
-
+    return _coconut_tail_call_of((bind))(reportStart(State(_coconut_where_path_0, _coconut_where_done_0), _coconut_where_us_0), (lambda us2: (bind)(performTestCase(_coconut_where_assertion_0), _coconut_partial(_coconut_where_report_0, us2))))  #345 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_perform)  #338 (line in Coconut source)
 
@@ -1520,7 +1520,7 @@ else:  #354 (line in Coconut source)
                 reportError = _coconut_match_set_name_reportError  #364 (line in Coconut source)
 
                 _coconut_where_new_0 = tried._replace(errors=tried.errors + 1)  #365 (line in Coconut source)
-                return (bind)(reportError(msg, State(path, _coconut_where_new_0), us), (lambda x: IO(lambda: (_coconut_where_new_0, x))))  #364 (line in Coconut source)
+                return _coconut_tail_call_of((bind))(reportError(msg, State(path, _coconut_where_new_0), us), (lambda x: IO(lambda: (_coconut_where_new_0, x))))  #364 (line in Coconut source)
 
 
         if not _coconut_match_check_8:  #366 (line in Coconut source)
@@ -1559,7 +1559,7 @@ else:  #354 (line in Coconut source)
                 _coconut_where_new_1 = tried._replace(failures=tried.failures + 1)  #367 (line in Coconut source)
 
 
-                return (bind)(reportFailure(msg, State(path, _coconut_where_new_1), us), (lambda x: IO(lambda: (_coconut_where_new_1, x))))  #366 (line in Coconut source)
+                return _coconut_tail_call_of((bind))(reportFailure(msg, State(path, _coconut_where_new_1), us), (lambda x: IO(lambda: (_coconut_where_new_1, x))))  #366 (line in Coconut source)
 
 
         if _coconut_match_check_8 is False:  #354 (line in Coconut source)

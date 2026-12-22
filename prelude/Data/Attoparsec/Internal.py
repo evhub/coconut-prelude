@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb79f31ff
+# __coconut_hash__ = 0x77e97448
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Attoparsec/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ it runs out of input, it returns a Partial that holds that stack.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -383,7 +383,7 @@ class _coconut_union_IResult(_coconut.union_base):  #59 (line in Coconut source)
 # What a Parser can hold (besides a Bind), for _run to interpret:
 
 
-                    return showParen(d > 10, showString(_coconut_where_shown_0))  #81 (line in Coconut source)
+                    return _coconut_tail_call_of(showParen)(d > 10, showString(_coconut_where_shown_0))  #81 (line in Coconut source)
 
 
             if _coconut_match_check_1 is False:  #78 (line in Coconut source)
@@ -2223,7 +2223,6 @@ def _expanded(spec: str, chars: T.Tuple[str, ...]) -> T.Tuple[str, ...]:  #500 (
                 continue  #503 (line in Coconut source)
             else:  #503 (line in Coconut source)
                 return _coconut_tail_call_of(_expanded)(spec[1:], (*chars, spec[0]))  #503 (line in Coconut source)
-
         return chars  #503 (line in Coconut source)
         return None  #500 (line in Coconut source)
 
@@ -2257,13 +2256,13 @@ _unsigned_str = _reader(_coconut_partial(_number_step, _re.compile(_syntax), _re
 _unsigned_bytes = _reader(_coconut_partial(_number_step, _re.compile(_syntax.encode()), _re.compile(_unfinished.encode()))).__fmap__(lambda parts: [part.decode() if (isinstance)(part, bytes) else part for part in parts])  #523 (line in Coconut source)
 
 
+@_coconut_tco  #528 (line in Coconut source)
 def _number_parser(unsigned: Parser[T.Any], convert: _coconut.typing.Callable[[T.Any], T.Any]) -> Parser[Scientific]:  #528 (line in Coconut source)
     """scientific, given a parser of a number's parts, and how to make a str of an element of the input."""  #529 (line in Coconut source)
     _coconut_where_sign_0 = _element((_coconut_complex_partial(_coconut_in, {1: ("+", "-")}, 2, ())), "satisfy", convert).__alt__(Parser.__pure__(""))  #531 (line in Coconut source)
 
 
-    return _coconut_where_sign_0.__bind__(lambda s: unsigned.__fmap__(lambda parts: _number(s, *parts)))  #530 (line in Coconut source)
-
+    return _coconut_tail_call_of(_coconut_where_sign_0.__bind__)(lambda s: unsigned.__fmap__(lambda parts: _number(s, *parts)))  #530 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number_parser)  #528 (line in Coconut source)
 

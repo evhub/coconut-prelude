@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcd1b2ffc
+# __coconut_hash__ = 0x5123b7c4
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/Stream.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ Without it, the position of a token is its index in the sequence.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -149,7 +149,6 @@ def takeWhile_(pred: _coconut.typing.Callable[[T.Any], bool], inp: T.Any) -> (_c
 
 
     return (inp[:_coconut_where_end_0], inp[_coconut_where_end_0:])  #46 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile_)  #42 (line in Coconut source)
 
@@ -484,19 +483,21 @@ def _moves(offsets: _coconut.typing.Iterable[int], src: _Source) -> T.List[_Sour
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_moves)  #180 (line in Coconut source)
 
 
+@_coconut_tco  #185 (line in Coconut source)
 def _token_pos(offset: int, src: _Source) -> SourcePos:  #185 (line in Coconut source)
     """The position of the token at offset (or at the end, of the last one)."""  #186 (line in Coconut source)
     _coconut_where_at_0 = min(offset - src.base, len(src.inp) - 1)  #191 (line in Coconut source)
     _coconut_where_tok_0 = src.inp[_coconut_where_at_0:_coconut_where_at_0 + 1] if _coconut_where_at_0 >= 0 else ()  #192 (line in Coconut source)
 
 
-    return (method(_coconut_where_tok_0[0], "__sourcePos__")() if _coconut_where_tok_0 and (defines)(_coconut_where_tok_0[0], "__sourcePos__") else src.pos._replace(sourceColumn=src.pos.sourceColumn + max(offset - src.offset, 0)))  #187 (line in Coconut source)
-
+    if _coconut_where_tok_0 and (defines)(_coconut_where_tok_0[0], "__sourcePos__"):  #187 (line in Coconut source)
+        return _coconut_tail_call_of(method(_coconut_where_tok_0[0], "__sourcePos__"))()  #187 (line in Coconut source)
+    return _coconut_tail_call_of(src.pos._replace)(sourceColumn=src.pos.sourceColumn + max(offset - src.offset, 0))  #187 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_token_pos)  #185 (line in Coconut source)
 
 
-@_coconut_tco  #187 (line in Coconut source)
+@_coconut_tco  #195 (line in Coconut source)
 def _line_at(src: _Source) -> Maybe[str]:  #195 (line in Coconut source)
     """The whole line that src is on, if the input is text."""  #196 (line in Coconut source)
     start = src.offset - src.base  #197 (line in Coconut source)
@@ -638,11 +639,10 @@ def reachOffset(offset: int, pst: PosState) -> (_coconut.typing.Tuple[Maybe[str]
 
     return (_line_at(_coconut_where_src_0), _pos_state(_coconut_where_src_0))  #222 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(reachOffset)  #216 (line in Coconut source)
 
 
-@_coconut_tco  #222 (line in Coconut source)
+@_coconut_tco  #226 (line in Coconut source)
 def reachOffsetNoLine(offset: int, pst: PosState) -> PosState:  #226 (line in Coconut source)
     """
     reachOffsetNoLine :: TraversableStream s => Int -> PosState s -> PosState s

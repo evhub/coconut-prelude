@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa91a00dd
+# __coconut_hash__ = 0x7035a7ae
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/GVD.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ nodes by which of some given nodes is the nearest.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -126,13 +126,12 @@ def gvdOut(vs: _coconut.typing.Iterable[int], g: Gr[T.Any, _coconut_typevar_B_1]
 
     return [_labeled_path(p) for p in _best_first((_coconut.operator.add), _coconut_where_heap_0, g)]  #27 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(gvdOut)  #22 (line in Coconut source)
 
 
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #27 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #31 (line in Coconut source)
 
-@_coconut_tco  #27 (line in Coconut source)
+@_coconut_tco  #31 (line in Coconut source)
 def gvdIn(vs: _coconut.typing.Iterable[int], g: Gr[T.Any, _coconut_typevar_B_2]) -> Voronoi[_coconut_typevar_B_2]:  #31 (line in Coconut source)
     """
     gvdIn :: (DynGraph gr, Real b) => [Node] -> gr a b -> Voronoi b

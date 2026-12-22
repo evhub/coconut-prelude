@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x674ed93
+# __coconut_hash__ = 0x3341b708
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/PatriciaTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ as it was.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -210,8 +210,18 @@ class Gr(_coconut_data_fields_Gr[_coconut_typevar_A_2, _coconut_typevar_B_3], _c
         return _tree.lookup(v, self.tree) is not None  #53 (line in Coconut source)
 
 
+    @_coconut_tco  #55 (line in Coconut source)
     def __eq__(self, other: T.Any) -> bool:  #55 (line in Coconut source)
-        return (isinstance)(other, Gr) and (self.tree is other.tree or _same_entries(self, other))  #56 (line in Coconut source)
+        if TYPE_CHECKING:  #56 (line in Coconut source)
+            return (isinstance)(other, Gr) and (self.tree is other.tree or _same_entries(self, other))  #56 (line in Coconut source)
+        else:  #56 (line in Coconut source)
+            _coconut_tail_operand_0 = (isinstance)(other, Gr)  #56 (line in Coconut source)
+            if not _coconut_tail_operand_0:  #56 (line in Coconut source)
+                return _coconut_tail_operand_0  #56 (line in Coconut source)
+            if self.tree is other.tree:  #56 (line in Coconut source)
+                return True  #56 (line in Coconut source)
+            return _coconut_tail_call_of(_same_entries)(self, other)  #56 (line in Coconut source)
+
 
 
     def __ne__(self, other: T.Any) -> bool:  #58 (line in Coconut source)
@@ -236,10 +246,11 @@ class Gr(_coconut_data_fields_Gr[_coconut_typevar_A_2, _coconut_typevar_B_3], _c
         return _coconut_tail_call_of(self.__bimap__)(ident, func)  #72 (line in Coconut source)
 
 
+    @_coconut_tco  #74 (line in Coconut source)
     def __bimap__(self, f: _coconut.typing.Callable[[_coconut_typevar_A_2], _coconut_typevar_C_1], g: _coconut.typing.Callable[[_coconut_typevar_B_3], _coconut_typevar_D_0]) -> Gr[_coconut_typevar_C_1, _coconut_typevar_D_0]:  #74 (line in Coconut source)
         _coconut_where_relabel_0 = _coconut_lambda_partial(_tree.mapWithKey, lambda _, ls: tuple(map(g, ls)))  #76 (line in Coconut source)
 
-        return Gr(_tree.mapWithKey(lambda _, entry: (_coconut_where_relabel_0(entry[0]), f(entry[1]), _coconut_where_relabel_0(entry[2])), self.tree))  #75 (line in Coconut source)
+        return _coconut_tail_call_of(Gr)(_tree.mapWithKey(lambda _, entry: (_coconut_where_relabel_0(entry[0]), f(entry[1]), _coconut_where_relabel_0(entry[2])), self.tree))  #75 (line in Coconut source)
 
 
     @_coconut_tco  #78 (line in Coconut source)
@@ -290,11 +301,10 @@ def _same_entries(g: Gr, h: Gr) -> bool:  #97 (line in Coconut source)
 
     return _lab_nodes(g) == _lab_nodes(h) and len(_coconut_where_es_0) == len(_coconut_where_fs_0) and all(((v, w) == (x, y) and _is_permutation(ls, ms) for (v, w, ls), (x, y, ms) in zip(_coconut_where_es_0, _coconut_where_fs_0)))  #98 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_same_entries)  #97 (line in Coconut source)
 
 
-def _grouped_edges(g: Gr) -> T.List[(_coconut.typing.Tuple[int, int, T.Tuple[T.Any, ...]])]:  #98 (line in Coconut source)
+def _grouped_edges(g: Gr) -> T.List[(_coconut.typing.Tuple[int, int, T.Tuple[T.Any, ...]])]:  #105 (line in Coconut source)
     return [(v, w, ls) for v, (_, _, ss) in _tree.items(g.tree) for w, ls in _tree.items(ss)]  #105 (line in Coconut source)
 
 

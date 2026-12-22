@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x19f21c2
+# __coconut_hash__ = 0x20f50198
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Algorithm/Diff.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ for lines.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -423,7 +423,6 @@ def _next_front(same: _coconut.typing.Callable[[int, int], bool], front: _coconu
 
     return [_snake(same, step) for step in _coconut_where_lefts_0[:1] + list(map(_furthest, _coconut_where_rights_0, _coconut_where_lefts_0[1:])) + _coconut_where_rights_0[-1:]]  #61 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_front)  #59 (line in Coconut source)
 
 
@@ -448,8 +447,19 @@ def getDiffBy(eq: _coconut.typing.Callable[[_coconut_typevar_A_2, _coconut_typev
     n = len(firsts)  #77 (line in Coconut source)
     m = len(seconds)  #78 (line in Coconut source)
 
+    @_coconut_tco  #80 (line in Coconut source)
     def same(i: int, j: int) -> bool:  #80 (line in Coconut source)
-        return i < n and j < m and eq(firsts[i], seconds[j])  #80 (line in Coconut source)
+        if TYPE_CHECKING:  #80 (line in Coconut source)
+            return i < n and j < m and eq(firsts[i], seconds[j])  #80 (line in Coconut source)
+        else:  #80 (line in Coconut source)
+            _coconut_tail_operand_0 = i < n  #80 (line in Coconut source)
+            if not _coconut_tail_operand_0:  #80 (line in Coconut source)
+                return _coconut_tail_operand_0  #80 (line in Coconut source)
+            _coconut_tail_operand_0 = j < m  #80 (line in Coconut source)
+            if not _coconut_tail_operand_0:  #80 (line in Coconut source)
+                return _coconut_tail_operand_0  #80 (line in Coconut source)
+            return _coconut_tail_call_of(eq)(firsts[i], seconds[j])  #80 (line in Coconut source)
+
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(same, None, {"int": lambda: int, "bool": lambda: bool})  #80 (line in Coconut source)
 

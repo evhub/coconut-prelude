@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7657087
+# __coconut_hash__ = 0x26de8a5a
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Bits/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ plain ints.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -197,6 +197,7 @@ unsafeShiftL = shiftL  #85 (line in Coconut source)
 unsafeShiftR = shiftR  #86 (line in Coconut source)
 
 
+@_coconut_tco  #89 (line in Coconut source)
 def rotate(x: int, n: int, size: _coconut.typing.Union[int, None]=None) -> int:  #89 (line in Coconut source)
     """
     rotate :: Bits a => a -> Int -> a
@@ -210,13 +211,12 @@ def rotate(x: int, n: int, size: _coconut.typing.Union[int, None]=None) -> int: 
     _coconut_where_k_0 = n % _coconut_where_bits_0  #100 (line in Coconut source)
 
 
-    return _rebuild_int(x, _signed(((_coconut_where_u_0 << _coconut_where_k_0) | (_coconut_where_u_0 >> (_coconut_where_bits_0 - _coconut_where_k_0))) & _coconut_where_mask_0, _coconut_where_bits_0))  #96 (line in Coconut source)
-
+    return _coconut_tail_call_of(_rebuild_int)(x, _signed(((_coconut_where_u_0 << _coconut_where_k_0) | (_coconut_where_u_0 >> (_coconut_where_bits_0 - _coconut_where_k_0))) & _coconut_where_mask_0, _coconut_where_bits_0))  #96 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotate)  #89 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
 def _rebuild_int(x: int, result: int) -> int:  #103 (line in Coconut source)
     if (defines)(x, "__bitSize__"):  #104 (line in Coconut source)
         return _coconut_tail_call_of(type(x))(result)  #104 (line in Coconut source)
@@ -348,7 +348,6 @@ def countLeadingZeros(x: int, size: _coconut.typing.Union[int, None]=None) -> in
 
     return _coconut_where_bits_1 - (int(x) & ((1 << _coconut_where_bits_1) - 1)).bit_length()  #189 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(countLeadingZeros)  #185 (line in Coconut source)
 
 
@@ -362,7 +361,6 @@ def countTrailingZeros(x: int, size: _coconut.typing.Union[int, None]=None) -> i
 
 
     return _coconut_where_bits_2 if _coconut_where_u_1 == 0 else (_coconut_where_u_1 & -_coconut_where_u_1).bit_length() - 1  #197 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(countTrailingZeros)  #193 (line in Coconut source)
 

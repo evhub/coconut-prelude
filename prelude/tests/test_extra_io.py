@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbd893e2
+# __coconut_hash__ = 0x6369ae10
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/tests/test_extra_io.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -237,14 +237,14 @@ def test_locks_and_barriers() -> None:  #97 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_locks_and_barriers)  #97 (line in Coconut source)
 
 
+@_coconut_tco  #115 (line in Coconut source)
 def _touch(root: str, names: T.List[str]) -> None:  #115 (line in Coconut source)
-    def _coconut_where_dirname_0(_coconut_where_path_0):  #116 (line in Coconut source)
-        return _coconut_where_path_0.rpartition("/")[0]  #117 (line in Coconut source)
+    def _coconut_where_dirname_0(path):  #116 (line in Coconut source)
+        return path.rpartition("/")[0]  #117 (line in Coconut source)
 
 
 
-    return (const(None))(consume(map(lambda name: unIO((seqM)(D.createDirectoryIfMissing(True, _coconut_where_dirname_0((_coconut_op_U3c_U2f_U3e)(root, name))), I.writeFile((_coconut_op_U3c_U2f_U3e)(root, name), ""))), names)))  #116 (line in Coconut source)
-
+    return _coconut_tail_call_of((const(None)))(consume(map(lambda name: unIO((seqM)(D.createDirectoryIfMissing(True, _coconut_where_dirname_0((_coconut_op_U3c_U2f_U3e)(root, name))), I.writeFile((_coconut_op_U3c_U2f_U3e)(root, name), ""))), names)))  #116 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_touch)  #115 (line in Coconut source)
 

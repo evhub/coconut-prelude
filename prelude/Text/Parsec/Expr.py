@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3b4a5677
+# __coconut_hash__ = 0xab332945
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Text/Parsec/Expr.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ parser returns the function to apply:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -305,6 +305,7 @@ def buildExpressionParser(table: _coconut.typing.Iterable[_coconut.typing.Iterab
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildExpressionParser)  #56 (line in Coconut source)
 
 
+@_coconut_tco  #63 (line in Coconut source)
 def _make_level(term: Parsec, ops: _coconut.typing.Iterable[Operator]) -> Parsec:  #63 (line in Coconut source)
     _coconut_where_ops_list_0 = list(ops)  #65 (line in Coconut source)
     _coconut_where_rassoc_0 = [op.op for op in _coconut_where_ops_list_0 if (isinstance)(op, Infix) and (isinstance)(op.assoc, AssocRight)]  #66 (line in Coconut source)
@@ -331,13 +332,12 @@ def _make_level(term: Parsec, ops: _coconut.typing.Iterable[Operator]) -> Parsec
     _coconut_where_nassocP_0 = (lambda x: (_bind)(_coconut_where_nassocOp_0, (lambda f: (_bind)(_coconut_where_termP_0, (lambda y: (_alt)((_alt)((_alt)(_coconut_where_ambiguousRight_0, _coconut_where_ambiguousLeft_0), _coconut_where_ambiguousNon_0), _coconut_where_ret_0(f(x, y))))))))  #95 (line in Coconut source)
 
 
-    return ((_coconut_complex_partial(label, {1: "operator"}, 2, ()))((_bind)(_coconut_where_termP_0, (lambda x: (_alt)((_alt)((_alt)(_coconut_where_rassocP_0(x), _coconut_where_lassocP_0(x)), _coconut_where_nassocP_0(x)), _coconut_where_ret_0(x))))))  #64 (line in Coconut source)
-
+    return _coconut_tail_call_of((label))((_bind)(_coconut_where_termP_0, (lambda x: (_alt)((_alt)((_alt)(_coconut_where_rassocP_0(x), _coconut_where_lassocP_0(x)), _coconut_where_nassocP_0(x)), _coconut_where_ret_0(x)))), "operator")  #64 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_make_level)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #64 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
 def _bind(p: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Parsec:  #102 (line in Coconut source)
     return _coconut_tail_call_of(asParsec(p).__bind__)(func)  #103 (line in Coconut source)
 

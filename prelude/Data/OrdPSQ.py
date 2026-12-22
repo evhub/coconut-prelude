@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb85c0f62
+# __coconut_hash__ = 0xdc89a7a5
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/Data/OrdPSQ.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ algorithm, caches, and timers.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -394,6 +394,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(member)  #169 (line in Coconut 
 if TYPE_CHECKING:  #176 (line in Coconut source)
     _coconut_typevar_P_1 = _coconut.typing.TypeVar("_coconut_typevar_P_1", infer_variance=True)  #176 (line in Coconut source)
     _coconut_typevar_V_1 = _coconut.typing.TypeVar("_coconut_typevar_V_1", infer_variance=True)  #176 (line in Coconut source)
+    @_coconut_tco  #176 (line in Coconut source)
     def lookup(key: T.Any, queue: OrdPSQ[T.Any, _coconut_typevar_P_1, _coconut_typevar_V_1]) -> Maybe[(_coconut.typing.Tuple[_coconut_typevar_P_1, _coconut_typevar_V_1])]:  #176 (line in Coconut source)
         """
     lookup :: Ord k => k -> OrdPSQ k p v -> Maybe (p, v)
@@ -408,7 +409,8 @@ if TYPE_CHECKING:  #176 (line in Coconut source)
             _coconut.match_must_be_total(queue)  #176 (line in Coconut source)
 
 else:  #176 (line in Coconut source)
-    @_coconut_match_params('2 key, queue', {"key": 'T.Any'})  #176 (line in Coconut source)
+    @_coconut_tco  #176 (line in Coconut source)
+    @_coconut_match_params('2 key, queue', {"key": 'T.Any'})  #180 (line in Coconut source)
     def lookup(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #176 (line in Coconut source)
         """
     lookup :: Ord k => k -> OrdPSQ k p v -> Maybe (p, v)
@@ -441,7 +443,9 @@ else:  #176 (line in Coconut source)
                 _coconut_where_node_0 = _find(key, root)  #183 (line in Coconut source)
 
 
-                return nothing if _coconut_where_node_0 is None else Just((_coconut_where_node_0[2], _coconut_where_node_0[3]))  #182 (line in Coconut source)
+                if _coconut_where_node_0 is None:  #182 (line in Coconut source)
+                    return nothing  #182 (line in Coconut source)
+                return _coconut_tail_call_of(Just)((_coconut_where_node_0[2], _coconut_where_node_0[3]))  #182 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #176 (line in Coconut source)
@@ -454,6 +458,7 @@ if TYPE_CHECKING:  #186 (line in Coconut source)
     _coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #186 (line in Coconut source)
     _coconut_typevar_P_2 = _coconut.typing.TypeVar("_coconut_typevar_P_2", infer_variance=True)  #186 (line in Coconut source)
     _coconut_typevar_V_2 = _coconut.typing.TypeVar("_coconut_typevar_V_2", infer_variance=True)  #186 (line in Coconut source)
+    @_coconut_tco  #186 (line in Coconut source)
     def findMin(queue: OrdPSQ[_coconut_typevar_K_1, _coconut_typevar_P_2, _coconut_typevar_V_2]) -> Maybe[(_coconut.typing.Tuple[_coconut_typevar_K_1, _coconut_typevar_P_2, _coconut_typevar_V_2])]:  #186 (line in Coconut source)
         """
     findMin :: (Ord k, Ord p) => OrdPSQ k p v -> Maybe (k, p, v)
@@ -468,7 +473,8 @@ if TYPE_CHECKING:  #186 (line in Coconut source)
             _coconut.match_must_be_total(queue)  #186 (line in Coconut source)
 
 else:  #186 (line in Coconut source)
-    @_coconut_match_params('1 queue')  #186 (line in Coconut source)
+    @_coconut_tco  #186 (line in Coconut source)
+    @_coconut_match_params('1 queue')  #190 (line in Coconut source)
     def findMin(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #186 (line in Coconut source)
         """
     findMin :: (Ord k, Ord p) => OrdPSQ k p v -> Maybe (k, p, v)
@@ -512,7 +518,7 @@ else:  #186 (line in Coconut source)
                 _coconut_where_node_1: T.Any = _find(root[6][1], root)  #194 (line in Coconut source)
 
 
-                return Just(_coconut_where_node_1[1:4])  #193 (line in Coconut source)
+                return _coconut_tail_call_of(Just)(_coconut_where_node_1[1:4])  #193 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #186 (line in Coconut source)
@@ -689,17 +695,16 @@ def alter(func: _coconut.typing.Callable[[Maybe[(_coconut.typing.Tuple[_coconut_
 
     return (_coconut_where_extra_0, _changed(fmap(lambda rest: (key, *rest), _coconut_where_new_0), delete(key, queue)))  #245 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(alter)  #238 (line in Coconut source)
 
 
-_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #245 (line in Coconut source)
-_coconut_typevar_P_8 = _coconut.typing.TypeVar("_coconut_typevar_P_8", infer_variance=True)  #245 (line in Coconut source)
-_coconut_typevar_V_8 = _coconut.typing.TypeVar("_coconut_typevar_V_8", infer_variance=True)  #245 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #245 (line in Coconut source)
-_coconut_typevar_K2_2 = _coconut.typing.TypeVar("_coconut_typevar_K2_2", infer_variance=True)  #245 (line in Coconut source)
-_coconut_typevar_P2_2 = _coconut.typing.TypeVar("_coconut_typevar_P2_2", infer_variance=True)  #245 (line in Coconut source)
-_coconut_typevar_V2_2 = _coconut.typing.TypeVar("_coconut_typevar_V2_2", infer_variance=True)  #245 (line in Coconut source)
+_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #249 (line in Coconut source)
+_coconut_typevar_P_8 = _coconut.typing.TypeVar("_coconut_typevar_P_8", infer_variance=True)  #249 (line in Coconut source)
+_coconut_typevar_V_8 = _coconut.typing.TypeVar("_coconut_typevar_V_8", infer_variance=True)  #249 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #249 (line in Coconut source)
+_coconut_typevar_K2_2 = _coconut.typing.TypeVar("_coconut_typevar_K2_2", infer_variance=True)  #249 (line in Coconut source)
+_coconut_typevar_P2_2 = _coconut.typing.TypeVar("_coconut_typevar_P2_2", infer_variance=True)  #249 (line in Coconut source)
+_coconut_typevar_V2_2 = _coconut.typing.TypeVar("_coconut_typevar_V2_2", infer_variance=True)  #249 (line in Coconut source)
 
 def alterMin(func: _coconut.typing.Callable[[Maybe[(_coconut.typing.Tuple[_coconut_typevar_K_7, _coconut_typevar_P_8, _coconut_typevar_V_8])]], (_coconut.typing.Tuple[_coconut_typevar_B_1, Maybe[(_coconut.typing.Tuple[_coconut_typevar_K2_2, _coconut_typevar_P2_2, _coconut_typevar_V2_2])]])], queue: OrdPSQ[_coconut_typevar_K_7, _coconut_typevar_P_8, _coconut_typevar_V_8]) -> (_coconut.typing.Tuple[_coconut_typevar_B_1, OrdPSQ[_coconut.typing.Union[_coconut_typevar_K_7, _coconut_typevar_K2_2], _coconut.typing.Union[_coconut_typevar_P_8, _coconut_typevar_P2_2], _coconut.typing.Union[_coconut_typevar_V_8, _coconut_typevar_V2_2]]]):  #249 (line in Coconut source)
     """
@@ -711,13 +716,12 @@ def alterMin(func: _coconut.typing.Callable[[Maybe[(_coconut.typing.Tuple[_cocon
 
     return (_coconut_where_extra_1, _changed(_coconut_where_new_1, deleteMin(queue)))  #256 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(alterMin)  #249 (line in Coconut source)
 
 
-_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #256 (line in Coconut source)
-_coconut_typevar_P_9 = _coconut.typing.TypeVar("_coconut_typevar_P_9", infer_variance=True)  #256 (line in Coconut source)
-_coconut_typevar_V_9 = _coconut.typing.TypeVar("_coconut_typevar_V_9", infer_variance=True)  #256 (line in Coconut source)
+_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #260 (line in Coconut source)
+_coconut_typevar_P_9 = _coconut.typing.TypeVar("_coconut_typevar_P_9", infer_variance=True)  #260 (line in Coconut source)
+_coconut_typevar_V_9 = _coconut.typing.TypeVar("_coconut_typevar_V_9", infer_variance=True)  #260 (line in Coconut source)
 
 def fromList(items: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_K_8, _coconut_typevar_P_9, _coconut_typevar_V_9])]) -> OrdPSQ[_coconut_typevar_K_8, _coconut_typevar_P_9, _coconut_typevar_V_9]:  #260 (line in Coconut source)
     """
@@ -786,6 +790,7 @@ _coconut_typevar_K_12 = _coconut.typing.TypeVar("_coconut_typevar_K_12", infer_v
 _coconut_typevar_P_12 = _coconut.typing.TypeVar("_coconut_typevar_P_12", infer_variance=True)  #300 (line in Coconut source)
 _coconut_typevar_V_12 = _coconut.typing.TypeVar("_coconut_typevar_V_12", infer_variance=True)  #300 (line in Coconut source)
 
+@_coconut_tco  #300 (line in Coconut source)
 def deleteView(key: T.Any, queue: OrdPSQ[_coconut_typevar_K_12, _coconut_typevar_P_12, _coconut_typevar_V_12]) -> Maybe[(_coconut.typing.Tuple[_coconut_typevar_P_12, _coconut_typevar_V_12, OrdPSQ[_coconut_typevar_K_12, _coconut_typevar_P_12, _coconut_typevar_V_12]])]:  #300 (line in Coconut source)
     """
     deleteView :: (Ord k, Ord p) => k -> OrdPSQ k p v -> Maybe (p, v, OrdPSQ k p v)
@@ -793,16 +798,18 @@ def deleteView(key: T.Any, queue: OrdPSQ[_coconut_typevar_K_12, _coconut_typevar
     _coconut_where_node_2 = _find(key, queue.tree)  #305 (line in Coconut source)
 
 
-    return nothing if _coconut_where_node_2 is None else Just((_coconut_where_node_2[2], _coconut_where_node_2[3], delete(key, queue)))  #304 (line in Coconut source)
-
+    if _coconut_where_node_2 is None:  #304 (line in Coconut source)
+        return nothing  #304 (line in Coconut source)
+    return _coconut_tail_call_of(Just)((_coconut_where_node_2[2], _coconut_where_node_2[3], delete(key, queue)))  #304 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteView)  #300 (line in Coconut source)
 
 
-_coconut_typevar_K_13 = _coconut.typing.TypeVar("_coconut_typevar_K_13", infer_variance=True)  #304 (line in Coconut source)
-_coconut_typevar_P_13 = _coconut.typing.TypeVar("_coconut_typevar_P_13", infer_variance=True)  #304 (line in Coconut source)
-_coconut_typevar_V_13 = _coconut.typing.TypeVar("_coconut_typevar_V_13", infer_variance=True)  #304 (line in Coconut source)
+_coconut_typevar_K_13 = _coconut.typing.TypeVar("_coconut_typevar_K_13", infer_variance=True)  #308 (line in Coconut source)
+_coconut_typevar_P_13 = _coconut.typing.TypeVar("_coconut_typevar_P_13", infer_variance=True)  #308 (line in Coconut source)
+_coconut_typevar_V_13 = _coconut.typing.TypeVar("_coconut_typevar_V_13", infer_variance=True)  #308 (line in Coconut source)
 
+@_coconut_tco  #308 (line in Coconut source)
 def minView(queue: OrdPSQ[_coconut_typevar_K_13, _coconut_typevar_P_13, _coconut_typevar_V_13]) -> Maybe[(_coconut.typing.Tuple[_coconut_typevar_K_13, _coconut_typevar_P_13, _coconut_typevar_V_13, OrdPSQ[_coconut_typevar_K_13, _coconut_typevar_P_13, _coconut_typevar_V_13]])]:  #308 (line in Coconut source)
     """
     minView :: (Ord k, Ord p) => OrdPSQ k p v -> Maybe (k, p, v, OrdPSQ k p v)
@@ -811,15 +818,16 @@ def minView(queue: OrdPSQ[_coconut_typevar_K_13, _coconut_typevar_P_13, _coconut
     _coconut_where_found_0: T.Any = findMin(queue)  #314 (line in Coconut source)
 
 
-    return nothing if (isinstance)(_coconut_where_found_0, Nothing) else Just((*_coconut_where_found_0.x, deleteMin(queue)))  #313 (line in Coconut source)
-
+    if (isinstance)(_coconut_where_found_0, Nothing):  #313 (line in Coconut source)
+        return nothing  #313 (line in Coconut source)
+    return _coconut_tail_call_of(Just)((*_coconut_where_found_0.x, deleteMin(queue)))  #313 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(minView)  #308 (line in Coconut source)
 
 
-_coconut_typevar_K_14 = _coconut.typing.TypeVar("_coconut_typevar_K_14", infer_variance=True)  #313 (line in Coconut source)
-_coconut_typevar_P_14 = _coconut.typing.TypeVar("_coconut_typevar_P_14", infer_variance=True)  #313 (line in Coconut source)
-_coconut_typevar_V_14 = _coconut.typing.TypeVar("_coconut_typevar_V_14", infer_variance=True)  #313 (line in Coconut source)
+_coconut_typevar_K_14 = _coconut.typing.TypeVar("_coconut_typevar_K_14", infer_variance=True)  #317 (line in Coconut source)
+_coconut_typevar_P_14 = _coconut.typing.TypeVar("_coconut_typevar_P_14", infer_variance=True)  #317 (line in Coconut source)
+_coconut_typevar_V_14 = _coconut.typing.TypeVar("_coconut_typevar_V_14", infer_variance=True)  #317 (line in Coconut source)
 
 def atMostView(limit: T.Any, queue: OrdPSQ[_coconut_typevar_K_14, _coconut_typevar_P_14, _coconut_typevar_V_14]) -> (_coconut.typing.Tuple[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_14, _coconut_typevar_P_14, _coconut_typevar_V_14])], OrdPSQ[_coconut_typevar_K_14, _coconut_typevar_P_14, _coconut_typevar_V_14]]):  #317 (line in Coconut source)
     """
@@ -830,7 +838,6 @@ def atMostView(limit: T.Any, queue: OrdPSQ[_coconut_typevar_K_14, _coconut_typev
 
 
     return ([item for item, _ in _coconut_where_taken_0], _coconut_where_taken_0[-1][1] if _coconut_where_taken_0 else queue)  #322 (line in Coconut source)
-
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(atMostView)  #317 (line in Coconut source)
 
@@ -845,16 +852,15 @@ def _next_due(limit: T.Any, queue: OrdPSQ[T.Any, T.Any, T.Any]) -> T.Any:  #326 
 
     return ((_coconut_where_found_1.x, _coconut_where_rest_0), _coconut_where_rest_0) if (isinstance)(_coconut_where_found_1, Just) and _coconut_where_found_1.x[1] <= limit else None  #327 (line in Coconut source)
 
-
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_due)  #326 (line in Coconut source)
 
 
-_coconut_typevar_K_15 = _coconut.typing.TypeVar("_coconut_typevar_K_15", infer_variance=True)  #327 (line in Coconut source)
-_coconut_typevar_P_15 = _coconut.typing.TypeVar("_coconut_typevar_P_15", infer_variance=True)  #327 (line in Coconut source)
-_coconut_typevar_V_15 = _coconut.typing.TypeVar("_coconut_typevar_V_15", infer_variance=True)  #327 (line in Coconut source)
-_coconut_typevar_W_0 = _coconut.typing.TypeVar("_coconut_typevar_W_0", infer_variance=True)  #327 (line in Coconut source)
+_coconut_typevar_K_15 = _coconut.typing.TypeVar("_coconut_typevar_K_15", infer_variance=True)  #335 (line in Coconut source)
+_coconut_typevar_P_15 = _coconut.typing.TypeVar("_coconut_typevar_P_15", infer_variance=True)  #335 (line in Coconut source)
+_coconut_typevar_V_15 = _coconut.typing.TypeVar("_coconut_typevar_V_15", infer_variance=True)  #335 (line in Coconut source)
+_coconut_typevar_W_0 = _coconut.typing.TypeVar("_coconut_typevar_W_0", infer_variance=True)  #335 (line in Coconut source)
 
-@_coconut_tco  #327 (line in Coconut source)
+@_coconut_tco  #335 (line in Coconut source)
 def map(func: _coconut.typing.Callable[[_coconut_typevar_K_15, _coconut_typevar_P_15, _coconut_typevar_V_15], _coconut_typevar_W_0], queue: OrdPSQ[_coconut_typevar_K_15, _coconut_typevar_P_15, _coconut_typevar_V_15]) -> OrdPSQ[_coconut_typevar_K_15, _coconut_typevar_P_15, _coconut_typevar_W_0]:  #335 (line in Coconut source)
     """
     map :: (k -> p -> v -> w) -> OrdPSQ k p v -> OrdPSQ k p w
@@ -892,6 +898,7 @@ def fold_(func: _coconut.typing.Callable[[_coconut_typevar_K_16, _coconut_typeva
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold_)  #352 (line in Coconut source)
 
 
+@_coconut_tco  #359 (line in Coconut source)
 def valid(queue: OrdPSQ[T.Any, T.Any, T.Any]) -> bool:  #359 (line in Coconut source)
     """
     valid :: (Ord k, Ord p) => OrdPSQ k p v -> Bool
@@ -900,18 +907,53 @@ def valid(queue: OrdPSQ[T.Any, T.Any, T.Any]) -> bool:  #359 (line in Coconut so
     _coconut_where_ks_0 = keys(queue)  #365 (line in Coconut source)
 
 
-    return _coconut_where_ks_0 == sorted(set(_coconut_where_ks_0)) and _valid(queue.tree)  #364 (line in Coconut source)
+    if TYPE_CHECKING:  #364 (line in Coconut source)
+        return _coconut_where_ks_0 == sorted(set(_coconut_where_ks_0)) and _valid(queue.tree)  #364 (line in Coconut source)
+    else:  #364 (line in Coconut source)
+        _coconut_tail_operand_0 = _coconut_where_ks_0 == sorted(set(_coconut_where_ks_0))  #364 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #364 (line in Coconut source)
+            return _coconut_tail_operand_0  #364 (line in Coconut source)
+        return _coconut_tail_call_of(_valid)(queue.tree)  #364 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(valid)  #359 (line in Coconut source)
 
 
+@_coconut_tco  #368 (line in Coconut source)
 def _valid(node: _Node) -> bool:  #368 (line in Coconut source)
-    if node is None:  #369 (line in Coconut source)
-        return True  #370 (line in Coconut source)
-    left, right = _count(node[4]), _count(node[5])  #371 (line in Coconut source)
-    return ((left + right <= 1 or (left <= 3 * right and right <= 3 * left)) and node == _node(*node[1:6]) and _valid(node[4]) and _valid(node[5]))  #372 (line in Coconut source)
+    while True:  #368 (line in Coconut source)
+        if node is None:  #369 (line in Coconut source)
+            return True  #370 (line in Coconut source)
+        left, right = _count(node[4]), _count(node[5])  #371 (line in Coconut source)
+        if TYPE_CHECKING:  #372 (line in Coconut source)
+            return ((left + right <= 1 or (left <= 3 * right and right <= 3 * left)) and node == _node(*node[1:6]) and _valid(node[4]) and _valid(node[5]))  #372 (line in Coconut source)
+        else:  #372 (line in Coconut source)
+            if not (left + right <= 1):  #372 (line in Coconut source)
+                _coconut_tail_operand_1 = left <= 3 * right  #372 (line in Coconut source)
+                if not _coconut_tail_operand_1:  #372 (line in Coconut source)
+                    return _coconut_tail_operand_1  #372 (line in Coconut source)
+                _coconut_tail_operand_1 = right <= 3 * left  #372 (line in Coconut source)
+                if not _coconut_tail_operand_1:  #372 (line in Coconut source)
+                    return _coconut_tail_operand_1  #372 (line in Coconut source)
+            _coconut_tail_operand_1 = node == _node(*node[1:6])  #372 (line in Coconut source)
+            if not _coconut_tail_operand_1:  #372 (line in Coconut source)
+                return _coconut_tail_operand_1  #372 (line in Coconut source)
+            _coconut_tail_operand_1 = _valid(node[4])  #372 (line in Coconut source)
+            if not _coconut_tail_operand_1:  #372 (line in Coconut source)
+                return _coconut_tail_operand_1  #372 (line in Coconut source)
+            try:  #372 (line in Coconut source)
+                _coconut_tre_check_0 = _valid is _coconut_recursive_func_2  #372 (line in Coconut source)
+            except _coconut.NameError:  #372 (line in Coconut source)
+                _coconut_tre_check_0 = False  #372 (line in Coconut source)
+            if _coconut_tre_check_0:  #372 (line in Coconut source)
+                (node,) = (node[5],)  #372 (line in Coconut source)
+                continue  #372 (line in Coconut source)
+            else:  #372 (line in Coconut source)
+                return _coconut_tail_call_of(_valid)(node[5])  #372 (line in Coconut source)
+        return None  #368 (line in Coconut source)
 
+
+_coconut_recursive_func_2 = _valid  #368 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_valid)  #368 (line in Coconut source)
 

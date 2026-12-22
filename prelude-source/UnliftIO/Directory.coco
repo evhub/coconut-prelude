@@ -1,0 +1,153 @@
+"""
+UnliftIO.Directory (the unliftio package): System.Directory, for any
+MonadUnliftIO.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.System.Directory import (
+    XdgData,
+    XdgConfig,
+    XdgCache,
+    XdgState,
+    XdgDataDirs,
+    XdgConfigDirs,
+    XdgDirectory,
+    XdgDirectoryList,
+    exeExtension,
+    Permissions,
+    emptyPermissions,
+    readable,
+    writable,
+    executable,
+    searchable,
+    setOwnerReadable,
+    setOwnerWritable,
+    setOwnerExecutable,
+    setOwnerSearchable,
+)  # NOQA (re-exported)
+import prelude.System.Directory as _Directory
+from prelude.Control.Monad.IO.Unlift import lifted, unlifted
+
+getCurrentDirectory: T.Any = liftIO(_Directory.getCurrentDirectory)
+getHomeDirectory: T.Any = liftIO(_Directory.getHomeDirectory)
+getUserDocumentsDirectory: T.Any = liftIO(_Directory.getUserDocumentsDirectory)
+getTemporaryDirectory: T.Any = liftIO(_Directory.getTemporaryDirectory)
+createDirectory = lifted(_Directory.createDirectory)
+createDirectoryIfMissing = lifted(_Directory.createDirectoryIfMissing)
+createFileLink = lifted(_Directory.createFileLink)
+createDirectoryLink = lifted(_Directory.createDirectoryLink)
+removeDirectoryLink = lifted(_Directory.removeDirectoryLink)
+getSymbolicLinkTarget = lifted(_Directory.getSymbolicLinkTarget)
+removeDirectory = lifted(_Directory.removeDirectory)
+removeDirectoryRecursive = lifted(_Directory.removeDirectoryRecursive)
+removePathForcibly = lifted(_Directory.removePathForcibly)
+renameDirectory = lifted(_Directory.renameDirectory)
+listDirectory = lifted(_Directory.listDirectory)
+getDirectoryContents = lifted(_Directory.getDirectoryContents)
+setCurrentDirectory = lifted(_Directory.setCurrentDirectory)
+getXdgDirectory = lifted(_Directory.getXdgDirectory)
+getXdgDirectoryList = lifted(_Directory.getXdgDirectoryList)
+getAppUserDataDirectory = lifted(_Directory.getAppUserDataDirectory)
+removeFile = lifted(_Directory.removeFile)
+renameFile = lifted(_Directory.renameFile)
+renamePath = lifted(_Directory.renamePath)
+copyFile = lifted(_Directory.copyFile)
+copyFileWithMetadata = lifted(_Directory.copyFileWithMetadata)
+canonicalizePath = lifted(_Directory.canonicalizePath)
+makeAbsolute = lifted(_Directory.makeAbsolute)
+makeRelativeToCurrentDirectory = lifted(_Directory.makeRelativeToCurrentDirectory)
+findExecutable = lifted(_Directory.findExecutable)
+findExecutables = lifted(_Directory.findExecutables)
+findExecutablesInDirectories = lifted(_Directory.findExecutablesInDirectories)
+findFile = lifted(_Directory.findFile)
+findFiles = lifted(_Directory.findFiles)
+getFileSize = lifted(_Directory.getFileSize)
+doesPathExist = lifted(_Directory.doesPathExist)
+doesFileExist = lifted(_Directory.doesFileExist)
+doesDirectoryExist = lifted(_Directory.doesDirectoryExist)
+pathIsSymbolicLink = lifted(_Directory.pathIsSymbolicLink)
+getPermissions = lifted(_Directory.getPermissions)
+setPermissions = lifted(_Directory.setPermissions)
+copyPermissions = lifted(_Directory.copyPermissions)
+getAccessTime = lifted(_Directory.getAccessTime)
+getModificationTime = lifted(_Directory.getModificationTime)
+setAccessTime = lifted(_Directory.setAccessTime)
+setModificationTime = lifted(_Directory.setModificationTime)
+
+# (taking actions, in the arguments with these positions)
+withCurrentDirectory = unlifted(_Directory.withCurrentDirectory, 1)
+findFileWith = unlifted(_Directory.findFileWith, 0)
+findFilesWith = unlifted(_Directory.findFilesWith, 0)
+
+
+__all__ = [
+    "XdgData",
+    "XdgConfig",
+    "XdgCache",
+    "XdgState",
+    "XdgDataDirs",
+    "XdgConfigDirs",
+    "createDirectory",
+    "createDirectoryIfMissing",
+    "createFileLink",
+    "createDirectoryLink",
+    "removeDirectoryLink",
+    "getSymbolicLinkTarget",
+    "removeDirectory",
+    "removeDirectoryRecursive",
+    "removePathForcibly",
+    "renameDirectory",
+    "listDirectory",
+    "getDirectoryContents",
+    "getCurrentDirectory",
+    "setCurrentDirectory",
+    "withCurrentDirectory",
+    "getHomeDirectory",
+    "XdgDirectory",
+    "getXdgDirectory",
+    "XdgDirectoryList",
+    "getXdgDirectoryList",
+    "getAppUserDataDirectory",
+    "getUserDocumentsDirectory",
+    "getTemporaryDirectory",
+    "removeFile",
+    "renameFile",
+    "renamePath",
+    "copyFile",
+    "copyFileWithMetadata",
+    "canonicalizePath",
+    "makeAbsolute",
+    "makeRelativeToCurrentDirectory",
+    "findExecutable",
+    "findExecutables",
+    "findExecutablesInDirectories",
+    "findFile",
+    "findFiles",
+    "findFileWith",
+    "findFilesWith",
+    "exeExtension",
+    "getFileSize",
+    "doesPathExist",
+    "doesFileExist",
+    "doesDirectoryExist",
+    "pathIsSymbolicLink",
+    "Permissions",
+    "emptyPermissions",
+    "readable",
+    "writable",
+    "executable",
+    "searchable",
+    "setOwnerReadable",
+    "setOwnerWritable",
+    "setOwnerExecutable",
+    "setOwnerSearchable",
+    "getPermissions",
+    "setPermissions",
+    "copyPermissions",
+    "getAccessTime",
+    "getModificationTime",
+    "setAccessTime",
+    "setModificationTime",
+]

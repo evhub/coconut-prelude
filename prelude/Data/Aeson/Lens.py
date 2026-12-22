@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc05fbfd7
+# __coconut_hash__ = 0xd3a25785
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Data/Aeson/Lens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ toJSON, so there's no need to write Number(5) there.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -280,12 +280,14 @@ else:  #53 (line in Coconut source)
 
 
 
+@_coconut_tco  #61 (line in Coconut source)
 def _traverse_value(k: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #61 (line in Coconut source)
     _coconut_where_v_0 = _text_value(s)  #63 (line in Coconut source)
 
 
-    return (fmap)(_coconut_partial(_write_back, s), k(_coconut_where_v_0.x)) if (isinstance)(_coconut_where_v_0, Just) else pure(s)  #62 (line in Coconut source)
-
+    if (isinstance)(_coconut_where_v_0, Just):  #62 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(_coconut_partial(_write_back, s), k(_coconut_where_v_0.x))  #62 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(s)  #62 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_traverse_value)  #61 (line in Coconut source)
 

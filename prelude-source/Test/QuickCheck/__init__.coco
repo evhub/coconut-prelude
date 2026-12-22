@@ -39,6 +39,7 @@ from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right, 
 from prelude.base.show import show
 from prelude.base.io import IO, unIO
 from prelude.base.enum import minBound, maxBound, enumFrom
+from prelude.base.foldable import find
 from prelude.System.Timeout import timeout as _timeout
 
 
@@ -171,13 +172,7 @@ def suchThatMaybe[A](g: Gen[A], pred: A -> bool) -> Gen[Maybe[A]] =
     suchThatMaybe :: Gen a -> (a -> Bool) -> Gen (Maybe a)
     -- like suchThat, but gives up (with Nothing) after a few tries
     """
-    Gen((n, r) => (
-        range(n, 2 * n + 20)
-        |> fmap$(k => g.run(k, r))
-        |> filter$(pred)
-        |> fmap$(Just)
-        |> next$(?, nothing)
-    ))
+    Gen((n, r) => find(pred, map(k => g.run(k, r), range(n, 2 * n + 20))))
 
 
 def sublistOf[A](xs: A$[]) -> Gen[T.List[A]] =

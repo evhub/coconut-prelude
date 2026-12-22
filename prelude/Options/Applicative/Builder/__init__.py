@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd398eeb1
+# __coconut_hash__ = 0xd83a0074
 
-# Compiled with Coconut version 3.4.0-post_dev14
+# Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Builder/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Builder: making parsers, and the modifiers for them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -436,21 +436,23 @@ def action(name: str) -> Mod:  #233 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(action)  #233 (line in Coconut source)
 
 
+@_coconut_tco  #244 (line in Coconut source)
 def _parser(reader: OptReader, mod: Mod) -> Parser:  #244 (line in Coconut source)
     """An option with a modifier's properties, or else its default if it has one."""  #245 (line in Coconut source)
     _coconut_where_props_0 = mod.props  #247 (line in Coconut source)
     _coconut_where_opt_0 = Opt(Option(reader, OptProperties(propVisibility=Internal() if "internal" in _coconut_where_props_0 else Hidden() if "hidden" in _coconut_where_props_0 else Visible(), propShowDefault=(_coconut_where_props_0["show_default"](_coconut_where_props_0["default"]) if "show_default" in _coconut_where_props_0 and "default" in _coconut_where_props_0 else None), **{key: val for key, val in _coconut_where_props_0.items() if key.startswith("prop")})))  #248 (line in Coconut source)
 
 
-    return Alt(_coconut_where_opt_0, Nil(mod.props["default"])) if "default" in mod.props else _coconut_where_opt_0  #246 (line in Coconut source)
-
+    if "default" in mod.props:  #246 (line in Coconut source)
+        return _coconut_tail_call_of(Alt)(_coconut_where_opt_0, Nil(mod.props["default"]))  #246 (line in Coconut source)
+    return _coconut_where_opt_0  #246 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parser)  #244 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #246 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #264 (line in Coconut source)
 
-@_coconut_tco  #246 (line in Coconut source)
+@_coconut_tco  #264 (line in Coconut source)
 def option(reader: ReadM[_coconut_typevar_A_2], mod: Mod=idm) -> Parser[_coconut_typevar_A_2]:  #264 (line in Coconut source)
     """
     option :: ReadM a -> Mod OptionFields a -> Parser a
@@ -577,6 +579,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(infoOption)  #337 (line in Coco
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #345 (line in Coconut source)
 
+@_coconut_tco  #345 (line in Coconut source)
 def parserOptionGroup(title: str, p: Parser[_coconut_typevar_A_6]) -> Parser[_coconut_typevar_A_6]:  #345 (line in Coconut source)
     """
     parserOptionGroup :: String -> Parser a -> Parser a
@@ -584,8 +587,8 @@ def parserOptionGroup(title: str, p: Parser[_coconut_typevar_A_6]) -> Parser[_co
     --  a group inside of another, under that one's)
     """  #350 (line in Coconut source)
     @_coconut_tco  #351 (line in Coconut source)
-    def _coconut_where_grouped_0(_coconut_where_o_0: Option) -> Option:  #352 (line in Coconut source)
-        return _coconut_tail_call_of(_coconut_where_o_0._replace)(optProps=_coconut_where_o_0.optProps._replace(propGroup=(title,) + _coconut_where_o_0.optProps.propGroup))  #353 (line in Coconut source)
+    def _coconut_where_grouped_0(o: Option) -> Option:  #352 (line in Coconut source)
+        return _coconut_tail_call_of(o._replace)(optProps=o.optProps._replace(propGroup=(title,) + o.optProps.propGroup))  #353 (line in Coconut source)
 
 
 # Programs:
@@ -596,13 +599,12 @@ def parserOptionGroup(title: str, p: Parser[_coconut_typevar_A_6]) -> Parser[_co
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_grouped_0, None, {"Option": lambda: Option})  #352 (line in Coconut source)
 
 
-    return mapParserOptions(_coconut_where_grouped_0, p)  #351 (line in Coconut source)
-
+    return _coconut_tail_call_of(mapParserOptions)(_coconut_where_grouped_0, p)  #351 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserOptionGroup)  #345 (line in Coconut source)
 
 
-fullDesc: Mod = _prop("infoFullDesc", True)  #351 (line in Coconut source)
+fullDesc: Mod = _prop("infoFullDesc", True)  #361 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #361 (line in Coconut source)
 
 #: briefDesc :: InfoMod a
