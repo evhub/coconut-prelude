@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x635a0682
+# __coconut_hash__ = 0x6397574c
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Foldable1.coco by the Coconut compiler; edit that file rather than this one.
@@ -95,6 +95,7 @@ else:  #9 (line in Coconut source)
 from prelude.base.types import Ord  #11 (line in Coconut source)
 from prelude.base.types import error  #11 (line in Coconut source)
 from prelude.base.classes import mappend  #12 (line in Coconut source)
+from prelude.base.classes import bind  #12 (line in Coconut source)
 from prelude.base.foldable import toList  # NOQA (re-exported)  #13 (line in Coconut source)
 from prelude.base.foldable import foldrM  # NOQA (re-exported)  #13 (line in Coconut source)
 from prelude.base.foldable import foldlM  # NOQA (re-exported)  #13 (line in Coconut source)
@@ -264,42 +265,72 @@ def foldl1(func: _coconut.typing.Callable[[_coconut_typevar_A_10, _coconut_typev
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl1)  #110 (line in Coconut source)
 
 
-_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #117 (line in Coconut source)
+foldr1_ = foldr1  #117 (line in Coconut source)
+foldl1_ = foldl1  #118 (line in Coconut source)
 
-@_coconut_tco  #117 (line in Coconut source)
-def intercalate1(sep: _coconut_typevar_S_2, xs: _coconut.typing.Iterable[_coconut_typevar_S_2]) -> _coconut_typevar_S_2:  #117 (line in Coconut source)
+
+_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #121 (line in Coconut source)
+
+@_coconut_tco  #121 (line in Coconut source)
+def intercalate1(sep: _coconut_typevar_S_2, xs: _coconut.typing.Iterable[_coconut_typevar_S_2]) -> _coconut_typevar_S_2:  #121 (line in Coconut source)
     """
     intercalate1 :: (Foldable1 t, Semigroup m) => m -> t m -> m
     -- e.g. intercalate1(", ", ["a", "b", "c"]) == "a, b, c"
-    """  #121 (line in Coconut source)
-    return _coconut_tail_call_of(foldr1)(lambda x, acc: mappend(x, mappend(sep, acc)), xs)  #122 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return _coconut_tail_call_of(foldr1)(lambda x, acc: mappend(x, mappend(sep, acc)), xs)  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalate1)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalate1)  #121 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #125 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #129 (line in Coconut source)
 
-def foldrM1(func: _coconut.typing.Callable[[_coconut_typevar_A_11, _coconut_typevar_A_11], T.Any], xs: _coconut.typing.Iterable[_coconut_typevar_A_11]) -> T.Any:  #125 (line in Coconut source)
+def foldrM1(func: _coconut.typing.Callable[[_coconut_typevar_A_11, _coconut_typevar_A_11], T.Any], xs: _coconut.typing.Iterable[_coconut_typevar_A_11]) -> T.Any:  #129 (line in Coconut source)
     """
     foldrM1 :: (Foldable1 t, Monad m) => (a -> a -> m a) -> t a -> m a
-    """  #128 (line in Coconut source)
-    return (lambda ys: foldrM(func, ys[-1], ys[:-1]))(_elements("foldrM1", xs))  #129 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return (lambda ys: foldrM(func, ys[-1], ys[:-1]))(_elements("foldrM1", xs))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrM1)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrM1)  #129 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #132 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #136 (line in Coconut source)
 
-def foldlM1(func: _coconut.typing.Callable[[_coconut_typevar_A_12, _coconut_typevar_A_12], T.Any], xs: _coconut.typing.Iterable[_coconut_typevar_A_12]) -> T.Any:  #132 (line in Coconut source)
+def foldlM1(func: _coconut.typing.Callable[[_coconut_typevar_A_12, _coconut_typevar_A_12], T.Any], xs: _coconut.typing.Iterable[_coconut_typevar_A_12]) -> T.Any:  #136 (line in Coconut source)
     """
     foldlM1 :: (Foldable1 t, Monad m) => (a -> a -> m a) -> t a -> m a
-    """  #135 (line in Coconut source)
-    return (lambda ys: foldlM(func, ys[0], ys[1:]))(_elements("foldlM1", xs))  #136 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    return (lambda ys: foldlM(func, ys[0], ys[1:]))(_elements("foldlM1", xs))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlM1)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlM1)  #136 (line in Coconut source)
 
 
-__all__ = ["foldMap1", "foldMap1_", "fold1", "toNonEmpty", "head", "last", "maximum", "minimum", "foldrMap1", "foldrMap1_", "foldlMap1", "foldlMap1_", "foldr1", "foldl1", "intercalate1", "foldrM1", "foldlM1", "maximumBy", "minimumBy"]  #139 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #143 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #143 (line in Coconut source)
+
+def foldrMapM1(func: _coconut.typing.Callable[[_coconut_typevar_A_13], T.Any], step: _coconut.typing.Callable[[_coconut_typevar_A_13, _coconut_typevar_B_2], T.Any], xs: _coconut.typing.Iterable[_coconut_typevar_A_13]) -> T.Any:  #143 (line in Coconut source)
+    """
+    foldrMapM1 :: (Foldable1 t, Monad m) => (a -> m b) -> (a -> b -> m b) -> t a -> m b
+    """  #146 (line in Coconut source)
+    return (lambda ys: (bind)(func(ys[-1]), (lambda z: foldrM(step, z, ys[:-1]))))(_elements("foldrMapM1", xs))  #147 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrMapM1)  #143 (line in Coconut source)
+
+
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #150 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #150 (line in Coconut source)
+
+def foldlMapM1(func: _coconut.typing.Callable[[_coconut_typevar_A_14], T.Any], step: _coconut.typing.Callable[[_coconut_typevar_B_3, _coconut_typevar_A_14], T.Any], xs: _coconut.typing.Iterable[_coconut_typevar_A_14]) -> T.Any:  #150 (line in Coconut source)
+    """
+    foldlMapM1 :: (Foldable1 t, Monad m) => (a -> m b) -> (b -> a -> m b) -> t a -> m b
+    """  #153 (line in Coconut source)
+    return (lambda ys: (bind)(func(ys[0]), (lambda z: foldlM(step, z, ys[1:]))))(_elements("foldlMapM1", xs))  #154 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlMapM1)  #150 (line in Coconut source)
+
+
+__all__ = ["foldMap1", "foldMap1_", "fold1", "toNonEmpty", "head", "last", "maximum", "minimum", "foldrMap1", "foldrMap1_", "foldlMap1", "foldlMap1_", "foldr1", "foldl1", "foldr1_", "foldl1_", "intercalate1", "foldrM1", "foldlM1", "foldrMapM1", "foldlMapM1", "maximumBy", "minimumBy"]  #157 (line in Coconut source)

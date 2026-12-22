@@ -7,9 +7,23 @@ iterable of Left and Right items).
 import typing as T
 
 from prelude.base.instances import defines, method
-from prelude.base.types import Left, Right
+from prelude.base.types import Maybe, Ordering, Left, Right
 from prelude.base.classes import _is_plain_tuple
 from prelude.base.classes import mappend, mempty
+from prelude.base.foldable import (
+    foldr1,
+    foldl1,
+    foldrM,
+    foldlM,
+    traverse_,
+    asum,
+    \maximum,
+    \minimum,
+    maximumBy,
+    minimumBy,
+    concat,
+    find,
+)
 
 
 case def _bitoList:
@@ -50,6 +64,85 @@ def bifoldl(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, init: T.Any,
     bifoldl :: (c -> a -> c) -> (c -> b -> c) -> c -> p a b -> c
     """
     reduce((acc, e) => (f if e `isinstance` Left else g)(acc, e.x), _bitoList(x), init)
+
+
+def bifold(x: T.Any) -> T.Any =
+    """
+    bifold :: (Bifoldable p, Monoid m) => p m m -> m
+    """
+    bifoldMap(ident, ident, x)
+
+
+bifoldr_ = bifoldr
+bifoldl_ = bifoldl
+
+
+def bifoldr1[A](f: (A, A) -> A, x: T.Any) -> A =
+    """
+    bifoldr1 :: Bifoldable t => (a -> a -> a) -> t a a -> a
+    """
+    foldr1(f, biList(x))
+
+
+def bifoldl1[A](f: (A, A) -> A, x: T.Any) -> A =
+    """
+    bifoldl1 :: Bifoldable t => (a -> a -> a) -> t a a -> a
+    """
+    foldl1(f, biList(x))
+
+
+def bifoldrM(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, init: T.Any, x: T.Any) -> T.Any =
+    """
+    bifoldrM :: (Bifoldable t, Monad m) => (a -> c -> m c) -> (b -> c -> m c) -> c -> t a b -> m c
+    """
+    foldrM((e, acc) => (f if e `isinstance` Left else g)(e.x, acc), init, _bitoList(x))
+
+
+def bifoldlM(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, init: T.Any, x: T.Any) -> T.Any =
+    """
+    bifoldlM :: (Bifoldable t, Monad m) => (a -> b -> m a) -> (a -> c -> m a) -> a -> t b c -> m a
+    """
+    foldlM((acc, e) => (f if e `isinstance` Left else g)(acc, e.x), init, _bitoList(x))
+
+
+def bitraverse_(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bitraverse_ :: (Bifoldable t, Applicative f) => (a -> f c) -> (b -> f d) -> t a b -> f ()
+    """
+    traverse_(_either$(f, g), _bitoList(x))
+
+
+bimapM_ = bitraverse_
+
+
+def bifor_(x: T.Any, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any =
+    """
+    bifor_ :: (Bifoldable t, Applicative f) => t a b -> (a -> f c) -> (b -> f d) -> f ()
+    """
+    bitraverse_(f, g, x)
+
+
+biforM_ = bifor_
+
+
+def bisequence_(x: T.Any) -> T.Any =
+    """
+    bisequence_ :: (Bifoldable t, Applicative f) => t (f a) (f b) -> f ()
+    """
+    bitraverse_(ident, ident, x)
+
+
+bisequenceA_ = bisequence_
+
+
+def biasum(x: T.Any) -> T.Any =
+    """
+    biasum :: (Bifoldable t, Alternative f) => t (f a) (f a) -> f a
+    """
+    asum(biList(x))
+
+
+bimsum = biasum
 
 
 def biList(x: T.Any) -> T.List[T.Any] =
@@ -108,6 +201,76 @@ def biproduct(x: T.Any) -> T.Any =
     reduce((*), biList(x), 1)
 
 
+def binotElem(y: T.Any, x: T.Any) -> bool =
+    """
+    binotElem :: (Bifoldable t, Eq a) => a -> t a a -> Bool
+    """
+    not bielem(y, x)
+
+
+def biconcat(x: T.Any) -> T.Any =
+    """
+    biconcat :: Bifoldable t => t [a] [a] -> [a]
+    """
+    concat(biList(x))
+
+
+def biconcatMap(f: T.Any -> T.Any$[], g: T.Any -> T.Any$[], x: T.Any) -> T.Any =
+    """
+    biconcatMap :: Bifoldable t => (a -> [c]) -> (b -> [c]) -> t a b -> [c]
+    """
+    concat([_either(f, g, e) for e in _bitoList(x)])
+
+
+def bimaximum(x: T.Any) -> T.Any =
+    """
+    bimaximum :: (Bifoldable t, Ord a) => t a a -> a
+    """
+    maximum(biList(x))
+
+
+def biminimum(x: T.Any) -> T.Any =
+    """
+    biminimum :: (Bifoldable t, Ord a) => t a a -> a
+    """
+    minimum(biList(x))
+
+
+def bimaximumBy[A](cmp: (A, A) -> Ordering, x: T.Any) -> A =
+    """
+    bimaximumBy :: Bifoldable t => (a -> a -> Ordering) -> t a a -> a
+    """
+    maximumBy(cmp, biList(x))
+
+
+def biminimumBy[A](cmp: (A, A) -> Ordering, x: T.Any) -> A =
+    """
+    biminimumBy :: Bifoldable t => (a -> a -> Ordering) -> t a a -> a
+    """
+    minimumBy(cmp, biList(x))
+
+
+def biand(x: T.Any) -> bool =
+    """
+    biand :: Bifoldable t => t Bool Bool -> Bool
+    """
+    all(biList(x))
+
+
+def bior(x: T.Any) -> bool =
+    """
+    bior :: Bifoldable t => t Bool Bool -> Bool
+    """
+    any(biList(x))
+
+
+def bifind[A](pred: A -> bool, x: T.Any) -> Maybe[A] =
+    """
+    bifind :: Bifoldable t => (a -> Bool) -> t a a -> Maybe a
+    """
+    find(pred, biList(x))
+
+
 __all__ = [
     "bifoldMap",
     "bifoldr",
@@ -120,4 +283,29 @@ __all__ = [
     "bielem",
     "bisum",
     "biproduct",
+    "bifold",
+    "bifoldr_",
+    "bifoldl_",
+    "bifoldr1",
+    "bifoldl1",
+    "bifoldrM",
+    "bifoldlM",
+    "bitraverse_",
+    "bimapM_",
+    "bifor_",
+    "biforM_",
+    "bisequence_",
+    "bisequenceA_",
+    "biasum",
+    "bimsum",
+    "binotElem",
+    "biconcat",
+    "biconcatMap",
+    "bimaximum",
+    "biminimum",
+    "bimaximumBy",
+    "biminimumBy",
+    "biand",
+    "bior",
+    "bifind",
 ]

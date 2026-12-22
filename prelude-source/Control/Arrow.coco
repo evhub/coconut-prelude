@@ -1,86 +1,264 @@
 """
-Control.Arrow: the function Arrow.
+Control.Arrow: arrows, for functions, Kleisli arrows, and your own types.
 
-Only the function instance is provided (Arrow combinators are mostly
-used on functions). (>>>) and (<<<) are Coconut's ..> and <.., and
-(***), (&&&), (+++), and (|||) are available as custom operators.
+A function is an arrow, and so is Kleisli(f), for a function f :: a -> m b
+that returns an action:
+
+    count = Kleisli(path => readFile(path)) `andThen` words `andThen` len
+    unIO(count.runKleisli("notes.txt"))
+
+As that shows, a function used with another kind of arrow stands for arr of
+itself, so arr is only needed to say what's meant.
+
+A type is an Arrow if it has the methods __arr__(func) (a static method),
+__andThen__(self, other), and __first__(self). It's an ArrowChoice with
+__left__(self), an ArrowLoop with __loop__(self), an ArrowApply with a
+static __app__(), and an ArrowZero and ArrowPlus with a static __empty__()
+and __alt__(self, other), which are also Alternative's methods. Everything
+else here is defined in terms of those.
+
+Haskell's (>>>) and (<<<) are andThen and dot from Control.Category (>>> is
+the Monad operator here), or Coconut's ..> and <.. for functions.
 """
 
-from prelude.base.types import Either, Left, Right, either
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.classes import Monadic, \fmap, pure, empty, alt, kleisli
+from prelude.base.types import _Knot, Either, Left, Right, either, swap
+from prelude.Control.Category import andThen, dot, liftArrow, SupportsAndThen, _is_arrow  # NOQA (re-exported)
+from prelude.Control.Monad.Fix import mfix
+
+
+data Kleisli[A, B](runKleisli: A -> T.Any):
+    """
+    newtype Kleisli m a b = Kleisli {runKleisli :: a -> m b}
+    -- the arrows of a Monad (and of an Alternative or a MonadFix, for the
+    --  ArrowPlus and ArrowLoop functions)
+    """
+
+    @staticmethod
+    case def __arr__:
+        type(func: T.Any -> T.Any) -> Kleisli[T.Any, T.Any]
+        # (lifting app gives the app of Kleisli arrows)
+        case(func if func is app) = Kleisli.__app__()
+        case(func) = Kleisli(func ..> pure)
+
+    def __andThen__[C](self, other: Kleisli[B, C]) -> Kleisli[A, C] =
+        Kleisli(kleisli(self.runKleisli, other.runKleisli))
+
+    def __first__(self) -> Kleisli[(A; T.Any), (B; T.Any)] =
+        Kleisli(def ((x, z)) => fmap(y => (y, z), self.runKleisli(x)))
+
+    def __left__(self) -> Kleisli[Either[A, T.Any], Either[B, T.Any]] =
+        Kleisli(either$(x => fmap(Left, self.runKleisli(x)), Right ..> pure))
+
+    def __loop__(self) -> Kleisli[T.Any, T.Any] =
+        Kleisli(x => fmap(.[0], mfix(result => run((x, () => result()[1]))))) where:
+            run: T.Any = self.runKleisli
+
+    @staticmethod
+    def __app__() -> Kleisli[T.Any, T.Any] = Kleisli(def ((f, x)) => f.runKleisli(x))
+
+    @staticmethod
+    def __empty__() -> Kleisli[T.Any, T.Any] = Kleisli(const(empty))
+
+    def __alt__[C](self, other: Kleisli[A, C]) -> Kleisli[A, B | C] =
+        Kleisli(x => self.runKleisli(x) `alt` other.runKleisli(x))
+
+
+# Arrow:
 
 
 def arr[A, B](func: A -> B) -> A -> B =
     """
-    arr :: (b -> c) -> a b c
-    -- for functions, the identity
+    arr :: Arrow a => (b -> c) -> a b c
+    -- the identity, since a function is an arrow, and is lifted into any
+    --  other arrow that it's used with
     """
     func
 
 
-def first[A, B, C](func: A -> B) -> (A; C) -> (B; C) =
+case def first[A, B, C]:
     """
-    first :: a b c -> a (b, d) (c, d)
+    first :: Arrow a => a b c -> a (b, d) (c, d)
     """
-    def ((x, y)) => (func(x), y)
+    type(func: Kleisli[A, B]) -> Kleisli[(A; C), (B; C)]
+    type(func: SupportsAndThen) -> T.Any
+    type(func: A -> B) -> (A; C) -> (B; C)
+    case(func if func `defines` "__first__") = method(func, "__first__")()
+    case(func `_is_arrow`) = noInstance("Arrow", func)
+    case(func) = def ((x, y)) => (func(x), y)
 
 
-def second[A, B, C](func: A -> B) -> (C; A) -> (C; B) =
+case def second[A, B, C]:
     """
-    second :: a b c -> a (d, b) (d, c)
+    second :: Arrow a => a b c -> a (d, b) (d, c)
     """
-    def ((x, y)) => (x, func(y))
+    type(func: Kleisli[A, B]) -> Kleisli[(C; A), (C; B)]
+    type(func: SupportsAndThen) -> T.Any
+    type(func: A -> B) -> (C; A) -> (C; B)
+    case(func `_is_arrow`) = swap `andThen` first(func) `andThen` swap
+    case(func) = def ((x, y)) => (x, func(y))
 
 
-def split[A, B, C, D](f: A -> B, g: C -> D) -> (A; C) -> (B; D) =
+case def split[A, B, C, D]:
     """
-    (***) :: a b c -> a b' c' -> a (b, b') (c, c')
-    -- Coconut's lift_apart((,))(f, g), applied to a pair
+    (***) :: Arrow a => a b c -> a b' c' -> a (b, b') (c, c')
+    -- for functions, Coconut's lift_apart((,))(f, g), applied to a pair
     """
-    pair => pair |*> lift_apart((,), f, g)
+    type(f: SupportsAndThen, g: T.Any) -> T.Any
+    type(f: T.Any, g: SupportsAndThen) -> T.Any
+    type(f: A -> B, g: C -> D) -> (A; C) -> (B; D)
+    case(f, g if _is_arrow(f) or _is_arrow(g)) = first(liftArrow(f, g)) `andThen` second(liftArrow(g, f))
+    case(f, g) = pair => pair |*> lift_apart((,), f, g)
 
 
-def fanout[A, B, C](f: A -> B, g: A -> C) -> A -> (B; C) =
+case def fanout[A, B, C]:
     """
-    (&&&) :: a b c -> a b c' -> a b (c, c')
-    -- Coconut's lift((,))(f, g)
+    (&&&) :: Arrow a => a b c -> a b c' -> a b (c, c')
+    -- for functions, Coconut's lift((,))(f, g)
     """
-    lift((,), f, g)
+    type(f: SupportsAndThen, g: T.Any) -> T.Any
+    type(f: T.Any, g: SupportsAndThen) -> T.Any
+    type(f: A -> B, g: A -> C) -> A -> (B; C)
+    case(f, g if _is_arrow(f) or _is_arrow(g)) = (x => (x, x)) `andThen` split(f, g)
+    case(f, g) = lift((,), f, g)
 
 
-def left[A, B, C](func: A -> B) -> Either[A, C] -> Either[B, C] =
-    """
-    left :: a b c -> a (Either b d) (Either c d)
-    """
-    e => either(x => Left(func(x)), Right, e)
+#: returnA :: Arrow a => a b b
+returnA = ident
 
 
-def right[A, B, C](func: A -> B) -> Either[C, A] -> Either[C, B] =
-    """
-    right :: a b c -> a (Either d b) (Either d c)
-    """
-    e => either(Left, x => Right(func(x)), e)
+# ArrowChoice:
 
 
-def choose[A, B, C, D](f: A -> B, g: C -> D) -> Either[A, C] -> Either[B, D] =
+case def left[A, B, C]:
     """
-    (+++) :: a b c -> a b' c' -> a (Either b b') (Either c c')
+    left :: ArrowChoice a => a b c -> a (Either b d) (Either c d)
     """
-    e => either(x => Left(f(x)), x => Right(g(x)), e)
+    type(func: Kleisli[A, B]) -> Kleisli[Either[A, C], Either[B, C]]
+    type(func: SupportsAndThen) -> T.Any
+    type(func: A -> B) -> Either[A, C] -> Either[B, C]
+    case(func if func `defines` "__left__") = method(func, "__left__")()
+    case(func `_is_arrow`) = noInstance("ArrowChoice", func)
+    case(func) = either$(func ..> Left, Right)
 
 
-def fanin[A, B, C](f: A -> C, g: B -> C) -> Either[A, B] -> C =
+def _mirror[A, B](e: Either[A, B]) -> Either[B, A] = either(Right, Left, e)
+
+
+case def right[A, B, C]:
     """
-    (|||) :: a b d -> a c d -> a (Either b c) d
+    right :: ArrowChoice a => a b c -> a (Either d b) (Either d c)
     """
-    e => either(f, g, e)
+    type(func: Kleisli[A, B]) -> Kleisli[Either[C, A], Either[C, B]]
+    type(func: SupportsAndThen) -> T.Any
+    type(func: A -> B) -> Either[C, A] -> Either[C, B]
+    case(func `_is_arrow`) = _mirror `andThen` left(func) `andThen` _mirror
+    case(func) = either$(Left, func ..> Right)
+
+
+case def choose[A, B, C, D]:
+    """
+    (+++) :: ArrowChoice a => a b c -> a b' c' -> a (Either b b') (Either c c')
+    """
+    type(f: SupportsAndThen, g: T.Any) -> T.Any
+    type(f: T.Any, g: SupportsAndThen) -> T.Any
+    type(f: A -> B, g: C -> D) -> Either[A, C] -> Either[B, D]
+    case(f, g if _is_arrow(f) or _is_arrow(g)) = left(liftArrow(f, g)) `andThen` right(liftArrow(g, f))
+    case(f, g) = either$(f ..> Left, g ..> Right)
+
+
+case def fanin[A, B, C]:
+    """
+    (|||) :: ArrowChoice a => a b d -> a c d -> a (Either b c) d
+    """
+    type(f: SupportsAndThen, g: T.Any) -> T.Any
+    type(f: T.Any, g: SupportsAndThen) -> T.Any
+    type(f: A -> C, g: B -> C) -> Either[A, B] -> C
+    case(f, g if _is_arrow(f) or _is_arrow(g)) = choose(f, g) `andThen` either$(ident, ident)
+    case(f, g) = either$(f, g)
+
+
+# ArrowApply:
 
 
 def app[A, B](pair: (A -> B; A)) -> B =
     """
-    app :: a (a b c, b) c
+    app :: ArrowApply a => a (a b c, b) c
+    -- as a function, it applies a function to an argument; used with
+    --  Kleisli arrows, it applies one of those
     """
     f(x) where:
         f, x = pair
+
+
+data ArrowMonad[B](runArrowMonad: T.Any) from Monadic[B]:
+    """
+    newtype ArrowMonad a b = ArrowMonad (a () b)
+    -- the Monad that any ArrowApply gives
+    """
+    @staticmethod
+    def __pure__[C](x: C) -> ArrowMonad[C] = ArrowMonad(const(x))
+
+    def __fmap__[C](self, func: B -> C) -> ArrowMonad[C] = ArrowMonad(self.runArrowMonad `andThen` func)
+
+    def __bind__[C](self, func: B -> ArrowMonad[C]) -> ArrowMonad[C] =
+        ArrowMonad(self.runArrowMonad `andThen` (x => (_unit_arrow(func(x), self), ())) `andThen` app)
+
+    @staticmethod
+    def __empty__() -> ArrowMonad[T.Any] = ArrowMonad(empty)
+
+    def __alt__[C](self, other: ArrowMonad[C]) -> ArrowMonad[B | C] =
+        ArrowMonad(self.runArrowMonad `alt` other.runArrowMonad)
+
+
+def _unit_arrow(m: ArrowMonad, example: ArrowMonad) -> T.Any =
+    liftArrow(m.runArrowMonad, example.runArrowMonad)
+
+
+# ArrowZero and ArrowPlus:
+
+
+#: zeroArrow :: ArrowZero a => a b c
+#: -- a placeholder that acts like any ArrowZero, as empty does for
+#: --  Alternatives
+zeroArrow: T.Any = empty
+
+
+def plusArrow(f: T.Any, g: T.Any) -> T.Any =
+    """
+    (<+>) :: ArrowPlus a => a b c -> a b c -> a b c
+    -- (<+> is Prettyprinter's operator here)
+    """
+    liftArrow(f, g) `alt` liftArrow(g, f)
+
+
+# ArrowLoop:
+
+
+case def loop:
+    """
+    loop :: ArrowLoop a => a (b, d) (c, d) -> a b c
+    -- feeds an arrow's second output back in as its second input. Python is
+    --  strict, so (as with fix and mfix) the arrow gets a thunk for that
+    --  input, which it can only call once the arrow has returned; e.g.
+    --      loop(def ((n, rec)) => (() => fac(n), fac) where:
+    --          fac = (k => k * rec()(k - 1) if k > 0 else 1))
+    --  is a function that returns a thunk for n!
+    """
+    type(func: T.Any) -> T.Any
+    case(func if func `defines` "__loop__") = method(func, "__loop__")()
+    case(func `_is_arrow`) = noInstance("ArrowLoop", func)
+    case(func) =
+        def looped(x: T.Any) -> T.Any =
+            knot = _Knot()
+            y, fed_back = func((x, knot))
+            knot.tie(fed_back)
+            y
+
+        looped
 
 
 operator ***
@@ -95,16 +273,24 @@ operator |||
 
 
 __all__ = [
+    "Kleisli",
+    "andThen",
+    "dot",
     "arr",
     "first",
     "second",
     "split",
     "fanout",
+    "returnA",
     "left",
     "right",
     "choose",
     "fanin",
     "app",
+    "ArrowMonad",
+    "zeroArrow",
+    "plusArrow",
+    "loop",
     (***).__name__,
     (&&&).__name__,
     (+++).__name__,

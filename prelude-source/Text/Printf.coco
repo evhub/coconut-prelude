@@ -10,10 +10,9 @@ printf: %d %i %u %c %s %v %x %X %o %b %e %E %f %F %g %G %%, with the flags
 
 import typing as T
 import re as _re
-import sys as _sys
 
 from prelude.base.types import Unit, ErrorCall, Just, nothing
-from prelude.base.io import IO
+from prelude.base.io import IO, stdout, _write
 from prelude.base.show import show
 from prelude.Numeric import showEFloat, showFFloat, showGFloat, showFFloatAlt, showGFloatAlt, showIntAtBase
 from prelude.Data.Char import intToDigit
@@ -140,14 +139,14 @@ def printf(fmt: str, *args: T.Any) -> IO[Unit] =
     printf :: PrintfType r => String -> r  -- at r = IO ()
     -- an IO action that prints the formatted string (with no newline)
     """
-    IO(() => ident((), side_effect=_ => _sys.stdout.write(printfString(fmt, *args))))
+    IO(() => _write(stdout, printfString(fmt, *args), "printf"))
 
 
 def hPrintf(handle: T.Any, fmt: str, *args: T.Any) -> IO[Unit] =
     """
     hPrintf :: HPrintfType r => Handle -> String -> r
     """
-    IO(() => ident((), side_effect=_ => handle.write(printfString(fmt, *args))))
+    IO(() => _write(handle, printfString(fmt, *args), "hPrintf"))
 
 
 __all__ = [

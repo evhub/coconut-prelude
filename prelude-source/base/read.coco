@@ -5,6 +5,7 @@ The Read type class: parsing values from Haskell syntax.
 import typing as T
 from fractions import Fraction as _Fraction
 
+from prelude.base.instances import defines, method
 from prelude.util import readable_constructors, readable_infix_constructors, unalias
 
 
@@ -341,6 +342,9 @@ case def _convert:
     type(x: T.Any, typ: T.Any) -> T.Any
     case(x, None) = x
     case(x, typ if unalias(typ) is not typ) = _convert(x, unalias(typ))
+    # (going through repr takes a float as the number that was written)
+    case(x `isinstance` (int, float), typ if typ `defines` "__fromRational__") =
+        method(typ, "__fromRational__")(_Fraction(repr(x)))
     case(x `isinstance` int, typ if not x `isinstance` bool and typ `issubclass` float) = float(x)
     case(x `isinstance` (int, float), typ if not x `isinstance` bool and typ `issubclass` complex) = complex(x)
     case(x `isinstance` int, typ if not x `isinstance` bool and typ `issubclass` _Fraction) = _Fraction(x)

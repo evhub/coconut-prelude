@@ -3,11 +3,19 @@ System.IO: the IO monad, file handles, and input/output.
 
 Handles are Python file objects; stdin, stdout, and stderr always refer
 to the current sys.stdin, sys.stdout, and sys.stderr.
+
+A pipe can't be rewound, so isEOF, hLookAhead, and hReady may have to read
+a character ahead of one; the functions here and in the Prelude then return
+that character first. Read a pipe with either those or Python's own methods,
+not with both.
 """
 
 import typing as T
-import sys as _sys
 import importlib as _importlib
+import locale as _locale
+import os as _os
+import select as _select
+import tempfile as _tempfile
 
 from prelude.base.io import (
     IO,
@@ -32,31 +40,25 @@ from prelude.base.io import (
     \IOError,
     ioError,
     userError,
+    stdin,
+    stdout,
+    stderr,
+    _StdHandle,
+    _ahead,
+    _file,
+    _read_all,
+    _read_char,
+    _read_line,
+    _throw_eof,
+    _write,
 )  # NOQA (re-exported)
 from prelude.base.show import show
-from prelude.base.ioerror import _eof_error
-from prelude.base.types import Unit, Maybe
+from prelude.base.ioerror import _make, IOErrorType, InvalidArgument, UnsupportedOperation
+from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.Control.Exception import bracket
 
 
 Handle = T.IO
-
-
-class _StdHandle:
-    """A handle that always refers to the current sys.<name>."""
-    __slots__ = ("_name",)
-
-    def __init__(self, name: str) -> None:
-        self._name = name  # NOQA (initialization)
-
-    def __getattr__(self, attr: str) -> T.Any = getattr(getattr(_sys, self._name), attr)
-
-    def __repr__(self) -> str = "<" + self._name + ">"
-
-
-stdin: T.Any = _StdHandle("stdin")
-stdout: T.Any = _StdHandle("stdout")
-stderr: T.Any = _StdHandle("stderr")
 
 
 union IOMode:
@@ -103,6 +105,13 @@ def openBinaryFile(path: str, mode: IOMode) -> IO[T.Any] =
     IO(() => open(path, _python_mode(mode) + "b"))
 
 
+def withBinaryFile[R](path: str, mode: IOMode, func: T.Any -> IO[R]) -> IO[R] =
+    """
+    withBinaryFile :: FilePath -> IOMode -> (Handle -> IO r) -> IO r
+    """
+    bracket(openBinaryFile(path, mode), hClose, func)
+
+
 def hClose(handle: T.Any) -> IO[Unit] =
     """
     hClose :: Handle -> IO ()
@@ -121,62 +130,122 @@ def withFile[R](path: str, mode: IOMode, func: T.Any -> IO[R]) -> IO[R] =
 # Reading:
 
 
+def _io_error(t: IOErrorType, location: str, description: str, handle: T.Any = None) -> OSError =
+    _make(t, location, description, handle, None)
+
+
 def hGetLine(handle: T.Any) -> IO[str] =
     """
     hGetLine :: Handle -> IO String
     """
-    IO(() => _get_line(handle))
-
-
-def _get_line(handle: T.Any) -> str:
-    line = handle.readline()
-    if not line:
-        raise _eof_error("hGetLine", handle)
-    return line.removesuffix("\n")
+    IO(() => _read_line(handle, "hGetLine"))
 
 
 def hGetContents(handle: T.Any) -> IO[str] =
     """
     hGetContents :: Handle -> IO String
     """
-    IO(() => handle.read())
+    IO(() => _read_all(handle, "hGetContents"))
 
 
 hGetContents_ = hGetContents
+getContents_ = getContents
 
 
 def hGetChar(handle: T.Any) -> IO[str] =
     """
     hGetChar :: Handle -> IO Char
     """
-    IO(() => _get_char(handle))
+    IO(() => _read_char(handle, "hGetChar"))
 
 
-def _get_char(handle: T.Any) -> str:
-    c = handle.read(1)
-    if not c:
-        raise _eof_error("hGetChar", handle)
-    return c
+case def _peek_char:
+    """The next character (or byte) of file, or "" at its end, leaving it to be read."""
+    type(file: T.Any) -> T.Any
+    case(file if file.seekable()) =
+        pos = file.tell()
+        c = file.read(1)
+        file.seek(pos)
+        c
+    case(file if _ahead.get(file)) = _ahead[file]
+    case(file if file `hasattr` "peek") = file.peek(1)$[:1] |> bytes
+    # (as long as no text has been decoded from the pipe, its bytes can stay in its buffer)
+    case(file if file not in _ahead and not file.buffer.peek(1)) = ""
+    case(file) =
+        c = file.read(1)
+        _ahead[file] = c  # NOQA (the lookahead of a file is part of its position)
+        c
+
+
+case def _is_eof:
+    type(file: T.Any) -> bool
+    case(file if not file.seekable() and file `hasattr` "buffer" and file not in _ahead) = not file.buffer.peek(1)
+    case(file) = not _peek_char(file)
 
 
 def hIsEOF(handle: T.Any) -> IO[bool] =
     """
     hIsEOF :: Handle -> IO Bool
+    -- waits for input if there is none yet, as in Haskell
     """
-    IO(() => _is_eof(handle))
-
-
-def _is_eof(handle: T.Any) -> bool:
-    if handle.seekable():
-        pos = handle.tell()
-        at_end = not handle.read(1)
-        handle.seek(pos)
-        return at_end
-    return not handle.buffer.peek(1) if handle `hasattr` "buffer" else False
+    IO(() => _is_eof(_file(handle, "hIsEOF")))
 
 
 #: isEOF :: IO Bool
-isEOF: IO[bool] = IO(() => _is_eof(_sys.stdin))
+isEOF: IO[bool] = hIsEOF(stdin)
+
+
+def hLookAhead(handle: T.Any) -> IO[str] =
+    """
+    hLookAhead :: Handle -> IO Char
+    -- the next character, without reading it
+    """
+    IO(() => _peek_char(_file(handle, "hLookAhead")) or _throw_eof("hLookAhead", handle))
+
+
+def _probe(file: T.Any) -> bool:
+    """Whether a pipe has input that's already been read into its buffers, which select can't see."""
+    _os.set_blocking(file.fileno(), False)
+    try:
+        return bool(_peek_char(file))
+    finally:
+        _os.set_blocking(file.fileno(), True)
+
+
+def _selects(file: T.Any, timeout: float?) -> bool = bool(_select.select([file.fileno()], [], [], timeout)[0])
+
+
+def _wait_for_input(handle: T.Any, timeout: float?) -> bool:
+    file = _file(handle, "hWaitForInput")
+    if (
+        not file.seekable()
+        and not _ahead.get(file)
+        and not _selects(file, 0)
+        and not _probe(file)
+        and not _selects(file, timeout)
+    ):
+        return False
+    if _is_eof(file):
+        _throw_eof("hWaitForInput", handle)
+    return True
+
+
+def hWaitForInput(handle: T.Any, millis: int) -> IO[bool] =
+    """
+    hWaitForInput :: Handle -> Int -> IO Bool
+    -- waits up to millis milliseconds (or forever, if it's negative) for
+    --  input, and returns whether there is any; raises an EOF error at the
+    --  end of the input
+    """
+    IO(() => _wait_for_input(handle, None if millis < 0 else millis / 1000))
+
+
+def hReady(handle: T.Any) -> IO[bool] =
+    """
+    hReady :: Handle -> IO Bool
+    -- whether there's input that can be read without waiting
+    """
+    hWaitForInput(handle, 0)
 
 
 readFile_ = readFile
@@ -189,7 +258,7 @@ def hPutStr(handle: T.Any, s: str) -> IO[Unit] =
     """
     hPutStr :: Handle -> String -> IO ()
     """
-    IO(() => handle.write(s) and ())
+    IO(() => _write(handle, s, "hPutStr"))
 
 
 def hPutStrLn(handle: T.Any, s: str) -> IO[Unit] =
@@ -217,16 +286,412 @@ def hFlush(handle: T.Any) -> IO[Unit] =
     """
     hFlush :: Handle -> IO ()
     """
-    IO(() => handle.flush() or ())
+    IO(() => _file(handle, "hFlush").flush() or ())
+
+
+# Buffering:
 
 
 def hSetBuffering(handle: T.Any, mode: BufferMode) -> IO[Unit] =
     """
     hSetBuffering :: Handle -> BufferMode -> IO ()
-    -- only line buffering can be changed on text handles in Python; other
-    --  modes are accepted (and flush the handle) for compatibility
+    -- changes when what's written to a text handle reaches the file: at
+    --  once, at the end of each line, or when the buffer fills up (Python
+    --  chooses its size). Binary handles keep the buffering they have
     """
-    IO(() => _set_buffering(handle, mode))
+    IO(() => _set_buffering(_file(handle, "hSetBuffering"), mode))
+
+
+def _set_buffering(file: T.Any, mode: BufferMode) -> Unit:
+    if file `hasattr` "reconfigure":
+        file.reconfigure(line_buffering=mode `isinstance` LineBuffering, write_through=mode `isinstance` NoBuffering)
+    file.flush()
+    return ()
+
+
+case def _get_buffering:
+    type(file: T.Any) -> BufferMode
+    case(file if getattr(file, "write_through", False)) = NoBuffering()
+    case(file if getattr(file, "line_buffering", False)) = LineBuffering()
+    case(_) = BlockBuffering(nothing)
+
+
+def hGetBuffering(handle: T.Any) -> IO[BufferMode] =
+    """
+    hGetBuffering :: Handle -> IO BufferMode
+    """
+    IO(() => _get_buffering(_file(handle, "hGetBuffering")))
+
+
+# Seeking and file sizes:
+
+
+union SeekMode:
+    """
+    data SeekMode = AbsoluteSeek | RelativeSeek | SeekFromEnd
+    """
+    data AbsoluteSeek()
+    data RelativeSeek()
+    data SeekFromEnd()
+
+
+def hTell(handle: T.Any) -> IO[int] =
+    """
+    hTell :: Handle -> IO Integer
+    -- the position in the file, in bytes for a binary handle; for a text
+    --  handle, what it's for is to be given back to hSeek
+    """
+    IO(() => _file(handle, "hTell").tell())
+
+
+def _end_of(file: T.Any) -> int:
+    """The position of the end of file, leaving file where it was."""
+    pos = file.tell()
+    end = file.seek(0, _os.SEEK_END)
+    file.seek(pos)
+    return end
+
+
+case def _seek_target:
+    """The absolute position to seek to (Python only seeks relatively in binary files)."""
+    type(file: T.Any, mode: SeekMode, offset: int) -> int
+    case(_, AbsoluteSeek(), offset) = offset
+    case(file, RelativeSeek(), offset) = file.tell() + offset
+    case(file, SeekFromEnd(), offset) = _end_of(file) + offset
+
+
+def _seek(handle: T.Any, mode: SeekMode, offset: int) -> Unit:
+    file = _file(handle, "hSeek")
+    target = _seek_target(file, mode, offset)
+    if target < 0:
+        raise _io_error(InvalidArgument(), "hSeek", "negative position", handle)
+    file.seek(target)
+    return ()
+
+
+def hSeek(handle: T.Any, mode: SeekMode, offset: int) -> IO[Unit] =
+    """
+    hSeek :: Handle -> SeekMode -> Integer -> IO ()
+    """
+    IO(() => _seek(handle, mode, offset))
+
+
+data HandlePosn(handle: T.Any, position: int):
+    """
+    data HandlePosn
+    -- a position in a file, from hGetPosn, that hSetPosn returns to
+    """
+    def __show__(self) -> str = f"{self.handle!r} at position {self.position}"
+
+
+def hGetPosn(handle: T.Any) -> IO[HandlePosn] =
+    """
+    hGetPosn :: Handle -> IO HandlePosn
+    """
+    IO(() => HandlePosn(handle, _file(handle, "hGetPosn").tell()))
+
+
+def hSetPosn(posn: HandlePosn) -> IO[Unit] =
+    """
+    hSetPosn :: HandlePosn -> IO ()
+    """
+    hSeek(posn.handle, AbsoluteSeek(), posn.position)
+
+
+def _file_size(file: T.Any) -> int:
+    file.flush()
+    return _end_of(file)
+
+
+def hFileSize(handle: T.Any) -> IO[int] =
+    """
+    hFileSize :: Handle -> IO Integer
+    -- in bytes
+    """
+    IO(() => _file_size(_file(handle, "hFileSize")))
+
+
+def _set_file_size(file: T.Any, size: int) -> Unit:
+    file.flush()
+    file.truncate(size)
+    return ()
+
+
+def hSetFileSize(handle: T.Any, size: int) -> IO[Unit] =
+    """
+    hSetFileSize :: Handle -> Integer -> IO ()
+    -- truncates the file, or extends it with zero bytes
+    """
+    IO(() => _set_file_size(_file(handle, "hSetFileSize"), size))
+
+
+# Properties of handles:
+
+
+def _closed(handle: T.Any) -> bool = getattr(handle, "closed", False)
+
+
+def hIsOpen(handle: T.Any) -> IO[bool] =
+    """
+    hIsOpen :: Handle -> IO Bool
+    """
+    IO(() => not _closed(handle))
+
+
+def hIsClosed(handle: T.Any) -> IO[bool] =
+    """
+    hIsClosed :: Handle -> IO Bool
+    """
+    IO(() => _closed(handle))
+
+
+def hIsReadable(handle: T.Any) -> IO[bool] =
+    """
+    hIsReadable :: Handle -> IO Bool
+    """
+    IO(() => _file(handle, "hIsReadable").readable())
+
+
+def hIsWritable(handle: T.Any) -> IO[bool] =
+    """
+    hIsWritable :: Handle -> IO Bool
+    """
+    IO(() => _file(handle, "hIsWritable").writable())
+
+
+def hIsSeekable(handle: T.Any) -> IO[bool] =
+    """
+    hIsSeekable :: Handle -> IO Bool
+    """
+    IO(() => _file(handle, "hIsSeekable").seekable())
+
+
+def hIsTerminalDevice(handle: T.Any) -> IO[bool] =
+    """
+    hIsTerminalDevice :: Handle -> IO Bool
+    """
+    IO(() => _file(handle, "hIsTerminalDevice").isatty())
+
+
+case def _show_buffering:
+    type(mode: BufferMode) -> str
+    case(NoBuffering()) = "none"
+    case(LineBuffering()) = "line"
+    case(BlockBuffering(_)) = "block (default)"
+
+
+case def _show_handle:
+    type(handle: T.Any) -> str
+    case(handle `_closed`) = f"{{loc={_location(handle)},type=closed}}"
+    case(handle) =
+        f"{{loc={_location(handle)},type={access},buffering={_show_buffering(_get_buffering(handle))}}}" where:
+            access = " and ".join(kind for kind in ("readable", "writable") if getattr(handle, kind)())
+
+
+def _location(handle: T.Any) -> str = (
+    repr(handle) if handle `isinstance` _StdHandle else str(getattr(handle, "name", handle))
+)
+
+
+def hShow(handle: T.Any) -> IO[str] =
+    """
+    hShow :: Handle -> IO String
+    -- describes the handle's current state, for debugging
+    """
+    IO(() => _show_handle(handle))
+
+
+# Text encodings:
+
+
+data TextEncoding(textEncodingName: str, codec: str, errors: str = "strict"):
+    """
+    data TextEncoding
+    -- how a text handle's characters are stored as bytes: a name, the
+    --  Python codec it stands for, and what to do with characters that it
+    --  can't encode or decode
+    """
+    def __show__(self) -> str = self.textEncodingName
+
+
+latin1 = TextEncoding("ISO-8859-1", "latin-1")
+utf8 = TextEncoding("UTF-8", "utf-8")
+utf8_bom = TextEncoding("UTF-8BOM", "utf-8-sig")
+utf16 = TextEncoding("UTF-16", "utf-16")
+utf16le = TextEncoding("UTF-16LE", "utf-16-le")
+utf16be = TextEncoding("UTF-16BE", "utf-16-be")
+utf32 = TextEncoding("UTF-32", "utf-32")
+utf32le = TextEncoding("UTF-32LE", "utf-32-le")
+utf32be = TextEncoding("UTF-32BE", "utf-32-be")
+#: -- each character is one byte
+char8 = TextEncoding("binary", "latin-1")
+#: -- the encoding that openFile and readFile use
+localeEncoding = (codec => TextEncoding(codec, codec))(_locale.getpreferredencoding(False))
+
+#: GHC's suffixes for encoding names, as Python's error handlers
+_error_suffixes: T.Dict[str, str] = {
+    "": "strict",
+    "IGNORE": "ignore",
+    "TRANSLIT": "replace",
+    "ROUNDTRIP": "surrogateescape",
+}
+
+
+def _make_encoding(name: str) -> TextEncoding:
+    codec, _, suffix = name.partition("//")
+    if suffix not in _error_suffixes or safe_call("".encode, codec).error is not None:
+        raise _io_error(InvalidArgument(), "mkTextEncoding", f"unknown encoding: {name}")
+    return TextEncoding(name, codec, _error_suffixes[suffix])
+
+
+def mkTextEncoding(name: str) -> IO[TextEncoding] =
+    """
+    mkTextEncoding :: String -> IO TextEncoding
+    -- the encoding called name, which can end in //IGNORE (to skip invalid
+    --  characters), //TRANSLIT (to replace them), or //ROUNDTRIP
+    """
+    IO(() => _make_encoding(name))
+
+
+case def _reconfigure:
+    """Changes how a text handle translates text (which Python doesn't allow after reading from it)."""
+    type(handle: T.Any, location: str, **options: T.Any) -> Unit
+    case(handle, location, **_ if not _file(handle, location) `hasattr` "reconfigure"):
+        raise _io_error(UnsupportedOperation(), location, "not a text file handle", handle)
+    case(handle, location, **options) = _file(handle, location).reconfigure(**options) ?? ()
+
+
+def hSetEncoding(handle: T.Any, encoding: TextEncoding) -> IO[Unit] =
+    """
+    hSetEncoding :: Handle -> TextEncoding -> IO ()
+    -- (Python only allows this before anything is read from the handle)
+    """
+    IO(() => _reconfigure(handle, "hSetEncoding", encoding=encoding.codec, errors=encoding.errors))
+
+
+def _get_encoding(file: T.Any) -> Maybe[TextEncoding] =
+    codec = getattr(file, "encoding", None)
+    nothing if codec is None else Just(TextEncoding(codec, codec, file.errors or "strict"))
+
+
+def hGetEncoding(handle: T.Any) -> IO[Maybe[TextEncoding]] =
+    """
+    hGetEncoding :: Handle -> IO (Maybe TextEncoding)
+    -- Nothing for a binary handle
+    """
+    IO(() => _get_encoding(_file(handle, "hGetEncoding")))
+
+
+def hSetBinaryMode(handle: T.Any, binary: bool) -> IO[Unit] =
+    """
+    hSetBinaryMode :: Handle -> Bool -> IO ()
+    -- in binary mode, a text handle's characters are its bytes, and
+    --  newlines aren't translated
+    """
+    IO(() => (
+        _reconfigure(handle, "hSetBinaryMode", encoding=char8.codec, errors="strict", newline="") if binary
+        else _reconfigure(handle, "hSetBinaryMode", encoding=localeEncoding.codec, errors="strict", newline=None)
+    ))
+
+
+# Newlines:
+
+
+union Newline:
+    """
+    data Newline = LF | CRLF
+    """
+    data LF()
+    data CRLF()
+
+
+data NewlineMode(inputNL: Newline, outputNL: Newline):
+    """
+    data NewlineMode = NewlineMode {inputNL :: Newline, outputNL :: Newline}
+    -- which newlines in a file "\n" stands for, when reading and writing
+    """
+
+
+nativeNewline: Newline = CRLF() if _os.linesep == "\r\n" else LF()
+universalNewlineMode = NewlineMode(CRLF(), nativeNewline)
+nativeNewlineMode = NewlineMode(nativeNewline, nativeNewline)
+noNewlineTranslation = NewlineMode(LF(), LF())
+
+
+case def _python_newline:
+    """Python's newline argument for a mode, for reading (if readable) and writing (if writable)."""
+    type(mode: NewlineMode, readable: bool, writable: bool) -> str?
+    case(NewlineMode(LF(), LF()), _, _) = "\n"
+    case(NewlineMode(CRLF(), out), _, _ if out == nativeNewline) = None
+    case(NewlineMode(LF(), _), _, False) = "\n"
+    case(NewlineMode(CRLF(), _), _, False) = None
+    case(NewlineMode(_, LF()), False, _) = "\n"
+    case(NewlineMode(_, CRLF()), False, _) = "\r\n"
+    case(_, _, _):
+        raise _io_error(
+            UnsupportedOperation(), "hSetNewlineMode", "a handle for both reading and writing has to translate both"
+        )
+
+
+def _set_newline_mode(handle: T.Any, mode: NewlineMode) -> Unit =
+    file = _file(handle, "hSetNewlineMode")
+    _reconfigure(handle, "hSetNewlineMode", newline=_python_newline(mode, file.readable(), file.writable()))
+
+
+def hSetNewlineMode(handle: T.Any, mode: NewlineMode) -> IO[Unit] =
+    """
+    hSetNewlineMode :: Handle -> NewlineMode -> IO ()
+    -- (reading CRLF newlines also accepts "\n" and "\r", as Python does)
+    """
+    IO(() => _set_newline_mode(handle, mode))
+
+
+# Temporary files:
+
+
+def _open_temp(directory: str, template: str, binary: bool, private: bool) -> (str; T.Any):
+    stem, ext = _os.path.splitext(template)
+    fd, path = _tempfile.mkstemp(ext, stem, directory)
+    if not private:
+        umask = _os.umask(0)
+        _os.umask(umask)
+        _os.chmod(path, 0o666 & ~umask)
+    return (path, _os.fdopen(fd, "w+b" if binary else "w+"))
+
+
+def openTempFile(directory: str, template: str) -> IO[(str; T.Any)] =
+    """
+    openTempFile :: FilePath -> String -> IO (FilePath, Handle)
+    -- creates a file in dir with a new name like template's, readable only
+    --  by its owner, and opens it for reading and writing; e.g.
+    --  openTempFile("/tmp", "foo.ext") makes something like /tmp/fooXYZ.ext.
+    --  Deleting it is up to you
+    """
+    IO(() => _open_temp(directory, template, False, True))
+
+
+def openBinaryTempFile(directory: str, template: str) -> IO[(str; T.Any)] =
+    """
+    openBinaryTempFile :: FilePath -> String -> IO (FilePath, Handle)
+    """
+    IO(() => _open_temp(directory, template, True, True))
+
+
+def openTempFileWithDefaultPermissions(directory: str, template: str) -> IO[(str; T.Any)] =
+    """
+    openTempFileWithDefaultPermissions :: FilePath -> String -> IO (FilePath, Handle)
+    """
+    IO(() => _open_temp(directory, template, False, False))
+
+
+def openBinaryTempFileWithDefaultPermissions(directory: str, template: str) -> IO[(str; T.Any)] =
+    """
+    openBinaryTempFileWithDefaultPermissions :: FilePath -> String -> IO (FilePath, Handle)
+    """
+    IO(() => _open_temp(directory, template, True, False))
+
+
+# Terminals:
 
 
 #: the termios module, where there is one (not on Windows)
@@ -268,13 +733,6 @@ def hSetEcho(handle: T.Any, echo: bool) -> IO[Unit] =
     --  terminals), as for reading a password
     """
     IO(() => _set_echo(handle, echo))
-
-
-def _set_buffering(handle: T.Any, mode: BufferMode) -> T.Tuple[()]:
-    if handle `hasattr` "reconfigure":
-        handle.reconfigure(line_buffering=mode `isinstance` LineBuffering)
-    handle.flush()
-    return ()
 
 
 __all__ = [
@@ -332,4 +790,57 @@ __all__ = [
     "hSetBuffering",
     "hGetEcho",
     "hSetEcho",
+    "getContents_",
+    "withBinaryFile",
+    "hLookAhead",
+    "hWaitForInput",
+    "hReady",
+    "hGetBuffering",
+    "SeekMode",
+    "AbsoluteSeek",
+    "RelativeSeek",
+    "SeekFromEnd",
+    "hTell",
+    "hSeek",
+    "HandlePosn",
+    "hGetPosn",
+    "hSetPosn",
+    "hFileSize",
+    "hSetFileSize",
+    "hIsOpen",
+    "hIsClosed",
+    "hIsReadable",
+    "hIsWritable",
+    "hIsSeekable",
+    "hIsTerminalDevice",
+    "hShow",
+    "TextEncoding",
+    "latin1",
+    "utf8",
+    "utf8_bom",
+    "utf16",
+    "utf16le",
+    "utf16be",
+    "utf32",
+    "utf32le",
+    "utf32be",
+    "char8",
+    "localeEncoding",
+    "mkTextEncoding",
+    "hSetEncoding",
+    "hGetEncoding",
+    "hSetBinaryMode",
+    "Newline",
+    "LF",
+    "CRLF",
+    "NewlineMode",
+    "nativeNewline",
+    "universalNewlineMode",
+    "nativeNewlineMode",
+    "noNewlineTranslation",
+    "hSetNewlineMode",
+    "openTempFile",
+    "openBinaryTempFile",
+    "openTempFileWithDefaultPermissions",
+    "openBinaryTempFileWithDefaultPermissions",
 ]

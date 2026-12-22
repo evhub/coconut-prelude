@@ -1,6 +1,19 @@
 """
 Data.Fixed: generalized div and mod (for any Real numbers), and
 fixed-precision decimal numbers.
+
+Uni, Deci, Centi, Milli, Micro, Nano, and Pico are the fixed-precision
+types, with 0, 1, 2, 3, 6, 9, and 12 decimal places:
+
+    Centi(3.14) * 2 == Centi(6.28)
+    Centi(10) / 3 == Centi(3.33)
+
+They're exact Rationals (so everything that works on a Rational works on
+them) whose arithmetic rounds down to the type's precision, as Haskell's
+does. Define another precision with a subclass of Fixed:
+
+    class Dozenths(Fixed):
+        __resolution__ = 12
 """
 
 import typing as T
@@ -9,6 +22,7 @@ from fractions import Fraction as _Fraction
 from decimal import Decimal as _Decimal
 
 from prelude.base.num import RealFrac
+from prelude.base.show import showParen, showString, ShowS
 
 
 def div_(x: RealFrac, y: RealFrac) -> int =
@@ -34,31 +48,178 @@ def divMod_[A <: RealFrac](x: A, y: A) -> (int; A) =
     (div_(x, y), mod_(x, y))
 
 
-#: Haskell's fixed-precision types (Uni, Deci, Centi, Milli, Micro, Nano,
-#:  Pico) as their resolutions
+type _Number = _Decimal | _Fraction | float | int | str
+
+
+case def _exactly:
+    """The number that x is written as (0.29 is 29/100, though the float is slightly less)."""
+    type(x: _Number) -> _Fraction
+    case(x `isinstance` float) = _Fraction(repr(x))
+    case(x) = _Fraction(x)
+
+
+class Fixed(_Fraction):
+    """
+    newtype Fixed a = MkFixed Integer
+    -- numbers with a fixed precision, stored as multiples of
+    --  1/__resolution__; use one of the subclasses (Centi, Milli, ...).
+    --  Centi(x) is x rounded down to a multiple of 0.01, and
+    --  Centi.MkFixed(n) is n of them
+    """
+    __slots__ = ()
+    __resolution__: T.ClassVar[int] = 1
+
+    def __new__(cls, x: _Number = 0) -> T.Self =
+        cls._floored(_exactly(x))
+
+    @classmethod
+    def _floored(cls, x: _Fraction | int) -> T.Self =
+        super().__new__(cls, _math.floor(x * cls.__resolution__), cls.__resolution__)
+
+    @classmethod
+    def MkFixed(cls, n: int) -> T.Self =
+        """The number that's n multiples of the type's resolution."""
+        cls._floored(_Fraction(n, cls.__resolution__))
+
+    @classmethod
+    def __fromRational__(cls, x: _Fraction) -> T.Self = cls._floored(x)
+
+    def __fromEnum__(self) -> int = _math.floor(self * _Fraction(self.__resolution__))
+
+    @classmethod
+    def __toEnum__(cls, n: int) -> T.Self = cls.MkFixed(n)
+
+    def _with(self, op: (_Fraction, _Fraction) -> T.Any, other: T.Any, swapped: bool = False) -> T.Any:
+        """op(self, other), at self's precision; as in Haskell, two different precisions don't mix."""
+        if (
+            not other `isinstance` (int, float, _Fraction)
+            or other `isinstance` Fixed
+            and type(other) is not type(self)
+        ):
+            return NotImplemented
+        x, y = _Fraction(self), _exactly(other)
+        return type(self)._floored(op(y, x) if swapped else op(x, y))
+
+    def __add__(self, other: T.Any) -> T.Self = self._with((+), other)  # type: ignore[override]
+
+    def __radd__(self, other: T.Any) -> T.Self = self._with((+), other, True)  # type: ignore[override]
+
+    def __sub__(self, other: T.Any) -> T.Self = self._with((-), other)  # type: ignore[override]
+
+    def __rsub__(self, other: T.Any) -> T.Self = self._with((-), other, True)  # type: ignore[override]
+
+    def __mul__(self, other: T.Any) -> T.Self = self._with((*), other)  # type: ignore[override]
+
+    def __rmul__(self, other: T.Any) -> T.Self = self._with((*), other, True)  # type: ignore[override]
+
+    def __truediv__(self, other: T.Any) -> T.Self = self._with((/), other)  # type: ignore[override]
+
+    def __rtruediv__(self, other: T.Any) -> T.Self = self._with((/), other, True)  # type: ignore[override]
+
+    def __mod__(self, other: T.Any) -> T.Self = self._with((%), other)  # type: ignore[override]
+
+    def __rmod__(self, other: T.Any) -> T.Self = self._with((%), other, True)  # type: ignore[override]
+
+    def __neg__(self) -> T.Self = self * -1
+
+    def __pos__(self) -> T.Self = self
+
+    def __abs__(self) -> T.Self = -self if self < 0 else self
+
+    def __showsPrec__(self, d: int) -> ShowS = showParen(d > 6 and self < 0, showString(str(self)))
+
+    def __str__(self) -> str = showFixed(False, self)
+
+    def __format__(self, spec: str) -> str = super().__format__(spec) if spec else str(self)
+
+    def __repr__(self) -> str = f"{type(self).__name__}({self})"
+
+    def __reduce__(self) -> T.Any = (type(self), (str(self),))
+
+    def __copy__(self) -> T.Self = self
+
+    def __deepcopy__(self, memo: T.Any) -> T.Self = self
+
+
+class Uni(Fixed):
+    """Fixed-precision numbers with no decimal places."""
+    __slots__ = ()
+
+
+class Deci(Fixed):
+    """Fixed-precision numbers with 1 decimal place."""
+    __slots__ = ()
+    __resolution__ = 10
+
+
+class Centi(Fixed):
+    """Fixed-precision numbers with 2 decimal places, as for money."""
+    __slots__ = ()
+    __resolution__ = 100
+
+
+class Milli(Fixed):
+    """Fixed-precision numbers with 3 decimal places."""
+    __slots__ = ()
+    __resolution__ = 10**3
+
+
+class Micro(Fixed):
+    """Fixed-precision numbers with 6 decimal places."""
+    __slots__ = ()
+    __resolution__ = 10**6
+
+
+class Nano(Fixed):
+    """Fixed-precision numbers with 9 decimal places."""
+    __slots__ = ()
+    __resolution__ = 10**9
+
+
+class Pico(Fixed):
+    """Fixed-precision numbers with 12 decimal places."""
+    __slots__ = ()
+    __resolution__ = 10**12
+
+
+def resolution(tp: T.Any) -> int =
+    """
+    resolution :: HasResolution a => p a -> Integer
+    -- of a Fixed type, or of a number of that type
+    """
+    tp.__resolution__
+
+
+#: the resolutions of the Fixed types, by name
 resolutions: T.Dict[str, int] = {
-    "Uni": 1,
-    "Deci": 10,
-    "Centi": 100,
-    "Milli": 1000,
-    "Micro": 10**6,
-    "Nano": 10**9,
-    "Pico": 10**12,
+    tp.__name__: tp.__resolution__ for tp in (Uni, Deci, Centi, Milli, Micro, Nano, Pico)
 }
 
 
-def showFixed(chop_zeros: bool, x: _Decimal | _Fraction | float | int, resolution: int = 10**12) -> str:
+case def _resolution_of:
+    """The resolution to show x with: the given one, or x's own if it's Fixed, or Pico's."""
+    type(x: T.Any, given: int?) -> int
+    case(x `isinstance` Fixed, None) = x.__resolution__
+    case(_, None) = Pico.__resolution__
+    case(_, given) = given
+
+
+def showFixed(chop_zeros: bool, x: _Decimal | _Fraction | float | int, resolution: int? = None) -> str:
     """
     showFixed :: HasResolution a => Bool -> Fixed a -> String
-    -- shows x (truncated toward negative infinity) with the number of
-    --  decimal places of resolution (a power of 10; Pico by default),
-    --  dropping trailing zeros if chop_zeros
+    -- shows x with the number of decimal places that its type's resolution
+    --  needs, dropping trailing zeros if chop_zeros; numbers of other types
+    --  are truncated toward negative infinity to the given resolution (or to
+    --  Pico's)
     """
-    scaled = _math.floor(_Fraction(x) * resolution)
+    res = _resolution_of(x, resolution)
+    scaled = _math.floor(_Fraction(x) * res)
     sign = "-" if scaled < 0 else ""
-    int_part, frac_part = divmod(abs(scaled), resolution)
-    places = len(str(resolution)) - 1
-    frac_digits = str(frac_part).rjust(places, "0") if places else ""
+    int_part, frac_part = divmod(abs(scaled), res)
+    # as in base, a resolution that isn't a power of 10 rounds its digits up
+    places = len(str(res - 1)) if res > 1 else 0
+    digits = -(-frac_part * 10**places // res)
+    frac_digits = str(digits).rjust(places, "0") if places else ""
     shown_frac = frac_digits.rstrip("0") if chop_zeros else frac_digits
     return sign + str(int_part) + ("." + shown_frac if shown_frac else "")
 
@@ -67,6 +228,15 @@ __all__ = [
     "div_",
     "mod_",
     "divMod_",
+    "Fixed",
+    "Uni",
+    "Deci",
+    "Centi",
+    "Milli",
+    "Micro",
+    "Nano",
+    "Pico",
+    "resolution",
     "resolutions",
     "showFixed",
 ]

@@ -40,7 +40,8 @@ def _type_of(x: T.Any) -> type =
 
 
 def _is_fractional(x: T.Any) -> bool =
-    _type_of(x) `issubclass` (float, _Fraction)
+    # (Data.Fixed's numbers are Rationals, but enumerate by their precision)
+    _type_of(x) `issubclass` (float, _Fraction) and not x `defines` "__fromEnum__"
 
 
 # Bounded:
@@ -148,7 +149,7 @@ def _to_enum_like(x: T.Any) -> int -> T.Any =
 
 
 def _is_number(x: T.Any) -> bool =
-    x `isinstance` (int, float, _Fraction) and not x `isinstance` bool
+    x `isinstance` (int, float, _Fraction) and not x `isinstance` bool and not x `defines` "__fromEnum__"
 
 
 case def succ[A]:

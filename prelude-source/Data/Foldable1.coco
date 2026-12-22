@@ -9,7 +9,7 @@ ErrorCall.
 import typing as T
 
 from prelude.base.types import Ord, error
-from prelude.base.classes import mappend
+from prelude.base.classes import mappend, bind
 from prelude.base.foldable import toList, foldrM, foldlM, maximumBy, minimumBy  # NOQA (re-exported)
 from prelude.Data.List.NonEmpty import NonEmpty
 
@@ -114,6 +114,10 @@ def foldl1[A](func: (A, A) -> A, xs: A$[]) -> A =
     foldlMap1(ident, func, xs)
 
 
+foldr1_ = foldr1
+foldl1_ = foldl1
+
+
 def intercalate1[S](sep: S, xs: S$[]) -> S =
     """
     intercalate1 :: (Foldable1 t, Semigroup m) => m -> t m -> m
@@ -136,6 +140,20 @@ def foldlM1[A](func: (A, A) -> T.Any, xs: A$[]) -> T.Any =
     _elements("foldlM1", xs) |> ys => foldlM(func, ys[0], ys[1:])
 
 
+def foldrMapM1[A, B](func: A -> T.Any, step: (A, B) -> T.Any, xs: A$[]) -> T.Any =
+    """
+    foldrMapM1 :: (Foldable1 t, Monad m) => (a -> m b) -> (a -> b -> m b) -> t a -> m b
+    """
+    _elements("foldrMapM1", xs) |> ys => func(ys[-1]) `bind` (z => foldrM(step, z, ys[:-1]))
+
+
+def foldlMapM1[A, B](func: A -> T.Any, step: (B, A) -> T.Any, xs: A$[]) -> T.Any =
+    """
+    foldlMapM1 :: (Foldable1 t, Monad m) => (a -> m b) -> (b -> a -> m b) -> t a -> m b
+    """
+    _elements("foldlMapM1", xs) |> ys => func(ys[0]) `bind` (z => foldlM(step, z, ys[1:]))
+
+
 __all__ = [
     "foldMap1",
     "foldMap1_",
@@ -151,9 +169,13 @@ __all__ = [
     "foldlMap1_",
     "foldr1",
     "foldl1",
+    "foldr1_",
+    "foldl1_",
     "intercalate1",
     "foldrM1",
     "foldlM1",
+    "foldrMapM1",
+    "foldlMapM1",
     "maximumBy",
     "minimumBy",
 ]

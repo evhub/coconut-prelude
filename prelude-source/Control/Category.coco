@@ -1,20 +1,67 @@
 """
 Control.Category: identity and composition.
 
-Only the function instance is provided: (<<<) is dot, or Coconut's <..,
-and (>>>) is andThen, or Coconut's ..>. Kleisli arrows compose with >=>
-and <=< (Control.Monad).
+Functions are a Category, where (<<<) is Coconut's <.. and (>>>) is
+Coconut's ..>. So are the Kleisli arrows of Control.Arrow, and any type with
+an __andThen__(self, other) method: self >>> other.
+
+A plain function composed with another kind of arrow is lifted into it with
+its __arr__ static method, so id (and Control.Arrow's arr(f), which is f)
+works as the identity (and as a pure arrow) of every Category.
 """
 
-from prelude.base.types import \id, dot  # NOQA (re-exported)
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.classes import Polymorphic, asTypeOf
+from prelude.base.types import \id, bot  # NOQA (re-exported)
 
 
-def andThen[A, B, C](f: A -> B, g: B -> C) -> A -> C =
+class SupportsAndThen(T.Protocol):
+    """Any morphism of a Category other than functions."""
+    def __andThen__(self, other: T.Any, /) -> T.Any = bot
+
+
+def _is_arrow(f: T.Any) -> bool =
+    """Whether f is a morphism of a Category other than functions."""
+    f `defines` "__andThen__"
+
+
+case def liftArrow:
+    """
+    liftArrow(f, example) is f as an arrow of the same type as example,
+    lifting it with arr if it's a function and example isn't one.
+    """
+    type(f: T.Any, example: T.Any) -> T.Any
+    case(f, example if _is_arrow(f) or not _is_arrow(example)) = f
+    case(f `isinstance` Polymorphic, example) = f `asTypeOf` example
+    case(f, example if f is ident and example `defines` "__id__") = method(example, "__id__")()
+    case(f, example if example `defines` "__arr__") = method(example, "__arr__")(f)
+    case(_, example) = noInstance("Arrow", example)
+
+
+case def andThen[A, B, C]:
     """
     (>>>) :: Category cat => cat a b -> cat b c -> cat a c
-    -- Coconut's f ..> g
+    -- for functions, Coconut's f ..> g
     """
-    f ..> g
+    type(f: SupportsAndThen, g: T.Any) -> T.Any
+    type(f: T.Any, g: SupportsAndThen) -> T.Any
+    type(f: A -> B, g: B -> C) -> A -> C
+    case(f `_is_arrow`, g) = method(f, "__andThen__")(liftArrow(g, f))
+    case(f, g `_is_arrow`) = method(liftArrow(f, g), "__andThen__")(g)
+    case(f, g) = f ..> g
 
 
-__all__ = ["id", "dot", "andThen"]
+case def dot[A, B, C]:
+    """
+    (.) :: Category cat => cat b c -> cat a b -> cat a c
+    (<<<) = (.)
+    """
+    type(f: SupportsAndThen, g: T.Any) -> T.Any
+    type(f: T.Any, g: SupportsAndThen) -> T.Any
+    type(f: B -> C, g: A -> B) -> A -> C
+    case(f, g) = andThen(g, f)
+
+
+__all__ = ["id", "dot", "andThen", "SupportsAndThen", "liftArrow"]

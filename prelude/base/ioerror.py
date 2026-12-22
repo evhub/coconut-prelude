@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x38dce9f
+# __coconut_hash__ = 0x363aed7d
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/base/ioerror.coco by the Coconut compiler; edit that file rather than this one.
@@ -904,139 +904,148 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_eof_error)  #190 (line in Coco
 
 
 @_coconut_tco  #195 (line in Coconut source)
-def mkIOError(t: IOErrorType, location: str, handle: Maybe[T.Any], filename: Maybe[str]) -> OSError:  #195 (line in Coconut source)
+def _closed_error(location: str, handle: T.Any) -> OSError:  #195 (line in Coconut source)
+    """The IOError for using a closed handle."""  #196 (line in Coconut source)
+    return _coconut_tail_call_of(_make)(IllegalOperation(), location, "handle is closed", handle, None)  #197 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_closed_error)  #195 (line in Coconut source)
+
+
+@_coconut_tco  #200 (line in Coconut source)
+def mkIOError(t: IOErrorType, location: str, handle: Maybe[T.Any], filename: Maybe[str]) -> OSError:  #200 (line in Coconut source)
     """
     mkIOError :: IOErrorType -> String -> Maybe Handle -> Maybe FilePath -> IOError
     -- e.g. mkIOError(doesNotExistErrorType, "loadConfig", nothing, Just("app.cfg"))
     --  is a FileNotFoundError
-    """  #200 (line in Coconut source)
-    return _coconut_tail_call_of(_make)(t, location, "", _from_maybe(handle), _from_maybe(filename))  #201 (line in Coconut source)
+    """  #205 (line in Coconut source)
+    return _coconut_tail_call_of(_make)(t, location, "", _from_maybe(handle), _from_maybe(filename))  #206 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkIOError)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkIOError)  #200 (line in Coconut source)
 
 
-@_coconut_tco  #204 (line in Coconut source)
-def _rebuilt(e: BaseException, **changes: T.Any) -> OSError:  #204 (line in Coconut source)
-    """A copy of e (as an IOError) with some of its parts changed."""  #205 (line in Coconut source)
-    return _coconut_tail_call_of(_make)(changes.get("t", ioeGetErrorType(e)), changes.get("location", ioeGetLocation(e)), changes.get("description", _description(e)), changes.get("handle", _from_maybe(ioeGetHandle(e))), changes.get("filename", _from_maybe(ioeGetFileName(e))))  #206 (line in Coconut source)
+@_coconut_tco  #209 (line in Coconut source)
+def _rebuilt(e: BaseException, **changes: T.Any) -> OSError:  #209 (line in Coconut source)
+    """A copy of e (as an IOError) with some of its parts changed."""  #210 (line in Coconut source)
+    return _coconut_tail_call_of(_make)(changes.get("t", ioeGetErrorType(e)), changes.get("location", ioeGetLocation(e)), changes.get("description", _description(e)), changes.get("handle", _from_maybe(ioeGetHandle(e))), changes.get("filename", _from_maybe(ioeGetFileName(e))))  #211 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rebuilt)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rebuilt)  #209 (line in Coconut source)
 
 
-@_coconut_tco  #215 (line in Coconut source)
-def ioeSetErrorType(e: BaseException, t: IOErrorType) -> OSError:  #215 (line in Coconut source)
+@_coconut_tco  #220 (line in Coconut source)
+def ioeSetErrorType(e: BaseException, t: IOErrorType) -> OSError:  #220 (line in Coconut source)
     """
     ioeSetErrorType :: IOError -> IOErrorType -> IOError
-    """  #218 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(e, t=t)  #219 (line in Coconut source)
+    """  #223 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(e, t=t)  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetErrorType)  #215 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetErrorType)  #220 (line in Coconut source)
 
 
-@_coconut_tco  #222 (line in Coconut source)
-def ioeSetErrorString(e: BaseException, description: str) -> OSError:  #222 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
+def ioeSetErrorString(e: BaseException, description: str) -> OSError:  #227 (line in Coconut source)
     """
     ioeSetErrorString :: IOError -> String -> IOError
-    """  #225 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(e, description=description)  #226 (line in Coconut source)
+    """  #230 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(e, description=description)  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetErrorString)  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetErrorString)  #227 (line in Coconut source)
 
 
-@_coconut_tco  #229 (line in Coconut source)
-def ioeSetLocation(e: BaseException, location: str) -> OSError:  #229 (line in Coconut source)
+@_coconut_tco  #234 (line in Coconut source)
+def ioeSetLocation(e: BaseException, location: str) -> OSError:  #234 (line in Coconut source)
     """
     ioeSetLocation :: IOError -> String -> IOError
-    """  #232 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(e, location=location)  #233 (line in Coconut source)
+    """  #237 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(e, location=location)  #238 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetLocation)  #229 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetLocation)  #234 (line in Coconut source)
 
 
-@_coconut_tco  #236 (line in Coconut source)
-def ioeSetHandle(e: BaseException, handle: T.Any) -> OSError:  #236 (line in Coconut source)
+@_coconut_tco  #241 (line in Coconut source)
+def ioeSetHandle(e: BaseException, handle: T.Any) -> OSError:  #241 (line in Coconut source)
     """
     ioeSetHandle :: IOError -> Handle -> IOError
-    """  #239 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(e, handle=handle)  #240 (line in Coconut source)
+    """  #244 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(e, handle=handle)  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetHandle)  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetHandle)  #241 (line in Coconut source)
 
 
-@_coconut_tco  #243 (line in Coconut source)
-def ioeSetFileName(e: BaseException, filename: str) -> OSError:  #243 (line in Coconut source)
+@_coconut_tco  #248 (line in Coconut source)
+def ioeSetFileName(e: BaseException, filename: str) -> OSError:  #248 (line in Coconut source)
     """
     ioeSetFileName :: IOError -> FilePath -> IOError
-    """  #246 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(e, filename=filename)  #247 (line in Coconut source)
+    """  #251 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(e, filename=filename)  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetFileName)  #243 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetFileName)  #248 (line in Coconut source)
 
 
-@_coconut_tco  #250 (line in Coconut source)
-def annotateIOError(e: BaseException, location: str, handle: Maybe[T.Any], filename: Maybe[str]) -> OSError:  #250 (line in Coconut source)
+@_coconut_tco  #255 (line in Coconut source)
+def annotateIOError(e: BaseException, location: str, handle: Maybe[T.Any], filename: Maybe[str]) -> OSError:  #255 (line in Coconut source)
     """
     annotateIOError :: IOError -> String -> Maybe Handle -> Maybe FilePath -> IOError
     -- sets the location, and the handle and file name if e has none
-    """  #254 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(e, location=location, handle=_from_maybe(ioeGetHandle(e)) or _from_maybe(handle), filename=_from_maybe(ioeGetFileName(e)) or _from_maybe(filename))  #255 (line in Coconut source)
+    """  #259 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(e, location=location, handle=_from_maybe(ioeGetHandle(e)) or _from_maybe(handle), filename=_from_maybe(ioeGetFileName(e)) or _from_maybe(filename))  #260 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(annotateIOError)  #250 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(annotateIOError)  #255 (line in Coconut source)
 
 
-def _show_ioerror(e: BaseException) -> str:  #263 (line in Coconut source)
-    """IOErrors are shown as in GHC: "file: location: error type (description)"."""  #264 (line in Coconut source)
-    return "".join(["{_coconut_format_0}: ".format(_coconut_format_0=(name)) if (name := _from_maybe(ioeGetFileName(e))) is not None else "{_coconut_format_0}: ".format(_coconut_format_0=(getattr(handle, 'name', handle))) if (handle := _from_maybe(ioeGetHandle(e))) is not None else "", "{_coconut_format_0}: ".format(_coconut_format_0=(loc)) if (loc := ioeGetLocation(e)) else "", str(ioeGetErrorType(e)), " ({_coconut_format_0})".format(_coconut_format_0=(desc)) if (desc := _description(e)) else ""])  #265 (line in Coconut source)
+def _show_ioerror(e: BaseException) -> str:  #268 (line in Coconut source)
+    """IOErrors are shown as in GHC: "file: location: error type (description)"."""  #269 (line in Coconut source)
+    return "".join(["{_coconut_format_0}: ".format(_coconut_format_0=(name)) if (name := _from_maybe(ioeGetFileName(e))) is not None else "{_coconut_format_0}: ".format(_coconut_format_0=(getattr(handle, 'name', handle))) if (handle := _from_maybe(ioeGetHandle(e))) is not None else "", "{_coconut_format_0}: ".format(_coconut_format_0=(loc)) if (loc := ioeGetLocation(e)) else "", str(ioeGetErrorType(e)), " ({_coconut_format_0})".format(_coconut_format_0=(desc)) if (desc := _description(e)) else ""])  #270 (line in Coconut source)
 
 
 # The error types and their predicates:
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_ioerror)  #263 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_ioerror)  #268 (line in Coconut source)
 
 
-alreadyExistsErrorType: IOErrorType = AlreadyExists()  #277 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #277 (line in Coconut source)
-doesNotExistErrorType: IOErrorType = NoSuchThing()  #278 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #278 (line in Coconut source)
-alreadyInUseErrorType: IOErrorType = ResourceBusy()  #279 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #279 (line in Coconut source)
-fullErrorType: IOErrorType = ResourceExhausted()  #280 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #280 (line in Coconut source)
-eofErrorType: IOErrorType = EOF()  #281 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #281 (line in Coconut source)
-illegalOperationErrorType: IOErrorType = IllegalOperation()  #282 (line in Coconut source)
+alreadyExistsErrorType: IOErrorType = AlreadyExists()  #282 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #282 (line in Coconut source)
-permissionErrorType: IOErrorType = PermissionDenied()  #283 (line in Coconut source)
+doesNotExistErrorType: IOErrorType = NoSuchThing()  #283 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #283 (line in Coconut source)
-userErrorType: IOErrorType = UserError()  #284 (line in Coconut source)
+alreadyInUseErrorType: IOErrorType = ResourceBusy()  #284 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #284 (line in Coconut source)
-resourceVanishedErrorType: IOErrorType = ResourceVanished()  #285 (line in Coconut source)
+fullErrorType: IOErrorType = ResourceExhausted()  #285 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #285 (line in Coconut source)
+eofErrorType: IOErrorType = EOF()  #286 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #286 (line in Coconut source)
+illegalOperationErrorType: IOErrorType = IllegalOperation()  #287 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #287 (line in Coconut source)
+permissionErrorType: IOErrorType = PermissionDenied()  #288 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #288 (line in Coconut source)
+userErrorType: IOErrorType = UserError()  #289 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #289 (line in Coconut source)
+resourceVanishedErrorType: IOErrorType = ResourceVanished()  #290 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #290 (line in Coconut source)
 
-isAlreadyExistsErrorType = _coconut_complex_partial(isinstance, {1: AlreadyExists}, 2, ())  #287 (line in Coconut source)
-isDoesNotExistErrorType = _coconut_complex_partial(isinstance, {1: NoSuchThing}, 2, ())  #288 (line in Coconut source)
-isAlreadyInUseErrorType = _coconut_complex_partial(isinstance, {1: ResourceBusy}, 2, ())  #289 (line in Coconut source)
-isFullErrorType = _coconut_complex_partial(isinstance, {1: ResourceExhausted}, 2, ())  #290 (line in Coconut source)
-isEOFErrorType = _coconut_complex_partial(isinstance, {1: EOF}, 2, ())  #291 (line in Coconut source)
-isIllegalOperationErrorType = _coconut_complex_partial(isinstance, {1: IllegalOperation}, 2, ())  #292 (line in Coconut source)
-isPermissionErrorType = _coconut_complex_partial(isinstance, {1: PermissionDenied}, 2, ())  #293 (line in Coconut source)
-isUserErrorType = _coconut_complex_partial(isinstance, {1: UserError}, 2, ())  #294 (line in Coconut source)
-isResourceVanishedErrorType = _coconut_complex_partial(isinstance, {1: ResourceVanished}, 2, ())  #295 (line in Coconut source)
+isAlreadyExistsErrorType = _coconut_complex_partial(isinstance, {1: AlreadyExists}, 2, ())  #292 (line in Coconut source)
+isDoesNotExistErrorType = _coconut_complex_partial(isinstance, {1: NoSuchThing}, 2, ())  #293 (line in Coconut source)
+isAlreadyInUseErrorType = _coconut_complex_partial(isinstance, {1: ResourceBusy}, 2, ())  #294 (line in Coconut source)
+isFullErrorType = _coconut_complex_partial(isinstance, {1: ResourceExhausted}, 2, ())  #295 (line in Coconut source)
+isEOFErrorType = _coconut_complex_partial(isinstance, {1: EOF}, 2, ())  #296 (line in Coconut source)
+isIllegalOperationErrorType = _coconut_complex_partial(isinstance, {1: IllegalOperation}, 2, ())  #297 (line in Coconut source)
+isPermissionErrorType = _coconut_complex_partial(isinstance, {1: PermissionDenied}, 2, ())  #298 (line in Coconut source)
+isUserErrorType = _coconut_complex_partial(isinstance, {1: UserError}, 2, ())  #299 (line in Coconut source)
+isResourceVanishedErrorType = _coconut_complex_partial(isinstance, {1: ResourceVanished}, 2, ())  #300 (line in Coconut source)
 
-isAlreadyExistsError = _coconut_base_compose(ioeGetErrorType, (isAlreadyExistsErrorType, 0, False))  #297 (line in Coconut source)
-isDoesNotExistError = _coconut_base_compose(ioeGetErrorType, (isDoesNotExistErrorType, 0, False))  #298 (line in Coconut source)
-isAlreadyInUseError = _coconut_base_compose(ioeGetErrorType, (isAlreadyInUseErrorType, 0, False))  #299 (line in Coconut source)
-isFullError = _coconut_base_compose(ioeGetErrorType, (isFullErrorType, 0, False))  #300 (line in Coconut source)
-isEOFError = _coconut_base_compose(ioeGetErrorType, (isEOFErrorType, 0, False))  #301 (line in Coconut source)
-isIllegalOperation = _coconut_base_compose(ioeGetErrorType, (isIllegalOperationErrorType, 0, False))  #302 (line in Coconut source)
-isPermissionError = _coconut_base_compose(ioeGetErrorType, (isPermissionErrorType, 0, False))  #303 (line in Coconut source)
-isUserError = _coconut_base_compose(ioeGetErrorType, (isUserErrorType, 0, False))  #304 (line in Coconut source)
-isResourceVanishedError = _coconut_base_compose(ioeGetErrorType, (isResourceVanishedErrorType, 0, False))  #305 (line in Coconut source)
+isAlreadyExistsError = _coconut_base_compose(ioeGetErrorType, (isAlreadyExistsErrorType, 0, False))  #302 (line in Coconut source)
+isDoesNotExistError = _coconut_base_compose(ioeGetErrorType, (isDoesNotExistErrorType, 0, False))  #303 (line in Coconut source)
+isAlreadyInUseError = _coconut_base_compose(ioeGetErrorType, (isAlreadyInUseErrorType, 0, False))  #304 (line in Coconut source)
+isFullError = _coconut_base_compose(ioeGetErrorType, (isFullErrorType, 0, False))  #305 (line in Coconut source)
+isEOFError = _coconut_base_compose(ioeGetErrorType, (isEOFErrorType, 0, False))  #306 (line in Coconut source)
+isIllegalOperation = _coconut_base_compose(ioeGetErrorType, (isIllegalOperationErrorType, 0, False))  #307 (line in Coconut source)
+isPermissionError = _coconut_base_compose(ioeGetErrorType, (isPermissionErrorType, 0, False))  #308 (line in Coconut source)
+isUserError = _coconut_base_compose(ioeGetErrorType, (isUserErrorType, 0, False))  #309 (line in Coconut source)
+isResourceVanishedError = _coconut_base_compose(ioeGetErrorType, (isResourceVanishedErrorType, 0, False))  #310 (line in Coconut source)

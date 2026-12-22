@@ -192,6 +192,11 @@ def _eof_error(location: str, handle: T.Any) -> OSError =
     _make(EOF(), location, "", handle, None)
 
 
+def _closed_error(location: str, handle: T.Any) -> OSError =
+    """The IOError for using a closed handle."""
+    _make(IllegalOperation(), location, "handle is closed", handle, None)
+
+
 def mkIOError(t: IOErrorType, location: str, handle: Maybe[T.Any], filename: Maybe[str]) -> OSError =
     """
     mkIOError :: IOErrorType -> String -> Maybe Handle -> Maybe FilePath -> IOError

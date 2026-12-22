@@ -1,6 +1,7 @@
 """
 Data.Functor.Classes: equality, ordering, and showing lifted to the
-elements of a Functor (Eq1, Ord1, Show1) or Bifunctor (Eq2, Ord2, Show2).
+elements of a Functor (Eq1, Ord1, Show1) or Bifunctor (Eq2, Ord2, Show2),
+and helpers for writing Read instances.
 
 They work for any Functor (or Bifunctor) with Eq, Ord, or Show, the way
 GHC's derived instances do: each element is wrapped in a value that
@@ -13,7 +14,10 @@ import typing as T
 from prelude.base.types import Ordering, lt, eq, gt, compare
 from prelude.base.classes import \fmap
 from prelude.base.show import ShowS, showsPrec, showList, showParen, showString, showChar
+from prelude.base.read import ReadS, lex, readsPrec, readParen
 from prelude.Data.Bifunctor import bimap
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec, prec, step
+from prelude.Text.Read import Ident, expectP, parens
 
 
 data _EqSide(rel: (T.Any, T.Any) -> bool, x: T.Any, left: bool):
@@ -162,6 +166,71 @@ def showsBinaryWith[A, B](sp1: (int, A) -> ShowS, sp2: (int, B) -> ShowS, name: 
     showParen(d > 10, showString(name) .. showChar(" ") .. sp1(11, x) .. showChar(" ") .. sp2(11, y))
 
 
+# Reading:
+
+
+#: readsPrec1 :: (Read1 f, Read a) => Int -> ReadS (f a)
+#: -- (reads already works out the type of what it reads from the syntax)
+readsPrec1 = readsPrec
+
+
+def readsData[A](reader: str -> ReadS[A], d: int, s: str) -> (A; str)[] =
+    """
+    readsData :: (String -> ReadS a) -> Int -> ReadS a
+    -- reads a constructor application, parenthesized if it has to be, from
+    --  a parser for what follows each constructor name; e.g.
+    --      readsData(name => s => (
+    --          [*readsUnaryWith(readsPrec, "A", A, name, s), *readsUnaryWith(readsPrec, "B", B, name, s)]
+    --      ), d, s)
+    """
+    readParen(d > 10, r => [result for name, rest in lex(r) for result in reader(name)(rest)])(s)
+
+
+def readsUnaryWith[A, R](rp: (int, str) -> (A; str)[], name: str, cons: A -> R, found: str, s: str) -> (R; str)[] =
+    """
+    readsUnaryWith :: (Int -> ReadS a) -> String -> (a -> t) -> String -> ReadS t
+    -- the argument of the unary constructor cons, if the name that was
+    --  found is its name
+    """
+    [(cons(x), rest) for x, rest in rp(11, s)] if found == name else []
+
+
+def readsBinaryWith[A, B, R](
+    rp1: (int, str) -> (A; str)[],
+    rp2: (int, str) -> (B; str)[],
+    name: str,
+    cons: (A, B) -> R,
+    found: str,
+    s: str,
+) -> (R; str)[] =
+    """
+    readsBinaryWith :: (Int -> ReadS a) -> (Int -> ReadS b) -> String -> (a -> b -> t) -> String -> ReadS t
+    """
+    [(cons(x, y), rest2) for x, rest1 in rp1(11, s) for y, rest2 in rp2(11, rest1)] if found == name else []
+
+
+def readData[A](reader: ReadPrec[A]) -> ReadPrec[A] =
+    """
+    readData :: ReadPrec a -> ReadPrec a
+    -- readsData for a ReadPrec, made with readUnaryWith and readBinaryWith
+    """
+    parens(prec(10, reader))
+
+
+def readUnaryWith[A, R](rp: ReadPrec[A], name: str, cons: A -> R) -> ReadPrec[R] =
+    """
+    readUnaryWith :: ReadPrec a -> String -> (a -> t) -> ReadPrec t
+    """
+    expectP(Ident(name)).__bind__(_ => step(rp).__fmap__(cons))
+
+
+def readBinaryWith[A, B, R](rp1: ReadPrec[A], rp2: ReadPrec[B], name: str, cons: (A, B) -> R) -> ReadPrec[R] =
+    """
+    readBinaryWith :: ReadPrec a -> ReadPrec b -> String -> (a -> b -> t) -> ReadPrec t
+    """
+    expectP(Ident(name)).__bind__(_ => step(rp1).__bind__(x => step(rp2).__fmap__(y => cons(x, y))))
+
+
 __all__ = [
     "liftEq",
     "liftCompare",
@@ -177,4 +246,11 @@ __all__ = [
     "showsPrec2",
     "showsUnaryWith",
     "showsBinaryWith",
+    "readsPrec1",
+    "readsData",
+    "readsUnaryWith",
+    "readsBinaryWith",
+    "readData",
+    "readUnaryWith",
+    "readBinaryWith",
 ]

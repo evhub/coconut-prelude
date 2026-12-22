@@ -8,6 +8,12 @@ from prelude.base.instances import defines, method
 from prelude.base.types import Left, Right
 from prelude.base.classes import _is_plain_tuple
 from prelude.base.classes import \fmap, liftA2
+from prelude.base.foldable import mapAccumR
+from prelude.Control.Monad.State import State, runState
+from prelude.Control.Monad.Trans.State import StateT, runStateT
+from prelude.Data.Bifoldable import _bitoList
+from prelude.Data.Functor.Const import Const, getConst
+from prelude.Data.Functor.Identity import Identity, runIdentity
 
 
 case def bitraverse:
@@ -41,10 +47,75 @@ def bifor(x: T.Any, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any =
     bitraverse(f, g, x)
 
 
+biforM = bifor
+
+
+type _Step = (T.Any, T.Any) -> (T.Any; T.Any)
+
+
+def bimapAccumL(f: _Step, g: _Step, init: T.Any, x: T.Any) -> (T.Any; T.Any) =
+    """
+    bimapAccumL :: Bitraversable t => (a -> b -> (a, c)) -> (a -> d -> (a, e)) -> a -> t b d -> (a, t c e)
+    -- maps over both arguments while passing an accumulator from left to
+    --  right: a traversal in State
+    """
+    (acc, y) where:
+        step = (h => (a => State(s => h(s, a)[::-1])))
+        y, acc = bitraverse(step(f), step(g), x) |> runState$(?, init)
+
+
+def bimapAccumR(f: _Step, g: _Step, init: T.Any, x: T.Any) -> (T.Any; T.Any) =
+    """
+    bimapAccumR :: Bitraversable t => (a -> b -> (a, c)) -> (a -> d -> (a, e)) -> a -> t b d -> (a, t c e)
+    """
+    (acc, y) where:
+        # the results are found from right to left, then put back in place
+        acc, results = mapAccumR((s, e) => (f if e `isinstance` Left else g)(s, e.x), init, _bitoList(x))
+        put_back = (rest, _) => (rest[1:], rest[0])
+        _, y = bimapAccumL(put_back, put_back, results, x)
+
+
+def bimapAccumM(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, init: T.Any, x: T.Any) -> T.Any =
+    """
+    bimapAccumM :: (Monad m, Bitraversable t) => (a -> b -> m (a, c)) -> (a -> d -> m (a, e)) -> a -> t b d -> m (a, t c e)
+    """
+    bitraverse(step(f), step(g), x) |> runStateT$(?, init) |> fmap$(.[::-1]) where:
+        step = (h => (a => StateT(s => h(s, a) |> fmap$(.[::-1]))))
+
+
+def biforAccumM(init: T.Any, x: T.Any, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any) -> T.Any =
+    """
+    biforAccumM :: (Monad m, Bitraversable t) => a -> t b d -> (a -> b -> m (a, c)) -> (a -> d -> m (a, e)) -> m (a, t c e)
+    """
+    bimapAccumM(f, g, init, x)
+
+
+def bimapDefault(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bimapDefault :: Bitraversable t => (a -> b) -> (c -> d) -> t a c -> t b d
+    -- a __bimap__ for types that define __bitraverse__
+    """
+    bitraverse(f ..> Identity, g ..> Identity, x) |> runIdentity
+
+
+def bifoldMapDefault(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bifoldMapDefault :: (Bitraversable t, Monoid m) => (a -> m) -> (b -> m) -> t a b -> m
+    """
+    bitraverse(f ..> Const, g ..> Const, x) |> getConst
+
+
 __all__ = [
     "bitraverse",
     "bisequenceA",
     "bisequence",
     "bimapM",
     "bifor",
+    "biforM",
+    "bimapAccumL",
+    "bimapAccumR",
+    "bimapAccumM",
+    "biforAccumM",
+    "bimapDefault",
+    "bifoldMapDefault",
 ]

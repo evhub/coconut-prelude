@@ -5,6 +5,7 @@ The IO monad and basic input and output.
 import typing as T
 import sys as _sys
 import builtins as _builtins
+import weakref as _weakref
 
 from prelude.base.classes import (
     Monadic,
@@ -16,7 +17,7 @@ from prelude.base.classes import (
 from prelude.base.trampoline import Bind, drive
 from prelude.base.show import show
 from prelude.base.read import read
-from prelude.base.ioerror import _UserIOError
+from prelude.base.ioerror import _UserIOError, _eof_error, _closed_error
 from prelude.base.types import Unit, _Knot, FixIOException
 
 
@@ -111,11 +112,93 @@ def runIO[A, **P](func: (**P) -> IO[A]) -> (**P) -> A =
 # Output functions:
 
 
+class _StdHandle:
+    """A handle that always refers to the current sys.<name>."""
+    __slots__ = ("_name",)
+
+    def __init__(self, name: str) -> None:
+        self._name = name  # NOQA (initialization)
+
+    def __getattr__(self, attr: str) -> T.Any = getattr(getattr(_sys, self._name), attr)
+
+    def __repr__(self) -> str = "<" + self._name + ">"
+
+
+stdin: T.Any = _StdHandle("stdin")
+stdout: T.Any = _StdHandle("stdout")
+stderr: T.Any = _StdHandle("stderr")
+
+#: The text handles that have been read from here, with the character that
+#:  was read ahead of each, or "" (a pipe can't be rewound after looking for
+#:  its end, and what it has already decoded isn't in its buffer any more).
+_ahead: T.Any = _weakref.WeakKeyDictionary()
+
+
+case def _file:
+    """The file object a handle refers to, which has to be open for location to use it."""
+    type(handle: T.Any, location: str) -> T.Any
+    case(handle `isinstance` _StdHandle, location) = _file(getattr(_sys, handle._name), location)
+    case(handle, location if getattr(handle, "closed", False)):
+        raise _closed_error(location, handle)
+    case(handle, _) = handle
+
+
+def _take_ahead(file: T.Any) -> str:
+    """Removes and returns the character read ahead of file, if any, before it's read from."""
+    if not file `hasattr` "buffer":
+        return ""
+    c = _ahead.get(file, "")
+    _ahead[file] = ""  # NOQA (the lookahead of a file is part of its position)
+    return c
+
+
+def _read_all(handle: T.Any, location: str) -> T.Any =
+    ahead + file.read() if ahead else file.read() where:
+        file = _file(handle, location)
+        ahead = _take_ahead(file)
+
+
+def _read_char(handle: T.Any, location: str) -> T.Any =
+    file = _file(handle, location)
+    c = _take_ahead(file) or file.read(1)
+    c if c else _throw_eof(location, handle)
+
+
+case def _read_line:
+    """The next line of handle, without its newline."""
+    type(handle: T.Any, location: str) -> T.Any
+    # (input has line editing, on a terminal)
+    case(handle, location if handle is stdin and not _ahead.get(_sys.stdin)) =
+        _take_ahead(_sys.stdin)
+        result = safe_call(_builtins.input)
+        _throw_eof(location, handle) if result.error `isinstance` EOFError else result.unwrap()
+    case(handle, location) =
+        file = _file(handle, location)
+        ahead = _take_ahead(file)
+        line = ahead if ahead == "\n" else ahead + file.readline() if ahead else file.readline()
+        (
+            _throw_eof(location, handle) if not line
+            else line.removesuffix("\n" if line `isinstance` str else b"\n")
+        )
+
+
+def _throw_eof(location: str, handle: T.Any) -> T.NoReturn:
+    raise _eof_error(location, handle)
+
+
+def _write(handle: T.Any, s: T.Any, location: str) -> Unit =
+    """Writes s to handle, right away if the handle is unbuffered."""
+    file = _file(handle, location)
+    file.write(s)
+    file.flush() if getattr(file, "write_through", False) else None
+    ()
+
+
 def putStr(s: str) -> IO[Unit] =
     """
     putStr :: String -> IO ()
     """
-    IO(() => _builtins.print(s, end="") ?? ())
+    IO(() => _builtins.print(s, end="", flush=getattr(_sys.stdout, "write_through", False)) ?? ())
 
 
 def putChar(c: str) -> IO[Unit] =
@@ -129,7 +212,7 @@ def putStrLn(s: str) -> IO[Unit] =
     """
     putStrLn :: String -> IO ()
     """
-    IO(() => _builtins.print(s) ?? ())
+    IO(() => _builtins.print(s, flush=getattr(_sys.stdout, "write_through", False)) ?? ())
 
 
 def \print(x: T.Any) -> IO[Unit] =
@@ -143,20 +226,20 @@ def \print(x: T.Any) -> IO[Unit] =
 # Input functions:
 
 #: getChar :: IO Char
-getChar: IO[str] = IO(() => _sys.stdin.read(1))
+getChar: IO[str] = IO(() => _read_char(stdin, "hGetChar"))
 
 #: getLine :: IO String
-getLine: IO[str] = IO(() => _builtins.input())
+getLine: IO[str] = IO(() => _read_line(stdin, "hGetLine"))
 
 #: getContents :: IO String
-getContents: IO[str] = IO(() => _sys.stdin.read())
+getContents: IO[str] = IO(() => _read_all(stdin, "hGetContents"))
 
 
 def interact(func: str -> str) -> IO[Unit] =
     """
     interact :: (String -> String) -> IO ()
     """
-    IO(() => putStr(func(_sys.stdin.read())) |> unIO)
+    getContents.__bind__(func ..> putStr)
 
 
 def readIO(s: str) -> IO[T.Any] =

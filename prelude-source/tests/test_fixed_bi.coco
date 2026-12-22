@@ -1,0 +1,156 @@
+"""Tests for Data.Fixed's types, Bifoldable, Bitraversable, Foldable1, and Functor.Classes' Read functions."""
+
+import typing as T
+import copy
+import pickle
+from fractions import Fraction
+
+import prelude.Data.Bifoldable as B
+from prelude import Just, nothing, Left, Right, lt, show, read, succ, fromEnum, toEnum, truncate, \round, compare
+from prelude import IO, unIO, properFraction, negate, \abs, toRational
+from prelude.Data.Bitraversable import (
+    bimapAccumL,
+    bimapAccumR,
+    bimapAccumM,
+    biforAccumM,
+    biforM,
+    bimapDefault,
+    bifoldMapDefault,
+)
+from prelude.Data.Fixed import Fixed, Uni, Deci, Centi, Milli, Pico, resolution, showFixed, mod_, div_, divMod_
+from prelude.Data.Foldable1 import foldrMapM1, foldlMapM1
+from prelude.Data.Functor.Classes import (
+    readsData,
+    readsUnaryWith,
+    readsBinaryWith,
+    readData,
+    readUnaryWith,
+    readBinaryWith,
+    readsPrec1,
+)
+from prelude.base.read import readsPrec
+from prelude.Text.Read import readPrec, readPrec_to_S
+from prelude.tests.helpers import raised
+
+
+class Dozenths(Fixed):
+    __resolution__ = 12
+
+
+def test_Fixed_arithmetic() -> None:
+    assert Centi(3.14) * 2 == Centi(6.28) == 2 * Centi(3.14)
+    assert Centi(10) / 3 == Centi(3.33)
+    assert 1 / Centi(3) == Centi(0.33)
+    # results round down, not toward zero
+    assert Centi(-10) / 3 == Centi(-3.34)
+    assert Centi(0.05) * Centi(0.5) == Centi(0.02)
+    assert Centi(1) - 0.29 == Centi(0.71)
+    assert 1 - Centi(0.29) == Centi(0.71)
+    assert Centi(0.1) + Centi(0.2) == Centi(0.3)
+    assert sum([Centi(0.1)] * 10) == 1
+    assert all(type(x) is Centi for x in (Centi(1) + 1, 1 + Centi(1), -Centi(1), abs(Centi(-1)), negate(Centi(1))))
+    assert abs(Centi(-1.5)) == Centi(1.5)
+    # precisions don't mix without converting
+    assert raised(=> Centi(1) + Milli(1)) `isinstance` TypeError
+    assert Centi(Milli(1.239)) == Centi(1.23)
+    # the number is the one that's written, not the nearest float
+    assert Centi(0.29) == Centi("0.29") == Centi.MkFixed(29)
+
+
+def test_Fixed_is_a_Rational() -> None:
+    assert toRational(Centi(0.25)) == Fraction(1, 4)
+    assert truncate(Centi(-1.5)) == -1
+    assert properFraction(Centi(3.75))[0] == 3
+    assert round(Deci(2.5)) == 2
+    assert float(Centi(1.25)) == 1.25
+    assert compare(Centi(1), Centi(2)) == lt
+    assert mod_(Centi(5.5), 2) == Centi(1.5)
+    assert div_(Centi(5.5), 2) == 2
+    assert divMod_(Centi(-5.5), Centi(2)) == (-3, Centi(0.5))
+    assert hash(Centi(0.5)) == hash(0.5)
+
+
+def test_Fixed_show_read_enum() -> None:
+    assert show(Centi(3.1)) == "3.10"
+    assert show(Uni(3.9)) == "3"
+    assert show(Just(Centi(-3.1))) == "Just (-3.10)"
+    assert show(Centi(-0.05)) == "-0.05"
+    assert show(Pico(1)) == "1.000000000000"
+    assert repr(Centi(2)) == "Centi(2.00)"
+    assert f"${Centi(2)}" == "$2.00"
+    assert showFixed(True, Milli(1.5)) == "1.5"
+    assert show(Dozenths(1) / 12) == "0.09"
+    assert read("3.14", Centi) == Centi(3.14)
+    assert type(read("3", Centi)) is Centi
+    assert succ(Centi(1)) == Centi(1.01)
+    assert fromEnum(Centi(1.25)) == 125
+    assert toEnum(125, Centi) == Centi(1.25)
+    assert resolution(Centi) == 100 == resolution(Centi(1))
+    assert pickle.loads(pickle.dumps(Centi(1.25))) == copy.deepcopy(Centi(1.25)) == Centi(1.25)
+    assert type(pickle.loads(pickle.dumps(Centi(1.25)))) is Centi
+    assert type(pickle.loads(pickle.dumps(Dozenths(1) / 12))) is Dozenths
+    assert pickle.loads(pickle.dumps(Dozenths(1) / 12)) == Dozenths(1) / 12
+
+
+def test_Bifoldable() -> None:
+    assert B.bifold(("ab", "cd")) == "abcd"
+    assert B.bifoldr1((-), (10, 3)) == 7
+    assert B.bifoldl1((-), (10, 3)) == 7
+    assert B.bimaximum((1, 5)) == 5 == B.bimaximumBy(compare, (5, 1))
+    assert B.biminimum((1, 5)) == 1 == B.biminimumBy(compare, (5, 1))
+    assert list(B.biconcat(([1], [2, 3]))) == [1, 2, 3]
+    assert list(B.biconcatMap(x => [x], x => [x, x], (1, 2))) == [1, 2, 2]
+    assert B.biand((True, True)) and not B.biand((True, False))
+    assert B.bior((False, True)) and not B.bior(Left(False))
+    assert B.bifind((.>1), (1, 2)) == Just(2)
+    assert B.bifind((.>5), (1, 2)) == nothing
+    assert B.binotElem(3, (1, 2))
+    assert B.biasum((nothing, Just(2))) == Just(2)
+    assert B.bifoldlM((acc, x) => Just(acc + x), (acc, x) => Just(acc * x), 1, (2, 3)) == Just(9)
+    assert B.bifoldrM((x, acc) => Just(acc + x), (x, acc) => Just(acc * x), 1, (2, 3)) == Just(5)
+    log: T.List[T.Any] = []
+    record = (x => IO(() => log.append(x)))  # NOQA (recording the order of effects)
+    unIO(B.bitraverse_(record, str ..> record, (1, 2)))
+    unIO(B.bifor_(Right(3), record, str ..> record))
+    unIO(B.bisequence_((record("a"), record("b"))))
+    assert log == [1, "2", "3", "a", "b"]
+
+
+def test_Bitraversable() -> None:
+    step = (acc, x) => (acc + x, acc)
+    assert bimapAccumL(step, step, 0, (1, 2)) == (3, (0, 1))
+    assert bimapAccumR(step, step, 0, (1, 2)) == (3, (2, 0))
+    assert bimapAccumR(step, step, 10, Left(1)) == (11, Left(10))
+    halve = (acc, x) => Just((acc + x // 2, x // 2)) if x % 2 == 0 else nothing
+    assert bimapAccumM(halve, halve, 0, (4, 6)) == Just((5, (2, 3)))
+    assert biforAccumM(0, (4, 5), halve, halve) == nothing
+    assert biforM((1, 2), x => [x, -x], x => [x]) == [(1, 2), (-1, 2)]
+    assert bimapDefault((.+1), str, (1, 2)) == (2, "2")
+    assert bimapDefault((.+1), str, Right(2)) == Right("2")
+    assert bifoldMapDefault(x => [x], x => [x, x], (1, 2)) == [1, 2, 2]
+
+
+def test_Foldable1_monadic() -> None:
+    trace = (acc, x) => Just(f"({acc}{x})")
+    assert foldlMapM1(str ..> Just, trace, [1, 2, 3]) == Just("((12)3)")
+    assert foldrMapM1(str ..> Just, trace, [1, 2, 3]) == Just("(1(23))")
+    assert foldlMapM1(_ => nothing, trace, [1, 2, 3]) == nothing
+
+
+data One(x: T.Any)
+data Two(x: T.Any, y: T.Any)
+
+
+def test_read_helpers() -> None:
+    reader = (name => s => [
+        *readsUnaryWith(readsPrec, "One", One, name, s),
+        *readsBinaryWith(readsPrec, readsPrec, "Two", Two, name, s),
+    ])
+    assert readsData(reader, 0, "One 1 rest") == [(One(1), " rest")]
+    assert readsData(reader, 0, "(Two 1 (Just 2))") == [(Two(1, Just(2)), "")]
+    assert readsData(reader, 11, "One 1") == []
+    assert readsData(reader, 11, "(One 1)") == [(One(1), "")]
+    assert readsData(reader, 0, "Three 1") == []
+    assert readPrec_to_S(readData(readUnaryWith(readPrec, "One", One)), 0)("One 5") == [(One(5), "")]
+    assert readPrec_to_S(readData(readBinaryWith(readPrec, readPrec, "Two", Two)), 0)("(Two 5 6)") == [(Two(5, 6), "")]
+    assert readsPrec1(0, "Just 3") == [(Just(3), "")]

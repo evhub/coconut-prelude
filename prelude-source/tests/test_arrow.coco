@@ -1,0 +1,167 @@
+"""Tests for Control.Arrow and Control.Category on Kleisli and user-defined arrows."""
+
+import typing as T
+
+from prelude import Just, nothing, Left, Right, pure, IO, unIO
+from prelude import operator >>>=
+from prelude.Control.Arrow import (
+    Kleisli,
+    ArrowMonad,
+    andThen,
+    dot,
+    arr,
+    first,
+    second,
+    split,
+    fanout,
+    returnA,
+    left,
+    right,
+    choose,
+    fanin,
+    app,
+    zeroArrow,
+    plusArrow,
+    loop,
+)
+from prelude.Control.Arrow import operator ***, operator &&&, operator +++, operator |||
+from prelude.Control.Category import \id
+from prelude.Control.Exception import NonTermination
+from prelude.Test.QuickCheck import quickCheckResult, isSuccess
+from prelude.tests.helpers import raised
+
+half: Kleisli[int, int] = Kleisli(n => Just(n // 2) if n % 2 == 0 else nothing)
+neighbors: Kleisli[int, int] = Kleisli(n => [n - 1, n + 1])
+
+
+def test_Kleisli_composition() -> None:
+    assert (half `andThen` half).runKleisli(12) == Just(3)
+    assert (half `andThen` half).runKleisli(6) == nothing
+    assert (neighbors `dot` neighbors).runKleisli(0) == [-2, 0, 0, 2]
+    # functions are lifted, on either side
+    assert (half `andThen` (.+1)).runKleisli(4) == Just(3)
+    assert ((.+1) `andThen` half).runKleisli(3) == Just(2)
+    assert (id `andThen` half `andThen` id).runKleisli(4) == half.runKleisli(4)
+    assert (half `andThen` arr(str) `andThen` returnA).runKleisli(4) == Just("2")
+    # and functions alone still compose as functions
+    assert ((.+1) `andThen` str)(1) == "2"
+    assert (str `dot` (.+1))(1) == "2"
+
+
+def test_Kleisli_pairs() -> None:
+    assert first(half).runKleisli((4, "a")) == Just((2, "a"))
+    assert second(half).runKleisli(("a", 4)) == Just(("a", 2))
+    assert second(half).runKleisli(("a", 3)) == nothing
+    assert (half *** neighbors.runKleisli).runKleisli((4, 1)) == Just((2, [0, 2]))
+    assert (neighbors &&& (.*10)).runKleisli(1) == [(0, 10), (2, 10)]
+    assert ((.*10) &&& neighbors).runKleisli(1) == [(10, 0), (10, 2)]
+    # effects run from left to right
+    assert (neighbors &&& neighbors).runKleisli(1) == [(0, 0), (0, 2), (2, 0), (2, 2)]
+    log: T.List[int] = []
+    record: Kleisli[int, int] = Kleisli(n => IO(() => log.append(n) or n))  # NOQA (recording the order of effects)
+    assert unIO(split(record, record).runKleisli((1, 2))) == (1, 2)
+    assert unIO(fanout(record, record `dot` (.+1)).runKleisli(3)) == (3, 4)
+    assert log == [1, 2, 3, 4]
+
+
+def test_Kleisli_choice() -> None:
+    assert left(half).runKleisli(Left(4)) == Just(Left(2))
+    assert left(half).runKleisli(Left(3)) == nothing
+    assert left(half).runKleisli(Right(3)) == pure(Right(3))
+    assert right(half).runKleisli(Right(4)) == Just(Right(2))
+    assert (half +++ (.+1)).runKleisli(Left(4)) == Just(Left(2))
+    assert (half ||| len).runKleisli(Left(4)) == Just(2)
+    assert (half ||| len).runKleisli(Right("abc")) == pure(3)
+    assert choose(half, half).runKleisli(Right(3)) == nothing
+    assert fanin(half, half).runKleisli(Right(4)) == Just(2)
+
+
+def test_Kleisli_apply_and_plus() -> None:
+    assert (Kleisli(n => Just((half, n))) `andThen` app).runKleisli(4) == Just(2)
+    assert plusArrow(half, Kleisli(def (n: int) => Just(n * 3 + 1))).runKleisli(3) == Just(10)
+    assert plusArrow(half, (.*3)).runKleisli(3) == Just(9)
+    assert plusArrow(zeroArrow, neighbors).runKleisli(1) == [0, 2]
+    assert plusArrow(neighbors, neighbors).runKleisli(1) == [0, 2, 0, 2]
+    assert (neighbors `andThen` zeroArrow).runKleisli(1) == []
+
+
+def test_ArrowMonad() -> None:
+    m = ArrowMonad(Kleisli(_ => [1, 2]))
+    assert (m >>>= (x => ArrowMonad(Kleisli(_ => [x, x * 10])))).runArrowMonad.runKleisli(()) == [1, 10, 2, 20]
+    assert (m >>>= (x => pure(x + 1))).runArrowMonad.runKleisli(()) == [2, 3]
+    # over functions, it's the monad of functions from ()
+    assert (ArrowMonad(const(3)) >>>= (x => ArrowMonad(const(x + 1)))).runArrowMonad(()) == 4
+
+
+def test_loop() -> None:
+    def factorial((n, rec)) = (() => fac(n), fac) where:
+        fac = (k => k * rec()(k - 1) if k > 0 else 1)
+
+    assert loop(factorial)(5)() == 120
+    assert loop(Kleisli(factorial ..> Just)).runKleisli(4).x() == 24
+    # what's fed back can only be used lazily
+    assert raised(=> loop(def ((x, get)) => (x, get()))(1)) `isinstance` NonTermination
+
+
+data Circuit[A, B](step: A -> (T.Any; B)):
+    """A stateful stream function: feeding it an input gives an output and the next circuit."""
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> Circuit = Circuit(x => (Circuit.__arr__(func), func(x)))
+
+    def __andThen__(self, other: Circuit) -> Circuit =
+        def step(x: T.Any) -> (Circuit; T.Any) =
+            next_self, y = self.step(x)
+            next_other, z = other.step(y)
+            (next_self `andThen` next_other, z)
+
+        Circuit(step)
+
+    def __first__(self) -> Circuit =
+        def step(pair: (T.Any; T.Any)) -> (Circuit; T.Any) =
+            next_self, y = self.step(pair[0])
+            (first(next_self), (y, pair[1]))
+
+        Circuit(step)
+
+
+def accum(acc: T.Any, func: (T.Any, T.Any) -> T.Any) -> Circuit =
+    Circuit(x => (accum(func(acc, x), func), func(acc, x)))
+
+
+def run_circuit(circuit: Circuit, xs: T.Any$[]) -> T.List[T.Any] =
+    (
+        xs
+        |> scan$((def ((c, _), x) => c.step(x)), ?, (circuit, None))
+        |> .$[1:]
+        |> map$(.[1])
+        |> list
+    )
+
+
+def test_user_defined_arrow() -> None:
+    total = accum(0, (+))
+    size = accum(0, (n, _) => n + 1)
+    mean = (total &&& size) `andThen` (def ((t, n)) => t / n)
+    assert run_circuit(mean, [0, 10, 7, 8]) == [0.0, 5.0, 17 / 3, 6.25]
+    assert run_circuit(second(total), [("a", 1), ("b", 2)]) == [("a", 1), ("b", 3)]
+    assert raised(=> left(total)) `isinstance` TypeError
+    assert raised(=> loop(total)) `isinstance` TypeError
+    assert raised(=> plusArrow(total, total)) `isinstance` TypeError
+
+
+def test_arrow_laws() -> None:
+    f, g = (.+3), (.*2)
+    step: Kleisli[int, int] = Kleisli(n => Just(n + 1) if n > 0 else nothing)
+
+    def same(k1: T.Any, k2: T.Any) -> T.Any = def (n: int) => k1.runKleisli(n) == k2.runKleisli(n)
+
+    def same_pair(k1: T.Any, k2: T.Any) -> T.Any = def (p: (int; int)) => k1.runKleisli(p) == k2.runKleisli(p)
+
+    laws = [
+        same((half `andThen` step) `andThen` half, half `andThen` (step `andThen` half)),
+        same(half `andThen` arr(f ..> g), half `andThen` arr(f) `andThen` arr(g)),
+        same_pair(first(half `andThen` step), first(half) `andThen` first(step)),
+        same_pair(first(half) `andThen` second(f), second(f) `andThen` first(half)),
+        same_pair(first(half) `andThen` (.[0]), (.[0]) `andThen` half),
+    ]
+    assert all(isSuccess(unIO(quickCheckResult(law))) for law in laws)
