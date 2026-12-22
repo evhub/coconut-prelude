@@ -1,0 +1,122 @@
+"""
+Data.Time.Clock.TAI: International Atomic Time, which counts leap seconds.
+Converting to and from UTC takes a LeapSecondMap, the number of seconds
+that TAI was ahead of UTC on each day: a function from a Day to a Maybe.
+
+    leap = day => Just(37) if day >= fromGregorian(2017, 1, 1) else nothing
+    utcToTAITime(leap, t)
+"""
+
+import typing as T
+import time as _time
+from fractions import Fraction as _Fraction
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.Data.Time.Calendar import Day, addDays
+from prelude.Data.Time.Clock import DiffTime, UTCTime, _PICO, _to_pico
+
+
+type LeapSecondMap = Day -> Maybe[int]
+
+
+data AbsoluteTime(sinceEpoch: DiffTime):
+    """
+    data AbsoluteTime
+    -- TAI, as the time since taiEpoch; shown as YYYY-MM-DD HH:MM:SS TAI
+    """
+
+    def __show__(self) -> str = UTCTime(Day(days), DiffTime(pico)).__show__()[:-3] + "TAI" where:
+        days, pico = divmod(self.sinceEpoch.picoseconds, 86400 * _PICO)
+
+
+#: taiEpoch :: AbsoluteTime
+#: -- 1858-11-17 00:00:00 TAI
+taiEpoch: AbsoluteTime = AbsoluteTime(DiffTime(0))
+
+
+def addAbsoluteTime(x: T.Any, t: AbsoluteTime) -> AbsoluteTime =
+    """
+    addAbsoluteTime :: DiffTime -> AbsoluteTime -> AbsoluteTime
+    """
+    AbsoluteTime(t.sinceEpoch + x)
+
+
+def diffAbsoluteTime(a: AbsoluteTime, b: AbsoluteTime) -> DiffTime =
+    """
+    diffAbsoluteTime :: AbsoluteTime -> AbsoluteTime -> DiffTime
+    -- a - b
+    """
+    a.sinceEpoch - b.sinceEpoch
+
+
+def taiNominalDayStart(day: Day) -> AbsoluteTime =
+    """
+    taiNominalDayStart :: Day -> AbsoluteTime
+    """
+    AbsoluteTime(DiffTime(day.toModifiedJulianDay * 86400 * _PICO))
+
+
+def utcDayLength(leap: LeapSecondMap, day: Day) -> Maybe[DiffTime] =
+    """
+    utcDayLength :: LeapSecondMap -> Day -> Maybe DiffTime
+    -- 86401 seconds for a day that ends with a leap second
+    """
+    leap(day) `bind` (a => leap(addDays(1, day)) |> fmap$(b => DiffTime((86400 + b - a) * _PICO)))
+
+
+def _day_start(leap: LeapSecondMap, day: Day) -> Maybe[AbsoluteTime] =
+    leap(day) |> fmap$(seconds => addAbsoluteTime(seconds, taiNominalDayStart(day)))
+
+
+def utcToTAITime(leap: LeapSecondMap, t: UTCTime) -> Maybe[AbsoluteTime] =
+    """
+    utcToTAITime :: LeapSecondMap -> UTCTime -> Maybe AbsoluteTime
+    """
+    _day_start(leap, t.utctDay) |> fmap$(addAbsoluteTime$(t.utctDayTime))
+
+
+def _utc_from(leap: LeapSecondMap, t: AbsoluteTime, day: Day) -> Maybe[UTCTime]:
+    """t in UTC, starting from a guess at its day."""
+    match (_day_start(leap, day), utcDayLength(leap, day)):
+        case (Just(start), Just(length)):
+            since = diffAbsoluteTime(t, start)
+            days = since.picoseconds // length.picoseconds
+            return Just(UTCTime(day, since)) if days == 0 else _utc_from(leap, t, addDays(days, day))
+        case _:
+            return nothing
+
+
+def taiToUTCTime(leap: LeapSecondMap, t: AbsoluteTime) -> Maybe[UTCTime] =
+    """
+    taiToUTCTime :: LeapSecondMap -> AbsoluteTime -> Maybe UTCTime
+    """
+    _utc_from(leap, t, Day(t.sinceEpoch.picoseconds // (86400 * _PICO)))
+
+
+def _read_tai() -> AbsoluteTime =
+    """The TAI clock's time, which counts from 1970-01-01 00:00:00 TAI."""
+    addAbsoluteTime(_Fraction(_time.clock_gettime_ns(_time.CLOCK_TAI), 10**9), taiNominalDayStart(Day(40587)))
+
+
+#: taiClock :: Maybe (DiffTime, IO AbsoluteTime)
+#: -- the system's TAI clock's resolution and how to read it, if it has one
+#: --  (many systems have one that isn't set, and gives UTC)
+taiClock: Maybe[(DiffTime; IO[AbsoluteTime])] = Just(
+    (DiffTime(_to_pico(_time.clock_getres(_time.CLOCK_TAI))), IO(_read_tai))
+) if hasattr(_time, "CLOCK_TAI") else nothing
+
+
+__all__ = [
+    "AbsoluteTime",
+    "taiEpoch",
+    "addAbsoluteTime",
+    "diffAbsoluteTime",
+    "taiNominalDayStart",
+    "LeapSecondMap",
+    "utcDayLength",
+    "utcToTAITime",
+    "taiToUTCTime",
+    "taiClock",
+]

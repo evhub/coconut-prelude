@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf7b5f770
+# __coconut_hash__ = 0x7ee40f3e
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/OrdinalDate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-Data.Time.Calendar.OrdinalDate: dates as a year and a day of the year.
+Data.Time.Calendar.OrdinalDate: dates as a year and a day of the year, or
+as a year, a week that starts on Monday or Sunday, and a day.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -80,12 +81,104 @@ else:
 
 
 
-from prelude.Data.Time.Calendar import toOrdinalDate  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.Time.Calendar import fromOrdinalDate  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.Time.Calendar import fromOrdinalDateValid  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.Time.Calendar import isLeapYear  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.Time.Calendar import sundayStartWeek  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.Time.Calendar import mondayStartWeek  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.base.types import Maybe  #6 (line in Coconut source)
+from prelude.base.types import Just  #6 (line in Coconut source)
+from prelude.base.types import nothing  #6 (line in Coconut source)
+from prelude.Data.Time.Calendar import Year  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import DayOfYear  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import WeekOfYear  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import Day  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import addDays  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import toOrdinalDate  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import fromOrdinalDate  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import fromOrdinalDateValid  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import isLeapYear  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import sundayStartWeek  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import mondayStartWeek  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import _show_year  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import _year_length  # NOQA (re-exported)  #7 (line in Coconut source)
 
 
-__all__ = ["toOrdinalDate", "fromOrdinalDate", "fromOrdinalDateValid", "isLeapYear", "sundayStartWeek", "mondayStartWeek"]  #15 (line in Coconut source)
+YearDay = fromOrdinalDate  #24 (line in Coconut source)
+
+
+def showOrdinalDate(day: Day) -> str:  #27 (line in Coconut source)
+    """
+    showOrdinalDate :: Day -> String
+    -- such as 2024-005
+    """  #31 (line in Coconut source)
+    _coconut_where_year_0, _coconut_where_n_0 = toOrdinalDate(day)  #33 (line in Coconut source)
+
+
+    return "{_coconut_format_0}-{_coconut_format_1:03d}".format(_coconut_format_0=(_show_year(_coconut_where_year_0)), _coconut_format_1=(_coconut_where_n_0))  #32 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showOrdinalDate)  #27 (line in Coconut source)
+
+
+def _from_week(first: int, year: int, week: int, n: int) -> (_coconut.typing.Tuple[Day, int]):  #36 (line in Coconut source)
+    """January 1st, and the number of days from it to day n (from 0) of a week that starts on a day first (mod 7)."""  #37 (line in Coconut source)
+    _coconut_where_start_0 = fromOrdinalDate(year, 1)  #39 (line in Coconut source)
+
+
+    return (_coconut_where_start_0, (first - _coconut_where_start_0.toModifiedJulianDay) % 7 + 7 * (week - 1) + n)  #38 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_week)  #36 (line in Coconut source)
+
+
+def fromMondayStartWeek(year: int, week: int, day_of_week: int) -> Day:  #42 (line in Coconut source)
+    """
+    fromMondayStartWeek :: Year -> WeekOfYear -> Int -> Day
+    -- the inverse of mondayStartWeek
+    """  #46 (line in Coconut source)
+    _coconut_where_start_1, _coconut_where_n_1 = _from_week(5, year, week, day_of_week - 1)  #48 (line in Coconut source)
+
+
+    return addDays(_coconut_where_n_1, _coconut_where_start_1)  #47 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromMondayStartWeek)  #42 (line in Coconut source)
+
+
+def fromSundayStartWeek(year: int, week: int, day_of_week: int) -> Day:  #51 (line in Coconut source)
+    """
+    fromSundayStartWeek :: Year -> WeekOfYear -> Int -> Day
+    -- the inverse of sundayStartWeek
+    """  #55 (line in Coconut source)
+    _coconut_where_start_2, _coconut_where_n_2 = _from_week(4, year, week, day_of_week)  #57 (line in Coconut source)
+
+
+    return addDays(_coconut_where_n_2, _coconut_where_start_2)  #56 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSundayStartWeek)  #51 (line in Coconut source)
+
+
+def fromMondayStartWeekValid(year: int, week: int, day_of_week: int) -> Maybe[Day]:  #60 (line in Coconut source)
+    """
+    fromMondayStartWeekValid :: Year -> WeekOfYear -> Int -> Maybe Day
+    """  #63 (line in Coconut source)
+    _coconut_where_start_3, _coconut_where_n_3 = _from_week(5, year, week, day_of_week - 1)  #65 (line in Coconut source)
+
+
+    return Just(addDays(_coconut_where_n_3, _coconut_where_start_3)) if 1 <= day_of_week <= 7 and 0 <= _coconut_where_n_3 < _year_length(year) else nothing  #64 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromMondayStartWeekValid)  #60 (line in Coconut source)
+
+
+def fromSundayStartWeekValid(year: int, week: int, day_of_week: int) -> Maybe[Day]:  #68 (line in Coconut source)
+    """
+    fromSundayStartWeekValid :: Year -> WeekOfYear -> Int -> Maybe Day
+    """  #71 (line in Coconut source)
+    _coconut_where_start_4, _coconut_where_n_4 = _from_week(4, year, week, day_of_week)  #73 (line in Coconut source)
+
+
+    return Just(addDays(_coconut_where_n_4, _coconut_where_start_4)) if 0 <= day_of_week <= 6 and 0 <= _coconut_where_n_4 < _year_length(year) else nothing  #72 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSundayStartWeekValid)  #68 (line in Coconut source)
+
+
+__all__ = ["Year", "DayOfYear", "WeekOfYear", "YearDay", "toOrdinalDate", "fromOrdinalDate", "fromOrdinalDateValid", "showOrdinalDate", "isLeapYear", "sundayStartWeek", "mondayStartWeek", "fromMondayStartWeek", "fromMondayStartWeekValid", "fromSundayStartWeek", "fromSundayStartWeekValid"]  #76 (line in Coconut source)

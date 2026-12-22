@@ -1,7 +1,6 @@
 """
 Data.Time.Format: formatting and parsing times with strftime-style
-format strings (the time package), and Data.Time.Format.ISO8601's
-iso8601Show and iso8601ParseM.
+format strings (the time package; see also Data.Time.Format.ISO8601).
 
     formatTime(defaultTimeLocale, "%A, %B %-d %Y at %H:%M", t)
     parseTimeM(Day, True, defaultTimeLocale, "%Y-%m-%d", "2024-01-05") `asTypeOf` nothing
@@ -17,19 +16,28 @@ Specifiers: %% %t %n; %z %Ez %Z; %c %R %T %X %r %P %p %H %k %I %l %M %S
 %q %Q %s; %D %F %x %Y %y %C %B %b %h %m %d %e %j %G %g %f %V %u %a %A %U
 %w %W. After the %, - drops padding, _ pads with spaces, 0 with zeros, ^
 uppercases, # lowercases, and a number sets the width.
+
+Lengths of time have other specifiers, for how much of each unit there is
+in all or left over from the next one: %y years, %b months and %B of the
+year, %w weeks, %d days and %D of the week, %h hours and %H of the day, %m
+minutes and %M of the hour, %s seconds and %S of the minute, and %Es and
+%ES for those with decimals.
 """
 
 import typing as T
 import re as _re
 from fractions import Fraction as _Fraction
 
-from prelude.base.types import Maybe, Just, nothing
+from prelude.base.types import Maybe, Just, nothing, maybe
 from prelude.base.classes import pure, bind, \fail
+from prelude.base.foldable import traverse
 from prelude.util import unalias
 from prelude.Data.Time.Calendar import (
     Day,
     toGregorian,
     toOrdinalDate,
+    CalendarDiffDays,
+    fromGregorian,
     fromGregorianValid,
     fromOrdinalDateValid,
     fromWeekDate,
@@ -44,18 +52,23 @@ from prelude.Data.Time.Clock import (
     posixSecondsToUTCTime,
     utcTimeToPOSIXSeconds,
     NominalDiffTime,
+    DiffTime,
 )
 from prelude.Data.Time.LocalTime import (
     TimeOfDay,
     LocalTime,
     TimeZone,
     ZonedTime,
+    CalendarDiffTime,
     utc,
     localTimeToUTC,
     utcToZonedTime,
     timeZoneOffsetString_,
     minutesToTimeZone,
 )
+from prelude.Data.Time.Calendar.Month import Month, toYearMonth
+from prelude.base.num import quotRem, quot
+from prelude.Text.ParserCombinators.ReadP import ReadP, readS_to_P
 
 
 data TimeLocale(
@@ -134,7 +147,11 @@ def _missing(part: str) -> T.NoReturn:
 
 
 case def _parts:
-    type(t: T.Any) -> _Parts
+    type(t: T.Any) -> T.Any
+    case(t `isinstance` Month) = t
+    case(t `isinstance` (DiffTime, NominalDiffTime)) = _Duration(0, t.picoseconds)
+    case(CalendarDiffDays(months, days)) = _Duration(months, days * 86400 * _PICO)
+    case(CalendarDiffTime(months, t)) = _Duration(months, t.picoseconds)
     case(t `isinstance` Day) = _Parts(t, None, None, None)
     case(t `isinstance` TimeOfDay) = _Parts(None, t, None, None)
     case(t `isinstance` LocalTime) = _Parts(t.localDay, t.localTimeOfDay, None, None)
@@ -218,12 +235,49 @@ _specs: T.Dict[str, (_Parts, TimeLocale) -> T.Any] = {
     "W": (p, _l) => _Num(mondayStartWeek(p.day)[0], "0", 2),
 }
 
+
+data _Duration(months: int, pico: int):
+    """A length of time to show, in months and picoseconds."""
+
+
+def _count(t: _Duration, unit: int, per: int?) -> _Num =
+    """How many whole units of that many seconds are in t, or are left after taking out groups of per of them."""
+    _Num(whole if per is None else quotRem(whole, per)[1], "0", 1) where:
+        whole = quot(t.pico, unit * _PICO)
+
+
+def _decimal_seconds(pico: int) -> _Text =
+    _Text(("-" if pico < 0 else "") + f"{seconds}.{rest:012d}".rstrip("0").rstrip(".")) where:
+        seconds, rest = divmod(abs(pico), _PICO)
+
+
+#: the specifiers for lengths of time
+_duration_specs: T.Dict[str, _Duration -> T.Any] = {
+    "y": t => _Num(quot(t.months, 12), "0", 1),
+    "b": t => _Num(t.months, "0", 1),
+    "B": t => _Num(quotRem(t.months, 12)[1], "0", 2),
+    "w": t => _count(t, 7 * 86400, None),
+    "d": t => _count(t, 86400, None),
+    "D": t => _count(t, 86400, 7),
+    "h": t => _count(t, 3600, None),
+    "H": t => _count(t, 3600, 24)._replace(width=2),
+    "m": t => _count(t, 60, None),
+    "M": t => _count(t, 60, 60)._replace(width=2),
+    "s": t => _count(t, 1, None),
+    "S": t => _count(t, 1, 60)._replace(width=2),
+    "Es": t => _decimal_seconds(t.pico),
+    "ES": t => _decimal_seconds(quotRem(t.pico, 60 * _PICO)[1]),
+}
+
+#: the specifiers for months
+_month_specs = frozenset("YyCBbhm")
+
 _spec_re = _re.compile(r"%([-_0^#]?)(\d*)(E?)(.)", _re.DOTALL)
 
 
 case def _render:
     """The text of a specifier's value, with the modifier and width applied."""
-    type(value: _Num | _Text | _Sub, modifier: str, width: str, locale: TimeLocale, parts: _Parts) -> str
+    type(value: _Num | _Text | _Sub, modifier: str, width: str, locale: TimeLocale, parts: T.Any) -> str
     case(_Sub(fmt), _, _, locale, parts) = _format(locale, fmt, parts)
     case(_Text(text), "^", width, _, _) = text.upper().rjust(int(width or 0))
     case(_Text(text), "#", width, _, _) = text.lower().rjust(int(width or 0))
@@ -240,10 +294,22 @@ case def _render:
 
 case def _expand:
     """The text that a match of _spec_re stands for."""
-    type(m: _re.Match[str], locale: TimeLocale, parts: _Parts) -> str
+    type(m: _re.Match[str], locale: TimeLocale, parts: T.Any) -> str
     case(m, _, _ if m.group(4) == "%") = "%"
     case(m, _, _ if m.group(4) == "t") = "\t"
     case(m, _, _ if m.group(4) == "n") = "\n"
+    case(m, locale, t `isinstance` _Duration if m.group(3) + m.group(4) in _duration_specs) = _render(
+        _duration_specs[m.group(3) + m.group(4)](t), m.group(1), m.group(2), locale, t
+    )
+    case(m, locale, Month(_) as month if m.group(4) in _month_specs) = _render(
+        _specs[m.group(4)](_parts(fromGregorian(*toYearMonth(month), 1)), locale),
+        m.group(1),
+        m.group(2),
+        locale,
+        month
+    )
+    case(m, _, t if t `isinstance` (_Duration, Month)):
+        raise ValueError(f"formatTime: {m.group(0)!r} doesn't format a {type(t).__name__.lstrip('_')}")
     case(m, _, parts if m.group(3) == "E" and m.group(4) == "z") = timeZoneOffsetString_(":", parts.zone)
     case(m, locale, parts if m.group(4) in _specs) = _render(
         _specs[m.group(4)](parts, locale), m.group(1), m.group(2), locale, parts
@@ -252,7 +318,7 @@ case def _expand:
         raise ValueError(f"formatTime: unknown specifier {m.group(0)!r}")
 
 
-def _format(locale: TimeLocale, fmt: str, parts: _Parts) -> str =
+def _format(locale: TimeLocale, fmt: str, parts: T.Any) -> str =
     _spec_re.sub(m => _expand(m, locale, parts), fmt)
 
 
@@ -260,7 +326,9 @@ def formatTime(locale: TimeLocale, fmt: str, t: T.Any) -> str =
     """
     formatTime :: FormatTime t => TimeLocale -> String -> t -> String
     -- formats a Day, TimeOfDay, LocalTime, TimeZone, ZonedTime, or UTCTime
-    --  (a UTCTime is in the UTC zone)
+    --  (a UTCTime is in the UTC zone), a Month, or a DiffTime,
+    --  NominalDiffTime, CalendarDiffDays, or CalendarDiffTime (with its own
+    --  specifiers; see the top of this module)
     """
     _format(locale, fmt, _parts(t))
 
@@ -431,11 +499,17 @@ case def _build:
         raise TypeError(f"parseTimeM: can't parse a {tp!r}")
 
 
-def _parse(tp: T.Any, accept_ws: bool, locale: TimeLocale, fmt: str, s: str) -> Maybe =
+def _fields(accept_ws: bool, locale: TimeLocale, fmt: str, s: str) -> Maybe[T.Dict[str, str]] =
+    """The text that each specifier in fmt parsed."""
     regex, letters = _format_re(locale, fmt)
     found = _re.fullmatch((r"\s*" if accept_ws else "") + regex + (r"\s*" if accept_ws else ""), s, _re.IGNORECASE)
-    nothing if found is None else _build(
-        unalias(tp), {c: text.strip() for c, text in zip(letters, found.groups())}, locale
+    Just({c: text.strip() for c, text in zip(letters, found.groups())}) if found is not None else nothing
+
+
+def _parse(tp: T.Any, accept_ws: bool, locale: TimeLocale, pairs: (str; str)$[]) -> Maybe =
+    """What all the formats and the strings they parse describe together."""
+    traverse$(pair => _fields(accept_ws, locale, *pair))(list(pairs)) `bind` (
+        found => _build(unalias(tp), dict(flatten(fields.items() for fields in found)), locale)
     )
 
 
@@ -446,7 +520,7 @@ def parseTimeM(tp: T.Any, accept_ws: bool, locale: TimeLocale, fmt: str, s: str)
     --  ZonedTime, or UTCTime), giving pure(value) or fail(message); with
     --  accept_ws, s can have leading and trailing whitespace
     """
-    result = _parse(tp, accept_ws, locale, fmt, s)
+    result = _parse(tp, accept_ws, locale, [(fmt, s)])
     pure(result.x) if result `isinstance` Just else fail(f"parseTimeM: no parse of {s!r}")
 
 
@@ -455,7 +529,7 @@ def parseTimeOrError(tp: T.Any, accept_ws: bool, locale: TimeLocale, fmt: str, s
     parseTimeOrError :: ParseTime t => Bool -> TimeLocale -> String -> String -> t
     -- parseTimeM, raising ValueError when s doesn't parse
     """
-    result = _parse(tp, accept_ws, locale, fmt, s)
+    result = _parse(tp, accept_ws, locale, [(fmt, s)])
     result.x if result `isinstance` Just else _no_parse(s)
 
 
@@ -463,47 +537,43 @@ def _no_parse(s: str) -> T.NoReturn:
     raise ValueError(f"parseTimeOrError: no parse of {s!r}")
 
 
-# ISO 8601:
-
-
-case def _iso_format:
-    type(t: T.Any) -> str
-    case(t `isinstance` Day) = "%Y-%m-%d"
-    case(t `isinstance` TimeOfDay) = "%H:%M:%S%Q"
-    case(t `isinstance` LocalTime) = "%Y-%m-%dT%H:%M:%S%Q"
-    case(t `isinstance` ZonedTime) = "%Y-%m-%dT%H:%M:%S%Q%Ez"
-    case(t `isinstance` UTCTime) = "%Y-%m-%dT%H:%M:%S%QZ"
-    case(t `isinstance` TimeZone) = "%Ez"
-    case(t):
-        raise TypeError(f"iso8601Show: can't show a {type(t).__name__}")
-
-
-def iso8601Show(t: T.Any) -> str =
+def parseTimeMultipleM(tp: T.Any, accept_ws: bool, locale: TimeLocale, pairs: (str; str)$[]) -> T.Any =
     """
-    import Data.Time.Format.ISO8601
-    iso8601Show :: ISO8601 t => t -> String
-    -- e.g. 2024-01-05, 12:30:00.5, 2024-01-05T12:30:00Z, 2024-01-05T12:30:00+01:00
+    parseTimeMultipleM :: (MonadFail m, ParseTime t) => Bool -> TimeLocale -> [(String, String)] -> m t
+    -- parses several (format, input) pairs that each give part of the time
     """
-    formatTime(defaultTimeLocale, _iso_format(t), t)
+    result = _parse(tp, accept_ws, locale, pairs)
+    pure(result.x) if result `isinstance` Just else fail("parseTimeMultipleM: no parse")
 
 
-#: the ISO 8601 format each type is parsed with
-_iso_parse_formats: T.Dict[T.Any, str] = {
-    Day: "%Y-%m-%d",
-    TimeOfDay: "%H:%M:%S%Q",
-    LocalTime: "%Y-%m-%dT%H:%M:%S%Q",
-    ZonedTime: "%Y-%m-%dT%H:%M:%S%Q%z",
-    UTCTime: "%Y-%m-%dT%H:%M:%S%QZ",
-    TimeZone: "%z",
-}
-
-
-def iso8601ParseM(tp: T.Any, s: str) -> T.Any =
+def readSTime(tp: T.Any, accept_ws: bool, locale: TimeLocale, fmt: str, s: str) -> T.List[(T.Any; str)] =
     """
-    import Data.Time.Format.ISO8601
-    iso8601ParseM :: (MonadFail m, ISO8601 t) => String -> m t
+    readSTime :: ParseTime t => Bool -> TimeLocale -> String -> ReadS t
+    -- parses the start of s (with leading whitespace, if accept_ws), giving
+    --  each result with what's left
     """
-    parseTimeM(tp, False, defaultTimeLocale, _iso_parse_formats[unalias(tp)], s)
+    start = len(s) - len(s.lstrip()) if accept_ws else 0
+    results = [(_parse(tp, False, locale, [(fmt, s[start:end])]), s[end:]) for end in range(start, len(s) + 1)]
+    [(r.x, rest) for r, rest in results if r `isinstance` Just]
+
+
+def readPTime(tp: T.Any, accept_ws: bool, locale: TimeLocale, fmt: str) -> ReadP =
+    """
+    readPTime :: ParseTime t => Bool -> TimeLocale -> String -> ReadP t
+    """
+    readS_to_P(readSTime$(tp, accept_ws, locale, fmt))
+
+
+def iso8601DateFormat(time_format: Maybe[str]) -> str =
+    """
+    iso8601DateFormat :: Maybe String -> String
+    -- %Y-%m-%d, and T and time_format if there is one
+    """
+    "%Y-%m-%d" + maybe("", ("T"+.), time_format)
+
+
+#: rfc822DateFormat :: String
+rfc822DateFormat: str = "%a, %_d %b %Y %H:%M:%S %Z"
 
 
 __all__ = [
@@ -512,6 +582,9 @@ __all__ = [
     "formatTime",
     "parseTimeM",
     "parseTimeOrError",
-    "iso8601Show",
-    "iso8601ParseM",
+    "parseTimeMultipleM",
+    "readSTime",
+    "readPTime",
+    "iso8601DateFormat",
+    "rfc822DateFormat",
 ]

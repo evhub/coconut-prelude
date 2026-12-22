@@ -1,0 +1,56 @@
+"""
+Data.Time.Calendar.Easter: the date of Easter.
+"""
+
+from prelude.Data.Time.Calendar import Day, addDays, fromGregorian
+from prelude.Data.Time.Calendar.Julian import fromJulian
+
+
+def sundayAfter(day: Day) -> Day =
+    """
+    sundayAfter :: Day -> Day
+    -- the next Sunday strictly after day
+    """
+    addDays(7 - (day.toModifiedJulianDay + 3) % 7, day)
+
+
+def orthodoxPaschalMoon(year: int) -> Day =
+    """
+    orthodoxPaschalMoon :: Year -> Day
+    -- the Paschal full moon, by the Julian method
+    """
+    addDays(-((14 + 11 * (year % 19)) % 30), fromJulian(year, 4, 19))
+
+
+def orthodoxEaster(year: int) -> Day =
+    """
+    orthodoxEaster :: Year -> Day
+    """
+    sundayAfter(orthodoxPaschalMoon(year))
+
+
+def gregorianPaschalMoon(year: int) -> Day =
+    """
+    gregorianPaschalMoon :: Year -> Day
+    -- the Paschal full moon, by the Gregorian method
+    """
+    addDays(-adjusted, fromGregorian(year, 4, 19)) where:
+        century = year // 100 + 1
+        epact = (14 + 11 * (year % 19) - 3 * century // 4 + (5 + 8 * century) // 25) % 30
+        adjusted = epact + 1 if epact == 0 or (epact == 1 and year % 19 > 10) else epact
+
+
+def gregorianEaster(year: int) -> Day =
+    """
+    gregorianEaster :: Year -> Day
+    """
+    sundayAfter(gregorianPaschalMoon(year))
+
+
+__all__ = [
+    "sundayAfter",
+    "orthodoxPaschalMoon",
+    "orthodoxEaster",
+    "gregorianPaschalMoon",
+    "gregorianEaster",
+]

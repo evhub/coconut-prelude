@@ -1,0 +1,122 @@
+"""
+Data.Time.Calendar.Month: months of a particular year, such as 2024-01.
+"""
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Time.Calendar import (
+    Day,
+    fromGregorian,
+    toGregorian,
+    periodToDayClip,
+    periodToDayValid,
+    _show_year,
+)
+
+
+data Month(months: int):
+    """
+    newtype Month = MkMonth Integer
+    -- a number of months since the first one of year 0 (see YearMonth); an
+    --  Enum and a DayPeriod, shown as 2024-01
+    """
+
+    def __show__(self) -> str = f"{_show_year(year)}-{month:02d}" where:
+        year, month = toYearMonth(self)
+
+    def __fromEnum__(self) -> int = self.months
+
+    @staticmethod
+    def __toEnum__(n: int) -> Month = Month(n)
+
+    def __periodFirstDay__(self) -> Day = fromGregorian(*toYearMonth(self), 1)
+
+    def __periodLastDay__(self) -> Day = fromGregorian(*toYearMonth(self), 31)
+
+    @staticmethod
+    def __dayPeriod__(day: Day) -> Month = fromYearMonth(*toGregorian(day)[:2])
+
+
+MkMonth = Month
+
+
+def fromYearMonth(year: int, month: int) -> Month =
+    """
+    pattern YearMonth :: Year -> MonthOfYear -> Month
+    -- month is clipped to 1 to 12
+    """
+    Month(year * 12 + max(1, min(12, month)) - 1)
+
+
+YearMonth = fromYearMonth
+
+
+def toYearMonth(m: Month) -> (int; int) =
+    """
+    pattern YearMonth :: Year -> MonthOfYear -> Month
+    -- the year and month that YearMonth would match
+    """
+    (year, month + 1) where:
+        year, month = divmod(m.months, 12)
+
+
+def fromYearMonthValid(year: int, month: int) -> Maybe[Month] =
+    """
+    fromYearMonthValid :: Year -> MonthOfYear -> Maybe Month
+    """
+    Just(fromYearMonth(year, month)) if 1 <= month <= 12 else nothing
+
+
+def addMonths(n: int, m: Month) -> Month =
+    """
+    addMonths :: Integer -> Month -> Month
+    """
+    Month(m.months + n)
+
+
+def diffMonths(a: Month, b: Month) -> int =
+    """
+    diffMonths :: Month -> Month -> Integer
+    """
+    a.months - b.months
+
+
+def fromMonthDay(m: Month, day: int) -> Day =
+    """
+    fromMonthDay :: Month -> DayOfMonth -> Day
+    -- day is clipped to the month's length
+    """
+    periodToDayClip(m, day)
+
+
+MonthDay = fromMonthDay
+
+
+def fromMonthDayValid(m: Month, day: int) -> Maybe[Day] =
+    """
+    fromMonthDayValid :: Month -> DayOfMonth -> Maybe Day
+    """
+    periodToDayValid(m, day)
+
+
+def toMonthDay(day: Day) -> (Month; int) =
+    """
+    toMonthDay :: Day -> (Month, DayOfMonth)
+    """
+    (fromYearMonth(y, m), d) where:
+        y, m, d = toGregorian(day)
+
+
+__all__ = [
+    "Month",
+    "MkMonth",
+    "YearMonth",
+    "fromYearMonth",
+    "toYearMonth",
+    "fromYearMonthValid",
+    "addMonths",
+    "diffMonths",
+    "MonthDay",
+    "fromMonthDay",
+    "fromMonthDayValid",
+    "toMonthDay",
+]

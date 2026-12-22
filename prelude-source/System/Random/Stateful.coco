@@ -1,0 +1,484 @@
+"""
+System.Random.Stateful: random numbers from generators that live in a monad
+(the random package).
+
+A mutable generator holds a pure one: an IOGenM, AtomicGenM, or STGenM in
+an IORef, a TGenM in a TVar, and a StateGenM is the state of a State monad.
+Every action here works with any of them, and gives an action in its monad:
+
+    @do
+    async def roll(gen):
+        dice = await uniformListRM(2, (1, 6), gen)
+        coin = await uniformM(bool, gen)
+        return pure((sum(dice), coin))
+
+    runStateGen_(mkStdGen(42), roll)             # in State
+    newIOGenM(mkStdGen(42)) `bind` roll          # in IO
+    globalStdGen |> roll |> unIO
+
+As in System.Random, uniformM takes the type to generate. A type of
+generator supports all of this by defining __modifyGen__(func), an action
+that applies func, which returns (value, next generator), to the pure
+generator it holds, and __thaw__(pure generator), an action that makes
+another one like it.
+"""
+
+import typing as T
+
+from prelude.base.instances import method
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.Control.Monad.State import State, StateT, runState, runStateT
+from prelude.Control.Monad.State.Class import state
+from prelude.Control.Monad.STM import STM, TVar, newTVar, newTVarIO, readTVar, writeTVar
+from prelude.Control.Monad.ST import runST
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef, atomicModifyIORef
+from prelude.Data.Tuple import swap
+from prelude.Data.STRef import STRef
+import prelude.System.Random as _Random
+from prelude.System.Random import *  # NOQA
+from prelude.System.Random import (
+    Seed,
+    toSeed,
+    fromSeed,
+    split,
+    randomR,
+    random,
+    genWord8,
+    genWord16,
+    genWord32,
+    genWord64,
+    genWord64R,
+    uniformList,
+    uniformListR,
+    uniformShuffleList,
+    uniformByteString,
+    _theStdGen,
+)
+
+
+def _step(write: T.Any -> T.Any, func: T.Any -> (T.Any; T.Any), g: T.Any) -> T.Any =
+    """An action that writes the generator that func gives, and gives func's value."""
+    write(g2) |> fmap$(const(x)) where:
+        x, g2 = func(g)
+
+
+# The kinds of generators:
+
+
+class StatefulGen(T.Protocol):
+    """
+    class Monad m => StatefulGen g m
+    -- a mutable generator
+    """
+    def __modifyGen__(self, func: T.Any -> (T.Any; T.Any), /) -> T.Any: ...
+
+    def __thaw__(self, g: T.Any, /) -> T.Any: ...
+
+
+data StateGenM():
+    """
+    data StateGenM g = StateGenM
+    -- the generator that's the state of a State or StateT
+    """
+    def __modifyGen__(self, func: T.Any -> (T.Any; T.Any)) -> T.Any = state(func)
+
+    def __thaw__(self, g: T.Any) -> T.Any = state(_ => (self, g))
+
+
+class IOGenM[G]:
+    """
+    newtype IOGenM g = IOGenM {unIOGenM :: IORef g}
+    """
+
+    def __init__(self, unIOGenM: IORef[G]) -> None:
+        self.unIOGenM = unIOGenM
+
+    def __modifyGen__[A](self, func: G -> (A; G)) -> IO[A] = readIORef(self.unIOGenM) `bind` _step$(writeIORef$(self.unIOGenM), func)
+
+    def __thaw__(self, g: G) -> IO[IOGenM[G]] = newIOGenM(g)
+
+
+class AtomicGenM[G]:
+    """
+    newtype AtomicGenM g = AtomicGenM {unAtomicGenM :: IORef g}
+    -- safe to use from several threads
+    """
+
+    def __init__(self, unAtomicGenM: IORef[G]) -> None:
+        self.unAtomicGenM = unAtomicGenM
+
+    def __modifyGen__[A](self, func: G -> (A; G)) -> IO[A] = atomicModifyIORef(self.unAtomicGenM, func ..> swap)
+
+    def __thaw__(self, g: G) -> IO[AtomicGenM[G]] = newAtomicGenM(g)
+
+
+class STGenM[G]:
+    """
+    newtype STGenM g s = STGenM {unSTGenM :: STRef s g}
+    """
+
+    def __init__(self, unSTGenM: STRef[G]) -> None:
+        self.unSTGenM = unSTGenM
+
+    def __modifyGen__[A](self, func: G -> (A; G)) -> IO[A] = IOGenM(self.unSTGenM).__modifyGen__(func)
+
+    def __thaw__(self, g: G) -> IO[STGenM[G]] = newSTGenM(g)
+
+
+class TGenM[G]:
+    """
+    newtype TGenM g = TGenM {unTGenM :: TVar g}
+    -- in STM
+    """
+
+    def __init__(self, unTGenM: TVar[G]) -> None:
+        self.unTGenM = unTGenM
+
+    def __modifyGen__[A](self, func: G -> (A; G)) -> STM[A] = readTVar(self.unTGenM) `bind` _step$(writeTVar$(self.unTGenM), func)
+
+    def __thaw__(self, g: G) -> STM[TGenM[G]] = newTGenM(g)
+
+
+def newIOGenM[G](g: G) -> IO[IOGenM[G]] =
+    """
+    newIOGenM :: MonadIO m => g -> m (IOGenM g)
+    """
+    newIORef(g) |> fmap$(IOGenM)
+
+
+def newAtomicGenM[G](g: G) -> IO[AtomicGenM[G]] =
+    """
+    newAtomicGenM :: MonadIO m => g -> m (AtomicGenM g)
+    """
+    newIORef(g) |> fmap$(AtomicGenM)
+
+
+def newSTGenM[G](g: G) -> IO[STGenM[G]] =
+    """
+    newSTGenM :: g -> ST s (STGenM g s)
+    """
+    newIORef(g) |> fmap$(STGenM)
+
+
+def newTGenM[G](g: G) -> STM[TGenM[G]] =
+    """
+    newTGenM :: g -> STM (TGenM g)
+    """
+    newTVar(g) |> fmap$(TGenM)
+
+
+def newTGenMIO[G](g: G) -> IO[TGenM[G]] =
+    """
+    newTGenMIO :: MonadIO m => g -> m (TGenM g)
+    """
+    newTVarIO(g) |> fmap$(TGenM)
+
+
+#: globalStdGen :: AtomicGenM StdGen
+#: -- the generator that randomIO and the others like it use
+globalStdGen: AtomicGenM = AtomicGenM(_theStdGen)
+
+
+# Using a generator:
+
+
+def modifyGen(gen: T.Any, func: T.Any -> (T.Any; T.Any)) -> T.Any =
+    """
+    modifyGen :: FrozenGen f m => MutableGen f m -> (f -> (a, f)) -> m a
+    -- applies func to the pure generator, keeps the new one, and gives the
+    --  value
+    """
+    method(gen, "__modifyGen__")(func)
+
+
+def applyRandomGenM(func: T.Any -> (T.Any; T.Any), gen: T.Any) -> T.Any =
+    """
+    applyRandomGenM :: RandomGenM g r m => (r -> (a, r)) -> g -> m a
+    """
+    modifyGen(gen, func)
+
+
+applyIOGen = applyAtomicGen = applySTGen = applyTGen = applyRandomGenM
+
+
+def freezeGen(gen: T.Any) -> T.Any =
+    """
+    freezeGen :: FrozenGen f m => MutableGen f m -> m f
+    -- the pure generator that it holds
+    """
+    modifyGen(gen, g => (g, g))
+
+
+def overwriteGen(gen: T.Any, g: T.Any) -> T.Any =
+    """
+    overwriteGen :: FrozenGen f m => MutableGen f m -> f -> m ()
+    """
+    modifyGen(gen, _ => ((), g))
+
+
+def thawGen(like: T.Any, g: T.Any) -> T.Any =
+    """
+    thawGen :: ThawedGen f m => f -> m (MutableGen f m)
+    -- thawGen(like, g): a new mutable generator that holds g, of the same
+    --  kind as like
+    """
+    method(like, "__thaw__")(g)
+
+
+def splitGenM(gen: T.Any) -> T.Any =
+    """
+    splitGenM :: (SplitGen f, FrozenGen f m) => MutableGen f m -> m f
+    -- splits the pure generator, keeping one half and giving the other
+    """
+    modifyGen(gen, split ..> swap)
+
+
+def splitMutableGenM(gen: T.Any) -> T.Any =
+    """
+    splitMutableGenM :: (SplitGen f, ThawedGen f m) => MutableGen f m -> m (MutableGen f m)
+    """
+    splitGenM(gen) `bind` thawGen$(gen)
+
+
+def uniformM(tp: T.Any, gen: T.Any) -> T.Any =
+    """
+    uniformM :: (Uniform a, StatefulGen g m) => g -> m a
+    -- a value of type tp
+    """
+    modifyGen(gen, random$(tp))
+
+
+def uniformRM(bounds: (T.Any; T.Any), gen: T.Any) -> T.Any =
+    """
+    uniformRM :: (UniformRange a, StatefulGen g m) => (a, a) -> g -> m a
+    """
+    modifyGen(gen, randomR$(bounds))
+
+
+randomM = uniformEnumM = uniformM
+randomRM = uniformEnumRM = uniformRM
+
+
+def uniformListM(n: int, tp: T.Any, gen: T.Any) -> T.Any =
+    """
+    uniformListM :: (StatefulGen g m, Uniform a) => Int -> g -> m [a]
+    """
+    modifyGen(gen, uniformList$(n, tp))
+
+
+def uniformListRM(n: int, bounds: (T.Any; T.Any), gen: T.Any) -> T.Any =
+    """
+    uniformListRM :: (StatefulGen g m, UniformRange a) => Int -> (a, a) -> g -> m [a]
+    """
+    modifyGen(gen, uniformListR$(n, bounds))
+
+
+def uniformShuffleListM(xs: T.Any$[], gen: T.Any) -> T.Any =
+    """
+    uniformShuffleListM :: StatefulGen g m => [a] -> g -> m [a]
+    """
+    modifyGen(gen, uniformShuffleList$(list(xs)))
+
+
+def uniformByteStringM(n: int, gen: T.Any) -> T.Any =
+    """
+    uniformByteStringM :: StatefulGen g m => Int -> g -> m ByteString
+    """
+    modifyGen(gen, uniformByteString$(n))
+
+
+uniformShortByteStringM = uniformByteStringM
+
+
+def uniformWord8(gen: T.Any) -> T.Any =
+    """
+    uniformWord8 :: StatefulGen g m => g -> m Word8
+    """
+    modifyGen(gen, genWord8)
+
+
+def uniformWord16(gen: T.Any) -> T.Any =
+    """
+    uniformWord16 :: StatefulGen g m => g -> m Word16
+    """
+    modifyGen(gen, genWord16)
+
+
+def uniformWord32(gen: T.Any) -> T.Any =
+    """
+    uniformWord32 :: StatefulGen g m => g -> m Word32
+    """
+    modifyGen(gen, genWord32)
+
+
+def uniformWord64(gen: T.Any) -> T.Any =
+    """
+    uniformWord64 :: StatefulGen g m => g -> m Word64
+    """
+    modifyGen(gen, genWord64)
+
+
+def uniformWord64R(m: int, gen: T.Any) -> T.Any =
+    """
+    uniformWord64R :: StatefulGen g m => Word64 -> g -> m Word64
+    -- from 0 to m
+    """
+    modifyGen(gen, genWord64R$(m))
+
+
+uniformWord32R = uniformWord64R
+
+
+def uniformDouble01M(gen: T.Any) -> T.Any =
+    """
+    uniformDouble01M :: StatefulGen g m => g -> m Double
+    -- from 0 to 1, both included
+    """
+    uniformRM((0.0, 1.0), gen)
+
+
+def uniformDoublePositive01M(gen: T.Any) -> T.Any =
+    """
+    uniformDoublePositive01M :: StatefulGen g m => g -> m Double
+    -- from 0 to 1, without 0
+    """
+    modifyGen(gen, genWord64 ..> def ((w, g)) => ((w + 1) / 2**64, g))
+
+
+uniformFloat01M = uniformDouble01M
+uniformFloatPositive01M = uniformDoublePositive01M
+
+
+# Running actions with a pure generator:
+
+
+def withMutableGen(like: T.Any, g: T.Any, action: T.Any -> T.Any) -> T.Any =
+    """
+    withMutableGen :: ThawedGen f m => f -> (MutableGen f m -> m a) -> m (a, f)
+    -- runs action with a mutable generator of the same kind as like that
+    --  starts as g, and gives its result and the final pure generator
+    """
+    thawGen(like, g) `bind` (gen => action(gen) `bind` (x => freezeGen(gen) |> fmap$(g2 => (x, g2))))
+
+
+def withMutableGen_(like: T.Any, g: T.Any, action: T.Any -> T.Any) -> T.Any =
+    """
+    withMutableGen_ :: ThawedGen f m => f -> (MutableGen f m -> m a) -> m a
+    """
+    thawGen(like, g) `bind` action
+
+
+def withSeedMutableGen(like: T.Any, seed: Seed, action: T.Any -> T.Any) -> T.Any =
+    """
+    withSeedMutableGen :: (SeedGen g, ThawedGen g m) => Seed g -> (MutableGen g m -> m a) -> m (a, Seed g)
+    """
+    withMutableGen(like, fromSeed(seed), action) |> fmap$(def ((x, g)) => (x, toSeed(g)))
+
+
+def withSeedMutableGen_(like: T.Any, seed: Seed, action: T.Any -> T.Any) -> T.Any =
+    """
+    withSeedMutableGen_ :: (SeedGen g, ThawedGen g m) => Seed g -> (MutableGen g m -> m a) -> m a
+    """
+    withMutableGen_(like, fromSeed(seed), action)
+
+
+def runStateGen[G, A](g: G, action: StateGenM -> State[G, A]) -> (A; G) =
+    """
+    runStateGen :: RandomGen g => g -> (StateGenM g -> State g a) -> (a, g)
+    """
+    runState(action(StateGenM()), g)
+
+
+def runStateGen_[G, A](g: G, action: StateGenM -> State[G, A]) -> A =
+    """
+    runStateGen_ :: RandomGen g => g -> (StateGenM g -> State g a) -> a
+    """
+    runStateGen(g, action)[0]
+
+
+def runStateGenT(g: T.Any, action: StateGenM -> StateT) -> T.Any =
+    """
+    runStateGenT :: RandomGen g => g -> (StateGenM g -> StateT g m a) -> m (a, g)
+    """
+    runStateT(action(StateGenM()), g)
+
+
+def runStateGenT_(g: T.Any, action: StateGenM -> StateT) -> T.Any =
+    """
+    runStateGenT_ :: (RandomGen g, Functor f) => g -> (StateGenM g -> StateT g f a) -> f a
+    """
+    runStateGenT(g, action) |> fmap$(.[0])
+
+
+def runSTGen[G, A](g: G, action: STGenM[G] -> IO[A]) -> (A; G) =
+    """
+    runSTGen :: RandomGen g => g -> (forall s. STGenM g s -> ST s a) -> (a, g)
+    """
+    runST(newSTGenM(g) `bind` (gen => action(gen) `bind` (x => freezeGen(gen) |> fmap$(g2 => (x, g2)))))
+
+
+def runSTGen_[G, A](g: G, action: STGenM[G] -> IO[A]) -> A =
+    """
+    runSTGen_ :: RandomGen g => g -> (forall s. STGenM g s -> ST s a) -> a
+    """
+    runSTGen(g, action)[0]
+
+
+__all__ = [
+    "StatefulGen",
+    "StateGenM",
+    "IOGenM",
+    "AtomicGenM",
+    "STGenM",
+    "TGenM",
+    "newIOGenM",
+    "newAtomicGenM",
+    "newSTGenM",
+    "newTGenM",
+    "newTGenMIO",
+    "globalStdGen",
+    "modifyGen",
+    "applyRandomGenM",
+    "applyIOGen",
+    "applyAtomicGen",
+    "applySTGen",
+    "applyTGen",
+    "freezeGen",
+    "overwriteGen",
+    "thawGen",
+    "splitGenM",
+    "splitMutableGenM",
+    "uniformM",
+    "uniformRM",
+    "randomM",
+    "randomRM",
+    "uniformEnumM",
+    "uniformEnumRM",
+    "uniformListM",
+    "uniformListRM",
+    "uniformShuffleListM",
+    "uniformByteStringM",
+    "uniformShortByteStringM",
+    "uniformWord8",
+    "uniformWord16",
+    "uniformWord32",
+    "uniformWord64",
+    "uniformWord32R",
+    "uniformWord64R",
+    "uniformDouble01M",
+    "uniformDoublePositive01M",
+    "uniformFloat01M",
+    "uniformFloatPositive01M",
+    "withMutableGen",
+    "withMutableGen_",
+    "withSeedMutableGen",
+    "withSeedMutableGen_",
+    "runStateGen",
+    "runStateGen_",
+    "runStateGenT",
+    "runStateGenT_",
+    "runSTGen",
+    "runSTGen_",
+]
+__all__.extend(_Random.__all__)  # NOQA (re-exported; pyright reads this form)

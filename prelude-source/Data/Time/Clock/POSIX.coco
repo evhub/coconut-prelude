@@ -3,6 +3,7 @@ Data.Time.Clock.POSIX: POSIX time (seconds since 1970-01-01 00:00 UTC).
 """
 
 from prelude.Data.Time.Clock import (
+    NominalDiffTime,
     POSIXTime,
     posixDayLength,
     posixSecondsToUTCTime,
@@ -10,6 +11,14 @@ from prelude.Data.Time.Clock import (
     getPOSIXTime,
     getCurrentTime,
 )  # NOQA (re-exported)
+from prelude.Data.Time.Clock.System import SystemTime
+
+
+def systemToPOSIXTime(t: SystemTime) -> NominalDiffTime =
+    """
+    systemToPOSIXTime :: SystemTime -> POSIXTime
+    """
+    NominalDiffTime((t.systemSeconds * 10**9 + t.systemNanoseconds) * 1000)
 
 
 __all__ = [
@@ -19,4 +28,5 @@ __all__ = [
     "utcTimeToPOSIXSeconds",
     "getPOSIXTime",
     "getCurrentTime",
+    "systemToPOSIXTime",
 ]

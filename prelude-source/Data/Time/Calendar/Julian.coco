@@ -1,0 +1,196 @@
+"""
+Data.Time.Calendar.Julian: the Julian calendar, in which every fourth year
+is a leap year.
+"""
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Time.Calendar import (
+    Year,
+    MonthOfYear,
+    DayOfMonth,
+    DayOfYear,
+    Day,
+    CalendarDiffDays,
+    addDays,
+    _clip,
+    _diff_months,
+    _show_year,
+)
+from prelude.Data.Time.Calendar.MonthDay import dayOfYearToMonthAndDay, monthAndDayToDayOfYear, monthLength
+
+
+def isJulianLeapYear(year: int) -> bool =
+    """
+    isJulianLeapYear :: Year -> Bool
+    """
+    year % 4 == 0
+
+
+def _julian_year_length(year: int) -> int = 366 if isJulianLeapYear(year) else 365
+
+
+def toJulianYearAndDay(day: Day) -> (int; int) =
+    """
+    toJulianYearAndDay :: Day -> (Year, DayOfYear)
+    """
+    (quad * 4 + y + 1, d - y * 365 + 1) where:
+        quad, d = divmod(day.toModifiedJulianDay + 678577, 1461)
+        y = min(d // 365, 3)
+
+
+def fromJulianYearAndDay(year: int, day_of_year: int) -> Day =
+    """
+    fromJulianYearAndDay :: Year -> DayOfYear -> Day
+    -- the day is clipped to the year's length
+    """
+    Day(_clip(1, _julian_year_length(year), day_of_year) + 365 * y + y // 4 - 678578) where:
+        y = year - 1
+
+
+def fromJulianYearAndDayValid(year: int, day_of_year: int) -> Maybe[Day] =
+    """
+    fromJulianYearAndDayValid :: Year -> DayOfYear -> Maybe Day
+    """
+    Just(fromJulianYearAndDay(year, day_of_year)) if 1 <= day_of_year <= _julian_year_length(year) else nothing
+
+
+def showJulianYearAndDay(day: Day) -> str =
+    """
+    showJulianYearAndDay :: Day -> String
+    """
+    f"{_show_year(year)}-{n:03d}" where:
+        year, n = toJulianYearAndDay(day)
+
+
+def julianMonthLength(year: int, month: int) -> int =
+    """
+    julianMonthLength :: Year -> MonthOfYear -> DayOfMonth
+    """
+    monthLength(isJulianLeapYear(year), month)
+
+
+def toJulian(day: Day) -> (int; int; int) =
+    """
+    toJulian :: Day -> (Year, MonthOfYear, DayOfMonth)
+    """
+    (year, month, d) where:
+        year, n = toJulianYearAndDay(day)
+        month, d = dayOfYearToMonthAndDay(isJulianLeapYear(year), n)
+
+
+def fromJulian(year: int, month: int, day: int) -> Day =
+    """
+    fromJulian :: Year -> MonthOfYear -> DayOfMonth -> Day
+    -- clips the month and the day
+    """
+    fromJulianYearAndDay(year, monthAndDayToDayOfYear(isJulianLeapYear(year), month, day))
+
+
+JulianYearDay = fromJulianYearAndDay
+JulianYearMonthDay = fromJulian
+
+
+def fromJulianValid(year: int, month: int, day: int) -> Maybe[Day] =
+    """
+    fromJulianValid :: Year -> MonthOfYear -> DayOfMonth -> Maybe Day
+    """
+    Just(fromJulian(year, month, day)) if 1 <= month <= 12 and 1 <= day <= julianMonthLength(year, month) else nothing
+
+
+def showJulian(day: Day) -> str =
+    """
+    showJulian :: Day -> String
+    """
+    f"{_show_year(year)}-{month:02d}-{d:02d}" where:
+        year, month, d = toJulian(day)
+
+
+def _add_months(n: int, day: Day) -> (int; int; int) =
+    (year, month + 1, d) where:
+        y, m, d = toJulian(day)
+        year, month = divmod(y * 12 + m - 1 + n, 12)
+
+
+def addJulianMonthsClip(n: int, day: Day) -> Day =
+    """
+    addJulianMonthsClip :: Integer -> Day -> Day
+    """
+    fromJulian(*_add_months(n, day))
+
+
+def addJulianMonthsRollOver(n: int, day: Day) -> Day =
+    """
+    addJulianMonthsRollOver :: Integer -> Day -> Day
+    """
+    addDays(d - 1, fromJulian(y, m, 1)) where:
+        y, m, d = _add_months(n, day)
+
+
+def addJulianYearsClip(n: int, day: Day) -> Day =
+    """
+    addJulianYearsClip :: Integer -> Day -> Day
+    """
+    addJulianMonthsClip(n * 12, day)
+
+
+def addJulianYearsRollOver(n: int, day: Day) -> Day =
+    """
+    addJulianYearsRollOver :: Integer -> Day -> Day
+    """
+    addJulianMonthsRollOver(n * 12, day)
+
+
+def addJulianDurationClip(d: CalendarDiffDays, day: Day) -> Day =
+    """
+    addJulianDurationClip :: CalendarDiffDays -> Day -> Day
+    """
+    addDays(d.cdDays, addJulianMonthsClip(d.cdMonths, day))
+
+
+def addJulianDurationRollOver(d: CalendarDiffDays, day: Day) -> Day =
+    """
+    addJulianDurationRollOver :: CalendarDiffDays -> Day -> Day
+    """
+    addDays(d.cdDays, addJulianMonthsRollOver(d.cdMonths, day))
+
+
+def diffJulianDurationClip(day2: Day, day1: Day) -> CalendarDiffDays =
+    """
+    diffJulianDurationClip :: Day -> Day -> CalendarDiffDays
+    """
+    _diff_months(toJulian, addJulianMonthsClip, day2, day1)
+
+
+def diffJulianDurationRollOver(day2: Day, day1: Day) -> CalendarDiffDays =
+    """
+    diffJulianDurationRollOver :: Day -> Day -> CalendarDiffDays
+    """
+    _diff_months(toJulian, addJulianMonthsRollOver, day2, day1)
+
+
+__all__ = [
+    "Year",
+    "MonthOfYear",
+    "DayOfMonth",
+    "DayOfYear",
+    "isJulianLeapYear",
+    "JulianYearDay",
+    "toJulianYearAndDay",
+    "fromJulianYearAndDay",
+    "fromJulianYearAndDayValid",
+    "showJulianYearAndDay",
+    "JulianYearMonthDay",
+    "toJulian",
+    "fromJulian",
+    "fromJulianValid",
+    "showJulian",
+    "julianMonthLength",
+    "addJulianMonthsClip",
+    "addJulianMonthsRollOver",
+    "addJulianYearsClip",
+    "addJulianYearsRollOver",
+    "addJulianDurationClip",
+    "addJulianDurationRollOver",
+    "diffJulianDurationClip",
+    "diffJulianDurationRollOver",
+]

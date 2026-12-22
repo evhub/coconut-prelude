@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x652341d8
+# __coconut_hash__ = 0x33d5bc9
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../prelude-source/Data/Time/Clock/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -625,4 +625,42 @@ def diffUTCTime(a: UTCTime, b: UTCTime) -> NominalDiffTime:  #232 (line in Cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffUTCTime)  #232 (line in Coconut source)
 
 
-__all__ = ["DiffTime", "NominalDiffTime", "secondsToDiffTime", "picosecondsToDiffTime", "diffTimeToPicoseconds", "secondsToNominalDiffTime", "nominalDiffTimeToSeconds", "nominalDay", "UTCTime", "POSIXTime", "posixDayLength", "posixSecondsToUTCTime", "utcTimeToPOSIXSeconds", "getPOSIXTime", "getCurrentTime", "addUTCTime", "diffUTCTime"]  #240 (line in Coconut source)
+class UniversalTime(_coconut.typing.NamedTuple("UniversalTime", [("getModJulianDate", '_Fraction')])):  #240 (line in Coconut source)
+    """
+    newtype UniversalTime = ModJulianDate {getModJulianDate :: Rational}
+    -- UT1, which follows the Earth's rotation, as a Modified Julian Date
+    --  (a number of days)
+    """  #245 (line in Coconut source)
+
+
+    __slots__ = ()  #240 (line in Coconut source)
+    _coconut_is_data = True  #240 (line in Coconut source)
+    __match_args__ = ('getModJulianDate',)  #240 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #240 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #240 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #240 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #240 (line in Coconut source)
+    def __eq__(self, other):  #240 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #240 (line in Coconut source)
+    def __hash__(self):  #240 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #240 (line in Coconut source)
+    if not TYPE_CHECKING:  #240 (line in Coconut source)
+        getModJulianDate: _Fraction  #240 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #240 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #240 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #240 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #240 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #240 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getModJulianDate,) = _coconut.data_field_getters(1)  #240 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #240 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getModJulianDate',))  #240 (line in Coconut source)
+
+ModJulianDate = UniversalTime  #248 (line in Coconut source)
+
+#: getTime_resolution :: DiffTime
+#: -- the resolution of getCurrentTime
+getTime_resolution: DiffTime = DiffTime(max(1, _to_pico(_time.get_clock_info("time").resolution)))  #252 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #252 (line in Coconut source)
+
+
+__all__ = ["DiffTime", "NominalDiffTime", "secondsToDiffTime", "picosecondsToDiffTime", "diffTimeToPicoseconds", "secondsToNominalDiffTime", "nominalDiffTimeToSeconds", "nominalDay", "UTCTime", "POSIXTime", "posixDayLength", "posixSecondsToUTCTime", "utcTimeToPOSIXSeconds", "getPOSIXTime", "getCurrentTime", "addUTCTime", "diffUTCTime", "getTime_resolution", "UniversalTime", "ModJulianDate"]  #255 (line in Coconut source)

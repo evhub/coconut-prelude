@@ -19,7 +19,8 @@ tuples (random(T.Tuple[int, bool], g)), and Enum/Bounded types such as
 derived unions. A type can define the static methods
 __random__(g) and __randomR__(bounds, g), returning (value, next
 generator), to support them; a generator type defines __genWord64__ and
-__split__.
+__split__ (and __toSeed__ and __fromSeed__, to be saved as a Seed). See
+System.Random.Stateful for generators that live in a monad.
 """
 
 import os as _os
@@ -28,6 +29,7 @@ import typing as T
 from prelude.base.instances import defines, method
 from prelude.util import unalias, type_parts
 from prelude.base.enum import minBound, maxBound, fromEnum, toEnum, _is_enum, _is_bounded_enum
+from prelude.base.classes import pure, \fail, bind, asTypeOf
 from prelude.base.io import IO
 from prelude.Data.IORef import IORef, readIORef, writeIORef, atomicModifyIORef
 from prelude.Data.Tuple import swap
@@ -79,6 +81,15 @@ data StdGen(seed: int, gamma: int):
         (StdGen(seed3, self.gamma), StdGen(_mix64(seed2), _mix_gamma(seed3))) where:
             seed2 = (self.seed + self.gamma) & _MASK64
             seed3 = (seed2 + self.gamma) & _MASK64
+
+    def __toSeed__(self) -> bytes = self.seed.to_bytes(8, "little") + self.gamma.to_bytes(8, "little")
+
+    @staticmethod
+    def __fromSeed__(raw: bytes) -> StdGen =
+        StdGen(int.from_bytes(raw[:8], "little"), int.from_bytes(raw[8:], "little") | 1)
+
+    @staticmethod
+    def __seedSize__() -> int = 16
 
 
 def mkStdGen(n: int) -> StdGen =
@@ -275,6 +286,214 @@ def randomRIO[A](bounds: (A; A)) -> IO[A] =
     getStdRandom(randomR$(bounds))
 
 
+# More from random 1.2 and 1.3:
+
+splitGen = split
+mkStdGen64 = mkStdGen
+uniforms = randoms
+uniformRs = randomRs
+
+
+class RandomGen(T.Protocol):
+    """
+    class RandomGen g where genWord64 :: g -> (Word64, g)
+    """
+    def __genWord64__(self) -> (int; T.Any): ...
+
+
+class SplitGen(RandomGen, T.Protocol):
+    """
+    class RandomGen g => SplitGen g where splitGen :: g -> (g, g)
+    """
+    def __split__(self) -> (T.Any; T.Any): ...
+
+
+def _low_bits(bits: int, g: T.Any) -> (int; T.Any) =
+    (w & ((1 << bits) - 1), g2) where:
+        w, g2 = genWord64(g)
+
+
+def genWord8(g: T.Any) -> (int; T.Any) =
+    """
+    genWord8 :: RandomGen g => g -> (Word8, g)
+    """
+    _low_bits(8, g)
+
+
+def genWord16(g: T.Any) -> (int; T.Any) =
+    """
+    genWord16 :: RandomGen g => g -> (Word16, g)
+    """
+    _low_bits(16, g)
+
+
+genWord32R = genWord64R
+
+
+def _repeat(n: int, step: T.Any -> (T.Any; T.Any), g: T.Any) -> (T.List[T.Any]; T.Any) =
+    """The n values that step makes in turn, starting from g."""
+    ([x for x, _ in steps], steps[-1][1] if steps else g) where:
+        steps = list(scan((acc, _) => step(acc[1]), range(n), (None, g)))[1:]
+
+
+def uniformList(n: int, tp: T.Any, g: T.Any) -> (T.List[T.Any]; T.Any) =
+    """
+    uniformList :: (Uniform a, RandomGen g) => Int -> g -> ([a], g)
+    -- n values of type tp
+    """
+    _repeat(n, uniform$(tp), g)
+
+
+def uniformListR[A](n: int, bounds: (A; A), g: T.Any) -> (T.List[A]; T.Any) =
+    """
+    uniformListR :: (UniformRange a, RandomGen g) => Int -> (a, a) -> g -> ([a], g)
+    """
+    _repeat(n, uniformR$(bounds), g)
+
+
+def uniformShuffleList[A](xs: A$[], g: T.Any) -> (T.List[A]; T.Any) =
+    """
+    uniformShuffleList :: RandomGen g => [a] -> g -> ([a], g)
+    -- sorts xs by a random 128-bit number for each (so its order isn't the
+    --  one that Haskell gives for the same generator)
+    """
+    ([x for _, x in sorted(zip(keys, items), key=.[0])], g2) where:
+        items = list(xs)
+        keys, g2 = _repeat(len(items), _gen_words$(2, 0), g)
+
+
+def uniformByteString(n: int, g: T.Any) -> (bytes; T.Any) =
+    """
+    uniformByteString :: RandomGen g => Int -> g -> (ByteString, g)
+    -- n random bytes
+    """
+    (b"".join(w.to_bytes(8, "little") for w in found)[:n], g2) where:
+        found, g2 = _repeat((n + 7) // 8, genWord64, g)
+
+
+uniformShortByteString = genByteString = genShortByteString = uniformByteString
+
+
+case def isInRange:
+    """
+    isInRange :: UniformRange a => (a, a) -> a -> Bool
+    -- whether a value is one that uniformR(bounds) could give
+    """
+    type(bounds: (T.Any; T.Any), x: T.Any) -> bool
+    case((los `isinstance` tuple, his), xs if type(los) is tuple) = all(
+        isInRange((lo, hi), x) for lo, hi, x in zip(los, his, xs)
+    )
+    case((lo, hi), x) = lo <= x <= hi or hi <= x <= lo
+
+
+# Seeds:
+
+
+class SeedGen(T.Protocol):
+    """
+    class SeedGen g where
+        fromSeed :: Seed g -> g
+        toSeed :: g -> Seed g
+    """
+    def __toSeed__(self) -> bytes: ...
+
+    @staticmethod
+    def __fromSeed__(raw: bytes, /) -> T.Any: ...
+
+    @staticmethod
+    def __seedSize__() -> int: ...
+
+
+data Seed(unSeed: bytes):
+    """
+    data Seed g
+    -- a generator's state as bytes, to save it and load it again
+    """
+
+
+unSeed = .unSeed
+unSeedToByteString = unSeed
+
+
+def toSeed(g: T.Any) -> Seed =
+    """
+    toSeed :: SeedGen g => g -> Seed g
+    """
+    Seed(method(g, "__toSeed__")())
+
+
+def fromSeed(seed: Seed, tp: T.Any = StdGen) -> T.Any =
+    """
+    fromSeed :: SeedGen g => Seed g -> g
+    -- a generator of type tp
+    """
+    method(tp, "__fromSeed__")(seed.unSeed)
+
+
+def toSeed64(g: T.Any) -> T.List[int] =
+    """
+    toSeed64 :: SeedGen g => g -> NonEmpty Word64
+    """
+    [int.from_bytes(raw[i : i + 8], "little") for i in range(0, len(raw), 8)] where:
+        raw = toSeed(g).unSeed
+
+
+def fromSeed64(words: int$[], tp: T.Any = StdGen) -> T.Any =
+    """
+    fromSeed64 :: SeedGen g => NonEmpty Word64 -> g
+    """
+    fromSeed(Seed(b"".join(w.to_bytes(8, "little") for w in words)[: seedSize(tp)]), tp)
+
+
+def seedSize(tp: T.Any = StdGen) -> int =
+    """
+    seedSize :: SeedGen g => Int
+    -- how many bytes a Seed of a tp has
+    """
+    method(tp, "__seedSize__")()
+
+
+def mkSeed(raw: bytes, tp: T.Any = StdGen) -> T.Any =
+    """
+    mkSeed :: (SeedGen g, MonadFail m) => ByteArray -> m (Seed g)
+    -- pure(seed), or fail(message) if raw has the wrong length for a tp
+    """
+    pure(Seed(raw)) if len(raw) == seedSize(tp) else fail(
+        f"Unexpected number of bytes: {len(raw)}. Exactly {seedSize(tp)} bytes is required by the {tp.__name__}"
+    )
+
+
+mkSeedFromByteString = mkSeed
+
+
+def withSeed[A](seed: Seed, func: T.Any -> (A; T.Any), tp: T.Any = StdGen) -> (A; Seed) =
+    """
+    withSeed :: SeedGen g => Seed g -> (g -> (a, g)) -> (a, Seed g)
+    """
+    (x, toSeed(g)) where:
+        x, g = func(fromSeed(seed, tp))
+
+
+def withSeedFile[A](path: str, action: Seed -> IO[(A; Seed)], tp: T.Any = StdGen) -> IO[A] =
+    """
+    withSeedFile :: SeedGen g => FilePath -> (Seed g -> IO (a, Seed g)) -> IO a
+    -- reads the seed in a file, and writes back the one that action gives
+    """
+    IO(() => _read_bytes(path)) `bind` (
+        raw => (mkSeed(raw, tp) `asTypeOf` IO(ident$(()))) `bind` action
+    ) `bind` (def ((x, seed)) => IO(() => _write_bytes(path, seed.unSeed)) |> fmap$(const(x)))
+
+
+def _read_bytes(path: str) -> bytes:
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def _write_bytes(path: str, raw: bytes) -> None:
+    with open(path, "wb") as f:
+        f.write(raw)
+
+
 __all__ = [
     "StdGen",
     "mkStdGen",
@@ -295,4 +514,34 @@ __all__ = [
     "getStdRandom",
     "randomIO",
     "randomRIO",
+    "RandomGen",
+    "SplitGen",
+    "splitGen",
+    "mkStdGen64",
+    "genWord8",
+    "genWord16",
+    "genWord32R",
+    "uniforms",
+    "uniformRs",
+    "uniformList",
+    "uniformListR",
+    "uniformShuffleList",
+    "uniformByteString",
+    "uniformShortByteString",
+    "genByteString",
+    "genShortByteString",
+    "isInRange",
+    "SeedGen",
+    "Seed",
+    "toSeed",
+    "fromSeed",
+    "toSeed64",
+    "fromSeed64",
+    "seedSize",
+    "mkSeed",
+    "unSeed",
+    "mkSeedFromByteString",
+    "unSeedToByteString",
+    "withSeed",
+    "withSeedFile",
 ]

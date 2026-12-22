@@ -237,6 +237,21 @@ def diffUTCTime(a: UTCTime, b: UTCTime) -> NominalDiffTime =
     utcTimeToPOSIXSeconds(a) - utcTimeToPOSIXSeconds(b)
 
 
+data UniversalTime(getModJulianDate: _Fraction):
+    """
+    newtype UniversalTime = ModJulianDate {getModJulianDate :: Rational}
+    -- UT1, which follows the Earth's rotation, as a Modified Julian Date
+    --  (a number of days)
+    """
+
+
+ModJulianDate = UniversalTime
+
+#: getTime_resolution :: DiffTime
+#: -- the resolution of getCurrentTime
+getTime_resolution: DiffTime = DiffTime(max(1, _to_pico(_time.get_clock_info("time").resolution)))
+
+
 __all__ = [
     "DiffTime",
     "NominalDiffTime",
@@ -255,4 +270,7 @@ __all__ = [
     "getCurrentTime",
     "addUTCTime",
     "diffUTCTime",
+    "getTime_resolution",
+    "UniversalTime",
+    "ModJulianDate",
 ]

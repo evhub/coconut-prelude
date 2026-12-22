@@ -1,0 +1,122 @@
+"""
+Data.Time.Calendar.Quarter: quarters of a particular year, such as 2024-Q1.
+"""
+
+import typing as T
+
+from prelude.util import deriving
+from prelude.Data.Time.Calendar import Day, _show_year
+from prelude.Data.Time.Calendar.Month import Month, fromYearMonth, toMonthDay
+
+
+union QuarterOfYear:
+    """
+    data QuarterOfYear = Q1 | Q2 | Q3 | Q4
+    """
+    data Q1()
+    data Q2()
+    data Q3()
+    data Q4()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(QuarterOfYear)
+_quarters: T.Tuple[QuarterOfYear, ...] = (Q1(), Q2(), Q3(), Q4())
+
+
+data Quarter(quarters: int):
+    """
+    newtype Quarter = MkQuarter Integer
+    -- a number of quarters since the first one of year 0 (see YearQuarter);
+    --  an Enum and a DayPeriod, shown as 2024-Q1
+    """
+
+    def __show__(self) -> str = f"{_show_year(year)}-Q{_quarters.index(quarter) + 1}" where:
+        year, quarter = toYearQuarter(self)
+
+    def __fromEnum__(self) -> int = self.quarters
+
+    @staticmethod
+    def __toEnum__(n: int) -> Quarter = Quarter(n)
+
+    def __periodFirstDay__(self) -> Day = Month(self.quarters * 3).__periodFirstDay__()
+
+    def __periodLastDay__(self) -> Day = Month(self.quarters * 3 + 2).__periodLastDay__()
+
+    @staticmethod
+    def __dayPeriod__(day: Day) -> Quarter = dayQuarter(day)
+
+
+MkQuarter = Quarter
+
+
+def fromYearQuarter(year: int, quarter: QuarterOfYear) -> Quarter =
+    """
+    pattern YearQuarter :: Year -> QuarterOfYear -> Quarter
+    """
+    Quarter(year * 4 + _quarters.index(quarter))
+
+
+YearQuarter = fromYearQuarter
+
+
+def toYearQuarter(q: Quarter) -> (int; QuarterOfYear) =
+    """
+    pattern YearQuarter :: Year -> QuarterOfYear -> Quarter
+    -- the year and quarter that YearQuarter would match
+    """
+    (year, _quarters[n]) where:
+        year, n = divmod(q.quarters, 4)
+
+
+def addQuarters(n: int, q: Quarter) -> Quarter =
+    """
+    addQuarters :: Integer -> Quarter -> Quarter
+    """
+    Quarter(q.quarters + n)
+
+
+def diffQuarters(a: Quarter, b: Quarter) -> int =
+    """
+    diffQuarters :: Quarter -> Quarter -> Integer
+    """
+    a.quarters - b.quarters
+
+
+def monthOfYearQuarter(month: int) -> QuarterOfYear =
+    """
+    monthOfYearQuarter :: MonthOfYear -> QuarterOfYear
+    """
+    toYearQuarter(monthQuarter(fromYearMonth(0, month)))[1]
+
+
+def monthQuarter(m: Month) -> Quarter =
+    """
+    monthQuarter :: Month -> Quarter
+    """
+    Quarter(m.months // 3)
+
+
+def dayQuarter(day: Day) -> Quarter =
+    """
+    dayQuarter :: Day -> Quarter
+    """
+    monthQuarter(toMonthDay(day)[0])
+
+
+__all__ = [
+    "QuarterOfYear",
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "Quarter",
+    "MkQuarter",
+    "YearQuarter",
+    "fromYearQuarter",
+    "toYearQuarter",
+    "addQuarters",
+    "diffQuarters",
+    "monthOfYearQuarter",
+    "monthQuarter",
+    "dayQuarter",
+]

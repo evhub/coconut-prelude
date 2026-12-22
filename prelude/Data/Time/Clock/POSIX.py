@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x908fd2f7
+# __coconut_hash__ = 0x6f2949bc
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../prelude-source/Data/Time/Clock/POSIX.coco by the Coconut compiler; edit that file rather than this one.
@@ -80,12 +80,25 @@ else:
 
 
 
+from prelude.Data.Time.Clock import NominalDiffTime  # NOQA (re-exported)  #5 (line in Coconut source)
 from prelude.Data.Time.Clock import POSIXTime  # NOQA (re-exported)  #5 (line in Coconut source)
 from prelude.Data.Time.Clock import posixDayLength  # NOQA (re-exported)  #5 (line in Coconut source)
 from prelude.Data.Time.Clock import posixSecondsToUTCTime  # NOQA (re-exported)  #5 (line in Coconut source)
 from prelude.Data.Time.Clock import utcTimeToPOSIXSeconds  # NOQA (re-exported)  #5 (line in Coconut source)
 from prelude.Data.Time.Clock import getPOSIXTime  # NOQA (re-exported)  #5 (line in Coconut source)
 from prelude.Data.Time.Clock import getCurrentTime  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.Data.Time.Clock.System import SystemTime  #14 (line in Coconut source)
 
 
-__all__ = ["POSIXTime", "posixDayLength", "posixSecondsToUTCTime", "utcTimeToPOSIXSeconds", "getPOSIXTime", "getCurrentTime"]  #15 (line in Coconut source)
+@_coconut_tco  #17 (line in Coconut source)
+def systemToPOSIXTime(t: SystemTime) -> NominalDiffTime:  #17 (line in Coconut source)
+    """
+    systemToPOSIXTime :: SystemTime -> POSIXTime
+    """  #20 (line in Coconut source)
+    return _coconut_tail_call_of(NominalDiffTime)((t.systemSeconds * 10**9 + t.systemNanoseconds) * 1000)  #21 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(systemToPOSIXTime)  #17 (line in Coconut source)
+
+
+__all__ = ["POSIXTime", "posixDayLength", "posixSecondsToUTCTime", "utcTimeToPOSIXSeconds", "getPOSIXTime", "getCurrentTime", "systemToPOSIXTime"]  #24 (line in Coconut source)

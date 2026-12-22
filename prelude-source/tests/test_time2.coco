@@ -1,0 +1,256 @@
+import pytest
+
+from prelude import Just, nothing, asTypeOf, mconcat, unIO, fromEnum, succ, minBound, Left
+from prelude import operator <>
+from prelude.Text.ParserCombinators.ReadP import readP_to_S
+from prelude.Text.Show import show
+from prelude.Data.Maybe import catMaybes
+from prelude.Data.Time import *
+from prelude.Data.Time.Calendar import (
+    Year,
+    February,
+    BeforeCommonEra,
+    toOrdinalDate,
+    Monday,
+    Sunday,
+    Friday,
+    Tuesday,
+)
+from prelude.Data.Time.Calendar.Easter import gregorianEaster, orthodoxEaster, sundayAfter
+from prelude.Data.Time.Calendar.Julian import (
+    toJulian,
+    fromJulian,
+    fromJulianValid,
+    showJulian,
+    addJulianMonthsClip,
+    addJulianMonthsRollOver,
+    diffJulianDurationClip,
+)
+from prelude.Data.Time.Calendar.Month import (
+    Month,
+    YearMonth,
+    toYearMonth,
+    addMonths,
+    diffMonths,
+    fromMonthDay,
+    toMonthDay,
+)
+from prelude.Data.Time.Calendar.MonthDay import dayOfYearToMonthAndDay, monthAndDayToDayOfYearValid
+from prelude.Data.Time.Calendar.OrdinalDate import (
+    showOrdinalDate,
+    mondayStartWeek,
+    sundayStartWeek,
+    fromMondayStartWeek,
+    fromSundayStartWeek,
+    fromMondayStartWeekValid,
+    fromSundayStartWeekValid,
+)
+from prelude.Data.Time.Calendar.Quarter import (
+    Quarter,
+    YearQuarter,
+    QuarterOfYear,
+    Q1,
+    Q4,
+    monthOfYearQuarter,
+    dayQuarter,
+)
+from prelude.Data.Time.Calendar.WeekDate import (
+    FirstWholeWeek,
+    FirstMostWeek,
+    toWeekCalendar,
+    fromWeekCalendar,
+    fromWeekCalendarValid,
+    fromWeekDateValid,
+    showWeekDate,
+    toWeekDate,
+    dayOfWeek,
+)
+from prelude.Data.Time.Clock.System import (
+    MkSystemTime,
+    getSystemTime,
+    systemToUTCTime,
+    utcToSystemTime,
+    truncateSystemTimeLeapSecond,
+    systemToTAITime,
+)
+from prelude.Data.Time.Clock.POSIX import systemToPOSIXTime
+from prelude.Data.Time.Clock.TAI import taiClock, taiToUTCTime, utcToTAITime, utcDayLength, diffAbsoluteTime
+from prelude.Data.Time.Format.ISO8601 import *
+
+
+def ymd(y, m, d) = fromGregorian(y, m, d)
+
+
+#: every day of some years that start and end on different days of the week
+days = [addDays(n, ymd(2019, 12, 1)) for n in range(0, 1900)]
+
+
+def test_periods():
+    feb = YearMonth(2024, February)
+    assert show(feb) == "2024-02" and periodLength(feb) == 29 and periodLastDay(feb) == ymd(2024, 2, 29)
+    assert periodAllDays(feb)[::28] == [ymd(2024, 2, 1), ymd(2024, 2, 29)]
+    assert periodFromDay(Month, ymd(2024, 3, 5)) == (YearMonth(2024, 3), 5) == toMonthDay(ymd(2024, 3, 5))
+    assert periodFromDay(Year, ymd(2024, 3, 5)) == (2024, 65) and dayPeriod(Quarter, ymd(2024, 5, 1)) == YearQuarter(
+        2024, succ(Q1())
+    )
+    assert (
+        periodToDayClip(feb, 31) == ymd(2024, 2, 29) == fromMonthDay(feb, 40) and periodToDayValid(feb, 30) == nothing
+    )
+    assert periodIn(2024, ymd(2024, 12, 31)) and not periodIn(feb, ymd(2024, 3, 1)) and periodLength(2023) == 365
+    assert addMonths(11, feb) == YearMonth(2025, 1) and diffMonths(YearMonth(2025, 1), feb) == 11
+    assert toYearMonth(YearMonth(BeforeCommonEra(1), 12)) == (0, 12) and succ(feb) == YearMonth(2024, 3)
+    q4 = YearQuarter(2024, Q4())
+    assert show(q4) == "2024-Q4" and show(dayQuarter(ymd(2024, 1, 9))) == "2024-Q1" and fromEnum(q4) == 8099
+    assert (periodFirstDay(q4), periodLastDay(q4)) == (ymd(2024, 10, 1), ymd(2024, 12, 31))
+    assert monthOfYearQuarter(12) == Q4() and minBound(QuarterOfYear) == Q1()
+    assert dayOfYearToMonthAndDay(True, 60) == (2, 29) and monthAndDayToDayOfYearValid(False, 2, 29) == nothing
+
+
+def test_week_calendars():
+    assert weekFirstDay(Sunday(), ymd(2022, 2, 21)) == ymd(2022, 2, 20)
+    assert weekAllDays(Tuesday(), ymd(2022, 2, 21)) == [ymd(2022, 2, d) for d in range(15, 22)]
+    assert weekLastDay(Monday(), ymd(2022, 2, 21)) == ymd(2022, 2, 27)
+    assert all(toWeekCalendar(FirstMostWeek(), Monday(), d)[:2] == toWeekDate(d)[:2] for d in days)
+    assert all(
+        fromWeekCalendarValid(first, start, *toWeekCalendar(first, start, d)) == Just(d)
+        and fromWeekCalendar(first, start, *toWeekCalendar(first, start, d)) == d
+        for d in days for first in (FirstWholeWeek(), FirstMostWeek()) for start in (Sunday(), Friday())
+    )
+    assert fromWeekCalendarValid(FirstMostWeek(), Monday(), 2024, 53, Monday()) == nothing
+    assert dayOfWeek(fromWeekCalendar(FirstMostWeek(), Monday(), 2024, 53, Monday())) == Monday()
+    assert fromWeekDateValid(2020, 53, 5) == Just(ymd(2021, 1, 1)) and fromWeekDateValid(2021, 53, 5) == nothing
+    assert showWeekDate(ymd(2024, 1, 5)) == "2024-W01-5" and showOrdinalDate(ymd(2024, 1, 5)) == "2024-005"
+    assert all(fromMondayStartWeek(toOrdinalDate(d)[0], *mondayStartWeek(d)) == d for d in days)
+    assert all(fromSundayStartWeek(toOrdinalDate(d)[0], *sundayStartWeek(d)) == d for d in days)
+    assert all(fromMondayStartWeekValid(toOrdinalDate(d)[0], *mondayStartWeek(d)) == Just(d) for d in days)
+    assert fromSundayStartWeekValid(2024, 0, 0) == nothing and fromSundayStartWeekValid(2024, 1, 7) == nothing
+
+
+def test_calendar_durations():
+    assert diffGregorianDurationClip(ymd(2027, 3, 1), ymd(2027, 1, 31)) == CalendarDiffDays(1, 1)
+    assert diffGregorianDurationRollOver(ymd(2027, 3, 1), ymd(2027, 1, 31)) == CalendarDiffDays(0, 29)
+    assert show(calendarYear <> calendarWeek) == "P12M7D" and mconcat([calendarDay] * 3) == CalendarDiffDays(0, 3)
+    some = days[::97]
+    assert all(addGregorianDurationClip(diffGregorianDurationClip(a, b), b) == a for a in some for b in some)
+    assert all(addGregorianDurationRollOver(diffGregorianDurationRollOver(a, b), b) == a for a in some for b in some)
+    assert all(diffGregorianDurationClip(a, b).cdDays >= 0 for a in some for b in some if a >= b)
+    t0, t1 = UTCTime(ymd(2024, 1, 31), secondsToDiffTime(7200)), UTCTime(ymd(2024, 3, 1), secondsToDiffTime(3600))
+    diff = diffUTCDurationClip(t1, t0)
+    assert diff == CalendarDiffTime(1, secondsToNominalDiffTime(82800)) and addUTCDurationClip(diff, t0) == t1
+    assert addUTCDurationClip(diffUTCDurationClip(t0, t1), t1) == t0 and show(diff) == "P1MT82800S"
+    assert scaleCalendarDiffTime(2, calendarTimeDays(calendarDay)) == calendarTimeTime(
+        secondsToNominalDiffTime(172800)
+    )
+
+
+def test_parts_of_days():
+    tz = hoursToTimeZone(-5)
+    assert utcToLocalTimeOfDay(tz, TimeOfDay(3, 30, 1)) == (-1, TimeOfDay(22, 30, 1))
+    assert localToUTCTimeOfDay(tz, TimeOfDay(22, 30, 1)) == (1, TimeOfDay(3, 30, 1))
+    assert timeToDaysAndTimeOfDay(secondsToNominalDiffTime(-1)) == (-1, TimeOfDay(23, 59, 59))
+    assert daysAndTimeOfDayToTime(1, TimeOfDay(0, 0, 1)) == 86401 and diffTimeOfDay(midday, midnight) == 43200
+    noon = LocalTime(ymd(2024, 1, 5), midday)
+    assert ut1ToLocalTime(90, localTimeToUT1(0, noon)) == LocalTime(ymd(2024, 1, 5), TimeOfDay(18, 0, 0))
+    assert 0 < getTime_resolution <= 1
+
+
+def test_julian_and_easter():
+    assert toJulian(ymd(1582, 10, 15)) == (1582, 10, 5) and showJulian(ymd(2024, 1, 14)) == "2024-01-01"
+    assert all(fromJulian(*toJulian(d)) == d for d in days[::7]) and fromJulianValid(1900, 2, 29) == Just(
+        ymd(1900, 3, 13)
+    )
+    leap = fromJulian(1900, 1, 31)
+    assert addJulianMonthsClip(1, leap) == fromJulian(1900, 2, 29) and addJulianMonthsRollOver(1, leap) == fromJulian(
+        1900, 3, 2
+    )
+    assert diffJulianDurationClip(fromJulian(1900, 3, 1), leap) == CalendarDiffDays(1, 1)
+    assert [gregorianEaster(y) for y in (2000, 2008, 2023, 2024, 2025, 2038)] == [
+        ymd(2000, 4, 23), ymd(2008, 3, 23), ymd(2023, 4, 9), ymd(2024, 3, 31), ymd(2025, 4, 20), ymd(2038, 4, 25)
+    ]
+    assert [orthodoxEaster(y) for y in (2023, 2024, 2025)] == [ymd(2023, 4, 16), ymd(2024, 5, 5), ymd(2025, 4, 20)]
+    assert sundayAfter(ymd(2024, 3, 31)) == ymd(2024, 4, 7)
+
+
+def test_system_and_tai():
+    def leap(day) = Just(37 if day >= ymd(2017, 1, 1) else 36) if day >= ymd(2015, 7, 1) else nothing
+    second = UTCTime(ymd(2016, 12, 31), secondsToDiffTime(86400))
+    after = UTCTime(ymd(2017, 1, 1), secondsToDiffTime(0))
+    assert utcDayLength(leap, ymd(2016, 12, 31)) == Just(86401) and utcDayLength(leap, ymd(2000, 1, 1)) == nothing
+    tais = list(catMaybes([utcToTAITime(leap, t) for t in (second, after)]))
+    assert diffAbsoluteTime(tais[1], tais[0]) == 1 and [taiToUTCTime(leap, t) for t in tais] == [
+        Just(second), Just(after)
+    ]
+    assert show(tais[1]) == "2017-01-01 00:00:37 TAI"
+    assert systemToUTCTime(MkSystemTime(0, 5)) == UTCTime(ymd(1970, 1, 1), picosecondsToDiffTime(5000))
+    assert (
+        utcToSystemTime(second) == MkSystemTime(1483228799, 10**9)
+        and systemToUTCTime(utcToSystemTime(second)) == second
+    )
+    assert (
+        truncateSystemTimeLeapSecond(utcToSystemTime(second)) == utcToSystemTime(after) == MkSystemTime(1483228800, 0)
+    )
+    assert systemToPOSIXTime(MkSystemTime(1, 5 * 10**8)) == 1.5
+    assert show(systemToTAITime(MkSystemTime(1, 0))) == "1970-01-01 00:00:01 TAI"
+    assert abs(diffUTCTime(getCurrentTime |> unIO, systemToUTCTime(getSystemTime |> unIO))) < 5
+    assert [show(io |> unIO).endswith(" TAI") for _, io in taiClock] == [True for _ in taiClock]
+
+
+def test_format_more():
+    loc = defaultTimeLocale
+    assert formatTime(loc, "%B %Y", YearMonth(2024, 2)) == "February 2024"
+    t = secondsToNominalDiffTime(-90061.5)
+    assert formatTime(loc, "%dd %H:%M:%S %h %m %s %Es %ES", t) == "-1d -01:-01:-01 -25 -1501 -90061 -90061.5 -1.5"
+    assert formatTime(loc, "%yy %Bm %Dd %ww", CalendarDiffDays(14, 10)) == "1y 02m 3d 1w"
+    with pytest.raises(ValueError):
+        formatTime(loc, "%H", YearMonth(2024, 2))
+    pairs = [("%Y-%m", "2024-02"), ("%d", "29")]
+    assert (parseTimeMultipleM(Day, False, loc, pairs) `asTypeOf` nothing) == Just(ymd(2024, 2, 29))
+    assert readSTime(Day, True, loc, "%Y-%m-%d", "  2024-02-03 rest") == [(ymd(2024, 2, 3), " rest")]
+    assert (ymd(2024, 2, 3), "") in readP_to_S(readPTime(Day, False, loc, "%F"), "2024-02-03")
+    noon = UTCTime(ymd(2024, 2, 3), secondsToDiffTime(43200))
+    assert formatTime(loc, rfc822DateFormat, noon) == "Sat,  3 Feb 2024 12:00:00 UTC"
+
+
+def test_iso8601_formats():
+    ext, basic = ExtendedFormat(), BasicFormat()
+    day, tod = ymd(2024, 1, 5), TimeOfDay(13, 4, 30)
+    cases = [
+        (calendarFormat(ext), day, "2024-01-05"),
+        (calendarFormat(basic), day, "20240105"),
+        (calendarFormat(ext), ymd(-5, 1, 5), "-0005-01-05"),
+        (expandedCalendarFormat(6, basic), day, "+0020240105"),
+        (ordinalDateFormat(ext), day, "2024-005"),
+        (weekDateFormat(ext), day, "2024-W01-5"),
+        (weekDateFormat(basic), day, "2024W015"),
+        (weekFormat(ext), (2024, 1), "2024-W01"),
+        (yearMonthFormat, (2024, 1), "2024-01"),
+        (timeOfDayFormat(basic), tod, "130430"),
+        (hourMinuteFormat(ext), tod, "13:04.5"),
+        (hourFormat, TimeOfDay(13, 30, 0), "13.5"),
+        (withTimeDesignator(hourFormat), midnight, "T00"),
+        (timeOffsetFormat(ext), minutesToTimeZone(-90), "-01:30"),
+        (timeOfDayAndOffsetFormat(basic), (tod, hoursToTimeZone(1)), "130430+0100"),
+        (durationDaysFormat, CalendarDiffDays(14, 3), "P1Y2M3D"),
+        (durationDaysFormat, CalendarDiffDays(0, 0), "P0D"),
+        (durationTimeFormat, CalendarDiffTime(1, secondsToNominalDiffTime(90061.5)), "P1M1DT1H1M1.5S"),
+        (durationTimeFormat, CalendarDiffTime(0, secondsToNominalDiffTime(-60)), "PT-1M"),
+        (alternativeDurationDaysFormat(ext), CalendarDiffDays(14, 3), "P0001-02-03"),
+        (
+            alternativeDurationTimeFormat(basic),
+            CalendarDiffTime(14, secondsToNominalDiffTime(90061)),
+            "P00010201T010101",
+        ),
+        (intervalFormat(calendarFormat(ext), durationDaysFormat), (day, CalendarDiffDays(1, 0)), "2024-01-05/P1M"),
+        (recurringIntervalFormat(yearFormat, yearFormat), (3, 1999, 2000), "R3/1999/2000"),
+    ]
+    assert [formatShow(fmt, x) for fmt, x, _ in cases] == [s for *_, s in cases]
+    assert [formatParseM(fmt, s) `asTypeOf` nothing for fmt, _, s in cases] == [Just(x) for _, x, _ in cases]
+    assert (formatParseM(durationDaysFormat, "P2W1D") `asTypeOf` nothing) == Just(CalendarDiffDays(0, 15))
+    assert (iso8601ParseM(TimeOfDay, "24:00:00") `asTypeOf` nothing) == Just(TimeOfDay(24, 0, 0))
+    assert (iso8601ParseM(Day, "2024-02-30") `asTypeOf` Left("")) == Left("no parse of '2024-02-30'")
+    assert all(
+        (parseFormatExtension(calendarFormat, s) `asTypeOf` nothing) == Just(day) for s in ("2024-01-05", "20240105")
+    )
+    assert iso8601Show(CalendarDiffDays(0, 3)) == "P3D"
+    with pytest.raises(ValueError):
+        formatShow(yearMonthFormat, (2024, -1))

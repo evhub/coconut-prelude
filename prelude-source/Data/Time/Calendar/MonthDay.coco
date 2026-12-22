@@ -1,0 +1,61 @@
+"""
+Data.Time.Calendar.MonthDay: months and days of the month from days of the
+year.
+"""
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Time.Calendar import (
+    MonthOfYear,
+    DayOfMonth,
+    DayOfYear,
+    fromGregorian,
+    toGregorian,
+    fromOrdinalDate,
+    toOrdinalDate,
+    gregorianMonthLength,
+)
+
+
+def _some_year(leap: bool) -> int = 2000 if leap else 2001
+
+
+def monthAndDayToDayOfYear(leap: bool, month: int, day: int) -> int =
+    """
+    monthAndDayToDayOfYear :: Bool -> MonthOfYear -> DayOfMonth -> DayOfYear
+    -- in a leap year or not; clips the month and the day
+    """
+    toOrdinalDate(fromGregorian(_some_year(leap), month, day))[1]
+
+
+def monthAndDayToDayOfYearValid(leap: bool, month: int, day: int) -> Maybe[int] =
+    """
+    monthAndDayToDayOfYearValid :: Bool -> MonthOfYear -> DayOfMonth -> Maybe DayOfYear
+    """
+    Just(monthAndDayToDayOfYear(leap, month, day)) if 1 <= month <= 12 and 1 <= day <= monthLength(
+        leap, month
+    ) else nothing
+
+
+def dayOfYearToMonthAndDay(leap: bool, day_of_year: int) -> (int; int) =
+    """
+    dayOfYearToMonthAndDay :: Bool -> DayOfYear -> (MonthOfYear, DayOfMonth)
+    """
+    toGregorian(fromOrdinalDate(_some_year(leap), day_of_year))[1:]
+
+
+def monthLength(leap: bool, month: int) -> int =
+    """
+    monthLength :: Bool -> MonthOfYear -> DayOfMonth
+    """
+    gregorianMonthLength(_some_year(leap), month)
+
+
+__all__ = [
+    "MonthOfYear",
+    "DayOfMonth",
+    "DayOfYear",
+    "monthAndDayToDayOfYear",
+    "monthAndDayToDayOfYearValid",
+    "dayOfYearToMonthAndDay",
+    "monthLength",
+]

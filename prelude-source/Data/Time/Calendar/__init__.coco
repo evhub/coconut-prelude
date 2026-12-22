@@ -10,8 +10,9 @@ is 1858-11-17), so it has no year limits, unlike Python's date.
 
 import typing as T
 
+from prelude.base.instances import method
 from prelude.base.types import Maybe, Just, nothing
-from prelude.util import deriving
+from prelude.util import deriving, unalias
 
 
 data Day(toModifiedJulianDay: int):
@@ -38,6 +39,15 @@ def isLeapYear(year: int) -> bool =
     isLeapYear :: Integer -> Bool
     """
     year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+
+
+type Year = int
+type MonthOfYear = int
+type DayOfMonth = int
+type DayOfYear = int
+type WeekOfYear = int
+
+January, February, March, April, May, June, July, August, September, October, November, December = range(1, 13)
 
 
 def _month_lengths(leap: bool) -> T.List[int] = [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
@@ -302,6 +312,235 @@ def firstDayOfWeekOnAfter(dw: DayOfWeek, day: Day) -> Day =
     addDays(dayOfWeekDiff(dw, dayOfWeek(day)), day)
 
 
+YearMonthDay = fromGregorian
+
+
+def CommonEra(n: int) -> int =
+    """
+    pattern CommonEra :: Integer -> Year
+    -- the year n CE
+    """
+    n
+
+
+def BeforeCommonEra(n: int) -> int =
+    """
+    pattern BeforeCommonEra :: Integer -> Year
+    -- the year n BCE: 1 BCE is the year 0
+    """
+    1 - n
+
+
+def weekFirstDay(first: DayOfWeek, day: Day) -> Day =
+    """
+    weekFirstDay :: DayOfWeek -> Day -> Day
+    -- the first day of day's week, if weeks start on first
+    """
+    addDays(-dayOfWeekDiff(dayOfWeek(day), first), day)
+
+
+def weekLastDay(first: DayOfWeek, day: Day) -> Day =
+    """
+    weekLastDay :: DayOfWeek -> Day -> Day
+    """
+    addDays(6, weekFirstDay(first, day))
+
+
+def weekAllDays(first: DayOfWeek, day: Day) -> T.List[Day] =
+    """
+    weekAllDays :: DayOfWeek -> Day -> [Day]
+    """
+    [addDays(n, start) for n in range(7)] where:
+        start = weekFirstDay(first, day)
+
+
+# Lengths of time in months and days:
+
+
+data CalendarDiffDays(cdMonths: int, cdDays: int):
+    """
+    data CalendarDiffDays = CalendarDiffDays {cdMonths :: Integer, cdDays :: Integer}
+    -- a number of months and a number of days; a Monoid under addition,
+    --  shown as P1M2D
+    """
+
+    def __mappend__(self, other: CalendarDiffDays) -> CalendarDiffDays =
+        CalendarDiffDays(self.cdMonths + other.cdMonths, self.cdDays + other.cdDays)
+
+    @staticmethod
+    def __mempty__() -> CalendarDiffDays = CalendarDiffDays(0, 0)
+
+    def __show__(self) -> str = f"P{self.cdMonths}M{self.cdDays}D"
+
+
+cdMonths = .cdMonths
+cdDays = .cdDays
+
+calendarDay: CalendarDiffDays = CalendarDiffDays(0, 1)
+calendarWeek: CalendarDiffDays = CalendarDiffDays(0, 7)
+calendarMonth: CalendarDiffDays = CalendarDiffDays(1, 0)
+calendarYear: CalendarDiffDays = CalendarDiffDays(12, 0)
+
+
+def scaleCalendarDiffDays(k: int, d: CalendarDiffDays) -> CalendarDiffDays =
+    """
+    scaleCalendarDiffDays :: Integer -> CalendarDiffDays -> CalendarDiffDays
+    """
+    CalendarDiffDays(k * d.cdMonths, k * d.cdDays)
+
+
+def addGregorianDurationClip(d: CalendarDiffDays, day: Day) -> Day =
+    """
+    addGregorianDurationClip :: CalendarDiffDays -> Day -> Day
+    -- adds the months (as addGregorianMonthsClip does), and then the days
+    """
+    addDays(d.cdDays, addGregorianMonthsClip(d.cdMonths, day))
+
+
+def addGregorianDurationRollOver(d: CalendarDiffDays, day: Day) -> Day =
+    """
+    addGregorianDurationRollOver :: CalendarDiffDays -> Day -> Day
+    """
+    addDays(d.cdDays, addGregorianMonthsRollOver(d.cdMonths, day))
+
+
+def _whole_months(add_months: (int, T.Any) -> T.Any, most: int, later: T.Any, earlier: T.Any) -> int =
+    """The most whole months from earlier that don't go past later, given that it's most or a little less."""
+    (
+        next(n for n in range(most, -1, -1) if add_months(n, earlier) <= later) if later >= earlier
+        else next(n for n in range(most, 1) if add_months(n, earlier) >= later)
+    )
+
+
+def _diff_months(
+    to_date: Day -> (int; int; int), add_months: (int, Day) -> Day, later: Day, earlier: Day
+) -> CalendarDiffDays =
+    """The most whole months from earlier that don't go past later, and then the days that are left."""
+    CalendarDiffDays(months, diffDays(later, add_months(months, earlier))) where:
+        (y1, m1), (y2, m2) = to_date(earlier)[:2], to_date(later)[:2]
+        months = _whole_months(add_months, (y2 - y1) * 12 + m2 - m1, later, earlier)
+
+
+def diffGregorianDurationClip(day2: Day, day1: Day) -> CalendarDiffDays =
+    """
+    diffGregorianDurationClip :: Day -> Day -> CalendarDiffDays
+    -- day2 - day1, with as many whole months as possible, so that
+    --  addGregorianDurationClip(diffGregorianDurationClip(d2, d1), d1) == d2
+    """
+    _diff_months(toGregorian, addGregorianMonthsClip, day2, day1)
+
+
+def diffGregorianDurationRollOver(day2: Day, day1: Day) -> CalendarDiffDays =
+    """
+    diffGregorianDurationRollOver :: Day -> Day -> CalendarDiffDays
+    """
+    _diff_months(toGregorian, addGregorianMonthsRollOver, day2, day1)
+
+
+# Periods of days:
+
+
+class DayPeriod(T.Protocol):
+    """
+    class Ord p => DayPeriod p where
+        periodFirstDay :: p -> Day
+        periodLastDay :: p -> Day
+        dayPeriod :: Day -> p
+    -- a Day, a Data.Time.Calendar.Month or .Quarter, or a Year (an int)
+    """
+    def __periodFirstDay__(self) -> Day: ...
+
+    def __periodLastDay__(self) -> Day: ...
+
+    @staticmethod
+    def __dayPeriod__(day: Day, /) -> T.Any: ...
+
+
+case def periodFirstDay:
+    """
+    periodFirstDay :: DayPeriod p => p -> Day
+    """
+    type(p: T.Any) -> Day
+    case(day `isinstance` Day) = day
+    case(year `isinstance` int) = fromOrdinalDate(year, 1)
+    case(p) = method(p, "__periodFirstDay__")()
+
+
+case def periodLastDay:
+    """
+    periodLastDay :: DayPeriod p => p -> Day
+    """
+    type(p: T.Any) -> Day
+    case(day `isinstance` Day) = day
+    case(year `isinstance` int) = fromOrdinalDate(year, 366)
+    case(p) = method(p, "__periodLastDay__")()
+
+
+case def dayPeriod:
+    """
+    dayPeriod :: DayPeriod p => Day -> p
+    -- the period of type tp (such as Month) that day is in
+    """
+    type(tp: T.Any, day: Day) -> T.Any
+    case(tp, day if unalias(tp) is not tp) = dayPeriod(unalias(tp), day)
+    case(==Day, day) = day
+    case(==int, day) = toOrdinalDate(day)[0]
+    case(tp, day) = method(tp, "__dayPeriod__")(day)
+
+
+def periodAllDays(p: T.Any) -> T.List[Day] =
+    """
+    periodAllDays :: DayPeriod p => p -> [Day]
+    """
+    [addDays(n, periodFirstDay(p)) for n in range(periodLength(p))]
+
+
+def periodLength(p: T.Any) -> int =
+    """
+    periodLength :: DayPeriod p => p -> Int
+    -- how many days are in p
+    """
+    diffDays(periodLastDay(p), periodFirstDay(p)) + 1
+
+
+def periodIn(p: T.Any, day: Day) -> bool =
+    """
+    periodIn :: DayPeriod p => p -> Day -> Bool
+    """
+    periodFirstDay(p) <= day <= periodLastDay(p)
+
+
+def periodFromDay(tp: T.Any, day: Day) -> (T.Any; int) =
+    """
+    periodFromDay :: DayPeriod p => Day -> (p, Int)
+    -- the period of type tp that day is in, and the day's number in it, from 1
+    """
+    (p, diffDays(day, periodFirstDay(p)) + 1) where:
+        p = dayPeriod(tp, day)
+
+
+def periodToDay(p: T.Any, n: int) -> Day =
+    """
+    periodToDay :: DayPeriod p => p -> Int -> Day
+    -- the inverse of periodFromDay
+    """
+    addDays(n - 1, periodFirstDay(p))
+
+
+def periodToDayClip(p: T.Any, n: int) -> Day =
+    """
+    periodToDayClip :: DayPeriod p => p -> Int -> Day
+    """
+    periodToDay(p, _clip(1, periodLength(p), n))
+
+
+def periodToDayValid(p: T.Any, n: int) -> Maybe[Day] =
+    """
+    periodToDayValid :: DayPeriod p => p -> Int -> Maybe Day
+    """
+    Just(periodToDay(p, n)) if 1 <= n <= periodLength(p) else nothing
+
+
 __all__ = [
     "Day",
     "ModifiedJulianDay",
@@ -336,4 +575,50 @@ __all__ = [
     "dayOfWeek",
     "dayOfWeekDiff",
     "firstDayOfWeekOnAfter",
+    "Year",
+    "MonthOfYear",
+    "DayOfMonth",
+    "DayOfYear",
+    "WeekOfYear",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+    "CommonEra",
+    "BeforeCommonEra",
+    "YearMonthDay",
+    "CalendarDiffDays",
+    "cdMonths",
+    "cdDays",
+    "calendarDay",
+    "calendarWeek",
+    "calendarMonth",
+    "calendarYear",
+    "scaleCalendarDiffDays",
+    "addGregorianDurationClip",
+    "addGregorianDurationRollOver",
+    "diffGregorianDurationClip",
+    "diffGregorianDurationRollOver",
+    "weekFirstDay",
+    "weekLastDay",
+    "weekAllDays",
+    "DayPeriod",
+    "periodFirstDay",
+    "periodLastDay",
+    "dayPeriod",
+    "periodAllDays",
+    "periodLength",
+    "periodIn",
+    "periodFromDay",
+    "periodToDay",
+    "periodToDayClip",
+    "periodToDayValid",
 ]

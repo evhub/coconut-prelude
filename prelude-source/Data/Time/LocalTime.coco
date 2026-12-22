@@ -15,11 +15,23 @@ from fractions import Fraction as _Fraction
 
 from prelude.base.types import Maybe, Just, nothing
 from prelude.base.io import IO
-from prelude.Data.Time.Calendar import Day, addDays, showGregorian
+from prelude.Data.Fixed import showFixed
+from prelude.Data.Time.Calendar import (
+    Day,
+    CalendarDiffDays,
+    addDays,
+    showGregorian,
+    toGregorian,
+    addGregorianMonthsClip,
+    addGregorianMonthsRollOver,
+    _whole_months,
+)
 from prelude.Data.Time.Clock import (
     DiffTime,
     NominalDiffTime,
     UTCTime,
+    UniversalTime,
+    nominalDay,
     _PICO,
     _to_pico,
     _hms,
@@ -252,6 +264,180 @@ def utcToLocalZonedTime(t: UTCTime) -> IO[ZonedTime] =
 getZonedTime: IO[ZonedTime] = getCurrentTime |> fmap$(_local_zoned)
 
 
+# Parts of days:
+
+pastMidnight = timeToTimeOfDay
+sinceMidnight = timeOfDayToTime
+
+
+def timeToDaysAndTimeOfDay(t: NominalDiffTime) -> (int; TimeOfDay) =
+    """
+    timeToDaysAndTimeOfDay :: NominalDiffTime -> (Integer, TimeOfDay)
+    """
+    (days, timeToTimeOfDay(DiffTime(pico))) where:
+        days, pico = divmod(t.picoseconds, 86400 * _PICO)
+
+
+def daysAndTimeOfDayToTime(days: int, tod: TimeOfDay) -> NominalDiffTime =
+    """
+    daysAndTimeOfDayToTime :: Integer -> TimeOfDay -> NominalDiffTime
+    """
+    NominalDiffTime(days * 86400 * _PICO + timeOfDayToTime(tod).picoseconds)
+
+
+def utcToLocalTimeOfDay(tz: TimeZone, tod: TimeOfDay) -> (int; TimeOfDay) =
+    """
+    utcToLocalTimeOfDay :: TimeZone -> TimeOfDay -> (Integer, TimeOfDay)
+    -- the time of day in tz, and the number of days that it's off by
+    """
+    (days, TimeOfDay(hour, minute, tod.todSec)) where:
+        days, minutes = divmod(tod.todHour * 60 + tod.todMin + tz.timeZoneMinutes, 24 * 60)
+        hour, minute = divmod(minutes, 60)
+
+
+def localToUTCTimeOfDay(tz: TimeZone, tod: TimeOfDay) -> (int; TimeOfDay) =
+    """
+    localToUTCTimeOfDay :: TimeZone -> TimeOfDay -> (Integer, TimeOfDay)
+    """
+    utcToLocalTimeOfDay(minutesToTimeZone(-tz.timeZoneMinutes), tod)
+
+
+def diffTimeOfDay(a: TimeOfDay, b: TimeOfDay) -> NominalDiffTime =
+    """
+    diffTimeOfDay :: TimeOfDay -> TimeOfDay -> NominalDiffTime
+    -- a - b
+    """
+    daysAndTimeOfDayToTime(0, a) - daysAndTimeOfDayToTime(0, b)
+
+
+def ut1ToLocalTime(meridian: T.Any, t: UniversalTime) -> LocalTime =
+    """
+    ut1ToLocalTime :: Rational -> UniversalTime -> LocalTime
+    -- the mean solar time on a meridian, in degrees east
+    """
+    LocalTime(Day(_math.floor(local)), dayFractionToTimeOfDay(local % 1)) where:
+        local = _Fraction(t.getModJulianDate) + _Fraction(meridian) / 360
+
+
+def localTimeToUT1(meridian: T.Any, t: LocalTime) -> UniversalTime =
+    """
+    localTimeToUT1 :: Rational -> LocalTime -> UniversalTime
+    """
+    UniversalTime(
+        t.localDay.toModifiedJulianDay + timeOfDayToDayFraction(t.localTimeOfDay) - _Fraction(meridian) / 360
+    )
+
+
+# Lengths of time in months and seconds:
+
+
+data CalendarDiffTime(ctMonths: int, ctTime: NominalDiffTime):
+    """
+    data CalendarDiffTime = CalendarDiffTime {ctMonths :: Integer, ctTime :: NominalDiffTime}
+    -- a number of months and a length of time; a Monoid under addition,
+    --  shown as P1MT2.5S
+    """
+
+    def __mappend__(self, other: CalendarDiffTime) -> CalendarDiffTime =
+        CalendarDiffTime(self.ctMonths + other.ctMonths, self.ctTime + other.ctTime)
+
+    @staticmethod
+    def __mempty__() -> CalendarDiffTime = CalendarDiffTime(0, NominalDiffTime(0))
+
+    def __show__(self) -> str = f"P{self.ctMonths}MT{showFixed(True, self.ctTime.seconds())}S"
+
+
+def calendarTimeDays(d: CalendarDiffDays) -> CalendarDiffTime =
+    """
+    calendarTimeDays :: CalendarDiffDays -> CalendarDiffTime
+    """
+    CalendarDiffTime(d.cdMonths, nominalDay * d.cdDays)
+
+
+def calendarTimeTime(t: NominalDiffTime) -> CalendarDiffTime =
+    """
+    calendarTimeTime :: NominalDiffTime -> CalendarDiffTime
+    """
+    CalendarDiffTime(0, t)
+
+
+def scaleCalendarDiffTime(k: int, d: CalendarDiffTime) -> CalendarDiffTime =
+    """
+    scaleCalendarDiffTime :: Integer -> CalendarDiffTime -> CalendarDiffTime
+    """
+    CalendarDiffTime(k * d.ctMonths, d.ctTime * k)
+
+
+def _add_local_months(add_months: (int, Day) -> Day, n: int, t: LocalTime) -> LocalTime =
+    LocalTime(add_months(n, t.localDay), t.localTimeOfDay)
+
+
+def _diff_local(add_months: (int, Day) -> Day, later: LocalTime, earlier: LocalTime) -> CalendarDiffTime =
+    CalendarDiffTime(months, diffLocalTime(later, add(months, earlier))) where:
+        add = _add_local_months$(add_months)
+        (y1, m1), (y2, m2) = toGregorian(earlier.localDay)[:2], toGregorian(later.localDay)[:2]
+        months = _whole_months(add, (y2 - y1) * 12 + m2 - m1, later, earlier)
+
+
+def addLocalDurationClip(d: CalendarDiffTime, t: LocalTime) -> LocalTime =
+    """
+    addLocalDurationClip :: CalendarDiffTime -> LocalTime -> LocalTime
+    -- adds the months (as addGregorianMonthsClip does), and then the time
+    """
+    addLocalTime(d.ctTime, _add_local_months(addGregorianMonthsClip, d.ctMonths, t))
+
+
+def addLocalDurationRollOver(d: CalendarDiffTime, t: LocalTime) -> LocalTime =
+    """
+    addLocalDurationRollOver :: CalendarDiffTime -> LocalTime -> LocalTime
+    """
+    addLocalTime(d.ctTime, _add_local_months(addGregorianMonthsRollOver, d.ctMonths, t))
+
+
+def diffLocalDurationClip(a: LocalTime, b: LocalTime) -> CalendarDiffTime =
+    """
+    diffLocalDurationClip :: LocalTime -> LocalTime -> CalendarDiffTime
+    -- a - b, with as many whole months as possible, so that
+    --  addLocalDurationClip(diffLocalDurationClip(a, b), b) == a
+    """
+    _diff_local(addGregorianMonthsClip, a, b)
+
+
+def diffLocalDurationRollOver(a: LocalTime, b: LocalTime) -> CalendarDiffTime =
+    """
+    diffLocalDurationRollOver :: LocalTime -> LocalTime -> CalendarDiffTime
+    """
+    _diff_local(addGregorianMonthsRollOver, a, b)
+
+
+def addUTCDurationClip(d: CalendarDiffTime, t: UTCTime) -> UTCTime =
+    """
+    addUTCDurationClip :: CalendarDiffTime -> UTCTime -> UTCTime
+    """
+    localTimeToUTC(utc, addLocalDurationClip(d, utcToLocalTime(utc, t)))
+
+
+def addUTCDurationRollOver(d: CalendarDiffTime, t: UTCTime) -> UTCTime =
+    """
+    addUTCDurationRollOver :: CalendarDiffTime -> UTCTime -> UTCTime
+    """
+    localTimeToUTC(utc, addLocalDurationRollOver(d, utcToLocalTime(utc, t)))
+
+
+def diffUTCDurationClip(a: UTCTime, b: UTCTime) -> CalendarDiffTime =
+    """
+    diffUTCDurationClip :: UTCTime -> UTCTime -> CalendarDiffTime
+    """
+    diffLocalDurationClip(utcToLocalTime(utc, a), utcToLocalTime(utc, b))
+
+
+def diffUTCDurationRollOver(a: UTCTime, b: UTCTime) -> CalendarDiffTime =
+    """
+    diffUTCDurationRollOver :: UTCTime -> UTCTime -> CalendarDiffTime
+    """
+    diffLocalDurationRollOver(utcToLocalTime(utc, a), utcToLocalTime(utc, b))
+
+
 __all__ = [
     "TimeOfDay",
     "midnight",
@@ -279,4 +465,25 @@ __all__ = [
     "zonedTimeToUTC",
     "utcToLocalZonedTime",
     "getZonedTime",
+    "pastMidnight",
+    "sinceMidnight",
+    "timeToDaysAndTimeOfDay",
+    "daysAndTimeOfDayToTime",
+    "utcToLocalTimeOfDay",
+    "localToUTCTimeOfDay",
+    "diffTimeOfDay",
+    "ut1ToLocalTime",
+    "localTimeToUT1",
+    "CalendarDiffTime",
+    "calendarTimeDays",
+    "calendarTimeTime",
+    "scaleCalendarDiffTime",
+    "addUTCDurationClip",
+    "addUTCDurationRollOver",
+    "diffUTCDurationClip",
+    "diffUTCDurationRollOver",
+    "addLocalDurationClip",
+    "addLocalDurationRollOver",
+    "diffLocalDurationClip",
+    "diffLocalDurationRollOver",
 ]

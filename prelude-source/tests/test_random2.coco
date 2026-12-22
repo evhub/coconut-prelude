@@ -1,0 +1,70 @@
+import typing as T
+
+from prelude import IO, Just, Left, nothing, asTypeOf, bind, pure, unIO, do
+from prelude.Control.Monad.STM import atomically
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.System.Random import *
+from prelude.System.Random.Stateful import *
+
+g = mkStdGen(42)
+
+
+def test_lists_and_bytes():
+    xs, g2 = uniformListR(100, (1, 6), g)
+    assert xs == list(randomRs((1, 6), g)$[:100]) and set(xs) == {1, 2, 3, 4, 5, 6} and g2 != g
+    assert uniformList(0, int, g) == ([], g) and uniformList(2, bool, g)[0] == list(randoms(bool, g)$[:2])
+    shuffled, _ = uniformShuffleList(range(50), g)
+    assert sorted(shuffled) == list(range(50)) and shuffled != list(range(50))
+    firsts = [uniformShuffleList("abc", mkStdGen(n))[0][0] for n in range(600)]
+    assert all(150 < firsts.count(c) < 250 for c in "abc")
+    raw, _ = uniformByteString(13, g)
+    assert len(raw) == 13 and raw[:8] == genWord64(g)[0].to_bytes(8, "little") and genWord8(g)[0] == raw[0]
+    assert isInRange((3, 1), 2) and not isInRange(((0, 0), (1, 1)), (0, 2)) and genWord16(g)[0] < 65536
+
+
+def test_seeds(tmp_path):
+    seed = toSeed(g)
+    assert fromSeed(seed) == g == fromSeed64(toSeed64(g)) and seedSize() == len(unSeed(seed)) == 16
+    assert (mkSeed(unSeed(seed)) `asTypeOf` nothing) == Just(seed)
+    assert mkSeed(b"123") `asTypeOf` Left("") == Left(
+        "Unexpected number of bytes: 3. Exactly 16 bytes is required by the StdGen"
+    )
+    x, seed2 = withSeed(seed, random$(int))
+    assert (x, fromSeed(seed2)) == random(int, g)
+    path = tmp_path / "seed"
+    path.write_bytes(unSeed(seed))
+    roll = withSeedFile(str(path), s => IO(() => withSeed(s, random$(int))))
+    first, second = roll |> unIO, roll |> unIO
+    assert [first, second] == uniformList(2, int, g)[0]
+
+
+@do
+async def roll(gen) -> T.Any:
+    dice = await uniformListRM(2, (1, 6), gen)
+    coin = await uniformM(bool, gen)
+    word = await uniformWord64R(9, gen)
+    x = await uniformDoublePositive01M(gen)
+    return pure((dice, coin, word, x))
+
+
+def test_stateful():
+    expected, final = runStateGen(g, roll)
+    assert expected[0] == uniformListR(2, (1, 6), g)[0] and 0 < expected[-1] <= 1
+    assert runSTGen(g, roll) == (expected, final) and runStateGen_(g, roll) == expected
+    assert [(newGen(g) `bind` roll) |> unIO for newGen in (newIOGenM, newAtomicGenM)] == [expected] * 2
+    assert atomically(newTGenM(g) `bind` roll) |> unIO == expected
+    io_gen = newIOGenM(mkStdGen(0)) |> unIO
+    assert withMutableGen(io_gen, g, roll) |> unIO == (expected, final)
+    assert withSeedMutableGen(io_gen, toSeed(g), roll) |> unIO == (expected, toSeed(final))
+    assert freezeGen(io_gen) |> unIO == mkStdGen(0)
+    overwriteGen(io_gen, g) |> unIO
+    assert (splitGenM(io_gen) |> unIO, freezeGen(io_gen) |> unIO) == split(g)[::-1]
+    assert sorted(uniformShuffleListM("abc", globalStdGen) |> unIO) == ["a", "b", "c"]
+
+    @do
+    async def in_io(gen) -> T.Any:
+        n = await uniformRM((1, 6), gen)
+        await liftIO(IO(() => n))
+        return pure(n)
+
+    assert runStateGenT_(g, in_io) |> unIO == randomR((1, 6), g)[0]

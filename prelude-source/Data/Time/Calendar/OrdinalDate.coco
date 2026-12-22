@@ -1,22 +1,92 @@
 """
-Data.Time.Calendar.OrdinalDate: dates as a year and a day of the year.
+Data.Time.Calendar.OrdinalDate: dates as a year and a day of the year, or
+as a year, a week that starts on Monday or Sunday, and a day.
 """
 
+from prelude.base.types import Maybe, Just, nothing
 from prelude.Data.Time.Calendar import (
+    Year,
+    DayOfYear,
+    WeekOfYear,
+    Day,
+    addDays,
     toOrdinalDate,
     fromOrdinalDate,
     fromOrdinalDateValid,
     isLeapYear,
     sundayStartWeek,
     mondayStartWeek,
+    _show_year,
+    _year_length,
 )  # NOQA (re-exported)
 
 
+YearDay = fromOrdinalDate
+
+
+def showOrdinalDate(day: Day) -> str =
+    """
+    showOrdinalDate :: Day -> String
+    -- such as 2024-005
+    """
+    f"{_show_year(year)}-{n:03d}" where:
+        year, n = toOrdinalDate(day)
+
+
+def _from_week(first: int, year: int, week: int, n: int) -> (Day; int) =
+    """January 1st, and the number of days from it to day n (from 0) of a week that starts on a day first (mod 7)."""
+    (start, (first - start.toModifiedJulianDay) % 7 + 7 * (week - 1) + n) where:
+        start = fromOrdinalDate(year, 1)
+
+
+def fromMondayStartWeek(year: int, week: int, day_of_week: int) -> Day =
+    """
+    fromMondayStartWeek :: Year -> WeekOfYear -> Int -> Day
+    -- the inverse of mondayStartWeek
+    """
+    addDays(n, start) where:
+        start, n = _from_week(5, year, week, day_of_week - 1)
+
+
+def fromSundayStartWeek(year: int, week: int, day_of_week: int) -> Day =
+    """
+    fromSundayStartWeek :: Year -> WeekOfYear -> Int -> Day
+    -- the inverse of sundayStartWeek
+    """
+    addDays(n, start) where:
+        start, n = _from_week(4, year, week, day_of_week)
+
+
+def fromMondayStartWeekValid(year: int, week: int, day_of_week: int) -> Maybe[Day] =
+    """
+    fromMondayStartWeekValid :: Year -> WeekOfYear -> Int -> Maybe Day
+    """
+    Just(addDays(n, start)) if 1 <= day_of_week <= 7 and 0 <= n < _year_length(year) else nothing where:
+        start, n = _from_week(5, year, week, day_of_week - 1)
+
+
+def fromSundayStartWeekValid(year: int, week: int, day_of_week: int) -> Maybe[Day] =
+    """
+    fromSundayStartWeekValid :: Year -> WeekOfYear -> Int -> Maybe Day
+    """
+    Just(addDays(n, start)) if 0 <= day_of_week <= 6 and 0 <= n < _year_length(year) else nothing where:
+        start, n = _from_week(4, year, week, day_of_week)
+
+
 __all__ = [
+    "Year",
+    "DayOfYear",
+    "WeekOfYear",
+    "YearDay",
     "toOrdinalDate",
     "fromOrdinalDate",
     "fromOrdinalDateValid",
+    "showOrdinalDate",
     "isLeapYear",
     "sundayStartWeek",
     "mondayStartWeek",
+    "fromMondayStartWeek",
+    "fromMondayStartWeekValid",
+    "fromSundayStartWeek",
+    "fromSundayStartWeekValid",
 ]

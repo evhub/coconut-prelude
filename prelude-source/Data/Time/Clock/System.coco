@@ -1,0 +1,78 @@
+"""
+Data.Time.Clock.System: the system clock's time, as whole seconds and
+nanoseconds, which is faster to get than a UTCTime.
+"""
+
+import time as _time
+
+from prelude.base.io import IO
+from prelude.Data.Time.Calendar import Day, addDays, diffDays
+from prelude.Data.Time.Clock import DiffTime, UTCTime, _PICO
+from prelude.Data.Time.Clock.TAI import AbsoluteTime, addAbsoluteTime, taiNominalDayStart
+
+_NANO = 10**9
+
+
+data SystemTime(systemSeconds: int, systemNanoseconds: int):
+    """
+    data SystemTime = MkSystemTime {systemSeconds :: Int64, systemNanoseconds :: Word32}
+    -- the time since 1970-01-01 00:00 UTC; systemNanoseconds is 10**9 or
+    --  more during a leap second
+    """
+    __record_syntax__ = True
+
+
+MkSystemTime = SystemTime
+
+#: systemEpochDay :: Day
+systemEpochDay: Day = Day(40587)
+
+#: getSystemTime :: IO SystemTime
+getSystemTime: IO[SystemTime] = IO(() => SystemTime(*divmod(_time.time_ns(), _NANO)))
+
+
+def truncateSystemTimeLeapSecond(t: SystemTime) -> SystemTime =
+    """
+    truncateSystemTimeLeapSecond :: SystemTime -> SystemTime
+    -- moves a leap second to the start of the second after it
+    """
+    SystemTime(t.systemSeconds + 1, 0) if t.systemNanoseconds >= _NANO else t
+
+
+def systemToUTCTime(t: SystemTime) -> UTCTime =
+    """
+    systemToUTCTime :: SystemTime -> UTCTime
+    """
+    UTCTime(addDays(days, systemEpochDay), DiffTime((seconds * _NANO + t.systemNanoseconds) * 1000)) where:
+        days, seconds = divmod(t.systemSeconds, 86400)
+
+
+def utcToSystemTime(t: UTCTime) -> SystemTime =
+    """
+    utcToSystemTime :: UTCTime -> SystemTime
+    """
+    SystemTime(diffDays(t.utctDay, systemEpochDay) * 86400 + seconds, nanos - seconds * _NANO) where:
+        nanos = t.utctDayTime.picoseconds // 1000
+        seconds = min(nanos // _NANO, 86399)
+
+
+def systemToTAITime(t: SystemTime) -> AbsoluteTime =
+    """
+    systemToTAITime :: SystemTime -> AbsoluteTime
+    -- counting from midnight TAI of systemEpochDay
+    """
+    addAbsoluteTime(
+        DiffTime(t.systemSeconds * _PICO + t.systemNanoseconds * 1000), taiNominalDayStart(systemEpochDay)
+    )
+
+
+__all__ = [
+    "systemEpochDay",
+    "SystemTime",
+    "MkSystemTime",
+    "truncateSystemTimeLeapSecond",
+    "getSystemTime",
+    "systemToUTCTime",
+    "utcToSystemTime",
+    "systemToTAITime",
+]

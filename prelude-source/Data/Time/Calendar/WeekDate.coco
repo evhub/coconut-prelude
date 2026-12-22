@@ -1,18 +1,116 @@
 """
-Data.Time.Calendar.WeekDate: ISO 8601 week dates.
+Data.Time.Calendar.WeekDate: ISO 8601 week dates, and other calendars
+that count weeks.
 """
 
+from prelude.base.types import Maybe, Just, nothing
+from prelude.util import deriving
 from prelude.Data.Time.Calendar import (
+    Year,
+    WeekOfYear,
+    Day,
+    addDays,
+    diffDays,
+    toOrdinalDate,
+    fromOrdinalDate,
     toWeekDate,
     fromWeekDate,
     DayOfWeek,
     dayOfWeek,
+    dayOfWeekDiff,
+    firstDayOfWeekOnAfter,
+    _clip,
+    _show_year,
 )  # NOQA (re-exported)
 
 
+YearWeekDay = fromWeekDate
+
+
+def fromWeekDateValid(year: int, week: int, day_of_week: int) -> Maybe[Day] =
+    """
+    fromWeekDateValid :: Year -> WeekOfYear -> Int -> Maybe Day
+    """
+    Just(day) if toWeekDate(day) == (year, week, day_of_week) else nothing where:
+        day = fromWeekDate(year, week, day_of_week)
+
+
+def showWeekDate(day: Day) -> str =
+    """
+    showWeekDate :: Day -> String
+    -- such as 2024-W01-5
+    """
+    f"{_show_year(year)}-W{week:02d}-{n}" where:
+        year, week, n = toWeekDate(day)
+
+
+union FirstWeekType:
+    """
+    data FirstWeekType = FirstWholeWeek | FirstMostWeek
+    -- whether the first week of a year is its first whole week, or the
+    --  first one with at least four of its days (as in ISO 8601)
+    """
+    data FirstWholeWeek()
+    data FirstMostWeek()
+
+
+deriving("Read")(FirstWeekType)
+
+
+case def _first_day:
+    """The first day of a week calendar's year."""
+    type(first_week: FirstWeekType, start: DayOfWeek, year: int) -> Day
+    case(FirstWholeWeek(), start, year) = firstDayOfWeekOnAfter(start, fromOrdinalDate(year, 1))
+    case(FirstMostWeek(), start, year) = firstDayOfWeekOnAfter(start, addDays(-3, fromOrdinalDate(year, 1)))
+
+
+def toWeekCalendar(first_week: FirstWeekType, start: DayOfWeek, day: Day) -> (int; int; DayOfWeek) =
+    """
+    toWeekCalendar :: FirstWeekType -> DayOfWeek -> Day -> (Year, WeekOfYear, DayOfWeek)
+    -- the year, week, and day in the calendar whose weeks start on start
+    """
+    (year, diffDays(day, _first_day(first_week, start, year)) // 7 + 1, dayOfWeek(day)) where:
+        y = toOrdinalDate(day)[0]
+        year = next(n for n in (y + 1, y, y - 1) if day >= _first_day(first_week, start, n))
+
+
+def _week_calendar_day(first_week: FirstWeekType, start: DayOfWeek, year: int, week: int, day: DayOfWeek) -> Day =
+    addDays((week - 1) * 7 + dayOfWeekDiff(day, start), _first_day(first_week, start, year))
+
+
+def fromWeekCalendar(first_week: FirstWeekType, start: DayOfWeek, year: int, week: int, day: DayOfWeek) -> Day =
+    """
+    fromWeekCalendar :: FirstWeekType -> DayOfWeek -> Year -> WeekOfYear -> DayOfWeek -> Day
+    -- the inverse of toWeekCalendar; clips the week
+    """
+    clipped if clipped < _first_day(first_week, start, year + 1) else addDays(-7, clipped) where:
+        clipped = _week_calendar_day(first_week, start, year, _clip(1, 53, week), day)
+
+
+def fromWeekCalendarValid(
+    first_week: FirstWeekType, start: DayOfWeek, year: int, week: int, day: DayOfWeek
+) -> Maybe[Day] =
+    """
+    fromWeekCalendarValid :: FirstWeekType -> DayOfWeek -> Year -> WeekOfYear -> DayOfWeek -> Maybe Day
+    """
+    Just(result) if toWeekCalendar(first_week, start, result) == (year, week, day) else nothing where:
+        result = _week_calendar_day(first_week, start, year, week, day)
+
+
 __all__ = [
-    "toWeekDate",
-    "fromWeekDate",
+    "Year",
+    "WeekOfYear",
     "DayOfWeek",
     "dayOfWeek",
+    "FirstWeekType",
+    "FirstWholeWeek",
+    "FirstMostWeek",
+    "toWeekCalendar",
+    "fromWeekCalendar",
+    "fromWeekCalendarValid",
+    "YearWeekDay",
+    "toWeekDate",
+    "fromWeekDate",
+    "fromWeekDateValid",
+    "showWeekDate",
 ]
