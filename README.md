@@ -302,7 +302,9 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
-## Changes since 0.4.0 (not released yet)
+## Changes in 0.5.0
+
+Nothing was removed or renamed since 0.4.0.
 
 - Deadlocks raise `BlockedIndefinitelyOnMVar` or `BlockedIndefinitelyOnSTM`, as in GHC, and asynchronous exceptions are never lost, even ones that arrive in a finalizer.
 - `Kleisli` arrows, `Data.Fixed`'s fixed-precision types, and the rest of `System.IO` and `Control.Exception`.
