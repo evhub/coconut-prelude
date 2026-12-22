@@ -1,0 +1,101 @@
+"""
+GHC.Float: conversions between floating-point numbers and their bits, and
+functions that are accurate near 0.
+
+Python has only Doubles, so a Float here is a Double that's been rounded to
+single precision (with double2Float).
+"""
+
+import struct as _struct
+
+from prelude.Data.Word import Word32, Word64
+from prelude.Numeric import (
+    floatToDigits,
+    showFloat,
+    fromRat,
+    log1p,
+    expm1,
+    log1pexp,
+    log1mexp,
+)  # NOQA (re-exported)
+
+
+def double2Float(x: float) -> float =
+    """
+    double2Float :: Double -> Float
+    -- x rounded to single precision (Infinity if it's too big)
+    """
+    _struct.unpack("f", packed)[0] if (packed := safe_call(_struct.pack, "f", x).result_or(None)) is not None else (
+        float("inf") if x > 0 else float("-inf")
+    )
+
+
+def float2Double(x: float) -> float =
+    """
+    float2Double :: Float -> Double
+    """
+    x
+
+
+def int2Double(n: int) -> float =
+    """
+    int2Double :: Int -> Double
+    """
+    float(n)
+
+
+def double2Int(x: float) -> int =
+    """
+    double2Int :: Double -> Int
+    -- truncates
+    """
+    int(x)
+
+
+def castWord64ToDouble(w: int) -> float =
+    """
+    castWord64ToDouble :: Word64 -> Double
+    -- the Double with the bits of w
+    """
+    _struct.unpack("<d", _struct.pack("<Q", int(w)))[0]
+
+
+def castDoubleToWord64(x: float) -> Word64 =
+    """
+    castDoubleToWord64 :: Double -> Word64
+    -- the bits of x
+    """
+    Word64(_struct.unpack("<Q", _struct.pack("<d", x))[0])
+
+
+def castWord32ToFloat(w: int) -> float =
+    """
+    castWord32ToFloat :: Word32 -> Float
+    """
+    _struct.unpack("<f", _struct.pack("<I", int(w)))[0]
+
+
+def castFloatToWord32(x: float) -> Word32 =
+    """
+    castFloatToWord32 :: Float -> Word32
+    """
+    Word32(_struct.unpack("<I", _struct.pack("<f", x))[0])
+
+
+__all__ = [
+    "double2Float",
+    "float2Double",
+    "int2Double",
+    "double2Int",
+    "castWord64ToDouble",
+    "castDoubleToWord64",
+    "castWord32ToFloat",
+    "castFloatToWord32",
+    "floatToDigits",
+    "showFloat",
+    "fromRat",
+    "log1p",
+    "expm1",
+    "log1pexp",
+    "log1mexp",
+]

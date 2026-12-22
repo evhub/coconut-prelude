@@ -18,6 +18,7 @@ import signal as _signal
 import sys as _sys
 import threading as _threading
 import time as _time
+import types as _types
 from collections import deque as _deque
 
 
@@ -142,13 +143,15 @@ def _wait_for_start(thread: _threading.Thread) -> None:
 
 class _Wait:
     """
-    A thread's current wait: whether what it's waiting for has happened, how
+    A thread's current wait: whether what it's waiting for has happened, the
+    exception (type) for when it never will, how
     many times it has checked, and the state that every thread's wait was in
     when it first looked as if none of them could end.
     """
-    __slots__ = ("ready", "steps", "stuck")
+    __slots__ = ("ready", "blocked", "steps", "stuck")
 
-    def __init__(self, ready: () -> bool) -> None:
+    def __init__(self, ready: () -> bool, blocked: () -> BaseException) -> None:
+        self.blocked = blocked  # NOQA (initialization)
         self.ready = ready  # NOQA (initialization)
         self.steps = 0  # NOQA (counted by the waiting thread)
         self.stuck: T.Dict[int, (_Wait; int)] = {}  # NOQA (kept by the waiting thread)
@@ -200,7 +203,7 @@ def _wait_until(step: () -> T.Any, ready: () -> bool, blocked: () -> BaseExcepti
         return
     me = _threading.get_ident()
     outer = _waits.get(me)  # (a signal handler or finalizer can wait while its thread does)
-    wait = _Wait(ready)
+    wait = _Wait(ready, blocked)
     _waits[me] = wait  # NOQA (each thread's current wait)
     try:
         while not ready():
@@ -230,13 +233,33 @@ def _async_raise(thread_ident: int, exc: BaseException) -> None:
     _ctypes.pythonapi.PyThreadState_SetAsyncExc(_ctypes.c_ulong(thread_ident), _ctypes.py_object(carrier))
 
 
+def _is_running(frame: _types.FrameType, tid: int) -> bool =
+    """Whether frame is on the stack of the thread with ident tid."""
+    frame in unfold(_unwind, _sys._current_frames().get(tid))
+
+
+case def _unwind:
+    """Steps from a frame to its caller, for unfold."""
+    type(frame: _types.FrameType?) -> (_types.FrameType; _types.FrameType?)?
+    case(None) = None
+    case(frame) = (frame, frame.f_back)
+
+
+def _throw_after(frame: _types.FrameType, thread: _threading.Thread, exc: BaseException) -> None:
+    """Throws exc to thread once it has left frame."""
+    while thread.ident is not None and _is_running(frame, thread.ident):
+        _time.sleep(0.0005)
+    _throw_to(thread, exc)
+
+
 def _throwing_again(hook: T.Any -> T.Any) -> T.Any -> T.Any:
     """
     A sys.unraisablehook that doesn't lose asynchronous exceptions. Python
     ignores an exception raised in a finalizer or a weak reference's
     callback, telling only this hook; if the exception was thrown to the
     thread, and only happened to arrive while it was in one, it's thrown
-    again (from another thread, so that it doesn't arrive in this hook).
+    again (from another thread, once this hook is over, since Python
+    ignores what's raised in the hook too).
     """
 
     def throw_again(unraisable: T.Any) -> None:
@@ -244,8 +267,9 @@ def _throwing_again(hook: T.Any -> T.Any) -> T.Any -> T.Any:
         if getattr(exc, "_thrown_to", None) != _threading.get_ident():
             hook(unraisable)
         else:
-            thread = _threading.current_thread()
-            _threading.Thread(target=() => _time.sleep(0.001) ?? _throw_to(thread, exc), daemon=True).start()
+            _threading.Thread(
+                target=_throw_after$(_sys._getframe(), _threading.current_thread(), exc), daemon=True
+            ).start()
 
     setattr(throw_again, "_throws_again", True)  # NOQA (initialization)
     return throw_again

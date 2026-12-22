@@ -340,6 +340,38 @@ def readFloat(s: str) -> (float; str)[] =
     [(float(x), t) for x, t in readsPrec(11, s) if x `isinstance` (int, float) and not x `isinstance` bool and x >= 0]
 
 
+def log1p(x: float) -> float =
+    """
+    log1p :: Floating a => a -> a
+    -- log(1 + x), accurate for x near 0
+    """
+    _math.log1p(x)
+
+
+def expm1(x: float) -> float =
+    """
+    expm1 :: Floating a => a -> a
+    -- exp(x) - 1, accurate for x near 0
+    """
+    _math.expm1(x)
+
+
+def log1pexp(x: float) -> float =
+    """
+    log1pexp :: Floating a => a -> a
+    -- log(1 + exp(x))
+    """
+    _math.log1p(_math.exp(x)) if x <= 0 else x + _math.log1p(_math.exp(-x))
+
+
+def log1mexp(x: float) -> float =
+    """
+    log1mexp :: Floating a => a -> a
+    -- log(1 - exp(x)), for x < 0
+    """
+    _math.log(-_math.expm1(x)) if x > -_math.log(2) else _math.log1p(-_math.exp(x))
+
+
 __all__ = [
     "showSigned",
     "showIntAtBase",
@@ -364,4 +396,8 @@ __all__ = [
     "readSigned",
     "readFloat",
     "lexDigits",
+    "log1p",
+    "expm1",
+    "log1pexp",
+    "log1mexp",
 ]

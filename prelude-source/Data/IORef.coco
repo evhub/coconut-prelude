@@ -5,9 +5,10 @@ Data.IORef: mutable references in the IO monad.
 import typing as T
 import threading as _threading
 
-from prelude.base.types import Unit
+from prelude.base.types import Unit, Just
 from prelude.base.io import IO
 from prelude.base.masking import _masked
+from prelude.System.Mem.Weak import Weak, mkWeakPtr
 
 
 class IORef[A]:
@@ -79,6 +80,15 @@ def atomicModifyIORef[A, B](ref: IORef[A], func: A -> (A; B)) -> IO[B] =
 atomicModifyIORef_ = atomicModifyIORef
 
 
+def mkWeakIORef[A](ref: IORef[A], finalizer: IO[T.Any]) -> IO[Weak[IORef[A]]] =
+    """
+    mkWeakIORef :: IORef a -> IO () -> IO (Weak (IORef a))
+    -- a weak pointer to it, with a finalizer to run when nothing refers to
+    --  it any more
+    """
+    mkWeakPtr(ref, Just(finalizer))
+
+
 __all__ = [
     "IORef",
     "newIORef",
@@ -89,4 +99,5 @@ __all__ = [
     "modifyIORef_",
     "atomicModifyIORef",
     "atomicModifyIORef_",
+    "mkWeakIORef",
 ]

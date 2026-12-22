@@ -1,0 +1,55 @@
+"""
+System.Mem.StableName: comparing values by identity, as for memoizing a
+function on arguments that are expensive to compare.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+
+
+class StableName[A]:
+    """
+    data StableName a
+    -- a name for one particular object, which compares and hashes by the
+    --  object's identity (and keeps it alive, so that the name stays its own)
+    """
+    __slots__ = ("_obj",)
+
+    def __init__(self, obj: A) -> None:
+        self._obj = obj  # NOQA (initialization)
+
+    def __eq__(self, other: object) -> bool = other `isinstance` StableName and self._obj is other._obj
+
+    def __hash__(self) -> int = id(self._obj)
+
+    def __repr__(self) -> str = "<StableName>"
+
+
+def makeStableName[A](x: A) -> IO[StableName[A]] =
+    """
+    makeStableName :: a -> IO (StableName a)
+    """
+    IO(() => StableName(x))
+
+
+def hashStableName(name: StableName[T.Any]) -> int =
+    """
+    hashStableName :: StableName a -> Int
+    """
+    hash(name)
+
+
+def eqStableName(x: StableName[T.Any], y: StableName[T.Any]) -> bool =
+    """
+    eqStableName :: StableName a -> StableName b -> Bool
+    """
+    x == y
+
+
+__all__ = [
+    "StableName",
+    "makeStableName",
+    "hashStableName",
+    "eqStableName",
+]

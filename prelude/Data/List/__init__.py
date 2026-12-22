@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xab1c8015
+# __coconut_hash__ = 0x2ae14dee
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Data/List/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -1410,4 +1410,47 @@ genericIndex = at  #844 (line in Coconut source)
 genericReplicate = replicate  #845 (line in Coconut source)
 
 
-__all__ = ["cons", "chain", "head", "last", "tail", "init", "uncons", "unsnoc", "singleton", "null", "length", "map", "reverse", "at", "atMaybe", "intersperse", "intercalate", "transpose", "subsequences", "permutations", "foldl", "foldl_", "foldl1", "foldl1_", "foldr", "foldr1", "concat", "concatMap", "and_", "or_", "any", "all", "sum", "product", "maximum", "minimum", "scanl", "scanl_", "scanl1", "scanr", "scanr1", "mapAccumL", "mapAccumR", "iterate", "iterate_", "repeat", "replicate", "cycle", "unfoldr", "take", "drop", "splitAt", "takeWhile", "dropWhile", "dropWhileEnd", "span", "break_", "stripPrefix", "stripSuffix", "group", "inits", "tails", "isPrefixOf", "isSuffixOf", "isInfixOf", "isSubsequenceOf", "elem", "notElem", "lookup", "find", "filter", "partition", "elemIndex", "elemIndices", "findIndex", "findIndices", "zip", "zip3", "zip4", "zip5", "zip6", "zip7", "zipN", "zipWith", "zipWith3", "zipWith4", "zipWith5", "zipWith6", "zipWith7", "zipWithN", "unzip", "unzip3", "unzip4", "unzip5", "unzip6", "unzip7", "unzipN", "lines", "words", "unlines", "unwords", "nub", "nubOrd", "delete", "difference", "union", "intersect", "sort", "sortOn", "sortBy", "insert", "insertBy", "nubBy", "deleteBy", "deleteFirstsBy", "unionBy", "intersectBy", "groupBy", "maximumBy", "minimumBy", "genericLength", "genericTake", "genericDrop", "genericSplitAt", "genericIndex", "genericReplicate"]  #848 (line in Coconut source)
+_coconut_typevar_A_75 = _coconut.typing.TypeVar("_coconut_typevar_A_75", infer_variance=True)  #848 (line in Coconut source)
+
+@_coconut_tco  #848 (line in Coconut source)
+def compareLength(xs: _coconut.typing.Iterable[_coconut_typevar_A_75], n: int) -> Ordering:  #848 (line in Coconut source)
+    """
+    compareLength :: [a] -> Int -> Ordering
+    -- compare(length(xs), n), but only looking at as much of xs as it has
+    --  to (so xs can be infinite)
+    """  #853 (line in Coconut source)
+    return _coconut_tail_call_of(compare)(sum((1 for _ in _coconut_iter_getitem(xs, _coconut.slice(None, n + 1)))) if n >= 0 else 1, max(n, 0))  #854 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compareLength)  #848 (line in Coconut source)
+
+
+_coconut_typevar_A_76 = _coconut.typing.TypeVar("_coconut_typevar_A_76", infer_variance=True)  #857 (line in Coconut source)
+
+def inits1(xs: _coconut.typing.Iterable[_coconut_typevar_A_76]) -> T.List[T.Any]:  #857 (line in Coconut source)
+    """
+    inits1 :: [a] -> [NonEmpty a]
+    -- the non-empty prefixes of xs
+    """  #861 (line in Coconut source)
+    from prelude.Data.List.NonEmpty import fromList  #862 (line in Coconut source)
+    return [fromList(ys) for ys in inits(xs)[1:]]  #863 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inits1)  #857 (line in Coconut source)
+
+
+_coconut_typevar_A_77 = _coconut.typing.TypeVar("_coconut_typevar_A_77", infer_variance=True)  #866 (line in Coconut source)
+
+def tails1(xs: _coconut.typing.Iterable[_coconut_typevar_A_77]) -> T.List[T.Any]:  #866 (line in Coconut source)
+    """
+    tails1 :: [a] -> [NonEmpty a]
+    -- the non-empty suffixes of xs
+    """  #870 (line in Coconut source)
+    from prelude.Data.List.NonEmpty import fromList  #871 (line in Coconut source)
+    return [fromList(ys) for ys in tails(xs)[:-1]]  #872 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tails1)  #866 (line in Coconut source)
+
+
+__all__ = ["cons", "chain", "head", "last", "tail", "init", "uncons", "unsnoc", "singleton", "null", "length", "map", "reverse", "at", "atMaybe", "intersperse", "intercalate", "transpose", "subsequences", "permutations", "foldl", "foldl_", "foldl1", "foldl1_", "foldr", "foldr1", "concat", "concatMap", "and_", "or_", "any", "all", "sum", "product", "maximum", "minimum", "scanl", "scanl_", "scanl1", "scanr", "scanr1", "mapAccumL", "mapAccumR", "iterate", "iterate_", "repeat", "replicate", "cycle", "unfoldr", "take", "drop", "splitAt", "takeWhile", "dropWhile", "dropWhileEnd", "span", "break_", "stripPrefix", "stripSuffix", "group", "inits", "tails", "isPrefixOf", "isSuffixOf", "isInfixOf", "isSubsequenceOf", "elem", "notElem", "lookup", "find", "filter", "partition", "elemIndex", "elemIndices", "findIndex", "findIndices", "zip", "zip3", "zip4", "zip5", "zip6", "zip7", "zipN", "zipWith", "zipWith3", "zipWith4", "zipWith5", "zipWith6", "zipWith7", "zipWithN", "unzip", "unzip3", "unzip4", "unzip5", "unzip6", "unzip7", "unzipN", "lines", "words", "unlines", "unwords", "nub", "nubOrd", "delete", "difference", "union", "intersect", "sort", "sortOn", "sortBy", "insert", "insertBy", "nubBy", "deleteBy", "deleteFirstsBy", "unionBy", "intersectBy", "groupBy", "maximumBy", "minimumBy", "genericLength", "genericTake", "genericDrop", "genericSplitAt", "genericIndex", "genericReplicate", "compareLength", "inits1", "tails1"]  #875 (line in Coconut source)

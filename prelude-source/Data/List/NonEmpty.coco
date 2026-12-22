@@ -502,6 +502,14 @@ def sconcat(ne: NonEmpty[T.Any]) -> T.Any =
     ne.tail |> reduce$(mappend, ?, ne.head)
 
 
+def compareLength(ne: NonEmpty[T.Any], n: int) -> T.Any =
+    """
+    compareLength :: NonEmpty a -> Int -> Ordering
+    -- only looks at as much of ne as it has to
+    """
+    _L.compareLength(ne.tail, n - 1)
+
+
 __all__ = [
     "NonEmpty",
     "nonEmpty",
@@ -565,4 +573,5 @@ __all__ = [
     "permutations1",
     "xor",
     "some1",
+    "compareLength",
 ]

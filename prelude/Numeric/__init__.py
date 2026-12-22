@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x60ef92a4
+# __coconut_hash__ = 0x68a67191
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Numeric/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -1531,4 +1531,56 @@ def readFloat(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[float, 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFloat)  #335 (line in Coconut source)
 
 
-__all__ = ["showSigned", "showIntAtBase", "showInt", "showHex", "showOct", "showBin", "floatToDigits", "showEFloat", "showFFloat", "showGFloat", "showFFloatAlt", "showGFloatAlt", "showFloat", "showHFloat", "fromRat", "readInt", "readDec", "readOct", "readHex", "readBin", "readSigned", "readFloat", "lexDigits"]  #343 (line in Coconut source)
+@_coconut_tco  #343 (line in Coconut source)
+def log1p(x: float) -> float:  #343 (line in Coconut source)
+    """
+    log1p :: Floating a => a -> a
+    -- log(1 + x), accurate for x near 0
+    """  #347 (line in Coconut source)
+    return _coconut_tail_call_of(_math.log1p)(x)  #348 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(log1p)  #343 (line in Coconut source)
+
+
+@_coconut_tco  #351 (line in Coconut source)
+def expm1(x: float) -> float:  #351 (line in Coconut source)
+    """
+    expm1 :: Floating a => a -> a
+    -- exp(x) - 1, accurate for x near 0
+    """  #355 (line in Coconut source)
+    return _coconut_tail_call_of(_math.expm1)(x)  #356 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expm1)  #351 (line in Coconut source)
+
+
+@_coconut_tco  #359 (line in Coconut source)
+def log1pexp(x: float) -> float:  #359 (line in Coconut source)
+    """
+    log1pexp :: Floating a => a -> a
+    -- log(1 + exp(x))
+    """  #363 (line in Coconut source)
+    if x <= 0:  #364 (line in Coconut source)
+        return _coconut_tail_call_of(_math.log1p)(_math.exp(x))  #364 (line in Coconut source)
+    return x + _math.log1p(_math.exp(-x))  #364 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(log1pexp)  #359 (line in Coconut source)
+
+
+@_coconut_tco  #367 (line in Coconut source)
+def log1mexp(x: float) -> float:  #367 (line in Coconut source)
+    """
+    log1mexp :: Floating a => a -> a
+    -- log(1 - exp(x)), for x < 0
+    """  #371 (line in Coconut source)
+    if x > -_math.log(2):  #372 (line in Coconut source)
+        return _coconut_tail_call_of(_math.log)(-_math.expm1(x))  #372 (line in Coconut source)
+    return _coconut_tail_call_of(_math.log1p)(-_math.exp(x))  #372 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(log1mexp)  #367 (line in Coconut source)
+
+
+__all__ = ["showSigned", "showIntAtBase", "showInt", "showHex", "showOct", "showBin", "floatToDigits", "showEFloat", "showFFloat", "showGFloat", "showFFloatAlt", "showGFloatAlt", "showFloat", "showHFloat", "fromRat", "readInt", "readDec", "readOct", "readHex", "readBin", "readSigned", "readFloat", "lexDigits", "log1p", "expm1", "log1pexp", "log1mexp"]  #375 (line in Coconut source)

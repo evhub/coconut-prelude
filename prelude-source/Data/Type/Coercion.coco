@@ -1,0 +1,56 @@
+"""
+Data.Type.Coercion: evidence that two types have the same representation
+(one is a newtype of the other, or they contain such types).
+
+A Coercion holds the types that it converts between, which coerceWith needs
+(see Data.Coerce).
+"""
+
+import typing as T
+
+from prelude.Data.Coerce import coerce
+from prelude.Data.Type.Equality import Refl
+
+
+data Coercion(source: T.Any, target: T.Any):
+    """
+    data Coercion a b where Coercion :: Coercible a b => Coercion a b
+    """
+
+
+def coerceWith(coercion: Coercion, x: T.Any) -> T.Any =
+    """
+    coerceWith :: Coercion a b -> a -> b
+    """
+    coerce(coercion.target, x)
+
+
+def sym(coercion: Coercion) -> Coercion =
+    """
+    sym :: Coercion a b -> Coercion b a
+    """
+    Coercion(coercion.target, coercion.source)
+
+
+def trans(ab: Coercion, bc: Coercion) -> Coercion =
+    """
+    trans :: Coercion a b -> Coercion b c -> Coercion a c
+    """
+    Coercion(ab.source, bc.target)
+
+
+def \repr(_: Refl, tp: T.Any) -> Coercion =
+    """
+    repr :: (a :~: b) -> Coercion a b
+    -- takes the type, since a Refl doesn't hold it
+    """
+    Coercion(tp, tp)
+
+
+__all__ = [
+    "Coercion",
+    "coerceWith",
+    "sym",
+    "trans",
+    "repr",
+]

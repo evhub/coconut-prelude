@@ -2,6 +2,7 @@
 Data.Tuple: functions on pairs.
 """
 
+
 from prelude.base.types import (
     fst,
     snd,
@@ -11,10 +12,28 @@ from prelude.base.types import (
 )  # NOQA (re-exported)
 
 
+#: data Solo a = MkSolo a
+#: -- Python's tuple of one element
+type Solo[A] = (A;)
+
+
+def MkSolo[A](x: A) -> Solo[A] = (x,)
+
+
+def getSolo[A](solo: Solo[A]) -> A =
+    """
+    getSolo :: Solo a -> a
+    """
+    solo[0]
+
+
 __all__ = [
     "fst",
     "snd",
     "curry",
     "uncurry",
     "swap",
+    "Solo",
+    "MkSolo",
+    "getSolo",
 ]

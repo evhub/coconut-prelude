@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xab3c1c5f
+# __coconut_hash__ = 0x6fedb3b0
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Semigroup.coco by the Coconut compiler; edit that file rather than this one.
@@ -499,4 +499,20 @@ def stimesIdempotent(n: int, x: _coconut_typevar_A_7) -> _coconut_typevar_A_7:  
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(stimesIdempotent)  #141 (line in Coconut source)
 
 
-__all__ = ["Arg", "ArgMin", "ArgMax", "WrappedMonoid", "WrapMonoid", "unwrapMonoid", "cycle1", "stimesMonoid", "stimesIdempotent", "mappend", "sconcat", "stimes", "Sum", "Product", "Min", "Max", "Any", "All", "First", "Last", "Endo", "Dual", "getSum", "getProduct", "getMin", "getMax", "getAny", "getAll", "getFirst", "getLast", "appEndo", "getDual", "diff", "mtimesDefault"]  #149 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #149 (line in Coconut source)
+
+@_coconut_tco  #149 (line in Coconut source)
+def stimesIdempotentMonoid(n: int, x: _coconut_typevar_A_8) -> _coconut_typevar_A_8:  #149 (line in Coconut source)
+    """
+    stimesIdempotentMonoid :: (Integral b, Monoid a) => b -> a -> a
+    -- stimesIdempotent, with stimes 0 x = mempty
+    """  #153 (line in Coconut source)
+    if n == 0:  #154 (line in Coconut source)
+        return _coconut_tail_call_of(mempty_as)(x)  #154 (line in Coconut source)
+    return _coconut_tail_call_of(stimesIdempotent)(n, x)  #154 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stimesIdempotentMonoid)  #149 (line in Coconut source)
+
+
+__all__ = ["Arg", "ArgMin", "ArgMax", "WrappedMonoid", "WrapMonoid", "unwrapMonoid", "cycle1", "stimesMonoid", "stimesIdempotent", "mappend", "sconcat", "stimes", "Sum", "Product", "Min", "Max", "Any", "All", "First", "Last", "Endo", "Dual", "getSum", "getProduct", "getMin", "getMax", "getAny", "getAll", "getFirst", "getLast", "appEndo", "getDual", "diff", "mtimesDefault", "stimesIdempotentMonoid"]  #157 (line in Coconut source)

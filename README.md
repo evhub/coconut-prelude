@@ -129,6 +129,9 @@ unIO(main)
 | `prelude.Data.Graph` | `buildG`, `graphFromEdges`, `dfs`, `topSort`, `scc`, `stronglyConnComp`, `reachable`, … |
 | `prelude.Data.Typeable`, `.Dynamic` | `typeOf`/`typeRep` built from values and annotations (`typeOf(Just([1]))` shows as `Maybe [Integer]`, functions as `Integer -> Integer`), `cast`, `eqT`, `funResultTy`; `toDyn`, `fromDynamic`, `fromDyn`, `dynApply`, `dynApp` |
 | `prelude.Data.Functor.Classes` | `liftEq`, `liftCompare`, `liftShowsPrec`, `eq1`, `compare1`, `showsPrec1`, their `2` versions for Bifunctors, `showsUnaryWith`: work for any Functor, the way derived instances do |
+| `prelude.Data.Data`, `.Generics` | Generic programming (syb): `gmapT`, `gmapQ`, `toConstr`, `dataTypeOf`, and `everywhere`, `everything`, `mkT`, `mkQ`, … over any `data` type |
+| `prelude.Data.Type.Equality`, `.Coercion` | `Refl`, `castWith`, `testEquality`; `Coercion`, `coerceWith` |
+| `prelude.Data.Containers.ListUtils` | `nubOrd`, `nubOrdOn`, `nubInt`, `nubIntOn` |
 | `prelude.Data.Coerce` | `coerce(tp, x)`: wrap and unwrap newtypes anywhere inside tuples, lists, Maybes, Eithers, Map values, and functions (`coerce(T.List[Sum[int]], [1, 2])`, or with a type alias in Coconut's syntax: `type Sums = Sum[int][]`, then `coerce(Sums, [1, 2])`; every function that takes a type accepts aliases) |
 | `prelude.Data.Foldable1` | Folds over non-empty structures: `foldMap1`, `fold1`, `foldrMap1`, `foldlMap1`, `intercalate1`, `head`, `last`, `toNonEmpty`, … |
 | `prelude.Data.Time` (`.Calendar`, `.Clock`, `.LocalTime`, `.Format`, and `.Clock.POSIX`, `.Calendar.OrdinalDate`, `.Calendar.WeekDate`, `.Format.ISO8601`) | The time package: `Day` with no year limits (`fromGregorian`, `addGregorianMonthsClip`, `dayOfWeek`, week dates), `UTCTime`, picosecond `DiffTime`/`NominalDiffTime` that act as numbers, `getCurrentTime`, `TimeOfDay`, `LocalTime`, `TimeZone`, `ZonedTime` with the system zone, `formatTime`/`parseTimeM` with strftime specifiers and padding modifiers, and `iso8601Show`/`iso8601ParseM` |
@@ -166,15 +169,17 @@ unIO(main)
 | `prelude.Test.QuickCheck` | Property-based testing: `quickCheck` on functions whose parameter annotations choose the generators, the `Gen` monad (`choose`, `elements`, `frequency`, `listOf`, `sized`, …), `forAll`, `==>`, `===`, `label`/`classify`, modifiers like `Positive`, shrinking to minimal counterexamples, and `assertProperty` for pytest |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
 | `prelude.Control.Applicative.Backwards`, `.Lift`, `prelude.Data.Functor.Reverse`, `.Constant` | The transformers package's Applicative wrappers: `Backwards` (effects in reverse order), `Lift` and `Errors` (`failure`/`runErrors`: validation that collects every error), and `Reverse` (fold and traverse from the right) |
-| `prelude.Control.Exception` | `catch`, `handle`, `catches`, `try_`, `bracket`, `finally_`, `throwIO`, `evaluate`, … and asynchronous exceptions as in GHC: `throwTo`, `mask`/`uninterruptibleMask`, interruptible blocking operations |
-| `prelude.Control.Arrow` | `first`, `second`, `***`, `&&&`, `+++`, `\|\|\|` on functions |
+| `prelude.Control.Exception` | `catch`, `handle`, `catches`, `try_`, `bracket`, `finally_`, `throwIO`, `evaluate`, `mapException`, … and asynchronous exceptions as in GHC: `throwTo`, `mask`/`uninterruptibleMask`, `allowInterrupt`, interruptible blocking operations, and deadlock detection (`BlockedIndefinitelyOnMVar`, `BlockedIndefinitelyOnSTM`) |
+| `prelude.Control.Arrow`, `.Category` | `first`, `second`, `***`, `&&&`, `+++`, `\|\|\|`, `loop`, … on functions and `Kleisli` arrows (and any type that defines the class); `WrapArrow` and `WrapMonad` are in `Control.Applicative` |
 | `prelude.Text.Read` (+ `.Lex`), `.Show`, `.Printf` | `readMaybe`, `readEither`, the `ReadPrec` interface for writing readers (`readPrec`, `lexP`, `parens`, `prec`, `step`) and the `Lexeme` lexer, Haskell-compatible `printf` |
 | `prelude.Text.ParserCombinators.ReadP` | Parallel parser combinators: `munch`, `sepBy`, `chainl1`, `between`, `+++`, `<++`, `manyTill`, … |
 | `prelude.Text.ParserCombinators.ReadPrec` | `ReadP` parsers that know their context's precedence: `prec`, `step`, `reset`, `lift`, `readPrec_to_S` |
 | `prelude.Text.Parsec` (`.Expr`, `.Token`, `.Language`) | Parsec's committed-choice parser combinators with its error messages (`"name" (line 1, column 3):` / `unexpected "x"` / `expecting digit or ","`): `try_`, `<?>`, `many1`, `sepBy`, `between`, `chainl1`, `manyTill`, `notFollowedBy`, user state, `getPosition`, `buildExpressionParser` for operator tables, and `makeTokenParser` lexers from language definitions (`haskellDef`, `javaStyle`, …); stack-safe, with `lazy` for recursive grammars |
-| `prelude.Debug.Trace` | `trace`, `traceShow`, `traceShowId`, `traceM`, … |
+| `prelude.System.Mem` (`.Weak`, `.StableName`) | `performGC`; weak pointers with finalizers (`mkWeak`, `deRefWeak`, `addFinalizer`, and `mkWeakIORef`/`mkWeakMVar`/`mkWeakThreadId`); `makeStableName` |
+| `prelude.GHC.Stack`, `.Records`, `.Exts`, `.Float`, `.Conc` | `callStack`/`prettyCallStack`; `getField`; `the`, `sortWith`, `groupWith`; `castDoubleToWord64`, …; `threadStatus`, `labelThread`, … |
+| `prelude.Debug.Trace` | `trace`, `traceShow`, `traceShowId`, `traceM`, `traceStack`, …; `traceEvent` and `traceMarker` log to Python's `logging` |
 | `prelude.Data.Fixed` | `mod_` (`mod'`), `div_` (`div'`), `divMod_`, `showFixed` |
-| `prelude.System.IO`, `.Exit`, `.Environment` | Handles, `withFile`, `hGetLine`, `exitWith`, `getArgs`, `lookupEnv`, … |
+| `prelude.System.IO`, `.Exit`, `.Environment` (`.Blank`) | Handles (`withFile`, `hGetLine`, `hSeek`, `hLookAhead`, `hSetBuffering`, encodings, newline modes, `openTempFile`), `exitWith`, `getArgs`, `withArgs`, `lookupEnv`, … |
 | `prelude.System.IO.Error` | `IOError`s as in GHC: `mkIOError`, `ioeGetErrorType`/`ioeGetFileName`/…, `annotateIOError`, `isDoesNotExistError`, `isEOFError`, `catchIOError`, `tryIOError`, and GHC's `show` format |
 | `prelude.System.Console.GetOpt` | `getOpt`/`getOpt_` with `Permute`/`RequireOrder`/`ReturnInOrder`, `NoArg`/`ReqArg`/`OptArg`, unique prefixes of long options, and `usageInfo` (output and error messages match GHC's) |
 | `prelude.System.Timeout`, `.IO.Unsafe` | `timeout`; `unsafePerformIO` |
@@ -296,6 +301,13 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes since 0.4.0 (not released yet)
+
+- Deadlocks raise `BlockedIndefinitelyOnMVar` or `BlockedIndefinitelyOnSTM`, as in GHC, and asynchronous exceptions are never lost, even ones that arrive in a finalizer.
+- `Kleisli` arrows, `Data.Fixed`'s fixed-precision types, and the rest of `System.IO` and `Control.Exception`.
+- New modules: `Data.Data` and `Data.Generics`, `Data.Type.Equality`/`Coercion`, `Data.Containers.ListUtils`, `System.Mem.Weak`/`StableName`, `System.Environment.Blank`, `Control.Monad.ST.Lazy`/`Unsafe`, `Control.Monad.Writer.CPS`, `Text.Show.Functions`, and `GHC.Stack`/`Records`/`Exts`/`Float`/`Conc`.
+- `printf` formats any type that defines `__formatArg__`, and `show((x,))` is now `MkSolo x`, as in GHC.
 
 ## Changes in 0.4.0
 

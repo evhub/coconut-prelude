@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x84d76ebb
+# __coconut_hash__ = 0xafd8ece3
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../../prelude-source/Control/Monad/ST/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -92,6 +92,7 @@ else:  #6 (line in Coconut source)
 from prelude.base.io import IO  #8 (line in Coconut source)
 from prelude.base.io import asIO  #8 (line in Coconut source)
 from prelude.base.io import unIO  #8 (line in Coconut source)
+from prelude.base.io import fixIO  #8 (line in Coconut source)
 
 
 #: ST computations are IO actions, run (safely, if their references don't
@@ -113,4 +114,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(runST)  #16 (line in Coconut so
 stToIO = asIO  #23 (line in Coconut source)
 
 
-__all__ = ["ST", "runST", "stToIO"]  #26 (line in Coconut source)
+#: fixST :: (a -> ST s a) -> ST s a
+#: -- (its function receives a thunk, as fixIO's does)
+fixST = fixIO  #28 (line in Coconut source)
+
+
+__all__ = ["ST", "runST", "stToIO", "fixST"]  #31 (line in Coconut source)

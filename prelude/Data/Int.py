@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe5100ad1
+# __coconut_hash__ = 0x58251b77
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Int.coco by the Coconut compiler; edit that file rather than this one.
@@ -275,24 +275,33 @@ class FixedInt(_IntBase):  #54 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #91 (line in Coconut source)
 
-class Int8(FixedInt):  #94 (line in Coconut source)
-    """data Int8 -- an 8-bit signed integer"""  #95 (line in Coconut source)
-    _bits = 8  #96 (line in Coconut source)
+class Int(FixedInt):  #94 (line in Coconut source)
+    """
+    data Int -- a 64-bit signed integer
+    -- (functions here that return an Int, such as length, return a Python
+    --  int; use this for arithmetic that has to overflow like Haskell's)
+    """  #99 (line in Coconut source)
+    _bits = 64  #100 (line in Coconut source)
 
 
-class Int16(FixedInt):  #99 (line in Coconut source)
-    """data Int16 -- a 16-bit signed integer"""  #100 (line in Coconut source)
-    _bits = 16  #101 (line in Coconut source)
+class Int8(FixedInt):  #103 (line in Coconut source)
+    """data Int8 -- an 8-bit signed integer"""  #104 (line in Coconut source)
+    _bits = 8  #105 (line in Coconut source)
 
 
-class Int32(FixedInt):  #104 (line in Coconut source)
-    """data Int32 -- a 32-bit signed integer"""  #105 (line in Coconut source)
-    _bits = 32  #106 (line in Coconut source)
+class Int16(FixedInt):  #108 (line in Coconut source)
+    """data Int16 -- a 16-bit signed integer"""  #109 (line in Coconut source)
+    _bits = 16  #110 (line in Coconut source)
 
 
-class Int64(FixedInt):  #109 (line in Coconut source)
-    """data Int64 -- a 64-bit signed integer"""  #110 (line in Coconut source)
-    _bits = 64  #111 (line in Coconut source)
+class Int32(FixedInt):  #113 (line in Coconut source)
+    """data Int32 -- a 32-bit signed integer"""  #114 (line in Coconut source)
+    _bits = 32  #115 (line in Coconut source)
 
 
-__all__ = ["FixedInt", "Int8", "Int16", "Int32", "Int64"]  #114 (line in Coconut source)
+class Int64(FixedInt):  #118 (line in Coconut source)
+    """data Int64 -- a 64-bit signed integer"""  #119 (line in Coconut source)
+    _bits = 64  #120 (line in Coconut source)
+
+
+__all__ = ["FixedInt", "Int8", "Int16", "Int32", "Int64", "Int"]  #123 (line in Coconut source)

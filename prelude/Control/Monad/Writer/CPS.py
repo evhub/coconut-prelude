@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x23a79339
+# __coconut_hash__ = 0xef19001
 
 # Compiled with Coconut version 3.4.0-post_dev10
-# This file was compiled from ../../prelude-source/System/Mem.coco by the Coconut compiler; edit that file rather than this one.
+# This file was compiled from ../../../../prelude-source/Control/Monad/Writer/CPS.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-System.Mem: controlling the garbage collector.
+Control.Monad.Writer.CPS: the same as Control.Monad.Writer, which never builds up a chain of thunks.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 import os as _coconut_os
 _coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -80,25 +80,5 @@ else:
 
 
 
-import gc as _gc  #5 (line in Coconut source)
-
-from prelude.base.types import Unit  #7 (line in Coconut source)
-from prelude.base.io import IO  #8 (line in Coconut source)
-
-
-#: performGC :: IO ()
-#: -- runs a full garbage collection
-performGC: IO[Unit] = IO(lambda: ident((), side_effect=lambda _: _gc.collect()))  #13 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #13 (line in Coconut source)
-
-#: performMajorGC :: IO ()
-performMajorGC: IO[Unit] = performGC  #16 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #16 (line in Coconut source)
-
-#: performMinorGC :: IO ()
-#: -- collects only the youngest generation
-performMinorGC: IO[Unit] = IO(lambda: ident((), side_effect=lambda _: _gc.collect(0)))  #20 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #20 (line in Coconut source)
-
-
-__all__ = ["performGC", "performMajorGC", "performMinorGC"]  #23 (line in Coconut source)
+from prelude.Control.Monad.Writer import *  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.Control.Monad.Writer import __all__  # NOQA (re-exported)  #6 (line in Coconut source)

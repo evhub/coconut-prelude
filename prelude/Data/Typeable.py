@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x82638735
+# __coconut_hash__ = 0xed1eca19
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Typeable.coco by the Coconut compiler; edit that file rather than this one.
@@ -1060,6 +1060,8 @@ class Refl(_coconut.collections.namedtuple("Refl", ())):  #200 (line in Coconut 
     """  #204 (line in Coconut source)
 
 
+#: data (a :: k1) :~~: (b :: k2) where HRefl :: a :~~: a
+#: -- Python's types don't have kinds, so it's the same as Refl
     __slots__ = ()  #200 (line in Coconut source)
     _coconut_is_data = True  #200 (line in Coconut source)
     __match_args__ = ()  #200 (line in Coconut source)
@@ -1079,229 +1081,296 @@ class Refl(_coconut.collections.namedtuple("Refl", ())):  #200 (line in Coconut 
         __replace__ = _coconut.data_copy_replace  #200 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #200 (line in Coconut source)
 
-@_coconut_tco  #207 (line in Coconut source)
-def eqT(a: T.Any, b: T.Any) -> Maybe:  #207 (line in Coconut source)
+HRefl = Refl  #209 (line in Coconut source)
+
+
+@_coconut_tco  #212 (line in Coconut source)
+def eqTypeRep(a: TypeRep, b: TypeRep) -> Maybe[Refl]:  #212 (line in Coconut source)
+    """
+    eqTypeRep :: TypeRep a -> TypeRep b -> Maybe (a :~~: b)
+    """  #215 (line in Coconut source)
+    if a == b:  #216 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(Refl())  #216 (line in Coconut source)
+    return nothing  #216 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(eqTypeRep)  #212 (line in Coconut source)
+
+
+@_coconut_tco  #219 (line in Coconut source)
+def eqT(a: T.Any, b: T.Any) -> Maybe:  #219 (line in Coconut source)
     """
     eqT :: forall a b. (Typeable a, Typeable b) => Maybe (a :~: b)
     -- Just(Refl()) if a and b are the same type
-    """  #211 (line in Coconut source)
-    if typeRep(a) == typeRep(b):  #212 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(Refl())  #212 (line in Coconut source)
-    return nothing  #212 (line in Coconut source)
+    """  #223 (line in Coconut source)
+    if typeRep(a) == typeRep(b):  #224 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(Refl())  #224 (line in Coconut source)
+    return nothing  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(eqT)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(eqT)  #219 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #215 (line in Coconut source)
-    @_coconut_tco  #215 (line in Coconut source)
-    def _tycon_name(rep: TypeRep) -> str:  #215 (line in Coconut source)
+if TYPE_CHECKING:  #227 (line in Coconut source)
+    @_coconut_tco  #227 (line in Coconut source)
+    def _tycon_name(rep: TypeRep) -> str:  #227 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #215 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(rep: TypeRep) -> None:  #215 (line in Coconut source)
-        if _coconut.isinstance(rep, TypeRep):  #215 (line in Coconut source)
-            pass  #215 (line in Coconut source)
-        else:  #215 (line in Coconut source)
-            _coconut.match_must_be_total(rep)  #215 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #227 (line in Coconut source)
+    def _coconut_case_def_exhaustiveness_check_0_2(rep: TypeRep) -> None:  #227 (line in Coconut source)
+        if _coconut.isinstance(rep, TypeRep):  #227 (line in Coconut source)
+            pass  #227 (line in Coconut source)
+        else:  #227 (line in Coconut source)
+            _coconut.match_must_be_total(rep)  #227 (line in Coconut source)
 
-else:  #215 (line in Coconut source)
-    @_coconut_tco  #215 (line in Coconut source)
-    @_coconut_mark_as_match  #216 (line in Coconut source)
-    def _tycon_name(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #215 (line in Coconut source)
+else:  #227 (line in Coconut source)
+    @_coconut_tco  #227 (line in Coconut source)
+    @_coconut_mark_as_match  #228 (line in Coconut source)
+    def _tycon_name(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #227 (line in Coconut source)
 
-        _coconut_match_check_4 = False  # type: _coconut.bool  #215 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #215 (line in Coconut source)
-        if _coconut_match_first_arg is not _coconut_sentinel:  #215 (line in Coconut source)
-            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #215 (line in Coconut source)
-        if TYPE_CHECKING:  #215 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #215 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #215 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #215 (line in Coconut source)
-        if not _coconut_match_check_4:  #217 (line in Coconut source)
-            if not TYPE_CHECKING:  #217 (line in Coconut source)
-                _coconut_case_fact_3 = (_coconut_match_args_len == 1)  #217 (line in Coconut source)
-            if TYPE_CHECKING or _coconut_case_fact_3 and (_coconut.isinstance(_coconut_match_args[0], TypeRep)):  #217 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #217 (line in Coconut source)
-                _coconut_match_set_name_tycon = _coconut_sentinel  #217 (line in Coconut source)
-                if TYPE_CHECKING:  #217 (line in Coconut source)
-                    tycon = _coconut_sentinel  #217 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #217 (line in Coconut source)
-                    _coconut_match_temp_39 = _coconut_match_args[0]  #217 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_39, TypeRep):  #217 (line in Coconut source)
-                        _coconut_match_temp_40 = _coconut_match_data_fields(_coconut_match_temp_39, TypeRep, 'TypeRep', 2)  #217 (line in Coconut source)
-                        if _coconut_match_temp_40 is not None:  #217 (line in Coconut source)
-                            _coconut_match_set_name_tycon = _coconut_match_temp_40[0]  #217 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #217 (line in Coconut source)
-                                _coconut_match_check_4 = True  #217 (line in Coconut source)
-                if _coconut_match_check_4:  #217 (line in Coconut source)
-                    if _coconut_match_set_name_tycon is not _coconut_sentinel:  #217 (line in Coconut source)
-                        tycon = _coconut_match_set_name_tycon  #217 (line in Coconut source)
-                if _coconut_match_check_4 and not (tycon is list):  #217 (line in Coconut source)
-                    _coconut_match_check_4 = False  #217 (line in Coconut source)
+        _coconut_match_check_4 = False  # type: _coconut.bool  #227 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #227 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #227 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #227 (line in Coconut source)
+        if TYPE_CHECKING:  #227 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #227 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #227 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #227 (line in Coconut source)
+        if not _coconut_match_check_4:  #229 (line in Coconut source)
+            if not TYPE_CHECKING:  #229 (line in Coconut source)
+                _coconut_case_fact_3 = (_coconut_match_args_len == 1)  #229 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_3 and (_coconut.isinstance(_coconut_match_args[0], TypeRep)):  #229 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #229 (line in Coconut source)
+                _coconut_match_set_name_tycon = _coconut_sentinel  #229 (line in Coconut source)
+                if TYPE_CHECKING:  #229 (line in Coconut source)
+                    tycon = _coconut_sentinel  #229 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #229 (line in Coconut source)
+                    _coconut_match_temp_39 = _coconut_match_args[0]  #229 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_39, TypeRep):  #229 (line in Coconut source)
+                        _coconut_match_temp_40 = _coconut_match_data_fields(_coconut_match_temp_39, TypeRep, 'TypeRep', 2)  #229 (line in Coconut source)
+                        if _coconut_match_temp_40 is not None:  #229 (line in Coconut source)
+                            _coconut_match_set_name_tycon = _coconut_match_temp_40[0]  #229 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #229 (line in Coconut source)
+                                _coconut_match_check_4 = True  #229 (line in Coconut source)
+                if _coconut_match_check_4:  #229 (line in Coconut source)
+                    if _coconut_match_set_name_tycon is not _coconut_sentinel:  #229 (line in Coconut source)
+                        tycon = _coconut_match_set_name_tycon  #229 (line in Coconut source)
+                if _coconut_match_check_4 and not (tycon is list):  #229 (line in Coconut source)
+                    _coconut_match_check_4 = False  #229 (line in Coconut source)
 
-            if _coconut_match_check_4:  #217 (line in Coconut source)
+            if _coconut_match_check_4:  #229 (line in Coconut source)
 
-                    if TYPE_CHECKING:  #217 (line in Coconut source)
-                        assert tycon is list  #217 (line in Coconut source)
-                    return "[]"  #217 (line in Coconut source)
+                    if TYPE_CHECKING:  #229 (line in Coconut source)
+                        assert tycon is list  #229 (line in Coconut source)
+                    return "[]"  #229 (line in Coconut source)
 
-        if not _coconut_match_check_4:  #218 (line in Coconut source)
-            if TYPE_CHECKING or _coconut_case_fact_3 and (_coconut.isinstance(_coconut_match_args[0], TypeRep)):  #218 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #218 (line in Coconut source)
-                _coconut_match_set_name_tycon = _coconut_sentinel  #218 (line in Coconut source)
-                _coconut_match_set_name_args = _coconut_sentinel  #218 (line in Coconut source)
-                if TYPE_CHECKING:  #218 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #218 (line in Coconut source)
-                    tycon = _coconut_sentinel  #218 (line in Coconut source)
-                    args = _coconut_sentinel  #218 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #218 (line in Coconut source)
-                    _coconut_match_temp_41 = _coconut_match_args[0]  #218 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_41, TypeRep):  #218 (line in Coconut source)
-                        _coconut_match_temp_42 = _coconut_match_data_fields(_coconut_match_temp_41, TypeRep, 'TypeRep', 2)  #218 (line in Coconut source)
-                        if _coconut_match_temp_42 is not None:  #218 (line in Coconut source)
-                            _coconut_match_set_name_tycon = _coconut_match_temp_42[0]  #218 (line in Coconut source)
-                            _coconut_match_set_name_args = _coconut_match_temp_42[1]  #218 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #218 (line in Coconut source)
-                                _coconut_match_check_4 = True  #218 (line in Coconut source)
-                if _coconut_match_check_4:  #218 (line in Coconut source)
-                    if _coconut_match_set_name_tycon is not _coconut_sentinel:  #218 (line in Coconut source)
-                        tycon = _coconut_match_set_name_tycon  #218 (line in Coconut source)
-                    if _coconut_match_set_name_args is not _coconut_sentinel:  #218 (line in Coconut source)
-                        args = _coconut_match_set_name_args  #218 (line in Coconut source)
-                if _coconut_match_check_4 and not (tycon is tuple):  #218 (line in Coconut source)
-                    _coconut_match_check_4 = False  #218 (line in Coconut source)
+        if not _coconut_match_check_4:  #230 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_3 and (_coconut.isinstance(_coconut_match_args[0], TypeRep)):  #230 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #230 (line in Coconut source)
+                _coconut_match_set_name_tycon = _coconut_sentinel  #230 (line in Coconut source)
+                _coconut_match_set_name_args = _coconut_sentinel  #230 (line in Coconut source)
+                if TYPE_CHECKING:  #230 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #230 (line in Coconut source)
+                    tycon = _coconut_sentinel  #230 (line in Coconut source)
+                    args = _coconut_sentinel  #230 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #230 (line in Coconut source)
+                    _coconut_match_temp_41 = _coconut_match_args[0]  #230 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_41, TypeRep):  #230 (line in Coconut source)
+                        _coconut_match_temp_42 = _coconut_match_data_fields(_coconut_match_temp_41, TypeRep, 'TypeRep', 2)  #230 (line in Coconut source)
+                        if _coconut_match_temp_42 is not None:  #230 (line in Coconut source)
+                            _coconut_match_set_name_tycon = _coconut_match_temp_42[0]  #230 (line in Coconut source)
+                            _coconut_match_set_name_args = _coconut_match_temp_42[1]  #230 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #230 (line in Coconut source)
+                                _coconut_match_check_4 = True  #230 (line in Coconut source)
+                if _coconut_match_check_4:  #230 (line in Coconut source)
+                    if _coconut_match_set_name_tycon is not _coconut_sentinel:  #230 (line in Coconut source)
+                        tycon = _coconut_match_set_name_tycon  #230 (line in Coconut source)
+                    if _coconut_match_set_name_args is not _coconut_sentinel:  #230 (line in Coconut source)
+                        args = _coconut_match_set_name_args  #230 (line in Coconut source)
+                if _coconut_match_check_4 and not (tycon is tuple):  #230 (line in Coconut source)
+                    _coconut_match_check_4 = False  #230 (line in Coconut source)
 
-            if _coconut_match_check_4:  #218 (line in Coconut source)
+            if _coconut_match_check_4:  #230 (line in Coconut source)
 
-                    if TYPE_CHECKING:  #218 (line in Coconut source)
-                        assert tycon is tuple  #218 (line in Coconut source)
-                    return "(" + "," * max(len(args) - 1, 0) + ")"  #218 (line in Coconut source)
+                    if TYPE_CHECKING:  #230 (line in Coconut source)
+                        assert tycon is tuple  #230 (line in Coconut source)
+                    return "(" + "," * max(len(args) - 1, 0) + ")"  #230 (line in Coconut source)
 
-        if not _coconut_match_check_4:  #219 (line in Coconut source)
-            if TYPE_CHECKING or _coconut_case_fact_3 and (_coconut.isinstance(_coconut_match_args[0], TypeRep)):  #219 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #219 (line in Coconut source)
-                _coconut_match_set_name_tycon = _coconut_sentinel  #219 (line in Coconut source)
-                if TYPE_CHECKING:  #219 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #219 (line in Coconut source)
-                    tycon = _coconut_sentinel  #219 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #219 (line in Coconut source)
-                    _coconut_match_temp_43 = _coconut_match_args[0]  #219 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_43, TypeRep):  #219 (line in Coconut source)
-                        _coconut_match_temp_44 = _coconut_match_data_fields(_coconut_match_temp_43, TypeRep, 'TypeRep', 2)  #219 (line in Coconut source)
-                        if _coconut_match_temp_44 is not None:  #219 (line in Coconut source)
-                            _coconut_match_set_name_tycon = _coconut_match_temp_44[0]  #219 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #219 (line in Coconut source)
-                                _coconut_match_check_4 = True  #219 (line in Coconut source)
-                if _coconut_match_check_4:  #219 (line in Coconut source)
-                    if _coconut_match_set_name_tycon is not _coconut_sentinel:  #219 (line in Coconut source)
-                        tycon = _coconut_match_set_name_tycon  #219 (line in Coconut source)
-                if _coconut_match_check_4 and not (tycon is _Callable):  #219 (line in Coconut source)
-                    _coconut_match_check_4 = False  #219 (line in Coconut source)
+        if not _coconut_match_check_4:  #231 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_3 and (_coconut.isinstance(_coconut_match_args[0], TypeRep)):  #231 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #231 (line in Coconut source)
+                _coconut_match_set_name_tycon = _coconut_sentinel  #231 (line in Coconut source)
+                if TYPE_CHECKING:  #231 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #231 (line in Coconut source)
+                    tycon = _coconut_sentinel  #231 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #231 (line in Coconut source)
+                    _coconut_match_temp_43 = _coconut_match_args[0]  #231 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_43, TypeRep):  #231 (line in Coconut source)
+                        _coconut_match_temp_44 = _coconut_match_data_fields(_coconut_match_temp_43, TypeRep, 'TypeRep', 2)  #231 (line in Coconut source)
+                        if _coconut_match_temp_44 is not None:  #231 (line in Coconut source)
+                            _coconut_match_set_name_tycon = _coconut_match_temp_44[0]  #231 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #231 (line in Coconut source)
+                                _coconut_match_check_4 = True  #231 (line in Coconut source)
+                if _coconut_match_check_4:  #231 (line in Coconut source)
+                    if _coconut_match_set_name_tycon is not _coconut_sentinel:  #231 (line in Coconut source)
+                        tycon = _coconut_match_set_name_tycon  #231 (line in Coconut source)
+                if _coconut_match_check_4 and not (tycon is _Callable):  #231 (line in Coconut source)
+                    _coconut_match_check_4 = False  #231 (line in Coconut source)
 
-            if _coconut_match_check_4:  #219 (line in Coconut source)
+            if _coconut_match_check_4:  #231 (line in Coconut source)
 
-                    if TYPE_CHECKING:  #219 (line in Coconut source)
-                        assert tycon is _Callable  #219 (line in Coconut source)
-                    return "FUN"  #219 (line in Coconut source)
+                    if TYPE_CHECKING:  #231 (line in Coconut source)
+                        assert tycon is _Callable  #231 (line in Coconut source)
+                    return "FUN"  #231 (line in Coconut source)
 
-        if not _coconut_match_check_4:  #220 (line in Coconut source)
-            if TYPE_CHECKING or _coconut_case_fact_3 and (_coconut.isinstance(_coconut_match_args[0], TypeRep)):  #220 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #220 (line in Coconut source)
-                _coconut_match_set_name_tycon = _coconut_sentinel  #220 (line in Coconut source)
-                if TYPE_CHECKING:  #220 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #220 (line in Coconut source)
-                    tycon = _coconut_sentinel  #220 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #220 (line in Coconut source)
-                    _coconut_match_temp_45 = _coconut_match_args[0]  #220 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_45, TypeRep):  #220 (line in Coconut source)
-                        _coconut_match_temp_46 = _coconut_match_data_fields(_coconut_match_temp_45, TypeRep, 'TypeRep', 2)  #220 (line in Coconut source)
-                        if _coconut_match_temp_46 is not None:  #220 (line in Coconut source)
-                            _coconut_match_set_name_tycon = _coconut_match_temp_46[0]  #220 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #220 (line in Coconut source)
-                                _coconut_match_check_4 = True  #220 (line in Coconut source)
-                if _coconut_match_check_4:  #220 (line in Coconut source)
-                    if _coconut_match_set_name_tycon is not _coconut_sentinel:  #220 (line in Coconut source)
-                        tycon = _coconut_match_set_name_tycon  #220 (line in Coconut source)
+        if not _coconut_match_check_4:  #232 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_3 and (_coconut.isinstance(_coconut_match_args[0], TypeRep)):  #232 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #232 (line in Coconut source)
+                _coconut_match_set_name_tycon = _coconut_sentinel  #232 (line in Coconut source)
+                if TYPE_CHECKING:  #232 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #232 (line in Coconut source)
+                    tycon = _coconut_sentinel  #232 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #232 (line in Coconut source)
+                    _coconut_match_temp_45 = _coconut_match_args[0]  #232 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_45, TypeRep):  #232 (line in Coconut source)
+                        _coconut_match_temp_46 = _coconut_match_data_fields(_coconut_match_temp_45, TypeRep, 'TypeRep', 2)  #232 (line in Coconut source)
+                        if _coconut_match_temp_46 is not None:  #232 (line in Coconut source)
+                            _coconut_match_set_name_tycon = _coconut_match_temp_46[0]  #232 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #232 (line in Coconut source)
+                                _coconut_match_check_4 = True  #232 (line in Coconut source)
+                if _coconut_match_check_4:  #232 (line in Coconut source)
+                    if _coconut_match_set_name_tycon is not _coconut_sentinel:  #232 (line in Coconut source)
+                        tycon = _coconut_match_set_name_tycon  #232 (line in Coconut source)
 
-            if _coconut_match_check_4:  #220 (line in Coconut source)
+            if _coconut_match_check_4:  #232 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_con_name)(tycon)  #220 (line in Coconut source)
-
-
-
-        if _coconut_match_check_4 is False:  #215 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _tycon_name:', _coconut_match_args)  #215 (line in Coconut source)
+                    return _coconut_tail_call_of(_con_name)(tycon)  #232 (line in Coconut source)
 
 
 
+        if _coconut_match_check_4 is False:  #227 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _tycon_name:', _coconut_match_args)  #227 (line in Coconut source)
 
-@_coconut_tco  #223 (line in Coconut source)
-def typeRepTyCon(rep: TypeRep) -> TyCon:  #223 (line in Coconut source)
+
+
+
+@_coconut_tco  #235 (line in Coconut source)
+def typeRepTyCon(rep: TypeRep) -> TyCon:  #235 (line in Coconut source)
     """
     typeRepTyCon :: TypeRep -> TyCon
-    """  #226 (line in Coconut source)
-    return _coconut_tail_call_of(TyCon)(_tycon_name(rep), getattr(rep.tycon, "__module__", "builtins"))  #227 (line in Coconut source)
+    """  #238 (line in Coconut source)
+    return _coconut_tail_call_of(TyCon)(_tycon_name(rep), getattr(rep.tycon, "__module__", "builtins"))  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(typeRepTyCon)  #223 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(typeRepTyCon)  #235 (line in Coconut source)
 
 
-def typeRepArgs(rep: TypeRep) -> T.List[TypeRep]:  #230 (line in Coconut source)
+def typeRepArgs(rep: TypeRep) -> T.List[TypeRep]:  #242 (line in Coconut source)
     """
     typeRepArgs :: TypeRep -> [TypeRep]
-    """  #233 (line in Coconut source)
-    return list(rep.args)  #234 (line in Coconut source)
+    """  #245 (line in Coconut source)
+    return list(rep.args)  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(typeRepArgs)  #230 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(typeRepArgs)  #242 (line in Coconut source)
 
 
-def splitTyConApp(rep: TypeRep) -> (_coconut.typing.Tuple[TyCon, T.List[TypeRep]]):  #237 (line in Coconut source)
+def splitTyConApp(rep: TypeRep) -> (_coconut.typing.Tuple[TyCon, T.List[TypeRep]]):  #249 (line in Coconut source)
     """
     splitTyConApp :: TypeRep -> (TyCon, [TypeRep])
-    """  #240 (line in Coconut source)
-    return (typeRepTyCon(rep), typeRepArgs(rep))  #241 (line in Coconut source)
+    """  #252 (line in Coconut source)
+    return (typeRepTyCon(rep), typeRepArgs(rep))  #253 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitTyConApp)  #237 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitTyConApp)  #249 (line in Coconut source)
 
 
-@_coconut_tco  #244 (line in Coconut source)
-def funResultTy(fun: TypeRep, arg: TypeRep) -> Maybe:  #244 (line in Coconut source)
+@_coconut_tco  #256 (line in Coconut source)
+def funResultTy(fun: TypeRep, arg: TypeRep) -> Maybe:  #256 (line in Coconut source)
     """
     funResultTy :: TypeRep -> TypeRep -> Maybe TypeRep
     -- the result type of applying a function of type fun to an arg
-    """  #248 (line in Coconut source)
-    if fun.tycon is _Callable and _matches(arg, fun.args[0]):  #249 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(fun.args[1])  #249 (line in Coconut source)
-    return nothing  #249 (line in Coconut source)
+    """  #260 (line in Coconut source)
+    if fun.tycon is _Callable and _matches(arg, fun.args[0]):  #261 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(fun.args[1])  #261 (line in Coconut source)
+    return nothing  #261 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(funResultTy)  #244 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(funResultTy)  #256 (line in Coconut source)
 
 
-def showsTypeRep(rep: TypeRep) -> T.Any:  #252 (line in Coconut source)
+def showsTypeRep(rep: TypeRep) -> T.Any:  #264 (line in Coconut source)
     """
     showsTypeRep :: TypeRep -> ShowS
-    """  #255 (line in Coconut source)
-    return lambda s: _show_rep(0, rep) + s  #256 (line in Coconut source)
+    """  #267 (line in Coconut source)
+    return lambda s: _show_rep(0, rep) + s  #268 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsTypeRep)  #252 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsTypeRep)  #264 (line in Coconut source)
 
 
-def tyConName(tycon: TyCon) -> str:  #259 (line in Coconut source)
-    return tycon.tyConName  #259 (line in Coconut source)
+def tyConName(tycon: TyCon) -> str:  #271 (line in Coconut source)
+    return tycon.tyConName  #271 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tyConName)  #259 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tyConName)  #271 (line in Coconut source)
 
 
-def tyConModule(tycon: TyCon) -> str:  #262 (line in Coconut source)
-    return tycon.tyConModule  #262 (line in Coconut source)
+def tyConModule(tycon: TyCon) -> str:  #274 (line in Coconut source)
+    return tycon.tyConModule  #274 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tyConModule)  #262 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tyConModule)  #274 (line in Coconut source)
 
 
-__all__ = ["TypeRep", "TyCon", "typeOf", "typeRep", "cast", "eqT", "Refl", "typeRepTyCon", "typeRepArgs", "splitTyConApp", "funResultTy", "showsTypeRep", "tyConName", "tyConModule"]  #265 (line in Coconut source)
+heqT = eqT  #277 (line in Coconut source)
+
+
+@_coconut_tco  #280 (line in Coconut source)
+def gcast(from_: T.Any, to: T.Any, x: T.Any) -> Maybe:  #280 (line in Coconut source)
+    """
+    gcast :: forall a b t. (Typeable a, Typeable b) => t a -> Maybe (t b)
+    -- Just(x) if from_ and to are the same type (a value of type t(a), such
+    --  as a function, often can't say what a is, so this takes both types)
+    """  #285 (line in Coconut source)
+    if typeRep(from_) == typeRep(to):  #286 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(x)  #286 (line in Coconut source)
+    return nothing  #286 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gcast)  #280 (line in Coconut source)
+
+
+@_coconut_tco  #289 (line in Coconut source)
+def mkFunTy(arg: TypeRep, res: TypeRep) -> TypeRep:  #289 (line in Coconut source)
+    """
+    mkFunTy :: TypeRep -> TypeRep -> TypeRep
+    """  #292 (line in Coconut source)
+    return _coconut_tail_call_of(_fun_rep)([arg,], res)  #293 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkFunTy)  #289 (line in Coconut source)
+
+
+def tyConPackage(tycon: TyCon) -> str:  #296 (line in Coconut source)
+    """
+    tyConPackage :: TyCon -> String
+    -- the top-level package of the type's module
+    """  #300 (line in Coconut source)
+    return tycon.tyConModule.partition(".")[0]  #301 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tyConPackage)  #296 (line in Coconut source)
+
+
+def rnfTypeRep(rep: TypeRep) -> T.Tuple[()]:  #304 (line in Coconut source)
+    """
+    rnfTypeRep :: TypeRep -> ()
+    -- (Python has already evaluated rep)
+    """  #308 (line in Coconut source)
+    return ()  #309 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rnfTypeRep)  #304 (line in Coconut source)
+
+
+__all__ = ["TypeRep", "TyCon", "typeOf", "typeRep", "cast", "eqT", "Refl", "typeRepTyCon", "typeRepArgs", "splitTyConApp", "funResultTy", "showsTypeRep", "tyConName", "tyConModule", "HRefl", "eqTypeRep", "heqT", "gcast", "mkFunTy", "tyConPackage", "rnfTypeRep"]  #312 (line in Coconut source)

@@ -1,0 +1,100 @@
+"""
+System.Mem.Weak: weak pointers, whose value is only there for as long as
+something else is using their key, and finalizers.
+
+    ptr = unIO(mkWeakPtr(obj, Just(putStrLn("obj is gone"))))
+    unIO(deRefWeak(ptr)) == Just(obj)   # until the last reference to obj goes away
+
+The key has to be an object that Python can refer to weakly, so not an
+int, str, list, or tuple (nor a data value, which is a tuple).
+"""
+
+import typing as T
+import weakref as _weakref
+
+from prelude.base.types import Maybe, Unit, Just, nothing
+from prelude.base.io import IO, unIO
+
+
+class Weak[A]:
+    """
+    data Weak v
+    -- a weak pointer to a value of type v
+    """
+    __slots__ = ("_finalizer",)
+
+    def __init__(self, key: T.Any, value: T.Any -> A, finalizer: Maybe[IO[T.Any]]) -> None:
+        self._finalizer = _weakref.finalize(key, _finalize, value, finalizer)  # NOQA (initialization)
+        self._finalizer.atexit = False  # NOQA (initialization)
+
+    def __repr__(self) -> str = "<Weak>"
+
+
+case def _finalize:
+    type(value: T.Any -> T.Any, finalizer: Maybe[IO[T.Any]]) -> None
+    case(_, Just(io)) = unIO(io) ?? None
+    case(_, _) = None
+
+
+def mkWeak[A](key: T.Any, value: A, finalizer: Maybe[IO[T.Any]] = nothing) -> IO[Weak[A]] =
+    """
+    mkWeak :: k -> v -> Maybe (IO ()) -> IO (Weak v)
+    -- a weak pointer to value, which it keeps alive for as long as key is;
+    --  finalizer runs when key goes away. If value refers to key, then key
+    --  never does (which GHC avoids), unless value is key
+    """
+    IO(() => Weak(key, ident if value is key else const(value), finalizer))
+
+
+def mkWeakPtr[A](key: A, finalizer: Maybe[IO[T.Any]] = nothing) -> IO[Weak[A]] =
+    """
+    mkWeakPtr :: k -> Maybe (IO ()) -> IO (Weak k)
+    """
+    mkWeak(key, key, finalizer)
+
+
+def mkWeakPair[K, A](key: K, value: A, finalizer: Maybe[IO[T.Any]] = nothing) -> IO[Weak[(K; A)]] =
+    """
+    mkWeakPair :: k -> v -> Maybe (IO ()) -> IO (Weak (k, v))
+    """
+    IO(() => Weak(key, (k => (k, value)), finalizer))
+
+
+def addFinalizer(key: T.Any, finalizer: IO[T.Any]) -> IO[Unit] =
+    """
+    addFinalizer :: key -> IO () -> IO ()
+    """
+    mkWeakPtr(key, Just(finalizer)).__fmap__(_ => ())
+
+
+def _deref(ptr: Weak[T.Any]) -> Maybe[T.Any] =
+    match ptr._finalizer.peek():
+        case (key, _, (value, _), _) = Just(value(key))
+        case _ = nothing
+
+
+def deRefWeak[A](ptr: Weak[A]) -> IO[Maybe[A]] =
+    """
+    deRefWeak :: Weak v -> IO (Maybe v)
+    -- the value, or Nothing if the key is gone (or finalize was called)
+    """
+    IO(() => _deref(ptr))
+
+
+def \finalize(ptr: Weak[T.Any]) -> IO[Unit] =
+    """
+    finalize :: Weak v -> IO ()
+    -- runs ptr's finalizer now, unless it has already run
+    """
+    IO(() => ptr._finalizer() ?? ())
+
+
+__all__ = [
+    "Weak",
+    "mkWeak",
+    "mkWeakPtr",
+    "mkWeakPair",
+    "addFinalizer",
+    "deRefWeak",
+    "finalize",
+]

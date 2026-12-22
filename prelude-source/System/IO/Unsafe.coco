@@ -2,7 +2,7 @@
 System.IO.Unsafe: escape hatches out of IO.
 """
 
-from prelude.base.io import IO, unIO
+from prelude.base.io import IO, unIO, fixIO  # NOQA (re-exported)
 
 
 def unsafePerformIO[A](io: IO[A]) -> A =
@@ -24,8 +24,14 @@ def unsafeInterleaveIO[A](io: IO[A]) -> IO[A] =
     IO(() => unIO(io))
 
 
+#: unsafeFixIO :: (a -> IO a) -> IO a
+#: -- fixIO is as unsafe here
+unsafeFixIO = fixIO
+
+
 __all__ = [
     "unsafePerformIO",
     "unsafeDupablePerformIO",
     "unsafeInterleaveIO",
+    "unsafeFixIO",
 ]

@@ -1,0 +1,4 @@
+"""
+GHC: the parts of GHC's own modules that are useful outside the compiler
+(GHC.Stack, GHC.Conc, GHC.Exts, GHC.Float, and GHC.Records).
+"""

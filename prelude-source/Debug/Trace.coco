@@ -3,10 +3,13 @@ Debug.Trace: printing debugging messages to stderr from pure code.
 """
 
 import typing as T
+import logging as _logging
 import sys as _sys
 
 from prelude.base.show import show
 from prelude.base.classes import pure
+from prelude.base.io import IO
+from prelude.base.types import Unit
 
 
 def _emit(msg: str) -> None:
@@ -77,8 +80,51 @@ def traceIO(msg: str) -> T.Any =
     """
     traceIO :: String -> IO ()
     """
-    from prelude.base.io import IO
     IO(() => _emit(msg) or ())
+
+
+def traceStack[A](msg: str, x: A) -> A:
+    """
+    traceStack :: String -> a -> a
+    -- trace, with the call stack (see GHC.Stack)
+    """
+    from prelude.GHC.Stack import prettyCallStack, _stack_from
+    _emit(msg + "\n" + prettyCallStack(_stack_from(_sys._getframe(1))))
+    return x
+
+
+#: Where events go: GHC's eventlog is here a logger from Python's logging
+#:  module called "prelude.eventlog", which logs them as DEBUG messages.
+_eventlog = _logging.getLogger("prelude.eventlog")
+
+
+def traceEvent[A](msg: str, x: A) -> A =
+    """
+    traceEvent :: String -> a -> a
+    -- logs msg to the "prelude.eventlog" logger, and returns x
+    """
+    ident(x, side_effect=_ => _eventlog.debug(msg))
+
+
+def traceEventWith[A](func: A -> str, x: A) -> A =
+    """
+    traceEventWith :: (a -> String) -> a -> a
+    """
+    ident(x, side_effect=func ..> _eventlog.debug)
+
+
+def traceEventIO(msg: str) -> IO[Unit] =
+    """
+    traceEventIO :: String -> IO ()
+    """
+    IO(() => _eventlog.debug(msg) or ())
+
+
+traceMarker = traceEvent
+traceMarkerIO = traceEventIO
+
+#: flushEventLog :: IO ()
+flushEventLog: IO[Unit] = IO(() => ident((), side_effect=_ => consume(h.flush() for h in _eventlog.handlers)))
 
 
 __all__ = [
@@ -91,4 +137,11 @@ __all__ = [
     "traceM",
     "traceShowM",
     "traceIO",
+    "traceStack",
+    "traceEvent",
+    "traceEventWith",
+    "traceEventIO",
+    "flushEventLog",
+    "traceMarker",
+    "traceMarkerIO",
 ]

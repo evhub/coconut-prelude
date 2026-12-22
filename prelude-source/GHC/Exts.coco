@@ -1,0 +1,75 @@
+"""
+GHC.Exts: the functions behind list comprehensions with "then group"
+(the, groupWith, sortWith), and overloaded lists.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.types import error
+from prelude.base.foldable import toList
+from prelude.Data.List import sortOn
+from prelude.Data.Coerce import coerce  # NOQA (re-exported)
+from prelude.Data.Ord import Down  # NOQA (re-exported)
+
+
+def the[A](xs: A$[]) -> A =
+    """
+    the :: Eq a => [a] -> a
+    -- the element that every element of xs is equal to
+    """
+    items = list(xs)
+    (
+        error("GHC.Exts.the: empty list") if not items
+        else items[0] if all_equal(items)
+        else error("GHC.Exts.the: non-identical list")
+    )
+
+
+def sortWith[A](key: A -> T.Any, xs: A$[]) -> A$[] =
+    """
+    sortWith :: Ord b => (a -> b) -> [a] -> [a]
+    """
+    sortOn(key, xs)
+
+
+def groupWith[A](key: A -> T.Any, xs: A$[]) -> T.List[T.List[A]] =
+    """
+    groupWith :: Ord b => (a -> b) -> [a] -> [[a]]
+    -- the elements with each key, in the order of the keys
+    """
+    (
+        collectby(key, xs)
+        |> .items()
+        |> sorted$(key=.[0])
+        |> map$(.[1])
+        |> list
+    )
+
+
+def fromList[A](tp: type, xs: A$[]) -> T.Any =
+    """
+    fromList :: IsList l => [Item l] -> l
+    -- the tp with the elements xs (a __fromList__ static method overrides
+    --  how it's made)
+    """
+    method(tp, "__fromList__")(xs) if tp `defines` "__fromList__" else tp(xs)
+
+
+def fromListN[A](tp: type, n: int, xs: A$[]) -> T.Any =
+    """
+    fromListN :: IsList l => Int -> [Item l] -> l
+    """
+    fromList(tp, xs)
+
+
+__all__ = [
+    "the",
+    "sortWith",
+    "groupWith",
+    "fromList",
+    "fromListN",
+    "toList",
+    "coerce",
+    "Down",
+]

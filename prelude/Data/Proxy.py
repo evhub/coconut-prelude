@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8f9e988f
+# __coconut_hash__ = 0x486df5f1
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Proxy.coco by the Coconut compiler; edit that file rather than this one.
@@ -166,7 +166,12 @@ def asProxyTypeOf(x: T.Any, proxy: Proxy) -> T.Any:  #35 (line in Coconut source
     return x  #39 (line in Coconut source)
 
 
+#: data KProxy t = KProxy
+#: -- a Proxy for a kind, which Python doesn't tell apart from a type
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asProxyTypeOf)  #35 (line in Coconut source)
 
 
-__all__ = ["Proxy", "asProxyTypeOf"]  #42 (line in Coconut source)
+KProxy = Proxy  #44 (line in Coconut source)
+
+
+__all__ = ["Proxy", "asProxyTypeOf", "KProxy"]  #47 (line in Coconut source)

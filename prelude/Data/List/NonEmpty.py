@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa56f5e6c
+# __coconut_hash__ = 0x9dbf18e5
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Data/List/NonEmpty.coco by the Coconut compiler; edit that file rather than this one.
@@ -1007,4 +1007,16 @@ def sconcat(ne: NonEmpty[T.Any]) -> T.Any:  #498 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sconcat)  #498 (line in Coconut source)
 
 
-__all__ = ["NonEmpty", "nonEmpty", "fromList", "toList", "head", "tail", "last", "init", "cons", "uncons", "length", "map", "reverse", "sort", "sortBy", "sortWith", "groupBy", "group", "groupWith", "groupAllWith", "zip", "zipWith", "unzip", "sconcat", "singleton", "at", "append", "appendList", "prependList", "unfoldr", "intersperse", "scanl", "scanr", "scanl1", "scanr1", "transpose", "inits", "tails", "inits1", "tails1", "insert", "take", "drop", "splitAt", "takeWhile", "dropWhile", "span", "break_", "filter", "partition", "isPrefixOf", "nubBy", "nub", "sortOn", "groupBy1", "group1", "groupWith1", "groupAllWith1", "permutations", "permutations1", "xor", "some1"]  #505 (line in Coconut source)
+@_coconut_tco  #505 (line in Coconut source)
+def compareLength(ne: NonEmpty[T.Any], n: int) -> T.Any:  #505 (line in Coconut source)
+    """
+    compareLength :: NonEmpty a -> Int -> Ordering
+    -- only looks at as much of ne as it has to
+    """  #509 (line in Coconut source)
+    return _coconut_tail_call_of(_L.compareLength)(ne.tail, n - 1)  #510 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compareLength)  #505 (line in Coconut source)
+
+
+__all__ = ["NonEmpty", "nonEmpty", "fromList", "toList", "head", "tail", "last", "init", "cons", "uncons", "length", "map", "reverse", "sort", "sortBy", "sortWith", "groupBy", "group", "groupWith", "groupAllWith", "zip", "zipWith", "unzip", "sconcat", "singleton", "at", "append", "appendList", "prependList", "unfoldr", "intersperse", "scanl", "scanr", "scanl1", "scanr1", "transpose", "inits", "tails", "inits1", "tails1", "insert", "take", "drop", "splitAt", "takeWhile", "dropWhile", "span", "break_", "filter", "partition", "isPrefixOf", "nubBy", "nub", "sortOn", "groupBy1", "group1", "groupWith1", "groupAllWith1", "permutations", "permutations1", "xor", "some1", "compareLength"]  #513 (line in Coconut source)

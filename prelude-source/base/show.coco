@@ -154,7 +154,7 @@ case def showPrec:
     case(d, x `isinstance` complex) = _paren(d > 6, showPrec(7, x.real) + " :+ " + showPrec(7, x.imag))
     case(_, x `isinstance` str) = showLitString(x)
     case(d, x `_is_data`) = _show_data(d, x)
-    case(_, x if x `isinstance` tuple and len(x) == 1) = "Solo " + showPrec(11, x[0])
+    case(d, x if x `isinstance` tuple and len(x) == 1) = _paren(d > 10, "MkSolo " + showPrec(11, x[0]))
     case(_, x `isinstance` tuple) = _show_items(x, "(", ")")
     case(d, x `isinstance` _Mapping) = _paren(
         d > 10, "fromList " + _show_items(_sorted_if_possible(x.items(), .[0]), "[", "]")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3f2d8c05
+# __coconut_hash__ = 0x50378c6e
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Tuple.coco by the Coconut compiler; edit that file rather than this one.
@@ -80,11 +80,43 @@ else:
 
 
 
-from prelude.base.types import fst  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.types import snd  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.types import curry  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.types import uncurry  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.types import swap  # NOQA (re-exported)  #5 (line in Coconut source)
+
+from prelude.base.types import fst  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.base.types import snd  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.base.types import curry  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.base.types import uncurry  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.base.types import swap  # NOQA (re-exported)  #6 (line in Coconut source)
 
 
-__all__ = ["fst", "snd", "curry", "uncurry", "swap"]  #14 (line in Coconut source)
+#: data Solo a = MkSolo a
+#: -- Python's tuple of one element
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #17 (line in Coconut source)
+if TYPE_CHECKING:  #17 (line in Coconut source)
+    Solo: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[_coconut_typevar_A_0,])'  #17 (line in Coconut source)
+else:  #17 (line in Coconut source)
+    Solo = _coconut_type_alias('Solo', '(_coconut.typing.Tuple[_coconut_typevar_A_0,])', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #17 (line in Coconut source)
+
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #20 (line in Coconut source)
+
+def MkSolo(x: _coconut_typevar_A_1) -> Solo[_coconut_typevar_A_1]:  #20 (line in Coconut source)
+    return (x,)  #20 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(MkSolo)  #20 (line in Coconut source)
+
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #23 (line in Coconut source)
+
+def getSolo(solo: Solo[_coconut_typevar_A_2]) -> _coconut_typevar_A_2:  #23 (line in Coconut source)
+    """
+    getSolo :: Solo a -> a
+    """  #26 (line in Coconut source)
+    return solo[0]  #27 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSolo)  #23 (line in Coconut source)
+
+
+__all__ = ["fst", "snd", "curry", "uncurry", "swap", "Solo", "MkSolo", "getSolo"]  #30 (line in Coconut source)

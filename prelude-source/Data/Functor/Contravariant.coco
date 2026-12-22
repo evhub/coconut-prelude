@@ -9,7 +9,7 @@ available as custom operators.
 import typing as T
 
 from prelude.base.types import compare
-from prelude.base.classes import mappend, mempty
+from prelude.base.classes import \fmap, mappend, mempty
 from prelude.base.newtype import Wrapper
 
 
@@ -139,6 +139,14 @@ getEquivalence = .getEquivalence
 getOp = .getOp
 
 
+def phantom(x: T.Any) -> T.Any =
+    """
+    phantom :: (Functor f, Contravariant f) => f a -> f b
+    -- anything that's both can't contain an a
+    """
+    contramap(const(()), fmap(const(()), x))
+
+
 __all__ = [
     "Contravariant",
     "contramap",
@@ -157,4 +165,5 @@ __all__ = [
     "getComparison",
     "getEquivalence",
     "getOp",
+    "phantom",
 ]

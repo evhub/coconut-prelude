@@ -1,0 +1,256 @@
+"""Tests for the GHC modules, weak pointers, and the other small modules and functions of base."""
+
+import typing as T
+import gc
+import logging
+import math
+import os
+import sys
+
+import prelude.Data.List as L
+import prelude.Data.List.NonEmpty as NE
+import prelude.System.Environment.Blank as Blank
+from prelude import IO, Just, nothing, unIO, do, show, liftA2, \fmap, seqM, eq, lt, gt
+from prelude.Control.Applicative import WrappedMonad, WrappedArrow
+from prelude.Control.Arrow import Kleisli
+from prelude.Control.Concurrent import (
+    forkIO,
+    killThread,
+    waitThread,
+    threadWaitRead,
+    mkWeakThreadId,
+    getNumCapabilities,
+)
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, newMVar, takeMVar, putMVar, mkWeakMVar
+from prelude.Control.Monad.ST import fixST, runST
+from prelude.Control.Monad.ST.Lazy import strictToLazyST
+from prelude.Control.Monad.ST.Unsafe import unsafeIOToST
+from prelude.Control.Monad.Writer.CPS import runWriter, tell
+from prelude.Data.Containers.ListUtils import nubOrd, nubOrdOn
+from prelude.Data.IORef import newIORef, mkWeakIORef, readIORef, modifyIORef
+from prelude.Data.Int import Int
+from prelude.Data.Monoid import Sum, Any
+from prelude.Data.Semigroup import stimesIdempotentMonoid
+from prelude.Data.String import fromString
+from prelude.Data.Tuple import MkSolo, getSolo
+from prelude.Data.Type.Coercion import Coercion, coerceWith, sym
+from prelude.Data.Type.Equality import Refl, castWith, testEquality as equality
+from prelude.Data.Typeable import gcast, mkFunTy, typeRep, tyConPackage, typeRepTyCon
+from prelude.Data.Word import Word8, bitReverse8, bitReverse32
+from prelude.Debug.Trace import traceEvent, traceStack
+from prelude.GHC.Conc import threadStatus, labelThread, threadLabel, ThreadBlocked, ThreadFinished, BlockedOnMVar
+from prelude.GHC.Exts import the, sortWith, groupWith, fromList
+from prelude.GHC.Float import (
+    castDoubleToWord64,
+    castWord64ToDouble,
+    castFloatToWord32,
+    castWord32ToFloat,
+    double2Float,
+)
+from prelude.GHC.Records import getField, hasField
+from prelude.GHC.Stack import callStack, getCallStack, prettyCallStack, popCallStack, emptyCallStack, CallStack
+from prelude.Numeric import log1p, expm1, log1pexp, log1mexp
+from prelude.System.Environment import withProgName, getProgName, getExecutablePath
+from prelude.System.Mem.StableName import makeStableName, eqStableName, hashStableName
+from prelude.System.Mem.Weak import mkWeak, mkWeakPtr, deRefWeak, finalize, addFinalizer
+from prelude.Text.Printf import printfString, FieldFormat, formatArg, vFmt
+from prelude.Text.Read.Lex import numberToFixed, numberToRangedRational, Number
+from prelude.tests.helpers import raised
+
+
+class Key:
+    """Something that can be referred to weakly."""
+
+
+def test_weak_pointers() -> None:
+    log = unIO(newIORef(0))
+    count_up = modifyIORef(log, (.+1))
+
+    def use_key() -> T.Any:
+        key = Key()
+        ptr = unIO(mkWeakPtr(key, Just(count_up)))
+        value = unIO(mkWeak(key, "value"))
+        unIO(addFinalizer(key, count_up))
+        assert unIO(deRefWeak(ptr)) == Just(key)
+        assert unIO(deRefWeak(value)) == Just("value")
+        assert unIO(readIORef(log)) == 0
+        return (ptr, value)
+
+    ptr, value = use_key()
+    gc.collect()
+    assert unIO(deRefWeak(ptr)) == nothing == unIO(deRefWeak(value))
+    assert unIO(readIORef(log)) == 2
+    kept = Key()
+    early = unIO(mkWeakPtr(kept, Just(count_up)))
+    unIO(finalize(early) `seqM` finalize(early))
+    assert unIO(readIORef(log)) == 3 and unIO(deRefWeak(early)) == nothing
+    mvar = unIO(newMVar(1))
+    assert unIO(deRefWeak(unIO(mkWeakMVar(mvar, count_up)))) == Just(mvar)
+    assert unIO(deRefWeak(unIO(mkWeakIORef(log, count_up)))) == Just(log)
+
+
+def test_stable_names() -> None:
+    xs, ys = [1], [1]
+    names = [unIO(makeStableName(x)) for x in (xs, xs, ys)]
+    assert eqStableName(names[0], names[1]) and not eqStableName(names[0], names[2])
+    assert hashStableName(names[0]) == hashStableName(names[1])
+
+
+def stack_here() -> CallStack:
+    stack = callStack()
+    return stack
+
+
+def outer_call() -> CallStack:
+    stack = stack_here()
+    return stack
+
+
+def test_call_stacks(capsys: T.Any) -> None:
+    stack = outer_call()
+    names = [name for name, _ in getCallStack(stack)]
+    assert names[:3] == ["stack_here", "outer_call", "test_call_stacks"]
+    loc = getCallStack(stack)[0][1]
+    assert loc.srcLocModule.endswith("test_ghc_modules") and loc.srcLocFile.endswith("test_ghc_modules.coco")
+    assert prettyCallStack(stack).splitlines()[0] == "CallStack (from HasCallStack):"
+    assert "  stack_here, called at " in prettyCallStack(stack)
+    assert len(getCallStack(popCallStack(stack))) == len(names) - 1
+    assert prettyCallStack(emptyCallStack) == ""
+    assert traceStack("here", 5) == 5
+    assert capsys.readouterr().err.startswith("here\nCallStack (from HasCallStack):\n  test_call_stacks, called at")
+
+
+def test_threads() -> None:
+    @do
+    async def statuses() -> IO[T.List[T.Any]]:
+        mvar: MVar[int] = await newEmptyMVar
+        tid = await forkIO(takeMVar(mvar))
+        await labelThread(tid, "waiter")
+        label = await threadLabel(tid)
+        await IO(() => __import__("time").sleep(0.05))
+        blocked = await threadStatus(tid)
+        weak = await mkWeakThreadId(tid)
+        same = await deRefWeak(weak)
+        await putMVar(mvar, 1)
+        await waitThread(tid)
+        finished = await threadStatus(tid)
+        return IO.__pure__([label, blocked, same == Just(tid), finished])
+
+    assert unIO(statuses()) == [Just("waiter"), ThreadBlocked(BlockedOnMVar()), True, ThreadFinished()]
+    r, w = os.pipe()
+    os.write(w, b"x")
+    assert unIO(threadWaitRead(r)) == ()
+    assert os.read(r, 1) == b"x"
+    # waiting for a file descriptor can be interrupted
+    waiter = unIO(forkIO(threadWaitRead(r)))
+    unIO(killThread(waiter) `seqM` waitThread(waiter))
+    os.close(r)
+    os.close(w)
+    assert unIO(getNumCapabilities) >= 1
+
+
+def test_exts_and_records() -> None:
+    assert the([1, 1, 1]) == 1
+    assert "non-identical" in str(raised(=> the([1, 2])))
+    assert "empty list" in str(raised(=> the([])))
+    assert sortWith((-), [1, 3, 2]) == [3, 2, 1]
+    assert groupWith((.%2), [1, 2, 3, 4]) == [[2, 4], [1, 3]]
+    assert fromList(frozenset, [1, 1]) == frozenset([1])
+    assert getField("x", Just(3)) == 3 and hasField("x", Just(3)) and not hasField("y", Just(3))
+
+
+def test_numeric() -> None:
+    assert castDoubleToWord64(1.0) == 0x3FF0000000000000
+    assert castWord64ToDouble(castDoubleToWord64(math.pi)) == math.pi
+    assert castFloatToWord32(1.0) == 0x3F800000 and castWord32ToFloat(0x3F800000) == 1.0
+    assert double2Float(0.1) != 0.1 and abs(double2Float(0.1) - 0.1) < 1e-8
+    assert double2Float(1e300) == math.inf and double2Float(-1e300) == -math.inf
+    assert log1p(1e-20) == 1e-20 == expm1(1e-20)
+    assert log1pexp(1000) == 1000 and abs(log1pexp(0) - math.log(2)) < 1e-15
+    assert abs(log1mexp(-1e-20) - math.log(1e-20)) < 1e-9 and log1mexp(-1000) == 0
+    assert bitReverse8(0b00010011) == 0b11001000 and type(bitReverse8(1)) is Word8
+    assert bitReverse32(1) == 1 << 31
+    assert Int(2**63 - 1) + 1 == -(2**63)
+
+
+def test_lists() -> None:
+    assert L.compareLength([1, 2], 2) == eq
+    assert L.compareLength(count(), 5) == gt
+    assert L.compareLength([], 1) == lt and L.compareLength([], -1) == gt
+    assert L.inits1([1, 2]) == [NE.fromList([1]), NE.fromList([1, 2])]
+    assert L.tails1([1, 2]) == [NE.fromList([1, 2]), NE.fromList([2])]
+    assert NE.compareLength(NE.fromList([1, 2]), 3) == lt
+    assert nubOrd([2, 1, 2]) == [2, 1] and nubOrdOn((.%3), [1, 4, 2]) == [1, 2]
+
+
+def test_types() -> None:
+    assert castWith(Refl(), 1) == 1
+    assert equality(typeRep(int), typeRep(int)) == Just(Refl())
+    assert equality(typeRep(int), typeRep(str)) == nothing
+    to_sums = Coercion(T.List[int], T.List[Sum[int]])
+    assert coerceWith(to_sums, [1, 2]) == [Sum(1), Sum(2)]
+    assert coerceWith(sym(to_sums), [Sum(1)]) == [1]
+    assert gcast(int, int, [1]) == Just([1]) and gcast(int, str, [1]) == nothing
+    assert show(mkFunTy(typeRep(int), typeRep(str))) == "Integer -> [Char]"
+    assert tyConPackage(typeRepTyCon(typeRep(Just))) == "prelude"
+
+
+def test_small_things() -> None:
+    assert show(Just(MkSolo(1))) == "Just (MkSolo 1)" and getSolo(MkSolo(1)) == 1
+    assert fromString("ab") == "ab" and fromString("ab", bytes) == b"ab"
+    assert raised(=> fromString("ab", int)) `isinstance` TypeError
+    assert stimesIdempotentMonoid(0, Any(True)) == Any(False)
+    assert stimesIdempotentMonoid(3, Any(True)) == Any(True)
+    assert runST(fixST(xs => IO.__pure__(5))) == 5
+    assert runST(strictToLazyST(unsafeIOToST(IO.__pure__(1)))) == 1
+    assert runWriter(tell("log"))[1] == "log"
+    assert unIO(withProgName("prog", getProgName)) == "prog" != unIO(getProgName)
+    assert unIO(getExecutablePath) == sys.executable
+
+
+def test_blank_environment(monkeypatch: T.Any) -> None:
+    monkeypatch.delenv("PRELUDE_TEST", raising=False)
+    assert unIO(Blank.getEnv("PRELUDE_TEST")) == nothing
+    assert unIO(Blank.getEnvDefault("PRELUDE_TEST", "d")) == "d"
+    unIO(Blank.setEnv("PRELUDE_TEST", "", True))
+    assert unIO(Blank.getEnv("PRELUDE_TEST")) == Just("")
+    unIO(Blank.setEnv("PRELUDE_TEST", "new", False))
+    assert unIO(Blank.getEnv("PRELUDE_TEST")) == Just("")
+
+
+def test_wrapped_applicatives() -> None:
+    wrapped = liftA2((+), WrappedMonad(Just(1)), WrappedMonad(Just(2)))
+    assert wrapped.unwrapMonad == Just(3)
+    assert fmap((.+1), WrappedMonad([1, 2])).unwrapMonad == [2, 3]
+    both = liftA2((,), WrappedArrow((.+1)), WrappedArrow((.*2)))
+    assert both.unwrapArrow(5) == (6, 10)
+    safe = Kleisli(def (x: int) => Just(x) if x > 0 else nothing)
+    assert liftA2((+), WrappedArrow(safe), WrappedArrow(safe)).unwrapArrow.runKleisli(2) == Just(4)
+
+
+data Money(cents: int):
+    def __formatArg__(self, fmt: FieldFormat) -> str = formatArg(f"${self.cents / 100:.2f}", vFmt("s", fmt))
+
+
+def test_printf_and_lexing(caplog: T.Any) -> None:
+    assert printfString("[%8v|%-8v]", Money(250), Money(5)) == "[   $2.50|$0.05   ]"
+    assert formatArg(5, FieldFormat(Just(4), nothing, "0", "d")) == "0005"
+    assert numberToFixed(3, Number(12.5)) == Just((12, 500))
+    assert numberToFixed(2, Number(7)) == Just((7, 0)) and numberToFixed(0, Number(7.5)) == Just((7, 0))
+    assert numberToFixed(2, Number(1e30)) == nothing
+    assert numberToRangedRational((-5, 5), Number(1e30)) == nothing
+    assert numberToRangedRational((-5, 5), Number(0.5)) == Just(1 / 2)
+    with caplog.at_level(logging.DEBUG, logger="prelude.eventlog"):
+        assert traceEvent("event", 1) == 1
+    assert caplog.messages == ["event"]
+
+
+def test_show_functions() -> None:
+    from prelude.base.instances import _instances
+    before = dict(_instances)
+    try:
+        import prelude.Text.Show.Functions  # NOQA (imported for its instance)
+        assert show([(.+1), len]) == "[<function>,<function>]"
+    finally:
+        _instances.clear()  # NOQA (so that other tests don't see the instance)
+        _instances.update(before)  # NOQA (so that other tests don't see the instance)

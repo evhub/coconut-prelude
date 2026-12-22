@@ -1,0 +1,27 @@
+"""
+Data.Containers.ListUtils: removing duplicates from lists efficiently.
+"""
+
+import typing as T
+
+from prelude.Data.List import nubOrd, _like  # NOQA (re-exported)
+
+
+def nubOrdOn[A](key: A -> T.Any, xs: A$[]) -> A$[] =
+    """
+    nubOrdOn :: Ord b => (a -> b) -> [a] -> [a]
+    -- keeps the first element for each (hashable) key
+    """
+    _like(xs, collectby(key, xs, reduce_func=(x, _) => x).values())
+
+
+nubInt = nubOrd
+nubIntOn = nubOrdOn
+
+
+__all__ = [
+    "nubOrd",
+    "nubOrdOn",
+    "nubInt",
+    "nubIntOn",
+]

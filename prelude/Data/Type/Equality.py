@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4f6173b6
+# __coconut_hash__ = 0xa98693a5
 
 # Compiled with Coconut version 3.4.0-post_dev10
-# This file was compiled from ../../prelude-source/System/Environment.coco by the Coconut compiler; edit that file rather than this one.
+# This file was compiled from ../../../prelude-source/Data/Type/Equality.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-System.Environment: the program's arguments and environment variables.
+Data.Type.Equality: evidence that two types are the same.
+
+Haskell uses a Refl to convince the type checker; at runtime, all that
+matters is whether there is one, so the functions that use it ignore it.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -17,7 +20,7 @@ import sys as _coconut_sys
 import os as _coconut_os
 _coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -80,126 +83,69 @@ else:
 
 
 
-if TYPE_CHECKING:  #5 (line in Coconut source)
-    import typing as T  #5 (line in Coconut source)
-else:  #5 (line in Coconut source)
-    try:  #5 (line in Coconut source)
-        T = _coconut.typing  #5 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
-import os as _os  #6 (line in Coconut source)
-import sys as _sys  #7 (line in Coconut source)
 
-from prelude.base.io import IO  #9 (line in Coconut source)
-from prelude.base.io import unIO  #9 (line in Coconut source)
-from prelude.base.types import Maybe  #10 (line in Coconut source)
-from prelude.base.types import Unit  #10 (line in Coconut source)
-from prelude.base.types import Just  #10 (line in Coconut source)
-from prelude.base.types import nothing  #10 (line in Coconut source)
+from prelude.base.types import Maybe  #9 (line in Coconut source)
+from prelude.Data.Typeable import Refl  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.Typeable import HRefl  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.Typeable import TypeRep  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.Typeable import eqT  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.Typeable import heqT  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.Typeable import eqTypeRep  # NOQA (re-exported)  #10 (line in Coconut source)
 
 
-#: getArgs :: IO [String]
-getArgs: IO[_coconut.typing.Sequence[str]] = IO(lambda: _sys.argv[1:])  #14 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #14 (line in Coconut source)
-
-#: getProgName :: IO String
-getProgName: IO[str] = IO(lambda: _os.path.basename(_sys.argv[0]) if _sys.argv else "")  #17 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #17 (line in Coconut source)
-
-#: getEnvironment :: IO [(String, String)]
-getEnvironment: IO[T.List[(_coconut.typing.Tuple[str, str])]] = IO(lambda: list(_os.environ.items()))  #20 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #20 (line in Coconut source)
-
-
-@_coconut_tco  #23 (line in Coconut source)
-def lookupEnv(name: str) -> IO[Maybe[str]]:  #23 (line in Coconut source)
+def sym(refl: Refl) -> Refl:  #13 (line in Coconut source)
     """
-    lookupEnv :: String -> IO (Maybe String)
-    """  #26 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: Just(_os.environ[name]) if name in _os.environ else nothing)  #27 (line in Coconut source)
+    sym :: (a :~: b) -> (b :~: a)
+    """  #16 (line in Coconut source)
+    return refl  #17 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupEnv)  #23 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sym)  #13 (line in Coconut source)
 
 
-def _get_env(name: str) -> str:  #30 (line in Coconut source)
-    if name not in _os.environ:  #31 (line in Coconut source)
-        raise OSError(name + ": getEnv: does not exist (no environment variable)")  #32 (line in Coconut source)
-    return _os.environ[name]  #33 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_env)  #30 (line in Coconut source)
-
-
-@_coconut_tco  #36 (line in Coconut source)
-def getEnv(name: str) -> IO[str]:  #36 (line in Coconut source)
+def trans(_: Refl, refl: Refl) -> Refl:  #20 (line in Coconut source)
     """
-    getEnv :: String -> IO String
-    -- raises an IOError if the variable isn't set
-    """  #40 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _get_env(name))  #41 (line in Coconut source)
+    trans :: (a :~: b) -> (b :~: c) -> (a :~: c)
+    """  #23 (line in Coconut source)
+    return refl  #24 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getEnv)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(trans)  #20 (line in Coconut source)
 
 
-def _set_env(name: str, value: str) -> T.Tuple[()]:  #44 (line in Coconut source)
-    if value:  #45 (line in Coconut source)
-        _os.environ[name] = value  # NOQA (setting the environment is the point)  #46 (line in Coconut source)
-    else:  #47 (line in Coconut source)
-        _os.environ.pop(name, None)  # NOQA (unsetting the environment is the point)  #48 (line in Coconut source)
-    return ()  #49 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #27 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_env)  #44 (line in Coconut source)
-
-
-@_coconut_tco  #52 (line in Coconut source)
-def setEnv(name: str, value: str) -> IO[Unit]:  #52 (line in Coconut source)
+def castWith(_: Refl, x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #27 (line in Coconut source)
     """
-    setEnv :: String -> String -> IO ()
-    -- as in Haskell, setting a variable to "" unsets it
-    """  #56 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _set_env(name, value))  #57 (line in Coconut source)
+    castWith :: (a :~: b) -> a -> b
+    """  #30 (line in Coconut source)
+    return x  #31 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setEnv)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(castWith)  #27 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def unsetEnv(name: str) -> IO[Unit]:  #60 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #34 (line in Coconut source)
+
+def gcastWith(_: Refl, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #34 (line in Coconut source)
     """
-    unsetEnv :: String -> IO ()
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _set_env(name, ""))  #64 (line in Coconut source)
+    gcastWith :: (a :~: b) -> ((a ~ b) => r) -> r
+    """  #37 (line in Coconut source)
+    return x  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsetEnv)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gcastWith)  #34 (line in Coconut source)
 
 
-def _with_args(args: T.List[str], action: T.Any) -> T.Any:  #67 (line in Coconut source)
-    old_argv = _sys.argv  #68 (line in Coconut source)
-    _sys.argv = [old_argv[0] if old_argv else "",] + list(args)  # NOQA (temporarily replacing argv)  #69 (line in Coconut source)
-    try:  #70 (line in Coconut source)
-        return unIO(action)  #71 (line in Coconut source)
-    finally:  #72 (line in Coconut source)
-        _sys.argv = old_argv  # NOQA (restoring argv)  #73 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_args)  #67 (line in Coconut source)
-
-
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #76 (line in Coconut source)
-
-@_coconut_tco  #76 (line in Coconut source)
-def withArgs(args: T.List[str], action: IO[_coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #76 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def testEquality(x: TypeRep, y: TypeRep) -> Maybe[Refl]:  #41 (line in Coconut source)
     """
-    withArgs :: [String] -> IO a -> IO a
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _with_args(args, action))  #80 (line in Coconut source)
+    testEquality :: TestEquality f => f a -> f b -> Maybe (a :~: b)  -- at f = TypeRep
+    """  #44 (line in Coconut source)
+    return _coconut_tail_call_of(eqTypeRep)(x, y)  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withArgs)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(testEquality)  #41 (line in Coconut source)
 
 
-__all__ = ["getArgs", "getProgName", "getEnvironment", "lookupEnv", "getEnv", "setEnv", "unsetEnv", "withArgs"]  #83 (line in Coconut source)
+__all__ = ["Refl", "HRefl", "sym", "trans", "castWith", "gcastWith", "testEquality", "eqT", "heqT"]  #48 (line in Coconut source)

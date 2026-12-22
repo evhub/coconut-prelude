@@ -5,7 +5,7 @@ Control.Monad.ST: the strict state-thread monad, for local mutable state
 
 import typing as T
 
-from prelude.base.io import IO, asIO, unIO
+from prelude.base.io import IO, asIO, unIO, fixIO
 
 
 #: ST computations are IO actions, run (safely, if their references don't
@@ -23,8 +23,14 @@ def runST(st: T.Any) -> T.Any =
 stToIO = asIO
 
 
+#: fixST :: (a -> ST s a) -> ST s a
+#: -- (its function receives a thunk, as fixIO's does)
+fixST = fixIO
+
+
 __all__ = [
     "ST",
     "runST",
     "stToIO",
+    "fixST",
 ]

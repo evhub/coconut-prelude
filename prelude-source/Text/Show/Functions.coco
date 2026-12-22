@@ -1,0 +1,26 @@
+"""
+Text.Show.Functions: importing this module makes show work on functions,
+as "<function>" (show otherwise falls back to their Python repr).
+"""
+
+import types as _types
+
+from prelude.base.instances import instance
+
+
+@instance(
+    _types.FunctionType,
+    _types.BuiltinFunctionType,
+    _types.MethodType,
+    type(ident$(None)),
+    type((.+1)),
+    type(.x),
+    type(.[0]),
+    type(ident ..> ident),
+)
+class ShowFunction:
+    """instance Show (a -> b)"""
+    def __showsPrec__(self, d: int) -> str -> str = s => "<function>" + s
+
+
+__all__: list[str] = []

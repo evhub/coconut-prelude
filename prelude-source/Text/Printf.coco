@@ -11,7 +11,8 @@ printf: %d %i %u %c %s %v %x %X %o %b %e %E %f %F %g %G %%, with the flags
 import typing as T
 import re as _re
 
-from prelude.base.types import Unit, ErrorCall, Just, nothing
+from prelude.base.types import Maybe, Unit, ErrorCall, Just, nothing
+from prelude.base.instances import defines, method
 from prelude.base.io import IO, stdout, _write
 from prelude.base.show import show
 from prelude.Numeric import showEFloat, showFFloat, showGFloat, showFFloatAlt, showGFloatAlt, showIntAtBase
@@ -66,8 +67,37 @@ case def _default_conv:
     case(_) = "g"
 
 
+def _maybe(x: int?) -> Maybe[int] = nothing if x is None else Just(x)
+
+
+data FieldFormat(
+    fmtWidth: Maybe[int] = nothing,
+    fmtPrecision: Maybe[int] = nothing,
+    fmtFlags: str = "",
+    fmtChar: str = "v",
+):
+    """
+    data FieldFormat
+    -- what a format specifier asks for: a width, a precision, any of the
+    --  flags -+ 0#, and the formatting character
+    """
+
+
+class PrintfArg(T.Protocol):
+    """
+    class PrintfArg a where
+        formatArg :: a -> FieldFormatter
+    -- how printf formats a type: __formatArg__ gets the FieldFormat and
+    --  returns the string (usually by passing it on to formatArg with
+    --  something printf can format already)
+    """
+    def __formatArg__(self, fmt: FieldFormat, /) -> str: ...
+
+
 case def _format_one:
     type(flags: str, width: int?, prec: int?, conv: str, arg: T.Any) -> str
+    case(flags, width, prec, conv, arg if arg `defines` "__formatArg__") =
+        method(arg, "__formatArg__")(FieldFormat(_maybe(width), _maybe(prec), flags, conv))
     case(flags, width, prec, "v", arg) = _format_one(flags, width, prec, _default_conv(arg), arg)
     case(flags, width, _, "c", arg) = _pad("", "", str(arg), width, "-" in flags, False)
     case(flags, width, prec, "s", arg) =
@@ -149,8 +179,43 @@ def hPrintf(handle: T.Any, fmt: str, *args: T.Any) -> IO[Unit] =
     IO(() => _write(handle, printfString(fmt, *args), "hPrintf"))
 
 
+def formatArg(x: T.Any, fmt: FieldFormat) -> str =
+    """
+    formatArg :: PrintfArg a => a -> FieldFormatter
+    -- x formatted as printf would with that specifier
+    """
+    _format_one(fmt.fmtFlags, _from_maybe(fmt.fmtWidth), _from_maybe(fmt.fmtPrecision), fmt.fmtChar, x)
+
+
+def _from_maybe(x: Maybe[int]) -> int? = x.x if x `isinstance` Just else None
+
+
+formatString = formatArg
+formatChar = formatArg
+formatInt = formatArg
+formatInteger = formatArg
+formatRealFloat = formatArg
+
+
+def vFmt(char: str, fmt: FieldFormat) -> FieldFormat =
+    """
+    vFmt :: Char -> FieldFormat -> FieldFormat
+    -- fmt, with %v standing for %char
+    """
+    FieldFormat(fmt.fmtWidth, fmt.fmtPrecision, fmt.fmtFlags, char) if fmt.fmtChar == "v" else fmt
+
+
 __all__ = [
     "printf",
     "printfString",
     "hPrintf",
+    "PrintfArg",
+    "FieldFormat",
+    "formatArg",
+    "formatString",
+    "formatChar",
+    "formatInt",
+    "formatInteger",
+    "formatRealFloat",
+    "vFmt",
 ]

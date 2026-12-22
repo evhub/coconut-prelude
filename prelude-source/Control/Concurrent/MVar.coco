@@ -11,6 +11,7 @@ from prelude.base.io import IO
 from prelude.base.classes import bind, seqM, pure
 from prelude.Control.Exception import mask, mask_, onException, BlockedIndefinitelyOnMVar
 from prelude.base.masking import _masked, _wait_on
+from prelude.System.Mem.Weak import Weak, mkWeakPtr
 
 
 class MVar[A]:
@@ -207,6 +208,15 @@ def modifyMVarMasked_[A](mvar: MVar[A], func: A -> IO[A]) -> IO[Unit] =
     mask_(takeMVar(mvar) `bind` (value => onException(func(value), putMVar(mvar, value)) `bind` putMVar$(mvar)))
 
 
+def mkWeakMVar[A](mvar: MVar[A], finalizer: IO[T.Any]) -> IO[Weak[MVar[A]]] =
+    """
+    mkWeakMVar :: MVar a -> IO () -> IO (Weak (MVar a))
+    -- a weak pointer to it, with a finalizer to run when nothing refers to
+    --  it any more
+    """
+    mkWeakPtr(mvar, Just(finalizer))
+
+
 __all__ = [
     "MVar",
     "newMVar",
@@ -225,4 +235,5 @@ __all__ = [
     "withMVarMasked",
     "modifyMVarMasked",
     "modifyMVarMasked_",
+    "mkWeakMVar",
 ]

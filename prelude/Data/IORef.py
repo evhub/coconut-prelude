@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5668f7f7
+# __coconut_hash__ = 0x6baec798
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/IORef.coco by the Coconut compiler; edit that file rather than this one.
@@ -90,120 +90,138 @@ else:  #5 (line in Coconut source)
 import threading as _threading  #6 (line in Coconut source)
 
 from prelude.base.types import Unit  #8 (line in Coconut source)
+from prelude.base.types import Just  #8 (line in Coconut source)
 from prelude.base.io import IO  #9 (line in Coconut source)
 from prelude.base.masking import _masked  #10 (line in Coconut source)
+from prelude.System.Mem.Weak import Weak  #11 (line in Coconut source)
+from prelude.System.Mem.Weak import mkWeakPtr  #11 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #13 (line in Coconut source)
-class IORef(_coconut.typing.Generic[_coconut_typevar_A_0]):  #13 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #14 (line in Coconut source)
+class IORef(_coconut.typing.Generic[_coconut_typevar_A_0]):  #14 (line in Coconut source)
     """
     data IORef a
     -- a mutable reference, only accessible through IO actions
-    """  #17 (line in Coconut source)
-    __slots__ = ("_value", "_lock", "__weakref__")  #18 (line in Coconut source)
+    """  #18 (line in Coconut source)
+    __slots__ = ("_value", "_lock", "__weakref__")  #19 (line in Coconut source)
 
-    def __init__(self, value: _coconut_typevar_A_0) -> None:  #20 (line in Coconut source)
-        self._value = value  # NOQA (IORef is mutable by design)  #21 (line in Coconut source)
-        self._lock = _threading.Lock()  # NOQA (IORef is mutable by design)  #22 (line in Coconut source)
-
-
-    def __repr__(self) -> str:  #24 (line in Coconut source)
-        return "<IORef>"  #24 (line in Coconut source)
+    def __init__(self, value: _coconut_typevar_A_0) -> None:  #21 (line in Coconut source)
+        self._value = value  # NOQA (IORef is mutable by design)  #22 (line in Coconut source)
+        self._lock = _threading.Lock()  # NOQA (IORef is mutable by design)  #23 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #24 (line in Coconut source)
-
-def _set(ref: IORef, value: T.Any) -> None:  #27 (line in Coconut source)
-    ref._value = value  # NOQA (IORef is mutable by design)  #28 (line in Coconut source)
+    def __repr__(self) -> str:  #25 (line in Coconut source)
+        return "<IORef>"  #25 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set)  #27 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #25 (line in Coconut source)
+
+def _set(ref: IORef, value: T.Any) -> None:  #28 (line in Coconut source)
+    ref._value = value  # NOQA (IORef is mutable by design)  #29 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set)  #28 (line in Coconut source)
 
-@_coconut_tco  #31 (line in Coconut source)
-def newIORef(x: _coconut_typevar_A_1) -> IO[IORef[_coconut_typevar_A_1]]:  #31 (line in Coconut source)
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #32 (line in Coconut source)
+
+@_coconut_tco  #32 (line in Coconut source)
+def newIORef(x: _coconut_typevar_A_1) -> IO[IORef[_coconut_typevar_A_1]]:  #32 (line in Coconut source)
     """
     newIORef :: a -> IO (IORef a)
-    """  #34 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: IORef(x))  #35 (line in Coconut source)
+    """  #35 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: IORef(x))  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newIORef)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newIORef)  #32 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #38 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #39 (line in Coconut source)
 
-@_coconut_tco  #38 (line in Coconut source)
-def readIORef(ref: IORef[_coconut_typevar_A_2]) -> IO[_coconut_typevar_A_2]:  #38 (line in Coconut source)
+@_coconut_tco  #39 (line in Coconut source)
+def readIORef(ref: IORef[_coconut_typevar_A_2]) -> IO[_coconut_typevar_A_2]:  #39 (line in Coconut source)
     """
     readIORef :: IORef a -> IO a
-    """  #41 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: ref._value)  #42 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: ref._value)  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readIORef)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readIORef)  #39 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #45 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #46 (line in Coconut source)
 
-@_coconut_tco  #45 (line in Coconut source)
-def writeIORef(ref: IORef[_coconut_typevar_A_3], x: _coconut_typevar_A_3) -> IO[Unit]:  #45 (line in Coconut source)
+@_coconut_tco  #46 (line in Coconut source)
+def writeIORef(ref: IORef[_coconut_typevar_A_3], x: _coconut_typevar_A_3) -> IO[Unit]:  #46 (line in Coconut source)
     """
     writeIORef :: IORef a -> a -> IO ()
-    """  #48 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _set(ref, x) or ())  #49 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _set(ref, x) or ())  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeIORef)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeIORef)  #46 (line in Coconut source)
 
 
-atomicWriteIORef = writeIORef  #52 (line in Coconut source)
+atomicWriteIORef = writeIORef  #53 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #55 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #56 (line in Coconut source)
 
-@_coconut_tco  #55 (line in Coconut source)
-def modifyIORef(ref: IORef[_coconut_typevar_A_4], func: _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_A_4]) -> IO[Unit]:  #55 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def modifyIORef(ref: IORef[_coconut_typevar_A_4], func: _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_A_4]) -> IO[Unit]:  #56 (line in Coconut source)
     """
     modifyIORef :: IORef a -> (a -> a) -> IO ()
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _set(ref, func(ref._value)) or ())  #59 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _set(ref, func(ref._value)) or ())  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyIORef)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyIORef)  #56 (line in Coconut source)
 
 
-modifyIORef_ = modifyIORef  #62 (line in Coconut source)
+modifyIORef_ = modifyIORef  #63 (line in Coconut source)
 
 
-def _atomic_modify(ref: IORef, func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]) -> T.Any:  #65 (line in Coconut source)
-    with ref._lock:  #66 (line in Coconut source)
-        new_value, result = func(ref._value)  #67 (line in Coconut source)
-        _set(ref, new_value)  #68 (line in Coconut source)
-    return result  #69 (line in Coconut source)
+def _atomic_modify(ref: IORef, func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]) -> T.Any:  #66 (line in Coconut source)
+    with ref._lock:  #67 (line in Coconut source)
+        new_value, result = func(ref._value)  #68 (line in Coconut source)
+        _set(ref, new_value)  #69 (line in Coconut source)
+    return result  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_atomic_modify)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_atomic_modify)  #66 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #72 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #73 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #73 (line in Coconut source)
 
-@_coconut_tco  #72 (line in Coconut source)
-def atomicModifyIORef(ref: IORef[_coconut_typevar_A_5], func: _coconut.typing.Callable[[_coconut_typevar_A_5], (_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_0])]) -> IO[_coconut_typevar_B_0]:  #72 (line in Coconut source)
+@_coconut_tco  #73 (line in Coconut source)
+def atomicModifyIORef(ref: IORef[_coconut_typevar_A_5], func: _coconut.typing.Callable[[_coconut_typevar_A_5], (_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_0])]) -> IO[_coconut_typevar_B_0]:  #73 (line in Coconut source)
     """
     atomicModifyIORef :: IORef a -> (a -> (a, b)) -> IO b
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _masked(lambda: _atomic_modify(ref, func)))  #76 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _masked(lambda: _atomic_modify(ref, func)))  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atomicModifyIORef)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atomicModifyIORef)  #73 (line in Coconut source)
 
 
-atomicModifyIORef_ = atomicModifyIORef  #79 (line in Coconut source)
+atomicModifyIORef_ = atomicModifyIORef  #80 (line in Coconut source)
 
 
-__all__ = ["IORef", "newIORef", "readIORef", "writeIORef", "atomicWriteIORef", "modifyIORef", "modifyIORef_", "atomicModifyIORef", "atomicModifyIORef_"]  #82 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #83 (line in Coconut source)
+
+@_coconut_tco  #83 (line in Coconut source)
+def mkWeakIORef(ref: IORef[_coconut_typevar_A_6], finalizer: IO[T.Any]) -> IO[Weak[IORef[_coconut_typevar_A_6]]]:  #83 (line in Coconut source)
+    """
+    mkWeakIORef :: IORef a -> IO () -> IO (Weak (IORef a))
+    -- a weak pointer to it, with a finalizer to run when nothing refers to
+    --  it any more
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of(mkWeakPtr)(ref, Just(finalizer))  #89 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakIORef)  #83 (line in Coconut source)
+
+
+__all__ = ["IORef", "newIORef", "readIORef", "writeIORef", "atomicWriteIORef", "modifyIORef", "modifyIORef_", "atomicModifyIORef", "atomicModifyIORef_", "mkWeakIORef"]  #92 (line in Coconut source)

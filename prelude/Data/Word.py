@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x85929603
+# __coconut_hash__ = 0x28877be3
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Word.coco by the Coconut compiler; edit that file rather than this one.
@@ -147,4 +147,55 @@ def byteSwap64(w: int) -> Word64:  #53 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(byteSwap64)  #53 (line in Coconut source)
 
 
-__all__ = ["Word", "Word8", "Word16", "Word32", "Word64", "byteSwap16", "byteSwap32", "byteSwap64"]  #60 (line in Coconut source)
+def _reversed_bits(w: int, size: int) -> int:  #60 (line in Coconut source)
+    return int("{_coconut_format_0:0{_coconut_format_1}b}".format(_coconut_format_0=(w % (1 << size)), _coconut_format_1=(size))[::-1], 2)  #61 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reversed_bits)  #60 (line in Coconut source)
+
+
+@_coconut_tco  #64 (line in Coconut source)
+def bitReverse8(w: int) -> Word8:  #64 (line in Coconut source)
+    """
+    bitReverse8 :: Word8 -> Word8
+    """  #67 (line in Coconut source)
+    return _coconut_tail_call_of(Word8)(_reversed_bits(w, 8))  #68 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitReverse8)  #64 (line in Coconut source)
+
+
+@_coconut_tco  #71 (line in Coconut source)
+def bitReverse16(w: int) -> Word16:  #71 (line in Coconut source)
+    """
+    bitReverse16 :: Word16 -> Word16
+    """  #74 (line in Coconut source)
+    return _coconut_tail_call_of(Word16)(_reversed_bits(w, 16))  #75 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitReverse16)  #71 (line in Coconut source)
+
+
+@_coconut_tco  #78 (line in Coconut source)
+def bitReverse32(w: int) -> Word32:  #78 (line in Coconut source)
+    """
+    bitReverse32 :: Word32 -> Word32
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call_of(Word32)(_reversed_bits(w, 32))  #82 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitReverse32)  #78 (line in Coconut source)
+
+
+@_coconut_tco  #85 (line in Coconut source)
+def bitReverse64(w: int) -> Word64:  #85 (line in Coconut source)
+    """
+    bitReverse64 :: Word64 -> Word64
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of(Word64)(_reversed_bits(w, 64))  #89 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitReverse64)  #85 (line in Coconut source)
+
+
+__all__ = ["Word", "Word8", "Word16", "Word32", "Word64", "byteSwap16", "byteSwap32", "byteSwap64", "bitReverse8", "bitReverse16", "bitReverse32", "bitReverse64"]  #92 (line in Coconut source)

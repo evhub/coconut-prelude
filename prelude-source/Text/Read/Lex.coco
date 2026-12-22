@@ -98,6 +98,27 @@ def readIntP(base: int, is_digit: str -> bool, digit_value: str -> int) -> ReadP
     readS_to_P(_N.readInt$(base, is_digit, digit_value))
 
 
+def numberToFixed(base: int, n: Number) -> Maybe[(int; int)] =
+    """
+    numberToFixed :: Integer -> Number -> Maybe (Integer, Integer)
+    -- the integer part of n, and its first base decimal places as an
+    --  integer (Nothing if it was written with an exponent, as 1.5e30 is)
+    """
+    nothing if "e" in repr(n.n) else Just((int(whole), int(frac[:base].ljust(base, "0") or "0"))) where:
+        whole, _, frac = repr(n.n).partition(".")
+
+
+def numberToRangedRational(exponents: (int; int), n: Number) -> Maybe[_Fraction] =
+    """
+    numberToRangedRational :: (Int, Int) -> Number -> Maybe Rational
+    -- numberToRational, or Nothing if n's power of 10 isn't in the range
+    """
+    Just(value) if value == 0 or low <= exponent <= high else nothing where:
+        low, high = exponents
+        value = numberToRational(n)
+        exponent = len(str(abs(int(value)))) if abs(value) >= 1 else -len(str(int(1 / abs(value)))) + 1 if value else 0
+
+
 __all__ = [
     "Lexeme",
     "Char",
@@ -118,4 +139,6 @@ __all__ = [
     "readDecP",
     "readHexP",
     "readBinP",
+    "numberToFixed",
+    "numberToRangedRational",
 ]

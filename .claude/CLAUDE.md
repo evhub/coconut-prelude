@@ -62,6 +62,7 @@ prelude-source/
 │   ├── show.coco, read.coco # Haskell-syntax show/read
 │   ├── trampoline.coco      # stack-safe interpreter for IO, State, Reader, and STM
 │   ├── io.coco              # the IO monad and basic I/O
+│   ├── masking.coco         # asynchronous exceptions: masking, throwTo, interruptible waits, deadlock detection
 │   ├── ioerror.coco         # IOErrorType and GHC's IOError fields on OSErrors
 │   ├── do_notation.coco     # do notation from async functions (or generators), and among
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
@@ -73,8 +74,9 @@ prelude-source/
 │                            #   Applicative, Exception, Arrow, Category, Concurrent (+ STM, Async, QSem), Parallel.Strategies, DeepSeq
 ├── Text/                    # Read (+ Lex), Show, Printf, ParserCombinators.ReadP/ReadPrec, Parsec (+ Expr, Token, Language)
 ├── Debug/                   # Debug.Trace
+├── GHC/                     # Stack, Records, Exts, Float, Conc
 ├── Test/                    # Test.QuickCheck
-├── System/                  # IO (+ Error), Exit, Environment, Timeout, Console.GetOpt, FilePath, Directory, Process, Random, CPUTime, Info, Mem
+├── System/                  # IO (+ Error), Exit, Environment, Timeout, Console.GetOpt, FilePath, Directory, Process, Random, CPUTime, Info, Mem (+ Weak, StableName)
 ├── Numeric/                 # Numeric and Numeric.Natural
 ├── Prettyprinter.coco       # Wadler/Leijen pretty printing (the prettyprinter package)
 ├── Pipes/                   # effectful streams (the pipes package): a frame-stack interpreter, + Pipes.Prelude's stages and folds
@@ -90,7 +92,7 @@ prelude-source/
 - **Sum types** are `union`s (generic where appropriate; variants are `data` statements, and shared methods go in a final `with:` block) so pyright checks exhaustiveness. `deriving(...)` in `util.coco` adds Ord/Enum/Bounded/Read.
 - **Effects** (`IO`, `State`, `Reader`, `STM`) wrap either a primitive or a `Bind` node, and run through `trampoline.drive`, which relies on Coconut's TCO for stack safety. The monad transformers (`Control/Monad/Trans/`) also build `Bind` nodes, which their tail-recursive `_run` loops unwind; `lift(m)`/`liftIO(io)` return `Lift`/`LiftIO` placeholders resolved by the transformer they're bound into.
 - **Searches and folds** that must not overflow the stack use small interpreters too: `Logic` is a `union` of computation nodes (`_Alt`, `_Bind`, `_Interleave`, …) that the mutually tail-recursive `_pull`/`_answer` evaluate with an explicit frame stack, `Parsec` parsers are interpreted the same way (`_parse`/`_reply`, with frames that implement Parsec's consumed/empty rules), `Prettyprinter` lays out a `Doc` with a tail-recursive `_best` over a stack of `(indent, flat?, doc)` items (with `_fits` doing the one-line lookahead), and the recursion schemes in `Data/Functor/Foldable.coco` unroll a structure into a flat table of layers and fold it from the leaves up.
-- **Asynchronous exceptions** (`Control/Exception.coco`): `throwTo` raises in another thread with `PyThreadState_SetAsyncExc`, or queues the exception while that thread is masked; `mask`/`restore` swap a per-thread masking state. Any new blocking operation should wait with `_wait_until(cond, ready)` (or call `_interruptible_point()` in its loop), so that it's interruptible as in GHC, and any new resource-handling combinator should be written with `mask` and `onException`, as `bracket` and `modifyMVar` are.
+- **Asynchronous exceptions** (`base/masking.coco`, used by `Control/Exception/`): `throwTo` raises in another thread with `PyThreadState_SetAsyncExc`, or queues the exception while that thread is masked; `mask`/`restore` swap a per-thread masking state, without locks. An exception can arrive between any two bytecodes, even between a lock's `__enter__` and its `with` block, so hold locks only inside `_masked`. Any new blocking operation should wait with `_wait_until(step, ready, blocked)` or `_wait_on(cond, ready, blocked)`, where `blocked` makes the exception for when nothing can ever wake it (deadlock detection), or, if something outside the prelude can wake it, call `_interruptible_point()` in its loop. Write any new resource-handling combinator with `mask` and `onException`, as `bracket` and `modifyMVar` are.
 - **`data` types are namedtuples**: `isinstance(x, tuple)` is true for them (use `_is_plain_tuple` to recognize Haskell tuples), and they iterate over their fields, and they have `tuple`'s methods (`__len__`, `__getitem__`, `__iter__`, …) unless a `data` body or a union's `with:` block overrides them.
 - **Containers**: lists, tuples, and strs are Haskell lists (`rebuild` keeps the input's type); any Mapping is accepted as a `Data.Map` (Functor/Foldable/Traversable over values), and Data.Map functions return Coconut `frozendict`s; frozensets are `Data.Set`.
 

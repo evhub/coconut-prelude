@@ -115,7 +115,10 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | --- | --- | --- |
 | `forkIO`, `ThreadId` | Coconut's parallelism is map-shaped (`thread_map`, `process_map`), with no way to start a task and come back for its result later (no spawn or future) | `threading.Thread` |
 | `async`/`wait` (async package) | Same. `thread_map` objects don't start until iterated, so they can't stand in for a future | a thread per `Async`, with an STM transaction that waits for its result, as in the async package |
-| Asynchronous exceptions (`throwTo`, `killThread`, `mask`, and cancellation in `race` and `timeout`) | No cancellation anywhere, and `thread_map` takes no timeout; Python itself only offers this through CPython's C API | `ctypes.pythonapi.PyThreadState_SetAsyncExc`, with a per-thread masking state that queues exceptions for masked threads; blocking operations (`takeMVar`, `atomically`, `threadDelay`) wait in short steps so that exceptions arrive promptly |
+| Asynchronous exceptions (`throwTo`, `killThread`, `mask`, and cancellation in `race` and `timeout`) | No cancellation anywhere, and `thread_map` takes no timeout; Python itself only offers this through CPython's C API | `ctypes.pythonapi.PyThreadState_SetAsyncExc`, with a per-thread masking state that queues exceptions for masked threads; blocking operations (`takeMVar`, `atomically`, `threadDelay`) wait in short steps so that exceptions arrive promptly. Python can deliver one between a lock's `__enter__` and its `with` block, so locks are only held while masked; and it ignores one that arrives in a finalizer or weakref callback, so `sys.unraisablehook` throws those again |
+| `BlockedIndefinitelyOnMVar`/`STM` (GHC's garbage collector finds the deadlock) | Python can't tell which threads could still wake one | every waiting thread registers what it's waiting for; if all of the program's threads are waiting, and none is ready, the blocked ones get the exception |
+| `HasCallStack` | no implicit parameters | `callStack()` reads Python's frames (`unfold` over `f_back`), leaving out Coconut's own, with line numbers in the Coconut source |
+| Weak pointers and finalizers (`System.Mem.Weak`) | none | `weakref.ref` and `weakref.finalize`; Python's built-in values, `data` types included (they're tuples), can't be referred to weakly |
 | `IOArray`, `STArray` (mutable arrays) | Coconut has no mutable collections of its own, only immutable ones and Python's | a Python `list` behind `IO` actions (`Data.Array.MArray`), with `# NOQA` on the two mutating lines |
 | `MVar`, `Chan`, `atomicModifyIORef` | No synchronization primitives, channels, or atomic references | `threading.Condition`, `queue.Queue`, `threading.Lock` |
 | `Data.Map` ordered queries (`lookupLT`, `split`, `elemAt`) and fast `insert` | `frozendict` is insertion-ordered, not a sorted or persistent tree, so updates copy | `bisect` over sorted keys |
@@ -143,5 +146,9 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | `makeLenses` | no anonymous records | `types.SimpleNamespace` of field lenses |
 | Recursion schemes in constant stack (Haskell relies on laziness and a deep stack) | no mutable array or `ST`-style local mutation construct | `Data.Functor.Foldable` unrolls the structure into a Python list that a `for` loop appends to as it iterates (a breadth-first queue), and folds it back up by filling in a list from the end (both marked `# NOQA`) |
 | `Read` | no parser combinators | a hand-written lexer and parser (and `Text.ParserCombinators.ReadP`) |
+
+## Left out
+
+Some of `base` has no meaning here, or is covered by something else: `Data.Kind`, `Data.Type.Ord`, `Data.Type.Bool`, and `GHC.TypeLits` (type-level programming), `GHC.Generics` (`Data.Data` covers its uses), `Type.Reflection` (see `Data.Typeable`), `Data.Array.Byte`, `hPutBuf`/`hGetBuf` (raw memory), `setNumCapabilities`, `AllocationLimitExceeded`, and `RecUpdError`.
 
 The Coconut bugs and feature requests these turned up are filed separately, each with a minimal reproduction.

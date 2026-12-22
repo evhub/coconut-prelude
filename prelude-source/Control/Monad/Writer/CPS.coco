@@ -1,0 +1,6 @@
+"""
+Control.Monad.Writer.CPS: the same as Control.Monad.Writer, which never builds up a chain of thunks.
+"""
+
+from prelude.Control.Monad.Writer import *  # NOQA (re-exported)
+from prelude.Control.Monad.Writer import __all__  # NOQA (re-exported)

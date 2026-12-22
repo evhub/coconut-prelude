@@ -39,7 +39,13 @@ def asProxyTypeOf(x: T.Any, proxy: Proxy) -> T.Any =
     x
 
 
+#: data KProxy t = KProxy
+#: -- a Proxy for a kind, which Python doesn't tell apart from a type
+KProxy = Proxy
+
+
 __all__ = [
     "Proxy",
     "asProxyTypeOf",
+    "KProxy",
 ]

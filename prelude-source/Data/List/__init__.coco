@@ -845,6 +845,33 @@ genericIndex = at
 genericReplicate = replicate
 
 
+def compareLength[A](xs: A$[], n: int) -> Ordering =
+    """
+    compareLength :: [a] -> Int -> Ordering
+    -- compare(length(xs), n), but only looking at as much of xs as it has
+    --  to (so xs can be infinite)
+    """
+    compare(sum(1 for _ in xs$[: n + 1]) if n >= 0 else 1, max(n, 0))
+
+
+def inits1[A](xs: A$[]) -> T.List[T.Any] =
+    """
+    inits1 :: [a] -> [NonEmpty a]
+    -- the non-empty prefixes of xs
+    """
+    from prelude.Data.List.NonEmpty import fromList
+    [fromList(ys) for ys in inits(xs)[1:]]
+
+
+def tails1[A](xs: A$[]) -> T.List[T.Any] =
+    """
+    tails1 :: [a] -> [NonEmpty a]
+    -- the non-empty suffixes of xs
+    """
+    from prelude.Data.List.NonEmpty import fromList
+    [fromList(ys) for ys in tails(xs)[:-1]]
+
+
 __all__ = [
     "cons",
     "chain",
@@ -972,4 +999,7 @@ __all__ = [
     "genericSplitAt",
     "genericIndex",
     "genericReplicate",
+    "compareLength",
+    "inits1",
+    "tails1",
 ]

@@ -1,0 +1,163 @@
+"""
+GHC.Stack: call stacks as values.
+
+Every Python function has a call stack, so there's no HasCallStack: calling
+callStack() anywhere gives the stack there, from the innermost call out,
+without the frames of Coconut's own runtime. In a module compiled from
+Coconut, locations are lines of the Coconut source. A function that made a
+tail call isn't on the stack, since Coconut optimizes tail calls (use
+--no-tco to see them all).
+"""
+
+import typing as T
+import linecache as _linecache
+import re as _re
+import sys as _sys
+import types as _types
+
+from prelude.base.types import ErrorCall
+from prelude.base.io import IO
+from prelude.base.masking import _unwind
+
+
+data SrcLoc(srcLocModule: str, srcLocFile: str, srcLocStartLine: int):
+    """
+    data SrcLoc
+    -- a place in the source (Python doesn't record packages or columns)
+    """
+
+
+data CallStack(calls: T.Tuple[(str; SrcLoc), ...] = ()):
+    """
+    data CallStack
+    -- the name of each function that was called and where it was called
+    --  from, innermost first
+    """
+    def __show__(self) -> str = prettyCallStack(self)
+
+
+emptyCallStack = CallStack()
+
+_source_line = _re.compile(r"#.*?(\d+) \(line in Coconut source\)$")
+
+
+def _location(frame: _types.FrameType, line: int) -> SrcLoc:
+    """Where in the source line of frame's code is."""
+    path = frame.f_code.co_filename
+    module = frame.f_globals.get("__name__", "?")
+    found = _source_line.search(_linecache.getline(path, line).rstrip())
+    return (
+        SrcLoc(module, path.removesuffix(".py") + ".coco", int(found.group(1))) if found
+        else SrcLoc(module, path, line)
+    )
+
+
+def _is_runtime(frame: _types.FrameType) -> bool =
+    """Whether frame is in Coconut's runtime (the header, or the __coconut__ module)."""
+    (
+        frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__"
+        or frame.f_code.co_name.startswith(("_coconut", "tail_call_optimized_func"))
+    )
+
+
+def _frames(innermost: _types.FrameType) -> _types.FrameType[] =
+    """The frames from innermost out, without Coconut's."""
+    (
+        unfold(_unwind, innermost)
+        |> filter$(frame => not _is_runtime(frame))
+        |> list
+    )
+
+
+def _stack_from(innermost: _types.FrameType) -> CallStack =
+    """The calls that led to innermost, each with where it was called from."""
+    CallStack(tuple(
+        (callee.f_code.co_name, _location(caller, caller.f_lineno))
+        for callee, caller in zip(frames, frames[1:])
+    )) where:
+        frames = _frames(innermost)
+
+
+def callStack() -> CallStack:
+    """
+    callStack :: HasCallStack => CallStack
+    -- the calls that led to the function that calls this
+    """
+    return _stack_from(_sys._getframe(1))
+
+
+def getCallStack(stack: CallStack) -> T.List[(str; SrcLoc)] =
+    """
+    getCallStack :: CallStack -> [([Char], SrcLoc)]
+    """
+    list(stack.calls)
+
+
+def fromCallSiteList(calls: (str; SrcLoc)$[]) -> CallStack =
+    """
+    fromCallSiteList :: [([Char], SrcLoc)] -> CallStack
+    """
+    CallStack(tuple(calls))
+
+
+def pushCallStack(call_site: (str; SrcLoc), stack: CallStack) -> CallStack =
+    """
+    pushCallStack :: ([Char], SrcLoc) -> CallStack -> CallStack
+    """
+    CallStack((call_site,) + stack.calls)
+
+
+def popCallStack(stack: CallStack) -> CallStack =
+    """
+    popCallStack :: CallStack -> CallStack
+    -- without the innermost call
+    """
+    CallStack(stack.calls[1:])
+
+
+def prettySrcLoc(loc: SrcLoc) -> str =
+    """
+    prettySrcLoc :: SrcLoc -> String
+    """
+    f"{loc.srcLocFile}:{loc.srcLocStartLine} in {loc.srcLocModule}"
+
+
+def prettyCallStack(stack: CallStack) -> str =
+    """
+    prettyCallStack :: CallStack -> String
+    """
+    "\n".join(
+        ["CallStack (from HasCallStack):"] + [f"  {name}, called at {prettySrcLoc(loc)}" for name, loc in stack.calls]
+    ) if stack.calls else ""
+
+
+def _current() -> T.List[str]:
+    return [f"{name} ({prettySrcLoc(loc)})" for name, loc in reversed(_stack_from(_sys._getframe(1)).calls)]
+
+
+#: currentCallStack :: IO [String]
+#: -- from the outermost call in
+currentCallStack: IO[T.List[str]] = IO(_current)
+
+
+def errorWithStackTrace(msg: str) -> T.NoReturn:
+    """
+    errorWithStackTrace :: String -> a
+    """
+    raise ErrorCall(msg + "\n" + prettyCallStack(_stack_from(_sys._getframe(1))))
+
+
+__all__ = [
+    "SrcLoc",
+    "CallStack",
+    "emptyCallStack",
+    "callStack",
+    "getCallStack",
+    "fromCallSiteList",
+    "pushCallStack",
+    "popCallStack",
+    "prettySrcLoc",
+    "prettyCallStack",
+    "currentCallStack",
+    "errorWithStackTrace",
+]

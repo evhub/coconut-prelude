@@ -204,6 +204,18 @@ data Refl():
     """
 
 
+#: data (a :: k1) :~~: (b :: k2) where HRefl :: a :~~: a
+#: -- Python's types don't have kinds, so it's the same as Refl
+HRefl = Refl
+
+
+def eqTypeRep(a: TypeRep, b: TypeRep) -> Maybe[Refl] =
+    """
+    eqTypeRep :: TypeRep a -> TypeRep b -> Maybe (a :~~: b)
+    """
+    Just(Refl()) if a == b else nothing
+
+
 def eqT(a: T.Any, b: T.Any) -> Maybe =
     """
     eqT :: forall a b. (Typeable a, Typeable b) => Maybe (a :~: b)
@@ -262,6 +274,41 @@ def tyConName(tycon: TyCon) -> str = tycon.tyConName
 def tyConModule(tycon: TyCon) -> str = tycon.tyConModule
 
 
+heqT = eqT
+
+
+def gcast(from_: T.Any, to: T.Any, x: T.Any) -> Maybe =
+    """
+    gcast :: forall a b t. (Typeable a, Typeable b) => t a -> Maybe (t b)
+    -- Just(x) if from_ and to are the same type (a value of type t(a), such
+    --  as a function, often can't say what a is, so this takes both types)
+    """
+    Just(x) if typeRep(from_) == typeRep(to) else nothing
+
+
+def mkFunTy(arg: TypeRep, res: TypeRep) -> TypeRep =
+    """
+    mkFunTy :: TypeRep -> TypeRep -> TypeRep
+    """
+    _fun_rep([arg], res)
+
+
+def tyConPackage(tycon: TyCon) -> str =
+    """
+    tyConPackage :: TyCon -> String
+    -- the top-level package of the type's module
+    """
+    tycon.tyConModule.partition(".")[0]
+
+
+def rnfTypeRep(rep: TypeRep) -> T.Tuple[()] =
+    """
+    rnfTypeRep :: TypeRep -> ()
+    -- (Python has already evaluated rep)
+    """
+    ()
+
+
 __all__ = [
     "TypeRep",
     "TyCon",
@@ -277,4 +324,11 @@ __all__ = [
     "showsTypeRep",
     "tyConName",
     "tyConModule",
+    "HRefl",
+    "eqTypeRep",
+    "heqT",
+    "gcast",
+    "mkFunTy",
+    "tyConPackage",
+    "rnfTypeRep",
 ]

@@ -57,6 +57,38 @@ def byteSwap64(w: int) -> Word64 =
     Word64(int.from_bytes(int(Word64(w)).to_bytes(8, "little"), "big"))
 
 
+def _reversed_bits(w: int, size: int) -> int =
+    int(f"{w % (1 << size):0{size}b}"[::-1], 2)
+
+
+def bitReverse8(w: int) -> Word8 =
+    """
+    bitReverse8 :: Word8 -> Word8
+    """
+    Word8(_reversed_bits(w, 8))
+
+
+def bitReverse16(w: int) -> Word16 =
+    """
+    bitReverse16 :: Word16 -> Word16
+    """
+    Word16(_reversed_bits(w, 16))
+
+
+def bitReverse32(w: int) -> Word32 =
+    """
+    bitReverse32 :: Word32 -> Word32
+    """
+    Word32(_reversed_bits(w, 32))
+
+
+def bitReverse64(w: int) -> Word64 =
+    """
+    bitReverse64 :: Word64 -> Word64
+    """
+    Word64(_reversed_bits(w, 64))
+
+
 __all__ = [
     "Word",
     "Word8",
@@ -66,4 +98,8 @@ __all__ = [
     "byteSwap16",
     "byteSwap32",
     "byteSwap64",
+    "bitReverse8",
+    "bitReverse16",
+    "bitReverse32",
+    "bitReverse64",
 ]

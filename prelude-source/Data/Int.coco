@@ -91,6 +91,15 @@ class FixedInt(_IntBase):
     def __bitSize__(self) -> int = self._bits
 
 
+class Int(FixedInt):
+    """
+    data Int -- a 64-bit signed integer
+    -- (functions here that return an Int, such as length, return a Python
+    --  int; use this for arithmetic that has to overflow like Haskell's)
+    """
+    _bits = 64
+
+
 class Int8(FixedInt):
     """data Int8 -- an 8-bit signed integer"""
     _bits = 8
@@ -117,4 +126,5 @@ __all__ = [
     "Int16",
     "Int32",
     "Int64",
+    "Int",
 ]

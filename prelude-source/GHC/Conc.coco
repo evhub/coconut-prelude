@@ -1,0 +1,129 @@
+"""
+GHC.Conc: finding out about threads (and the rest of STM and
+Control.Concurrent that GHC defines here).
+"""
+
+import typing as T
+import os as _os
+import threading as _threading
+
+from prelude.base.types import Maybe, Unit, Just, nothing
+from prelude.base.io import IO
+from prelude.base.masking import _waits
+from prelude.Control.Exception import BlockedIndefinitelyOnMVar
+from prelude.Control.Concurrent import (
+    ThreadId,
+    forkIO,
+    forkIOWithUnmask,
+    forkOn,
+    getNumCapabilities,
+    killThread,
+    myThreadId,
+    threadCapability,
+    threadDelay,
+    threadWaitRead,
+    threadWaitWrite,
+    throwTo,
+    yield_,
+)  # NOQA (re-exported)
+from prelude.Control.Concurrent.STM import STM, TVar, atomically, retry, orElse, newTVar, readTVar, writeTVar  # NOQA (re-exported)
+
+
+union BlockReason:
+    """
+    data BlockReason = BlockedOnMVar | BlockedOnSTM | ...
+    -- BlockedOnMVar includes waiting for a thread to finish
+    """
+    data BlockedOnMVar()
+    data BlockedOnSTM()
+
+
+union ThreadStatus:
+    """
+    data ThreadStatus = ThreadRunning | ThreadFinished | ThreadBlocked BlockReason
+    -- a thread that's blocked in Python code outside the prelude, as on a
+    --  lock, counts as running
+    """
+    data ThreadRunning()
+    data ThreadFinished()
+    data ThreadBlocked(reason: BlockReason)
+
+
+def _status(thread: _threading.Thread) -> ThreadStatus:
+    wait = _waits.get(thread.ident) if thread.ident is not None else None
+    return (
+        ThreadFinished() if getattr(thread, "_finished", False) or not thread.is_alive()
+        else ThreadRunning() if wait is None
+        else ThreadBlocked(BlockedOnMVar() if wait.blocked is BlockedIndefinitelyOnMVar else BlockedOnSTM())
+    )
+
+
+def threadStatus(tid: ThreadId) -> IO[ThreadStatus] =
+    """
+    threadStatus :: ThreadId -> IO ThreadStatus
+    """
+    IO(() => _status(tid.thread))
+
+
+def _label(thread: _threading.Thread, name: str) -> Unit:
+    thread.name = name  # NOQA (labelling the thread is the point)
+    return ()
+
+
+def labelThread(tid: ThreadId, name: str) -> IO[Unit] =
+    """
+    labelThread :: ThreadId -> String -> IO ()
+    -- names the Python thread, which shows up in tracebacks and debuggers
+    """
+    IO(() => _label(tid.thread, name))
+
+
+def threadLabel(tid: ThreadId) -> IO[Maybe[str]] =
+    """
+    threadLabel :: ThreadId -> IO (Maybe String)
+    """
+    IO(() => Just(tid.thread.name) if tid.thread.name else nothing)
+
+
+#: listThreads :: IO [ThreadId]
+listThreads: IO[T.List[ThreadId]] = IO(() => _threading.enumerate() |> map$(ThreadId) |> list)
+
+#: getNumProcessors :: IO Int
+getNumProcessors: IO[int] = IO(() => _os.cpu_count() or 1)
+
+
+__all__ = [
+    "BlockReason",
+    "BlockedOnMVar",
+    "BlockedOnSTM",
+    "ThreadStatus",
+    "ThreadRunning",
+    "ThreadFinished",
+    "ThreadBlocked",
+    "threadStatus",
+    "labelThread",
+    "threadLabel",
+    "listThreads",
+    "getNumProcessors",
+    "ThreadId",
+    "forkIO",
+    "forkIOWithUnmask",
+    "forkOn",
+    "getNumCapabilities",
+    "killThread",
+    "myThreadId",
+    "threadCapability",
+    "threadDelay",
+    "threadWaitRead",
+    "threadWaitWrite",
+    "throwTo",
+    "yield_",
+    "STM",
+    "TVar",
+    "atomically",
+    "retry",
+    "orElse",
+    "newTVar",
+    "readTVar",
+    "writeTVar",
+]

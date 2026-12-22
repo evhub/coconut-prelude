@@ -1,0 +1,62 @@
+"""
+System.Environment.Blank: System.Environment, except that a variable can be
+set to "", which is different from not being set.
+"""
+
+import os as _os
+
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit, Just, nothing
+from prelude.System.Environment import (
+    getArgs,
+    getProgName,
+    withArgs,
+    withProgName,
+    getEnvironment,
+    executablePath,
+    getExecutablePath,
+    unsetEnv,
+)  # NOQA (re-exported)
+
+
+def getEnv(name: str) -> IO[Maybe[str]] =
+    """
+    getEnv :: String -> IO (Maybe String)
+    """
+    IO(() => Just(_os.environ[name]) if name in _os.environ else nothing)
+
+
+def getEnvDefault(name: str, default: str) -> IO[str] =
+    """
+    getEnvDefault :: String -> String -> IO String
+    """
+    IO(() => _os.environ.get(name, default))
+
+
+def _set(name: str, value: str, overwrite: bool) -> Unit:
+    if overwrite or name not in _os.environ:
+        _os.environ[name] = value  # NOQA (setting the environment is the point)
+    return ()
+
+
+def setEnv(name: str, value: str, overwrite: bool) -> IO[Unit] =
+    """
+    setEnv :: String -> String -> Bool -> IO ()
+    -- does nothing if the variable is already set and overwrite is False
+    """
+    IO(() => _set(name, value, overwrite))
+
+
+__all__ = [
+    "getArgs",
+    "getProgName",
+    "withArgs",
+    "withProgName",
+    "getEnvironment",
+    "executablePath",
+    "getExecutablePath",
+    "unsetEnv",
+    "getEnv",
+    "getEnvDefault",
+    "setEnv",
+]

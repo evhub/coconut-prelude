@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2abc8f8d
+# __coconut_hash__ = 0x2e559343
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/String.coco by the Coconut compiler; edit that file rather than this one.
@@ -80,22 +80,272 @@ else:
 
 
 
-from prelude.base.types import String  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.List import lines  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.List import words  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.List import unlines  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.List import unwords  # NOQA (re-exported)  #6 (line in Coconut source)
+if TYPE_CHECKING:  #5 (line in Coconut source)
+    import typing as T  #5 (line in Coconut source)
+else:  #5 (line in Coconut source)
+    try:  #5 (line in Coconut source)
+        T = _coconut.typing  #5 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+
+from prelude.base.instances import defines  #7 (line in Coconut source)
+from prelude.base.instances import method  #7 (line in Coconut source)
+from prelude.base.instances import noInstance  #7 (line in Coconut source)
+from prelude.base.newtype import Wrapper  #8 (line in Coconut source)
+from prelude.base.types import String  # NOQA (re-exported)  #9 (line in Coconut source)
+from prelude.Data.List import lines  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.List import words  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.List import unlines  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.List import unwords  # NOQA (re-exported)  #10 (line in Coconut source)
 
 
-def fromString(s: str) -> str:  #9 (line in Coconut source)
+class IsString(T.Protocol):  #13 (line in Coconut source)
     """
+    class IsString a where
+        fromString :: String -> a
+    -- defined with a __fromString__ static method
+    """  #18 (line in Coconut source)
+    @staticmethod  #19 (line in Coconut source)
+    def __fromString__(s: str) -> T.Any:  #20 (line in Coconut source)
+        ...  #20 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #20 (line in Coconut source)
+
+if TYPE_CHECKING:  #23 (line in Coconut source)
+    @_coconut_tco  #23 (line in Coconut source)
+    def fromString(s: str, tp: T.Any=...) -> T.Any:  #23 (line in Coconut source)
+        """
     fromString :: IsString a => String -> a
-    -- the identity, since Strings are just strs
-    """  #13 (line in Coconut source)
-    return s  #14 (line in Coconut source)
+    -- fromString(s, T) is s as a T, which defaults to str (Haskell uses
+    --  this for string literals, whose type it infers); a newtype around a
+    --  string type wraps it
+    """  #23 (line in Coconut source)
+
+        ...  #23 (line in Coconut source)
+else:  #23 (line in Coconut source)
+    @_coconut_tco  #23 (line in Coconut source)
+    @_coconut_mark_as_match  #29 (line in Coconut source)
+    def fromString(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #23 (line in Coconut source)
+        """
+    fromString :: IsString a => String -> a
+    -- fromString(s, T) is s as a T, which defaults to str (Haskell uses
+    --  this for string literals, whose type it infers); a newtype around a
+    --  string type wraps it
+    """  #23 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #23 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #23 (line in Coconut source)
+        if _coconut_match_first_arg is not _coconut_sentinel:  #23 (line in Coconut source)
+            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #23 (line in Coconut source)
+        if TYPE_CHECKING:  #23 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #23 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #23 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #23 (line in Coconut source)
+        if not _coconut_match_check_0:  #31 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #31 (line in Coconut source)
+            _coconut_match_set_name_s = _coconut_sentinel  #31 (line in Coconut source)
+            _coconut_match_set_name_tp = _coconut_sentinel  #31 (line in Coconut source)
+            if TYPE_CHECKING:  #31 (line in Coconut source)
+                s = _coconut_sentinel  #31 (line in Coconut source)
+                tp = _coconut_sentinel  #31 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)) and (not (_coconut_match_args_len > 1 and "tp" in _coconut_match_kwargs)):  #31 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #31 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tp") if "tp" in _coconut_match_kwargs else _coconut_sentinel  #31 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_temp_0  #31 (line in Coconut source)
+                if _coconut_match_temp_1 is _coconut_sentinel:  #31 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut.globals().copy()  #31 (line in Coconut source)
+                    _coconut_match_temp_2.update(_coconut.locals())  #31 (line in Coconut source)
+                    if not TYPE_CHECKING:  #31 (line in Coconut source)
+                        try:  #31 (line in Coconut source)
+                            _coconut_match_temp_2["str"] = str  #31 (line in Coconut source)
+                        except _coconut.NameError:  #31 (line in Coconut source)
+                            pass  #31 (line in Coconut source)
+
+                    if _coconut_match_set_name_s is not _coconut_sentinel:  #31 (line in Coconut source)
+                        _coconut_match_temp_2["s"] = _coconut_match_set_name_s  #31 (line in Coconut source)
+                    _coconut_exec('_coconut_match_temp_1 = str', _coconut_match_temp_2)  #31 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_2["_coconut_match_temp_1"]  #31 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_1  #31 (line in Coconut source)
+                if not _coconut_match_kwargs:  #31 (line in Coconut source)
+                    _coconut_match_check_0 = True  #31 (line in Coconut source)
+            if _coconut_match_check_0:  #31 (line in Coconut source)
+                if _coconut_match_set_name_s is not _coconut_sentinel:  #31 (line in Coconut source)
+                    s = _coconut_match_set_name_s  #31 (line in Coconut source)
+                if _coconut_match_set_name_tp is not _coconut_sentinel:  #31 (line in Coconut source)
+                    tp = _coconut_match_set_name_tp  #31 (line in Coconut source)
+            if _coconut_match_check_0 and not ((defines)(tp, "__fromString__")):  #31 (line in Coconut source)
+                _coconut_match_check_0 = False  #31 (line in Coconut source)
+
+            if _coconut_match_check_0:  #31 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #31 (line in Coconut source)
+                        assert (defines)(tp, "__fromString__")  #31 (line in Coconut source)
+                    return _coconut_tail_call_of(method(tp, "__fromString__"))(s)  #31 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #32 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #32 (line in Coconut source)
+            _coconut_match_set_name_s = _coconut_sentinel  #32 (line in Coconut source)
+            _coconut_match_set_name_tp = _coconut_sentinel  #32 (line in Coconut source)
+            if TYPE_CHECKING:  #32 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #32 (line in Coconut source)
+                s = _coconut_sentinel  #32 (line in Coconut source)
+                tp = _coconut_sentinel  #32 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)) and (not (_coconut_match_args_len > 1 and "tp" in _coconut_match_kwargs)):  #32 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #32 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tp") if "tp" in _coconut_match_kwargs else _coconut_sentinel  #32 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_temp_3  #32 (line in Coconut source)
+                if _coconut_match_temp_4 is _coconut_sentinel:  #32 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut.globals().copy()  #32 (line in Coconut source)
+                    _coconut_match_temp_5.update(_coconut.locals())  #32 (line in Coconut source)
+                    if not TYPE_CHECKING:  #32 (line in Coconut source)
+                        try:  #32 (line in Coconut source)
+                            _coconut_match_temp_5["str"] = str  #32 (line in Coconut source)
+                        except _coconut.NameError:  #32 (line in Coconut source)
+                            pass  #32 (line in Coconut source)
+
+                    if _coconut_match_set_name_s is not _coconut_sentinel:  #32 (line in Coconut source)
+                        _coconut_match_temp_5["s"] = _coconut_match_set_name_s  #32 (line in Coconut source)
+                    _coconut_exec('_coconut_match_temp_4 = str', _coconut_match_temp_5)  #32 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_temp_5["_coconut_match_temp_4"]  #32 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_4  #32 (line in Coconut source)
+                if not _coconut_match_kwargs:  #32 (line in Coconut source)
+                    _coconut_match_check_0 = True  #32 (line in Coconut source)
+            if _coconut_match_check_0:  #32 (line in Coconut source)
+                if _coconut_match_set_name_s is not _coconut_sentinel:  #32 (line in Coconut source)
+                    s = _coconut_match_set_name_s  #32 (line in Coconut source)
+                if _coconut_match_set_name_tp is not _coconut_sentinel:  #32 (line in Coconut source)
+                    tp = _coconut_match_set_name_tp  #32 (line in Coconut source)
+            if _coconut_match_check_0 and not (tp is str):  #32 (line in Coconut source)
+                _coconut_match_check_0 = False  #32 (line in Coconut source)
+
+            if _coconut_match_check_0:  #32 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #32 (line in Coconut source)
+                        assert tp is str  #32 (line in Coconut source)
+                    return s  #32 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #33 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #33 (line in Coconut source)
+            _coconut_match_set_name_s = _coconut_sentinel  #33 (line in Coconut source)
+            _coconut_match_set_name_tp = _coconut_sentinel  #33 (line in Coconut source)
+            if TYPE_CHECKING:  #33 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #33 (line in Coconut source)
+                s = _coconut_sentinel  #33 (line in Coconut source)
+                tp = _coconut_sentinel  #33 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)) and (not (_coconut_match_args_len > 1 and "tp" in _coconut_match_kwargs)):  #33 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #33 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tp") if "tp" in _coconut_match_kwargs else _coconut_sentinel  #33 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_temp_6  #33 (line in Coconut source)
+                if _coconut_match_temp_7 is _coconut_sentinel:  #33 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut.globals().copy()  #33 (line in Coconut source)
+                    _coconut_match_temp_8.update(_coconut.locals())  #33 (line in Coconut source)
+                    if not TYPE_CHECKING:  #33 (line in Coconut source)
+                        try:  #33 (line in Coconut source)
+                            _coconut_match_temp_8["str"] = str  #33 (line in Coconut source)
+                        except _coconut.NameError:  #33 (line in Coconut source)
+                            pass  #33 (line in Coconut source)
+
+                    if _coconut_match_set_name_s is not _coconut_sentinel:  #33 (line in Coconut source)
+                        _coconut_match_temp_8["s"] = _coconut_match_set_name_s  #33 (line in Coconut source)
+                    _coconut_exec('_coconut_match_temp_7 = str', _coconut_match_temp_8)  #33 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_temp_8["_coconut_match_temp_7"]  #33 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_7  #33 (line in Coconut source)
+                if not _coconut_match_kwargs:  #33 (line in Coconut source)
+                    _coconut_match_check_0 = True  #33 (line in Coconut source)
+            if _coconut_match_check_0:  #33 (line in Coconut source)
+                if _coconut_match_set_name_s is not _coconut_sentinel:  #33 (line in Coconut source)
+                    s = _coconut_match_set_name_s  #33 (line in Coconut source)
+                if _coconut_match_set_name_tp is not _coconut_sentinel:  #33 (line in Coconut source)
+                    tp = _coconut_match_set_name_tp  #33 (line in Coconut source)
+            if _coconut_match_check_0 and not (tp is bytes):  #33 (line in Coconut source)
+                _coconut_match_check_0 = False  #33 (line in Coconut source)
+
+            if _coconut_match_check_0:  #33 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #33 (line in Coconut source)
+                        assert tp is bytes  #33 (line in Coconut source)
+                    return _coconut_tail_call_of(s.encode)("latin-1")  #33 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #34 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #34 (line in Coconut source)
+            _coconut_match_set_name_s = _coconut_sentinel  #34 (line in Coconut source)
+            _coconut_match_set_name_tp = _coconut_sentinel  #34 (line in Coconut source)
+            if TYPE_CHECKING:  #34 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #34 (line in Coconut source)
+                s = _coconut_sentinel  #34 (line in Coconut source)
+                tp = _coconut_sentinel  #34 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)) and (not (_coconut_match_args_len > 1 and "tp" in _coconut_match_kwargs)):  #34 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #34 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tp") if "tp" in _coconut_match_kwargs else _coconut_sentinel  #34 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_temp_9  #34 (line in Coconut source)
+                if _coconut_match_temp_10 is _coconut_sentinel:  #34 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut.globals().copy()  #34 (line in Coconut source)
+                    _coconut_match_temp_11.update(_coconut.locals())  #34 (line in Coconut source)
+                    if not TYPE_CHECKING:  #34 (line in Coconut source)
+                        try:  #34 (line in Coconut source)
+                            _coconut_match_temp_11["str"] = str  #34 (line in Coconut source)
+                        except _coconut.NameError:  #34 (line in Coconut source)
+                            pass  #34 (line in Coconut source)
+
+                    if _coconut_match_set_name_s is not _coconut_sentinel:  #34 (line in Coconut source)
+                        _coconut_match_temp_11["s"] = _coconut_match_set_name_s  #34 (line in Coconut source)
+                    _coconut_exec('_coconut_match_temp_10 = str', _coconut_match_temp_11)  #34 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_temp_11["_coconut_match_temp_10"]  #34 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_10  #34 (line in Coconut source)
+                if not _coconut_match_kwargs:  #34 (line in Coconut source)
+                    _coconut_match_check_0 = True  #34 (line in Coconut source)
+            if _coconut_match_check_0:  #34 (line in Coconut source)
+                if _coconut_match_set_name_s is not _coconut_sentinel:  #34 (line in Coconut source)
+                    s = _coconut_match_set_name_s  #34 (line in Coconut source)
+                if _coconut_match_set_name_tp is not _coconut_sentinel:  #34 (line in Coconut source)
+                    tp = _coconut_match_set_name_tp  #34 (line in Coconut source)
+            if _coconut_match_check_0 and not ((issubclass)(tp, Wrapper)):  #34 (line in Coconut source)
+                _coconut_match_check_0 = False  #34 (line in Coconut source)
+
+            if _coconut_match_check_0:  #34 (line in Coconut source)
+
+                    if TYPE_CHECKING:  #34 (line in Coconut source)
+                        assert (issubclass)(tp, Wrapper)  #34 (line in Coconut source)
+                    return _coconut_tail_call_of(tp)(s)  #34 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #35 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #35 (line in Coconut source)
+            _coconut_match_set_name_tp = _coconut_sentinel  #35 (line in Coconut source)
+            if TYPE_CHECKING:  #35 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #35 (line in Coconut source)
+                tp = _coconut_sentinel  #35 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and (not (_coconut_match_args_len > 1 and "tp" in _coconut_match_kwargs)):  #35 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tp") if "tp" in _coconut_match_kwargs else _coconut_sentinel  #35 (line in Coconut source)
+                if _coconut_match_temp_12 is _coconut_sentinel:  #35 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut.globals().copy()  #35 (line in Coconut source)
+                    _coconut_match_temp_13.update(_coconut.locals())  #35 (line in Coconut source)
+                    if not TYPE_CHECKING:  #35 (line in Coconut source)
+                        try:  #35 (line in Coconut source)
+                            _coconut_match_temp_13["str"] = str  #35 (line in Coconut source)
+                        except _coconut.NameError:  #35 (line in Coconut source)
+                            pass  #35 (line in Coconut source)
+
+                    _coconut_exec('_coconut_match_temp_12 = str', _coconut_match_temp_13)  #35 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_temp_13["_coconut_match_temp_12"]  #35 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_12  #35 (line in Coconut source)
+                if not _coconut_match_kwargs:  #35 (line in Coconut source)
+                    _coconut_match_check_0 = True  #35 (line in Coconut source)
+            if _coconut_match_check_0:  #35 (line in Coconut source)
+                if _coconut_match_set_name_tp is not _coconut_sentinel:  #35 (line in Coconut source)
+                    tp = _coconut_match_set_name_tp  #35 (line in Coconut source)
+
+            if _coconut_match_check_0:  #35 (line in Coconut source)
+
+                    return _coconut_tail_call_of(noInstance)("IsString", tp)  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromString)  #9 (line in Coconut source)
+
+        if _coconut_match_check_0 is False:  #23 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def fromString:', _coconut_match_args)  #23 (line in Coconut source)
 
 
-__all__ = ["String", "lines", "words", "unlines", "unwords", "fromString"]  #17 (line in Coconut source)
+
+
+__all__ = ["String", "lines", "words", "unlines", "unwords", "fromString", "IsString"]  #38 (line in Coconut source)

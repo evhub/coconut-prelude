@@ -1,0 +1,29 @@
+"""
+Control.Monad.ST.Lazy: the same as Control.Monad.ST, since Python is strict.
+"""
+
+from prelude.Control.Monad.ST import ST, runST, stToIO, fixST  # NOQA (re-exported)
+
+
+def strictToLazyST[A](st: ST[A]) -> ST[A] =
+    """
+    strictToLazyST :: ST s a -> ST s a
+    """
+    st
+
+
+def lazyToStrictST[A](st: ST[A]) -> ST[A] =
+    """
+    lazyToStrictST :: ST s a -> ST s a
+    """
+    st
+
+
+__all__ = [
+    "ST",
+    "runST",
+    "stToIO",
+    "fixST",
+    "strictToLazyST",
+    "lazyToStrictST",
+]

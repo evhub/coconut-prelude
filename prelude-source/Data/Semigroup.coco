@@ -146,6 +146,14 @@ def stimesIdempotent[A](n: int, x: A) -> A =
     x if n > 0 else error("stimesIdempotent: positive multiplier expected")
 
 
+def stimesIdempotentMonoid[A](n: int, x: A) -> A =
+    """
+    stimesIdempotentMonoid :: (Integral b, Monoid a) => b -> a -> a
+    -- stimesIdempotent, with stimes 0 x = mempty
+    """
+    mempty_as(x) if n == 0 else stimesIdempotent(n, x)
+
+
 __all__ = [
     "Arg",
     "ArgMin",
@@ -181,4 +189,5 @@ __all__ = [
     "getDual",
     "diff",
     "mtimesDefault",
+    "stimesIdempotentMonoid",
 ]

@@ -1,0 +1,25 @@
+"""
+GHC.Records: record fields by name.
+"""
+
+import typing as T
+
+
+def getField(name: str, record: T.Any) -> T.Any =
+    """
+    getField :: HasField x r a => r -> a
+    -- getField(name, r) is r.name; Coconut writes the function for one
+    --  field as .name
+    """
+    getattr(record, name)
+
+
+def hasField(name: str, record: T.Any) -> bool =
+    """Whether record's constructor has a field called name (which Haskell checks at compile time)."""
+    name in getattr(record, "_fields", ())
+
+
+__all__ = [
+    "getField",
+    "hasField",
+]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8208e0f2
+# __coconut_hash__ = 0x63189cdc
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Text/Read/Lex.coco by the Coconut compiler; edit that file rather than this one.
@@ -522,4 +522,35 @@ def readIntP(base: int, is_digit: _coconut.typing.Callable[[str], bool], digit_v
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readIntP)  #94 (line in Coconut source)
 
 
-__all__ = ["Lexeme", "Char", "String", "Punc", "Ident", "Symbol", "Number", "EOF", "isSymbolChar", "lex", "hsLex", "expect", "numberToInteger", "numberToRational", "readIntP", "readOctP", "readDecP", "readHexP", "readBinP"]  #101 (line in Coconut source)
+def numberToFixed(base: int, n: Number) -> Maybe[(_coconut.typing.Tuple[int, int])]:  #101 (line in Coconut source)
+    """
+    numberToFixed :: Integer -> Number -> Maybe (Integer, Integer)
+    -- the integer part of n, and its first base decimal places as an
+    --  integer (Nothing if it was written with an exponent, as 1.5e30 is)
+    """  #106 (line in Coconut source)
+    _coconut_where_whole_0, _coconut_where___0, _coconut_where_frac_0 = repr(n.n).partition(".")  #108 (line in Coconut source)
+
+
+    return nothing if "e" in repr(n.n) else Just((int(_coconut_where_whole_0), int(_coconut_where_frac_0[:base].ljust(base, "0") or "0")))  #107 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(numberToFixed)  #101 (line in Coconut source)
+
+
+def numberToRangedRational(exponents: (_coconut.typing.Tuple[int, int]), n: Number) -> Maybe[_Fraction]:  #111 (line in Coconut source)
+    """
+    numberToRangedRational :: (Int, Int) -> Number -> Maybe Rational
+    -- numberToRational, or Nothing if n's power of 10 isn't in the range
+    """  #115 (line in Coconut source)
+    _coconut_where_low_0, _coconut_where_high_0 = exponents  #117 (line in Coconut source)
+    _coconut_where_value_0 = numberToRational(n)  #118 (line in Coconut source)
+    _coconut_where_exponent_0 = len(str(abs(int(_coconut_where_value_0)))) if abs(_coconut_where_value_0) >= 1 else -len(str(int(1 / abs(_coconut_where_value_0)))) + 1 if _coconut_where_value_0 else 0  #119 (line in Coconut source)
+
+
+    return Just(_coconut_where_value_0) if _coconut_where_value_0 == 0 or _coconut_where_low_0 <= _coconut_where_exponent_0 <= _coconut_where_high_0 else nothing  #116 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(numberToRangedRational)  #111 (line in Coconut source)
+
+
+__all__ = ["Lexeme", "Char", "String", "Punc", "Ident", "Symbol", "Number", "EOF", "isSymbolChar", "lex", "hsLex", "expect", "numberToInteger", "numberToRational", "readIntP", "readOctP", "readDecP", "readHexP", "readBinP", "numberToFixed", "numberToRangedRational"]  #122 (line in Coconut source)

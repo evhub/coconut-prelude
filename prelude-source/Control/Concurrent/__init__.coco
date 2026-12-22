@@ -4,10 +4,13 @@ them (MVars and Chans; see Control.Concurrent.MVar and .Chan).
 """
 
 import typing as T
+import os as _os
+import select as _select
+import sys as _sys
 import threading as _threading
 import time as _time
 
-from prelude.base.types import Either, Unit
+from prelude.base.types import Either, Unit, nothing
 from prelude.base.io import IO, unIO
 from prelude.base.classes import bind
 from prelude.Control.Exception import (
@@ -21,6 +24,7 @@ from prelude.Control.Exception import (
     _run_thread,
     BlockedIndefinitelyOnMVar,
 )  # NOQA (re-exported)
+from prelude.System.Mem.Weak import Weak
 from prelude.base.masking import _interruptible_point, _masked, _wait_for_start, _wait_until, _with_mask
 from prelude.Control.Concurrent.MVar import (
     MVar,
@@ -137,6 +141,89 @@ def waitThread(tid: ThreadId) -> IO[Unit] =
     ) or ())
 
 
+# Capabilities and OS threads (every Python thread is an OS thread, and
+# the OS decides where it runs):
+
+
+def forkOn(_: int, action: IO[T.Any]) -> IO[ThreadId] =
+    """
+    forkOn :: Int -> IO () -> IO ThreadId
+    -- the same as forkIO, since the OS picks the processor
+    """
+    forkIO(action)
+
+
+def forkOnWithUnmask(_: int, body: (IO -> IO) -> IO[T.Any]) -> IO[ThreadId] =
+    """
+    forkOnWithUnmask :: Int -> ((forall a . IO a -> IO a) -> IO ()) -> IO ThreadId
+    """
+    forkIOWithUnmask(body)
+
+
+forkOS = forkIO
+forkOSWithUnmask = forkIOWithUnmask
+
+rtsSupportsBoundThreads: bool = True
+
+#: isCurrentThreadBound :: IO Bool
+isCurrentThreadBound: IO[bool] = IO.__pure__(True)
+
+
+def runInBoundThread[A](action: IO[A]) -> IO[A] =
+    """
+    runInBoundThread :: IO a -> IO a
+    """
+    action
+
+
+runInUnboundThread = runInBoundThread
+
+
+def _gil_enabled() -> bool = getattr(_sys, "_is_gil_enabled", () => True)()
+
+
+#: getNumCapabilities :: IO Int
+#: -- how many threads can run Python code at once: 1, unless Python was
+#: --  built without its global lock (there's no setNumCapabilities)
+getNumCapabilities: IO[int] = IO(() => 1 if _gil_enabled() else _os.cpu_count() or 1)
+
+
+def threadCapability(tid: ThreadId) -> IO[(int; bool)] =
+    """
+    threadCapability :: ThreadId -> IO (Int, Bool)
+    -- which capability a thread is on (always 0), and whether it's pinned there
+    """
+    IO.__pure__((0, False))
+
+
+def _wait_for_fd(reading: T.List[T.Any], writing: T.List[T.Any]) -> Unit:
+    while not any(_select.select(reading, writing, [], 0.05)):
+        _interruptible_point()
+    return ()
+
+
+def threadWaitRead(fd: T.Any) -> IO[Unit] =
+    """
+    threadWaitRead :: Fd -> IO ()
+    -- waits until fd (a file descriptor, socket, or pipe) has something to read
+    """
+    IO(() => _wait_for_fd([fd], []))
+
+
+def threadWaitWrite(fd: T.Any) -> IO[Unit] =
+    """
+    threadWaitWrite :: Fd -> IO ()
+    """
+    IO(() => _wait_for_fd([], [fd]))
+
+
+def mkWeakThreadId(tid: ThreadId) -> IO[Weak[ThreadId]] =
+    """
+    mkWeakThreadId :: ThreadId -> IO (Weak ThreadId)
+    """
+    IO(() => Weak(tid.thread, ThreadId, nothing))
+
+
 __all__ = [
     "ThreadId",
     "forkIO",
@@ -165,4 +252,17 @@ __all__ = [
     "dupChan",
     "getChanContents",
     "writeList2Chan",
+    "forkOn",
+    "forkOnWithUnmask",
+    "forkOS",
+    "forkOSWithUnmask",
+    "rtsSupportsBoundThreads",
+    "isCurrentThreadBound",
+    "runInBoundThread",
+    "runInUnboundThread",
+    "getNumCapabilities",
+    "threadCapability",
+    "threadWaitRead",
+    "threadWaitWrite",
+    "mkWeakThreadId",
 ]

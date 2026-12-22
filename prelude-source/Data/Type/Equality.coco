@@ -1,0 +1,58 @@
+"""
+Data.Type.Equality: evidence that two types are the same.
+
+Haskell uses a Refl to convince the type checker; at runtime, all that
+matters is whether there is one, so the functions that use it ignore it.
+"""
+
+
+from prelude.base.types import Maybe
+from prelude.Data.Typeable import Refl, HRefl, TypeRep, eqT, heqT, eqTypeRep  # NOQA (re-exported)
+
+
+def sym(refl: Refl) -> Refl =
+    """
+    sym :: (a :~: b) -> (b :~: a)
+    """
+    refl
+
+
+def trans(_: Refl, refl: Refl) -> Refl =
+    """
+    trans :: (a :~: b) -> (b :~: c) -> (a :~: c)
+    """
+    refl
+
+
+def castWith[A](_: Refl, x: A) -> A =
+    """
+    castWith :: (a :~: b) -> a -> b
+    """
+    x
+
+
+def gcastWith[A](_: Refl, x: A) -> A =
+    """
+    gcastWith :: (a :~: b) -> ((a ~ b) => r) -> r
+    """
+    x
+
+
+def testEquality(x: TypeRep, y: TypeRep) -> Maybe[Refl] =
+    """
+    testEquality :: TestEquality f => f a -> f b -> Maybe (a :~: b)  -- at f = TypeRep
+    """
+    eqTypeRep(x, y)
+
+
+__all__ = [
+    "Refl",
+    "HRefl",
+    "sym",
+    "trans",
+    "castWith",
+    "gcastWith",
+    "testEquality",
+    "eqT",
+    "heqT",
+]

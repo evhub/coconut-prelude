@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe983b6c9
+# __coconut_hash__ = 0xd6bfeb44
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Data/Functor/Contravariant.coco by the Coconut compiler; edit that file rather than this one.
@@ -93,6 +93,7 @@ else:  #9 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #9 (line in Coconut source)
 
 from prelude.base.types import compare  #11 (line in Coconut source)
+from prelude.base.classes import fmap  #12 (line in Coconut source)
 from prelude.base.classes import mappend  #12 (line in Coconut source)
 from prelude.base.classes import mempty  #12 (line in Coconut source)
 from prelude.base.newtype import Wrapper  #13 (line in Coconut source)
@@ -379,4 +380,16 @@ getEquivalence = ((lambda _coconut_obj: _coconut_obj.getEquivalence) if TYPE_CHE
 getOp = ((lambda _coconut_obj: _coconut_obj.getOp) if TYPE_CHECKING else _coconut.operator.attrgetter("getOp"))  #139 (line in Coconut source)
 
 
-__all__ = ["Contravariant", "contramap", "contramapFlipped", "contramapConst", "_coconut_op_U3e_U24_U3c", "_coconut_op_U3e_U24_U24_U3c", "Predicate", "Comparison", "Equivalence", "Op", "defaultComparison", "defaultEquivalence", "comparisonEquivalence", "getPredicate", "getComparison", "getEquivalence", "getOp"]  #142 (line in Coconut source)
+@_coconut_tco  #142 (line in Coconut source)
+def phantom(x: T.Any) -> T.Any:  #142 (line in Coconut source)
+    """
+    phantom :: (Functor f, Contravariant f) => f a -> f b
+    -- anything that's both can't contain an a
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(contramap)(const(()), fmap(const(()), x))  #147 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(phantom)  #142 (line in Coconut source)
+
+
+__all__ = ["Contravariant", "contramap", "contramapFlipped", "contramapConst", "_coconut_op_U3e_U24_U3c", "_coconut_op_U3e_U24_U24_U3c", "Predicate", "Comparison", "Equivalence", "Op", "defaultComparison", "defaultEquivalence", "comparisonEquivalence", "getPredicate", "getComparison", "getEquivalence", "getOp", "phantom"]  #150 (line in Coconut source)

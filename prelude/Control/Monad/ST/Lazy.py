@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb7627e26
+# __coconut_hash__ = 0xa38688ff
 
 # Compiled with Coconut version 3.4.0-post_dev10
-# This file was compiled from ../../prelude-source/Text/Show.coco by the Coconut compiler; edit that file rather than this one.
+# This file was compiled from ../../../../prelude-source/Control/Monad/ST/Lazy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-Text.Show: converting values to Strings.
+Control.Monad.ST.Lazy: the same as Control.Monad.ST, since Python is strict.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 import os as _coconut_os
 _coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -80,17 +80,34 @@ else:
 
 
 
-from prelude.base.show import Show  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import ShowS  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showsPrec  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import show  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import shows  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showList  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showListWith  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showString  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showChar  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showParen  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showSpace  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.Control.Monad.ST import ST  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.Control.Monad.ST import runST  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.Control.Monad.ST import stToIO  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.Control.Monad.ST import fixST  # NOQA (re-exported)  #5 (line in Coconut source)
 
 
-__all__ = ["Show", "ShowS", "showsPrec", "show", "shows", "showList", "showListWith", "showString", "showChar", "showParen", "showSpace"]  #20 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #8 (line in Coconut source)
+
+def strictToLazyST(st: ST[_coconut_typevar_A_0]) -> ST[_coconut_typevar_A_0]:  #8 (line in Coconut source)
+    """
+    strictToLazyST :: ST s a -> ST s a
+    """  #11 (line in Coconut source)
+    return st  #12 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(strictToLazyST)  #8 (line in Coconut source)
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #15 (line in Coconut source)
+
+def lazyToStrictST(st: ST[_coconut_typevar_A_1]) -> ST[_coconut_typevar_A_1]:  #15 (line in Coconut source)
+    """
+    lazyToStrictST :: ST s a -> ST s a
+    """  #18 (line in Coconut source)
+    return st  #19 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lazyToStrictST)  #15 (line in Coconut source)
+
+
+__all__ = ["ST", "runST", "stToIO", "fixST", "strictToLazyST", "lazyToStrictST"]  #22 (line in Coconut source)

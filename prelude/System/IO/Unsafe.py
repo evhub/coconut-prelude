@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe76418a4
+# __coconut_hash__ = 0x73b3f54e
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/System/IO/Unsafe.coco by the Coconut compiler; edit that file rather than this one.
@@ -80,8 +80,9 @@ else:
 
 
 
-from prelude.base.io import IO  #5 (line in Coconut source)
-from prelude.base.io import unIO  #5 (line in Coconut source)
+from prelude.base.io import IO  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.base.io import unIO  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.base.io import fixIO  # NOQA (re-exported)  #5 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #8 (line in Coconut source)
@@ -112,7 +113,12 @@ def unsafeInterleaveIO(io: IO[_coconut_typevar_A_1]) -> IO[_coconut_typevar_A_1]
     return _coconut_tail_call_of(IO)(lambda: unIO(io))  #24 (line in Coconut source)
 
 
+#: unsafeFixIO :: (a -> IO a) -> IO a
+#: -- fixIO is as unsafe here
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeInterleaveIO)  #19 (line in Coconut source)
 
 
-__all__ = ["unsafePerformIO", "unsafeDupablePerformIO", "unsafeInterleaveIO"]  #27 (line in Coconut source)
+unsafeFixIO = fixIO  #29 (line in Coconut source)
+
+
+__all__ = ["unsafePerformIO", "unsafeDupablePerformIO", "unsafeInterleaveIO", "unsafeFixIO"]  #32 (line in Coconut source)

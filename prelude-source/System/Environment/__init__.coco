@@ -80,6 +80,31 @@ def withArgs[A](args: T.List[str], action: IO[A]) -> IO[A] =
     IO(() => _with_args(args, action))
 
 
+def _with_prog_name(name: str, action: T.Any) -> T.Any:
+    old_argv = _sys.argv
+    _sys.argv = [name] + old_argv[1:]  # NOQA (temporarily replacing argv)
+    try:
+        return unIO(action)
+    finally:
+        _sys.argv = old_argv  # NOQA (restoring argv)
+
+
+def withProgName[A](name: str, action: IO[A]) -> IO[A] =
+    """
+    withProgName :: String -> IO a -> IO a
+    """
+    IO(() => _with_prog_name(name, action))
+
+
+#: getExecutablePath :: IO FilePath
+#: -- the Python interpreter
+getExecutablePath: IO[str] = IO(() => _sys.executable)
+
+#: executablePath :: Maybe (IO (Maybe FilePath))
+#: -- Just(an action that gives the path, or Nothing if Python doesn't know it)
+executablePath: Maybe[IO[Maybe[str]]] = Just(IO(() => Just(_sys.executable) if _sys.executable else nothing))
+
+
 __all__ = [
     "getArgs",
     "getProgName",
@@ -89,4 +114,7 @@ __all__ = [
     "setEnv",
     "unsetEnv",
     "withArgs",
+    "withProgName",
+    "executablePath",
+    "getExecutablePath",
 ]

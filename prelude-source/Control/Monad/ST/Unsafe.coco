@@ -1,0 +1,32 @@
+"""
+Control.Monad.ST.Unsafe: conversions between ST and IO that runST can't
+check (ST computations are IO actions here, so they do nothing).
+"""
+
+from prelude.Control.Monad.ST import ST
+from prelude.base.io import IO
+from prelude.System.IO.Unsafe import unsafeInterleaveIO
+
+
+def unsafeIOToST[A](io: IO[A]) -> ST[A] =
+    """
+    unsafeIOToST :: IO a -> ST s a
+    """
+    io
+
+
+def unsafeSTToIO[A](st: ST[A]) -> IO[A] =
+    """
+    unsafeSTToIO :: ST s a -> IO a
+    """
+    st
+
+
+unsafeInterleaveST = unsafeInterleaveIO
+
+
+__all__ = [
+    "unsafeIOToST",
+    "unsafeSTToIO",
+    "unsafeInterleaveST",
+]
